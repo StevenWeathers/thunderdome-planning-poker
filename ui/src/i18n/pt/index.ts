@@ -242,6 +242,8 @@ const pt: Translation = {
   mfa2faRemoveText: 'Tem certeza que quer remover 2FA/MFA?',
   mfa2faSetup: 'Configurar 2FA/MFA',
   mfaAuthError: 'Erro ao validar o token do autenticador',
+  mfaTooManyAttempts:
+    'Demasiados códigos incorretos. O acesso está temporariamente bloqueado, tente novamente mais tarde.',
   mfaConfirmToken: 'Confirme o token',
   mfaGenerateFailed: 'falha ao iniciar a configuração 2FA/MFA',
   mfaSecretKeyLabel: 'Chave secreta',
@@ -719,6 +721,11 @@ const pt: Translation = {
   newEmailToLogin: 'A partir de agora, use seu novo e-mail para fazer login.',
   newEmail: 'Novo E-mail',
   enterYourNewEmail: 'Digite seu novo e-mail',
+  newEmailCheckInbox:
+    'Enviámos um link de confirmação para {email}. O seu e-mail será alterado quando o abrir com a sessão iniciada.',
+  confirmNewEmail: 'Confirmar novo e-mail',
+  confirmNewEmailError: 'Este link é inválido ou expirou, ou o e-mail já está em uso.',
+  confirmNewEmailLoginRequired: 'Inicie sessão na sua conta e abra novamente o link do e-mail.',
   retroSettings: 'Configurações da Retro',
   enterFacilitatorCode: 'Insira o Código do Facilitador',
   // Modal ariaLabels

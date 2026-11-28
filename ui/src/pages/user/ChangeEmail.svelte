@@ -23,7 +23,8 @@
 
   let newEmail = $state('');
   let formDisabled = $state(true);
-  let emailChanged = $state(false);
+  // set once the new address has been sent its confirmation link
+  let linkSentTo = $state('');
 
   $effect(() => {
     formDisabled = newEmail === '';
@@ -42,11 +43,7 @@
     })
       .then(res => res.json())
       .then(resp => {
-        user.update({
-          ...$user,
-          email: resp.data.email,
-        });
-        emailChanged = true;
+        linkSentTo = resp.meta.newEmail;
       })
       .catch(() => {
         notifications.danger($LL.errorChangingEmail());
@@ -68,13 +65,12 @@
 <PageLayout>
   <div class="flex justify-center">
     <div class="w-full md:w-1/2 xl:w-1/3 py-4">
-      {#if emailChanged}
+      {#if linkSentTo}
         <div
           class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mb-4 text-center"
-          role="alert"
+          role="status"
         >
-          <div class="font-bold mb-2 lg:mb-4">{$LL.emailChanged()}</div>
-          <div>{$LL.newEmailToLogin()}</div>
+          {$LL.newEmailCheckInbox({ email: linkSentTo })}
         </div>
       {:else}
         <form

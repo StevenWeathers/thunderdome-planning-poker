@@ -348,18 +348,35 @@ func (d *Service) MFARemove(ctx context.Context, userID string) error {
 
 // MFATokenValidate validates the MFA secret and authenticator token for auth login
 func (d *Service) MFATokenValidate(ctx context.Context, sessionID string, passcode string) error {
-	var encryptedSecret string
-
-	e := d.DB.QueryRowContext(ctx,
-		`SELECT COALESCE(um.secret, '') FROM thunderdome.user_mfa um
- 				LEFT JOIN thunderdome.user_session us ON us.user_id = um.user_id
-				WHERE us.session_id = $1 AND us.disabled = true AND NOW() < us.expire_date`,
+	var userID string
+	if err := d.DB.QueryRowContext(ctx,
+		`SELECT user_id FROM thunderdome.user_session
+			WHERE session_id = $1 AND disabled = true AND NOW() < expire_date`,
 		sessionID,
-	).Scan(
-		&encryptedSecret,
-	)
-	if e != nil {
-		return fmt.Errorf("find user mfa secret query error: %v", e)
+	).Scan(&userID); err != nil {
+		return fmt.Errorf("find user mfa session query error: %w", err)
+	}
+
+	// the attempt is counted before the passcode is checked, so concurrent guesses can't exceed the limit.
+	// The attempt that reaches the limit locks the user out, longer each time, unless its passcode is correct.
+	// Counting by user rather than session means logging in again doesn't allow more guesses.
+	var encryptedSecret string
+	var lockoutMinutes int
+	err := d.DB.QueryRowContext(ctx, `
+		UPDATE thunderdome.user_mfa SET
+			failed_attempts = CASE WHEN failed_attempts + 1 >= $2 THEN 0 ELSE failed_attempts + 1 END,
+			lockout_count = CASE WHEN failed_attempts + 1 >= $2 THEN lockout_count + 1 ELSE lockout_count END,
+			locked_until = CASE WHEN failed_attempts + 1 >= $2
+				THEN NOW() + make_interval(mins => ($3::int[])[LEAST(lockout_count + 1, cardinality($3::int[]))])
+			END
+		WHERE user_id = $1 AND (locked_until IS NULL OR locked_until <= NOW())
+		RETURNING secret, COALESCE(EXTRACT(EPOCH FROM locked_until - NOW()) / 60, 0)::int`,
+		userID, thunderdome.MFAMaxAttempts, thunderdome.MFALockoutMinutes(),
+	).Scan(&encryptedSecret, &lockoutMinutes)
+	if errors.Is(err, sql.ErrNoRows) {
+		return d.rejectMFAAttempts(ctx, userID)
+	} else if err != nil {
+		return fmt.Errorf("find user mfa secret query error: %w", err)
 	}
 
 	if encryptedSecret == "" {
@@ -370,15 +387,56 @@ func (d *Service) MFATokenValidate(ctx context.Context, sessionID string, passco
 		return fmt.Errorf("unable to decode MFA secret: %v", secretErr)
 	}
 
-	valid := totp.Validate(passcode, decryptedSecret)
-	if !valid {
+	if !totp.Validate(passcode, decryptedSecret) {
+		if lockoutMinutes > 0 {
+			return d.startMFALockout(ctx, userID, lockoutMinutes)
+		}
 		return errors.New("INVALID_AUTHENTICATOR_TOKEN")
 	}
 
-	err := d.EnableSession(ctx, sessionID)
-	if err != nil {
+	if _, err := d.DB.ExecContext(ctx,
+		`UPDATE thunderdome.user_mfa SET failed_attempts = 0, lockout_count = 0, locked_until = NULL
+			WHERE user_id = $1`, userID,
+	); err != nil {
+		return fmt.Errorf("reset mfa attempts query error: %w", err)
+	}
+
+	if err := d.EnableSession(ctx, sessionID); err != nil {
 		return fmt.Errorf("unable to enable user session: %v", err)
 	}
 
 	return nil
+}
+
+// startMFALockout rejects the attempt that used up the limit, returning who to tell about it
+func (d *Service) startMFALockout(ctx context.Context, userID string, minutes int) error {
+	err := d.rejectMFAAttempts(ctx, userID)
+	if !errors.Is(err, thunderdome.ErrMFAAttemptsExceeded) {
+		return err
+	}
+
+	lockout := &thunderdome.MFALockoutError{Minutes: minutes}
+	if queryErr := d.DB.QueryRowContext(ctx,
+		`SELECT u.name, c.email FROM thunderdome.auth_credential c
+			JOIN thunderdome.users u ON u.id = c.user_id
+			WHERE c.user_id = $1`,
+		userID,
+	).Scan(&lockout.UserName, &lockout.Email); queryErr != nil {
+		// the lockout stands even if the user can't be told
+		d.Logger.Ctx(ctx).Error("find locked out user query error", zap.Error(queryErr))
+		return err
+	}
+
+	return lockout
+}
+
+// rejectMFAAttempts discards the user's sessions awaiting a passcode, they have to log in again
+func (d *Service) rejectMFAAttempts(ctx context.Context, userID string) error {
+	if _, err := d.DB.ExecContext(ctx,
+		`DELETE FROM thunderdome.user_session WHERE user_id = $1 AND disabled = true`, userID,
+	); err != nil {
+		return fmt.Errorf("delete pending mfa sessions query error: %w", err)
+	}
+
+	return thunderdome.ErrMFAAttemptsExceeded
 }

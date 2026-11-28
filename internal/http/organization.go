@@ -6,7 +6,6 @@ import (
 	"errors"
 	"io"
 	"net/http"
-	"strings"
 
 	"go.uber.org/zap"
 
@@ -394,7 +393,12 @@ func (s *Service) handleOrganizationInviteUser() http.HandlerFunc {
 			return
 		}
 
-		userEmail := strings.ToLower(u.Email)
+		userEmail, addressErr := s.inviteEmail(ctx, u.Email)
+		if addressErr != nil {
+			s.Logger.Ctx(ctx).Error("handleOrganizationInviteUser error", zap.Error(addressErr))
+			s.Failure(w, r, http.StatusInternalServerError, addressErr)
+			return
+		}
 
 		if s.Config.LdapEnabled || s.Config.HeaderAuthEnabled || s.Config.OIDCAuth.Enabled {
 			user, userErr := s.UserDataSvc.GetUserByEmail(ctx, userEmail)

@@ -22,6 +22,7 @@
 
   let loggingIn = $state(false);
   let invalidLink = $state(false);
+  let tooManyAttempts = $state(false);
   let mfa: { sessionId: string; user: SessionUser; theme: string } | null = $state(null);
 
   function finishLogin(sessionUser: SessionUser, theme: string) {
@@ -61,8 +62,12 @@
       .then(function () {
         finishLogin(pending.user, pending.theme);
       })
-      .catch(function () {
-        notifications.danger($LL.mfaAuthError());
+      .catch(function (error) {
+        if (error?.[1]?.status === 429) {
+          tooManyAttempts = true;
+        } else {
+          notifications.danger($LL.mfaAuthError());
+        }
       });
   }
 </script>
@@ -78,8 +83,10 @@
         {$LL.login()}
       </h1>
 
-      {#if invalidLink}
-        <p class="mb-4 text-red-600 dark:text-red-400" role="alert">{$LL.magicLinkInvalid()}</p>
+      {#if invalidLink || tooManyAttempts}
+        <p class="mb-4 text-red-600 dark:text-red-400" role="alert">
+          {tooManyAttempts ? $LL.mfaTooManyAttempts() : $LL.magicLinkInvalid()}
+        </p>
         <a class="font-semibold text-indigo-600 dark:text-indigo-300" href={appRoutes.login}>
           {$LL.returnToLogin()}
         </a>

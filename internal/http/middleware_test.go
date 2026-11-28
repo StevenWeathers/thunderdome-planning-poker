@@ -2307,7 +2307,12 @@ func (m *MockUserDataService) RequestEmailChange(ctx context.Context, UserID str
 	panic("implement me")
 }
 
-func (m *MockUserDataService) ConfirmEmailChange(ctx context.Context, userId string, token string, newEmail string) error {
+func (m *MockUserDataService) StartNewEmailVerification(ctx context.Context, userID string, changeID string, newEmail string) (string, error) {
+	//TODO implement me
+	panic("implement me")
+}
+
+func (m *MockUserDataService) ConfirmEmailChange(ctx context.Context, userID string, token string) (string, error) {
 	//TODO implement me
 	panic("implement me")
 }

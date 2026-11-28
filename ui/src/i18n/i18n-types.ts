@@ -990,6 +990,10 @@ type RootTranslation = {
 	 */
 	mfaAuthError: string
 	/**
+	 * T​o​o​ ​m​a​n​y​ ​i​n​c​o​r​r​e​c​t​ ​c​o​d​e​s​.​ ​L​o​g​g​i​n​g​ ​i​n​ ​i​s​ ​t​e​m​p​o​r​a​r​i​l​y​ ​b​l​o​c​k​e​d​,​ ​t​r​y​ ​a​g​a​i​n​ ​l​a​t​e​r​.
+	 */
+	mfaTooManyAttempts: string
+	/**
 	 * C​o​n​f​i​r​m​ ​T​o​k​e​n
 	 */
 	mfaConfirmToken: string
@@ -2885,6 +2889,23 @@ type RootTranslation = {
 	 */
 	enterYourNewEmail: string
 	/**
+	 * W​e​ ​s​e​n​t​ ​a​ ​c​o​n​f​i​r​m​a​t​i​o​n​ ​l​i​n​k​ ​t​o​ ​{​e​m​a​i​l​}​.​ ​Y​o​u​r​ ​e​m​a​i​l​ ​c​h​a​n​g​e​s​ ​o​n​c​e​ ​y​o​u​ ​o​p​e​n​ ​i​t​ ​w​h​i​l​e​ ​l​o​g​g​e​d​ ​i​n​.
+	 * @param {unknown} email
+	 */
+	newEmailCheckInbox: RequiredParams<'email'>
+	/**
+	 * C​o​n​f​i​r​m​ ​n​e​w​ ​e​m​a​i​l
+	 */
+	confirmNewEmail: string
+	/**
+	 * T​h​i​s​ ​l​i​n​k​ ​i​s​ ​i​n​v​a​l​i​d​ ​o​r​ ​e​x​p​i​r​e​d​,​ ​o​r​ ​t​h​e​ ​e​m​a​i​l​ ​i​s​ ​a​l​r​e​a​d​y​ ​i​n​ ​u​s​e​.
+	 */
+	confirmNewEmailError: string
+	/**
+	 * L​o​g​ ​i​n​ ​t​o​ ​y​o​u​r​ ​a​c​c​o​u​n​t​,​ ​t​h​e​n​ ​o​p​e​n​ ​t​h​e​ ​l​i​n​k​ ​f​r​o​m​ ​y​o​u​r​ ​e​m​a​i​l​ ​a​g​a​i​n​.
+	 */
+	confirmNewEmailLoginRequired: string
+	/**
 	 * R​e​t​r​o​ ​S​e​t​t​i​n​g​s
 	 */
 	retroSettings: string
@@ -4670,6 +4691,10 @@ export type TranslationFunctions = {
 	 * Error validating authenticator token
 	 */
 	mfaAuthError: () => LocalizedString
+	/**
+	 * Too many incorrect codes. Logging in is temporarily blocked, try again later.
+	 */
+	mfaTooManyAttempts: () => LocalizedString
 	/**
 	 * Confirm Token
 	 */
@@ -6536,6 +6561,22 @@ export type TranslationFunctions = {
 	 * Enter your new email
 	 */
 	enterYourNewEmail: () => LocalizedString
+	/**
+	 * We sent a confirmation link to {email}. Your email changes once you open it while logged in.
+	 */
+	newEmailCheckInbox: (arg: { email: unknown }) => LocalizedString
+	/**
+	 * Confirm new email
+	 */
+	confirmNewEmail: () => LocalizedString
+	/**
+	 * This link is invalid or expired, or the email is already in use.
+	 */
+	confirmNewEmailError: () => LocalizedString
+	/**
+	 * Log in to your account, then open the link from your email again.
+	 */
+	confirmNewEmailLoginRequired: () => LocalizedString
 	/**
 	 * Retro Settings
 	 */

@@ -140,7 +140,7 @@ func (s *Service) handleUserCreate() http.HandlerFunc {
 			return
 		}
 
-		err = s.Email.SendWelcome(user.Name, user.Email, verifyID)
+		err = s.Email.SendWelcome(user.Name, newUser.Email, verifyID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleUserCreate error sending welcome email", zap.Error(err),
 				zap.String("user_email", user.Email), zap.String("session_user_id", sessionUserID))

@@ -1066,16 +1066,16 @@ type changeEmailRequestBody struct {
 	Email string `json:"email" validate:"required,email"`
 }
 
-// handleChangeEmailAction attempts to change the users email
+// handleChangeEmailAction emails a confirmation link to the user's requested new email
 //
 //	@Summary		Change Email Action
-//	@Description	Attempts to change the users email
-//	@Description	Requires a valid change ID
+//	@Description	Sends a confirmation link to the new email, the email is unchanged until it is confirmed
+//	@Description	Requires a valid change ID, sent to the current email
 //	@Tags			auth
 //	@Produce		json
 //	@Param			userId		path	string					true	"the user ID"
 //	@Param			changeId	path	string					true	"the change ID"
-//	@Param			user		body	changeEmailRequestBody	true	"the user object to update"
+//	@Param			user		body	changeEmailRequestBody	true	"the new email"
 //	@Success		200			object	standardJsonResponse{data=thunderdome.User}
 //	@Failure		403			object	standardJsonResponse{}
 //	@Failure		500			object	standardJsonResponse{}
@@ -1132,32 +1132,90 @@ func (s *Service) handleChangeEmailAction() http.HandlerFunc {
 			return
 		}
 
-		newEmail := strings.ToLower(cr.Email)
+		newEmail := thunderdome.SanitizeEmail(cr.Email)
 
-		changeErr := s.UserDataSvc.ConfirmEmailChange(ctx, userID, changeId, newEmail)
-		if changeErr == nil {
-			emailErr := s.Email.SendEmailChangeConfirmation(u.Name, u.Email, newEmail)
-			if emailErr != nil {
-				s.Logger.Ctx(ctx).Error("handleChangeEmailAction error", zap.Error(emailErr),
-					zap.String("session_user_id", sessionUserID),
-					zap.String("user_id", userID))
-			}
-		} else {
+		token, changeErr := s.UserDataSvc.StartNewEmailVerification(ctx, userID, changeId, newEmail)
+		if changeErr != nil {
 			s.Logger.Ctx(ctx).Error("handleChangeEmailAction error", zap.Error(changeErr),
-				zap.String("user_email", sanitizeUserInputForLogs(u.Email)))
-			s.Failure(w, r, http.StatusInternalServerError, userErr)
+				zap.String("session_user_id", sessionUserID), zap.String("user_id", userID))
+			s.Failure(w, r, http.StatusInternalServerError, changeErr)
 			return
 		}
 
-		updatedUser, userErr := s.UserDataSvc.GetUserByID(ctx, userID)
-		if userErr != nil {
-			s.Logger.Ctx(ctx).Error("handleChangeEmailAction error", zap.Error(userErr),
-				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, userErr)
+		if emailErr := s.Email.SendNewEmailVerification(u.Name, newEmail, token); emailErr != nil {
+			s.Logger.Ctx(ctx).Error("handleChangeEmailAction error", zap.Error(emailErr),
+				zap.String("session_user_id", sessionUserID), zap.String("user_id", userID))
+			s.Failure(w, r, http.StatusInternalServerError, emailErr)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, updatedUser, nil)
+		s.Success(w, r, http.StatusOK, u, changeEmailMeta{NewEmail: newEmail})
+	}
+}
+
+type changeEmailMeta struct {
+	// NewEmail is the address the confirmation link was sent to
+	NewEmail string `json:"newEmail"`
+}
+
+// handleChangeEmailConfirm changes the user's email with the token sent to the new address. It requires the
+// user's session too, so that only someone with both the account and the new mailbox can complete it.
+//
+//	@Summary		Change Email Confirm
+//	@Description	Changes the users email with the token sent to the new email
+//	@Tags			auth
+//	@Produce		json
+//	@Param			userId	path	string	true	"the user ID"
+//	@Param			token	path	string	true	"the token sent to the new email"
+//	@Success		200		object	standardJsonResponse{data=thunderdome.User}
+//	@Failure		403		object	standardJsonResponse{}
+//	@Failure		500		object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/users/{userId}/email-change/{token}/confirm [post]
+func (s *Service) handleChangeEmailConfirm() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if s.ssoEnabled() {
+			s.Failure(w, r, http.StatusForbidden, Errorf(EINVALID, "SSO_ENABLED"))
+			return
+		}
+
+		ctx := r.Context()
+		sessionUserID, _ := ctx.Value(contextKeyUserID).(string)
+
+		userID := r.PathValue("userId")
+		token := r.PathValue("token")
+		for _, id := range []string{userID, token} {
+			if idErr := validate.Var(id, "required,uuid"); idErr != nil {
+				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+				return
+			}
+		}
+
+		u, err := s.UserDataSvc.GetUserByID(ctx, userID)
+		if err != nil {
+			s.Logger.Ctx(ctx).Error("handleChangeEmailConfirm error", zap.Error(err),
+				zap.String("session_user_id", sessionUserID), zap.String("user_id", userID))
+			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+		oldEmail := u.Email
+
+		newEmail, err := s.UserDataSvc.ConfirmEmailChange(ctx, userID, token)
+		if err != nil {
+			s.Logger.Ctx(ctx).Error("handleChangeEmailConfirm error", zap.Error(err),
+				zap.String("session_user_id", sessionUserID), zap.String("user_id", userID))
+			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+
+		// only log, the change is already made
+		if emailErr := s.Email.SendEmailChangeConfirmation(u.Name, oldEmail, newEmail); emailErr != nil {
+			s.Logger.Ctx(ctx).Error("handleChangeEmailConfirm error", zap.Error(emailErr),
+				zap.String("session_user_id", sessionUserID), zap.String("user_id", userID))
+		}
+
+		u.Email, u.Verified = newEmail, true
+		s.Success(w, r, http.StatusOK, u, nil)
 	}
 }
 

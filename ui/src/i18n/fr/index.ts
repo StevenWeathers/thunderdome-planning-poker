@@ -243,6 +243,7 @@ const fr: Translation = {
   mfa2faRemoveText: 'Êtes-vous sûr de vouloir supprimer 2FA/MFA ?',
   mfa2faSetup: 'Configurer 2FA/MFA',
   mfaAuthError: "Erreur de validation du jeton d'authentification",
+  mfaTooManyAttempts: 'Trop de codes incorrects. La connexion est temporairement bloquée, réessayez plus tard.',
   mfaConfirmToken: 'Confirmer le jeton',
   mfaGenerateFailed: "échec de l'initialisation de la configuration 2FA/MFA",
   mfaSecretKeyLabel: 'Clé secrète',
@@ -722,6 +723,11 @@ const fr: Translation = {
   newEmailToLogin: 'À partir de maintenant, utilisez votre nouveau mail pour vous connecter.',
   newEmail: 'Nouveau mail',
   enterYourNewEmail: 'Entrez votre nouveau mail',
+  newEmailCheckInbox:
+    'Nous avons envoyé un lien de confirmation à {email}. Votre e-mail changera lorsque vous l’ouvrirez en étant connecté.',
+  confirmNewEmail: 'Confirmer le nouvel e-mail',
+  confirmNewEmailError: 'Ce lien est invalide ou a expiré, ou l’e-mail est déjà utilisé.',
+  confirmNewEmailLoginRequired: 'Connectez-vous à votre compte, puis rouvrez le lien reçu par e-mail.',
   retroSettings: 'Paramètres de rétro',
   enterFacilitatorCode: 'Entrez le code facilitateur',
   // Modal ariaLabels

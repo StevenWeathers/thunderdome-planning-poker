@@ -161,6 +161,9 @@
   router.on(`${appRoutes.profile}/change-email/:changeId`, params => {
     showPage(() => import('./pages/user/ChangeEmail.svelte'), params, 'change-email');
   });
+  router.on(`${appRoutes.profile}/verify-email/:token`, params => {
+    showPage(() => import('./pages/user/VerifyNewEmail.svelte'), params, 'verify-new-email');
+  });
   router.on(appRoutes.teams, () => {
     showPage(() => import('./pages/team/Teams.svelte'), {}, 'teams');
   });

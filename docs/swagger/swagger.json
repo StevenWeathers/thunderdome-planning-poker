@@ -3417,6 +3417,12 @@
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
@@ -17797,7 +17803,7 @@
         },
         "/user/{userId}/email-change/{changeId}": {
             "post": {
-                "description": "Attempts to change the users email\nRequires a valid change ID",
+                "description": "Sends a confirmation link to the new email, the email is unchanged until it is confirmed\nRequires a valid change ID, sent to the current email",
                 "produces": [
                     "application/json"
                 ],
@@ -17821,7 +17827,7 @@
                         "required": true
                     },
                     {
-                        "description": "the user object to update",
+                        "description": "the new email",
                         "name": "user",
                         "in": "body",
                         "required": true,
@@ -18472,6 +18478,71 @@
                                     "properties": {
                                         "data": {
                                             "$ref": "#/definitions/thunderdome.Credential"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/users/{userId}/email-change/{token}/confirm": {
+            "post": {
+                "description": "Changes the users email with the token sent to the new email",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Change Email Confirm",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the token sent to the new email",
+                        "name": "token",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.User"
                                         }
                                     }
                                 }

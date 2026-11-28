@@ -181,6 +181,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("POST "+prefix+"/api/users/{userId}/request-verify", a.userOnly(a.entityUserOnly(a.handleVerifyRequest())))
 	router.Handle("POST "+prefix+"/api/users/{userId}/email-change", a.userOnly(a.entityUserOnly(a.handleChangeEmailRequest())))
 	router.Handle("POST "+prefix+"/api/users/{userId}/email-change/{changeId}", a.userOnly(a.entityUserOnly(a.handleChangeEmailAction())))
+	router.Handle("POST "+prefix+"/api/users/{userId}/email-change/{token}/confirm", a.userOnly(a.entityUserOnly(a.handleChangeEmailConfirm())))
 	router.Handle("POST "+prefix+"/api/users/{userId}/support-ticket", a.userOnly(a.entityUserOnly(a.handleCreateSupportTicket())))
 	router.Handle("GET "+prefix+"/api/users/{userId}/invites", a.userOnly(a.registeredUserOnly(a.verifiedUserOnly(a.handleGetPendingUserInvites()))))
 	router.Handle("POST "+prefix+"/api/users/{userId}/invite/team/{inviteId}", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleUserTeamInvite()))))

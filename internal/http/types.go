@@ -363,7 +363,8 @@ type UserDataSvc interface {
 	GetActiveCountries(ctx context.Context) ([]string, error)
 	GetUserCredentialByUserID(ctx context.Context, userID string) (*thunderdome.Credential, error)
 	RequestEmailChange(ctx context.Context, userId string) (string, error)
-	ConfirmEmailChange(ctx context.Context, userId string, token string, newEmail string) error
+	StartNewEmailVerification(ctx context.Context, userID string, changeID string, newEmail string) (string, error)
+	ConfirmEmailChange(ctx context.Context, userID string, token string) (string, error)
 	CreateSupportTicket(ctx context.Context, userId, fullName, email, inquiry string) (thunderdome.SupportTicket, error)
 }
 
@@ -677,6 +678,7 @@ type EmailService interface {
 	SendMagicLink(userName string, userEmail string, token string) error
 	SendMagicLinkNoAccount(userEmail string, allowRegistration bool) error
 	SendRegistrationLink(userName string, userEmail string, token string) error
+	SendMFALockout(userName string, userEmail string, minutes int, passwordLogin bool, magicLinkLogin bool) error
 	SendDeleteConfirmation(userName string, userEmail string) error
 	SendTeamInvite(TeamName string, userEmail string, inviteID string) error
 	SendOrganizationInvite(organizationName string, userEmail string, inviteID string) error
@@ -685,6 +687,7 @@ type EmailService interface {
 	SendRetroOverview(retro *thunderdome.Retro, template *thunderdome.RetroTemplate, userName string, userEmail string) error
 	SendEmailChangeRequest(userName string, userEmail string, changeId string) error
 	SendEmailChangeConfirmation(userName string, userEmail string, newEmail string) error
+	SendNewEmailVerification(userName string, newEmail string, token string) error
 	SendNewTicketToAdmins(adminUser thunderdome.User, ticketID string) error
 	SendHealthCheckInvite(userName string, userEmail string, teamName string, healthCheckName string, deadline time.Time, teamID string, healthCheckID string) error
 }
