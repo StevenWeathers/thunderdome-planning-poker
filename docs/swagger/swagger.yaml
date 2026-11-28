@@ -122,6 +122,11 @@ definitions:
         items:
           type: string
         type: array
+      votingMode:
+        enum:
+        - sync
+        - async
+        type: string
     required:
     - name
     - pointAverageRounding
@@ -583,6 +588,11 @@ definitions:
         - ceil
         - floor
         - round
+        type: string
+      votingMode:
+        enum:
+        - sync
+        - async
         type: string
     type: object
   http.privateEstimationScaleRequestBody:
@@ -1691,6 +1701,8 @@ definitions:
     properties:
       activePlanId:
         type: string
+      asyncPhase:
+        type: string
       autoFinishVoting:
         type: boolean
       createdDate:
@@ -1737,8 +1749,12 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.PokerUser'
         type: array
+      votingDeadline:
+        type: string
       votingLocked:
         type: boolean
+      votingMode:
+        type: string
     type: object
   thunderdome.PokerSettings:
     properties:
@@ -1765,6 +1781,8 @@ definitions:
       teamId:
         type: string
       updatedAt:
+        type: string
+      votingMode:
         type: string
     type: object
   thunderdome.PokerUser:

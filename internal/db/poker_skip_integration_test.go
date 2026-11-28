@@ -21,7 +21,7 @@ func TestPokerSkipStory(t *testing.T) {
 	newGame := func(t *testing.T) *thunderdome.Poker {
 		t.Helper()
 		game, err := games.CreateGame(ctx, userID, "integration", scaleID, []string{"1"},
-			[]*thunderdome.Story{{Name: "first"}, {Name: "second"}}, false, "ceil", "", "", false)
+			[]*thunderdome.Story{{Name: "first"}, {Name: "second"}}, false, "ceil", "", "", false, "")
 		require.NoError(t, err)
 
 		return game

@@ -94,12 +94,12 @@ func TestConcurrentGameCreation(t *testing.T) {
 		}},
 		{"poker game", "poker", func() error {
 			_, err := games.CreateGame(ctx, userID, "integration", scaleID, []string{"1"}, nil,
-				false, "ceil", "", "", false)
+				false, "ceil", "", "", false, "")
 			return err
 		}},
 		{"team poker game", "poker", func() error {
 			_, err := games.TeamCreateGame(ctx, teamID, userID, "integration", scaleID, []string{"1"}, nil,
-				false, "ceil", "", "", false)
+				false, "ceil", "", "", false, "")
 			return err
 		}},
 	}
