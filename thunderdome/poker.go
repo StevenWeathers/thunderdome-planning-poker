@@ -1,8 +1,12 @@
 package thunderdome
 
 import (
+	"errors"
 	"time"
 )
+
+// ErrPokerVoteRejected is returned when voting isn't open on the story or the value isn't allowed by the game
+var ErrPokerVoteRejected = errors.New("VOTE_REJECTED")
 
 // PokerUser aka user
 type PokerUser struct {

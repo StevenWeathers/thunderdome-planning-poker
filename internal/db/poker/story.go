@@ -27,6 +27,19 @@ func (d *Service) requireStoryInGame(pokerID string, storyID string) error {
 	return nil
 }
 
+// requireVoteAccepted reports a vote change that matched no story open for it
+func requireVoteAccepted(result sql.Result) error {
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("poker vote rows affected error: %v", err)
+	}
+	if rows == 0 {
+		return thunderdome.ErrPokerVoteRejected
+	}
+
+	return nil
+}
+
 // GetStories retrieves stories for given poker game
 func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story {
 	var stories = make([]*thunderdome.Story, 0)
@@ -129,9 +142,9 @@ func (d *Service) ActivateStoryVoting(pokerID string, storyID string) ([]*thunde
 	return stories, nil
 }
 
-// SetVote sets a users vote for the story
-func (d *Service) SetVote(pokerID string, userID string, storyID string, voteValue string) (Stories []*thunderdome.Story, allUsersVoted bool) {
-	if _, err := d.DB.Exec(
+// SetVote sets a users vote for the story, only while voting is open and with a value allowed by the game
+func (d *Service) SetVote(pokerID string, userID string, storyID string, voteValue string) (Stories []*thunderdome.Story, allUsersVoted bool, err error) {
+	result, err := d.DB.Exec(
 		`UPDATE thunderdome.poker_story p1
 		SET votes = (
 			SELECT json_agg(data)
@@ -139,16 +152,21 @@ func (d *Service) SetVote(pokerID string, userID string, storyID string, voteVal
 				SELECT coalesce(newVote."warriorId", oldVote."warriorId") AS "warriorId", coalesce(newVote.vote, oldVote.vote) AS vote
 				FROM jsonb_populate_recordset(null::thunderdome.UsersVote,p1.votes) AS oldVote
 				FULL JOIN jsonb_populate_recordset(null::thunderdome.UsersVote,
-					('[{"warriorId":"'|| $2::TEXT ||'", "vote":"'|| $3 ||'"}]')::JSONB
+					jsonb_build_array(jsonb_build_object('warriorId', $2::TEXT, 'vote', $3::TEXT))
 				) AS newVote
 				ON newVote."warriorId" = oldVote."warriorId"
 			) data
 		)
-		WHERE p1.id = $1 AND p1.poker_id = $4;`,
-		storyID, userID, voteValue, pokerID); err != nil {
-		d.Logger.Error("CALL thunderdome.poker_user_vote_set error", zap.Error(err),
-			zap.String("PokerID", pokerID), zap.String("UserID", userID),
-			zap.String("StoryID", storyID), zap.String("VoteValue", voteValue))
+		FROM thunderdome.poker p
+		WHERE p1.id = $1 AND p1.poker_id = $4 AND p.id = p1.poker_id
+			AND p1.active AND NOT p.voting_locked AND p.end_time IS NULL
+			AND $3::TEXT = ANY(p.point_values_allowed);`,
+		storyID, userID, voteValue, pokerID)
+	if err != nil {
+		return nil, false, fmt.Errorf("poker set vote query error: %v", err)
+	}
+	if err := requireVoteAccepted(result); err != nil {
+		return nil, false, err
 	}
 
 	stories := d.GetStories(pokerID, "")
@@ -173,12 +191,12 @@ func (d *Service) SetVote(pokerID string, userID string, storyID string, voteVal
 		}
 	}
 
-	return stories, allVoted
+	return stories, allVoted, nil
 }
 
 // RetractVote removes a users vote for the story
 func (d *Service) RetractVote(pokerID string, userID string, storyID string) ([]*thunderdome.Story, error) {
-	if _, err := d.DB.Exec(
+	result, err := d.DB.Exec(
 		`UPDATE thunderdome.poker_story p1
 		SET votes = (
 			SELECT coalesce(json_agg(data), '[]'::JSON)
@@ -188,11 +206,15 @@ func (d *Service) RetractVote(pokerID string, userID string, storyID string) ([]
 				WHERE oldVote."warriorId" != $2
 			) data
 		)
-		WHERE p1.id = $1 AND p1.poker_id = $3;
-    `, storyID, userID, pokerID); err != nil {
-		d.Logger.Error("poker retract vote query error", zap.Error(err),
-			zap.String("PokerID", pokerID), zap.String("UserID", userID), zap.String("StoryID", storyID))
+		FROM thunderdome.poker p
+		WHERE p1.id = $1 AND p1.poker_id = $3 AND p.id = p1.poker_id
+			AND p1.active AND NOT p.voting_locked AND p.end_time IS NULL;
+    `, storyID, userID, pokerID)
+	if err != nil {
 		return nil, fmt.Errorf("poker retract vote query error: %v", err)
+	}
+	if err := requireVoteAccepted(result); err != nil {
+		return nil, err
 	}
 
 	stories := d.GetStories(pokerID, "")
