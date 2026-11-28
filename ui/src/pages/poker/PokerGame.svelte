@@ -29,6 +29,10 @@
   import Badge from '../../components/global/Badge.svelte';
   import EndStatusBadge from '../../components/global/EndStatusBadge.svelte';
   import EndGameModal from '../../components/poker/EndGameModal.svelte';
+  import AsyncControls from '../../components/poker/AsyncControls.svelte';
+  import AsyncReview from '../../components/poker/AsyncReview.svelte';
+  import AsyncVoting from '../../components/poker/AsyncVoting.svelte';
+  import { syncOwnVotes, type OwnVotes } from '../../components/poker/asyncVoting';
 
   interface Props {
     battleId: string;
@@ -90,6 +94,24 @@
   let voteStartTime: Date = $state(new Date());
   let showEndGameModal: boolean = $state(false);
   let gameOver: boolean = $derived(typeof pokerGame.endTime !== 'undefined' && pokerGame.endTime !== null);
+  let isAsync = $derived(pokerGame.votingMode === 'async');
+  // setup and voting of an async game, when votes are hidden and stories can't be opened live
+  let collectingVotes = $derived(isAsync && pokerGame.asyncPhase !== 'review');
+  let ownVotes: OwnVotes = $state({});
+  // async votes sent but not yet confirmed, so a vote the server rejects is never shown as cast
+  let pendingVotes: OwnVotes = {};
+
+  const updatePlans = (plans: Array<PokerStory>, confirmPending = false) => {
+    pokerGame.plans = plans;
+    ownVotes = syncOwnVotes(plans, $user.id, ownVotes, confirmPending ? pendingVotes : {});
+    if (confirmPending) {
+      for (const story of plans) {
+        if (story.votes.some(v => v.warriorId === $user.id)) {
+          delete pendingVotes[story.id];
+        }
+      }
+    }
+  };
 
   let ws: any;
 
@@ -108,6 +130,8 @@
         JoinPassRequired = false;
         pokerGame = JSON.parse(parsedEvent.value);
         points = pokerGame.pointValuesAllowed;
+        pendingVotes = {};
+        ownVotes = syncOwnVotes(pokerGame.plans, $user.id, {});
         const { spectator = false } = pokerGame.users.find(w => w.id === $user.id) || {};
         isSpectator = spectator;
 
@@ -158,10 +182,10 @@
         isSpectator = updatedWarrior.spectator;
         break;
       case 'plan_added':
-        pokerGame.plans = JSON.parse(parsedEvent.value);
+        updatePlans(JSON.parse(parsedEvent.value));
         break;
       case 'story_arranged':
-        pokerGame.plans = JSON.parse(parsedEvent.value);
+        updatePlans(JSON.parse(parsedEvent.value));
         break;
       case 'plan_activated':
         const updatedPlans = JSON.parse(parsedEvent.value);
@@ -169,7 +193,7 @@
         currentStory = activePlan;
         voteStartTime = new Date(activePlan.voteStartTime);
 
-        pokerGame.plans = updatedPlans;
+        updatePlans(updatedPlans);
         pokerGame.activePlanId = activePlan.id;
         pokerGame.votingLocked = false;
         vote = '';
@@ -177,7 +201,7 @@
       case 'plan_skipped':
         const updatedPlans2 = JSON.parse(parsedEvent.value);
         currentStory = { ...defaultStory };
-        pokerGame.plans = updatedPlans2;
+        updatePlans(updatedPlans2);
         pokerGame.activePlanId = '';
         pokerGame.votingLocked = true;
         vote = '';
@@ -187,7 +211,8 @@
         break;
       case 'vote_activity':
         const votedWarrior = pokerGame.users.find(w => w.id === parsedEvent.userId);
-        if ($user.notificationsEnabled) {
+        // async voters work through every story, announcing each vote would bury the page
+        if ($user.notificationsEnabled && pokerGame.asyncPhase !== 'voting') {
           notifications.success(
             `${$LL.warriorVoted({
               name: votedWarrior.name,
@@ -196,11 +221,11 @@
           );
         }
 
-        pokerGame.plans = JSON.parse(parsedEvent.value);
+        updatePlans(JSON.parse(parsedEvent.value), parsedEvent.userId === $user.id);
         break;
       case 'vote_retracted':
         const devotedWarrior = pokerGame.users.find(w => w.id === parsedEvent.userId);
-        if ($user.notificationsEnabled) {
+        if ($user.notificationsEnabled && pokerGame.asyncPhase !== 'voting') {
           notifications.warning(
             `${$LL.warriorRetractedVote({
               name: devotedWarrior.name,
@@ -209,20 +234,41 @@
           );
         }
 
-        pokerGame.plans = JSON.parse(parsedEvent.value);
+        updatePlans(JSON.parse(parsedEvent.value));
         break;
       case 'voting_ended':
-        pokerGame.plans = JSON.parse(parsedEvent.value);
+        updatePlans(JSON.parse(parsedEvent.value));
         pokerGame.votingLocked = true;
         break;
-      case 'plan_finalized':
-        pokerGame.plans = JSON.parse(parsedEvent.value);
+      case 'plan_finalized': {
+        updatePlans(JSON.parse(parsedEvent.value));
+        // async review can point any story, which leaves a revote of another one running
+        const revoting = pokerGame.plans.find(p => p.id === pokerGame.activePlanId);
+        if (isAsync && revoting && revoting.points === '') {
+          break;
+        }
         pokerGame.activePlanId = '';
+        pokerGame.votingLocked = pokerGame.votingLocked || isAsync;
         currentStory = { ...defaultStory };
         vote = '';
         break;
+      }
+      case 'voting_phase_updated': {
+        const phase = JSON.parse(parsedEvent.value);
+        pokerGame.asyncPhase = phase.asyncPhase;
+        pokerGame.votingDeadline = phase.votingDeadline;
+        pokerGame.votingLocked = phase.votingLocked;
+        pokerGame.activePlanId = phase.activePlanId;
+        pendingVotes = {};
+        updatePlans(phase.plans);
+        if (phase.activePlanId === '') {
+          currentStory = { ...defaultStory };
+          vote = '';
+        }
+        break;
+      }
       case 'plan_revised':
-        pokerGame.plans = JSON.parse(parsedEvent.value);
+        updatePlans(JSON.parse(parsedEvent.value));
         if (pokerGame.activePlanId !== '') {
           const activePlan = pokerGame.plans.find(p => p.id === pokerGame.activePlanId);
           currentStory = activePlan;
@@ -236,7 +282,7 @@
           currentStory = { ...defaultStory };
         }
 
-        pokerGame.plans = postBurnPlans;
+        updatePlans(postBurnPlans);
 
         break;
       case 'leaders_updated':
@@ -356,6 +402,16 @@
     sendSocketEvent('retract_vote', pokerGame.activePlanId);
   };
 
+  const handleAsyncVote = (planId: string, voteValue: string) => {
+    pendingVotes[planId] = voteValue;
+    sendSocketEvent('vote', JSON.stringify({ planId, voteValue, autoFinishVoting: false }));
+  };
+
+  const handleAsyncUnvote = (planId: string) => {
+    delete pendingVotes[planId];
+    sendSocketEvent('retract_vote', planId);
+  };
+
   // Determine if the warrior has voted on active Plan yet
   function didVote(warriorId: string) {
     if (pokerGame.activePlanId === '' || (pokerGame.votingLocked && pokerGame.hideVoterIdentity)) {
@@ -470,7 +526,7 @@
 <PageLayout>
   <div class="mb-6 flex flex-wrap">
     <div class="w-full text-center md:w-2/3 md:text-left">
-      {#if !gameOver}
+      {#if !gameOver && !(isAsync && currentStory.id === '')}
         <h1
           class="text-4xl font-semibold font-rajdhani leading-tight dark:text-white flex items-center flex-wrap gap-2"
         >
@@ -505,6 +561,17 @@
       >
         {pokerGame.name}
       </h2>
+      {#if isAsync && !gameOver}
+        <span class="inline-block ms-2" data-testid="async-phase">
+          <Badge
+            label={pokerGame.asyncPhase === 'setup'
+              ? $LL.asyncPhaseSetup()
+              : pokerGame.asyncPhase === 'voting'
+                ? $LL.asyncPhaseVoting()
+                : $LL.asyncPhaseReview()}
+          />
+        </span>
+      {/if}
       {#if pokerGame.endTime}
         <EndStatusBadge
           endTime={pokerGame.endTime}
@@ -521,7 +588,22 @@
 
   <div class="flex flex-wrap mb-4 -mx-4">
     <div class="w-full lg:w-3/4 px-4">
-      {#if !gameOver}
+      {#if isAsync && pokerGame.asyncPhase === 'setup' && !gameOver}
+        <p class="mb-4 text-lg dark:text-gray-300" data-testid="async-setup">{$LL.asyncSetupWaiting()}</p>
+      {:else if isAsync && pokerGame.asyncPhase === 'voting' && !gameOver}
+        <AsyncVoting
+          plans={pokerGame.plans}
+          {points}
+          {ownVotes}
+          {isSpectator}
+          deadline={pokerGame.votingDeadline}
+          onVote={handleAsyncVote}
+          onRetract={handleAsyncUnvote}
+        />
+      {/if}
+
+      <!-- an async game only has voting cards while a story is revoted during review -->
+      {#if !gameOver && (!isAsync || (!collectingVotes && pokerGame.activePlanId))}
         {#if showVotingResults}
           <div class=" mb-2 md:mb-4">
             <VotingMetrics
@@ -548,7 +630,19 @@
         {/if}
       {/if}
 
+      {#if isAsync && pokerGame.asyncPhase === 'review'}
+        <AsyncReview
+          plans={pokerGame.plans}
+          {points}
+          users={pokerGame.users}
+          hideVoterIdentity={pokerGame.hideVoterIdentity}
+          canManage={isFacilitator && !gameOver}
+          {sendSocketEvent}
+        />
+      {/if}
+
       <PokerStories
+        canActivate={!isAsync}
         plans={pokerGame.plans}
         {isFacilitator}
         {sendSocketEvent}
@@ -575,7 +669,7 @@
               {isFacilitator}
               voted={didVote(war.id)}
               points={showVote(war.id)}
-              autoFinishVoting={pokerGame.autoFinishVoting}
+              autoFinishVoting={pokerGame.autoFinishVoting || isAsync}
               {sendSocketEvent}
               {notifications}
               {gameOver}
@@ -583,7 +677,17 @@
           {/if}
         {/each}
 
-        {#if isFacilitator && !gameOver}
+        {#if isFacilitator && !gameOver && isAsync}
+          <AsyncControls
+            phase={pokerGame.asyncPhase}
+            plans={pokerGame.plans}
+            users={pokerGame.users}
+            {sendSocketEvent}
+            {notifications}
+          />
+        {/if}
+
+        {#if isFacilitator && !gameOver && !collectingVotes}
           <VotingControls
             {points}
             planId={pokerGame.activePlanId}
@@ -664,7 +768,13 @@
   {/if}
 
   {#if showEndGameModal}
-    <EndGameModal toggleModal={toggleEndGame} handleSubmit={handleEndGame} {notifications} {xfetch} />
+    <EndGameModal
+      toggleModal={toggleEndGame}
+      handleSubmit={handleEndGame}
+      votesHidden={collectingVotes}
+      {notifications}
+      {xfetch}
+    />
   {/if}
 
   {#if showDeleteGame}

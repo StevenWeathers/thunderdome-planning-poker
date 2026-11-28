@@ -18,6 +18,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
 - [Game](#game)
   - [Create a Game](#create-a-game)
   - [Game](#game-1)
+  - [Asynchronous Voting](#asynchronous-voting)
   - [Stories](#stories)
   - [Users](#users)
   - [Invite](#invite)
@@ -142,6 +143,9 @@ You can create a game to determine the size of a story, or join one in progress.
 
 - Name
 - Team (optional)
+- Voting Mode, default: Live  
+  Other options; [Asynchronous](#asynchronous-voting). It can't be changed after the game is created. Default poker
+  settings for a team, department or organization can set it.
 - Point Range Allowed, default: [ 1, 2, 3, 5, 8, 13, ? ]
 - Stories  
   Upload an XML or CSV for stories, or add manually. See note in Stories.
@@ -160,6 +164,25 @@ finished.
 If the team agrees, the game is over. If not, then it has just begun!
 
 ![Game Session](img/game-session.png)
+
+### Asynchronous Voting
+
+Let your team estimate in their own time, then meet only to discuss the results. An asynchronous game has three phases,
+and the facilitator moves it between them. No emails or other reminders are sent, so share the game link yourself.
+
+1. **Setting up**  
+   Add your stories, then open voting, with a deadline if you want one.
+2. **Voting open**  
+   Players vote on any story in any order, and can change their votes. Nobody sees anyone else's votes. The facilitator
+   sees how many stories each player has voted on. The count includes only people who have opened the game, so check
+   that everyone you expect is listed. After a deadline passes, votes are no longer accepted until the facilitator
+   changes it or closes voting.
+3. **Review**  
+   Close voting to see every story's results. Stories without agreement are marked for discussion. The facilitator
+   assigns points, can revote a story live (which clears its votes), or can reopen voting for latecomers without losing
+   votes. Players can change their votes while voting is reopened.
+
+A game that is ended before review can only be cancelled, and its votes stay hidden.
 
 ### Stories
 
