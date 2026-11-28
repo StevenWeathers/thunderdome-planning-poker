@@ -397,6 +397,29 @@ func containsLink(input string) bool {
 	return re.MatchString(input)
 }
 
+// inviteEmail returns the address to store and send an invite to, matching how the invitee's account
+// stores it so that they can accept. OIDC and Google accounts keep the provider's address as is.
+func (s *Service) inviteEmail(ctx context.Context, email string) (string, error) {
+	typed := strings.ToLower(email)
+	sanitized := thunderdome.SanitizeEmail(email)
+	if s.Config.OIDCAuth.Enabled {
+		return typed, nil
+	}
+	if typed == sanitized {
+		return sanitized, nil
+	}
+
+	google, err := s.AuthDataSvc.HasGoogleAccount(ctx, typed)
+	if err != nil {
+		return "", err
+	}
+	if google {
+		return typed, nil
+	}
+
+	return sanitized, nil
+}
+
 // googleAccountBlocksRegistration reports whether a new account would shadow a Google user's. When magic
 // links are required they reach their account by link, which a new account with their email would take over.
 func (s *Service) googleAccountBlocksRegistration(ctx context.Context, email string) (bool, error) {

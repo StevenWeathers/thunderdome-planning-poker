@@ -443,7 +443,7 @@ func (s *Service) SendEmailChangeRequest(userName string, userEmail string, chan
 					Instructions: "Change your account email now, the following link will expire within an hour of the original request.",
 					Button: hermes.Button{
 						Text: "Change Email",
-						Link: s.Config.AppURL + "/profile/change-email/" + changeId,
+						Link: s.Config.AppURL + "profile/change-email/" + changeId,
 					},
 				},
 				{
@@ -475,6 +475,31 @@ func (s *Service) SendEmailChangeRequest(userName string, userEmail string, chan
 	}
 
 	return nil
+}
+
+// SendNewEmailVerification sends a user's requested new email the link that confirms they own it
+func (s *Service) SendNewEmailVerification(userName string, newEmail string, token string) error {
+	emailBody, err := s.generateBody(
+		hermes.Body{
+			Name:   userName,
+			Intros: []string{"Confirm this is your new Thunderdome account email."},
+			Actions: []hermes.Action{
+				{
+					Instructions: "Log in to your account, then use the following link within an hour to finish the change.",
+					Button: hermes.Button{
+						Text: "Confirm Email",
+						Link: s.Config.AppURL + "profile/verify-email/" + token,
+					},
+				},
+			},
+			Outros: []string{"If you didn't request this change you can ignore this email."},
+		},
+	)
+	if err != nil {
+		return fmt.Errorf("error generating new email verification: %w", err)
+	}
+
+	return s.send(userName, newEmail, "Confirm your new Thunderdome account email", emailBody)
 }
 
 // SendEmailChangeConfirmation sends the email change confirmation email to user

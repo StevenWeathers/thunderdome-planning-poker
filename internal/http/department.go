@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
-	"strings"
 
 	"go.uber.org/zap"
 
@@ -929,7 +928,12 @@ func (s *Service) handleDepartmentInviteUser() http.HandlerFunc {
 			return
 		}
 
-		userEmail := strings.ToLower(u.Email)
+		userEmail, addressErr := s.inviteEmail(ctx, u.Email)
+		if addressErr != nil {
+			s.Logger.Ctx(ctx).Error("handleDepartmentInviteUser error", zap.Error(addressErr))
+			s.Failure(w, r, http.StatusInternalServerError, addressErr)
+			return
+		}
 
 		inviteID, inviteErr := s.OrganizationDataSvc.DepartmentInviteUser(ctx, departmentID, userEmail, u.Role)
 		if inviteErr != nil {

@@ -341,7 +341,12 @@ func (s *Service) handleTeamInviteUser() http.HandlerFunc {
 			return
 		}
 
-		userEmail := strings.ToLower(u.Email)
+		userEmail, addressErr := s.inviteEmail(ctx, u.Email)
+		if addressErr != nil {
+			s.Logger.Ctx(ctx).Error("handleTeamInviteUser error", zap.Error(addressErr))
+			s.Failure(w, r, http.StatusInternalServerError, addressErr)
+			return
+		}
 
 		if s.Config.LdapEnabled || s.Config.HeaderAuthEnabled || s.Config.OIDCAuth.Enabled {
 			user, userErr := s.UserDataSvc.GetUserByEmail(ctx, userEmail)

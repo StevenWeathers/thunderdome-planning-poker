@@ -242,6 +242,7 @@ const es: Translation = {
   mfa2faRemoveText: '¿Estás seguro de que quieres eliminar 2FA/MFA?',
   mfa2faSetup: 'Configurar 2FA/MFA',
   mfaAuthError: 'Error al validar el autentificador',
+  mfaTooManyAttempts: 'Demasiados códigos incorrectos. El acceso está bloqueado temporalmente, inténtalo más tarde.',
   mfaConfirmToken: 'Confirmar Token',
   mfaGenerateFailed: 'fallo al iniciar la configuración 2FA/MFA',
   mfaSecretKeyLabel: 'Clave secreta',
@@ -719,6 +720,11 @@ const es: Translation = {
   newEmailToLogin: 'A partir de ahora, use su nuevo correo electrónico para iniciar sesión.',
   newEmail: 'Nuevo Correo Electrónico',
   enterYourNewEmail: 'Ingrese su nuevo correo electrónico',
+  newEmailCheckInbox:
+    'Hemos enviado un enlace de confirmación a {email}. Tu correo cambiará cuando lo abras con la sesión iniciada.',
+  confirmNewEmail: 'Confirmar nuevo correo',
+  confirmNewEmailError: 'Este enlace no es válido o ha caducado, o el correo ya está en uso.',
+  confirmNewEmailLoginRequired: 'Inicia sesión en tu cuenta y vuelve a abrir el enlace del correo.',
   retroSettings: 'Retro Settings',
   enterFacilitatorCode: 'Enter the Facilitator Code',
   // Modal ariaLabels

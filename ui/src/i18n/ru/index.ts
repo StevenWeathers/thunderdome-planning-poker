@@ -242,6 +242,7 @@ const ru: Translation = {
   mfa2faRemoveText: 'Are you sure you want to remove 2FA/MFA?',
   mfa2faSetup: 'Setup 2FA/MFA',
   mfaAuthError: 'Error validating authenticator token',
+  mfaTooManyAttempts: 'Слишком много неверных кодов. Вход временно заблокирован, попробуйте позже.',
   mfaConfirmToken: 'Confirm Token',
   mfaGenerateFailed: 'failed to start 2FA/MFA setup',
   mfaSecretKeyLabel: 'Secret Key',
@@ -719,6 +720,11 @@ const ru: Translation = {
   newEmailToLogin: 'Отныне используйте новую электронную почту для входа.',
   newEmail: 'Новая электронная почта',
   enterYourNewEmail: 'Введите новую электронную почту',
+  newEmailCheckInbox:
+    'Мы отправили ссылку для подтверждения на {email}. Почта изменится, когда вы откроете её, войдя в учётную запись.',
+  confirmNewEmail: 'Подтвердить новую почту',
+  confirmNewEmailError: 'Ссылка недействительна или устарела, либо эта почта уже используется.',
+  confirmNewEmailLoginRequired: 'Войдите в учётную запись и снова откройте ссылку из письма.',
   retroSettings: 'Retro Settings',
   enterFacilitatorCode: 'Enter the Facilitator Code',
   // Modal ariaLabels

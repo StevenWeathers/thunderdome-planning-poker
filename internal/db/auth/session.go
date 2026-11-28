@@ -9,7 +9,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// CreateSession creates a new user authenticated session
+// CreateSession creates a new user authenticated session, one that isn't enabled is only awaiting an MFA passcode
 func (d *Service) CreateSession(ctx context.Context, userID string, enabled bool) (string, error) {
 	sessionID, err := db.RandomBase64String(32)
 	if err != nil {
@@ -17,11 +17,13 @@ func (d *Service) CreateSession(ctx context.Context, userID string, enabled bool
 	}
 
 	if _, sessionErr := d.DB.ExecContext(ctx, `
-		INSERT INTO thunderdome.user_session (session_id, user_id, disabled) VALUES ($1, $2, $3);
+		INSERT INTO thunderdome.user_session (session_id, user_id, disabled, expire_date)
+		VALUES ($1, $2, $3, NOW() + CASE WHEN $3 THEN make_interval(mins => $4) ELSE INTERVAL '7 days' END);
 		`,
 		sessionID,
 		userID,
 		!enabled,
+		thunderdome.MFAPendingSessionMinutes,
 	); sessionErr != nil {
 		return "", fmt.Errorf("create user session query error: %v", sessionErr)
 	}
@@ -32,7 +34,8 @@ func (d *Service) CreateSession(ctx context.Context, userID string, enabled bool
 // EnableSession enables a user authenticated session
 func (d *Service) EnableSession(ctx context.Context, sessionID string) error {
 	if _, sessionErr := d.DB.ExecContext(ctx, `
-		UPDATE thunderdome.user_session SET disabled = false WHERE session_id = $1;
+		UPDATE thunderdome.user_session SET disabled = false, expire_date = NOW() + INTERVAL '7 days'
+		WHERE session_id = $1;
 		`,
 		sessionID,
 	); sessionErr != nil {

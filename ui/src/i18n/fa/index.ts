@@ -243,6 +243,7 @@ const fa: Translation = {
   mfa2faRemoveText: 'آیا مطمئن هستید که می‌خواهید 2FA/MFA را حذف کنید؟',
   mfa2faSetup: 'تنظیم 2FA/MFA',
   mfaAuthError: 'خطا در اعتبارسنجی توکن احراز هویت',
+  mfaTooManyAttempts: 'تعداد کدهای نادرست بیش از حد است. ورود موقتاً مسدود شده است، بعداً دوباره تلاش کنید.',
   mfaConfirmToken: 'تأیید توکن',
   mfaGenerateFailed: 'شروع تنظیم 2FA/MFA ناموفق بود',
   mfaSecretKeyLabel: 'کلید مخفی',
@@ -718,6 +719,10 @@ const fa: Translation = {
   newEmailToLogin: 'از این پس، لطفاً از ایمیل جدید خود برای ورود استفاده کنید.',
   newEmail: 'ایمیل جدید',
   enterYourNewEmail: 'ایمیل جدید خود را وارد کنید',
+  newEmailCheckInbox: 'پیوند تأیید به {email} فرستاده شد. وقتی آن را در حالت ورود باز کنید، ایمیل شما تغییر می‌کند.',
+  confirmNewEmail: 'تأیید ایمیل جدید',
+  confirmNewEmailError: 'این پیوند نامعتبر یا منقضی است، یا ایمیل قبلاً استفاده شده است.',
+  confirmNewEmailLoginRequired: 'وارد حساب خود شوید، سپس پیوند داخل ایمیل را دوباره باز کنید.',
   retroSettings: 'تنظیمات رترو',
   enterFacilitatorCode: 'کد تسهیل‌گر را وارد کنید',
   // Modal ariaLabels

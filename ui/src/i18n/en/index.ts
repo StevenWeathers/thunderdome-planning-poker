@@ -242,6 +242,7 @@ const en: BaseTranslation = {
   mfa2faRemoveText: 'Are you sure you want to remove 2FA/MFA?',
   mfa2faSetup: 'Setup 2FA/MFA',
   mfaAuthError: 'Error validating authenticator token',
+  mfaTooManyAttempts: 'Too many incorrect codes. Logging in is temporarily blocked, try again later.',
   mfaConfirmToken: 'Confirm Token',
   mfaGenerateFailed: 'failed to start 2FA/MFA setup',
   mfaSecretKeyLabel: 'Secret Key',
@@ -718,6 +719,10 @@ const en: BaseTranslation = {
   newEmailToLogin: 'From now on, please use your new email to login.',
   newEmail: 'New Email',
   enterYourNewEmail: 'Enter your new email',
+  newEmailCheckInbox: 'We sent a confirmation link to {email}. Your email changes once you open it while logged in.',
+  confirmNewEmail: 'Confirm new email',
+  confirmNewEmailError: 'This link is invalid or expired, or the email is already in use.',
+  confirmNewEmailLoginRequired: 'Log in to your account, then open the link from your email again.',
   retroSettings: 'Retro Settings',
   enterFacilitatorCode: 'Enter the Facilitator Code',
   // Modal ariaLabels

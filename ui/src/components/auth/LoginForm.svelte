@@ -106,8 +106,14 @@
         user.create(mfaUser);
         router.route(targetPage, true);
       })
-      .catch(function () {
-        notifications.danger($LL.mfaAuthError());
+      .catch(function (error) {
+        if (error?.[1]?.status === 429) {
+          // the pending login was discarded, start over
+          mfaRequired = false;
+          notifications.danger($LL.mfaTooManyAttempts());
+        } else {
+          notifications.danger($LL.mfaAuthError());
+        }
       });
   }
 

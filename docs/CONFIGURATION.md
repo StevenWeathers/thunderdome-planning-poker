@@ -97,6 +97,10 @@ Thunderdome sends emails for user registration related activities, the following
 | `smtp.skip_tls_verify` | SMTP_SKIP_TLS_VERIFY | Set to true to skip TLS verification                                     | false                    |
 | `smtp.sender`          | SMTP_SENDER          | From address in emails sent by Thunderdome.                              | no-reply@thunderdome.dev |
 
+Characters other than letters, numbers and `- _ . @ +` are removed from email addresses entered for accounts, and
+email is sent to the resulting address. For example `o'brien@example.com` becomes `obrien@example.com`. Invites
+under OpenID Connect, or to the address of a Google user, keep the address as entered.
+
 ## Configure Admin Email
 
 To grant Admin access to Thunderdome for the first Admin user create an account first, then set the `ADMIN_EMAIL`
@@ -252,6 +256,21 @@ auth:
   in with Google use a link sent to their verified Google email to reach the same account, and registration is refused
   for that email. If an email and password account has the same address, the link logs in to that one instead.
 - Turning `required` off again lets accounts created without a password set one through Forgot Password.
+
+### Two-factor authentication limits
+
+Users with 2FA have 5 minutes to enter their authenticator code after the first login step. After 5 wrong codes they
+are locked out and emailed about it. Lockouts last 15 minutes, then 1 hour, then 4 hours, then 24 hours for each one
+after that. Wrong codes count until a correct code is entered, which also returns the next lockout to 15 minutes. These
+limits are not configurable.
+
+A password reset doesn't lift a lockout. An administrator with database access can, once satisfied the request is
+genuine:
+
+```sql
+UPDATE thunderdome.user_mfa SET failed_attempts = 0, lockout_count = 0, locked_until = NULL
+WHERE user_id = '<user id>';
+```
 
 ## HTTP Configuration
 

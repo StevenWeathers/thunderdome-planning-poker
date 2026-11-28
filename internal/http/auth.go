@@ -2,6 +2,7 @@ package http
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"strings"
@@ -236,6 +237,7 @@ type mfaLoginRequestBody struct {
 //	@Param			credentials	body	mfaLoginRequestBody	false	"mfa login object"
 //	@Success		200			object	standardJsonResponse{}
 //	@Failure		401			object	standardJsonResponse{}
+//	@Failure		429			object	standardJsonResponse{}
 //	@Failure		500			object	standardJsonResponse{}
 //	@Router			/auth/mfa [post]
 func (s *Service) handleMFALogin() http.HandlerFunc {
@@ -261,6 +263,20 @@ func (s *Service) handleMFALogin() http.HandlerFunc {
 		}
 
 		err := s.AuthDataSvc.MFATokenValidate(ctx, u.SessionID, u.Passcode)
+		if errors.Is(err, thunderdome.ErrMFAAttemptsExceeded) {
+			s.Logger.Ctx(ctx).Warn("handleMFALogin too many attempts")
+			var lockout *thunderdome.MFALockoutError
+			if errors.As(err, &lockout) {
+				emailErr := s.Email.SendMFALockout(
+					lockout.UserName, lockout.Email, lockout.Minutes, !s.Config.MagicLinkRequired, s.Config.MagicLinkEnabled)
+				if emailErr != nil {
+					s.Logger.Ctx(ctx).Error("handleMFALogin error sending lockout email", zap.Error(emailErr),
+						zap.String("user_email", sanitizeUserInputForLogs(lockout.Email)))
+				}
+			}
+			s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, err.Error()))
+			return
+		}
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleMFALogin error", zap.Error(err),
 				zap.String("session_id", u.SessionID))
@@ -480,7 +496,7 @@ func (s *Service) handleUserRegistration() http.HandlerFunc {
 			return
 		}
 
-		emailErr := s.Email.SendWelcome(userName, userEmail, verifyID)
+		emailErr := s.Email.SendWelcome(userName, newUser.Email, verifyID)
 		if emailErr != nil {
 			s.Logger.Ctx(ctx).Error("handleUserRegistration error sending welcome email", zap.Error(emailErr),
 				zap.String("user_email", sanitizeUserInputForLogs(userEmail)),
@@ -547,7 +563,7 @@ func (s *Service) handleForgotPassword() http.HandlerFunc {
 			return
 		}
 
-		userEmail := strings.ToLower(u.Email)
+		userEmail := thunderdome.SanitizeEmail(u.Email)
 
 		resetID, userName, resetErr := s.AuthDataSvc.UserResetRequest(ctx, userEmail)
 		if resetErr == nil {

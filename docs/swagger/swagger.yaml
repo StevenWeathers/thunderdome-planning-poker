@@ -4962,6 +4962,10 @@ paths:
           description: Unauthorized
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "500":
           description: Internal Server Error
           schema:
@@ -13812,8 +13816,8 @@ paths:
   /user/{userId}/email-change/{changeId}:
     post:
       description: |-
-        Attempts to change the users email
-        Requires a valid change ID
+        Sends a confirmation link to the new email, the email is unchanged until it is confirmed
+        Requires a valid change ID, sent to the current email
       parameters:
       - description: the user ID
         in: path
@@ -13825,7 +13829,7 @@ paths:
         name: changeId
         required: true
         type: string
-      - description: the user object to update
+      - description: the new email
         in: body
         name: user
         required: true
@@ -14234,6 +14238,45 @@ paths:
       summary: Get User Credential
       tags:
       - user
+  /users/{userId}/email-change/{token}/confirm:
+    post:
+      description: Changes the users email with the token sent to the new email
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the token sent to the new email
+        in: path
+        name: token
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.User'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Change Email Confirm
+      tags:
+      - auth
   /users/{userId}/invite/department/{inviteId}:
     delete:
       description: Rejects a department invite for the user
