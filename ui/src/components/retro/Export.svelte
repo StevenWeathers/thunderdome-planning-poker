@@ -1,27 +1,68 @@
 <script lang="ts">
+  import { Copy, Download, Printer, Square, SquareCheck } from '@lucide/svelte';
+  import SolidButton from '../global/SolidButton.svelte';
   import LL from '../../i18n/i18n-svelte';
+  import { retroExportFilename, retroToMarkdown, type ExportableRetro } from './retroMarkdown';
+
+  import type { NotificationService } from '../../types/notifications';
 
   interface Props {
-    retro?: any;
+    retro: ExportableRetro;
+    notifications: NotificationService;
   }
 
-  let {
-    retro = {
-      items: [],
-      actionItems: [],
-    },
-  }: Props = $props();
+  let { retro, notifications }: Props = $props();
+
+  const markdown = () => retroToMarkdown(retro, $LL.actionItems());
+
+  function downloadMarkdown() {
+    const url = URL.createObjectURL(new Blob([markdown()], { type: 'text/markdown;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = retroExportFilename(retro.name, 'md');
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function copyMarkdown() {
+    try {
+      // clipboard is unavailable on insecure (http) origins
+      await navigator.clipboard.writeText(markdown());
+      notifications.success($LL.exportMarkdownCopied());
+    } catch (error) {
+      console.error(error);
+      notifications.danger($LL.exportMarkdownCopyError());
+    }
+  }
+
+  // the browser's "Save as PDF" keeps every alphabet and right-to-left text intact without a PDF library
+  const exportPdf = () => window.print();
 </script>
 
-<div class="flex flex-grow p-4 dark:text-white">
-  <div class="px-4">
+<div class="flex flex-col flex-grow w-full p-4 dark:text-white" data-retro-export>
+  <div class="flex flex-wrap gap-2 px-4 mb-6 print:hidden">
+    <SolidButton color="blue" onClick={downloadMarkdown} testid="retro-export-markdown">
+      <Download class="w-4 h-4 me-2" aria-hidden="true" />
+      {$LL.exportDownloadMarkdown()}
+    </SolidButton>
+    <SolidButton color="blue" onClick={copyMarkdown} testid="retro-export-copy-markdown">
+      <Copy class="w-4 h-4 me-2" aria-hidden="true" />
+      {$LL.exportCopyMarkdown()}
+    </SolidButton>
+    <SolidButton color="blue" onClick={exportPdf} testid="retro-export-pdf">
+      <Printer class="w-4 h-4 me-2" aria-hidden="true" />
+      {$LL.exportPdf()}
+    </SolidButton>
+  </div>
+  <div class="px-4 break-words">
+    <h1 class="hidden print:block text-4xl font-rajdhani mb-4">{retro.name}</h1>
     {#each retro.template.format.columns as column (column.name)}
       <div class="mb-4">
-        <h2 class="text-3xl font-rajdhani">{column.label}</h2>
+        <h2 class="text-3xl font-rajdhani break-after-avoid">{column.label}</h2>
         <ul class="ps-12 text-lg">
           {#each retro.items as item (item.id)}
             {#if item.type === column.name}
-              <li>
+              <li class="break-inside-avoid">
                 &bull; {item.content}
                 {#each item.tags ?? [] as tag}
                   <span class="ms-1 text-sm text-gray-600 dark:text-gray-400">[{tag}]</span>
@@ -33,12 +74,51 @@
       </div>
     {/each}
     <div class="mb-4">
-      <h2 class="text-3xl font-rajdhani">{$LL.actionItems()}</h2>
+      <h2 class="text-3xl font-rajdhani break-after-avoid">{$LL.actionItems()}</h2>
       <ul class="ps-12 text-lg">
         {#each retro.actionItems as item (item.id)}
-          <li>&bull; {item.content}</li>
+          <li class="break-inside-avoid">
+            {#if item.completed}
+              <SquareCheck class="inline w-4 h-4 me-1" role="img" aria-label={$LL.completed()} />
+            {:else}
+              <Square class="inline w-4 h-4 me-1" aria-hidden="true" />
+            {/if}
+            <span class="whitespace-pre-wrap">{item.content}</span>
+            {#if item.assignees?.length}
+              <span class="text-gray-600 dark:text-gray-400">
+                &mdash; {item.assignees.map(a => a.name).join(', ')}
+              </span>
+            {/if}
+          </li>
         {/each}
       </ul>
     </div>
   </div>
 </div>
+
+<style>
+  /* print only the retro results; :has scopes these rules to while the export view is open */
+  @media print {
+    :global(body:has([data-retro-export]) :is(header, footer, .toasts)) {
+      display: none !important;
+    }
+
+    /* flex layouts don't paginate reliably */
+    :global(body:has([data-retro-export])),
+    :global(body:has([data-retro-export]) :is(main, main > div, [data-retro-export])) {
+      display: block !important;
+      min-height: 0 !important;
+    }
+
+    /* dark mode would otherwise print light text on white paper */
+    :global(html:has([data-retro-export])),
+    :global(body:has([data-retro-export])) {
+      background: #fff !important;
+    }
+
+    :global([data-retro-export]),
+    :global([data-retro-export] *) {
+      color: #000 !important;
+    }
+  }
+</style>

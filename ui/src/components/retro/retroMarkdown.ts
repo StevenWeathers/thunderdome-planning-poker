@@ -1,0 +1,53 @@
+import type { RetroAction, RetroItem, RetroTemplateFormat } from '../../types/retro';
+
+export interface ExportableRetro {
+  name: string;
+  items: RetroItem[];
+  actionItems: RetroAction[];
+  template: { format: RetroTemplateFormat };
+}
+
+// user text must read the same in a wiki as it did in the retro, so neutralize anything Markdown would interpret
+const escapeLine = (line: string) =>
+  line
+    .trim()
+    .replace(/[\\`*_[\]<>~|&]/g, '\\$&')
+    .replace(/^[#+=-]/, '\\$&')
+    .replace(/^(\d+)([.)])/, '$1\\$2');
+
+// continuation lines are indented to stay in the same list item, with a hard break to keep them on their own line
+const escapeText = (text: string) => text.split('\n').map(escapeLine).filter(Boolean).join('\\\n  ');
+
+export function retroToMarkdown(retro: ExportableRetro, actionItemsTitle: string): string {
+  const sections = retro.template.format.columns.map(column => ({
+    title: column.label,
+    lines: retro.items
+      .filter(item => item.type === column.name)
+      .map(item => {
+        const tags = (item.tags ?? []).map(tag => ` ${escapeText(`[${tag}]`)}`).join('');
+        return `- ${escapeText(item.content)}${tags}`;
+      }),
+  }));
+
+  sections.push({
+    title: actionItemsTitle,
+    lines: retro.actionItems.map(action => {
+      const assignees = (action.assignees ?? []).map(assignee => escapeText(assignee.name)).join(', ');
+      return `- [${action.completed ? 'x' : ' '}] ${escapeText(action.content)}${assignees && ` — ${assignees}`}`;
+    }),
+  });
+
+  const blocks = [`# ${escapeText(retro.name)}`];
+  for (const { title, lines } of sections) {
+    blocks.push(`## ${escapeText(title)}`);
+    if (lines.length) blocks.push(lines.join('\n'));
+  }
+
+  return `${blocks.join('\n\n')}\n`;
+}
+
+export function retroExportFilename(name: string, extension: string): string {
+  // keep letters from any alphabet, retro names aren't always Latin
+  const base = name.replace(/[^\p{L}\p{M}\p{N}-]+/gu, '_').replace(/^_|_$/g, '');
+  return `${base || 'retro'}-retro.${extension}`;
+}
