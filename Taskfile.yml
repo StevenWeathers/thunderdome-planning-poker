@@ -107,6 +107,16 @@ tasks:
       - caddy start --config build/dev.caddyfile
       - SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" ./{{.BINARY}} serve --live
 
+  # dev-secure-go with email sent to the compose mail catcher, read it at http://localhost:1080
+  dev-secure-go-mail:
+    cmds:
+      - docker compose up -d db mail
+      - task: build-go
+      # fails when Caddy is still running from an earlier run, which can be reused
+      - cmd: caddy start --config build/dev.caddyfile
+        ignore_error: true
+      - SMTP_ENABLED="true" SMTP_HOST="localhost" SMTP_PORT="1025" SMTP_SECURE="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" ./{{.BINARY}} serve --live
+
   run:
     cmds:
       - HTTP_SECURE_PROTOCOL="false" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="localhost" COOKIE_SECURE="false" ./{{.BINARY}}
