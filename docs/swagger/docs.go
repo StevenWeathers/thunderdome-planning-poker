@@ -20783,6 +20783,13 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                },
+                "votingMode": {
+                    "type": "string",
+                    "enum": [
+                        "sync",
+                        "async"
+                    ]
                 }
             }
         },
@@ -21454,6 +21461,13 @@ const docTemplate = `{
                         "ceil",
                         "floor",
                         "round"
+                    ]
+                },
+                "votingMode": {
+                    "type": "string",
+                    "enum": [
+                        "sync",
+                        "async"
                     ]
                 }
             }
@@ -23094,6 +23108,9 @@ const docTemplate = `{
                 "activePlanId": {
                     "type": "string"
                 },
+                "asyncPhase": {
+                    "type": "string"
+                },
                 "autoFinishVoting": {
                     "type": "boolean"
                 },
@@ -23163,8 +23180,14 @@ const docTemplate = `{
                         "$ref": "#/definitions/thunderdome.PokerUser"
                     }
                 },
+                "votingDeadline": {
+                    "type": "string"
+                },
                 "votingLocked": {
                     "type": "boolean"
+                },
+                "votingMode": {
+                    "type": "string"
                 }
             }
         },
@@ -23205,6 +23228,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "updatedAt": {
+                    "type": "string"
+                },
+                "votingMode": {
                     "type": "string"
                 }
             }

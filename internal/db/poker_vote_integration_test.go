@@ -24,7 +24,7 @@ func TestPokerVoting(t *testing.T) {
 	newStory := func(t *testing.T) (string, string) {
 		t.Helper()
 		game, err := games.CreateGame(ctx, voterID, "integration", scaleID, []string{"1", "2"},
-			[]*thunderdome.Story{{Name: "story"}}, false, "ceil", "", "", false)
+			[]*thunderdome.Story{{Name: "story"}}, false, "ceil", "", "", false, "")
 		require.NoError(t, err)
 		storyID := game.Stories[0].ID
 		_, err = games.ActivateStoryVoting(game.ID, storyID)

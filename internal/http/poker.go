@@ -63,6 +63,7 @@ type battleRequestBody struct {
 	Stories              []*thunderdome.Story `json:"plans"`
 	PointAverageRounding string               `json:"pointAverageRounding" validate:"required,oneof=ceil round floor"`
 	HideVoterIdentity    bool                 `json:"hideVoterIdentity"`
+	VotingMode           string               `json:"votingMode" validate:"omitempty,oneof=sync async"`
 	Facilitators         []string             `json:"battleLeaders"`
 	JoinCode             string               `json:"joinCode"`
 	FacilitatorCode      string               `json:"leaderCode"`
@@ -158,7 +159,7 @@ func (s *Service) handlePokerCreate() http.HandlerFunc {
 		// if battle created with team association
 		if teamID != "" {
 			if isTeamUserOrAnAdmin(r) {
-				newGame, err = s.PokerDataSvc.TeamCreateGame(ctx, teamID, userID, b.Name, b.EstimationScaleID, b.PointValuesAllowed, b.Stories, b.AutoFinishVoting, b.PointAverageRounding, b.JoinCode, b.FacilitatorCode, b.HideVoterIdentity)
+				newGame, err = s.PokerDataSvc.TeamCreateGame(ctx, teamID, userID, b.Name, b.EstimationScaleID, b.PointValuesAllowed, b.Stories, b.AutoFinishVoting, b.PointAverageRounding, b.JoinCode, b.FacilitatorCode, b.HideVoterIdentity, b.VotingMode)
 				if err != nil {
 					s.Logger.Ctx(ctx).Error("handlePokerCreate error", zap.Error(err),
 						zap.String("entity_user_id", userID), zap.String("team_id", teamID),
@@ -171,7 +172,7 @@ func (s *Service) handlePokerCreate() http.HandlerFunc {
 				return
 			}
 		} else {
-			newGame, err = s.PokerDataSvc.CreateGame(ctx, userID, b.Name, b.EstimationScaleID, b.PointValuesAllowed, b.Stories, b.AutoFinishVoting, b.PointAverageRounding, b.JoinCode, b.FacilitatorCode, b.HideVoterIdentity)
+			newGame, err = s.PokerDataSvc.CreateGame(ctx, userID, b.Name, b.EstimationScaleID, b.PointValuesAllowed, b.Stories, b.AutoFinishVoting, b.PointAverageRounding, b.JoinCode, b.FacilitatorCode, b.HideVoterIdentity, b.VotingMode)
 			if err != nil {
 				s.Logger.Ctx(ctx).Error("handlePokerCreate error", zap.Error(err),
 					zap.String("entity_user_id", userID), zap.String("poker_name", b.Name),

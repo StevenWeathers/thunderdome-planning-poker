@@ -193,7 +193,7 @@ func TestWritesAreScopedToParent(t *testing.T) {
 		svc := &poker.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: bluemonday.UGCPolicy()}
 		scaleID := insertID(t, d, `SELECT id FROM thunderdome.estimation_scale WHERE name = 'Thunderdome Default'`)
 		newGame := func() string {
-			g, err := svc.CreateGame(ctx, userID, "integration", scaleID, []string{"1"}, nil, false, "ceil", "", "", false)
+			g, err := svc.CreateGame(ctx, userID, "integration", scaleID, []string{"1"}, nil, false, "ceil", "", "", false, "")
 			require.NoError(t, err)
 			return g.ID
 		}

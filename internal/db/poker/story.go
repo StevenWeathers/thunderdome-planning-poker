@@ -27,6 +27,12 @@ func (d *Service) requireStoryInGame(pokerID string, storyID string) error {
 	return nil
 }
 
+// voteOpenCondition matches a story (p1) of a game (p) whose votes may currently change: any story while
+// an async game is voting before its deadline, otherwise only the story the facilitator has opened
+const voteOpenCondition = `p.end_time IS NULL AND (
+	(p.async_phase = 'voting' AND (p.voting_deadline IS NULL OR p.voting_deadline > NOW()))
+	OR (COALESCE(p.async_phase, 'review') = 'review' AND p1.active AND NOT p.voting_locked))`
+
 // requireVoteAccepted reports a vote change that matched no story open for it
 func requireVoteAccepted(result sql.Result) error {
 	rows, err := result.RowsAffected()
@@ -45,12 +51,15 @@ func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story
 	var stories = make([]*thunderdome.Story, 0)
 	storyRows, storiesErr := d.DB.Query(
 		`SELECT
-			id, name, type, reference_id, link, description, acceptance_criteria, priority,
-			points, active, skipped, votestart_time, voteend_time, votes,
-			row_number() OVER (ORDER BY position ASC) as position
-			FROM thunderdome.poker_story WHERE poker_id = $1 ORDER BY position
+			s.id, s.name, s.type, s.reference_id, s.link, s.description, s.acceptance_criteria, s.priority,
+			s.points, s.active, s.skipped, s.votestart_time, s.voteend_time, s.votes,
+			row_number() OVER (ORDER BY s.position ASC) as position,
+			s.active OR COALESCE(p.async_phase IN ($2, $3), false) AS hide_votes
+			FROM thunderdome.poker_story s
+			JOIN thunderdome.poker p ON p.id = s.poker_id
+			WHERE s.poker_id = $1 ORDER BY s.position
 		`,
-		pokerID,
+		pokerID, thunderdome.PokerAsyncPhaseSetup, thunderdome.PokerAsyncPhaseVoting,
 	)
 	if storiesErr == nil {
 		defer storyRows.Close()
@@ -60,6 +69,7 @@ func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story
 			var link sql.NullString
 			var description sql.NullString
 			var acceptanceCriteria sql.NullString
+			var hideVotes bool
 			var p = &thunderdome.Story{
 				Votes:   make([]*thunderdome.Vote, 0),
 				Active:  false,
@@ -67,7 +77,7 @@ func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story
 			}
 			if err := storyRows.Scan(
 				&p.ID, &p.Name, &p.Type, &referenceID, &link, &description, &acceptanceCriteria, &p.Priority,
-				&p.Points, &p.Active, &p.Skipped, &p.VoteStartTime, &p.VoteEndTime, &v, &p.Position,
+				&p.Points, &p.Active, &p.Skipped, &p.VoteStartTime, &p.VoteEndTime, &v, &p.Position, &hideVotes,
 			); err != nil {
 				d.Logger.Error("get poker stories query error", zap.Error(err),
 					zap.String("PokerID", pokerID), zap.String("UserID", userID))
@@ -84,7 +94,7 @@ func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story
 
 				// don't send others vote values to client, prevent sneaky devs from peaking at votes
 				for i := range p.Votes {
-					if p.Active && p.Votes[i].UserID != userID {
+					if hideVotes && p.Votes[i].UserID != userID {
 						p.Votes[i].VoteValue = ""
 					}
 				}
@@ -127,6 +137,9 @@ func (d *Service) CreateStory(pokerID string, name string, storyType string, ref
 
 // ActivateStoryVoting sets the story by ID to active, wipes any previous votes/points, and disables votingLock
 func (d *Service) ActivateStoryVoting(pokerID string, storyID string) ([]*thunderdome.Story, error) {
+	if _, err := d.requireLiveControls(pokerID); err != nil {
+		return nil, err
+	}
 	if err := d.requireStoryInGame(pokerID, storyID); err != nil {
 		return nil, err
 	}
@@ -159,7 +172,7 @@ func (d *Service) SetVote(pokerID string, userID string, storyID string, voteVal
 		)
 		FROM thunderdome.poker p
 		WHERE p1.id = $1 AND p1.poker_id = $4 AND p.id = p1.poker_id
-			AND p1.active AND NOT p.voting_locked AND p.end_time IS NULL
+			AND `+voteOpenCondition+`
 			AND $3::TEXT = ANY(p.point_values_allowed);`,
 		storyID, userID, voteValue, pokerID)
 	if err != nil {
@@ -172,10 +185,11 @@ func (d *Service) SetVote(pokerID string, userID string, storyID string, voteVal
 	stories := d.GetStories(pokerID, "")
 	activeUsers := d.GetActiveUsers(pokerID)
 
-	// determine if all active users have voted
-	allVoted := true
+	// determine if all active users have voted on the live story, async voting never finishes on its own
+	allVoted := false
 	for _, story := range stories {
-		if story.ID == storyID {
+		if story.ID == storyID && story.Active {
+			allVoted = true
 			activePlanVoters := make(map[string]bool)
 
 			for _, vote := range story.Votes {
@@ -208,7 +222,7 @@ func (d *Service) RetractVote(pokerID string, userID string, storyID string) ([]
 		)
 		FROM thunderdome.poker p
 		WHERE p1.id = $1 AND p1.poker_id = $3 AND p.id = p1.poker_id
-			AND p1.active AND NOT p.voting_locked AND p.end_time IS NULL;
+			AND `+voteOpenCondition+`;
     `, storyID, userID, pokerID)
 	if err != nil {
 		return nil, fmt.Errorf("poker retract vote query error: %v", err)
@@ -224,6 +238,9 @@ func (d *Service) RetractVote(pokerID string, userID string, storyID string) ([]
 
 // EndStoryVoting sets story to active: false
 func (d *Service) EndStoryVoting(pokerID string, storyID string) ([]*thunderdome.Story, error) {
+	if _, err := d.requireLiveControls(pokerID); err != nil {
+		return nil, err
+	}
 	if _, err := d.DB.Exec(
 		`CALL thunderdome.poker_plan_voting_stop($1, $2);`, pokerID, storyID); err != nil {
 		d.Logger.Error("CALL thunderdome.poker_plan_voting_stop error", zap.Error(err),
@@ -237,6 +254,9 @@ func (d *Service) EndStoryVoting(pokerID string, storyID string) ([]*thunderdome
 
 // SkipStory sets story to active: false and unsets games activeStoryId
 func (d *Service) SkipStory(pokerID string, storyID string) ([]*thunderdome.Story, error) {
+	if _, err := d.requireLiveControls(pokerID); err != nil {
+		return nil, err
+	}
 	if err := d.requireStoryInGame(pokerID, storyID); err != nil {
 		return nil, err
 	}
@@ -365,10 +385,29 @@ func (d *Service) ArrangeStory(pokerID string, storyID string, beforeStoryID str
 
 // FinalizeStory sets story to active: false and updates the points
 func (d *Service) FinalizeStory(pokerID string, storyID string, points string) ([]*thunderdome.Story, error) {
+	async, err := d.requireLiveControls(pokerID)
+	if err != nil {
+		return nil, err
+	}
 	if err := d.requireStoryInGame(pokerID, storyID); err != nil {
 		return nil, err
 	}
-	if _, err := d.DB.Exec(
+	if async {
+		// any story can be pointed during review, which mustn't close a revote on another story
+		if _, err := d.DB.Exec(
+			`WITH story AS (
+				UPDATE thunderdome.poker_story SET points = $3, active = false, updated_date = NOW()
+				WHERE poker_id = $1 AND id = $2
+			)
+			UPDATE thunderdome.poker SET
+				voting_locked = voting_locked OR active_story_id IS NOT DISTINCT FROM $2,
+				active_story_id = NULLIF(active_story_id, $2),
+				updated_date = NOW(), last_active = NOW()
+			WHERE id = $1;`,
+			pokerID, storyID, points); err != nil {
+			return nil, fmt.Errorf("poker async story finalize query error: %v", err)
+		}
+	} else if _, err := d.DB.Exec(
 		`CALL thunderdome.poker_story_finalize($1, $2, $3);`, pokerID, storyID, points); err != nil {
 		d.Logger.Error("CALL thunderdome.poker_story_finalize error", zap.Error(err),
 			zap.String("PokerID", pokerID),

@@ -8,6 +8,26 @@ import (
 // ErrPokerVoteRejected is returned when voting isn't open on the story or the value isn't allowed by the game
 var ErrPokerVoteRejected = errors.New("VOTE_REJECTED")
 
+// ErrPokerPhaseInvalid is returned when an action isn't available in the game's voting mode or phase
+var ErrPokerPhaseInvalid = errors.New("INVALID_VOTING_PHASE")
+
+// ErrPokerDeadlineInvalid is returned when a voting deadline isn't in the future
+var ErrPokerDeadlineInvalid = errors.New("INVALID_VOTING_DEADLINE")
+
+// Poker voting modes, in sync games the facilitator opens one story at a time, in async games
+// participants vote on every story at their own pace
+const (
+	PokerVotingModeSync  = "sync"
+	PokerVotingModeAsync = "async"
+)
+
+// Phases of an async poker game
+const (
+	PokerAsyncPhaseSetup  = "setup"
+	PokerAsyncPhaseVoting = "voting"
+	PokerAsyncPhaseReview = "review"
+)
+
 // PokerUser aka user
 type PokerUser struct {
 	ID           string `json:"id"`
@@ -34,6 +54,9 @@ type Poker struct {
 	Facilitators         []string         `json:"leaders"`
 	PointAverageRounding string           `json:"pointAverageRounding"`
 	HideVoterIdentity    bool             `json:"hideVoterIdentity"`
+	VotingMode           string           `json:"votingMode"`
+	AsyncPhase           *string          `json:"asyncPhase,omitempty"`
+	VotingDeadline       *time.Time       `json:"votingDeadline,omitempty"`
 	JoinCode             string           `json:"joinCode"`
 	FacilitatorCode      string           `json:"leaderCode,omitempty"`
 	TeamID               string           `json:"teamId"`
@@ -95,6 +118,7 @@ type PokerSettings struct {
 	AutoFinishVoting     bool      `json:"autoFinishVoting"`
 	PointAverageRounding string    `json:"pointAverageRounding"`
 	HideVoterIdentity    bool      `json:"hideVoterIdentity"`
+	VotingMode           string    `json:"votingMode"`
 	EstimationScaleID    *string   `json:"estimationScaleId"`
 	JoinCode             string    `json:"joinCode"`
 	FacilitatorCode      string    `json:"facilitatorCode"`

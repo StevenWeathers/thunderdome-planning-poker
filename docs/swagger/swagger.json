@@ -20775,6 +20775,13 @@
                     "items": {
                         "type": "string"
                     }
+                },
+                "votingMode": {
+                    "type": "string",
+                    "enum": [
+                        "sync",
+                        "async"
+                    ]
                 }
             }
         },
@@ -21446,6 +21453,13 @@
                         "ceil",
                         "floor",
                         "round"
+                    ]
+                },
+                "votingMode": {
+                    "type": "string",
+                    "enum": [
+                        "sync",
+                        "async"
                     ]
                 }
             }
@@ -23086,6 +23100,9 @@
                 "activePlanId": {
                     "type": "string"
                 },
+                "asyncPhase": {
+                    "type": "string"
+                },
                 "autoFinishVoting": {
                     "type": "boolean"
                 },
@@ -23155,8 +23172,14 @@
                         "$ref": "#/definitions/thunderdome.PokerUser"
                     }
                 },
+                "votingDeadline": {
+                    "type": "string"
+                },
                 "votingLocked": {
                     "type": "boolean"
+                },
+                "votingMode": {
+                    "type": "string"
                 }
             }
         },
@@ -23197,6 +23220,9 @@
                     "type": "string"
                 },
                 "updatedAt": {
+                    "type": "string"
+                },
+                "votingMode": {
                     "type": "string"
                 }
             }
