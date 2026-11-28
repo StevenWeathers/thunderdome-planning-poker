@@ -392,6 +392,8 @@ const fa: Translation = {
   storyboardSelectAll: 'انتخاب همه',
   storyboardDeleteSelected: 'حذف ({count})',
   storyboardDeleteStoriesConfirm: 'آیا از حذف {count} داستان مطمئن هستید؟',
+  storyboardDeleteColumns: 'حذف ستون‌ها',
+  storyboardDeleteColumnsConfirm: 'آیا از حذف {count} ستون و همه داستان‌های آن‌ها مطمئن هستید؟',
   storyboardEditColumn: 'ویرایش ستون',
   storyboardGoalName: 'نام هدف',
   storyboardGoalNamePlaceholder: 'نام هدف را وارد کنید',

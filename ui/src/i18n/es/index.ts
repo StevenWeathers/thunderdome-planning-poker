@@ -391,6 +391,8 @@ const es: Translation = {
   storyboardSelectAll: 'Seleccionar todo',
   storyboardDeleteSelected: 'Eliminar ({count})',
   storyboardDeleteStoriesConfirm: '¿Seguro que desea eliminar {count} {{historia|historias}}?',
+  storyboardDeleteColumns: 'Eliminar columnas',
+  storyboardDeleteColumnsConfirm: '¿Seguro que desea eliminar {count} {{columna|columnas}} y todas sus historias?',
   storyboardEditColumn: 'Editar Columna',
   storyboardGoalName: 'Nombre del objetivo',
   storyboardGoalNamePlaceholder: 'Ingresa un nombre de objetivo',

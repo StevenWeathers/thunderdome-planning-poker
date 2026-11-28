@@ -1,14 +1,27 @@
 <script lang="ts">
-  import { ArrowUpDown, ChevronDown, ChevronUp, GoalIcon, Pencil, Plus, SendToBack, Settings, Trash } from '@lucide/svelte';
+  import {
+    ArrowUpDown,
+    ChevronDown,
+    ChevronUp,
+    GoalIcon,
+    ListChecks,
+    Pencil,
+    Plus,
+    SendToBack,
+    Settings,
+    Trash,
+  } from '@lucide/svelte';
   import GoalEstimate from '../../components/storyboard/GoalEstimate.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import SubMenu from '../../components/global/SubMenu.svelte';
   import SubMenuItem from '../../components/global/SubMenuItem.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import LL from '../../i18n/i18n-svelte';
+  import type { ColumnSelection, StoryboardColumn } from '../../types/storyboard';
 
   interface Props {
-    children?: import('svelte').Snippet;
+    children?: import('svelte').Snippet<[ColumnSelection]>;
+    sendSocketEvent: (event: string, data: string) => void;
     goal: any;
     goalIndex: number;
     isFacilitator: boolean;
@@ -31,10 +44,71 @@
     columnOrderEditMode = false,
     toggleColumnOrderEdit = () => {},
     toggleGoalOrderEdit = () => {},
+    sendSocketEvent,
   }: Props = $props();
 
   let collapsed = $state(false);
   let showDeleteConfirmation = $state(false);
+
+  // bulk column delete
+  let selectingColumns = $state(false);
+  let checkedColumnIds: string[] = $state([]);
+  let showColumnsDeleteConfirmation = $state(false);
+
+  const columnSelectionMode = $derived(
+    selectingColumns && isFacilitator && !columnOrderEditMode && !collapsed && goal.columns.length > 0,
+  );
+
+  // drop ids of columns that other users have since deleted or moved away
+  const selectedColumnIds: string[] = $derived(
+    goal.columns.map((column: StoryboardColumn) => column.id).filter((id: string) => checkedColumnIds.includes(id)),
+  );
+
+  const startColumnSelection = (toggleSubmenu?: () => void) => () => {
+    collapsed = false;
+    checkedColumnIds = [];
+    selectingColumns = true;
+    toggleSubmenu?.();
+  };
+
+  const cancelColumnSelection = () => {
+    selectingColumns = false;
+    checkedColumnIds = [];
+    showColumnsDeleteConfirmation = false;
+  };
+
+  const toggleColumnSelection = (columnId: string) => {
+    checkedColumnIds = checkedColumnIds.includes(columnId)
+      ? checkedColumnIds.filter(id => id !== columnId)
+      : [...checkedColumnIds, columnId];
+  };
+
+  const selectAllColumns = () => {
+    checkedColumnIds = goal.columns.map((column: StoryboardColumn) => column.id);
+  };
+
+  const toggleColumnsDeleteConfirmation = () => {
+    showColumnsDeleteConfirmation = !showColumnsDeleteConfirmation;
+  };
+
+  const handleDeleteColumns = () => {
+    sendSocketEvent('delete_columns', JSON.stringify({ columnIds: selectedColumnIds }));
+    cancelColumnSelection();
+  };
+
+  const handleKeydown = (e: KeyboardEvent) => {
+    // while the confirmation is open, Escape belongs to the modal
+    if (e.key === 'Escape' && columnSelectionMode && !showColumnsDeleteConfirmation) {
+      cancelColumnSelection();
+    }
+  };
+
+  // don't resume a selection that was interrupted, such as by losing the facilitator role
+  $effect(() => {
+    if (selectingColumns && !columnSelectionMode) {
+      cancelColumnSelection();
+    }
+  });
 
   const toggleCollapse = () => {
     collapsed = !collapsed;
@@ -69,6 +143,8 @@
   };
 </script>
 
+<svelte:window onkeydown={handleKeydown} />
+
 <div data-goalid={goal.id} data-testid="storyboard-goal">
   <div
     class="flex flex-wrap gap-y-2 px-6 py-2 bg-gradient-to-r from-red-50 to-orange-50 dark:from-gray-800 dark:to-gray-900 border-b-2 border-red-200 dark:border-gray-700 shadow-sm {goalIndex >
@@ -102,9 +178,26 @@
         </button>
       </h2>
     </div>
-    <div class="flex justify-end space-x-2">
+    <div class="flex flex-wrap justify-end gap-2">
       {#if isFacilitator}
-        {#if columnOrderEditMode}
+        {#if columnSelectionMode}
+          <SolidButton
+            color="red"
+            onClick={toggleColumnsDeleteConfirmation}
+            disabled={selectedColumnIds.length === 0}
+            testid="column-selection-delete"
+          >
+            <Trash class="inline-block w-4 h-4 me-1" />{$LL.storyboardDeleteSelected({
+              count: selectedColumnIds.length,
+            })}
+          </SolidButton>
+          <SolidButton color="blue" onClick={selectAllColumns} testid="column-selection-all">
+            {$LL.storyboardSelectAll()}
+          </SolidButton>
+          <SolidButton color="gray" onClick={cancelColumnSelection} testid="column-selection-cancel">
+            {$LL.cancel()}
+          </SolidButton>
+        {:else if columnOrderEditMode}
           <SolidButton color="yellow" onClick={toggleColumnOrderEdit} testid="column-order-done">
             <SendToBack class="inline-block w-4 h-4 me-1" />End Column Order Edit Mode
           </SolidButton>
@@ -133,6 +226,14 @@
                 icon={ArrowUpDown}
                 label={$LL.storyboardEditGoalsOrder()}
               />
+              {#if goal.columns.length > 0}
+                <SubMenuItem
+                  onClickHandler={startColumnSelection(toggleSubmenu)}
+                  testId="goal-delete-columns"
+                  icon={ListChecks}
+                  label={$LL.storyboardDeleteColumns()}
+                />
+              {/if}
               <SubMenuItem
                 onClickHandler={toggleDeleteConfirmation(toggleSubmenu)}
                 testId="goal-delete"
@@ -147,7 +248,7 @@
   </div>
   {#if !collapsed}
     <section class="p-4" style="overflow-x: scroll">
-      {@render children?.()}
+      {@render children?.({ columnSelectionMode, selectedColumnIds, toggleColumnSelection })}
     </section>
   {/if}
 
@@ -157,6 +258,15 @@
       handleDelete={handleDeletion}
       confirmText={'Are you sure you want to delete this goal?'}
       confirmBtnText={'Delete Goal'}
+    />
+  {/if}
+
+  {#if showColumnsDeleteConfirmation && selectedColumnIds.length > 0}
+    <DeleteConfirmation
+      toggleDelete={toggleColumnsDeleteConfirmation}
+      handleDelete={handleDeleteColumns}
+      confirmText={$LL.storyboardDeleteColumnsConfirm({ count: selectedColumnIds.length })}
+      confirmBtnText={$LL.storyboardDeleteColumns()}
     />
   {/if}
 </div>

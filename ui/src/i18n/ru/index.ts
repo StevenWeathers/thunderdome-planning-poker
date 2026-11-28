@@ -391,6 +391,8 @@ const ru: Translation = {
   storyboardSelectAll: 'Выбрать все',
   storyboardDeleteSelected: 'Удалить ({count})',
   storyboardDeleteStoriesConfirm: 'Вы уверены, что хотите удалить выбранные истории ({count})?',
+  storyboardDeleteColumns: 'Удалить столбцы',
+  storyboardDeleteColumnsConfirm: 'Вы уверены, что хотите удалить выбранные столбцы ({count}) и все их истории?',
   storyboardEditColumn: 'Edit Column',
   storyboardGoalName: 'Goal name',
   storyboardGoalNamePlaceholder: 'Enter a goal name',

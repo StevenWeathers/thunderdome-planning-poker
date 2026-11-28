@@ -651,45 +651,51 @@
       {columnOrderEditMode}
       {toggleColumnOrderEdit}
       {toggleGoalOrderEdit}
+      {sendSocketEvent}
     >
-      <!-- in column order edit mode an empty goal still renders GoalColumns, which provides the drop target -->
-      {#if goal.columns.length === 0 && !columnOrderEditMode}
-        <div
-          class="m-6 p-6 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg text-center text-gray-500 dark:text-gray-400"
-        >
+      {#snippet children({ columnSelectionMode, selectedColumnIds, toggleColumnSelection })}
+        <!-- in column order edit mode an empty goal still renders GoalColumns, which provides the drop target -->
+        {#if goal.columns.length === 0 && !columnOrderEditMode}
           <div
-            class="mx-auto h-24 w-24 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-6"
+            class="m-6 p-6 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg text-center text-gray-500 dark:text-gray-400"
           >
-            <KanbanIcon class="h-12 w-12 text-slate-400" />
+            <div
+              class="mx-auto h-24 w-24 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-6"
+            >
+              <KanbanIcon class="h-12 w-12 text-slate-400" />
+            </div>
+            <p class="text-xl text-slate-600 dark:text-slate-400 mb-2">No columns created yet.</p>
+            <p class="text-sm text-slate-500 dark:text-slate-500 max-w-2xl mx-auto">
+              Columns help you organize the stories for this goal. You can create columns for different stages of work,
+              different types of work, or however else you'd like to group your stories.
+            </p>
+            <div class="mt-6 flex justify-center">
+              <SolidButton color="green" onClick={() => addColumn(goal.id)} testid="goal-col-add-empty">
+                <Plus class="inline-block w-4 h-4" />&nbsp;{$LL.storyboardAddColumn()}
+              </SolidButton>
+            </div>
           </div>
-          <p class="text-xl text-slate-600 dark:text-slate-400 mb-2">No columns created yet.</p>
-          <p class="text-sm text-slate-500 dark:text-slate-500 max-w-2xl mx-auto">
-            Columns help you organize the stories for this goal. You can create columns for different stages of work,
-            different types of work, or however else you'd like to group your stories.
-          </p>
-          <div class="mt-6 flex justify-center">
-            <SolidButton color="green" onClick={() => addColumn(goal.id)} testid="goal-col-add-empty">
-              <Plus class="inline-block w-4 h-4" />&nbsp;{$LL.storyboardAddColumn()}
-            </SolidButton>
-          </div>
-        </div>
-      {:else}
-        <GoalColumns
-          bind:goals={storyboard.goals}
-          {goal}
-          {goalIndex}
-          {columnOrderEditMode}
-          {addStory}
-          {toggleColumnEdit}
-          {sendSocketEvent}
-          {notifications}
-          colorLegend={storyboard.color_legend}
-          users={storyboard.users}
-          {scale}
-          personas={storyboard.personas}
-          pointValues={storyboard.estimationScale?.values}
-        />
-      {/if}
+        {:else}
+          <GoalColumns
+            bind:goals={storyboard.goals}
+            {goal}
+            {goalIndex}
+            {columnOrderEditMode}
+            {addStory}
+            {toggleColumnEdit}
+            {sendSocketEvent}
+            {notifications}
+            colorLegend={storyboard.color_legend}
+            users={storyboard.users}
+            {scale}
+            personas={storyboard.personas}
+            pointValues={storyboard.estimationScale?.values}
+            {columnSelectionMode}
+            {selectedColumnIds}
+            {toggleColumnSelection}
+          />
+        {/if}
+      {/snippet}
     </GoalSection>
   {/each}
 </div>

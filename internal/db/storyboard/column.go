@@ -113,6 +113,24 @@ func (d *Service) DeleteStoryboardColumn(storyboardID string, userID string, col
 	return goals, nil
 }
 
+// DeleteStoryboardColumns removes multiple columns, and their stories, from the current board by ID
+func (d *Service) DeleteStoryboardColumns(storyboardID string, userID string, columnIDs []string) ([]*thunderdome.StoryboardGoal, error) {
+	if _, err := d.DB.Exec(
+		`DELETE FROM thunderdome.storyboard_column WHERE storyboard_id = $1 AND id = ANY($2);`,
+		storyboardID, columnIDs,
+	); err != nil {
+		d.Logger.Error("storyboard columns delete error", zap.Error(err),
+			zap.String("user_id", userID),
+			zap.String("storyboard_id", storyboardID),
+		)
+		return nil, fmt.Errorf("failed to delete storyboard columns: %v", err)
+	}
+
+	goals := d.GetStoryboardGoals(storyboardID)
+
+	return goals, nil
+}
+
 // ColumnPersonaAdd adds a persona column to a Storyboard column
 func (d *Service) ColumnPersonaAdd(storyboardID string, columnID string, personaID string) ([]*thunderdome.StoryboardGoal, error) {
 	if _, err := d.DB.Exec(

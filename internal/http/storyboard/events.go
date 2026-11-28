@@ -146,6 +146,29 @@ func (s *Service) DeleteColumn(ctx context.Context, storyboardID string, userID 
 	return nil, msg, nil, false
 }
 
+// DeleteColumns handles deleting multiple storyboard columns at once
+func (s *Service) DeleteColumns(ctx context.Context, storyboardID string, userID string, eventValue string) (any, []byte, error, bool) {
+	var rs struct {
+		ColumnIDs []string `json:"columnIds"`
+	}
+	err := json.Unmarshal([]byte(eventValue), &rs)
+	if err != nil {
+		return nil, nil, err, false
+	}
+	if len(rs.ColumnIDs) == 0 {
+		return nil, nil, errors.New("NO_COLUMNS_SELECTED"), false
+	}
+
+	goals, err := s.StoryboardService.DeleteStoryboardColumns(storyboardID, userID, rs.ColumnIDs)
+	if err != nil {
+		return nil, nil, err, false
+	}
+	updatedGoals, _ := json.Marshal(goals)
+	msg := wshub.CreateSocketEvent("story_deleted", string(updatedGoals), "")
+
+	return nil, msg, nil, false
+}
+
 // MoveColumn handles moving a storyboard column between goals
 func (s *Service) MoveColumn(ctx context.Context, storyboardID string, userID string, eventValue string) (any, []byte, error, bool) {
 	var moveColumnInput struct {
