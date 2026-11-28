@@ -30,7 +30,10 @@ func (s *Service) UserVote(ctx context.Context, pokerID string, userID string, e
 		return nil, nil, err, false
 	}
 
-	storys, allVoted := s.PokerService.SetVote(pokerID, userID, wv.StoryID, wv.VoteValue)
+	storys, allVoted, err := s.PokerService.SetVote(pokerID, userID, wv.StoryID, wv.VoteValue)
+	if err != nil {
+		return nil, nil, err, false
+	}
 
 	updatedStorys, _ := json.Marshal(storys)
 	msg = wshub.CreateSocketEvent("vote_activity", string(updatedStorys), userID)
