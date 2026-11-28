@@ -151,10 +151,16 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 				RequestedIDTokenClaims: a.Config.GoogleAuth.RequestedIDTokenClaims,
 			})
 		}
-		router.Handle("POST "+prefix+"/api/auth", a.handleLogin())
-		router.Handle("POST "+prefix+"/api/auth/forgot-password", a.handleForgotPassword())
-		router.Handle("PATCH "+prefix+"/api/auth/reset-password", a.handleResetPassword())
-		router.Handle("PATCH "+prefix+"/api/auth/update-password", a.userOnly(a.handleUpdatePassword()))
+		if !a.Config.MagicLinkRequired {
+			router.Handle("POST "+prefix+"/api/auth", a.handleLogin())
+			router.Handle("POST "+prefix+"/api/auth/forgot-password", a.handleForgotPassword())
+			router.Handle("PATCH "+prefix+"/api/auth/reset-password", a.handleResetPassword())
+			router.Handle("PATCH "+prefix+"/api/auth/update-password", a.userOnly(a.handleUpdatePassword()))
+		}
+		if a.Config.MagicLinkEnabled {
+			router.Handle("POST "+prefix+"/api/auth/magic-link", a.handleMagicLinkRequest())
+			router.Handle("POST "+prefix+"/api/auth/magic-link/login", a.handleMagicLinkLogin())
+		}
 		router.Handle("PATCH "+prefix+"/api/auth/verify", a.handleAccountVerification())
 		router.Handle("POST "+prefix+"/api/auth/register", a.handleUserRegistration())
 		router.Handle("GET "+prefix+"/api/auth/invite/team/{inviteId}", a.handleGetTeamInviteByID())

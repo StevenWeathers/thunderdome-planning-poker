@@ -25,6 +25,7 @@ located in one of:
   - [LDAP Configuration](#ldap-configuration)
   - [Header auth Configuration](#header-auth-configuration)
   - [Google OAuth](#google-oauth)
+  - [Email Magic Link Login](#email-magic-link-login)
 - [HTTP Configuration](#http-configuration)
 - [Open Telemetry Tracing](#open-telemetry-tracing)
 - [Optional configuration items](#optional-configuration-items)
@@ -208,13 +209,49 @@ The following configuration options are specific to the LDAP authentication meth
 ### Google OAuth
 
 Thunderdome has support for Google OAuth authentication when the `auth.method` is set to `normal` and not `header`
-or `ldap`. Google Auth accounts are separate of internal users/password accounts even if they have the same email.
+or `ldap`, unless [magic link login](#email-magic-link-login) is required. Google Auth accounts are separate of internal users/password accounts even if they have the same email.
 
 | Option                      | Environment Variable      | Description                | Default Value |
 |-----------------------------|---------------------------|----------------------------|---------------|
 | `auth.google.enabled`       | AUTH_GOOGLE_ENABLED       | Google OAuth Enabled       | false         |
 | `auth.google.client_id`     | AUTH_GOOGLE_CLIENT_ID     | Google OAuth Client ID     |               |
 | `auth.google.client_secret` | AUTH_GOOGLE_CLIENT_SECRET | Google OAuth Client Secret |               |
+
+### Email Magic Link Login
+
+When `auth.method` is set to `normal`, users can log in with a link sent to their account email. It's enabled by default
+and requires a working [SMTP server](#smtp-mail-server-configuration). With `smtp.enabled` set to `false` the option is
+hidden.
+
+With `auth.method` set to `normal`, the server refuses to start if `auth.magic_link.required` is `true` while
+`auth.magic_link.enabled` or `smtp.enabled` is `false`.
+
+| Option                     | Environment Variable     | Description                                                   | Default Value |
+|----------------------------|--------------------------|---------------------------------------------------------------|---------------|
+| `auth.magic_link.enabled`  | AUTH_MAGIC_LINK_ENABLED  | Offer login by emailed link alongside email and password      | true          |
+| `auth.magic_link.required` | AUTH_MAGIC_LINK_REQUIRED | Replace password login with the emailed link (needs enabled)  | false         |
+
+```yaml
+auth:
+  method: normal
+  magic_link:
+    enabled: true # set to false to only allow password login
+    required: false
+```
+
+- A link works once and expires after 15 minutes. One email is sent per address every 3 minutes.
+- The login form responds the same whether or not an account exists. An address without an email and password account
+  is sent a notice, with a registration link when `config.allow_registration` is enabled.
+- Users with 2FA enabled are still asked for their authenticator code.
+- Logging in by link marks the account email as verified.
+- When required, the password login, forgot password, reset password and update password API endpoints are disabled.
+- When required, registration and admin user creation don't ask for a password.
+- When required, registering doesn't log the user in. The account is activated and logged in by the link emailed to it,
+  which expires after 15 minutes. Another can be requested from the login page.
+- When required, Google OAuth is disabled and a warning is logged if `auth.google.enabled` is also set. Users who signed
+  in with Google use a link sent to their verified Google email to reach the same account, and registration is refused
+  for that email. If an email and password account has the same address, the link logs in to that one instead.
+- Turning `required` off again lets accounts created without a password set one through Forgot Password.
 
 ## HTTP Configuration
 

@@ -25,6 +25,8 @@
 
   let password1 = '';
   let password2 = '';
+  // accounts have no password when login is only by emailed link
+  const usePassword = !AppConfig.MagicLinkRequired;
 
   let userNameTextInput: TextInput | undefined;
 
@@ -39,7 +41,7 @@
       notifications.danger(validName.error, 1500);
     }
 
-    if (createFullAccount) {
+    if (createFullAccount && usePassword) {
       const validPasswords = validatePasswords(password1, password2);
       if (!validPasswords.valid) {
         noFormErrors = false;
@@ -60,8 +62,8 @@
   $: createFullAccount = fullOnly || isGuest || (!AppConfig.AllowGuests && AppConfig.AllowRegistration);
   $: passwordsMatch = password1 === password2;
 
-  $: submitDisabled =
-    userName === '' || (createFullAccount && (email === '' || password1 === '' || password2 === '' || !passwordsMatch));
+  $: passwordIncomplete = usePassword && (password1 === '' || password2 === '' || !passwordsMatch);
+  $: submitDisabled = userName === '' || (createFullAccount && (email === '' || passwordIncomplete));
 
   // Focus the warrior name input field if it exists
   userNameTextInput?.focus();
@@ -111,30 +113,32 @@
         />
       </div>
 
-      <div class="space-y-2">
-        <PasswordInput
-          bind:value={password1}
-          placeholder={$LL.passwordPlaceholder()}
-          id="yourPassword1"
-          name="yourPassword1"
-          data-testid="yourPassword1"
-          required
-        />
-      </div>
+      {#if usePassword}
+        <div class="space-y-2">
+          <PasswordInput
+            bind:value={password1}
+            placeholder={$LL.passwordPlaceholder()}
+            id="yourPassword1"
+            name="yourPassword1"
+            data-testid="yourPassword1"
+            required
+          />
+        </div>
 
-      <div class="space-y-2">
-        <PasswordInput
-          bind:value={password2}
-          placeholder={$LL.confirmPasswordPlaceholder()}
-          id="yourPassword2"
-          name="yourPassword2"
-          data-testid="yourPassword2"
-          required
-        />
-      </div>
+        <div class="space-y-2">
+          <PasswordInput
+            bind:value={password2}
+            placeholder={$LL.confirmPasswordPlaceholder()}
+            id="yourPassword2"
+            name="yourPassword2"
+            data-testid="yourPassword2"
+            required
+          />
+        </div>
 
-      {#if password1 !== '' && password2 !== '' && !passwordsMatch}
-        <div class="text-center text-lg text-red-500 font-medium">Passwords do not match</div>
+        {#if password1 !== '' && password2 !== '' && !passwordsMatch}
+          <div class="text-center text-lg text-red-500 font-medium">Passwords do not match</div>
+        {/if}
       {/if}
     {/if}
 

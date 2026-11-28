@@ -35,6 +35,7 @@
     FeatureProject,
     FeatureHealthCheck,
     SubscriptionsEnabled,
+    MagicLinkEnabled,
     DefaultLocale,
     AppVersion,
   } = AppConfig;
@@ -149,6 +150,11 @@
   router.on(`${appRoutes.verifyAct}/:verifyId`, params => {
     showPage(() => import('./pages/user/VerifyAccount.svelte'), params, 'verify-account');
   });
+  if (MagicLinkEnabled) {
+    router.on(`${appRoutes.magicLink}/:token`, params => {
+      showPage(() => import('./pages/user/MagicLink.svelte'), params, 'magic-link');
+    });
+  }
   router.on(appRoutes.profile, params => {
     showPage(() => import('./pages/user/UserProfile.svelte'), params, 'profile');
   });

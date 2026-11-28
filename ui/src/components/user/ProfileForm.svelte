@@ -56,7 +56,7 @@
     xfetch,
   }: Props = $props();
 
-  const { AvatarService, LdapEnabled, HeaderAuthEnabled, OIDCAuthEnabled } = AppConfig;
+  const { AvatarService, LdapEnabled, HeaderAuthEnabled, OIDCAuthEnabled, MagicLinkRequired } = AppConfig;
 
   const themes = ['auto', 'light', 'dark'];
   const configurableAvatarServices = ['gravatar', 'robohash', 'govatar'];
@@ -339,7 +339,7 @@
   <div>
     <div class="text-right">
       {#if profile.rank && profile.rank !== 'GUEST'}
-        {#if !LdapEnabled && !HeaderAuthEnabled && !OIDCAuthEnabled && toggleUpdatePassword}
+        {#if !LdapEnabled && !HeaderAuthEnabled && !OIDCAuthEnabled && !MagicLinkRequired && toggleUpdatePassword}
           <button
             type="button"
             class="inline-block align-baseline font-bold

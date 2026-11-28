@@ -192,6 +192,10 @@ func (d *Service) UserResetPassword(ctx context.Context, resetID string, userPas
 		return "", "", fmt.Errorf("failed to delete from user_session: %w", err)
 	}
 
+	if _, err = tx.Exec(`DELETE FROM thunderdome.auth_magic_link WHERE user_id = $1`, matchedUserID); err != nil {
+		return "", "", fmt.Errorf("failed to delete from auth_magic_link: %w", err)
+	}
+
 	// Commit the transaction
 	if err = tx.Commit(); err != nil {
 		return "", "", fmt.Errorf("failed to commit transaction: %w", err)
@@ -226,6 +230,12 @@ func (d *Service) UserUpdatePassword(ctx context.Context, userID string, userPas
 		`UPDATE thunderdome.auth_credential SET password = $2, updated_date = NOW() WHERE user_id = $1;`,
 		userID, hashedPassword); err != nil {
 		return "", "", fmt.Errorf("update password query error: %v", err)
+	}
+
+	if _, err := d.DB.ExecContext(ctx,
+		`DELETE FROM thunderdome.auth_magic_link WHERE user_id = $1;`,
+		userID); err != nil {
+		return "", "", fmt.Errorf("delete magic links query error: %v", err)
 	}
 
 	if _, err := d.DB.ExecContext(ctx,

@@ -65,6 +65,10 @@ type Config struct {
 	LdapEnabled bool
 	// Whether header authentication is enabled for self-hosted
 	HeaderAuthEnabled bool
+	// Whether users can log in with an emailed link, only with normal authentication
+	MagicLinkEnabled bool
+	// Whether the emailed link replaces password login
+	MagicLinkRequired bool
 	// Feature flag for Poker Planning
 	FeaturePoker bool
 	// Feature flag for Retrospectives
@@ -215,6 +219,10 @@ type AuthDataSvc interface {
 	EnableSession(ctx context.Context, sessionId string) error
 	GetSessionUserByID(ctx context.Context, sessionId string) (*thunderdome.User, error)
 	DeleteSession(ctx context.Context, sessionId string) error
+	CreateMagicLink(ctx context.Context, email string, includeGoogle bool) (*thunderdome.MagicLinkRequest, error)
+	HasGoogleAccount(ctx context.Context, email string) (bool, error)
+	CreateRegistrationMagicLink(ctx context.Context, userID string, email string) (string, error)
+	AuthUserMagicLink(ctx context.Context, token string) (*thunderdome.User, *thunderdome.Credential, string, error)
 }
 
 type CheckinDataSvc interface {
@@ -666,6 +674,9 @@ type EmailService interface {
 	SendForgotPassword(userName string, userEmail string, resetID string) error
 	SendPasswordReset(userName string, userEmail string) error
 	SendPasswordUpdate(userName string, userEmail string) error
+	SendMagicLink(userName string, userEmail string, token string) error
+	SendMagicLinkNoAccount(userEmail string, allowRegistration bool) error
+	SendRegistrationLink(userName string, userEmail string, token string) error
 	SendDeleteConfirmation(userName string, userEmail string) error
 	SendTeamInvite(TeamName string, userEmail string, inviteID string) error
 	SendOrganizationInvite(organizationName string, userEmail string, inviteID string) error

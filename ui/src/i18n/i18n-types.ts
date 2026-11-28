@@ -710,6 +710,31 @@ type RootTranslation = {
 	 */
 	returnToLogin: string
 	/**
+	 * E​m​a​i​l​ ​m​e​ ​a​ ​l​o​g​i​n​ ​l​i​n​k
+	 */
+	magicLinkSend: string
+	/**
+	 * I​f​ ​a​n​ ​a​c​c​o​u​n​t​ ​w​i​t​h​ ​t​h​a​t​ ​e​m​a​i​l​ ​e​x​i​s​t​s​,​ ​a​ ​l​o​g​i​n​ ​l​i​n​k​ ​w​i​l​l​ ​b​e​ ​s​e​n​t​.
+	 */
+	magicLinkSent: string
+	/**
+	 * E​r​r​o​r​ ​e​n​c​o​u​n​t​e​r​e​d​ ​a​t​t​e​m​p​t​i​n​g​ ​t​o​ ​s​e​n​d​ ​a​ ​l​o​g​i​n​ ​l​i​n​k
+	 */
+	magicLinkSendError: string
+	/**
+	 * U​s​e​ ​t​h​e​ ​b​u​t​t​o​n​ ​b​e​l​o​w​ ​t​o​ ​f​i​n​i​s​h​ ​l​o​g​g​i​n​g​ ​i​n​.
+	 */
+	magicLinkConfirmText: string
+	/**
+	 * T​h​i​s​ ​l​o​g​i​n​ ​l​i​n​k​ ​i​s​ ​i​n​v​a​l​i​d​ ​o​r​ ​h​a​s​ ​e​x​p​i​r​e​d​.​ ​R​e​q​u​e​s​t​ ​a​ ​n​e​w​ ​o​n​e​.
+	 */
+	magicLinkInvalid: string
+	/**
+	 * C​h​e​c​k​ ​y​o​u​r​ ​e​m​a​i​l​.​ ​W​e​ ​s​e​n​t​ ​a​ ​l​i​n​k​ ​t​o​ ​{​e​m​a​i​l​}​,​ ​o​p​e​n​ ​i​t​ ​t​o​ ​a​c​t​i​v​a​t​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t​.​ ​I​f​ ​i​t​ ​e​x​p​i​r​e​s​,​ ​r​e​q​u​e​s​t​ ​a​ ​n​e​w​ ​o​n​e​ ​f​r​o​m​ ​t​h​e​ ​l​o​g​i​n​ ​p​a​g​e​.
+	 * @param {unknown} email
+	 */
+	registerCheckEmail: RequiredParams<'email'>
+	/**
 	 * E​r​r​o​r​ ​g​e​t​t​i​n​g​ ​a​l​e​r​t​s
 	 */
 	getAlertsError: string
@@ -4377,6 +4402,30 @@ export type TranslationFunctions = {
 	 * Return to Login
 	 */
 	returnToLogin: () => LocalizedString
+	/**
+	 * Email me a login link
+	 */
+	magicLinkSend: () => LocalizedString
+	/**
+	 * If an account with that email exists, a login link will be sent.
+	 */
+	magicLinkSent: () => LocalizedString
+	/**
+	 * Error encountered attempting to send a login link
+	 */
+	magicLinkSendError: () => LocalizedString
+	/**
+	 * Use the button below to finish logging in.
+	 */
+	magicLinkConfirmText: () => LocalizedString
+	/**
+	 * This login link is invalid or has expired. Request a new one.
+	 */
+	magicLinkInvalid: () => LocalizedString
+	/**
+	 * Check your email. We sent a link to {email}, open it to activate your account. If it expires, request a new one from the login page.
+	 */
+	registerCheckEmail: (arg: { email: unknown }) => LocalizedString
 	/**
 	 * Error getting alerts
 	 */

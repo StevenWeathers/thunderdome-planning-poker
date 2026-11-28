@@ -137,6 +137,14 @@ type Auth struct {
 	Header AuthHeader
 	Google
 	OIDC
+	MagicLink AuthMagicLink `mapstructure:"magic_link"`
+}
+
+// AuthMagicLink is the email magic link login configuration, only used with normal authentication
+type AuthMagicLink struct {
+	Enabled bool
+	// Required replaces password login with magic links
+	Required bool
 }
 
 // AuthHeader is the application authentication header configuration

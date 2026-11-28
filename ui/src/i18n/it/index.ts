@@ -173,6 +173,13 @@ const it: Translation = {
   forgotPasswordSubtext:
     'Non preoccuparti! Inserisci semplicemente la tua email e ti invieremo le istruzioni per reimpostare la password.',
   returnToLogin: 'Return to Login',
+  magicLinkSend: 'Inviami un link di accesso via email',
+  magicLinkSent: 'Se esiste un account con questa email, verrà inviato un link di accesso.',
+  magicLinkSendError: 'Errore durante l’invio del link di accesso',
+  magicLinkConfirmText: 'Usa il pulsante qui sotto per completare l’accesso.',
+  magicLinkInvalid: 'Questo link di accesso non è valido o è scaduto. Richiedine uno nuovo.',
+  registerCheckEmail:
+    'Controlla la tua email. Abbiamo inviato un link a {email}, aprilo per attivare il tuo account. Se scade, richiedine uno nuovo dalla pagina di accesso.',
   getAlertsError: 'Errore durante il recupero degli avvisi',
   getApikeysError: 'Errore durante il recupero delle chiavi API',
   getBattleError: 'Errore durante il recupero delle partite',

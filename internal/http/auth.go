@@ -388,6 +388,8 @@ type userRegisterRequestBody struct {
 //
 //	@Summary		Create User
 //	@Description	Registers a user (authenticated)
+//	@Description	*When magic link login is required, passwords are ignored and not required, and no session is created:
+//	@Description	the user logs in with the link emailed to them
 //	@Tags			auth
 //	@Produce		json
 //	@Param			user	body	userRegisterRequestBody	false	"new user object"
@@ -416,7 +418,13 @@ func (s *Service) handleUserRegistration() http.HandlerFunc {
 			return
 		}
 
-		inputErr := validate.Struct(u)
+		var inputErr error
+		if s.Config.MagicLinkRequired {
+			u.Password1, u.Password2 = "", ""
+			inputErr = validate.StructExcept(u, "Password1", "Password2")
+		} else {
+			inputErr = validate.Struct(u)
+		}
 		if inputErr != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
 			return
@@ -430,7 +438,7 @@ func (s *Service) handleUserRegistration() http.HandlerFunc {
 
 		activeUserID, _ := s.Cookie.ValidateUserCookie(w, r)
 
-		userName, userEmail, userPassword, accountErr := validateUserAccountWithPasswords(
+		userName, userEmail, userPassword, accountErr := s.validateNewAccount(
 			u.Name,
 			strings.ToLower(u.Email),
 			u.Password1,
@@ -442,12 +450,33 @@ func (s *Service) handleUserRegistration() http.HandlerFunc {
 			return
 		}
 
+		blocked, blockedErr := s.googleAccountBlocksRegistration(ctx, userEmail)
+		if blockedErr != nil {
+			s.Logger.Ctx(ctx).Error("handleUserRegistration error", zap.Error(blockedErr))
+			s.Failure(w, r, http.StatusInternalServerError, blockedErr)
+			return
+		}
+		if blocked {
+			s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, "ACCOUNT_EXISTS"))
+			return
+		}
+
 		newUser, verifyID, err := s.UserDataSvc.CreateUserRegistered(ctx, userName, userEmail, userPassword, activeUserID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleUserRegistration error", zap.Error(err),
 				zap.String("user_email", sanitizeUserInputForLogs(userEmail)),
 				zap.String("active_user_id", activeUserID))
 			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+
+		// the account stays unused until its owner proves they receive its email
+		if s.Config.MagicLinkRequired {
+			if activeUserID != "" {
+				s.Cookie.ClearUserCookies(w)
+			}
+			s.sendRegistrationLink(ctx, newUser.ID, userName, newUser.Email)
+			s.Success(w, r, http.StatusOK, newUser, nil)
 			return
 		}
 

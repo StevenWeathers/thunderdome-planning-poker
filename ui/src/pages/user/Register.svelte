@@ -1,7 +1,8 @@
 <script lang="ts">
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
-  import { appRoutes } from '../../config';
+  import { AppConfig, appRoutes } from '../../config';
+  import { saveTargetPage } from '../../components/auth/magicLinkTarget';
   import UserRegisterForm from '../../components/user/UserRegisterForm.svelte';
   import { onMount } from 'svelte';
 
@@ -35,6 +36,8 @@
 
   let userName = $user.name || '';
   let wasInvited = $state(false);
+  // set once an account has to be activated by the link emailed to it
+  let linkSentTo = $state('');
   let inviteDetails = $state({
     email: '',
   });
@@ -102,6 +105,13 @@
       .then(res => res.json())
       .then(function (result) {
         const newWarrior = result.data;
+        if (AppConfig.MagicLinkRequired) {
+          saveTargetPage(targetPage());
+          linkSentTo = newWarrior.email;
+          // a guest who upgraded is no longer logged in
+          user.delete();
+          return;
+        }
         user.create({
           id: newWarrior.id,
           name: newWarrior.name,
@@ -193,14 +203,25 @@
     <div
       class="w-full md:max-w-lg p-8 space-y-8 rounded-2xl shadow-2xl backdrop-blur-sm bg-white/70 dark:bg-gray-800/50"
     >
-      <UserRegisterForm
-        {userName}
-        handleFullAccountRegistration={createUserRegistered}
-        handleGuestRegistration={createUserGuest}
-        {notifications}
-        email={wasInvited ? inviteDetails.email : ''}
-        {wasInvited}
-      />
+      {#if linkSentTo}
+        <p class="text-center text-lg text-gray-700 dark:text-gray-300" role="status">
+          {$LL.registerCheckEmail({ email: linkSentTo })}
+        </p>
+        <div class="text-center">
+          <a class="font-semibold text-indigo-600 dark:text-indigo-300" href={appRoutes.login}>
+            {$LL.returnToLogin()}
+          </a>
+        </div>
+      {:else}
+        <UserRegisterForm
+          {userName}
+          handleFullAccountRegistration={createUserRegistered}
+          handleGuestRegistration={createUserGuest}
+          {notifications}
+          email={wasInvited ? inviteDetails.email : ''}
+          {wasInvited}
+        />
+      {/if}
     </div>
   </div>
 </div>

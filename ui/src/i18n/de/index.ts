@@ -172,6 +172,13 @@ const de: Translation = {
   forgotPassword: 'Passwort vergessen?',
   forgotPasswordSubtext: `Keine Sorge! Geben Sie einfach Ihre E-Mail ein und wir senden Ihnen Anweisungen zum Zurücksetzen Ihres Passworts.`,
   returnToLogin: 'Zurück zum Login',
+  magicLinkSend: 'Anmeldelink per E-Mail senden',
+  magicLinkSent: 'Falls ein Konto mit dieser E-Mail-Adresse existiert, wird ein Anmeldelink gesendet.',
+  magicLinkSendError: 'Fehler beim Senden des Anmeldelinks',
+  magicLinkConfirmText: 'Schließe die Anmeldung mit der Schaltfläche unten ab.',
+  magicLinkInvalid: 'Dieser Anmeldelink ist ungültig oder abgelaufen. Fordere einen neuen an.',
+  registerCheckEmail:
+    'Prüfe deine E-Mails. Wir haben einen Link an {email} gesendet, öffne ihn, um dein Konto zu aktivieren. Falls er abläuft, fordere auf der Anmeldeseite einen neuen an.',
   getAlertsError: 'Fehler beim Abrufen der Benachrichtigungen',
   getApikeysError: 'Fehler beim Abrufen der API-Schlüssel',
   getBattleError: 'Fehler beim Abrufen der Partie',

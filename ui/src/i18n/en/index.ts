@@ -172,6 +172,13 @@ const en: BaseTranslation = {
   forgotPassword: 'Forgot Your Password?',
   forgotPasswordSubtext: `Don't fret! Just enter your email and we will send you instructions to reset your password.`,
   returnToLogin: 'Return to Login',
+  magicLinkSend: 'Email me a login link',
+  magicLinkSent: 'If an account with that email exists, a login link will be sent.',
+  magicLinkSendError: 'Error encountered attempting to send a login link',
+  magicLinkConfirmText: 'Use the button below to finish logging in.',
+  magicLinkInvalid: 'This login link is invalid or has expired. Request a new one.',
+  registerCheckEmail:
+    'Check your email. We sent a link to {email}, open it to activate your account. If it expires, request a new one from the login page.',
   getAlertsError: 'Error getting alerts',
   getApikeysError: 'Error getting apikeys',
   getBattleError: 'Error getting game',
