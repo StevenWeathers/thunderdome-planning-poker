@@ -1,6 +1,6 @@
 <script lang="ts">
   import { dndzone } from 'svelte-dnd-action';
-  import { Grip, User } from '@lucide/svelte';
+  import { Grip, SquareCheckIcon, SquareIcon, User } from '@lucide/svelte';
   import StoryColumn from './StoryColumn.svelte';
   import type { StoryboardGoal, StoryboardColumn } from '../../types/storyboard';
   import type { NotificationService } from '../../types/notifications';
@@ -22,6 +22,9 @@
     users: any[];
     personas: any[];
     pointValues?: string[];
+    columnSelectionMode?: boolean;
+    selectedColumnIds?: string[];
+    toggleColumnSelection?: (columnId: string) => void;
   }
 
   let {
@@ -38,6 +41,9 @@
     users,
     personas,
     pointValues = [],
+    columnSelectionMode = false,
+    selectedColumnIds = [],
+    toggleColumnSelection = () => {},
   }: Props = $props();
 
   // Calculate column width based on scale (w-40 = 10rem for scale 1)
@@ -72,7 +78,7 @@
   }
 
   $effect(() => {
-    if (columnOrderEditMode) {
+    if (columnOrderEditMode || columnSelectionMode) {
       cancelSelection();
     }
   });
@@ -147,6 +153,7 @@
           {goalColumn}
           {columnIndex}
           {columnOrderEditMode}
+          {columnSelectionMode}
           {toggleColumnEdit}
           {addStory}
           {columnWidth}
@@ -187,25 +194,54 @@
       onfinalize={handleDndFinalize}
     >
       {#each goal.columns as goalColumn, columnIndex (goalColumn.id)}
-        <div class="self-stretch" class:relative={columnOrderEditMode} class:cursor-move={columnOrderEditMode}>
-          <StoryColumn
-            bind:goals
-            {goal}
-            {goalIndex}
-            {columnOrderEditMode}
-            {sendSocketEvent}
-            {goalColumn}
-            {columnIndex}
-            {scale}
-            {columnWidth}
-            {notifications}
-            {colorLegend}
-            {users}
-            {pointValues}
-            selectionMode={selectionColumnId === goalColumn.id}
-            {selectedStoryIds}
-            {toggleStorySelection}
-          />
+        <div
+          class="self-stretch"
+          class:relative={columnOrderEditMode || columnSelectionMode}
+          class:cursor-move={columnOrderEditMode}
+        >
+          <!-- inert while selecting columns so the stories underneath can't be focused or opened -->
+          <div class="h-full" inert={columnSelectionMode}>
+            <StoryColumn
+              bind:goals
+              {goal}
+              {goalIndex}
+              {columnOrderEditMode}
+              {sendSocketEvent}
+              {goalColumn}
+              {columnIndex}
+              {scale}
+              {columnWidth}
+              {notifications}
+              {colorLegend}
+              {users}
+              {pointValues}
+              selectionMode={selectionColumnId === goalColumn.id}
+              {selectedStoryIds}
+              {toggleStorySelection}
+            />
+          </div>
+
+          {#if columnSelectionMode}
+            {@const selected = selectedColumnIds.includes(goalColumn.id)}
+            <button
+              type="button"
+              class="absolute inset-0 z-10 flex items-start justify-end p-1 rounded border-2 {selected
+                ? 'border-red-500 bg-red-500/20'
+                : 'border-dashed border-gray-400 dark:border-gray-500'}"
+              onclick={() => toggleColumnSelection(goalColumn.id)}
+              aria-pressed={selected}
+              aria-label={goalColumn.name || `Column ${columnIndex + 1}`}
+              data-testid="column-select"
+            >
+              <span class="bg-white dark:bg-gray-700 rounded">
+                {#if selected}
+                  <SquareCheckIcon class="w-6 h-6 text-red-600 dark:text-red-400" />
+                {:else}
+                  <SquareIcon class="w-6 h-6 text-gray-400" />
+                {/if}
+              </span>
+            </button>
+          {/if}
 
           {#if columnOrderEditMode}
             <div class="absolute top-0 right-0 bottom-0 left-0 z-5 bg-gray-900 opacity-50" aria-hidden="true"></div>

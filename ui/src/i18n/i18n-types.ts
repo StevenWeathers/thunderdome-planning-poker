@@ -1587,6 +1587,15 @@ type RootTranslation = {
 	 */
 	storyboardDeleteStoriesConfirm: RequiredParams<'count'>
 	/**
+	 * D​e​l​e​t​e​ ​C​o​l​u​m​n​s
+	 */
+	storyboardDeleteColumns: string
+	/**
+	 * A​r​e​ ​y​o​u​ ​s​u​r​e​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​d​e​l​e​t​e​ ​{​c​o​u​n​t​}​ ​{​{​c​o​l​u​m​n​|​c​o​l​u​m​n​s​}​}​ ​a​n​d​ ​a​l​l​ ​o​f​ ​t​h​e​i​r​ ​s​t​o​r​i​e​s​?
+	 * @param {number} count
+	 */
+	storyboardDeleteColumnsConfirm: RequiredParams<'count'>
+	/**
 	 * E​d​i​t​ ​C​o​l​u​m​n
 	 */
 	storyboardEditColumn: string
@@ -5283,6 +5292,14 @@ export type TranslationFunctions = {
 	 * Are you sure you want to delete {count} {{story|stories}}?
 	 */
 	storyboardDeleteStoriesConfirm: (arg: { count: number }) => LocalizedString
+	/**
+	 * Delete Columns
+	 */
+	storyboardDeleteColumns: () => LocalizedString
+	/**
+	 * Are you sure you want to delete {count} {{column|columns}} and all of their stories?
+	 */
+	storyboardDeleteColumnsConfirm: (arg: { count: number }) => LocalizedString
 	/**
 	 * Edit Column
 	 */

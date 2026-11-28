@@ -11,6 +11,7 @@
     goalColumn: StoryboardColumn;
     columnIndex: number;
     columnOrderEditMode: boolean;
+    columnSelectionMode?: boolean;
     columnWidth: string;
     toggleColumnEdit: (column: StoryboardColumn) => () => void;
     sendSocketEvent: (event: string, data: any) => void;
@@ -26,6 +27,7 @@
   let {
     goal,
     columnOrderEditMode,
+    columnSelectionMode = false,
     goalColumn,
     columnIndex,
     columnWidth = '10rem',
@@ -128,7 +130,7 @@
       testId="column-actions-menu"
       Icon={SettingsIcon}
       iconSize="medium"
-      disabled={columnOrderEditMode}
+      disabled={columnOrderEditMode || columnSelectionMode}
     />
   </div>
   <div class="w-full">
@@ -169,8 +171,8 @@
           class="flex-grow font-bold text-xl py-1 px-2 border-dashed border-2
                   border-gray-400 dark:border-gray-600 hover:border-green-500 dark:hover:border-lime-400
                   text-gray-600 dark:text-gray-400 hover:text-green-500 dark:hover:text-lime-400"
-          class:cursor-not-allowed={columnOrderEditMode}
-          disabled={columnOrderEditMode}
+          class:cursor-not-allowed={columnOrderEditMode || columnSelectionMode}
+          disabled={columnOrderEditMode || columnSelectionMode}
           title={$LL.storyboardAddStoryToColumn()}
           data-testid="story-add"
         >

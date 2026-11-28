@@ -391,6 +391,9 @@ const en: BaseTranslation = {
   storyboardSelectAll: 'Select all',
   storyboardDeleteSelected: 'Delete ({count:number})',
   storyboardDeleteStoriesConfirm: 'Are you sure you want to delete {count:number} {{story|stories}}?',
+  storyboardDeleteColumns: 'Delete Columns',
+  storyboardDeleteColumnsConfirm:
+    'Are you sure you want to delete {count:number} {{column|columns}} and all of their stories?',
   storyboardEditColumn: 'Edit Column',
   storyboardGoalName: 'Goal name',
   storyboardGoalNamePlaceholder: 'Enter a goal name',

@@ -392,6 +392,9 @@ const de: Translation = {
   storyboardSelectAll: 'Alle auswählen',
   storyboardDeleteSelected: 'Löschen ({count})',
   storyboardDeleteStoriesConfirm: 'Möchten Sie wirklich {count} {{Story|Storys}} löschen?',
+  storyboardDeleteColumns: 'Spalten löschen',
+  storyboardDeleteColumnsConfirm:
+    'Möchten Sie wirklich {count} {{Spalte|Spalten}} und alle zugehörigen Storys löschen?',
   storyboardEditColumn: 'Spalte bearbeiten',
   storyboardGoalName: 'Zielname',
   storyboardGoalNamePlaceholder: 'Geben Sie einen Zielnamen ein',

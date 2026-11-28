@@ -143,3 +143,52 @@ func TestEditStoryboardDoesNotBroadcastFacilitatorCode(t *testing.T) {
 	assert.NotContains(t, string(msg), "top-secret")
 	assert.Contains(t, string(msg), "join", "participants still receive the join code")
 }
+
+type deleteColumnsStub struct {
+	StoryboardDataSvc
+	deleteErr error
+	deleted   []string
+}
+
+func (s *deleteColumnsStub) DeleteStoryboardColumns(_ string, _ string, columnIDs []string) ([]*thunderdome.StoryboardGoal, error) {
+	s.deleted = columnIDs
+	return []*thunderdome.StoryboardGoal{{ID: "goal-1"}}, s.deleteErr
+}
+
+func TestDeleteColumns(t *testing.T) {
+	input := `{"columnIds":["column-1","column-2"]}`
+	deleted := []string{"column-1", "column-2"}
+
+	tests := []struct {
+		name        string
+		input       string
+		deleteErr   error
+		wantDeleted []string
+		wantErr     bool
+	}{
+		{name: "deletes the columns", input: input, wantDeleted: deleted},
+		{name: "invalid input", input: "nope", wantErr: true},
+		{name: "no columns selected", input: `{"columnIds":[]}`, wantErr: true},
+		{name: "data service error", input: input, deleteErr: errors.New("delete failed"), wantDeleted: deleted, wantErr: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &deleteColumnsStub{deleteErr: tt.deleteErr}
+			s := &Service{StoryboardService: stub}
+
+			_, msg, err, _ := s.DeleteColumns(context.Background(), "board", "user", tt.input)
+
+			assert.Equal(t, tt.wantDeleted, stub.deleted)
+			if tt.wantErr {
+				assert.Error(t, err)
+				assert.Nil(t, msg)
+				return
+			}
+			require.NoError(t, err)
+			goals, err := json.Marshal([]*thunderdome.StoryboardGoal{{ID: "goal-1"}})
+			require.NoError(t, err)
+			assert.Equal(t, wshub.CreateSocketEvent("story_deleted", string(goals), ""), msg)
+		})
+	}
+}

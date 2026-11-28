@@ -27,6 +27,12 @@ export type StoryboardEstimationScale = {
   values: Array<string>;
 };
 
+export type ColumnSelection = {
+  columnSelectionMode: boolean;
+  selectedColumnIds: string[];
+  toggleColumnSelection: (columnId: string) => void;
+};
+
 export type StoryboardColumn = {
   default_story_color: string | null;
   id: string;

@@ -67,6 +67,7 @@ type StoryboardDataSvc interface {
 	CreateStoryboardColumn(storyboardID string, goalID string, userID string, columnName string, defaultStoryColor *string) (*thunderdome.StoryboardColumn, error)
 	ReviseStoryboardColumn(storyboardID string, userID string, columnID string, columnName string, defaultStoryColor *string) ([]*thunderdome.StoryboardGoal, error)
 	DeleteStoryboardColumn(storyboardID string, userID string, columnID string) ([]*thunderdome.StoryboardGoal, error)
+	DeleteStoryboardColumns(storyboardID string, userID string, columnIDs []string) ([]*thunderdome.StoryboardGoal, error)
 	ColumnPersonaAdd(storyboardID string, columnID string, personaID string) ([]*thunderdome.StoryboardGoal, error)
 	ColumnPersonaRemove(storyboardID string, columnID string, personaID string) ([]*thunderdome.StoryboardGoal, error)
 	MoveStoryboardColumn(storyboardID string, userID string, columnID string, goalID string, placeBeforeID string) error
@@ -131,6 +132,7 @@ func New(
 		"add_column":            sb.AddColumn,
 		"revise_column":         sb.ReviseColumn,
 		"delete_column":         sb.DeleteColumn,
+		"delete_columns":        sb.DeleteColumns,
 		"move_column":           sb.MoveColumn,
 		"column_persona_add":    sb.ColumnPersonaAdd,
 		"column_persona_remove": sb.ColumnPersonaRemove,
