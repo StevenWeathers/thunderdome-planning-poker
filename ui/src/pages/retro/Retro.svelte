@@ -634,7 +634,7 @@
 <div class="flex flex-col flex-grow w-full">
   <div
     class="px-6 py-2 bg-gray-100 dark:bg-gray-800 border-b border-t border-gray-400 dark:border-gray-700 flex
-        flex-wrap gap-y-2"
+        flex-wrap gap-y-2 print:hidden"
   >
     <div class="grow">
       <h1 class="text-3xl font-bold leading-tight dark:text-gray-200">
@@ -703,7 +703,7 @@
     </div>
   </div>
   <div
-    class="px-6 py-2 bg-gray-100 dark:bg-gray-800 border-b border-gray-400 dark:border-gray-700 flex flex-wrap gap-y-2"
+    class="px-6 py-2 bg-gray-100 dark:bg-gray-800 border-b border-gray-400 dark:border-gray-700 flex flex-wrap gap-y-2 print:hidden"
   >
     <div class="grow">
       <div class="flex items-center text-gray-500 dark:text-gray-300">
@@ -773,7 +773,7 @@
     </div>
   </div>
   {#if showExport}
-    <Export {retro} />
+    <Export {retro} {notifications} />
   {/if}
   {#if !showExport}
     <div class="w-full p-4 flex flex-col flex-grow">

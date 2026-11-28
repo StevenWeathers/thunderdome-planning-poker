@@ -668,6 +668,26 @@ type RootTranslation = {
 	 */
 	'export': string
 	/**
+	 * D​o​w​n​l​o​a​d​ ​M​a​r​k​d​o​w​n
+	 */
+	exportDownloadMarkdown: string
+	/**
+	 * C​o​p​y​ ​M​a​r​k​d​o​w​n
+	 */
+	exportCopyMarkdown: string
+	/**
+	 * E​x​p​o​r​t​ ​P​D​F
+	 */
+	exportPdf: string
+	/**
+	 * M​a​r​k​d​o​w​n​ ​c​o​p​i​e​d​ ​t​o​ ​c​l​i​p​b​o​a​r​d
+	 */
+	exportMarkdownCopied: string
+	/**
+	 * U​n​a​b​l​e​ ​t​o​ ​c​o​p​y​ ​M​a​r​k​d​o​w​n
+	 */
+	exportMarkdownCopyError: string
+	/**
 	 * F​a​c​i​l​i​t​a​t​o​r
 	 */
 	facilitator: string
@@ -4392,6 +4412,26 @@ export type TranslationFunctions = {
 	 * Export
 	 */
 	'export': () => LocalizedString
+	/**
+	 * Download Markdown
+	 */
+	exportDownloadMarkdown: () => LocalizedString
+	/**
+	 * Copy Markdown
+	 */
+	exportCopyMarkdown: () => LocalizedString
+	/**
+	 * Export PDF
+	 */
+	exportPdf: () => LocalizedString
+	/**
+	 * Markdown copied to clipboard
+	 */
+	exportMarkdownCopied: () => LocalizedString
+	/**
+	 * Unable to copy Markdown
+	 */
+	exportMarkdownCopyError: () => LocalizedString
 	/**
 	 * Facilitator
 	 */
