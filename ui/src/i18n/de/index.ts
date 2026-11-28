@@ -974,6 +974,8 @@ const de: Translation = {
   asyncNeedsDiscussionCount: '{count} von {total} Storys haben Diskussionsbedarf',
   asyncNoVotes: 'Keine Stimmen',
   asyncRevote: 'Neu abstimmen',
+  asyncRevoting: 'Erneute Abstimmung',
+  asyncVotedCount: '{voted} von {total} haben abgestimmt',
   asyncRevoteConfirm: 'Eine neue Abstimmung löscht die Stimmen zu dieser Story. Fortfahren?',
   asyncCustomPoints: 'Benutzerdefiniert',
   asyncEndGameWarning:

@@ -966,6 +966,8 @@ const en: BaseTranslation = {
   asyncNeedsDiscussionCount: '{count} of {total} stories need discussion',
   asyncNoVotes: 'No votes',
   asyncRevote: 'Revote',
+  asyncRevoting: 'Revoting',
+  asyncVotedCount: '{voted} of {total} voted',
   asyncRevoteConfirm: 'Revoting clears the votes on this story. Continue?',
   asyncCustomPoints: 'Custom',
   asyncEndGameWarning: "The votes haven't been reviewed. If you end the game now, they stay hidden for good.",

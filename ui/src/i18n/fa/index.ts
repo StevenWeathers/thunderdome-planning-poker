@@ -963,6 +963,8 @@ const fa: Translation = {
   asyncNeedsDiscussionCount: '{count} از {total} داستان نیازمند گفتگو است',
   asyncNoVotes: 'بدون رأی',
   asyncRevote: 'رأی‌گیری مجدد',
+  asyncRevoting: 'در حال رأی‌گیری مجدد',
+  asyncVotedCount: '{voted} از {total} رأی داده‌اند',
   asyncRevoteConfirm: 'رأی‌گیری مجدد رأی‌های این داستان را پاک می‌کند. ادامه می‌دهید؟',
   asyncCustomPoints: 'سفارشی',
   asyncEndGameWarning: 'رأی‌ها هنوز بررسی نشده‌اند. اگر اکنون بازی را پایان دهید، برای همیشه پنهان می‌مانند.',

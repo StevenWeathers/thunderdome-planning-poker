@@ -968,6 +968,8 @@ const es: Translation = {
   asyncNeedsDiscussionCount: '{count} de {total} historias requieren debate',
   asyncNoVotes: 'Sin votos',
   asyncRevote: 'Volver a votar',
+  asyncRevoting: 'Votando de nuevo',
+  asyncVotedCount: '{voted} de {total} han votado',
   asyncRevoteConfirm: 'Volver a votar borra los votos de esta historia. ¿Continuar?',
   asyncCustomPoints: 'Personalizado',
   asyncEndGameWarning: 'Los votos no se han revisado. Si finalizas la partida ahora, quedarán ocultos para siempre.',

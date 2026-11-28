@@ -3873,6 +3873,16 @@ type RootTranslation = {
 	 */
 	asyncRevote: string
 	/**
+	 * R​e​v​o​t​i​n​g
+	 */
+	asyncRevoting: string
+	/**
+	 * {​v​o​t​e​d​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​v​o​t​e​d
+	 * @param {unknown} total
+	 * @param {unknown} voted
+	 */
+	asyncVotedCount: RequiredParams<'total' | 'voted'>
+	/**
 	 * R​e​v​o​t​i​n​g​ ​c​l​e​a​r​s​ ​t​h​e​ ​v​o​t​e​s​ ​o​n​ ​t​h​i​s​ ​s​t​o​r​y​.​ ​C​o​n​t​i​n​u​e​?
 	 */
 	asyncRevoteConfirm: string
@@ -7673,6 +7683,14 @@ export type TranslationFunctions = {
 	 * Revote
 	 */
 	asyncRevote: () => LocalizedString
+	/**
+	 * Revoting
+	 */
+	asyncRevoting: () => LocalizedString
+	/**
+	 * {voted} of {total} voted
+	 */
+	asyncVotedCount: (arg: { total: unknown, voted: unknown }) => LocalizedString
 	/**
 	 * Revoting clears the votes on this story. Continue?
 	 */

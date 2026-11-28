@@ -30,8 +30,7 @@
   import EndStatusBadge from '../../components/global/EndStatusBadge.svelte';
   import EndGameModal from '../../components/poker/EndGameModal.svelte';
   import AsyncControls from '../../components/poker/AsyncControls.svelte';
-  import AsyncReview from '../../components/poker/AsyncReview.svelte';
-  import AsyncVoting from '../../components/poker/AsyncVoting.svelte';
+  import AsyncStories from '../../components/poker/AsyncStories.svelte';
   import { syncOwnVotes, type OwnVotes } from '../../components/poker/asyncVoting';
 
   interface Props {
@@ -193,6 +192,7 @@
         currentStory = activePlan;
         voteStartTime = new Date(activePlan.voteStartTime);
 
+        pendingVotes = {};
         updatePlans(updatedPlans);
         pokerGame.activePlanId = activePlan.id;
         pokerGame.votingLocked = false;
@@ -237,6 +237,7 @@
         updatePlans(JSON.parse(parsedEvent.value));
         break;
       case 'voting_ended':
+        pendingVotes = {};
         updatePlans(JSON.parse(parsedEvent.value));
         pokerGame.votingLocked = true;
         break;
@@ -404,7 +405,9 @@
 
   const handleAsyncVote = (planId: string, voteValue: string) => {
     pendingVotes[planId] = voteValue;
-    sendSocketEvent('vote', JSON.stringify({ planId, voteValue, autoFinishVoting: false }));
+    // only a live revote can finish on its own
+    const autoFinishVoting = pokerGame.asyncPhase === 'review' && pokerGame.autoFinishVoting;
+    sendSocketEvent('vote', JSON.stringify({ planId, voteValue, autoFinishVoting }));
   };
 
   const handleAsyncUnvote = (planId: string) => {
@@ -526,7 +529,7 @@
 <PageLayout>
   <div class="mb-6 flex flex-wrap">
     <div class="w-full text-center md:w-2/3 md:text-left">
-      {#if !gameOver && !(isAsync && currentStory.id === '')}
+      {#if !gameOver && !isAsync}
         <h1
           class="text-4xl font-semibold font-rajdhani leading-tight dark:text-white flex items-center flex-wrap gap-2"
         >
@@ -582,28 +585,37 @@
     </div>
 
     <div class="w-full md:w-1/3 text-center md:text-right">
-      <VoteTimer currentStoryId={currentStory.id} votingLocked={pokerGame.votingLocked} {voteStartTime} />
+      {#if !isAsync}
+        <VoteTimer currentStoryId={currentStory.id} votingLocked={pokerGame.votingLocked} {voteStartTime} />
+      {/if}
     </div>
   </div>
 
   <div class="flex flex-wrap mb-4 -mx-4">
     <div class="w-full lg:w-3/4 px-4">
-      {#if isAsync && pokerGame.asyncPhase === 'setup' && !gameOver}
-        <p class="mb-4 text-lg dark:text-gray-300" data-testid="async-setup">{$LL.asyncSetupWaiting()}</p>
-      {:else if isAsync && pokerGame.asyncPhase === 'voting' && !gameOver}
-        <AsyncVoting
+      {#if isAsync}
+        <AsyncStories
           plans={pokerGame.plans}
+          phase={pokerGame.asyncPhase}
           {points}
+          users={pokerGame.users}
           {ownVotes}
-          {isSpectator}
+          activeStoryId={pokerGame.activePlanId}
+          votingLocked={pokerGame.votingLocked}
           deadline={pokerGame.votingDeadline}
+          {isSpectator}
+          {isFacilitator}
+          {gameOver}
+          hideVoterIdentity={pokerGame.hideVoterIdentity}
+          gameId={pokerGame.id}
           onVote={handleAsyncVote}
           onRetract={handleAsyncUnvote}
+          {sendSocketEvent}
+          {notifications}
+          {xfetch}
         />
-      {/if}
-
-      <!-- an async game only has voting cards while a story is revoted during review -->
-      {#if !gameOver && (!isAsync || (!collectingVotes && pokerGame.activePlanId))}
+      {:else}
+        {#if !gameOver}
         {#if showVotingResults}
           <div class=" mb-2 md:mb-4">
             <VotingMetrics
@@ -630,27 +642,16 @@
         {/if}
       {/if}
 
-      {#if isAsync && pokerGame.asyncPhase === 'review'}
-        <AsyncReview
+        <PokerStories
           plans={pokerGame.plans}
-          {points}
-          users={pokerGame.users}
-          hideVoterIdentity={pokerGame.hideVoterIdentity}
-          canManage={isFacilitator && !gameOver}
+          {isFacilitator}
           {sendSocketEvent}
+          {notifications}
+          {xfetch}
+          gameId={pokerGame.id}
+          {gameOver}
         />
       {/if}
-
-      <PokerStories
-        canActivate={!isAsync}
-        plans={pokerGame.plans}
-        {isFacilitator}
-        {sendSocketEvent}
-        {notifications}
-        {xfetch}
-        gameId={pokerGame.id}
-        {gameOver}
-      />
     </div>
 
     <div class="w-full lg:w-1/4 px-4">
@@ -667,8 +668,8 @@
               warrior={war}
               leaders={pokerGame.leaders}
               {isFacilitator}
-              voted={didVote(war.id)}
-              points={showVote(war.id)}
+              voted={isAsync && pokerGame.votingLocked ? false : didVote(war.id)}
+              points={isAsync ? '' : showVote(war.id)}
               autoFinishVoting={pokerGame.autoFinishVoting || isAsync}
               {sendSocketEvent}
               {notifications}
@@ -687,7 +688,7 @@
           />
         {/if}
 
-        {#if isFacilitator && !gameOver && !collectingVotes}
+        {#if isFacilitator && !gameOver && !isAsync}
           <VotingControls
             {points}
             planId={pokerGame.activePlanId}

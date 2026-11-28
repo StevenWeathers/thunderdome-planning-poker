@@ -971,6 +971,8 @@ const it: Translation = {
   asyncNeedsDiscussionCount: '{count} storie su {total} sono da discutere',
   asyncNoVotes: 'Nessun voto',
   asyncRevote: 'Rivota',
+  asyncRevoting: 'Nuova votazione in corso',
+  asyncVotedCount: '{voted} su {total} hanno votato',
   asyncRevoteConfirm: 'Rivotare cancella i voti di questa storia. Continuare?',
   asyncCustomPoints: 'Personalizzato',
   asyncEndGameWarning: 'I voti non sono stati esaminati. Se termini la partita ora, resteranno nascosti per sempre.',

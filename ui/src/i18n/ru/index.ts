@@ -967,6 +967,8 @@ const ru: Translation = {
   asyncNeedsDiscussionCount: 'Историй для обсуждения: {count} из {total}',
   asyncNoVotes: 'Нет голосов',
   asyncRevote: 'Переголосовать',
+  asyncRevoting: 'Идёт повторное голосование',
+  asyncVotedCount: 'Проголосовали: {voted} из {total}',
   asyncRevoteConfirm: 'Переголосование удалит голоса по этой истории. Продолжить?',
   asyncCustomPoints: 'Своё значение',
   asyncEndGameWarning: 'Голоса ещё не разобраны. Если завершить игру сейчас, они останутся скрытыми навсегда.',

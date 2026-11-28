@@ -971,6 +971,8 @@ const pt: Translation = {
   asyncNeedsDiscussionCount: '{count} de {total} histórias precisam de discussão',
   asyncNoVotes: 'Sem votos',
   asyncRevote: 'Votar novamente',
+  asyncRevoting: 'Votando novamente',
+  asyncVotedCount: '{voted} de {total} votaram',
   asyncRevoteConfirm: 'Votar novamente apaga os votos desta história. Continuar?',
   asyncCustomPoints: 'Personalizado',
   asyncEndGameWarning: 'Os votos não foram revisados. Se você encerrar o jogo agora, eles ficarão ocultos para sempre.',

@@ -21,7 +21,6 @@
     xfetch: ApiClient;
     gameId?: string;
     gameOver?: boolean;
-    canActivate?: boolean;
   }
 
   let {
@@ -32,7 +31,6 @@
     xfetch,
     gameId = '',
     gameOver = false,
-    canActivate = true,
   }: Props = $props();
 
   let defaultPlan = {
@@ -311,7 +309,7 @@
             <HollowButton color="purple" onClick={toggleAddPlan(plan.id)} testid="plan-edit">
               {$LL.edit()}
             </HollowButton>
-            {#if !plan.active && canActivate}
+            {#if !plan.active}
               <HollowButton onClick={activatePlan(plan.id)} testid="plan-activate">
                 {$LL.activate()}
               </HollowButton>
@@ -367,7 +365,7 @@
               <HollowButton color="purple" onClick={toggleAddPlan(plan.id)} testid="plan-edit">
                 {$LL.edit()}
               </HollowButton>
-              {#if !plan.active && canActivate}
+              {#if !plan.active}
                 <HollowButton onClick={activatePlan(plan.id)} testid="plan-activate">
                   {$LL.activate()}
                 </HollowButton>

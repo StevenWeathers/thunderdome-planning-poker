@@ -25,40 +25,44 @@ test.describe("Async Poker Game", { tag: ["@poker"] }, () => {
     await expect(voter.asyncSetup).toBeVisible();
 
     await facilitator.openVotingBtn.click();
-    await expect(voter.asyncVoting).toBeVisible();
 
     // the voter works through both stories and sees their own choices
     await voter.asyncPoint("Defeat Loki", "3").click();
     await expect(voter.asyncPoint("Defeat Loki", "3")).toHaveAttribute("aria-pressed", "true");
     await voter.asyncPoint("Defeat Thanos", "2").click();
-    await expect(voter.asyncOwnProgress).toContainText("2 of 2");
+    await expect(voter.asyncSummary).toContainText("2 of 2");
 
     // the facilitator sees progress but not the values, and disagrees on one story
     await expect(facilitator.asyncProgressFor(verifiedPage.user.id)).toContainText("2 / 2");
     await facilitator.asyncPoint("Defeat Loki", "3").click();
     await facilitator.asyncPoint("Defeat Thanos", "5").click();
-    await expect(facilitator.asyncOwnProgress).toContainText("2 of 2");
+    await expect(facilitator.asyncSummary).toContainText("2 of 2");
 
     // votes survive a reload
     await verifiedPage.page.reload();
     await expect(voter.asyncPoint("Defeat Thanos", "2")).toHaveAttribute("aria-pressed", "true");
 
     await facilitator.closeVotingBtn.click();
-    await expect(voter.asyncReview).toContainText("1 of 2 stories need discussion");
-    await expect(voter.savePointsBtn).toHaveCount(0);
+    await expect(voter.asyncSummary).toContainText("1 of 2 stories need discussion");
+    await expect(voter.asyncStory("Defeat Loki")).toHaveCount(1);
 
-    // the agreed value is suggested, the other story has to be chosen
-    const loki = facilitator.asyncReviewStory("Defeat Loki");
-    await loki.getByTestId("async-save-points").click();
-    await expect(
-      voter.asyncReviewStory("Defeat Loki").getByTestId("async-review-points"),
-    ).toHaveText("3");
+    // the agreed value is suggested
+    await facilitator.openStory("Defeat Loki");
+    await facilitator.asyncStory("Defeat Loki").getByTestId("async-save-points").click();
+    await expect(voter.asyncStory("Defeat Loki").getByTestId("plan-points")).toHaveText("3");
 
-    const thanos = facilitator.asyncReviewStory("Defeat Thanos");
-    await thanos.getByRole("combobox").selectOption("5");
+    // the other story is revoted in its own row, which opens for everyone
+    const thanos = facilitator.asyncStory("Defeat Thanos");
+    await facilitator.openStory("Defeat Thanos");
+    await thanos.getByTestId("async-revote").click();
+    await facilitator.gameDeleteConfirmBtn.click();
+    await voter.asyncPoint("Defeat Thanos", "5").click();
+    await expect(thanos.getByTestId("async-voted-count")).toHaveText("1 of 2 voted");
+    await facilitator.asyncPoint("Defeat Thanos", "5").click();
+
+    // voting finishes itself once everyone voted, and the row offers the agreed value
+    await expect(thanos.getByTestId("async-result")).toHaveText("5 × 2");
     await thanos.getByTestId("async-save-points").click();
-    await expect(
-      voter.asyncReviewStory("Defeat Thanos").getByTestId("async-review-points"),
-    ).toHaveText("5");
+    await expect(voter.asyncStory("Defeat Thanos").getByTestId("plan-points")).toHaveText("5");
   });
 });
