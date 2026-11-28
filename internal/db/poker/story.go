@@ -215,10 +215,20 @@ func (d *Service) EndStoryVoting(pokerID string, storyID string) ([]*thunderdome
 
 // SkipStory sets story to active: false and unsets games activeStoryId
 func (d *Service) SkipStory(pokerID string, storyID string) ([]*thunderdome.Story, error) {
+	if err := d.requireStoryInGame(pokerID, storyID); err != nil {
+		return nil, err
+	}
 	if _, err := d.DB.Exec(
-		`CALL thunderdome.poker_vote_skip($1, $2);`, pokerID, storyID); err != nil {
-		d.Logger.Error("CALL thunderdome.poker_vote_skip error", zap.Error(err),
-			zap.String("PokerID", pokerID), zap.String("StoryID", storyID))
+		`WITH story AS (
+			UPDATE thunderdome.poker_story
+			SET updated_date = NOW(), active = false, skipped = true, voteend_time = NOW()
+			WHERE poker_id = $1 AND id = $2
+		)
+		UPDATE thunderdome.poker
+		SET updated_date = NOW(), last_active = NOW(), voting_locked = true, active_story_id = NULL
+		WHERE id = $1;`,
+		pokerID, storyID); err != nil {
+		return nil, fmt.Errorf("poker skip story query error: %v", err)
 	}
 
 	stories := d.GetStories(pokerID, "")
