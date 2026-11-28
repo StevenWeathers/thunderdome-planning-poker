@@ -13,6 +13,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/poker"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/retro"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/team"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 func count(t *testing.T, d *db.Service, query string, args ...any) int {
@@ -209,7 +210,7 @@ func TestWritesAreScopedToParent(t *testing.T) {
 		require.NoError(t, err)
 		svc.SetVote(otherGameID, userID, storyID, "1")
 		_, err = svc.RetractVote(otherGameID, userID, storyID)
-		require.NoError(t, err)
+		assert.ErrorIs(t, err, thunderdome.ErrPokerVoteRejected)
 		_, err = svc.ArrangeStory(otherGameID, storyID, "")
 		require.NoError(t, err)
 		_, err = svc.ActivateStoryVoting(otherGameID, storyID)
