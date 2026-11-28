@@ -18,6 +18,6 @@ export class LoginPage {
   async login(email, password) {
     await this.emailField.fill(email);
     await this.passwordField.fill(password);
-    await this.page.getByRole("button", { name: "Login" }).click();
+    await this.page.getByRole("button", { name: "Login", exact: true }).click();
   }
 }

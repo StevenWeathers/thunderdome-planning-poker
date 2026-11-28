@@ -11,20 +11,16 @@ import (
 	"errors"
 	"io"
 	"math/big"
-	"regexp"
 	"slices"
-	"strings"
 
 	"golang.org/x/crypto/bcrypt"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // SanitizeEmail removes any non-valid email characters and lowercase's email
 func SanitizeEmail(email string) string {
-	emailRegExp := regexp.MustCompile(`[^a-zA-Z0-9-_.@+]`)
-
-	return string(emailRegExp.ReplaceAll(
-		[]byte(strings.ToLower(email)), []byte("")),
-	)
+	return thunderdome.SanitizeEmail(email)
 }
 
 // Contains checks if a string is present in a slice

@@ -173,6 +173,13 @@ const fr: Translation = {
   forgotPasswordSubtext:
     'Ne vous inquiétez pas ! Entrez simplement votre mail et nous vous enverrons les instructions pour réinitialiser votre mot de passe.',
   returnToLogin: 'Retour sur la page de connexion',
+  magicLinkSend: 'M’envoyer un lien de connexion par e-mail',
+  magicLinkSent: 'Si un compte existe avec cette adresse e-mail, un lien de connexion sera envoyé.',
+  magicLinkSendError: 'Erreur lors de l’envoi du lien de connexion',
+  magicLinkConfirmText: 'Utilisez le bouton ci-dessous pour terminer la connexion.',
+  magicLinkInvalid: 'Ce lien de connexion est invalide ou a expiré. Demandez-en un nouveau.',
+  registerCheckEmail:
+    'Consultez vos e-mails. Nous avons envoyé un lien à {email}, ouvrez-le pour activer votre compte. S’il expire, demandez-en un nouveau depuis la page de connexion.',
   getAlertsError: 'Erreur lors de la récupération des alertes',
   getApikeysError: 'Erreur lors de la récupération des clés API',
   getBattleError: 'Erreur lors de la récupération du jeu',

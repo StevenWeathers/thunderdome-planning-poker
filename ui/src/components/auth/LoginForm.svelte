@@ -8,9 +8,10 @@
   import TextInput from '../forms/TextInput.svelte';
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
-  import type { SessionUser } from '../../types/user';
   import OtpForm from './OtpForm.svelte';
   import ForgotPasswordForm from './ForgotPasswordForm.svelte';
+  import MagicLinkForm from './MagicLinkForm.svelte';
+  import { startSession, toSessionUser } from './session';
 
   interface Props {
     registerLink?: string;
@@ -35,12 +36,21 @@
     } as NotificationService,
   }: Props = $props();
 
-  const { LdapEnabled, GoogleAuthEnabled, HeaderAuthEnabled, OIDCAuthEnabled, OIDCProviderName } = AppConfig;
+  const {
+    LdapEnabled,
+    GoogleAuthEnabled,
+    HeaderAuthEnabled,
+    OIDCAuthEnabled,
+    OIDCProviderName,
+    MagicLinkEnabled,
+    MagicLinkRequired,
+  } = AppConfig;
   const authEndpoint = LdapEnabled ? '/api/auth/ldap' : '/api/auth';
 
   let email = $state('');
   let password = $state('');
   let forgotPassword = $state(false);
+  let magicLink = $state(!!MagicLinkRequired);
 
   let mfaRequired = $state(false);
   let mfaUser: any = null;
@@ -69,29 +79,13 @@
     xfetch(authEndpoint, { body, skip401Redirect: true })
       .then((res: any) => res.json())
       .then(function (result: any) {
-        const u = result.data.user;
-        const newUser = {
-          id: u.id,
-          name: u.name,
-          email: u.email,
-          rank: u.rank,
-          locale: u.locale,
-          verified: u.verified,
-          notificationsEnabled: u.notificationsEnabled,
-          subscribed: result.data.subscribed,
-        };
+        const newUser = toSessionUser(result.data);
         if (result.data.mfaRequired) {
           mfaRequired = true;
           mfaUser = newUser;
           mfaSessionId = result.data.sessionId;
         } else {
-          user.create(newUser as SessionUser);
-          if (u.theme !== 'auto') {
-            localStorage.setItem('theme', u.theme);
-          } else {
-            localStorage.removeItem('theme');
-          }
-          (window as any).setTheme();
+          startSession(newUser, result.data.user.theme);
           router.route(targetPage, true);
         }
       })
@@ -152,52 +146,73 @@
 {/if}
 
 {#if !OIDCAuthEnabled && !forgotPassword && !mfaRequired}
-  <form onsubmit={handleLoginSubmit} class="space-y-6" name="login" id="login">
-    <TextInput
-      id="email"
-      data-testid="username"
-      placeholder={$LL.enterYourEmail()}
-      required
-      bind:value={email}
-      icon={Mail}
-      autocomplete="email"
+  {#if magicLink}
+    <MagicLinkForm
+      {xfetch}
+      {notifications}
+      {targetPage}
+      initialEmail={email}
+      onReturn={MagicLinkRequired ? undefined : () => (magicLink = false)}
     />
+  {:else}
+    <form onsubmit={handleLoginSubmit} class="space-y-6" name="login" id="login">
+      <TextInput
+        id="email"
+        data-testid="username"
+        placeholder={$LL.enterYourEmail()}
+        required
+        bind:value={email}
+        icon={Mail}
+        autocomplete="email"
+      />
 
-    <PasswordInput
-      bind:value={password}
-      placeholder={$LL.yourPasswordPlaceholder()}
-      id="password"
-      name="password"
-      data-testid="password"
-      required
-    />
+      <PasswordInput
+        bind:value={password}
+        placeholder={$LL.yourPasswordPlaceholder()}
+        id="password"
+        name="password"
+        data-testid="password"
+        required
+      />
 
-    {#if !LdapEnabled}
-      <div class="flex items-center justify-end text-sm">
-        <a
-          class="font-medium text-purple-600 dark:text-purple-400 hover:text-purple-500 dark:hover:text-purple-300 transition-all duration-300 cursor-pointer"
-          onclick={e => {
-            e.preventDefault();
-            toggleForgotPassword();
-          }}
-          href={appRoutes.login}
-        >
-          {$LL.forgotPassword()}
-        </a>
-      </div>
+      {#if !LdapEnabled}
+        <div class="flex items-center justify-end text-sm">
+          <a
+            class="font-medium text-purple-600 dark:text-purple-400 hover:text-purple-500 dark:hover:text-purple-300 transition-all duration-300 cursor-pointer"
+            onclick={e => {
+              e.preventDefault();
+              toggleForgotPassword();
+            }}
+            href={appRoutes.login}
+          >
+            {$LL.forgotPassword()}
+          </a>
+        </div>
+      {/if}
+
+      <button
+        data-testid="login"
+        type="submit"
+        class="w-full group relative flex justify-center py-3 px-4 border border-transparent text-lg font-medium rounded-lg text-white transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <span class="absolute left-0 inset-y-0 flex items-center ps-3">
+          <Lock class="h-5 w-5 text-purple-300 group-hover:text-purple-200" aria-hidden="true" />
+        </span>
+        {$LL.login()}
+      </button>
+    </form>
+    {#if MagicLinkEnabled}
+      <button
+        type="button"
+        data-testid="use-magic-link"
+        class="w-full flex justify-center items-center gap-2 mt-4 py-3 px-4 rounded-lg border border-purple-500 font-medium text-purple-600 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500"
+        onclick={() => (magicLink = true)}
+      >
+        <Mail class="h-5 w-5" aria-hidden="true" />
+        {$LL.magicLinkSend()}
+      </button>
     {/if}
-
-    <button
-      data-testid="login"
-      type="submit"
-      class="w-full group relative flex justify-center py-3 px-4 border border-transparent text-lg font-medium rounded-lg text-white transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed"
-    >
-      <span class="absolute left-0 inset-y-0 flex items-center ps-3">
-        <Lock class="h-5 w-5 text-purple-300 group-hover:text-purple-200" aria-hidden="true" />
-      </span>
-      {$LL.login()}
-    </button>
-  </form>
+  {/if}
   {#if GoogleAuthEnabled && !HeaderAuthEnabled && !LdapEnabled}
     <div class="w-full space-y-4 mt-4">
       <div class="flex items-center space-x-2">

@@ -172,6 +172,13 @@ const es: Translation = {
   forgotPassword: '¿Ha olvidado su contraseña?',
   forgotPasswordSubtext: `No se preocupe. Solo tienes que introducir tu correo electrónico y te enviaremos instrucciones para restablecer tu contraseña.`,
   returnToLogin: 'Volver al inicio de sesión',
+  magicLinkSend: 'Enviarme un enlace de acceso por correo',
+  magicLinkSent: 'Si existe una cuenta con ese correo, se enviará un enlace de acceso.',
+  magicLinkSendError: 'Error al intentar enviar el enlace de acceso',
+  magicLinkConfirmText: 'Usa el botón de abajo para terminar de acceder.',
+  magicLinkInvalid: 'Este enlace de acceso no es válido o ha caducado. Solicita uno nuevo.',
+  registerCheckEmail:
+    'Revisa tu correo. Hemos enviado un enlace a {email}, ábrelo para activar tu cuenta. Si caduca, solicita uno nuevo en la página de acceso.',
   getAlertsError: 'Error al recibir alertas',
   getApikeysError: 'Error al obtener apikeys',
   getBattleError: 'Error al acceder al juego',

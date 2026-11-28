@@ -82,6 +82,7 @@ type userCreateRequestBody struct {
 //
 //	@Summary		Create Registered User
 //	@Description	Create a registered user
+//	@Description	*Passwords are ignored and not required when magic link login is required
 //	@Tags			admin
 //	@Produce		json
 //	@param			newUser	body	userCreateRequestBody	true	"new user object"
@@ -107,10 +108,27 @@ func (s *Service) handleUserCreate() http.HandlerFunc {
 			return
 		}
 
-		accountErr := validate.Struct(user)
+		var accountErr error
+		if s.Config.MagicLinkRequired {
+			user.Password1, user.Password2 = "", ""
+			accountErr = validate.StructExcept(user, "Password1", "Password2")
+		} else {
+			accountErr = validate.Struct(user)
+		}
 
 		if accountErr != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, accountErr.Error()))
+			return
+		}
+
+		blocked, blockedErr := s.googleAccountBlocksRegistration(ctx, user.Email)
+		if blockedErr != nil {
+			s.Logger.Ctx(ctx).Error("handleUserCreate error", zap.Error(blockedErr))
+			s.Failure(w, r, http.StatusInternalServerError, blockedErr)
+			return
+		}
+		if blocked {
+			s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, "ACCOUNT_EXISTS"))
 			return
 		}
 

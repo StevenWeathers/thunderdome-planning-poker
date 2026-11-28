@@ -43,6 +43,17 @@ func validateUserAccount(name string, email string) (userName string, userEmail 
 	return name, email, nil
 }
 
+// validateNewAccount validates a new account, which has no password when magic link login is required.
+// Password login rejects an empty password, so such an account can't be logged into with one.
+func (s *Service) validateNewAccount(name string, email string, pwd1 string, pwd2 string) (userName string, userEmail string, password string, validateErr error) {
+	if s.Config.MagicLinkRequired {
+		userName, userEmail, validateErr = validateUserAccount(name, email)
+		return userName, userEmail, "", validateErr
+	}
+
+	return validateUserAccountWithPasswords(name, email, pwd1, pwd2)
+}
+
 // validateUserAccountWithPasswords makes sure user's name, email, and password are valid before creating the account
 func validateUserAccountWithPasswords(name string, email string, pwd1 string, pwd2 string) (userName string, userEmail string, updatedPassword string, validateErr error) {
 	a := userAccount{
@@ -384,6 +395,23 @@ func containsLink(input string) bool {
 	re := regexp.MustCompile(urlPattern)
 
 	return re.MatchString(input)
+}
+
+// googleAccountBlocksRegistration reports whether a new account would shadow a Google user's. When magic
+// links are required they reach their account by link, which a new account with their email would take over.
+func (s *Service) googleAccountBlocksRegistration(ctx context.Context, email string) (bool, error) {
+	if !s.Config.MagicLinkRequired {
+		return false, nil
+	}
+
+	for _, address := range []string{strings.ToLower(email), thunderdome.SanitizeEmail(email)} {
+		exists, err := s.AuthDataSvc.HasGoogleAccount(ctx, address)
+		if err != nil || exists {
+			return exists, err
+		}
+	}
+
+	return false, nil
 }
 
 // ssoEnabled checks if SSO is enabled based on the configuration

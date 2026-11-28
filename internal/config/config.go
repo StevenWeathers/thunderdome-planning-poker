@@ -120,6 +120,8 @@ func InitConfig(logger *otelzap.Logger) Config {
 	viper.SetDefault("feature.health_check", true)
 
 	viper.SetDefault("auth.method", defaultAuthMethod)
+	viper.SetDefault("auth.magic_link.enabled", true)
+	viper.SetDefault("auth.magic_link.required", false)
 	viper.SetDefault("auth.ldap.url", "")
 	viper.SetDefault("auth.ldap.use_tls", true)
 	viper.SetDefault("auth.ldap.bindname", "")

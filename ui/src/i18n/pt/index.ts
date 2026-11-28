@@ -172,6 +172,13 @@ const pt: Translation = {
   forgotPassword: 'Forgot Your Password?',
   forgotPasswordSubtext: `Don't fret! Just enter your email and we will send you instructions to reset your password.`,
   returnToLogin: 'Return to Login',
+  magicLinkSend: 'Enviar-me um link de acesso por e-mail',
+  magicLinkSent: 'Se existir uma conta com esse e-mail, um link de acesso será enviado.',
+  magicLinkSendError: 'Erro ao tentar enviar o link de acesso',
+  magicLinkConfirmText: 'Use o botão abaixo para concluir o acesso.',
+  magicLinkInvalid: 'Este link de acesso é inválido ou expirou. Solicite um novo.',
+  registerCheckEmail:
+    'Verifique o seu e-mail. Enviámos um link para {email}, abra-o para ativar a sua conta. Se expirar, solicite um novo na página de acesso.',
   getAlertsError: 'Erro ao obter alertas',
   getApikeysError: 'Erro ao obter chaves de API',
   getBattleError: 'Erro ao obter jogo',

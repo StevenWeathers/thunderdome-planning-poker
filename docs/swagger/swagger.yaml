@@ -438,6 +438,22 @@ definitions:
       user:
         $ref: '#/definitions/thunderdome.User'
     type: object
+  http.magicLinkLoginRequestBody:
+    properties:
+      token:
+        maxLength: 128
+        type: string
+    required:
+    - token
+    type: object
+  http.magicLinkRequestBody:
+    properties:
+      email:
+        maxLength: 320
+        type: string
+    required:
+    - email
+    type: object
   http.mfaLoginRequestBody:
     properties:
       passcode:
@@ -4336,7 +4352,9 @@ paths:
       tags:
       - admin
     post:
-      description: Create a registered user
+      description: |-
+        Create a registered user
+        *Passwords are ignored and not required when magic link login is required
       parameters:
       - description: new user object
         in: body
@@ -4847,6 +4865,75 @@ paths:
       summary: Logout
       tags:
       - auth
+  /auth/magic-link:
+    post:
+      description: |-
+        Emails a single use login link, or a notice that no account uses the email
+        *Endpoint only available when magic link authentication is enabled
+      parameters:
+      - description: magic link request object
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/http.magicLinkRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Request Magic Link
+      tags:
+      - auth
+  /auth/magic-link/login:
+    post:
+      description: |-
+        attempts to log the user in with a single use token from an emailed link
+        *Endpoint only available when magic link authentication is enabled
+      parameters:
+      - description: magic link login object
+        in: body
+        name: credentials
+        required: true
+        schema:
+          $ref: '#/definitions/http.magicLinkLoginRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.loginResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Login Magic Link
+      tags:
+      - auth
   /auth/mfa:
     delete:
       description: Removes MFA requirement from user auth
@@ -4908,7 +4995,10 @@ paths:
       - auth
   /auth/register:
     post:
-      description: Registers a user (authenticated)
+      description: |-
+        Registers a user (authenticated)
+        *When magic link login is required, passwords are ignored and not required, and no session is created:
+        the user logs in with the link emailed to them
       parameters:
       - description: new user object
         in: body

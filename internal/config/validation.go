@@ -61,6 +61,14 @@ func (c Config) Validate() []ValidationIssue {
 		issues = append(issues, ValidationIssue{Key: "auth.method", Message: "must be one of normal, header, ldap, oidc"})
 	}
 
+	// magic links are enabled by default, so only requiring them can be a misconfiguration
+	if c.Auth.MagicLink.Required {
+		method := strings.ToLower(strings.TrimSpace(c.Auth.Method))
+		issues = appendIfInvalid(issues, "auth.magic_link.required", method != "" && method != defaultAuthMethod, "is only supported when auth.method=normal")
+		issues = appendIfInvalid(issues, "auth.magic_link.required", !c.Auth.MagicLink.Enabled, "has no effect unless auth.magic_link.enabled=true")
+		issues = appendIfInvalid(issues, "smtp.enabled", !c.Smtp.Enabled, "must be true when auth.magic_link.required=true")
+	}
+
 	if c.Auth.Google.Enabled {
 		issues = appendIfInvalid(issues, "auth.google.client_id", strings.TrimSpace(c.Auth.Google.ClientID) == "", "must be configured when auth.google.enabled=true")
 		issues = appendIfInvalid(issues, "auth.google.client_secret", strings.TrimSpace(c.Auth.Google.ClientSecret) == "", "must be configured when auth.google.enabled=true")
@@ -72,6 +80,36 @@ func (c Config) Validate() []ValidationIssue {
 	}
 
 	return issues
+}
+
+// CheckStartup returns an error for a configuration the server must not run with. Unlike the issues from
+// Validate, which are advice, these would leave it unusable or less secure than the operator asked for.
+func (c Config) CheckStartup() error {
+	// links aren't used with other auth methods, so their settings don't matter there
+	if c.Auth.Method != defaultAuthMethod || !c.Auth.MagicLink.Required {
+		return nil
+	}
+
+	if !c.Auth.MagicLink.Enabled {
+		return ValidationIssue{
+			Key:     "auth.magic_link.enabled",
+			Message: "must be true when auth.magic_link.required=true, password login would stay available",
+		}
+	}
+	if !c.Smtp.Enabled {
+		return ValidationIssue{
+			Key:     "smtp.enabled",
+			Message: "must be true when auth.magic_link.required=true, nobody could log in without the emailed link",
+		}
+	}
+
+	return nil
+}
+
+// MagicLinkEnabled reports whether login by emailed link is offered. It needs normal authentication, and
+// without SMTP is only offered when required, so that requiring links never falls back to passwords.
+func (c Config) MagicLinkEnabled() bool {
+	return c.Auth.Method == defaultAuthMethod && c.Auth.MagicLink.Enabled && (c.Smtp.Enabled || c.Auth.MagicLink.Required)
 }
 
 func appendIfInvalid(issues []ValidationIssue, key string, invalid bool, message string) []ValidationIssue {

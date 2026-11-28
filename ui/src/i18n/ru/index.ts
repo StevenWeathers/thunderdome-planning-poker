@@ -172,6 +172,13 @@ const ru: Translation = {
   forgotPassword: 'Forgot Your Password?',
   forgotPasswordSubtext: `Don't fret! Just enter your email and we will send you instructions to reset your password.`,
   returnToLogin: 'Return to Login',
+  magicLinkSend: 'Отправить мне ссылку для входа',
+  magicLinkSent: 'Если учётная запись с такой почтой существует, на неё будет отправлена ссылка для входа.',
+  magicLinkSendError: 'Не удалось отправить ссылку для входа',
+  magicLinkConfirmText: 'Нажмите кнопку ниже, чтобы завершить вход.',
+  magicLinkInvalid: 'Ссылка для входа недействительна или устарела. Запросите новую.',
+  registerCheckEmail:
+    'Проверьте почту. Мы отправили ссылку на {email}, откройте её, чтобы активировать учётную запись. Если она устареет, запросите новую на странице входа.',
   getAlertsError: 'Error getting alerts',
   getApikeysError: 'Error getting apikeys',
   getBattleError: 'Error getting game',

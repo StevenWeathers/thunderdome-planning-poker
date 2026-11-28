@@ -1,8 +1,20 @@
 package thunderdome
 
 import (
+	"errors"
 	"time"
 )
+
+// ErrMagicLinkInvalid is returned for a login link that is unknown, expired, used or no longer matches an account
+var ErrMagicLinkInvalid = errors.New("INVALID_MAGIC_LINK")
+
+// MagicLinkRequest is the email to send in response to a login link request
+type MagicLinkRequest struct {
+	Email    string
+	UserName string
+	// Token is empty when no account uses the email
+	Token string
+}
 
 type AuthProviderConfig struct {
 	ProviderName           string   `mapstructure:"provider_name"`

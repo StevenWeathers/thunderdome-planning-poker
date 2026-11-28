@@ -2451,7 +2451,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "Create a registered user",
+                "description": "Create a registered user\n*Passwords are ignored and not required when magic link login is required",
                 "produces": [
                     "application/json"
                 ],
@@ -3288,6 +3288,110 @@ const docTemplate = `{
                 }
             }
         },
+        "/auth/magic-link": {
+            "post": {
+                "description": "Emails a single use login link, or a notice that no account uses the email\n*Endpoint only available when magic link authentication is enabled",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Request Magic Link",
+                "parameters": [
+                    {
+                        "description": "magic link request object",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.magicLinkRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/magic-link/login": {
+            "post": {
+                "description": "attempts to log the user in with a single use token from an emailed link\n*Endpoint only available when magic link authentication is enabled",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Login Magic Link",
+                "parameters": [
+                    {
+                        "description": "magic link login object",
+                        "name": "credentials",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.magicLinkLoginRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.loginResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/auth/mfa": {
             "post": {
                 "description": "attempts to log the user in with provided MFA token",
@@ -3382,7 +3486,7 @@ const docTemplate = `{
         },
         "/auth/register": {
             "post": {
-                "description": "Registers a user (authenticated)",
+                "description": "Registers a user (authenticated)\n*When magic link login is required, passwords are ignored and not required, and no session is created:\nthe user logs in with the link emailed to them",
                 "produces": [
                     "application/json"
                 ],
@@ -21061,6 +21165,30 @@ const docTemplate = `{
                 },
                 "user": {
                     "$ref": "#/definitions/thunderdome.User"
+                }
+            }
+        },
+        "http.magicLinkLoginRequestBody": {
+            "type": "object",
+            "required": [
+                "token"
+            ],
+            "properties": {
+                "token": {
+                    "type": "string",
+                    "maxLength": 128
+                }
+            }
+        },
+        "http.magicLinkRequestBody": {
+            "type": "object",
+            "required": [
+                "email"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string",
+                    "maxLength": 320
                 }
             }
         },

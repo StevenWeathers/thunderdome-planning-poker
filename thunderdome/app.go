@@ -41,6 +41,8 @@ type AppConfig struct {
 	ShowActiveCountries         bool
 	LdapEnabled                 bool
 	HeaderAuthEnabled           bool
+	MagicLinkEnabled            bool
+	MagicLinkRequired           bool
 	GoogleAuthEnabled           bool
 	OIDCAuthEnabled             bool
 	OIDCProviderName            string

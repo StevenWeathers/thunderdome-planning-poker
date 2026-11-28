@@ -96,6 +96,10 @@ func serve(embedUseOS bool) {
 	logger := otelzap.New(zlog)
 
 	c := config.InitConfig(logger)
+	// fail before anything is started or migrated
+	if err := c.CheckStartup(); err != nil {
+		logger.Fatal("invalid configuration", zap.Error(err))
+	}
 
 	if c.Otel.Enabled {
 		cleanup := initTracer(
@@ -112,6 +116,13 @@ func serve(embedUseOS bool) {
 	ldapEnabled := c.Auth.Method == "ldap"
 	headerAuthEnabled := c.Auth.Method == "header"
 	oidcAuthEnabled := c.Auth.Method == "oidc"
+	magicLinkEnabled := c.MagicLinkEnabled()
+	magicLinkRequired := magicLinkEnabled && c.Auth.MagicLink.Required
+	googleAuthEnabled := c.Auth.Google.Enabled
+	if magicLinkRequired && googleAuthEnabled {
+		logger.Warn("auth.google.enabled is ignored because auth.magic_link.required is true, Google sign in is disabled")
+		googleAuthEnabled = false
+	}
 
 	d := db.New(c.Admin.Email, &db.Config{
 		Host:                   c.Db.Host,
@@ -197,6 +208,8 @@ func serve(embedUseOS bool) {
 			UserAPIKeyLimit:           c.Config.UserApikeyLimit,
 			LdapEnabled:               ldapEnabled,
 			HeaderAuthEnabled:         headerAuthEnabled,
+			MagicLinkEnabled:          magicLinkEnabled,
+			MagicLinkRequired:         magicLinkRequired,
 			FeaturePoker:              c.Feature.Poker,
 			FeatureRetro:              c.Feature.Retro,
 			FeatureStoryboard:         c.Feature.Storyboard,
@@ -226,7 +239,7 @@ func serve(embedUseOS bool) {
 			ShowActiveCountries:       c.Config.ShowActiveCountries,
 			SubscriptionsEnabled:      c.Config.SubscriptionsEnabled,
 			GoogleAuth: http.AuthProvider{
-				Enabled: c.Auth.Google.Enabled,
+				Enabled: googleAuthEnabled,
 				AuthProviderConfig: thunderdome.AuthProviderConfig{
 					ProviderName:           "google",
 					ProviderURL:            "https://accounts.google.com",
@@ -303,7 +316,9 @@ func serve(embedUseOS bool) {
 				ShowActiveCountries:         c.Config.ShowActiveCountries,
 				LdapEnabled:                 ldapEnabled,
 				HeaderAuthEnabled:           headerAuthEnabled,
-				GoogleAuthEnabled:           c.Auth.Google.Enabled,
+				MagicLinkEnabled:            magicLinkEnabled,
+				MagicLinkRequired:           magicLinkRequired,
+				GoogleAuthEnabled:           googleAuthEnabled,
 				OIDCAuthEnabled:             oidcAuthEnabled,
 				OIDCProviderName:            c.Auth.OIDC.ProviderName,
 				FeaturePoker:                c.Feature.Poker,
