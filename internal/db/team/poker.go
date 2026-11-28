@@ -26,7 +26,7 @@ func (d *Service) TeamPokerList(ctx context.Context, teamID string, limit int, o
 	}
 
 	rows, err := d.DB.QueryContext(ctx,
-		`SELECT p.id, p.name, p.end_time, p.end_reason,
+		`SELECT p.id, p.name, p.end_time, p.end_reason, p.voting_mode,
 		CASE WHEN COUNT(pf) = 0 THEN '[]'::json ELSE array_to_json(array_agg(pf.user_id)) END AS facilitators
         FROM thunderdome.poker p
 		LEFT JOIN thunderdome.poker_facilitator pf ON pf.poker_id = p.id
@@ -51,6 +51,7 @@ func (d *Service) TeamPokerList(ctx context.Context, teamID string, limit int, o
 				&tb.Name,
 				&tb.EndTime,
 				&tb.EndReason,
+				&tb.VotingMode,
 				&facilitators,
 			); err != nil {
 				d.Logger.Ctx(ctx).Error("team_poker list query scan error", zap.Error(err))

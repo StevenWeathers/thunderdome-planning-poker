@@ -28,7 +28,7 @@ func (s *Service) ListPokerGames(ctx context.Context, projectID string, limit in
 	var games []*thunderdome.Poker
 
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT p.id, p.name
+		`SELECT p.id, p.name, p.voting_mode
         FROM thunderdome.project_poker pp
 		JOIN thunderdome.poker p ON p.id = pp.poker_id
         WHERE pp.project_id = $1
@@ -47,7 +47,7 @@ func (s *Service) ListPokerGames(ctx context.Context, projectID string, limit in
 
 	for rows.Next() {
 		var game thunderdome.Poker
-		if err := rows.Scan(&game.ID, &game.Name); err != nil {
+		if err := rows.Scan(&game.ID, &game.Name, &game.VotingMode); err != nil {
 			return nil, fmt.Errorf("error scanning poker game: %v", err)
 		}
 		games = append(games, &game)

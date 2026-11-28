@@ -492,7 +492,7 @@ func (d *Service) GetGamesByUser(userID string, limit int, offset int) ([]*thund
 				'default_scale', es.default_scale
 			)::jsonb,
 			'{}'::jsonb
-		) AS estimation_scale, p.end_time, p.end_reason
+		) AS estimation_scale, p.end_time, p.end_reason, p.voting_mode
 		FROM thunderdome.poker p
 		LEFT JOIN user_teams t ON t.id = p.team_id
 		LEFT JOIN thunderdome.estimation_scale es ON p.estimation_scale_id = es.id
@@ -539,6 +539,7 @@ func (d *Service) GetGamesByUser(userID string, limit int, offset int) ([]*thund
 			&estimationScale,
 			&b.EndTime,
 			&b.EndReason,
+			&b.VotingMode,
 		); err != nil {
 			d.Logger.Error("error getting poker by user", zap.Error(err))
 		} else {
