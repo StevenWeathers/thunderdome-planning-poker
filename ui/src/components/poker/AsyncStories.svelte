@@ -19,8 +19,6 @@
     points: Array<string>;
     users: Array<PokerUser>;
     ownVotes: OwnVotes;
-    /** the story the facilitator opened for a revote, until it's pointed or skipped */
-    activeStoryId?: string;
     votingLocked?: boolean;
     deadline?: string | null;
     isSpectator?: boolean;
@@ -41,7 +39,6 @@
     points,
     users,
     ownVotes,
-    activeStoryId = '',
     votingLocked = true,
     deadline = null,
     isSpectator = false,
@@ -170,7 +167,6 @@
           canVote={!gameOver && (phase === 'voting' || (isLive(story) && !isSpectator))}
           voteDisabled={phase === 'voting' && (isSpectator || deadlinePassed)}
           live={!gameOver && isLive(story)}
-          focused={!gameOver && phase === 'review' && story.id === activeStoryId}
           reveal={phase === 'review' && !isLive(story)}
           onVote={value => onVote(story.id, value)}
           onRetract={() => onRetract(story.id)}

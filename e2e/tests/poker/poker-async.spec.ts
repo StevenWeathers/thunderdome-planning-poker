@@ -47,13 +47,11 @@ test.describe("Async Poker Game", { tag: ["@poker"] }, () => {
     await expect(voter.asyncStory("Defeat Loki")).toHaveCount(1);
 
     // the agreed value is suggested
-    await facilitator.openStory("Defeat Loki");
     await facilitator.asyncStory("Defeat Loki").getByTestId("async-save-points").click();
     await expect(voter.asyncStory("Defeat Loki").getByTestId("plan-points")).toHaveText("3");
 
     // the other story is revoted in its own row, which opens for everyone
     const thanos = facilitator.asyncStory("Defeat Thanos");
-    await facilitator.openStory("Defeat Thanos");
     await thanos.getByTestId("async-revote").click();
     await facilitator.gameDeleteConfirmBtn.click();
     await voter.asyncPoint("Defeat Thanos", "5").click();

@@ -31,8 +31,6 @@
     voteDisabled?: boolean;
     /** the story is being revoted live */
     live?: boolean;
-    /** the story the facilitator opened, which stays expanded for everyone */
-    focused?: boolean;
     /** show the vote results */
     reveal?: boolean;
     hideVoterIdentity?: boolean;
@@ -56,7 +54,6 @@
     canVote = false,
     voteDisabled = false,
     live = false,
-    focused = false,
     reveal = false,
     hideVoterIdentity = false,
     isFacilitator = false,
@@ -80,10 +77,11 @@
     6: { label: () => $LL.planPriorityLowest(), icon: ChevronsDown },
   };
 
-  let expanded = $state(false);
+  // stories start expanded so everything can be read without extra clicks
+  let collapsed = $state(false);
   let element: HTMLElement | undefined = $state();
 
-  let open = $derived(expanded || focused || live);
+  let open = $derived(!collapsed || live);
   let results = $derived(reveal ? voteResults(story, points) : []);
   let participants = $derived(users.filter(u => u.active && !u.spectator));
   let votedCount = $derived(participants.filter(u => story.votes.some(v => v.warriorId === u.id)).length);
@@ -115,7 +113,7 @@
       type="button"
       class="flex flex-1 items-center gap-2 text-start font-bold"
       aria-expanded={open}
-      onclick={() => (expanded = !open)}
+      onclick={() => (collapsed = open)}
       data-testid="async-story-toggle"
     >
       {#if open}

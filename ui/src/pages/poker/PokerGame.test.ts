@@ -154,9 +154,20 @@ describe('Async poker game', () => {
     expect(find(container, 'async-point')).toBeNull();
     expect(find(container, 'async-summary')?.textContent).toContain('1 of 2 stories need discussion');
     // the agreed value is suggested
-    click(container, `${row('a')} [data-testid="async-story-toggle"]`);
     click(container, `${row('a')} [data-testid="async-save-points"]`);
     expect(sent()).toEqual([{ type: 'finalize_plan', value: JSON.stringify({ planId: 'a', planPoints: '2' }) }]);
+  });
+
+  it('shows every story in full until it is collapsed', () => {
+    const container = setup('facilitator', { asyncPhase: 'review' });
+    const details = () => container.querySelectorAll('[data-testid="async-story-details"]');
+
+    expect(details()).toHaveLength(2);
+
+    click(container, `${row('a')} [data-testid="async-story-toggle"]`);
+
+    expect(details()).toHaveLength(1);
+    expect(container.querySelector(`${row('a')} [data-testid="async-story-details"]`)).toBeNull();
   });
 
   const revoting = {
@@ -209,8 +220,6 @@ describe('Async poker game', () => {
 
   it('only lets the facilitator manage stories in review', () => {
     const container = setup('voter', revoting);
-
-    click(container, `${row('a')} [data-testid="async-story-toggle"]`);
 
     expect(find(container, 'async-story-details')).not.toBeNull();
     for (const control of ['async-revote', 'async-save-points', 'voting-finish', 'plan-delete', 'plans-add']) {

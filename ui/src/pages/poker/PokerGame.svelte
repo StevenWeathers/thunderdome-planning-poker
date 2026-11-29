@@ -600,7 +600,6 @@
           {points}
           users={pokerGame.users}
           {ownVotes}
-          activeStoryId={pokerGame.activePlanId}
           votingLocked={pokerGame.votingLocked}
           deadline={pokerGame.votingDeadline}
           {isSpectator}

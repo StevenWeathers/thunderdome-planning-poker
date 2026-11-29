@@ -75,10 +75,6 @@ export class PokerGamePage {
     return this.asyncStory(storyName).locator(`[data-point="${point}"]`);
   }
 
-  async openStory(storyName: string) {
-    await this.asyncStory(storyName).getByTestId("async-story-toggle").click();
-  }
-
   asyncProgressFor(userId: string) {
     return this.page.locator(`[data-testid="async-progress-user"][data-userid="${userId}"]`);
   }
