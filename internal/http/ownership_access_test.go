@@ -125,6 +125,18 @@ func TestMemberRouteRestrictions(t *testing.T) {
 			assert.Equal(t, http.StatusForbidden, do(handler, http.MethodPost, path))
 		})
 	}
+
+	for _, path := range []string{
+		orgPath + "/invites",
+		deptPath + "/invites",
+		"/api/teams/" + scopeTeamID + "/invites",
+		orgPath + "/teams/" + scopeTeamID + "/invites",
+		deptPath + "/teams/" + scopeTeamID + "/invites",
+	} {
+		t.Run("member cannot list invites: "+path, func(t *testing.T) {
+			assert.Equal(t, http.StatusForbidden, do(handler, http.MethodGet, path))
+		})
+	}
 }
 
 func TestOwnedByRequestScope(t *testing.T) {

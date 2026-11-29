@@ -343,6 +343,8 @@ needs.
 | `feature.storyboard`                    | FEATURE_STORYBOARD                    | Enable or Disable Agile Storyboard feature                                                                                               | true                                                      |
 | `feature.health_check`                  | FEATURE_HEALTH_CHECK                  | Enable or Disable Team Health Checks feature                                                                                             | true                                                      |
 
+Only admins can list pending invites.
+
 ### Avatar Service configuration
 
 Use the name from table below to configure a service - if not set, `gravatar` is used. Each service provides further
