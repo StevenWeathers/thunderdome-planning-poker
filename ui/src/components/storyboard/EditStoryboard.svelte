@@ -3,6 +3,7 @@
   import Modal from '../global/Modal.svelte';
   import LL from '../../i18n/i18n-svelte';
   import TextInput from '../forms/TextInput.svelte';
+  import GenerateCodeButton from '../forms/GenerateCodeButton.svelte';
   import { Crown, Lock } from '@lucide/svelte';
   import { onMount, untrack } from 'svelte';
   import EstimationScaleSelect from './EstimationScaleSelect.svelte';
@@ -85,7 +86,7 @@
     </div>
 
     <div class="mb-4">
-      <label class="block text-gray-700 dark:text-gray-400 text-sm font-bold mb-2" for="joinCode">
+      <label class="block text-gray-700 dark:text-gray-400 text-sm font-bold mb-2" for="joinCode" id="joinCodeLabel">
         {$LL.passCode()}
       </label>
       <div class="control">
@@ -97,10 +98,11 @@
           icon={Lock}
         />
       </div>
+      <GenerateCodeButton describedBy="joinCodeLabel" onGenerate={code => (joinCode = code)} />
     </div>
 
     <div class="mb-4">
-      <label class="block text-gray-700 dark:text-gray-400 font-bold mb-2" for="facilitatorCode">
+      <label class="block text-gray-700 dark:text-gray-400 font-bold mb-2" for="facilitatorCode" id="facilitatorCodeLabel">
         {$LL.facilitatorCodeOptional()}
       </label>
       <div class="control">
@@ -112,6 +114,7 @@
           icon={Crown}
         />
       </div>
+      <GenerateCodeButton describedBy="facilitatorCodeLabel" onGenerate={code => (facilitatorCode = code)} />
     </div>
 
     <div class="mb-4">

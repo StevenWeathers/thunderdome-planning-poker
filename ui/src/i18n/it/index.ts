@@ -171,6 +171,7 @@ const it: Translation = {
   facilitatorCode: 'Codice Facilitatore',
   facilitatorCodeOptional: 'Codice Facilitatore (Opzionale)',
   facilitatorCodePlaceholder: 'Inserisci un codice facilitatore opzionale',
+  generateCode: 'Genera codice',
   finalPoints: 'Punti finali',
   flag: 'Segnalazione',
   footerAuthoredBy: 'Realizzato con ❤️ da {authorOpen}Steven Weathers{authorClose}',

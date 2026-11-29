@@ -5,6 +5,7 @@
   import Checkbox from '../forms/Checkbox.svelte';
   import { Crown, Lock } from '@lucide/svelte';
   import TextInput from '../forms/TextInput.svelte';
+  import GenerateCodeButton from '../forms/GenerateCodeButton.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import { createEventDispatcher, onMount } from 'svelte';
 
@@ -180,7 +181,7 @@
     </div>
 
     <div>
-      <label class="block text-gray-700 dark:text-gray-400 text-sm font-bold mb-2" for="joinCode">
+      <label class="block text-gray-700 dark:text-gray-400 text-sm font-bold mb-2" for="joinCode" id="joinCodeLabel">
         {$LL.joinCodeLabelOptional()}
       </label>
       <div class="control">
@@ -192,10 +193,11 @@
           icon={Lock}
         />
       </div>
+      <GenerateCodeButton describedBy="joinCodeLabel" onGenerate={code => (retroSettings.joinCode = code)} />
     </div>
 
     <div>
-      <label class="block text-gray-700 dark:text-gray-400 text-sm font-bold mb-2" for="leaderCode">
+      <label class="block text-gray-700 dark:text-gray-400 text-sm font-bold mb-2" for="leaderCode" id="leaderCodeLabel">
         {$LL.facilitatorCodeOptional()}
       </label>
       <div class="control">
@@ -207,6 +209,7 @@
           icon={Crown}
         />
       </div>
+      <GenerateCodeButton describedBy="leaderCodeLabel" onGenerate={code => (retroSettings.facilitatorCode = code)} />
     </div>
 
     <div class="text-right">
