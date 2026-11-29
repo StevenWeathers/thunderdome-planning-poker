@@ -999,6 +999,10 @@ type RootTranslation = {
 	 */
 	projectNoneYet: string
 	/**
+	 * R​e​m​o​v​i​n​g​ ​a​ ​p​r​o​j​e​c​t​ ​c​a​n​n​o​t​ ​b​e​ ​u​n​d​o​n​e​.​ ​I​t​s​ ​g​a​m​e​s​,​ ​r​e​t​r​o​s​ ​a​n​d​ ​s​t​o​r​y​b​o​a​r​d​s​ ​a​r​e​ ​k​e​p​t​.
+	 */
+	projectRemoveDescription: string
+	/**
 	 * C​h​e​c​k​ ​y​o​u​r​ ​e​m​a​i​l​.​ ​W​e​ ​s​e​n​t​ ​a​ ​l​i​n​k​ ​t​o​ ​{​e​m​a​i​l​}​,​ ​o​p​e​n​ ​i​t​ ​t​o​ ​a​c​t​i​v​a​t​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t​.​ ​I​f​ ​i​t​ ​e​x​p​i​r​e​s​,​ ​r​e​q​u​e​s​t​ ​a​ ​n​e​w​ ​o​n​e​ ​f​r​o​m​ ​t​h​e​ ​l​o​g​i​n​ ​p​a​g​e​.
 	 * @param {unknown} email
 	 */
@@ -5118,6 +5122,10 @@ export type TranslationFunctions = {
 	 * You have no projects yet.
 	 */
 	projectNoneYet: () => LocalizedString
+	/**
+	 * Removing a project cannot be undone. Its games, retros and storyboards are kept.
+	 */
+	projectRemoveDescription: () => LocalizedString
 	/**
 	 * Check your email. We sent a link to {email}, open it to activate your account. If it expires, request a new one from the login page.
 	 */

@@ -245,6 +245,7 @@ const fa: Translation = {
   projectLeaveError: 'ترک پروژه ممکن نشد.',
   projectViewAll: 'مشاهده همه ({count})',
   projectNoneYet: 'هنوز پروژه‌ای ندارید.',
+  projectRemoveDescription: 'حذف پروژه قابل بازگشت نیست. بازی‌ها، رتروها و استوری‌بوردهای آن حفظ می‌شوند.',
   registerCheckEmail:
     'ایمیل خود را بررسی کنید. پیوندی به {email} فرستادیم، برای فعال‌سازی حساب آن را باز کنید. اگر منقضی شد، از صفحه ورود پیوند جدیدی درخواست کنید.',
   getAlertsError: 'خطا در دریافت هشدارها',

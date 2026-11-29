@@ -246,6 +246,8 @@ const fr: Translation = {
   projectLeaveError: 'Impossible de quitter le projet.',
   projectViewAll: 'Tout voir ({count})',
   projectNoneYet: "Vous n'avez pas encore de projet.",
+  projectRemoveDescription:
+    'La suppression d’un projet est irréversible. Ses parties, rétrospectives et storyboards sont conservés.',
   registerCheckEmail:
     'Consultez vos e-mails. Nous avons envoyé un lien à {email}, ouvrez-le pour activer votre compte. S’il expire, demandez-en un nouveau depuis la page de connexion.',
   getAlertsError: 'Erreur lors de la récupération des alertes',

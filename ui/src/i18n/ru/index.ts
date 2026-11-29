@@ -244,6 +244,7 @@ const ru: Translation = {
   projectLeaveError: 'Не удалось покинуть проект.',
   projectViewAll: 'Показать все ({count})',
   projectNoneYet: 'У вас пока нет проектов.',
+  projectRemoveDescription: 'Удаление проекта необратимо. Его игры, ретроспективы и сторибординги сохраняются.',
   registerCheckEmail:
     'Проверьте почту. Мы отправили ссылку на {email}, откройте её, чтобы активировать учётную запись. Если она устареет, запросите новую на странице входа.',
   getAlertsError: 'Error getting alerts',

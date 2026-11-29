@@ -245,6 +245,8 @@ const es: Translation = {
   projectLeaveError: 'No se pudo salir del proyecto.',
   projectViewAll: 'Ver todos ({count})',
   projectNoneYet: 'Aún no tienes proyectos.',
+  projectRemoveDescription:
+    'Eliminar un proyecto no se puede deshacer. Sus partidas, retrospectivas y storyboards se conservan.',
   registerCheckEmail:
     'Revisa tu correo. Hemos enviado un enlace a {email}, ábrelo para activar tu cuenta. Si caduca, solicita uno nuevo en la página de acceso.',
   getAlertsError: 'Error al recibir alertas',

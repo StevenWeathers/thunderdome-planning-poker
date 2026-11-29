@@ -1,0 +1,131 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { user } from '../../stores';
+  import { appRoutes } from '../../config';
+  import { validateUserIsRegistered } from '../../validationUtils';
+  import LL from '../../i18n/i18n-svelte';
+  import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
+  import CreateProject from '../../components/project/CreateProject.svelte';
+  import SolidButton from '../../components/global/SolidButton.svelte';
+  import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
+
+  import type { NotificationService } from '../../types/notifications';
+  import type { ApiClient } from '../../types/apiclient';
+  import type { ProjectMeta } from '../../types/project';
+
+  interface Props {
+    xfetch: ApiClient;
+    router: any;
+    notifications: NotificationService;
+    projectId: string;
+  }
+
+  let { xfetch, router, notifications, projectId }: Props = $props();
+
+  let project = $state<any>(null);
+  let meta = $state<Partial<ProjectMeta>>({});
+  // shows the stored values again after a save, the server normalizes the key
+  let formVersion = $state(0);
+  let showDelete = $state(false);
+
+  // a project is changed through the entity that owns it
+  const ownerPrefix = $derived.by(() => {
+    if (project?.teamId) {
+      return `/api/teams/${project.teamId}`;
+    }
+    const organizationPrefix = `/api/organizations/${meta.organization?.id}`;
+
+    return project?.departmentId ? `${organizationPrefix}/departments/${project.departmentId}` : organizationPrefix;
+  });
+
+  function getProject() {
+    xfetch(`/api/projects/${projectId}`)
+      .then(res => res.json())
+      .then(function (result) {
+        if (!result.meta?.canManage) {
+          router.route(`${appRoutes.projects}/${projectId}`);
+          return;
+        }
+        meta = result.meta;
+        project = result.data;
+        formVersion += 1;
+      })
+      .catch(function () {
+        notifications.danger($LL.projectGetError());
+      });
+  }
+
+  function toggleDelete() {
+    showDelete = !showDelete;
+  }
+
+  function deleteProject() {
+    xfetch(`${ownerPrefix}/projects/${projectId}`, { method: 'DELETE' })
+      .then(function () {
+        notifications.success($LL.projectRemoveSuccess());
+        router.route(appRoutes.projects);
+      })
+      .catch(function () {
+        showDelete = false;
+        notifications.danger($LL.projectRemoveError());
+      });
+  }
+
+  onMount(() => {
+    if (!$user.id || !validateUserIsRegistered($user)) {
+      router.route(appRoutes.login);
+      return;
+    }
+    getProject();
+  });
+</script>
+
+<svelte:head>
+  <title>{$LL.projectSettings()} {project?.name ?? ''} | {$LL.appName()}</title>
+</svelte:head>
+
+<ProjectPageLayout activePage="settings" {projectId} canManage={meta.canManage}>
+  {#if project}
+    <div class="max-w-2xl">
+      <h1 class="mb-6 text-3xl font-semibold font-rajdhani dark:text-white break-words">
+        {$LL.projectSettings()}: {project.name}
+      </h1>
+
+      <div class="mb-8 rounded-lg bg-white dark:bg-gray-800 shadow p-4 md:p-6" data-testid="project-settings-form">
+        {#key formVersion}
+          <CreateProject
+            inline={true}
+            handleUpdate={getProject}
+            {projectId}
+            projectKey={project.projectKey}
+            projectName={project.name}
+            description={project.description}
+            isPublic={project.isPublic}
+            organizationId={project.teamId ? '' : (meta.organization?.id ?? '')}
+            departmentId={project.departmentId ?? ''}
+            teamId={project.teamId ?? ''}
+            apiPrefix={ownerPrefix}
+            {xfetch}
+            {notifications}
+          />
+        {/key}
+      </div>
+
+      <div class="rounded-lg border border-red-300 dark:border-red-700 p-4 md:p-6">
+        <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">{$LL.removeProject()}</h2>
+        <p class="mb-4 text-gray-700 dark:text-gray-300">{$LL.projectRemoveDescription()}</p>
+        <SolidButton color="red" onClick={toggleDelete} testid="project-delete">{$LL.removeProject()}</SolidButton>
+      </div>
+    </div>
+  {/if}
+
+  {#if showDelete}
+    <DeleteConfirmation
+      toggleDelete={toggleDelete}
+      handleDelete={deleteProject}
+      permanent={true}
+      confirmText={$LL.removeProjectConfirmText()}
+      confirmBtnText={$LL.removeProject()}
+    />
+  {/if}
+</ProjectPageLayout>

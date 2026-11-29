@@ -385,7 +385,8 @@ A project belongs to an organization, a department or a team. Open its **Project
 
 - Admins of that organization, department or team can create, edit and delete its projects, as can admins above it.
 - The project key is 2 to 10 letters or numbers, unique within its owner.
-- Use **Settings** on the project page to change the name, key, description or visibility later.
+- Use **Settings** in the project's sidebar to change the name, key, description or visibility later, or to delete
+  the project.
 
 ### Who can open a Project
 

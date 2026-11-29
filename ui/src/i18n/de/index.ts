@@ -245,6 +245,8 @@ const de: Translation = {
   projectLeaveError: 'Das Projekt konnte nicht verlassen werden.',
   projectViewAll: 'Alle anzeigen ({count})',
   projectNoneYet: 'Sie haben noch keine Projekte.',
+  projectRemoveDescription:
+    'Das Entfernen eines Projekts kann nicht rückgängig gemacht werden. Seine Spiele, Retros und Storyboards bleiben erhalten.',
   registerCheckEmail:
     'Prüfe deine E-Mails. Wir haben einen Link an {email} gesendet, öffne ihn, um dein Konto zu aktivieren. Falls er abläuft, fordere auf der Anmeldeseite einen neuen an.',
   getAlertsError: 'Fehler beim Abrufen der Benachrichtigungen',

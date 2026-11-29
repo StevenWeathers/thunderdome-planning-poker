@@ -246,6 +246,8 @@ const it: Translation = {
   projectLeaveError: 'Impossibile abbandonare il progetto.',
   projectViewAll: 'Vedi tutti ({count})',
   projectNoneYet: 'Non hai ancora progetti.',
+  projectRemoveDescription:
+    'La rimozione di un progetto è irreversibile. Le sue partite, retrospettive e storyboard vengono conservati.',
   registerCheckEmail:
     'Controlla la tua email. Abbiamo inviato un link a {email}, aprilo per attivare il tuo account. Se scade, richiedine uno nuovo dalla pagina di accesso.',
   getAlertsError: 'Errore durante il recupero degli avvisi',

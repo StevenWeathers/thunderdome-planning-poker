@@ -44,13 +44,21 @@ test.describe("Project pages", { tag: ["@project"] }, () => {
     await expect(projectPage.title).toContainText("Apollo");
     await expect(projectPage.owners).toContainText(org.name);
 
-    await projectPage.settingsButton.click();
+    await projectPage.settingsLink.click();
     await projectPage.nameField.fill("Apollo 11");
     await projectPage.descriptionField.fill("To the moon");
     await projectPage.submitProjectButton.click();
 
+    await expect(projectPage.nameField).toHaveValue("Apollo 11");
+
+    await page.getByTestId("project-nav-item").filter({ hasText: "Project" }).first().click();
     await expect(projectPage.title).toContainText("Apollo 11");
     await expect(projectPage.description).toHaveText("To the moon");
+
+    await projectPage.settingsLink.click();
+    await projectPage.deleteFromSettings();
+    await expect(page).toHaveURL(/\/projects$/);
+    await expect(page.getByText("You have no projects yet.")).toBeVisible();
   });
 
   test("a member finds a public project and adds a game they facilitate", async ({
@@ -74,7 +82,7 @@ test.describe("Project pages", { tag: ["@project"] }, () => {
     await page.getByTestId("nav-projects").click();
     await page.getByRole("link", { name: `Public ${run}` }).click();
     await expect(projectPage.title).toContainText(`Public ${run}`);
-    await expect(projectPage.settingsButton).toHaveCount(0);
+    await expect(projectPage.settingsLink).toHaveCount(0);
 
     await projectPage.addExistingGame(`Loose ${run}`);
     await expect(page.getByTestId("battle-name")).toHaveText(`Loose ${run}`);

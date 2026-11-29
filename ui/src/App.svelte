@@ -413,6 +413,9 @@
     router.on(`${appRoutes.projects}/:projectId`, params => {
       showPage(() => import('./pages/project/Project.svelte'), params, 'project');
     });
+    router.on(`${appRoutes.projects}/:projectId/settings`, params => {
+      showPage(() => import('./pages/project/ProjectSettings.svelte'), params, 'project-settings');
+    });
     router.on(`${appRoutes.projects}/:projectId/users`, params => {
       showPage(() => import('./pages/project/ProjectUsers.svelte'), params, 'project-users');
     });

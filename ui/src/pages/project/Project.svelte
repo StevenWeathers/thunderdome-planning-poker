@@ -18,7 +18,6 @@
   import AddExistingSession from '../../components/project/AddExistingSession.svelte';
   import type { ProjectMeta, ProjectTeam } from '../../types/project';
   import ProjectDetails from '../../components/project/ProjectDetails.svelte';
-  import CreateProject from '../../components/project/CreateProject.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
 
   const { FeaturePoker, FeatureRetro, FeatureStoryboard } = AppConfig;
@@ -108,27 +107,6 @@
   }
 
   let meta = $state<Partial<ProjectMeta>>({});
-  let showSettings = $state(false);
-
-  // a project is edited through the entity that owns it
-  const ownerPrefix = $derived.by(() => {
-    if (project.teamId) {
-      return `${apiPrefix}/teams/${project.teamId}`;
-    }
-    const organizationPrefix = `${apiPrefix}/organizations/${meta.organization?.id}`;
-
-    return project.departmentId ? `${organizationPrefix}/departments/${project.departmentId}` : organizationPrefix;
-  });
-
-  function toggleSettings() {
-    showSettings = !showSettings;
-  }
-
-  function handleSettingsSaved() {
-    showSettings = false;
-    getProject();
-  }
-
   function getProject() {
     xfetch(projectPrefix)
       .then(res => res.json())
@@ -274,36 +252,13 @@
   <title>{$LL.project()} {project.name} | {$LL.appName()}</title>
 </svelte:head>
 
-<ProjectPageLayout activePage="project" {projectId}>
+<ProjectPageLayout activePage="project" {projectId} canManage={meta.canManage}>
   <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8">
-    <div class="flex flex-wrap items-start justify-between gap-4 mb-2">
-      <h1 class="text-3xl font-semibold font-rajdhani dark:text-white break-words" data-testid="project-title">
-        {$LL.project()}
-        {project.name}
-      </h1>
-      {#if meta.canManage}
-        <HollowButton onClick={toggleSettings} testid="project-settings">{$LL.projectSettings()}</HollowButton>
-      {/if}
-    </div>
+    <h1 class="mb-2 text-3xl font-semibold font-rajdhani dark:text-white break-words" data-testid="project-title">
+      {$LL.project()}
+      {project.name}
+    </h1>
     <ProjectDetails {meta} description={project.description} />
-
-    {#if showSettings}
-      <CreateProject
-        toggleUpdate={toggleSettings}
-        handleUpdate={handleSettingsSaved}
-        projectId={project.id}
-        projectKey={project.projectKey}
-        projectName={project.name}
-        description={project.description}
-        isPublic={project.isPublic}
-        organizationId={project.teamId ? '' : (meta.organization?.id ?? '')}
-        departmentId={project.departmentId ?? ''}
-        teamId={project.teamId ?? ''}
-        apiPrefix={ownerPrefix}
-        {xfetch}
-        {notifications}
-      />
-    {/if}
 
     <!-- Subscription Required if enabled -->
     {#if subscriptionRequired}

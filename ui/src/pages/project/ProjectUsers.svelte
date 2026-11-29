@@ -36,6 +36,7 @@
 
   // only someone added to the project themselves has anything to leave
   let canLeave = $state(false);
+  let canManage = $state(false);
   let showLeave = $state(false);
 
   function toggleLeave() {
@@ -79,6 +80,7 @@
         hasTeams = !result.data.teamId && Boolean(result.data.organizationId || result.data.departmentId);
         isAdmin = result.meta?.role === 'ADMIN' || validateUserIsAdmin($user);
         canLeave = Boolean(result.meta?.isDirectMember);
+        canManage = Boolean(result.meta?.canManage);
         getUsers();
       })
       .catch(function () {
@@ -91,7 +93,7 @@
   <title>{$LL.users()} {projectName} | {$LL.appName()}</title>
 </svelte:head>
 
-<ProjectPageLayout activePage="users" {projectId}>
+<ProjectPageLayout activePage="users" {projectId} {canManage}>
   <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
     <h1 class="text-3xl font-semibold font-rajdhani dark:text-white break-words">
       {$LL.project()}

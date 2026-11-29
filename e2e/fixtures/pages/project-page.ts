@@ -5,7 +5,7 @@ export class ProjectPage {
   readonly title: Locator;
   readonly description: Locator;
   readonly owners: Locator;
-  readonly settingsButton: Locator;
+  readonly settingsLink: Locator;
   readonly keyField: Locator;
   readonly nameField: Locator;
   readonly descriptionField: Locator;
@@ -16,7 +16,7 @@ export class ProjectPage {
     this.title = page.getByTestId("project-title");
     this.description = page.getByTestId("project-description");
     this.owners = page.getByTestId("project-owners");
-    this.settingsButton = page.getByTestId("project-settings");
+    this.settingsLink = page.getByTestId("project-nav-item").filter({ hasText: "Settings" });
     this.keyField = page.locator("#projectKey");
     this.nameField = page.locator("#projectName");
     this.descriptionField = page.locator("#projectDescription");
@@ -52,6 +52,11 @@ export class ProjectPage {
     await this.page.locator("#userRole").selectOption("MEMBER");
     await this.page.locator("#userEmail").fill(email);
     await this.page.getByTestId("useradd-confirm").click();
+  }
+
+  async deleteFromSettings() {
+    await this.page.getByTestId("project-delete").click();
+    await this.page.getByRole("dialog").getByRole("button", { name: "Remove Project" }).click();
   }
 
   async leave() {

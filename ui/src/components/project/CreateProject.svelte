@@ -25,6 +25,8 @@
     departmentId?: string;
     teamId?: string;
     isPublic?: boolean;
+    /** shows the form on the page instead of in a dialog */
+    inline?: boolean;
   }
 
   let {
@@ -43,6 +45,7 @@
     departmentId = '',
     teamId = '',
     isPublic = $bindable(false),
+    inline = false,
   }: Props = $props();
 
   function toggleClose() {
@@ -124,7 +127,9 @@
 
   let focusInput: any;
   onMount(() => {
-    focusInput?.focus();
+    if (!inline) {
+      focusInput?.focus();
+    }
   });
 
   // Auto-format project key to uppercase
@@ -135,7 +140,15 @@
   });
 </script>
 
-<Modal closeModal={toggleClose} ariaLabel={projectId ? $LL.modalUpdateProject() : $LL.modalCreateProject()}>
+{#if inline}
+  {@render projectForm()}
+{:else}
+  <Modal closeModal={toggleClose} ariaLabel={projectId ? $LL.modalUpdateProject() : $LL.modalCreateProject()}>
+    {@render projectForm()}
+  </Modal>
+{/if}
+
+{#snippet projectForm()}
   <form onsubmit={onSubmit} name="createProject">
     <div class="mb-4">
       <label class="block text-gray-700 font-bold mb-2 dark:text-gray-400" for="projectKey">
@@ -228,4 +241,4 @@
       </div>
     </div>
   </form>
-</Modal>
+{/snippet}
