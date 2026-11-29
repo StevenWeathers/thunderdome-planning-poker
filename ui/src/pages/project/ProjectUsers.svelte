@@ -59,7 +59,7 @@
         getUsers();
       })
       .catch(function () {
-        notifications.danger($LL.myProjectsError());
+        notifications.danger($LL.projectGetError());
       });
   });
 </script>

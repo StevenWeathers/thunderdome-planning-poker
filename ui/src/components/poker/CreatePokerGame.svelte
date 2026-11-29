@@ -185,7 +185,7 @@
         combineEstimationScales();
       })
       .catch(function () {
-        notifications.danger('Failed to get project estimation scales');
+        notifications.danger($LL.projectScalesError());
       });
   }
 

@@ -124,7 +124,7 @@
           subscriptionRequired = true;
           return;
         }
-        notifications.danger('Failed to get project');
+        notifications.danger($LL.projectGetError());
       });
   }
 
@@ -245,18 +245,19 @@
 </script>
 
 <svelte:head>
-  <title>Project {project.name}</title>
+  <title>{$LL.project()} {project.name} | {$LL.appName()}</title>
 </svelte:head>
 
 <ProjectPageLayout activePage="project" {projectId}>
   <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8">
     <h1 class="text-3xl font-semibold font-rajdhani dark:text-white mb-4" data-testid="project-title">
-      Project {project.name}
+      {$LL.project()}
+      {project.name}
     </h1>
 
     <!-- Subscription Required if enabled -->
     {#if subscriptionRequired}
-      <FeatureSubscribeBanner salesPitch="Active subscription required to access this project." />
+      <FeatureSubscribeBanner salesPitch={$LL.projectSubscriptionRequired()} />
     {:else}
       {#if FeaturePoker}
         <div class="w-full mb-6 lg:mb-8">

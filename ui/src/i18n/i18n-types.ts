@@ -870,6 +870,46 @@ type RootTranslation = {
 	 */
 	projectLoadMore: string
 	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​p​r​o​j​e​c​t​.
+	 */
+	projectGetError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​p​r​o​j​e​c​t​'​s​ ​e​s​t​i​m​a​t​i​o​n​ ​s​c​a​l​e​s​.
+	 */
+	projectScalesError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​p​r​o​j​e​c​t​'​s​ ​r​e​t​r​o​ ​t​e​m​p​l​a​t​e​s​.
+	 */
+	projectTemplatesError: string
+	/**
+	 * A​n​ ​a​c​t​i​v​e​ ​s​u​b​s​c​r​i​p​t​i​o​n​ ​i​s​ ​r​e​q​u​i​r​e​d​ ​t​o​ ​a​c​c​e​s​s​ ​t​h​i​s​ ​p​r​o​j​e​c​t​.
+	 */
+	projectSubscriptionRequired: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​s​u​c​c​e​s​s​f​u​l​l​y​ ​j​o​i​n​e​d​ ​t​h​e​ ​o​r​g​a​n​i​z​a​t​i​o​n
+	 */
+	inviteJoinedOrganization: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​s​u​c​c​e​s​s​f​u​l​l​y​ ​j​o​i​n​e​d​ ​t​h​e​ ​d​e​p​a​r​t​m​e​n​t
+	 */
+	inviteJoinedDepartment: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​s​u​c​c​e​s​s​f​u​l​l​y​ ​j​o​i​n​e​d​ ​t​h​e​ ​t​e​a​m
+	 */
+	inviteJoinedTeam: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​s​u​c​c​e​s​s​f​u​l​l​y​ ​j​o​i​n​e​d​ ​t​h​e​ ​p​r​o​j​e​c​t
+	 */
+	inviteJoinedProject: string
+	/**
+	 * S​u​c​c​e​s​s
+	 */
+	inviteSuccess: string
+	/**
+	 * C​o​n​t​i​n​u​e
+	 */
+	inviteContinue: string
+	/**
 	 * C​h​e​c​k​ ​y​o​u​r​ ​e​m​a​i​l​.​ ​W​e​ ​s​e​n​t​ ​a​ ​l​i​n​k​ ​t​o​ ​{​e​m​a​i​l​}​,​ ​o​p​e​n​ ​i​t​ ​t​o​ ​a​c​t​i​v​a​t​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t​.​ ​I​f​ ​i​t​ ​e​x​p​i​r​e​s​,​ ​r​e​q​u​e​s​t​ ​a​ ​n​e​w​ ​o​n​e​ ​f​r​o​m​ ​t​h​e​ ​l​o​g​i​n​ ​p​a​g​e​.
 	 * @param {unknown} email
 	 */
@@ -4861,6 +4901,46 @@ export type TranslationFunctions = {
 	 * Load more
 	 */
 	projectLoadMore: () => LocalizedString
+	/**
+	 * Couldn't load the project.
+	 */
+	projectGetError: () => LocalizedString
+	/**
+	 * Couldn't load the project's estimation scales.
+	 */
+	projectScalesError: () => LocalizedString
+	/**
+	 * Couldn't load the project's retro templates.
+	 */
+	projectTemplatesError: () => LocalizedString
+	/**
+	 * An active subscription is required to access this project.
+	 */
+	projectSubscriptionRequired: () => LocalizedString
+	/**
+	 * You have successfully joined the organization
+	 */
+	inviteJoinedOrganization: () => LocalizedString
+	/**
+	 * You have successfully joined the department
+	 */
+	inviteJoinedDepartment: () => LocalizedString
+	/**
+	 * You have successfully joined the team
+	 */
+	inviteJoinedTeam: () => LocalizedString
+	/**
+	 * You have successfully joined the project
+	 */
+	inviteJoinedProject: () => LocalizedString
+	/**
+	 * Success
+	 */
+	inviteSuccess: () => LocalizedString
+	/**
+	 * Continue
+	 */
+	inviteContinue: () => LocalizedString
 	/**
 	 * Check your email. We sent a link to {email}, open it to activate your account. If it expires, request a new one from the login page.
 	 */

@@ -161,7 +161,7 @@
         combineRetroTemplates();
       })
       .catch(function () {
-        notifications.danger('Failed to get project retro templates');
+        notifications.danger($LL.projectTemplatesError());
       });
   }
 
