@@ -825,6 +825,27 @@ test.describe("Project API", { tag: ["@api", "@project"] }, () => {
     });
   });
 
+  test.describe("Leaving a project", () => {
+    test("is refused to the organization's own members", async ({
+      orgAdminApiUser,
+      testDatabase,
+    }) => {
+      const orgId = orgAdminApiUser.user.orgs[0].id;
+      const project = await testDatabase.seeder.createProject("LEAVE", "Leave Project", orgId);
+      const userId = orgAdminApiUser.user.id;
+      await orgAdminApiUser.context.post(`projects/${project.id}/users`, {
+        data: { user_id: userId, role: "MEMBER" },
+      });
+
+      const response = await orgAdminApiUser.context.delete(
+        `users/${userId}/projects/${project.id}`,
+      );
+
+      expect(response.status()).toBe(403);
+      expect((await response.json()).error).toBe("PROJECT_LEAVE_NOT_ALLOWED");
+    });
+  });
+
   test.describe("Project key", () => {
     test("cannot be changed once created", async ({ orgAdminApiUser }) => {
       const orgId = orgAdminApiUser.user.orgs[0].id;

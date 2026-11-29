@@ -35,6 +35,7 @@ type projectStub struct {
 	linked  []string
 	public  bool
 	removed string
+	direct  bool
 	query   string
 	viewer  string
 	teams   []*thunderdome.ProjectTeam
@@ -73,7 +74,10 @@ func (p *projectStub) ProjectRemoveUser(_ context.Context, projectID string, use
 }
 
 func (p *projectStub) GetProjectContext(context.Context, string, string) (*thunderdome.ProjectContext, error) {
-	return &thunderdome.ProjectContext{Organization: &thunderdome.ProjectOwner{ID: testEntityID}}, nil
+	return &thunderdome.ProjectContext{
+		IsDirectMember: p.direct,
+		Organization:   &thunderdome.ProjectOwner{ID: testEntityID},
+	}, nil
 }
 
 func (p *projectStub) GetProjectUsers(context.Context, string, int, int) ([]*thunderdome.ProjectUser, int, error) {
@@ -538,12 +542,46 @@ func TestHandleGetProjectByIDMeta(t *testing.T) {
 }
 
 func TestHandleLeaveProject(t *testing.T) {
-	projects := &projectStub{}
-	s := projectService(projects)
+	tests := []struct {
+		name        string
+		orgMember   bool
+		wantStatus  int
+		wantRemoved string
+	}{
+		{"someone from outside the organization", false, http.StatusOK, testProjectID + " " + testUserID},
+		{"an organization member", true, http.StatusForbidden, ""},
+	}
 
-	rec := serveProject(s.handleLeaveProject(), http.MethodDelete, "", "REGISTERED", "",
-		map[string]string{"userId": testUserID, "projectId": testProjectID})
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			projects := &projectStub{scope: thunderdome.ProjectScope{OrganizationID: testEntityID}}
+			s := projectService(projects)
+			s.OrganizationDataSvc = projectOrgStub{member: tt.orgMember}
 
-	assert.Equal(t, http.StatusOK, rec.Code)
-	assert.Equal(t, testProjectID+" "+testUserID, projects.removed)
+			rec := serveProject(s.handleLeaveProject(), http.MethodDelete, "", "REGISTERED", "",
+				map[string]string{"userId": testUserID, "projectId": testProjectID})
+
+			assert.Equal(t, tt.wantStatus, rec.Code)
+			assert.Equal(t, tt.wantRemoved, projects.removed)
+		})
+	}
+}
+
+func TestHandleGetProjectByIDCanLeave(t *testing.T) {
+	for _, tt := range []struct {
+		direct, orgMember bool
+		want              string
+	}{
+		{true, false, `"canLeave":true`},
+		{true, true, `"canLeave":false`},
+		{false, false, `"canLeave":false`},
+	} {
+		s := projectService(&projectStub{direct: tt.direct, scope: thunderdome.ProjectScope{OrganizationID: testEntityID}})
+		s.OrganizationDataSvc = projectOrgStub{member: tt.orgMember}
+
+		rec := serveProject(s.handleGetProjectByID(), http.MethodGet, "", "REGISTERED", "MEMBER",
+			map[string]string{"projectId": testProjectID})
+
+		assert.Contains(t, rec.Body.String(), tt.want, "direct %v member %v", tt.direct, tt.orgMember)
+	}
 }

@@ -5,7 +5,7 @@ import { page } from 'vitest/browser';
 import { user } from '../../stores';
 import ProjectUsers from './ProjectUsers.svelte';
 
-function setup(role: string, project: object = { name: 'Apollo' }) {
+function setup(role: string, project: object = { name: 'Apollo' }, meta: object = {}) {
   user.create({ id: 'u1', name: 'Member', rank: 'REGISTERED' } as any);
   const respond = (body: unknown) => Promise.resolve(new Response(JSON.stringify(body)));
   const xfetch = vi.fn((url: string) => {
@@ -19,7 +19,7 @@ function setup(role: string, project: object = { name: 'Apollo' }) {
       return respond({ data: [] });
     }
 
-    return respond({ data: project, meta: { role } });
+    return respond({ data: project, meta: { role, ...meta } });
   });
   render(ProjectUsers, {
     xfetch,
@@ -62,11 +62,18 @@ describe('ProjectUsers', () => {
     expect(page.getByTestId('project-teams').query()).toBeNull();
   });
 
+  it('offers leaving only when the API allows it', async () => {
+    setup('MEMBER', { name: 'Apollo' }, { canLeave: true });
+
+    await expect.element(page.getByTestId('project-leave')).toBeVisible();
+  });
+
   it('only lists members for everyone else', async () => {
     const xfetch = setup('MEMBER');
 
     await expect.element(page.getByTestId('user-name')).toHaveTextContent('Teammate');
     expect(page.getByTestId('user-add').query()).toBeNull();
+    expect(page.getByTestId('project-leave').query()).toBeNull();
     expect(xfetch).not.toHaveBeenCalledWith('/api/projects/p1/invites');
   });
 });

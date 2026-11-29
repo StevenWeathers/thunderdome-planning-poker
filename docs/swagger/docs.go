@@ -21386,7 +21386,7 @@ const docTemplate = `{
         },
         "/users/{userId}/projects/{projectId}": {
             "delete": {
-                "description": "give up the role the user was given directly on a project",
+                "description": "give up the role on a project, only for users from outside the organization or team that owns it",
                 "produces": [
                     "application/json"
                 ],
@@ -21413,6 +21413,12 @@ const docTemplate = `{
                 "responses": {
                     "200": {
                         "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }

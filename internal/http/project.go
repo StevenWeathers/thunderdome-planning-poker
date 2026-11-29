@@ -258,6 +258,14 @@ func (s *Service) handleGetProjectByID() http.HandlerFunc {
 			s.projectFailure(w, r, "get project context", err, zap.String("project_id", ids[0]))
 			return
 		}
+		if details.IsDirectMember {
+			scope, err := s.ProjectDataSvc.GetProjectScope(ctx, ids[0])
+			if err != nil {
+				s.projectFailure(w, r, "get project scope", err, zap.String("project_id", ids[0]))
+				return
+			}
+			details.CanLeave = !s.userInProjectOwner(ctx, scope, userID)
+		}
 		if userType, _ := ctx.Value(contextKeyUserType).(string); userType == thunderdome.AdminUserType {
 			details.CanManage = true
 			for _, owner := range []*thunderdome.ProjectOwner{details.Organization, details.Department, details.Team} {

@@ -79,7 +79,7 @@
         projectName = result.data.name;
         hasTeams = !result.data.teamId && Boolean(result.data.organizationId || result.data.departmentId);
         isAdmin = result.meta?.role === 'ADMIN' || validateUserIsAdmin($user);
-        canLeave = Boolean(result.meta?.isDirectMember);
+        canLeave = Boolean(result.meta?.canLeave);
         canManage = Boolean(result.meta?.canManage);
         getUsers();
       })

@@ -407,7 +407,8 @@ A project's **Users** page lists the people added to it. Project admins can add 
 - Anyone already in the project's organization, or its team when it has no organization, is added right away and
   emailed.
 - Anyone else is emailed an invite that lasts 24 hours. Expired invites stay listed for 30 days and can be resent.
-- If you were added to a project yourself, **Leave project** removes you.
+- If you were invited from outside the owning organization (or the team, for a team without one), **Leave project**
+  removes you. Its own members can't leave, a project admin can remove their role.
 
 Giving someone the project `ADMIN` role lets them manage its members, teams and linked sessions, not edit or delete it.
 

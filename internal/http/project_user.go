@@ -71,15 +71,16 @@ func (s *Service) notifyAddedToProject(ctx context.Context, projectID string, us
 	}
 }
 
-// handleLeaveProject removes the user from a project they were added to
+// handleLeaveProject removes a user from a project they were invited to from outside its owner
 //
 //	@Summary		Leave Project
-//	@Description	give up the role the user was given directly on a project
+//	@Description	give up the role on a project, only for users from outside the organization or team that owns it
 //	@Tags			project
 //	@Produce		json
 //	@Param			userId		path		string	true	"the user ID"
 //	@Param			projectId	path		string	true	"the project ID"
 //	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
 //	@Failure		404			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId}/projects/{projectId} [delete]
@@ -87,6 +88,16 @@ func (s *Service) handleLeaveProject() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ids, ok := s.pathIDs(w, r, "userId", "projectId")
 		if !ok {
+			return
+		}
+
+		scope, err := s.ProjectDataSvc.GetProjectScope(r.Context(), ids[1])
+		if err != nil {
+			s.projectFailure(w, r, "leave project", err, zap.String("project_id", ids[1]))
+			return
+		}
+		if s.userInProjectOwner(r.Context(), scope, ids[0]) {
+			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "PROJECT_LEAVE_NOT_ALLOWED"))
 			return
 		}
 

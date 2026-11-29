@@ -17,7 +17,7 @@ export type ProjectOwner = {
 export type ProjectMeta = {
   role: string;
   canManage: boolean;
-  isDirectMember: boolean;
+  canLeave: boolean;
   organization: ProjectOwner | null;
   department: ProjectOwner | null;
   team: ProjectOwner | null;

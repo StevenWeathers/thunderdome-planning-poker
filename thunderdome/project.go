@@ -133,8 +133,10 @@ type ProjectOwner struct {
 type ProjectContext struct {
 	// CanManage reports whether the user may edit and delete the project
 	CanManage bool `json:"canManage"`
-	// IsDirectMember reports whether the user was added to the project, and so can leave it
-	IsDirectMember bool          `json:"isDirectMember"`
+	// CanLeave reports whether the user may give up their role, only those from outside the owner can
+	CanLeave bool `json:"canLeave"`
+	// IsDirectMember reports whether the user was added to the project
+	IsDirectMember bool          `json:"-"`
 	Organization   *ProjectOwner `json:"organization"`
 	Department     *ProjectOwner `json:"department"`
 	Team           *ProjectOwner `json:"team"`
