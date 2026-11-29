@@ -9,7 +9,8 @@ import (
 )
 
 // ownedByRequestScope reports whether a scale or template may be used by the request: it is public,
-// or it belongs to the team in the path or to that team's organization
+// or it belongs to the team in the path or to that team's organization. Without a team in the path
+// it has to belong to the organization in the path itself.
 func ownedByRequestScope(r *http.Request, isPublic bool, organizationID string, teamID string) bool {
 	if isPublic {
 		return true
@@ -17,7 +18,7 @@ func ownedByRequestScope(r *http.Request, isPublic bool, organizationID string, 
 
 	pathTeamID := r.PathValue("teamId")
 	if pathTeamID == "" {
-		return false
+		return teamID == "" && organizationID != "" && organizationID == r.PathValue("orgId")
 	}
 	if teamID == pathTeamID {
 		return true
@@ -69,6 +70,30 @@ func (s *Service) confirmProjectAccess(w http.ResponseWriter, r *http.Request, p
 	return true
 }
 
+// confirmSettingsScale rejects default settings naming a scale their scope can't use. It writes the failure response.
+func (s *Service) confirmSettingsScale(w http.ResponseWriter, r *http.Request, scaleID *string) bool {
+	if scaleID == nil || *scaleID == "" {
+		return true
+	}
+
+	ctx := r.Context()
+	scale, err := s.PokerDataSvc.GetEstimationScale(ctx, *scaleID)
+	if err != nil {
+		s.Logger.Ctx(ctx).Warn("confirmSettingsScale error", zap.Error(err), zap.String("scale_id", *scaleID))
+	}
+	if err != nil || !ownedByRequestScope(r, scale.IsPublic, scale.OrganizationID, scale.TeamID) {
+		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "ESTIMATION_SCALE_NOT_FOUND"))
+		return false
+	}
+
+	return true
+}
+
+// confirmSettingsTemplate is confirmRetroTemplate for default settings, where choosing a template is optional
+func (s *Service) confirmSettingsTemplate(w http.ResponseWriter, r *http.Request, templateID *string) bool {
+	return templateID == nil || *templateID == "" || s.confirmRetroTemplate(w, r, *templateID)
+}
+
 // confirmRetroTemplate rejects the request unless the retro may use the template. It writes the failure response.
 func (s *Service) confirmRetroTemplate(w http.ResponseWriter, r *http.Request, templateID string) bool {
 	ctx := r.Context()
@@ -113,7 +138,7 @@ func (s *Service) confirmTeamManager(w http.ResponseWriter, r *http.Request) boo
 }
 
 // canAddWithoutInvite reports whether a user can be added to the path team without accepting an invite,
-// which for an organization team requires them to already be in that organization
+// which for an organization team requires them to already be in that organization, and its department if it has one
 func (s *Service) canAddWithoutInvite(r *http.Request, userID string) bool {
 	ctx := r.Context()
 	roles, ok := ctx.Value(contextKeyUserTeamRoles).(*thunderdome.UserTeamRoleInfo)
@@ -124,7 +149,15 @@ func (s *Service) canAddWithoutInvite(r *http.Request, userID string) bool {
 		return true
 	}
 
-	_, err := s.OrganizationDataSvc.OrganizationUserRole(ctx, userID, *roles.OrganizationID)
+	if _, err := s.OrganizationDataSvc.OrganizationUserRole(ctx, userID, *roles.OrganizationID); err != nil {
+		return false
+	}
+	if roles.DepartmentID == nil {
+		return true
+	}
 
-	return err == nil
+	_, departmentRole, err := s.OrganizationDataSvc.DepartmentUserRole(ctx, userID, *roles.OrganizationID,
+		*roles.DepartmentID)
+
+	return err == nil && departmentRole != ""
 }

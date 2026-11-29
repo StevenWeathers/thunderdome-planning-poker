@@ -14,6 +14,8 @@ type Config struct {
 	AppDomain string
 	// Websocket Subdomain (for Websocket origin check)
 	WebsocketSubdomain string
+	// IgnoreClientEvents drops every client frame, for rooms whose events only come through the API
+	IgnoreClientEvents bool
 }
 
 // WriteWait returns the write wait duration.

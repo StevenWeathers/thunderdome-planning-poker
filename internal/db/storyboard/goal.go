@@ -221,7 +221,8 @@ func (d *Service) GetStoryboardGoals(storyboardID string) []*thunderdome.Storybo
             COALESCE(json_agg(to_jsonb(t) - 'goal_id' ORDER BY t.display_order) FILTER (WHERE t.id IS NOT NULL), '[]') AS columns,
             (SELECT COALESCE(json_agg(to_jsonb(sp)) FILTER (WHERE gp.goal_id IS NOT NULL), '[]') AS personas
             FROM thunderdome.storyboard_goal_persona gp
-            LEFT JOIN thunderdome.storyboard_persona sp ON sp.id = gp.persona_id) as personas
+            LEFT JOIN thunderdome.storyboard_persona sp ON sp.id = gp.persona_id
+            WHERE gp.goal_id = sg.id) as personas
         FROM thunderdome.storyboard_goal sg
         LEFT JOIN (
             SELECT

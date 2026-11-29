@@ -66,6 +66,9 @@ func (s *Service) handleCreateOrganizationRetroSettings() http.HandlerFunc {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
 			return
 		}
+		if !s.confirmSettingsTemplate(w, r, settingsReq.TemplateID) {
+			return
+		}
 
 		settings := &thunderdome.RetroSettings{
 			OrganizationID:        &orgID,
@@ -136,6 +139,9 @@ func (s *Service) handleCreateTeamRetroSettings() http.HandlerFunc {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
 			return
 		}
+		if !s.confirmSettingsTemplate(w, r, settingsReq.TemplateID) {
+			return
+		}
 
 		settings := &thunderdome.RetroSettings{
 			TeamID:                &teamID,
@@ -204,6 +210,9 @@ func (s *Service) handleCreateDepartmentRetroSettings() http.HandlerFunc {
 		inputErr := validate.Struct(settingsReq)
 		if inputErr != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			return
+		}
+		if !s.confirmSettingsTemplate(w, r, settingsReq.TemplateID) {
 			return
 		}
 
@@ -312,6 +321,9 @@ func (s *Service) handleOrganizationRetroSettingsUpdate() http.HandlerFunc {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
 			return
 		}
+		if !s.confirmSettingsTemplate(w, r, settingsReq.TemplateID) {
+			return
+		}
 
 		settings := &thunderdome.RetroSettings{
 			OrganizationID:        &orgID,
@@ -418,6 +430,9 @@ func (s *Service) handleTeamRetroSettingsUpdate() http.HandlerFunc {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
 			return
 		}
+		if !s.confirmSettingsTemplate(w, r, settingsReq.TemplateID) {
+			return
+		}
 
 		settings := &thunderdome.RetroSettings{
 			TeamID:                &teamID,
@@ -463,7 +478,7 @@ func (s *Service) handleGetDepartmentRetroSettings() http.HandlerFunc {
 		ctx := r.Context()
 		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
 
-		deptID := r.PathValue("deptId")
+		deptID := r.PathValue("departmentId")
 		deptIDErr := validate.Var(deptID, "required,uuid")
 		if deptIDErr != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, deptIDErr.Error()))
@@ -524,6 +539,9 @@ func (s *Service) handleDepartmentRetroSettingsUpdate() http.HandlerFunc {
 		inputErr := validate.Struct(settingsReq)
 		if inputErr != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			return
+		}
+		if !s.confirmSettingsTemplate(w, r, settingsReq.TemplateID) {
 			return
 		}
 

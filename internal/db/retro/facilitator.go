@@ -74,10 +74,20 @@ func (d *Service) GetRetroFacilitators(retroID string) []string {
 
 // RetroFacilitatorAdd adds a retro facilitator
 func (d *Service) RetroFacilitatorAdd(retroID string, userID string) ([]string, error) {
-	if _, err := d.DB.Exec(
-		`INSERT INTO thunderdome.retro_facilitator (retro_id, user_id) VALUES ($1, $2);`,
-		retroID, userID); err != nil {
+	result, err := d.DB.Exec(
+		`INSERT INTO thunderdome.retro_facilitator (retro_id, user_id)
+		SELECT t.id, $2 FROM thunderdome.retro t
+		WHERE t.id = $1 AND (
+			t.owner_id = $2
+			OR EXISTS (SELECT 1 FROM thunderdome.retro_user WHERE retro_id = t.id AND user_id = $2)
+			OR EXISTS (SELECT 1 FROM thunderdome.team_user WHERE team_id = t.team_id AND user_id = $2)
+		);`,
+		retroID, userID)
+	if err != nil {
 		return nil, fmt.Errorf("retro add facilitator query error: %v", err)
+	}
+	if added, err := result.RowsAffected(); err != nil || added == 0 {
+		return nil, fmt.Errorf("retro add facilitator query error: user is not a participant or team member")
 	}
 
 	facilitators := d.GetRetroFacilitators(retroID)

@@ -126,7 +126,8 @@ func (d *Service) GroupUserVote(retroID string, groupID string, userID string) (
 
 	result, err := tx.Exec(
 		`INSERT INTO thunderdome.retro_group_vote (retro_id, group_id, user_id, vote_count)
-				VALUES ($1, $2, $3, 1)
+				SELECT $1, $2, $3, 1
+				WHERE EXISTS (SELECT 1 FROM thunderdome.retro_group WHERE id = $2 AND retro_id = $1)
 				ON CONFLICT (retro_id, group_id, user_id)
 				DO UPDATE SET vote_count = thunderdome.retro_group_vote.vote_count + 1
 				WHERE thunderdome.retro_group_vote.retro_id = $1

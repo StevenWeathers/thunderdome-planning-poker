@@ -937,7 +937,7 @@ func (s *Service) handleTeamMetrics() http.HandlerFunc {
 		ctx := r.Context()
 		sessionUserID := ctx.Value(contextKeyUserID).(string)
 
-		teamID := r.PathValue("teamID")
+		teamID := r.PathValue("teamId")
 		idErr := validate.Var(teamID, "required,uuid")
 		if idErr != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))

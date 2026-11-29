@@ -118,6 +118,7 @@ func (s *Subscription) ReadPump(
 
 		// find event handler and execute otherwise invalid event
 		handler, known := hub.eventHandlers[eventType]
+		known = known && !hub.config.IgnoreClientEvents
 		if !known {
 			// never relay client frames verbatim, other clients trust them as server events
 			badEvent = true

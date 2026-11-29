@@ -15,10 +15,20 @@ import (
 func (d *Service) AddFacilitator(pokerID string, userID string) ([]string, error) {
 	facilitators := make([]string, 0)
 
-	if _, err := d.DB.Exec(
-		`INSERT INTO thunderdome.poker_facilitator (poker_id, user_id) VALUES ($1, $2);`,
-		pokerID, userID); err != nil {
+	result, err := d.DB.Exec(
+		`INSERT INTO thunderdome.poker_facilitator (poker_id, user_id)
+		SELECT t.id, $2 FROM thunderdome.poker t
+		WHERE t.id = $1 AND (
+			t.owner_id = $2
+			OR EXISTS (SELECT 1 FROM thunderdome.poker_user WHERE poker_id = t.id AND user_id = $2)
+			OR EXISTS (SELECT 1 FROM thunderdome.team_user WHERE team_id = t.team_id AND user_id = $2)
+		);`,
+		pokerID, userID)
+	if err != nil {
 		return nil, fmt.Errorf("poker add facilitator query error: %v", err)
+	}
+	if added, err := result.RowsAffected(); err != nil || added == 0 {
+		return nil, fmt.Errorf("poker add facilitator query error: user is not a participant or team member")
 	}
 
 	rows, facilitatorErr := d.DB.Query(`

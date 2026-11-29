@@ -21,8 +21,8 @@ func testRoom(t *testing.T) (*Hub, func(userID string) *websocket.Conn) {
 
 	hub := NewHub(otelzap.New(zap.NewNop()), Config{WriteWaitSec: 5, PongWaitSec: 60, PingPeriodSec: 54},
 		map[string]func(context.Context, string, string, string) (any, []byte, error, bool){
-			"ping": func(context.Context, string, string, string) (any, []byte, error, bool) {
-				return nil, []byte(`pong`), nil, false
+			"ping": func(_ context.Context, _ string, _ string, value string) (any, []byte, error, bool) {
+				return nil, []byte(`pong` + value), nil, false
 			},
 		}, nil, nil, nil)
 	go hub.Run()
@@ -72,6 +72,20 @@ func TestUnknownEventsAreNotRelayed(t *testing.T) {
 
 	// frames are handled in order, so the first one received proves the forged ones were dropped
 	assert.Equal(t, "pong", read(t, receiver))
+}
+
+func TestIgnoreClientEvents(t *testing.T) {
+	hub, join := testRoom(t)
+	hub.config.IgnoreClientEvents = true
+	sender, receiver := join("sender"), join("receiver")
+
+	require.NoError(t, sender.WriteMessage(websocket.TextMessage, []byte(`{"type":"ping","value":"client"}`)))
+	// give a wrongly handled client frame time to be broadcast before the API event
+	time.Sleep(200 * time.Millisecond)
+	_, err := hub.ProcessAPIEventHandler(context.Background(), "api", "room", "ping", "api")
+	require.NoError(t, err)
+
+	assert.Equal(t, "pongapi", read(t, receiver))
 }
 
 func TestDisconnectWhere(t *testing.T) {

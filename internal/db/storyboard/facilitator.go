@@ -28,10 +28,20 @@ func (d *Service) ConfirmStoryboardFacilitator(storyboardID string, userID strin
 
 // StoryboardFacilitatorAdd adds a storyboard facilitator
 func (d *Service) StoryboardFacilitatorAdd(storyboardID string, userID string) (*thunderdome.Storyboard, error) {
-	if _, err := d.DB.Exec(
-		`INSERT INTO thunderdome.storyboard_facilitator (storyboard_id, user_id) VALUES ($1, $2);`,
-		storyboardID, userID); err != nil {
+	result, err := d.DB.Exec(
+		`INSERT INTO thunderdome.storyboard_facilitator (storyboard_id, user_id)
+		SELECT t.id, $2 FROM thunderdome.storyboard t
+		WHERE t.id = $1 AND (
+			t.owner_id = $2
+			OR EXISTS (SELECT 1 FROM thunderdome.storyboard_user WHERE storyboard_id = t.id AND user_id = $2)
+			OR EXISTS (SELECT 1 FROM thunderdome.team_user WHERE team_id = t.team_id AND user_id = $2)
+		);`,
+		storyboardID, userID)
+	if err != nil {
 		return nil, fmt.Errorf("storyboard add faciliator query error: %v", err)
+	}
+	if added, err := result.RowsAffected(); err != nil || added == 0 {
+		return nil, fmt.Errorf("storyboard add faciliator query error: user is not a participant or team member")
 	}
 
 	storyboard, err := d.GetStoryboardByID(storyboardID, "")

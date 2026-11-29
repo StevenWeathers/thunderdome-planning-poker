@@ -243,7 +243,12 @@ func TestConfirmTeamManager(t *testing.T) {
 
 type orgMembershipStub struct {
 	OrganizationDataSvc
-	err error
+	err            error
+	departmentRole string
+}
+
+func (s orgMembershipStub) DepartmentUserRole(context.Context, string, string, string) (string, string, error) {
+	return "MEMBER", s.departmentRole, nil
 }
 
 func (s orgMembershipStub) OrganizationUserRole(context.Context, string, string) (string, error) {
@@ -252,13 +257,17 @@ func (s orgMembershipStub) OrganizationUserRole(context.Context, string, string)
 
 func TestCanAddWithoutInvite(t *testing.T) {
 	orgTeam := &thunderdome.UserTeamRoleInfo{OrganizationID: ptr(scopeOrgID)}
+	deptTeam := &thunderdome.UserTeamRoleInfo{OrganizationID: ptr(scopeOrgID), DepartmentID: ptr(scopeDeptID)}
 
 	tests := []struct {
 		name  string
 		roles *thunderdome.UserTeamRoleInfo
 		err   error
+		dept  string
 		want  bool
 	}{
+		{name: "department user", roles: deptTeam, dept: "MEMBER", want: true},
+		{name: "organization user outside the department", roles: deptTeam},
 		{name: "personal team", roles: &thunderdome.UserTeamRoleInfo{}, want: true},
 		{name: "organization user", roles: orgTeam, want: true},
 		{name: "user outside the organization", roles: orgTeam, err: errors.New("not found")},
@@ -267,7 +276,7 @@ func TestCanAddWithoutInvite(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			s := &Service{OrganizationDataSvc: orgMembershipStub{err: tt.err}}
+			s := &Service{OrganizationDataSvc: orgMembershipStub{err: tt.err, departmentRole: tt.dept}}
 
 			got := s.canAddWithoutInvite(accessRequest(thunderdome.RegisteredUserType, scopeTeamID, tt.roles), otherUserID)
 

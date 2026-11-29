@@ -448,7 +448,7 @@ func (d *OrganizationService) DepartmentUserGetInviteByID(ctx context.Context, i
 	inv := thunderdome.DepartmentUserInvite{}
 	err := d.DB.QueryRowContext(ctx,
 		`SELECT invite_id, department_id, email, role, created_date, expire_date
- 				FROM thunderdome.department_user_invite WHERE invite_id = $1;`,
+ 				FROM thunderdome.department_user_invite WHERE invite_id = $1 AND expire_date > CURRENT_TIMESTAMP;`,
 		inviteID,
 	).Scan(&inv.InviteID, &inv.DepartmentID, &inv.Email, &inv.Role, &inv.CreatedDate, &inv.ExpireDate)
 

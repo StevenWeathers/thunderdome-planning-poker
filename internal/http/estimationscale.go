@@ -533,7 +533,7 @@ func (s *Service) handleOrganizationEstimationScaleDelete() http.HandlerFunc {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, scaleIDErr.Error()))
 			return
 		}
-		orgID := r.PathValue("orgID")
+		orgID := r.PathValue("orgId")
 		orgIDErr := validate.Var(orgID, "required,uuid")
 		if orgIDErr != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, orgIDErr.Error()))
