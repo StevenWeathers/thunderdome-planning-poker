@@ -6,6 +6,7 @@
   import { user } from '../../stores';
   import { onMount } from 'svelte';
   import TextInput from '../forms/TextInput.svelte';
+  import GenerateCodeButton from '../forms/GenerateCodeButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import Checkbox from '../forms/Checkbox.svelte';
   import { ChevronDown, Crown, Lock } from '@lucide/svelte';
@@ -178,7 +179,7 @@
     </div>
 
     <div class="mb-4">
-      <label class="block text-gray-700 dark:text-gray-400 text-sm font-bold mb-2" for="joinCode">
+      <label class="block text-gray-700 dark:text-gray-400 text-sm font-bold mb-2" for="joinCode" id="joinCodeLabel">
         {$LL.passCode()}
       </label>
       <div class="control">
@@ -190,10 +191,11 @@
           icon={Lock}
         />
       </div>
+      <GenerateCodeButton describedBy="joinCodeLabel" onGenerate={code => (joinCode = code)} />
     </div>
 
     <div class="mb-4">
-      <label class="block text-gray-700 dark:text-gray-400 text-sm font-bold mb-2" for="leaderCode">
+      <label class="block text-gray-700 dark:text-gray-400 text-sm font-bold mb-2" for="leaderCode" id="leaderCodeLabel">
         {$LL.facilitatorCodeOptional()}
       </label>
       <div class="control">
@@ -205,6 +207,7 @@
           icon={Crown}
         />
       </div>
+      <GenerateCodeButton describedBy="leaderCodeLabel" onGenerate={code => (leaderCode = code)} />
     </div>
 
     <div class="mb-4">

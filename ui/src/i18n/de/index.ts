@@ -171,6 +171,7 @@ const de: Translation = {
   facilitatorCode: 'Moderator Code',
   facilitatorCodeOptional: 'Moderator Code (Optional)',
   facilitatorCodePlaceholder: 'Geben Sie einen optionalen Moderator Code ein',
+  generateCode: 'Code generieren',
   finalPoints: 'Endpunkte',
   flag: 'Flagge',
   footerAuthoredBy: 'Erstellt mit ❤️ von {authorOpen}Steven Weathers{authorClose}',

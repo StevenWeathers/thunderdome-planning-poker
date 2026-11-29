@@ -171,6 +171,7 @@ const ru: Translation = {
   facilitatorCode: 'Facilitator Code',
   facilitatorCodeOptional: 'Facilitator Code (Optional)',
   facilitatorCodePlaceholder: 'Enter an optional facilitator code',
+  generateCode: 'Сгенерировать код',
   finalPoints: 'Итого голосов',
   flag: 'Flag',
   footerAuthoredBy: 'Создано с ❤️ {authorOpen}Steven Weathers{authorClose}',

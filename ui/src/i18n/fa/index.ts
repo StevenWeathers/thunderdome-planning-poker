@@ -171,6 +171,7 @@ const fa: Translation = {
   facilitatorCode: 'کد تسهیل‌گر',
   facilitatorCodeOptional: 'کد تسهیل‌گر (اختیاری)',
   facilitatorCodePlaceholder: 'کد تسهیل‌گر اختیاری را وارد کنید',
+  generateCode: 'تولید کد',
   finalPoints: 'امتیازات نهایی',
   flag: 'پرچم',
   footerAuthoredBy: 'ساخته شده با ❤️ توسط {authorOpen}Steven Weathers{authorClose}',

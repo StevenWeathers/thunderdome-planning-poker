@@ -171,6 +171,7 @@ const en: BaseTranslation = {
   facilitatorCode: 'Facilitator Code',
   facilitatorCodeOptional: 'Facilitator Code (Optional)',
   facilitatorCodePlaceholder: 'Enter an optional facilitator code',
+  generateCode: 'Generate Code',
   finalPoints: 'Final Points',
   flag: 'Flag',
   footerAuthoredBy: 'Built with ❤️ by {authorOpen}Steven Weathers{authorClose}',

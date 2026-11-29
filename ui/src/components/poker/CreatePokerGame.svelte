@@ -7,6 +7,7 @@
   import LL from '../../i18n/i18n-svelte';
   import { AppConfig, appRoutes } from '../../config';
   import TextInput from '../forms/TextInput.svelte';
+  import GenerateCodeButton from '../forms/GenerateCodeButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import Checkbox from '../forms/Checkbox.svelte';
   import ImportModal from './ImportModal.svelte';
@@ -465,7 +466,7 @@
   </div>
 
   <div class="mb-4">
-    <label class="block text-gray-700 dark:text-gray-400 text-sm font-bold mb-2" for="joinCode">
+    <label class="block text-gray-700 dark:text-gray-400 text-sm font-bold mb-2" for="joinCode" id="joinCodeLabel">
       {$LL.joinCodeLabelOptional()}
     </label>
     <div class="control">
@@ -477,10 +478,11 @@
         icon={Lock}
       />
     </div>
+    <GenerateCodeButton describedBy="joinCodeLabel" onGenerate={code => (pokerSettings.joinCode = code)} />
   </div>
 
   <div class="mb-4">
-    <label class="block text-gray-700 dark:text-gray-400 text-sm font-bold mb-2" for="leaderCode">
+    <label class="block text-gray-700 dark:text-gray-400 text-sm font-bold mb-2" for="leaderCode" id="leaderCodeLabel">
       {$LL.facilitatorCodeOptional()}
     </label>
     <div class="control">
@@ -492,6 +494,7 @@
         icon={Crown}
       />
     </div>
+    <GenerateCodeButton describedBy="leaderCodeLabel" onGenerate={code => (pokerSettings.leaderCode = code)} />
   </div>
 
   <div class="text-right">

@@ -142,6 +142,24 @@ describe('EditStoryboard component', () => {
     await expect.element(facInput).toHaveValue('fac-code');
   });
 
+  it('should submit generated join and facilitator codes', async () => {
+    const handleStoryboardEdit = vi.fn();
+    const { container } = render(EditStoryboard, { handleStoryboardEdit, storyboardName: 'Board' });
+    const input = (name: string) => container.querySelector(`input[name="${name}"]`) as HTMLInputElement;
+    const generateButtons = page.getByRole('button', { name: 'Generate Code' });
+
+    await generateButtons.nth(0).click();
+    await generateButtons.nth(1).click();
+    const joinCode = input('joinCode').value;
+    const facilitatorCode = input('facilitatorCode').value;
+    expect(joinCode).toMatch(/^[A-Z2-9]{8}$/);
+    expect(facilitatorCode).toMatch(/^[A-Z2-9]{8}$/);
+
+    await page.getByRole('button', { name: /save/i }).click();
+
+    expect(handleStoryboardEdit).toHaveBeenCalledWith(expect.objectContaining({ joinCode, facilitatorCode }));
+  });
+
   it.each([
     ['another scale', 'scale-2'],
     ['no scale', ''],

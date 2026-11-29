@@ -704,6 +704,10 @@ type RootTranslation = {
 	 */
 	facilitatorCodePlaceholder: string
 	/**
+	 * G​e​n​e​r​a​t​e​ ​C​o​d​e
+	 */
+	generateCode: string
+	/**
 	 * F​i​n​a​l​ ​P​o​i​n​t​s
 	 */
 	finalPoints: string
@@ -4577,6 +4581,10 @@ export type TranslationFunctions = {
 	 * Enter an optional facilitator code
 	 */
 	facilitatorCodePlaceholder: () => LocalizedString
+	/**
+	 * Generate Code
+	 */
+	generateCode: () => LocalizedString
 	/**
 	 * Final Points
 	 */

@@ -152,6 +152,36 @@ describe('CreateStoryboard component', () => {
     expect(router.route).toHaveBeenCalledWith('/storyboard/storyboard-1');
   });
 
+  it('submits generated join and facilitator codes', async () => {
+    const xfetch = buildXfetch();
+    const { container } = render(CreateStoryboard, { xfetch, notifications, router });
+    const input = (name: string) => container.querySelector(`input[name="${name}"]`) as HTMLInputElement;
+    const generateButtons = page.getByRole('button', { name: 'Generate Code' });
+
+    await vi.waitFor(() => expect(container.querySelector('option[value="team-1"]')).toBeTruthy());
+    await userEvent.fill(input('storyboardName'), 'Coded Board');
+    await userEvent.selectOptions(
+      container.querySelector('select[name="selectedTeam"]') as HTMLSelectElement,
+      'team-1',
+    );
+    await generateButtons.nth(0).click();
+    await generateButtons.nth(1).click();
+
+    // generating must not submit the form
+    expect(router.route).not.toHaveBeenCalled();
+    const joinCode = input('joinCode').value;
+    const facilitatorCode = input('facilitatorCode').value;
+    expect(joinCode).toMatch(/^[A-Z2-9]{8}$/);
+    expect(facilitatorCode).toMatch(/^[A-Z2-9]{8}$/);
+    expect(facilitatorCode).not.toBe(joinCode);
+
+    await userEvent.click(page.getByRole('button', { name: /create storyboard/i }));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/team-1/users/user-1/storyboards', {
+      body: expect.objectContaining({ joinCode, facilitatorCode }),
+    });
+  });
+
   it('submits the selected point scale, offering the team scales', async () => {
     const xfetch = buildXfetch();
     const { container } = render(CreateStoryboard, { xfetch, notifications, router });
