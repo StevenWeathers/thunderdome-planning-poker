@@ -238,6 +238,13 @@ const es: Translation = {
   inviteResend: 'Reenviar',
   inviteExpired: 'Caducada',
   inviteResendError: 'No se pudo reenviar la invitación.',
+  projectSettings: 'Ajustes',
+  projectLeave: 'Salir del proyecto',
+  projectLeaveConfirm: '¿Renunciar a tu rol en este proyecto?',
+  projectLeft: 'Has salido del proyecto.',
+  projectLeaveError: 'No se pudo salir del proyecto.',
+  projectViewAll: 'Ver todos ({count})',
+  projectNoneYet: 'Aún no tienes proyectos.',
   registerCheckEmail:
     'Revisa tu correo. Hemos enviado un enlace a {email}, ábrelo para activar tu cuenta. Si caduca, solicita uno nuevo en la página de acceso.',
   getAlertsError: 'Error al recibir alertas',

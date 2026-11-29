@@ -238,6 +238,13 @@ const fa: Translation = {
   inviteResend: 'ارسال مجدد',
   inviteExpired: 'منقضی‌شده',
   inviteResendError: 'ارسال مجدد دعوت‌نامه ممکن نشد.',
+  projectSettings: 'تنظیمات',
+  projectLeave: 'ترک پروژه',
+  projectLeaveConfirm: 'از نقش خود در این پروژه صرف‌نظر می‌کنید؟',
+  projectLeft: 'پروژه را ترک کردید.',
+  projectLeaveError: 'ترک پروژه ممکن نشد.',
+  projectViewAll: 'مشاهده همه ({count})',
+  projectNoneYet: 'هنوز پروژه‌ای ندارید.',
   registerCheckEmail:
     'ایمیل خود را بررسی کنید. پیوندی به {email} فرستادیم، برای فعال‌سازی حساب آن را باز کنید. اگر منقضی شد، از صفحه ورود پیوند جدیدی درخواست کنید.',
   getAlertsError: 'خطا در دریافت هشدارها',

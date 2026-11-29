@@ -837,8 +837,9 @@ definitions:
       description:
         type: string
       isPublic:
-        description: IsPublic opens an organization or department project to everyone
-          in it, projects are private by default
+        description: |-
+          IsPublic opens an organization or department project to everyone in it, projects are private by default
+          An update that leaves it out keeps the current setting
         type: boolean
       name:
         maxLength: 255
@@ -1851,6 +1852,13 @@ definitions:
         type: string
       organizationId:
         type: string
+      ownerName:
+        description: The owner names are only filled in the listing of all projects
+        type: string
+      ownerOrganizationId:
+        type: string
+      ownerOrganizationName:
+        type: string
       projectKey:
         type: string
       teamId:
@@ -2666,6 +2674,13 @@ definitions:
       name:
         type: string
       organizationId:
+        type: string
+      ownerName:
+        description: The owner names are only filled in the listing of all projects
+        type: string
+      ownerOrganizationId:
+        type: string
+      ownerOrganizationName:
         type: string
       projectKey:
         type: string
@@ -10027,8 +10042,9 @@ paths:
       - organization
   /projects/{projectId}:
     get:
-      description: get a specific project by its ID, the meta includes the session
-        user's role in it
+      description: |-
+        get a specific project by its ID, the meta includes the session user's role in it, what they may do with it
+        and the entities it sits under
       parameters:
       - description: the project ID
         in: path
@@ -16143,7 +16159,7 @@ paths:
       - organization
   /users/{userId}/projects:
     get:
-      description: get the projects the user was added to
+      description: get every project the user can open
       parameters:
       - description: the user ID
         in: path
@@ -16176,6 +16192,36 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get User Projects
+      tags:
+      - project
+  /users/{userId}/projects/{projectId}:
+    delete:
+      description: give up the role the user was given directly on a project
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Leave Project
       tags:
       - project
   /users/{userId}/request-verify:

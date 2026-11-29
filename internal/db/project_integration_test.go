@@ -148,6 +148,19 @@ func TestProjectData(t *testing.T) {
 						listed[p.ID] = true
 					}
 				}
+				mine, count, err := projects.GetUserProjects(ctx, userID, 50, 0)
+				require.NoError(t, err)
+				assert.Equal(t, len(mine), count)
+				inMine := map[string]bool{}
+				for _, p := range mine {
+					inMine[p.ID] = true
+				}
+				for _, projectID := range []string{f.orgProject, f.deptProject, f.teamProject, f.soloProject} {
+					isMember, _, err := projects.IsUserProjectMember(ctx, userID, projectID)
+					require.NoError(t, err)
+					assert.Equal(t, isMember, inMine[projectID], "my projects: public %v user %s project %s",
+						public, userID, projectID)
+				}
 				for _, projectID := range []string{f.orgProject, f.deptProject, f.teamProject} {
 					isMember, _, err := projects.IsUserProjectMember(ctx, userID, projectID)
 					require.NoError(t, err)
@@ -264,6 +277,34 @@ func TestProjectData(t *testing.T) {
 		assert.NoError(t, err)
 
 		exec(`DELETE FROM thunderdome.project_user_invite`)
+	})
+
+	t.Run("context and owners", func(t *testing.T) {
+		deptAdmin := member("department_user", "department_id", f.dept, "ADMIN")
+		teamAdmin := member("team_user", "team_id", f.team, "ADMIN")
+
+		details, err := projects.GetProjectContext(ctx, f.teamProject, teamAdmin)
+		require.NoError(t, err)
+		assert.True(t, details.CanManage)
+		assert.False(t, details.IsDirectMember)
+		require.NotNil(t, details.Team)
+		assert.True(t, details.Team.CanView)
+		require.NotNil(t, details.Organization)
+		assert.False(t, details.Organization.CanView)
+
+		for projectID, canManage := range map[string]bool{f.orgProject: false, f.deptProject: true, f.teamProject: true} {
+			details, err := projects.GetProjectContext(ctx, projectID, deptAdmin)
+			require.NoError(t, err)
+			assert.Equal(t, canManage, details.CanManage, projectID)
+		}
+
+		all, _, err := projects.ListProjects(ctx, 50, 0)
+		require.NoError(t, err)
+		owners := map[string]string{}
+		for _, p := range all {
+			owners[p.ID] = p.OwnerName + "|" + p.OwnerOrganizationName
+		}
+		assert.Equal(t, "integration|integration", owners[f.teamProject])
 	})
 
 	t.Run("linkable sessions", func(t *testing.T) {

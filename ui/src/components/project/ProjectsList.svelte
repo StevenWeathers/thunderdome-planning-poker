@@ -45,6 +45,9 @@
     departmentId?: string;
     teamId?: string;
     isPublic?: boolean;
+    ownerName?: string;
+    ownerOrganizationId?: string;
+    ownerOrganizationName?: string;
     createdAt: string;
   }
 
@@ -133,7 +136,7 @@
     if (isAdminPage) {
       if (project.teamId) return `${appRoutes.adminTeams}/${project.teamId}`;
       if (project.departmentId)
-        return `${appRoutes.adminOrganizations}/${project.organizationId}/department/${project.departmentId}`;
+        return `${appRoutes.adminOrganizations}/${project.ownerOrganizationId}/department/${project.departmentId}`;
       if (project.organizationId) return `${appRoutes.adminOrganizations}/${project.organizationId}`;
     } else {
       if (project.teamId) return `${appRoutes.teams}/${project.teamId}`;
@@ -224,6 +227,14 @@
                     >
                       {getProjectScope(project)}
                     </span>
+                  {/if}
+                  {#if project.ownerName}
+                    <div class="mt-1 text-sm text-gray-700 dark:text-gray-300" data-testid="project-owner">
+                      {project.ownerName}
+                      {#if project.ownerOrganizationName && !(project.organizationId && !project.teamId && !project.departmentId)}
+                        <span class="text-gray-500 dark:text-gray-400">({project.ownerOrganizationName})</span>
+                      {/if}
+                    </div>
                   {/if}
                 </RowCol>
               {/if}

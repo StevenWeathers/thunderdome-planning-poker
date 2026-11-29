@@ -33,6 +33,8 @@ type projectStub struct {
 	added   []string
 	invited []string
 	linked  []string
+	public  bool
+	removed string
 	query   string
 	viewer  string
 	teams   []*thunderdome.ProjectTeam
@@ -57,7 +59,21 @@ func (p *projectStub) GetProjectScope(context.Context, string) (*thunderdome.Pro
 }
 
 func (p *projectStub) GetProjectByID(context.Context, string) (*thunderdome.Project, error) {
-	return &thunderdome.Project{ID: testProjectID, Name: "Apollo"}, nil
+	return &thunderdome.Project{ID: testProjectID, Name: "Apollo", IsPublic: p.public}, nil
+}
+
+func (p *projectStub) UpdateOrganizationProject(_ context.Context, project *thunderdome.Project) error {
+	p.created = project
+	return nil
+}
+
+func (p *projectStub) ProjectRemoveUser(_ context.Context, projectID string, userID string) error {
+	p.removed = projectID + " " + userID
+	return p.err
+}
+
+func (p *projectStub) GetProjectContext(context.Context, string, string) (*thunderdome.ProjectContext, error) {
+	return &thunderdome.ProjectContext{Organization: &thunderdome.ProjectOwner{ID: testEntityID}}, nil
 }
 
 func (p *projectStub) GetProjectUsers(context.Context, string, int, int) ([]*thunderdome.ProjectUser, int, error) {
@@ -125,6 +141,8 @@ func (o projectOrgStub) OrganizationUserRole(context.Context, string, string) (s
 type projectEmailStub struct{ EmailService }
 
 func (projectEmailStub) SendProjectInvite(string, string, string) error { return nil }
+
+func (projectEmailStub) SendProjectAdded(string, string, string) error { return nil }
 
 func serveProject(h http.HandlerFunc, method string, body string, userType string, role string, path map[string]string) *httptest.ResponseRecorder {
 	req := httptest.NewRequest(method, "/", strings.NewReader(body))
@@ -270,6 +288,8 @@ func TestHandleProjectAddUserRequiresOwnerMembership(t *testing.T) {
 		projects := &projectStub{scope: thunderdome.ProjectScope{OrganizationID: testEntityID}}
 		s := projectService(projects)
 		s.OrganizationDataSvc = projectOrgStub{member: member}
+		s.UserDataSvc = projectUserStub{email: "person@thunderdome.dev"}
+		s.Email = projectEmailStub{}
 
 		rec := serveProject(s.handleProjectAddUser(), http.MethodPost,
 			`{"user_id":"`+testUserID+`","role":"MEMBER"}`, "REGISTERED", "ADMIN",
@@ -411,7 +431,16 @@ func (p *projectStub) ProjectRenewUserInvite(context.Context, string, string) (t
 
 type projectResendEmailStub struct {
 	EmailService
-	sent *[]string
+	sent  *[]string
+	added *[]string
+}
+
+func (e projectResendEmailStub) SendProjectAdded(_ string, email string, _ string) error {
+	if e.added != nil {
+		*e.added = append(*e.added, email)
+	}
+
+	return nil
 }
 
 func (e projectResendEmailStub) SendProjectInvite(_ string, email string, _ string) error {
@@ -456,4 +485,62 @@ func TestHandleResendProjectUserInvite(t *testing.T) {
 			assert.Equal(t, tt.wantAdded, projects.added)
 		})
 	}
+}
+
+func TestHandleProjectAddUserNotifies(t *testing.T) {
+	const otherUser = "1e2d3c4b-5a6f-4081-92ab-b3c4d5e6f7a8"
+
+	for userID, wantEmails := range map[string]int{otherUser: 1, testUserID: 0} {
+		var sent, added []string
+		s := projectService(&projectStub{scope: thunderdome.ProjectScope{OrganizationID: testEntityID}})
+		s.OrganizationDataSvc = projectOrgStub{member: true}
+		s.UserDataSvc = projectUserStub{email: "person@thunderdome.dev"}
+		s.Email = projectResendEmailStub{sent: &sent, added: &added}
+
+		rec := serveProject(s.handleProjectAddUser(), http.MethodPost,
+			`{"user_id":"`+userID+`","role":"MEMBER"}`, "REGISTERED", "ADMIN",
+			map[string]string{"projectId": testProjectID})
+
+		assert.Equal(t, http.StatusOK, rec.Code)
+		assert.Len(t, added, wantEmails, "adding yourself sends nothing")
+	}
+}
+
+func TestUpdateKeepsVisibilityLeftOut(t *testing.T) {
+	path := map[string]string{"orgId": testEntityID, "projectId": testProjectID}
+
+	for body, want := range map[string]bool{
+		`{"projectKey":"ABC","name":"n"}`:                  true,
+		`{"projectKey":"ABC","name":"n","isPublic":false}`: false,
+	} {
+		projects := &projectStub{public: true}
+		s := projectService(projects)
+
+		rec := serveProject(s.handleOrganizationProjectUpdate(), http.MethodPut, body, "REGISTERED", "", path)
+
+		assert.Equal(t, http.StatusOK, rec.Code)
+		assert.Equal(t, want, projects.created.IsPublic, body)
+	}
+}
+
+func TestHandleGetProjectByIDMeta(t *testing.T) {
+	for userType, canManage := range map[string]string{"REGISTERED": "false", thunderdome.AdminUserType: "true"} {
+		s := projectService(&projectStub{})
+
+		rec := serveProject(s.handleGetProjectByID(), http.MethodGet, "", userType, "MEMBER",
+			map[string]string{"projectId": testProjectID})
+
+		assert.Contains(t, rec.Body.String(), `"role":"MEMBER","canManage":`+canManage)
+	}
+}
+
+func TestHandleLeaveProject(t *testing.T) {
+	projects := &projectStub{}
+	s := projectService(projects)
+
+	rec := serveProject(s.handleLeaveProject(), http.MethodDelete, "", "REGISTERED", "",
+		map[string]string{"userId": testUserID, "projectId": testProjectID})
+
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Equal(t, testProjectID+" "+testUserID, projects.removed)
 }

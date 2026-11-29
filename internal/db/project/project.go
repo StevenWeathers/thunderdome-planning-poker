@@ -80,17 +80,37 @@ func (s *Service) listProjects(ctx context.Context, where string, limit int, off
 	return projects, count, nil
 }
 
-// ListProjects retrieves a paginated list of projects
+// ListProjects retrieves a paginated list of all projects along with who owns them
 func (s *Service) ListProjects(ctx context.Context, limit int, offset int) ([]*thunderdome.Project, int, error) {
-	return s.listProjects(ctx, "", limit, offset)
+	projects, count, err := s.listProjects(ctx, "", limit, offset)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	for _, p := range projects {
+		if err := s.DB.QueryRowContext(ctx,
+			`SELECT COALESCE(t.name, od.name, o.name, ''), o.id, COALESCE(o.name, '')
+			FROM thunderdome.project p
+			LEFT JOIN thunderdome.team t ON t.id = p.team_id
+			LEFT JOIN thunderdome.organization_department od ON od.id = COALESCE(p.department_id, t.department_id)
+			LEFT JOIN thunderdome.organization o
+				ON o.id = COALESCE(p.organization_id, t.organization_id, od.organization_id)
+			WHERE p.id = $1`,
+			p.ID,
+		).Scan(&p.OwnerName, &p.OwnerOrganizationID, &p.OwnerOrganizationName); err != nil {
+			return nil, 0, fmt.Errorf("get project owner error: %w", err)
+		}
+	}
+
+	return projects, count, nil
 }
 
 // visibleTo is the condition limiting a project listing to those the user in the second parameter can open, matching
-// IsUserProjectMember. An empty user ID lists every project.
-func visibleTo() string {
-	const viewer = "NULLIF($2::text, '')::uuid"
+// IsUserProjectMember. The parameter names the user ID, an empty one lists every project.
+func visibleTo(param string) string {
+	viewer := "NULLIF(" + param + "::text, '')::uuid"
 
-	return `($2::text = ''
+	return `(` + param + `::text = ''
 		OR EXISTS (SELECT 1 FROM thunderdome.project_user pu WHERE pu.project_id = project.id AND pu.user_id = ` + viewer + `)
 		OR EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = project.team_id AND tu.user_id = ` + viewer + `)
 		OR EXISTS (SELECT 1 FROM thunderdome.project_team pt
@@ -115,13 +135,13 @@ func visibleTo() string {
 
 // GetProjectsByOrganization retrieves a paginated list of an organization's projects the viewer can open
 func (s *Service) GetProjectsByOrganization(ctx context.Context, organizationID string, viewerID string, limit int, offset int) ([]*thunderdome.Project, int, error) {
-	return s.listProjects(ctx, "WHERE project.organization_id = $1 AND "+visibleTo(), limit, offset,
+	return s.listProjects(ctx, "WHERE project.organization_id = $1 AND "+visibleTo("$2"), limit, offset,
 		organizationID, viewerID)
 }
 
 // GetProjectsByDepartment retrieves a paginated list of a department's projects the viewer can open
 func (s *Service) GetProjectsByDepartment(ctx context.Context, departmentID string, viewerID string, limit int, offset int) ([]*thunderdome.Project, int, error) {
-	return s.listProjects(ctx, "WHERE project.department_id = $1 AND "+visibleTo(), limit, offset,
+	return s.listProjects(ctx, "WHERE project.department_id = $1 AND "+visibleTo("$2"), limit, offset,
 		departmentID, viewerID)
 }
 
@@ -131,7 +151,7 @@ func (s *Service) GetProjectsByTeam(ctx context.Context, teamID string, viewerID
 		`WHERE (project.team_id = $1 OR EXISTS (
 			SELECT 1 FROM thunderdome.project_team pt
 			JOIN thunderdome.team t ON t.id = pt.team_id
-			WHERE pt.project_id = project.id AND pt.team_id = $1 AND `+teamEligible("project", "t")+`)) AND `+visibleTo(),
+			WHERE pt.project_id = project.id AND pt.team_id = $1 AND `+teamEligible("project", "t")+`)) AND `+visibleTo("$2"),
 		limit, offset, teamID, viewerID)
 }
 

@@ -44,6 +44,11 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Checkins](#checkins)
     - [Check In](#check-in)
     - [Create Games, Retros, and Storyboards](#create-games-retros-and-storyboards)
+- [Projects](#projects)
+  - [Create a Project](#create-a-project)
+  - [Who can open a Project](#who-can-open-a-project)
+  - [Members and Invites](#members-and-invites)
+  - [Teams and Sessions](#teams-and-sessions)
 - [Languages](#languages)
 - [Contributions](#contributions)
 
@@ -365,6 +370,52 @@ Choose your timezone.
 Creating these sessions within a Team, Organization, or Department will pre-populate those fields.
 
 See each individual section for further details about creating games, retros, and storyboards.
+
+## Projects
+
+Projects gather the games, retrospectives and storyboards for a piece of work. They are still being built and are off
+unless the `feature.project` setting is enabled, see [Configuration](CONFIGURATION.md). With subscriptions enabled,
+they need a team or organization subscription.
+
+The **Projects** link in the top navigation lists every project you can open.
+
+### Create a Project
+
+A project belongs to an organization, a department or a team. Open its **Projects** page and choose **Create Project**.
+
+- Admins of that organization, department or team can create, edit and delete its projects, as can admins above it.
+- The project key is 2 to 10 letters or numbers, unique within its owner.
+- Use **Settings** on the project page to change the name, key, description or visibility later.
+
+### Who can open a Project
+
+Organization and department projects are **private** unless made public.
+
+- A private project is open to the owner's admins, people added to the project and members of its teams.
+- A public organization project is also open to everyone in the organization, and a public department project to
+  everyone in the department.
+- A team project is open to its team.
+
+Removing someone from an organization, department or team also removes the project roles they were given there.
+
+### Members and Invites
+
+A project's **Users** page lists the people added to it. Project admins can add people there.
+
+- Anyone already in the project's organization, or its team when it has no organization, is added right away and
+  emailed.
+- Anyone else is emailed an invite that lasts 24 hours. Expired invites stay listed for 30 days and can be resent.
+- If you were added to a project yourself, **Leave project** removes you.
+
+Giving someone the project `ADMIN` role lets them manage its members, teams and linked sessions, not edit or delete it.
+
+### Teams and Sessions
+
+On the **Users** page of an organization or department project, project admins choose which teams take part.
+
+From the project page you can create games, retrospectives and storyboards, or use **Add existing** to add ones you
+facilitate. A session created in a team project belongs to that team. In other projects you can optionally pick one of
+the project's teams you belong to.
 
 ## Languages
 

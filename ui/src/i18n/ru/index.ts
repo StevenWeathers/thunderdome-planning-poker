@@ -237,6 +237,13 @@ const ru: Translation = {
   inviteResend: 'Отправить повторно',
   inviteExpired: 'Истекло',
   inviteResendError: 'Не удалось повторно отправить приглашение.',
+  projectSettings: 'Настройки',
+  projectLeave: 'Покинуть проект',
+  projectLeaveConfirm: 'Отказаться от своей роли в этом проекте?',
+  projectLeft: 'Вы покинули проект.',
+  projectLeaveError: 'Не удалось покинуть проект.',
+  projectViewAll: 'Показать все ({count})',
+  projectNoneYet: 'У вас пока нет проектов.',
   registerCheckEmail:
     'Проверьте почту. Мы отправили ссылку на {email}, откройте её, чтобы активировать учётную запись. Если она устареет, запросите новую на странице входа.',
   getAlertsError: 'Error getting alerts',

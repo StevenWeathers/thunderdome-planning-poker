@@ -15,7 +15,7 @@ type projectRequestBody struct {
 	OrganizationID *string `json:"organizationId"`
 	DepartmentID   *string `json:"departmentId"`
 	TeamID         *string `json:"teamId"`
-	IsPublic       bool    `json:"isPublic"`
+	IsPublic       *bool   `json:"isPublic"`
 }
 
 // toProject validates the request, which must name at least one entity the project belongs to
@@ -48,11 +48,20 @@ func (b projectRequestBody) toProject() (*thunderdome.Project, error) {
 	return project, nil
 }
 
-// writeAdminProject decodes and validates the project in the request body, then stores it
-func (s *Service) writeAdminProject(w http.ResponseWriter, r *http.Request, write func(*thunderdome.Project) error) {
+// writeAdminProject decodes and validates the project in the request body, then stores it. The project ID is the one
+// being updated, empty when creating.
+func (s *Service) writeAdminProject(w http.ResponseWriter, r *http.Request, projectID string, write func(*thunderdome.Project) error) {
 	var body projectRequestBody
 	if !s.decodeBody(w, r, &body) {
 		return
+	}
+	if body.IsPublic == nil && projectID != "" {
+		current, err := s.currentVisibility(r.Context(), projectID)
+		if err != nil {
+			s.projectFailure(w, r, "admin get project", err, zap.String("project_id", projectID))
+			return
+		}
+		body.IsPublic = current
 	}
 	project, err := body.toProject()
 	if err != nil {
@@ -109,7 +118,7 @@ func (s *Service) handleAdminGetProjects() http.HandlerFunc {
 //	@Router			/admin/projects [post]
 func (s *Service) handleAdminProjectCreate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		s.writeAdminProject(w, r, func(p *thunderdome.Project) error {
+		s.writeAdminProject(w, r, "", func(p *thunderdome.Project) error {
 			return s.ProjectDataSvc.CreateProject(r.Context(), p)
 		})
 	}
@@ -137,7 +146,7 @@ func (s *Service) handleAdminProjectUpdate() http.HandlerFunc {
 			return
 		}
 
-		s.writeAdminProject(w, r, func(p *thunderdome.Project) error {
+		s.writeAdminProject(w, r, ids[0], func(p *thunderdome.Project) error {
 			p.ID = ids[0]
 
 			return s.ProjectDataSvc.UpdateProject(r.Context(), p)

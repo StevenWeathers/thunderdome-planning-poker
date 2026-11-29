@@ -1,6 +1,7 @@
 package http
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -17,7 +18,8 @@ type scopedProjectRequestBody struct {
 	Name        string `json:"name" validate:"required,max=255"`
 	Description string `json:"description"`
 	// IsPublic opens an organization or department project to everyone in it, projects are private by default
-	IsPublic bool `json:"isPublic"`
+	// An update that leaves it out keeps the current setting
+	IsPublic *bool `json:"isPublic"`
 }
 
 // toProject validates the trimmed request values and returns them as a project
@@ -33,7 +35,9 @@ func (b scopedProjectRequestBody) toProject() (*thunderdome.Project, error) {
 		return nil, Errorf(EINVALID, err.Error())
 	}
 
-	return &thunderdome.Project{ProjectKey: key, Name: b.Name, Description: b.Description, IsPublic: b.IsPublic}, nil
+	return &thunderdome.Project{
+		ProjectKey: key, Name: b.Name, Description: b.Description, IsPublic: b.IsPublic != nil && *b.IsPublic,
+	}, nil
 }
 
 // decodeBody reads a JSON request body, writing the failure response when it can't
@@ -123,7 +127,7 @@ func (s *Service) createScopedProject(w http.ResponseWriter, r *http.Request, pa
 		return
 	}
 
-	s.writeScopedProject(w, r, func(project *thunderdome.Project) error {
+	s.writeScopedProject(w, r, "", func(project *thunderdome.Project) error {
 		setOwner(project, &ids[0])
 
 		return s.ProjectDataSvc.CreateProject(r.Context(), project)
@@ -139,18 +143,40 @@ func (s *Service) updateScopedProject(w http.ResponseWriter, r *http.Request, pa
 		return
 	}
 
-	s.writeScopedProject(w, r, func(project *thunderdome.Project) error {
+	s.writeScopedProject(w, r, ids[1], func(project *thunderdome.Project) error {
 		project.ID = ids[1]
 
 		return update(&ids[0], project)
 	})
 }
 
-// writeScopedProject decodes and validates the project in the request body, then stores it
-func (s *Service) writeScopedProject(w http.ResponseWriter, r *http.Request, write func(*thunderdome.Project) error) {
+// currentVisibility is the setting of the project being updated, for requests that leave it out
+func (s *Service) currentVisibility(ctx context.Context, projectID string) (*bool, error) {
+	current, err := s.ProjectDataSvc.GetProjectByID(ctx, projectID)
+	if err == nil && current == nil {
+		err = thunderdome.ErrProjectNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	return &current.IsPublic, nil
+}
+
+// writeScopedProject decodes and validates the project in the request body, then stores it. The project ID is the one
+// being updated, empty when creating.
+func (s *Service) writeScopedProject(w http.ResponseWriter, r *http.Request, projectID string, write func(*thunderdome.Project) error) {
 	var body scopedProjectRequestBody
 	if !s.decodeBody(w, r, &body) {
 		return
+	}
+	if body.IsPublic == nil && projectID != "" {
+		current, err := s.currentVisibility(r.Context(), projectID)
+		if err != nil {
+			s.projectFailure(w, r, "get project", err, zap.String("project_id", projectID))
+			return
+		}
+		body.IsPublic = current
 	}
 	project, err := body.toProject()
 	if err != nil {
@@ -183,10 +209,16 @@ func (s *Service) deleteScopedProject(w http.ResponseWriter, r *http.Request, pa
 	s.Success(w, r, http.StatusOK, nil, nil)
 }
 
+type projectMeta struct {
+	Role string `json:"role"`
+	thunderdome.ProjectContext
+}
+
 // handleGetProjectByID gets a specific project by ID
 //
 //	@Summary		Get Project by ID
-//	@Description	get a specific project by its ID, the meta includes the session user's role in it
+//	@Description	get a specific project by its ID, the meta includes the session user's role in it, what they may do with it
+//	@Description	and the entities it sits under
 //	@Tags			project
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
@@ -214,6 +246,21 @@ func (s *Service) handleGetProjectByID() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, project, map[string]string{"role": role})
+		userID, _ := ctx.Value(contextKeyUserID).(string)
+		details, err := s.ProjectDataSvc.GetProjectContext(ctx, ids[0], userID)
+		if err != nil {
+			s.projectFailure(w, r, "get project context", err, zap.String("project_id", ids[0]))
+			return
+		}
+		if userType, _ := ctx.Value(contextKeyUserType).(string); userType == thunderdome.AdminUserType {
+			details.CanManage = true
+			for _, owner := range []*thunderdome.ProjectOwner{details.Organization, details.Department, details.Team} {
+				if owner != nil {
+					owner.CanView = true
+				}
+			}
+		}
+
+		s.Success(w, r, http.StatusOK, project, projectMeta{Role: role, ProjectContext: *details})
 	}
 }

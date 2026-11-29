@@ -697,6 +697,7 @@ type EmailService interface {
 	SendDeleteConfirmation(userName string, userEmail string) error
 	SendTeamInvite(TeamName string, userEmail string, inviteID string) error
 	SendProjectInvite(projectName string, userEmail string, inviteID string) error
+	SendProjectAdded(projectName string, userEmail string, projectID string) error
 	SendOrganizationInvite(organizationName string, userEmail string, inviteID string) error
 	SendDepartmentInvite(organizationName string, departmentName string, userEmail string, inviteID string) error
 	// SendRetroOverview sends the retro overview (items, action items) email to attendees
@@ -720,6 +721,7 @@ type ProjectDataSvc interface {
 	// Member-related operations
 	IsUserProjectMember(ctx context.Context, userID, projectID string) (bool, string, error)
 	GetProjectScope(ctx context.Context, projectID string) (*thunderdome.ProjectScope, error)
+	GetProjectContext(ctx context.Context, projectID string, userID string) (*thunderdome.ProjectContext, error)
 	GetUserProjects(ctx context.Context, userID string, limit int, offset int) ([]*thunderdome.UserProject, int, error)
 	GetProjectUsers(ctx context.Context, projectID string, limit int, offset int) ([]*thunderdome.ProjectUser, int, error)
 	ProjectAddUser(ctx context.Context, projectID string, userID string, role string) error

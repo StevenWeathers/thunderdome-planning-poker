@@ -238,6 +238,13 @@ const pt: Translation = {
   inviteResend: 'Reenviar',
   inviteExpired: 'Expirado',
   inviteResendError: 'Não foi possível reenviar o convite.',
+  projectSettings: 'Configurações',
+  projectLeave: 'Sair do projeto',
+  projectLeaveConfirm: 'Abrir mão da sua função neste projeto?',
+  projectLeft: 'Você saiu do projeto.',
+  projectLeaveError: 'Não foi possível sair do projeto.',
+  projectViewAll: 'Ver todos ({count})',
+  projectNoneYet: 'Você ainda não tem projetos.',
   registerCheckEmail:
     'Verifique o seu e-mail. Enviámos um link para {email}, abra-o para ativar a sua conta. Se expirar, solicite um novo na página de acesso.',
   getAlertsError: 'Erro ao obter alertas',

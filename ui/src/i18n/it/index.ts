@@ -239,6 +239,13 @@ const it: Translation = {
   inviteResend: 'Invia di nuovo',
   inviteExpired: 'Scaduto',
   inviteResendError: "Impossibile inviare di nuovo l'invito.",
+  projectSettings: 'Impostazioni',
+  projectLeave: 'Abbandona progetto',
+  projectLeaveConfirm: 'Rinunciare al tuo ruolo in questo progetto?',
+  projectLeft: 'Hai abbandonato il progetto.',
+  projectLeaveError: 'Impossibile abbandonare il progetto.',
+  projectViewAll: 'Vedi tutti ({count})',
+  projectNoneYet: 'Non hai ancora progetti.',
   registerCheckEmail:
     'Controlla la tua email. Abbiamo inviato un link a {email}, aprilo per attivare il tuo account. Se scade, richiedine uno nuovo dalla pagina di accesso.',
   getAlertsError: 'Errore durante il recupero degli avvisi',

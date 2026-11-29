@@ -238,6 +238,13 @@ const de: Translation = {
   inviteResend: 'Erneut senden',
   inviteExpired: 'Abgelaufen',
   inviteResendError: 'Die Einladung konnte nicht erneut gesendet werden.',
+  projectSettings: 'Einstellungen',
+  projectLeave: 'Projekt verlassen',
+  projectLeaveConfirm: 'Ihre Rolle in diesem Projekt aufgeben?',
+  projectLeft: 'Sie haben das Projekt verlassen.',
+  projectLeaveError: 'Das Projekt konnte nicht verlassen werden.',
+  projectViewAll: 'Alle anzeigen ({count})',
+  projectNoneYet: 'Sie haben noch keine Projekte.',
   registerCheckEmail:
     'Prüfe deine E-Mails. Wir haben einen Link an {email} gesendet, öffne ihn, um dein Konto zu aktivieren. Falls er abläuft, fordere auf der Anmeldeseite einen neuen an.',
   getAlertsError: 'Fehler beim Abrufen der Benachrichtigungen',

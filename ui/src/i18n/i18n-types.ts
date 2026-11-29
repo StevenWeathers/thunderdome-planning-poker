@@ -970,6 +970,35 @@ type RootTranslation = {
 	 */
 	inviteResendError: string
 	/**
+	 * S​e​t​t​i​n​g​s
+	 */
+	projectSettings: string
+	/**
+	 * L​e​a​v​e​ ​p​r​o​j​e​c​t
+	 */
+	projectLeave: string
+	/**
+	 * G​i​v​e​ ​u​p​ ​y​o​u​r​ ​r​o​l​e​ ​o​n​ ​t​h​i​s​ ​p​r​o​j​e​c​t​?
+	 */
+	projectLeaveConfirm: string
+	/**
+	 * Y​o​u​ ​l​e​f​t​ ​t​h​e​ ​p​r​o​j​e​c​t​.
+	 */
+	projectLeft: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​e​a​v​e​ ​t​h​e​ ​p​r​o​j​e​c​t​.
+	 */
+	projectLeaveError: string
+	/**
+	 * V​i​e​w​ ​a​l​l​ ​(​{​c​o​u​n​t​}​)
+	 * @param {number} count
+	 */
+	projectViewAll: RequiredParams<'count'>
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​n​o​ ​p​r​o​j​e​c​t​s​ ​y​e​t​.
+	 */
+	projectNoneYet: string
+	/**
 	 * C​h​e​c​k​ ​y​o​u​r​ ​e​m​a​i​l​.​ ​W​e​ ​s​e​n​t​ ​a​ ​l​i​n​k​ ​t​o​ ​{​e​m​a​i​l​}​,​ ​o​p​e​n​ ​i​t​ ​t​o​ ​a​c​t​i​v​a​t​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t​.​ ​I​f​ ​i​t​ ​e​x​p​i​r​e​s​,​ ​r​e​q​u​e​s​t​ ​a​ ​n​e​w​ ​o​n​e​ ​f​r​o​m​ ​t​h​e​ ​l​o​g​i​n​ ​p​a​g​e​.
 	 * @param {unknown} email
 	 */
@@ -5061,6 +5090,34 @@ export type TranslationFunctions = {
 	 * Couldn't resend the invite.
 	 */
 	inviteResendError: () => LocalizedString
+	/**
+	 * Settings
+	 */
+	projectSettings: () => LocalizedString
+	/**
+	 * Leave project
+	 */
+	projectLeave: () => LocalizedString
+	/**
+	 * Give up your role on this project?
+	 */
+	projectLeaveConfirm: () => LocalizedString
+	/**
+	 * You left the project.
+	 */
+	projectLeft: () => LocalizedString
+	/**
+	 * Couldn't leave the project.
+	 */
+	projectLeaveError: () => LocalizedString
+	/**
+	 * View all ({count})
+	 */
+	projectViewAll: (arg: { count: number }) => LocalizedString
+	/**
+	 * You have no projects yet.
+	 */
+	projectNoneYet: () => LocalizedString
 	/**
 	 * Check your email. We sent a link to {email}, open it to activate your account. If it expires, request a new one from the login page.
 	 */

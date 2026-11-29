@@ -239,6 +239,13 @@ const fr: Translation = {
   inviteResend: 'Renvoyer',
   inviteExpired: 'Expirée',
   inviteResendError: "Impossible de renvoyer l'invitation.",
+  projectSettings: 'Paramètres',
+  projectLeave: 'Quitter le projet',
+  projectLeaveConfirm: 'Renoncer à votre rôle dans ce projet ?',
+  projectLeft: 'Vous avez quitté le projet.',
+  projectLeaveError: 'Impossible de quitter le projet.',
+  projectViewAll: 'Tout voir ({count})',
+  projectNoneYet: "Vous n'avez pas encore de projet.",
   registerCheckEmail:
     'Consultez vos e-mails. Nous avons envoyé un lien à {email}, ouvrez-le pour activer votre compte. S’il expire, demandez-en un nouveau depuis la page de connexion.',
   getAlertsError: 'Erreur lors de la récupération des alertes',

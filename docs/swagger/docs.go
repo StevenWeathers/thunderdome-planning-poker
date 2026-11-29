@@ -11446,7 +11446,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}": {
             "get": {
-                "description": "get a specific project by its ID, the meta includes the session user's role in it",
+                "description": "get a specific project by its ID, the meta includes the session user's role in it, what they may do with it\nand the entities it sits under",
                 "produces": [
                     "application/json"
                 ],
@@ -21325,7 +21325,7 @@ const docTemplate = `{
         },
         "/users/{userId}/projects": {
             "get": {
-                "description": "get the projects the user was added to",
+                "description": "get every project the user can open",
                 "produces": [
                     "application/json"
                 ],
@@ -21374,6 +21374,53 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/users/{userId}/projects/{projectId}": {
+            "delete": {
+                "description": "give up the role the user was given directly on a project",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Leave Project",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     }
                 },
@@ -23891,7 +23938,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "isPublic": {
-                    "description": "IsPublic opens an organization or department project to everyone in it, projects are private by default",
+                    "description": "IsPublic opens an organization or department project to everyone in it, projects are private by default\nAn update that leaves it out keeps the current setting",
                     "type": "boolean"
                 },
                 "name": {
@@ -25403,6 +25450,16 @@ const docTemplate = `{
                 "organizationId": {
                     "type": "string"
                 },
+                "ownerName": {
+                    "description": "The owner names are only filled in the listing of all projects",
+                    "type": "string"
+                },
+                "ownerOrganizationId": {
+                    "type": "string"
+                },
+                "ownerOrganizationName": {
+                    "type": "string"
+                },
                 "projectKey": {
                     "type": "string"
                 },
@@ -26635,6 +26692,16 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "organizationId": {
+                    "type": "string"
+                },
+                "ownerName": {
+                    "description": "The owner names are only filled in the listing of all projects",
+                    "type": "string"
+                },
+                "ownerOrganizationId": {
+                    "type": "string"
+                },
+                "ownerOrganizationName": {
                     "type": "string"
                 },
                 "projectKey": {

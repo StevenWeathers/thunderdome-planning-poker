@@ -238,6 +238,13 @@ const en: BaseTranslation = {
   inviteResend: 'Resend',
   inviteExpired: 'Expired',
   inviteResendError: "Couldn't resend the invite.",
+  projectSettings: 'Settings',
+  projectLeave: 'Leave project',
+  projectLeaveConfirm: 'Give up your role on this project?',
+  projectLeft: 'You left the project.',
+  projectLeaveError: "Couldn't leave the project.",
+  projectViewAll: 'View all ({count:number})',
+  projectNoneYet: 'You have no projects yet.',
   registerCheckEmail:
     'Check your email. We sent a link to {email}, open it to activate your account. If it expires, request a new one from the login page.',
   getAlertsError: 'Error getting alerts',

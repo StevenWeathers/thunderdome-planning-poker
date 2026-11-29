@@ -73,25 +73,39 @@ func (s *Service) IsUserProjectMember(ctx context.Context, userID, projectID str
 	return false, "", nil
 }
 
-// GetUserProjects retrieves a paginated list of the projects the user was added to
+// GetUserProjects retrieves a paginated list of every project the user can open, however they have access
 func (s *Service) GetUserProjects(ctx context.Context, userID string, limit int, offset int) ([]*thunderdome.UserProject, int, error) {
 	projects := make([]*thunderdome.UserProject, 0)
 	var count int
 
-	if err := s.DB.QueryRowContext(ctx,
-		`SELECT COUNT(*) FROM thunderdome.project_user WHERE user_id = $1`, userID,
-	).Scan(&count); err != nil {
+	// narrow to the projects near the user before applying the access rules to each
+	from := `FROM thunderdome.project
+		WHERE project.id IN (
+			SELECT pu.project_id FROM thunderdome.project_user pu WHERE pu.user_id = $1
+			UNION SELECT pt.project_id FROM thunderdome.project_team pt
+				JOIN thunderdome.team_user tu ON tu.team_id = pt.team_id AND tu.user_id = $1
+			UNION SELECT p.id FROM thunderdome.project p
+				WHERE p.team_id IN (SELECT team_id FROM thunderdome.team_user WHERE user_id = $1)
+					OR p.department_id IN (SELECT department_id FROM thunderdome.department_user WHERE user_id = $1)
+					OR p.organization_id IN (SELECT organization_id FROM thunderdome.organization_user WHERE user_id = $1)
+					OR p.department_id IN (SELECT od.id FROM thunderdome.organization_department od
+						JOIN thunderdome.organization_user ou
+							ON ou.organization_id = od.organization_id AND ou.user_id = $1)
+					OR p.team_id IN (SELECT t.id FROM thunderdome.team t
+						LEFT JOIN thunderdome.organization_department od ON od.id = t.department_id
+						WHERE t.department_id IN (SELECT department_id FROM thunderdome.department_user WHERE user_id = $1)
+							OR COALESCE(t.organization_id, od.organization_id)
+								IN (SELECT organization_id FROM thunderdome.organization_user WHERE user_id = $1))
+		) AND ` + visibleTo("$1")
+
+	if err := s.DB.QueryRowContext(ctx, `SELECT COUNT(*) `+from, userID).Scan(&count); err != nil {
 		return nil, 0, fmt.Errorf("count user projects error: %w", err)
 	}
 
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT p.id, p.project_key, p.name, COALESCE(p.description, ''), p.organization_id, p.department_id,
-			p.team_id, p.created_at, p.updated_at, p.is_public, pu.role
-		FROM thunderdome.project_user pu
-		JOIN thunderdome.project p ON p.id = pu.project_id
-		WHERE pu.user_id = $1
-		ORDER BY p.name, p.id
-		LIMIT $2 OFFSET $3`,
+		`SELECT `+projectColumns+`, COALESCE((SELECT pu.role FROM thunderdome.project_user pu
+			WHERE pu.project_id = project.id AND pu.user_id = $1), '')
+		`+from+` ORDER BY project.name, project.id LIMIT $2 OFFSET $3`,
 		userID, limit, offset,
 	)
 	if err != nil {

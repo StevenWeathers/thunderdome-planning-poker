@@ -56,9 +56,13 @@ type Project struct {
 	DepartmentID   *string `json:"departmentId" db:"department_id"`
 	TeamID         *string `json:"teamId" db:"team_id"`
 	// IsPublic opens an organization or department project to everyone in it
-	IsPublic  bool      `json:"isPublic" db:"is_public"`
-	CreatedAt time.Time `json:"createdAt" db:"created_at"`
-	UpdatedAt time.Time `json:"updatedAt" db:"updated_at"`
+	IsPublic bool `json:"isPublic" db:"is_public"`
+	// The owner names are only filled in the listing of all projects
+	OwnerName             string    `json:"ownerName,omitempty"`
+	OwnerOrganizationID   *string   `json:"ownerOrganizationId,omitempty"`
+	OwnerOrganizationName string    `json:"ownerOrganizationName,omitempty"`
+	CreatedAt             time.Time `json:"createdAt" db:"created_at"`
+	UpdatedAt             time.Time `json:"updatedAt" db:"updated_at"`
 }
 
 // ProjectScope is the team, department and organization a project belongs to, including the parents of its owner.
@@ -69,7 +73,8 @@ type ProjectScope struct {
 	OrganizationID string
 }
 
-// UserProject is a project the user was added to, with their role in it
+// UserProject is a project the user can open, with the role they were given directly, empty when their access comes
+// another way
 type UserProject struct {
 	Project
 	Role string `json:"role"`
@@ -112,4 +117,23 @@ const (
 type ProjectSession struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
+}
+
+// ProjectOwner is an organization, department or team a project sits under
+type ProjectOwner struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// CanView reports whether the user may open the entity's own pages
+	CanView bool `json:"canView"`
+}
+
+// ProjectContext is where a project sits and what a user may do with it
+type ProjectContext struct {
+	// CanManage reports whether the user may edit and delete the project
+	CanManage bool `json:"canManage"`
+	// IsDirectMember reports whether the user was added to the project, and so can leave it
+	IsDirectMember bool          `json:"isDirectMember"`
+	Organization   *ProjectOwner `json:"organization"`
+	Department     *ProjectOwner `json:"department"`
+	Team           *ProjectOwner `json:"team"`
 }

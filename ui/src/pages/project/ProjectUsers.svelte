@@ -8,6 +8,8 @@
   import UsersList from '../../components/team/UsersList.svelte';
   import InvitesList from '../../components/team/InvitesList.svelte';
   import ProjectTeams from '../../components/project/ProjectTeams.svelte';
+  import HollowButton from '../../components/global/HollowButton.svelte';
+  import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -31,6 +33,26 @@
   let hasTeams = $state(false);
   // reloads the invites after one is sent
   let invitesVersion = $state(0);
+
+  // only someone added to the project themselves has anything to leave
+  let canLeave = $state(false);
+  let showLeave = $state(false);
+
+  function toggleLeave() {
+    showLeave = !showLeave;
+  }
+
+  function leaveProject() {
+    xfetch(`/api/users/${$user.id}/projects/${projectId}`, { method: 'DELETE' })
+      .then(function () {
+        notifications.success($LL.projectLeft());
+        router.route(appRoutes.projects);
+      })
+      .catch(function () {
+        showLeave = false;
+        notifications.danger($LL.projectLeaveError());
+      });
+  }
 
   function getUsers() {
     xfetch(`${projectPrefix}/users?limit=${usersPageLimit}&offset=0`)
@@ -56,6 +78,7 @@
         projectName = result.data.name;
         hasTeams = !result.data.teamId && Boolean(result.data.organizationId || result.data.departmentId);
         isAdmin = result.meta?.role === 'ADMIN' || validateUserIsAdmin($user);
+        canLeave = Boolean(result.meta?.isDirectMember);
         getUsers();
       })
       .catch(function () {
@@ -69,10 +92,25 @@
 </svelte:head>
 
 <ProjectPageLayout activePage="users" {projectId}>
-  <h1 class="mb-6 text-3xl font-semibold font-rajdhani dark:text-white">
-    {$LL.project()}
-    {projectName}
-  </h1>
+  <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <h1 class="text-3xl font-semibold font-rajdhani dark:text-white break-words">
+      {$LL.project()}
+      {projectName}
+    </h1>
+    {#if canLeave}
+      <HollowButton color="red" onClick={toggleLeave} testid="project-leave">{$LL.projectLeave()}</HollowButton>
+    {/if}
+  </div>
+
+  {#if showLeave}
+    <DeleteConfirmation
+      toggleDelete={toggleLeave}
+      handleDelete={leaveProject}
+      permanent={false}
+      confirmText={$LL.projectLeaveConfirm()}
+      confirmBtnText={$LL.projectLeave()}
+    />
+  {/if}
 
   {#if hasTeams}
     <ProjectTeams {xfetch} {notifications} {projectPrefix} {isAdmin} />

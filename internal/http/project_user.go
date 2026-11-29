@@ -47,6 +47,58 @@ func (s *Service) userInProjectOwner(ctx context.Context, scope *thunderdome.Pro
 	return err == nil && roles.TeamRole != nil
 }
 
+// notifyAddedToProject emails someone who was added without an invite. The user is already added, so a failure is
+// only logged.
+func (s *Service) notifyAddedToProject(ctx context.Context, projectID string, userID string) {
+	if sessionUserID, _ := ctx.Value(contextKeyUserID).(string); sessionUserID == userID {
+		return
+	}
+
+	user, err := s.UserDataSvc.GetUserByID(ctx, userID)
+	if err == nil && user.Email == "" {
+		return
+	}
+	var project *thunderdome.Project
+	if err == nil {
+		project, err = s.ProjectDataSvc.GetProjectByID(ctx, projectID)
+	}
+	if err == nil && project != nil {
+		err = s.Email.SendProjectAdded(project.Name, user.Email, projectID)
+	}
+	if err != nil {
+		s.Logger.Ctx(ctx).Error("notify added to project error", zap.Error(err),
+			zap.String("project_id", projectID), zap.String("entity_user_id", userID))
+	}
+}
+
+// handleLeaveProject removes the user from a project they were added to
+//
+//	@Summary		Leave Project
+//	@Description	give up the role the user was given directly on a project
+//	@Tags			project
+//	@Produce		json
+//	@Param			userId		path		string	true	"the user ID"
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/users/{userId}/projects/{projectId} [delete]
+func (s *Service) handleLeaveProject() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "userId", "projectId")
+		if !ok {
+			return
+		}
+
+		if err := s.ProjectDataSvc.ProjectRemoveUser(r.Context(), ids[1], ids[0]); err != nil {
+			s.projectFailure(w, r, "leave project", err, zap.String("project_id", ids[1]))
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
 // handleGetProjectUsers gets the direct members of a project
 //
 //	@Summary		Get Project Users
@@ -120,6 +172,7 @@ func (s *Service) handleProjectAddUser() http.HandlerFunc {
 			s.projectFailure(w, r, "add project user", err, zap.String("project_id", projectID))
 			return
 		}
+		s.notifyAddedToProject(ctx, projectID, body.UserID)
 
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
@@ -258,6 +311,7 @@ func (s *Service) handleProjectInviteUser() http.HandlerFunc {
 				fail(err)
 				return
 			}
+			s.notifyAddedToProject(ctx, projectID, user.ID)
 			s.Success(w, r, http.StatusOK, nil, userAddMeta{Invited: false, Added: true})
 			return
 		}
@@ -333,6 +387,7 @@ func (s *Service) handleResendProjectUserInvite() http.HandlerFunc {
 				fail(err)
 				return
 			}
+			s.notifyAddedToProject(ctx, projectID, user.ID)
 			s.Success(w, r, http.StatusOK, nil, userAddMeta{Invited: false, Added: true})
 			return
 		}
@@ -492,10 +547,10 @@ func (s *Service) handleRejectUserProjectInvite() http.HandlerFunc {
 	}
 }
 
-// handleGetUserProjects gets the projects the user was added to
+// handleGetUserProjects gets every project the user can open
 //
 //	@Summary		Get User Projects
-//	@Description	get the projects the user was added to
+//	@Description	get every project the user can open
 //	@Tags			project
 //	@Produce		json
 //	@Param			userId	path		string	true	"the user ID"
