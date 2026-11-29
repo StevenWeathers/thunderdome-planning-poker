@@ -5,8 +5,13 @@
   import FeatureSection from '../../components/landing/FeatureSection.svelte';
   import BenefitsSection from '../../components/landing/BenefitsSection.svelte';
   import FinalCTA from '../../components/landing/FinalCTA.svelte';
+  import { AppConfig } from '../../config';
+  import LL from '../../i18n/i18n-svelte';
 
   onMount(() => window.scrollTo(0, 0));
+
+  // self-hosted instances without subscriptions include everything
+  const planNote = AppConfig.SubscriptionsEnabled ? ' (Team and Organization plans)' : '';
 
   const heroData = {
     title: `Turn Retrospectives into Real Progress with <span class="bg-clip-text text-transparent bg-gradient-to-r from-yellow-thunder to-orange-500">Thunderdome</span>`,
@@ -44,7 +49,7 @@
         'Move beyond boring retrospectives. Use proven formats that spark meaningful discussions and fresh perspectives.',
       features: [
         '<strong>Battle-tested templates:</strong> Start/Stop/Continue, 4Ls, Mad/Sad/Glad, and more',
-        "<strong>Create custom templates:</strong> Design and save your own retrospective formats tailored to your team's needs",
+        `<strong>Create custom templates:</strong> Design and save your own retrospective formats tailored to your team's needs${planNote}`,
         '<strong>Mix it up easily:</strong> Switch formats to keep retrospectives energizing and insightful',
         "<strong>Flexible structure:</strong> Adapt any template to your team's unique challenges and wins",
       ],
@@ -72,7 +77,7 @@
         'Turn insights into action with accountability that actually works. No more forgotten commitments or repeated discussions.',
       features: [
         '<strong>Seamless action creation:</strong> Convert discussion points into trackable commitments instantly',
-        '<strong>Cross-sprint visibility:</strong> See progress on improvements from previous retrospectives',
+        `<strong>Cross-sprint visibility:</strong> Review open action items from previous retrospectives${planNote}`,
       ],
       imageDark: '/img/previews/action_items.png',
       imageLight: '/img/previews/action_items_light.png',
@@ -83,7 +88,7 @@
   const benefitsData = {
     title: "Transform Your Team's Continuous Improvement",
     description:
-      'Agile teams using Thunderdome retrospectives report stronger team bonds, faster problem-solving, and measurable process improvements.',
+      'Build stronger team bonds, solve problems sooner, and make process improvements you can follow up on.',
     benefits: [
       {
         title: 'Psychological Safety',
@@ -108,6 +113,10 @@
     secondaryCta: 'Sign In to Continue',
   };
 </script>
+
+<svelte:head>
+  <title>Retrospectives | {$LL.appName()}</title>
+</svelte:head>
 
 <HeroSection {...heroData} />
 

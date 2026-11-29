@@ -5,8 +5,13 @@
   import FeatureSection from '../../components/landing/FeatureSection.svelte';
   import BenefitsSection from '../../components/landing/BenefitsSection.svelte';
   import FinalCTA from '../../components/landing/FinalCTA.svelte';
+  import { AppConfig } from '../../config';
+  import LL from '../../i18n/i18n-svelte';
 
   onMount(() => window.scrollTo(0, 0));
+
+  // self-hosted instances without subscriptions include everything
+  const planNote = AppConfig.SubscriptionsEnabled ? ' (Team and Organization plans)' : '';
 
   const heroData = {
     title: `Turn Estimation Chaos into Team Consensus with <span class="bg-clip-text text-transparent bg-gradient-to-r from-yellow-thunder to-orange-500">Thunderdome</span> Planning Poker`,
@@ -44,8 +49,8 @@
         "Stop forcing your team into estimation scales that don't fit. Use proven scales or create your own that reflect how your team actually thinks about work.",
       features: [
         '<strong>Classic scales ready to go:</strong> Fibonacci, T-shirt sizes, and other proven estimation approaches',
-        "<strong>Build custom scales:</strong> Create estimation ranges that match your team's workflow and complexity levels",
-        '<strong>Special situation cards:</strong> Handle unknowns with "?" cards or infinite complexity with "∞" options',
+        `<strong>Build custom scales:</strong> Create estimation ranges that match your team's workflow and complexity levels${planNote}`,
+        '<strong>Special situation cards:</strong> Handle unknowns with "?" cards, or call for a break with "☕️" in the default scale',
         '<strong>Switch scales easily:</strong> Use different approaches for different project types or team preferences',
       ],
       imageDark: '/img/previews/estimation_scales_20250812_dark.png',
@@ -76,7 +81,7 @@
       ],
       imageDark: '/img/previews/async_poker_20261128_dark.png',
       imageLight: '/img/previews/async_poker_20261128_light.png',
-      imageAlt: 'Asynchronous planning poker results showing which stories need discussion',
+      imageAlt: 'Asynchronous poker planning results showing which stories need discussion',
     },
     {
       title: 'Unbiased Estimation Made Easy',
@@ -96,7 +101,7 @@
   const benefitsData = {
     title: 'Build Accurate Story Points Your Team Can Trust',
     description:
-      'Teams using Thunderdome Planning Poker report more consistent story pointing, better velocity tracking, and improved sprint planning confidence.',
+      'Aim for more consistent story pointing, better velocity tracking, and more confident sprint planning.',
     benefits: [
       {
         title: 'Story Point Accuracy',
@@ -121,6 +126,10 @@
     secondaryCta: 'Sign In to Continue',
   };
 </script>
+
+<svelte:head>
+  <title>Poker Planning | {$LL.appName()}</title>
+</svelte:head>
 
 <HeroSection {...heroData} />
 

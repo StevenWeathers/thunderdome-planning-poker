@@ -5,6 +5,7 @@
   import FeatureSection from '../../components/landing/FeatureSection.svelte';
   import BenefitsSection from '../../components/landing/BenefitsSection.svelte';
   import FinalCTA from '../../components/landing/FinalCTA.svelte';
+  import LL from '../../i18n/i18n-svelte';
 
   onMount(() => window.scrollTo(0, 0));
 
@@ -44,8 +45,8 @@
         "Skip the endless spreadsheets. Create story maps that actually show how your product flows from the user's perspective.",
       features: [
         '<strong>Intuitive drag-and-drop:</strong> Reorganize stories as easily as moving sticky notes',
-        "<strong>Smart organization:</strong> Custom swimlanes that adapt to your team's workflow",
-        '<strong>Visual clarity:</strong> Color-coding and tags that make complex backlogs instantly understandable',
+        "<strong>Smart organization:</strong> Goals, columns and personas that adapt to your team's workflow",
+        '<strong>Visual clarity:</strong> Color-coded stories and legends that make complex backlogs easier to understand',
       ],
       imageDark: '/img/previews/storyboard_20250812_dark.png',
       imageLight: '/img/previews/storyboard_20250812_light.png',
@@ -79,9 +80,9 @@
   ];
 
   const benefitsData = {
-    title: "Join Teams Who've Transformed Their Product Development",
+    title: 'Transform Your Product Development',
     description:
-      'From startups to enterprise teams, product managers are using Thunderdome to turn chaotic backlogs into clear roadmaps that drive real results.',
+      'Turn chaotic backlogs into clear roadmaps, whether you work in a startup or an enterprise team.',
     benefits: [
       {
         title: 'User Journey Clarity',
@@ -106,6 +107,10 @@
     secondaryCta: 'Sign In to Continue',
   };
 </script>
+
+<svelte:head>
+  <title>Story Mapping | {$LL.appName()}</title>
+</svelte:head>
 
 <HeroSection {...heroData} />
 
