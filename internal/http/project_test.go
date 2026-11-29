@@ -404,3 +404,56 @@ func TestHandleGetLinkableProjectSessions(t *testing.T) {
 	assert.Equal(t, `retro `+testUserID+` "spr" 20 40`, projects.query)
 	assert.Contains(t, rec.Body.String(), `"count":41`)
 }
+
+func (p *projectStub) ProjectRenewUserInvite(context.Context, string, string) (thunderdome.ProjectUserInvite, error) {
+	return p.invite, p.err
+}
+
+type projectResendEmailStub struct {
+	EmailService
+	sent *[]string
+}
+
+func (e projectResendEmailStub) SendProjectInvite(_ string, email string, _ string) error {
+	*e.sent = append(*e.sent, email)
+	return nil
+}
+
+func TestHandleResendProjectUserInvite(t *testing.T) {
+	const email = "person@thunderdome.dev"
+
+	tests := []struct {
+		name       string
+		err        error
+		orgMember  bool
+		wantStatus int
+		wantSent   []string
+		wantAdded  []string
+	}{
+		{"emails an outsider again", nil, false, http.StatusOK, []string{email}, nil},
+		{"adds someone who has joined the organization", nil, true, http.StatusOK, nil, []string{testUserID + " MEMBER"}},
+		{"unknown invite", thunderdome.ErrProjectInviteNotFound, false, http.StatusNotFound, nil, nil},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var sent []string
+			projects := &projectStub{
+				err:    tt.err,
+				scope:  thunderdome.ProjectScope{OrganizationID: testEntityID},
+				invite: thunderdome.ProjectUserInvite{InviteID: testEntityID, Email: email, Role: "MEMBER"},
+			}
+			s := projectService(projects)
+			s.UserDataSvc = projectUserStub{email: email}
+			s.OrganizationDataSvc = projectOrgStub{member: tt.orgMember}
+			s.Email = projectResendEmailStub{sent: &sent}
+
+			rec := serveProject(s.handleResendProjectUserInvite(), http.MethodPost, "", "REGISTERED", "ADMIN",
+				map[string]string{"projectId": testProjectID, "inviteId": testEntityID})
+
+			assert.Equal(t, tt.wantStatus, rec.Code)
+			assert.Equal(t, tt.wantSent, sent)
+			assert.Equal(t, tt.wantAdded, projects.added)
+		})
+	}
+}

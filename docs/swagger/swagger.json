@@ -11661,7 +11661,7 @@
         },
         "/projects/{projectId}/invites": {
             "get": {
-                "description": "get the project's pending invites",
+                "description": "get the project's pending invites and those that expired in the last 30 days",
                 "produces": [
                     "application/json"
                 ],
@@ -11784,6 +11784,53 @@
                 "responses": {
                     "200": {
                         "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/invites/{inviteId}/resend": {
+            "post": {
+                "description": "give an invite, expired or not, another 24 hours and email it again. Someone who has since joined the\nproject's organization or team is added right away instead.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Resend Project Invite",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the invite ID",
+                        "name": "inviteId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -25428,6 +25475,10 @@
                 },
                 "expire_date": {
                     "type": "string"
+                },
+                "expired": {
+                    "description": "Expired invites can no longer be accepted until a project admin resends them",
+                    "type": "boolean"
                 },
                 "invite_id": {
                     "type": "string"

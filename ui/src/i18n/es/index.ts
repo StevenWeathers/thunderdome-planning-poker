@@ -235,6 +235,9 @@ const es: Translation = {
   projectScopeGlobal: 'Global',
   subscribeBannerNew: 'Nuevo:',
   subscribeBannerAction: 'Suscríbete ahora',
+  inviteResend: 'Reenviar',
+  inviteExpired: 'Caducada',
+  inviteResendError: 'No se pudo reenviar la invitación.',
   registerCheckEmail:
     'Revisa tu correo. Hemos enviado un enlace a {email}, ábrelo para activar tu cuenta. Si caduca, solicita uno nuevo en la página de acceso.',
   getAlertsError: 'Error al recibir alertas',

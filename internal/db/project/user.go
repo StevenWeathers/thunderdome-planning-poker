@@ -197,6 +197,14 @@ func (s *Service) ProjectRemoveUser(ctx context.Context, projectID string, userI
 func (s *Service) ProjectInviteUser(ctx context.Context, projectID string, email string, role string) (string, error) {
 	var inviteID string
 
+	// a new invite replaces any earlier one, expired or not
+	if _, err := s.DB.ExecContext(ctx,
+		`DELETE FROM thunderdome.project_user_invite WHERE project_id = $1 AND LOWER(email) = LOWER($2)`,
+		projectID, email,
+	); err != nil {
+		return "", fmt.Errorf("replace project invite error: %w", err)
+	}
+
 	if err := s.DB.QueryRowContext(ctx,
 		`INSERT INTO thunderdome.project_user_invite (project_id, email, role) VALUES ($1, $2, $3) RETURNING invite_id`,
 		projectID, email, role,
@@ -207,15 +215,16 @@ func (s *Service) ProjectInviteUser(ctx context.Context, projectID string, email
 	return inviteID, nil
 }
 
-// listInvites returns the unexpired project invites matching the condition
+// listInvites returns the project invites matching the condition
 func (s *Service) listInvites(ctx context.Context, where string, arg string) ([]thunderdome.ProjectUserInvite, error) {
 	invites := make([]thunderdome.ProjectUserInvite, 0)
 
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT i.invite_id, i.project_id, p.name, i.email, i.role, i.created_date, i.expire_date
+		`SELECT i.invite_id, i.project_id, p.name, i.email, i.role, i.created_date, i.expire_date,
+			i.expire_date <= CURRENT_TIMESTAMP
 		FROM thunderdome.project_user_invite i
 		JOIN thunderdome.project p ON p.id = i.project_id
-		WHERE i.expire_date > CURRENT_TIMESTAMP AND `+where+`
+		WHERE `+where+`
 		ORDER BY i.created_date DESC`,
 		arg,
 	)
@@ -228,6 +237,7 @@ func (s *Service) listInvites(ctx context.Context, where string, arg string) ([]
 		var i thunderdome.ProjectUserInvite
 		if err := rows.Scan(
 			&i.InviteID, &i.ProjectID, &i.ProjectName, &i.Email, &i.Role, &i.CreatedDate, &i.ExpireDate,
+			&i.Expired,
 		); err != nil {
 			return nil, fmt.Errorf("scan project invite error: %w", err)
 		}
@@ -240,19 +250,19 @@ func (s *Service) listInvites(ctx context.Context, where string, arg string) ([]
 	return invites, nil
 }
 
-// ProjectGetUserInvites gets the project's pending invites
+// ProjectGetUserInvites gets the project's invites, including those that expired in the last 30 days
 func (s *Service) ProjectGetUserInvites(ctx context.Context, projectID string) ([]thunderdome.ProjectUserInvite, error) {
-	return s.listInvites(ctx, "i.project_id = $1", projectID)
+	return s.listInvites(ctx, "i.project_id = $1 AND i.expire_date > NOW() - INTERVAL '30 days'", projectID)
 }
 
 // ProjectGetUserPendingInvites gets the pending project invites sent to an email address
 func (s *Service) ProjectGetUserPendingInvites(ctx context.Context, email string) ([]thunderdome.ProjectUserInvite, error) {
-	return s.listInvites(ctx, "LOWER(i.email) = LOWER($1)", email)
+	return s.listInvites(ctx, "i.expire_date > CURRENT_TIMESTAMP AND LOWER(i.email) = LOWER($1)", email)
 }
 
 // ProjectUserGetInviteByID gets an unexpired project invite
 func (s *Service) ProjectUserGetInviteByID(ctx context.Context, inviteID string) (thunderdome.ProjectUserInvite, error) {
-	invites, err := s.listInvites(ctx, "i.invite_id = $1", inviteID)
+	invites, err := s.listInvites(ctx, "i.expire_date > CURRENT_TIMESTAMP AND i.invite_id = $1", inviteID)
 	if err != nil {
 		return thunderdome.ProjectUserInvite{}, err
 	}
@@ -273,4 +283,25 @@ func (s *Service) ProjectDeleteUserInvite(ctx context.Context, projectID string,
 	}
 
 	return nil
+}
+
+// ProjectRenewUserInvite gives a project's invite, expired or not, another 24 hours and returns it
+func (s *Service) ProjectRenewUserInvite(ctx context.Context, projectID string, inviteID string) (thunderdome.ProjectUserInvite, error) {
+	var i thunderdome.ProjectUserInvite
+
+	err := s.DB.QueryRowContext(ctx,
+		`UPDATE thunderdome.project_user_invite i SET expire_date = NOW() + INTERVAL '24 hours'
+		FROM thunderdome.project p
+		WHERE p.id = i.project_id AND i.project_id = $1 AND i.invite_id = $2
+		RETURNING i.invite_id, i.project_id, p.name, i.email, i.role, i.created_date, i.expire_date`,
+		projectID, inviteID,
+	).Scan(&i.InviteID, &i.ProjectID, &i.ProjectName, &i.Email, &i.Role, &i.CreatedDate, &i.ExpireDate)
+	if errors.Is(err, sql.ErrNoRows) {
+		return i, thunderdome.ErrProjectInviteNotFound
+	}
+	if err != nil {
+		return i, fmt.Errorf("renew project invite error: %w", err)
+	}
+
+	return i, nil
 }

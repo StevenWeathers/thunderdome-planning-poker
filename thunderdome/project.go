@@ -20,6 +20,8 @@ var (
 	ErrProjectTeamNotFound = errors.New("PROJECT_TEAM_NOT_FOUND")
 	// ErrProjectTeamNotEligible is returned when the team isn't part of the project's organization or department
 	ErrProjectTeamNotEligible = errors.New("PROJECT_TEAM_NOT_ELIGIBLE")
+	// ErrProjectInviteNotFound is returned when the project has no such invite
+	ErrProjectInviteNotFound = errors.New("PROJECT_INVITE_NOT_FOUND")
 )
 
 // ProjectTeam is a team that takes part, or could take part, in an organization or department project
@@ -93,6 +95,8 @@ type ProjectUserInvite struct {
 	Role        string    `json:"role"`
 	CreatedDate time.Time `json:"created_date"`
 	ExpireDate  time.Time `json:"expire_date"`
+	// Expired invites can no longer be accepted until a project admin resends them
+	Expired bool `json:"expired"`
 }
 
 // ProjectSessionKind is a kind of session that can be linked to a project

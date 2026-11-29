@@ -235,6 +235,9 @@ const pt: Translation = {
   projectScopeGlobal: 'Global',
   subscribeBannerNew: 'Novo:',
   subscribeBannerAction: 'Assine agora',
+  inviteResend: 'Reenviar',
+  inviteExpired: 'Expirado',
+  inviteResendError: 'Não foi possível reenviar o convite.',
   registerCheckEmail:
     'Verifique o seu e-mail. Enviámos um link para {email}, abra-o para ativar a sua conta. Se expirar, solicite um novo na página de acesso.',
   getAlertsError: 'Erro ao obter alertas',

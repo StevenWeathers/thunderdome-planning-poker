@@ -236,6 +236,9 @@ const it: Translation = {
   projectScopeGlobal: 'Globale',
   subscribeBannerNew: 'Novità:',
   subscribeBannerAction: 'Abbonati ora',
+  inviteResend: 'Invia di nuovo',
+  inviteExpired: 'Scaduto',
+  inviteResendError: "Impossibile inviare di nuovo l'invito.",
   registerCheckEmail:
     'Controlla la tua email. Abbiamo inviato un link a {email}, aprilo per attivare il tuo account. Se scade, richiedine uno nuovo dalla pagina di accesso.',
   getAlertsError: 'Errore durante il recupero degli avvisi',

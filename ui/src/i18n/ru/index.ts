@@ -234,6 +234,9 @@ const ru: Translation = {
   projectScopeGlobal: 'Глобальный',
   subscribeBannerNew: 'Новое:',
   subscribeBannerAction: 'Оформить подписку',
+  inviteResend: 'Отправить повторно',
+  inviteExpired: 'Истекло',
+  inviteResendError: 'Не удалось повторно отправить приглашение.',
   registerCheckEmail:
     'Проверьте почту. Мы отправили ссылку на {email}, откройте её, чтобы активировать учётную запись. Если она устареет, запросите новую на странице входа.',
   getAlertsError: 'Error getting alerts',

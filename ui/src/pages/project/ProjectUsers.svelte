@@ -81,7 +81,7 @@
   {#if isAdmin}
     <div class="w-full mb-6 lg:mb-8">
       {#key invitesVersion}
-        <InvitesList {xfetch} {router} {notifications} pageType="project" teamPrefix={projectPrefix} />
+        <InvitesList {xfetch} {router} {notifications} {getUsers} pageType="project" teamPrefix={projectPrefix} />
       {/key}
     </div>
   {/if}

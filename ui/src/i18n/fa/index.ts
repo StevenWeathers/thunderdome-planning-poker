@@ -235,6 +235,9 @@ const fa: Translation = {
   projectScopeGlobal: 'سراسری',
   subscribeBannerNew: 'جدید:',
   subscribeBannerAction: 'اکنون مشترک شوید',
+  inviteResend: 'ارسال مجدد',
+  inviteExpired: 'منقضی‌شده',
+  inviteResendError: 'ارسال مجدد دعوت‌نامه ممکن نشد.',
   registerCheckEmail:
     'ایمیل خود را بررسی کنید. پیوندی به {email} فرستادیم، برای فعال‌سازی حساب آن را باز کنید. اگر منقضی شد، از صفحه ورود پیوند جدیدی درخواست کنید.',
   getAlertsError: 'خطا در دریافت هشدارها',

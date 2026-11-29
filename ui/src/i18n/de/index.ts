@@ -235,6 +235,9 @@ const de: Translation = {
   projectScopeGlobal: 'Global',
   subscribeBannerNew: 'Neu:',
   subscribeBannerAction: 'Jetzt abonnieren',
+  inviteResend: 'Erneut senden',
+  inviteExpired: 'Abgelaufen',
+  inviteResendError: 'Die Einladung konnte nicht erneut gesendet werden.',
   registerCheckEmail:
     'Prüfe deine E-Mails. Wir haben einen Link an {email} gesendet, öffne ihn, um dein Konto zu aktivieren. Falls er abläuft, fordere auf der Anmeldeseite einen neuen an.',
   getAlertsError: 'Fehler beim Abrufen der Benachrichtigungen',

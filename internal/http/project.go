@@ -76,6 +76,8 @@ func (s *Service) projectFailure(w http.ResponseWriter, r *http.Request, action 
 		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrProjectTeamNotFound.Error()))
 	case errors.Is(err, thunderdome.ErrProjectTeamNotEligible):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrProjectTeamNotEligible.Error()))
+	case errors.Is(err, thunderdome.ErrProjectInviteNotFound):
+		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrProjectInviteNotFound.Error()))
 	case errors.Is(err, thunderdome.ErrProjectKeyExists):
 		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrProjectKeyExists.Error()))
 	default:

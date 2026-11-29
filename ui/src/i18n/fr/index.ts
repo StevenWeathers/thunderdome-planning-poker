@@ -236,6 +236,9 @@ const fr: Translation = {
   projectScopeGlobal: 'Global',
   subscribeBannerNew: 'Nouveau :',
   subscribeBannerAction: "S'abonner maintenant",
+  inviteResend: 'Renvoyer',
+  inviteExpired: 'Expirée',
+  inviteResendError: "Impossible de renvoyer l'invitation.",
   registerCheckEmail:
     'Consultez vos e-mails. Nous avons envoyé un lien à {email}, ouvrez-le pour activer votre compte. S’il expire, demandez-en un nouveau depuis la page de connexion.',
   getAlertsError: 'Erreur lors de la récupération des alertes',

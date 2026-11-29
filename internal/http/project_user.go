@@ -189,7 +189,7 @@ func (s *Service) handleProjectRemoveUser() http.HandlerFunc {
 // handleGetProjectUserInvites gets a project's pending invites
 //
 //	@Summary		Get Project Invites
-//	@Description	get the project's pending invites
+//	@Description	get the project's pending invites and those that expired in the last 30 days
 //	@Tags			project
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
@@ -276,6 +276,68 @@ func (s *Service) handleProjectInviteUser() http.HandlerFunc {
 			return
 		}
 		if err := s.Email.SendProjectInvite(project.Name, email, inviteID); err != nil {
+			fail(err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, userAddMeta{Invited: true, Added: false})
+	}
+}
+
+// handleResendProjectUserInvite renews a project invite and emails it again
+//
+//	@Summary		Resend Project Invite
+//	@Description	give an invite, expired or not, another 24 hours and email it again. Someone who has since joined the
+//	@Description	project's organization or team is added right away instead.
+//	@Tags			project
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			inviteId	path		string	true	"the invite ID"
+//	@Success		200			object		standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/invites/{inviteId}/resend [post]
+func (s *Service) handleResendProjectUserInvite() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+		ids, ok := s.pathIDs(w, r, "projectId", "inviteId")
+		if !ok {
+			return
+		}
+		scope, projectID, ok := s.projectScope(w, r)
+		if !ok {
+			return
+		}
+		fail := func(err error) {
+			s.projectFailure(w, r, "resend project invite", err, zap.String("project_id", projectID),
+				zap.String("invite_id", ids[1]))
+		}
+
+		invite, err := s.ProjectDataSvc.ProjectRenewUserInvite(ctx, projectID, ids[1])
+		if err != nil {
+			fail(err)
+			return
+		}
+
+		user, userErr := s.UserDataSvc.GetUserByEmail(ctx, invite.Email)
+		if userErr != nil && !errors.Is(userErr, sql.ErrNoRows) {
+			fail(userErr)
+			return
+		}
+		if userErr == nil && s.userInProjectOwner(ctx, scope, user.ID) {
+			err := s.ProjectDataSvc.ProjectAddUser(ctx, projectID, user.ID, invite.Role)
+			if err == nil {
+				err = s.ProjectDataSvc.ProjectDeleteUserInvite(ctx, projectID, invite.InviteID)
+			}
+			if err != nil {
+				fail(err)
+				return
+			}
+			s.Success(w, r, http.StatusOK, nil, userAddMeta{Invited: false, Added: true})
+			return
+		}
+
+		if err := s.Email.SendProjectInvite(invite.ProjectName, invite.Email, invite.InviteID); err != nil {
 			fail(err)
 			return
 		}

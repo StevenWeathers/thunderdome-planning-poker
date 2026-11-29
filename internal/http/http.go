@@ -720,6 +720,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/invites", projectAdmin(a.handleGetProjectUserInvites()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/invites", projectAdmin(a.handleProjectInviteUser()))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/invites/{inviteId}", projectAdmin(a.handleDeleteProjectUserInvite()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/invites/{inviteId}/resend", projectAdmin(a.handleResendProjectUserInvite()))
 		router.Handle("GET "+prefix+"/api/auth/invite/project/{inviteId}", a.handleGetProjectInviteByID())
 		router.Handle("GET "+prefix+"/api/users/{userId}/projects", a.userOnly(a.entityUserOnly(a.handleGetUserProjects())))
 		router.Handle("POST "+prefix+"/api/users/{userId}/invite/project/{inviteId}", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleUserProjectInvite()))))

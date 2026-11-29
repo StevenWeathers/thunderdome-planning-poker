@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/pressly/goose/v3"
 	"github.com/stretchr/testify/assert"
@@ -225,6 +226,44 @@ func TestProjectData(t *testing.T) {
 		assert.NotContains(t, ids(f.soloProject), orgUser)
 		require.NoError(t, projects.ProjectAddUser(ctx, f.teamProject, orgUser, "MEMBER"))
 		assert.NotContains(t, ids(f.teamProject), orgUser)
+	})
+
+	t.Run("expired invites can be seen and renewed", func(t *testing.T) {
+		email := "late@thunderdome.dev"
+		first, err := projects.ProjectInviteUser(ctx, f.orgProject, email, "MEMBER")
+		require.NoError(t, err)
+		inviteID, err := projects.ProjectInviteUser(ctx, f.orgProject, strings.ToUpper(email), "MEMBER")
+		require.NoError(t, err)
+		assert.NotEqual(t, first, inviteID)
+		exec(`UPDATE thunderdome.project_user_invite SET expire_date = NOW() - INTERVAL '1 day'`)
+
+		// creating another invite must not prune it
+		other, err := projects.ProjectInviteUser(ctx, f.orgProject, "other@thunderdome.dev", "MEMBER")
+		require.NoError(t, err)
+
+		list, err := projects.ProjectGetUserInvites(ctx, f.orgProject)
+		require.NoError(t, err)
+		expired := map[string]bool{}
+		for _, invite := range list {
+			expired[invite.InviteID] = invite.Expired
+		}
+		assert.Equal(t, map[string]bool{inviteID: true, other: false}, expired)
+
+		pending, err := projects.ProjectGetUserPendingInvites(ctx, email)
+		require.NoError(t, err)
+		assert.Empty(t, pending)
+		_, err = projects.ProjectUserGetInviteByID(ctx, inviteID)
+		assert.Error(t, err)
+
+		_, err = projects.ProjectRenewUserInvite(ctx, f.deptProject, inviteID)
+		assert.ErrorIs(t, err, thunderdome.ErrProjectInviteNotFound)
+		renewed, err := projects.ProjectRenewUserInvite(ctx, f.orgProject, inviteID)
+		require.NoError(t, err)
+		assert.True(t, renewed.ExpireDate.After(time.Now()))
+		_, err = projects.ProjectUserGetInviteByID(ctx, inviteID)
+		assert.NoError(t, err)
+
+		exec(`DELETE FROM thunderdome.project_user_invite`)
 	})
 
 	t.Run("linkable sessions", func(t *testing.T) {

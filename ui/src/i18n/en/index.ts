@@ -235,6 +235,9 @@ const en: BaseTranslation = {
   projectScopeGlobal: 'Global',
   subscribeBannerNew: 'New:',
   subscribeBannerAction: 'Subscribe now',
+  inviteResend: 'Resend',
+  inviteExpired: 'Expired',
+  inviteResendError: "Couldn't resend the invite.",
   registerCheckEmail:
     'Check your email. We sent a link to {email}, open it to activate your account. If it expires, request a new one from the login page.',
   getAlertsError: 'Error getting alerts',
