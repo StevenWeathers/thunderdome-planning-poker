@@ -88,24 +88,24 @@ tasks:
     deps: [ build-ui ]
     cmds:
       - task: build
-      - HTTP_SECURE_PROTOCOL="false" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="localhost" COOKIE_SECURE="false" ./{{.BINARY}} serve --live
+      - FEATURE_PROJECT="true" HTTP_SECURE_PROTOCOL="false" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="localhost" COOKIE_SECURE="false" ./{{.BINARY}} serve --live
 
   dev-go:
     cmds:
       - task: build-go
-      - HTTP_SECURE_PROTOCOL="false" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="localhost" COOKIE_SECURE="false" ./{{.BINARY}} serve --live
+      - FEATURE_PROJECT="true" HTTP_SECURE_PROTOCOL="false" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="localhost" COOKIE_SECURE="false" ./{{.BINARY}} serve --live
 
   dev-secure:
     cmds:
       - task: build
       - caddy start --config build/dev.caddyfile
-      - SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" ./{{.BINARY}}  serve --live
+      - FEATURE_PROJECT="true" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" ./{{.BINARY}}  serve --live
 
   dev-secure-go:
     cmds:
       - task: build-go
       - caddy start --config build/dev.caddyfile
-      - SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" ./{{.BINARY}} serve --live
+      - FEATURE_PROJECT="true" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" ./{{.BINARY}} serve --live
 
   # dev-secure-go with email sent to the compose mail catcher, read it at http://localhost:1080
   dev-secure-go-mail:
@@ -115,7 +115,7 @@ tasks:
       # fails when Caddy is still running from an earlier run, which can be reused
       - cmd: caddy start --config build/dev.caddyfile
         ignore_error: true
-      - SMTP_ENABLED="true" SMTP_HOST="localhost" SMTP_PORT="1025" SMTP_SECURE="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" ./{{.BINARY}} serve --live
+      - FEATURE_PROJECT="true" SMTP_ENABLED="true" SMTP_HOST="localhost" SMTP_PORT="1025" SMTP_SECURE="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" ./{{.BINARY}} serve --live
 
   run:
     cmds:
