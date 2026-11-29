@@ -255,6 +255,8 @@ test.describe("Project pages", { tag: ["@project"] }, () => {
     const guest = await testDatabase.seeder.createUser(
       `PG ${run}`,
       `project-guest-${run}@thunderdome.dev`,
+      "REGISTERED",
+      true,
     );
     const { rows } = await testDatabase.pool.query(
       `INSERT INTO thunderdome.project (project_key, name, organization_id)
@@ -281,7 +283,26 @@ test.describe("Project pages", { tag: ["@project"] }, () => {
     await page.goto(`/invite/project/${invite.rows[0].invite_id}`);
     await page.waitForURL(/\/login\/project\//);
     await new LoginPage(page).login(guest.email, password);
+    await expect(page.getByText("You have been invited to join a project")).toBeVisible();
+
+    // the header lists the invite until it's answered
+    await expect(page.getByTestId("user-notifications-dot")).toBeVisible();
+    await page.getByTestId("user-notifications").click();
+    await expect(page.getByTestId("user-notification")).toContainText(`Invite ${run}`);
+    await expect(page.getByTestId("user-notifications-dot")).toHaveCount(0);
+    await page.getByTestId("user-notification").click();
+
+    // dismissing only hides the notification, the invite can still be accepted
+    await page.getByTestId("user-notifications").click();
+    await page.getByTestId("user-notification-dismiss").click();
+    await expect(page.getByTestId("user-notification")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+
+    await page.getByTestId("invite-accept").click();
     await expect(page.getByText("You have successfully joined the project")).toBeVisible();
+    await page.getByTestId("user-notifications").click();
+    await expect(page.getByTestId("user-notification")).toHaveCount(0);
+    await page.keyboard.press("Escape");
     await page.getByRole("link", { name: "Continue" }).click();
     await expect(projectPage.title).toContainText(`Invite ${run}`);
 

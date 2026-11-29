@@ -479,6 +479,17 @@ definitions:
     - passcode
     - secret
     type: object
+  http.notificationsReadRequestBody:
+    properties:
+      ids:
+        items:
+          type: string
+        maxItems: 100
+        minItems: 1
+        type: array
+    required:
+    - ids
+    type: object
   http.orgTeamResponse:
     properties:
       organization:
@@ -1636,6 +1647,28 @@ definitions:
       user_id:
         type: string
     type: object
+  thunderdome.Notification:
+    properties:
+      createdDate:
+        type: string
+      data:
+        additionalProperties:
+          type: string
+        description: Data holds the details to display, which depend on the type
+        type: object
+      expireDate:
+        type: string
+      id:
+        type: string
+      read:
+        type: boolean
+      referenceId:
+        description: ReferenceID identifies what the notification is about, for invites
+          the invite ID. Not every type has one.
+        type: string
+      type:
+        type: string
+    type: object
   thunderdome.Organization:
     properties:
       createdDate:
@@ -2640,6 +2673,19 @@ definitions:
       userId:
         type: string
       userName:
+        type: string
+    type: object
+  thunderdome.UserInvite:
+    properties:
+      expireDate:
+        type: string
+      inviteId:
+        type: string
+      inviteType:
+        type: string
+      name:
+        type: string
+      role:
         type: string
     type: object
   thunderdome.UserOrganization:
@@ -15632,6 +15678,59 @@ paths:
       summary: Change Email Confirm
       tags:
       - auth
+  /users/{userId}/invite/{inviteType}/{inviteId}:
+    get:
+      description: Gets the details of a pending invite sent to the user
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the invite type
+        enum:
+        - organization
+        - department
+        - team
+        - project
+        in: path
+        name: inviteType
+        required: true
+        type: string
+      - description: the invite ID
+        in: path
+        name: inviteId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.UserInvite'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get User Invite
+      tags:
+      - user
   /users/{userId}/invite/department/{inviteId}:
     delete:
       description: Rejects a department invite for the user
@@ -16077,6 +16176,114 @@ paths:
       summary: Query Jira for Stories by JQL
       tags:
       - jira
+  /users/{userId}/notifications:
+    get:
+      description: Gets the user's newest notifications, such as pending invites
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Notification'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get User Notifications
+      tags:
+      - user
+  /users/{userId}/notifications/{notificationId}:
+    delete:
+      description: Stops listing the notification. What it's about, such as a pending
+        invite, is left as it is.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the notification ID
+        in: path
+        name: notificationId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Dismiss User Notification
+      tags:
+      - user
+  /users/{userId}/notifications/read:
+    put:
+      consumes:
+      - application/json
+      description: Marks the listed notifications as read
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the notification IDs
+        in: body
+        name: notifications
+        required: true
+        schema:
+          $ref: '#/definitions/http.notificationsReadRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Mark User Notifications Read
+      tags:
+      - user
   /users/{userId}/organizations:
     get:
       description: Get list of organizations for the authenticated user

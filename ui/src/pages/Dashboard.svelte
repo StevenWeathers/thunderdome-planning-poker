@@ -10,7 +10,7 @@
   import type { PokerGame as PokerGameType } from '../types/poker';
   import type { Retro, RetroAction } from '../types/retro';
   import type { Storyboard } from '../types/storyboard';
-  import { user } from '../stores';
+  import { user, userNotificationsChanged } from '../stores';
   import { onMount } from 'svelte';
   import ActionComments from '../components/retro/ActionComments.svelte';
   import ActionItemAssignees from '../components/retro/ActionItemAssignees.svelte';
@@ -238,6 +238,7 @@
     try {
       await xfetch(getInviteApiPath(invite), { method: 'DELETE' });
       removePendingInvite(invite);
+      userNotificationsChanged.update(n => n + 1);
       notifications.success($LL.inviteRejected());
     } catch (error) {
       console.error('Error rejecting invite:', error);
@@ -729,7 +730,7 @@
                           color="green"
                           additionalClasses="inline-flex items-center gap-2"
                         >
-                          {$LL.acceptInvite()}
+                          {$LL.reviewInvite()}
                           <ArrowRight class="h-4 w-4 transition-transform group-hover:translate-x-1" />
                         </HollowButton>
                       </div>

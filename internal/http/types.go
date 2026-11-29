@@ -146,6 +146,7 @@ type Service struct {
 	SubscriptionSvc            *subscription.Service
 	ProjectDataSvc             ProjectDataSvc
 	HealthCheckDataSvc         HealthCheckDataSvc
+	NotificationDataSvc        NotificationDataSvc
 }
 
 // standardJsonResponse structure used for all restful APIs response body
@@ -790,6 +791,12 @@ type HealthCheckDataSvc interface {
 	HealthCheckTemplateCreate(ctx context.Context, template *thunderdome.HealthCheckTemplate) error
 	HealthCheckTemplateUpdate(ctx context.Context, template *thunderdome.HealthCheckTemplate) error
 	HealthCheckTemplateDelete(ctx context.Context, organizationID string, teamID string, templateID string) error
+}
+
+type NotificationDataSvc interface {
+	GetUserNotifications(ctx context.Context, userID string, includeInvites bool, includeProjects bool) ([]*thunderdome.Notification, error)
+	MarkNotificationsRead(ctx context.Context, userID string, notificationIDs []string) error
+	DismissNotification(ctx context.Context, userID string, notificationID string) error
 }
 
 type UserTitleDataSvc interface {

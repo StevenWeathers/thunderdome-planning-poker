@@ -79,3 +79,6 @@ export const dismissedAlerts = initDismissedAlerts();
 
 // set once the server reports a version other than the one this tab is running
 export const newVersion = writable('');
+
+// bumped when something answers a notification, so the header checks again
+export const userNotificationsChanged = writable(0);

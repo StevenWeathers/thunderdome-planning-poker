@@ -1,0 +1,109 @@
+// Package notification provides the user notification data service
+package notification
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"fmt"
+
+	"github.com/uptrace/opentelemetry-go-extra/otelzap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// Service represents the user notification data service
+type Service struct {
+	DB     *sql.DB
+	Logger *otelzap.Logger
+}
+
+// GetUserNotifications gets the user's newest notifications that haven't been dismissed or expired.
+// An invite notification is only listed while the invite is still pending for the user's email, so that accepting,
+// rejecting, revoking and deleting what the invite is for need no handling of their own.
+// It expires along with the invite.
+// With includeInvites false no invite is listed.
+func (s *Service) GetUserNotifications(
+	ctx context.Context, userID string, includeInvites bool, includeProjects bool,
+) ([]*thunderdome.Notification, error) {
+	notifications := make([]*thunderdome.Notification, 0)
+
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT n.id, n.type, n.reference_id, n.data, n.read_date IS NOT NULL, n.created_date, n.expire_date
+		FROM thunderdome.notification n
+		JOIN thunderdome.users u ON u.id = n.user_id
+		WHERE n.user_id = $1 AND n.dismissed_date IS NULL
+			AND n.expire_date > CURRENT_TIMESTAMP
+			AND CASE n.type
+			WHEN $5 THEN $2::boolean AND EXISTS (
+				SELECT 1 FROM thunderdome.organization_user_invite i
+				WHERE i.invite_id = n.reference_id AND LOWER(i.email) = LOWER(u.email))
+			WHEN $6 THEN $2::boolean AND EXISTS (
+				SELECT 1 FROM thunderdome.department_user_invite i
+				WHERE i.invite_id = n.reference_id AND LOWER(i.email) = LOWER(u.email))
+			WHEN $7 THEN $2::boolean AND EXISTS (
+				SELECT 1 FROM thunderdome.team_user_invite i
+				WHERE i.invite_id = n.reference_id AND LOWER(i.email) = LOWER(u.email))
+			WHEN $8 THEN $2::boolean AND $3::boolean AND EXISTS (
+				SELECT 1 FROM thunderdome.project_user_invite i
+				WHERE i.invite_id = n.reference_id AND LOWER(i.email) = LOWER(u.email))
+			ELSE TRUE
+			END
+		ORDER BY n.created_date DESC
+		LIMIT $4`,
+		userID, includeInvites, includeProjects, thunderdome.NotificationLimit,
+		thunderdome.NotificationTypeOrganizationInvite,
+		thunderdome.NotificationTypeDepartmentInvite,
+		thunderdome.NotificationTypeTeamInvite,
+		thunderdome.NotificationTypeProjectInvite,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("get user notifications error: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var n thunderdome.Notification
+		var data []byte
+		if err := rows.Scan(
+			&n.ID, &n.Type, &n.ReferenceID, &data, &n.Read, &n.CreatedDate, &n.ExpireDate,
+		); err != nil {
+			return nil, fmt.Errorf("scan user notification error: %w", err)
+		}
+		if err := json.Unmarshal(data, &n.Data); err != nil {
+			return nil, fmt.Errorf("decode user notification data error: %w", err)
+		}
+		notifications = append(notifications, &n)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("get user notifications error: %w", err)
+	}
+
+	return notifications, nil
+}
+
+// MarkNotificationsRead marks the user's listed notifications as read
+func (s *Service) MarkNotificationsRead(ctx context.Context, userID string, notificationIDs []string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`UPDATE thunderdome.notification SET read_date = NOW()
+		WHERE user_id = $1 AND id = ANY($2) AND read_date IS NULL`,
+		userID, notificationIDs,
+	); err != nil {
+		return fmt.Errorf("mark notifications read error: %w", err)
+	}
+
+	return nil
+}
+
+// DismissNotification stops listing one of the user's notifications, leaving what it's about as it is
+func (s *Service) DismissNotification(ctx context.Context, userID string, notificationID string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`UPDATE thunderdome.notification SET dismissed_date = NOW()
+		WHERE user_id = $1 AND id = $2 AND dismissed_date IS NULL`,
+		userID, notificationID,
+	); err != nil {
+		return fmt.Errorf("dismiss notification error: %w", err)
+	}
+
+	return nil
+}

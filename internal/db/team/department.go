@@ -434,10 +434,21 @@ func (d *OrganizationService) DepartmentDelete(ctx context.Context, departmentID
 func (d *OrganizationService) DepartmentInviteUser(ctx context.Context, deptID string, email string, role string) (string, error) {
 	var inviteID string
 	err := d.DB.QueryRowContext(ctx,
-		`INSERT INTO thunderdome.department_user_invite (department_id, email, role) VALUES ($1, $2, $3) RETURNING invite_id;`,
+		`WITH invite AS (
+			INSERT INTO thunderdome.department_user_invite (department_id, email, role) VALUES ($1, $2, $3)
+			RETURNING invite_id, department_id, email, role, expire_date
+		), notified AS (
+			INSERT INTO thunderdome.notification (user_id, type, reference_id, data, expire_date)
+			SELECT u.id, $4::text, i.invite_id, jsonb_build_object('name', p.name, 'role', i.role), i.expire_date
+			FROM invite i
+			JOIN thunderdome.users u ON LOWER(u.email) = LOWER(i.email) AND u.type <> 'GUEST'
+			JOIN thunderdome.organization_department p ON p.id = i.department_id
+		)
+		SELECT invite_id FROM invite`,
 		deptID,
 		email,
 		role,
+		thunderdome.NotificationTypeDepartmentInvite,
 	).Scan(&inviteID)
 
 	if err != nil {
@@ -457,7 +468,7 @@ func (d *OrganizationService) DepartmentUserGetInviteByID(ctx context.Context, i
 	).Scan(&inv.InviteID, &inv.DepartmentID, &inv.Email, &inv.Role, &inv.CreatedDate, &inv.ExpireDate)
 
 	if err != nil {
-		return inv, fmt.Errorf("department get user invite query error: %v", err)
+		return inv, fmt.Errorf("department get user invite query error: %w", err)
 	}
 
 	return inv, nil

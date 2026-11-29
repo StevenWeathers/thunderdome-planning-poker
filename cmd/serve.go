@@ -17,6 +17,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/apikey"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/auth"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/healthcheck"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/poker"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/retro"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/retrotemplate"
@@ -161,6 +162,7 @@ func serve(embedUseOS bool) {
 	retroTemplateDataSvc := &retrotemplate.Service{DB: d.DB, Logger: logger}
 	projectDataSvc := &project.Service{DB: d.DB, Logger: logger}
 	healthCheckDataSvc := &healthcheck.Service{DB: d.DB}
+	notificationDataSvc := &notification.Service{DB: d.DB, Logger: logger}
 
 	cook := cookie.New(cookie.Config{
 		AppDomain:           c.Http.Domain,
@@ -292,6 +294,7 @@ func serve(embedUseOS bool) {
 		SubscriptionSvc:            subscriptionService,
 		ProjectDataSvc:             projectDataSvc,
 		HealthCheckDataSvc:         healthCheckDataSvc,
+		NotificationDataSvc:        notificationDataSvc,
 		UIConfig: thunderdome.UIConfig{
 			AppConfig: thunderdome.AppConfig{
 				AllowedPointValues:          c.Config.AllowedPointValues,
