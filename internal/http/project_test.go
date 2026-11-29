@@ -181,6 +181,9 @@ func TestScopedProjectHandlers(t *testing.T) {
 		{"update of a missing project", (*Service).handleTeamProjectUpdate, valid, thunderdome.ErrProjectNotFound, http.StatusNotFound, "PROJECT_NOT_FOUND"},
 		{"delete of a missing project", (*Service).handleTeamProjectDelete, "", thunderdome.ErrProjectNotFound, http.StatusNotFound, "PROJECT_NOT_FOUND"},
 		{"list includes the count", (*Service).handleGetTeamProjects, "", nil, http.StatusOK, `"count":12`},
+		{"update with another key", (*Service).handleTeamProjectUpdate, valid, thunderdome.ErrProjectKeyImmutable, http.StatusBadRequest, "PROJECT_KEY_IMMUTABLE"},
+		{"update may leave the key out", (*Service).handleTeamProjectUpdate, `{"name":"Apollo"}`, nil, http.StatusOK, ""},
+		{"create needs a key", (*Service).handleTeamProjectCreate, `{"name":"Apollo"}`, nil, http.StatusBadRequest, "PROJECT_KEY_INVALID"},
 		{"unexpected errors stay internal", (*Service).handleGetTeamProjects, "", errors.New("boom"), http.StatusInternalServerError, "Internal error."},
 	}
 

@@ -662,7 +662,6 @@ definitions:
         type: string
     required:
     - name
-    - projectKey
     type: object
   http.projectUpdateUserRequestBody:
     properties:
@@ -845,10 +844,11 @@ definitions:
         maxLength: 255
         type: string
       projectKey:
+        description: Required to create. It can't be changed afterwards, so an update
+          may leave it out
         type: string
     required:
     - name
-    - projectKey
     type: object
   http.standardJsonResponse:
     properties:

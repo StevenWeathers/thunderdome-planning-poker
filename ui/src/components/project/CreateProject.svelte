@@ -164,6 +164,8 @@
         maxlength="10"
         pattern={`[A-Z0-9]{2,10}`}
         oninput={handleProjectKeyInput}
+        disabled={projectId !== ''}
+        aria-describedby="projectKeyHelp"
         class={!projectKeyValid() ? 'border-red-500' : ''}
       />
       {#if !projectKeyValid() && projectKey !== ''}
@@ -171,8 +173,9 @@
           {$LL.projectKeyValidationError()}
         </p>
       {/if}
-      <p class="text-gray-500 text-sm mt-1">
-        {$LL.projectKeyHelp()}
+      <p class="text-gray-500 text-sm mt-1" id="projectKeyHelp">
+        {projectId ? '' : $LL.projectKeyHelp()}
+        {$LL.projectKeyPermanent()}
       </p>
     </div>
 

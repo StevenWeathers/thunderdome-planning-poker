@@ -14,6 +14,8 @@ var (
 	ErrProjectKeyExists = errors.New("PROJECT_KEY_EXISTS")
 	// ErrProjectKeyInvalid is returned when the project key isn't 2 to 10 letters or digits
 	ErrProjectKeyInvalid = errors.New("PROJECT_KEY_INVALID")
+	// ErrProjectKeyImmutable is returned when an update names a different key, work item keys are built from it
+	ErrProjectKeyImmutable = errors.New("PROJECT_KEY_IMMUTABLE")
 	// ErrProjectUserNotFound is returned when the user isn't a direct member of the project
 	ErrProjectUserNotFound = errors.New("PROJECT_USER_NOT_FOUND")
 	// ErrProjectTeamNotFound is returned when the team doesn't take part in the project

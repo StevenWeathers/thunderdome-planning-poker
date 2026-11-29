@@ -54,6 +54,18 @@ describe('CreateProject', () => {
     });
   });
 
+  it('only lets the key be chosen when creating', async () => {
+    const props = { xfetch: vi.fn(), notifications: notifications(), projectKey: 'ABC', projectName: 'Apollo' };
+    const created = render(CreateProject, props);
+    await expect.element(page.getByLabelText('Project Key')).toBeEnabled();
+    created.unmount();
+
+    render(CreateProject, { ...props, projectId: 'p1' });
+
+    await expect.element(page.getByLabelText('Project Key')).toBeDisabled();
+    await expect.element(page.getByText("The key can't be changed after the project is created.")).toBeVisible();
+  });
+
   it('says when the key is already used', async () => {
     const notify = notifications();
     render(CreateProject, {

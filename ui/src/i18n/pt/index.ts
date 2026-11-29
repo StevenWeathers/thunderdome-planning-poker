@@ -247,6 +247,7 @@ const pt: Translation = {
   projectNoneYet: 'Você ainda não tem projetos.',
   projectRemoveDescription:
     'Remover um projeto não pode ser desfeito. Seus jogos, retrospectivas e storyboards são mantidos.',
+  projectKeyPermanent: 'A chave não pode ser alterada depois que o projeto é criado.',
   registerCheckEmail:
     'Verifique o seu e-mail. Enviámos um link para {email}, abra-o para ativar a sua conta. Se expirar, solicite um novo na página de acesso.',
   getAlertsError: 'Erro ao obter alertas',

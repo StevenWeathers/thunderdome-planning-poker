@@ -23663,8 +23663,7 @@ const docTemplate = `{
         "http.projectRequestBody": {
             "type": "object",
             "required": [
-                "name",
-                "projectKey"
+                "name"
             ],
             "properties": {
                 "departmentId": {
@@ -23930,8 +23929,7 @@ const docTemplate = `{
         "http.scopedProjectRequestBody": {
             "type": "object",
             "required": [
-                "name",
-                "projectKey"
+                "name"
             ],
             "properties": {
                 "description": {
@@ -23946,6 +23944,7 @@ const docTemplate = `{
                     "maxLength": 255
                 },
                 "projectKey": {
+                    "description": "Required to create. It can't be changed afterwards, so an update may leave it out",
                     "type": "string"
                 }
             }

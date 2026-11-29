@@ -459,6 +459,18 @@ func TestProjectData(t *testing.T) {
 		duplicate := &thunderdome.Project{ProjectKey: "NEW", Name: "again", TeamID: &f.team}
 		assert.ErrorIs(t, projects.CreateProject(ctx, duplicate), thunderdome.ErrProjectKeyExists)
 
+		// the key can be repeated or left out, never changed
+		renamed := &thunderdome.Project{ID: p.ID, Name: "renamed", TeamID: &f.team}
+		require.NoError(t, projects.UpdateTeamProject(ctx, renamed))
+		assert.Equal(t, "NEW", renamed.ProjectKey)
+		changed := &thunderdome.Project{ID: p.ID, ProjectKey: "OTHER", Name: "changed", TeamID: &f.team}
+		assert.ErrorIs(t, projects.UpdateTeamProject(ctx, changed), thunderdome.ErrProjectKeyImmutable)
+		assert.ErrorIs(t, projects.UpdateProject(ctx, changed), thunderdome.ErrProjectKeyImmutable)
+		require.NoError(t, projects.UpdateProject(ctx, &thunderdome.Project{ID: p.ID, Name: "new", TeamID: &f.team}))
+		// someone else's project is not found, whatever key is named
+		probe := &thunderdome.Project{ID: p.ID, ProjectKey: "OTHER", Name: "probe", TeamID: &f.soloTeam}
+		assert.ErrorIs(t, projects.UpdateTeamProject(ctx, probe), thunderdome.ErrProjectNotFound)
+
 		other := &thunderdome.Project{ID: p.ID, ProjectKey: "NEW", Name: "stolen", TeamID: &f.soloTeam}
 		assert.ErrorIs(t, projects.UpdateTeamProject(ctx, other), thunderdome.ErrProjectNotFound)
 		assert.ErrorIs(t, projects.DeleteTeamProject(ctx, f.soloTeam, p.ID), thunderdome.ErrProjectNotFound)

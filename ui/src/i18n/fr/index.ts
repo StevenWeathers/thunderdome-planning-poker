@@ -248,6 +248,7 @@ const fr: Translation = {
   projectNoneYet: "Vous n'avez pas encore de projet.",
   projectRemoveDescription:
     'La suppression d’un projet est irréversible. Ses parties, rétrospectives et storyboards sont conservés.',
+  projectKeyPermanent: 'La clé ne peut plus être modifiée une fois le projet créé.',
   registerCheckEmail:
     'Consultez vos e-mails. Nous avons envoyé un lien à {email}, ouvrez-le pour activer votre compte. S’il expire, demandez-en un nouveau depuis la page de connexion.',
   getAlertsError: 'Erreur lors de la récupération des alertes',

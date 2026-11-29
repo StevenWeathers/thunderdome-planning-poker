@@ -217,13 +217,32 @@ func (s *Service) CreateProject(ctx context.Context, project *thunderdome.Projec
 	return nil
 }
 
-// UpdateProject updates a project, including what it belongs to
+// updateError explains why an update matched no row: the project isn't there, or the request named another key
+func (s *Service) updateError(ctx context.Context, err error, where string, args ...any) error {
+	if !errors.Is(err, sql.ErrNoRows) {
+		return writeError("update project", err)
+	}
+
+	var exists bool
+	if err := s.DB.QueryRowContext(ctx,
+		`SELECT EXISTS (SELECT 1 FROM thunderdome.project WHERE `+where+`)`, args...,
+	).Scan(&exists); err != nil {
+		return fmt.Errorf("update project exists error: %w", err)
+	}
+	if exists {
+		return thunderdome.ErrProjectKeyImmutable
+	}
+
+	return thunderdome.ErrProjectNotFound
+}
+
+// UpdateProject updates a project, including what it belongs to. The key can't be changed, it may be left empty.
 func (s *Service) UpdateProject(ctx context.Context, project *thunderdome.Project) error {
 	err := scanProject(s.DB.QueryRowContext(ctx,
 		`UPDATE thunderdome.project
-		SET project_key = $2, name = $3, description = $4, organization_id = NULLIF($5, '')::uuid,
+		SET name = $3, description = $4, organization_id = NULLIF($5, '')::uuid,
 			department_id = NULLIF($6, '')::uuid, team_id = NULLIF($7, '')::uuid, is_public = $8, updated_at = NOW()
-		WHERE id = $1
+		WHERE id = $1 AND ($2::text = '' OR project_key = $2)
 		RETURNING `+projectColumns,
 		project.ID,
 		project.ProjectKey,
@@ -235,7 +254,7 @@ func (s *Service) UpdateProject(ctx context.Context, project *thunderdome.Projec
 		project.IsPublic,
 	), project)
 	if err != nil {
-		return writeError("update project", err)
+		return s.updateError(ctx, err, "id = $1", project.ID)
 	}
 
 	return nil
@@ -245,8 +264,8 @@ func (s *Service) UpdateProject(ctx context.Context, project *thunderdome.Projec
 func (s *Service) updateScopedProject(ctx context.Context, column string, entityID *string, project *thunderdome.Project) error {
 	err := scanProject(s.DB.QueryRowContext(ctx,
 		`UPDATE thunderdome.project
-		SET project_key = $3, name = $4, description = $5, is_public = $6, updated_at = NOW()
-		WHERE id = $1 AND `+column+` = $2
+		SET name = $4, description = $5, is_public = $6, updated_at = NOW()
+		WHERE id = $1 AND `+column+` = $2 AND ($3::text = '' OR project_key = $3)
 		RETURNING `+projectColumns,
 		project.ID,
 		entityID,
@@ -256,7 +275,7 @@ func (s *Service) updateScopedProject(ctx context.Context, column string, entity
 		project.IsPublic,
 	), project)
 	if err != nil {
-		return writeError("update project", err)
+		return s.updateError(ctx, err, "id = $1 AND "+column+" = $2", project.ID, entityID)
 	}
 
 	return nil

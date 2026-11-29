@@ -9,7 +9,7 @@ import (
 )
 
 type projectRequestBody struct {
-	ProjectKey     string  `json:"projectKey" validate:"required"`
+	ProjectKey     string  `json:"projectKey"`
 	Name           string  `json:"name" validate:"required,max=255"`
 	Description    string  `json:"description"`
 	OrganizationID *string `json:"organizationId"`
@@ -19,10 +19,10 @@ type projectRequestBody struct {
 }
 
 // toProject validates the request, which must name at least one entity the project belongs to
-func (b projectRequestBody) toProject() (*thunderdome.Project, error) {
+func (b projectRequestBody) toProject(isUpdate bool) (*thunderdome.Project, error) {
 	project, err := scopedProjectRequestBody{
 		ProjectKey: b.ProjectKey, Name: b.Name, Description: b.Description, IsPublic: b.IsPublic,
-	}.toProject()
+	}.toProject(isUpdate)
 	if err != nil {
 		return nil, err
 	}
@@ -63,7 +63,7 @@ func (s *Service) writeAdminProject(w http.ResponseWriter, r *http.Request, proj
 		}
 		body.IsPublic = current
 	}
-	project, err := body.toProject()
+	project, err := body.toProject(projectID != "")
 	if err != nil {
 		s.Failure(w, r, http.StatusBadRequest, err)
 		return

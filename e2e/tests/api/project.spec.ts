@@ -183,7 +183,7 @@ test.describe("Project API", { tag: ["@api", "@project"] }, () => {
       );
 
       const updateData = {
-        projectKey: "UPDATED",
+        projectKey: project.projectKey,
         name: "Updated Project Name",
         description: "Updated description",
         organizationId: orgOwnerApiUser.user.orgs[0].id,
@@ -196,7 +196,7 @@ test.describe("Project API", { tag: ["@api", "@project"] }, () => {
       expect(response.status()).toBe(200);
       const updatedProject = await response.json();
       expect(updatedProject.data).toMatchObject({
-        projectKey: "UPDATED",
+        projectKey: project.projectKey,
         name: "Updated Project Name",
         description: "Updated description",
       });
@@ -214,7 +214,7 @@ test.describe("Project API", { tag: ["@api", "@project"] }, () => {
       );
 
       const updateData = {
-        projectKey: "NOUPDATE",
+        projectKey: project.projectKey,
         name: "Should Not Update",
         organizationId: orgOwnerApiUser.user.orgs[0].id,
       };
@@ -370,7 +370,7 @@ test.describe("Project API", { tag: ["@api", "@project"] }, () => {
       );
 
       const updateData = {
-        projectKey: "ORGUPDATED",
+        projectKey: project.projectKey,
         name: "Updated Org Project",
         description: "Updated by org admin",
       };
@@ -397,7 +397,7 @@ test.describe("Project API", { tag: ["@api", "@project"] }, () => {
       );
 
       const updateData = {
-        projectKey: "NOUPDATE",
+        projectKey: project.projectKey,
         name: "Should Not Update",
       };
 
@@ -639,7 +639,7 @@ test.describe("Project API", { tag: ["@api", "@project"] }, () => {
       );
 
       const updateData = {
-        projectKey: "TEAMUPD2",
+        projectKey: project.projectKey,
         name: "Updated Team Project",
         description: "Updated by team admin",
       };
@@ -663,7 +663,7 @@ test.describe("Project API", { tag: ["@api", "@project"] }, () => {
       );
 
       const updateData = {
-        projectKey: "NOUPDATE",
+        projectKey: project.projectKey,
         name: "Should Not Update",
       };
 
@@ -687,7 +687,7 @@ test.describe("Project API", { tag: ["@api", "@project"] }, () => {
       );
 
       const updateData = {
-        projectKey: "NOUPDATE",
+        projectKey: project.projectKey,
         name: "Should Not Update",
       };
 
@@ -822,6 +822,23 @@ test.describe("Project API", { tag: ["@api", "@project"] }, () => {
         `projects/${project.id}/teams/${teamAdminApiUser.user.teams[0].id}`,
       );
       expect(response.status()).toBe(400);
+    });
+  });
+
+  test.describe("Project key", () => {
+    test("cannot be changed once created", async ({ orgAdminApiUser }) => {
+      const orgId = orgAdminApiUser.user.orgs[0].id;
+      const created = await orgAdminApiUser.context.post(`organizations/${orgId}/projects`, {
+        data: { projectKey: `K${Date.now().toString().slice(-8)}`, name: "Keyed" },
+      });
+      const project = (await created.json()).data;
+
+      const response = await orgAdminApiUser.context.put(
+        `organizations/${orgId}/projects/${project.id}`,
+        { data: { projectKey: "CHANGED", name: "Keyed" } },
+      );
+      expect(response.status()).toBe(400);
+      expect((await response.json()).error).toBe("PROJECT_KEY_IMMUTABLE");
     });
   });
 

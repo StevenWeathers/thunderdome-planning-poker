@@ -14,7 +14,8 @@ import (
 )
 
 type scopedProjectRequestBody struct {
-	ProjectKey  string `json:"projectKey" validate:"required"`
+	// Required to create. It can't be changed afterwards, so an update may leave it out
+	ProjectKey  string `json:"projectKey"`
 	Name        string `json:"name" validate:"required,max=255"`
 	Description string `json:"description"`
 	// IsPublic opens an organization or department project to everyone in it, projects are private by default
@@ -23,16 +24,19 @@ type scopedProjectRequestBody struct {
 }
 
 // toProject validates the trimmed request values and returns them as a project
-func (b scopedProjectRequestBody) toProject() (*thunderdome.Project, error) {
+func (b scopedProjectRequestBody) toProject(isUpdate bool) (*thunderdome.Project, error) {
 	b.Name = strings.TrimSpace(b.Name)
 	b.Description = strings.TrimSpace(b.Description)
 	if err := validate.Struct(b); err != nil {
 		return nil, Errorf(EINVALID, err.Error())
 	}
 
-	key, err := thunderdome.NormalizeProjectKey(b.ProjectKey)
-	if err != nil {
-		return nil, Errorf(EINVALID, err.Error())
+	var key string
+	if !isUpdate || strings.TrimSpace(b.ProjectKey) != "" {
+		var err error
+		if key, err = thunderdome.NormalizeProjectKey(b.ProjectKey); err != nil {
+			return nil, Errorf(EINVALID, err.Error())
+		}
 	}
 
 	return &thunderdome.Project{
@@ -82,6 +86,8 @@ func (s *Service) projectFailure(w http.ResponseWriter, r *http.Request, action 
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrProjectTeamNotEligible.Error()))
 	case errors.Is(err, thunderdome.ErrProjectInviteNotFound):
 		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrProjectInviteNotFound.Error()))
+	case errors.Is(err, thunderdome.ErrProjectKeyImmutable):
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrProjectKeyImmutable.Error()))
 	case errors.Is(err, thunderdome.ErrProjectKeyExists):
 		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrProjectKeyExists.Error()))
 	default:
@@ -178,7 +184,7 @@ func (s *Service) writeScopedProject(w http.ResponseWriter, r *http.Request, pro
 		}
 		body.IsPublic = current
 	}
-	project, err := body.toProject()
+	project, err := body.toProject(projectID != "")
 	if err != nil {
 		s.Failure(w, r, http.StatusBadRequest, err)
 		return

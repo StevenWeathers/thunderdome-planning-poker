@@ -246,6 +246,7 @@ const en: BaseTranslation = {
   projectViewAll: 'View all ({count:number})',
   projectNoneYet: 'You have no projects yet.',
   projectRemoveDescription: 'Removing a project cannot be undone. Its games, retros and storyboards are kept.',
+  projectKeyPermanent: "The key can't be changed after the project is created.",
   registerCheckEmail:
     'Check your email. We sent a link to {email}, open it to activate your account. If it expires, request a new one from the login page.',
   getAlertsError: 'Error getting alerts',
