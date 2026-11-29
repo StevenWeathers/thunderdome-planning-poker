@@ -371,6 +371,10 @@ func (d *OrganizationService) DepartmentUpdateUser(ctx context.Context, departme
 
 // DepartmentRemoveUser removes a user from a department (and department teams)
 func (d *OrganizationService) DepartmentRemoveUser(ctx context.Context, departmentID string, userID string) error {
+	if err := revokeProjectAccess(ctx, d.DB, departmentProjects, departmentID, userID); err != nil {
+		return fmt.Errorf("department remove user: %w", err)
+	}
+
 	_, err := d.DB.ExecContext(ctx,
 		`CALL thunderdome.department_user_remove($1, $2);`,
 		departmentID,

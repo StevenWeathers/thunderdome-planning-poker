@@ -3,6 +3,7 @@ package db_test
 import (
 	"context"
 	"database/sql"
+	"strings"
 	"testing"
 
 	"github.com/pressly/goose/v3"
@@ -11,6 +12,7 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/subscription"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/team"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -223,6 +225,76 @@ func TestProjectData(t *testing.T) {
 		assert.NotContains(t, ids(f.soloProject), orgUser)
 		require.NoError(t, projects.ProjectAddUser(ctx, f.teamProject, orgUser, "MEMBER"))
 		assert.NotContains(t, ids(f.teamProject), orgUser)
+	})
+
+	t.Run("removal from an entity revokes direct access to its projects", func(t *testing.T) {
+		teams := &team.Service{DB: d.DB, Logger: d.Logger}
+		orgs := &team.OrganizationService{DB: d.DB, Logger: d.Logger}
+		all := []string{f.orgProject, f.deptProject, f.teamProject, f.soloProject}
+
+		tests := []struct {
+			name   string
+			remove func(userID string) error
+			kept   []string
+		}{
+			{
+				"organization",
+				func(userID string) error { return orgs.OrganizationRemoveUser(ctx, f.org, userID) },
+				[]string{f.soloProject},
+			},
+			{
+				"department",
+				func(userID string) error { return orgs.DepartmentRemoveUser(ctx, f.dept, userID) },
+				[]string{f.orgProject, f.soloProject},
+			},
+			{
+				"team",
+				func(userID string) error { return teams.TeamRemoveUser(ctx, f.team, userID) },
+				[]string{f.orgProject, f.deptProject, f.soloProject},
+			},
+		}
+
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				userID := insertUser(t, d)
+				bystander := insertUser(t, d)
+				email := userID + "@thunderdome.dev"
+				exec(`UPDATE thunderdome.users SET email = $2 WHERE id = $1`, userID, email)
+				exec(`INSERT INTO thunderdome.organization_user (organization_id, user_id, role)
+					VALUES ($1, $2, 'MEMBER')`, f.org, userID)
+				exec(`INSERT INTO thunderdome.department_user (department_id, user_id, role)
+					VALUES ($1, $2, 'MEMBER')`, f.dept, userID)
+				exec(`INSERT INTO thunderdome.team_user (team_id, user_id, role) VALUES ($1, $2, 'MEMBER')`,
+					f.team, userID)
+				for _, projectID := range all {
+					require.NoError(t, projects.ProjectAddUser(ctx, projectID, userID, "ADMIN"))
+					require.NoError(t, projects.ProjectAddUser(ctx, projectID, bystander, "MEMBER"))
+					_, err := projects.ProjectInviteUser(ctx, projectID, strings.ToUpper(email), "MEMBER")
+					require.NoError(t, err)
+				}
+
+				require.NoError(t, tt.remove(userID))
+
+				mine, _, err := projects.GetUserProjects(ctx, userID, 50, 0)
+				require.NoError(t, err)
+				remaining := make([]string, 0, len(mine))
+				for _, p := range mine {
+					remaining = append(remaining, p.ID)
+				}
+				assert.ElementsMatch(t, tt.kept, remaining)
+
+				pending, err := projects.ProjectGetUserPendingInvites(ctx, email)
+				require.NoError(t, err)
+				assert.Len(t, pending, len(tt.kept))
+
+				_, count, err := projects.GetUserProjects(ctx, bystander, 50, 0)
+				require.NoError(t, err)
+				assert.Equal(t, len(all), count)
+
+				exec(`DELETE FROM thunderdome.users WHERE id IN ($1, $2)`, userID, bystander)
+				exec(`DELETE FROM thunderdome.project_user_invite`)
+			})
+		}
 	})
 
 	t.Run("scope follows the parents of the owner", func(t *testing.T) {
