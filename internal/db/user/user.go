@@ -129,7 +129,7 @@ SELECT id, name, COALESCE(email, ''), type, avatar, verified, notifications_enab
  COALESCE(country, ''), COALESCE(locale, ''), COALESCE(company, ''), COALESCE(job_title, ''),
   created_date, updated_date, last_active, COALESCE(theme, 'auto')
 FROM thunderdome.users
-WHERE id = $1 AND type = 'GUEST';
+WHERE id = $1 AND type = 'GUEST' AND COALESCE(disabled, FALSE) = FALSE;
 `,
 		userID,
 	).Scan(

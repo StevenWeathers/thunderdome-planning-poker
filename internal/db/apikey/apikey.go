@@ -138,7 +138,7 @@ func (d *Service) GetAPIKeyUser(ctx context.Context, apiKey string) (*thunderdom
 		SELECT u.id, u.name, u.email, u.type, u.avatar, u.verified, u.notifications_enabled, COALESCE(u.country, ''), COALESCE(u.locale, ''), COALESCE(u.company, ''), COALESCE(u.job_title, ''), u.created_date, u.updated_date, u.last_active
 		FROM thunderdome.api_key ak
 		LEFT JOIN thunderdome.users u ON u.id = ak.user_id
-		WHERE ak.id = $1 AND ak.active = true
+		WHERE ak.id = $1 AND ak.active = true AND COALESCE(u.disabled, FALSE) = FALSE
 `,
 		keyID,
 	).Scan(

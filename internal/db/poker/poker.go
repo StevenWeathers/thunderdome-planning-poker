@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
 
@@ -492,7 +493,12 @@ func (d *Service) GetGamesByUser(userID string, limit int, offset int) ([]*thund
 				'default_scale', es.default_scale
 			)::jsonb,
 			'{}'::jsonb
-		) AS estimation_scale, p.end_time, p.end_reason, p.voting_mode
+		) AS estimation_scale, p.end_time, p.end_reason, p.voting_mode,
+		  COALESCE(p.join_code, '') = '' OR EXISTS (
+			SELECT 1 FROM thunderdome.poker_user pu WHERE pu.poker_id = p.id AND pu.user_id = $1
+		  ) OR EXISTS (
+			SELECT 1 FROM thunderdome.poker_facilitator pf WHERE pf.poker_id = p.id AND pf.user_id = $1
+		  ) AS can_view_stories
 		FROM thunderdome.poker p
 		LEFT JOIN user_teams t ON t.id = p.team_id
 		LEFT JOIN thunderdome.estimation_scale es ON p.estimation_scale_id = es.id
@@ -513,6 +519,7 @@ func (d *Service) GetGamesByUser(userID string, limit int, offset int) ([]*thund
 		var vArray pgtype.Array[string]
 		m := pgtype.NewMap()
 		var facilitators string
+		var canViewStories bool
 		var b = &thunderdome.Poker{
 			Users:              make([]*thunderdome.PokerUser, 0),
 			Stories:            make([]*thunderdome.Story, 0),
@@ -540,10 +547,12 @@ func (d *Service) GetGamesByUser(userID string, limit int, offset int) ([]*thund
 			&b.EndTime,
 			&b.EndReason,
 			&b.VotingMode,
+			&canViewStories,
 		); err != nil {
 			d.Logger.Error("error getting poker by user", zap.Error(err))
 		} else {
 			_ = json.Unmarshal([]byte(stories), &b.Stories)
+			redactListedStories(b.Stories, canViewStories)
 			_ = json.Unmarshal([]byte(facilitators), &b.Facilitators)
 			_ = json.Unmarshal([]byte(estimationScale), &b.EstimationScale)
 			b.PointValuesAllowed = vArray.Elements
@@ -716,4 +725,43 @@ func (d *Service) EndGame(ctx context.Context, pokerID string, endReason string)
 	}
 
 	return reason, endTime, nil
+}
+
+// ConfirmTeamChange returns an error unless the user may move the game to the team, or out of any team when teamID
+// is empty. Both the current and the new team require membership; keeping the team unchanged is always allowed.
+func (d *Service) ConfirmTeamChange(pokerID string, userID string, teamID string) error {
+	member := func(team string) string {
+		return `(EXISTS (SELECT 1 FROM thunderdome.team_user mtu WHERE mtu.team_id = ` + team + ` AND mtu.user_id = $2)
+			OR ` + db.TeamAdminCondition(team, "$2") + `)`
+	}
+
+	var allowed bool
+	if err := d.DB.QueryRow(`
+		SELECT COALESCE(p.team_id::text, '') = $3 OR (
+			($3 = '' OR `+member("NULLIF($3, '')::uuid")+`)
+			AND (p.team_id IS NULL OR `+member("p.team_id")+`)
+		)
+		FROM thunderdome.poker p
+		WHERE p.id = $1;`,
+		pokerID, userID, teamID,
+	).Scan(&allowed); err != nil {
+		return fmt.Errorf("confirm poker team change query error: %v", err)
+	}
+	if !allowed {
+		return errors.New("REQUIRES_TEAM_USER")
+	}
+
+	return nil
+}
+
+// redactListedStories removes what a game list must not reveal: votes always, since they can be hidden, and
+// everything but the points when the user has not joined a game that requires a join code
+func redactListedStories(stories []*thunderdome.Story, canViewStories bool) {
+	for i, story := range stories {
+		if !canViewStories {
+			stories[i] = &thunderdome.Story{Points: story.Points, Votes: make([]*thunderdome.Vote, 0)}
+			continue
+		}
+		story.Votes = make([]*thunderdome.Vote, 0)
+	}
 }
