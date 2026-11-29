@@ -6,6 +6,8 @@ import (
 	"net/http"
 
 	"go.uber.org/zap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // handleGetProjectStoryboards retrieves storyboards for a specific project
@@ -14,6 +16,7 @@ import (
 //	@Description	Retrieve storyboards for a specific project
 //	@Tags			storyboards
 //	@Produce		json
+//	@Param			teamId		query	string	false	"a project team the new session belongs to"
 //	@Param			projectId	path	string	true	"the project ID to get storyboards for"
 //	@Param			limit		query	int		false	"Max number of results to return"
 //	@Param			offset		query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
@@ -87,35 +90,25 @@ func (s *Service) handleCreateProjectStoryboard() http.HandlerFunc {
 			return
 		}
 
-		if sb.EstimationScaleID != "" {
-			project, err := s.ProjectDataSvc.GetProjectByID(ctx, projectID)
-			if err != nil {
-				s.Logger.Ctx(ctx).Error("handleCreateProjectStoryboard get project error", zap.Error(err),
-					zap.String("project_id", projectID), zap.String("session_user_id", sessionUserID))
-				s.Failure(w, r, http.StatusInternalServerError, err)
-				return
-			}
-			var teamID, organizationID string
-			if project.TeamID != nil {
-				teamID = *project.TeamID
-			}
-			if project.OrganizationID != nil {
-				organizationID = *project.OrganizationID
-			}
-			if !s.confirmStoryboardEstimationScale(w, r, teamID, organizationID, sb.EstimationScaleID) {
-				return
-			}
+		scope, _, ok := s.projectSessionScope(w, r)
+		if !ok {
+			return
+		}
+		if !s.confirmStoryboardEstimationScale(w, r, scope.TeamID, scope.OrganizationID, sb.EstimationScaleID) {
+			return
 		}
 
-		newStoryboard, err := s.StoryboardDataSvc.CreateStoryboard(
-			ctx,
-			sessionUserID,
-			sb.StoryboardName,
-			sb.JoinCode,
-			sb.FacilitatorCode,
-			sb.EstimationScaleID,
-			storyboardBuildLegendFromRequest(sb.ColorLegend),
-		)
+		legend := storyboardBuildLegendFromRequest(sb.ColorLegend)
+		var newStoryboard *thunderdome.Storyboard
+		var err error
+		// a team's storyboards belong to the team
+		if scope.TeamID != "" {
+			newStoryboard, err = s.StoryboardDataSvc.TeamCreateStoryboard(ctx, scope.TeamID, sessionUserID,
+				sb.StoryboardName, sb.JoinCode, sb.FacilitatorCode, sb.EstimationScaleID, legend)
+		} else {
+			newStoryboard, err = s.StoryboardDataSvc.CreateStoryboard(ctx, sessionUserID, sb.StoryboardName,
+				sb.JoinCode, sb.FacilitatorCode, sb.EstimationScaleID, legend)
+		}
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleStoryboardCreate error", zap.Error(err),
 				zap.String("entity_user_id", sessionUserID), zap.String("session_user_id", sessionUserID),
@@ -178,5 +171,26 @@ func (s *Service) handleProjectStoryboardRemove() http.HandlerFunc {
 		}
 
 		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleLinkProjectStoryboard links an existing storyboard to a project
+//
+//	@Summary		Link Project Storyboard
+//	@Description	Link a storyboard the session user facilitates to the project
+//	@Tags			projects,storyboard
+//	@Produce		json
+//	@Param			projectId		path		string	true	"the project ID"
+//	@Param			storyboardId	path		string	true	"the storyboard ID"
+//	@Success		200				{object}	standardJsonResponse{}
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/storyboards/{storyboardId} [post]
+func (s *Service) handleLinkProjectStoryboard() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		s.linkProjectSession(w, r, "storyboardId", s.StoryboardDataSvc.ConfirmStoryboardFacilitator,
+			func(projectID string, storyboardID string) error {
+				return s.ProjectDataSvc.AssociateStoryboard(r.Context(), projectID, storyboardID)
+			})
 	}
 }

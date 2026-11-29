@@ -16,6 +16,7 @@ import (
 //	@Description	Retrieve poker games for a specific project
 //	@Tags			projects,poker
 //	@Produce		json
+//	@Param			teamId		query	string	false	"a project team the new session belongs to"
 //	@Param			projectId	path	string	true	"the project ID to get pokergames for"
 //	@Param			limit		query	int		false	"Max number of results to return"
 //	@Param			offset		query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
@@ -110,7 +111,11 @@ func (s *Service) handleCreateProjectPokerGame() http.HandlerFunc {
 			}
 		}
 
-		if !ownedByRequestScope(r, scale.IsPublic, scale.OrganizationID, scale.TeamID) {
+		scope, _, ok := s.projectSessionScope(w, r)
+		if !ok {
+			return
+		}
+		if !projectCanUse(scope, scale.IsPublic, scale.OrganizationID, scale.TeamID) {
 			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "ESTIMATION_SCALE_NOT_FOUND"))
 			return
 		}
@@ -125,7 +130,12 @@ func (s *Service) handleCreateProjectPokerGame() http.HandlerFunc {
 
 		var newGame *thunderdome.Poker
 		var err error
-		newGame, err = s.PokerDataSvc.CreateGame(ctx, sessionUserID, b.Name, b.EstimationScaleID, b.PointValuesAllowed, b.Stories, b.AutoFinishVoting, b.PointAverageRounding, b.JoinCode, b.FacilitatorCode, b.HideVoterIdentity, b.VotingMode)
+		// a team's games belong to the team
+		if scope.TeamID != "" {
+			newGame, err = s.PokerDataSvc.TeamCreateGame(ctx, scope.TeamID, sessionUserID, b.Name, b.EstimationScaleID, b.PointValuesAllowed, b.Stories, b.AutoFinishVoting, b.PointAverageRounding, b.JoinCode, b.FacilitatorCode, b.HideVoterIdentity, b.VotingMode)
+		} else {
+			newGame, err = s.PokerDataSvc.CreateGame(ctx, sessionUserID, b.Name, b.EstimationScaleID, b.PointValuesAllowed, b.Stories, b.AutoFinishVoting, b.PointAverageRounding, b.JoinCode, b.FacilitatorCode, b.HideVoterIdentity, b.VotingMode)
+		}
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handlePokerCreate error", zap.Error(err),
 				zap.String("entity_user_id", sessionUserID), zap.String("poker_name", b.Name),
@@ -200,5 +210,26 @@ func (s *Service) handleProjectPokerGameRemove() http.HandlerFunc {
 		}
 
 		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleLinkProjectPokerGame links an existing poker game to a project
+//
+//	@Summary		Link Project Poker
+//	@Description	Link a poker game the session user facilitates to the project
+//	@Tags			projects,poker
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			gameId		path		string	true	"the game ID"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/poker/{gameId} [post]
+func (s *Service) handleLinkProjectPokerGame() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		s.linkProjectSession(w, r, "gameId", s.PokerDataSvc.ConfirmFacilitator,
+			func(projectID string, gameID string) error {
+				return s.ProjectDataSvc.AssociatePoker(r.Context(), projectID, gameID)
+			})
 	}
 }

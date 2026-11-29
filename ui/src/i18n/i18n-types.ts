@@ -758,6 +758,255 @@ type RootTranslation = {
 	 */
 	registerJoinDepartment: string
 	/**
+	 * T​h​a​t​ ​p​r​o​j​e​c​t​ ​k​e​y​ ​i​s​ ​a​l​r​e​a​d​y​ ​u​s​e​d​ ​h​e​r​e​.
+	 */
+	projectKeyExists: string
+	/**
+	 * A​d​d​ ​e​x​i​s​t​i​n​g
+	 */
+	projectAddExisting: string
+	/**
+	 * A​d​d
+	 */
+	projectAddSession: string
+	/**
+	 * Y​o​u​ ​f​a​c​i​l​i​t​a​t​e​ ​n​o​t​h​i​n​g​ ​e​l​s​e​ ​t​h​a​t​ ​c​a​n​ ​b​e​ ​a​d​d​e​d​.
+	 */
+	projectNoSessionsToAdd: string
+	/**
+	 * A​d​d​e​d​ ​t​o​ ​t​h​e​ ​p​r​o​j​e​c​t​.
+	 */
+	projectSessionAdded: string
+	/**
+	 * O​n​l​y​ ​a​ ​f​a​c​i​l​i​t​a​t​o​r​ ​c​a​n​ ​a​d​d​ ​t​h​i​s​ ​t​o​ ​a​ ​p​r​o​j​e​c​t​.
+	 */
+	projectSessionRequiresFacilitator: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​a​d​d​ ​t​o​ ​t​h​e​ ​p​r​o​j​e​c​t​.
+	 */
+	projectSessionAddError: string
+	/**
+	 * t​o​ ​j​o​i​n​ ​y​o​u​r​ ​P​r​o​j​e​c​t
+	 */
+	registerJoinProject: string
+	/**
+	 * M​y​ ​P​r​o​j​e​c​t​s
+	 */
+	myProjects: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​y​o​u​r​ ​p​r​o​j​e​c​t​s​.
+	 */
+	myProjectsError: string
+	/**
+	 * A​d​d​ ​t​e​a​m
+	 */
+	projectTeamAdd: string
+	/**
+	 * R​e​m​o​v​e​ ​t​e​a​m
+	 */
+	projectTeamRemove: string
+	/**
+	 * R​e​m​o​v​e​ ​t​h​i​s​ ​t​e​a​m​ ​f​r​o​m​ ​t​h​e​ ​p​r​o​j​e​c​t​?
+	 */
+	projectTeamRemoveConfirm: string
+	/**
+	 * N​o​ ​t​e​a​m​s​ ​h​a​v​e​ ​b​e​e​n​ ​a​d​d​e​d​ ​y​e​t​.
+	 */
+	projectNoTeams: string
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​o​t​h​e​r​ ​t​e​a​m​s​ ​t​o​ ​a​d​d​.
+	 */
+	projectNoTeamsToAdd: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​u​p​d​a​t​e​ ​t​h​e​ ​p​r​o​j​e​c​t​'​s​ ​t​e​a​m​s​.
+	 */
+	projectTeamsError: string
+	/**
+	 * T​e​a​m​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	projectSessionTeam: string
+	/**
+	 * N​o​ ​t​e​a​m
+	 */
+	projectSessionNoTeam: string
+	/**
+	 * S​e​l​e​c​t​ ​e​x​i​s​t​i​n​g​ ​m​e​m​b​e​r​s
+	 */
+	projectSelectMembers: string
+	/**
+	 * P​e​o​p​l​e​ ​a​l​r​e​a​d​y​ ​i​n​ ​t​h​e​ ​p​r​o​j​e​c​t​'​s​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​o​r​ ​t​e​a​m​ ​a​r​e​ ​a​d​d​e​d​ ​r​i​g​h​t​ ​a​w​a​y​.​ ​A​n​y​o​n​e​ ​e​l​s​e​ ​i​s​ ​s​e​n​t​ ​a​n​ ​i​n​v​i​t​e​.
+	 */
+	projectInviteNote: string
+	/**
+	 * P​u​b​l​i​c
+	 */
+	projectPublic: string
+	/**
+	 * P​r​i​v​a​t​e
+	 */
+	projectPrivate: string
+	/**
+	 * P​u​b​l​i​c​:​ ​e​v​e​r​y​o​n​e​ ​i​n​ ​t​h​e​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​c​a​n​ ​o​p​e​n​ ​i​t
+	 */
+	projectPublicOrganization: string
+	/**
+	 * P​u​b​l​i​c​:​ ​e​v​e​r​y​o​n​e​ ​i​n​ ​t​h​e​ ​d​e​p​a​r​t​m​e​n​t​ ​c​a​n​ ​o​p​e​n​ ​i​t
+	 */
+	projectPublicDepartment: string
+	/**
+	 * A​ ​p​r​i​v​a​t​e​ ​p​r​o​j​e​c​t​ ​i​s​ ​o​n​l​y​ ​o​p​e​n​ ​t​o​ ​a​d​m​i​n​s​,​ ​p​e​o​p​l​e​ ​a​d​d​e​d​ ​t​o​ ​i​t​ ​a​n​d​ ​i​t​s​ ​t​e​a​m​s​.
+	 */
+	projectPrivateHelp: string
+	/**
+	 * S​e​a​r​c​h​ ​b​y​ ​n​a​m​e
+	 */
+	projectSessionSearch: string
+	/**
+	 * N​o​t​h​i​n​g​ ​m​a​t​c​h​e​s​ ​y​o​u​r​ ​s​e​a​r​c​h​.
+	 */
+	projectNoMatchingSessions: string
+	/**
+	 * L​o​a​d​ ​m​o​r​e
+	 */
+	projectLoadMore: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​p​r​o​j​e​c​t​.
+	 */
+	projectGetError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​p​r​o​j​e​c​t​'​s​ ​e​s​t​i​m​a​t​i​o​n​ ​s​c​a​l​e​s​.
+	 */
+	projectScalesError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​p​r​o​j​e​c​t​'​s​ ​r​e​t​r​o​ ​t​e​m​p​l​a​t​e​s​.
+	 */
+	projectTemplatesError: string
+	/**
+	 * A​n​ ​a​c​t​i​v​e​ ​s​u​b​s​c​r​i​p​t​i​o​n​ ​i​s​ ​r​e​q​u​i​r​e​d​ ​t​o​ ​a​c​c​e​s​s​ ​t​h​i​s​ ​p​r​o​j​e​c​t​.
+	 */
+	projectSubscriptionRequired: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​s​u​c​c​e​s​s​f​u​l​l​y​ ​j​o​i​n​e​d​ ​t​h​e​ ​o​r​g​a​n​i​z​a​t​i​o​n
+	 */
+	inviteJoinedOrganization: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​s​u​c​c​e​s​s​f​u​l​l​y​ ​j​o​i​n​e​d​ ​t​h​e​ ​d​e​p​a​r​t​m​e​n​t
+	 */
+	inviteJoinedDepartment: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​s​u​c​c​e​s​s​f​u​l​l​y​ ​j​o​i​n​e​d​ ​t​h​e​ ​t​e​a​m
+	 */
+	inviteJoinedTeam: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​s​u​c​c​e​s​s​f​u​l​l​y​ ​j​o​i​n​e​d​ ​t​h​e​ ​p​r​o​j​e​c​t
+	 */
+	inviteJoinedProject: string
+	/**
+	 * S​u​c​c​e​s​s
+	 */
+	inviteSuccess: string
+	/**
+	 * C​o​n​t​i​n​u​e
+	 */
+	inviteContinue: string
+	/**
+	 * F​a​i​l​u​r​e
+	 */
+	inviteFailure: string
+	/**
+	 * E​r​r​o​r​ ​p​r​o​c​e​s​s​i​n​g​ ​i​n​v​i​t​e
+	 */
+	inviteProcessError: string
+	/**
+	 * I​n​t​e​r​n​a​l​ ​e​r​r​o​r
+	 */
+	inviteInternalError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​i​n​v​i​t​e​.
+	 */
+	registerInviteError: string
+	/**
+	 * t​o​ ​j​o​i​n​ ​y​o​u​r​ ​T​e​a​m
+	 */
+	registerJoinTeam: string
+	/**
+	 * t​o​ ​j​o​i​n​ ​y​o​u​r​ ​O​r​g​a​n​i​z​a​t​i​o​n
+	 */
+	registerJoinOrganization: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​p​r​o​j​e​c​t​s​.
+	 */
+	projectsGetError: string
+	/**
+	 * S​t​r​e​a​m​l​i​n​e​ ​y​o​u​r​ ​t​e​a​m​'​s​ ​w​o​r​k​f​l​o​w​ ​w​i​t​h​ ​o​r​g​a​n​i​z​e​d​ ​P​r​o​j​e​c​t​s​ ​t​h​a​t​ ​k​e​e​p​ ​e​v​e​r​y​t​h​i​n​g​ ​c​o​n​n​e​c​t​e​d​.
+	 */
+	projectSalesPitch: string
+	/**
+	 * V​i​e​w​ ​P​r​o​j​e​c​t
+	 */
+	projectView: string
+	/**
+	 * G​l​o​b​a​l
+	 */
+	projectScopeGlobal: string
+	/**
+	 * N​e​w​:
+	 */
+	subscribeBannerNew: string
+	/**
+	 * S​u​b​s​c​r​i​b​e​ ​n​o​w
+	 */
+	subscribeBannerAction: string
+	/**
+	 * R​e​s​e​n​d
+	 */
+	inviteResend: string
+	/**
+	 * E​x​p​i​r​e​d
+	 */
+	inviteExpired: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​r​e​s​e​n​d​ ​t​h​e​ ​i​n​v​i​t​e​.
+	 */
+	inviteResendError: string
+	/**
+	 * S​e​t​t​i​n​g​s
+	 */
+	projectSettings: string
+	/**
+	 * L​e​a​v​e​ ​p​r​o​j​e​c​t
+	 */
+	projectLeave: string
+	/**
+	 * G​i​v​e​ ​u​p​ ​y​o​u​r​ ​r​o​l​e​ ​o​n​ ​t​h​i​s​ ​p​r​o​j​e​c​t​?
+	 */
+	projectLeaveConfirm: string
+	/**
+	 * Y​o​u​ ​l​e​f​t​ ​t​h​e​ ​p​r​o​j​e​c​t​.
+	 */
+	projectLeft: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​e​a​v​e​ ​t​h​e​ ​p​r​o​j​e​c​t​.
+	 */
+	projectLeaveError: string
+	/**
+	 * V​i​e​w​ ​a​l​l​ ​(​{​c​o​u​n​t​}​)
+	 * @param {number} count
+	 */
+	projectViewAll: RequiredParams<'count'>
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​n​o​ ​p​r​o​j​e​c​t​s​ ​y​e​t​.
+	 */
+	projectNoneYet: string
+	/**
+	 * R​e​m​o​v​i​n​g​ ​a​ ​p​r​o​j​e​c​t​ ​c​a​n​n​o​t​ ​b​e​ ​u​n​d​o​n​e​.​ ​I​t​s​ ​g​a​m​e​s​,​ ​r​e​t​r​o​s​ ​a​n​d​ ​s​t​o​r​y​b​o​a​r​d​s​ ​a​r​e​ ​k​e​p​t​.
+	 */
+	projectRemoveDescription: string
+	/**
+	 * T​h​e​ ​k​e​y​ ​c​a​n​'​t​ ​b​e​ ​c​h​a​n​g​e​d​ ​a​f​t​e​r​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​i​s​ ​c​r​e​a​t​e​d​.
+	 */
+	projectKeyPermanent: string
+	/**
 	 * C​h​e​c​k​ ​y​o​u​r​ ​e​m​a​i​l​.​ ​W​e​ ​s​e​n​t​ ​a​ ​l​i​n​k​ ​t​o​ ​{​e​m​a​i​l​}​,​ ​o​p​e​n​ ​i​t​ ​t​o​ ​a​c​t​i​v​a​t​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t​.​ ​I​f​ ​i​t​ ​e​x​p​i​r​e​s​,​ ​r​e​q​u​e​s​t​ ​a​ ​n​e​w​ ​o​n​e​ ​f​r​o​m​ ​t​h​e​ ​l​o​g​i​n​ ​p​a​g​e​.
 	 * @param {unknown} email
 	 */
@@ -4637,6 +4886,254 @@ export type TranslationFunctions = {
 	 * to join your Department
 	 */
 	registerJoinDepartment: () => LocalizedString
+	/**
+	 * That project key is already used here.
+	 */
+	projectKeyExists: () => LocalizedString
+	/**
+	 * Add existing
+	 */
+	projectAddExisting: () => LocalizedString
+	/**
+	 * Add
+	 */
+	projectAddSession: () => LocalizedString
+	/**
+	 * You facilitate nothing else that can be added.
+	 */
+	projectNoSessionsToAdd: () => LocalizedString
+	/**
+	 * Added to the project.
+	 */
+	projectSessionAdded: () => LocalizedString
+	/**
+	 * Only a facilitator can add this to a project.
+	 */
+	projectSessionRequiresFacilitator: () => LocalizedString
+	/**
+	 * Couldn't add to the project.
+	 */
+	projectSessionAddError: () => LocalizedString
+	/**
+	 * to join your Project
+	 */
+	registerJoinProject: () => LocalizedString
+	/**
+	 * My Projects
+	 */
+	myProjects: () => LocalizedString
+	/**
+	 * Couldn't load your projects.
+	 */
+	myProjectsError: () => LocalizedString
+	/**
+	 * Add team
+	 */
+	projectTeamAdd: () => LocalizedString
+	/**
+	 * Remove team
+	 */
+	projectTeamRemove: () => LocalizedString
+	/**
+	 * Remove this team from the project?
+	 */
+	projectTeamRemoveConfirm: () => LocalizedString
+	/**
+	 * No teams have been added yet.
+	 */
+	projectNoTeams: () => LocalizedString
+	/**
+	 * There are no other teams to add.
+	 */
+	projectNoTeamsToAdd: () => LocalizedString
+	/**
+	 * Couldn't update the project's teams.
+	 */
+	projectTeamsError: () => LocalizedString
+	/**
+	 * Team (optional)
+	 */
+	projectSessionTeam: () => LocalizedString
+	/**
+	 * No team
+	 */
+	projectSessionNoTeam: () => LocalizedString
+	/**
+	 * Select existing members
+	 */
+	projectSelectMembers: () => LocalizedString
+	/**
+	 * People already in the project's organization or team are added right away. Anyone else is sent an invite.
+	 */
+	projectInviteNote: () => LocalizedString
+	/**
+	 * Public
+	 */
+	projectPublic: () => LocalizedString
+	/**
+	 * Private
+	 */
+	projectPrivate: () => LocalizedString
+	/**
+	 * Public: everyone in the organization can open it
+	 */
+	projectPublicOrganization: () => LocalizedString
+	/**
+	 * Public: everyone in the department can open it
+	 */
+	projectPublicDepartment: () => LocalizedString
+	/**
+	 * A private project is only open to admins, people added to it and its teams.
+	 */
+	projectPrivateHelp: () => LocalizedString
+	/**
+	 * Search by name
+	 */
+	projectSessionSearch: () => LocalizedString
+	/**
+	 * Nothing matches your search.
+	 */
+	projectNoMatchingSessions: () => LocalizedString
+	/**
+	 * Load more
+	 */
+	projectLoadMore: () => LocalizedString
+	/**
+	 * Couldn't load the project.
+	 */
+	projectGetError: () => LocalizedString
+	/**
+	 * Couldn't load the project's estimation scales.
+	 */
+	projectScalesError: () => LocalizedString
+	/**
+	 * Couldn't load the project's retro templates.
+	 */
+	projectTemplatesError: () => LocalizedString
+	/**
+	 * An active subscription is required to access this project.
+	 */
+	projectSubscriptionRequired: () => LocalizedString
+	/**
+	 * You have successfully joined the organization
+	 */
+	inviteJoinedOrganization: () => LocalizedString
+	/**
+	 * You have successfully joined the department
+	 */
+	inviteJoinedDepartment: () => LocalizedString
+	/**
+	 * You have successfully joined the team
+	 */
+	inviteJoinedTeam: () => LocalizedString
+	/**
+	 * You have successfully joined the project
+	 */
+	inviteJoinedProject: () => LocalizedString
+	/**
+	 * Success
+	 */
+	inviteSuccess: () => LocalizedString
+	/**
+	 * Continue
+	 */
+	inviteContinue: () => LocalizedString
+	/**
+	 * Failure
+	 */
+	inviteFailure: () => LocalizedString
+	/**
+	 * Error processing invite
+	 */
+	inviteProcessError: () => LocalizedString
+	/**
+	 * Internal error
+	 */
+	inviteInternalError: () => LocalizedString
+	/**
+	 * Couldn't load the invite.
+	 */
+	registerInviteError: () => LocalizedString
+	/**
+	 * to join your Team
+	 */
+	registerJoinTeam: () => LocalizedString
+	/**
+	 * to join your Organization
+	 */
+	registerJoinOrganization: () => LocalizedString
+	/**
+	 * Couldn't load the projects.
+	 */
+	projectsGetError: () => LocalizedString
+	/**
+	 * Streamline your team's workflow with organized Projects that keep everything connected.
+	 */
+	projectSalesPitch: () => LocalizedString
+	/**
+	 * View Project
+	 */
+	projectView: () => LocalizedString
+	/**
+	 * Global
+	 */
+	projectScopeGlobal: () => LocalizedString
+	/**
+	 * New:
+	 */
+	subscribeBannerNew: () => LocalizedString
+	/**
+	 * Subscribe now
+	 */
+	subscribeBannerAction: () => LocalizedString
+	/**
+	 * Resend
+	 */
+	inviteResend: () => LocalizedString
+	/**
+	 * Expired
+	 */
+	inviteExpired: () => LocalizedString
+	/**
+	 * Couldn't resend the invite.
+	 */
+	inviteResendError: () => LocalizedString
+	/**
+	 * Settings
+	 */
+	projectSettings: () => LocalizedString
+	/**
+	 * Leave project
+	 */
+	projectLeave: () => LocalizedString
+	/**
+	 * Give up your role on this project?
+	 */
+	projectLeaveConfirm: () => LocalizedString
+	/**
+	 * You left the project.
+	 */
+	projectLeft: () => LocalizedString
+	/**
+	 * Couldn't leave the project.
+	 */
+	projectLeaveError: () => LocalizedString
+	/**
+	 * View all ({count})
+	 */
+	projectViewAll: (arg: { count: number }) => LocalizedString
+	/**
+	 * You have no projects yet.
+	 */
+	projectNoneYet: () => LocalizedString
+	/**
+	 * Removing a project cannot be undone. Its games, retros and storyboards are kept.
+	 */
+	projectRemoveDescription: () => LocalizedString
+	/**
+	 * The key can't be changed after the project is created.
+	 */
+	projectKeyPermanent: () => LocalizedString
 	/**
 	 * Check your email. We sent a link to {email}, open it to activate your account. If it expires, request a new one from the login page.
 	 */

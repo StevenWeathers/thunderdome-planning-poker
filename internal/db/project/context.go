@@ -1,0 +1,63 @@
+package project
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// GetProjectContext describes where the project sits and what the user may do with it. Admins of the owning team,
+// department or organization manage it. An entity can be viewed by its members and by admins above it.
+func (s *Service) GetProjectContext(ctx context.Context, projectID string, userID string) (*thunderdome.ProjectContext, error) {
+	var (
+		teamID, teamName, departmentID, departmentName, organizationID, organizationName sql.NullString
+		teamRole, departmentRole, organizationRole                                       sql.NullString
+		isDirectMember                                                                   bool
+	)
+
+	err := s.DB.QueryRowContext(ctx,
+		`SELECT t.id, t.name, od.id, od.name, o.id, o.name, tu.role, du.role, ou.role,
+			EXISTS (SELECT 1 FROM thunderdome.project_user pu WHERE pu.project_id = p.id AND pu.user_id = $2)
+		FROM thunderdome.project p
+		LEFT JOIN thunderdome.team t ON t.id = p.team_id
+		LEFT JOIN thunderdome.organization_department od ON od.id = COALESCE(p.department_id, t.department_id)
+		LEFT JOIN thunderdome.organization o
+			ON o.id = COALESCE(p.organization_id, t.organization_id, od.organization_id)
+		LEFT JOIN thunderdome.team_user tu ON tu.team_id = t.id AND tu.user_id = $2
+		LEFT JOIN thunderdome.department_user du ON du.department_id = od.id AND du.user_id = $2
+		LEFT JOIN thunderdome.organization_user ou ON ou.organization_id = o.id AND ou.user_id = $2
+		WHERE p.id = $1`,
+		projectID, userID,
+	).Scan(&teamID, &teamName, &departmentID, &departmentName, &organizationID, &organizationName,
+		&teamRole, &departmentRole, &organizationRole, &isDirectMember)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, thunderdome.ErrProjectNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("get project context error: %w", err)
+	}
+
+	orgAdmin := organizationRole.String == thunderdome.AdminUserType
+	departmentAdmin := orgAdmin || departmentRole.String == thunderdome.AdminUserType
+	teamAdmin := departmentAdmin || teamRole.String == thunderdome.AdminUserType
+
+	owner := func(id sql.NullString, name sql.NullString, canView bool) *thunderdome.ProjectOwner {
+		if !id.Valid {
+			return nil
+		}
+
+		return &thunderdome.ProjectOwner{ID: id.String, Name: name.String, CanView: canView}
+	}
+
+	return &thunderdome.ProjectContext{
+		// only a team's admins can come from the team itself
+		CanManage:      orgAdmin || departmentRole.String == thunderdome.AdminUserType || (teamID.Valid && teamAdmin),
+		IsDirectMember: isDirectMember,
+		Organization:   owner(organizationID, organizationName, organizationRole.Valid),
+		Department:     owner(departmentID, departmentName, orgAdmin || departmentRole.Valid),
+		Team:           owner(teamID, teamName, departmentAdmin || teamRole.Valid),
+	}, nil
+}

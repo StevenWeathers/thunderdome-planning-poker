@@ -279,6 +279,10 @@ func (d *OrganizationService) OrganizationUpdateUser(ctx context.Context, orgID 
 
 // OrganizationRemoveUser removes a user from an organization
 func (d *OrganizationService) OrganizationRemoveUser(ctx context.Context, orgID string, userID string) error {
+	if err := revokeProjectAccess(ctx, d.DB, organizationProjects, orgID, userID); err != nil {
+		return fmt.Errorf("organization remove user: %w", err)
+	}
+
 	_, err := d.DB.ExecContext(ctx,
 		`CALL thunderdome.organization_user_remove($1, $2);`,
 		orgID,

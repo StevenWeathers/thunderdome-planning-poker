@@ -341,6 +341,7 @@ needs.
 | `feature.poker`                         | FEATURE_POKER                         | Enable or Disable Agile Story Pointing (Poker) feature                                                                                   | true                                                      |
 | `feature.retro`                         | FEATURE_RETRO                         | Enable or Disable Agile Retrospectives feature                                                                                           | true                                                      |
 | `feature.storyboard`                    | FEATURE_STORYBOARD                    | Enable or Disable Agile Storyboard feature                                                                                               | true                                                      |
+| `feature.project`                       | FEATURE_PROJECT                       | Enable or Disable the Projects feature (work in progress)                                                                                | false                                                     |
 | `feature.health_check`                  | FEATURE_HEALTH_CHECK                  | Enable or Disable Team Health Checks feature                                                                                             | true                                                      |
 
 Only admins can list pending invites. With `ldap` or `header` authentication users can list and reject their own pending

@@ -681,20 +681,59 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects/{projectId}", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleDepartmentProjectUpdate()))))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects/{projectId}", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleDepartmentProjectDelete()))))
 
-		// Team projects (direct team routes only)
-		router.Handle("GET "+prefix+"/api/teams/{teamId}/projects", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamProjects()))))
-		router.Handle("POST "+prefix+"/api/teams/{teamId}/projects", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectCreate())))))
-		router.Handle("PUT "+prefix+"/api/teams/{teamId}/projects/{projectId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/teams/{teamId}/projects/{projectId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectDelete())))))
+		// Team projects
+		for _, teamPath := range []string{
+			"/api/teams/{teamId}",
+			"/api/organizations/{orgId}/teams/{teamId}",
+			"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
+		} {
+			path := prefix + teamPath + "/projects"
+			router.Handle("GET "+path, a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamProjects()))))
+			router.Handle("POST "+path, a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectCreate())))))
+			router.Handle("PUT "+path+"/{projectId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectUpdate())))))
+			router.Handle("DELETE "+path+"/{projectId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectDelete())))))
+		}
 
 		// Project operations
-		router.Handle("GET "+prefix+"/api/projects/{projectId}", a.userOnly(a.subscribedProjectOnly(a.projectUserOnly(a.handleGetProjectByID()))))
+		projectUser := func(h http.HandlerFunc) http.HandlerFunc {
+			return a.userOnly(a.subscribedProjectOnly(a.projectUserOnly(h)))
+		}
+		projectAdmin := func(h http.HandlerFunc) http.HandlerFunc {
+			return a.userOnly(a.subscribedProjectOnly(a.projectAdminOnly(h)))
+		}
+		router.Handle("GET "+prefix+"/api/projects/{projectId}", projectUser(a.handleGetProjectByID()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/estimation-scales", projectUser(a.handleGetProjectEstimationScales()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/retro-templates", projectUser(a.handleGetProjectRetroTemplates()))
+
+		// Project teams
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/teams", projectUser(a.handleGetProjectTeams()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/available-teams", projectAdmin(a.handleGetAvailableProjectTeams()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/teams/{teamId}", projectAdmin(a.handleProjectAddTeam()))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/teams/{teamId}", projectAdmin(a.handleProjectRemoveTeam()))
+
+		// Project members and invites
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/available-users", projectAdmin(a.handleGetProjectAvailableUsers()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/users", projectUser(a.handleGetProjectUsers()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/users", projectAdmin(a.handleProjectAddUser()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/users/{userId}", projectAdmin(a.handleProjectUpdateUser()))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/users/{userId}", projectAdmin(a.handleProjectRemoveUser()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/invites", projectAdmin(a.handleGetProjectUserInvites()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/invites", projectAdmin(a.handleProjectInviteUser()))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/invites/{inviteId}", projectAdmin(a.handleDeleteProjectUserInvite()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/invites/{inviteId}/resend", projectAdmin(a.handleResendProjectUserInvite()))
+		router.Handle("GET "+prefix+"/api/auth/invite/project/{inviteId}", a.handleGetProjectInviteByID())
+		router.Handle("GET "+prefix+"/api/users/{userId}/projects", a.userOnly(a.entityUserOnly(a.handleGetUserProjects())))
+		router.Handle("DELETE "+prefix+"/api/users/{userId}/projects/{projectId}", a.userOnly(a.entityUserOnly(a.handleLeaveProject())))
+		router.Handle("POST "+prefix+"/api/users/{userId}/invite/project/{inviteId}", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleUserProjectInvite()))))
+		router.Handle("DELETE "+prefix+"/api/users/{userId}/invite/project/{inviteId}", a.userOnly(a.registeredUserOnly(ownInvites(a.handleRejectUserProjectInvite()))))
 
 		// Project storyboards
 		if a.Config.FeatureStoryboard {
 			router.Handle("GET "+prefix+"/api/projects/{projectId}/storyboards", a.userOnly(a.subscribedProjectOnly(a.projectUserOnly(a.handleGetProjectStoryboards()))))
 			router.Handle("POST "+prefix+"/api/projects/{projectId}/storyboards", a.userOnly(a.subscribedProjectOnly(a.projectUserOnly(a.handleCreateProjectStoryboard()))))
 			router.Handle("DELETE "+prefix+"/api/projects/{projectId}/storyboards/{storyboardId}", a.userOnly(a.subscribedProjectOnly(a.projectAdminOnly(a.handleProjectStoryboardRemove()))))
+			router.Handle("POST "+prefix+"/api/projects/{projectId}/storyboards/{storyboardId}", projectUser(a.handleLinkProjectStoryboard()))
+			router.Handle("GET "+prefix+"/api/projects/{projectId}/linkable-storyboards", projectUser(a.handleGetLinkableProjectStoryboards()))
 		}
 
 		// Project retros
@@ -702,6 +741,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			router.Handle("GET "+prefix+"/api/projects/{projectId}/retros", a.userOnly(a.subscribedProjectOnly(a.projectUserOnly(a.handleGetProjectRetros()))))
 			router.Handle("POST "+prefix+"/api/projects/{projectId}/retros", a.userOnly(a.subscribedProjectOnly(a.projectUserOnly(a.handleCreateProjectRetro()))))
 			router.Handle("DELETE "+prefix+"/api/projects/{projectId}/retros/{retroId}", a.userOnly(a.subscribedProjectOnly(a.projectAdminOnly(a.handleProjectRetroRemove()))))
+			router.Handle("POST "+prefix+"/api/projects/{projectId}/retros/{retroId}", projectUser(a.handleLinkProjectRetro()))
+			router.Handle("GET "+prefix+"/api/projects/{projectId}/linkable-retros", projectUser(a.handleGetLinkableProjectRetros()))
 		}
 
 		// Project poker games
@@ -709,6 +750,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			router.Handle("GET "+prefix+"/api/projects/{projectId}/poker", a.userOnly(a.subscribedProjectOnly(a.projectUserOnly(a.handleGetProjectPokerGames()))))
 			router.Handle("POST "+prefix+"/api/projects/{projectId}/poker", a.userOnly(a.subscribedProjectOnly(a.projectUserOnly(a.handleCreateProjectPokerGame()))))
 			router.Handle("DELETE "+prefix+"/api/projects/{projectId}/poker/{gameId}", a.userOnly(a.subscribedProjectOnly(a.projectAdminOnly(a.handleProjectPokerGameRemove()))))
+			router.Handle("POST "+prefix+"/api/projects/{projectId}/poker/{gameId}", projectUser(a.handleLinkProjectPokerGame()))
+			router.Handle("GET "+prefix+"/api/projects/{projectId}/linkable-poker", projectUser(a.handleGetLinkableProjectPoker()))
 		}
 
 		// General project operations (admin)

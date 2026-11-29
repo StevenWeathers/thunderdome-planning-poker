@@ -16,6 +16,8 @@
     notes?: string;
     titleOptions?: string[];
     inheritedTitle?: string;
+    /** whether the member has a title and notes besides their role */
+    showDetails?: boolean;
   }
 
   let {
@@ -28,6 +30,7 @@
     notes = $bindable(''),
     titleOptions = [],
     inheritedTitle = '',
+    showDetails = true,
   }: Props = $props();
 
   const roles = ['ADMIN', 'MEMBER'];
@@ -71,7 +74,7 @@
       </SelectInput>
     </div>
 
-    {#if titleOptions.length > 0}
+    {#if showDetails && titleOptions.length > 0}
       <div class="mb-4">
         <label class="block text-gray-700 dark:text-gray-400 font-bold mb-2" for="userTitleChoice">
           {$LL.userTitleLabel()}
@@ -88,7 +91,7 @@
       </div>
     {/if}
 
-    {#if titleOptions.length === 0 || titleChoice === CUSTOM_TITLE}
+    {#if showDetails && (titleOptions.length === 0 || titleChoice === CUSTOM_TITLE)}
       <div class="mb-4">
         <label class="block text-gray-700 dark:text-gray-400 font-bold mb-2" for="userTitle">
           {titleOptions.length === 0 ? $LL.userTitleLabel() : $LL.userTitleCustomLabel()}
@@ -106,6 +109,7 @@
       </div>
     {/if}
 
+    {#if showDetails}
     <div class="mb-4">
       <label class="block text-gray-700 dark:text-gray-400 font-bold mb-2" for="userNotes">
         {$LL.userNotesLabel()}
@@ -123,6 +127,7 @@
         {$LL.userNotesHelp()}
       </p>
     </div>
+    {/if}
 
     <div>
       <div class="text-right">

@@ -1,8 +1,6 @@
 package http
 
 import (
-	"encoding/json"
-	"io"
 	"net/http"
 
 	"go.uber.org/zap"
@@ -11,12 +9,72 @@ import (
 )
 
 type projectRequestBody struct {
-	ProjectKey     string  `json:"projectKey" validate:"required,min=2,max=10"`
-	Name           string  `json:"name" validate:"required,min=1,max=255"`
+	ProjectKey     string  `json:"projectKey"`
+	Name           string  `json:"name" validate:"required,max=255"`
 	Description    string  `json:"description"`
 	OrganizationID *string `json:"organizationId"`
 	DepartmentID   *string `json:"departmentId"`
 	TeamID         *string `json:"teamId"`
+	IsPublic       *bool   `json:"isPublic"`
+}
+
+// toProject validates the request, which must name at least one entity the project belongs to
+func (b projectRequestBody) toProject(isUpdate bool) (*thunderdome.Project, error) {
+	project, err := scopedProjectRequestBody{
+		ProjectKey: b.ProjectKey, Name: b.Name, Description: b.Description, IsPublic: b.IsPublic,
+	}.toProject(isUpdate)
+	if err != nil {
+		return nil, err
+	}
+
+	owned := false
+	for _, id := range []*string{b.OrganizationID, b.DepartmentID, b.TeamID} {
+		if id == nil || *id == "" {
+			continue
+		}
+		if err := validate.Var(*id, "uuid"); err != nil {
+			return nil, Errorf(EINVALID, err.Error())
+		}
+		owned = true
+	}
+	if !owned {
+		return nil, Errorf(EINVALID, "project must be associated with at least one organization, department, or team")
+	}
+
+	project.OrganizationID = b.OrganizationID
+	project.DepartmentID = b.DepartmentID
+	project.TeamID = b.TeamID
+
+	return project, nil
+}
+
+// writeAdminProject decodes and validates the project in the request body, then stores it. The project ID is the one
+// being updated, empty when creating.
+func (s *Service) writeAdminProject(w http.ResponseWriter, r *http.Request, projectID string, write func(*thunderdome.Project) error) {
+	var body projectRequestBody
+	if !s.decodeBody(w, r, &body) {
+		return
+	}
+	if body.IsPublic == nil && projectID != "" {
+		current, err := s.currentVisibility(r.Context(), projectID)
+		if err != nil {
+			s.projectFailure(w, r, "admin get project", err, zap.String("project_id", projectID))
+			return
+		}
+		body.IsPublic = current
+	}
+	project, err := body.toProject(projectID != "")
+	if err != nil {
+		s.Failure(w, r, http.StatusBadRequest, err)
+		return
+	}
+
+	if err := write(project); err != nil {
+		s.projectFailure(w, r, "admin write project", err, zap.String("project_name", project.Name))
+		return
+	}
+
+	s.Success(w, r, http.StatusOK, project, nil)
 }
 
 // handleAdminGetProjects gets a list of projects
@@ -25,33 +83,23 @@ type projectRequestBody struct {
 //	@Description	get list of projects
 //	@Tags			project, admin
 //	@Produce		json
-//	@Param			limit	query	int	false	"Max number of results to return"
-//	@Param			offset	query	int	false	"Starting point to return rows from, should be multiplied by limit or 0"
-//	@Success		200		object	standardJsonResponse{data=[]thunderdome.Project}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Param			limit	query		int	false	"Max number of results to return"
+//	@Param			offset	query		int	false	"Starting point to return rows from, should be multiplied by limit or 0"
+//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.Project}
+//	@Failure		500		{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/projects [get]
 func (s *Service) handleAdminGetProjects() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
 		limit, offset := getLimitOffsetFromRequest(r)
-		projects, count, err := s.ProjectDataSvc.ListProjects(ctx, limit, offset)
+
+		projects, count, err := s.ProjectDataSvc.ListProjects(r.Context(), limit, offset)
 		if err != nil {
-			s.Logger.Ctx(ctx).Error("handleGetProjects error", zap.Error(err),
-				zap.Int("limit", limit), zap.Int("offset", offset),
-				zap.Stringp("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			s.projectFailure(w, r, "admin list projects", err)
 			return
 		}
 
-		meta := &pagination{
-			Count:  count,
-			Offset: offset,
-			Limit:  limit,
-		}
-
-		s.Success(w, r, http.StatusOK, projects, meta)
+		s.Success(w, r, http.StatusOK, projects, &pagination{Count: count, Offset: offset, Limit: limit})
 	}
 }
 
@@ -61,60 +109,18 @@ func (s *Service) handleAdminGetProjects() http.HandlerFunc {
 //	@Description	Creates a project
 //	@Tags			project, admin
 //	@Produce		json
-//	@Param			project	body	projectRequestBody	true	"new project object"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.Project}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Param			project	body		projectRequestBody	true	"new project object"
+//	@Success		200		{object}	standardJsonResponse{data=thunderdome.Project}
+//	@Failure		400		{object}	standardJsonResponse{}
+//	@Failure		409		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/projects [post]
 func (s *Service) handleAdminProjectCreate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
-		var project = projectRequestBody{}
-		body, bodyErr := io.ReadAll(r.Body)
-		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
-			return
-		}
-
-		jsonErr := json.Unmarshal(body, &project)
-		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
-			return
-		}
-
-		inputErr := validate.Struct(project)
-		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
-			return
-		}
-
-		// Validate that at least one association exists (organization, department, or team)
-		if project.OrganizationID == nil && project.DepartmentID == nil && project.TeamID == nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "project must be associated with at least one organization, department, or team"))
-			return
-		}
-
-		newProject := &thunderdome.Project{
-			ProjectKey:     project.ProjectKey,
-			Name:           project.Name,
-			Description:    project.Description,
-			OrganizationID: project.OrganizationID,
-			DepartmentID:   project.DepartmentID,
-			TeamID:         project.TeamID,
-		}
-
-		err := s.ProjectDataSvc.CreateProject(ctx, newProject)
-		if err != nil {
-			s.Logger.Ctx(ctx).Error("handleProjectCreate error", zap.Error(err),
-				zap.String("project_name", project.Name),
-				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
-			return
-		}
-
-		s.Success(w, r, http.StatusOK, newProject, nil)
+		s.writeAdminProject(w, r, "", func(p *thunderdome.Project) error {
+			return s.ProjectDataSvc.CreateProject(r.Context(), p)
+		})
 	}
 }
 
@@ -124,69 +130,27 @@ func (s *Service) handleAdminProjectCreate() http.HandlerFunc {
 //	@Description	Updates a Project
 //	@Tags			project, admin
 //	@Produce		json
-//	@Param			projectId	path	string				true	"the project ID to update"
-//	@Param			project		body	projectRequestBody	true	"project object to update"
-//	@Success		200			object	standardJsonResponse{data=thunderdome.Project}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Param			projectId	path		string				true	"the project ID to update"
+//	@Param			project		body		projectRequestBody	true	"project object to update"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.Project}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/projects/{projectId} [put]
 func (s *Service) handleAdminProjectUpdate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
-
-		projectID := r.PathValue("projectId")
-		idErr := validate.Var(projectID, "required,uuid")
-		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
 			return
 		}
 
-		var project = projectRequestBody{}
-		body, bodyErr := io.ReadAll(r.Body)
-		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
-			return
-		}
+		s.writeAdminProject(w, r, ids[0], func(p *thunderdome.Project) error {
+			p.ID = ids[0]
 
-		jsonErr := json.Unmarshal(body, &project)
-		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
-			return
-		}
-
-		inputErr := validate.Struct(project)
-		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
-			return
-		}
-
-		// Validate that at least one association exists (organization, department, or team)
-		if project.OrganizationID == nil && project.DepartmentID == nil && project.TeamID == nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "project must be associated with at least one organization, department, or team"))
-			return
-		}
-
-		updatedProject := &thunderdome.Project{
-			ID:             projectID,
-			ProjectKey:     project.ProjectKey,
-			Name:           project.Name,
-			Description:    project.Description,
-			OrganizationID: project.OrganizationID,
-			DepartmentID:   project.DepartmentID,
-			TeamID:         project.TeamID,
-		}
-
-		err := s.ProjectDataSvc.UpdateProject(ctx, updatedProject)
-		if err != nil {
-			s.Logger.Ctx(ctx).Error("handleProjectUpdate error", zap.Error(err), zap.String("project_id", projectID),
-				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
-			return
-		}
-
-		s.Success(w, r, http.StatusOK, updatedProject, nil)
+			return s.ProjectDataSvc.UpdateProject(r.Context(), p)
+		})
 	}
 }
 
@@ -196,29 +160,22 @@ func (s *Service) handleAdminProjectUpdate() http.HandlerFunc {
 //	@Description	Deletes a Project
 //	@Tags			project, admin
 //	@Produce		json
-//	@Param			projectId	path	string	true	"the project ID to delete"
-//	@Success		200			object	standardJsonResponse{}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Param			projectId	path		string	true	"the project ID to delete"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/projects/{projectId} [delete]
 func (s *Service) handleAdminProjectDelete() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
-
-		projectID := r.PathValue("projectId")
-		idErr := validate.Var(projectID, "required,uuid")
-		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
 			return
 		}
 
-		err := s.ProjectDataSvc.DeleteProject(ctx, projectID)
-		if err != nil {
-			s.Logger.Ctx(ctx).Error("handleProjectDelete error", zap.Error(err), zap.String("project_id", projectID),
-				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+		if err := s.ProjectDataSvc.DeleteProject(r.Context(), ids[0]); err != nil {
+			s.projectFailure(w, r, "admin delete project", err, zap.String("project_id", ids[0]))
 			return
 		}
 
@@ -232,34 +189,25 @@ func (s *Service) handleAdminProjectDelete() http.HandlerFunc {
 //	@Description	get a specific project by its ID
 //	@Tags			project, admin
 //	@Produce		json
-//	@Param			projectId	path	string	true	"the project ID"
-//	@Success		200			object	standardJsonResponse{data=thunderdome.Project}
-//	@Failure		404			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.Project}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/admin/projects/{projectId} [get]
 func (s *Service) handleAdminGetProjectByID() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
-
-		projectID := r.PathValue("projectId")
-		idErr := validate.Var(projectID, "required,uuid")
-		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
 			return
 		}
 
-		project, err := s.ProjectDataSvc.GetProjectByID(ctx, projectID)
+		project, err := s.ProjectDataSvc.GetProjectByID(r.Context(), ids[0])
+		if err == nil && project == nil {
+			err = thunderdome.ErrProjectNotFound
+		}
 		if err != nil {
-			s.Logger.Ctx(ctx).Error("handleAdminGetProjectByID error", zap.Error(err), zap.String("project_id", projectID),
-				zap.Stringp("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
-			return
-		}
-
-		if project == nil {
-			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "Project not found"))
+			s.projectFailure(w, r, "admin get project", err, zap.String("project_id", ids[0]))
 			return
 		}
 

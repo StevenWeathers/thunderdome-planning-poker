@@ -32,7 +32,7 @@
         projectCount = result.meta.count;
       })
       .catch(function () {
-        notifications.danger('Failed to fetch projects');
+        notifications.danger($LL.projectsGetError());
       });
   }
 

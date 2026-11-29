@@ -1,5 +1,6 @@
 <script lang="ts">
   import Table from '../table/Table.svelte';
+  import Badge from '../global/Badge.svelte';
   import HeadCol from '../table/HeadCol.svelte';
   import TableRow from '../table/TableRow.svelte';
   import RowCol from '../table/RowCol.svelte';
@@ -43,6 +44,10 @@
     organizationId?: string;
     departmentId?: string;
     teamId?: string;
+    isPublic?: boolean;
+    ownerName?: string;
+    ownerOrganizationId?: string;
+    ownerOrganizationName?: string;
     createdAt: string;
   }
 
@@ -117,18 +122,21 @@
   // Only allow create button if user has permissions AND a scope is set
   let canCreateProject = $derived((isAdmin || isEntityAdmin) && hasScopeSet);
 
+  // a team page also lists the organization and department projects the team takes part in
+  const canManage = (project: Project) => (isAdmin || isEntityAdmin) && (!teamId || project.teamId === teamId);
+
   function getProjectScope(project: Project): string {
-    if (project.teamId) return 'Team';
-    if (project.departmentId) return 'Department';
-    if (project.organizationId) return 'Organization';
-    return 'Global';
+    if (project.teamId) return $LL.team();
+    if (project.departmentId) return $LL.department();
+    if (project.organizationId) return $LL.organization();
+    return $LL.projectScopeGlobal();
   }
 
   function getScopeLink(project: Project): string | null {
     if (isAdminPage) {
       if (project.teamId) return `${appRoutes.adminTeams}/${project.teamId}`;
       if (project.departmentId)
-        return `${appRoutes.adminOrganizations}/${project.organizationId}/department/${project.departmentId}`;
+        return `${appRoutes.adminOrganizations}/${project.ownerOrganizationId}/department/${project.departmentId}`;
       if (project.organizationId) return `${appRoutes.adminOrganizations}/${project.organizationId}`;
     } else {
       if (project.teamId) return `${appRoutes.teams}/${project.teamId}`;
@@ -187,6 +195,14 @@
               <RowCol>
                 <div class="font-medium text-gray-900 dark:text-gray-200">
                   <span data-testid="project-name">{project.name}</span>
+                  {#if !project.teamId}
+                    <Badge
+                      label={project.isPublic ? $LL.projectPublic() : $LL.projectPrivate()}
+                      color={project.isPublic ? 'green' : 'gray'}
+                      testId="project-visibility"
+                      class="ms-2"
+                    />
+                  {/if}
                 </div>
               </RowCol>
               <RowCol>
@@ -212,6 +228,14 @@
                       {getProjectScope(project)}
                     </span>
                   {/if}
+                  {#if project.ownerName}
+                    <div class="mt-1 text-sm text-gray-700 dark:text-gray-300" data-testid="project-owner">
+                      {project.ownerName}
+                      {#if project.ownerOrganizationName && !(project.organizationId && !project.teamId && !project.departmentId)}
+                        <span class="text-gray-500 dark:text-gray-400">({project.ownerOrganizationName})</span>
+                      {/if}
+                    </div>
+                  {/if}
                 </RowCol>
               {/if}
               <RowCol>
@@ -220,16 +244,14 @@
                 </span>
               </RowCol>
               <RowCol type="action">
-                {#if isAdmin || isEntityAdmin}
-                  <CrudActions
-                    detailsLink={isAdminPage
-                      ? `${appRoutes.adminProjects}/${project.id}`
-                      : `${appRoutes.projects}/${project.id}`}
-                    detailsLinkText="View Project"
-                    editBtnClickHandler={toggleUpdateProject(project)}
-                    deleteBtnClickHandler={toggleRemoveProject(project.id)}
-                  />
-                {/if}
+                <CrudActions
+                  detailsLink={`${appRoutes.projects}/${project.id}`}
+                  detailsLinkText={$LL.projectView()}
+                  editBtnEnabled={canManage(project)}
+                  editBtnClickHandler={toggleUpdateProject(project)}
+                  deleteBtnEnabled={canManage(project)}
+                  deleteBtnClickHandler={toggleRemoveProject(project.id)}
+                />
               </RowCol>
             </TableRow>
           {/each}
@@ -268,6 +290,7 @@
       organizationId={updateProject.organizationId || organizationId}
       departmentId={updateProject.departmentId || departmentId}
       teamId={updateProject.teamId || teamId}
+      isPublic={updateProject.isPublic}
       {apiPrefix}
       {xfetch}
       {notifications}

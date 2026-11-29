@@ -20,6 +20,7 @@
     orgInviteId: any;
     teamInviteId: any;
     deptInviteId?: any;
+    projectInviteId?: any;
     subscription?: boolean;
   }
 
@@ -33,6 +34,7 @@
     orgInviteId,
     teamInviteId,
     deptInviteId,
+    projectInviteId,
     subscription = false,
   }: Props = $props();
 
@@ -55,6 +57,9 @@
     }
     if (deptInviteId) {
       tp = `${appRoutes.invite}/department/${deptInviteId}`;
+    }
+    if (projectInviteId) {
+      tp = `${appRoutes.invite}/project/${projectInviteId}`;
     }
     if (subscription) {
       tp = `${appRoutes.subscriptionPricing}`;
@@ -135,15 +140,19 @@
   }
 
   function getInviteDetails() {
-    const inviteType = teamInviteId ? 'team' : deptInviteId ? 'department' : 'organization';
-    const inviteId = teamInviteId || deptInviteId || orgInviteId;
+    const [inviteType, inviteId] = Object.entries({
+      team: teamInviteId,
+      department: deptInviteId,
+      project: projectInviteId,
+      organization: orgInviteId,
+    }).find(([, id]) => id) ?? ['organization', orgInviteId];
     xfetch(`/api/auth/invite/${inviteType}/${inviteId}`)
       .then(res => res.json())
       .then(function (result) {
         inviteDetails = result.data;
       })
       .catch(function () {
-        notifications.danger(`Failed to get ${inviteType} invite`);
+        notifications.danger($LL.registerInviteError());
       });
   }
 
@@ -152,7 +161,7 @@
     'font-bold underline text-blue-600 dark:text-cyan-300 hover:text-purple-700 dark:hover:text-yellow-thunder transition-colors duration-300';
 
   onMount(() => {
-    if (orgInviteId || teamInviteId || deptInviteId) {
+    if (orgInviteId || teamInviteId || deptInviteId || projectInviteId) {
       wasInvited = true;
       getInviteDetails();
     }
@@ -173,13 +182,16 @@
       {$LL.register()}
     </h1>
     {#if teamInviteId != null}
-      <div class={loginLinkContextClasses}>to join your Team</div>
+      <div class={loginLinkContextClasses}>{$LL.registerJoinTeam()}</div>
     {/if}
     {#if orgInviteId != null}
-      <div class={loginLinkContextClasses}>to join your Organization</div>
+      <div class={loginLinkContextClasses}>{$LL.registerJoinOrganization()}</div>
     {/if}
     {#if deptInviteId != null}
       <div class={loginLinkContextClasses}>{$LL.registerJoinDepartment()}</div>
+    {/if}
+    {#if projectInviteId != null}
+      <div class={loginLinkContextClasses}>{$LL.registerJoinProject()}</div>
     {/if}
     {#if battleId}
       <div class={loginLinkContextClasses}>

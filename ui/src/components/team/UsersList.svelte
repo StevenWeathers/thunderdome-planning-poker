@@ -85,10 +85,12 @@
     });
 
     Promise.all(requests)
-      .then(function () {
+      .then(function (results) {
         toggleAddUser();
         dispatch('user-invited');
-        notifications.success($LL.userInviteSent());
+        // an email belonging to someone who needs no invite adds them right away
+        const allAdded = results.every(result => result?.meta?.user_added);
+        notifications.success(allAdded ? $LL.userAddSuccess() : $LL.userInviteSent());
         getUsers();
       })
       .catch(function () {
@@ -134,8 +136,16 @@
     showUpdateUser = !showUpdateUser;
   };
 
+  // project members only have a role
+  const showDetails = $derived(pageType !== 'project');
+
   // load the organization titles before opening the form, teams without an organization have none
   function openUpdateUser(user: any) {
+    if (!showDetails) {
+      toggleUpdateUser(user)();
+      return;
+    }
+
     xfetch(`${teamPrefix}/user-titles`)
       .then(res => res.json())
       .then(function (result) {
@@ -172,9 +182,11 @@
           <HeadCol>
             {$LL.email()}
           </HeadCol>
-          <HeadCol>
-            {$LL.userTitleLabel()}
-          </HeadCol>
+          {#if showDetails}
+            <HeadCol>
+              {$LL.userTitleLabel()}
+            </HeadCol>
+          {/if}
           <HeadCol>
             {$LL.role()}
           </HeadCol>
@@ -213,6 +225,7 @@
               <RowCol>
                 <span data-testid="user-email">{user.email}</span>
               </RowCol>
+              {#if showDetails}
               <RowCol>
                 <div class="min-w-48 max-w-xs whitespace-normal break-words">
                   <div class="text-gray-900 dark:text-gray-200" data-testid="user-title">
@@ -235,6 +248,7 @@
                   {/if}
                 </div>
               </RowCol>
+              {/if}
               <RowCol>
                 <div class="text-sm text-gray-500 dark:text-gray-300">
                   {user.role}
@@ -263,6 +277,7 @@
       {pageType}
       {orgId}
       {deptId}
+      availableUsersEndpoint={pageType === 'project' ? `${teamPrefix}/available-users` : ''}
       {xfetch}
       {notifications}
     />
@@ -279,6 +294,7 @@
       notes={updateUser.notes || ''}
       inheritedTitle={updateUser.inheritedTitle || ''}
       {titleOptions}
+      {showDetails}
     />
   {/if}
 

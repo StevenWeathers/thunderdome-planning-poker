@@ -516,6 +516,10 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.OrganizationUserInvite'
         type: array
+      projectInvites:
+        items:
+          $ref: '#/definitions/thunderdome.ProjectUserInvite'
+        type: array
       teamInvites:
         items:
           $ref: '#/definitions/thunderdome.TeamUserInvite'
@@ -626,27 +630,48 @@ definitions:
     - format
     - name
     type: object
+  http.projectAddUserRequestBody:
+    properties:
+      role:
+        enum:
+        - MEMBER
+        - ADMIN
+        type: string
+      user_id:
+        type: string
+    required:
+    - role
+    - user_id
+    type: object
   http.projectRequestBody:
     properties:
       departmentId:
         type: string
       description:
         type: string
+      isPublic:
+        type: boolean
       name:
         maxLength: 255
-        minLength: 1
         type: string
       organizationId:
         type: string
       projectKey:
-        maxLength: 10
-        minLength: 2
         type: string
       teamId:
         type: string
     required:
     - name
-    - projectKey
+    type: object
+  http.projectUpdateUserRequestBody:
+    properties:
+      role:
+        enum:
+        - MEMBER
+        - ADMIN
+        type: string
+    required:
+    - role
     type: object
   http.resetPasswordRequestBody:
     properties:
@@ -810,17 +835,20 @@ definitions:
     properties:
       description:
         type: string
+      isPublic:
+        description: |-
+          IsPublic opens an organization or department project to everyone in it, projects are private by default
+          An update that leaves it out keeps the current setting
+        type: boolean
       name:
         maxLength: 255
-        minLength: 1
         type: string
       projectKey:
-        maxLength: 10
-        minLength: 2
+        description: Required to create. It can't be changed afterwards, so an update
+          may leave it out
         type: string
     required:
     - name
-    - projectKey
     type: object
   http.standardJsonResponse:
     properties:
@@ -1816,15 +1844,86 @@ definitions:
         type: string
       id:
         type: string
+      isPublic:
+        description: IsPublic opens an organization or department project to everyone
+          in it
+        type: boolean
       name:
         type: string
       organizationId:
+        type: string
+      ownerName:
+        description: The owner names are only filled in the listing of all projects
+        type: string
+      ownerOrganizationId:
+        type: string
+      ownerOrganizationName:
         type: string
       projectKey:
         type: string
       teamId:
         type: string
       updatedAt:
+        type: string
+    type: object
+  thunderdome.ProjectSession:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  thunderdome.ProjectTeam:
+    properties:
+      canUse:
+        description: CanUse reports whether the session user may create the project's
+          sessions for this team
+        type: boolean
+      departmentId:
+        type: string
+      departmentName:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  thunderdome.ProjectUser:
+    properties:
+      avatar:
+        type: string
+      email:
+        type: string
+      gravatarHash:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      pictureUrl:
+        type: string
+      role:
+        type: string
+    type: object
+  thunderdome.ProjectUserInvite:
+    properties:
+      created_date:
+        type: string
+      email:
+        type: string
+      expire_date:
+        type: string
+      expired:
+        description: Expired invites can no longer be accepted until a project admin
+          resends them
+        type: boolean
+      invite_id:
+        type: string
+      project_id:
+        type: string
+      project_name:
+        type: string
+      role:
         type: string
     type: object
   thunderdome.Retro:
@@ -2556,6 +2655,40 @@ definitions:
       subscribed:
         type: boolean
       updatedDate:
+        type: string
+    type: object
+  thunderdome.UserProject:
+    properties:
+      createdAt:
+        type: string
+      departmentId:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      isPublic:
+        description: IsPublic opens an organization or department project to everyone
+          in it
+        type: boolean
+      name:
+        type: string
+      organizationId:
+        type: string
+      ownerName:
+        description: The owner names are only filled in the listing of all projects
+        type: string
+      ownerOrganizationId:
+        type: string
+      ownerOrganizationName:
+        type: string
+      projectKey:
+        type: string
+      role:
+        type: string
+      teamId:
+        type: string
+      updatedAt:
         type: string
     type: object
   thunderdome.UserTeam:
@@ -3557,6 +3690,10 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "500":
           description: Internal Server Error
           schema:
@@ -3585,6 +3722,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":
@@ -3659,6 +3800,14 @@ paths:
               type: object
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":
@@ -4836,6 +4985,30 @@ paths:
                   type: array
               type: object
       summary: Get Organization Invite
+      tags:
+      - auth
+  /auth/invite/project/{inviteId}:
+    get:
+      description: Get a project user invite details
+      parameters:
+      - description: the invite ID
+        in: path
+        name: inviteId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectUserInvite'
+              type: object
+      summary: Get Project Invite
       tags:
       - auth
   /auth/invite/team/{inviteId}:
@@ -6225,6 +6398,15 @@ paths:
         name: departmentId
         required: true
         type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from, should be multiplied by limit
+          or 0
+        in: query
+        name: offset
+        type: integer
       produces:
       - application/json
       responses:
@@ -6287,6 +6469,10 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "500":
           description: Internal Server Error
           schema:
@@ -6324,6 +6510,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":
@@ -6373,6 +6563,14 @@ paths:
               type: object
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":
@@ -6896,6 +7094,184 @@ paths:
       summary: Update Team Persona Template
       tags:
       - personaTemplate
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/projects:
+    get:
+      description: get list of projects for a team
+      parameters:
+      - description: Team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from, should be multiplied by limit
+          or 0
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Project'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Projects
+      tags:
+      - project
+    post:
+      description: Creates a Team project
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: new project object
+        in: body
+        name: project
+        required: true
+        schema:
+          $ref: '#/definitions/http.scopedProjectRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Project'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Team Project
+      tags:
+      - project
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/projects/{projectId}:
+    delete:
+      description: Deletes a Team Project
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the project ID to delete
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Team Project
+      tags:
+      - project
+    put:
+      description: Updates a Team Project
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the project ID to update
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: project object to update
+        in: body
+        name: project
+        required: true
+        schema:
+          $ref: '#/definitions/http.scopedProjectRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Project'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Team Project
+      tags:
+      - project
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-tags:
     get:
       description: get list of retro tags for a team
@@ -8025,6 +8401,15 @@ paths:
         name: orgId
         required: true
         type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from, should be multiplied by limit
+          or 0
+        in: query
+        name: offset
+        type: integer
       produces:
       - application/json
       responses:
@@ -8082,6 +8467,10 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "500":
           description: Internal Server Error
           schema:
@@ -8114,6 +8503,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":
@@ -8158,6 +8551,14 @@ paths:
               type: object
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":
@@ -8984,6 +9385,184 @@ paths:
       summary: Update Team Persona Template
       tags:
       - personaTemplate
+  /organizations/{orgId}/teams/{teamId}/projects:
+    get:
+      description: get list of projects for a team
+      parameters:
+      - description: Team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from, should be multiplied by limit
+          or 0
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Project'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Projects
+      tags:
+      - project
+    post:
+      description: Creates a Team project
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: new project object
+        in: body
+        name: project
+        required: true
+        schema:
+          $ref: '#/definitions/http.scopedProjectRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Project'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Team Project
+      tags:
+      - project
+  /organizations/{orgId}/teams/{teamId}/projects/{projectId}:
+    delete:
+      description: Deletes a Team Project
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the project ID to delete
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Team Project
+      tags:
+      - project
+    put:
+      description: Updates a Team Project
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the project ID to update
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: project object to update
+        in: body
+        name: project
+        required: true
+        schema:
+          $ref: '#/definitions/http.scopedProjectRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Project'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Team Project
+      tags:
+      - project
   /organizations/{orgId}/teams/{teamId}/retro-tags:
     get:
       description: get list of retro tags for a team
@@ -9463,7 +10042,9 @@ paths:
       - organization
   /projects/{projectId}:
     get:
-      description: get a specific project by its ID
+      description: |-
+        get a specific project by its ID, the meta includes the session user's role in it, what they may do with it
+        and the entities it sits under
       parameters:
       - description: the project ID
         in: path
@@ -9495,10 +10076,358 @@ paths:
       summary: Get Project by ID
       tags:
       - project
+  /projects/{projectId}/available-teams:
+    get:
+      description: get the teams of the project's organization or department that
+        aren't on the project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectTeam'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Available Project Teams
+      tags:
+      - project
+  /projects/{projectId}/available-users:
+    get:
+      description: |-
+        get the people of the project's organization, or team, who aren't on the project. The session user
+        has to be one of them, so that invited outsiders can't list them.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectUser'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Available Project Users
+      tags:
+      - project
+  /projects/{projectId}/estimation-scales:
+    get:
+      description: get the estimation scales of the project's team and organization
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: include this project team's
+        in: query
+        name: teamId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.EstimationScale'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Estimation Scales
+      tags:
+      - project
+  /projects/{projectId}/invites:
+    get:
+      description: get the project's pending invites and those that expired in the
+        last 30 days
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectUserInvite'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Invites
+      tags:
+      - project
+    post:
+      description: |-
+        add a user by email. People of the project's organization, or its team when it has none, are added
+        right away and anyone else is sent an invite.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the user to invite
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/http.teamInviteUserRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Invite Project User
+      tags:
+      - project
+  /projects/{projectId}/invites/{inviteId}:
+    delete:
+      description: delete a pending invite to the project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the invite ID
+        in: path
+        name: inviteId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Project Invite
+      tags:
+      - project
+  /projects/{projectId}/invites/{inviteId}/resend:
+    post:
+      description: |-
+        give an invite, expired or not, another 24 hours and email it again. Someone who has since joined the
+        project's organization or team is added right away instead.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the invite ID
+        in: path
+        name: inviteId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Resend Project Invite
+      tags:
+      - project
+  /projects/{projectId}/linkable-poker:
+    get:
+      description: get the poker games the session user facilitates that aren't on
+        the project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: only names containing this text
+        in: query
+        name: search
+        type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from, should be multiplied by limit
+          or 0
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectSession'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Linkable Project Poker
+      tags:
+      - project
+  /projects/{projectId}/linkable-retros:
+    get:
+      description: get the retros the session user facilitates that aren't on the
+        project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: only names containing this text
+        in: query
+        name: search
+        type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from, should be multiplied by limit
+          or 0
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectSession'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Linkable Project Retros
+      tags:
+      - project
+  /projects/{projectId}/linkable-storyboards:
+    get:
+      description: get the storyboards the session user facilitates that aren't on
+        the project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: only names containing this text
+        in: query
+        name: search
+        type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from, should be multiplied by limit
+          or 0
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectSession'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Linkable Project Storyboards
+      tags:
+      - project
   /projects/{projectId}/poker:
     get:
       description: Retrieve poker games for a specific project
       parameters:
+      - description: a project team the new session belongs to
+        in: query
+        name: teamId
+        type: string
       - description: the project ID to get pokergames for
         in: path
         name: projectId
@@ -9622,10 +10551,80 @@ paths:
       tags:
       - projects
       - poker
+    post:
+      description: Link a poker game the session user facilitates to the project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the game ID
+        in: path
+        name: gameId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Project Poker
+      tags:
+      - projects
+      - poker
+  /projects/{projectId}/retro-templates:
+    get:
+      description: get the retro templates of the project's team and organization
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: include this project team's
+        in: query
+        name: teamId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RetroTemplate'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Retro Templates
+      tags:
+      - project
   /projects/{projectId}/retros:
     get:
       description: Retrieve retros for a specific project
       parameters:
+      - description: a project team the new session belongs to
+        in: query
+        name: teamId
+        type: string
       - description: the project ID to get retros for
         in: path
         name: projectId
@@ -9742,10 +10741,44 @@ paths:
       tags:
       - projects
       - retro
+    post:
+      description: Link a retro the session user facilitates to the project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Project Retro
+      tags:
+      - projects
+      - retro
   /projects/{projectId}/storyboards:
     get:
       description: Retrieve storyboards for a specific project
       parameters:
+      - description: a project team the new session belongs to
+        in: query
+        name: teamId
+        type: string
       - description: the project ID to get storyboards for
         in: path
         name: projectId
@@ -9860,6 +10893,261 @@ paths:
       tags:
       - projects
       - storyboard
+    post:
+      description: Link a storyboard the session user facilitates to the project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Project Storyboard
+      tags:
+      - projects
+      - storyboard
+  /projects/{projectId}/teams:
+    get:
+      description: get the teams taking part in an organization or department project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectTeam'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Teams
+      tags:
+      - project
+  /projects/{projectId}/teams/{teamId}:
+    delete:
+      description: remove a team from the project, its sessions stay on the project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Project Team
+      tags:
+      - project
+    post:
+      description: add a team of the project's organization or department to the project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Project Team
+      tags:
+      - project
+  /projects/{projectId}/users:
+    get:
+      description: get the users added to the project, emails are only shown to project
+        admins
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from, should be multiplied by limit
+          or 0
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectUser'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Users
+      tags:
+      - project
+    post:
+      description: add a user of the project's organization, or of its team when it
+        has none
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the user to add
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/http.projectAddUserRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Project User
+      tags:
+      - project
+  /projects/{projectId}/users/{userId}:
+    delete:
+      description: remove a user added to the project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Project User
+      tags:
+      - project
+    put:
+      description: change the role of a user added to the project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the new role
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/http.projectUpdateUserRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Project User
+      tags:
+      - project
   /retro-templates/public:
     get:
       description: get list of public retro templates
@@ -12847,13 +14135,22 @@ paths:
       - poker-settings
   /teams/{teamId}/projects:
     get:
-      description: get list of projects for a team via direct team route
+      description: get list of projects for a team
       parameters:
       - description: Team ID
         in: path
         name: teamId
         required: true
         type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from, should be multiplied by limit
+          or 0
+        in: query
+        name: offset
+        type: integer
       produces:
       - application/json
       responses:
@@ -12882,7 +14179,7 @@ paths:
       tags:
       - project
     post:
-      description: Creates a Team project via direct team route
+      description: Creates a Team project
       parameters:
       - description: the team ID
         in: path
@@ -12911,6 +14208,10 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "500":
           description: Internal Server Error
           schema:
@@ -12922,7 +14223,7 @@ paths:
       - project
   /teams/{teamId}/projects/{projectId}:
     delete:
-      description: Deletes a Team Project via direct team route
+      description: Deletes a Team Project
       parameters:
       - description: the team ID
         in: path
@@ -12945,6 +14246,10 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "500":
           description: Internal Server Error
           schema:
@@ -12955,7 +14260,7 @@ paths:
       tags:
       - project
     put:
-      description: Updates a Team Project via direct team route
+      description: Updates a Team Project
       parameters:
       - description: the team ID
         in: path
@@ -12987,6 +14292,14 @@ paths:
               type: object
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":
@@ -14437,6 +15750,66 @@ paths:
       summary: User Organization Invite
       tags:
       - user
+  /users/{userId}/invite/project/{inviteId}:
+    delete:
+      description: Rejects a project invite for the user
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the invite ID
+        in: path
+        name: inviteId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Reject User Project Invite
+      tags:
+      - user
+    post:
+      description: Accepts a project invite, adding the user to the project only
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the invite ID
+        in: path
+        name: inviteId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.UserProject'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: User Project Invite
+      tags:
+      - user
   /users/{userId}/invite/team/{inviteId}:
     delete:
       description: Rejects a team invite for the user
@@ -14784,6 +16157,78 @@ paths:
       summary: Create Organization
       tags:
       - organization
+  /users/{userId}/projects:
+    get:
+      description: get every project the user can open
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from, should be multiplied by limit
+          or 0
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.UserProject'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get User Projects
+      tags:
+      - project
+  /users/{userId}/projects/{projectId}:
+    delete:
+      description: give up the role on a project, only for users from outside the
+        organization or team that owns it
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Leave Project
+      tags:
+      - project
   /users/{userId}/request-verify:
     post:
       description: Sends verification Email

@@ -2,39 +2,320 @@ package project
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 
-	"go.uber.org/zap"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// IsUserProjectMember returns whether the user has access to the project and the inherited role
-// Role inheritance precedence: Project role > Team role > Department role > Organization role.
-// If the user isn't associated at any scope, returns (false, "").
+// IsUserProjectMember returns whether the user has access to the project and their role in it.
+// Admins of the owning team, department or organization, including the owner's parents, are project admins.
+// Otherwise a direct project role applies, then membership of the owner itself, then of a team taking part.
+// Membership of an organization or department only opens its public projects.
+// Being a plain member of a parent grants nothing.
 func (s *Service) IsUserProjectMember(ctx context.Context, userID, projectID string) (bool, string, error) {
 	var (
-		isMember bool
-		role     string
+		ownerIsTeam, ownerIsDepartment, inProjectTeam, isPublic bool
+		projectRole, teamRole, departmentRole, orgRole          sql.NullString
 	)
 
-	err := s.DB.QueryRowContext(ctx, `
-			SELECT
-				(COALESCE(pu.user_id, tu.user_id, du.user_id, ou.user_id) IS NOT NULL) AS is_member,
-				COALESCE(pu.role, tu.role, du.role, ou.role, '') AS inherited_role
-			FROM thunderdome.project p
-			LEFT JOIN thunderdome.project_user pu ON p.id = pu.project_id AND pu.user_id = $1
-			LEFT JOIN thunderdome.team_user tu ON p.team_id = tu.team_id AND tu.user_id = $1
-			LEFT JOIN thunderdome.department_user du ON p.department_id = du.department_id AND du.user_id = $1
-			LEFT JOIN thunderdome.organization_user ou ON p.organization_id = ou.organization_id AND ou.user_id = $1
-			WHERE p.id = $2;`,
-		userID, projectID).Scan(&isMember, &role)
+	err := s.DB.QueryRowContext(ctx,
+		`SELECT p.team_id IS NOT NULL, p.department_id IS NOT NULL, p.is_public, pu.role, tu.role, du.role, ou.role,
+			EXISTS (
+				SELECT 1 FROM thunderdome.project_team pt
+				JOIN thunderdome.team at ON at.id = pt.team_id
+				JOIN thunderdome.team_user atu ON atu.team_id = pt.team_id AND atu.user_id = $1
+				WHERE pt.project_id = p.id AND `+teamEligible("p", "at")+`
+			)
+		FROM thunderdome.project p
+		LEFT JOIN thunderdome.team t ON t.id = p.team_id
+		LEFT JOIN thunderdome.organization_department od ON od.id = COALESCE(p.department_id, t.department_id)
+		LEFT JOIN thunderdome.project_user pu ON pu.project_id = p.id AND pu.user_id = $1
+		LEFT JOIN thunderdome.team_user tu ON tu.team_id = p.team_id AND tu.user_id = $1
+		LEFT JOIN thunderdome.department_user du
+			ON du.department_id = COALESCE(p.department_id, t.department_id) AND du.user_id = $1
+		LEFT JOIN thunderdome.organization_user ou
+			ON ou.organization_id = COALESCE(p.organization_id, t.organization_id, od.organization_id)
+			AND ou.user_id = $1
+		WHERE p.id = $2`,
+		userID, projectID,
+	).Scan(&ownerIsTeam, &ownerIsDepartment, &isPublic, &projectRole, &teamRole, &departmentRole, &orgRole, &inProjectTeam)
 	if err != nil {
-		s.Logger.Ctx(ctx).Error("IsUserProjectMember query error", zap.Error(err))
-		return false, "", fmt.Errorf("error checking project membership: %v", err)
+		return false, "", fmt.Errorf("check project membership error: %w", err)
 	}
 
-	if !isMember {
-		return false, "", nil
+	for _, role := range []sql.NullString{teamRole, departmentRole, orgRole} {
+		if role.String == thunderdome.AdminUserType {
+			return true, thunderdome.AdminUserType, nil
+		}
 	}
 
-	return isMember, role, nil
+	if projectRole.Valid {
+		return true, projectRole.String, nil
+	}
+
+	ownerRole := orgRole
+	if ownerIsTeam {
+		ownerRole = teamRole
+	} else if ownerIsDepartment {
+		ownerRole = departmentRole
+	}
+
+	if ownerRole.Valid && (ownerIsTeam || isPublic) {
+		return true, ownerRole.String, nil
+	}
+	if inProjectTeam {
+		return true, thunderdome.EntityMemberUserType, nil
+	}
+
+	return false, "", nil
+}
+
+// GetUserProjects retrieves a paginated list of every project the user can open, however they have access
+func (s *Service) GetUserProjects(ctx context.Context, userID string, limit int, offset int) ([]*thunderdome.UserProject, int, error) {
+	projects := make([]*thunderdome.UserProject, 0)
+	var count int
+
+	// narrow to the projects near the user before applying the access rules to each
+	from := `FROM thunderdome.project
+		WHERE project.id IN (
+			SELECT pu.project_id FROM thunderdome.project_user pu WHERE pu.user_id = $1
+			UNION SELECT pt.project_id FROM thunderdome.project_team pt
+				JOIN thunderdome.team_user tu ON tu.team_id = pt.team_id AND tu.user_id = $1
+			UNION SELECT p.id FROM thunderdome.project p
+				WHERE p.team_id IN (SELECT team_id FROM thunderdome.team_user WHERE user_id = $1)
+					OR p.department_id IN (SELECT department_id FROM thunderdome.department_user WHERE user_id = $1)
+					OR p.organization_id IN (SELECT organization_id FROM thunderdome.organization_user WHERE user_id = $1)
+					OR p.department_id IN (SELECT od.id FROM thunderdome.organization_department od
+						JOIN thunderdome.organization_user ou
+							ON ou.organization_id = od.organization_id AND ou.user_id = $1)
+					OR p.team_id IN (SELECT t.id FROM thunderdome.team t
+						LEFT JOIN thunderdome.organization_department od ON od.id = t.department_id
+						WHERE t.department_id IN (SELECT department_id FROM thunderdome.department_user WHERE user_id = $1)
+							OR COALESCE(t.organization_id, od.organization_id)
+								IN (SELECT organization_id FROM thunderdome.organization_user WHERE user_id = $1))
+		) AND ` + visibleTo("$1")
+
+	if err := s.DB.QueryRowContext(ctx, `SELECT COUNT(*) `+from, userID).Scan(&count); err != nil {
+		return nil, 0, fmt.Errorf("count user projects error: %w", err)
+	}
+
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT `+projectColumns+`, COALESCE((SELECT pu.role FROM thunderdome.project_user pu
+			WHERE pu.project_id = project.id AND pu.user_id = $1), '')
+		`+from+` ORDER BY project.name, project.id LIMIT $2 OFFSET $3`,
+		userID, limit, offset,
+	)
+	if err != nil {
+		return nil, 0, fmt.Errorf("list user projects error: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		p := &thunderdome.UserProject{}
+		if err := scanProject(rows, &p.Project, &p.Role); err != nil {
+			return nil, 0, fmt.Errorf("scan user project error: %w", err)
+		}
+		projects = append(projects, p)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, 0, fmt.Errorf("list user projects error: %w", err)
+	}
+
+	return projects, count, nil
+}
+
+// GetProjectUsers retrieves a paginated list of the project's direct members
+func (s *Service) GetProjectUsers(ctx context.Context, projectID string, limit int, offset int) ([]*thunderdome.ProjectUser, int, error) {
+	users := make([]*thunderdome.ProjectUser, 0)
+	var count int
+
+	if err := s.DB.QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM thunderdome.project_user WHERE project_id = $1`, projectID,
+	).Scan(&count); err != nil {
+		return nil, 0, fmt.Errorf("count project users error: %w", err)
+	}
+
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT u.id, u.name, COALESCE(u.email, ''), pu.role, u.avatar, COALESCE(u.picture, '')
+		FROM thunderdome.project_user pu
+		JOIN thunderdome.users u ON u.id = pu.user_id
+		WHERE pu.project_id = $1
+		ORDER BY pu.created_at, u.id
+		LIMIT $2 OFFSET $3`,
+		projectID, limit, offset,
+	)
+	if err != nil {
+		return nil, 0, fmt.Errorf("list project users error: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		u := &thunderdome.ProjectUser{}
+		if err := rows.Scan(&u.ID, &u.Name, &u.Email, &u.Role, &u.Avatar, &u.PictureURL); err != nil {
+			return nil, 0, fmt.Errorf("scan project user error: %w", err)
+		}
+		u.GravatarHash = db.CreateGravatarHash(u.Email)
+		users = append(users, u)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, 0, fmt.Errorf("list project users error: %w", err)
+	}
+
+	return users, count, nil
+}
+
+// ProjectAddUser adds a user to the project, replacing the role of an existing member
+func (s *Service) ProjectAddUser(ctx context.Context, projectID string, userID string, role string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`INSERT INTO thunderdome.project_user (project_id, user_id, role) VALUES ($1, $2, $3)
+		ON CONFLICT (project_id, user_id) DO UPDATE SET role = EXCLUDED.role, updated_at = NOW()`,
+		projectID, userID, role,
+	); err != nil {
+		return fmt.Errorf("add project user error: %w", err)
+	}
+
+	return nil
+}
+
+// ProjectUpdateUser changes the role of a direct project member
+func (s *Service) ProjectUpdateUser(ctx context.Context, projectID string, userID string, role string) error {
+	result, err := s.DB.ExecContext(ctx,
+		`UPDATE thunderdome.project_user SET role = $3, updated_at = NOW() WHERE project_id = $1 AND user_id = $2`,
+		projectID, userID, role,
+	)
+	if err != nil {
+		return fmt.Errorf("update project user error: %w", err)
+	}
+
+	affected, err := result.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("update project user rows affected error: %w", err)
+	}
+	if affected == 0 {
+		return thunderdome.ErrProjectUserNotFound
+	}
+
+	return nil
+}
+
+// ProjectRemoveUser removes a direct project member
+func (s *Service) ProjectRemoveUser(ctx context.Context, projectID string, userID string) error {
+	return s.deleteOne(ctx, thunderdome.ErrProjectUserNotFound,
+		`DELETE FROM thunderdome.project_user WHERE project_id = $1 AND user_id = $2`, projectID, userID)
+}
+
+// ProjectInviteUser creates an invite to join the project
+func (s *Service) ProjectInviteUser(ctx context.Context, projectID string, email string, role string) (string, error) {
+	var inviteID string
+
+	// a new invite replaces any earlier one, expired or not
+	if _, err := s.DB.ExecContext(ctx,
+		`DELETE FROM thunderdome.project_user_invite WHERE project_id = $1 AND LOWER(email) = LOWER($2)`,
+		projectID, email,
+	); err != nil {
+		return "", fmt.Errorf("replace project invite error: %w", err)
+	}
+
+	if err := s.DB.QueryRowContext(ctx,
+		`INSERT INTO thunderdome.project_user_invite (project_id, email, role) VALUES ($1, $2, $3) RETURNING invite_id`,
+		projectID, email, role,
+	).Scan(&inviteID); err != nil {
+		return "", fmt.Errorf("project invite user error: %w", err)
+	}
+
+	return inviteID, nil
+}
+
+// listInvites returns the project invites matching the condition
+func (s *Service) listInvites(ctx context.Context, where string, arg string) ([]thunderdome.ProjectUserInvite, error) {
+	invites := make([]thunderdome.ProjectUserInvite, 0)
+
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT i.invite_id, i.project_id, p.name, i.email, i.role, i.created_date, i.expire_date,
+			i.expire_date <= CURRENT_TIMESTAMP
+		FROM thunderdome.project_user_invite i
+		JOIN thunderdome.project p ON p.id = i.project_id
+		WHERE `+where+`
+		ORDER BY i.created_date DESC`,
+		arg,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("list project invites error: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var i thunderdome.ProjectUserInvite
+		if err := rows.Scan(
+			&i.InviteID, &i.ProjectID, &i.ProjectName, &i.Email, &i.Role, &i.CreatedDate, &i.ExpireDate,
+			&i.Expired,
+		); err != nil {
+			return nil, fmt.Errorf("scan project invite error: %w", err)
+		}
+		invites = append(invites, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list project invites error: %w", err)
+	}
+
+	return invites, nil
+}
+
+// ProjectGetUserInvites gets the project's invites, including those that expired in the last 30 days
+func (s *Service) ProjectGetUserInvites(ctx context.Context, projectID string) ([]thunderdome.ProjectUserInvite, error) {
+	return s.listInvites(ctx, "i.project_id = $1 AND i.expire_date > NOW() - INTERVAL '30 days'", projectID)
+}
+
+// ProjectGetUserPendingInvites gets the pending project invites sent to an email address
+func (s *Service) ProjectGetUserPendingInvites(ctx context.Context, email string) ([]thunderdome.ProjectUserInvite, error) {
+	return s.listInvites(ctx, "i.expire_date > CURRENT_TIMESTAMP AND LOWER(i.email) = LOWER($1)", email)
+}
+
+// ProjectUserGetInviteByID gets an unexpired project invite
+func (s *Service) ProjectUserGetInviteByID(ctx context.Context, inviteID string) (thunderdome.ProjectUserInvite, error) {
+	invites, err := s.listInvites(ctx, "i.expire_date > CURRENT_TIMESTAMP AND i.invite_id = $1", inviteID)
+	if err != nil {
+		return thunderdome.ProjectUserInvite{}, err
+	}
+	if len(invites) == 0 {
+		return thunderdome.ProjectUserInvite{}, errors.New("project invite not found or expired")
+	}
+
+	return invites[0], nil
+}
+
+// ProjectDeleteUserInvite deletes a project invite
+func (s *Service) ProjectDeleteUserInvite(ctx context.Context, projectID string, inviteID string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`DELETE FROM thunderdome.project_user_invite WHERE project_id = $1 AND invite_id = $2`,
+		projectID, inviteID,
+	); err != nil {
+		return fmt.Errorf("delete project invite error: %w", err)
+	}
+
+	return nil
+}
+
+// ProjectRenewUserInvite gives a project's invite, expired or not, another 24 hours and returns it
+func (s *Service) ProjectRenewUserInvite(ctx context.Context, projectID string, inviteID string) (thunderdome.ProjectUserInvite, error) {
+	var i thunderdome.ProjectUserInvite
+
+	err := s.DB.QueryRowContext(ctx,
+		`UPDATE thunderdome.project_user_invite i SET expire_date = NOW() + INTERVAL '24 hours'
+		FROM thunderdome.project p
+		WHERE p.id = i.project_id AND i.project_id = $1 AND i.invite_id = $2
+		RETURNING i.invite_id, i.project_id, p.name, i.email, i.role, i.created_date, i.expire_date`,
+		projectID, inviteID,
+	).Scan(&i.InviteID, &i.ProjectID, &i.ProjectName, &i.Email, &i.Role, &i.CreatedDate, &i.ExpireDate)
+	if errors.Is(err, sql.ErrNoRows) {
+		return i, thunderdome.ErrProjectInviteNotFound
+	}
+	if err != nil {
+		return i, fmt.Errorf("renew project invite error: %w", err)
+	}
+
+	return i, nil
 }

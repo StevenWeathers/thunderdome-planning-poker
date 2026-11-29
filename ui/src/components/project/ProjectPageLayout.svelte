@@ -2,15 +2,17 @@
   import SidenavPageLayout, { type PageItem } from '../SidenavPageLayout.svelte';
   import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
-  import { Users, User, Package } from '@lucide/svelte';
+  import { Users, User, Package, Settings } from '@lucide/svelte';
 
   interface Props {
     activePage?: string;
     children?: import('svelte').Snippet;
     projectId: string;
+    /** only those who can edit the project have settings */
+    canManage?: boolean;
   }
 
-  let { activePage = 'Team', children, projectId }: Props = $props();
+  let { activePage = 'Team', children, projectId, canManage = false }: Props = $props();
 
   const { FeatureProject } = AppConfig;
 
@@ -31,6 +33,13 @@
             path: `${appRoutes.projects}/${projectId}/users`,
             icon: User,
             enabled: true,
+          },
+          {
+            name: 'Settings',
+            label: $LL.projectSettings(),
+            path: `${appRoutes.projects}/${projectId}/settings`,
+            icon: Settings,
+            enabled: canManage,
           },
         ]
       : [],

@@ -9,6 +9,8 @@
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import { onMount } from 'svelte';
   import CrudActions from '../table/CrudActions.svelte';
+  import HollowButton from '../global/HollowButton.svelte';
+  import Badge from '../global/Badge.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -19,9 +21,36 @@
     notifications: NotificationService;
     teamPrefix?: String;
     pageType?: String;
+    /** reloads the members when resending an invite added one */
+    getUsers?: () => void;
   }
 
-  let { xfetch, router, notifications, teamPrefix = '', pageType = '' }: Props = $props();
+  let { xfetch, router, notifications, teamPrefix = '', pageType = '', getUsers }: Props = $props();
+  // only project invites can be resent, and only they are still listed once expired
+  const canResend = $derived(pageType === 'project');
+  let resendingInviteId = $state('');
+
+  function resendInvite(inviteId: string) {
+    resendingInviteId = inviteId;
+    xfetch(`${teamPrefix}/invites/${inviteId}/resend`, { method: 'POST' })
+      .then(res => res.json())
+      .then(function (result) {
+        notifications.success(result.meta?.user_added ? $LL.userAddSuccess() : $LL.userInviteSent());
+        // reloading the members also reloads the invites
+        if (result.meta?.user_added && getUsers) {
+          getUsers();
+        } else {
+          getInvites();
+        }
+      })
+      .catch(function () {
+        notifications.danger($LL.inviteResendError());
+      })
+      .finally(function () {
+        resendingInviteId = '';
+      });
+  }
+
   export const f = (event: string) => {
     if (event === 'user-invited') {
       getInvites();
@@ -94,9 +123,22 @@
             </RowCol>
             <RowCol>
               {new Date(item.expire_date).toLocaleString()}
+              {#if item.expired}
+                <Badge label={$LL.inviteExpired()} color="red" testId="invite-expired" class="ms-2" />
+              {/if}
             </RowCol>
             <RowCol type="action">
-              <CrudActions editBtnEnabled={false} deleteBtnClickHandler={toggleDeleteInvite(item.invite_id)} />
+              <CrudActions editBtnEnabled={false} deleteBtnClickHandler={toggleDeleteInvite(item.invite_id)}>
+                {#if canResend}
+                  <HollowButton
+                    onClick={() => resendInvite(item.invite_id)}
+                    disabled={resendingInviteId === item.invite_id}
+                    testid="invite-resend"
+                  >
+                    {$LL.inviteResend()}
+                  </HollowButton>
+                {/if}
+              </CrudActions>
             </RowCol>
           </TableRow>
         {/each}

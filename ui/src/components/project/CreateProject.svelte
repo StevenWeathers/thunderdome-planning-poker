@@ -3,6 +3,7 @@
   import LL from '../../i18n/i18n-svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import TextInput from '../forms/TextInput.svelte';
+  import Checkbox from '../forms/Checkbox.svelte';
   import { onMount } from 'svelte';
 
   import type { NotificationService } from '../../types/notifications';
@@ -23,6 +24,9 @@
     organizationId?: string;
     departmentId?: string;
     teamId?: string;
+    isPublic?: boolean;
+    /** shows the form on the page instead of in a dialog */
+    inline?: boolean;
   }
 
   let {
@@ -40,6 +44,8 @@
     organizationId = '',
     departmentId = '',
     teamId = '',
+    isPublic = $bindable(false),
+    inline = false,
   }: Props = $props();
 
   function toggleClose() {
@@ -56,6 +62,7 @@
     const body: any = {
       projectKey: projectKey.toUpperCase(),
       name: projectName,
+      isPublic,
     };
 
     // Only include description if it has a value
@@ -63,12 +70,10 @@
       body.description = description.trim();
     }
 
-    // For admin endpoint, include association IDs
-    if (!teamId && !departmentId && !organizationId) {
-      if (organizationId) body.organizationId = organizationId;
-      if (departmentId) body.departmentId = departmentId;
-      if (teamId) body.teamId = teamId;
-    }
+    // the admin endpoint needs to know what the project belongs to, the scoped endpoints take it from the path
+    if (organizationId) body.organizationId = organizationId;
+    if (departmentId) body.departmentId = departmentId;
+    if (teamId) body.teamId = teamId;
 
     const url = projectId !== '' ? `${apiPrefix}/projects/${projectId}` : `${apiPrefix}/projects`;
 
@@ -95,7 +100,9 @@
       })
       .catch(function (error) {
         console.error('Project API error:', error);
-        if (projectId !== '') {
+        if (error?.[1]?.status === 409) {
+          notifications.danger($LL.projectKeyExists());
+        } else if (projectId !== '') {
           notifications.danger($LL.projectUpdateError());
         } else {
           notifications.danger($LL.projectCreateError());
@@ -120,7 +127,9 @@
 
   let focusInput: any;
   onMount(() => {
-    focusInput?.focus();
+    if (!inline) {
+      focusInput?.focus();
+    }
   });
 
   // Auto-format project key to uppercase
@@ -131,7 +140,15 @@
   });
 </script>
 
-<Modal closeModal={toggleClose} ariaLabel={projectId ? $LL.modalUpdateProject() : $LL.modalCreateProject()}>
+{#if inline}
+  {@render projectForm()}
+{:else}
+  <Modal closeModal={toggleClose} ariaLabel={projectId ? $LL.modalUpdateProject() : $LL.modalCreateProject()}>
+    {@render projectForm()}
+  </Modal>
+{/if}
+
+{#snippet projectForm()}
   <form onsubmit={onSubmit} name="createProject">
     <div class="mb-4">
       <label class="block text-gray-700 font-bold mb-2 dark:text-gray-400" for="projectKey">
@@ -147,6 +164,8 @@
         maxlength="10"
         pattern={`[A-Z0-9]{2,10}`}
         oninput={handleProjectKeyInput}
+        disabled={projectId !== ''}
+        aria-describedby="projectKeyHelp"
         class={!projectKeyValid() ? 'border-red-500' : ''}
       />
       {#if !projectKeyValid() && projectKey !== ''}
@@ -154,8 +173,9 @@
           {$LL.projectKeyValidationError()}
         </p>
       {/if}
-      <p class="text-gray-500 text-sm mt-1">
-        {$LL.projectKeyHelp()}
+      <p class="text-gray-500 text-sm mt-1" id="projectKeyHelp">
+        {projectId ? '' : $LL.projectKeyHelp()}
+        {$LL.projectKeyPermanent()}
       </p>
     </div>
 
@@ -187,6 +207,19 @@
       ></textarea>
     </div>
 
+    <!-- a team's project is always open to the team -->
+    {#if !teamId}
+      <div class="mb-4">
+        <Checkbox
+          bind:checked={isPublic}
+          id="projectIsPublic"
+          name="projectIsPublic"
+          label={departmentId ? $LL.projectPublicDepartment() : $LL.projectPublicOrganization()}
+        />
+        <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">{$LL.projectPrivateHelp()}</p>
+      </div>
+    {/if}
+
     <!-- Show scope information -->
     {#if teamId || departmentId || organizationId}
       <div class="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
@@ -211,4 +244,4 @@
       </div>
     </div>
   </form>
-</Modal>
+{/snippet}

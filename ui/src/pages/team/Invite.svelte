@@ -4,6 +4,7 @@
   import PageLayout from '../../components/PageLayout.svelte';
   import { appRoutes } from '../../config';
   import SolidButton from '../../components/global/SolidButton.svelte';
+  import LL from '../../i18n/i18n-svelte';
   import { Check, TriangleAlert } from '@lucide/svelte';
 
   import type { NotificationService } from '../../types/notifications';
@@ -52,7 +53,25 @@
       return appRoutes.organization;
     }
 
+    if (inviteType === 'project') {
+      return appRoutes.projects;
+    }
+
     return '';
+  }
+
+  // each kind needs its own sentence, the noun's grammar differs between languages
+  function joinedMessage() {
+    switch (inviteType) {
+      case 'organization':
+        return $LL.inviteJoinedOrganization();
+      case 'department':
+        return $LL.inviteJoinedDepartment();
+      case 'project':
+        return $LL.inviteJoinedProject();
+      default:
+        return $LL.inviteJoinedTeam();
+    }
   }
 
   function useInvite() {
@@ -73,7 +92,7 @@
             inviteProcessed = true;
           });
         } else {
-          inviteErr = 'Internal Error';
+          inviteErr = $LL.inviteInternalError();
           inviteProcessed = true;
         }
       });
@@ -99,10 +118,10 @@
             class="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900 p-2 flex items-center justify-center mx-auto mb-3.5"
           >
             <TriangleAlert class="w-8 h-8 text-red-500 dark:text-red-400" />
-            <span class="sr-only">Failure</span>
+            <span class="sr-only">{$LL.inviteFailure()}</span>
           </div>
           <div class="text-lg font-semibold text-gray-900 dark:text-white">
-            Error processing invite<br />
+            {$LL.inviteProcessError()}<br />
             <span class="text-red-500 dark:text-red-400">{inviteErr}</span>
           </div>
         {:else}
@@ -110,14 +129,14 @@
             class="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900 p-2 flex items-center justify-center mx-auto mb-3.5"
           >
             <Check class="inline-block w-8 h-8 text-green-500 dark:text-green-400" />
-            <span class="sr-only">Success</span>
+            <span class="sr-only">{$LL.inviteSuccess()}</span>
           </div>
           <div class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">
-            You have successfully joined the {inviteType}<br />
+            {joinedMessage()}<br />
             {inviteDetails.name}
           </div>
           <div>
-            <SolidButton color="blue" href="{targetPage}/{inviteDetails.id}">Continue</SolidButton>
+            <SolidButton color="blue" href="{targetPage}/{inviteDetails.id}">{$LL.inviteContinue()}</SolidButton>
           </div>
         {/if}
       {/if}

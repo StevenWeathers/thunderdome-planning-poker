@@ -1,6 +1,6 @@
 import { expect, test } from "@fixtures/test-setup";
 
-test.describe.skip("Project API", { tag: ["@api", "@project"] }, () => {
+test.describe("Project API", { tag: ["@api", "@project"] }, () => {
   // Admin Project Operations
   test.describe("GET /admin/projects", () => {
     test("returns paginated list of projects for Global Admin", async ({ adminApiUser }) => {
@@ -124,7 +124,7 @@ test.describe.skip("Project API", { tag: ["@api", "@project"] }, () => {
   });
 
   test.describe("GET /admin/projects/{projectId}", () => {
-    test.skip("returns project details for Global Admin", async ({
+    test("returns project details for Global Admin", async ({
       adminApiUser,
       testDatabase,
       orgOwnerApiUser,
@@ -141,7 +141,7 @@ test.describe.skip("Project API", { tag: ["@api", "@project"] }, () => {
       const projectData = await response.json();
       expect(projectData.data).toMatchObject({
         id: project.id,
-        projectKey: "GETTEST",
+        projectKey: project.projectKey,
         name: "Get Test Project",
       });
     });
@@ -183,7 +183,7 @@ test.describe.skip("Project API", { tag: ["@api", "@project"] }, () => {
       );
 
       const updateData = {
-        projectKey: "UPDATED",
+        projectKey: project.projectKey,
         name: "Updated Project Name",
         description: "Updated description",
         organizationId: orgOwnerApiUser.user.orgs[0].id,
@@ -196,7 +196,7 @@ test.describe.skip("Project API", { tag: ["@api", "@project"] }, () => {
       expect(response.status()).toBe(200);
       const updatedProject = await response.json();
       expect(updatedProject.data).toMatchObject({
-        projectKey: "UPDATED",
+        projectKey: project.projectKey,
         name: "Updated Project Name",
         description: "Updated description",
       });
@@ -214,7 +214,7 @@ test.describe.skip("Project API", { tag: ["@api", "@project"] }, () => {
       );
 
       const updateData = {
-        projectKey: "NOUPDATE",
+        projectKey: project.projectKey,
         name: "Should Not Update",
         organizationId: orgOwnerApiUser.user.orgs[0].id,
       };
@@ -325,16 +325,14 @@ test.describe.skip("Project API", { tag: ["@api", "@project"] }, () => {
       });
     });
 
-    test.skip("Organization Member cannot create organization project", async ({
-      orgOwnerApiUser,
-    }) => {
-      const orgId = orgOwnerApiUser.user.orgs[0].id;
+    test("Organization Member cannot create organization project", async ({ orgTeamApiUser }) => {
+      const orgId = orgTeamApiUser.user.orgs[0].id;
       const projectData = {
         projectKey: "NOPERM",
         name: "No Permission Project",
       };
 
-      const response = await orgOwnerApiUser.context.post(`organizations/${orgId}/projects`, {
+      const response = await orgTeamApiUser.context.post(`organizations/${orgId}/projects`, {
         data: projectData,
       });
       expect(response.ok()).toBeFalsy();
@@ -372,7 +370,7 @@ test.describe.skip("Project API", { tag: ["@api", "@project"] }, () => {
       );
 
       const updateData = {
-        projectKey: "ORGUPDATED",
+        projectKey: project.projectKey,
         name: "Updated Org Project",
         description: "Updated by org admin",
       };
@@ -387,11 +385,11 @@ test.describe.skip("Project API", { tag: ["@api", "@project"] }, () => {
       expect(updatedProject.data.name).toBe("Updated Org Project");
     });
 
-    test.skip("Organization Member cannot update organization project", async ({
-      orgOwnerApiUser,
+    test("Organization Member cannot update organization project", async ({
+      orgTeamApiUser,
       testDatabase,
     }) => {
-      const orgId = orgOwnerApiUser.user.orgs[0].id;
+      const orgId = orgTeamApiUser.user.orgs[0].id;
       const project = await testDatabase.seeder.createOrganizationProject(
         "NOUPDATE",
         "No Update Project",
@@ -399,11 +397,11 @@ test.describe.skip("Project API", { tag: ["@api", "@project"] }, () => {
       );
 
       const updateData = {
-        projectKey: "NOUPDATE",
+        projectKey: project.projectKey,
         name: "Should Not Update",
       };
 
-      const response = await orgOwnerApiUser.context.put(
+      const response = await orgTeamApiUser.context.put(
         `organizations/${orgId}/projects/${project.id}`,
         { data: updateData },
       );
@@ -431,18 +429,18 @@ test.describe.skip("Project API", { tag: ["@api", "@project"] }, () => {
       expect(response.status()).toBe(200);
     });
 
-    test.skip("Organization Member cannot delete organization project", async ({
-      orgOwnerApiUser,
+    test("Organization Member cannot delete organization project", async ({
+      orgTeamApiUser,
       testDatabase,
     }) => {
-      const orgId = orgOwnerApiUser.user.orgs[0].id;
+      const orgId = orgTeamApiUser.user.orgs[0].id;
       const project = await testDatabase.seeder.createOrganizationProject(
         "NODELETE",
         "No Delete Project",
         orgId,
       );
 
-      const response = await orgOwnerApiUser.context.delete(
+      const response = await orgTeamApiUser.context.delete(
         `organizations/${orgId}/projects/${project.id}`,
       );
       expect(response.ok()).toBeFalsy();
@@ -452,12 +450,9 @@ test.describe.skip("Project API", { tag: ["@api", "@project"] }, () => {
 
   // Department Project Operations
   test.describe("GET /organizations/{orgId}/departments/{departmentId}/projects", () => {
-    test.skip("Department Admin can view department projects", async ({
-      deptAdminApiUser,
-      testDatabase,
-    }) => {
+    test("Department Admin can view department projects", async ({ deptAdminApiUser }) => {
       const orgId = deptAdminApiUser.user.orgs[0].id;
-      const department = await testDatabase.seeder.createDepartment("Test Dept DAP", orgId);
+      const department = deptAdminApiUser.user.depts[0];
 
       const response = await deptAdminApiUser.context.get(
         `organizations/${orgId}/departments/${department.id}/projects`,
@@ -468,12 +463,9 @@ test.describe.skip("Project API", { tag: ["@api", "@project"] }, () => {
       expect(projects.data).toBeDefined();
     });
 
-    test.skip("Department Member can view department projects", async ({
-      deptTeamApiUser,
-      testDatabase,
-    }) => {
+    test("Department Member can view department projects", async ({ deptTeamApiUser }) => {
       const orgId = deptTeamApiUser.user.orgs[0].id;
-      const department = await testDatabase.seeder.createDepartment("Test Dept DMDP", orgId);
+      const department = deptTeamApiUser.user.depts[0];
 
       const response = await deptTeamApiUser.context.get(
         `organizations/${orgId}/departments/${department.id}/projects`,
@@ -499,15 +491,12 @@ test.describe.skip("Project API", { tag: ["@api", "@project"] }, () => {
   });
 
   test.describe("POST /organizations/{orgId}/departments/{departmentId}/projects", () => {
-    test.skip("Department Admin can create department project", async ({
-      deptAdminApiUser,
-      testDatabase,
-    }) => {
+    test("Department Admin can create department project", async ({ deptAdminApiUser }) => {
       const orgId = deptAdminApiUser.user.orgs[0].id;
-      const department = await testDatabase.seeder.createDepartment("Test Dept DAD", orgId);
+      const department = deptAdminApiUser.user.depts[0];
 
       const projectData = {
-        projectKey: "DEPTPROJ",
+        projectKey: `D${Date.now().toString().slice(-8)}`,
         name: "Department Project",
         description: "Created by dept admin",
       };
@@ -587,10 +576,10 @@ test.describe.skip("Project API", { tag: ["@api", "@project"] }, () => {
   });
 
   test.describe("POST /teams/{teamId}/projects", () => {
-    test.skip("Team Admin can create team project", async ({ teamAdminApiUser }) => {
+    test("Team Admin can create team project", async ({ teamAdminApiUser }) => {
       const teamId = teamAdminApiUser.user.teams[0].id;
       const projectData = {
-        projectKey: "TEAMPROJ",
+        projectKey: `T${Date.now().toString().slice(-8)}`,
         name: "Team Project",
         description: "Created by team admin",
       };
@@ -641,7 +630,7 @@ test.describe.skip("Project API", { tag: ["@api", "@project"] }, () => {
   });
 
   test.describe("PUT /teams/{teamId}/projects/{projectId}", () => {
-    test.skip("Team Admin can update team project", async ({ teamAdminApiUser, testDatabase }) => {
+    test("Team Admin can update team project", async ({ teamAdminApiUser, testDatabase }) => {
       const teamId = teamAdminApiUser.user.teams[0].id;
       const project = await testDatabase.seeder.createTeamProject(
         "TEAMUPDATE",
@@ -650,7 +639,7 @@ test.describe.skip("Project API", { tag: ["@api", "@project"] }, () => {
       );
 
       const updateData = {
-        projectKey: "TEAMUPDATED",
+        projectKey: project.projectKey,
         name: "Updated Team Project",
         description: "Updated by team admin",
       };
@@ -674,7 +663,7 @@ test.describe.skip("Project API", { tag: ["@api", "@project"] }, () => {
       );
 
       const updateData = {
-        projectKey: "NOUPDATE",
+        projectKey: project.projectKey,
         name: "Should Not Update",
       };
 
@@ -698,7 +687,7 @@ test.describe.skip("Project API", { tag: ["@api", "@project"] }, () => {
       );
 
       const updateData = {
-        projectKey: "NOUPDATE",
+        projectKey: project.projectKey,
         name: "Should Not Update",
       };
 
@@ -776,6 +765,204 @@ test.describe.skip("Project API", { tag: ["@api", "@project"] }, () => {
       const response = await adminApiUser.context.delete(`teams/${teamId}/projects/${project.id}`);
       expect(response.ok()).toBeTruthy();
       expect(response.status()).toBe(200);
+    });
+  });
+
+  test.describe("Project teams", () => {
+    test("an organization project takes teams with and without a department", async ({
+      orgAdminApiUser,
+      testDatabase,
+    }) => {
+      const org = orgAdminApiUser.user.orgs[0];
+      const project = await testDatabase.seeder.createProject("TEAMS", "Teams Project", org.id);
+      const run = Date.now().toString().slice(-8);
+      const dept = await testDatabase.seeder.createDepartment(`Teams Dept ${run}`, org.id);
+      const deptTeam = await testDatabase.seeder.createOrgTeam(`Dept ${run}`, org.id, dept.id);
+      const orgTeam = await testDatabase.seeder.createOrgTeam(`Org ${run}`, org.id);
+      const projectPath = `projects/${project.id}`;
+
+      for (const team of [deptTeam, orgTeam]) {
+        const added = await orgAdminApiUser.context.post(`${projectPath}/teams/${team.id}`);
+        expect(added.status()).toBe(200);
+      }
+      const teams = await orgAdminApiUser.context.get(`${projectPath}/teams`);
+      expect((await teams.json()).data.map((team) => team.id).sort()).toEqual(
+        [deptTeam.id, orgTeam.id].sort(),
+      );
+
+      const created = await orgAdminApiUser.context.post(
+        `${projectPath}/poker?teamId=${orgTeam.id}`,
+        {
+          data: { name: "Team game", pointValuesAllowed: ["1", "2"], pointAverageRounding: "ceil" },
+        },
+      );
+      expect(created.status()).toBe(200);
+      const game = await testDatabase.pool.query(
+        "SELECT team_id FROM thunderdome.poker WHERE id = $1",
+        [(await created.json()).data.id],
+      );
+      expect(game.rows[0].team_id).toBe(orgTeam.id);
+
+      const removed = await orgAdminApiUser.context.delete(`${projectPath}/teams/${orgTeam.id}`);
+      expect(removed.status()).toBe(200);
+    });
+
+    test("an organization project rejects another team", async ({
+      orgAdminApiUser,
+      teamAdminApiUser,
+      testDatabase,
+    }) => {
+      const project = await testDatabase.seeder.createProject(
+        "NOTEAM",
+        "Other Team Project",
+        orgAdminApiUser.user.orgs[0].id,
+      );
+
+      const response = await orgAdminApiUser.context.post(
+        `projects/${project.id}/teams/${teamAdminApiUser.user.teams[0].id}`,
+      );
+      expect(response.status()).toBe(400);
+    });
+  });
+
+  test.describe("Leaving a project", () => {
+    test("is refused to the organization's own members", async ({
+      orgAdminApiUser,
+      testDatabase,
+    }) => {
+      const orgId = orgAdminApiUser.user.orgs[0].id;
+      const project = await testDatabase.seeder.createProject("LEAVE", "Leave Project", orgId);
+      const userId = orgAdminApiUser.user.id;
+      await orgAdminApiUser.context.post(`projects/${project.id}/users`, {
+        data: { user_id: userId, role: "MEMBER" },
+      });
+
+      const response = await orgAdminApiUser.context.delete(
+        `users/${userId}/projects/${project.id}`,
+      );
+
+      expect(response.status()).toBe(403);
+      expect((await response.json()).error).toBe("PROJECT_LEAVE_NOT_ALLOWED");
+    });
+  });
+
+  test.describe("Project key", () => {
+    test("cannot be changed once created", async ({ orgAdminApiUser }) => {
+      const orgId = orgAdminApiUser.user.orgs[0].id;
+      const created = await orgAdminApiUser.context.post(`organizations/${orgId}/projects`, {
+        data: { projectKey: `K${Date.now().toString().slice(-8)}`, name: "Keyed" },
+      });
+      const project = (await created.json()).data;
+
+      const response = await orgAdminApiUser.context.put(
+        `organizations/${orgId}/projects/${project.id}`,
+        { data: { projectKey: "CHANGED", name: "Keyed" } },
+      );
+      expect(response.status()).toBe(400);
+      expect((await response.json()).error).toBe("PROJECT_KEY_IMMUTABLE");
+    });
+  });
+
+  test.describe("Project visibility", () => {
+    test("organization members only open public projects", async ({
+      orgAdminApiUser,
+      orgTeamApiUser,
+    }) => {
+      const orgId = orgAdminApiUser.user.orgs[0].id;
+      const created = await orgAdminApiUser.context.post(`organizations/${orgId}/projects`, {
+        data: { projectKey: `V${Date.now().toString().slice(-8)}`, name: "Private by default" },
+      });
+      const project = (await created.json()).data;
+      expect(project.isPublic).toBe(false);
+
+      const listed = async () => {
+        const response = await orgTeamApiUser.context.get(
+          `organizations/${orgId}/projects?limit=1000`,
+        );
+        return (await response.json()).data.some((p) => p.id === project.id);
+      };
+      expect((await orgTeamApiUser.context.get(`projects/${project.id}`)).status()).toBe(403);
+      expect(await listed()).toBe(false);
+
+      const updated = await orgAdminApiUser.context.put(
+        `organizations/${orgId}/projects/${project.id}`,
+        { data: { projectKey: project.projectKey, name: project.name, isPublic: true } },
+      );
+      expect(updated.status()).toBe(200);
+      expect((await orgTeamApiUser.context.get(`projects/${project.id}`)).status()).toBe(200);
+      expect(await listed()).toBe(true);
+    });
+  });
+
+  test.describe("Project membership", () => {
+    test("an invited outsider can use the project until removed", async ({
+      teamAdminApiUser,
+      registeredApiUser,
+      testDatabase,
+    }) => {
+      const teamId = teamAdminApiUser.user.teams[0].id;
+      const project = await testDatabase.seeder.createTeamProject(
+        "MEMBERS",
+        "Members Project",
+        teamId,
+      );
+      const outsiderId = registeredApiUser.user.id;
+      const projectPath = `projects/${project.id}`;
+
+      expect((await registeredApiUser.context.get(projectPath)).status()).toBe(403);
+
+      const user = await testDatabase.pool.query(
+        "SELECT email FROM thunderdome.users WHERE id = $1",
+        [outsiderId],
+      );
+      const invited = await teamAdminApiUser.context.post(`${projectPath}/invites`, {
+        data: { email: user.rows[0].email, role: "MEMBER" },
+      });
+      expect(invited.status()).toBe(200);
+
+      const invite = await testDatabase.pool.query(
+        "SELECT invite_id FROM thunderdome.project_user_invite WHERE project_id = $1",
+        [project.id],
+      );
+      const accepted = await registeredApiUser.context.post(
+        `users/${outsiderId}/invite/project/${invite.rows[0].invite_id}`,
+      );
+      expect(accepted.status()).toBe(200);
+
+      const mine = await registeredApiUser.context.get(`users/${outsiderId}/projects`);
+      expect((await mine.json()).data).toEqual(
+        expect.arrayContaining([expect.objectContaining({ id: project.id, role: "MEMBER" })]),
+      );
+
+      const created = await registeredApiUser.context.post(`${projectPath}/poker`, {
+        data: { name: "Member game", pointValuesAllowed: ["1", "2"], pointAverageRounding: "ceil" },
+      });
+      expect(created.status()).toBe(200);
+      const gameId = (await created.json()).data.id;
+      const game = await testDatabase.pool.query(
+        "SELECT team_id FROM thunderdome.poker WHERE id = $1",
+        [gameId],
+      );
+      expect(game.rows[0].team_id).toBe(teamId);
+
+      const relinked = await registeredApiUser.context.post(`${projectPath}/poker/${gameId}`);
+      expect(relinked.status()).toBe(200);
+
+      // a facilitated game is offered again once it is off the project
+      const linkable = async () => {
+        const response = await registeredApiUser.context.get(
+          `${projectPath}/linkable-poker?search=member`,
+        );
+        return (await response.json()).data.map((g) => g.id);
+      };
+      expect(await linkable()).not.toContain(gameId);
+      const unlinked = await teamAdminApiUser.context.delete(`${projectPath}/poker/${gameId}`);
+      expect(unlinked.status()).toBe(200);
+      expect(await linkable()).toContain(gameId);
+
+      const removed = await teamAdminApiUser.context.delete(`${projectPath}/users/${outsiderId}`);
+      expect(removed.status()).toBe(200);
+      expect((await registeredApiUser.context.get(projectPath)).status()).toBe(403);
     });
   });
 });

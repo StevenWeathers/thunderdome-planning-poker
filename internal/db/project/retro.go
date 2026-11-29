@@ -9,48 +9,34 @@ import (
 
 // AssociateRetro associates a sprint retrospective with a project
 func (s *Service) AssociateRetro(ctx context.Context, projectID string, retroID string) error {
-	_, err := s.DB.ExecContext(ctx,
-		`INSERT INTO thunderdome.project_retro (retro_id, project_id)
-		VALUES ($1, $2);`,
-		retroID,
-		projectID,
-	)
-
-	if err != nil {
-		return fmt.Errorf("error associating retro with project: %v", err)
-	}
-
-	return nil
+	return s.associate(ctx,
+		`INSERT INTO thunderdome.project_retro (retro_id, project_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+		projectID, retroID)
 }
 
 // ListRetros retrieves a list of retrospectives associated with a project
 func (s *Service) ListRetros(ctx context.Context, projectID string, limit int, offset int) ([]*thunderdome.Retro, error) {
-	var retros []*thunderdome.Retro
+	retros := make([]*thunderdome.Retro, 0)
 
-	rows, err := s.DB.QueryContext(ctx,
+	err := s.listSessions(ctx,
 		`SELECT r.id, r.name
-        FROM thunderdome.project_retro pr
+		FROM thunderdome.project_retro pr
 		JOIN thunderdome.retro r ON r.id = pr.retro_id
-        WHERE pr.project_id = $1
-        ORDER BY r.created_date DESC
-		LIMIT $2
-		OFFSET $3;`,
-		projectID,
-		limit,
-		offset,
-	)
+		WHERE pr.project_id = $1
+		ORDER BY r.created_date DESC
+		LIMIT $2 OFFSET $3`,
+		projectID, limit, offset,
+		func(row rowScanner) error {
+			retro := &thunderdome.Retro{}
+			if err := row.Scan(&retro.ID, &retro.Name); err != nil {
+				return err
+			}
+			retros = append(retros, retro)
 
+			return nil
+		})
 	if err != nil {
-		return nil, fmt.Errorf("error listing retros: %v", err)
-	}
-	defer rows.Close()
-
-	for rows.Next() {
-		var retro thunderdome.Retro
-		if err := rows.Scan(&retro.ID, &retro.Name); err != nil {
-			return nil, fmt.Errorf("error scanning retro: %v", err)
-		}
-		retros = append(retros, &retro)
+		return nil, err
 	}
 
 	return retros, nil
@@ -58,24 +44,6 @@ func (s *Service) ListRetros(ctx context.Context, projectID string, limit int, o
 
 // RemoveRetro removes the association of a retrospective with a project
 func (s *Service) RemoveRetro(ctx context.Context, projectID string, retroID string) error {
-	res, err := s.DB.ExecContext(ctx,
-		`DELETE FROM thunderdome.project_retro
-		WHERE project_id = $1 AND retro_id = $2;`,
-		projectID,
-		retroID,
-	)
-
-	if err != nil {
-		return fmt.Errorf("error removing retro from project: %v", err)
-	}
-
-	rowsAffected, err := res.RowsAffected()
-	if err != nil {
-		return fmt.Errorf("error checking retro removal from project: %v", err)
-	}
-	if rowsAffected == 0 {
-		return fmt.Errorf("retro not found for project")
-	}
-
-	return nil
+	return s.deleteOne(ctx, fmt.Errorf("no retro %s for project %s", retroID, projectID),
+		`DELETE FROM thunderdome.project_retro WHERE project_id = $1 AND retro_id = $2`, projectID, retroID)
 }

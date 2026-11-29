@@ -7,7 +7,7 @@
   import { ChevronRight } from '@lucide/svelte';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
-  import { appRoutes } from '../../config';
+  import { AppConfig, appRoutes } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
   import RowCol from '../../components/table/RowCol.svelte';
   import TableRow from '../../components/table/TableRow.svelte';
@@ -217,6 +217,15 @@
         {organization.name}
       </a>
     </div>
+    {#if AppConfig.FeatureProject}
+      <a
+        class="text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
+        href="{appRoutes.organization}/{organizationId}/department/{departmentId}/projects"
+        data-testid="department-projects-link"
+      >
+        {$LL.projects()}
+      </a>
+    {/if}
   </div>
 
   <div class="w-full mb-6 lg:mb-8">

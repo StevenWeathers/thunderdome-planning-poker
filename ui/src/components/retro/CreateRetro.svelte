@@ -8,6 +8,8 @@
   import TextInput from '../forms/TextInput.svelte';
   import GenerateCodeButton from '../forms/GenerateCodeButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
+  import ProjectTeamSelect from '../project/ProjectTeamSelect.svelte';
+  import type { ProjectTeam } from '../../types/project';
   import Checkbox from '../forms/Checkbox.svelte';
   import SelectWithSubtext from '../forms/SelectWithSubtext.svelte';
   import { validateUserIsAdmin } from '../../validationUtils';
@@ -22,9 +24,14 @@
     router: any;
     apiPrefix?: string;
     scope?: 'user' | 'project';
+    /** project teams the user can create the retro for */
+    projectTeams?: ProjectTeam[];
   }
 
-  let { xfetch, notifications, router, apiPrefix = '/api', scope = 'user' }: Props = $props();
+  let { xfetch, notifications, router, apiPrefix = '/api', scope = 'user', projectTeams = [] }: Props = $props();
+
+  let projectTeamId = $state('');
+  const projectTeamQuery = () => (projectTeamId ? `?teamId=${projectTeamId}` : '');
 
   const maxPhaseTimeLimitMin = 59;
 
@@ -72,7 +79,7 @@
 
   function createRetro(e: Event) {
     e.preventDefault();
-    let endpoint = scope === 'project' ? `${apiPrefix}/retros` : `${apiPrefix}/users/${$user.id}/retros`;
+    let endpoint = scope === 'project' ? `${apiPrefix}/retros${projectTeamQuery()}` : `${apiPrefix}/users/${$user.id}/retros`;
 
     if (retroSettings.templateId === '') {
       notifications.danger('Must select a retrospective template.');
@@ -138,6 +145,23 @@
       })
       .catch(function () {
         notifications.danger('error getting public templates');
+      });
+  }
+
+  // a project offers the templates of its team and organization, including to members who belong to neither
+  function getProjectRetroTemplates() {
+    teamRetroTemplates = [];
+    retroSettings.templateId = '';
+    combineRetroTemplates();
+
+    xfetch(`${apiPrefix}/retro-templates${projectTeamQuery()}`)
+      .then(res => res.json())
+      .then(function (result) {
+        teamRetroTemplates = result.data;
+        combineRetroTemplates();
+      })
+      .catch(function () {
+        notifications.danger($LL.projectTemplatesError());
       });
   }
 
@@ -281,7 +305,11 @@
     if (!$user.id) {
       router.route(appRoutes.register);
     }
-    getTeams();
+    if (scope === 'project') {
+      getProjectRetroTemplates();
+    } else {
+      getTeams();
+    }
     getTemplatesPublic();
 
     // Focus the retro name input field
@@ -306,7 +334,11 @@
     </div>
   </div>
 
-  {#if apiPrefix === '/api' && $user.rank !== 'GUEST'}
+  {#if scope === 'project'}
+    <ProjectTeamSelect teams={projectTeams} bind:value={projectTeamId} onchange={getProjectRetroTemplates} />
+  {/if}
+
+  {#if scope !== 'project' && $user.rank !== 'GUEST'}
     <div class="mb-4">
       <label class="text-gray-700 dark:text-gray-400 text-sm font-bold inline-block mb-2" for="selectedTeam">
         {$LL.associateTeam()}

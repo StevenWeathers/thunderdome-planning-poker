@@ -206,6 +206,10 @@ func (d *Service) TeamUpdateUser(ctx context.Context, teamID string, userID stri
 
 // TeamRemoveUser removes a user from a team
 func (d *Service) TeamRemoveUser(ctx context.Context, teamID string, userID string) error {
+	if err := revokeProjectAccess(ctx, d.DB, teamProjects, teamID, userID); err != nil {
+		return fmt.Errorf("team remove user: %w", err)
+	}
+
 	_, err := d.DB.ExecContext(ctx,
 		`DELETE FROM thunderdome.team_user WHERE team_id = $1 AND user_id = $2;`,
 		teamID,

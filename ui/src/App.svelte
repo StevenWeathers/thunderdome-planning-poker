@@ -407,8 +407,29 @@
     router.on(`${appRoutes.organization}/:organizationId/projects`, params => {
       showPage(() => import('./pages/organization/OrganizationProjects.svelte'), params, 'organization-projects');
     });
+    router.on(`${appRoutes.projects}`, () => {
+      showPage(() => import('./pages/project/Projects.svelte'), {}, 'projects');
+    });
     router.on(`${appRoutes.projects}/:projectId`, params => {
       showPage(() => import('./pages/project/Project.svelte'), params, 'project');
+    });
+    router.on(`${appRoutes.projects}/:projectId/settings`, params => {
+      showPage(() => import('./pages/project/ProjectSettings.svelte'), params, 'project-settings');
+    });
+    router.on(`${appRoutes.projects}/:projectId/users`, params => {
+      showPage(() => import('./pages/project/ProjectUsers.svelte'), params, 'project-users');
+    });
+    router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/projects`, params => {
+      showPage(() => import('./pages/department/DepartmentProjects.svelte'), params, 'department-projects');
+    });
+    router.on(`${appRoutes.login}/project/:projectInviteId`, params => {
+      showPage(() => import('./pages/user/Login.svelte'), params, 'login');
+    });
+    router.on(`${appRoutes.register}/project/:projectInviteId`, params => {
+      showPage(() => import('./pages/user/Register.svelte'), params, 'register');
+    });
+    router.on(`${appRoutes.invite}/project/:inviteId`, params => {
+      showPage(() => import('./pages/team/Invite.svelte'), { inviteType: 'project', ...params }, 'invite');
     });
   }
 

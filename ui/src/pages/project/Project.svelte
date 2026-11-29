@@ -15,7 +15,10 @@
   import LL from '../../i18n/i18n-svelte';
   import Modal from '../../components/global/Modal.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
-  import { get } from 'svelte/store';
+  import AddExistingSession from '../../components/project/AddExistingSession.svelte';
+  import type { ProjectMeta, ProjectTeam } from '../../types/project';
+  import ProjectDetails from '../../components/project/ProjectDetails.svelte';
+  import HollowButton from '../../components/global/HollowButton.svelte';
 
   const { FeaturePoker, FeatureRetro, FeatureStoryboard } = AppConfig;
 
@@ -35,7 +38,9 @@
     name: '',
     description: '',
     organizationId: '',
+    departmentId: '',
     teamId: '',
+    isPublic: false,
   });
 
   const apiPrefix = '/api';
@@ -66,6 +71,42 @@
   let retrosPage = $state(1);
   let storyboardsPage = $state(1);
 
+  // set when the project can't be used without a subscription, invited members don't need one of their own
+  let subscriptionRequired = $state(false);
+  let addExisting = $state<'poker' | 'retros' | 'storyboards' | null>(null);
+
+  const refreshSessions = { poker: getBattles, retros: getRetros, storyboards: getStoryboards };
+
+  function toggleAddExisting(kind: typeof addExisting) {
+    addExisting = kind;
+  }
+
+  function handleSessionAdded() {
+    if (addExisting) {
+      refreshSessions[addExisting]();
+    }
+    addExisting = null;
+  }
+
+  let projectTeams = $state<ProjectTeam[]>([]);
+  const usableTeams = $derived(projectTeams.filter(team => team.canUse));
+
+  // organization and department projects offer their teams when creating a session
+  function getProjectTeams() {
+    if (project.teamId || !(project.organizationId || project.departmentId)) {
+      return;
+    }
+    xfetch(`${projectPrefix}/teams`)
+      .then(res => res.json())
+      .then(function (result) {
+        projectTeams = result.data;
+      })
+      .catch(function () {
+        notifications.danger($LL.projectTeamsError());
+      });
+  }
+
+  let meta = $state<Partial<ProjectMeta>>({});
   function getProject() {
     xfetch(projectPrefix)
       .then(res => res.json())
@@ -74,13 +115,20 @@
         if (data) {
           project = { ...project, ...data };
           isProjectAdmin = result?.meta?.role.toLowerCase() === 'admin' || validateUserIsAdmin($user);
+          meta = result?.meta ?? {};
         }
+        getProjectTeams();
         getBattles();
         getRetros();
         getStoryboards();
       })
-      .catch(() => {
-        notifications.danger('Failed to get project');
+      .catch(async error => {
+        const reason = await error?.[1]?.json?.().catch(() => null);
+        if (reason?.error?.includes('SUBSCRIPTION_REQUIRED')) {
+          subscriptionRequired = true;
+          return;
+        }
+        notifications.danger($LL.projectGetError());
       });
   }
 
@@ -201,18 +249,20 @@
 </script>
 
 <svelte:head>
-  <title>Project {project.name}</title>
+  <title>{$LL.project()} {project.name} | {$LL.appName()}</title>
 </svelte:head>
 
-<ProjectPageLayout activePage="project" {projectId}>
+<ProjectPageLayout activePage="project" {projectId} canManage={meta.canManage}>
   <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8">
-    <h1 class="text-3xl font-semibold font-rajdhani dark:text-white mb-4" data-testid="project-title">
-      Project {project.name}
+    <h1 class="mb-2 text-3xl font-semibold font-rajdhani dark:text-white break-words" data-testid="project-title">
+      {$LL.project()}
+      {project.name}
     </h1>
+    <ProjectDetails {meta} description={project.description} />
 
     <!-- Subscription Required if enabled -->
-    {#if AppConfig.SubscriptionsEnabled && $user && !$user.isSubscriber}
-      <FeatureSubscribeBanner salesPitch="Active subscription required to access this project." />
+    {#if subscriptionRequired}
+      <FeatureSubscribeBanner salesPitch={$LL.projectSubscriptionRequired()} />
     {:else}
       {#if FeaturePoker}
         <div class="w-full mb-6 lg:mb-8">
@@ -223,6 +273,9 @@
               </h2>
             </div>
             <div class="flex-1 text-right">
+              <HollowButton onClick={() => toggleAddExisting('poker')} testid="poker-add-existing">
+                {$LL.projectAddExisting()}
+              </HollowButton>
               <SolidButton onClick={toggleCreateBattle}>{$LL.battleCreate()}</SolidButton>
             </div>
           </div>
@@ -241,7 +294,7 @@
 
         {#if showCreateBattle}
           <Modal closeModal={toggleCreateBattle}>
-            <CreateBattle apiPrefix={projectPrefix} scope={'project'} {notifications} {router} {xfetch} />
+            <CreateBattle apiPrefix={projectPrefix} scope={'project'} projectTeams={usableTeams} {notifications} {router} {xfetch} />
           </Modal>
         {/if}
       {/if}
@@ -255,6 +308,9 @@
               </h2>
             </div>
             <div class="flex-1 text-right">
+              <HollowButton onClick={() => toggleAddExisting('retros')} testid="retros-add-existing">
+                {$LL.projectAddExisting()}
+              </HollowButton>
               <SolidButton onClick={toggleCreateRetro}>{$LL.createRetro()}</SolidButton>
             </div>
           </div>
@@ -273,7 +329,7 @@
         </div>
         {#if showCreateRetro}
           <Modal closeModal={toggleCreateRetro}>
-            <CreateRetro apiPrefix={projectPrefix} scope={'project'} {notifications} {router} {xfetch} />
+            <CreateRetro apiPrefix={projectPrefix} scope={'project'} projectTeams={usableTeams} {notifications} {router} {xfetch} />
           </Modal>
         {/if}
       {/if}
@@ -287,6 +343,9 @@
               </h2>
             </div>
             <div class="flex-1 text-right">
+              <HollowButton onClick={() => toggleAddExisting('storyboards')} testid="storyboards-add-existing">
+                {$LL.projectAddExisting()}
+              </HollowButton>
               <SolidButton onClick={toggleCreateStoryboard}>{$LL.createStoryboard()}</SolidButton>
             </div>
           </div>
@@ -309,8 +368,9 @@
             <CreateStoryboard
               apiPrefix={projectPrefix}
               scope={'project'}
-              organizationId={project.organizationId}
-              teamId={project.teamId}
+              projectTeams={usableTeams}
+              organizationId={project.organizationId ?? ''}
+              teamId={project.teamId ?? ''}
               subscribed={true}
               {notifications}
               {router}
@@ -319,6 +379,17 @@
           </Modal>
         {/if}
       {/if}
+    {/if}
+
+    {#if addExisting}
+      <AddExistingSession
+        {xfetch}
+        {notifications}
+        sessionsEndpoint={`${projectPrefix}/linkable-${addExisting}`}
+        linkPrefix={`${projectPrefix}/${addExisting}`}
+        toggleClose={() => toggleAddExisting(null)}
+        onAdded={handleSessionAdded}
+      />
     {/if}
 
     {#if showRemoveBattle}

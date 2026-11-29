@@ -100,7 +100,7 @@
         projectCount = result.meta.count;
       })
       .catch(function () {
-        notifications.danger('Failed to fetch projects');
+        notifications.danger($LL.projectsGetError());
       });
   }
 
@@ -163,7 +163,7 @@
 
   {#if AppConfig.FeatureProject}
     <div class="mt-8">
-      {#if !AppConfig.SubscriptionsEnabled || (AppConfig.SubscriptionsEnabled && organization.subscribed)}
+      {#if !AppConfig.SubscriptionsEnabled || team.subscribed || organization.subscribed}
         <ProjectsList
           {xfetch}
           {notifications}
@@ -182,7 +182,7 @@
       {:else}
         <FeatureSubscribeBanner
           isNew={true}
-          salesPitch="Streamline your team's workflow with organized Projects that keep everything connected."
+          salesPitch={$LL.projectSalesPitch()}
         />
       {/if}
     </div>

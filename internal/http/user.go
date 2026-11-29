@@ -525,6 +525,7 @@ type pendingUserInvitesResponse struct {
 	OrganizationInvites []thunderdome.OrganizationUserInvite `json:"organizationInvites"`
 	DepartmentInvites   []thunderdome.DepartmentUserInvite   `json:"departmentInvites"`
 	TeamInvites         []thunderdome.TeamUserInvite         `json:"teamInvites"`
+	ProjectInvites      []thunderdome.ProjectUserInvite      `json:"projectInvites"`
 }
 
 // handleGetPendingUserInvites gets pending invites for a verified user
@@ -585,10 +586,22 @@ func (s *Service) handleGetPendingUserInvites() http.HandlerFunc {
 			return
 		}
 
+		projectInvites := make([]thunderdome.ProjectUserInvite, 0)
+		if s.Config.FeatureProject {
+			projectInvites, err = s.ProjectDataSvc.ProjectGetUserPendingInvites(ctx, userEmail)
+			if err != nil {
+				s.Logger.Ctx(ctx).Error("handleGetPendingUserInvites project invites error", zap.Error(err),
+					zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
+				s.Failure(w, r, http.StatusInternalServerError, err)
+				return
+			}
+		}
+
 		result := pendingUserInvitesResponse{
 			OrganizationInvites: organizationInvites,
 			DepartmentInvites:   departmentInvites,
 			TeamInvites:         teamInvites,
+			ProjectInvites:      projectInvites,
 		}
 
 		s.Success(w, r, http.StatusOK, result, nil)

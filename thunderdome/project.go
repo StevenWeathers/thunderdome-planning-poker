@@ -1,18 +1,143 @@
 package thunderdome
 
 import (
+	"errors"
+	"regexp"
+	"strings"
 	"time"
 )
 
+var (
+	// ErrProjectNotFound is returned when a project doesn't exist in the scope it was looked up in
+	ErrProjectNotFound = errors.New("PROJECT_NOT_FOUND")
+	// ErrProjectKeyExists is returned when the project key is already used in the same scope
+	ErrProjectKeyExists = errors.New("PROJECT_KEY_EXISTS")
+	// ErrProjectKeyInvalid is returned when the project key isn't 2 to 10 letters or digits
+	ErrProjectKeyInvalid = errors.New("PROJECT_KEY_INVALID")
+	// ErrProjectKeyImmutable is returned when an update names a different key, work item keys are built from it
+	ErrProjectKeyImmutable = errors.New("PROJECT_KEY_IMMUTABLE")
+	// ErrProjectUserNotFound is returned when the user isn't a direct member of the project
+	ErrProjectUserNotFound = errors.New("PROJECT_USER_NOT_FOUND")
+	// ErrProjectTeamNotFound is returned when the team doesn't take part in the project
+	ErrProjectTeamNotFound = errors.New("PROJECT_TEAM_NOT_FOUND")
+	// ErrProjectTeamNotEligible is returned when the team isn't part of the project's organization or department
+	ErrProjectTeamNotEligible = errors.New("PROJECT_TEAM_NOT_ELIGIBLE")
+	// ErrProjectInviteNotFound is returned when the project has no such invite
+	ErrProjectInviteNotFound = errors.New("PROJECT_INVITE_NOT_FOUND")
+)
+
+// ProjectTeam is a team that takes part, or could take part, in an organization or department project
+type ProjectTeam struct {
+	ID             string  `json:"id"`
+	Name           string  `json:"name"`
+	DepartmentID   *string `json:"departmentId"`
+	DepartmentName string  `json:"departmentName"`
+	// CanUse reports whether the session user may create the project's sessions for this team
+	CanUse bool `json:"canUse"`
+}
+
+var projectKeyPattern = regexp.MustCompile(`^[A-Z0-9]{2,10}$`)
+
+// NormalizeProjectKey trims and uppercases a project key and confirms it is valid
+func NormalizeProjectKey(key string) (string, error) {
+	normalized := strings.ToUpper(strings.TrimSpace(key))
+	if !projectKeyPattern.MatchString(normalized) {
+		return "", ErrProjectKeyInvalid
+	}
+
+	return normalized, nil
+}
+
 // Project represents a project within an organization, department, or team
 type Project struct {
-	ID             string    `json:"id" db:"id"`
-	ProjectKey     string    `json:"projectKey" db:"project_key"`
-	Name           string    `json:"name" db:"name"`
-	Description    string    `json:"description" db:"description"`
-	OrganizationID *string   `json:"organizationId" db:"organization_id"`
-	DepartmentID   *string   `json:"departmentId" db:"department_id"`
-	TeamID         *string   `json:"teamId" db:"team_id"`
-	CreatedAt      time.Time `json:"createdAt" db:"created_at"`
-	UpdatedAt      time.Time `json:"updatedAt" db:"updated_at"`
+	ID             string  `json:"id" db:"id"`
+	ProjectKey     string  `json:"projectKey" db:"project_key"`
+	Name           string  `json:"name" db:"name"`
+	Description    string  `json:"description" db:"description"`
+	OrganizationID *string `json:"organizationId" db:"organization_id"`
+	DepartmentID   *string `json:"departmentId" db:"department_id"`
+	TeamID         *string `json:"teamId" db:"team_id"`
+	// IsPublic opens an organization or department project to everyone in it
+	IsPublic bool `json:"isPublic" db:"is_public"`
+	// The owner names are only filled in the listing of all projects
+	OwnerName             string    `json:"ownerName,omitempty"`
+	OwnerOrganizationID   *string   `json:"ownerOrganizationId,omitempty"`
+	OwnerOrganizationName string    `json:"ownerOrganizationName,omitempty"`
+	CreatedAt             time.Time `json:"createdAt" db:"created_at"`
+	UpdatedAt             time.Time `json:"updatedAt" db:"updated_at"`
+}
+
+// ProjectScope is the team, department and organization a project belongs to, including the parents of its owner.
+// Empty values mean the project has none.
+type ProjectScope struct {
+	TeamID         string
+	DepartmentID   string
+	OrganizationID string
+}
+
+// UserProject is a project the user can open, with the role they were given directly, empty when their access comes
+// another way
+type UserProject struct {
+	Project
+	Role string `json:"role"`
+}
+
+// ProjectUser is a direct member of a project
+type ProjectUser struct {
+	ID           string `json:"id"`
+	Name         string `json:"name"`
+	Email        string `json:"email"`
+	Role         string `json:"role"`
+	Avatar       string `json:"avatar"`
+	GravatarHash string `json:"gravatarHash"`
+	PictureURL   string `json:"pictureUrl"`
+}
+
+// ProjectUserInvite is a pending invite to join a project
+type ProjectUserInvite struct {
+	InviteID    string    `json:"invite_id"`
+	ProjectID   string    `json:"project_id"`
+	ProjectName string    `json:"project_name"`
+	Email       string    `json:"email"`
+	Role        string    `json:"role"`
+	CreatedDate time.Time `json:"created_date"`
+	ExpireDate  time.Time `json:"expire_date"`
+	// Expired invites can no longer be accepted until a project admin resends them
+	Expired bool `json:"expired"`
+}
+
+// ProjectSessionKind is a kind of session that can be linked to a project
+type ProjectSessionKind string
+
+const (
+	ProjectSessionPoker      ProjectSessionKind = "poker"
+	ProjectSessionRetro      ProjectSessionKind = "retro"
+	ProjectSessionStoryboard ProjectSessionKind = "storyboard"
+)
+
+// ProjectSession is a session that could be linked to a project
+type ProjectSession struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// ProjectOwner is an organization, department or team a project sits under
+type ProjectOwner struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// CanView reports whether the user may open the entity's own pages
+	CanView bool `json:"canView"`
+}
+
+// ProjectContext is where a project sits and what a user may do with it
+type ProjectContext struct {
+	// CanManage reports whether the user may edit and delete the project
+	CanManage bool `json:"canManage"`
+	// CanLeave reports whether the user may give up their role, only those from outside the owner can
+	CanLeave bool `json:"canLeave"`
+	// IsDirectMember reports whether the user was added to the project
+	IsDirectMember bool          `json:"-"`
+	Organization   *ProjectOwner `json:"organization"`
+	Department     *ProjectOwner `json:"department"`
+	Team           *ProjectOwner `json:"team"`
 }
