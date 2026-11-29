@@ -93,6 +93,13 @@
           <ul class="space-y-3 text-gray-700 dark:text-gray-300 mb-8">
             <li class="flex items-start">
               <span class="text-indigo-500 dark:text-indigo-400 me-2">✓</span>
+              <span
+                ><strong>Live or asynchronous voting:</strong> Estimate together in real time, or let everyone vote at their
+                own pace and meet to discuss only where you disagree</span
+              >
+            </li>
+            <li class="flex items-start">
+              <span class="text-indigo-500 dark:text-indigo-400 me-2">✓</span>
               <span><strong>Eliminate estimation bias:</strong> Anonymous voting prevents anchoring and groupthink</span
               >
             </li>

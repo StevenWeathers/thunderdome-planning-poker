@@ -66,6 +66,19 @@
       imageAlt: 'Real-time collaborative planning poker session',
     },
     {
+      title: 'Or Vote on Your Own Schedule',
+      description:
+        "Not everyone can meet at the same time. With asynchronous voting your team estimates whenever it suits them, and your meeting is spent only on the stories that need it.",
+      features: [
+        '<strong>Vote at your own pace:</strong> Share the link and let everyone work through the whole story list when they have time',
+        '<strong>Optional deadline:</strong> Close the ballot at a set time while the facilitator follows progress',
+        '<strong>Focused review:</strong> Stories where the team disagrees are flagged, ready to discuss, revote and point',
+      ],
+      imageDark: '/img/previews/async_poker_20261128_dark.png',
+      imageLight: '/img/previews/async_poker_20261128_light.png',
+      imageAlt: 'Asynchronous planning poker results showing which stories need discussion',
+    },
+    {
       title: 'Unbiased Estimation Made Easy',
       description:
         'Eliminate estimation bias and anchoring effects. Get the true wisdom of your team, not just the opinion of whoever speaks first.',
