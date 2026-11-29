@@ -2832,6 +2832,10 @@ type RootTranslation = {
 	 */
 	expireDate: string
 	/**
+	 * U​s​e​r​s​ ​m​u​s​t​ ​b​e​ ​i​n​ ​t​h​e​ ​d​e​p​a​r​t​m​e​n​t​ ​b​e​f​o​r​e​ ​t​h​e​y​ ​c​a​n​ ​b​e​ ​a​d​d​e​d​ ​f​r​o​m​ ​t​h​i​s​ ​l​i​s​t​.
+	 */
+	addUserDepartmentRequiredNote: string
+	/**
 	 * I​f​ ​u​s​e​r​ ​i​s​ ​n​o​t​ ​r​e​g​i​s​t​e​r​e​d​ ​a​n​ ​i​n​v​i​t​e​ ​t​o​ ​r​e​g​i​s​t​e​r​ ​a​n​d​ ​j​o​i​n​ ​t​h​e​ ​{​p​a​g​e​T​y​p​e​}​ ​w​i​l​l​ ​b​e​ ​s​e​n​t​.
 	 * @param {unknown} pageType
 	 */
@@ -6997,6 +7001,10 @@ export type TranslationFunctions = {
 	 * Expire Date
 	 */
 	expireDate: () => LocalizedString
+	/**
+	 * Users must be in the department before they can be added from this list.
+	 */
+	addUserDepartmentRequiredNote: () => LocalizedString
 	/**
 	 * If user is not registered an invite to register and join the {pageType} will be sent.
 	 */

@@ -701,6 +701,7 @@ const fa: Translation = {
   inviteGoToDashboard: 'رفتن به داشبورد',
   getUserInvitesError: 'خطا در دریافت دعوت‌نامه‌های کاربر',
   expireDate: 'تاریخ انقضا',
+  addUserDepartmentRequiredNote: 'کاربران باید ابتدا عضو دپارتمان باشند تا بتوان آن‌ها را از این فهرست اضافه کرد.',
   addUserWillInviteNotFoundFieldNote:
     'اگر کاربر ثبت‌نام نکرده باشد، دعوت‌نامه‌ای برای ثبت‌نام و پیوستن به {pageType} ارسال خواهد شد.',
   inviteUserFieldNote: 'دعوت‌نامه‌ای برای پیوستن به {pageType} ارسال خواهد شد.',

@@ -20,6 +20,8 @@
     deptId?: string;
     /** lists people who can be added without an invite, for projects */
     availableUsersEndpoint?: string;
+    /** lists who is already a member, so they are not offered again */
+    membersEndpoint?: string;
     notifications: NotificationService;
     xfetch: ApiClient;
   }
@@ -32,13 +34,15 @@
     orgId = '',
     deptId = '',
     availableUsersEndpoint = '',
+    membersEndpoint = '',
     notifications,
     xfetch,
   }: Props = $props();
 
   const roles = ['ADMIN', 'MEMBER'];
   const showDeptUsers = $derived(pageType === 'team' && deptId !== '');
-  const showOrgUsers = $derived(pageType === 'department' || (pageType === 'team' && orgId !== ''));
+  // a department team only takes people from its department, so offering the organization's would fail
+  const showOrgUsers = $derived(pageType === 'department' || (pageType === 'team' && orgId !== '' && deptId === ''));
   let userEmail = $state('');
   let selectedOrgUsers = $state<string[]>([]);
   let selectedDeptUsers = $state<string[]>([]);
@@ -47,6 +51,28 @@
 
   let organizationUsers = $state<any[]>([]);
   let departmentUsers = $state<any[]>([]);
+  // unset until loaded, so that members are never offered while waiting
+  let memberIds = $state<string[]>();
+
+  const notMembers = (users: any[]) =>
+    !membersEndpoint ? users : memberIds ? users.filter(u => !memberIds!.includes(u.id)) : [];
+  let addableOrgUsers = $derived(notMembers(organizationUsers));
+  let addableDeptUsers = $derived(notMembers(departmentUsers));
+
+  function getMembers() {
+    if (!membersEndpoint || !(showOrgUsers || showDeptUsers)) return;
+
+    xfetch(`${membersEndpoint}?limit=${9999}&offset=${0}`)
+      .then(res => res.json())
+      .then(function (result) {
+        memberIds = result.data.map((u: { id: string }) => u.id);
+      })
+      .catch(function () {
+        notifications.danger($LL.teamGetUsersError());
+        // better to offer everyone than nobody
+        memberIds = [];
+      });
+  }
 
   const fallbackEmailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const selectedUserIds = $derived([...new Set([...selectedOrgUsers, ...selectedDeptUsers, ...selectedAvailableUsers])]);
@@ -72,7 +98,7 @@
   }
 
   function getOrganizationUsers() {
-    if (orgId !== '') {
+    if (orgId !== '' && showOrgUsers) {
       xfetch(`/api/organizations/${orgId}/users?limit=${9999}&offset=${0}`)
         .then(res => res.json())
         .then(function (result) {
@@ -165,6 +191,7 @@
   });
 
   onMount(() => {
+    getMembers();
     getOrganizationUsers();
     getDepartmentUsers();
     if (availableUsersEndpoint) {
@@ -200,7 +227,7 @@
           name="orgUser"
           size="6"
         >
-          {#each organizationUsers as orgUser}
+          {#each addableOrgUsers as orgUser}
             <option value={orgUser.id}>{orgUser.name} ({orgUser.email}) </option>
           {/each}
         </MultiSelectInput>
@@ -219,11 +246,12 @@
           name="deptUser"
           size="6"
         >
-          {#each departmentUsers as deptUser}
+          {#each addableDeptUsers as deptUser}
             <option value={deptUser.id}>{deptUser.name} ({deptUser.email}) </option>
           {/each}
         </MultiSelectInput>
         <div class="mt-2 text-sm text-gray-700 dark:text-gray-400">Select one or more users to add.</div>
+        <div class="mt-1 text-sm text-gray-700 dark:text-gray-400">{$LL.addUserDepartmentRequiredNote()}</div>
       </div>
     {/if}
 

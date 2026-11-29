@@ -700,6 +700,8 @@ const ru: Translation = {
   inviteGoToDashboard: 'Перейти на панель управления',
   getUserInvitesError: 'Error getting user invites',
   expireDate: 'Expire Date',
+  addUserDepartmentRequiredNote:
+    'Пользователи должны состоять в отделе, прежде чем их можно будет добавить из этого списка.',
   addUserWillInviteNotFoundFieldNote:
     'If user is not registered an invite to register and join the {pageType} will be sent.',
   inviteUserFieldNote: 'An invite to join the {pageType} will be sent.',

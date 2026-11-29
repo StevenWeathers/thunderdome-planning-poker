@@ -703,6 +703,7 @@ const en: BaseTranslation = {
   inviteGoToDashboard: 'Go to Dashboard',
   getUserInvitesError: 'Error getting user invites',
   expireDate: 'Expire Date',
+  addUserDepartmentRequiredNote: 'Users must be in the department before they can be added from this list.',
   addUserWillInviteNotFoundFieldNote:
     'If user is not registered an invite to register and join the {pageType} will be sent.',
   inviteUserFieldNote: 'An invite to join the {pageType} will be sent.',

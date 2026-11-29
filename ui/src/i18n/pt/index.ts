@@ -705,6 +705,8 @@ const pt: Translation = {
   inviteGoToDashboard: 'Ir para o painel',
   getUserInvitesError: 'Erro ao carregar os convites do usuário',
   expireDate: 'Data de Expiração',
+  addUserDepartmentRequiredNote:
+    'Os usuários precisam estar no departamento antes de serem adicionados por esta lista.',
   addUserWillInviteNotFoundFieldNote:
     'Se o usuário não estiver registrado, um convite para se registrar e participar do {pageType} será enviado.',
   inviteUserFieldNote: 'Um convite para participar do {pageType} será enviado.',

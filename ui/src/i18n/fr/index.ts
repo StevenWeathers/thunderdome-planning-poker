@@ -706,6 +706,8 @@ const fr: Translation = {
   inviteGoToDashboard: 'Aller au tableau de bord',
   getUserInvitesError: "Erreur lors de la récupération des invitations de l'utilisateur",
   expireDate: "Date d'expiration",
+  addUserDepartmentRequiredNote:
+    'Les utilisateurs doivent faire partie du département avant de pouvoir être ajoutés depuis cette liste.',
   addUserWillInviteNotFoundFieldNote:
     "Si l'utilisateur n'est pas inscrit, une invitation à s'inscrire et à rejoindre le {pageType} sera envoyée.",
   inviteUserFieldNote: 'Une invitation à rejoindre le {pageType} sera envoyée.',

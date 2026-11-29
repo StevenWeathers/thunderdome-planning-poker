@@ -705,6 +705,8 @@ const it: Translation = {
   inviteGoToDashboard: 'Vai alla dashboard',
   getUserInvitesError: 'Errore nel recupero degli inviti utente',
   expireDate: 'Data di Scadenza',
+  addUserDepartmentRequiredNote:
+    'Gli utenti devono far parte del dipartimento prima di poter essere aggiunti da questo elenco.',
   addUserWillInviteNotFoundFieldNote:
     "Se l'utente non è registrato, verrà inviato un invito a registrarsi e unirsi al {pageType}.",
   inviteUserFieldNote: 'Verrà inviato un invito per unirsi al {pageType}.',

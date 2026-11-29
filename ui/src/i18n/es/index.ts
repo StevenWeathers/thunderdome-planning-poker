@@ -703,6 +703,7 @@ const es: Translation = {
   inviteGoToDashboard: 'Ir al panel',
   getUserInvitesError: 'Error al obtener las invitaciones del usuario',
   expireDate: 'Fecha de Expiración',
+  addUserDepartmentRequiredNote: 'Los usuarios deben pertenecer al departamento para poder añadirlos desde esta lista.',
   addUserWillInviteNotFoundFieldNote:
     'Si el usuario no está registrado, se enviará una invitación para registrarse y unirse a la {pageType}.',
   inviteUserFieldNote: 'Se enviará una invitación para unirse a la {pageType}.',

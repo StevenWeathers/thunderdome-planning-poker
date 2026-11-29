@@ -708,6 +708,8 @@ const de: Translation = {
   userInviteConfirmDelete: 'Sind Sie sicher, dass Sie diese Benutzereinladung löschen möchten?',
   userInviteDelete: 'Einladung löschen',
   expireDate: 'Ablaufdatum',
+  addUserDepartmentRequiredNote:
+    'Benutzer müssen der Abteilung angehören, bevor sie aus dieser Liste hinzugefügt werden können.',
   addUserWillInviteNotFoundFieldNote:
     'Wenn der Benutzer nicht registriert ist, wird eine Einladung zur Registrierung und Teilnahme an der {pageType} gesendet.',
   teamUpdateSuccess: 'Team erfolgreich aktualisiert',

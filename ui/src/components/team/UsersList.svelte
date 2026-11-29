@@ -278,6 +278,7 @@
       {orgId}
       {deptId}
       availableUsersEndpoint={pageType === 'project' ? `${teamPrefix}/available-users` : ''}
+      membersEndpoint={pageType === 'team' || pageType === 'department' ? `${teamPrefix}/users` : ''}
       {xfetch}
       {notifications}
     />
