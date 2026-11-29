@@ -11,6 +11,7 @@ const (
 	NotificationTypeDepartmentInvite   = "DEPARTMENT_INVITE"
 	NotificationTypeTeamInvite         = "TEAM_INVITE"
 	NotificationTypeProjectInvite      = "PROJECT_INVITE"
+	NotificationTypeTeamAdded          = "TEAM_ADDED"
 )
 
 // NotificationLimit is the most notifications returned to a user, and so the most that can be marked read at once
@@ -23,7 +24,7 @@ var ErrInviteNotFound = errors.New("INVITE_NOT_FOUND")
 type Notification struct {
 	ID   string `json:"id"`
 	Type string `json:"type"`
-	// ReferenceID identifies what the notification is about, for invites the invite ID. Not every type has one.
+	// ReferenceID identifies what the notification is about, such as the invite or team. Not every type has one.
 	ReferenceID *string `json:"referenceId"`
 	// Data holds the details to display, which depend on the type
 	Data        map[string]string `json:"data"`

@@ -91,8 +91,9 @@ Forgot your password? Thunderdome can send a password reset link to your email.
 ## Notifications and Invites
 
 Registered users have a bell in the header. A dot on it means something is unread, and selecting it lists your
-notifications, currently pending organization, department, team and project invites. Your account email has to be
-verified to see them, unless you sign in with LDAP or header authentication.
+notifications: pending organization, department, team and project invites, and organization or department teams
+someone has added you to, with a **View Team** button. Your account email has to be verified to see invites, unless you
+sign in with LDAP or header authentication.
 
 A notification stays unread until you open it or mark it read. Select one or more to mark them read or unread, or to
 dismiss them.

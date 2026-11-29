@@ -159,6 +159,28 @@ describe('header notifications', () => {
     });
   });
 
+  it.each([
+    [{ organizationId: 'o1' }, '/organization/o1/team/t1'],
+    [{ organizationId: 'o1', departmentId: 'd1' }, '/organization/o1/department/d1/team/t1'],
+  ])('offers to view a team the user was added to', async (owner, href) => {
+    const added = { ...invite, type: 'TEAM_ADDED', referenceId: 't1', data: { name: 'Apollo', ...owner } };
+    const { xfetch } = setup([added]);
+    await expect.element(page.getByTestId('user-notifications-dot')).toBeInTheDocument();
+    await page.getByTestId('user-notifications').click();
+
+    await expect.element(page.getByText("You have been added to team 'Apollo'")).toBeVisible();
+    expect(page.getByText('Apollo', { exact: true }).query()).toBeNull();
+    const view = page.getByRole('link', { name: 'View Team: Apollo' });
+    await expect.element(view).toHaveAttribute('href', href);
+
+    // keeps the test page from navigating
+    document.addEventListener('click', e => e.preventDefault(), { capture: true, once: true });
+    await view.click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/users/u1/notifications/read', { method: 'PUT', body: { ids: ['n1'] } });
+    expect(page.getByRole('dialog').query()).toBeNull();
+  });
+
   it('ignores notification types it does not know', async () => {
     const { xfetch } = setup([{ ...invite, type: 'SOMETHING_ELSE' }]);
 

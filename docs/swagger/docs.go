@@ -25487,7 +25487,7 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "referenceId": {
-                    "description": "ReferenceID identifies what the notification is about, for invites the invite ID. Not every type has one.",
+                    "description": "ReferenceID identifies what the notification is about, such as the invite or team. Not every type has one.",
                     "type": "string"
                 },
                 "type": {

@@ -174,6 +174,45 @@ func TestInviteNotifications(t *testing.T) {
 		assert.Nil(t, result[0].ReferenceID)
 	})
 
+	t.Run("being added to an organization or department team", func(t *testing.T) {
+		memberID := newUser("member@example.com", "REGISTERED")
+		join := func(teamID string) {
+			_, err := teams.TeamAddUser(ctx, teamID, memberID, "MEMBER")
+			require.NoError(t, err)
+			require.NoError(t, svc.NotifyAddedToTeam(ctx, teamID, memberID))
+		}
+		orgTeam := insert(`INSERT INTO thunderdome.team (name, organization_id) VALUES ('org team', $1) RETURNING id`,
+			f.org)
+
+		join(f.soloTeam)
+		assert.Empty(t, list(memberID, false, false), "only organization teams are notified")
+
+		join(orgTeam)
+		result := list(memberID, false, false)
+		require.Len(t, result, 1)
+		assert.Equal(t, thunderdome.NotificationTypeTeamAdded, result[0].Type)
+		assert.Equal(t, orgTeam, *result[0].ReferenceID)
+		assert.Equal(t, map[string]string{"name": "org team", "organizationId": f.org}, result[0].Data)
+		assert.WithinDuration(t, result[0].CreatedDate.AddDate(0, 0, 30), result[0].ExpireDate, time.Hour)
+		first := result[0].ID
+		require.NoError(t, svc.DismissNotifications(ctx, memberID, []string{first}))
+
+		exec(`DELETE FROM thunderdome.team_user WHERE team_id = $1 AND user_id = $2`, orgTeam, memberID)
+		join(orgTeam)
+		result = list(memberID, false, false)
+		require.Len(t, result, 1, "added again")
+		assert.NotEqual(t, first, result[0].ID)
+
+		join(f.team)
+		result = list(memberID, false, false)
+		require.Len(t, result, 2)
+		assert.Equal(t, map[string]string{"name": "integration", "organizationId": f.org, "departmentId": f.dept},
+			result[0].Data)
+
+		exec(`DELETE FROM thunderdome.team_user WHERE user_id = $1`, memberID)
+		assert.Empty(t, list(memberID, false, false), "removed from the teams")
+	})
+
 	t.Run("the migration notifies about invites already pending", func(t *testing.T) {
 		_, err := teams.TeamInviteUser(ctx, f.soloTeam, "other@example.com", "MEMBER")
 		require.NoError(t, err)

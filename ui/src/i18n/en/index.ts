@@ -686,6 +686,8 @@ const en: BaseTranslation = {
   userNotificationsUnread: 'Notifications (unread)',
   userNotificationsEmpty: "You're all caught up.",
   userNotificationUnread: 'Unread',
+  notificationAddedToTeam: "You have been added to team '{name}'",
+  notificationViewTeam: 'View Team',
   userNotificationSelect: 'Select',
   userNotificationsSelectAll: 'Select all',
   userNotificationsMarkRead: 'Mark read',

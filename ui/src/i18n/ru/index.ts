@@ -683,6 +683,8 @@ const ru: Translation = {
   userNotificationsUnread: 'Уведомления (непрочитанные)',
   userNotificationsEmpty: 'Новых уведомлений нет.',
   userNotificationUnread: 'Непрочитано',
+  notificationAddedToTeam: "Вас добавили в команду '{name}'",
+  notificationViewTeam: 'Открыть команду',
   userNotificationSelect: 'Выбрать',
   userNotificationsSelectAll: 'Выбрать все',
   userNotificationsMarkRead: 'Отметить прочитанными',

@@ -689,6 +689,8 @@ const de: Translation = {
   userNotificationsUnread: 'Benachrichtigungen (ungelesen)',
   userNotificationsEmpty: 'Du bist auf dem neuesten Stand.',
   userNotificationUnread: 'Ungelesen',
+  notificationAddedToTeam: "Du wurdest zum Team '{name}' hinzugefügt",
+  notificationViewTeam: 'Team ansehen',
   userNotificationSelect: 'Auswählen',
   userNotificationsSelectAll: 'Alle auswählen',
   userNotificationsMarkRead: 'Als gelesen markieren',

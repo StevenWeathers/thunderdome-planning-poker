@@ -684,6 +684,8 @@ const fa: Translation = {
   userNotificationsUnread: 'اعلان‌ها (خوانده‌نشده)',
   userNotificationsEmpty: 'اعلان جدیدی ندارید.',
   userNotificationUnread: 'خوانده‌نشده',
+  notificationAddedToTeam: "شما به تیم '{name}' اضافه شده‌اید",
+  notificationViewTeam: 'مشاهده تیم',
   userNotificationSelect: 'انتخاب',
   userNotificationsSelectAll: 'انتخاب همه',
   userNotificationsMarkRead: 'علامت‌گذاری به عنوان خوانده‌شده',

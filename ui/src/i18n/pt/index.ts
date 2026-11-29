@@ -688,6 +688,8 @@ const pt: Translation = {
   userNotificationsUnread: 'Notificações (não lidas)',
   userNotificationsEmpty: 'Você está em dia.',
   userNotificationUnread: 'Não lida',
+  notificationAddedToTeam: "Você foi adicionado à equipe '{name}'",
+  notificationViewTeam: 'Ver equipe',
   userNotificationSelect: 'Selecionar',
   userNotificationsSelectAll: 'Selecionar tudo',
   userNotificationsMarkRead: 'Marcar como lida',

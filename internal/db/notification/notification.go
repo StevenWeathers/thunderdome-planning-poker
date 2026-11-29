@@ -22,6 +22,7 @@ type Service struct {
 // An invite notification is only listed while the invite is still pending for the user's email, so that accepting,
 // rejecting, revoking and deleting what the invite is for need no handling of their own.
 // It expires along with the invite.
+// Being added to a team is listed only while the user is still on it.
 // With includeInvites false no invite is listed.
 func (s *Service) GetUserNotifications(
 	ctx context.Context, userID string, includeInvites bool, includeProjects bool,
@@ -47,6 +48,9 @@ func (s *Service) GetUserNotifications(
 			WHEN $8 THEN $2::boolean AND $3::boolean AND EXISTS (
 				SELECT 1 FROM thunderdome.project_user_invite i
 				WHERE i.invite_id = n.reference_id AND LOWER(i.email) = LOWER(u.email))
+			WHEN $9 THEN EXISTS (
+				SELECT 1 FROM thunderdome.team_user tu
+				WHERE tu.team_id = n.reference_id AND tu.user_id = n.user_id)
 			ELSE TRUE
 			END
 		ORDER BY n.created_date DESC
@@ -56,6 +60,7 @@ func (s *Service) GetUserNotifications(
 		thunderdome.NotificationTypeDepartmentInvite,
 		thunderdome.NotificationTypeTeamInvite,
 		thunderdome.NotificationTypeProjectInvite,
+		thunderdome.NotificationTypeTeamAdded,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get user notifications error: %w", err)
@@ -115,6 +120,30 @@ func (s *Service) DismissNotifications(ctx context.Context, userID string, notif
 		userID, notificationIDs,
 	); err != nil {
 		return fmt.Errorf("dismiss notifications error: %w", err)
+	}
+
+	return nil
+}
+
+// NotifyAddedToTeam tells a user that they are now on an organization or department team.
+// Being added to any other team is not notified.
+func (s *Service) NotifyAddedToTeam(ctx context.Context, teamID string, userID string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`INSERT INTO thunderdome.notification (user_id, type, reference_id, data)
+		SELECT tu.user_id, $3::text, t.id, jsonb_strip_nulls(jsonb_build_object(
+			'name', t.name,
+			'organizationId', COALESCE(t.organization_id, d.organization_id),
+			'departmentId', t.department_id))
+		FROM thunderdome.team_user tu
+		JOIN thunderdome.team t ON t.id = tu.team_id
+		LEFT JOIN thunderdome.organization_department d ON d.id = t.department_id
+		WHERE tu.team_id = $1 AND tu.user_id = $2 AND COALESCE(t.organization_id, d.organization_id) IS NOT NULL
+		-- being added again, after being removed, is news again
+		ON CONFLICT (user_id, type, reference_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
+			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL`,
+		teamID, userID, thunderdome.NotificationTypeTeamAdded,
+	); err != nil {
+		return fmt.Errorf("notify added to team error: %w", err)
 	}
 
 	return nil

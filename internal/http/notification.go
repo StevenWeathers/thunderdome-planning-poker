@@ -256,3 +256,16 @@ func (s *Service) handleGetUserInvite() http.HandlerFunc {
 		s.Success(w, r, http.StatusOK, invite, nil)
 	}
 }
+
+// notifyAddedToTeam tells a user that someone else added them to a team.
+// A failure is only logged, as they have been added either way.
+func (s *Service) notifyAddedToTeam(ctx context.Context, teamID string, userID string) {
+	if sessionUserID, _ := ctx.Value(contextKeyUserID).(string); sessionUserID == userID {
+		return
+	}
+
+	if err := s.NotificationDataSvc.NotifyAddedToTeam(ctx, teamID, userID); err != nil {
+		s.Logger.Ctx(ctx).Error("notifyAddedToTeam error", zap.Error(err),
+			zap.String("team_id", teamID), zap.String("entity_user_id", userID))
+	}
+}

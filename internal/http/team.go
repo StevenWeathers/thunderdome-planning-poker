@@ -363,6 +363,7 @@ func (s *Service) handleTeamInviteUser() http.HandlerFunc {
 					s.Failure(w, r, http.StatusInternalServerError, err)
 					return
 				}
+				s.notifyAddedToTeam(ctx, teamID, user.ID)
 				s.Success(w, r, http.StatusOK, nil, userAddMeta{Invited: false, Added: true})
 				return
 			}

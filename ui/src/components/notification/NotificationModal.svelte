@@ -65,6 +65,37 @@
   }
 </script>
 
+{#snippet details(item: UserNotification)}
+  {@const type = notificationTypes[item.type]}
+  {@const emphasis = item.read ? 'font-normal' : 'font-semibold'}
+  <span class="flex items-start justify-between gap-2">
+    <span
+      class="min-w-0 break-words {type.namesSubject
+        ? `text-gray-900 dark:text-white ${emphasis}`
+        : 'text-sm text-gray-600 dark:text-gray-300'}"
+    >
+      {type.message($LL, item.data.name)}
+    </span>
+    {#if !item.read}
+      <span
+        class="shrink-0 rounded-full bg-indigo-100 px-2 text-xs font-semibold text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200"
+      >
+        {$LL.userNotificationUnread()}
+      </span>
+    {/if}
+  </span>
+  {#if !type.namesSubject}
+    <span class="block break-words text-gray-900 dark:text-white {emphasis}">{item.data.name}</span>
+  {/if}
+    <time
+      class="mt-1 block text-xs text-gray-500 dark:text-gray-400"
+      datetime={item.createdDate}
+      title={formatTimestamp(item.createdDate)}
+    >
+      {formatAge(item.createdDate, $locale, now)}
+    </time>
+{/snippet}
+
 <Modal {closeModal} ariaLabel={$LL.userNotifications()}>
   <h2
     class="mb-4 text-xl font-semibold text-gray-900 dark:text-white focus:outline-none"
@@ -119,6 +150,7 @@
 
     <ul class="max-h-[60vh] space-y-2 overflow-y-auto p-0.5" bind:this={list}>
       {#each items as item, index (item.id)}
+        {@const type = notificationTypes[item.type]}
         <li class="flex items-center gap-2">
           <input
             type="checkbox"
@@ -127,37 +159,33 @@
             value={item.id}
             bind:group={selected}
           />
-          <a
-            href={notificationTypes[item.type].href(item.referenceId)}
-            class="block grow min-w-0 rounded-lg border p-3 hover:bg-gray-50 dark:hover:bg-gray-700/50 focus:outline-none focus:ring-2 focus:ring-indigo-600 {item.read
+          {#if type.action}
+            <div class="grow min-w-0 rounded-lg border p-3 {item.read
+              ? 'border-gray-200 dark:border-gray-700'
+              : 'border-indigo-300 bg-indigo-50/50 dark:border-indigo-700 dark:bg-indigo-900/20'}" data-testid="user-notification">
+              {@render details(item)}
+              <HollowButton
+                color="blue"
+                size="small"
+                href={type.href(item)}
+                class="mt-2"
+                options={{ 'aria-label': `${type.action($LL)}: ${item.data.name}`, onclick: () => openItem(item) }}
+              >
+                {type.action($LL)}
+              </HollowButton>
+            </div>
+          {:else}
+            <a
+              href={type.href(item)}
+              class="block grow min-w-0 rounded-lg border p-3 hover:bg-gray-50 dark:hover:bg-gray-700/50 focus:outline-none focus:ring-2 focus:ring-indigo-600 {item.read
               ? 'border-gray-200 dark:border-gray-700'
               : 'border-indigo-300 bg-indigo-50/50 dark:border-indigo-700 dark:bg-indigo-900/20'}"
-            data-testid="user-notification"
-            onclick={() => openItem(item)}
-          >
-            <span class="flex items-start justify-between gap-2">
-              <span class="text-sm text-gray-600 dark:text-gray-300">{notificationTypes[item.type].message($LL)}</span>
-              {#if !item.read}
-                <span
-                  class="shrink-0 rounded-full bg-indigo-100 px-2 text-xs font-semibold text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200"
-                >
-                  {$LL.userNotificationUnread()}
-                </span>
-              {/if}
-            </span>
-            <span
-              class="block break-words text-gray-900 dark:text-white {item.read ? 'font-normal' : 'font-semibold'}"
+              data-testid="user-notification"
+              onclick={() => openItem(item)}
             >
-              {item.data.name}
-            </span>
-            <time
-              class="mt-1 block text-xs text-gray-500 dark:text-gray-400"
-              datetime={item.createdDate}
-              title={formatTimestamp(item.createdDate)}
-            >
-              {formatAge(item.createdDate, $locale, now)}
-            </time>
-          </a>
+              {@render details(item)}
+            </a>
+          {/if}
           <button
             type="button"
             class="shrink-0 rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-gray-700 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"

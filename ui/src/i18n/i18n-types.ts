@@ -2763,6 +2763,15 @@ type RootTranslation = {
 	 */
 	userNotificationUnread: string
 	/**
+	 * Y​o​u​ ​h​a​v​e​ ​b​e​e​n​ ​a​d​d​e​d​ ​t​o​ ​t​e​a​m​ ​'​{​n​a​m​e​}​'
+	 * @param {unknown} name
+	 */
+	notificationAddedToTeam: RequiredParams<'name'>
+	/**
+	 * V​i​e​w​ ​T​e​a​m
+	 */
+	notificationViewTeam: string
+	/**
 	 * S​e​l​e​c​t
 	 */
 	userNotificationSelect: string
@@ -6920,6 +6929,14 @@ export type TranslationFunctions = {
 	 * Unread
 	 */
 	userNotificationUnread: () => LocalizedString
+	/**
+	 * You have been added to team '{name}'
+	 */
+	notificationAddedToTeam: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * View Team
+	 */
+	notificationViewTeam: () => LocalizedString
 	/**
 	 * Select
 	 */
