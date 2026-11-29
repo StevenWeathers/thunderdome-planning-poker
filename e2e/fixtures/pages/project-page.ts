@@ -10,6 +10,10 @@ export class ProjectPage {
   readonly nameField: Locator;
   readonly descriptionField: Locator;
   readonly submitProjectButton: Locator;
+  readonly createButton: Locator;
+  readonly publicCheckbox: Locator;
+  readonly publicCheckboxLabel: Locator;
+  readonly teamNames: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -21,6 +25,11 @@ export class ProjectPage {
     this.nameField = page.locator("#projectName");
     this.descriptionField = page.locator("#projectDescription");
     this.submitProjectButton = page.locator('form[name="createProject"] button[type="submit"]');
+    this.createButton = page.getByTestId("project-create");
+    this.publicCheckbox = page.locator("#projectIsPublic");
+    // the input itself is visually hidden, people click its label
+    this.publicCheckboxLabel = page.locator('label[for="projectIsPublic"]');
+    this.teamNames = page.getByTestId("project-team-name");
   }
 
   async goto(projectId: string) {
@@ -31,10 +40,18 @@ export class ProjectPage {
     await this.page.goto(`/projects/${projectId}/users`);
   }
 
-  async createFromOwnerList(key: string, name: string) {
-    await this.page.getByTestId("project-create").click();
+  // a project's row on an organization, department or team list
+  row(name: string) {
+    return this.page.locator("tbody tr", { hasText: name });
+  }
+
+  async createFromOwnerList(key: string, name: string, { isPublic = false } = {}) {
+    await this.createButton.click();
     await this.keyField.fill(key);
     await this.nameField.fill(name);
+    if (isPublic) {
+      await this.publicCheckboxLabel.click();
+    }
     await this.submitProjectButton.click();
   }
 
@@ -52,6 +69,23 @@ export class ProjectPage {
     await this.page.locator("#userRole").selectOption("MEMBER");
     await this.page.locator("#userEmail").fill(email);
     await this.page.getByTestId("useradd-confirm").click();
+  }
+
+  async addTeam(name: string) {
+    await this.page.getByTestId("project-team-add").click();
+    const dialog = this.page.getByRole("dialog");
+    await dialog.locator("li", { hasText: name }).getByRole("button", { name: "Add" }).click();
+    await dialog.locator("li", { hasText: name }).waitFor({ state: "detached" });
+    await this.page.keyboard.press("Escape");
+  }
+
+  async removeTeam(name: string) {
+    await this.page
+      .getByTestId("project-teams")
+      .locator("li", { hasText: name })
+      .getByRole("button", { name: "Remove" })
+      .click();
+    await this.page.getByRole("dialog").getByRole("button", { name: "Remove team" }).click();
   }
 
   async deleteFromSettings() {

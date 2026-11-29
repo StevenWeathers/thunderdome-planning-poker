@@ -1,4 +1,5 @@
 import { expect, test } from "@fixtures/test-setup";
+import type { Browser } from "@playwright/test";
 import { LoginPage } from "@fixtures/pages/login-page";
 import { ProjectPage } from "@fixtures/pages/project-page";
 
@@ -26,6 +27,162 @@ test.describe("Project pages", { tag: ["@project"] }, () => {
     await login.login(email, password);
     await expect(page.locator("h1")).toContainText("Welcome back");
   };
+
+  // someone else signed in at the same time, in their own browser context
+  const signInAs = async (browser: Browser, email: string) => {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await signIn(page, email);
+
+    return { context, page, projectPage: new ProjectPage(page) };
+  };
+
+  test("a department lists its projects, private ones only to its admins", async ({
+    page,
+    browser,
+    testDatabase,
+  }) => {
+    const { run, org, admin, member } = await seedOrganization(testDatabase, "d");
+    const department = await testDatabase.seeder.createDepartment(`Project Dept ${run}`, org.id);
+    await testDatabase.seeder.addUserToDept(member.id, department.id);
+    const departmentPath = `/organization/${org.id}/department/${department.id}`;
+    const projectPage = new ProjectPage(page);
+    await signIn(page, admin.email);
+
+    await page.goto(departmentPath);
+    await page.getByTestId("department-projects-link").click();
+    await expect(page.locator("h1")).toContainText(department.name);
+    await projectPage.createFromOwnerList("HIDDEN", "Hidden work");
+    await expect(projectPage.row("Hidden work")).toContainText("HIDDEN");
+    await expect(projectPage.row("Hidden work").getByTestId("project-visibility")).toHaveText(
+      "Private",
+    );
+    await projectPage.createFromOwnerList("OPEN", "Open work", { isPublic: true });
+    await expect(projectPage.row("Open work").getByTestId("project-visibility")).toHaveText(
+      "Public",
+    );
+
+    const other = await signInAs(browser, member.email);
+    await other.page.goto(`${departmentPath}/projects`);
+    await expect(other.projectPage.row("Open work")).toBeVisible();
+    await expect(other.projectPage.row("Hidden work")).toHaveCount(0);
+    await expect(other.projectPage.createButton).toHaveCount(0);
+    await expect(other.projectPage.row("Open work").getByRole("button")).toHaveCount(0);
+    await other.context.close();
+  });
+
+  test("a team lists its own projects and the ones it takes part in", async ({
+    page,
+    browser,
+    testDatabase,
+  }) => {
+    const { run, org, admin, member } = await seedOrganization(testDatabase, "t");
+    const department = await testDatabase.seeder.createDepartment(`Project Dept ${run}`, org.id);
+    await testDatabase.seeder.addUserToDept(member.id, department.id);
+    const team = await testDatabase.seeder.createOrgTeam(
+      `Project Team ${run}`,
+      null,
+      department.id,
+    );
+    await testDatabase.seeder.addUserToTeam(admin.id, team.id, "ADMIN");
+    await testDatabase.seeder.addUserToTeam(member.id, team.id);
+    const { rows } = await testDatabase.pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, organization_id)
+       VALUES ('SHARED', 'Shared work', $1) RETURNING id`,
+      [org.id],
+    );
+    await testDatabase.pool.query(
+      "INSERT INTO thunderdome.project_team (project_id, team_id) VALUES ($1, $2)",
+      [rows[0].id, team.id],
+    );
+    const projectsPath = `/organization/${org.id}/department/${department.id}/team/${team.id}/projects`;
+    const projectPage = new ProjectPage(page);
+    await signIn(page, admin.email);
+
+    await page.goto(projectsPath);
+    await projectPage.createButton.click();
+    // a team project is always open to its team, so there is no choice to make
+    await expect(projectPage.keyField).toBeVisible();
+    await expect(projectPage.publicCheckbox).toHaveCount(0);
+    await projectPage.keyField.fill("OWN");
+    await projectPage.nameField.fill("Own work");
+    await projectPage.submitProjectButton.click();
+
+    await expect(projectPage.row("Own work").getByRole("button", { name: "Edit" })).toBeVisible();
+    await expect(projectPage.row("Own work").getByTestId("project-visibility")).toHaveCount(0);
+    // the organization's project is changed through the organization
+    await expect(projectPage.row("Shared work")).toBeVisible();
+    await expect(projectPage.row("Shared work").getByRole("button")).toHaveCount(0);
+
+    const other = await signInAs(browser, member.email);
+    await other.page.goto(projectsPath);
+    await expect(other.projectPage.row("Own work")).toBeVisible();
+    await expect(other.projectPage.row("Shared work")).toBeVisible();
+    await expect(other.projectPage.createButton).toHaveCount(0);
+    await expect(other.projectPage.row("Own work").getByRole("button")).toHaveCount(0);
+    await other.context.close();
+  });
+
+  test("making a project public in its settings opens it to the organization", async ({
+    page,
+    browser,
+    testDatabase,
+  }) => {
+    const { run, org, admin, member } = await seedOrganization(testDatabase, "v");
+    const { rows } = await testDatabase.pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, organization_id)
+       VALUES ('VIS', $1, $2) RETURNING id`,
+      [`Visibility ${run}`, org.id],
+    );
+    const projectPage = new ProjectPage(page);
+    await signIn(page, admin.email);
+    const other = await signInAs(browser, member.email);
+    await other.page.goto("/projects");
+    await expect(other.page.getByText("You have no projects yet.")).toBeVisible();
+
+    await page.goto(`/projects/${rows[0].id}/settings`);
+    await expect(projectPage.publicCheckbox).not.toBeChecked();
+    await projectPage.publicCheckboxLabel.click();
+    const saved = page.waitForResponse((res) => res.request().method() === "PUT" && res.ok());
+    await projectPage.submitProjectButton.click();
+    await saved;
+    await page.reload();
+    await expect(projectPage.publicCheckbox).toBeChecked();
+
+    await other.page.reload();
+    await other.page.getByRole("link", { name: `Visibility ${run}` }).click();
+    await expect(other.projectPage.title).toContainText(`Visibility ${run}`);
+    await other.context.close();
+  });
+
+  test("a project admin adds and removes a team", async ({ page, browser, testDatabase }) => {
+    const { run, org, admin, member } = await seedOrganization(testDatabase, "m");
+    const team = await testDatabase.seeder.createOrgTeam(`Joining Team ${run}`, org.id);
+    await testDatabase.seeder.addUserToTeam(member.id, team.id);
+    const { rows } = await testDatabase.pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, organization_id)
+       VALUES ('CREW', $1, $2) RETURNING id`,
+      [`Crew ${run}`, org.id],
+    );
+    const projectPage = new ProjectPage(page);
+    await signIn(page, admin.email);
+    const other = await signInAs(browser, member.email);
+
+    await projectPage.gotoUsers(rows[0].id);
+    await expect(page.getByText("No teams have been added yet.")).toBeVisible();
+    await projectPage.addTeam(team.name);
+    await expect(projectPage.teamNames).toHaveText(team.name);
+
+    await other.page.goto("/projects");
+    await expect(other.page.getByRole("link", { name: `Crew ${run}` })).toBeVisible();
+
+    await projectPage.removeTeam(team.name);
+    await expect(projectPage.teamNames).toHaveCount(0);
+
+    await other.page.reload();
+    await expect(other.page.getByText("You have no projects yet.")).toBeVisible();
+    await other.context.close();
+  });
 
   test("an organization admin creates a project and changes its settings", async ({
     page,
