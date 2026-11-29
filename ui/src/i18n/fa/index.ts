@@ -184,6 +184,7 @@ const fa: Translation = {
   magicLinkSendError: 'خطا در ارسال پیوند ورود',
   magicLinkConfirmText: 'برای تکمیل ورود از دکمه زیر استفاده کنید.',
   magicLinkInvalid: 'این پیوند ورود نامعتبر است یا منقضی شده است. پیوند جدیدی درخواست کنید.',
+  registerJoinDepartment: 'برای پیوستن به دپارتمان خود',
   projectKeyExists: 'این کلید پروژه از قبل در اینجا استفاده شده است.',
   projectAddExisting: 'افزودن موجود',
   projectAddSession: 'افزودن',

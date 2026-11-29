@@ -4911,6 +4911,30 @@ paths:
       summary: Create Guest User
       tags:
       - auth
+  /auth/invite/department/{inviteId}:
+    get:
+      description: Get a department user invite details
+      parameters:
+      - description: the invite ID
+        in: path
+        name: inviteId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.DepartmentUserInvite'
+              type: object
+      summary: Get Department Invite
+      tags:
+      - auth
   /auth/invite/organization/{inviteId}:
     get:
       description: Get a organization user invite details

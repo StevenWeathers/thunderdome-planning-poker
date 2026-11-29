@@ -183,6 +183,7 @@ const es: Translation = {
   magicLinkSendError: 'Error al intentar enviar el enlace de acceso',
   magicLinkConfirmText: 'Usa el botón de abajo para terminar de acceder.',
   magicLinkInvalid: 'Este enlace de acceso no es válido o ha caducado. Solicita uno nuevo.',
+  registerJoinDepartment: 'para unirte a tu departamento',
   projectKeyExists: 'Esa clave de proyecto ya se usa aquí.',
   projectAddExisting: 'Añadir existente',
   projectAddSession: 'Añadir',

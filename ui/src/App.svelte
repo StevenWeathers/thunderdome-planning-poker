@@ -144,6 +144,9 @@
   router.on(`${appRoutes.login}/organization/:orgInviteId`, params => {
     showPage(() => import('./pages/user/Login.svelte'), params, 'login');
   });
+  router.on(`${appRoutes.login}/department/:deptInviteId`, params => {
+    showPage(() => import('./pages/user/Login.svelte'), params, 'login');
+  });
   router.on(`${appRoutes.resetPwd}/:resetId`, params => {
     showPage(() => import('./pages/user/ResetPassword.svelte'), params, 'reset-password');
   });
@@ -180,6 +183,9 @@
     showPage(() => import('./pages/user/Register.svelte'), params, 'register');
   });
   router.on(`${appRoutes.register}/organization/:orgInviteId`, params => {
+    showPage(() => import('./pages/user/Register.svelte'), params, 'register');
+  });
+  router.on(`${appRoutes.register}/department/:deptInviteId`, params => {
     showPage(() => import('./pages/user/Register.svelte'), params, 'register');
   });
   router.on(`${appRoutes.invite}/organization/:inviteId`, params => {

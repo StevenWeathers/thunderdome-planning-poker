@@ -183,6 +183,7 @@ const en: BaseTranslation = {
   magicLinkSendError: 'Error encountered attempting to send a login link',
   magicLinkConfirmText: 'Use the button below to finish logging in.',
   magicLinkInvalid: 'This login link is invalid or has expired. Request a new one.',
+  registerJoinDepartment: 'to join your Department',
   projectKeyExists: 'That project key is already used here.',
   projectAddExisting: 'Add existing',
   projectAddSession: 'Add',

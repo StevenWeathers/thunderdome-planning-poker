@@ -18,6 +18,7 @@
     subscription?: boolean;
     orgInviteId: any;
     teamInviteId: any;
+    deptInviteId?: any;
     projectInviteId?: any;
   }
 
@@ -33,6 +34,7 @@
     subscription = false,
     orgInviteId,
     teamInviteId,
+    deptInviteId,
     projectInviteId,
   }: Props = $props();
 
@@ -50,6 +52,9 @@
     }
     if (orgInviteId) {
       base = `${base}/organization/${orgInviteId}`;
+    }
+    if (deptInviteId) {
+      base = `${base}/department/${deptInviteId}`;
     }
     if (projectInviteId) {
       base = `${base}/project/${projectInviteId}`;
@@ -77,6 +82,9 @@
     }
     if (orgInviteId) {
       next = `${appRoutes.invite}/organization/${orgInviteId}`;
+    }
+    if (deptInviteId) {
+      next = `${appRoutes.invite}/department/${deptInviteId}`;
     }
     if (projectInviteId) {
       next = `${appRoutes.invite}/project/${projectInviteId}`;

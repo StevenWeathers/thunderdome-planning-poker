@@ -754,6 +754,10 @@ type RootTranslation = {
 	 */
 	magicLinkInvalid: string
 	/**
+	 * t​o​ ​j​o​i​n​ ​y​o​u​r​ ​D​e​p​a​r​t​m​e​n​t
+	 */
+	registerJoinDepartment: string
+	/**
 	 * T​h​a​t​ ​p​r​o​j​e​c​t​ ​k​e​y​ ​i​s​ ​a​l​r​e​a​d​y​ ​u​s​e​d​ ​h​e​r​e​.
 	 */
 	projectKeyExists: string
@@ -4729,6 +4733,10 @@ export type TranslationFunctions = {
 	 * This login link is invalid or has expired. Request a new one.
 	 */
 	magicLinkInvalid: () => LocalizedString
+	/**
+	 * to join your Department
+	 */
+	registerJoinDepartment: () => LocalizedString
 	/**
 	 * That project key is already used here.
 	 */

@@ -184,6 +184,7 @@ const fr: Translation = {
   magicLinkSendError: 'Erreur lors de l’envoi du lien de connexion',
   magicLinkConfirmText: 'Utilisez le bouton ci-dessous pour terminer la connexion.',
   magicLinkInvalid: 'Ce lien de connexion est invalide ou a expiré. Demandez-en un nouveau.',
+  registerJoinDepartment: 'pour rejoindre votre département',
   projectKeyExists: 'Cette clé de projet est déjà utilisée ici.',
   projectAddExisting: 'Ajouter un existant',
   projectAddSession: 'Ajouter',

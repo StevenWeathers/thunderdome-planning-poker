@@ -183,6 +183,7 @@ const de: Translation = {
   magicLinkSendError: 'Fehler beim Senden des Anmeldelinks',
   magicLinkConfirmText: 'Schließe die Anmeldung mit der Schaltfläche unten ab.',
   magicLinkInvalid: 'Dieser Anmeldelink ist ungültig oder abgelaufen. Fordere einen neuen an.',
+  registerJoinDepartment: 'um Ihrer Abteilung beizutreten',
   projectKeyExists: 'Dieser Projektschlüssel wird hier bereits verwendet.',
   projectAddExisting: 'Vorhandene hinzufügen',
   projectAddSession: 'Hinzufügen',

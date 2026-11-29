@@ -183,6 +183,7 @@ const ru: Translation = {
   magicLinkSendError: 'Не удалось отправить ссылку для входа',
   magicLinkConfirmText: 'Нажмите кнопку ниже, чтобы завершить вход.',
   magicLinkInvalid: 'Ссылка для входа недействительна или устарела. Запросите новую.',
+  registerJoinDepartment: 'чтобы присоединиться к вашему отделу',
   projectKeyExists: 'Этот ключ проекта здесь уже используется.',
   projectAddExisting: 'Добавить существующее',
   projectAddSession: 'Добавить',

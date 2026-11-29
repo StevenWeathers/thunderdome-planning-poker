@@ -184,6 +184,7 @@ const it: Translation = {
   magicLinkSendError: 'Errore durante l’invio del link di accesso',
   magicLinkConfirmText: 'Usa il pulsante qui sotto per completare l’accesso.',
   magicLinkInvalid: 'Questo link di accesso non è valido o è scaduto. Richiedine uno nuovo.',
+  registerJoinDepartment: 'per unirti al tuo dipartimento',
   projectKeyExists: 'Questa chiave di progetto è già usata qui.',
   projectAddExisting: 'Aggiungi esistente',
   projectAddSession: 'Aggiungi',

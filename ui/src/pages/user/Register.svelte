@@ -19,6 +19,7 @@
     storyboardId: any;
     orgInviteId: any;
     teamInviteId: any;
+    deptInviteId?: any;
     projectInviteId?: any;
     subscription?: boolean;
   }
@@ -32,6 +33,7 @@
     storyboardId,
     orgInviteId,
     teamInviteId,
+    deptInviteId,
     projectInviteId,
     subscription = false,
   }: Props = $props();
@@ -52,6 +54,9 @@
     }
     if (orgInviteId) {
       tp = `${appRoutes.invite}/organization/${orgInviteId}`;
+    }
+    if (deptInviteId) {
+      tp = `${appRoutes.invite}/department/${deptInviteId}`;
     }
     if (projectInviteId) {
       tp = `${appRoutes.invite}/project/${projectInviteId}`;
@@ -137,6 +142,7 @@
   function getInviteDetails() {
     const [inviteType, inviteId] = Object.entries({
       team: teamInviteId,
+      department: deptInviteId,
       project: projectInviteId,
       organization: orgInviteId,
     }).find(([, id]) => id) ?? ['organization', orgInviteId];
@@ -155,7 +161,7 @@
     'font-bold underline text-blue-600 dark:text-cyan-300 hover:text-purple-700 dark:hover:text-yellow-thunder transition-colors duration-300';
 
   onMount(() => {
-    if (orgInviteId || teamInviteId || projectInviteId) {
+    if (orgInviteId || teamInviteId || deptInviteId || projectInviteId) {
       wasInvited = true;
       getInviteDetails();
     }
@@ -180,6 +186,9 @@
     {/if}
     {#if orgInviteId != null}
       <div class={loginLinkContextClasses}>to join your Organization</div>
+    {/if}
+    {#if deptInviteId != null}
+      <div class={loginLinkContextClasses}>{$LL.registerJoinDepartment()}</div>
     {/if}
     {#if projectInviteId != null}
       <div class={loginLinkContextClasses}>{$LL.registerJoinProject()}</div>
