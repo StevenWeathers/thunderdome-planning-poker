@@ -184,7 +184,7 @@ CI also builds the app and runs the whole Playwright suite against Postgres 17, 
 
 **Git and releases**
 
-- Commit or push only when asked. Target `main`.
+- Commit or push only when asked. Target `main`.  Never add a co-author to the commit for the LLM Agent.
 - Follow the issue style in history: `feat-<issue> Short description`, body `This resolves #<issue> by ...`.
 - Keep PRs small, keep every section of the PR template, and add screenshots for visual changes.
 - Keep comments brief and about why. Review all generated code ([CONTRIBUTING](docs/CONTRIBUTING.md)).
