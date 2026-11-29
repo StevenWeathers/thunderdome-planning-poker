@@ -128,17 +128,17 @@
               {/if}
             </RowCol>
             <RowCol type="action">
-              {#if canResend}
-                <HollowButton
-                  onClick={() => resendInvite(item.invite_id)}
-                  disabled={resendingInviteId === item.invite_id}
-                  additionalClasses="me-2"
-                  testid="invite-resend"
-                >
-                  {$LL.inviteResend()}
-                </HollowButton>
-              {/if}
-              <CrudActions editBtnEnabled={false} deleteBtnClickHandler={toggleDeleteInvite(item.invite_id)} />
+              <CrudActions editBtnEnabled={false} deleteBtnClickHandler={toggleDeleteInvite(item.invite_id)}>
+                {#if canResend}
+                  <HollowButton
+                    onClick={() => resendInvite(item.invite_id)}
+                    disabled={resendingInviteId === item.invite_id}
+                    testid="invite-resend"
+                  >
+                    {$LL.inviteResend()}
+                  </HollowButton>
+                {/if}
+              </CrudActions>
             </RowCol>
           </TableRow>
         {/each}
