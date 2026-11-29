@@ -7,11 +7,13 @@ import (
 
 // Notification types
 const (
-	NotificationTypeOrganizationInvite = "ORGANIZATION_INVITE"
-	NotificationTypeDepartmentInvite   = "DEPARTMENT_INVITE"
-	NotificationTypeTeamInvite         = "TEAM_INVITE"
-	NotificationTypeProjectInvite      = "PROJECT_INVITE"
-	NotificationTypeTeamAdded          = "TEAM_ADDED"
+	NotificationTypeOrganizationInvite    = "ORGANIZATION_INVITE"
+	NotificationTypeDepartmentInvite      = "DEPARTMENT_INVITE"
+	NotificationTypeTeamInvite            = "TEAM_INVITE"
+	NotificationTypeProjectInvite         = "PROJECT_INVITE"
+	NotificationTypeTeamAdded             = "TEAM_ADDED"
+	NotificationTypeSupportTicketNew      = "SUPPORT_TICKET_NEW"
+	NotificationTypeSupportTicketAssigned = "SUPPORT_TICKET_ASSIGNED"
 )
 
 // NotificationLimit is the most notifications returned to a user, and so the most that can be marked read at once

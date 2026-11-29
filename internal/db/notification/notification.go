@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"html"
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
@@ -24,6 +25,8 @@ type Service struct {
 // It expires along with the invite.
 // Being added to a team is listed only while the user is still on it.
 // With includeInvites false no invite is listed.
+// Support ticket notifications are listed only while the user is an admin and the ticket exists,
+// and an assignment only while the ticket is still assigned to them.
 func (s *Service) GetUserNotifications(
 	ctx context.Context, userID string, includeInvites bool, includeProjects bool,
 ) ([]*thunderdome.Notification, error) {
@@ -51,6 +54,12 @@ func (s *Service) GetUserNotifications(
 			WHEN $9 THEN EXISTS (
 				SELECT 1 FROM thunderdome.team_user tu
 				WHERE tu.team_id = n.reference_id AND tu.user_id = n.user_id)
+			WHEN $10 THEN u.type = 'ADMIN' AND EXISTS (
+				SELECT 1 FROM thunderdome.support_ticket st
+				WHERE st.id = n.reference_id)
+			WHEN $11 THEN u.type = 'ADMIN' AND EXISTS (
+				SELECT 1 FROM thunderdome.support_ticket st
+				WHERE st.id = n.reference_id AND st.assigned_to = n.user_id)
 			ELSE TRUE
 			END
 		ORDER BY n.created_date DESC
@@ -61,6 +70,8 @@ func (s *Service) GetUserNotifications(
 		thunderdome.NotificationTypeTeamInvite,
 		thunderdome.NotificationTypeProjectInvite,
 		thunderdome.NotificationTypeTeamAdded,
+		thunderdome.NotificationTypeSupportTicketNew,
+		thunderdome.NotificationTypeSupportTicketAssigned,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get user notifications error: %w", err)
@@ -77,6 +88,11 @@ func (s *Service) GetUserNotifications(
 		}
 		if err := json.Unmarshal(data, &n.Data); err != nil {
 			return nil, fmt.Errorf("decode user notification data error: %w", err)
+		}
+		// support ticket names are stored HTML escaped, but notification data is displayed as plain text
+		if n.Type == thunderdome.NotificationTypeSupportTicketNew ||
+			n.Type == thunderdome.NotificationTypeSupportTicketAssigned {
+			n.Data["name"] = html.UnescapeString(n.Data["name"])
 		}
 		notifications = append(notifications, &n)
 	}
@@ -144,6 +160,41 @@ func (s *Service) NotifyAddedToTeam(ctx context.Context, teamID string, userID s
 		teamID, userID, thunderdome.NotificationTypeTeamAdded,
 	); err != nil {
 		return fmt.Errorf("notify added to team error: %w", err)
+	}
+
+	return nil
+}
+
+// NotifyNewSupportTicket tells every enabled admin that a support ticket was submitted
+func (s *Service) NotifyNewSupportTicket(ctx context.Context, ticketID string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`INSERT INTO thunderdome.notification (user_id, type, reference_id, data)
+		SELECT u.id, $2::text, st.id, jsonb_build_object('name', st.full_name)
+		FROM thunderdome.support_ticket st
+		CROSS JOIN thunderdome.users u
+		WHERE st.id = $1 AND u.type = 'ADMIN' AND u.disabled IS NOT TRUE`,
+		ticketID, thunderdome.NotificationTypeSupportTicketNew,
+	); err != nil {
+		return fmt.Errorf("notify new support ticket error: %w", err)
+	}
+
+	return nil
+}
+
+// NotifySupportTicketAssigned tells an enabled admin that a support ticket is now assigned to them
+func (s *Service) NotifySupportTicketAssigned(ctx context.Context, ticketID string, userID string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`INSERT INTO thunderdome.notification (user_id, type, reference_id, data)
+		SELECT u.id, $3::text, st.id, jsonb_build_object('name', st.full_name)
+		FROM thunderdome.support_ticket st
+		JOIN thunderdome.users u ON u.id = st.assigned_to
+		WHERE st.id = $1 AND u.id = $2 AND u.type = 'ADMIN' AND u.disabled IS NOT TRUE
+		-- being assigned again, after being unassigned, is news again
+		ON CONFLICT (user_id, type, reference_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
+			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL`,
+		ticketID, userID, thunderdome.NotificationTypeSupportTicketAssigned,
+	); err != nil {
+		return fmt.Errorf("notify support ticket assigned error: %w", err)
 	}
 
 	return nil

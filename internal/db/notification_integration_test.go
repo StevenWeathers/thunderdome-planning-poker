@@ -223,3 +223,67 @@ func TestInviteNotifications(t *testing.T) {
 		assert.Len(t, list(otherID, true, true), 1)
 	})
 }
+
+func TestSupportTicketNotifications(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	svc := &notification.Service{DB: d.DB, Logger: d.Logger}
+	exec := func(query string, args ...any) {
+		_, err := d.DB.Exec(query, args...)
+		require.NoError(t, err)
+	}
+	newUser := func(email string, userType string, disabled bool) string {
+		return insertID(t, d, `INSERT INTO thunderdome.users (name, email, type, disabled)
+			VALUES ('support', $1, $2, $3) RETURNING id`, email, userType, disabled)
+	}
+	adminID := newUser("admin@example.com", "ADMIN", false)
+	secondID := newUser("second@example.com", "ADMIN", false)
+	disabledID := newUser("disabled@example.com", "ADMIN", true)
+	memberID := newUser("member@example.com", "REGISTERED", false)
+	ticketID := insertID(t, d, `INSERT INTO thunderdome.support_ticket (user_id, full_name, email, inquiry)
+		VALUES ($1, 'Ada O&#39;Brien', 'member@example.com', 'help') RETURNING id`, memberID)
+
+	list := func(userID string) []*thunderdome.Notification {
+		result, err := svc.GetUserNotifications(ctx, userID, false, false)
+		require.NoError(t, err)
+
+		return result
+	}
+	assign := func(userID string) {
+		exec(`UPDATE thunderdome.support_ticket SET assigned_to = $1 WHERE id = $2`, userID, ticketID)
+		require.NoError(t, svc.NotifySupportTicketAssigned(ctx, ticketID, userID))
+	}
+
+	require.NoError(t, svc.NotifyNewSupportTicket(ctx, ticketID))
+	for _, id := range []string{adminID, secondID} {
+		result := list(id)
+		require.Len(t, result, 1)
+		assert.Equal(t, thunderdome.NotificationTypeSupportTicketNew, result[0].Type)
+		assert.Equal(t, ticketID, *result[0].ReferenceID)
+		assert.Equal(t, map[string]string{"name": "Ada O'Brien"}, result[0].Data)
+	}
+	assert.Empty(t, list(disabledID))
+	assert.Empty(t, list(memberID))
+
+	assign(memberID)
+	assert.Empty(t, list(memberID), "only admins are notified")
+
+	assign(adminID)
+	require.Len(t, list(adminID), 2)
+	first := list(adminID)[0]
+	assert.Equal(t, thunderdome.NotificationTypeSupportTicketAssigned, first.Type)
+	require.NoError(t, svc.DismissNotifications(ctx, adminID, []string{first.ID}))
+
+	assign(secondID)
+	assert.Len(t, list(secondID), 2)
+	assign(adminID)
+	assert.Len(t, list(secondID), 1, "no longer assigned")
+	require.Len(t, list(adminID), 2, "assigned again")
+	assert.NotEqual(t, first.ID, list(adminID)[0].ID)
+
+	exec(`UPDATE thunderdome.users SET type = 'REGISTERED' WHERE id = $1`, secondID)
+	assert.Empty(t, list(secondID), "no longer an admin")
+
+	exec(`DELETE FROM thunderdome.support_ticket WHERE id = $1`, ticketID)
+	assert.Empty(t, list(adminID), "ticket deleted")
+}

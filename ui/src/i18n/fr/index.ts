@@ -691,6 +691,9 @@ const fr: Translation = {
   userNotificationUnread: 'Non lu',
   notificationAddedToTeam: "Vous avez été ajouté à l'équipe '{name}'",
   notificationViewTeam: "Voir l'équipe",
+  notificationNewSupportTicket: "Nouveau ticket d'assistance de '{name}'",
+  notificationSupportTicketAssigned: "Un ticket d'assistance de '{name}' vous a été attribué",
+  notificationViewTicket: 'Voir le ticket',
   userNotificationSelect: 'Sélectionner',
   userNotificationsSelectAll: 'Tout sélectionner',
   userNotificationsMarkRead: 'Marquer comme lu',
@@ -923,6 +926,8 @@ const fr: Translation = {
     'Êtes-vous sûr de vouloir supprimer ce ticket de support ? Cette action ne peut pas être annulée.',
   supportTicketDelete: 'Supprimer le Ticket',
   updateSupportTicketSuccess: 'Ticket de support mis à jour avec succès',
+  supportTicketLimitError:
+    "Vous avez déjà 3 tickets ouverts. Vous pourrez en envoyer un autre dès que l'un d'eux sera résolu.",
   updateSupportTicketError: 'Échec de la mise à jour du ticket de support',
   getSupportTicketsError: 'Échec de la récupération des tickets de support',
   deleteSupportTicketSuccess: 'Ticket de support supprimé avec succès',

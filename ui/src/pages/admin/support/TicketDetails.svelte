@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import AdminPageLayout from '../../../components/admin/AdminPageLayout.svelte';
   import LL from '../../../i18n/i18n-svelte';
   import type { NotificationService } from '../../../types/notifications';
@@ -23,6 +23,7 @@
 
   let adminUsers = $state([]);
   let loaded = $state(false);
+  let ready = $state(false);
   let ticket: SupportTicket | null = $state({
     id: '',
     userId: null,
@@ -99,8 +100,22 @@
     }
 
     await getAdminUsers();
-    await getSupportTicket();
-    loaded = true;
+    ready = true;
+  });
+
+  // this component is reused when moving between tickets, such as from a notification
+  $effect(() => {
+    void ticketId;
+    if (!ready) return;
+
+    untrack(async () => {
+      loaded = false;
+      showTicketUpdate = false;
+      assignedAdmin = null;
+      resolvedByAdmin = null;
+      await getSupportTicket();
+      loaded = true;
+    });
   });
 </script>
 

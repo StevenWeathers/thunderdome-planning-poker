@@ -61,7 +61,12 @@
         inquiry = '';
         submitted = true;
       })
-      .catch((error: any) => {
+      .catch(async (error: any) => {
+        const result = await error?.[1]?.json().catch(() => null);
+        if (result?.error === 'EXCEEDED_PENDING_TICKET_LIMIT') {
+          notifications.danger($LL.supportTicketLimitError());
+          return;
+        }
         notifications.danger('Failed to submit support ticket.');
         console.error(error);
       })

@@ -95,6 +95,9 @@ notifications: pending organization, department, team and project invites, and o
 someone has added you to, with a **View Team** button. Your account email has to be verified to see invites, unless you
 sign in with LDAP or header authentication.
 
+Admins are also notified when a support ticket is submitted, and when another admin assigns a ticket to them, with a
+**View Ticket** button.
+
 A notification stays unread until you open it or mark it read. Select one or more to mark them read or unread, or to
 dismiss them.
 

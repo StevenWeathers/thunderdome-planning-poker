@@ -799,6 +799,8 @@ type NotificationDataSvc interface {
 	MarkNotificationsUnread(ctx context.Context, userID string, notificationIDs []string) error
 	DismissNotifications(ctx context.Context, userID string, notificationIDs []string) error
 	NotifyAddedToTeam(ctx context.Context, teamID string, userID string) error
+	NotifyNewSupportTicket(ctx context.Context, ticketID string) error
+	NotifySupportTicketAssigned(ctx context.Context, ticketID string, userID string) error
 }
 
 type UserTitleDataSvc interface {

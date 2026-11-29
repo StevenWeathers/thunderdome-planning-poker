@@ -199,3 +199,19 @@ describe('header notifications', () => {
     expect(xfetch).not.toHaveBeenCalledWith('/api/users/u1/notifications', expect.anything());
   });
 });
+
+describe('support ticket notifications', () => {
+  it.each([
+    ['SUPPORT_TICKET_NEW', "New support ticket from 'Ada'"],
+    ['SUPPORT_TICKET_ASSIGNED', "A support ticket from 'Ada' has been assigned to you"],
+  ])('offers to view the ticket of a %s notification', async (type, message) => {
+    setup([{ ...invite, type, referenceId: 's1', data: { name: 'Ada' } }], 'ADMIN');
+    await expect.element(page.getByTestId('user-notifications-dot')).toBeInTheDocument();
+    await page.getByTestId('user-notifications').click();
+
+    await expect.element(page.getByText(message)).toBeVisible();
+    await expect
+      .element(page.getByRole('link', { name: 'View Ticket: Ada' }))
+      .toHaveAttribute('href', '/admin/support-tickets/s1');
+  });
+});

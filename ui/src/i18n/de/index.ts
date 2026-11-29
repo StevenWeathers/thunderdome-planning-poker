@@ -691,6 +691,9 @@ const de: Translation = {
   userNotificationUnread: 'Ungelesen',
   notificationAddedToTeam: "Du wurdest zum Team '{name}' hinzugefügt",
   notificationViewTeam: 'Team ansehen',
+  notificationNewSupportTicket: "Neues Support-Ticket von '{name}'",
+  notificationSupportTicketAssigned: "Ein Support-Ticket von '{name}' wurde dir zugewiesen",
+  notificationViewTicket: 'Ticket ansehen',
   userNotificationSelect: 'Auswählen',
   userNotificationsSelectAll: 'Alle auswählen',
   userNotificationsMarkRead: 'Als gelesen markieren',
@@ -922,6 +925,8 @@ const de: Translation = {
     'Sind Sie sicher, dass Sie dieses Support-Ticket löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.',
   supportTicketDelete: 'Ticket löschen',
   updateSupportTicketSuccess: 'Support-Ticket erfolgreich aktualisiert',
+  supportTicketLimitError:
+    'Du hast bereits 3 offene Tickets. Sobald eines davon gelöst ist, kannst du ein weiteres einreichen.',
   updateSupportTicketError: 'Fehler beim Aktualisieren des Support-Tickets',
   getSupportTicketsError: 'Fehler beim Abrufen der Support-Tickets',
   deleteSupportTicketSuccess: 'Support-Ticket erfolgreich gelöscht',
