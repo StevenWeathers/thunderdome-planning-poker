@@ -187,7 +187,7 @@ const de: Translation = {
   projectKeyExists: 'Dieser Projektschlüssel wird hier bereits verwendet.',
   projectAddExisting: 'Vorhandene hinzufügen',
   projectAddSession: 'Hinzufügen',
-  projectNoSessionsToAdd: 'Es gibt nichts weiter hinzuzufügen.',
+  projectNoSessionsToAdd: 'Sie moderieren nichts weiter, das hinzugefügt werden kann.',
   projectSessionAdded: 'Zum Projekt hinzugefügt.',
   projectSessionRequiresFacilitator: 'Nur Moderatoren können dies zu einem Projekt hinzufügen.',
   projectSessionAddError: 'Konnte nicht zum Projekt hinzugefügt werden.',
@@ -210,6 +210,9 @@ const de: Translation = {
   projectPublicOrganization: 'Öffentlich: Alle in der Organisation können es öffnen',
   projectPublicDepartment: 'Öffentlich: Alle in der Abteilung können es öffnen',
   projectPrivateHelp: 'Ein privates Projekt steht nur Admins, hinzugefügten Personen und seinen Teams offen.',
+  projectSessionSearch: 'Nach Namen suchen',
+  projectNoMatchingSessions: 'Keine Treffer für Ihre Suche.',
+  projectLoadMore: 'Mehr laden',
   registerCheckEmail:
     'Prüfe deine E-Mails. Wir haben einen Link an {email} gesendet, öffne ihn, um dein Konto zu aktivieren. Falls er abläuft, fordere auf der Anmeldeseite einen neuen an.',
   getAlertsError: 'Fehler beim Abrufen der Benachrichtigungen',

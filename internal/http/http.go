@@ -731,6 +731,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			router.Handle("POST "+prefix+"/api/projects/{projectId}/storyboards", a.userOnly(a.subscribedProjectOnly(a.projectUserOnly(a.handleCreateProjectStoryboard()))))
 			router.Handle("DELETE "+prefix+"/api/projects/{projectId}/storyboards/{storyboardId}", a.userOnly(a.subscribedProjectOnly(a.projectAdminOnly(a.handleProjectStoryboardRemove()))))
 			router.Handle("POST "+prefix+"/api/projects/{projectId}/storyboards/{storyboardId}", projectUser(a.handleLinkProjectStoryboard()))
+			router.Handle("GET "+prefix+"/api/projects/{projectId}/linkable-storyboards", projectUser(a.handleGetLinkableProjectStoryboards()))
 		}
 
 		// Project retros
@@ -739,6 +740,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			router.Handle("POST "+prefix+"/api/projects/{projectId}/retros", a.userOnly(a.subscribedProjectOnly(a.projectUserOnly(a.handleCreateProjectRetro()))))
 			router.Handle("DELETE "+prefix+"/api/projects/{projectId}/retros/{retroId}", a.userOnly(a.subscribedProjectOnly(a.projectAdminOnly(a.handleProjectRetroRemove()))))
 			router.Handle("POST "+prefix+"/api/projects/{projectId}/retros/{retroId}", projectUser(a.handleLinkProjectRetro()))
+			router.Handle("GET "+prefix+"/api/projects/{projectId}/linkable-retros", projectUser(a.handleGetLinkableProjectRetros()))
 		}
 
 		// Project poker games
@@ -747,6 +749,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			router.Handle("POST "+prefix+"/api/projects/{projectId}/poker", a.userOnly(a.subscribedProjectOnly(a.projectUserOnly(a.handleCreateProjectPokerGame()))))
 			router.Handle("DELETE "+prefix+"/api/projects/{projectId}/poker/{gameId}", a.userOnly(a.subscribedProjectOnly(a.projectAdminOnly(a.handleProjectPokerGameRemove()))))
 			router.Handle("POST "+prefix+"/api/projects/{projectId}/poker/{gameId}", projectUser(a.handleLinkProjectPokerGame()))
+			router.Handle("GET "+prefix+"/api/projects/{projectId}/linkable-poker", projectUser(a.handleGetLinkableProjectPoker()))
 		}
 
 		// General project operations (admin)

@@ -94,3 +94,18 @@ type ProjectUserInvite struct {
 	CreatedDate time.Time `json:"created_date"`
 	ExpireDate  time.Time `json:"expire_date"`
 }
+
+// ProjectSessionKind is a kind of session that can be linked to a project
+type ProjectSessionKind string
+
+const (
+	ProjectSessionPoker      ProjectSessionKind = "poker"
+	ProjectSessionRetro      ProjectSessionKind = "retro"
+	ProjectSessionStoryboard ProjectSessionKind = "storyboard"
+)
+
+// ProjectSession is a session that could be linked to a project
+type ProjectSession struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}

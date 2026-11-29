@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -32,6 +33,7 @@ type projectStub struct {
 	added   []string
 	invited []string
 	linked  []string
+	query   string
 	viewer  string
 	teams   []*thunderdome.ProjectTeam
 }
@@ -378,4 +380,27 @@ func TestProjectVisibility(t *testing.T) {
 			assert.Equal(t, public, projects.created.IsPublic, body)
 		}
 	})
+}
+
+func (p *projectStub) GetLinkableSessions(_ context.Context, kind thunderdome.ProjectSessionKind, _ string, userID string, search string, limit int, offset int) ([]*thunderdome.ProjectSession, int, error) {
+	p.query = fmt.Sprintf("%s %s %q %d %d", kind, userID, search, limit, offset)
+
+	return []*thunderdome.ProjectSession{{ID: testEntityID, Name: "Sprint"}}, 41, nil
+}
+
+func TestHandleGetLinkableProjectSessions(t *testing.T) {
+	projects := &projectStub{}
+	s := projectService(projects)
+	handler := func(w http.ResponseWriter, r *http.Request) {
+		r.URL.RawQuery = "search=+spr+&limit=20&offset=40"
+		s.handleGetLinkableProjectRetros()(w, r)
+	}
+
+	// even a global admin is only offered what they facilitate
+	rec := serveProject(handler, http.MethodGet, "", thunderdome.AdminUserType, "",
+		map[string]string{"projectId": testProjectID})
+
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Equal(t, `retro `+testUserID+` "spr" 20 40`, projects.query)
+	assert.Contains(t, rec.Body.String(), `"count":41`)
 }

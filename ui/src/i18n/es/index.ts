@@ -187,7 +187,7 @@ const es: Translation = {
   projectKeyExists: 'Esa clave de proyecto ya se usa aquí.',
   projectAddExisting: 'Añadir existente',
   projectAddSession: 'Añadir',
-  projectNoSessionsToAdd: 'No tienes nada más que añadir.',
+  projectNoSessionsToAdd: 'No facilitas nada más que se pueda añadir.',
   projectSessionAdded: 'Añadido al proyecto.',
   projectSessionRequiresFacilitator: 'Solo un facilitador puede añadirlo a un proyecto.',
   projectSessionAddError: 'No se pudo añadir al proyecto.',
@@ -210,6 +210,9 @@ const es: Translation = {
   projectPublicOrganization: 'Público: cualquiera en la organización puede abrirlo',
   projectPublicDepartment: 'Público: cualquiera en el departamento puede abrirlo',
   projectPrivateHelp: 'Un proyecto privado solo está abierto a administradores, personas añadidas y sus equipos.',
+  projectSessionSearch: 'Buscar por nombre',
+  projectNoMatchingSessions: 'Nada coincide con tu búsqueda.',
+  projectLoadMore: 'Cargar más',
   registerCheckEmail:
     'Revisa tu correo. Hemos enviado un enlace a {email}, ábrelo para activar tu cuenta. Si caduca, solicita uno nuevo en la página de acceso.',
   getAlertsError: 'Error al recibir alertas',

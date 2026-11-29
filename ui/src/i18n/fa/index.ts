@@ -188,7 +188,7 @@ const fa: Translation = {
   projectKeyExists: 'این کلید پروژه از قبل در اینجا استفاده شده است.',
   projectAddExisting: 'افزودن موجود',
   projectAddSession: 'افزودن',
-  projectNoSessionsToAdd: 'مورد دیگری برای افزودن ندارید.',
+  projectNoSessionsToAdd: 'مورد دیگری که تسهیلگر آن باشید برای افزودن وجود ندارد.',
   projectSessionAdded: 'به پروژه اضافه شد.',
   projectSessionRequiresFacilitator: 'فقط تسهیلگر می‌تواند این را به پروژه اضافه کند.',
   projectSessionAddError: 'افزودن به پروژه ممکن نشد.',
@@ -210,6 +210,9 @@ const fa: Translation = {
   projectPublicOrganization: 'عمومی: همه اعضای سازمان می‌توانند آن را باز کنند',
   projectPublicDepartment: 'عمومی: همه اعضای دپارتمان می‌توانند آن را باز کنند',
   projectPrivateHelp: 'پروژه خصوصی فقط برای مدیران، افراد اضافه‌شده و تیم‌های آن باز است.',
+  projectSessionSearch: 'جستجو بر اساس نام',
+  projectNoMatchingSessions: 'موردی با جستجوی شما مطابقت ندارد.',
+  projectLoadMore: 'بارگذاری بیشتر',
   registerCheckEmail:
     'ایمیل خود را بررسی کنید. پیوندی به {email} فرستادیم، برای فعال‌سازی حساب آن را باز کنید. اگر منقضی شد، از صفحه ورود پیوند جدیدی درخواست کنید.',
   getAlertsError: 'خطا در دریافت هشدارها',

@@ -187,7 +187,7 @@ const ru: Translation = {
   projectKeyExists: 'Этот ключ проекта здесь уже используется.',
   projectAddExisting: 'Добавить существующее',
   projectAddSession: 'Добавить',
-  projectNoSessionsToAdd: 'Больше нечего добавить.',
+  projectNoSessionsToAdd: 'Больше нет того, что вы ведёте и можно добавить.',
   projectSessionAdded: 'Добавлено в проект.',
   projectSessionRequiresFacilitator: 'Только фасилитатор может добавить это в проект.',
   projectSessionAddError: 'Не удалось добавить в проект.',
@@ -209,6 +209,9 @@ const ru: Translation = {
   projectPublicOrganization: 'Открытый: доступен всем в организации',
   projectPublicDepartment: 'Открытый: доступен всем в отделе',
   projectPrivateHelp: 'Закрытый проект доступен только администраторам, добавленным людям и его командам.',
+  projectSessionSearch: 'Поиск по названию',
+  projectNoMatchingSessions: 'По вашему запросу ничего не найдено.',
+  projectLoadMore: 'Загрузить ещё',
   registerCheckEmail:
     'Проверьте почту. Мы отправили ссылку на {email}, откройте её, чтобы активировать учётную запись. Если она устареет, запросите новую на странице входа.',
   getAlertsError: 'Error getting alerts',

@@ -910,6 +910,18 @@ test.describe("Project API", { tag: ["@api", "@project"] }, () => {
       const relinked = await registeredApiUser.context.post(`${projectPath}/poker/${gameId}`);
       expect(relinked.status()).toBe(200);
 
+      // a facilitated game is offered again once it is off the project
+      const linkable = async () => {
+        const response = await registeredApiUser.context.get(
+          `${projectPath}/linkable-poker?search=member`,
+        );
+        return (await response.json()).data.map((g) => g.id);
+      };
+      expect(await linkable()).not.toContain(gameId);
+      const unlinked = await teamAdminApiUser.context.delete(`${projectPath}/poker/${gameId}`);
+      expect(unlinked.status()).toBe(200);
+      expect(await linkable()).toContain(gameId);
+
       const removed = await teamAdminApiUser.context.delete(`${projectPath}/users/${outsiderId}`);
       expect(removed.status()).toBe(200);
       expect((await registeredApiUser.context.get(projectPath)).status()).toBe(403);

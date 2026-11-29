@@ -188,7 +188,7 @@ const fr: Translation = {
   projectKeyExists: 'Cette clé de projet est déjà utilisée ici.',
   projectAddExisting: 'Ajouter un existant',
   projectAddSession: 'Ajouter',
-  projectNoSessionsToAdd: "Vous n'avez rien d'autre à ajouter.",
+  projectNoSessionsToAdd: "Vous n'animez rien d'autre qui puisse être ajouté.",
   projectSessionAdded: 'Ajouté au projet.',
   projectSessionRequiresFacilitator: "Seul un facilitateur peut l'ajouter à un projet.",
   projectSessionAddError: "Impossible d'ajouter au projet.",
@@ -211,6 +211,9 @@ const fr: Translation = {
   projectPublicOrganization: "Public : tous les membres de l'organisation peuvent l'ouvrir",
   projectPublicDepartment: "Public : tous les membres du département peuvent l'ouvrir",
   projectPrivateHelp: "Un projet privé n'est ouvert qu'aux administrateurs, aux personnes ajoutées et à ses équipes.",
+  projectSessionSearch: 'Rechercher par nom',
+  projectNoMatchingSessions: 'Aucun résultat pour votre recherche.',
+  projectLoadMore: 'Charger plus',
   registerCheckEmail:
     'Consultez vos e-mails. Nous avons envoyé un lien à {email}, ouvrez-le pour activer votre compte. S’il expire, demandez-en un nouveau depuis la page de connexion.',
   getAlertsError: 'Erreur lors de la récupération des alertes',

@@ -187,7 +187,7 @@ const en: BaseTranslation = {
   projectKeyExists: 'That project key is already used here.',
   projectAddExisting: 'Add existing',
   projectAddSession: 'Add',
-  projectNoSessionsToAdd: 'You have nothing else to add.',
+  projectNoSessionsToAdd: 'You facilitate nothing else that can be added.',
   projectSessionAdded: 'Added to the project.',
   projectSessionRequiresFacilitator: 'Only a facilitator can add this to a project.',
   projectSessionAddError: "Couldn't add to the project.",
@@ -210,6 +210,9 @@ const en: BaseTranslation = {
   projectPublicOrganization: 'Public: everyone in the organization can open it',
   projectPublicDepartment: 'Public: everyone in the department can open it',
   projectPrivateHelp: 'A private project is only open to admins, people added to it and its teams.',
+  projectSessionSearch: 'Search by name',
+  projectNoMatchingSessions: 'Nothing matches your search.',
+  projectLoadMore: 'Load more',
   registerCheckEmail:
     'Check your email. We sent a link to {email}, open it to activate your account. If it expires, request a new one from the login page.',
   getAlertsError: 'Error getting alerts',

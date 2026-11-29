@@ -3,6 +3,7 @@ package http
 import (
 	"errors"
 	"net/http"
+	"strings"
 
 	"go.uber.org/zap"
 
@@ -144,5 +145,82 @@ func (s *Service) handleGetProjectRetroTemplates() http.HandlerFunc {
 		}
 
 		s.Success(w, r, http.StatusOK, templates, nil)
+	}
+}
+
+// listLinkableSessions responds with a page of the sessions the session user can link to the project
+func (s *Service) listLinkableSessions(w http.ResponseWriter, r *http.Request, kind thunderdome.ProjectSessionKind) {
+	ids, ok := s.pathIDs(w, r, "projectId")
+	if !ok {
+		return
+	}
+	userID := r.Context().Value(contextKeyUserID).(string)
+	search := strings.TrimSpace(r.URL.Query().Get("search"))
+	limit, offset := getLimitOffsetFromRequest(r)
+
+	sessions, count, err := s.ProjectDataSvc.GetLinkableSessions(r.Context(), kind, ids[0], userID, search, limit, offset)
+	if err != nil {
+		s.projectFailure(w, r, "get linkable sessions", err, zap.String("project_id", ids[0]),
+			zap.String("session_kind", string(kind)))
+		return
+	}
+
+	s.Success(w, r, http.StatusOK, sessions, &pagination{Count: count, Offset: offset, Limit: limit})
+}
+
+// handleGetLinkableProjectPoker gets the poker games the session user can link to the project
+//
+//	@Summary		Get Linkable Project Poker
+//	@Description	get the poker games the session user facilitates that aren't on the project
+//	@Tags			project
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			search		query		string	false	"only names containing this text"
+//	@Param			limit		query		int		false	"Max number of results to return"
+//	@Param			offset		query		int		false	"Starting point to return rows from, should be multiplied by limit or 0"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.ProjectSession}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/linkable-poker [get]
+func (s *Service) handleGetLinkableProjectPoker() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		s.listLinkableSessions(w, r, thunderdome.ProjectSessionPoker)
+	}
+}
+
+// handleGetLinkableProjectRetros gets the retros the session user can link to the project
+//
+//	@Summary		Get Linkable Project Retros
+//	@Description	get the retros the session user facilitates that aren't on the project
+//	@Tags			project
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			search		query		string	false	"only names containing this text"
+//	@Param			limit		query		int		false	"Max number of results to return"
+//	@Param			offset		query		int		false	"Starting point to return rows from, should be multiplied by limit or 0"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.ProjectSession}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/linkable-retros [get]
+func (s *Service) handleGetLinkableProjectRetros() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		s.listLinkableSessions(w, r, thunderdome.ProjectSessionRetro)
+	}
+}
+
+// handleGetLinkableProjectStoryboards gets the storyboards the session user can link to the project
+//
+//	@Summary		Get Linkable Project Storyboards
+//	@Description	get the storyboards the session user facilitates that aren't on the project
+//	@Tags			project
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			search		query		string	false	"only names containing this text"
+//	@Param			limit		query		int		false	"Max number of results to return"
+//	@Param			offset		query		int		false	"Starting point to return rows from, should be multiplied by limit or 0"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.ProjectSession}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/linkable-storyboards [get]
+func (s *Service) handleGetLinkableProjectStoryboards() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		s.listLinkableSessions(w, r, thunderdome.ProjectSessionStoryboard)
 	}
 }

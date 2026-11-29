@@ -731,6 +731,8 @@ type ProjectDataSvc interface {
 	ProjectUserGetInviteByID(ctx context.Context, inviteID string) (thunderdome.ProjectUserInvite, error)
 	ProjectDeleteUserInvite(ctx context.Context, projectID string, inviteID string) error
 
+	GetLinkableSessions(ctx context.Context, kind thunderdome.ProjectSessionKind, projectID string, userID string, search string, limit int, offset int) ([]*thunderdome.ProjectSession, int, error)
+
 	// Teams taking part in organization and department projects
 	GetProjectTeams(ctx context.Context, projectID string, userID string) ([]*thunderdome.ProjectTeam, error)
 	GetAvailableProjectTeams(ctx context.Context, projectID string) ([]*thunderdome.ProjectTeam, error)

@@ -227,6 +227,55 @@ func TestProjectData(t *testing.T) {
 		assert.NotContains(t, ids(f.teamProject), orgUser)
 	})
 
+	t.Run("linkable sessions", func(t *testing.T) {
+		facilitator := insertUser(t, d)
+		session := func(table string, name string, userID string) string {
+			id := insert(`INSERT INTO thunderdome.`+table+` (name, owner_id) VALUES ($1, $2) RETURNING id`, name, userID)
+			exec(`INSERT INTO thunderdome.`+table+`_facilitator (`+table+`_id, user_id) VALUES ($1, $2)`, id, userID)
+
+			return id
+		}
+		names := func(kind thunderdome.ProjectSessionKind, search string, limit int, offset int) ([]string, int) {
+			list, count, err := projects.GetLinkableSessions(ctx, kind, f.orgProject, facilitator, search, limit, offset)
+			require.NoError(t, err)
+			result := make([]string, 0, len(list))
+			for _, s := range list {
+				result = append(result, s.Name)
+			}
+
+			return result, count
+		}
+
+		session("retro", "Other person's retro", insertUser(t, d))
+		linked := session("retro", "Already linked", facilitator)
+		require.NoError(t, projects.AssociateRetro(ctx, f.orgProject, linked))
+		session("retro", "Sprint 1 100%", facilitator)
+		session("retro", "Sprint 2", facilitator)
+		session("storyboard", "Roadmap", facilitator)
+
+		found, count := names(thunderdome.ProjectSessionRetro, "", 10, 0)
+		assert.ElementsMatch(t, []string{"Sprint 1 100%", "Sprint 2"}, found)
+		assert.Equal(t, 2, count)
+
+		found, count = names(thunderdome.ProjectSessionRetro, "", 1, 1)
+		assert.Len(t, found, 1)
+		assert.Equal(t, 2, count)
+
+		// search is case insensitive and has no wildcards
+		found, _ = names(thunderdome.ProjectSessionRetro, "SPRINT 2", 10, 0)
+		assert.Equal(t, []string{"Sprint 2"}, found)
+		found, _ = names(thunderdome.ProjectSessionRetro, "%", 10, 0)
+		assert.Equal(t, []string{"Sprint 1 100%"}, found)
+
+		found, _ = names(thunderdome.ProjectSessionStoryboard, "", 10, 0)
+		assert.Equal(t, []string{"Roadmap"}, found)
+		found, _ = names(thunderdome.ProjectSessionPoker, "", 10, 0)
+		assert.Empty(t, found)
+
+		_, _, err := projects.GetLinkableSessions(ctx, "users", f.orgProject, facilitator, "", 10, 0)
+		assert.Error(t, err)
+	})
+
 	t.Run("removal from an entity revokes direct access to its projects", func(t *testing.T) {
 		teams := &team.Service{DB: d.DB, Logger: d.Logger}
 		orgs := &team.OrganizationService{DB: d.DB, Logger: d.Logger}

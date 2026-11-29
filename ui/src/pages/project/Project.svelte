@@ -73,8 +73,6 @@
   let subscriptionRequired = $state(false);
   let addExisting = $state<'poker' | 'retros' | 'storyboards' | null>(null);
 
-  const sessionListNames = { poker: 'battles', retros: 'retros', storyboards: 'storyboards' };
-  const linkedSessions = { poker: () => battles, retros: () => retros, storyboards: () => storyboards };
   const refreshSessions = { poker: getBattles, retros: getRetros, storyboards: getStoryboards };
 
   function toggleAddExisting(kind: typeof addExisting) {
@@ -381,9 +379,8 @@
       <AddExistingSession
         {xfetch}
         {notifications}
-        sessionsEndpoint={`${apiPrefix}/users/${$user.id}/${sessionListNames[addExisting]}`}
+        sessionsEndpoint={`${projectPrefix}/linkable-${addExisting}`}
         linkPrefix={`${projectPrefix}/${addExisting}`}
-        linkedIds={(linkedSessions[addExisting]() ?? []).map((session: { id: string }) => session.id)}
         toggleClose={() => toggleAddExisting(null)}
         onAdded={handleSessionAdded}
       />

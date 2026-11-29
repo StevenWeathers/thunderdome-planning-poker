@@ -770,7 +770,7 @@ type RootTranslation = {
 	 */
 	projectAddSession: string
 	/**
-	 * Y​o​u​ ​h​a​v​e​ ​n​o​t​h​i​n​g​ ​e​l​s​e​ ​t​o​ ​a​d​d​.
+	 * Y​o​u​ ​f​a​c​i​l​i​t​a​t​e​ ​n​o​t​h​i​n​g​ ​e​l​s​e​ ​t​h​a​t​ ​c​a​n​ ​b​e​ ​a​d​d​e​d​.
 	 */
 	projectNoSessionsToAdd: string
 	/**
@@ -857,6 +857,18 @@ type RootTranslation = {
 	 * A​ ​p​r​i​v​a​t​e​ ​p​r​o​j​e​c​t​ ​i​s​ ​o​n​l​y​ ​o​p​e​n​ ​t​o​ ​a​d​m​i​n​s​,​ ​p​e​o​p​l​e​ ​a​d​d​e​d​ ​t​o​ ​i​t​ ​a​n​d​ ​i​t​s​ ​t​e​a​m​s​.
 	 */
 	projectPrivateHelp: string
+	/**
+	 * S​e​a​r​c​h​ ​b​y​ ​n​a​m​e
+	 */
+	projectSessionSearch: string
+	/**
+	 * N​o​t​h​i​n​g​ ​m​a​t​c​h​e​s​ ​y​o​u​r​ ​s​e​a​r​c​h​.
+	 */
+	projectNoMatchingSessions: string
+	/**
+	 * L​o​a​d​ ​m​o​r​e
+	 */
+	projectLoadMore: string
 	/**
 	 * C​h​e​c​k​ ​y​o​u​r​ ​e​m​a​i​l​.​ ​W​e​ ​s​e​n​t​ ​a​ ​l​i​n​k​ ​t​o​ ​{​e​m​a​i​l​}​,​ ​o​p​e​n​ ​i​t​ ​t​o​ ​a​c​t​i​v​a​t​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t​.​ ​I​f​ ​i​t​ ​e​x​p​i​r​e​s​,​ ​r​e​q​u​e​s​t​ ​a​ ​n​e​w​ ​o​n​e​ ​f​r​o​m​ ​t​h​e​ ​l​o​g​i​n​ ​p​a​g​e​.
 	 * @param {unknown} email
@@ -4750,7 +4762,7 @@ export type TranslationFunctions = {
 	 */
 	projectAddSession: () => LocalizedString
 	/**
-	 * You have nothing else to add.
+	 * You facilitate nothing else that can be added.
 	 */
 	projectNoSessionsToAdd: () => LocalizedString
 	/**
@@ -4837,6 +4849,18 @@ export type TranslationFunctions = {
 	 * A private project is only open to admins, people added to it and its teams.
 	 */
 	projectPrivateHelp: () => LocalizedString
+	/**
+	 * Search by name
+	 */
+	projectSessionSearch: () => LocalizedString
+	/**
+	 * Nothing matches your search.
+	 */
+	projectNoMatchingSessions: () => LocalizedString
+	/**
+	 * Load more
+	 */
+	projectLoadMore: () => LocalizedString
 	/**
 	 * Check your email. We sent a link to {email}, open it to activate your account. If it expires, request a new one from the login page.
 	 */

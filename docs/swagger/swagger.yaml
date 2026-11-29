@@ -1858,6 +1858,13 @@ definitions:
       updatedAt:
         type: string
     type: object
+  thunderdome.ProjectSession:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
   thunderdome.ProjectTeam:
     properties:
       canUse:
@@ -10232,6 +10239,132 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Delete Project Invite
+      tags:
+      - project
+  /projects/{projectId}/linkable-poker:
+    get:
+      description: get the poker games the session user facilitates that aren't on
+        the project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: only names containing this text
+        in: query
+        name: search
+        type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from, should be multiplied by limit
+          or 0
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectSession'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Linkable Project Poker
+      tags:
+      - project
+  /projects/{projectId}/linkable-retros:
+    get:
+      description: get the retros the session user facilitates that aren't on the
+        project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: only names containing this text
+        in: query
+        name: search
+        type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from, should be multiplied by limit
+          or 0
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectSession'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Linkable Project Retros
+      tags:
+      - project
+  /projects/{projectId}/linkable-storyboards:
+    get:
+      description: get the storyboards the session user facilitates that aren't on
+        the project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: only names containing this text
+        in: query
+        name: search
+        type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from, should be multiplied by limit
+          or 0
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectSession'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Linkable Project Storyboards
       tags:
       - project
   /projects/{projectId}/poker:
