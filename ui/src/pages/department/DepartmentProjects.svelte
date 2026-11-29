@@ -41,7 +41,7 @@
         projectCount = result.meta.count;
       })
       .catch(function () {
-        notifications.danger($LL.myProjectsError());
+        notifications.danger($LL.projectsGetError());
       });
   }
 
@@ -118,7 +118,7 @@
   {:else}
     <FeatureSubscribeBanner
       isNew={true}
-      salesPitch="Streamline your team's workflow with organized Projects that keep everything connected."
+      salesPitch={$LL.projectSalesPitch()}
     />
   {/if}
 </PageLayout>

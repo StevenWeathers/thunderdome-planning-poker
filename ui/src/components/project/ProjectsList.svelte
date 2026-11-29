@@ -123,10 +123,10 @@
   const canManage = (project: Project) => (isAdmin || isEntityAdmin) && (!teamId || project.teamId === teamId);
 
   function getProjectScope(project: Project): string {
-    if (project.teamId) return 'Team';
-    if (project.departmentId) return 'Department';
-    if (project.organizationId) return 'Organization';
-    return 'Global';
+    if (project.teamId) return $LL.team();
+    if (project.departmentId) return $LL.department();
+    if (project.organizationId) return $LL.organization();
+    return $LL.projectScopeGlobal();
   }
 
   function getScopeLink(project: Project): string | null {
@@ -235,7 +235,7 @@
               <RowCol type="action">
                 <CrudActions
                   detailsLink={`${appRoutes.projects}/${project.id}`}
-                  detailsLinkText="View Project"
+                  detailsLinkText={$LL.projectView()}
                   editBtnEnabled={canManage(project)}
                   editBtnClickHandler={toggleUpdateProject(project)}
                   deleteBtnEnabled={canManage(project)}

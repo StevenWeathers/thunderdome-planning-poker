@@ -910,6 +910,54 @@ type RootTranslation = {
 	 */
 	inviteContinue: string
 	/**
+	 * F​a​i​l​u​r​e
+	 */
+	inviteFailure: string
+	/**
+	 * E​r​r​o​r​ ​p​r​o​c​e​s​s​i​n​g​ ​i​n​v​i​t​e
+	 */
+	inviteProcessError: string
+	/**
+	 * I​n​t​e​r​n​a​l​ ​e​r​r​o​r
+	 */
+	inviteInternalError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​i​n​v​i​t​e​.
+	 */
+	registerInviteError: string
+	/**
+	 * t​o​ ​j​o​i​n​ ​y​o​u​r​ ​T​e​a​m
+	 */
+	registerJoinTeam: string
+	/**
+	 * t​o​ ​j​o​i​n​ ​y​o​u​r​ ​O​r​g​a​n​i​z​a​t​i​o​n
+	 */
+	registerJoinOrganization: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​p​r​o​j​e​c​t​s​.
+	 */
+	projectsGetError: string
+	/**
+	 * S​t​r​e​a​m​l​i​n​e​ ​y​o​u​r​ ​t​e​a​m​'​s​ ​w​o​r​k​f​l​o​w​ ​w​i​t​h​ ​o​r​g​a​n​i​z​e​d​ ​P​r​o​j​e​c​t​s​ ​t​h​a​t​ ​k​e​e​p​ ​e​v​e​r​y​t​h​i​n​g​ ​c​o​n​n​e​c​t​e​d​.
+	 */
+	projectSalesPitch: string
+	/**
+	 * V​i​e​w​ ​P​r​o​j​e​c​t
+	 */
+	projectView: string
+	/**
+	 * G​l​o​b​a​l
+	 */
+	projectScopeGlobal: string
+	/**
+	 * N​e​w​:
+	 */
+	subscribeBannerNew: string
+	/**
+	 * S​u​b​s​c​r​i​b​e​ ​n​o​w
+	 */
+	subscribeBannerAction: string
+	/**
 	 * C​h​e​c​k​ ​y​o​u​r​ ​e​m​a​i​l​.​ ​W​e​ ​s​e​n​t​ ​a​ ​l​i​n​k​ ​t​o​ ​{​e​m​a​i​l​}​,​ ​o​p​e​n​ ​i​t​ ​t​o​ ​a​c​t​i​v​a​t​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t​.​ ​I​f​ ​i​t​ ​e​x​p​i​r​e​s​,​ ​r​e​q​u​e​s​t​ ​a​ ​n​e​w​ ​o​n​e​ ​f​r​o​m​ ​t​h​e​ ​l​o​g​i​n​ ​p​a​g​e​.
 	 * @param {unknown} email
 	 */
@@ -4941,6 +4989,54 @@ export type TranslationFunctions = {
 	 * Continue
 	 */
 	inviteContinue: () => LocalizedString
+	/**
+	 * Failure
+	 */
+	inviteFailure: () => LocalizedString
+	/**
+	 * Error processing invite
+	 */
+	inviteProcessError: () => LocalizedString
+	/**
+	 * Internal error
+	 */
+	inviteInternalError: () => LocalizedString
+	/**
+	 * Couldn't load the invite.
+	 */
+	registerInviteError: () => LocalizedString
+	/**
+	 * to join your Team
+	 */
+	registerJoinTeam: () => LocalizedString
+	/**
+	 * to join your Organization
+	 */
+	registerJoinOrganization: () => LocalizedString
+	/**
+	 * Couldn't load the projects.
+	 */
+	projectsGetError: () => LocalizedString
+	/**
+	 * Streamline your team's workflow with organized Projects that keep everything connected.
+	 */
+	projectSalesPitch: () => LocalizedString
+	/**
+	 * View Project
+	 */
+	projectView: () => LocalizedString
+	/**
+	 * Global
+	 */
+	projectScopeGlobal: () => LocalizedString
+	/**
+	 * New:
+	 */
+	subscribeBannerNew: () => LocalizedString
+	/**
+	 * Subscribe now
+	 */
+	subscribeBannerAction: () => LocalizedString
 	/**
 	 * Check your email. We sent a link to {email}, open it to activate your account. If it expires, request a new one from the login page.
 	 */

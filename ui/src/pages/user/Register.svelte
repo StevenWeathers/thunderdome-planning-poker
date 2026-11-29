@@ -152,7 +152,7 @@
         inviteDetails = result.data;
       })
       .catch(function () {
-        notifications.danger(`Failed to get ${inviteType} invite`);
+        notifications.danger($LL.registerInviteError());
       });
   }
 
@@ -182,10 +182,10 @@
       {$LL.register()}
     </h1>
     {#if teamInviteId != null}
-      <div class={loginLinkContextClasses}>to join your Team</div>
+      <div class={loginLinkContextClasses}>{$LL.registerJoinTeam()}</div>
     {/if}
     {#if orgInviteId != null}
-      <div class={loginLinkContextClasses}>to join your Organization</div>
+      <div class={loginLinkContextClasses}>{$LL.registerJoinOrganization()}</div>
     {/if}
     {#if deptInviteId != null}
       <div class={loginLinkContextClasses}>{$LL.registerJoinDepartment()}</div>
