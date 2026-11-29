@@ -1,6 +1,16 @@
 package thunderdome
 
-import "time"
+import (
+	"errors"
+	"time"
+)
+
+// SupportTicketOpenLimit is the most unresolved support tickets a user can have at once.
+// The UI's message about it states the number.
+const SupportTicketOpenLimit = 3
+
+// ErrSupportTicketLimit is returned when a user already has as many open support tickets as allowed
+var ErrSupportTicketLimit = errors.New("EXCEEDED_PENDING_TICKET_LIMIT")
 
 // SupportTicket represents a support ticket in the system
 type SupportTicket struct {

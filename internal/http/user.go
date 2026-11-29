@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"image"
 	"image/png"
 	"io"
@@ -1248,6 +1249,7 @@ type supportTicketRequestBody struct {
 //	@Param			userId	path	string	true	"the user ID"
 //	@Success		200		object	standardJsonResponse{data=thunderdome.SupportTicket}
 //	@Failure		403		object	standardJsonResponse{}
+//	@Failure		409		object	standardJsonResponse{}
 //	@Failure		500		object	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId}/support-ticket [post]
@@ -1288,6 +1290,10 @@ func (s *Service) handleCreateSupportTicket() http.HandlerFunc {
 		cr.Inquiry = p.Sanitize(strings.TrimSpace(cr.Inquiry))
 
 		ticket, ticketErr := s.UserDataSvc.CreateSupportTicket(ctx, userID, cr.FullName, cr.Email, cr.Inquiry)
+		if errors.Is(ticketErr, thunderdome.ErrSupportTicketLimit) {
+			s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, ticketErr.Error()))
+			return
+		}
 		if ticketErr != nil {
 			s.Logger.Ctx(ctx).Error("handleCreateSupportTicket error", zap.Error(ticketErr),
 				zap.String("session_user_id", sessionUserID),
@@ -1295,6 +1301,8 @@ func (s *Service) handleCreateSupportTicket() http.HandlerFunc {
 			s.Failure(w, r, http.StatusInternalServerError, ticketErr)
 			return
 		}
+
+		s.notifyNewSupportTicket(ctx, ticket.ID)
 
 		// send email to admins in background
 		go func(ctx context.Context) {

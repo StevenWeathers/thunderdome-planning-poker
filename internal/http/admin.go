@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -585,6 +586,26 @@ func (s *Service) handleUpdateSupportTicket() http.HandlerFunc {
 			resolvedBy = &sessionUserID
 		}
 
+		// an unselected assignee is sent as an empty string
+		if ticket.AssignedTo != nil && *ticket.AssignedTo == "" {
+			ticket.AssignedTo = nil
+		}
+
+		// only a change of assignee is notified, not every update of an assigned ticket
+		newAssignee := ""
+		if ticket.AssignedTo != nil {
+			previous, err := s.AdminDataSvc.GetSupportTicketByID(ctx, ticketID)
+			if err != nil {
+				s.Logger.Ctx(ctx).Error("handleUpdateSupportTicket error", zap.Error(err), zap.String("ticket_id", ticketID))
+				s.Failure(w, r, http.StatusInternalServerError, err)
+				return
+			}
+			if previous != nil &&
+				(previous.AssignedTo == nil || !strings.EqualFold(*previous.AssignedTo, *ticket.AssignedTo)) {
+				newAssignee = *ticket.AssignedTo
+			}
+		}
+
 		// map to model
 		ticketModel := thunderdome.SupportTicket{
 			ID:         ticketID,
@@ -602,6 +623,9 @@ func (s *Service) handleUpdateSupportTicket() http.HandlerFunc {
 			s.Logger.Ctx(ctx).Error("handleUpdateSupportTicket error", zap.Error(err), zap.String("ticket_id", ticketID))
 			s.Failure(w, r, http.StatusInternalServerError, err)
 			return
+		}
+		if newAssignee != "" {
+			s.notifySupportTicketAssigned(ctx, ticketID, newAssignee)
 		}
 		s.Success(w, r, http.StatusOK, ticket, nil)
 	}

@@ -2,24 +2,23 @@ package user
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 func (d *Service) CreateSupportTicket(ctx context.Context, userId, fullName, email, inquiry string) (thunderdome.SupportTicket, error) {
-	// make sure user doesn't already have more than 3 pending tickets
+	// make sure user isn't already at the open ticket limit
 	var existingCount int
 	err := d.DB.QueryRowContext(ctx, `
 		SELECT COUNT(id) FROM thunderdome.support_ticket
-		WHERE user_id = $1 AND resolved_at IS NOT NULL
+		WHERE user_id = $1 AND resolved_at IS NULL
 	`, userId).Scan(&existingCount)
 	if err != nil {
 		return thunderdome.SupportTicket{}, err
 	}
 
-	if existingCount >= 3 {
-		return thunderdome.SupportTicket{}, fmt.Errorf("EXCEEDED_PENDING_TICKET_LIMIT")
+	if existingCount >= thunderdome.SupportTicketOpenLimit {
+		return thunderdome.SupportTicket{}, thunderdome.ErrSupportTicketLimit
 	}
 
 	// Create the support ticket

@@ -11,6 +11,13 @@ type NotificationType = {
   action?: (LL: TranslationFunctions) => string;
 };
 
+const supportTicket = (message: NotificationType['message']): NotificationType => ({
+  message,
+  namesSubject: true,
+  href: item => `${appRoutes.adminSupportTickets}/${item.referenceId}`,
+  action: LL => LL.notificationViewTicket(),
+});
+
 const invite = (kind: string, message: NotificationType['message']): NotificationType => ({
   message,
   href: item => `${appRoutes.invite}/${kind}/${item.referenceId}`,
@@ -32,4 +39,6 @@ export const notificationTypes: Record<string, NotificationType> = {
     },
     action: LL => LL.notificationViewTeam(),
   },
+  SUPPORT_TICKET_NEW: supportTicket((LL, name) => LL.notificationNewSupportTicket({ name })),
+  SUPPORT_TICKET_ASSIGNED: supportTicket((LL, name) => LL.notificationSupportTicketAssigned({ name })),
 };

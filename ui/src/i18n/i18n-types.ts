@@ -2772,6 +2772,20 @@ type RootTranslation = {
 	 */
 	notificationViewTeam: string
 	/**
+	 * N​e​w​ ​s​u​p​p​o​r​t​ ​t​i​c​k​e​t​ ​f​r​o​m​ ​'​{​n​a​m​e​}​'
+	 * @param {unknown} name
+	 */
+	notificationNewSupportTicket: RequiredParams<'name'>
+	/**
+	 * A​ ​s​u​p​p​o​r​t​ ​t​i​c​k​e​t​ ​f​r​o​m​ ​'​{​n​a​m​e​}​'​ ​h​a​s​ ​b​e​e​n​ ​a​s​s​i​g​n​e​d​ ​t​o​ ​y​o​u
+	 * @param {unknown} name
+	 */
+	notificationSupportTicketAssigned: RequiredParams<'name'>
+	/**
+	 * V​i​e​w​ ​T​i​c​k​e​t
+	 */
+	notificationViewTicket: string
+	/**
 	 * S​e​l​e​c​t
 	 */
 	userNotificationSelect: string
@@ -3666,6 +3680,10 @@ type RootTranslation = {
 	 * S​u​p​p​o​r​t​ ​t​i​c​k​e​t​ ​u​p​d​a​t​e​d​ ​s​u​c​c​e​s​s​f​u​l​l​y
 	 */
 	updateSupportTicketSuccess: string
+	/**
+	 * Y​o​u​ ​a​l​r​e​a​d​y​ ​h​a​v​e​ ​3​ ​o​p​e​n​ ​t​i​c​k​e​t​s​.​ ​Y​o​u​ ​c​a​n​ ​s​u​b​m​i​t​ ​a​n​o​t​h​e​r​ ​o​n​c​e​ ​o​n​e​ ​o​f​ ​t​h​e​m​ ​i​s​ ​r​e​s​o​l​v​e​d​.
+	 */
+	supportTicketLimitError: string
 	/**
 	 * F​a​i​l​e​d​ ​t​o​ ​u​p​d​a​t​e​ ​s​u​p​p​o​r​t​ ​t​i​c​k​e​t
 	 */
@@ -6942,6 +6960,18 @@ export type TranslationFunctions = {
 	 */
 	notificationViewTeam: () => LocalizedString
 	/**
+	 * New support ticket from '{name}'
+	 */
+	notificationNewSupportTicket: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * A support ticket from '{name}' has been assigned to you
+	 */
+	notificationSupportTicketAssigned: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * View Ticket
+	 */
+	notificationViewTicket: () => LocalizedString
+	/**
 	 * Select
 	 */
 	userNotificationSelect: () => LocalizedString
@@ -7825,6 +7855,10 @@ export type TranslationFunctions = {
 	 * Support ticket updated successfully
 	 */
 	updateSupportTicketSuccess: () => LocalizedString
+	/**
+	 * You already have 3 open tickets. You can submit another once one of them is resolved.
+	 */
+	supportTicketLimitError: () => LocalizedString
 	/**
 	 * Failed to update support ticket
 	 */

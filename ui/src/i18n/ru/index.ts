@@ -685,6 +685,9 @@ const ru: Translation = {
   userNotificationUnread: 'Непрочитано',
   notificationAddedToTeam: "Вас добавили в команду '{name}'",
   notificationViewTeam: 'Открыть команду',
+  notificationNewSupportTicket: "Новое обращение в поддержку от '{name}'",
+  notificationSupportTicketAssigned: "Вам назначено обращение в поддержку от '{name}'",
+  notificationViewTicket: 'Открыть обращение',
   userNotificationSelect: 'Выбрать',
   userNotificationsSelectAll: 'Выбрать все',
   userNotificationsMarkRead: 'Отметить прочитанными',
@@ -915,6 +918,8 @@ const ru: Translation = {
   supportTicketDeleteConfirmation: 'Вы уверены, что хотите удалить этот тикет поддержки? Это действие нельзя отменить.',
   supportTicketDelete: 'Удалить тикет',
   updateSupportTicketSuccess: 'Тикет поддержки успешно обновлен',
+  supportTicketLimitError:
+    'У вас уже есть 3 открытых обращения. Вы сможете отправить новое, когда одно из них будет решено.',
   updateSupportTicketError: 'Не удалось обновить тикет поддержки',
   getSupportTicketsError: 'Не удалось получить тикеты поддержки',
   deleteSupportTicketSuccess: 'Тикет поддержки успешно удален',
