@@ -94,17 +94,16 @@ describe('AddUser component', () => {
 
   it('should submit multiple selected users at once', async () => {
     const handleAdd = vi.fn();
-    const xfetch: ApiClient = vi.fn((url: string) => {
-      if (url.includes('/departments/')) {
-        return Promise.resolve(
-          createJsonResponse({ data: [{ id: 'dept-user-1', name: 'Dept User', email: 'dept@example.com' }] }),
-        );
-      }
-
-      return Promise.resolve(
-        createJsonResponse({ data: [{ id: 'org-user-1', name: 'Org User', email: 'org@example.com' }] }),
-      );
-    }) as unknown as ApiClient;
+    const xfetch: ApiClient = vi.fn(() =>
+      Promise.resolve(
+        createJsonResponse({
+          data: [
+            { id: 'dept-user-1', name: 'Dept User', email: 'dept@example.com' },
+            { id: 'dept-user-2', name: 'Other Dept User', email: 'other@example.com' },
+          ],
+        }),
+      ),
+    ) as unknown as ApiClient;
 
     const { container } = render(AddUser, {
       toggleAdd: vi.fn(),
@@ -118,19 +117,65 @@ describe('AddUser component', () => {
     });
 
     const roleSelect = container.querySelector('select[name="userRole"]') as HTMLSelectElement;
-    const orgSelect = container.querySelector('select[name="orgUser"]') as HTMLSelectElement;
     const deptSelect = container.querySelector('select[name="deptUser"]') as HTMLSelectElement;
     const button = page.getByRole('button', { name: /add user/i });
 
     await userEvent.selectOptions(roleSelect, 'ADMIN');
-    await userEvent.selectOptions(orgSelect, ['org-user-1']);
-    await userEvent.selectOptions(deptSelect, ['dept-user-1']);
+    await userEvent.selectOptions(deptSelect, ['dept-user-1', 'dept-user-2']);
     await userEvent.click(button);
 
     expect(handleAdd).toHaveBeenCalledWith([
-      { user_id: 'org-user-1', role: 'ADMIN' },
       { user_id: 'dept-user-1', role: 'ADMIN' },
+      { user_id: 'dept-user-2', role: 'ADMIN' },
     ]);
     expect(handleAdd).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['team', '/api/organizations/o1/departments/d1/teams/t1/users'],
+    ['department', '/api/organizations/o1/departments/d1/users'],
+  ])('does not offer people already in the %s', async (pageType, membersEndpoint) => {
+    const person = (id: string, name: string) => ({ id, name, email: `${id}@example.com` });
+    const everyone = [person('u1', 'Already Here'), person('u2', 'Not Yet')];
+    const xfetch = vi.fn((endpoint: string) =>
+      Promise.resolve(
+        createJsonResponse({ data: endpoint.startsWith(`${membersEndpoint}?`) ? [everyone[0]] : everyone }),
+      ),
+    );
+
+    const { container } = render(AddUser, {
+      pageType,
+      orgId: 'o1',
+      deptId: 'd1',
+      membersEndpoint,
+      notifications: createNotifications(),
+      xfetch: xfetch as unknown as ApiClient,
+    });
+
+    const options = () =>
+      [...container.querySelectorAll('select[multiple] option')].map(option => (option as HTMLOptionElement).value);
+    await vi.waitFor(() => expect(options().length).toBeGreaterThan(0));
+    expect(options()).not.toContain('u1');
+    expect(options()).toContain('u2');
+  });
+
+  it.each([
+    ['a department team', 'd1', false],
+    ['an organization team', '', true],
+  ])('offers organization users for %s only without a department', async (_, deptId, offersOrganization) => {
+    const xfetch = vi.fn(() => Promise.resolve(createJsonResponse({ data: [] })));
+    const { container } = render(AddUser, {
+      pageType: 'team',
+      orgId: 'o1',
+      deptId,
+      notifications: createNotifications(),
+      xfetch: xfetch as unknown as ApiClient,
+    });
+    const note = page.getByText('Users must be in the department before they can be added from this list.');
+
+    expect(container.querySelector('select[name="orgUser"]') !== null).toBe(offersOrganization);
+    expect(container.querySelector('select[name="deptUser"]') !== null).toBe(!offersOrganization);
+    expect(note.query() !== null).toBe(!offersOrganization);
+    expect(xfetch).toHaveBeenCalledTimes(1);
   });
 });

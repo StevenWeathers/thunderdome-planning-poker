@@ -1,0 +1,201 @@
+import { describe, expect, it, vi } from 'vitest';
+import { render } from 'vitest-browser-svelte';
+import { page } from 'vitest/browser';
+
+import { user, userNotificationsChanged } from '../../stores';
+import GlobalHeader from '../global/GlobalHeader.svelte';
+
+const invite = {
+  id: 'n1',
+  type: 'TEAM_INVITE',
+  referenceId: 'i1',
+  data: { name: 'Apollo', role: 'MEMBER' },
+  read: false,
+  createdDate: '2030-01-01T00:00:00Z',
+  expireDate: '2030-01-31T00:00:00Z',
+};
+
+function setup(items: unknown[], rank = 'REGISTERED') {
+  user.create({ id: 'u1', name: 'Invitee', rank } as any);
+
+  const state = { items };
+  const xfetch = vi.fn((endpoint: string) =>
+    Promise.resolve(
+      new Response(JSON.stringify({ data: endpoint.endsWith('/notifications') ? state.items : { name: 'Invitee' } })),
+    ),
+  );
+
+  render(GlobalHeader, {
+    xfetch,
+    router: { route: vi.fn() },
+    notifications: {
+      show: vi.fn(),
+      success: vi.fn(),
+      danger: vi.fn(),
+      warning: vi.fn(),
+      info: vi.fn(),
+      removeToast: vi.fn(),
+    },
+    currentPage: 'dashboard',
+  });
+
+  return { xfetch, state };
+}
+
+describe('header notifications', () => {
+  it('stays unread when only looked at', async () => {
+    const twoDaysAgo = new Date(Date.now() - 49 * 60 * 60 * 1000).toISOString();
+    const { xfetch } = setup([{ ...invite, createdDate: twoDaysAgo }]);
+
+    // styles aren't loaded here, so the empty dot has no size
+    await expect.element(page.getByTestId('user-notifications-dot')).toBeInTheDocument();
+    await page.getByRole('button', { name: 'Notifications (unread)' }).click();
+
+    const dialog = page.getByRole('dialog', { name: 'Notifications' });
+    await expect.element(dialog.getByText('You have been invited to join a team')).toBeVisible();
+    await expect.element(dialog.getByText('Unread', { exact: true })).toBeVisible();
+    await expect.element(dialog.getByText('2 days ago')).toBeVisible();
+    await expect.element(dialog.getByRole('link', { name: /Apollo/ })).toHaveAttribute('href', '/invite/team/i1');
+    await expect.element(page.getByTestId('user-notifications-dot')).toBeInTheDocument();
+    expect(xfetch).not.toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ method: 'PUT' }));
+  });
+
+  it('marks the selected notifications read and unread', async () => {
+    const other = { ...invite, id: 'n2', referenceId: 'i2', data: { name: 'Gemini', role: 'MEMBER' }, read: true };
+    const { xfetch, state } = setup([invite, other]);
+    await expect.element(page.getByTestId('user-notifications-dot')).toBeInTheDocument();
+    await page.getByTestId('user-notifications').click();
+
+    const markRead = page.getByRole('button', { name: 'Mark read' });
+    const markUnread = page.getByRole('button', { name: 'Mark unread' });
+    await expect.element(markRead).toBeDisabled();
+    await expect.element(markUnread).toBeDisabled();
+
+    await page.getByRole('checkbox', { name: 'Select: Apollo' }).click();
+    await expect.element(page.getByRole('checkbox', { name: 'Select all' })).toBePartiallyChecked();
+    await expect.element(markUnread).toBeDisabled();
+
+    state.items = [{ ...invite, read: true }, other];
+    await markRead.click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/users/u1/notifications/read', { method: 'PUT', body: { ids: ['n1'] } });
+    await expect.element(page.getByRole('checkbox', { name: 'Select all' })).toHaveFocus();
+    expect(page.getByTestId('user-notifications-dot').query()).toBeNull();
+    await expect.element(page.getByRole('checkbox', { name: 'Select: Apollo' })).not.toBeChecked();
+
+    state.items = [invite, { ...other, read: false }];
+    await page.getByRole('checkbox', { name: 'Select all' }).click();
+    await markUnread.click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/users/u1/notifications/unread', {
+      method: 'PUT',
+      body: { ids: ['n1', 'n2'] },
+    });
+    await expect.element(page.getByTestId('user-notifications-dot')).toBeInTheDocument();
+  });
+
+  it('marks a notification read when it is opened', async () => {
+    const { xfetch } = setup([invite]);
+    await expect.element(page.getByTestId('user-notifications-dot')).toBeInTheDocument();
+    await page.getByTestId('user-notifications').click();
+
+    // keeps the test page from navigating
+    document.addEventListener('click', e => e.preventDefault(), { capture: true, once: true });
+    await page.getByRole('link', { name: /Apollo/ }).click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/users/u1/notifications/read', { method: 'PUT', body: { ids: ['n1'] } });
+    expect(page.getByRole('dialog').query()).toBeNull();
+  });
+
+  it('checks again once an invite is answered', async () => {
+    const { state } = setup([invite]);
+    await expect.element(page.getByTestId('user-notifications-dot')).toBeInTheDocument();
+
+    state.items = [];
+    userNotificationsChanged.update(n => n + 1);
+
+    await expect.element(page.getByRole('button', { name: 'Notifications', exact: true })).toBeVisible();
+    await page.getByTestId('user-notifications').click();
+    await expect.element(page.getByText("You're all caught up.")).toBeVisible();
+  });
+
+  it('dismisses a notification', async () => {
+    const other = { ...invite, id: 'n2', referenceId: 'i2', data: { name: 'Gemini', role: 'MEMBER' } };
+    const { xfetch } = setup([invite, other]);
+    await expect.element(page.getByTestId('user-notifications-dot')).toBeInTheDocument();
+    await page.getByTestId('user-notifications').click();
+
+    await page.getByRole('button', { name: 'Dismiss: Apollo' }).click();
+
+    expect(page.getByRole('link', { name: /Apollo/ }).query()).toBeNull();
+    await expect.element(page.getByRole('button', { name: 'Dismiss: Gemini' })).toHaveFocus();
+    expect(xfetch).toHaveBeenCalledWith('/api/users/u1/notifications/dismiss', {
+      method: 'PUT',
+      body: { ids: ['n1'] },
+    });
+
+    // a check that still includes it doesn't bring it back
+    userNotificationsChanged.update(n => n + 1);
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expect(page.getByRole('link', { name: /Apollo/ }).query()).toBeNull();
+
+    await page.getByRole('button', { name: 'Dismiss: Gemini' }).click();
+    await expect.element(page.getByText("You're all caught up.")).toBeVisible();
+  });
+
+  it('dismisses all selected notifications', async () => {
+    const other = { ...invite, id: 'n2', referenceId: 'i2', data: { name: 'Gemini', role: 'MEMBER' } };
+    const { xfetch } = setup([invite, other]);
+    await expect.element(page.getByTestId('user-notifications-dot')).toBeInTheDocument();
+    await page.getByTestId('user-notifications').click();
+
+    await page.getByRole('checkbox', { name: 'Select all' }).click();
+    await page.getByRole('button', { name: 'Dismiss', exact: true }).click();
+
+    await expect.element(page.getByText("You're all caught up.")).toBeVisible();
+    expect(xfetch).toHaveBeenCalledWith('/api/users/u1/notifications/dismiss', {
+      method: 'PUT',
+      body: { ids: ['n1', 'n2'] },
+    });
+  });
+
+  it.each([
+    [{ organizationId: 'o1' }, '/organization/o1/team/t1'],
+    [{ organizationId: 'o1', departmentId: 'd1' }, '/organization/o1/department/d1/team/t1'],
+  ])('offers to view a team the user was added to', async (owner, href) => {
+    const added = { ...invite, type: 'TEAM_ADDED', referenceId: 't1', data: { name: 'Apollo', ...owner } };
+    const { xfetch } = setup([added]);
+    await expect.element(page.getByTestId('user-notifications-dot')).toBeInTheDocument();
+    await page.getByTestId('user-notifications').click();
+
+    await expect.element(page.getByText("You have been added to team 'Apollo'")).toBeVisible();
+    expect(page.getByText('Apollo', { exact: true }).query()).toBeNull();
+    const view = page.getByRole('link', { name: 'View Team: Apollo' });
+    await expect.element(view).toHaveAttribute('href', href);
+
+    // keeps the test page from navigating
+    document.addEventListener('click', e => e.preventDefault(), { capture: true, once: true });
+    await view.click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/users/u1/notifications/read', { method: 'PUT', body: { ids: ['n1'] } });
+    expect(page.getByRole('dialog').query()).toBeNull();
+  });
+
+  it('ignores notification types it does not know', async () => {
+    const { xfetch } = setup([{ ...invite, type: 'SOMETHING_ELSE' }]);
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/users/u1/notifications', { skip401Redirect: true }),
+    );
+    await page.getByRole('button', { name: 'Notifications', exact: true }).click();
+    await expect.element(page.getByText("You're all caught up.")).toBeVisible();
+  });
+
+  it('is not offered to guests', async () => {
+    const { xfetch } = setup([invite], 'GUEST');
+
+    await expect.element(page.getByTestId('usernav-name')).toBeVisible();
+    expect(page.getByTestId('user-notifications').query()).toBeNull();
+    expect(xfetch).not.toHaveBeenCalledWith('/api/users/u1/notifications', expect.anything());
+  });
+});

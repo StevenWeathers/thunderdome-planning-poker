@@ -2747,6 +2747,83 @@ type RootTranslation = {
 	 */
 	inviteRejectError: string
 	/**
+	 * N​o​t​i​f​i​c​a​t​i​o​n​s
+	 */
+	userNotifications: string
+	/**
+	 * N​o​t​i​f​i​c​a​t​i​o​n​s​ ​(​u​n​r​e​a​d​)
+	 */
+	userNotificationsUnread: string
+	/**
+	 * Y​o​u​'​r​e​ ​a​l​l​ ​c​a​u​g​h​t​ ​u​p​.
+	 */
+	userNotificationsEmpty: string
+	/**
+	 * U​n​r​e​a​d
+	 */
+	userNotificationUnread: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​b​e​e​n​ ​a​d​d​e​d​ ​t​o​ ​t​e​a​m​ ​'​{​n​a​m​e​}​'
+	 * @param {unknown} name
+	 */
+	notificationAddedToTeam: RequiredParams<'name'>
+	/**
+	 * V​i​e​w​ ​T​e​a​m
+	 */
+	notificationViewTeam: string
+	/**
+	 * S​e​l​e​c​t
+	 */
+	userNotificationSelect: string
+	/**
+	 * S​e​l​e​c​t​ ​a​l​l
+	 */
+	userNotificationsSelectAll: string
+	/**
+	 * M​a​r​k​ ​r​e​a​d
+	 */
+	userNotificationsMarkRead: string
+	/**
+	 * M​a​r​k​ ​u​n​r​e​a​d
+	 */
+	userNotificationsMarkUnread: string
+	/**
+	 * E​r​r​o​r​ ​u​p​d​a​t​i​n​g​ ​n​o​t​i​f​i​c​a​t​i​o​n​s
+	 */
+	userNotificationsUpdateError: string
+	/**
+	 * D​i​s​m​i​s​s
+	 */
+	userNotificationDismiss: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​b​e​e​n​ ​i​n​v​i​t​e​d​ ​t​o​ ​j​o​i​n​ ​a​n​ ​o​r​g​a​n​i​z​a​t​i​o​n
+	 */
+	inviteReceivedOrganization: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​b​e​e​n​ ​i​n​v​i​t​e​d​ ​t​o​ ​j​o​i​n​ ​a​ ​d​e​p​a​r​t​m​e​n​t
+	 */
+	inviteReceivedDepartment: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​b​e​e​n​ ​i​n​v​i​t​e​d​ ​t​o​ ​j​o​i​n​ ​a​ ​t​e​a​m
+	 */
+	inviteReceivedTeam: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​b​e​e​n​ ​i​n​v​i​t​e​d​ ​t​o​ ​j​o​i​n​ ​a​ ​p​r​o​j​e​c​t
+	 */
+	inviteReceivedProject: string
+	/**
+	 * R​e​v​i​e​w​ ​I​n​v​i​t​e
+	 */
+	reviewInvite: string
+	/**
+	 * T​h​i​s​ ​i​n​v​i​t​e​ ​n​o​ ​l​o​n​g​e​r​ ​e​x​i​s​t​s​ ​o​r​ ​h​a​s​ ​e​x​p​i​r​e​d​.
+	 */
+	inviteNotFound: string
+	/**
+	 * G​o​ ​t​o​ ​D​a​s​h​b​o​a​r​d
+	 */
+	inviteGoToDashboard: string
+	/**
 	 * E​r​r​o​r​ ​g​e​t​t​i​n​g​ ​u​s​e​r​ ​i​n​v​i​t​e​s
 	 */
 	getUserInvitesError: string
@@ -2754,6 +2831,10 @@ type RootTranslation = {
 	 * E​x​p​i​r​e​ ​D​a​t​e
 	 */
 	expireDate: string
+	/**
+	 * U​s​e​r​s​ ​m​u​s​t​ ​b​e​ ​i​n​ ​t​h​e​ ​d​e​p​a​r​t​m​e​n​t​ ​b​e​f​o​r​e​ ​t​h​e​y​ ​c​a​n​ ​b​e​ ​a​d​d​e​d​ ​f​r​o​m​ ​t​h​i​s​ ​l​i​s​t​.
+	 */
+	addUserDepartmentRequiredNote: string
 	/**
 	 * I​f​ ​u​s​e​r​ ​i​s​ ​n​o​t​ ​r​e​g​i​s​t​e​r​e​d​ ​a​n​ ​i​n​v​i​t​e​ ​t​o​ ​r​e​g​i​s​t​e​r​ ​a​n​d​ ​j​o​i​n​ ​t​h​e​ ​{​p​a​g​e​T​y​p​e​}​ ​w​i​l​l​ ​b​e​ ​s​e​n​t​.
 	 * @param {unknown} pageType
@@ -6837,6 +6918,82 @@ export type TranslationFunctions = {
 	 */
 	inviteRejectError: () => LocalizedString
 	/**
+	 * Notifications
+	 */
+	userNotifications: () => LocalizedString
+	/**
+	 * Notifications (unread)
+	 */
+	userNotificationsUnread: () => LocalizedString
+	/**
+	 * You're all caught up.
+	 */
+	userNotificationsEmpty: () => LocalizedString
+	/**
+	 * Unread
+	 */
+	userNotificationUnread: () => LocalizedString
+	/**
+	 * You have been added to team '{name}'
+	 */
+	notificationAddedToTeam: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * View Team
+	 */
+	notificationViewTeam: () => LocalizedString
+	/**
+	 * Select
+	 */
+	userNotificationSelect: () => LocalizedString
+	/**
+	 * Select all
+	 */
+	userNotificationsSelectAll: () => LocalizedString
+	/**
+	 * Mark read
+	 */
+	userNotificationsMarkRead: () => LocalizedString
+	/**
+	 * Mark unread
+	 */
+	userNotificationsMarkUnread: () => LocalizedString
+	/**
+	 * Error updating notifications
+	 */
+	userNotificationsUpdateError: () => LocalizedString
+	/**
+	 * Dismiss
+	 */
+	userNotificationDismiss: () => LocalizedString
+	/**
+	 * You have been invited to join an organization
+	 */
+	inviteReceivedOrganization: () => LocalizedString
+	/**
+	 * You have been invited to join a department
+	 */
+	inviteReceivedDepartment: () => LocalizedString
+	/**
+	 * You have been invited to join a team
+	 */
+	inviteReceivedTeam: () => LocalizedString
+	/**
+	 * You have been invited to join a project
+	 */
+	inviteReceivedProject: () => LocalizedString
+	/**
+	 * Review Invite
+	 */
+	reviewInvite: () => LocalizedString
+	/**
+	 * This invite no longer exists or has expired.
+	 */
+	inviteNotFound: () => LocalizedString
+	/**
+	 * Go to Dashboard
+	 */
+	inviteGoToDashboard: () => LocalizedString
+	/**
 	 * Error getting user invites
 	 */
 	getUserInvitesError: () => LocalizedString
@@ -6844,6 +7001,10 @@ export type TranslationFunctions = {
 	 * Expire Date
 	 */
 	expireDate: () => LocalizedString
+	/**
+	 * Users must be in the department before they can be added from this list.
+	 */
+	addUserDepartmentRequiredNote: () => LocalizedString
 	/**
 	 * If user is not registered an invite to register and join the {pageType} will be sent.
 	 */

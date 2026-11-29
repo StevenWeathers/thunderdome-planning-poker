@@ -14,10 +14,21 @@ import (
 func (d *Service) TeamInviteUser(ctx context.Context, teamID string, email string, role string) (string, error) {
 	var inviteID string
 	err := d.DB.QueryRowContext(ctx,
-		`INSERT INTO thunderdome.team_user_invite (team_id, email, role) VALUES ($1, $2, $3) RETURNING invite_id;`,
+		`WITH invite AS (
+			INSERT INTO thunderdome.team_user_invite (team_id, email, role) VALUES ($1, $2, $3)
+			RETURNING invite_id, team_id, email, role, expire_date
+		), notified AS (
+			INSERT INTO thunderdome.notification (user_id, type, reference_id, data, expire_date)
+			SELECT u.id, $4::text, i.invite_id, jsonb_build_object('name', p.name, 'role', i.role), i.expire_date
+			FROM invite i
+			JOIN thunderdome.users u ON LOWER(u.email) = LOWER(i.email) AND u.type <> 'GUEST'
+			JOIN thunderdome.team p ON p.id = i.team_id
+		)
+		SELECT invite_id FROM invite`,
 		teamID,
 		email,
 		role,
+		thunderdome.NotificationTypeTeamInvite,
 	).Scan(&inviteID)
 
 	if err != nil {
@@ -37,7 +48,7 @@ func (d *Service) TeamUserGetInviteByID(ctx context.Context, inviteID string) (t
 	).Scan(&tui.InviteID, &tui.TeamID, &tui.Email, &tui.Role, &tui.CreatedDate, &tui.ExpireDate)
 
 	if err != nil {
-		return tui, fmt.Errorf("team get user invite query error: %v", err)
+		return tui, fmt.Errorf("team get user invite query error: %w", err)
 	}
 
 	return tui, nil

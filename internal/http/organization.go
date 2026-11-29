@@ -727,6 +727,7 @@ func (s *Service) handleOrganizationTeamAddUser() http.HandlerFunc {
 			s.Failure(w, r, http.StatusInternalServerError, err)
 			return
 		}
+		s.notifyAddedToTeam(ctx, teamID, u.UserID)
 
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}

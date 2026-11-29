@@ -220,8 +220,18 @@ func (s *Service) ProjectInviteUser(ctx context.Context, projectID string, email
 	}
 
 	if err := s.DB.QueryRowContext(ctx,
-		`INSERT INTO thunderdome.project_user_invite (project_id, email, role) VALUES ($1, $2, $3) RETURNING invite_id`,
-		projectID, email, role,
+		`WITH invite AS (
+			INSERT INTO thunderdome.project_user_invite (project_id, email, role) VALUES ($1, $2, $3)
+			RETURNING invite_id, project_id, email, role, expire_date
+		), notified AS (
+			INSERT INTO thunderdome.notification (user_id, type, reference_id, data, expire_date)
+			SELECT u.id, $4::text, i.invite_id, jsonb_build_object('name', p.name, 'role', i.role), i.expire_date
+			FROM invite i
+			JOIN thunderdome.users u ON LOWER(u.email) = LOWER(i.email) AND u.type <> 'GUEST'
+			JOIN thunderdome.project p ON p.id = i.project_id
+		)
+		SELECT invite_id FROM invite`,
+		projectID, email, role, thunderdome.NotificationTypeProjectInvite,
 	).Scan(&inviteID); err != nil {
 		return "", fmt.Errorf("project invite user error: %w", err)
 	}
@@ -281,7 +291,7 @@ func (s *Service) ProjectUserGetInviteByID(ctx context.Context, inviteID string)
 		return thunderdome.ProjectUserInvite{}, err
 	}
 	if len(invites) == 0 {
-		return thunderdome.ProjectUserInvite{}, errors.New("project invite not found or expired")
+		return thunderdome.ProjectUserInvite{}, thunderdome.ErrProjectInviteNotFound
 	}
 
 	return invites[0], nil
@@ -304,11 +314,24 @@ func (s *Service) ProjectRenewUserInvite(ctx context.Context, projectID string, 
 	var i thunderdome.ProjectUserInvite
 
 	err := s.DB.QueryRowContext(ctx,
-		`UPDATE thunderdome.project_user_invite i SET expire_date = NOW() + INTERVAL '24 hours'
-		FROM thunderdome.project p
-		WHERE p.id = i.project_id AND i.project_id = $1 AND i.invite_id = $2
-		RETURNING i.invite_id, i.project_id, p.name, i.email, i.role, i.created_date, i.expire_date`,
-		projectID, inviteID,
+		`WITH invite AS (
+			UPDATE thunderdome.project_user_invite SET expire_date = NOW() + INTERVAL '24 hours'
+			WHERE project_id = $1 AND invite_id = $2
+			RETURNING invite_id, project_id, email, role, created_date, expire_date
+		), notified AS (
+			INSERT INTO thunderdome.notification (user_id, type, reference_id, data, expire_date)
+			SELECT u.id, $3::text, i.invite_id, jsonb_build_object('name', p.name, 'role', i.role), i.expire_date
+			FROM invite i
+			JOIN thunderdome.users u ON LOWER(u.email) = LOWER(i.email) AND u.type <> 'GUEST'
+			JOIN thunderdome.project p ON p.id = i.project_id
+			-- a resend replaces an earlier notification, read or dismissed, with a new one
+			ON CONFLICT (user_id, type, reference_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
+				expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL
+		)
+		SELECT i.invite_id, i.project_id, p.name, i.email, i.role, i.created_date, i.expire_date
+		FROM invite i
+		JOIN thunderdome.project p ON p.id = i.project_id`,
+		projectID, inviteID, thunderdome.NotificationTypeProjectInvite,
 	).Scan(&i.InviteID, &i.ProjectID, &i.ProjectName, &i.Email, &i.Role, &i.CreatedDate, &i.ExpireDate)
 	if errors.Is(err, sql.ErrNoRows) {
 		return i, thunderdome.ErrProjectInviteNotFound

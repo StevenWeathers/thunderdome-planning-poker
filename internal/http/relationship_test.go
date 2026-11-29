@@ -181,11 +181,13 @@ func TestOrganizationTeamAddUserRequiresDepartmentMembership(t *testing.T) {
 	for _, departmentRole := range []string{"", "MEMBER"} {
 		t.Run("department role "+departmentRole, func(t *testing.T) {
 			added := false
+			notified := &notificationStub{}
 			s := &Service{
 				Config:              &Config{OrganizationsEnabled: true},
 				Logger:              otelzap.New(zap.NewNop()),
 				OrganizationDataSvc: orgMembershipStub{departmentRole: departmentRole},
 				TeamDataSvc:         departmentTeamStub{added: &added},
+				NotificationDataSvc: notified,
 			}
 			roles := &thunderdome.UserTeamRoleInfo{OrganizationID: ptr(scopeOrgID), DepartmentID: ptr(scopeDeptID)}
 			base := accessRequest(thunderdome.RegisteredUserType, scopeTeamID, roles)
@@ -197,6 +199,7 @@ func TestOrganizationTeamAddUserRequiresDepartmentMembership(t *testing.T) {
 			s.handleOrganizationTeamAddUser()(httptest.NewRecorder(), r)
 
 			assert.Equal(t, departmentRole != "", added)
+			assert.Equal(t, added, notified.action == "added", "notified only once added")
 		})
 	}
 }

@@ -10,6 +10,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
 - [Register](#register-optional)
 - [Login](#login)
 - [Password Retrieval](#password-retrieval)
+- [Notifications and Invites](#notifications-and-invites)
 - [Profile](#profile)
   - [Details](#details)
   - [API Access](#api-access)
@@ -86,6 +87,24 @@ _OIDC Providers coming soon._
 Forgot your password? Thunderdome can send a password reset link to your email.
 
 ![Password Retrieval](img/password-retrieval.png)
+
+## Notifications and Invites
+
+Registered users have a bell in the header. A dot on it means something is unread, and selecting it lists your
+notifications: pending organization, department, team and project invites, and organization or department teams
+someone has added you to, with a **View Team** button. Your account email has to be verified to see invites, unless you
+sign in with LDAP or header authentication.
+
+A notification stays unread until you open it or mark it read. Select one or more to mark them read or unread, or to
+dismiss them.
+
+Selecting an invite, here, on the Dashboard or from the invite email, shows its details. You join only once you select
+**Accept Invite**. An invite stays listed until you accept or reject it, or it expires or is withdrawn. You can also
+dismiss a notification to stop listing it. That leaves the invite pending, so you can still accept it from the Dashboard
+or the invite email. Resending a project invite brings its notification back.
+
+You are notified of an invite only if you had an account when it was sent. An invite sent before you registered is still
+on the Dashboard and in your email.
 
 ## Profile
 

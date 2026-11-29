@@ -300,10 +300,21 @@ func (d *OrganizationService) OrganizationRemoveUser(ctx context.Context, orgID 
 func (d *OrganizationService) OrganizationInviteUser(ctx context.Context, orgID string, email string, role string) (string, error) {
 	var inviteID string
 	err := d.DB.QueryRowContext(ctx,
-		`INSERT INTO thunderdome.organization_user_invite (organization_id, email, role) VALUES ($1, $2, $3) RETURNING invite_id;`,
+		`WITH invite AS (
+			INSERT INTO thunderdome.organization_user_invite (organization_id, email, role) VALUES ($1, $2, $3)
+			RETURNING invite_id, organization_id, email, role, expire_date
+		), notified AS (
+			INSERT INTO thunderdome.notification (user_id, type, reference_id, data, expire_date)
+			SELECT u.id, $4::text, i.invite_id, jsonb_build_object('name', p.name, 'role', i.role), i.expire_date
+			FROM invite i
+			JOIN thunderdome.users u ON LOWER(u.email) = LOWER(i.email) AND u.type <> 'GUEST'
+			JOIN thunderdome.organization p ON p.id = i.organization_id
+		)
+		SELECT invite_id FROM invite`,
 		orgID,
 		email,
 		role,
+		thunderdome.NotificationTypeOrganizationInvite,
 	).Scan(&inviteID)
 
 	if err != nil {
@@ -325,7 +336,7 @@ func (d *OrganizationService) OrganizationUserGetInviteByID(ctx context.Context,
 	if err != nil {
 		d.Logger.Ctx(ctx).Error("OrganizationUserGetInviteByID query error	", zap.Error(err),
 			zap.String("invite_id", inviteID))
-		return oui, fmt.Errorf("organization get user invite query error: %v", err)
+		return oui, fmt.Errorf("organization get user invite query error: %w", err)
 	}
 
 	return oui, nil

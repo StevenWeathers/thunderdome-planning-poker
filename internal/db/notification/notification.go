@@ -1,0 +1,150 @@
+// Package notification provides the user notification data service
+package notification
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"fmt"
+
+	"github.com/uptrace/opentelemetry-go-extra/otelzap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// Service represents the user notification data service
+type Service struct {
+	DB     *sql.DB
+	Logger *otelzap.Logger
+}
+
+// GetUserNotifications gets the user's newest notifications that haven't been dismissed or expired.
+// An invite notification is only listed while the invite is still pending for the user's email, so that accepting,
+// rejecting, revoking and deleting what the invite is for need no handling of their own.
+// It expires along with the invite.
+// Being added to a team is listed only while the user is still on it.
+// With includeInvites false no invite is listed.
+func (s *Service) GetUserNotifications(
+	ctx context.Context, userID string, includeInvites bool, includeProjects bool,
+) ([]*thunderdome.Notification, error) {
+	notifications := make([]*thunderdome.Notification, 0)
+
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT n.id, n.type, n.reference_id, n.data, n.read_date IS NOT NULL, n.created_date, n.expire_date
+		FROM thunderdome.notification n
+		JOIN thunderdome.users u ON u.id = n.user_id
+		WHERE n.user_id = $1 AND n.dismissed_date IS NULL
+			AND n.expire_date > CURRENT_TIMESTAMP
+			AND CASE n.type
+			WHEN $5 THEN $2::boolean AND EXISTS (
+				SELECT 1 FROM thunderdome.organization_user_invite i
+				WHERE i.invite_id = n.reference_id AND LOWER(i.email) = LOWER(u.email))
+			WHEN $6 THEN $2::boolean AND EXISTS (
+				SELECT 1 FROM thunderdome.department_user_invite i
+				WHERE i.invite_id = n.reference_id AND LOWER(i.email) = LOWER(u.email))
+			WHEN $7 THEN $2::boolean AND EXISTS (
+				SELECT 1 FROM thunderdome.team_user_invite i
+				WHERE i.invite_id = n.reference_id AND LOWER(i.email) = LOWER(u.email))
+			WHEN $8 THEN $2::boolean AND $3::boolean AND EXISTS (
+				SELECT 1 FROM thunderdome.project_user_invite i
+				WHERE i.invite_id = n.reference_id AND LOWER(i.email) = LOWER(u.email))
+			WHEN $9 THEN EXISTS (
+				SELECT 1 FROM thunderdome.team_user tu
+				WHERE tu.team_id = n.reference_id AND tu.user_id = n.user_id)
+			ELSE TRUE
+			END
+		ORDER BY n.created_date DESC
+		LIMIT $4`,
+		userID, includeInvites, includeProjects, thunderdome.NotificationLimit,
+		thunderdome.NotificationTypeOrganizationInvite,
+		thunderdome.NotificationTypeDepartmentInvite,
+		thunderdome.NotificationTypeTeamInvite,
+		thunderdome.NotificationTypeProjectInvite,
+		thunderdome.NotificationTypeTeamAdded,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("get user notifications error: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var n thunderdome.Notification
+		var data []byte
+		if err := rows.Scan(
+			&n.ID, &n.Type, &n.ReferenceID, &data, &n.Read, &n.CreatedDate, &n.ExpireDate,
+		); err != nil {
+			return nil, fmt.Errorf("scan user notification error: %w", err)
+		}
+		if err := json.Unmarshal(data, &n.Data); err != nil {
+			return nil, fmt.Errorf("decode user notification data error: %w", err)
+		}
+		notifications = append(notifications, &n)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("get user notifications error: %w", err)
+	}
+
+	return notifications, nil
+}
+
+// MarkNotificationsRead marks the user's listed notifications as read
+func (s *Service) MarkNotificationsRead(ctx context.Context, userID string, notificationIDs []string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`UPDATE thunderdome.notification SET read_date = NOW()
+		WHERE user_id = $1 AND id = ANY($2) AND read_date IS NULL`,
+		userID, notificationIDs,
+	); err != nil {
+		return fmt.Errorf("mark notifications read error: %w", err)
+	}
+
+	return nil
+}
+
+// MarkNotificationsUnread marks the user's listed notifications as unread
+func (s *Service) MarkNotificationsUnread(ctx context.Context, userID string, notificationIDs []string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`UPDATE thunderdome.notification SET read_date = NULL WHERE user_id = $1 AND id = ANY($2)`,
+		userID, notificationIDs,
+	); err != nil {
+		return fmt.Errorf("mark notifications unread error: %w", err)
+	}
+
+	return nil
+}
+
+// DismissNotifications stops listing the user's listed notifications, leaving what they're about as it is
+func (s *Service) DismissNotifications(ctx context.Context, userID string, notificationIDs []string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`UPDATE thunderdome.notification SET dismissed_date = NOW()
+		WHERE user_id = $1 AND id = ANY($2) AND dismissed_date IS NULL`,
+		userID, notificationIDs,
+	); err != nil {
+		return fmt.Errorf("dismiss notifications error: %w", err)
+	}
+
+	return nil
+}
+
+// NotifyAddedToTeam tells a user that they are now on an organization or department team.
+// Being added to any other team is not notified.
+func (s *Service) NotifyAddedToTeam(ctx context.Context, teamID string, userID string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`INSERT INTO thunderdome.notification (user_id, type, reference_id, data)
+		SELECT tu.user_id, $3::text, t.id, jsonb_strip_nulls(jsonb_build_object(
+			'name', t.name,
+			'organizationId', COALESCE(t.organization_id, d.organization_id),
+			'departmentId', t.department_id))
+		FROM thunderdome.team_user tu
+		JOIN thunderdome.team t ON t.id = tu.team_id
+		LEFT JOIN thunderdome.organization_department d ON d.id = t.department_id
+		WHERE tu.team_id = $1 AND tu.user_id = $2 AND COALESCE(t.organization_id, d.organization_id) IS NOT NULL
+		-- being added again, after being removed, is news again
+		ON CONFLICT (user_id, type, reference_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
+			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL`,
+		teamID, userID, thunderdome.NotificationTypeTeamAdded,
+	); err != nil {
+		return fmt.Errorf("notify added to team error: %w", err)
+	}
+
+	return nil
+}

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { validateUserIsAdmin } from '../../validationUtils';
+  import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
   import { user } from '../../stores';
   import { AppConfig, appRoutes } from '../../config';
   import LL, { locale, setLocale } from '../../i18n/i18n-svelte';
@@ -9,12 +9,15 @@
   import NavUserMenu from './NavUserMenu.svelte';
   import { ArrowRight, Menu, X } from '@lucide/svelte';
   import LocaleMenu from './LocaleMenu.svelte';
+  import NotificationBell from '../notification/NotificationBell.svelte';
+  import NotificationModal from '../notification/NotificationModal.svelte';
   import DomeLogo from '../logos/DomeLogo.svelte';
   import DomeLogoLight from '../logos/DomeLogoLight.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
   import type { SessionUser } from '../../types/user';
+  import type { NotificationAction, UserNotification } from '../../types/userNotification';
 
   interface Props {
     xfetch: ApiClient;
@@ -45,6 +48,14 @@
     'block px-4 py-3 text-gray-700 dark:text-gray-300 font-medium hover:text-indigo-600 dark:hover:text-yellow-thunder hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-all duration-300';
 
   let showMobileMenu = $state(false);
+
+  let userNotifications: UserNotification[] = $state([]);
+  let showNotifications = $state(false);
+  let notificationBell: NotificationBell | undefined = $state();
+
+  function updateNotifications(action: NotificationAction, ids: string[]) {
+    notificationBell?.update(action, ids).catch(() => notifications.danger($LL.userNotificationsUpdateError()));
+  }
 
   function toggleMobileMenu(e?: Event) {
     !!e && e.preventDefault();
@@ -190,6 +201,17 @@
 
         {#if $user.id}
           <!-- Authenticated User Controls -->
+          {#if validateUserIsRegistered($user)}
+            {#key $user.id}
+              <NotificationBell
+                bind:this={notificationBell}
+                {xfetch}
+                {currentPage}
+                bind:items={userNotifications}
+                onOpen={() => (showNotifications = true)}
+              />
+            {/key}
+          {/if}
           <NavUserMenu {xfetch} {notifications} {router} {currentPage} />
         {/if}
 
@@ -336,3 +358,12 @@
     </div>
   </nav>
 </header>
+
+<!-- outside the header, whose backdrop blur would otherwise confine the dialog to it -->
+{#if showNotifications && $user.id}
+  <NotificationModal
+    items={userNotifications}
+    onUpdate={updateNotifications}
+    closeModal={() => (showNotifications = false)}
+  />
+{/if}
