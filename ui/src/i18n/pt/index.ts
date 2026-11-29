@@ -183,6 +183,7 @@ const pt: Translation = {
   magicLinkSendError: 'Erro ao tentar enviar o link de acesso',
   magicLinkConfirmText: 'Use o botão abaixo para concluir o acesso.',
   magicLinkInvalid: 'Este link de acesso é inválido ou expirou. Solicite um novo.',
+  registerJoinDepartment: 'para entrar no seu departamento',
   registerCheckEmail:
     'Verifique o seu e-mail. Enviámos um link para {email}, abra-o para ativar a sua conta. Se expirar, solicite um novo na página de acesso.',
   getAlertsError: 'Erro ao obter alertas',

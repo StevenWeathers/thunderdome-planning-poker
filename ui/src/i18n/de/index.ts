@@ -183,6 +183,7 @@ const de: Translation = {
   magicLinkSendError: 'Fehler beim Senden des Anmeldelinks',
   magicLinkConfirmText: 'Schließe die Anmeldung mit der Schaltfläche unten ab.',
   magicLinkInvalid: 'Dieser Anmeldelink ist ungültig oder abgelaufen. Fordere einen neuen an.',
+  registerJoinDepartment: 'um Ihrer Abteilung beizutreten',
   registerCheckEmail:
     'Prüfe deine E-Mails. Wir haben einen Link an {email} gesendet, öffne ihn, um dein Konto zu aktivieren. Falls er abläuft, fordere auf der Anmeldeseite einen neuen an.',
   getAlertsError: 'Fehler beim Abrufen der Benachrichtigungen',

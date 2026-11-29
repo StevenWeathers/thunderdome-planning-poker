@@ -754,6 +754,10 @@ type RootTranslation = {
 	 */
 	magicLinkInvalid: string
 	/**
+	 * t​o​ ​j​o​i​n​ ​y​o​u​r​ ​D​e​p​a​r​t​m​e​n​t
+	 */
+	registerJoinDepartment: string
+	/**
 	 * C​h​e​c​k​ ​y​o​u​r​ ​e​m​a​i​l​.​ ​W​e​ ​s​e​n​t​ ​a​ ​l​i​n​k​ ​t​o​ ​{​e​m​a​i​l​}​,​ ​o​p​e​n​ ​i​t​ ​t​o​ ​a​c​t​i​v​a​t​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t​.​ ​I​f​ ​i​t​ ​e​x​p​i​r​e​s​,​ ​r​e​q​u​e​s​t​ ​a​ ​n​e​w​ ​o​n​e​ ​f​r​o​m​ ​t​h​e​ ​l​o​g​i​n​ ​p​a​g​e​.
 	 * @param {unknown} email
 	 */
@@ -4629,6 +4633,10 @@ export type TranslationFunctions = {
 	 * This login link is invalid or has expired. Request a new one.
 	 */
 	magicLinkInvalid: () => LocalizedString
+	/**
+	 * to join your Department
+	 */
+	registerJoinDepartment: () => LocalizedString
 	/**
 	 * Check your email. We sent a link to {email}, open it to activate your account. If it expires, request a new one from the login page.
 	 */

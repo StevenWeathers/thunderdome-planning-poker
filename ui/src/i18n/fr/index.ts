@@ -184,6 +184,7 @@ const fr: Translation = {
   magicLinkSendError: 'Erreur lors de l’envoi du lien de connexion',
   magicLinkConfirmText: 'Utilisez le bouton ci-dessous pour terminer la connexion.',
   magicLinkInvalid: 'Ce lien de connexion est invalide ou a expiré. Demandez-en un nouveau.',
+  registerJoinDepartment: 'pour rejoindre votre département',
   registerCheckEmail:
     'Consultez vos e-mails. Nous avons envoyé un lien à {email}, ouvrez-le pour activer votre compte. S’il expire, demandez-en un nouveau depuis la page de connexion.',
   getAlertsError: 'Erreur lors de la récupération des alertes',

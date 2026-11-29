@@ -3132,6 +3132,47 @@ const docTemplate = `{
                 }
             }
         },
+        "/auth/invite/department/{inviteId}": {
+            "get": {
+                "description": "Get a department user invite details",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Get Department Invite",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the invite ID",
+                        "name": "inviteId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.DepartmentUserInvite"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "/auth/invite/organization/{inviteId}": {
             "get": {
                 "description": "Get a organization user invite details",

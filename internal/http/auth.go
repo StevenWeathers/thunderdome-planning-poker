@@ -919,3 +919,33 @@ func (s *Service) handleGetOrganizationInviteByID() http.HandlerFunc {
 		s.Success(w, r, http.StatusOK, invite, nil)
 	}
 }
+
+// handleGetDepartmentInviteByID gets a department user invite details
+//
+//	@Summary		Get Department Invite
+//	@Description	Get a department user invite details
+//	@Tags			auth
+//	@Produce		json
+//	@Param			inviteId	path	string	true	"the invite ID"
+//	@Success		200			object	standardJsonResponse{data=thunderdome.DepartmentUserInvite}
+//	@Router			/auth/invite/department/{inviteId} [get]
+func (s *Service) handleGetDepartmentInviteByID() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+		inviteID := r.PathValue("inviteId")
+		ivdErr := validate.Var(inviteID, "required,uuid")
+		if ivdErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, ivdErr.Error()))
+			return
+		}
+
+		invite, err := s.OrganizationDataSvc.DepartmentUserGetInviteByID(ctx, inviteID)
+		if err != nil {
+			s.Logger.Ctx(ctx).Error("handleGetDepartmentInviteByID error", zap.Error(err), zap.String("invite_id", inviteID))
+			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, invite, nil)
+	}
+}

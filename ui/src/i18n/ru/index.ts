@@ -183,6 +183,7 @@ const ru: Translation = {
   magicLinkSendError: 'Не удалось отправить ссылку для входа',
   magicLinkConfirmText: 'Нажмите кнопку ниже, чтобы завершить вход.',
   magicLinkInvalid: 'Ссылка для входа недействительна или устарела. Запросите новую.',
+  registerJoinDepartment: 'чтобы присоединиться к вашему отделу',
   registerCheckEmail:
     'Проверьте почту. Мы отправили ссылку на {email}, откройте её, чтобы активировать учётную запись. Если она устареет, запросите новую на странице входа.',
   getAlertsError: 'Error getting alerts',
