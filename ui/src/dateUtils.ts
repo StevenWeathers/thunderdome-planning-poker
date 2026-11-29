@@ -103,3 +103,17 @@ export const timeUnitsBetween = function (startDate, endDate): TimeBetweenUnits 
     },
   );
 };
+
+// formatAge says how long ago the timestamp was in the locale's words, such as "1h ago" or "2 days ago"
+export const formatAge = function (timestamp: string, locale: string, now: number = Date.now()): string {
+  // a browser clock behind the server's would otherwise put it in the future
+  const minutes = Math.max(0, Math.floor((now - new Date(timestamp).getTime()) / 60000));
+  const format = (value: number, unit: Intl.RelativeTimeFormatUnit, style: Intl.RelativeTimeFormatStyle) =>
+    new Intl.RelativeTimeFormat(locale, { style }).format(-value, unit);
+
+  if (minutes < 1) return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(0, 'second');
+  if (minutes < 60) return format(minutes, 'minute', 'narrow');
+  if (minutes < 24 * 60) return format(Math.floor(minutes / 60), 'hour', 'narrow');
+
+  return format(Math.floor(minutes / (24 * 60)), 'day', 'long');
+};

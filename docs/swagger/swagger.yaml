@@ -479,7 +479,7 @@ definitions:
     - passcode
     - secret
     type: object
-  http.notificationsReadRequestBody:
+  http.notificationIDsRequestBody:
     properties:
       ids:
         items:
@@ -16212,21 +16212,24 @@ paths:
       summary: Get User Notifications
       tags:
       - user
-  /users/{userId}/notifications/{notificationId}:
-    delete:
-      description: Stops listing the notification. What it's about, such as a pending
-        invite, is left as it is.
+  /users/{userId}/notifications/dismiss:
+    put:
+      consumes:
+      - application/json
+      description: Stops listing the notifications. What they're about, such as a
+        pending invite, is left as it is.
       parameters:
       - description: the user ID
         in: path
         name: userId
         required: true
         type: string
-      - description: the notification ID
-        in: path
-        name: notificationId
+      - description: the notification IDs
+        in: body
+        name: notifications
         required: true
-        type: string
+        schema:
+          $ref: '#/definitions/http.notificationIDsRequestBody'
       produces:
       - application/json
       responses:
@@ -16244,7 +16247,7 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Dismiss User Notification
+      summary: Dismiss User Notifications
       tags:
       - user
   /users/{userId}/notifications/read:
@@ -16263,7 +16266,7 @@ paths:
         name: notifications
         required: true
         schema:
-          $ref: '#/definitions/http.notificationsReadRequestBody'
+          $ref: '#/definitions/http.notificationIDsRequestBody'
       produces:
       - application/json
       responses:
@@ -16282,6 +16285,43 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Mark User Notifications Read
+      tags:
+      - user
+  /users/{userId}/notifications/unread:
+    put:
+      consumes:
+      - application/json
+      description: Marks the listed notifications as unread
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the notification IDs
+        in: body
+        name: notifications
+        required: true
+        schema:
+          $ref: '#/definitions/http.notificationIDsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Mark User Notifications Unread
       tags:
       - user
   /users/{userId}/organizations:

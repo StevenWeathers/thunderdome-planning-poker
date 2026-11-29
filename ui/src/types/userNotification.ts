@@ -8,6 +8,8 @@ export type UserNotification = {
   expireDate: string;
 };
 
+export type NotificationAction = 'read' | 'unread' | 'dismiss';
+
 export type UserInvite = {
   inviteId: string;
   inviteType: string;

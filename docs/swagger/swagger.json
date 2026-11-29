@@ -21328,9 +21328,9 @@
                 ]
             }
         },
-        "/users/{userId}/notifications/read": {
+        "/users/{userId}/notifications/dismiss": {
             "put": {
-                "description": "Marks the listed notifications as read",
+                "description": "Stops listing the notifications. What they're about, such as a pending invite, is left as it is.",
                 "consumes": [
                     "application/json"
                 ],
@@ -21340,7 +21340,7 @@
                 "tags": [
                     "user"
                 ],
-                "summary": "Mark User Notifications Read",
+                "summary": "Dismiss User Notifications",
                 "parameters": [
                     {
                         "type": "string",
@@ -21355,7 +21355,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/http.notificationsReadRequestBody"
+                            "$ref": "#/definitions/http.notificationIDsRequestBody"
                         }
                     }
                 ],
@@ -21386,16 +21386,19 @@
                 ]
             }
         },
-        "/users/{userId}/notifications/{notificationId}": {
-            "delete": {
-                "description": "Stops listing the notification. What it's about, such as a pending invite, is left as it is.",
+        "/users/{userId}/notifications/read": {
+            "put": {
+                "description": "Marks the listed notifications as read",
+                "consumes": [
+                    "application/json"
+                ],
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "user"
                 ],
-                "summary": "Dismiss User Notification",
+                "summary": "Mark User Notifications Read",
                 "parameters": [
                     {
                         "type": "string",
@@ -21405,11 +21408,71 @@
                         "required": true
                     },
                     {
+                        "description": "the notification IDs",
+                        "name": "notifications",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.notificationIDsRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/users/{userId}/notifications/unread": {
+            "put": {
+                "description": "Marks the listed notifications as unread",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Mark User Notifications Unread",
+                "parameters": [
+                    {
                         "type": "string",
-                        "description": "the notification ID",
-                        "name": "notificationId",
+                        "description": "the user ID",
+                        "name": "userId",
                         "in": "path",
                         "required": true
+                    },
+                    {
+                        "description": "the notification IDs",
+                        "name": "notifications",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.notificationIDsRequestBody"
+                        }
                     }
                 ],
                 "responses": {
@@ -23671,7 +23734,7 @@
                 }
             }
         },
-        "http.notificationsReadRequestBody": {
+        "http.notificationIDsRequestBody": {
             "type": "object",
             "required": [
                 "ids"

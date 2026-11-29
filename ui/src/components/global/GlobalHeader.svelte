@@ -17,7 +17,7 @@
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
   import type { SessionUser } from '../../types/user';
-  import type { UserNotification } from '../../types/userNotification';
+  import type { NotificationAction, UserNotification } from '../../types/userNotification';
 
   interface Props {
     xfetch: ApiClient;
@@ -50,17 +50,11 @@
   let showMobileMenu = $state(false);
 
   let userNotifications: UserNotification[] = $state([]);
-  let newNotificationIds: string[] = $state([]);
   let showNotifications = $state(false);
   let notificationBell: NotificationBell | undefined = $state();
 
-  function openNotifications(newIds: string[]) {
-    newNotificationIds = newIds;
-    showNotifications = true;
-  }
-
-  function dismissNotification(id: string) {
-    notificationBell?.dismiss(id).catch(() => notifications.danger($LL.userNotificationDismissError()));
+  function updateNotifications(action: NotificationAction, ids: string[]) {
+    notificationBell?.update(action, ids).catch(() => notifications.danger($LL.userNotificationsUpdateError()));
   }
 
   function toggleMobileMenu(e?: Event) {
@@ -214,7 +208,7 @@
                 {xfetch}
                 {currentPage}
                 bind:items={userNotifications}
-                onOpen={openNotifications}
+                onOpen={() => (showNotifications = true)}
               />
             {/key}
           {/if}
@@ -369,8 +363,7 @@
 {#if showNotifications && $user.id}
   <NotificationModal
     items={userNotifications}
-    newIds={newNotificationIds}
-    onDismiss={dismissNotification}
+    onUpdate={updateNotifications}
     closeModal={() => (showNotifications = false)}
   />
 {/if}

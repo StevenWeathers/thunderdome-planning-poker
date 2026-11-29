@@ -35,8 +35,9 @@ type notificationStub struct {
 	NotificationDataSvc
 	includeInvites  bool
 	includeProjects bool
-	read            []string
-	dismissed       []string
+	action          string
+	userID          string
+	ids             []string
 }
 
 func (s *notificationStub) GetUserNotifications(
@@ -46,44 +47,19 @@ func (s *notificationStub) GetUserNotifications(
 	return []*thunderdome.Notification{}, nil
 }
 
-func (s *notificationStub) MarkNotificationsRead(_ context.Context, _ string, ids []string) error {
-	s.read = ids
+func (s *notificationStub) MarkNotificationsRead(_ context.Context, userID string, ids []string) error {
+	s.action, s.userID, s.ids = "read", userID, ids
 	return nil
 }
 
-func (s *notificationStub) DismissNotification(_ context.Context, userID string, id string) error {
-	s.dismissed = []string{userID, id}
+func (s *notificationStub) MarkNotificationsUnread(_ context.Context, userID string, ids []string) error {
+	s.action, s.userID, s.ids = "unread", userID, ids
 	return nil
 }
 
-func TestHandleDismissUserNotification(t *testing.T) {
-	validate = validator.New()
-
-	tests := []struct {
-		name      string
-		id        string
-		code      int
-		dismissed []string
-	}{
-		{"dismisses the user's notification", notificationInviteID, http.StatusOK,
-			[]string{notificationUserID, notificationInviteID}},
-		{"invalid id", "nope", http.StatusBadRequest, nil},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			stub := &notificationStub{}
-			s := &Service{Config: &Config{}, NotificationDataSvc: stub}
-			req := notificationRequest(http.MethodDelete, "")
-			req.SetPathValue("notificationId", tt.id)
-			rec := httptest.NewRecorder()
-
-			s.handleDismissUserNotification()(rec, req)
-
-			assert.Equal(t, tt.code, rec.Code)
-			assert.Equal(t, tt.dismissed, stub.dismissed)
-		})
-	}
+func (s *notificationStub) DismissNotifications(_ context.Context, userID string, ids []string) error {
+	s.action, s.userID, s.ids = "dismiss", userID, ids
+	return nil
 }
 
 type inviteTeamStub struct {
@@ -144,32 +120,43 @@ func TestHandleGetUserNotifications(t *testing.T) {
 	}
 }
 
-func TestHandleMarkUserNotificationsRead(t *testing.T) {
+func TestHandleUpdateUserNotifications(t *testing.T) {
 	validate = validator.New()
 
+	handlers := map[string]func(*Service) http.HandlerFunc{
+		"read":    (*Service).handleMarkUserNotificationsRead,
+		"unread":  (*Service).handleMarkUserNotificationsUnread,
+		"dismiss": (*Service).handleDismissUserNotifications,
+	}
 	tests := []struct {
 		name string
 		body string
 		code int
-		read []string
+		ids  []string
 	}{
-		{"marks the ids", `{"ids":["` + notificationInviteID + `"]}`, http.StatusOK, []string{notificationInviteID}},
+		{"applies to the ids", `{"ids":["` + notificationInviteID + `"]}`, http.StatusOK, []string{notificationInviteID}},
 		{"no ids", `{"ids":[]}`, http.StatusBadRequest, nil},
 		{"invalid id", `{"ids":["nope"]}`, http.StatusBadRequest, nil},
 		{"invalid body", `nope`, http.StatusBadRequest, nil},
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			stub := &notificationStub{}
-			s := &Service{Config: &Config{}, NotificationDataSvc: stub}
-			rec := httptest.NewRecorder()
+	for action, handler := range handlers {
+		for _, tt := range tests {
+			t.Run(action+" "+tt.name, func(t *testing.T) {
+				stub := &notificationStub{}
+				s := &Service{Config: &Config{}, NotificationDataSvc: stub}
+				rec := httptest.NewRecorder()
 
-			s.handleMarkUserNotificationsRead()(rec, notificationRequest(http.MethodPut, tt.body))
+				handler(s)(rec, notificationRequest(http.MethodPut, tt.body))
 
-			assert.Equal(t, tt.code, rec.Code)
-			assert.Equal(t, tt.read, stub.read)
-		})
+				assert.Equal(t, tt.code, rec.Code)
+				assert.Equal(t, tt.ids, stub.ids)
+				if tt.code == http.StatusOK {
+					assert.Equal(t, action, stub.action)
+					assert.Equal(t, notificationUserID, stub.userID)
+				}
+			})
+		}
 	}
 }
 

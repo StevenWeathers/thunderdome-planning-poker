@@ -96,18 +96,23 @@ func TestInviteNotifications(t *testing.T) {
 
 	var dismissedID string
 
-	t.Run("only the owner can mark read or dismiss", func(t *testing.T) {
+	t.Run("only the owner can mark read or unread, or dismiss", func(t *testing.T) {
 		id := byType()[thunderdome.NotificationTypeProjectInvite].ID
 
 		require.NoError(t, svc.MarkNotificationsRead(ctx, otherID, []string{id}))
-		require.NoError(t, svc.DismissNotification(ctx, otherID, id))
+		require.NoError(t, svc.DismissNotifications(ctx, otherID, []string{id}))
 		require.NotNil(t, byType()[thunderdome.NotificationTypeProjectInvite])
 		assert.False(t, byType()[thunderdome.NotificationTypeProjectInvite].Read)
 
 		require.NoError(t, svc.MarkNotificationsRead(ctx, userID, []string{id}))
 		assert.True(t, byType()[thunderdome.NotificationTypeProjectInvite].Read)
 
-		require.NoError(t, svc.DismissNotification(ctx, userID, id))
+		require.NoError(t, svc.MarkNotificationsUnread(ctx, otherID, []string{id}))
+		assert.True(t, byType()[thunderdome.NotificationTypeProjectInvite].Read)
+		require.NoError(t, svc.MarkNotificationsUnread(ctx, userID, []string{id}))
+		assert.False(t, byType()[thunderdome.NotificationTypeProjectInvite].Read)
+
+		require.NoError(t, svc.DismissNotifications(ctx, userID, []string{id}))
 		dismissedID = id
 		assert.Nil(t, byType()[thunderdome.NotificationTypeProjectInvite])
 	})

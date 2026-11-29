@@ -43,8 +43,9 @@ function setup(items: unknown[], rank = 'REGISTERED') {
 }
 
 describe('header notifications', () => {
-  it('shows a dot until the pending invites have been seen', async () => {
-    const { xfetch } = setup([invite]);
+  it('stays unread when only looked at', async () => {
+    const twoDaysAgo = new Date(Date.now() - 49 * 60 * 60 * 1000).toISOString();
+    const { xfetch } = setup([{ ...invite, createdDate: twoDaysAgo }]);
 
     // styles aren't loaded here, so the empty dot has no size
     await expect.element(page.getByTestId('user-notifications-dot')).toBeInTheDocument();
@@ -52,11 +53,58 @@ describe('header notifications', () => {
 
     const dialog = page.getByRole('dialog', { name: 'Notifications' });
     await expect.element(dialog.getByText('You have been invited to join a team')).toBeVisible();
-    await expect.element(dialog.getByText('New', { exact: true })).toBeVisible();
+    await expect.element(dialog.getByText('Unread', { exact: true })).toBeVisible();
+    await expect.element(dialog.getByText('2 days ago')).toBeVisible();
     await expect.element(dialog.getByRole('link', { name: /Apollo/ })).toHaveAttribute('href', '/invite/team/i1');
+    await expect.element(page.getByTestId('user-notifications-dot')).toBeInTheDocument();
+    expect(xfetch).not.toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ method: 'PUT' }));
+  });
 
-    expect(page.getByTestId('user-notifications-dot').query()).toBeNull();
+  it('marks the selected notifications read and unread', async () => {
+    const other = { ...invite, id: 'n2', referenceId: 'i2', data: { name: 'Gemini', role: 'MEMBER' }, read: true };
+    const { xfetch, state } = setup([invite, other]);
+    await expect.element(page.getByTestId('user-notifications-dot')).toBeInTheDocument();
+    await page.getByTestId('user-notifications').click();
+
+    const markRead = page.getByRole('button', { name: 'Mark read' });
+    const markUnread = page.getByRole('button', { name: 'Mark unread' });
+    await expect.element(markRead).toBeDisabled();
+    await expect.element(markUnread).toBeDisabled();
+
+    await page.getByRole('checkbox', { name: 'Select: Apollo' }).click();
+    await expect.element(page.getByRole('checkbox', { name: 'Select all' })).toBePartiallyChecked();
+    await expect.element(markUnread).toBeDisabled();
+
+    state.items = [{ ...invite, read: true }, other];
+    await markRead.click();
+
     expect(xfetch).toHaveBeenCalledWith('/api/users/u1/notifications/read', { method: 'PUT', body: { ids: ['n1'] } });
+    await expect.element(page.getByRole('checkbox', { name: 'Select all' })).toHaveFocus();
+    expect(page.getByTestId('user-notifications-dot').query()).toBeNull();
+    await expect.element(page.getByRole('checkbox', { name: 'Select: Apollo' })).not.toBeChecked();
+
+    state.items = [invite, { ...other, read: false }];
+    await page.getByRole('checkbox', { name: 'Select all' }).click();
+    await markUnread.click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/users/u1/notifications/unread', {
+      method: 'PUT',
+      body: { ids: ['n1', 'n2'] },
+    });
+    await expect.element(page.getByTestId('user-notifications-dot')).toBeInTheDocument();
+  });
+
+  it('marks a notification read when it is opened', async () => {
+    const { xfetch } = setup([invite]);
+    await expect.element(page.getByTestId('user-notifications-dot')).toBeInTheDocument();
+    await page.getByTestId('user-notifications').click();
+
+    // keeps the test page from navigating
+    document.addEventListener('click', e => e.preventDefault(), { capture: true, once: true });
+    await page.getByRole('link', { name: /Apollo/ }).click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/users/u1/notifications/read', { method: 'PUT', body: { ids: ['n1'] } });
+    expect(page.getByRole('dialog').query()).toBeNull();
   });
 
   it('checks again once an invite is answered', async () => {
@@ -81,7 +129,10 @@ describe('header notifications', () => {
 
     expect(page.getByRole('link', { name: /Apollo/ }).query()).toBeNull();
     await expect.element(page.getByRole('button', { name: 'Dismiss: Gemini' })).toHaveFocus();
-    expect(xfetch).toHaveBeenCalledWith('/api/users/u1/notifications/n1', { method: 'DELETE' });
+    expect(xfetch).toHaveBeenCalledWith('/api/users/u1/notifications/dismiss', {
+      method: 'PUT',
+      body: { ids: ['n1'] },
+    });
 
     // a check that still includes it doesn't bring it back
     userNotificationsChanged.update(n => n + 1);
@@ -90,6 +141,22 @@ describe('header notifications', () => {
 
     await page.getByRole('button', { name: 'Dismiss: Gemini' }).click();
     await expect.element(page.getByText("You're all caught up.")).toBeVisible();
+  });
+
+  it('dismisses all selected notifications', async () => {
+    const other = { ...invite, id: 'n2', referenceId: 'i2', data: { name: 'Gemini', role: 'MEMBER' } };
+    const { xfetch } = setup([invite, other]);
+    await expect.element(page.getByTestId('user-notifications-dot')).toBeInTheDocument();
+    await page.getByTestId('user-notifications').click();
+
+    await page.getByRole('checkbox', { name: 'Select all' }).click();
+    await page.getByRole('button', { name: 'Dismiss', exact: true }).click();
+
+    await expect.element(page.getByText("You're all caught up.")).toBeVisible();
+    expect(xfetch).toHaveBeenCalledWith('/api/users/u1/notifications/dismiss', {
+      method: 'PUT',
+      body: { ids: ['n1', 'n2'] },
+    });
   });
 
   it('ignores notification types it does not know', async () => {

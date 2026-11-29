@@ -14,7 +14,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-type notificationsReadRequestBody struct {
+type notificationIDsRequestBody struct {
 	IDs []string `json:"ids" validate:"required,min=1,max=100,dive,uuid"`
 }
 
@@ -57,21 +57,10 @@ func (s *Service) handleGetUserNotifications() http.HandlerFunc {
 	}
 }
 
-// handleMarkUserNotificationsRead marks the user's notifications as read
-//
-//	@Summary		Mark User Notifications Read
-//	@Description	Marks the listed notifications as read
-//	@Tags			user
-//	@Accept			json
-//	@Produce		json
-//	@Param			userId			path		string							true	"the user ID"
-//	@Param			notifications	body		notificationsReadRequestBody	true	"the notification IDs"
-//	@Success		200				{object}	standardJsonResponse{}
-//	@Failure		400				{object}	standardJsonResponse{}
-//	@Failure		500				{object}	standardJsonResponse{}
-//	@Security		ApiKeyAuth
-//	@Router			/users/{userId}/notifications/read [put]
-func (s *Service) handleMarkUserNotificationsRead() http.HandlerFunc {
+// updateUserNotifications applies a change to the user's notifications listed in the request body
+func (s *Service) updateUserNotifications(
+	name string, update func(ctx context.Context, userID string, notificationIDs []string) error,
+) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		ids, ok := s.pathIDs(w, r, "userId")
@@ -80,7 +69,7 @@ func (s *Service) handleMarkUserNotificationsRead() http.HandlerFunc {
 		}
 		userID := ids[0]
 
-		var body notificationsReadRequestBody
+		var body notificationIDsRequestBody
 		data, err := io.ReadAll(r.Body)
 		if err == nil {
 			err = json.Unmarshal(data, &body)
@@ -93,9 +82,8 @@ func (s *Service) handleMarkUserNotificationsRead() http.HandlerFunc {
 			return
 		}
 
-		if err := s.NotificationDataSvc.MarkNotificationsRead(ctx, userID, body.IDs); err != nil {
-			s.Logger.Ctx(ctx).Error("handleMarkUserNotificationsRead error", zap.Error(err),
-				zap.String("entity_user_id", userID))
+		if err := update(ctx, userID, body.IDs); err != nil {
+			s.Logger.Ctx(ctx).Error(name+" error", zap.Error(err), zap.String("entity_user_id", userID))
 			s.Failure(w, r, http.StatusInternalServerError, err)
 			return
 		}
@@ -104,37 +92,64 @@ func (s *Service) handleMarkUserNotificationsRead() http.HandlerFunc {
 	}
 }
 
-// handleDismissUserNotification stops listing one of the user's notifications
+// handleMarkUserNotificationsRead marks the user's notifications as read
 //
-//	@Summary		Dismiss User Notification
-//	@Description	Stops listing the notification. What it's about, such as a pending invite, is left as it is.
+//	@Summary		Mark User Notifications Read
+//	@Description	Marks the listed notifications as read
 //	@Tags			user
+//	@Accept			json
 //	@Produce		json
-//	@Param			userId			path		string	true	"the user ID"
-//	@Param			notificationId	path		string	true	"the notification ID"
+//	@Param			userId			path		string						true	"the user ID"
+//	@Param			notifications	body		notificationIDsRequestBody	true	"the notification IDs"
 //	@Success		200				{object}	standardJsonResponse{}
 //	@Failure		400				{object}	standardJsonResponse{}
 //	@Failure		500				{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
-//	@Router			/users/{userId}/notifications/{notificationId} [delete]
-func (s *Service) handleDismissUserNotification() http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		ctx := r.Context()
-		ids, ok := s.pathIDs(w, r, "userId", "notificationId")
-		if !ok {
-			return
-		}
-		userID, notificationID := ids[0], ids[1]
+//	@Router			/users/{userId}/notifications/read [put]
+func (s *Service) handleMarkUserNotificationsRead() http.HandlerFunc {
+	return s.updateUserNotifications("handleMarkUserNotificationsRead", func(ctx context.Context, userID string, ids []string) error {
+		return s.NotificationDataSvc.MarkNotificationsRead(ctx, userID, ids)
+	})
+}
 
-		if err := s.NotificationDataSvc.DismissNotification(ctx, userID, notificationID); err != nil {
-			s.Logger.Ctx(ctx).Error("handleDismissUserNotification error", zap.Error(err),
-				zap.String("entity_user_id", userID), zap.String("notification_id", notificationID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
-			return
-		}
+// handleMarkUserNotificationsUnread marks the user's notifications as unread
+//
+//	@Summary		Mark User Notifications Unread
+//	@Description	Marks the listed notifications as unread
+//	@Tags			user
+//	@Accept			json
+//	@Produce		json
+//	@Param			userId			path		string						true	"the user ID"
+//	@Param			notifications	body		notificationIDsRequestBody	true	"the notification IDs"
+//	@Success		200				{object}	standardJsonResponse{}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/users/{userId}/notifications/unread [put]
+func (s *Service) handleMarkUserNotificationsUnread() http.HandlerFunc {
+	return s.updateUserNotifications("handleMarkUserNotificationsUnread", func(ctx context.Context, userID string, ids []string) error {
+		return s.NotificationDataSvc.MarkNotificationsUnread(ctx, userID, ids)
+	})
+}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
-	}
+// handleDismissUserNotifications stops listing the user's notifications
+//
+//	@Summary		Dismiss User Notifications
+//	@Description	Stops listing the notifications. What they're about, such as a pending invite, is left as it is.
+//	@Tags			user
+//	@Accept			json
+//	@Produce		json
+//	@Param			userId			path		string						true	"the user ID"
+//	@Param			notifications	body		notificationIDsRequestBody	true	"the notification IDs"
+//	@Success		200				{object}	standardJsonResponse{}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/users/{userId}/notifications/dismiss [put]
+func (s *Service) handleDismissUserNotifications() http.HandlerFunc {
+	return s.updateUserNotifications("handleDismissUserNotifications", func(ctx context.Context, userID string, ids []string) error {
+		return s.NotificationDataSvc.DismissNotifications(ctx, userID, ids)
+	})
 }
 
 // getUserInvite gets a pending invite of the given type along with the email it was sent to

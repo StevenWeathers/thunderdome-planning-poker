@@ -95,14 +95,26 @@ func (s *Service) MarkNotificationsRead(ctx context.Context, userID string, noti
 	return nil
 }
 
-// DismissNotification stops listing one of the user's notifications, leaving what it's about as it is
-func (s *Service) DismissNotification(ctx context.Context, userID string, notificationID string) error {
+// MarkNotificationsUnread marks the user's listed notifications as unread
+func (s *Service) MarkNotificationsUnread(ctx context.Context, userID string, notificationIDs []string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`UPDATE thunderdome.notification SET read_date = NULL WHERE user_id = $1 AND id = ANY($2)`,
+		userID, notificationIDs,
+	); err != nil {
+		return fmt.Errorf("mark notifications unread error: %w", err)
+	}
+
+	return nil
+}
+
+// DismissNotifications stops listing the user's listed notifications, leaving what they're about as it is
+func (s *Service) DismissNotifications(ctx context.Context, userID string, notificationIDs []string) error {
 	if _, err := s.DB.ExecContext(ctx,
 		`UPDATE thunderdome.notification SET dismissed_date = NOW()
-		WHERE user_id = $1 AND id = $2 AND dismissed_date IS NULL`,
-		userID, notificationID,
+		WHERE user_id = $1 AND id = ANY($2) AND dismissed_date IS NULL`,
+		userID, notificationIDs,
 	); err != nil {
-		return fmt.Errorf("dismiss notification error: %w", err)
+		return fmt.Errorf("dismiss notifications error: %w", err)
 	}
 
 	return nil

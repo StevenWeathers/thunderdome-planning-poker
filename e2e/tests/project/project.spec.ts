@@ -289,8 +289,15 @@ test.describe("Project pages", { tag: ["@project"] }, () => {
     await expect(page.getByTestId("user-notifications-dot")).toBeVisible();
     await page.getByTestId("user-notifications").click();
     await expect(page.getByTestId("user-notification")).toContainText(`Invite ${run}`);
+    await page.getByRole("checkbox", { name: "Select all" }).check();
+    await page.getByRole("button", { name: "Mark read" }).click();
     await expect(page.getByTestId("user-notifications-dot")).toHaveCount(0);
+    await page.getByRole("checkbox", { name: "Select all" }).check();
+    await page.getByRole("button", { name: "Mark unread" }).click();
+    await expect(page.getByTestId("user-notifications-dot")).toBeVisible();
+    // opening it marks it read
     await page.getByTestId("user-notification").click();
+    await expect(page.getByTestId("user-notifications-dot")).toHaveCount(0);
 
     // dismissing only hides the notification, the invite can still be accepted
     await page.getByTestId("user-notifications").click();

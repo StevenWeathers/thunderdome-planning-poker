@@ -90,9 +90,12 @@ Forgot your password? Thunderdome can send a password reset link to your email.
 
 ## Notifications and Invites
 
-Registered users have a bell in the header. A dot on it means there is something new, and selecting it lists your
+Registered users have a bell in the header. A dot on it means something is unread, and selecting it lists your
 notifications, currently pending organization, department, team and project invites. Your account email has to be
 verified to see them, unless you sign in with LDAP or header authentication.
+
+A notification stays unread until you open it or mark it read. Select one or more to mark them read or unread, or to
+dismiss them.
 
 Selecting an invite, here, on the Dashboard or from the invite email, shows its details. You join only once you select
 **Accept Invite**. An invite stays listed until you accept or reject it, or it expires or is withdrawn. You can also

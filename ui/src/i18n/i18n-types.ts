@@ -2759,17 +2759,33 @@ type RootTranslation = {
 	 */
 	userNotificationsEmpty: string
 	/**
-	 * N​e​w
+	 * U​n​r​e​a​d
 	 */
-	userNotificationsNew: string
+	userNotificationUnread: string
+	/**
+	 * S​e​l​e​c​t
+	 */
+	userNotificationSelect: string
+	/**
+	 * S​e​l​e​c​t​ ​a​l​l
+	 */
+	userNotificationsSelectAll: string
+	/**
+	 * M​a​r​k​ ​r​e​a​d
+	 */
+	userNotificationsMarkRead: string
+	/**
+	 * M​a​r​k​ ​u​n​r​e​a​d
+	 */
+	userNotificationsMarkUnread: string
+	/**
+	 * E​r​r​o​r​ ​u​p​d​a​t​i​n​g​ ​n​o​t​i​f​i​c​a​t​i​o​n​s
+	 */
+	userNotificationsUpdateError: string
 	/**
 	 * D​i​s​m​i​s​s
 	 */
 	userNotificationDismiss: string
-	/**
-	 * E​r​r​o​r​ ​d​i​s​m​i​s​s​i​n​g​ ​n​o​t​i​f​i​c​a​t​i​o​n
-	 */
-	userNotificationDismissError: string
 	/**
 	 * Y​o​u​ ​h​a​v​e​ ​b​e​e​n​ ​i​n​v​i​t​e​d​ ​t​o​ ​j​o​i​n​ ​a​n​ ​o​r​g​a​n​i​z​a​t​i​o​n
 	 */
@@ -6901,17 +6917,33 @@ export type TranslationFunctions = {
 	 */
 	userNotificationsEmpty: () => LocalizedString
 	/**
-	 * New
+	 * Unread
 	 */
-	userNotificationsNew: () => LocalizedString
+	userNotificationUnread: () => LocalizedString
+	/**
+	 * Select
+	 */
+	userNotificationSelect: () => LocalizedString
+	/**
+	 * Select all
+	 */
+	userNotificationsSelectAll: () => LocalizedString
+	/**
+	 * Mark read
+	 */
+	userNotificationsMarkRead: () => LocalizedString
+	/**
+	 * Mark unread
+	 */
+	userNotificationsMarkUnread: () => LocalizedString
+	/**
+	 * Error updating notifications
+	 */
+	userNotificationsUpdateError: () => LocalizedString
 	/**
 	 * Dismiss
 	 */
 	userNotificationDismiss: () => LocalizedString
-	/**
-	 * Error dismissing notification
-	 */
-	userNotificationDismissError: () => LocalizedString
 	/**
 	 * You have been invited to join an organization
 	 */

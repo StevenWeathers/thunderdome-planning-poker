@@ -6,13 +6,13 @@
   import { notificationTypes } from './notificationTypes';
 
   import type { ApiClient } from '../../types/apiclient';
-  import type { UserNotification } from '../../types/userNotification';
+  import type { NotificationAction, UserNotification } from '../../types/userNotification';
 
   interface Props {
     xfetch: ApiClient;
     currentPage: string;
     items: UserNotification[];
-    onOpen: (newIds: string[]) => void;
+    onOpen: () => void;
   }
 
   let { xfetch, currentPage, items = $bindable(), onOpen }: Props = $props();
@@ -38,25 +38,21 @@
       .catch(() => {});
   }
 
-  function open() {
-    const newIds = items.filter(item => !item.read).map(item => item.id);
-    onOpen(newIds);
-
-    if (newIds.length === 0) return;
-    // a response still on its way would bring the dot back
+  // shows the change right away, then checks what the server ended up with
+  export function update(action: NotificationAction, ids: string[]): Promise<void> {
+    // a response still on its way would undo the change
     latestRequest++;
-    items = items.map(item => ({ ...item, read: true }));
-    xfetch(`/api/users/${$user.id}/notifications/read`, { method: 'PUT', body: { ids: newIds } }).catch(() => {});
-  }
+    if (action === 'dismiss') {
+      ids.forEach(id => dismissedIds.add(id));
+      items = items.filter(item => !ids.includes(item.id));
+    } else {
+      items = items.map(item => (ids.includes(item.id) ? { ...item, read: action === 'read' } : item));
+    }
 
-  export function dismiss(id: string): Promise<void> {
-    dismissedIds.add(id);
-    items = items.filter(item => item.id !== id);
-
-    return xfetch(`/api/users/${$user.id}/notifications/${id}`, { method: 'DELETE' }).then(
-      () => {},
+    return xfetch(`/api/users/${$user.id}/notifications/${action}`, { method: 'PUT', body: { ids } }).then(
+      () => refresh(),
       error => {
-        dismissedIds.delete(id);
+        ids.forEach(id => dismissedIds.delete(id));
         refresh();
         throw error;
       },
@@ -94,7 +90,7 @@
   aria-label={hasUnread ? $LL.userNotificationsUnread() : $LL.userNotifications()}
   aria-haspopup="dialog"
   data-testid="user-notifications"
-  onclick={open}
+  onclick={onOpen}
 >
   <Bell class="h-6 w-6" aria-hidden="true" />
   {#if hasUnread}

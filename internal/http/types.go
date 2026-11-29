@@ -796,7 +796,8 @@ type HealthCheckDataSvc interface {
 type NotificationDataSvc interface {
 	GetUserNotifications(ctx context.Context, userID string, includeInvites bool, includeProjects bool) ([]*thunderdome.Notification, error)
 	MarkNotificationsRead(ctx context.Context, userID string, notificationIDs []string) error
-	DismissNotification(ctx context.Context, userID string, notificationID string) error
+	MarkNotificationsUnread(ctx context.Context, userID string, notificationIDs []string) error
+	DismissNotifications(ctx context.Context, userID string, notificationIDs []string) error
 }
 
 type UserTitleDataSvc interface {
