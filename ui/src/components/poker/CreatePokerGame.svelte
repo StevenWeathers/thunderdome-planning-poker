@@ -46,6 +46,7 @@
     joinCode: '',
     leaderCode: '',
     selectedTeam: '',
+    votingMode: 'sync',
   };
   let pokerSettings = $state({ ...defaultSettings });
   let teamPokerSettings = {};
@@ -114,6 +115,7 @@
       joinCode: pokerSettings.joinCode,
       leaderCode: pokerSettings.leaderCode,
       estimationScaleId: selectedEstimationScale,
+      votingMode: pokerSettings.votingMode,
     };
 
     if (scope !== 'project' && pokerSettings.selectedTeam !== '') {
@@ -416,6 +418,19 @@
         </div>
       </div>
     {/each}
+  </div>
+
+  <div class="mb-4">
+    <label class="text-gray-700 dark:text-gray-400 text-sm font-bold inline-block mb-2" for="votingMode">
+      {$LL.votingModeLabel()}
+    </label>
+    <SelectInput bind:value={pokerSettings.votingMode} id="votingMode" name="votingMode">
+      <option value="sync">{$LL.votingModeSync()}</option>
+      <option value="async">{$LL.votingModeAsync()}</option>
+    </SelectInput>
+    {#if pokerSettings.votingMode === 'async'}
+      <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.votingModeAsyncHelp()}</p>
+    {/if}
   </div>
 
   <div class="mb-4">

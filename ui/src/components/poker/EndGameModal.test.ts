@@ -52,6 +52,16 @@ describe('EndGameModal component', () => {
     expect(values).toContain('Cancelled');
   });
 
+  it('should only offer cancelling, with a warning, while votes are hidden', () => {
+    const { container } = render(EndGameModal, { ...baseProps, votesHidden: true });
+
+    const values = Array.from(container.querySelectorAll('option')).map(option => option.getAttribute('value'));
+
+    expect(values).not.toContain('Completed');
+    expect(values).toContain('Cancelled');
+    expect(container.querySelector('[role="alert"]')).toBeTruthy();
+  });
+
   it('should disable submit when no reason is selected', async () => {
     const handleSubmit = vi.fn();
     const { container } = render(EndGameModal, {

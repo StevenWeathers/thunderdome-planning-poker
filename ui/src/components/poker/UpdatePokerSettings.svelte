@@ -42,6 +42,7 @@
       estimationScaleId: null,
       joinCode: '',
       facilitatorCode: '',
+      votingMode: 'sync',
     }),
   }: Props = $props();
 
@@ -91,6 +92,16 @@
 
 <Modal closeModal={toggleClose} ariaLabel={$LL.modalUpdatePokerSettings()}>
   <form onsubmit={preventDefault(handleSubmit)} class="mt-6 space-y-6">
+    <div>
+      <label for="votingMode" class="text-gray-700 dark:text-gray-400 text-sm font-bold inline-block mb-2">
+        {$LL.votingModeLabel()}
+      </label>
+      <SelectInput bind:value={pokerSettings.votingMode} id="votingMode" name="votingMode">
+        <option value="sync">{$LL.votingModeSync()}</option>
+        <option value="async">{$LL.votingModeAsync()}</option>
+      </SelectInput>
+    </div>
+
     <div>
       <label for="pointAverageRounding" class="text-gray-700 dark:text-gray-400 text-sm font-bold inline-block mb-2">
         {$LL.pointAverageRounding()}

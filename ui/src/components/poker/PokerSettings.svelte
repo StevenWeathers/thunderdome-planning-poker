@@ -44,6 +44,7 @@
     estimationScaleId: null,
     joinCode: '',
     facilitatorCode: '',
+    votingMode: 'sync',
   });
   let showCreateDefaultSettings = $state(false);
   let showUpdateDefaultSettings = $state(false);
@@ -88,6 +89,7 @@
     <Table>
       {#snippet header()}
         <tr>
+          <HeadCol>{$LL.votingModeLabel()}</HeadCol>
           <HeadCol>{$LL.autoFinishVotingLabel()}</HeadCol>
           <HeadCol>{$LL.pointAverageRounding()}</HeadCol>
           <HeadCol>{$LL.hideVoterIdentity()}</HeadCol>
@@ -100,6 +102,9 @@
         <tbody>
           {#if defaultSettings.id !== ''}
             <TableRow>
+              <RowCol>
+                {defaultSettings.votingMode === 'async' ? $LL.votingModeAsync() : $LL.votingModeSync()}
+              </RowCol>
               <RowCol>
                 <BooleanDisplay boolValue={defaultSettings.autoFinishVoting} />
               </RowCol>

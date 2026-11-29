@@ -20,6 +20,12 @@ export class PokerGamePage {
   readonly storyNameField: Locator;
   readonly storyTypeField: Locator;
   readonly saveStoryBtn: Locator;
+  readonly asyncSetup: Locator;
+  readonly asyncStories: Locator;
+  readonly asyncSummary: Locator;
+  readonly openVotingBtn: Locator;
+  readonly closeVotingBtn: Locator;
+  readonly savePointsBtn: Locator;
 
   constructor(page: Page) {
     this.pageTitle = page.locator("h2");
@@ -41,6 +47,13 @@ export class PokerGamePage {
     this.storyTypeField = page.locator("select[name=planType]");
     this.saveStoryBtn = page.locator("data-testid=plan-save");
 
+    this.asyncSetup = page.getByTestId("async-setup");
+    this.asyncStories = page.getByTestId("async-stories");
+    this.asyncSummary = page.getByTestId("async-summary");
+    this.openVotingBtn = page.getByTestId("async-open");
+    this.closeVotingBtn = page.getByTestId("async-close");
+    this.savePointsBtn = page.getByTestId("async-save-points");
+
     this.page = page;
   }
 
@@ -52,5 +65,17 @@ export class PokerGamePage {
     await this.addStoriesBtn.click();
     await this.storyNameField.fill(name);
     await this.saveStoryBtn.click();
+  }
+
+  asyncStory(storyName: string) {
+    return this.page.getByTestId("async-story").filter({ hasText: storyName });
+  }
+
+  asyncPoint(storyName: string, point: string) {
+    return this.asyncStory(storyName).locator(`[data-point="${point}"]`);
+  }
+
+  asyncProgressFor(userId: string) {
+    return this.page.locator(`[data-testid="async-progress-user"][data-userid="${userId}"]`);
   }
 }

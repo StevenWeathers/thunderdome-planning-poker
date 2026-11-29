@@ -17,6 +17,9 @@ export type PokerGame = {
   teamId?: string;
   endTime?: Date;
   endReason?: string;
+  votingMode?: 'sync' | 'async';
+  asyncPhase?: 'setup' | 'voting' | 'review';
+  votingDeadline?: string | null;
 };
 
 export type PokerStory = {

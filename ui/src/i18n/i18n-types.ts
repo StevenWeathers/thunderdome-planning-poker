@@ -3765,6 +3765,135 @@ type RootTranslation = {
 	 * A​ ​n​e​w​ ​v​e​r​s​i​o​n​ ​i​s​ ​a​v​a​i​l​a​b​l​e​.
 	 */
 	newVersionAvailable: string
+	/**
+	 * V​o​t​i​n​g​ ​M​o​d​e
+	 */
+	votingModeLabel: string
+	/**
+	 * L​i​v​e
+	 */
+	votingModeSync: string
+	/**
+	 * A​s​y​n​c​h​r​o​n​o​u​s
+	 */
+	votingModeAsync: string
+	/**
+	 * P​l​a​y​e​r​s​ ​v​o​t​e​ ​o​n​ ​e​v​e​r​y​ ​s​t​o​r​y​ ​i​n​ ​t​h​e​i​r​ ​o​w​n​ ​t​i​m​e​,​ ​t​h​e​n​ ​y​o​u​ ​r​e​v​i​e​w​ ​t​h​e​ ​r​e​s​u​l​t​s​ ​t​o​g​e​t​h​e​r​.
+	 */
+	votingModeAsyncHelp: string
+	/**
+	 * S​e​t​t​i​n​g​ ​u​p
+	 */
+	asyncPhaseSetup: string
+	/**
+	 * V​o​t​i​n​g​ ​o​p​e​n
+	 */
+	asyncPhaseVoting: string
+	/**
+	 * R​e​v​i​e​w
+	 */
+	asyncPhaseReview: string
+	/**
+	 * T​h​e​ ​f​a​c​i​l​i​t​a​t​o​r​ ​i​s​ ​s​t​i​l​l​ ​a​d​d​i​n​g​ ​s​t​o​r​i​e​s​.​ ​V​o​t​i​n​g​ ​i​s​n​'​t​ ​o​p​e​n​ ​y​e​t​.
+	 */
+	asyncSetupWaiting: string
+	/**
+	 * V​o​t​i​n​g​ ​d​e​a​d​l​i​n​e​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	asyncDeadlineOptional: string
+	/**
+	 * V​o​t​i​n​g​ ​c​l​o​s​e​s​ ​{​d​e​a​d​l​i​n​e​}
+	 * @param {unknown} deadline
+	 */
+	asyncDeadline: RequiredParams<'deadline'>
+	/**
+	 * T​h​e​ ​v​o​t​i​n​g​ ​d​e​a​d​l​i​n​e​ ​h​a​s​ ​p​a​s​s​e​d​.
+	 */
+	asyncDeadlinePassed: string
+	/**
+	 * T​h​e​ ​d​e​a​d​l​i​n​e​ ​m​u​s​t​ ​b​e​ ​i​n​ ​t​h​e​ ​f​u​t​u​r​e​.
+	 */
+	asyncDeadlineInPast: string
+	/**
+	 * U​p​d​a​t​e​ ​d​e​a​d​l​i​n​e
+	 */
+	asyncDeadlineUpdate: string
+	/**
+	 * O​p​e​n​ ​v​o​t​i​n​g
+	 */
+	asyncOpenVoting: string
+	/**
+	 * C​l​o​s​e​ ​v​o​t​i​n​g
+	 */
+	asyncCloseVoting: string
+	/**
+	 * R​e​o​p​e​n​ ​v​o​t​i​n​g
+	 */
+	asyncReopenVoting: string
+	/**
+	 * A​d​d​ ​a​t​ ​l​e​a​s​t​ ​o​n​e​ ​s​t​o​r​y​ ​t​o​ ​o​p​e​n​ ​v​o​t​i​n​g​.
+	 */
+	asyncNoStories: string
+	/**
+	 * Y​o​u​'​v​e​ ​v​o​t​e​d​ ​o​n​ ​{​v​o​t​e​d​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​s​t​o​r​i​e​s
+	 * @param {unknown} total
+	 * @param {unknown} voted
+	 */
+	asyncYourProgress: RequiredParams<'total' | 'voted'>
+	/**
+	 * S​p​e​c​t​a​t​o​r​s​ ​c​a​n​'​t​ ​v​o​t​e​.
+	 */
+	asyncSpectatorNotice: string
+	/**
+	 * {​f​i​n​i​s​h​e​d​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​p​l​a​y​e​r​s​ ​h​a​v​e​ ​v​o​t​e​d​ ​o​n​ ​e​v​e​r​y​ ​s​t​o​r​y
+	 * @param {unknown} finished
+	 * @param {unknown} total
+	 */
+	asyncParticipantsFinished: RequiredParams<'finished' | 'total'>
+	/**
+	 * P​r​o​g​r​e​s​s
+	 */
+	asyncProgress: string
+	/**
+	 * N​e​e​d​s​ ​d​i​s​c​u​s​s​i​o​n
+	 */
+	asyncNeedsDiscussion: string
+	/**
+	 * {​c​o​u​n​t​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​s​t​o​r​i​e​s​ ​n​e​e​d​ ​d​i​s​c​u​s​s​i​o​n
+	 * @param {unknown} count
+	 * @param {unknown} total
+	 */
+	asyncNeedsDiscussionCount: RequiredParams<'count' | 'total'>
+	/**
+	 * N​o​ ​v​o​t​e​s
+	 */
+	asyncNoVotes: string
+	/**
+	 * R​e​v​o​t​e
+	 */
+	asyncRevote: string
+	/**
+	 * R​e​v​o​t​i​n​g
+	 */
+	asyncRevoting: string
+	/**
+	 * {​v​o​t​e​d​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​v​o​t​e​d
+	 * @param {unknown} total
+	 * @param {unknown} voted
+	 */
+	asyncVotedCount: RequiredParams<'total' | 'voted'>
+	/**
+	 * R​e​v​o​t​i​n​g​ ​c​l​e​a​r​s​ ​t​h​e​ ​v​o​t​e​s​ ​o​n​ ​t​h​i​s​ ​s​t​o​r​y​.​ ​C​o​n​t​i​n​u​e​?
+	 */
+	asyncRevoteConfirm: string
+	/**
+	 * C​u​s​t​o​m
+	 */
+	asyncCustomPoints: string
+	/**
+	 * T​h​e​ ​v​o​t​e​s​ ​h​a​v​e​n​'​t​ ​b​e​e​n​ ​r​e​v​i​e​w​e​d​.​ ​I​f​ ​y​o​u​ ​e​n​d​ ​t​h​e​ ​g​a​m​e​ ​n​o​w​,​ ​t​h​e​y​ ​s​t​a​y​ ​h​i​d​d​e​n​ ​f​o​r​ ​g​o​o​d​.
+	 */
+	asyncEndGameWarning: string
 }
 
 export type TranslationFunctions = {
@@ -7454,6 +7583,126 @@ export type TranslationFunctions = {
 	 * A new version is available.
 	 */
 	newVersionAvailable: () => LocalizedString
+	/**
+	 * Voting Mode
+	 */
+	votingModeLabel: () => LocalizedString
+	/**
+	 * Live
+	 */
+	votingModeSync: () => LocalizedString
+	/**
+	 * Asynchronous
+	 */
+	votingModeAsync: () => LocalizedString
+	/**
+	 * Players vote on every story in their own time, then you review the results together.
+	 */
+	votingModeAsyncHelp: () => LocalizedString
+	/**
+	 * Setting up
+	 */
+	asyncPhaseSetup: () => LocalizedString
+	/**
+	 * Voting open
+	 */
+	asyncPhaseVoting: () => LocalizedString
+	/**
+	 * Review
+	 */
+	asyncPhaseReview: () => LocalizedString
+	/**
+	 * The facilitator is still adding stories. Voting isn't open yet.
+	 */
+	asyncSetupWaiting: () => LocalizedString
+	/**
+	 * Voting deadline (optional)
+	 */
+	asyncDeadlineOptional: () => LocalizedString
+	/**
+	 * Voting closes {deadline}
+	 */
+	asyncDeadline: (arg: { deadline: unknown }) => LocalizedString
+	/**
+	 * The voting deadline has passed.
+	 */
+	asyncDeadlinePassed: () => LocalizedString
+	/**
+	 * The deadline must be in the future.
+	 */
+	asyncDeadlineInPast: () => LocalizedString
+	/**
+	 * Update deadline
+	 */
+	asyncDeadlineUpdate: () => LocalizedString
+	/**
+	 * Open voting
+	 */
+	asyncOpenVoting: () => LocalizedString
+	/**
+	 * Close voting
+	 */
+	asyncCloseVoting: () => LocalizedString
+	/**
+	 * Reopen voting
+	 */
+	asyncReopenVoting: () => LocalizedString
+	/**
+	 * Add at least one story to open voting.
+	 */
+	asyncNoStories: () => LocalizedString
+	/**
+	 * You've voted on {voted} of {total} stories
+	 */
+	asyncYourProgress: (arg: { total: unknown, voted: unknown }) => LocalizedString
+	/**
+	 * Spectators can't vote.
+	 */
+	asyncSpectatorNotice: () => LocalizedString
+	/**
+	 * {finished} of {total} players have voted on every story
+	 */
+	asyncParticipantsFinished: (arg: { finished: unknown, total: unknown }) => LocalizedString
+	/**
+	 * Progress
+	 */
+	asyncProgress: () => LocalizedString
+	/**
+	 * Needs discussion
+	 */
+	asyncNeedsDiscussion: () => LocalizedString
+	/**
+	 * {count} of {total} stories need discussion
+	 */
+	asyncNeedsDiscussionCount: (arg: { count: unknown, total: unknown }) => LocalizedString
+	/**
+	 * No votes
+	 */
+	asyncNoVotes: () => LocalizedString
+	/**
+	 * Revote
+	 */
+	asyncRevote: () => LocalizedString
+	/**
+	 * Revoting
+	 */
+	asyncRevoting: () => LocalizedString
+	/**
+	 * {voted} of {total} voted
+	 */
+	asyncVotedCount: (arg: { total: unknown, voted: unknown }) => LocalizedString
+	/**
+	 * Revoting clears the votes on this story. Continue?
+	 */
+	asyncRevoteConfirm: () => LocalizedString
+	/**
+	 * Custom
+	 */
+	asyncCustomPoints: () => LocalizedString
+	/**
+	 * The votes haven't been reviewed. If you end the game now, they stay hidden for good.
+	 */
+	asyncEndGameWarning: () => LocalizedString
 }
 
 export type Formatters = {}

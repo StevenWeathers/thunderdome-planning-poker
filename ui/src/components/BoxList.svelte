@@ -4,6 +4,7 @@
   import { user } from '../stores';
   import { Crown } from '@lucide/svelte';
   import EndStatusBadge from './global/EndStatusBadge.svelte';
+  import Badge from './global/Badge.svelte';
 
   interface Item {
     id: string;
@@ -61,6 +62,9 @@
           {/if}
         {/if}
         <span data-testid="{itemType}-name">{item.name}</span>
+        {#if item.votingMode === 'async'}
+          <Badge label={$LL.votingModeAsync()} color="indigo" testId="{itemType}-async" class="ms-2 text-sm" />
+        {/if}
         {#if item.endTime}
           <EndStatusBadge endTime={item.endTime} endReason={item.endReason || 'Ended'} class="inline-block ms-2" />
         {/if}
