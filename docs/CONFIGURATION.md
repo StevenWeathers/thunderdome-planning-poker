@@ -343,7 +343,8 @@ needs.
 | `feature.storyboard`                    | FEATURE_STORYBOARD                    | Enable or Disable Agile Storyboard feature                                                                                               | true                                                      |
 | `feature.health_check`                  | FEATURE_HEALTH_CHECK                  | Enable or Disable Team Health Checks feature                                                                                             | true                                                      |
 
-Only admins can list pending invites.
+Only admins can list pending invites. With `ldap` or `header` authentication users can list and reject their own pending
+invites without a verified account, as the directory or proxy already vouches for their email address.
 
 ### Avatar Service configuration
 

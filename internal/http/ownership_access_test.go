@@ -285,6 +285,48 @@ func TestCanAddWithoutInvite(t *testing.T) {
 	}
 }
 
+type unverifiedUserStub struct{ UserDataSvc }
+
+func (unverifiedUserStub) GetUserByID(context.Context, string) (*thunderdome.User, error) {
+	return &thunderdome.User{}, nil
+}
+
+func TestOwnInvitesAccess(t *testing.T) {
+	tests := []struct {
+		name      string
+		ldap      bool
+		header    bool
+		otherUser bool
+		want      int
+	}{
+		{name: "unverified user", want: http.StatusForbidden},
+		{name: "unverified LDAP user", ldap: true, want: http.StatusOK},
+		{name: "unverified header auth user", header: true, want: http.StatusOK},
+		{name: "another user's invites with LDAP", ldap: true, otherUser: true, want: http.StatusForbidden},
+		{name: "another user's invites with header auth", header: true, otherUser: true, want: http.StatusForbidden},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := &Service{
+				Config: &Config{ExternalAPIVerifyRequired: true, LdapEnabled: tt.ldap, HeaderAuthEnabled: tt.header},
+				Logger: otelzap.New(zap.NewNop()), UserDataSvc: unverifiedUserStub{},
+			}
+			r := accessRequest(thunderdome.RegisteredUserType, "", nil)
+			userID := r.Context().Value(contextKeyUserID).(string)
+			if tt.otherUser {
+				userID = otherUserID
+			}
+			r.SetPathValue("userId", userID)
+			w := httptest.NewRecorder()
+
+			s.ownInvitesAccess()(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })(w, r)
+
+			assert.Equal(t, tt.want, w.Code)
+		})
+	}
+}
+
 type retroGetStub struct {
 	RetroDataSvc
 	joinCode  string

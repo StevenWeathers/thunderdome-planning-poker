@@ -161,3 +161,18 @@ func (s *Service) canAddWithoutInvite(r *http.Request, userID string) bool {
 
 	return err == nil && departmentRole != ""
 }
+
+// trustedEmailAuth reports whether sign in is by LDAP or header auth, where the directory or proxy vouches for
+// email addresses and nobody can self-register one
+func (s *Service) trustedEmailAuth() bool {
+	return s.Config.LdapEnabled || s.Config.HeaderAuthEnabled
+}
+
+// ownInvitesAccess is who may list and reject a user's pending invites
+func (s *Service) ownInvitesAccess() func(http.HandlerFunc) http.HandlerFunc {
+	if s.trustedEmailAuth() {
+		return s.entityUserOnly
+	}
+
+	return s.verifiedUserOnly
+}
