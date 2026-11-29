@@ -66,7 +66,7 @@ npm test --prefix ui               # full suite with coverage
 cd ui && npx vitest run src/components/team/UpdateUser.test.ts
 cd ui && npx vitest run src/components/team/UpdateUser.test.ts -t "modal dialog"
 
-# E2E tests (app must already be running on localhost:8080)
+# E2E tests (app must already be running on localhost:8080 with FEATURE_PROJECT=true, as in CI)
 cd e2e && npm test
 cd e2e && npx playwright test tests/team/checkin.spec.ts -g "redirects to login"
 cd e2e && npm run test:api         # tests tagged @api; test:ui runs the rest
