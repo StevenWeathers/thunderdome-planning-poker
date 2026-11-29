@@ -34,9 +34,10 @@ func testRoom(t *testing.T) (*Hub, func(userID string) *websocket.Conn) {
 			return
 		}
 		sub := hub.NewSubscriber(ws, r.URL.Query().Get("user"), "room")
+		// write before the pump starts, as the game handlers do, a socket allows only one writer at a time
+		_ = sub.Conn.Write(websocket.TextMessage, []byte(`joined`))
 		go sub.WritePump()
 		go sub.ReadPump(r.Context(), hub)
-		_ = sub.Conn.Write(websocket.TextMessage, []byte(`joined`))
 	}))
 	t.Cleanup(server.Close)
 
