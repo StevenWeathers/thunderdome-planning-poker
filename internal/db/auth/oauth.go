@@ -125,7 +125,7 @@ func (d *Service) OauthAuthUser(ctx context.Context, provider string, sub string
 }
 
 // OauthUpsertUser checks if an existing user with the same email exists, if not it creates a new user
-func (d *Service) OauthUpsertUser(ctx context.Context, provider string, sub string, email string, emailVerified bool, name string, pictureUrl string) (*thunderdome.User, string, error) {
+func (d *Service) OauthUpsertUser(ctx context.Context, provider string, sub string, email string, emailVerified bool, name string, pictureUrl string, requireVerifiedEmail bool) (*thunderdome.User, string, error) {
 	var user thunderdome.User
 
 	err := d.DB.QueryRowContext(ctx,
@@ -197,6 +197,12 @@ func (d *Service) OauthUpsertUser(ctx context.Context, provider string, sub stri
 				return nil, "", fmt.Errorf("upsert user failed: %v, unable to rollback: %v", existingUserErr, rollbackErr)
 			}
 			return nil, "", fmt.Errorf("upsert user failed: %v", existingUserErr)
+		} else if requireVerifiedEmail && !emailVerified {
+			// linking would hand the existing account to whoever set this email at the identity provider
+			if rollbackErr := tx.Rollback(); rollbackErr != nil {
+				return nil, "", fmt.Errorf("unable to rollback: %v", rollbackErr)
+			}
+			return nil, "", thunderdome.ErrOauthEmailNotVerified
 		}
 
 		// Insert the new auth identity for the user

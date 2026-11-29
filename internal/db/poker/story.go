@@ -205,6 +205,15 @@ func (d *Service) SetVote(pokerID string, userID string, storyID string, voteVal
 		}
 	}
 
+	// the game decides whether voting finishes on its own, never the voter
+	if allVoted {
+		if err := d.DB.QueryRow(
+			`SELECT COALESCE(auto_finish_voting, FALSE) FROM thunderdome.poker WHERE id = $1;`, pokerID,
+		).Scan(&allVoted); err != nil {
+			return nil, false, fmt.Errorf("poker set vote auto finish query error: %v", err)
+		}
+	}
+
 	return stories, allVoted, nil
 }
 

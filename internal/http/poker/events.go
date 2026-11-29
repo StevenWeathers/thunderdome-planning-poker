@@ -17,13 +17,12 @@ func (s *Service) UserNudge(ctx context.Context, pokerID string, userID string, 
 }
 
 // UserVote handles the participants vote event by setting their vote
-// and checks if AutoFinishVoting && AllVoted if so ends voting
+// and ends voting if the game auto finishes voting and all users voted
 func (s *Service) UserVote(ctx context.Context, pokerID string, userID string, eventValue string) (any, []byte, error, bool) {
 	var msg []byte
 	var wv struct {
-		VoteValue        string `json:"voteValue"`
-		StoryID          string `json:"planId"`
-		AutoFinishVoting bool   `json:"autoFinishVoting"`
+		VoteValue string `json:"voteValue"`
+		StoryID   string `json:"planId"`
 	}
 	err := json.Unmarshal([]byte(eventValue), &wv)
 	if err != nil {
@@ -38,7 +37,7 @@ func (s *Service) UserVote(ctx context.Context, pokerID string, userID string, e
 	updatedStorys, _ := json.Marshal(storys)
 	msg = wshub.CreateSocketEvent("vote_activity", string(updatedStorys), userID)
 
-	if allVoted && wv.AutoFinishVoting {
+	if allVoted {
 		plans, err := s.PokerService.EndStoryVoting(pokerID, wv.StoryID)
 		if err != nil {
 			return nil, nil, err, false
@@ -159,6 +158,10 @@ func (s *Service) Revise(ctx context.Context, pokerID string, userID string, eve
 	}
 	err := json.Unmarshal([]byte(eventValue), &rb)
 	if err != nil {
+		return nil, nil, err, false
+	}
+
+	if err := s.PokerService.ConfirmTeamChange(pokerID, userID, rb.TeamID); err != nil {
 		return nil, nil, err, false
 	}
 

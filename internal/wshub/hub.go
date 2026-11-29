@@ -23,13 +23,21 @@ type roomExistsRequest struct {
 	response chan bool
 }
 
+// member is a user connected to a room.
+type member struct {
+	roomID string
+	userID string
+}
+
 // Hub maintains the set of active connections and broadcasts messages to the connections.
 type Hub struct {
-	rooms                     map[string]map[Connection]struct{}
+	rooms                     map[string]map[Connection]string
 	broadcast                 chan Message
 	register                  chan Subscription
 	unregister                chan Subscription
 	roomExists                chan roomExistsRequest
+	members                   chan chan []member
+	disconnect                chan []member
 	logger                    *otelzap.Logger
 	config                    *Config
 	eventHandlers             map[string]func(context.Context, string, string, string) (any, []byte, error, bool)
@@ -51,8 +59,10 @@ func NewHub(
 		broadcast:                 make(chan Message),
 		register:                  make(chan Subscription),
 		unregister:                make(chan Subscription),
-		rooms:                     make(map[string]map[Connection]struct{}),
+		rooms:                     make(map[string]map[Connection]string),
 		roomExists:                make(chan roomExistsRequest),
+		members:                   make(chan chan []member),
+		disconnect:                make(chan []member),
 		logger:                    logger,
 		config:                    &config,
 		eventHandlers:             eventHandlers,
@@ -68,9 +78,9 @@ func (h *Hub) Run() {
 		select {
 		case sub := <-h.register:
 			if _, ok := h.rooms[sub.RoomID]; !ok {
-				h.rooms[sub.RoomID] = make(map[Connection]struct{})
+				h.rooms[sub.RoomID] = make(map[Connection]string)
 			}
-			h.rooms[sub.RoomID][sub.Conn] = struct{}{}
+			h.rooms[sub.RoomID][sub.Conn] = sub.UserID
 
 		case sub := <-h.unregister:
 			if _, ok := h.rooms[sub.RoomID]; ok {
@@ -98,6 +108,29 @@ func (h *Hub) Run() {
 				}
 			}
 
+		case response := <-h.members:
+			members := make([]member, 0)
+			for room, connections := range h.rooms {
+				for _, userID := range connections {
+					members = append(members, member{roomID: room, userID: userID})
+				}
+			}
+			response <- members
+
+		case revoked := <-h.disconnect:
+			for _, m := range revoked {
+				for conn, userID := range h.rooms[m.roomID] {
+					if userID == m.userID {
+						// the write pump closes the socket once the send channel is closed
+						close(conn.send)
+						delete(h.rooms[m.roomID], conn)
+					}
+				}
+				if len(h.rooms[m.roomID]) == 0 {
+					delete(h.rooms, m.roomID)
+				}
+			}
+
 		case req := <-h.roomExists:
 			_, exists := h.rooms[req.room]
 			req.response <- exists
@@ -118,6 +151,24 @@ func (h *Hub) Unregister(sub Subscription) {
 // Broadcast sends a message to all connections in the room.
 func (h *Hub) Broadcast(msg Message) {
 	h.broadcast <- msg
+}
+
+// DisconnectWhere closes the connections of every room and user pair that matches. Sockets are only authorized
+// when they connect, so this is how access is revoked afterwards. match runs on the calling goroutine.
+func (h *Hub) DisconnectWhere(match func(roomID string, userID string) bool) {
+	response := make(chan []member)
+	h.members <- response
+
+	revoked := make([]member, 0)
+	for _, m := range <-response {
+		if match(m.roomID, m.userID) {
+			revoked = append(revoked, m)
+		}
+	}
+
+	if len(revoked) > 0 {
+		h.disconnect <- revoked
+	}
 }
 
 // RoomExists checks if a room exists in the hub.

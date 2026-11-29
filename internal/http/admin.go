@@ -249,6 +249,7 @@ func (s *Service) handleUserDisable() http.HandlerFunc {
 			return
 		}
 
+		s.disconnectUser(userID)
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }

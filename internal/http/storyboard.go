@@ -160,6 +160,10 @@ func (s *Service) handleStoryboardCreate() http.HandlerFunc {
 			return
 		}
 
+		if !s.confirmProjectAccess(w, r, sb.ProjectIds) {
+			return
+		}
+
 		var newStoryboard *thunderdome.Storyboard
 		var err error
 		colorLegend := storyboardBuildLegendFromRequest(sb.ColorLegend)

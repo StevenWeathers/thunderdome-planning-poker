@@ -162,8 +162,14 @@ If `auth.method` is set to `oidc`, then the Create Account function is disabled 
 | `auth.oidc.client_secret` | AUTH_OIDC_CLIENT_SECRET | OpenID Connect OAuth2 Client Secret |               |
 | `auth.oidc.requested_scopes` | AUTH_OIDC_REQUESTED_SCOPES | OpenID Connect OAuth2 Requested Scopes | openid profile email |
 | `auth.oidc.requested_id_token_claims` | AUTH_OIDC_REQUESTED_ID_TOKEN_CLAIMS | OpenID Connect OAuth2 Requested claims to put into the ID token |   |
+| `auth.oidc.require_verified_email` | AUTH_OIDC_REQUIRE_VERIFIED_EMAIL | Only link an OIDC login to an existing account when the provider reports `email_verified` | false |
 
 The OIDC redirect URI is constructed as `/oauth/<auth.oidc.provider_name>/callback` which will be added to the end of your normal hosting URL.
+
+An OIDC login without a linked identity is attached to the existing account with the same email address. By default
+this happens even if the provider has not verified that address, so anyone who can set an arbitrary email there could
+take over that account. Set `auth.oidc.require_verified_email` to `true` (recommended) to refuse such logins. Leave it
+off if your provider does not send the `email_verified` claim, and make sure users cannot set their own email there.
 
 ### LDAP Configuration
 

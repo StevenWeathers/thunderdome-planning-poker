@@ -143,6 +143,7 @@ func InitConfig(logger *otelzap.Logger) Config {
 	viper.SetDefault("auth.oidc.client_secret", "")
 	viper.SetDefault("auth.oidc.requested_scopes", []string{"openid", "profile", "email"})
 	viper.SetDefault("auth.oidc.requested_id_token_claims", []string{})
+	viper.SetDefault("auth.oidc.require_verified_email", false)
 
 	// automatically load matching envs
 	viper.SetEnvKeyReplacer(strings.NewReplacer(`.`, `_`))

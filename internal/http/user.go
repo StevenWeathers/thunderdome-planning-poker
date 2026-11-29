@@ -246,6 +246,7 @@ func (s *Service) handleUserDelete() http.HandlerFunc {
 			s.Cookie.ClearUserCookies(w)
 		}
 
+		s.disconnectUser(userID)
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }
