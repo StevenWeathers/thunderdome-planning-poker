@@ -167,6 +167,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("PATCH "+prefix+"/api/auth/verify", a.handleAccountVerification())
 		router.Handle("POST "+prefix+"/api/auth/register", a.handleUserRegistration())
 		router.Handle("GET "+prefix+"/api/auth/invite/team/{inviteId}", a.handleGetTeamInviteByID())
+		router.Handle("GET "+prefix+"/api/auth/invite/department/{inviteId}", a.handleGetDepartmentInviteByID())
 		router.Handle("GET "+prefix+"/api/auth/invite/organization/{inviteId}", a.handleGetOrganizationInviteByID())
 	}
 	router.Handle("POST "+prefix+"/api/auth/mfa", a.handleMFALogin())

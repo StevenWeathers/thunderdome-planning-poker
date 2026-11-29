@@ -184,6 +184,7 @@ const it: Translation = {
   magicLinkSendError: 'Errore durante l’invio del link di accesso',
   magicLinkConfirmText: 'Usa il pulsante qui sotto per completare l’accesso.',
   magicLinkInvalid: 'Questo link di accesso non è valido o è scaduto. Richiedine uno nuovo.',
+  registerJoinDepartment: 'per unirti al tuo dipartimento',
   registerCheckEmail:
     'Controlla la tua email. Abbiamo inviato un link a {email}, aprilo per attivare il tuo account. Se scade, richiedine uno nuovo dalla pagina di accesso.',
   getAlertsError: 'Errore durante il recupero degli avvisi',

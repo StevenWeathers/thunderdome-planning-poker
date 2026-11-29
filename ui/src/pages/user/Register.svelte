@@ -19,6 +19,7 @@
     storyboardId: any;
     orgInviteId: any;
     teamInviteId: any;
+    deptInviteId?: any;
     subscription?: boolean;
   }
 
@@ -31,6 +32,7 @@
     storyboardId,
     orgInviteId,
     teamInviteId,
+    deptInviteId,
     subscription = false,
   }: Props = $props();
 
@@ -50,6 +52,9 @@
     }
     if (orgInviteId) {
       tp = `${appRoutes.invite}/organization/${orgInviteId}`;
+    }
+    if (deptInviteId) {
+      tp = `${appRoutes.invite}/department/${deptInviteId}`;
     }
     if (subscription) {
       tp = `${appRoutes.subscriptionPricing}`;
@@ -130,8 +135,8 @@
   }
 
   function getInviteDetails() {
-    const inviteType = typeof teamInviteId !== 'undefined' ? 'team' : 'organization';
-    const inviteId = inviteType === 'team' ? teamInviteId : orgInviteId;
+    const inviteType = teamInviteId ? 'team' : deptInviteId ? 'department' : 'organization';
+    const inviteId = teamInviteId || deptInviteId || orgInviteId;
     xfetch(`/api/auth/invite/${inviteType}/${inviteId}`)
       .then(res => res.json())
       .then(function (result) {
@@ -147,7 +152,7 @@
     'font-bold underline text-blue-600 dark:text-cyan-300 hover:text-purple-700 dark:hover:text-yellow-thunder transition-colors duration-300';
 
   onMount(() => {
-    if (orgInviteId || teamInviteId) {
+    if (orgInviteId || teamInviteId || deptInviteId) {
       wasInvited = true;
       getInviteDetails();
     }
@@ -172,6 +177,9 @@
     {/if}
     {#if orgInviteId != null}
       <div class={loginLinkContextClasses}>to join your Organization</div>
+    {/if}
+    {#if deptInviteId != null}
+      <div class={loginLinkContextClasses}>{$LL.registerJoinDepartment()}</div>
     {/if}
     {#if battleId}
       <div class={loginLinkContextClasses}>

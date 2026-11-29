@@ -18,6 +18,7 @@
     subscription?: boolean;
     orgInviteId: any;
     teamInviteId: any;
+    deptInviteId?: any;
   }
 
   let {
@@ -32,6 +33,7 @@
     subscription = false,
     orgInviteId,
     teamInviteId,
+    deptInviteId,
   }: Props = $props();
 
   const { AllowRegistration } = AppConfig;
@@ -48,6 +50,9 @@
     }
     if (orgInviteId) {
       base = `${base}/organization/${orgInviteId}`;
+    }
+    if (deptInviteId) {
+      base = `${base}/department/${deptInviteId}`;
     }
     if (battleId) {
       base = `${base}/battle/${battleId}`;
@@ -72,6 +77,9 @@
     }
     if (orgInviteId) {
       next = `${appRoutes.invite}/organization/${orgInviteId}`;
+    }
+    if (deptInviteId) {
+      next = `${appRoutes.invite}/department/${deptInviteId}`;
     }
     if (subscription) {
       next = `${appRoutes.subscriptionPricing}`;

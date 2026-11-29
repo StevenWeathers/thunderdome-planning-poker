@@ -183,6 +183,7 @@ const en: BaseTranslation = {
   magicLinkSendError: 'Error encountered attempting to send a login link',
   magicLinkConfirmText: 'Use the button below to finish logging in.',
   magicLinkInvalid: 'This login link is invalid or has expired. Request a new one.',
+  registerJoinDepartment: 'to join your Department',
   registerCheckEmail:
     'Check your email. We sent a link to {email}, open it to activate your account. If it expires, request a new one from the login page.',
   getAlertsError: 'Error getting alerts',
