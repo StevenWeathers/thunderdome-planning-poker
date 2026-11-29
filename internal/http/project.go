@@ -1,53 +1,217 @@
 package http
 
 import (
+	"encoding/json"
+	"errors"
+	"io"
 	"net/http"
+	"strings"
 
 	"go.uber.org/zap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
+
+type scopedProjectRequestBody struct {
+	ProjectKey  string `json:"projectKey" validate:"required"`
+	Name        string `json:"name" validate:"required,max=255"`
+	Description string `json:"description"`
+	// IsPublic opens an organization or department project to everyone in it, projects are private by default
+	IsPublic bool `json:"isPublic"`
+}
+
+// toProject validates the trimmed request values and returns them as a project
+func (b scopedProjectRequestBody) toProject() (*thunderdome.Project, error) {
+	b.Name = strings.TrimSpace(b.Name)
+	b.Description = strings.TrimSpace(b.Description)
+	if err := validate.Struct(b); err != nil {
+		return nil, Errorf(EINVALID, err.Error())
+	}
+
+	key, err := thunderdome.NormalizeProjectKey(b.ProjectKey)
+	if err != nil {
+		return nil, Errorf(EINVALID, err.Error())
+	}
+
+	return &thunderdome.Project{ProjectKey: key, Name: b.Name, Description: b.Description, IsPublic: b.IsPublic}, nil
+}
+
+// decodeBody reads a JSON request body, writing the failure response when it can't
+func (s *Service) decodeBody(w http.ResponseWriter, r *http.Request, into any) bool {
+	body, err := io.ReadAll(r.Body)
+	if err == nil {
+		err = json.Unmarshal(body, into)
+	}
+	if err != nil {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		return false
+	}
+
+	return true
+}
+
+// pathIDs returns the named path values once they are all confirmed to be IDs
+func (s *Service) pathIDs(w http.ResponseWriter, r *http.Request, names ...string) ([]string, bool) {
+	ids := make([]string, 0, len(names))
+	for _, name := range names {
+		id := r.PathValue(name)
+		if err := validate.Var(id, "required,uuid"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return nil, false
+		}
+		ids = append(ids, id)
+	}
+
+	return ids, true
+}
+
+// projectFailure writes the response matching a project data service error, logging unexpected ones
+func (s *Service) projectFailure(w http.ResponseWriter, r *http.Request, action string, err error, fields ...zap.Field) {
+	switch {
+	case errors.Is(err, thunderdome.ErrProjectNotFound):
+		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrProjectNotFound.Error()))
+	case errors.Is(err, thunderdome.ErrProjectUserNotFound):
+		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrProjectUserNotFound.Error()))
+	case errors.Is(err, thunderdome.ErrProjectTeamNotFound):
+		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrProjectTeamNotFound.Error()))
+	case errors.Is(err, thunderdome.ErrProjectTeamNotEligible):
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrProjectTeamNotEligible.Error()))
+	case errors.Is(err, thunderdome.ErrProjectKeyExists):
+		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrProjectKeyExists.Error()))
+	default:
+		ctx := r.Context()
+		sessionUserID, _ := ctx.Value(contextKeyUserID).(string)
+		fields = append(fields, zap.Error(err), zap.String("session_user_id", sessionUserID))
+		s.Logger.Ctx(ctx).Error(action+" error", fields...)
+		s.Failure(w, r, http.StatusInternalServerError, err)
+	}
+}
+
+// listProjectsFor responds with a page of the projects of the entity named in the path. The viewer ID limits them to
+// what the session user can open, it is empty for global admins.
+func (s *Service) listProjectsFor(w http.ResponseWriter, r *http.Request, pathName string,
+	list func(entityID string, viewerID string, limit int, offset int) ([]*thunderdome.Project, int, error),
+) {
+	ids, ok := s.pathIDs(w, r, pathName)
+	if !ok {
+		return
+	}
+	limit, offset := getLimitOffsetFromRequest(r)
+
+	viewerID, _ := r.Context().Value(contextKeyUserID).(string)
+	if userType, _ := r.Context().Value(contextKeyUserType).(string); userType == thunderdome.AdminUserType {
+		viewerID = ""
+	}
+
+	projects, count, err := list(ids[0], viewerID, limit, offset)
+	if err != nil {
+		s.projectFailure(w, r, "list projects", err, zap.String(pathName, ids[0]))
+		return
+	}
+
+	s.Success(w, r, http.StatusOK, projects, &pagination{Count: count, Offset: offset, Limit: limit})
+}
+
+// createScopedProject creates a project belonging to the entity named in the path
+func (s *Service) createScopedProject(w http.ResponseWriter, r *http.Request, pathName string,
+	setOwner func(project *thunderdome.Project, entityID *string),
+) {
+	ids, ok := s.pathIDs(w, r, pathName)
+	if !ok {
+		return
+	}
+
+	s.writeScopedProject(w, r, func(project *thunderdome.Project) error {
+		setOwner(project, &ids[0])
+
+		return s.ProjectDataSvc.CreateProject(r.Context(), project)
+	})
+}
+
+// updateScopedProject updates a project belonging to the entity named in the path
+func (s *Service) updateScopedProject(w http.ResponseWriter, r *http.Request, pathName string,
+	update func(entityID *string, project *thunderdome.Project) error,
+) {
+	ids, ok := s.pathIDs(w, r, pathName, "projectId")
+	if !ok {
+		return
+	}
+
+	s.writeScopedProject(w, r, func(project *thunderdome.Project) error {
+		project.ID = ids[1]
+
+		return update(&ids[0], project)
+	})
+}
+
+// writeScopedProject decodes and validates the project in the request body, then stores it
+func (s *Service) writeScopedProject(w http.ResponseWriter, r *http.Request, write func(*thunderdome.Project) error) {
+	var body scopedProjectRequestBody
+	if !s.decodeBody(w, r, &body) {
+		return
+	}
+	project, err := body.toProject()
+	if err != nil {
+		s.Failure(w, r, http.StatusBadRequest, err)
+		return
+	}
+
+	if err := write(project); err != nil {
+		s.projectFailure(w, r, "write project", err, zap.String("project_name", project.Name))
+		return
+	}
+
+	s.Success(w, r, http.StatusOK, project, nil)
+}
+
+// deleteScopedProject deletes a project belonging to the entity named in the path
+func (s *Service) deleteScopedProject(w http.ResponseWriter, r *http.Request, pathName string,
+	remove func(entityID string, projectID string) error,
+) {
+	ids, ok := s.pathIDs(w, r, pathName, "projectId")
+	if !ok {
+		return
+	}
+
+	if err := remove(ids[0], ids[1]); err != nil {
+		s.projectFailure(w, r, "delete project", err, zap.String("project_id", ids[1]))
+		return
+	}
+
+	s.Success(w, r, http.StatusOK, nil, nil)
+}
 
 // handleGetProjectByID gets a specific project by ID
 //
 //	@Summary		Get Project by ID
-//	@Description	get a specific project by its ID
+//	@Description	get a specific project by its ID, the meta includes the session user's role in it
 //	@Tags			project
 //	@Produce		json
-//	@Param			projectId	path	string	true	"the project ID"
-//	@Success		200			object	standardJsonResponse{data=thunderdome.Project}
-//	@Failure		404			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.Project}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId} [get]
 func (s *Service) handleGetProjectByID() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
-		role := ctx.Value(contextKeyUserProjectRole).(string)
+		role, _ := ctx.Value(contextKeyUserProjectRole).(string)
 
-		projectID := r.PathValue("projectId")
-		idErr := validate.Var(projectID, "required,uuid")
-		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
 			return
 		}
 
-		project, err := s.ProjectDataSvc.GetProjectByID(ctx, projectID)
+		project, err := s.ProjectDataSvc.GetProjectByID(ctx, ids[0])
+		if err == nil && project == nil {
+			err = thunderdome.ErrProjectNotFound
+		}
 		if err != nil {
-			s.Logger.Ctx(ctx).Error("handleGetProjectByID error", zap.Error(err), zap.String("project_id", projectID),
-				zap.Stringp("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
+			s.projectFailure(w, r, "get project", err, zap.String("project_id", ids[0]))
 			return
 		}
 
-		if project == nil {
-			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "Project not found"))
-			return
-		}
-
-		meta := map[string]string{
-			"role": role,
-		}
-
-		s.Success(w, r, http.StatusOK, project, meta)
+		s.Success(w, r, http.StatusOK, project, map[string]string{"role": role})
 	}
 }

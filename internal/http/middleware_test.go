@@ -1882,7 +1882,10 @@ func (m *MockSubscriptionDataService) ProjectIsSubscribed(ctx context.Context, p
 }
 
 // MockProjectDataSvc is a mock of ProjectDataSvc
-type MockProjectDataSvc struct{ mock.Mock }
+type MockProjectDataSvc struct {
+	ProjectDataSvc
+	mock.Mock
+}
 
 func (m *MockProjectDataSvc) CreateProject(ctx context.Context, project *thunderdome.Project) error {
 	panic("implement me")
@@ -1903,25 +1906,16 @@ func (m *MockProjectDataSvc) IsUserProjectMember(ctx context.Context, userID, pr
 	args := m.Called(ctx, userID, projectID)
 	return args.Bool(0), args.String(1), args.Error(2)
 }
-func (m *MockProjectDataSvc) GetProjectsByOrganization(ctx context.Context, organizationID string) ([]*thunderdome.Project, error) {
-	panic("implement me")
-}
 func (m *MockProjectDataSvc) UpdateOrganizationProject(ctx context.Context, project *thunderdome.Project) error {
 	panic("implement me")
 }
 func (m *MockProjectDataSvc) DeleteOrganizationProject(ctx context.Context, orgID string, projectID string) error {
 	panic("implement me")
 }
-func (m *MockProjectDataSvc) GetProjectsByDepartment(ctx context.Context, departmentID string) ([]*thunderdome.Project, error) {
-	panic("implement me")
-}
 func (m *MockProjectDataSvc) UpdateDepartmentProject(ctx context.Context, project *thunderdome.Project) error {
 	panic("implement me")
 }
 func (m *MockProjectDataSvc) DeleteDepartmentProject(ctx context.Context, deptID string, projectID string) error {
-	panic("implement me")
-}
-func (m *MockProjectDataSvc) GetProjectsByTeam(ctx context.Context, teamID string) ([]*thunderdome.Project, error) {
 	panic("implement me")
 }
 func (m *MockProjectDataSvc) UpdateTeamProject(ctx context.Context, project *thunderdome.Project) error {

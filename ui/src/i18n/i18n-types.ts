@@ -754,6 +754,106 @@ type RootTranslation = {
 	 */
 	magicLinkInvalid: string
 	/**
+	 * T​h​a​t​ ​p​r​o​j​e​c​t​ ​k​e​y​ ​i​s​ ​a​l​r​e​a​d​y​ ​u​s​e​d​ ​h​e​r​e​.
+	 */
+	projectKeyExists: string
+	/**
+	 * A​d​d​ ​e​x​i​s​t​i​n​g
+	 */
+	projectAddExisting: string
+	/**
+	 * A​d​d
+	 */
+	projectAddSession: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​n​o​t​h​i​n​g​ ​e​l​s​e​ ​t​o​ ​a​d​d​.
+	 */
+	projectNoSessionsToAdd: string
+	/**
+	 * A​d​d​e​d​ ​t​o​ ​t​h​e​ ​p​r​o​j​e​c​t​.
+	 */
+	projectSessionAdded: string
+	/**
+	 * O​n​l​y​ ​a​ ​f​a​c​i​l​i​t​a​t​o​r​ ​c​a​n​ ​a​d​d​ ​t​h​i​s​ ​t​o​ ​a​ ​p​r​o​j​e​c​t​.
+	 */
+	projectSessionRequiresFacilitator: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​a​d​d​ ​t​o​ ​t​h​e​ ​p​r​o​j​e​c​t​.
+	 */
+	projectSessionAddError: string
+	/**
+	 * t​o​ ​j​o​i​n​ ​y​o​u​r​ ​P​r​o​j​e​c​t
+	 */
+	registerJoinProject: string
+	/**
+	 * M​y​ ​P​r​o​j​e​c​t​s
+	 */
+	myProjects: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​y​o​u​r​ ​p​r​o​j​e​c​t​s​.
+	 */
+	myProjectsError: string
+	/**
+	 * A​d​d​ ​t​e​a​m
+	 */
+	projectTeamAdd: string
+	/**
+	 * R​e​m​o​v​e​ ​t​e​a​m
+	 */
+	projectTeamRemove: string
+	/**
+	 * R​e​m​o​v​e​ ​t​h​i​s​ ​t​e​a​m​ ​f​r​o​m​ ​t​h​e​ ​p​r​o​j​e​c​t​?
+	 */
+	projectTeamRemoveConfirm: string
+	/**
+	 * N​o​ ​t​e​a​m​s​ ​h​a​v​e​ ​b​e​e​n​ ​a​d​d​e​d​ ​y​e​t​.
+	 */
+	projectNoTeams: string
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​o​t​h​e​r​ ​t​e​a​m​s​ ​t​o​ ​a​d​d​.
+	 */
+	projectNoTeamsToAdd: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​u​p​d​a​t​e​ ​t​h​e​ ​p​r​o​j​e​c​t​'​s​ ​t​e​a​m​s​.
+	 */
+	projectTeamsError: string
+	/**
+	 * T​e​a​m​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	projectSessionTeam: string
+	/**
+	 * N​o​ ​t​e​a​m
+	 */
+	projectSessionNoTeam: string
+	/**
+	 * S​e​l​e​c​t​ ​e​x​i​s​t​i​n​g​ ​m​e​m​b​e​r​s
+	 */
+	projectSelectMembers: string
+	/**
+	 * P​e​o​p​l​e​ ​a​l​r​e​a​d​y​ ​i​n​ ​t​h​e​ ​p​r​o​j​e​c​t​'​s​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​o​r​ ​t​e​a​m​ ​a​r​e​ ​a​d​d​e​d​ ​r​i​g​h​t​ ​a​w​a​y​.​ ​A​n​y​o​n​e​ ​e​l​s​e​ ​i​s​ ​s​e​n​t​ ​a​n​ ​i​n​v​i​t​e​.
+	 */
+	projectInviteNote: string
+	/**
+	 * P​u​b​l​i​c
+	 */
+	projectPublic: string
+	/**
+	 * P​r​i​v​a​t​e
+	 */
+	projectPrivate: string
+	/**
+	 * P​u​b​l​i​c​:​ ​e​v​e​r​y​o​n​e​ ​i​n​ ​t​h​e​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​c​a​n​ ​o​p​e​n​ ​i​t
+	 */
+	projectPublicOrganization: string
+	/**
+	 * P​u​b​l​i​c​:​ ​e​v​e​r​y​o​n​e​ ​i​n​ ​t​h​e​ ​d​e​p​a​r​t​m​e​n​t​ ​c​a​n​ ​o​p​e​n​ ​i​t
+	 */
+	projectPublicDepartment: string
+	/**
+	 * A​ ​p​r​i​v​a​t​e​ ​p​r​o​j​e​c​t​ ​i​s​ ​o​n​l​y​ ​o​p​e​n​ ​t​o​ ​a​d​m​i​n​s​,​ ​p​e​o​p​l​e​ ​a​d​d​e​d​ ​t​o​ ​i​t​ ​a​n​d​ ​i​t​s​ ​t​e​a​m​s​.
+	 */
+	projectPrivateHelp: string
+	/**
 	 * C​h​e​c​k​ ​y​o​u​r​ ​e​m​a​i​l​.​ ​W​e​ ​s​e​n​t​ ​a​ ​l​i​n​k​ ​t​o​ ​{​e​m​a​i​l​}​,​ ​o​p​e​n​ ​i​t​ ​t​o​ ​a​c​t​i​v​a​t​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t​.​ ​I​f​ ​i​t​ ​e​x​p​i​r​e​s​,​ ​r​e​q​u​e​s​t​ ​a​ ​n​e​w​ ​o​n​e​ ​f​r​o​m​ ​t​h​e​ ​l​o​g​i​n​ ​p​a​g​e​.
 	 * @param {unknown} email
 	 */
@@ -4629,6 +4729,106 @@ export type TranslationFunctions = {
 	 * This login link is invalid or has expired. Request a new one.
 	 */
 	magicLinkInvalid: () => LocalizedString
+	/**
+	 * That project key is already used here.
+	 */
+	projectKeyExists: () => LocalizedString
+	/**
+	 * Add existing
+	 */
+	projectAddExisting: () => LocalizedString
+	/**
+	 * Add
+	 */
+	projectAddSession: () => LocalizedString
+	/**
+	 * You have nothing else to add.
+	 */
+	projectNoSessionsToAdd: () => LocalizedString
+	/**
+	 * Added to the project.
+	 */
+	projectSessionAdded: () => LocalizedString
+	/**
+	 * Only a facilitator can add this to a project.
+	 */
+	projectSessionRequiresFacilitator: () => LocalizedString
+	/**
+	 * Couldn't add to the project.
+	 */
+	projectSessionAddError: () => LocalizedString
+	/**
+	 * to join your Project
+	 */
+	registerJoinProject: () => LocalizedString
+	/**
+	 * My Projects
+	 */
+	myProjects: () => LocalizedString
+	/**
+	 * Couldn't load your projects.
+	 */
+	myProjectsError: () => LocalizedString
+	/**
+	 * Add team
+	 */
+	projectTeamAdd: () => LocalizedString
+	/**
+	 * Remove team
+	 */
+	projectTeamRemove: () => LocalizedString
+	/**
+	 * Remove this team from the project?
+	 */
+	projectTeamRemoveConfirm: () => LocalizedString
+	/**
+	 * No teams have been added yet.
+	 */
+	projectNoTeams: () => LocalizedString
+	/**
+	 * There are no other teams to add.
+	 */
+	projectNoTeamsToAdd: () => LocalizedString
+	/**
+	 * Couldn't update the project's teams.
+	 */
+	projectTeamsError: () => LocalizedString
+	/**
+	 * Team (optional)
+	 */
+	projectSessionTeam: () => LocalizedString
+	/**
+	 * No team
+	 */
+	projectSessionNoTeam: () => LocalizedString
+	/**
+	 * Select existing members
+	 */
+	projectSelectMembers: () => LocalizedString
+	/**
+	 * People already in the project's organization or team are added right away. Anyone else is sent an invite.
+	 */
+	projectInviteNote: () => LocalizedString
+	/**
+	 * Public
+	 */
+	projectPublic: () => LocalizedString
+	/**
+	 * Private
+	 */
+	projectPrivate: () => LocalizedString
+	/**
+	 * Public: everyone in the organization can open it
+	 */
+	projectPublicOrganization: () => LocalizedString
+	/**
+	 * Public: everyone in the department can open it
+	 */
+	projectPublicDepartment: () => LocalizedString
+	/**
+	 * A private project is only open to admins, people added to it and its teams.
+	 */
+	projectPrivateHelp: () => LocalizedString
 	/**
 	 * Check your email. We sent a link to {email}, open it to activate your account. If it expires, request a new one from the login page.
 	 */

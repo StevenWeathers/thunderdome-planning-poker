@@ -5,6 +5,8 @@
   import { user } from '../../stores';
   import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
+  import ProjectTeamSelect from '../project/ProjectTeamSelect.svelte';
+  import type { ProjectTeam } from '../../types/project';
   import TextInput from '../forms/TextInput.svelte';
   import GenerateCodeButton from '../forms/GenerateCodeButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
@@ -26,6 +28,8 @@
     teamId?: string;
     organizationId?: string;
     subscribed?: boolean;
+    /** project teams the user can create the storyboard for */
+    projectTeams?: ProjectTeam[];
   }
 
   let {
@@ -38,7 +42,11 @@
     teamId = '',
     organizationId = '',
     subscribed = false,
+    projectTeams = [],
   }: Props = $props();
+
+  let projectTeamId = $state('');
+  const projectTeamQuery = () => (projectTeamId ? `?teamId=${projectTeamId}` : '');
 
   const { SubscriptionsEnabled } = AppConfig;
 
@@ -157,8 +165,13 @@
       const results = await Promise.all(requests);
       availableTemplates = results.flatMap(result => result);
       templatesLoaded = true;
-    } catch {
-      notifications.danger('Failed to load color legend templates');
+    } catch (error: any) {
+      // project members outside the team and organization can't read their templates, which isn't an error here
+      if (scope !== 'project' || error?.[1]?.status !== 403) {
+        notifications.danger('Failed to load color legend templates');
+      } else {
+        templatesLoaded = true;
+      }
     } finally {
       isLoadingTemplates = false;
     }
@@ -186,7 +199,7 @@
       return;
     }
 
-    templateScopeTeamId = teamId;
+    templateScopeTeamId = projectTeamId || teamId;
     templateScopeOrganizationId = organizationId;
     canCopyFromTemplate = !SubscriptionsEnabled || subscribed;
     templateAccessLoaded = true;
@@ -228,12 +241,18 @@
       return;
     }
 
-    const prefixes = [
-      ...(scopeTeamId ? [`/api/teams/${scopeTeamId}`] : []),
-      ...(scopeOrganizationId ? [`/api/organizations/${scopeOrganizationId}`] : []),
-    ];
+    // the project endpoint lists its team's and organization's scales together
+    const prefixes =
+      scope === 'project'
+        ? [apiPrefix]
+        : [
+            ...(scopeTeamId ? [`/api/teams/${scopeTeamId}`] : []),
+            ...(scopeOrganizationId ? [`/api/organizations/${scopeOrganizationId}`] : []),
+          ];
 
-    void Promise.allSettled(prefixes.map(prefix => getScales(`${prefix}/estimation-scales`))).then(results => {
+    const query = scope === 'project' && scopeTeamId && scopeTeamId !== teamId ? `?teamId=${scopeTeamId}` : '';
+
+    void Promise.allSettled(prefixes.map(prefix => getScales(`${prefix}/estimation-scales${query}`))).then(results => {
       if (outdated) {
         return;
       }
@@ -251,7 +270,7 @@
 
   function createStoryboard(e: SubmitEvent) {
     e.preventDefault();
-    let endpoint = scope === 'project' ? `${apiPrefix}/storyboards` : `${apiPrefix}/users/${$user.id}/storyboards`;
+    let endpoint = scope === 'project' ? `${apiPrefix}/storyboards${projectTeamQuery()}` : `${apiPrefix}/users/${$user.id}/storyboards`;
     const body = {
       storyboardName,
       joinCode,
@@ -313,6 +332,10 @@
 </script>
 
 <form onsubmit={createStoryboard} name="createStoryboard">
+  {#if scope === 'project'}
+    <ProjectTeamSelect teams={projectTeams} bind:value={projectTeamId} onchange={resetTemplateSelection} />
+  {/if}
+
   <div class="mb-4">
     <label class="block text-gray-700 dark:text-gray-400 text-sm font-bold mb-2" for="storyboardName">
       {$LL.storyboardName()}

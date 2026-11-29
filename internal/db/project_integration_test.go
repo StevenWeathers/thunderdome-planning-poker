@@ -1,0 +1,334 @@
+package db_test
+
+import (
+	"context"
+	"database/sql"
+	"testing"
+
+	"github.com/pressly/goose/v3"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/subscription"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+type projectFixture struct {
+	org, dept, team, soloTeam string
+	orgProject, deptProject   string
+	teamProject, soloProject  string
+}
+
+func newProjectFixture(insert func(query string, args ...any) string) projectFixture {
+	var f projectFixture
+	f.org = insert(`INSERT INTO thunderdome.organization (name) VALUES ('integration') RETURNING id`)
+	f.dept = insert(`INSERT INTO thunderdome.organization_department (organization_id, name)
+		VALUES ($1, 'integration') RETURNING id`, f.org)
+	f.team = insert(`INSERT INTO thunderdome.team (name, department_id) VALUES ('integration', $1) RETURNING id`, f.dept)
+	f.soloTeam = insert(`INSERT INTO thunderdome.team (name) VALUES ('solo') RETURNING id`)
+	f.orgProject = insert(`INSERT INTO thunderdome.project (project_key, name, organization_id)
+		VALUES ('ORG', 'org', $1) RETURNING id`, f.org)
+	f.deptProject = insert(`INSERT INTO thunderdome.project (project_key, name, department_id)
+		VALUES ('DEPT', 'dept', $1) RETURNING id`, f.dept)
+	f.teamProject = insert(`INSERT INTO thunderdome.project (project_key, name, team_id)
+		VALUES ('TEAM', 'team', $1) RETURNING id`, f.team)
+	f.soloProject = insert(`INSERT INTO thunderdome.project (project_key, name, team_id)
+		VALUES ('SOLO', 'solo', $1) RETURNING id`, f.soloTeam)
+
+	return f
+}
+
+func TestProjectData(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	projects := &project.Service{DB: d.DB, Logger: d.Logger}
+	subscriptions := &subscription.Service{DB: d.DB, Logger: d.Logger}
+	insert := func(query string, args ...any) string { return insertID(t, d, query, args...) }
+	exec := func(query string, args ...any) {
+		_, err := d.DB.Exec(query, args...)
+		require.NoError(t, err)
+	}
+	f := newProjectFixture(insert)
+
+	member := func(table string, column string, id string, role string) string {
+		userID := insertUser(t, d)
+		exec(`INSERT INTO thunderdome.`+table+` (`+column+`, user_id, role) VALUES ($1, $2, $3)`, id, userID, role)
+
+		return userID
+	}
+
+	t.Run("access", func(t *testing.T) {
+		orgAdmin := member("organization_user", "organization_id", f.org, "ADMIN")
+		orgMember := member("organization_user", "organization_id", f.org, "MEMBER")
+		deptAdmin := member("department_user", "department_id", f.dept, "ADMIN")
+		deptMember := member("department_user", "department_id", f.dept, "MEMBER")
+		teamMember := member("team_user", "team_id", f.team, "MEMBER")
+		outsider := insertUser(t, d)
+		invited := member("project_user", "project_id", f.teamProject, "MEMBER")
+		promoted := member("team_user", "team_id", f.team, "MEMBER")
+		require.NoError(t, projects.ProjectAddUser(ctx, f.teamProject, promoted, "ADMIN"))
+
+		tests := []struct {
+			name    string
+			userID  string
+			project string
+			role    string
+		}{
+			{"organization admin on a team project", orgAdmin, f.teamProject, "ADMIN"},
+			{"organization admin on a department project", orgAdmin, f.deptProject, "ADMIN"},
+			{"organization member on a private organization project", orgMember, f.orgProject, ""},
+			{"organization member on a team project", orgMember, f.teamProject, ""},
+			{"organization member on a department project", orgMember, f.deptProject, ""},
+			{"department admin on a team project", deptAdmin, f.teamProject, "ADMIN"},
+			{"department admin on an organization project", deptAdmin, f.orgProject, ""},
+			{"department member on a private department project", deptMember, f.deptProject, ""},
+			{"department member on a team project", deptMember, f.teamProject, ""},
+			{"team member on a team project", teamMember, f.teamProject, "MEMBER"},
+			{"project role overrides team membership", promoted, f.teamProject, "ADMIN"},
+			{"invited user", invited, f.teamProject, "MEMBER"},
+			{"invited user on another project", invited, f.orgProject, ""},
+			{"outsider", outsider, f.teamProject, ""},
+		}
+
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				isMember, role, err := projects.IsUserProjectMember(ctx, tt.userID, tt.project)
+				require.NoError(t, err)
+				assert.Equal(t, tt.role != "", isMember)
+				assert.Equal(t, tt.role, role)
+			})
+		}
+
+		t.Run("public projects open to their organization or department", func(t *testing.T) {
+			exec(`UPDATE thunderdome.project SET is_public = TRUE WHERE id IN ($1, $2, $3)`,
+				f.orgProject, f.deptProject, f.teamProject)
+			defer exec(`UPDATE thunderdome.project SET is_public = FALSE`)
+
+			for _, c := range []struct {
+				userID, project string
+				want            bool
+			}{
+				{orgMember, f.orgProject, true},
+				{orgMember, f.deptProject, false},
+				{deptMember, f.deptProject, true},
+				{orgMember, f.teamProject, false},
+				{outsider, f.orgProject, false},
+			} {
+				isMember, _, err := projects.IsUserProjectMember(ctx, c.userID, c.project)
+				require.NoError(t, err)
+				assert.Equal(t, c.want, isMember)
+			}
+		})
+
+		// listings must agree with the access check for every user and project
+		for _, public := range []bool{false, true} {
+			exec(`UPDATE thunderdome.project SET is_public = $1`, public)
+			users := []string{orgAdmin, orgMember, deptAdmin, deptMember, teamMember, outsider, invited, promoted}
+			for _, userID := range users {
+				listed := map[string]bool{}
+				for _, list := range []func() ([]*thunderdome.Project, int, error){
+					func() ([]*thunderdome.Project, int, error) {
+						return projects.GetProjectsByOrganization(ctx, f.org, userID, 50, 0)
+					},
+					func() ([]*thunderdome.Project, int, error) {
+						return projects.GetProjectsByDepartment(ctx, f.dept, userID, 50, 0)
+					},
+					func() ([]*thunderdome.Project, int, error) {
+						return projects.GetProjectsByTeam(ctx, f.team, userID, 50, 0)
+					},
+				} {
+					found, count, err := list()
+					require.NoError(t, err)
+					assert.Equal(t, len(found), count)
+					for _, p := range found {
+						listed[p.ID] = true
+					}
+				}
+				for _, projectID := range []string{f.orgProject, f.deptProject, f.teamProject} {
+					isMember, _, err := projects.IsUserProjectMember(ctx, userID, projectID)
+					require.NoError(t, err)
+					assert.Equal(t, isMember, listed[projectID], "public %v user %s project %s", public, userID, projectID)
+				}
+			}
+		}
+		exec(`UPDATE thunderdome.project SET is_public = FALSE`)
+	})
+
+	t.Run("teams", func(t *testing.T) {
+		orgTeam := insert(`INSERT INTO thunderdome.team (name, organization_id) VALUES ('direct', $1) RETURNING id`, f.org)
+		member := insertUser(t, d)
+		exec(`INSERT INTO thunderdome.team_user (team_id, user_id, role) VALUES ($1, $2, 'MEMBER')`, orgTeam, member)
+
+		available := func(projectID string) []string {
+			teams, err := projects.GetAvailableProjectTeams(ctx, projectID)
+			require.NoError(t, err)
+			ids := make([]string, 0, len(teams))
+			for _, team := range teams {
+				ids = append(ids, team.ID)
+			}
+
+			return ids
+		}
+		assert.ElementsMatch(t, []string{f.team, orgTeam}, available(f.orgProject))
+		assert.ElementsMatch(t, []string{f.team}, available(f.deptProject))
+		assert.Empty(t, available(f.teamProject))
+
+		assert.ErrorIs(t, projects.ProjectAddTeam(ctx, f.deptProject, orgTeam), thunderdome.ErrProjectTeamNotEligible)
+		assert.ErrorIs(t, projects.ProjectAddTeam(ctx, f.orgProject, f.soloTeam), thunderdome.ErrProjectTeamNotEligible)
+		require.NoError(t, projects.ProjectAddTeam(ctx, f.orgProject, orgTeam))
+		require.NoError(t, projects.ProjectAddTeam(ctx, f.orgProject, orgTeam), "adding twice is fine")
+		assert.ElementsMatch(t, []string{f.team}, available(f.orgProject))
+
+		teams, err := projects.GetProjectTeams(ctx, f.orgProject, member)
+		require.NoError(t, err)
+		require.Len(t, teams, 1)
+		assert.True(t, teams[0].CanUse)
+
+		// the member has no organization row, so only the team gives them access
+		isMember, role, err := projects.IsUserProjectMember(ctx, member, f.orgProject)
+		require.NoError(t, err)
+		assert.True(t, isMember)
+		assert.Equal(t, "MEMBER", role)
+
+		list, count, err := projects.GetProjectsByTeam(ctx, orgTeam, member, 10, 0)
+		require.NoError(t, err)
+		assert.Equal(t, 1, count)
+		require.Len(t, list, 1)
+		assert.Equal(t, f.orgProject, list[0].ID)
+
+		require.NoError(t, projects.ProjectRemoveTeam(ctx, f.orgProject, orgTeam))
+		assert.ErrorIs(t, projects.ProjectRemoveTeam(ctx, f.orgProject, orgTeam), thunderdome.ErrProjectTeamNotFound)
+		isMember, _, err = projects.IsUserProjectMember(ctx, member, f.orgProject)
+		require.NoError(t, err)
+		assert.False(t, isMember)
+	})
+
+	t.Run("users who need no invite", func(t *testing.T) {
+		orgUser := insertUser(t, d)
+		exec(`INSERT INTO thunderdome.organization_user (organization_id, user_id, role) VALUES ($1, $2, 'MEMBER')`,
+			f.org, orgUser)
+		ids := func(projectID string) []string {
+			users, err := projects.GetProjectAvailableUsers(ctx, projectID)
+			require.NoError(t, err)
+			result := make([]string, 0, len(users))
+			for _, user := range users {
+				result = append(result, user.ID)
+			}
+
+			return result
+		}
+
+		assert.Contains(t, ids(f.teamProject), orgUser)
+		assert.NotContains(t, ids(f.soloProject), orgUser)
+		require.NoError(t, projects.ProjectAddUser(ctx, f.teamProject, orgUser, "MEMBER"))
+		assert.NotContains(t, ids(f.teamProject), orgUser)
+	})
+
+	t.Run("scope follows the parents of the owner", func(t *testing.T) {
+		scope, err := projects.GetProjectScope(ctx, f.teamProject)
+		require.NoError(t, err)
+		assert.Equal(t, thunderdome.ProjectScope{TeamID: f.team, DepartmentID: f.dept, OrganizationID: f.org}, *scope)
+
+		scope, err = projects.GetProjectScope(ctx, f.soloProject)
+		require.NoError(t, err)
+		assert.Equal(t, thunderdome.ProjectScope{TeamID: f.soloTeam}, *scope)
+	})
+
+	t.Run("an organization subscription covers its team projects", func(t *testing.T) {
+		exec(`INSERT INTO thunderdome.subscription (user_id, organization_id, customer_id, subscription_id, type,
+			active, expires) VALUES ($1, $2, 'c', 's', 'organization', TRUE, NOW() + INTERVAL '1 day')`,
+			insertUser(t, d), f.org)
+
+		want := map[string]bool{f.orgProject: true, f.deptProject: true, f.teamProject: true, f.soloProject: false}
+		for id, subscribed := range want {
+			got, err := subscriptions.ProjectIsSubscribed(ctx, id)
+			require.NoError(t, err)
+			assert.Equal(t, subscribed, got, id)
+		}
+	})
+
+	t.Run("writes", func(t *testing.T) {
+		p := &thunderdome.Project{ProjectKey: "NEW", Name: "new", TeamID: &f.team}
+		require.NoError(t, projects.CreateProject(ctx, p))
+		assert.NotEmpty(t, p.ID)
+		assert.False(t, p.CreatedAt.IsZero())
+		assert.Nil(t, p.OrganizationID)
+
+		duplicate := &thunderdome.Project{ProjectKey: "NEW", Name: "again", TeamID: &f.team}
+		assert.ErrorIs(t, projects.CreateProject(ctx, duplicate), thunderdome.ErrProjectKeyExists)
+
+		other := &thunderdome.Project{ID: p.ID, ProjectKey: "NEW", Name: "stolen", TeamID: &f.soloTeam}
+		assert.ErrorIs(t, projects.UpdateTeamProject(ctx, other), thunderdome.ErrProjectNotFound)
+		assert.ErrorIs(t, projects.DeleteTeamProject(ctx, f.soloTeam, p.ID), thunderdome.ErrProjectNotFound)
+
+		exec(`UPDATE thunderdome.project SET description = NULL WHERE id = $1`, p.ID)
+		list, count, err := projects.GetProjectsByTeam(ctx, f.team, "", 1, 0)
+		require.NoError(t, err)
+		assert.Equal(t, 2, count)
+		require.Len(t, list, 1)
+		assert.Equal(t, p.ID, list[0].ID)
+
+		require.NoError(t, projects.DeleteTeamProject(ctx, f.team, p.ID))
+	})
+
+	t.Run("invites and direct members", func(t *testing.T) {
+		userID := insertUser(t, d)
+		inviteID, err := projects.ProjectInviteUser(ctx, f.soloProject, "Invitee@thunderdome.dev", "MEMBER")
+		require.NoError(t, err)
+
+		pending, err := projects.ProjectGetUserPendingInvites(ctx, "invitee@thunderdome.dev")
+		require.NoError(t, err)
+		require.Len(t, pending, 1)
+		assert.Equal(t, "solo", pending[0].ProjectName)
+
+		require.NoError(t, projects.ProjectDeleteUserInvite(ctx, f.soloProject, inviteID))
+		_, err = projects.ProjectUserGetInviteByID(ctx, inviteID)
+		assert.Error(t, err)
+
+		require.NoError(t, projects.ProjectAddUser(ctx, f.soloProject, userID, "MEMBER"))
+		require.NoError(t, projects.ProjectUpdateUser(ctx, f.soloProject, userID, "ADMIN"))
+
+		users, count, err := projects.GetProjectUsers(ctx, f.soloProject, 10, 0)
+		require.NoError(t, err)
+		assert.Equal(t, 1, count)
+		require.Len(t, users, 1)
+		assert.Equal(t, "ADMIN", users[0].Role)
+
+		mine, count, err := projects.GetUserProjects(ctx, userID, 10, 0)
+		require.NoError(t, err)
+		assert.Equal(t, 1, count)
+		require.Len(t, mine, 1)
+		assert.Equal(t, f.soloProject, mine[0].ID)
+
+		require.NoError(t, projects.ProjectRemoveUser(ctx, f.soloProject, userID))
+		assert.ErrorIs(t, projects.ProjectRemoveUser(ctx, f.soloProject, userID), thunderdome.ErrProjectUserNotFound)
+	})
+
+	t.Run("item rows", func(t *testing.T) {
+		typeID := insert(`INSERT INTO thunderdome.item_type (name, type_key, team_id)
+			VALUES ('solo', 'solo', $1) RETURNING id`, f.soloTeam)
+		_, err := d.DB.Exec(`INSERT INTO thunderdome.item_type (name, type_key, team_id) VALUES ('solo', 'solo', $1)`,
+			f.soloTeam)
+		assert.Error(t, err, "a type key is unique within a scope with NULL columns")
+
+		author := insertUser(t, d)
+		itemID := insert(`INSERT INTO thunderdome.project_item (project_id, item_key, title, type_id, status_id, rank,
+			created_by) SELECT $1, 'SOLO-1', 'item', $2, id, 'a', $3 FROM thunderdome.item_status LIMIT 1 RETURNING id`,
+			f.soloProject, typeID, author)
+
+		exec(`DELETE FROM thunderdome.users WHERE id = $1`, author)
+		var createdBy sql.NullString
+		require.NoError(t, d.DB.QueryRow(`SELECT created_by FROM thunderdome.project_item WHERE id = $1`, itemID).
+			Scan(&createdBy))
+		assert.False(t, createdBy.Valid)
+
+		// the team's project, item and item type go with it
+		exec(`DELETE FROM thunderdome.team WHERE id = $1`, f.soloTeam)
+	})
+
+	t.Run("migrations roll back and reapply", func(t *testing.T) {
+		require.NoError(t, goose.DownTo(d.DB, "migrations", 20250813030532))
+		require.NoError(t, goose.Up(d.DB, "migrations"))
+	})
+}

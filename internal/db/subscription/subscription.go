@@ -256,38 +256,18 @@ func (s *Service) DeleteSubscription(ctx context.Context, id string) error {
 func (s *Service) ProjectIsSubscribed(ctx context.Context, projectID string) (bool, error) {
 	var subscribed bool
 
-	// Project subscription resolution order:
-	// 1. Direct team subscription if project has a team_id.
-	// 2. Organization subscription via either:
-	//    a. Direct organization_id on project
-	//    b. Organization owning the department if project has department_id
-	// (There is currently no department-level subscription, departments inherit org subscription.)
+	// A team subscription covers the team's projects. An organization subscription covers the projects of the
+	// organization, its departments and its teams.
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT COALESCE((
-			SELECT TRUE FROM (
-					-- Team subscription
-					SELECT TRUE FROM thunderdome.subscription s
-					JOIN thunderdome.project p ON p.team_id = s.team_id
-					WHERE p.id = $1
-						AND s.active = TRUE
-						AND s.expires > CURRENT_TIMESTAMP
-					UNION ALL
-					-- Organization subscription direct
-					SELECT TRUE FROM thunderdome.subscription s
-					JOIN thunderdome.project p ON p.organization_id = s.organization_id
-					WHERE p.id = $1
-						AND p.organization_id IS NOT NULL
-						AND s.active = TRUE
-						AND s.expires > CURRENT_TIMESTAMP
-					UNION ALL
-					-- Organization subscription via department
-					SELECT TRUE FROM thunderdome.subscription s
-					JOIN thunderdome.project p ON p.id = $1 AND p.department_id IS NOT NULL
-					JOIN thunderdome.organization_department od ON p.department_id = od.id AND s.organization_id = od.organization_id
-					WHERE s.active = TRUE
-						AND s.expires > CURRENT_TIMESTAMP
-			) sub LIMIT 1), FALSE
-		) AS is_subscribed;`,
+		`SELECT EXISTS (
+			SELECT 1
+			FROM thunderdome.project p
+			LEFT JOIN thunderdome.team t ON t.id = p.team_id
+			LEFT JOIN thunderdome.organization_department od ON od.id = COALESCE(p.department_id, t.department_id)
+			JOIN thunderdome.subscription s ON s.team_id = p.team_id
+				OR s.organization_id = COALESCE(p.organization_id, t.organization_id, od.organization_id)
+			WHERE p.id = $1 AND s.active = TRUE AND s.expires > CURRENT_TIMESTAMP
+		)`,
 		projectID,
 	).Scan(&subscribed)
 	if err != nil {

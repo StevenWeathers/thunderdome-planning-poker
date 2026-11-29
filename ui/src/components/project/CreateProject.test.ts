@@ -1,0 +1,70 @@
+import { describe, expect, it, vi } from 'vitest';
+import { render } from 'vitest-browser-svelte';
+import { page } from 'vitest/browser';
+
+import CreateProject from './CreateProject.svelte';
+
+const notifications = () => ({
+  show: vi.fn(),
+  success: vi.fn(),
+  danger: vi.fn(),
+  warning: vi.fn(),
+  info: vi.fn(),
+  removeToast: vi.fn(),
+});
+
+describe('CreateProject', () => {
+  it('sends what the project belongs to when an admin edits it', async () => {
+    const xfetch = vi.fn(() => Promise.resolve(new Response(JSON.stringify({ data: {} }))));
+    render(CreateProject, {
+      xfetch,
+      notifications: notifications(),
+      apiPrefix: '/api/admin',
+      projectId: 'p1',
+      projectKey: 'ABC',
+      projectName: 'Apollo',
+      teamId: 't1',
+    });
+
+    await page.getByRole('button', { name: 'Update Project' }).click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/admin/projects/p1', {
+      method: 'PUT',
+      body: { projectKey: 'ABC', name: 'Apollo', isPublic: false, teamId: 't1' },
+    });
+  });
+
+  it('creates a private project unless it is made public', async () => {
+    const xfetch = vi.fn(() => Promise.resolve(new Response(JSON.stringify({ data: {} }))));
+    render(CreateProject, {
+      xfetch,
+      notifications: notifications(),
+      apiPrefix: '/api/organizations/o1',
+      organizationId: 'o1',
+      projectKey: 'ABC',
+      projectName: 'Apollo',
+    });
+
+    await page.getByText('Public: everyone in the organization can open it').click();
+    await page.getByRole('button', { name: 'Create Project' }).click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/organizations/o1/projects', {
+      method: 'POST',
+      body: { projectKey: 'ABC', name: 'Apollo', isPublic: true, organizationId: 'o1' },
+    });
+  });
+
+  it('says when the key is already used', async () => {
+    const notify = notifications();
+    render(CreateProject, {
+      xfetch: vi.fn(() => Promise.reject(['Conflict', new Response(null, { status: 409 })])),
+      notifications: notify,
+      projectKey: 'ABC',
+      projectName: 'Apollo',
+    });
+
+    await page.getByRole('button', { name: 'Create Project' }).click();
+
+    await vi.waitFor(() => expect(notify.danger).toHaveBeenCalledWith('That project key is already used here.'));
+  });
+});

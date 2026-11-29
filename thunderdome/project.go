@@ -1,18 +1,96 @@
 package thunderdome
 
 import (
+	"errors"
+	"regexp"
+	"strings"
 	"time"
 )
 
+var (
+	// ErrProjectNotFound is returned when a project doesn't exist in the scope it was looked up in
+	ErrProjectNotFound = errors.New("PROJECT_NOT_FOUND")
+	// ErrProjectKeyExists is returned when the project key is already used in the same scope
+	ErrProjectKeyExists = errors.New("PROJECT_KEY_EXISTS")
+	// ErrProjectKeyInvalid is returned when the project key isn't 2 to 10 letters or digits
+	ErrProjectKeyInvalid = errors.New("PROJECT_KEY_INVALID")
+	// ErrProjectUserNotFound is returned when the user isn't a direct member of the project
+	ErrProjectUserNotFound = errors.New("PROJECT_USER_NOT_FOUND")
+	// ErrProjectTeamNotFound is returned when the team doesn't take part in the project
+	ErrProjectTeamNotFound = errors.New("PROJECT_TEAM_NOT_FOUND")
+	// ErrProjectTeamNotEligible is returned when the team isn't part of the project's organization or department
+	ErrProjectTeamNotEligible = errors.New("PROJECT_TEAM_NOT_ELIGIBLE")
+)
+
+// ProjectTeam is a team that takes part, or could take part, in an organization or department project
+type ProjectTeam struct {
+	ID             string  `json:"id"`
+	Name           string  `json:"name"`
+	DepartmentID   *string `json:"departmentId"`
+	DepartmentName string  `json:"departmentName"`
+	// CanUse reports whether the session user may create the project's sessions for this team
+	CanUse bool `json:"canUse"`
+}
+
+var projectKeyPattern = regexp.MustCompile(`^[A-Z0-9]{2,10}$`)
+
+// NormalizeProjectKey trims and uppercases a project key and confirms it is valid
+func NormalizeProjectKey(key string) (string, error) {
+	normalized := strings.ToUpper(strings.TrimSpace(key))
+	if !projectKeyPattern.MatchString(normalized) {
+		return "", ErrProjectKeyInvalid
+	}
+
+	return normalized, nil
+}
+
 // Project represents a project within an organization, department, or team
 type Project struct {
-	ID             string    `json:"id" db:"id"`
-	ProjectKey     string    `json:"projectKey" db:"project_key"`
-	Name           string    `json:"name" db:"name"`
-	Description    string    `json:"description" db:"description"`
-	OrganizationID *string   `json:"organizationId" db:"organization_id"`
-	DepartmentID   *string   `json:"departmentId" db:"department_id"`
-	TeamID         *string   `json:"teamId" db:"team_id"`
-	CreatedAt      time.Time `json:"createdAt" db:"created_at"`
-	UpdatedAt      time.Time `json:"updatedAt" db:"updated_at"`
+	ID             string  `json:"id" db:"id"`
+	ProjectKey     string  `json:"projectKey" db:"project_key"`
+	Name           string  `json:"name" db:"name"`
+	Description    string  `json:"description" db:"description"`
+	OrganizationID *string `json:"organizationId" db:"organization_id"`
+	DepartmentID   *string `json:"departmentId" db:"department_id"`
+	TeamID         *string `json:"teamId" db:"team_id"`
+	// IsPublic opens an organization or department project to everyone in it
+	IsPublic  bool      `json:"isPublic" db:"is_public"`
+	CreatedAt time.Time `json:"createdAt" db:"created_at"`
+	UpdatedAt time.Time `json:"updatedAt" db:"updated_at"`
+}
+
+// ProjectScope is the team, department and organization a project belongs to, including the parents of its owner.
+// Empty values mean the project has none.
+type ProjectScope struct {
+	TeamID         string
+	DepartmentID   string
+	OrganizationID string
+}
+
+// UserProject is a project the user was added to, with their role in it
+type UserProject struct {
+	Project
+	Role string `json:"role"`
+}
+
+// ProjectUser is a direct member of a project
+type ProjectUser struct {
+	ID           string `json:"id"`
+	Name         string `json:"name"`
+	Email        string `json:"email"`
+	Role         string `json:"role"`
+	Avatar       string `json:"avatar"`
+	GravatarHash string `json:"gravatarHash"`
+	PictureURL   string `json:"pictureUrl"`
+}
+
+// ProjectUserInvite is a pending invite to join a project
+type ProjectUserInvite struct {
+	InviteID    string    `json:"invite_id"`
+	ProjectID   string    `json:"project_id"`
+	ProjectName string    `json:"project_name"`
+	Email       string    `json:"email"`
+	Role        string    `json:"role"`
+	CreatedDate time.Time `json:"created_date"`
+	ExpireDate  time.Time `json:"expire_date"`
 }

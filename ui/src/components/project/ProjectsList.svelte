@@ -1,5 +1,6 @@
 <script lang="ts">
   import Table from '../table/Table.svelte';
+  import Badge from '../global/Badge.svelte';
   import HeadCol from '../table/HeadCol.svelte';
   import TableRow from '../table/TableRow.svelte';
   import RowCol from '../table/RowCol.svelte';
@@ -43,6 +44,7 @@
     organizationId?: string;
     departmentId?: string;
     teamId?: string;
+    isPublic?: boolean;
     createdAt: string;
   }
 
@@ -117,6 +119,9 @@
   // Only allow create button if user has permissions AND a scope is set
   let canCreateProject = $derived((isAdmin || isEntityAdmin) && hasScopeSet);
 
+  // a team page also lists the organization and department projects the team takes part in
+  const canManage = (project: Project) => (isAdmin || isEntityAdmin) && (!teamId || project.teamId === teamId);
+
   function getProjectScope(project: Project): string {
     if (project.teamId) return 'Team';
     if (project.departmentId) return 'Department';
@@ -187,6 +192,14 @@
               <RowCol>
                 <div class="font-medium text-gray-900 dark:text-gray-200">
                   <span data-testid="project-name">{project.name}</span>
+                  {#if !project.teamId}
+                    <Badge
+                      label={project.isPublic ? $LL.projectPublic() : $LL.projectPrivate()}
+                      color={project.isPublic ? 'green' : 'gray'}
+                      testId="project-visibility"
+                      class="ms-2"
+                    />
+                  {/if}
                 </div>
               </RowCol>
               <RowCol>
@@ -220,16 +233,14 @@
                 </span>
               </RowCol>
               <RowCol type="action">
-                {#if isAdmin || isEntityAdmin}
-                  <CrudActions
-                    detailsLink={isAdminPage
-                      ? `${appRoutes.adminProjects}/${project.id}`
-                      : `${appRoutes.projects}/${project.id}`}
-                    detailsLinkText="View Project"
-                    editBtnClickHandler={toggleUpdateProject(project)}
-                    deleteBtnClickHandler={toggleRemoveProject(project.id)}
-                  />
-                {/if}
+                <CrudActions
+                  detailsLink={`${appRoutes.projects}/${project.id}`}
+                  detailsLinkText="View Project"
+                  editBtnEnabled={canManage(project)}
+                  editBtnClickHandler={toggleUpdateProject(project)}
+                  deleteBtnEnabled={canManage(project)}
+                  deleteBtnClickHandler={toggleRemoveProject(project.id)}
+                />
               </RowCol>
             </TableRow>
           {/each}
@@ -268,6 +279,7 @@
       organizationId={updateProject.organizationId || organizationId}
       departmentId={updateProject.departmentId || departmentId}
       teamId={updateProject.teamId || teamId}
+      isPublic={updateProject.isPublic}
       {apiPrefix}
       {xfetch}
       {notifications}

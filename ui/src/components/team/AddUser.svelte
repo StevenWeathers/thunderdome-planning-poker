@@ -18,6 +18,8 @@
     pageType?: string;
     orgId?: string;
     deptId?: string;
+    /** lists people who can be added without an invite, for projects */
+    availableUsersEndpoint?: string;
     notifications: NotificationService;
     xfetch: ApiClient;
   }
@@ -29,6 +31,7 @@
     pageType = '',
     orgId = '',
     deptId = '',
+    availableUsersEndpoint = '',
     notifications,
     xfetch,
   }: Props = $props();
@@ -39,13 +42,14 @@
   let userEmail = $state('');
   let selectedOrgUsers = $state<string[]>([]);
   let selectedDeptUsers = $state<string[]>([]);
+  let selectedAvailableUsers = $state<string[]>([]);
   let role = $state('');
 
   let organizationUsers = $state<any[]>([]);
   let departmentUsers = $state<any[]>([]);
 
   const fallbackEmailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  const selectedUserIds = $derived([...new Set([...selectedOrgUsers, ...selectedDeptUsers])]);
+  const selectedUserIds = $derived([...new Set([...selectedOrgUsers, ...selectedDeptUsers, ...selectedAvailableUsers])]);
   const inviteEmailTokens = $derived(
     userEmail
       .split(/[\n,;]+/)
@@ -93,6 +97,22 @@
     }
   }
 
+  let availableUsers = $state<{ id: string; name: string; email: string }[]>([]);
+
+  function getAvailableUsers() {
+    xfetch(availableUsersEndpoint)
+      .then(res => res.json())
+      .then(function (result) {
+        availableUsers = result.data;
+      })
+      .catch(function (error) {
+        // project admins from outside the organization can't list its people, they invite by email instead
+        if (error?.[1]?.status !== 403) {
+          notifications.danger($LL.teamGetUsersError());
+        }
+      });
+  }
+
   function clearInviteEmails() {
     userEmail = '';
   }
@@ -100,6 +120,7 @@
   function clearSelectedUsers() {
     selectedOrgUsers = [];
     selectedDeptUsers = [];
+    selectedAvailableUsers = [];
   }
 
   function onInviteInput() {
@@ -146,6 +167,9 @@
   onMount(() => {
     getOrganizationUsers();
     getDepartmentUsers();
+    if (availableUsersEndpoint) {
+      getAvailableUsers();
+    }
     focusInput?.focus();
   });
 </script>
@@ -203,7 +227,26 @@
       </div>
     {/if}
 
-    {#if showOrgUsers || showDeptUsers}
+    {#if availableUsers.length > 0}
+      <div class="mb-4">
+        <label class="text-gray-700 dark:text-gray-400 font-bold mb-2" for="availableUser">
+          {$LL.projectSelectMembers()}
+        </label>
+        <MultiSelectInput
+          bind:value={selectedAvailableUsers}
+          onchange={clearInviteEmails}
+          id="availableUser"
+          name="availableUser"
+          size="6"
+        >
+          {#each availableUsers as availableUser}
+            <option value={availableUser.id}>{availableUser.name} ({availableUser.email})</option>
+          {/each}
+        </MultiSelectInput>
+      </div>
+    {/if}
+
+    {#if showOrgUsers || showDeptUsers || availableUsers.length > 0}
       <div class="relative">
         <div class="absolute inset-0 flex items-center">
           <div class="w-full border-t border-gray-300"></div>
@@ -242,7 +285,9 @@
     </div>
 
     <div class="mb-4 text-gray-700 dark:text-gray-400 text-sm">
-      {#if AppConfig.LdapEnabled || AppConfig.HeaderAuthEnabled}
+      {#if pageType === 'project'}
+        {$LL.projectInviteNote()}
+      {:else if AppConfig.LdapEnabled || AppConfig.HeaderAuthEnabled}
         {$LL.addUserWillInviteNotFoundFieldNote({ pageType })}
       {:else}
         {$LL.inviteUserFieldNote({ pageType })}

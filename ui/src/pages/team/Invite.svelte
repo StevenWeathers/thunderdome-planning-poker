@@ -52,6 +52,10 @@
       return appRoutes.organization;
     }
 
+    if (inviteType === 'project') {
+      return appRoutes.projects;
+    }
+
     return '';
   }
 

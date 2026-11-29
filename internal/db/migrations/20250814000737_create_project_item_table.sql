@@ -168,7 +168,7 @@ CREATE INDEX idx_project_item_project_id ON thunderdome.project_item(project_id)
 -- +goose Down
 -- +goose StatementBegin
 
-- Drop indexes
+-- Drop indexes
 DROP INDEX IF EXISTS thunderdome.idx_item_priority_level;
 DROP INDEX IF EXISTS thunderdome.idx_item_status_sort_order;
 DROP INDEX IF EXISTS thunderdome.idx_item_priority_org_dept_team;

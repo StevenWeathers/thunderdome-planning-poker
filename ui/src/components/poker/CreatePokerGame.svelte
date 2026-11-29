@@ -9,6 +9,8 @@
   import TextInput from '../forms/TextInput.svelte';
   import GenerateCodeButton from '../forms/GenerateCodeButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
+  import ProjectTeamSelect from '../project/ProjectTeamSelect.svelte';
+  import type { ProjectTeam } from '../../types/project';
   import Checkbox from '../forms/Checkbox.svelte';
   import ImportModal from './ImportModal.svelte';
   import SelectWithSubtext from '../forms/SelectWithSubtext.svelte';
@@ -24,9 +26,14 @@
     xfetch: ApiClient;
     apiPrefix?: string;
     scope?: 'user' | 'project';
+    /** project teams the user can create the game for */
+    projectTeams?: ProjectTeam[];
   }
 
-  let { notifications, router, xfetch, apiPrefix = '/api', scope = 'user' }: Props = $props();
+  let { notifications, router, xfetch, apiPrefix = '/api', scope = 'user', projectTeams = [] }: Props = $props();
+
+  let projectTeamId = $state('');
+  const projectTeamQuery = () => (projectTeamId ? `?teamId=${projectTeamId}` : '');
 
   const allowedPointAverages = ['ceil', 'round', 'floor'];
 
@@ -95,7 +102,7 @@
 
   function createBattle(e) {
     e.preventDefault();
-    let endpoint = scope === 'project' ? `${apiPrefix}/poker` : `${apiPrefix}/users/${$user.id}/battles`;
+    let endpoint = scope === 'project' ? `${apiPrefix}/poker${projectTeamQuery()}` : `${apiPrefix}/users/${$user.id}/battles`;
 
     if (selectedEstimationScale === '' || allowedPointValues.length === 0) {
       notifications.danger('Must select an estimation scale and allowed point values.');
@@ -160,6 +167,25 @@
       })
       .catch(function () {
         notifications.danger('Failed to get public estimation scales');
+      });
+  }
+
+  // a project offers the scales of its team and organization, including to members who belong to neither
+  function getProjectEstimationScales() {
+    teamEstimationScales = [];
+    selectedEstimationScale = '';
+    allowedPointValues = [];
+    points = [];
+    combineEstimationScales();
+
+    xfetch(`${apiPrefix}/estimation-scales${projectTeamQuery()}`)
+      .then(res => res.json())
+      .then(function (result) {
+        teamEstimationScales = result.data;
+        combineEstimationScales();
+      })
+      .catch(function () {
+        notifications.danger('Failed to get project estimation scales');
       });
   }
 
@@ -314,7 +340,11 @@
     if (!$user.id) {
       router.route(appRoutes.register);
     }
-    getTeams();
+    if (scope === 'project') {
+      getProjectEstimationScales();
+    } else {
+      getTeams();
+    }
     getPublicEstimateScales();
 
     // Focus the battle name input field
@@ -339,7 +369,11 @@
     </div>
   </div>
 
-  {#if apiPrefix === '/api' && $user.rank !== 'GUEST'}
+  {#if scope === 'project'}
+    <ProjectTeamSelect teams={projectTeams} bind:value={projectTeamId} onchange={getProjectEstimationScales} />
+  {/if}
+
+  {#if scope !== 'project' && $user.rank !== 'GUEST'}
     <div class="mb-4">
       <label class="text-gray-700 dark:text-gray-400 text-sm font-bold inline-block mb-2" for="selectedTeam">
         {$LL.associateTeam()}

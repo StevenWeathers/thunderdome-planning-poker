@@ -163,7 +163,7 @@
 
   {#if AppConfig.FeatureProject}
     <div class="mt-8">
-      {#if !AppConfig.SubscriptionsEnabled || (AppConfig.SubscriptionsEnabled && organization.subscribed)}
+      {#if !AppConfig.SubscriptionsEnabled || team.subscribed || organization.subscribed}
         <ProjectsList
           {xfetch}
           {notifications}

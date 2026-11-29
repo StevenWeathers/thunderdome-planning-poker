@@ -1,231 +1,105 @@
 package http
 
 import (
-	"encoding/json"
-	"io"
 	"net/http"
-
-	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// handleGetTeamProjects gets a list of projects for a team (direct team route)
+// handleGetTeamProjects gets a list of projects for a team
 //
 //	@Summary		Get Team Projects
-//	@Description	get list of projects for a team via direct team route
+//	@Description	get list of projects for a team
 //	@Tags			project
 //	@Produce		json
 //	@Param			teamId	path		string	true	"Team ID"
+//	@Param			limit	query		int		false	"Max number of results to return"
+//	@Param			offset	query		int		false	"Starting point to return rows from, should be multiplied by limit or 0"
 //	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.Project}
 //	@Failure		400		{object}	standardJsonResponse{}
 //	@Failure		500		{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/projects [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/projects [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/projects [get]
 func (s *Service) handleGetTeamProjects() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ctx := r.Context()
-		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
-
-		teamID := r.PathValue("teamId")
-		teamIDErr := validate.Var(teamID, "required,uuid")
-		if teamIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, teamIDErr.Error()))
-			return
-		}
-
-		projects, err := s.ProjectDataSvc.GetProjectsByTeam(ctx, teamID)
-		if err != nil {
-			s.Logger.Ctx(ctx).Error("handleGetTeamProjects error", zap.Error(err),
-				zap.String("team_id", teamID),
-				zap.Stringp("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
-			return
-		}
-
-		s.Success(w, r, http.StatusOK, projects, nil)
+		s.listProjectsFor(w, r, "teamId", func(id string, viewerID string, limit int, offset int) ([]*thunderdome.Project, int, error) {
+			return s.ProjectDataSvc.GetProjectsByTeam(r.Context(), id, viewerID, limit, offset)
+		})
 	}
 }
 
-// handleTeamProjectCreate creates a new team project (direct team route)
+// handleTeamProjectCreate creates a new team project
 //
 //	@Summary		Create Team Project
-//	@Description	Creates a Team project via direct team route
+//	@Description	Creates a Team project
 //	@Tags			project
 //	@Produce		json
-//	@Param			teamId	path	string						true	"the team ID"
-//	@Param			project	body	scopedProjectRequestBody	true	"new project object"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.Project}
-//	@Failure		400		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Param			teamId	path		string						true	"the team ID"
+//	@Param			project	body		scopedProjectRequestBody	true	"new project object"
+//	@Success		200		{object}	standardJsonResponse{data=thunderdome.Project}
+//	@Failure		400		{object}	standardJsonResponse{}
+//	@Failure		409		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/projects [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/projects [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/projects [post]
 func (s *Service) handleTeamProjectCreate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
-
-		teamID := r.PathValue("teamId")
-		teamIDErr := validate.Var(teamID, "required,uuid")
-		if teamIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, teamIDErr.Error()))
-			return
-		}
-
-		var project = scopedProjectRequestBody{}
-		body, bodyErr := io.ReadAll(r.Body)
-		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
-			return
-		}
-
-		jsonErr := json.Unmarshal(body, &project)
-		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
-			return
-		}
-
-		inputErr := validate.Struct(project)
-		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
-			return
-		}
-
-		newProject := &thunderdome.Project{
-			ProjectKey:  project.ProjectKey,
-			Name:        project.Name,
-			Description: project.Description,
-			TeamID:      &teamID,
-		}
-
-		err := s.ProjectDataSvc.CreateProject(ctx, newProject)
-		if err != nil {
-			s.Logger.Ctx(ctx).Error("handleTeamProjectCreate error", zap.Error(err),
-				zap.String("project_name", project.Name),
-				zap.String("team_id", teamID),
-				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
-			return
-		}
-
-		s.Success(w, r, http.StatusOK, newProject, nil)
+		s.createScopedProject(w, r, "teamId", func(p *thunderdome.Project, id *string) { p.TeamID = id })
 	}
 }
 
-// handleTeamProjectUpdate updates a team project (direct team route)
+// handleTeamProjectUpdate updates a team project
 //
 //	@Summary		Update Team Project
-//	@Description	Updates a Team Project via direct team route
+//	@Description	Updates a Team Project
 //	@Tags			project
 //	@Produce		json
-//	@Param			teamId		path	string						true	"the team ID"
-//	@Param			projectId	path	string						true	"the project ID to update"
-//	@Param			project		body	scopedProjectRequestBody	true	"project object to update"
-//	@Success		200			object	standardJsonResponse{data=thunderdome.Project}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Param			teamId		path		string						true	"the team ID"
+//	@Param			projectId	path		string						true	"the project ID to update"
+//	@Param			project		body		scopedProjectRequestBody	true	"project object to update"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.Project}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/projects/{projectId} [put]
+//	@Router			/organizations/{orgId}/teams/{teamId}/projects/{projectId} [put]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/projects/{projectId} [put]
 func (s *Service) handleTeamProjectUpdate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		s.updateScopedProject(w, r, "teamId", func(id *string, p *thunderdome.Project) error {
+			p.TeamID = id
 
-		projectID := r.PathValue("projectId")
-		idErr := validate.Var(projectID, "required,uuid")
-		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
-			return
-		}
-		teamID := r.PathValue("teamId")
-		teamIDErr := validate.Var(teamID, "required,uuid")
-		if teamIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, teamIDErr.Error()))
-			return
-		}
-
-		var project = scopedProjectRequestBody{}
-		body, bodyErr := io.ReadAll(r.Body)
-		if bodyErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
-			return
-		}
-
-		jsonErr := json.Unmarshal(body, &project)
-		if jsonErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
-			return
-		}
-
-		inputErr := validate.Struct(project)
-		if inputErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
-			return
-		}
-
-		updatedProject := &thunderdome.Project{
-			ID:          projectID,
-			ProjectKey:  project.ProjectKey,
-			Name:        project.Name,
-			Description: project.Description,
-			TeamID:      &teamID,
-		}
-
-		err := s.ProjectDataSvc.UpdateTeamProject(ctx, updatedProject)
-		if err != nil {
-			s.Logger.Ctx(ctx).Error("handleTeamProjectUpdate error", zap.Error(err),
-				zap.String("project_id", projectID),
-				zap.String("team_id", teamID),
-				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
-			return
-		}
-
-		s.Success(w, r, http.StatusOK, updatedProject, nil)
+			return s.ProjectDataSvc.UpdateTeamProject(r.Context(), p)
+		})
 	}
 }
 
-// handleTeamProjectDelete handles deleting a team project (direct team route)
+// handleTeamProjectDelete handles deleting a team project
 //
 //	@Summary		Delete Team Project
-//	@Description	Deletes a Team Project via direct team route
+//	@Description	Deletes a Team Project
 //	@Tags			project
 //	@Produce		json
-//	@Param			teamId		path	string	true	"the team ID"
-//	@Param			projectId	path	string	true	"the project ID to delete"
-//	@Success		200			object	standardJsonResponse{}
-//	@Failure		400			object	standardJsonResponse{}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Param			teamId		path		string	true	"the team ID"
+//	@Param			projectId	path		string	true	"the project ID to delete"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/projects/{projectId} [delete]
+//	@Router			/organizations/{orgId}/teams/{teamId}/projects/{projectId} [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/projects/{projectId} [delete]
 func (s *Service) handleTeamProjectDelete() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
-
-		projectID := r.PathValue("projectId")
-		idErr := validate.Var(projectID, "required,uuid")
-		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
-			return
-		}
-		teamID := r.PathValue("teamId")
-		teamIDErr := validate.Var(teamID, "required,uuid")
-		if teamIDErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, teamIDErr.Error()))
-			return
-		}
-
-		err := s.ProjectDataSvc.DeleteTeamProject(ctx, teamID, projectID)
-		if err != nil {
-			s.Logger.Ctx(ctx).Error("handleTeamProjectDelete error", zap.Error(err),
-				zap.String("project_id", projectID),
-				zap.String("team_id", teamID),
-				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
-			return
-		}
-
-		s.Success(w, r, http.StatusOK, nil, nil)
+		s.deleteScopedProject(w, r, "teamId", func(id string, projectID string) error {
+			return s.ProjectDataSvc.DeleteTeamProject(r.Context(), id, projectID)
+		})
 	}
 }

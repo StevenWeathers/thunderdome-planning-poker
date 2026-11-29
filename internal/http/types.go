@@ -696,6 +696,7 @@ type EmailService interface {
 	SendMFALockout(userName string, userEmail string, minutes int, passwordLogin bool, magicLinkLogin bool) error
 	SendDeleteConfirmation(userName string, userEmail string) error
 	SendTeamInvite(TeamName string, userEmail string, inviteID string) error
+	SendProjectInvite(projectName string, userEmail string, inviteID string) error
 	SendOrganizationInvite(organizationName string, userEmail string, inviteID string) error
 	SendDepartmentInvite(organizationName string, departmentName string, userEmail string, inviteID string) error
 	// SendRetroOverview sends the retro overview (items, action items) email to attendees
@@ -718,19 +719,37 @@ type ProjectDataSvc interface {
 
 	// Member-related operations
 	IsUserProjectMember(ctx context.Context, userID, projectID string) (bool, string, error)
+	GetProjectScope(ctx context.Context, projectID string) (*thunderdome.ProjectScope, error)
+	GetUserProjects(ctx context.Context, userID string, limit int, offset int) ([]*thunderdome.UserProject, int, error)
+	GetProjectUsers(ctx context.Context, projectID string, limit int, offset int) ([]*thunderdome.ProjectUser, int, error)
+	ProjectAddUser(ctx context.Context, projectID string, userID string, role string) error
+	ProjectUpdateUser(ctx context.Context, projectID string, userID string, role string) error
+	ProjectRemoveUser(ctx context.Context, projectID string, userID string) error
+	ProjectInviteUser(ctx context.Context, projectID string, email string, role string) (string, error)
+	ProjectGetUserInvites(ctx context.Context, projectID string) ([]thunderdome.ProjectUserInvite, error)
+	ProjectGetUserPendingInvites(ctx context.Context, email string) ([]thunderdome.ProjectUserInvite, error)
+	ProjectUserGetInviteByID(ctx context.Context, inviteID string) (thunderdome.ProjectUserInvite, error)
+	ProjectDeleteUserInvite(ctx context.Context, projectID string, inviteID string) error
+
+	// Teams taking part in organization and department projects
+	GetProjectTeams(ctx context.Context, projectID string, userID string) ([]*thunderdome.ProjectTeam, error)
+	GetAvailableProjectTeams(ctx context.Context, projectID string) ([]*thunderdome.ProjectTeam, error)
+	ProjectAddTeam(ctx context.Context, projectID string, teamID string) error
+	ProjectRemoveTeam(ctx context.Context, projectID string, teamID string) error
+	GetProjectAvailableUsers(ctx context.Context, projectID string) ([]*thunderdome.ProjectUser, error)
 
 	// Organization-scoped operations
-	GetProjectsByOrganization(ctx context.Context, organizationID string) ([]*thunderdome.Project, error)
+	GetProjectsByOrganization(ctx context.Context, organizationID string, viewerID string, limit int, offset int) ([]*thunderdome.Project, int, error)
 	UpdateOrganizationProject(ctx context.Context, project *thunderdome.Project) error
 	DeleteOrganizationProject(ctx context.Context, orgID string, projectID string) error
 
 	// Department-scoped operations
-	GetProjectsByDepartment(ctx context.Context, departmentID string) ([]*thunderdome.Project, error)
+	GetProjectsByDepartment(ctx context.Context, departmentID string, viewerID string, limit int, offset int) ([]*thunderdome.Project, int, error)
 	UpdateDepartmentProject(ctx context.Context, project *thunderdome.Project) error
 	DeleteDepartmentProject(ctx context.Context, deptID string, projectID string) error
 
 	// Team-scoped operations
-	GetProjectsByTeam(ctx context.Context, teamID string) ([]*thunderdome.Project, error)
+	GetProjectsByTeam(ctx context.Context, teamID string, viewerID string, limit int, offset int) ([]*thunderdome.Project, int, error)
 	UpdateTeamProject(ctx context.Context, project *thunderdome.Project) error
 	DeleteTeamProject(ctx context.Context, teamID string, projectID string) error
 

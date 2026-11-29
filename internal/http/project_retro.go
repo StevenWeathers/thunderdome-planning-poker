@@ -15,6 +15,7 @@ import (
 //	@Description	Retrieve retros for a specific project
 //	@Tags			projects,retros
 //	@Produce		json
+//	@Param			teamId		query	string	false	"a project team the new session belongs to"
 //	@Param			projectId	path	string	true	"the project ID to get retros for"
 //	@Param			limit		query	int		false	"Max number of results to return"
 //	@Param			offset		query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
@@ -101,14 +102,16 @@ func (s *Service) handleCreateProjectRetro() http.HandlerFunc {
 			nr.TemplateID = &template.ID
 		}
 
-		var newRetro *thunderdome.Retro
-		var err error
-
-		if chosenTemplate && !s.confirmRetroTemplate(w, r, *nr.TemplateID) {
+		scope, _, ok := s.projectSessionScope(w, r)
+		if !ok {
+			return
+		}
+		if chosenTemplate && !s.confirmProjectRetroTemplate(w, r, scope, *nr.TemplateID) {
 			return
 		}
 
-		newRetro, err = s.RetroDataSvc.CreateRetro(ctx, sessionUserID, "", nr.RetroName, nr.JoinCode, nr.FacilitatorCode, nr.MaxVotes, nr.BrainstormVisibility, nr.PhaseTimeLimitMin, nr.PhaseAutoAdvance, nr.AllowCumulativeVoting, nr.HideVotesDuringVoting, nr.SkipPrimeDirective, *nr.TemplateID)
+		// a team's retros belong to the team
+		newRetro, err := s.RetroDataSvc.CreateRetro(ctx, sessionUserID, scope.TeamID, nr.RetroName, nr.JoinCode, nr.FacilitatorCode, nr.MaxVotes, nr.BrainstormVisibility, nr.PhaseTimeLimitMin, nr.PhaseAutoAdvance, nr.AllowCumulativeVoting, nr.HideVotesDuringVoting, nr.SkipPrimeDirective, *nr.TemplateID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleRetroCreate error", zap.Error(err),
 				zap.String("entity_user_id", sessionUserID),
@@ -173,5 +176,52 @@ func (s *Service) handleProjectRetroRemove() http.HandlerFunc {
 		}
 
 		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// confirmProjectRetroTemplate rejects the request unless the project's retros may use the template.
+// It writes the failure response.
+func (s *Service) confirmProjectRetroTemplate(w http.ResponseWriter, r *http.Request, scope *thunderdome.ProjectScope, templateID string) bool {
+	ctx := r.Context()
+	template, err := s.RetroTemplateDataSvc.GetTemplateByID(ctx, templateID)
+	if err != nil {
+		s.Logger.Ctx(ctx).Warn("confirmProjectRetroTemplate error", zap.Error(err), zap.String("template_id", templateID))
+		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "RETRO_TEMPLATE_NOT_FOUND"))
+		return false
+	}
+
+	var organizationID, teamID string
+	if template.OrganizationID != nil {
+		organizationID = *template.OrganizationID
+	}
+	if template.TeamID != nil {
+		teamID = *template.TeamID
+	}
+	if !projectCanUse(scope, template.IsPublic, organizationID, teamID) {
+		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "RETRO_TEMPLATE_NOT_FOUND"))
+		return false
+	}
+
+	return true
+}
+
+// handleLinkProjectRetro links an existing retro to a project
+//
+//	@Summary		Link Project Retro
+//	@Description	Link a retro the session user facilitates to the project
+//	@Tags			projects,retro
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			retroId		path		string	true	"the retro ID"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/retros/{retroId} [post]
+func (s *Service) handleLinkProjectRetro() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		s.linkProjectSession(w, r, "retroId", s.RetroDataSvc.RetroConfirmFacilitator,
+			func(projectID string, retroID string) error {
+				return s.ProjectDataSvc.AssociateRetro(r.Context(), projectID, retroID)
+			})
 	}
 }

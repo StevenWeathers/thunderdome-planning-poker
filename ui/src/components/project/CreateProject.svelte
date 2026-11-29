@@ -3,6 +3,7 @@
   import LL from '../../i18n/i18n-svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import TextInput from '../forms/TextInput.svelte';
+  import Checkbox from '../forms/Checkbox.svelte';
   import { onMount } from 'svelte';
 
   import type { NotificationService } from '../../types/notifications';
@@ -23,6 +24,7 @@
     organizationId?: string;
     departmentId?: string;
     teamId?: string;
+    isPublic?: boolean;
   }
 
   let {
@@ -40,6 +42,7 @@
     organizationId = '',
     departmentId = '',
     teamId = '',
+    isPublic = $bindable(false),
   }: Props = $props();
 
   function toggleClose() {
@@ -56,6 +59,7 @@
     const body: any = {
       projectKey: projectKey.toUpperCase(),
       name: projectName,
+      isPublic,
     };
 
     // Only include description if it has a value
@@ -63,12 +67,10 @@
       body.description = description.trim();
     }
 
-    // For admin endpoint, include association IDs
-    if (!teamId && !departmentId && !organizationId) {
-      if (organizationId) body.organizationId = organizationId;
-      if (departmentId) body.departmentId = departmentId;
-      if (teamId) body.teamId = teamId;
-    }
+    // the admin endpoint needs to know what the project belongs to, the scoped endpoints take it from the path
+    if (organizationId) body.organizationId = organizationId;
+    if (departmentId) body.departmentId = departmentId;
+    if (teamId) body.teamId = teamId;
 
     const url = projectId !== '' ? `${apiPrefix}/projects/${projectId}` : `${apiPrefix}/projects`;
 
@@ -95,7 +97,9 @@
       })
       .catch(function (error) {
         console.error('Project API error:', error);
-        if (projectId !== '') {
+        if (error?.[1]?.status === 409) {
+          notifications.danger($LL.projectKeyExists());
+        } else if (projectId !== '') {
           notifications.danger($LL.projectUpdateError());
         } else {
           notifications.danger($LL.projectCreateError());
@@ -186,6 +190,19 @@
         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400"
       ></textarea>
     </div>
+
+    <!-- a team's project is always open to the team -->
+    {#if !teamId}
+      <div class="mb-4">
+        <Checkbox
+          bind:checked={isPublic}
+          id="projectIsPublic"
+          name="projectIsPublic"
+          label={departmentId ? $LL.projectPublicDepartment() : $LL.projectPublicOrganization()}
+        />
+        <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">{$LL.projectPrivateHelp()}</p>
+      </div>
+    {/if}
 
     <!-- Show scope information -->
     {#if teamId || departmentId || organizationId}

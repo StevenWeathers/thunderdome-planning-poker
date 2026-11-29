@@ -78,6 +78,7 @@ jobs:
           APP_DOMAIN: ".127.0.0.1"
           COOKIE_SECURE: "false"
           SMTP_ENABLED: "false"
+          FEATURE_PROJECT: "true"
 
       - name: Install Playwright dependencies
         working-directory: ./e2e

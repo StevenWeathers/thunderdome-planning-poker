@@ -3,12 +3,12 @@ package project
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
-
-	"go.uber.org/zap"
 )
 
 // Service represents a PostgreSQL implementation of thunderdome.ProjectDataSvc.
@@ -17,183 +17,194 @@ type Service struct {
 	Logger *otelzap.Logger
 }
 
-// GetProjectsByOrganization retrieves all projects for a specific organization
-func (s *Service) GetProjectsByOrganization(ctx context.Context, organizationID string) ([]*thunderdome.Project, error) {
+const projectColumns = `id, project_key, name, COALESCE(description, ''), organization_id, department_id, team_id,
+	created_at, updated_at, is_public`
+
+type rowScanner interface {
+	Scan(dest ...any) error
+}
+
+func scanProject(row rowScanner, p *thunderdome.Project, extra ...any) error {
+	return row.Scan(append([]any{
+		&p.ID, &p.ProjectKey, &p.Name, &p.Description, &p.OrganizationID, &p.DepartmentID, &p.TeamID,
+		&p.CreatedAt, &p.UpdatedAt, &p.IsPublic,
+	}, extra...)...)
+}
+
+// writeError maps the errors of a statement returning the written project to domain errors
+func writeError(action string, err error) error {
+	if errors.Is(err, sql.ErrNoRows) {
+		return thunderdome.ErrProjectNotFound
+	}
+
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+		return thunderdome.ErrProjectKeyExists
+	}
+
+	return fmt.Errorf("%s error: %w", action, err)
+}
+
+// listProjects returns a page of the projects matching the condition, along with the total count
+func (s *Service) listProjects(ctx context.Context, where string, limit int, offset int, args ...any) ([]*thunderdome.Project, int, error) {
 	projects := make([]*thunderdome.Project, 0)
+	var count int
+
+	if err := s.DB.QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM thunderdome.project `+where, args...,
+	).Scan(&count); err != nil {
+		return nil, 0, fmt.Errorf("count projects error: %w", err)
+	}
 
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT id, project_key, name, description, organization_id, department_id, team_id, created_at, updated_at
-		FROM thunderdome.project
-		WHERE organization_id = $1
-		ORDER BY created_at DESC;`,
-		organizationID,
+		fmt.Sprintf(`SELECT %s FROM thunderdome.project %s ORDER BY created_at DESC, id LIMIT $%d OFFSET $%d`,
+			projectColumns, where, len(args)+1, len(args)+2),
+		append(args, limit, offset)...,
 	)
-
 	if err != nil {
-		s.Logger.Ctx(ctx).Error("GetProjectsByOrganization query error", zap.Error(err))
-		return nil, fmt.Errorf("error querying projects for organization: %v", err)
+		return nil, 0, fmt.Errorf("list projects error: %w", err)
 	}
 	defer rows.Close()
 
 	for rows.Next() {
-		var p thunderdome.Project
-		if err := rows.Scan(
-			&p.ID,
-			&p.ProjectKey,
-			&p.Name,
-			&p.Description,
-			&p.OrganizationID,
-			&p.DepartmentID,
-			&p.TeamID,
-			&p.CreatedAt,
-			&p.UpdatedAt,
-		); err != nil {
-			s.Logger.Ctx(ctx).Error("GetProjectsByOrganization row scan error", zap.Error(err))
-		} else {
-			projects = append(projects, &p)
+		p := &thunderdome.Project{}
+		if err := scanProject(rows, p); err != nil {
+			return nil, 0, fmt.Errorf("scan project error: %w", err)
 		}
+		projects = append(projects, p)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, 0, fmt.Errorf("list projects error: %w", err)
 	}
 
-	return projects, nil
+	return projects, count, nil
 }
 
-// GetProjectsByDepartment retrieves all projects for a specific department
-func (s *Service) GetProjectsByDepartment(ctx context.Context, departmentID string) ([]*thunderdome.Project, error) {
-	projects := make([]*thunderdome.Project, 0)
-
-	rows, err := s.DB.QueryContext(ctx,
-		`SELECT id, project_key, name, description, organization_id, department_id, team_id, created_at, updated_at
-		FROM thunderdome.project
-		WHERE department_id = $1
-		ORDER BY created_at DESC;`,
-		departmentID,
-	)
-
-	if err != nil {
-		s.Logger.Ctx(ctx).Error("GetProjectsByDepartment query error", zap.Error(err))
-		return nil, fmt.Errorf("error querying projects for department: %v", err)
-	}
-	defer rows.Close()
-
-	for rows.Next() {
-		var p thunderdome.Project
-		if err := rows.Scan(
-			&p.ID,
-			&p.ProjectKey,
-			&p.Name,
-			&p.Description,
-			&p.OrganizationID,
-			&p.DepartmentID,
-			&p.TeamID,
-			&p.CreatedAt,
-			&p.UpdatedAt,
-		); err != nil {
-			s.Logger.Ctx(ctx).Error("GetProjectsByDepartment row scan error", zap.Error(err))
-		} else {
-			projects = append(projects, &p)
-		}
-	}
-
-	return projects, nil
+// ListProjects retrieves a paginated list of projects
+func (s *Service) ListProjects(ctx context.Context, limit int, offset int) ([]*thunderdome.Project, int, error) {
+	return s.listProjects(ctx, "", limit, offset)
 }
 
-// GetProjectsByTeam retrieves all projects for a specific team
-func (s *Service) GetProjectsByTeam(ctx context.Context, teamID string) ([]*thunderdome.Project, error) {
-	projects := make([]*thunderdome.Project, 0)
+// visibleTo is the condition limiting a project listing to those the user in the second parameter can open, matching
+// IsUserProjectMember. An empty user ID lists every project.
+func visibleTo() string {
+	const viewer = "NULLIF($2::text, '')::uuid"
 
-	rows, err := s.DB.QueryContext(ctx,
-		`SELECT id, project_key, name, description, organization_id, department_id, team_id, created_at, updated_at
-		FROM thunderdome.project
-		WHERE team_id = $1
-		ORDER BY created_at DESC;`,
-		teamID,
-	)
-
-	if err != nil {
-		return nil, fmt.Errorf("error querying projects for team: %v", err)
-	}
-	defer rows.Close()
-
-	for rows.Next() {
-		var p thunderdome.Project
-		if err := rows.Scan(
-			&p.ID,
-			&p.ProjectKey,
-			&p.Name,
-			&p.Description,
-			&p.OrganizationID,
-			&p.DepartmentID,
-			&p.TeamID,
-			&p.CreatedAt,
-			&p.UpdatedAt,
-		); err != nil {
-			s.Logger.Ctx(ctx).Error("GetProjectsByTeam row scan error", zap.Error(err))
-		} else {
-			projects = append(projects, &p)
-		}
-	}
-
-	return projects, nil
+	return `($2::text = ''
+		OR EXISTS (SELECT 1 FROM thunderdome.project_user pu WHERE pu.project_id = project.id AND pu.user_id = ` + viewer + `)
+		OR EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = project.team_id AND tu.user_id = ` + viewer + `)
+		OR EXISTS (SELECT 1 FROM thunderdome.project_team pt
+			JOIN thunderdome.team at ON at.id = pt.team_id
+			JOIN thunderdome.team_user atu ON atu.team_id = pt.team_id AND atu.user_id = ` + viewer + `
+			WHERE pt.project_id = project.id AND ` + teamEligible("project", "at") + `)
+		OR EXISTS (SELECT 1 FROM thunderdome.department_user du
+			WHERE du.user_id = ` + viewer + `
+			AND du.department_id = COALESCE(project.department_id,
+				(SELECT department_id FROM thunderdome.team WHERE id = project.team_id))
+			AND (du.role = 'ADMIN' OR (project.is_public AND project.team_id IS NULL)))
+		OR EXISTS (SELECT 1 FROM thunderdome.organization_user ou
+			WHERE ou.user_id = ` + viewer + `
+			AND ou.organization_id = COALESCE(project.organization_id,
+				(SELECT COALESCE(t.organization_id, od.organization_id) FROM thunderdome.team t
+					LEFT JOIN thunderdome.organization_department od ON od.id = t.department_id
+					WHERE t.id = project.team_id),
+				(SELECT organization_id FROM thunderdome.organization_department WHERE id = project.department_id))
+			AND (ou.role = 'ADMIN'
+				OR (project.is_public AND project.team_id IS NULL AND project.department_id IS NULL))))`
 }
 
-// GetProjectByID retrieves a specific project by its ID
+// GetProjectsByOrganization retrieves a paginated list of an organization's projects the viewer can open
+func (s *Service) GetProjectsByOrganization(ctx context.Context, organizationID string, viewerID string, limit int, offset int) ([]*thunderdome.Project, int, error) {
+	return s.listProjects(ctx, "WHERE project.organization_id = $1 AND "+visibleTo(), limit, offset,
+		organizationID, viewerID)
+}
+
+// GetProjectsByDepartment retrieves a paginated list of a department's projects the viewer can open
+func (s *Service) GetProjectsByDepartment(ctx context.Context, departmentID string, viewerID string, limit int, offset int) ([]*thunderdome.Project, int, error) {
+	return s.listProjects(ctx, "WHERE project.department_id = $1 AND "+visibleTo(), limit, offset,
+		departmentID, viewerID)
+}
+
+// GetProjectsByTeam retrieves a paginated list of the projects a team owns or takes part in that the viewer can open
+func (s *Service) GetProjectsByTeam(ctx context.Context, teamID string, viewerID string, limit int, offset int) ([]*thunderdome.Project, int, error) {
+	return s.listProjects(ctx,
+		`WHERE (project.team_id = $1 OR EXISTS (
+			SELECT 1 FROM thunderdome.project_team pt
+			JOIN thunderdome.team t ON t.id = pt.team_id
+			WHERE pt.project_id = project.id AND pt.team_id = $1 AND `+teamEligible("project", "t")+`)) AND `+visibleTo(),
+		limit, offset, teamID, viewerID)
+}
+
+// GetProjectByID retrieves a project by its ID, returning nil when there is none
 func (s *Service) GetProjectByID(ctx context.Context, projectID string) (*thunderdome.Project, error) {
-	var p thunderdome.Project
+	p := &thunderdome.Project{}
+
+	err := scanProject(s.DB.QueryRowContext(ctx,
+		`SELECT `+projectColumns+` FROM thunderdome.project WHERE id = $1`, projectID), p)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("get project error: %w", err)
+	}
+
+	return p, nil
+}
+
+// GetProjectScope gets the project's team, department and organization, following the owner's parents
+func (s *Service) GetProjectScope(ctx context.Context, projectID string) (*thunderdome.ProjectScope, error) {
+	scope := &thunderdome.ProjectScope{}
 
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT id, project_key, name, description, COALESCE(organization_id::text, ''), COALESCE(department_id::text, ''), COALESCE(team_id::text, ''), created_at, updated_at
-		FROM thunderdome.project
-		WHERE id = $1;`,
+		`SELECT COALESCE(p.team_id::text, ''),
+			COALESCE(COALESCE(p.department_id, t.department_id)::text, ''),
+			COALESCE(COALESCE(p.organization_id, t.organization_id, od.organization_id)::text, '')
+		FROM thunderdome.project p
+		LEFT JOIN thunderdome.team t ON t.id = p.team_id
+		LEFT JOIN thunderdome.organization_department od ON od.id = COALESCE(p.department_id, t.department_id)
+		WHERE p.id = $1`,
 		projectID,
-	).Scan(
-		&p.ID,
-		&p.ProjectKey,
-		&p.Name,
-		&p.Description,
-		&p.OrganizationID,
-		&p.DepartmentID,
-		&p.TeamID,
-		&p.CreatedAt,
-		&p.UpdatedAt,
-	)
-
+	).Scan(&scope.TeamID, &scope.DepartmentID, &scope.OrganizationID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, thunderdome.ErrProjectNotFound
+	}
 	if err != nil {
-		if err == sql.ErrNoRows {
-			return nil, nil
-		}
-		return nil, fmt.Errorf("error querying project by ID: %v", err)
+		return nil, fmt.Errorf("get project scope error: %w", err)
 	}
 
-	return &p, nil
+	return scope, nil
 }
 
-// CreateProject creates a new project
+// CreateProject creates a new project and fills it with the stored values
 func (s *Service) CreateProject(ctx context.Context, project *thunderdome.Project) error {
-	_, err := s.DB.ExecContext(ctx,
+	err := scanProject(s.DB.QueryRowContext(ctx,
 		`INSERT INTO thunderdome.project (
-			project_key, name, description, organization_id, department_id, team_id)
-		VALUES ($1, $2, $3, NULLIF($4, '')::uuid, NULLIF($5, '')::uuid, NULLIF($6, '')::uuid);`,
+			project_key, name, description, organization_id, department_id, team_id, is_public)
+		VALUES ($1, $2, $3, NULLIF($4, '')::uuid, NULLIF($5, '')::uuid, NULLIF($6, '')::uuid, $7)
+		RETURNING `+projectColumns,
 		project.ProjectKey,
 		project.Name,
 		project.Description,
 		project.OrganizationID,
 		project.DepartmentID,
 		project.TeamID,
-	)
-
+		project.IsPublic,
+	), project)
 	if err != nil {
-		return fmt.Errorf("error creating new project: %v", err)
+		return writeError("create project", err)
 	}
 
 	return nil
 }
 
-// UpdateProject updates an existing project
+// UpdateProject updates a project, including what it belongs to
 func (s *Service) UpdateProject(ctx context.Context, project *thunderdome.Project) error {
-	_, err := s.DB.ExecContext(ctx,
+	err := scanProject(s.DB.QueryRowContext(ctx,
 		`UPDATE thunderdome.project
-		SET project_key = $2, name = $3, description = $4, organization_id = NULLIF($5, '')::uuid, department_id = NULLIF($6, '')::uuid, team_id = NULLIF($7, '')::uuid, updated_at = NOW()
-		WHERE id = $1;`,
+		SET project_key = $2, name = $3, description = $4, organization_id = NULLIF($5, '')::uuid,
+			department_id = NULLIF($6, '')::uuid, team_id = NULLIF($7, '')::uuid, is_public = $8, updated_at = NOW()
+		WHERE id = $1
+		RETURNING `+projectColumns,
 		project.ID,
 		project.ProjectKey,
 		project.Name,
@@ -201,10 +212,64 @@ func (s *Service) UpdateProject(ctx context.Context, project *thunderdome.Projec
 		project.OrganizationID,
 		project.DepartmentID,
 		project.TeamID,
-	)
-
+		project.IsPublic,
+	), project)
 	if err != nil {
-		return fmt.Errorf("error updating project: %v", err)
+		return writeError("update project", err)
+	}
+
+	return nil
+}
+
+// updateScopedProject updates a project only when it belongs to the entity named by the column
+func (s *Service) updateScopedProject(ctx context.Context, column string, entityID *string, project *thunderdome.Project) error {
+	err := scanProject(s.DB.QueryRowContext(ctx,
+		`UPDATE thunderdome.project
+		SET project_key = $3, name = $4, description = $5, is_public = $6, updated_at = NOW()
+		WHERE id = $1 AND `+column+` = $2
+		RETURNING `+projectColumns,
+		project.ID,
+		entityID,
+		project.ProjectKey,
+		project.Name,
+		project.Description,
+		project.IsPublic,
+	), project)
+	if err != nil {
+		return writeError("update project", err)
+	}
+
+	return nil
+}
+
+// UpdateOrganizationProject updates an existing organization project
+func (s *Service) UpdateOrganizationProject(ctx context.Context, project *thunderdome.Project) error {
+	return s.updateScopedProject(ctx, "organization_id", project.OrganizationID, project)
+}
+
+// UpdateDepartmentProject updates an existing department project
+func (s *Service) UpdateDepartmentProject(ctx context.Context, project *thunderdome.Project) error {
+	return s.updateScopedProject(ctx, "department_id", project.DepartmentID, project)
+}
+
+// UpdateTeamProject updates an existing team project
+func (s *Service) UpdateTeamProject(ctx context.Context, project *thunderdome.Project) error {
+	return s.updateScopedProject(ctx, "team_id", project.TeamID, project)
+}
+
+// deleteOne runs a statement that must remove a row, returning notFound when it removed none
+func (s *Service) deleteOne(ctx context.Context, notFound error, query string, args ...any) error {
+	result, err := s.DB.ExecContext(ctx, query, args...)
+	if err != nil {
+		return fmt.Errorf("delete error: %w", err)
+	}
+
+	affected, err := result.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("delete rows affected error: %w", err)
+	}
+	if affected == 0 {
+		return notFound
 	}
 
 	return nil
@@ -212,166 +277,24 @@ func (s *Service) UpdateProject(ctx context.Context, project *thunderdome.Projec
 
 // DeleteProject deletes a project by its ID
 func (s *Service) DeleteProject(ctx context.Context, projectID string) error {
-	_, err := s.DB.ExecContext(ctx,
-		`DELETE FROM thunderdome.project WHERE id = $1;`,
-		projectID,
-	)
-
-	if err != nil {
-		return fmt.Errorf("error deleting project: %v", err)
-	}
-
-	return nil
-}
-
-// ListProjects retrieves a paginated list of projects
-func (s *Service) ListProjects(ctx context.Context, limit int, offset int) ([]*thunderdome.Project, int, error) {
-	projects := make([]*thunderdome.Project, 0)
-	var totalCount int
-
-	err := s.DB.QueryRowContext(ctx,
-		"SELECT COUNT(*) FROM thunderdome.project;",
-	).Scan(&totalCount)
-
-	if err != nil {
-		s.Logger.Ctx(ctx).Error("ListProjects count query error", zap.Error(err))
-		return nil, 0, fmt.Errorf("error counting projects: %v", err)
-	}
-
-	rows, err := s.DB.QueryContext(ctx,
-		`SELECT id, project_key, name, description, COALESCE(organization_id::text, ''), COALESCE(department_id::text, ''), COALESCE(team_id::text, ''), created_at, updated_at
-		FROM thunderdome.project
-		ORDER BY created_at DESC
-		LIMIT $1 OFFSET $2;`,
-		limit,
-		offset,
-	)
-
-	if err != nil {
-		return nil, 0, fmt.Errorf("error querying projects: %v", err)
-	}
-	defer rows.Close()
-
-	for rows.Next() {
-		var p thunderdome.Project
-		if err := rows.Scan(
-			&p.ID,
-			&p.ProjectKey,
-			&p.Name,
-			&p.Description,
-			&p.OrganizationID,
-			&p.DepartmentID,
-			&p.TeamID,
-			&p.CreatedAt,
-			&p.UpdatedAt,
-		); err != nil {
-			s.Logger.Ctx(ctx).Error("ListProjects row scan error", zap.Error(err))
-		} else {
-			projects = append(projects, &p)
-		}
-	}
-
-	return projects, totalCount, nil
-}
-
-// UpdateOrganizationProject updates an existing organization project
-func (s *Service) UpdateOrganizationProject(ctx context.Context, project *thunderdome.Project) error {
-	_, err := s.DB.ExecContext(ctx,
-		`UPDATE thunderdome.project
-		SET project_key = $3, name = $4, description = $5, updated_at = NOW()
-		WHERE id = $1 AND organization_id = $2;`,
-		project.ID,
-		project.OrganizationID,
-		project.ProjectKey,
-		project.Name,
-		project.Description,
-	)
-
-	if err != nil {
-		return fmt.Errorf("error updating organization project: %v", err)
-	}
-
-	return nil
-}
-
-// UpdateDepartmentProject updates an existing department project
-func (s *Service) UpdateDepartmentProject(ctx context.Context, project *thunderdome.Project) error {
-	_, err := s.DB.ExecContext(ctx,
-		`UPDATE thunderdome.project
-		SET project_key = $3, name = $4, description = $5, updated_at = NOW()
-		WHERE id = $1 AND department_id = $2;`,
-		project.ID,
-		project.DepartmentID,
-		project.ProjectKey,
-		project.Name,
-		project.Description,
-	)
-
-	if err != nil {
-		return fmt.Errorf("error updating department project: %v", err)
-	}
-
-	return nil
-}
-
-// UpdateTeamProject updates an existing team project
-func (s *Service) UpdateTeamProject(ctx context.Context, project *thunderdome.Project) error {
-	_, err := s.DB.ExecContext(ctx,
-		`UPDATE thunderdome.project
-		SET project_key = $3, name = $4, description = $5, updated_at = NOW()
-		WHERE id = $1 AND team_id = $2;`,
-		project.ID,
-		project.TeamID,
-		project.ProjectKey,
-		project.Name,
-		project.Description,
-	)
-
-	if err != nil {
-		return fmt.Errorf("error updating team project: %v", err)
-	}
-
-	return nil
+	return s.deleteOne(ctx, thunderdome.ErrProjectNotFound,
+		`DELETE FROM thunderdome.project WHERE id = $1`, projectID)
 }
 
 // DeleteOrganizationProject deletes an organization project by its ID
 func (s *Service) DeleteOrganizationProject(ctx context.Context, orgID string, projectID string) error {
-	_, err := s.DB.ExecContext(ctx,
-		`DELETE FROM thunderdome.project WHERE id = $1 AND organization_id = $2;`,
-		projectID, orgID,
-	)
-
-	if err != nil {
-		return fmt.Errorf("error deleting organization project: %v", err)
-	}
-
-	return nil
+	return s.deleteOne(ctx, thunderdome.ErrProjectNotFound,
+		`DELETE FROM thunderdome.project WHERE id = $1 AND organization_id = $2`, projectID, orgID)
 }
 
 // DeleteDepartmentProject deletes a department project by its ID
 func (s *Service) DeleteDepartmentProject(ctx context.Context, deptID string, projectID string) error {
-	_, err := s.DB.ExecContext(ctx,
-		`DELETE FROM thunderdome.project WHERE id = $1 AND department_id = $2;`,
-		projectID, deptID,
-	)
-
-	if err != nil {
-		return fmt.Errorf("error deleting department project: %v", err)
-	}
-
-	return nil
+	return s.deleteOne(ctx, thunderdome.ErrProjectNotFound,
+		`DELETE FROM thunderdome.project WHERE id = $1 AND department_id = $2`, projectID, deptID)
 }
 
 // DeleteTeamProject deletes a team project by its ID
 func (s *Service) DeleteTeamProject(ctx context.Context, teamID string, projectID string) error {
-	_, err := s.DB.ExecContext(ctx,
-		`DELETE FROM thunderdome.project WHERE id = $1 AND team_id = $2;`,
-		projectID, teamID,
-	)
-
-	if err != nil {
-		return fmt.Errorf("error deleting team project: %v", err)
-	}
-
-	return nil
+	return s.deleteOne(ctx, thunderdome.ErrProjectNotFound,
+		`DELETE FROM thunderdome.project WHERE id = $1 AND team_id = $2`, projectID, teamID)
 }

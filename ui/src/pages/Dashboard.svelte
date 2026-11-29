@@ -6,6 +6,7 @@
   import LL from '../i18n/i18n-svelte';
   import type { Team } from '../types/team';
   import PokerGame from './poker/PokerGame.svelte';
+  import MyProjects from '../components/project/MyProjects.svelte';
   import type { PokerGame as PokerGameType } from '../types/poker';
   import type { Retro, RetroAction } from '../types/retro';
   import type { Storyboard } from '../types/storyboard';
@@ -57,7 +58,7 @@
   let selectedRetroAction: RetroAction | null = $state(null);
   let storyboards: Storyboard[] = $state([]);
   let storyboardCount: number = $state(0);
-  type InviteKind = 'organization' | 'department' | 'team';
+  type InviteKind = 'organization' | 'department' | 'team' | 'project';
   type BaseInvite = {
     invite_id: string;
     email: string;
@@ -68,10 +69,12 @@
   type OrganizationInvite = BaseInvite & { organization_id: string; organization_name: string };
   type DepartmentInvite = BaseInvite & { department_id: string; department_name: string };
   type TeamInvite = BaseInvite & { team_id: string; team_name: string };
+  type ProjectInvite = BaseInvite & { project_id: string; project_name: string };
   type PendingInvitesResponse = {
     organizationInvites: OrganizationInvite[];
     departmentInvites: DepartmentInvite[];
     teamInvites: TeamInvite[];
+    projectInvites: ProjectInvite[];
   };
   type PendingInviteItem = {
     inviteId: string;
@@ -92,6 +95,7 @@
     organizationInvites: [],
     departmentInvites: [],
     teamInvites: [],
+    projectInvites: [],
   });
 
   let pendingInviteItems: PendingInviteItem[] = $derived([
@@ -118,6 +122,14 @@
       role: invite.role,
       expireDate: invite.expire_date,
       href: `${appRoutes.invite}/team/${invite.invite_id}`,
+    })),
+    ...pendingInvites.projectInvites.map(invite => ({
+      inviteId: invite.invite_id,
+      inviteType: 'project' as const,
+      name: invite.project_name,
+      role: invite.role,
+      expireDate: invite.expire_date,
+      href: `${appRoutes.invite}/project/${invite.invite_id}`,
     })),
   ]);
 
@@ -163,6 +175,8 @@
         return $LL.department();
       case 'team':
         return $LL.team();
+      case 'project':
+        return $LL.project();
     }
   }
 
@@ -174,6 +188,8 @@
         return 'bg-sky-100 text-sky-900 ring-1 ring-sky-300 dark:bg-sky-500/15 dark:text-sky-200 dark:ring-sky-400/30';
       case 'team':
         return 'bg-emerald-100 text-emerald-900 ring-1 ring-emerald-300 dark:bg-emerald-500/15 dark:text-emerald-200 dark:ring-emerald-400/30';
+      case 'project':
+        return 'bg-purple-100 text-purple-900 ring-1 ring-purple-300 dark:bg-purple-500/15 dark:text-purple-200 dark:ring-purple-400/30';
     }
   }
 
@@ -205,6 +221,10 @@
         invite.inviteType === 'team'
           ? pendingInvites.teamInvites.filter(item => item.invite_id !== invite.inviteId)
           : pendingInvites.teamInvites,
+      projectInvites:
+        invite.inviteType === 'project'
+          ? pendingInvites.projectInvites.filter(item => item.invite_id !== invite.inviteId)
+          : pendingInvites.projectInvites,
     };
   }
 
@@ -345,6 +365,7 @@
         organizationInvites: [],
         departmentInvites: [],
         teamInvites: [],
+        projectInvites: [],
       };
       return Promise.resolve();
     }
@@ -357,6 +378,7 @@
             organizationInvites: result.data.organizationInvites ?? [],
             departmentInvites: result.data.departmentInvites ?? [],
             teamInvites: result.data.teamInvites ?? [],
+            projectInvites: result.data.projectInvites ?? [],
           };
         })
         .catch(function () {
@@ -827,6 +849,10 @@
             handleAssigneeAdd={handleRetroActionAssigneeAdd}
             handleAssigneeRemove={handleRetroActionAssigneeRemove}
           />
+        {/if}
+
+        {#if AppConfig.FeatureProject && validateUserIsRegistered($user) && !selectedTeam}
+          <MyProjects {xfetch} {notifications} />
         {/if}
 
         <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8 grid-rows-1">

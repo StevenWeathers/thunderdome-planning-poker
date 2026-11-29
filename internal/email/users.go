@@ -324,6 +324,51 @@ func (s *Service) SendTeamInvite(teamName string, userEmail string, inviteID str
 	return nil
 }
 
+// SendProjectInvite sends the project invite email to user
+func (s *Service) SendProjectInvite(projectName string, userEmail string, inviteID string) error {
+	subject := fmt.Sprintf("Join project %s on Thunderdome", projectName)
+	emailBody, err := s.generateBody(
+		hermes.Body{
+			Name:   "",
+			Intros: []string{subject},
+			Actions: []hermes.Action{
+				{
+					Instructions: fmt.Sprintf(
+						"Please use the following link (expires in 24 hours) to join project %s on Thunderdome today.",
+						projectName),
+					Button: hermes.Button{
+						Color: "#22BC66",
+						Text:  "Join Project",
+						Link:  s.Config.AppURL + "invite/project/" + inviteID,
+					},
+				},
+				{
+					Instructions: "Need help, or have questions? Visit our Github page",
+					Button: hermes.Button{
+						Text: "Github Repo",
+						Link: s.Config.RepoURL,
+					},
+				},
+			},
+		},
+	)
+	if err != nil {
+		s.Logger.Error("Error Generating Project Invite Email HTML", zap.Error(err),
+			zap.String("user_email", userEmail))
+
+		return err
+	}
+
+	if err := s.send("", userEmail, subject, emailBody); err != nil {
+		s.Logger.Error("Error sending Project Invite Email", zap.Error(err),
+			zap.String("user_email", userEmail), zap.String("invite_id", inviteID))
+
+		return err
+	}
+
+	return nil
+}
+
 // SendOrganizationInvite sends the organization invite email to user
 func (s *Service) SendOrganizationInvite(organizationName string, userEmail string, inviteID string) error {
 	subject := fmt.Sprintf("Join %s organization on Thunderdome", organizationName)

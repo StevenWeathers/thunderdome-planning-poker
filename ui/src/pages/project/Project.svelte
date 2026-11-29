@@ -15,7 +15,9 @@
   import LL from '../../i18n/i18n-svelte';
   import Modal from '../../components/global/Modal.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
-  import { get } from 'svelte/store';
+  import AddExistingSession from '../../components/project/AddExistingSession.svelte';
+  import type { ProjectTeam } from '../../types/project';
+  import HollowButton from '../../components/global/HollowButton.svelte';
 
   const { FeaturePoker, FeatureRetro, FeatureStoryboard } = AppConfig;
 
@@ -35,6 +37,7 @@
     name: '',
     description: '',
     organizationId: '',
+    departmentId: '',
     teamId: '',
   });
 
@@ -66,6 +69,43 @@
   let retrosPage = $state(1);
   let storyboardsPage = $state(1);
 
+  // set when the project can't be used without a subscription, invited members don't need one of their own
+  let subscriptionRequired = $state(false);
+  let addExisting = $state<'poker' | 'retros' | 'storyboards' | null>(null);
+
+  const sessionListNames = { poker: 'battles', retros: 'retros', storyboards: 'storyboards' };
+  const linkedSessions = { poker: () => battles, retros: () => retros, storyboards: () => storyboards };
+  const refreshSessions = { poker: getBattles, retros: getRetros, storyboards: getStoryboards };
+
+  function toggleAddExisting(kind: typeof addExisting) {
+    addExisting = kind;
+  }
+
+  function handleSessionAdded() {
+    if (addExisting) {
+      refreshSessions[addExisting]();
+    }
+    addExisting = null;
+  }
+
+  let projectTeams = $state<ProjectTeam[]>([]);
+  const usableTeams = $derived(projectTeams.filter(team => team.canUse));
+
+  // organization and department projects offer their teams when creating a session
+  function getProjectTeams() {
+    if (project.teamId || !(project.organizationId || project.departmentId)) {
+      return;
+    }
+    xfetch(`${projectPrefix}/teams`)
+      .then(res => res.json())
+      .then(function (result) {
+        projectTeams = result.data;
+      })
+      .catch(function () {
+        notifications.danger($LL.projectTeamsError());
+      });
+  }
+
   function getProject() {
     xfetch(projectPrefix)
       .then(res => res.json())
@@ -75,11 +115,17 @@
           project = { ...project, ...data };
           isProjectAdmin = result?.meta?.role.toLowerCase() === 'admin' || validateUserIsAdmin($user);
         }
+        getProjectTeams();
         getBattles();
         getRetros();
         getStoryboards();
       })
-      .catch(() => {
+      .catch(async error => {
+        const reason = await error?.[1]?.json?.().catch(() => null);
+        if (reason?.error?.includes('SUBSCRIPTION_REQUIRED')) {
+          subscriptionRequired = true;
+          return;
+        }
         notifications.danger('Failed to get project');
       });
   }
@@ -211,7 +257,7 @@
     </h1>
 
     <!-- Subscription Required if enabled -->
-    {#if AppConfig.SubscriptionsEnabled && $user && !$user.isSubscriber}
+    {#if subscriptionRequired}
       <FeatureSubscribeBanner salesPitch="Active subscription required to access this project." />
     {:else}
       {#if FeaturePoker}
@@ -223,6 +269,9 @@
               </h2>
             </div>
             <div class="flex-1 text-right">
+              <HollowButton onClick={() => toggleAddExisting('poker')} testid="poker-add-existing">
+                {$LL.projectAddExisting()}
+              </HollowButton>
               <SolidButton onClick={toggleCreateBattle}>{$LL.battleCreate()}</SolidButton>
             </div>
           </div>
@@ -241,7 +290,7 @@
 
         {#if showCreateBattle}
           <Modal closeModal={toggleCreateBattle}>
-            <CreateBattle apiPrefix={projectPrefix} scope={'project'} {notifications} {router} {xfetch} />
+            <CreateBattle apiPrefix={projectPrefix} scope={'project'} projectTeams={usableTeams} {notifications} {router} {xfetch} />
           </Modal>
         {/if}
       {/if}
@@ -255,6 +304,9 @@
               </h2>
             </div>
             <div class="flex-1 text-right">
+              <HollowButton onClick={() => toggleAddExisting('retros')} testid="retros-add-existing">
+                {$LL.projectAddExisting()}
+              </HollowButton>
               <SolidButton onClick={toggleCreateRetro}>{$LL.createRetro()}</SolidButton>
             </div>
           </div>
@@ -273,7 +325,7 @@
         </div>
         {#if showCreateRetro}
           <Modal closeModal={toggleCreateRetro}>
-            <CreateRetro apiPrefix={projectPrefix} scope={'project'} {notifications} {router} {xfetch} />
+            <CreateRetro apiPrefix={projectPrefix} scope={'project'} projectTeams={usableTeams} {notifications} {router} {xfetch} />
           </Modal>
         {/if}
       {/if}
@@ -287,6 +339,9 @@
               </h2>
             </div>
             <div class="flex-1 text-right">
+              <HollowButton onClick={() => toggleAddExisting('storyboards')} testid="storyboards-add-existing">
+                {$LL.projectAddExisting()}
+              </HollowButton>
               <SolidButton onClick={toggleCreateStoryboard}>{$LL.createStoryboard()}</SolidButton>
             </div>
           </div>
@@ -309,8 +364,9 @@
             <CreateStoryboard
               apiPrefix={projectPrefix}
               scope={'project'}
-              organizationId={project.organizationId}
-              teamId={project.teamId}
+              projectTeams={usableTeams}
+              organizationId={project.organizationId ?? ''}
+              teamId={project.teamId ?? ''}
               subscribed={true}
               {notifications}
               {router}
@@ -319,6 +375,18 @@
           </Modal>
         {/if}
       {/if}
+    {/if}
+
+    {#if addExisting}
+      <AddExistingSession
+        {xfetch}
+        {notifications}
+        sessionsEndpoint={`${apiPrefix}/users/${$user.id}/${sessionListNames[addExisting]}`}
+        linkPrefix={`${projectPrefix}/${addExisting}`}
+        linkedIds={(linkedSessions[addExisting]() ?? []).map((session: { id: string }) => session.id)}
+        toggleClose={() => toggleAddExisting(null)}
+        onAdded={handleSessionAdded}
+      />
     {/if}
 
     {#if showRemoveBattle}
