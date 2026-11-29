@@ -563,6 +563,7 @@ func (s *Service) handleOrganizationRemoveUser() http.HandlerFunc {
 			return
 		}
 
+		s.disconnectFormerTeamMembers(ctx)
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }
@@ -704,6 +705,19 @@ func (s *Service) handleOrganizationTeamAddUser() http.HandlerFunc {
 			return
 		}
 
+		// a department team also requires membership of its department
+		if roles, ok := ctx.Value(contextKeyUserTeamRoles).(*thunderdome.UserTeamRoleInfo); ok && roles.DepartmentID != nil {
+			_, departmentRole, deptErr := s.OrganizationDataSvc.DepartmentUserRole(ctx, u.UserID, orgID, *roles.DepartmentID)
+			if departmentRole == "" || deptErr != nil {
+				s.Logger.Ctx(ctx).Warn(
+					"handleOrganizationTeamAddUser department user required", zap.Error(deptErr),
+					zap.String("organization_id", orgID), zap.String("session_user_id", sessionUserID),
+					zap.String("team_id", teamID), zap.String("user_id", u.UserID))
+				s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "DEPARTMENT_USER_REQUIRED"))
+				return
+			}
+		}
+
 		_, err := s.TeamDataSvc.TeamAddUser(ctx, teamID, u.UserID, u.Role)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error(
@@ -751,6 +765,7 @@ func (s *Service) handleDeleteOrganization() http.HandlerFunc {
 			return
 		}
 
+		s.disconnectFormerTeamMembers(ctx)
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }

@@ -85,6 +85,8 @@
   let selectedTeam: Team | null = $state(null);
   let showTeamDropdown: boolean = $state(false);
   let isVerifiedUser: boolean = $state(false);
+  // LDAP and header auth vouch for email addresses, so invites don't need a verified account
+  const canViewInvites = () => isVerifiedUser || AppConfig.LdapEnabled || AppConfig.HeaderAuthEnabled;
   let rejectingInviteIds: string[] = $state([]);
   let pendingInvites: PendingInvitesResponse = $state({
     organizationInvites: [],
@@ -338,7 +340,7 @@
   }
 
   async function loadPendingInvites() {
-    if (!validateUserIsRegistered($user) || !isVerifiedUser) {
+    if (!validateUserIsRegistered($user) || !canViewInvites()) {
       pendingInvites = {
         organizationInvites: [],
         departmentInvites: [],
@@ -644,7 +646,7 @@
           </div>
         </div>
       {:else}
-        {#if validateUserIsRegistered($user) && isVerifiedUser && !selectedTeam && pendingInviteItems.length > 0}
+        {#if validateUserIsRegistered($user) && canViewInvites() && !selectedTeam && pendingInviteItems.length > 0}
           <section class="mb-8">
             <div
               class="rounded-2xl bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm p-6 ring-1 ring-slate-200/50 dark:ring-slate-700/50 shadow-sm"

@@ -128,6 +128,7 @@ type OIDC struct {
 	ClientSecret           string   `mapstructure:"client_secret"`
 	RequestedScopes        []string `mapstructure:"requested_scopes"`
 	RequestedIDTokenClaims []string `mapstructure:"requested_id_token_claims"`
+	RequireVerifiedEmail   bool     `mapstructure:"require_verified_email"`
 }
 
 // Auth is the application authentication configuration

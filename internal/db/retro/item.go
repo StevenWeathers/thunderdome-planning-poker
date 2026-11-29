@@ -44,6 +44,7 @@ func (d *Service) GroupRetroItem(retroID string, itemID string, groupID string) 
 	err := d.DB.QueryRow(
 		`UPDATE thunderdome.retro_item SET group_id = $3
  				WHERE retro_id = $1 AND id = $2
+ 				AND EXISTS (SELECT 1 FROM thunderdome.retro_group WHERE id = $3 AND retro_id = $1)
  				RETURNING id, user_id, group_id, content, type;`,
 		retroID, itemID, groupID,
 	).Scan(&ri.ID, &ri.UserID, &ri.GroupID, &ri.Content, &ri.Type)

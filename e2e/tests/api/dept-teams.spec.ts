@@ -123,7 +123,7 @@ test.describe(
         expect(response.status()).toBe(403);
       });
 
-      test("Department Team Admin can update department team details", async ({
+      test("Department Team Admin cannot update department team details", async ({
         testDatabase,
         deptTeamAdminApiUser,
         orgOwnerApiUser,
@@ -143,10 +143,8 @@ test.describe(
         const response = await deptTeamAdminApiUser.context.put(`teams/${departmentTeam.id}`, {
           data: { name: updatedName },
         });
-        // expect(response.ok()).toBeTruthy();
-        expect(response.status()).toBe(200);
-        const updatedDepartmentTeam = await response.json();
-        expect(updatedDepartmentTeam.data.name).toBe(updatedName);
+        expect(response.ok()).toBeFalsy();
+        expect(response.status()).toBe(403);
       });
 
       test("Global Admin can update any department team", async ({
@@ -222,7 +220,7 @@ test.describe(
         expect(response.status()).toBe(403);
       });
 
-      test("Department Team Admin can delete department team", async ({
+      test("Department Team Admin cannot delete department team", async ({
         testDatabase,
         orgOwnerApiUser,
         deptTeamAdminApiUser,
@@ -239,8 +237,8 @@ test.describe(
           "ADMIN",
         );
         const response = await deptTeamAdminApiUser.context.delete(`teams/${departmentTeam.id}`);
-        expect(response.ok()).toBeTruthy();
-        expect(response.status()).toBe(200);
+        expect(response.ok()).toBeFalsy();
+        expect(response.status()).toBe(403);
       });
 
       test("Global Admin can delete any department team", async ({

@@ -246,6 +246,7 @@ func (s *Service) handleUserDelete() http.HandlerFunc {
 			s.Cookie.ClearUserCookies(w)
 		}
 
+		s.disconnectUser(userID)
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }
@@ -414,7 +415,7 @@ func (s *Service) handleUserOrganizationInvite() http.HandlerFunc {
 			return
 		}
 		if user.Email != orgInvite.Email {
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, err.Error()))
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVITE_EMAIL_MISMATCH"))
 			return
 		}
 
@@ -635,7 +636,7 @@ func (s *Service) handleUserDepartmentInvite() http.HandlerFunc {
 			return
 		}
 		if user.Email != deptInvite.Email {
-			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, err.Error()))
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVITE_EMAIL_MISMATCH"))
 			return
 		}
 
@@ -803,7 +804,7 @@ func (s *Service) handleUserTeamInvite() http.HandlerFunc {
 			return
 		}
 		if user.Email != teamInvite.Email {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVITE_EMAIL_MISMATCH"))
 			return
 		}
 

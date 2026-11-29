@@ -73,24 +73,22 @@ test.describe("Organization Team API", { tag: ["@api", "@team", "@organization"]
       expect(response.status()).toBe(403);
     });
 
-    test("Team Admin can update team details", async ({
+    test("Team Admin cannot update organization team", async ({
       testDatabase,
       teamAdminApiUser,
       orgOwnerApiUser,
     }) => {
       const team = await testDatabase.seeder.createOrgTeam(
         "teamToUpdateTeamAdmin",
-        orgOwnerApiUser.user.orgs[1],
+        orgOwnerApiUser.user.orgs[0].id,
       );
       await testDatabase.seeder.addUserToTeam(teamAdminApiUser.user.id, team.id, "ADMIN");
       const updatedName = "Admin Updated Team";
       const response = await teamAdminApiUser.context.put(`teams/${team.id}`, {
         data: { name: updatedName },
       });
-      expect(response.ok()).toBeTruthy();
-      expect(response.status()).toBe(200);
-      const updatedTeam = await response.json();
-      expect(updatedTeam.data.name).toBe(updatedName);
+      expect(response.ok()).toBeFalsy();
+      expect(response.status()).toBe(403);
     });
 
     test("Org Admin can update any team in their organization", async ({
@@ -143,7 +141,7 @@ test.describe("Organization Team API", { tag: ["@api", "@team", "@organization"]
   });
 
   test.describe("DELETE /teams/{teamId}", () => {
-    test("Team Admin can delete team", async ({
+    test("Team Admin cannot delete organization team", async ({
       testDatabase,
       orgOwnerApiUser,
       teamAdminApiUser,
@@ -154,8 +152,8 @@ test.describe("Organization Team API", { tag: ["@api", "@team", "@organization"]
       );
       await testDatabase.seeder.addUserToTeam(teamAdminApiUser.user.id, team.id, "ADMIN");
       const response = await teamAdminApiUser.context.delete(`teams/${team.id}`);
-      expect(response.ok()).toBeTruthy();
-      expect(response.status()).toBe(200);
+      expect(response.ok()).toBeFalsy();
+      expect(response.status()).toBe(403);
     });
 
     test("Org Admin can delete any team in their organization", async ({

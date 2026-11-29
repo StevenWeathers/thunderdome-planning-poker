@@ -158,3 +158,10 @@ func (s *Service) RetreatUser(roomID string, userID string) string {
 func (s *Service) APIEvent(ctx context.Context, pokerID string, userID, eventType string, eventValue string) (any, error) {
 	return s.hub.ProcessAPIEventHandler(ctx, userID, pokerID, eventType, eventValue)
 }
+
+// DisconnectUser closes the user's open connections, used once the user may no longer sign in
+func (s *Service) DisconnectUser(userID string) {
+	s.hub.DisconnectWhere(func(_ string, connectedUserID string) bool {
+		return connectedUserID == userID
+	})
+}

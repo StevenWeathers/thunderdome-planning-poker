@@ -63,6 +63,9 @@ func (s *Service) handleCreateOrganizationPokerSettings() http.HandlerFunc {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
 			return
 		}
+		if !s.confirmSettingsScale(w, r, settingsReq.EstimationScaleID) {
+			return
+		}
 
 		settings := &thunderdome.PokerSettings{
 			OrganizationID:       &orgID,
@@ -130,6 +133,9 @@ func (s *Service) handleCreateTeamPokerSettings() http.HandlerFunc {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
 			return
 		}
+		if !s.confirmSettingsScale(w, r, settingsReq.EstimationScaleID) {
+			return
+		}
 
 		settings := &thunderdome.PokerSettings{
 			TeamID:               &teamID,
@@ -172,7 +178,7 @@ func (s *Service) handleCreateDepartmentPokerSettings() http.HandlerFunc {
 		ctx := r.Context()
 		sessionUserID := ctx.Value(contextKeyUserID).(string)
 
-		deptID := r.PathValue("deptId")
+		deptID := r.PathValue("departmentId")
 		deptIDErr := validate.Var(deptID, "required,uuid")
 		if deptIDErr != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, deptIDErr.Error()))
@@ -195,6 +201,9 @@ func (s *Service) handleCreateDepartmentPokerSettings() http.HandlerFunc {
 		inputErr := validate.Struct(settingsReq)
 		if inputErr != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			return
+		}
+		if !s.confirmSettingsScale(w, r, settingsReq.EstimationScaleID) {
 			return
 		}
 
@@ -300,6 +309,9 @@ func (s *Service) handleOrganizationPokerSettingsUpdate() http.HandlerFunc {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
 			return
 		}
+		if !s.confirmSettingsScale(w, r, settingsReq.EstimationScaleID) {
+			return
+		}
 
 		settings := &thunderdome.PokerSettings{
 			OrganizationID:       &orgID,
@@ -403,6 +415,9 @@ func (s *Service) handleTeamPokerSettingsUpdate() http.HandlerFunc {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
 			return
 		}
+		if !s.confirmSettingsScale(w, r, settingsReq.EstimationScaleID) {
+			return
+		}
 
 		settings := &thunderdome.PokerSettings{
 			TeamID:               &teamID,
@@ -445,7 +460,7 @@ func (s *Service) handleGetDepartmentPokerSettings() http.HandlerFunc {
 		ctx := r.Context()
 		sessionUserID, _ := ctx.Value(contextKeyUserID).(*string)
 
-		deptID := r.PathValue("deptId")
+		deptID := r.PathValue("departmentId")
 		deptIDErr := validate.Var(deptID, "required,uuid")
 		if deptIDErr != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, deptIDErr.Error()))
@@ -483,7 +498,7 @@ func (s *Service) handleDepartmentPokerSettingsUpdate() http.HandlerFunc {
 		ctx := r.Context()
 		sessionUserID := ctx.Value(contextKeyUserID).(string)
 
-		deptID := r.PathValue("deptId")
+		deptID := r.PathValue("departmentId")
 		deptIDErr := validate.Var(deptID, "required,uuid")
 		if deptIDErr != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, deptIDErr.Error()))
@@ -506,6 +521,9 @@ func (s *Service) handleDepartmentPokerSettingsUpdate() http.HandlerFunc {
 		inputErr := validate.Struct(settingsReq)
 		if inputErr != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			return
+		}
+		if !s.confirmSettingsScale(w, r, settingsReq.EstimationScaleID) {
 			return
 		}
 

@@ -763,7 +763,7 @@ func (s *Service) projectAdminOnly(h http.HandlerFunc) http.HandlerFunc {
 			var isMember bool
 			var err error
 
-			isMember, role, err := s.ProjectDataSvc.IsUserProjectMember(ctx, userID, projectID)
+			isMember, role, err = s.ProjectDataSvc.IsUserProjectMember(ctx, userID, projectID)
 			if err != nil || !isMember {
 				s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "PROJECT_MEMBERSHIP_REQUIRED"))
 				return

@@ -205,6 +205,7 @@ func serve(embedUseOS bool) {
 			PathPrefix:                c.Http.PathPrefix,
 			ExternalAPIEnabled:        c.Config.AllowExternalApi,
 			ExternalAPIVerifyRequired: c.Config.ExternalApiVerifyRequired,
+			OIDCRequireVerifiedEmail:  c.Auth.OIDC.RequireVerifiedEmail,
 			UserAPIKeyLimit:           c.Config.UserApikeyLimit,
 			LdapEnabled:               ldapEnabled,
 			HeaderAuthEnabled:         headerAuthEnabled,

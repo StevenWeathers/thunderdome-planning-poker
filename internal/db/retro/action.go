@@ -381,7 +381,13 @@ func (d *Service) requireActionCommentWrite(result sql.Result, retroID string, a
 func (d *Service) RetroActionAssigneeAdd(retroID string, actionID string, userID string) ([]*thunderdome.RetroAction, error) {
 	if _, err := d.DB.Exec(
 		`INSERT INTO thunderdome.retro_action_assignee (action_id, user_id)
-		SELECT id, $2::uuid FROM thunderdome.retro_action WHERE id = $1 AND retro_id = $3;`,
+		SELECT a.id, $2::uuid FROM thunderdome.retro_action a
+		JOIN thunderdome.retro r ON r.id = a.retro_id
+		WHERE a.id = $1 AND a.retro_id = $3 AND (
+			r.owner_id = $2::uuid
+			OR EXISTS (SELECT 1 FROM thunderdome.retro_user ru WHERE ru.retro_id = r.id AND ru.user_id = $2::uuid)
+			OR EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = r.team_id AND tu.user_id = $2::uuid)
+		);`,
 		actionID,
 		userID,
 		retroID,

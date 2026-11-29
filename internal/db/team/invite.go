@@ -32,7 +32,7 @@ func (d *Service) TeamUserGetInviteByID(ctx context.Context, inviteID string) (t
 	tui := thunderdome.TeamUserInvite{}
 	err := d.DB.QueryRowContext(ctx,
 		`SELECT invite_id, team_id, email, role, created_date, expire_date
- 				FROM thunderdome.team_user_invite WHERE invite_id = $1;`,
+ 				FROM thunderdome.team_user_invite WHERE invite_id = $1 AND expire_date > CURRENT_TIMESTAMP;`,
 		inviteID,
 	).Scan(&tui.InviteID, &tui.TeamID, &tui.Email, &tui.Role, &tui.CreatedDate, &tui.ExpireDate)
 

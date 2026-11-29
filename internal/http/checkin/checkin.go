@@ -95,6 +95,8 @@ func New(
 		WriteWaitSec:       config.WriteWaitSec,
 		PongWaitSec:        config.PongWaitSec,
 		PingPeriodSec:      config.PingPeriodSec,
+		// check-ins and kudos are written through the REST API, which holds the subscription and date checks
+		IgnoreClientEvents: true,
 	}, map[string]func(context.Context, string, string, string) (any, []byte, error, bool){
 		"checkin_create": s.CheckinCreate,
 		"checkin_update": s.CheckinUpdate,

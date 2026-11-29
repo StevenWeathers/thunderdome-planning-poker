@@ -97,3 +97,18 @@ func (s *Service) ServeWs() http.HandlerFunc {
 func (s *Service) APIEvent(ctx context.Context, teamID string, userID, eventType string, eventValue string) (any, error) {
 	return s.hub.ProcessAPIEventHandler(ctx, userID, teamID, eventType, eventValue)
 }
+
+// DisconnectUser closes the user's open connections, used once the user may no longer sign in
+func (s *Service) DisconnectUser(userID string) {
+	s.hub.DisconnectWhere(func(_ string, connectedUserID string) bool {
+		return connectedUserID == userID
+	})
+}
+
+// DisconnectNonMembers closes connections of users who are no longer members of the team they are connected to
+func (s *Service) DisconnectNonMembers(ctx context.Context) {
+	s.hub.DisconnectWhere(func(teamID string, userID string) bool {
+		_, err := s.TeamService.TeamUserRoleByUserID(ctx, userID, teamID)
+		return err != nil
+	})
+}

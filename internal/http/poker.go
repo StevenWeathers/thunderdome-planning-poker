@@ -126,6 +126,10 @@ func (s *Service) handlePokerCreate() http.HandlerFunc {
 			return
 		}
 
+		if !s.confirmProjectAccess(w, r, b.ProjectIds) {
+			return
+		}
+
 		// set a default for backwards compatibility
 		scale := &thunderdome.EstimationScale{}
 		var scaleErr error
@@ -144,6 +148,11 @@ func (s *Service) handlePokerCreate() http.HandlerFunc {
 				s.Failure(w, r, http.StatusInternalServerError, scaleErr)
 				return
 			}
+		}
+
+		if !ownedByRequestScope(r, scale.IsPublic, scale.OrganizationID, scale.TeamID) {
+			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "ESTIMATION_SCALE_NOT_FOUND"))
+			return
 		}
 
 		// verify that the point values allowed are in the estimation scale

@@ -167,6 +167,7 @@ func New(
 			"edit_storyboard":       {},
 			"concede_storyboard":    {},
 			"load_persona_template": {},
+			"revise_color_legend":   {},
 		},
 		sb.StoryboardService.ConfirmStoryboardFacilitator,
 		sb.RetreatUser,

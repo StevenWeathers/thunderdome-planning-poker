@@ -3,6 +3,7 @@ package oauth
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -173,7 +174,7 @@ func (s *Service) HandleOAuth2Callback() http.HandlerFunc {
 		if s.config.InternalOnlyOidc {
 			user, sessionID, userErr = s.authDataSvc.OauthUpsertUser(
 				ctx, s.config.ProviderName, idToken.Subject, claims.Email,
-				claims.EmailVerified, claims.Name, claims.Picture,
+				claims.EmailVerified, claims.Name, claims.Picture, s.config.RequireVerifiedEmail,
 			)
 		} else {
 			user, sessionID, userErr = s.authDataSvc.OauthAuthUser(
@@ -184,8 +185,10 @@ func (s *Service) HandleOAuth2Callback() http.HandlerFunc {
 
 		if userErr != nil {
 			logger.Error("error authenticating oauth user", zap.Error(userErr))
-			ue := err.Error()
-			if ue == "USER_DISABLED" {
+			if errors.Is(userErr, thunderdome.ErrOauthEmailNotVerified) {
+				http.Error(w, "Verify your email with your identity provider, then sign in again. ("+
+					userErr.Error()+")", http.StatusForbidden)
+			} else if userErr.Error() == "USER_DISABLED" {
 				w.WriteHeader(http.StatusUnauthorized)
 			} else {
 				w.WriteHeader(http.StatusInternalServerError)

@@ -48,13 +48,15 @@ type PokerDataSvc interface {
 	RemoveFacilitator(pokerID string, userID string) ([]string, error)
 	// ToggleSpectator toggles a user's spectator status in a poker game
 	ToggleSpectator(pokerID string, userID string, spectator bool) ([]*thunderdome.PokerUser, error)
+	// ConfirmTeamChange returns an error unless the user may move the game to the team
+	ConfirmTeamChange(pokerID string, userID string, teamID string) error
 	// DeleteGame deletes a poker game
 	DeleteGame(pokerID string) error
 	// CreateStory creates a new story in a poker game
 	CreateStory(pokerID string, name string, storyType string, referenceID string, link string, description string, acceptanceCriteria string, priority int32) ([]*thunderdome.Story, error)
 	// ActivateStoryVoting activates voting for a story in a poker game
 	ActivateStoryVoting(pokerID string, storyID string) ([]*thunderdome.Story, error)
-	// SetVote sets a user's vote for a story in a poker game
+	// SetVote sets a user's vote for a story, allUsersVoted is only true when the game auto finishes voting
 	SetVote(pokerID string, userID string, storyID string, voteValue string) (stories []*thunderdome.Story, allUsersVoted bool, err error)
 	// RetractVote retracts a user's vote for a story in a poker game
 	RetractVote(pokerID string, userID string, storyID string) ([]*thunderdome.Story, error)

@@ -74,3 +74,7 @@ type Identity struct {
 	CreatedDate time.Time `json:"created_date"`
 	UpdatedDate time.Time `json:"updated_date"`
 }
+
+// ErrOauthEmailNotVerified is returned when a login would link to an existing account by an email address
+// the identity provider hasn't verified, while verification is required
+var ErrOauthEmailNotVerified = errors.New("OAUTH_EMAIL_NOT_VERIFIED")

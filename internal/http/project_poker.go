@@ -110,6 +110,11 @@ func (s *Service) handleCreateProjectPokerGame() http.HandlerFunc {
 			}
 		}
 
+		if !ownedByRequestScope(r, scale.IsPublic, scale.OrganizationID, scale.TeamID) {
+			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "ESTIMATION_SCALE_NOT_FOUND"))
+			return
+		}
+
 		// verify that the point values allowed are in the estimation scale
 		for _, point := range b.PointValuesAllowed {
 			if !slices.Contains(scale.Values, point) {

@@ -88,6 +88,7 @@ func (s *Service) handleCreateProjectRetro() http.HandlerFunc {
 			return
 		}
 
+		chosenTemplate := nr.TemplateID != nil
 		if nr.TemplateID == nil {
 			// get default template
 			template, err := s.RetroTemplateDataSvc.GetDefaultPublicTemplate(ctx)
@@ -102,6 +103,10 @@ func (s *Service) handleCreateProjectRetro() http.HandlerFunc {
 
 		var newRetro *thunderdome.Retro
 		var err error
+
+		if chosenTemplate && !s.confirmRetroTemplate(w, r, *nr.TemplateID) {
+			return
+		}
 
 		newRetro, err = s.RetroDataSvc.CreateRetro(ctx, sessionUserID, "", nr.RetroName, nr.JoinCode, nr.FacilitatorCode, nr.MaxVotes, nr.BrainstormVisibility, nr.PhaseTimeLimitMin, nr.PhaseAutoAdvance, nr.AllowCumulativeVoting, nr.HideVotesDuringVoting, nr.SkipPrimeDirective, *nr.TemplateID)
 		if err != nil {

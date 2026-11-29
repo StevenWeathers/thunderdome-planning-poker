@@ -82,6 +82,11 @@ func (s *Service) handleRetroCreate() http.HandlerFunc {
 			return
 		}
 
+		if !s.confirmProjectAccess(w, r, nr.ProjectIds) {
+			return
+		}
+
+		chosenTemplate := nr.TemplateID != nil
 		if nr.TemplateID == nil {
 			// get default template
 			template, err := s.RetroTemplateDataSvc.GetDefaultPublicTemplate(ctx)
@@ -100,6 +105,10 @@ func (s *Service) handleRetroCreate() http.HandlerFunc {
 		// if retro created with team association and user is not a team user or admin, return 403
 		if teamID != "" && !isTeamUserOrAnAdmin(r) {
 			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "REQUIRES_TEAM_USER"))
+			return
+		}
+
+		if chosenTemplate && !s.confirmRetroTemplate(w, r, *nr.TemplateID) {
 			return
 		}
 
@@ -155,12 +164,22 @@ func (s *Service) handleRetroGet() http.HandlerFunc {
 			return
 		}
 		sessionUserID := r.Context().Value(contextKeyUserID).(string)
+		userType := r.Context().Value(contextKeyUserType).(string)
 
 		re, err := s.RetroDataSvc.RetroGetByID(retroID, sessionUserID)
 
 		if err != nil {
 			http.NotFound(w, r)
 			return
+		}
+
+		// don't allow retrieving retro details if retro has JoinCode and user hasn't joined yet
+		if re.JoinCode != "" {
+			userErr := s.RetroDataSvc.GetRetroUserActiveStatus(retroID, sessionUserID)
+			if userErr != nil && userErr.Error() != "DUPLICATE_RETRO_USER" && userType != thunderdome.AdminUserType {
+				s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "USER_MUST_JOIN_RETRO"))
+				return
+			}
 		}
 
 		s.Success(w, r, http.StatusOK, re, nil)

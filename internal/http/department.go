@@ -562,6 +562,7 @@ func (s *Service) handleDepartmentRemoveUser() http.HandlerFunc {
 			return
 		}
 
+		s.disconnectFormerTeamMembers(ctx)
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }
@@ -782,6 +783,7 @@ func (s *Service) handleDeleteDepartment() http.HandlerFunc {
 			return
 		}
 
+		s.disconnectFormerTeamMembers(ctx)
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }

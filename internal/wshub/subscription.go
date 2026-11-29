@@ -117,8 +117,14 @@ func (s *Subscription) ReadPump(
 		}
 
 		// find event handler and execute otherwise invalid event
-		if _, ok := hub.eventHandlers[eventType]; ok && !badEvent {
-			_, msg, eventErr, forceClosed = hub.eventHandlers[eventType](ctx, s.RoomID, s.UserID, eventValue)
+		handler, known := hub.eventHandlers[eventType]
+		known = known && !hub.config.IgnoreClientEvents
+		if !known {
+			// never relay client frames verbatim, other clients trust them as server events
+			badEvent = true
+		}
+		if known && !badEvent {
+			_, msg, eventErr, forceClosed = handler(ctx, s.RoomID, s.UserID, eventValue)
 			if eventErr != nil {
 				badEvent = true
 

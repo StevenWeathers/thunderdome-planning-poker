@@ -255,6 +255,10 @@ func (s *Service) handleTeamUpdate() http.HandlerFunc {
 			return
 		}
 
+		if !s.confirmTeamManager(w, r) {
+			return
+		}
+
 		var team = teamCreateRequestBody{}
 		body, bodyErr := io.ReadAll(r.Body)
 		if bodyErr != nil {
@@ -350,7 +354,7 @@ func (s *Service) handleTeamInviteUser() http.HandlerFunc {
 
 		if s.Config.LdapEnabled || s.Config.HeaderAuthEnabled || s.Config.OIDCAuth.Enabled {
 			user, userErr := s.UserDataSvc.GetUserByEmail(ctx, userEmail)
-			if userErr == nil {
+			if userErr == nil && s.canAddWithoutInvite(r, user.ID) {
 				_, err := s.TeamDataSvc.TeamAddUser(ctx, teamID, user.ID, u.Role)
 				if err != nil {
 					s.Logger.Ctx(ctx).Error("handleTeamInviteUser error", zap.Error(err), zap.String("team_id", teamID),
@@ -361,7 +365,8 @@ func (s *Service) handleTeamInviteUser() http.HandlerFunc {
 				}
 				s.Success(w, r, http.StatusOK, nil, userAddMeta{Invited: false, Added: true})
 				return
-			} else if userErr != nil && !errors.Is(userErr, sql.ErrNoRows) {
+			}
+			if userErr != nil && !errors.Is(userErr, sql.ErrNoRows) {
 				s.Logger.Ctx(ctx).Error("handleTeamInviteUser error", zap.Error(userErr),
 					zap.String("team_id", teamID), zap.String("session_user_id", sessionUserID))
 				s.Failure(w, r, http.StatusInternalServerError, userErr)
@@ -517,6 +522,7 @@ func (s *Service) handleTeamRemoveUser() http.HandlerFunc {
 			return
 		}
 
+		s.disconnectFormerTeamMembers(ctx)
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }
@@ -621,6 +627,10 @@ func (s *Service) handleDeleteTeam() http.HandlerFunc {
 			return
 		}
 
+		if !s.confirmTeamManager(w, r) {
+			return
+		}
+
 		err := s.TeamDataSvc.TeamDelete(ctx, teamID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleDeleteTeam error", zap.Error(err), zap.String("team_id", teamID),
@@ -629,6 +639,7 @@ func (s *Service) handleDeleteTeam() http.HandlerFunc {
 			return
 		}
 
+		s.disconnectFormerTeamMembers(ctx)
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }
@@ -926,7 +937,7 @@ func (s *Service) handleTeamMetrics() http.HandlerFunc {
 		ctx := r.Context()
 		sessionUserID := ctx.Value(contextKeyUserID).(string)
 
-		teamID := r.PathValue("teamID")
+		teamID := r.PathValue("teamId")
 		idErr := validate.Var(teamID, "required,uuid")
 		if idErr != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))

@@ -44,11 +44,13 @@ type AuthProvider struct {
 
 // Config contains configuration values used by the APIs
 type Config struct {
-	Port                  string
-	HttpWriteTimeout      int
-	HttpReadTimeout       int
-	HttpIdleTimeout       int
-	HttpReadHeaderTimeout int
+	// OIDC hardening, off by default so existing instances keep working
+	OIDCRequireVerifiedEmail bool
+	Port                     string
+	HttpWriteTimeout         int
+	HttpReadTimeout          int
+	HttpIdleTimeout          int
+	HttpReadHeaderTimeout    int
 	// the domain of the application for cookie securing
 	AppDomain string
 	// PathPrefix allows the application to be run on a shared domain
@@ -113,6 +115,10 @@ type Config struct {
 }
 
 type Service struct {
+	// userSockets and teamSockets revoke websocket access, set by New
+	userSockets []socketRevoker
+	teamSockets membershipRevoker
+
 	Config                     *Config
 	Cookie                     CookieManager
 	UIConfig                   thunderdome.UIConfig
@@ -205,7 +211,7 @@ type AuthDataSvc interface {
 	OauthCreateNonce(ctx context.Context) (string, error)
 	OauthValidateNonce(ctx context.Context, nonceId string) error
 	OauthAuthUser(ctx context.Context, provider string, sub string, email string, emailVerified bool, name string, pictureUrl string) (*thunderdome.User, string, error)
-	OauthUpsertUser(ctx context.Context, provider string, sub string, email string, emailVerified bool, name string, pictureUrl string) (*thunderdome.User, string, error)
+	OauthUpsertUser(ctx context.Context, provider string, sub string, email string, emailVerified bool, name string, pictureUrl string, requireVerifiedEmail bool) (*thunderdome.User, string, error)
 	UserResetRequest(ctx context.Context, email string) (resetID string, userName string, resetErr error)
 	UserResetPassword(ctx context.Context, resetID string, password string) (userName string, email string, resetErr error)
 	UserUpdatePassword(ctx context.Context, userID string, password string) (name string, email string, resetErr error)
@@ -407,6 +413,8 @@ type PokerDataSvc interface {
 	RemoveFacilitator(pokerID string, userID string) ([]string, error)
 	// ToggleSpectator toggles a user's spectator status in a poker game
 	ToggleSpectator(pokerID string, userID string, spectator bool) ([]*thunderdome.PokerUser, error)
+	// ConfirmTeamChange returns an error unless the user may move the game to the team
+	ConfirmTeamChange(pokerID string, userID string, teamID string) error
 	// DeleteGame deletes a poker game
 	DeleteGame(pokerID string) error
 	// AddFacilitatorsByEmail adds facilitators to a poker game by email
