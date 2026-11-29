@@ -19,6 +19,12 @@ vi.mock('../../config', async importOriginal => {
 });
 
 describe('Pricing page', () => {
+  it('offers both voting modes for free', async () => {
+    render(Pricing);
+
+    await expect.element(page.getByText('Poker Planning with live and asynchronous voting')).toBeInTheDocument();
+  });
+
   it('lists the premium features', async () => {
     render(Pricing);
 

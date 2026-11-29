@@ -20,13 +20,16 @@
   const slogans = [
     'Empower Your Agile Teams',
     'Release the Thunder in Your Agile Process',
-    'Storm Through Your Teams Sprints',
+    "Storm Through Your Team's Sprints",
     'Electrifying Your Agile Experience',
     'The Arena Where Agile Teams Excel',
     'Bringing the Energy Back to Agile',
     'Harness the Storm, Master the Sprint',
-    'Amplify Your Teams Agile Potential',
+    "Amplify Your Team's Agile Potential",
   ];
+
+  // self-hosted instances without subscriptions include everything
+  const customNote = SubscriptionsEnabled ? ' (custom ones on Team and Organization plans)' : '';
 
   let randomSlogan = $derived(slogans[Math.floor(Math.random() * slogans.length)]);
 
@@ -93,13 +96,20 @@
           <ul class="space-y-3 text-gray-700 dark:text-gray-300 mb-8">
             <li class="flex items-start">
               <span class="text-indigo-500 dark:text-indigo-400 me-2">✓</span>
+              <span
+                ><strong>Live or asynchronous voting:</strong> Estimate together in real time, or let everyone vote at their
+                own pace and meet to discuss only where you disagree</span
+              >
+            </li>
+            <li class="flex items-start">
+              <span class="text-indigo-500 dark:text-indigo-400 me-2">✓</span>
               <span><strong>Eliminate estimation bias:</strong> Anonymous voting prevents anchoring and groupthink</span
               >
             </li>
             <li class="flex items-start">
               <span class="text-indigo-500 dark:text-indigo-400 me-2">✓</span>
               <span
-                ><strong>Flexible scales:</strong> Use Fibonacci, T-shirt sizes, or create custom ranges that fit your workflow</span
+                ><strong>Flexible scales:</strong> Use Fibonacci, T-shirt sizes, or create custom ranges that fit your workflow{customNote}</span
               >
             </li>
             <li class="flex items-start">
@@ -154,7 +164,7 @@
             <li class="flex items-start">
               <span class="text-indigo-500 dark:text-indigo-400 me-2">✓</span>
               <span
-                ><strong>Battle-tested formats:</strong> Start/Stop/Continue, 4Ls, Mad/Sad/Glad, plus custom templates</span
+                ><strong>Battle-tested formats:</strong> Start/Stop/Continue, 4Ls, Mad/Sad/Glad, plus custom templates{customNote}</span
               >
             </li>
             <li class="flex items-start">
@@ -295,6 +305,16 @@
               >
             </li>
           </ul>
+          <a
+            href={$user.id ? appRoutes.teams : appRoutes.register}
+            class="group relative inline-flex items-center justify-center p-0.5 mb-2 me-2 overflow-hidden font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-purple-600 to-blue-500 group-hover:from-purple-600 group-hover:to-blue-500 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800"
+          >
+            <span
+              class="relative px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0"
+            >
+              {$user.id ? 'Choose a Team' : 'Try Team Checkins'}
+            </span>
+          </a>
         </div>
         <div class="md:w-1/2">
           <img

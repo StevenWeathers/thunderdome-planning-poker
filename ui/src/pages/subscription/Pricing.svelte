@@ -81,7 +81,9 @@
             >
               <Target class="w-4 h-4 text-purple-600 dark:text-purple-300" />
             </div>
-            <span class="text-gray-700 dark:text-gray-300 font-medium">Poker Planning</span>
+            <span class="text-gray-700 dark:text-gray-300 font-medium"
+              >Poker Planning with live and asynchronous voting</span
+            >
           </li>
           <li
             class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200"
