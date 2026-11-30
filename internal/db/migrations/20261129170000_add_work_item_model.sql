@@ -80,6 +80,16 @@ UPDATE thunderdome.item_priority SET
     END)::thunderdome.color_type
 WHERE organization_id IS NULL AND department_id IS NULL AND team_id IS NULL;
 
+-- every status is to do, in progress or done, which also says whether it completes an item
+ALTER TABLE thunderdome.item_status
+    ADD COLUMN category VARCHAR(16) NOT NULL DEFAULT 'todo' CHECK (category IN ('todo', 'in_progress', 'done'));
+UPDATE thunderdome.item_status SET category = CASE
+    WHEN is_final THEN 'done'
+    WHEN status_key IN ('in-progress', 'in-review', 'blocked') THEN 'in_progress'
+    ELSE 'todo'
+END;
+ALTER TABLE thunderdome.item_status DROP COLUMN is_final;
+
 -- entries an organization, department or team has stopped offering, for itself and everything under it
 CREATE TABLE thunderdome.item_lookup_hidden (
     type_id UUID REFERENCES thunderdome.item_type(id) ON DELETE CASCADE,
@@ -103,6 +113,10 @@ CREATE TABLE thunderdome.item_lookup_hidden (
 -- +goose StatementBegin
 -- the widened key columns are left as they are, custom keys may not fit the old ones
 DROP TABLE thunderdome.item_lookup_hidden;
+
+ALTER TABLE thunderdome.item_status ADD COLUMN is_final BOOLEAN DEFAULT false;
+UPDATE thunderdome.item_status SET is_final = category = 'done';
+ALTER TABLE thunderdome.item_status DROP COLUMN category;
 
 UPDATE thunderdome.item_priority SET priority_level = priority_level / 10, color = NULL
 WHERE organization_id IS NULL AND department_id IS NULL AND team_id IS NULL;

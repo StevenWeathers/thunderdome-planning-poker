@@ -1,5 +1,7 @@
 export type ItemLookupKind = 'types' | 'statuses' | 'priorities';
 
+export type ItemCategory = 'todo' | 'in_progress' | 'done';
+
 /** an item type, status or priority */
 export type ItemLookup = {
   id: string;
@@ -8,7 +10,8 @@ export type ItemLookup = {
   description: string;
   color: string;
   sortOrder: number;
-  isFinal: boolean;
+  /** a status's category, empty for types and priorities */
+  category: ItemCategory | '';
   /** a type's level: 0 epic, 1 standard, 2 sub-task */
   hierarchyLevel: number;
   isGlobal: boolean;

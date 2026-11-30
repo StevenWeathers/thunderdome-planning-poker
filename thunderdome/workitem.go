@@ -31,6 +31,15 @@ const (
 	ItemLevelSubTask  = 2
 )
 
+// The categories every item status belongs to
+const (
+	ItemCategoryToDo       = "todo"
+	ItemCategoryInProgress = "in_progress"
+	ItemCategoryDone       = "done"
+)
+
+var itemCategories = []string{ItemCategoryToDo, ItemCategoryInProgress, ItemCategoryDone}
+
 // ItemColors are the colors an item type, status or priority can have
 var ItemColors = []string{
 	"red", "orange", "amber", "yellow", "lime", "green", "emerald", "teal", "cyan", "sky", "blue", "indigo", "violet",
@@ -40,7 +49,7 @@ var ItemColors = []string{
 var (
 	// ErrItemLookupNotFound is returned when the scope has no such type, status or priority
 	ErrItemLookupNotFound = errors.New("ITEM_LOOKUP_NOT_FOUND")
-	// ErrItemLookupInvalid is returned when a type, status or priority has a bad name or color
+	// ErrItemLookupInvalid is returned when a type, status or priority has a bad name, color or category
 	ErrItemLookupInvalid = errors.New("ITEM_LOOKUP_INVALID")
 	// ErrItemLookupExists is returned when the name is already used here or by a parent
 	ErrItemLookupExists = errors.New("ITEM_LOOKUP_EXISTS")
@@ -106,8 +115,8 @@ type ItemLookup struct {
 	Color       string `json:"color"`
 	// SortOrder is a status's position or a priority's level, lower comes first
 	SortOrder int `json:"sortOrder"`
-	// IsFinal marks the statuses that complete or close an item
-	IsFinal bool `json:"isFinal"`
+	// Category is a status's: todo, in_progress or done. Empty for types and priorities
+	Category string `json:"category"`
 	// HierarchyLevel is a type's level: 0 epic, 1 standard, 2 sub-task
 	HierarchyLevel int  `json:"hierarchyLevel"`
 	IsGlobal       bool `json:"isGlobal"`
@@ -189,7 +198,7 @@ type ItemFilter struct {
 	Search string
 }
 
-// NormalizeItemLookup tidies and validates the name and color of a type, status or priority, deriving its key
+// NormalizeItemLookup tidies and validates the name, color and category of a type, status or priority, deriving its key
 func NormalizeItemLookup(entry *ItemLookup) error {
 	entry.Name = strings.Join(strings.Fields(strings.ToValidUTF8(entry.Name, "")), " ")
 	entry.Description = strings.TrimSpace(entry.Description)
@@ -197,6 +206,10 @@ func NormalizeItemLookup(entry *ItemLookup) error {
 		return ErrItemLookupInvalid
 	}
 	if entry.Color != "" && !slices.Contains(ItemColors, entry.Color) {
+		return ErrItemLookupInvalid
+	}
+
+	if entry.Category != "" && !slices.Contains(itemCategories, entry.Category) {
 		return ErrItemLookupInvalid
 	}
 

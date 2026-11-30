@@ -21,6 +21,7 @@ func TestNormalizeItemLookup(t *testing.T) {
 		{"only separators", ItemLookup{Name: "__"}, "", true},
 		{"too long", ItemLookup{Name: strings.Repeat("a", ItemLookupNameMaxLength+1)}, "", true},
 		{"unknown color", ItemLookup{Name: "a", Color: "brown"}, "", true},
+		{"unknown category", ItemLookup{Name: "a", Category: "blocked"}, "", true},
 	}
 
 	for _, tt := range tests {

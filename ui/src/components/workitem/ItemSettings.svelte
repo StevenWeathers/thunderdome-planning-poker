@@ -15,7 +15,7 @@
   import LL from '../../i18n/i18n-svelte';
   import { validateUserIsAdmin } from '../../validationUtils';
   import { user } from '../../stores';
-  import { apiErrorCode, itemLookupName } from './itemLookups';
+  import { apiErrorCode, itemCategoryName, itemLookupName } from './itemLookups';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -137,6 +137,9 @@
         {#snippet header()}
           <tr>
             <HeadCol>{$LL.name()}</HeadCol>
+            {#if section.kind === 'statuses'}
+              <HeadCol>{$LL.workItemCategory()}</HeadCol>
+            {/if}
             <HeadCol>{$LL.workItemSource()}</HeadCol>
             <HeadCol type="action"><span class="sr-only">{$LL.actions()}</span></HeadCol>
           </tr>
@@ -158,6 +161,9 @@
                     </div>
                   {/if}
                 </RowCol>
+                {#if section.kind === 'statuses'}
+                  <RowCol>{entry.category ? itemCategoryName(entry.category, $LL) : ''}</RowCol>
+                {/if}
                 <RowCol>{source(entry)}</RowCol>
                 <RowCol type="action">
                   {#if canManage}

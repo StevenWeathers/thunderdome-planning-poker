@@ -13,7 +13,7 @@ function entry(overrides: Partial<ItemLookup>): ItemLookup {
     description: '',
     color: '',
     sortOrder: 10,
-    isFinal: false,
+    category: '',
     hierarchyLevel: 1,
     isGlobal: false,
     inherited: false,
@@ -29,7 +29,7 @@ const lookups = {
     entry({ id: 'story', name: 'Feature' }),
     entry({ id: 'old', name: 'Retired', hidden: true }),
   ],
-  statuses: [entry({ id: 'todo', name: 'Ready' }), entry({ id: 'done', name: 'Shipped', isFinal: true })],
+  statuses: [entry({ id: 'todo', name: 'Ready' }), entry({ id: 'done', name: 'Shipped', category: 'done' })],
   priorities: [entry({ id: 'high', name: 'Soon' })],
 };
 

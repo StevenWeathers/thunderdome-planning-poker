@@ -23,10 +23,10 @@ func findLookup(entries []*thunderdome.ItemLookup, key string) *thunderdome.Item
 	return nil
 }
 
-func newLookup(t *testing.T, name string, sortOrder int, isFinal bool) *thunderdome.ItemLookup {
+func newLookup(t *testing.T, name string, sortOrder int, category string) *thunderdome.ItemLookup {
 	t.Helper()
 
-	entry := &thunderdome.ItemLookup{Name: name, SortOrder: sortOrder, IsFinal: isFinal}
+	entry := &thunderdome.ItemLookup{Name: name, SortOrder: sortOrder, Category: category}
 	require.NoError(t, thunderdome.NormalizeItemLookup(entry))
 
 	return entry
@@ -62,11 +62,22 @@ func TestItemLookups(t *testing.T) {
 		assert.Equal(t, "blocker", got.Priorities[0].Key)
 		assert.True(t, got.Statuses[0].IsGlobal)
 		assert.True(t, got.Statuses[0].Inherited)
+
+		categories := map[string][]string{}
+		for _, status := range got.Statuses {
+			categories[status.Category] = append(categories[status.Category], status.Key)
+		}
+		assert.Equal(t, map[string][]string{
+			thunderdome.ItemCategoryToDo:       {"not-started", "backlog", "to-do"},
+			thunderdome.ItemCategoryInProgress: {"in-progress", "in-review", "blocked"},
+			thunderdome.ItemCategoryDone:       {"done", "completed", "canceled", "wont-do", "duplicate"},
+		}, categories)
+		assert.Empty(t, got.Types[0].Category)
 	})
 
-	orgStatus := newLookup(t, "Org Check", 45, false)
-	deptStatus := newLookup(t, "Dept Check", 46, false)
-	teamStatus := newLookup(t, "Team Check", 47, false)
+	orgStatus := newLookup(t, "Org Check", 45, "")
+	deptStatus := newLookup(t, "Dept Check", 46, "")
+	teamStatus := newLookup(t, "Team Check", 47, "")
 	require.NoError(t, items.CreateItemLookup(ctx, org, thunderdome.ItemLookupStatus, orgStatus))
 	require.NoError(t, items.CreateItemLookup(ctx, dept, thunderdome.ItemLookupStatus, deptStatus))
 	require.NoError(t, items.CreateItemLookup(ctx, team, thunderdome.ItemLookupStatus, teamStatus))
@@ -100,21 +111,21 @@ func TestItemLookups(t *testing.T) {
 	t.Run("names can't repeat what the scope or a parent has", func(t *testing.T) {
 		for _, name := range []string{"In Progress", "org check", "Team Check"} {
 			assert.ErrorIs(t, items.CreateItemLookup(ctx, team, thunderdome.ItemLookupStatus,
-				newLookup(t, name, 1, false)), thunderdome.ErrItemLookupExists, name)
+				newLookup(t, name, 1, "")), thunderdome.ErrItemLookupExists, name)
 		}
 		assert.NoError(t, items.CreateItemLookup(ctx, solo, thunderdome.ItemLookupStatus,
-			newLookup(t, "Team Check", 1, false)))
+			newLookup(t, "Team Check", 1, "")))
 	})
 
 	t.Run("priority levels are unique within a scope", func(t *testing.T) {
 		require.NoError(t, items.CreateItemLookup(ctx, org, thunderdome.ItemLookupPriority,
-			newLookup(t, "Soon", 25, false)))
+			newLookup(t, "Soon", 25, "")))
 		assert.ErrorIs(t, items.CreateItemLookup(ctx, org, thunderdome.ItemLookupPriority,
-			newLookup(t, "Later", 25, false)), thunderdome.ErrItemPriorityLevelExists)
+			newLookup(t, "Later", 25, "")), thunderdome.ErrItemPriorityLevelExists)
 	})
 
 	t.Run("only the owner changes an entry", func(t *testing.T) {
-		renamed := newLookup(t, "Renamed", 45, false)
+		renamed := newLookup(t, "Renamed", 45, "")
 		renamed.ID = orgStatus.ID
 		assert.ErrorIs(t, items.UpdateItemLookup(ctx, team, thunderdome.ItemLookupStatus, renamed),
 			thunderdome.ErrItemLookupNotFound)
@@ -153,14 +164,14 @@ func TestItemLookups(t *testing.T) {
 	t.Run("a scope keeps a standard type, an open status and a final status", func(t *testing.T) {
 		var lastErr error
 		for _, status := range lookups(solo).Statuses {
-			if status.IsFinal {
+			if status.Category == thunderdome.ItemCategoryDone {
 				lastErr = items.SetItemLookupHidden(ctx, solo, thunderdome.ItemLookupStatus, status.ID, true)
 			}
 		}
 		assert.ErrorIs(t, lastErr, thunderdome.ErrItemLookupRequired)
 		visible := 0
 		for _, status := range lookups(solo).Statuses {
-			if status.IsFinal && !status.Hidden {
+			if status.Category == thunderdome.ItemCategoryDone && !status.Hidden {
 				visible++
 			}
 		}

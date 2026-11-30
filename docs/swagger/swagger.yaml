@@ -414,15 +414,16 @@ definitions:
     type: object
   http.itemLookupRequestBody:
     properties:
+      category:
+        description: 'Category is a status''s: todo (the default), in_progress or
+          done'
+        type: string
       color:
         description: Color is one of the item colors, or empty for none
         type: string
       description:
         maxLength: 500
         type: string
-      isFinal:
-        description: IsFinal marks a status that completes or closes items
-        type: boolean
       name:
         type: string
       sortOrder:
@@ -1763,6 +1764,10 @@ definitions:
     type: object
   thunderdome.ItemLookup:
     properties:
+      category:
+        description: 'Category is a status''s: todo, in_progress or done. Empty for
+          types and priorities'
+        type: string
       color:
         type: string
       description:
@@ -1781,9 +1786,6 @@ definitions:
       inherited:
         description: Inherited entries belong to a parent of the scope listed, or
           are global
-        type: boolean
-      isFinal:
-        description: IsFinal marks the statuses that complete or close an item
         type: boolean
       isGlobal:
         type: boolean

@@ -1117,7 +1117,6 @@ const es: Translation = {
   workItemColorNone: 'Sin color',
   workItemOrder: 'Orden',
   workItemOrderHint: 'Los números menores van primero.',
-  workItemFinal: 'Completa el elemento',
   workItemSource: 'Origen',
   workItemSourceDefault: 'Predeterminado',
   workItemSourceInherited: 'Heredado',
@@ -1131,7 +1130,7 @@ const es: Translation = {
   workItemLookupSaveError: 'No se pudo guardar.',
   workItemLookupExists: 'Ese nombre ya se usa aquí o en un nivel superior.',
   workItemPriorityLevelExists: 'Otra prioridad ya tiene ese número.',
-  workItemLookupRequired: 'Conserva al menos un tipo estándar, un estado abierto y uno final.',
+  workItemLookupRequired: 'Conserva al menos un tipo estándar, un estado terminado y otro sin terminar.',
   workItemLookupInUse: 'Hay elementos que lo usan. Ocúltalo.',
   workItemLookupRemoved: 'Eliminado.',
   workItemLookupRemoveError: 'No se pudo eliminar.',
@@ -1174,6 +1173,7 @@ const es: Translation = {
   workItemDeleteConfirm: '¿Borrar este elemento? Sus elementos hijos se conservan.',
   workItemDeleted: 'Elemento borrado.',
   workItemDeleteError: 'No se pudo borrar el elemento.',
+  workItemCategory: 'Categoría',
 };
 
 export default es;

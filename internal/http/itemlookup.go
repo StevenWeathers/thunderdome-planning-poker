@@ -17,8 +17,8 @@ type itemLookupRequestBody struct {
 	Color string `json:"color"`
 	// SortOrder is a status's position or a priority's level, lower comes first
 	SortOrder int `json:"sortOrder" validate:"min=0,max=100000"`
-	// IsFinal marks a status that completes or closes items
-	IsFinal bool `json:"isFinal"`
+	// Category is a status's: todo (the default), in_progress or done
+	Category string `json:"category"`
 }
 
 type itemLookupHiddenRequestBody struct {
@@ -160,7 +160,7 @@ func (s *Service) saveItemLookup(pathName string, update bool) http.HandlerFunc 
 
 		entry := &thunderdome.ItemLookup{
 			ID: id, Name: body.Name, Description: body.Description, Color: body.Color,
-			SortOrder: body.SortOrder, IsFinal: body.IsFinal,
+			SortOrder: body.SortOrder, Category: body.Category,
 		}
 		if err := thunderdome.NormalizeItemLookup(entry); err != nil {
 			s.workItemFailure(w, r, "save item lookup", err)

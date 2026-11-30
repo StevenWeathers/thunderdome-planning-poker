@@ -4467,10 +4467,6 @@ type RootTranslation = {
 	 */
 	workItemOrderHint: string
 	/**
-	 * C​o​m​p​l​e​t​e​s​ ​t​h​e​ ​i​t​e​m
-	 */
-	workItemFinal: string
-	/**
 	 * S​o​u​r​c​e
 	 */
 	workItemSource: string
@@ -4523,7 +4519,7 @@ type RootTranslation = {
 	 */
 	workItemPriorityLevelExists: string
 	/**
-	 * K​e​e​p​ ​a​t​ ​l​e​a​s​t​ ​o​n​e​ ​s​t​a​n​d​a​r​d​ ​t​y​p​e​,​ ​o​n​e​ ​o​p​e​n​ ​s​t​a​t​u​s​ ​a​n​d​ ​o​n​e​ ​f​i​n​a​l​ ​s​t​a​t​u​s​.
+	 * K​e​e​p​ ​a​t​ ​l​e​a​s​t​ ​o​n​e​ ​s​t​a​n​d​a​r​d​ ​t​y​p​e​,​ ​o​n​e​ ​D​o​n​e​ ​s​t​a​t​u​s​ ​a​n​d​ ​o​n​e​ ​s​t​a​t​u​s​ ​t​h​a​t​ ​i​s​ ​n​o​t​ ​d​o​n​e​.
 	 */
 	workItemLookupRequired: string
 	/**
@@ -4695,6 +4691,10 @@ type RootTranslation = {
 	 * C​o​u​l​d​n​'​t​ ​d​e​l​e​t​e​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​.
 	 */
 	workItemDeleteError: string
+	/**
+	 * C​a​t​e​g​o​r​y
+	 */
+	workItemCategory: string
 }
 
 export type TranslationFunctions = {
@@ -9073,10 +9073,6 @@ export type TranslationFunctions = {
 	 */
 	workItemOrderHint: () => LocalizedString
 	/**
-	 * Completes the item
-	 */
-	workItemFinal: () => LocalizedString
-	/**
 	 * Source
 	 */
 	workItemSource: () => LocalizedString
@@ -9129,7 +9125,7 @@ export type TranslationFunctions = {
 	 */
 	workItemPriorityLevelExists: () => LocalizedString
 	/**
-	 * Keep at least one standard type, one open status and one final status.
+	 * Keep at least one standard type, one Done status and one status that is not done.
 	 */
 	workItemLookupRequired: () => LocalizedString
 	/**
@@ -9300,6 +9296,10 @@ export type TranslationFunctions = {
 	 * Couldn't delete the work item.
 	 */
 	workItemDeleteError: () => LocalizedString
+	/**
+	 * Category
+	 */
+	workItemCategory: () => LocalizedString
 }
 
 export type Formatters = {}

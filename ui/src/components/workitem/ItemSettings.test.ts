@@ -12,7 +12,7 @@ function entry(overrides: Partial<ItemLookup>): ItemLookup {
     description: '',
     color: '',
     sortOrder: 10,
-    isFinal: false,
+    category: '',
     hierarchyLevel: 1,
     isGlobal: false,
     inherited: false,
@@ -26,7 +26,7 @@ const lookups: ItemLookups = {
   types: [entry({ id: 'global', name: 'sub_task', key: 'sub-task', isGlobal: true, inherited: true })],
   statuses: [
     entry({ id: 'parent', name: 'From the org', inherited: true, hidden: true, hiddenByParent: true }),
-    entry({ id: 'own', name: 'QA', sortOrder: 40 }),
+    entry({ id: 'own', name: 'QA', sortOrder: 40, category: 'in_progress' }),
   ],
   priorities: [],
 };
@@ -52,6 +52,7 @@ describe('ItemSettings', () => {
     await expect.element(page.getByText('Sub-task', { exact: true })).toBeVisible();
     await expect.element(page.getByText('QA', { exact: true })).toBeVisible();
     await expect.element(page.getByText('Hidden by a parent')).toBeVisible();
+    await expect.element(page.getByRole('cell', { name: 'In progress' })).toBeVisible();
     expect(xfetch).toHaveBeenCalledWith('/api/teams/1/item-lookups');
     expect(page.getByTestId('item-lookup-toggle-hidden').query()).toBeNull();
     expect(page.getByTestId('item-types-create').query()).toBeNull();
@@ -75,12 +76,12 @@ describe('ItemSettings', () => {
 
     await userEvent.click(page.getByTestId('item-statuses-create'));
     await userEvent.fill(page.getByLabelText('Name'), 'Deployed');
-    await userEvent.click(page.getByLabelText('Completes the item'));
+    await userEvent.selectOptions(page.getByLabelText('Category'), 'done');
     await userEvent.click(page.getByTestId('item-lookup-save'));
 
     expect(xfetch).toHaveBeenCalledWith('/api/teams/1/item-lookups/statuses', {
       method: 'POST',
-      body: { name: 'Deployed', color: '', description: '', sortOrder: 50, isFinal: true },
+      body: { name: 'Deployed', color: '', description: '', sortOrder: 50, category: 'done' },
     });
   });
 
@@ -91,7 +92,7 @@ describe('ItemSettings', () => {
 
     await vi.waitFor(() =>
       expect(notifications.danger).toHaveBeenCalledWith(
-        'Keep at least one standard type, one open status and one final status.',
+        'Keep at least one standard type, one Done status and one status that is not done.',
       ),
     );
   });

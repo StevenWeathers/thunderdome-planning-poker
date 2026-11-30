@@ -121,22 +121,22 @@ func resolveScope(ctx context.Context, q querier, scope thunderdome.ItemScope) (
 // lookupTable describes where a kind of lookup is stored
 type lookupTable struct {
 	name, keyColumn, hiddenColumn string
-	// sortOrder, isFinal and level are select expressions over alias l
-	sortOrder, isFinal, level string
+	// sortOrder, category and level are select expressions over alias l
+	sortOrder, category, level string
 }
 
 var lookupTables = map[thunderdome.ItemLookupKind]lookupTable{
 	thunderdome.ItemLookupType: {
 		name: "thunderdome.item_type", keyColumn: "type_key", hiddenColumn: "type_id",
-		sortOrder: "0", isFinal: "FALSE", level: "l.hierarchy_level",
+		sortOrder: "0", category: "''", level: "l.hierarchy_level",
 	},
 	thunderdome.ItemLookupStatus: {
 		name: "thunderdome.item_status", keyColumn: "status_key", hiddenColumn: "status_id",
-		sortOrder: "COALESCE(l.sort_order, 0)", isFinal: "COALESCE(l.is_final, FALSE)", level: "1",
+		sortOrder: "COALESCE(l.sort_order, 0)", category: "l.category", level: "1",
 	},
 	thunderdome.ItemLookupPriority: {
 		name: "thunderdome.item_priority", keyColumn: "priority_key", hiddenColumn: "priority_id",
-		sortOrder: "l.priority_level", isFinal: "FALSE", level: "1",
+		sortOrder: "l.priority_level", category: "''", level: "1",
 	},
 }
 
@@ -159,7 +159,7 @@ func listLookups(ctx context.Context, q querier, c chain, kind thunderdome.ItemL
 
 	rows, err := q.QueryContext(ctx, fmt.Sprintf(
 		`SELECT l.id, l.name, l.%[1]s, COALESCE(l.description, ''), COALESCE(l.color::text, ''),
-			%[2]s AS sort_order, %[3]s AS is_final, %[4]s AS hierarchy_level,
+			%[2]s AS sort_order, %[3]s AS category, %[4]s AS hierarchy_level,
 			CASE WHEN l.team_id IS NOT NULL THEN 3 WHEN l.department_id IS NOT NULL THEN 2
 				WHEN l.organization_id IS NOT NULL THEN 1 ELSE 0 END AS owner_level,
 			-- the highest scope hiding the entry
@@ -168,7 +168,7 @@ func listLookups(ctx context.Context, q querier, c chain, kind thunderdome.ItemL
 		FROM %[7]s l
 		WHERE COALESCE(l.is_active, TRUE) AND %[8]s
 		ORDER BY hierarchy_level, sort_order, owner_level, lower(l.name), l.id`,
-		t.keyColumn, t.sortOrder, t.isFinal, t.level, t.hiddenColumn, inChain("h"), t.name, available(),
+		t.keyColumn, t.sortOrder, t.category, t.level, t.hiddenColumn, inChain("h"), t.name, available(),
 	), c.args()...)
 	if err != nil {
 		return nil, fmt.Errorf("list item %s error: %w", kind, err)
@@ -179,7 +179,7 @@ func listLookups(ctx context.Context, q querier, c chain, kind thunderdome.ItemL
 		e := &thunderdome.ItemLookup{}
 		var ownerLevel int
 		var hiddenAt sql.NullInt64
-		if err := rows.Scan(&e.ID, &e.Name, &e.Key, &e.Description, &e.Color, &e.SortOrder, &e.IsFinal,
+		if err := rows.Scan(&e.ID, &e.Name, &e.Key, &e.Description, &e.Color, &e.SortOrder, &e.Category,
 			&e.HierarchyLevel, &ownerLevel, &hiddenAt); err != nil {
 			return nil, fmt.Errorf("scan item %s error: %w", kind, err)
 		}
@@ -272,7 +272,7 @@ func ensureKeyFree(ctx context.Context, tx *sql.Tx, c chain, t lookupTable, key 
 	return nil
 }
 
-// ensureRequired fails when the scope offers no standard type, or no open or no final status
+// ensureRequired fails when the scope offers no standard type, or lacks a status that is done or one that is not
 func ensureRequired(ctx context.Context, tx *sql.Tx, c chain, kind thunderdome.ItemLookupKind) error {
 	if kind == thunderdome.ItemLookupPriority {
 		return nil
@@ -283,18 +283,18 @@ func ensureRequired(ctx context.Context, tx *sql.Tx, c chain, kind thunderdome.I
 		return err
 	}
 
-	var standard, open, final bool
+	var standard, open, done bool
 	for _, e := range entries {
 		if e.Hidden {
 			continue
 		}
 		standard = standard || e.HierarchyLevel == thunderdome.ItemLevelStandard
-		open = open || !e.IsFinal
-		final = final || e.IsFinal
+		open = open || e.Category != thunderdome.ItemCategoryDone
+		done = done || e.Category == thunderdome.ItemCategoryDone
 	}
 	satisfied := standard
 	if kind == thunderdome.ItemLookupStatus {
-		satisfied = open && final
+		satisfied = open && done
 	}
 	if !satisfied {
 		return thunderdome.ErrItemLookupRequired
@@ -330,8 +330,11 @@ func writeColumns(kind thunderdome.ItemLookupKind, t lookupTable, e *thunderdome
 
 	switch kind {
 	case thunderdome.ItemLookupStatus:
-		columns = append(columns, "sort_order", "is_final")
-		values = append(values, e.SortOrder, e.IsFinal)
+		if e.Category == "" {
+			e.Category = thunderdome.ItemCategoryToDo
+		}
+		columns = append(columns, "sort_order", "category")
+		values = append(values, e.SortOrder, e.Category)
 	case thunderdome.ItemLookupPriority:
 		columns = append(columns, "priority_level")
 		values = append(values, e.SortOrder)
@@ -344,7 +347,7 @@ func writeColumns(kind thunderdome.ItemLookupKind, t lookupTable, e *thunderdome
 func setSaved(kind thunderdome.ItemLookupKind, e *thunderdome.ItemLookup) {
 	e.HierarchyLevel = thunderdome.ItemLevelStandard
 	if kind != thunderdome.ItemLookupStatus {
-		e.IsFinal = false
+		e.Category = ""
 	}
 	if kind == thunderdome.ItemLookupType {
 		e.SortOrder = 0

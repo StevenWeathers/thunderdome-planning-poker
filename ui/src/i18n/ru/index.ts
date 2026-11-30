@@ -1117,7 +1117,6 @@ const ru: Translation = {
   workItemColorNone: 'Без цвета',
   workItemOrder: 'Порядок',
   workItemOrderHint: 'Меньшие числа идут первыми.',
-  workItemFinal: 'Завершает элемент',
   workItemSource: 'Источник',
   workItemSourceDefault: 'По умолчанию',
   workItemSourceInherited: 'Унаследовано',
@@ -1131,7 +1130,7 @@ const ru: Translation = {
   workItemLookupSaveError: 'Не удалось сохранить.',
   workItemLookupExists: 'Это имя уже используется здесь или на уровне выше.',
   workItemPriorityLevelExists: 'У другого приоритета уже такое число.',
-  workItemLookupRequired: 'Оставьте хотя бы один обычный тип, один открытый и один конечный статус.',
+  workItemLookupRequired: 'Оставьте хотя бы один обычный тип, один готовый и один неготовый статус.',
   workItemLookupInUse: 'Он используется в элементах. Лучше скройте его.',
   workItemLookupRemoved: 'Удалено.',
   workItemLookupRemoveError: 'Не удалось удалить.',
@@ -1174,6 +1173,7 @@ const ru: Translation = {
   workItemDeleteConfirm: 'Удалить этот элемент? Дочерние элементы сохранятся.',
   workItemDeleted: 'Элемент удалён.',
   workItemDeleteError: 'Не удалось удалить элемент.',
+  workItemCategory: 'Категория',
 };
 
 export default ru;

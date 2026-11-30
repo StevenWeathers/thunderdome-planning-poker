@@ -1,5 +1,5 @@
 import type { TranslationFunctions } from '../../i18n/i18n-types';
-import type { ItemLookup, ItemLookupKind } from '../../types/workitem';
+import type { ItemCategory, ItemLookup, ItemLookupKind } from '../../types/workitem';
 
 export const ITEM_LOOKUP_NAME_MAX_LENGTH = 50;
 
@@ -90,6 +90,18 @@ export function itemLookupName(entry: ItemLookup, kind: ItemLookupKind, LL: Tran
   };
 
   return names[kind][entry.key]?.() ?? entry.name;
+}
+
+export const itemCategories: ItemCategory[] = ['todo', 'in_progress', 'done'];
+
+export function itemCategoryName(category: ItemCategory, LL: TranslationFunctions): string {
+  const names: Record<ItemCategory, () => string> = {
+    todo: LL.workItemStatusToDo,
+    in_progress: LL.workItemStatusInProgress,
+    done: LL.workItemStatusDone,
+  };
+
+  return names[category]();
 }
 
 /** the code of the error an xfetch rejection carries */

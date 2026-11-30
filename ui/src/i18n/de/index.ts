@@ -1126,7 +1126,6 @@ const de: Translation = {
   workItemColorNone: 'Keine Farbe',
   workItemOrder: 'Reihenfolge',
   workItemOrderHint: 'Kleinere Zahlen kommen zuerst.',
-  workItemFinal: 'Schließt das Element ab',
   workItemSource: 'Herkunft',
   workItemSourceDefault: 'Standard',
   workItemSourceInherited: 'Geerbt',
@@ -1140,7 +1139,7 @@ const de: Translation = {
   workItemLookupSaveError: 'Speichern fehlgeschlagen.',
   workItemLookupExists: 'Dieser Name wird hier oder übergeordnet bereits verwendet.',
   workItemPriorityLevelExists: 'Eine andere Priorität hat bereits diese Zahl.',
-  workItemLookupRequired: 'Behalte mindestens einen Standardtyp, einen offenen und einen abschließenden Status.',
+  workItemLookupRequired: 'Behalte mindestens einen Standardtyp, einen erledigten und einen nicht erledigten Status.',
   workItemLookupInUse: 'Arbeitselemente verwenden diesen Eintrag. Blende ihn stattdessen aus.',
   workItemLookupRemoved: 'Entfernt.',
   workItemLookupRemoveError: 'Entfernen fehlgeschlagen.',
@@ -1183,6 +1182,7 @@ const de: Translation = {
   workItemDeleteConfirm: 'Dieses Arbeitselement löschen? Untergeordnete Elemente bleiben erhalten.',
   workItemDeleted: 'Gelöscht.',
   workItemDeleteError: 'Das Element konnte nicht gelöscht werden.',
+  workItemCategory: 'Kategorie',
 };
 
 export default de;

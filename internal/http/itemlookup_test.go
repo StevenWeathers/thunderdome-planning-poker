@@ -61,13 +61,13 @@ func TestItemLookupHandlers(t *testing.T) {
 		{
 			name: "creates a normalized entry in the scope of the route", status: http.StatusOK,
 			handler: (*Service).handleDepartmentItemLookupCreate, kind: "statuses",
-			body: `{"name":" In  QA ","color":"teal","sortOrder":45,"isFinal":true}`,
+			body: `{"name":" In  QA ","color":"teal","sortOrder":45,"category":"done"}`,
 			check: func(t *testing.T, s *itemLookupStub) {
 				assert.Equal(t, thunderdome.ItemScope{DepartmentID: scopeDeptID}, s.scope)
 				assert.Equal(t, thunderdome.ItemLookupStatus, s.kind)
 				assert.Equal(t, "In QA", s.saved.Name)
 				assert.Equal(t, "in-qa", s.saved.Key)
-				assert.True(t, s.saved.IsFinal)
+				assert.Equal(t, thunderdome.ItemCategoryDone, s.saved.Category)
 			},
 		},
 		{name: "unknown list", status: http.StatusNotFound,
@@ -76,6 +76,8 @@ func TestItemLookupHandlers(t *testing.T) {
 			handler: (*Service).handleTeamItemLookupCreate, kind: "types", body: `{"name":" "}`},
 		{name: "unknown color", status: http.StatusBadRequest,
 			handler: (*Service).handleTeamItemLookupCreate, kind: "types", body: `{"name":"a","color":"brown"}`},
+		{name: "unknown category", status: http.StatusBadRequest,
+			handler: (*Service).handleTeamItemLookupCreate, kind: "statuses", body: `{"name":"a","category":"x"}`},
 		{name: "negative order", status: http.StatusBadRequest,
 			handler: (*Service).handleTeamItemLookupCreate, kind: "priorities", body: `{"name":"a","sortOrder":-1}`},
 		{name: "name taken", status: http.StatusConflict, err: thunderdome.ErrItemLookupExists,

@@ -1115,7 +1115,6 @@ const en: BaseTranslation = {
   workItemColorNone: 'No color',
   workItemOrder: 'Order',
   workItemOrderHint: 'Lower numbers come first.',
-  workItemFinal: 'Completes the item',
   workItemSource: 'Source',
   workItemSourceDefault: 'Default',
   workItemSourceInherited: 'Inherited',
@@ -1129,7 +1128,7 @@ const en: BaseTranslation = {
   workItemLookupSaveError: "Couldn't save.",
   workItemLookupExists: 'That name is already used here or by a parent.',
   workItemPriorityLevelExists: 'Another priority already has that number.',
-  workItemLookupRequired: 'Keep at least one standard type, one open status and one final status.',
+  workItemLookupRequired: 'Keep at least one standard type, one Done status and one status that is not done.',
   workItemLookupInUse: 'Work items use it. Hide it instead.',
   workItemLookupRemoved: 'Removed.',
   workItemLookupRemoveError: "Couldn't remove it.",
@@ -1172,6 +1171,7 @@ const en: BaseTranslation = {
   workItemDeleteConfirm: 'Delete this work item? Its child items are kept.',
   workItemDeleted: 'Work item deleted.',
   workItemDeleteError: "Couldn't delete the work item.",
+  workItemCategory: 'Category',
 };
 
 export default en;

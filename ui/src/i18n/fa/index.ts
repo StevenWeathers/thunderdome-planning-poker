@@ -1111,7 +1111,6 @@ const fa: Translation = {
   workItemColorNone: 'بدون رنگ',
   workItemOrder: 'ترتیب',
   workItemOrderHint: 'عددهای کوچک‌تر اول می‌آیند.',
-  workItemFinal: 'مورد را تکمیل می‌کند',
   workItemSource: 'منبع',
   workItemSourceDefault: 'پیش‌فرض',
   workItemSourceInherited: 'به ارث رسیده',
@@ -1125,7 +1124,7 @@ const fa: Translation = {
   workItemLookupSaveError: 'ذخیره نشد.',
   workItemLookupExists: 'این نام در اینجا یا سطح بالاتر استفاده شده است.',
   workItemPriorityLevelExists: 'اولویت دیگری این عدد را دارد.',
-  workItemLookupRequired: 'دست‌کم یک نوع استاندارد، یک وضعیت باز و یک وضعیت پایانی را نگه دارید.',
+  workItemLookupRequired: 'دست‌کم یک نوع استاندارد، یک وضعیت انجام‌شده و یک وضعیت انجام‌نشده را نگه دارید.',
   workItemLookupInUse: 'موارد کاری از آن استفاده می‌کنند. آن را پنهان کنید.',
   workItemLookupRemoved: 'حذف شد.',
   workItemLookupRemoveError: 'حذف نشد.',
@@ -1168,6 +1167,7 @@ const fa: Translation = {
   workItemDeleteConfirm: 'این مورد کاری حذف شود؟ موارد فرزند حفظ می‌شوند.',
   workItemDeleted: 'مورد کاری حذف شد.',
   workItemDeleteError: 'مورد کاری حذف نشد.',
+  workItemCategory: 'دسته',
 };
 
 export default fa;

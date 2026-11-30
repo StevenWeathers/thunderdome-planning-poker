@@ -5,9 +5,15 @@
   import SolidButton from '../global/SolidButton.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
-  import Checkbox from '../forms/Checkbox.svelte';
   import LL from '../../i18n/i18n-svelte';
-  import { ITEM_LOOKUP_NAME_MAX_LENGTH, apiErrorCode, itemColorName, itemColors } from './itemLookups';
+  import {
+    ITEM_LOOKUP_NAME_MAX_LENGTH,
+    apiErrorCode,
+    itemCategories,
+    itemCategoryName,
+    itemColorName,
+    itemColors,
+  } from './itemLookups';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -41,7 +47,7 @@
   let name = $state(untrack(() => entry?.name ?? ''));
   let color = $state(untrack(() => entry?.color ?? ''));
   let sortOrder = $state(untrack(() => entry?.sortOrder ?? nextOrder));
-  let isFinal = $state(untrack(() => entry?.isFinal ?? false));
+  let category = $state(untrack(() => entry?.category || 'todo'));
   let focusInput: any;
 
   const errors: Record<string, () => string> = {
@@ -56,7 +62,13 @@
     const url = `${apiPrefix}/item-lookups/${kind}`;
     xfetch(entry ? `${url}/${entry.id}` : url, {
       method: entry ? 'PUT' : 'POST',
-      body: { name, color, description: entry?.description ?? '', sortOrder: Number(sortOrder) || 0, isFinal },
+      body: {
+        name,
+        color,
+        description: entry?.description ?? '',
+        sortOrder: Number(sortOrder) || 0,
+        category: kind === 'statuses' ? category : '',
+      },
     })
       .then(() => {
         notifications.success($LL.workItemLookupSaved());
@@ -110,7 +122,16 @@
     {/if}
 
     {#if kind === 'statuses'}
-      <Checkbox bind:checked={isFinal} id="itemLookupFinal" name="itemLookupFinal" label={$LL.workItemFinal()} />
+      <div>
+        <label class="block text-gray-700 font-bold mb-2 dark:text-gray-400" for="itemLookupCategory">
+          {$LL.workItemCategory()}
+        </label>
+        <SelectInput bind:value={category} id="itemLookupCategory">
+          {#each itemCategories as option}
+            <option value={option}>{itemCategoryName(option, $LL)}</option>
+          {/each}
+        </SelectInput>
+      </div>
     {/if}
 
     <div class="text-right">

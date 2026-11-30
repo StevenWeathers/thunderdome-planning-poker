@@ -26158,6 +26158,10 @@ const docTemplate = `{
                 "name"
             ],
             "properties": {
+                "category": {
+                    "description": "Category is a status's: todo (the default), in_progress or done",
+                    "type": "string"
+                },
                 "color": {
                     "description": "Color is one of the item colors, or empty for none",
                     "type": "string"
@@ -26165,10 +26169,6 @@ const docTemplate = `{
                 "description": {
                     "type": "string",
                     "maxLength": 500
-                },
-                "isFinal": {
-                    "description": "IsFinal marks a status that completes or closes items",
-                    "type": "boolean"
                 },
                 "name": {
                     "type": "string"
@@ -28140,6 +28140,10 @@ const docTemplate = `{
         "thunderdome.ItemLookup": {
             "type": "object",
             "properties": {
+                "category": {
+                    "description": "Category is a status's: todo, in_progress or done. Empty for types and priorities",
+                    "type": "string"
+                },
                 "color": {
                     "type": "string"
                 },
@@ -28163,10 +28167,6 @@ const docTemplate = `{
                 },
                 "inherited": {
                     "description": "Inherited entries belong to a parent of the scope listed, or are global",
-                    "type": "boolean"
-                },
-                "isFinal": {
-                    "description": "IsFinal marks the statuses that complete or close an item",
                     "type": "boolean"
                 },
                 "isGlobal": {

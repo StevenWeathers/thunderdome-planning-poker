@@ -301,7 +301,7 @@ func TestWorkItems(t *testing.T) {
 		_, err = items.UpdateItem(ctx, f.teamProject, item.ID, input("still a bug", "bug"))
 		assert.NoError(t, err, "an item keeps what it already uses")
 
-		foreign := newLookup(t, "Solo Only", 5, false)
+		foreign := newLookup(t, "Solo Only", 5, "")
 		require.NoError(t, items.CreateItemLookup(ctx, thunderdome.ItemScope{TeamID: f.soloTeam},
 			thunderdome.ItemLookupStatus, foreign))
 		in := input("foreign status", "task")
@@ -314,7 +314,7 @@ func TestWorkItems(t *testing.T) {
 	})
 
 	t.Run("a project can't move away from entries its items use", func(t *testing.T) {
-		custom := newLookup(t, "Team Only", 5, false)
+		custom := newLookup(t, "Team Only", 5, "")
 		require.NoError(t, items.CreateItemLookup(ctx, thunderdome.ItemScope{TeamID: f.team},
 			thunderdome.ItemLookupStatus, custom))
 		in := input("custom", "task")
@@ -340,7 +340,7 @@ func TestWorkItems(t *testing.T) {
 	t.Run("an entry being deleted can't be taken into use", func(t *testing.T) {
 		team := thunderdome.ItemScope{TeamID: f.team}
 		for i := range 10 {
-			custom := newLookup(t, "Race "+strings.Repeat("x", i), 5, false)
+			custom := newLookup(t, "Race "+strings.Repeat("x", i), 5, "")
 			require.NoError(t, items.CreateItemLookup(ctx, team, thunderdome.ItemLookupStatus, custom))
 			in := input("race", "task")
 			in.StatusID = custom.ID
