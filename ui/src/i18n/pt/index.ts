@@ -1393,6 +1393,7 @@ const pt: Translation = {
   sprintItemsError: 'Falha ao alterar os itens do sprint.',
   sprintClosedError: 'Esse sprint já foi concluído.',
   sprintOtherActive: 'Já há outro sprint em curso.',
+  sprintReopened: 'Sprint reaberto.',
 };
 
 export default pt;

@@ -1398,6 +1398,7 @@ const fr: Translation = {
   sprintItemsError: 'Impossible de modifier les éléments du sprint.',
   sprintClosedError: 'Ce sprint est déjà terminé.',
   sprintOtherActive: 'Un autre sprint est déjà en cours.',
+  sprintReopened: 'Sprint rouvert.',
 };
 
 export default fr;

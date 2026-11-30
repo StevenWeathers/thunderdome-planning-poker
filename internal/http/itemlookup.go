@@ -79,6 +79,7 @@ var workItemErrors = []struct {
 	{thunderdome.ErrSprintCompleted, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrSprintActive, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrSprintNotActive, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrSprintNotCompleted, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrItemRelationNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrItemRelationInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemRelationExists, http.StatusConflict, ECONFLICT},

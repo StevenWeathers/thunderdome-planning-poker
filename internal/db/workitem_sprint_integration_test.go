@@ -235,6 +235,61 @@ func TestWorkItemSprints(t *testing.T) {
 		assert.Equal(t, "", sprintOf(create(input("after", "sub-task", story.ID, ""))))
 	})
 
+	t.Run("reopening brings back what its completion moved on", func(t *testing.T) {
+		three := newSprint("Sprint 3")
+		four := newSprint("Sprint 4")
+		finished := create(input("kept", "story", "", "1"))
+		open := create(input("open", "story", "", "2"))
+		moved := create(input("moved", "story", "", "4"))
+		set(three.ID, false, finished, open, moved)
+		require.NoError(t, items.StartSprint(ctx, f.teamProject, three.ID, "2027-03-01", "2027-03-14"))
+		move(finished, "done")
+		reopen := func(sprint *thunderdome.Sprint) error {
+			return items.ReopenSprint(ctx, f.teamProject, sprint.ID, author)
+		}
+		assert.ErrorIs(t, reopen(three), thunderdome.ErrSprintNotCompleted)
+
+		require.NoError(t, items.CompleteSprint(ctx, f.teamProject, three.ID, author,
+			thunderdome.SprintUnfinishedMove, four.ID))
+		// one is moved on by hand afterwards
+		set("", false, moved)
+		require.NoError(t, reopen(three))
+
+		sprint := found(three)
+		assert.Equal(t, thunderdome.SprintActive, sprint.State)
+		assert.Nil(t, sprint.CompletedAt)
+		assert.Equal(t, thunderdome.ItemProgress{ToDo: 1, Done: 1, Points: 3, DonePoints: 1}, sprint.Progress)
+		assert.Equal(t, "Sprint 3", sprintOf(open))
+		assert.Equal(t, "", sprintOf(moved), "moved since")
+		atStart, atEnd := record(three, open)
+		assert.Equal(t, [2]bool{true, false}, [2]bool{atStart, atEnd})
+
+		// to the backlog this time, then not while another runs
+		require.NoError(t, items.CompleteSprint(ctx, f.teamProject, three.ID, author,
+			thunderdome.SprintUnfinishedBacklog, ""))
+		require.NoError(t, items.StartSprint(ctx, f.teamProject, four.ID, "2027-03-15", "2027-03-28"))
+		assert.ErrorIs(t, reopen(three), thunderdome.ErrSprintActive)
+		assert.Equal(t, thunderdome.SprintCompleted, found(three).State)
+		assert.Equal(t, "", sprintOf(open))
+		require.NoError(t, items.CompleteSprint(ctx, f.teamProject, four.ID, author,
+			thunderdome.SprintUnfinishedBacklog, ""))
+		require.NoError(t, reopen(three))
+		assert.Equal(t, "Sprint 3", sprintOf(open))
+
+		// what went to a sprint that has since run stays with it
+		five := newSprint("Sprint 5")
+		require.NoError(t, items.CompleteSprint(ctx, f.teamProject, three.ID, author,
+			thunderdome.SprintUnfinishedMove, five.ID))
+		require.NoError(t, items.StartSprint(ctx, f.teamProject, five.ID, "2027-04-01", "2027-04-14"))
+		move(open, "done")
+		require.NoError(t, items.CompleteSprint(ctx, f.teamProject, five.ID, author,
+			thunderdome.SprintUnfinishedBacklog, ""))
+		require.NoError(t, reopen(three))
+		assert.Equal(t, "Sprint 5", sprintOf(open))
+		require.NoError(t, items.CompleteSprint(ctx, f.teamProject, three.ID, author,
+			thunderdome.SprintUnfinishedBacklog, ""))
+	})
+
 	t.Run("completing to the backlog, then deleting, keeps the items", func(t *testing.T) {
 		require.NoError(t, items.StartSprint(ctx, f.teamProject, two.ID, "2027-01-15", "2027-01-28"))
 		require.NoError(t, items.CompleteSprint(ctx, f.teamProject, two.ID, author,

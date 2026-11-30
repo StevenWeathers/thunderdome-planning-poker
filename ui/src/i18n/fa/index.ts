@@ -1383,6 +1383,7 @@ const fa: Translation = {
   sprintItemsError: 'تغییر موارد اسپرینت ناموفق بود.',
   sprintClosedError: 'آن اسپرینت قبلاً تکمیل شده است.',
   sprintOtherActive: 'اسپرینت دیگری در حال اجراست.',
+  sprintReopened: 'اسپرینت بازگشایی شد.',
 };
 
 export default fa;

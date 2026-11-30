@@ -186,6 +186,10 @@
     );
   }
 
+  function reopen(sprint: Sprint) {
+    change(`/sprints/${sprint.id}/reopen`, 'POST', undefined, $LL.sprintReopened(), $LL.sprintSaveError());
+  }
+
   function handleDelete() {
     const sprint = deleting!;
     deleting = null;
@@ -334,6 +338,9 @@
                   <span class="break-words font-semibold">{sprint.name}</span>
                   <span class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
                     {$LL.sprintCompletedOn({ date: new Date(sprint.completedAt!).toLocaleDateString() })}
+                    <HollowButton color="blue" onClick={() => reopen(sprint)} testid="sprint-reopen">
+                      {$LL.releaseReopen()}
+                    </HollowButton>
                     {#if isAdmin}
                       <HollowButton color="red" onClick={() => (deleting = sprint)}>{$LL.delete()}</HollowButton>
                     {/if}

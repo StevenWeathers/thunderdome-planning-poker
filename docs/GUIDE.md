@@ -480,7 +480,10 @@ complete sprints. Deleting one is limited to project admins.
   aren't numbers don't count.
 - **Complete sprint** asks whether unfinished items go to a planned sprint or back to the backlog. Done items stay.
 - What was in a sprint when it started and when it was completed is kept, so later changes don't alter a completed
-  sprint's figures. A completed sprint takes no new items and can't be reopened.
+  sprint's figures. A completed sprint takes no new items.
+- **Reopen**, on a completed sprint, makes it the active one again, so it's refused while another is running.
+  Unfinished items that moved when it was completed come back, unless they have been moved since or the sprint they
+  went to has started. What was recorded at completion is discarded until it is completed again.
 - Deleting a sprint removes what was kept of it and returns its items to the backlog.
 
 ### Releases

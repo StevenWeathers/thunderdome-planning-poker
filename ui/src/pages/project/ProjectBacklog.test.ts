@@ -126,6 +126,15 @@ describe('ProjectBacklog', () => {
     });
   });
 
+  it('reopens a completed sprint', async () => {
+    const { xfetch } = setup();
+
+    await userEvent.click(page.getByText('Completed sprints (1)'));
+    await userEvent.click(page.getByTestId('sprint-reopen'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/sprints/s0/reopen', { method: 'POST', body: undefined });
+  });
+
   it('suggests a name for a new sprint, and lets an admin delete one', async () => {
     const { xfetch } = setup({ role: 'ADMIN' });
 

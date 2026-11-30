@@ -1393,6 +1393,7 @@ const it: Translation = {
   sprintItemsError: 'Impossibile modificare gli elementi dello sprint.',
   sprintClosedError: 'Quello sprint è già completato.',
   sprintOtherActive: "C'è già un altro sprint in corso.",
+  sprintReopened: 'Sprint riaperto.',
 };
 
 export default it;

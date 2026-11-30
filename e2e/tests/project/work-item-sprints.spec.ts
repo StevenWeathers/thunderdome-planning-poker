@@ -105,6 +105,16 @@ test.describe("Project sprints", { tag: ["@project"] }, () => {
     await page.getByText("Completed sprints (1)").click();
     await expect(page.getByTestId("sprints-completed")).toContainText("1 of 2 done");
 
+    // reopening brings back what completing moved on
+    await page.goto(backlogPage);
+    await page.getByText("Completed sprints (1)").click();
+    await page.getByTestId("sprint-reopen").click();
+    await expect(active.getByRole("heading", { name: "Sprint 1" })).toBeVisible();
+    await expect(first.getByTestId("plan-row")).toHaveCount(2);
+    await page.getByTestId("sprint-complete").click();
+    await page.getByTestId("sprint-complete-confirm").click();
+    await expect(page.getByTestId("sprint-active")).toHaveCount(0);
+
     await items.goto(projectId);
     await items.open("Search");
     await expect(page.getByTestId("item-title")).toContainText("Search");

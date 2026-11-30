@@ -305,6 +305,38 @@ func (s *Service) handleProjectSprintComplete() http.HandlerFunc {
 	}
 }
 
+// handleProjectSprintReopen makes a completed sprint active again
+//
+//	@Summary		Reopen Project Sprint
+//	@Description	makes a completed sprint the active one again when no other is running. Unfinished items that moved
+//	@Description	when it was completed come back, unless moved since or the sprint they went to has started.
+//	@Tags			sprint
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			sprintId	path		string	true	"the sprint ID"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/sprints/{sprintId}/reopen [post]
+func (s *Service) handleProjectSprintReopen() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "sprintId")
+		if !ok {
+			return
+		}
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+
+		if err := s.WorkItemDataSvc.ReopenSprint(r.Context(), ids[0], ids[1], userID); err != nil {
+			s.workItemFailure(w, r, "reopen sprint", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
 // handleProjectItemSprint puts work items into a sprint or the backlog
 //
 //	@Summary		Set Project Item Sprint

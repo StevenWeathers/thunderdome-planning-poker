@@ -57,6 +57,8 @@ func (s *sprintStub) CompleteSprint(_ context.Context, _ string, _ string, _ str
 	return s.err
 }
 
+func (s *sprintStub) ReopenSprint(context.Context, string, string, string) error { return s.err }
+
 func (s *sprintStub) SetItemsSprint(_ context.Context, _ string, _ string, itemIDs []string, sprintID string, _ bool,
 	afterID string, _ string,
 ) error {
@@ -100,6 +102,9 @@ func TestSprintHandlers(t *testing.T) {
 			body: `{"unfinished":"move"}`, status: http.StatusBadRequest},
 		{name: "missing sprint", handler: (*Service).handleGetProjectSprint, err: thunderdome.ErrSprintNotFound,
 			status: http.StatusNotFound},
+		{name: "reopens", handler: (*Service).handleProjectSprintReopen, status: http.StatusOK},
+		{name: "only a completed sprint reopens", handler: (*Service).handleProjectSprintReopen,
+			err: thunderdome.ErrSprintNotCompleted, status: http.StatusConflict},
 		{name: "places an item in a sprint", handler: (*Service).handleProjectItemSprint,
 			body:   `{` + ids + `,"sprintId":"` + scopeLookupID + `","afterId":"` + scopeLookupID + `"}`,
 			status: http.StatusOK,
@@ -151,6 +156,7 @@ func TestSprintRoutes(t *testing.T) {
 		{http.MethodPut, sprint, false},
 		{http.MethodPost, sprint + "/start", false},
 		{http.MethodPost, sprint + "/complete", false},
+		{http.MethodPost, sprint + "/reopen", false},
 		{http.MethodPut, base + "/item-sprint", false},
 		{http.MethodDelete, sprint, true},
 	}

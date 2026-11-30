@@ -44,6 +44,8 @@ var (
 	ErrSprintActive = errors.New("SPRINT_ACTIVE")
 	// ErrSprintNotActive is returned when completing a sprint that isn't running
 	ErrSprintNotActive = errors.New("SPRINT_NOT_ACTIVE")
+	// ErrSprintNotCompleted is returned when reopening a sprint that isn't completed
+	ErrSprintNotCompleted = errors.New("SPRINT_NOT_COMPLETED")
 )
 
 // Sprint is a period of work on some of a project's items. Its points never count a piece of work twice: an item's

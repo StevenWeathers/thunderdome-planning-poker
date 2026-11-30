@@ -347,9 +347,69 @@ func (s *Service) CompleteSprint(ctx context.Context, projectID string, sprintID
 		}
 
 		if _, err := tx.ExecContext(ctx,
-			`UPDATE thunderdome.project_sprint SET completed_at = NOW(), updated_at = NOW() WHERE id = $1`, sprintID,
+			`UPDATE thunderdome.project_sprint SET completed_at = NOW(), completed_to = NULLIF($2, '')::uuid,
+				updated_at = NOW()
+			WHERE id = $1`,
+			sprintID, targetID,
 		); err != nil {
 			return fmt.Errorf("complete sprint error: %w", err)
+		}
+
+		return nil
+	})
+}
+
+// ReopenSprint makes a completed sprint the active one again, when no other is running. The unfinished items its
+// completion moved on come back, unless they have been moved since or the sprint they went to has started.
+func (s *Service) ReopenSprint(ctx context.Context, projectID string, sprintID string, userID string) error {
+	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		state, err := sprintState(ctx, tx, projectID, sprintID)
+		if err != nil {
+			return err
+		}
+		if state != thunderdome.SprintCompleted {
+			return thunderdome.ErrSprintNotCompleted
+		}
+
+		// found while the completion is still recorded
+		ids, err := queryIDs(ctx, tx,
+			`SELECT i.id FROM thunderdome.project_sprint sp
+			JOIN thunderdome.project_sprint_item r ON r.sprint_id = sp.id AND r.at_end AND r.end_category <> $2
+			JOIN thunderdome.project_item i ON i.id = r.item_id AND i.archived_at IS NULL
+				AND i.sprint_id IS NOT DISTINCT FROM sp.completed_to
+			LEFT JOIN thunderdome.project_sprint target ON target.id = sp.completed_to
+			WHERE sp.id = $1 AND target.started_at IS NULL`,
+			sprintID, thunderdome.ItemCategoryDone,
+		)
+		if err != nil {
+			return err
+		}
+
+		// refused by the index when another sprint is running
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.project_sprint SET completed_at = NULL, completed_to = NULL, updated_at = NOW()
+			WHERE id = $1`,
+			sprintID,
+		); err != nil {
+			return sprintWriteError("reopen", err)
+		}
+		if err := setGroup(ctx, tx, userID, sprintColumn, ids, sprintID); err != nil {
+			return err
+		}
+
+		// what was recorded at the start stays, the end is recorded again on the next completion
+		if _, err := tx.ExecContext(ctx,
+			`DELETE FROM thunderdome.project_sprint_item WHERE sprint_id = $1 AND NOT at_start`, sprintID,
+		); err != nil {
+			return fmt.Errorf("clear sprint completion error: %w", err)
+		}
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.project_sprint_item SET at_end = FALSE, end_points = NULL, end_unestimated = FALSE,
+				end_category = NULL
+			WHERE sprint_id = $1`,
+			sprintID,
+		); err != nil {
+			return fmt.Errorf("clear sprint completion error: %w", err)
 		}
 
 		return nil

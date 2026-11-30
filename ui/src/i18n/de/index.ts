@@ -1398,6 +1398,7 @@ const de: Translation = {
   sprintItemsError: 'Elemente des Sprints konnten nicht verschoben werden.',
   sprintClosedError: 'Dieser Sprint wurde bereits abgeschlossen.',
   sprintOtherActive: 'Es läuft bereits ein anderer Sprint.',
+  sprintReopened: 'Sprint wieder geöffnet.',
 };
 
 export default de;

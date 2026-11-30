@@ -1389,6 +1389,7 @@ const ru: Translation = {
   sprintItemsError: 'Не удалось изменить элементы спринта.',
   sprintClosedError: 'Этот спринт уже завершён.',
   sprintOtherActive: 'Уже идёт другой спринт.',
+  sprintReopened: 'Спринт снова открыт.',
 };
 
 export default ru;

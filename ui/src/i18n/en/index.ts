@@ -1387,6 +1387,7 @@ const en: BaseTranslation = {
   sprintItemsError: "Failed to change the sprint's items.",
   sprintClosedError: 'That sprint has already been completed.',
   sprintOtherActive: 'Another sprint is already running.',
+  sprintReopened: 'Sprint reopened.',
 };
 
 export default en;

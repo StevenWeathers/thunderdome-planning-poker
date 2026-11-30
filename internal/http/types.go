@@ -756,6 +756,7 @@ type WorkItemDataSvc interface {
 	DeleteSprint(ctx context.Context, projectID string, sprintID string, userID string) error
 	StartSprint(ctx context.Context, projectID string, sprintID string, startDate string, endDate string) error
 	CompleteSprint(ctx context.Context, projectID string, sprintID string, userID string, unfinished string, targetID string) error
+	ReopenSprint(ctx context.Context, projectID string, sprintID string, userID string) error
 	SetItemsSprint(ctx context.Context, projectID string, userID string, itemIDs []string, sprintID string, includeChildren bool, afterID string, beforeID string) error
 
 	IsItemWatched(ctx context.Context, projectID string, itemID string, userID string) (bool, error)

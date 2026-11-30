@@ -5595,6 +5595,10 @@ type RootTranslation = {
 	 * A​n​o​t​h​e​r​ ​s​p​r​i​n​t​ ​i​s​ ​a​l​r​e​a​d​y​ ​r​u​n​n​i​n​g​.
 	 */
 	sprintOtherActive: string
+	/**
+	 * S​p​r​i​n​t​ ​r​e​o​p​e​n​e​d​.
+	 */
+	sprintReopened: string
 }
 
 export type TranslationFunctions = {
@@ -11060,6 +11064,10 @@ export type TranslationFunctions = {
 	 * Another sprint is already running.
 	 */
 	sprintOtherActive: () => LocalizedString
+	/**
+	 * Sprint reopened.
+	 */
+	sprintReopened: () => LocalizedString
 }
 
 export type Formatters = {}
