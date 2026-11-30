@@ -1,0 +1,238 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+
+  import Modal from '../global/Modal.svelte';
+  import SolidButton from '../global/SolidButton.svelte';
+  import TextInput from '../forms/TextInput.svelte';
+  import SelectInput from '../forms/SelectInput.svelte';
+  import Editor from '../forms/Editor.svelte';
+  import LL from '../../i18n/i18n-svelte';
+  import { apiErrorCode, itemLookupName } from './itemLookups';
+
+  import type { NotificationService } from '../../types/notifications';
+  import type { ApiClient } from '../../types/apiclient';
+  import type { ItemAssignee, ItemLookupKind, ItemLookups, WorkItem } from '../../types/workitem';
+
+  interface Props {
+    /** the item being edited, null to create one */
+    item?: WorkItem | null;
+    lookups: ItemLookups;
+    users: ItemAssignee[];
+    projectPrefix: string;
+    toggleClose: () => void;
+    handleSaved: (item: WorkItem) => void;
+    xfetch: ApiClient;
+    notifications: NotificationService;
+  }
+
+  let { item = null, lookups, users, projectPrefix, toggleClose, handleSaved, xfetch, notifications }: Props = $props();
+
+  const initial = untrack(() => item);
+  // hidden entries are only offered to the item already using them
+  const offered = (kind: ItemLookupKind, current: string | null | undefined) =>
+    lookups[kind].filter(entry => !entry.hidden || entry.id === current);
+  const types = untrack(() => offered('types', initial?.typeId));
+  const statuses = untrack(() => offered('statuses', initial?.statusId));
+  const priorities = untrack(() => offered('priorities', initial?.priorityId));
+
+  let title = $state(initial?.title ?? '');
+  // a new item starts as a story, or the first standard type when stories aren't offered
+  const standard = types.filter(entry => entry.hierarchyLevel === 1);
+  const defaultType = standard.find(entry => entry.isGlobal && entry.key === 'story') ?? standard[0] ?? types[0];
+  let typeId = $state(initial?.typeId ?? defaultType?.id ?? '');
+  let statusId = $state(initial?.statusId ?? statuses[0]?.id ?? '');
+  let priorityId = $state(initial?.priorityId ?? '');
+  let parentId = $state(initial?.parentId ?? '');
+  let storyPoints = $state(initial?.storyPoints ?? '');
+  let startDate = $state(initial?.startDate ?? '');
+  let endDate = $state(initial?.endDate ?? '');
+  let externalReferenceId = $state(initial?.externalReferenceId ?? '');
+  let externalReferenceLink = $state(initial?.externalReferenceLink ?? '');
+  let assigneeIds = $state<string[]>(initial?.assignees.map(assignee => assignee.id) ?? []);
+  let description = $state(initial?.description ?? '');
+  let saving = $state(false);
+  let focusInput: any;
+
+  // someone already assigned stays selectable after losing access to the project
+  const assignable = untrack(() => [
+    ...users,
+    ...(initial?.assignees ?? []).filter(assignee => !users.some(u => u.id === assignee.id)),
+  ]);
+
+  let others = $state<WorkItem[]>([]);
+  const levelOf = (id: string) => lookups.types.find(entry => entry.id === id)?.hierarchyLevel ?? 1;
+  const level = $derived(levelOf(typeId));
+  const parents = $derived(others.filter(other => other.id !== initial?.id && levelOf(other.typeId) === level - 1));
+  // the current parent stays listed even when it isn't among the items loaded
+  const missingParent = $derived(
+    initial?.parentId && level === levelOf(initial.typeId) && !parents.some(parent => parent.id === initial.parentId),
+  );
+
+  function getOthers() {
+    xfetch(`${projectPrefix}/items?limit=1000`)
+      .then(res => res.json())
+      .then(result => {
+        others = result.data;
+      })
+      .catch(() => {
+        notifications.danger($LL.workItemsError());
+      });
+  }
+
+  // a parent only fits the level it was chosen for
+  function handleTypeChange() {
+    parentId = initial && levelOf(typeId) === levelOf(initial.typeId) ? (initial.parentId ?? '') : '';
+  }
+
+  const errors: Record<string, () => string> = {
+    ITEM_DATES_INVALID: () => $LL.workItemDatesInvalid(),
+    ITEM_LINK_INVALID: () => $LL.workItemLinkInvalid(),
+    ITEM_PARENT_INVALID: () => $LL.workItemParentInvalid(),
+    ITEM_CHILDREN_INVALID: () => $LL.workItemChildrenInvalid(),
+    ITEM_ASSIGNEE_INVALID: () => $LL.workItemAssigneeInvalid(),
+  };
+
+  function onSubmit(event: Event) {
+    event.preventDefault();
+    saving = true;
+
+    const body = {
+      title,
+      typeId,
+      statusId,
+      priorityId,
+      parentId: level === 0 ? '' : parentId,
+      description,
+      storyPoints,
+      startDate,
+      endDate,
+      externalReferenceId,
+      externalReferenceLink,
+      assigneeIds: $state.snapshot(assigneeIds),
+    };
+
+    xfetch(initial ? `${projectPrefix}/items/${initial.id}` : `${projectPrefix}/items`, {
+      method: initial ? 'PUT' : 'POST',
+      body,
+    })
+      .then(res => res.json())
+      .then(result => {
+        notifications.success($LL.workItemSaved());
+        handleSaved(result.data);
+      })
+      .catch(async error => {
+        saving = false;
+        const message = errors[await apiErrorCode(error)];
+        notifications.danger(message ? message() : $LL.workItemSaveError());
+      });
+  }
+
+  const formTitle = $derived(item ? $LL.workItemEdit() : $LL.workItemCreate());
+  const labelClass = 'block text-gray-700 font-bold mb-2 dark:text-gray-400';
+
+  onMount(() => {
+    getOthers();
+    focusInput?.focus();
+  });
+</script>
+
+<Modal closeModal={toggleClose} ariaLabel={formTitle} widthClasses="md:w-2/3">
+  <form onsubmit={onSubmit} name="workItem" class="space-y-4">
+    <div>
+      <label class={labelClass} for="itemTitle">{$LL.workItemTitle()}</label>
+      <TextInput bind:value={title} bind:this={focusInput} id="itemTitle" maxlength={255} required />
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class={labelClass} for="itemType">{$LL.workItemType()}</label>
+        <SelectInput bind:value={typeId} id="itemType" onchange={handleTypeChange} required>
+          {#each types as entry (entry.id)}
+            <option value={entry.id}>{itemLookupName(entry, 'types', $LL)}</option>
+          {/each}
+        </SelectInput>
+      </div>
+      <div>
+        <label class={labelClass} for="itemStatus">{$LL.workItemStatus()}</label>
+        <SelectInput bind:value={statusId} id="itemStatus">
+          {#each statuses as entry (entry.id)}
+            <option value={entry.id}>{itemLookupName(entry, 'statuses', $LL)}</option>
+          {/each}
+        </SelectInput>
+      </div>
+      <div>
+        <label class={labelClass} for="itemPriority">{$LL.workItemPriority()}</label>
+        <SelectInput bind:value={priorityId} id="itemPriority">
+          <option value="">{$LL.workItemNone()}</option>
+          {#each priorities as entry (entry.id)}
+            <option value={entry.id}>{itemLookupName(entry, 'priorities', $LL)}</option>
+          {/each}
+        </SelectInput>
+      </div>
+      {#if level > 0}
+        <div>
+          <label class={labelClass} for="itemParent">{$LL.workItemParent()}</label>
+          <SelectInput bind:value={parentId} id="itemParent">
+            <option value="">{$LL.workItemNone()}</option>
+            {#if missingParent}
+              <option value={initial?.parentId}>{initial?.parentKey}</option>
+            {/if}
+            {#each parents as parent (parent.id)}
+              <option value={parent.id}>{parent.itemKey} {parent.title}</option>
+            {/each}
+          </SelectInput>
+        </div>
+      {/if}
+      <div>
+        <label class={labelClass} for="itemStoryPoints">{$LL.workItemStoryPoints()}</label>
+        <TextInput bind:value={storyPoints} id="itemStoryPoints" maxlength={8} />
+      </div>
+      <div>
+        <label class={labelClass} for="itemStartDate">{$LL.workItemStartDate()}</label>
+        <TextInput bind:value={startDate} id="itemStartDate" type="date" />
+      </div>
+      <div>
+        <label class={labelClass} for="itemEndDate">{$LL.workItemEndDate()}</label>
+        <TextInput bind:value={endDate} id="itemEndDate" type="date" min={startDate || undefined} />
+      </div>
+      <div>
+        <label class={labelClass} for="itemReferenceId">{$LL.workItemReferenceId()}</label>
+        <TextInput bind:value={externalReferenceId} id="itemReferenceId" maxlength={100} />
+      </div>
+      <div>
+        <label class={labelClass} for="itemReferenceLink">{$LL.workItemReferenceLink()}</label>
+        <TextInput bind:value={externalReferenceLink} id="itemReferenceLink" type="url" maxlength={2048} />
+      </div>
+    </div>
+
+    <fieldset>
+      <legend class={labelClass}>{$LL.workItemAssignees()}</legend>
+      <div class="flex max-h-40 flex-wrap gap-x-4 gap-y-2 overflow-y-auto text-gray-800 dark:text-gray-200">
+        {#each assignable as assignee (assignee.id)}
+          <label class="flex items-center gap-2">
+            <input type="checkbox" value={assignee.id} bind:group={assigneeIds} />
+            {assignee.name}
+          </label>
+        {/each}
+      </div>
+    </fieldset>
+
+    <div>
+      <div class={labelClass}>{$LL.description()}</div>
+      <div class="rounded bg-white text-black">
+        <Editor
+          content={description}
+          placeholder={$LL.description()}
+          id="itemDescription"
+          handleTextChange={(html: string) => (description = html)}
+        />
+      </div>
+    </div>
+
+    <div class="text-right">
+      <SolidButton type="submit" disabled={saving || title.trim() === '' || !typeId} testid="item-save">
+        {$LL.save()}
+      </SolidButton>
+    </div>
+  </form>
+</Modal>

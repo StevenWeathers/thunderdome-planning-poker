@@ -1,0 +1,103 @@
+<script module lang="ts">
+  export type ItemFilterValues = {
+    search: string;
+    typeId: string;
+    statusId: string;
+    priorityId: string;
+    assigneeId: string;
+  };
+
+  export const emptyItemFilters = (): ItemFilterValues => ({
+    search: '',
+    typeId: '',
+    statusId: '',
+    priorityId: '',
+    assigneeId: '',
+  });
+</script>
+
+<script lang="ts">
+  import { untrack } from 'svelte';
+  import SelectInput from '../forms/SelectInput.svelte';
+  import TextInput from '../forms/TextInput.svelte';
+  import HollowButton from '../global/HollowButton.svelte';
+  import LL from '../../i18n/i18n-svelte';
+  import { itemLookupName } from './itemLookups';
+  import type { ItemAssignee, ItemLookupKind, ItemLookups } from '../../types/workitem';
+
+  interface Props {
+    filters: ItemFilterValues;
+    lookups: ItemLookups;
+    users: ItemAssignee[];
+    onChange: (filters: ItemFilterValues) => void;
+  }
+
+  let { filters, lookups, users, onChange }: Props = $props();
+
+  let search = $state(untrack(() => filters.search));
+
+  const selects = $derived([
+    { field: 'typeId' as const, kind: 'types' as ItemLookupKind, label: $LL.workItemFilterType() },
+    { field: 'statusId' as const, kind: 'statuses' as ItemLookupKind, label: $LL.workItemFilterStatus() },
+    { field: 'priorityId' as const, kind: 'priorities' as ItemLookupKind, label: $LL.workItemFilterPriority() },
+  ]);
+
+  function set(field: keyof ItemFilterValues, value: string) {
+    onChange({ ...filters, search: search.trim(), [field]: value });
+  }
+
+  function handleSearch(event: Event) {
+    event.preventDefault();
+    set('search', search.trim());
+  }
+</script>
+
+<div class="grid items-center gap-3 p-4 sm:grid-cols-2 lg:grid-cols-6">
+  <form onsubmit={handleSearch} role="search" class="lg:col-span-2">
+    <TextInput
+      bind:value={search}
+      type="search"
+      aria-label={$LL.workItemSearch()}
+      placeholder={$LL.workItemSearch()}
+      maxlength={255}
+    />
+  </form>
+
+  {#each selects as select (select.field)}
+    <SelectInput
+      value={filters[select.field]}
+      aria-label={select.label}
+      onchange={(event: Event) => set(select.field, (event.target as HTMLSelectElement).value)}
+    >
+      <option value="">{select.label}</option>
+      {#each lookups[select.kind] as entry (entry.id)}
+        <option value={entry.id}>{itemLookupName(entry, select.kind, $LL)}</option>
+      {/each}
+    </SelectInput>
+  {/each}
+
+  <SelectInput
+    value={filters.assigneeId}
+    aria-label={$LL.workItemFilterAssignee()}
+    onchange={(event: Event) => set('assigneeId', (event.target as HTMLSelectElement).value)}
+  >
+    <option value="">{$LL.workItemFilterAssignee()}</option>
+    {#each users as assignee (assignee.id)}
+      <option value={assignee.id}>{assignee.name}</option>
+    {/each}
+  </SelectInput>
+
+  {#if Object.values(filters).some(value => value !== '')}
+    <div class="sm:col-span-2 lg:col-span-6">
+      <HollowButton
+        testid="item-filters-clear"
+        onClick={() => {
+          search = '';
+          onChange(emptyItemFilters());
+        }}
+      >
+        {$LL.workItemClearFilters()}
+      </HollowButton>
+    </div>
+  {/if}
+</div>

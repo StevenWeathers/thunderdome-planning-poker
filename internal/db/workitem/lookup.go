@@ -432,7 +432,7 @@ func (s *Service) DeleteItemLookup(ctx context.Context, scope thunderdome.ItemSc
 	}
 
 	return s.changeLookups(ctx, scope, func(tx *sql.Tx, c chain) error {
-		// the row lock holds back items starting to use the entry until it's gone
+		// the row lock waits for, and holds back, item writes using the entry (see checkLookups)
 		var found string
 		if err := tx.QueryRowContext(ctx,
 			`SELECT l.id FROM `+t.name+` l WHERE l.id = $1 AND `+ownedBy("l", 2)+` FOR UPDATE`,

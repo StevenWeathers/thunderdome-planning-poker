@@ -4547,6 +4547,154 @@ type RootTranslation = {
 	 * C​u​s​t​o​m​i​z​e​ ​y​o​u​r​ ​w​o​r​k​ ​i​t​e​m​ ​t​y​p​e​s​,​ ​s​t​a​t​u​s​e​s​ ​a​n​d​ ​p​r​i​o​r​i​t​i​e​s​.
 	 */
 	workItemSettingsSubscribe: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​s
+	 */
+	workItems: string
+	/**
+	 * C​r​e​a​t​e​ ​w​o​r​k​ ​i​t​e​m
+	 */
+	workItemCreate: string
+	/**
+	 * E​d​i​t​ ​w​o​r​k​ ​i​t​e​m
+	 */
+	workItemEdit: string
+	/**
+	 * T​i​t​l​e
+	 */
+	workItemTitle: string
+	/**
+	 * T​y​p​e
+	 */
+	workItemType: string
+	/**
+	 * S​t​a​t​u​s
+	 */
+	workItemStatus: string
+	/**
+	 * P​r​i​o​r​i​t​y
+	 */
+	workItemPriority: string
+	/**
+	 * P​a​r​e​n​t
+	 */
+	workItemParent: string
+	/**
+	 * C​h​i​l​d​ ​i​t​e​m​s
+	 */
+	workItemChildren: string
+	/**
+	 * N​o​n​e
+	 */
+	workItemNone: string
+	/**
+	 * S​t​o​r​y​ ​p​o​i​n​t​s
+	 */
+	workItemStoryPoints: string
+	/**
+	 * S​t​a​r​t​ ​d​a​t​e
+	 */
+	workItemStartDate: string
+	/**
+	 * E​n​d​ ​d​a​t​e
+	 */
+	workItemEndDate: string
+	/**
+	 * E​x​t​e​r​n​a​l​ ​r​e​f​e​r​e​n​c​e
+	 */
+	workItemReferenceId: string
+	/**
+	 * E​x​t​e​r​n​a​l​ ​l​i​n​k
+	 */
+	workItemReferenceLink: string
+	/**
+	 * A​s​s​i​g​n​e​e​s
+	 */
+	workItemAssignees: string
+	/**
+	 * S​e​a​r​c​h​ ​t​i​t​l​e​ ​o​r​ ​k​e​y
+	 */
+	workItemSearch: string
+	/**
+	 * A​l​l​ ​t​y​p​e​s
+	 */
+	workItemFilterType: string
+	/**
+	 * A​l​l​ ​s​t​a​t​u​s​e​s
+	 */
+	workItemFilterStatus: string
+	/**
+	 * A​l​l​ ​p​r​i​o​r​i​t​i​e​s
+	 */
+	workItemFilterPriority: string
+	/**
+	 * A​l​l​ ​a​s​s​i​g​n​e​e​s
+	 */
+	workItemFilterAssignee: string
+	/**
+	 * C​l​e​a​r​ ​f​i​l​t​e​r​s
+	 */
+	workItemClearFilters: string
+	/**
+	 * N​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​y​e​t​.
+	 */
+	workItemsNone: string
+	/**
+	 * N​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​m​a​t​c​h​.
+	 */
+	workItemsNoneMatch: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​s​.
+	 */
+	workItemsError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​.
+	 */
+	workItemError: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​ ​s​a​v​e​d​.
+	 */
+	workItemSaved: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​.
+	 */
+	workItemSaveError: string
+	/**
+	 * T​h​e​ ​e​n​d​ ​d​a​t​e​ ​c​a​n​'​t​ ​b​e​ ​b​e​f​o​r​e​ ​t​h​e​ ​s​t​a​r​t​ ​d​a​t​e​.
+	 */
+	workItemDatesInvalid: string
+	/**
+	 * T​h​e​ ​l​i​n​k​ ​m​u​s​t​ ​b​e​ ​a​ ​w​e​b​ ​a​d​d​r​e​s​s​.
+	 */
+	workItemLinkInvalid: string
+	/**
+	 * T​h​a​t​ ​i​t​e​m​ ​c​a​n​'​t​ ​b​e​ ​t​h​e​ ​p​a​r​e​n​t​.
+	 */
+	workItemParentInvalid: string
+	/**
+	 * I​t​s​ ​c​h​i​l​d​ ​i​t​e​m​s​ ​d​o​n​'​t​ ​f​i​t​ ​t​h​a​t​ ​t​y​p​e​.
+	 */
+	workItemChildrenInvalid: string
+	/**
+	 * A​n​ ​a​s​s​i​g​n​e​e​ ​d​o​e​s​n​'​t​ ​h​a​v​e​ ​a​c​c​e​s​s​ ​t​o​ ​t​h​e​ ​p​r​o​j​e​c​t​.
+	 */
+	workItemAssigneeInvalid: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​m​o​v​e​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​.
+	 */
+	workItemRankError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​w​o​r​k​ ​i​t​e​m​?​ ​I​t​s​ ​c​h​i​l​d​ ​i​t​e​m​s​ ​a​r​e​ ​k​e​p​t​.
+	 */
+	workItemDeleteConfirm: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​ ​d​e​l​e​t​e​d​.
+	 */
+	workItemDeleted: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​d​e​l​e​t​e​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​.
+	 */
+	workItemDeleteError: string
 }
 
 export type TranslationFunctions = {
@@ -9004,6 +9152,154 @@ export type TranslationFunctions = {
 	 * Customize your work item types, statuses and priorities.
 	 */
 	workItemSettingsSubscribe: () => LocalizedString
+	/**
+	 * Work items
+	 */
+	workItems: () => LocalizedString
+	/**
+	 * Create work item
+	 */
+	workItemCreate: () => LocalizedString
+	/**
+	 * Edit work item
+	 */
+	workItemEdit: () => LocalizedString
+	/**
+	 * Title
+	 */
+	workItemTitle: () => LocalizedString
+	/**
+	 * Type
+	 */
+	workItemType: () => LocalizedString
+	/**
+	 * Status
+	 */
+	workItemStatus: () => LocalizedString
+	/**
+	 * Priority
+	 */
+	workItemPriority: () => LocalizedString
+	/**
+	 * Parent
+	 */
+	workItemParent: () => LocalizedString
+	/**
+	 * Child items
+	 */
+	workItemChildren: () => LocalizedString
+	/**
+	 * None
+	 */
+	workItemNone: () => LocalizedString
+	/**
+	 * Story points
+	 */
+	workItemStoryPoints: () => LocalizedString
+	/**
+	 * Start date
+	 */
+	workItemStartDate: () => LocalizedString
+	/**
+	 * End date
+	 */
+	workItemEndDate: () => LocalizedString
+	/**
+	 * External reference
+	 */
+	workItemReferenceId: () => LocalizedString
+	/**
+	 * External link
+	 */
+	workItemReferenceLink: () => LocalizedString
+	/**
+	 * Assignees
+	 */
+	workItemAssignees: () => LocalizedString
+	/**
+	 * Search title or key
+	 */
+	workItemSearch: () => LocalizedString
+	/**
+	 * All types
+	 */
+	workItemFilterType: () => LocalizedString
+	/**
+	 * All statuses
+	 */
+	workItemFilterStatus: () => LocalizedString
+	/**
+	 * All priorities
+	 */
+	workItemFilterPriority: () => LocalizedString
+	/**
+	 * All assignees
+	 */
+	workItemFilterAssignee: () => LocalizedString
+	/**
+	 * Clear filters
+	 */
+	workItemClearFilters: () => LocalizedString
+	/**
+	 * No work items yet.
+	 */
+	workItemsNone: () => LocalizedString
+	/**
+	 * No work items match.
+	 */
+	workItemsNoneMatch: () => LocalizedString
+	/**
+	 * Couldn't load the work items.
+	 */
+	workItemsError: () => LocalizedString
+	/**
+	 * Couldn't load the work item.
+	 */
+	workItemError: () => LocalizedString
+	/**
+	 * Work item saved.
+	 */
+	workItemSaved: () => LocalizedString
+	/**
+	 * Couldn't save the work item.
+	 */
+	workItemSaveError: () => LocalizedString
+	/**
+	 * The end date can't be before the start date.
+	 */
+	workItemDatesInvalid: () => LocalizedString
+	/**
+	 * The link must be a web address.
+	 */
+	workItemLinkInvalid: () => LocalizedString
+	/**
+	 * That item can't be the parent.
+	 */
+	workItemParentInvalid: () => LocalizedString
+	/**
+	 * Its child items don't fit that type.
+	 */
+	workItemChildrenInvalid: () => LocalizedString
+	/**
+	 * An assignee doesn't have access to the project.
+	 */
+	workItemAssigneeInvalid: () => LocalizedString
+	/**
+	 * Couldn't move the work item.
+	 */
+	workItemRankError: () => LocalizedString
+	/**
+	 * Delete this work item? Its child items are kept.
+	 */
+	workItemDeleteConfirm: () => LocalizedString
+	/**
+	 * Work item deleted.
+	 */
+	workItemDeleted: () => LocalizedString
+	/**
+	 * Couldn't delete the work item.
+	 */
+	workItemDeleteError: () => LocalizedString
 }
 
 export type Formatters = {}

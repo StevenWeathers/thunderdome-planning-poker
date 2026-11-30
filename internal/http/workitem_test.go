@@ -1,0 +1,192 @@
+package http
+
+import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"testing/fstest"
+
+	"github.com/go-playground/validator/v10"
+	"github.com/stretchr/testify/assert"
+	"github.com/uptrace/opentelemetry-go-extra/otelzap"
+	"go.uber.org/zap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+const scopeItemID = "66666666-6666-4666-8666-666666666666"
+
+type workItemStub struct {
+	WorkItemDataSvc
+	err     error
+	input   thunderdome.ItemInput
+	filter  thunderdome.ItemFilter
+	limit   int
+	isAdmin bool
+}
+
+func (s *workItemStub) GetProjectItemLookups(context.Context, string) (*thunderdome.ItemLookups, error) {
+	return &thunderdome.ItemLookups{}, s.err
+}
+
+func (s *workItemStub) GetItemAssignableUsers(context.Context, string) ([]*thunderdome.ItemAssignee, error) {
+	return []*thunderdome.ItemAssignee{}, s.err
+}
+
+func (s *workItemStub) ListItems(_ context.Context, _ string, filter thunderdome.ItemFilter, limit int, _ int,
+) ([]*thunderdome.Item, int, error) {
+	s.filter, s.limit = filter, limit
+	return []*thunderdome.Item{}, 0, s.err
+}
+
+func (s *workItemStub) GetItem(context.Context, string, string) (*thunderdome.Item, error) {
+	return &thunderdome.Item{}, s.err
+}
+
+func (s *workItemStub) CreateItem(_ context.Context, _ string, _ string, input thunderdome.ItemInput,
+) (*thunderdome.Item, error) {
+	s.input = input
+	return &thunderdome.Item{}, s.err
+}
+
+func (s *workItemStub) UpdateItem(_ context.Context, _ string, _ string, input thunderdome.ItemInput,
+) (*thunderdome.Item, error) {
+	s.input = input
+	return &thunderdome.Item{}, s.err
+}
+
+func (s *workItemStub) DeleteItem(_ context.Context, _ string, _ string, _ string, isAdmin bool) error {
+	s.isAdmin = isAdmin
+	return s.err
+}
+
+func (s *workItemStub) RankItem(context.Context, string, string, string, string) error {
+	return s.err
+}
+
+func TestWorkItemHandlers(t *testing.T) {
+	validate = validator.New()
+
+	valid := `{"title":" Item ","typeId":"` + scopeLookupID + `"}`
+	tests := []struct {
+		name    string
+		handler func(*Service) http.HandlerFunc
+		query   string
+		body    string
+		role    string
+		err     error
+		status  int
+		check   func(*testing.T, *workItemStub)
+	}{
+		{name: "creates with trimmed values", handler: (*Service).handleProjectItemCreate, body: valid,
+			status: http.StatusOK,
+			check:  func(t *testing.T, s *workItemStub) { assert.Equal(t, "Item", s.input.Title) }},
+		{name: "needs a title", handler: (*Service).handleProjectItemCreate,
+			body: `{"title":" ","typeId":"` + scopeLookupID + `"}`, status: http.StatusBadRequest},
+		{name: "needs a type", handler: (*Service).handleProjectItemCreate, body: `{"title":"a"}`,
+			status: http.StatusBadRequest},
+		{name: "assignees must be ids", handler: (*Service).handleProjectItemUpdate,
+			body:   `{"title":"a","typeId":"` + scopeLookupID + `","assigneeIds":["me"]}`,
+			status: http.StatusBadRequest},
+		{name: "refuses a script link", handler: (*Service).handleProjectItemUpdate,
+			body:   `{"title":"a","typeId":"` + scopeLookupID + `","externalReferenceLink":"javascript:alert(1)"}`,
+			status: http.StatusBadRequest},
+		{name: "wrong parent", handler: (*Service).handleProjectItemCreate, body: valid,
+			err: thunderdome.ErrItemParentInvalid, status: http.StatusBadRequest},
+		{name: "missing item", handler: (*Service).handleGetProjectItem, err: thunderdome.ErrItemNotFound,
+			status: http.StatusNotFound},
+		{name: "caps the page size", handler: (*Service).handleGetProjectItems, query: "limit=5000&search=%20x%20",
+			status: http.StatusOK,
+			check: func(t *testing.T, s *workItemStub) {
+				assert.Equal(t, itemPageMaxLimit, s.limit)
+				assert.Equal(t, "x", s.filter.Search)
+			}},
+		{name: "filters must be ids", handler: (*Service).handleGetProjectItems, query: "statusId=done",
+			status: http.StatusBadRequest},
+		{name: "member deletes as themselves", handler: (*Service).handleProjectItemDelete, role: "MEMBER",
+			err: thunderdome.ErrItemDeleteForbidden, status: http.StatusForbidden,
+			check: func(t *testing.T, s *workItemStub) { assert.False(t, s.isAdmin) }},
+		{name: "project admin deletes any", handler: (*Service).handleProjectItemDelete, role: "ADMIN",
+			status: http.StatusOK,
+			check:  func(t *testing.T, s *workItemStub) { assert.True(t, s.isAdmin) }},
+		{name: "rank needs a neighbor", handler: (*Service).handleProjectItemRank, body: `{}`,
+			status: http.StatusBadRequest},
+		{name: "ranks before an item", handler: (*Service).handleProjectItemRank,
+			body: `{"beforeId":"` + scopeLookupID + `"}`, status: http.StatusOK},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &workItemStub{err: tt.err}
+			s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), WorkItemDataSvc: stub}
+			ctx := context.WithValue(context.Background(), contextKeyUserID, ownerUserID)
+			ctx = context.WithValue(ctx, contextKeyUserType, thunderdome.RegisteredUserType)
+			ctx = context.WithValue(ctx, contextKeyUserProjectRole, tt.role)
+			req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/?"+tt.query, strings.NewReader(tt.body))
+			req.SetPathValue("projectId", scopeProjectID)
+			req.SetPathValue("itemId", scopeItemID)
+			rec := httptest.NewRecorder()
+
+			tt.handler(s)(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			if tt.check != nil {
+				tt.check(t, stub)
+			}
+		})
+	}
+}
+
+type routeProjectStub struct {
+	ProjectDataSvc
+	member bool
+}
+
+func (s routeProjectStub) IsUserProjectMember(context.Context, string, string) (bool, string, error) {
+	return s.member, "MEMBER", nil
+}
+
+func TestWorkItemRoutes(t *testing.T) {
+	base := "/api/projects/" + scopeProjectID
+	item := base + "/items/" + scopeItemID
+	body := `{"title":"a","typeId":"` + scopeLookupID + `","afterId":"` + scopeLookupID + `"}`
+	routes := []struct{ method, path string }{
+		{http.MethodGet, base + "/item-options"},
+		{http.MethodGet, base + "/assignable-users"},
+		{http.MethodGet, base + "/items"},
+		{http.MethodPost, base + "/items"},
+		{http.MethodGet, item},
+		{http.MethodPut, item},
+		{http.MethodDelete, item},
+		{http.MethodPut, item + "/rank"},
+	}
+
+	for name, member := range map[string]bool{"member": true, "outsider": false} {
+		handler := New(Service{
+			Config:            &Config{FeatureProject: true},
+			Logger:            otelzap.New(zap.NewNop()),
+			Cookie:            routeCookieStub{},
+			AuthDataSvc:       routeAuthStub{},
+			AlertDataSvc:      routeAlertStub{},
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+			ProjectDataSvc:    routeProjectStub{member: member},
+			WorkItemDataSvc:   &workItemStub{},
+		}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
+
+		want := http.StatusOK
+		if !member {
+			want = http.StatusForbidden
+		}
+		for _, route := range routes {
+			t.Run(name+" "+route.method+" "+route.path, func(t *testing.T) {
+				rec := httptest.NewRecorder()
+				handler.ServeHTTP(rec, httptest.NewRequest(route.method, route.path, strings.NewReader(body)))
+				assert.Equal(t, want, rec.Code, rec.Body.String())
+			})
+		}
+	}
+}

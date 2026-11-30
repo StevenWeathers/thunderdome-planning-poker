@@ -133,6 +133,12 @@ func visibleTo(param string) string {
 				OR (project.is_public AND project.team_id IS NULL AND project.department_id IS NULL))))`
 }
 
+// VisibleTo is the access condition over thunderdome.project for the user named by an SQL expression, for queries
+// outside this package that list who can open a project
+func VisibleTo(user string) string {
+	return visibleTo(user)
+}
+
 // GetProjectsByOrganization retrieves a paginated list of an organization's projects the viewer can open
 func (s *Service) GetProjectsByOrganization(ctx context.Context, organizationID string, viewerID string, limit int, offset int) ([]*thunderdome.Project, int, error) {
 	return s.listProjects(ctx, "WHERE project.organization_id = $1 AND "+visibleTo("$2"), limit, offset,
@@ -236,9 +242,54 @@ func (s *Service) updateError(ctx context.Context, err error, where string, args
 	return thunderdome.ErrProjectNotFound
 }
 
+// itemLookupsAvailable fails when the project's items use a custom type, status or priority that its owner, and the
+// owner's parents, don't have
+func itemLookupsAvailable(ctx context.Context, tx *sql.Tx, projectID string) error {
+	var unavailable bool
+	if err := tx.QueryRowContext(ctx,
+		`WITH owner AS (
+			SELECT COALESCE(p.organization_id, t.organization_id, od.organization_id) AS organization_id,
+				od.id AS department_id, t.id AS team_id
+			FROM thunderdome.project p
+			LEFT JOIN thunderdome.team t ON t.id = p.team_id
+			LEFT JOIN thunderdome.organization_department od ON od.id = COALESCE(p.department_id, t.department_id)
+			WHERE p.id = $1
+		), used AS (
+			SELECT l.organization_id, l.department_id, l.team_id FROM thunderdome.project_item i
+			JOIN thunderdome.item_type l ON l.id = i.type_id WHERE i.project_id = $1
+			UNION SELECT l.organization_id, l.department_id, l.team_id FROM thunderdome.project_item i
+			JOIN thunderdome.item_status l ON l.id = i.status_id WHERE i.project_id = $1
+			UNION SELECT l.organization_id, l.department_id, l.team_id FROM thunderdome.project_item i
+			JOIN thunderdome.item_priority l ON l.id = i.priority_id WHERE i.project_id = $1
+		)
+		SELECT EXISTS (
+			SELECT 1 FROM used l, owner o
+			WHERE num_nonnulls(l.organization_id, l.department_id, l.team_id) > 0
+				AND NOT COALESCE(
+					(l.team_id IS NULL AND l.department_id IS NULL AND l.organization_id = o.organization_id)
+					OR (l.team_id IS NULL AND l.department_id = o.department_id)
+					OR l.team_id = o.team_id, FALSE)
+		)`,
+		projectID,
+	).Scan(&unavailable); err != nil {
+		return fmt.Errorf("check project item lookups error: %w", err)
+	}
+	if unavailable {
+		return thunderdome.ErrProjectItemLookupsUnavailable
+	}
+
+	return nil
+}
+
 // UpdateProject updates a project, including what it belongs to. The key can't be changed, it may be left empty.
 func (s *Service) UpdateProject(ctx context.Context, project *thunderdome.Project) error {
-	err := scanProject(s.DB.QueryRowContext(ctx,
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin update project error: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	err = scanProject(tx.QueryRowContext(ctx,
 		`UPDATE thunderdome.project
 		SET name = $3, description = $4, organization_id = NULLIF($5, '')::uuid,
 			department_id = NULLIF($6, '')::uuid, team_id = NULLIF($7, '')::uuid, is_public = $8, updated_at = NOW()
@@ -254,7 +305,14 @@ func (s *Service) UpdateProject(ctx context.Context, project *thunderdome.Projec
 		project.IsPublic,
 	), project)
 	if err != nil {
+		_ = tx.Rollback()
 		return s.updateError(ctx, err, "id = $1", project.ID)
+	}
+	if err := itemLookupsAvailable(ctx, tx, project.ID); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit update project error: %w", err)
 	}
 
 	return nil

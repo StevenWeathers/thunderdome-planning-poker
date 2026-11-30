@@ -1,0 +1,679 @@
+package workitem
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/fracdex"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// projectScope is the scope whose lookups the project offers: its owner, with the owner's parents
+func projectScope(ctx context.Context, q querier, projectID string) (thunderdome.ItemScope, error) {
+	var scope thunderdome.ItemScope
+	err := q.QueryRowContext(ctx,
+		`SELECT COALESCE(organization_id::text, ''), COALESCE(department_id::text, ''), COALESCE(team_id::text, '')
+		FROM thunderdome.project WHERE id = $1`,
+		projectID,
+	).Scan(&scope.OrganizationID, &scope.DepartmentID, &scope.TeamID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return scope, thunderdome.ErrProjectNotFound
+	}
+	if err != nil {
+		return scope, fmt.Errorf("get project item scope error: %w", err)
+	}
+
+	return scope, nil
+}
+
+func projectChain(ctx context.Context, q querier, projectID string) (chain, error) {
+	scope, err := projectScope(ctx, q, projectID)
+	if err != nil {
+		return chain{}, err
+	}
+
+	return resolveScope(ctx, q, scope)
+}
+
+// GetProjectItemLookups gets the types, statuses and priorities of a project, including the hidden ones
+func (s *Service) GetProjectItemLookups(ctx context.Context, projectID string) (*thunderdome.ItemLookups, error) {
+	c, err := projectChain(ctx, s.DB, projectID)
+	if err != nil {
+		return nil, err
+	}
+
+	return allLookups(ctx, s.DB, c)
+}
+
+const itemColumns = `i.id, i.project_id, i.parent_id, COALESCE(parent.item_key, ''), i.item_key, i.title,
+	i.type_id, i.status_id, i.priority_id, COALESCE(i.story_points, ''), i.rank,
+	COALESCE(to_char(i.start_date, 'YYYY-MM-DD'), ''), COALESCE(to_char(i.end_date, 'YYYY-MM-DD'), ''),
+	i.created_by, COALESCE(i.external_reference_id, ''), COALESCE(i.external_reference_link, ''),
+	i.created_at, i.updated_at`
+
+const itemTables = `FROM thunderdome.project_item i
+	LEFT JOIN thunderdome.project_item parent ON parent.id = i.parent_id`
+
+func scanItem(row interface{ Scan(dest ...any) error }, item *thunderdome.Item, extra ...any) error {
+	item.Assignees = make([]*thunderdome.ItemAssignee, 0)
+
+	return row.Scan(append([]any{
+		&item.ID, &item.ProjectID, &item.ParentID, &item.ParentKey, &item.ItemKey, &item.Title,
+		&item.TypeID, &item.StatusID, &item.PriorityID, &item.StoryPoints, &item.Rank,
+		&item.StartDate, &item.EndDate,
+		&item.CreatedBy, &item.ExternalReferenceID, &item.ExternalReferenceLink,
+		&item.CreatedAt, &item.UpdatedAt,
+	}, extra...)...)
+}
+
+func scanAssignee(row interface{ Scan(dest ...any) error }, a *thunderdome.ItemAssignee, extra ...any) error {
+	var email string
+	if err := row.Scan(append([]any{&a.ID, &a.Name, &email, &a.Avatar, &a.PictureURL}, extra...)...); err != nil {
+		return err
+	}
+	a.GravatarHash = db.CreateGravatarHash(email)
+
+	return nil
+}
+
+const assigneeColumns = `u.id, u.name, COALESCE(u.email, ''), u.avatar, COALESCE(u.picture, '')`
+
+// addAssignees fills in the assignees of the items
+func (s *Service) addAssignees(ctx context.Context, items []*thunderdome.Item) error {
+	if len(items) == 0 {
+		return nil
+	}
+	byID := make(map[string]*thunderdome.Item, len(items))
+	ids := make([]string, 0, len(items))
+	for _, item := range items {
+		byID[item.ID] = item
+		ids = append(ids, item.ID)
+	}
+
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT `+assigneeColumns+`, a.item_id
+		FROM thunderdome.project_item_assignee a
+		JOIN thunderdome.users u ON u.id = a.user_id
+		WHERE a.item_id = ANY($1::text[]::uuid[])
+		ORDER BY u.name, u.id`,
+		ids,
+	)
+	if err != nil {
+		return fmt.Errorf("list item assignees error: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		a := &thunderdome.ItemAssignee{}
+		var itemID string
+		if err := scanAssignee(rows, a, &itemID); err != nil {
+			return fmt.Errorf("scan item assignee error: %w", err)
+		}
+		if item := byID[itemID]; item != nil {
+			item.Assignees = append(item.Assignees, a)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("list item assignees error: %w", err)
+	}
+
+	return nil
+}
+
+// ListItems gets a page of a project's items in rank order, without their descriptions, along with the total count
+func (s *Service) ListItems(ctx context.Context, projectID string, filter thunderdome.ItemFilter, limit int,
+	offset int,
+) ([]*thunderdome.Item, int, error) {
+	conditions := []string{"i.project_id = $1"}
+	args := []any{projectID}
+	add := func(condition string, value string) {
+		if value == "" {
+			return
+		}
+		args = append(args, value)
+		conditions = append(conditions, strings.ReplaceAll(condition, "?", fmt.Sprintf("$%d", len(args))))
+	}
+	add("i.type_id = ?", filter.TypeID)
+	add("i.status_id = ?", filter.StatusID)
+	add("i.priority_id = ?", filter.PriorityID)
+	add("i.parent_id = ?", filter.ParentID)
+	add(`EXISTS (SELECT 1 FROM thunderdome.project_item_assignee a WHERE a.item_id = i.id AND a.user_id = ?)`,
+		filter.AssigneeID)
+	// strpos has no wildcards for the search to trip over
+	add("(strpos(lower(i.title), lower(?)) > 0 OR strpos(lower(i.item_key), lower(?)) > 0)", filter.Search)
+	where := " WHERE " + strings.Join(conditions, " AND ")
+
+	items := make([]*thunderdome.Item, 0)
+	var count int
+	if err := s.DB.QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM thunderdome.project_item i`+where, args...,
+	).Scan(&count); err != nil {
+		return nil, 0, fmt.Errorf("count items error: %w", err)
+	}
+
+	rows, err := s.DB.QueryContext(ctx,
+		fmt.Sprintf(`SELECT %s %s %s ORDER BY i.rank, i.id LIMIT $%d OFFSET $%d`,
+			itemColumns, itemTables, where, len(args)+1, len(args)+2),
+		append(args, limit, offset)...,
+	)
+	if err != nil {
+		return nil, 0, fmt.Errorf("list items error: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		item := &thunderdome.Item{}
+		if err := scanItem(rows, item); err != nil {
+			return nil, 0, fmt.Errorf("scan item error: %w", err)
+		}
+		items = append(items, item)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, 0, fmt.Errorf("list items error: %w", err)
+	}
+
+	if err := s.addAssignees(ctx, items); err != nil {
+		return nil, 0, err
+	}
+
+	return items, count, nil
+}
+
+// GetItem gets one of a project's items
+func (s *Service) GetItem(ctx context.Context, projectID string, itemID string) (*thunderdome.Item, error) {
+	item := &thunderdome.Item{}
+	err := scanItem(s.DB.QueryRowContext(ctx,
+		`SELECT `+itemColumns+`, COALESCE(i.description, '') `+itemTables+` WHERE i.project_id = $1 AND i.id = $2`,
+		projectID, itemID,
+	), item, &item.Description)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, thunderdome.ErrItemNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("get item error: %w", err)
+	}
+
+	if err := s.addAssignees(ctx, []*thunderdome.Item{item}); err != nil {
+		return nil, err
+	}
+
+	return item, nil
+}
+
+// assignableUsers gets those with access to the project, limited to the IDs when given
+func assignableUsers(ctx context.Context, q querier, projectID string, ids []string) ([]*thunderdome.ItemAssignee, error) {
+	users := make([]*thunderdome.ItemAssignee, 0)
+
+	args := []any{projectID}
+	limit := ""
+	if ids != nil {
+		args = append(args, ids)
+		limit = " AND u.id = ANY($2::text[]::uuid[])"
+	}
+
+	// narrow to the users near the project before applying the access rules to each
+	rows, err := q.QueryContext(ctx,
+		`SELECT `+assigneeColumns+`
+		FROM thunderdome.project
+		LEFT JOIN thunderdome.team owner ON owner.id = project.team_id
+		LEFT JOIN thunderdome.organization_department od
+			ON od.id = COALESCE(project.department_id, owner.department_id)
+		JOIN thunderdome.users u ON u.id IN (
+			SELECT pu.user_id FROM thunderdome.project_user pu WHERE pu.project_id = project.id
+			UNION SELECT tu.user_id FROM thunderdome.team_user tu WHERE tu.team_id = project.team_id
+			UNION SELECT tu.user_id FROM thunderdome.project_team pt
+				JOIN thunderdome.team_user tu ON tu.team_id = pt.team_id WHERE pt.project_id = project.id
+			UNION SELECT du.user_id FROM thunderdome.department_user du WHERE du.department_id = od.id
+			UNION SELECT ou.user_id FROM thunderdome.organization_user ou
+				WHERE ou.organization_id = COALESCE(project.organization_id, owner.organization_id, od.organization_id)
+		)
+		WHERE project.id = $1 AND `+project.VisibleTo("u.id")+limit+`
+		ORDER BY u.name, u.id`,
+		args...,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("list assignable users error: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		u := &thunderdome.ItemAssignee{}
+		if err := scanAssignee(rows, u); err != nil {
+			return nil, fmt.Errorf("scan assignable user error: %w", err)
+		}
+		users = append(users, u)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list assignable users error: %w", err)
+	}
+
+	return users, nil
+}
+
+// GetItemAssignableUsers gets the people the project's items can be assigned to: everyone with access to it
+func (s *Service) GetItemAssignableUsers(ctx context.Context, projectID string) ([]*thunderdome.ItemAssignee, error) {
+	return assignableUsers(ctx, s.DB, projectID, nil)
+}
+
+// changeItems runs a change to a project's items in a transaction. Locking the project keeps numbers, ranks and the
+// hierarchy consistent while it runs.
+func (s *Service) changeItems(ctx context.Context, projectID string, change func(tx *sql.Tx) error) error {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin item change error: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	var id string
+	err = tx.QueryRowContext(ctx,
+		`SELECT id FROM thunderdome.project WHERE id = $1 FOR NO KEY UPDATE`, projectID,
+	).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return thunderdome.ErrProjectNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("lock project error: %w", err)
+	}
+
+	if err := change(tx); err != nil {
+		return err
+	}
+
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit item change error: %w", err)
+	}
+
+	return nil
+}
+
+// current holds what a stored item already uses, which it may keep even when no longer offered
+type current struct {
+	typeID, statusID, priorityID string
+}
+
+// checked is what the validation of an item's input resolves
+type checked struct {
+	statusID string
+	level    int
+}
+
+func findEntry(entries []*thunderdome.ItemLookup, id string) *thunderdome.ItemLookup {
+	index := slices.IndexFunc(entries, func(e *thunderdome.ItemLookup) bool { return e.ID == id })
+	if index < 0 {
+		return nil
+	}
+
+	return entries[index]
+}
+
+// checkLookups confirms the project offers the type, status and priority, choosing a status when none is named
+func checkLookups(ctx context.Context, tx *sql.Tx, projectID string, input thunderdome.ItemInput,
+	stored current,
+) (checked, error) {
+	var result checked
+
+	// holds back deleting the entries until the item is saved
+	for table, id := range map[string]string{
+		"item_type": input.TypeID, "item_status": input.StatusID, "item_priority": input.PriorityID,
+	} {
+		if id == "" {
+			continue
+		}
+		if _, err := tx.ExecContext(ctx,
+			`SELECT 1 FROM thunderdome.`+table+` WHERE id = $1 FOR KEY SHARE`, id,
+		); err != nil {
+			return result, fmt.Errorf("lock %s error: %w", table, err)
+		}
+	}
+
+	c, err := projectChain(ctx, tx, projectID)
+	if err != nil {
+		return result, err
+	}
+	lookups, err := allLookups(ctx, tx, c)
+	if err != nil {
+		return result, err
+	}
+	offered := func(entries []*thunderdome.ItemLookup, id string, kept string) *thunderdome.ItemLookup {
+		entry := findEntry(entries, id)
+		if entry == nil || (entry.Hidden && id != kept) {
+			return nil
+		}
+
+		return entry
+	}
+
+	itemType := offered(lookups.Types, input.TypeID, stored.typeID)
+	if itemType == nil {
+		return result, thunderdome.ErrItemTypeUnavailable
+	}
+	result.level = itemType.HierarchyLevel
+
+	result.statusID = input.StatusID
+	if result.statusID == "" {
+		result.statusID = stored.statusID
+	}
+	if result.statusID == "" {
+		index := slices.IndexFunc(lookups.Statuses, func(e *thunderdome.ItemLookup) bool { return !e.Hidden })
+		if index < 0 {
+			return result, thunderdome.ErrItemStatusUnavailable
+		}
+		result.statusID = lookups.Statuses[index].ID
+	} else if offered(lookups.Statuses, result.statusID, stored.statusID) == nil {
+		return result, thunderdome.ErrItemStatusUnavailable
+	}
+
+	if input.PriorityID != "" && offered(lookups.Priorities, input.PriorityID, stored.priorityID) == nil {
+		return result, thunderdome.ErrItemPriorityUnavailable
+	}
+
+	return result, nil
+}
+
+// checkParent confirms the parent is another item of the project one level above
+func checkParent(ctx context.Context, tx *sql.Tx, projectID string, itemID string, parentID string, level int) error {
+	if parentID == "" {
+		return nil
+	}
+	if parentID == itemID {
+		return thunderdome.ErrItemParentInvalid
+	}
+
+	var parentLevel int
+	err := tx.QueryRowContext(ctx,
+		`SELECT t.hierarchy_level FROM thunderdome.project_item i
+		JOIN thunderdome.item_type t ON t.id = i.type_id
+		WHERE i.project_id = $1 AND i.id = $2`,
+		projectID, parentID,
+	).Scan(&parentLevel)
+	if errors.Is(err, sql.ErrNoRows) {
+		return thunderdome.ErrItemParentInvalid
+	}
+	if err != nil {
+		return fmt.Errorf("get parent item error: %w", err)
+	}
+	if parentLevel != level-1 {
+		return thunderdome.ErrItemParentInvalid
+	}
+
+	return nil
+}
+
+// setAssignees replaces the item's assignees. Those already assigned may stay after losing access to the project.
+func setAssignees(ctx context.Context, tx *sql.Tx, projectID string, itemID string, userIDs []string) error {
+	added := make([]string, 0, len(userIDs))
+	for _, userID := range userIDs {
+		var assigned bool
+		if err := tx.QueryRowContext(ctx,
+			`SELECT EXISTS (SELECT 1 FROM thunderdome.project_item_assignee WHERE item_id = $1 AND user_id = $2)`,
+			itemID, userID,
+		).Scan(&assigned); err != nil {
+			return fmt.Errorf("get item assignee error: %w", err)
+		}
+		if !assigned {
+			added = append(added, userID)
+		}
+	}
+
+	if len(added) > 0 {
+		users, err := assignableUsers(ctx, tx, projectID, added)
+		if err != nil {
+			return err
+		}
+		if len(users) != len(added) {
+			return thunderdome.ErrItemAssigneeInvalid
+		}
+	}
+
+	keep := userIDs
+	if keep == nil {
+		keep = []string{}
+	}
+	if _, err := tx.ExecContext(ctx,
+		`DELETE FROM thunderdome.project_item_assignee WHERE item_id = $1 AND NOT user_id = ANY($2::text[]::uuid[])`,
+		itemID, keep,
+	); err != nil {
+		return fmt.Errorf("remove item assignees error: %w", err)
+	}
+	for _, userID := range added {
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.project_item_assignee (item_id, user_id) VALUES ($1, $2)`, itemID, userID,
+		); err != nil {
+			return fmt.Errorf("add item assignee error: %w", err)
+		}
+	}
+
+	return nil
+}
+
+func (s *Service) sanitize(description string) string {
+	return s.HTMLSanitizerPolicy.Sanitize(description)
+}
+
+// CreateItem adds an item to the end of a project, numbering it. The input must be normalized.
+func (s *Service) CreateItem(ctx context.Context, projectID string, userID string,
+	input thunderdome.ItemInput,
+) (*thunderdome.Item, error) {
+	var itemID string
+
+	err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		values, err := checkLookups(ctx, tx, projectID, input, current{})
+		if err != nil {
+			return err
+		}
+		if err := checkParent(ctx, tx, projectID, "", input.ParentID, values.level); err != nil {
+			return err
+		}
+
+		var key string
+		var number int
+		if err := tx.QueryRowContext(ctx,
+			`UPDATE thunderdome.project SET last_item_number = last_item_number + 1 WHERE id = $1
+			RETURNING project_key, last_item_number`,
+			projectID,
+		).Scan(&key, &number); err != nil {
+			return fmt.Errorf("number item error: %w", err)
+		}
+
+		var last string
+		if err := tx.QueryRowContext(ctx,
+			`SELECT COALESCE(MAX(rank), '') FROM thunderdome.project_item WHERE project_id = $1`, projectID,
+		).Scan(&last); err != nil {
+			return fmt.Errorf("get last item rank error: %w", err)
+		}
+		rank, err := fracdex.KeyBetween(last, "")
+		if err != nil {
+			return fmt.Errorf("rank item error: %w", err)
+		}
+
+		if err := tx.QueryRowContext(ctx,
+			`INSERT INTO thunderdome.project_item (project_id, parent_id, item_key, title, description, type_id,
+				status_id, priority_id, story_points, rank, start_date, end_date, created_by, external_reference_id,
+				external_reference_link)
+			VALUES ($1, NULLIF($2, '')::uuid, $3, $4, $5, $6, $7, NULLIF($8, '')::uuid, $9, $10,
+				NULLIF($11, '')::date, NULLIF($12, '')::date, $13, $14, $15)
+			RETURNING id`,
+			projectID, input.ParentID, fmt.Sprintf("%s-%d", key, number), input.Title, s.sanitize(input.Description),
+			input.TypeID, values.statusID, input.PriorityID, input.StoryPoints, rank, input.StartDate, input.EndDate,
+			userID, input.ExternalReferenceID, input.ExternalReferenceLink,
+		).Scan(&itemID); err != nil {
+			return fmt.Errorf("create item error: %w", err)
+		}
+
+		return setAssignees(ctx, tx, projectID, itemID, input.AssigneeIDs)
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return s.GetItem(ctx, projectID, itemID)
+}
+
+// UpdateItem replaces the values of an item. The input must be normalized.
+func (s *Service) UpdateItem(ctx context.Context, projectID string, itemID string,
+	input thunderdome.ItemInput,
+) (*thunderdome.Item, error) {
+	err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		var stored current
+		err := tx.QueryRowContext(ctx,
+			`SELECT type_id, status_id, COALESCE(priority_id::text, '') FROM thunderdome.project_item
+			WHERE project_id = $1 AND id = $2`,
+			projectID, itemID,
+		).Scan(&stored.typeID, &stored.statusID, &stored.priorityID)
+		if errors.Is(err, sql.ErrNoRows) {
+			return thunderdome.ErrItemNotFound
+		}
+		if err != nil {
+			return fmt.Errorf("get item to update error: %w", err)
+		}
+
+		values, err := checkLookups(ctx, tx, projectID, input, stored)
+		if err != nil {
+			return err
+		}
+		if err := checkParent(ctx, tx, projectID, itemID, input.ParentID, values.level); err != nil {
+			return err
+		}
+
+		var misplaced bool
+		if err := tx.QueryRowContext(ctx,
+			`SELECT EXISTS (SELECT 1 FROM thunderdome.project_item i
+				JOIN thunderdome.item_type t ON t.id = i.type_id
+				WHERE i.parent_id = $1 AND t.hierarchy_level <> $2)`,
+			itemID, values.level+1,
+		).Scan(&misplaced); err != nil {
+			return fmt.Errorf("check item children error: %w", err)
+		}
+		if misplaced {
+			return thunderdome.ErrItemChildrenInvalid
+		}
+
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.project_item SET parent_id = NULLIF($3, '')::uuid, title = $4, description = $5,
+				type_id = $6, status_id = $7, priority_id = NULLIF($8, '')::uuid, story_points = $9,
+				start_date = NULLIF($10, '')::date, end_date = NULLIF($11, '')::date, external_reference_id = $12,
+				external_reference_link = $13, updated_at = NOW()
+			WHERE project_id = $1 AND id = $2`,
+			projectID, itemID, input.ParentID, input.Title, s.sanitize(input.Description), input.TypeID,
+			values.statusID, input.PriorityID, input.StoryPoints, input.StartDate, input.EndDate,
+			input.ExternalReferenceID, input.ExternalReferenceLink,
+		); err != nil {
+			return fmt.Errorf("update item error: %w", err)
+		}
+
+		return setAssignees(ctx, tx, projectID, itemID, input.AssigneeIDs)
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return s.GetItem(ctx, projectID, itemID)
+}
+
+// DeleteItem removes an item, its children stay without a parent. Only project admins and the creator may.
+func (s *Service) DeleteItem(ctx context.Context, projectID string, itemID string, userID string, isAdmin bool) error {
+	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		var createdBy sql.NullString
+		err := tx.QueryRowContext(ctx,
+			`SELECT created_by FROM thunderdome.project_item WHERE project_id = $1 AND id = $2`, projectID, itemID,
+		).Scan(&createdBy)
+		if errors.Is(err, sql.ErrNoRows) {
+			return thunderdome.ErrItemNotFound
+		}
+		if err != nil {
+			return fmt.Errorf("get item to delete error: %w", err)
+		}
+		if !isAdmin && createdBy.String != userID {
+			return thunderdome.ErrItemDeleteForbidden
+		}
+
+		if _, err := tx.ExecContext(ctx,
+			`DELETE FROM thunderdome.project_item WHERE project_id = $1 AND id = $2`, projectID, itemID,
+		); err != nil {
+			return fmt.Errorf("delete item error: %w", err)
+		}
+
+		return nil
+	})
+}
+
+// RankItem moves an item directly after afterID, or directly before beforeID when afterID is empty. When both are
+// given they must be in order.
+func (s *Service) RankItem(ctx context.Context, projectID string, itemID string, afterID string, beforeID string) error {
+	if (afterID == "" && beforeID == "") || afterID == itemID || beforeID == itemID {
+		return thunderdome.ErrItemRankInvalid
+	}
+
+	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		rankOf := func(id string, missing error) (string, error) {
+			var rank string
+			err := tx.QueryRowContext(ctx,
+				`SELECT rank FROM thunderdome.project_item WHERE project_id = $1 AND id = $2`, projectID, id,
+			).Scan(&rank)
+			if errors.Is(err, sql.ErrNoRows) {
+				return "", missing
+			}
+			if err != nil {
+				return "", fmt.Errorf("get item rank error: %w", err)
+			}
+
+			return rank, nil
+		}
+		if _, err := rankOf(itemID, thunderdome.ErrItemNotFound); err != nil {
+			return err
+		}
+
+		var low, high string
+		var err error
+		if afterID != "" {
+			if low, err = rankOf(afterID, thunderdome.ErrItemRankInvalid); err != nil {
+				return err
+			}
+			if beforeID != "" {
+				before, err := rankOf(beforeID, thunderdome.ErrItemRankInvalid)
+				if err != nil {
+					return err
+				}
+				if before <= low {
+					return thunderdome.ErrItemRankInvalid
+				}
+			}
+			err = tx.QueryRowContext(ctx,
+				`SELECT COALESCE(MIN(rank), '') FROM thunderdome.project_item
+				WHERE project_id = $1 AND rank > $2 AND id <> $3`,
+				projectID, low, itemID,
+			).Scan(&high)
+		} else {
+			if high, err = rankOf(beforeID, thunderdome.ErrItemRankInvalid); err != nil {
+				return err
+			}
+			err = tx.QueryRowContext(ctx,
+				`SELECT COALESCE(MAX(rank), '') FROM thunderdome.project_item
+				WHERE project_id = $1 AND rank < $2 AND id <> $3`,
+				projectID, high, itemID,
+			).Scan(&low)
+		}
+		if err != nil {
+			return fmt.Errorf("get neighbor item rank error: %w", err)
+		}
+
+		rank, err := fracdex.KeyBetween(low, high)
+		if err != nil {
+			return fmt.Errorf("rank item error: %w", err)
+		}
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.project_item SET rank = $3, updated_at = NOW() WHERE project_id = $1 AND id = $2`,
+			projectID, itemID, rank,
+		); err != nil {
+			return fmt.Errorf("update item rank error: %w", err)
+		}
+
+		return nil
+	})
+}

@@ -434,6 +434,51 @@ definitions:
     required:
     - name
     type: object
+  http.itemRankRequestBody:
+    properties:
+      afterId:
+        description: AfterID is the item to place this one directly after
+        type: string
+      beforeId:
+        description: BeforeID is the item to place this one before, used when there
+          is no AfterID
+        type: string
+    type: object
+  http.itemRequestBody:
+    properties:
+      assigneeIds:
+        items:
+          type: string
+        type: array
+      description:
+        type: string
+      endDate:
+        type: string
+      externalReferenceId:
+        type: string
+      externalReferenceLink:
+        type: string
+      parentId:
+        type: string
+      priorityId:
+        type: string
+      startDate:
+        description: StartDate and EndDate are YYYY-MM-DD
+        type: string
+      statusId:
+        description: StatusID may be left empty to use the first status offered when
+          creating, or keep the current one
+        type: string
+      storyPoints:
+        type: string
+      title:
+        type: string
+      typeId:
+        type: string
+    required:
+    - title
+    - typeId
+    type: object
   http.jiraInstanceRequestBody:
     properties:
       access_token:
@@ -1655,6 +1700,66 @@ definitions:
         type: integer
       stable:
         type: integer
+    type: object
+  thunderdome.Item:
+    properties:
+      assignees:
+        items:
+          $ref: '#/definitions/thunderdome.ItemAssignee'
+        type: array
+      createdAt:
+        type: string
+      createdBy:
+        type: string
+      description:
+        type: string
+      endDate:
+        type: string
+      externalReferenceId:
+        type: string
+      externalReferenceLink:
+        type: string
+      id:
+        type: string
+      itemKey:
+        type: string
+      parentId:
+        type: string
+      parentKey:
+        type: string
+      priorityId:
+        type: string
+      projectId:
+        type: string
+      rank:
+        description: Rank orders the items of a project, compare byte by byte
+        type: string
+      startDate:
+        description: StartDate and EndDate are YYYY-MM-DD, empty when not set
+        type: string
+      statusId:
+        type: string
+      storyPoints:
+        type: string
+      title:
+        type: string
+      typeId:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  thunderdome.ItemAssignee:
+    properties:
+      avatar:
+        type: string
+      gravatarHash:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      pictureUrl:
+        type: string
     type: object
   thunderdome.ItemLookup:
     properties:
@@ -11213,6 +11318,39 @@ paths:
       summary: Get Project by ID
       tags:
       - project
+  /projects/{projectId}/assignable-users:
+    get:
+      description: get everyone with access to the project, who its work items can
+        be assigned to
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ItemAssignee'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Assignable Users
+      tags:
+      - workItem
   /projects/{projectId}/available-teams:
     get:
       description: get the teams of the project's organization or department that
@@ -11431,6 +11569,314 @@ paths:
       summary: Resend Project Invite
       tags:
       - project
+  /projects/{projectId}/item-options:
+    get:
+      description: get the item types, statuses and priorities of a project, hidden
+        entries are not for new use
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemLookups'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Item Options
+      tags:
+      - workItem
+  /projects/{projectId}/items:
+    get:
+      description: get a project's work items in rank order, without their descriptions
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: Max number of results to return, at most 1000
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      - description: only items of this type
+        in: query
+        name: typeId
+        type: string
+      - description: only items with this status
+        in: query
+        name: statusId
+        type: string
+      - description: only items with this priority
+        in: query
+        name: priorityId
+        type: string
+      - description: only items assigned to this user
+        in: query
+        name: assigneeId
+        type: string
+      - description: only children of this item
+        in: query
+        name: parentId
+        type: string
+      - description: text in the title or key
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Item'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Items
+      tags:
+      - workItem
+    post:
+      description: creates a work item at the end of the project's order
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the new item
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Item'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Project Item
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}:
+    delete:
+      description: deletes a work item, only for project admins and its creator. Its
+        children are kept.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Project Item
+      tags:
+      - workItem
+    get:
+      description: get a work item
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Item'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Item
+      tags:
+      - workItem
+    put:
+      description: replaces the values of a work item, fields left out are cleared
+        except the status
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the item
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Item'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Project Item
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/rank:
+    put:
+      description: moves a work item directly after or before another
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: where to move it
+        in: body
+        name: rank
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemRankRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Rank Project Item
+      tags:
+      - workItem
   /projects/{projectId}/linkable-poker:
     get:
       description: get the poker games the session user facilitates that aren't on

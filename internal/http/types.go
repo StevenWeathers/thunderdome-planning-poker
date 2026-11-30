@@ -718,6 +718,15 @@ type WorkItemDataSvc interface {
 	UpdateItemLookup(ctx context.Context, scope thunderdome.ItemScope, kind thunderdome.ItemLookupKind, entry *thunderdome.ItemLookup) error
 	DeleteItemLookup(ctx context.Context, scope thunderdome.ItemScope, kind thunderdome.ItemLookupKind, id string) error
 	SetItemLookupHidden(ctx context.Context, scope thunderdome.ItemScope, kind thunderdome.ItemLookupKind, id string, hidden bool) error
+
+	GetProjectItemLookups(ctx context.Context, projectID string) (*thunderdome.ItemLookups, error)
+	GetItemAssignableUsers(ctx context.Context, projectID string) ([]*thunderdome.ItemAssignee, error)
+	ListItems(ctx context.Context, projectID string, filter thunderdome.ItemFilter, limit int, offset int) ([]*thunderdome.Item, int, error)
+	GetItem(ctx context.Context, projectID string, itemID string) (*thunderdome.Item, error)
+	CreateItem(ctx context.Context, projectID string, userID string, input thunderdome.ItemInput) (*thunderdome.Item, error)
+	UpdateItem(ctx context.Context, projectID string, itemID string, input thunderdome.ItemInput) (*thunderdome.Item, error)
+	DeleteItem(ctx context.Context, projectID string, itemID string, userID string, isAdmin bool) error
+	RankItem(ctx context.Context, projectID string, itemID string, afterID string, beforeID string) error
 }
 
 // ProjectDataSvc represents the interface for project data operations

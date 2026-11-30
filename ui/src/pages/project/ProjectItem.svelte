@@ -1,0 +1,257 @@
+<script lang="ts">
+  import { untrack } from 'svelte';
+  import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
+  import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
+  import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
+  import HollowButton from '../../components/global/HollowButton.svelte';
+  import ItemBadge from '../../components/workitem/ItemBadge.svelte';
+  import ItemAssignees from '../../components/workitem/ItemAssignees.svelte';
+  import ItemList from '../../components/workitem/ItemList.svelte';
+  import ItemForm from '../../components/workitem/ItemForm.svelte';
+  import { emptyLookups, loadProjectItemContext, needsSubscription } from '../../components/workitem/projectItems';
+  import { user } from '../../stores';
+  import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
+  import { appRoutes } from '../../config';
+  import LL from '../../i18n/i18n-svelte';
+
+  import type { ApiClient } from '../../types/apiclient';
+  import type { NotificationService } from '../../types/notifications';
+  import type { ProjectMeta } from '../../types/project';
+  import type { ItemAssignee, ItemLookups, WorkItem } from '../../types/workitem';
+
+  interface Props {
+    xfetch: ApiClient;
+    router: any;
+    notifications: NotificationService;
+    projectId: string;
+    itemId: string;
+  }
+
+  let { xfetch, router, notifications, projectId, itemId }: Props = $props();
+
+  const projectPrefix = $derived(`/api/projects/${projectId}`);
+
+  let projectName = $state('');
+  let meta = $state<Partial<ProjectMeta>>({});
+  let lookups = $state<ItemLookups>(emptyLookups());
+  let users = $state<ItemAssignee[]>([]);
+  let item = $state<WorkItem | null>(null);
+  let children = $state<WorkItem[]>([]);
+  let subscriptionRequired = $state(false);
+  let showEdit = $state(false);
+  let showDelete = $state(false);
+
+  const find = (kind: keyof ItemLookups, id: string | null) => lookups[kind].find(entry => entry.id === id);
+  const canDelete = $derived(
+    item !== null && (item.createdBy === $user.id || meta.role === 'ADMIN' || validateUserIsAdmin($user)),
+  );
+  // only a web address is made into a link
+  const referenceLink = $derived(/^https?:\/\//i.test(item?.externalReferenceLink ?? ''));
+  const formatDate = (date: string) => new Date(date).toLocaleDateString(undefined, { timeZone: 'UTC' });
+
+  function getItem(id: string) {
+    Promise.all([
+      xfetch(`${projectPrefix}/items/${id}`).then(res => res.json()),
+      xfetch(`${projectPrefix}/items?parentId=${id}&limit=1000`).then(res => res.json()),
+    ])
+      .then(([result, childResult]) => {
+        // the page may have moved to another item meanwhile
+        if (id !== itemId) {
+          return;
+        }
+        item = result.data;
+        children = childResult.data;
+      })
+      .catch(async error => {
+        if (await needsSubscription(error)) {
+          subscriptionRequired = true;
+          return;
+        }
+        notifications.danger($LL.workItemError());
+      });
+  }
+
+  function load(id: string) {
+    if (!$user.id || !validateUserIsRegistered($user)) {
+      router.route(appRoutes.login);
+      return;
+    }
+    item = null;
+    children = [];
+    showEdit = false;
+    showDelete = false;
+
+    loadProjectItemContext(xfetch, projectPrefix)
+      .then(context => {
+        ({ projectName, meta, lookups, users } = context);
+        getItem(id);
+      })
+      .catch(async error => {
+        if (await needsSubscription(error)) {
+          subscriptionRequired = true;
+          return;
+        }
+        notifications.danger($LL.workItemError());
+      });
+  }
+
+  // following a link to a parent or child keeps this page and changes its item
+  $effect(() => {
+    const id = itemId;
+    untrack(() => load(id));
+  });
+
+  function handleSaved() {
+    showEdit = false;
+    getItem(itemId);
+  }
+
+  function handleDelete() {
+    showDelete = false;
+    xfetch(`${projectPrefix}/items/${itemId}`, { method: 'DELETE' })
+      .then(() => {
+        notifications.success($LL.workItemDeleted());
+        router.route(`${appRoutes.projects}/${projectId}/items`);
+      })
+      .catch(() => {
+        notifications.danger($LL.workItemDeleteError());
+      });
+  }
+
+  const termClass = 'text-sm font-semibold uppercase text-gray-500 dark:text-gray-400';
+  const linkClass = 'text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600';
+</script>
+
+<svelte:head>
+  <title>{item ? `${item.itemKey} ${item.title}` : $LL.workItems()} | {$LL.appName()}</title>
+</svelte:head>
+
+<ProjectPageLayout activePage="items" {projectId} canManage={meta.canManage}>
+  <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8 text-gray-800 dark:text-gray-200">
+    <nav class="mb-4 text-sm">
+      <a class={linkClass} href="{appRoutes.projects}/{projectId}">{projectName}</a>
+      <span class="mx-1" aria-hidden="true">/</span>
+      <a class={linkClass} href="{appRoutes.projects}/{projectId}/items">{$LL.workItems()}</a>
+      {#if item?.parentId}
+        <span class="mx-1" aria-hidden="true">/</span>
+        <a class={linkClass} href="{appRoutes.projects}/{projectId}/items/{item.parentId}" dir="ltr">
+          {item.parentKey}
+        </a>
+      {/if}
+    </nav>
+
+    {#if subscriptionRequired}
+      <FeatureSubscribeBanner salesPitch={$LL.projectSubscriptionRequired()} />
+    {:else if item}
+      <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <h1 class="min-w-0 break-words text-3xl font-semibold font-rajdhani dark:text-white" data-testid="item-title">
+          <span class="me-1 text-gray-500 dark:text-gray-400" dir="ltr">{item.itemKey}</span>
+          {item.title}
+        </h1>
+        <div class="flex gap-2">
+          <HollowButton onClick={() => (showEdit = true)} testid="item-edit">{$LL.edit()}</HollowButton>
+          {#if canDelete}
+            <HollowButton color="red" onClick={() => (showDelete = true)} testid="item-delete">
+              {$LL.delete()}
+            </HollowButton>
+          {/if}
+        </div>
+      </div>
+
+      <dl class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <dt class={termClass}>{$LL.workItemType()}</dt>
+          <dd><ItemBadge entry={find('types', item.typeId)} kind="types" /></dd>
+        </div>
+        <div>
+          <dt class={termClass}>{$LL.workItemStatus()}</dt>
+          <dd><ItemBadge entry={find('statuses', item.statusId)} kind="statuses" /></dd>
+        </div>
+        <div>
+          <dt class={termClass}>{$LL.workItemPriority()}</dt>
+          <dd>
+            {#if item.priorityId}
+              <ItemBadge entry={find('priorities', item.priorityId)} kind="priorities" />
+            {:else}
+              {$LL.workItemNone()}
+            {/if}
+          </dd>
+        </div>
+        <div>
+          <dt class={termClass}>{$LL.workItemStoryPoints()}</dt>
+          <dd>{item.storyPoints || $LL.workItemNone()}</dd>
+        </div>
+        {#if item.startDate}
+          <div>
+            <dt class={termClass}>{$LL.workItemStartDate()}</dt>
+            <dd>{formatDate(item.startDate)}</dd>
+          </div>
+        {/if}
+        {#if item.endDate}
+          <div>
+            <dt class={termClass}>{$LL.workItemEndDate()}</dt>
+            <dd>{formatDate(item.endDate)}</dd>
+          </div>
+        {/if}
+        {#if item.externalReferenceId || referenceLink}
+          <div class="break-all">
+            <dt class={termClass}>{$LL.workItemReferenceId()}</dt>
+            <dd>
+              {#if referenceLink}
+                <a class={linkClass} href={item.externalReferenceLink} target="_blank" rel="noopener noreferrer">
+                  {item.externalReferenceId || item.externalReferenceLink}
+                </a>
+              {:else}
+                {item.externalReferenceId}
+              {/if}
+            </dd>
+          </div>
+        {/if}
+        <div class="sm:col-span-2">
+          <dt class={termClass}>{$LL.workItemAssignees()}</dt>
+          <dd>
+            {#if item.assignees.length}
+              <ItemAssignees assignees={item.assignees} showNames={true} />
+            {:else}
+              {$LL.workItemNone()}
+            {/if}
+          </dd>
+        </div>
+      </dl>
+
+      {#if item.description}
+        <!-- sanitized by the server -->
+        <div class="unreset mb-6 break-words" data-testid="item-description">{@html item.description}</div>
+      {/if}
+
+      {#if children.length}
+        <h2 class="mb-2 text-2xl font-semibold font-rajdhani uppercase dark:text-white">{$LL.workItemChildren()}</h2>
+        <div class="rounded-lg bg-white shadow dark:bg-gray-800">
+          <ItemList items={children} {lookups} {projectId} />
+        </div>
+      {/if}
+    {/if}
+
+    {#if showEdit && item}
+      <ItemForm
+        {item}
+        {lookups}
+        {users}
+        {projectPrefix}
+        toggleClose={() => (showEdit = false)}
+        {handleSaved}
+        {xfetch}
+        {notifications}
+      />
+    {/if}
+
+    {#if showDelete}
+      <DeleteConfirmation
+        toggleDelete={() => (showDelete = false)}
+        {handleDelete}
+        confirmText={$LL.workItemDeleteConfirm()}
+        confirmBtnText={$LL.delete()}
+      />
+    {/if}
+  </div>
+</ProjectPageLayout>

@@ -742,6 +742,16 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/teams/{teamId}", projectAdmin(a.handleProjectAddTeam()))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/teams/{teamId}", projectAdmin(a.handleProjectRemoveTeam()))
 
+		// Project work items
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-options", projectUser(a.handleGetProjectItemOptions()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/assignable-users", projectUser(a.handleGetProjectAssignableUsers()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/items", projectUser(a.handleGetProjectItems()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/items", projectUser(a.handleProjectItemCreate()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}", projectUser(a.handleGetProjectItem()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}", projectUser(a.handleProjectItemUpdate()))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}", projectUser(a.handleProjectItemDelete()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/rank", projectUser(a.handleProjectItemRank()))
+
 		// Project members and invites
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/available-users", projectAdmin(a.handleGetProjectAvailableUsers()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/users", projectUser(a.handleGetProjectUsers()))

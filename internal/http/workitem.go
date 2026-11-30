@@ -1,0 +1,351 @@
+package http
+
+import (
+	"net/http"
+	"strings"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// itemPageMaxLimit is the most work items one request returns
+const itemPageMaxLimit = 1000
+
+type itemRequestBody struct {
+	ParentID    string `json:"parentId" validate:"omitempty,uuid"`
+	Title       string `json:"title" validate:"required"`
+	Description string `json:"description"`
+	TypeID      string `json:"typeId" validate:"required,uuid"`
+	// StatusID may be left empty to use the first status offered when creating, or keep the current one
+	StatusID    string `json:"statusId" validate:"omitempty,uuid"`
+	PriorityID  string `json:"priorityId" validate:"omitempty,uuid"`
+	StoryPoints string `json:"storyPoints"`
+	// StartDate and EndDate are YYYY-MM-DD
+	StartDate             string   `json:"startDate"`
+	EndDate               string   `json:"endDate"`
+	ExternalReferenceID   string   `json:"externalReferenceId"`
+	ExternalReferenceLink string   `json:"externalReferenceLink"`
+	AssigneeIDs           []string `json:"assigneeIds" validate:"dive,uuid"`
+}
+
+type itemRankRequestBody struct {
+	// AfterID is the item to place this one directly after
+	AfterID string `json:"afterId" validate:"omitempty,uuid"`
+	// BeforeID is the item to place this one before, used when there is no AfterID
+	BeforeID string `json:"beforeId" validate:"required_without=AfterID,omitempty,uuid"`
+}
+
+// itemInput reads and validates the work item in the request body
+func (s *Service) itemInput(w http.ResponseWriter, r *http.Request) (thunderdome.ItemInput, bool) {
+	var input thunderdome.ItemInput
+	var body itemRequestBody
+	if !s.decodeBody(w, r, &body) {
+		return input, false
+	}
+	body.Title = strings.TrimSpace(body.Title)
+	if err := validate.Struct(body); err != nil {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		return input, false
+	}
+
+	input = thunderdome.ItemInput{
+		ParentID: body.ParentID, Title: body.Title, Description: body.Description, TypeID: body.TypeID,
+		StatusID: body.StatusID, PriorityID: body.PriorityID, StoryPoints: body.StoryPoints,
+		StartDate: body.StartDate, EndDate: body.EndDate, ExternalReferenceID: body.ExternalReferenceID,
+		ExternalReferenceLink: body.ExternalReferenceLink, AssigneeIDs: body.AssigneeIDs,
+	}
+	if err := input.Normalize(); err != nil {
+		s.workItemFailure(w, r, "validate item", err)
+		return input, false
+	}
+
+	return input, true
+}
+
+// handleGetProjectItemOptions gets the types, statuses and priorities of a project's work items
+//
+//	@Summary		Get Project Item Options
+//	@Description	get the item types, statuses and priorities of a project, hidden entries are not for new use
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.ItemLookups}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/item-options [get]
+func (s *Service) handleGetProjectItemOptions() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+
+		lookups, err := s.WorkItemDataSvc.GetProjectItemLookups(r.Context(), ids[0])
+		if err != nil {
+			s.workItemFailure(w, r, "get project item options", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, lookups, nil)
+	}
+}
+
+// handleGetProjectAssignableUsers gets who a project's work items can be assigned to
+//
+//	@Summary		Get Project Assignable Users
+//	@Description	get everyone with access to the project, who its work items can be assigned to
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.ItemAssignee}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/assignable-users [get]
+func (s *Service) handleGetProjectAssignableUsers() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+
+		users, err := s.WorkItemDataSvc.GetItemAssignableUsers(r.Context(), ids[0])
+		if err != nil {
+			s.workItemFailure(w, r, "get assignable users", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, users, nil)
+	}
+}
+
+// handleGetProjectItems gets a page of a project's work items
+//
+//	@Summary		Get Project Items
+//	@Description	get a project's work items in rank order, without their descriptions
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			limit		query		int		false	"Max number of results to return, at most 1000"
+//	@Param			offset		query		int		false	"Starting point to return rows from"
+//	@Param			typeId		query		string	false	"only items of this type"
+//	@Param			statusId	query		string	false	"only items with this status"
+//	@Param			priorityId	query		string	false	"only items with this priority"
+//	@Param			assigneeId	query		string	false	"only items assigned to this user"
+//	@Param			parentId	query		string	false	"only children of this item"
+//	@Param			search		query		string	false	"text in the title or key"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.Item}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items [get]
+func (s *Service) handleGetProjectItems() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+		limit, offset := getLimitOffsetFromRequest(r)
+		limit = min(limit, itemPageMaxLimit)
+
+		query := r.URL.Query()
+		filter := thunderdome.ItemFilter{
+			TypeID: query.Get("typeId"), StatusID: query.Get("statusId"), PriorityID: query.Get("priorityId"),
+			AssigneeID: query.Get("assigneeId"), ParentID: query.Get("parentId"),
+			Search: strings.TrimSpace(query.Get("search")),
+		}
+		for _, id := range []string{
+			filter.TypeID, filter.StatusID, filter.PriorityID, filter.AssigneeID, filter.ParentID,
+		} {
+			if err := validate.Var(id, "omitempty,uuid"); err != nil {
+				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				return
+			}
+		}
+		if err := validate.Var(filter.Search, "max=255"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
+		items, count, err := s.WorkItemDataSvc.ListItems(r.Context(), ids[0], filter, limit, offset)
+		if err != nil {
+			s.workItemFailure(w, r, "list items", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, items, &pagination{Count: count, Offset: offset, Limit: limit})
+	}
+}
+
+// handleGetProjectItem gets one of a project's work items
+//
+//	@Summary		Get Project Item
+//	@Description	get a work item
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			itemId		path		string	true	"the item ID"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.Item}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId} [get]
+func (s *Service) handleGetProjectItem() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "itemId")
+		if !ok {
+			return
+		}
+
+		item, err := s.WorkItemDataSvc.GetItem(r.Context(), ids[0], ids[1])
+		if err != nil {
+			s.workItemFailure(w, r, "get item", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, item, nil)
+	}
+}
+
+// handleProjectItemCreate creates a work item
+//
+//	@Summary		Create Project Item
+//	@Description	creates a work item at the end of the project's order
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string			true	"the project ID"
+//	@Param			item		body		itemRequestBody	true	"the new item"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.Item}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items [post]
+func (s *Service) handleProjectItemCreate() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+		input, ok := s.itemInput(w, r)
+		if !ok {
+			return
+		}
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+
+		item, err := s.WorkItemDataSvc.CreateItem(r.Context(), ids[0], userID, input)
+		if err != nil {
+			s.workItemFailure(w, r, "create item", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, item, nil)
+	}
+}
+
+// handleProjectItemUpdate updates a work item
+//
+//	@Summary		Update Project Item
+//	@Description	replaces the values of a work item, fields left out are cleared except the status
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string			true	"the project ID"
+//	@Param			itemId		path		string			true	"the item ID"
+//	@Param			item		body		itemRequestBody	true	"the item"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.Item}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId} [put]
+func (s *Service) handleProjectItemUpdate() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "itemId")
+		if !ok {
+			return
+		}
+		input, ok := s.itemInput(w, r)
+		if !ok {
+			return
+		}
+
+		item, err := s.WorkItemDataSvc.UpdateItem(r.Context(), ids[0], ids[1], input)
+		if err != nil {
+			s.workItemFailure(w, r, "update item", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, item, nil)
+	}
+}
+
+// handleProjectItemDelete deletes a work item
+//
+//	@Summary		Delete Project Item
+//	@Description	deletes a work item, only for project admins and its creator. Its children are kept.
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			itemId		path		string	true	"the item ID"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId} [delete]
+func (s *Service) handleProjectItemDelete() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "itemId")
+		if !ok {
+			return
+		}
+		ctx := r.Context()
+		userID, _ := ctx.Value(contextKeyUserID).(string)
+		userType, _ := ctx.Value(contextKeyUserType).(string)
+		role, _ := ctx.Value(contextKeyUserProjectRole).(string)
+		isAdmin := userType == thunderdome.AdminUserType || role == thunderdome.AdminUserType
+
+		if err := s.WorkItemDataSvc.DeleteItem(ctx, ids[0], ids[1], userID, isAdmin); err != nil {
+			s.workItemFailure(w, r, "delete item", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleProjectItemRank moves a work item within the project's order
+//
+//	@Summary		Rank Project Item
+//	@Description	moves a work item directly after or before another
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string				true	"the project ID"
+//	@Param			itemId		path		string				true	"the item ID"
+//	@Param			rank		body		itemRankRequestBody	true	"where to move it"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId}/rank [put]
+func (s *Service) handleProjectItemRank() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "itemId")
+		if !ok {
+			return
+		}
+		var body itemRankRequestBody
+		if !s.decodeBody(w, r, &body) {
+			return
+		}
+		if err := validate.Struct(body); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
+		if err := s.WorkItemDataSvc.RankItem(r.Context(), ids[0], ids[1], body.AfterID, body.BeforeID); err != nil {
+			s.workItemFailure(w, r, "rank item", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
