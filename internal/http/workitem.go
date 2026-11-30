@@ -1,6 +1,7 @@
 package http
 
 import (
+	"errors"
 	"net/http"
 	"strings"
 
@@ -37,6 +38,113 @@ type itemRequestBody struct {
 	ReleaseID *string `json:"releaseId"`
 	// SprintID is kept, inherited or cleared as ReleaseID is
 	SprintID *string `json:"sprintId"`
+}
+
+// itemPatchRequestBody holds the fields of a work item to change, those left out stay as they are
+type itemPatchRequestBody struct {
+	// ParentID is empty to remove the parent
+	ParentID    *string `json:"parentId"`
+	Title       *string `json:"title"`
+	Description *string `json:"description"`
+	TypeID      *string `json:"typeId"`
+	StatusID    *string `json:"statusId"`
+	PriorityID  *string `json:"priorityId"`
+	StoryPoints *string `json:"storyPoints"`
+	// StartDate and EndDate are YYYY-MM-DD
+	StartDate             *string   `json:"startDate"`
+	EndDate               *string   `json:"endDate"`
+	ExternalReferenceID   *string   `json:"externalReferenceId"`
+	ExternalReferenceLink *string   `json:"externalReferenceLink"`
+	AssigneeIDs           *[]string `json:"assigneeIds"`
+	ReporterID            *string   `json:"reporterId"`
+	Labels                *[]string `json:"labels"`
+	// ReleaseID and SprintID are empty to take the item out of its release or sprint
+	ReleaseID *string `json:"releaseId"`
+	SprintID  *string `json:"sprintId"`
+}
+
+// itemPatch reads and validates the changes to a work item in the request body
+func (s *Service) itemPatch(w http.ResponseWriter, r *http.Request) (thunderdome.ItemPatch, bool) {
+	var patch thunderdome.ItemPatch
+	var body itemPatchRequestBody
+	if !s.decodeBody(w, r, &body) {
+		return patch, false
+	}
+	if body.Title != nil {
+		*body.Title = strings.TrimSpace(*body.Title)
+	}
+
+	invalid := func(value *string, rules string) error {
+		if value == nil {
+			return nil
+		}
+
+		return validate.Var(*value, rules)
+	}
+	errs := []error{
+		invalid(body.Title, "required"), invalid(body.TypeID, "required,uuid"),
+		invalid(body.ParentID, "omitempty,uuid"), invalid(body.StatusID, "omitempty,uuid"),
+		invalid(body.PriorityID, "omitempty,uuid"), invalid(body.ReporterID, "omitempty,uuid"),
+		invalid(body.ReleaseID, "omitempty,uuid"), invalid(body.SprintID, "omitempty,uuid"),
+	}
+	if body.AssigneeIDs != nil {
+		errs = append(errs, validate.Var(*body.AssigneeIDs, "dive,uuid"))
+	}
+	if err := errors.Join(errs...); err != nil {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		return patch, false
+	}
+
+	patch = thunderdome.ItemPatch{
+		ParentID: body.ParentID, Title: body.Title, Description: body.Description, TypeID: body.TypeID,
+		StatusID: body.StatusID, PriorityID: body.PriorityID, StoryPoints: body.StoryPoints,
+		StartDate: body.StartDate, EndDate: body.EndDate, ExternalReferenceID: body.ExternalReferenceID,
+		ExternalReferenceLink: body.ExternalReferenceLink, AssigneeIDs: body.AssigneeIDs,
+		ReporterID: body.ReporterID, Labels: body.Labels, ReleaseID: body.ReleaseID, SprintID: body.SprintID,
+	}
+	patch.ActorID, _ = r.Context().Value(contextKeyUserID).(string)
+	userType, _ := r.Context().Value(contextKeyUserType).(string)
+	patch.ActorIsAdmin = userType == thunderdome.AdminUserType
+
+	return patch, true
+}
+
+// handleProjectItemPatch changes some of a work item's fields
+//
+//	@Summary		Patch Project Item
+//	@Description	changes the fields of a work item that are sent, leaving the others as they are
+//	@Tags			workItem
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId	path		string					true	"the project ID"
+//	@Param			itemId		path		string					true	"the item ID"
+//	@Param			item		body		itemPatchRequestBody	true	"the fields to change"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.Item}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId} [patch]
+func (s *Service) handleProjectItemPatch() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "itemId")
+		if !ok {
+			return
+		}
+		patch, ok := s.itemPatch(w, r)
+		if !ok {
+			return
+		}
+
+		item, err := s.WorkItemDataSvc.PatchItem(r.Context(), ids[0], ids[1], patch)
+		if err != nil {
+			s.workItemFailure(w, r, "patch item", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, item, nil)
+	}
 }
 
 type itemRankRequestBody struct {

@@ -7,6 +7,7 @@ export class ProjectItemsPage {
   readonly rows: Locator;
   readonly itemTitle: Locator;
   readonly settings: Locator;
+  readonly modal: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -15,6 +16,7 @@ export class ProjectItemsPage {
     this.rows = page.getByTestId("item-row");
     this.itemTitle = page.getByTestId("item-title");
     this.settings = page.getByTestId("item-settings");
+    this.modal = page.getByTestId("item-modal");
   }
 
   async goto(projectId: string) {
@@ -52,8 +54,23 @@ export class ProjectItemsPage {
     await this.dialog.waitFor({ state: "detached" });
   }
 
+  // opens over the list, in the dialog
   async open(title: string) {
     await this.row(title).getByRole("link", { name: title }).click();
+    await this.modal.getByTestId("item-title").waitFor();
+  }
+
+  // the item's own page, reached through the dialog
+  async openPage(title: string) {
+    await this.open(title);
+    await this.modal.getByTestId("item-full-page").click();
+    await this.page.getByTestId("item-modal").waitFor({ state: "detached" });
+    await this.itemTitle.waitFor();
+  }
+
+  async closeModal() {
+    await this.page.getByRole("button", { name: "Close modal" }).click();
+    await this.page.getByTestId("item-modal").waitFor({ state: "detached" });
   }
 
   async gotoBoard(projectId: string) {

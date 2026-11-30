@@ -144,9 +144,11 @@ test.describe("Project sprints", { tag: ["@project"] }, () => {
     await expect(page.getByTestId("sprint-active")).toHaveCount(0);
 
     await items.goto(projectId);
-    await items.open("Search");
+    await items.openPage("Search");
     await expect(page.getByTestId("item-title")).toContainText("Search");
-    await expect(page.getByText("Sprint 2", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("combobox", { name: "Sprint", exact: true }).locator("option:checked"),
+    ).toHaveText("Sprint 2");
     await page.getByTestId("item-history-toggle").click();
     await expect(page.getByTestId("history-change").first()).toContainText("Sprint:");
   });

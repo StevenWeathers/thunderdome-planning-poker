@@ -54,10 +54,11 @@ test.describe("Project work items", { tag: ["@project"] }, () => {
     await page.getByTestId("item-filters-clear").click();
     await expect(items.rows).toHaveCount(2);
 
-    await items.open("Accounts");
+    await items.openPage("Accounts");
     await expect(items.itemTitle).toContainText("WORK-1");
     await expect(items.row("Sign in page")).toBeVisible();
-    await items.open("Sign in page");
+    // from an item's page its links lead to pages
+    await items.row("Sign in page").getByRole("link", { name: "Sign in page" }).click();
     await expect(items.itemTitle).toContainText("WORK-2");
 
     await items.delete();
@@ -104,7 +105,7 @@ test.describe("Project work items", { tag: ["@project"] }, () => {
     await items.dialog.getByTestId("item-save").click();
     await items.dialog.waitFor({ state: "detached" });
 
-    await items.open("With a screenshot");
+    await items.openPage("With a screenshot");
     const image = page.getByTestId("item-description").getByRole("img", { name: "A red square" });
     await expect(image).toBeVisible();
     await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(8);

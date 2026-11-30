@@ -1453,6 +1453,15 @@ const fa: Translation = {
   importFromWorkItems: 'وارد کردن از موارد کاری',
   importSelectedWorkItems: 'وارد کردن {count:number} مورد انتخاب شده',
   selectProject: 'یک پروژه انتخاب کنید',
+  workItemDetails: 'مورد کاری',
+  workItemOpenFullPage: 'باز کردن در صفحه کامل',
+  workItemDiscard: 'دور ریختن',
+  workItemDiscardConfirm: 'تغییرات ذخیره‌نشده دور ریخته شود؟',
+  workItemAddDescription: 'افزودن توضیحات',
+  workItemEditDescription: 'ویرایش توضیحات',
+  workItemEditTitle: 'ویرایش عنوان',
+  workItemCreatedAt: 'ایجاد شده: {time:string}',
+  workItemUpdatedAt: 'به‌روزرسانی: {time:string}',
 };
 
 export default fa;

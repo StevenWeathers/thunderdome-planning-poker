@@ -5863,7 +5863,7 @@ type RootTranslation = {
 	 */
 	gameFromItemsCreate: string
 	/**
-	 * E​v​e​r​y​o​n​e​ ​w​h​o​ ​j​o​i​n​s​ ​t​h​e​ ​g​a​m​e​ ​c​a​n​ ​r​e​a​d​ ​t​h​e​ ​t​i​t​l​e​s​ ​a​n​d​ ​d​e​s​c​r​i​p​t​i​o​n​s​.​ ​F​i​n​a​l​ ​s​t​o​r​y​ ​p​o​i​n​t​s​ ​a​r​e​ ​s​a​v​e​d​ ​b​a​c​k​ ​t​o​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​s​.
+	 * E​v​e​r​y​o​n​e​ ​w​h​o​ ​j​o​i​n​s​ ​t​h​e​ ​g​a​m​e​ ​c​a​n​ ​r​e​a​d​ ​t​h​e​ ​t​i​t​l​e​s​ ​a​n​d​ ​d​e​s​c​r​i​p​t​i​o​n​s​;​ ​i​m​a​g​e​s​ ​s​h​o​w​ ​o​n​l​y​ ​t​o​ ​t​h​o​s​e​ ​w​h​o​ ​c​a​n​ ​o​p​e​n​ ​t​h​e​ ​p​r​o​j​e​c​t​.​ ​F​i​n​a​l​ ​s​t​o​r​y​ ​p​o​i​n​t​s​ ​a​r​e​ ​s​a​v​e​d​ ​b​a​c​k​ ​t​o​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​s​.
 	 */
 	gameItemsNotice: string
 	/**
@@ -5888,6 +5888,44 @@ type RootTranslation = {
 	 * S​e​l​e​c​t​ ​a​ ​p​r​o​j​e​c​t
 	 */
 	selectProject: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m
+	 */
+	workItemDetails: string
+	/**
+	 * O​p​e​n​ ​f​u​l​l​ ​p​a​g​e
+	 */
+	workItemOpenFullPage: string
+	/**
+	 * D​i​s​c​a​r​d
+	 */
+	workItemDiscard: string
+	/**
+	 * D​i​s​c​a​r​d​ ​y​o​u​r​ ​u​n​s​a​v​e​d​ ​c​h​a​n​g​e​s​?
+	 */
+	workItemDiscardConfirm: string
+	/**
+	 * A​d​d​ ​a​ ​d​e​s​c​r​i​p​t​i​o​n
+	 */
+	workItemAddDescription: string
+	/**
+	 * E​d​i​t​ ​d​e​s​c​r​i​p​t​i​o​n
+	 */
+	workItemEditDescription: string
+	/**
+	 * E​d​i​t​ ​t​i​t​l​e
+	 */
+	workItemEditTitle: string
+	/**
+	 * C​r​e​a​t​e​d​ ​{​t​i​m​e​}
+	 * @param {string} time
+	 */
+	workItemCreatedAt: RequiredParams<'time'>
+	/**
+	 * U​p​d​a​t​e​d​ ​{​t​i​m​e​}
+	 * @param {string} time
+	 */
+	workItemUpdatedAt: RequiredParams<'time'>
 }
 
 export type TranslationFunctions = {
@@ -11606,7 +11644,7 @@ export type TranslationFunctions = {
 	 */
 	gameFromItemsCreate: () => LocalizedString
 	/**
-	 * Everyone who joins the game can read the titles and descriptions. Final story points are saved back to the work items.
+	 * Everyone who joins the game can read the titles and descriptions; images show only to those who can open the project. Final story points are saved back to the work items.
 	 */
 	gameItemsNotice: () => LocalizedString
 	/**
@@ -11629,6 +11667,42 @@ export type TranslationFunctions = {
 	 * Select a project
 	 */
 	selectProject: () => LocalizedString
+	/**
+	 * Work item
+	 */
+	workItemDetails: () => LocalizedString
+	/**
+	 * Open full page
+	 */
+	workItemOpenFullPage: () => LocalizedString
+	/**
+	 * Discard
+	 */
+	workItemDiscard: () => LocalizedString
+	/**
+	 * Discard your unsaved changes?
+	 */
+	workItemDiscardConfirm: () => LocalizedString
+	/**
+	 * Add a description
+	 */
+	workItemAddDescription: () => LocalizedString
+	/**
+	 * Edit description
+	 */
+	workItemEditDescription: () => LocalizedString
+	/**
+	 * Edit title
+	 */
+	workItemEditTitle: () => LocalizedString
+	/**
+	 * Created {time}
+	 */
+	workItemCreatedAt: (arg: { time: string }) => LocalizedString
+	/**
+	 * Updated {time}
+	 */
+	workItemUpdatedAt: (arg: { time: string }) => LocalizedString
 }
 
 export type Formatters = {}

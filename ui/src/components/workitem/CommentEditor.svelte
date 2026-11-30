@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { onDestroy, untrack } from 'svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import LL from '../../i18n/i18n-svelte';
@@ -16,9 +16,11 @@
     uploadImage?: (file: File) => Promise<string>;
     /** who can be mentioned */
     people?: { id: string; name: string }[];
+    /** whether there is typing that isn't saved */
+    onDirty?: (dirty: boolean) => void;
   }
 
-  let { content = '', label, submitLabel, onSubmit, onCancel, uploadImage, people = [] }: Props = $props();
+  let { content = '', label, submitLabel, onSubmit, onCancel, uploadImage, people = [], onDirty }: Props = $props();
 
   // loaded when first needed, so that reading comments doesn't download the editor
   const editorModule = import('../forms/RichTextEditor.svelte');
@@ -27,6 +29,12 @@
   let html = $state(initial);
   let saving = $state(false);
   let uploading = $state(false);
+
+  $effect(() => {
+    const dirty = html !== initial;
+    untrack(() => onDirty?.(dirty));
+  });
+  onDestroy(() => onDirty?.(false));
 
   function submit() {
     saving = true;

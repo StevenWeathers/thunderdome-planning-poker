@@ -60,8 +60,11 @@ describe('ItemSearch', () => {
 
     await userEvent.keyboard('{ArrowDown}{Enter}');
 
-    expect(router.route).toHaveBeenCalledWith('/projects/p1/items/2');
+    // over the page being looked at, which stays
+    expect(new URLSearchParams(window.location.search).get('item')).toBe('p1:2');
+    expect(router.route).not.toHaveBeenCalled();
     expect(toggleClose).toHaveBeenCalled();
+    window.history.replaceState(null, '', window.location.pathname);
   });
 
   it('says when nothing matches, and asks nothing for blank text', async () => {

@@ -1,0 +1,493 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import { Maximize2 } from '@lucide/svelte';
+  import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
+  import FeatureSubscribeBanner from '../global/FeatureSubscribeBanner.svelte';
+  import HollowButton from '../global/HollowButton.svelte';
+  import ChildrenOffer from './ChildrenOffer.svelte';
+  import ItemComments from './ItemComments.svelte';
+  import ItemDescription from './ItemDescription.svelte';
+  import ItemFields from './ItemFields.svelte';
+  import ItemForm from './ItemForm.svelte';
+  import ItemHistory from './ItemHistory.svelte';
+  import ItemLinks from './ItemLinks.svelte';
+  import ItemTitle from './ItemTitle.svelte';
+  import SubItems from './SubItems.svelte';
+  import WatchButton from './WatchButton.svelte';
+  import { childrenToMove } from './childrenToMove';
+  import { emptyLookups, loadProjectItemContext, needsSubscription, type ProjectItemContext } from './projectItems';
+  import { apiErrorCode } from './itemLookups';
+  import { itemPath } from './itemModal';
+  import { user } from '../../stores';
+  import { validateUserIsAdmin } from '../../validationUtils';
+  import { appRoutes } from '../../config';
+  import LL from '../../i18n/i18n-svelte';
+
+  import type { ApiClient } from '../../types/apiclient';
+  import type { NotificationService } from '../../types/notifications';
+  import type { WorkItem } from '../../types/workitem';
+
+  interface Props {
+    projectId: string;
+    itemId: string;
+    /** shown over another page, which offers the item's own page */
+    inModal?: boolean;
+    onLoaded?: (context: ProjectItemContext) => void;
+    onItem?: (item: WorkItem) => void;
+    /** after anything about the item is saved */
+    onChanged?: () => void;
+    onDeleted: () => void;
+    /** whether there is typing that leaving would lose */
+    onDirty?: (dirty: boolean) => void;
+    xfetch: ApiClient;
+    notifications: NotificationService;
+  }
+
+  let {
+    projectId,
+    itemId,
+    inModal = false,
+    onLoaded = () => {},
+    onItem = () => {},
+    onChanged = () => {},
+    onDeleted,
+    onDirty = () => {},
+    xfetch,
+    notifications,
+  }: Props = $props();
+
+  const projectPrefix = $derived(`/api/projects/${projectId}`);
+
+  let context = $state<ProjectItemContext | null>(null);
+  let item = $state<WorkItem | null>(null);
+  let children = $state<WorkItem[]>([]);
+  let subscriptionRequired = $state(false);
+  let failed = $state(false);
+  let showDelete = $state(false);
+  let showAddChild = $state(false);
+  let showArchive = $state(false);
+  let changingArchive = $state(false);
+  type Offer = { field: 'releaseId' | 'sprintId'; itemIds: string[]; groupId: string; name: string };
+  // the items under this one that could follow it into its new release or sprint, asked about one at a time
+  let offers = $state<Offer[]>([]);
+  const offer = $derived(offers[0]);
+  // commenting can start the viewer watching
+  let commented = $state(0);
+  let activity = $state<'comments' | 'history'>('comments');
+
+  const lookups = $derived(context?.lookups ?? emptyLookups());
+  const meta = $derived(context?.meta ?? {});
+  const isAdmin = $derived(meta.role === 'ADMIN' || validateUserIsAdmin($user));
+  const canDelete = $derived(item !== null && (item.createdBy === $user.id || isAdmin));
+  const archived = $derived(Boolean(item?.archivedAt));
+
+  const dirty = { title: false, description: false, comments: false };
+  function setDirty(part: keyof typeof dirty, value: boolean) {
+    dirty[part] = value;
+    onDirty(Object.values(dirty).some(Boolean));
+  }
+
+  async function failure(error: unknown) {
+    if (await needsSubscription(error)) {
+      subscriptionRequired = true;
+      return;
+    }
+    failed = item === null;
+    notifications.danger($LL.workItemError());
+  }
+
+  function getItem() {
+    const id = itemId;
+
+    return xfetch(`${projectPrefix}/items/${id}`)
+      .then(res => res.json())
+      .then(async result => {
+        // an archived item's children are archived too
+        const state = result.data.archivedAt ? '&archived=true' : '';
+        const childResult = await xfetch(`${projectPrefix}/items?parentId=${id}&limit=1000${state}`).then(res =>
+          res.json(),
+        );
+        // the page may have moved to another item meanwhile
+        if (id !== itemId) {
+          return;
+        }
+        item = result.data;
+        children = childResult.data;
+        onItem(result.data);
+      })
+      .catch(failure);
+  }
+
+  const changed = () => {
+    onChanged();
+    return getItem();
+  };
+
+  const saveErrors: Record<string, () => string> = {
+    ITEM_DATES_INVALID: () => $LL.workItemDatesInvalid(),
+    ITEM_LINK_INVALID: () => $LL.workItemLinkInvalid(),
+    ITEM_PARENT_INVALID: () => $LL.workItemParentInvalid(),
+    ITEM_CHILDREN_INVALID: () => $LL.workItemChildrenInvalid(),
+    ITEM_ASSIGNEE_INVALID: () => $LL.workItemAssigneeInvalid(),
+    ITEM_LABEL_INVALID: () => $LL.workItemLabelInvalid(),
+    ITEM_REPORTER_INVALID: () => $LL.workItemReporterInvalid(),
+    RELEASE_RELEASED: () => $LL.releaseReleasedError(),
+    SPRINT_COMPLETED: () => $LL.sprintClosedError(),
+    REQUEST_TOO_LARGE: () => $LL.workItemTooLarge(),
+  };
+
+  // saves go one at a time, so that their answers can't arrive out of order
+  let queue: Promise<unknown> = Promise.resolve();
+
+  /** saves the fields given and leaves the rest as they are stored, answering whether it could */
+  function save(changes: Record<string, unknown>): Promise<boolean> {
+    const id = itemId;
+    const result = queue.then(() =>
+      xfetch(`${projectPrefix}/items/${id}`, { method: 'PATCH', body: changes })
+        .then(res => res.json())
+        .then(answer => {
+          onChanged();
+          if (id !== itemId || !item) {
+            return true;
+          }
+          offerChildren(item, answer.data, changes);
+          item = answer.data;
+          onItem(answer.data);
+          return true;
+        })
+        .catch(async error => {
+          const message = saveErrors[await apiErrorCode(error)];
+          notifications.danger(message ? message() : $LL.workItemSaveError());
+          return false;
+        }),
+    );
+    queue = result;
+
+    return result;
+  }
+
+  function offerChildren(before: WorkItem, after: WorkItem, changes: Record<string, unknown>) {
+    const asked = (['releaseId', 'sprintId'] as const).filter(field => field in changes);
+    const found = asked.flatMap(field => {
+      const from = before[field] ?? null;
+      const to = after[field] ?? null;
+      const following = from === to ? [] : childrenToMove(children, from, to, field);
+      const name = (field === 'releaseId' ? after.releaseName : after.sprintName) ?? '';
+
+      return following.length ? [{ field, itemIds: following.map(child => child.id), groupId: to ?? '', name }] : [];
+    });
+    offers = [...offers.filter(waiting => !asked.includes(waiting.field)), ...found];
+  }
+
+  function moveChildren() {
+    if (!offer) {
+      return;
+    }
+    const { field, itemIds, groupId } = offer;
+    offers = offers.slice(1);
+    const release = field === 'releaseId';
+
+    xfetch(`${projectPrefix}/${release ? 'item-release' : 'item-sprint'}`, {
+      method: 'PUT',
+      body: { itemIds, [field]: groupId, includeChildren: true },
+    })
+      .then(() => {
+        notifications.success(release ? $LL.releaseItemsUpdated() : $LL.sprintItemsUpdated());
+        changed();
+      })
+      .catch(() => {
+        notifications.danger(release ? $LL.releaseItemsError() : $LL.sprintItemsError());
+      });
+  }
+
+  function offerQuestion(asked: Offer) {
+    if (asked.field === 'releaseId') {
+      return asked.groupId ? $LL.releaseChildrenMove({ name: asked.name }) : $LL.releaseChildrenRemove();
+    }
+
+    return asked.groupId ? $LL.sprintChildrenMove({ name: asked.name }) : $LL.sprintChildrenRemove();
+  }
+
+  function changeArchive(action: 'archive' | 'restore') {
+    showArchive = false;
+    if (changingArchive || !item) {
+      return;
+    }
+    changingArchive = true;
+    const { id, parentKey } = item;
+
+    xfetch(`${projectPrefix}/items/${id}/${action}`, { method: 'PUT' })
+      .then(() => {
+        notifications.success(action === 'archive' ? $LL.workItemArchived() : $LL.workItemRestored());
+        changed();
+      })
+      .catch(async error => {
+        if ((await apiErrorCode(error)) === 'ITEM_PARENT_ARCHIVED') {
+          notifications.danger($LL.workItemRestoreParentFirst({ key: parentKey }));
+          return;
+        }
+        notifications.danger(action === 'archive' ? $LL.workItemArchiveError() : $LL.workItemRestoreError());
+      })
+      .finally(() => (changingArchive = false));
+  }
+
+  function handleDelete() {
+    showDelete = false;
+    xfetch(`${projectPrefix}/items/${itemId}`, { method: 'DELETE' })
+      .then(() => {
+        notifications.success($LL.workItemDeleted());
+        onDeleted();
+      })
+      .catch(() => {
+        notifications.danger($LL.workItemDeleteError());
+      });
+  }
+
+  onMount(() => {
+    loadProjectItemContext(
+      untrack(() => xfetch),
+      untrack(() => projectPrefix),
+    )
+      .then(loaded => {
+        context = loaded;
+        onLoaded(loaded);
+        return getItem();
+      })
+      .catch(failure);
+  });
+
+  const linkClass = 'text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600';
+  const tabClass = (selected: boolean) =>
+    `border-b-2 px-3 py-2 font-semibold ${
+      selected
+        ? 'border-indigo-500 text-indigo-600 dark:text-indigo-300'
+        : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
+    }`;
+</script>
+
+{#if subscriptionRequired}
+  <FeatureSubscribeBanner salesPitch={$LL.projectSubscriptionRequired()} />
+{:else if failed}
+  <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$LL.workItemError()}</p>
+{:else if item && context}
+  <div class="flex h-full flex-col text-gray-800 dark:text-gray-200">
+    <!-- room at the end for the modal's close button -->
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3 {inModal ? 'pe-10' : ''}">
+      <nav class="min-w-0 text-sm" aria-label={$LL.workItems()}>
+        <a class={linkClass} href="{appRoutes.projects}/{projectId}">{context.projectName}</a>
+        <span class="mx-1" aria-hidden="true">/</span>
+        <a class={linkClass} href="{appRoutes.projects}/{projectId}/items">{$LL.workItems()}</a>
+        {#if item.parentId}
+          <span class="mx-1" aria-hidden="true">/</span>
+          <a class={linkClass} href={itemPath({ projectId, itemId: item.parentId })} dir="ltr">{item.parentKey}</a>
+        {/if}
+        <span class="mx-1" aria-hidden="true">/</span>
+        <span dir="ltr">{item.itemKey}</span>
+      </nav>
+      <div class="flex flex-wrap items-center gap-2">
+        <WatchButton
+          {xfetch}
+          {notifications}
+          {projectPrefix}
+          itemId={item.id}
+          version="{item.updatedAt}:{commented}"
+        />
+        {#if archived}
+          <HollowButton onClick={() => changeArchive('restore')} testid="item-restore">
+            {$LL.workItemRestore()}
+          </HollowButton>
+        {:else}
+          <!-- others go with it, so that is worth confirming -->
+          <HollowButton
+            color="blue"
+            onClick={() => (children.length ? (showArchive = true) : changeArchive('archive'))}
+            testid="item-archive"
+          >
+            {$LL.workItemArchive()}
+          </HollowButton>
+        {/if}
+        {#if canDelete}
+          <HollowButton color="red" onClick={() => (showDelete = true)} testid="item-delete">
+            {$LL.delete()}
+          </HollowButton>
+        {/if}
+        {#if inModal}
+          <a
+            class="rounded-lg p-1.5 text-gray-500 hover:bg-gray-200 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-600 dark:hover:text-white"
+            href={itemPath({ projectId, itemId: item.id })}
+            data-full-page
+            aria-label={$LL.workItemOpenFullPage()}
+            title={$LL.workItemOpenFullPage()}
+            data-testid="item-full-page"
+          >
+            <Maximize2 class="h-5 w-5" aria-hidden="true" />
+          </a>
+        {/if}
+      </div>
+    </div>
+
+    {#if archived}
+      <p
+        class="mb-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200"
+        data-testid="item-archived"
+      >
+        {$LL.workItemArchivedNotice()}
+      </p>
+    {/if}
+
+    <!-- in the modal each column scrolls on its own, so the fields stay in reach of long text -->
+    <div class="grid min-h-0 flex-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div class="min-w-0 space-y-6 {inModal ? 'lg:overflow-y-auto lg:pe-2' : ''}" data-testid="item-main">
+        <ItemTitle
+          itemKey={item.itemKey}
+          title={item.title}
+          readOnly={archived}
+          onSave={title => save({ title })}
+          onDirty={value => setDirty('title', value)}
+        />
+
+        <ItemDescription
+          html={item.description}
+          people={context.users}
+          {projectPrefix}
+          readOnly={archived}
+          onSave={description => save({ description })}
+          onDirty={value => setDirty('description', value)}
+          {xfetch}
+          {notifications}
+        />
+
+        <SubItems
+          parent={item}
+          {children}
+          {lookups}
+          {projectId}
+          {projectPrefix}
+          onAdded={changed}
+          onAddDetailed={() => (showAddChild = true)}
+          {xfetch}
+          {notifications}
+          readOnly={archived}
+        />
+
+        <ItemLinks
+          {xfetch}
+          {notifications}
+          {projectPrefix}
+          {projectId}
+          itemId={item.id}
+          version={item.updatedAt}
+          readOnly={archived}
+          onChange={changed}
+        />
+
+        <div>
+          <div class="flex gap-1 border-b border-gray-200 dark:border-gray-700" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activity === 'comments'}
+              class={tabClass(activity === 'comments')}
+              onclick={() => (activity = 'comments')}
+            >
+              {$LL.comments()}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activity === 'history'}
+              class={tabClass(activity === 'history')}
+              data-testid="item-history-toggle"
+              onclick={() => (activity = 'history')}
+            >
+              {$LL.workItemHistory()}
+            </button>
+          </div>
+          <!-- comments stay in place while history is shown, so that nothing half typed is lost -->
+          <div class:hidden={activity !== 'comments'}>
+            <ItemComments
+              {xfetch}
+              {notifications}
+              {projectPrefix}
+              itemId={item.id}
+              {isAdmin}
+              readOnly={archived}
+              people={context.users}
+              onSaved={() => (commented += 1)}
+              onDirty={value => setDirty('comments', value)}
+            />
+          </div>
+          {#if activity === 'history'}
+            <ItemHistory {xfetch} {notifications} {projectPrefix} itemId={item.id} version={item.updatedAt} />
+          {/if}
+        </div>
+      </div>
+
+      <div class="min-w-0 {inModal ? 'lg:overflow-y-auto lg:pe-1' : ''}">
+        <ItemFields
+          {item}
+          {lookups}
+          users={context.users}
+          releases={context.releases}
+          sprints={context.sprints}
+          {projectId}
+          {projectPrefix}
+          readOnly={archived}
+          onSave={save}
+          {xfetch}
+          {notifications}
+        />
+      </div>
+    </div>
+  </div>
+
+  {#if showAddChild}
+    <ItemForm
+      releases={context.releases}
+      sprints={context.sprints}
+      initialParent={item}
+      {lookups}
+      users={context.users}
+      {projectPrefix}
+      toggleClose={() => (showAddChild = false)}
+      handleSaved={() => {
+        showAddChild = false;
+        changed();
+      }}
+      {xfetch}
+      {notifications}
+    />
+  {/if}
+
+  {#if offer}
+    <!-- the next question gets a dialog of its own -->
+    {#key offer.field}
+      <ChildrenOffer
+        question={offerQuestion(offer)}
+        onOnly={() => (offers = offers.slice(1))}
+        onInclude={moveChildren}
+        toggleClose={() => (offers = offers.slice(1))}
+      />
+    {/key}
+  {/if}
+
+  {#if showArchive}
+    <DeleteConfirmation
+      toggleDelete={() => (showArchive = false)}
+      handleDelete={() => changeArchive('archive')}
+      confirmText={$LL.workItemArchiveConfirm()}
+      confirmBtnText={$LL.workItemArchive()}
+      ariaLabel={$LL.workItemArchive()}
+      permanent={false}
+    />
+  {/if}
+
+  {#if showDelete}
+    <DeleteConfirmation
+      toggleDelete={() => (showDelete = false)}
+      {handleDelete}
+      confirmText={$LL.workItemDeleteConfirm()}
+      confirmBtnText={$LL.delete()}
+    />
+  {/if}
+{/if}

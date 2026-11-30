@@ -15,6 +15,7 @@
   import type { ModuleLoader, Page } from './pageLoader';
   import { dir, newVersion, user } from './stores';
 
+  import ItemModalHost from './components/workitem/ItemModalHost.svelte';
   import Notifications from './components/global/Notifications.svelte';
   import GlobalHeader from './components/global/GlobalHeader.svelte';
   import GlobalAlerts from './components/alert/GlobalAlerts.svelte';
@@ -545,6 +546,11 @@
   </main>
 
   <GlobalFooter />
+
+  <!-- last, so that its dialog covers the header as well -->
+  {#if AppConfig.FeatureProject && notifications}
+    <ItemModalHost {xfetch} {notifications} />
+  {/if}
 {/if}
 
 {#if !localeReady || pagePending || (!currentPage && !pageFailed)}

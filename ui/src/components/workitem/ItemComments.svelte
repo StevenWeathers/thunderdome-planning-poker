@@ -27,6 +27,8 @@
     people?: { id: string; name: string }[];
     /** after a comment or reply is saved */
     onSaved?: () => void;
+    /** whether there is typing in a comment or reply that isn't posted */
+    onDirty?: (dirty: boolean) => void;
   }
 
   let {
@@ -38,6 +40,7 @@
     readOnly = false,
     people = [],
     onSaved = () => {},
+    onDirty = () => {},
   }: Props = $props();
 
   const commentsPrefix = $derived(`${projectPrefix}/items/${itemId}/comments`);
@@ -58,6 +61,17 @@
     comments.reduce((total, comment) => total + (comment.isDeleted ? 0 : 1) + comment.replies.length, 0),
   );
   const nameOf = (comment: ItemComment) => comment.author?.name ?? $LL.commentDeletedUser();
+
+  // the editors with typing in them
+  const unsaved = new Set<string>();
+  function setDirty(editor: string, dirty: boolean) {
+    if (dirty) {
+      unsaved.add(editor);
+    } else {
+      unsaved.delete(editor);
+    }
+    onDirty(unsaved.size > 0);
+  }
 
   function getComments() {
     return xfetch(commentsPrefix)
@@ -148,6 +162,7 @@
           onSubmit={content =>
             save(`${commentsPrefix}/${comment.id}`, 'PUT', { content }, () => delete editing[comment.id])}
           onCancel={() => delete editing[comment.id]}
+          onDirty={dirty => setDirty(`edit:${comment.id}`, dirty)}
           {uploadImage}
           people={mentionable}
         />
@@ -176,7 +191,8 @@
 {/snippet}
 
 <section class="mt-8" aria-labelledby="item-comments" data-testid="item-comments">
-  <h2 id="item-comments" class="mb-3 text-2xl font-semibold font-rajdhani uppercase dark:text-white">
+  <!-- the tab above names these to the eye -->
+  <h2 id="item-comments" class="sr-only">
     {$LL.comments()}
     {#if loaded}<span class="text-gray-500 dark:text-gray-400">{count}</span>{/if}
   </h2>
@@ -199,6 +215,7 @@
                   onSubmit={content =>
                     save(commentsPrefix, 'POST', { content, parentId: comment.id }, () => delete replying[comment.id])}
                   onCancel={() => delete replying[comment.id]}
+                  onDirty={dirty => setDirty(`reply:${comment.id}`, dirty)}
                   {uploadImage}
                   people={mentionable}
                 />
@@ -218,6 +235,7 @@
           submitLabel={$LL.postComment()}
           onSubmit={content => save(commentsPrefix, 'POST', { content }, () => (composing = false))}
           onCancel={() => (composing = false)}
+          onDirty={dirty => setDirty('new', dirty)}
           {uploadImage}
           people={mentionable}
         />

@@ -1459,6 +1459,15 @@ const ru: Translation = {
   importFromWorkItems: 'Импорт из рабочих элементов',
   importSelectedWorkItems: 'Импортировать выбранные ({count:number})',
   selectProject: 'Выберите проект',
+  workItemDetails: 'Рабочий элемент',
+  workItemOpenFullPage: 'Открыть на всю страницу',
+  workItemDiscard: 'Отменить изменения',
+  workItemDiscardConfirm: 'Отменить несохранённые изменения?',
+  workItemAddDescription: 'Добавить описание',
+  workItemEditDescription: 'Изменить описание',
+  workItemEditTitle: 'Изменить название',
+  workItemCreatedAt: 'Создано: {time:string}',
+  workItemUpdatedAt: 'Обновлено: {time:string}',
 };
 
 export default ru;

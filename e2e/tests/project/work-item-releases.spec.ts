@@ -52,7 +52,7 @@ test.describe("Project releases", { tag: ["@project"] }, () => {
     await items.dialog.getByLabel("Title").fill("Checkout");
     await items.dialog.getByTestId("item-save").click();
     await items.dialog.waitFor({ state: "detached" });
-    await items.open("Checkout");
+    await items.openPage("Checkout");
     const subItems = page.getByTestId("sub-items");
     const quickAdd = subItems.getByRole("textbox", { name: "New child item title" });
     await quickAdd.fill("Card form");
@@ -60,9 +60,7 @@ test.describe("Project releases", { tag: ["@project"] }, () => {
     await expect(subItems.getByTestId("item-row")).toHaveCount(1);
 
     // putting the parent in offers to bring what is under it
-    await page.getByTestId("item-edit").click();
-    await items.dialog.getByLabel("Release").selectOption({ label: "Version 1" });
-    await items.dialog.getByTestId("item-save").click();
+    await page.getByRole("combobox", { name: "Release" }).selectOption({ label: "Version 1" });
     await page.getByTestId("children-include").click();
     await expect(subItems.getByTestId("item-release")).toHaveText("Version 1");
 

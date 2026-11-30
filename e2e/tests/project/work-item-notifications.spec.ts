@@ -39,7 +39,7 @@ test.describe("Project work item notifications", { tag: ["@project"] }, () => {
     await items.dialog.getByLabel("Title").fill("Sign in page");
     await items.dialog.getByTestId("item-save").click();
     await items.dialog.waitFor({ state: "detached" });
-    await items.open("Sign in page");
+    await items.openPage("Sign in page");
     // the creator watches it
     await expect(page.getByTestId("item-watch")).toHaveText("Stop watching");
 
@@ -84,7 +84,9 @@ test.describe("Project work item notifications", { tag: ["@project"] }, () => {
     await page.goto(`/projects/${projectId}/board`);
     await page.getByRole("combobox", { name: "Status of NOT-1" }).selectOption({ label: "Done" });
     await expect(page.getByTestId("board-column-done").getByTestId("board-card")).toBeVisible();
-    await other.reload();
+    // the item is still open over the page it was opened from
+    await expect(other.getByTestId("item-modal")).toBeVisible();
+    await other.goto("/dashboard");
     await other.getByTestId("user-notifications").click();
     await expect(other.getByRole("dialog", { name: "Notifications" })).not.toContainText(
       "changed the status",
