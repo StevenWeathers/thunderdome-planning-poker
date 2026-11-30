@@ -1,0 +1,53 @@
+export type ItemLookupKind = 'types' | 'statuses' | 'priorities';
+
+/** an item type, status or priority */
+export type ItemLookup = {
+  id: string;
+  name: string;
+  key: string;
+  description: string;
+  color: string;
+  sortOrder: number;
+  isFinal: boolean;
+  /** a type's level: 0 epic, 1 standard, 2 sub-task */
+  hierarchyLevel: number;
+  isGlobal: boolean;
+  inherited: boolean;
+  /** hidden entries are not offered for new use */
+  hidden: boolean;
+  hiddenByParent: boolean;
+};
+
+export type ItemLookups = Record<ItemLookupKind, ItemLookup[]>;
+
+export type ItemAssignee = {
+  id: string;
+  name: string;
+  avatar: string;
+  gravatarHash: string;
+  pictureUrl: string;
+};
+
+export type WorkItem = {
+  id: string;
+  projectId: string;
+  parentId: string | null;
+  parentKey: string;
+  itemKey: string;
+  title: string;
+  description: string;
+  typeId: string;
+  statusId: string;
+  priorityId: string | null;
+  storyPoints: string;
+  rank: string;
+  /** YYYY-MM-DD, empty when not set */
+  startDate: string;
+  endDate: string;
+  createdBy: string | null;
+  externalReferenceId: string;
+  externalReferenceLink: string;
+  assignees: ItemAssignee[];
+  createdAt: string;
+  updatedAt: string;
+};

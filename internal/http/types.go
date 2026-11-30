@@ -147,6 +147,7 @@ type Service struct {
 	ProjectDataSvc             ProjectDataSvc
 	HealthCheckDataSvc         HealthCheckDataSvc
 	NotificationDataSvc        NotificationDataSvc
+	WorkItemDataSvc            WorkItemDataSvc
 }
 
 // standardJsonResponse structure used for all restful APIs response body
@@ -708,6 +709,15 @@ type EmailService interface {
 	SendNewEmailVerification(userName string, newEmail string, token string) error
 	SendNewTicketToAdmins(adminUser thunderdome.User, ticketID string) error
 	SendHealthCheckInvite(userName string, userEmail string, teamName string, healthCheckName string, deadline time.Time, teamID string, healthCheckID string) error
+}
+
+// WorkItemDataSvc represents the interface for work items and the values they pick from
+type WorkItemDataSvc interface {
+	GetItemLookups(ctx context.Context, scope thunderdome.ItemScope) (*thunderdome.ItemLookups, error)
+	CreateItemLookup(ctx context.Context, scope thunderdome.ItemScope, kind thunderdome.ItemLookupKind, entry *thunderdome.ItemLookup) error
+	UpdateItemLookup(ctx context.Context, scope thunderdome.ItemScope, kind thunderdome.ItemLookupKind, entry *thunderdome.ItemLookup) error
+	DeleteItemLookup(ctx context.Context, scope thunderdome.ItemScope, kind thunderdome.ItemLookupKind, id string) error
+	SetItemLookupHidden(ctx context.Context, scope thunderdome.ItemScope, kind thunderdome.ItemLookupKind, id string, hidden bool) error
 }
 
 // ProjectDataSvc represents the interface for project data operations

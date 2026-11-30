@@ -405,6 +405,35 @@ definitions:
     - deadline
     - name
     type: object
+  http.itemLookupHiddenRequestBody:
+    properties:
+      hidden:
+        type: boolean
+    required:
+    - hidden
+    type: object
+  http.itemLookupRequestBody:
+    properties:
+      color:
+        description: Color is one of the item colors, or empty for none
+        type: string
+      description:
+        maxLength: 500
+        type: string
+      isFinal:
+        description: IsFinal marks a status that completes or closes items
+        type: boolean
+      name:
+        type: string
+      sortOrder:
+        description: SortOrder is a status's position or a priority's level, lower
+          comes first
+        maximum: 100000
+        minimum: 0
+        type: integer
+    required:
+    - name
+    type: object
   http.jiraInstanceRequestBody:
     properties:
       access_token:
@@ -1626,6 +1655,58 @@ definitions:
         type: integer
       stable:
         type: integer
+    type: object
+  thunderdome.ItemLookup:
+    properties:
+      color:
+        type: string
+      description:
+        type: string
+      hidden:
+        description: Hidden entries are not offered for new use
+        type: boolean
+      hiddenByParent:
+        description: HiddenByParent entries can't be shown again by the scope listed
+        type: boolean
+      hierarchyLevel:
+        description: 'HierarchyLevel is a type''s level: 0 epic, 1 standard, 2 sub-task'
+        type: integer
+      id:
+        type: string
+      inherited:
+        description: Inherited entries belong to a parent of the scope listed, or
+          are global
+        type: boolean
+      isFinal:
+        description: IsFinal marks the statuses that complete or close an item
+        type: boolean
+      isGlobal:
+        type: boolean
+      key:
+        description: Key identifies the entry within its owner, global entries are
+          translated by it
+        type: string
+      name:
+        type: string
+      sortOrder:
+        description: SortOrder is a status's position or a priority's level, lower
+          comes first
+        type: integer
+    type: object
+  thunderdome.ItemLookups:
+    properties:
+      priorities:
+        items:
+          $ref: '#/definitions/thunderdome.ItemLookup'
+        type: array
+      statuses:
+        items:
+          $ref: '#/definitions/thunderdome.ItemLookup'
+        type: array
+      types:
+        items:
+          $ref: '#/definitions/thunderdome.ItemLookup'
+        type: array
     type: object
   thunderdome.JiraInstance:
     properties:
@@ -6430,6 +6511,277 @@ paths:
       summary: Delete Department User Invite
       tags:
       - organization
+  /organizations/{orgId}/departments/{departmentId}/item-lookups:
+    get:
+      description: get the item types, statuses and priorities available to a department,
+        including hidden ones
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemLookups'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Department Item Lookups
+      tags:
+      - workItem
+  /organizations/{orgId}/departments/{departmentId}/item-lookups/{kind}:
+    post:
+      description: creates a custom item type, status or priority
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      - description: which list
+        enum:
+        - types
+        - statuses
+        - priorities
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the new entry
+        in: body
+        name: entry
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemLookupRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemLookup'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Department Item Lookup
+      tags:
+      - workItem
+  /organizations/{orgId}/departments/{departmentId}/item-lookups/{kind}/{lookupId}:
+    delete:
+      description: deletes a custom item type, status or priority that no work item
+        uses
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      - description: which list
+        enum:
+        - types
+        - statuses
+        - priorities
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the entry ID
+        in: path
+        name: lookupId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Department Item Lookup
+      tags:
+      - workItem
+    put:
+      description: updates a custom item type, status or priority
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      - description: which list
+        enum:
+        - types
+        - statuses
+        - priorities
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the entry ID
+        in: path
+        name: lookupId
+        required: true
+        type: string
+      - description: the entry
+        in: body
+        name: entry
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemLookupRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemLookup'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Department Item Lookup
+      tags:
+      - workItem
+  /organizations/{orgId}/departments/{departmentId}/item-lookups/{kind}/{lookupId}/hidden:
+    put:
+      description: stops or resumes offering an entry in the department and its teams
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      - description: which list
+        enum:
+        - types
+        - statuses
+        - priorities
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the entry ID
+        in: path
+        name: lookupId
+        required: true
+        type: string
+      - description: whether to hide it
+        in: body
+        name: hidden
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemLookupHiddenRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Hide Department Item Lookup
+      tags:
+      - workItem
   /organizations/{orgId}/departments/{departmentId}/projects:
     get:
       description: get list of projects for a department
@@ -6979,6 +7331,252 @@ paths:
       summary: Update Team Color Legend Template
       tags:
       - colorLegendTemplate
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/item-lookups:
+    get:
+      description: get the item types, statuses and priorities available to a team,
+        including hidden ones
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemLookups'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Item Lookups
+      tags:
+      - workItem
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/item-lookups/{kind}:
+    post:
+      description: creates a custom item type, status or priority
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: which list
+        enum:
+        - types
+        - statuses
+        - priorities
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the new entry
+        in: body
+        name: entry
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemLookupRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemLookup'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Team Item Lookup
+      tags:
+      - workItem
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/item-lookups/{kind}/{lookupId}:
+    delete:
+      description: deletes a custom item type, status or priority that no work item
+        uses
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: which list
+        enum:
+        - types
+        - statuses
+        - priorities
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the entry ID
+        in: path
+        name: lookupId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Team Item Lookup
+      tags:
+      - workItem
+    put:
+      description: updates a custom item type, status or priority
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: which list
+        enum:
+        - types
+        - statuses
+        - priorities
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the entry ID
+        in: path
+        name: lookupId
+        required: true
+        type: string
+      - description: the entry
+        in: body
+        name: entry
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemLookupRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemLookup'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Team Item Lookup
+      tags:
+      - workItem
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/item-lookups/{kind}/{lookupId}/hidden:
+    put:
+      description: stops or resumes offering an entry in the team's projects
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: which list
+        enum:
+        - types
+        - statuses
+        - priorities
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the entry ID
+        in: path
+        name: lookupId
+        required: true
+        type: string
+      - description: whether to hide it
+        in: body
+        name: hidden
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemLookupHiddenRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Hide Team Item Lookup
+      tags:
+      - workItem
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/persona-templates:
     get:
       description: get list of persona templates for a team
@@ -8126,6 +8724,253 @@ paths:
       summary: Delete Org User Invite
       tags:
       - organization
+  /organizations/{orgId}/item-lookups:
+    get:
+      description: get the item types, statuses and priorities available to an organization,
+        including hidden ones
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemLookups'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Item Lookups
+      tags:
+      - workItem
+  /organizations/{orgId}/item-lookups/{kind}:
+    post:
+      description: creates a custom item type, status or priority
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: which list
+        enum:
+        - types
+        - statuses
+        - priorities
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the new entry
+        in: body
+        name: entry
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemLookupRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemLookup'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Organization Item Lookup
+      tags:
+      - workItem
+  /organizations/{orgId}/item-lookups/{kind}/{lookupId}:
+    delete:
+      description: deletes a custom item type, status or priority that no work item
+        uses
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: which list
+        enum:
+        - types
+        - statuses
+        - priorities
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the entry ID
+        in: path
+        name: lookupId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Organization Item Lookup
+      tags:
+      - workItem
+    put:
+      description: updates a custom item type, status or priority
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: which list
+        enum:
+        - types
+        - statuses
+        - priorities
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the entry ID
+        in: path
+        name: lookupId
+        required: true
+        type: string
+      - description: the entry
+        in: body
+        name: entry
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemLookupRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemLookup'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Organization Item Lookup
+      tags:
+      - workItem
+  /organizations/{orgId}/item-lookups/{kind}/{lookupId}/hidden:
+    put:
+      description: stops or resumes offering an entry in the organization and everything
+        under it
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: which list
+        enum:
+        - types
+        - statuses
+        - priorities
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the entry ID
+        in: path
+        name: lookupId
+        required: true
+        type: string
+      - description: whether to hide it
+        in: body
+        name: hidden
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemLookupHiddenRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Hide Organization Item Lookup
+      tags:
+      - workItem
   /organizations/{orgId}/metrics:
     get:
       description: Get metrics for a specific organization such as user count, team
@@ -9270,6 +10115,252 @@ paths:
       summary: Update Team Color Legend Template
       tags:
       - colorLegendTemplate
+  /organizations/{orgId}/teams/{teamId}/item-lookups:
+    get:
+      description: get the item types, statuses and priorities available to a team,
+        including hidden ones
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemLookups'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Item Lookups
+      tags:
+      - workItem
+  /organizations/{orgId}/teams/{teamId}/item-lookups/{kind}:
+    post:
+      description: creates a custom item type, status or priority
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: which list
+        enum:
+        - types
+        - statuses
+        - priorities
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the new entry
+        in: body
+        name: entry
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemLookupRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemLookup'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Team Item Lookup
+      tags:
+      - workItem
+  /organizations/{orgId}/teams/{teamId}/item-lookups/{kind}/{lookupId}:
+    delete:
+      description: deletes a custom item type, status or priority that no work item
+        uses
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: which list
+        enum:
+        - types
+        - statuses
+        - priorities
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the entry ID
+        in: path
+        name: lookupId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Team Item Lookup
+      tags:
+      - workItem
+    put:
+      description: updates a custom item type, status or priority
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: which list
+        enum:
+        - types
+        - statuses
+        - priorities
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the entry ID
+        in: path
+        name: lookupId
+        required: true
+        type: string
+      - description: the entry
+        in: body
+        name: entry
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemLookupRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemLookup'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Team Item Lookup
+      tags:
+      - workItem
+  /organizations/{orgId}/teams/{teamId}/item-lookups/{kind}/{lookupId}/hidden:
+    put:
+      description: stops or resumes offering an entry in the team's projects
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: which list
+        enum:
+        - types
+        - statuses
+        - priorities
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the entry ID
+        in: path
+        name: lookupId
+        required: true
+        type: string
+      - description: whether to hide it
+        in: body
+        name: hidden
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemLookupHiddenRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Hide Team Item Lookup
+      tags:
+      - workItem
   /organizations/{orgId}/teams/{teamId}/persona-templates:
     get:
       description: get list of persona templates for a team
@@ -13906,6 +14997,252 @@ paths:
       summary: Deletes Team User Invite
       tags:
       - team
+  /teams/{teamId}/item-lookups:
+    get:
+      description: get the item types, statuses and priorities available to a team,
+        including hidden ones
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemLookups'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Item Lookups
+      tags:
+      - workItem
+  /teams/{teamId}/item-lookups/{kind}:
+    post:
+      description: creates a custom item type, status or priority
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: which list
+        enum:
+        - types
+        - statuses
+        - priorities
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the new entry
+        in: body
+        name: entry
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemLookupRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemLookup'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Team Item Lookup
+      tags:
+      - workItem
+  /teams/{teamId}/item-lookups/{kind}/{lookupId}:
+    delete:
+      description: deletes a custom item type, status or priority that no work item
+        uses
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: which list
+        enum:
+        - types
+        - statuses
+        - priorities
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the entry ID
+        in: path
+        name: lookupId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Team Item Lookup
+      tags:
+      - workItem
+    put:
+      description: updates a custom item type, status or priority
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: which list
+        enum:
+        - types
+        - statuses
+        - priorities
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the entry ID
+        in: path
+        name: lookupId
+        required: true
+        type: string
+      - description: the entry
+        in: body
+        name: entry
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemLookupRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemLookup'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Team Item Lookup
+      tags:
+      - workItem
+  /teams/{teamId}/item-lookups/{kind}/{lookupId}/hidden:
+    put:
+      description: stops or resumes offering an entry in the team's projects
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: which list
+        enum:
+        - types
+        - statuses
+        - priorities
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the entry ID
+        in: path
+        name: lookupId
+        required: true
+        type: string
+      - description: whether to hide it
+        in: body
+        name: hidden
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemLookupHiddenRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Hide Team Item Lookup
+      tags:
+      - workItem
   /teams/{teamId}/persona-templates:
     get:
       description: get list of persona templates for a team

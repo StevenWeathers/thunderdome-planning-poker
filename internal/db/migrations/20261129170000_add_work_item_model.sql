@@ -12,6 +12,13 @@ ALTER TABLE thunderdome.project_item
 
 CREATE INDEX idx_project_item_parent_id ON thunderdome.project_item(parent_id);
 
+-- deleting a department or organization removes its custom types and statuses before the cascade reaches the items
+-- using them, so those references are checked at commit
+ALTER TABLE thunderdome.project_item
+    ALTER CONSTRAINT project_item_type_id_fkey DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE thunderdome.project_item
+    ALTER CONSTRAINT project_item_status_id_fkey DEFERRABLE INITIALLY DEFERRED;
+
 CREATE TABLE thunderdome.project_item_assignee (
     item_id UUID NOT NULL REFERENCES thunderdome.project_item(id) ON DELETE CASCADE,
     user_id UUID NOT NULL REFERENCES thunderdome.users(id) ON DELETE CASCADE,
@@ -110,6 +117,9 @@ ALTER TABLE thunderdome.item_type
 
 DROP TABLE thunderdome.project_item_assignee;
 DROP INDEX thunderdome.idx_project_item_parent_id;
+
+ALTER TABLE thunderdome.project_item ALTER CONSTRAINT project_item_type_id_fkey NOT DEFERRABLE;
+ALTER TABLE thunderdome.project_item ALTER CONSTRAINT project_item_status_id_fkey NOT DEFERRABLE;
 
 ALTER TABLE thunderdome.project_item
     DROP CONSTRAINT project_item_project_id_rank_key,

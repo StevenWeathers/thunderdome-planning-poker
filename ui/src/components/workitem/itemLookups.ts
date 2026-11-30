@@ -1,0 +1,100 @@
+import type { TranslationFunctions } from '../../i18n/i18n-types';
+import type { ItemLookup, ItemLookupKind } from '../../types/workitem';
+
+export const ITEM_LOOKUP_NAME_MAX_LENGTH = 50;
+
+// written out in full so Tailwind keeps the classes
+export const itemColorClasses: Record<string, string> = {
+  red: 'bg-red-500',
+  orange: 'bg-orange-500',
+  amber: 'bg-amber-500',
+  yellow: 'bg-yellow-400',
+  lime: 'bg-lime-500',
+  green: 'bg-green-500',
+  emerald: 'bg-emerald-500',
+  teal: 'bg-teal-500',
+  cyan: 'bg-cyan-500',
+  sky: 'bg-sky-500',
+  blue: 'bg-blue-500',
+  indigo: 'bg-indigo-500',
+  violet: 'bg-violet-500',
+  purple: 'bg-purple-500',
+  fuchsia: 'bg-fuchsia-500',
+  pink: 'bg-pink-500',
+  rose: 'bg-rose-500',
+};
+
+export const itemColors = Object.keys(itemColorClasses);
+
+export function itemColorName(color: string, LL: TranslationFunctions): string {
+  const names: Record<string, () => string> = {
+    red: LL.colorRed,
+    orange: LL.colorOrange,
+    amber: LL.colorAmber,
+    yellow: LL.colorYellow,
+    lime: LL.colorLime,
+    green: LL.colorGreen,
+    emerald: LL.colorEmerald,
+    teal: LL.colorTeal,
+    cyan: LL.colorCyan,
+    sky: LL.colorSky,
+    blue: LL.colorBlue,
+    indigo: LL.colorIndigo,
+    violet: LL.colorViolet,
+    purple: LL.colorPurple,
+    fuchsia: LL.colorFuchsia,
+    pink: LL.colorPink,
+    rose: LL.colorRose,
+  };
+
+  return names[color]?.() ?? color;
+}
+
+/** global entries are translated, custom ones keep the name they were given */
+export function itemLookupName(entry: ItemLookup, kind: ItemLookupKind, LL: TranslationFunctions): string {
+  if (!entry.isGlobal) {
+    return entry.name;
+  }
+
+  const names: Record<ItemLookupKind, Record<string, () => string>> = {
+    types: {
+      epic: LL.workItemTypeEpic,
+      story: LL.workItemTypeStory,
+      spike: LL.workItemTypeSpike,
+      bug: LL.workItemTypeBug,
+      task: LL.workItemTypeTask,
+      'sub-task': LL.workItemTypeSubTask,
+    },
+    statuses: {
+      'not-started': LL.workItemStatusNotStarted,
+      backlog: LL.workItemStatusBacklog,
+      'to-do': LL.workItemStatusToDo,
+      'in-progress': LL.workItemStatusInProgress,
+      'in-review': LL.workItemStatusInReview,
+      blocked: LL.workItemStatusBlocked,
+      done: LL.workItemStatusDone,
+      completed: LL.workItemStatusCompleted,
+      canceled: LL.workItemStatusCanceled,
+      'wont-do': LL.workItemStatusWontDo,
+      duplicate: LL.workItemStatusDuplicate,
+    },
+    priorities: {
+      lowest: LL.workItemPriorityLowest,
+      low: LL.workItemPriorityLow,
+      medium: LL.workItemPriorityMedium,
+      high: LL.workItemPriorityHigh,
+      highest: LL.workItemPriorityHighest,
+      urgent: LL.workItemPriorityUrgent,
+      blocker: LL.workItemPriorityBlocker,
+    },
+  };
+
+  return names[kind][entry.key]?.() ?? entry.name;
+}
+
+/** the code of the error an xfetch rejection carries */
+export async function apiErrorCode(error: any): Promise<string> {
+  const body = await error?.[1]?.json?.().catch(() => null);
+
+  return body?.error ?? '';
+}

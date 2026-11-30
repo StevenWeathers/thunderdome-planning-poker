@@ -699,6 +699,32 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			router.Handle("DELETE "+path+"/{projectId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectDelete())))))
 		}
 
+		// Work item types, statuses and priorities
+		orgPath := prefix + "/api/organizations/{orgId}"
+		deptPath := orgPath + "/departments/{departmentId}"
+		router.Handle("GET "+orgPath+"/item-lookups", a.userOnly(a.subscribedOrgOnly(a.orgUserOnly(a.handleGetOrganizationItemLookups()))))
+		router.Handle("POST "+orgPath+"/item-lookups/{kind}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationItemLookupCreate()))))
+		router.Handle("PUT "+orgPath+"/item-lookups/{kind}/{lookupId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationItemLookupUpdate()))))
+		router.Handle("DELETE "+orgPath+"/item-lookups/{kind}/{lookupId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationItemLookupDelete()))))
+		router.Handle("PUT "+orgPath+"/item-lookups/{kind}/{lookupId}/hidden", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationItemLookupHidden()))))
+		router.Handle("GET "+deptPath+"/item-lookups", a.userOnly(a.subscribedOrgOnly(a.departmentUserOnly(a.handleGetDepartmentItemLookups()))))
+		router.Handle("POST "+deptPath+"/item-lookups/{kind}", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleDepartmentItemLookupCreate()))))
+		router.Handle("PUT "+deptPath+"/item-lookups/{kind}/{lookupId}", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleDepartmentItemLookupUpdate()))))
+		router.Handle("DELETE "+deptPath+"/item-lookups/{kind}/{lookupId}", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleDepartmentItemLookupDelete()))))
+		router.Handle("PUT "+deptPath+"/item-lookups/{kind}/{lookupId}/hidden", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleDepartmentItemLookupHidden()))))
+		for teamPath, subscribed := range map[string]func(http.HandlerFunc) http.HandlerFunc{
+			"/api/teams/{teamId}":                                                  a.subscribedTeamOnly,
+			"/api/organizations/{orgId}/teams/{teamId}":                            a.subscribedOrgOnly,
+			"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}": a.subscribedOrgOnly,
+		} {
+			path := prefix + teamPath
+			router.Handle("GET "+path+"/item-lookups", a.userOnly(subscribed(a.teamUserOnly(a.handleGetTeamItemLookups()))))
+			router.Handle("POST "+path+"/item-lookups/{kind}", a.userOnly(subscribed(a.teamUserOnly(a.teamAdminOnly(a.handleTeamItemLookupCreate())))))
+			router.Handle("PUT "+path+"/item-lookups/{kind}/{lookupId}", a.userOnly(subscribed(a.teamUserOnly(a.teamAdminOnly(a.handleTeamItemLookupUpdate())))))
+			router.Handle("DELETE "+path+"/item-lookups/{kind}/{lookupId}", a.userOnly(subscribed(a.teamUserOnly(a.teamAdminOnly(a.handleTeamItemLookupDelete())))))
+			router.Handle("PUT "+path+"/item-lookups/{kind}/{lookupId}/hidden", a.userOnly(subscribed(a.teamUserOnly(a.teamAdminOnly(a.handleTeamItemLookupHidden())))))
+		}
+
 		// Project operations
 		projectUser := func(h http.HandlerFunc) http.HandlerFunc {
 			return a.userOnly(a.subscribedProjectOnly(a.projectUserOnly(h)))
