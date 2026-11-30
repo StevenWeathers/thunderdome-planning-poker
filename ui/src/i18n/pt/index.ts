@@ -1215,6 +1215,7 @@ const pt: Translation = {
   workItemImageQuota: 'O espaço de imagens deste projeto está cheio.',
   workItemImageError: 'Não foi possível enviar a imagem.',
   workItemTooLarge: 'O item é grande demais para salvar. Encurte a descrição.',
+  workItemImageDimensions: 'A imagem tem pixels demais. Redimensione-a.',
 };
 
 export default pt;

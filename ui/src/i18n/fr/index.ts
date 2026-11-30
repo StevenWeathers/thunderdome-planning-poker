@@ -1220,6 +1220,7 @@ const fr: Translation = {
   workItemImageQuota: 'L’espace d’images de ce projet est plein.',
   workItemImageError: "Impossible d'envoyer l’image.",
   workItemTooLarge: 'L’élément est trop volumineux. Raccourcissez la description.',
+  workItemImageDimensions: 'L’image contient trop de pixels. Réduisez-la.',
 };
 
 export default fr;

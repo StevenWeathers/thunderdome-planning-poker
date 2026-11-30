@@ -1209,6 +1209,7 @@ const en: BaseTranslation = {
   workItemImageQuota: "This project's image storage is full.",
   workItemImageError: "Couldn't upload the image.",
   workItemTooLarge: 'The item is too large to save. Shorten the description.',
+  workItemImageDimensions: 'The image has too many pixels. Resize it and try again.',
 };
 
 export default en;

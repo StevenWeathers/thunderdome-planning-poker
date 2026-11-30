@@ -1211,6 +1211,7 @@ const ru: Translation = {
   workItemImageQuota: 'Место для изображений этого проекта закончилось.',
   workItemImageError: 'Не удалось загрузить изображение.',
   workItemTooLarge: 'Элемент слишком большой для сохранения. Сократите описание.',
+  workItemImageDimensions: 'В изображении слишком много пикселей. Уменьшите его.',
 };
 
 export default ru;

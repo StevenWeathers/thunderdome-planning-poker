@@ -13287,7 +13287,7 @@
         },
         "/projects/{projectId}/images": {
             "post": {
-                "description": "stores a PNG, JPEG, GIF or WebP image of at most 5 MB, sent as the request body",
+                "description": "stores a PNG, JPEG, GIF or WebP image sent as the request body, of at most 5 MB, 20000 pixels a side\nand 256 MB once decoded",
                 "consumes": [
                     "image/png",
                     "image/jpeg",

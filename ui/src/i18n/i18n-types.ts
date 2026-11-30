@@ -4843,6 +4843,10 @@ type RootTranslation = {
 	 * T​h​e​ ​i​t​e​m​ ​i​s​ ​t​o​o​ ​l​a​r​g​e​ ​t​o​ ​s​a​v​e​.​ ​S​h​o​r​t​e​n​ ​t​h​e​ ​d​e​s​c​r​i​p​t​i​o​n​.
 	 */
 	workItemTooLarge: string
+	/**
+	 * T​h​e​ ​i​m​a​g​e​ ​h​a​s​ ​t​o​o​ ​m​a​n​y​ ​p​i​x​e​l​s​.​ ​R​e​s​i​z​e​ ​i​t​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.
+	 */
+	workItemImageDimensions: string
 }
 
 export type TranslationFunctions = {
@@ -9596,6 +9600,10 @@ export type TranslationFunctions = {
 	 * The item is too large to save. Shorten the description.
 	 */
 	workItemTooLarge: () => LocalizedString
+	/**
+	 * The image has too many pixels. Resize it and try again.
+	 */
+	workItemImageDimensions: () => LocalizedString
 }
 
 export type Formatters = {}

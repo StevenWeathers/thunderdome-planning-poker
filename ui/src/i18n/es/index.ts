@@ -1211,6 +1211,7 @@ const es: Translation = {
   workItemImageQuota: 'El espacio para imágenes de este proyecto está lleno.',
   workItemImageError: 'No se pudo subir la imagen.',
   workItemTooLarge: 'El elemento es demasiado grande. Acorta la descripción.',
+  workItemImageDimensions: 'La imagen tiene demasiados píxeles. Redúcela.',
 };
 
 export default es;

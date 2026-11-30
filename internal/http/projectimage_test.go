@@ -3,6 +3,8 @@ package http
 import (
 	"bytes"
 	"context"
+	"encoding/binary"
+	"hash/crc32"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -31,7 +33,11 @@ func (s *imageStub) GetImage(context.Context, string, string) (*thunderdome.Proj
 	return &thunderdome.ProjectImage{ContentType: "image/png", Data: []byte("pixels")}, s.err
 }
 
-var pngHeader = []byte("\x89PNG\r\n\x1a\n")
+// the header of a 1 by 1 pixel PNG, enough for the checks, which don't decode
+var pngHeader = []byte("\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89")
+
+// the same header declaring 65535 by 65535 pixels
+var pngBomb = []byte("\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\xff\xff\x00\x00\xff\xff\x08\x06\x00\x00\x00")
 
 // imageHandler serves the whole router, so the global body limit applies as it does in production
 func imageHandler(member bool, stub *imageStub) http.Handler {
@@ -47,6 +53,10 @@ func imageHandler(member bool, stub *imageStub) http.Handler {
 		ProjectDataSvc:    routeProjectStub{member: member},
 		WorkItemDataSvc:   stub,
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
+}
+
+func pngBombWithChecksum() []byte {
+	return binary.BigEndian.AppendUint32(bytes.Clone(pngBomb), crc32.ChecksumIEEE(pngBomb[12:]))
 }
 
 func TestProjectImageUpload(t *testing.T) {
@@ -68,6 +78,7 @@ func TestProjectImageUpload(t *testing.T) {
 		{"not declared as an image", "text/plain", pngHeader, true, nil, http.StatusBadRequest},
 		{"a form post", "multipart/form-data; boundary=x", pngHeader, true, nil, http.StatusBadRequest},
 		{"not really an image", "image/png", []byte("<html><script>"), true, nil, http.StatusBadRequest},
+		{"a decompression bomb", "image/png", pngBombWithChecksum(), true, nil, http.StatusBadRequest},
 		{"svg", "image/svg+xml", []byte(`<svg xmlns="http://www.w3.org/2000/svg"/>`), true, nil, http.StatusBadRequest},
 		{"project full", "image/png", pngHeader, true, thunderdome.ErrImageQuotaReached, http.StatusConflict},
 	}
@@ -83,6 +94,9 @@ func TestProjectImageUpload(t *testing.T) {
 			imageHandler(tt.member, stub).ServeHTTP(rec, req)
 
 			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			if tt.name == "a decompression bomb" {
+				assert.Contains(t, rec.Body.String(), thunderdome.ErrImageDimensions.Error())
+			}
 			if tt.status == http.StatusOK {
 				assert.Equal(t, "image/png", stub.saved.ContentType)
 				assert.Len(t, stub.saved.Data, len(tt.body))

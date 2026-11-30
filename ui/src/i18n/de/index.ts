@@ -1220,6 +1220,7 @@ const de: Translation = {
   workItemImageQuota: 'Der Speicherplatz für Bilder dieses Projekts ist voll.',
   workItemImageError: 'Das Bild konnte nicht hochgeladen werden.',
   workItemTooLarge: 'Das Element ist zu groß zum Speichern. Kürze die Beschreibung.',
+  workItemImageDimensions: 'Das Bild hat zu viele Pixel. Verkleinere es.',
 };
 
 export default de;

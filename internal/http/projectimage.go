@@ -34,7 +34,8 @@ func isImageUpload(r *http.Request, prefix string) bool {
 // handleProjectImageUpload stores an image for use in the project's rich text
 //
 //	@Summary		Upload Project Image
-//	@Description	stores a PNG, JPEG, GIF or WebP image of at most 5 MB, sent as the request body
+//	@Description	stores a PNG, JPEG, GIF or WebP image sent as the request body, of at most 5 MB, 20000 pixels a side
+//	@Description	and 256 MB once decoded
 //	@Tags			workItem
 //	@Accept			png,jpeg,gif
 //	@Produce		json
@@ -74,10 +75,10 @@ func (s *Service) handleProjectImageUpload() http.HandlerFunc {
 			return
 		}
 
-		// the bytes decide the type, not what the request claims
-		image := thunderdome.ProjectImage{ContentType: http.DetectContentType(data), Data: data}
-		if !thunderdome.IsProjectImageType(image.ContentType) {
-			s.workItemFailure(w, r, "upload image", thunderdome.ErrImageInvalid)
+		// the bytes decide the type, not what the request claims, and the dimensions are checked without decoding
+		image, err := thunderdome.NewProjectImage(data)
+		if err != nil {
+			s.workItemFailure(w, r, "upload image", err)
 			return
 		}
 

@@ -60,6 +60,7 @@
   const imageErrors: Record<string, () => string> = {
     IMAGE_TOO_LARGE: () => $LL.workItemImageTooLarge(),
     IMAGE_INVALID: () => $LL.workItemImageInvalid(),
+    IMAGE_DIMENSIONS_TOO_LARGE: () => $LL.workItemImageDimensions(),
     IMAGE_QUOTA_REACHED: () => $LL.workItemImageQuota(),
   };
 
