@@ -105,7 +105,7 @@ test.describe("Project sprints", { tag: ["@project"] }, () => {
     await page.goto(backlogPage);
     await expect(active).toContainText("5 of 8 points");
     await page.getByTestId("sprint-complete").click();
-    await expect(page.getByText("1 items aren't done.")).toBeVisible();
+    await expect(page.getByText("1 item isn't done.")).toBeVisible();
     await page.getByTestId("sprint-complete-confirm").click();
 
     await expect(page.getByRole("list", { name: "Sprint 2" }).getByTestId("plan-row")).toHaveText([

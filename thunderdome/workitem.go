@@ -247,7 +247,7 @@ type ItemFilter struct {
 	ParentID   string
 	// Label matches ignoring case
 	Label string
-	// Search matches the title and key, ignoring case
+	// Search matches items holding all its words in their key, title, description or comments, ignoring case
 	Search string
 	// Archived lists the archived items instead of the active ones
 	Archived bool

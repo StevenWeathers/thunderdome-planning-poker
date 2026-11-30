@@ -26239,6 +26239,86 @@ const docTemplate = `{
                 ]
             }
         },
+        "/users/{userId}/item-search": {
+            "get": {
+                "description": "search the key, title, description and comments of the work items in every project the user can open,\nfor items holding all the words, best matches first",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Search User Work Items",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the words to search for",
+                        "name": "q",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Max number of results to return, at most 100",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Starting point to return rows from",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ItemSearchResult"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/users/{userId}/jira-instances": {
             "get": {
                 "description": "get list of Jira instances associated to user",
@@ -27759,6 +27839,91 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/users/{userId}/work-items": {
+            "get": {
+                "description": "get the active work items assigned to, reported by or watched by a user, across the projects they can\nopen",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Get User Work Items",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "assigned (default), reported or watching",
+                        "name": "view",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "include done items",
+                        "name": "done",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Max number of results to return, at most 100",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Starting point to return rows from",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.FoundItem"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -30927,6 +31092,48 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.FoundItem": {
+            "type": "object",
+            "properties": {
+                "archived": {
+                    "type": "boolean"
+                },
+                "endDate": {
+                    "description": "EndDate is YYYY-MM-DD, empty when not set",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "itemKey": {
+                    "type": "string"
+                },
+                "priority": {
+                    "$ref": "#/definitions/thunderdome.LookupSummary"
+                },
+                "projectId": {
+                    "type": "string"
+                },
+                "projectName": {
+                    "type": "string"
+                },
+                "sprintName": {
+                    "type": "string"
+                },
+                "status": {
+                    "$ref": "#/definitions/thunderdome.LinkedItemStatus"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "type": {
+                    "$ref": "#/definitions/thunderdome.LookupSummary"
+                },
+                "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.HealthCheck": {
             "type": "object",
             "properties": {
@@ -31431,6 +31638,56 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.ItemSearchResult": {
+            "type": "object",
+            "properties": {
+                "archived": {
+                    "type": "boolean"
+                },
+                "endDate": {
+                    "description": "EndDate is YYYY-MM-DD, empty when not set",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "itemKey": {
+                    "type": "string"
+                },
+                "matchedIn": {
+                    "description": "MatchedIn is title, description or comment",
+                    "type": "string"
+                },
+                "priority": {
+                    "$ref": "#/definitions/thunderdome.LookupSummary"
+                },
+                "projectId": {
+                    "type": "string"
+                },
+                "projectName": {
+                    "type": "string"
+                },
+                "snippet": {
+                    "description": "Snippet is the text around the match when it isn't in the title or key",
+                    "type": "string"
+                },
+                "sprintName": {
+                    "type": "string"
+                },
+                "status": {
+                    "$ref": "#/definitions/thunderdome.LinkedItemStatus"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "type": {
+                    "$ref": "#/definitions/thunderdome.LookupSummary"
+                },
+                "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.JiraInstance": {
             "type": "object",
             "properties": {
@@ -31496,6 +31753,23 @@ const docTemplate = `{
                 "category": {
                     "type": "string"
                 },
+                "color": {
+                    "type": "string"
+                },
+                "isGlobal": {
+                    "type": "boolean"
+                },
+                "key": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.LookupSummary": {
+            "type": "object",
+            "properties": {
                 "color": {
                     "type": "string"
                 },

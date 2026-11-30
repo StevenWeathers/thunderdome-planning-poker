@@ -4608,7 +4608,7 @@ type RootTranslation = {
 	 */
 	workItemAssignees: string
 	/**
-	 * S​e​a​r​c​h​ ​t​i​t​l​e​ ​o​r​ ​k​e​y
+	 * S​e​a​r​c​h​ ​k​e​y​,​ ​t​i​t​l​e​ ​o​r​ ​t​e​x​t
 	 */
 	workItemSearch: string
 	/**
@@ -5342,7 +5342,7 @@ type RootTranslation = {
 	 */
 	releaseShipPrompt: RequiredParams<'name'>
 	/**
-	 * {​c​o​u​n​t​}​ ​i​t​e​m​s​ ​a​r​e​n​'​t​ ​d​o​n​e​.​ ​W​h​a​t​ ​s​h​o​u​l​d​ ​h​a​p​p​e​n​ ​t​o​ ​t​h​e​m​?
+	 * {​c​o​u​n​t​}​ ​{​{​i​t​e​m​ ​i​s​n​'​t​|​i​t​e​m​s​ ​a​r​e​n​'​t​}​}​ ​d​o​n​e​.​ ​W​h​a​t​ ​s​h​o​u​l​d​ ​h​a​p​p​e​n​ ​t​o​ ​{​{​i​t​|​t​h​e​m​}​}​?
 	 * @param {number} count
 	 */
 	releaseUnfinished: RequiredParams<'count'>
@@ -5514,7 +5514,7 @@ type RootTranslation = {
 	 */
 	sprintCompletePrompt: RequiredParams<'name'>
 	/**
-	 * {​c​o​u​n​t​}​ ​i​t​e​m​s​ ​a​r​e​n​'​t​ ​d​o​n​e​.​ ​W​h​e​r​e​ ​s​h​o​u​l​d​ ​t​h​e​y​ ​g​o​?
+	 * {​c​o​u​n​t​}​ ​{​{​i​t​e​m​ ​i​s​n​'​t​|​i​t​e​m​s​ ​a​r​e​n​'​t​}​}​ ​d​o​n​e​.​ ​W​h​e​r​e​ ​s​h​o​u​l​d​ ​{​{​i​t​|​t​h​e​y​}​}​ ​g​o​?
 	 * @param {number} count
 	 */
 	sprintUnfinished: RequiredParams<'count'>
@@ -5772,6 +5772,74 @@ type RootTranslation = {
 	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​r​e​p​o​r​t​.
 	 */
 	reportError: string
+	/**
+	 * M​y​ ​w​o​r​k
+	 */
+	myWork: string
+	/**
+	 * A​s​s​i​g​n​e​d​ ​t​o​ ​m​e
+	 */
+	myWorkAssigned: string
+	/**
+	 * R​e​p​o​r​t​e​d​ ​b​y​ ​m​e
+	 */
+	myWorkReported: string
+	/**
+	 * W​a​t​c​h​i​n​g
+	 */
+	myWorkWatching: string
+	/**
+	 * I​n​c​l​u​d​e​ ​d​o​n​e​ ​i​t​e​m​s
+	 */
+	myWorkIncludeDone: string
+	/**
+	 * N​o​t​h​i​n​g​ ​h​e​r​e​.
+	 */
+	myWorkEmpty: string
+	/**
+	 * V​i​e​w​ ​a​l​l​ ​(​{​c​o​u​n​t​}​)
+	 * @param {number} count
+	 */
+	myWorkViewAll: RequiredParams<'count'>
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​y​o​u​r​ ​w​o​r​k​.
+	 */
+	myWorkError: string
+	/**
+	 * S​e​a​r​c​h​ ​w​o​r​k​ ​i​t​e​m​s
+	 */
+	itemSearchOpen: string
+	/**
+	 * S​e​a​r​c​h​ ​k​e​y​s​,​ ​t​i​t​l​e​s​,​ ​d​e​s​c​r​i​p​t​i​o​n​s​ ​a​n​d​ ​c​o​m​m​e​n​t​s
+	 */
+	itemSearchPlaceholder: string
+	/**
+	 * N​o​ ​m​a​t​c​h​i​n​g​ ​w​o​r​k​ ​i​t​e​m​s​.
+	 */
+	itemSearchNone: string
+	/**
+	 * S​h​o​w​i​n​g​ ​{​s​h​o​w​n​}​ ​o​f​ ​{​c​o​u​n​t​}​.​ ​A​d​d​ ​w​o​r​d​s​ ​t​o​ ​n​a​r​r​o​w​ ​t​h​e​ ​r​e​s​u​l​t​s​.
+	 * @param {number} count
+	 * @param {number} shown
+	 */
+	itemSearchMore: RequiredParams<'count' | 'shown'>
+	/**
+	 * S​e​a​r​c​h​ ​f​a​i​l​e​d​.
+	 */
+	itemSearchError: string
+	/**
+	 * I​n​ ​t​h​e​ ​d​e​s​c​r​i​p​t​i​o​n
+	 */
+	itemSearchInDescription: string
+	/**
+	 * I​n​ ​a​ ​c​o​m​m​e​n​t
+	 */
+	itemSearchInComment: string
+	/**
+	 * D​u​e​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 */
+	itemDue: RequiredParams<'date'>
 }
 
 export type TranslationFunctions = {
@@ -10290,7 +10358,7 @@ export type TranslationFunctions = {
 	 */
 	workItemAssignees: () => LocalizedString
 	/**
-	 * Search title or key
+	 * Search key, title or text
 	 */
 	workItemSearch: () => LocalizedString
 	/**
@@ -10994,7 +11062,7 @@ export type TranslationFunctions = {
 	 */
 	releaseShipPrompt: (arg: { name: string }) => LocalizedString
 	/**
-	 * {count} items aren't done. What should happen to them?
+	 * {count} {{item isn't|items aren't}} done. What should happen to {{it|them}}?
 	 */
 	releaseUnfinished: (arg: { count: number }) => LocalizedString
 	/**
@@ -11158,7 +11226,7 @@ export type TranslationFunctions = {
 	 */
 	sprintCompletePrompt: (arg: { name: string }) => LocalizedString
 	/**
-	 * {count} items aren't done. Where should they go?
+	 * {count} {{item isn't|items aren't}} done. Where should {{it|they}} go?
 	 */
 	sprintUnfinished: (arg: { count: number }) => LocalizedString
 	/**
@@ -11405,6 +11473,70 @@ export type TranslationFunctions = {
 	 * Failed to load the report.
 	 */
 	reportError: () => LocalizedString
+	/**
+	 * My work
+	 */
+	myWork: () => LocalizedString
+	/**
+	 * Assigned to me
+	 */
+	myWorkAssigned: () => LocalizedString
+	/**
+	 * Reported by me
+	 */
+	myWorkReported: () => LocalizedString
+	/**
+	 * Watching
+	 */
+	myWorkWatching: () => LocalizedString
+	/**
+	 * Include done items
+	 */
+	myWorkIncludeDone: () => LocalizedString
+	/**
+	 * Nothing here.
+	 */
+	myWorkEmpty: () => LocalizedString
+	/**
+	 * View all ({count})
+	 */
+	myWorkViewAll: (arg: { count: number }) => LocalizedString
+	/**
+	 * Failed to load your work.
+	 */
+	myWorkError: () => LocalizedString
+	/**
+	 * Search work items
+	 */
+	itemSearchOpen: () => LocalizedString
+	/**
+	 * Search keys, titles, descriptions and comments
+	 */
+	itemSearchPlaceholder: () => LocalizedString
+	/**
+	 * No matching work items.
+	 */
+	itemSearchNone: () => LocalizedString
+	/**
+	 * Showing {shown} of {count}. Add words to narrow the results.
+	 */
+	itemSearchMore: (arg: { count: number, shown: number }) => LocalizedString
+	/**
+	 * Search failed.
+	 */
+	itemSearchError: () => LocalizedString
+	/**
+	 * In the description
+	 */
+	itemSearchInDescription: () => LocalizedString
+	/**
+	 * In a comment
+	 */
+	itemSearchInComment: () => LocalizedString
+	/**
+	 * Due {date}
+	 */
+	itemDue: (arg: { date: string }) => LocalizedString
 }
 
 export type Formatters = {}

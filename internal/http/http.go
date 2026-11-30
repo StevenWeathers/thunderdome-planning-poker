@@ -761,6 +761,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/items/{itemId}/links", projectUser(a.handleProjectItemLinkCreate()))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}/links/{linkId}", projectUser(a.handleProjectItemLinkDelete()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/link-candidates", projectUser(a.handleGetProjectItemLinkCandidates()))
+		router.Handle("GET "+prefix+"/api/users/{userId}/work-items", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleGetUserWorkItems()))))
+		router.Handle("GET "+prefix+"/api/users/{userId}/item-search", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleSearchUserWorkItems()))))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/releases", projectUser(a.handleGetProjectReleases()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/releases", projectAdmin(a.handleProjectReleaseCreate()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/releases/{releaseId}", projectUser(a.handleGetProjectRelease()))

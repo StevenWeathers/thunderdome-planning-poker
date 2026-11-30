@@ -121,6 +121,32 @@ export type ItemProgress = {
   unestimated: number;
 };
 
+type LookupSummary = { name: string; key: string; isGlobal: boolean; color: string };
+
+/** a work item listed from across projects */
+export type FoundItem = {
+  id: string;
+  projectId: string;
+  projectName: string;
+  itemKey: string;
+  title: string;
+  type: LookupSummary;
+  status: LookupSummary & { category: ItemCategory };
+  priority: LookupSummary | null;
+  sprintName: string;
+  /** YYYY-MM-DD, empty when not set */
+  endDate: string;
+  archived: boolean;
+};
+
+export type ItemSearchResult = FoundItem & {
+  matchedIn: 'title' | 'description' | 'comment';
+  /** the text around a match outside the key and title */
+  snippet: string;
+};
+
+export type WorkView = 'assigned' | 'reported' | 'watching';
+
 export type WorkItem = {
   id: string;
   projectId: string;

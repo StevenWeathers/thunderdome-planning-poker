@@ -7,6 +7,7 @@
   import type { Team } from '../types/team';
   import PokerGame from './poker/PokerGame.svelte';
   import MyProjects from '../components/project/MyProjects.svelte';
+  import MyWork from '../components/work/MyWork.svelte';
   import type { PokerGame as PokerGameType } from '../types/poker';
   import type { Retro, RetroAction } from '../types/retro';
   import type { Storyboard } from '../types/storyboard';
@@ -853,6 +854,7 @@
         {/if}
 
         {#if AppConfig.FeatureProject && validateUserIsRegistered($user) && !selectedTeam}
+          <MyWork {xfetch} {notifications} />
           <MyProjects {xfetch} {notifications} />
         {/if}
 

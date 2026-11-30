@@ -1,0 +1,77 @@
+import { render } from 'vitest-browser-svelte';
+import { page, userEvent } from 'vitest/browser';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import ItemSearch from './ItemSearch.svelte';
+import { user } from '../../stores';
+
+const result = (id: string, matchedIn: string, snippet = '') => ({
+  id,
+  projectId: 'p1',
+  projectName: 'Web checkout',
+  itemKey: `APP-${id}`,
+  title: `Item ${id}`,
+  type: { name: 'story', key: 'story', isGlobal: true, color: '' },
+  status: { name: 'to_do', key: 'to-do', isGlobal: true, color: '', category: 'todo' },
+  priority: null,
+  sprintName: '',
+  endDate: '',
+  archived: false,
+  matchedIn,
+  snippet,
+});
+
+function setup({
+  results = [result('1', 'title'), result('2', 'comment', '…the zebra herd')],
+  count = results.length,
+} = {}) {
+  const xfetch = vi.fn((_: string) =>
+    Promise.resolve({ json: () => Promise.resolve({ data: results, meta: { count } }) } as Response),
+  );
+  const notifications = { success: vi.fn(), danger: vi.fn() } as any;
+  const router = { route: vi.fn() };
+  const toggleClose = vi.fn();
+  render(ItemSearch, { xfetch, notifications, router, toggleClose });
+  const input = page.getByRole('combobox', { name: 'Search work items' });
+
+  return { xfetch, router, toggleClose, input };
+}
+
+describe('ItemSearch', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+  });
+
+  it('searches as typed, saying why each was found', async () => {
+    const { xfetch, input } = setup({ count: 45 });
+
+    await userEvent.fill(input, 'zebra');
+
+    await expect.element(page.getByRole('link', { name: 'APP-1 Item 1' })).toBeVisible();
+    await expect.element(page.getByText('In a comment:')).toBeVisible();
+    await expect.element(page.getByText('…the zebra herd')).toBeVisible();
+    await expect.element(page.getByText('Showing 2 of 45. Add words to narrow the results.')).toBeVisible();
+    expect(xfetch).toHaveBeenCalledWith('/api/users/u1/item-search?q=zebra&limit=20');
+  });
+
+  it('opens the highlighted result from the keyboard', async () => {
+    const { router, toggleClose, input } = setup();
+    await userEvent.fill(input, 'zebra');
+    await expect.element(page.getByRole('link', { name: 'APP-2 Item 2' })).toBeVisible();
+
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+
+    expect(router.route).toHaveBeenCalledWith('/projects/p1/items/2');
+    expect(toggleClose).toHaveBeenCalled();
+  });
+
+  it('says when nothing matches, and asks nothing for blank text', async () => {
+    const { xfetch, input } = setup({ results: [] });
+
+    await userEvent.fill(input, '   ');
+    await new Promise(resolve => setTimeout(resolve, 300));
+    expect(xfetch).not.toHaveBeenCalled();
+
+    await userEvent.fill(input, 'giraffe');
+    await expect.element(page.getByText('No matching work items.')).toBeVisible();
+  });
+});

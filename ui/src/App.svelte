@@ -407,6 +407,9 @@
     router.on(`${appRoutes.organization}/:organizationId/projects`, params => {
       showPage(() => import('./pages/organization/OrganizationProjects.svelte'), params, 'organization-projects');
     });
+    router.on(appRoutes.myWork, () => {
+      showPage(() => import('./pages/MyWork.svelte'), {}, 'my-work');
+    });
     router.on(`${appRoutes.projects}`, () => {
       showPage(() => import('./pages/project/Projects.svelte'), {}, 'projects');
     });

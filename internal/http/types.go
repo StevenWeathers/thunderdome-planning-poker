@@ -764,6 +764,9 @@ type WorkItemDataSvc interface {
 	ListVelocity(ctx context.Context, projectID string) ([]*thunderdome.SprintVelocity, error)
 	ListCycleTimes(ctx context.Context, projectID string, days int, typeID string) ([]*thunderdome.CycleTimeItem, error)
 
+	ListWork(ctx context.Context, viewer thunderdome.ItemViewer, view string, includeDone bool, limit int, offset int) ([]*thunderdome.FoundItem, int, error)
+	SearchItems(ctx context.Context, viewer thunderdome.ItemViewer, search string, limit int, offset int) ([]*thunderdome.ItemSearchResult, int, error)
+
 	IsItemWatched(ctx context.Context, projectID string, itemID string, userID string) (bool, error)
 	SetItemWatch(ctx context.Context, projectID string, itemID string, userID string, watching bool) error
 

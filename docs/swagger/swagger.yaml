@@ -1814,6 +1814,34 @@ definitions:
           type: string
         type: array
     type: object
+  thunderdome.FoundItem:
+    properties:
+      archived:
+        type: boolean
+      endDate:
+        description: EndDate is YYYY-MM-DD, empty when not set
+        type: string
+      id:
+        type: string
+      itemKey:
+        type: string
+      priority:
+        $ref: '#/definitions/thunderdome.LookupSummary'
+      projectId:
+        type: string
+      projectName:
+        type: string
+      sprintName:
+        type: string
+      status:
+        $ref: '#/definitions/thunderdome.LinkedItemStatus'
+      title:
+        type: string
+      type:
+        $ref: '#/definitions/thunderdome.LookupSummary'
+      updatedAt:
+        type: string
+    type: object
   thunderdome.HealthCheck:
     properties:
       areas:
@@ -2155,6 +2183,41 @@ definitions:
       relation:
         type: string
     type: object
+  thunderdome.ItemSearchResult:
+    properties:
+      archived:
+        type: boolean
+      endDate:
+        description: EndDate is YYYY-MM-DD, empty when not set
+        type: string
+      id:
+        type: string
+      itemKey:
+        type: string
+      matchedIn:
+        description: MatchedIn is title, description or comment
+        type: string
+      priority:
+        $ref: '#/definitions/thunderdome.LookupSummary'
+      projectId:
+        type: string
+      projectName:
+        type: string
+      snippet:
+        description: Snippet is the text around the match when it isn't in the title
+          or key
+        type: string
+      sprintName:
+        type: string
+      status:
+        $ref: '#/definitions/thunderdome.LinkedItemStatus'
+      title:
+        type: string
+      type:
+        $ref: '#/definitions/thunderdome.LookupSummary'
+      updatedAt:
+        type: string
+    type: object
   thunderdome.JiraInstance:
     properties:
       access_token:
@@ -2198,6 +2261,17 @@ definitions:
     properties:
       category:
         type: string
+      color:
+        type: string
+      isGlobal:
+        type: boolean
+      key:
+        type: string
+      name:
+        type: string
+    type: object
+  thunderdome.LookupSummary:
+    properties:
       color:
         type: string
       isGlobal:
@@ -20008,6 +20082,57 @@ paths:
       summary: Get Pending User Invites
       tags:
       - user
+  /users/{userId}/item-search:
+    get:
+      description: |-
+        search the key, title, description and comments of the work items in every project the user can open,
+        for items holding all the words, best matches first
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the words to search for
+        in: query
+        name: q
+        required: true
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ItemSearchResult'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search User Work Items
+      tags:
+      - workItem
   /users/{userId}/jira-instances:
     get:
       description: get list of Jira instances associated to user
@@ -20946,6 +21071,60 @@ paths:
       summary: Get User Teams Non Org
       tags:
       - team
+  /users/{userId}/work-items:
+    get:
+      description: |-
+        get the active work items assigned to, reported by or watched by a user, across the projects they can
+        open
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: assigned (default), reported or watching
+        in: query
+        name: view
+        type: string
+      - description: include done items
+        in: query
+        name: done
+        type: boolean
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.FoundItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get User Work Items
+      tags:
+      - workItem
   /version:
     get:
       description: Gets the version of the running application
