@@ -31849,6 +31849,7 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "access_token": {
+                    "description": "AccessToken is write only: it is for calling Jira, and is always empty in JSON",
                     "type": "string"
                 },
                 "client_mail": {

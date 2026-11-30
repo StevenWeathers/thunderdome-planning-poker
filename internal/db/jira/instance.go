@@ -9,12 +9,12 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// FindInstancesByUserID returns all JiraInstances for a given user ID.
+// FindInstancesByUserID returns all JiraInstances for a given user ID, without their tokens.
 func (s *Service) FindInstancesByUserID(ctx context.Context, userID string) ([]thunderdome.JiraInstance, error) {
 	instances := make([]thunderdome.JiraInstance, 0)
 
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT id, user_id, host, client_mail, access_token, jira_data_center, created_date, updated_date
+		`SELECT id, user_id, host, client_mail, jira_data_center, created_date, updated_date
  				FROM thunderdome.jira_instance WHERE user_id = $1;`,
 		userID,
 	)
@@ -26,14 +26,10 @@ func (s *Service) FindInstancesByUserID(ctx context.Context, userID string) ([]t
 	for rows.Next() {
 		instance := thunderdome.JiraInstance{}
 		if err := rows.Scan(
-			&instance.ID, &instance.UserID, &instance.Host, &instance.ClientMail, &instance.AccessToken, &instance.JiraDataCenter,
+			&instance.ID, &instance.UserID, &instance.Host, &instance.ClientMail, &instance.JiraDataCenter,
 			&instance.CreatedDate, &instance.UpdatedDate,
 		); err != nil {
 			return instances, fmt.Errorf("find jira instance by user id row scan error: %v", err)
-		}
-		instance.AccessToken, err = db.Decrypt(instance.AccessToken, s.AESHashKey)
-		if err != nil {
-			return instances, fmt.Errorf("error decrypting jira_instance %s access_token:  %v", instance.ID, err)
 		}
 		instances = append(instances, instance)
 	}
@@ -41,7 +37,7 @@ func (s *Service) FindInstancesByUserID(ctx context.Context, userID string) ([]t
 	return instances, nil
 }
 
-// GetInstanceByID returns a JiraInstance for a given instance ID.
+// GetInstanceByID returns a JiraInstance for a given instance ID with its token, for calling Jira with.
 func (s *Service) GetInstanceByID(ctx context.Context, instanceID string) (thunderdome.JiraInstance, error) {
 	instance := thunderdome.JiraInstance{}
 
@@ -76,10 +72,10 @@ func (s *Service) CreateInstance(ctx context.Context, userID string, host string
 		`INSERT INTO thunderdome.jira_instance
 				(user_id, host, client_mail, access_token, jira_data_center)
 				VALUES ($1, $2, $3, $4, $5)
-				RETURNING id, user_id, host, client_mail, access_token, jira_data_center, created_date, updated_date;`,
+				RETURNING id, user_id, host, client_mail, jira_data_center, created_date, updated_date;`,
 		userID, host, clientMail, secureToken, jiraDataCenter,
 	).Scan(
-		&instance.ID, &instance.UserID, &instance.Host, &instance.ClientMail, &instance.AccessToken, &instance.JiraDataCenter,
+		&instance.ID, &instance.UserID, &instance.Host, &instance.ClientMail, &instance.JiraDataCenter,
 		&instance.CreatedDate, &instance.UpdatedDate,
 	)
 	if err != nil {
@@ -101,10 +97,10 @@ func (s *Service) UpdateInstance(ctx context.Context, userID string, instanceID 
 		`UPDATE thunderdome.jira_instance
 				SET host = $2, client_mail = $3, access_token = $4
 				WHERE id = $1 AND user_id = $5
-				RETURNING id, user_id, host, client_mail, access_token, created_date, updated_date;`,
+				RETURNING id, user_id, host, client_mail, jira_data_center, created_date, updated_date;`,
 		instanceID, host, clientMail, at, userID,
 	).Scan(
-		&instance.ID, &instance.UserID, &instance.Host, &instance.ClientMail, &instance.AccessToken,
+		&instance.ID, &instance.UserID, &instance.Host, &instance.ClientMail, &instance.JiraDataCenter,
 		&instance.CreatedDate, &instance.UpdatedDate,
 	)
 	if err != nil {
