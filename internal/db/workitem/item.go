@@ -188,7 +188,10 @@ func (s *Service) ListItems(ctx context.Context, projectID string, filter thunde
 		filter.AssigneeID)
 	add("EXISTS (SELECT 1 FROM unnest(i.labels) AS label WHERE lower(label) = lower(?))", filter.Label)
 	// strpos has no wildcards for the search to trip over
-	add("(strpos(lower(i.title), lower(?)) > 0 OR strpos(lower(i.item_key), lower(?)) > 0)", filter.Search)
+	if terms := thunderdome.SearchTerms(filter.Search); len(terms) > 0 {
+		args = append(args, terms)
+		conditions = append(conditions, searchCondition(len(args)))
+	}
 	where := " WHERE " + strings.Join(conditions, " AND ")
 
 	items := make([]*thunderdome.Item, 0)

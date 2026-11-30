@@ -489,6 +489,18 @@ complete sprints. Deleting one is limited to project admins.
   recorded then. Items deleted since are missing from it.
 - Deleting a sprint removes what was kept of it and returns its items to the backlog.
 
+### My Work and Search
+
+Both look across every project you can open, and are for registered users.
+
+- **My work**, in the top navigation, lists the items **Assigned to me**, **Reported by me** or that you're
+  **Watching**. In progress comes first, then by priority. Done items are left out unless you include them, and
+  archived items always are. The dashboard shows a few of your assigned items.
+- Search with the magnifying glass in the top bar, or **Ctrl+K** (**⌘K** on a Mac). It looks through keys, titles,
+  descriptions and comments for items holding all your words, matching parts of words and ignoring case. Matches of the
+  key and title come first, and a snippet shows where else a match was found. Archived items are included and marked.
+- The search box on a project's **Work items** page matches the same text, within that project.
+
 ### Reports
 
 A project's **Reports** page is open to everyone who can open the project. Show points or items with the switch at

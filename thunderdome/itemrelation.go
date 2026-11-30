@@ -24,11 +24,13 @@ var (
 	ErrItemRelationExists = errors.New("ITEM_RELATION_EXISTS")
 )
 
-// ItemViewer is who is asking, which decides how much they see of linked items in other projects
+// ItemViewer is who is looking across projects, which decides what they see of them
 type ItemViewer struct {
 	UserID string
 	// IsAdmin is set for global admins
 	IsAdmin bool
+	// SubscribedOnly leaves out projects without a subscription, where the instance requires one
+	SubscribedOnly bool
 }
 
 // LinkedItemStatus describes the status of an item whose project may use statuses the viewer doesn't have at hand

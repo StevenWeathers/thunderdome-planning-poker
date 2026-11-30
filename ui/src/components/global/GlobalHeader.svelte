@@ -11,6 +11,8 @@
   import LocaleMenu from './LocaleMenu.svelte';
   import NotificationBell from '../notification/NotificationBell.svelte';
   import NotificationModal from '../notification/NotificationModal.svelte';
+  import ItemSearch from '../work/ItemSearch.svelte';
+  import { Search } from '@lucide/svelte';
   import DomeLogo from '../logos/DomeLogo.svelte';
   import DomeLogoLight from '../logos/DomeLogoLight.svelte';
 
@@ -51,6 +53,17 @@
 
   let userNotifications: UserNotification[] = $state([]);
   let showNotifications = $state(false);
+  let showSearch = $state(false);
+  // work items are for registered users, where projects are on
+  const hasWork = $derived(FeatureProject && Boolean($user.id) && validateUserIsRegistered($user));
+
+  // Ctrl+K, or Command+K, searches from anywhere unless something on the page uses it
+  function handleShortcut(event: KeyboardEvent) {
+    if (hasWork && !event.defaultPrevented && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      showSearch = true;
+    }
+  }
   let notificationBell: NotificationBell | undefined = $state();
 
   function updateNotifications(action: NotificationAction, ids: string[]) {
@@ -103,6 +116,8 @@
   }
 </script>
 
+<svelte:window onkeydown={handleShortcut} />
+
 <header
   class="bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 shadow-sm relative z-50"
 >
@@ -143,6 +158,9 @@
           </a>
         {/if}
         {#if FeatureProject && $user.name && $user.rank !== 'GUEST' && $user.rank !== 'PRIVATE'}
+          <a href={appRoutes.myWork} class={currentPage === 'my-work' ? activePageClass : pageClass}>
+            {$LL.myWork()}
+          </a>
           <a
             href={appRoutes.projects}
             class={currentPage === 'projects' ? activePageClass : pageClass}
@@ -201,6 +219,19 @@
 
         {#if $user.id}
           <!-- Authenticated User Controls -->
+          {#if hasWork}
+            <button
+              type="button"
+              class="p-2 text-gray-500 dark:text-gray-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              aria-label={$LL.itemSearchOpen()}
+              aria-keyshortcuts="Control+K Meta+K"
+              title="{$LL.itemSearchOpen()} (Ctrl+K)"
+              data-testid="item-search-open"
+              onclick={() => (showSearch = true)}
+            >
+              <Search class="h-6 w-6" aria-hidden="true" />
+            </button>
+          {/if}
           {#if validateUserIsRegistered($user)}
             {#key $user.id}
               <NotificationBell
@@ -271,6 +302,15 @@
           </a>
         {/if}
         {#if FeatureProject && $user.name && $user.rank !== 'GUEST' && $user.rank !== 'PRIVATE'}
+          <a
+            href={appRoutes.myWork}
+            class="{currentPage === 'my-work'
+              ? mobileActiveClass
+              : mobilePageClass} font-rajdhani uppercase tracking-wide"
+            onclick={() => (showMobileMenu = false)}
+          >
+            {$LL.myWork()}
+          </a>
           <a
             href={appRoutes.projects}
             class="{currentPage === 'projects'
@@ -366,4 +406,8 @@
     onUpdate={updateNotifications}
     closeModal={() => (showNotifications = false)}
   />
+{/if}
+
+{#if showSearch && hasWork}
+  <ItemSearch {xfetch} {router} {notifications} toggleClose={() => (showSearch = false)} />
 {/if}

@@ -139,6 +139,19 @@ func VisibleTo(user string) string {
 	return visibleTo(user)
 }
 
+// Subscribed is the condition that a project, queried as `project`, is covered by an active subscription: its team's,
+// or its organization's, matching subscription.ProjectIsSubscribed
+func Subscribed() string {
+	return `EXISTS (
+		SELECT 1 FROM thunderdome.project p
+		LEFT JOIN thunderdome.team t ON t.id = p.team_id
+		LEFT JOIN thunderdome.organization_department od ON od.id = COALESCE(p.department_id, t.department_id)
+		JOIN thunderdome.subscription sub ON sub.team_id = p.team_id
+			OR sub.organization_id = COALESCE(p.organization_id, t.organization_id, od.organization_id)
+		WHERE p.id = project.id AND sub.active = TRUE AND sub.expires > CURRENT_TIMESTAMP
+	)`
+}
+
 // OpenTo is VisibleTo for searching across all projects: it narrows to those near the user before applying the access
 // rules to each. An empty user is a global admin, who can open them all.
 func OpenTo(user string) string {
