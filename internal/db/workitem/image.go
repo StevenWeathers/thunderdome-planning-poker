@@ -1,0 +1,93 @@
+package workitem
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+
+	"go.uber.org/zap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// pruneImages removes the project's images that no item uses. Uploads are kept for a day, so that one added to an
+// item that hasn't been saved yet survives.
+func pruneImages(ctx context.Context, tx *sql.Tx, projectID string) error {
+	if _, err := tx.ExecContext(ctx,
+		`DELETE FROM thunderdome.project_image img
+		WHERE img.project_id = $1 AND img.created_at < NOW() - INTERVAL '1 day'
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.project_item i
+				WHERE i.project_id = img.project_id AND strpos(i.description, img.id::text) > 0)`,
+		projectID,
+	); err != nil {
+		return fmt.Errorf("prune project images error: %w", err)
+	}
+
+	return nil
+}
+
+// pruneAfterChange tidies up once an item change is saved, failing to must not fail the change
+func (s *Service) pruneAfterChange(ctx context.Context, projectID string) {
+	err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		return pruneImages(ctx, tx, projectID)
+	})
+	if err != nil {
+		s.Logger.Ctx(ctx).Error("prune project images error", zap.Error(err), zap.String("project_id", projectID))
+	}
+}
+
+// CreateImage stores an image in a project, returning its ID. The content type must already be checked.
+func (s *Service) CreateImage(ctx context.Context, projectID string, userID string, image thunderdome.ProjectImage,
+) (string, error) {
+	var id string
+
+	// the project lock keeps simultaneous uploads from passing the total together
+	err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		if err := pruneImages(ctx, tx, projectID); err != nil {
+			return err
+		}
+
+		var total int64
+		if err := tx.QueryRowContext(ctx,
+			`SELECT COALESCE(SUM(size), 0) FROM thunderdome.project_image WHERE project_id = $1`, projectID,
+		).Scan(&total); err != nil {
+			return fmt.Errorf("get project images size error: %w", err)
+		}
+		if total+int64(len(image.Data)) > thunderdome.ProjectImagesMaxTotalBytes {
+			return thunderdome.ErrImageQuotaReached
+		}
+
+		if err := tx.QueryRowContext(ctx,
+			`INSERT INTO thunderdome.project_image (project_id, created_by, content_type, size, data)
+			VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+			projectID, userID, image.ContentType, len(image.Data), image.Data,
+		).Scan(&id); err != nil {
+			return fmt.Errorf("create project image error: %w", err)
+		}
+
+		return nil
+	})
+	if err != nil {
+		return "", err
+	}
+
+	return id, nil
+}
+
+// GetImage gets one of a project's images
+func (s *Service) GetImage(ctx context.Context, projectID string, imageID string) (*thunderdome.ProjectImage, error) {
+	image := &thunderdome.ProjectImage{}
+	err := s.DB.QueryRowContext(ctx,
+		`SELECT content_type, data FROM thunderdome.project_image WHERE project_id = $1 AND id = $2`,
+		projectID, imageID,
+	).Scan(&image.ContentType, &image.Data)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, thunderdome.ErrImageNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("get project image error: %w", err)
+	}
+
+	return image, nil
+}

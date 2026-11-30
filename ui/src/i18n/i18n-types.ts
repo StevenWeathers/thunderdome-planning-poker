@@ -4807,6 +4807,42 @@ type RootTranslation = {
 	 * N​o​ ​h​i​g​h​l​i​g​h​t
 	 */
 	richTextHighlightNone: string
+	/**
+	 * I​n​s​e​r​t​ ​i​m​a​g​e
+	 */
+	richTextInsertImage: string
+	/**
+	 * I​m​a​g​e​ ​d​e​s​c​r​i​p​t​i​o​n
+	 */
+	richTextImageDescription: string
+	/**
+	 * I​m​a​g​e​ ​f​i​l​e
+	 */
+	richTextImageFile: string
+	/**
+	 * U​p​l​o​a​d​i​n​g​ ​i​m​a​g​e​…
+	 */
+	richTextImageUploading: string
+	/**
+	 * I​m​a​g​e​s​ ​c​a​n​'​t​ ​b​e​ ​l​a​r​g​e​r​ ​t​h​a​n​ ​5​ ​M​B​.
+	 */
+	workItemImageTooLarge: string
+	/**
+	 * O​n​l​y​ ​P​N​G​,​ ​J​P​E​G​,​ ​G​I​F​ ​a​n​d​ ​W​e​b​P​ ​i​m​a​g​e​s​ ​c​a​n​ ​b​e​ ​a​d​d​e​d​.
+	 */
+	workItemImageInvalid: string
+	/**
+	 * T​h​i​s​ ​p​r​o​j​e​c​t​'​s​ ​i​m​a​g​e​ ​s​t​o​r​a​g​e​ ​i​s​ ​f​u​l​l​.
+	 */
+	workItemImageQuota: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​u​p​l​o​a​d​ ​t​h​e​ ​i​m​a​g​e​.
+	 */
+	workItemImageError: string
+	/**
+	 * T​h​e​ ​i​t​e​m​ ​i​s​ ​t​o​o​ ​l​a​r​g​e​ ​t​o​ ​s​a​v​e​.​ ​S​h​o​r​t​e​n​ ​t​h​e​ ​d​e​s​c​r​i​p​t​i​o​n​.
+	 */
+	workItemTooLarge: string
 }
 
 export type TranslationFunctions = {
@@ -9524,6 +9560,42 @@ export type TranslationFunctions = {
 	 * No highlight
 	 */
 	richTextHighlightNone: () => LocalizedString
+	/**
+	 * Insert image
+	 */
+	richTextInsertImage: () => LocalizedString
+	/**
+	 * Image description
+	 */
+	richTextImageDescription: () => LocalizedString
+	/**
+	 * Image file
+	 */
+	richTextImageFile: () => LocalizedString
+	/**
+	 * Uploading image…
+	 */
+	richTextImageUploading: () => LocalizedString
+	/**
+	 * Images can't be larger than 5 MB.
+	 */
+	workItemImageTooLarge: () => LocalizedString
+	/**
+	 * Only PNG, JPEG, GIF and WebP images can be added.
+	 */
+	workItemImageInvalid: () => LocalizedString
+	/**
+	 * This project's image storage is full.
+	 */
+	workItemImageQuota: () => LocalizedString
+	/**
+	 * Couldn't upload the image.
+	 */
+	workItemImageError: () => LocalizedString
+	/**
+	 * The item is too large to save. Shorten the description.
+	 */
+	workItemTooLarge: () => LocalizedString
 }
 
 export type Formatters = {}

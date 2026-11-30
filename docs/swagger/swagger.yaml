@@ -729,6 +729,11 @@ definitions:
     - role
     - user_id
     type: object
+  http.projectImageResponse:
+    properties:
+      id:
+        type: string
+    type: object
   http.projectRequestBody:
     properties:
       departmentId:
@@ -11452,6 +11457,95 @@ paths:
       summary: Get Project Estimation Scales
       tags:
       - project
+  /projects/{projectId}/images:
+    post:
+      consumes:
+      - image/png
+      - image/jpeg
+      - image/gif
+      description: stores a PNG, JPEG, GIF or WebP image of at most 5 MB, sent as
+        the request body
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the image file
+        in: body
+        name: image
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.projectImageResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Upload Project Image
+      tags:
+      - workItem
+  /projects/{projectId}/images/{imageId}:
+    get:
+      description: get an image uploaded to the project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the image ID
+        in: path
+        name: imageId
+        required: true
+        type: string
+      produces:
+      - image/png
+      - image/jpeg
+      - image/gif
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Image
+      tags:
+      - workItem
   /projects/{projectId}/invites:
     get:
       description: get the project's pending invites and those that expired in the

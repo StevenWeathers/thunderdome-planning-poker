@@ -5,11 +5,13 @@ import {
   $getSelection,
   $insertNodes,
   $isElementNode,
+  $isParagraphNode,
   $isRangeSelection,
   $isTextNode,
   FORMAT_TEXT_COMMAND,
   REDO_COMMAND,
   UNDO_COMMAND,
+  COMMAND_PRIORITY_LOW,
   configExtension,
   defineExtension,
   type LexicalNode,
@@ -20,8 +22,10 @@ import {
   $createQuoteNode,
   $isHeadingNode,
   $isQuoteNode,
+  DRAG_DROP_PASTE,
   RichTextExtension,
 } from '@lexical/rich-text';
+import { $createImageNode, ImageImportRule, ImageNode } from './imageNode';
 import { HistoryExtension } from '@lexical/history';
 import {
   $isListNode,
@@ -96,6 +100,8 @@ interface Options {
   /** receives the HTML after each change, empty when nothing is written */
   onChange: (html: string) => void;
   onState: (state: RichTextState) => void;
+  /** receives image files pasted or dropped into the editor */
+  onImageFiles?: (files: File[]) => void;
 }
 
 function $importContent(html: string) {
@@ -111,7 +117,10 @@ function $importContent(html: string) {
 function $isEmpty() {
   const root = $getRoot();
 
-  return root.getChildrenSize() <= 1 && root.getTextContent() === '' && root.getFirstChild()?.getType() === 'paragraph';
+  const first = root.getFirstChild();
+
+  // an image has no text, so the paragraph's children are what count
+  return root.getChildrenSize() <= 1 && $isParagraphNode(first) && first.getChildrenSize() === 0;
 }
 
 function $readSelection(): Omit<RichTextState, 'empty'> {
@@ -190,11 +199,12 @@ const KeepColorsRule = defineImportRule({
 });
 
 /** attaches a Lexical editor to the element, returning what the toolbar needs */
-export function createRichTextEditor(root: HTMLElement, { content, onChange, onState }: Options) {
+export function createRichTextEditor(root: HTMLElement, { content, onChange, onState, onImageFiles }: Options) {
   const editor = buildEditorFromExtensions(
     defineExtension({
       name: 'thunderdome/rich-text',
       namespace: 'thunderdome',
+      nodes: () => [ImageNode],
       // underline and strikethrough only show in the editor through classes
       theme: {
         text: {
@@ -214,7 +224,7 @@ export function createRichTextEditor(root: HTMLElement, { content, onChange, onS
         configExtension(TableExtension, { hasCellBackgroundColor: false }),
         configExtension(LinkExtension, { validateUrl: (url: string) => LINK_PATTERN.test(url) }),
         ClipboardDOMImportExtension,
-        configExtension(DOMImportExtension, { rules: [KeepColorsRule] }),
+        configExtension(DOMImportExtension, { rules: [KeepColorsRule, ImageImportRule] }),
       ],
       $initialEditorState: () => $importContent(content),
     }),
@@ -234,6 +244,20 @@ export function createRichTextEditor(root: HTMLElement, { content, onChange, onS
       { editor },
     );
   });
+
+  const unregisterFiles = editor.registerCommand(
+    DRAG_DROP_PASTE,
+    files => {
+      const images = files.filter(file => file.type.startsWith('image/'));
+      if (!onImageFiles || images.length === 0) {
+        return false;
+      }
+      onImageFiles(images);
+
+      return true;
+    },
+    COMMAND_PRIORITY_LOW,
+  );
 
   const blocks = {
     paragraph: () => $createParagraphNode(),
@@ -257,6 +281,15 @@ export function createRichTextEditor(root: HTMLElement, { content, onChange, onS
   };
 
   return {
+    /** places an image at the cursor, or at the end when the editor never had it */
+    insertImage(src: string, alt: string) {
+      editor.update(() => {
+        if (!$getSelection()) {
+          $getRoot().selectEnd();
+        }
+        $insertNodes([$createImageNode(src, alt)]);
+      });
+    },
     insertTable() {
       editor.dispatchCommand(INSERT_TABLE_COMMAND, {
         rows: '3',
@@ -302,6 +335,7 @@ export function createRichTextEditor(root: HTMLElement, { content, onChange, onS
     focus: () => editor.focus(),
     destroy() {
       unregister();
+      unregisterFiles();
       editor.dispose();
     },
   };

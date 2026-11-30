@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { Bold, Italic, Link, List, ListOrdered, Redo2, Strikethrough, Table, Underline, Undo2 } from '@lucide/svelte';
+  import { Bold, ImagePlus, Italic, Link, List, ListOrdered, Redo2, Strikethrough, Table, Underline, Undo2 } from '@lucide/svelte';
   import { HIGHLIGHT_COLORS,
     LINK_PATTERN,
     TEXT_COLORS, createRichTextEditor, type BlockType, type ListType, type RichTextState } from './richTextEditor';
@@ -14,9 +14,13 @@
     label: string;
     id?: string;
     onChange?: (html: string) => void;
+    /** stores an image and returns its address, images can only be added when given */
+    uploadImage?: (file: File) => Promise<string>;
+    /** tells whether uploads are still running, saving before they finish would lose them */
+    onBusy?: (busy: boolean) => void;
   }
 
-  let { content = '', label, id = undefined, onChange = () => {} }: Props = $props();
+  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, onBusy = () => {} }: Props = $props();
 
   let root: HTMLDivElement;
   let editor: ReturnType<typeof createRichTextEditor> | undefined;
@@ -70,6 +74,50 @@
     }
   }
 
+  let showImage = $state(false);
+  let imageAlt = $state('');
+  let uploads = $state(0);
+
+  async function addImages(files: File[], alt = '') {
+    if (!uploadImage) {
+      return;
+    }
+    uploads += files.length;
+    onBusy(true);
+    for (const file of files) {
+      try {
+        // the file name stands in when no description was given
+        editor?.insertImage(await uploadImage(file), alt || file.name.replace(/\.[^.]+$/, ''));
+      } catch {
+        // whoever uploads reports why it failed
+      }
+      uploads -= 1;
+    }
+    onBusy(uploads > 0);
+  }
+
+  function chooseImage(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    const files = [...(input.files ?? [])];
+    input.value = '';
+    if (files.length) {
+      showImage = false;
+      addImages(files, imageAlt.trim());
+      imageAlt = '';
+    }
+  }
+
+  // Enter would submit the form around the editor, and Escape would close its modal
+  function handleImageKey(event: KeyboardEvent) {
+    if (event.key === 'Enter' && (event.target as HTMLInputElement).type !== 'file') {
+      event.preventDefault();
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      showImage = false;
+      editor?.focus();
+    }
+  }
+
   const focusOnMount = (node: HTMLInputElement) => node.focus();
 
   onMount(() => {
@@ -77,6 +125,7 @@
       content: untrack(() => content),
       onChange: html => onChange(html),
       onState: state => (current = state),
+      onImageFiles: uploadImage ? files => addImages(files) : undefined,
     });
 
     return () => editor?.destroy();
@@ -218,6 +267,47 @@
       <Table class="h-4 w-4" aria-hidden="true" />
     </button>
 
+    {#if uploadImage}
+      <button
+        type="button"
+        class={buttonClass}
+        aria-label={$LL.richTextInsertImage()}
+        title={$LL.richTextInsertImage()}
+        aria-expanded={showImage}
+        onclick={() => (showImage = !showImage)}
+      >
+        <ImagePlus class="h-4 w-4" aria-hidden="true" />
+      </button>
+    {/if}
+
+    {#if showImage}
+      <div class="flex w-full flex-wrap items-center gap-2 p-1 text-sm">
+        <input
+          type="text"
+          class="min-w-0 flex-1 rounded border border-gray-300 bg-white px-2 py-1 dark:border-gray-600 dark:bg-gray-900"
+          aria-label={$LL.richTextImageDescription()}
+          placeholder={$LL.richTextImageDescription()}
+          maxlength={200}
+          bind:value={imageAlt}
+          onkeydown={handleImageKey}
+          use:focusOnMount
+        />
+        <input
+          type="file"
+          accept="image/png,image/jpeg,image/gif,image/webp"
+          aria-label={$LL.richTextImageFile()}
+          onchange={chooseImage}
+          onkeydown={handleImageKey}
+        />
+      </div>
+    {/if}
+
+    {#if uploads > 0}
+      <div class="w-full px-2 text-sm text-gray-500 dark:text-gray-400" role="status">
+        {$LL.richTextImageUploading()}
+      </div>
+    {/if}
+
     {#if current.inTable}
       <div class="flex w-full flex-wrap gap-1">
         {#each tableActions as action (action.change)}
@@ -308,6 +398,10 @@
   }
   .rich-text :global(th) {
     background: rgb(107 114 128 / 0.15);
+  }
+  .rich-text :global(img) {
+    max-width: 100%;
+    height: auto;
   }
   .rich-text :global(a) {
     color: #2563eb;

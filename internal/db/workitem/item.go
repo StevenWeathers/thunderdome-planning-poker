@@ -572,13 +572,14 @@ func (s *Service) UpdateItem(ctx context.Context, projectID string, itemID strin
 	if err != nil {
 		return nil, err
 	}
+	s.pruneAfterChange(ctx, projectID)
 
 	return s.GetItem(ctx, projectID, itemID)
 }
 
 // DeleteItem removes an item, its children stay without a parent. Only project admins and the creator may.
 func (s *Service) DeleteItem(ctx context.Context, projectID string, itemID string, userID string, isAdmin bool) error {
-	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+	err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
 		var createdBy sql.NullString
 		err := tx.QueryRowContext(ctx,
 			`SELECT created_by FROM thunderdome.project_item WHERE project_id = $1 AND id = $2`, projectID, itemID,
@@ -601,6 +602,12 @@ func (s *Service) DeleteItem(ctx context.Context, projectID string, itemID strin
 
 		return nil
 	})
+	if err != nil {
+		return err
+	}
+	s.pruneAfterChange(ctx, projectID)
+
+	return nil
 }
 
 // RankItem moves an item directly after afterID, or directly before beforeID when afterID is empty. When both are
