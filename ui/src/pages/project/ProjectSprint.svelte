@@ -1,0 +1,160 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
+  import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
+  import ItemList from '../../components/workitem/ItemList.svelte';
+  import ProgressBar from '../../components/workitem/ProgressBar.svelte';
+  import SprintReport from '../../components/sprint/SprintReport.svelte';
+  import { formatReleaseDate } from '../../components/release/releases';
+  import { emptyLookups, loadProjectItemContext, needsSubscription } from '../../components/workitem/projectItems';
+  import { itemCategories, itemCategoryName } from '../../components/workitem/itemLookups';
+  import { user } from '../../stores';
+  import { validateUserIsRegistered } from '../../validationUtils';
+  import { appRoutes } from '../../config';
+  import LL from '../../i18n/i18n-svelte';
+
+  import type { ApiClient } from '../../types/apiclient';
+  import type { NotificationService } from '../../types/notifications';
+  import type { ProjectMeta } from '../../types/project';
+  import type { Sprint, SprintReportItem } from '../../types/sprint';
+  import type { ItemLookups, WorkItem } from '../../types/workitem';
+
+  interface Props {
+    xfetch: ApiClient;
+    router: any;
+    notifications: NotificationService;
+    projectId: string;
+    sprintId: string;
+  }
+
+  let { xfetch, router, notifications, projectId, sprintId }: Props = $props();
+
+  // the most items the server returns at once
+  const itemLimit = 1000;
+  const projectPrefix = $derived(`/api/projects/${projectId}`);
+
+  let projectName = $state('');
+  let meta = $state<Partial<ProjectMeta>>({});
+  let lookups = $state<ItemLookups>(emptyLookups());
+  let sprint = $state<Sprint | null>(null);
+  // a completed sprint shows what was recorded, an open one the items in it
+  let report = $state<SprintReportItem[]>([]);
+  let items = $state<WorkItem[]>([]);
+  let itemCount = $state(0);
+  let missing = $state(false);
+  let subscriptionRequired = $state(false);
+
+  const categoryOf = (item: WorkItem) =>
+    lookups.statuses.find(status => status.id === item.statusId)?.category || 'todo';
+  const groups = $derived(
+    itemCategories
+      .map(category => ({ category, items: items.filter(item => categoryOf(item) === category) }))
+      .filter(group => group.items.length),
+  );
+
+  async function load(context: { sprints: Sprint[] }) {
+    const data = (path: string) => xfetch(`${projectPrefix}${path}`).then(res => res.json());
+    const found = context.sprints.find(entry => entry.id === sprintId);
+    if (!found) {
+      missing = true;
+      return;
+    }
+    if (found.state === 'completed') {
+      report = (await data(`/sprints/${sprintId}/report`)).data;
+    } else {
+      const result = await data(`/items?sprintId=${sprintId}&limit=${itemLimit}`);
+      items = result.data;
+      itemCount = result.meta.count;
+    }
+    sprint = found;
+  }
+
+  onMount(() => {
+    if (!$user.id || !validateUserIsRegistered($user)) {
+      router.route(appRoutes.login);
+      return;
+    }
+
+    loadProjectItemContext(xfetch, projectPrefix)
+      .then(context => {
+        ({ projectName, meta, lookups } = context);
+        return load(context);
+      })
+      .catch(async error => {
+        if (await needsSubscription(error)) {
+          subscriptionRequired = true;
+          return;
+        }
+        notifications.danger($LL.sprintError());
+      });
+  });
+
+  const stateName = (state: Sprint['state']) =>
+    ({ planned: $LL.sprintPlanned(), active: $LL.sprintActive(), completed: '' })[state];
+  const linkClass = 'text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600';
+</script>
+
+<svelte:head>
+  <title>{sprint?.name ?? $LL.workItemSprint()} | {$LL.appName()}</title>
+</svelte:head>
+
+<ProjectPageLayout activePage="backlog" {projectId} canManage={meta.canManage}>
+  <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8 text-gray-800 dark:text-gray-200">
+    <nav class="mb-4 text-sm">
+      <a class={linkClass} href="{appRoutes.projects}/{projectId}">{projectName}</a>
+      <span class="mx-1" aria-hidden="true">/</span>
+      <a class={linkClass} href="{appRoutes.projects}/{projectId}/backlog">{$LL.backlog()}</a>
+    </nav>
+
+    {#if subscriptionRequired}
+      <FeatureSubscribeBanner salesPitch={$LL.projectSubscriptionRequired()} />
+    {:else if missing}
+      <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$LL.sprintNotFound()}</p>
+    {:else if sprint}
+      <h1 class="mb-2 break-words text-3xl font-semibold font-rajdhani dark:text-white" data-testid="sprint-title">
+        {sprint.name}
+      </h1>
+      <div class="mb-3 flex flex-wrap gap-x-3 text-sm text-gray-600 dark:text-gray-400">
+        <span class="font-semibold">
+          {sprint.completedAt
+            ? $LL.sprintCompletedOn({ date: new Date(sprint.completedAt).toLocaleDateString() })
+            : stateName(sprint.state)}
+        </span>
+        {#if sprint.startDate}
+          <span>{$LL.workItemStartDate()}: {formatReleaseDate(sprint.startDate)}</span>
+        {/if}
+        {#if sprint.endDate}
+          <span>{$LL.workItemEndDate()}: {formatReleaseDate(sprint.endDate)}</span>
+        {/if}
+      </div>
+      {#if sprint.goal}
+        <p class="mb-4 whitespace-pre-wrap break-words">{sprint.goal}</p>
+      {/if}
+      <div class="mb-6"><ProgressBar progress={sprint.progress} /></div>
+
+      {#if sprint.state === 'completed'}
+        <SprintReport items={report} {projectId} />
+      {:else}
+        {#if items.length === 0}
+          <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$LL.sprintNoItems()}</p>
+        {/if}
+        {#if itemCount > items.length}
+          <p class="mb-4 text-amber-700 dark:text-amber-300" role="status">
+            {$LL.backlogTruncated({ count: items.length })}
+          </p>
+        {/if}
+        {#each groups as group (group.category)}
+          <section class="mb-4" aria-labelledby="sprint-{group.category}" data-testid="sprint-items-{group.category}">
+            <h2 id="sprint-{group.category}" class="mb-2 font-rajdhani text-xl font-semibold uppercase dark:text-white">
+              {itemCategoryName(group.category, $LL)}
+              <span class="text-gray-500 dark:text-gray-400">{group.items.length}</span>
+            </h2>
+            <div class="rounded-lg bg-white shadow dark:bg-gray-800">
+              <ItemList items={group.items} {lookups} {projectId} />
+            </div>
+          </section>
+        {/each}
+      {/if}
+    {/if}
+  </div>
+</ProjectPageLayout>

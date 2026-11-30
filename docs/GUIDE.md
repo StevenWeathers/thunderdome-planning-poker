@@ -484,6 +484,9 @@ complete sprints. Deleting one is limited to project admins.
 - **Reopen**, on a completed sprint, makes it the active one again, so it's refused while another is running.
   Unfinished items that moved when it was completed come back, unless they have been moved since or the sprint they
   went to has started. What was recorded at completion is discarded until it is completed again.
+- Choose a sprint's name for its page. It shows the goal, dates and progress, with its items by status. Once
+  completed it shows what was committed at the start and what was completed, added after the start and removed, as
+  recorded then. Items deleted since are missing from it.
 - Deleting a sprint removes what was kept of it and returns its items to the backlog.
 
 ### Releases

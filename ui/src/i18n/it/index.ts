@@ -1399,6 +1399,15 @@ const it: Translation = {
   sprintDaysLeft: '{count:number} giorni rimanenti',
   sprintEndsToday: 'Termina oggi',
   sprintDaysOverdue: '{count:number} giorni di ritardo',
+  sprintCommitted: 'Impegnato',
+  sprintDone: 'Completato',
+  sprintNotDone: 'Non completato',
+  sprintAdded: 'Aggiunto',
+  sprintRemoved: 'Rimosso',
+  sprintItems: '{count:number} {{elemento|elementi}}',
+  sprintPoints: '{count:number} {{punto|punti}}',
+  sprintNoItems: 'Ancora nessun elemento in questo sprint.',
+  sprintNotFound: 'Sprint non trovato.',
 };
 
 export default it;

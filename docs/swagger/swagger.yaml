@@ -2829,6 +2829,31 @@ definitions:
       updatedAt:
         type: string
     type: object
+  thunderdome.SprintReportItem:
+    properties:
+      atEnd:
+        type: boolean
+      atStart:
+        description: AtStart and AtEnd are whether it was in the sprint when it started
+          and when it was completed
+        type: boolean
+      done:
+        description: Done is whether it was finished when the sprint was completed
+        type: boolean
+      endPoints:
+        type: number
+      id:
+        type: string
+      itemKey:
+        description: ItemKey and Title are the item's current ones
+        type: string
+      startPoints:
+        description: StartPoints and EndPoints are the points counted then, nil when
+          it had none to count
+        type: number
+      title:
+        type: string
+    type: object
   thunderdome.Story:
     properties:
       acceptanceCriteria:
@@ -14257,6 +14282,53 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Reopen Project Sprint
+      tags:
+      - sprint
+  /projects/{projectId}/sprints/{sprintId}/report:
+    get:
+      description: |-
+        get which work items were in a completed sprint when it started and when it was completed, with the
+        points counted then
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the sprint ID
+        in: path
+        name: sprintId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SprintReportItem'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Sprint Report
       tags:
       - sprint
   /projects/{projectId}/sprints/{sprintId}/start:

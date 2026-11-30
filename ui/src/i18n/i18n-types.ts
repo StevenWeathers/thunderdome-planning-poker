@@ -5621,6 +5621,44 @@ type RootTranslation = {
 	 * @param {number} count
 	 */
 	sprintDaysOverdue: RequiredParams<'count'>
+	/**
+	 * C​o​m​m​i​t​t​e​d
+	 */
+	sprintCommitted: string
+	/**
+	 * C​o​m​p​l​e​t​e​d
+	 */
+	sprintDone: string
+	/**
+	 * N​o​t​ ​c​o​m​p​l​e​t​e​d
+	 */
+	sprintNotDone: string
+	/**
+	 * A​d​d​e​d
+	 */
+	sprintAdded: string
+	/**
+	 * R​e​m​o​v​e​d
+	 */
+	sprintRemoved: string
+	/**
+	 * {​c​o​u​n​t​}​ ​{​{​i​t​e​m​|​i​t​e​m​s​}​}
+	 * @param {number} count
+	 */
+	sprintItems: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​{​{​p​o​i​n​t​|​p​o​i​n​t​s​}​}
+	 * @param {number} count
+	 */
+	sprintPoints: RequiredParams<'count'>
+	/**
+	 * N​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​i​n​ ​t​h​i​s​ ​s​p​r​i​n​t​ ​y​e​t​.
+	 */
+	sprintNoItems: string
+	/**
+	 * S​p​r​i​n​t​ ​n​o​t​ ​f​o​u​n​d​.
+	 */
+	sprintNotFound: string
 }
 
 export type TranslationFunctions = {
@@ -11110,6 +11148,42 @@ export type TranslationFunctions = {
 	 * {count} days overdue
 	 */
 	sprintDaysOverdue: (arg: { count: number }) => LocalizedString
+	/**
+	 * Committed
+	 */
+	sprintCommitted: () => LocalizedString
+	/**
+	 * Completed
+	 */
+	sprintDone: () => LocalizedString
+	/**
+	 * Not completed
+	 */
+	sprintNotDone: () => LocalizedString
+	/**
+	 * Added
+	 */
+	sprintAdded: () => LocalizedString
+	/**
+	 * Removed
+	 */
+	sprintRemoved: () => LocalizedString
+	/**
+	 * {count} {{item|items}}
+	 */
+	sprintItems: (arg: { count: number }) => LocalizedString
+	/**
+	 * {count} {{point|points}}
+	 */
+	sprintPoints: (arg: { count: number }) => LocalizedString
+	/**
+	 * No work items in this sprint yet.
+	 */
+	sprintNoItems: () => LocalizedString
+	/**
+	 * Sprint not found.
+	 */
+	sprintNotFound: () => LocalizedString
 }
 
 export type Formatters = {}

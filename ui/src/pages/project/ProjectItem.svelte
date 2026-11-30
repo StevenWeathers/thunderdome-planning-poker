@@ -349,7 +349,7 @@
           <dt class={termClass}>{$LL.workItemSprint()}</dt>
           <dd>
             {#if item.sprintId}
-              <a class={linkClass} href="{appRoutes.projects}/{projectId}/backlog">{item.sprintName}</a>
+              <a class={linkClass} href="{appRoutes.projects}/{projectId}/sprints/{item.sprintId}">{item.sprintName}</a>
             {:else}
               {$LL.workItemNone()}
             {/if}

@@ -2,6 +2,7 @@
   import SolidButton from '../global/SolidButton.svelte';
   import ProgressBar from '../workitem/ProgressBar.svelte';
   import { formatReleaseDate } from '../release/releases';
+  import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import type { Sprint } from '../../types/sprint';
 
@@ -32,7 +33,9 @@
 >
   <div class="mb-2 flex flex-wrap items-start justify-between gap-3">
     <div class="min-w-0">
-      <h2 class="break-words font-rajdhani text-2xl font-semibold uppercase dark:text-white">{sprint.name}</h2>
+      <h2 class="break-words font-rajdhani text-2xl font-semibold uppercase dark:text-white">
+        <a class="hover:underline" href="{appRoutes.projects}/{sprint.projectId}/sprints/{sprint.id}">{sprint.name}</a>
+      </h2>
       <div class="flex flex-wrap gap-x-3 text-sm text-gray-600 dark:text-gray-400">
         <span class="font-semibold">{sprint.state === 'active' ? $LL.sprintActive() : $LL.sprintPlanned()}</span>
         {#if sprint.endDate}

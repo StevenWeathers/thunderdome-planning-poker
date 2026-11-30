@@ -211,6 +211,35 @@ func TestWorkItemSprints(t *testing.T) {
 		}, sprint.Progress)
 	})
 
+	t.Run("reports what was committed, completed, added and removed", func(t *testing.T) {
+		report, err := items.ListSprintReport(ctx, f.teamProject, one.ID)
+		require.NoError(t, err)
+		byTitle := make(map[string]*thunderdome.SprintReportItem, len(report))
+		for _, item := range report {
+			byTitle[item.Title] = item
+		}
+		assert.Len(t, byTitle, 7)
+
+		points := func(value float64) *float64 { return &value }
+		want := func(title string, atStart bool, atEnd bool, done bool, start *float64, end *float64) {
+			item := byTitle[title]
+			require.NotNil(t, item, title)
+			assert.Equal(t, []any{atStart, atEnd, done, start, end},
+				[]any{item.AtStart, item.AtEnd, item.Done, item.StartPoints, item.EndPoints}, title)
+		}
+		// the story's points are skipped for its sub-task's
+		want("sub", true, true, true, points(3), points(3))
+		want("story", true, true, false, nil, nil)
+		want("stays", true, true, true, points(5), points(5))
+		want("added", false, true, false, nil, points(2))
+		want("loose", true, false, false, nil, nil)
+
+		_, err = items.ListSprintReport(ctx, f.teamProject, two.ID)
+		assert.ErrorIs(t, err, thunderdome.ErrSprintNotCompleted)
+		_, err = items.ListSprintReport(ctx, f.soloProject, one.ID)
+		assert.ErrorIs(t, err, thunderdome.ErrSprintNotFound)
+	})
+
 	t.Run("a completed sprint's figures don't change", func(t *testing.T) {
 		before := found(one).Progress
 		in := input("stays", "story", "", "50")

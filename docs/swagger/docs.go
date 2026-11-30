@@ -17117,6 +17117,80 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/sprints/{sprintId}/report": {
+            "get": {
+                "description": "get which work items were in a completed sprint when it started and when it was completed, with the\npoints counted then",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sprint"
+                ],
+                "summary": "Get Project Sprint Report",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the sprint ID",
+                        "name": "sprintId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SprintReportItem"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/sprints/{sprintId}/start": {
             "post": {
                 "description": "starts a planned sprint, a project runs one at a time",
@@ -32159,6 +32233,39 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SprintReportItem": {
+            "type": "object",
+            "properties": {
+                "atEnd": {
+                    "type": "boolean"
+                },
+                "atStart": {
+                    "description": "AtStart and AtEnd are whether it was in the sprint when it started and when it was completed",
+                    "type": "boolean"
+                },
+                "done": {
+                    "description": "Done is whether it was finished when the sprint was completed",
+                    "type": "boolean"
+                },
+                "endPoints": {
+                    "type": "number"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "itemKey": {
+                    "description": "ItemKey and Title are the item's current ones",
+                    "type": "string"
+                },
+                "startPoints": {
+                    "description": "StartPoints and EndPoints are the points counted then, nil when it had none to count",
+                    "type": "number"
+                },
+                "title": {
                     "type": "string"
                 }
             }

@@ -119,6 +119,38 @@ func (s *Service) handleGetProjectSprint() http.HandlerFunc {
 	}
 }
 
+// handleGetProjectSprintReport gets what was recorded of a completed sprint
+//
+//	@Summary		Get Project Sprint Report
+//	@Description	get which work items were in a completed sprint when it started and when it was completed, with the
+//	@Description	points counted then
+//	@Tags			sprint
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			sprintId	path		string	true	"the sprint ID"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.SprintReportItem}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/sprints/{sprintId}/report [get]
+func (s *Service) handleGetProjectSprintReport() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "sprintId")
+		if !ok {
+			return
+		}
+
+		items, err := s.WorkItemDataSvc.ListSprintReport(r.Context(), ids[0], ids[1])
+		if err != nil {
+			s.workItemFailure(w, r, "get sprint report", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, items, nil)
+	}
+}
+
 // handleProjectSprintCreate creates a sprint
 //
 //	@Summary		Create Project Sprint

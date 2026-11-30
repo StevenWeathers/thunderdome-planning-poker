@@ -1395,6 +1395,15 @@ const ru: Translation = {
   sprintDaysLeft: 'Осталось дней: {count:number}',
   sprintEndsToday: 'Заканчивается сегодня',
   sprintDaysOverdue: 'Просрочено дней: {count:number}',
+  sprintCommitted: 'Запланировано при старте',
+  sprintDone: 'Выполнено',
+  sprintNotDone: 'Не выполнено',
+  sprintAdded: 'Добавлено',
+  sprintRemoved: 'Убрано',
+  sprintItems: 'Элементов: {count:number}',
+  sprintPoints: 'Очков: {count:number}',
+  sprintNoItems: 'В этом спринте пока нет элементов.',
+  sprintNotFound: 'Спринт не найден.',
 };
 
 export default ru;

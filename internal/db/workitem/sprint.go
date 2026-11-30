@@ -416,6 +416,48 @@ func (s *Service) ReopenSprint(ctx context.Context, projectID string, sprintID s
 	})
 }
 
+// ListSprintReport gets what was recorded of the items of a completed sprint, in their current order. Items deleted
+// since are gone from it.
+func (s *Service) ListSprintReport(ctx context.Context, projectID string, sprintID string,
+) ([]*thunderdome.SprintReportItem, error) {
+	state, err := sprintState(ctx, s.DB, projectID, sprintID)
+	if err != nil {
+		return nil, err
+	}
+	if state != thunderdome.SprintCompleted {
+		return nil, thunderdome.ErrSprintNotCompleted
+	}
+
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT i.id, i.item_key, i.title, r.at_start, r.at_end, COALESCE(r.end_category = $2, FALSE),
+			r.start_points::float8, r.end_points::float8
+		FROM thunderdome.project_sprint_item r
+		JOIN thunderdome.project_item i ON i.id = r.item_id
+		WHERE r.sprint_id = $1
+		ORDER BY i.rank, i.id`,
+		sprintID, thunderdome.ItemCategoryDone,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("list sprint report error: %w", err)
+	}
+	defer rows.Close()
+
+	items := make([]*thunderdome.SprintReportItem, 0)
+	for rows.Next() {
+		item := &thunderdome.SprintReportItem{}
+		if err := rows.Scan(&item.ID, &item.ItemKey, &item.Title, &item.AtStart, &item.AtEnd, &item.Done,
+			&item.StartPoints, &item.EndPoints); err != nil {
+			return nil, fmt.Errorf("scan sprint report error: %w", err)
+		}
+		items = append(items, item)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list sprint report error: %w", err)
+	}
+
+	return items, nil
+}
+
 // SetItemsSprint puts active items into a sprint that isn't completed, or into the backlog when it is empty. With
 // includeChildren the items under each go too, other than any in a sprint of their own. A single item can be ranked
 // at the same time, as when dragged into place.

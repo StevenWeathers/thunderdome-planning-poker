@@ -252,7 +252,9 @@
         >
           <div class="mb-2 flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0">
-              <h2 id="sprint-{sprint.id}" class={headingClass}>{sprint.name}</h2>
+              <h2 id="sprint-{sprint.id}" class={headingClass}>
+                <a class="hover:underline" href="{appRoutes.projects}/{projectId}/sprints/{sprint.id}">{sprint.name}</a>
+              </h2>
               <div class="flex flex-wrap gap-x-3 text-sm text-gray-600 dark:text-gray-400">
                 <span class="font-semibold">
                   {sprint.state === 'active' ? $LL.sprintActive() : $LL.sprintPlanned()}
@@ -335,7 +337,12 @@
             {#each completed as sprint (sprint.id)}
               <li class="rounded-lg bg-white p-4 shadow dark:bg-gray-800">
                 <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <span class="break-words font-semibold">{sprint.name}</span>
+                  <a
+                    class="break-words font-semibold text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
+                    href="{appRoutes.projects}/{projectId}/sprints/{sprint.id}"
+                  >
+                    {sprint.name}
+                  </a>
                   <span class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
                     {$LL.sprintCompletedOn({ date: new Date(sprint.completedAt!).toLocaleDateString() })}
                     <HollowButton color="blue" onClick={() => reopen(sprint)} testid="sprint-reopen">

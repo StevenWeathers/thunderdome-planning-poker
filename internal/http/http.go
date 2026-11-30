@@ -777,6 +777,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/sprints/{sprintId}/start", projectUser(a.handleProjectSprintStart()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/sprints/{sprintId}/complete", projectUser(a.handleProjectSprintComplete()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/sprints/{sprintId}/reopen", projectUser(a.handleProjectSprintReopen()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/sprints/{sprintId}/report", projectUser(a.handleGetProjectSprintReport()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/item-sprint", projectUser(a.handleProjectItemSprint()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/blocked-items", projectUser(a.handleGetProjectBlockedItems()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/watch", projectUser(a.handleGetProjectItemWatch()))

@@ -1393,6 +1393,15 @@ const en: BaseTranslation = {
   sprintDaysLeft: '{count:number} days left',
   sprintEndsToday: 'Ends today',
   sprintDaysOverdue: '{count:number} days overdue',
+  sprintCommitted: 'Committed',
+  sprintDone: 'Completed',
+  sprintNotDone: 'Not completed',
+  sprintAdded: 'Added',
+  sprintRemoved: 'Removed',
+  sprintItems: '{count:number} {{item|items}}',
+  sprintPoints: '{count:number} {{point|points}}',
+  sprintNoItems: 'No work items in this sprint yet.',
+  sprintNotFound: 'Sprint not found.',
 };
 
 export default en;

@@ -114,6 +114,15 @@ test.describe("Project sprints", { tag: ["@project"] }, () => {
     await page.getByText("Completed sprints (1)").click();
     await expect(page.getByTestId("sprints-completed")).toContainText("1 of 2 done");
 
+    // the completed sprint's page reports what happened in it
+    await page.getByRole("link", { name: "Sprint 1" }).click();
+    await expect(page.getByTestId("sprint-title")).toHaveText("Sprint 1");
+    await expect(page.getByTestId("report-committed")).toContainText("2 items");
+    await expect(page.getByTestId("report-completed")).toContainText("1 item");
+    await expect(page.getByTestId("report-completed")).toContainText("5 points");
+    await expect(page.getByTestId("report-list-done")).toContainText("Checkout");
+    await expect(page.getByTestId("report-list-notDone")).toContainText("Search");
+
     // reopening brings back what completing moved on
     await page.goto(backlogPage);
     await page.getByText("Completed sprints (1)").click();

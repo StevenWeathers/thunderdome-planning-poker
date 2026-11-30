@@ -1389,6 +1389,15 @@ const fa: Translation = {
   sprintDaysLeft: '{count:number} روز باقی مانده',
   sprintEndsToday: 'امروز تمام می‌شود',
   sprintDaysOverdue: '{count:number} روز دیرکرد',
+  sprintCommitted: 'تعهد شده',
+  sprintDone: 'تکمیل شده',
+  sprintNotDone: 'تکمیل نشده',
+  sprintAdded: 'اضافه شده',
+  sprintRemoved: 'حذف شده',
+  sprintItems: '{count:number} مورد',
+  sprintPoints: '{count:number} امتیاز',
+  sprintNoItems: 'هنوز موردی در این اسپرینت نیست.',
+  sprintNotFound: 'اسپرینت یافت نشد.',
 };
 
 export default fa;

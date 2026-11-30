@@ -57,6 +57,10 @@ func (s *sprintStub) CompleteSprint(_ context.Context, _ string, _ string, _ str
 	return s.err
 }
 
+func (s *sprintStub) ListSprintReport(context.Context, string, string) ([]*thunderdome.SprintReportItem, error) {
+	return []*thunderdome.SprintReportItem{}, s.err
+}
+
 func (s *sprintStub) ReopenSprint(context.Context, string, string, string) error { return s.err }
 
 func (s *sprintStub) SetItemsSprint(_ context.Context, _ string, _ string, itemIDs []string, sprintID string, _ bool,
@@ -104,6 +108,9 @@ func TestSprintHandlers(t *testing.T) {
 			status: http.StatusNotFound},
 		{name: "reopens", handler: (*Service).handleProjectSprintReopen, status: http.StatusOK},
 		{name: "only a completed sprint reopens", handler: (*Service).handleProjectSprintReopen,
+			err: thunderdome.ErrSprintNotCompleted, status: http.StatusConflict},
+		{name: "reports a completed sprint", handler: (*Service).handleGetProjectSprintReport, status: http.StatusOK},
+		{name: "nothing to report until completed", handler: (*Service).handleGetProjectSprintReport,
 			err: thunderdome.ErrSprintNotCompleted, status: http.StatusConflict},
 		{name: "places an item in a sprint", handler: (*Service).handleProjectItemSprint,
 			body:   `{` + ids + `,"sprintId":"` + scopeLookupID + `","afterId":"` + scopeLookupID + `"}`,
@@ -157,6 +164,7 @@ func TestSprintRoutes(t *testing.T) {
 		{http.MethodPost, sprint + "/start", false},
 		{http.MethodPost, sprint + "/complete", false},
 		{http.MethodPost, sprint + "/reopen", false},
+		{http.MethodGet, sprint + "/report", false},
 		{http.MethodPut, base + "/item-sprint", false},
 		{http.MethodDelete, sprint, true},
 	}
