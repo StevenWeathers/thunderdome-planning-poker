@@ -3,6 +3,8 @@
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
   import ItemBoard, { type ItemMove } from '../../components/workitem/ItemBoard.svelte';
+  import ItemForm from '../../components/workitem/ItemForm.svelte';
+  import SolidButton from '../../components/global/SolidButton.svelte';
   import ItemFilters, { emptyItemFilters, type ItemFilterValues } from '../../components/workitem/ItemFilters.svelte';
   import { emptyLookups, loadProjectItemContext, needsSubscription } from '../../components/workitem/projectItems';
   import { user } from '../../stores';
@@ -37,6 +39,8 @@
   let filters = $state<ItemFilterValues>(emptyItemFilters());
   let ready = $state(false);
   let subscriptionRequired = $state(false);
+  // the status the item being created starts with, null while not creating
+  let createStatus = $state<string | null>(null);
 
   // a slower, older response must not replace a newer one
   let request = 0;
@@ -80,6 +84,11 @@
       });
   }
 
+  function handleCreated() {
+    createStatus = null;
+    getItems();
+  }
+
   onMount(() => {
     if (!$user.id || !validateUserIsRegistered($user)) {
       router.route(appRoutes.login);
@@ -108,10 +117,15 @@
 <ProjectPageLayout activePage="board" {projectId} canManage={meta.canManage}>
   <!-- fills the page so that the board's columns can reach the bottom of it -->
   <div class="flex h-full flex-col px-4 py-4 md:py-6 lg:py-8">
-    <h1 class="mb-4 text-3xl font-semibold font-rajdhani dark:text-white break-words">
-      <a class="hover:underline" href="{appRoutes.projects}/{projectId}">{projectName}</a>
-      <span class="text-gray-500 dark:text-gray-400">{$LL.workItemBoard()}</span>
-    </h1>
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <h1 class="min-w-0 text-3xl font-semibold font-rajdhani dark:text-white break-words">
+        <a class="hover:underline" href="{appRoutes.projects}/{projectId}">{projectName}</a>
+        <span class="text-gray-500 dark:text-gray-400">{$LL.workItemBoard()}</span>
+      </h1>
+      {#if ready}
+        <SolidButton onClick={() => (createStatus = '')} testid="item-create">{$LL.workItemCreate()}</SolidButton>
+      {/if}
+    </div>
 
     {#if subscriptionRequired}
       <FeatureSubscribeBanner salesPitch={$LL.projectSubscriptionRequired()} />
@@ -125,8 +139,21 @@
         </p>
       {/if}
       {#if ready}
-        <ItemBoard {items} {lookups} {projectId} onMove={handleMove} />
+        <ItemBoard {items} {lookups} {projectId} onMove={handleMove} onCreate={statusId => (createStatus = statusId)} />
       {/if}
+    {/if}
+
+    {#if createStatus !== null}
+      <ItemForm
+        initialStatusId={createStatus}
+        {lookups}
+        {users}
+        {projectPrefix}
+        toggleClose={() => (createStatus = null)}
+        handleSaved={handleCreated}
+        {xfetch}
+        {notifications}
+      />
     {/if}
   </div>
 </ProjectPageLayout>

@@ -1220,6 +1220,7 @@ const pt: Translation = {
   workItemBoardNoStatus: 'Nenhum status é oferecido aqui.',
   workItemBoardStatusOf: 'Status de {key:string}',
   workItemBoardTruncated: 'Mostrando os primeiros {count:number} itens. Filtre para ver outros.',
+  workItemCreateIn: 'Criar item em {column:string}',
 };
 
 export default pt;

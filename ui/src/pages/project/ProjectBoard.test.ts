@@ -53,6 +53,9 @@ function setup({ count = items.length, failMove = false } = {}) {
         ? Promise.reject([new Error(), { status: 400 }])
         : Promise.resolve({ json: () => Promise.resolve({}) } as Response);
     }
+    if (config?.method === 'POST') {
+      return Promise.resolve({ json: () => Promise.resolve({ data: items[0] }) } as Response);
+    }
     const responses: Record<string, any> = {
       '/api/projects/p1': { data: { name: 'App' }, meta: {} },
       '/api/projects/p1/item-options': { data: lookups },
@@ -112,6 +115,35 @@ describe('ProjectBoard', () => {
     await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith("Couldn't move the work item."));
     expect(loads()).toBe(before + 1);
     await expect.element(select).toHaveValue('ready');
+  });
+
+  it.each([
+    ['the button above the board', () => page.getByTestId('item-create'), 'ready'],
+    ['the done column', () => page.getByRole('button', { name: 'Create work item in Done' }), 'shipped'],
+  ])('creates an item from %s, then shows it', async (_, button, statusId) => {
+    const { xfetch } = setup();
+    await expect.element(button()).toBeVisible();
+    const loads = () => xfetch.mock.calls.filter(([url]) => url === '/api/projects/p1/items?limit=1000').length;
+
+    await userEvent.click(button());
+    await userEvent.fill(page.getByRole('dialog').getByLabelText('Title'), 'New work');
+    const before = loads();
+    await userEvent.click(page.getByTestId('item-save'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items', {
+      method: 'POST',
+      body: expect.objectContaining({ title: 'New work', statusId }),
+    });
+    // the form asks for every item to offer as parents, the board reloads after
+    await vi.waitFor(() => expect(loads()).toBeGreaterThan(before));
+    await vi.waitFor(() => expect(page.getByRole('dialog').query()).toBeNull());
+  });
+
+  it('offers no new item in a column without a status', async () => {
+    setup();
+
+    await expect.element(page.getByRole('button', { name: 'Create work item in To do' })).toBeVisible();
+    expect(page.getByRole('button', { name: 'Create work item in In progress' }).query()).toBeNull();
   });
 
   it('filters by type and assignee only', async () => {

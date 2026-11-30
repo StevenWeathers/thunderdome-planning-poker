@@ -1225,6 +1225,7 @@ const de: Translation = {
   workItemBoardNoStatus: 'Hier wird kein Status angeboten.',
   workItemBoardStatusOf: 'Status von {key:string}',
   workItemBoardTruncated: 'Es werden die ersten {count:number} Elemente angezeigt. Filtere, um andere zu sehen.',
+  workItemCreateIn: 'Element in {column:string} erstellen',
 };
 
 export default de;

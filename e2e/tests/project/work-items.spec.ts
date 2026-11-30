@@ -162,5 +162,12 @@ test.describe("Project work items", { tag: ["@project"] }, () => {
     await page.reload();
     await expect(items.cards("done")).toContainText(["First task"]);
     await expect(items.cards("in_progress")).toHaveCount(1);
+
+    // a column's button starts the new item there
+    await page.getByRole("button", { name: "Create work item in In progress" }).click();
+    await items.dialog.getByLabel("Title").fill("Third task");
+    await items.dialog.getByTestId("item-save").click();
+    await items.dialog.waitFor({ state: "detached" });
+    await expect(items.cards("in_progress")).toContainText(["Second task", "Third task"]);
   });
 });

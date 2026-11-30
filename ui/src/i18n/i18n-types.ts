@@ -4865,6 +4865,11 @@ type RootTranslation = {
 	 * @param {number} count
 	 */
 	workItemBoardTruncated: RequiredParams<'count'>
+	/**
+	 * C​r​e​a​t​e​ ​w​o​r​k​ ​i​t​e​m​ ​i​n​ ​{​c​o​l​u​m​n​}
+	 * @param {string} column
+	 */
+	workItemCreateIn: RequiredParams<'column'>
 }
 
 export type TranslationFunctions = {
@@ -9638,6 +9643,10 @@ export type TranslationFunctions = {
 	 * Showing the first {count} work items. Filter to see others.
 	 */
 	workItemBoardTruncated: (arg: { count: number }) => LocalizedString
+	/**
+	 * Create work item in {column}
+	 */
+	workItemCreateIn: (arg: { column: string }) => LocalizedString
 }
 
 export type Formatters = {}

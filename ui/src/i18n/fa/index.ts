@@ -1210,6 +1210,7 @@ const fa: Translation = {
   workItemBoardNoStatus: 'هیچ وضعیتی در اینجا ارائه نمی‌شود.',
   workItemBoardStatusOf: 'وضعیت {key:string}',
   workItemBoardTruncated: '{count:number} مورد کاری اول نمایش داده می‌شود. برای دیدن بقیه فیلتر کنید.',
+  workItemCreateIn: 'ایجاد مورد کاری در {column:string}',
 };
 
 export default fa;

@@ -1216,6 +1216,7 @@ const ru: Translation = {
   workItemBoardNoStatus: 'Здесь нет доступных статусов.',
   workItemBoardStatusOf: 'Статус {key:string}',
   workItemBoardTruncated: 'Показаны первые {count:number} элементов. Используйте фильтры, чтобы увидеть остальные.',
+  workItemCreateIn: 'Создать элемент в «{column:string}»',
 };
 
 export default ru;

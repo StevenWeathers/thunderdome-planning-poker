@@ -1214,6 +1214,7 @@ const en: BaseTranslation = {
   workItemBoardNoStatus: 'No status is offered here.',
   workItemBoardStatusOf: 'Status of {key:string}',
   workItemBoardTruncated: 'Showing the first {count:number} work items. Filter to see others.',
+  workItemCreateIn: 'Create work item in {column:string}',
 };
 
 export default en;

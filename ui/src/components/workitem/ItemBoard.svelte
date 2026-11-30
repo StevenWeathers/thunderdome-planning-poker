@@ -5,6 +5,7 @@
 
 <script lang="ts">
   import { dndzone } from 'svelte-dnd-action';
+  import { Plus } from '@lucide/svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import ItemBadge from './ItemBadge.svelte';
   import ItemAssignees from './ItemAssignees.svelte';
@@ -18,9 +19,11 @@
     lookups: ItemLookups;
     projectId: string;
     onMove: (itemId: string, move: ItemMove) => void;
+    /** asks for a new item with the status a column gives */
+    onCreate: (statusId: string) => void;
   }
 
-  let { items, lookups, projectId, onMove }: Props = $props();
+  let { items, lookups, projectId, onMove, onCreate }: Props = $props();
 
   type Columns = Record<ItemCategory, WorkItem[]>;
 
@@ -82,10 +85,24 @@
       aria-labelledby="board-{category}"
       data-testid="board-column-{category}"
     >
-      <h2 id="board-{category}" class="px-2 py-1 font-rajdhani text-xl font-semibold uppercase dark:text-white">
-        {itemCategoryName(category, $LL)}
-        <span class="text-gray-500 dark:text-gray-400">{columns[category].length}</span>
-      </h2>
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="board-{category}" class="px-2 py-1 font-rajdhani text-xl font-semibold uppercase dark:text-white">
+          {itemCategoryName(category, $LL)}
+          <span class="text-gray-500 dark:text-gray-400">{columns[category].length}</span>
+        </h2>
+        {#if statusFor(category)}
+          {@const label = $LL.workItemCreateIn({ column: itemCategoryName(category, $LL) })}
+          <button
+            type="button"
+            class="rounded p-1 text-gray-600 hover:bg-gray-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 dark:text-gray-300 dark:hover:bg-gray-700"
+            aria-label={label}
+            title={label}
+            onclick={() => onCreate(statusFor(category)?.id ?? '')}
+          >
+            <Plus class="h-5 w-5" aria-hidden="true" />
+          </button>
+        {/if}
+      </div>
       {#if !statusFor(category)}
         <p class="px-2 text-sm text-gray-500 dark:text-gray-400">{$LL.workItemBoardNoStatus()}</p>
       {/if}

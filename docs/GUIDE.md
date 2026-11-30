@@ -464,6 +464,7 @@ belongs to one of them, and every card shows its exact status.
 
 - Drag a card within a column to reorder it. The order is the same as on the **Work items** page.
 - Drag a card to another column to give it that column's first status, or pick any status on the card.
+- Choose **Create work item**, or the **+** on a column to start the new item there. It goes to the end of the order.
 - Filter by type or assignee. The board shows up to 1000 items.
 
 ### Item Types, Statuses and Priorities

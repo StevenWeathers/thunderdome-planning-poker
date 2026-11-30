@@ -1220,6 +1220,7 @@ const it: Translation = {
   workItemBoardNoStatus: 'Nessuno stato disponibile qui.',
   workItemBoardStatusOf: 'Stato di {key:string}',
   workItemBoardTruncated: 'Sono mostrati i primi {count:number} elementi. Filtra per vederne altri.',
+  workItemCreateIn: 'Crea elemento in {column:string}',
 };
 
 export default it;
