@@ -1,6 +1,7 @@
 import { expect, test } from "@fixtures/test-setup";
 import { LoginPage } from "@fixtures/pages/login-page";
 import { ProjectItemsPage } from "@fixtures/pages/project-items-page";
+import type { Page } from "@playwright/test";
 
 // users seeded by createUser have this password
 const password = "kentRules!";
@@ -8,6 +9,7 @@ const password = "kentRules!";
 test.describe("Project work items in Poker Planning", { tag: ["@project", "@poker"] }, () => {
   test("estimates chosen work items and imports more into the game", async ({
     page,
+    browser,
     testDatabase,
   }) => {
     const { seeder, pool } = testDatabase;
@@ -34,6 +36,22 @@ test.describe("Project work items in Poker Planning", { tag: ["@project", "@poke
       await items.create(title);
     }
 
+    // a picture in the first item's description
+    const image = await pool.query(
+      `INSERT INTO thunderdome.project_image (project_id, content_type, size, data)
+      VALUES ($1, 'image/png', 70, decode($2, 'base64')) RETURNING id`,
+      [
+        projectId,
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      ],
+    );
+    const src = `/api/projects/${projectId}/images/${image.rows[0].id}`;
+    await pool.query(
+      "UPDATE thunderdome.project_item SET description = $2 WHERE project_id = $1 AND item_key = 'PKR-1'",
+      [projectId, `<p>As drawn</p><img src="${src}" alt="Drawing">`],
+    );
+    await items.goto(projectId);
+
     await page.getByRole("checkbox", { name: "Select PKR-1" }).check();
     await page.getByRole("checkbox", { name: "Select PKR-2" }).check();
     await page.getByTestId("game-from-items").click();
@@ -51,6 +69,46 @@ test.describe("Project work items in Poker Planning", { tag: ["@project", "@poke
     await page.goto(link!);
     await expect(page.getByTestId("item-title")).toContainText("Checkout");
     await page.goto(gamePage);
+
+    // those who can open the project see the picture, others in the game are told why they can't
+    const drawing = (viewer: Page) =>
+      viewer.getByRole("dialog").getByRole("img", { name: "Drawing" });
+    const width = (viewer: Page) =>
+      drawing(viewer).evaluate((img: HTMLImageElement) => (img.complete ? img.naturalWidth : 0));
+    await page.getByTestId("plan-view").first().click();
+    await expect.poll(() => width(page)).toBe(1);
+    await page.keyboard.press("Escape");
+
+    const outsider = await seeder.createUser(`PO ${run}`, `poker-out-${run}@thunderdome.dev`);
+    const other = await browser.newContext({ locale: "en-US" });
+    const otherPage = await other.newPage();
+    const otherLogin = new LoginPage(otherPage);
+    await otherLogin.goto();
+    await otherLogin.login(outsider.email, password);
+    await expect(otherPage.locator("h1")).toContainText("Welcome back");
+    await otherPage.goto(gamePage);
+    await otherPage.getByTestId("plan-view").first().click();
+    await expect.poll(() => width(otherPage)).toBe(440);
+    await other.close();
+
+    // editing the story keeps the picture
+    await page.getByTestId("plan-edit").first().click();
+    const editor = page.getByRole("dialog");
+    await editor.getByRole("button", { name: "+" }).first().click();
+    await editor.locator("#storyDescription .ql-editor p").first().click();
+    await page.keyboard.press("End");
+    await page.keyboard.type(" by hand");
+    await editor.getByTestId("plan-save").click();
+    await expect
+      .poll(async () => {
+        const stories = await pool.query(
+          `SELECT s.description FROM thunderdome.poker_story s
+          JOIN thunderdome.poker_story_image i ON i.story_id = s.id WHERE i.image_id = $1`,
+          [image.rows[0].id],
+        );
+        return stories.rows[0]?.description ?? "";
+      })
+      .toMatch(new RegExp(`by hand[\\s\\S]*src="${src}"`));
 
     // one more from within the game
     await page.getByRole("button", { name: "Import Stories" }).click();

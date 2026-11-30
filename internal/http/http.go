@@ -799,7 +799,9 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		if a.Config.FeatureProjectImageUploads {
 			router.Handle("POST "+prefix+"/api/projects/{projectId}/images", projectUser(a.handleProjectImageUpload()))
 		}
-		router.Handle("GET "+prefix+"/api/projects/{projectId}/images/{imageId}", projectUser(a.handleGetProjectImage()))
+		// stories made from work items show these to whoever joins the game, those without access are told so
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/images/{imageId}",
+			a.userOnly(withImageNotice(a.subscribedProjectOnly(a.projectUserOnly(a.handleGetProjectImage())))))
 
 		// Project members and invites
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/available-users", projectAdmin(a.handleGetProjectAvailableUsers()))

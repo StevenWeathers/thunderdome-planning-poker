@@ -270,7 +270,9 @@ func (d *Service) insertInitialStories(ctx context.Context, pokerID string, stor
 		).Scan(&story.ID)
 		if e != nil {
 			d.Logger.Error("insert stories error", zap.Error(e))
+			continue
 		}
+		d.recordStoryImages(ctx, story.ID, story.Description, story.AcceptanceCriteria)
 	}
 }
 

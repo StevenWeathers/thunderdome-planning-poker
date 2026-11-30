@@ -502,8 +502,11 @@ Work items can be estimated in a game without retyping them.
   or the backlog on the **Backlog** page, where items without story points start selected. The game belongs to the
   project.
 - Facilitators can also add work items to a game that already exists, with **Import Stories**.
-- Each story takes the item's title, key, type, priority and description, and links back to the item. Images are left
-  out. **Everyone who joins the game can read this**, whether or not they can open the project.
+- Each story takes the item's title, key, type, priority and description, images included, and links back to the item.
+  **Everyone who joins the game can read this**, whether or not they can open the project.
+- Images show only to people who can open the project. Others see a placeholder saying they don't have access, in
+  their browser's language. An image a story shows is kept, and counts toward the project's image storage, until the
+  story or game is deleted.
 - Stories are copies: later changes to the item don't change the story.
 - When a story's final points are saved they become the item's story points, and its history records who saved them.
   This happens only when that facilitator can open the item's project and the item isn't archived. `?` and the coffee

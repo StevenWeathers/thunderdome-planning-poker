@@ -2,7 +2,6 @@ package db_test
 
 import (
 	"context"
-	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -72,7 +71,10 @@ func TestWorkItemPokerStories(t *testing.T) {
 		return count
 	}
 
-	bug := create("First", "bug", "high", `<p>Broken <img src="/api/images/secret"> thing</p>`)
+	image := insertID(t, d, `INSERT INTO thunderdome.project_image (project_id, content_type, size, data, created_at)
+		VALUES ($1, 'image/png', 1, '\x00', NOW() - INTERVAL '2 days') RETURNING id`, f.teamProject)
+	picture := `<img src="/api/projects/` + f.teamProject + `/images/` + image + `">`
+	bug := create("First", "bug", "high", `<p>Broken `+picture+` thing</p>`)
 	task := create("Second", "sub-task", "", "")
 	archived := create("Third", "story", "", "")
 	require.NoError(t, items.ArchiveItem(ctx, f.teamProject, archived.ID, member))
@@ -89,7 +91,7 @@ func TestWorkItemPokerStories(t *testing.T) {
 		assert.Equal(t, link(f.teamProject, bug.ID), stories[0].Link)
 		assert.EqualValues(t, 3, stories[0].Priority)
 		assert.Contains(t, stories[0].Description, "Broken")
-		assert.NotContains(t, strings.ToLower(stories[0].Description), "<img")
+		assert.Contains(t, stories[0].Description, picture)
 		assert.Equal(t, "Subtask", stories[1].Type)
 
 		require.NoError(t, add(gameID, member, bug), "an item the game has")
@@ -143,6 +145,38 @@ func TestWorkItemPokerStories(t *testing.T) {
 
 		require.NoError(t, items.ApplyEstimate(ctx, stories[0].ID, member, "5"))
 		assert.Empty(t, points(bug))
+	})
+
+	t.Run("an image is kept while a story shows it", func(t *testing.T) {
+		shared := insertID(t, d, `INSERT INTO thunderdome.project_image (project_id, content_type, size, data,
+			created_at) VALUES ($1, 'image/png', 1, '\x00', NOW() - INTERVAL '2 days') RETURNING id`, f.teamProject)
+		src := `<img src="/api/projects/` + f.teamProject + `/images/` + shared + `">`
+		item := create("Pictured", "story", "", src)
+		gameID, copyID := newGame(), newGame()
+		require.NoError(t, add(gameID, member, item))
+		story := games.GetStories(gameID, "")[0]
+		// as when a story is imported from another game
+		copied, err := games.CreateStory(copyID, "copy", "Story", "", "", story.Description, "", 1)
+		require.NoError(t, err)
+		require.NoError(t, items.DeleteItem(ctx, f.teamProject, item.ID, member, true))
+
+		kept := func() bool {
+			// storing an image tidies up the ones nothing shows
+			_, err := items.CreateImage(ctx, f.teamProject, member,
+				thunderdome.ProjectImage{ContentType: "image/png", Data: []byte{0}})
+			require.NoError(t, err)
+			var found bool
+			require.NoError(t, d.DB.QueryRow(
+				`SELECT EXISTS (SELECT 1 FROM thunderdome.project_image WHERE id = $1)`, shared).Scan(&found))
+
+			return found
+		}
+		assert.True(t, kept(), "shown by both games")
+		require.NoError(t, games.DeleteGame(gameID))
+		assert.True(t, kept(), "shown by the copy")
+		_, err = games.UpdateStory(copyID, copied[0].ID, "copy", "Story", "", "", "<p>no picture</p>", "", 1)
+		require.NoError(t, err)
+		assert.False(t, kept(), "no longer shown")
 	})
 
 	t.Run("deleting either side drops the link", func(t *testing.T) {

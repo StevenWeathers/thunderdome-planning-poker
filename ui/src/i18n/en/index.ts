@@ -1451,7 +1451,7 @@ const en: BaseTranslation = {
   workItemSelect: 'Select {key:string}',
   gameFromItemsCreate: 'Create Poker Planning game',
   gameItemsNotice:
-    'Everyone who joins the game can read the titles and descriptions. Final story points are saved back to the work items.',
+    'Everyone who joins the game can read the titles and descriptions; images show only to those who can open the project. Final story points are saved back to the work items.',
   gameItemsRequired: 'Choose at least one work item.',
   gameItemsLimit: 'Up to {count:number} work items at a time.',
   importFromWorkItems: 'Import from Work Items',

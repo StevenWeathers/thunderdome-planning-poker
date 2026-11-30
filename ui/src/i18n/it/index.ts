@@ -1458,7 +1458,7 @@ const it: Translation = {
   workItemSelect: 'Seleziona {key:string}',
   gameFromItemsCreate: 'Crea partita di Poker Planning',
   gameItemsNotice:
-    'Chiunque partecipi alla partita può leggere titoli e descrizioni. I punti finali vengono salvati sugli elementi di lavoro.',
+    'Chiunque partecipi alla partita può leggere titoli e descrizioni; le immagini sono visibili solo a chi può aprire il progetto. I punti finali vengono salvati sugli elementi di lavoro.',
   gameItemsRequired: 'Scegli almeno un elemento di lavoro.',
   gameItemsLimit: 'Fino a {count:number} elementi di lavoro alla volta.',
   importFromWorkItems: 'Importa da elementi di lavoro',

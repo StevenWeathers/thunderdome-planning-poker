@@ -1462,7 +1462,7 @@ const de: Translation = {
   workItemSelect: '{key:string} auswählen',
   gameFromItemsCreate: 'Poker Planning erstellen',
   gameItemsNotice:
-    'Alle, die dem Spiel beitreten, können Titel und Beschreibungen lesen. Die endgültigen Story Points werden in den Arbeitselementen gespeichert.',
+    'Alle, die dem Spiel beitreten, können Titel und Beschreibungen lesen; Bilder sehen nur Personen mit Zugriff auf das Projekt. Die endgültigen Story Points werden in den Arbeitselementen gespeichert.',
   gameItemsRequired: 'Wählen Sie mindestens ein Arbeitselement.',
   gameItemsLimit: 'Höchstens {count:number} Arbeitselemente auf einmal.',
   importFromWorkItems: 'Aus Arbeitselementen importieren',

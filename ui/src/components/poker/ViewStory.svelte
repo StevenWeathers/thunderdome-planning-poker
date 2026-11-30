@@ -101,7 +101,7 @@
     <div class="font-bold mb-2 dark:text-gray-400">
       {$LL.planDescription()}
     </div>
-    <div class="unreset dark:text-white">
+    <div class="unreset dark:text-white [&_img]:h-auto [&_img]:max-w-full">
       {@html description}
     </div>
   </div>
@@ -109,7 +109,7 @@
     <div class="font-bold mb-2 dark:text-gray-400">
       {$LL.planAcceptanceCriteria()}
     </div>
-    <div class="unreset dark:text-white">
+    <div class="unreset dark:text-white [&_img]:h-auto [&_img]:max-w-full">
       {@html acceptanceCriteria}
     </div>
   </div>

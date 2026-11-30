@@ -1,6 +1,7 @@
 package poker
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -115,7 +116,8 @@ func (d *Service) CreateStory(pokerID string, name string, storyType string, ref
 	if priority == 0 {
 		priority = 99
 	}
-	if _, err := d.DB.Exec(
+	var storyID string
+	if err := d.DB.QueryRow(
 		`INSERT INTO thunderdome.poker_story (
 		poker_id, name, type, reference_id, link, description, acceptance_criteria, priority, position)
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, (
@@ -123,11 +125,13 @@ func (d *Service) CreateStory(pokerID string, name string, storyType string, ref
         (select max(position) from thunderdome.poker_story where poker_id = $1),
         -1
       ) + 1
-    ));`,
+    )) RETURNING id;`,
 		pokerID, name, storyType, referenceID, link, sanitizedDescription, sanitizedAcceptanceCriteria, priority,
-	); err != nil {
+	).Scan(&storyID); err != nil {
 		d.Logger.Error("error creating poker story", zap.Error(err),
 			zap.String("PokerID", pokerID), zap.String("Name", name))
+	} else {
+		d.recordStoryImages(context.Background(), storyID, sanitizedDescription, sanitizedAcceptanceCriteria)
 	}
 
 	stories := d.GetStories(pokerID, "")
@@ -296,7 +300,7 @@ func (d *Service) UpdateStory(pokerID string, storyID string, name string, story
 		priority = 99
 	}
 	// set PlanID to true
-	if _, err := d.DB.Exec(
+	if result, err := d.DB.Exec(
 		`UPDATE thunderdome.poker_story
     SET
         updated_date = NOW(),
@@ -311,6 +315,8 @@ func (d *Service) UpdateStory(pokerID string, storyID string, name string, story
 		storyID, name, storyType, referenceID, link, sanitizedDescription, sanitizedAcceptanceCriteria, priority, pokerID); err != nil {
 		d.Logger.Error("error getting poker story", zap.Error(err),
 			zap.String("PokerID", pokerID), zap.String("StoryID", storyID))
+	} else if count, countErr := result.RowsAffected(); countErr == nil && count > 0 {
+		d.recordStoryImages(context.Background(), storyID, sanitizedDescription, sanitizedAcceptanceCriteria)
 	}
 
 	stories := d.GetStories(pokerID, "")

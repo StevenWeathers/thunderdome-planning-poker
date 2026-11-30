@@ -8,16 +8,13 @@ import (
 	"regexp"
 	"slices"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/poker"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-var (
-	// images are served only to those with access to the project, which a game doesn't require
-	imageTags = regexp.MustCompile(`<img\b[^>]*>`)
-	// who was mentioned is of no use outside the project, the name stays as text
-	mentionAttributes = regexp.MustCompile(` data-mention="[^"]*"`)
-)
+// who was mentioned is of no use outside the project, the name stays as text
+var mentionAttributes = regexp.MustCompile(` data-mention="[^"]*"`)
 
 // gameItem is what a story is made from
 type gameItem struct {
@@ -154,8 +151,8 @@ func (s *Service) AddItemsToGame(ctx context.Context, pokerID string, userID str
 			continue
 		}
 
-		description := mentionAttributes.ReplaceAllString(
-			imageTags.ReplaceAllString(s.sanitize(item.description), ""), "")
+		// images stay, and are served only to those who can open the project
+		description := mentionAttributes.ReplaceAllString(s.sanitize(item.description), "")
 		var storyID string
 		if err := tx.QueryRowContext(ctx,
 			`INSERT INTO thunderdome.poker_story (poker_id, name, type, reference_id, link, description,
@@ -173,6 +170,9 @@ func (s *Service) AddItemsToGame(ctx context.Context, pokerID string, userID str
 			`INSERT INTO thunderdome.poker_story_item (story_id, item_id) VALUES ($1, $2)`, storyID, item.id,
 		); err != nil {
 			return fmt.Errorf("record game item story error: %w", err)
+		}
+		if err := poker.RecordStoryImages(ctx, tx, storyID, description); err != nil {
+			return err
 		}
 	}
 
