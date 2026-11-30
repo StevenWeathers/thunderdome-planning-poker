@@ -413,6 +413,12 @@
     router.on(`${appRoutes.projects}/:projectId`, params => {
       showPage(() => import('./pages/project/Project.svelte'), params, 'project');
     });
+    router.on(`${appRoutes.projects}/:projectId/items`, params => {
+      showPage(() => import('./pages/project/ProjectItems.svelte'), params, 'project-items');
+    });
+    router.on(`${appRoutes.projects}/:projectId/items/:itemId`, params => {
+      showPage(() => import('./pages/project/ProjectItem.svelte'), params, 'project-item');
+    });
     router.on(`${appRoutes.projects}/:projectId/settings`, params => {
       showPage(() => import('./pages/project/ProjectSettings.svelte'), params, 'project-settings');
     });

@@ -27,6 +27,7 @@
   import RetroTemplatesList from '../../components/retrotemplate/RetroTemplatesList.svelte';
   import PokerSettings from '../../components/poker/PokerSettings.svelte';
   import RetroSettings from '../../components/retro/RetroSettings.svelte';
+  import ItemSettings from '../../components/workitem/ItemSettings.svelte';
   import RetroTagsList from '../../components/retrotag/RetroTagsList.svelte';
   import PersonaTemplatesList from '../../components/personatemplate/PersonaTemplatesList.svelte';
   import HealthCheckTemplatesList from '../../components/healthcheck/HealthCheckTemplatesList.svelte';
@@ -332,6 +333,16 @@
         <PersonaTemplatesList {xfetch} {notifications} isEntityAdmin={isAdmin} apiPrefix={orgPrefix} />
       {:else}
         <FeatureSubscribeBanner salesPitch="Create reusable story mapping persona templates for your Organization." />
+      {/if}
+    </div>
+  {/if}
+
+  {#if AppConfig.FeatureProject}
+    <div class="mt-8">
+      {#if !AppConfig.SubscriptionsEnabled || organization.subscribed}
+        <ItemSettings {xfetch} {notifications} isEntityAdmin={isAdmin} apiPrefix={orgPrefix} />
+      {:else}
+        <FeatureSubscribeBanner salesPitch={$LL.workItemSettingsSubscribe()} />
       {/if}
     </div>
   {/if}

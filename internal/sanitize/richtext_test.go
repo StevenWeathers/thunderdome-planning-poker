@@ -36,9 +36,26 @@ func TestRichTextPolicyKeepsEditorFormatting(t *testing.T) {
 		`<span style="color: rgb(230, 0, 0)">x</span>`,
 		`<strong style="background-color: rgb(255, 255, 0)">x</strong>`,
 		`<img src="data:image/png;base64,iVBORw0KGgo=">`,
+		`<p><span style="white-space: pre-wrap">a  b</span><code style="white-space: pre-wrap">c</code></p>`,
+		`<p dir="rtl"><b><strong style="white-space: pre-wrap">x</strong></b></p>`,
+		`<ul><li value="1">one<ul><li value="1">nested</li></ul></li></ul>`,
+		`<pre>line 1<br>  line 2</pre>`,
+		`<span style="color: rgb(220, 38, 38); background-color: rgba(250, 204, 21, 0.4); white-space: pre-wrap">x</span>`,
+		`<u><span style="background-color: rgba(34, 197, 94, 0.3); white-space: pre-wrap">x</span></u>`,
+		`<table><tbody><tr><th><p>a</p></th></tr><tr><td colspan="2" rowspan="2"><p><br></p></td></tr></tbody></table>`,
 	}
 
 	for _, input := range tests {
 		assert.Equal(t, input, p.Sanitize(input), input)
 	}
+}
+
+// the work item editor marks its output with classes and attributes that only matter while editing
+func TestRichTextPolicyCleansWorkItemEditorOutput(t *testing.T) {
+	p := RichTextPolicy()
+
+	got := p.Sanitize(`<pre spellcheck="false"><span class="line-through" style="white-space: pre-wrap;">x</span></pre>` +
+		`<span style="white-space: nowrap">y</span>`)
+
+	assert.Equal(t, `<pre><span style="white-space: pre-wrap">x</span></pre><span>y</span>`, got)
 }

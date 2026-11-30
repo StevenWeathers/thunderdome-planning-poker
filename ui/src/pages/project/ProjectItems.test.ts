@@ -1,0 +1,124 @@
+import { render } from 'vitest-browser-svelte';
+import { page, userEvent } from 'vitest/browser';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import ProjectItems from './ProjectItems.svelte';
+import { user } from '../../stores';
+import type { ItemLookup } from '../../types/workitem';
+
+function entry(overrides: Partial<ItemLookup>): ItemLookup {
+  return {
+    id: 'id',
+    name: 'name',
+    key: 'key',
+    description: '',
+    color: '',
+    sortOrder: 10,
+    category: '',
+    hierarchyLevel: 1,
+    isGlobal: false,
+    inherited: false,
+    hidden: false,
+    hiddenByParent: false,
+    ...overrides,
+  };
+}
+
+const lookups = {
+  types: [
+    entry({ id: 'epic', name: 'Initiative', hierarchyLevel: 0 }),
+    entry({ id: 'story', name: 'Feature' }),
+    entry({ id: 'old', name: 'Retired', hidden: true }),
+  ],
+  statuses: [entry({ id: 'todo', name: 'Ready' }), entry({ id: 'done', name: 'Shipped', category: 'done' })],
+  priorities: [entry({ id: 'high', name: 'Soon' })],
+};
+
+const item = {
+  id: 'item-1',
+  projectId: 'p1',
+  parentId: null,
+  parentKey: '',
+  itemKey: 'APP-1',
+  title: 'Sign in page',
+  typeId: 'story',
+  statusId: 'todo',
+  priorityId: null,
+  storyPoints: '3',
+  rank: 'a0',
+  assignees: [],
+};
+
+function setup(items: any[] = [item]) {
+  const responses: Record<string, any> = {
+    '/api/projects/p1': { data: { name: 'App' }, meta: { role: 'MEMBER' } },
+    '/api/projects/p1/item-options': { data: lookups },
+    '/api/projects/p1/assignable-users': { data: [{ id: 'u1', name: 'Sam' }] },
+  };
+  const xfetch = vi.fn((url: string, config?: any) => {
+    let body = responses[url];
+    if (url.startsWith('/api/projects/p1/items')) {
+      body = config?.method === 'POST' ? { data: item } : { data: items, meta: { count: items.length } };
+    }
+
+    return Promise.resolve({ json: () => Promise.resolve(body) } as Response);
+  });
+  const notifications = { success: vi.fn(), danger: vi.fn() } as any;
+  const router = { route: vi.fn() };
+  render(ProjectItems, { xfetch, notifications, router, projectId: 'p1' });
+
+  return { xfetch, notifications, router };
+}
+
+describe('ProjectItems', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+  });
+
+  it('lists the items with links to them', async () => {
+    const { xfetch } = setup();
+
+    await expect.element(page.getByRole('link', { name: 'APP-1 Sign in page' })).toBeVisible();
+    await expect.element(page.getByTestId('item-list').getByText('Ready')).toBeVisible();
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items?limit=50&offset=0');
+  });
+
+  it('says when there are none', async () => {
+    setup([]);
+
+    await expect.element(page.getByText('No work items yet.')).toBeVisible();
+  });
+
+  it('filters by status and clears the filters', async () => {
+    const { xfetch } = setup();
+    await expect.element(page.getByTestId('item-row')).toBeVisible();
+
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'All statuses' }), 'done');
+    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=50&offset=0&statusId=done');
+
+    await userEvent.click(page.getByTestId('item-filters-clear'));
+    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=50&offset=0');
+  });
+
+  it('creates an item with a standard type and the first status, without offering hidden entries', async () => {
+    const { xfetch } = setup();
+    await expect.element(page.getByTestId('item-row')).toBeVisible();
+
+    await userEvent.click(page.getByTestId('item-create'));
+    const dialog = page.getByRole('dialog');
+    await userEvent.fill(dialog.getByLabelText('Title'), 'Password reset');
+    expect(dialog.getByRole('option', { name: 'Retired' }).query()).toBeNull();
+    await userEvent.click(dialog.getByLabelText('Sam'));
+    await userEvent.click(page.getByTestId('item-save'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items', {
+      method: 'POST',
+      body: expect.objectContaining({
+        title: 'Password reset',
+        typeId: 'story',
+        statusId: 'todo',
+        priorityId: '',
+        assigneeIds: ['u1'],
+      }),
+    });
+  });
+});

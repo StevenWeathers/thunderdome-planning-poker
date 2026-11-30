@@ -20,6 +20,8 @@ func RichTextPolicy() *bluemonday.Policy {
 		OnElements("p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "blockquote", "pre")
 	p.AllowStyles("color", "background-color").
 		OnElements("span", "strong", "em", "u", "s", "sub", "sup", "a")
+	// the work item editor keeps runs of spaces visible this way
+	p.AllowStyles("white-space").MatchingEnum("pre-wrap").OnElements("span", "strong", "em", "code")
 	// images pasted into the editor are stored inline
 	p.AllowDataURIImages()
 

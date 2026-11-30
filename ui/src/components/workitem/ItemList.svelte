@@ -1,0 +1,82 @@
+<script lang="ts">
+  import { dndzone } from 'svelte-dnd-action';
+  import { GripVertical } from '@lucide/svelte';
+  import ItemBadge from './ItemBadge.svelte';
+  import ItemAssignees from './ItemAssignees.svelte';
+  import { appRoutes } from '../../config';
+  import LL from '../../i18n/i18n-svelte';
+  import type { ItemLookups, WorkItem } from '../../types/workitem';
+
+  interface Props {
+    items: WorkItem[];
+    lookups: ItemLookups;
+    projectId: string;
+    /** whether the items can be dragged into another order */
+    sortable?: boolean;
+    onReorder?: (itemId: string, afterId: string, beforeId: string) => void;
+  }
+
+  let { items, lookups, projectId, sortable = false, onReorder = () => {} }: Props = $props();
+
+  // dragging shows its own order until the new one is saved
+  let rows = $derived(items);
+
+  const find = (kind: keyof ItemLookups, id: string | null) => lookups[kind].find(entry => entry.id === id);
+
+  function handleConsider(event: CustomEvent) {
+    rows = event.detail.items;
+  }
+
+  function handleFinalize(event: CustomEvent) {
+    const reordered: WorkItem[] = event.detail.items;
+    rows = reordered;
+    if (reordered.every((item, index) => item.id === items[index]?.id)) {
+      return;
+    }
+
+    const itemId = event.detail.info.id;
+    const index = reordered.findIndex(item => item.id === itemId);
+    if (index >= 0) {
+      onReorder(itemId, reordered[index - 1]?.id ?? '', reordered[index + 1]?.id ?? '');
+    }
+  }
+</script>
+
+<ul
+  class="divide-y divide-gray-200 dark:divide-gray-700"
+  data-testid="item-list"
+  use:dndzone={{ items: rows, type: 'work-item', dragDisabled: !sortable, dropTargetStyle: {} }}
+  onconsider={handleConsider}
+  onfinalize={handleFinalize}
+>
+  {#each rows as item (item.id)}
+    <li class="flex items-center gap-3 px-4 py-3 text-gray-800 dark:text-gray-200" data-testid="item-row">
+      {#if sortable}
+        <GripVertical class="h-4 w-4 shrink-0 cursor-grab text-gray-400" aria-hidden="true" />
+      {/if}
+      <div class="min-w-0 flex-1">
+        <a
+          class="font-medium text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600 break-words"
+          href="{appRoutes.projects}/{projectId}/items/{item.id}"
+        >
+          <span class="me-1 font-mono text-sm" dir="ltr">{item.itemKey}</span>
+          {item.title}
+        </a>
+        <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600 dark:text-gray-400">
+          <ItemBadge entry={find('types', item.typeId)} kind="types" />
+          <ItemBadge entry={find('statuses', item.statusId)} kind="statuses" />
+          <ItemBadge entry={find('priorities', item.priorityId)} kind="priorities" />
+          {#if item.storyPoints}
+            <span>{$LL.workItemStoryPoints()}: {item.storyPoints}</span>
+          {/if}
+          {#if item.parentId}
+            <a class="hover:underline" href="{appRoutes.projects}/{projectId}/items/{item.parentId}">
+              {$LL.workItemParent()}: <span dir="ltr">{item.parentKey}</span>
+            </a>
+          {/if}
+        </div>
+      </div>
+      <ItemAssignees assignees={item.assignees} />
+    </li>
+  {/each}
+</ul>

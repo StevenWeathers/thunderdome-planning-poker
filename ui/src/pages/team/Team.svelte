@@ -33,6 +33,7 @@
   import RetroTemplatesList from '../../components/retrotemplate/RetroTemplatesList.svelte';
   import PokerSettings from '../../components/poker/PokerSettings.svelte';
   import RetroSettings from '../../components/retro/RetroSettings.svelte';
+  import ItemSettings from '../../components/workitem/ItemSettings.svelte';
   import RetroTagsList from '../../components/retrotag/RetroTagsList.svelte';
   import PersonaTemplatesList from '../../components/personatemplate/PersonaTemplatesList.svelte';
   import HealthCheckTemplatesList from '../../components/healthcheck/HealthCheckTemplatesList.svelte';
@@ -847,6 +848,16 @@
         <RetroTagsList {xfetch} {notifications} isEntityAdmin={isAdmin} apiPrefix={teamPrefix} />
       {:else}
         <FeatureSubscribeBanner salesPitch="Create custom retrospective tags for your Team." />
+      {/if}
+    </div>
+  {/if}
+
+  {#if AppConfig.FeatureProject}
+    <div class="mt-8">
+      {#if !AppConfig.SubscriptionsEnabled || (team.subscribed || organization.subscribed)}
+        <ItemSettings {xfetch} {notifications} isEntityAdmin={isAdmin} apiPrefix={teamPrefix} />
+      {:else}
+        <FeatureSubscribeBanner salesPitch={$LL.workItemSettingsSubscribe()} />
       {/if}
     </div>
   {/if}

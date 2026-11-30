@@ -2,6 +2,8 @@
   import { onMount } from 'svelte';
 
   import PageLayout from '../../components/PageLayout.svelte';
+  import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
+  import ItemSettings from '../../components/workitem/ItemSettings.svelte';
   import CreateTeam from '../../components/team/CreateTeam.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import { ChevronRight } from '@lucide/svelte';
@@ -312,6 +314,16 @@
     deptId={departmentId}
     teamPrefix="/api/organizations/{organizationId}/departments/{departmentId}"
   />
+
+  {#if AppConfig.FeatureProject}
+    <div class="mt-8">
+      {#if !AppConfig.SubscriptionsEnabled || organization.subscribed}
+        <ItemSettings {xfetch} {notifications} isEntityAdmin={isAdmin} apiPrefix={deptPrefix} />
+      {:else}
+        <FeatureSubscribeBanner salesPitch={$LL.workItemSettingsSubscribe()} />
+      {/if}
+    </div>
+  {/if}
 
   {#if showCreateTeam}
     <CreateTeam toggleCreate={toggleCreateTeam} handleCreate={createTeamHandler} />

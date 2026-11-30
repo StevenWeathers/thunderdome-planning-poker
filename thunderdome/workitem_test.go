@@ -1,0 +1,69 @@
+package thunderdome
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+)
+
+func TestNormalizeItemLookup(t *testing.T) {
+	tests := []struct {
+		name    string
+		entry   ItemLookup
+		key     string
+		wantErr bool
+	}{
+		{"words are hyphenated", ItemLookup{Name: "  In   Progress "}, "in-progress", false},
+		{"underscores match the global names", ItemLookup{Name: "sub_task"}, "sub-task", false},
+		{"any language", ItemLookup{Name: "Готово 2", Color: "red"}, "готово-2", false},
+		{"empty", ItemLookup{Name: "  "}, "", true},
+		{"only separators", ItemLookup{Name: "__"}, "", true},
+		{"too long", ItemLookup{Name: strings.Repeat("a", ItemLookupNameMaxLength+1)}, "", true},
+		{"unknown color", ItemLookup{Name: "a", Color: "brown"}, "", true},
+		{"unknown category", ItemLookup{Name: "a", Category: "blocked"}, "", true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := NormalizeItemLookup(&tt.entry)
+			if tt.wantErr {
+				assert.ErrorIs(t, err, ErrItemLookupInvalid)
+				return
+			}
+			assert.NoError(t, err)
+			assert.Equal(t, tt.key, tt.entry.Key)
+		})
+	}
+}
+
+func TestItemInputNormalize(t *testing.T) {
+	tests := []struct {
+		name  string
+		input ItemInput
+		want  error
+	}{
+		{"valid", ItemInput{Title: " a ", StartDate: "2026-01-02", EndDate: "2026-01-02",
+			ExternalReferenceLink: "https://example.com/1"}, nil},
+		{"no title", ItemInput{Title: " "}, ErrItemInvalid},
+		{"long title", ItemInput{Title: strings.Repeat("a", ItemTitleMaxLength+1)}, ErrItemInvalid},
+		{"long points", ItemInput{Title: "a", StoryPoints: "123456789"}, ErrItemInvalid},
+		{"bad date", ItemInput{Title: "a", StartDate: "tomorrow"}, ErrItemDatesInvalid},
+		{"ends before starting", ItemInput{Title: "a", StartDate: "2026-01-02", EndDate: "2026-01-01"},
+			ErrItemDatesInvalid},
+		{"script link", ItemInput{Title: "a", ExternalReferenceLink: "javascript:alert(1)"}, ErrItemLinkInvalid},
+		{"relative link", ItemInput{Title: "a", ExternalReferenceLink: "/path"}, ErrItemLinkInvalid},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.ErrorIs(t, tt.input.Normalize(), tt.want)
+		})
+	}
+
+	t.Run("assignees are unique", func(t *testing.T) {
+		input := ItemInput{Title: "a", AssigneeIDs: []string{"b", "a", "b"}}
+		assert.NoError(t, input.Normalize())
+		assert.Equal(t, []string{"a", "b"}, input.AssigneeIDs)
+	})
+}

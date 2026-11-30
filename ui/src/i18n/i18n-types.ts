@@ -999,7 +999,7 @@ type RootTranslation = {
 	 */
 	projectNoneYet: string
 	/**
-	 * R​e​m​o​v​i​n​g​ ​a​ ​p​r​o​j​e​c​t​ ​c​a​n​n​o​t​ ​b​e​ ​u​n​d​o​n​e​.​ ​I​t​s​ ​g​a​m​e​s​,​ ​r​e​t​r​o​s​ ​a​n​d​ ​s​t​o​r​y​b​o​a​r​d​s​ ​a​r​e​ ​k​e​p​t​.
+	 * R​e​m​o​v​i​n​g​ ​a​ ​p​r​o​j​e​c​t​ ​c​a​n​n​o​t​ ​b​e​ ​u​n​d​o​n​e​.​ ​I​t​s​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​r​e​ ​d​e​l​e​t​e​d​.​ ​I​t​s​ ​g​a​m​e​s​,​ ​r​e​t​r​o​s​ ​a​n​d​ ​s​t​o​r​y​b​o​a​r​d​s​ ​a​r​e​ ​k​e​p​t​.
 	 */
 	projectRemoveDescription: string
 	/**
@@ -4250,6 +4250,563 @@ type RootTranslation = {
 	 * T​h​e​ ​v​o​t​e​s​ ​h​a​v​e​n​'​t​ ​b​e​e​n​ ​r​e​v​i​e​w​e​d​.​ ​I​f​ ​y​o​u​ ​e​n​d​ ​t​h​e​ ​g​a​m​e​ ​n​o​w​,​ ​t​h​e​y​ ​s​t​a​y​ ​h​i​d​d​e​n​ ​f​o​r​ ​g​o​o​d​.
 	 */
 	asyncEndGameWarning: string
+	/**
+	 * R​e​d
+	 */
+	colorRed: string
+	/**
+	 * O​r​a​n​g​e
+	 */
+	colorOrange: string
+	/**
+	 * A​m​b​e​r
+	 */
+	colorAmber: string
+	/**
+	 * Y​e​l​l​o​w
+	 */
+	colorYellow: string
+	/**
+	 * L​i​m​e
+	 */
+	colorLime: string
+	/**
+	 * G​r​e​e​n
+	 */
+	colorGreen: string
+	/**
+	 * E​m​e​r​a​l​d
+	 */
+	colorEmerald: string
+	/**
+	 * T​e​a​l
+	 */
+	colorTeal: string
+	/**
+	 * C​y​a​n
+	 */
+	colorCyan: string
+	/**
+	 * S​k​y
+	 */
+	colorSky: string
+	/**
+	 * B​l​u​e
+	 */
+	colorBlue: string
+	/**
+	 * I​n​d​i​g​o
+	 */
+	colorIndigo: string
+	/**
+	 * V​i​o​l​e​t
+	 */
+	colorViolet: string
+	/**
+	 * P​u​r​p​l​e
+	 */
+	colorPurple: string
+	/**
+	 * F​u​c​h​s​i​a
+	 */
+	colorFuchsia: string
+	/**
+	 * P​i​n​k
+	 */
+	colorPink: string
+	/**
+	 * R​o​s​e
+	 */
+	colorRose: string
+	/**
+	 * E​p​i​c
+	 */
+	workItemTypeEpic: string
+	/**
+	 * S​t​o​r​y
+	 */
+	workItemTypeStory: string
+	/**
+	 * S​p​i​k​e
+	 */
+	workItemTypeSpike: string
+	/**
+	 * B​u​g
+	 */
+	workItemTypeBug: string
+	/**
+	 * T​a​s​k
+	 */
+	workItemTypeTask: string
+	/**
+	 * S​u​b​-​t​a​s​k
+	 */
+	workItemTypeSubTask: string
+	/**
+	 * N​o​t​ ​s​t​a​r​t​e​d
+	 */
+	workItemStatusNotStarted: string
+	/**
+	 * B​a​c​k​l​o​g
+	 */
+	workItemStatusBacklog: string
+	/**
+	 * T​o​ ​d​o
+	 */
+	workItemStatusToDo: string
+	/**
+	 * I​n​ ​p​r​o​g​r​e​s​s
+	 */
+	workItemStatusInProgress: string
+	/**
+	 * I​n​ ​r​e​v​i​e​w
+	 */
+	workItemStatusInReview: string
+	/**
+	 * B​l​o​c​k​e​d
+	 */
+	workItemStatusBlocked: string
+	/**
+	 * D​o​n​e
+	 */
+	workItemStatusDone: string
+	/**
+	 * C​o​m​p​l​e​t​e​d
+	 */
+	workItemStatusCompleted: string
+	/**
+	 * C​a​n​c​e​l​e​d
+	 */
+	workItemStatusCanceled: string
+	/**
+	 * W​o​n​'​t​ ​d​o
+	 */
+	workItemStatusWontDo: string
+	/**
+	 * D​u​p​l​i​c​a​t​e
+	 */
+	workItemStatusDuplicate: string
+	/**
+	 * L​o​w​e​s​t
+	 */
+	workItemPriorityLowest: string
+	/**
+	 * L​o​w
+	 */
+	workItemPriorityLow: string
+	/**
+	 * M​e​d​i​u​m
+	 */
+	workItemPriorityMedium: string
+	/**
+	 * H​i​g​h
+	 */
+	workItemPriorityHigh: string
+	/**
+	 * H​i​g​h​e​s​t
+	 */
+	workItemPriorityHighest: string
+	/**
+	 * U​r​g​e​n​t
+	 */
+	workItemPriorityUrgent: string
+	/**
+	 * B​l​o​c​k​e​r
+	 */
+	workItemPriorityBlocker: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​ ​t​y​p​e​s
+	 */
+	workItemTypes: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​ ​s​t​a​t​u​s​e​s
+	 */
+	workItemStatuses: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​ ​p​r​i​o​r​i​t​i​e​s
+	 */
+	workItemPriorities: string
+	/**
+	 * C​r​e​a​t​e​ ​t​y​p​e
+	 */
+	workItemTypeCreate: string
+	/**
+	 * C​r​e​a​t​e​ ​s​t​a​t​u​s
+	 */
+	workItemStatusCreate: string
+	/**
+	 * C​r​e​a​t​e​ ​p​r​i​o​r​i​t​y
+	 */
+	workItemPriorityCreate: string
+	/**
+	 * E​d​i​t​ ​t​y​p​e
+	 */
+	workItemTypeEdit: string
+	/**
+	 * E​d​i​t​ ​s​t​a​t​u​s
+	 */
+	workItemStatusEdit: string
+	/**
+	 * E​d​i​t​ ​p​r​i​o​r​i​t​y
+	 */
+	workItemPriorityEdit: string
+	/**
+	 * C​o​l​o​r
+	 */
+	workItemColor: string
+	/**
+	 * N​o​ ​c​o​l​o​r
+	 */
+	workItemColorNone: string
+	/**
+	 * O​r​d​e​r
+	 */
+	workItemOrder: string
+	/**
+	 * L​o​w​e​r​ ​n​u​m​b​e​r​s​ ​c​o​m​e​ ​f​i​r​s​t​.
+	 */
+	workItemOrderHint: string
+	/**
+	 * S​o​u​r​c​e
+	 */
+	workItemSource: string
+	/**
+	 * D​e​f​a​u​l​t
+	 */
+	workItemSourceDefault: string
+	/**
+	 * I​n​h​e​r​i​t​e​d
+	 */
+	workItemSourceInherited: string
+	/**
+	 * C​u​s​t​o​m
+	 */
+	workItemSourceCustom: string
+	/**
+	 * H​i​d​e
+	 */
+	workItemHide: string
+	/**
+	 * S​h​o​w
+	 */
+	workItemShow: string
+	/**
+	 * H​i​d​d​e​n
+	 */
+	workItemHidden: string
+	/**
+	 * H​i​d​d​e​n​ ​b​y​ ​a​ ​p​a​r​e​n​t
+	 */
+	workItemHiddenByParent: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​ ​s​e​t​t​i​n​g​s​.
+	 */
+	workItemLookupsError: string
+	/**
+	 * S​a​v​e​d​.
+	 */
+	workItemLookupSaved: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​.
+	 */
+	workItemLookupSaveError: string
+	/**
+	 * T​h​a​t​ ​n​a​m​e​ ​i​s​ ​a​l​r​e​a​d​y​ ​u​s​e​d​ ​h​e​r​e​ ​o​r​ ​b​y​ ​a​ ​p​a​r​e​n​t​.
+	 */
+	workItemLookupExists: string
+	/**
+	 * A​n​o​t​h​e​r​ ​p​r​i​o​r​i​t​y​ ​a​l​r​e​a​d​y​ ​h​a​s​ ​t​h​a​t​ ​n​u​m​b​e​r​.
+	 */
+	workItemPriorityLevelExists: string
+	/**
+	 * K​e​e​p​ ​a​t​ ​l​e​a​s​t​ ​o​n​e​ ​s​t​a​n​d​a​r​d​ ​t​y​p​e​,​ ​o​n​e​ ​D​o​n​e​ ​s​t​a​t​u​s​ ​a​n​d​ ​o​n​e​ ​s​t​a​t​u​s​ ​t​h​a​t​ ​i​s​ ​n​o​t​ ​d​o​n​e​.
+	 */
+	workItemLookupRequired: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​s​ ​u​s​e​ ​i​t​.​ ​H​i​d​e​ ​i​t​ ​i​n​s​t​e​a​d​.
+	 */
+	workItemLookupInUse: string
+	/**
+	 * R​e​m​o​v​e​d​.
+	 */
+	workItemLookupRemoved: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​r​e​m​o​v​e​ ​i​t​.
+	 */
+	workItemLookupRemoveError: string
+	/**
+	 * R​e​m​o​v​e​ ​{​n​a​m​e​}​?
+	 * @param {string} name
+	 */
+	workItemLookupRemoveConfirm: RequiredParams<'name'>
+	/**
+	 * C​u​s​t​o​m​i​z​e​ ​y​o​u​r​ ​w​o​r​k​ ​i​t​e​m​ ​t​y​p​e​s​,​ ​s​t​a​t​u​s​e​s​ ​a​n​d​ ​p​r​i​o​r​i​t​i​e​s​.
+	 */
+	workItemSettingsSubscribe: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​s
+	 */
+	workItems: string
+	/**
+	 * C​r​e​a​t​e​ ​w​o​r​k​ ​i​t​e​m
+	 */
+	workItemCreate: string
+	/**
+	 * E​d​i​t​ ​w​o​r​k​ ​i​t​e​m
+	 */
+	workItemEdit: string
+	/**
+	 * T​i​t​l​e
+	 */
+	workItemTitle: string
+	/**
+	 * T​y​p​e
+	 */
+	workItemType: string
+	/**
+	 * S​t​a​t​u​s
+	 */
+	workItemStatus: string
+	/**
+	 * P​r​i​o​r​i​t​y
+	 */
+	workItemPriority: string
+	/**
+	 * P​a​r​e​n​t
+	 */
+	workItemParent: string
+	/**
+	 * C​h​i​l​d​ ​i​t​e​m​s
+	 */
+	workItemChildren: string
+	/**
+	 * N​o​n​e
+	 */
+	workItemNone: string
+	/**
+	 * S​t​o​r​y​ ​p​o​i​n​t​s
+	 */
+	workItemStoryPoints: string
+	/**
+	 * S​t​a​r​t​ ​d​a​t​e
+	 */
+	workItemStartDate: string
+	/**
+	 * E​n​d​ ​d​a​t​e
+	 */
+	workItemEndDate: string
+	/**
+	 * E​x​t​e​r​n​a​l​ ​r​e​f​e​r​e​n​c​e
+	 */
+	workItemReferenceId: string
+	/**
+	 * E​x​t​e​r​n​a​l​ ​l​i​n​k
+	 */
+	workItemReferenceLink: string
+	/**
+	 * A​s​s​i​g​n​e​e​s
+	 */
+	workItemAssignees: string
+	/**
+	 * S​e​a​r​c​h​ ​t​i​t​l​e​ ​o​r​ ​k​e​y
+	 */
+	workItemSearch: string
+	/**
+	 * A​l​l​ ​t​y​p​e​s
+	 */
+	workItemFilterType: string
+	/**
+	 * A​l​l​ ​s​t​a​t​u​s​e​s
+	 */
+	workItemFilterStatus: string
+	/**
+	 * A​l​l​ ​p​r​i​o​r​i​t​i​e​s
+	 */
+	workItemFilterPriority: string
+	/**
+	 * A​l​l​ ​a​s​s​i​g​n​e​e​s
+	 */
+	workItemFilterAssignee: string
+	/**
+	 * C​l​e​a​r​ ​f​i​l​t​e​r​s
+	 */
+	workItemClearFilters: string
+	/**
+	 * N​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​y​e​t​.
+	 */
+	workItemsNone: string
+	/**
+	 * N​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​m​a​t​c​h​.
+	 */
+	workItemsNoneMatch: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​s​.
+	 */
+	workItemsError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​.
+	 */
+	workItemError: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​ ​s​a​v​e​d​.
+	 */
+	workItemSaved: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​.
+	 */
+	workItemSaveError: string
+	/**
+	 * T​h​e​ ​e​n​d​ ​d​a​t​e​ ​c​a​n​'​t​ ​b​e​ ​b​e​f​o​r​e​ ​t​h​e​ ​s​t​a​r​t​ ​d​a​t​e​.
+	 */
+	workItemDatesInvalid: string
+	/**
+	 * T​h​e​ ​l​i​n​k​ ​m​u​s​t​ ​b​e​ ​a​ ​w​e​b​ ​a​d​d​r​e​s​s​.
+	 */
+	workItemLinkInvalid: string
+	/**
+	 * T​h​a​t​ ​i​t​e​m​ ​c​a​n​'​t​ ​b​e​ ​t​h​e​ ​p​a​r​e​n​t​.
+	 */
+	workItemParentInvalid: string
+	/**
+	 * I​t​s​ ​c​h​i​l​d​ ​i​t​e​m​s​ ​d​o​n​'​t​ ​f​i​t​ ​t​h​a​t​ ​t​y​p​e​.
+	 */
+	workItemChildrenInvalid: string
+	/**
+	 * A​n​ ​a​s​s​i​g​n​e​e​ ​d​o​e​s​n​'​t​ ​h​a​v​e​ ​a​c​c​e​s​s​ ​t​o​ ​t​h​e​ ​p​r​o​j​e​c​t​.
+	 */
+	workItemAssigneeInvalid: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​m​o​v​e​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​.
+	 */
+	workItemRankError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​w​o​r​k​ ​i​t​e​m​?​ ​I​t​s​ ​c​h​i​l​d​ ​i​t​e​m​s​ ​a​r​e​ ​k​e​p​t​.
+	 */
+	workItemDeleteConfirm: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​ ​d​e​l​e​t​e​d​.
+	 */
+	workItemDeleted: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​d​e​l​e​t​e​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​.
+	 */
+	workItemDeleteError: string
+	/**
+	 * C​a​t​e​g​o​r​y
+	 */
+	workItemCategory: string
+	/**
+	 * T​e​x​t​ ​f​o​r​m​a​t​t​i​n​g
+	 */
+	richTextToolbar: string
+	/**
+	 * U​n​d​o
+	 */
+	richTextUndo: string
+	/**
+	 * R​e​d​o
+	 */
+	richTextRedo: string
+	/**
+	 * P​a​r​a​g​r​a​p​h​ ​s​t​y​l​e
+	 */
+	richTextStyle: string
+	/**
+	 * N​o​r​m​a​l
+	 */
+	richTextParagraph: string
+	/**
+	 * H​e​a​d​i​n​g
+	 */
+	richTextHeading: string
+	/**
+	 * S​u​b​h​e​a​d​i​n​g
+	 */
+	richTextSubheading: string
+	/**
+	 * Q​u​o​t​e
+	 */
+	richTextQuote: string
+	/**
+	 * C​o​d​e​ ​b​l​o​c​k
+	 */
+	richTextCode: string
+	/**
+	 * B​o​l​d
+	 */
+	richTextBold: string
+	/**
+	 * I​t​a​l​i​c
+	 */
+	richTextItalic: string
+	/**
+	 * U​n​d​e​r​l​i​n​e
+	 */
+	richTextUnderline: string
+	/**
+	 * S​t​r​i​k​e​t​h​r​o​u​g​h
+	 */
+	richTextStrikethrough: string
+	/**
+	 * B​u​l​l​e​t​e​d​ ​l​i​s​t
+	 */
+	richTextBulletList: string
+	/**
+	 * N​u​m​b​e​r​e​d​ ​l​i​s​t
+	 */
+	richTextNumberedList: string
+	/**
+	 * L​i​n​k
+	 */
+	richTextLink: string
+	/**
+	 * L​i​n​k​ ​a​d​d​r​e​s​s
+	 */
+	richTextLinkAddress: string
+	/**
+	 * A​d​d​ ​l​i​n​k
+	 */
+	richTextLinkApply: string
+	/**
+	 * I​n​s​e​r​t​ ​t​a​b​l​e
+	 */
+	richTextInsertTable: string
+	/**
+	 * A​d​d​ ​r​o​w
+	 */
+	richTextInsertRow: string
+	/**
+	 * A​d​d​ ​c​o​l​u​m​n
+	 */
+	richTextInsertColumn: string
+	/**
+	 * D​e​l​e​t​e​ ​r​o​w
+	 */
+	richTextDeleteRow: string
+	/**
+	 * D​e​l​e​t​e​ ​c​o​l​u​m​n
+	 */
+	richTextDeleteColumn: string
+	/**
+	 * D​e​l​e​t​e​ ​t​a​b​l​e
+	 */
+	richTextDeleteTable: string
+	/**
+	 * T​e​x​t​ ​c​o​l​o​r
+	 */
+	richTextColor: string
+	/**
+	 * D​e​f​a​u​l​t​ ​c​o​l​o​r
+	 */
+	richTextColorDefault: string
+	/**
+	 * H​i​g​h​l​i​g​h​t
+	 */
+	richTextHighlight: string
+	/**
+	 * N​o​ ​h​i​g​h​l​i​g​h​t
+	 */
+	richTextHighlightNone: string
 }
 
 export type TranslationFunctions = {
@@ -5226,7 +5783,7 @@ export type TranslationFunctions = {
 	 */
 	projectNoneYet: () => LocalizedString
 	/**
-	 * Removing a project cannot be undone. Its games, retros and storyboards are kept.
+	 * Removing a project cannot be undone. Its work items are deleted. Its games, retros and storyboards are kept.
 	 */
 	projectRemoveDescription: () => LocalizedString
 	/**
@@ -8411,6 +8968,562 @@ export type TranslationFunctions = {
 	 * The votes haven't been reviewed. If you end the game now, they stay hidden for good.
 	 */
 	asyncEndGameWarning: () => LocalizedString
+	/**
+	 * Red
+	 */
+	colorRed: () => LocalizedString
+	/**
+	 * Orange
+	 */
+	colorOrange: () => LocalizedString
+	/**
+	 * Amber
+	 */
+	colorAmber: () => LocalizedString
+	/**
+	 * Yellow
+	 */
+	colorYellow: () => LocalizedString
+	/**
+	 * Lime
+	 */
+	colorLime: () => LocalizedString
+	/**
+	 * Green
+	 */
+	colorGreen: () => LocalizedString
+	/**
+	 * Emerald
+	 */
+	colorEmerald: () => LocalizedString
+	/**
+	 * Teal
+	 */
+	colorTeal: () => LocalizedString
+	/**
+	 * Cyan
+	 */
+	colorCyan: () => LocalizedString
+	/**
+	 * Sky
+	 */
+	colorSky: () => LocalizedString
+	/**
+	 * Blue
+	 */
+	colorBlue: () => LocalizedString
+	/**
+	 * Indigo
+	 */
+	colorIndigo: () => LocalizedString
+	/**
+	 * Violet
+	 */
+	colorViolet: () => LocalizedString
+	/**
+	 * Purple
+	 */
+	colorPurple: () => LocalizedString
+	/**
+	 * Fuchsia
+	 */
+	colorFuchsia: () => LocalizedString
+	/**
+	 * Pink
+	 */
+	colorPink: () => LocalizedString
+	/**
+	 * Rose
+	 */
+	colorRose: () => LocalizedString
+	/**
+	 * Epic
+	 */
+	workItemTypeEpic: () => LocalizedString
+	/**
+	 * Story
+	 */
+	workItemTypeStory: () => LocalizedString
+	/**
+	 * Spike
+	 */
+	workItemTypeSpike: () => LocalizedString
+	/**
+	 * Bug
+	 */
+	workItemTypeBug: () => LocalizedString
+	/**
+	 * Task
+	 */
+	workItemTypeTask: () => LocalizedString
+	/**
+	 * Sub-task
+	 */
+	workItemTypeSubTask: () => LocalizedString
+	/**
+	 * Not started
+	 */
+	workItemStatusNotStarted: () => LocalizedString
+	/**
+	 * Backlog
+	 */
+	workItemStatusBacklog: () => LocalizedString
+	/**
+	 * To do
+	 */
+	workItemStatusToDo: () => LocalizedString
+	/**
+	 * In progress
+	 */
+	workItemStatusInProgress: () => LocalizedString
+	/**
+	 * In review
+	 */
+	workItemStatusInReview: () => LocalizedString
+	/**
+	 * Blocked
+	 */
+	workItemStatusBlocked: () => LocalizedString
+	/**
+	 * Done
+	 */
+	workItemStatusDone: () => LocalizedString
+	/**
+	 * Completed
+	 */
+	workItemStatusCompleted: () => LocalizedString
+	/**
+	 * Canceled
+	 */
+	workItemStatusCanceled: () => LocalizedString
+	/**
+	 * Won't do
+	 */
+	workItemStatusWontDo: () => LocalizedString
+	/**
+	 * Duplicate
+	 */
+	workItemStatusDuplicate: () => LocalizedString
+	/**
+	 * Lowest
+	 */
+	workItemPriorityLowest: () => LocalizedString
+	/**
+	 * Low
+	 */
+	workItemPriorityLow: () => LocalizedString
+	/**
+	 * Medium
+	 */
+	workItemPriorityMedium: () => LocalizedString
+	/**
+	 * High
+	 */
+	workItemPriorityHigh: () => LocalizedString
+	/**
+	 * Highest
+	 */
+	workItemPriorityHighest: () => LocalizedString
+	/**
+	 * Urgent
+	 */
+	workItemPriorityUrgent: () => LocalizedString
+	/**
+	 * Blocker
+	 */
+	workItemPriorityBlocker: () => LocalizedString
+	/**
+	 * Work item types
+	 */
+	workItemTypes: () => LocalizedString
+	/**
+	 * Work item statuses
+	 */
+	workItemStatuses: () => LocalizedString
+	/**
+	 * Work item priorities
+	 */
+	workItemPriorities: () => LocalizedString
+	/**
+	 * Create type
+	 */
+	workItemTypeCreate: () => LocalizedString
+	/**
+	 * Create status
+	 */
+	workItemStatusCreate: () => LocalizedString
+	/**
+	 * Create priority
+	 */
+	workItemPriorityCreate: () => LocalizedString
+	/**
+	 * Edit type
+	 */
+	workItemTypeEdit: () => LocalizedString
+	/**
+	 * Edit status
+	 */
+	workItemStatusEdit: () => LocalizedString
+	/**
+	 * Edit priority
+	 */
+	workItemPriorityEdit: () => LocalizedString
+	/**
+	 * Color
+	 */
+	workItemColor: () => LocalizedString
+	/**
+	 * No color
+	 */
+	workItemColorNone: () => LocalizedString
+	/**
+	 * Order
+	 */
+	workItemOrder: () => LocalizedString
+	/**
+	 * Lower numbers come first.
+	 */
+	workItemOrderHint: () => LocalizedString
+	/**
+	 * Source
+	 */
+	workItemSource: () => LocalizedString
+	/**
+	 * Default
+	 */
+	workItemSourceDefault: () => LocalizedString
+	/**
+	 * Inherited
+	 */
+	workItemSourceInherited: () => LocalizedString
+	/**
+	 * Custom
+	 */
+	workItemSourceCustom: () => LocalizedString
+	/**
+	 * Hide
+	 */
+	workItemHide: () => LocalizedString
+	/**
+	 * Show
+	 */
+	workItemShow: () => LocalizedString
+	/**
+	 * Hidden
+	 */
+	workItemHidden: () => LocalizedString
+	/**
+	 * Hidden by a parent
+	 */
+	workItemHiddenByParent: () => LocalizedString
+	/**
+	 * Couldn't load the work item settings.
+	 */
+	workItemLookupsError: () => LocalizedString
+	/**
+	 * Saved.
+	 */
+	workItemLookupSaved: () => LocalizedString
+	/**
+	 * Couldn't save.
+	 */
+	workItemLookupSaveError: () => LocalizedString
+	/**
+	 * That name is already used here or by a parent.
+	 */
+	workItemLookupExists: () => LocalizedString
+	/**
+	 * Another priority already has that number.
+	 */
+	workItemPriorityLevelExists: () => LocalizedString
+	/**
+	 * Keep at least one standard type, one Done status and one status that is not done.
+	 */
+	workItemLookupRequired: () => LocalizedString
+	/**
+	 * Work items use it. Hide it instead.
+	 */
+	workItemLookupInUse: () => LocalizedString
+	/**
+	 * Removed.
+	 */
+	workItemLookupRemoved: () => LocalizedString
+	/**
+	 * Couldn't remove it.
+	 */
+	workItemLookupRemoveError: () => LocalizedString
+	/**
+	 * Remove {name}?
+	 */
+	workItemLookupRemoveConfirm: (arg: { name: string }) => LocalizedString
+	/**
+	 * Customize your work item types, statuses and priorities.
+	 */
+	workItemSettingsSubscribe: () => LocalizedString
+	/**
+	 * Work items
+	 */
+	workItems: () => LocalizedString
+	/**
+	 * Create work item
+	 */
+	workItemCreate: () => LocalizedString
+	/**
+	 * Edit work item
+	 */
+	workItemEdit: () => LocalizedString
+	/**
+	 * Title
+	 */
+	workItemTitle: () => LocalizedString
+	/**
+	 * Type
+	 */
+	workItemType: () => LocalizedString
+	/**
+	 * Status
+	 */
+	workItemStatus: () => LocalizedString
+	/**
+	 * Priority
+	 */
+	workItemPriority: () => LocalizedString
+	/**
+	 * Parent
+	 */
+	workItemParent: () => LocalizedString
+	/**
+	 * Child items
+	 */
+	workItemChildren: () => LocalizedString
+	/**
+	 * None
+	 */
+	workItemNone: () => LocalizedString
+	/**
+	 * Story points
+	 */
+	workItemStoryPoints: () => LocalizedString
+	/**
+	 * Start date
+	 */
+	workItemStartDate: () => LocalizedString
+	/**
+	 * End date
+	 */
+	workItemEndDate: () => LocalizedString
+	/**
+	 * External reference
+	 */
+	workItemReferenceId: () => LocalizedString
+	/**
+	 * External link
+	 */
+	workItemReferenceLink: () => LocalizedString
+	/**
+	 * Assignees
+	 */
+	workItemAssignees: () => LocalizedString
+	/**
+	 * Search title or key
+	 */
+	workItemSearch: () => LocalizedString
+	/**
+	 * All types
+	 */
+	workItemFilterType: () => LocalizedString
+	/**
+	 * All statuses
+	 */
+	workItemFilterStatus: () => LocalizedString
+	/**
+	 * All priorities
+	 */
+	workItemFilterPriority: () => LocalizedString
+	/**
+	 * All assignees
+	 */
+	workItemFilterAssignee: () => LocalizedString
+	/**
+	 * Clear filters
+	 */
+	workItemClearFilters: () => LocalizedString
+	/**
+	 * No work items yet.
+	 */
+	workItemsNone: () => LocalizedString
+	/**
+	 * No work items match.
+	 */
+	workItemsNoneMatch: () => LocalizedString
+	/**
+	 * Couldn't load the work items.
+	 */
+	workItemsError: () => LocalizedString
+	/**
+	 * Couldn't load the work item.
+	 */
+	workItemError: () => LocalizedString
+	/**
+	 * Work item saved.
+	 */
+	workItemSaved: () => LocalizedString
+	/**
+	 * Couldn't save the work item.
+	 */
+	workItemSaveError: () => LocalizedString
+	/**
+	 * The end date can't be before the start date.
+	 */
+	workItemDatesInvalid: () => LocalizedString
+	/**
+	 * The link must be a web address.
+	 */
+	workItemLinkInvalid: () => LocalizedString
+	/**
+	 * That item can't be the parent.
+	 */
+	workItemParentInvalid: () => LocalizedString
+	/**
+	 * Its child items don't fit that type.
+	 */
+	workItemChildrenInvalid: () => LocalizedString
+	/**
+	 * An assignee doesn't have access to the project.
+	 */
+	workItemAssigneeInvalid: () => LocalizedString
+	/**
+	 * Couldn't move the work item.
+	 */
+	workItemRankError: () => LocalizedString
+	/**
+	 * Delete this work item? Its child items are kept.
+	 */
+	workItemDeleteConfirm: () => LocalizedString
+	/**
+	 * Work item deleted.
+	 */
+	workItemDeleted: () => LocalizedString
+	/**
+	 * Couldn't delete the work item.
+	 */
+	workItemDeleteError: () => LocalizedString
+	/**
+	 * Category
+	 */
+	workItemCategory: () => LocalizedString
+	/**
+	 * Text formatting
+	 */
+	richTextToolbar: () => LocalizedString
+	/**
+	 * Undo
+	 */
+	richTextUndo: () => LocalizedString
+	/**
+	 * Redo
+	 */
+	richTextRedo: () => LocalizedString
+	/**
+	 * Paragraph style
+	 */
+	richTextStyle: () => LocalizedString
+	/**
+	 * Normal
+	 */
+	richTextParagraph: () => LocalizedString
+	/**
+	 * Heading
+	 */
+	richTextHeading: () => LocalizedString
+	/**
+	 * Subheading
+	 */
+	richTextSubheading: () => LocalizedString
+	/**
+	 * Quote
+	 */
+	richTextQuote: () => LocalizedString
+	/**
+	 * Code block
+	 */
+	richTextCode: () => LocalizedString
+	/**
+	 * Bold
+	 */
+	richTextBold: () => LocalizedString
+	/**
+	 * Italic
+	 */
+	richTextItalic: () => LocalizedString
+	/**
+	 * Underline
+	 */
+	richTextUnderline: () => LocalizedString
+	/**
+	 * Strikethrough
+	 */
+	richTextStrikethrough: () => LocalizedString
+	/**
+	 * Bulleted list
+	 */
+	richTextBulletList: () => LocalizedString
+	/**
+	 * Numbered list
+	 */
+	richTextNumberedList: () => LocalizedString
+	/**
+	 * Link
+	 */
+	richTextLink: () => LocalizedString
+	/**
+	 * Link address
+	 */
+	richTextLinkAddress: () => LocalizedString
+	/**
+	 * Add link
+	 */
+	richTextLinkApply: () => LocalizedString
+	/**
+	 * Insert table
+	 */
+	richTextInsertTable: () => LocalizedString
+	/**
+	 * Add row
+	 */
+	richTextInsertRow: () => LocalizedString
+	/**
+	 * Add column
+	 */
+	richTextInsertColumn: () => LocalizedString
+	/**
+	 * Delete row
+	 */
+	richTextDeleteRow: () => LocalizedString
+	/**
+	 * Delete column
+	 */
+	richTextDeleteColumn: () => LocalizedString
+	/**
+	 * Delete table
+	 */
+	richTextDeleteTable: () => LocalizedString
+	/**
+	 * Text color
+	 */
+	richTextColor: () => LocalizedString
+	/**
+	 * Default color
+	 */
+	richTextColorDefault: () => LocalizedString
+	/**
+	 * Highlight
+	 */
+	richTextHighlight: () => LocalizedString
+	/**
+	 * No highlight
+	 */
+	richTextHighlightNone: () => LocalizedString
 }
 
 export type Formatters = {}

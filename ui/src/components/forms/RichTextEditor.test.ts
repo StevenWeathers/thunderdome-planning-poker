@@ -1,0 +1,162 @@
+import { render } from 'vitest-browser-svelte';
+import { page, userEvent } from 'vitest/browser';
+import { describe, expect, it, vi } from 'vitest';
+import RichTextEditor from './RichTextEditor.svelte';
+
+function setup(content = '') {
+  const onChange = vi.fn();
+  render(RichTextEditor, { content, label: 'Description', onChange });
+
+  return { onChange, textbox: page.getByRole('textbox', { name: 'Description' }) };
+}
+
+const latest = (onChange: ReturnType<typeof vi.fn>) => {
+  const html = onChange.mock.lastCall?.[0] ?? '';
+  const container = document.createElement('div');
+  container.innerHTML = html;
+
+  return { html, container };
+};
+
+describe('RichTextEditor', () => {
+  it('reports typed text as HTML, and nothing once emptied', async () => {
+    const { onChange, textbox } = setup();
+
+    await userEvent.click(textbox);
+    await userEvent.keyboard('Hello');
+    await vi.waitFor(() => expect(latest(onChange).container.querySelector('p')?.textContent).toBe('Hello'));
+
+    await userEvent.keyboard('{Control>}a{/Control}{Backspace}');
+    await vi.waitFor(() => expect(latest(onChange).html).toBe(''));
+  });
+
+  it('applies formatting from the toolbar', async () => {
+    const { onChange, textbox } = setup();
+
+    await userEvent.click(textbox);
+    await userEvent.click(page.getByRole('button', { name: 'Bold' }));
+    await userEvent.click(textbox);
+    await userEvent.keyboard('strong words');
+
+    await vi.waitFor(() =>
+      expect(latest(onChange).container.querySelector('b, strong')?.textContent).toBe('strong words'),
+    );
+  });
+
+  it('keeps existing formatting through an edit', async () => {
+    const { onChange, textbox } = setup(
+      '<h2>Title</h2><p><strong>bold</strong> <em>italic</em> <u>under</u> <s>struck</s> ' +
+        '<a href="https://example.com">link</a></p><ul><li>one</li></ul><ol><li>first</li></ol>' +
+        '<blockquote>quoted</blockquote><pre>code()</pre>',
+    );
+    await expect.element(textbox.getByText('quoted')).toBeVisible();
+    // loading is not a change
+    expect(onChange.mock.calls.every(([html]) => html.includes('Title'))).toBe(true);
+
+    await userEvent.click(textbox.getByText('Title'));
+    await userEvent.keyboard('{End}!');
+
+    await vi.waitFor(() => expect(latest(onChange).container.querySelector('h2')?.textContent).toContain('!'));
+    const { container } = latest(onChange);
+    const text = (selector: string) => container.querySelector(selector)?.textContent;
+    expect(text('b, strong')).toBe('bold');
+    expect(text('i, em')).toBe('italic');
+    expect(text('u')).toBe('under');
+    expect(text('s')).toBe('struck');
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('https://example.com');
+    expect(text('ul li')).toBe('one');
+    expect(text('ol li')).toBe('first');
+    expect(text('blockquote')).toBe('quoted');
+    expect(text('pre')).toBe('code()');
+  });
+
+  it('inserts a table and changes its rows and columns', async () => {
+    const { onChange, textbox } = setup();
+    const cells = () => latest(onChange).container.querySelectorAll('th, td').length;
+    const rows = () => latest(onChange).container.querySelectorAll('tr').length;
+
+    await userEvent.click(textbox);
+    await userEvent.click(page.getByRole('button', { name: 'Insert table' }));
+    await userEvent.keyboard('Name');
+    await vi.waitFor(() => expect(latest(onChange).container.querySelector('th')?.textContent).toBe('Name'));
+    expect(rows()).toBe(3);
+    expect(cells()).toBe(9);
+    await expect.element(page.getByRole('button', { name: 'Insert table' })).toBeDisabled();
+
+    await userEvent.click(page.getByRole('button', { name: 'Add row' }));
+    await vi.waitFor(() => expect(rows()).toBe(4));
+    await userEvent.click(page.getByRole('button', { name: 'Add column' }));
+    await vi.waitFor(() => expect(cells()).toBe(16));
+    await userEvent.click(page.getByRole('button', { name: 'Delete table' }));
+    await vi.waitFor(() => expect(latest(onChange).container.querySelector('table')).toBeNull());
+  });
+
+  it('keeps an existing table through an edit', async () => {
+    const { onChange, textbox } = setup(
+      '<p>before</p><table><tbody><tr><th>Step</th><th>Result</th></tr>' +
+        '<tr><td>Sign in</td><td colspan="1">Works</td></tr></tbody></table>',
+    );
+
+    await userEvent.click(textbox.getByText('before'));
+    await userEvent.keyboard('{End}!');
+
+    await vi.waitFor(() => expect(latest(onChange).container.querySelector('p')?.textContent).toBe('before!'));
+    const { container } = latest(onChange);
+    const texts = (selector: string) => [...container.querySelectorAll(selector)].map(cell => cell.textContent);
+    expect(texts('th')).toEqual(['Step', 'Result']);
+    expect(texts('td')).toEqual(['Sign in', 'Works']);
+  });
+
+  it('colors and highlights the selection, and can remove the color', async () => {
+    const { onChange, textbox } = setup('<p>warning</p>');
+    const style = () => latest(onChange).container.querySelector<HTMLElement>('span')?.style;
+
+    await userEvent.click(textbox.getByText('warning'));
+    await userEvent.keyboard('{Control>}a{/Control}');
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Text color' }), 'Red');
+    await vi.waitFor(() => expect(style()?.color).toBe('rgb(220, 38, 38)'));
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Highlight' }), 'Yellow');
+    await vi.waitFor(() => expect(style()?.backgroundColor).toBe('rgba(250, 204, 21, 0.4)'));
+
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Text color' }), 'Default color');
+    await vi.waitFor(() => expect(style()?.color).toBe(''));
+    expect(style()?.backgroundColor).toBe('rgba(250, 204, 21, 0.4)');
+  });
+
+  it('keeps existing colors through an edit', async () => {
+    const { onChange, textbox } = setup(
+      '<p><span style="color: rgb(220, 38, 38)">red <strong style="color: rgb(22, 163, 74)">green</strong></span></p>' +
+        '<p><u style="background-color: rgba(250, 204, 21, 0.4)">marked</u> plain</p>',
+    );
+
+    await userEvent.click(textbox.getByText('plain'));
+    await userEvent.keyboard('{End}!');
+
+    await vi.waitFor(() => expect(latest(onChange).container.textContent).toContain('plain!'));
+    const styled = [...latest(onChange).container.querySelectorAll<HTMLElement>('span, strong')];
+    const of = (text: string) => styled.find(element => element.textContent === text)?.style;
+    expect(of('red ')?.color).toBe('rgb(220, 38, 38)');
+    expect(of('green')?.color).toBe('rgb(22, 163, 74)');
+    expect(of('marked')?.backgroundColor).toBe('rgba(250, 204, 21, 0.4)');
+    expect(of(' plain!')?.color ?? '').toBe('');
+  });
+
+  it('adds only web and mail links', async () => {
+    const { onChange, textbox } = setup('<p>docs</p>');
+
+    await userEvent.click(textbox.getByText('docs'));
+    await userEvent.keyboard('{Control>}a{/Control}');
+    await userEvent.click(page.getByRole('button', { name: 'Link', exact: true }));
+    const address = page.getByRole('textbox', { name: 'Link address' });
+    await userEvent.fill(address, 'javascript:alert(1)');
+    await userEvent.keyboard('{Enter}');
+    await expect.element(address).toBeVisible();
+
+    await userEvent.fill(address, 'https://example.com/docs');
+    await userEvent.keyboard('{Enter}');
+
+    await vi.waitFor(() =>
+      expect(latest(onChange).container.querySelector('a')?.getAttribute('href')).toBe('https://example.com/docs'),
+    );
+  });
+});

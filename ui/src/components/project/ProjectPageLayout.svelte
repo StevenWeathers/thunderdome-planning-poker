@@ -2,7 +2,7 @@
   import SidenavPageLayout, { type PageItem } from '../SidenavPageLayout.svelte';
   import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
-  import { Users, User, Package, Settings } from '@lucide/svelte';
+  import { Users, User, Package, Settings, ListTodo } from '@lucide/svelte';
 
   interface Props {
     activePage?: string;
@@ -25,6 +25,13 @@
             label: $LL.project(),
             path: `${appRoutes.projects}/${projectId}`,
             icon: Package,
+            enabled: true,
+          },
+          {
+            name: 'items',
+            label: $LL.workItems(),
+            path: `${appRoutes.projects}/${projectId}/items`,
+            icon: ListTodo,
             enabled: true,
           },
           {

@@ -25,6 +25,7 @@ import (
 	subscriptionData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/subscription"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/team"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/user"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http"
@@ -163,6 +164,7 @@ func serve(embedUseOS bool) {
 	projectDataSvc := &project.Service{DB: d.DB, Logger: logger}
 	healthCheckDataSvc := &healthcheck.Service{DB: d.DB}
 	notificationDataSvc := &notification.Service{DB: d.DB, Logger: logger}
+	workItemDataSvc := &workitem.Service{DB: d.DB, Logger: logger, HTMLSanitizerPolicy: richTextPolicy}
 
 	cook := cookie.New(cookie.Config{
 		AppDomain:           c.Http.Domain,
@@ -295,6 +297,7 @@ func serve(embedUseOS bool) {
 		ProjectDataSvc:             projectDataSvc,
 		HealthCheckDataSvc:         healthCheckDataSvc,
 		NotificationDataSvc:        notificationDataSvc,
+		WorkItemDataSvc:            workItemDataSvc,
 		UIConfig: thunderdome.UIConfig{
 			AppConfig: thunderdome.AppConfig{
 				AllowedPointValues:          c.Config.AllowedPointValues,

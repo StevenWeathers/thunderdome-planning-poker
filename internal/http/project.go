@@ -90,6 +90,8 @@ func (s *Service) projectFailure(w http.ResponseWriter, r *http.Request, action 
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrProjectKeyImmutable.Error()))
 	case errors.Is(err, thunderdome.ErrProjectKeyExists):
 		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrProjectKeyExists.Error()))
+	case errors.Is(err, thunderdome.ErrProjectItemLookupsUnavailable):
+		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrProjectItemLookupsUnavailable.Error()))
 	default:
 		ctx := r.Context()
 		sessionUserID, _ := ctx.Value(contextKeyUserID).(string)

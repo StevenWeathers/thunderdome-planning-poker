@@ -1,0 +1,268 @@
+package thunderdome
+
+import (
+	"errors"
+	"net/url"
+	"slices"
+	"strings"
+	"time"
+	"unicode/utf8"
+)
+
+const (
+	// ItemLookupNameMaxLength is the longest name of an item type, status or priority
+	ItemLookupNameMaxLength = 50
+	// ItemTitleMaxLength is the longest work item title
+	ItemTitleMaxLength = 255
+	// ItemStoryPointsMaxLength is the longest story points value
+	ItemStoryPointsMaxLength = 8
+	// ItemExternalIDMaxLength is the longest external reference ID
+	ItemExternalIDMaxLength = 100
+	// ItemExternalLinkMaxLength is the longest external reference link
+	ItemExternalLinkMaxLength = 2048
+	// ItemMaxAssignees is the most people a work item can be assigned to
+	ItemMaxAssignees = 20
+)
+
+// The hierarchy levels of item types, an item's parent is exactly one level above it
+const (
+	ItemLevelEpic     = 0
+	ItemLevelStandard = 1
+	ItemLevelSubTask  = 2
+)
+
+// The categories every item status belongs to
+const (
+	ItemCategoryToDo       = "todo"
+	ItemCategoryInProgress = "in_progress"
+	ItemCategoryDone       = "done"
+)
+
+var itemCategories = []string{ItemCategoryToDo, ItemCategoryInProgress, ItemCategoryDone}
+
+// ItemColors are the colors an item type, status or priority can have
+var ItemColors = []string{
+	"red", "orange", "amber", "yellow", "lime", "green", "emerald", "teal", "cyan", "sky", "blue", "indigo", "violet",
+	"purple", "fuchsia", "pink", "rose",
+}
+
+var (
+	// ErrItemLookupNotFound is returned when the scope has no such type, status or priority
+	ErrItemLookupNotFound = errors.New("ITEM_LOOKUP_NOT_FOUND")
+	// ErrItemLookupInvalid is returned when a type, status or priority has a bad name, color or category
+	ErrItemLookupInvalid = errors.New("ITEM_LOOKUP_INVALID")
+	// ErrItemLookupExists is returned when the name is already used here or by a parent
+	ErrItemLookupExists = errors.New("ITEM_LOOKUP_EXISTS")
+	// ErrItemPriorityLevelExists is returned when another priority of the scope has the same level
+	ErrItemPriorityLevelExists = errors.New("ITEM_PRIORITY_LEVEL_EXISTS")
+	// ErrItemLookupInUse is returned when deleting a type, status or priority work items use
+	ErrItemLookupInUse = errors.New("ITEM_LOOKUP_IN_USE")
+	// ErrItemLookupRequired is returned when a change would leave no standard type, open status or final status
+	ErrItemLookupRequired = errors.New("ITEM_LOOKUP_REQUIRED")
+
+	// ErrItemNotFound is returned when the project has no such work item
+	ErrItemNotFound = errors.New("ITEM_NOT_FOUND")
+	// ErrItemInvalid is returned when a work item field is missing or too long
+	ErrItemInvalid = errors.New("ITEM_INVALID")
+	// ErrItemDatesInvalid is returned when a date can't be read or the end is before the start
+	ErrItemDatesInvalid = errors.New("ITEM_DATES_INVALID")
+	// ErrItemLinkInvalid is returned when the external reference link isn't a web address
+	ErrItemLinkInvalid = errors.New("ITEM_LINK_INVALID")
+	// ErrItemTypeUnavailable is returned when the project doesn't offer the type
+	ErrItemTypeUnavailable = errors.New("ITEM_TYPE_UNAVAILABLE")
+	// ErrItemStatusUnavailable is returned when the project doesn't offer the status
+	ErrItemStatusUnavailable = errors.New("ITEM_STATUS_UNAVAILABLE")
+	// ErrItemPriorityUnavailable is returned when the project doesn't offer the priority
+	ErrItemPriorityUnavailable = errors.New("ITEM_PRIORITY_UNAVAILABLE")
+	// ErrItemParentInvalid is returned when the parent isn't an item of the project one level up
+	ErrItemParentInvalid = errors.New("ITEM_PARENT_INVALID")
+	// ErrItemChildrenInvalid is returned when a type change would leave children at the wrong level
+	ErrItemChildrenInvalid = errors.New("ITEM_CHILDREN_INVALID")
+	// ErrItemAssigneeInvalid is returned when an assignee has no access to the project
+	ErrItemAssigneeInvalid = errors.New("ITEM_ASSIGNEE_INVALID")
+	// ErrItemRankInvalid is returned when the items to rank between aren't neighbors of the project
+	ErrItemRankInvalid = errors.New("ITEM_RANK_INVALID")
+	// ErrItemDeleteForbidden is returned when someone other than the creator or a project admin deletes an item
+	ErrItemDeleteForbidden = errors.New("ITEM_DELETE_FORBIDDEN")
+	// ErrProjectItemLookupsUnavailable is returned when moving a project away from entries its items use
+	ErrProjectItemLookupsUnavailable = errors.New("PROJECT_ITEM_LOOKUPS_UNAVAILABLE")
+)
+
+// ItemLookupKind is one of the lists work items pick values from
+type ItemLookupKind string
+
+const (
+	ItemLookupType     ItemLookupKind = "type"
+	ItemLookupStatus   ItemLookupKind = "status"
+	ItemLookupPriority ItemLookupKind = "priority"
+)
+
+// ItemScope names the organization, department or team that owns or offers item lookups. Only the most specific ID
+// is needed, its parents are looked up.
+type ItemScope struct {
+	OrganizationID string
+	DepartmentID   string
+	TeamID         string
+}
+
+// ItemLookup is an item type, status or priority
+type ItemLookup struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// Key identifies the entry within its owner, global entries are translated by it
+	Key         string `json:"key"`
+	Description string `json:"description"`
+	Color       string `json:"color"`
+	// SortOrder is a status's position or a priority's level, lower comes first
+	SortOrder int `json:"sortOrder"`
+	// Category is a status's: todo, in_progress or done. Empty for types and priorities
+	Category string `json:"category"`
+	// HierarchyLevel is a type's level: 0 epic, 1 standard, 2 sub-task
+	HierarchyLevel int  `json:"hierarchyLevel"`
+	IsGlobal       bool `json:"isGlobal"`
+	// Inherited entries belong to a parent of the scope listed, or are global
+	Inherited bool `json:"inherited"`
+	// Hidden entries are not offered for new use
+	Hidden bool `json:"hidden"`
+	// HiddenByParent entries can't be shown again by the scope listed
+	HiddenByParent bool `json:"hiddenByParent"`
+}
+
+// ItemLookups are the types, statuses and priorities of a scope, including hidden ones
+type ItemLookups struct {
+	Types      []*ItemLookup `json:"types"`
+	Statuses   []*ItemLookup `json:"statuses"`
+	Priorities []*ItemLookup `json:"priorities"`
+}
+
+// ItemAssignee is a person a work item is assigned to, or could be
+type ItemAssignee struct {
+	ID           string `json:"id"`
+	Name         string `json:"name"`
+	Avatar       string `json:"avatar"`
+	GravatarHash string `json:"gravatarHash"`
+	PictureURL   string `json:"pictureUrl"`
+}
+
+// Item is a work item of a project
+type Item struct {
+	ID          string  `json:"id"`
+	ProjectID   string  `json:"projectId"`
+	ParentID    *string `json:"parentId"`
+	ParentKey   string  `json:"parentKey"`
+	ItemKey     string  `json:"itemKey"`
+	Title       string  `json:"title"`
+	Description string  `json:"description"`
+	TypeID      string  `json:"typeId"`
+	StatusID    string  `json:"statusId"`
+	PriorityID  *string `json:"priorityId"`
+	StoryPoints string  `json:"storyPoints"`
+	// Rank orders the items of a project, compare byte by byte
+	Rank string `json:"rank"`
+	// StartDate and EndDate are YYYY-MM-DD, empty when not set
+	StartDate             string          `json:"startDate"`
+	EndDate               string          `json:"endDate"`
+	CreatedBy             *string         `json:"createdBy"`
+	ExternalReferenceID   string          `json:"externalReferenceId"`
+	ExternalReferenceLink string          `json:"externalReferenceLink"`
+	Assignees             []*ItemAssignee `json:"assignees"`
+	CreatedAt             time.Time       `json:"createdAt"`
+	UpdatedAt             time.Time       `json:"updatedAt"`
+}
+
+// ItemInput holds the values a work item is created or updated with
+type ItemInput struct {
+	ParentID    string
+	Title       string
+	Description string
+	TypeID      string
+	// StatusID may be empty to take the first status offered when creating, or keep the current one when updating
+	StatusID              string
+	PriorityID            string
+	StoryPoints           string
+	StartDate             string
+	EndDate               string
+	ExternalReferenceID   string
+	ExternalReferenceLink string
+	AssigneeIDs           []string
+}
+
+// ItemFilter narrows a work item listing, empty values don't filter
+type ItemFilter struct {
+	TypeID     string
+	StatusID   string
+	PriorityID string
+	AssigneeID string
+	ParentID   string
+	// Search matches the title and key, ignoring case
+	Search string
+}
+
+// NormalizeItemLookup tidies and validates the name, color and category of a type, status or priority, deriving its key
+func NormalizeItemLookup(entry *ItemLookup) error {
+	entry.Name = strings.Join(strings.Fields(strings.ToValidUTF8(entry.Name, "")), " ")
+	entry.Description = strings.TrimSpace(entry.Description)
+	if entry.Name == "" || utf8.RuneCountInString(entry.Name) > ItemLookupNameMaxLength {
+		return ErrItemLookupInvalid
+	}
+	if entry.Color != "" && !slices.Contains(ItemColors, entry.Color) {
+		return ErrItemLookupInvalid
+	}
+
+	if entry.Category != "" && !slices.Contains(itemCategories, entry.Category) {
+		return ErrItemLookupInvalid
+	}
+
+	// global keys separate words with hyphens, so "In Progress" matches the global in-progress status
+	entry.Key = strings.ToLower(strings.Join(strings.Fields(strings.ReplaceAll(entry.Name, "_", " ")), "-"))
+	if entry.Key == "" || utf8.RuneCountInString(entry.Key) > ItemLookupNameMaxLength {
+		return ErrItemLookupInvalid
+	}
+
+	return nil
+}
+
+// Normalize trims and validates the values that don't depend on the database
+func (i *ItemInput) Normalize() error {
+	i.Title = strings.TrimSpace(i.Title)
+	i.StoryPoints = strings.TrimSpace(i.StoryPoints)
+	i.ExternalReferenceID = strings.TrimSpace(i.ExternalReferenceID)
+	i.ExternalReferenceLink = strings.TrimSpace(i.ExternalReferenceLink)
+
+	if i.Title == "" || utf8.RuneCountInString(i.Title) > ItemTitleMaxLength ||
+		utf8.RuneCountInString(i.StoryPoints) > ItemStoryPointsMaxLength ||
+		utf8.RuneCountInString(i.ExternalReferenceID) > ItemExternalIDMaxLength {
+		return ErrItemInvalid
+	}
+
+	var dates [2]time.Time
+	for index, value := range []string{i.StartDate, i.EndDate} {
+		if value == "" {
+			continue
+		}
+		date, err := time.Parse(time.DateOnly, value)
+		if err != nil || date.Year() < 1 {
+			return ErrItemDatesInvalid
+		}
+		dates[index] = date
+	}
+	if i.StartDate != "" && i.EndDate != "" && dates[1].Before(dates[0]) {
+		return ErrItemDatesInvalid
+	}
+
+	if i.ExternalReferenceLink != "" {
+		link, err := url.Parse(i.ExternalReferenceLink)
+		if err != nil || (link.Scheme != "http" && link.Scheme != "https") || link.Host == "" ||
+			len(i.ExternalReferenceLink) > ItemExternalLinkMaxLength {
+			return ErrItemLinkInvalid
+		}
+	}
+
+	slices.Sort(i.AssigneeIDs)
+	i.AssigneeIDs = slices.Compact(i.AssigneeIDs)
+	if len(i.AssigneeIDs) > ItemMaxAssignees {
+		return ErrItemAssigneeInvalid
+	}
+
+	return nil
+}
