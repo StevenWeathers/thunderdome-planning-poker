@@ -217,13 +217,13 @@
       {#if story.description}
         <div>
           <div class="font-bold text-sm">{$LL.planDescription()}</div>
-          <div class="unreset">{@html story.description}</div>
+          <div class="unreset [&_img]:h-auto [&_img]:max-w-full">{@html story.description}</div>
         </div>
       {/if}
       {#if story.acceptanceCriteria}
         <div>
           <div class="font-bold text-sm">{$LL.planAcceptanceCriteria()}</div>
-          <div class="unreset">{@html story.acceptanceCriteria}</div>
+          <div class="unreset [&_img]:h-auto [&_img]:max-w-full">{@html story.acceptanceCriteria}</div>
         </div>
       {/if}
       {#if isFacilitator}

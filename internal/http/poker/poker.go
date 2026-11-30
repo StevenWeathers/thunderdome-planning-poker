@@ -30,6 +30,8 @@ type PokerDataSvc interface {
 	UpdateGame(pokerID string, name string, pointValuesAllowed []string, autoFinishVoting bool, pointAverageRounding string, hideVoterIdentity bool, joinCode string, facilitatorCode string, teamID string) error
 	// GetFacilitatorCode retrieves the facilitator code for a poker game
 	GetFacilitatorCode(pokerID string) (string, error)
+	// GetStories retrieves the stories of a poker game, with only the given user's votes while they are hidden
+	GetStories(pokerID string, userID string) []*thunderdome.Story
 	// GetGameByID retrieves a poker game by its ID
 	GetGameByID(pokerID string, userID string) (*thunderdome.Poker, error)
 	// ConfirmFacilitator confirms a user as a facilitator for a poker game
@@ -100,6 +102,7 @@ type Service struct {
 	AuthService           AuthDataSvc
 	PokerService          PokerDataSvc
 	hub                   *wshub.Hub
+	items                 workItems
 }
 
 // New returns a new battle with websocket hub/client and event handlers
@@ -135,6 +138,7 @@ func New(
 		"end_async_voting":       s.AsyncVotingEnd,
 		"update_voting_deadline": s.VotingDeadlineUpdate,
 		"add_plan":               s.StoryAdd,
+		"add_work_items":         s.StoryAddFromWorkItems,
 		"revise_plan":            s.StoryRevise,
 		"burn_plan":              s.StoryDelete,
 		"story_arrange":          s.StoryArrange,
@@ -152,6 +156,7 @@ func New(
 	},
 		map[string]struct{}{
 			"add_plan":               {},
+			"add_work_items":         {},
 			"revise_plan":            {},
 			"burn_plan":              {},
 			"story_arrange":          {},

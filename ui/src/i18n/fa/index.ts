@@ -1441,6 +1441,18 @@ const fa: Translation = {
   itemSearchInDescription: 'در توضیحات',
   itemSearchInComment: 'در یک نظر',
   itemDue: 'سررسید {date:string}',
+  workItemsSelected: '{count:number} انتخاب شده',
+  workItemsSelectAll: 'انتخاب همه',
+  workItemsSelectNone: 'پاک کردن انتخاب',
+  workItemSelect: 'انتخاب {key:string}',
+  gameFromItemsCreate: 'ایجاد بازی Poker Planning',
+  gameItemsNotice:
+    'هر کسی که به بازی بپیوندد می‌تواند عنوان‌ها و توضیحات را بخواند؛ تصاویر فقط برای کسانی نمایش داده می‌شوند که به پروژه دسترسی دارند. امتیازهای نهایی در موارد کاری ذخیره می‌شوند.',
+  gameItemsRequired: 'دست‌کم یک مورد کاری انتخاب کنید.',
+  gameItemsLimit: 'حداکثر {count:number} مورد کاری در هر بار.',
+  importFromWorkItems: 'وارد کردن از موارد کاری',
+  importSelectedWorkItems: 'وارد کردن {count:number} مورد انتخاب شده',
+  selectProject: 'یک پروژه انتخاب کنید',
 };
 
 export default fa;

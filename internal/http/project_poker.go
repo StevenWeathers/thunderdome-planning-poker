@@ -128,6 +128,19 @@ func (s *Service) handleCreateProjectPokerGame() http.HandlerFunc {
 			}
 		}
 
+		// before the game is made, so that a refused item doesn't leave an empty one behind
+		if len(b.WorkItemIds) > 0 {
+			if !s.Config.FeatureProject {
+				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrGameItemInvalid.Error()))
+				return
+			}
+			if err := s.WorkItemDataSvc.CheckGameItems(ctx, projectID, sessionUserID, b.WorkItemIds,
+				s.Config.SubscriptionsEnabled); err != nil {
+				s.workItemFailure(w, r, "check poker work items", err)
+				return
+			}
+		}
+
 		var newGame *thunderdome.Poker
 		var err error
 		// a team's games belong to the team
@@ -152,6 +165,14 @@ func (s *Service) handleCreateProjectPokerGame() http.HandlerFunc {
 				zap.String("session_user_id", sessionUserID))
 			w.WriteHeader(http.StatusInternalServerError)
 			return
+		}
+
+		if len(b.WorkItemIds) > 0 {
+			if err := s.WorkItemDataSvc.AddItemsToGame(ctx, newGame.ID, sessionUserID, b.WorkItemIds,
+				s.Config.SubscriptionsEnabled, s.workItemURL); err != nil {
+				s.workItemFailure(w, r, "add poker work items", err)
+				return
+			}
 		}
 
 		// when facilitators array is passed add additional facilitators to poker

@@ -324,6 +324,7 @@ func (s *Service) StoryFinalize(ctx context.Context, pokerID string, userID stri
 	if err != nil {
 		return nil, nil, err, false
 	}
+	s.applyEstimate(context.WithoutCancel(ctx), p.ID, userID, p.Points)
 	updatedStorys, _ := json.Marshal(plans)
 	msg := wshub.CreateSocketEvent("plan_finalized", string(updatedStorys), "")
 

@@ -1447,6 +1447,18 @@ const ru: Translation = {
   itemSearchInDescription: 'В описании',
   itemSearchInComment: 'В комментарии',
   itemDue: 'Срок {date:string}',
+  workItemsSelected: 'Выбрано: {count:number}',
+  workItemsSelectAll: 'Выбрать все',
+  workItemsSelectNone: 'Снять выделение',
+  workItemSelect: 'Выбрать {key:string}',
+  gameFromItemsCreate: 'Создать игру Poker Planning',
+  gameItemsNotice:
+    'Все участники игры смогут читать названия и описания; изображения увидят только те, у кого есть доступ к проекту. Итоговые оценки сохраняются в рабочих элементах.',
+  gameItemsRequired: 'Выберите хотя бы один рабочий элемент.',
+  gameItemsLimit: 'Не более {count:number} рабочих элементов за раз.',
+  importFromWorkItems: 'Импорт из рабочих элементов',
+  importSelectedWorkItems: 'Импортировать выбранные ({count:number})',
+  selectProject: 'Выберите проект',
 };
 
 export default ru;

@@ -8,6 +8,10 @@
   import ItemList from '../../components/workitem/ItemList.svelte';
   import ItemFilters, { emptyItemFilters, type ItemFilterValues } from '../../components/workitem/ItemFilters.svelte';
   import ItemForm from '../../components/workitem/ItemForm.svelte';
+  import CreateGameFromItems from '../../components/workitem/CreateGameFromItems.svelte';
+  import { gameMaxItems } from '../../components/workitem/gameItems';
+  import SolidButton from '../../components/global/SolidButton.svelte';
+  import HollowButton from '../../components/global/HollowButton.svelte';
   import {
     emptyLookups,
     loadBlockedItems,
@@ -16,7 +20,7 @@
   } from '../../components/workitem/projectItems';
   import { user } from '../../stores';
   import { validateUserIsRegistered } from '../../validationUtils';
-  import { appRoutes } from '../../config';
+  import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -53,6 +57,9 @@
   let ready = $state(false);
   let subscriptionRequired = $state(false);
   let showCreate = $state(false);
+  // kept as items rather than IDs, so that they stay chosen across pages and filters
+  let chosen = $state<WorkItem[]>([]);
+  let showCreateGame = $state(false);
 
   const filtered = $derived(Object.values(filters).some(value => value !== ''));
 
@@ -129,6 +136,10 @@
       });
   }
 
+  function handleSelect(item: WorkItem, checked: boolean) {
+    chosen = checked ? [...chosen, item] : chosen.filter(other => other.id !== item.id);
+  }
+
   function handleCreated() {
     showCreate = false;
     getItems();
@@ -179,19 +190,52 @@
         />
         <ItemFilters {releases} {sprints} {filters} {lookups} {users} {labels} onChange={handleFilter} />
 
+        {#if chosen.length}
+          <div class="flex flex-wrap items-center gap-3 px-4 py-2 text-gray-800 dark:text-gray-200">
+            <span role="status">{$LL.workItemsSelected({ count: chosen.length })}</span>
+            <SolidButton onClick={() => (showCreateGame = true)} testid="game-from-items">
+              {$LL.gameFromItemsCreate()}
+            </SolidButton>
+            <HollowButton onClick={() => (chosen = [])}>{$LL.workItemsSelectNone()}</HollowButton>
+          </div>
+        {/if}
+
         {#if ready && items.length === 0}
           <p class="px-4 py-8 text-center text-gray-600 dark:text-gray-400">
             {filtered ? $LL.workItemsNoneMatch() : $LL.workItemsNone()}
           </p>
         {:else}
           <!-- a filtered list has gaps, so it can't say where an item should go -->
-          <ItemList {items} {lookups} {projectId} {blocked} sortable={!filtered} onReorder={handleReorder} />
+          <ItemList
+            {items}
+            {lookups}
+            {projectId}
+            {blocked}
+            sortable={!filtered}
+            onReorder={handleReorder}
+            selected={AppConfig.FeaturePoker ? chosen.map(item => item.id) : undefined}
+            maxSelected={gameMaxItems}
+            onSelect={handleSelect}
+          />
         {/if}
 
         {#if itemCount > pageLimit}
           <TableFooter bind:current={currentPage} num_items={itemCount} per_page={pageLimit} on:navigate={getItems} />
         {/if}
       </TableContainer>
+    {/if}
+
+    {#if showCreateGame}
+      <CreateGameFromItems
+        items={chosen}
+        initial={chosen.map(item => item.id)}
+        gameName={projectName}
+        {projectId}
+        toggleClose={() => (showCreateGame = false)}
+        {router}
+        {xfetch}
+        {notifications}
+      />
     {/if}
 
     {#if showCreate}

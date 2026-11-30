@@ -233,6 +233,11 @@ The CSV file must include all the following fields with no header row:
 
 _Type,Title,ReferenceId,Link,Description,AcceptanceCriteria_
 
+#### Import stories from Work Items
+
+Where [Projects](#projects) are enabled, a facilitator can choose **Import from Work Items** under **Import Stories** in
+a game, then pick work items from any project they can open. See [Poker Planning from Work Items](#poker-planning-from-work-items).
+
 #### Create a Story
 
 - Type, default: Story  
@@ -488,6 +493,25 @@ complete sprints. Deleting one is limited to project admins.
   completed it shows what was committed at the start and what was completed, added after the start and removed, as
   recorded then. Items deleted since are missing from it.
 - Deleting a sprint removes what was kept of it and returns its items to the backlog.
+
+### Poker Planning from Work Items
+
+Work items can be estimated in a game without retyping them.
+
+- Select items on the **Work items** page and choose **Create Poker Planning game**, or use the same button on a sprint
+  or the backlog on the **Backlog** page, where items without story points start selected. The game belongs to the
+  project.
+- Facilitators can also add work items to a game that already exists, with **Import Stories**.
+- Each story takes the item's title, key, type, priority and description, images included, and links back to the item.
+  **Everyone who joins the game can read this**, whether or not they can open the project.
+- Images show only to people who can open the project. Others see a placeholder saying they don't have access, in
+  their browser's language. An image a story shows is kept, and counts toward the project's image storage, until the
+  story or game is deleted.
+- Stories are copies: later changes to the item don't change the story.
+- When a story's final points are saved they become the item's story points, and its history records who saved them.
+  This happens only when that facilitator can open the item's project and the item isn't archived. `?` and the coffee
+  cup aren't saved.
+- A game takes up to 100 items at a time and skips ones it already has.
 
 ### My Work and Search
 

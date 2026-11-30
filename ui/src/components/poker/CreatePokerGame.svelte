@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
 
   import SolidButton from '../global/SolidButton.svelte';
   import HollowButton from '../global/HollowButton.svelte';
@@ -28,9 +28,22 @@
     scope?: 'user' | 'project';
     /** project teams the user can create the game for */
     projectTeams?: ProjectTeam[];
+    /** the project's work items the game's stories are made from, instead of ones entered here */
+    workItemIds?: string[];
+    /** a suggested name */
+    name?: string;
   }
 
-  let { notifications, router, xfetch, apiPrefix = '/api', scope = 'user', projectTeams = [] }: Props = $props();
+  let {
+    notifications,
+    router,
+    xfetch,
+    apiPrefix = '/api',
+    scope = 'user',
+    projectTeams = [],
+    workItemIds,
+    name = '',
+  }: Props = $props();
 
   let projectTeamId = $state('');
   const projectTeamQuery = () => (projectTeamId ? `?teamId=${projectTeamId}` : '');
@@ -56,7 +69,7 @@
     selectedTeam: '',
     votingMode: 'sync',
   };
-  let pokerSettings = $state({ ...defaultSettings });
+  let pokerSettings = $state({ ...defaultSettings, battleName: untrack(() => name) });
   let teamPokerSettings = {};
   let departmentPokerSettings = {};
   let orgPokerSettings = {};
@@ -109,6 +122,11 @@
       return;
     }
 
+    if (workItemIds?.length === 0) {
+      notifications.danger($LL.gameItemsRequired());
+      return;
+    }
+
     const pointValuesAllowed = allowedPointValues.filter(pv => {
       return points.includes(pv);
     });
@@ -124,6 +142,7 @@
       leaderCode: pokerSettings.leaderCode,
       estimationScaleId: selectedEstimationScale,
       votingMode: pokerSettings.votingMode,
+      workItemIds,
     };
 
     if (scope !== 'project' && pokerSettings.selectedTeam !== '') {
@@ -423,7 +442,7 @@
     </div>
   </div>
 
-  <div class="mb-4">
+  <div class="mb-4" class:hidden={workItemIds !== undefined}>
     <h3 class="block text-gray-700 dark:text-gray-400 text-sm font-bold mb-2">
       {$LL.plans()}
     </h3>

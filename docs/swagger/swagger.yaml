@@ -127,6 +127,13 @@ definitions:
         - sync
         - async
         type: string
+      workItemIds:
+        description: WorkItemIds are the project's work items to make stories from,
+          only for a project's games
+        items:
+          type: string
+        maxItems: 100
+        type: array
     required:
     - name
     - pointAverageRounding

@@ -74,6 +74,10 @@ func TestWorkItemReports(t *testing.T) {
 	skips := create("skips", "story", "", "5")
 	later := create("later", "story", "", "2")
 	set(sprint.ID, story, sub, skips)
+	// the history compares what happened before the start with when it started, which a database clock that steps
+	// back, as Docker Desktop's can, would get wrong for things done moments apart
+	exec(`UPDATE thunderdome.project_item_history SET created_at = created_at - INTERVAL '1 minute'`)
+	exec(`UPDATE thunderdome.project_item SET created_at = created_at - INTERVAL '1 minute'`)
 	require.NoError(t, items.StartSprint(ctx, f.teamProject, sprint.ID, date(4), date(-3)))
 	age(2)
 

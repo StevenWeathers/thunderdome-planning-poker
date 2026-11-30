@@ -476,6 +476,8 @@ func TestProjectData(t *testing.T) {
 		assert.ErrorIs(t, projects.DeleteTeamProject(ctx, f.soloTeam, p.ID), thunderdome.ErrProjectNotFound)
 
 		exec(`UPDATE thunderdome.project SET description = NULL WHERE id = $1`, p.ID)
+		// newest first, which moments alone don't settle where the database clock steps back
+		exec(`UPDATE thunderdome.project SET created_at = created_at - INTERVAL '1 hour' WHERE id <> $1`, p.ID)
 		list, count, err := projects.GetProjectsByTeam(ctx, f.team, "", 1, 0)
 		require.NoError(t, err)
 		assert.Equal(t, 2, count)

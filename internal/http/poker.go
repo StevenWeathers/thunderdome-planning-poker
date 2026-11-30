@@ -68,6 +68,8 @@ type battleRequestBody struct {
 	JoinCode             string               `json:"joinCode"`
 	FacilitatorCode      string               `json:"leaderCode"`
 	ProjectIds           []string             `json:"projectIds"`
+	// WorkItemIds are the project's work items to make stories from, only for a project's games
+	WorkItemIds []string `json:"workItemIds" validate:"max=100,dive,uuid"`
 }
 
 // handlePokerCreate handles creating a poker game

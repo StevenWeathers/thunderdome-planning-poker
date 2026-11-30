@@ -109,6 +109,7 @@
   }
 
   const addStory = (story: unknown) => sendSocketEvent('add_plan', JSON.stringify(story));
+  const addWorkItems = (itemIds: string[]) => sendSocketEvent('add_work_items', JSON.stringify({ itemIds }));
 </script>
 
 <div class="shadow-lg mb-4 rounded-lg bg-white dark:bg-gray-800" data-testid="async-stories" data-phase={phase}>
@@ -200,7 +201,14 @@
 {/if}
 
 {#if showImport}
-  <ImportModal {notifications} toggleImport={() => (showImport = false)} handlePlanAdd={addStory} {xfetch} {gameId} />
+  <ImportModal
+    {notifications}
+    toggleImport={() => (showImport = false)}
+    handlePlanAdd={addStory}
+    handleWorkItems={addWorkItems}
+    {xfetch}
+    {gameId}
+  />
 {/if}
 
 {#if revoteStoryId !== ''}

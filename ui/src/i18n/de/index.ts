@@ -1456,6 +1456,18 @@ const de: Translation = {
   itemSearchInDescription: 'In der Beschreibung',
   itemSearchInComment: 'In einem Kommentar',
   itemDue: 'Fällig {date:string}',
+  workItemsSelected: '{count:number} ausgewählt',
+  workItemsSelectAll: 'Alle auswählen',
+  workItemsSelectNone: 'Auswahl aufheben',
+  workItemSelect: '{key:string} auswählen',
+  gameFromItemsCreate: 'Poker Planning erstellen',
+  gameItemsNotice:
+    'Alle, die dem Spiel beitreten, können Titel und Beschreibungen lesen; Bilder sehen nur Personen mit Zugriff auf das Projekt. Die endgültigen Story Points werden in den Arbeitselementen gespeichert.',
+  gameItemsRequired: 'Wählen Sie mindestens ein Arbeitselement.',
+  gameItemsLimit: 'Höchstens {count:number} Arbeitselemente auf einmal.',
+  importFromWorkItems: 'Aus Arbeitselementen importieren',
+  importSelectedWorkItems: '{count:number} ausgewählte importieren',
+  selectProject: 'Projekt auswählen',
 };
 
 export default de;

@@ -1452,6 +1452,18 @@ const it: Translation = {
   itemSearchInDescription: 'Nella descrizione',
   itemSearchInComment: 'In un commento',
   itemDue: 'Scadenza {date:string}',
+  workItemsSelected: '{count:number} selezionati',
+  workItemsSelectAll: 'Seleziona tutto',
+  workItemsSelectNone: 'Annulla selezione',
+  workItemSelect: 'Seleziona {key:string}',
+  gameFromItemsCreate: 'Crea partita di Poker Planning',
+  gameItemsNotice:
+    'Chiunque partecipi alla partita può leggere titoli e descrizioni; le immagini sono visibili solo a chi può aprire il progetto. I punti finali vengono salvati sugli elementi di lavoro.',
+  gameItemsRequired: 'Scegli almeno un elemento di lavoro.',
+  gameItemsLimit: 'Fino a {count:number} elementi di lavoro alla volta.',
+  importFromWorkItems: 'Importa da elementi di lavoro',
+  importSelectedWorkItems: 'Importa {count:number} selezionati',
+  selectProject: 'Seleziona un progetto',
 };
 
 export default it;

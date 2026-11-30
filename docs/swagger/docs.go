@@ -28650,6 +28650,14 @@ const docTemplate = `{
                         "sync",
                         "async"
                     ]
+                },
+                "workItemIds": {
+                    "description": "WorkItemIds are the project's work items to make stories from, only for a project's games",
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },

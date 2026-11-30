@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/poker"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/webhook/subscription"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/go-playground/validator/v10"
@@ -715,6 +716,9 @@ type EmailService interface {
 
 // WorkItemDataSvc represents the interface for work items and the values they pick from
 type WorkItemDataSvc interface {
+	poker.WorkItemDataSvc
+	CheckGameItems(ctx context.Context, projectID string, userID string, itemIDs []string, subscribedOnly bool) error
+
 	GetItemLookups(ctx context.Context, scope thunderdome.ItemScope) (*thunderdome.ItemLookups, error)
 	CreateItemLookup(ctx context.Context, scope thunderdome.ItemScope, kind thunderdome.ItemLookupKind, entry *thunderdome.ItemLookup) error
 	UpdateItemLookup(ctx context.Context, scope thunderdome.ItemScope, kind thunderdome.ItemLookupKind, entry *thunderdome.ItemLookup) error
