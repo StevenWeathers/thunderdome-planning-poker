@@ -17,6 +17,7 @@ import (
 var historyFields = []string{
 	thunderdome.ItemHistoryType, thunderdome.ItemHistoryStatus, thunderdome.ItemHistoryPriority,
 	thunderdome.ItemHistoryTitle, thunderdome.ItemHistoryDescription, thunderdome.ItemHistoryParent,
+	thunderdome.ItemHistoryRelease,
 	thunderdome.ItemHistoryAssignees, thunderdome.ItemHistoryReporter, thunderdome.ItemHistoryLabels,
 	thunderdome.ItemHistoryStoryPoints, thunderdome.ItemHistoryStartDate, thunderdome.ItemHistoryEndDate,
 	thunderdome.ItemHistoryExternalReferenceID, thunderdome.ItemHistoryExternalReferenceLink,
@@ -47,6 +48,8 @@ var itemStateQuery = `SELECT jsonb_build_object(
 		'description', ` + textValue("md5(NULLIF(i.description, ''))") + `,
 		'parent', CASE WHEN parent.id IS NULL THEN '[]'::jsonb
 			ELSE jsonb_build_array(jsonb_build_object('id', parent.id, 'name', parent.item_key)) END,
+		'release', CASE WHEN rel.id IS NULL THEN '[]'::jsonb
+			ELSE jsonb_build_array(jsonb_build_object('id', rel.id, 'name', rel.name)) END,
 		'assignees', (SELECT COALESCE(jsonb_agg(jsonb_build_object('id', a.user_id) ORDER BY a.user_id), '[]'::jsonb)
 			FROM thunderdome.project_item_assignee a WHERE a.item_id = i.id),
 		'reporter', CASE WHEN i.reporter_id IS NULL THEN '[]'::jsonb
@@ -64,6 +67,7 @@ var itemStateQuery = `SELECT jsonb_build_object(
 	JOIN thunderdome.item_status s ON s.id = i.status_id
 	LEFT JOIN thunderdome.item_priority p ON p.id = i.priority_id
 	LEFT JOIN thunderdome.project_item parent ON parent.id = i.parent_id
+	LEFT JOIN thunderdome.project_release rel ON rel.id = i.release_id
 	WHERE i.id = $1`
 
 func readItemState(ctx context.Context, tx *sql.Tx, itemID string) (itemState, error) {

@@ -32,6 +32,7 @@ function setup(userId: string, role: string, overrides: Record<string, any> = {}
     '/api/projects/p1/item-options': { data: { types: [], statuses: [], priorities: [] } },
     '/api/projects/p1/assignable-users': { data: [] },
     '/api/projects/p1/item-labels': { data: [] },
+    '/api/projects/p1/releases': { data: [] },
     '/api/projects/p1/items/item-1': { data: item },
     '/api/projects/p1/items?parentId=item-1&limit=1000': { data: [] },
     '/api/projects/p1/items/item-1/comments': { data: [] },
@@ -113,6 +114,40 @@ describe('ProjectItem', () => {
     await userEvent.click(page.getByTestId('item-restore'));
 
     expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items/item-1/restore', { method: 'PUT' });
+  });
+
+  it('offers to move what is under it into its new release', async () => {
+    const releases = [{ id: 'r1', name: 'Version 1', releasedAt: null }];
+    const types = [{ id: 'story', name: 'Feature', key: 'feature', hierarchyLevel: 1 }];
+    const child = { ...item, id: 'sub-1', itemKey: 'APP-3', title: 'Under it', parentId: 'item-1' };
+    const { xfetch } = setup('someone', 'MEMBER', {
+      '/api/projects/p1/releases': { data: releases },
+      '/api/projects/p1/item-options': { data: { types, statuses: [], priorities: [] } },
+      '/api/projects/p1/items?parentId=item-1&limit=1000': { data: [child] },
+      // saving answers with the item as it now is
+      '/api/projects/p1/items/item-1': {
+        data: { ...item, releaseId: null, releaseName: '' },
+      },
+      '/api/projects/p1/items?limit=1000': { data: [] },
+      '/api/projects/p1/item-release': {},
+    });
+    await expect.element(page.getByText('Under it')).toBeVisible();
+
+    await userEvent.click(page.getByTestId('item-edit'));
+    await userEvent.selectOptions(page.getByRole('dialog').getByLabelText('Release'), 'r1');
+    xfetch.mockImplementationOnce(() =>
+      Promise.resolve({
+        json: () => Promise.resolve({ data: { ...item, releaseId: 'r1', releaseName: 'Version 1' } }),
+      } as Response),
+    );
+    await userEvent.click(page.getByTestId('item-save'));
+
+    await expect.element(page.getByText('Move the items under it to Version 1 too?')).toBeVisible();
+    await userEvent.click(page.getByTestId('release-include'));
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-release', {
+      method: 'PUT',
+      body: { itemIds: ['sub-1'], releaseId: 'r1', includeChildren: true },
+    });
   });
 
   it('lets a project admin delete it', async () => {

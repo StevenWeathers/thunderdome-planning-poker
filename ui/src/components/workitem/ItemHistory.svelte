@@ -89,6 +89,7 @@
     status: $LL.workItemStatus(),
     priority: $LL.workItemPriority(),
     parent: $LL.workItemParent(),
+    release: $LL.workItemRelease(),
     storyPoints: $LL.workItemStoryPoints(),
     startDate: $LL.workItemStartDate(),
     endDate: $LL.workItemEndDate(),

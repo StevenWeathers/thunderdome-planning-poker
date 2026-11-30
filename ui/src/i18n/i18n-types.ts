@@ -5235,6 +5235,206 @@ type RootTranslation = {
 	 * @param {string} actor
 	 */
 	notificationItemRestored: RequiredParams<'actor'>
+	/**
+	 * R​e​l​e​a​s​e​s
+	 */
+	releases: string
+	/**
+	 * R​e​l​e​a​s​e
+	 */
+	workItemRelease: string
+	/**
+	 * C​r​e​a​t​e​ ​r​e​l​e​a​s​e
+	 */
+	releaseCreate: string
+	/**
+	 * E​d​i​t​ ​r​e​l​e​a​s​e
+	 */
+	releaseEdit: string
+	/**
+	 * N​a​m​e
+	 */
+	releaseName: string
+	/**
+	 * T​a​r​g​e​t​ ​d​a​t​e
+	 */
+	releaseTargetDate: string
+	/**
+	 * U​p​c​o​m​i​n​g
+	 */
+	releaseUpcoming: string
+	/**
+	 * R​e​l​e​a​s​e​d
+	 */
+	releaseReleased: string
+	/**
+	 * R​e​l​e​a​s​e​d​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 */
+	releaseReleasedOn: RequiredParams<'date'>
+	/**
+	 * O​v​e​r​d​u​e
+	 */
+	releaseOverdue: string
+	/**
+	 * N​o​ ​r​e​l​e​a​s​e​s​ ​y​e​t​.
+	 */
+	releasesNone: string
+	/**
+	 * R​e​l​e​a​s​e​ ​n​o​t​ ​f​o​u​n​d​.
+	 */
+	releaseNotFound: string
+	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​d​o​n​e
+	 * @param {number} done
+	 * @param {number} total
+	 */
+	releaseProgressDone: RequiredParams<'done' | 'total'>
+	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​p​o​i​n​t​s
+	 * @param {number} done
+	 * @param {number} total
+	 */
+	releaseProgressPoints: RequiredParams<'done' | 'total'>
+	/**
+	 * {​c​o​u​n​t​}​ ​w​i​t​h​o​u​t​ ​p​o​i​n​t​s
+	 * @param {number} count
+	 */
+	releaseUnestimated: RequiredParams<'count'>
+	/**
+	 * N​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​i​n​ ​t​h​i​s​ ​r​e​l​e​a​s​e​ ​y​e​t​.
+	 */
+	releaseEmpty: string
+	/**
+	 * A​d​d​ ​i​t​e​m​s
+	 */
+	releaseAddItems: string
+	/**
+	 * A​d​d​ ​{​c​o​u​n​t​}​ ​s​e​l​e​c​t​e​d
+	 * @param {number} count
+	 */
+	releaseAddSelected: RequiredParams<'count'>
+	/**
+	 * A​l​s​o​ ​a​d​d​ ​i​t​e​m​s​ ​u​n​d​e​r​ ​t​h​e​m​ ​t​h​a​t​ ​a​r​e​n​'​t​ ​i​n​ ​a​n​o​t​h​e​r​ ​r​e​l​e​a​s​e
+	 */
+	releaseAddInclude: string
+	/**
+	 * S​h​o​w​i​n​g​ ​t​h​e​ ​f​i​r​s​t​ ​{​c​o​u​n​t​}​ ​m​a​t​c​h​e​s​.​ ​S​e​a​r​c​h​ ​t​o​ ​n​a​r​r​o​w​ ​t​h​e​m​.
+	 * @param {number} count
+	 */
+	releaseAddMore: RequiredParams<'count'>
+	/**
+	 * R​e​m​o​v​e​ ​{​k​e​y​}​ ​f​r​o​m​ ​t​h​e​ ​r​e​l​e​a​s​e
+	 * @param {string} key
+	 */
+	releaseRemoveItem: RequiredParams<'key'>
+	/**
+	 * R​e​l​e​a​s​e
+	 */
+	releaseShip: string
+	/**
+	 * R​e​o​p​e​n
+	 */
+	releaseReopen: string
+	/**
+	 * M​a​r​k​ ​{​n​a​m​e​}​ ​a​s​ ​r​e​l​e​a​s​e​d​?
+	 * @param {string} name
+	 */
+	releaseShipPrompt: RequiredParams<'name'>
+	/**
+	 * {​c​o​u​n​t​}​ ​i​t​e​m​s​ ​a​r​e​n​'​t​ ​d​o​n​e​.​ ​W​h​a​t​ ​s​h​o​u​l​d​ ​h​a​p​p​e​n​ ​t​o​ ​t​h​e​m​?
+	 * @param {number} count
+	 */
+	releaseUnfinished: RequiredParams<'count'>
+	/**
+	 * M​o​v​e​ ​t​h​e​m​ ​t​o
+	 */
+	releaseUnfinishedMove: string
+	/**
+	 * T​a​k​e​ ​t​h​e​m​ ​o​u​t​ ​o​f​ ​t​h​e​ ​r​e​l​e​a​s​e
+	 */
+	releaseUnfinishedRemove: string
+	/**
+	 * L​e​a​v​e​ ​t​h​e​m​ ​i​n​ ​t​h​e​ ​r​e​l​e​a​s​e
+	 */
+	releaseUnfinishedKeep: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​r​e​l​e​a​s​e​?​ ​I​t​s​ ​w​o​r​k​ ​i​t​e​m​s​ ​s​t​a​y​,​ ​i​n​ ​n​o​ ​r​e​l​e​a​s​e​.
+	 */
+	releaseDeleteConfirm: string
+	/**
+	 * F​i​l​t​e​r​ ​b​y​ ​r​e​l​e​a​s​e
+	 */
+	releaseFilter: string
+	/**
+	 * A​l​l​ ​r​e​l​e​a​s​e​s
+	 */
+	releaseAll: string
+	/**
+	 * N​o​ ​r​e​l​e​a​s​e
+	 */
+	releaseNoRelease: string
+	/**
+	 * M​o​v​e​ ​t​h​e​ ​i​t​e​m​s​ ​u​n​d​e​r​ ​i​t​ ​t​o​ ​{​n​a​m​e​}​ ​t​o​o​?
+	 * @param {string} name
+	 */
+	releaseChildrenMove: RequiredParams<'name'>
+	/**
+	 * R​e​m​o​v​e​ ​t​h​e​ ​i​t​e​m​s​ ​u​n​d​e​r​ ​i​t​ ​f​r​o​m​ ​t​h​e​ ​r​e​l​e​a​s​e​ ​t​o​o​?
+	 */
+	releaseChildrenRemove: string
+	/**
+	 * I​n​c​l​u​d​e​ ​t​h​e​m
+	 */
+	releaseChildrenYes: string
+	/**
+	 * O​n​l​y​ ​t​h​i​s​ ​i​t​e​m
+	 */
+	releaseChildrenNo: string
+	/**
+	 * R​e​l​e​a​s​e​ ​s​a​v​e​d​.
+	 */
+	releaseSaved: string
+	/**
+	 * R​e​l​e​a​s​e​ ​d​e​l​e​t​e​d​.
+	 */
+	releaseDeleted: string
+	/**
+	 * R​e​l​e​a​s​e​ ​m​a​r​k​e​d​ ​a​s​ ​r​e​l​e​a​s​e​d​.
+	 */
+	releaseShipped: string
+	/**
+	 * R​e​l​e​a​s​e​ ​r​e​o​p​e​n​e​d​.
+	 */
+	releaseReopened: string
+	/**
+	 * R​e​l​e​a​s​e​ ​i​t​e​m​s​ ​u​p​d​a​t​e​d​.
+	 */
+	releaseItemsUpdated: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​r​e​l​e​a​s​e​s​.
+	 */
+	releaseError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​c​h​a​n​g​e​ ​t​h​e​ ​r​e​l​e​a​s​e​.
+	 */
+	releaseSaveError: string
+	/**
+	 * T​h​i​s​ ​p​r​o​j​e​c​t​ ​a​l​r​e​a​d​y​ ​h​a​s​ ​a​ ​r​e​l​e​a​s​e​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​.
+	 */
+	releaseExists: string
+	/**
+	 * T​h​e​ ​t​a​r​g​e​t​ ​d​a​t​e​ ​c​a​n​'​t​ ​b​e​ ​b​e​f​o​r​e​ ​t​h​e​ ​s​t​a​r​t​ ​d​a​t​e​.
+	 */
+	releaseDatesInvalid: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​c​h​a​n​g​e​ ​t​h​e​ ​r​e​l​e​a​s​e​'​s​ ​i​t​e​m​s​.
+	 */
+	releaseItemsError: string
+	/**
+	 * T​h​a​t​ ​r​e​l​e​a​s​e​ ​h​a​s​ ​a​l​r​e​a​d​y​ ​b​e​e​n​ ​r​e​l​e​a​s​e​d​.
+	 */
+	releaseReleasedError: string
 }
 
 export type TranslationFunctions = {
@@ -10360,6 +10560,194 @@ export type TranslationFunctions = {
 	 * {actor} restored a work item you watch
 	 */
 	notificationItemRestored: (arg: { actor: string }) => LocalizedString
+	/**
+	 * Releases
+	 */
+	releases: () => LocalizedString
+	/**
+	 * Release
+	 */
+	workItemRelease: () => LocalizedString
+	/**
+	 * Create release
+	 */
+	releaseCreate: () => LocalizedString
+	/**
+	 * Edit release
+	 */
+	releaseEdit: () => LocalizedString
+	/**
+	 * Name
+	 */
+	releaseName: () => LocalizedString
+	/**
+	 * Target date
+	 */
+	releaseTargetDate: () => LocalizedString
+	/**
+	 * Upcoming
+	 */
+	releaseUpcoming: () => LocalizedString
+	/**
+	 * Released
+	 */
+	releaseReleased: () => LocalizedString
+	/**
+	 * Released {date}
+	 */
+	releaseReleasedOn: (arg: { date: string }) => LocalizedString
+	/**
+	 * Overdue
+	 */
+	releaseOverdue: () => LocalizedString
+	/**
+	 * No releases yet.
+	 */
+	releasesNone: () => LocalizedString
+	/**
+	 * Release not found.
+	 */
+	releaseNotFound: () => LocalizedString
+	/**
+	 * {done} of {total} done
+	 */
+	releaseProgressDone: (arg: { done: number, total: number }) => LocalizedString
+	/**
+	 * {done} of {total} points
+	 */
+	releaseProgressPoints: (arg: { done: number, total: number }) => LocalizedString
+	/**
+	 * {count} without points
+	 */
+	releaseUnestimated: (arg: { count: number }) => LocalizedString
+	/**
+	 * No work items in this release yet.
+	 */
+	releaseEmpty: () => LocalizedString
+	/**
+	 * Add items
+	 */
+	releaseAddItems: () => LocalizedString
+	/**
+	 * Add {count} selected
+	 */
+	releaseAddSelected: (arg: { count: number }) => LocalizedString
+	/**
+	 * Also add items under them that aren't in another release
+	 */
+	releaseAddInclude: () => LocalizedString
+	/**
+	 * Showing the first {count} matches. Search to narrow them.
+	 */
+	releaseAddMore: (arg: { count: number }) => LocalizedString
+	/**
+	 * Remove {key} from the release
+	 */
+	releaseRemoveItem: (arg: { key: string }) => LocalizedString
+	/**
+	 * Release
+	 */
+	releaseShip: () => LocalizedString
+	/**
+	 * Reopen
+	 */
+	releaseReopen: () => LocalizedString
+	/**
+	 * Mark {name} as released?
+	 */
+	releaseShipPrompt: (arg: { name: string }) => LocalizedString
+	/**
+	 * {count} items aren't done. What should happen to them?
+	 */
+	releaseUnfinished: (arg: { count: number }) => LocalizedString
+	/**
+	 * Move them to
+	 */
+	releaseUnfinishedMove: () => LocalizedString
+	/**
+	 * Take them out of the release
+	 */
+	releaseUnfinishedRemove: () => LocalizedString
+	/**
+	 * Leave them in the release
+	 */
+	releaseUnfinishedKeep: () => LocalizedString
+	/**
+	 * Delete this release? Its work items stay, in no release.
+	 */
+	releaseDeleteConfirm: () => LocalizedString
+	/**
+	 * Filter by release
+	 */
+	releaseFilter: () => LocalizedString
+	/**
+	 * All releases
+	 */
+	releaseAll: () => LocalizedString
+	/**
+	 * No release
+	 */
+	releaseNoRelease: () => LocalizedString
+	/**
+	 * Move the items under it to {name} too?
+	 */
+	releaseChildrenMove: (arg: { name: string }) => LocalizedString
+	/**
+	 * Remove the items under it from the release too?
+	 */
+	releaseChildrenRemove: () => LocalizedString
+	/**
+	 * Include them
+	 */
+	releaseChildrenYes: () => LocalizedString
+	/**
+	 * Only this item
+	 */
+	releaseChildrenNo: () => LocalizedString
+	/**
+	 * Release saved.
+	 */
+	releaseSaved: () => LocalizedString
+	/**
+	 * Release deleted.
+	 */
+	releaseDeleted: () => LocalizedString
+	/**
+	 * Release marked as released.
+	 */
+	releaseShipped: () => LocalizedString
+	/**
+	 * Release reopened.
+	 */
+	releaseReopened: () => LocalizedString
+	/**
+	 * Release items updated.
+	 */
+	releaseItemsUpdated: () => LocalizedString
+	/**
+	 * Failed to load releases.
+	 */
+	releaseError: () => LocalizedString
+	/**
+	 * Failed to change the release.
+	 */
+	releaseSaveError: () => LocalizedString
+	/**
+	 * This project already has a release with that name.
+	 */
+	releaseExists: () => LocalizedString
+	/**
+	 * The target date can't be before the start date.
+	 */
+	releaseDatesInvalid: () => LocalizedString
+	/**
+	 * Failed to change the release's items.
+	 */
+	releaseItemsError: () => LocalizedString
+	/**
+	 * That release has already been released.
+	 */
+	releaseReleasedError: () => LocalizedString
 }
 
 export type Formatters = {}

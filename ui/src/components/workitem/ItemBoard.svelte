@@ -5,7 +5,7 @@
 
 <script lang="ts">
   import { dndzone } from 'svelte-dnd-action';
-  import { Plus } from '@lucide/svelte';
+  import { Plus, Rocket } from '@lucide/svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import ItemBadge from './ItemBadge.svelte';
   import ItemAssignees from './ItemAssignees.svelte';
@@ -142,6 +142,12 @@
               {/if}
               <ItemBadge entry={find('types', item.typeId)} kind="types" />
               <ItemBadge entry={find('priorities', item.priorityId)} kind="priorities" />
+              {#if item.releaseName}
+                <span class="inline-flex items-center gap-1" data-testid="item-release">
+                  <Rocket class="h-3.5 w-3.5" aria-hidden="true" />
+                  {item.releaseName}
+                </span>
+              {/if}
               {#if item.assignees.length}
                 <div class="ms-auto"><ItemAssignees assignees={item.assignees} /></div>
               {/if}

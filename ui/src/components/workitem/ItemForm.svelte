@@ -14,6 +14,8 @@
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
+  import { offeredReleases } from '../release/releases';
+  import type { Release } from '../../types/release';
   import type { ItemAssignee, ItemLookupKind, ItemLookups, WorkItem } from '../../types/workitem';
 
   interface Props {
@@ -25,6 +27,7 @@
     initialParent?: WorkItem | null;
     lookups: ItemLookups;
     users: ItemAssignee[];
+    releases?: Release[];
     projectPrefix: string;
     toggleClose: () => void;
     handleSaved: (item: WorkItem) => void;
@@ -32,7 +35,7 @@
     notifications: NotificationService;
   }
 
-  let { item = null, initialStatusId = '', initialParent = null, lookups, users, projectPrefix, toggleClose, handleSaved, xfetch, notifications }: Props = $props();
+  let { item = null, initialStatusId = '', initialParent = null, lookups, users, releases = [], projectPrefix, toggleClose, handleSaved, xfetch, notifications }: Props = $props();
 
   const initial = untrack(() => item);
   const editorModule = import('../forms/RichTextEditor.svelte');
@@ -71,6 +74,9 @@
     initial ? (initial.reporter ?? null) : { id: $user.id, name: $user.name },
   );
   let uploading = $state(false);
+  // null until chosen, so that a new item can take its parent's release
+  let chosenRelease = $state<string | null>(initial ? (initial.releaseId ?? '') : null);
+  const releaseChoices = untrack(() => offeredReleases(releases, initial?.releaseId));
 
   const uploadImage = projectImageUploader(
     untrack(() => xfetch),
@@ -94,6 +100,15 @@
   const missingParent = $derived(
     initial?.parentId && level === levelOf(initial.typeId) && !parents.some(parent => parent.id === initial.parentId),
   );
+
+  // what the server will give a new item left alone: its parent's release, if that is upcoming
+  const inherited = $derived.by(() => {
+    const parent = parentId === startParent?.id ? startParent : others.find(other => other.id === parentId);
+    const release = releaseChoices.find(choice => choice.id === parent?.releaseId);
+
+    return level > 0 ? (release?.id ?? '') : '';
+  });
+  const releaseId = $derived(chosenRelease ?? inherited);
 
   function getOthers() {
     xfetch(`${projectPrefix}/items?limit=1000`)
@@ -130,6 +145,7 @@
     ITEM_ASSIGNEE_INVALID: () => $LL.workItemAssigneeInvalid(),
     ITEM_LABEL_INVALID: () => $LL.workItemLabelInvalid(),
     ITEM_REPORTER_INVALID: () => $LL.workItemReporterInvalid(),
+    RELEASE_RELEASED: () => $LL.releaseReleasedError(),
     REQUEST_TOO_LARGE: () => $LL.workItemTooLarge(),
   };
 
@@ -152,6 +168,8 @@
       assigneeIds: $state.snapshot(assigneeIds),
       labels: $state.snapshot(labels),
       reporterId: reporter?.id ?? '',
+      // left out, the server keeps or inherits it
+      ...(chosenRelease === null ? {} : { releaseId: chosenRelease }),
     };
 
     xfetch(initial ? `${projectPrefix}/items/${initial.id}` : `${projectPrefix}/items`, {
@@ -227,6 +245,21 @@
             {/if}
             {#each parents as parent (parent.id)}
               <option value={parent.id}>{parent.itemKey} {parent.title}</option>
+            {/each}
+          </SelectInput>
+        </div>
+      {/if}
+      {#if releaseChoices.length}
+        <div>
+          <label class={labelClass} for="itemRelease">{$LL.workItemRelease()}</label>
+          <SelectInput
+            value={releaseId}
+            id="itemRelease"
+            onchange={(event: Event) => (chosenRelease = (event.target as HTMLSelectElement).value)}
+          >
+            <option value="">{$LL.workItemNone()}</option>
+            {#each releaseChoices as release (release.id)}
+              <option value={release.id}>{release.name}</option>
             {/each}
           </SelectInput>
         </div>

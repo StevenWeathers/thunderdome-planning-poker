@@ -14,6 +14,7 @@ const (
 	ItemHistoryStatus                = "status"
 	ItemHistoryPriority              = "priority"
 	ItemHistoryParent                = "parent"
+	ItemHistoryRelease               = "release"
 	ItemHistoryStoryPoints           = "storyPoints"
 	ItemHistoryStartDate             = "startDate"
 	ItemHistoryEndDate               = "endDate"

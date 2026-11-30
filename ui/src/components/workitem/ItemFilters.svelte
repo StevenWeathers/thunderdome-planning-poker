@@ -6,6 +6,8 @@
     priorityId: string;
     assigneeId: string;
     label: string;
+    /** a release, or 'none' for the items in none */
+    releaseId: string;
     /** 'true' lists the archived items instead of the active ones */
     archived: string;
   };
@@ -17,6 +19,7 @@
     priorityId: '',
     assigneeId: '',
     label: '',
+    releaseId: '',
     archived: '',
   });
 </script>
@@ -28,6 +31,7 @@
   import HollowButton from '../global/HollowButton.svelte';
   import LL from '../../i18n/i18n-svelte';
   import { itemLookupName } from './itemLookups';
+  import type { Release } from '../../types/release';
   import type { ItemAssignee, ItemLookupKind, ItemLookups } from '../../types/workitem';
 
   interface Props {
@@ -36,12 +40,13 @@
     users: ItemAssignee[];
     /** the labels that can be filtered by */
     labels?: string[];
+    releases?: Release[];
     onChange: (filters: ItemFilterValues) => void;
     /** which filters to offer, all of them when left out */
     fields?: (keyof ItemFilterValues)[];
   }
 
-  let { filters, lookups, users, labels = [], onChange, fields }: Props = $props();
+  let { filters, lookups, users, labels = [], releases = [], onChange, fields }: Props = $props();
 
   const offers = (field: keyof ItemFilterValues) => !fields || fields.includes(field);
 
@@ -98,6 +103,20 @@
       <option value="">{$LL.workItemFilterLabel()}</option>
       {#each labels as label (label)}
         <option value={label}>{label}</option>
+      {/each}
+    </SelectInput>
+  {/if}
+
+  {#if offers('releaseId') && (releases.length || filters.releaseId)}
+    <SelectInput
+      value={filters.releaseId}
+      aria-label={$LL.releaseFilter()}
+      onchange={(event: Event) => set('releaseId', (event.target as HTMLSelectElement).value)}
+    >
+      <option value="">{$LL.releaseAll()}</option>
+      <option value="none">{$LL.releaseNoRelease()}</option>
+      {#each releases as release (release.id)}
+        <option value={release.id}>{release.name}</option>
       {/each}
     </SelectInput>
   {/if}

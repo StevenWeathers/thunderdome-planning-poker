@@ -78,6 +78,7 @@ export type ItemHistoryField =
   | 'status'
   | 'priority'
   | 'parent'
+  | 'release'
   | 'storyPoints'
   | 'startDate'
   | 'endDate'
@@ -130,6 +131,9 @@ export type WorkItem = {
   /** who raised the item, null when their account is gone */
   reporter: ItemAssignee | null;
   labels: string[];
+  /** null when in no release */
+  releaseId?: string | null;
+  releaseName?: string;
   /** set while archived: kept with its history, left out of listings and read only */
   archivedAt?: string | null;
   createdAt: string;

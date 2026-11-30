@@ -465,6 +465,23 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   people with access to the project can see. Images wider than 4K are scaled down, and uploads can be turned off with
   the `feature.project_image_uploads` setting.
 
+### Releases
+
+A project's **Releases** page groups work items toward a version or date. Project admins create, edit, release, reopen
+and delete releases. Everyone who can open the project can put items in them and take them out.
+
+- A release has a name, an optional description, and optional start and target dates. An upcoming release past its
+  target date is marked **Overdue**.
+- An item is in at most one release. Set it in the item form, or use **Add items** on the release's page. Filter the
+  list or board by release, including **No release**.
+- Changing the release of an item with sub-items offers to move them too. Any in a different release stay there.
+- A new sub-item starts in its parent's release, if that is still upcoming.
+- Progress counts the items by status. Where story points are numbers it adds them up, and says how many items have
+  none. Archived items aren't counted.
+- **Release** marks it released. Choose whether unfinished items move to another upcoming release, leave it, or stay.
+- A released release takes no new items until an admin chooses **Reopen**.
+- Deleting a release keeps its work items, which are then in no release.
+
 ### Watching and Notifications
 
 Work item notices appear under the bell at the top of the page. No email is sent, and you are never told about your own
@@ -514,7 +531,7 @@ Open **History** on a work item's page to see who changed what and when, newest 
 - It records creation and changes to the title, type, status, priority, parent, assignees, reporter, labels, story
   points, dates and external reference. Moving an item on the board records its new status.
 - A change to the description is noted, but earlier versions are not kept.
-- Archiving and restoring are recorded, as are links added and removed.
+- Archiving and restoring are recorded, as are links added and removed, and changes of release.
 - Reordering is not recorded, and comments are not repeated there.
 - Items created before history was added only show who created them and when.
 - Deleting an item deletes its history.

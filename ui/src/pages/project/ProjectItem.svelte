@@ -13,6 +13,8 @@
   import ItemHistory from '../../components/workitem/ItemHistory.svelte';
   import ItemLinks from '../../components/workitem/ItemLinks.svelte';
   import WatchButton from '../../components/workitem/WatchButton.svelte';
+  import ChildrenOffer from '../../components/release/ChildrenOffer.svelte';
+  import { childrenToMove } from '../../components/release/releases';
   import RichText from '../../components/workitem/RichText.svelte';
   import { emptyLookups, loadProjectItemContext, needsSubscription } from '../../components/workitem/projectItems';
   import { apiErrorCode } from '../../components/workitem/itemLookups';
@@ -24,6 +26,7 @@
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
   import type { ProjectMeta } from '../../types/project';
+  import type { Release } from '../../types/release';
   import type { ItemAssignee, ItemLookups, WorkItem } from '../../types/workitem';
 
   interface Props {
@@ -42,6 +45,9 @@
   let meta = $state<Partial<ProjectMeta>>({});
   let lookups = $state<ItemLookups>(emptyLookups());
   let users = $state<ItemAssignee[]>([]);
+  let releases = $state<Release[]>([]);
+  // the items under this one that could follow it into its new release
+  let offer = $state<{ itemIds: string[]; releaseId: string; name: string } | null>(null);
   let item = $state<WorkItem | null>(null);
   let children = $state<WorkItem[]>([]);
   let subscriptionRequired = $state(false);
@@ -98,10 +104,11 @@
     showDelete = false;
     showAddChild = false;
     showArchive = false;
+    offer = null;
 
     loadProjectItemContext(xfetch, projectPrefix)
       .then(context => {
-        ({ projectName, meta, lookups, users } = context);
+        ({ projectName, meta, lookups, users, releases } = context);
         getItem(id);
       })
       .catch(async error => {
@@ -119,9 +126,34 @@
     untrack(() => load(id));
   });
 
-  function handleSaved() {
+  function handleSaved(saved: WorkItem) {
     showEdit = false;
+    const from = item?.releaseId ?? null;
+    const to = saved?.releaseId ?? null;
+    if (from !== to) {
+      const following = childrenToMove(children, from, to);
+      if (following.length) {
+        offer = { itemIds: following.map(child => child.id), releaseId: to ?? '', name: saved.releaseName ?? '' };
+      }
+    }
     getItem(itemId);
+  }
+
+  function moveChildren() {
+    if (!offer) {
+      return;
+    }
+    const { itemIds, releaseId } = offer;
+    offer = null;
+
+    xfetch(`${projectPrefix}/item-release`, { method: 'PUT', body: { itemIds, releaseId, includeChildren: true } })
+      .then(() => {
+        notifications.success($LL.releaseItemsUpdated());
+        getItem(itemId);
+      })
+      .catch(() => {
+        notifications.danger($LL.releaseItemsError());
+      });
   }
 
   function handleChildAdded() {
@@ -286,6 +318,18 @@
           </div>
         {/if}
         <div>
+          <dt class={termClass}>{$LL.workItemRelease()}</dt>
+          <dd>
+            {#if item.releaseId}
+              <a class={linkClass} href="{appRoutes.projects}/{projectId}/releases/{item.releaseId}">
+                {item.releaseName}
+              </a>
+            {:else}
+              {$LL.workItemNone()}
+            {/if}
+          </dd>
+        </div>
+        <div>
           <dt class={termClass}>{$LL.workItemReporter()}</dt>
           <dd>
             {#if item.reporter}
@@ -367,6 +411,7 @@
 
     {#if showEdit && item}
       <ItemForm
+        {releases}
         {item}
         {lookups}
         {users}
@@ -380,6 +425,7 @@
 
     {#if showAddChild && item}
       <ItemForm
+        {releases}
         initialParent={item}
         {lookups}
         {users}
@@ -388,6 +434,15 @@
         handleSaved={handleChildAdded}
         {xfetch}
         {notifications}
+      />
+    {/if}
+
+    {#if offer}
+      <ChildrenOffer
+        question={offer.releaseId ? $LL.releaseChildrenMove({ name: offer.name }) : $LL.releaseChildrenRemove()}
+        onOnly={() => (offer = null)}
+        onInclude={moveChildren}
+        toggleClose={() => (offer = null)}
       />
     {/if}
 
