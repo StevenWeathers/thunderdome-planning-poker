@@ -106,7 +106,8 @@
 </svelte:head>
 
 <ProjectPageLayout activePage="board" {projectId} canManage={meta.canManage}>
-  <div class="mx-auto px-4 py-4 md:py-6 lg:py-8">
+  <!-- fills the page so that the board's columns can reach the bottom of it -->
+  <div class="flex h-full flex-col px-4 py-4 md:py-6 lg:py-8">
     <h1 class="mb-4 text-3xl font-semibold font-rajdhani dark:text-white break-words">
       <a class="hover:underline" href="{appRoutes.projects}/{projectId}">{projectName}</a>
       <span class="text-gray-500 dark:text-gray-400">{$LL.workItemBoard()}</span>

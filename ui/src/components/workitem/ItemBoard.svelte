@@ -75,10 +75,10 @@
     lookups.statuses.filter(status => !status.hidden || status.id === item.statusId);
 </script>
 
-<div class="grid items-start gap-4 md:grid-cols-3">
+<div class="grid flex-1 gap-4 md:grid-cols-3">
   {#each itemCategories as category (category)}
     <section
-      class="rounded-lg bg-gray-200/60 p-2 dark:bg-gray-800"
+      class="flex flex-col rounded-lg bg-gray-200/60 p-2 dark:bg-gray-800"
       aria-labelledby="board-{category}"
       data-testid="board-column-{category}"
     >
@@ -90,7 +90,7 @@
         <p class="px-2 text-sm text-gray-500 dark:text-gray-400">{$LL.workItemBoardNoStatus()}</p>
       {/if}
       <ul
-        class="flex min-h-24 flex-col gap-2 rounded p-1"
+        class="flex min-h-24 flex-1 flex-col gap-2 rounded p-1"
         aria-label={itemCategoryName(category, $LL)}
         use:dndzone={{
           items: columns[category],
