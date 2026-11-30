@@ -5,7 +5,6 @@
   import SolidButton from '../global/SolidButton.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
-  import Editor from '../forms/Editor.svelte';
   import LL from '../../i18n/i18n-svelte';
   import { apiErrorCode, itemLookupName } from './itemLookups';
 
@@ -28,6 +27,7 @@
   let { item = null, lookups, users, projectPrefix, toggleClose, handleSaved, xfetch, notifications }: Props = $props();
 
   const initial = untrack(() => item);
+  const editorModule = import('../forms/RichTextEditor.svelte');
   // hidden entries are only offered to the item already using them
   const offered = (kind: ItemLookupKind, current: string | null | undefined) =>
     lookups[kind].filter(entry => !entry.hidden || entry.id === current);
@@ -219,14 +219,17 @@
 
     <div>
       <div class={labelClass}>{$LL.description()}</div>
-      <div class="rounded bg-white text-black">
-        <Editor
-          content={description}
-          placeholder={$LL.description()}
+      <!-- loaded when first needed, so that reading items doesn't download the editor -->
+      {#await editorModule}
+        <div class="min-h-40"></div>
+      {:then { default: RichTextEditor }}
+        <RichTextEditor
+          content={initial?.description ?? ''}
+          label={$LL.description()}
           id="itemDescription"
-          handleTextChange={(html: string) => (description = html)}
+          onChange={(html: string) => (description = html)}
         />
-      </div>
+      {/await}
     </div>
 
     <div class="text-right">

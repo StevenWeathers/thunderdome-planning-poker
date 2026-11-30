@@ -4695,6 +4695,78 @@ type RootTranslation = {
 	 * C​a​t​e​g​o​r​y
 	 */
 	workItemCategory: string
+	/**
+	 * T​e​x​t​ ​f​o​r​m​a​t​t​i​n​g
+	 */
+	richTextToolbar: string
+	/**
+	 * U​n​d​o
+	 */
+	richTextUndo: string
+	/**
+	 * R​e​d​o
+	 */
+	richTextRedo: string
+	/**
+	 * P​a​r​a​g​r​a​p​h​ ​s​t​y​l​e
+	 */
+	richTextStyle: string
+	/**
+	 * N​o​r​m​a​l
+	 */
+	richTextParagraph: string
+	/**
+	 * H​e​a​d​i​n​g
+	 */
+	richTextHeading: string
+	/**
+	 * S​u​b​h​e​a​d​i​n​g
+	 */
+	richTextSubheading: string
+	/**
+	 * Q​u​o​t​e
+	 */
+	richTextQuote: string
+	/**
+	 * C​o​d​e​ ​b​l​o​c​k
+	 */
+	richTextCode: string
+	/**
+	 * B​o​l​d
+	 */
+	richTextBold: string
+	/**
+	 * I​t​a​l​i​c
+	 */
+	richTextItalic: string
+	/**
+	 * U​n​d​e​r​l​i​n​e
+	 */
+	richTextUnderline: string
+	/**
+	 * S​t​r​i​k​e​t​h​r​o​u​g​h
+	 */
+	richTextStrikethrough: string
+	/**
+	 * B​u​l​l​e​t​e​d​ ​l​i​s​t
+	 */
+	richTextBulletList: string
+	/**
+	 * N​u​m​b​e​r​e​d​ ​l​i​s​t
+	 */
+	richTextNumberedList: string
+	/**
+	 * L​i​n​k
+	 */
+	richTextLink: string
+	/**
+	 * L​i​n​k​ ​a​d​d​r​e​s​s
+	 */
+	richTextLinkAddress: string
+	/**
+	 * A​d​d​ ​l​i​n​k
+	 */
+	richTextLinkApply: string
 }
 
 export type TranslationFunctions = {
@@ -9300,6 +9372,78 @@ export type TranslationFunctions = {
 	 * Category
 	 */
 	workItemCategory: () => LocalizedString
+	/**
+	 * Text formatting
+	 */
+	richTextToolbar: () => LocalizedString
+	/**
+	 * Undo
+	 */
+	richTextUndo: () => LocalizedString
+	/**
+	 * Redo
+	 */
+	richTextRedo: () => LocalizedString
+	/**
+	 * Paragraph style
+	 */
+	richTextStyle: () => LocalizedString
+	/**
+	 * Normal
+	 */
+	richTextParagraph: () => LocalizedString
+	/**
+	 * Heading
+	 */
+	richTextHeading: () => LocalizedString
+	/**
+	 * Subheading
+	 */
+	richTextSubheading: () => LocalizedString
+	/**
+	 * Quote
+	 */
+	richTextQuote: () => LocalizedString
+	/**
+	 * Code block
+	 */
+	richTextCode: () => LocalizedString
+	/**
+	 * Bold
+	 */
+	richTextBold: () => LocalizedString
+	/**
+	 * Italic
+	 */
+	richTextItalic: () => LocalizedString
+	/**
+	 * Underline
+	 */
+	richTextUnderline: () => LocalizedString
+	/**
+	 * Strikethrough
+	 */
+	richTextStrikethrough: () => LocalizedString
+	/**
+	 * Bulleted list
+	 */
+	richTextBulletList: () => LocalizedString
+	/**
+	 * Numbered list
+	 */
+	richTextNumberedList: () => LocalizedString
+	/**
+	 * Link
+	 */
+	richTextLink: () => LocalizedString
+	/**
+	 * Link address
+	 */
+	richTextLinkAddress: () => LocalizedString
+	/**
+	 * Add link
+	 */
+	richTextLinkApply: () => LocalizedString
 }
 
 export type Formatters = {}
