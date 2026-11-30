@@ -123,6 +123,16 @@ test.describe("Project sprints", { tag: ["@project"] }, () => {
     await expect(page.getByTestId("report-list-done")).toContainText("Checkout");
     await expect(page.getByTestId("report-list-notDone")).toContainText("Search");
 
+    await expect(page.getByRole("img", { name: "Burndown of Sprint 1" })).toBeVisible();
+
+    // the reports follow from what was just done
+    await page.goto(`/projects/${projectId}/reports`);
+    await expect(page.getByRole("img", { name: "Burndown of Sprint 1" })).toBeVisible();
+    await expect(page.getByTestId("velocity-average")).toContainText("1 sprint: 5");
+    await expect(page.getByTestId("report-cycle")).toContainText("No items were finished");
+    await page.getByRole("radio", { name: "Lead time" }).check();
+    await expect(page.getByTestId("cycle-count")).toContainText("1");
+
     // reopening brings back what completing moved on
     await page.goto(backlogPage);
     await page.getByText("Completed sprints (1)").click();

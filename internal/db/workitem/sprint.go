@@ -17,10 +17,10 @@ import (
 func sprintMembers(sprintID string) string {
 	return fmt.Sprintf(`WITH RECURSIVE members AS (
 			SELECT i.id, i.parent_id, s.category,
-				CASE WHEN i.story_points ~ '^([0-9]+([.][0-9]+)?|[.][0-9]+)$' THEN i.story_points::numeric END AS points
+				CASE WHEN i.story_points ~ '%[2]s' THEN i.story_points::numeric END AS points
 			FROM thunderdome.project_item i
 			JOIN thunderdome.item_status s ON s.id = i.status_id
-			WHERE i.sprint_id = %s AND i.archived_at IS NULL
+			WHERE i.sprint_id = %[1]s AND i.archived_at IS NULL
 		), covered AS (
 			SELECT parent_id AS id FROM members WHERE points IS NOT NULL AND parent_id IS NOT NULL
 			UNION
@@ -30,7 +30,7 @@ func sprintMembers(sprintID string) string {
 		SELECT m.id, m.category, CASE WHEN c.id IS NULL THEN m.points END AS points,
 			m.points IS NULL AND c.id IS NULL AS unestimated
 		FROM members m
-		LEFT JOIN covered c ON c.id = m.id`, sprintID)
+		LEFT JOIN covered c ON c.id = m.id`, sprintID, pointsText)
 }
 
 // progressOf adds up rows of category, points and unestimated

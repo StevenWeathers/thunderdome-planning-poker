@@ -428,6 +428,9 @@
     router.on(`${appRoutes.projects}/:projectId/sprints/:sprintId`, params => {
       showPage(() => import('./pages/project/ProjectSprint.svelte'), params, 'project-sprint');
     });
+    router.on(`${appRoutes.projects}/:projectId/reports`, params => {
+      showPage(() => import('./pages/project/ProjectReports.svelte'), params, 'project-reports');
+    });
     router.on(`${appRoutes.projects}/:projectId/releases`, params => {
       showPage(() => import('./pages/project/ProjectReleases.svelte'), params, 'project-releases');
     });

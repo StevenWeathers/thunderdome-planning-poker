@@ -1514,6 +1514,13 @@ definitions:
       updatedDate:
         type: string
     type: object
+  thunderdome.Amount:
+    properties:
+      items:
+        type: number
+      points:
+        type: number
+    type: object
   thunderdome.ApplicationStats:
     properties:
       activeBattleCount:
@@ -1625,6 +1632,24 @@ definitions:
       userSubscriptionActiveCount:
         type: integer
     type: object
+  thunderdome.BurndownDay:
+    properties:
+      date:
+        description: Date is YYYY-MM-DD in the viewer's time zone
+        type: string
+      ideal:
+        allOf:
+        - $ref: '#/definitions/thunderdome.Amount'
+        description: Ideal is what would remain if the work at the start were done
+          evenly over the working days
+      remaining:
+        allOf:
+        - $ref: '#/definitions/thunderdome.Amount'
+        description: Remaining is the work not done and Total all of it, nil for days
+          that haven't happened
+      total:
+        $ref: '#/definitions/thunderdome.Amount'
+    type: object
   thunderdome.CheckinComment:
     properties:
       checkin_id:
@@ -1686,6 +1711,24 @@ definitions:
         type: string
       verified:
         type: boolean
+    type: object
+  thunderdome.CycleTimeItem:
+    properties:
+      cycleDays:
+        description: CycleDays is from first being in progress until finished, nil
+          when it never was
+        type: number
+      finishedAt:
+        type: string
+      id:
+        type: string
+      itemKey:
+        type: string
+      leadDays:
+        description: LeadDays is from creation until finished
+        type: number
+      title:
+        type: string
     type: object
   thunderdome.Department:
     properties:
@@ -2829,6 +2872,17 @@ definitions:
       updatedAt:
         type: string
     type: object
+  thunderdome.SprintBurndown:
+    properties:
+      days:
+        items:
+          $ref: '#/definitions/thunderdome.BurndownDay'
+        type: array
+      start:
+        allOf:
+        - $ref: '#/definitions/thunderdome.Amount'
+        description: Start is the work in the sprint when it started
+    type: object
   thunderdome.SprintReportItem:
     properties:
       atEnd:
@@ -2852,6 +2906,19 @@ definitions:
           it had none to count
         type: number
       title:
+        type: string
+    type: object
+  thunderdome.SprintVelocity:
+    properties:
+      committed:
+        $ref: '#/definitions/thunderdome.Amount'
+      completed:
+        $ref: '#/definitions/thunderdome.Amount'
+      completedAt:
+        type: string
+      id:
+        type: string
+      name:
         type: string
     type: object
   thunderdome.Story:
@@ -11860,6 +11927,51 @@ paths:
       summary: Get Project Blocked Items
       tags:
       - workItem
+  /projects/{projectId}/cycle-time:
+    get:
+      description: get the cycle and lead time of the done work items finished in
+        the last 30, 90 or 180 days
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: how far back to look, 30, 90 (default) or 180
+        in: query
+        name: days
+        type: integer
+      - description: only items of this type
+        in: query
+        name: typeId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.CycleTimeItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Cycle Time
+      tags:
+      - report
   /projects/{projectId}/estimation-scales:
     get:
       description: get the estimation scales of the project's team and organization
@@ -14195,6 +14307,58 @@ paths:
       summary: Update Project Sprint
       tags:
       - sprint
+  /projects/{projectId}/sprints/{sprintId}/burndown:
+    get:
+      description: get the work left in a sprint that has started, day by day, with
+        an ideal line skipping weekends
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the sprint ID
+        in: path
+        name: sprintId
+        required: true
+        type: string
+      - description: minutes the viewer's days are ahead of UTC
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SprintBurndown'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sprint Burndown
+      tags:
+      - report
   /projects/{projectId}/sprints/{sprintId}/complete:
     post:
       description: completes the active sprint, moving its unfinished work items to
@@ -14756,6 +14920,39 @@ paths:
       summary: Update Project User
       tags:
       - project
+  /projects/{projectId}/velocity:
+    get:
+      description: get what the last 10 completed sprints committed to and finished,
+        oldest first
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SprintVelocity'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Velocity
+      tags:
+      - report
   /retro-templates/public:
     get:
       description: get list of public retro templates

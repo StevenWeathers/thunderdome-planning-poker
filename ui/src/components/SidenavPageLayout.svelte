@@ -27,9 +27,11 @@
   let enabledPages = $derived(pages.filter(page => page.enabled));
 </script>
 
-<section class="flex min-h-screen">
+<!-- the width is set so that the height is worked out at it, which matters for content such as charts that grow taller
+     as they grow wider -->
+<section class="flex min-h-screen w-full">
   <SideNavigation menuItems={enabledPages} {activePage} {menuType} {expanded} />
-  <div class="flex-1 px-4 py-4 md:py-6 md:px-6 lg:py-8 lg:px-8">
+  <div class="min-w-0 flex-1 px-4 py-4 md:py-6 md:px-6 lg:py-8 lg:px-8">
     {@render children?.()}
   </div>
 </section>

@@ -5659,6 +5659,119 @@ type RootTranslation = {
 	 * S​p​r​i​n​t​ ​n​o​t​ ​f​o​u​n​d​.
 	 */
 	sprintNotFound: string
+	/**
+	 * R​e​p​o​r​t​s
+	 */
+	reports: string
+	/**
+	 * B​u​r​n​d​o​w​n
+	 */
+	reportBurndown: string
+	/**
+	 * B​u​r​n​d​o​w​n​ ​o​f​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	reportBurndownOf: RequiredParams<'name'>
+	/**
+	 * V​e​l​o​c​i​t​y
+	 */
+	reportVelocity: string
+	/**
+	 * C​y​c​l​e​ ​a​n​d​ ​l​e​a​d​ ​t​i​m​e
+	 */
+	reportCycleTime: string
+	/**
+	 * C​y​c​l​e​ ​t​i​m​e
+	 */
+	reportCycle: string
+	/**
+	 * L​e​a​d​ ​t​i​m​e
+	 */
+	reportLead: string
+	/**
+	 * T​i​m​e​ ​m​e​a​s​u​r​e​d
+	 */
+	reportTimeMeasured: string
+	/**
+	 * M​e​a​s​u​r​e​ ​i​n
+	 */
+	reportUnit: string
+	/**
+	 * P​o​i​n​t​s
+	 */
+	reportPoints: string
+	/**
+	 * I​t​e​m​s
+	 */
+	reportItems: string
+	/**
+	 * R​e​m​a​i​n​i​n​g
+	 */
+	reportRemaining: string
+	/**
+	 * T​o​t​a​l​ ​i​n​ ​s​p​r​i​n​t
+	 */
+	reportTotal: string
+	/**
+	 * I​d​e​a​l
+	 */
+	reportIdeal: string
+	/**
+	 * D​a​t​e
+	 */
+	reportDate: string
+	/**
+	 * S​h​o​w​ ​f​i​g​u​r​e​s
+	 */
+	reportShowData: string
+	/**
+	 * S​t​a​r​t​ ​a​ ​s​p​r​i​n​t​ ​t​o​ ​s​e​e​ ​i​t​s​ ​b​u​r​n​d​o​w​n​.
+	 */
+	reportNoSprint: string
+	/**
+	 * C​o​m​p​l​e​t​e​ ​a​ ​s​p​r​i​n​t​ ​t​o​ ​s​e​e​ ​v​e​l​o​c​i​t​y​.
+	 */
+	reportNoVelocity: string
+	/**
+	 * A​v​e​r​a​g​e​ ​c​o​m​p​l​e​t​e​d​,​ ​l​a​s​t​ ​{​c​o​u​n​t​}​ ​{​{​s​p​r​i​n​t​|​s​p​r​i​n​t​s​}​}​:​ ​{​v​a​l​u​e​}
+	 * @param {number} count
+	 * @param {number} value
+	 */
+	reportAverage: RequiredParams<'count' | 'value'>
+	/**
+	 * P​e​r​i​o​d
+	 */
+	reportPeriod: string
+	/**
+	 * L​a​s​t​ ​{​c​o​u​n​t​}​ ​d​a​y​s
+	 * @param {number} count
+	 */
+	reportLastDays: RequiredParams<'count'>
+	/**
+	 * N​o​ ​i​t​e​m​s​ ​w​e​r​e​ ​f​i​n​i​s​h​e​d​ ​i​n​ ​t​h​i​s​ ​p​e​r​i​o​d​.
+	 */
+	reportNoCycle: string
+	/**
+	 * M​e​d​i​a​n
+	 */
+	reportMedian: string
+	/**
+	 * 8​5​t​h​ ​p​e​r​c​e​n​t​i​l​e
+	 */
+	reportPercentile: string
+	/**
+	 * {​v​a​l​u​e​}​ ​{​{​d​a​y​|​d​a​y​s​}​}
+	 * @param {number} value
+	 */
+	reportDays: RequiredParams<'value'>
+	/**
+	 * F​i​n​i​s​h​e​d
+	 */
+	reportFinished: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​r​e​p​o​r​t​.
+	 */
+	reportError: string
 }
 
 export type TranslationFunctions = {
@@ -11184,6 +11297,114 @@ export type TranslationFunctions = {
 	 * Sprint not found.
 	 */
 	sprintNotFound: () => LocalizedString
+	/**
+	 * Reports
+	 */
+	reports: () => LocalizedString
+	/**
+	 * Burndown
+	 */
+	reportBurndown: () => LocalizedString
+	/**
+	 * Burndown of {name}
+	 */
+	reportBurndownOf: (arg: { name: string }) => LocalizedString
+	/**
+	 * Velocity
+	 */
+	reportVelocity: () => LocalizedString
+	/**
+	 * Cycle and lead time
+	 */
+	reportCycleTime: () => LocalizedString
+	/**
+	 * Cycle time
+	 */
+	reportCycle: () => LocalizedString
+	/**
+	 * Lead time
+	 */
+	reportLead: () => LocalizedString
+	/**
+	 * Time measured
+	 */
+	reportTimeMeasured: () => LocalizedString
+	/**
+	 * Measure in
+	 */
+	reportUnit: () => LocalizedString
+	/**
+	 * Points
+	 */
+	reportPoints: () => LocalizedString
+	/**
+	 * Items
+	 */
+	reportItems: () => LocalizedString
+	/**
+	 * Remaining
+	 */
+	reportRemaining: () => LocalizedString
+	/**
+	 * Total in sprint
+	 */
+	reportTotal: () => LocalizedString
+	/**
+	 * Ideal
+	 */
+	reportIdeal: () => LocalizedString
+	/**
+	 * Date
+	 */
+	reportDate: () => LocalizedString
+	/**
+	 * Show figures
+	 */
+	reportShowData: () => LocalizedString
+	/**
+	 * Start a sprint to see its burndown.
+	 */
+	reportNoSprint: () => LocalizedString
+	/**
+	 * Complete a sprint to see velocity.
+	 */
+	reportNoVelocity: () => LocalizedString
+	/**
+	 * Average completed, last {count} {{sprint|sprints}}: {value}
+	 */
+	reportAverage: (arg: { count: number, value: number }) => LocalizedString
+	/**
+	 * Period
+	 */
+	reportPeriod: () => LocalizedString
+	/**
+	 * Last {count} days
+	 */
+	reportLastDays: (arg: { count: number }) => LocalizedString
+	/**
+	 * No items were finished in this period.
+	 */
+	reportNoCycle: () => LocalizedString
+	/**
+	 * Median
+	 */
+	reportMedian: () => LocalizedString
+	/**
+	 * 85th percentile
+	 */
+	reportPercentile: () => LocalizedString
+	/**
+	 * {value} {{day|days}}
+	 */
+	reportDays: (arg: { value: number }) => LocalizedString
+	/**
+	 * Finished
+	 */
+	reportFinished: () => LocalizedString
+	/**
+	 * Failed to load the report.
+	 */
+	reportError: () => LocalizedString
 }
 
 export type Formatters = {}

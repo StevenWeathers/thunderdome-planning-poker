@@ -5,6 +5,8 @@
   import ItemList from '../../components/workitem/ItemList.svelte';
   import ProgressBar from '../../components/workitem/ProgressBar.svelte';
   import SprintReport from '../../components/sprint/SprintReport.svelte';
+  import SprintBurndown from '../../components/report/SprintBurndown.svelte';
+  import UnitSwitch from '../../components/report/UnitSwitch.svelte';
   import { formatReleaseDate } from '../../components/release/releases';
   import { emptyLookups, loadProjectItemContext, needsSubscription } from '../../components/workitem/projectItems';
   import { itemCategories, itemCategoryName } from '../../components/workitem/itemLookups';
@@ -16,6 +18,7 @@
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
   import type { ProjectMeta } from '../../types/project';
+  import type { ReportUnit } from '../../types/report';
   import type { Sprint, SprintReportItem } from '../../types/sprint';
   import type { ItemLookups, WorkItem } from '../../types/workitem';
 
@@ -42,6 +45,7 @@
   let items = $state<WorkItem[]>([]);
   let itemCount = $state(0);
   let missing = $state(false);
+  let unit = $state<ReportUnit>('points');
   let subscriptionRequired = $state(false);
 
   const categoryOf = (item: WorkItem) =>
@@ -131,6 +135,22 @@
         <p class="mb-4 whitespace-pre-wrap break-words">{sprint.goal}</p>
       {/if}
       <div class="mb-6"><ProgressBar progress={sprint.progress} /></div>
+
+      {#if sprint.state !== 'planned'}
+        <section
+          class="mb-6 rounded-lg bg-white p-4 shadow dark:bg-gray-800"
+          aria-labelledby="sprint-burndown"
+          data-testid="report-burndown"
+        >
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <h2 id="sprint-burndown" class="font-rajdhani text-xl font-semibold uppercase dark:text-white">
+              {$LL.reportBurndown()}
+            </h2>
+            <UnitSwitch bind:unit />
+          </div>
+          <SprintBurndown {xfetch} {notifications} {projectPrefix} {sprint} {unit} />
+        </section>
+      {/if}
 
       {#if sprint.state === 'completed'}
         <SprintReport items={report} {projectId} />
