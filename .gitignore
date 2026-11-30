@@ -14,7 +14,8 @@
 .DS_Store
 node_modules/
 dist/
-release/
+# GoReleaser's output, only at the root as source folders can be called release too
+/release/
 swaggerdocs/
 ui/coverage
 # how static assets get bundled
