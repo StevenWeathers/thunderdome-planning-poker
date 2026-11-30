@@ -61,6 +61,7 @@ function setup({ count = items.length, failMove = false } = {}) {
       '/api/projects/p1/item-options': { data: lookups },
       '/api/projects/p1/assignable-users': { data: [{ id: 'u1', name: 'Sam' }] },
       '/api/projects/p1/item-labels': { data: ['api'] },
+      '/api/projects/p1/releases': { data: [] },
       '/api/projects/p1/blocked-items': { data: ['2'] },
     };
     const body = responses[url] ?? { data: items, meta: { count } };

@@ -22,6 +22,7 @@
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
   import type { ProjectMeta } from '../../types/project';
+  import type { Release } from '../../types/release';
   import type { ItemAssignee, ItemLookups, WorkItem } from '../../types/workitem';
 
   interface Props {
@@ -41,6 +42,7 @@
   let lookups = $state<ItemLookups>(emptyLookups());
   let users = $state<ItemAssignee[]>([]);
   let labels = $state<string[]>([]);
+  let releases = $state<Release[]>([]);
   let items = $state<WorkItem[]>([]);
   let itemCount = $state(0);
   let currentPage = $state(1);
@@ -139,7 +141,7 @@
 
     loadProjectItemContext(xfetch, projectPrefix)
       .then(context => {
-        ({ projectName, meta, lookups, users, labels } = context);
+        ({ projectName, meta, lookups, users, labels, releases } = context);
         getItems();
       })
       .catch(async error => {
@@ -173,7 +175,7 @@
           createButtonHandler={() => (showCreate = true)}
           createBtnTestId="item-create"
         />
-        <ItemFilters {filters} {lookups} {users} {labels} onChange={handleFilter} />
+        <ItemFilters {releases} {filters} {lookups} {users} {labels} onChange={handleFilter} />
 
         {#if ready && items.length === 0}
           <p class="px-4 py-8 text-center text-gray-600 dark:text-gray-400">
@@ -192,6 +194,7 @@
 
     {#if showCreate}
       <ItemForm
+        {releases}
         {lookups}
         {users}
         {projectPrefix}

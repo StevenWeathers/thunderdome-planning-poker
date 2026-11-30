@@ -185,6 +185,9 @@ type Item struct {
 	// Reporter is who raised the item, nil when their account is gone
 	Reporter *ItemAssignee `json:"reporter"`
 	Labels   []string      `json:"labels"`
+	// ReleaseID is the release the item is in, nil when in none
+	ReleaseID   *string `json:"releaseId"`
+	ReleaseName string  `json:"releaseName"`
 	// ArchivedAt is set while the item is archived: kept with its history, but out of the way and read only
 	ArchivedAt *time.Time `json:"archivedAt"`
 	CreatedAt  time.Time  `json:"createdAt"`
@@ -209,6 +212,9 @@ type ItemInput struct {
 	// ReporterID may be empty to name whoever creates the item, or keep the current reporter when updating
 	ReporterID string
 	Labels     []string
+	// ReleaseID is nil to keep the current release, or when creating to take the parent's if it is upcoming. Empty puts
+	// the item in none.
+	ReleaseID *string
 	// ActorID is who is saving, which decides who they may name as reporter
 	ActorID string
 	// ActorIsAdmin is set for global admins
@@ -228,6 +234,8 @@ type ItemFilter struct {
 	Search string
 	// Archived lists the archived items instead of the active ones
 	Archived bool
+	// ReleaseID is a release, or ItemFilterNoRelease for the items in none
+	ReleaseID string
 }
 
 // NormalizeItemLookup tidies and validates the name, color and category of a type, status or priority, deriving its key

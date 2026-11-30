@@ -1,12 +1,13 @@
 <script lang="ts">
   import { dndzone } from 'svelte-dnd-action';
-  import { GripVertical } from '@lucide/svelte';
+  import { GripVertical, Rocket } from '@lucide/svelte';
   import ItemBadge from './ItemBadge.svelte';
   import ItemAssignees from './ItemAssignees.svelte';
   import ItemLabels from './ItemLabels.svelte';
   import BlockedBadge from './BlockedBadge.svelte';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
+  import type { Snippet } from 'svelte';
   import type { ItemLookups, WorkItem } from '../../types/workitem';
 
   interface Props {
@@ -17,10 +18,23 @@
     sortable?: boolean;
     /** the IDs of the items something is blocking */
     blocked?: Set<string>;
+    /** whether rows name their release */
+    showRelease?: boolean;
+    /** a control at the end of each row */
+    action?: Snippet<[WorkItem]>;
     onReorder?: (itemId: string, afterId: string, beforeId: string) => void;
   }
 
-  let { items, lookups, projectId, sortable = false, blocked = new Set(), onReorder = () => {} }: Props = $props();
+  let {
+    items,
+    lookups,
+    projectId,
+    sortable = false,
+    blocked = new Set(),
+    showRelease = true,
+    action,
+    onReorder = () => {},
+  }: Props = $props();
 
   // dragging shows its own order until the new one is saved
   let rows = $derived(items);
@@ -74,6 +88,14 @@
           <ItemBadge entry={find('statuses', item.statusId)} kind="statuses" />
           <ItemBadge entry={find('priorities', item.priorityId)} kind="priorities" />
           <ItemLabels labels={item.labels ?? []} />
+          {#if showRelease}
+            {#if item.releaseName}
+              <span class="inline-flex items-center gap-1" data-testid="item-release">
+                <Rocket class="h-3.5 w-3.5" aria-hidden="true" />
+                {item.releaseName}
+              </span>
+            {/if}
+          {/if}
           {#if item.storyPoints}
             <span>{$LL.workItemStoryPoints()}: {item.storyPoints}</span>
           {/if}
@@ -85,6 +107,7 @@
         </div>
       </div>
       <ItemAssignees assignees={item.assignees} />
+      {@render action?.(item)}
     </li>
   {/each}
 </ul>

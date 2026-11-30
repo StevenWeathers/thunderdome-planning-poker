@@ -488,6 +488,25 @@ definitions:
     - itemId
     - relation
     type: object
+  http.itemReleaseRequestBody:
+    properties:
+      includeChildren:
+        description: IncludeChildren moves the items under each too, other than any
+          in a release of their own
+        type: boolean
+      itemIds:
+        items:
+          type: string
+        maxItems: 1000
+        minItems: 1
+        type: array
+      releaseId:
+        description: ReleaseID is the release to put the items in, empty to take them
+          out of theirs
+        type: string
+    required:
+    - itemIds
+    type: object
   http.itemRequestBody:
     properties:
       assigneeIds:
@@ -509,6 +528,11 @@ definitions:
       parentId:
         type: string
       priorityId:
+        type: string
+      releaseId:
+        description: |-
+          ReleaseID may be left out to keep the current release, or when creating to take the parent's. Empty puts the item
+          in no release.
         type: string
       reporterId:
         description: ReporterID may be left empty to name whoever creates the item,
@@ -819,6 +843,36 @@ definitions:
         type: string
     required:
     - role
+    type: object
+  http.releaseRequestBody:
+    properties:
+      description:
+        type: string
+      name:
+        type: string
+      startDate:
+        description: StartDate and TargetDate are YYYY-MM-DD
+        type: string
+      targetDate:
+        type: string
+    required:
+    - name
+    type: object
+  http.releaseShipRequestBody:
+    properties:
+      targetReleaseId:
+        description: TargetReleaseID is the upcoming release unfinished items move
+          to
+        type: string
+      unfinished:
+        description: Unfinished is what happens to the items that aren't done
+        enum:
+        - move
+        - remove
+        - keep
+        type: string
+    required:
+    - unfinished
     type: object
   http.resetPasswordRequestBody:
     properties:
@@ -1804,6 +1858,11 @@ definitions:
       rank:
         description: Rank orders the items of a project, compare byte by byte
         type: string
+      releaseId:
+        description: ReleaseID is the release the item is in, nil when in none
+        type: string
+      releaseName:
+        type: string
       reporter:
         allOf:
         - $ref: '#/definitions/thunderdome.ItemAssignee'
@@ -2326,6 +2385,50 @@ definitions:
         type: string
       role:
         type: string
+    type: object
+  thunderdome.Release:
+    properties:
+      createdAt:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      progress:
+        $ref: '#/definitions/thunderdome.ReleaseProgress'
+      projectId:
+        type: string
+      releasedAt:
+        description: ReleasedAt is set once released, until then the release is upcoming
+        type: string
+      startDate:
+        description: StartDate and TargetDate are YYYY-MM-DD, empty when not set
+        type: string
+      targetDate:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  thunderdome.ReleaseProgress:
+    properties:
+      done:
+        type: integer
+      donePoints:
+        type: number
+      inProgress:
+        type: integer
+      points:
+        description: Points adds up the story points that are numbers, DonePoints
+          those of finished items
+        type: number
+      toDo:
+        type: integer
+      unestimated:
+        description: Unestimated is how many items have no story points that are a
+          number
+        type: integer
     type: object
   thunderdome.Retro:
     properties:
@@ -11937,6 +12040,50 @@ paths:
       summary: Get Project Item Options
       tags:
       - workItem
+  /projects/{projectId}/item-release:
+    put:
+      description: puts work items into an upcoming release, or takes them out of
+        theirs
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the items and the release
+        in: body
+        name: items
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemReleaseRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Project Item Release
+      tags:
+      - release
   /projects/{projectId}/items:
     get:
       description: get a project's work items in rank order, without their descriptions
@@ -13159,6 +13306,290 @@ paths:
       tags:
       - projects
       - poker
+  /projects/{projectId}/releases:
+    get:
+      description: get a project's releases with their progress, those upcoming first
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Release'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Releases
+      tags:
+      - release
+    post:
+      description: creates an upcoming release, for project admins
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the release
+        in: body
+        name: release
+        required: true
+        schema:
+          $ref: '#/definitions/http.releaseRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Release'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Project Release
+      tags:
+      - release
+  /projects/{projectId}/releases/{releaseId}:
+    delete:
+      description: deletes a release, its work items stay and are in no release. For
+        project admins.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the release ID
+        in: path
+        name: releaseId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Project Release
+      tags:
+      - release
+    get:
+      description: get a release with its progress
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the release ID
+        in: path
+        name: releaseId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Release'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Release
+      tags:
+      - release
+    put:
+      description: replaces a release's name, description and dates, for project admins
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the release ID
+        in: path
+        name: releaseId
+        required: true
+        type: string
+      - description: the release
+        in: body
+        name: release
+        required: true
+        schema:
+          $ref: '#/definitions/http.releaseRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Release'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Project Release
+      tags:
+      - release
+  /projects/{projectId}/releases/{releaseId}/release:
+    post:
+      description: |-
+        marks a release released, moving its unfinished work items to another upcoming release, taking them
+        out, or keeping them. For project admins.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the release ID
+        in: path
+        name: releaseId
+        required: true
+        type: string
+      - description: what happens to unfinished items
+        in: body
+        name: release
+        required: true
+        schema:
+          $ref: '#/definitions/http.releaseShipRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Release Project Release
+      tags:
+      - release
+  /projects/{projectId}/releases/{releaseId}/reopen:
+    post:
+      description: makes a released release upcoming again, for project admins
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the release ID
+        in: path
+        name: releaseId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Reopen Project Release
+      tags:
+      - release
   /projects/{projectId}/reporter-candidates:
     get:
       description: |-

@@ -32,6 +32,9 @@ type itemRequestBody struct {
 	// ReporterID may be left empty to name whoever creates the item, or keep the current reporter
 	ReporterID string   `json:"reporterId" validate:"omitempty,uuid"`
 	Labels     []string `json:"labels"`
+	// ReleaseID may be left out to keep the current release, or when creating to take the parent's. Empty puts the item
+	// in no release.
+	ReleaseID *string `json:"releaseId"`
 }
 
 type itemRankRequestBody struct {
@@ -63,12 +66,19 @@ func (s *Service) itemInput(w http.ResponseWriter, r *http.Request) (thunderdome
 		return input, false
 	}
 
+	if body.ReleaseID != nil {
+		if err := validate.Var(*body.ReleaseID, "omitempty,uuid"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return input, false
+		}
+	}
+
 	input = thunderdome.ItemInput{
 		ParentID: body.ParentID, Title: body.Title, Description: body.Description, TypeID: body.TypeID,
 		StatusID: body.StatusID, PriorityID: body.PriorityID, StoryPoints: body.StoryPoints,
 		StartDate: body.StartDate, EndDate: body.EndDate, ExternalReferenceID: body.ExternalReferenceID,
 		ExternalReferenceLink: body.ExternalReferenceLink, AssigneeIDs: body.AssigneeIDs,
-		ReporterID: body.ReporterID, Labels: body.Labels,
+		ReporterID: body.ReporterID, Labels: body.Labels, ReleaseID: body.ReleaseID,
 	}
 	input.ActorID, _ = r.Context().Value(contextKeyUserID).(string)
 	userType, _ := r.Context().Value(contextKeyUserType).(string)
@@ -173,7 +183,13 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 			TypeID: query.Get("typeId"), StatusID: query.Get("statusId"), PriorityID: query.Get("priorityId"),
 			AssigneeID: query.Get("assigneeId"), ParentID: query.Get("parentId"),
 			Label: strings.TrimSpace(query.Get("label")), Search: strings.TrimSpace(query.Get("search")),
-			Archived: query.Get("archived") == "true",
+			Archived: query.Get("archived") == "true", ReleaseID: query.Get("releaseId"),
+		}
+		if filter.ReleaseID != thunderdome.ItemFilterNoRelease {
+			if err := validate.Var(filter.ReleaseID, "omitempty,uuid"); err != nil {
+				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				return
+			}
 		}
 		for _, id := range []string{
 			filter.TypeID, filter.StatusID, filter.PriorityID, filter.AssigneeID, filter.ParentID,

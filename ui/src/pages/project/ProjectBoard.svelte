@@ -20,6 +20,7 @@
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
   import type { ProjectMeta } from '../../types/project';
+  import type { Release } from '../../types/release';
   import type { ItemAssignee, ItemLookups, WorkItem } from '../../types/workitem';
 
   interface Props {
@@ -40,6 +41,7 @@
   let lookups = $state<ItemLookups>(emptyLookups());
   let users = $state<ItemAssignee[]>([]);
   let labels = $state<string[]>([]);
+  let releases = $state<Release[]>([]);
   let items = $state<WorkItem[]>([]);
   let itemCount = $state(0);
   let filters = $state<ItemFilterValues>(emptyItemFilters());
@@ -129,7 +131,7 @@
 
     loadProjectItemContext(xfetch, projectPrefix)
       .then(context => {
-        ({ projectName, meta, lookups, users, labels } = context);
+        ({ projectName, meta, lookups, users, labels, releases } = context);
         getItems();
       })
       .catch(async error => {
@@ -164,11 +166,12 @@
     {:else}
       <div class="mb-4 rounded-lg bg-white shadow dark:bg-gray-800">
         <ItemFilters
+          {releases}
           {filters}
           {lookups}
           {users}
           {labels}
-          fields={['typeId', 'assigneeId', 'label']}
+          fields={['typeId', 'assigneeId', 'label', 'releaseId']}
           onChange={handleFilter}
         />
       </div>
@@ -191,6 +194,7 @@
 
     {#if createStatus !== null}
       <ItemForm
+        {releases}
         initialStatusId={createStatus}
         {lookups}
         {users}
