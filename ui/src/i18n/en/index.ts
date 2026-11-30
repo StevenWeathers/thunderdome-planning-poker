@@ -1229,6 +1229,21 @@ const en: BaseTranslation = {
   commentDeleteError: "Couldn't delete the comment.",
   commentEmpty: 'The comment is empty.',
   commentTooLarge: 'The comment is too long.',
+  workItemLabels: 'Labels',
+  workItemLabelAdd: 'Add a label',
+  workItemLabelRemove: 'Remove label {label:string}',
+  workItemLabelInvalid: 'Use at most 10 labels of up to 50 characters.',
+  workItemFilterLabel: 'All labels',
+  workItemReporter: 'Reporter',
+  workItemReporterSearch: 'Search by name',
+  workItemReporterNone: 'No one matches.',
+  workItemReporterMore: 'Keep typing to find others.',
+  workItemReporterError: "Couldn't search for people.",
+  workItemReporterInvalid: "You can't name that person as reporter.",
+  workItemAddChild: 'Add child',
+  workItemQuickAdd: 'New child item title',
+  workItemProgress: '{done:number} of {total:number} done',
+  workItemAdd: 'Add',
 };
 
 export default en;

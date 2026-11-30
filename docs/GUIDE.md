@@ -454,6 +454,13 @@ assign and reorder items. Deleting one is limited to project admins and the pers
 - Each item has a key made from the project key and a number, such as `APP-12`. Numbers are never reused.
 - Epics contain stories, bugs, tasks, spikes and custom types, which in turn contain sub-tasks. A parent is optional.
 - Drag items to reorder them. Reordering is off while the list is filtered.
+- On an item's page, **Add child** opens the form with the parent filled in, and a title alone can be added with the box
+  below the child items. Progress counts the children with a **Done** status.
+- Labels are typed on the item, up to 10. Labels already used in the project are suggested, and capitals don't make a
+  different label. Filter the list or board by one.
+- The reporter is whoever creates the item unless changed. Members of the project's organization, or of its team when
+  it has none, can search everyone there, including people who can't open the project. Others can only pick from those
+  with access to it.
 - Descriptions support formatting, colors, tables, links and images. Paste, drag in or choose an image, which only
   people with access to the project can see. Images wider than 4K are scaled down, and uploads can be turned off with
   the `feature.project_image_uploads` setting.

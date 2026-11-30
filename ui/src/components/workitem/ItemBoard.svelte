@@ -9,6 +9,7 @@
   import SelectInput from '../forms/SelectInput.svelte';
   import ItemBadge from './ItemBadge.svelte';
   import ItemAssignees from './ItemAssignees.svelte';
+  import ItemLabels from './ItemLabels.svelte';
   import { itemCategories, itemCategoryName, itemLookupName } from './itemLookups';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
@@ -139,6 +140,9 @@
                 <div class="ms-auto"><ItemAssignees assignees={item.assignees} /></div>
               {/if}
             </div>
+            {#if item.labels?.length}
+              <div class="mt-2"><ItemLabels labels={item.labels} /></div>
+            {/if}
             <div class="mt-2 text-sm">
               <SelectInput
                 value={item.statusId}

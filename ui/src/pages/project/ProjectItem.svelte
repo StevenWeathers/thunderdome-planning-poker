@@ -6,7 +6,8 @@
   import HollowButton from '../../components/global/HollowButton.svelte';
   import ItemBadge from '../../components/workitem/ItemBadge.svelte';
   import ItemAssignees from '../../components/workitem/ItemAssignees.svelte';
-  import ItemList from '../../components/workitem/ItemList.svelte';
+  import SubItems from '../../components/workitem/SubItems.svelte';
+  import ItemLabels from '../../components/workitem/ItemLabels.svelte';
   import ItemForm from '../../components/workitem/ItemForm.svelte';
   import ItemComments from '../../components/workitem/ItemComments.svelte';
   import RichText from '../../components/workitem/RichText.svelte';
@@ -42,6 +43,7 @@
   let subscriptionRequired = $state(false);
   let showEdit = $state(false);
   let showDelete = $state(false);
+  let showAddChild = $state(false);
 
   const find = (kind: keyof ItemLookups, id: string | null) => lookups[kind].find(entry => entry.id === id);
   const canDelete = $derived(
@@ -82,6 +84,7 @@
     children = [];
     showEdit = false;
     showDelete = false;
+    showAddChild = false;
 
     loadProjectItemContext(xfetch, projectPrefix)
       .then(context => {
@@ -105,6 +108,11 @@
 
   function handleSaved() {
     showEdit = false;
+    getItem(itemId);
+  }
+
+  function handleChildAdded() {
+    showAddChild = false;
     getItem(itemId);
   }
 
@@ -209,6 +217,22 @@
             </dd>
           </div>
         {/if}
+        <div>
+          <dt class={termClass}>{$LL.workItemReporter()}</dt>
+          <dd>
+            {#if item.reporter}
+              <ItemAssignees assignees={[item.reporter]} showNames={true} />
+            {:else}
+              {$LL.workItemNone()}
+            {/if}
+          </dd>
+        </div>
+        {#if item.labels?.length}
+          <div>
+            <dt class={termClass}>{$LL.workItemLabels()}</dt>
+            <dd><ItemLabels labels={item.labels} /></dd>
+          </div>
+        {/if}
         <div class="sm:col-span-2">
           <dt class={termClass}>{$LL.workItemAssignees()}</dt>
           <dd>
@@ -225,12 +249,20 @@
         <RichText html={item.description} class="mb-6" testid="item-description" />
       {/if}
 
-      {#if children.length}
-        <h2 class="mb-2 text-2xl font-semibold font-rajdhani uppercase dark:text-white">{$LL.workItemChildren()}</h2>
-        <div class="rounded-lg bg-white shadow dark:bg-gray-800">
-          <ItemList items={children} {lookups} {projectId} />
-        </div>
-      {/if}
+      <!-- another item starts over, with nothing half typed -->
+      {#key item.id}
+        <SubItems
+          parent={item}
+          {children}
+          {lookups}
+          {projectId}
+          {projectPrefix}
+          onAdded={() => getItem(itemId)}
+          onAddDetailed={() => (showAddChild = true)}
+          {xfetch}
+          {notifications}
+        />
+      {/key}
 
       <!-- another item starts over, with its own comments and nothing half typed -->
       {#key item.id}
@@ -252,6 +284,19 @@
         {projectPrefix}
         toggleClose={() => (showEdit = false)}
         {handleSaved}
+        {xfetch}
+        {notifications}
+      />
+    {/if}
+
+    {#if showAddChild && item}
+      <ItemForm
+        initialParent={item}
+        {lookups}
+        {users}
+        {projectPrefix}
+        toggleClose={() => (showAddChild = false)}
+        handleSaved={handleChildAdded}
         {xfetch}
         {notifications}
       />

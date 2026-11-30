@@ -8,6 +8,9 @@
   import LL from '../../i18n/i18n-svelte';
   import { apiErrorCode, itemLookupName } from './itemLookups';
   import { projectImageUploader } from './uploadImage';
+  import LabelInput from './LabelInput.svelte';
+  import ReporterSelect from './ReporterSelect.svelte';
+  import { user } from '../../stores';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -18,6 +21,8 @@
     item?: WorkItem | null;
     /** the status a new item starts with, the first one offered when empty */
     initialStatusId?: string;
+    /** the parent a new child starts under */
+    initialParent?: WorkItem | null;
     lookups: ItemLookups;
     users: ItemAssignee[];
     projectPrefix: string;
@@ -27,7 +32,7 @@
     notifications: NotificationService;
   }
 
-  let { item = null, initialStatusId = '', lookups, users, projectPrefix, toggleClose, handleSaved, xfetch, notifications }: Props = $props();
+  let { item = null, initialStatusId = '', initialParent = null, lookups, users, projectPrefix, toggleClose, handleSaved, xfetch, notifications }: Props = $props();
 
   const initial = untrack(() => item);
   const editorModule = import('../forms/RichTextEditor.svelte');
@@ -40,12 +45,17 @@
 
   let title = $state(initial?.title ?? '');
   // a new item starts as a story, or the first standard type when stories aren't offered
-  const standard = types.filter(entry => entry.hierarchyLevel === 1);
+  const startParent = untrack(() => initialParent);
+  // a child starts one level under its parent
+  const startLevel = untrack(
+    () => (lookups.types.find(entry => entry.id === startParent?.typeId)?.hierarchyLevel ?? 0) + 1,
+  );
+  const standard = types.filter(entry => entry.hierarchyLevel === startLevel);
   const defaultType = standard.find(entry => entry.isGlobal && entry.key === 'story') ?? standard[0] ?? types[0];
   let typeId = $state(initial?.typeId ?? defaultType?.id ?? '');
   let statusId = $state(initial?.statusId ?? (untrack(() => initialStatusId) || (statuses[0]?.id ?? '')));
   let priorityId = $state(initial?.priorityId ?? '');
-  let parentId = $state(initial?.parentId ?? '');
+  let parentId = $state(initial?.parentId ?? startParent?.id ?? '');
   let storyPoints = $state(initial?.storyPoints ?? '');
   let startDate = $state(initial?.startDate ?? '');
   let endDate = $state(initial?.endDate ?? '');
@@ -54,6 +64,12 @@
   let assigneeIds = $state<string[]>(initial?.assignees.map(assignee => assignee.id) ?? []);
   let description = $state(initial?.description ?? '');
   let saving = $state(false);
+  let labels = $state<string[]>(initial?.labels ?? []);
+  let labelSuggestions = $state<string[]>([]);
+  // a new item is reported by whoever creates it unless they say otherwise
+  let reporter = $state<{ id: string; name: string } | null>(
+    initial ? (initial.reporter ?? null) : { id: $user.id, name: $user.name },
+  );
   let uploading = $state(false);
 
   const uploadImage = projectImageUploader(
@@ -90,6 +106,17 @@
       });
   }
 
+  function getLabels() {
+    xfetch(`${projectPrefix}/item-labels`)
+      .then(res => res.json())
+      .then(result => {
+        labelSuggestions = result.data;
+      })
+      .catch(() => {
+        // typing a label works without suggestions
+      });
+  }
+
   // a parent only fits the level it was chosen for
   function handleTypeChange() {
     parentId = initial && levelOf(typeId) === levelOf(initial.typeId) ? (initial.parentId ?? '') : '';
@@ -101,6 +128,8 @@
     ITEM_PARENT_INVALID: () => $LL.workItemParentInvalid(),
     ITEM_CHILDREN_INVALID: () => $LL.workItemChildrenInvalid(),
     ITEM_ASSIGNEE_INVALID: () => $LL.workItemAssigneeInvalid(),
+    ITEM_LABEL_INVALID: () => $LL.workItemLabelInvalid(),
+    ITEM_REPORTER_INVALID: () => $LL.workItemReporterInvalid(),
     REQUEST_TOO_LARGE: () => $LL.workItemTooLarge(),
   };
 
@@ -121,6 +150,8 @@
       externalReferenceId,
       externalReferenceLink,
       assigneeIds: $state.snapshot(assigneeIds),
+      labels: $state.snapshot(labels),
+      reporterId: reporter?.id ?? '',
     };
 
     xfetch(initial ? `${projectPrefix}/items/${initial.id}` : `${projectPrefix}/items`, {
@@ -144,6 +175,7 @@
 
   onMount(() => {
     getOthers();
+    getLabels();
     focusInput?.focus();
   });
 </script>
@@ -189,6 +221,10 @@
             {#if missingParent}
               <option value={initial?.parentId}>{initial?.parentKey}</option>
             {/if}
+            <!-- listed before the others have loaded -->
+            {#if startParent && level === startLevel && !parents.some(parent => parent.id === startParent.id)}
+              <option value={startParent.id}>{startParent.itemKey} {startParent.title}</option>
+            {/if}
             {#each parents as parent (parent.id)}
               <option value={parent.id}>{parent.itemKey} {parent.title}</option>
             {/each}
@@ -214,6 +250,24 @@
       <div>
         <label class={labelClass} for="itemReferenceLink">{$LL.workItemReferenceLink()}</label>
         <TextInput bind:value={externalReferenceLink} id="itemReferenceLink" type="url" maxlength={2048} />
+      </div>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class={labelClass} for="itemReporter">{$LL.workItemReporter()}</label>
+        <ReporterSelect
+          id="itemReporter"
+          selected={reporter}
+          {projectPrefix}
+          onSelect={person => (reporter = person)}
+          {xfetch}
+          {notifications}
+        />
+      </div>
+      <div>
+        <label class={labelClass} for="itemLabels">{$LL.workItemLabels()}</label>
+        <LabelInput id="itemLabels" {labels} suggestions={labelSuggestions} onChange={value => (labels = value)} />
       </div>
     </div>
 

@@ -60,6 +60,7 @@ function setup({ count = items.length, failMove = false } = {}) {
       '/api/projects/p1': { data: { name: 'App' }, meta: {} },
       '/api/projects/p1/item-options': { data: lookups },
       '/api/projects/p1/assignable-users': { data: [{ id: 'u1', name: 'Sam' }] },
+      '/api/projects/p1/item-labels': { data: ['api'] },
     };
     const body = responses[url] ?? { data: items, meta: { count } };
 

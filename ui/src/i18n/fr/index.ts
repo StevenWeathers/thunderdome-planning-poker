@@ -1240,6 +1240,21 @@ const fr: Translation = {
   commentDeleteError: 'Impossible de supprimer le commentaire.',
   commentEmpty: 'Le commentaire est vide.',
   commentTooLarge: 'Le commentaire est trop long.',
+  workItemLabels: 'Étiquettes',
+  workItemLabelAdd: 'Ajouter une étiquette',
+  workItemLabelRemove: 'Retirer l’étiquette {label:string}',
+  workItemLabelInvalid: 'Au plus 10 étiquettes de 50 caractères.',
+  workItemFilterLabel: 'Toutes les étiquettes',
+  workItemReporter: 'Rapporteur',
+  workItemReporterSearch: 'Rechercher par nom',
+  workItemReporterNone: 'Personne ne correspond.',
+  workItemReporterMore: 'Continuez à taper pour en trouver d’autres.',
+  workItemReporterError: 'La recherche a échoué.',
+  workItemReporterInvalid: 'Vous ne pouvez pas choisir cette personne comme rapporteur.',
+  workItemAddChild: 'Ajouter un enfant',
+  workItemQuickAdd: 'Titre du nouvel élément enfant',
+  workItemProgress: '{done:number} sur {total:number} terminés',
+  workItemAdd: 'Ajouter',
 };
 
 export default fr;

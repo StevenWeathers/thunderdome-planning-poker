@@ -67,3 +67,31 @@ func TestItemInputNormalize(t *testing.T) {
 		assert.Equal(t, []string{"a", "b"}, input.AssigneeIDs)
 	})
 }
+
+func TestNormalizeItemLabels(t *testing.T) {
+	many := make([]string, ItemMaxLabels+1)
+	for i := range many {
+		many[i] = strings.Repeat("a", i+1)
+	}
+
+	tests := []struct {
+		name   string
+		labels []string
+		want   []string
+		err    error
+	}{
+		{"none", nil, []string{}, nil},
+		{"tidied, in the order given", []string{"  Tech   debt ", "api"}, []string{"Tech debt", "api"}, nil},
+		{"blank and repeated ones dropped", []string{"API", " ", "api", "Api"}, []string{"API"}, nil},
+		{"too long", []string{strings.Repeat("a", ItemLabelMaxLength+1)}, nil, ErrItemLabelInvalid},
+		{"too many", many, nil, ErrItemLabelInvalid},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := NormalizeItemLabels(tt.labels)
+			assert.ErrorIs(t, err, tt.err)
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}

@@ -34,6 +34,7 @@
   let meta = $state<Partial<ProjectMeta>>({});
   let lookups = $state<ItemLookups>(emptyLookups());
   let users = $state<ItemAssignee[]>([]);
+  let labels = $state<string[]>([]);
   let items = $state<WorkItem[]>([]);
   let itemCount = $state(0);
   let filters = $state<ItemFilterValues>(emptyItemFilters());
@@ -87,6 +88,15 @@
   function handleCreated() {
     createStatus = null;
     getItems();
+    // the new item may have brought in a label to filter by
+    xfetch(`${projectPrefix}/item-labels`)
+      .then(res => res.json())
+      .then(result => {
+        labels = result.data;
+      })
+      .catch(() => {
+        notifications.danger($LL.workItemsError());
+      });
   }
 
   onMount(() => {
@@ -97,7 +107,7 @@
 
     loadProjectItemContext(xfetch, projectPrefix)
       .then(context => {
-        ({ projectName, meta, lookups, users } = context);
+        ({ projectName, meta, lookups, users, labels } = context);
         getItems();
       })
       .catch(async error => {
@@ -131,7 +141,14 @@
       <FeatureSubscribeBanner salesPitch={$LL.projectSubscriptionRequired()} />
     {:else}
       <div class="mb-4 rounded-lg bg-white shadow dark:bg-gray-800">
-        <ItemFilters {filters} {lookups} {users} fields={['typeId', 'assigneeId']} onChange={handleFilter} />
+        <ItemFilters
+          {filters}
+          {lookups}
+          {users}
+          {labels}
+          fields={['typeId', 'assigneeId', 'label']}
+          onChange={handleFilter}
+        />
       </div>
       {#if itemCount > items.length}
         <p class="mb-4 text-amber-700 dark:text-amber-300" role="status">

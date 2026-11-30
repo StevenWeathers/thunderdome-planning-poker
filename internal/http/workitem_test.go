@@ -71,6 +71,16 @@ func (s *workItemStub) MoveItem(_ context.Context, _ string, _ string, statusID 
 	return s.err
 }
 
+func (s *workItemStub) ListItemLabels(context.Context, string) ([]string, error) {
+	return []string{}, s.err
+}
+
+func (s *workItemStub) SearchItemReporters(_ context.Context, _ string, _ string, isAdmin bool, search string,
+) ([]*thunderdome.ItemAssignee, error) {
+	s.isAdmin, s.filter.Search = isAdmin, search
+	return []*thunderdome.ItemAssignee{}, s.err
+}
+
 func TestWorkItemHandlers(t *testing.T) {
 	validate = validator.New()
 
@@ -88,6 +98,27 @@ func TestWorkItemHandlers(t *testing.T) {
 		{name: "creates with trimmed values", handler: (*Service).handleProjectItemCreate, body: valid,
 			status: http.StatusOK,
 			check:  func(t *testing.T, s *workItemStub) { assert.Equal(t, "Item", s.input.Title) }},
+		{name: "saves labels and reporter as the session user", handler: (*Service).handleProjectItemUpdate,
+			body: `{"title":"a","typeId":"` + scopeLookupID + `","labels":[" api ","API"],"reporterId":"` +
+				scopeItemID + `"}`,
+			status: http.StatusOK,
+			check: func(t *testing.T, s *workItemStub) {
+				assert.Equal(t, []string{"api"}, s.input.Labels)
+				assert.Equal(t, scopeItemID, s.input.ReporterID)
+				assert.Equal(t, ownerUserID, s.input.ActorID)
+				assert.False(t, s.input.ActorIsAdmin)
+			}},
+		{name: "label too long", handler: (*Service).handleProjectItemCreate,
+			body:   `{"title":"a","typeId":"` + scopeLookupID + `","labels":["` + strings.Repeat("a", 51) + `"]}`,
+			status: http.StatusBadRequest},
+		{name: "reporter must be an id", handler: (*Service).handleProjectItemCreate,
+			body: `{"title":"a","typeId":"` + scopeLookupID + `","reporterId":"me"}`, status: http.StatusBadRequest},
+		{name: "searches reporters as a member", handler: (*Service).handleGetProjectReporterCandidates,
+			query: "search=%20sam%20", status: http.StatusOK,
+			check: func(t *testing.T, s *workItemStub) {
+				assert.Equal(t, "sam", s.filter.Search)
+				assert.False(t, s.isAdmin)
+			}},
 		{name: "needs a title", handler: (*Service).handleProjectItemCreate,
 			body: `{"title":" ","typeId":"` + scopeLookupID + `"}`, status: http.StatusBadRequest},
 		{name: "needs a type", handler: (*Service).handleProjectItemCreate, body: `{"title":"a"}`,
@@ -170,6 +201,8 @@ func TestWorkItemRoutes(t *testing.T) {
 	routes := []struct{ method, path string }{
 		{http.MethodGet, base + "/item-options"},
 		{http.MethodGet, base + "/assignable-users"},
+		{http.MethodGet, base + "/item-labels"},
+		{http.MethodGet, base + "/reporter-candidates"},
 		{http.MethodGet, base + "/items"},
 		{http.MethodPost, base + "/items"},
 		{http.MethodGet, item},

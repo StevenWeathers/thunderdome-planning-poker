@@ -13616,6 +13616,61 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/item-labels": {
+            "get": {
+                "description": "get the labels the project's work items use, to suggest when labelling",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Get Project Item Labels",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/item-options": {
             "get": {
                 "description": "get the item types, statuses and priorities of a project, hidden entries are not for new use",
@@ -13726,6 +13781,12 @@ const docTemplate = `{
                         "type": "string",
                         "description": "only children of this item",
                         "name": "parentId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only items with this label",
+                        "name": "label",
                         "in": "query"
                     },
                     {
@@ -14919,6 +14980,73 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/reporter-candidates": {
+            "get": {
+                "description": "search by name who can be named reporter: people with access to the project, and for members of its\norganization everyone in the organization (the team, for a project without one)",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Search Reporter Candidates",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "text in the name",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ItemAssignee"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -26762,10 +26890,20 @@ const docTemplate = `{
                 "externalReferenceLink": {
                     "type": "string"
                 },
+                "labels": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "parentId": {
                     "type": "string"
                 },
                 "priorityId": {
+                    "type": "string"
+                },
+                "reporterId": {
+                    "description": "ReporterID may be left empty to name whoever creates the item, or keep the current reporter",
                     "type": "string"
                 },
                 "startDate": {
@@ -28631,6 +28769,12 @@ const docTemplate = `{
                 "itemKey": {
                     "type": "string"
                 },
+                "labels": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "parentId": {
                     "type": "string"
                 },
@@ -28646,6 +28790,14 @@ const docTemplate = `{
                 "rank": {
                     "description": "Rank orders the items of a project, compare byte by byte",
                     "type": "string"
+                },
+                "reporter": {
+                    "description": "Reporter is who raised the item, nil when their account is gone",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.ItemAssignee"
+                        }
+                    ]
                 },
                 "startDate": {
                     "description": "StartDate and EndDate are YYYY-MM-DD, empty when not set",

@@ -4927,6 +4927,69 @@ type RootTranslation = {
 	 * T​h​e​ ​c​o​m​m​e​n​t​ ​i​s​ ​t​o​o​ ​l​o​n​g​.
 	 */
 	commentTooLarge: string
+	/**
+	 * L​a​b​e​l​s
+	 */
+	workItemLabels: string
+	/**
+	 * A​d​d​ ​a​ ​l​a​b​e​l
+	 */
+	workItemLabelAdd: string
+	/**
+	 * R​e​m​o​v​e​ ​l​a​b​e​l​ ​{​l​a​b​e​l​}
+	 * @param {string} label
+	 */
+	workItemLabelRemove: RequiredParams<'label'>
+	/**
+	 * U​s​e​ ​a​t​ ​m​o​s​t​ ​1​0​ ​l​a​b​e​l​s​ ​o​f​ ​u​p​ ​t​o​ ​5​0​ ​c​h​a​r​a​c​t​e​r​s​.
+	 */
+	workItemLabelInvalid: string
+	/**
+	 * A​l​l​ ​l​a​b​e​l​s
+	 */
+	workItemFilterLabel: string
+	/**
+	 * R​e​p​o​r​t​e​r
+	 */
+	workItemReporter: string
+	/**
+	 * S​e​a​r​c​h​ ​b​y​ ​n​a​m​e
+	 */
+	workItemReporterSearch: string
+	/**
+	 * N​o​ ​o​n​e​ ​m​a​t​c​h​e​s​.
+	 */
+	workItemReporterNone: string
+	/**
+	 * K​e​e​p​ ​t​y​p​i​n​g​ ​t​o​ ​f​i​n​d​ ​o​t​h​e​r​s​.
+	 */
+	workItemReporterMore: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​e​a​r​c​h​ ​f​o​r​ ​p​e​o​p​l​e​.
+	 */
+	workItemReporterError: string
+	/**
+	 * Y​o​u​ ​c​a​n​'​t​ ​n​a​m​e​ ​t​h​a​t​ ​p​e​r​s​o​n​ ​a​s​ ​r​e​p​o​r​t​e​r​.
+	 */
+	workItemReporterInvalid: string
+	/**
+	 * A​d​d​ ​c​h​i​l​d
+	 */
+	workItemAddChild: string
+	/**
+	 * N​e​w​ ​c​h​i​l​d​ ​i​t​e​m​ ​t​i​t​l​e
+	 */
+	workItemQuickAdd: string
+	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​d​o​n​e
+	 * @param {number} done
+	 * @param {number} total
+	 */
+	workItemProgress: RequiredParams<'done' | 'total'>
+	/**
+	 * A​d​d
+	 */
+	workItemAdd: string
 }
 
 export type TranslationFunctions = {
@@ -9760,6 +9823,66 @@ export type TranslationFunctions = {
 	 * The comment is too long.
 	 */
 	commentTooLarge: () => LocalizedString
+	/**
+	 * Labels
+	 */
+	workItemLabels: () => LocalizedString
+	/**
+	 * Add a label
+	 */
+	workItemLabelAdd: () => LocalizedString
+	/**
+	 * Remove label {label}
+	 */
+	workItemLabelRemove: (arg: { label: string }) => LocalizedString
+	/**
+	 * Use at most 10 labels of up to 50 characters.
+	 */
+	workItemLabelInvalid: () => LocalizedString
+	/**
+	 * All labels
+	 */
+	workItemFilterLabel: () => LocalizedString
+	/**
+	 * Reporter
+	 */
+	workItemReporter: () => LocalizedString
+	/**
+	 * Search by name
+	 */
+	workItemReporterSearch: () => LocalizedString
+	/**
+	 * No one matches.
+	 */
+	workItemReporterNone: () => LocalizedString
+	/**
+	 * Keep typing to find others.
+	 */
+	workItemReporterMore: () => LocalizedString
+	/**
+	 * Couldn't search for people.
+	 */
+	workItemReporterError: () => LocalizedString
+	/**
+	 * You can't name that person as reporter.
+	 */
+	workItemReporterInvalid: () => LocalizedString
+	/**
+	 * Add child
+	 */
+	workItemAddChild: () => LocalizedString
+	/**
+	 * New child item title
+	 */
+	workItemQuickAdd: () => LocalizedString
+	/**
+	 * {done} of {total} done
+	 */
+	workItemProgress: (arg: { done: number, total: number }) => LocalizedString
+	/**
+	 * Add
+	 */
+	workItemAdd: () => LocalizedString
 }
 
 export type Formatters = {}

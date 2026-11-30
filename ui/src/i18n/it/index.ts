@@ -1235,6 +1235,21 @@ const it: Translation = {
   commentDeleteError: 'Impossibile eliminare il commento.',
   commentEmpty: 'Il commento è vuoto.',
   commentTooLarge: 'Il commento è troppo lungo.',
+  workItemLabels: 'Etichette',
+  workItemLabelAdd: 'Aggiungi etichetta',
+  workItemLabelRemove: 'Rimuovi etichetta {label:string}',
+  workItemLabelInvalid: 'Al massimo 10 etichette di 50 caratteri.',
+  workItemFilterLabel: 'Tutte le etichette',
+  workItemReporter: 'Segnalatore',
+  workItemReporterSearch: 'Cerca per nome',
+  workItemReporterNone: 'Nessuna corrispondenza.',
+  workItemReporterMore: 'Continua a scrivere per trovarne altri.',
+  workItemReporterError: 'Ricerca non riuscita.',
+  workItemReporterInvalid: 'Non puoi indicare quella persona come segnalatore.',
+  workItemAddChild: 'Aggiungi figlio',
+  workItemQuickAdd: 'Titolo del nuovo elemento figlio',
+  workItemProgress: '{done:number} di {total:number} completati',
+  workItemAdd: 'Aggiungi',
 };
 
 export default it;

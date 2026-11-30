@@ -3,6 +3,7 @@
   import { GripVertical } from '@lucide/svelte';
   import ItemBadge from './ItemBadge.svelte';
   import ItemAssignees from './ItemAssignees.svelte';
+  import ItemLabels from './ItemLabels.svelte';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import type { ItemLookups, WorkItem } from '../../types/workitem';
@@ -66,6 +67,7 @@
           <ItemBadge entry={find('types', item.typeId)} kind="types" />
           <ItemBadge entry={find('statuses', item.statusId)} kind="statuses" />
           <ItemBadge entry={find('priorities', item.priorityId)} kind="priorities" />
+          <ItemLabels labels={item.labels ?? []} />
           {#if item.storyPoints}
             <span>{$LL.workItemStoryPoints()}: {item.storyPoints}</span>
           {/if}

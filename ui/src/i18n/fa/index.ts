@@ -1225,6 +1225,21 @@ const fa: Translation = {
   commentDeleteError: 'دیدگاه حذف نشد.',
   commentEmpty: 'دیدگاه خالی است.',
   commentTooLarge: 'دیدگاه بیش از حد طولانی است.',
+  workItemLabels: 'برچسب‌ها',
+  workItemLabelAdd: 'افزودن برچسب',
+  workItemLabelRemove: 'حذف برچسب {label:string}',
+  workItemLabelInvalid: 'حداکثر ۱۰ برچسب با ۵۰ نویسه.',
+  workItemFilterLabel: 'همه برچسب‌ها',
+  workItemReporter: 'گزارش‌دهنده',
+  workItemReporterSearch: 'جستجو بر اساس نام',
+  workItemReporterNone: 'کسی پیدا نشد.',
+  workItemReporterMore: 'برای یافتن دیگران به تایپ ادامه دهید.',
+  workItemReporterError: 'جستجو انجام نشد.',
+  workItemReporterInvalid: 'نمی‌توانید آن شخص را گزارش‌دهنده کنید.',
+  workItemAddChild: 'افزودن فرزند',
+  workItemQuickAdd: 'عنوان مورد فرزند جدید',
+  workItemProgress: '{done:number} از {total:number} انجام شده',
+  workItemAdd: 'افزودن',
 };
 
 export default fa;

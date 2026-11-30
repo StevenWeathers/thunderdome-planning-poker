@@ -1231,6 +1231,21 @@ const ru: Translation = {
   commentDeleteError: 'Не удалось удалить комментарий.',
   commentEmpty: 'Комментарий пуст.',
   commentTooLarge: 'Комментарий слишком длинный.',
+  workItemLabels: 'Метки',
+  workItemLabelAdd: 'Добавить метку',
+  workItemLabelRemove: 'Убрать метку {label:string}',
+  workItemLabelInvalid: 'Не более 10 меток по 50 символов.',
+  workItemFilterLabel: 'Все метки',
+  workItemReporter: 'Автор отчёта',
+  workItemReporterSearch: 'Поиск по имени',
+  workItemReporterNone: 'Никого не найдено.',
+  workItemReporterMore: 'Продолжайте вводить, чтобы найти других.',
+  workItemReporterError: 'Не удалось выполнить поиск.',
+  workItemReporterInvalid: 'Нельзя указать этого человека автором отчёта.',
+  workItemAddChild: 'Добавить дочерний',
+  workItemQuickAdd: 'Название нового дочернего элемента',
+  workItemProgress: 'Готово {done:number} из {total:number}',
+  workItemAdd: 'Добавить',
 };
 
 export default ru;

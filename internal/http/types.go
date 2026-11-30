@@ -731,6 +731,9 @@ type WorkItemDataSvc interface {
 	RankItem(ctx context.Context, projectID string, itemID string, afterID string, beforeID string) error
 	MoveItem(ctx context.Context, projectID string, itemID string, statusID string, afterID string, beforeID string) error
 
+	ListItemLabels(ctx context.Context, projectID string) ([]string, error)
+	SearchItemReporters(ctx context.Context, projectID string, userID string, isAdmin bool, search string) ([]*thunderdome.ItemAssignee, error)
+
 	CreateImage(ctx context.Context, projectID string, userID string, image thunderdome.ProjectImage) (string, error)
 	GetImage(ctx context.Context, projectID string, imageID string) (*thunderdome.ProjectImage, error)
 

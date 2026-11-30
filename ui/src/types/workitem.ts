@@ -66,6 +66,9 @@ export type WorkItem = {
   externalReferenceId: string;
   externalReferenceLink: string;
   assignees: ItemAssignee[];
+  /** who raised the item, null when their account is gone */
+  reporter: ItemAssignee | null;
+  labels: string[];
   createdAt: string;
   updatedAt: string;
 };

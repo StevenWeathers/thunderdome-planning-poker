@@ -1,0 +1,98 @@
+<script lang="ts">
+  import ItemList from './ItemList.svelte';
+  import TextInput from '../forms/TextInput.svelte';
+  import SolidButton from '../global/SolidButton.svelte';
+  import HollowButton from '../global/HollowButton.svelte';
+  import LL from '../../i18n/i18n-svelte';
+  import type { ApiClient } from '../../types/apiclient';
+  import type { NotificationService } from '../../types/notifications';
+  import type { ItemLookups, WorkItem } from '../../types/workitem';
+
+  interface Props {
+    parent: WorkItem;
+    children: WorkItem[];
+    lookups: ItemLookups;
+    projectId: string;
+    projectPrefix: string;
+    onAdded: () => void;
+    /** opens the full form for a child */
+    onAddDetailed: () => void;
+    xfetch: ApiClient;
+    notifications: NotificationService;
+  }
+
+  let { parent, children, lookups, projectId, projectPrefix, onAdded, onAddDetailed, xfetch, notifications }: Props =
+    $props();
+
+  const parentLevel = $derived(lookups.types.find(type => type.id === parent.typeId)?.hierarchyLevel);
+  // an item's children are one level down, so the lowest level has none to offer
+  const childTypes = $derived(
+    parentLevel === undefined
+      ? []
+      : lookups.types.filter(type => type.hierarchyLevel === parentLevel + 1 && !type.hidden),
+  );
+  const quickType = $derived(childTypes.find(type => type.isGlobal && type.key === 'story') ?? childTypes[0]);
+  const done = $derived(
+    children.filter(child => lookups.statuses.find(status => status.id === child.statusId)?.category === 'done').length,
+  );
+
+  let title = $state('');
+  let saving = $state(false);
+
+  function quickAdd(event: Event) {
+    event.preventDefault();
+    if (!quickType || !title.trim() || saving) {
+      return;
+    }
+    saving = true;
+
+    xfetch(`${projectPrefix}/items`, { method: 'POST', body: { title, typeId: quickType.id, parentId: parent.id } })
+      .then(() => {
+        title = '';
+        onAdded();
+      })
+      .catch(() => {
+        notifications.danger($LL.workItemSaveError());
+      })
+      .finally(() => (saving = false));
+  }
+</script>
+
+{#if childTypes.length || children.length}
+  <section aria-labelledby="sub-items" data-testid="sub-items">
+    <div class="mb-2 flex flex-wrap items-center justify-between gap-3">
+      <h2 id="sub-items" class="text-2xl font-semibold font-rajdhani uppercase dark:text-white">
+        {$LL.workItemChildren()}
+      </h2>
+      {#if childTypes.length}
+        <HollowButton onClick={onAddDetailed} testid="item-add-child">{$LL.workItemAddChild()}</HollowButton>
+      {/if}
+    </div>
+
+    {#if children.length}
+      <div class="mb-2 flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
+        <progress class="h-2 flex-1" max={children.length} value={done} aria-labelledby="sub-items-progress"></progress>
+        <span id="sub-items-progress">{$LL.workItemProgress({ done, total: children.length })}</span>
+      </div>
+      <div class="mb-2 rounded-lg bg-white shadow dark:bg-gray-800">
+        <ItemList items={children} {lookups} {projectId} />
+      </div>
+    {/if}
+
+    {#if childTypes.length}
+      <form class="flex gap-2" onsubmit={quickAdd}>
+        <div class="min-w-0 flex-1">
+          <TextInput
+            bind:value={title}
+            maxlength={255}
+            aria-label={$LL.workItemQuickAdd()}
+            placeholder={$LL.workItemQuickAdd()}
+          />
+        </div>
+        <SolidButton type="submit" disabled={saving || title.trim() === ''} testid="item-quick-add">
+          {$LL.workItemAdd()}
+        </SolidButton>
+      </form>
+    {/if}
+  </section>
+{/if}
