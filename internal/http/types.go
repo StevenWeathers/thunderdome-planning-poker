@@ -79,6 +79,8 @@ type Config struct {
 	FeatureStoryboard bool
 	// Enable or Disable Team Health Checks
 	FeatureHealthCheck bool
+	// Whether images can be uploaded to projects
+	FeatureProjectImageUploads bool
 	// Feature flag for Projects
 	FeatureProject bool
 	// Whether Organizations (and Departments) feature is enabled

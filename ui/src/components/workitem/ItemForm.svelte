@@ -262,7 +262,7 @@
           label={$LL.description()}
           id="itemDescription"
           onChange={(html: string) => (description = html)}
-          {uploadImage}
+          uploadImage={AppConfig.FeatureProjectImageUploads ? uploadImage : undefined}
           onBusy={(busy: boolean) => (uploading = busy)}
         />
       {/await}

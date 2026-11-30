@@ -343,6 +343,7 @@ needs.
 | `feature.storyboard`                    | FEATURE_STORYBOARD                    | Enable or Disable Agile Storyboard feature                                                                                               | true                                                      |
 | `feature.project`                       | FEATURE_PROJECT                       | Enable or Disable the Projects feature (work in progress)                                                                                | false                                                     |
 | `feature.health_check`                  | FEATURE_HEALTH_CHECK                  | Enable or Disable Team Health Checks feature                                                                                             | true                                                      |
+| `feature.project_image_uploads`         | FEATURE_PROJECT_IMAGE_UPLOADS         | Allow images to be uploaded into work item descriptions. They are stored in the database. Needs `feature.project`                        | true                                                      |
 
 Only admins can list pending invites. With `ldap` or `header` authentication users can list and reject their own pending
 invites without a verified account, as the directory or proxy already vouches for their email address.

@@ -3,6 +3,7 @@ import { page, userEvent } from 'vitest/browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ProjectItems from './ProjectItems.svelte';
 import { user } from '../../stores';
+import { AppConfig } from '../../config';
 import type { ItemLookup } from '../../types/workitem';
 
 function entry(overrides: Partial<ItemLookup>): ItemLookup {
@@ -97,6 +98,20 @@ describe('ProjectItems', () => {
 
     await userEvent.click(page.getByTestId('item-filters-clear'));
     expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=50&offset=0');
+  });
+
+  it.each([
+    ['offers', true],
+    ['does not offer', false],
+  ])('%s images in the description when uploads are set to %s', async (_, enabled) => {
+    (AppConfig as any).FeatureProjectImageUploads = enabled;
+    setup();
+    await expect.element(page.getByTestId('item-row')).toBeVisible();
+
+    await userEvent.click(page.getByTestId('item-create'));
+
+    await expect.element(page.getByRole('button', { name: 'Bold' })).toBeVisible();
+    expect(page.getByRole('button', { name: 'Insert image' }).query() !== null).toBe(enabled);
   });
 
   it('creates an item with a standard type and the first status, without offering hidden entries', async () => {

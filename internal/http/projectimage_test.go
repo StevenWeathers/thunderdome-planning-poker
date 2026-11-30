@@ -41,8 +41,12 @@ var pngBomb = []byte("\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\xff\xff\x00\x0
 
 // imageHandler serves the whole router, so the global body limit applies as it does in production
 func imageHandler(member bool, stub *imageStub) http.Handler {
+	return imageHandlerWith(member, stub, true)
+}
+
+func imageHandlerWith(member bool, stub *imageStub, uploads bool) http.Handler {
 	return New(Service{
-		Config:            &Config{FeatureProject: true},
+		Config:            &Config{FeatureProject: true, FeatureProjectImageUploads: uploads},
 		Logger:            otelzap.New(zap.NewNop()),
 		Cookie:            routeCookieStub{},
 		AuthDataSvc:       routeAuthStub{},
@@ -122,6 +126,24 @@ func TestGetProjectImage(t *testing.T) {
 
 	assert.Equal(t, http.StatusForbidden, get(false, nil).Code)
 	assert.Equal(t, http.StatusNotFound, get(true, thunderdome.ErrImageNotFound).Code)
+}
+
+func TestProjectImageUploadsTurnedOff(t *testing.T) {
+	base := "/api/projects/" + scopeProjectID + "/images"
+	handler := imageHandlerWith(true, &imageStub{}, false)
+	do := func(method string, path string, body []byte) int {
+		req := httptest.NewRequest(method, path, bytes.NewReader(body))
+		req.Header.Set("Content-Type", "image/png")
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req)
+		return rec.Code
+	}
+
+	assert.Equal(t, http.StatusNotFound, do(http.MethodPost, base, pngHeader))
+	// the path loses its exemption from the request limit too
+	assert.Equal(t, http.StatusRequestEntityTooLarge,
+		do(http.MethodPost, base, make([]byte, 2*maxJSONRequestBodyBytes)))
+	assert.Equal(t, http.StatusOK, do(http.MethodGet, base+"/"+scopeItemID, nil))
 }
 
 func TestIsImageUpload(t *testing.T) {

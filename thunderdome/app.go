@@ -51,6 +51,7 @@ type AppConfig struct {
 	FeatureStoryboard           bool
 	FeatureProject              bool
 	FeatureHealthCheck          bool
+	FeatureProjectImageUploads  bool
 	RequireTeams                bool
 	RepoURL                     string
 	SubscriptionsEnabled        bool
