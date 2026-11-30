@@ -36,6 +36,7 @@ function setup(userId: string, role: string, overrides: Record<string, any> = {}
     '/api/projects/p1/items?parentId=item-1&limit=1000': { data: [] },
     '/api/projects/p1/items/item-1/comments': { data: [] },
     '/api/projects/p1/items/item-1/links': { data: [] },
+    '/api/projects/p1/items/item-1/watch': { data: { watching: false } },
     ...overrides,
   };
   const xfetch = vi.fn((url: string, _?: any) =>

@@ -740,6 +740,9 @@ type WorkItemDataSvc interface {
 	RemoveItemRelation(ctx context.Context, projectID string, itemID string, viewer thunderdome.ItemViewer, relationID string) error
 	ListBlockedItems(ctx context.Context, projectID string) ([]string, error)
 
+	IsItemWatched(ctx context.Context, projectID string, itemID string, userID string) (bool, error)
+	SetItemWatch(ctx context.Context, projectID string, itemID string, userID string, watching bool) error
+
 	ListItemLabels(ctx context.Context, projectID string) ([]string, error)
 	SearchItemReporters(ctx context.Context, projectID string, userID string, isAdmin bool, search string) ([]*thunderdome.ItemAssignee, error)
 

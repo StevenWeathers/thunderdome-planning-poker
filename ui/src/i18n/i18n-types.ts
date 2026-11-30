@@ -5183,6 +5183,58 @@ type RootTranslation = {
 	 * I​n​ ​a​ ​p​r​o​j​e​c​t​ ​y​o​u​ ​c​a​n​'​t​ ​o​p​e​n
 	 */
 	workItemLinkRestricted: string
+	/**
+	 * W​a​t​c​h
+	 */
+	workItemWatch: string
+	/**
+	 * S​t​o​p​ ​w​a​t​c​h​i​n​g
+	 */
+	workItemUnwatch: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​o​r​ ​c​h​a​n​g​e​ ​w​a​t​c​h​i​n​g​.
+	 */
+	workItemWatchError: string
+	/**
+	 * M​e​n​t​i​o​n​ ​a​ ​p​e​r​s​o​n
+	 */
+	richTextMention: string
+	/**
+	 * {​a​c​t​o​r​}​ ​a​s​s​i​g​n​e​d​ ​y​o​u​ ​a​ ​w​o​r​k​ ​i​t​e​m
+	 * @param {string} actor
+	 */
+	notificationItemAssigned: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​m​e​n​t​i​o​n​e​d​ ​y​o​u
+	 * @param {string} actor
+	 */
+	notificationItemMentioned: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​r​e​p​l​i​e​d​ ​t​o​ ​y​o​u​r​ ​c​o​m​m​e​n​t
+	 * @param {string} actor
+	 */
+	notificationItemReply: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​c​o​m​m​e​n​t​e​d​ ​o​n​ ​a​ ​w​o​r​k​ ​i​t​e​m​ ​y​o​u​ ​w​a​t​c​h
+	 * @param {string} actor
+	 */
+	notificationItemComment: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​c​h​a​n​g​e​d​ ​t​h​e​ ​s​t​a​t​u​s​ ​t​o​ ​{​s​t​a​t​u​s​}
+	 * @param {string} actor
+	 * @param {string} status
+	 */
+	notificationItemStatus: RequiredParams<'actor' | 'status'>
+	/**
+	 * {​a​c​t​o​r​}​ ​a​r​c​h​i​v​e​d​ ​a​ ​w​o​r​k​ ​i​t​e​m​ ​y​o​u​ ​w​a​t​c​h
+	 * @param {string} actor
+	 */
+	notificationItemArchived: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​r​e​s​t​o​r​e​d​ ​a​ ​w​o​r​k​ ​i​t​e​m​ ​y​o​u​ ​w​a​t​c​h
+	 * @param {string} actor
+	 */
+	notificationItemRestored: RequiredParams<'actor'>
 }
 
 export type TranslationFunctions = {
@@ -10264,6 +10316,50 @@ export type TranslationFunctions = {
 	 * In a project you can't open
 	 */
 	workItemLinkRestricted: () => LocalizedString
+	/**
+	 * Watch
+	 */
+	workItemWatch: () => LocalizedString
+	/**
+	 * Stop watching
+	 */
+	workItemUnwatch: () => LocalizedString
+	/**
+	 * Failed to load or change watching.
+	 */
+	workItemWatchError: () => LocalizedString
+	/**
+	 * Mention a person
+	 */
+	richTextMention: () => LocalizedString
+	/**
+	 * {actor} assigned you a work item
+	 */
+	notificationItemAssigned: (arg: { actor: string }) => LocalizedString
+	/**
+	 * {actor} mentioned you
+	 */
+	notificationItemMentioned: (arg: { actor: string }) => LocalizedString
+	/**
+	 * {actor} replied to your comment
+	 */
+	notificationItemReply: (arg: { actor: string }) => LocalizedString
+	/**
+	 * {actor} commented on a work item you watch
+	 */
+	notificationItemComment: (arg: { actor: string }) => LocalizedString
+	/**
+	 * {actor} changed the status to {status}
+	 */
+	notificationItemStatus: (arg: { actor: string, status: string }) => LocalizedString
+	/**
+	 * {actor} archived a work item you watch
+	 */
+	notificationItemArchived: (arg: { actor: string }) => LocalizedString
+	/**
+	 * {actor} restored a work item you watch
+	 */
+	notificationItemRestored: (arg: { actor: string }) => LocalizedString
 }
 
 export type Formatters = {}

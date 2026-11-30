@@ -1293,6 +1293,17 @@ const ru: Translation = {
   workItemHistoryLinked: 'Добавлена связь',
   workItemHistoryUnlinked: 'Удалена связь',
   workItemLinkRestricted: 'В проекте, который вы не можете открыть',
+  workItemWatch: 'Следить',
+  workItemUnwatch: 'Не следить',
+  workItemWatchError: 'Не удалось загрузить или изменить отслеживание.',
+  richTextMention: 'Упомянуть человека',
+  notificationItemAssigned: '{actor:string} назначает вам рабочий элемент',
+  notificationItemMentioned: '{actor:string} упоминает вас',
+  notificationItemReply: '{actor:string} отвечает на ваш комментарий',
+  notificationItemComment: '{actor:string} комментирует элемент, за которым вы следите',
+  notificationItemStatus: '{actor:string} меняет статус на {status:string}',
+  notificationItemArchived: '{actor:string} архивирует элемент, за которым вы следите',
+  notificationItemRestored: '{actor:string} восстанавливает элемент, за которым вы следите',
 };
 
 export default ru;

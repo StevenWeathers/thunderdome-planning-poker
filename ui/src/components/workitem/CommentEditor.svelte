@@ -14,9 +14,11 @@
     onSubmit: (html: string) => Promise<unknown>;
     onCancel: () => void;
     uploadImage?: (file: File) => Promise<string>;
+    /** who can be mentioned */
+    people?: { id: string; name: string }[];
   }
 
-  let { content = '', label, submitLabel, onSubmit, onCancel, uploadImage }: Props = $props();
+  let { content = '', label, submitLabel, onSubmit, onCancel, uploadImage, people = [] }: Props = $props();
 
   // loaded when first needed, so that reading comments doesn't download the editor
   const editorModule = import('../forms/RichTextEditor.svelte');
@@ -42,6 +44,7 @@
       autofocus={true}
       onChange={(value: string) => (html = value)}
       {uploadImage}
+      {people}
       onBusy={(busy: boolean) => (uploading = busy)}
     />
   {/await}

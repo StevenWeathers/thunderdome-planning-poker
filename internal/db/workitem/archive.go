@@ -55,10 +55,10 @@ func findArchiveState(ctx context.Context, tx *sql.Tx, projectID string, itemID 
 	return state, nil
 }
 
-// recordForTree runs a change returning the IDs of the items it reached, recording it on each. Those other than the
-// item the change was made to name it.
+// recordForTree runs a change returning the IDs of the items it reached, recording it on each and telling their
+// watchers. Those other than the item the change was made to name it.
 func recordForTree(ctx context.Context, tx *sql.Tx, query string, itemID string, itemKey string, userID string,
-	field string,
+	field string, kind string,
 ) error {
 	rows, err := tx.QueryContext(ctx, query, itemID)
 	if err != nil {
@@ -88,7 +88,7 @@ func recordForTree(ctx context.Context, tx *sql.Tx, query string, itemID string,
 		}
 	}
 
-	return nil
+	return tellOfTree(ctx, tx, ids, itemID, userID, kind)
 }
 
 // ArchiveItem archives an item and the items under it. One already archived is left as it is.
@@ -107,7 +107,7 @@ func (s *Service) ArchiveItem(ctx context.Context, projectID string, itemID stri
 			UPDATE thunderdome.project_item SET archived_at = NOW(), updated_at = NOW()
 			WHERE id IN (SELECT id FROM tree) AND archived_at IS NULL
 			RETURNING id`,
-			itemID, state.key, userID, thunderdome.ItemHistoryArchived,
+			itemID, state.key, userID, thunderdome.ItemHistoryArchived, thunderdome.NotificationTypeItemArchived,
 		)
 	})
 }
@@ -133,7 +133,7 @@ func (s *Service) RestoreItem(ctx context.Context, projectID string, itemID stri
 			UPDATE thunderdome.project_item SET archived_at = NULL, updated_at = NOW()
 			WHERE id IN (SELECT id FROM tree)
 			RETURNING id`,
-			itemID, state.key, userID, thunderdome.ItemHistoryRestored,
+			itemID, state.key, userID, thunderdome.ItemHistoryRestored, thunderdome.NotificationTypeItemRestored,
 		)
 	})
 }

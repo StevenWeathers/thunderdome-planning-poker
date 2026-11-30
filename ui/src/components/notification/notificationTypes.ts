@@ -1,9 +1,10 @@
 import { appRoutes } from '../../config';
+import { itemLookupName } from '../workitem/itemLookups';
 import type { TranslationFunctions } from '../../i18n/i18n-types';
 import type { UserNotification } from '../../types/userNotification';
 
 type NotificationType = {
-  message: (LL: TranslationFunctions, name: string) => string;
+  message: (LL: TranslationFunctions, name: string, data: Record<string, string>) => string;
   // the message includes the name, so it is not shown again below it
   namesSubject?: boolean;
   href: (item: UserNotification) => string;
@@ -23,6 +24,20 @@ const invite = (kind: string, message: NotificationType['message']): Notificatio
   href: item => `${appRoutes.invite}/${kind}/${item.referenceId}`,
 });
 
+// about a work item, whose key and title are shown below the message
+const workItem = (message: (LL: TranslationFunctions, actor: string, data: Record<string, string>) => string) => ({
+  message: (LL: TranslationFunctions, _: string, data: Record<string, string>) =>
+    message(LL, data.actor || LL.commentDeletedUser(), data),
+  href: ({ referenceId, data }: UserNotification) => `${appRoutes.projects}/${data.projectId}/items/${referenceId}`,
+});
+
+const statusName = (LL: TranslationFunctions, data: Record<string, string>) =>
+  itemLookupName(
+    { name: data.status, key: data.statusKey, isGlobal: data.statusGlobal === 'true' } as any,
+    'statuses',
+    LL,
+  );
+
 // How to show each notification type. Types missing here, such as from a newer server, are not shown.
 export const notificationTypes: Record<string, NotificationType> = {
   ORGANIZATION_INVITE: invite('organization', LL => LL.inviteReceivedOrganization()),
@@ -39,6 +54,13 @@ export const notificationTypes: Record<string, NotificationType> = {
     },
     action: LL => LL.notificationViewTeam(),
   },
+  ITEM_ASSIGNED: workItem((LL, actor) => LL.notificationItemAssigned({ actor })),
+  ITEM_MENTIONED: workItem((LL, actor) => LL.notificationItemMentioned({ actor })),
+  ITEM_REPLY: workItem((LL, actor) => LL.notificationItemReply({ actor })),
+  ITEM_COMMENT: workItem((LL, actor) => LL.notificationItemComment({ actor })),
+  ITEM_STATUS: workItem((LL, actor, data) => LL.notificationItemStatus({ actor, status: statusName(LL, data) })),
+  ITEM_ARCHIVED: workItem((LL, actor) => LL.notificationItemArchived({ actor })),
+  ITEM_RESTORED: workItem((LL, actor) => LL.notificationItemRestored({ actor })),
   SUPPORT_TICKET_NEW: supportTicket((LL, name) => LL.notificationNewSupportTicket({ name })),
   SUPPORT_TICKET_ASSIGNED: supportTicket((LL, name) => LL.notificationSupportTicketAssigned({ name })),
 };

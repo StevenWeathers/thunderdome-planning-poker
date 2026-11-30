@@ -10,6 +10,7 @@ import (
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -24,7 +25,9 @@ type Service struct {
 // rejecting, revoking and deleting what the invite is for need no handling of their own.
 // It expires along with the invite.
 // Being added to a team is listed only while the user is still on it.
-// With includeInvites false no invite is listed.
+// With includeInvites false no invite is listed. With includeProjects false nothing about projects is.
+// Work item notifications are listed only while the item exists and the user can open its project, and are given the
+// item's current key and title.
 // Support ticket notifications are listed only while the user is an admin and the ticket exists,
 // and an assignment only while the ticket is still assigned to them.
 func (s *Service) GetUserNotifications(
@@ -33,12 +36,23 @@ func (s *Service) GetUserNotifications(
 	notifications := make([]*thunderdome.Notification, 0)
 
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT n.id, n.type, n.reference_id, n.data, n.read_date IS NOT NULL, n.created_date, n.expire_date
+		`SELECT n.id, n.type, n.reference_id, n.data || COALESCE((
+				SELECT jsonb_strip_nulls(jsonb_build_object(
+					'name', i.item_key || ' ' || i.title, 'projectId', i.project_id, 'actor', actor.name))
+				FROM thunderdome.project_item i
+				LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(n.data->>'actorId', '')::uuid
+				WHERE i.id = n.reference_id AND n.type = ANY($12::text[])
+			), '{}'), n.read_date IS NOT NULL, n.created_date, n.expire_date
 		FROM thunderdome.notification n
 		JOIN thunderdome.users u ON u.id = n.user_id
 		WHERE n.user_id = $1 AND n.dismissed_date IS NULL
 			AND n.expire_date > CURRENT_TIMESTAMP
-			AND CASE n.type
+			AND CASE
+			WHEN n.type = ANY($12::text[]) THEN $3::boolean AND EXISTS (
+				SELECT 1 FROM thunderdome.project_item i
+				JOIN thunderdome.project ON project.id = i.project_id
+				WHERE i.id = n.reference_id AND (u.type = 'ADMIN' OR `+project.VisibleTo("n.user_id")+`))
+			ELSE CASE n.type
 			WHEN $5 THEN $2::boolean AND EXISTS (
 				SELECT 1 FROM thunderdome.organization_user_invite i
 				WHERE i.invite_id = n.reference_id AND LOWER(i.email) = LOWER(u.email))
@@ -62,6 +76,7 @@ func (s *Service) GetUserNotifications(
 				WHERE st.id = n.reference_id AND st.assigned_to = n.user_id)
 			ELSE TRUE
 			END
+			END
 		ORDER BY n.created_date DESC
 		LIMIT $4`,
 		userID, includeInvites, includeProjects, thunderdome.NotificationLimit,
@@ -72,6 +87,7 @@ func (s *Service) GetUserNotifications(
 		thunderdome.NotificationTypeTeamAdded,
 		thunderdome.NotificationTypeSupportTicketNew,
 		thunderdome.NotificationTypeSupportTicketAssigned,
+		thunderdome.ItemNotificationTypes,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get user notifications error: %w", err)

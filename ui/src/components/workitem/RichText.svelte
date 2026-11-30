@@ -12,6 +12,13 @@
 <div class="rich-content unreset overflow-x-auto break-words {klass}" data-testid={testid}>{@html html}</div>
 
 <style>
+  .rich-content :global([data-mention]) {
+    font-weight: 600;
+    color: #4f46e5;
+  }
+  :global(.dark) .rich-content :global([data-mention]) {
+    color: #a5b4fc;
+  }
   .rich-content :global(img) {
     max-width: 100%;
     height: auto;

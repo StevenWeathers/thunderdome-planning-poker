@@ -1302,6 +1302,17 @@ const de: Translation = {
   workItemHistoryLinked: 'Verknüpft',
   workItemHistoryUnlinked: 'Verknüpfung entfernt',
   workItemLinkRestricted: 'In einem Projekt, das Sie nicht öffnen können',
+  workItemWatch: 'Beobachten',
+  workItemUnwatch: 'Nicht mehr beobachten',
+  workItemWatchError: 'Beobachtung konnte nicht geladen oder geändert werden.',
+  richTextMention: 'Person erwähnen',
+  notificationItemAssigned: '{actor:string} hat Ihnen ein Arbeitselement zugewiesen',
+  notificationItemMentioned: '{actor:string} hat Sie erwähnt',
+  notificationItemReply: '{actor:string} hat auf Ihren Kommentar geantwortet',
+  notificationItemComment: '{actor:string} hat ein von Ihnen beobachtetes Element kommentiert',
+  notificationItemStatus: '{actor:string} hat den Status auf {status:string} geändert',
+  notificationItemArchived: '{actor:string} hat ein von Ihnen beobachtetes Element archiviert',
+  notificationItemRestored: '{actor:string} hat ein von Ihnen beobachtetes Element wiederhergestellt',
 };
 
 export default de;

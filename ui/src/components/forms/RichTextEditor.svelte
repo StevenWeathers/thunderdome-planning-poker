@@ -3,7 +3,7 @@
   import { Bold, ImagePlus, Italic, Link, List, ListOrdered, Redo2, Strikethrough, Table, Underline, Undo2 } from '@lucide/svelte';
   import { HIGHLIGHT_COLORS,
     LINK_PATTERN,
-    TEXT_COLORS, createRichTextEditor, type BlockType, type ListType, type RichTextState } from './richTextEditor';
+    TEXT_COLORS, createRichTextEditor, type BlockType, type ListType, type MentionKey, type RichTextState } from './richTextEditor';
   import { itemColorName } from '../workitem/itemLookups';
   import LL from '../../i18n/i18n-svelte';
 
@@ -20,9 +20,55 @@
     onBusy?: (busy: boolean) => void;
     /** moves the cursor into the editor once it appears */
     autofocus?: boolean;
+    /** who can be mentioned by typing @ */
+    people?: { id: string; name: string }[];
   }
 
-  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, onBusy = () => {}, autofocus = false }: Props = $props();
+  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, onBusy = () => {}, autofocus = false, people = [] }: Props = $props();
+
+  const listId = $props.id();
+  // what follows the @ at the cursor, null when there is none
+  let mention = $state<string | null>(null);
+  let dismissed = $state(false);
+  let active = $state(0);
+  const suggestions = $derived.by(() => {
+    if (mention === null || dismissed) {
+      return [];
+    }
+    const query = mention.toLocaleLowerCase();
+
+    return people.filter(person => person.name.toLocaleLowerCase().includes(query)).slice(0, 8);
+  });
+
+  function handleMention(query: string | null) {
+    if (query !== mention) {
+      active = 0;
+    }
+    // dismissing lasts until the @ is left
+    if (query === null) {
+      dismissed = false;
+    }
+    mention = query;
+  }
+
+  function choose(person: { id: string; name: string }) {
+    editor?.insertMention(person.id, person.name);
+  }
+
+  function handleMentionKey(key: MentionKey): boolean {
+    if (suggestions.length === 0) {
+      return false;
+    }
+    if (key === 'Escape') {
+      dismissed = true;
+    } else if (key === 'ArrowDown' || key === 'ArrowUp') {
+      active = (active + (key === 'ArrowDown' ? 1 : suggestions.length - 1)) % suggestions.length;
+    } else {
+      choose(suggestions[active]);
+    }
+
+    return true;
+  }
 
   let root: HTMLDivElement;
   let editor: ReturnType<typeof createRichTextEditor> | undefined;
@@ -128,6 +174,8 @@
       onChange: html => onChange(html),
       onState: state => (current = state),
       onImageFiles: uploadImage ? files => addImages(files) : undefined,
+      onMention: handleMention,
+      onMentionKey: handleMentionKey,
     });
 
     if (untrack(() => autofocus)) {
@@ -355,8 +403,35 @@
       tabindex="0"
       aria-label={label}
       aria-multiline="true"
+      aria-controls={suggestions.length ? listId : undefined}
+      aria-activedescendant={suggestions.length ? `${listId}-${suggestions[active]?.id}` : undefined}
     ></div>
   </div>
+
+  {#if suggestions.length}
+    <ul
+      id={listId}
+      role="listbox"
+      aria-label={$LL.richTextMention()}
+      class="max-h-48 overflow-y-auto border-t border-gray-300 dark:border-gray-600"
+    >
+      {#each suggestions as person, index (person.id)}
+        <!-- the keyboard works through the editor above, which keeps the focus -->
+        <!-- svelte-ignore a11y_click_events_have_key_events -->
+        <li
+          id="{listId}-{person.id}"
+          role="option"
+          aria-selected={index === active}
+          class="cursor-pointer px-3 py-1.5 {index === active ? 'bg-indigo-100 dark:bg-indigo-900' : ''}"
+          onmousedown={event => event.preventDefault()}
+          onmouseenter={() => (active = index)}
+          onclick={() => choose(person)}
+        >
+          {person.name}
+        </li>
+      {/each}
+    </ul>
+  {/if}
 </div>
 
 <style>
@@ -408,6 +483,13 @@
   .rich-text :global(img) {
     max-width: 100%;
     height: auto;
+  }
+  .rich-text :global([data-mention]) {
+    font-weight: 600;
+    color: #4f46e5;
+  }
+  :global(.dark) .rich-text :global([data-mention]) {
+    color: #a5b4fc;
   }
   .rich-text :global(a) {
     color: #2563eb;

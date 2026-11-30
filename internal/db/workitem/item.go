@@ -557,6 +557,13 @@ func (s *Service) CreateItem(ctx context.Context, projectID string, userID strin
 			return err
 		}
 
+		if err := watch(ctx, tx, itemID, []string{userID}, false); err != nil {
+			return err
+		}
+		if err := tellOfSave(ctx, tx, itemID, userID, nil, ""); err != nil {
+			return err
+		}
+
 		return recordCreated(ctx, tx, itemID, userID)
 	})
 	if err != nil {
@@ -576,12 +583,13 @@ func (s *Service) UpdateItem(ctx context.Context, projectID string, itemID strin
 		}
 
 		var stored current
-		var storedReporter string
+		var storedReporter, storedDescription string
 		err := tx.QueryRowContext(ctx,
-			`SELECT type_id, status_id, COALESCE(priority_id::text, ''), COALESCE(reporter_id::text, '')
+			`SELECT type_id, status_id, COALESCE(priority_id::text, ''), COALESCE(reporter_id::text, ''),
+				COALESCE(description, '')
 			FROM thunderdome.project_item WHERE project_id = $1 AND id = $2`,
 			projectID, itemID,
-		).Scan(&stored.typeID, &stored.statusID, &stored.priorityID, &storedReporter)
+		).Scan(&stored.typeID, &stored.statusID, &stored.priorityID, &storedReporter, &storedDescription)
 		if errors.Is(err, sql.ErrNoRows) {
 			return thunderdome.ErrItemNotFound
 		}
@@ -644,6 +652,10 @@ func (s *Service) UpdateItem(ctx context.Context, projectID string, itemID strin
 		}
 
 		if err := setAssignees(ctx, tx, projectID, itemID, input.AssigneeIDs); err != nil {
+			return err
+		}
+
+		if err := tellOfSave(ctx, tx, itemID, input.ActorID, before, storedDescription); err != nil {
 			return err
 		}
 
@@ -862,6 +874,13 @@ func setStatus(ctx context.Context, tx *sql.Tx, projectID string, itemID string,
 		projectID, itemID, statusID,
 	); err != nil {
 		return fmt.Errorf("update item status error: %w", err)
+	}
+	after, err := readItemState(ctx, tx, itemID)
+	if err != nil {
+		return err
+	}
+	if err := tellStatus(ctx, tx, itemID, userID, before, after); err != nil {
+		return err
 	}
 
 	return recordChanges(ctx, tx, itemID, userID, before)

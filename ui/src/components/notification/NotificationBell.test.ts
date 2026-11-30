@@ -43,6 +43,28 @@ function setup(items: unknown[], rank = 'REGISTERED') {
 }
 
 describe('header notifications', () => {
+  it('shows what happened on a work item and leads to it', async () => {
+    const data = { name: 'APP-2 Sign in', projectId: 'p1', actor: 'Sam' };
+    setup([
+      { ...invite, type: 'ITEM_MENTIONED', referenceId: 'item-1', data },
+      {
+        ...invite,
+        id: 'n2',
+        type: 'ITEM_STATUS',
+        referenceId: 'item-2',
+        data: { ...data, name: 'APP-3 Sign out', status: 'done', statusKey: 'done', statusGlobal: 'true' },
+      },
+    ]);
+    await page.getByTestId('user-notifications').click();
+
+    const dialog = page.getByRole('dialog', { name: 'Notifications' });
+    await expect.element(dialog.getByText('Sam mentioned you')).toBeVisible();
+    await expect.element(dialog.getByText('Sam changed the status to Done')).toBeVisible();
+    await expect
+      .element(dialog.getByRole('link', { name: /APP-2 Sign in/ }))
+      .toHaveAttribute('href', '/projects/p1/items/item-1');
+  });
+
   it('stays unread when only looked at', async () => {
     const twoDaysAgo = new Date(Date.now() - 49 * 60 * 60 * 1000).toISOString();
     const { xfetch } = setup([{ ...invite, createdDate: twoDaysAgo }]);

@@ -531,6 +531,11 @@ definitions:
     - title
     - typeId
     type: object
+  http.itemWatchResponse:
+    properties:
+      watching:
+        type: boolean
+    type: object
   http.jiraInstanceRequestBody:
     properties:
       access_token:
@@ -12756,6 +12761,115 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Restore Project Item
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/watch:
+    delete:
+      description: |-
+        starts the session user watching a work item, to be notified of its comments, status changes and
+        archiving. DELETE stops watching.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Watch Project Item
+      tags:
+      - workItem
+    get:
+      description: get whether the session user watches a work item
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.itemWatchResponse'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Item Watch
+      tags:
+      - workItem
+    put:
+      description: |-
+        starts the session user watching a work item, to be notified of its comments, status changes and
+        archiving. DELETE stops watching.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Watch Project Item
       tags:
       - workItem
   /projects/{projectId}/linkable-poker:

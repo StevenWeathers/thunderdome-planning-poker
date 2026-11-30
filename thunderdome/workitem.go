@@ -26,6 +26,8 @@ const (
 	ItemMaxLabels = 10
 	// ItemLabelMaxLength is the longest label
 	ItemLabelMaxLength = 50
+	// ItemMaxMentions is the most people one description or comment notifies by mentioning
+	ItemMaxMentions = 50
 	// ItemReporterSearchLimit is the most people one search for a reporter returns
 	ItemReporterSearchLimit = 20
 )

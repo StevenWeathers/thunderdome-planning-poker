@@ -465,6 +465,20 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   people with access to the project can see. Images wider than 4K are scaled down, and uploads can be turned off with
   the `feature.project_image_uploads` setting.
 
+### Watching and Notifications
+
+Work item notices appear under the bell at the top of the page. No email is sent, and you are never told about your own
+changes.
+
+- You're told when you're assigned an item, when someone mentions you, and when someone replies to your comment.
+- Type **@** in a description or comment to mention someone with access to the project, then pick the name.
+- Watching an item also tells you about new comments, status changes, and it being archived or restored. Choose
+  **Watch** or **Stop watching** on the item's page.
+- You start watching an item you create, are the reporter of, are assigned, comment on or are mentioned in. After you
+  stop, only being assigned or mentioned again starts it.
+- Repeated news of one kind about an item shows as one notice with the latest. Notices expire after 30 days.
+- Editing a description or comment only notifies the people newly mentioned.
+
 ### Links
 
 Choose **Add link** on a work item's page to link it to another: **Blocked by**, **Blocks**, **Duplicates**,

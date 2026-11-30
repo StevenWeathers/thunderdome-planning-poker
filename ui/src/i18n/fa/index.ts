@@ -1287,6 +1287,17 @@ const fa: Translation = {
   workItemHistoryLinked: 'پیوند داده شد',
   workItemHistoryUnlinked: 'پیوند حذف شد',
   workItemLinkRestricted: 'در پروژه‌ای که نمی‌توانید باز کنید',
+  workItemWatch: 'دنبال کردن',
+  workItemUnwatch: 'توقف دنبال کردن',
+  workItemWatchError: 'بارگیری یا تغییر دنبال کردن ناموفق بود.',
+  richTextMention: 'اشاره به شخص',
+  notificationItemAssigned: '{actor:string} یک مورد کاری به شما واگذار کرد',
+  notificationItemMentioned: '{actor:string} به شما اشاره کرد',
+  notificationItemReply: '{actor:string} به نظر شما پاسخ داد',
+  notificationItemComment: '{actor:string} روی موردی که دنبال می‌کنید نظر داد',
+  notificationItemStatus: '{actor:string} وضعیت را به {status:string} تغییر داد',
+  notificationItemArchived: '{actor:string} موردی را که دنبال می‌کنید بایگانی کرد',
+  notificationItemRestored: '{actor:string} موردی را که دنبال می‌کنید بازیابی کرد',
 };
 
 export default fa;

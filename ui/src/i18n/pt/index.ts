@@ -1297,6 +1297,17 @@ const pt: Translation = {
   workItemHistoryLinked: 'Ligado',
   workItemHistoryUnlinked: 'Ligação removida',
   workItemLinkRestricted: 'Num projeto que não pode abrir',
+  workItemWatch: 'Seguir',
+  workItemUnwatch: 'Deixar de seguir',
+  workItemWatchError: 'Falha ao carregar ou alterar o seguimento.',
+  richTextMention: 'Mencionar uma pessoa',
+  notificationItemAssigned: '{actor:string} atribuiu-lhe um item de trabalho',
+  notificationItemMentioned: '{actor:string} mencionou-o',
+  notificationItemReply: '{actor:string} respondeu ao seu comentário',
+  notificationItemComment: '{actor:string} comentou um item que segue',
+  notificationItemStatus: '{actor:string} alterou o estado para {status:string}',
+  notificationItemArchived: '{actor:string} arquivou um item que segue',
+  notificationItemRestored: '{actor:string} restaurou um item que segue',
 };
 
 export default pt;

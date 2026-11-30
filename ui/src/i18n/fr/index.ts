@@ -1302,6 +1302,17 @@ const fr: Translation = {
   workItemHistoryLinked: 'Lien ajouté',
   workItemHistoryUnlinked: 'Lien supprimé',
   workItemLinkRestricted: 'Dans un projet que vous ne pouvez pas ouvrir',
+  workItemWatch: 'Suivre',
+  workItemUnwatch: 'Ne plus suivre',
+  workItemWatchError: 'Impossible de charger ou modifier le suivi.',
+  richTextMention: 'Mentionner une personne',
+  notificationItemAssigned: '{actor:string} vous a attribué un élément de travail',
+  notificationItemMentioned: '{actor:string} vous a mentionné',
+  notificationItemReply: '{actor:string} a répondu à votre commentaire',
+  notificationItemComment: '{actor:string} a commenté un élément que vous suivez',
+  notificationItemStatus: "{actor:string} a changé l'état en {status:string}",
+  notificationItemArchived: '{actor:string} a archivé un élément que vous suivez',
+  notificationItemRestored: '{actor:string} a restauré un élément que vous suivez',
 };
 
 export default fr;

@@ -74,7 +74,7 @@
         ? `text-gray-900 dark:text-white ${emphasis}`
         : 'text-sm text-gray-600 dark:text-gray-300'}"
     >
-      {type.message($LL, item.data.name)}
+      {type.message($LL, item.data.name, item.data)}
     </span>
     {#if !item.read}
       <span

@@ -23,12 +23,28 @@
     isAdmin?: boolean;
     /** an archived item takes no new or changed comments, they can still be deleted */
     readOnly?: boolean;
+    /** who can be mentioned */
+    people?: { id: string; name: string }[];
+    /** after a comment or reply is saved */
+    onSaved?: () => void;
   }
 
-  let { xfetch, notifications, projectPrefix, itemId, isAdmin = false, readOnly = false }: Props = $props();
+  let {
+    xfetch,
+    notifications,
+    projectPrefix,
+    itemId,
+    isAdmin = false,
+    readOnly = false,
+    people = [],
+    onSaved = () => {},
+  }: Props = $props();
 
   const commentsPrefix = $derived(`${projectPrefix}/items/${itemId}/comments`);
   const uploadImage = $derived(projectImageUploader(xfetch, notifications, projectPrefix));
+
+  // mentioning yourself notifies no one, so it isn't offered
+  const mentionable = $derived(people.filter(person => person.id !== $user.id));
 
   let comments = $state<ItemComment[]>([]);
   let loaded = $state(false);
@@ -59,6 +75,7 @@
     return xfetch(url, { method, body })
       .then(() => {
         done();
+        onSaved();
         return getComments();
       })
       .catch(async error => {
@@ -132,6 +149,7 @@
             save(`${commentsPrefix}/${comment.id}`, 'PUT', { content }, () => delete editing[comment.id])}
           onCancel={() => delete editing[comment.id]}
           {uploadImage}
+          people={mentionable}
         />
       </div>
     {:else if !comment.isDeleted}
@@ -182,6 +200,7 @@
                     save(commentsPrefix, 'POST', { content, parentId: comment.id }, () => delete replying[comment.id])}
                   onCancel={() => delete replying[comment.id]}
                   {uploadImage}
+                  people={mentionable}
                 />
               </li>
             {/if}
@@ -200,6 +219,7 @@
           onSubmit={content => save(commentsPrefix, 'POST', { content }, () => (composing = false))}
           onCancel={() => (composing = false)}
           {uploadImage}
+          people={mentionable}
         />
       {:else}
         <button
