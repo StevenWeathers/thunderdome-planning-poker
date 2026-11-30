@@ -52,7 +52,9 @@ function setup(state: string, sprintId = 's1') {
       },
     };
 
-    return Promise.resolve({ json: () => Promise.resolve(responses[url]) } as Response);
+    const body = url.includes('/burndown?') ? { data: { start: { items: 2, points: 5 }, days: [] } } : responses[url];
+
+    return Promise.resolve({ json: () => Promise.resolve(body) } as Response);
   });
   const notifications = { success: vi.fn(), danger: vi.fn() } as any;
   render(ProjectSprint, { xfetch, notifications, router: { route: vi.fn() }, projectId: 'p1', sprintId });
@@ -69,6 +71,7 @@ describe('ProjectSprint', () => {
     setup('completed');
 
     await expect.element(page.getByTestId('sprint-title')).toHaveTextContent('Sprint 1');
+    await expect.element(page.getByRole('img', { name: 'Burndown of Sprint 1' })).toBeInTheDocument();
     await expect.element(page.getByTestId('report-committed')).toHaveTextContent(/3 items\s*16 points/);
     await expect.element(page.getByTestId('report-completed')).toHaveTextContent(/2 items\s*5 points/);
     await expect.element(page.getByTestId('report-added')).toHaveTextContent(/1 item\s*2 points/);

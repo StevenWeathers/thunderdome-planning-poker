@@ -13287,6 +13287,79 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/cycle-time": {
+            "get": {
+                "description": "get the cycle and lead time of the done work items finished in the last 30, 90 or 180 days",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "report"
+                ],
+                "summary": "Get Project Cycle Time",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "how far back to look, 30, 90 (default) or 180",
+                        "name": "days",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only items of this type",
+                        "name": "typeId",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.CycleTimeItem"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/estimation-scales": {
             "get": {
                 "description": "get the estimation scales of the project's team and organization",
@@ -16984,6 +17057,89 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/sprints/{sprintId}/burndown": {
+            "get": {
+                "description": "get the work left in a sprint that has started, day by day, with an ideal line skipping weekends",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "report"
+                ],
+                "summary": "Get Sprint Burndown",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the sprint ID",
+                        "name": "sprintId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "minutes the viewer's days are ahead of UTC",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SprintBurndown"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/sprints/{sprintId}/complete": {
             "post": {
                 "description": "completes the active sprint, moving its unfinished work items to a planned sprint or the backlog",
@@ -17852,6 +18008,61 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/velocity": {
+            "get": {
+                "description": "get what the last 10 completed sprints committed to and finished, oldest first",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "report"
+                ],
+                "summary": "Get Project Velocity",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SprintVelocity"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -30262,6 +30473,17 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.Amount": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "number"
+                },
+                "points": {
+                    "type": "number"
+                }
+            }
+        },
         "thunderdome.ApplicationStats": {
             "type": "object",
             "properties": {
@@ -30429,6 +30651,34 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.BurndownDay": {
+            "type": "object",
+            "properties": {
+                "date": {
+                    "description": "Date is YYYY-MM-DD in the viewer's time zone",
+                    "type": "string"
+                },
+                "ideal": {
+                    "description": "Ideal is what would remain if the work at the start were done evenly over the working days",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.Amount"
+                        }
+                    ]
+                },
+                "remaining": {
+                    "description": "Remaining is the work not done and Total all of it, nil for days that haven't happened",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.Amount"
+                        }
+                    ]
+                },
+                "total": {
+                    "$ref": "#/definitions/thunderdome.Amount"
+                }
+            }
+        },
         "thunderdome.CheckinComment": {
             "type": "object",
             "properties": {
@@ -30521,6 +30771,31 @@ const docTemplate = `{
                 },
                 "verified": {
                     "type": "boolean"
+                }
+            }
+        },
+        "thunderdome.CycleTimeItem": {
+            "type": "object",
+            "properties": {
+                "cycleDays": {
+                    "description": "CycleDays is from first being in progress until finished, nil when it never was",
+                    "type": "number"
+                },
+                "finishedAt": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "itemKey": {
+                    "type": "string"
+                },
+                "leadDays": {
+                    "description": "LeadDays is from creation until finished",
+                    "type": "number"
+                },
+                "title": {
+                    "type": "string"
                 }
             }
         },
@@ -32237,6 +32512,25 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.SprintBurndown": {
+            "type": "object",
+            "properties": {
+                "days": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.BurndownDay"
+                    }
+                },
+                "start": {
+                    "description": "Start is the work in the sprint when it started",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.Amount"
+                        }
+                    ]
+                }
+            }
+        },
         "thunderdome.SprintReportItem": {
             "type": "object",
             "properties": {
@@ -32266,6 +32560,26 @@ const docTemplate = `{
                     "type": "number"
                 },
                 "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SprintVelocity": {
+            "type": "object",
+            "properties": {
+                "committed": {
+                    "$ref": "#/definitions/thunderdome.Amount"
+                },
+                "completed": {
+                    "$ref": "#/definitions/thunderdome.Amount"
+                },
+                "completedAt": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
                     "type": "string"
                 }
             }

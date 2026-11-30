@@ -1,0 +1,135 @@
+package http
+
+import (
+	"net/http"
+	"slices"
+	"strconv"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// queryNumber reads a whole number from the query, which must be one of those allowed
+func (s *Service) queryNumber(w http.ResponseWriter, r *http.Request, name string, missing int,
+	allowed func(int) bool,
+) (int, bool) {
+	value := missing
+	if raw := r.URL.Query().Get(name); raw != "" {
+		parsed, err := strconv.Atoi(raw)
+		if err != nil || !allowed(parsed) {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid "+name))
+			return 0, false
+		}
+		value = parsed
+	}
+
+	return value, true
+}
+
+// handleGetProjectSprintBurndown follows the work left in a sprint
+//
+//	@Summary		Get Sprint Burndown
+//	@Description	get the work left in a sprint that has started, day by day, with an ideal line skipping weekends
+//	@Tags			report
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			sprintId	path		string	true	"the sprint ID"
+//	@Param			offset		query		int		false	"minutes the viewer's days are ahead of UTC"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.SprintBurndown}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/sprints/{sprintId}/burndown [get]
+func (s *Service) handleGetProjectSprintBurndown() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "sprintId")
+		if !ok {
+			return
+		}
+		offset, ok := s.queryNumber(w, r, "offset", 0, func(value int) bool {
+			return value >= -thunderdome.ReportMaxOffsetMinutes && value <= thunderdome.ReportMaxOffsetMinutes
+		})
+		if !ok {
+			return
+		}
+
+		report, err := s.WorkItemDataSvc.GetSprintBurndown(r.Context(), ids[0], ids[1], offset)
+		if err != nil {
+			s.workItemFailure(w, r, "get sprint burndown", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, report, nil)
+	}
+}
+
+// handleGetProjectVelocity gets a project's velocity
+//
+//	@Summary		Get Project Velocity
+//	@Description	get what the last 10 completed sprints committed to and finished, oldest first
+//	@Tags			report
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.SprintVelocity}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/velocity [get]
+func (s *Service) handleGetProjectVelocity() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+
+		sprints, err := s.WorkItemDataSvc.ListVelocity(r.Context(), ids[0])
+		if err != nil {
+			s.workItemFailure(w, r, "get velocity", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, sprints, nil)
+	}
+}
+
+// handleGetProjectCycleTime gets how long a project's finished items took
+//
+//	@Summary		Get Project Cycle Time
+//	@Description	get the cycle and lead time of the done work items finished in the last 30, 90 or 180 days
+//	@Tags			report
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			days		query		int		false	"how far back to look, 30, 90 (default) or 180"
+//	@Param			typeId		query		string	false	"only items of this type"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.CycleTimeItem}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/cycle-time [get]
+func (s *Service) handleGetProjectCycleTime() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+		days, ok := s.queryNumber(w, r, "days", 90, func(value int) bool {
+			return slices.Contains(thunderdome.CycleTimePeriods, value)
+		})
+		if !ok {
+			return
+		}
+		typeID := r.URL.Query().Get("typeId")
+		if err := validate.Var(typeID, "omitempty,uuid"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
+		items, err := s.WorkItemDataSvc.ListCycleTimes(r.Context(), ids[0], days, typeID)
+		if err != nil {
+			s.workItemFailure(w, r, "get cycle time", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, items, nil)
+	}
+}

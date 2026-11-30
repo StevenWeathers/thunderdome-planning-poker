@@ -489,6 +489,21 @@ complete sprints. Deleting one is limited to project admins.
   recorded then. Items deleted since are missing from it.
 - Deleting a sprint removes what was kept of it and returns its items to the backlog.
 
+### Reports
+
+A project's **Reports** page is open to everyone who can open the project. Show points or items with the switch at
+the top. Each chart's figures are also listed under **Show figures**.
+
+- **Burndown** follows an active or completed sprint day by day: the work remaining, the total in the sprint, so that
+  added work shows, and an ideal line from the work at the start down to zero on the end date. The ideal line is flat
+  over weekends. Days are your own local days. It also shows on the sprint's page.
+- **Velocity** compares committed and completed work over the last 10 completed sprints, with the average completed
+  over the last 3.
+- **Cycle and lead time** cover the items that are done and were finished in the last 30, 90 or 180 days. Cycle time
+  runs from the first move into **In progress** to **Done**, lead time from creation. Items never in progress only
+  have a lead time. An item reopened and finished again counts from its last finish. Times are in calendar days.
+- Items deleted since drop out of the reports, and items finished before history was kept are left out.
+
 ### Releases
 
 A project's **Releases** page groups work items toward a version or date. Project admins create, edit, release, reopen

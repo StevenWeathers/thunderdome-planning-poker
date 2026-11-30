@@ -760,6 +760,10 @@ type WorkItemDataSvc interface {
 	ReopenSprint(ctx context.Context, projectID string, sprintID string, userID string) error
 	SetItemsSprint(ctx context.Context, projectID string, userID string, itemIDs []string, sprintID string, includeChildren bool, afterID string, beforeID string) error
 
+	GetSprintBurndown(ctx context.Context, projectID string, sprintID string, offsetMinutes int) (*thunderdome.SprintBurndown, error)
+	ListVelocity(ctx context.Context, projectID string) ([]*thunderdome.SprintVelocity, error)
+	ListCycleTimes(ctx context.Context, projectID string, days int, typeID string) ([]*thunderdome.CycleTimeItem, error)
+
 	IsItemWatched(ctx context.Context, projectID string, itemID string, userID string) (bool, error)
 	SetItemWatch(ctx context.Context, projectID string, itemID string, userID string, watching bool) error
 

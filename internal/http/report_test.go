@@ -1,0 +1,124 @@
+package http
+
+import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+	"testing/fstest"
+
+	"github.com/go-playground/validator/v10"
+	"github.com/stretchr/testify/assert"
+	"github.com/uptrace/opentelemetry-go-extra/otelzap"
+	"go.uber.org/zap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+type reportStub struct {
+	WorkItemDataSvc
+	err    error
+	offset int
+	days   int
+	typeID string
+}
+
+func (s *reportStub) GetSprintBurndown(_ context.Context, _ string, _ string, offset int,
+) (*thunderdome.SprintBurndown, error) {
+	s.offset = offset
+	return &thunderdome.SprintBurndown{}, s.err
+}
+
+func (s *reportStub) ListVelocity(context.Context, string) ([]*thunderdome.SprintVelocity, error) {
+	return []*thunderdome.SprintVelocity{}, s.err
+}
+
+func (s *reportStub) ListCycleTimes(_ context.Context, _ string, days int, typeID string,
+) ([]*thunderdome.CycleTimeItem, error) {
+	s.days, s.typeID = days, typeID
+	return []*thunderdome.CycleTimeItem{}, s.err
+}
+
+func TestReportHandlers(t *testing.T) {
+	validate = validator.New()
+
+	tests := []struct {
+		name    string
+		handler func(*Service) http.HandlerFunc
+		query   string
+		err     error
+		status  int
+		check   func(*testing.T, *reportStub)
+	}{
+		{name: "takes the viewer's offset", handler: (*Service).handleGetProjectSprintBurndown, query: "offset=-420",
+			status: http.StatusOK,
+			check:  func(t *testing.T, s *reportStub) { assert.Equal(t, -420, s.offset) }},
+		{name: "no such time zone", handler: (*Service).handleGetProjectSprintBurndown, query: "offset=900",
+			status: http.StatusBadRequest},
+		{name: "not started yet", handler: (*Service).handleGetProjectSprintBurndown,
+			err: thunderdome.ErrSprintNotActive, status: http.StatusConflict},
+		{name: "velocity", handler: (*Service).handleGetProjectVelocity, status: http.StatusOK},
+		{name: "looks back 90 days", handler: (*Service).handleGetProjectCycleTime, status: http.StatusOK,
+			check: func(t *testing.T, s *reportStub) { assert.Equal(t, 90, s.days) }},
+		{name: "filters by type", handler: (*Service).handleGetProjectCycleTime,
+			query: "days=30&typeId=" + scopeLookupID, status: http.StatusOK,
+			check: func(t *testing.T, s *reportStub) {
+				assert.Equal(t, 30, s.days)
+				assert.Equal(t, scopeLookupID, s.typeID)
+			}},
+		{name: "only the periods offered", handler: (*Service).handleGetProjectCycleTime, query: "days=7",
+			status: http.StatusBadRequest},
+		{name: "type must be an id", handler: (*Service).handleGetProjectCycleTime, query: "typeId=bug",
+			status: http.StatusBadRequest},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &reportStub{err: tt.err}
+			s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), WorkItemDataSvc: stub}
+			req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/?"+tt.query, nil)
+			req.SetPathValue("projectId", scopeProjectID)
+			req.SetPathValue("sprintId", scopeLookupID)
+			rec := httptest.NewRecorder()
+
+			tt.handler(s)(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			if tt.check != nil {
+				tt.check(t, stub)
+			}
+		})
+	}
+}
+
+func TestReportRoutes(t *testing.T) {
+	validate = validator.New()
+	base := "/api/projects/" + scopeProjectID
+
+	for name, member := range map[string]bool{"member": true, "outsider": false} {
+		handler := New(Service{
+			Config:            &Config{FeatureProject: true},
+			Logger:            otelzap.New(zap.NewNop()),
+			Cookie:            routeCookieStub{},
+			AuthDataSvc:       routeAuthStub{},
+			AlertDataSvc:      routeAlertStub{},
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+			ProjectDataSvc:    routeProjectStub{member: member},
+			WorkItemDataSvc:   &reportStub{},
+		}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
+
+		want := http.StatusOK
+		if !member {
+			want = http.StatusForbidden
+		}
+		for _, path := range []string{"/sprints/" + scopeLookupID + "/burndown", "/velocity", "/cycle-time"} {
+			t.Run(name+" "+path, func(t *testing.T) {
+				rec := httptest.NewRecorder()
+				handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, base+path, nil))
+				assert.Equal(t, want, rec.Code, rec.Body.String())
+			})
+		}
+	}
+}
