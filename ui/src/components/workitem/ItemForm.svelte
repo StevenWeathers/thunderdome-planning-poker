@@ -24,6 +24,8 @@
     item?: WorkItem | null;
     /** the status a new item starts with, the first one offered when empty */
     initialStatusId?: string;
+    /** the sprint a new item starts in, empty to leave it to its parent */
+    initialSprintId?: string;
     /** the parent a new child starts under */
     initialParent?: WorkItem | null;
     lookups: ItemLookups;
@@ -37,7 +39,7 @@
     notifications: NotificationService;
   }
 
-  let { item = null, initialStatusId = '', initialParent = null, lookups, users, releases = [], sprints = [], projectPrefix, toggleClose, handleSaved, xfetch, notifications }: Props = $props();
+  let { item = null, initialStatusId = '', initialSprintId = '', initialParent = null, lookups, users, releases = [], sprints = [], projectPrefix, toggleClose, handleSaved, xfetch, notifications }: Props = $props();
 
   const initial = untrack(() => item);
   const editorModule = import('../forms/RichTextEditor.svelte');
@@ -79,7 +81,9 @@
   // null until chosen, so that a new item can take its parent's release
   let chosenRelease = $state<string | null>(initial ? (initial.releaseId ?? '') : null);
   const releaseChoices = untrack(() => offeredReleases(releases, initial?.releaseId));
-  let chosenSprint = $state<string | null>(initial ? (initial.sprintId ?? '') : null);
+  let chosenSprint = $state<string | null>(
+    initial ? (initial.sprintId ?? '') : untrack(() => initialSprintId) || null,
+  );
   // completed sprints take nothing new
   const sprintChoices = untrack(() =>
     sprints.filter(sprint => sprint.state !== 'completed' || sprint.id === initial?.sprintId),

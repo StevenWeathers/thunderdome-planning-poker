@@ -1394,6 +1394,11 @@ const it: Translation = {
   sprintClosedError: 'Quello sprint è già completato.',
   sprintOtherActive: "C'è già un altro sprint in corso.",
   sprintReopened: 'Sprint riaperto.',
+  sprintBoardShow: 'Sprint mostrato sulla lavagna',
+  sprintBoardAll: 'Tutti gli elementi',
+  sprintDaysLeft: '{count:number} giorni rimanenti',
+  sprintEndsToday: 'Termina oggi',
+  sprintDaysOverdue: '{count:number} giorni di ritardo',
 };
 
 export default it;

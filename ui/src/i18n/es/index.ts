@@ -1390,6 +1390,11 @@ const es: Translation = {
   sprintClosedError: 'Ese sprint ya se completó.',
   sprintOtherActive: 'Ya hay otro sprint en curso.',
   sprintReopened: 'Sprint reabierto.',
+  sprintBoardShow: 'Sprint mostrado en el tablero',
+  sprintBoardAll: 'Todos los elementos',
+  sprintDaysLeft: 'Quedan {count:number} días',
+  sprintEndsToday: 'Termina hoy',
+  sprintDaysOverdue: '{count:number} días de retraso',
 };
 
 export default es;

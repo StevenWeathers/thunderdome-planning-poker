@@ -1388,6 +1388,11 @@ const en: BaseTranslation = {
   sprintClosedError: 'That sprint has already been completed.',
   sprintOtherActive: 'Another sprint is already running.',
   sprintReopened: 'Sprint reopened.',
+  sprintBoardShow: 'Sprint shown on the board',
+  sprintBoardAll: 'All items',
+  sprintDaysLeft: '{count:number} days left',
+  sprintEndsToday: 'Ends today',
+  sprintDaysOverdue: '{count:number} days overdue',
 };
 
 export default en;

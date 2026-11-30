@@ -568,7 +568,11 @@ Comment on a work item from its page. Everyone who can open the project can comm
 
 ### Board
 
-A project's **Board** shows its work items in three columns: **To do**, **In progress** and **Done**. Each status
+A project's **Board** shows the active sprint's items, with its goal, days left and progress, and **Complete sprint**.
+Choose a planned sprint or **All items** at the top. Without an active sprint it shows all items. Items created while a
+sprint is shown go into it.
+
+The items are shown in three columns: **To do**, **In progress** and **Done**. Each status
 belongs to one of them, and every card shows its exact status.
 
 - Drag a card within a column to reorder it. The order is the same as on the **Work items** page.

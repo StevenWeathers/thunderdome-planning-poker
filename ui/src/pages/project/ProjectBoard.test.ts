@@ -46,12 +46,26 @@ const item = (id: string, statusId: string) => ({
 
 const items = [item('1', 'ready'), item('2', 'building'), item('3', 'shipped')];
 
-function setup({ count = items.length, failMove = false } = {}) {
+const sprint = (id: string, name: string, state: string) => ({
+  id,
+  name,
+  goal: 'Ship it',
+  startDate: '2026-01-01',
+  endDate: '2099-01-01',
+  state,
+  completedAt: null,
+  progress: { toDo: 2, inProgress: 0, done: 1, points: 0, donePoints: 0, unestimated: 0 },
+});
+
+function setup({ count = items.length, failMove = false, sprints = [] as any[] } = {}) {
   const xfetch = vi.fn((url: string, config?: any) => {
     if (config?.method === 'PUT') {
       return failMove
         ? Promise.reject([new Error(), { status: 400 }])
         : Promise.resolve({ json: () => Promise.resolve({}) } as Response);
+    }
+    if (url === '/api/projects/p1/sprints') {
+      return Promise.resolve({ json: () => Promise.resolve({ data: sprints }) } as Response);
     }
     if (config?.method === 'POST') {
       return Promise.resolve({ json: () => Promise.resolve({ data: items[0] }) } as Response);
@@ -166,6 +180,45 @@ describe('ProjectBoard', () => {
 
     await expect.element(column('in_progress').getByTestId('item-blocked')).toBeVisible();
     expect(column('todo').getByTestId('item-blocked').query()).toBeNull();
+  });
+
+  it('shows the active sprint by default, with a choice of all items or a planned one', async () => {
+    const { xfetch } = setup({ sprints: [sprint('s1', 'Sprint 1', 'active'), sprint('s2', 'Sprint 2', 'planned')] });
+    const select = page.getByRole('combobox', { name: 'Sprint shown on the board' });
+
+    await expect.element(select).toHaveValue('s1');
+    await expect.element(page.getByTestId('board-sprint').getByText('Ship it')).toBeVisible();
+    await expect.element(page.getByTestId('board-sprint').getByText(/days left/)).toBeVisible();
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items?limit=1000&sprintId=s1');
+
+    await userEvent.selectOptions(select, '');
+    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=1000');
+    expect(page.getByTestId('board-sprint').query()).toBeNull();
+
+    await userEvent.selectOptions(select, 's2');
+    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=1000&sprintId=s2');
+    // only the running one can be completed
+    expect(page.getByTestId('sprint-complete').query()).toBeNull();
+  });
+
+  it('creates items in the sprint shown, and completes it', async () => {
+    const { xfetch } = setup({ sprints: [sprint('s1', 'Sprint 1', 'active')] });
+
+    await userEvent.click(page.getByTestId('item-create'));
+    await userEvent.fill(page.getByRole('dialog').getByLabelText('Title'), 'New work');
+    await userEvent.click(page.getByTestId('item-save'));
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items', {
+      method: 'POST',
+      body: expect.objectContaining({ sprintId: 's1' }),
+    });
+    await vi.waitFor(() => expect(page.getByRole('dialog').query()).toBeNull());
+
+    await userEvent.click(page.getByTestId('sprint-complete'));
+    await userEvent.click(page.getByTestId('sprint-complete-confirm'));
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/sprints/s1/complete', {
+      method: 'POST',
+      body: { unfinished: 'backlog', targetSprintId: '' },
+    });
   });
 
   it('says when there are more items than it shows', async () => {

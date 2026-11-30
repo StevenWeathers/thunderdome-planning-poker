@@ -5,6 +5,9 @@
   import ItemBoard, { type ItemMove } from '../../components/workitem/ItemBoard.svelte';
   import ItemForm from '../../components/workitem/ItemForm.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
+  import SelectInput from '../../components/forms/SelectInput.svelte';
+  import BoardSprint from '../../components/sprint/BoardSprint.svelte';
+  import CompleteSprint, { type SprintUnfinished } from '../../components/sprint/CompleteSprint.svelte';
   import ItemFilters, { emptyItemFilters, type ItemFilterValues } from '../../components/workitem/ItemFilters.svelte';
   import {
     emptyLookups,
@@ -52,10 +55,33 @@
   let subscriptionRequired = $state(false);
   // the status the item being created starts with, null while not creating
   let createStatus = $state<string | null>(null);
+  // the sprint whose items the board shows, empty for all items
+  let view = $state('');
+  let completing = $state(false);
+
+  const openSprints = $derived(sprints.filter(sprint => sprint.state !== 'completed'));
+  const shown = $derived(openSprints.find(sprint => sprint.id === view));
+  const activeId = () => sprints.find(sprint => sprint.state === 'active')?.id ?? '';
 
   // a slower, older response must not replace a newer one
   let request = 0;
   let blockedRequest = 0;
+  let sprintRequest = 0;
+
+  // asked for along with the items, as moving one changes a sprint's progress
+  function getSprints() {
+    const current = ++sprintRequest;
+    return xfetch(`${projectPrefix}/sprints`)
+      .then(res => res.json())
+      .then(result => {
+        if (current === sprintRequest) {
+          sprints = result.data;
+        }
+      })
+      .catch(() => {
+        notifications.danger($LL.sprintError());
+      });
+  }
 
   // asked for along with the items, as moving one can unblock others
   function getBlocked() {
@@ -74,7 +100,13 @@
   function getItems() {
     const current = ++request;
     getBlocked();
+    if (openSprints.length) {
+      getSprints();
+    }
     const query = new URLSearchParams({ limit: String(itemLimit) });
+    if (view) {
+      query.set('sprintId', view);
+    }
     for (const [key, value] of Object.entries(filters)) {
       if (value !== '') {
         query.set(key, value);
@@ -111,6 +143,26 @@
       });
   }
 
+  function handleView(event: Event) {
+    view = (event.target as HTMLSelectElement).value;
+    getItems();
+  }
+
+  function complete(unfinished: SprintUnfinished, targetSprintId: string) {
+    completing = false;
+    xfetch(`${projectPrefix}/sprints/${view}/complete`, { method: 'POST', body: { unfinished, targetSprintId } })
+      .then(() => {
+        notifications.success($LL.sprintCompletedMessage());
+        // with nothing running the board goes back to everything
+        view = '';
+      })
+      .catch(() => {
+        notifications.danger($LL.sprintSaveError());
+      })
+      .then(getSprints)
+      .then(getItems);
+  }
+
   function handleCreated() {
     createStatus = null;
     getItems();
@@ -134,6 +186,7 @@
     loadProjectItemContext(xfetch, projectPrefix)
       .then(context => {
         ({ projectName, meta, lookups, users, labels, releases, sprints } = context);
+        view = activeId();
         getItems();
       })
       .catch(async error => {
@@ -159,13 +212,30 @@
         <span class="text-gray-500 dark:text-gray-400">{$LL.workItemBoard()}</span>
       </h1>
       {#if ready}
-        <SolidButton onClick={() => (createStatus = '')} testid="item-create">{$LL.workItemCreate()}</SolidButton>
+        <div class="flex flex-wrap items-center gap-3">
+          {#if openSprints.length}
+            <div class="min-w-48">
+              <SelectInput value={view} aria-label={$LL.sprintBoardShow()} onchange={handleView}>
+                {#each openSprints as sprint (sprint.id)}
+                  <option value={sprint.id}>
+                    {sprint.state === 'active' ? `${sprint.name} (${$LL.sprintActive()})` : sprint.name}
+                  </option>
+                {/each}
+                <option value="">{$LL.sprintBoardAll()}</option>
+              </SelectInput>
+            </div>
+          {/if}
+          <SolidButton onClick={() => (createStatus = '')} testid="item-create">{$LL.workItemCreate()}</SolidButton>
+        </div>
       {/if}
     </div>
 
     {#if subscriptionRequired}
       <FeatureSubscribeBanner salesPitch={$LL.projectSubscriptionRequired()} />
     {:else}
+      {#if shown}
+        <BoardSprint sprint={shown} onComplete={() => (completing = true)} />
+      {/if}
       <div class="mb-4 rounded-lg bg-white shadow dark:bg-gray-800">
         <ItemFilters
           {releases}
@@ -199,6 +269,7 @@
         {releases}
         {sprints}
         initialStatusId={createStatus}
+        initialSprintId={view}
         {lookups}
         {users}
         {projectPrefix}
@@ -206,6 +277,14 @@
         handleSaved={handleCreated}
         {xfetch}
         {notifications}
+      />
+    {/if}
+    {#if completing && shown}
+      <CompleteSprint
+        sprint={shown}
+        targets={openSprints.filter(sprint => sprint.state === 'planned')}
+        toggleClose={() => (completing = false)}
+        onComplete={complete}
       />
     {/if}
   </div>

@@ -1384,6 +1384,11 @@ const fa: Translation = {
   sprintClosedError: 'آن اسپرینت قبلاً تکمیل شده است.',
   sprintOtherActive: 'اسپرینت دیگری در حال اجراست.',
   sprintReopened: 'اسپرینت بازگشایی شد.',
+  sprintBoardShow: 'اسپرینت نمایش داده شده روی تخته',
+  sprintBoardAll: 'همه موارد',
+  sprintDaysLeft: '{count:number} روز باقی مانده',
+  sprintEndsToday: 'امروز تمام می‌شود',
+  sprintDaysOverdue: '{count:number} روز دیرکرد',
 };
 
 export default fa;

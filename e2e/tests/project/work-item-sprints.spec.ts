@@ -89,8 +89,17 @@ test.describe("Project sprints", { tag: ["@project"] }, () => {
     await expect(active).toContainText("0 of 8 points");
     await expect(page.getByTestId("sprint-start")).toHaveCount(0);
 
+    // the board opens on the running sprint, with the rest a choice away
     await page.goto(`/projects/${projectId}/board`);
+    const view = page.getByRole("combobox", { name: "Sprint shown on the board" });
+    await expect(page.getByTestId("board-sprint")).toContainText("Sprint 1");
+    await expect(page.getByTestId("board-card")).toHaveCount(2);
+    await view.selectOption({ label: "All items" });
+    await expect(page.getByTestId("board-card")).toHaveCount(3);
+    await view.selectOption({ label: "Sprint 1 (Active)" });
+    await expect(page.getByTestId("board-card")).toHaveCount(2);
     await page.getByRole("combobox", { name: "Status of SPR-1" }).selectOption({ label: "Done" });
+    await expect(page.getByTestId("board-sprint")).toContainText("1 of 2 done");
     await expect(page.getByTestId("board-column-done").getByTestId("board-card")).toHaveCount(1);
 
     await page.goto(backlogPage);

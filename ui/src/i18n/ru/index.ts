@@ -1390,6 +1390,11 @@ const ru: Translation = {
   sprintClosedError: 'Этот спринт уже завершён.',
   sprintOtherActive: 'Уже идёт другой спринт.',
   sprintReopened: 'Спринт снова открыт.',
+  sprintBoardShow: 'Спринт на доске',
+  sprintBoardAll: 'Все элементы',
+  sprintDaysLeft: 'Осталось дней: {count:number}',
+  sprintEndsToday: 'Заканчивается сегодня',
+  sprintDaysOverdue: 'Просрочено дней: {count:number}',
 };
 
 export default ru;

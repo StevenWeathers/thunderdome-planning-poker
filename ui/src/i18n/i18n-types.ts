@@ -5599,6 +5599,28 @@ type RootTranslation = {
 	 * S​p​r​i​n​t​ ​r​e​o​p​e​n​e​d​.
 	 */
 	sprintReopened: string
+	/**
+	 * S​p​r​i​n​t​ ​s​h​o​w​n​ ​o​n​ ​t​h​e​ ​b​o​a​r​d
+	 */
+	sprintBoardShow: string
+	/**
+	 * A​l​l​ ​i​t​e​m​s
+	 */
+	sprintBoardAll: string
+	/**
+	 * {​c​o​u​n​t​}​ ​d​a​y​s​ ​l​e​f​t
+	 * @param {number} count
+	 */
+	sprintDaysLeft: RequiredParams<'count'>
+	/**
+	 * E​n​d​s​ ​t​o​d​a​y
+	 */
+	sprintEndsToday: string
+	/**
+	 * {​c​o​u​n​t​}​ ​d​a​y​s​ ​o​v​e​r​d​u​e
+	 * @param {number} count
+	 */
+	sprintDaysOverdue: RequiredParams<'count'>
 }
 
 export type TranslationFunctions = {
@@ -11068,6 +11090,26 @@ export type TranslationFunctions = {
 	 * Sprint reopened.
 	 */
 	sprintReopened: () => LocalizedString
+	/**
+	 * Sprint shown on the board
+	 */
+	sprintBoardShow: () => LocalizedString
+	/**
+	 * All items
+	 */
+	sprintBoardAll: () => LocalizedString
+	/**
+	 * {count} days left
+	 */
+	sprintDaysLeft: (arg: { count: number }) => LocalizedString
+	/**
+	 * Ends today
+	 */
+	sprintEndsToday: () => LocalizedString
+	/**
+	 * {count} days overdue
+	 */
+	sprintDaysOverdue: (arg: { count: number }) => LocalizedString
 }
 
 export type Formatters = {}
