@@ -18,7 +18,62 @@ const latest = (onChange: ReturnType<typeof vi.fn>) => {
   return { html, container };
 };
 
+const sam = '0f8fad5b-d9cb-469f-a165-70867728950e';
+const people = [
+  { id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', name: 'Alex Kim' },
+  { id: sam, name: 'Sam Lee' },
+];
+
 describe('RichTextEditor', () => {
+  it('mentions the person chosen after typing @', async () => {
+    const onChange = vi.fn();
+    render(RichTextEditor, { label: 'Description', onChange, people });
+    const list = page.getByRole('listbox', { name: 'Mention a person' });
+
+    await userEvent.click(page.getByRole('textbox', { name: 'Description' }));
+    await userEvent.keyboard('Ask @');
+    await expect.element(list.getByRole('option', { name: 'Alex Kim' })).toBeVisible();
+    await userEvent.keyboard('sam');
+    expect(list.getByRole('option').elements()).toHaveLength(1);
+    await userEvent.keyboard('{Enter}please');
+
+    await vi.waitFor(() => {
+      const mention = latest(onChange).container.querySelector('[data-mention]');
+      expect(mention?.getAttribute('data-mention')).toBe(sam);
+      expect(mention?.textContent).toBe('@Sam Lee');
+      expect(latest(onChange).container.textContent).toBe('Ask @Sam Lee please');
+    });
+    expect(list.query()).toBeNull();
+  });
+
+  it('leaves an @ as typed once dismissed, or in an address', async () => {
+    const onChange = vi.fn();
+    render(RichTextEditor, { label: 'Description', onChange, people });
+    const list = page.getByRole('listbox', { name: 'Mention a person' });
+
+    await userEvent.click(page.getByRole('textbox', { name: 'Description' }));
+    await userEvent.keyboard('me@sam');
+    expect(list.query()).toBeNull();
+    await userEvent.keyboard(' @sam');
+    await expect.element(list).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+
+    expect(list.query()).toBeNull();
+    await vi.waitFor(() => expect(latest(onChange).container.textContent).toBe('me@sam @sam'));
+    expect(latest(onChange).container.querySelector('[data-mention]')).toBeNull();
+  });
+
+  it('keeps a mention through an edit', async () => {
+    const { onChange, textbox } = setup(`<p>Hi <span data-mention="${sam}">@Sam Lee</span></p><p>end</p>`);
+    await expect.element(textbox.getByText('end')).toBeVisible();
+
+    await userEvent.click(textbox.getByText('end'));
+    await userEvent.keyboard('{End}!');
+
+    await vi.waitFor(() => expect(latest(onChange).container.textContent).toContain('end!'));
+    expect(latest(onChange).container.querySelector(`[data-mention="${sam}"]`)?.textContent).toBe('@Sam Lee');
+  });
+
   it('reports typed text as HTML, and nothing once emptied', async () => {
     const { onChange, textbox } = setup();
 

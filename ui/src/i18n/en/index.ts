@@ -1291,6 +1291,17 @@ const en: BaseTranslation = {
   workItemHistoryLinked: 'Linked',
   workItemHistoryUnlinked: 'Removed link',
   workItemLinkRestricted: "In a project you can't open",
+  workItemWatch: 'Watch',
+  workItemUnwatch: 'Stop watching',
+  workItemWatchError: 'Failed to load or change watching.',
+  richTextMention: 'Mention a person',
+  notificationItemAssigned: '{actor:string} assigned you a work item',
+  notificationItemMentioned: '{actor:string} mentioned you',
+  notificationItemReply: '{actor:string} replied to your comment',
+  notificationItemComment: '{actor:string} commented on a work item you watch',
+  notificationItemStatus: '{actor:string} changed the status to {status:string}',
+  notificationItemArchived: '{actor:string} archived a work item you watch',
+  notificationItemRestored: '{actor:string} restored a work item you watch',
 };
 
 export default en;

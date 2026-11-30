@@ -159,7 +159,7 @@ func (s *Service) CreateItemComment(ctx context.Context, projectID string, itemI
 			return fmt.Errorf("create item comment error: %w", err)
 		}
 
-		return nil
+		return tellOfComment(ctx, tx, itemID, userID, id, content, "", true)
 	})
 	if err != nil {
 		return nil, err
@@ -215,6 +215,13 @@ func (s *Service) UpdateItemComment(ctx context.Context, projectID string, itemI
 			return thunderdome.ErrCommentForbidden
 		}
 
+		var oldContent string
+		if err := tx.QueryRowContext(ctx,
+			`SELECT content FROM thunderdome.project_item_comment WHERE id = $1`, commentID,
+		).Scan(&oldContent); err != nil {
+			return fmt.Errorf("read item comment error: %w", err)
+		}
+
 		if _, err := tx.ExecContext(ctx,
 			`UPDATE thunderdome.project_item_comment SET content = $2, updated_at = clock_timestamp() WHERE id = $1`,
 			commentID, content,
@@ -222,7 +229,7 @@ func (s *Service) UpdateItemComment(ctx context.Context, projectID string, itemI
 			return fmt.Errorf("update item comment error: %w", err)
 		}
 
-		return nil
+		return tellOfComment(ctx, tx, itemID, userID, commentID, content, oldContent, false)
 	})
 	if err != nil {
 		return nil, err

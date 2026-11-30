@@ -12,6 +12,7 @@
   import ItemComments from '../../components/workitem/ItemComments.svelte';
   import ItemHistory from '../../components/workitem/ItemHistory.svelte';
   import ItemLinks from '../../components/workitem/ItemLinks.svelte';
+  import WatchButton from '../../components/workitem/WatchButton.svelte';
   import RichText from '../../components/workitem/RichText.svelte';
   import { emptyLookups, loadProjectItemContext, needsSubscription } from '../../components/workitem/projectItems';
   import { apiErrorCode } from '../../components/workitem/itemLookups';
@@ -49,6 +50,8 @@
   let showAddChild = $state(false);
   let showArchive = $state(false);
   let changingArchive = $state(false);
+  // commenting can start the viewer watching
+  let commented = $state(0);
 
   const find = (kind: keyof ItemLookups, id: string | null) => lookups[kind].find(entry => entry.id === id);
   const canDelete = $derived(
@@ -191,7 +194,16 @@
           <span class="me-1 text-gray-500 dark:text-gray-400" dir="ltr">{item.itemKey}</span>
           {item.title}
         </h1>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
+          {#key item.id}
+            <WatchButton
+              {xfetch}
+              {notifications}
+              {projectPrefix}
+              itemId={item.id}
+              version="{item.updatedAt}:{commented}"
+            />
+          {/key}
           {#if archived}
             <HollowButton onClick={() => changeArchive('restore')} testid="item-restore">
               {$LL.workItemRestore()}
@@ -347,6 +359,8 @@
           itemId={item.id}
           isAdmin={meta.role === 'ADMIN' || validateUserIsAdmin($user)}
           readOnly={archived}
+          people={users}
+          onSaved={() => (commented += 1)}
         />
       {/key}
     {/if}

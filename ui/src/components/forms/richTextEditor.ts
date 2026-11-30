@@ -1,6 +1,7 @@
 // Lexical's $ functions live here because Svelte reserves the prefix in components
 import {
   $createParagraphNode,
+  $createTextNode,
   $getRoot,
   $getSelection,
   $insertNodes,
@@ -11,7 +12,13 @@ import {
   FORMAT_TEXT_COMMAND,
   REDO_COMMAND,
   UNDO_COMMAND,
+  COMMAND_PRIORITY_HIGH,
   COMMAND_PRIORITY_LOW,
+  KEY_ARROW_DOWN_COMMAND,
+  KEY_ARROW_UP_COMMAND,
+  KEY_ENTER_COMMAND,
+  KEY_ESCAPE_COMMAND,
+  KEY_TAB_COMMAND,
   configExtension,
   defineExtension,
   type LexicalNode,
@@ -26,6 +33,7 @@ import {
   RichTextExtension,
 } from '@lexical/rich-text';
 import { $createImageNode, ImageImportRule, ImageNode } from './imageNode';
+import { $createMentionNode, $isMentionNode, MentionImportRule, MentionNode } from './mentionNode';
 import { HistoryExtension } from '@lexical/history';
 import {
   $isListNode,
@@ -95,6 +103,11 @@ export const HIGHLIGHT_COLORS = {
 
 export const LINK_PATTERN = /^(https?:\/\/|mailto:)/i;
 
+// an @ starting a word, and what has been typed of a name after it
+const MENTION_PATTERN = /(^|[\s(])@([^@\n]{0,30})$/;
+
+export type MentionKey = 'ArrowDown' | 'ArrowUp' | 'Enter' | 'Tab' | 'Escape';
+
 interface Options {
   content: string;
   /** receives the HTML after each change, empty when nothing is written */
@@ -102,6 +115,28 @@ interface Options {
   onState: (state: RichTextState) => void;
   /** receives image files pasted or dropped into the editor */
   onImageFiles?: (files: File[]) => void;
+  /** receives what follows an @ at the cursor, null when there is none */
+  onMention?: (query: string | null) => void;
+  /** offered the keys that move through suggestions, returns whether it used one */
+  onMentionKey?: (key: MentionKey) => boolean;
+}
+
+function $mentionAtCursor() {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection) || !selection.isCollapsed() || selection.anchor.type !== 'text') {
+    return null;
+  }
+  const node = selection.anchor.getNode();
+  if (!$isTextNode(node) || $isMentionNode(node)) {
+    return null;
+  }
+  const end = selection.anchor.offset;
+  const match = MENTION_PATTERN.exec(node.getTextContent().slice(0, end));
+  if (!match) {
+    return null;
+  }
+
+  return { node, start: match.index + match[1].length, end, query: match[2] };
 }
 
 function $importContent(html: string) {
@@ -199,12 +234,15 @@ const KeepColorsRule = defineImportRule({
 });
 
 /** attaches a Lexical editor to the element, returning what the toolbar needs */
-export function createRichTextEditor(root: HTMLElement, { content, onChange, onState, onImageFiles }: Options) {
+export function createRichTextEditor(
+  root: HTMLElement,
+  { content, onChange, onState, onImageFiles, onMention, onMentionKey }: Options,
+) {
   const editor = buildEditorFromExtensions(
     defineExtension({
       name: 'thunderdome/rich-text',
       namespace: 'thunderdome',
-      nodes: () => [ImageNode],
+      nodes: () => [ImageNode, MentionNode],
       // underline and strikethrough only show in the editor through classes
       theme: {
         text: {
@@ -224,7 +262,7 @@ export function createRichTextEditor(root: HTMLElement, { content, onChange, onS
         configExtension(TableExtension, { hasCellBackgroundColor: false }),
         configExtension(LinkExtension, { validateUrl: (url: string) => LINK_PATTERN.test(url) }),
         ClipboardDOMImportExtension,
-        configExtension(DOMImportExtension, { rules: [KeepColorsRule, ImageImportRule] }),
+        configExtension(DOMImportExtension, { rules: [MentionImportRule, KeepColorsRule, ImageImportRule] }),
       ],
       $initialEditorState: () => $importContent(content),
     }),
@@ -236,6 +274,7 @@ export function createRichTextEditor(root: HTMLElement, { content, onChange, onS
       () => {
         const empty = $isEmpty();
         onState({ ...$readSelection(), empty });
+        onMention?.($mentionAtCursor()?.query ?? null);
         // moving the cursor alone changes nothing
         if (dirtyElements.size > 0 || dirtyLeaves.size > 0) {
           onChange(empty ? '' : $generateHtmlFromNodes(editor, null));
@@ -257,6 +296,30 @@ export function createRichTextEditor(root: HTMLElement, { content, onChange, onS
       return true;
     },
     COMMAND_PRIORITY_LOW,
+  );
+
+  const mentionKeys = [
+    [KEY_ARROW_DOWN_COMMAND, 'ArrowDown'],
+    [KEY_ARROW_UP_COMMAND, 'ArrowUp'],
+    [KEY_ENTER_COMMAND, 'Enter'],
+    [KEY_TAB_COMMAND, 'Tab'],
+    [KEY_ESCAPE_COMMAND, 'Escape'],
+  ] as const;
+  const unregisterKeys = mentionKeys.map(([command, key]) =>
+    editor.registerCommand<KeyboardEvent | null>(
+      command,
+      event => {
+        if (!onMentionKey?.(key)) {
+          return false;
+        }
+        // the form and modal around the editor must not act on it too
+        event?.preventDefault();
+        event?.stopPropagation();
+
+        return true;
+      },
+      COMMAND_PRIORITY_HIGH,
+    ),
   );
 
   const blocks = {
@@ -281,6 +344,23 @@ export function createRichTextEditor(root: HTMLElement, { content, onChange, onS
   };
 
   return {
+    /** replaces the @ and what follows it at the cursor with a mention of the person */
+    insertMention(userId: string, name: string) {
+      editor.update(() => {
+        const found = $mentionAtCursor();
+        if (!found) {
+          return;
+        }
+        const { node, start, end } = found;
+        const parts = start === 0 ? node.splitText(end) : node.splitText(start, end);
+        const mention = $createMentionNode(userId, `@${name}`);
+        parts[start === 0 ? 0 : 1].replace(mention);
+        const space = $createTextNode(' ');
+        mention.insertAfter(space);
+        space.select(1, 1);
+      });
+      editor.focus();
+    },
     /** places an image at the cursor, or at the end when the editor never had it */
     insertImage(src: string, alt: string) {
       editor.update(() => {
@@ -336,6 +416,7 @@ export function createRichTextEditor(root: HTMLElement, { content, onChange, onS
     destroy() {
       unregister();
       unregisterFiles();
+      unregisterKeys.forEach(remove => remove());
       editor.dispose();
     },
   };

@@ -14,7 +14,21 @@ const (
 	NotificationTypeTeamAdded             = "TEAM_ADDED"
 	NotificationTypeSupportTicketNew      = "SUPPORT_TICKET_NEW"
 	NotificationTypeSupportTicketAssigned = "SUPPORT_TICKET_ASSIGNED"
+	NotificationTypeItemAssigned          = "ITEM_ASSIGNED"
+	NotificationTypeItemMentioned         = "ITEM_MENTIONED"
+	NotificationTypeItemReply             = "ITEM_REPLY"
+	NotificationTypeItemComment           = "ITEM_COMMENT"
+	NotificationTypeItemStatus            = "ITEM_STATUS"
+	NotificationTypeItemArchived          = "ITEM_ARCHIVED"
+	NotificationTypeItemRestored          = "ITEM_RESTORED"
 )
+
+// ItemNotificationTypes are the notifications about a work item, which their reference ID names
+var ItemNotificationTypes = []string{
+	NotificationTypeItemAssigned, NotificationTypeItemMentioned, NotificationTypeItemReply,
+	NotificationTypeItemComment, NotificationTypeItemStatus, NotificationTypeItemArchived,
+	NotificationTypeItemRestored,
+}
 
 // NotificationLimit is the most notifications returned to a user, and so the most that can be marked read at once
 const NotificationLimit = 100

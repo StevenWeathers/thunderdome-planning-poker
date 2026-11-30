@@ -290,6 +290,7 @@
         <div class="min-h-40"></div>
       {:then { default: RichTextEditor }}
         <RichTextEditor
+          people={users.filter(person => person.id !== $user.id)}
           content={initial?.description ?? ''}
           label={$LL.description()}
           id="itemDescription"

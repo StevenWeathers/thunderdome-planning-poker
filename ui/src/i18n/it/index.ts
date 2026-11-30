@@ -1297,6 +1297,17 @@ const it: Translation = {
   workItemHistoryLinked: 'Collegato',
   workItemHistoryUnlinked: 'Collegamento rimosso',
   workItemLinkRestricted: 'In un progetto che non puoi aprire',
+  workItemWatch: 'Segui',
+  workItemUnwatch: 'Smetti di seguire',
+  workItemWatchError: 'Impossibile caricare o modificare il monitoraggio.',
+  richTextMention: 'Menziona una persona',
+  notificationItemAssigned: '{actor:string} ti ha assegnato un elemento di lavoro',
+  notificationItemMentioned: '{actor:string} ti ha menzionato',
+  notificationItemReply: '{actor:string} ha risposto al tuo commento',
+  notificationItemComment: '{actor:string} ha commentato un elemento che segui',
+  notificationItemStatus: '{actor:string} ha cambiato lo stato in {status:string}',
+  notificationItemArchived: '{actor:string} ha archiviato un elemento che segui',
+  notificationItemRestored: '{actor:string} ha ripristinato un elemento che segui',
 };
 
 export default it;

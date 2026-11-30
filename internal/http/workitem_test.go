@@ -20,13 +20,14 @@ const scopeItemID = "66666666-6666-4666-8666-666666666666"
 
 type workItemStub struct {
 	WorkItemDataSvc
-	err     error
-	input   thunderdome.ItemInput
-	filter  thunderdome.ItemFilter
-	limit   int
-	isAdmin bool
-	actorID string
-	viewer  thunderdome.ItemViewer
+	err      error
+	input    thunderdome.ItemInput
+	filter   thunderdome.ItemFilter
+	limit    int
+	isAdmin  bool
+	actorID  string
+	viewer   thunderdome.ItemViewer
+	watching bool
 }
 
 func (s *workItemStub) ListItemRelations(_ context.Context, _ string, _ string, viewer thunderdome.ItemViewer,
@@ -53,6 +54,16 @@ func (s *workItemStub) RemoveItemRelation(_ context.Context, _ string, _ string,
 	_ string,
 ) error {
 	s.viewer = viewer
+	return s.err
+}
+
+func (s *workItemStub) IsItemWatched(_ context.Context, _ string, _ string, userID string) (bool, error) {
+	s.actorID = userID
+	return true, s.err
+}
+
+func (s *workItemStub) SetItemWatch(_ context.Context, _ string, _ string, userID string, watching bool) error {
+	s.actorID, s.watching = userID, watching
 	return s.err
 }
 
@@ -241,6 +252,18 @@ func TestWorkItemHandlers(t *testing.T) {
 			query: "search=%20arc%20", status: http.StatusOK,
 			check: func(t *testing.T, s *workItemStub) { assert.Equal(t, "arc", s.filter.Search) }},
 		{name: "lists blocked items", handler: (*Service).handleGetProjectBlockedItems, status: http.StatusOK},
+		{name: "watches as the session user",
+			handler: func(s *Service) http.HandlerFunc { return s.handleProjectItemWatch(true) }, status: http.StatusOK,
+			check: func(t *testing.T, s *workItemStub) {
+				assert.Equal(t, ownerUserID, s.actorID)
+				assert.True(t, s.watching)
+			}},
+		{name: "stops watching a missing item",
+			handler: func(s *Service) http.HandlerFunc { return s.handleProjectItemWatch(false) },
+			err:     thunderdome.ErrItemNotFound, status: http.StatusNotFound},
+		{name: "asks whether the session user watches", handler: (*Service).handleGetProjectItemWatch,
+			status: http.StatusOK,
+			check:  func(t *testing.T, s *workItemStub) { assert.Equal(t, ownerUserID, s.actorID) }},
 		{name: "moves between items", handler: (*Service).handleProjectItemMove,
 			body: `{"beforeId":"` + scopeLookupID + `"}`, status: http.StatusOK},
 		{name: "a move needs somewhere to go", handler: (*Service).handleProjectItemMove, body: `{}`,
@@ -309,6 +332,9 @@ func TestWorkItemRoutes(t *testing.T) {
 		{http.MethodDelete, item + "/links/" + scopeLookupID},
 		{http.MethodGet, item + "/link-candidates"},
 		{http.MethodGet, base + "/blocked-items"},
+		{http.MethodGet, item + "/watch"},
+		{http.MethodPut, item + "/watch"},
+		{http.MethodDelete, item + "/watch"},
 		{http.MethodPut, item + "/archive"},
 		{http.MethodPut, item + "/restore"},
 	}
