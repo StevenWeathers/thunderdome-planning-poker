@@ -56,7 +56,7 @@ const itemColumns = `i.id, i.project_id, i.parent_id, COALESCE(parent.item_key, 
 	i.type_id, i.status_id, i.priority_id, COALESCE(i.story_points, ''), i.rank,
 	COALESCE(to_char(i.start_date, 'YYYY-MM-DD'), ''), COALESCE(to_char(i.end_date, 'YYYY-MM-DD'), ''),
 	i.created_by, COALESCE(i.external_reference_id, ''), COALESCE(i.external_reference_link, ''),
-	i.created_at, i.updated_at, array_to_json(i.labels), reporter.id, COALESCE(reporter.name, ''),
+	i.created_at, i.updated_at, i.archived_at, array_to_json(i.labels), reporter.id, COALESCE(reporter.name, ''),
 	COALESCE(reporter.email, ''), COALESCE(reporter.avatar, ''), COALESCE(reporter.picture, '')`
 
 const itemTables = `FROM thunderdome.project_item i
@@ -76,7 +76,7 @@ func scanItem(row interface{ Scan(dest ...any) error }, item *thunderdome.Item, 
 		&item.TypeID, &item.StatusID, &item.PriorityID, &item.StoryPoints, &item.Rank,
 		&item.StartDate, &item.EndDate,
 		&item.CreatedBy, &item.ExternalReferenceID, &item.ExternalReferenceLink,
-		&item.CreatedAt, &item.UpdatedAt, &labels, &reporterID, &reporter.Name, &reporterEmail, &reporter.Avatar,
+		&item.CreatedAt, &item.UpdatedAt, &item.ArchivedAt, &labels, &reporterID, &reporter.Name, &reporterEmail, &reporter.Avatar,
 		&reporter.PictureURL,
 	}, extra...)...); err != nil {
 		return err
@@ -148,7 +148,11 @@ func (s *Service) addAssignees(ctx context.Context, items []*thunderdome.Item) e
 func (s *Service) ListItems(ctx context.Context, projectID string, filter thunderdome.ItemFilter, limit int,
 	offset int,
 ) ([]*thunderdome.Item, int, error) {
-	conditions := []string{"i.project_id = $1"}
+	archived := "i.archived_at IS NULL"
+	if filter.Archived {
+		archived = "i.archived_at IS NOT NULL"
+	}
+	conditions := []string{"i.project_id = $1", archived}
 	args := []any{projectID}
 	add := func(condition string, value string) {
 		if value == "" {
@@ -395,7 +399,7 @@ func checkLookups(ctx context.Context, tx *sql.Tx, projectID string, input thund
 	return result, nil
 }
 
-// checkParent confirms the parent is another item of the project one level above
+// checkParent confirms the parent is another item of the project one level above, and not archived
 func checkParent(ctx context.Context, tx *sql.Tx, projectID string, itemID string, parentID string, level int) error {
 	if parentID == "" {
 		return nil
@@ -408,7 +412,7 @@ func checkParent(ctx context.Context, tx *sql.Tx, projectID string, itemID strin
 	err := tx.QueryRowContext(ctx,
 		`SELECT t.hierarchy_level FROM thunderdome.project_item i
 		JOIN thunderdome.item_type t ON t.id = i.type_id
-		WHERE i.project_id = $1 AND i.id = $2`,
+		WHERE i.project_id = $1 AND i.id = $2 AND i.archived_at IS NULL`,
 		projectID, parentID,
 	).Scan(&parentLevel)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -539,7 +543,11 @@ func (s *Service) CreateItem(ctx context.Context, projectID string, userID strin
 			return fmt.Errorf("create item error: %w", err)
 		}
 
-		return setAssignees(ctx, tx, projectID, itemID, input.AssigneeIDs)
+		if err := setAssignees(ctx, tx, projectID, itemID, input.AssigneeIDs); err != nil {
+			return err
+		}
+
+		return recordCreated(ctx, tx, itemID, userID)
 	})
 	if err != nil {
 		return nil, err
@@ -553,6 +561,10 @@ func (s *Service) UpdateItem(ctx context.Context, projectID string, itemID strin
 	input thunderdome.ItemInput,
 ) (*thunderdome.Item, error) {
 	err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		if err := ensureActive(ctx, tx, projectID, itemID); err != nil {
+			return err
+		}
+
 		var stored current
 		var storedReporter string
 		err := tx.QueryRowContext(ctx,
@@ -602,6 +614,11 @@ func (s *Service) UpdateItem(ctx context.Context, projectID string, itemID strin
 			return err
 		}
 
+		before, err := readItemState(ctx, tx, itemID)
+		if err != nil {
+			return err
+		}
+
 		if _, err := tx.ExecContext(ctx,
 			`UPDATE thunderdome.project_item SET parent_id = NULLIF($3, '')::uuid, title = $4, description = $5,
 				type_id = $6, status_id = $7, priority_id = NULLIF($8, '')::uuid, story_points = $9,
@@ -616,7 +633,11 @@ func (s *Service) UpdateItem(ctx context.Context, projectID string, itemID strin
 			return fmt.Errorf("update item error: %w", err)
 		}
 
-		return setAssignees(ctx, tx, projectID, itemID, input.AssigneeIDs)
+		if err := setAssignees(ctx, tx, projectID, itemID, input.AssigneeIDs); err != nil {
+			return err
+		}
+
+		return recordChanges(ctx, tx, itemID, input.ActorID, before)
 	})
 	if err != nil {
 		return nil, err
@@ -643,10 +664,21 @@ func (s *Service) DeleteItem(ctx context.Context, projectID string, itemID strin
 			return thunderdome.ErrItemDeleteForbidden
 		}
 
+		children, err := childStates(ctx, tx, itemID)
+		if err != nil {
+			return err
+		}
+
 		if _, err := tx.ExecContext(ctx,
 			`DELETE FROM thunderdome.project_item WHERE project_id = $1 AND id = $2`, projectID, itemID,
 		); err != nil {
 			return fmt.Errorf("delete item error: %w", err)
+		}
+
+		for childID, before := range children {
+			if err := recordChanges(ctx, tx, childID, userID, before); err != nil {
+				return err
+			}
 		}
 
 		return nil
@@ -739,21 +771,28 @@ func (s *Service) RankItem(ctx context.Context, projectID string, itemID string,
 	}
 
 	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		if err := ensureActive(ctx, tx, projectID, itemID); err != nil {
+			return err
+		}
+
 		return placeItem(ctx, tx, projectID, itemID, afterID, beforeID)
 	})
 }
 
 // MoveItem changes an item's status, its place in the order, or both at once. Empty values are left as they are.
-func (s *Service) MoveItem(ctx context.Context, projectID string, itemID string, statusID string, afterID string,
-	beforeID string,
+func (s *Service) MoveItem(ctx context.Context, projectID string, itemID string, userID string, statusID string,
+	afterID string, beforeID string,
 ) error {
 	if statusID == "" && afterID == "" && beforeID == "" {
 		return thunderdome.ErrItemRankInvalid
 	}
 
 	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		if err := ensureActive(ctx, tx, projectID, itemID); err != nil {
+			return err
+		}
 		if statusID != "" {
-			if err := setStatus(ctx, tx, projectID, itemID, statusID); err != nil {
+			if err := setStatus(ctx, tx, projectID, itemID, userID, statusID); err != nil {
 				return err
 			}
 		}
@@ -766,7 +805,9 @@ func (s *Service) MoveItem(ctx context.Context, projectID string, itemID string,
 }
 
 // setStatus gives the item a status the project offers, or the one it already has
-func setStatus(ctx context.Context, tx *sql.Tx, projectID string, itemID string, statusID string) error {
+func setStatus(ctx context.Context, tx *sql.Tx, projectID string, itemID string, userID string,
+	statusID string,
+) error {
 	var current string
 	err := tx.QueryRowContext(ctx,
 		`SELECT status_id FROM thunderdome.project_item WHERE project_id = $1 AND id = $2`, projectID, itemID,
@@ -799,6 +840,10 @@ func setStatus(ctx context.Context, tx *sql.Tx, projectID string, itemID string,
 		return thunderdome.ErrItemStatusUnavailable
 	}
 
+	before, err := readItemState(ctx, tx, itemID)
+	if err != nil {
+		return err
+	}
 	if _, err := tx.ExecContext(ctx,
 		`UPDATE thunderdome.project_item SET status_id = $3, updated_at = NOW() WHERE project_id = $1 AND id = $2`,
 		projectID, itemID, statusID,
@@ -806,5 +851,5 @@ func setStatus(ctx context.Context, tx *sql.Tx, projectID string, itemID string,
 		return fmt.Errorf("update item status error: %w", err)
 	}
 
-	return nil
+	return recordChanges(ctx, tx, itemID, userID, before)
 }

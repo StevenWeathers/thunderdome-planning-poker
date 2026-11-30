@@ -1741,6 +1741,10 @@ definitions:
     type: object
   thunderdome.Item:
     properties:
+      archivedAt:
+        description: 'ArchivedAt is set while the item is archived: kept with its
+          history, but out of the way and read only'
+        type: string
       assignees:
         items:
           $ref: '#/definitions/thunderdome.ItemAssignee'
@@ -1834,6 +1838,44 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.ItemComment'
         type: array
+    type: object
+  thunderdome.ItemHistoryEntry:
+    properties:
+      createdAt:
+        type: string
+      field:
+        type: string
+      from:
+        description: From and To are empty when the field had no value, and for the
+          description, which is not kept
+        items:
+          $ref: '#/definitions/thunderdome.ItemHistoryValue'
+        type: array
+      id:
+        type: integer
+      to:
+        items:
+          $ref: '#/definitions/thunderdome.ItemHistoryValue'
+        type: array
+      user:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ItemAssignee'
+        description: User made the change, nil when their account is gone
+    type: object
+  thunderdome.ItemHistoryValue:
+    properties:
+      category:
+        description: Category is a status's
+        type: string
+      id:
+        type: string
+      isGlobal:
+        type: boolean
+      key:
+        description: Key and IsGlobal identify the global entries to translate
+        type: string
+      name:
+        type: string
     type: object
   thunderdome.ItemLookup:
     properties:
@@ -11842,6 +11884,10 @@ paths:
         in: query
         name: search
         type: string
+      - description: the archived items instead of the active ones
+        in: query
+        name: archived
+        type: boolean
       produces:
       - application/json
       responses:
@@ -12034,6 +12080,42 @@ paths:
       summary: Update Project Item
       tags:
       - workItem
+  /projects/{projectId}/items/{itemId}/archive:
+    put:
+      description: |-
+        archives a work item and the items under it, keeping them and their history. Archived items are left out
+        of listings and are read only until restored.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Archive Project Item
+      tags:
+      - workItem
   /projects/{projectId}/items/{itemId}/comments:
     get:
       description: get a work item's comments, oldest first, each with its replies
@@ -12224,6 +12306,56 @@ paths:
       summary: Update Item Comment
       tags:
       - workItem
+  /projects/{projectId}/items/{itemId}/history:
+    get:
+      description: get the changes made to a work item, newest first, one entry for
+        each field changed
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ItemHistoryEntry'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Item History
+      tags:
+      - workItem
   /projects/{projectId}/items/{itemId}/move:
     put:
       description: changes a work item's status and place in the project's order in
@@ -12311,6 +12443,45 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Rank Project Item
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/restore:
+    put:
+      description: restores an archived work item along with the items archived with
+        it, once its parent is not archived
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Restore Project Item
       tags:
       - workItem
   /projects/{projectId}/linkable-poker:

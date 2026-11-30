@@ -1,0 +1,222 @@
+<script lang="ts">
+  import { untrack } from 'svelte';
+  import { ArrowRight, ChevronRight } from '@lucide/svelte';
+  import UserAvatar from '../user/UserAvatar.svelte';
+  import { itemLookupName } from './itemLookups';
+  import { formatAge } from '../../dateUtils';
+  import LL, { locale } from '../../i18n/i18n-svelte';
+
+  import type { ApiClient } from '../../types/apiclient';
+  import type { NotificationService } from '../../types/notifications';
+  import type { ItemHistoryEntry, ItemHistoryField, ItemHistoryValue, ItemLookupKind } from '../../types/workitem';
+
+  interface Props {
+    xfetch: ApiClient;
+    notifications: NotificationService;
+    projectPrefix: string;
+    itemId: string;
+    /** changes when the item does, which reads the history again */
+    version?: string;
+  }
+
+  let { xfetch, notifications, projectPrefix, itemId, version = '' }: Props = $props();
+
+  const PAGE_SIZE = 50;
+
+  let open = $state(false);
+  let entries = $state<ItemHistoryEntry[]>([]);
+  let total = $state(0);
+  let loaded = $state(false);
+  // only the answer to the latest request is used
+  let latest = 0;
+
+  function getHistory(offset: number) {
+    const request = ++latest;
+
+    xfetch(`${projectPrefix}/items/${itemId}/history?limit=${PAGE_SIZE}&offset=${offset}`)
+      .then(res => res.json())
+      .then(result => {
+        if (request !== latest) {
+          return;
+        }
+        const page: ItemHistoryEntry[] = result.data;
+        // changes made since the first page was read would repeat entries on the next
+        entries = offset ? [...entries, ...page.filter(entry => !entries.some(have => have.id === entry.id))] : page;
+        total = result.meta.count;
+        loaded = true;
+      })
+      .catch(() => {
+        notifications.danger($LL.workItemHistoryError());
+      });
+  }
+
+  $effect(() => {
+    version;
+    if (open) {
+      untrack(() => getHistory(0));
+    }
+  });
+
+  // fields saved together are shown as one change
+  const changes = $derived(
+    entries.reduce<ItemHistoryEntry[][]>((groups, entry) => {
+      const previous = groups.at(-1)?.[0];
+      if (previous && previous.createdAt === entry.createdAt && previous.user?.id === entry.user?.id) {
+        groups.at(-1)!.push(entry);
+      } else {
+        groups.push([entry]);
+      }
+
+      return groups;
+    }, []),
+  );
+
+  const fieldNames = $derived<Record<ItemHistoryField, string>>({
+    created: '',
+    archived: '',
+    restored: '',
+    title: $LL.workItemTitle(),
+    description: $LL.description(),
+    type: $LL.workItemType(),
+    status: $LL.workItemStatus(),
+    priority: $LL.workItemPriority(),
+    parent: $LL.workItemParent(),
+    storyPoints: $LL.workItemStoryPoints(),
+    startDate: $LL.workItemStartDate(),
+    endDate: $LL.workItemEndDate(),
+    assignees: $LL.workItemAssignees(),
+    reporter: $LL.workItemReporter(),
+    labels: $LL.workItemLabels(),
+    externalReferenceId: $LL.workItemReferenceId(),
+    externalReferenceLink: $LL.workItemReferenceLink(),
+  });
+
+  const lookupKinds: Partial<Record<ItemHistoryField, ItemLookupKind>> = {
+    type: 'types',
+    status: 'statuses',
+    priority: 'priorities',
+  };
+
+  function valueName(field: ItemHistoryField, value: ItemHistoryValue): string {
+    const kind = field === 'created' ? 'statuses' : lookupKinds[field];
+    if (kind) {
+      return itemLookupName(
+        { name: value.name ?? '', key: value.key ?? '', isGlobal: value.isGlobal ?? false } as any,
+        kind,
+        $LL,
+      );
+    }
+    if (field === 'assignees' || field === 'reporter') {
+      return value.name || $LL.commentDeletedUser();
+    }
+    if (field === 'startDate' || field === 'endDate') {
+      return new Date(value.name ?? '').toLocaleDateString(undefined, { timeZone: 'UTC' });
+    }
+
+    return value.name ?? '';
+  }
+
+  const describe = (field: ItemHistoryField, values: ItemHistoryValue[]) =>
+    values.length ? values.map(value => valueName(field, value)).join(', ') : $LL.workItemNone();
+
+  // lists say what went in and out rather than repeating themselves
+  const without = (values: ItemHistoryValue[], others: ItemHistoryValue[]) =>
+    values.filter(value => !others.some(other => (value.id ? other.id === value.id : other.name === value.name)));
+</script>
+
+<section class="mt-8" data-testid="item-history">
+  <h2 class="text-2xl font-semibold font-rajdhani uppercase dark:text-white">
+    <button
+      type="button"
+      class="flex items-center gap-1 uppercase"
+      aria-expanded={open}
+      data-testid="item-history-toggle"
+      onclick={() => (open = !open)}
+    >
+      <ChevronRight class="h-5 w-5 {open ? 'rotate-90' : 'rtl:rotate-180'}" aria-hidden="true" />
+      {$LL.workItemHistory()}
+    </button>
+  </h2>
+
+  {#if open && loaded}
+    <ol class="mt-3 divide-y divide-gray-200 rounded-lg bg-white px-4 shadow dark:divide-gray-700 dark:bg-gray-800">
+      {#each changes as change (change[0].id)}
+        {@const first = change[0]}
+        {@const name = first.user?.name ?? $LL.commentDeletedUser()}
+        <li class="py-3" data-testid="history-change">
+          <div class="flex flex-wrap items-center gap-2 text-sm">
+            {#if first.user}
+              <UserAvatar
+                warriorId={first.user.id}
+                avatar={first.user.avatar}
+                gravatarHash={first.user.gravatarHash}
+                pictureUrl={first.user.pictureUrl}
+                userName={first.user.name}
+                width={24}
+                class="h-6 w-6 rounded-full"
+              />
+            {/if}
+            <span class="font-semibold">{name}</span>
+            <time
+              class="text-gray-500 dark:text-gray-400"
+              datetime={first.createdAt}
+              title={new Date(first.createdAt).toLocaleString()}
+            >
+              {formatAge(first.createdAt, $locale)}
+            </time>
+          </div>
+          <ul class="mt-1 space-y-1 break-words">
+            {#each change.toReversed() as entry (entry.id)}
+              <li>
+                {#if entry.field === 'created'}
+                  {$LL.workItemHistoryCreated()}
+                  {#if entry.to.length}
+                    <span class="text-gray-500 dark:text-gray-400">({describe('created', entry.to)})</span>
+                  {/if}
+                {:else if entry.field === 'archived' || entry.field === 'restored'}
+                  {entry.field === 'archived' ? $LL.workItemHistoryArchived() : $LL.workItemHistoryRestored()}
+                  {#if entry.to.length}
+                    <span class="text-gray-500 dark:text-gray-400">
+                      ({$LL.workItemHistoryWith({ key: entry.to[0].name ?? '' })})
+                    </span>
+                  {/if}
+                {:else if entry.field === 'description'}
+                  {$LL.workItemHistoryDescription()}
+                {:else}
+                  <span class="font-semibold text-gray-600 dark:text-gray-400">{fieldNames[entry.field]}:</span>
+                  {#if entry.field === 'assignees' || entry.field === 'labels'}
+                    {@const added = without(entry.to, entry.from)}
+                    {@const removed = without(entry.from, entry.to)}
+                    {#if added.length}
+                      <span>{$LL.workItemHistoryAdded({ values: describe(entry.field, added) })}</span>
+                    {/if}
+                    {#if removed.length}
+                      <span class={added.length ? 'ms-2' : ''}>
+                        {$LL.workItemHistoryRemoved({ values: describe(entry.field, removed) })}
+                      </span>
+                    {/if}
+                  {:else}
+                    <bdi class="text-gray-500 dark:text-gray-400">{describe(entry.field, entry.from)}</bdi>
+                    <ArrowRight class="mx-1 inline h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                    <span class="sr-only">{$LL.workItemHistoryTo()}</span>
+                    <bdi>{describe(entry.field, entry.to)}</bdi>
+                  {/if}
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        </li>
+      {/each}
+    </ol>
+
+    {#if entries.length < total}
+      <button
+        type="button"
+        class="mt-3 text-sm font-semibold text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
+        onclick={() => getHistory(entries.length)}
+      >
+        {$LL.workItemHistoryMore()}
+      </button>
+    {/if}
+  {/if}
+</section>

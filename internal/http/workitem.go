@@ -7,8 +7,12 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// itemPageMaxLimit is the most work items one request returns
-const itemPageMaxLimit = 1000
+const (
+	// itemPageMaxLimit is the most work items one request returns
+	itemPageMaxLimit = 1000
+	// itemHistoryMaxLimit is the most history entries one request returns
+	itemHistoryMaxLimit = 100
+)
 
 type itemRequestBody struct {
 	ParentID    string `json:"parentId" validate:"omitempty,uuid"`
@@ -149,6 +153,7 @@ func (s *Service) handleGetProjectAssignableUsers() http.HandlerFunc {
 //	@Param			parentId	query		string	false	"only children of this item"
 //	@Param			label		query		string	false	"only items with this label"
 //	@Param			search		query		string	false	"text in the title or key"
+//	@Param			archived	query		bool	false	"the archived items instead of the active ones"
 //	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.Item}
 //	@Failure		400			{object}	standardJsonResponse{}
 //	@Failure		500			{object}	standardJsonResponse{}
@@ -168,6 +173,7 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 			TypeID: query.Get("typeId"), StatusID: query.Get("statusId"), PriorityID: query.Get("priorityId"),
 			AssigneeID: query.Get("assigneeId"), ParentID: query.Get("parentId"),
 			Label: strings.TrimSpace(query.Get("label")), Search: strings.TrimSpace(query.Get("search")),
+			Archived: query.Get("archived") == "true",
 		}
 		for _, id := range []string{
 			filter.TypeID, filter.StatusID, filter.PriorityID, filter.AssigneeID, filter.ParentID,
@@ -328,6 +334,68 @@ func (s *Service) handleProjectItemDelete() http.HandlerFunc {
 	}
 }
 
+// handleProjectItemArchive archives a work item
+//
+//	@Summary		Archive Project Item
+//	@Description	archives a work item and the items under it, keeping them and their history. Archived items are left out
+//	@Description	of listings and are read only until restored.
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			itemId		path		string	true	"the item ID"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId}/archive [put]
+func (s *Service) handleProjectItemArchive() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "itemId")
+		if !ok {
+			return
+		}
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+
+		if err := s.WorkItemDataSvc.ArchiveItem(r.Context(), ids[0], ids[1], userID); err != nil {
+			s.workItemFailure(w, r, "archive item", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleProjectItemRestore restores an archived work item
+//
+//	@Summary		Restore Project Item
+//	@Description	restores an archived work item along with the items archived with it, once its parent is not archived
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			itemId		path		string	true	"the item ID"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId}/restore [put]
+func (s *Service) handleProjectItemRestore() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "itemId")
+		if !ok {
+			return
+		}
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+
+		if err := s.WorkItemDataSvc.RestoreItem(r.Context(), ids[0], ids[1], userID); err != nil {
+			s.workItemFailure(w, r, "restore item", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
 // handleProjectItemRank moves a work item within the project's order
 //
 //	@Summary		Rank Project Item
@@ -397,13 +465,50 @@ func (s *Service) handleProjectItemMove() http.HandlerFunc {
 			return
 		}
 
-		err := s.WorkItemDataSvc.MoveItem(r.Context(), ids[0], ids[1], body.StatusID, body.AfterID, body.BeforeID)
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+
+		err := s.WorkItemDataSvc.MoveItem(r.Context(), ids[0], ids[1], userID, body.StatusID, body.AfterID,
+			body.BeforeID)
 		if err != nil {
 			s.workItemFailure(w, r, "move item", err)
 			return
 		}
 
 		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleGetProjectItemHistory gets the changes made to a work item
+//
+//	@Summary		Get Project Item History
+//	@Description	get the changes made to a work item, newest first, one entry for each field changed
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			itemId		path		string	true	"the item ID"
+//	@Param			limit		query		int		false	"Max number of results to return, at most 100"
+//	@Param			offset		query		int		false	"Starting point to return rows from"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.ItemHistoryEntry}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId}/history [get]
+func (s *Service) handleGetProjectItemHistory() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "itemId")
+		if !ok {
+			return
+		}
+		limit, offset := getLimitOffsetFromRequest(r)
+		limit = min(limit, itemHistoryMaxLimit)
+
+		entries, count, err := s.WorkItemDataSvc.ListItemHistory(r.Context(), ids[0], ids[1], limit, offset)
+		if err != nil {
+			s.workItemFailure(w, r, "list item history", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, entries, &pagination{Count: count, Offset: offset, Limit: limit})
 	}
 }
 

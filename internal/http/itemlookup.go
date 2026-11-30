@@ -67,6 +67,8 @@ var workItemErrors = []struct {
 	{thunderdome.ErrItemLabelInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemReporterInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemDeleteForbidden, http.StatusForbidden, EUNAUTHORIZED},
+	{thunderdome.ErrItemArchived, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrItemParentArchived, http.StatusConflict, ECONFLICT},
 }
 
 // workItemFailure writes the response matching a work item data service error, logging unexpected ones

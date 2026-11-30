@@ -13794,6 +13794,12 @@ const docTemplate = `{
                         "description": "text in the title or key",
                         "name": "search",
                         "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "the archived items instead of the active ones",
+                        "name": "archived",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -14079,6 +14085,59 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/items/{itemId}/archive": {
+            "put": {
+                "description": "archives a work item and the items under it, keeping them and their history. Archived items are left out\nof listings and are read only until restored.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Archive Project Item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -14406,6 +14465,86 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/items/{itemId}/history": {
+            "get": {
+                "description": "get the changes made to a work item, newest first, one entry for each field changed",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Get Project Item History",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Max number of results to return, at most 100",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Starting point to return rows from",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ItemHistoryEntry"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/items/{itemId}/move": {
             "put": {
                 "description": "changes a work item's status and place in the project's order in one step, as on a board",
@@ -14524,6 +14663,65 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/items/{itemId}/restore": {
+            "put": {
+                "description": "restores an archived work item along with the items archived with it, once its parent is not archived",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Restore Project Item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -28739,6 +28937,10 @@ const docTemplate = `{
         "thunderdome.Item": {
             "type": "object",
             "properties": {
+                "archivedAt": {
+                    "description": "ArchivedAt is set while the item is archived: kept with its history, but out of the way and read only",
+                    "type": "string"
+                },
                 "assignees": {
                     "type": "array",
                     "items": {
@@ -28880,6 +29082,63 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/thunderdome.ItemComment"
                     }
+                }
+            }
+        },
+        "thunderdome.ItemHistoryEntry": {
+            "type": "object",
+            "properties": {
+                "createdAt": {
+                    "type": "string"
+                },
+                "field": {
+                    "type": "string"
+                },
+                "from": {
+                    "description": "From and To are empty when the field had no value, and for the description, which is not kept",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ItemHistoryValue"
+                    }
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "to": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ItemHistoryValue"
+                    }
+                },
+                "user": {
+                    "description": "User made the change, nil when their account is gone",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.ItemAssignee"
+                        }
+                    ]
+                }
+            }
+        },
+        "thunderdome.ItemHistoryValue": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "description": "Category is a status's",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "isGlobal": {
+                    "type": "boolean"
+                },
+                "key": {
+                    "description": "Key and IsGlobal identify the global entries to translate",
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
                 }
             }
         },

@@ -1,0 +1,50 @@
+package thunderdome
+
+import "time"
+
+// The fields of a work item its history follows. ItemHistoryCreated marks its creation, with the status it began in.
+// ItemHistoryArchived and ItemHistoryRestored name the item above it that took it along, if one did.
+const (
+	ItemHistoryCreated               = "created"
+	ItemHistoryArchived              = "archived"
+	ItemHistoryRestored              = "restored"
+	ItemHistoryTitle                 = "title"
+	ItemHistoryDescription           = "description"
+	ItemHistoryType                  = "type"
+	ItemHistoryStatus                = "status"
+	ItemHistoryPriority              = "priority"
+	ItemHistoryParent                = "parent"
+	ItemHistoryStoryPoints           = "storyPoints"
+	ItemHistoryStartDate             = "startDate"
+	ItemHistoryEndDate               = "endDate"
+	ItemHistoryAssignees             = "assignees"
+	ItemHistoryReporter              = "reporter"
+	ItemHistoryLabels                = "labels"
+	ItemHistoryExternalReferenceID   = "externalReferenceId"
+	ItemHistoryExternalReferenceLink = "externalReferenceLink"
+)
+
+// ItemHistoryValue is one value a field had. Text fields and labels only have a name. Types, statuses, priorities and
+// parents keep the name they had, so that history still reads when they are gone. People are stored by ID alone and
+// named when read, so a deleted account leaves no name behind.
+type ItemHistoryValue struct {
+	ID   string `json:"id,omitempty"`
+	Name string `json:"name,omitempty"`
+	// Key and IsGlobal identify the global entries to translate
+	Key      string `json:"key,omitempty"`
+	IsGlobal bool   `json:"isGlobal,omitempty"`
+	// Category is a status's
+	Category string `json:"category,omitempty"`
+}
+
+// ItemHistoryEntry is a change to one field of a work item. Fields changed together share their user and time.
+type ItemHistoryEntry struct {
+	ID    int64  `json:"id"`
+	Field string `json:"field"`
+	// From and To are empty when the field had no value, and for the description, which is not kept
+	From []ItemHistoryValue `json:"from"`
+	To   []ItemHistoryValue `json:"to"`
+	// User made the change, nil when their account is gone
+	User      *ItemAssignee `json:"user"`
+	CreatedAt time.Time     `json:"createdAt"`
+}

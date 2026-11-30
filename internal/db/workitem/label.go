@@ -28,7 +28,7 @@ func projectCasing(ctx context.Context, tx *sql.Tx, projectID string, itemID str
 	return result, nil
 }
 
-// ListItemLabels gets the labels the project's items use
+// ListItemLabels gets the labels the project's active items use
 func (s *Service) ListItemLabels(ctx context.Context, projectID string) ([]string, error) {
 	labels := make([]string, 0)
 
@@ -36,7 +36,7 @@ func (s *Service) ListItemLabels(ctx context.Context, projectID string) ([]strin
 		`SELECT label FROM (
 			SELECT DISTINCT ON (lower(l.label)) l.label
 			FROM thunderdome.project_item i, unnest(i.labels) AS l(label)
-			WHERE i.project_id = $1
+			WHERE i.project_id = $1 AND i.archived_at IS NULL
 			ORDER BY lower(l.label), i.created_at, i.id
 		) used ORDER BY lower(label)`,
 		projectID,

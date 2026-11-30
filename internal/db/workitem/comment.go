@@ -64,7 +64,7 @@ func ensureItem(ctx context.Context, q querier, projectID string, itemID string)
 		return thunderdome.ErrItemNotFound
 	}
 	if err != nil {
-		return fmt.Errorf("find commented item error: %w", err)
+		return fmt.Errorf("find item error: %w", err)
 	}
 
 	return nil
@@ -133,7 +133,7 @@ func (s *Service) CreateItemComment(ctx context.Context, projectID string, itemI
 
 	var id string
 	err = s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
-		if err := ensureItem(ctx, tx, projectID, itemID); err != nil {
+		if err := ensureActive(ctx, tx, projectID, itemID); err != nil {
 			return err
 		}
 		if parentID != "" {
@@ -204,6 +204,9 @@ func (s *Service) UpdateItemComment(ctx context.Context, projectID string, itemI
 	}
 
 	err = s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		if err := ensureActive(ctx, tx, projectID, itemID); err != nil {
+			return err
+		}
 		stored, err := findComment(ctx, tx, projectID, itemID, commentID)
 		if err != nil {
 			return err

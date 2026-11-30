@@ -465,6 +465,30 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   people with access to the project can see. Images wider than 4K are scaled down, and uploads can be turned off with
   the `feature.project_image_uploads` setting.
 
+### Archive
+
+Archive a work item to put it out of the way while keeping it and its history. Everyone who can open the project can
+archive and restore.
+
+- The items under it are archived with it. They leave the list, the board and the parent choices.
+- Choose **Archived items** on the list to find them. An archived item can be read but not edited, moved or commented
+  on. Project admins and comment authors can still delete comments.
+- **Restore** brings back the item and those archived with it. Any archived on their own beforehand stay archived.
+- An item under an archived parent can't be restored until the parent is.
+- **Delete** is permanent and removes the item's history.
+
+### History
+
+Open **History** on a work item's page to see who changed what and when, newest first.
+
+- It records creation and changes to the title, type, status, priority, parent, assignees, reporter, labels, story
+  points, dates and external reference. Moving an item on the board records its new status.
+- A change to the description is noted, but earlier versions are not kept.
+- Archiving and restoring are recorded.
+- Reordering is not recorded, and comments are not repeated there.
+- Items created before history was added only show who created them and when.
+- Deleting an item deletes its history.
+
 ### Comments
 
 Comment on a work item from its page. Everyone who can open the project can comment and reply.

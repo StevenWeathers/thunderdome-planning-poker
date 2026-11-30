@@ -9,6 +9,8 @@
     permanent?: boolean;
     handleDelete?: any;
     toggleDelete?: any;
+    /** names the dialog when it confirms something other than a delete */
+    ariaLabel?: string;
   }
 
   let {
@@ -17,10 +19,11 @@
     permanent = true,
     handleDelete = () => {},
     toggleDelete = () => {},
+    ariaLabel,
   }: Props = $props();
 </script>
 
-<Modal closeModal={toggleDelete} ariaLabel={$LL.modalDeleteConfirmation()}>
+<Modal closeModal={toggleDelete} ariaLabel={ariaLabel ?? $LL.modalDeleteConfirmation()}>
   <div class="mb-4">
     <div class="w-12 h-12 rounded-lg bg-gray-200 dark:bg-gray-700 p-2 flex items-center justify-center mx-auto mb-3.5">
       <TriangleAlert class="w-8 h-8 text-gray-600 dark:text-gray-400" />
