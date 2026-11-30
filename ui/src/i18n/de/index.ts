@@ -549,6 +549,10 @@ const de: Translation = {
   addPlan: 'Story hinzufügen',
   battleNamePlaceholder: 'Geben Sie den Namen der Partie ein',
   autoFinishVotingLabel: 'Schätzung automatisch beenden, wenn alle Benutzer abgestimmt haben',
+  voteTimeLimitLabel: 'Zeitlimit pro Story in Sekunden (0 für keines)',
+  voteTimeAutoEndLabel: 'Abstimmung bei Zeitablauf beenden',
+  voteTimerAddSeconds: '+{seconds:number} Sek.',
+  voteTimerAddSecondsLabel: '{seconds:number} Sekunden hinzufügen',
   averageRoundingOptions: {
     ceil: 'Aufrunden',
     floor: 'Abrunden',

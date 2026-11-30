@@ -144,6 +144,41 @@ func (s *Service) StoryVoteEnd(ctx context.Context, pokerID string, userID strin
 	return nil, msg, nil, false
 }
 
+// VoteTimeExtend gives live voting on the open story more time
+func (s *Service) VoteTimeExtend(ctx context.Context, pokerID string, userID string, eventValue string) (any, []byte, error, bool) {
+	var e struct {
+		StoryID string `json:"planId"`
+		Seconds int    `json:"seconds"`
+	}
+	err := json.Unmarshal([]byte(eventValue), &e)
+	if err != nil {
+		return nil, nil, err, false
+	}
+	if e.Seconds < 1 || e.Seconds > thunderdome.PokerMaxVoteTimeExtensionSec {
+		return nil, nil, thunderdome.ErrPokerVoteTimeInvalid, false
+	}
+
+	stories, err := s.PokerService.ExtendVoteTime(pokerID, e.StoryID, e.Seconds)
+	if err != nil {
+		return nil, nil, err, false
+	}
+	updatedStories, _ := json.Marshal(stories)
+	msg := wshub.CreateSocketEvent("vote_time_extended", string(updatedStories), "")
+
+	return nil, msg, nil, false
+}
+
+// VoteTimeout finishes voting when its time ran out and the game ends voting on its own
+func (s *Service) VoteTimeout(ctx context.Context, pokerID string, userID string, eventValue string) (any, []byte, error, bool) {
+	// several facilitators may report the same timeout, and time may have been added meanwhile
+	expired, err := s.PokerService.VoteTimeExpired(pokerID, eventValue)
+	if err != nil || !expired {
+		return nil, nil, err, false
+	}
+
+	return s.StoryVoteEnd(ctx, pokerID, userID, eventValue)
+}
+
 // Revise handles editing the poker game settings
 func (s *Service) Revise(ctx context.Context, pokerID string, userID string, eventValue string) (any, []byte, error, bool) {
 	var rb struct {
@@ -155,10 +190,15 @@ func (s *Service) Revise(ctx context.Context, pokerID string, userID string, eve
 		JoinCode             string   `json:"joinCode"`
 		LeaderCode           string   `json:"leaderCode"`
 		TeamID               string   `json:"teamId"`
+		thunderdome.PokerVoteTimer
 	}
 	err := json.Unmarshal([]byte(eventValue), &rb)
 	if err != nil {
 		return nil, nil, err, false
+	}
+
+	if rb.VoteTimeLimitSec < 0 || rb.VoteTimeLimitSec > thunderdome.PokerMaxVoteTimeLimitSec {
+		return nil, nil, thunderdome.ErrPokerVoteTimeInvalid, false
 	}
 
 	if err := s.PokerService.ConfirmTeamChange(pokerID, userID, rb.TeamID); err != nil {
@@ -175,6 +215,7 @@ func (s *Service) Revise(ctx context.Context, pokerID string, userID string, eve
 		rb.JoinCode,
 		rb.LeaderCode,
 		rb.TeamID,
+		rb.PokerVoteTimer,
 	)
 	if err != nil {
 		return nil, nil, err, false

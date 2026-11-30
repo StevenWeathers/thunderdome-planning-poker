@@ -39,6 +39,8 @@
   let defaultSettings = $state({
     id: '',
     autoFinishVoting: false,
+    voteTimeLimitSec: 0,
+    voteTimeAutoEnd: false,
     pointAverageRounding: '',
     hideVoterIdentity: false,
     estimationScaleId: null,
@@ -91,6 +93,8 @@
         <tr>
           <HeadCol>{$LL.votingModeLabel()}</HeadCol>
           <HeadCol>{$LL.autoFinishVotingLabel()}</HeadCol>
+          <HeadCol>{$LL.voteTimeLimitLabel()}</HeadCol>
+          <HeadCol>{$LL.voteTimeAutoEndLabel()}</HeadCol>
           <HeadCol>{$LL.pointAverageRounding()}</HeadCol>
           <HeadCol>{$LL.hideVoterIdentity()}</HeadCol>
           <!--                <HeadCol>Estimation Scale ID</HeadCol>-->
@@ -107,6 +111,12 @@
               </RowCol>
               <RowCol>
                 <BooleanDisplay boolValue={defaultSettings.autoFinishVoting} />
+              </RowCol>
+              <RowCol>
+                {defaultSettings.voteTimeLimitSec}
+              </RowCol>
+              <RowCol>
+                <BooleanDisplay boolValue={defaultSettings.voteTimeAutoEnd} />
               </RowCol>
               <RowCol>
                 {defaultSettings.pointAverageRounding}

@@ -381,11 +381,11 @@ type UserDataSvc interface {
 
 type PokerDataSvc interface {
 	// CreateGame creates a new poker game
-	CreateGame(ctx context.Context, facilitatorID string, name string, estimationScaleID string, pointValuesAllowed []string, stories []*thunderdome.Story, autoFinishVoting bool, pointAverageRounding string, joinCode string, facilitatorCode string, hideVoterIdentity bool, votingMode string) (*thunderdome.Poker, error)
+	CreateGame(ctx context.Context, facilitatorID string, name string, estimationScaleID string, pointValuesAllowed []string, stories []*thunderdome.Story, autoFinishVoting bool, pointAverageRounding string, joinCode string, facilitatorCode string, hideVoterIdentity bool, votingMode string, voteTimer thunderdome.PokerVoteTimer) (*thunderdome.Poker, error)
 	// TeamCreateGame creates a new poker game for a team
-	TeamCreateGame(ctx context.Context, teamID string, facilitatorID string, name string, estimationScaleID string, pointValuesAllowed []string, stories []*thunderdome.Story, autoFinishVoting bool, pointAverageRounding string, joinCode string, facilitatorCode string, hideVoterIdentity bool, votingMode string) (*thunderdome.Poker, error)
+	TeamCreateGame(ctx context.Context, teamID string, facilitatorID string, name string, estimationScaleID string, pointValuesAllowed []string, stories []*thunderdome.Story, autoFinishVoting bool, pointAverageRounding string, joinCode string, facilitatorCode string, hideVoterIdentity bool, votingMode string, voteTimer thunderdome.PokerVoteTimer) (*thunderdome.Poker, error)
 	// UpdateGame updates an existing poker game
-	UpdateGame(pokerID string, name string, pointValuesAllowed []string, autoFinishVoting bool, pointAverageRounding string, hideVoterIdentity bool, joinCode string, facilitatorCode string, teamID string) error
+	UpdateGame(pokerID string, name string, pointValuesAllowed []string, autoFinishVoting bool, pointAverageRounding string, hideVoterIdentity bool, joinCode string, facilitatorCode string, teamID string, voteTimer thunderdome.PokerVoteTimer) error
 	// OpenAsyncVoting opens an async poker game for voting from setup or review
 	OpenAsyncVoting(ctx context.Context, pokerID string, deadline *time.Time) error
 	// CloseAsyncVoting closes async voting and moves the game to review
@@ -442,6 +442,10 @@ type PokerDataSvc interface {
 	RetractVote(pokerID string, userID string, storyID string) ([]*thunderdome.Story, error)
 	// EndStoryVoting ends voting for a story in a poker game
 	EndStoryVoting(pokerID string, storyID string) ([]*thunderdome.Story, error)
+	// ExtendVoteTime gives live voting on the open story more time
+	ExtendVoteTime(pokerID string, storyID string, seconds int) ([]*thunderdome.Story, error)
+	// VoteTimeExpired reports whether voting on the story should now finish because its time ran out
+	VoteTimeExpired(pokerID string, storyID string) (bool, error)
 	// SkipStory skips a story in a poker game
 	SkipStory(pokerID string, storyID string) ([]*thunderdome.Story, error)
 	// UpdateStory updates an existing story in a poker game

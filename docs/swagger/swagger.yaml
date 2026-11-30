@@ -122,6 +122,12 @@ definitions:
         items:
           type: string
         type: array
+      voteTimeAutoEnd:
+        type: boolean
+      voteTimeLimitSec:
+        maximum: 3600
+        minimum: 0
+        type: integer
       votingMode:
         enum:
         - sync
@@ -836,6 +842,12 @@ definitions:
         - floor
         - round
         type: string
+      voteTimeAutoEnd:
+        type: boolean
+      voteTimeLimitSec:
+        maximum: 3600
+        minimum: 0
+        type: integer
       votingMode:
         enum:
         - sync
@@ -2496,6 +2508,13 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.PokerUser'
         type: array
+      voteTimeAutoEnd:
+        description: VoteTimeAutoEnd finishes voting when time runs out, otherwise
+          the facilitator decides
+        type: boolean
+      voteTimeLimitSec:
+        description: VoteTimeLimitSec is 0 when voting isn't timed
+        type: integer
       votingDeadline:
         type: string
       votingLocked:
@@ -2529,6 +2548,13 @@ definitions:
         type: string
       updatedAt:
         type: string
+      voteTimeAutoEnd:
+        description: VoteTimeAutoEnd finishes voting when time runs out, otherwise
+          the facilitator decides
+        type: boolean
+      voteTimeLimitSec:
+        description: VoteTimeLimitSec is 0 when voting isn't timed
+        type: integer
       votingMode:
         type: string
     type: object
@@ -3077,6 +3103,10 @@ definitions:
         type: string
       voteStartTime:
         type: string
+      voteTimeExtensionSec:
+        description: VoteTimeExtensionSec is the time added to the vote timer since
+          voting started
+        type: integer
       votes:
         items:
           $ref: '#/definitions/thunderdome.Vote'

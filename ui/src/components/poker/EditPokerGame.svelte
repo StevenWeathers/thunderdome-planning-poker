@@ -9,6 +9,7 @@
   import GenerateCodeButton from '../forms/GenerateCodeButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import Checkbox from '../forms/Checkbox.svelte';
+  import VoteTimerFields from './VoteTimerFields.svelte';
   import { ChevronDown, Crown, Lock } from '@lucide/svelte';
 
   import type { NotificationService } from '../../types/notifications';
@@ -24,6 +25,9 @@
     battleName?: string;
     votingLocked?: boolean;
     autoFinishVoting?: boolean;
+    voteTimeLimitSec?: number;
+    voteTimeAutoEnd?: boolean;
+    isAsync?: boolean;
     pointAverageRounding?: string;
     joinCode?: string;
     leaderCode?: string;
@@ -40,6 +44,9 @@
     battleName = $bindable(''),
     votingLocked = false,
     autoFinishVoting = $bindable(true),
+    voteTimeLimitSec = $bindable(0),
+    voteTimeAutoEnd = $bindable(false),
+    isAsync = false,
     pointAverageRounding = $bindable('ceil'),
     joinCode = $bindable(''),
     leaderCode = $bindable(''),
@@ -77,6 +84,8 @@
       battleName,
       pointValuesAllowed,
       autoFinishVoting,
+      voteTimeLimitSec,
+      voteTimeAutoEnd,
       pointAverageRounding,
       hideVoterIdentity,
       joinCode,
@@ -168,6 +177,10 @@
         label={$LL.autoFinishVotingLabel()}
       />
     </div>
+
+    {#if !isAsync}
+      <VoteTimerFields bind:limitSec={voteTimeLimitSec} bind:autoEnd={voteTimeAutoEnd} />
+    {/if}
 
     <div class="mb-4">
       <Checkbox

@@ -44,7 +44,7 @@ func TestWorkItemPokerStories(t *testing.T) {
 	scaleID := insertID(t, d, `SELECT id FROM thunderdome.estimation_scale WHERE name = 'Thunderdome Default'`)
 	newGame := func() string {
 		g, err := games.CreateGame(ctx, member, "integration", scaleID, []string{"1", "5", "?"}, nil, false, "ceil",
-			"", "", false, "")
+			"", "", false, "", thunderdome.PokerVoteTimer{})
 		require.NoError(t, err)
 
 		return g.ID

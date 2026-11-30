@@ -38,7 +38,7 @@ func initialVotingMode(votingMode string) (string, *string) {
 }
 
 // CreateGame creates a new story pointing session
-func (d *Service) CreateGame(ctx context.Context, facilitatorID string, name string, estimationScaleID string, pointValuesAllowed []string, stories []*thunderdome.Story, autoFinishVoting bool, pointAverageRounding string, joinCode string, facilitatorCode string, hideVoterIdentity bool, votingMode string) (*thunderdome.Poker, error) {
+func (d *Service) CreateGame(ctx context.Context, facilitatorID string, name string, estimationScaleID string, pointValuesAllowed []string, stories []*thunderdome.Story, autoFinishVoting bool, pointAverageRounding string, joinCode string, facilitatorCode string, hideVoterIdentity bool, votingMode string, voteTimer thunderdome.PokerVoteTimer) (*thunderdome.Poker, error) {
 	votingMode, asyncPhase := initialVotingMode(votingMode)
 
 	var encryptedJoinCode string
@@ -75,6 +75,7 @@ func (d *Service) CreateGame(ctx context.Context, facilitatorID string, name str
 		JoinCode:             joinCode,
 		FacilitatorCode:      facilitatorCode,
 		EstimationScaleID:    estimationScaleID,
+		PokerVoteTimer:       voteTimer,
 	}
 	b.Facilitators = append(b.Facilitators, facilitatorID)
 
@@ -90,11 +91,12 @@ func (d *Service) CreateGame(ctx context.Context, facilitatorID string, name str
 	err = tx.QueryRowContext(ctx, `
             INSERT INTO thunderdome.poker
             (owner_id, name, estimation_scale_id, point_values_allowed, auto_finish_voting, point_average_rounding,
-             hide_voter_identity, join_code, leader_code, voting_mode, async_phase)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+             hide_voter_identity, join_code, leader_code, voting_mode, async_phase, vote_time_limit_sec, vote_time_auto_end)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
             RETURNING id, created_date, updated_date
         `, facilitatorID, name, estimationScaleID, pointValuesAllowed, autoFinishVoting,
 		pointAverageRounding, hideVoterIdentity, encryptedJoinCode, encryptedLeaderCode, votingMode, asyncPhase,
+		voteTimer.VoteTimeLimitSec, voteTimer.VoteTimeAutoEnd,
 	).Scan(&b.ID, &b.CreatedDate, &b.UpdatedDate)
 	if err != nil {
 		d.Logger.Error("create poker error", zap.Error(err))
@@ -134,7 +136,7 @@ func (d *Service) CreateGame(ctx context.Context, facilitatorID string, name str
 }
 
 // TeamCreateGame creates a new story pointing session associated to a team
-func (d *Service) TeamCreateGame(ctx context.Context, teamID string, facilitatorID string, name string, estimationScaleID string, pointValuesAllowed []string, stories []*thunderdome.Story, autoFinishVoting bool, pointAverageRounding string, joinCode string, facilitatorCode string, hideVoterIdentity bool, votingMode string) (*thunderdome.Poker, error) {
+func (d *Service) TeamCreateGame(ctx context.Context, teamID string, facilitatorID string, name string, estimationScaleID string, pointValuesAllowed []string, stories []*thunderdome.Story, autoFinishVoting bool, pointAverageRounding string, joinCode string, facilitatorCode string, hideVoterIdentity bool, votingMode string, voteTimer thunderdome.PokerVoteTimer) (*thunderdome.Poker, error) {
 	votingMode, asyncPhase := initialVotingMode(votingMode)
 
 	var encryptedJoinCode string
@@ -172,6 +174,7 @@ func (d *Service) TeamCreateGame(ctx context.Context, teamID string, facilitator
 		FacilitatorCode:      facilitatorCode,
 		EstimationScaleID:    estimationScaleID,
 		TeamID:               teamID,
+		PokerVoteTimer:       voteTimer,
 	}
 	b.Facilitators = append(b.Facilitators, facilitatorID)
 
@@ -185,11 +188,13 @@ func (d *Service) TeamCreateGame(ctx context.Context, teamID string, facilitator
 	err = tx.QueryRowContext(ctx, `
             INSERT INTO thunderdome.poker
             (owner_id, name, estimation_scale_id, point_values_allowed, auto_finish_voting, point_average_rounding,
-             hide_voter_identity, join_code, leader_code, team_id, voting_mode, async_phase)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+             hide_voter_identity, join_code, leader_code, team_id, voting_mode, async_phase, vote_time_limit_sec,
+             vote_time_auto_end)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
             RETURNING id, created_date, updated_date
         `, facilitatorID, name, estimationScaleID, pointValuesAllowed, autoFinishVoting,
 		pointAverageRounding, hideVoterIdentity, encryptedJoinCode, encryptedLeaderCode, teamID, votingMode, asyncPhase,
+		voteTimer.VoteTimeLimitSec, voteTimer.VoteTimeAutoEnd,
 	).Scan(&b.ID, &b.CreatedDate, &b.UpdatedDate)
 	if err != nil {
 		if rollbackErr := tx.Rollback(); rollbackErr != nil {
@@ -277,7 +282,7 @@ func (d *Service) insertInitialStories(ctx context.Context, pokerID string, stor
 }
 
 // UpdateGame updates the game by ID
-func (d *Service) UpdateGame(pokerID string, name string, pointValuesAllowed []string, autoFinishVoting bool, pointAverageRounding string, hideVoterIdentity bool, joinCode string, facilitatorCode string, teamID string) error {
+func (d *Service) UpdateGame(pokerID string, name string, pointValuesAllowed []string, autoFinishVoting bool, pointAverageRounding string, hideVoterIdentity bool, joinCode string, facilitatorCode string, teamID string, voteTimer thunderdome.PokerVoteTimer) error {
 	var encryptedJoinCode string
 	var encryptedLeaderCode string
 
@@ -300,10 +305,12 @@ func (d *Service) UpdateGame(pokerID string, name string, pointValuesAllowed []s
 	if _, err := d.DB.Exec(`
 		UPDATE thunderdome.poker
 		SET name = $2, point_values_allowed = $3, auto_finish_voting = $4, point_average_rounding = $5,
-		 hide_voter_identity = $6, join_code = $7, leader_code = $8, updated_date = NOW(), team_id = NULLIF($9, '')::uuid
+		 hide_voter_identity = $6, join_code = $7, leader_code = $8, updated_date = NOW(), team_id = NULLIF($9, '')::uuid,
+			 vote_time_limit_sec = $10, vote_time_auto_end = $11
 		WHERE id = $1`,
 		pokerID, name, pointValuesAllowed, autoFinishVoting, pointAverageRounding,
 		hideVoterIdentity, encryptedJoinCode, encryptedLeaderCode, teamID,
+		voteTimer.VoteTimeLimitSec, voteTimer.VoteTimeAutoEnd,
 	); err != nil {
 		return fmt.Errorf("update poker query error: %v", err)
 	}
@@ -350,7 +357,8 @@ func (d *Service) GetGameByID(pokerID string, userID string) (*thunderdome.Poker
 				'default_scale', es.default_scale
 			)::jsonb,
 			'{}'::jsonb
-		) AS estimation_scale, end_time, end_reason, b.voting_mode, b.async_phase, b.voting_deadline
+		) AS estimation_scale, end_time, end_reason, b.voting_mode, b.async_phase, b.voting_deadline,
+		b.vote_time_limit_sec, b.vote_time_auto_end
 		FROM thunderdome.poker b
 		LEFT JOIN thunderdome.poker_facilitator bl ON b.id = bl.poker_id
 		LEFT JOIN thunderdome.estimation_scale es ON b.estimation_scale_id = es.id
@@ -379,6 +387,8 @@ func (d *Service) GetGameByID(pokerID string, userID string) (*thunderdome.Poker
 		&b.VotingMode,
 		&b.AsyncPhase,
 		&b.VotingDeadline,
+		&b.VoteTimeLimitSec,
+		&b.VoteTimeAutoEnd,
 	)
 	if e != nil {
 		return nil, fmt.Errorf("get poker query error: %v", e)
@@ -500,7 +510,7 @@ func (d *Service) GetGamesByUser(userID string, limit int, offset int) ([]*thund
 			SELECT 1 FROM thunderdome.poker_user pu WHERE pu.poker_id = p.id AND pu.user_id = $1
 		  ) OR EXISTS (
 			SELECT 1 FROM thunderdome.poker_facilitator pf WHERE pf.poker_id = p.id AND pf.user_id = $1
-		  ) AS can_view_stories
+		  ) AS can_view_stories, p.vote_time_limit_sec, p.vote_time_auto_end
 		FROM thunderdome.poker p
 		LEFT JOIN user_teams t ON t.id = p.team_id
 		LEFT JOIN thunderdome.estimation_scale es ON p.estimation_scale_id = es.id
@@ -550,6 +560,8 @@ func (d *Service) GetGamesByUser(userID string, limit int, offset int) ([]*thund
 			&b.EndReason,
 			&b.VotingMode,
 			&canViewStories,
+			&b.VoteTimeLimitSec,
+			&b.VoteTimeAutoEnd,
 		); err != nil {
 			d.Logger.Error("error getting poker by user", zap.Error(err))
 		} else {
@@ -594,7 +606,7 @@ func (d *Service) GetGames(limit int, offset int) ([]*thunderdome.Poker, int, er
 		SELECT b.id, b.name, b.voting_locked, b.active_story_id, b.point_values_allowed,
 		 b.auto_finish_voting, b.point_average_rounding, b.created_date, b.updated_date, COALESCE(b.team_id::TEXT, ''),
 		CASE WHEN COUNT(bl) = 0 THEN '[]'::json ELSE array_to_json(array_agg(bl.user_id)) END AS leaders, 
-		b.end_time, b.end_reason
+		b.end_time, b.end_reason, b.vote_time_limit_sec, b.vote_time_auto_end
 		FROM thunderdome.poker b
 		LEFT JOIN thunderdome.poker_facilitator bl ON b.id = bl.poker_id
 		GROUP BY b.id, b.created_date ORDER BY b.created_date DESC
@@ -632,6 +644,8 @@ func (d *Service) GetGames(limit int, offset int) ([]*thunderdome.Poker, int, er
 			&facilitators,
 			&b.EndTime,
 			&b.EndReason,
+			&b.VoteTimeLimitSec,
+			&b.VoteTimeAutoEnd,
 		); err != nil {
 			d.Logger.Error("get poker games query error", zap.Error(err))
 		} else {
@@ -662,7 +676,8 @@ func (d *Service) GetActiveGames(limit int, offset int) ([]*thunderdome.Poker, i
 	rows, gamesErr := d.DB.Query(`
 		SELECT b.id, b.name, b.voting_locked, b.active_story_id, b.point_values_allowed, b.auto_finish_voting,
 		 b.point_average_rounding, b.created_date, b.updated_date, COALESCE(b.team_id::TEXT, ''),
-		CASE WHEN COUNT(bl) = 0 THEN '[]'::json ELSE array_to_json(array_agg(bl.user_id)) END AS leaders
+		CASE WHEN COUNT(bl) = 0 THEN '[]'::json ELSE array_to_json(array_agg(bl.user_id)) END AS leaders,
+		b.vote_time_limit_sec, b.vote_time_auto_end
 		FROM thunderdome.poker_user bu
 		LEFT JOIN thunderdome.poker b ON b.id = bu.poker_id
 		LEFT JOIN thunderdome.poker_facilitator bl ON b.id = bl.poker_id
@@ -699,6 +714,8 @@ func (d *Service) GetActiveGames(limit int, offset int) ([]*thunderdome.Poker, i
 			&b.UpdatedDate,
 			&b.TeamID,
 			&facilitators,
+			&b.VoteTimeLimitSec,
+			&b.VoteTimeAutoEnd,
 		); err != nil {
 			d.Logger.Error("get active poker games query error", zap.Error(err))
 		} else {

@@ -548,6 +548,10 @@ const en: BaseTranslation = {
   addPlan: 'Add Story',
   battleNamePlaceholder: 'Enter a game name',
   autoFinishVotingLabel: 'Auto Finish Voting when all Players have voted',
+  voteTimeLimitLabel: 'Vote time limit per story in seconds (0 for none)',
+  voteTimeAutoEndLabel: 'Finish voting when time runs out',
+  voteTimerAddSeconds: '+{seconds:number} sec',
+  voteTimerAddSecondsLabel: 'Add {seconds:number} seconds',
   averageRoundingOptions: {
     ceil: 'Ceil',
     floor: 'Floor',

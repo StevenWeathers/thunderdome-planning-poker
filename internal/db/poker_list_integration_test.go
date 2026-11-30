@@ -29,7 +29,7 @@ func TestPokerListsIncludeVotingMode(t *testing.T) {
 	want := map[string]string{}
 	for _, mode := range []string{thunderdome.PokerVotingModeSync, thunderdome.PokerVotingModeAsync} {
 		game, err := games.TeamCreateGame(ctx, teamID, userID, mode, scaleID, []string{"1"}, nil,
-			false, "ceil", "", "", false, mode)
+			false, "ceil", "", "", false, mode, thunderdome.PokerVoteTimer{})
 		require.NoError(t, err)
 		require.NoError(t, projects.AssociatePoker(ctx, projectID, game.ID))
 		want[game.ID] = mode

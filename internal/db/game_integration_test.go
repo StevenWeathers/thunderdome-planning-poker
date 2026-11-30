@@ -18,6 +18,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/poker"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/retro"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // testDB creates a temporary database on a Postgres server, migrates it and drops it afterwards.
@@ -94,12 +95,12 @@ func TestConcurrentGameCreation(t *testing.T) {
 		}},
 		{"poker game", "poker", func() error {
 			_, err := games.CreateGame(ctx, userID, "integration", scaleID, []string{"1"}, nil,
-				false, "ceil", "", "", false, "")
+				false, "ceil", "", "", false, "", thunderdome.PokerVoteTimer{})
 			return err
 		}},
 		{"team poker game", "poker", func() error {
 			_, err := games.TeamCreateGame(ctx, teamID, userID, "integration", scaleID, []string{"1"}, nil,
-				false, "ceil", "", "", false, "")
+				false, "ceil", "", "", false, "", thunderdome.PokerVoteTimer{})
 			return err
 		}},
 	}

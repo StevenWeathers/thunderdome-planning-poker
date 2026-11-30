@@ -14,6 +14,27 @@ var ErrPokerPhaseInvalid = errors.New("INVALID_VOTING_PHASE")
 // ErrPokerDeadlineInvalid is returned when a voting deadline isn't in the future
 var ErrPokerDeadlineInvalid = errors.New("INVALID_VOTING_DEADLINE")
 
+// Limits of the live voting timer
+const (
+	PokerMaxVoteTimeLimitSec     = 3600
+	PokerMaxVoteTimeExtensionSec = 600
+)
+
+var (
+	// ErrPokerVoteTimeInvalid is returned when a vote time limit or extension is out of range
+	ErrPokerVoteTimeInvalid = errors.New("INVALID_VOTE_TIME")
+	// ErrPokerVoteNotTimed is returned when the story has no vote timer running
+	ErrPokerVoteNotTimed = errors.New("VOTE_NOT_TIMED")
+)
+
+// PokerVoteTimer limits how long live voting on each story takes
+type PokerVoteTimer struct {
+	// VoteTimeLimitSec is 0 when voting isn't timed
+	VoteTimeLimitSec int `json:"voteTimeLimitSec"`
+	// VoteTimeAutoEnd finishes voting when time runs out, otherwise the facilitator decides
+	VoteTimeAutoEnd bool `json:"voteTimeAutoEnd"`
+}
+
 // Poker voting modes, in sync games the facilitator opens one story at a time, in async games
 // participants vote on every story at their own pace
 const (
@@ -67,6 +88,7 @@ type Poker struct {
 	EndReason            *string          `json:"endReason,omitempty"`
 	CreatedDate          time.Time        `json:"createdDate"`
 	UpdatedDate          time.Time        `json:"updatedDate"`
+	PokerVoteTimer
 }
 
 // Vote structure
@@ -92,6 +114,8 @@ type Story struct {
 	VoteStartTime      time.Time `json:"voteStartTime"`
 	VoteEndTime        time.Time `json:"voteEndTime"`
 	Position           int32     `json:"position"`
+	// VoteTimeExtensionSec is the time added to the vote timer since voting started
+	VoteTimeExtensionSec int `json:"voteTimeExtensionSec"`
 }
 
 type EstimationScale struct {
@@ -124,6 +148,7 @@ type PokerSettings struct {
 	FacilitatorCode      string    `json:"facilitatorCode"`
 	CreatedAt            time.Time `json:"createdAt"`
 	UpdatedAt            time.Time `json:"updatedAt"`
+	PokerVoteTimer
 }
 
 type PokerEndGameEvent struct {

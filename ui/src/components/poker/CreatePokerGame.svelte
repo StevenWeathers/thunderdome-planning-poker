@@ -12,6 +12,7 @@
   import ProjectTeamSelect from '../project/ProjectTeamSelect.svelte';
   import type { ProjectTeam } from '../../types/project';
   import Checkbox from '../forms/Checkbox.svelte';
+  import VoteTimerFields from './VoteTimerFields.svelte';
   import ImportModal from './ImportModal.svelte';
   import SelectWithSubtext from '../forms/SelectWithSubtext.svelte';
   import { validateUserIsAdmin } from '../../validationUtils';
@@ -62,6 +63,8 @@
   let defaultSettings = {
     battleName: '',
     autoFinishVoting: true,
+    voteTimeLimitSec: 0,
+    voteTimeAutoEnd: false,
     pointAverageRounding: AppConfig.DefaultPointAverageRounding || 'ceil',
     hideVoterIdentity: false,
     joinCode: '',
@@ -136,6 +139,8 @@
       pointValuesAllowed,
       plans,
       autoFinishVoting: pokerSettings.autoFinishVoting,
+      voteTimeLimitSec: pokerSettings.voteTimeLimitSec,
+      voteTimeAutoEnd: pokerSettings.voteTimeAutoEnd,
       pointAverageRounding: pokerSettings.pointAverageRounding,
       hideVoterIdentity: pokerSettings.hideVoterIdentity,
       joinCode: pokerSettings.joinCode,
@@ -508,6 +513,10 @@
       label={$LL.autoFinishVotingLabel()}
     />
   </div>
+
+  {#if pokerSettings.votingMode !== 'async'}
+    <VoteTimerFields bind:limitSec={pokerSettings.voteTimeLimitSec} bind:autoEnd={pokerSettings.voteTimeAutoEnd} />
+  {/if}
 
   <div class="mb-4">
     <Checkbox

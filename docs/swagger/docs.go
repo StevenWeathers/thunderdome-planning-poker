@@ -28731,6 +28731,14 @@ const docTemplate = `{
                         "type": "string"
                     }
                 },
+                "voteTimeAutoEnd": {
+                    "type": "boolean"
+                },
+                "voteTimeLimitSec": {
+                    "type": "integer",
+                    "maximum": 3600,
+                    "minimum": 0
+                },
                 "votingMode": {
                     "type": "string",
                     "enum": [
@@ -29742,6 +29750,14 @@ const docTemplate = `{
                         "floor",
                         "round"
                     ]
+                },
+                "voteTimeAutoEnd": {
+                    "type": "boolean"
+                },
+                "voteTimeLimitSec": {
+                    "type": "integer",
+                    "maximum": 3600,
+                    "minimum": 0
                 },
                 "votingMode": {
                     "type": "string",
@@ -32187,6 +32203,14 @@ const docTemplate = `{
                         "$ref": "#/definitions/thunderdome.PokerUser"
                     }
                 },
+                "voteTimeAutoEnd": {
+                    "description": "VoteTimeAutoEnd finishes voting when time runs out, otherwise the facilitator decides",
+                    "type": "boolean"
+                },
+                "voteTimeLimitSec": {
+                    "description": "VoteTimeLimitSec is 0 when voting isn't timed",
+                    "type": "integer"
+                },
                 "votingDeadline": {
                     "type": "string"
                 },
@@ -32236,6 +32260,14 @@ const docTemplate = `{
                 },
                 "updatedAt": {
                     "type": "string"
+                },
+                "voteTimeAutoEnd": {
+                    "description": "VoteTimeAutoEnd finishes voting when time runs out, otherwise the facilitator decides",
+                    "type": "boolean"
+                },
+                "voteTimeLimitSec": {
+                    "description": "VoteTimeLimitSec is 0 when voting isn't timed",
+                    "type": "integer"
                 },
                 "votingMode": {
                     "type": "string"
@@ -33060,6 +33092,10 @@ const docTemplate = `{
                 },
                 "voteStartTime": {
                     "type": "string"
+                },
+                "voteTimeExtensionSec": {
+                    "description": "VoteTimeExtensionSec is the time added to the vote timer since voting started",
+                    "type": "integer"
                 },
                 "votes": {
                     "type": "array",

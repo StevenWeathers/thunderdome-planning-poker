@@ -67,9 +67,15 @@ type battleRequestBody struct {
 	Facilitators         []string             `json:"battleLeaders"`
 	JoinCode             string               `json:"joinCode"`
 	FacilitatorCode      string               `json:"leaderCode"`
+	VoteTimeLimitSec     int                  `json:"voteTimeLimitSec" validate:"min=0,max=3600"`
+	VoteTimeAutoEnd      bool                 `json:"voteTimeAutoEnd"`
 	ProjectIds           []string             `json:"projectIds"`
 	// WorkItemIds are the project's work items to make stories from, only for a project's games
 	WorkItemIds []string `json:"workItemIds" validate:"max=100,dive,uuid"`
+}
+
+func (b battleRequestBody) voteTimer() thunderdome.PokerVoteTimer {
+	return thunderdome.PokerVoteTimer{VoteTimeLimitSec: b.VoteTimeLimitSec, VoteTimeAutoEnd: b.VoteTimeAutoEnd}
 }
 
 // handlePokerCreate handles creating a poker game
@@ -170,7 +176,7 @@ func (s *Service) handlePokerCreate() http.HandlerFunc {
 		// if battle created with team association
 		if teamID != "" {
 			if isTeamUserOrAnAdmin(r) {
-				newGame, err = s.PokerDataSvc.TeamCreateGame(ctx, teamID, userID, b.Name, b.EstimationScaleID, b.PointValuesAllowed, b.Stories, b.AutoFinishVoting, b.PointAverageRounding, b.JoinCode, b.FacilitatorCode, b.HideVoterIdentity, b.VotingMode)
+				newGame, err = s.PokerDataSvc.TeamCreateGame(ctx, teamID, userID, b.Name, b.EstimationScaleID, b.PointValuesAllowed, b.Stories, b.AutoFinishVoting, b.PointAverageRounding, b.JoinCode, b.FacilitatorCode, b.HideVoterIdentity, b.VotingMode, b.voteTimer())
 				if err != nil {
 					s.Logger.Ctx(ctx).Error("handlePokerCreate error", zap.Error(err),
 						zap.String("entity_user_id", userID), zap.String("team_id", teamID),
@@ -183,7 +189,7 @@ func (s *Service) handlePokerCreate() http.HandlerFunc {
 				return
 			}
 		} else {
-			newGame, err = s.PokerDataSvc.CreateGame(ctx, userID, b.Name, b.EstimationScaleID, b.PointValuesAllowed, b.Stories, b.AutoFinishVoting, b.PointAverageRounding, b.JoinCode, b.FacilitatorCode, b.HideVoterIdentity, b.VotingMode)
+			newGame, err = s.PokerDataSvc.CreateGame(ctx, userID, b.Name, b.EstimationScaleID, b.PointValuesAllowed, b.Stories, b.AutoFinishVoting, b.PointAverageRounding, b.JoinCode, b.FacilitatorCode, b.HideVoterIdentity, b.VotingMode, b.voteTimer())
 			if err != nil {
 				s.Logger.Ctx(ctx).Error("handlePokerCreate error", zap.Error(err),
 					zap.String("entity_user_id", userID), zap.String("poker_name", b.Name),

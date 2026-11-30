@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { flushSync } from 'svelte';
 import { render } from 'vitest-browser-svelte';
 
@@ -234,5 +234,115 @@ describe('Async poker game', () => {
     expect(find(container, 'plan-activate')).not.toBeNull();
     expect(find(container, 'async-controls')).toBeNull();
     expect(find(container, 'async-stories')).toBeNull();
+  });
+});
+
+describe('Poker vote timer', () => {
+  const start = new Date('2026-05-09T12:00:00.000Z');
+  const liveStory = (overrides = {}) =>
+    story('a', {}, { active: true, voteStartTime: start.toISOString(), ...overrides });
+  const timed = (overrides = {}) => ({
+    votingMode: 'sync',
+    asyncPhase: undefined,
+    votingLocked: false,
+    activePlanId: 'a',
+    voteTimeLimitSec: 120,
+    voteTimeAutoEnd: false,
+    plans: [liveStory()],
+    ...overrides,
+  });
+
+  const open = (userId: string, overrides = {}, notificationsEnabled = true) => {
+    user.create({ id: userId, name: userId, rank: 'REGISTERED', locale: 'en', notificationsEnabled } as any);
+    const notifications = { success: vi.fn(), danger: vi.fn(), warning: vi.fn(), info: vi.fn() };
+    const { container } = render(PokerGame, {
+      battleId: 'game-1',
+      notifications: notifications as any,
+      router: { route: vi.fn() },
+      xfetch: vi.fn() as any,
+    });
+    receive('init', game(timed(overrides)));
+
+    return { container, notifications };
+  };
+
+  const timerText = (container: Element) => find(container, 'vote-timer')?.textContent?.trim();
+  const advance = async (seconds: number) => {
+    await vi.advanceTimersByTimeAsync(seconds * 1000);
+    flushSync();
+  };
+  const timeouts = () => sent().filter(e => e.type === 'vote_time_ran_out');
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(start);
+    socket.send.mockClear();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('warns without ending voting when auto end is off', async () => {
+    const { notifications } = open('facilitator');
+
+    await advance(90);
+    expect(notifications.warning).toHaveBeenCalledWith('Time is almost up', 5000);
+
+    await advance(30);
+    expect(notifications.warning).toHaveBeenCalledWith("Time's up", 5000);
+    expect(timeouts()).toHaveLength(0);
+  });
+
+  it('has the facilitator end voting when time runs out with auto end on', async () => {
+    open('facilitator', { voteTimeAutoEnd: true });
+
+    await advance(120);
+
+    expect(timeouts()).toEqual([{ type: 'vote_time_ran_out', value: 'a' }]);
+  });
+
+  it('leaves ending voting to the facilitator', async () => {
+    const { container } = open('voter', { voteTimeAutoEnd: true });
+
+    await advance(120);
+
+    expect(timeouts()).toHaveLength(0);
+    expect(find(container, 'vote-timer-add-30')).toBeNull();
+  });
+
+  it('shows the timer running out to users who turned notifications off', async () => {
+    const { container, notifications } = open('voter', {}, false);
+
+    await advance(120);
+
+    expect(notifications.warning).not.toHaveBeenCalled();
+    expect(find(container, 'vote-timer')?.getAttribute('data-status')).toBe('ended');
+    expect(container.querySelector('[role="status"]')?.textContent).toContain("Time's up");
+  });
+
+  it('lets the facilitator add time and counts down to the new end', async () => {
+    const { container } = open('facilitator');
+    await advance(120);
+
+    click(container, '[data-testid="vote-timer-add-30"]');
+    expect(sent()).toContainEqual({
+      type: 'extend_vote_time',
+      value: JSON.stringify({ planId: 'a', seconds: 30 }),
+    });
+
+    receive('vote_time_extended', [liveStory({ voteTimeExtensionSec: 30 })]);
+    await advance(1);
+
+    expect(timerText(container)).toBe('00:29');
+  });
+
+  it('applies a changed time limit to the story being voted on', async () => {
+    const { container } = open('voter');
+
+    receive('battle_revised', { battleName: 'Game', pointValuesAllowed: ['1'], voteTimeLimitSec: 300 });
+    await advance(1);
+
+    expect(timerText(container)).toBe('04:59');
   });
 });

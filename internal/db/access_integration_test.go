@@ -104,7 +104,7 @@ func TestPokerAccess(t *testing.T) {
 	newGame := func(t *testing.T, autoFinish bool, joinCode string) (string, string) {
 		t.Helper()
 		g, err := games.CreateGame(ctx, ownerID, "integration", scaleID, []string{"1"}, nil, autoFinish, "ceil",
-			joinCode, "", false, "")
+			joinCode, "", false, "", thunderdome.PokerVoteTimer{})
 		require.NoError(t, err)
 		_, err = games.CreateStory(g.ID, "secret story", "story", "", "", "", "", 1)
 		require.NoError(t, err)
