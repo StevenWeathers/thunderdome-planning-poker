@@ -1244,6 +1244,14 @@ const en: BaseTranslation = {
   workItemQuickAdd: 'New child item title',
   workItemProgress: '{done:number} of {total:number} done',
   workItemAdd: 'Add',
+  workItemHistory: 'History',
+  workItemHistoryCreated: 'Created the item',
+  workItemHistoryDescription: 'Description updated',
+  workItemHistoryTo: 'to',
+  workItemHistoryAdded: 'added {values:string}',
+  workItemHistoryRemoved: 'removed {values:string}',
+  workItemHistoryMore: 'Show earlier changes',
+  workItemHistoryError: "Couldn't load the history.",
 };
 
 export default en;

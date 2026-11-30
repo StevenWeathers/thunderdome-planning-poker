@@ -1835,6 +1835,44 @@ definitions:
           $ref: '#/definitions/thunderdome.ItemComment'
         type: array
     type: object
+  thunderdome.ItemHistoryEntry:
+    properties:
+      createdAt:
+        type: string
+      field:
+        type: string
+      from:
+        description: From and To are empty when the field had no value, and for the
+          description, which is not kept
+        items:
+          $ref: '#/definitions/thunderdome.ItemHistoryValue'
+        type: array
+      id:
+        type: integer
+      to:
+        items:
+          $ref: '#/definitions/thunderdome.ItemHistoryValue'
+        type: array
+      user:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ItemAssignee'
+        description: User made the change, nil when their account is gone
+    type: object
+  thunderdome.ItemHistoryValue:
+    properties:
+      category:
+        description: Category is a status's
+        type: string
+      id:
+        type: string
+      isGlobal:
+        type: boolean
+      key:
+        description: Key and IsGlobal identify the global entries to translate
+        type: string
+      name:
+        type: string
+    type: object
   thunderdome.ItemLookup:
     properties:
       category:
@@ -12222,6 +12260,56 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Item Comment
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/history:
+    get:
+      description: get the changes made to a work item, newest first, one entry for
+        each field changed
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ItemHistoryEntry'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Item History
       tags:
       - workItem
   /projects/{projectId}/items/{itemId}/move:

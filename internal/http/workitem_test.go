@@ -25,6 +25,7 @@ type workItemStub struct {
 	filter  thunderdome.ItemFilter
 	limit   int
 	isAdmin bool
+	actorID string
 }
 
 func (s *workItemStub) GetProjectItemLookups(context.Context, string) (*thunderdome.ItemLookups, error) {
@@ -66,9 +67,17 @@ func (s *workItemStub) RankItem(context.Context, string, string, string, string)
 	return s.err
 }
 
-func (s *workItemStub) MoveItem(_ context.Context, _ string, _ string, statusID string, _ string, _ string) error {
-	s.input.StatusID = statusID
+func (s *workItemStub) MoveItem(_ context.Context, _ string, _ string, userID string, statusID string, _ string,
+	_ string,
+) error {
+	s.actorID, s.input.StatusID = userID, statusID
 	return s.err
+}
+
+func (s *workItemStub) ListItemHistory(_ context.Context, _ string, _ string, limit int, _ int,
+) ([]*thunderdome.ItemHistoryEntry, int, error) {
+	s.limit = limit
+	return []*thunderdome.ItemHistoryEntry{}, 0, s.err
 }
 
 func (s *workItemStub) ListItemLabels(context.Context, string) ([]string, error) {
@@ -149,7 +158,15 @@ func TestWorkItemHandlers(t *testing.T) {
 			check:  func(t *testing.T, s *workItemStub) { assert.True(t, s.isAdmin) }},
 		{name: "moves to a status", handler: (*Service).handleProjectItemMove,
 			body: `{"statusId":"` + scopeLookupID + `"}`, status: http.StatusOK,
-			check: func(t *testing.T, s *workItemStub) { assert.Equal(t, scopeLookupID, s.input.StatusID) }},
+			check: func(t *testing.T, s *workItemStub) {
+				assert.Equal(t, scopeLookupID, s.input.StatusID)
+				assert.Equal(t, ownerUserID, s.actorID)
+			}},
+		{name: "caps a page of history", handler: (*Service).handleGetProjectItemHistory, query: "limit=5000",
+			status: http.StatusOK,
+			check:  func(t *testing.T, s *workItemStub) { assert.Equal(t, itemHistoryMaxLimit, s.limit) }},
+		{name: "history of a missing item", handler: (*Service).handleGetProjectItemHistory,
+			err: thunderdome.ErrItemNotFound, status: http.StatusNotFound},
 		{name: "moves between items", handler: (*Service).handleProjectItemMove,
 			body: `{"beforeId":"` + scopeLookupID + `"}`, status: http.StatusOK},
 		{name: "a move needs somewhere to go", handler: (*Service).handleProjectItemMove, body: `{}`,
@@ -210,6 +227,7 @@ func TestWorkItemRoutes(t *testing.T) {
 		{http.MethodDelete, item},
 		{http.MethodPut, item + "/rank"},
 		{http.MethodPut, item + "/move"},
+		{http.MethodGet, item + "/history"},
 	}
 
 	for name, member := range map[string]bool{"member": true, "outsider": false} {

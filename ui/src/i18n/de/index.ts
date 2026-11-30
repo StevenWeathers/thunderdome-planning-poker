@@ -1255,6 +1255,14 @@ const de: Translation = {
   workItemQuickAdd: 'Titel eines neuen Unterelements',
   workItemProgress: '{done:number} von {total:number} erledigt',
   workItemAdd: 'Hinzufügen',
+  workItemHistory: 'Verlauf',
+  workItemHistoryCreated: 'Element erstellt',
+  workItemHistoryDescription: 'Beschreibung geändert',
+  workItemHistoryTo: 'zu',
+  workItemHistoryAdded: 'hinzugefügt: {values:string}',
+  workItemHistoryRemoved: 'entfernt: {values:string}',
+  workItemHistoryMore: 'Frühere Änderungen anzeigen',
+  workItemHistoryError: 'Der Verlauf konnte nicht geladen werden.',
 };
 
 export default de;

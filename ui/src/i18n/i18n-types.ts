@@ -4990,6 +4990,40 @@ type RootTranslation = {
 	 * A​d​d
 	 */
 	workItemAdd: string
+	/**
+	 * H​i​s​t​o​r​y
+	 */
+	workItemHistory: string
+	/**
+	 * C​r​e​a​t​e​d​ ​t​h​e​ ​i​t​e​m
+	 */
+	workItemHistoryCreated: string
+	/**
+	 * D​e​s​c​r​i​p​t​i​o​n​ ​u​p​d​a​t​e​d
+	 */
+	workItemHistoryDescription: string
+	/**
+	 * t​o
+	 */
+	workItemHistoryTo: string
+	/**
+	 * a​d​d​e​d​ ​{​v​a​l​u​e​s​}
+	 * @param {string} values
+	 */
+	workItemHistoryAdded: RequiredParams<'values'>
+	/**
+	 * r​e​m​o​v​e​d​ ​{​v​a​l​u​e​s​}
+	 * @param {string} values
+	 */
+	workItemHistoryRemoved: RequiredParams<'values'>
+	/**
+	 * S​h​o​w​ ​e​a​r​l​i​e​r​ ​c​h​a​n​g​e​s
+	 */
+	workItemHistoryMore: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​h​i​s​t​o​r​y​.
+	 */
+	workItemHistoryError: string
 }
 
 export type TranslationFunctions = {
@@ -9883,6 +9917,38 @@ export type TranslationFunctions = {
 	 * Add
 	 */
 	workItemAdd: () => LocalizedString
+	/**
+	 * History
+	 */
+	workItemHistory: () => LocalizedString
+	/**
+	 * Created the item
+	 */
+	workItemHistoryCreated: () => LocalizedString
+	/**
+	 * Description updated
+	 */
+	workItemHistoryDescription: () => LocalizedString
+	/**
+	 * to
+	 */
+	workItemHistoryTo: () => LocalizedString
+	/**
+	 * added {values}
+	 */
+	workItemHistoryAdded: (arg: { values: string }) => LocalizedString
+	/**
+	 * removed {values}
+	 */
+	workItemHistoryRemoved: (arg: { values: string }) => LocalizedString
+	/**
+	 * Show earlier changes
+	 */
+	workItemHistoryMore: () => LocalizedString
+	/**
+	 * Couldn't load the history.
+	 */
+	workItemHistoryError: () => LocalizedString
 }
 
 export type Formatters = {}

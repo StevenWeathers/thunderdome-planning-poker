@@ -46,6 +46,43 @@ export type ItemComment = {
   replies: ItemComment[];
 };
 
+export type ItemHistoryField =
+  | 'created'
+  | 'title'
+  | 'description'
+  | 'type'
+  | 'status'
+  | 'priority'
+  | 'parent'
+  | 'storyPoints'
+  | 'startDate'
+  | 'endDate'
+  | 'assignees'
+  | 'reporter'
+  | 'labels'
+  | 'externalReferenceId'
+  | 'externalReferenceLink';
+
+/** one value a field had; text fields and labels only have a name */
+export type ItemHistoryValue = {
+  id?: string;
+  /** empty for people whose accounts are gone */
+  name?: string;
+  key?: string;
+  isGlobal?: boolean;
+  category?: ItemCategory;
+};
+
+/** a change to one field, fields changed together share their user and time */
+export type ItemHistoryEntry = {
+  id: number;
+  field: ItemHistoryField;
+  from: ItemHistoryValue[];
+  to: ItemHistoryValue[];
+  user: ItemAssignee | null;
+  createdAt: string;
+};
+
 export type WorkItem = {
   id: string;
   projectId: string;

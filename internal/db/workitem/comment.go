@@ -64,7 +64,7 @@ func ensureItem(ctx context.Context, q querier, projectID string, itemID string)
 		return thunderdome.ErrItemNotFound
 	}
 	if err != nil {
-		return fmt.Errorf("find commented item error: %w", err)
+		return fmt.Errorf("find item error: %w", err)
 	}
 
 	return nil

@@ -7,8 +7,12 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// itemPageMaxLimit is the most work items one request returns
-const itemPageMaxLimit = 1000
+const (
+	// itemPageMaxLimit is the most work items one request returns
+	itemPageMaxLimit = 1000
+	// itemHistoryMaxLimit is the most history entries one request returns
+	itemHistoryMaxLimit = 100
+)
 
 type itemRequestBody struct {
 	ParentID    string `json:"parentId" validate:"omitempty,uuid"`
@@ -397,13 +401,50 @@ func (s *Service) handleProjectItemMove() http.HandlerFunc {
 			return
 		}
 
-		err := s.WorkItemDataSvc.MoveItem(r.Context(), ids[0], ids[1], body.StatusID, body.AfterID, body.BeforeID)
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+
+		err := s.WorkItemDataSvc.MoveItem(r.Context(), ids[0], ids[1], userID, body.StatusID, body.AfterID,
+			body.BeforeID)
 		if err != nil {
 			s.workItemFailure(w, r, "move item", err)
 			return
 		}
 
 		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleGetProjectItemHistory gets the changes made to a work item
+//
+//	@Summary		Get Project Item History
+//	@Description	get the changes made to a work item, newest first, one entry for each field changed
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			itemId		path		string	true	"the item ID"
+//	@Param			limit		query		int		false	"Max number of results to return, at most 100"
+//	@Param			offset		query		int		false	"Starting point to return rows from"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.ItemHistoryEntry}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId}/history [get]
+func (s *Service) handleGetProjectItemHistory() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "itemId")
+		if !ok {
+			return
+		}
+		limit, offset := getLimitOffsetFromRequest(r)
+		limit = min(limit, itemHistoryMaxLimit)
+
+		entries, count, err := s.WorkItemDataSvc.ListItemHistory(r.Context(), ids[0], ids[1], limit, offset)
+		if err != nil {
+			s.workItemFailure(w, r, "list item history", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, entries, &pagination{Count: count, Offset: offset, Limit: limit})
 	}
 }
 

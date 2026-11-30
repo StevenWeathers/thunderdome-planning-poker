@@ -1250,6 +1250,14 @@ const it: Translation = {
   workItemQuickAdd: 'Titolo del nuovo elemento figlio',
   workItemProgress: '{done:number} di {total:number} completati',
   workItemAdd: 'Aggiungi',
+  workItemHistory: 'Cronologia',
+  workItemHistoryCreated: 'Ha creato l’elemento',
+  workItemHistoryDescription: 'Descrizione aggiornata',
+  workItemHistoryTo: 'a',
+  workItemHistoryAdded: 'aggiunto: {values:string}',
+  workItemHistoryRemoved: 'rimosso: {values:string}',
+  workItemHistoryMore: 'Mostra modifiche precedenti',
+  workItemHistoryError: 'Impossibile caricare la cronologia.',
 };
 
 export default it;

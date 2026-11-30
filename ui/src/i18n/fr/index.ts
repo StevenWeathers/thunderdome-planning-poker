@@ -1255,6 +1255,14 @@ const fr: Translation = {
   workItemQuickAdd: 'Titre du nouvel élément enfant',
   workItemProgress: '{done:number} sur {total:number} terminés',
   workItemAdd: 'Ajouter',
+  workItemHistory: 'Historique',
+  workItemHistoryCreated: 'A créé l’élément',
+  workItemHistoryDescription: 'Description modifiée',
+  workItemHistoryTo: 'à',
+  workItemHistoryAdded: 'ajouté : {values:string}',
+  workItemHistoryRemoved: 'retiré : {values:string}',
+  workItemHistoryMore: 'Afficher les modifications précédentes',
+  workItemHistoryError: 'Impossible de charger l’historique.',
 };
 
 export default fr;

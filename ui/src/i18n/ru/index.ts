@@ -1246,6 +1246,14 @@ const ru: Translation = {
   workItemQuickAdd: 'Название нового дочернего элемента',
   workItemProgress: 'Готово {done:number} из {total:number}',
   workItemAdd: 'Добавить',
+  workItemHistory: 'История',
+  workItemHistoryCreated: 'Элемент создан',
+  workItemHistoryDescription: 'Описание изменено',
+  workItemHistoryTo: 'на',
+  workItemHistoryAdded: 'добавлено: {values:string}',
+  workItemHistoryRemoved: 'удалено: {values:string}',
+  workItemHistoryMore: 'Показать более ранние изменения',
+  workItemHistoryError: 'Не удалось загрузить историю.',
 };
 
 export default ru;

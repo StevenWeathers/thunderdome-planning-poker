@@ -465,6 +465,17 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   people with access to the project can see. Images wider than 4K are scaled down, and uploads can be turned off with
   the `feature.project_image_uploads` setting.
 
+### History
+
+Open **History** on a work item's page to see who changed what and when, newest first.
+
+- It records creation and changes to the title, type, status, priority, parent, assignees, reporter, labels, story
+  points, dates and external reference. Moving an item on the board records its new status.
+- A change to the description is noted, but earlier versions are not kept.
+- Reordering is not recorded, and comments are not repeated there.
+- Items created before history was added only show who created them and when.
+- Deleting an item deletes its history.
+
 ### Comments
 
 Comment on a work item from its page. Everyone who can open the project can comment and reply.

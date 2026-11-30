@@ -10,6 +10,7 @@
   import ItemLabels from '../../components/workitem/ItemLabels.svelte';
   import ItemForm from '../../components/workitem/ItemForm.svelte';
   import ItemComments from '../../components/workitem/ItemComments.svelte';
+  import ItemHistory from '../../components/workitem/ItemHistory.svelte';
   import RichText from '../../components/workitem/RichText.svelte';
   import { emptyLookups, loadProjectItemContext, needsSubscription } from '../../components/workitem/projectItems';
   import { user } from '../../stores';
@@ -262,6 +263,10 @@
           {xfetch}
           {notifications}
         />
+      {/key}
+
+      {#key item.id}
+        <ItemHistory {xfetch} {notifications} {projectPrefix} itemId={item.id} version={item.updatedAt} />
       {/key}
 
       <!-- another item starts over, with its own comments and nothing half typed -->

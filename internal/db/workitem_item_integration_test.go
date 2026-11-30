@@ -199,30 +199,30 @@ func TestWorkItems(t *testing.T) {
 			return item.StatusID
 		}
 
-		require.NoError(t, items.MoveItem(ctx, f.teamProject, b.ID, statusID("done"), "", a.ID))
+		require.NoError(t, items.MoveItem(ctx, f.teamProject, b.ID, author, statusID("done"), "", a.ID))
 		assert.Equal(t, []string{"b", "a"}, order(f.teamProject))
 		assert.Equal(t, statusID("done"), statusOf(b.ID))
 
-		require.NoError(t, items.MoveItem(ctx, f.teamProject, b.ID, statusID("in-progress"), "", ""))
+		require.NoError(t, items.MoveItem(ctx, f.teamProject, b.ID, author, statusID("in-progress"), "", ""))
 		assert.Equal(t, []string{"b", "a"}, order(f.teamProject), "a status alone keeps the place")
-		require.NoError(t, items.MoveItem(ctx, f.teamProject, b.ID, "", a.ID, ""))
+		require.NoError(t, items.MoveItem(ctx, f.teamProject, b.ID, author, "", a.ID, ""))
 		assert.Equal(t, []string{"a", "b"}, order(f.teamProject))
 		assert.Equal(t, statusID("in-progress"), statusOf(b.ID), "a place alone keeps the status")
 
 		// a move that fails changes nothing
 		solo := create(f.soloProject, input("solo", "task"))
-		assert.ErrorIs(t, items.MoveItem(ctx, f.teamProject, a.ID, statusID("done"), solo.ID, ""),
+		assert.ErrorIs(t, items.MoveItem(ctx, f.teamProject, a.ID, author, statusID("done"), solo.ID, ""),
 			thunderdome.ErrItemRankInvalid)
 		assert.Equal(t, statusID("not-started"), statusOf(a.ID))
 
-		assert.ErrorIs(t, items.MoveItem(ctx, f.soloProject, a.ID, statusID("done"), "", ""),
+		assert.ErrorIs(t, items.MoveItem(ctx, f.soloProject, a.ID, author, statusID("done"), "", ""),
 			thunderdome.ErrItemNotFound)
-		assert.ErrorIs(t, items.MoveItem(ctx, f.teamProject, a.ID, "", "", ""), thunderdome.ErrItemRankInvalid)
+		assert.ErrorIs(t, items.MoveItem(ctx, f.teamProject, a.ID, author, "", "", ""), thunderdome.ErrItemRankInvalid)
 
 		team := thunderdome.ItemScope{TeamID: f.team}
 		blocked := statusID("blocked")
 		require.NoError(t, items.SetItemLookupHidden(ctx, team, thunderdome.ItemLookupStatus, blocked, true))
-		assert.ErrorIs(t, items.MoveItem(ctx, f.teamProject, a.ID, blocked, "", ""),
+		assert.ErrorIs(t, items.MoveItem(ctx, f.teamProject, a.ID, author, blocked, "", ""),
 			thunderdome.ErrItemStatusUnavailable)
 		require.NoError(t, items.SetItemLookupHidden(ctx, team, thunderdome.ItemLookupStatus, blocked, false))
 		clear()

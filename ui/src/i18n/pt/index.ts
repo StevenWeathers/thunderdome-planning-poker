@@ -1250,6 +1250,14 @@ const pt: Translation = {
   workItemQuickAdd: 'Título do novo item filho',
   workItemProgress: '{done:number} de {total:number} concluídos',
   workItemAdd: 'Adicionar',
+  workItemHistory: 'Histórico',
+  workItemHistoryCreated: 'Criou o item',
+  workItemHistoryDescription: 'Descrição atualizada',
+  workItemHistoryTo: 'para',
+  workItemHistoryAdded: 'adicionado: {values:string}',
+  workItemHistoryRemoved: 'removido: {values:string}',
+  workItemHistoryMore: 'Mostrar alterações anteriores',
+  workItemHistoryError: 'Não foi possível carregar o histórico.',
 };
 
 export default pt;

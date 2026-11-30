@@ -1240,6 +1240,14 @@ const fa: Translation = {
   workItemQuickAdd: 'عنوان مورد فرزند جدید',
   workItemProgress: '{done:number} از {total:number} انجام شده',
   workItemAdd: 'افزودن',
+  workItemHistory: 'تاریخچه',
+  workItemHistoryCreated: 'مورد را ایجاد کرد',
+  workItemHistoryDescription: 'توضیحات به‌روز شد',
+  workItemHistoryTo: 'به',
+  workItemHistoryAdded: 'افزوده شد: {values:string}',
+  workItemHistoryRemoved: 'حذف شد: {values:string}',
+  workItemHistoryMore: 'نمایش تغییرات قبلی',
+  workItemHistoryError: 'بارگیری تاریخچه ممکن نشد.',
 };
 
 export default fa;
