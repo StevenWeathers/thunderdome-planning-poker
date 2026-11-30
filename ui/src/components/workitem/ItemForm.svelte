@@ -17,6 +17,8 @@
   interface Props {
     /** the item being edited, null to create one */
     item?: WorkItem | null;
+    /** the status a new item starts with, the first one offered when empty */
+    initialStatusId?: string;
     lookups: ItemLookups;
     users: ItemAssignee[];
     projectPrefix: string;
@@ -26,7 +28,7 @@
     notifications: NotificationService;
   }
 
-  let { item = null, lookups, users, projectPrefix, toggleClose, handleSaved, xfetch, notifications }: Props = $props();
+  let { item = null, initialStatusId = '', lookups, users, projectPrefix, toggleClose, handleSaved, xfetch, notifications }: Props = $props();
 
   const initial = untrack(() => item);
   const editorModule = import('../forms/RichTextEditor.svelte');
@@ -42,7 +44,7 @@
   const standard = types.filter(entry => entry.hierarchyLevel === 1);
   const defaultType = standard.find(entry => entry.isGlobal && entry.key === 'story') ?? standard[0] ?? types[0];
   let typeId = $state(initial?.typeId ?? defaultType?.id ?? '');
-  let statusId = $state(initial?.statusId ?? statuses[0]?.id ?? '');
+  let statusId = $state(initial?.statusId ?? (untrack(() => initialStatusId) || (statuses[0]?.id ?? '')));
   let priorityId = $state(initial?.priorityId ?? '');
   let parentId = $state(initial?.parentId ?? '');
   let storyPoints = $state(initial?.storyPoints ?? '');

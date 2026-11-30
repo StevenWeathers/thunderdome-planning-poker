@@ -50,6 +50,9 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Who can open a Project](#who-can-open-a-project)
   - [Members and Invites](#members-and-invites)
   - [Teams and Sessions](#teams-and-sessions)
+  - [Work Items](#work-items)
+  - [Board](#board)
+  - [Item Types, Statuses and Priorities](#item-types-statuses-and-priorities)
 - [Languages](#languages)
 - [Contributions](#contributions)
 
@@ -441,6 +444,37 @@ On the **Users** page of an organization or department project, project admins c
 From the project page you can create games, retrospectives and storyboards, or use **Add existing** to add ones you
 facilitate. A session created in a team project belongs to that team. In other projects you can optionally pick one of
 the project's teams you belong to.
+
+### Work Items
+
+A project's **Work items** page lists its work in priority order. Everyone who can open the project can create, edit,
+assign and reorder items. Deleting one is limited to project admins and the person who created it.
+
+- Each item has a key made from the project key and a number, such as `APP-12`. Numbers are never reused.
+- Epics contain stories, bugs, tasks, spikes and custom types, which in turn contain sub-tasks. A parent is optional.
+- Drag items to reorder them. Reordering is off while the list is filtered.
+- Descriptions support formatting, colors, tables, links and images. Paste, drag in or choose an image, which only
+  people with access to the project can see. Images wider than 4K are scaled down, and uploads can be turned off with
+  the `feature.project_image_uploads` setting.
+
+### Board
+
+A project's **Board** shows its work items in three columns: **To do**, **In progress** and **Done**. Each status
+belongs to one of them, and every card shows its exact status.
+
+- Drag a card within a column to reorder it. The order is the same as on the **Work items** page.
+- Drag a card to another column to give it that column's first status, or pick any status on the card.
+- Choose **Create work item**, or the **+** on a column to start the new item there. It goes to the end of the order.
+- Filter by type or assignee. The board shows up to 1000 items.
+
+### Item Types, Statuses and Priorities
+
+Admins can add their own types, statuses and priorities on the organization, department or team page, and hide ones
+they don't use.
+
+- A project offers the defaults plus those of its owner and the owner's parents. Hiding applies to everything below.
+- Hidden entries aren't offered for new use, items already using one keep it.
+- A custom entry can't be deleted while an item uses it.
 
 ## Languages
 

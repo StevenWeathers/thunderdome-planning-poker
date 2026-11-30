@@ -1206,6 +1206,11 @@ const fa: Translation = {
   workItemImageError: 'تصویر بارگذاری نشد.',
   workItemTooLarge: 'مورد برای ذخیره بیش از حد بزرگ است. توضیح را کوتاه کنید.',
   workItemImageDimensions: 'تصویر پیکسل‌های زیادی دارد. آن را کوچک کنید.',
+  workItemBoard: 'تخته',
+  workItemBoardNoStatus: 'هیچ وضعیتی در اینجا ارائه نمی‌شود.',
+  workItemBoardStatusOf: 'وضعیت {key:string}',
+  workItemBoardTruncated: '{count:number} مورد کاری اول نمایش داده می‌شود. برای دیدن بقیه فیلتر کنید.',
+  workItemCreateIn: 'ایجاد مورد کاری در {column:string}',
 };
 
 export default fa;

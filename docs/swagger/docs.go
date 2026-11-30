@@ -14042,6 +14042,74 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/items/{itemId}/move": {
+            "put": {
+                "description": "changes a work item's status and place in the project's order in one step, as on a board",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Move Project Item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the new status and neighbors",
+                        "name": "move",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.itemMoveRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/items/{itemId}/rank": {
             "put": {
                 "description": "moves a work item directly after or before another",
@@ -26317,6 +26385,23 @@ const docTemplate = `{
                     "type": "integer",
                     "maximum": 100000,
                     "minimum": 0
+                }
+            }
+        },
+        "http.itemMoveRequestBody": {
+            "type": "object",
+            "properties": {
+                "afterId": {
+                    "description": "AfterID is the item to place this one directly after",
+                    "type": "string"
+                },
+                "beforeId": {
+                    "description": "BeforeID is the item to place this one before, used when there is no AfterID",
+                    "type": "string"
+                },
+                "statusId": {
+                    "description": "StatusID is the status to give the item, empty to keep its own",
+                    "type": "string"
                 }
             }
         },

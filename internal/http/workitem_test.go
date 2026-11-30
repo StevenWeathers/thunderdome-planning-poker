@@ -66,6 +66,11 @@ func (s *workItemStub) RankItem(context.Context, string, string, string, string)
 	return s.err
 }
 
+func (s *workItemStub) MoveItem(_ context.Context, _ string, _ string, statusID string, _ string, _ string) error {
+	s.input.StatusID = statusID
+	return s.err
+}
+
 func TestWorkItemHandlers(t *testing.T) {
 	validate = validator.New()
 
@@ -111,6 +116,16 @@ func TestWorkItemHandlers(t *testing.T) {
 		{name: "project admin deletes any", handler: (*Service).handleProjectItemDelete, role: "ADMIN",
 			status: http.StatusOK,
 			check:  func(t *testing.T, s *workItemStub) { assert.True(t, s.isAdmin) }},
+		{name: "moves to a status", handler: (*Service).handleProjectItemMove,
+			body: `{"statusId":"` + scopeLookupID + `"}`, status: http.StatusOK,
+			check: func(t *testing.T, s *workItemStub) { assert.Equal(t, scopeLookupID, s.input.StatusID) }},
+		{name: "moves between items", handler: (*Service).handleProjectItemMove,
+			body: `{"beforeId":"` + scopeLookupID + `"}`, status: http.StatusOK},
+		{name: "a move needs somewhere to go", handler: (*Service).handleProjectItemMove, body: `{}`,
+			status: http.StatusBadRequest},
+		{name: "status not offered", handler: (*Service).handleProjectItemMove,
+			body: `{"statusId":"` + scopeLookupID + `"}`, err: thunderdome.ErrItemStatusUnavailable,
+			status: http.StatusBadRequest},
 		{name: "rank needs a neighbor", handler: (*Service).handleProjectItemRank, body: `{}`,
 			status: http.StatusBadRequest},
 		{name: "ranks before an item", handler: (*Service).handleProjectItemRank,
@@ -161,6 +176,7 @@ func TestWorkItemRoutes(t *testing.T) {
 		{http.MethodPut, item},
 		{http.MethodDelete, item},
 		{http.MethodPut, item + "/rank"},
+		{http.MethodPut, item + "/move"},
 	}
 
 	for name, member := range map[string]bool{"member": true, "outsider": false} {

@@ -56,6 +56,34 @@ export class ProjectItemsPage {
     await this.row(title).getByRole("link", { name: title }).click();
   }
 
+  async gotoBoard(projectId: string) {
+    await this.page.goto(`/projects/${projectId}/board`);
+  }
+
+  column(category: "todo" | "in_progress" | "done") {
+    return this.page.getByTestId(`board-column-${category}`);
+  }
+
+  cards(category: "todo" | "in_progress" | "done") {
+    return this.column(category).getByTestId("board-card");
+  }
+
+  // drag with the mouse in steps, as the board follows the pointer to find the drop point
+  async dragCard(title: string, target: Locator) {
+    const card = this.page.getByTestId("board-card").filter({ hasText: title });
+    const from = (await card.boundingBox())!;
+    const to = (await target.boundingBox())!;
+    await this.page.mouse.move(from.x + 8, from.y + from.height / 2);
+    await this.page.mouse.down();
+    await this.page.mouse.move(from.x + 18, from.y + from.height / 2, { steps: 5 });
+    await this.page.mouse.move(to.x + to.width / 2, to.y + 12, { steps: 25 });
+    // the drop target settles after the cards have moved out of the way
+    await this.page.waitForTimeout(400);
+    const saved = this.page.waitForResponse((response) => response.url().endsWith("/move"));
+    await this.page.mouse.up();
+    await saved;
+  }
+
   async createStatus(name: string) {
     await this.settings.getByTestId("item-statuses-create").click();
     await this.dialog.getByLabel("Name").fill(name);

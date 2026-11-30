@@ -413,6 +413,9 @@
     router.on(`${appRoutes.projects}/:projectId`, params => {
       showPage(() => import('./pages/project/Project.svelte'), params, 'project');
     });
+    router.on(`${appRoutes.projects}/:projectId/board`, params => {
+      showPage(() => import('./pages/project/ProjectBoard.svelte'), params, 'project-board');
+    });
     router.on(`${appRoutes.projects}/:projectId/items`, params => {
       showPage(() => import('./pages/project/ProjectItems.svelte'), params, 'project-items');
     });

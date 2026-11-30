@@ -1221,6 +1221,11 @@ const de: Translation = {
   workItemImageError: 'Das Bild konnte nicht hochgeladen werden.',
   workItemTooLarge: 'Das Element ist zu groß zum Speichern. Kürze die Beschreibung.',
   workItemImageDimensions: 'Das Bild hat zu viele Pixel. Verkleinere es.',
+  workItemBoard: 'Board',
+  workItemBoardNoStatus: 'Hier wird kein Status angeboten.',
+  workItemBoardStatusOf: 'Status von {key:string}',
+  workItemBoardTruncated: 'Es werden die ersten {count:number} Elemente angezeigt. Filtere, um andere zu sehen.',
+  workItemCreateIn: 'Element in {column:string} erstellen',
 };
 
 export default de;
