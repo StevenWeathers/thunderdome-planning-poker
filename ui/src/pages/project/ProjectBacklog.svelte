@@ -11,13 +11,15 @@
   import SprintForm from '../../components/sprint/SprintForm.svelte';
   import StartSprint from '../../components/sprint/StartSprint.svelte';
   import CompleteSprint, { type SprintUnfinished } from '../../components/sprint/CompleteSprint.svelte';
+  import CreateGameFromItems from '../../components/workitem/CreateGameFromItems.svelte';
+  import { itemsToEstimate } from '../../components/workitem/gameItems';
   import { childrenToMove } from '../../components/workitem/childrenToMove';
   import { formatReleaseDate } from '../../components/release/releases';
   import { emptyLookups, loadProjectItemContext, needsSubscription } from '../../components/workitem/projectItems';
   import { apiErrorCode } from '../../components/workitem/itemLookups';
   import { user } from '../../stores';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
-  import { appRoutes } from '../../config';
+  import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -54,6 +56,8 @@
   let starting = $state<Sprint | null>(null);
   let completing = $state<Sprint | null>(null);
   let deleting = $state<Sprint | null>(null);
+  // the sprint or backlog a Poker Planning game is being made from
+  let estimating = $state<{ items: WorkItem[]; name: string } | null>(null);
   // the items under a moved one that could follow it
   let offer = $state<{ itemIds: string[]; sprintId: string; name: string } | null>(null);
 
@@ -196,6 +200,10 @@
     change(`/sprints/${sprint.id}`, 'DELETE', undefined, $LL.sprintDeleted(), $LL.sprintSaveError());
   }
 
+  function estimate(section: string, name: string) {
+    estimating = { items: lists[section]?.items ?? [], name };
+  }
+
   function handleSaved() {
     showCreate = false;
     editing = null;
@@ -277,6 +285,11 @@
                   {$LL.sprintStart()}
                 </SolidButton>
               {/if}
+              {#if AppConfig.FeaturePoker && lists[sprint.id]?.items.length}
+                <HollowButton color="blue" onClick={() => estimate(sprint.id, sprint.name)} testid="sprint-game">
+                  {$LL.gameFromItemsCreate()}
+                </HollowButton>
+              {/if}
               <HollowButton onClick={() => (editing = sprint)} testid="sprint-edit">{$LL.edit()}</HollowButton>
               {#if isAdmin}
                 <HollowButton color="red" onClick={() => (deleting = sprint)} testid="sprint-delete">
@@ -307,10 +320,21 @@
         aria-labelledby="backlog-heading"
         data-testid="backlog"
       >
-        <h2 id="backlog-heading" class="mb-2 {headingClass}">
-          {$LL.backlog()}
-          <span class="text-gray-500 dark:text-gray-400">{lists['']?.count ?? 0}</span>
-        </h2>
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-3">
+          <h2 id="backlog-heading" class={headingClass}>
+            {$LL.backlog()}
+            <span class="text-gray-500 dark:text-gray-400">{lists['']?.count ?? 0}</span>
+          </h2>
+          {#if AppConfig.FeaturePoker && lists['']?.items.length}
+            <HollowButton
+              color="blue"
+              onClick={() => estimate('', `${projectName} ${$LL.backlog()}`)}
+              testid="backlog-game"
+            >
+              {$LL.gameFromItemsCreate()}
+            </HollowButton>
+          {/if}
+        </div>
         {#if lists[''] && lists[''].count > lists[''].items.length}
           <p class="mb-2 text-amber-700 dark:text-amber-300" role="status">
             {$LL.backlogTruncated({ count: lists[''].items.length })}
@@ -361,6 +385,18 @@
       {/if}
     {/if}
 
+    {#if estimating}
+      <CreateGameFromItems
+        items={estimating.items}
+        initial={itemsToEstimate(estimating.items)}
+        gameName={estimating.name}
+        {projectId}
+        toggleClose={() => (estimating = null)}
+        {router}
+        {xfetch}
+        {notifications}
+      />
+    {/if}
     {#if showCreate || editing}
       <SprintForm
         sprint={editing}

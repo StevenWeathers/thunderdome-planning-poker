@@ -88,6 +88,9 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		AppDomain:          a.Config.AppDomain,
 		WebsocketSubdomain: a.Config.WebsocketConfig.WebsocketSubdomain,
 	}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc, a.PokerDataSvc)
+	if a.Config.FeatureProject {
+		pokerSvc.EnableWorkItems(a.WorkItemDataSvc, a.Config.SubscriptionsEnabled, a.workItemURL)
+	}
 	retroSvc := retro.New(retro.Config{
 		WriteWaitSec:         a.Config.WebsocketConfig.WriteWaitSec,
 		PongWaitSec:          a.Config.WebsocketConfig.PongWaitSec,
@@ -902,21 +905,30 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	return a
 }
 
-func (s *Service) registerOauthProviderEndpoints(router *http.ServeMux, prefix string, providers []thunderdome.AuthProviderConfig) {
-	ctx := context.Background()
-	var redirectBaseURL string
+// baseURL is the address people reach the app at, without a trailing slash
+func (s *Service) baseURL() string {
 	var port string
-
-	// redirect with port for localhost
+	// with port for localhost
 	if s.Config.AppDomain == "localhost" {
 		port = fmt.Sprintf(":%s", s.Config.Port)
 	}
 
+	protocol := "http"
 	if s.Config.SecureProtocol {
-		redirectBaseURL = fmt.Sprintf("https://%s%s%s", s.Config.AppDomain, port, s.Config.PathPrefix)
-	} else {
-		redirectBaseURL = fmt.Sprintf("http://%s%s%s", s.Config.AppDomain, port, s.Config.PathPrefix)
+		protocol = "https"
 	}
+
+	return fmt.Sprintf("%s://%s%s%s", protocol, s.Config.AppDomain, port, s.Config.PathPrefix)
+}
+
+// workItemURL is the address of a work item's page
+func (s *Service) workItemURL(projectID string, itemID string) string {
+	return fmt.Sprintf("%s/projects/%s/items/%s", s.baseURL(), projectID, itemID)
+}
+
+func (s *Service) registerOauthProviderEndpoints(router *http.ServeMux, prefix string, providers []thunderdome.AuthProviderConfig) {
+	ctx := context.Background()
+	redirectBaseURL := s.baseURL()
 
 	for _, c := range providers {
 		providerNameUrlPath := strings.ToLower(c.ProviderName)

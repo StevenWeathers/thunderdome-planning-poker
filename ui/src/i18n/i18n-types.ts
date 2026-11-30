@@ -5840,6 +5840,54 @@ type RootTranslation = {
 	 * @param {string} date
 	 */
 	itemDue: RequiredParams<'date'>
+	/**
+	 * {​c​o​u​n​t​}​ ​s​e​l​e​c​t​e​d
+	 * @param {number} count
+	 */
+	workItemsSelected: RequiredParams<'count'>
+	/**
+	 * S​e​l​e​c​t​ ​a​l​l
+	 */
+	workItemsSelectAll: string
+	/**
+	 * C​l​e​a​r​ ​s​e​l​e​c​t​i​o​n
+	 */
+	workItemsSelectNone: string
+	/**
+	 * S​e​l​e​c​t​ ​{​k​e​y​}
+	 * @param {string} key
+	 */
+	workItemSelect: RequiredParams<'key'>
+	/**
+	 * C​r​e​a​t​e​ ​P​o​k​e​r​ ​P​l​a​n​n​i​n​g​ ​g​a​m​e
+	 */
+	gameFromItemsCreate: string
+	/**
+	 * E​v​e​r​y​o​n​e​ ​w​h​o​ ​j​o​i​n​s​ ​t​h​e​ ​g​a​m​e​ ​c​a​n​ ​r​e​a​d​ ​t​h​e​ ​t​i​t​l​e​s​ ​a​n​d​ ​d​e​s​c​r​i​p​t​i​o​n​s​.​ ​F​i​n​a​l​ ​s​t​o​r​y​ ​p​o​i​n​t​s​ ​a​r​e​ ​s​a​v​e​d​ ​b​a​c​k​ ​t​o​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​s​.
+	 */
+	gameItemsNotice: string
+	/**
+	 * C​h​o​o​s​e​ ​a​t​ ​l​e​a​s​t​ ​o​n​e​ ​w​o​r​k​ ​i​t​e​m​.
+	 */
+	gameItemsRequired: string
+	/**
+	 * U​p​ ​t​o​ ​{​c​o​u​n​t​}​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​t​ ​a​ ​t​i​m​e​.
+	 * @param {number} count
+	 */
+	gameItemsLimit: RequiredParams<'count'>
+	/**
+	 * I​m​p​o​r​t​ ​f​r​o​m​ ​W​o​r​k​ ​I​t​e​m​s
+	 */
+	importFromWorkItems: string
+	/**
+	 * I​m​p​o​r​t​ ​{​c​o​u​n​t​}​ ​s​e​l​e​c​t​e​d
+	 * @param {number} count
+	 */
+	importSelectedWorkItems: RequiredParams<'count'>
+	/**
+	 * S​e​l​e​c​t​ ​a​ ​p​r​o​j​e​c​t
+	 */
+	selectProject: string
 }
 
 export type TranslationFunctions = {
@@ -11537,6 +11585,50 @@ export type TranslationFunctions = {
 	 * Due {date}
 	 */
 	itemDue: (arg: { date: string }) => LocalizedString
+	/**
+	 * {count} selected
+	 */
+	workItemsSelected: (arg: { count: number }) => LocalizedString
+	/**
+	 * Select all
+	 */
+	workItemsSelectAll: () => LocalizedString
+	/**
+	 * Clear selection
+	 */
+	workItemsSelectNone: () => LocalizedString
+	/**
+	 * Select {key}
+	 */
+	workItemSelect: (arg: { key: string }) => LocalizedString
+	/**
+	 * Create Poker Planning game
+	 */
+	gameFromItemsCreate: () => LocalizedString
+	/**
+	 * Everyone who joins the game can read the titles and descriptions. Final story points are saved back to the work items.
+	 */
+	gameItemsNotice: () => LocalizedString
+	/**
+	 * Choose at least one work item.
+	 */
+	gameItemsRequired: () => LocalizedString
+	/**
+	 * Up to {count} work items at a time.
+	 */
+	gameItemsLimit: (arg: { count: number }) => LocalizedString
+	/**
+	 * Import from Work Items
+	 */
+	importFromWorkItems: () => LocalizedString
+	/**
+	 * Import {count} selected
+	 */
+	importSelectedWorkItems: (arg: { count: number }) => LocalizedString
+	/**
+	 * Select a project
+	 */
+	selectProject: () => LocalizedString
 }
 
 export type Formatters = {}

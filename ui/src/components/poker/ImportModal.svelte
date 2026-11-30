@@ -8,6 +8,8 @@
   import { AppConfig } from '../../config';
   import { user } from '../../stores';
   import StoryFromStoryboardImport from './StoryFromStoryboardImport.svelte';
+  import ImportFromWorkItems from './ImportFromWorkItems.svelte';
+  import { validateUserIsRegistered } from '../../validationUtils';
   import FeatureSubscribeBanner from '../global/FeatureSubscribeBanner.svelte';
   import { DownloadCloud, FileText, FilePlus, FileCode, FileSpreadsheet } from '@lucide/svelte';
 
@@ -21,6 +23,8 @@
     toggleImport?: any;
     handlePlanAdd?: any;
     gameId?: string;
+    /** adds work items to the game, offered where there is a game to add them to */
+    handleWorkItems?: (itemIds: string[]) => void;
   }
 
   let {
@@ -29,11 +33,18 @@
     toggleImport = () => {},
     handlePlanAdd = handleAdd => {},
     gameId = '',
+    handleWorkItems,
   }: Props = $props();
 
   let showJiraCloudSearch = $state(false);
   let showGameImport = $state(false);
   let showStoryboardImport = $state(false);
+  let showWorkItemImport = $state(false);
+
+  const importWorkItems = (itemIds: string[]) => {
+    handleWorkItems?.(itemIds);
+    toggleImport();
+  };
 
   const toggleGameImport = () => {
     showGameImport = !showGameImport;
@@ -90,8 +101,19 @@
           {#if AppConfig.SubscriptionsEnabled && !$user.subscribed}
             <FeatureSubscribeBanner salesPitch="Import stories from other Poker Plannings or Storyboards." />
           {:else if !AppConfig.SubscriptionsEnabled || (AppConfig.SubscriptionsEnabled && $user.subscribed)}
-            {#if !showGameImport && !showStoryboardImport}
+            {#if !showGameImport && !showStoryboardImport && !showWorkItemImport}
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {#if handleWorkItems && AppConfig.FeatureProject && validateUserIsRegistered($user)}
+                  <HollowButton
+                    fullWidth={true}
+                    size="large"
+                    color="green"
+                    onClick={() => (showWorkItemImport = true)}
+                    testid="import-from-work-items"
+                  >
+                    {$LL.importFromWorkItems()}
+                  </HollowButton>
+                {/if}
                 <HollowButton fullWidth={true} size="large" color="blue" onClick={toggleGameImport}>
                   Import from Game
                 </HollowButton>
@@ -102,6 +124,14 @@
             {/if}
           {/if}
         </div>
+
+        {#if showWorkItemImport}
+          <div
+            class="mt-6 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm"
+          >
+            <ImportFromWorkItems {notifications} {xfetch} handleImport={importWorkItems} />
+          </div>
+        {/if}
 
         {#if showGameImport}
           <div
@@ -122,7 +152,7 @@
     {/if}
 
     <!-- External Import Sections -->
-    {#if !showGameImport && !showStoryboardImport}
+    {#if !showGameImport && !showStoryboardImport && !showWorkItemImport}
       <!-- Jira Cloud Section -->
       <div class="mb-8">
         <div

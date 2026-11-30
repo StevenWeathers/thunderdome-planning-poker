@@ -22,6 +22,11 @@
     showRelease?: boolean;
     /** a control at the end of each row */
     action?: Snippet<[WorkItem]>;
+    /** the IDs of the chosen items, rows can be chosen when given */
+    selected?: string[];
+    /** the most that can be chosen */
+    maxSelected?: number;
+    onSelect?: (item: WorkItem, checked: boolean) => void;
     onReorder?: (itemId: string, afterId: string, beforeId: string) => void;
   }
 
@@ -33,6 +38,9 @@
     blocked = new Set(),
     showRelease = true,
     action,
+    selected,
+    maxSelected = Infinity,
+    onSelect = () => {},
     onReorder = () => {},
   }: Props = $props();
 
@@ -71,6 +79,16 @@
     <li class="flex items-center gap-3 px-4 py-3 text-gray-800 dark:text-gray-200" data-testid="item-row">
       {#if sortable}
         <GripVertical class="h-4 w-4 shrink-0 cursor-grab text-gray-400" aria-hidden="true" />
+      {/if}
+      {#if selected}
+        <input
+          type="checkbox"
+          class="h-4 w-4 shrink-0 cursor-pointer"
+          aria-label={$LL.workItemSelect({ key: item.itemKey })}
+          checked={selected.includes(item.id)}
+          disabled={!!item.archivedAt || (selected.length >= maxSelected && !selected.includes(item.id))}
+          onchange={event => onSelect(item, event.currentTarget.checked)}
+        />
       {/if}
       <div class="min-w-0 flex-1">
         <a

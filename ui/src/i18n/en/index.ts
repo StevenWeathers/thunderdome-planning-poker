@@ -1445,6 +1445,18 @@ const en: BaseTranslation = {
   itemSearchInDescription: 'In the description',
   itemSearchInComment: 'In a comment',
   itemDue: 'Due {date:string}',
+  workItemsSelected: '{count:number} selected',
+  workItemsSelectAll: 'Select all',
+  workItemsSelectNone: 'Clear selection',
+  workItemSelect: 'Select {key:string}',
+  gameFromItemsCreate: 'Create Poker Planning game',
+  gameItemsNotice:
+    'Everyone who joins the game can read the titles and descriptions. Final story points are saved back to the work items.',
+  gameItemsRequired: 'Choose at least one work item.',
+  gameItemsLimit: 'Up to {count:number} work items at a time.',
+  importFromWorkItems: 'Import from Work Items',
+  importSelectedWorkItems: 'Import {count:number} selected',
+  selectProject: 'Select a project',
 };
 
 export default en;

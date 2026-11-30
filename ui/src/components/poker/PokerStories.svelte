@@ -115,6 +115,8 @@
     showViewPlan = !showViewPlan;
   };
 
+  const handleWorkItems = (itemIds: string[]) => sendSocketEvent('add_work_items', JSON.stringify({ itemIds }));
+
   const handlePlanAdd = newPlan => {
     sendSocketEvent('add_plan', JSON.stringify(newPlan));
   };
@@ -427,5 +429,5 @@
 {/if}
 
 {#if showImport}
-  <ImportModal {notifications} {toggleImport} {handlePlanAdd} {xfetch} {gameId} />
+  <ImportModal {notifications} {toggleImport} {handlePlanAdd} {handleWorkItems} {xfetch} {gameId} />
 {/if}
