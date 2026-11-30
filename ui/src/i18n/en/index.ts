@@ -1190,6 +1190,12 @@ const en: BaseTranslation = {
   richTextLink: 'Link',
   richTextLinkAddress: 'Link address',
   richTextLinkApply: 'Add link',
+  richTextInsertTable: 'Insert table',
+  richTextInsertRow: 'Add row',
+  richTextInsertColumn: 'Add column',
+  richTextDeleteRow: 'Delete row',
+  richTextDeleteColumn: 'Delete column',
+  richTextDeleteTable: 'Delete table',
 };
 
 export default en;

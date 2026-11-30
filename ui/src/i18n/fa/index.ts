@@ -1186,6 +1186,12 @@ const fa: Translation = {
   richTextLink: 'پیوند',
   richTextLinkAddress: 'نشانی پیوند',
   richTextLinkApply: 'افزودن پیوند',
+  richTextInsertTable: 'درج جدول',
+  richTextInsertRow: 'افزودن سطر',
+  richTextInsertColumn: 'افزودن ستون',
+  richTextDeleteRow: 'حذف سطر',
+  richTextDeleteColumn: 'حذف ستون',
+  richTextDeleteTable: 'حذف جدول',
 };
 
 export default fa;

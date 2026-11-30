@@ -70,6 +70,43 @@ describe('RichTextEditor', () => {
     expect(text('pre')).toBe('code()');
   });
 
+  it('inserts a table and changes its rows and columns', async () => {
+    const { onChange, textbox } = setup();
+    const cells = () => latest(onChange).container.querySelectorAll('th, td').length;
+    const rows = () => latest(onChange).container.querySelectorAll('tr').length;
+
+    await userEvent.click(textbox);
+    await userEvent.click(page.getByRole('button', { name: 'Insert table' }));
+    await userEvent.keyboard('Name');
+    await vi.waitFor(() => expect(latest(onChange).container.querySelector('th')?.textContent).toBe('Name'));
+    expect(rows()).toBe(3);
+    expect(cells()).toBe(9);
+    await expect.element(page.getByRole('button', { name: 'Insert table' })).toBeDisabled();
+
+    await userEvent.click(page.getByRole('button', { name: 'Add row' }));
+    await vi.waitFor(() => expect(rows()).toBe(4));
+    await userEvent.click(page.getByRole('button', { name: 'Add column' }));
+    await vi.waitFor(() => expect(cells()).toBe(16));
+    await userEvent.click(page.getByRole('button', { name: 'Delete table' }));
+    await vi.waitFor(() => expect(latest(onChange).container.querySelector('table')).toBeNull());
+  });
+
+  it('keeps an existing table through an edit', async () => {
+    const { onChange, textbox } = setup(
+      '<p>before</p><table><tbody><tr><th>Step</th><th>Result</th></tr>' +
+        '<tr><td>Sign in</td><td colspan="1">Works</td></tr></tbody></table>',
+    );
+
+    await userEvent.click(textbox.getByText('before'));
+    await userEvent.keyboard('{End}!');
+
+    await vi.waitFor(() => expect(latest(onChange).container.querySelector('p')?.textContent).toBe('before!'));
+    const { container } = latest(onChange);
+    const texts = (selector: string) => [...container.querySelectorAll(selector)].map(cell => cell.textContent);
+    expect(texts('th')).toEqual(['Step', 'Result']);
+    expect(texts('td')).toEqual(['Sign in', 'Works']);
+  });
+
   it('adds only web and mail links', async () => {
     const { onChange, textbox } = setup('<p>docs</p>');
 

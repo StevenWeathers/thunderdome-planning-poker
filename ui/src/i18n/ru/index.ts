@@ -1192,6 +1192,12 @@ const ru: Translation = {
   richTextLink: 'Ссылка',
   richTextLinkAddress: 'Адрес ссылки',
   richTextLinkApply: 'Добавить ссылку',
+  richTextInsertTable: 'Вставить таблицу',
+  richTextInsertRow: 'Добавить строку',
+  richTextInsertColumn: 'Добавить столбец',
+  richTextDeleteRow: 'Удалить строку',
+  richTextDeleteColumn: 'Удалить столбец',
+  richTextDeleteTable: 'Удалить таблицу',
 };
 
 export default ru;

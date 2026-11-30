@@ -1196,6 +1196,12 @@ const pt: Translation = {
   richTextLink: 'Link',
   richTextLinkAddress: 'Endereço do link',
   richTextLinkApply: 'Adicionar link',
+  richTextInsertTable: 'Inserir tabela',
+  richTextInsertRow: 'Adicionar linha',
+  richTextInsertColumn: 'Adicionar coluna',
+  richTextDeleteRow: 'Excluir linha',
+  richTextDeleteColumn: 'Excluir coluna',
+  richTextDeleteTable: 'Excluir tabela',
 };
 
 export default pt;

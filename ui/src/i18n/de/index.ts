@@ -1201,6 +1201,12 @@ const de: Translation = {
   richTextLink: 'Link',
   richTextLinkAddress: 'Linkadresse',
   richTextLinkApply: 'Hinzufügen',
+  richTextInsertTable: 'Tabelle einfügen',
+  richTextInsertRow: 'Zeile hinzufügen',
+  richTextInsertColumn: 'Spalte hinzufügen',
+  richTextDeleteRow: 'Zeile löschen',
+  richTextDeleteColumn: 'Spalte löschen',
+  richTextDeleteTable: 'Tabelle löschen',
 };
 
 export default de;

@@ -4767,6 +4767,30 @@ type RootTranslation = {
 	 * A​d​d​ ​l​i​n​k
 	 */
 	richTextLinkApply: string
+	/**
+	 * I​n​s​e​r​t​ ​t​a​b​l​e
+	 */
+	richTextInsertTable: string
+	/**
+	 * A​d​d​ ​r​o​w
+	 */
+	richTextInsertRow: string
+	/**
+	 * A​d​d​ ​c​o​l​u​m​n
+	 */
+	richTextInsertColumn: string
+	/**
+	 * D​e​l​e​t​e​ ​r​o​w
+	 */
+	richTextDeleteRow: string
+	/**
+	 * D​e​l​e​t​e​ ​c​o​l​u​m​n
+	 */
+	richTextDeleteColumn: string
+	/**
+	 * D​e​l​e​t​e​ ​t​a​b​l​e
+	 */
+	richTextDeleteTable: string
 }
 
 export type TranslationFunctions = {
@@ -9444,6 +9468,30 @@ export type TranslationFunctions = {
 	 * Add link
 	 */
 	richTextLinkApply: () => LocalizedString
+	/**
+	 * Insert table
+	 */
+	richTextInsertTable: () => LocalizedString
+	/**
+	 * Add row
+	 */
+	richTextInsertRow: () => LocalizedString
+	/**
+	 * Add column
+	 */
+	richTextInsertColumn: () => LocalizedString
+	/**
+	 * Delete row
+	 */
+	richTextDeleteRow: () => LocalizedString
+	/**
+	 * Delete column
+	 */
+	richTextDeleteColumn: () => LocalizedString
+	/**
+	 * Delete table
+	 */
+	richTextDeleteTable: () => LocalizedString
 }
 
 export type Formatters = {}

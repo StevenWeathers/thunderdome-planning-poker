@@ -38,6 +38,7 @@
     "@lexical/list": "^0.53.0",
     "@lexical/rich-text": "^0.53.0",
     "@lexical/selection": "^0.53.0",
+    "@lexical/table": "^0.53.0",
     "@lucide/svelte": "^1.81.0",
     "compute-scroll-into-view": "^4.0.0",
     "d3-scale": "^4.0.3",

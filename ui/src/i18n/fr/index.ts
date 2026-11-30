@@ -1201,6 +1201,12 @@ const fr: Translation = {
   richTextLink: 'Lien',
   richTextLinkAddress: 'Adresse du lien',
   richTextLinkApply: 'Ajouter le lien',
+  richTextInsertTable: 'Insérer un tableau',
+  richTextInsertRow: 'Ajouter une ligne',
+  richTextInsertColumn: 'Ajouter une colonne',
+  richTextDeleteRow: 'Supprimer la ligne',
+  richTextDeleteColumn: 'Supprimer la colonne',
+  richTextDeleteTable: 'Supprimer le tableau',
 };
 
 export default fr;

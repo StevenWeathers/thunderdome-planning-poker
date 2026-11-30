@@ -40,6 +40,7 @@ func TestRichTextPolicyKeepsEditorFormatting(t *testing.T) {
 		`<p dir="rtl"><b><strong style="white-space: pre-wrap">x</strong></b></p>`,
 		`<ul><li value="1">one<ul><li value="1">nested</li></ul></li></ul>`,
 		`<pre>line 1<br>  line 2</pre>`,
+		`<table><tbody><tr><th><p>a</p></th></tr><tr><td colspan="2" rowspan="2"><p><br></p></td></tr></tbody></table>`,
 	}
 
 	for _, input := range tests {

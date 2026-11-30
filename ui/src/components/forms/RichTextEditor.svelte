@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { Bold, Italic, Link, List, ListOrdered, Redo2, Strikethrough, Underline, Undo2 } from '@lucide/svelte';
+  import { Bold, Italic, Link, List, ListOrdered, Redo2, Strikethrough, Table, Underline, Undo2 } from '@lucide/svelte';
   import { LINK_PATTERN, createRichTextEditor, type BlockType, type ListType, type RichTextState } from './richTextEditor';
   import LL from '../../i18n/i18n-svelte';
 
@@ -21,6 +21,7 @@
     blockType: 'paragraph',
     formats: {},
     inLink: false,
+    inTable: false,
     empty: untrack(() => content === ''),
   });
   let linkUrl = $state<string | null>(null);
@@ -111,6 +112,14 @@
     { name: 'link', label: $LL.richTextLink(), icon: Link, pressed: current.inLink, click: toggleLink },
   ]);
 
+  const tableActions = $derived([
+    { change: 'insertRow' as const, label: $LL.richTextInsertRow() },
+    { change: 'insertColumn' as const, label: $LL.richTextInsertColumn() },
+    { change: 'deleteRow' as const, label: $LL.richTextDeleteRow() },
+    { change: 'deleteColumn' as const, label: $LL.richTextDeleteColumn() },
+    { change: 'deleteTable' as const, label: $LL.richTextDeleteTable() },
+  ]);
+
   const buttonClass =
     'rounded p-1.5 hover:bg-gray-200 dark:hover:bg-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500';
 </script>
@@ -168,6 +177,28 @@
         <Icon class="h-4 w-4" aria-hidden="true" />
       </button>
     {/each}
+
+    <!-- a table can't hold another one -->
+    <button
+      type="button"
+      class="{buttonClass} disabled:cursor-not-allowed disabled:opacity-40"
+      aria-label={$LL.richTextInsertTable()}
+      title={$LL.richTextInsertTable()}
+      disabled={current.inTable}
+      onclick={() => editor?.insertTable()}
+    >
+      <Table class="h-4 w-4" aria-hidden="true" />
+    </button>
+
+    {#if current.inTable}
+      <div class="flex w-full flex-wrap gap-1">
+        {#each tableActions as action (action.change)}
+          <button type="button" class="{buttonClass} text-sm" onclick={() => editor?.changeTable(action.change)}>
+            {action.label}
+          </button>
+        {/each}
+      </div>
+    {/if}
 
     {#if linkUrl !== null}
       <div class="flex w-full items-center gap-2 p-1">
@@ -234,6 +265,21 @@
     background: rgb(107 114 128 / 0.15);
     padding: 0.5rem;
     border-radius: 0.25rem;
+  }
+  .rich-text :global(table) {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  .rich-text :global(th),
+  .rich-text :global(td) {
+    border: 1px solid #9ca3af;
+    padding: 0.25rem 0.5rem;
+    text-align: start;
+    vertical-align: top;
+    min-width: 4rem;
+  }
+  .rich-text :global(th) {
+    background: rgb(107 114 128 / 0.15);
   }
   .rich-text :global(a) {
     color: #2563eb;

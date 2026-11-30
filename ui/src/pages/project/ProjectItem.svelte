@@ -221,7 +221,7 @@
 
       {#if item.description}
         <!-- sanitized by the server -->
-        <div class="unreset mb-6 break-words" data-testid="item-description">{@html item.description}</div>
+        <div class="description unreset mb-6 overflow-x-auto break-words" data-testid="item-description">{@html item.description}</div>
       {/if}
 
       {#if children.length}
@@ -255,3 +255,25 @@
     {/if}
   </div>
 </ProjectPageLayout>
+
+<style>
+  .description :global(table) {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  /* cell text is wrapped in paragraphs */
+  .description :global(th p),
+  .description :global(td p) {
+    margin: 0;
+  }
+  .description :global(th),
+  .description :global(td) {
+    border: 1px solid #9ca3af;
+    padding: 0.25rem 0.5rem;
+    text-align: start;
+    vertical-align: top;
+  }
+  .description :global(th) {
+    background: rgb(107 114 128 / 0.15);
+  }
+</style>

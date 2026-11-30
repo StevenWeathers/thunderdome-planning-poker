@@ -30,12 +30,23 @@ import {
 import { $isLinkNode, LinkExtension, TOGGLE_LINK_COMMAND } from '@lexical/link';
 import { $createCodeNode, $isCodeNode, CodeExtension } from '@lexical/code-core';
 import { ClipboardDOMImportExtension } from '@lexical/clipboard';
+import {
+  $deleteTableColumnAtSelection,
+  $deleteTableRowAtSelection,
+  $findTableNode,
+  $isTableSelection,
+  $insertTableColumnAtSelection,
+  $insertTableRowAtSelection,
+  INSERT_TABLE_COMMAND,
+  TableExtension,
+} from '@lexical/table';
 import { $generateHtmlFromNodes, $generateNodesFromDOMViaExtension } from '@lexical/html';
 import { $setBlocksType } from '@lexical/selection';
 
 export type TextStyle = 'bold' | 'italic' | 'underline' | 'strikethrough';
 export type ListType = 'bullet' | 'number';
 export type BlockType = 'paragraph' | 'h2' | 'h3' | 'quote' | 'code';
+export type TableChange = 'insertRow' | 'insertColumn' | 'deleteRow' | 'deleteColumn' | 'deleteTable';
 
 /** what the toolbar and placeholder reflect */
 export type RichTextState = {
@@ -43,6 +54,7 @@ export type RichTextState = {
   blockType: BlockType | ListType | 'other';
   formats: Partial<Record<TextStyle, boolean>>;
   inLink: boolean;
+  inTable: boolean;
   empty: boolean;
 };
 
@@ -72,8 +84,12 @@ function $isEmpty() {
 }
 
 function $readSelection(): Omit<RichTextState, 'empty'> {
-  const state: Omit<RichTextState, 'empty'> = { blockType: 'paragraph', formats: {}, inLink: false };
+  const state: Omit<RichTextState, 'empty'> = { blockType: 'paragraph', formats: {}, inLink: false, inTable: false };
   const selection = $getSelection();
+  // several selected cells are a selection of their own
+  if ($isTableSelection(selection)) {
+    state.inTable = true;
+  }
   if (!$isRangeSelection(selection)) {
     return state;
   }
@@ -87,6 +103,7 @@ function $readSelection(): Omit<RichTextState, 'empty'> {
   const anchor = selection.anchor.getNode();
   const lineage = [anchor, ...anchor.getParents()];
   state.inLink = lineage.some($isLinkNode);
+  state.inTable = $findTableNode(anchor) !== null;
 
   // a nested list takes the style of the list closest to the cursor
   const list = lineage.find($isListNode);
@@ -118,12 +135,16 @@ export function createRichTextEditor(root: HTMLElement, { content, onChange, onS
           strikethrough: 'line-through',
           underlineStrikethrough: '[text-decoration:underline_line-through]',
         },
+        // shows which cells are selected
+        tableCellSelected: 'bg-indigo-200 dark:bg-indigo-800',
       },
       dependencies: [
         RichTextExtension,
         HistoryExtension,
         ListExtension,
         CodeExtension,
+        // cell colors are dropped by the server
+        configExtension(TableExtension, { hasCellBackgroundColor: false }),
         configExtension(LinkExtension, { validateUrl: (url: string) => LINK_PATTERN.test(url) }),
         ClipboardDOMImportExtension,
       ],
@@ -154,7 +175,32 @@ export function createRichTextEditor(root: HTMLElement, { content, onChange, onS
     code: () => $createCodeNode(),
   };
 
+  const tableChanges: Record<TableChange, () => void> = {
+    insertRow: () => $insertTableRowAtSelection(true),
+    insertColumn: () => $insertTableColumnAtSelection(true),
+    deleteRow: () => $deleteTableRowAtSelection(),
+    deleteColumn: () => $deleteTableColumnAtSelection(),
+    deleteTable: () => {
+      const selection = $getSelection();
+      if ($isRangeSelection(selection) || $isTableSelection(selection)) {
+        $findTableNode(selection.anchor.getNode())?.remove();
+      }
+    },
+  };
+
   return {
+    insertTable() {
+      editor.dispatchCommand(INSERT_TABLE_COMMAND, {
+        rows: '3',
+        columns: '3',
+        includeHeaders: { rows: true, columns: false },
+      });
+      editor.focus();
+    },
+    changeTable(change: TableChange) {
+      editor.update(tableChanges[change]);
+      editor.focus();
+    },
     undo: () => editor.dispatchCommand(UNDO_COMMAND, undefined),
     redo: () => editor.dispatchCommand(REDO_COMMAND, undefined),
     format: (style: TextStyle) => editor.dispatchCommand(FORMAT_TEXT_COMMAND, style),
