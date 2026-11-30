@@ -469,6 +469,25 @@ definitions:
           is no AfterID
         type: string
     type: object
+  http.itemRelationRequestBody:
+    properties:
+      itemId:
+        description: ItemID is the other item, which may be in another project the
+          user can open
+        type: string
+      relation:
+        description: Relation is how this item relates to the other
+        enum:
+        - blocks
+        - blockedBy
+        - duplicates
+        - duplicatedBy
+        - relatesTo
+        type: string
+    required:
+    - itemId
+    - relation
+    type: object
   http.itemRequestBody:
     properties:
       assigneeIds:
@@ -1930,6 +1949,15 @@ definitions:
           $ref: '#/definitions/thunderdome.ItemLookup'
         type: array
     type: object
+  thunderdome.ItemRelation:
+    properties:
+      id:
+        type: string
+      item:
+        $ref: '#/definitions/thunderdome.LinkedItem'
+      relation:
+        type: string
+    type: object
   thunderdome.JiraInstance:
     properties:
       access_token:
@@ -1948,6 +1976,38 @@ definitions:
       updated_date:
         type: string
       user_id:
+        type: string
+    type: object
+  thunderdome.LinkedItem:
+    properties:
+      archived:
+        type: boolean
+      id:
+        type: string
+      itemKey:
+        type: string
+      projectId:
+        type: string
+      projectName:
+        type: string
+      restricted:
+        type: boolean
+      status:
+        $ref: '#/definitions/thunderdome.LinkedItemStatus'
+      title:
+        type: string
+    type: object
+  thunderdome.LinkedItemStatus:
+    properties:
+      category:
+        type: string
+      color:
+        type: string
+      isGlobal:
+        type: boolean
+      key:
+        type: string
+      name:
         type: string
     type: object
   thunderdome.Notification:
@@ -11531,6 +11591,39 @@ paths:
       summary: Get Available Project Users
       tags:
       - project
+  /projects/{projectId}/blocked-items:
+    get:
+      description: get the IDs of the project's unfinished work items that are blocked
+        by an unfinished item
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    type: string
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Blocked Items
+      tags:
+      - workItem
   /projects/{projectId}/estimation-scales:
     get:
       description: get the estimation scales of the project's team and organization
@@ -12354,6 +12447,187 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Project Item History
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/link-candidates:
+    get:
+      description: |-
+        search the active items of every project the user can open, by key or title, for ones not linked to
+        this item yet. Items of its own project come first, at most 20 are returned.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: part of a key or title
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.LinkedItem'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search Project Item Link Candidates
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/links:
+    get:
+      description: |-
+        get a work item's links. Items in projects the user can't open are marked restricted and give only
+        their key.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ItemRelation'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Item Links
+      tags:
+      - workItem
+    post:
+      description: links a work item to another in any project the user can open.
+        Two items have at most one link.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the relation and the other item
+        in: body
+        name: link
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemRelationRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Project Item Link
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/links/{linkId}:
+    delete:
+      description: removes one of a work item's links
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the link ID
+        in: path
+        name: linkId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Project Item Link
       tags:
       - workItem
   /projects/{projectId}/items/{itemId}/move:

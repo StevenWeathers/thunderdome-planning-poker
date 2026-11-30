@@ -61,6 +61,7 @@ function setup({ count = items.length, failMove = false } = {}) {
       '/api/projects/p1/item-options': { data: lookups },
       '/api/projects/p1/assignable-users': { data: [{ id: 'u1', name: 'Sam' }] },
       '/api/projects/p1/item-labels': { data: ['api'] },
+      '/api/projects/p1/blocked-items': { data: ['2'] },
     };
     const body = responses[url] ?? { data: items, meta: { count } };
 
@@ -156,6 +157,13 @@ describe('ProjectBoard', () => {
     await userEvent.selectOptions(page.getByRole('combobox', { name: 'All assignees' }), 'u1');
 
     expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=1000&assigneeId=u1');
+  });
+
+  it('marks the cards that are blocked', async () => {
+    const { column } = setup();
+
+    await expect.element(column('in_progress').getByTestId('item-blocked')).toBeVisible();
+    expect(column('todo').getByTestId('item-blocked').query()).toBeNull();
   });
 
   it('says when there are more items than it shows', async () => {

@@ -734,6 +734,12 @@ type WorkItemDataSvc interface {
 	RestoreItem(ctx context.Context, projectID string, itemID string, userID string) error
 	ListItemHistory(ctx context.Context, projectID string, itemID string, limit int, offset int) ([]*thunderdome.ItemHistoryEntry, int, error)
 
+	ListItemRelations(ctx context.Context, projectID string, itemID string, viewer thunderdome.ItemViewer) ([]*thunderdome.ItemRelation, error)
+	SearchItemRelationCandidates(ctx context.Context, projectID string, itemID string, viewer thunderdome.ItemViewer, search string) ([]*thunderdome.LinkedItem, error)
+	AddItemRelation(ctx context.Context, projectID string, itemID string, viewer thunderdome.ItemViewer, relation string, otherID string) error
+	RemoveItemRelation(ctx context.Context, projectID string, itemID string, viewer thunderdome.ItemViewer, relationID string) error
+	ListBlockedItems(ctx context.Context, projectID string) ([]string, error)
+
 	ListItemLabels(ctx context.Context, projectID string) ([]string, error)
 	SearchItemReporters(ctx context.Context, projectID string, userID string, isAdmin bool, search string) ([]*thunderdome.ItemAssignee, error)
 

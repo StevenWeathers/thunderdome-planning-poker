@@ -287,21 +287,31 @@ func (s *Service) GetItemAssignableUsers(ctx context.Context, projectID string) 
 // changeItems runs a change to a project's items in a transaction. Locking the project keeps numbers, ranks and the
 // hierarchy consistent while it runs.
 func (s *Service) changeItems(ctx context.Context, projectID string, change func(tx *sql.Tx) error) error {
+	return s.changeProjects(ctx, []string{projectID}, change)
+}
+
+// changeProjects is changeItems for a change reaching more than one project. They are locked in the same order every
+// time, so that two changes can't wait on each other.
+func (s *Service) changeProjects(ctx context.Context, projectIDs []string, change func(tx *sql.Tx) error) error {
+	slices.Sort(projectIDs)
+
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("begin item change error: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	var id string
-	err = tx.QueryRowContext(ctx,
-		`SELECT id FROM thunderdome.project WHERE id = $1 FOR NO KEY UPDATE`, projectID,
-	).Scan(&id)
-	if errors.Is(err, sql.ErrNoRows) {
-		return thunderdome.ErrProjectNotFound
-	}
-	if err != nil {
-		return fmt.Errorf("lock project error: %w", err)
+	for _, projectID := range slices.Compact(projectIDs) {
+		var id string
+		err = tx.QueryRowContext(ctx,
+			`SELECT id FROM thunderdome.project WHERE id = $1 FOR NO KEY UPDATE`, projectID,
+		).Scan(&id)
+		if errors.Is(err, sql.ErrNoRows) {
+			return thunderdome.ErrProjectNotFound
+		}
+		if err != nil {
+			return fmt.Errorf("lock project error: %w", err)
+		}
 	}
 
 	if err := change(tx); err != nil {
@@ -666,6 +676,9 @@ func (s *Service) DeleteItem(ctx context.Context, projectID string, itemID strin
 
 		children, err := childStates(ctx, tx, itemID)
 		if err != nil {
+			return err
+		}
+		if err := dropRelations(ctx, tx, projectID, itemID, userID); err != nil {
 			return err
 		}
 

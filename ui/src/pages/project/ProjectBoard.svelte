@@ -6,7 +6,12 @@
   import ItemForm from '../../components/workitem/ItemForm.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import ItemFilters, { emptyItemFilters, type ItemFilterValues } from '../../components/workitem/ItemFilters.svelte';
-  import { emptyLookups, loadProjectItemContext, needsSubscription } from '../../components/workitem/projectItems';
+  import {
+    emptyLookups,
+    loadBlockedItems,
+    loadProjectItemContext,
+    needsSubscription,
+  } from '../../components/workitem/projectItems';
   import { user } from '../../stores';
   import { validateUserIsRegistered } from '../../validationUtils';
   import { appRoutes } from '../../config';
@@ -38,6 +43,7 @@
   let items = $state<WorkItem[]>([]);
   let itemCount = $state(0);
   let filters = $state<ItemFilterValues>(emptyItemFilters());
+  let blocked = $state(new Set<string>());
   let ready = $state(false);
   let subscriptionRequired = $state(false);
   // the status the item being created starts with, null while not creating
@@ -45,9 +51,25 @@
 
   // a slower, older response must not replace a newer one
   let request = 0;
+  let blockedRequest = 0;
+
+  // asked for along with the items, as moving one can unblock others
+  function getBlocked() {
+    const current = ++blockedRequest;
+    loadBlockedItems(xfetch, projectPrefix)
+      .then(ids => {
+        if (current === blockedRequest) {
+          blocked = ids;
+        }
+      })
+      .catch(() => {
+        notifications.danger($LL.workItemLinkError());
+      });
+  }
 
   function getItems() {
     const current = ++request;
+    getBlocked();
     const query = new URLSearchParams({ limit: String(itemLimit) });
     for (const [key, value] of Object.entries(filters)) {
       if (value !== '') {
@@ -156,7 +178,14 @@
         </p>
       {/if}
       {#if ready}
-        <ItemBoard {items} {lookups} {projectId} onMove={handleMove} onCreate={statusId => (createStatus = statusId)} />
+        <ItemBoard
+          {items}
+          {lookups}
+          {projectId}
+          {blocked}
+          onMove={handleMove}
+          onCreate={statusId => (createStatus = statusId)}
+        />
       {/if}
     {/if}
 

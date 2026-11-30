@@ -3,12 +3,19 @@
   import { ArrowRight, ChevronRight } from '@lucide/svelte';
   import UserAvatar from '../user/UserAvatar.svelte';
   import { itemLookupName } from './itemLookups';
+  import { itemRelationName } from './itemRelations';
   import { formatAge } from '../../dateUtils';
   import LL, { locale } from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { ItemHistoryEntry, ItemHistoryField, ItemHistoryValue, ItemLookupKind } from '../../types/workitem';
+  import type {
+    ItemHistoryEntry,
+    ItemHistoryField,
+    ItemHistoryValue,
+    ItemLookupKind,
+    ItemRelationType,
+  } from '../../types/workitem';
 
   interface Props {
     xfetch: ApiClient;
@@ -73,6 +80,7 @@
 
   const fieldNames = $derived<Record<ItemHistoryField, string>>({
     created: '',
+    links: '',
     archived: '',
     restored: '',
     title: $LL.workItemTitle(),
@@ -180,6 +188,11 @@
                       ({$LL.workItemHistoryWith({ key: entry.to[0].name ?? '' })})
                     </span>
                   {/if}
+                {:else if entry.field === 'links'}
+                  {@const link = entry.to[0] ?? entry.from[0]}
+                  {entry.to.length ? $LL.workItemHistoryLinked() : $LL.workItemHistoryUnlinked()}:
+                  {itemRelationName(link.key as ItemRelationType, $LL)}
+                  <bdi class="font-mono text-sm" dir="ltr">{link.name}</bdi>
                 {:else if entry.field === 'description'}
                   {$LL.workItemHistoryDescription()}
                 {:else}

@@ -35,6 +35,7 @@ function setup(userId: string, role: string, overrides: Record<string, any> = {}
     '/api/projects/p1/items/item-1': { data: item },
     '/api/projects/p1/items?parentId=item-1&limit=1000': { data: [] },
     '/api/projects/p1/items/item-1/comments': { data: [] },
+    '/api/projects/p1/items/item-1/links': { data: [] },
     ...overrides,
   };
   const xfetch = vi.fn((url: string, _?: any) =>
@@ -104,7 +105,7 @@ describe('ProjectItem', () => {
 
     await expect.element(page.getByTestId('item-archived')).toBeVisible();
     await expect.element(page.getByTestId('item-delete')).toBeVisible();
-    for (const id of ['item-edit', 'item-archive', 'item-add-child', 'comment-add']) {
+    for (const id of ['item-edit', 'item-archive', 'item-add-child', 'item-add-link', 'comment-add']) {
       expect(page.getByTestId(id).query(), id).toBeNull();
     }
 

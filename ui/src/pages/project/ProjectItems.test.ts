@@ -55,6 +55,7 @@ function setup(items: any[] = [item]) {
     '/api/projects/p1/item-options': { data: lookups },
     '/api/projects/p1/assignable-users': { data: [{ id: 'u1', name: 'Sam' }] },
     '/api/projects/p1/item-labels': { data: ['api'] },
+    '/api/projects/p1/blocked-items': { data: ['item-1'] },
   };
   const xfetch = vi.fn((url: string, config?: any) => {
     let body = responses[url];
@@ -81,6 +82,7 @@ describe('ProjectItems', () => {
 
     await expect.element(page.getByRole('link', { name: 'APP-1 Sign in page' })).toBeVisible();
     await expect.element(page.getByTestId('item-list').getByText('Ready')).toBeVisible();
+    await expect.element(page.getByTestId('item-blocked')).toHaveTextContent('Blocked');
     expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items?limit=50&offset=0');
   });
 

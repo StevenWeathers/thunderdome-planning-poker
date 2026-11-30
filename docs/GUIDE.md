@@ -465,6 +465,20 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   people with access to the project can see. Images wider than 4K are scaled down, and uploads can be turned off with
   the `feature.project_image_uploads` setting.
 
+### Links
+
+Choose **Add link** on a work item's page to link it to another: **Blocked by**, **Blocks**, **Duplicates**,
+**Duplicated by** or **Relates to**. The other item shows the matching link. Everyone who can open the project can add
+and remove links.
+
+- Search by key or title across every project you can open. Items of the same project are listed first.
+- Two items have one link between them. Remove it to choose a different one.
+- Someone who can't open the other item's project sees only its key, in the list of links and in history, and can't
+  remove the link.
+- An unfinished item is marked **Blocked** on the list and board while an item blocking it is not **Done** or
+  archived, including one you can't open.
+- Links don't restrict anything: a blocked item can still be moved to **Done**.
+
 ### Archive
 
 Archive a work item to put it out of the way while keeping it and its history. Everyone who can open the project can
@@ -473,6 +487,8 @@ archive and restore.
 - The items under it are archived with it. They leave the list, the board and the parent choices.
 - Choose **Archived items** on the list to find them. An archived item can be read but not edited, moved or commented
   on. Project admins and comment authors can still delete comments.
+- An archived item keeps its links. They can be removed from the item at the other end, but not from the archived one,
+  and no new link can be made to it.
 - **Restore** brings back the item and those archived with it. Any archived on their own beforehand stay archived.
 - An item under an archived parent can't be restored until the parent is.
 - **Delete** is permanent and removes the item's history.
@@ -484,7 +500,7 @@ Open **History** on a work item's page to see who changed what and when, newest 
 - It records creation and changes to the title, type, status, priority, parent, assignees, reporter, labels, story
   points, dates and external reference. Moving an item on the board records its new status.
 - A change to the description is noted, but earlier versions are not kept.
-- Archiving and restoring are recorded.
+- Archiving and restoring are recorded, as are links added and removed.
 - Reordering is not recorded, and comments are not repeated there.
 - Items created before history was added only show who created them and when.
 - Deleting an item deletes its history.
