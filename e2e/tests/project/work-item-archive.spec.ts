@@ -30,7 +30,7 @@ test.describe("Project work item archive", { tag: ["@project"] }, () => {
     await items.dialog.getByLabel("Title").fill("Checkout");
     await items.dialog.getByTestId("item-save").click();
     await items.dialog.waitFor({ state: "detached" });
-    await items.open("Checkout");
+    await items.openPage("Checkout");
     const subItems = page.getByTestId("sub-items");
     await subItems.getByRole("textbox", { name: "New child item title" }).fill("Card form");
     await subItems.getByRole("textbox", { name: "New child item title" }).press("Enter");
@@ -39,7 +39,7 @@ test.describe("Project work item archive", { tag: ["@project"] }, () => {
     await page.getByTestId("item-archive").click();
     await page.getByTestId("confirm-confirm").click();
     await expect(page.getByTestId("item-archived")).toBeVisible();
-    await expect(page.getByTestId("item-edit")).toBeHidden();
+    await expect(page.getByTestId("item-title-edit")).toBeHidden();
     await expect(subItems.getByTestId("item-row")).toHaveCount(1);
     await page.getByTestId("item-history-toggle").click();
     await expect(page.getByTestId("history-change").first()).toContainText("Archived the item");
@@ -52,14 +52,14 @@ test.describe("Project work item archive", { tag: ["@project"] }, () => {
     await expect(items.rows).toHaveCount(2);
 
     // the child waits for its parent
-    await items.open("Card form");
+    await items.openPage("Card form");
     await page.getByTestId("item-restore").click();
     await expect(page.getByText("Restore ARC-1 first")).toBeVisible();
 
     await page.getByRole("link", { name: "ARC-1", exact: true }).first().click();
     await expect(page.getByTestId("item-title")).toContainText("Checkout");
     await page.getByTestId("item-restore").click();
-    await expect(page.getByTestId("item-edit")).toBeVisible();
+    await expect(page.getByTestId("item-title-edit")).toBeVisible();
     await expect(page.getByTestId("item-archived")).toBeHidden();
 
     await items.goto(rows[0].id);

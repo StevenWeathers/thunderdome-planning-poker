@@ -14369,6 +14369,93 @@ const docTemplate = `{
                         "ApiKeyAuth": []
                     }
                 ]
+            },
+            "patch": {
+                "description": "changes the fields of a work item that are sent, leaving the others as they are",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Patch Project Item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the fields to change",
+                        "name": "item",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.itemPatchRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Item"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
             }
         },
         "/projects/{projectId}/items/{itemId}/archive": {
@@ -29126,6 +29213,68 @@ const docTemplate = `{
                 },
                 "statusId": {
                     "description": "StatusID is the status to give the item, empty to keep its own",
+                    "type": "string"
+                }
+            }
+        },
+        "http.itemPatchRequestBody": {
+            "type": "object",
+            "properties": {
+                "assigneeIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "description": {
+                    "type": "string"
+                },
+                "endDate": {
+                    "type": "string"
+                },
+                "externalReferenceId": {
+                    "type": "string"
+                },
+                "externalReferenceLink": {
+                    "type": "string"
+                },
+                "labels": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "parentId": {
+                    "description": "ParentID is empty to remove the parent",
+                    "type": "string"
+                },
+                "priorityId": {
+                    "type": "string"
+                },
+                "releaseId": {
+                    "description": "ReleaseID and SprintID are empty to take the item out of its release or sprint",
+                    "type": "string"
+                },
+                "reporterId": {
+                    "type": "string"
+                },
+                "sprintId": {
+                    "type": "string"
+                },
+                "startDate": {
+                    "description": "StartDate and EndDate are YYYY-MM-DD",
+                    "type": "string"
+                },
+                "statusId": {
+                    "type": "string"
+                },
+                "storyPoints": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "typeId": {
                     "type": "string"
                 }
             }

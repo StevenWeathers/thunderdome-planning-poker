@@ -21,6 +21,7 @@
   import { user } from '../../stores';
   import { validateUserIsRegistered } from '../../validationUtils';
   import { AppConfig, appRoutes } from '../../config';
+  import { onItemsChanged } from '../../components/workitem/itemModal';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -145,6 +146,14 @@
     getItems();
     getLabels();
   }
+
+  // work items changed in the dialog over this page
+  onItemsChanged(() => {
+    if (ready) {
+      getItems();
+      getLabels();
+    }
+  });
 
   onMount(() => {
     if (!$user.id || !validateUserIsRegistered($user)) {

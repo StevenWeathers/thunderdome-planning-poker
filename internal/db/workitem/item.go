@@ -669,108 +669,7 @@ func (s *Service) UpdateItem(ctx context.Context, projectID string, itemID strin
 			return err
 		}
 
-		var stored current
-		var storedReporter, storedDescription, storedRelease, storedSprint string
-		err := tx.QueryRowContext(ctx,
-			`SELECT type_id, status_id, COALESCE(priority_id::text, ''), COALESCE(reporter_id::text, ''),
-				COALESCE(description, ''), COALESCE(release_id::text, ''),
-				COALESCE(sprint_id::text, '')
-			FROM thunderdome.project_item WHERE project_id = $1 AND id = $2`,
-			projectID, itemID,
-		).Scan(&stored.typeID, &stored.statusID, &stored.priorityID, &storedReporter, &storedDescription,
-			&storedRelease, &storedSprint)
-		if errors.Is(err, sql.ErrNoRows) {
-			return thunderdome.ErrItemNotFound
-		}
-		if err != nil {
-			return fmt.Errorf("get item to update error: %w", err)
-		}
-
-		values, err := checkLookups(ctx, tx, projectID, input, stored)
-		if err != nil {
-			return err
-		}
-		if err := checkParent(ctx, tx, projectID, itemID, input.ParentID, values.level); err != nil {
-			return err
-		}
-
-		var misplaced bool
-		if err := tx.QueryRowContext(ctx,
-			`SELECT EXISTS (SELECT 1 FROM thunderdome.project_item i
-				JOIN thunderdome.item_type t ON t.id = i.type_id
-				WHERE i.parent_id = $1 AND t.hierarchy_level <> $2)`,
-			itemID, values.level+1,
-		).Scan(&misplaced); err != nil {
-			return fmt.Errorf("check item children error: %w", err)
-		}
-		if misplaced {
-			return thunderdome.ErrItemChildrenInvalid
-		}
-
-		// the reporter already named stays, whoever is saving
-		reporterID := input.ReporterID
-		if reporterID == "" {
-			reporterID = storedReporter
-		} else if reporterID != storedReporter {
-			if err := checkReporter(ctx, tx, projectID, reporterID, input); err != nil {
-				return err
-			}
-		}
-		labels, err := projectCasing(ctx, tx, projectID, itemID, input.Labels)
-		if err != nil {
-			return err
-		}
-
-		// a release the item is already in may stay, released or not
-		releaseID := storedRelease
-		if input.ReleaseID != nil && *input.ReleaseID != storedRelease {
-			releaseID = *input.ReleaseID
-			if releaseID != "" {
-				if err := checkRelease(ctx, tx, projectID, releaseID); err != nil {
-					return err
-				}
-			}
-		}
-
-		sprintID := storedSprint
-		if input.SprintID != nil && *input.SprintID != storedSprint {
-			sprintID = *input.SprintID
-			if sprintID != "" {
-				if err := checkSprint(ctx, tx, projectID, sprintID); err != nil {
-					return err
-				}
-			}
-		}
-
-		before, err := readItemState(ctx, tx, itemID)
-		if err != nil {
-			return err
-		}
-
-		if _, err := tx.ExecContext(ctx,
-			`UPDATE thunderdome.project_item SET parent_id = NULLIF($3, '')::uuid, title = $4, description = $5,
-				type_id = $6, status_id = $7, priority_id = NULLIF($8, '')::uuid, story_points = $9,
-				start_date = NULLIF($10, '')::date, end_date = NULLIF($11, '')::date, external_reference_id = $12,
-				external_reference_link = $13, reporter_id = NULLIF($14, '')::uuid, labels = $15::text[],
-				release_id = NULLIF($16, '')::uuid, sprint_id = NULLIF($17, '')::uuid, updated_at = NOW()
-			WHERE project_id = $1 AND id = $2`,
-			projectID, itemID, input.ParentID, input.Title, s.sanitize(input.Description), input.TypeID,
-			values.statusID, input.PriorityID, input.StoryPoints, input.StartDate, input.EndDate,
-			input.ExternalReferenceID, input.ExternalReferenceLink, reporterID, labels, releaseID,
-			sprintID,
-		); err != nil {
-			return fmt.Errorf("update item error: %w", err)
-		}
-
-		if err := setAssignees(ctx, tx, projectID, itemID, input.AssigneeIDs); err != nil {
-			return err
-		}
-
-		if err := tellOfSave(ctx, tx, itemID, input.ActorID, before, storedDescription); err != nil {
-			return err
-		}
-
-		return recordChanges(ctx, tx, itemID, input.ActorID, before)
+		return updateItem(ctx, tx, projectID, itemID, input, s.sanitize(input.Description))
 	})
 	if err != nil {
 		return nil, err
@@ -778,6 +677,181 @@ func (s *Service) UpdateItem(ctx context.Context, projectID string, itemID strin
 	s.pruneAfterChange(ctx, projectID)
 
 	return s.GetItem(ctx, projectID, itemID)
+}
+
+// PatchItem changes some of an item's fields, leaving the rest as they are stored, so that saving one doesn't undo
+// what someone else changed
+func (s *Service) PatchItem(ctx context.Context, projectID string, itemID string, patch thunderdome.ItemPatch,
+) (*thunderdome.Item, error) {
+	err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		if err := ensureActive(ctx, tx, projectID, itemID); err != nil {
+			return err
+		}
+
+		// changes to items hold the project's lock, so nothing moves between reading and saving
+		input, err := storedInput(ctx, tx, projectID, itemID)
+		if err != nil {
+			return err
+		}
+		stored := input.Description
+		patch.Apply(&input)
+		if err := input.Normalize(); err != nil {
+			return err
+		}
+		// only a new description is cleaned, so that one nobody touched stays exactly as it was
+		description := stored
+		if patch.Description != nil {
+			description = s.sanitize(input.Description)
+		}
+
+		return updateItem(ctx, tx, projectID, itemID, input, description)
+	})
+	if err != nil {
+		return nil, err
+	}
+	s.pruneAfterChange(ctx, projectID)
+
+	return s.GetItem(ctx, projectID, itemID)
+}
+
+// storedInput is an item's current values as the input that would save it unchanged, keeping its reporter, release
+// and sprint
+func storedInput(ctx context.Context, tx *sql.Tx, projectID string, itemID string) (thunderdome.ItemInput, error) {
+	var input thunderdome.ItemInput
+	var labels, assignees string
+	err := tx.QueryRowContext(ctx,
+		`SELECT COALESCE(i.parent_id::text, ''), i.title, COALESCE(i.description, ''), i.type_id, i.status_id,
+			COALESCE(i.priority_id::text, ''), COALESCE(i.story_points, ''),
+			COALESCE(to_char(i.start_date, 'YYYY-MM-DD'), ''), COALESCE(to_char(i.end_date, 'YYYY-MM-DD'), ''),
+			COALESCE(i.external_reference_id, ''), COALESCE(i.external_reference_link, ''), array_to_json(i.labels),
+			COALESCE((SELECT json_agg(a.user_id) FROM thunderdome.project_item_assignee a WHERE a.item_id = i.id),
+				'[]')
+		FROM thunderdome.project_item i WHERE i.project_id = $1 AND i.id = $2`,
+		projectID, itemID,
+	).Scan(&input.ParentID, &input.Title, &input.Description, &input.TypeID, &input.StatusID, &input.PriorityID,
+		&input.StoryPoints, &input.StartDate, &input.EndDate, &input.ExternalReferenceID,
+		&input.ExternalReferenceLink, &labels, &assignees)
+	if errors.Is(err, sql.ErrNoRows) {
+		return input, thunderdome.ErrItemNotFound
+	}
+	if err != nil {
+		return input, fmt.Errorf("get item to patch error: %w", err)
+	}
+	if err := errors.Join(
+		json.Unmarshal([]byte(labels), &input.Labels), json.Unmarshal([]byte(assignees), &input.AssigneeIDs),
+	); err != nil {
+		return input, fmt.Errorf("read item to patch error: %w", err)
+	}
+
+	return input, nil
+}
+
+// updateItem saves an active item's values within a change to its project
+func updateItem(ctx context.Context, tx *sql.Tx, projectID string, itemID string, input thunderdome.ItemInput,
+	description string,
+) error {
+	var stored current
+	var storedReporter, storedDescription, storedRelease, storedSprint string
+	err := tx.QueryRowContext(ctx,
+		`SELECT type_id, status_id, COALESCE(priority_id::text, ''), COALESCE(reporter_id::text, ''),
+				COALESCE(description, ''), COALESCE(release_id::text, ''),
+				COALESCE(sprint_id::text, '')
+			FROM thunderdome.project_item WHERE project_id = $1 AND id = $2`,
+		projectID, itemID,
+	).Scan(&stored.typeID, &stored.statusID, &stored.priorityID, &storedReporter, &storedDescription,
+		&storedRelease, &storedSprint)
+	if errors.Is(err, sql.ErrNoRows) {
+		return thunderdome.ErrItemNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("get item to update error: %w", err)
+	}
+
+	values, err := checkLookups(ctx, tx, projectID, input, stored)
+	if err != nil {
+		return err
+	}
+	if err := checkParent(ctx, tx, projectID, itemID, input.ParentID, values.level); err != nil {
+		return err
+	}
+
+	var misplaced bool
+	if err := tx.QueryRowContext(ctx,
+		`SELECT EXISTS (SELECT 1 FROM thunderdome.project_item i
+				JOIN thunderdome.item_type t ON t.id = i.type_id
+				WHERE i.parent_id = $1 AND t.hierarchy_level <> $2)`,
+		itemID, values.level+1,
+	).Scan(&misplaced); err != nil {
+		return fmt.Errorf("check item children error: %w", err)
+	}
+	if misplaced {
+		return thunderdome.ErrItemChildrenInvalid
+	}
+
+	// the reporter already named stays, whoever is saving
+	reporterID := input.ReporterID
+	if reporterID == "" {
+		reporterID = storedReporter
+	} else if reporterID != storedReporter {
+		if err := checkReporter(ctx, tx, projectID, reporterID, input); err != nil {
+			return err
+		}
+	}
+	labels, err := projectCasing(ctx, tx, projectID, itemID, input.Labels)
+	if err != nil {
+		return err
+	}
+
+	// a release the item is already in may stay, released or not
+	releaseID := storedRelease
+	if input.ReleaseID != nil && *input.ReleaseID != storedRelease {
+		releaseID = *input.ReleaseID
+		if releaseID != "" {
+			if err := checkRelease(ctx, tx, projectID, releaseID); err != nil {
+				return err
+			}
+		}
+	}
+
+	sprintID := storedSprint
+	if input.SprintID != nil && *input.SprintID != storedSprint {
+		sprintID = *input.SprintID
+		if sprintID != "" {
+			if err := checkSprint(ctx, tx, projectID, sprintID); err != nil {
+				return err
+			}
+		}
+	}
+
+	before, err := readItemState(ctx, tx, itemID)
+	if err != nil {
+		return err
+	}
+
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE thunderdome.project_item SET parent_id = NULLIF($3, '')::uuid, title = $4, description = $5,
+				type_id = $6, status_id = $7, priority_id = NULLIF($8, '')::uuid, story_points = $9,
+				start_date = NULLIF($10, '')::date, end_date = NULLIF($11, '')::date, external_reference_id = $12,
+				external_reference_link = $13, reporter_id = NULLIF($14, '')::uuid, labels = $15::text[],
+				release_id = NULLIF($16, '')::uuid, sprint_id = NULLIF($17, '')::uuid, updated_at = NOW()
+			WHERE project_id = $1 AND id = $2`,
+		projectID, itemID, input.ParentID, input.Title, description, input.TypeID,
+		values.statusID, input.PriorityID, input.StoryPoints, input.StartDate, input.EndDate,
+		input.ExternalReferenceID, input.ExternalReferenceLink, reporterID, labels, releaseID,
+		sprintID,
+	); err != nil {
+		return fmt.Errorf("update item error: %w", err)
+	}
+
+	if err := setAssignees(ctx, tx, projectID, itemID, input.AssigneeIDs); err != nil {
+		return err
+	}
+
+	if err := tellOfSave(ctx, tx, itemID, input.ActorID, before, storedDescription); err != nil {
+		return err
+	}
+
+	return recordChanges(ctx, tx, itemID, input.ActorID, before)
 }
 
 // DeleteItem removes an item, its children stay without a parent. Only project admins and the creator may.

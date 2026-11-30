@@ -51,7 +51,7 @@ test.describe("Project work item links", { tag: ["@project"] }, () => {
     // the run makes the title unique across the database the search reaches
     await create(api, `Token endpoint ${run}`);
     await create(web, "Sign in page");
-    await items.open("Sign in page");
+    await items.openPage("Sign in page");
 
     await page.getByTestId("item-add-link").click();
     await page.getByRole("combobox", { name: "Link type" }).selectOption({ label: "Blocked by" });

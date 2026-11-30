@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { ArrowRight, ChevronRight } from '@lucide/svelte';
+  import { ArrowRight } from '@lucide/svelte';
   import UserAvatar from '../user/UserAvatar.svelte';
   import { itemLookupName } from './itemLookups';
   import { itemRelationName } from './itemRelations';
@@ -30,7 +30,6 @@
 
   const PAGE_SIZE = 50;
 
-  let open = $state(false);
   let entries = $state<ItemHistoryEntry[]>([]);
   let total = $state(0);
   let loaded = $state(false);
@@ -59,9 +58,7 @@
 
   $effect(() => {
     version;
-    if (open) {
-      untrack(() => getHistory(0));
-    }
+    untrack(() => getHistory(0));
   });
 
   // fields saved together are shown as one change
@@ -134,21 +131,9 @@
     values.filter(value => !others.some(other => (value.id ? other.id === value.id : other.name === value.name)));
 </script>
 
-<section class="mt-8" data-testid="item-history">
-  <h2 class="text-2xl font-semibold font-rajdhani uppercase dark:text-white">
-    <button
-      type="button"
-      class="flex items-center gap-1 uppercase"
-      aria-expanded={open}
-      data-testid="item-history-toggle"
-      onclick={() => (open = !open)}
-    >
-      <ChevronRight class="h-5 w-5 {open ? 'rotate-90' : 'rtl:rotate-180'}" aria-hidden="true" />
-      {$LL.workItemHistory()}
-    </button>
-  </h2>
+<section aria-label={$LL.workItemHistory()} data-testid="item-history">
 
-  {#if open && loaded}
+  {#if loaded}
     <ol class="mt-3 divide-y divide-gray-200 rounded-lg bg-white px-4 shadow dark:divide-gray-700 dark:bg-gray-800">
       {#each changes as change (change[0].id)}
         {@const first = change[0]}

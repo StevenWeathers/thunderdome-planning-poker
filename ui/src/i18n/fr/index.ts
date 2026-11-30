@@ -1469,6 +1469,15 @@ const fr: Translation = {
   importFromWorkItems: 'Importer des éléments de travail',
   importSelectedWorkItems: 'Importer la sélection ({count:number})',
   selectProject: 'Choisir un projet',
+  workItemDetails: 'Élément de travail',
+  workItemOpenFullPage: 'Ouvrir en pleine page',
+  workItemDiscard: 'Abandonner',
+  workItemDiscardConfirm: 'Abandonner les modifications non enregistrées ?',
+  workItemAddDescription: 'Ajouter une description',
+  workItemEditDescription: 'Modifier la description',
+  workItemEditTitle: 'Modifier le titre',
+  workItemCreatedAt: 'Créé le {time:string}',
+  workItemUpdatedAt: 'Mis à jour le {time:string}',
 };
 
 export default fr;

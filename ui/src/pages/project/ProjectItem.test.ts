@@ -58,7 +58,7 @@ describe('ProjectItem', () => {
     await expect.element(page.getByTestId('item-title')).toHaveTextContent('APP-2 Sign in page');
     await expect.element(page.getByText('Use a magic link')).toBeVisible();
     await expect.element(page.getByRole('link', { name: 'APP-1' })).toBeVisible();
-    await expect.element(page.getByText('EXT-9')).toBeVisible();
+    await expect.element(page.getByRole('textbox', { name: 'External reference' })).toHaveValue('EXT-9');
     expect(page.getByRole('link', { name: 'EXT-9' }).query()).toBeNull();
     // neither the creator nor a project admin
     expect(page.getByTestId('item-delete').query()).toBeNull();
@@ -108,7 +108,10 @@ describe('ProjectItem', () => {
 
     await expect.element(page.getByTestId('item-archived')).toBeVisible();
     await expect.element(page.getByTestId('item-delete')).toBeVisible();
-    for (const id of ['item-edit', 'item-archive', 'item-add-child', 'item-add-link', 'comment-add']) {
+    for (const id of ['item-title-edit', 'item-description-edit', 'item-status', 'item-assignees']) {
+      expect(page.getByTestId(id).query(), id).toBeNull();
+    }
+    for (const id of ['item-archive', 'item-add-child', 'item-add-link', 'comment-add']) {
       expect(page.getByTestId(id).query(), id).toBeNull();
     }
 
@@ -125,23 +128,23 @@ describe('ProjectItem', () => {
       '/api/projects/p1/releases': { data: releases },
       '/api/projects/p1/item-options': { data: { types, statuses: [], priorities: [] } },
       '/api/projects/p1/items?parentId=item-1&limit=1000': { data: [child] },
-      // saving answers with the item as it now is
-      '/api/projects/p1/items/item-1': {
-        data: { ...item, releaseId: null, releaseName: '' },
-      },
+      '/api/projects/p1/items/item-1': { data: { ...item, releaseId: null, releaseName: '' } },
       '/api/projects/p1/items?limit=1000': { data: [] },
       '/api/projects/p1/item-release': {},
     });
     await expect.element(page.getByText('Under it')).toBeVisible();
 
-    await userEvent.click(page.getByTestId('item-edit'));
-    await userEvent.selectOptions(page.getByRole('dialog').getByLabelText('Release'), 'r1');
+    // saving answers with the item as it now is
     xfetch.mockImplementationOnce(() =>
       Promise.resolve({
         json: () => Promise.resolve({ data: { ...item, releaseId: 'r1', releaseName: 'Version 1' } }),
       } as Response),
     );
-    await userEvent.click(page.getByTestId('item-save'));
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Release' }), 'r1');
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items/item-1', {
+      method: 'PATCH',
+      body: { releaseId: 'r1' },
+    });
 
     await expect.element(page.getByText('Move the items under it to Version 1 too?')).toBeVisible();
     await userEvent.click(page.getByTestId('children-include'));

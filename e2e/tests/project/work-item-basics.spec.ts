@@ -46,8 +46,8 @@ test.describe("Project work item basics", { tag: ["@project"] }, () => {
     await items.dialog.waitFor({ state: "detached" });
     await expect(items.row("Checkout").getByTestId("item-label")).toHaveText("payments");
 
-    await items.open("Checkout");
-    await expect(page.getByText(colleague.name)).toBeVisible();
+    await items.openPage("Checkout");
+    await expect(page.getByRole("combobox", { name: "Reporter" })).toHaveValue(colleague.name);
 
     const subItems = page.getByTestId("sub-items");
     await subItems.getByRole("textbox", { name: "New child item title" }).fill("Card form");

@@ -33,7 +33,7 @@ test.describe("Project work item history", { tag: ["@project"] }, () => {
     await description.pressSequentially("Pay by card");
     await items.dialog.getByTestId("item-save").click();
     await items.dialog.waitFor({ state: "detached" });
-    await items.open("Checkout");
+    await items.openPage("Checkout");
 
     const history = page.getByTestId("item-history");
     const changes = history.getByTestId("history-change");
@@ -42,26 +42,31 @@ test.describe("Project work item history", { tag: ["@project"] }, () => {
     await expect(changes).toContainText("Created the item");
 
     // saving again without touching anything records nothing, the description included
-    await page.getByTestId("item-edit").click();
-    await expect(description).toContainText("Pay by card");
-    await items.dialog.getByTestId("item-save").click();
-    await items.dialog.waitFor({ state: "detached" });
+    await page.getByTestId("item-description-edit").click();
+    await expect(page.getByRole("textbox", { name: "Description" })).toContainText("Pay by card");
+    await page.getByTestId("item-description-save").click();
+    await expect(page.getByTestId("item-description-save")).toBeHidden();
+    await expect(changes).toHaveCount(1);
 
-    await page.getByTestId("item-edit").click();
-    await items.dialog.getByLabel("Title").fill("Checkout flow");
-    await items.dialog.getByLabel("Status", { exact: true }).selectOption({ label: "Done" });
-    await items.dialog.getByLabel("Labels").fill("payments");
-    await items.dialog.getByLabel("Labels").press("Enter");
-    await items.dialog.getByTestId("item-save").click();
-    await items.dialog.waitFor({ state: "detached" });
+    // each field is saved as it is changed
+    await page.getByTestId("item-title-edit").click();
+    await page.getByRole("textbox", { name: "Title", exact: true }).fill("Checkout flow");
+    await page.getByTestId("item-title-save").click();
+    await expect(changes).toHaveCount(2);
+    await expect(changes.first()).toContainText(/Title:\s*Checkout\s*to\s*Checkout flow/);
+    await page
+      .getByRole("combobox", { name: "Status", exact: true })
+      .selectOption({ label: "Done" });
+    await expect(changes).toHaveCount(3);
+    await expect(changes.first()).toContainText(/Status:\s*Not started\s*to\s*Done/);
+    await page.getByRole("combobox", { name: "Labels" }).fill("payments");
+    await page.getByRole("combobox", { name: "Labels" }).press("Enter");
 
     // the open history follows the item
-    await expect(changes).toHaveCount(2);
+    await expect(changes).toHaveCount(4);
     const latest = changes.first();
     await expect(latest).toContainText(member.name);
-    await expect(latest.getByRole("listitem")).toHaveCount(3);
-    await expect(latest).toContainText(/Status:\s*Not started\s*to\s*Done/);
-    await expect(latest).toContainText(/Title:\s*Checkout\s*to\s*Checkout flow/);
+    await expect(latest.getByRole("listitem")).toHaveCount(1);
     await expect(latest).toContainText(/Labels:\s*added payments/);
     await expect(history).not.toContainText("Description updated");
   });

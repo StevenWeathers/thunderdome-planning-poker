@@ -4,6 +4,7 @@
   import HollowButton from '../global/HollowButton.svelte';
   import { user } from '../../stores';
   import { appRoutes } from '../../config';
+  import { onItemsChanged } from '../workitem/itemModal';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -63,6 +64,9 @@
     items = [];
     getItems(0);
   }
+
+  // work items changed in the dialog over this page
+  onItemsChanged(() => getItems(0));
 
   onMount(() => getItems(0));
 </script>

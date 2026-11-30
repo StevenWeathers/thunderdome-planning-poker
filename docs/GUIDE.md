@@ -456,10 +456,19 @@ the project's teams you belong to.
 A project's **Work items** page lists its work in priority order. Everyone who can open the project can create, edit,
 assign and reorder items. Deleting one is limited to project admins and the person who created it.
 
+- Choosing an item anywhere in the app opens it in a dialog over the page you are on. The address changes with it, so it
+  can be shared or reloaded, and Back closes it. **Open full page**, beside the close button, goes to the item's own
+  page, as does opening the link in a new tab.
+- An item shows its description, child items, links, comments and history on one side and its other fields on the other.
+- Change anything where it is. Fields are saved as soon as you choose a value, or when you leave a text or date box.
+  The title and description have **Save** and **Cancel**, and closing with unsaved text asks first. The browser's Back
+  button does not ask.
+- Saving one field leaves the others as they are stored, so it doesn't undo changes someone else has made meanwhile.
+  Two people editing the same field: the later save wins.
 - Each item has a key made from the project key and a number, such as `APP-12`. Numbers are never reused.
 - Epics contain stories, bugs, tasks, spikes and custom types, which in turn contain sub-tasks. A parent is optional.
 - Drag items to reorder them. Reordering is off while the list is filtered.
-- On an item's page, **Add child** opens the form with the parent filled in, and a title alone can be added with the box
+- On an item, **Add child** opens the form with the parent filled in, and a title alone can be added with the box
   below the child items. Progress counts the children with a **Done** status.
 - Labels are typed on the item, up to 10. Labels already used in the project are suggested, and capitals don't make a
   different label. Filter the list or board by one.
@@ -601,7 +610,7 @@ archive and restore.
 
 ### History
 
-Open **History** on a work item's page to see who changed what and when, newest first.
+Open the **History** tab of a work item to see who changed what and when, newest first.
 
 - It records creation and changes to the title, type, status, priority, parent, assignees, reporter, labels, story
   points, dates and external reference. Moving an item on the board records its new status.
@@ -613,7 +622,7 @@ Open **History** on a work item's page to see who changed what and when, newest 
 
 ### Comments
 
-Comment on a work item from its page. Everyone who can open the project can comment and reply.
+Comment on a work item from its **Comments** tab. Everyone who can open the project can comment and reply.
 
 - Comments and replies are written like descriptions, with formatting, tables, links and images.
 - Replies are one level deep: you reply to a comment, not to a reply.

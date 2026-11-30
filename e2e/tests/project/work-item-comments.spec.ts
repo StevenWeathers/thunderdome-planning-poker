@@ -45,7 +45,7 @@ test.describe("Project work item comments", { tag: ["@project"] }, () => {
     const items = new ProjectItemsPage(page);
     await items.goto(rows[0].id);
     await items.create("Discuss me");
-    await items.open("Discuss me");
+    await items.openPage("Discuss me");
 
     await page.getByTestId("comment-add").click();
     await write(page, "Comment", "Here is a screenshot");

@@ -49,7 +49,7 @@ test.describe("My work and search", { tag: ["@project"] }, () => {
 
     // a word only a comment has
     await items.goto(ops);
-    await items.open("Rotate keys");
+    await items.openPage("Rotate keys");
     await page.getByTestId("comment-add").click();
     await page.getByRole("textbox", { name: "Comment" }).pressSequentially(`mind the ${run} vault`);
     await page.getByTestId("comment-submit").click();
@@ -73,6 +73,10 @@ test.describe("My work and search", { tag: ["@project"] }, () => {
     await expect(results).toContainText("In a comment");
     await search.press("Enter");
     await expect(page.getByTestId("item-title")).toContainText("Rotate keys");
+
+    // the dialog leaves the page it was opened over
+    await items.closeModal();
+    await expect(page.getByRole("heading", { level: 1, name: "My work" })).toBeVisible();
 
     await page.getByTestId("item-search-open").click();
     await search.fill("checkout");

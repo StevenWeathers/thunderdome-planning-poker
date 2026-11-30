@@ -238,6 +238,51 @@ type ItemInput struct {
 	ActorIsAdmin bool
 }
 
+// ItemPatch changes some of a work item's fields, the nil ones stay as they are
+type ItemPatch struct {
+	ParentID, Title, Description, TypeID, StatusID, PriorityID, StoryPoints *string
+	StartDate, EndDate, ExternalReferenceID, ExternalReferenceLink          *string
+	ReporterID, ReleaseID, SprintID                                         *string
+	AssigneeIDs, Labels                                                     *[]string
+	// ActorID is who is saving, as in ItemInput
+	ActorID      string
+	ActorIsAdmin bool
+}
+
+// Apply puts the changed fields over the item's current values
+func (p ItemPatch) Apply(in *ItemInput) {
+	set := func(target *string, value *string) {
+		if value != nil {
+			*target = *value
+		}
+	}
+	set(&in.ParentID, p.ParentID)
+	set(&in.Title, p.Title)
+	set(&in.Description, p.Description)
+	set(&in.TypeID, p.TypeID)
+	set(&in.StatusID, p.StatusID)
+	set(&in.PriorityID, p.PriorityID)
+	set(&in.StoryPoints, p.StoryPoints)
+	set(&in.StartDate, p.StartDate)
+	set(&in.EndDate, p.EndDate)
+	set(&in.ExternalReferenceID, p.ExternalReferenceID)
+	set(&in.ExternalReferenceLink, p.ExternalReferenceLink)
+	set(&in.ReporterID, p.ReporterID)
+	if p.ReleaseID != nil {
+		in.ReleaseID = p.ReleaseID
+	}
+	if p.SprintID != nil {
+		in.SprintID = p.SprintID
+	}
+	if p.AssigneeIDs != nil {
+		in.AssigneeIDs = *p.AssigneeIDs
+	}
+	if p.Labels != nil {
+		in.Labels = *p.Labels
+	}
+	in.ActorID, in.ActorIsAdmin = p.ActorID, p.ActorIsAdmin
+}
+
 // ItemFilter narrows a work item listing, empty values don't filter
 type ItemFilter struct {
 	TypeID     string

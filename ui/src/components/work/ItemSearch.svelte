@@ -4,8 +4,8 @@
   import TextInput from '../forms/TextInput.svelte';
   import FoundItemRow from '../workitem/FoundItemRow.svelte';
   import { user } from '../../stores';
-  import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
+  import { itemPath, modalItem, openItem, parseItemPath } from '../workitem/itemModal';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -66,7 +66,13 @@
 
   function open(item: ItemSearchResult) {
     toggleClose();
-    router.route(`${appRoutes.projects}/${item.projectId}/items/${item.id}`);
+    const ref = { projectId: item.projectId, itemId: item.id };
+    // from an item's own page the next one gets a page too
+    if (parseItemPath(window.location.pathname) && !modalItem(window.location.search)) {
+      router.route(itemPath(ref));
+    } else {
+      openItem(ref);
+    }
   }
 
   function handleKey(event: KeyboardEvent) {

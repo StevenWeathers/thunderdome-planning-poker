@@ -31,28 +31,23 @@ describe('ItemHistory', () => {
       version: 'v1',
     });
 
-    return { xfetch, danger, view, toggle: page.getByRole('button', { name: 'History' }) };
+    return { xfetch, danger, view };
   };
   const changes = () => page.getByTestId('history-change');
 
-  it('reads nothing until opened', async () => {
-    const { xfetch, toggle } = setup([]);
+  it('reads as soon as it is shown', async () => {
+    const { xfetch } = setup([]);
 
-    await expect.element(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(xfetch).not.toHaveBeenCalled();
-
-    await userEvent.click(toggle);
-    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items/i1/history?limit=50&offset=0');
+    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items/i1/history?limit=50&offset=0'));
   });
 
   it('shows fields saved together as one change', async () => {
-    const { toggle } = setup([
+    setup([
       entry(4, 'title', [{ name: 'Old' }], [{ name: 'New' }]),
       entry(3, 'status', [status('to-do')], [status('done')]),
       entry(2, 'description', [], [], null, '09'),
       entry(1, 'created', [], [status('to-do')], user('u2', 'Alex'), '08'),
     ]);
-    await userEvent.click(toggle);
 
     await expect.element(changes().nth(2)).toHaveTextContent('Created the item (To do)');
     expect(changes().elements()).toHaveLength(3);
@@ -61,12 +56,11 @@ describe('ItemHistory', () => {
   });
 
   it('says what was added to and removed from lists, and None for empty values', async () => {
-    const { toggle } = setup([
+    setup([
       entry(3, 'labels', [{ name: 'api' }, { name: 'ui' }], [{ name: 'api' }, { name: 'db' }]),
       entry(2, 'assignees', [], [{ id: 'u3', name: 'Kim' }, { id: 'u4' }]),
       entry(1, 'parent', [{ id: 'i0', name: 'BAS-1' }], []),
     ]);
-    await userEvent.click(toggle);
 
     await expect.element(changes()).toHaveTextContent(/Labels:\s*added db\s*removed ui/);
     await expect.element(changes()).toHaveTextContent('Assignees: added Kim, Deleted user');
@@ -74,19 +68,17 @@ describe('ItemHistory', () => {
   });
 
   it('tells of archiving and restoring, naming what took the item along', async () => {
-    const { toggle } = setup([
+    setup([
       entry(2, 'restored', [], [], user('u1', 'Sam'), '11'),
       entry(1, 'archived', [], [{ id: 'e1', name: 'BAS-1' }]),
     ]);
-    await userEvent.click(toggle);
 
     await expect.element(changes().nth(0)).toHaveTextContent('Restored the item');
     await expect.element(changes().nth(1)).toHaveTextContent('Archived the item (with BAS-1)');
   });
 
   it('shows earlier changes on request', async () => {
-    const { xfetch, toggle } = setup([entry(2, 'description', [], [])], 2);
-    await userEvent.click(toggle);
+    const { xfetch } = setup([entry(2, 'description', [], [])], 2);
     await expect.element(changes()).toBeVisible();
     xfetch.mockImplementation(() => respond([entry(1, 'created', [], [], user('u1', 'Sam'), '08')], 2));
 
@@ -98,8 +90,7 @@ describe('ItemHistory', () => {
   });
 
   it('reads again when the item changes', async () => {
-    const { xfetch, view, toggle } = setup([entry(1, 'description', [], [])]);
-    await userEvent.click(toggle);
+    const { xfetch, view } = setup([entry(1, 'description', [], [])]);
     await expect.element(changes()).toBeVisible();
 
     await view.rerender({ version: 'v2' });
@@ -108,20 +99,18 @@ describe('ItemHistory', () => {
   });
 
   it('reports a failure', async () => {
-    const { xfetch, danger, toggle } = setup([]);
+    const { xfetch, danger, view } = setup([]);
     xfetch.mockImplementation(() => Promise.reject([new Error('no'), {}]));
-
-    await userEvent.click(toggle);
+    await view.rerender({ version: 'v2' });
 
     await vi.waitFor(() => expect(danger).toHaveBeenCalledWith("Couldn't load the history."));
   });
 
   it('shows links added and removed', async () => {
-    const { toggle } = setup([
+    setup([
       entry(2, 'links', [{ id: 'i2', name: 'CORE-7', key: 'blockedBy' }], []),
       entry(1, 'links', [], [{ id: 'i3', name: 'APP-3', key: 'blocks' }], user('u1', 'Sam'), '09'),
     ]);
-    await userEvent.click(toggle);
 
     await expect.element(changes().nth(0)).toHaveTextContent(/Removed link:\s*Blocked by\s*CORE-7/);
     await expect.element(changes().nth(1)).toHaveTextContent(/Linked:\s*Blocks\s*APP-3/);

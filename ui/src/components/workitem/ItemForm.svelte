@@ -3,6 +3,7 @@
 
   import Modal from '../global/Modal.svelte';
   import SolidButton from '../global/SolidButton.svelte';
+  import HollowButton from '../global/HollowButton.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import LL from '../../i18n/i18n-svelte';
@@ -20,8 +21,6 @@
   import type { ItemAssignee, ItemLookupKind, ItemLookups, WorkItem } from '../../types/workitem';
 
   interface Props {
-    /** the item being edited, null to create one */
-    item?: WorkItem | null;
     /** the status a new item starts with, the first one offered when empty */
     initialStatusId?: string;
     /** the sprint a new item starts in, empty to leave it to its parent */
@@ -39,18 +38,29 @@
     notifications: NotificationService;
   }
 
-  let { item = null, initialStatusId = '', initialSprintId = '', initialParent = null, lookups, users, releases = [], sprints = [], projectPrefix, toggleClose, handleSaved, xfetch, notifications }: Props = $props();
+  let {
+    initialStatusId = '',
+    initialSprintId = '',
+    initialParent = null,
+    lookups,
+    users,
+    releases = [],
+    sprints = [],
+    projectPrefix,
+    toggleClose,
+    handleSaved,
+    xfetch,
+    notifications,
+  }: Props = $props();
 
-  const initial = untrack(() => item);
   const editorModule = import('../forms/RichTextEditor.svelte');
-  // hidden entries are only offered to the item already using them
-  const offered = (kind: ItemLookupKind, current: string | null | undefined) =>
-    lookups[kind].filter(entry => !entry.hidden || entry.id === current);
-  const types = untrack(() => offered('types', initial?.typeId));
-  const statuses = untrack(() => offered('statuses', initial?.statusId));
-  const priorities = untrack(() => offered('priorities', initial?.priorityId));
+  // hidden entries are only for what already uses them
+  const offered = (kind: ItemLookupKind) => lookups[kind].filter(entry => !entry.hidden);
+  const types = untrack(() => offered('types'));
+  const statuses = untrack(() => offered('statuses'));
+  const priorities = untrack(() => offered('priorities'));
 
-  let title = $state(initial?.title ?? '');
+  let title = $state('');
   // a new item starts as a story, or the first standard type when stories aren't offered
   const startParent = untrack(() => initialParent);
   // a child starts one level under its parent
@@ -59,35 +69,29 @@
   );
   const standard = types.filter(entry => entry.hierarchyLevel === startLevel);
   const defaultType = standard.find(entry => entry.isGlobal && entry.key === 'story') ?? standard[0] ?? types[0];
-  let typeId = $state(initial?.typeId ?? defaultType?.id ?? '');
-  let statusId = $state(initial?.statusId ?? (untrack(() => initialStatusId) || (statuses[0]?.id ?? '')));
-  let priorityId = $state(initial?.priorityId ?? '');
-  let parentId = $state(initial?.parentId ?? startParent?.id ?? '');
-  let storyPoints = $state(initial?.storyPoints ?? '');
-  let startDate = $state(initial?.startDate ?? '');
-  let endDate = $state(initial?.endDate ?? '');
-  let externalReferenceId = $state(initial?.externalReferenceId ?? '');
-  let externalReferenceLink = $state(initial?.externalReferenceLink ?? '');
-  let assigneeIds = $state<string[]>(initial?.assignees.map(assignee => assignee.id) ?? []);
-  let description = $state(initial?.description ?? '');
+  let typeId = $state(defaultType?.id ?? '');
+  let statusId = $state(untrack(() => initialStatusId) || (statuses[0]?.id ?? ''));
+  let priorityId = $state('');
+  let parentId = $state(startParent?.id ?? '');
+  let storyPoints = $state('');
+  let startDate = $state('');
+  let endDate = $state('');
+  let externalReferenceId = $state('');
+  let externalReferenceLink = $state('');
+  let assigneeIds = $state<string[]>([]);
+  let description = $state('');
   let saving = $state(false);
-  let labels = $state<string[]>(initial?.labels ?? []);
+  let labels = $state<string[]>([]);
   let labelSuggestions = $state<string[]>([]);
   // a new item is reported by whoever creates it unless they say otherwise
-  let reporter = $state<{ id: string; name: string } | null>(
-    initial ? (initial.reporter ?? null) : { id: $user.id, name: $user.name },
-  );
+  let reporter = $state<{ id: string; name: string } | null>({ id: $user.id, name: $user.name });
   let uploading = $state(false);
   // null until chosen, so that a new item can take its parent's release
-  let chosenRelease = $state<string | null>(initial ? (initial.releaseId ?? '') : null);
-  const releaseChoices = untrack(() => offeredReleases(releases, initial?.releaseId));
-  let chosenSprint = $state<string | null>(
-    initial ? (initial.sprintId ?? '') : untrack(() => initialSprintId) || null,
-  );
+  let chosenRelease = $state<string | null>(null);
+  const releaseChoices = untrack(() => offeredReleases(releases, undefined));
+  let chosenSprint = $state<string | null>(untrack(() => initialSprintId) || null);
   // completed sprints take nothing new
-  const sprintChoices = untrack(() =>
-    sprints.filter(sprint => sprint.state !== 'completed' || sprint.id === initial?.sprintId),
-  );
+  const sprintChoices = untrack(() => sprints.filter(sprint => sprint.state !== 'completed'));
 
   const uploadImage = projectImageUploader(
     untrack(() => xfetch),
@@ -97,20 +101,10 @@
 
   let focusInput: any;
 
-  // someone already assigned stays selectable after losing access to the project
-  const assignable = untrack(() => [
-    ...users,
-    ...(initial?.assignees ?? []).filter(assignee => !users.some(u => u.id === assignee.id)),
-  ]);
-
   let others = $state<WorkItem[]>([]);
   const levelOf = (id: string) => lookups.types.find(entry => entry.id === id)?.hierarchyLevel ?? 1;
   const level = $derived(levelOf(typeId));
-  const parents = $derived(others.filter(other => other.id !== initial?.id && levelOf(other.typeId) === level - 1));
-  // the current parent stays listed even when it isn't among the items loaded
-  const missingParent = $derived(
-    initial?.parentId && level === levelOf(initial.typeId) && !parents.some(parent => parent.id === initial.parentId),
-  );
+  const parents = $derived(others.filter(other => levelOf(other.typeId) === level - 1));
 
   // what the server will give a new item left alone: its parent's release and sprint, if those are still open
   const chosenParent = $derived(
@@ -145,7 +139,7 @@
 
   // a parent only fits the level it was chosen for
   function handleTypeChange() {
-    parentId = initial && levelOf(typeId) === levelOf(initial.typeId) ? (initial.parentId ?? '') : '';
+    parentId = '';
   }
 
   const errors: Record<string, () => string> = {
@@ -185,10 +179,7 @@
       ...(chosenSprint === null ? {} : { sprintId: chosenSprint }),
     };
 
-    xfetch(initial ? `${projectPrefix}/items/${initial.id}` : `${projectPrefix}/items`, {
-      method: initial ? 'PUT' : 'POST',
-      body,
-    })
+    xfetch(`${projectPrefix}/items`, { method: 'POST', body })
       .then(res => res.json())
       .then(result => {
         notifications.success($LL.workItemSaved());
@@ -201,7 +192,6 @@
       });
   }
 
-  const formTitle = $derived(item ? $LL.workItemEdit() : $LL.workItemCreate());
   const labelClass = 'block text-gray-700 font-bold mb-2 dark:text-gray-400';
 
   onMount(() => {
@@ -211,14 +201,37 @@
   });
 </script>
 
-<Modal closeModal={toggleClose} ariaLabel={formTitle} widthClasses="md:w-2/3">
-  <form onsubmit={onSubmit} name="workItem" class="space-y-4">
+<Modal closeModal={toggleClose} ariaLabel={$LL.workItemCreate()} widthClasses="md:w-11/12 xl:w-5/6 2xl:max-w-7xl">
+  <form onsubmit={onSubmit} name="workItem">
+    <h2 class="mb-4 pe-10 text-2xl font-semibold font-rajdhani uppercase dark:text-white">{$LL.workItemCreate()}</h2>
+    <!-- as on an item's own page: what takes room on the left, the short fields on the right -->
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div class="min-w-0 space-y-4">
     <div>
       <label class={labelClass} for="itemTitle">{$LL.workItemTitle()}</label>
       <TextInput bind:value={title} bind:this={focusInput} id="itemTitle" maxlength={255} required />
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <div class={labelClass}>{$LL.description()}</div>
+      <!-- loaded when first needed, so that reading items doesn't download the editor -->
+      {#await editorModule}
+        <div class="min-h-40"></div>
+      {:then { default: RichTextEditor }}
+        <RichTextEditor
+          people={users.filter(person => person.id !== $user.id)}
+          content=""
+          label={$LL.description()}
+          id="itemDescription"
+          onChange={(html: string) => (description = html)}
+          {uploadImage}
+          onBusy={(busy: boolean) => (uploading = busy)}
+        />
+      {/await}
+    </div>
+
+      </div>
+      <div class="min-w-0 space-y-4">
       <div>
         <label class={labelClass} for="itemType">{$LL.workItemType()}</label>
         <SelectInput bind:value={typeId} id="itemType" onchange={handleTypeChange} required>
@@ -249,9 +262,6 @@
           <label class={labelClass} for="itemParent">{$LL.workItemParent()}</label>
           <SelectInput bind:value={parentId} id="itemParent">
             <option value="">{$LL.workItemNone()}</option>
-            {#if missingParent}
-              <option value={initial?.parentId}>{initial?.parentKey}</option>
-            {/if}
             <!-- listed before the others have loaded -->
             {#if startParent && level === startLevel && !parents.some(parent => parent.id === startParent.id)}
               <option value={startParent.id}>{startParent.itemKey} {startParent.title}</option>
@@ -312,9 +322,6 @@
         <label class={labelClass} for="itemReferenceLink">{$LL.workItemReferenceLink()}</label>
         <TextInput bind:value={externalReferenceLink} id="itemReferenceLink" type="url" maxlength={2048} />
       </div>
-    </div>
-
-    <div class="grid gap-4 sm:grid-cols-2">
       <div>
         <label class={labelClass} for="itemReporter">{$LL.workItemReporter()}</label>
         <ReporterSelect
@@ -330,12 +337,10 @@
         <label class={labelClass} for="itemLabels">{$LL.workItemLabels()}</label>
         <LabelInput id="itemLabels" {labels} suggestions={labelSuggestions} onChange={value => (labels = value)} />
       </div>
-    </div>
-
     <fieldset>
       <legend class={labelClass}>{$LL.workItemAssignees()}</legend>
       <div class="flex max-h-40 flex-wrap gap-x-4 gap-y-2 overflow-y-auto text-gray-800 dark:text-gray-200">
-        {#each assignable as assignee (assignee.id)}
+        {#each users as assignee (assignee.id)}
           <label class="flex items-center gap-2">
             <input type="checkbox" value={assignee.id} bind:group={assigneeIds} />
             {assignee.name}
@@ -344,25 +349,12 @@
       </div>
     </fieldset>
 
-    <div>
-      <div class={labelClass}>{$LL.description()}</div>
-      <!-- loaded when first needed, so that reading items doesn't download the editor -->
-      {#await editorModule}
-        <div class="min-h-40"></div>
-      {:then { default: RichTextEditor }}
-        <RichTextEditor
-          people={users.filter(person => person.id !== $user.id)}
-          content={initial?.description ?? ''}
-          label={$LL.description()}
-          id="itemDescription"
-          onChange={(html: string) => (description = html)}
-          {uploadImage}
-          onBusy={(busy: boolean) => (uploading = busy)}
-        />
-      {/await}
+      </div>
     </div>
 
-    <div class="text-right">
+    <!-- stays in view while the fields scroll -->
+    <div class="sticky bottom-0 z-10 mt-4 flex justify-end gap-2 bg-white py-3 dark:bg-gray-800">
+      <HollowButton onClick={toggleClose}>{$LL.cancel()}</HollowButton>
       <SolidButton type="submit" disabled={saving || uploading || title.trim() === '' || !typeId} testid="item-save">
         {$LL.save()}
       </SolidButton>

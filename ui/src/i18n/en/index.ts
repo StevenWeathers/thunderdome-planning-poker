@@ -1457,6 +1457,15 @@ const en: BaseTranslation = {
   importFromWorkItems: 'Import from Work Items',
   importSelectedWorkItems: 'Import {count:number} selected',
   selectProject: 'Select a project',
+  workItemDetails: 'Work item',
+  workItemOpenFullPage: 'Open full page',
+  workItemDiscard: 'Discard',
+  workItemDiscardConfirm: 'Discard your unsaved changes?',
+  workItemAddDescription: 'Add a description',
+  workItemEditDescription: 'Edit description',
+  workItemEditTitle: 'Edit title',
+  workItemCreatedAt: 'Created {time:string}',
+  workItemUpdatedAt: 'Updated {time:string}',
 };
 
 export default en;

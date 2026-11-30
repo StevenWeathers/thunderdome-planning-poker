@@ -18,6 +18,7 @@
   import { user } from '../../stores';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
   import { appRoutes } from '../../config';
+  import { onItemsChanged } from '../../components/workitem/itemModal';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -146,6 +147,13 @@
         notifications.danger($LL.releaseSaveError());
       });
   }
+
+  // work items changed in the dialog over this page
+  onItemsChanged(() => {
+    if (ready) {
+      refresh();
+    }
+  });
 
   onMount(() => {
     if (!$user.id || !validateUserIsRegistered($user)) {
