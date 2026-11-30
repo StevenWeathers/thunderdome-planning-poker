@@ -35,7 +35,7 @@ func isImageUpload(r *http.Request, prefix string) bool {
 //
 //	@Summary		Upload Project Image
 //	@Description	stores a PNG, JPEG, GIF or WebP image sent as the request body, of at most 5 MB, 20000 pixels a side
-//	@Description	and 256 MB once decoded
+//	@Description	and 128 MB once decoded. Images are stored as sent, resize them before uploading.
 //	@Tags			workItem
 //	@Accept			png,jpeg,gif
 //	@Produce		json

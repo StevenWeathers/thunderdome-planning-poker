@@ -23,8 +23,9 @@ const (
 	// ProjectImageMaxDimension is the widest or tallest an image may be, in pixels
 	ProjectImageMaxDimension = 20000
 	// ProjectImageMaxMemory is the most memory a decoded image may need. A small file can declare a huge image, which
-	// everyone viewing it would have to decode. This allows photos of about 64 megapixels.
-	ProjectImageMaxMemory = 256 << 20
+	// everyone viewing it would have to decode. This allows about 33 million pixels, the editor scales images wider
+	// than 4K down before uploading them.
+	ProjectImageMaxMemory = 128 << 20
 )
 
 // projectImageFormats are the accepted formats. SVG is left out as it can carry scripts.

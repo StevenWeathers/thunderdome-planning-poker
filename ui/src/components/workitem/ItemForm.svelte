@@ -8,6 +8,7 @@
   import LL from '../../i18n/i18n-svelte';
   import { AppConfig } from '../../config';
   import { apiErrorCode, itemLookupName } from './itemLookups';
+  import { prepareImage } from '../forms/prepareImage';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -64,8 +65,10 @@
     IMAGE_QUOTA_REACHED: () => $LL.workItemImageQuota(),
   };
 
-  async function uploadImage(file: File): Promise<string> {
+  async function uploadImage(original: File): Promise<string> {
     try {
+      // shrunk first, so a large photo is not refused for its size
+      const file = await prepareImage(original);
       if (file.size > IMAGE_MAX_BYTES) {
         notifications.danger($LL.workItemImageTooLarge());
         throw new Error('IMAGE_TOO_LARGE');

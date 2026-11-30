@@ -13295,7 +13295,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/images": {
             "post": {
-                "description": "stores a PNG, JPEG, GIF or WebP image sent as the request body, of at most 5 MB, 20000 pixels a side\nand 256 MB once decoded",
+                "description": "stores a PNG, JPEG, GIF or WebP image sent as the request body, of at most 5 MB, 20000 pixels a side\nand 128 MB once decoded. Images are stored as sent, resize them before uploading.",
                 "consumes": [
                     "image/png",
                     "image/jpeg",

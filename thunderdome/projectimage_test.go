@@ -53,6 +53,8 @@ func TestNewProjectImage(t *testing.T) {
 		{"gif", encode(func(b *bytes.Buffer) error { return gif.Encode(b, small, nil) }), "image/gif", nil},
 		{"webp", webp, "image/webp", nil},
 		{"a large screenshot", pngDeclaring(5120, 2880), "image/png", nil},
+		{"a full page capture", pngDeclaring(1920, 15000), "image/png", nil},
+		{"more than the editor would send", pngDeclaring(8064, 6048), "", ErrImageDimensions},
 		{"a decompression bomb", pngDeclaring(32000, 32000), "", ErrImageDimensions},
 		{"too much memory within the dimensions", pngDeclaring(10000, 10000), "", ErrImageDimensions},
 		{"too long", pngDeclaring(1, ProjectImageMaxDimension+1), "", ErrImageDimensions},
