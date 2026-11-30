@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"go.uber.org/zap"
 
@@ -288,6 +289,62 @@ func (s *Service) handleTeamUpdate() http.HandlerFunc {
 		}
 
 		s.Success(w, r, http.StatusOK, newTeam, nil)
+	}
+}
+
+type teamCheckinTimezoneRequestBody struct {
+	TimeZone string `json:"timeZone"`
+}
+
+// handleTeamCheckinTimezoneUpdate handles setting the time zone team check-ins default to
+//
+//	@Summary		Update Team Check-in Time Zone
+//	@Description	Sets the time zone team check-ins default to, an empty timeZone removes it
+//	@Tags			team
+//	@Produce		json
+//	@Param			teamId		path	string							true	"the team ID"
+//	@Param			timezone	body	teamCheckinTimezoneRequestBody	true	"IANA time zone name e.g. America/New_York"
+//	@Success		200			object	standardJsonResponse{}
+//	@Success		400			object	standardJsonResponse{}
+//	@Success		403			object	standardJsonResponse{}
+//	@Success		500			object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/teams/{teamId}/checkin-timezone [put]
+func (s *Service) handleTeamCheckinTimezoneUpdate() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+		sessionUserID := ctx.Value(contextKeyUserID).(string)
+
+		teamID := r.PathValue("teamId")
+		if err := validate.Var(teamID, "required,uuid"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
+		var body teamCheckinTimezoneRequestBody
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
+		timezone := strings.TrimSpace(body.TimeZone)
+		if timezone != "" {
+			// "Local" loads, but means whatever zone the server happens to run in
+			if _, err := time.LoadLocation(timezone); err != nil || timezone == "Local" {
+				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVALID_TIME_ZONE"))
+				return
+			}
+		}
+
+		if err := s.TeamDataSvc.TeamUpdateCheckinTimezone(ctx, teamID, timezone); err != nil {
+			s.Logger.Ctx(ctx).Error("handleTeamCheckinTimezoneUpdate error", zap.Error(err),
+				zap.String("team_id", teamID),
+				zap.String("session_user_id", sessionUserID))
+			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }
 

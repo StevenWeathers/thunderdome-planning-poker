@@ -396,6 +396,11 @@ Choose your timezone.
 
 ![Timezone](img/timezone.png)
 
+Teams spread across time zones can share a default, so everyone sees check-ins under the same calendar days. A team,
+department or organization admin chooses a timezone on the check-in page and selects **Set as team default**. The page
+then opens in that timezone for everyone; each person can still switch their own view. API requests that don't name a
+timezone use the team default too. Existing check-ins keep the day they were recorded under.
+
 ##### Create Games, Retros, and Storyboards
 
 Creating these sessions within a Team, Organization, or Department will pre-populate those fields.

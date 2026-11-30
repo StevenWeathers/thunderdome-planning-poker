@@ -29,7 +29,8 @@ func (d *Service) TeamGetByID(ctx context.Context, teamID string) (*thunderdome.
 			COALESCE(o.department_id::TEXT, ''),
 			o.created_date,
 			o.updated_date,
-			COALESCE(sub_check.is_subscribed, FALSE) AS is_subscribed
+			COALESCE(sub_check.is_subscribed, FALSE) AS is_subscribed,
+			o.checkin_timezone
 		FROM thunderdome.team o
 		LEFT JOIN thunderdome.organization_department od ON o.department_id = od.id
 		LEFT JOIN LATERAL (
@@ -63,6 +64,7 @@ func (d *Service) TeamGetByID(ctx context.Context, teamID string) (*thunderdome.
 		&team.CreatedDate,
 		&team.UpdatedDate,
 		&team.Subscribed,
+		&team.CheckinTimezone,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get team query error: %v", err)
@@ -252,6 +254,20 @@ func (d *Service) TeamUpdate(ctx context.Context, teamID string, teamName string
 	}
 
 	return t, nil
+}
+
+// TeamUpdateCheckinTimezone sets the time zone team check-ins default to, an empty value removes it
+func (d *Service) TeamUpdateCheckinTimezone(ctx context.Context, teamID string, timezone string) error {
+	_, err := d.DB.ExecContext(ctx,
+		`UPDATE thunderdome.team SET checkin_timezone = $2, updated_date = NOW() WHERE id = $1;`,
+		teamID,
+		timezone,
+	)
+	if err != nil {
+		return fmt.Errorf("team update checkin timezone query error: %v", err)
+	}
+
+	return nil
 }
 
 // TeamDelete deletes a team

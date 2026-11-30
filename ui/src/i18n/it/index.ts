@@ -1483,6 +1483,11 @@ const it: Translation = {
   workItemEditTitle: 'Modifica titolo',
   workItemCreatedAt: 'Creato: {time:string}',
   workItemUpdatedAt: 'Aggiornato: {time:string}',
+  checkinTeamTimezone: 'Fuso orario predefinito del team: {timezone:string}',
+  checkinTeamTimezoneSet: 'Imposta come predefinito del team',
+  checkinTeamTimezoneRemove: 'Rimuovi il predefinito del team',
+  checkinTeamTimezoneSaved: 'Fuso orario del team salvato',
+  checkinTeamTimezoneSaveError: 'Errore durante il salvataggio del fuso orario del team',
 };
 
 export default it;

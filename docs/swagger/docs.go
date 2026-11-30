@@ -20631,6 +20631,67 @@ const docTemplate = `{
                 ]
             }
         },
+        "/teams/{teamId}/checkin-timezone": {
+            "put": {
+                "description": "Sets the time zone team check-ins default to, an empty timeZone removes it",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "team"
+                ],
+                "summary": "Update Team Check-in Time Zone",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID",
+                        "name": "teamId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "IANA time zone name e.g. America/New_York",
+                        "name": "timezone",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.teamCheckinTimezoneRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/teams/{teamId}/checkins": {
             "get": {
                 "description": "Get a list of team checkins",
@@ -20657,7 +20718,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "the timezone name e.g. America/New_York",
+                        "description": "the timezone name e.g. America/New_York, defaults to the team's check-in time zone",
                         "name": "tz",
                         "in": "query"
                     }
@@ -30516,6 +30577,14 @@ const docTemplate = `{
                 }
             }
         },
+        "http.teamCheckinTimezoneRequestBody": {
+            "type": "object",
+            "properties": {
+                "timeZone": {
+                    "type": "string"
+                }
+            }
+        },
         "http.teamCreateRequestBody": {
             "type": "object",
             "required": [
@@ -33421,6 +33490,10 @@ const docTemplate = `{
         "thunderdome.Team": {
             "type": "object",
             "properties": {
+                "checkinTimezone": {
+                    "description": "CheckinTimezone is the IANA time zone check-ins default to, empty when the team hasn't chosen one",
+                    "type": "string"
+                },
                 "createdDate": {
                     "type": "string"
                 },
@@ -33783,6 +33856,10 @@ const docTemplate = `{
         "thunderdome.UserTeam": {
             "type": "object",
             "properties": {
+                "checkinTimezone": {
+                    "description": "CheckinTimezone is the IANA time zone check-ins default to, empty when the team hasn't chosen one",
+                    "type": "string"
+                },
                 "createdDate": {
                     "type": "string"
                 },

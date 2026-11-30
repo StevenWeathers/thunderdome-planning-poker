@@ -1471,6 +1471,11 @@ const fa: Translation = {
   workItemEditTitle: 'ویرایش عنوان',
   workItemCreatedAt: 'ایجاد شده: {time:string}',
   workItemUpdatedAt: 'به‌روزرسانی: {time:string}',
+  checkinTeamTimezone: 'منطقه زمانی پیش‌فرض تیم: {timezone:string}',
+  checkinTeamTimezoneSet: 'تنظیم به‌عنوان پیش‌فرض تیم',
+  checkinTeamTimezoneRemove: 'حذف پیش‌فرض تیم',
+  checkinTeamTimezoneSaved: 'منطقه زمانی تیم ذخیره شد',
+  checkinTeamTimezoneSaveError: 'خطا در ذخیره منطقه زمانی تیم',
 };
 
 export default fa;

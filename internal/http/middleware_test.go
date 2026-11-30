@@ -59,6 +59,11 @@ func (m *MockTeamDataSvc) TeamUpdate(ctx context.Context, teamID string, TeamNam
 	panic("implement me")
 }
 
+func (m *MockTeamDataSvc) TeamUpdateCheckinTimezone(ctx context.Context, teamID string, timezone string) error {
+	//TODO implement me
+	panic("implement me")
+}
+
 func (m *MockTeamDataSvc) TeamAddUser(ctx context.Context, TeamID string, UserID string, Role string) (string, error) {
 	//TODO implement me
 	panic("implement me")

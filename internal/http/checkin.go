@@ -1,6 +1,7 @@
 package http
 
 import (
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -12,9 +13,29 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/checkin"
 )
 
+const defaultCheckinTimezone = "America/New_York"
+
+// checkinTimezone is the requested time zone, or the team's default when the request names none
+func (s *Service) checkinTimezone(ctx context.Context, teamID string, requested string) string {
+	if requested != "" {
+		return requested
+	}
+
+	team, err := s.TeamDataSvc.TeamGetByID(ctx, teamID)
+	if err != nil {
+		s.Logger.Ctx(ctx).Error("checkinTimezone error", zap.Error(err), zap.String("team_id", teamID))
+		return defaultCheckinTimezone
+	}
+	if team.CheckinTimezone != "" {
+		return team.CheckinTimezone
+	}
+
+	return defaultCheckinTimezone
+}
+
 func resolveTeamCheckinDate(date string, timezone string) (string, error) {
 	if timezone == "" {
-		timezone = "America/New_York"
+		timezone = defaultCheckinTimezone
 	}
 
 	location, err := time.LoadLocation(timezone)
@@ -41,7 +62,7 @@ func resolveTeamCheckinDate(date string, timezone string) (string, error) {
 //	@Produce		json
 //	@Param			teamId	path	string	true	"the team ID"
 //	@Param			date	query	string	false	"the date in YYYY-MM-DD format"
-//	@Param			tz		query	string	false	"the timezone name e.g. America/New_York"
+//	@Param			tz		query	string	false	"the timezone name e.g. America/New_York, defaults to the team's check-in time zone"
 //	@Success		200		object	standardJsonResponse{data=[]thunderdome.TeamCheckin}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/checkins [get]
@@ -57,11 +78,7 @@ func (s *Service) handleCheckinsGet() http.HandlerFunc {
 		}
 		query := r.URL.Query()
 		date := query.Get("date")
-		tz := query.Get("tz")
-
-		if tz == "" {
-			tz = "America/New_York"
-		}
+		tz := s.checkinTimezone(ctx, teamID, query.Get("tz"))
 
 		location, tzErr := time.LoadLocation(tz)
 		if tzErr != nil {
@@ -115,11 +132,7 @@ func (s *Service) handleCheckinLastByUser() http.HandlerFunc {
 		}
 		query := r.URL.Query()
 		date := query.Get("date")
-		tz := query.Get("tz")
-
-		if tz == "" {
-			tz = "America/New_York"
-		}
+		tz := s.checkinTimezone(ctx, teamID, query.Get("tz"))
 
 		location, tzErr := time.LoadLocation(tz)
 		if tzErr != nil {
@@ -216,9 +229,7 @@ func (s *Service) handleCheckinCreate(tc *checkin.Service) http.HandlerFunc {
 			}
 		}
 
-		if c.TimeZone == "" {
-			c.TimeZone = "America/New_York"
-		}
+		c.TimeZone = s.checkinTimezone(ctx, teamID, c.TimeZone)
 
 		if _, err := time.LoadLocation(c.TimeZone); err != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
@@ -657,7 +668,7 @@ func (s *Service) handleTeamKudosGet() http.HandlerFunc {
 		}
 
 		query := r.URL.Query()
-		date, err := resolveTeamCheckinDate(query.Get("date"), query.Get("tz"))
+		date, err := resolveTeamCheckinDate(query.Get("date"), s.checkinTimezone(ctx, teamID, query.Get("tz")))
 		if err != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 			return
@@ -733,7 +744,7 @@ func (s *Service) handleTeamKudoCreate(tc *checkin.Service) http.HandlerFunc {
 			return
 		}
 
-		resolvedDate, err := resolveTeamCheckinDate(kudo.KudosDate, kudo.TimeZone)
+		resolvedDate, err := resolveTeamCheckinDate(kudo.KudosDate, s.checkinTimezone(ctx, teamID, kudo.TimeZone))
 		if err != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 			return
@@ -797,7 +808,7 @@ func (s *Service) handleTeamKudoUpdate(tc *checkin.Service) http.HandlerFunc {
 			return
 		}
 
-		resolvedDate, err := resolveTeamCheckinDate(kudo.KudosDate, kudo.TimeZone)
+		resolvedDate, err := resolveTeamCheckinDate(kudo.KudosDate, s.checkinTimezone(ctx, teamID, kudo.TimeZone))
 		if err != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 			return

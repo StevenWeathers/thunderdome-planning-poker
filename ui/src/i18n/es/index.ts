@@ -1479,6 +1479,11 @@ const es: Translation = {
   workItemEditTitle: 'Editar el título',
   workItemCreatedAt: 'Creado: {time:string}',
   workItemUpdatedAt: 'Actualizado: {time:string}',
+  checkinTeamTimezone: 'Zona horaria predeterminada del equipo: {timezone:string}',
+  checkinTeamTimezoneSet: 'Usar como predeterminada del equipo',
+  checkinTeamTimezoneRemove: 'Quitar la predeterminada del equipo',
+  checkinTeamTimezoneSaved: 'Zona horaria del equipo guardada',
+  checkinTeamTimezoneSaveError: 'Error al guardar la zona horaria del equipo',
 };
 
 export default es;
