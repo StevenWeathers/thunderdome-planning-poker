@@ -1202,6 +1202,16 @@ const ru: Translation = {
   richTextColorDefault: 'Цвет по умолчанию',
   richTextHighlight: 'Выделение цветом',
   richTextHighlightNone: 'Без выделения',
+  richTextInsertImage: 'Вставить изображение',
+  richTextImageDescription: 'Описание изображения',
+  richTextImageFile: 'Файл изображения',
+  richTextImageUploading: 'Загрузка изображения…',
+  workItemImageTooLarge: 'Изображение не может быть больше 5 МБ.',
+  workItemImageInvalid: 'Можно добавлять только изображения PNG, JPEG, GIF и WebP.',
+  workItemImageQuota: 'Место для изображений этого проекта закончилось.',
+  workItemImageError: 'Не удалось загрузить изображение.',
+  workItemTooLarge: 'Элемент слишком большой для сохранения. Сократите описание.',
+  workItemImageDimensions: 'В изображении слишком много пикселей. Уменьшите его.',
 };
 
 export default ru;

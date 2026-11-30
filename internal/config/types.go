@@ -111,6 +111,8 @@ type Feature struct {
 	Storyboard  bool
 	Project     bool
 	HealthCheck bool `mapstructure:"health_check"`
+	// ProjectImageUploads allows images to be uploaded into work item descriptions
+	ProjectImageUploads bool `mapstructure:"project_image_uploads"`
 }
 
 // Google is the application Google OAuth2 configuration

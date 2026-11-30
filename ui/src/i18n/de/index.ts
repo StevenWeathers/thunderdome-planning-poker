@@ -1211,6 +1211,16 @@ const de: Translation = {
   richTextColorDefault: 'Standardfarbe',
   richTextHighlight: 'Hervorhebung',
   richTextHighlightNone: 'Keine Hervorhebung',
+  richTextInsertImage: 'Bild einfügen',
+  richTextImageDescription: 'Bildbeschreibung',
+  richTextImageFile: 'Bilddatei',
+  richTextImageUploading: 'Bild wird hochgeladen…',
+  workItemImageTooLarge: 'Bilder dürfen höchstens 5 MB groß sein.',
+  workItemImageInvalid: 'Nur PNG-, JPEG-, GIF- und WebP-Bilder sind möglich.',
+  workItemImageQuota: 'Der Speicherplatz für Bilder dieses Projekts ist voll.',
+  workItemImageError: 'Das Bild konnte nicht hochgeladen werden.',
+  workItemTooLarge: 'Das Element ist zu groß zum Speichern. Kürze die Beschreibung.',
+  workItemImageDimensions: 'Das Bild hat zu viele Pixel. Verkleinere es.',
 };
 
 export default de;

@@ -3,9 +3,9 @@ import { page, userEvent } from 'vitest/browser';
 import { describe, expect, it, vi } from 'vitest';
 import RichTextEditor from './RichTextEditor.svelte';
 
-function setup(content = '') {
+function setup(content = '', uploadImage?: (file: File) => Promise<string>) {
   const onChange = vi.fn();
-  render(RichTextEditor, { content, label: 'Description', onChange });
+  render(RichTextEditor, { content, label: 'Description', onChange, uploadImage });
 
   return { onChange, textbox: page.getByRole('textbox', { name: 'Description' }) };
 }
@@ -139,6 +139,71 @@ describe('RichTextEditor', () => {
     expect(of('green')?.color).toBe('rgb(22, 163, 74)');
     expect(of('marked')?.backgroundColor).toBe('rgba(250, 204, 21, 0.4)');
     expect(of(' plain!')?.color ?? '').toBe('');
+  });
+
+  const png = (name: string) => new File([new Uint8Array([137, 80, 78, 71])], name, { type: 'image/png' });
+
+  it('offers no images without somewhere to store them', async () => {
+    setup();
+
+    await expect.element(page.getByRole('button', { name: 'Bold' })).toBeVisible();
+    expect(page.getByRole('button', { name: 'Insert image' }).query()).toBeNull();
+  });
+
+  it('uploads a chosen file and inserts it with its description', async () => {
+    const uploadImage = vi.fn(() => Promise.resolve('/api/projects/p/images/1'));
+    const { onChange } = setup('', uploadImage);
+
+    await userEvent.click(page.getByRole('button', { name: 'Insert image' }));
+    await userEvent.fill(page.getByRole('textbox', { name: 'Image description' }), 'Sign in screen');
+    await userEvent.upload(page.getByLabelText('Image file'), png('shot.png'));
+
+    // an image alone is a description, not an empty one
+    await vi.waitFor(() => {
+      const image = latest(onChange).container.querySelector('img');
+      expect(image?.getAttribute('src')).toBe('/api/projects/p/images/1');
+      expect(image?.getAttribute('alt')).toBe('Sign in screen');
+    });
+    expect(uploadImage).toHaveBeenCalledOnce();
+  });
+
+  it('uploads a pasted image', async () => {
+    const uploadImage = vi.fn(() => Promise.resolve('/api/projects/p/images/2'));
+    const { onChange, textbox } = setup('', uploadImage);
+    await userEvent.click(textbox);
+
+    const clipboardData = new DataTransfer();
+    clipboardData.items.add(png('image.png'));
+    textbox.element().dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+
+    await vi.waitFor(() => expect(latest(onChange).container.querySelector('img')?.getAttribute('alt')).toBe('image'));
+  });
+
+  it('inserts nothing when an upload fails', async () => {
+    const uploadImage = vi.fn(() => Promise.reject(new Error('no')));
+    const { onChange } = setup('', uploadImage);
+
+    await userEvent.click(page.getByRole('button', { name: 'Insert image' }));
+    await userEvent.upload(page.getByLabelText('Image file'), png('shot.png'));
+
+    await vi.waitFor(() => expect(uploadImage).toHaveBeenCalled());
+    expect(onChange).not.toHaveBeenCalledWith(expect.stringContaining('<img'));
+  });
+
+  it('keeps existing images through an edit, except unsafe sources', async () => {
+    const { onChange, textbox } = setup(
+      '<p>text <img src="/api/projects/p/images/3" alt="a" width="20"></p>' +
+        '<p><img src="https://example.com/b.png" alt="b"><img src="data:image/png;base64,iVBORw0KGgo=" alt="c"></p>' +
+        '<p><img src="//example.com/d.png" alt="d"><img src="javascript:alert(1)" alt="e"></p>',
+    );
+
+    await userEvent.click(textbox.getByText('text'));
+    await userEvent.keyboard('{Home}!');
+
+    await vi.waitFor(() => expect(latest(onChange).container.textContent).toContain('!'));
+    const { container } = latest(onChange);
+    expect([...container.querySelectorAll('img')].map(image => image.alt)).toEqual(['a', 'b', 'c']);
+    expect(container.querySelector('img')?.getAttribute('width')).toBe('20');
   });
 
   it('adds only web and mail links', async () => {

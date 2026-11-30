@@ -6,7 +6,9 @@
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import LL from '../../i18n/i18n-svelte';
+  import { AppConfig } from '../../config';
   import { apiErrorCode, itemLookupName } from './itemLookups';
+  import { prepareImage } from '../forms/prepareImage';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -51,6 +53,37 @@
   let assigneeIds = $state<string[]>(initial?.assignees.map(assignee => assignee.id) ?? []);
   let description = $state(initial?.description ?? '');
   let saving = $state(false);
+  let uploading = $state(false);
+
+  // the largest image the server takes
+  const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+
+  const imageErrors: Record<string, () => string> = {
+    IMAGE_TOO_LARGE: () => $LL.workItemImageTooLarge(),
+    IMAGE_INVALID: () => $LL.workItemImageInvalid(),
+    IMAGE_DIMENSIONS_TOO_LARGE: () => $LL.workItemImageDimensions(),
+    IMAGE_QUOTA_REACHED: () => $LL.workItemImageQuota(),
+  };
+
+  async function uploadImage(original: File): Promise<string> {
+    try {
+      // shrunk first, so a large photo is not refused for its size
+      const file = await prepareImage(original);
+      if (file.size > IMAGE_MAX_BYTES) {
+        notifications.danger($LL.workItemImageTooLarge());
+        throw new Error('IMAGE_TOO_LARGE');
+      }
+      const result = await xfetch(`${projectPrefix}/images`, { method: 'POST', body: file }).then(res => res.json());
+
+      return `${AppConfig.PathPrefix}${projectPrefix}/images/${result.data.id}`;
+    } catch (error) {
+      if (!(error instanceof Error)) {
+        const message = imageErrors[await apiErrorCode(error)];
+        notifications.danger(message ? message() : $LL.workItemImageError());
+      }
+      throw error;
+    }
+  }
   let focusInput: any;
 
   // someone already assigned stays selectable after losing access to the project
@@ -90,6 +123,7 @@
     ITEM_PARENT_INVALID: () => $LL.workItemParentInvalid(),
     ITEM_CHILDREN_INVALID: () => $LL.workItemChildrenInvalid(),
     ITEM_ASSIGNEE_INVALID: () => $LL.workItemAssigneeInvalid(),
+    REQUEST_TOO_LARGE: () => $LL.workItemTooLarge(),
   };
 
   function onSubmit(event: Event) {
@@ -228,12 +262,14 @@
           label={$LL.description()}
           id="itemDescription"
           onChange={(html: string) => (description = html)}
+          uploadImage={AppConfig.FeatureProjectImageUploads ? uploadImage : undefined}
+          onBusy={(busy: boolean) => (uploading = busy)}
         />
       {/await}
     </div>
 
     <div class="text-right">
-      <SolidButton type="submit" disabled={saving || title.trim() === '' || !typeId} testid="item-save">
+      <SolidButton type="submit" disabled={saving || uploading || title.trim() === '' || !typeId} testid="item-save">
         {$LL.save()}
       </SolidButton>
     </div>

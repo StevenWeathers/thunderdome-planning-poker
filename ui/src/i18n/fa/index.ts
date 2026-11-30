@@ -1196,6 +1196,16 @@ const fa: Translation = {
   richTextColorDefault: 'رنگ پیش‌فرض',
   richTextHighlight: 'هایلایت',
   richTextHighlightNone: 'بدون هایلایت',
+  richTextInsertImage: 'درج تصویر',
+  richTextImageDescription: 'توضیح تصویر',
+  richTextImageFile: 'فایل تصویر',
+  richTextImageUploading: 'در حال بارگذاری تصویر…',
+  workItemImageTooLarge: 'تصویر نباید بزرگ‌تر از ۵ مگابایت باشد.',
+  workItemImageInvalid: 'فقط تصاویر PNG، JPEG، GIF و WebP قابل افزودن‌اند.',
+  workItemImageQuota: 'فضای تصاویر این پروژه پر است.',
+  workItemImageError: 'تصویر بارگذاری نشد.',
+  workItemTooLarge: 'مورد برای ذخیره بیش از حد بزرگ است. توضیح را کوتاه کنید.',
+  workItemImageDimensions: 'تصویر پیکسل‌های زیادی دارد. آن را کوچک کنید.',
 };
 
 export default fa;

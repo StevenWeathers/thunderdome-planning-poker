@@ -25,7 +25,10 @@ const apiclient: ApiClientFactory = handle401 => {
       },
     };
 
-    if (customConfig.body) {
+    // files are sent as they are, with their own content type
+    if (customConfig.body instanceof Blob) {
+      config.headers = { 'content-type': customConfig.body.type, ...customConfig.headers };
+    } else if (customConfig.body) {
       config.body = JSON.stringify(config.body);
     }
 

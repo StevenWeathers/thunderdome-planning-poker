@@ -257,6 +257,10 @@
 </ProjectPageLayout>
 
 <style>
+  .description :global(img) {
+    max-width: 100%;
+    height: auto;
+  }
   .description :global(table) {
     border-collapse: collapse;
     width: 100%;

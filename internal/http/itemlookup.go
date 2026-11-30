@@ -39,6 +39,11 @@ var workItemErrors = []struct {
 }{
 	{thunderdome.ErrItemLookupNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrItemNotFound, http.StatusNotFound, ENOTFOUND},
+	{thunderdome.ErrImageNotFound, http.StatusNotFound, ENOTFOUND},
+	{thunderdome.ErrImageInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrImageTooLarge, http.StatusRequestEntityTooLarge, EINVALID},
+	{thunderdome.ErrImageDimensions, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrImageQuotaReached, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrProjectNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrItemLookupExists, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrItemPriorityLevelExists, http.StatusConflict, ECONFLICT},
