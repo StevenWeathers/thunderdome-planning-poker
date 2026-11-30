@@ -1,0 +1,389 @@
+package workitem
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+
+	"github.com/jackc/pgx/v5/pgconn"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// sprintMembers is a query of a sprint's active items with the points that count for each, given an expression for the
+// sprint's ID. An item's points are skipped when items under it in the sprint have some, so work counts once. One that
+// is skipped isn't unestimated, the estimate is below it.
+func sprintMembers(sprintID string) string {
+	return fmt.Sprintf(`WITH RECURSIVE members AS (
+			SELECT i.id, i.parent_id, s.category,
+				CASE WHEN i.story_points ~ '^([0-9]+([.][0-9]+)?|[.][0-9]+)$' THEN i.story_points::numeric END AS points
+			FROM thunderdome.project_item i
+			JOIN thunderdome.item_status s ON s.id = i.status_id
+			WHERE i.sprint_id = %s AND i.archived_at IS NULL
+		), covered AS (
+			SELECT parent_id AS id FROM members WHERE points IS NOT NULL AND parent_id IS NOT NULL
+			UNION
+			SELECT i.parent_id FROM thunderdome.project_item i JOIN covered c ON i.id = c.id
+			WHERE i.parent_id IS NOT NULL
+		)
+		SELECT m.id, m.category, CASE WHEN c.id IS NULL THEN m.points END AS points,
+			m.points IS NULL AND c.id IS NULL AS unestimated
+		FROM members m
+		LEFT JOIN covered c ON c.id = m.id`, sprintID)
+}
+
+// progressOf adds up rows of category, points and unestimated
+const progressOf = `SELECT COUNT(*) FILTER (WHERE category = 'todo') AS to_do,
+		COUNT(*) FILTER (WHERE category = 'in_progress') AS in_progress,
+		COUNT(*) FILTER (WHERE category = 'done') AS done,
+		COALESCE(SUM(points), 0)::float8 AS points,
+		COALESCE(SUM(points) FILTER (WHERE category = 'done'), 0)::float8 AS done_points,
+		COUNT(*) FILTER (WHERE unestimated) AS unestimated`
+
+// sprintQuery selects sprints with their progress: of the items in them, or once completed of what was recorded then
+var sprintQuery = `SELECT sp.id, sp.project_id, sp.name, sp.goal,
+		COALESCE(to_char(sp.start_date, 'YYYY-MM-DD'), ''), COALESCE(to_char(sp.end_date, 'YYYY-MM-DD'), ''),
+		CASE WHEN sp.completed_at IS NOT NULL THEN 'completed' WHEN sp.started_at IS NOT NULL THEN 'active'
+			ELSE 'planned' END,
+		sp.started_at, sp.completed_at, sp.created_at, sp.updated_at,
+		p.to_do, p.in_progress, p.done, p.points, p.done_points, p.unestimated
+	FROM thunderdome.project_sprint sp
+	CROSS JOIN LATERAL (
+		` + progressOf + `
+		FROM (
+			SELECT live.category, live.points, live.unestimated
+			FROM (` + sprintMembers("sp.id") + `) live
+			WHERE sp.completed_at IS NULL
+			UNION ALL
+			SELECT r.end_category, r.end_points, r.end_unestimated
+			FROM thunderdome.project_sprint_item r
+			WHERE sp.completed_at IS NOT NULL AND r.sprint_id = sp.id AND r.at_end
+		) counted
+	) p
+	WHERE sp.project_id = $1`
+
+func scanSprint(row interface{ Scan(dest ...any) error }) (*thunderdome.Sprint, error) {
+	s := &thunderdome.Sprint{}
+	if err := row.Scan(&s.ID, &s.ProjectID, &s.Name, &s.Goal, &s.StartDate, &s.EndDate, &s.State, &s.StartedAt,
+		&s.CompletedAt, &s.CreatedAt, &s.UpdatedAt, &s.Progress.ToDo, &s.Progress.InProgress, &s.Progress.Done,
+		&s.Progress.Points, &s.Progress.DonePoints, &s.Progress.Unestimated); err != nil {
+		return nil, err
+	}
+
+	return s, nil
+}
+
+// ListSprints gets a project's sprints: the active one, then those planned by start date, then those completed, newest
+// first
+func (s *Service) ListSprints(ctx context.Context, projectID string) ([]*thunderdome.Sprint, error) {
+	rows, err := s.DB.QueryContext(ctx,
+		sprintQuery+` ORDER BY sp.completed_at IS NOT NULL, sp.completed_at DESC, sp.started_at IS NULL,
+			sp.start_date NULLS LAST, sp.created_at, sp.id`,
+		projectID,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("list sprints error: %w", err)
+	}
+	defer rows.Close()
+
+	sprints := make([]*thunderdome.Sprint, 0)
+	for rows.Next() {
+		sprint, err := scanSprint(rows)
+		if err != nil {
+			return nil, fmt.Errorf("scan sprint error: %w", err)
+		}
+		sprints = append(sprints, sprint)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list sprints error: %w", err)
+	}
+
+	return sprints, nil
+}
+
+// GetSprint gets one of a project's sprints
+func (s *Service) GetSprint(ctx context.Context, projectID string, sprintID string) (*thunderdome.Sprint, error) {
+	sprint, err := scanSprint(s.DB.QueryRowContext(ctx, sprintQuery+` AND sp.id = $2`, projectID, sprintID))
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, thunderdome.ErrSprintNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("get sprint error: %w", err)
+	}
+
+	return sprint, nil
+}
+
+func sprintWriteError(action string, err error) error {
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+		if pgErr.ConstraintName == "idx_project_sprint_active" {
+			return thunderdome.ErrSprintActive
+		}
+
+		return thunderdome.ErrSprintExists
+	}
+
+	return fmt.Errorf("%s sprint error: %w", action, err)
+}
+
+// sprintState gets the state of one of a project's sprints
+func sprintState(ctx context.Context, q querier, projectID string, sprintID string) (string, error) {
+	var started, completed bool
+	err := q.QueryRowContext(ctx,
+		`SELECT started_at IS NOT NULL, completed_at IS NOT NULL FROM thunderdome.project_sprint
+		WHERE project_id = $1 AND id = $2`,
+		projectID, sprintID,
+	).Scan(&started, &completed)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", thunderdome.ErrSprintNotFound
+	}
+	if err != nil {
+		return "", fmt.Errorf("find sprint error: %w", err)
+	}
+
+	switch {
+	case completed:
+		return thunderdome.SprintCompleted, nil
+	case started:
+		return thunderdome.SprintActive, nil
+	}
+
+	return thunderdome.SprintPlanned, nil
+}
+
+// checkSprint confirms an item can be put into the sprint: one of the project's that isn't completed
+func checkSprint(ctx context.Context, q querier, projectID string, sprintID string) error {
+	state, err := sprintState(ctx, q, projectID, sprintID)
+	if errors.Is(err, thunderdome.ErrSprintNotFound) {
+		return thunderdome.ErrSprintInvalid
+	}
+	if err != nil {
+		return err
+	}
+	if state == thunderdome.SprintCompleted {
+		return thunderdome.ErrSprintCompleted
+	}
+
+	return nil
+}
+
+// CreateSprint adds a planned sprint to a project. The input must be normalized.
+func (s *Service) CreateSprint(ctx context.Context, projectID string, userID string,
+	input thunderdome.SprintInput,
+) (*thunderdome.Sprint, error) {
+	var id string
+	err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		if err := tx.QueryRowContext(ctx,
+			`INSERT INTO thunderdome.project_sprint (project_id, name, goal, start_date, end_date, created_by)
+			VALUES ($1, $2, $3, NULLIF($4, '')::date, NULLIF($5, '')::date, $6) RETURNING id`,
+			projectID, input.Name, input.Goal, input.StartDate, input.EndDate, userID,
+		).Scan(&id); err != nil {
+			return sprintWriteError("create", err)
+		}
+
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return s.GetSprint(ctx, projectID, id)
+}
+
+// UpdateSprint replaces the values of a sprint that isn't completed. A running one keeps both its dates. The input
+// must be normalized.
+func (s *Service) UpdateSprint(ctx context.Context, projectID string, sprintID string,
+	input thunderdome.SprintInput,
+) (*thunderdome.Sprint, error) {
+	err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		state, err := sprintState(ctx, tx, projectID, sprintID)
+		if err != nil {
+			return err
+		}
+		if state == thunderdome.SprintCompleted {
+			return thunderdome.ErrSprintCompleted
+		}
+		if state == thunderdome.SprintActive && !thunderdome.ValidSprintPeriod(input.StartDate, input.EndDate) {
+			return thunderdome.ErrSprintInvalid
+		}
+
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.project_sprint SET name = $2, goal = $3, start_date = NULLIF($4, '')::date,
+				end_date = NULLIF($5, '')::date, updated_at = NOW()
+			WHERE id = $1`,
+			sprintID, input.Name, input.Goal, input.StartDate, input.EndDate,
+		); err != nil {
+			return sprintWriteError("update", err)
+		}
+
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return s.GetSprint(ctx, projectID, sprintID)
+}
+
+// DeleteSprint removes a sprint and its record, its items go back to the backlog
+func (s *Service) DeleteSprint(ctx context.Context, projectID string, sprintID string, userID string) error {
+	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		if _, err := sprintState(ctx, tx, projectID, sprintID); err != nil {
+			return err
+		}
+		ids, err := queryIDs(ctx, tx, `SELECT id FROM thunderdome.project_item WHERE sprint_id = $1`, sprintID)
+		if err != nil {
+			return err
+		}
+		if err := setGroup(ctx, tx, userID, sprintColumn, ids, ""); err != nil {
+			return err
+		}
+
+		if _, err := tx.ExecContext(ctx,
+			`DELETE FROM thunderdome.project_sprint WHERE id = $1`, sprintID,
+		); err != nil {
+			return fmt.Errorf("delete sprint error: %w", err)
+		}
+
+		return nil
+	})
+}
+
+// StartSprint starts a planned sprint when no other is running, recording what is in it
+func (s *Service) StartSprint(ctx context.Context, projectID string, sprintID string, startDate string,
+	endDate string,
+) error {
+	if !thunderdome.ValidSprintPeriod(startDate, endDate) {
+		return thunderdome.ErrSprintInvalid
+	}
+
+	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		state, err := sprintState(ctx, tx, projectID, sprintID)
+		if err != nil {
+			return err
+		}
+		switch state {
+		case thunderdome.SprintCompleted:
+			return thunderdome.ErrSprintCompleted
+		case thunderdome.SprintActive:
+			return thunderdome.ErrSprintActive
+		}
+
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.project_sprint SET start_date = $2::date, end_date = $3::date, started_at = NOW(),
+				updated_at = NOW()
+			WHERE id = $1`,
+			sprintID, startDate, endDate,
+		); err != nil {
+			return sprintWriteError("start", err)
+		}
+
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.project_sprint_item (sprint_id, item_id, at_start, start_points)
+			SELECT $1, live.id, TRUE, live.points FROM (`+sprintMembers("$1")+`) live`,
+			sprintID,
+		); err != nil {
+			return fmt.Errorf("record sprint start error: %w", err)
+		}
+
+		return nil
+	})
+}
+
+// CompleteSprint completes the running sprint, recording what is in it. Unfinished items move to a planned sprint or
+// back to the backlog, finished ones stay.
+func (s *Service) CompleteSprint(ctx context.Context, projectID string, sprintID string, userID string,
+	unfinished string, targetID string,
+) error {
+	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		state, err := sprintState(ctx, tx, projectID, sprintID)
+		if err != nil {
+			return err
+		}
+		if state != thunderdome.SprintActive {
+			return thunderdome.ErrSprintNotActive
+		}
+
+		switch unfinished {
+		case thunderdome.SprintUnfinishedBacklog:
+			targetID = ""
+		case thunderdome.SprintUnfinishedMove:
+			if targetID == "" || targetID == sprintID {
+				return thunderdome.ErrSprintInvalid
+			}
+			if err := checkSprint(ctx, tx, projectID, targetID); err != nil {
+				return err
+			}
+		default:
+			return thunderdome.ErrSprintInvalid
+		}
+
+		// recorded before anything moves out
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.project_sprint_item (sprint_id, item_id, at_end, end_points, end_unestimated,
+				end_category)
+			SELECT $1, live.id, TRUE, live.points, live.unestimated, live.category
+			FROM (`+sprintMembers("$1")+`) live
+			ON CONFLICT (sprint_id, item_id) DO UPDATE SET at_end = TRUE, end_points = EXCLUDED.end_points,
+				end_unestimated = EXCLUDED.end_unestimated, end_category = EXCLUDED.end_category`,
+			sprintID,
+		); err != nil {
+			return fmt.Errorf("record sprint completion error: %w", err)
+		}
+
+		ids, err := queryIDs(ctx, tx,
+			`SELECT i.id FROM thunderdome.project_item i
+			JOIN thunderdome.item_status s ON s.id = i.status_id
+			WHERE i.sprint_id = $1 AND i.archived_at IS NULL AND s.category <> $2`,
+			sprintID, thunderdome.ItemCategoryDone,
+		)
+		if err != nil {
+			return err
+		}
+		if err := setGroup(ctx, tx, userID, sprintColumn, ids, targetID); err != nil {
+			return err
+		}
+
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.project_sprint SET completed_at = NOW(), updated_at = NOW() WHERE id = $1`, sprintID,
+		); err != nil {
+			return fmt.Errorf("complete sprint error: %w", err)
+		}
+
+		return nil
+	})
+}
+
+// SetItemsSprint puts active items into a sprint that isn't completed, or into the backlog when it is empty. With
+// includeChildren the items under each go too, other than any in a sprint of their own. A single item can be ranked
+// at the same time, as when dragged into place.
+func (s *Service) SetItemsSprint(ctx context.Context, projectID string, userID string, itemIDs []string,
+	sprintID string, includeChildren bool, afterID string, beforeID string,
+) error {
+	ranking := afterID != "" || beforeID != ""
+	if ranking && len(itemIDs) != 1 {
+		return thunderdome.ErrItemRankInvalid
+	}
+
+	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		if sprintID != "" {
+			if err := checkSprint(ctx, tx, projectID, sprintID); err != nil {
+				return err
+			}
+		}
+		ids, err := itemsToGroup(ctx, tx, projectID, sprintColumn, itemIDs, includeChildren)
+		if err != nil {
+			return err
+		}
+		if err := setGroup(ctx, tx, userID, sprintColumn, ids, sprintID); err != nil {
+			return err
+		}
+		if !ranking {
+			return nil
+		}
+
+		return placeItem(ctx, tx, projectID, itemIDs[0], afterID, beforeID)
+	})
+}

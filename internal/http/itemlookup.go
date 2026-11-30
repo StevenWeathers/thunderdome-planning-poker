@@ -73,6 +73,12 @@ var workItemErrors = []struct {
 	{thunderdome.ErrReleaseExists, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrReleaseInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrReleaseReleased, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrSprintNotFound, http.StatusNotFound, ENOTFOUND},
+	{thunderdome.ErrSprintExists, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrSprintInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrSprintCompleted, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrSprintActive, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrSprintNotActive, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrItemRelationNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrItemRelationInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemRelationExists, http.StatusConflict, ECONFLICT},
@@ -99,6 +105,7 @@ func (s *Service) workItemFailure(w http.ResponseWriter, r *http.Request, action
 		zap.String("lookup_id", r.PathValue("lookupId")),
 		zap.String("link_id", r.PathValue("linkId")),
 		zap.String("release_id", r.PathValue("releaseId")),
+		zap.String("sprint_id", r.PathValue("sprintId")),
 		zap.String("comment_id", r.PathValue("commentId")))
 	s.Failure(w, r, http.StatusInternalServerError, err)
 }

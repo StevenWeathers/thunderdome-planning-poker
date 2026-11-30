@@ -21,6 +21,7 @@
   import type { NotificationService } from '../../types/notifications';
   import type { ProjectMeta } from '../../types/project';
   import type { Release } from '../../types/release';
+  import type { Sprint } from '../../types/sprint';
   import type { ItemAssignee, ItemLookups, WorkItem } from '../../types/workitem';
 
   interface Props {
@@ -42,6 +43,7 @@
   let users = $state<ItemAssignee[]>([]);
   let labels = $state<string[]>([]);
   let releases = $state<Release[]>([]);
+  let sprints = $state<Sprint[]>([]);
   let items = $state<WorkItem[]>([]);
   let itemCount = $state(0);
   let filters = $state<ItemFilterValues>(emptyItemFilters());
@@ -131,7 +133,7 @@
 
     loadProjectItemContext(xfetch, projectPrefix)
       .then(context => {
-        ({ projectName, meta, lookups, users, labels, releases } = context);
+        ({ projectName, meta, lookups, users, labels, releases, sprints } = context);
         getItems();
       })
       .catch(async error => {
@@ -195,6 +197,7 @@
     {#if createStatus !== null}
       <ItemForm
         {releases}
+        {sprints}
         initialStatusId={createStatus}
         {lookups}
         {users}

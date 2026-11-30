@@ -5289,18 +5289,18 @@ type RootTranslation = {
 	 * @param {number} done
 	 * @param {number} total
 	 */
-	releaseProgressDone: RequiredParams<'done' | 'total'>
+	progressDone: RequiredParams<'done' | 'total'>
 	/**
 	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​p​o​i​n​t​s
 	 * @param {number} done
 	 * @param {number} total
 	 */
-	releaseProgressPoints: RequiredParams<'done' | 'total'>
+	progressPoints: RequiredParams<'done' | 'total'>
 	/**
 	 * {​c​o​u​n​t​}​ ​w​i​t​h​o​u​t​ ​p​o​i​n​t​s
 	 * @param {number} count
 	 */
-	releaseUnestimated: RequiredParams<'count'>
+	progressUnestimated: RequiredParams<'count'>
 	/**
 	 * N​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​i​n​ ​t​h​i​s​ ​r​e​l​e​a​s​e​ ​y​e​t​.
 	 */
@@ -5386,11 +5386,11 @@ type RootTranslation = {
 	/**
 	 * I​n​c​l​u​d​e​ ​t​h​e​m
 	 */
-	releaseChildrenYes: string
+	childrenInclude: string
 	/**
 	 * O​n​l​y​ ​t​h​i​s​ ​i​t​e​m
 	 */
-	releaseChildrenNo: string
+	childrenOnly: string
 	/**
 	 * R​e​l​e​a​s​e​ ​s​a​v​e​d​.
 	 */
@@ -5435,6 +5435,166 @@ type RootTranslation = {
 	 * T​h​a​t​ ​r​e​l​e​a​s​e​ ​h​a​s​ ​a​l​r​e​a​d​y​ ​b​e​e​n​ ​r​e​l​e​a​s​e​d​.
 	 */
 	releaseReleasedError: string
+	/**
+	 * B​a​c​k​l​o​g
+	 */
+	backlog: string
+	/**
+	 * S​p​r​i​n​t
+	 */
+	workItemSprint: string
+	/**
+	 * C​r​e​a​t​e​ ​s​p​r​i​n​t
+	 */
+	sprintCreate: string
+	/**
+	 * E​d​i​t​ ​s​p​r​i​n​t
+	 */
+	sprintEdit: string
+	/**
+	 * G​o​a​l
+	 */
+	sprintGoal: string
+	/**
+	 * S​t​a​r​t​ ​s​p​r​i​n​t
+	 */
+	sprintStart: string
+	/**
+	 * C​o​m​p​l​e​t​e​ ​s​p​r​i​n​t
+	 */
+	sprintComplete: string
+	/**
+	 * A​c​t​i​v​e
+	 */
+	sprintActive: string
+	/**
+	 * P​l​a​n​n​e​d
+	 */
+	sprintPlanned: string
+	/**
+	 * C​o​m​p​l​e​t​e​d​ ​s​p​r​i​n​t​s​ ​(​{​c​o​u​n​t​}​)
+	 * @param {number} count
+	 */
+	sprintsCompleted: RequiredParams<'count'>
+	/**
+	 * C​o​m​p​l​e​t​e​d​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 */
+	sprintCompletedOn: RequiredParams<'date'>
+	/**
+	 * D​r​a​g​ ​i​t​e​m​s​ ​h​e​r​e​ ​t​o​ ​p​l​a​n​ ​t​h​i​s​ ​s​p​r​i​n​t​.
+	 */
+	sprintEmpty: string
+	/**
+	 * T​h​e​ ​b​a​c​k​l​o​g​ ​i​s​ ​e​m​p​t​y​.
+	 */
+	backlogEmpty: string
+	/**
+	 * S​h​o​w​i​n​g​ ​t​h​e​ ​f​i​r​s​t​ ​{​c​o​u​n​t​}​ ​i​t​e​m​s​.
+	 * @param {number} count
+	 */
+	backlogTruncated: RequiredParams<'count'>
+	/**
+	 * M​o​v​e​ ​t​o
+	 */
+	sprintMoveTo: string
+	/**
+	 * M​o​v​e​ ​{​k​e​y​}​ ​t​o
+	 * @param {string} key
+	 */
+	sprintMoveItem: RequiredParams<'key'>
+	/**
+	 * S​t​a​r​t​ ​{​n​a​m​e​}​?
+	 * @param {string} name
+	 */
+	sprintStartPrompt: RequiredParams<'name'>
+	/**
+	 * C​o​m​p​l​e​t​e​ ​{​n​a​m​e​}​?
+	 * @param {string} name
+	 */
+	sprintCompletePrompt: RequiredParams<'name'>
+	/**
+	 * {​c​o​u​n​t​}​ ​i​t​e​m​s​ ​a​r​e​n​'​t​ ​d​o​n​e​.​ ​W​h​e​r​e​ ​s​h​o​u​l​d​ ​t​h​e​y​ ​g​o​?
+	 * @param {number} count
+	 */
+	sprintUnfinished: RequiredParams<'count'>
+	/**
+	 * B​a​c​k​ ​t​o​ ​t​h​e​ ​b​a​c​k​l​o​g
+	 */
+	sprintUnfinishedBacklog: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​s​p​r​i​n​t​ ​a​n​d​ ​i​t​s​ ​r​e​c​o​r​d​?​ ​I​t​s​ ​w​o​r​k​ ​i​t​e​m​s​ ​g​o​ ​t​o​ ​t​h​e​ ​b​a​c​k​l​o​g​.
+	 */
+	sprintDeleteConfirm: string
+	/**
+	 * F​i​l​t​e​r​ ​b​y​ ​s​p​r​i​n​t
+	 */
+	sprintFilter: string
+	/**
+	 * A​l​l​ ​s​p​r​i​n​t​s
+	 */
+	sprintAll: string
+	/**
+	 * N​o​ ​s​p​r​i​n​t
+	 */
+	sprintNone: string
+	/**
+	 * M​o​v​e​ ​t​h​e​ ​i​t​e​m​s​ ​u​n​d​e​r​ ​i​t​ ​t​o​ ​{​n​a​m​e​}​ ​t​o​o​?
+	 * @param {string} name
+	 */
+	sprintChildrenMove: RequiredParams<'name'>
+	/**
+	 * S​e​n​d​ ​t​h​e​ ​i​t​e​m​s​ ​u​n​d​e​r​ ​i​t​ ​t​o​ ​t​h​e​ ​b​a​c​k​l​o​g​ ​t​o​o​?
+	 */
+	sprintChildrenRemove: string
+	/**
+	 * S​p​r​i​n​t​ ​s​a​v​e​d​.
+	 */
+	sprintSaved: string
+	/**
+	 * S​p​r​i​n​t​ ​d​e​l​e​t​e​d​.
+	 */
+	sprintDeleted: string
+	/**
+	 * S​p​r​i​n​t​ ​s​t​a​r​t​e​d​.
+	 */
+	sprintStarted: string
+	/**
+	 * S​p​r​i​n​t​ ​c​o​m​p​l​e​t​e​d​.
+	 */
+	sprintCompletedMessage: string
+	/**
+	 * S​p​r​i​n​t​ ​i​t​e​m​s​ ​u​p​d​a​t​e​d​.
+	 */
+	sprintItemsUpdated: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​s​p​r​i​n​t​s​.
+	 */
+	sprintError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​c​h​a​n​g​e​ ​t​h​e​ ​s​p​r​i​n​t​.
+	 */
+	sprintSaveError: string
+	/**
+	 * T​h​i​s​ ​p​r​o​j​e​c​t​ ​a​l​r​e​a​d​y​ ​h​a​s​ ​a​ ​s​p​r​i​n​t​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​.
+	 */
+	sprintExists: string
+	/**
+	 * T​h​e​ ​d​a​t​e​s​ ​a​r​e​ ​m​i​s​s​i​n​g​ ​o​r​ ​t​h​e​ ​w​r​o​n​g​ ​w​a​y​ ​r​o​u​n​d​.
+	 */
+	sprintDatesInvalid: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​c​h​a​n​g​e​ ​t​h​e​ ​s​p​r​i​n​t​'​s​ ​i​t​e​m​s​.
+	 */
+	sprintItemsError: string
+	/**
+	 * T​h​a​t​ ​s​p​r​i​n​t​ ​h​a​s​ ​a​l​r​e​a​d​y​ ​b​e​e​n​ ​c​o​m​p​l​e​t​e​d​.
+	 */
+	sprintClosedError: string
+	/**
+	 * A​n​o​t​h​e​r​ ​s​p​r​i​n​t​ ​i​s​ ​a​l​r​e​a​d​y​ ​r​u​n​n​i​n​g​.
+	 */
+	sprintOtherActive: string
 }
 
 export type TranslationFunctions = {
@@ -10611,15 +10771,15 @@ export type TranslationFunctions = {
 	/**
 	 * {done} of {total} done
 	 */
-	releaseProgressDone: (arg: { done: number, total: number }) => LocalizedString
+	progressDone: (arg: { done: number, total: number }) => LocalizedString
 	/**
 	 * {done} of {total} points
 	 */
-	releaseProgressPoints: (arg: { done: number, total: number }) => LocalizedString
+	progressPoints: (arg: { done: number, total: number }) => LocalizedString
 	/**
 	 * {count} without points
 	 */
-	releaseUnestimated: (arg: { count: number }) => LocalizedString
+	progressUnestimated: (arg: { count: number }) => LocalizedString
 	/**
 	 * No work items in this release yet.
 	 */
@@ -10699,11 +10859,11 @@ export type TranslationFunctions = {
 	/**
 	 * Include them
 	 */
-	releaseChildrenYes: () => LocalizedString
+	childrenInclude: () => LocalizedString
 	/**
 	 * Only this item
 	 */
-	releaseChildrenNo: () => LocalizedString
+	childrenOnly: () => LocalizedString
 	/**
 	 * Release saved.
 	 */
@@ -10748,6 +10908,158 @@ export type TranslationFunctions = {
 	 * That release has already been released.
 	 */
 	releaseReleasedError: () => LocalizedString
+	/**
+	 * Backlog
+	 */
+	backlog: () => LocalizedString
+	/**
+	 * Sprint
+	 */
+	workItemSprint: () => LocalizedString
+	/**
+	 * Create sprint
+	 */
+	sprintCreate: () => LocalizedString
+	/**
+	 * Edit sprint
+	 */
+	sprintEdit: () => LocalizedString
+	/**
+	 * Goal
+	 */
+	sprintGoal: () => LocalizedString
+	/**
+	 * Start sprint
+	 */
+	sprintStart: () => LocalizedString
+	/**
+	 * Complete sprint
+	 */
+	sprintComplete: () => LocalizedString
+	/**
+	 * Active
+	 */
+	sprintActive: () => LocalizedString
+	/**
+	 * Planned
+	 */
+	sprintPlanned: () => LocalizedString
+	/**
+	 * Completed sprints ({count})
+	 */
+	sprintsCompleted: (arg: { count: number }) => LocalizedString
+	/**
+	 * Completed {date}
+	 */
+	sprintCompletedOn: (arg: { date: string }) => LocalizedString
+	/**
+	 * Drag items here to plan this sprint.
+	 */
+	sprintEmpty: () => LocalizedString
+	/**
+	 * The backlog is empty.
+	 */
+	backlogEmpty: () => LocalizedString
+	/**
+	 * Showing the first {count} items.
+	 */
+	backlogTruncated: (arg: { count: number }) => LocalizedString
+	/**
+	 * Move to
+	 */
+	sprintMoveTo: () => LocalizedString
+	/**
+	 * Move {key} to
+	 */
+	sprintMoveItem: (arg: { key: string }) => LocalizedString
+	/**
+	 * Start {name}?
+	 */
+	sprintStartPrompt: (arg: { name: string }) => LocalizedString
+	/**
+	 * Complete {name}?
+	 */
+	sprintCompletePrompt: (arg: { name: string }) => LocalizedString
+	/**
+	 * {count} items aren't done. Where should they go?
+	 */
+	sprintUnfinished: (arg: { count: number }) => LocalizedString
+	/**
+	 * Back to the backlog
+	 */
+	sprintUnfinishedBacklog: () => LocalizedString
+	/**
+	 * Delete this sprint and its record? Its work items go to the backlog.
+	 */
+	sprintDeleteConfirm: () => LocalizedString
+	/**
+	 * Filter by sprint
+	 */
+	sprintFilter: () => LocalizedString
+	/**
+	 * All sprints
+	 */
+	sprintAll: () => LocalizedString
+	/**
+	 * No sprint
+	 */
+	sprintNone: () => LocalizedString
+	/**
+	 * Move the items under it to {name} too?
+	 */
+	sprintChildrenMove: (arg: { name: string }) => LocalizedString
+	/**
+	 * Send the items under it to the backlog too?
+	 */
+	sprintChildrenRemove: () => LocalizedString
+	/**
+	 * Sprint saved.
+	 */
+	sprintSaved: () => LocalizedString
+	/**
+	 * Sprint deleted.
+	 */
+	sprintDeleted: () => LocalizedString
+	/**
+	 * Sprint started.
+	 */
+	sprintStarted: () => LocalizedString
+	/**
+	 * Sprint completed.
+	 */
+	sprintCompletedMessage: () => LocalizedString
+	/**
+	 * Sprint items updated.
+	 */
+	sprintItemsUpdated: () => LocalizedString
+	/**
+	 * Failed to load sprints.
+	 */
+	sprintError: () => LocalizedString
+	/**
+	 * Failed to change the sprint.
+	 */
+	sprintSaveError: () => LocalizedString
+	/**
+	 * This project already has a sprint with that name.
+	 */
+	sprintExists: () => LocalizedString
+	/**
+	 * The dates are missing or the wrong way round.
+	 */
+	sprintDatesInvalid: () => LocalizedString
+	/**
+	 * Failed to change the sprint's items.
+	 */
+	sprintItemsError: () => LocalizedString
+	/**
+	 * That sprint has already been completed.
+	 */
+	sprintClosedError: () => LocalizedString
+	/**
+	 * Another sprint is already running.
+	 */
+	sprintOtherActive: () => LocalizedString
 }
 
 export type Formatters = {}

@@ -422,6 +422,9 @@
     router.on(`${appRoutes.projects}/:projectId/items/:itemId`, params => {
       showPage(() => import('./pages/project/ProjectItem.svelte'), params, 'project-item');
     });
+    router.on(`${appRoutes.projects}/:projectId/backlog`, params => {
+      showPage(() => import('./pages/project/ProjectBacklog.svelte'), params, 'project-backlog');
+    });
     router.on(`${appRoutes.projects}/:projectId/releases`, params => {
       showPage(() => import('./pages/project/ProjectReleases.svelte'), params, 'project-releases');
     });

@@ -178,57 +178,6 @@ func checkRelease(ctx context.Context, q querier, projectID string, releaseID st
 	return nil
 }
 
-func queryIDs(ctx context.Context, tx *sql.Tx, query string, args ...any) ([]string, error) {
-	rows, err := tx.QueryContext(ctx, query, args...)
-	if err != nil {
-		return nil, fmt.Errorf("list release items error: %w", err)
-	}
-	defer rows.Close()
-
-	var ids []string
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
-			return nil, fmt.Errorf("scan release item error: %w", err)
-		}
-		ids = append(ids, id)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("list release items error: %w", err)
-	}
-
-	return ids, nil
-}
-
-// moveToRelease puts items into a release, or into none when it is empty, recording it on each that changes
-func moveToRelease(ctx context.Context, tx *sql.Tx, userID string, itemIDs []string, releaseID string) error {
-	for _, itemID := range itemIDs {
-		before, err := readItemState(ctx, tx, itemID)
-		if err != nil {
-			return err
-		}
-		result, err := tx.ExecContext(ctx,
-			`UPDATE thunderdome.project_item SET release_id = NULLIF($2, '')::uuid, updated_at = NOW()
-			WHERE id = $1 AND release_id IS DISTINCT FROM NULLIF($2, '')::uuid`,
-			itemID, releaseID,
-		)
-		if err != nil {
-			return fmt.Errorf("set item release error: %w", err)
-		}
-		if count, err := result.RowsAffected(); err != nil || count == 0 {
-			if err != nil {
-				return fmt.Errorf("set item release error: %w", err)
-			}
-			continue
-		}
-		if err := recordChanges(ctx, tx, itemID, userID, before); err != nil {
-			return err
-		}
-	}
-
-	return nil
-}
-
 // SetItemsRelease puts active items into an upcoming release, or takes them out when it is empty. With
 // includeChildren the items under each go too, other than any in a release of their own.
 func (s *Service) SetItemsRelease(ctx context.Context, projectID string, userID string, itemIDs []string,
@@ -240,39 +189,12 @@ func (s *Service) SetItemsRelease(ctx context.Context, projectID string, userID 
 				return err
 			}
 		}
-
-		var changing []string
-		for _, itemID := range itemIDs {
-			if err := ensureActive(ctx, tx, projectID, itemID); err != nil {
-				return err
-			}
-			changing = append(changing, itemID)
-			if !includeChildren {
-				continue
-			}
-			// those under it that are in no release, or in the one it is leaving
-			children, err := queryIDs(ctx, tx,
-				`WITH RECURSIVE root AS (
-					SELECT id, release_id FROM thunderdome.project_item WHERE id = $1
-				), tree AS (
-					SELECT id FROM root
-					UNION SELECT child.id FROM thunderdome.project_item child
-						JOIN tree ON child.parent_id = tree.id
-						CROSS JOIN root
-						WHERE child.archived_at IS NULL
-							AND (child.release_id IS NULL OR child.release_id = root.release_id)
-				)
-				SELECT id FROM tree WHERE id <> $1`,
-				itemID,
-			)
-			if err != nil {
-				return err
-			}
-			changing = append(changing, children...)
+		ids, err := itemsToGroup(ctx, tx, projectID, releaseColumn, itemIDs, includeChildren)
+		if err != nil {
+			return err
 		}
 
-		// worked out before anything moves, as what an item is leaving decides what goes with it
-		return moveToRelease(ctx, tx, userID, changing, releaseID)
+		return setGroup(ctx, tx, userID, releaseColumn, ids, releaseID)
 	})
 }
 
@@ -286,7 +208,7 @@ func (s *Service) DeleteRelease(ctx context.Context, projectID string, releaseID
 		if err != nil {
 			return err
 		}
-		if err := moveToRelease(ctx, tx, userID, ids, ""); err != nil {
+		if err := setGroup(ctx, tx, userID, releaseColumn, ids, ""); err != nil {
 			return err
 		}
 
@@ -336,7 +258,7 @@ func (s *Service) ShipRelease(ctx context.Context, projectID string, releaseID s
 			if err != nil {
 				return err
 			}
-			if err := moveToRelease(ctx, tx, userID, ids, targetID); err != nil {
+			if err := setGroup(ctx, tx, userID, releaseColumn, ids, targetID); err != nil {
 				return err
 			}
 		default:

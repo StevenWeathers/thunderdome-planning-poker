@@ -1,0 +1,107 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import Modal from '../global/Modal.svelte';
+  import SolidButton from '../global/SolidButton.svelte';
+  import TextInput from '../forms/TextInput.svelte';
+  import LL from '../../i18n/i18n-svelte';
+  import { apiErrorCode } from '../workitem/itemLookups';
+
+  import type { ApiClient } from '../../types/apiclient';
+  import type { NotificationService } from '../../types/notifications';
+  import type { Sprint } from '../../types/sprint';
+
+  interface Props {
+    /** the sprint being edited, null to create one */
+    sprint?: Sprint | null;
+    /** the name a new sprint starts with */
+    suggestedName?: string;
+    projectPrefix: string;
+    toggleClose: () => void;
+    handleSaved: () => void;
+    xfetch: ApiClient;
+    notifications: NotificationService;
+  }
+
+  let { sprint = null, suggestedName = '', projectPrefix, toggleClose, handleSaved, xfetch, notifications }: Props =
+    $props();
+
+  const initial = untrack(() => sprint);
+  let name = $state(initial?.name ?? untrack(() => suggestedName));
+  let goal = $state(initial?.goal ?? '');
+  let startDate = $state(initial?.startDate ?? '');
+  let endDate = $state(initial?.endDate ?? '');
+  let saving = $state(false);
+  let focusInput: any;
+
+  // a running sprint keeps both its dates
+  const datesRequired = initial?.state === 'active';
+
+  function onSubmit(event: Event) {
+    event.preventDefault();
+    saving = true;
+
+    xfetch(initial ? `${projectPrefix}/sprints/${initial.id}` : `${projectPrefix}/sprints`, {
+      method: initial ? 'PUT' : 'POST',
+      body: { name, goal, startDate, endDate },
+    })
+      .then(() => {
+        notifications.success($LL.sprintSaved());
+        handleSaved();
+      })
+      .catch(async error => {
+        saving = false;
+        const code = await apiErrorCode(error);
+        if (code === 'SPRINT_EXISTS') {
+          notifications.danger($LL.sprintExists());
+        } else if (code === 'SPRINT_INVALID') {
+          notifications.danger($LL.sprintDatesInvalid());
+        } else {
+          notifications.danger($LL.sprintSaveError());
+        }
+      });
+  }
+
+  const formTitle = $derived(sprint ? $LL.sprintEdit() : $LL.sprintCreate());
+  const labelClass = 'block text-gray-700 font-bold mb-2 dark:text-gray-400';
+
+  onMount(() => focusInput?.focus());
+</script>
+
+<Modal closeModal={toggleClose} ariaLabel={formTitle} widthClasses="md:w-1/2">
+  <form onsubmit={onSubmit} name="sprint" class="space-y-4">
+    <div>
+      <label class={labelClass} for="sprintName">{$LL.releaseName()}</label>
+      <TextInput bind:value={name} bind:this={focusInput} id="sprintName" maxlength={100} required />
+    </div>
+    <div>
+      <label class={labelClass} for="sprintGoal">{$LL.sprintGoal()}</label>
+      <textarea
+        class="w-full rounded border border-gray-300 bg-white px-4 py-2 text-gray-700 focus:border-indigo-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
+        bind:value={goal}
+        id="sprintGoal"
+        rows="3"
+        maxlength="2000"></textarea>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class={labelClass} for="sprintStartDate">{$LL.workItemStartDate()}</label>
+        <TextInput bind:value={startDate} id="sprintStartDate" type="date" required={datesRequired} />
+      </div>
+      <div>
+        <label class={labelClass} for="sprintEndDate">{$LL.workItemEndDate()}</label>
+        <TextInput
+          bind:value={endDate}
+          id="sprintEndDate"
+          type="date"
+          min={startDate || undefined}
+          required={datesRequired}
+        />
+      </div>
+    </div>
+    <div class="text-right">
+      <SolidButton type="submit" disabled={saving || name.trim() === ''} testid="sprint-save">
+        {$LL.save()}
+      </SolidButton>
+    </div>
+  </form>
+</Modal>

@@ -46,6 +46,7 @@ function setup({ role = 'ADMIN', current = release('r1', 'Version 1') } = {}) {
       '/api/projects/p1/assignable-users': { data: [] },
       '/api/projects/p1/item-labels': { data: [] },
       '/api/projects/p1/releases': { data: [current, release('r2', 'Version 2')] },
+      '/api/projects/p1/sprints': { data: [] },
       '/api/projects/p1/items?releaseId=r1&limit=1000': {
         data: [item('1', 'todo'), item('2', 'todo', '1'), item('3', 'done')],
         meta: { count: 3 },
@@ -99,7 +100,7 @@ describe('ProjectRelease', () => {
     const { xfetch } = setup();
 
     await userEvent.click(page.getByRole('button', { name: 'Remove APP-1 from the release' }));
-    await userEvent.click(page.getByTestId('release-include'));
+    await userEvent.click(page.getByTestId('children-include'));
 
     expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-release', {
       method: 'PUT',

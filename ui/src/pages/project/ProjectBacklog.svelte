@@ -1,0 +1,392 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
+  import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
+  import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
+  import SolidButton from '../../components/global/SolidButton.svelte';
+  import HollowButton from '../../components/global/HollowButton.svelte';
+  import ProgressBar from '../../components/workitem/ProgressBar.svelte';
+  import ChildrenOffer from '../../components/workitem/ChildrenOffer.svelte';
+  import PlanList from '../../components/sprint/PlanList.svelte';
+  import SprintForm from '../../components/sprint/SprintForm.svelte';
+  import StartSprint from '../../components/sprint/StartSprint.svelte';
+  import CompleteSprint, { type SprintUnfinished } from '../../components/sprint/CompleteSprint.svelte';
+  import { childrenToMove } from '../../components/workitem/childrenToMove';
+  import { formatReleaseDate } from '../../components/release/releases';
+  import { emptyLookups, loadProjectItemContext, needsSubscription } from '../../components/workitem/projectItems';
+  import { apiErrorCode } from '../../components/workitem/itemLookups';
+  import { user } from '../../stores';
+  import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
+  import { appRoutes } from '../../config';
+  import LL from '../../i18n/i18n-svelte';
+
+  import type { ApiClient } from '../../types/apiclient';
+  import type { NotificationService } from '../../types/notifications';
+  import type { ProjectMeta } from '../../types/project';
+  import type { Sprint } from '../../types/sprint';
+  import type { ItemLookups, WorkItem } from '../../types/workitem';
+
+  interface Props {
+    xfetch: ApiClient;
+    router: any;
+    notifications: NotificationService;
+    projectId: string;
+  }
+
+  let { xfetch, router, notifications, projectId }: Props = $props();
+
+  // the most items the server returns at once
+  const itemLimit = 1000;
+  const projectPrefix = $derived(`/api/projects/${projectId}`);
+
+  type List = { items: WorkItem[]; count: number };
+
+  let projectName = $state('');
+  let meta = $state<Partial<ProjectMeta>>({});
+  let lookups = $state<ItemLookups>(emptyLookups());
+  let sprints = $state<Sprint[]>([]);
+  // the items of each open sprint by its ID, and of the backlog under an empty one
+  let lists = $state<Record<string, List>>({});
+  let ready = $state(false);
+  let subscriptionRequired = $state(false);
+  let showCreate = $state(false);
+  let editing = $state<Sprint | null>(null);
+  let starting = $state<Sprint | null>(null);
+  let completing = $state<Sprint | null>(null);
+  let deleting = $state<Sprint | null>(null);
+  // the items under a moved one that could follow it
+  let offer = $state<{ itemIds: string[]; sprintId: string; name: string } | null>(null);
+
+  const isAdmin = $derived(meta.role === 'ADMIN' || validateUserIsAdmin($user));
+  const open = $derived(sprints.filter(sprint => sprint.state !== 'completed'));
+  const completed = $derived(sprints.filter(sprint => sprint.state === 'completed'));
+  const active = $derived(sprints.find(sprint => sprint.state === 'active'));
+  const planned = $derived(sprints.filter(sprint => sprint.state === 'planned'));
+  const destinations = (current: string) =>
+    [...open.map(sprint => ({ id: sprint.id, name: sprint.name })), { id: '', name: $LL.backlog() }].filter(
+      destination => destination.id !== current,
+    );
+
+  // a slower, older response must not replace a newer one
+  let request = 0;
+
+  function refresh() {
+    const current = ++request;
+    const data = (path: string) => xfetch(`${projectPrefix}${path}`).then(res => res.json());
+
+    return data('/sprints')
+      .then(async result => {
+        const found: Sprint[] = result.data;
+        const sections = [...found.filter(sprint => sprint.state !== 'completed').map(sprint => sprint.id), ''];
+        const answers = await Promise.all(
+          sections.map(id => data(`/items?${id ? `sprintId=${id}` : 'backlog=true'}&limit=${itemLimit}`)),
+        );
+        if (current !== request) {
+          return;
+        }
+        sprints = found;
+        lists = Object.fromEntries(
+          sections.map((id, index) => [id, { items: answers[index].data, count: answers[index].meta.count }]),
+        );
+        ready = true;
+      })
+      .catch(() => {
+        notifications.danger($LL.sprintError());
+      });
+  }
+
+  const sprintFailure = async (error: unknown, fallback: string) => {
+    const code = await apiErrorCode(error);
+    if (code === 'SPRINT_COMPLETED') {
+      notifications.danger($LL.sprintClosedError());
+    } else if (code === 'SPRINT_ACTIVE') {
+      notifications.danger($LL.sprintOtherActive());
+    } else {
+      notifications.danger(fallback);
+    }
+  };
+
+  /** runs a change, then shows what it left, which also puts back anything that couldn't move */
+  function change(path: string, method: string, body: object | undefined, done: string, failed: string) {
+    return xfetch(`${projectPrefix}${path}`, { method, body })
+      .then(() => {
+        if (done) {
+          notifications.success(done);
+        }
+      })
+      .catch(error => sprintFailure(error, failed))
+      .then(refresh);
+  }
+
+  const allItems = () => Object.values(lists).flatMap(list => list.items);
+
+  /** offers to bring along what is under an item that changed sprint */
+  function offerChildren(item: WorkItem, to: string) {
+    const children = allItems().filter(other => other.parentId === item.id);
+    const following = childrenToMove(children, item.sprintId ?? null, to || null, 'sprintId');
+    if (following.length) {
+      const name = sprints.find(sprint => sprint.id === to)?.name ?? '';
+      offer = { itemIds: following.map(child => child.id), sprintId: to, name };
+    }
+  }
+
+  function moveItem(item: WorkItem, to: string, afterId = '', beforeId = '') {
+    offerChildren(item, to);
+    change(
+      '/item-sprint',
+      'PUT',
+      { itemIds: [item.id], sprintId: to, includeChildren: false, afterId, beforeId },
+      '',
+      $LL.sprintItemsError(),
+    );
+  }
+
+  function handleDrop(section: string, itemId: string, afterId: string, beforeId: string) {
+    // within its own list only the order changes
+    if (lists[section]?.items.some(item => item.id === itemId)) {
+      change(`/items/${itemId}/rank`, 'PUT', { afterId, beforeId }, '', $LL.workItemRankError());
+      return;
+    }
+    const item = allItems().find(other => other.id === itemId);
+    if (item) {
+      moveItem(item, section, afterId, beforeId);
+    }
+  }
+
+  function moveChildren() {
+    if (!offer) {
+      return;
+    }
+    const { itemIds, sprintId } = offer;
+    offer = null;
+    change(
+      '/item-sprint',
+      'PUT',
+      { itemIds, sprintId, includeChildren: true },
+      $LL.sprintItemsUpdated(),
+      $LL.sprintItemsError(),
+    );
+  }
+
+  function start(startDate: string, endDate: string) {
+    const sprint = starting!;
+    starting = null;
+    change(`/sprints/${sprint.id}/start`, 'POST', { startDate, endDate }, $LL.sprintStarted(), $LL.sprintSaveError());
+  }
+
+  function complete(unfinished: SprintUnfinished, targetSprintId: string) {
+    const sprint = completing!;
+    completing = null;
+    change(
+      `/sprints/${sprint.id}/complete`,
+      'POST',
+      { unfinished, targetSprintId },
+      $LL.sprintCompletedMessage(),
+      $LL.sprintSaveError(),
+    );
+  }
+
+  function handleDelete() {
+    const sprint = deleting!;
+    deleting = null;
+    change(`/sprints/${sprint.id}`, 'DELETE', undefined, $LL.sprintDeleted(), $LL.sprintSaveError());
+  }
+
+  function handleSaved() {
+    showCreate = false;
+    editing = null;
+    refresh();
+  }
+
+  onMount(() => {
+    if (!$user.id || !validateUserIsRegistered($user)) {
+      router.route(appRoutes.login);
+      return;
+    }
+
+    loadProjectItemContext(xfetch, projectPrefix)
+      .then(context => {
+        ({ projectName, meta, lookups } = context);
+        refresh();
+      })
+      .catch(async error => {
+        if (await needsSubscription(error)) {
+          subscriptionRequired = true;
+          return;
+        }
+        notifications.danger($LL.sprintError());
+      });
+  });
+
+  const headingClass = 'break-words text-2xl font-semibold font-rajdhani uppercase dark:text-white';
+</script>
+
+<svelte:head>
+  <title>{$LL.backlog()} {projectName} | {$LL.appName()}</title>
+</svelte:head>
+
+<ProjectPageLayout activePage="backlog" {projectId} canManage={meta.canManage}>
+  <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8 text-gray-800 dark:text-gray-200">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <h1 class="min-w-0 break-words text-3xl font-semibold font-rajdhani dark:text-white">
+        <a class="hover:underline" href="{appRoutes.projects}/{projectId}">{projectName}</a>
+        <span class="text-gray-500 dark:text-gray-400">{$LL.backlog()}</span>
+      </h1>
+      {#if ready}
+        <SolidButton onClick={() => (showCreate = true)} testid="sprint-create">{$LL.sprintCreate()}</SolidButton>
+      {/if}
+    </div>
+
+    {#if subscriptionRequired}
+      <FeatureSubscribeBanner salesPitch={$LL.projectSubscriptionRequired()} />
+    {:else if ready}
+      {#each open as sprint (sprint.id)}
+        <section
+          class="mb-6 rounded-lg bg-white p-4 shadow dark:bg-gray-800"
+          aria-labelledby="sprint-{sprint.id}"
+          data-testid="sprint-{sprint.state}"
+        >
+          <div class="mb-2 flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h2 id="sprint-{sprint.id}" class={headingClass}>{sprint.name}</h2>
+              <div class="flex flex-wrap gap-x-3 text-sm text-gray-600 dark:text-gray-400">
+                <span class="font-semibold">
+                  {sprint.state === 'active' ? $LL.sprintActive() : $LL.sprintPlanned()}
+                </span>
+                {#if sprint.startDate}
+                  <span>{$LL.workItemStartDate()}: {formatReleaseDate(sprint.startDate)}</span>
+                {/if}
+                {#if sprint.endDate}
+                  <span>{$LL.workItemEndDate()}: {formatReleaseDate(sprint.endDate)}</span>
+                {/if}
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              {#if sprint.state === 'active'}
+                <SolidButton onClick={() => (completing = sprint)} testid="sprint-complete">
+                  {$LL.sprintComplete()}
+                </SolidButton>
+              {:else if !active}
+                <SolidButton onClick={() => (starting = sprint)} testid="sprint-start">
+                  {$LL.sprintStart()}
+                </SolidButton>
+              {/if}
+              <HollowButton onClick={() => (editing = sprint)} testid="sprint-edit">{$LL.edit()}</HollowButton>
+              {#if isAdmin}
+                <HollowButton color="red" onClick={() => (deleting = sprint)} testid="sprint-delete">
+                  {$LL.delete()}
+                </HollowButton>
+              {/if}
+            </div>
+          </div>
+          {#if sprint.goal}
+            <p class="mb-2 whitespace-pre-wrap break-words">{sprint.goal}</p>
+          {/if}
+          <div class="mb-2"><ProgressBar progress={sprint.progress} /></div>
+          <PlanList
+            items={lists[sprint.id]?.items ?? []}
+            {lookups}
+            {projectId}
+            label={sprint.name}
+            emptyText={$LL.sprintEmpty()}
+            destinations={destinations(sprint.id)}
+            onDrop={(itemId, afterId, beforeId) => handleDrop(sprint.id, itemId, afterId, beforeId)}
+            onMove={moveItem}
+          />
+        </section>
+      {/each}
+
+      <section
+        class="mb-6 rounded-lg bg-white p-4 shadow dark:bg-gray-800"
+        aria-labelledby="backlog-heading"
+        data-testid="backlog"
+      >
+        <h2 id="backlog-heading" class="mb-2 {headingClass}">
+          {$LL.backlog()}
+          <span class="text-gray-500 dark:text-gray-400">{lists['']?.count ?? 0}</span>
+        </h2>
+        {#if lists[''] && lists[''].count > lists[''].items.length}
+          <p class="mb-2 text-amber-700 dark:text-amber-300" role="status">
+            {$LL.backlogTruncated({ count: lists[''].items.length })}
+          </p>
+        {/if}
+        <PlanList
+          items={lists['']?.items ?? []}
+          {lookups}
+          {projectId}
+          label={$LL.backlog()}
+          emptyText={$LL.backlogEmpty()}
+          destinations={destinations('')}
+          onDrop={(itemId, afterId, beforeId) => handleDrop('', itemId, afterId, beforeId)}
+          onMove={moveItem}
+        />
+      </section>
+
+      {#if completed.length}
+        <details data-testid="sprints-completed">
+          <summary class="cursor-pointer text-xl font-semibold font-rajdhani uppercase dark:text-white">
+            {$LL.sprintsCompleted({ count: completed.length })}
+          </summary>
+          <ul class="mt-3 space-y-3">
+            {#each completed as sprint (sprint.id)}
+              <li class="rounded-lg bg-white p-4 shadow dark:bg-gray-800">
+                <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <span class="break-words font-semibold">{sprint.name}</span>
+                  <span class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
+                    {$LL.sprintCompletedOn({ date: new Date(sprint.completedAt!).toLocaleDateString() })}
+                    {#if isAdmin}
+                      <HollowButton color="red" onClick={() => (deleting = sprint)}>{$LL.delete()}</HollowButton>
+                    {/if}
+                  </span>
+                </div>
+                <ProgressBar progress={sprint.progress} />
+              </li>
+            {/each}
+          </ul>
+        </details>
+      {/if}
+    {/if}
+
+    {#if showCreate || editing}
+      <SprintForm
+        sprint={editing}
+        suggestedName="{$LL.workItemSprint()} {sprints.length + 1}"
+        {projectPrefix}
+        toggleClose={() => {
+          showCreate = false;
+          editing = null;
+        }}
+        {handleSaved}
+        {xfetch}
+        {notifications}
+      />
+    {/if}
+    {#if starting}
+      <StartSprint sprint={starting} toggleClose={() => (starting = null)} onStart={start} />
+    {/if}
+    {#if completing}
+      <CompleteSprint
+        sprint={completing}
+        targets={planned}
+        toggleClose={() => (completing = null)}
+        onComplete={complete}
+      />
+    {/if}
+    {#if offer}
+      <ChildrenOffer
+        question={offer.sprintId ? $LL.sprintChildrenMove({ name: offer.name }) : $LL.sprintChildrenRemove()}
+        onOnly={() => (offer = null)}
+        onInclude={moveChildren}
+        toggleClose={() => (offer = null)}
+      />
+    {/if}
+    {#if deleting}
+      <DeleteConfirmation
+        toggleDelete={() => (deleting = null)}
+        {handleDelete}
+        confirmText={$LL.sprintDeleteConfirm()}
+        confirmBtnText={$LL.delete()}
+      />
+    {/if}
+  </div>
+</ProjectPageLayout>

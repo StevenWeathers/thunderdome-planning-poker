@@ -35,6 +35,8 @@ type itemRequestBody struct {
 	// ReleaseID may be left out to keep the current release, or when creating to take the parent's. Empty puts the item
 	// in no release.
 	ReleaseID *string `json:"releaseId"`
+	// SprintID is kept, inherited or cleared as ReleaseID is
+	SprintID *string `json:"sprintId"`
 }
 
 type itemRankRequestBody struct {
@@ -66,8 +68,11 @@ func (s *Service) itemInput(w http.ResponseWriter, r *http.Request) (thunderdome
 		return input, false
 	}
 
-	if body.ReleaseID != nil {
-		if err := validate.Var(*body.ReleaseID, "omitempty,uuid"); err != nil {
+	for _, id := range []*string{body.ReleaseID, body.SprintID} {
+		if id == nil {
+			continue
+		}
+		if err := validate.Var(*id, "omitempty,uuid"); err != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 			return input, false
 		}
@@ -79,6 +84,7 @@ func (s *Service) itemInput(w http.ResponseWriter, r *http.Request) (thunderdome
 		StartDate: body.StartDate, EndDate: body.EndDate, ExternalReferenceID: body.ExternalReferenceID,
 		ExternalReferenceLink: body.ExternalReferenceLink, AssigneeIDs: body.AssigneeIDs,
 		ReporterID: body.ReporterID, Labels: body.Labels, ReleaseID: body.ReleaseID,
+		SprintID: body.SprintID,
 	}
 	input.ActorID, _ = r.Context().Value(contextKeyUserID).(string)
 	userType, _ := r.Context().Value(contextKeyUserType).(string)
@@ -184,6 +190,13 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 			AssigneeID: query.Get("assigneeId"), ParentID: query.Get("parentId"),
 			Label: strings.TrimSpace(query.Get("label")), Search: strings.TrimSpace(query.Get("search")),
 			Archived: query.Get("archived") == "true", ReleaseID: query.Get("releaseId"),
+			SprintID: query.Get("sprintId"), Backlog: query.Get("backlog") == "true",
+		}
+		if filter.SprintID != thunderdome.ItemFilterNoSprint {
+			if err := validate.Var(filter.SprintID, "omitempty,uuid"); err != nil {
+				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				return
+			}
 		}
 		if filter.ReleaseID != thunderdome.ItemFilterNoRelease {
 			if err := validate.Var(filter.ReleaseID, "omitempty,uuid"); err != nil {

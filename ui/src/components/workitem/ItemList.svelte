@@ -1,6 +1,6 @@
 <script lang="ts">
   import { dndzone } from 'svelte-dnd-action';
-  import { GripVertical, Rocket } from '@lucide/svelte';
+  import { GripVertical, ListOrdered, Rocket } from '@lucide/svelte';
   import ItemBadge from './ItemBadge.svelte';
   import ItemAssignees from './ItemAssignees.svelte';
   import ItemLabels from './ItemLabels.svelte';
@@ -95,6 +95,12 @@
                 {item.releaseName}
               </span>
             {/if}
+          {/if}
+          {#if item.sprintName}
+            <span class="inline-flex items-center gap-1" data-testid="item-sprint">
+              <ListOrdered class="h-3.5 w-3.5" aria-hidden="true" />
+              {item.sprintName}
+            </span>
           {/if}
           {#if item.storyPoints}
             <span>{$LL.workItemStoryPoints()}: {item.storyPoints}</span>

@@ -4,7 +4,7 @@
   import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import ReleaseForm from '../../components/release/ReleaseForm.svelte';
-  import ReleaseProgressBar from '../../components/release/ReleaseProgressBar.svelte';
+  import ProgressBar from '../../components/workitem/ProgressBar.svelte';
   import ReleaseState from '../../components/release/ReleaseState.svelte';
   import { needsSubscription } from '../../components/workitem/projectItems';
   import { user } from '../../stores';
@@ -109,7 +109,7 @@
                   </a>
                   <ReleaseState {release} />
                 </div>
-                <ReleaseProgressBar progress={release.progress} />
+                <ProgressBar progress={release.progress} />
               </li>
             {/each}
           </ul>

@@ -749,6 +749,15 @@ type WorkItemDataSvc interface {
 	ReopenRelease(ctx context.Context, projectID string, releaseID string) error
 	SetItemsRelease(ctx context.Context, projectID string, userID string, itemIDs []string, releaseID string, includeChildren bool) error
 
+	ListSprints(ctx context.Context, projectID string) ([]*thunderdome.Sprint, error)
+	GetSprint(ctx context.Context, projectID string, sprintID string) (*thunderdome.Sprint, error)
+	CreateSprint(ctx context.Context, projectID string, userID string, input thunderdome.SprintInput) (*thunderdome.Sprint, error)
+	UpdateSprint(ctx context.Context, projectID string, sprintID string, input thunderdome.SprintInput) (*thunderdome.Sprint, error)
+	DeleteSprint(ctx context.Context, projectID string, sprintID string, userID string) error
+	StartSprint(ctx context.Context, projectID string, sprintID string, startDate string, endDate string) error
+	CompleteSprint(ctx context.Context, projectID string, sprintID string, userID string, unfinished string, targetID string) error
+	SetItemsSprint(ctx context.Context, projectID string, userID string, itemIDs []string, sprintID string, includeChildren bool, afterID string, beforeID string) error
+
 	IsItemWatched(ctx context.Context, projectID string, itemID string, userID string) (bool, error)
 	SetItemWatch(ctx context.Context, projectID string, itemID string, userID string, watching bool) error
 

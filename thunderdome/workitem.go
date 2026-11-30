@@ -160,6 +160,18 @@ type ItemAssignee struct {
 	PictureURL   string `json:"pictureUrl"`
 }
 
+// ItemProgress counts a group of work items, such as a release's, by the category of their status
+type ItemProgress struct {
+	ToDo       int `json:"toDo"`
+	InProgress int `json:"inProgress"`
+	Done       int `json:"done"`
+	// Points adds up the story points that are numbers, DonePoints those of finished items
+	Points     float64 `json:"points"`
+	DonePoints float64 `json:"donePoints"`
+	// Unestimated is how many items have no story points that are a number
+	Unestimated int `json:"unestimated"`
+}
+
 // Item is a work item of a project
 type Item struct {
 	ID          string  `json:"id"`
@@ -188,6 +200,9 @@ type Item struct {
 	// ReleaseID is the release the item is in, nil when in none
 	ReleaseID   *string `json:"releaseId"`
 	ReleaseName string  `json:"releaseName"`
+	// SprintID is the sprint the item is in, nil when in none
+	SprintID   *string `json:"sprintId"`
+	SprintName string  `json:"sprintName"`
 	// ArchivedAt is set while the item is archived: kept with its history, but out of the way and read only
 	ArchivedAt *time.Time `json:"archivedAt"`
 	CreatedAt  time.Time  `json:"createdAt"`
@@ -215,6 +230,8 @@ type ItemInput struct {
 	// ReleaseID is nil to keep the current release, or when creating to take the parent's if it is upcoming. Empty puts
 	// the item in none.
 	ReleaseID *string
+	// SprintID is kept, inherited or cleared as ReleaseID is, a new item taking its parent's sprint unless completed
+	SprintID *string
 	// ActorID is who is saving, which decides who they may name as reporter
 	ActorID string
 	// ActorIsAdmin is set for global admins
@@ -236,6 +253,10 @@ type ItemFilter struct {
 	Archived bool
 	// ReleaseID is a release, or ItemFilterNoRelease for the items in none
 	ReleaseID string
+	// SprintID is a sprint, or ItemFilterNoSprint for the items in none
+	SprintID string
+	// Backlog lists the unfinished items that aren't in a planned or active sprint
+	Backlog bool
 }
 
 // NormalizeItemLookup tidies and validates the name, color and category of a type, status or priority, deriving its key
