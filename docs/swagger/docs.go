@@ -13845,6 +13845,73 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/item-sprint": {
+            "put": {
+                "description": "puts work items into a sprint that isn't completed, or sends them to the backlog, optionally ranking one",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sprint"
+                ],
+                "summary": "Set Project Item Sprint",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the items and the sprint",
+                        "name": "items",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.itemSprintRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/items": {
             "get": {
                 "description": "get a project's work items in rank order, without their descriptions",
@@ -16573,6 +16640,613 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/sprints": {
+            "get": {
+                "description": "get a project's sprints with their progress: the active one, those planned, then those completed",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sprint"
+                ],
+                "summary": "Get Project Sprints",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.Sprint"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "creates a planned sprint",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sprint"
+                ],
+                "summary": "Create Project Sprint",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the sprint",
+                        "name": "sprint",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sprintRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Sprint"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/sprints/{sprintId}": {
+            "get": {
+                "description": "get a sprint with its progress",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sprint"
+                ],
+                "summary": "Get Project Sprint",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the sprint ID",
+                        "name": "sprintId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Sprint"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "replaces the name, goal and dates of a sprint that isn't completed",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sprint"
+                ],
+                "summary": "Update Project Sprint",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the sprint ID",
+                        "name": "sprintId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the sprint",
+                        "name": "sprint",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sprintRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Sprint"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "deletes a sprint and what was recorded of it, its work items go to the backlog. For project admins.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sprint"
+                ],
+                "summary": "Delete Project Sprint",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the sprint ID",
+                        "name": "sprintId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/sprints/{sprintId}/complete": {
+            "post": {
+                "description": "completes the active sprint, moving its unfinished work items to a planned sprint or the backlog",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sprint"
+                ],
+                "summary": "Complete Project Sprint",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the sprint ID",
+                        "name": "sprintId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "where unfinished items go",
+                        "name": "completion",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sprintCompleteRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/sprints/{sprintId}/reopen": {
+            "post": {
+                "description": "makes a completed sprint the active one again when no other is running. Unfinished items that moved\nwhen it was completed come back, unless moved since or the sprint they went to has started.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sprint"
+                ],
+                "summary": "Reopen Project Sprint",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the sprint ID",
+                        "name": "sprintId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/sprints/{sprintId}/report": {
+            "get": {
+                "description": "get which work items were in a completed sprint when it started and when it was completed, with the\npoints counted then",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sprint"
+                ],
+                "summary": "Get Project Sprint Report",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the sprint ID",
+                        "name": "sprintId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SprintReportItem"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/sprints/{sprintId}/start": {
+            "post": {
+                "description": "starts a planned sprint, a project runs one at a time",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sprint"
+                ],
+                "summary": "Start Project Sprint",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the sprint ID",
+                        "name": "sprintId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "when it runs",
+                        "name": "dates",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sprintStartRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -28178,6 +28852,10 @@ const docTemplate = `{
                     "description": "ReporterID may be left empty to name whoever creates the item, or keep the current reporter",
                     "type": "string"
                 },
+                "sprintId": {
+                    "description": "SprintID is kept, inherited or cleared as ReleaseID is",
+                    "type": "string"
+                },
                 "startDate": {
                     "description": "StartDate and EndDate are YYYY-MM-DD",
                     "type": "string"
@@ -28193,6 +28871,37 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "typeId": {
+                    "type": "string"
+                }
+            }
+        },
+        "http.itemSprintRequestBody": {
+            "type": "object",
+            "required": [
+                "itemIds"
+            ],
+            "properties": {
+                "afterId": {
+                    "description": "AfterID and BeforeID rank a single item at the same time",
+                    "type": "string"
+                },
+                "beforeId": {
+                    "type": "string"
+                },
+                "includeChildren": {
+                    "description": "IncludeChildren moves the items under each too, other than any in a sprint of their own",
+                    "type": "boolean"
+                },
+                "itemIds": {
+                    "type": "array",
+                    "maxItems": 1000,
+                    "minItems": 1,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "sprintId": {
+                    "description": "SprintID is the sprint to put the items in, empty to send them to the backlog",
                     "type": "string"
                 }
             }
@@ -28910,6 +29619,63 @@ const docTemplate = `{
                 },
                 "projectKey": {
                     "description": "Required to create. It can't be changed afterwards, so an update may leave it out",
+                    "type": "string"
+                }
+            }
+        },
+        "http.sprintCompleteRequestBody": {
+            "type": "object",
+            "required": [
+                "unfinished"
+            ],
+            "properties": {
+                "targetSprintId": {
+                    "description": "TargetSprintID is the planned sprint unfinished items move to",
+                    "type": "string"
+                },
+                "unfinished": {
+                    "description": "Unfinished is where the items that aren't done go",
+                    "type": "string",
+                    "enum": [
+                        "move",
+                        "backlog"
+                    ]
+                }
+            }
+        },
+        "http.sprintRequestBody": {
+            "type": "object",
+            "required": [
+                "name"
+            ],
+            "properties": {
+                "endDate": {
+                    "type": "string"
+                },
+                "goal": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "startDate": {
+                    "description": "StartDate and EndDate are YYYY-MM-DD",
+                    "type": "string"
+                }
+            }
+        },
+        "http.sprintStartRequestBody": {
+            "type": "object",
+            "required": [
+                "endDate",
+                "startDate"
+            ],
+            "properties": {
+                "endDate": {
+                    "type": "string"
+                },
+                "startDate": {
+                    "description": "StartDate and EndDate are YYYY-MM-DD, both are needed to start",
                     "type": "string"
                 }
             }
@@ -30132,6 +30898,13 @@ const docTemplate = `{
                         }
                     ]
                 },
+                "sprintId": {
+                    "description": "SprintID is the sprint the item is in, nil when in none",
+                    "type": "string"
+                },
+                "sprintName": {
+                    "type": "string"
+                },
                 "startDate": {
                     "description": "StartDate and EndDate are YYYY-MM-DD, empty when not set",
                     "type": "string"
@@ -30341,6 +31114,31 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/thunderdome.ItemLookup"
                     }
+                }
+            }
+        },
+        "thunderdome.ItemProgress": {
+            "type": "object",
+            "properties": {
+                "done": {
+                    "type": "integer"
+                },
+                "donePoints": {
+                    "type": "number"
+                },
+                "inProgress": {
+                    "type": "integer"
+                },
+                "points": {
+                    "description": "Points adds up the story points that are numbers, DonePoints those of finished items",
+                    "type": "number"
+                },
+                "toDo": {
+                    "type": "integer"
+                },
+                "unestimated": {
+                    "description": "Unestimated is how many items have no story points that are a number",
+                    "type": "integer"
                 }
             }
         },
@@ -30919,7 +31717,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "progress": {
-                    "$ref": "#/definitions/thunderdome.ReleaseProgress"
+                    "$ref": "#/definitions/thunderdome.ItemProgress"
                 },
                 "projectId": {
                     "type": "string"
@@ -30937,31 +31735,6 @@ const docTemplate = `{
                 },
                 "updatedAt": {
                     "type": "string"
-                }
-            }
-        },
-        "thunderdome.ReleaseProgress": {
-            "type": "object",
-            "properties": {
-                "done": {
-                    "type": "integer"
-                },
-                "donePoints": {
-                    "type": "number"
-                },
-                "inProgress": {
-                    "type": "integer"
-                },
-                "points": {
-                    "description": "Points adds up the story points that are numbers, DonePoints those of finished items",
-                    "type": "number"
-                },
-                "toDo": {
-                    "type": "integer"
-                },
-                "unestimated": {
-                    "description": "Unestimated is how many items have no story points that are a number",
-                    "type": "integer"
                 }
             }
         },
@@ -31412,6 +32185,87 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "userId": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.Sprint": {
+            "type": "object",
+            "properties": {
+                "completedAt": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "endDate": {
+                    "type": "string"
+                },
+                "goal": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "progress": {
+                    "description": "Progress counts the items in the sprint, or for a completed one those recorded when it was completed",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.ItemProgress"
+                        }
+                    ]
+                },
+                "projectId": {
+                    "type": "string"
+                },
+                "startDate": {
+                    "description": "StartDate and EndDate are YYYY-MM-DD, empty when not set",
+                    "type": "string"
+                },
+                "startedAt": {
+                    "type": "string"
+                },
+                "state": {
+                    "description": "State is planned, active or completed",
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SprintReportItem": {
+            "type": "object",
+            "properties": {
+                "atEnd": {
+                    "type": "boolean"
+                },
+                "atStart": {
+                    "description": "AtStart and AtEnd are whether it was in the sprint when it started and when it was completed",
+                    "type": "boolean"
+                },
+                "done": {
+                    "description": "Done is whether it was finished when the sprint was completed",
+                    "type": "boolean"
+                },
+                "endPoints": {
+                    "type": "number"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "itemKey": {
+                    "description": "ItemKey and Title are the item's current ones",
+                    "type": "string"
+                },
+                "startPoints": {
+                    "description": "StartPoints and EndPoints are the points counted then, nil when it had none to count",
+                    "type": "number"
+                },
+                "title": {
                     "type": "string"
                 }
             }

@@ -538,6 +538,9 @@ definitions:
         description: ReporterID may be left empty to name whoever creates the item,
           or keep the current reporter
         type: string
+      sprintId:
+        description: SprintID is kept, inherited or cleared as ReleaseID is
+        type: string
       startDate:
         description: StartDate and EndDate are YYYY-MM-DD
         type: string
@@ -554,6 +557,30 @@ definitions:
     required:
     - title
     - typeId
+    type: object
+  http.itemSprintRequestBody:
+    properties:
+      afterId:
+        description: AfterID and BeforeID rank a single item at the same time
+        type: string
+      beforeId:
+        type: string
+      includeChildren:
+        description: IncludeChildren moves the items under each too, other than any
+          in a sprint of their own
+        type: boolean
+      itemIds:
+        items:
+          type: string
+        maxItems: 1000
+        minItems: 1
+        type: array
+      sprintId:
+        description: SprintID is the sprint to put the items in, empty to send them
+          to the backlog
+        type: string
+    required:
+    - itemIds
     type: object
   http.itemWatchResponse:
     properties:
@@ -1050,6 +1077,45 @@ definitions:
         type: string
     required:
     - name
+    type: object
+  http.sprintCompleteRequestBody:
+    properties:
+      targetSprintId:
+        description: TargetSprintID is the planned sprint unfinished items move to
+        type: string
+      unfinished:
+        description: Unfinished is where the items that aren't done go
+        enum:
+        - move
+        - backlog
+        type: string
+    required:
+    - unfinished
+    type: object
+  http.sprintRequestBody:
+    properties:
+      endDate:
+        type: string
+      goal:
+        type: string
+      name:
+        type: string
+      startDate:
+        description: StartDate and EndDate are YYYY-MM-DD
+        type: string
+    required:
+    - name
+    type: object
+  http.sprintStartRequestBody:
+    properties:
+      endDate:
+        type: string
+      startDate:
+        description: StartDate and EndDate are YYYY-MM-DD, both are needed to start
+        type: string
+    required:
+    - endDate
+    - startDate
     type: object
   http.standardJsonResponse:
     properties:
@@ -1867,6 +1933,11 @@ definitions:
         allOf:
         - $ref: '#/definitions/thunderdome.ItemAssignee'
         description: Reporter is who raised the item, nil when their account is gone
+      sprintId:
+        description: SprintID is the sprint the item is in, nil when in none
+        type: string
+      sprintName:
+        type: string
       startDate:
         description: StartDate and EndDate are YYYY-MM-DD, empty when not set
         type: string
@@ -2012,6 +2083,25 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.ItemLookup'
         type: array
+    type: object
+  thunderdome.ItemProgress:
+    properties:
+      done:
+        type: integer
+      donePoints:
+        type: number
+      inProgress:
+        type: integer
+      points:
+        description: Points adds up the story points that are numbers, DonePoints
+          those of finished items
+        type: number
+      toDo:
+        type: integer
+      unestimated:
+        description: Unestimated is how many items have no story points that are a
+          number
+        type: integer
     type: object
   thunderdome.ItemRelation:
     properties:
@@ -2397,7 +2487,7 @@ definitions:
       name:
         type: string
       progress:
-        $ref: '#/definitions/thunderdome.ReleaseProgress'
+        $ref: '#/definitions/thunderdome.ItemProgress'
       projectId:
         type: string
       releasedAt:
@@ -2410,25 +2500,6 @@ definitions:
         type: string
       updatedAt:
         type: string
-    type: object
-  thunderdome.ReleaseProgress:
-    properties:
-      done:
-        type: integer
-      donePoints:
-        type: number
-      inProgress:
-        type: integer
-      points:
-        description: Points adds up the story points that are numbers, DonePoints
-          those of finished items
-        type: number
-      toDo:
-        type: integer
-      unestimated:
-        description: Unestimated is how many items have no story points that are a
-          number
-        type: integer
     type: object
   thunderdome.Retro:
     properties:
@@ -2724,6 +2795,63 @@ definitions:
       groupId:
         type: string
       userId:
+        type: string
+    type: object
+  thunderdome.Sprint:
+    properties:
+      completedAt:
+        type: string
+      createdAt:
+        type: string
+      endDate:
+        type: string
+      goal:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      progress:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ItemProgress'
+        description: Progress counts the items in the sprint, or for a completed one
+          those recorded when it was completed
+      projectId:
+        type: string
+      startDate:
+        description: StartDate and EndDate are YYYY-MM-DD, empty when not set
+        type: string
+      startedAt:
+        type: string
+      state:
+        description: State is planned, active or completed
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  thunderdome.SprintReportItem:
+    properties:
+      atEnd:
+        type: boolean
+      atStart:
+        description: AtStart and AtEnd are whether it was in the sprint when it started
+          and when it was completed
+        type: boolean
+      done:
+        description: Done is whether it was finished when the sprint was completed
+        type: boolean
+      endPoints:
+        type: number
+      id:
+        type: string
+      itemKey:
+        description: ItemKey and Title are the item's current ones
+        type: string
+      startPoints:
+        description: StartPoints and EndPoints are the points counted then, nil when
+          it had none to count
+        type: number
+      title:
         type: string
     type: object
   thunderdome.Story:
@@ -12084,6 +12212,50 @@ paths:
       summary: Set Project Item Release
       tags:
       - release
+  /projects/{projectId}/item-sprint:
+    put:
+      description: puts work items into a sprint that isn't completed, or sends them
+        to the backlog, optionally ranking one
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the items and the sprint
+        in: body
+        name: items
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemSprintRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Project Item Sprint
+      tags:
+      - sprint
   /projects/{projectId}/items:
     get:
       description: get a project's work items in rank order, without their descriptions
@@ -13822,6 +13994,391 @@ paths:
       tags:
       - projects
       - retro
+  /projects/{projectId}/sprints:
+    get:
+      description: 'get a project''s sprints with their progress: the active one,
+        those planned, then those completed'
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Sprint'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Sprints
+      tags:
+      - sprint
+    post:
+      description: creates a planned sprint
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the sprint
+        in: body
+        name: sprint
+        required: true
+        schema:
+          $ref: '#/definitions/http.sprintRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Sprint'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Project Sprint
+      tags:
+      - sprint
+  /projects/{projectId}/sprints/{sprintId}:
+    delete:
+      description: deletes a sprint and what was recorded of it, its work items go
+        to the backlog. For project admins.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the sprint ID
+        in: path
+        name: sprintId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Project Sprint
+      tags:
+      - sprint
+    get:
+      description: get a sprint with its progress
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the sprint ID
+        in: path
+        name: sprintId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Sprint'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Sprint
+      tags:
+      - sprint
+    put:
+      description: replaces the name, goal and dates of a sprint that isn't completed
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the sprint ID
+        in: path
+        name: sprintId
+        required: true
+        type: string
+      - description: the sprint
+        in: body
+        name: sprint
+        required: true
+        schema:
+          $ref: '#/definitions/http.sprintRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Sprint'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Project Sprint
+      tags:
+      - sprint
+  /projects/{projectId}/sprints/{sprintId}/complete:
+    post:
+      description: completes the active sprint, moving its unfinished work items to
+        a planned sprint or the backlog
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the sprint ID
+        in: path
+        name: sprintId
+        required: true
+        type: string
+      - description: where unfinished items go
+        in: body
+        name: completion
+        required: true
+        schema:
+          $ref: '#/definitions/http.sprintCompleteRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Complete Project Sprint
+      tags:
+      - sprint
+  /projects/{projectId}/sprints/{sprintId}/reopen:
+    post:
+      description: |-
+        makes a completed sprint the active one again when no other is running. Unfinished items that moved
+        when it was completed come back, unless moved since or the sprint they went to has started.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the sprint ID
+        in: path
+        name: sprintId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Reopen Project Sprint
+      tags:
+      - sprint
+  /projects/{projectId}/sprints/{sprintId}/report:
+    get:
+      description: |-
+        get which work items were in a completed sprint when it started and when it was completed, with the
+        points counted then
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the sprint ID
+        in: path
+        name: sprintId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SprintReportItem'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Sprint Report
+      tags:
+      - sprint
+  /projects/{projectId}/sprints/{sprintId}/start:
+    post:
+      description: starts a planned sprint, a project runs one at a time
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the sprint ID
+        in: path
+        name: sprintId
+        required: true
+        type: string
+      - description: when it runs
+        in: body
+        name: dates
+        required: true
+        schema:
+          $ref: '#/definitions/http.sprintStartRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Start Project Sprint
+      tags:
+      - sprint
   /projects/{projectId}/storyboards:
     get:
       description: Retrieve storyboards for a specific project

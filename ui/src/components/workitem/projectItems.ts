@@ -2,6 +2,7 @@ import { apiErrorCode } from './itemLookups';
 import type { ApiClient } from '../../types/apiclient';
 import type { ProjectMeta } from '../../types/project';
 import type { Release } from '../../types/release';
+import type { Sprint } from '../../types/sprint';
 import type { ItemAssignee, ItemLookups } from '../../types/workitem';
 
 export type ProjectItemContext = {
@@ -12,6 +13,7 @@ export type ProjectItemContext = {
   /** the labels already used */
   labels: string[];
   releases: Release[];
+  sprints: Sprint[];
 };
 
 export const emptyLookups = (): ItemLookups => ({ types: [], statuses: [], priorities: [] });
@@ -19,12 +21,13 @@ export const emptyLookups = (): ItemLookups => ({ types: [], statuses: [], prior
 /** what the work item pages need to know about their project */
 export async function loadProjectItemContext(xfetch: ApiClient, projectPrefix: string): Promise<ProjectItemContext> {
   const data = (path: string) => xfetch(`${projectPrefix}${path}`).then(res => res.json());
-  const [project, options, users, labels, releases] = await Promise.all([
+  const [project, options, users, labels, releases, sprints] = await Promise.all([
     data(''),
     data('/item-options'),
     data('/assignable-users'),
     data('/item-labels'),
     data('/releases'),
+    data('/sprints'),
   ]);
 
   return {
@@ -34,6 +37,7 @@ export async function loadProjectItemContext(xfetch: ApiClient, projectPrefix: s
     users: users.data,
     labels: labels.data,
     releases: releases.data,
+    sprints: sprints.data,
   };
 }
 

@@ -56,6 +56,7 @@ function setup(items: any[] = [item]) {
     '/api/projects/p1/assignable-users': { data: [{ id: 'u1', name: 'Sam' }] },
     '/api/projects/p1/item-labels': { data: ['api'] },
     '/api/projects/p1/releases': { data: [] },
+    '/api/projects/p1/sprints': { data: [] },
     '/api/projects/p1/blocked-items': { data: ['item-1'] },
   };
   const xfetch = vi.fn((url: string, config?: any) => {

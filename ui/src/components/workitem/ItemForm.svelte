@@ -16,6 +16,7 @@
   import type { ApiClient } from '../../types/apiclient';
   import { offeredReleases } from '../release/releases';
   import type { Release } from '../../types/release';
+  import type { Sprint } from '../../types/sprint';
   import type { ItemAssignee, ItemLookupKind, ItemLookups, WorkItem } from '../../types/workitem';
 
   interface Props {
@@ -23,11 +24,14 @@
     item?: WorkItem | null;
     /** the status a new item starts with, the first one offered when empty */
     initialStatusId?: string;
+    /** the sprint a new item starts in, empty to leave it to its parent */
+    initialSprintId?: string;
     /** the parent a new child starts under */
     initialParent?: WorkItem | null;
     lookups: ItemLookups;
     users: ItemAssignee[];
     releases?: Release[];
+    sprints?: Sprint[];
     projectPrefix: string;
     toggleClose: () => void;
     handleSaved: (item: WorkItem) => void;
@@ -35,7 +39,7 @@
     notifications: NotificationService;
   }
 
-  let { item = null, initialStatusId = '', initialParent = null, lookups, users, releases = [], projectPrefix, toggleClose, handleSaved, xfetch, notifications }: Props = $props();
+  let { item = null, initialStatusId = '', initialSprintId = '', initialParent = null, lookups, users, releases = [], sprints = [], projectPrefix, toggleClose, handleSaved, xfetch, notifications }: Props = $props();
 
   const initial = untrack(() => item);
   const editorModule = import('../forms/RichTextEditor.svelte');
@@ -77,6 +81,13 @@
   // null until chosen, so that a new item can take its parent's release
   let chosenRelease = $state<string | null>(initial ? (initial.releaseId ?? '') : null);
   const releaseChoices = untrack(() => offeredReleases(releases, initial?.releaseId));
+  let chosenSprint = $state<string | null>(
+    initial ? (initial.sprintId ?? '') : untrack(() => initialSprintId) || null,
+  );
+  // completed sprints take nothing new
+  const sprintChoices = untrack(() =>
+    sprints.filter(sprint => sprint.state !== 'completed' || sprint.id === initial?.sprintId),
+  );
 
   const uploadImage = projectImageUploader(
     untrack(() => xfetch),
@@ -101,14 +112,14 @@
     initial?.parentId && level === levelOf(initial.typeId) && !parents.some(parent => parent.id === initial.parentId),
   );
 
-  // what the server will give a new item left alone: its parent's release, if that is upcoming
-  const inherited = $derived.by(() => {
-    const parent = parentId === startParent?.id ? startParent : others.find(other => other.id === parentId);
-    const release = releaseChoices.find(choice => choice.id === parent?.releaseId);
-
-    return level > 0 ? (release?.id ?? '') : '';
-  });
-  const releaseId = $derived(chosenRelease ?? inherited);
+  // what the server will give a new item left alone: its parent's release and sprint, if those are still open
+  const chosenParent = $derived(
+    level > 0 ? (parentId === startParent?.id ? startParent : others.find(other => other.id === parentId)) : undefined,
+  );
+  const inherited = (choices: { id: string }[], id: string | null | undefined) =>
+    choices.find(choice => choice.id === id)?.id ?? '';
+  const releaseId = $derived(chosenRelease ?? inherited(releaseChoices, chosenParent?.releaseId));
+  const sprintId = $derived(chosenSprint ?? inherited(sprintChoices, chosenParent?.sprintId));
 
   function getOthers() {
     xfetch(`${projectPrefix}/items?limit=1000`)
@@ -146,6 +157,7 @@
     ITEM_LABEL_INVALID: () => $LL.workItemLabelInvalid(),
     ITEM_REPORTER_INVALID: () => $LL.workItemReporterInvalid(),
     RELEASE_RELEASED: () => $LL.releaseReleasedError(),
+    SPRINT_COMPLETED: () => $LL.sprintClosedError(),
     REQUEST_TOO_LARGE: () => $LL.workItemTooLarge(),
   };
 
@@ -170,6 +182,7 @@
       reporterId: reporter?.id ?? '',
       // left out, the server keeps or inherits it
       ...(chosenRelease === null ? {} : { releaseId: chosenRelease }),
+      ...(chosenSprint === null ? {} : { sprintId: chosenSprint }),
     };
 
     xfetch(initial ? `${projectPrefix}/items/${initial.id}` : `${projectPrefix}/items`, {
@@ -260,6 +273,21 @@
             <option value="">{$LL.workItemNone()}</option>
             {#each releaseChoices as release (release.id)}
               <option value={release.id}>{release.name}</option>
+            {/each}
+          </SelectInput>
+        </div>
+      {/if}
+      {#if sprintChoices.length}
+        <div>
+          <label class={labelClass} for="itemSprint">{$LL.workItemSprint()}</label>
+          <SelectInput
+            value={sprintId}
+            id="itemSprint"
+            onchange={(event: Event) => (chosenSprint = (event.target as HTMLSelectElement).value)}
+          >
+            <option value="">{$LL.workItemNone()}</option>
+            {#each sprintChoices as sprint (sprint.id)}
+              <option value={sprint.id}>{sprint.name}</option>
             {/each}
           </SelectInput>
         </div>

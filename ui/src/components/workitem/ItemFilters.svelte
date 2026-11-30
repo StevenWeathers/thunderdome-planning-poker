@@ -8,6 +8,8 @@
     label: string;
     /** a release, or 'none' for the items in none */
     releaseId: string;
+    /** a sprint, or 'none' for the items in none */
+    sprintId: string;
     /** 'true' lists the archived items instead of the active ones */
     archived: string;
   };
@@ -20,6 +22,7 @@
     assigneeId: '',
     label: '',
     releaseId: '',
+    sprintId: '',
     archived: '',
   });
 </script>
@@ -32,6 +35,7 @@
   import LL from '../../i18n/i18n-svelte';
   import { itemLookupName } from './itemLookups';
   import type { Release } from '../../types/release';
+  import type { Sprint } from '../../types/sprint';
   import type { ItemAssignee, ItemLookupKind, ItemLookups } from '../../types/workitem';
 
   interface Props {
@@ -41,12 +45,13 @@
     /** the labels that can be filtered by */
     labels?: string[];
     releases?: Release[];
+    sprints?: Sprint[];
     onChange: (filters: ItemFilterValues) => void;
     /** which filters to offer, all of them when left out */
     fields?: (keyof ItemFilterValues)[];
   }
 
-  let { filters, lookups, users, labels = [], releases = [], onChange, fields }: Props = $props();
+  let { filters, lookups, users, labels = [], releases = [], sprints = [], onChange, fields }: Props = $props();
 
   const offers = (field: keyof ItemFilterValues) => !fields || fields.includes(field);
 
@@ -117,6 +122,20 @@
       <option value="none">{$LL.releaseNoRelease()}</option>
       {#each releases as release (release.id)}
         <option value={release.id}>{release.name}</option>
+      {/each}
+    </SelectInput>
+  {/if}
+
+  {#if offers('sprintId') && (sprints.length || filters.sprintId)}
+    <SelectInput
+      value={filters.sprintId}
+      aria-label={$LL.sprintFilter()}
+      onchange={(event: Event) => set('sprintId', (event.target as HTMLSelectElement).value)}
+    >
+      <option value="">{$LL.sprintAll()}</option>
+      <option value="none">{$LL.sprintNone()}</option>
+      {#each sprints as sprint (sprint.id)}
+        <option value={sprint.id}>{sprint.name}</option>
       {/each}
     </SelectInput>
   {/if}

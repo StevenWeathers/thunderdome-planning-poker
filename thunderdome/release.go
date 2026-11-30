@@ -38,18 +38,6 @@ var (
 	ErrReleaseReleased = errors.New("RELEASE_RELEASED")
 )
 
-// ReleaseProgress counts the active work items of a release by the category of their status
-type ReleaseProgress struct {
-	ToDo       int `json:"toDo"`
-	InProgress int `json:"inProgress"`
-	Done       int `json:"done"`
-	// Points adds up the story points that are numbers, DonePoints those of finished items
-	Points     float64 `json:"points"`
-	DonePoints float64 `json:"donePoints"`
-	// Unestimated is how many items have no story points that are a number
-	Unestimated int `json:"unestimated"`
-}
-
 // Release groups a project's work items toward a version or date
 type Release struct {
 	ID          string `json:"id"`
@@ -60,10 +48,10 @@ type Release struct {
 	StartDate  string `json:"startDate"`
 	TargetDate string `json:"targetDate"`
 	// ReleasedAt is set once released, until then the release is upcoming
-	ReleasedAt *time.Time      `json:"releasedAt"`
-	Progress   ReleaseProgress `json:"progress"`
-	CreatedAt  time.Time       `json:"createdAt"`
-	UpdatedAt  time.Time       `json:"updatedAt"`
+	ReleasedAt *time.Time   `json:"releasedAt"`
+	Progress   ItemProgress `json:"progress"`
+	CreatedAt  time.Time    `json:"createdAt"`
+	UpdatedAt  time.Time    `json:"updatedAt"`
 }
 
 // ReleaseInput holds the values a release is created or updated with

@@ -33,6 +33,7 @@ function setup(userId: string, role: string, overrides: Record<string, any> = {}
     '/api/projects/p1/assignable-users': { data: [] },
     '/api/projects/p1/item-labels': { data: [] },
     '/api/projects/p1/releases': { data: [] },
+    '/api/projects/p1/sprints': { data: [] },
     '/api/projects/p1/items/item-1': { data: item },
     '/api/projects/p1/items?parentId=item-1&limit=1000': { data: [] },
     '/api/projects/p1/items/item-1/comments': { data: [] },
@@ -143,7 +144,7 @@ describe('ProjectItem', () => {
     await userEvent.click(page.getByTestId('item-save'));
 
     await expect.element(page.getByText('Move the items under it to Version 1 too?')).toBeVisible();
-    await userEvent.click(page.getByTestId('release-include'));
+    await userEvent.click(page.getByTestId('children-include'));
     expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-release', {
       method: 'PUT',
       body: { itemIds: ['sub-1'], releaseId: 'r1', includeChildren: true },

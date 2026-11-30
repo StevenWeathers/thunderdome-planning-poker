@@ -79,6 +79,7 @@ export type ItemHistoryField =
   | 'priority'
   | 'parent'
   | 'release'
+  | 'sprint'
   | 'storyPoints'
   | 'startDate'
   | 'endDate'
@@ -108,6 +109,18 @@ export type ItemHistoryEntry = {
   createdAt: string;
 };
 
+/** a group of items counted by the category of their status */
+export type ItemProgress = {
+  toDo: number;
+  inProgress: number;
+  done: number;
+  /** the story points that are numbers, added up */
+  points: number;
+  donePoints: number;
+  /** how many items have no story points that are a number */
+  unestimated: number;
+};
+
 export type WorkItem = {
   id: string;
   projectId: string;
@@ -134,6 +147,8 @@ export type WorkItem = {
   /** null when in no release */
   releaseId?: string | null;
   releaseName?: string;
+  sprintId?: string | null;
+  sprintName?: string;
   /** set while archived: kept with its history, left out of listings and read only */
   archivedAt?: string | null;
   createdAt: string;

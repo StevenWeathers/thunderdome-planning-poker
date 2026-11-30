@@ -1,0 +1,153 @@
+import { render } from 'vitest-browser-svelte';
+import { page, userEvent } from 'vitest/browser';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import ProjectBacklog from './ProjectBacklog.svelte';
+import { user } from '../../stores';
+
+const progress = { toDo: 2, inProgress: 1, done: 1, points: 8, donePoints: 3, unestimated: 0 };
+const sprint = (id: string, name: string, state: string, extra: Record<string, any> = {}) => ({
+  id,
+  name,
+  goal: '',
+  startDate: '',
+  endDate: '',
+  state,
+  startedAt: null,
+  completedAt: state === 'completed' ? '2026-05-01T10:00:00Z' : null,
+  progress,
+  ...extra,
+});
+
+const item = (id: string, sprintId: string | null = null, parentId: string | null = null) => ({
+  id,
+  itemKey: `APP-${id}`,
+  title: `Item ${id}`,
+  typeId: 'story',
+  statusId: 'todo',
+  priorityId: null,
+  assignees: [],
+  sprintId,
+  parentId,
+  parentKey: parentId ? `APP-${parentId}` : '',
+});
+
+const planned = sprint('s2', 'Sprint 2', 'planned');
+const running = sprint('s1', 'Sprint 1', 'active', { goal: 'Ship sign in' });
+
+function setup({ role = 'MEMBER', sprints = [running, planned, sprint('s0', 'Sprint 0', 'completed')] as any[] } = {}) {
+  const xfetch = vi.fn((url: string, config?: any) => {
+    const responses: Record<string, any> = {
+      '/api/projects/p1': { data: { name: 'App' }, meta: { role } },
+      '/api/projects/p1/item-options': { data: { types: [], statuses: [], priorities: [] } },
+      '/api/projects/p1/assignable-users': { data: [] },
+      '/api/projects/p1/item-labels': { data: [] },
+      '/api/projects/p1/releases': { data: [] },
+      '/api/projects/p1/sprints': { data: sprints },
+      '/api/projects/p1/items?sprintId=s1&limit=1000': { data: [item('1', 's1')], meta: { count: 1 } },
+      '/api/projects/p1/items?sprintId=s2&limit=1000': { data: [], meta: { count: 0 } },
+      '/api/projects/p1/items?backlog=true&limit=1000': {
+        data: [item('2'), item('3', null, '2')],
+        meta: { count: 2 },
+      },
+    };
+    const body = config ? { data: {} } : responses[url];
+
+    return Promise.resolve({ json: () => Promise.resolve(body) } as Response);
+  });
+  const notifications = { success: vi.fn(), danger: vi.fn() } as any;
+  render(ProjectBacklog, { xfetch, notifications, router: { route: vi.fn() }, projectId: 'p1' });
+
+  return { xfetch };
+}
+
+describe('ProjectBacklog', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+  });
+
+  it('shows the active sprint, those planned and the backlog', async () => {
+    setup();
+
+    const active = page.getByTestId('sprint-active');
+    await expect.element(active.getByRole('heading', { name: 'Sprint 1' })).toBeVisible();
+    await expect.element(active.getByText('Ship sign in')).toBeVisible();
+    await expect.element(active.getByRole('link', { name: 'APP-1 Item 1' })).toBeVisible();
+    await expect.element(page.getByTestId('sprint-planned').getByText('Drag items here')).toBeVisible();
+    await expect.element(page.getByTestId('backlog').getByRole('link', { name: 'APP-2 Item 2' })).toBeVisible();
+    await expect.element(page.getByText('Completed sprints (1)')).toBeVisible();
+    // one is running, and deleting is for admins
+    expect(page.getByTestId('sprint-start').query()).toBeNull();
+    expect(page.getByTestId('sprint-delete').query()).toBeNull();
+  });
+
+  it('moves an item with the keyboard control and offers what is under it', async () => {
+    const { xfetch } = setup();
+    const move = page.getByRole('combobox', { name: 'Move APP-2 to' });
+    await expect.element(move).toBeVisible();
+
+    await userEvent.selectOptions(move, 's2');
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-sprint', {
+      method: 'PUT',
+      body: { itemIds: ['2'], sprintId: 's2', includeChildren: false, afterId: '', beforeId: '' },
+    });
+    await expect.element(page.getByText('Move the items under it to Sprint 2 too?')).toBeVisible();
+    await userEvent.click(page.getByTestId('children-include'));
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-sprint', {
+      method: 'PUT',
+      body: { itemIds: ['3'], sprintId: 's2', includeChildren: true },
+    });
+  });
+
+  it('completes the active sprint, moving what is unfinished on', async () => {
+    const { xfetch } = setup();
+
+    await userEvent.click(page.getByTestId('sprint-complete'));
+    await expect.element(page.getByText("3 items aren't done. Where should they go?")).toBeVisible();
+    await userEvent.click(page.getByTestId('sprint-complete-confirm'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/sprints/s1/complete', {
+      method: 'POST',
+      body: { unfinished: 'move', targetSprintId: 's2' },
+    });
+  });
+
+  it('starts a planned sprint when none is running', async () => {
+    const { xfetch } = setup({ sprints: [planned] });
+
+    await userEvent.click(page.getByTestId('sprint-start'));
+    await userEvent.fill(page.getByRole('dialog').getByLabelText('Start date'), '2027-01-04');
+    await userEvent.fill(page.getByRole('dialog').getByLabelText('End date'), '2027-01-18');
+    await userEvent.click(page.getByTestId('sprint-start-confirm'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/sprints/s2/start', {
+      method: 'POST',
+      body: { startDate: '2027-01-04', endDate: '2027-01-18' },
+    });
+  });
+
+  it('reopens a completed sprint', async () => {
+    const { xfetch } = setup();
+
+    await userEvent.click(page.getByText('Completed sprints (1)'));
+    await userEvent.click(page.getByTestId('sprint-reopen'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/sprints/s0/reopen', { method: 'POST', body: undefined });
+  });
+
+  it('suggests a name for a new sprint, and lets an admin delete one', async () => {
+    const { xfetch } = setup({ role: 'ADMIN' });
+
+    await userEvent.click(page.getByTestId('sprint-create'));
+    await expect.element(page.getByRole('dialog').getByLabelText('Name')).toHaveValue('Sprint 4');
+    await userEvent.click(page.getByTestId('sprint-save'));
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/sprints', {
+      method: 'POST',
+      body: { name: 'Sprint 4', goal: '', startDate: '', endDate: '' },
+    });
+
+    await userEvent.click(page.getByTestId('sprint-delete').first());
+    await userEvent.click(page.getByTestId('confirm-confirm'));
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/sprints/s1', { method: 'DELETE', body: undefined });
+  });
+});

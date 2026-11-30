@@ -1,5 +1,4 @@
 import type { Release } from '../../types/release';
-import type { WorkItem } from '../../types/workitem';
 
 export const formatReleaseDate = (date: string) => new Date(date).toLocaleDateString(undefined, { timeZone: 'UTC' });
 
@@ -15,12 +14,3 @@ export const isOverdue = (release: Release) =>
 /** those an item can be put in: the upcoming ones, along with the one it is already in */
 export const offeredReleases = (releases: Release[], current: string | null | undefined) =>
   releases.filter(release => !release.releasedAt || release.id === current);
-
-/** the children to offer moving along with their parent: those in no release, or in the one it left */
-export function childrenToMove(children: WorkItem[], from: string | null, to: string | null): WorkItem[] {
-  return children.filter(child => {
-    const current = child.releaseId ?? null;
-
-    return !child.archivedAt && current !== to && (current === null || current === from);
-  });
-}

@@ -59,7 +59,7 @@ func TestWorkItemReleases(t *testing.T) {
 		}
 		require.NoError(t, items.SetItemsRelease(ctx, f.teamProject, author, ids, releaseID, children))
 	}
-	progress := func(release *thunderdome.Release) thunderdome.ReleaseProgress {
+	progress := func(release *thunderdome.Release) thunderdome.ItemProgress {
 		found, err := items.GetRelease(ctx, f.teamProject, release.ID)
 		require.NoError(t, err)
 
@@ -167,7 +167,7 @@ func TestWorkItemReleases(t *testing.T) {
 	require.NoError(t, items.ArchiveItem(ctx, f.teamProject, archived.ID, author))
 
 	t.Run("counts active items and the points that are numbers", func(t *testing.T) {
-		assert.Equal(t, thunderdome.ReleaseProgress{
+		assert.Equal(t, thunderdome.ItemProgress{
 			// epic, sub, unknown
 			ToDo: 3, InProgress: 1, Done: 1,
 			Points: 8.5, DonePoints: 5, Unestimated: 2,

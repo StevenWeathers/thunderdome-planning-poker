@@ -8,11 +8,11 @@
   import HollowButton from '../../components/global/HollowButton.svelte';
   import ItemList from '../../components/workitem/ItemList.svelte';
   import ReleaseForm from '../../components/release/ReleaseForm.svelte';
-  import ReleaseProgressBar from '../../components/release/ReleaseProgressBar.svelte';
+  import ProgressBar from '../../components/workitem/ProgressBar.svelte';
   import ReleaseState from '../../components/release/ReleaseState.svelte';
   import ShipRelease, { type Unfinished } from '../../components/release/ShipRelease.svelte';
   import AddReleaseItems from '../../components/release/AddReleaseItems.svelte';
-  import ChildrenOffer from '../../components/release/ChildrenOffer.svelte';
+  import ChildrenOffer from '../../components/workitem/ChildrenOffer.svelte';
   import { emptyLookups, loadProjectItemContext, needsSubscription } from '../../components/workitem/projectItems';
   import { apiErrorCode, itemCategories, itemCategoryName } from '../../components/workitem/itemLookups';
   import { user } from '../../stores';
@@ -213,7 +213,7 @@
       {#if release.description}
         <p class="mb-4 whitespace-pre-wrap break-words">{release.description}</p>
       {/if}
-      <div class="mb-6"><ReleaseProgressBar progress={release.progress} /></div>
+      <div class="mb-6"><ProgressBar progress={release.progress} /></div>
 
       {#if !release.releasedAt}
         <div class="mb-4 flex justify-end">

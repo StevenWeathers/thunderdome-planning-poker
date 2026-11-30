@@ -465,6 +465,30 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   people with access to the project can see. Images wider than 4K are scaled down, and uploads can be turned off with
   the `feature.project_image_uploads` setting.
 
+### Sprints and the Backlog
+
+A project's **Backlog** page plans its work into sprints. Everyone who can open the project can create, edit, start and
+complete sprints. Deleting one is limited to project admins.
+
+- The page shows the active sprint, then planned sprints, then the backlog: unfinished items that aren't in either.
+- Drag items between them and into order, or use **Move to** on a row. The order is the same as on the **Work items**
+  page. A sprint can also be set in the item form, and the work item list filtered by it.
+- One sprint is active at a time. **Start sprint** asks for its dates.
+- Moving an item with sub-items offers to move them too. A new sub-item starts in its parent's sprint, unless that is
+  completed.
+- Points are counted once: an item's own are skipped when items under it in the same sprint have points. Values that
+  aren't numbers don't count.
+- **Complete sprint** asks whether unfinished items go to a planned sprint or back to the backlog. Done items stay.
+- What was in a sprint when it started and when it was completed is kept, so later changes don't alter a completed
+  sprint's figures. A completed sprint takes no new items.
+- **Reopen**, on a completed sprint, makes it the active one again, so it's refused while another is running.
+  Unfinished items that moved when it was completed come back, unless they have been moved since or the sprint they
+  went to has started. What was recorded at completion is discarded until it is completed again.
+- Choose a sprint's name for its page. It shows the goal, dates and progress, with its items by status. Once
+  completed it shows what was committed at the start and what was completed, added after the start and removed, as
+  recorded then. Items deleted since are missing from it.
+- Deleting a sprint removes what was kept of it and returns its items to the backlog.
+
 ### Releases
 
 A project's **Releases** page groups work items toward a version or date. Project admins create, edit, release, reopen
@@ -531,7 +555,7 @@ Open **History** on a work item's page to see who changed what and when, newest 
 - It records creation and changes to the title, type, status, priority, parent, assignees, reporter, labels, story
   points, dates and external reference. Moving an item on the board records its new status.
 - A change to the description is noted, but earlier versions are not kept.
-- Archiving and restoring are recorded, as are links added and removed, and changes of release.
+- Archiving and restoring are recorded, as are links added and removed, and changes of release or sprint.
 - Reordering is not recorded, and comments are not repeated there.
 - Items created before history was added only show who created them and when.
 - Deleting an item deletes its history.
@@ -547,7 +571,11 @@ Comment on a work item from its page. Everyone who can open the project can comm
 
 ### Board
 
-A project's **Board** shows its work items in three columns: **To do**, **In progress** and **Done**. Each status
+A project's **Board** shows the active sprint's items, with its goal, days left and progress, and **Complete sprint**.
+Choose a planned sprint or **All items** at the top. Without an active sprint it shows all items. Items created while a
+sprint is shown go into it.
+
+The items are shown in three columns: **To do**, **In progress** and **Done**. Each status
 belongs to one of them, and every card shows its exact status.
 
 - Drag a card within a column to reorder it. The order is the same as on the **Work items** page.

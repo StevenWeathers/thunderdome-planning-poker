@@ -18,7 +18,7 @@
 <Modal closeModal={toggleClose} ariaLabel={question} widthClasses="md:w-1/2">
   <p class="mb-4 text-lg text-gray-800 dark:text-gray-200">{question}</p>
   <div class="flex flex-wrap justify-end gap-2">
-    <HollowButton onClick={onOnly} testid="release-only">{$LL.releaseChildrenNo()}</HollowButton>
-    <SolidButton onClick={onInclude} testid="release-include">{$LL.releaseChildrenYes()}</SolidButton>
+    <HollowButton onClick={onOnly} testid="children-only">{$LL.childrenOnly()}</HollowButton>
+    <SolidButton onClick={onInclude} testid="children-include">{$LL.childrenInclude()}</SolidButton>
   </div>
 </Modal>

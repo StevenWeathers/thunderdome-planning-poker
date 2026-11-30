@@ -1,0 +1,127 @@
+package thunderdome
+
+import (
+	"errors"
+	"strings"
+	"time"
+	"unicode/utf8"
+)
+
+const (
+	// SprintNameMaxLength is the longest sprint name
+	SprintNameMaxLength = 100
+	// SprintGoalMaxLength is the longest sprint goal
+	SprintGoalMaxLength = 2000
+)
+
+// The states of a sprint
+const (
+	SprintPlanned   = "planned"
+	SprintActive    = "active"
+	SprintCompleted = "completed"
+)
+
+// What happens to the unfinished work items of a sprint when it is completed
+const (
+	SprintUnfinishedMove    = "move"
+	SprintUnfinishedBacklog = "backlog"
+)
+
+// ItemFilterNoSprint lists the work items that are in no sprint
+const ItemFilterNoSprint = "none"
+
+var (
+	// ErrSprintNotFound is returned when the project has no such sprint
+	ErrSprintNotFound = errors.New("SPRINT_NOT_FOUND")
+	// ErrSprintExists is returned when the project already has a sprint of that name
+	ErrSprintExists = errors.New("SPRINT_EXISTS")
+	// ErrSprintInvalid is returned when a sprint field is missing, too long or out of order, or an item or unfinished
+	// work is given a sprint that can't take it
+	ErrSprintInvalid = errors.New("SPRINT_INVALID")
+	// ErrSprintCompleted is returned when adding to or changing a completed sprint
+	ErrSprintCompleted = errors.New("SPRINT_COMPLETED")
+	// ErrSprintActive is returned when starting a sprint while the project already has one running
+	ErrSprintActive = errors.New("SPRINT_ACTIVE")
+	// ErrSprintNotActive is returned when completing a sprint that isn't running
+	ErrSprintNotActive = errors.New("SPRINT_NOT_ACTIVE")
+	// ErrSprintNotCompleted is returned when reopening a sprint that isn't completed
+	ErrSprintNotCompleted = errors.New("SPRINT_NOT_COMPLETED")
+)
+
+// Sprint is a period of work on some of a project's items. Its points never count a piece of work twice: an item's
+// own are skipped when items under it in the same sprint have points.
+type Sprint struct {
+	ID        string `json:"id"`
+	ProjectID string `json:"projectId"`
+	Name      string `json:"name"`
+	Goal      string `json:"goal"`
+	// StartDate and EndDate are YYYY-MM-DD, empty when not set
+	StartDate string `json:"startDate"`
+	EndDate   string `json:"endDate"`
+	// State is planned, active or completed
+	State       string     `json:"state"`
+	StartedAt   *time.Time `json:"startedAt"`
+	CompletedAt *time.Time `json:"completedAt"`
+	// Progress counts the items in the sprint, or for a completed one those recorded when it was completed
+	Progress  ItemProgress `json:"progress"`
+	CreatedAt time.Time    `json:"createdAt"`
+	UpdatedAt time.Time    `json:"updatedAt"`
+}
+
+// SprintReportItem is what was recorded of a work item in a completed sprint
+type SprintReportItem struct {
+	ID string `json:"id"`
+	// ItemKey and Title are the item's current ones
+	ItemKey string `json:"itemKey"`
+	Title   string `json:"title"`
+	// AtStart and AtEnd are whether it was in the sprint when it started and when it was completed
+	AtStart bool `json:"atStart"`
+	AtEnd   bool `json:"atEnd"`
+	// Done is whether it was finished when the sprint was completed
+	Done bool `json:"done"`
+	// StartPoints and EndPoints are the points counted then, nil when it had none to count
+	StartPoints *float64 `json:"startPoints"`
+	EndPoints   *float64 `json:"endPoints"`
+}
+
+// SprintInput holds the values a sprint is created or updated with
+type SprintInput struct {
+	Name      string
+	Goal      string
+	StartDate string
+	EndDate   string
+}
+
+// validDates confirms two optional YYYY-MM-DD dates can be read and aren't the wrong way round
+func validDates(start string, end string) bool {
+	var dates [2]time.Time
+	for index, value := range []string{start, end} {
+		if value == "" {
+			continue
+		}
+		date, err := time.Parse(time.DateOnly, value)
+		if err != nil || date.Year() < 1 {
+			return false
+		}
+		dates[index] = date
+	}
+
+	return start == "" || end == "" || !dates[1].Before(dates[0])
+}
+
+// Normalize tidies and validates the values that don't depend on the database
+func (s *SprintInput) Normalize() error {
+	s.Name = strings.Join(strings.Fields(strings.ToValidUTF8(s.Name, "")), " ")
+	s.Goal = strings.TrimSpace(strings.ToValidUTF8(s.Goal, ""))
+	if s.Name == "" || utf8.RuneCountInString(s.Name) > SprintNameMaxLength ||
+		utf8.RuneCountInString(s.Goal) > SprintGoalMaxLength || !validDates(s.StartDate, s.EndDate) {
+		return ErrSprintInvalid
+	}
+
+	return nil
+}
+
+// ValidSprintPeriod reports whether a sprint can start with these dates: both set and in order
+func ValidSprintPeriod(start string, end string) bool {
+	return start != "" && end != "" && validDates(start, end)
+}

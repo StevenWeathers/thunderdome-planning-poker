@@ -58,12 +58,13 @@ const itemColumns = `i.id, i.project_id, i.parent_id, COALESCE(parent.item_key, 
 	i.created_by, COALESCE(i.external_reference_id, ''), COALESCE(i.external_reference_link, ''),
 	i.created_at, i.updated_at, i.archived_at, array_to_json(i.labels), reporter.id, COALESCE(reporter.name, ''),
 	COALESCE(reporter.email, ''), COALESCE(reporter.avatar, ''), COALESCE(reporter.picture, ''), i.release_id,
-	COALESCE(rel.name, '')`
+	COALESCE(rel.name, ''), i.sprint_id, COALESCE(sprint.name, '')`
 
 const itemTables = `FROM thunderdome.project_item i
 	LEFT JOIN thunderdome.project_item parent ON parent.id = i.parent_id
 	LEFT JOIN thunderdome.users reporter ON reporter.id = i.reporter_id
-	LEFT JOIN thunderdome.project_release rel ON rel.id = i.release_id`
+	LEFT JOIN thunderdome.project_release rel ON rel.id = i.release_id
+	LEFT JOIN thunderdome.project_sprint sprint ON sprint.id = i.sprint_id`
 
 func scanItem(row interface{ Scan(dest ...any) error }, item *thunderdome.Item, extra ...any) error {
 	item.Assignees = make([]*thunderdome.ItemAssignee, 0)
@@ -79,7 +80,7 @@ func scanItem(row interface{ Scan(dest ...any) error }, item *thunderdome.Item, 
 		&item.StartDate, &item.EndDate,
 		&item.CreatedBy, &item.ExternalReferenceID, &item.ExternalReferenceLink,
 		&item.CreatedAt, &item.UpdatedAt, &item.ArchivedAt, &labels, &reporterID, &reporter.Name, &reporterEmail, &reporter.Avatar,
-		&reporter.PictureURL, &item.ReleaseID, &item.ReleaseName,
+		&reporter.PictureURL, &item.ReleaseID, &item.ReleaseName, &item.SprintID, &item.SprintName,
 	}, extra...)...); err != nil {
 		return err
 	}
@@ -171,6 +172,17 @@ func (s *Service) ListItems(ctx context.Context, projectID string, filter thunde
 		conditions = append(conditions, "i.release_id IS NULL")
 	} else {
 		add("i.release_id = ?", filter.ReleaseID)
+	}
+	if filter.SprintID == thunderdome.ItemFilterNoSprint {
+		conditions = append(conditions, "i.sprint_id IS NULL")
+	} else {
+		add("i.sprint_id = ?", filter.SprintID)
+	}
+	if filter.Backlog {
+		conditions = append(conditions,
+			`NOT EXISTS (SELECT 1 FROM thunderdome.item_status s WHERE s.id = i.status_id AND s.category = 'done')`,
+			`NOT EXISTS (SELECT 1 FROM thunderdome.project_sprint sp
+				WHERE sp.id = i.sprint_id AND sp.completed_at IS NULL)`)
 	}
 	add(`EXISTS (SELECT 1 FROM thunderdome.project_item_assignee a WHERE a.item_id = i.id AND a.user_id = ?)`,
 		filter.AssigneeID)
@@ -523,6 +535,33 @@ func newItemRelease(ctx context.Context, tx *sql.Tx, projectID string, input thu
 	return releaseID, nil
 }
 
+// newItemSprint is the sprint a new item starts in: the one asked for, otherwise its parent's unless completed
+func newItemSprint(ctx context.Context, tx *sql.Tx, projectID string, input thunderdome.ItemInput) (string, error) {
+	if input.SprintID != nil {
+		if *input.SprintID == "" {
+			return "", nil
+		}
+
+		return *input.SprintID, checkSprint(ctx, tx, projectID, *input.SprintID)
+	}
+	if input.ParentID == "" {
+		return "", nil
+	}
+
+	var sprintID string
+	err := tx.QueryRowContext(ctx,
+		`SELECT sp.id FROM thunderdome.project_item parent
+		JOIN thunderdome.project_sprint sp ON sp.id = parent.sprint_id AND sp.completed_at IS NULL
+		WHERE parent.id = $1`,
+		input.ParentID,
+	).Scan(&sprintID)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return "", fmt.Errorf("get parent item sprint error: %w", err)
+	}
+
+	return sprintID, nil
+}
+
 // CreateItem adds an item to the end of a project, numbering it. The input must be normalized.
 func (s *Service) CreateItem(ctx context.Context, projectID string, userID string,
 	input thunderdome.ItemInput,
@@ -557,6 +596,11 @@ func (s *Service) CreateItem(ctx context.Context, projectID string, userID strin
 			return err
 		}
 
+		sprintID, err := newItemSprint(ctx, tx, projectID, input)
+		if err != nil {
+			return err
+		}
+
 		var key string
 		var number int
 		if err := tx.QueryRowContext(ctx,
@@ -581,13 +625,14 @@ func (s *Service) CreateItem(ctx context.Context, projectID string, userID strin
 		if err := tx.QueryRowContext(ctx,
 			`INSERT INTO thunderdome.project_item (project_id, parent_id, item_key, title, description, type_id,
 				status_id, priority_id, story_points, rank, start_date, end_date, created_by, external_reference_id,
-				external_reference_link, reporter_id, labels, release_id)
+				external_reference_link, reporter_id, labels, release_id, sprint_id)
 			VALUES ($1, NULLIF($2, '')::uuid, $3, $4, $5, $6, $7, NULLIF($8, '')::uuid, $9, $10,
-				NULLIF($11, '')::date, NULLIF($12, '')::date, $13, $14, $15, $16, $17::text[], NULLIF($18, '')::uuid)
+				NULLIF($11, '')::date, NULLIF($12, '')::date, $13, $14, $15, $16, $17::text[], NULLIF($18, '')::uuid, NULLIF($19, '')::uuid)
 			RETURNING id`,
 			projectID, input.ParentID, fmt.Sprintf("%s-%d", key, number), input.Title, s.sanitize(input.Description),
 			input.TypeID, values.statusID, input.PriorityID, input.StoryPoints, rank, input.StartDate, input.EndDate,
 			userID, input.ExternalReferenceID, input.ExternalReferenceLink, reporterID, labels, releaseID,
+			sprintID,
 		).Scan(&itemID); err != nil {
 			return fmt.Errorf("create item error: %w", err)
 		}
@@ -622,14 +667,15 @@ func (s *Service) UpdateItem(ctx context.Context, projectID string, itemID strin
 		}
 
 		var stored current
-		var storedReporter, storedDescription, storedRelease string
+		var storedReporter, storedDescription, storedRelease, storedSprint string
 		err := tx.QueryRowContext(ctx,
 			`SELECT type_id, status_id, COALESCE(priority_id::text, ''), COALESCE(reporter_id::text, ''),
-				COALESCE(description, ''), COALESCE(release_id::text, '')
+				COALESCE(description, ''), COALESCE(release_id::text, ''),
+				COALESCE(sprint_id::text, '')
 			FROM thunderdome.project_item WHERE project_id = $1 AND id = $2`,
 			projectID, itemID,
 		).Scan(&stored.typeID, &stored.statusID, &stored.priorityID, &storedReporter, &storedDescription,
-			&storedRelease)
+			&storedRelease, &storedSprint)
 		if errors.Is(err, sql.ErrNoRows) {
 			return thunderdome.ErrItemNotFound
 		}
@@ -683,6 +729,16 @@ func (s *Service) UpdateItem(ctx context.Context, projectID string, itemID strin
 			}
 		}
 
+		sprintID := storedSprint
+		if input.SprintID != nil && *input.SprintID != storedSprint {
+			sprintID = *input.SprintID
+			if sprintID != "" {
+				if err := checkSprint(ctx, tx, projectID, sprintID); err != nil {
+					return err
+				}
+			}
+		}
+
 		before, err := readItemState(ctx, tx, itemID)
 		if err != nil {
 			return err
@@ -693,11 +749,12 @@ func (s *Service) UpdateItem(ctx context.Context, projectID string, itemID strin
 				type_id = $6, status_id = $7, priority_id = NULLIF($8, '')::uuid, story_points = $9,
 				start_date = NULLIF($10, '')::date, end_date = NULLIF($11, '')::date, external_reference_id = $12,
 				external_reference_link = $13, reporter_id = NULLIF($14, '')::uuid, labels = $15::text[],
-				release_id = NULLIF($16, '')::uuid, updated_at = NOW()
+				release_id = NULLIF($16, '')::uuid, sprint_id = NULLIF($17, '')::uuid, updated_at = NOW()
 			WHERE project_id = $1 AND id = $2`,
 			projectID, itemID, input.ParentID, input.Title, s.sanitize(input.Description), input.TypeID,
 			values.statusID, input.PriorityID, input.StoryPoints, input.StartDate, input.EndDate,
 			input.ExternalReferenceID, input.ExternalReferenceLink, reporterID, labels, releaseID,
+			sprintID,
 		); err != nil {
 			return fmt.Errorf("update item error: %w", err)
 		}

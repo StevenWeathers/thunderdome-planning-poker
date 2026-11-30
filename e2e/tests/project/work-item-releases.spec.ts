@@ -63,7 +63,7 @@ test.describe("Project releases", { tag: ["@project"] }, () => {
     await page.getByTestId("item-edit").click();
     await items.dialog.getByLabel("Release").selectOption({ label: "Version 1" });
     await items.dialog.getByTestId("item-save").click();
-    await page.getByTestId("release-include").click();
+    await page.getByTestId("children-include").click();
     await expect(subItems.getByTestId("item-release")).toHaveText("Version 1");
 
     // a new sub-item starts in its parent's release
@@ -84,12 +84,12 @@ test.describe("Project releases", { tag: ["@project"] }, () => {
     await page.goto(releases);
     await page.getByRole("link", { name: "Version 1" }).click();
     await expect(page.getByTestId("release-title")).toHaveText("Version 1");
-    await expect(page.getByTestId("release-progress")).toContainText("1 of 3 done");
+    await expect(page.getByTestId("item-progress")).toContainText("1 of 3 done");
     await page.getByTestId("release-ship").click();
     await expect(page.getByText("2 items aren't done.")).toBeVisible();
     await page.getByTestId("release-ship-confirm").click();
     await expect(page.getByTestId("release-reopen")).toBeVisible();
-    await expect(page.getByTestId("release-progress")).toContainText("1 of 1 done");
+    await expect(page.getByTestId("item-progress")).toContainText("1 of 1 done");
 
     await page.goto(releases);
     await expect(page.getByTestId("releases-upcoming")).toContainText("0 of 2 done");
@@ -109,12 +109,12 @@ test.describe("Project releases", { tag: ["@project"] }, () => {
     await expect(other.getByTestId("release-title")).toHaveText("Version 2");
     await expect(other.getByTestId("release-ship")).toHaveCount(0);
     await other.getByRole("button", { name: "Remove REL-1 from the release" }).click();
-    await other.getByTestId("release-include").click();
+    await other.getByTestId("children-include").click();
     await expect(other.getByText("No work items in this release yet.")).toBeVisible();
     await other.getByTestId("release-add").click();
     await other.getByRole("checkbox", { name: /REL-1/ }).check();
     await other.getByTestId("release-add-selected").click();
-    await expect(other.getByTestId("release-progress")).toContainText("0 of 2 done");
+    await expect(other.getByTestId("item-progress")).toContainText("0 of 2 done");
     await otherContext.close();
 
     await items.goto(projectId);
