@@ -3,6 +3,7 @@ package retro
 import (
 	"context"
 	"net/http"
+	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -48,6 +49,7 @@ type RetroDataSvc interface {
 	RetroRetreatUser(retroID string, userID string) []*thunderdome.RetroUser
 	RetroAbandon(retroID string, userID string) ([]*thunderdome.RetroUser, error)
 	RetroAdvancePhase(retroID string, phase string) (*thunderdome.Retro, error)
+	RetroExtendPhaseTime(ctx context.Context, retroID string, minutes int) (time.Time, error)
 	RetroDelete(retroID string) error
 	GetRetroUserActiveStatus(retroID string, userID string) error
 	GetRetroFacilitatorCode(retroID string) (string, error)
@@ -151,6 +153,7 @@ func New(
 		"action_assignee_remove": s.ActionRemoveAssignee,
 		"advance_phase":          s.AdvancePhase,
 		"phase_time_ran_out":     s.PhaseTimeout,
+		"phase_time_extend":      s.PhaseTimeExtend,
 		"phase_all_ready":        s.PhaseAllReady,
 		"add_facilitator":        s.FacilitatorAdd,
 		"remove_facilitator":     s.FacilitatorRemove,
@@ -166,6 +169,7 @@ func New(
 			"edit_retro":         {},
 			"concede_retro":      {},
 			"phase_time_ran_out": {},
+			"phase_time_extend":  {},
 			"phase_all_ready":    {},
 			"item_tag_add":       {},
 			"item_tag_remove":    {},

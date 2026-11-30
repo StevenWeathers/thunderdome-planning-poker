@@ -4,7 +4,9 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 
@@ -409,6 +411,31 @@ func (d *Service) RetroAdvancePhase(retroID string, phase string) (*thunderdome.
 	b.Phase = phase
 
 	return &b, nil
+}
+
+// RetroExtendPhaseTime gives the brainstorm phase more time and returns its new phase_time_start
+func (d *Service) RetroExtendPhaseTime(ctx context.Context, retroID string, minutes int) (time.Time, error) {
+	var phaseTimeStart time.Time
+
+	// clients count down from phase_time_start, so moving it moves the end of the phase.
+	// GREATEST keeps time that already ran out from being deducted from the extension.
+	err := d.DB.QueryRowContext(ctx, `
+		UPDATE thunderdome.retro
+		SET updated_date = NOW(),
+			phase_time_start = GREATEST(phase_time_start, NOW() - make_interval(mins => phase_time_limit_min))
+				+ make_interval(mins => $2)
+		WHERE id = $1 AND phase = 'brainstorm' AND phase_time_limit_min > 0
+		RETURNING phase_time_start;`,
+		retroID, minutes,
+	).Scan(&phaseTimeStart)
+	if errors.Is(err, sql.ErrNoRows) {
+		return phaseTimeStart, thunderdome.ErrRetroPhaseNotTimed
+	}
+	if err != nil {
+		return phaseTimeStart, fmt.Errorf("extend retro phase time query error: %w", err)
+	}
+
+	return phaseTimeStart, nil
 }
 
 // RetroDelete removes all retro associations and the retro itself from DB by Id

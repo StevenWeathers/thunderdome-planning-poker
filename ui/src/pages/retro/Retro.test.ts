@@ -53,14 +53,102 @@ const retro = (overrides = {}) => ({
 const autoAdvances = () => socket.send.mock.calls.filter(([e]) => JSON.parse(e).type === 'phase_all_ready').length;
 
 const setup = (overrides = {}) => {
-  render(Retro, {
+  const notifications = { success: vi.fn(), danger: vi.fn(), warning: vi.fn() };
+  const view = render(Retro, {
     retroId: 'retro-1',
-    notifications: { success: vi.fn(), danger: vi.fn(), warning: vi.fn() } as any,
+    notifications: notifications as any,
     router: { route: vi.fn() },
     xfetch: vi.fn() as any,
   });
   receive('init', retro(overrides));
+
+  return { ...view, notifications };
 };
+
+const sent = (type: string) => socket.send.mock.calls.map(([e]) => JSON.parse(e)).filter(e => e.type === type);
+
+describe('Retro phase timer', () => {
+  const start = new Date('2026-05-09T12:00:00.000Z');
+  const timed = (overrides = {}) => ({
+    phase: 'brainstorm',
+    phase_time_limit_min: 5,
+    phase_time_start: start.toISOString(),
+    phase_auto_advance: false,
+    ...overrides,
+  });
+
+  const timerText = (container: HTMLElement) =>
+    container.querySelector('[data-testid="phase-timer"]')?.textContent?.replace(/\s+/g, '');
+
+  const advance = async (seconds: number) => {
+    await vi.advanceTimersByTimeAsync(seconds * 1000);
+    flushSync();
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(start);
+    socket.send.mockClear();
+    user.create({ id: 'facilitator', name: 'facilitator', rank: 'REGISTERED', locale: 'en' } as any);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('warns without advancing when auto advance is off', async () => {
+    const { notifications } = setup(timed());
+
+    await advance(240);
+    expect(notifications.warning).toHaveBeenCalledWith('Time is almost up', 5000);
+
+    await advance(60);
+    expect(notifications.warning).toHaveBeenCalledWith("Time's up", 5000);
+    expect(sent('phase_time_ran_out')).toHaveLength(0);
+  });
+
+  it('advances when time runs out with auto advance on', async () => {
+    setup(timed({ phase_auto_advance: true }));
+
+    await advance(300);
+
+    expect(sent('phase_time_ran_out')).toHaveLength(1);
+  });
+
+  it('lets the facilitator add time', () => {
+    const { container } = setup(timed());
+
+    (container.querySelector('[data-testid="phase-timer-add-5"]') as HTMLButtonElement).click();
+
+    expect(sent('phase_time_extend')).toEqual([{ type: 'phase_time_extend', value: '{"minutes":5}' }]);
+  });
+
+  it('does not offer participants more time', () => {
+    const { container } = setup(timed({ facilitators: ['voter'] }));
+
+    expect(timerText(container)).toContain('05m00s');
+    expect(container.querySelector('[data-testid="phase-timer-add-1"]')).toBeNull();
+  });
+
+  it('counts down to the new end when time is added', async () => {
+    const { container } = setup(timed());
+    await advance(300);
+
+    receive('phase_time_updated', new Date(start.getTime() + 60000).toISOString());
+    await advance(1);
+
+    expect(timerText(container)).toContain('00m59s');
+  });
+
+  it('keeps the countdown running when the retro is edited', async () => {
+    const { container } = setup(timed());
+
+    receive('retro_edited', { retroName: 'Renamed', phaseTimeLimitMin: 10, phase_auto_advance: false });
+    await advance(1);
+
+    expect(timerText(container)).toContain('09m59s');
+  });
+});
 
 describe('Retro phase auto advance', () => {
   beforeEach(() => {

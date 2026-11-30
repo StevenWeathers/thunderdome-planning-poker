@@ -482,6 +482,30 @@ func (s *Service) PhaseTimeout(ctx context.Context, RetroID string, UserID strin
 	return nil, msg, nil, false
 }
 
+// PhaseTimeExtend gives the current retro phase more time
+func (s *Service) PhaseTimeExtend(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
+	var rs struct {
+		Minutes int `json:"minutes"`
+	}
+	err := json.Unmarshal([]byte(EventValue), &rs)
+	if err != nil {
+		return nil, nil, err, false
+	}
+	if rs.Minutes < 1 || rs.Minutes > thunderdome.RetroMaxPhaseExtensionMin {
+		return nil, nil, thunderdome.ErrRetroInvalidPhaseExtension, false
+	}
+
+	phaseTimeStart, err := s.RetroService.RetroExtendPhaseTime(ctx, RetroID, rs.Minutes)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	updatedTimeStart, _ := json.Marshal(phaseTimeStart)
+	msg := wshub.CreateSocketEvent("phase_time_updated", string(updatedTimeStart), "")
+
+	return nil, msg, nil, false
+}
+
 // PhaseAllReady advances a retro phase after all users are ready
 func (s *Service) PhaseAllReady(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
 	var rs struct {

@@ -745,6 +745,12 @@ const ru: Translation = {
   storyboardPointScalesError: 'Не удалось получить шкалы оценок',
   retroPhaseTimeLimitMinLabel: 'Brainstorm Phase time limit in minutes',
   phaseAutoAdvanceLabel: 'Automatically advance phases',
+  phaseAutoAdvanceHelp:
+    'Если выключено, таймер мозгового штурма только предупреждает, а фасилитатор решает, когда переходить дальше.',
+  phaseTimerAlmostUp: 'Время почти вышло',
+  phaseTimerUp: 'Время вышло',
+  phaseTimerAddMinutes: '+{minutes:number} мин',
+  phaseTimerAddMinutesLabel: 'Добавить {minutes:number} {{минуту|минут}}',
   removeOnlyFacilitatorError: "Can't remove the only facilitator",
   noGamesFound: 'No games found, try creating one.',
   noRetrosFound: 'No retros found, try creating one.',

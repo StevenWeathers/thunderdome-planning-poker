@@ -520,6 +520,7 @@ type RetroDataSvc interface {
 	RetroRetreatUser(retroID string, userID string) []*thunderdome.RetroUser
 	RetroAbandon(retroID string, userID string) ([]*thunderdome.RetroUser, error)
 	RetroAdvancePhase(retroID string, phase string) (*thunderdome.Retro, error)
+	RetroExtendPhaseTime(ctx context.Context, retroID string, minutes int) (time.Time, error)
 	RetroDelete(retroID string) error
 	GetRetroUserActiveStatus(retroID string, userID string) error
 	GetRetros(limit int, offset int) ([]*thunderdome.Retro, int, error)

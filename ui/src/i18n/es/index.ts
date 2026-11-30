@@ -746,6 +746,12 @@ const es: Translation = {
   storyboardPointScalesError: 'No se pudieron obtener las escalas de puntos',
   retroPhaseTimeLimitMinLabel: 'Límite de tiempo de la fase de lluvia de ideas en minutos',
   phaseAutoAdvanceLabel: 'Avanzar fases automáticamente',
+  phaseAutoAdvanceHelp:
+    'Si está desactivado, el temporizador de la lluvia de ideas solo avisa y el facilitador decide cuándo continuar.',
+  phaseTimerAlmostUp: 'El tiempo casi se ha agotado',
+  phaseTimerUp: 'Se acabó el tiempo',
+  phaseTimerAddMinutes: '+{minutes:number} min',
+  phaseTimerAddMinutesLabel: 'Añadir {minutes:number} {{minuto|minutos}}',
   removeOnlyFacilitatorError: 'No se puede eliminar al único facilitador',
   noGamesFound: 'No se encontraron juegos, intenta crear uno.',
   noRetrosFound: 'No se encontraron retros, intenta crear uno.',

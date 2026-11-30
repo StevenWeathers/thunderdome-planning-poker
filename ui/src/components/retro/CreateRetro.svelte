@@ -467,6 +467,7 @@
       name="phaseAutoAdvance"
       label={$LL.phaseAutoAdvanceLabel()}
     />
+    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.phaseAutoAdvanceHelp()}</p>
   </div>
 
   <div class="mb-4">

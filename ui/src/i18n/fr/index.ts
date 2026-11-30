@@ -750,6 +750,12 @@ const fr: Translation = {
   storyboardPointScalesError: 'Impossible de récupérer les échelles de points',
   retroPhaseTimeLimitMinLabel: 'Limite de temps de la phase de brainstorming en minutes',
   phaseAutoAdvanceLabel: 'Dérouler automatiquement les phases',
+  phaseAutoAdvanceHelp:
+    "Si l'option est désactivée, le minuteur du brainstorming se contente d'avertir et le facilitateur décide quand continuer.",
+  phaseTimerAlmostUp: 'Le temps est presque écoulé',
+  phaseTimerUp: 'Le temps est écoulé',
+  phaseTimerAddMinutes: '+{minutes:number} min',
+  phaseTimerAddMinutesLabel: 'Ajouter {minutes:number} {{minute|minutes}}',
   removeOnlyFacilitatorError: "Impossible de supprimer l'unique facilitateur",
   noGamesFound: "Aucun jeu trouvé, essayez d'en créer un.",
   noRetrosFound: "Aucune rétro trouvée, essayez d'en créer une.",

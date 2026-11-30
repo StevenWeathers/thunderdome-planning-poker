@@ -749,6 +749,12 @@ const it: Translation = {
   storyboardPointScalesError: 'Impossibile recuperare le scale dei punti',
   retroPhaseTimeLimitMinLabel: 'Limite di tempo fase Brainstorm in minuti',
   phaseAutoAdvanceLabel: 'Avanza automaticamente le fasi',
+  phaseAutoAdvanceHelp:
+    'Se disattivato, il timer del Brainstorm avvisa soltanto e il facilitatore decide quando andare avanti.',
+  phaseTimerAlmostUp: 'Il tempo sta per scadere',
+  phaseTimerUp: 'Tempo scaduto',
+  phaseTimerAddMinutes: '+{minutes:number} min',
+  phaseTimerAddMinutesLabel: 'Aggiungi {minutes:number} {{minuto|minuti}}',
   removeOnlyFacilitatorError: "Non è possibile rimuovere l'unico facilitatore",
   noGamesFound: 'Nessun gioco trovato, prova a crearne uno.',
   noRetrosFound: 'Nessuna retro trovata, prova a crearne una.',

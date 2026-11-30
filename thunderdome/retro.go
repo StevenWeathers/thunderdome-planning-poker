@@ -1,7 +1,18 @@
 package thunderdome
 
 import (
+	"errors"
 	"time"
+)
+
+// RetroMaxPhaseExtensionMin is the most time a facilitator can add to a retro phase at once
+const RetroMaxPhaseExtensionMin = 59
+
+var (
+	// ErrRetroPhaseNotTimed is returned when adding time to a phase without a running time limit
+	ErrRetroPhaseNotTimed = errors.New("RETRO_PHASE_NOT_TIMED")
+	// ErrRetroInvalidPhaseExtension is returned when the added time is out of range
+	ErrRetroInvalidPhaseExtension = errors.New("INVALID_RETRO_PHASE_EXTENSION")
 )
 
 // Color is a color legend

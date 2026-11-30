@@ -224,8 +224,11 @@ test.describe("Retro page", { tag: ["@retro"] }, () => {
     await expect(bp.page.locator('[data-testid="phase-timer"]')).toBeVisible();
 
     // Verify timer shows minutes and seconds
-    await expect(bp.page.locator('[data-testid="phase-timer"]')).toContainText("m");
-    await expect(bp.page.locator('[data-testid="phase-timer"]')).toContainText("s");
+    await expect(bp.page.locator('[data-testid="phase-timer"]')).toContainText(/1[45]m\s*\d\ds/);
+
+    // Add time, which takes the timer past the 15 minute limit
+    await bp.page.click('[data-testid="phase-timer-add-5"]');
+    await expect(bp.page.locator('[data-testid="phase-timer"]')).toContainText(/(19|20)m/);
   });
 
   test("timer does not show when phase time limit is 0", async ({ registeredPage }) => {
