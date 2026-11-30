@@ -69,6 +69,9 @@ var workItemErrors = []struct {
 	{thunderdome.ErrItemDeleteForbidden, http.StatusForbidden, EUNAUTHORIZED},
 	{thunderdome.ErrItemArchived, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrItemParentArchived, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrItemRelationNotFound, http.StatusNotFound, ENOTFOUND},
+	{thunderdome.ErrItemRelationInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrItemRelationExists, http.StatusConflict, ECONFLICT},
 }
 
 // workItemFailure writes the response matching a work item data service error, logging unexpected ones
@@ -90,6 +93,7 @@ func (s *Service) workItemFailure(w http.ResponseWriter, r *http.Request, action
 		zap.String("project_id", r.PathValue("projectId")),
 		zap.String("item_id", r.PathValue("itemId")),
 		zap.String("lookup_id", r.PathValue("lookupId")),
+		zap.String("link_id", r.PathValue("linkId")),
 		zap.String("comment_id", r.PathValue("commentId")))
 	s.Failure(w, r, http.StatusInternalServerError, err)
 }

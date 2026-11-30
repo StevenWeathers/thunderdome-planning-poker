@@ -26,6 +26,38 @@ type workItemStub struct {
 	limit   int
 	isAdmin bool
 	actorID string
+	viewer  thunderdome.ItemViewer
+}
+
+func (s *workItemStub) ListItemRelations(_ context.Context, _ string, _ string, viewer thunderdome.ItemViewer,
+) ([]*thunderdome.ItemRelation, error) {
+	s.viewer = viewer
+	return []*thunderdome.ItemRelation{}, s.err
+}
+
+func (s *workItemStub) SearchItemRelationCandidates(_ context.Context, _ string, _ string,
+	viewer thunderdome.ItemViewer, search string,
+) ([]*thunderdome.LinkedItem, error) {
+	s.viewer, s.filter.Search = viewer, search
+	return []*thunderdome.LinkedItem{}, s.err
+}
+
+func (s *workItemStub) AddItemRelation(_ context.Context, _ string, _ string, viewer thunderdome.ItemViewer,
+	_ string, _ string,
+) error {
+	s.viewer = viewer
+	return s.err
+}
+
+func (s *workItemStub) RemoveItemRelation(_ context.Context, _ string, _ string, viewer thunderdome.ItemViewer,
+	_ string,
+) error {
+	s.viewer = viewer
+	return s.err
+}
+
+func (s *workItemStub) ListBlockedItems(context.Context, string) ([]string, error) {
+	return []string{}, s.err
 }
 
 func (s *workItemStub) GetProjectItemLookups(context.Context, string) (*thunderdome.ItemLookups, error) {
@@ -187,6 +219,28 @@ func TestWorkItemHandlers(t *testing.T) {
 			check:  func(t *testing.T, s *workItemStub) { assert.Equal(t, itemHistoryMaxLimit, s.limit) }},
 		{name: "history of a missing item", handler: (*Service).handleGetProjectItemHistory,
 			err: thunderdome.ErrItemNotFound, status: http.StatusNotFound},
+		{name: "links as the session user", handler: (*Service).handleProjectItemLinkCreate,
+			body: `{"relation":"blockedBy","itemId":"` + scopeItemID + `"}`, status: http.StatusOK,
+			check: func(t *testing.T, s *workItemStub) {
+				assert.Equal(t, thunderdome.ItemViewer{UserID: ownerUserID}, s.viewer)
+			}},
+		{name: "unknown relation", handler: (*Service).handleProjectItemLinkCreate,
+			body: `{"relation":"clones","itemId":"` + scopeItemID + `"}`, status: http.StatusBadRequest},
+		{name: "a link needs an item", handler: (*Service).handleProjectItemLinkCreate, body: `{"relation":"blocks"}`,
+			status: http.StatusBadRequest},
+		{name: "already linked", handler: (*Service).handleProjectItemLinkCreate,
+			body: `{"relation":"blocks","itemId":"` + scopeItemID + `"}`, err: thunderdome.ErrItemRelationExists,
+			status: http.StatusConflict},
+		{name: "linking to an item out of reach", handler: (*Service).handleProjectItemLinkCreate,
+			body: `{"relation":"blocks","itemId":"` + scopeItemID + `"}`, err: thunderdome.ErrItemRelationInvalid,
+			status: http.StatusBadRequest},
+		{name: "removes a link", handler: (*Service).handleProjectItemLinkDelete, status: http.StatusOK},
+		{name: "removing a missing link", handler: (*Service).handleProjectItemLinkDelete,
+			err: thunderdome.ErrItemRelationNotFound, status: http.StatusNotFound},
+		{name: "searches for items to link", handler: (*Service).handleGetProjectItemLinkCandidates,
+			query: "search=%20arc%20", status: http.StatusOK,
+			check: func(t *testing.T, s *workItemStub) { assert.Equal(t, "arc", s.filter.Search) }},
+		{name: "lists blocked items", handler: (*Service).handleGetProjectBlockedItems, status: http.StatusOK},
 		{name: "moves between items", handler: (*Service).handleProjectItemMove,
 			body: `{"beforeId":"` + scopeLookupID + `"}`, status: http.StatusOK},
 		{name: "a move needs somewhere to go", handler: (*Service).handleProjectItemMove, body: `{}`,
@@ -210,6 +264,7 @@ func TestWorkItemHandlers(t *testing.T) {
 			req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/?"+tt.query, strings.NewReader(tt.body))
 			req.SetPathValue("projectId", scopeProjectID)
 			req.SetPathValue("itemId", scopeItemID)
+			req.SetPathValue("linkId", scopeLookupID)
 			rec := httptest.NewRecorder()
 
 			tt.handler(s)(rec, req)
@@ -234,7 +289,8 @@ func (s routeProjectStub) IsUserProjectMember(context.Context, string, string) (
 func TestWorkItemRoutes(t *testing.T) {
 	base := "/api/projects/" + scopeProjectID
 	item := base + "/items/" + scopeItemID
-	body := `{"title":"a","typeId":"` + scopeLookupID + `","afterId":"` + scopeLookupID + `"}`
+	body := `{"title":"a","typeId":"` + scopeLookupID + `","afterId":"` + scopeLookupID + `","relation":"blocks","itemId":"` +
+		scopeItemID + `"}`
 	routes := []struct{ method, path string }{
 		{http.MethodGet, base + "/item-options"},
 		{http.MethodGet, base + "/assignable-users"},
@@ -248,6 +304,11 @@ func TestWorkItemRoutes(t *testing.T) {
 		{http.MethodPut, item + "/rank"},
 		{http.MethodPut, item + "/move"},
 		{http.MethodGet, item + "/history"},
+		{http.MethodGet, item + "/links"},
+		{http.MethodPost, item + "/links"},
+		{http.MethodDelete, item + "/links/" + scopeLookupID},
+		{http.MethodGet, item + "/link-candidates"},
+		{http.MethodGet, base + "/blocked-items"},
 		{http.MethodPut, item + "/archive"},
 		{http.MethodPut, item + "/restore"},
 	}

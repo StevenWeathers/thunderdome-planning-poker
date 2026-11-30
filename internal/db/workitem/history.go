@@ -226,6 +226,20 @@ func (s *Service) namePeople(ctx context.Context, entries []*thunderdome.ItemHis
 	return nil
 }
 
+// keysOnly leaves a linked item's key and relation, which is all that someone who can't open it may see
+func keysOnly(entries []*thunderdome.ItemHistoryEntry) {
+	for _, entry := range entries {
+		if entry.Field != thunderdome.ItemHistoryLinks {
+			continue
+		}
+		for _, values := range [][]thunderdome.ItemHistoryValue{entry.From, entry.To} {
+			for index := range values {
+				values[index].ID = ""
+			}
+		}
+	}
+}
+
 // ListItemHistory gets a page of the changes to an item, newest first, along with the total count
 func (s *Service) ListItemHistory(ctx context.Context, projectID string, itemID string, limit int, offset int,
 ) ([]*thunderdome.ItemHistoryEntry, int, error) {
@@ -277,6 +291,8 @@ func (s *Service) ListItemHistory(ctx context.Context, projectID string, itemID 
 	if err := rows.Err(); err != nil {
 		return nil, 0, fmt.Errorf("list item history error: %w", err)
 	}
+
+	keysOnly(entries)
 
 	return entries, count, s.namePeople(ctx, entries)
 }

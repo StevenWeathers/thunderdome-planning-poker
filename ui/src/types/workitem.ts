@@ -46,7 +46,29 @@ export type ItemComment = {
   replies: ItemComment[];
 };
 
+export type ItemRelationType = 'blocks' | 'blockedBy' | 'duplicates' | 'duplicatedBy' | 'relatesTo';
+
+/** the other end of a link, which may be in another project. Restricted ones only give their key */
+export type LinkedItem = {
+  id: string;
+  projectId: string;
+  projectName: string;
+  itemKey: string;
+  title: string;
+  status: { name: string; key: string; isGlobal: boolean; color: string; category: ItemCategory };
+  archived: boolean;
+  /** the viewer can't open it */
+  restricted?: boolean;
+};
+
+export type ItemRelation = {
+  id: string;
+  relation: ItemRelationType;
+  item: LinkedItem;
+};
+
 export type ItemHistoryField =
+  | 'links'
   | 'created'
   | 'archived'
   | 'restored'
@@ -65,7 +87,7 @@ export type ItemHistoryField =
   | 'externalReferenceId'
   | 'externalReferenceLink';
 
-/** one value a field had; text fields and labels only have a name */
+/** one value a field had; text fields and labels only have a name, a link's key is its relation */
 export type ItemHistoryValue = {
   id?: string;
   /** empty for people whose accounts are gone */

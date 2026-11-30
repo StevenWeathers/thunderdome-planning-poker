@@ -8,7 +8,12 @@
   import ItemList from '../../components/workitem/ItemList.svelte';
   import ItemFilters, { emptyItemFilters, type ItemFilterValues } from '../../components/workitem/ItemFilters.svelte';
   import ItemForm from '../../components/workitem/ItemForm.svelte';
-  import { emptyLookups, loadProjectItemContext, needsSubscription } from '../../components/workitem/projectItems';
+  import {
+    emptyLookups,
+    loadBlockedItems,
+    loadProjectItemContext,
+    needsSubscription,
+  } from '../../components/workitem/projectItems';
   import { user } from '../../stores';
   import { validateUserIsRegistered } from '../../validationUtils';
   import { appRoutes } from '../../config';
@@ -40,6 +45,7 @@
   let itemCount = $state(0);
   let currentPage = $state(1);
   let filters = $state<ItemFilterValues>(emptyItemFilters());
+  let blocked = $state(new Set<string>());
   let ready = $state(false);
   let subscriptionRequired = $state(false);
   let showCreate = $state(false);
@@ -48,9 +54,25 @@
 
   // a slower, older response must not replace a newer one
   let request = 0;
+  let blockedRequest = 0;
+
+  // asked for along with the items, as moving one can unblock others
+  function getBlocked() {
+    const current = ++blockedRequest;
+    loadBlockedItems(xfetch, projectPrefix)
+      .then(ids => {
+        if (current === blockedRequest) {
+          blocked = ids;
+        }
+      })
+      .catch(() => {
+        notifications.danger($LL.workItemLinkError());
+      });
+  }
 
   function getItems() {
     const current = ++request;
+    getBlocked();
     const query = new URLSearchParams({
       limit: String(pageLimit),
       offset: String((currentPage - 1) * pageLimit),
@@ -159,7 +181,7 @@
           </p>
         {:else}
           <!-- a filtered list has gaps, so it can't say where an item should go -->
-          <ItemList {items} {lookups} {projectId} sortable={!filtered} onReorder={handleReorder} />
+          <ItemList {items} {lookups} {projectId} {blocked} sortable={!filtered} onReorder={handleReorder} />
         {/if}
 
         {#if itemCount > pageLimit}

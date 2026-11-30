@@ -139,6 +139,12 @@ func VisibleTo(user string) string {
 	return visibleTo(user)
 }
 
+// OpenTo is VisibleTo for searching across all projects: it narrows to those near the user before applying the access
+// rules to each. An empty user is a global admin, who can open them all.
+func OpenTo(user string) string {
+	return "(" + user + "::text = '' OR " + nearUser("NULLIF("+user+"::text, '')::uuid") + ") AND " + visibleTo(user)
+}
+
 // GetProjectsByOrganization retrieves a paginated list of an organization's projects the viewer can open
 func (s *Service) GetProjectsByOrganization(ctx context.Context, organizationID string, viewerID string, limit int, offset int) ([]*thunderdome.Project, int, error) {
 	return s.listProjects(ctx, "WHERE project.organization_id = $1 AND "+visibleTo("$2"), limit, offset,

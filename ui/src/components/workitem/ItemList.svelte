@@ -4,6 +4,7 @@
   import ItemBadge from './ItemBadge.svelte';
   import ItemAssignees from './ItemAssignees.svelte';
   import ItemLabels from './ItemLabels.svelte';
+  import BlockedBadge from './BlockedBadge.svelte';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import type { ItemLookups, WorkItem } from '../../types/workitem';
@@ -14,10 +15,12 @@
     projectId: string;
     /** whether the items can be dragged into another order */
     sortable?: boolean;
+    /** the IDs of the items something is blocking */
+    blocked?: Set<string>;
     onReorder?: (itemId: string, afterId: string, beforeId: string) => void;
   }
 
-  let { items, lookups, projectId, sortable = false, onReorder = () => {} }: Props = $props();
+  let { items, lookups, projectId, sortable = false, blocked = new Set(), onReorder = () => {} }: Props = $props();
 
   // dragging shows its own order until the new one is saved
   let rows = $derived(items);
@@ -64,6 +67,9 @@
           {item.title}
         </a>
         <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600 dark:text-gray-400">
+          {#if blocked.has(item.id)}
+            <BlockedBadge />
+          {/if}
           <ItemBadge entry={find('types', item.typeId)} kind="types" />
           <ItemBadge entry={find('statuses', item.statusId)} kind="statuses" />
           <ItemBadge entry={find('priorities', item.priorityId)} kind="priorities" />

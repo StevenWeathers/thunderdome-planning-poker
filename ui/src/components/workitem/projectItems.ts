@@ -33,6 +33,13 @@ export async function loadProjectItemContext(xfetch: ApiClient, projectPrefix: s
   };
 }
 
+/** which of the project's items are blocked */
+export async function loadBlockedItems(xfetch: ApiClient, projectPrefix: string): Promise<Set<string>> {
+  const result = await xfetch(`${projectPrefix}/blocked-items`).then(res => res.json());
+
+  return new Set<string>(result.data);
+}
+
 /** whether loading failed for want of a subscription */
 export async function needsSubscription(error: any): Promise<boolean> {
   return (await apiErrorCode(error)).includes('SUBSCRIPTION_REQUIRED');

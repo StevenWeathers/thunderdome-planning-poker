@@ -10,6 +10,7 @@
   import ItemBadge from './ItemBadge.svelte';
   import ItemAssignees from './ItemAssignees.svelte';
   import ItemLabels from './ItemLabels.svelte';
+  import BlockedBadge from './BlockedBadge.svelte';
   import { itemCategories, itemCategoryName, itemLookupName } from './itemLookups';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
@@ -19,12 +20,14 @@
     items: WorkItem[];
     lookups: ItemLookups;
     projectId: string;
+    /** the IDs of the items something is blocking */
+    blocked?: Set<string>;
     onMove: (itemId: string, move: ItemMove) => void;
     /** asks for a new item with the status a column gives */
     onCreate: (statusId: string) => void;
   }
 
-  let { items, lookups, projectId, onMove, onCreate }: Props = $props();
+  let { items, lookups, projectId, blocked = new Set(), onMove, onCreate }: Props = $props();
 
   type Columns = Record<ItemCategory, WorkItem[]>;
 
@@ -134,6 +137,9 @@
               {item.title}
             </a>
             <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-600 dark:text-gray-300">
+              {#if blocked.has(item.id)}
+                <BlockedBadge />
+              {/if}
               <ItemBadge entry={find('types', item.typeId)} kind="types" />
               <ItemBadge entry={find('priorities', item.priorityId)} kind="priorities" />
               {#if item.assignees.length}

@@ -115,4 +115,15 @@ describe('ItemHistory', () => {
 
     await vi.waitFor(() => expect(danger).toHaveBeenCalledWith("Couldn't load the history."));
   });
+
+  it('shows links added and removed', async () => {
+    const { toggle } = setup([
+      entry(2, 'links', [{ id: 'i2', name: 'CORE-7', key: 'blockedBy' }], []),
+      entry(1, 'links', [], [{ id: 'i3', name: 'APP-3', key: 'blocks' }], user('u1', 'Sam'), '09'),
+    ]);
+    await userEvent.click(toggle);
+
+    await expect.element(changes().nth(0)).toHaveTextContent(/Removed link:\s*Blocked by\s*CORE-7/);
+    await expect.element(changes().nth(1)).toHaveTextContent(/Linked:\s*Blocks\s*APP-3/);
+  });
 });

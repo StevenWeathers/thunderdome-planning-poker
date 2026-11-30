@@ -11,6 +11,7 @@
   import ItemForm from '../../components/workitem/ItemForm.svelte';
   import ItemComments from '../../components/workitem/ItemComments.svelte';
   import ItemHistory from '../../components/workitem/ItemHistory.svelte';
+  import ItemLinks from '../../components/workitem/ItemLinks.svelte';
   import RichText from '../../components/workitem/RichText.svelte';
   import { emptyLookups, loadProjectItemContext, needsSubscription } from '../../components/workitem/projectItems';
   import { apiErrorCode } from '../../components/workitem/itemLookups';
@@ -317,6 +318,19 @@
           {xfetch}
           {notifications}
           readOnly={archived}
+        />
+      {/key}
+
+      {#key item.id}
+        <ItemLinks
+          {xfetch}
+          {notifications}
+          {projectPrefix}
+          {projectId}
+          itemId={item.id}
+          version={item.updatedAt}
+          readOnly={archived}
+          onChange={() => getItem(itemId)}
         />
       {/key}
 

@@ -5086,6 +5086,103 @@ type RootTranslation = {
 	 * @param {string} key
 	 */
 	workItemHistoryWith: RequiredParams<'key'>
+	/**
+	 * L​i​n​k​s
+	 */
+	workItemLinks: string
+	/**
+	 * A​d​d​ ​l​i​n​k
+	 */
+	workItemLinkAdd: string
+	/**
+	 * L​i​n​k​ ​t​y​p​e
+	 */
+	workItemLinkType: string
+	/**
+	 * I​t​e​m​ ​t​o​ ​l​i​n​k
+	 */
+	workItemLinkItem: string
+	/**
+	 * S​e​a​r​c​h​ ​b​y​ ​k​e​y​ ​o​r​ ​t​i​t​l​e
+	 */
+	workItemLinkSearch: string
+	/**
+	 * N​o​ ​m​a​t​c​h​i​n​g​ ​i​t​e​m​s​.
+	 */
+	workItemLinkNone: string
+	/**
+	 * K​e​e​p​ ​t​y​p​i​n​g​ ​t​o​ ​n​a​r​r​o​w​ ​t​h​e​ ​r​e​s​u​l​t​s​.
+	 */
+	workItemLinkMore: string
+	/**
+	 * B​l​o​c​k​s
+	 */
+	workItemLinkBlocks: string
+	/**
+	 * B​l​o​c​k​e​d​ ​b​y
+	 */
+	workItemLinkBlockedBy: string
+	/**
+	 * D​u​p​l​i​c​a​t​e​s
+	 */
+	workItemLinkDuplicates: string
+	/**
+	 * D​u​p​l​i​c​a​t​e​d​ ​b​y
+	 */
+	workItemLinkDuplicatedBy: string
+	/**
+	 * R​e​l​a​t​e​s​ ​t​o
+	 */
+	workItemLinkRelatesTo: string
+	/**
+	 * A​r​c​h​i​v​e​d
+	 */
+	workItemLinkArchived: string
+	/**
+	 * R​e​m​o​v​e​ ​l​i​n​k​ ​t​o​ ​{​k​e​y​}
+	 * @param {string} key
+	 */
+	workItemLinkRemove: RequiredParams<'key'>
+	/**
+	 * L​i​n​k​ ​a​d​d​e​d​.
+	 */
+	workItemLinkAdded: string
+	/**
+	 * L​i​n​k​ ​r​e​m​o​v​e​d​.
+	 */
+	workItemLinkRemoved: string
+	/**
+	 * T​h​e​s​e​ ​i​t​e​m​s​ ​a​r​e​ ​a​l​r​e​a​d​y​ ​l​i​n​k​e​d​.
+	 */
+	workItemLinkExists: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​l​i​n​k​s​.
+	 */
+	workItemLinkError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​a​d​d​ ​l​i​n​k​.
+	 */
+	workItemLinkAddError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​r​e​m​o​v​e​ ​l​i​n​k​.
+	 */
+	workItemLinkRemoveError: string
+	/**
+	 * B​l​o​c​k​e​d
+	 */
+	workItemBlocked: string
+	/**
+	 * L​i​n​k​e​d
+	 */
+	workItemHistoryLinked: string
+	/**
+	 * R​e​m​o​v​e​d​ ​l​i​n​k
+	 */
+	workItemHistoryUnlinked: string
+	/**
+	 * I​n​ ​a​ ​p​r​o​j​e​c​t​ ​y​o​u​ ​c​a​n​'​t​ ​o​p​e​n
+	 */
+	workItemLinkRestricted: string
 }
 
 export type TranslationFunctions = {
@@ -10071,6 +10168,102 @@ export type TranslationFunctions = {
 	 * with {key}
 	 */
 	workItemHistoryWith: (arg: { key: string }) => LocalizedString
+	/**
+	 * Links
+	 */
+	workItemLinks: () => LocalizedString
+	/**
+	 * Add link
+	 */
+	workItemLinkAdd: () => LocalizedString
+	/**
+	 * Link type
+	 */
+	workItemLinkType: () => LocalizedString
+	/**
+	 * Item to link
+	 */
+	workItemLinkItem: () => LocalizedString
+	/**
+	 * Search by key or title
+	 */
+	workItemLinkSearch: () => LocalizedString
+	/**
+	 * No matching items.
+	 */
+	workItemLinkNone: () => LocalizedString
+	/**
+	 * Keep typing to narrow the results.
+	 */
+	workItemLinkMore: () => LocalizedString
+	/**
+	 * Blocks
+	 */
+	workItemLinkBlocks: () => LocalizedString
+	/**
+	 * Blocked by
+	 */
+	workItemLinkBlockedBy: () => LocalizedString
+	/**
+	 * Duplicates
+	 */
+	workItemLinkDuplicates: () => LocalizedString
+	/**
+	 * Duplicated by
+	 */
+	workItemLinkDuplicatedBy: () => LocalizedString
+	/**
+	 * Relates to
+	 */
+	workItemLinkRelatesTo: () => LocalizedString
+	/**
+	 * Archived
+	 */
+	workItemLinkArchived: () => LocalizedString
+	/**
+	 * Remove link to {key}
+	 */
+	workItemLinkRemove: (arg: { key: string }) => LocalizedString
+	/**
+	 * Link added.
+	 */
+	workItemLinkAdded: () => LocalizedString
+	/**
+	 * Link removed.
+	 */
+	workItemLinkRemoved: () => LocalizedString
+	/**
+	 * These items are already linked.
+	 */
+	workItemLinkExists: () => LocalizedString
+	/**
+	 * Failed to load links.
+	 */
+	workItemLinkError: () => LocalizedString
+	/**
+	 * Failed to add link.
+	 */
+	workItemLinkAddError: () => LocalizedString
+	/**
+	 * Failed to remove link.
+	 */
+	workItemLinkRemoveError: () => LocalizedString
+	/**
+	 * Blocked
+	 */
+	workItemBlocked: () => LocalizedString
+	/**
+	 * Linked
+	 */
+	workItemHistoryLinked: () => LocalizedString
+	/**
+	 * Removed link
+	 */
+	workItemHistoryUnlinked: () => LocalizedString
+	/**
+	 * In a project you can't open
+	 */
+	workItemLinkRestricted: () => LocalizedString
 }
 
 export type Formatters = {}
