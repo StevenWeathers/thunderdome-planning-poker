@@ -13794,6 +13794,12 @@ const docTemplate = `{
                         "description": "text in the title or key",
                         "name": "search",
                         "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "the archived items instead of the active ones",
+                        "name": "archived",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -14079,6 +14085,59 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/items/{itemId}/archive": {
+            "put": {
+                "description": "archives a work item and the items under it, keeping them and their history. Archived items are left out\nof listings and are read only until restored.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Archive Project Item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -14604,6 +14663,65 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/items/{itemId}/restore": {
+            "put": {
+                "description": "restores an archived work item along with the items archived with it, once its parent is not archived",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Restore Project Item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -28819,6 +28937,10 @@ const docTemplate = `{
         "thunderdome.Item": {
             "type": "object",
             "properties": {
+                "archivedAt": {
+                    "description": "ArchivedAt is set while the item is archived: kept with its history, but out of the way and read only",
+                    "type": "string"
+                },
                 "assignees": {
                     "type": "array",
                     "items": {

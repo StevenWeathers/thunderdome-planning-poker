@@ -13,6 +13,7 @@
   import ItemHistory from '../../components/workitem/ItemHistory.svelte';
   import RichText from '../../components/workitem/RichText.svelte';
   import { emptyLookups, loadProjectItemContext, needsSubscription } from '../../components/workitem/projectItems';
+  import { apiErrorCode } from '../../components/workitem/itemLookups';
   import { user } from '../../stores';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
   import { appRoutes } from '../../config';
@@ -45,21 +46,27 @@
   let showEdit = $state(false);
   let showDelete = $state(false);
   let showAddChild = $state(false);
+  let showArchive = $state(false);
+  let changingArchive = $state(false);
 
   const find = (kind: keyof ItemLookups, id: string | null) => lookups[kind].find(entry => entry.id === id);
   const canDelete = $derived(
     item !== null && (item.createdBy === $user.id || meta.role === 'ADMIN' || validateUserIsAdmin($user)),
   );
+  const archived = $derived(Boolean(item?.archivedAt));
   // only a web address is made into a link
   const referenceLink = $derived(/^https?:\/\//i.test(item?.externalReferenceLink ?? ''));
   const formatDate = (date: string) => new Date(date).toLocaleDateString(undefined, { timeZone: 'UTC' });
 
   function getItem(id: string) {
-    Promise.all([
-      xfetch(`${projectPrefix}/items/${id}`).then(res => res.json()),
-      xfetch(`${projectPrefix}/items?parentId=${id}&limit=1000`).then(res => res.json()),
-    ])
-      .then(([result, childResult]) => {
+    xfetch(`${projectPrefix}/items/${id}`)
+      .then(res => res.json())
+      .then(async result => {
+        // an archived item's children are archived too
+        const state = result.data.archivedAt ? '&archived=true' : '';
+        const childResult = await xfetch(`${projectPrefix}/items?parentId=${id}&limit=1000${state}`).then(res =>
+          res.json(),
+        );
         // the page may have moved to another item meanwhile
         if (id !== itemId) {
           return;
@@ -86,6 +93,7 @@
     showEdit = false;
     showDelete = false;
     showAddChild = false;
+    showArchive = false;
 
     loadProjectItemContext(xfetch, projectPrefix)
       .then(context => {
@@ -115,6 +123,29 @@
   function handleChildAdded() {
     showAddChild = false;
     getItem(itemId);
+  }
+
+  function changeArchive(action: 'archive' | 'restore') {
+    showArchive = false;
+    if (changingArchive || !item) {
+      return;
+    }
+    changingArchive = true;
+    const { id, parentKey } = item;
+
+    xfetch(`${projectPrefix}/items/${id}/${action}`, { method: 'PUT' })
+      .then(() => {
+        notifications.success(action === 'archive' ? $LL.workItemArchived() : $LL.workItemRestored());
+        getItem(id);
+      })
+      .catch(async error => {
+        if ((await apiErrorCode(error)) === 'ITEM_PARENT_ARCHIVED') {
+          notifications.danger($LL.workItemRestoreParentFirst({ key: parentKey }));
+          return;
+        }
+        notifications.danger(action === 'archive' ? $LL.workItemArchiveError() : $LL.workItemRestoreError());
+      })
+      .finally(() => (changingArchive = false));
   }
 
   function handleDelete() {
@@ -160,7 +191,21 @@
           {item.title}
         </h1>
         <div class="flex gap-2">
-          <HollowButton onClick={() => (showEdit = true)} testid="item-edit">{$LL.edit()}</HollowButton>
+          {#if archived}
+            <HollowButton onClick={() => changeArchive('restore')} testid="item-restore">
+              {$LL.workItemRestore()}
+            </HollowButton>
+          {:else}
+            <HollowButton onClick={() => (showEdit = true)} testid="item-edit">{$LL.edit()}</HollowButton>
+            <!-- others go with it, so that is worth confirming -->
+            <HollowButton
+              color="blue"
+              onClick={() => (children.length ? (showArchive = true) : changeArchive('archive'))}
+              testid="item-archive"
+            >
+              {$LL.workItemArchive()}
+            </HollowButton>
+          {/if}
           {#if canDelete}
             <HollowButton color="red" onClick={() => (showDelete = true)} testid="item-delete">
               {$LL.delete()}
@@ -168,6 +213,15 @@
           {/if}
         </div>
       </div>
+
+      {#if archived}
+        <p
+          class="mb-6 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200"
+          data-testid="item-archived"
+        >
+          {$LL.workItemArchivedNotice()}
+        </p>
+      {/if}
 
       <dl class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
@@ -262,6 +316,7 @@
           onAddDetailed={() => (showAddChild = true)}
           {xfetch}
           {notifications}
+          readOnly={archived}
         />
       {/key}
 
@@ -277,6 +332,7 @@
           {projectPrefix}
           itemId={item.id}
           isAdmin={meta.role === 'ADMIN' || validateUserIsAdmin($user)}
+          readOnly={archived}
         />
       {/key}
     {/if}
@@ -304,6 +360,17 @@
         handleSaved={handleChildAdded}
         {xfetch}
         {notifications}
+      />
+    {/if}
+
+    {#if showArchive}
+      <DeleteConfirmation
+        toggleDelete={() => (showArchive = false)}
+        handleDelete={() => changeArchive('archive')}
+        confirmText={$LL.workItemArchiveConfirm()}
+        confirmBtnText={$LL.workItemArchive()}
+        ariaLabel={$LL.workItemArchive()}
+        permanent={false}
       />
     {/if}
 

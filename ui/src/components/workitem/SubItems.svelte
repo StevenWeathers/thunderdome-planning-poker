@@ -19,15 +19,27 @@
     onAddDetailed: () => void;
     xfetch: ApiClient;
     notifications: NotificationService;
+    /** an archived item gets no new children */
+    readOnly?: boolean;
   }
 
-  let { parent, children, lookups, projectId, projectPrefix, onAdded, onAddDetailed, xfetch, notifications }: Props =
-    $props();
+  let {
+    parent,
+    children,
+    lookups,
+    projectId,
+    projectPrefix,
+    onAdded,
+    onAddDetailed,
+    xfetch,
+    notifications,
+    readOnly = false,
+  }: Props = $props();
 
   const parentLevel = $derived(lookups.types.find(type => type.id === parent.typeId)?.hierarchyLevel);
   // an item's children are one level down, so the lowest level has none to offer
   const childTypes = $derived(
-    parentLevel === undefined
+    readOnly || parentLevel === undefined
       ? []
       : lookups.types.filter(type => type.hierarchyLevel === parentLevel + 1 && !type.hidden),
   );

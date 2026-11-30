@@ -73,6 +73,8 @@
 
   const fieldNames = $derived<Record<ItemHistoryField, string>>({
     created: '',
+    archived: '',
+    restored: '',
     title: $LL.workItemTitle(),
     description: $LL.description(),
     type: $LL.workItemType(),
@@ -170,6 +172,13 @@
                   {$LL.workItemHistoryCreated()}
                   {#if entry.to.length}
                     <span class="text-gray-500 dark:text-gray-400">({describe('created', entry.to)})</span>
+                  {/if}
+                {:else if entry.field === 'archived' || entry.field === 'restored'}
+                  {entry.field === 'archived' ? $LL.workItemHistoryArchived() : $LL.workItemHistoryRestored()}
+                  {#if entry.to.length}
+                    <span class="text-gray-500 dark:text-gray-400">
+                      ({$LL.workItemHistoryWith({ key: entry.to[0].name ?? '' })})
+                    </span>
                   {/if}
                 {:else if entry.field === 'description'}
                   {$LL.workItemHistoryDescription()}

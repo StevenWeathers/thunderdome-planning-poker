@@ -3,8 +3,11 @@ package thunderdome
 import "time"
 
 // The fields of a work item its history follows. ItemHistoryCreated marks its creation, with the status it began in.
+// ItemHistoryArchived and ItemHistoryRestored name the item above it that took it along, if one did.
 const (
 	ItemHistoryCreated               = "created"
+	ItemHistoryArchived              = "archived"
+	ItemHistoryRestored              = "restored"
 	ItemHistoryTitle                 = "title"
 	ItemHistoryDescription           = "description"
 	ItemHistoryType                  = "type"

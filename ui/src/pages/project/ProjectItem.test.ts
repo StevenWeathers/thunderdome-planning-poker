@@ -25,7 +25,7 @@ const item = {
   assignees: [],
 };
 
-function setup(userId: string, role: string) {
+function setup(userId: string, role: string, overrides: Record<string, any> = {}) {
   user.create({ id: userId, name: 'Sam', rank: 'REGISTERED' } as any);
   const responses: Record<string, any> = {
     '/api/projects/p1': { data: { name: 'App' }, meta: { role } },
@@ -35,8 +35,11 @@ function setup(userId: string, role: string) {
     '/api/projects/p1/items/item-1': { data: item },
     '/api/projects/p1/items?parentId=item-1&limit=1000': { data: [] },
     '/api/projects/p1/items/item-1/comments': { data: [] },
+    ...overrides,
   };
-  const xfetch = vi.fn((url: string) => Promise.resolve({ json: () => Promise.resolve(responses[url]) } as Response));
+  const xfetch = vi.fn((url: string, _?: any) =>
+    Promise.resolve({ json: () => Promise.resolve(responses[url]) } as Response),
+  );
   const notifications = { success: vi.fn(), danger: vi.fn() } as any;
   const router = { route: vi.fn() };
   render(ProjectItem, { xfetch, notifications, router, projectId: 'p1', itemId: 'item-1' });
@@ -65,6 +68,49 @@ describe('ProjectItem', () => {
 
     expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items/item-1', { method: 'DELETE' });
     await vi.waitFor(() => expect(router.route).toHaveBeenCalledWith('/projects/p1/items'));
+  });
+
+  it('archives at once without children', async () => {
+    const { xfetch } = setup('someone', 'MEMBER', { '/api/projects/p1/items/item-1/archive': {} });
+
+    await userEvent.click(page.getByTestId('item-archive'));
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items/item-1/archive', { method: 'PUT' }),
+    );
+  });
+
+  it('confirms before archiving what is under it too', async () => {
+    const child = { ...item, id: 'sub-1', itemKey: 'APP-3', title: 'Under it', parentId: 'item-1' };
+    const { xfetch } = setup('someone', 'MEMBER', {
+      '/api/projects/p1/items?parentId=item-1&limit=1000': { data: [child] },
+      '/api/projects/p1/items/item-1/archive': {},
+    });
+    await expect.element(page.getByText('Under it')).toBeVisible();
+
+    await userEvent.click(page.getByTestId('item-archive'));
+    expect(xfetch).not.toHaveBeenCalledWith('/api/projects/p1/items/item-1/archive', { method: 'PUT' });
+    await userEvent.click(page.getByTestId('confirm-confirm'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items/item-1/archive', { method: 'PUT' });
+  });
+
+  it('shows an archived item read only, with a way to restore it', async () => {
+    const { xfetch } = setup('author', 'MEMBER', {
+      '/api/projects/p1/items/item-1': { data: { ...item, archivedAt: '2026-11-30T10:00:00Z' } },
+      '/api/projects/p1/items?parentId=item-1&limit=1000&archived=true': { data: [] },
+      '/api/projects/p1/items/item-1/restore': {},
+    });
+
+    await expect.element(page.getByTestId('item-archived')).toBeVisible();
+    await expect.element(page.getByTestId('item-delete')).toBeVisible();
+    for (const id of ['item-edit', 'item-archive', 'item-add-child', 'comment-add']) {
+      expect(page.getByTestId(id).query(), id).toBeNull();
+    }
+
+    await userEvent.click(page.getByTestId('item-restore'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items/item-1/restore', { method: 'PUT' });
   });
 
   it('lets a project admin delete it', async () => {

@@ -73,6 +73,17 @@ describe('ItemHistory', () => {
     await expect.element(changes()).toHaveTextContent(/Parent: BAS-1\s*to\s*None/);
   });
 
+  it('tells of archiving and restoring, naming what took the item along', async () => {
+    const { toggle } = setup([
+      entry(2, 'restored', [], [], user('u1', 'Sam'), '11'),
+      entry(1, 'archived', [], [{ id: 'e1', name: 'BAS-1' }]),
+    ]);
+    await userEvent.click(toggle);
+
+    await expect.element(changes().nth(0)).toHaveTextContent('Restored the item');
+    await expect.element(changes().nth(1)).toHaveTextContent('Archived the item (with BAS-1)');
+  });
+
   it('shows earlier changes on request', async () => {
     const { xfetch, toggle } = setup([entry(2, 'description', [], [])], 2);
     await userEvent.click(toggle);

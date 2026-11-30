@@ -6,6 +6,8 @@
     priorityId: string;
     assigneeId: string;
     label: string;
+    /** 'true' lists the archived items instead of the active ones */
+    archived: string;
   };
 
   export const emptyItemFilters = (): ItemFilterValues => ({
@@ -15,6 +17,7 @@
     priorityId: '',
     assigneeId: '',
     label: '',
+    archived: '',
   });
 </script>
 
@@ -110,6 +113,19 @@
         <option value={assignee.id}>{assignee.name}</option>
       {/each}
     </SelectInput>
+  {/if}
+
+  {#if offers('archived')}
+    <div class="lg:col-span-2">
+    <SelectInput
+      value={filters.archived}
+      aria-label={$LL.workItemFilterState()}
+      onchange={(event: Event) => set('archived', (event.target as HTMLSelectElement).value)}
+    >
+      <option value="">{$LL.workItemFilterActive()}</option>
+      <option value="true">{$LL.workItemFilterArchived()}</option>
+    </SelectInput>
+    </div>
   {/if}
 
   {#if Object.values(filters).some(value => value !== '')}

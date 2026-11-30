@@ -755,6 +755,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/rank", projectUser(a.handleProjectItemRank()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/move", projectUser(a.handleProjectItemMove()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/history", projectUser(a.handleGetProjectItemHistory()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/archive", projectUser(a.handleProjectItemArchive()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/restore", projectUser(a.handleProjectItemRestore()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/comments", projectUser(a.handleGetItemComments()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/items/{itemId}/comments", projectUser(a.handleItemCommentCreate()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/comments/{commentId}", projectUser(a.handleItemCommentUpdate()))

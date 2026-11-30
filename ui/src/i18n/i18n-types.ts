@@ -4668,7 +4668,7 @@ type RootTranslation = {
 	 */
 	workItemParentInvalid: string
 	/**
-	 * I​t​s​ ​c​h​i​l​d​ ​i​t​e​m​s​ ​d​o​n​'​t​ ​f​i​t​ ​t​h​a​t​ ​t​y​p​e​.
+	 * I​t​s​ ​c​h​i​l​d​ ​i​t​e​m​s​,​ ​a​r​c​h​i​v​e​d​ ​o​n​e​s​ ​i​n​c​l​u​d​e​d​,​ ​d​o​n​'​t​ ​f​i​t​ ​t​h​a​t​ ​t​y​p​e​.
 	 */
 	workItemChildrenInvalid: string
 	/**
@@ -4680,7 +4680,7 @@ type RootTranslation = {
 	 */
 	workItemRankError: string
 	/**
-	 * D​e​l​e​t​e​ ​t​h​i​s​ ​w​o​r​k​ ​i​t​e​m​?​ ​I​t​s​ ​c​h​i​l​d​ ​i​t​e​m​s​ ​a​r​e​ ​k​e​p​t​.
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​w​o​r​k​ ​i​t​e​m​ ​a​n​d​ ​i​t​s​ ​h​i​s​t​o​r​y​?​ ​I​t​s​ ​c​h​i​l​d​ ​i​t​e​m​s​ ​a​r​e​ ​k​e​p​t​.
 	 */
 	workItemDeleteConfirm: string
 	/**
@@ -5024,6 +5024,68 @@ type RootTranslation = {
 	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​h​i​s​t​o​r​y​.
 	 */
 	workItemHistoryError: string
+	/**
+	 * A​r​c​h​i​v​e
+	 */
+	workItemArchive: string
+	/**
+	 * R​e​s​t​o​r​e
+	 */
+	workItemRestore: string
+	/**
+	 * A​r​c​h​i​v​e​ ​t​h​i​s​ ​i​t​e​m​ ​a​n​d​ ​t​h​e​ ​i​t​e​m​s​ ​u​n​d​e​r​ ​i​t​?
+	 */
+	workItemArchiveConfirm: string
+	/**
+	 * T​h​i​s​ ​i​t​e​m​ ​i​s​ ​a​r​c​h​i​v​e​d​.​ ​R​e​s​t​o​r​e​ ​i​t​ ​t​o​ ​m​a​k​e​ ​c​h​a​n​g​e​s​.
+	 */
+	workItemArchivedNotice: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​ ​a​r​c​h​i​v​e​d​.
+	 */
+	workItemArchived: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​ ​r​e​s​t​o​r​e​d​.
+	 */
+	workItemRestored: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​a​r​c​h​i​v​e​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​.
+	 */
+	workItemArchiveError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​r​e​s​t​o​r​e​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​.
+	 */
+	workItemRestoreError: string
+	/**
+	 * R​e​s​t​o​r​e​ ​{​k​e​y​}​ ​f​i​r​s​t​,​ ​i​t​ ​i​s​ ​s​t​i​l​l​ ​a​r​c​h​i​v​e​d​.
+	 * @param {string} key
+	 */
+	workItemRestoreParentFirst: RequiredParams<'key'>
+	/**
+	 * A​c​t​i​v​e​ ​o​r​ ​a​r​c​h​i​v​e​d
+	 */
+	workItemFilterState: string
+	/**
+	 * A​c​t​i​v​e​ ​i​t​e​m​s
+	 */
+	workItemFilterActive: string
+	/**
+	 * A​r​c​h​i​v​e​d​ ​i​t​e​m​s
+	 */
+	workItemFilterArchived: string
+	/**
+	 * A​r​c​h​i​v​e​d​ ​t​h​e​ ​i​t​e​m
+	 */
+	workItemHistoryArchived: string
+	/**
+	 * R​e​s​t​o​r​e​d​ ​t​h​e​ ​i​t​e​m
+	 */
+	workItemHistoryRestored: string
+	/**
+	 * w​i​t​h​ ​{​k​e​y​}
+	 * @param {string} key
+	 */
+	workItemHistoryWith: RequiredParams<'key'>
 }
 
 export type TranslationFunctions = {
@@ -9602,7 +9664,7 @@ export type TranslationFunctions = {
 	 */
 	workItemParentInvalid: () => LocalizedString
 	/**
-	 * Its child items don't fit that type.
+	 * Its child items, archived ones included, don't fit that type.
 	 */
 	workItemChildrenInvalid: () => LocalizedString
 	/**
@@ -9614,7 +9676,7 @@ export type TranslationFunctions = {
 	 */
 	workItemRankError: () => LocalizedString
 	/**
-	 * Delete this work item? Its child items are kept.
+	 * Delete this work item and its history? Its child items are kept.
 	 */
 	workItemDeleteConfirm: () => LocalizedString
 	/**
@@ -9949,6 +10011,66 @@ export type TranslationFunctions = {
 	 * Couldn't load the history.
 	 */
 	workItemHistoryError: () => LocalizedString
+	/**
+	 * Archive
+	 */
+	workItemArchive: () => LocalizedString
+	/**
+	 * Restore
+	 */
+	workItemRestore: () => LocalizedString
+	/**
+	 * Archive this item and the items under it?
+	 */
+	workItemArchiveConfirm: () => LocalizedString
+	/**
+	 * This item is archived. Restore it to make changes.
+	 */
+	workItemArchivedNotice: () => LocalizedString
+	/**
+	 * Work item archived.
+	 */
+	workItemArchived: () => LocalizedString
+	/**
+	 * Work item restored.
+	 */
+	workItemRestored: () => LocalizedString
+	/**
+	 * Couldn't archive the work item.
+	 */
+	workItemArchiveError: () => LocalizedString
+	/**
+	 * Couldn't restore the work item.
+	 */
+	workItemRestoreError: () => LocalizedString
+	/**
+	 * Restore {key} first, it is still archived.
+	 */
+	workItemRestoreParentFirst: (arg: { key: string }) => LocalizedString
+	/**
+	 * Active or archived
+	 */
+	workItemFilterState: () => LocalizedString
+	/**
+	 * Active items
+	 */
+	workItemFilterActive: () => LocalizedString
+	/**
+	 * Archived items
+	 */
+	workItemFilterArchived: () => LocalizedString
+	/**
+	 * Archived the item
+	 */
+	workItemHistoryArchived: () => LocalizedString
+	/**
+	 * Restored the item
+	 */
+	workItemHistoryRestored: () => LocalizedString
+	/**
+	 * with {key}
+	 */
+	workItemHistoryWith: (arg: { key: string }) => LocalizedString
 }
 
 export type Formatters = {}

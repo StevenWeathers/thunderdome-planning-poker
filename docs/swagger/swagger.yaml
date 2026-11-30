@@ -1741,6 +1741,10 @@ definitions:
     type: object
   thunderdome.Item:
     properties:
+      archivedAt:
+        description: 'ArchivedAt is set while the item is archived: kept with its
+          history, but out of the way and read only'
+        type: string
       assignees:
         items:
           $ref: '#/definitions/thunderdome.ItemAssignee'
@@ -11880,6 +11884,10 @@ paths:
         in: query
         name: search
         type: string
+      - description: the archived items instead of the active ones
+        in: query
+        name: archived
+        type: boolean
       produces:
       - application/json
       responses:
@@ -12070,6 +12078,42 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Project Item
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/archive:
+    put:
+      description: |-
+        archives a work item and the items under it, keeping them and their history. Archived items are left out
+        of listings and are read only until restored.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Archive Project Item
       tags:
       - workItem
   /projects/{projectId}/items/{itemId}/comments:
@@ -12399,6 +12443,45 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Rank Project Item
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/restore:
+    put:
+      description: restores an archived work item along with the items archived with
+        it, once its parent is not archived
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Restore Project Item
       tags:
       - workItem
   /projects/{projectId}/linkable-poker:

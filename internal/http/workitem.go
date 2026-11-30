@@ -153,6 +153,7 @@ func (s *Service) handleGetProjectAssignableUsers() http.HandlerFunc {
 //	@Param			parentId	query		string	false	"only children of this item"
 //	@Param			label		query		string	false	"only items with this label"
 //	@Param			search		query		string	false	"text in the title or key"
+//	@Param			archived	query		bool	false	"the archived items instead of the active ones"
 //	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.Item}
 //	@Failure		400			{object}	standardJsonResponse{}
 //	@Failure		500			{object}	standardJsonResponse{}
@@ -172,6 +173,7 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 			TypeID: query.Get("typeId"), StatusID: query.Get("statusId"), PriorityID: query.Get("priorityId"),
 			AssigneeID: query.Get("assigneeId"), ParentID: query.Get("parentId"),
 			Label: strings.TrimSpace(query.Get("label")), Search: strings.TrimSpace(query.Get("search")),
+			Archived: query.Get("archived") == "true",
 		}
 		for _, id := range []string{
 			filter.TypeID, filter.StatusID, filter.PriorityID, filter.AssigneeID, filter.ParentID,
@@ -325,6 +327,68 @@ func (s *Service) handleProjectItemDelete() http.HandlerFunc {
 
 		if err := s.WorkItemDataSvc.DeleteItem(ctx, ids[0], ids[1], userID, isAdmin); err != nil {
 			s.workItemFailure(w, r, "delete item", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleProjectItemArchive archives a work item
+//
+//	@Summary		Archive Project Item
+//	@Description	archives a work item and the items under it, keeping them and their history. Archived items are left out
+//	@Description	of listings and are read only until restored.
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			itemId		path		string	true	"the item ID"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId}/archive [put]
+func (s *Service) handleProjectItemArchive() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "itemId")
+		if !ok {
+			return
+		}
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+
+		if err := s.WorkItemDataSvc.ArchiveItem(r.Context(), ids[0], ids[1], userID); err != nil {
+			s.workItemFailure(w, r, "archive item", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleProjectItemRestore restores an archived work item
+//
+//	@Summary		Restore Project Item
+//	@Description	restores an archived work item along with the items archived with it, once its parent is not archived
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			itemId		path		string	true	"the item ID"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId}/restore [put]
+func (s *Service) handleProjectItemRestore() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "itemId")
+		if !ok {
+			return
+		}
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+
+		if err := s.WorkItemDataSvc.RestoreItem(r.Context(), ids[0], ids[1], userID); err != nil {
+			s.workItemFailure(w, r, "restore item", err)
 			return
 		}
 

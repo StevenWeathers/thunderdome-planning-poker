@@ -90,6 +90,10 @@ var (
 	ErrItemLabelInvalid = errors.New("ITEM_LABEL_INVALID")
 	// ErrItemReporterInvalid is returned when the session user can't name that person as reporter
 	ErrItemReporterInvalid = errors.New("ITEM_REPORTER_INVALID")
+	// ErrItemArchived is returned when changing an archived work item, which must be restored first
+	ErrItemArchived = errors.New("ITEM_ARCHIVED")
+	// ErrItemParentArchived is returned when restoring a work item whose parent is still archived
+	ErrItemParentArchived = errors.New("ITEM_PARENT_ARCHIVED")
 	// ErrItemRankInvalid is returned when the items to rank between aren't neighbors of the project
 	ErrItemRankInvalid = errors.New("ITEM_RANK_INVALID")
 	// ErrItemDeleteForbidden is returned when someone other than the creator or a project admin deletes an item
@@ -177,10 +181,12 @@ type Item struct {
 	ExternalReferenceLink string          `json:"externalReferenceLink"`
 	Assignees             []*ItemAssignee `json:"assignees"`
 	// Reporter is who raised the item, nil when their account is gone
-	Reporter  *ItemAssignee `json:"reporter"`
-	Labels    []string      `json:"labels"`
-	CreatedAt time.Time     `json:"createdAt"`
-	UpdatedAt time.Time     `json:"updatedAt"`
+	Reporter *ItemAssignee `json:"reporter"`
+	Labels   []string      `json:"labels"`
+	// ArchivedAt is set while the item is archived: kept with its history, but out of the way and read only
+	ArchivedAt *time.Time `json:"archivedAt"`
+	CreatedAt  time.Time  `json:"createdAt"`
+	UpdatedAt  time.Time  `json:"updatedAt"`
 }
 
 // ItemInput holds the values a work item is created or updated with
@@ -218,6 +224,8 @@ type ItemFilter struct {
 	Label string
 	// Search matches the title and key, ignoring case
 	Search string
+	// Archived lists the archived items instead of the active ones
+	Archived bool
 }
 
 // NormalizeItemLookup tidies and validates the name, color and category of a type, status or priority, deriving its key

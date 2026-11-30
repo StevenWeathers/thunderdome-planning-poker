@@ -21,9 +21,11 @@
     itemId: string;
     /** project admins may delete anyone's comment */
     isAdmin?: boolean;
+    /** an archived item takes no new or changed comments, they can still be deleted */
+    readOnly?: boolean;
   }
 
-  let { xfetch, notifications, projectPrefix, itemId, isAdmin = false }: Props = $props();
+  let { xfetch, notifications, projectPrefix, itemId, isAdmin = false, readOnly = false }: Props = $props();
 
   const commentsPrefix = $derived(`${projectPrefix}/items/${itemId}/comments`);
   const uploadImage = $derived(projectImageUploader(xfetch, notifications, projectPrefix));
@@ -120,7 +122,7 @@
       </header>
     {/if}
 
-    {#if editing[comment.id]}
+    {#if editing[comment.id] && !readOnly}
       <div class="mt-2">
         <CommentEditor
           content={comment.content}
@@ -135,12 +137,12 @@
     {:else if !comment.isDeleted}
       <RichText html={comment.content} testid="comment-content" />
       <div class="flex gap-4">
-        {#if !reply}
+        {#if !reply && !readOnly}
           <button type="button" class={actionClass} onclick={() => (replying[comment.id] = true)}>
             {$LL.commentReply()}
           </button>
         {/if}
-        {#if comment.author?.id === $user.id}
+        {#if comment.author?.id === $user.id && !readOnly}
           <button type="button" class={actionClass} onclick={() => (editing[comment.id] = true)}>
             {$LL.edit()}
           </button>
@@ -166,12 +168,12 @@
       <li class="rounded-lg bg-white p-4 shadow dark:bg-gray-800">
         {@render entry(comment, false)}
 
-        {#if comment.replies.length || replying[comment.id]}
+        {#if comment.replies.length || (replying[comment.id] && !readOnly)}
           <ul class="mt-3 space-y-3 border-s-2 border-gray-200 ps-4 dark:border-gray-600">
             {#each comment.replies as reply (reply.id)}
               <li>{@render entry(reply, true)}</li>
             {/each}
-            {#if replying[comment.id]}
+            {#if replying[comment.id] && !readOnly}
               <li>
                 <CommentEditor
                   label={$LL.commentReplyLabel()}
@@ -189,7 +191,7 @@
     {/each}
   </ul>
 
-  {#if loaded}
+  {#if loaded && !readOnly}
     <div class="mt-4">
       {#if composing}
         <CommentEditor

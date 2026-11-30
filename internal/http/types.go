@@ -730,6 +730,8 @@ type WorkItemDataSvc interface {
 	DeleteItem(ctx context.Context, projectID string, itemID string, userID string, isAdmin bool) error
 	RankItem(ctx context.Context, projectID string, itemID string, afterID string, beforeID string) error
 	MoveItem(ctx context.Context, projectID string, itemID string, userID string, statusID string, afterID string, beforeID string) error
+	ArchiveItem(ctx context.Context, projectID string, itemID string, userID string) error
+	RestoreItem(ctx context.Context, projectID string, itemID string, userID string) error
 	ListItemHistory(ctx context.Context, projectID string, itemID string, limit int, offset int) ([]*thunderdome.ItemHistoryEntry, int, error)
 
 	ListItemLabels(ctx context.Context, projectID string) ([]string, error)

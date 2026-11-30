@@ -48,6 +48,8 @@ export type ItemComment = {
 
 export type ItemHistoryField =
   | 'created'
+  | 'archived'
+  | 'restored'
   | 'title'
   | 'description'
   | 'type'
@@ -106,6 +108,8 @@ export type WorkItem = {
   /** who raised the item, null when their account is gone */
   reporter: ItemAssignee | null;
   labels: string[];
+  /** set while archived: kept with its history, left out of listings and read only */
+  archivedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 };
