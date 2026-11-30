@@ -30,9 +30,13 @@
     lookups: ItemLookups;
     users: ItemAssignee[];
     onChange: (filters: ItemFilterValues) => void;
+    /** which filters to offer, all of them when left out */
+    fields?: (keyof ItemFilterValues)[];
   }
 
-  let { filters, lookups, users, onChange }: Props = $props();
+  let { filters, lookups, users, onChange, fields }: Props = $props();
+
+  const offers = (field: keyof ItemFilterValues) => !fields || fields.includes(field);
 
   let search = $state(untrack(() => filters.search));
 
@@ -53,17 +57,19 @@
 </script>
 
 <div class="grid items-center gap-3 p-4 sm:grid-cols-2 lg:grid-cols-6">
-  <form onsubmit={handleSearch} role="search" class="lg:col-span-2">
-    <TextInput
-      bind:value={search}
-      type="search"
-      aria-label={$LL.workItemSearch()}
-      placeholder={$LL.workItemSearch()}
-      maxlength={255}
-    />
-  </form>
+  {#if offers('search')}
+    <form onsubmit={handleSearch} role="search" class="lg:col-span-2">
+      <TextInput
+        bind:value={search}
+        type="search"
+        aria-label={$LL.workItemSearch()}
+        placeholder={$LL.workItemSearch()}
+        maxlength={255}
+      />
+    </form>
+  {/if}
 
-  {#each selects as select (select.field)}
+  {#each selects.filter(select => offers(select.field)) as select (select.field)}
     <SelectInput
       value={filters[select.field]}
       aria-label={select.label}
@@ -76,16 +82,18 @@
     </SelectInput>
   {/each}
 
-  <SelectInput
-    value={filters.assigneeId}
-    aria-label={$LL.workItemFilterAssignee()}
-    onchange={(event: Event) => set('assigneeId', (event.target as HTMLSelectElement).value)}
-  >
-    <option value="">{$LL.workItemFilterAssignee()}</option>
-    {#each users as assignee (assignee.id)}
-      <option value={assignee.id}>{assignee.name}</option>
-    {/each}
-  </SelectInput>
+  {#if offers('assigneeId')}
+    <SelectInput
+      value={filters.assigneeId}
+      aria-label={$LL.workItemFilterAssignee()}
+      onchange={(event: Event) => set('assigneeId', (event.target as HTMLSelectElement).value)}
+    >
+      <option value="">{$LL.workItemFilterAssignee()}</option>
+      {#each users as assignee (assignee.id)}
+        <option value={assignee.id}>{assignee.name}</option>
+      {/each}
+    </SelectInput>
+  {/if}
 
   {#if Object.values(filters).some(value => value !== '')}
     <div class="sm:col-span-2 lg:col-span-6">

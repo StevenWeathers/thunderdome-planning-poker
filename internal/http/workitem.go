@@ -34,6 +34,15 @@ type itemRankRequestBody struct {
 	BeforeID string `json:"beforeId" validate:"required_without=AfterID,omitempty,uuid"`
 }
 
+type itemMoveRequestBody struct {
+	// StatusID is the status to give the item, empty to keep its own
+	StatusID string `json:"statusId" validate:"required_without_all=AfterID BeforeID,omitempty,uuid"`
+	// AfterID is the item to place this one directly after
+	AfterID string `json:"afterId" validate:"omitempty,uuid"`
+	// BeforeID is the item to place this one before, used when there is no AfterID
+	BeforeID string `json:"beforeId" validate:"omitempty,uuid"`
+}
+
 // itemInput reads and validates the work item in the request body
 func (s *Service) itemInput(w http.ResponseWriter, r *http.Request) (thunderdome.ItemInput, bool) {
 	var input thunderdome.ItemInput
@@ -343,6 +352,46 @@ func (s *Service) handleProjectItemRank() http.HandlerFunc {
 
 		if err := s.WorkItemDataSvc.RankItem(r.Context(), ids[0], ids[1], body.AfterID, body.BeforeID); err != nil {
 			s.workItemFailure(w, r, "rank item", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleProjectItemMove changes a work item's status, place in the order, or both
+//
+//	@Summary		Move Project Item
+//	@Description	changes a work item's status and place in the project's order in one step, as on a board
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string				true	"the project ID"
+//	@Param			itemId		path		string				true	"the item ID"
+//	@Param			move		body		itemMoveRequestBody	true	"the new status and neighbors"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId}/move [put]
+func (s *Service) handleProjectItemMove() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "itemId")
+		if !ok {
+			return
+		}
+		var body itemMoveRequestBody
+		if !s.decodeBody(w, r, &body) {
+			return
+		}
+		if err := validate.Struct(body); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
+		err := s.WorkItemDataSvc.MoveItem(r.Context(), ids[0], ids[1], body.StatusID, body.AfterID, body.BeforeID)
+		if err != nil {
+			s.workItemFailure(w, r, "move item", err)
 			return
 		}
 

@@ -435,6 +435,19 @@ definitions:
     required:
     - name
     type: object
+  http.itemMoveRequestBody:
+    properties:
+      afterId:
+        description: AfterID is the item to place this one directly after
+        type: string
+      beforeId:
+        description: BeforeID is the item to place this one before, used when there
+          is no AfterID
+        type: string
+      statusId:
+        description: StatusID is the status to give the item, empty to keep its own
+        type: string
+    type: object
   http.itemRankRequestBody:
     properties:
       afterId:
@@ -11928,6 +11941,51 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Project Item
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/move:
+    put:
+      description: changes a work item's status and place in the project's order in
+        one step, as on a board
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the new status and neighbors
+        in: body
+        name: move
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemMoveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move Project Item
       tags:
       - workItem
   /projects/{projectId}/items/{itemId}/rank:

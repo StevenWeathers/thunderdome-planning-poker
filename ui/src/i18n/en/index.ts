@@ -1210,6 +1210,10 @@ const en: BaseTranslation = {
   workItemImageError: "Couldn't upload the image.",
   workItemTooLarge: 'The item is too large to save. Shorten the description.',
   workItemImageDimensions: 'The image has too many pixels. Resize it and try again.',
+  workItemBoard: 'Board',
+  workItemBoardNoStatus: 'No status is offered here.',
+  workItemBoardStatusOf: 'Status of {key:string}',
+  workItemBoardTruncated: 'Showing the first {count:number} work items. Filter to see others.',
 };
 
 export default en;

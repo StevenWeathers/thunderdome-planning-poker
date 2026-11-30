@@ -1216,6 +1216,10 @@ const pt: Translation = {
   workItemImageError: 'Não foi possível enviar a imagem.',
   workItemTooLarge: 'O item é grande demais para salvar. Encurte a descrição.',
   workItemImageDimensions: 'A imagem tem pixels demais. Redimensione-a.',
+  workItemBoard: 'Quadro',
+  workItemBoardNoStatus: 'Nenhum status é oferecido aqui.',
+  workItemBoardStatusOf: 'Status de {key:string}',
+  workItemBoardTruncated: 'Mostrando os primeiros {count:number} itens. Filtre para ver outros.',
 };
 
 export default pt;

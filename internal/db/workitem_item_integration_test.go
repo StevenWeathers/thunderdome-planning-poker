@@ -189,6 +189,45 @@ func TestWorkItems(t *testing.T) {
 		clear()
 	})
 
+	t.Run("moving changes status and place together", func(t *testing.T) {
+		a := create(f.teamProject, input("a", "task"))
+		b := create(f.teamProject, input("b", "task"))
+		statusOf := func(id string) string {
+			item, err := items.GetItem(ctx, f.teamProject, id)
+			require.NoError(t, err)
+
+			return item.StatusID
+		}
+
+		require.NoError(t, items.MoveItem(ctx, f.teamProject, b.ID, statusID("done"), "", a.ID))
+		assert.Equal(t, []string{"b", "a"}, order(f.teamProject))
+		assert.Equal(t, statusID("done"), statusOf(b.ID))
+
+		require.NoError(t, items.MoveItem(ctx, f.teamProject, b.ID, statusID("in-progress"), "", ""))
+		assert.Equal(t, []string{"b", "a"}, order(f.teamProject), "a status alone keeps the place")
+		require.NoError(t, items.MoveItem(ctx, f.teamProject, b.ID, "", a.ID, ""))
+		assert.Equal(t, []string{"a", "b"}, order(f.teamProject))
+		assert.Equal(t, statusID("in-progress"), statusOf(b.ID), "a place alone keeps the status")
+
+		// a move that fails changes nothing
+		solo := create(f.soloProject, input("solo", "task"))
+		assert.ErrorIs(t, items.MoveItem(ctx, f.teamProject, a.ID, statusID("done"), solo.ID, ""),
+			thunderdome.ErrItemRankInvalid)
+		assert.Equal(t, statusID("not-started"), statusOf(a.ID))
+
+		assert.ErrorIs(t, items.MoveItem(ctx, f.soloProject, a.ID, statusID("done"), "", ""),
+			thunderdome.ErrItemNotFound)
+		assert.ErrorIs(t, items.MoveItem(ctx, f.teamProject, a.ID, "", "", ""), thunderdome.ErrItemRankInvalid)
+
+		team := thunderdome.ItemScope{TeamID: f.team}
+		blocked := statusID("blocked")
+		require.NoError(t, items.SetItemLookupHidden(ctx, team, thunderdome.ItemLookupStatus, blocked, true))
+		assert.ErrorIs(t, items.MoveItem(ctx, f.teamProject, a.ID, blocked, "", ""),
+			thunderdome.ErrItemStatusUnavailable)
+		require.NoError(t, items.SetItemLookupHidden(ctx, team, thunderdome.ItemLookupStatus, blocked, false))
+		clear()
+	})
+
 	t.Run("items are reached only through their project", func(t *testing.T) {
 		item := create(f.teamProject, input("mine", "task"))
 

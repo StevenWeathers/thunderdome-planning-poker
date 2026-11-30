@@ -1212,6 +1212,10 @@ const es: Translation = {
   workItemImageError: 'No se pudo subir la imagen.',
   workItemTooLarge: 'El elemento es demasiado grande. Acorta la descripción.',
   workItemImageDimensions: 'La imagen tiene demasiados píxeles. Redúcela.',
+  workItemBoard: 'Tablero',
+  workItemBoardNoStatus: 'Aquí no hay ningún estado disponible.',
+  workItemBoardStatusOf: 'Estado de {key:string}',
+  workItemBoardTruncated: 'Se muestran los primeros {count:number} elementos. Filtra para ver otros.',
 };
 
 export default es;

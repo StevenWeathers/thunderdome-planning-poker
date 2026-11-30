@@ -10,10 +10,14 @@ const redSquare = Buffer.from(
   "base64",
 );
 
+// copies of a test can start in the same millisecond, so the time alone is not unique
+const uniqueRun = (prefix: string) =>
+  `${prefix}${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+
 test.describe("Project work items", { tag: ["@project"] }, () => {
   test("a team adds its own status and tracks work with it", async ({ page, testDatabase }) => {
     const { seeder, pool } = testDatabase;
-    const run = `w${Date.now().toString().slice(-6)}`;
+    const run = uniqueRun("w");
     const admin = await seeder.createUser(`WI ${run}`, `work-items-${run}@thunderdome.dev`);
     await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [admin.id]);
     const team = await seeder.createUserTeam(`Work Team ${run}`, admin.id);
@@ -67,7 +71,7 @@ test.describe("Project work items", { tag: ["@project"] }, () => {
     testDatabase,
   }) => {
     const { seeder, pool } = testDatabase;
-    const run = `i${Date.now().toString().slice(-6)}`;
+    const run = uniqueRun("i");
     const member = await seeder.createUser(`IM ${run}`, `item-images-${run}@thunderdome.dev`);
     const outsider = await seeder.createUser(`IO ${run}`, `item-outsider-${run}@thunderdome.dev`);
     await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = ANY($1)", [
@@ -114,5 +118,49 @@ test.describe("Project work items", { tag: ["@project"] }, () => {
     await expect(other.locator("h1")).toContainText("Welcome back");
     expect((await other.request.get(address!)).status()).toBe(403);
     await context.close();
+  });
+
+  test("work moves across the board and keeps its place", async ({ page, testDatabase }) => {
+    const { seeder, pool } = testDatabase;
+    const run = uniqueRun("b");
+    const member = await seeder.createUser(`BD ${run}`, `board-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [member.id]);
+    const team = await seeder.createUserTeam(`Board Team ${run}`, member.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('BRD', $1, $2) RETURNING id`,
+      [`Board ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(member.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const items = new ProjectItemsPage(page);
+    await items.goto(projectId);
+    await items.create("First task");
+    await items.create("Second task");
+
+    await page.getByTestId("project-nav-item").filter({ hasText: "Board" }).click();
+    await expect(items.cards("todo")).toHaveCount(2);
+
+    await items.dragCard("Second task", items.column("in_progress").getByRole("list"));
+    await expect(items.cards("in_progress")).toContainText(["Second task"]);
+    await expect(page.getByRole("combobox", { name: "Status of BRD-2" })).toHaveValue(/.+/);
+
+    // above the card already there
+    await items.dragCard("First task", items.cards("in_progress").first());
+    await expect(items.cards("in_progress")).toContainText(["First task", "Second task"]);
+    await page.reload();
+    await expect(items.cards("in_progress")).toContainText(["First task", "Second task"]);
+    await expect(items.cards("todo")).toHaveCount(0);
+
+    const status = page.getByRole("combobox", { name: "Status of BRD-1" });
+    await status.selectOption({ label: "Done" });
+    await expect(items.cards("done")).toContainText(["First task"]);
+    await page.reload();
+    await expect(items.cards("done")).toContainText(["First task"]);
+    await expect(items.cards("in_progress")).toHaveCount(1);
   });
 });

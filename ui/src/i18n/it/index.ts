@@ -1216,6 +1216,10 @@ const it: Translation = {
   workItemImageError: 'Impossibile caricare l’immagine.',
   workItemTooLarge: 'L’elemento è troppo grande. Accorcia la descrizione.',
   workItemImageDimensions: 'L’immagine ha troppi pixel. Ridimensionala.',
+  workItemBoard: 'Bacheca',
+  workItemBoardNoStatus: 'Nessuno stato disponibile qui.',
+  workItemBoardStatusOf: 'Stato di {key:string}',
+  workItemBoardTruncated: 'Sono mostrati i primi {count:number} elementi. Filtra per vederne altri.',
 };
 
 export default it;

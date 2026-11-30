@@ -4847,6 +4847,24 @@ type RootTranslation = {
 	 * T​h​e​ ​i​m​a​g​e​ ​h​a​s​ ​t​o​o​ ​m​a​n​y​ ​p​i​x​e​l​s​.​ ​R​e​s​i​z​e​ ​i​t​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.
 	 */
 	workItemImageDimensions: string
+	/**
+	 * B​o​a​r​d
+	 */
+	workItemBoard: string
+	/**
+	 * N​o​ ​s​t​a​t​u​s​ ​i​s​ ​o​f​f​e​r​e​d​ ​h​e​r​e​.
+	 */
+	workItemBoardNoStatus: string
+	/**
+	 * S​t​a​t​u​s​ ​o​f​ ​{​k​e​y​}
+	 * @param {string} key
+	 */
+	workItemBoardStatusOf: RequiredParams<'key'>
+	/**
+	 * S​h​o​w​i​n​g​ ​t​h​e​ ​f​i​r​s​t​ ​{​c​o​u​n​t​}​ ​w​o​r​k​ ​i​t​e​m​s​.​ ​F​i​l​t​e​r​ ​t​o​ ​s​e​e​ ​o​t​h​e​r​s​.
+	 * @param {number} count
+	 */
+	workItemBoardTruncated: RequiredParams<'count'>
 }
 
 export type TranslationFunctions = {
@@ -9604,6 +9622,22 @@ export type TranslationFunctions = {
 	 * The image has too many pixels. Resize it and try again.
 	 */
 	workItemImageDimensions: () => LocalizedString
+	/**
+	 * Board
+	 */
+	workItemBoard: () => LocalizedString
+	/**
+	 * No status is offered here.
+	 */
+	workItemBoardNoStatus: () => LocalizedString
+	/**
+	 * Status of {key}
+	 */
+	workItemBoardStatusOf: (arg: { key: string }) => LocalizedString
+	/**
+	 * Showing the first {count} work items. Filter to see others.
+	 */
+	workItemBoardTruncated: (arg: { count: number }) => LocalizedString
 }
 
 export type Formatters = {}

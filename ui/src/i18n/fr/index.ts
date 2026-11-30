@@ -1221,6 +1221,10 @@ const fr: Translation = {
   workItemImageError: "Impossible d'envoyer l’image.",
   workItemTooLarge: 'L’élément est trop volumineux. Raccourcissez la description.',
   workItemImageDimensions: 'L’image contient trop de pixels. Réduisez-la.',
+  workItemBoard: 'Tableau',
+  workItemBoardNoStatus: 'Aucun statut n’est proposé ici.',
+  workItemBoardStatusOf: 'Statut de {key:string}',
+  workItemBoardTruncated: 'Les {count:number} premiers éléments sont affichés. Filtrez pour voir les autres.',
 };
 
 export default fr;

@@ -610,77 +610,152 @@ func (s *Service) DeleteItem(ctx context.Context, projectID string, itemID strin
 	return nil
 }
 
-// RankItem moves an item directly after afterID, or directly before beforeID when afterID is empty. When both are
+// placeItem ranks an item directly after afterID, or directly before beforeID when afterID is empty. When both are
 // given they must be in order.
+func placeItem(ctx context.Context, tx *sql.Tx, projectID string, itemID string, afterID string, beforeID string) error {
+	if afterID == itemID || beforeID == itemID {
+		return thunderdome.ErrItemRankInvalid
+	}
+
+	rankOf := func(id string, missing error) (string, error) {
+		var rank string
+		err := tx.QueryRowContext(ctx,
+			`SELECT rank FROM thunderdome.project_item WHERE project_id = $1 AND id = $2`, projectID, id,
+		).Scan(&rank)
+		if errors.Is(err, sql.ErrNoRows) {
+			return "", missing
+		}
+		if err != nil {
+			return "", fmt.Errorf("get item rank error: %w", err)
+		}
+
+		return rank, nil
+	}
+	if _, err := rankOf(itemID, thunderdome.ErrItemNotFound); err != nil {
+		return err
+	}
+
+	var low, high string
+	var err error
+	if afterID != "" {
+		if low, err = rankOf(afterID, thunderdome.ErrItemRankInvalid); err != nil {
+			return err
+		}
+		if beforeID != "" {
+			before, err := rankOf(beforeID, thunderdome.ErrItemRankInvalid)
+			if err != nil {
+				return err
+			}
+			if before <= low {
+				return thunderdome.ErrItemRankInvalid
+			}
+		}
+		err = tx.QueryRowContext(ctx,
+			`SELECT COALESCE(MIN(rank), '') FROM thunderdome.project_item
+			WHERE project_id = $1 AND rank > $2 AND id <> $3`,
+			projectID, low, itemID,
+		).Scan(&high)
+	} else {
+		if high, err = rankOf(beforeID, thunderdome.ErrItemRankInvalid); err != nil {
+			return err
+		}
+		err = tx.QueryRowContext(ctx,
+			`SELECT COALESCE(MAX(rank), '') FROM thunderdome.project_item
+			WHERE project_id = $1 AND rank < $2 AND id <> $3`,
+			projectID, high, itemID,
+		).Scan(&low)
+	}
+	if err != nil {
+		return fmt.Errorf("get neighbor item rank error: %w", err)
+	}
+
+	rank, err := fracdex.KeyBetween(low, high)
+	if err != nil {
+		return fmt.Errorf("rank item error: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE thunderdome.project_item SET rank = $3, updated_at = NOW() WHERE project_id = $1 AND id = $2`,
+		projectID, itemID, rank,
+	); err != nil {
+		return fmt.Errorf("update item rank error: %w", err)
+	}
+
+	return nil
+}
+
+// RankItem moves an item directly after afterID, or directly before beforeID when afterID is empty
 func (s *Service) RankItem(ctx context.Context, projectID string, itemID string, afterID string, beforeID string) error {
-	if (afterID == "" && beforeID == "") || afterID == itemID || beforeID == itemID {
+	if afterID == "" && beforeID == "" {
 		return thunderdome.ErrItemRankInvalid
 	}
 
 	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
-		rankOf := func(id string, missing error) (string, error) {
-			var rank string
-			err := tx.QueryRowContext(ctx,
-				`SELECT rank FROM thunderdome.project_item WHERE project_id = $1 AND id = $2`, projectID, id,
-			).Scan(&rank)
-			if errors.Is(err, sql.ErrNoRows) {
-				return "", missing
-			}
-			if err != nil {
-				return "", fmt.Errorf("get item rank error: %w", err)
-			}
-
-			return rank, nil
-		}
-		if _, err := rankOf(itemID, thunderdome.ErrItemNotFound); err != nil {
-			return err
-		}
-
-		var low, high string
-		var err error
-		if afterID != "" {
-			if low, err = rankOf(afterID, thunderdome.ErrItemRankInvalid); err != nil {
-				return err
-			}
-			if beforeID != "" {
-				before, err := rankOf(beforeID, thunderdome.ErrItemRankInvalid)
-				if err != nil {
-					return err
-				}
-				if before <= low {
-					return thunderdome.ErrItemRankInvalid
-				}
-			}
-			err = tx.QueryRowContext(ctx,
-				`SELECT COALESCE(MIN(rank), '') FROM thunderdome.project_item
-				WHERE project_id = $1 AND rank > $2 AND id <> $3`,
-				projectID, low, itemID,
-			).Scan(&high)
-		} else {
-			if high, err = rankOf(beforeID, thunderdome.ErrItemRankInvalid); err != nil {
-				return err
-			}
-			err = tx.QueryRowContext(ctx,
-				`SELECT COALESCE(MAX(rank), '') FROM thunderdome.project_item
-				WHERE project_id = $1 AND rank < $2 AND id <> $3`,
-				projectID, high, itemID,
-			).Scan(&low)
-		}
-		if err != nil {
-			return fmt.Errorf("get neighbor item rank error: %w", err)
-		}
-
-		rank, err := fracdex.KeyBetween(low, high)
-		if err != nil {
-			return fmt.Errorf("rank item error: %w", err)
-		}
-		if _, err := tx.ExecContext(ctx,
-			`UPDATE thunderdome.project_item SET rank = $3, updated_at = NOW() WHERE project_id = $1 AND id = $2`,
-			projectID, itemID, rank,
-		); err != nil {
-			return fmt.Errorf("update item rank error: %w", err)
-		}
-
-		return nil
+		return placeItem(ctx, tx, projectID, itemID, afterID, beforeID)
 	})
+}
+
+// MoveItem changes an item's status, its place in the order, or both at once. Empty values are left as they are.
+func (s *Service) MoveItem(ctx context.Context, projectID string, itemID string, statusID string, afterID string,
+	beforeID string,
+) error {
+	if statusID == "" && afterID == "" && beforeID == "" {
+		return thunderdome.ErrItemRankInvalid
+	}
+
+	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		if statusID != "" {
+			if err := setStatus(ctx, tx, projectID, itemID, statusID); err != nil {
+				return err
+			}
+		}
+		if afterID == "" && beforeID == "" {
+			return nil
+		}
+
+		return placeItem(ctx, tx, projectID, itemID, afterID, beforeID)
+	})
+}
+
+// setStatus gives the item a status the project offers, or the one it already has
+func setStatus(ctx context.Context, tx *sql.Tx, projectID string, itemID string, statusID string) error {
+	var current string
+	err := tx.QueryRowContext(ctx,
+		`SELECT status_id FROM thunderdome.project_item WHERE project_id = $1 AND id = $2`, projectID, itemID,
+	).Scan(&current)
+	if errors.Is(err, sql.ErrNoRows) {
+		return thunderdome.ErrItemNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("get item to move error: %w", err)
+	}
+	if current == statusID {
+		return nil
+	}
+
+	// holds back deleting the status until the item is saved
+	if _, err := tx.ExecContext(ctx,
+		`SELECT 1 FROM thunderdome.item_status WHERE id = $1 FOR KEY SHARE`, statusID,
+	); err != nil {
+		return fmt.Errorf("lock item status error: %w", err)
+	}
+	c, err := projectChain(ctx, tx, projectID)
+	if err != nil {
+		return err
+	}
+	statuses, err := listLookups(ctx, tx, c, thunderdome.ItemLookupStatus)
+	if err != nil {
+		return err
+	}
+	if status := findEntry(statuses, statusID); status == nil || status.Hidden {
+		return thunderdome.ErrItemStatusUnavailable
+	}
+
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE thunderdome.project_item SET status_id = $3, updated_at = NOW() WHERE project_id = $1 AND id = $2`,
+		projectID, itemID, statusID,
+	); err != nil {
+		return fmt.Errorf("update item status error: %w", err)
+	}
+
+	return nil
 }

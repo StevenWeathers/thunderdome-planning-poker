@@ -2,7 +2,7 @@
   import SidenavPageLayout, { type PageItem } from '../SidenavPageLayout.svelte';
   import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
-  import { Users, User, Package, Settings, ListTodo } from '@lucide/svelte';
+  import { Users, User, Package, Settings, ListTodo, SquareKanban } from '@lucide/svelte';
 
   interface Props {
     activePage?: string;
@@ -32,6 +32,13 @@
             label: $LL.workItems(),
             path: `${appRoutes.projects}/${projectId}/items`,
             icon: ListTodo,
+            enabled: true,
+          },
+          {
+            name: 'board',
+            label: $LL.workItemBoard(),
+            path: `${appRoutes.projects}/${projectId}/board`,
+            icon: SquareKanban,
             enabled: true,
           },
           {
