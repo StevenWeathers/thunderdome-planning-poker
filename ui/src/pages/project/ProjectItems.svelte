@@ -35,6 +35,7 @@
   let meta = $state<Partial<ProjectMeta>>({});
   let lookups = $state<ItemLookups>(emptyLookups());
   let users = $state<ItemAssignee[]>([]);
+  let labels = $state<string[]>([]);
   let items = $state<WorkItem[]>([]);
   let itemCount = $state(0);
   let currentPage = $state(1);
@@ -75,6 +76,18 @@
       });
   }
 
+  // saving an item can bring in a new label to filter by
+  function getLabels() {
+    xfetch(`${projectPrefix}/item-labels`)
+      .then(res => res.json())
+      .then(result => {
+        labels = result.data;
+      })
+      .catch(() => {
+        notifications.danger($LL.workItemsError());
+      });
+  }
+
   function handleFilter(values: ItemFilterValues) {
     filters = values;
     currentPage = 1;
@@ -93,6 +106,7 @@
   function handleCreated() {
     showCreate = false;
     getItems();
+    getLabels();
   }
 
   onMount(() => {
@@ -103,7 +117,7 @@
 
     loadProjectItemContext(xfetch, projectPrefix)
       .then(context => {
-        ({ projectName, meta, lookups, users } = context);
+        ({ projectName, meta, lookups, users, labels } = context);
         getItems();
       })
       .catch(async error => {
@@ -137,7 +151,7 @@
           createButtonHandler={() => (showCreate = true)}
           createBtnTestId="item-create"
         />
-        <ItemFilters {filters} {lookups} {users} onChange={handleFilter} />
+        <ItemFilters {filters} {lookups} {users} {labels} onChange={handleFilter} />
 
         {#if ready && items.length === 0}
           <p class="px-4 py-8 text-center text-gray-600 dark:text-gray-400">

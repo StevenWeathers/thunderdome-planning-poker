@@ -745,6 +745,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		// Project work items
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-options", projectUser(a.handleGetProjectItemOptions()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/assignable-users", projectUser(a.handleGetProjectAssignableUsers()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-labels", projectUser(a.handleGetProjectItemLabels()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/reporter-candidates", projectUser(a.handleGetProjectReporterCandidates()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items", projectUser(a.handleGetProjectItems()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/items", projectUser(a.handleProjectItemCreate()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}", projectUser(a.handleGetProjectItem()))

@@ -31,6 +31,7 @@ function setup(userId: string, role: string) {
     '/api/projects/p1': { data: { name: 'App' }, meta: { role } },
     '/api/projects/p1/item-options': { data: { types: [], statuses: [], priorities: [] } },
     '/api/projects/p1/assignable-users': { data: [] },
+    '/api/projects/p1/item-labels': { data: [] },
     '/api/projects/p1/items/item-1': { data: item },
     '/api/projects/p1/items?parentId=item-1&limit=1000': { data: [] },
     '/api/projects/p1/items/item-1/comments': { data: [] },

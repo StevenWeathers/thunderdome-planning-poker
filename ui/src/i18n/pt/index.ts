@@ -1235,6 +1235,21 @@ const pt: Translation = {
   commentDeleteError: 'Não foi possível excluir o comentário.',
   commentEmpty: 'O comentário está vazio.',
   commentTooLarge: 'O comentário é longo demais.',
+  workItemLabels: 'Etiquetas',
+  workItemLabelAdd: 'Adicionar etiqueta',
+  workItemLabelRemove: 'Remover etiqueta {label:string}',
+  workItemLabelInvalid: 'No máximo 10 etiquetas de 50 caracteres.',
+  workItemFilterLabel: 'Todas as etiquetas',
+  workItemReporter: 'Relator',
+  workItemReporterSearch: 'Buscar por nome',
+  workItemReporterNone: 'Ninguém corresponde.',
+  workItemReporterMore: 'Continue digitando para encontrar outros.',
+  workItemReporterError: 'Não foi possível buscar.',
+  workItemReporterInvalid: 'Você não pode indicar essa pessoa como relator.',
+  workItemAddChild: 'Adicionar filho',
+  workItemQuickAdd: 'Título do novo item filho',
+  workItemProgress: '{done:number} de {total:number} concluídos',
+  workItemAdd: 'Adicionar',
 };
 
 export default pt;

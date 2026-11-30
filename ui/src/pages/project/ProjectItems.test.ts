@@ -54,6 +54,7 @@ function setup(items: any[] = [item]) {
     '/api/projects/p1': { data: { name: 'App' }, meta: { role: 'MEMBER' } },
     '/api/projects/p1/item-options': { data: lookups },
     '/api/projects/p1/assignable-users': { data: [{ id: 'u1', name: 'Sam' }] },
+    '/api/projects/p1/item-labels': { data: ['api'] },
   };
   const xfetch = vi.fn((url: string, config?: any) => {
     let body = responses[url];

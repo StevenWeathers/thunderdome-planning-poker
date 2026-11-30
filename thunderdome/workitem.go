@@ -22,6 +22,12 @@ const (
 	ItemExternalLinkMaxLength = 2048
 	// ItemMaxAssignees is the most people a work item can be assigned to
 	ItemMaxAssignees = 20
+	// ItemMaxLabels is the most labels a work item can have
+	ItemMaxLabels = 10
+	// ItemLabelMaxLength is the longest label
+	ItemLabelMaxLength = 50
+	// ItemReporterSearchLimit is the most people one search for a reporter returns
+	ItemReporterSearchLimit = 20
 )
 
 // The hierarchy levels of item types, an item's parent is exactly one level above it
@@ -80,6 +86,10 @@ var (
 	ErrItemChildrenInvalid = errors.New("ITEM_CHILDREN_INVALID")
 	// ErrItemAssigneeInvalid is returned when an assignee has no access to the project
 	ErrItemAssigneeInvalid = errors.New("ITEM_ASSIGNEE_INVALID")
+	// ErrItemLabelInvalid is returned when a label is too long or there are too many
+	ErrItemLabelInvalid = errors.New("ITEM_LABEL_INVALID")
+	// ErrItemReporterInvalid is returned when the session user can't name that person as reporter
+	ErrItemReporterInvalid = errors.New("ITEM_REPORTER_INVALID")
 	// ErrItemRankInvalid is returned when the items to rank between aren't neighbors of the project
 	ErrItemRankInvalid = errors.New("ITEM_RANK_INVALID")
 	// ErrItemDeleteForbidden is returned when someone other than the creator or a project admin deletes an item
@@ -166,8 +176,11 @@ type Item struct {
 	ExternalReferenceID   string          `json:"externalReferenceId"`
 	ExternalReferenceLink string          `json:"externalReferenceLink"`
 	Assignees             []*ItemAssignee `json:"assignees"`
-	CreatedAt             time.Time       `json:"createdAt"`
-	UpdatedAt             time.Time       `json:"updatedAt"`
+	// Reporter is who raised the item, nil when their account is gone
+	Reporter  *ItemAssignee `json:"reporter"`
+	Labels    []string      `json:"labels"`
+	CreatedAt time.Time     `json:"createdAt"`
+	UpdatedAt time.Time     `json:"updatedAt"`
 }
 
 // ItemInput holds the values a work item is created or updated with
@@ -185,6 +198,13 @@ type ItemInput struct {
 	ExternalReferenceID   string
 	ExternalReferenceLink string
 	AssigneeIDs           []string
+	// ReporterID may be empty to name whoever creates the item, or keep the current reporter when updating
+	ReporterID string
+	Labels     []string
+	// ActorID is who is saving, which decides who they may name as reporter
+	ActorID string
+	// ActorIsAdmin is set for global admins
+	ActorIsAdmin bool
 }
 
 // ItemFilter narrows a work item listing, empty values don't filter
@@ -194,6 +214,8 @@ type ItemFilter struct {
 	PriorityID string
 	AssigneeID string
 	ParentID   string
+	// Label matches ignoring case
+	Label string
 	// Search matches the title and key, ignoring case
 	Search string
 }
@@ -220,6 +242,29 @@ func NormalizeItemLookup(entry *ItemLookup) error {
 	}
 
 	return nil
+}
+
+// NormalizeItemLabels collapses whitespace in labels and drops blank ones and those repeating another in a different
+// case, keeping the first
+func NormalizeItemLabels(labels []string) ([]string, error) {
+	normalized := make([]string, 0, len(labels))
+	seen := make(map[string]bool, len(labels))
+	for _, label := range labels {
+		label = strings.Join(strings.Fields(strings.ToValidUTF8(label, "")), " ")
+		if label == "" || seen[strings.ToLower(label)] {
+			continue
+		}
+		if utf8.RuneCountInString(label) > ItemLabelMaxLength {
+			return nil, ErrItemLabelInvalid
+		}
+		seen[strings.ToLower(label)] = true
+		normalized = append(normalized, label)
+	}
+	if len(normalized) > ItemMaxLabels {
+		return nil, ErrItemLabelInvalid
+	}
+
+	return normalized, nil
 }
 
 // Normalize trims and validates the values that don't depend on the database
@@ -257,6 +302,12 @@ func (i *ItemInput) Normalize() error {
 			return ErrItemLinkInvalid
 		}
 	}
+
+	labels, err := NormalizeItemLabels(i.Labels)
+	if err != nil {
+		return err
+	}
+	i.Labels = labels
 
 	slices.Sort(i.AssigneeIDs)
 	i.AssigneeIDs = slices.Compact(i.AssigneeIDs)

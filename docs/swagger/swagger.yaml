@@ -483,9 +483,17 @@ definitions:
         type: string
       externalReferenceLink:
         type: string
+      labels:
+        items:
+          type: string
+        type: array
       parentId:
         type: string
       priorityId:
+        type: string
+      reporterId:
+        description: ReporterID may be left empty to name whoever creates the item,
+          or keep the current reporter
         type: string
       startDate:
         description: StartDate and EndDate are YYYY-MM-DD
@@ -1753,6 +1761,10 @@ definitions:
         type: string
       itemKey:
         type: string
+      labels:
+        items:
+          type: string
+        type: array
       parentId:
         type: string
       parentKey:
@@ -1764,6 +1776,10 @@ definitions:
       rank:
         description: Rank orders the items of a project, compare byte by byte
         type: string
+      reporter:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ItemAssignee'
+        description: Reporter is who raised the item, nil when their account is gone
       startDate:
         description: StartDate and EndDate are YYYY-MM-DD, empty when not set
         type: string
@@ -11718,6 +11734,38 @@ paths:
       summary: Resend Project Invite
       tags:
       - project
+  /projects/{projectId}/item-labels:
+    get:
+      description: get the labels the project's work items use, to suggest when labelling
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    type: string
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Item Labels
+      tags:
+      - workItem
   /projects/{projectId}/item-options:
     get:
       description: get the item types, statuses and priorities of a project, hidden
@@ -11785,6 +11833,10 @@ paths:
       - description: only children of this item
         in: query
         name: parentId
+        type: string
+      - description: only items with this label
+        in: query
+        name: label
         type: string
       - description: text in the title or key
         in: query
@@ -12548,6 +12600,48 @@ paths:
       tags:
       - projects
       - poker
+  /projects/{projectId}/reporter-candidates:
+    get:
+      description: |-
+        search by name who can be named reporter: people with access to the project, and for members of its
+        organization everyone in the organization (the team, for a project without one)
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: text in the name
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ItemAssignee'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search Reporter Candidates
+      tags:
+      - workItem
   /projects/{projectId}/retro-templates:
     get:
       description: get the retro templates of the project's team and organization

@@ -5,6 +5,7 @@
     statusId: string;
     priorityId: string;
     assigneeId: string;
+    label: string;
   };
 
   export const emptyItemFilters = (): ItemFilterValues => ({
@@ -13,6 +14,7 @@
     statusId: '',
     priorityId: '',
     assigneeId: '',
+    label: '',
   });
 </script>
 
@@ -29,12 +31,14 @@
     filters: ItemFilterValues;
     lookups: ItemLookups;
     users: ItemAssignee[];
+    /** the labels that can be filtered by */
+    labels?: string[];
     onChange: (filters: ItemFilterValues) => void;
     /** which filters to offer, all of them when left out */
     fields?: (keyof ItemFilterValues)[];
   }
 
-  let { filters, lookups, users, onChange, fields }: Props = $props();
+  let { filters, lookups, users, labels = [], onChange, fields }: Props = $props();
 
   const offers = (field: keyof ItemFilterValues) => !fields || fields.includes(field);
 
@@ -81,6 +85,19 @@
       {/each}
     </SelectInput>
   {/each}
+
+  {#if offers('label') && (labels.length || filters.label)}
+    <SelectInput
+      value={filters.label}
+      aria-label={$LL.workItemFilterLabel()}
+      onchange={(event: Event) => set('label', (event.target as HTMLSelectElement).value)}
+    >
+      <option value="">{$LL.workItemFilterLabel()}</option>
+      {#each labels as label (label)}
+        <option value={label}>{label}</option>
+      {/each}
+    </SelectInput>
+  {/if}
 
   {#if offers('assigneeId')}
     <SelectInput

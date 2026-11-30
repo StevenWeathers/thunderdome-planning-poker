@@ -1231,6 +1231,21 @@ const es: Translation = {
   commentDeleteError: 'No se pudo borrar el comentario.',
   commentEmpty: 'El comentario está vacío.',
   commentTooLarge: 'El comentario es demasiado largo.',
+  workItemLabels: 'Etiquetas',
+  workItemLabelAdd: 'Añadir etiqueta',
+  workItemLabelRemove: 'Quitar etiqueta {label:string}',
+  workItemLabelInvalid: 'Como máximo 10 etiquetas de 50 caracteres.',
+  workItemFilterLabel: 'Todas las etiquetas',
+  workItemReporter: 'Informador',
+  workItemReporterSearch: 'Buscar por nombre',
+  workItemReporterNone: 'Nadie coincide.',
+  workItemReporterMore: 'Sigue escribiendo para encontrar más.',
+  workItemReporterError: 'No se pudo buscar.',
+  workItemReporterInvalid: 'No puedes elegir a esa persona como informador.',
+  workItemAddChild: 'Añadir hijo',
+  workItemQuickAdd: 'Título del nuevo elemento hijo',
+  workItemProgress: '{done:number} de {total:number} hechos',
+  workItemAdd: 'Añadir',
 };
 
 export default es;

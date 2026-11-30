@@ -1240,6 +1240,21 @@ const de: Translation = {
   commentDeleteError: 'Der Kommentar konnte nicht gelöscht werden.',
   commentEmpty: 'Der Kommentar ist leer.',
   commentTooLarge: 'Der Kommentar ist zu lang.',
+  workItemLabels: 'Labels',
+  workItemLabelAdd: 'Label hinzufügen',
+  workItemLabelRemove: 'Label {label:string} entfernen',
+  workItemLabelInvalid: 'Höchstens 10 Labels mit je 50 Zeichen.',
+  workItemFilterLabel: 'Alle Labels',
+  workItemReporter: 'Gemeldet von',
+  workItemReporterSearch: 'Nach Namen suchen',
+  workItemReporterNone: 'Keine Treffer.',
+  workItemReporterMore: 'Weitersuchen, um mehr zu finden.',
+  workItemReporterError: 'Die Suche ist fehlgeschlagen.',
+  workItemReporterInvalid: 'Diese Person kann nicht als Melder gewählt werden.',
+  workItemAddChild: 'Unterelement hinzufügen',
+  workItemQuickAdd: 'Titel eines neuen Unterelements',
+  workItemProgress: '{done:number} von {total:number} erledigt',
+  workItemAdd: 'Hinzufügen',
 };
 
 export default de;

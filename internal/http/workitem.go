@@ -25,6 +25,9 @@ type itemRequestBody struct {
 	ExternalReferenceID   string   `json:"externalReferenceId"`
 	ExternalReferenceLink string   `json:"externalReferenceLink"`
 	AssigneeIDs           []string `json:"assigneeIds" validate:"dive,uuid"`
+	// ReporterID may be left empty to name whoever creates the item, or keep the current reporter
+	ReporterID string   `json:"reporterId" validate:"omitempty,uuid"`
+	Labels     []string `json:"labels"`
 }
 
 type itemRankRequestBody struct {
@@ -61,7 +64,11 @@ func (s *Service) itemInput(w http.ResponseWriter, r *http.Request) (thunderdome
 		StatusID: body.StatusID, PriorityID: body.PriorityID, StoryPoints: body.StoryPoints,
 		StartDate: body.StartDate, EndDate: body.EndDate, ExternalReferenceID: body.ExternalReferenceID,
 		ExternalReferenceLink: body.ExternalReferenceLink, AssigneeIDs: body.AssigneeIDs,
+		ReporterID: body.ReporterID, Labels: body.Labels,
 	}
+	input.ActorID, _ = r.Context().Value(contextKeyUserID).(string)
+	userType, _ := r.Context().Value(contextKeyUserType).(string)
+	input.ActorIsAdmin = userType == thunderdome.AdminUserType
 	if err := input.Normalize(); err != nil {
 		s.workItemFailure(w, r, "validate item", err)
 		return input, false
@@ -140,6 +147,7 @@ func (s *Service) handleGetProjectAssignableUsers() http.HandlerFunc {
 //	@Param			priorityId	query		string	false	"only items with this priority"
 //	@Param			assigneeId	query		string	false	"only items assigned to this user"
 //	@Param			parentId	query		string	false	"only children of this item"
+//	@Param			label		query		string	false	"only items with this label"
 //	@Param			search		query		string	false	"text in the title or key"
 //	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.Item}
 //	@Failure		400			{object}	standardJsonResponse{}
@@ -159,7 +167,7 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 		filter := thunderdome.ItemFilter{
 			TypeID: query.Get("typeId"), StatusID: query.Get("statusId"), PriorityID: query.Get("priorityId"),
 			AssigneeID: query.Get("assigneeId"), ParentID: query.Get("parentId"),
-			Search: strings.TrimSpace(query.Get("search")),
+			Label: strings.TrimSpace(query.Get("label")), Search: strings.TrimSpace(query.Get("search")),
 		}
 		for _, id := range []string{
 			filter.TypeID, filter.StatusID, filter.PriorityID, filter.AssigneeID, filter.ParentID,
@@ -169,7 +177,7 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 				return
 			}
 		}
-		if err := validate.Var(filter.Search, "max=255"); err != nil {
+		if err := validate.Var(filter.Label+filter.Search, "max=305"); err != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 			return
 		}
@@ -396,5 +404,73 @@ func (s *Service) handleProjectItemMove() http.HandlerFunc {
 		}
 
 		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleGetProjectItemLabels gets the labels in use on a project's work items
+//
+//	@Summary		Get Project Item Labels
+//	@Description	get the labels the project's work items use, to suggest when labelling
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Success		200			{object}	standardJsonResponse{data=[]string}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/item-labels [get]
+func (s *Service) handleGetProjectItemLabels() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+
+		labels, err := s.WorkItemDataSvc.ListItemLabels(r.Context(), ids[0])
+		if err != nil {
+			s.workItemFailure(w, r, "list item labels", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, labels, nil)
+	}
+}
+
+// handleGetProjectReporterCandidates searches who can be named as the reporter of a work item
+//
+//	@Summary		Search Reporter Candidates
+//	@Description	search by name who can be named reporter: people with access to the project, and for members of its
+//	@Description	organization everyone in the organization (the team, for a project without one)
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			search		query		string	false	"text in the name"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.ItemAssignee}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/reporter-candidates [get]
+func (s *Service) handleGetProjectReporterCandidates() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+		search := strings.TrimSpace(r.URL.Query().Get("search"))
+		if err := validate.Var(search, "max=100"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+		ctx := r.Context()
+		userID, _ := ctx.Value(contextKeyUserID).(string)
+		userType, _ := ctx.Value(contextKeyUserType).(string)
+
+		users, err := s.WorkItemDataSvc.SearchItemReporters(ctx, ids[0], userID, userType == thunderdome.AdminUserType,
+			search)
+		if err != nil {
+			s.workItemFailure(w, r, "search item reporters", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, users, nil)
 	}
 }
