@@ -288,9 +288,11 @@
         retro.phase_auto_advance = revisedRetro.phase_auto_advance;
         retro.hideVotesDuringVoting = revisedRetro.hideVotesDuringVoting;
         retro.phase_time_limit_min = revisedRetro.phaseTimeLimitMin;
-        retro.phase_time_start = new Date(revisedRetro.phaseTimeStart);
         phaseTimeLimitMin = revisedRetro.phaseTimeLimitMin;
-        phaseTimeStart = new Date(revisedRetro.phaseTimeStart);
+        break;
+      case 'phase_time_updated':
+        retro.phase_time_start = new Date(JSON.parse(parsedEvent.value));
+        phaseTimeStart = retro.phase_time_start;
         break;
       case 'conceded':
         // retro over, goodbye.
@@ -559,8 +561,18 @@
     toggleBecomeFacilitator();
   }
 
+  // the default toast is too brief to read while busy writing feedback
+  const timerToastMs = Math.max(AppConfig.ToastTimeout || 0, 5000);
+
+  function phaseTimeAlmostUp() {
+    notifications.warning($LL.phaseTimerAlmostUp(), timerToastMs);
+  }
+
+  // without auto advance the facilitator decides whether to move on or add time
   function phaseTimeRanOut() {
-    if (isFacilitator) {
+    notifications.warning($LL.phaseTimerUp(), timerToastMs);
+
+    if (isFacilitator && retro.phase_auto_advance) {
       sendSocketEvent(
         'phase_time_ran_out',
         JSON.stringify({
@@ -568,6 +580,10 @@
         }),
       );
     }
+  }
+
+  function extendPhaseTime(minutes: number) {
+    sendSocketEvent('phase_time_extend', JSON.stringify({ minutes }));
   }
 
   function isEveryoneDone() {
@@ -657,7 +673,9 @@
             retroId={retro.id}
             timeLimitMin={phaseTimeLimitMin}
             timeStart={phaseTimeStart}
+            onWarning={phaseTimeAlmostUp}
             onEnded={phaseTimeRanOut}
+            onExtend={isFacilitator ? extendPhaseTime : undefined}
           />
         {/if}
 

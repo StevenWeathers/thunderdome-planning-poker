@@ -750,6 +750,12 @@ const de: Translation = {
   storyboardPointScalesError: 'Punkteskalen konnten nicht geladen werden',
   retroPhaseTimeLimitMinLabel: 'Brainstorm Phase Zeitlimite in Minuten',
   phaseAutoAdvanceLabel: 'Phasen automatisch weiterschalten',
+  phaseAutoAdvanceHelp:
+    'Wenn deaktiviert, warnt der Brainstorm-Timer nur und der Moderator entscheidet, wann es weitergeht.',
+  phaseTimerAlmostUp: 'Die Zeit ist fast abgelaufen',
+  phaseTimerUp: 'Die Zeit ist abgelaufen',
+  phaseTimerAddMinutes: '+{minutes:number} Min.',
+  phaseTimerAddMinutesLabel: '{minutes:number} {{Minute|Minuten}} hinzufügen',
   removeOnlyFacilitatorError: 'Letzter Moderator kann nicht entfernt werden',
   noGamesFound: 'Keine Games gefunden, versuchen Sie eines zu erstellen.',
   noRetrosFound: 'Keine Retros gefunden, versuchen Sie eines zu erstellen.',

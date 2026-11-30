@@ -749,6 +749,12 @@ const pt: Translation = {
   storyboardPointScalesError: 'Falha ao obter as escalas de pontos',
   retroPhaseTimeLimitMinLabel: 'Limite de tempo da fase de brainstorm em minutos',
   phaseAutoAdvanceLabel: 'Avançar fases automaticamente',
+  phaseAutoAdvanceHelp:
+    'Quando desativado, o cronômetro do brainstorm apenas avisa e o facilitador decide quando avançar.',
+  phaseTimerAlmostUp: 'O tempo está quase acabando',
+  phaseTimerUp: 'O tempo acabou',
+  phaseTimerAddMinutes: '+{minutes:number} min',
+  phaseTimerAddMinutesLabel: 'Adicionar {minutes:number} {{minuto|minutos}}',
   removeOnlyFacilitatorError: 'Não é possível remover o único facilitador',
   noGamesFound: 'Nenhum jogo encontrado, tente criar um.',
   noRetrosFound: 'Nenhuma retro encontrada, tente criar uma.',

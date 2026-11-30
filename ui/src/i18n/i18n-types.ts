@@ -3005,6 +3005,28 @@ type RootTranslation = {
 	 */
 	phaseAutoAdvanceLabel: string
 	/**
+	 * W​h​e​n​ ​o​f​f​,​ ​t​h​e​ ​B​r​a​i​n​s​t​o​r​m​ ​t​i​m​e​r​ ​o​n​l​y​ ​w​a​r​n​s​ ​a​n​d​ ​t​h​e​ ​f​a​c​i​l​i​t​a​t​o​r​ ​d​e​c​i​d​e​s​ ​w​h​e​n​ ​t​o​ ​m​o​v​e​ ​o​n​.
+	 */
+	phaseAutoAdvanceHelp: string
+	/**
+	 * T​i​m​e​ ​i​s​ ​a​l​m​o​s​t​ ​u​p
+	 */
+	phaseTimerAlmostUp: string
+	/**
+	 * T​i​m​e​'​s​ ​u​p
+	 */
+	phaseTimerUp: string
+	/**
+	 * +​{​m​i​n​u​t​e​s​}​ ​m​i​n
+	 * @param {number} minutes
+	 */
+	phaseTimerAddMinutes: RequiredParams<'minutes'>
+	/**
+	 * A​d​d​ ​{​m​i​n​u​t​e​s​}​ ​{​{​m​i​n​u​t​e​|​m​i​n​u​t​e​s​}​}
+	 * @param {number} minutes
+	 */
+	phaseTimerAddMinutesLabel: RequiredParams<'minutes'>
+	/**
 	 * C​a​n​'​t​ ​r​e​m​o​v​e​ ​t​h​e​ ​o​n​l​y​ ​f​a​c​i​l​i​t​a​t​o​r
 	 */
 	removeOnlyFacilitatorError: string
@@ -8863,6 +8885,26 @@ export type TranslationFunctions = {
 	 * Automatically advance phases
 	 */
 	phaseAutoAdvanceLabel: () => LocalizedString
+	/**
+	 * When off, the Brainstorm timer only warns and the facilitator decides when to move on.
+	 */
+	phaseAutoAdvanceHelp: () => LocalizedString
+	/**
+	 * Time is almost up
+	 */
+	phaseTimerAlmostUp: () => LocalizedString
+	/**
+	 * Time's up
+	 */
+	phaseTimerUp: () => LocalizedString
+	/**
+	 * +{minutes} min
+	 */
+	phaseTimerAddMinutes: (arg: { minutes: number }) => LocalizedString
+	/**
+	 * Add {minutes} {{minute|minutes}}
+	 */
+	phaseTimerAddMinutesLabel: (arg: { minutes: number }) => LocalizedString
 	/**
 	 * Can't remove the only facilitator
 	 */
