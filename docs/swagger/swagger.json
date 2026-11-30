@@ -14034,6 +14034,309 @@
                 ]
             }
         },
+        "/projects/{projectId}/items/{itemId}/comments": {
+            "get": {
+                "description": "get a work item's comments, oldest first, each with its replies",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Get Item Comments",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ItemComment"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "comments on a work item, or replies to a top level comment",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Create Item Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the comment",
+                        "name": "comment",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.itemCommentRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ItemComment"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/items/{itemId}/comments/{commentId}": {
+            "put": {
+                "description": "changes a comment or reply, only its author may",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Update Item Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the comment ID",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the comment",
+                        "name": "comment",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.itemCommentRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ItemComment"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "deletes a comment or reply, only for its author and project admins. A comment with replies is emptied.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Delete Item Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the comment ID",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/items/{itemId}/move": {
             "put": {
                 "description": "changes a work item's status and place in the project's order in one step, as on a board",
@@ -26340,6 +26643,22 @@
                 }
             }
         },
+        "http.itemCommentRequestBody": {
+            "type": "object",
+            "required": [
+                "content"
+            ],
+            "properties": {
+                "content": {
+                    "description": "Content is HTML, it is sanitized and must have text or an image",
+                    "type": "string"
+                },
+                "parentId": {
+                    "description": "ParentID is the comment replied to, only used when creating",
+                    "type": "string"
+                }
+            }
+        },
         "http.itemLookupHiddenRequestBody": {
             "type": "object",
             "required": [
@@ -28358,6 +28677,49 @@
                 },
                 "pictureUrl": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.ItemComment": {
+            "type": "object",
+            "properties": {
+                "author": {
+                    "description": "Author is nil for deleted comments and users",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.ItemAssignee"
+                        }
+                    ]
+                },
+                "content": {
+                    "description": "Content is sanitized HTML",
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "isDeleted": {
+                    "description": "IsDeleted comments are only kept while they have replies",
+                    "type": "boolean"
+                },
+                "isEdited": {
+                    "type": "boolean"
+                },
+                "itemId": {
+                    "type": "string"
+                },
+                "parentId": {
+                    "type": "string"
+                },
+                "replies": {
+                    "description": "Replies are only on top level comments",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ItemComment"
+                    }
                 }
             }
         },

@@ -1221,6 +1221,20 @@ const pt: Translation = {
   workItemBoardStatusOf: 'Status de {key:string}',
   workItemBoardTruncated: 'Mostrando os primeiros {count:number} itens. Filtre para ver outros.',
   workItemCreateIn: 'Criar item em {column:string}',
+  commentLabel: 'Comentário',
+  commentReply: 'Responder',
+  commentReplyLabel: 'Resposta',
+  commentPostReply: 'Publicar resposta',
+  commentBy: 'Comentário de {name:string}',
+  commentDeleted: 'Este comentário foi excluído.',
+  commentDeletedUser: 'Usuário excluído',
+  commentEdited: 'editado',
+  commentDeleteConfirm: 'Excluir este comentário? As respostas são mantidas.',
+  commentsError: 'Não foi possível carregar os comentários.',
+  commentSaveError: 'Não foi possível salvar o comentário.',
+  commentDeleteError: 'Não foi possível excluir o comentário.',
+  commentEmpty: 'O comentário está vazio.',
+  commentTooLarge: 'O comentário é longo demais.',
 };
 
 export default pt;

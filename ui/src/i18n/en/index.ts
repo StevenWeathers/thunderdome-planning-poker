@@ -1215,6 +1215,20 @@ const en: BaseTranslation = {
   workItemBoardStatusOf: 'Status of {key:string}',
   workItemBoardTruncated: 'Showing the first {count:number} work items. Filter to see others.',
   workItemCreateIn: 'Create work item in {column:string}',
+  commentLabel: 'Comment',
+  commentReply: 'Reply',
+  commentReplyLabel: 'Reply',
+  commentPostReply: 'Post reply',
+  commentBy: 'Comment by {name:string}',
+  commentDeleted: 'This comment was deleted.',
+  commentDeletedUser: 'Deleted user',
+  commentEdited: 'edited',
+  commentDeleteConfirm: 'Delete this comment? Replies to it are kept.',
+  commentsError: "Couldn't load the comments.",
+  commentSaveError: "Couldn't save the comment.",
+  commentDeleteError: "Couldn't delete the comment.",
+  commentEmpty: 'The comment is empty.',
+  commentTooLarge: 'The comment is too long.',
 };
 
 export default en;

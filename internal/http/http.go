@@ -752,6 +752,10 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}", projectUser(a.handleProjectItemDelete()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/rank", projectUser(a.handleProjectItemRank()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/move", projectUser(a.handleProjectItemMove()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/comments", projectUser(a.handleGetItemComments()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/items/{itemId}/comments", projectUser(a.handleItemCommentCreate()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/comments/{commentId}", projectUser(a.handleItemCommentUpdate()))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}/comments/{commentId}", projectUser(a.handleItemCommentDelete()))
 		// images already uploaded stay readable when uploads are turned off
 		if a.Config.FeatureProjectImageUploads {
 			router.Handle("POST "+prefix+"/api/projects/{projectId}/images", projectUser(a.handleProjectImageUpload()))

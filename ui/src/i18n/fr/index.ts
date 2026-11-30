@@ -1226,6 +1226,20 @@ const fr: Translation = {
   workItemBoardStatusOf: 'Statut de {key:string}',
   workItemBoardTruncated: 'Les {count:number} premiers éléments sont affichés. Filtrez pour voir les autres.',
   workItemCreateIn: 'Créer un élément dans {column:string}',
+  commentLabel: 'Commentaire',
+  commentReply: 'Répondre',
+  commentReplyLabel: 'Réponse',
+  commentPostReply: 'Publier la réponse',
+  commentBy: 'Commentaire de {name:string}',
+  commentDeleted: 'Ce commentaire a été supprimé.',
+  commentDeletedUser: 'Utilisateur supprimé',
+  commentEdited: 'modifié',
+  commentDeleteConfirm: 'Supprimer ce commentaire ? Ses réponses sont conservées.',
+  commentsError: 'Impossible de charger les commentaires.',
+  commentSaveError: "Impossible d'enregistrer le commentaire.",
+  commentDeleteError: 'Impossible de supprimer le commentaire.',
+  commentEmpty: 'Le commentaire est vide.',
+  commentTooLarge: 'Le commentaire est trop long.',
 };
 
 export default fr;

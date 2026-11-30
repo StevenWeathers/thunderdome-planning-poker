@@ -1217,6 +1217,20 @@ const es: Translation = {
   workItemBoardStatusOf: 'Estado de {key:string}',
   workItemBoardTruncated: 'Se muestran los primeros {count:number} elementos. Filtra para ver otros.',
   workItemCreateIn: 'Crear elemento en {column:string}',
+  commentLabel: 'Comentario',
+  commentReply: 'Responder',
+  commentReplyLabel: 'Respuesta',
+  commentPostReply: 'Publicar respuesta',
+  commentBy: 'Comentario de {name:string}',
+  commentDeleted: 'Este comentario se ha borrado.',
+  commentDeletedUser: 'Usuario eliminado',
+  commentEdited: 'editado',
+  commentDeleteConfirm: '¿Borrar este comentario? Sus respuestas se conservan.',
+  commentsError: 'No se pudieron cargar los comentarios.',
+  commentSaveError: 'No se pudo guardar el comentario.',
+  commentDeleteError: 'No se pudo borrar el comentario.',
+  commentEmpty: 'El comentario está vacío.',
+  commentTooLarge: 'El comentario es demasiado largo.',
 };
 
 export default es;

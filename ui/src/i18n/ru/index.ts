@@ -1217,6 +1217,20 @@ const ru: Translation = {
   workItemBoardStatusOf: 'Статус {key:string}',
   workItemBoardTruncated: 'Показаны первые {count:number} элементов. Используйте фильтры, чтобы увидеть остальные.',
   workItemCreateIn: 'Создать элемент в «{column:string}»',
+  commentLabel: 'Комментарий',
+  commentReply: 'Ответить',
+  commentReplyLabel: 'Ответ',
+  commentPostReply: 'Отправить ответ',
+  commentBy: 'Комментарий от {name:string}',
+  commentDeleted: 'Этот комментарий удалён.',
+  commentDeletedUser: 'Удалённый пользователь',
+  commentEdited: 'изменено',
+  commentDeleteConfirm: 'Удалить этот комментарий? Ответы на него сохранятся.',
+  commentsError: 'Не удалось загрузить комментарии.',
+  commentSaveError: 'Не удалось сохранить комментарий.',
+  commentDeleteError: 'Не удалось удалить комментарий.',
+  commentEmpty: 'Комментарий пуст.',
+  commentTooLarge: 'Комментарий слишком длинный.',
 };
 
 export default ru;

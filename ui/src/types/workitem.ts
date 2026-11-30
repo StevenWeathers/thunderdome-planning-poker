@@ -31,6 +31,21 @@ export type ItemAssignee = {
   pictureUrl: string;
 };
 
+export type ItemComment = {
+  id: string;
+  itemId: string;
+  parentId: string | null;
+  /** null for deleted comments and users */
+  author: ItemAssignee | null;
+  /** sanitized HTML */
+  content: string;
+  isDeleted: boolean;
+  isEdited: boolean;
+  createdAt: string;
+  /** only on top level comments */
+  replies: ItemComment[];
+};
+
 export type WorkItem = {
   id: string;
   projectId: string;

@@ -4870,6 +4870,63 @@ type RootTranslation = {
 	 * @param {string} column
 	 */
 	workItemCreateIn: RequiredParams<'column'>
+	/**
+	 * C​o​m​m​e​n​t
+	 */
+	commentLabel: string
+	/**
+	 * R​e​p​l​y
+	 */
+	commentReply: string
+	/**
+	 * R​e​p​l​y
+	 */
+	commentReplyLabel: string
+	/**
+	 * P​o​s​t​ ​r​e​p​l​y
+	 */
+	commentPostReply: string
+	/**
+	 * C​o​m​m​e​n​t​ ​b​y​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	commentBy: RequiredParams<'name'>
+	/**
+	 * T​h​i​s​ ​c​o​m​m​e​n​t​ ​w​a​s​ ​d​e​l​e​t​e​d​.
+	 */
+	commentDeleted: string
+	/**
+	 * D​e​l​e​t​e​d​ ​u​s​e​r
+	 */
+	commentDeletedUser: string
+	/**
+	 * e​d​i​t​e​d
+	 */
+	commentEdited: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​c​o​m​m​e​n​t​?​ ​R​e​p​l​i​e​s​ ​t​o​ ​i​t​ ​a​r​e​ ​k​e​p​t​.
+	 */
+	commentDeleteConfirm: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​c​o​m​m​e​n​t​s​.
+	 */
+	commentsError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​t​h​e​ ​c​o​m​m​e​n​t​.
+	 */
+	commentSaveError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​d​e​l​e​t​e​ ​t​h​e​ ​c​o​m​m​e​n​t​.
+	 */
+	commentDeleteError: string
+	/**
+	 * T​h​e​ ​c​o​m​m​e​n​t​ ​i​s​ ​e​m​p​t​y​.
+	 */
+	commentEmpty: string
+	/**
+	 * T​h​e​ ​c​o​m​m​e​n​t​ ​i​s​ ​t​o​o​ ​l​o​n​g​.
+	 */
+	commentTooLarge: string
 }
 
 export type TranslationFunctions = {
@@ -9647,6 +9704,62 @@ export type TranslationFunctions = {
 	 * Create work item in {column}
 	 */
 	workItemCreateIn: (arg: { column: string }) => LocalizedString
+	/**
+	 * Comment
+	 */
+	commentLabel: () => LocalizedString
+	/**
+	 * Reply
+	 */
+	commentReply: () => LocalizedString
+	/**
+	 * Reply
+	 */
+	commentReplyLabel: () => LocalizedString
+	/**
+	 * Post reply
+	 */
+	commentPostReply: () => LocalizedString
+	/**
+	 * Comment by {name}
+	 */
+	commentBy: (arg: { name: string }) => LocalizedString
+	/**
+	 * This comment was deleted.
+	 */
+	commentDeleted: () => LocalizedString
+	/**
+	 * Deleted user
+	 */
+	commentDeletedUser: () => LocalizedString
+	/**
+	 * edited
+	 */
+	commentEdited: () => LocalizedString
+	/**
+	 * Delete this comment? Replies to it are kept.
+	 */
+	commentDeleteConfirm: () => LocalizedString
+	/**
+	 * Couldn't load the comments.
+	 */
+	commentsError: () => LocalizedString
+	/**
+	 * Couldn't save the comment.
+	 */
+	commentSaveError: () => LocalizedString
+	/**
+	 * Couldn't delete the comment.
+	 */
+	commentDeleteError: () => LocalizedString
+	/**
+	 * The comment is empty.
+	 */
+	commentEmpty: () => LocalizedString
+	/**
+	 * The comment is too long.
+	 */
+	commentTooLarge: () => LocalizedString
 }
 
 export type Formatters = {}

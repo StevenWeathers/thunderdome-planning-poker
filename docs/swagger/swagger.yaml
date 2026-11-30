@@ -405,6 +405,17 @@ definitions:
     - deadline
     - name
     type: object
+  http.itemCommentRequestBody:
+    properties:
+      content:
+        description: Content is HTML, it is sanitized and must have text or an image
+        type: string
+      parentId:
+        description: ParentID is the comment replied to, only used when creating
+        type: string
+    required:
+    - content
+    type: object
   http.itemLookupHiddenRequestBody:
     properties:
       hidden:
@@ -1779,6 +1790,34 @@ definitions:
         type: string
       pictureUrl:
         type: string
+    type: object
+  thunderdome.ItemComment:
+    properties:
+      author:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ItemAssignee'
+        description: Author is nil for deleted comments and users
+      content:
+        description: Content is sanitized HTML
+        type: string
+      createdAt:
+        type: string
+      id:
+        type: string
+      isDeleted:
+        description: IsDeleted comments are only kept while they have replies
+        type: boolean
+      isEdited:
+        type: boolean
+      itemId:
+        type: string
+      parentId:
+        type: string
+      replies:
+        description: Replies are only on top level comments
+        items:
+          $ref: '#/definitions/thunderdome.ItemComment'
+        type: array
     type: object
   thunderdome.ItemLookup:
     properties:
@@ -11941,6 +11980,196 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Project Item
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/comments:
+    get:
+      description: get a work item's comments, oldest first, each with its replies
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ItemComment'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Item Comments
+      tags:
+      - workItem
+    post:
+      description: comments on a work item, or replies to a top level comment
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the comment
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemCommentRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemComment'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Item Comment
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/comments/{commentId}:
+    delete:
+      description: deletes a comment or reply, only for its author and project admins.
+        A comment with replies is emptied.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Item Comment
+      tags:
+      - workItem
+    put:
+      description: changes a comment or reply, only its author may
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the comment
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemCommentRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemComment'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Item Comment
       tags:
       - workItem
   /projects/{projectId}/items/{itemId}/move:

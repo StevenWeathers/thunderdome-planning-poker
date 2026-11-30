@@ -1,0 +1,170 @@
+package http
+
+import (
+	"net/http"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+type itemCommentRequestBody struct {
+	// Content is HTML, it is sanitized and must have text or an image
+	Content string `json:"content" validate:"required"`
+	// ParentID is the comment replied to, only used when creating
+	ParentID string `json:"parentId" validate:"omitempty,uuid"`
+}
+
+func (s *Service) itemCommentBody(w http.ResponseWriter, r *http.Request) (itemCommentRequestBody, bool) {
+	var body itemCommentRequestBody
+	if !s.decodeBody(w, r, &body) {
+		return body, false
+	}
+	if err := validate.Struct(body); err != nil {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		return body, false
+	}
+
+	return body, true
+}
+
+// handleGetItemComments gets a work item's comments
+//
+//	@Summary		Get Item Comments
+//	@Description	get a work item's comments, oldest first, each with its replies
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			itemId		path		string	true	"the item ID"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.ItemComment}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId}/comments [get]
+func (s *Service) handleGetItemComments() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "itemId")
+		if !ok {
+			return
+		}
+
+		comments, err := s.WorkItemDataSvc.ListItemComments(r.Context(), ids[0], ids[1])
+		if err != nil {
+			s.workItemFailure(w, r, "list item comments", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, comments, nil)
+	}
+}
+
+// handleItemCommentCreate comments on a work item, or replies to a comment
+//
+//	@Summary		Create Item Comment
+//	@Description	comments on a work item, or replies to a top level comment
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string					true	"the project ID"
+//	@Param			itemId		path		string					true	"the item ID"
+//	@Param			comment		body		itemCommentRequestBody	true	"the comment"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.ItemComment}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId}/comments [post]
+func (s *Service) handleItemCommentCreate() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "itemId")
+		if !ok {
+			return
+		}
+		body, ok := s.itemCommentBody(w, r)
+		if !ok {
+			return
+		}
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+
+		comment, err := s.WorkItemDataSvc.CreateItemComment(r.Context(), ids[0], ids[1], userID, body.ParentID,
+			body.Content)
+		if err != nil {
+			s.workItemFailure(w, r, "create item comment", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, comment, nil)
+	}
+}
+
+// handleItemCommentUpdate changes a comment
+//
+//	@Summary		Update Item Comment
+//	@Description	changes a comment or reply, only its author may
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string					true	"the project ID"
+//	@Param			itemId		path		string					true	"the item ID"
+//	@Param			commentId	path		string					true	"the comment ID"
+//	@Param			comment		body		itemCommentRequestBody	true	"the comment"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.ItemComment}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId}/comments/{commentId} [put]
+func (s *Service) handleItemCommentUpdate() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "itemId", "commentId")
+		if !ok {
+			return
+		}
+		body, ok := s.itemCommentBody(w, r)
+		if !ok {
+			return
+		}
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+
+		comment, err := s.WorkItemDataSvc.UpdateItemComment(r.Context(), ids[0], ids[1], ids[2], userID, body.Content)
+		if err != nil {
+			s.workItemFailure(w, r, "update item comment", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, comment, nil)
+	}
+}
+
+// handleItemCommentDelete deletes a comment
+//
+//	@Summary		Delete Item Comment
+//	@Description	deletes a comment or reply, only for its author and project admins. A comment with replies is emptied.
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			itemId		path		string	true	"the item ID"
+//	@Param			commentId	path		string	true	"the comment ID"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId}/comments/{commentId} [delete]
+func (s *Service) handleItemCommentDelete() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "itemId", "commentId")
+		if !ok {
+			return
+		}
+		ctx := r.Context()
+		userID, _ := ctx.Value(contextKeyUserID).(string)
+		userType, _ := ctx.Value(contextKeyUserType).(string)
+		role, _ := ctx.Value(contextKeyUserProjectRole).(string)
+		isAdmin := userType == thunderdome.AdminUserType || role == thunderdome.AdminUserType
+
+		if err := s.WorkItemDataSvc.DeleteItemComment(ctx, ids[0], ids[1], ids[2], userID, isAdmin); err != nil {
+			s.workItemFailure(w, r, "delete item comment", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}

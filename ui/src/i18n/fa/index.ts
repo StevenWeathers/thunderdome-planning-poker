@@ -1211,6 +1211,20 @@ const fa: Translation = {
   workItemBoardStatusOf: 'وضعیت {key:string}',
   workItemBoardTruncated: '{count:number} مورد کاری اول نمایش داده می‌شود. برای دیدن بقیه فیلتر کنید.',
   workItemCreateIn: 'ایجاد مورد کاری در {column:string}',
+  commentLabel: 'دیدگاه',
+  commentReply: 'پاسخ',
+  commentReplyLabel: 'پاسخ',
+  commentPostReply: 'ارسال پاسخ',
+  commentBy: 'دیدگاه {name:string}',
+  commentDeleted: 'این دیدگاه حذف شده است.',
+  commentDeletedUser: 'کاربر حذف‌شده',
+  commentEdited: 'ویرایش‌شده',
+  commentDeleteConfirm: 'این دیدگاه حذف شود؟ پاسخ‌های آن حفظ می‌شوند.',
+  commentsError: 'دیدگاه‌ها بارگیری نشدند.',
+  commentSaveError: 'دیدگاه ذخیره نشد.',
+  commentDeleteError: 'دیدگاه حذف نشد.',
+  commentEmpty: 'دیدگاه خالی است.',
+  commentTooLarge: 'دیدگاه بیش از حد طولانی است.',
 };
 
 export default fa;

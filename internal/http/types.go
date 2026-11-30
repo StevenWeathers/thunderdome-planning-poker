@@ -733,6 +733,11 @@ type WorkItemDataSvc interface {
 
 	CreateImage(ctx context.Context, projectID string, userID string, image thunderdome.ProjectImage) (string, error)
 	GetImage(ctx context.Context, projectID string, imageID string) (*thunderdome.ProjectImage, error)
+
+	ListItemComments(ctx context.Context, projectID string, itemID string) ([]*thunderdome.ItemComment, error)
+	CreateItemComment(ctx context.Context, projectID string, itemID string, userID string, parentID string, content string) (*thunderdome.ItemComment, error)
+	UpdateItemComment(ctx context.Context, projectID string, itemID string, commentID string, userID string, content string) (*thunderdome.ItemComment, error)
+	DeleteItemComment(ctx context.Context, projectID string, itemID string, commentID string, userID string, isAdmin bool) error
 }
 
 // ProjectDataSvc represents the interface for project data operations

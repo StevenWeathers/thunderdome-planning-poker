@@ -1,0 +1,223 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import UserAvatar from '../user/UserAvatar.svelte';
+  import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
+  import RichText from './RichText.svelte';
+  import CommentEditor from './CommentEditor.svelte';
+  import { projectImageUploader } from './uploadImage';
+  import { apiErrorCode } from './itemLookups';
+  import { formatAge } from '../../dateUtils';
+  import { user } from '../../stores';
+  import LL, { locale } from '../../i18n/i18n-svelte';
+
+  import type { ApiClient } from '../../types/apiclient';
+  import type { NotificationService } from '../../types/notifications';
+  import type { ItemComment } from '../../types/workitem';
+
+  interface Props {
+    xfetch: ApiClient;
+    notifications: NotificationService;
+    projectPrefix: string;
+    itemId: string;
+    /** project admins may delete anyone's comment */
+    isAdmin?: boolean;
+  }
+
+  let { xfetch, notifications, projectPrefix, itemId, isAdmin = false }: Props = $props();
+
+  const commentsPrefix = $derived(`${projectPrefix}/items/${itemId}/comments`);
+  const uploadImage = $derived(projectImageUploader(xfetch, notifications, projectPrefix));
+
+  let comments = $state<ItemComment[]>([]);
+  let loaded = $state(false);
+  // each editor opens and closes on its own, so that opening one doesn't throw away what is typed in another
+  let composing = $state(false);
+  let replying = $state<Record<string, boolean>>({});
+  let editing = $state<Record<string, boolean>>({});
+  let removeId = $state<string | null>(null);
+
+  const count = $derived(
+    comments.reduce((total, comment) => total + (comment.isDeleted ? 0 : 1) + comment.replies.length, 0),
+  );
+  const nameOf = (comment: ItemComment) => comment.author?.name ?? $LL.commentDeletedUser();
+
+  function getComments() {
+    return xfetch(commentsPrefix)
+      .then(res => res.json())
+      .then(result => {
+        comments = result.data;
+        loaded = true;
+      })
+      .catch(() => {
+        notifications.danger($LL.commentsError());
+      });
+  }
+
+  function save(url: string, method: string, body: Record<string, string>, done: () => void) {
+    return xfetch(url, { method, body })
+      .then(() => {
+        done();
+        return getComments();
+      })
+      .catch(async error => {
+        const code = await apiErrorCode(error);
+        if (code === 'COMMENT_EMPTY') {
+          notifications.danger($LL.commentEmpty());
+        } else if (code === 'REQUEST_TOO_LARGE') {
+          notifications.danger($LL.commentTooLarge());
+        } else {
+          notifications.danger($LL.commentSaveError());
+        }
+        throw error;
+      })
+      .catch(() => {});
+  }
+
+  function handleDelete() {
+    const id = removeId;
+    removeId = null;
+
+    xfetch(`${commentsPrefix}/${id}`, { method: 'DELETE' })
+      .then(getComments)
+      .catch(() => {
+        notifications.danger($LL.commentDeleteError());
+      });
+  }
+
+  onMount(getComments);
+
+  const actionClass =
+    'text-sm font-semibold text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200';
+</script>
+
+{#snippet entry(comment: ItemComment, reply: boolean)}
+  <article
+    aria-label={comment.isDeleted ? $LL.commentDeleted() : $LL.commentBy({ name: nameOf(comment) })}
+    data-testid="comment"
+  >
+    {#if comment.isDeleted}
+      <p class="italic text-gray-500 dark:text-gray-400">{$LL.commentDeleted()}</p>
+    {:else}
+      <header class="flex flex-wrap items-center gap-2 text-sm">
+        {#if comment.author}
+          <UserAvatar
+            warriorId={comment.author.id}
+            avatar={comment.author.avatar}
+            gravatarHash={comment.author.gravatarHash}
+            pictureUrl={comment.author.pictureUrl}
+            userName={comment.author.name}
+            width={28}
+            class="h-7 w-7 rounded-full"
+          />
+        {/if}
+        <span class="font-semibold">{nameOf(comment)}</span>
+        <time class="text-gray-500 dark:text-gray-400" datetime={comment.createdAt}>
+          {formatAge(comment.createdAt, $locale)}
+        </time>
+        {#if comment.isEdited}
+          <span class="text-gray-500 dark:text-gray-400">({$LL.commentEdited()})</span>
+        {/if}
+      </header>
+    {/if}
+
+    {#if editing[comment.id]}
+      <div class="mt-2">
+        <CommentEditor
+          content={comment.content}
+          label={$LL.commentLabel()}
+          submitLabel={$LL.updateComment()}
+          onSubmit={content =>
+            save(`${commentsPrefix}/${comment.id}`, 'PUT', { content }, () => delete editing[comment.id])}
+          onCancel={() => delete editing[comment.id]}
+          {uploadImage}
+        />
+      </div>
+    {:else if !comment.isDeleted}
+      <RichText html={comment.content} testid="comment-content" />
+      <div class="flex gap-4">
+        {#if !reply}
+          <button type="button" class={actionClass} onclick={() => (replying[comment.id] = true)}>
+            {$LL.commentReply()}
+          </button>
+        {/if}
+        {#if comment.author?.id === $user.id}
+          <button type="button" class={actionClass} onclick={() => (editing[comment.id] = true)}>
+            {$LL.edit()}
+          </button>
+        {/if}
+        {#if comment.author?.id === $user.id || isAdmin}
+          <button type="button" class={actionClass} onclick={() => (removeId = comment.id)}>
+            {$LL.delete()}
+          </button>
+        {/if}
+      </div>
+    {/if}
+  </article>
+{/snippet}
+
+<section class="mt-8" aria-labelledby="item-comments" data-testid="item-comments">
+  <h2 id="item-comments" class="mb-3 text-2xl font-semibold font-rajdhani uppercase dark:text-white">
+    {$LL.comments()}
+    {#if loaded}<span class="text-gray-500 dark:text-gray-400">{count}</span>{/if}
+  </h2>
+
+  <ul class="space-y-4">
+    {#each comments as comment (comment.id)}
+      <li class="rounded-lg bg-white p-4 shadow dark:bg-gray-800">
+        {@render entry(comment, false)}
+
+        {#if comment.replies.length || replying[comment.id]}
+          <ul class="mt-3 space-y-3 border-s-2 border-gray-200 ps-4 dark:border-gray-600">
+            {#each comment.replies as reply (reply.id)}
+              <li>{@render entry(reply, true)}</li>
+            {/each}
+            {#if replying[comment.id]}
+              <li>
+                <CommentEditor
+                  label={$LL.commentReplyLabel()}
+                  submitLabel={$LL.commentPostReply()}
+                  onSubmit={content =>
+                    save(commentsPrefix, 'POST', { content, parentId: comment.id }, () => delete replying[comment.id])}
+                  onCancel={() => delete replying[comment.id]}
+                  {uploadImage}
+                />
+              </li>
+            {/if}
+          </ul>
+        {/if}
+      </li>
+    {/each}
+  </ul>
+
+  {#if loaded}
+    <div class="mt-4">
+      {#if composing}
+        <CommentEditor
+          label={$LL.commentLabel()}
+          submitLabel={$LL.postComment()}
+          onSubmit={content => save(commentsPrefix, 'POST', { content }, () => (composing = false))}
+          onCancel={() => (composing = false)}
+          {uploadImage}
+        />
+      {:else}
+        <button
+          type="button"
+          class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-start text-gray-500 hover:border-gray-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400"
+          data-testid="comment-add"
+          onclick={() => (composing = true)}
+        >
+          {$LL.writeCommentPlaceholder()}
+        </button>
+      {/if}
+    </div>
+  {/if}
+
+  {#if removeId}
+    <DeleteConfirmation
+      toggleDelete={() => (removeId = null)}
+      {handleDelete}
+      confirmText={$LL.commentDeleteConfirm()}
+      confirmBtnText={$LL.delete()}
+    />
+  {/if}
+</section>
