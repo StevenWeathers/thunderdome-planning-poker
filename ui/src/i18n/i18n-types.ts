@@ -5342,7 +5342,7 @@ type RootTranslation = {
 	 */
 	releaseShipPrompt: RequiredParams<'name'>
 	/**
-	 * {​c​o​u​n​t​}​ ​i​t​e​m​s​ ​a​r​e​n​'​t​ ​d​o​n​e​.​ ​W​h​a​t​ ​s​h​o​u​l​d​ ​h​a​p​p​e​n​ ​t​o​ ​t​h​e​m​?
+	 * {​c​o​u​n​t​}​ ​{​{​i​t​e​m​ ​i​s​n​'​t​|​i​t​e​m​s​ ​a​r​e​n​'​t​}​}​ ​d​o​n​e​.​ ​W​h​a​t​ ​s​h​o​u​l​d​ ​h​a​p​p​e​n​ ​t​o​ ​{​{​i​t​|​t​h​e​m​}​}​?
 	 * @param {number} count
 	 */
 	releaseUnfinished: RequiredParams<'count'>
@@ -5514,7 +5514,7 @@ type RootTranslation = {
 	 */
 	sprintCompletePrompt: RequiredParams<'name'>
 	/**
-	 * {​c​o​u​n​t​}​ ​i​t​e​m​s​ ​a​r​e​n​'​t​ ​d​o​n​e​.​ ​W​h​e​r​e​ ​s​h​o​u​l​d​ ​t​h​e​y​ ​g​o​?
+	 * {​c​o​u​n​t​}​ ​{​{​i​t​e​m​ ​i​s​n​'​t​|​i​t​e​m​s​ ​a​r​e​n​'​t​}​}​ ​d​o​n​e​.​ ​W​h​e​r​e​ ​s​h​o​u​l​d​ ​{​{​i​t​|​t​h​e​y​}​}​ ​g​o​?
 	 * @param {number} count
 	 */
 	sprintUnfinished: RequiredParams<'count'>
@@ -10994,7 +10994,7 @@ export type TranslationFunctions = {
 	 */
 	releaseShipPrompt: (arg: { name: string }) => LocalizedString
 	/**
-	 * {count} items aren't done. What should happen to them?
+	 * {count} {{item isn't|items aren't}} done. What should happen to {{it|them}}?
 	 */
 	releaseUnfinished: (arg: { count: number }) => LocalizedString
 	/**
@@ -11158,7 +11158,7 @@ export type TranslationFunctions = {
 	 */
 	sprintCompletePrompt: (arg: { name: string }) => LocalizedString
 	/**
-	 * {count} items aren't done. Where should they go?
+	 * {count} {{item isn't|items aren't}} done. Where should {{it|they}} go?
 	 */
 	sprintUnfinished: (arg: { count: number }) => LocalizedString
 	/**

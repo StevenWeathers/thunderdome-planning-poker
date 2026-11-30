@@ -1332,7 +1332,7 @@ const it: Translation = {
   releaseShip: 'Rilascia',
   releaseReopen: 'Riapri',
   releaseShipPrompt: 'Segnare {name:string} come rilasciato?',
-  releaseUnfinished: '{count:number} elementi non sono completati. Cosa farne?',
+  releaseUnfinished: '{count:number} {{elemento non è completato|elementi non sono completati}}. Cosa farne?',
   releaseUnfinishedMove: 'Spostali in',
   releaseUnfinishedRemove: 'Toglili dal rilascio',
   releaseUnfinishedKeep: 'Lasciali nel rilascio',
@@ -1373,7 +1373,8 @@ const it: Translation = {
   sprintMoveItem: 'Sposta {key:string} in',
   sprintStartPrompt: 'Avviare {name:string}?',
   sprintCompletePrompt: 'Completare {name:string}?',
-  sprintUnfinished: '{count:number} elementi non sono completati. Dove spostarli?',
+  sprintUnfinished:
+    '{count:number} {{elemento non è completato|elementi non sono completati}}. Dove {{spostarlo|spostarli}}?',
   sprintUnfinishedBacklog: 'Torna al backlog',
   sprintDeleteConfirm: 'Eliminare questo sprint e la sua registrazione? I suoi elementi vanno nel backlog.',
   sprintFilter: 'Filtra per sprint',

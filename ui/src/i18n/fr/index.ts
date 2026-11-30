@@ -1337,7 +1337,7 @@ const fr: Translation = {
   releaseShip: 'Publier',
   releaseReopen: 'Rouvrir',
   releaseShipPrompt: 'Marquer {name:string} comme publiée ?',
-  releaseUnfinished: "{count:number} éléments ne sont pas terminés. Qu'en faire ?",
+  releaseUnfinished: "{count:number} {{élément n'est pas terminé|éléments ne sont pas terminés}}. Qu'en faire ?",
   releaseUnfinishedMove: 'Les déplacer vers',
   releaseUnfinishedRemove: 'Les retirer de la version',
   releaseUnfinishedKeep: 'Les laisser dans la version',
@@ -1378,7 +1378,8 @@ const fr: Translation = {
   sprintMoveItem: 'Déplacer {key:string} vers',
   sprintStartPrompt: 'Démarrer {name:string} ?',
   sprintCompletePrompt: 'Terminer {name:string} ?',
-  sprintUnfinished: '{count:number} éléments ne sont pas terminés. Où les placer ?',
+  sprintUnfinished:
+    "{count:number} {{élément n'est pas terminé|éléments ne sont pas terminés}}. Où {{le|les}} placer ?",
   sprintUnfinishedBacklog: 'Retour au backlog',
   sprintDeleteConfirm: 'Supprimer ce sprint et son relevé ? Ses éléments retournent au backlog.',
   sprintFilter: 'Filtrer par sprint',
