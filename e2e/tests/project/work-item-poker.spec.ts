@@ -65,8 +65,13 @@ test.describe("Project work items in Poker Planning", { tag: ["@project", "@poke
 
     // each story links back to its work item
     const link = await page.locator("a[href*='/items/']").first().getAttribute("href");
+    const itemPath = new RegExp(`/projects/${projectId}/items/[0-9a-f-]{36}$`).exec(
+      link ?? "",
+    )?.[0];
+    expect(itemPath, `story link ${link}`).toBeTruthy();
     const gamePage = page.url();
-    await page.goto(link!);
+    // the host in front is the server's configured domain, which needn't be where the tests reach it
+    await page.goto(itemPath!);
     await expect(page.getByTestId("item-title")).toContainText("Checkout");
     await page.goto(gamePage);
 
