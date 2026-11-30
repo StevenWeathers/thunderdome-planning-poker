@@ -223,6 +223,9 @@ This can be a list of Stories, Bugs, Tasks, etc. and serves as a queue for team 
 
 Premium feature.
 
+Search with JQL, then import stories one at a time or with **Import All**. Results are listed 100 at a time. Use
+**Load more stories** for the next page; **Import All** imports only the stories listed so far.
+
 #### Import stories from Jira XML
 
 Upload.

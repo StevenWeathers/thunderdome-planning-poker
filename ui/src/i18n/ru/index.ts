@@ -275,6 +275,7 @@ const ru: Translation = {
   importJiraXML: 'Import stories from Jira XML',
   importJiraXMLBadFileTypeError: 'Error bad file type',
   importJiraXMLReadFileError: 'Error reading file',
+  jiraLoadMore: 'Загрузить ещё истории',
   incorrectPassCode: 'Incorrect passcode',
   inviteLinkCopyFailure: "Couldn't copy invite link to clipboard",
   inviteLinkCopySuccess: 'Invite Link copied to clipboard',

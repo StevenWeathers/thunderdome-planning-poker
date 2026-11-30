@@ -277,6 +277,7 @@ const fr: Translation = {
   importJiraXML: "Importer des stories à partir d'un XML Jira",
   importJiraXMLBadFileTypeError: 'Erreur de type de fichier incorrect',
   importJiraXMLReadFileError: 'Erreur de lecture du fichier',
+  jiraLoadMore: 'Charger plus de stories',
   incorrectPassCode: "Code d'accès incorrect",
   inviteLinkCopyFailure: "Impossible de copier le lien d'invitation dans le presse-papiers",
   inviteLinkCopySuccess: "Lien d'invitation copié dans le presse-papiers",

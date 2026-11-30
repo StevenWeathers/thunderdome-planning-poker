@@ -276,6 +276,7 @@ const en: BaseTranslation = {
   importJiraXML: 'Import stories from Jira XML',
   importJiraXMLBadFileTypeError: 'Error bad file type',
   importJiraXMLReadFileError: 'Error reading file',
+  jiraLoadMore: 'Load more stories',
   incorrectPassCode: 'Incorrect passcode',
   inviteLinkCopyFailure: "Couldn't copy invite link to clipboard",
   inviteLinkCopySuccess: 'Invite Link copied to clipboard',
