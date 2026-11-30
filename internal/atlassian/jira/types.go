@@ -20,6 +20,7 @@ type Client struct {
 
 // IssuesSearchResult is the result of a search for issues
 type IssuesSearchResult struct {
-	Total  int                   `json:"total"`
-	Issues []*models.IssueScheme `json:"issues"`
+	Total         int                   `json:"total"`
+	Issues        []*models.IssueScheme `json:"issues"`
+	NextPageToken string                `json:"nextPageToken,omitempty"`
 }

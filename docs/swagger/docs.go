@@ -29490,7 +29490,12 @@ const docTemplate = `{
                 "maxResults": {
                     "type": "integer"
                 },
+                "nextPageToken": {
+                    "description": "NextPageToken pages Jira Cloud results, which ignore StartAt",
+                    "type": "string"
+                },
                 "startAt": {
+                    "description": "StartAt pages Jira Data Center results",
                     "type": "integer"
                 }
             }

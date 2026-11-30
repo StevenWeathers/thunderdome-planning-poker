@@ -276,6 +276,7 @@ const fa: Translation = {
   importJiraXML: 'وارد کردن داستان‌ها از Jira XML',
   importJiraXMLBadFileTypeError: 'خطا در نوع فایل نامناسب',
   importJiraXMLReadFileError: 'خطا در خواندن فایل',
+  jiraLoadMore: 'بارگذاری داستان‌های بیشتر',
   incorrectPassCode: 'کد عبور نادرست',
   inviteLinkCopyFailure: 'کپی لینک دعوت در کلیپ‌بورد ناموفق بود',
   inviteLinkCopySuccess: 'لینک دعوت در کلیپ‌بورد کپی شد',

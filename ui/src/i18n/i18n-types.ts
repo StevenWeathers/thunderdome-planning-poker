@@ -1118,6 +1118,10 @@ type RootTranslation = {
 	 */
 	importJiraXMLReadFileError: string
 	/**
+	 * L​o​a​d​ ​m​o​r​e​ ​s​t​o​r​i​e​s
+	 */
+	jiraLoadMore: string
+	/**
 	 * I​n​c​o​r​r​e​c​t​ ​p​a​s​s​c​o​d​e
 	 */
 	incorrectPassCode: string
@@ -7057,6 +7061,10 @@ export type TranslationFunctions = {
 	 * Error reading file
 	 */
 	importJiraXMLReadFileError: () => LocalizedString
+	/**
+	 * Load more stories
+	 */
+	jiraLoadMore: () => LocalizedString
 	/**
 	 * Incorrect passcode
 	 */

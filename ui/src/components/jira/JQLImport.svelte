@@ -55,6 +55,15 @@
   let jqlError: string = $state('');
   let importedStoryKeys = $state([]);
   let searchCompleted: boolean = $state(false);
+  let hasMore: boolean = $state(false);
+  let loadingMore: boolean = $state(false);
+  // later pages must use the query that was searched, not what has since been typed
+  let searchedJQL = '';
+  let nextPageToken = '';
+  // an answer for an earlier search or instance must not be shown
+  let request = 0;
+
+  const pageSize = 100;
 
   function getJiraInstances() {
     xfetch(`/api/users/${$user.id}/jira-instances`)
@@ -89,6 +98,17 @@
       });
   }
 
+  function resetResults() {
+    request++;
+    jiraStories = [];
+    importedStoryKeys = [];
+    jqlError = '';
+    searchCompleted = false;
+    hasMore = false;
+    loadingMore = false;
+    nextPageToken = '';
+  }
+
   function handleJQLSearch(event: Event) {
     event.preventDefault();
 
@@ -97,26 +117,54 @@
       return;
     }
 
-    jiraStories = [];
-    importedStoryKeys = [];
-    searchCompleted = false;
+    resetResults();
+    searchedJQL = searchJQL;
+    getStories();
+  }
+
+  function loadMore() {
+    loadingMore = true;
+    jqlError = '';
+    getStories();
+  }
+
+  function getStories() {
+    const current = ++request;
 
     xfetch(`/api/users/${$user.id}/jira-instances/${jiraInstances[selectedJiraInstance].id}/jql-story-search`, {
       body: {
-        jql: searchJQL,
-        startAt: 0,
-        maxResults: 100,
+        jql: searchedJQL,
+        // Jira Data Center pages by offset, Jira Cloud by token
+        startAt: jiraStories.length,
+        maxResults: pageSize,
+        nextPageToken,
       },
     })
       .then(res => res.json())
       .then(function (result) {
+        if (current !== request) {
+          return;
+        }
+        const page = result.data.issues ?? [];
+        const loadedKeys = new Set(jiraStories.map(story => story.key));
+        jiraStories = [...jiraStories, ...page.filter(story => !loadedKeys.has(story.key))];
+        nextPageToken = result.data.nextPageToken ?? '';
+        // Jira Cloud sends a token while there are more pages, Jira Data Center sends the total
+        hasMore = nextPageToken !== '' || (page.length > 0 && jiraStories.length < result.data.total);
         jqlError = '';
-        jiraStories = result.data.issues;
         searchCompleted = true;
+        loadingMore = false;
       })
       .catch(function (error) {
+        if (current !== request) {
+          return;
+        }
         if (Array.isArray(error)) {
           error[1].json().then(function (result) {
+            if (current !== request) {
+              return;
+            }
+            loadingMore = false;
             if (result.error === 'REQUIRES_SUBSCRIBED_USER') {
               user.update({
                 id: $user.id,
@@ -139,6 +187,7 @@
         } else {
           notifications.danger('Unknown Jira JQL search error');
           searchCompleted = true;
+          loadingMore = false;
         }
       });
   }
@@ -207,6 +256,7 @@
         id="jirainstance"
         bind:value={selectedJiraInstance}
         onchange={() => {
+          resetResults();
           dispatch('instance_selected');
         }}
       >
@@ -237,15 +287,10 @@
       </form>
 
       <div class="stories-wrapper">
-        {#if jqlError !== ''}
-          <div class="error-message">
-            {jqlError}
-          </div>
-        {/if}
         {#if searchCompleted && jiraStories.length === 0 && jqlError === ''}
           <p class="no-stories-message">No stories found for this JQL query.</p>
         {/if}
-        {#if jiraStories.length > 0 && importedStoryKeys.length === jiraStories.length}
+        {#if jiraStories.length > 0 && importedStoryKeys.length === jiraStories.length && !hasMore}
           <p class="all-imported-message">All stories have been imported!</p>
         {/if}
         {#if jiraStories.length > 0 && importedStoryKeys.length < jiraStories.length}
@@ -270,6 +315,19 @@
             </div>
           </div>
         {/each}
+        <!-- below the results so that a failure to load more is seen -->
+        {#if jqlError !== ''}
+          <div class="error-message" role="alert">
+            {jqlError}
+          </div>
+        {/if}
+        {#if hasMore}
+          <div class="load-more">
+            <SolidButton onClick={loadMore} disabled={loadingMore} testid="jira-load-more">
+              {$LL.jiraLoadMore()}
+            </SolidButton>
+          </div>
+        {/if}
       </div>
     {/if}
   {/if}
@@ -390,6 +448,10 @@
 
   :root.dark .all-imported-message {
     @apply text-green-200 bg-green-900;
+  }
+
+  .load-more {
+    @apply flex justify-center w-full mt-2;
   }
 
   .story-item {

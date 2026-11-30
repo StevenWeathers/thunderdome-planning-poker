@@ -225,9 +225,12 @@ func (s *Service) handleJiraInstanceDelete() http.HandlerFunc {
 }
 
 type jiraStoryJQLSearchRequestBody struct {
-	JQL        string `json:"jql" validate:"required"`
-	StartAt    int    `json:"startAt"`
-	MaxResults int    `json:"maxResults"`
+	JQL string `json:"jql" validate:"required"`
+	// StartAt pages Jira Data Center results
+	StartAt    int `json:"startAt"`
+	MaxResults int `json:"maxResults"`
+	// NextPageToken pages Jira Cloud results, which ignore StartAt
+	NextPageToken string `json:"nextPageToken"`
 }
 
 // handleJiraStoryJQLSearch queries Jira API for Stories by JQL
@@ -299,21 +302,31 @@ func (s *Service) handleJiraStoryJQLSearch() http.HandlerFunc {
 		if instance.JiraDataCenter {
 
 			jiraDataCenterClient, err := CreateNewJiraDataCenterInstance(instance)
-			s.logJiraSearchError(err, errorTitle, w, r, ctx, userID, instanceID, fields, req)
+			if err != nil {
+				s.logJiraSearchError(err, errorTitle, w, r, ctx, userID, instanceID, fields, req)
+				return
+			}
 
 			stories, err := jiraDataCenterClient.StoriesJQLSearch(ctx, req.JQL, fields, req.StartAt, req.MaxResults)
-
-			s.logErrorWithJSONResponse(err, errorTitle, w, ctx, userID, instanceID, fields, req)
+			if err != nil {
+				s.logErrorWithJSONResponse(err, errorTitle, w, ctx, userID, instanceID, fields, req)
+				return
+			}
 			s.Success(w, r, http.StatusOK, stories, nil)
 
 		} else {
 
 			jiraClient, err := CreateNewJiraInstance(instance)
-			s.logJiraSearchError(err, errorTitle, w, r, ctx, userID, instanceID, fields, req)
+			if err != nil {
+				s.logJiraSearchError(err, errorTitle, w, r, ctx, userID, instanceID, fields, req)
+				return
+			}
 
-			stories, err := jiraClient.StoriesJQLSearch(ctx, req.JQL, fields, req.StartAt, req.MaxResults)
-
-			s.logErrorWithJSONResponse(err, errorTitle, w, ctx, userID, instanceID, fields, req)
+			stories, err := jiraClient.StoriesJQLSearch(ctx, req.JQL, fields, req.MaxResults, req.NextPageToken)
+			if err != nil {
+				s.logErrorWithJSONResponse(err, errorTitle, w, ctx, userID, instanceID, fields, req)
+				return
+			}
 			s.Success(w, r, http.StatusOK, stories, nil)
 		}
 

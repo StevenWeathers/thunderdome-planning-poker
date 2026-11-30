@@ -276,6 +276,7 @@ const de: Translation = {
   importJiraXML: 'Stories aus Jira XML importieren',
   importJiraXMLBadFileTypeError: 'Fehler: falscher Dateityp',
   importJiraXMLReadFileError: 'Fehler beim Lesen der Datei',
+  jiraLoadMore: 'Weitere Storys laden',
   incorrectPassCode: 'Falscher Passcode',
   inviteLinkCopyFailure: 'Einladungslink konnte nicht in die Zwischenablage kopiert werden',
   inviteLinkCopySuccess: 'Einladungslink in die Zwischenablage kopiert',

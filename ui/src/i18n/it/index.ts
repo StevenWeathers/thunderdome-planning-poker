@@ -277,6 +277,7 @@ const it: Translation = {
   importJiraXML: 'Importa storie da Jira XML',
   importJiraXMLBadFileTypeError: 'Errore Tipo di file cattivo',
   importJiraXMLReadFileError: 'Errore di lettura del file ',
+  jiraLoadMore: 'Carica altre storie',
   incorrectPassCode: 'Codice di accesso errato',
   inviteLinkCopyFailure: 'Impossibile copiare il link di invito negli appunti',
   inviteLinkCopySuccess: 'Link di invito copiato negli appunti',

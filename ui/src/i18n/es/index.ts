@@ -276,6 +276,7 @@ const es: Translation = {
   importJiraXML: 'Importar historias desde Jira XML',
   importJiraXMLBadFileTypeError: 'Error tipo de archivo incorrecto',
   importJiraXMLReadFileError: 'Error al leer el archivo',
+  jiraLoadMore: 'Cargar más historias',
   incorrectPassCode: 'Código de acceso incorrecto',
   inviteLinkCopyFailure: 'No se ha podido copiar el enlace de invitación al portapapeles',
   inviteLinkCopySuccess: 'Enlace de invitación copiado en el portapapeles',
