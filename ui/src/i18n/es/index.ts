@@ -547,6 +547,10 @@ const es: Translation = {
   addPlan: 'Agregar Historia',
   battleNamePlaceholder: 'Ingresa un nombre de juego',
   autoFinishVotingLabel: 'Finalizar Votación Automáticamente cuando todos los Jugadores hayan votado',
+  voteTimeLimitLabel: 'Límite de tiempo de votación por historia en segundos (0 sin límite)',
+  voteTimeAutoEndLabel: 'Finalizar la votación al agotarse el tiempo',
+  voteTimerAddSeconds: '+{seconds:number} s',
+  voteTimerAddSecondsLabel: 'Añadir {seconds:number} segundos',
   averageRoundingOptions: {
     ceil: 'Redondear hacia arriba',
     floor: 'Redondear hacia abajo',

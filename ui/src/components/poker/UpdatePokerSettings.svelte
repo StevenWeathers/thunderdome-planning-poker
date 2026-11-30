@@ -5,6 +5,7 @@
   import SelectInput from '../forms/SelectInput.svelte';
   import LL from '../../i18n/i18n-svelte';
   import Checkbox from '../forms/Checkbox.svelte';
+  import VoteTimerFields from './VoteTimerFields.svelte';
   import { Crown, Lock } from '@lucide/svelte';
   import TextInput from '../forms/TextInput.svelte';
   import GenerateCodeButton from '../forms/GenerateCodeButton.svelte';
@@ -38,6 +39,8 @@
     pokerSettings = $bindable({
       id: '',
       autoFinishVoting: true,
+      voteTimeLimitSec: 0,
+      voteTimeAutoEnd: false,
       pointAverageRounding: 'ceil',
       hideVoterIdentity: false,
       estimationScaleId: null,
@@ -129,6 +132,10 @@
         label={$LL.autoFinishVotingLabel()}
       />
     </div>
+
+    {#if pokerSettings.votingMode !== 'async'}
+      <VoteTimerFields bind:limitSec={pokerSettings.voteTimeLimitSec} bind:autoEnd={pokerSettings.voteTimeAutoEnd} />
+    {/if}
 
     <div>
       <Checkbox

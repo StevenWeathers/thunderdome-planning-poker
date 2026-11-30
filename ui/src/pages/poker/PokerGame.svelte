@@ -100,6 +100,9 @@
   // async votes sent but not yet confirmed, so a vote the server rejects is never shown as cast
   let pendingVotes: OwnVotes = {};
 
+  // the default toast is too brief to read while busy voting
+  const timerToastMs = Math.max(AppConfig.ToastTimeout || 0, 5000);
+
   const updatePlans = (plans: Array<PokerStory>, confirmPending = false) => {
     pokerGame.plans = plans;
     ownVotes = syncOwnVotes(plans, $user.id, ownVotes, confirmPending ? pendingVotes : {});
@@ -236,6 +239,14 @@
 
         updatePlans(JSON.parse(parsedEvent.value));
         break;
+      case 'vote_time_extended': {
+        updatePlans(JSON.parse(parsedEvent.value));
+        const extended = pokerGame.plans.find(p => p.id === pokerGame.activePlanId);
+        if (extended) {
+          currentStory = extended;
+        }
+        break;
+      }
       case 'voting_ended':
         pendingVotes = {};
         updatePlans(JSON.parse(parsedEvent.value));
@@ -294,6 +305,8 @@
         pokerGame.name = revisedBattle.battleName;
         points = revisedBattle.pointValuesAllowed;
         pokerGame.autoFinishVoting = revisedBattle.autoFinishVoting;
+        pokerGame.voteTimeLimitSec = revisedBattle.voteTimeLimitSec;
+        pokerGame.voteTimeAutoEnd = revisedBattle.voteTimeAutoEnd;
         pokerGame.pointAverageRounding = revisedBattle.pointAverageRounding;
         pokerGame.joinCode = revisedBattle.joinCode;
         pokerGame.hideVoterIdentity = revisedBattle.hideVoterIdentity;
@@ -483,6 +496,26 @@
 
   let isFacilitator = $derived(pokerGame.leaders.includes($user.id));
 
+  function voteTimeAlmostUp() {
+    if ($user.notificationsEnabled) {
+      notifications.warning($LL.phaseTimerAlmostUp(), timerToastMs);
+    }
+  }
+
+  function voteTimeRanOut() {
+    if ($user.notificationsEnabled) {
+      notifications.warning($LL.phaseTimerUp(), timerToastMs);
+    }
+
+    if (isFacilitator && pokerGame.voteTimeAutoEnd) {
+      sendSocketEvent('vote_time_ran_out', currentStory.id);
+    }
+  }
+
+  function extendVoteTime(seconds: number) {
+    sendSocketEvent('extend_vote_time', JSON.stringify({ planId: currentStory.id, seconds }));
+  }
+
   function concedeGame() {
     sendSocketEvent('concede_battle', '');
   }
@@ -586,7 +619,16 @@
 
     <div class="w-full md:w-1/3 text-center md:text-right">
       {#if !isAsync}
-        <VoteTimer currentStoryId={currentStory.id} votingLocked={pokerGame.votingLocked} {voteStartTime} />
+        <VoteTimer
+          currentStoryId={currentStory.id}
+          votingLocked={pokerGame.votingLocked}
+          {voteStartTime}
+          timeLimitSec={gameOver ? 0 : pokerGame.voteTimeLimitSec}
+          extensionSec={currentStory.voteTimeExtensionSec}
+          onWarning={voteTimeAlmostUp}
+          onEnded={voteTimeRanOut}
+          onExtend={isFacilitator ? extendVoteTime : undefined}
+        />
       {/if}
     </div>
   </div>
@@ -755,6 +797,9 @@
       {points}
       votingLocked={pokerGame.votingLocked}
       autoFinishVoting={pokerGame.autoFinishVoting}
+      voteTimeLimitSec={pokerGame.voteTimeLimitSec}
+      voteTimeAutoEnd={pokerGame.voteTimeAutoEnd}
+      {isAsync}
       pointAverageRounding={pokerGame.pointAverageRounding}
       hideVoterIdentity={pokerGame.hideVoterIdentity}
       handleBattleEdit={handleGameEdit}

@@ -21,7 +21,7 @@ func (s *gameCreateStub) GetEstimationScale(context.Context, string) (*thunderdo
 }
 
 func (s *gameCreateStub) CreateGame(context.Context, string, string, string, []string, []*thunderdome.Story, bool,
-	string, string, string, bool, string,
+	string, string, string, bool, string, thunderdome.PokerVoteTimer,
 ) (*thunderdome.Poker, error) {
 	s.created = true
 	return &thunderdome.Poker{ID: testEntityID}, nil

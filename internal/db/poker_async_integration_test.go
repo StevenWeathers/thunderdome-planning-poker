@@ -30,7 +30,7 @@ func TestPokerAsyncVoting(t *testing.T) {
 		t.Helper()
 		game, err := games.CreateGame(ctx, facilitatorID, "integration", scaleID, []string{"1", "2"},
 			[]*thunderdome.Story{{Name: "first"}, {Name: "second"}}, true, "ceil", "", "", false,
-			thunderdome.PokerVotingModeAsync)
+			thunderdome.PokerVotingModeAsync, thunderdome.PokerVoteTimer{})
 		require.NoError(t, err)
 
 		return game.ID, game.Stories[0].ID, game.Stories[1].ID
@@ -77,7 +77,7 @@ func TestPokerAsyncVoting(t *testing.T) {
 
 	t.Run("a game is sync unless async is asked for", func(t *testing.T) {
 		created, err := games.CreateGame(ctx, facilitatorID, "integration", scaleID, []string{"1"},
-			[]*thunderdome.Story{{Name: "story"}}, false, "ceil", "", "", false, "")
+			[]*thunderdome.Story{{Name: "story"}}, false, "ceil", "", "", false, "", thunderdome.PokerVoteTimer{})
 		require.NoError(t, err)
 
 		game := load(t, created.ID, facilitatorID)
@@ -239,7 +239,7 @@ func TestPokerAsyncVoting(t *testing.T) {
 
 	t.Run("a game without stories cannot be opened", func(t *testing.T) {
 		game, err := games.CreateGame(ctx, facilitatorID, "integration", scaleID, []string{"1"}, nil,
-			false, "ceil", "", "", false, thunderdome.PokerVotingModeAsync)
+			false, "ceil", "", "", false, thunderdome.PokerVotingModeAsync, thunderdome.PokerVoteTimer{})
 		require.NoError(t, err)
 
 		assert.ErrorIs(t, games.OpenAsyncVoting(ctx, game.ID, nil), thunderdome.ErrPokerPhaseInvalid)

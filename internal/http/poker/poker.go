@@ -27,7 +27,7 @@ type Config struct {
 
 type PokerDataSvc interface {
 	// UpdateGame updates an existing poker game
-	UpdateGame(pokerID string, name string, pointValuesAllowed []string, autoFinishVoting bool, pointAverageRounding string, hideVoterIdentity bool, joinCode string, facilitatorCode string, teamID string) error
+	UpdateGame(pokerID string, name string, pointValuesAllowed []string, autoFinishVoting bool, pointAverageRounding string, hideVoterIdentity bool, joinCode string, facilitatorCode string, teamID string, voteTimer thunderdome.PokerVoteTimer) error
 	// GetFacilitatorCode retrieves the facilitator code for a poker game
 	GetFacilitatorCode(pokerID string) (string, error)
 	// GetStories retrieves the stories of a poker game, with only the given user's votes while they are hidden
@@ -64,6 +64,10 @@ type PokerDataSvc interface {
 	RetractVote(pokerID string, userID string, storyID string) ([]*thunderdome.Story, error)
 	// EndStoryVoting ends voting for a story in a poker game
 	EndStoryVoting(pokerID string, storyID string) ([]*thunderdome.Story, error)
+	// ExtendVoteTime gives live voting on the open story more time
+	ExtendVoteTime(pokerID string, storyID string, seconds int) ([]*thunderdome.Story, error)
+	// VoteTimeExpired reports whether voting on the story should now finish because its time ran out
+	VoteTimeExpired(pokerID string, storyID string) (bool, error)
 	// SkipStory skips a story in a poker game
 	SkipStory(pokerID string, storyID string) ([]*thunderdome.Story, error)
 	// UpdateStory updates an existing story in a poker game
@@ -134,6 +138,8 @@ func New(
 		"vote":                   s.UserVote,
 		"retract_vote":           s.UserVoteRetract,
 		"end_voting":             s.StoryVoteEnd,
+		"extend_vote_time":       s.VoteTimeExtend,
+		"vote_time_ran_out":      s.VoteTimeout,
 		"start_async_voting":     s.AsyncVotingStart,
 		"end_async_voting":       s.AsyncVotingEnd,
 		"update_voting_deadline": s.VotingDeadlineUpdate,
@@ -163,6 +169,8 @@ func New(
 			"activate_plan":          {},
 			"skip_plan":              {},
 			"end_voting":             {},
+			"extend_vote_time":       {},
+			"vote_time_ran_out":      {},
 			"start_async_voting":     {},
 			"end_async_voting":       {},
 			"update_voting_deadline": {},

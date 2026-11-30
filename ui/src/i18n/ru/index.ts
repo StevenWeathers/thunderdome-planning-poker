@@ -545,6 +545,10 @@ const ru: Translation = {
   addPlan: 'Add Story',
   battleNamePlaceholder: 'Введите название игры',
   autoFinishVotingLabel: 'Auto Finish Voting when all Players have voted',
+  voteTimeLimitLabel: 'Лимит времени голосования за историю в секундах (0 — без лимита)',
+  voteTimeAutoEndLabel: 'Завершать голосование по истечении времени',
+  voteTimerAddSeconds: '+{seconds:number} сек',
+  voteTimerAddSecondsLabel: 'Добавить {seconds:number} секунд',
   averageRoundingOptions: {
     ceil: 'Ceil',
     floor: 'Floor',

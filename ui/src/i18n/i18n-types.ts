@@ -2201,6 +2201,24 @@ type RootTranslation = {
 	 * A​u​t​o​ ​F​i​n​i​s​h​ ​V​o​t​i​n​g​ ​w​h​e​n​ ​a​l​l​ ​P​l​a​y​e​r​s​ ​h​a​v​e​ ​v​o​t​e​d
 	 */
 	autoFinishVotingLabel: string
+	/**
+	 * V​o​t​e​ ​t​i​m​e​ ​l​i​m​i​t​ ​p​e​r​ ​s​t​o​r​y​ ​i​n​ ​s​e​c​o​n​d​s​ ​(​0​ ​f​o​r​ ​n​o​n​e​)
+	 */
+	voteTimeLimitLabel: string
+	/**
+	 * F​i​n​i​s​h​ ​v​o​t​i​n​g​ ​w​h​e​n​ ​t​i​m​e​ ​r​u​n​s​ ​o​u​t
+	 */
+	voteTimeAutoEndLabel: string
+	/**
+	 * +​{​s​e​c​o​n​d​s​}​ ​s​e​c
+	 * @param {number} seconds
+	 */
+	voteTimerAddSeconds: RequiredParams<'seconds'>
+	/**
+	 * A​d​d​ ​{​s​e​c​o​n​d​s​}​ ​s​e​c​o​n​d​s
+	 * @param {number} seconds
+	 */
+	voteTimerAddSecondsLabel: RequiredParams<'seconds'>
 	averageRoundingOptions: {
 		/**
 		 * C​e​i​l
@@ -8107,6 +8125,22 @@ export type TranslationFunctions = {
 	 * Auto Finish Voting when all Players have voted
 	 */
 	autoFinishVotingLabel: () => LocalizedString
+	/**
+	 * Vote time limit per story in seconds (0 for none)
+	 */
+	voteTimeLimitLabel: () => LocalizedString
+	/**
+	 * Finish voting when time runs out
+	 */
+	voteTimeAutoEndLabel: () => LocalizedString
+	/**
+	 * +{seconds} sec
+	 */
+	voteTimerAddSeconds: (arg: { seconds: number }) => LocalizedString
+	/**
+	 * Add {seconds} seconds
+	 */
+	voteTimerAddSecondsLabel: (arg: { seconds: number }) => LocalizedString
 	averageRoundingOptions: {
 		/**
 		 * Ceil

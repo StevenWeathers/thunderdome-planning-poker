@@ -145,9 +145,9 @@ func (s *Service) handleCreateProjectPokerGame() http.HandlerFunc {
 		var err error
 		// a team's games belong to the team
 		if scope.TeamID != "" {
-			newGame, err = s.PokerDataSvc.TeamCreateGame(ctx, scope.TeamID, sessionUserID, b.Name, b.EstimationScaleID, b.PointValuesAllowed, b.Stories, b.AutoFinishVoting, b.PointAverageRounding, b.JoinCode, b.FacilitatorCode, b.HideVoterIdentity, b.VotingMode)
+			newGame, err = s.PokerDataSvc.TeamCreateGame(ctx, scope.TeamID, sessionUserID, b.Name, b.EstimationScaleID, b.PointValuesAllowed, b.Stories, b.AutoFinishVoting, b.PointAverageRounding, b.JoinCode, b.FacilitatorCode, b.HideVoterIdentity, b.VotingMode, b.voteTimer())
 		} else {
-			newGame, err = s.PokerDataSvc.CreateGame(ctx, sessionUserID, b.Name, b.EstimationScaleID, b.PointValuesAllowed, b.Stories, b.AutoFinishVoting, b.PointAverageRounding, b.JoinCode, b.FacilitatorCode, b.HideVoterIdentity, b.VotingMode)
+			newGame, err = s.PokerDataSvc.CreateGame(ctx, sessionUserID, b.Name, b.EstimationScaleID, b.PointValuesAllowed, b.Stories, b.AutoFinishVoting, b.PointAverageRounding, b.JoinCode, b.FacilitatorCode, b.HideVoterIdentity, b.VotingMode, b.voteTimer())
 		}
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handlePokerCreate error", zap.Error(err),

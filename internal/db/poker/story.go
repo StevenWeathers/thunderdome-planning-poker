@@ -54,6 +54,7 @@ func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story
 		`SELECT
 			s.id, s.name, s.type, s.reference_id, s.link, s.description, s.acceptance_criteria, s.priority,
 			s.points, s.active, s.skipped, s.votestart_time, s.voteend_time, s.votes,
+			s.vote_time_extension_sec,
 			row_number() OVER (ORDER BY s.position ASC) as position,
 			s.active OR COALESCE(p.async_phase IN ($2, $3), false) AS hide_votes
 			FROM thunderdome.poker_story s
@@ -78,7 +79,8 @@ func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story
 			}
 			if err := storyRows.Scan(
 				&p.ID, &p.Name, &p.Type, &referenceID, &link, &description, &acceptanceCriteria, &p.Priority,
-				&p.Points, &p.Active, &p.Skipped, &p.VoteStartTime, &p.VoteEndTime, &v, &p.Position, &hideVotes,
+				&p.Points, &p.Active, &p.Skipped, &p.VoteStartTime, &p.VoteEndTime, &v, &p.VoteTimeExtensionSec,
+				&p.Position, &hideVotes,
 			); err != nil {
 				d.Logger.Error("get poker stories query error", zap.Error(err),
 					zap.String("PokerID", pokerID), zap.String("UserID", userID))
@@ -146,6 +148,13 @@ func (d *Service) ActivateStoryVoting(pokerID string, storyID string) ([]*thunde
 	}
 	if err := d.requireStoryInGame(pokerID, storyID); err != nil {
 		return nil, err
+	}
+	// time added to an earlier vote on the story doesn't carry over
+	if _, err := d.DB.Exec(
+		`UPDATE thunderdome.poker_story SET vote_time_extension_sec = 0 WHERE poker_id = $1 AND id = $2;`,
+		pokerID, storyID,
+	); err != nil {
+		return nil, fmt.Errorf("poker reset vote time extension query error: %v", err)
 	}
 	if _, err := d.DB.Exec(
 		`CALL thunderdome.poker_story_activate($1, $2);`, pokerID, storyID,
@@ -263,6 +272,56 @@ func (d *Service) EndStoryVoting(pokerID string, storyID string) ([]*thunderdome
 	stories := d.GetStories(pokerID, "")
 
 	return stories, nil
+}
+
+// timedVoteCondition matches the open story (s) of a live game (p) that has a vote timer
+const timedVoteCondition = `s.id = $1 AND s.poker_id = $2 AND p.id = s.poker_id AND s.active
+	AND NOT p.voting_locked AND p.end_time IS NULL AND p.async_phase IS NULL AND p.vote_time_limit_sec > 0`
+
+// voteTimeoutGraceSec allows for the facilitator's clock running ahead of the database clock
+const voteTimeoutGraceSec = 15
+
+// ExtendVoteTime gives live voting on the open story more time
+func (d *Service) ExtendVoteTime(pokerID string, storyID string, seconds int) ([]*thunderdome.Story, error) {
+	// GREATEST keeps time that already ran out from being deducted from the extension
+	result, err := d.DB.Exec(
+		`UPDATE thunderdome.poker_story s
+		SET updated_date = NOW(),
+			vote_time_extension_sec = GREATEST(s.vote_time_extension_sec,
+				CEIL(EXTRACT(EPOCH FROM NOW() - s.votestart_time))::int - p.vote_time_limit_sec) + $3
+		FROM thunderdome.poker p
+		WHERE `+timedVoteCondition+`;`,
+		storyID, pokerID, seconds)
+	if err != nil {
+		return nil, fmt.Errorf("poker extend vote time query error: %v", err)
+	}
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return nil, fmt.Errorf("poker extend vote time rows affected error: %v", err)
+	}
+	if rows == 0 {
+		return nil, thunderdome.ErrPokerVoteNotTimed
+	}
+
+	return d.GetStories(pokerID, ""), nil
+}
+
+// VoteTimeExpired reports whether voting on the story should now finish because its time ran out
+func (d *Service) VoteTimeExpired(pokerID string, storyID string) (bool, error) {
+	var expired bool
+	if err := d.DB.QueryRow(
+		`SELECT EXISTS (
+			SELECT 1 FROM thunderdome.poker_story s, thunderdome.poker p
+			WHERE `+timedVoteCondition+` AND p.vote_time_auto_end
+				AND NOW() >= s.votestart_time
+					+ make_interval(secs => p.vote_time_limit_sec + s.vote_time_extension_sec - $3)
+		);`,
+		storyID, pokerID, voteTimeoutGraceSec,
+	).Scan(&expired); err != nil {
+		return false, fmt.Errorf("poker vote time expired query error: %v", err)
+	}
+
+	return expired, nil
 }
 
 // SkipStory sets story to active: false and unsets games activeStoryId

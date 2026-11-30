@@ -38,6 +38,29 @@ test.describe("Poker API", { tag: ["@api", "@poker"] }, () => {
     });
   });
 
+  test("POST /users/{userId}/battles saves the vote timer", async ({ registeredApiUser }) => {
+    const game = {
+      name: "Test API Timed Game",
+      pointValuesAllowed: ["1", "2"],
+      pointAverageRounding: "ceil",
+      voteTimeLimitSec: 120,
+      voteTimeAutoEnd: true,
+    };
+
+    const response = await registeredApiUser.context.post(
+      `users/${registeredApiUser.user.id}/battles`,
+      { data: game },
+    );
+    expect(response.ok()).toBeTruthy();
+    expect((await response.json()).data).toMatchObject(game);
+
+    const invalid = await registeredApiUser.context.post(
+      `users/${registeredApiUser.user.id}/battles`,
+      { data: { ...game, voteTimeLimitSec: 3601 } },
+    );
+    expect(invalid.status()).toBe(400);
+  });
+
   test("GET /users/{userId}/battles returns object in array when games associated to user", async ({
     request,
     registeredApiUser,

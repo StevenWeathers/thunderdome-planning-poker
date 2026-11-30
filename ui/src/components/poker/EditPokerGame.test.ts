@@ -32,4 +32,31 @@ describe('EditPokerGame component', () => {
 
     expect(handleBattleEdit).toHaveBeenCalledWith(expect.objectContaining({ joinCode, leaderCode }));
   });
+
+  const setup = (props = {}) => {
+    AppConfig.AllowedPointValues = ['1', '2'];
+    const handleBattleEdit = vi.fn();
+    const xfetch = vi.fn(() => Promise.resolve({ json: () => Promise.resolve({ data: [] }) } as Response));
+    render(EditPokerGame, { handleBattleEdit, xfetch, notifications: {} as any, battleName: 'Game', ...props });
+
+    return handleBattleEdit;
+  };
+
+  it('saves the vote timer as a number of seconds', async () => {
+    const handleBattleEdit = setup();
+
+    await page.getByLabelText('Vote time limit per story in seconds (0 for none)').fill('90');
+    await page.getByText('Finish voting when time runs out').click();
+    await page.getByRole('button', { name: 'Save' }).click();
+
+    expect(handleBattleEdit).toHaveBeenCalledWith(
+      expect.objectContaining({ voteTimeLimitSec: 90, voteTimeAutoEnd: true }),
+    );
+  });
+
+  it('has no vote timer for async games', () => {
+    setup({ isAsync: true });
+
+    expect(page.getByLabelText('Vote time limit per story in seconds (0 for none)').query()).toBeNull();
+  });
 });

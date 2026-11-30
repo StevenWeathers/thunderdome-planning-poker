@@ -304,6 +304,47 @@ test.describe("Poker Game page", { tag: ["@poker"] }, () => {
     await expect(bp.page.locator('[data-testid="plan-points"]')).toHaveText("1");
   });
 
+  test("facilitator can add time to a timed story vote", async ({ registeredPage }) => {
+    const game = await registeredPage.createPokerGame({
+      name: "e2e vote timer",
+      pointValuesAllowed: [...allowedPointValues],
+      pointAverageRounding,
+      plans: [lokiPlan],
+      voteTimeLimitSec: 120,
+    });
+    const bp = new PokerGamePage(registeredPage.page);
+    await bp.goto(game.id);
+    await bp.page.locator('[data-testid="plan-activate"]').click();
+
+    const timer = bp.page.locator('[data-testid="vote-timer"]');
+    await expect(timer).toHaveText(/0(2:00|1:5\d)/);
+    await bp.page.locator('[data-testid="vote-timer-add-60"]').click();
+    await expect(timer).toHaveText(/0(3:00|2:5\d)/);
+
+    // the added time is kept by the server
+    await bp.page.reload();
+    await expect(timer).toHaveText(/02:5\d/);
+  });
+
+  test("voting finishes when time runs out in a game set to end it", async ({ registeredPage }) => {
+    const game = await registeredPage.createPokerGame({
+      name: "e2e vote timer auto end",
+      pointValuesAllowed: [...allowedPointValues],
+      pointAverageRounding,
+      plans: [lokiPlan],
+      voteTimeLimitSec: 3,
+      voteTimeAutoEnd: true,
+    });
+    const bp = new PokerGamePage(registeredPage.page);
+    await bp.goto(game.id);
+    await bp.page.locator('[data-testid="plan-activate"]').click();
+
+    await expect(bp.page.locator('[data-testid="voteresult-total"]')).toBeVisible({
+      timeout: 15000,
+    });
+    await expect(bp.page.locator('[data-testid="currentplan-name"]')).toContainText(lokiPlan.name);
+  });
+
   test("delete game confirmation cancel does not delete game", async ({ registeredPage }) => {
     const bp = new PokerGamePage(registeredPage.page);
     await bp.goto(pokerCancelDelete.id);

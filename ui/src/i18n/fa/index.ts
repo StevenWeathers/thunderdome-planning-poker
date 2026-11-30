@@ -546,6 +546,10 @@ const fa: Translation = {
   addPlan: 'افزودن داستان',
   battleNamePlaceholder: 'نام بازی را وارد کنید',
   autoFinishVotingLabel: 'خودکار پایان دادن رأی‌گیری وقتی همه بازیکنان رأی دادند',
+  voteTimeLimitLabel: 'محدودیت زمان رأی‌گیری هر داستان بر حسب ثانیه (۰ برای بدون محدودیت)',
+  voteTimeAutoEndLabel: 'پایان رأی‌گیری پس از تمام شدن زمان',
+  voteTimerAddSeconds: '+{seconds:number} ثانیه',
+  voteTimerAddSecondsLabel: 'افزودن {seconds:number} ثانیه',
   averageRoundingOptions: {
     ceil: 'سقف',
     floor: 'کف',

@@ -18,6 +18,8 @@ type pokerSettingsRequestBody struct {
 	EstimationScaleID    *string `json:"estimationScaleId" validate:"omitempty,uuid"`
 	JoinCode             string  `json:"joinCode"`
 	FacilitatorCode      string  `json:"facilitatorCode"`
+	VoteTimeLimitSec     int     `json:"voteTimeLimitSec" validate:"min=0,max=3600"`
+	VoteTimeAutoEnd      bool    `json:"voteTimeAutoEnd"`
 }
 
 // handleCreateOrganizationPokerSettings creates new poker settings for an organization
@@ -76,6 +78,10 @@ func (s *Service) handleCreateOrganizationPokerSettings() http.HandlerFunc {
 			EstimationScaleID:    settingsReq.EstimationScaleID,
 			JoinCode:             settingsReq.JoinCode,
 			FacilitatorCode:      settingsReq.FacilitatorCode,
+			PokerVoteTimer: thunderdome.PokerVoteTimer{
+				VoteTimeLimitSec: settingsReq.VoteTimeLimitSec,
+				VoteTimeAutoEnd:  settingsReq.VoteTimeAutoEnd,
+			},
 		}
 
 		createdSettings, err := s.PokerDataSvc.CreateSettings(ctx, settings)
@@ -146,6 +152,10 @@ func (s *Service) handleCreateTeamPokerSettings() http.HandlerFunc {
 			EstimationScaleID:    settingsReq.EstimationScaleID,
 			JoinCode:             settingsReq.JoinCode,
 			FacilitatorCode:      settingsReq.FacilitatorCode,
+			PokerVoteTimer: thunderdome.PokerVoteTimer{
+				VoteTimeLimitSec: settingsReq.VoteTimeLimitSec,
+				VoteTimeAutoEnd:  settingsReq.VoteTimeAutoEnd,
+			},
 		}
 
 		createdSettings, err := s.PokerDataSvc.CreateSettings(ctx, settings)
@@ -216,6 +226,10 @@ func (s *Service) handleCreateDepartmentPokerSettings() http.HandlerFunc {
 			EstimationScaleID:    settingsReq.EstimationScaleID,
 			JoinCode:             settingsReq.JoinCode,
 			FacilitatorCode:      settingsReq.FacilitatorCode,
+			PokerVoteTimer: thunderdome.PokerVoteTimer{
+				VoteTimeLimitSec: settingsReq.VoteTimeLimitSec,
+				VoteTimeAutoEnd:  settingsReq.VoteTimeAutoEnd,
+			},
 		}
 
 		createdSettings, err := s.PokerDataSvc.CreateSettings(ctx, settings)
@@ -322,6 +336,10 @@ func (s *Service) handleOrganizationPokerSettingsUpdate() http.HandlerFunc {
 			EstimationScaleID:    settingsReq.EstimationScaleID,
 			JoinCode:             settingsReq.JoinCode,
 			FacilitatorCode:      settingsReq.FacilitatorCode,
+			PokerVoteTimer: thunderdome.PokerVoteTimer{
+				VoteTimeLimitSec: settingsReq.VoteTimeLimitSec,
+				VoteTimeAutoEnd:  settingsReq.VoteTimeAutoEnd,
+			},
 		}
 
 		updatedSettings, err := s.PokerDataSvc.UpdateOrganizationSettings(ctx, settings)
@@ -428,6 +446,10 @@ func (s *Service) handleTeamPokerSettingsUpdate() http.HandlerFunc {
 			EstimationScaleID:    settingsReq.EstimationScaleID,
 			JoinCode:             settingsReq.JoinCode,
 			FacilitatorCode:      settingsReq.FacilitatorCode,
+			PokerVoteTimer: thunderdome.PokerVoteTimer{
+				VoteTimeLimitSec: settingsReq.VoteTimeLimitSec,
+				VoteTimeAutoEnd:  settingsReq.VoteTimeAutoEnd,
+			},
 		}
 
 		updatedSettings, err := s.PokerDataSvc.UpdateTeamSettings(ctx, settings)
@@ -536,6 +558,10 @@ func (s *Service) handleDepartmentPokerSettingsUpdate() http.HandlerFunc {
 			EstimationScaleID:    settingsReq.EstimationScaleID,
 			JoinCode:             settingsReq.JoinCode,
 			FacilitatorCode:      settingsReq.FacilitatorCode,
+			PokerVoteTimer: thunderdome.PokerVoteTimer{
+				VoteTimeLimitSec: settingsReq.VoteTimeLimitSec,
+				VoteTimeAutoEnd:  settingsReq.VoteTimeAutoEnd,
+			},
 		}
 
 		updatedSettings, err := s.PokerDataSvc.UpdateDepartmentSettings(ctx, settings)

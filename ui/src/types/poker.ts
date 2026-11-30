@@ -1,6 +1,8 @@
 export type PokerGame = {
   activePlanId?: string;
   autoFinishVoting: boolean;
+  voteTimeLimitSec?: number;
+  voteTimeAutoEnd?: boolean;
   createdDate: Date;
   hideVoterIdentity: boolean;
   id: string;
@@ -36,6 +38,7 @@ export type PokerStory = {
   skipped: boolean;
   voteEndTime: Date;
   voteStartTime: Date;
+  voteTimeExtensionSec?: number;
   votes: Array<PokerStoryVote>;
   position: number;
 };
