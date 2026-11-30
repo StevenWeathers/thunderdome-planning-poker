@@ -1198,6 +1198,10 @@ const es: Translation = {
   richTextDeleteRow: 'Eliminar fila',
   richTextDeleteColumn: 'Eliminar columna',
   richTextDeleteTable: 'Eliminar tabla',
+  richTextColor: 'Color del texto',
+  richTextColorDefault: 'Color predeterminado',
+  richTextHighlight: 'Resaltado',
+  richTextHighlightNone: 'Sin resaltado',
 };
 
 export default es;

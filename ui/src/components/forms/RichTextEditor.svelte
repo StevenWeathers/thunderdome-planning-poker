@@ -1,7 +1,10 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { Bold, Italic, Link, List, ListOrdered, Redo2, Strikethrough, Table, Underline, Undo2 } from '@lucide/svelte';
-  import { LINK_PATTERN, createRichTextEditor, type BlockType, type ListType, type RichTextState } from './richTextEditor';
+  import { HIGHLIGHT_COLORS,
+    LINK_PATTERN,
+    TEXT_COLORS, createRichTextEditor, type BlockType, type ListType, type RichTextState } from './richTextEditor';
+  import { itemColorName } from '../workitem/itemLookups';
   import LL from '../../i18n/i18n-svelte';
 
   interface Props {
@@ -22,6 +25,7 @@
     formats: {},
     inLink: false,
     inTable: false,
+    colors: { color: '', 'background-color': '' },
     empty: untrack(() => content === ''),
   });
   let linkUrl = $state<string | null>(null);
@@ -112,6 +116,16 @@
     { name: 'link', label: $LL.richTextLink(), icon: Link, pressed: current.inLink, click: toggleLink },
   ]);
 
+  const colorPickers = $derived([
+    { property: 'color' as const, label: $LL.richTextColor(), none: $LL.richTextColorDefault(), options: TEXT_COLORS },
+    {
+      property: 'background-color' as const,
+      label: $LL.richTextHighlight(),
+      none: $LL.richTextHighlightNone(),
+      options: HIGHLIGHT_COLORS,
+    },
+  ]);
+
   const tableActions = $derived([
     { change: 'insertRow' as const, label: $LL.richTextInsertRow() },
     { change: 'insertColumn' as const, label: $LL.richTextInsertColumn() },
@@ -176,6 +190,20 @@
       >
         <Icon class="h-4 w-4" aria-hidden="true" />
       </button>
+    {/each}
+
+    {#each colorPickers as picker (picker.property)}
+      <select
+        class="rounded border border-gray-300 bg-white py-1 pe-8 ps-2 text-sm dark:border-gray-600 dark:bg-gray-900"
+        aria-label={picker.label}
+        value={current.colors[picker.property]}
+        onchange={event => editor?.setColor(picker.property, event.currentTarget.value)}
+      >
+        <option value="">{picker.none}</option>
+        {#each Object.entries(picker.options) as [name, value] (name)}
+          <option {value}>{itemColorName(name, $LL)}</option>
+        {/each}
+      </select>
     {/each}
 
     <!-- a table can't hold another one -->

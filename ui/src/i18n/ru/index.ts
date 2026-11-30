@@ -1198,6 +1198,10 @@ const ru: Translation = {
   richTextDeleteRow: 'Удалить строку',
   richTextDeleteColumn: 'Удалить столбец',
   richTextDeleteTable: 'Удалить таблицу',
+  richTextColor: 'Цвет текста',
+  richTextColorDefault: 'Цвет по умолчанию',
+  richTextHighlight: 'Выделение цветом',
+  richTextHighlightNone: 'Без выделения',
 };
 
 export default ru;

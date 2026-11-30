@@ -4791,6 +4791,22 @@ type RootTranslation = {
 	 * D​e​l​e​t​e​ ​t​a​b​l​e
 	 */
 	richTextDeleteTable: string
+	/**
+	 * T​e​x​t​ ​c​o​l​o​r
+	 */
+	richTextColor: string
+	/**
+	 * D​e​f​a​u​l​t​ ​c​o​l​o​r
+	 */
+	richTextColorDefault: string
+	/**
+	 * H​i​g​h​l​i​g​h​t
+	 */
+	richTextHighlight: string
+	/**
+	 * N​o​ ​h​i​g​h​l​i​g​h​t
+	 */
+	richTextHighlightNone: string
 }
 
 export type TranslationFunctions = {
@@ -9492,6 +9508,22 @@ export type TranslationFunctions = {
 	 * Delete table
 	 */
 	richTextDeleteTable: () => LocalizedString
+	/**
+	 * Text color
+	 */
+	richTextColor: () => LocalizedString
+	/**
+	 * Default color
+	 */
+	richTextColorDefault: () => LocalizedString
+	/**
+	 * Highlight
+	 */
+	richTextHighlight: () => LocalizedString
+	/**
+	 * No highlight
+	 */
+	richTextHighlightNone: () => LocalizedString
 }
 
 export type Formatters = {}

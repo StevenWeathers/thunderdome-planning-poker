@@ -107,6 +107,40 @@ describe('RichTextEditor', () => {
     expect(texts('td')).toEqual(['Sign in', 'Works']);
   });
 
+  it('colors and highlights the selection, and can remove the color', async () => {
+    const { onChange, textbox } = setup('<p>warning</p>');
+    const style = () => latest(onChange).container.querySelector<HTMLElement>('span')?.style;
+
+    await userEvent.click(textbox.getByText('warning'));
+    await userEvent.keyboard('{Control>}a{/Control}');
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Text color' }), 'Red');
+    await vi.waitFor(() => expect(style()?.color).toBe('rgb(220, 38, 38)'));
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Highlight' }), 'Yellow');
+    await vi.waitFor(() => expect(style()?.backgroundColor).toBe('rgba(250, 204, 21, 0.4)'));
+
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Text color' }), 'Default color');
+    await vi.waitFor(() => expect(style()?.color).toBe(''));
+    expect(style()?.backgroundColor).toBe('rgba(250, 204, 21, 0.4)');
+  });
+
+  it('keeps existing colors through an edit', async () => {
+    const { onChange, textbox } = setup(
+      '<p><span style="color: rgb(220, 38, 38)">red <strong style="color: rgb(22, 163, 74)">green</strong></span></p>' +
+        '<p><u style="background-color: rgba(250, 204, 21, 0.4)">marked</u> plain</p>',
+    );
+
+    await userEvent.click(textbox.getByText('plain'));
+    await userEvent.keyboard('{End}!');
+
+    await vi.waitFor(() => expect(latest(onChange).container.textContent).toContain('plain!'));
+    const styled = [...latest(onChange).container.querySelectorAll<HTMLElement>('span, strong')];
+    const of = (text: string) => styled.find(element => element.textContent === text)?.style;
+    expect(of('red ')?.color).toBe('rgb(220, 38, 38)');
+    expect(of('green')?.color).toBe('rgb(22, 163, 74)');
+    expect(of('marked')?.backgroundColor).toBe('rgba(250, 204, 21, 0.4)');
+    expect(of(' plain!')?.color ?? '').toBe('');
+  });
+
   it('adds only web and mail links', async () => {
     const { onChange, textbox } = setup('<p>docs</p>');
 

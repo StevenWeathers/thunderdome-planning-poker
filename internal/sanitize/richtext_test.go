@@ -40,6 +40,8 @@ func TestRichTextPolicyKeepsEditorFormatting(t *testing.T) {
 		`<p dir="rtl"><b><strong style="white-space: pre-wrap">x</strong></b></p>`,
 		`<ul><li value="1">one<ul><li value="1">nested</li></ul></li></ul>`,
 		`<pre>line 1<br>  line 2</pre>`,
+		`<span style="color: rgb(220, 38, 38); background-color: rgba(250, 204, 21, 0.4); white-space: pre-wrap">x</span>`,
+		`<u><span style="background-color: rgba(34, 197, 94, 0.3); white-space: pre-wrap">x</span></u>`,
 		`<table><tbody><tr><th><p>a</p></th></tr><tr><td colspan="2" rowspan="2"><p><br></p></td></tr></tbody></table>`,
 	}
 

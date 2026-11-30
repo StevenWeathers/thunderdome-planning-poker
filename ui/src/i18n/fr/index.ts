@@ -1207,6 +1207,10 @@ const fr: Translation = {
   richTextDeleteRow: 'Supprimer la ligne',
   richTextDeleteColumn: 'Supprimer la colonne',
   richTextDeleteTable: 'Supprimer le tableau',
+  richTextColor: 'Couleur du texte',
+  richTextColorDefault: 'Couleur par défaut',
+  richTextHighlight: 'Surlignage',
+  richTextHighlightNone: 'Sans surlignage',
 };
 
 export default fr;

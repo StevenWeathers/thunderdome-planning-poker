@@ -1192,6 +1192,10 @@ const fa: Translation = {
   richTextDeleteRow: 'حذف سطر',
   richTextDeleteColumn: 'حذف ستون',
   richTextDeleteTable: 'حذف جدول',
+  richTextColor: 'رنگ متن',
+  richTextColorDefault: 'رنگ پیش‌فرض',
+  richTextHighlight: 'هایلایت',
+  richTextHighlightNone: 'بدون هایلایت',
 };
 
 export default fa;

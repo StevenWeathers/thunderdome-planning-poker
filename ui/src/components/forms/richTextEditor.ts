@@ -4,12 +4,15 @@ import {
   $getRoot,
   $getSelection,
   $insertNodes,
+  $isElementNode,
   $isRangeSelection,
+  $isTextNode,
   FORMAT_TEXT_COMMAND,
   REDO_COMMAND,
   UNDO_COMMAND,
   configExtension,
   defineExtension,
+  type LexicalNode,
 } from 'lexical';
 import { buildEditorFromExtensions } from '@lexical/extension';
 import {
@@ -40,8 +43,14 @@ import {
   INSERT_TABLE_COMMAND,
   TableExtension,
 } from '@lexical/table';
-import { $generateHtmlFromNodes, $generateNodesFromDOMViaExtension } from '@lexical/html';
-import { $setBlocksType } from '@lexical/selection';
+import {
+  $generateHtmlFromNodes,
+  $generateNodesFromDOMViaExtension,
+  DOMImportExtension,
+  defineImportRule,
+  sel,
+} from '@lexical/html';
+import { $getSelectionStyleValueForProperty, $patchStyleText, $setBlocksType } from '@lexical/selection';
 
 export type TextStyle = 'bold' | 'italic' | 'underline' | 'strikethrough';
 export type ListType = 'bullet' | 'number';
@@ -55,8 +64,30 @@ export type RichTextState = {
   formats: Partial<Record<TextStyle, boolean>>;
   inLink: boolean;
   inTable: boolean;
+  /** the selection's colors, empty for none or a mix */
+  colors: Record<ColorProperty, string>;
   empty: boolean;
 };
+
+export type ColorProperty = 'color' | 'background-color';
+
+const COLOR_PROPERTIES: ColorProperty[] = ['color', 'background-color'];
+
+// written as the browser reports them, so a saved color is recognized again. The text colors are readable on light
+// and dark backgrounds, and the highlights let the text color through.
+export const TEXT_COLORS = {
+  red: 'rgb(220, 38, 38)',
+  orange: 'rgb(234, 88, 12)',
+  green: 'rgb(22, 163, 74)',
+  blue: 'rgb(59, 130, 246)',
+  purple: 'rgb(147, 51, 234)',
+} as const;
+export const HIGHLIGHT_COLORS = {
+  yellow: 'rgba(250, 204, 21, 0.4)',
+  green: 'rgba(34, 197, 94, 0.3)',
+  blue: 'rgba(59, 130, 246, 0.3)',
+  pink: 'rgba(236, 72, 153, 0.3)',
+} as const;
 
 export const LINK_PATTERN = /^(https?:\/\/|mailto:)/i;
 
@@ -84,7 +115,13 @@ function $isEmpty() {
 }
 
 function $readSelection(): Omit<RichTextState, 'empty'> {
-  const state: Omit<RichTextState, 'empty'> = { blockType: 'paragraph', formats: {}, inLink: false, inTable: false };
+  const state: Omit<RichTextState, 'empty'> = {
+    blockType: 'paragraph',
+    formats: {},
+    inLink: false,
+    inTable: false,
+    colors: { color: '', 'background-color': '' },
+  };
   const selection = $getSelection();
   // several selected cells are a selection of their own
   if ($isTableSelection(selection)) {
@@ -99,6 +136,9 @@ function $readSelection(): Omit<RichTextState, 'empty'> {
     underline: selection.hasFormat('underline'),
     strikethrough: selection.hasFormat('strikethrough'),
   };
+  for (const property of COLOR_PROPERTIES) {
+    state.colors[property] = $getSelectionStyleValueForProperty(selection, property, '');
+  }
 
   const anchor = selection.anchor.getNode();
   const lineage = [anchor, ...anchor.getParents()];
@@ -121,6 +161,33 @@ function $readSelection(): Omit<RichTextState, 'empty'> {
 
   return state;
 }
+
+function $addStyle(node: LexicalNode, style: string) {
+  if ($isTextNode(node)) {
+    // a style set closer to the text comes last, so it wins
+    node.setStyle(style + node.getStyle());
+  } else if ($isElementNode(node)) {
+    node.getChildren().forEach(child => $addStyle(child, style));
+  }
+}
+
+// Lexical drops inline styles when reading HTML, which would lose the colors on the next save
+const KeepColorsRule = defineImportRule({
+  name: 'thunderdome/keep-colors',
+  match: sel.tag('a', 'b', 'em', 'i', 's', 'span', 'strong', 'sub', 'sup', 'u'),
+  $import: (_context, element, $next) => {
+    const nodes = $next();
+    const style = COLOR_PROPERTIES.map(property => {
+      const value = element.style.getPropertyValue(property);
+      return value ? `${property}: ${value};` : '';
+    }).join('');
+    if (style) {
+      nodes.forEach(node => $addStyle(node, style));
+    }
+
+    return nodes;
+  },
+});
 
 /** attaches a Lexical editor to the element, returning what the toolbar needs */
 export function createRichTextEditor(root: HTMLElement, { content, onChange, onState }: Options) {
@@ -147,6 +214,7 @@ export function createRichTextEditor(root: HTMLElement, { content, onChange, onS
         configExtension(TableExtension, { hasCellBackgroundColor: false }),
         configExtension(LinkExtension, { validateUrl: (url: string) => LINK_PATTERN.test(url) }),
         ClipboardDOMImportExtension,
+        configExtension(DOMImportExtension, { rules: [KeepColorsRule] }),
       ],
       $initialEditorState: () => $importContent(content),
     }),
@@ -199,6 +267,16 @@ export function createRichTextEditor(root: HTMLElement, { content, onChange, onS
     },
     changeTable(change: TableChange) {
       editor.update(tableChanges[change]);
+      editor.focus();
+    },
+    /** colors the selected text, an empty value removes the color */
+    setColor(property: ColorProperty, value: string) {
+      editor.update(() => {
+        const selection = $getSelection();
+        if ($isRangeSelection(selection) || $isTableSelection(selection)) {
+          $patchStyleText(selection, { [property]: value || null });
+        }
+      });
       editor.focus();
     },
     undo: () => editor.dispatchCommand(UNDO_COMMAND, undefined),

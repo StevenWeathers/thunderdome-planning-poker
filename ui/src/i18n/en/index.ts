@@ -1196,6 +1196,10 @@ const en: BaseTranslation = {
   richTextDeleteRow: 'Delete row',
   richTextDeleteColumn: 'Delete column',
   richTextDeleteTable: 'Delete table',
+  richTextColor: 'Text color',
+  richTextColorDefault: 'Default color',
+  richTextHighlight: 'Highlight',
+  richTextHighlightNone: 'No highlight',
 };
 
 export default en;

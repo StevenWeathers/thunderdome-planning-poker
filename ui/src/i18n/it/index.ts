@@ -1202,6 +1202,10 @@ const it: Translation = {
   richTextDeleteRow: 'Elimina riga',
   richTextDeleteColumn: 'Elimina colonna',
   richTextDeleteTable: 'Elimina tabella',
+  richTextColor: 'Colore del testo',
+  richTextColorDefault: 'Colore predefinito',
+  richTextHighlight: 'Evidenziazione',
+  richTextHighlightNone: 'Nessuna evidenziazione',
 };
 
 export default it;
