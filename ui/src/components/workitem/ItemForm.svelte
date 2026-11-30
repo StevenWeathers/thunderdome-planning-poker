@@ -6,9 +6,8 @@
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import LL from '../../i18n/i18n-svelte';
-  import { AppConfig } from '../../config';
   import { apiErrorCode, itemLookupName } from './itemLookups';
-  import { prepareImage } from '../forms/prepareImage';
+  import { projectImageUploader } from './uploadImage';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -57,35 +56,12 @@
   let saving = $state(false);
   let uploading = $state(false);
 
-  // the largest image the server takes
-  const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+  const uploadImage = projectImageUploader(
+    untrack(() => xfetch),
+    untrack(() => notifications),
+    untrack(() => projectPrefix),
+  );
 
-  const imageErrors: Record<string, () => string> = {
-    IMAGE_TOO_LARGE: () => $LL.workItemImageTooLarge(),
-    IMAGE_INVALID: () => $LL.workItemImageInvalid(),
-    IMAGE_DIMENSIONS_TOO_LARGE: () => $LL.workItemImageDimensions(),
-    IMAGE_QUOTA_REACHED: () => $LL.workItemImageQuota(),
-  };
-
-  async function uploadImage(original: File): Promise<string> {
-    try {
-      // shrunk first, so a large photo is not refused for its size
-      const file = await prepareImage(original);
-      if (file.size > IMAGE_MAX_BYTES) {
-        notifications.danger($LL.workItemImageTooLarge());
-        throw new Error('IMAGE_TOO_LARGE');
-      }
-      const result = await xfetch(`${projectPrefix}/images`, { method: 'POST', body: file }).then(res => res.json());
-
-      return `${AppConfig.PathPrefix}${projectPrefix}/images/${result.data.id}`;
-    } catch (error) {
-      if (!(error instanceof Error)) {
-        const message = imageErrors[await apiErrorCode(error)];
-        notifications.danger(message ? message() : $LL.workItemImageError());
-      }
-      throw error;
-    }
-  }
   let focusInput: any;
 
   // someone already assigned stays selectable after losing access to the project
@@ -264,7 +240,7 @@
           label={$LL.description()}
           id="itemDescription"
           onChange={(html: string) => (description = html)}
-          uploadImage={AppConfig.FeatureProjectImageUploads ? uploadImage : undefined}
+          {uploadImage}
           onBusy={(busy: boolean) => (uploading = busy)}
         />
       {/await}

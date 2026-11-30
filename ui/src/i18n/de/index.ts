@@ -1226,6 +1226,20 @@ const de: Translation = {
   workItemBoardStatusOf: 'Status von {key:string}',
   workItemBoardTruncated: 'Es werden die ersten {count:number} Elemente angezeigt. Filtere, um andere zu sehen.',
   workItemCreateIn: 'Element in {column:string} erstellen',
+  commentLabel: 'Kommentar',
+  commentReply: 'Antworten',
+  commentReplyLabel: 'Antwort',
+  commentPostReply: 'Antwort senden',
+  commentBy: 'Kommentar von {name:string}',
+  commentDeleted: 'Dieser Kommentar wurde gelöscht.',
+  commentDeletedUser: 'Gelöschter Benutzer',
+  commentEdited: 'bearbeitet',
+  commentDeleteConfirm: 'Diesen Kommentar löschen? Antworten darauf bleiben erhalten.',
+  commentsError: 'Die Kommentare konnten nicht geladen werden.',
+  commentSaveError: 'Der Kommentar konnte nicht gespeichert werden.',
+  commentDeleteError: 'Der Kommentar konnte nicht gelöscht werden.',
+  commentEmpty: 'Der Kommentar ist leer.',
+  commentTooLarge: 'Der Kommentar ist zu lang.',
 };
 
 export default de;

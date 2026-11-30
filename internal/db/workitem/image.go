@@ -11,14 +11,17 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// pruneImages removes the project's images that no item uses. Uploads are kept for a day, so that one added to an
+// pruneImages removes the project's images that no item or comment uses. Uploads are kept for a day, so that one added to an
 // item that hasn't been saved yet survives.
 func pruneImages(ctx context.Context, tx *sql.Tx, projectID string) error {
 	if _, err := tx.ExecContext(ctx,
 		`DELETE FROM thunderdome.project_image img
 		WHERE img.project_id = $1 AND img.created_at < NOW() - INTERVAL '1 day'
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.project_item i
-				WHERE i.project_id = img.project_id AND strpos(i.description, img.id::text) > 0)`,
+				WHERE i.project_id = img.project_id AND strpos(i.description, img.id::text) > 0)
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.project_item_comment c
+				JOIN thunderdome.project_item ci ON ci.id = c.item_id
+				WHERE ci.project_id = img.project_id AND strpos(c.content, img.id::text) > 0)`,
 		projectID,
 	); err != nil {
 		return fmt.Errorf("prune project images error: %w", err)

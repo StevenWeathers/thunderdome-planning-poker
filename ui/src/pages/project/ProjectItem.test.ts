@@ -33,6 +33,7 @@ function setup(userId: string, role: string) {
     '/api/projects/p1/assignable-users': { data: [] },
     '/api/projects/p1/items/item-1': { data: item },
     '/api/projects/p1/items?parentId=item-1&limit=1000': { data: [] },
+    '/api/projects/p1/items/item-1/comments': { data: [] },
   };
   const xfetch = vi.fn((url: string) => Promise.resolve({ json: () => Promise.resolve(responses[url]) } as Response));
   const notifications = { success: vi.fn(), danger: vi.fn() } as any;

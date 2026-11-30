@@ -51,6 +51,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Members and Invites](#members-and-invites)
   - [Teams and Sessions](#teams-and-sessions)
   - [Work Items](#work-items)
+  - [Comments](#comments)
   - [Board](#board)
   - [Item Types, Statuses and Priorities](#item-types-statuses-and-priorities)
 - [Languages](#languages)
@@ -456,6 +457,15 @@ assign and reorder items. Deleting one is limited to project admins and the pers
 - Descriptions support formatting, colors, tables, links and images. Paste, drag in or choose an image, which only
   people with access to the project can see. Images wider than 4K are scaled down, and uploads can be turned off with
   the `feature.project_image_uploads` setting.
+
+### Comments
+
+Comment on a work item from its page. Everyone who can open the project can comment and reply.
+
+- Comments and replies are written like descriptions, with formatting, tables, links and images.
+- Replies are one level deep: you reply to a comment, not to a reply.
+- Only the author can edit a comment. The author and project admins can delete it.
+- A deleted comment that has replies stays as a placeholder until the last reply is deleted.
 
 ### Board
 

@@ -1221,6 +1221,20 @@ const it: Translation = {
   workItemBoardStatusOf: 'Stato di {key:string}',
   workItemBoardTruncated: 'Sono mostrati i primi {count:number} elementi. Filtra per vederne altri.',
   workItemCreateIn: 'Crea elemento in {column:string}',
+  commentLabel: 'Commento',
+  commentReply: 'Rispondi',
+  commentReplyLabel: 'Risposta',
+  commentPostReply: 'Pubblica risposta',
+  commentBy: 'Commento di {name:string}',
+  commentDeleted: 'Questo commento è stato eliminato.',
+  commentDeletedUser: 'Utente eliminato',
+  commentEdited: 'modificato',
+  commentDeleteConfirm: 'Eliminare questo commento? Le risposte vengono conservate.',
+  commentsError: 'Impossibile caricare i commenti.',
+  commentSaveError: 'Impossibile salvare il commento.',
+  commentDeleteError: 'Impossibile eliminare il commento.',
+  commentEmpty: 'Il commento è vuoto.',
+  commentTooLarge: 'Il commento è troppo lungo.',
 };
 
 export default it;

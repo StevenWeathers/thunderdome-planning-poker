@@ -18,9 +18,11 @@
     uploadImage?: (file: File) => Promise<string>;
     /** tells whether uploads are still running, saving before they finish would lose them */
     onBusy?: (busy: boolean) => void;
+    /** moves the cursor into the editor once it appears */
+    autofocus?: boolean;
   }
 
-  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, onBusy = () => {} }: Props = $props();
+  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, onBusy = () => {}, autofocus = false }: Props = $props();
 
   let root: HTMLDivElement;
   let editor: ReturnType<typeof createRichTextEditor> | undefined;
@@ -127,6 +129,10 @@
       onState: state => (current = state),
       onImageFiles: uploadImage ? files => addImages(files) : undefined,
     });
+
+    if (untrack(() => autofocus)) {
+      editor.focus();
+    }
 
     return () => editor?.destroy();
   });

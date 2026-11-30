@@ -1,0 +1,100 @@
+import { expect, test } from "@fixtures/test-setup";
+import type { Page } from "@playwright/test";
+import { LoginPage } from "@fixtures/pages/login-page";
+import { ProjectItemsPage } from "@fixtures/pages/project-items-page";
+
+// users seeded by createUser have this password
+const password = "kentRules!";
+// an 8 by 8 pixel PNG
+const redSquare = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGP4z8CAFWEXHbQSACj/P8Fu7N9hAAAAAElFTkSuQmCC",
+  "base64",
+);
+
+test.describe("Project work item comments", { tag: ["@project"] }, () => {
+  const signIn = async (page: Page, email: string) => {
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+  };
+
+  // write in the editor that just opened, which takes the cursor once loaded
+  const write = async (page: Page, name: string, text: string) => {
+    const box = page.getByRole("textbox", { name, exact: true });
+    await expect(box).toBeFocused();
+    await page.keyboard.type(text);
+  };
+
+  test("two people discuss an item", async ({ page, browser, testDatabase }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `c${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const first = await seeder.createUser(`CA ${run}`, `comment-a-${run}@thunderdome.dev`);
+    const second = await seeder.createUser(`CB ${run}`, `comment-b-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = ANY($1)", [
+      [first.id, second.id],
+    ]);
+    const team = await seeder.createUserTeam(`Comment Team ${run}`, first.id);
+    await seeder.addUserToTeam(second.id, team.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('COM', $1, $2) RETURNING id`,
+      [`Comments ${run}`, team.id],
+    );
+
+    await signIn(page, first.email);
+    const items = new ProjectItemsPage(page);
+    await items.goto(rows[0].id);
+    await items.create("Discuss me");
+    await items.open("Discuss me");
+
+    await page.getByTestId("comment-add").click();
+    await write(page, "Comment", "Here is a screenshot");
+    await page.getByRole("button", { name: "Insert image" }).click();
+    await page.getByLabel("Image description").fill("A red square");
+    await page.getByLabel("Image file").setInputFiles({
+      name: "square.png",
+      mimeType: "image/png",
+      buffer: redSquare,
+    });
+    await expect(page.getByRole("img", { name: "A red square" })).toBeVisible();
+    await page.getByTestId("comment-submit").click();
+    await expect(page.getByTestId("comment-editor")).toHaveCount(0);
+    const itemUrl = page.url();
+
+    const context = await browser.newContext();
+    const other = await context.newPage();
+    await signIn(other, second.email);
+    await other.goto(itemUrl);
+    const theirs = other.getByRole("article", { name: `Comment by ${first.name}` });
+    await expect(theirs).toContainText("Here is a screenshot");
+    const image = theirs.getByRole("img", { name: "A red square" });
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(8);
+    await expect(theirs.getByRole("button", { name: "Edit" })).toHaveCount(0);
+    await expect(theirs.getByRole("button", { name: "Delete" })).toHaveCount(0);
+
+    await theirs.getByRole("button", { name: "Reply" }).click();
+    await write(other, "Reply", "I can reproduce it");
+    await other.getByRole("button", { name: "Post reply" }).click();
+    const reply = other.getByRole("article", { name: `Comment by ${second.name}` });
+    await expect(reply).toContainText("I can reproduce it");
+    await expect(reply.getByRole("button", { name: "Reply" })).toHaveCount(0);
+
+    await reply.getByRole("button", { name: "Edit" }).click();
+    await write(other, "Comment", " too");
+    await other.getByRole("button", { name: "Update Comment" }).click();
+    await expect(reply).toContainText("edited");
+    await context.close();
+
+    // deleting the comment keeps the reply to it
+    await page.reload();
+    await page
+      .getByRole("article", { name: `Comment by ${first.name}` })
+      .getByRole("button", { name: "Delete" })
+      .click();
+    await page.getByTestId("confirm-confirm").click();
+    await expect(page.getByRole("article", { name: "This comment was deleted." })).toBeVisible();
+    await expect(page.getByRole("article", { name: `Comment by ${second.name}` })).toContainText(
+      "I can reproduce it",
+    );
+  });
+});

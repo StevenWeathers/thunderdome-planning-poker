@@ -40,6 +40,10 @@ var workItemErrors = []struct {
 	{thunderdome.ErrItemLookupNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrItemNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrImageNotFound, http.StatusNotFound, ENOTFOUND},
+	{thunderdome.ErrCommentNotFound, http.StatusNotFound, ENOTFOUND},
+	{thunderdome.ErrCommentEmpty, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrCommentReplyInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrCommentForbidden, http.StatusForbidden, EUNAUTHORIZED},
 	{thunderdome.ErrImageInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrImageTooLarge, http.StatusRequestEntityTooLarge, EINVALID},
 	{thunderdome.ErrImageDimensions, http.StatusBadRequest, EINVALID},
@@ -81,7 +85,8 @@ func (s *Service) workItemFailure(w http.ResponseWriter, r *http.Request, action
 		zap.String("team_id", r.PathValue("teamId")),
 		zap.String("project_id", r.PathValue("projectId")),
 		zap.String("item_id", r.PathValue("itemId")),
-		zap.String("lookup_id", r.PathValue("lookupId")))
+		zap.String("lookup_id", r.PathValue("lookupId")),
+		zap.String("comment_id", r.PathValue("commentId")))
 	s.Failure(w, r, http.StatusInternalServerError, err)
 }
 

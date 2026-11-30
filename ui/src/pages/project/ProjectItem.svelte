@@ -8,6 +8,8 @@
   import ItemAssignees from '../../components/workitem/ItemAssignees.svelte';
   import ItemList from '../../components/workitem/ItemList.svelte';
   import ItemForm from '../../components/workitem/ItemForm.svelte';
+  import ItemComments from '../../components/workitem/ItemComments.svelte';
+  import RichText from '../../components/workitem/RichText.svelte';
   import { emptyLookups, loadProjectItemContext, needsSubscription } from '../../components/workitem/projectItems';
   import { user } from '../../stores';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
@@ -220,8 +222,7 @@
       </dl>
 
       {#if item.description}
-        <!-- sanitized by the server -->
-        <div class="description unreset mb-6 overflow-x-auto break-words" data-testid="item-description">{@html item.description}</div>
+        <RichText html={item.description} class="mb-6" testid="item-description" />
       {/if}
 
       {#if children.length}
@@ -230,6 +231,17 @@
           <ItemList items={children} {lookups} {projectId} />
         </div>
       {/if}
+
+      <!-- another item starts over, with its own comments and nothing half typed -->
+      {#key item.id}
+        <ItemComments
+          {xfetch}
+          {notifications}
+          {projectPrefix}
+          itemId={item.id}
+          isAdmin={meta.role === 'ADMIN' || validateUserIsAdmin($user)}
+        />
+      {/key}
     {/if}
 
     {#if showEdit && item}
@@ -255,29 +267,3 @@
     {/if}
   </div>
 </ProjectPageLayout>
-
-<style>
-  .description :global(img) {
-    max-width: 100%;
-    height: auto;
-  }
-  .description :global(table) {
-    border-collapse: collapse;
-    width: 100%;
-  }
-  /* cell text is wrapped in paragraphs */
-  .description :global(th p),
-  .description :global(td p) {
-    margin: 0;
-  }
-  .description :global(th),
-  .description :global(td) {
-    border: 1px solid #9ca3af;
-    padding: 0.25rem 0.5rem;
-    text-align: start;
-    vertical-align: top;
-  }
-  .description :global(th) {
-    background: rgb(107 114 128 / 0.15);
-  }
-</style>
