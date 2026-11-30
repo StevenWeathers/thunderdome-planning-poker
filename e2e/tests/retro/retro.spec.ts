@@ -12,6 +12,7 @@ test.describe("Retro page", { tag: ["@retro"] }, () => {
   let retroPhaseVote = { id: "" };
   let retroPhaseActionItem = { id: "" };
   let retroEditSettings = { id: "" };
+  let retroNoTimer = { id: "" };
 
   test.beforeAll(async ({ registeredPage, verifiedPage, adminPage }) => {
     const commonRetro = {
@@ -39,6 +40,9 @@ test.describe("Retro page", { tag: ["@retro"] }, () => {
       ...commonRetro,
     });
     retroPhaseActionItem = await registeredPage.createRetro({
+      ...commonRetro,
+    });
+    retroNoTimer = await registeredPage.createRetro({
       ...commonRetro,
     });
     retroEditSettings = await registeredPage.createRetro({
@@ -226,7 +230,8 @@ test.describe("Retro page", { tag: ["@retro"] }, () => {
 
   test("timer does not show when phase time limit is 0", async ({ registeredPage }) => {
     const bp = new RetroPage(registeredPage.page);
-    await bp.goto(retroEditSettings.id);
+    // a retro of its own: the test above leaves its in another phase, with its page still in it
+    await bp.goto(retroNoTimer.id);
 
     // Open retro settings menu and click edit
     await bp.page.click('[data-testid="retro-settings"]');
