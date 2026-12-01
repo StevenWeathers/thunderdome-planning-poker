@@ -3306,10 +3306,6 @@ type RootTranslation = {
 	 */
 	retroTemplateDefault: string
 	/**
-	 * J​i​r​a​ ​D​a​t​a​C​e​n​t​e​r
-	 */
-	jiradatacenterLabel: string
-	/**
 	 * L​o​g​i​n​ ​w​i​t​h​ ​{​p​r​o​v​i​d​e​r​}
 	 * @param {unknown} provider
 	 */
@@ -3415,10 +3411,6 @@ type RootTranslation = {
 	 * E​d​i​t​ ​P​o​k​e​r​ ​G​a​m​e
 	 */
 	modalEditPokerGame: string
-	/**
-	 * C​r​e​a​t​e​ ​J​i​r​a​ ​I​n​s​t​a​n​c​e
-	 */
-	modalCreateJiraInstance: string
 	/**
 	 * U​p​d​a​t​e​ ​P​o​k​e​r​ ​S​e​t​t​i​n​g​s
 	 */
@@ -6100,6 +6092,159 @@ type RootTranslation = {
 	 * E​r​r​o​r​ ​s​a​v​i​n​g​ ​t​h​e​ ​t​e​a​m​ ​t​i​m​e​ ​z​o​n​e
 	 */
 	checkinTeamTimezoneSaveError: string
+	/**
+	 * C​o​n​n​e​c​t​i​o​n​s
+	 */
+	connectionsTitle: string
+	/**
+	 * A​d​d​ ​c​o​n​n​e​c​t​i​o​n
+	 */
+	connectionsAdd: string
+	/**
+	 * C​o​n​n​e​c​t​ ​y​o​u​r​ ​a​c​c​o​u​n​t​s​ ​i​n​ ​o​t​h​e​r​ ​t​o​o​l​s​.​ ​O​n​l​y​ ​y​o​u​ ​c​a​n​ ​u​s​e​ ​t​h​e​m​.
+	 */
+	connectionsDescription: string
+	/**
+	 * N​o​ ​c​o​n​n​e​c​t​i​o​n​s​ ​y​e​t
+	 */
+	connectionsEmpty: string
+	/**
+	 * C​o​n​n​e​c​t​ ​J​i​r​a​ ​t​o​ ​i​m​p​o​r​t​ ​y​o​u​r​ ​s​t​o​r​i​e​s​ ​i​n​t​o​ ​P​o​k​e​r​ ​P​l​a​n​n​i​n​g​.
+	 */
+	connectionsSubscribePitch: string
+	/**
+	 * L​o​g​ ​i​n​ ​t​o​ ​c​o​n​n​e​c​t​ ​o​t​h​e​r​ ​t​o​o​l​s
+	 */
+	connectionsLoginRequired: string
+	/**
+	 * N​a​m​e
+	 */
+	connectionName: string
+	/**
+	 * O​p​t​i​o​n​a​l​,​ ​t​h​e​ ​a​d​d​r​e​s​s​ ​i​s​ ​u​s​e​d​ ​w​h​e​n​ ​l​e​f​t​ ​e​m​p​t​y
+	 */
+	connectionNameHint: string
+	/**
+	 * T​o​o​l
+	 */
+	connectionTool: string
+	/**
+	 * A​d​d​r​e​s​s
+	 */
+	connectionAddress: string
+	/**
+	 * F​o​r​ ​e​x​a​m​p​l​e​ ​h​t​t​p​s​:​/​/​y​o​u​r​t​e​a​m​.​a​t​l​a​s​s​i​a​n​.​n​e​t
+	 */
+	connectionAddressHint: string
+	/**
+	 * A​c​c​o​u​n​t​ ​e​m​a​i​l
+	 */
+	connectionAccount: string
+	/**
+	 * A​c​c​e​s​s​ ​t​o​k​e​n
+	 */
+	connectionToken: string
+	/**
+	 * S​t​o​r​e​d​ ​e​n​c​r​y​p​t​e​d​ ​a​n​d​ ​n​e​v​e​r​ ​s​h​o​w​n​ ​a​g​a​i​n
+	 */
+	connectionTokenHint: string
+	/**
+	 * T​o​k​e​n​ ​e​x​p​i​r​y​ ​d​a​t​e
+	 */
+	connectionExpires: string
+	/**
+	 * O​p​t​i​o​n​a​l​,​ ​t​o​ ​b​e​ ​w​a​r​n​e​d​ ​b​e​f​o​r​e​ ​i​t​ ​e​x​p​i​r​e​s
+	 */
+	connectionExpiresHint: string
+	/**
+	 * S​t​a​t​u​s
+	 */
+	connectionStatus: string
+	/**
+	 * C​o​n​n​e​c​t​e​d
+	 */
+	connectionStatusOK: string
+	/**
+	 * R​e​c​o​n​n​e​c​t​ ​n​e​e​d​e​d
+	 */
+	connectionStatusReconnect: string
+	/**
+	 * E​x​p​i​r​e​s​ ​s​o​o​n
+	 */
+	connectionStatusExpiring: string
+	/**
+	 * E​x​p​i​r​e​d
+	 */
+	connectionStatusExpired: string
+	/**
+	 * T​e​s​t
+	 */
+	connectionTest: string
+	/**
+	 * R​e​p​l​a​c​e​ ​t​o​k​e​n
+	 */
+	connectionReplaceToken: string
+	/**
+	 * T​e​s​t​ ​a​n​d​ ​s​a​v​e
+	 */
+	connectionSave: string
+	/**
+	 * C​o​n​n​e​c​t​i​o​n​ ​s​a​v​e​d
+	 */
+	connectionSaved: string
+	/**
+	 * C​o​n​n​e​c​t​i​o​n​ ​d​e​l​e​t​e​d
+	 */
+	connectionDeleted: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​c​o​n​n​e​c​t​i​o​n​ ​a​n​d​ ​i​t​s​ ​t​o​k​e​n​?
+	 */
+	connectionDeleteConfirm: string
+	/**
+	 * C​o​n​n​e​c​t​e​d​ ​a​s​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	connectionTestSuccess: RequiredParams<'name'>
+	/**
+	 * E​r​r​o​r​ ​l​o​a​d​i​n​g​ ​c​o​n​n​e​c​t​i​o​n​s
+	 */
+	connectionErrorLoading: string
+	/**
+	 * E​r​r​o​r​ ​d​e​l​e​t​i​n​g​ ​t​h​e​ ​c​o​n​n​e​c​t​i​o​n
+	 */
+	connectionErrorDelete: string
+	/**
+	 * S​o​m​e​t​h​i​n​g​ ​w​e​n​t​ ​w​r​o​n​g​,​ ​p​l​e​a​s​e​ ​t​r​y​ ​a​g​a​i​n
+	 */
+	connectionErrorGeneric: string
+	/**
+	 * T​h​e​ ​t​o​o​l​ ​r​e​j​e​c​t​e​d​ ​t​h​e​ ​a​c​c​e​s​s​ ​t​o​k​e​n
+	 */
+	connectionErrorUnauthorized: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​c​o​n​n​e​c​t​,​ ​c​h​e​c​k​ ​t​h​e​ ​a​d​d​r​e​s​s​ ​a​n​d​ ​a​c​c​e​s​s​ ​t​o​k​e​n
+	 */
+	connectionErrorFailed: string
+	/**
+	 * E​n​t​e​r​ ​a​ ​f​u​l​l​ ​a​d​d​r​e​s​s​,​ ​s​t​a​r​t​i​n​g​ ​w​i​t​h​ ​h​t​t​p​s​:​/​/
+	 */
+	connectionErrorAddressInvalid: string
+	/**
+	 * T​h​i​s​ ​s​e​r​v​e​r​ ​d​o​e​s​ ​n​o​t​ ​a​l​l​o​w​ ​c​o​n​n​e​c​t​i​n​g​ ​t​o​ ​t​h​a​t​ ​a​d​d​r​e​s​s
+	 */
+	connectionErrorAddressNotAllowed: string
+	/**
+	 * E​n​t​e​r​ ​t​h​e​ ​a​c​c​o​u​n​t​ ​e​m​a​i​l
+	 */
+	connectionErrorAccountRequired: string
+	/**
+	 * R​e​p​l​a​c​e​ ​t​h​e​ ​a​c​c​e​s​s​ ​t​o​k​e​n​ ​t​o​ ​u​s​e​ ​t​h​i​s​ ​c​o​n​n​e​c​t​i​o​n​ ​a​g​a​i​n
+	 */
+	connectionErrorReconnect: string
+	/**
+	 * A​ ​s​u​b​s​c​r​i​p​t​i​o​n​ ​i​s​ ​n​e​e​d​e​d​ ​t​o​ ​u​s​e​ ​c​o​n​n​e​c​t​i​o​n​s
+	 */
+	connectionErrorSubscription: string
 }
 
 export type TranslationFunctions = {
@@ -9334,10 +9479,6 @@ export type TranslationFunctions = {
 	 */
 	retroTemplateDefault: () => LocalizedString
 	/**
-	 * Jira DataCenter
-	 */
-	jiradatacenterLabel: () => LocalizedString
-	/**
 	 * Login with {provider}
 	 */
 	loginWithSSO: (arg: { provider: unknown }) => LocalizedString
@@ -9441,10 +9582,6 @@ export type TranslationFunctions = {
 	 * Edit Poker Game
 	 */
 	modalEditPokerGame: () => LocalizedString
-	/**
-	 * Create Jira Instance
-	 */
-	modalCreateJiraInstance: () => LocalizedString
 	/**
 	 * Update Poker Settings
 	 */
@@ -12045,6 +12182,158 @@ export type TranslationFunctions = {
 	 * Error saving the team time zone
 	 */
 	checkinTeamTimezoneSaveError: () => LocalizedString
+	/**
+	 * Connections
+	 */
+	connectionsTitle: () => LocalizedString
+	/**
+	 * Add connection
+	 */
+	connectionsAdd: () => LocalizedString
+	/**
+	 * Connect your accounts in other tools. Only you can use them.
+	 */
+	connectionsDescription: () => LocalizedString
+	/**
+	 * No connections yet
+	 */
+	connectionsEmpty: () => LocalizedString
+	/**
+	 * Connect Jira to import your stories into Poker Planning.
+	 */
+	connectionsSubscribePitch: () => LocalizedString
+	/**
+	 * Log in to connect other tools
+	 */
+	connectionsLoginRequired: () => LocalizedString
+	/**
+	 * Name
+	 */
+	connectionName: () => LocalizedString
+	/**
+	 * Optional, the address is used when left empty
+	 */
+	connectionNameHint: () => LocalizedString
+	/**
+	 * Tool
+	 */
+	connectionTool: () => LocalizedString
+	/**
+	 * Address
+	 */
+	connectionAddress: () => LocalizedString
+	/**
+	 * For example https://yourteam.atlassian.net
+	 */
+	connectionAddressHint: () => LocalizedString
+	/**
+	 * Account email
+	 */
+	connectionAccount: () => LocalizedString
+	/**
+	 * Access token
+	 */
+	connectionToken: () => LocalizedString
+	/**
+	 * Stored encrypted and never shown again
+	 */
+	connectionTokenHint: () => LocalizedString
+	/**
+	 * Token expiry date
+	 */
+	connectionExpires: () => LocalizedString
+	/**
+	 * Optional, to be warned before it expires
+	 */
+	connectionExpiresHint: () => LocalizedString
+	/**
+	 * Status
+	 */
+	connectionStatus: () => LocalizedString
+	/**
+	 * Connected
+	 */
+	connectionStatusOK: () => LocalizedString
+	/**
+	 * Reconnect needed
+	 */
+	connectionStatusReconnect: () => LocalizedString
+	/**
+	 * Expires soon
+	 */
+	connectionStatusExpiring: () => LocalizedString
+	/**
+	 * Expired
+	 */
+	connectionStatusExpired: () => LocalizedString
+	/**
+	 * Test
+	 */
+	connectionTest: () => LocalizedString
+	/**
+	 * Replace token
+	 */
+	connectionReplaceToken: () => LocalizedString
+	/**
+	 * Test and save
+	 */
+	connectionSave: () => LocalizedString
+	/**
+	 * Connection saved
+	 */
+	connectionSaved: () => LocalizedString
+	/**
+	 * Connection deleted
+	 */
+	connectionDeleted: () => LocalizedString
+	/**
+	 * Delete this connection and its token?
+	 */
+	connectionDeleteConfirm: () => LocalizedString
+	/**
+	 * Connected as {name}
+	 */
+	connectionTestSuccess: (arg: { name: string }) => LocalizedString
+	/**
+	 * Error loading connections
+	 */
+	connectionErrorLoading: () => LocalizedString
+	/**
+	 * Error deleting the connection
+	 */
+	connectionErrorDelete: () => LocalizedString
+	/**
+	 * Something went wrong, please try again
+	 */
+	connectionErrorGeneric: () => LocalizedString
+	/**
+	 * The tool rejected the access token
+	 */
+	connectionErrorUnauthorized: () => LocalizedString
+	/**
+	 * Could not connect, check the address and access token
+	 */
+	connectionErrorFailed: () => LocalizedString
+	/**
+	 * Enter a full address, starting with https://
+	 */
+	connectionErrorAddressInvalid: () => LocalizedString
+	/**
+	 * This server does not allow connecting to that address
+	 */
+	connectionErrorAddressNotAllowed: () => LocalizedString
+	/**
+	 * Enter the account email
+	 */
+	connectionErrorAccountRequired: () => LocalizedString
+	/**
+	 * Replace the access token to use this connection again
+	 */
+	connectionErrorReconnect: () => LocalizedString
+	/**
+	 * A subscription is needed to use connections
+	 */
+	connectionErrorSubscription: () => LocalizedString
 }
 
 export type Formatters = {}

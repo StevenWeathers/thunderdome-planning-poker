@@ -218,6 +218,42 @@ definitions:
     - colorLegend
     - name
     type: object
+  http.connectionRequestBody:
+    properties:
+      account:
+        maxLength: 320
+        type: string
+      address:
+        maxLength: 2048
+        type: string
+      expiresAt:
+        description: ExpiresAt is the day the token expires, as YYYY-MM-DD, where
+          known
+        type: string
+      name:
+        maxLength: 100
+        type: string
+      provider:
+        maxLength: 64
+        type: string
+      token:
+        maxLength: 4096
+        type: string
+    required:
+    - address
+    - provider
+    - token
+    type: object
+  http.connectionTokenRequestBody:
+    properties:
+      expiresAt:
+        type: string
+      token:
+        maxLength: 4096
+        type: string
+    required:
+    - token
+    type: object
   http.departmentResponse:
     properties:
       department:
@@ -1609,6 +1645,21 @@ definitions:
     required:
     - verifyId
     type: object
+  integration.Descriptor:
+    properties:
+      accountRequired:
+        description: AccountRequired is for tools that need the person's account name
+          or email with the token
+        type: boolean
+      id:
+        type: string
+      name:
+        type: string
+      requiresHttps:
+        description: RequiresHTTPS refuses plain HTTP addresses, for tools that are
+          only served over HTTPS
+        type: boolean
+    type: object
   thunderdome.APIKey:
     properties:
       active:
@@ -1832,6 +1883,38 @@ definitions:
       updatedAt:
         type: string
     type: object
+  thunderdome.Connection:
+    properties:
+      account:
+        type: string
+      authType:
+        type: string
+      baseUrl:
+        description: BaseURL is the tool's site address
+        type: string
+      createdAt:
+        type: string
+      expiresAt:
+        type: string
+      id:
+        type: string
+      lastError:
+        type: string
+      lastUsedAt:
+        type: string
+      lastUsedFor:
+        type: string
+      name:
+        type: string
+      provider:
+        type: string
+      status:
+        type: string
+      updatedAt:
+        type: string
+      userId:
+        type: string
+    type: object
   thunderdome.Credential:
     properties:
       created_date:
@@ -1948,6 +2031,13 @@ definitions:
         items:
           type: string
         type: array
+    type: object
+  thunderdome.ExternalAccount:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
     type: object
   thunderdome.FoundItem:
     properties:
@@ -6657,6 +6747,26 @@ paths:
       summary: Get Public Estimation Scale
       tags:
       - estimation-scale
+  /integration-providers:
+    get:
+      description: list the tools that can be connected to
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/integration.Descriptor'
+                  type: array
+              type: object
+      summary: Get Integration Providers
+      tags:
+      - integration
   /maintenance/clean-battles:
     delete:
       description: Deletes battles older than {config.cleanup_battles_days_old} based
@@ -20106,6 +20216,209 @@ paths:
       summary: Create Poker Game
       tags:
       - poker
+  /users/{userId}/connections:
+    get:
+      description: list a user's connections to other tools, their tokens are never
+        returned
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Connection'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get User Connections
+      tags:
+      - integration
+    post:
+      description: connect to another tool, the connection is tested before it is
+        saved. API keys can't be used.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: new connection
+        in: body
+        name: connection
+        required: true
+        schema:
+          $ref: '#/definitions/http.connectionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Connection'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Create User Connection
+      tags:
+      - integration
+  /users/{userId}/connections/{connectionId}:
+    delete:
+      description: remove a connection and its token. API keys can't be used.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the connection ID
+        in: path
+        name: connectionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Delete User Connection
+      tags:
+      - integration
+  /users/{userId}/connections/{connectionId}/test:
+    post:
+      description: check that the other tool accepts a connection's token. API keys
+        can't be used.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the connection ID
+        in: path
+        name: connectionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ExternalAccount'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Test User Connection
+      tags:
+      - integration
+  /users/{userId}/connections/{connectionId}/token:
+    put:
+      description: replace a connection's token, which is tested before it is saved.
+        API keys can't be used.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the connection ID
+        in: path
+        name: connectionId
+        required: true
+        type: string
+      - description: new token
+        in: body
+        name: token
+        required: true
+        schema:
+          $ref: '#/definitions/http.connectionTokenRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Connection'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Replace User Connection Token
+      tags:
+      - integration
   /users/{userId}/credential:
     get:
       description: Gets a users credential

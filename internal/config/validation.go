@@ -23,6 +23,11 @@ func (i ValidationIssue) Error() string {
 	return fmt.Sprintf("%s: %s", i.Key, i.Message)
 }
 
+// UsesDefaultAESHashKey reports whether stored secrets are encrypted with the public default key
+func (c Config) UsesDefaultAESHashKey() bool {
+	return c.Config.AesHashkey == defaultConfigAESHashkey
+}
+
 // Validate returns config issues that should be resolved before running in a non-development environment.
 func (c Config) Validate() []ValidationIssue {
 	issues := make([]ValidationIssue, 0)

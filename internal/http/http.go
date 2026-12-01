@@ -223,6 +223,17 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("DELETE "+prefix+"/api/users/{userId}/jira-instances/{instanceId}", a.userOnly(a.entityUserOnly(a.subscribedEntityUserOnly(a.handleJiraInstanceDelete()))))
 	router.Handle("POST "+prefix+"/api/users/{userId}/jira-instances/{instanceId}/jql-story-search", a.userOnly(a.entityUserOnly(a.subscribedEntityUserOnly(a.handleJiraStoryJQLSearch()))))
 
+	// connections to other tools hold the person's tokens, so API keys can't reach them
+	connections := func(h http.HandlerFunc) http.HandlerFunc {
+		return a.userOnly(a.signedInOnly(a.registeredUserOnly(h)))
+	}
+	router.Handle("GET "+prefix+"/api/integration-providers", connections(a.handleGetIntegrationProviders()))
+	router.Handle("GET "+prefix+"/api/users/{userId}/connections", connections(a.entityUserOnly(a.handleGetUserConnections())))
+	router.Handle("POST "+prefix+"/api/users/{userId}/connections", connections(a.entityUserOnly(a.handleCreateUserConnection())))
+	router.Handle("PUT "+prefix+"/api/users/{userId}/connections/{connectionId}/token", connections(a.entityUserOnly(a.handleReplaceUserConnectionToken())))
+	router.Handle("POST "+prefix+"/api/users/{userId}/connections/{connectionId}/test", connections(a.entityUserOnly(a.handleTestUserConnection())))
+	router.Handle("DELETE "+prefix+"/api/users/{userId}/connections/{connectionId}", connections(a.entityUserOnly(a.handleDeleteUserConnection())))
+
 	if a.Config.ExternalAPIEnabled {
 		router.Handle("GET "+prefix+"/api/users/{userId}/apikeys", a.userOnly(a.entityUserOnly(a.handleUserAPIKeys())))
 		router.Handle("POST "+prefix+"/api/users/{userId}/apikeys", a.userOnly(a.verifiedUserOnly(a.handleAPIKeyGenerate())))

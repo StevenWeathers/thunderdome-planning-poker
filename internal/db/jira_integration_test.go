@@ -37,7 +37,7 @@ func TestJiraInstanceTokens(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "second", used.AccessToken)
 	var stored string
-	require.NoError(t, d.DB.QueryRow(`SELECT access_token FROM thunderdome.jira_instance WHERE id = $1`, created.ID).
+	require.NoError(t, d.DB.QueryRow(`SELECT secret FROM thunderdome.integration_connection WHERE id = $1`, created.ID).
 		Scan(&stored))
 	assert.NotContains(t, stored, "second")
 }

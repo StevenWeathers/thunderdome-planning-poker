@@ -16,6 +16,7 @@ const (
 	contextKeyUserID          contextKey = "userId"
 	contextKeyUserType        contextKey = "userType"
 	apiKeyHeaderName          string     = "X-API-Key"
+	contextKeyAPIKeyAuth      contextKey = "apiKeyAuth"
 	contextKeyUserTeamRoles   contextKey = "userTeamRoles"
 	contextKeyOrgRole         contextKey = "orgRole"
 	contextKeyDepartmentRole  contextKey = "departmentRole"
@@ -145,6 +146,7 @@ type Service struct {
 	OrganizationDataSvc        OrganizationDataSvc
 	AdminDataSvc               AdminDataSvc
 	JiraDataSvc                JiraDataSvc
+	IntegrationSvc             IntegrationSvc
 	SubscriptionDataSvc        SubscriptionDataSvc
 	RetroTemplateDataSvc       RetroTemplateDataSvc
 	RetroTagDataSvc            RetroTagDataSvc

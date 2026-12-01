@@ -115,8 +115,22 @@ func (s *Service) userOnly(h http.HandlerFunc) http.HandlerFunc {
 
 		ctx = context.WithValue(ctx, contextKeyUserID, user.ID)
 		ctx = context.WithValue(ctx, contextKeyUserType, user.Type)
+		ctx = context.WithValue(ctx, contextKeyAPIKeyAuth, apiKey != "" && s.Config.ExternalAPIEnabled)
 
 		h(w, r.WithContext(ctx))
+	}
+}
+
+// signedInOnly rejects requests made with an API key, for what only the person themselves may do. It goes inside
+// userOnly.
+func (s *Service) signedInOnly(h http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if apiKey, ok := r.Context().Value(contextKeyAPIKeyAuth).(bool); !ok || apiKey {
+			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "API_KEY_NOT_ALLOWED"))
+			return
+		}
+
+		h(w, r)
 	}
 }
 

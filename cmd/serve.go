@@ -4,8 +4,12 @@ import (
 	"context"
 	_ "embed"
 
+	integrationData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/integration"
 	jiraData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/jira"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/httpx"
+	jiraProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/jira"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/webhook/subscription"
 
@@ -85,6 +89,22 @@ func init() {
 	RootCmd.AddCommand(liveCmd)
 }
 
+// stored tokens are only as private as the key they are encrypted with, and the default one is public
+func warnIfConnectionsUseDefaultKey(c config.Config, store *integrationData.Service, logger *otelzap.Logger) {
+	if !c.UsesDefaultAESHashKey() {
+		return
+	}
+	used, err := store.HasConnections(context.Background())
+	if err != nil {
+		logger.Error("unable to check for connections", zap.Error(err))
+		return
+	}
+	if used {
+		logger.Warn("people's tokens for other tools are encrypted with the default config.aes_hashkey, which is public. " +
+			"Set your own and ask people to enter their tokens again.")
+	}
+}
+
 func serve(embedUseOS bool) {
 	version := RootCmd.Version
 	zlog, _ := zap.NewProduction(
@@ -161,6 +181,16 @@ func serve(embedUseOS bool) {
 	subscriptionDataSvc := &subscriptionData.Service{DB: d.DB, Logger: logger}
 	jiraDataSvc := &jiraData.Service{DB: d.DB, Logger: logger, AESHashKey: d.Config.AESHashkey}
 	retroTemplateDataSvc := &retrotemplate.Service{DB: d.DB, Logger: logger}
+	connectionDataSvc := &integrationData.Service{DB: d.DB, Logger: logger, AESHashKey: d.Config.AESHashkey}
+	warnIfConnectionsUseDefaultKey(c, connectionDataSvc, logger)
+	integrationSvc := &integration.Service{
+		Registry:             integration.NewRegistry(jiraProvider.Cloud{}, jiraProvider.DataCenter{}),
+		Store:                connectionDataSvc,
+		Subscriptions:        subscriptionDataSvc,
+		SubscriptionsEnabled: c.Config.SubscriptionsEnabled,
+		HTTPClient:           httpx.New(httpx.Options{BlockPrivateAddresses: c.Config.IntegrationsBlockPrivateAddresses}),
+		Logger:               logger,
+	}
 	projectDataSvc := &project.Service{DB: d.DB, Logger: logger}
 	healthCheckDataSvc := &healthcheck.Service{DB: d.DB}
 	notificationDataSvc := &notification.Service{DB: d.DB, Logger: logger}
@@ -294,6 +324,7 @@ func serve(embedUseOS bool) {
 		AdminDataSvc:               adminService,
 		SubscriptionDataSvc:        subscriptionDataSvc,
 		JiraDataSvc:                jiraDataSvc,
+		IntegrationSvc:             integrationSvc,
 		RetroTemplateDataSvc:       retroTemplateDataSvc,
 		ColorLegendTemplateDataSvc: storyboardService,
 		PersonaTemplateDataSvc:     storyboardService,

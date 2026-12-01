@@ -1,0 +1,132 @@
+import { describe, expect, it, vi } from 'vitest';
+import { render } from 'vitest-browser-svelte';
+import { page, userEvent } from 'vitest/browser';
+import Connections from './Connections.svelte';
+import { user } from '../../stores';
+import { get } from 'svelte/store';
+import type { SessionUser } from '../../types/user';
+
+const json = (data: unknown) => Promise.resolve({ json: () => Promise.resolve({ data }) });
+const failure = (error: string) => Promise.reject([new Error(), { json: () => Promise.resolve({ error }) }]);
+
+const providers = [
+  { id: 'jira_cloud', name: 'Jira Cloud', requiresHttps: true, accountRequired: true },
+  { id: 'jira_data_center', name: 'Jira Data Center', requiresHttps: false, accountRequired: false },
+];
+
+const connection = (over: object = {}) => ({
+  id: 'c1',
+  provider: 'jira_cloud',
+  name: 'Work',
+  baseUrl: 'https://work.atlassian.net',
+  account: 'a@example.com',
+  status: 'ok',
+  expiresAt: null,
+  ...over,
+});
+
+const signedIn = { id: 'user-1', name: 'Jane', rank: 'REGISTERED', subscribed: true } as SessionUser;
+
+function show(connections: object[], answer: (url: string) => Promise<unknown> = () => json({})) {
+  user.create(signedIn);
+  const xfetch = vi.fn((url: string, config?: any) => {
+    if (url === '/api/integration-providers') return json(providers);
+    if (url === '/api/users/user-1/connections' && !config) return json(connections);
+    return answer(url);
+  });
+  const notifications = { success: vi.fn(), danger: vi.fn() };
+
+  render(Connections, { xfetch: xfetch as any, notifications: notifications as any });
+
+  return { xfetch, notifications };
+}
+
+const sent = (xfetch: ReturnType<typeof vi.fn>, url: string) =>
+  (xfetch.mock.calls as any[]).find(call => call[0] === url && call[1])?.[1];
+
+describe('Connections component', () => {
+  it('shows which connections need attention', async () => {
+    const soon = new Date(Date.now() + 3 * 86_400_000).toISOString();
+    show([
+      connection(),
+      connection({ id: 'c2', name: 'Old', status: 'reconnect' }),
+      connection({ id: 'c3', name: 'Ending', expiresAt: soon }),
+      connection({ id: 'c4', name: 'Ended', expiresAt: '2020-01-01T00:00:00Z' }),
+    ]);
+
+    await expect.element(page.getByText('Connected', { exact: true })).toBeInTheDocument();
+    await expect.element(page.getByText('Reconnect needed')).toBeInTheDocument();
+    await expect.element(page.getByText('Expires soon')).toBeInTheDocument();
+    await expect.element(page.getByText('Expired', { exact: true })).toBeInTheDocument();
+  });
+
+  it('adds a connection, asking for an email only where the tool needs one', async () => {
+    const { xfetch, notifications } = show([]);
+
+    await userEvent.click(page.getByTestId('connection-add'));
+    await expect.element(page.getByLabelText('Account email')).toBeInTheDocument();
+    await userEvent.selectOptions(page.getByLabelText('Tool'), 'jira_data_center');
+    expect(page.getByLabelText('Account email').query()).toBeNull();
+
+    await userEvent.fill(page.getByLabelText('Address'), 'https://jira.example.com');
+    await userEvent.fill(page.getByLabelText('Access token'), 'secret');
+    await userEvent.click(page.getByTestId('connection-save'));
+
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalled());
+    expect(sent(xfetch, '/api/users/user-1/connections')?.body).toEqual({
+      provider: 'jira_data_center',
+      name: '',
+      address: 'https://jira.example.com',
+      account: '',
+      token: 'secret',
+      expiresAt: '',
+    });
+  });
+
+  it('replaces a token without asking for the address again', async () => {
+    const { xfetch, notifications } = show([connection({ status: 'reconnect' })], () =>
+      failure('CONNECTION_UNAUTHORIZED'),
+    );
+
+    await userEvent.click(page.getByTestId('connection-replace'));
+    expect(page.getByLabelText('Address').query()).toBeNull();
+    await userEvent.fill(page.getByLabelText('Access token'), 'new-token');
+    await userEvent.click(page.getByTestId('connection-save'));
+
+    await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith('The tool rejected the access token'));
+    expect(sent(xfetch, '/api/users/user-1/connections/c1/token')).toEqual({
+      method: 'PUT',
+      body: { token: 'new-token', expiresAt: '' },
+    });
+  });
+
+  it('tests a connection and says who it signs in as', async () => {
+    const { notifications } = show([connection()], () => json({ name: 'J Doe' }));
+
+    await userEvent.click(page.getByTestId('connection-test'));
+
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('Connected as J Doe'));
+  });
+
+  it('notes that the subscription ended, keeping the connections removable', async () => {
+    const { notifications } = show([connection()], () => failure('REQUIRES_SUBSCRIBED_USER'));
+
+    await userEvent.click(page.getByTestId('connection-test'));
+
+    await vi.waitFor(() =>
+      expect(notifications.danger).toHaveBeenCalledWith('A subscription is needed to use connections'),
+    );
+    expect(get(user)).toEqual({ ...signedIn, subscribed: false });
+    await expect.element(page.getByTestId('connection-delete')).toBeInTheDocument();
+  });
+
+  it('deletes a connection once confirmed', async () => {
+    const { xfetch } = show([connection()]);
+
+    await userEvent.click(page.getByTestId('connection-delete'));
+    expect(sent(xfetch, '/api/users/user-1/connections/c1')).toBeUndefined();
+    await userEvent.click(page.getByRole('button', { name: 'Confirm Delete' }));
+
+    await vi.waitFor(() => expect(sent(xfetch, '/api/users/user-1/connections/c1')).toEqual({ method: 'DELETE' }));
+  });
+});
