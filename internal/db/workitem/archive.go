@@ -94,22 +94,27 @@ func recordForTree(ctx context.Context, tx *sql.Tx, query string, itemID string,
 // ArchiveItem archives an item and the items under it. One already archived is left as it is.
 func (s *Service) ArchiveItem(ctx context.Context, projectID string, itemID string, userID string) error {
 	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
-		state, err := findArchiveState(ctx, tx, projectID, itemID)
-		if err != nil || state.archived {
-			return err
-		}
-
-		return recordForTree(ctx, tx,
-			`WITH RECURSIVE tree AS (
-				SELECT id FROM thunderdome.project_item WHERE id = $1
-				UNION SELECT child.id FROM thunderdome.project_item child JOIN tree ON child.parent_id = tree.id
-			)
-			UPDATE thunderdome.project_item SET archived_at = NOW(), updated_at = NOW()
-			WHERE id IN (SELECT id FROM tree) AND archived_at IS NULL
-			RETURNING id`,
-			itemID, state.key, userID, thunderdome.ItemHistoryArchived, thunderdome.NotificationTypeItemArchived,
-		)
+		return archiveItem(ctx, tx, projectID, itemID, userID)
 	})
+}
+
+// archiveItem is ArchiveItem within a change to the project
+func archiveItem(ctx context.Context, tx *sql.Tx, projectID string, itemID string, userID string) error {
+	state, err := findArchiveState(ctx, tx, projectID, itemID)
+	if err != nil || state.archived {
+		return err
+	}
+
+	return recordForTree(ctx, tx,
+		`WITH RECURSIVE tree AS (
+			SELECT id FROM thunderdome.project_item WHERE id = $1
+			UNION SELECT child.id FROM thunderdome.project_item child JOIN tree ON child.parent_id = tree.id
+		)
+		UPDATE thunderdome.project_item SET archived_at = NOW(), updated_at = NOW()
+		WHERE id IN (SELECT id FROM tree) AND archived_at IS NULL
+		RETURNING id`,
+		itemID, state.key, userID, thunderdome.ItemHistoryArchived, thunderdome.NotificationTypeItemArchived,
+	)
 }
 
 // RestoreItem restores an item along with those under it that were archived with it, leaving any archived on their

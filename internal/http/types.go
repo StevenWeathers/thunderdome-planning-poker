@@ -741,6 +741,7 @@ type WorkItemDataSvc interface {
 	CreateItem(ctx context.Context, projectID string, userID string, input thunderdome.ItemInput) (*thunderdome.Item, error)
 	UpdateItem(ctx context.Context, projectID string, itemID string, input thunderdome.ItemInput) (*thunderdome.Item, error)
 	PatchItem(ctx context.Context, projectID string, itemID string, patch thunderdome.ItemPatch) (*thunderdome.Item, error)
+	ChangeItems(ctx context.Context, projectID string, itemIDs []string, change thunderdome.ItemBulkChange) error
 	DeleteItem(ctx context.Context, projectID string, itemID string, userID string, isAdmin bool) error
 	RankItem(ctx context.Context, projectID string, itemID string, afterID string, beforeID string) error
 	MoveItem(ctx context.Context, projectID string, itemID string, userID string, statusID string, afterID string, beforeID string) error

@@ -419,6 +419,46 @@ definitions:
     - deadline
     - name
     type: object
+  http.itemBulkRequestBody:
+    properties:
+      addLabels:
+        items:
+          type: string
+        maxItems: 10
+        type: array
+      archive:
+        description: Archive archives the items and those under them, after any other
+          changes
+        type: boolean
+      assigneeIds:
+        description: AssigneeIDs replaces the assignees, empty unassigns everyone
+        items:
+          type: string
+        type: array
+      itemIds:
+        description: ItemIDs holds at most thunderdome.ItemBulkMaxItems
+        items:
+          type: string
+        minItems: 1
+        type: array
+      releaseId:
+        description: ReleaseID and SprintID are empty to take the items out of their
+          release or sprint
+        type: string
+      removeLabels:
+        items:
+          type: string
+        maxItems: 100
+        type: array
+      sprintId:
+        type: string
+      statusId:
+        description: StatusID, ReleaseID, SprintID and AssigneeIDs are left out to
+          keep what each item has
+        type: string
+    required:
+    - itemIds
+    type: object
   http.itemCommentRequestBody:
     properties:
       content:
@@ -12422,6 +12462,56 @@ paths:
       summary: Resend Project Invite
       tags:
       - project
+  /projects/{projectId}/item-bulk:
+    put:
+      consumes:
+      - application/json
+      description: makes the same changes to up to 500 work items, or archives them.
+        Nothing changes when any item can't be.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the items and what to change
+        in: body
+        name: change
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemBulkRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Bulk Change Project Items
+      tags:
+      - workItem
   /projects/{projectId}/item-export:
     post:
       consumes:

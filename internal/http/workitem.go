@@ -217,6 +217,92 @@ func (s *Service) itemInput(w http.ResponseWriter, r *http.Request) (thunderdome
 	return input, true
 }
 
+type itemBulkRequestBody struct {
+	// ItemIDs holds at most thunderdome.ItemBulkMaxItems
+	ItemIDs []string `json:"itemIds" validate:"required,min=1,dive,uuid"`
+	// StatusID, ReleaseID, SprintID and AssigneeIDs are left out to keep what each item has
+	StatusID *string `json:"statusId"`
+	// ReleaseID and SprintID are empty to take the items out of their release or sprint
+	ReleaseID *string `json:"releaseId"`
+	SprintID  *string `json:"sprintId"`
+	// AssigneeIDs replaces the assignees, empty unassigns everyone
+	AssigneeIDs  *[]string `json:"assigneeIds"`
+	AddLabels    []string  `json:"addLabels" validate:"max=10"`
+	RemoveLabels []string  `json:"removeLabels" validate:"max=100"`
+	// Archive archives the items and those under them, after any other changes
+	Archive bool `json:"archive"`
+}
+
+// handleProjectItemBulk changes several work items at once
+//
+//	@Summary		Bulk Change Project Items
+//	@Description	makes the same changes to up to 500 work items, or archives them. Nothing changes when any item can't be.
+//	@Tags			workItem
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId	path		string				true	"the project ID"
+//	@Param			change		body		itemBulkRequestBody	true	"the items and what to change"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/item-bulk [put]
+func (s *Service) handleProjectItemBulk() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+		var body itemBulkRequestBody
+		if !s.decodeBody(w, r, &body) {
+			return
+		}
+
+		errs := []error{validate.Struct(body)}
+		if len(body.ItemIDs) > thunderdome.ItemBulkMaxItems {
+			errs = append(errs, errors.New("too many items"))
+		}
+		for value, rules := range map[*string]string{
+			body.StatusID: "required,uuid", body.ReleaseID: "omitempty,uuid", body.SprintID: "omitempty,uuid",
+		} {
+			if value != nil {
+				errs = append(errs, validate.Var(*value, rules))
+			}
+		}
+		if body.AssigneeIDs != nil {
+			errs = append(errs, validate.Var(*body.AssigneeIDs, "max=20,dive,uuid"))
+		}
+
+		change := thunderdome.ItemBulkChange{
+			StatusID: body.StatusID, ReleaseID: body.ReleaseID, SprintID: body.SprintID,
+			AssigneeIDs: body.AssigneeIDs, AddLabels: body.AddLabels, RemoveLabels: body.RemoveLabels,
+			Archive: body.Archive,
+		}
+		if !change.Edits() && !change.Archive {
+			errs = append(errs, errors.New("nothing to change"))
+		}
+		if err := errors.Join(errs...); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
+		change.ActorID, _ = r.Context().Value(contextKeyUserID).(string)
+		userType, _ := r.Context().Value(contextKeyUserType).(string)
+		change.ActorIsAdmin = userType == thunderdome.AdminUserType
+		change.ActorIsProjectAdmin = isProjectAdmin(r.Context())
+
+		if err := s.WorkItemDataSvc.ChangeItems(r.Context(), ids[0], body.ItemIDs, change); err != nil {
+			s.workItemFailure(w, r, "bulk change items", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
 // handleGetProjectItemOptions gets the types, statuses and priorities of a project's work items
 //
 //	@Summary		Get Project Item Options

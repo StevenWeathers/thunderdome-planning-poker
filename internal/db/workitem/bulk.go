@@ -1,0 +1,107 @@
+package workitem
+
+import (
+	"context"
+	"database/sql"
+	"fmt"
+	"slices"
+	"strings"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// ChangeItems makes the same changes to several of a project's items at once: all of them, or none when any can't be
+// made. Each item follows the rules of changing it alone.
+func (s *Service) ChangeItems(ctx context.Context, projectID string, itemIDs []string,
+	change thunderdome.ItemBulkChange,
+) error {
+	addLabels, err := thunderdome.NormalizeItemLabels(change.AddLabels)
+	if err != nil {
+		return err
+	}
+	change.AddLabels = addLabels
+
+	err = s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		if change.Edits() {
+			for _, itemID := range itemIDs {
+				if err := s.editItem(ctx, tx, projectID, itemID, change); err != nil {
+					return err
+				}
+			}
+		}
+		if !change.Archive {
+			return nil
+		}
+		// after every edit, as archiving an item takes those under it along and they could not be edited after that
+		for _, itemID := range itemIDs {
+			if err := archiveItem(ctx, tx, projectID, itemID, change.ActorID); err != nil {
+				return err
+			}
+		}
+
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	s.pruneAfterChange(ctx, projectID)
+
+	return nil
+}
+
+// editItem applies the field changes of a bulk change to one active item, leaving one they don't differ from untouched
+func (s *Service) editItem(ctx context.Context, tx *sql.Tx, projectID string, itemID string,
+	change thunderdome.ItemBulkChange,
+) error {
+	if err := ensureActive(ctx, tx, projectID, itemID); err != nil {
+		return err
+	}
+	input, err := storedInput(ctx, tx, projectID, itemID)
+	if err != nil {
+		return err
+	}
+	var releaseID, sprintID string
+	if err := tx.QueryRowContext(ctx,
+		`SELECT COALESCE(release_id::text, ''), COALESCE(sprint_id::text, '')
+		FROM thunderdome.project_item WHERE id = $1`,
+		itemID,
+	).Scan(&releaseID, &sprintID); err != nil {
+		return fmt.Errorf("get item to change error: %w", err)
+	}
+
+	before := input
+	before.Labels, before.AssigneeIDs = slices.Clone(input.Labels), slices.Clone(input.AssigneeIDs)
+	description := input.Description
+
+	patch := thunderdome.ItemPatch{
+		StatusID: change.StatusID, ReleaseID: change.ReleaseID, SprintID: change.SprintID,
+		ActorID: change.ActorID, ActorIsAdmin: change.ActorIsAdmin, ActorIsProjectAdmin: change.ActorIsProjectAdmin,
+	}
+	if change.AssigneeIDs != nil {
+		// each item gets its own copy, as saving sorts them
+		assignees := slices.Clone(*change.AssigneeIDs)
+		patch.AssigneeIDs = &assignees
+	}
+	patch.Apply(&input)
+
+	input.Labels = slices.DeleteFunc(input.Labels, func(label string) bool {
+		return slices.ContainsFunc(change.RemoveLabels, func(removed string) bool {
+			return strings.EqualFold(label, strings.Join(strings.Fields(removed), " "))
+		})
+	})
+	input.Labels = append(input.Labels, change.AddLabels...)
+	if err := input.Normalize(); err != nil {
+		return err
+	}
+	slices.Sort(before.AssigneeIDs)
+
+	unchanged := input.StatusID == before.StatusID && slices.Equal(input.Labels, before.Labels) &&
+		slices.Equal(input.AssigneeIDs, before.AssigneeIDs) &&
+		(change.ReleaseID == nil || *change.ReleaseID == releaseID) &&
+		(change.SprintID == nil || *change.SprintID == sprintID)
+	if unchanged {
+		return nil
+	}
+
+	return s.updateItem(ctx, tx, projectID, itemID, input, description)
+}

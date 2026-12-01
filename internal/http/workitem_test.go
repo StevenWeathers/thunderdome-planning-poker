@@ -143,6 +143,10 @@ func (s *workItemStub) SearchItemReporters(_ context.Context, _ string, _ string
 	return []*thunderdome.ItemAssignee{}, s.err
 }
 
+func (s *workItemStub) ChangeItems(_ context.Context, _ string, _ []string, _ thunderdome.ItemBulkChange) error {
+	return s.err
+}
+
 func TestWorkItemHandlers(t *testing.T) {
 	validate = validator.New()
 
@@ -313,12 +317,13 @@ func TestWorkItemRoutes(t *testing.T) {
 	base := "/api/projects/" + scopeProjectID
 	item := base + "/items/" + scopeItemID
 	body := `{"title":"a","typeId":"` + scopeLookupID + `","afterId":"` + scopeLookupID + `","relation":"blocks","itemId":"` +
-		scopeItemID + `"}`
+		scopeItemID + `","itemIds":["` + scopeItemID + `"],"archive":true}`
 	routes := []struct{ method, path string }{
 		{http.MethodGet, base + "/item-options"},
 		{http.MethodGet, base + "/assignable-users"},
 		{http.MethodGet, base + "/item-labels"},
 		{http.MethodGet, base + "/reporter-candidates"},
+		{http.MethodPut, base + "/item-bulk"},
 		{http.MethodGet, base + "/items"},
 		{http.MethodPost, base + "/items"},
 		{http.MethodGet, item},

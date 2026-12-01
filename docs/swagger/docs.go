@@ -13750,6 +13750,82 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/item-bulk": {
+            "put": {
+                "description": "makes the same changes to up to 500 work items, or archives them. Nothing changes when any item can't be.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Bulk Change Project Items",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the items and what to change",
+                        "name": "change",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.itemBulkRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/item-export": {
             "post": {
                 "description": "downloads up to 500 of a project's work items as CSV, XML or JSON, without images or attachments",
@@ -29307,6 +29383,58 @@ const docTemplate = `{
                 "name": {
                     "type": "string",
                     "maxLength": 255
+                }
+            }
+        },
+        "http.itemBulkRequestBody": {
+            "type": "object",
+            "required": [
+                "itemIds"
+            ],
+            "properties": {
+                "addLabels": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "archive": {
+                    "description": "Archive archives the items and those under them, after any other changes",
+                    "type": "boolean"
+                },
+                "assigneeIds": {
+                    "description": "AssigneeIDs replaces the assignees, empty unassigns everyone",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "itemIds": {
+                    "description": "ItemIDs holds at most thunderdome.ItemBulkMaxItems",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "releaseId": {
+                    "description": "ReleaseID and SprintID are empty to take the items out of their release or sprint",
+                    "type": "string"
+                },
+                "removeLabels": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "sprintId": {
+                    "type": "string"
+                },
+                "statusId": {
+                    "description": "StatusID, ReleaseID, SprintID and AssigneeIDs are left out to keep what each item has",
+                    "type": "string"
                 }
             }
         },

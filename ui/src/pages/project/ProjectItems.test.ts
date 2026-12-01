@@ -88,6 +88,40 @@ describe('ProjectItems', () => {
     expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items?limit=50&offset=0');
   });
 
+  it('changes the chosen items together', async () => {
+    const { xfetch, notifications } = setup([{ ...item, labels: ['old'] }]);
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select APP-1' }));
+    await userEvent.click(page.getByTestId('bulk-edit'));
+
+    const apply = page.getByTestId('bulk-apply');
+    await expect.element(apply).toBeDisabled();
+    const dialog = page.getByRole('dialog');
+    await userEvent.selectOptions(dialog.getByLabelText('Status'), 'done');
+    await userEvent.selectOptions(dialog.getByLabelText('Assignees'), 'Unassigned');
+    await userEvent.click(dialog.getByRole('checkbox', { name: 'old' }));
+    await userEvent.click(apply);
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-bulk', {
+      method: 'PUT',
+      body: { itemIds: ['item-1'], statusId: 'done', assigneeIds: [], removeLabels: ['old'] },
+    });
+    await expect.poll(() => notifications.success.mock.calls.length).toBe(1);
+    // the selection starts over
+    await expect.poll(() => page.getByTestId('bulk-edit').query()).toBeNull();
+  });
+
+  it('archives the chosen items once confirmed', async () => {
+    const { xfetch } = setup();
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select APP-1' }));
+    await userEvent.click(page.getByTestId('bulk-archive'));
+    await userEvent.click(page.getByTestId('confirm-confirm'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-bulk', {
+      method: 'PUT',
+      body: { itemIds: ['item-1'], archive: true },
+    });
+  });
+
   it('says when there are none', async () => {
     setup([]);
 

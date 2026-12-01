@@ -5931,6 +5931,54 @@ type RootTranslation = {
 	 */
 	workItemsSelectNone: string
 	/**
+	 * E​d​i​t​ ​s​e​l​e​c​t​e​d
+	 */
+	workItemsBulkEdit: string
+	/**
+	 * D​o​n​'​t​ ​c​h​a​n​g​e
+	 */
+	workItemsBulkKeep: string
+	/**
+	 * U​n​a​s​s​i​g​n​e​d
+	 */
+	workItemsBulkUnassigned: string
+	/**
+	 * A​d​d​ ​l​a​b​e​l​s
+	 */
+	workItemsBulkAddLabels: string
+	/**
+	 * R​e​m​o​v​e​ ​l​a​b​e​l​s
+	 */
+	workItemsBulkRemoveLabels: string
+	/**
+	 * A​p​p​l​y​ ​c​h​a​n​g​e​s
+	 */
+	workItemsBulkApply: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​s​ ​u​p​d​a​t​e​d​.
+	 */
+	workItemsBulkSaved: string
+	/**
+	 * T​h​e​ ​w​o​r​k​ ​i​t​e​m​s​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​c​h​a​n​g​e​d​.​ ​N​o​t​h​i​n​g​ ​w​a​s​ ​s​a​v​e​d​.
+	 */
+	workItemsBulkError: string
+	/**
+	 * A​r​c​h​i​v​e​ ​s​e​l​e​c​t​e​d
+	 */
+	workItemsBulkArchive: string
+	/**
+	 * A​r​c​h​i​v​e​ ​t​h​e​ ​s​e​l​e​c​t​e​d​ ​i​t​e​m​s​ ​a​n​d​ ​t​h​e​ ​i​t​e​m​s​ ​u​n​d​e​r​ ​t​h​e​m​?
+	 */
+	workItemsBulkArchiveConfirm: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​s​ ​a​r​c​h​i​v​e​d​.
+	 */
+	workItemsBulkArchived: string
+	/**
+	 * T​h​e​ ​w​o​r​k​ ​i​t​e​m​s​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​a​r​c​h​i​v​e​d​.
+	 */
+	workItemsBulkArchiveError: string
+	/**
 	 * S​e​l​e​c​t​ ​{​k​e​y​}
 	 * @param {string} key
 	 */
@@ -11805,6 +11853,54 @@ export type TranslationFunctions = {
 	 * Clear selection
 	 */
 	workItemsSelectNone: () => LocalizedString
+	/**
+	 * Edit selected
+	 */
+	workItemsBulkEdit: () => LocalizedString
+	/**
+	 * Don't change
+	 */
+	workItemsBulkKeep: () => LocalizedString
+	/**
+	 * Unassigned
+	 */
+	workItemsBulkUnassigned: () => LocalizedString
+	/**
+	 * Add labels
+	 */
+	workItemsBulkAddLabels: () => LocalizedString
+	/**
+	 * Remove labels
+	 */
+	workItemsBulkRemoveLabels: () => LocalizedString
+	/**
+	 * Apply changes
+	 */
+	workItemsBulkApply: () => LocalizedString
+	/**
+	 * Work items updated.
+	 */
+	workItemsBulkSaved: () => LocalizedString
+	/**
+	 * The work items couldn't be changed. Nothing was saved.
+	 */
+	workItemsBulkError: () => LocalizedString
+	/**
+	 * Archive selected
+	 */
+	workItemsBulkArchive: () => LocalizedString
+	/**
+	 * Archive the selected items and the items under them?
+	 */
+	workItemsBulkArchiveConfirm: () => LocalizedString
+	/**
+	 * Work items archived.
+	 */
+	workItemsBulkArchived: () => LocalizedString
+	/**
+	 * The work items couldn't be archived.
+	 */
+	workItemsBulkArchiveError: () => LocalizedString
 	/**
 	 * Select {key}
 	 */
