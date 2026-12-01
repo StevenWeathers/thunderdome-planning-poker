@@ -552,8 +552,9 @@ Both look across every project you can open, and are for registered users.
   **Watching**. In progress comes first, then by priority. Done items are left out unless you include them, and
   archived items always are. The dashboard shows a few of your assigned items.
 - Search with the magnifying glass in the top bar, or **Ctrl+K** (**⌘K** on a Mac). It looks through keys, titles,
-  descriptions and comments for items holding all your words, matching parts of words and ignoring case. Matches of the
-  key and title come first, and a snippet shows where else a match was found. Archived items are included and marked.
+  external references, descriptions and comments for items holding all your words, matching parts of words and ignoring
+  case. Matches of the key, a whole external reference and the title come first, and a snippet shows where else a match
+  was found. External links aren't searched. Archived items are included and marked.
 - The search box on a project's **Work items** page matches the same text, within that project.
 
 ### Reports
@@ -609,7 +610,7 @@ Choose **Add link** on a work item's page to link it to another: **Blocked by**,
 **Duplicated by** or **Relates to**. The other item shows the matching link. Everyone who can open the project can add
 and remove links.
 
-- Search by key or title across every project you can open. Items of the same project are listed first.
+- Search by key, title or external reference across every project you can open. Items of the same project are listed first.
 - Two items have one link between them. Remove it to choose a different one.
 - Someone who can't open the other item's project sees only its key, in the list of links and in history, and can't
   remove the link.

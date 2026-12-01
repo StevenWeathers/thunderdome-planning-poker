@@ -12,9 +12,9 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// termIn is whether the term being matched is in an item's key, title, description or comments
+// termIn is whether the term being matched is in an item's key, title, external reference, description or comments
 const termIn = `(strpos(lower(i.item_key), term) > 0 OR strpos(lower(i.title), term) > 0
-	OR strpos(lower(i.search_text), term) > 0
+	OR strpos(lower(COALESCE(i.external_reference_id, '')), term) > 0 OR strpos(lower(i.search_text), term) > 0
 	OR EXISTS (SELECT 1 FROM thunderdome.project_item_comment c
 		WHERE c.item_id = i.id AND c.deleted_at IS NULL AND strpos(lower(c.search_text), term) > 0))`
 
@@ -148,8 +148,11 @@ func excerpt(text string, terms []string) string {
 	return result
 }
 
-// matched works out why an item matched: its title and key alone, or the description or a comment
-func matched(result *thunderdome.ItemSearchResult, terms []string, description string, comment string) {
+// matched works out why an item matched: its title and key alone, or the external reference,
+// the description or a comment
+func matched(result *thunderdome.ItemSearchResult, terms []string, reference string,
+	description string, comment string,
+) {
 	named := strings.ToLower(result.ItemKey + " " + result.Title)
 	var elsewhere []string
 	for _, term := range terms {
@@ -162,6 +165,11 @@ func matched(result *thunderdome.ItemSearchResult, terms []string, description s
 	if len(elsewhere) == 0 {
 		return
 	}
+	// the whole reference, as a part of one says little
+	if excerpt(reference, elsewhere) != "" {
+		result.MatchedIn, result.Snippet = thunderdome.MatchedReference, reference
+		return
+	}
 	if found := excerpt(description, elsewhere); found != "" {
 		result.MatchedIn, result.Snippet = thunderdome.MatchedDescription, found
 		return
@@ -172,7 +180,7 @@ func matched(result *thunderdome.ItemSearchResult, terms []string, description s
 }
 
 // SearchItems gets a page of the items, in every project the viewer can open, holding all the words searched for.
-// Matches of the key and then the title come first, and archived items last among equals.
+// Matches of the key or whole external reference and then the title come first, and archived items last among equals.
 func (s *Service) SearchItems(ctx context.Context, viewer thunderdome.ItemViewer, search string, limit int,
 	offset int,
 ) ([]*thunderdome.ItemSearchResult, int, error) {
@@ -191,7 +199,7 @@ func (s *Service) SearchItems(ctx context.Context, viewer thunderdome.ItemViewer
 	}
 
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT `+foundColumns+`, i.search_text, COALESCE((SELECT c.search_text
+		`SELECT `+foundColumns+`, COALESCE(i.external_reference_id, ''), i.search_text, COALESCE((SELECT c.search_text
 				FROM thunderdome.project_item_comment c
 				WHERE c.item_id = i.id AND c.deleted_at IS NULL
 					AND EXISTS (SELECT 1 FROM unnest($1::text[]) AS term WHERE strpos(lower(c.search_text), term) > 0)
@@ -199,7 +207,7 @@ func (s *Service) SearchItems(ctx context.Context, viewer thunderdome.ItemViewer
 		`+foundTables+where+`
 		ORDER BY CASE
 				WHEN lower(i.item_key) = $4 THEN 0
-				WHEN strpos(lower(i.item_key), $4) = 1 THEN 1
+				WHEN strpos(lower(i.item_key), $4) = 1 OR lower(i.external_reference_id) = $4 THEN 1
 				WHEN NOT EXISTS (SELECT 1 FROM unnest($1::text[]) AS term WHERE strpos(lower(i.title), term) = 0) THEN 2
 				WHEN EXISTS (SELECT 1 FROM unnest($1::text[]) AS term WHERE strpos(lower(i.title), term) > 0) THEN 3
 				ELSE 4
@@ -214,11 +222,11 @@ func (s *Service) SearchItems(ctx context.Context, viewer thunderdome.ItemViewer
 
 	for rows.Next() {
 		result := &thunderdome.ItemSearchResult{}
-		var description, comment string
-		if err := scanFound(rows, &result.FoundItem, &description, &comment); err != nil {
+		var reference, description, comment string
+		if err := scanFound(rows, &result.FoundItem, &reference, &description, &comment); err != nil {
 			return nil, 0, fmt.Errorf("scan search result error: %w", err)
 		}
-		matched(result, terms, description, comment)
+		matched(result, terms, reference, description, comment)
 		results = append(results, result)
 	}
 	if err := rows.Err(); err != nil {

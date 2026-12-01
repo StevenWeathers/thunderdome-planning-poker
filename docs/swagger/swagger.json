@@ -14117,7 +14117,7 @@
                     },
                     {
                         "type": "string",
-                        "description": "text in the title or key",
+                        "description": "words in the key, title, external reference, description or comments",
                         "name": "search",
                         "in": "query"
                     },
@@ -14972,7 +14972,7 @@
         },
         "/projects/{projectId}/items/{itemId}/link-candidates": {
             "get": {
-                "description": "search the active items of every project the user can open, by key or title, for ones not linked to\nthis item yet. Items of its own project come first, at most 20 are returned.",
+                "description": "search the active items of every project the user can open, by key, title or external reference, for ones not linked to\nthis item yet. Items of its own project come first, at most 20 are returned.",
                 "produces": [
                     "application/json"
                 ],
@@ -14997,7 +14997,7 @@
                     },
                     {
                         "type": "string",
-                        "description": "part of a key or title",
+                        "description": "part of a key, title or external reference",
                         "name": "search",
                         "in": "query"
                     }
@@ -26465,7 +26465,7 @@
         },
         "/users/{userId}/item-search": {
             "get": {
-                "description": "search the key, title, description and comments of the work items in every project the user can open,\nfor items holding all the words, best matches first",
+                "description": "search the key, title, external reference, description and comments of the work items in every project the user can open,\nfor items holding all the words, best matches first",
                 "produces": [
                     "application/json"
                 ],
@@ -32004,7 +32004,7 @@
                     "type": "string"
                 },
                 "matchedIn": {
-                    "description": "MatchedIn is title, description or comment",
+                    "description": "MatchedIn is title, reference, description or comment",
                     "type": "string"
                 },
                 "priority": {
@@ -32017,7 +32017,7 @@
                     "type": "string"
                 },
                 "snippet": {
-                    "description": "Snippet is the text around the match when it isn't in the title or key",
+                    "description": "Snippet is the text around a match outside the title and key, or the whole external reference",
                     "type": "string"
                 },
                 "sprintName": {

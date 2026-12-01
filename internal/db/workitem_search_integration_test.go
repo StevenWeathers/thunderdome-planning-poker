@@ -178,4 +178,27 @@ func TestWorkItemWorkAndSearch(t *testing.T) {
 		_, _, err := items.ListWork(ctx, both, "everything", false, 50, 0)
 		assert.ErrorIs(t, err, thunderdome.ErrItemInvalid)
 	})
+
+	// last, as its items would change what the cases above count
+	t.Run("by external reference", func(t *testing.T) {
+		referenced := create(f.teamProject, "Imported", "", func(in *thunderdome.ItemInput) {
+			in.ExternalReferenceID = "JIRA-4821"
+		})
+		mentioned := create(f.teamProject, "Follow up to jira-4821", "", nil)
+
+		assert.Equal(t, []string{referenced.Title, mentioned.Title}, search(one, "jira-4821"),
+			"a whole reference ranks above a title")
+		result := found(one, "4821", referenced.Title)
+		assert.Equal(t, thunderdome.MatchedReference, result.MatchedIn)
+		assert.Equal(t, "JIRA-4821", result.Snippet)
+
+		_, count, err := items.ListItems(ctx, f.teamProject, thunderdome.ItemFilter{Search: "ra-482"}, 50, 0)
+		require.NoError(t, err)
+		assert.Equal(t, 2, count)
+
+		candidates, err := items.SearchItemRelationCandidates(ctx, f.teamProject, titled.ID, one, "Jira-4821")
+		require.NoError(t, err)
+		require.Len(t, candidates, 2)
+		assert.Equal(t, referenced.ID, candidates[0].ID)
+	})
 }

@@ -288,7 +288,7 @@ func (s *Service) handleGetProjectAssignableUsers() http.HandlerFunc {
 //	@Param			assigneeId	query		string	false	"only items assigned to this user"
 //	@Param			parentId	query		string	false	"only children of this item"
 //	@Param			label		query		string	false	"only items with this label"
-//	@Param			search		query		string	false	"text in the title or key"
+//	@Param			search		query		string	false	"words in the key, title, external reference, description or comments"
 //	@Param			archived	query		bool	false	"the archived items instead of the active ones"
 //	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.Item}
 //	@Failure		400			{object}	standardJsonResponse{}

@@ -140,7 +140,7 @@ export type FoundItem = {
 };
 
 export type ItemSearchResult = FoundItem & {
-  matchedIn: 'title' | 'description' | 'comment';
+  matchedIn: 'title' | 'reference' | 'description' | 'comment';
   /** the text around a match outside the key and title */
   snippet: string;
 };

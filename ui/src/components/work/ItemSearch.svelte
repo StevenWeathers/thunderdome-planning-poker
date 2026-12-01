@@ -90,8 +90,13 @@
     }
   }
 
-  const noteFor = (result: ItemSearchResult) =>
-    result.matchedIn === 'comment' ? $LL.itemSearchInComment() : $LL.itemSearchInDescription();
+  const noteFor = ({ matchedIn }: ItemSearchResult) => {
+    if (matchedIn === 'reference') {
+      return $LL.workItemReferenceId();
+    }
+
+    return matchedIn === 'comment' ? $LL.itemSearchInComment() : $LL.itemSearchInDescription();
+  };
 
   onMount(() => input?.focus());
   onDestroy(() => clearTimeout(timer));

@@ -68,7 +68,7 @@ func (s *Service) handleGetUserWorkItems() http.HandlerFunc {
 // handleSearchUserWorkItems searches the work items a user can see
 //
 //	@Summary		Search User Work Items
-//	@Description	search the key, title, description and comments of the work items in every project the user can open,
+//	@Description	search the key, title, external reference, description and comments of the work items in every project the user can open,
 //	@Description	for items holding all the words, best matches first
 //	@Tags			workItem
 //	@Produce		json

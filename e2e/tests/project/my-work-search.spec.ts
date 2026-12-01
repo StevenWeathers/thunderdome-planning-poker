@@ -85,7 +85,9 @@ test.describe("My work and search", { tag: ["@project"] }, () => {
 
     // the project's own search reads comments too
     await items.goto(ops);
-    await page.getByRole("searchbox", { name: "Search key, title or text" }).fill("vault");
+    await page
+      .getByRole("searchbox", { name: "Search key, title, reference or text" })
+      .fill("vault");
     await page.keyboard.press("Enter");
     await expect(items.rows).toHaveCount(1);
     await expect(items.rows).toContainText("Rotate keys");
