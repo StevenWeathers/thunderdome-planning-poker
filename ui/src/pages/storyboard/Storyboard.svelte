@@ -1,6 +1,6 @@
 <script lang="ts">
   import Sockette from '../../lib/sockette';
-  import { onDestroy, onMount } from 'svelte';
+  import { untrack, onDestroy, onMount } from 'svelte';
 
   import AddGoal from '../../components/storyboard/AddGoal.svelte';
   import ColumnForm from '../../components/storyboard/ColumnForm.svelte';
@@ -57,6 +57,7 @@
   import Watchers from '../../components/global/Watchers.svelte';
   import type { Watcher } from '../../types/user';
   import { provideViewOnly } from '../../components/global/viewOnly';
+  import { provideIssueLinks } from '../../components/integration/issueLinks';
   import type { ApiClient } from '../../types/apiclient';
 
   interface Props {
@@ -93,6 +94,12 @@
   let viewOnly = $state(false);
   let watchers: Watcher[] = $state([]);
   provideViewOnly(() => viewOnly);
+  // xfetch and the others are the same for the life of the page
+  const issueLinks = provideIssueLinks(
+    () => `/api/storyboards/${storyboardId}`,
+    untrack(() => xfetch),
+    untrack(() => notifications),
+  );
   let showUsers = $state(false);
   let showColorLegend = $state(false);
   let showColorLegendForm = $state(false);
@@ -118,6 +125,9 @@
     const parsedEvent = JSON.parse(evt.data);
 
     switch (parsedEvent.type) {
+      case 'issue_links_changed':
+        issueLinks.refresh();
+        break;
       case 'join_code_required':
         JoinPassRequired = true;
         break;

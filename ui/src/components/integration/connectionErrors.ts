@@ -17,7 +17,22 @@ export async function connectionErrorMessage(error: any, LL: TranslationFunction
     return LL.jiraImportQueryRejected({ message: code.slice(rejected.length) });
   }
 
+  const refused = 'ISSUE_REFUSED: ';
+  if (code.startsWith(refused)) {
+    return LL.estimateReasonRefused({ message: code.slice(refused.length) });
+  }
+
   switch (code) {
+    case 'ISSUE_ALREADY_LINKED':
+      return LL.issueErrorExists();
+    case 'ISSUE_CREATION_PENDING':
+      return LL.issueErrorPending();
+    case 'ISSUE_OUTCOME_UNKNOWN':
+      return LL.issueErrorUnknown();
+    case 'ISSUE_INVALID':
+      return LL.issueErrorInvalid();
+    case 'ISSUE_TARGET_NOT_FOUND':
+      return LL.issueErrorGone();
     case 'REQUIRES_FACILITATOR':
       return LL.jiraImportNotFacilitator();
     case 'CONNECTION_NOT_FOUND':

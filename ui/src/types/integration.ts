@@ -10,6 +10,25 @@ export interface ExternalIssue {
   title: string;
 }
 
+export interface IssueContainer {
+  key: string;
+  name: string;
+}
+
+export interface IssueType {
+  id: string;
+  name: string;
+}
+
+export interface IssueLink {
+  id: string;
+  recordId: string;
+  key: string;
+  url: string;
+  title: string;
+  state: 'linked' | 'pending' | 'unknown';
+}
+
 export interface EstimateField {
   id: string;
   name: string;

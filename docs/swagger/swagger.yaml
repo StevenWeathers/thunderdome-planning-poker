@@ -263,6 +263,31 @@ definitions:
     required:
     - token
     type: object
+  http.createIssueRequestBody:
+    properties:
+      allowAnother:
+        description: AllowAnother makes an issue although there already is one
+        type: boolean
+      connectionId:
+        type: string
+      containerKey:
+        maxLength: 100
+        type: string
+      description:
+        maxLength: 60000
+        type: string
+      issueTypeId:
+        maxLength: 64
+        type: string
+      title:
+        maxLength: 1000
+        type: string
+    required:
+    - connectionId
+    - containerKey
+    - issueTypeId
+    - title
+    type: object
   http.departmentResponse:
     properties:
       department:
@@ -1977,6 +2002,13 @@ definitions:
       userId:
         type: string
     type: object
+  thunderdome.Container:
+    properties:
+      key:
+        type: string
+      name:
+        type: string
+    type: object
   thunderdome.Credential:
     properties:
       created_date:
@@ -2280,6 +2312,23 @@ definitions:
       stable:
         type: integer
     type: object
+  thunderdome.IssueLink:
+    properties:
+      id:
+        type: string
+      key:
+        type: string
+      provider:
+        type: string
+      recordId:
+        type: string
+      state:
+        type: string
+      title:
+        type: string
+      url:
+        type: string
+    type: object
   thunderdome.IssuePage:
     properties:
       issues:
@@ -2287,6 +2336,13 @@ definitions:
           $ref: '#/definitions/thunderdome.ExternalIssue'
         type: array
       nextCursor:
+        type: string
+    type: object
+  thunderdome.IssueType:
+    properties:
+      id:
+        type: string
+      name:
         type: string
     type: object
   thunderdome.Item:
@@ -16274,6 +16330,115 @@ paths:
       summary: Retro Action Item Comment Edit
       tags:
       - retro
+  /retros/{retroId}/actions/{actionId}/issues:
+    post:
+      description: |-
+        make an issue from a retro action item or a storyboard story with the user's own connection. Only the
+        given title and description are sent. API keys can't be used.
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      - description: the action item ID
+        in: path
+        name: actionId
+        required: true
+        type: string
+      - description: the issue
+        in: body
+        name: issue
+        required: true
+        schema:
+          $ref: '#/definitions/http.createIssueRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.IssueLink'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Create Issue
+      tags:
+      - integration
+  /retros/{retroId}/issue-links:
+    get:
+      description: the issues made in other tools from a retro's action items or a
+        storyboard's stories
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.IssueLink'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Session Issue Links
+      tags:
+      - integration
+  /retros/{retroId}/issue-links/{linkId}:
+    delete:
+      description: remove the note of an issue whose creation had an unknown outcome.
+        API keys can't be used.
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      - description: the link ID
+        in: path
+        name: linkId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Dismiss Issue Link
+      tags:
+      - integration
   /storyboards:
     get:
       description: get list of storyboards
@@ -16639,6 +16804,55 @@ paths:
       summary: Storyboard Goal Update
       tags:
       - storyboard
+  /storyboards/{storyboardId}/issue-links:
+    get:
+      description: the issues made in other tools from a retro's action items or a
+        storyboard's stories
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.IssueLink'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Session Issue Links
+      tags:
+      - integration
+  /storyboards/{storyboardId}/issue-links/{linkId}:
+    delete:
+      description: remove the note of an issue whose creation had an unknown outcome.
+        API keys can't be used.
+      parameters:
+      - description: the link ID
+        in: path
+        name: linkId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Dismiss Issue Link
+      tags:
+      - integration
   /storyboards/{storyboardId}/persona-templates:
     get:
       description: get the persona templates that can be loaded into a storyboard
@@ -16870,6 +17084,45 @@ paths:
       summary: Storyboard Story Content Update
       tags:
       - storyboard
+  /storyboards/{storyboardId}/stories/{storyId}/issues:
+    post:
+      description: |-
+        make an issue from a retro action item or a storyboard story with the user's own connection. Only the
+        given title and description are sent. API keys can't be used.
+      parameters:
+      - description: the issue
+        in: body
+        name: issue
+        required: true
+        schema:
+          $ref: '#/definitions/http.createIssueRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.IssueLink'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Create Issue
+      tags:
+      - integration
   /storyboards/{storyboardId}/stories/{storyId}/link:
     put:
       description: Updates a story link in a storyboard
@@ -20730,6 +20983,95 @@ paths:
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
       summary: Set User Connection Access
+      tags:
+      - integration
+  /users/{userId}/connections/{connectionId}/containers:
+    get:
+      description: the projects of another tool matching a query, with the user's
+        own connection. API keys can't be used.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the connection ID
+        in: path
+        name: connectionId
+        required: true
+        type: string
+      - description: part of a key or name
+        in: query
+        name: query
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Container'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Connection Containers
+      tags:
+      - integration
+  /users/{userId}/connections/{connectionId}/containers/{containerKey}/issue-types:
+    get:
+      description: the kinds of issue a project takes, with the user's own connection.
+        API keys can't be used.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the connection ID
+        in: path
+        name: connectionId
+        required: true
+        type: string
+      - description: the project key
+        in: path
+        name: containerKey
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.IssueType'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Connection Issue Types
       tags:
       - integration
   /users/{userId}/connections/{connectionId}/search:

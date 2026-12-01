@@ -57,6 +57,16 @@ type EstimateWriter interface {
 	SetEstimate(ctx context.Context, issueID string, fieldID string, value string) error
 }
 
+// IssueCreator is a Client that can make issues
+type IssueCreator interface {
+	// Containers lists where issues can be made, matching the query
+	Containers(ctx context.Context, query string) ([]thunderdome.Container, error)
+	IssueTypes(ctx context.Context, containerKey string) ([]thunderdome.IssueType, error)
+	// Create returns a *thunderdome.WriteRefusedError or *thunderdome.RateLimitedError when the tool turns it down.
+	// Any other error may have happened after the issue was made.
+	Create(ctx context.Context, issue thunderdome.NewIssue) (thunderdome.ExternalIssue, error)
+}
+
 // Provider adds support for a tool
 type Provider interface {
 	Descriptor() Descriptor

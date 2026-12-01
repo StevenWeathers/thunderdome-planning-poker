@@ -23,6 +23,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Stories](#stories)
   - [Users](#users)
   - [Invite](#invite)
+- [Issues from Retros and Storyboards](#issues-from-retros-and-storyboards)
 - [Retrospectives](#retrospectives)
   - [Create a Retro](#create-a-retro)
 - [Storyboards](#storyboards)
@@ -303,6 +304,21 @@ See who is voting or become a spectator.
 ### Invite
 
 Send a link for others to join the game.
+
+## Issues from Retros and Storyboards
+
+An action item of a retro, or a story of a storyboard, can be made into a Jira issue. Open it and choose **Create Jira
+issue**. This needs a [connection](#connections-premium-only) that allows updates.
+
+Pick the project and issue type, then check the title and description. They start from the action item or story, can be
+changed, and are all that is sent, as plain text. Names, assignees, votes and comments are not sent. Retro content can be
+sensitive, so read it before sending.
+
+Anyone who can edit the action item or story can create an issue with their own connection. Everyone in the session sees
+the issue's key and link, whether or not they can open it in Jira. Creating a second issue asks first.
+
+Nothing is retried automatically. If it isn't known whether Jira made the issue, a note says so: check Jira, then
+**Dismiss** the note. Projects that require other fields refuse the issue and say which.
 
 ## Retrospectives
 
