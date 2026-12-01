@@ -1266,6 +1266,7 @@ const de: Translation = {
   workItemQuickAdd: 'Titel eines neuen Unterelements',
   workItemProgress: '{done:number} von {total:number} erledigt',
   workItemAdd: 'Hinzufügen',
+  workItemMoreOptions: 'Weitere Optionen',
   workItemHistory: 'Verlauf',
   workItemHistoryCreated: 'Element erstellt',
   workItemHistoryDescription: 'Beschreibung geändert',

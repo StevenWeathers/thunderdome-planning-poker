@@ -50,11 +50,12 @@ test.describe("Project work item basics", { tag: ["@project"] }, () => {
     await expect(page.getByRole("combobox", { name: "Reporter" })).toHaveValue(colleague.name);
 
     const subItems = page.getByTestId("sub-items");
+    await page.getByTestId("item-add-child").click();
     await subItems.getByRole("textbox", { name: "New child item title" }).fill("Card form");
     await subItems.getByRole("textbox", { name: "New child item title" }).press("Enter");
     await expect(subItems.getByTestId("item-row")).toHaveCount(1);
 
-    await page.getByTestId("item-add-child").click();
+    await page.getByTestId("item-child-details").click();
     await expect(
       items.dialog.getByLabel("Type", { exact: true }).locator("option:checked"),
     ).toHaveText("Sub-task");

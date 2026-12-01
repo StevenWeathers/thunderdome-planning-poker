@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import ItemList from './ItemList.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import SolidButton from '../global/SolidButton.svelte';
@@ -50,6 +51,24 @@
 
   let title = $state('');
   let saving = $state(false);
+  let adding = $state(false);
+  let input = $state<TextInput>();
+
+  async function toggleAdding() {
+    adding = !adding;
+    title = '';
+    await tick();
+    input?.focus();
+  }
+
+  function handleKey(event: KeyboardEvent) {
+    if (event.key === 'Escape') {
+      // only the adding ends, not what is around it
+      event.preventDefault();
+      event.stopPropagation();
+      toggleAdding();
+    }
+  }
 
   function quickAdd(event: Event) {
     event.preventDefault();
@@ -77,7 +96,9 @@
         {$LL.workItemChildren()}
       </h2>
       {#if childTypes.length}
-        <HollowButton onClick={onAddDetailed} testid="item-add-child">{$LL.workItemAddChild()}</HollowButton>
+        <HollowButton onClick={toggleAdding} testid="item-add-child">
+          {adding ? $LL.cancel() : $LL.workItemAddChild()}
+        </HollowButton>
       {/if}
     </div>
 
@@ -91,20 +112,25 @@
       </div>
     {/if}
 
-    {#if childTypes.length}
-      <form class="flex gap-2" onsubmit={quickAdd}>
-        <div class="min-w-0 flex-1">
-          <TextInput
-            bind:value={title}
-            maxlength={255}
-            aria-label={$LL.workItemQuickAdd()}
-            placeholder={$LL.workItemQuickAdd()}
-          />
-        </div>
-        <SolidButton type="submit" disabled={saving || title.trim() === ''} testid="item-quick-add">
-          {$LL.workItemAdd()}
-        </SolidButton>
-      </form>
+    {#if adding && childTypes.length}
+      <div class="flex flex-wrap gap-2">
+        <form class="flex min-w-0 flex-1 gap-2" onsubmit={quickAdd}>
+          <div class="min-w-0 flex-1">
+            <TextInput
+              bind:this={input}
+              bind:value={title}
+              maxlength={255}
+              aria-label={$LL.workItemQuickAdd()}
+              placeholder={$LL.workItemQuickAdd()}
+              onkeydown={handleKey}
+            />
+          </div>
+          <SolidButton type="submit" disabled={saving || title.trim() === ''} testid="item-quick-add">
+            {$LL.workItemAdd()}
+          </SolidButton>
+        </form>
+        <HollowButton onClick={onAddDetailed} testid="item-child-details">{$LL.workItemMoreOptions()}</HollowButton>
+      </div>
     {/if}
   </section>
 {/if}

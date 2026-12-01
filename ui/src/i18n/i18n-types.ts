@@ -5035,6 +5035,10 @@ type RootTranslation = {
 	 */
 	workItemAdd: string
 	/**
+	 * M​o​r​e​ ​o​p​t​i​o​n​s
+	 */
+	workItemMoreOptions: string
+	/**
 	 * H​i​s​t​o​r​y
 	 */
 	workItemHistory: string
@@ -10924,6 +10928,10 @@ export type TranslationFunctions = {
 	 * Add
 	 */
 	workItemAdd: () => LocalizedString
+	/**
+	 * More options
+	 */
+	workItemMoreOptions: () => LocalizedString
 	/**
 	 * History
 	 */

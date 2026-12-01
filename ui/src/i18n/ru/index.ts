@@ -1257,6 +1257,7 @@ const ru: Translation = {
   workItemQuickAdd: 'Название нового дочернего элемента',
   workItemProgress: 'Готово {done:number} из {total:number}',
   workItemAdd: 'Добавить',
+  workItemMoreOptions: 'Дополнительные параметры',
   workItemHistory: 'История',
   workItemHistoryCreated: 'Элемент создан',
   workItemHistoryDescription: 'Описание изменено',

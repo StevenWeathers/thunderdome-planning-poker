@@ -1261,6 +1261,7 @@ const it: Translation = {
   workItemQuickAdd: 'Titolo del nuovo elemento figlio',
   workItemProgress: '{done:number} di {total:number} completati',
   workItemAdd: 'Aggiungi',
+  workItemMoreOptions: 'Altre opzioni',
   workItemHistory: 'Cronologia',
   workItemHistoryCreated: 'Ha creato l’elemento',
   workItemHistoryDescription: 'Descrizione aggiornata',
