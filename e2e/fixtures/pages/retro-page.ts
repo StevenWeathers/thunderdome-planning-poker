@@ -57,4 +57,10 @@ export class RetroPage {
   async goto(id) {
     await this.page.goto(`/retro/${id}`);
   }
+
+  /** opens the first action item's edit dialog, in the action items phase */
+  async openActionItemEditor() {
+    await this.page.getByRole("button", { name: "Action item actions" }).click();
+    await this.page.getByTestId("action-edit").click();
+  }
 }
