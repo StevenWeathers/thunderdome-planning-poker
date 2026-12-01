@@ -99,6 +99,10 @@ features continue to work with every code change.
 
 - End-to-End tests run on every pull-request commit.
 - Write end-to-end tests that can be run in parallel.
+- Tests of the Jira integrations (`@integration`) start a fake Jira Data Center of their own, `e2e/fixtures/fake-jira.ts`,
+  on a free local port, which the app calls. If the app doesn't run on the same machine, for example in a container, set
+  `E2E_FAKE_JIRA_HOST` to the address the app reaches this machine at. Jira Cloud is covered by Go tests only, since it
+  has to be served over HTTPS.
 
 ## Authors
 
