@@ -26,6 +26,12 @@ type IntegrationSvc interface {
 	Search(ctx context.Context, actor integration.Actor, connectionID string, query string, cursor string) (thunderdome.IssuePage, error)
 	Issues(ctx context.Context, actor integration.Actor, connectionID string, keys []string) (thunderdome.Connection, []thunderdome.ExternalIssue, error)
 	Delete(ctx context.Context, actor integration.Actor, ownerID string, connectionID string) error
+	SetAllowWrite(ctx context.Context, actor integration.Actor, connectionID string, allow bool) (thunderdome.Connection, error)
+	GameEstimates(ctx context.Context, pokerID string) (thunderdome.GameEstimates, error)
+	SetSendEstimates(ctx context.Context, pokerID string, enabled bool) error
+	QueueEstimate(ctx context.Context, pokerID string, userID string, storyID string) error
+	EstimateFields(ctx context.Context, actor integration.Actor, pokerID string, storyID string) ([]thunderdome.EstimateField, string, error)
+	SetEstimateField(ctx context.Context, actor integration.Actor, pokerID string, storyID string, fieldID string) error
 	// Used and Rejected record the outcome of a call made with a connection
 	Used(ctx context.Context, connectionID string, usedFor string)
 	Rejected(ctx context.Context, connectionID string)
@@ -41,6 +47,8 @@ type connectionRequestBody struct {
 	Token    string `json:"token" validate:"required,max=4096"`
 	// ExpiresAt is the day the token expires, as YYYY-MM-DD, where known
 	ExpiresAt string `json:"expiresAt" validate:"omitempty,datetime=2006-01-02"`
+	// AllowWrite lets the connection change things in the tool, such as sending estimates
+	AllowWrite bool `json:"allowWrite"`
 }
 
 type connectionTokenRequestBody struct {
@@ -67,6 +75,7 @@ var connectionErrors = map[int][]error{
 		thunderdome.ErrConnectionAddressNotAllowed, thunderdome.ErrConnectionUnauthorized,
 		thunderdome.ErrConnectionFailed, thunderdome.ErrConnectionReconnectRequired,
 		thunderdome.ErrConnectionUnsupported, thunderdome.ErrIssueSelectionInvalid,
+		thunderdome.ErrConnectionReadOnly, thunderdome.ErrEstimateFieldInvalid, thunderdome.ErrEstimateStoryNotLinked,
 	},
 }
 
@@ -199,7 +208,7 @@ func (s *Service) handleCreateUserConnection() http.HandlerFunc {
 		conn, err := s.IntegrationSvc.Create(r.Context(), integrationActor(r.Context()), r.PathValue("userId"),
 			integration.NewConnection{
 				Provider: body.Provider, Name: body.Name, Address: body.Address, Account: body.Account,
-				Token: body.Token, ExpiresAt: expiryDate(body.ExpiresAt),
+				Token: body.Token, ExpiresAt: expiryDate(body.ExpiresAt), AllowWrite: body.AllowWrite,
 			})
 		if err != nil {
 			s.connectionFailure(w, r, "handleCreateUserConnection", err)

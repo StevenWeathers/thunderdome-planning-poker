@@ -47,6 +47,16 @@ type Reader interface {
 	Get(ctx context.Context, keys []string) ([]thunderdome.ExternalIssue, error)
 }
 
+// EstimateWriter is a Client that can send an estimate to an issue
+type EstimateWriter interface {
+	// EstimateFields lists where the person could write an issue's estimate
+	EstimateFields(ctx context.Context, issueID string) ([]thunderdome.EstimateField, error)
+	// SetEstimate returns thunderdome.ErrEstimateValueUnsupported for a value the tool can't hold, a
+	// *thunderdome.WriteRefusedError when it turns the change down and a *thunderdome.RateLimitedError to be called
+	// later
+	SetEstimate(ctx context.Context, issueID string, fieldID string, value string) error
+}
+
 // Provider adds support for a tool
 type Provider interface {
 	Descriptor() Descriptor

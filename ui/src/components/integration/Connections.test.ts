@@ -80,6 +80,7 @@ describe('Connections component', () => {
       account: '',
       token: 'secret',
       expiresAt: '',
+      allowWrite: false,
     });
   });
 
@@ -118,6 +119,20 @@ describe('Connections component', () => {
     );
     expect(get(user)).toEqual({ ...signedIn, subscribed: false });
     await expect.element(page.getByTestId('connection-delete')).toBeInTheDocument();
+  });
+
+  it('is read only until updates are allowed', async () => {
+    const { xfetch } = show([connection({ access: 'read' })]);
+
+    await expect.element(page.getByTestId('connection-access')).toHaveTextContent('Read only');
+    await userEvent.click(page.getByTestId('connection-write'));
+
+    await vi.waitFor(() =>
+      expect(sent(xfetch, '/api/users/user-1/connections/c1/access')).toEqual({
+        method: 'PUT',
+        body: { allowWrite: true },
+      }),
+    );
   });
 
   it('deletes a connection once confirmed', async () => {

@@ -3,6 +3,7 @@
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import TextInput from '../forms/TextInput.svelte';
+  import Checkbox from '../forms/Checkbox.svelte';
   import { connectionErrorMessage } from './connectionErrors';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
@@ -29,6 +30,7 @@
   let account = $state('');
   let token = $state('');
   let expiresAt = $state('');
+  let allowWrite = $state(false);
   let saving = $state(false);
 
   const provider = $derived(providers.find(p => p.id === (providerId || providers[0]?.id)));
@@ -52,6 +54,7 @@
             account: provider!.accountRequired ? account : '',
             token,
             expiresAt,
+            allowWrite,
           },
         });
 
@@ -113,6 +116,17 @@
       <TextInput id="connection-expires" type="date" bind:value={expiresAt} />
       <span class="text-sm dark:text-gray-400">{$LL.connectionExpiresHint()}</span>
     </div>
+    {#if !connection}
+      <div class="mb-4 dark:text-gray-300">
+        <Checkbox
+          bind:checked={allowWrite}
+          id="connection-allow-write"
+          name="connection-allow-write"
+          label={$LL.connectionAllowWrite()}
+        />
+        <span class="text-sm dark:text-gray-400">{$LL.connectionAllowWriteHint()}</span>
+      </div>
+    {/if}
 
     <div class="text-right">
       <SolidButton type="submit" disabled={saving} testid="connection-save">{$LL.connectionSave()}</SolidButton>

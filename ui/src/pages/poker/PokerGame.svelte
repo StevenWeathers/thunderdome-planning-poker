@@ -13,6 +13,7 @@
   import { AppConfig, appRoutes } from '../../config';
   import UserCard from '../../components/poker/UserCard.svelte';
   import VotingControls from '../../components/poker/VotingControls.svelte';
+  import EstimateSync from '../../components/poker/EstimateSync.svelte';
   import InviteUser from '../../components/poker/InviteUser.svelte';
   import VoteTimer from '../../components/poker/VoteTimer.svelte';
   import type { PokerGame, PokerStory } from '../../types/poker';
@@ -769,6 +770,11 @@
           </div>
         {/if}
       </div>
+
+      <!-- only a story with a link can have come from another tool -->
+      {#if isFacilitator && $user.rank !== 'GUEST' && pokerGame.plans.some(plan => plan.link)}
+        <EstimateSync gameId={pokerGame.id} stories={pokerGame.plans} {xfetch} {notifications} />
+      {/if}
 
       {#if isFacilitator}
         <div class="flex justify-end">

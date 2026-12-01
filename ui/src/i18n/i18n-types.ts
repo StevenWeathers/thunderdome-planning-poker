@@ -6313,6 +6313,116 @@ type RootTranslation = {
 	 * @param {string} key
 	 */
 	jiraImportRemove: RequiredParams<'key'>
+	/**
+	 * S​e​n​d​ ​e​s​t​i​m​a​t​e​s
+	 */
+	estimateSyncTitle: string
+	/**
+	 * S​e​n​d​ ​e​s​t​i​m​a​t​e​s​ ​b​a​c​k​ ​w​h​e​n​ ​a​ ​s​t​o​r​y​ ​i​s​ ​p​o​i​n​t​e​d
+	 */
+	estimateSyncToggle: string
+	/**
+	 * U​s​e​s​ ​t​h​e​ ​c​o​n​n​e​c​t​i​o​n​ ​o​f​ ​w​h​o​e​v​e​r​ ​s​a​v​e​s​ ​t​h​e​ ​p​o​i​n​t​s​.
+	 */
+	estimateSyncHint: string
+	/**
+	 * E​r​r​o​r​ ​l​o​a​d​i​n​g​ ​e​s​t​i​m​a​t​e​ ​s​e​n​d​i​n​g
+	 */
+	estimateSyncError: string
+	/**
+	 * S​e​n​d​i​n​g
+	 */
+	estimateStateSending: string
+	/**
+	 * S​e​n​t​ ​{​v​a​l​u​e​}
+	 * @param {string} value
+	 */
+	estimateStateSent: RequiredParams<'value'>
+	/**
+	 * N​o​t​ ​s​e​n​t
+	 */
+	estimateStateNotSent: string
+	/**
+	 * N​o​ ​c​o​n​n​e​c​t​i​o​n​ ​t​o​ ​t​h​i​s​ ​s​i​t​e​ ​f​o​r​ ​w​h​o​e​v​e​r​ ​s​a​v​e​d​ ​t​h​e​ ​p​o​i​n​t​s
+	 */
+	estimateReasonNoConnection: string
+	/**
+	 * T​h​e​ ​c​o​n​n​e​c​t​i​o​n​ ​i​s​ ​r​e​a​d​ ​o​n​l​y​.​ ​A​l​l​o​w​ ​u​p​d​a​t​e​s​ ​o​n​ ​y​o​u​r​ ​p​r​o​f​i​l​e
+	 */
+	estimateReasonReadOnly: string
+	/**
+	 * T​h​e​ ​c​o​n​n​e​c​t​i​o​n​ ​n​e​e​d​s​ ​r​e​c​o​n​n​e​c​t​i​n​g​ ​o​n​ ​y​o​u​r​ ​p​r​o​f​i​l​e
+	 */
+	estimateReasonReconnect: string
+	/**
+	 * T​h​i​s​ ​v​a​l​u​e​ ​i​s​ ​n​o​t​ ​a​ ​n​u​m​b​e​r
+	 */
+	estimateReasonValue: string
+	/**
+	 * C​h​o​o​s​e​ ​w​h​i​c​h​ ​f​i​e​l​d​ ​t​o​ ​u​s​e
+	 */
+	estimateReasonNeedsField: string
+	/**
+	 * N​o​ ​n​u​m​b​e​r​ ​f​i​e​l​d​ ​o​n​ ​t​h​i​s​ ​i​s​s​u​e​ ​c​a​n​ ​b​e​ ​e​d​i​t​e​d
+	 */
+	estimateReasonNoField: string
+	/**
+	 * R​e​f​u​s​e​d​ ​b​y​ ​t​h​e​ ​o​t​h​e​r​ ​t​o​o​l​.​ ​{​m​e​s​s​a​g​e​}
+	 * @param {string} message
+	 */
+	estimateReasonRefused: RequiredParams<'message'>
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​s​e​n​d
+	 */
+	estimateReasonFailed: string
+	/**
+	 * S​e​n​d​i​n​g​ ​w​a​s​ ​t​u​r​n​e​d​ ​o​f​f
+	 */
+	estimateReasonDisabled: string
+	/**
+	 * S​e​n​d
+	 */
+	estimateSend: string
+	/**
+	 * C​h​o​o​s​e​ ​f​i​e​l​d
+	 */
+	estimateChooseField: string
+	/**
+	 * S​t​o​r​y​ ​p​o​i​n​t​s​ ​f​i​e​l​d
+	 */
+	estimateFieldLabel: string
+	/**
+	 * U​s​e​ ​f​i​e​l​d​ ​a​n​d​ ​s​e​n​d
+	 */
+	estimateUseField: string
+	/**
+	 * A​l​l​o​w​ ​T​h​u​n​d​e​r​d​o​m​e​ ​t​o​ ​u​p​d​a​t​e​ ​i​s​s​u​e​s
+	 */
+	connectionAllowWrite: string
+	/**
+	 * N​e​e​d​e​d​ ​t​o​ ​s​e​n​d​ ​e​s​t​i​m​a​t​e​s​.​ ​T​h​e​ ​t​o​k​e​n​ ​m​u​s​t​ ​b​e​ ​a​l​l​o​w​e​d​ ​t​o​ ​e​d​i​t​ ​i​s​s​u​e​s​.
+	 */
+	connectionAllowWriteHint: string
+	/**
+	 * C​a​n​ ​u​p​d​a​t​e​ ​i​s​s​u​e​s
+	 */
+	connectionAccessWrite: string
+	/**
+	 * R​e​a​d​ ​o​n​l​y
+	 */
+	connectionAccessRead: string
+	/**
+	 * A​l​l​o​w​ ​u​p​d​a​t​e​s
+	 */
+	connectionAllowUpdates: string
+	/**
+	 * M​a​k​e​ ​r​e​a​d​ ​o​n​l​y
+	 */
+	connectionMakeReadOnly: string
+	/**
+	 * S​t​o​r​i​e​s​ ​a​p​p​e​a​r​ ​h​e​r​e​ ​o​n​c​e​ ​t​h​e​y​ ​a​r​e​ ​p​o​i​n​t​e​d​.
+	 */
+	estimateSyncNonePointed: string
 }
 
 export type TranslationFunctions = {
@@ -12466,6 +12576,114 @@ export type TranslationFunctions = {
 	 * Remove {key}
 	 */
 	jiraImportRemove: (arg: { key: string }) => LocalizedString
+	/**
+	 * Send estimates
+	 */
+	estimateSyncTitle: () => LocalizedString
+	/**
+	 * Send estimates back when a story is pointed
+	 */
+	estimateSyncToggle: () => LocalizedString
+	/**
+	 * Uses the connection of whoever saves the points.
+	 */
+	estimateSyncHint: () => LocalizedString
+	/**
+	 * Error loading estimate sending
+	 */
+	estimateSyncError: () => LocalizedString
+	/**
+	 * Sending
+	 */
+	estimateStateSending: () => LocalizedString
+	/**
+	 * Sent {value}
+	 */
+	estimateStateSent: (arg: { value: string }) => LocalizedString
+	/**
+	 * Not sent
+	 */
+	estimateStateNotSent: () => LocalizedString
+	/**
+	 * No connection to this site for whoever saved the points
+	 */
+	estimateReasonNoConnection: () => LocalizedString
+	/**
+	 * The connection is read only. Allow updates on your profile
+	 */
+	estimateReasonReadOnly: () => LocalizedString
+	/**
+	 * The connection needs reconnecting on your profile
+	 */
+	estimateReasonReconnect: () => LocalizedString
+	/**
+	 * This value is not a number
+	 */
+	estimateReasonValue: () => LocalizedString
+	/**
+	 * Choose which field to use
+	 */
+	estimateReasonNeedsField: () => LocalizedString
+	/**
+	 * No number field on this issue can be edited
+	 */
+	estimateReasonNoField: () => LocalizedString
+	/**
+	 * Refused by the other tool. {message}
+	 */
+	estimateReasonRefused: (arg: { message: string }) => LocalizedString
+	/**
+	 * Could not send
+	 */
+	estimateReasonFailed: () => LocalizedString
+	/**
+	 * Sending was turned off
+	 */
+	estimateReasonDisabled: () => LocalizedString
+	/**
+	 * Send
+	 */
+	estimateSend: () => LocalizedString
+	/**
+	 * Choose field
+	 */
+	estimateChooseField: () => LocalizedString
+	/**
+	 * Story points field
+	 */
+	estimateFieldLabel: () => LocalizedString
+	/**
+	 * Use field and send
+	 */
+	estimateUseField: () => LocalizedString
+	/**
+	 * Allow Thunderdome to update issues
+	 */
+	connectionAllowWrite: () => LocalizedString
+	/**
+	 * Needed to send estimates. The token must be allowed to edit issues.
+	 */
+	connectionAllowWriteHint: () => LocalizedString
+	/**
+	 * Can update issues
+	 */
+	connectionAccessWrite: () => LocalizedString
+	/**
+	 * Read only
+	 */
+	connectionAccessRead: () => LocalizedString
+	/**
+	 * Allow updates
+	 */
+	connectionAllowUpdates: () => LocalizedString
+	/**
+	 * Make read only
+	 */
+	connectionMakeReadOnly: () => LocalizedString
+	/**
+	 * Stories appear here once they are pointed.
+	 */
+	estimateSyncNonePointed: () => LocalizedString
 }
 
 export type Formatters = {}

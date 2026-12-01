@@ -81,6 +81,12 @@
       .catch(() => notifications.danger($LL.connectionErrorDelete()));
   }
 
+  function setAllowWrite(connection: Connection, allowWrite: boolean) {
+    xfetch(`${path()}/${connection.id}/access`, { method: 'PUT', body: { allowWrite } })
+      .catch(async error => notifications.danger(await connectionErrorMessage(error, $LL)))
+      .finally(loadConnections);
+  }
+
   const providerName = (id: string) => providers.find(p => p.id === id)?.name ?? id;
 
   function status(connection: Connection): { text: string; warning: boolean } {
@@ -157,6 +163,9 @@
                 <td class="px-4 py-4">{providerName(connection.provider)}</td>
                 <td class="px-4 py-4" data-testid="connection-status">
                   <span class:text-red-700={state.warning} class:dark:text-red-300={state.warning}>{state.text}</span>
+                  <div class="text-sm text-gray-500 dark:text-gray-400" data-testid="connection-access">
+                    {connection.access === 'write' ? $LL.connectionAccessWrite() : $LL.connectionAccessRead()}
+                  </div>
                 </td>
                 <td class="px-4 py-4 text-sm font-medium">
                   <div class="flex flex-wrap justify-end gap-2">
@@ -171,6 +180,16 @@
                       </HollowButton>
                       <HollowButton onClick={() => (form = { connection })} testid="connection-replace">
                         {$LL.connectionReplaceToken()}
+                      </HollowButton>
+                    {/if}
+                    <!-- taking the permission away is possible without a subscription -->
+                    {#if canUse || connection.access === 'write'}
+                      <HollowButton
+                        color="blue"
+                        onClick={() => setAllowWrite(connection, connection.access !== 'write')}
+                        testid="connection-write"
+                      >
+                        {connection.access === 'write' ? $LL.connectionMakeReadOnly() : $LL.connectionAllowUpdates()}
                       </HollowButton>
                     {/if}
                     <HollowButton color="red" onClick={() => (deleting = connection)} testid="connection-delete">

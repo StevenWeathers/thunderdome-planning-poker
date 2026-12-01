@@ -20,6 +20,7 @@ const (
 	UsedForTest        = "test"
 	UsedForPokerImport = "poker_import"
 	UsedForSearch      = "search"
+	UsedForEstimate    = "estimate"
 )
 
 // Store keeps connections and their secrets
@@ -35,6 +36,7 @@ type Store interface {
 	RecordUse(ctx context.Context, connectionID string, usedFor string) error
 	// RecordFailure notes why a call failed, and when reconnect is true that the token has to be replaced
 	RecordFailure(ctx context.Context, connectionID string, code string, reconnect bool) error
+	SetAccess(ctx context.Context, userID string, connectionID string, access string) (thunderdome.Connection, error)
 }
 
 // SubscriptionChecker returns an error when the user has no subscription of their own, or through a team or organization
@@ -51,12 +53,14 @@ type Actor struct {
 
 // NewConnection is what a person gives to connect to a tool
 type NewConnection struct {
-	Provider  string
-	Name      string
-	Address   string
-	Account   string
-	Token     string
-	ExpiresAt *time.Time
+	// AllowWrite lets the connection change things in the tool
+	AllowWrite bool
+	Provider   string
+	Name       string
+	Address    string
+	Account    string
+	Token      string
+	ExpiresAt  *time.Time
 }
 
 // Service holds the rules for connections. Everything that uses one goes through it, so that ownership and
@@ -68,6 +72,9 @@ type Service struct {
 	SubscriptionsEnabled bool
 	HTTPClient           *http.Client
 	Logger               *otelzap.Logger
+	Estimates            EstimateStore
+	// Wake tells RunJobs there is new work, and may be nil
+	Wake chan struct{}
 }
 
 // Providers describes the tools that can be connected to
@@ -129,6 +136,7 @@ func (s *Service) Create(ctx context.Context, actor Actor, ownerID string, input
 	conn = thunderdome.Connection{
 		UserID: ownerID, Provider: descriptor.ID, AuthType: thunderdome.ConnectionAuthToken, Name: name,
 		BaseURL: address, APIURL: address, Account: account, ExpiresAt: input.ExpiresAt,
+		Access: accessFor(input.AllowWrite),
 	}
 	if _, err := s.verify(ctx, provider, conn, token); err != nil {
 		return thunderdome.Connection{}, err
@@ -154,6 +162,34 @@ func (s *Service) ReplaceToken(ctx context.Context, actor Actor, connectionID st
 	}
 
 	return s.Store.ReplaceSecret(ctx, actor.UserID, conn.ID, thunderdome.ConnectionSecret{Token: token}, expiresAt)
+}
+
+// SetAllowWrite changes whether the owner lets a connection change things in the tool
+func (s *Service) SetAllowWrite(ctx context.Context, actor Actor, connectionID string, allow bool,
+) (thunderdome.Connection, error) {
+	conn, err := s.Store.GetConnection(ctx, connectionID)
+	if err != nil {
+		return thunderdome.Connection{}, err
+	}
+	if conn.UserID != actor.UserID {
+		return thunderdome.Connection{}, thunderdome.ErrConnectionNotFound
+	}
+	// taking the permission away is always possible, giving it needs a subscription
+	if allow {
+		if err := s.checkSubscribed(ctx, actor); err != nil {
+			return thunderdome.Connection{}, err
+		}
+	}
+
+	return s.Store.SetAccess(ctx, actor.UserID, connectionID, accessFor(allow))
+}
+
+func accessFor(allowWrite bool) string {
+	if allowWrite {
+		return thunderdome.ConnectionAccessWrite
+	}
+
+	return thunderdome.ConnectionAccessRead
 }
 
 // Test checks a stored connection. It is allowed while the connection asks to be reconnected, and succeeding clears that.
