@@ -1,6 +1,7 @@
 package http
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -140,7 +141,13 @@ func (s *Service) handleProjectImportMappingGet() http.HandlerFunc {
 			return
 		}
 
-		options, err := s.IntegrationSvc.ImportMappingOptions(r.Context(), r.PathValue("projectId"), r.PathValue("importId"))
+		canCreate, err := s.canCreateImportLookups(r.Context(), r.PathValue("projectId"))
+		if err != nil {
+			s.connectionFailure(w, r, "handleProjectImportMappingGet", err)
+			return
+		}
+
+		options, err := s.IntegrationSvc.ImportMappingOptions(r.Context(), r.PathValue("projectId"), r.PathValue("importId"), canCreate)
 		if err != nil {
 			s.connectionFailure(w, r, "handleProjectImportMappingGet", err)
 			return
@@ -177,7 +184,13 @@ func (s *Service) handleProjectImportMappingSave() http.HandlerFunc {
 			return
 		}
 
-		preview, err := s.IntegrationSvc.SaveImportMapping(r.Context(), r.PathValue("projectId"), r.PathValue("importId"), mapping)
+		canCreate, err := s.canCreateImportLookups(r.Context(), r.PathValue("projectId"))
+		if err != nil {
+			s.connectionFailure(w, r, "handleProjectImportMappingSave", err)
+			return
+		}
+
+		preview, err := s.IntegrationSvc.SaveImportMapping(r.Context(), r.PathValue("projectId"), r.PathValue("importId"), canCreate, mapping)
 		if err != nil {
 			s.connectionFailure(w, r, "handleProjectImportMappingSave", err)
 			return
@@ -213,7 +226,13 @@ func (s *Service) handleProjectImportRun() http.HandlerFunc {
 			return
 		}
 
-		if err := s.IntegrationSvc.StartImportRun(r.Context(), r.PathValue("projectId"), r.PathValue("importId")); err != nil {
+		canCreate, err := s.canCreateImportLookups(r.Context(), r.PathValue("projectId"))
+		if err != nil {
+			s.connectionFailure(w, r, "handleProjectImportRun", err)
+			return
+		}
+
+		if err := s.IntegrationSvc.StartImportRun(r.Context(), r.PathValue("projectId"), r.PathValue("importId"), canCreate); err != nil {
 			s.connectionFailure(w, r, "handleProjectImportRun", err)
 			return
 		}
@@ -250,4 +269,24 @@ func (s *Service) handleProjectImportCurrent() http.HandlerFunc {
 
 		s.Success(w, r, http.StatusOK, current, nil)
 	}
+}
+
+// canCreateImportLookups says whether the person may have an import make the types, statuses and priorities that are
+// missing: global admins, and those who administer the project's owner when it is subscribed, as for those in its
+// settings
+func (s *Service) canCreateImportLookups(ctx context.Context, projectID string) (bool, error) {
+	if userType, _ := ctx.Value(contextKeyUserType).(string); userType == thunderdome.AdminUserType {
+		return true, nil
+	}
+	paid, err := s.projectIsPaid(ctx, projectID)
+	if err != nil || !paid {
+		return false, err
+	}
+	userID, _ := ctx.Value(contextKeyUserID).(string)
+	details, err := s.ProjectDataSvc.GetProjectContext(ctx, projectID, userID)
+	if err != nil {
+		return false, err
+	}
+
+	return details.CanManage, nil
 }

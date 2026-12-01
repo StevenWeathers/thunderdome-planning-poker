@@ -62,6 +62,9 @@ export interface ImportPreview {
   parentDropped: number;
   peopleMatched: number;
   peopleAsText: number;
+  newTypes: number;
+  newStatuses: number;
+  newPriorities: number;
 }
 
 export interface ImportUser {
@@ -76,6 +79,8 @@ export interface ImportMappingOptions {
   statuses: ItemLookup[];
   priorities: ItemLookup[];
   users: ImportUser[];
+  /** whether the person may have the import make types, statuses and priorities that are missing */
+  canCreate: boolean;
 }
 
 /** the Jira name of a person is the id, or the name when there is none */

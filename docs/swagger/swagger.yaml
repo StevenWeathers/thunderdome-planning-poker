@@ -2375,6 +2375,10 @@ definitions:
     type: object
   thunderdome.ImportMappingOptions:
     properties:
+      canCreate:
+        description: CanCreate is set when the person may have the import make the
+          types, statuses and priorities that are missing
+        type: boolean
       priorities:
         items:
           $ref: '#/definitions/thunderdome.ItemLookup'
@@ -2414,6 +2418,14 @@ definitions:
     properties:
       create:
         description: Create is how many work items are made
+        type: integer
+      newPriorities:
+        type: integer
+      newStatuses:
+        type: integer
+      newTypes:
+        description: NewTypes, NewStatuses and NewPriorities are how many entries
+          are made before the work items
         type: integer
       parentDropped:
         description: |-

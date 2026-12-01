@@ -27,6 +27,7 @@ const options = {
   types: [lookup('t-epic', 'Epic', { hierarchyLevel: 0 }), lookup('t-story', 'Story')],
   statuses: [lookup('s-todo', 'To do'), lookup('s-done', 'Done')],
   priorities: [lookup('p-high', 'High'), lookup('p-low', 'Low')],
+  canCreate: false,
   users: [
     { id: 'user-ada', name: 'Ada' },
     { id: 'user-bob', name: 'Bob' },
@@ -188,6 +189,93 @@ describe('ImportMapping', () => {
     setup({}, imported({ summary: { ...imported().summary!, truncated: true } }));
 
     await expect.element(page.getByTestId('import-truncated')).toBeInTheDocument();
+  });
+
+  it('offers to make what the project lacks only to those who may', async () => {
+    setup();
+
+    await expect.element(page.getByTestId('map-type-Task')).toBeInTheDocument();
+    expect(page.getByRole('option', { name: 'Make "Task" a new type' }).query()).toBeNull();
+    expect(page.getByRole('option', { name: 'Make "Closed" a new status' }).query()).toBeNull();
+  });
+
+  it('offers to make a type, status or priority, but not an epic, a sub-task or what exists', async () => {
+    const summary = imported().summary!;
+    setup(
+      {},
+      imported({
+        summary: {
+          ...summary,
+          types: [...summary.types, { name: 'Sub-task', count: 1, isSubTask: true }, { name: 'Story', count: 1 }],
+        },
+      }),
+      {
+        canCreate: true,
+        suggested: {
+          ...options.suggested,
+          types: { Task: 't-story', Epic: 't-epic', 'Sub-task': 't-story', Story: 't-story' },
+        },
+      },
+    );
+
+    await expect.element(page.getByRole('option', { name: 'Make "Task" a new type' })).toBeInTheDocument();
+    await expect.element(page.getByRole('option', { name: 'Make "Closed" a new status' })).toBeInTheDocument();
+    await expect.element(page.getByRole('option', { name: 'Make "Highest" a new priority' })).toBeInTheDocument();
+    // an epic and a sub-task are matched to the project's own, and a Story it already has needs nothing made
+    expect(page.getByRole('option', { name: 'Make "Epic" a new type' }).query()).toBeNull();
+    expect(page.getByRole('option', { name: 'Make "Sub-task" a new type' }).query()).toBeNull();
+    expect(page.getByRole('option', { name: 'Make "Story" a new type' }).query()).toBeNull();
+    // nor one for a status or priority the project has by that name
+    expect(page.getByRole('option', { name: 'Make "High" a new priority' }).query()).toBeNull();
+  });
+
+  it('sends what is to be made, and says what will be', async () => {
+    const { xfetch } = setup(
+      {
+        [`PUT ${base}/mapping`]: () =>
+          json({
+            create: 7,
+            parentDropped: 0,
+            peopleMatched: 1,
+            peopleAsText: 0,
+            newTypes: 1,
+            newStatuses: 1,
+            newPriorities: 0,
+          }),
+      },
+      imported(),
+      { canCreate: true },
+    );
+    await expect.element(page.getByRole('option', { name: 'Make "Closed" a new status' })).toBeInTheDocument();
+    await userEvent.selectOptions(page.getByTestId('map-status-Closed'), 'create');
+    await userEvent.selectOptions(page.getByTestId('map-type-Task'), 'create');
+
+    await userEvent.click(page.getByTestId('import-preview-button'));
+
+    await expect
+      .element(page.getByTestId('import-preview-made'))
+      .toHaveTextContent('1 types, 1 statuses and 0 priorities will be made');
+    expect(calls(xfetch, 'PUT')[0][1].body).toEqual(
+      expect.objectContaining({
+        statuses: { Backlog: 's-todo', Closed: 'create' },
+        types: { Task: 'create', Epic: 't-epic' },
+      }),
+    );
+  });
+
+  it('says so when making them is not allowed', async () => {
+    const { notifications } = setup({ [`POST ${base}/run`]: () => failure('IMPORT_CREATE_FORBIDDEN') }, imported(), {
+      canCreate: true,
+    });
+    await userEvent.selectOptions(page.getByTestId('map-status-Closed'), 'create');
+    await userEvent.click(page.getByTestId('import-preview-button'));
+    await userEvent.click(page.getByTestId('import-run'));
+
+    await vi.waitFor(() =>
+      expect(notifications.danger).toHaveBeenCalledWith(
+        expect.stringContaining('needs you to administer the team or organization'),
+      ),
+    );
   });
 
   it('can be cancelled', async () => {

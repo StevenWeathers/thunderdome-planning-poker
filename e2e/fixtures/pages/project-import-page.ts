@@ -52,6 +52,10 @@ export class ProjectImportPage {
     return this.page.getByTestId(`map-status-${jiraName}`);
   }
 
+  prioritySelect(jiraName: string) {
+    return this.page.getByTestId(`map-priority-${jiraName}`);
+  }
+
   personSelect(jiraKey: string) {
     return this.page.getByTestId(`map-person-${jiraKey}`);
   }

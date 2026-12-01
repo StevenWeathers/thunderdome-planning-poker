@@ -327,9 +327,10 @@ func TestWritingAnImportInTheBackground(t *testing.T) {
 	t.Run("is started only by the service", func(t *testing.T) {
 		writer := &writerStub{left: []int{0}}
 		service, imports := running(writer)
-		imports.imp.State = thunderdome.ImportStateReady
+		summary := importedSummary()
+		imports.imp = thunderdome.ProjectImport{ID: "import", State: thunderdome.ImportStateReady, Summary: &summary, Mapping: &thunderdome.ImportMapping{}}
 
-		require.NoError(t, service.StartImportRun(ctx, "project", "import"))
+		require.NoError(t, service.StartImportRun(ctx, "project", "import", false))
 
 		assert.Equal(t, thunderdome.ImportStateRunning, imports.imp.State)
 	})

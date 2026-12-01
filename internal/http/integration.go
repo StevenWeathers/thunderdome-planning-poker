@@ -37,10 +37,10 @@ type IntegrationSvc interface {
 	StartImport(ctx context.Context, actor integration.Actor, projectID string, connectionID string, containerKey string) (thunderdome.ProjectImport, error)
 	GetImport(ctx context.Context, projectID string, importID string) (thunderdome.ProjectImport, error)
 	CancelImport(ctx context.Context, projectID string, importID string) error
-	StartImportRun(ctx context.Context, projectID string, importID string) error
+	StartImportRun(ctx context.Context, projectID string, importID string, canCreate bool) error
 	CurrentImport(ctx context.Context, projectID string) (thunderdome.ProjectImport, error)
-	ImportMappingOptions(ctx context.Context, projectID string, importID string) (thunderdome.ImportMappingOptions, error)
-	SaveImportMapping(ctx context.Context, projectID string, importID string, mapping thunderdome.ImportMapping) (thunderdome.ImportPreview, error)
+	ImportMappingOptions(ctx context.Context, projectID string, importID string, canCreate bool) (thunderdome.ImportMappingOptions, error)
+	SaveImportMapping(ctx context.Context, projectID string, importID string, canCreate bool, mapping thunderdome.ImportMapping) (thunderdome.ImportPreview, error)
 	Containers(ctx context.Context, actor integration.Actor, connectionID string, query string) ([]thunderdome.Container, error)
 	IssueTypes(ctx context.Context, actor integration.Actor, connectionID string, containerKey string) ([]thunderdome.IssueType, error)
 	CreateIssue(ctx context.Context, actor integration.Actor, target thunderdome.IssueTarget, request integration.CreateIssueRequest) (thunderdome.IssueLink, error)
@@ -91,7 +91,7 @@ var connectionErrors = map[int][]error{
 		thunderdome.ErrImportState,
 	},
 	http.StatusForbidden: {
-		thunderdome.ErrConnectionOwnerOnly, thunderdome.ErrConnectionSubscriptionNeeded,
+		thunderdome.ErrConnectionOwnerOnly, thunderdome.ErrConnectionSubscriptionNeeded, thunderdome.ErrImportCreateForbidden,
 	},
 	http.StatusBadRequest: {
 		thunderdome.ErrConnectionProviderUnknown, thunderdome.ErrConnectionAddressInvalid,

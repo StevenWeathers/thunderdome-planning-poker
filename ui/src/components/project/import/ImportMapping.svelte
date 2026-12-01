@@ -13,6 +13,7 @@
   import type { ItemLookup, ItemLookupKind } from '../../../types/workitem';
   import {
     personKey,
+    type ImportCount,
     type ImportMapping,
     type ImportMappingOptions,
     type ImportPreview,
@@ -23,6 +24,8 @@
     projectId: string;
     /** an import whose issues are read */
     projectImport: ProjectImport;
+    /** whether the import may be run, which needs the project's owner to be subscribed */
+    canRun?: boolean;
     /** called when the import has been started */
     onrun: () => void;
     oncancel: () => void;
@@ -30,7 +33,7 @@
     notifications: NotificationService;
   }
 
-  let { projectId, projectImport, onrun, oncancel, xfetch, notifications }: Props = $props();
+  let { projectId, projectImport, canRun = true, onrun, oncancel, xfetch, notifications }: Props = $props();
 
   let options = $state<ImportMappingOptions | null>(null);
   let mapping = $state<ImportMapping>({ types: {}, statuses: {}, priorities: {}, people: {} });
@@ -44,6 +47,11 @@
   const complete = $derived(
     summary.types.every(t => mapping.types[t.name]) && summary.statuses.every(s => mapping.statuses[s.name]),
   );
+
+  // an entry can be made for a name the project has none for, and a type only where it isn't an epic or sub-task
+  const creatableType = (type: ImportCount) => !type.isSubTask && type.name.trim().toLowerCase() !== 'epic';
+  const taken = (entries: ItemLookup[], kind: ItemLookupKind, label: string) =>
+    entries.some(entry => [entry.name, name(entry, kind)].some(n => n.trim().toLowerCase() === label.trim().toLowerCase()));
 
   const fail = async (error: unknown) => notifications.danger(await importErrorMessage(error, $LL));
   const name = (entry: ItemLookup, kind: ItemLookupKind) => itemLookupName(entry, kind, $LL);
@@ -124,6 +132,9 @@
               {#each options.types as entry (entry.id)}
                 <option value={entry.id}>{name(entry, 'types')}</option>
               {/each}
+              {#if options.canCreate && creatableType(type) && !taken(options.types, 'types', type.name)}
+                <option value="create">{$LL.projectImportCreateType({ name: type.name })}</option>
+              {/if}
             </SelectInput>
           </label>
         {/each}
@@ -141,6 +152,9 @@
               {#each options.statuses as entry (entry.id)}
                 <option value={entry.id}>{name(entry, 'statuses')}</option>
               {/each}
+              {#if options.canCreate && !taken(options.statuses, 'statuses', status.name)}
+                <option value="create">{$LL.projectImportCreateStatus({ name: status.name })}</option>
+              {/if}
             </SelectInput>
           </label>
         {/each}
@@ -165,6 +179,9 @@
                 {#each options.priorities as entry (entry.id)}
                   <option value={entry.id}>{name(entry, 'priorities')}</option>
                 {/each}
+                {#if options.canCreate && !taken(options.priorities, 'priorities', priority.name)}
+                  <option value="create">{$LL.projectImportCreatePriority({ name: priority.name })}</option>
+                {/if}
               </SelectInput>
             </label>
           {/each}
@@ -220,6 +237,15 @@
         <p class="text-gray-700 dark:text-gray-300">
           {$LL.projectImportPreviewPeople({ matched: preview.peopleMatched, text: preview.peopleAsText })}
         </p>
+        {#if preview.newTypes + preview.newStatuses + preview.newPriorities > 0}
+          <p class="text-gray-700 dark:text-gray-300" data-testid="import-preview-made">
+            {$LL.projectImportPreviewMade({
+              types: preview.newTypes,
+              statuses: preview.newStatuses,
+              priorities: preview.newPriorities,
+            })}
+          </p>
+        {/if}
       </section>
     {/if}
 
@@ -229,7 +255,7 @@
         <HollowButton onClick={save} disabled={!complete || working} testid="import-preview-button">
           {$LL.projectImportPreview()}
         </HollowButton>
-        <SolidButton onClick={run} disabled={!preview || working} testid="import-run">
+        <SolidButton onClick={run} disabled={!preview || working || !canRun} testid="import-run">
           {$LL.projectImportRun({ count: preview?.create ?? summary.total })}
         </SolidButton>
       </div>

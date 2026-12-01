@@ -656,6 +656,8 @@ Copy the issues of a Jira Cloud or Jira Data Center project into a project as wo
 sync: later changes in Jira don't reach the items, and changes to the items don't reach Jira. Anyone who
 administers the project can do it, with their own [connection](#connections-premium-only), and the team or organization
 that owns the project needs a subscription. Open **Settings** in the project's sidebar and choose **Import issues**.
+Without one, the settings page and the import page say so, and offer to subscribe, instead of the import. An
+import already under way can still be looked at and cancelled, but a new one can't be started or run.
 
 1. **Choose** a connection and the Jira project, then **Read the issues**. They are read in the background, so you can
    leave and come back. One import reads up to 10,000 issues, and a project has one import at a time. A connection
@@ -663,7 +665,14 @@ that owns the project needs a subscription. Open **Settings** in the project's s
 2. **Match** what Jira calls things to the project's own types, statuses and priorities. Each has a suggestion, by
    name where one matches, otherwise by what it stands for: a sub-task type for Jira's sub-tasks, a status of the same
    category (to do, in progress or done). Every type and status needs a match. An issue with no priority match has
-   none. Custom types, statuses and priorities are created beforehand, in the owner's settings.
+   none.
+   Where one is missing, each choice offers **Make "Name" a new type** (or status, or priority). Those are made in the
+   team, department or organization that owns the project, when you import, and then belong to it like any custom
+   entry, so its other projects offer them too. Only those who administer that owner can ask for them, and it needs
+   a subscription, as [custom types, statuses and priorities](#item-types-statuses-and-priorities) always do. A type made
+   is a standard one, so Jira's epics and sub-tasks are matched to the project's own. Statuses are put after those
+   there are, to do before in progress before done, and priorities after the lowest, so you may want to reorder them in
+   the settings. A name the owner already has, hidden or not, can't be made again.
 3. **People** are matched to the project's members by their **verified email**, which Jira Cloud only shows for people
    who allow it. Anyone not matched stays as the name written on the issue, shown under **Reporter** and
    **Assignees**. They can't be notified or filtered by.

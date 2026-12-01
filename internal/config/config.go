@@ -119,8 +119,8 @@ func InitConfig(logger *otelzap.Logger) Config {
 	viper.SetDefault("feature.storyboard", true)
 	viper.SetDefault("feature.project", false) // work-in-progress
 	viper.SetDefault("feature.health_check", true)
-	viper.SetDefault("feature.project_image_uploads", true)
-	viper.SetDefault("feature.story_image_import", true)
+	viper.SetDefault("feature.project_image_uploads", false)
+	viper.SetDefault("feature.story_image_import", false)
 
 	viper.SetDefault("auth.method", defaultAuthMethod)
 	viper.SetDefault("auth.magic_link.enabled", true)

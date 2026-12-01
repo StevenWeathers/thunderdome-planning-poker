@@ -219,6 +219,9 @@ func (s *Service) deleteScopedProject(w http.ResponseWriter, r *http.Request, pa
 
 type projectMeta struct {
 	Role string `json:"role"`
+	// Paid says the project gets the features that need its owner to be subscribed, such as importing issues from
+	// another tool. Global admins always do, and so does every project of an instance without subscriptions.
+	Paid bool `json:"paid"`
 	thunderdome.ProjectContext
 }
 
@@ -277,6 +280,14 @@ func (s *Service) handleGetProjectByID() http.HandlerFunc {
 			}
 		}
 
-		s.Success(w, r, http.StatusOK, project, projectMeta{Role: role, ProjectContext: *details})
+		paid := false
+		if userType, _ := ctx.Value(contextKeyUserType).(string); userType == thunderdome.AdminUserType {
+			paid = true
+		} else if paid, err = s.projectIsPaid(ctx, ids[0]); err != nil {
+			s.projectFailure(w, r, "get project subscription", err, zap.String("project_id", ids[0]))
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, project, projectMeta{Role: role, Paid: paid, ProjectContext: *details})
 	}
 }

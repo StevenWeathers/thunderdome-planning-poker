@@ -10,6 +10,7 @@
   import ImportMapping from '../../components/project/import/ImportMapping.svelte';
   import ImportProgress from '../../components/project/import/ImportProgress.svelte';
   import ImportReport from '../../components/project/import/ImportReport.svelte';
+  import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
   import { importErrorMessage } from '../../components/project/import/importErrors';
 
   import type { NotificationService } from '../../types/notifications';
@@ -37,6 +38,9 @@
   let starting = $state(false);
   let timer: ReturnType<typeof setInterval> | undefined;
 
+  // what an owner that isn't subscribed has to say about it is said before anything is offered. An import under way
+  // can still be looked at and cancelled.
+  const subscribed = $derived(meta.paid !== false);
   const going = $derived(current?.state === 'scanning' || current?.state === 'running');
   const ended = $derived(current !== null && ['done', 'failed', 'cancelled'].includes(current.state));
   const base = $derived(`/api/projects/${projectId}/imports`);
@@ -120,8 +124,19 @@
       </h1>
 
       <div class="space-y-6">
+        {#if !subscribed}
+          <div data-testid="import-subscribe">
+            <FeatureSubscribeBanner salesPitch={$LL.projectImportSubscribe()} />
+          </div>
+        {/if}
+
         {#if ended && !starting}
-          <ImportReport projectImport={current!} {projectId} onagain={() => (starting = true)} />
+          <ImportReport
+            projectImport={current!}
+            {projectId}
+            canStart={subscribed}
+            onagain={() => (starting = true)}
+          />
         {/if}
 
         {#if going}
@@ -134,6 +149,7 @@
               <ImportMapping
                 {projectId}
                 projectImport={current}
+                canRun={subscribed}
                 onrun={refresh}
                 oncancel={cancel}
                 {xfetch}
@@ -141,7 +157,7 @@
               />
             {/key}
           </div>
-        {:else if current === null || starting}
+        {:else if subscribed && (current === null || starting)}
           <div class="rounded-lg bg-white dark:bg-gray-800 shadow p-4 md:p-6">
             <ImportStart {projectId} onstarted={started} {xfetch} {notifications} />
           </div>

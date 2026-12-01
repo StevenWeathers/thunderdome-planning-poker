@@ -7,6 +7,7 @@
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import CreateProject from '../../components/project/CreateProject.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
+  import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
 
   import type { NotificationService } from '../../types/notifications';
@@ -113,10 +114,14 @@
 
       <div class="mb-8 rounded-lg bg-white dark:bg-gray-800 shadow p-4 md:p-6" data-testid="project-import-card">
         <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">{$LL.projectImportTitle()}</h2>
-        <p class="mb-4 text-gray-700 dark:text-gray-300">{$LL.projectImportSettingsDescription()}</p>
-        <SolidButton href="{appRoutes.projects}/{projectId}/import" testid="project-import-link">
-          {$LL.projectImportOpen()}
-        </SolidButton>
+        {#if meta.paid === false}
+          <FeatureSubscribeBanner salesPitch={$LL.projectImportSubscribe()} />
+        {:else}
+          <p class="mb-4 text-gray-700 dark:text-gray-300">{$LL.projectImportSettingsDescription()}</p>
+          <SolidButton href="{appRoutes.projects}/{projectId}/import" testid="project-import-link">
+            {$LL.projectImportOpen()}
+          </SolidButton>
+        {/if}
       </div>
 
       <div class="rounded-lg border border-red-300 dark:border-red-700 p-4 md:p-6">

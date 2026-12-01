@@ -19,6 +19,8 @@ export async function importErrorMessage(error: any, LL: TranslationFunctions): 
       return LL.projectImportErrorSubscription();
     case 'IMPORT_MAPPING_INVALID':
       return LL.projectImportErrorMapping();
+    case 'IMPORT_CREATE_FORBIDDEN':
+      return LL.projectImportErrorCreate();
     case 'IMPORT_NOT_FOUND':
     case 'IMPORT_STATE_INVALID':
       return LL.projectImportErrorState();

@@ -17,6 +17,8 @@ export type ProjectOwner = {
 export type ProjectMeta = {
   role: string;
   canManage: boolean;
+  /** whether the project gets what needs its owner to be subscribed, undefined from a server that does not say */
+  paid?: boolean;
   canLeave: boolean;
   organization: ProjectOwner | null;
   department: ProjectOwner | null;

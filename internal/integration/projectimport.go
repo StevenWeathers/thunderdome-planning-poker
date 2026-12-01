@@ -50,8 +50,20 @@ type ImportWriter interface {
 // how many issues are written in one go
 const importChunk = 50
 
-// StartImportRun has an import whose issues are read and mapping is saved write its work items
-func (s *Service) StartImportRun(ctx context.Context, projectID string, importID string) error {
+// StartImportRun has an import whose issues are read and mapping is saved write its work items, after making the types,
+// statuses and priorities the mapping asks for. Only those who administer the project's owner can ask for them.
+func (s *Service) StartImportRun(ctx context.Context, projectID string, importID string, canCreate bool) error {
+	imp, err := s.readyImport(ctx, projectID, importID)
+	if err != nil {
+		return err
+	}
+	if imp.Mapping == nil {
+		return thunderdome.ErrImportState
+	}
+	if err := s.createRequested(ctx, projectID, imp, canCreate); err != nil {
+		return err
+	}
+
 	if err := s.Imports.StartImportRun(ctx, projectID, importID); err != nil {
 		return err
 	}

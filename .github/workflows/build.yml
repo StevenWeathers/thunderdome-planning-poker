@@ -79,6 +79,8 @@ jobs:
           COOKIE_SECURE: "false"
           SMTP_ENABLED: "false"
           FEATURE_PROJECT: "true"
+          FEATURE_STORY_IMAGE_IMPORT: "true"
+          FEATURE_PROJECT_IMAGE_UPLOADS: "true"
 
       - name: Install Playwright dependencies
         working-directory: ./e2e

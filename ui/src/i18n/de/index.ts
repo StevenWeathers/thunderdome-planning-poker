@@ -1723,6 +1723,14 @@ const de: Translation = {
   projectImportErrorState: 'Der Import ist nicht in einem Zustand, in dem das möglich ist. Lade die Seite neu.',
   workItemHistoryImported: 'Importiert aus',
   workItemImportedName: 'Auf dem importierten Vorgang genannt als: {name}',
+  projectImportCreateType: 'Neuen Typ „{name}“ anlegen',
+  projectImportCreateStatus: 'Neuen Status „{name}“ anlegen',
+  projectImportCreatePriority: 'Neue Priorität „{name}“ anlegen',
+  projectImportPreviewMade:
+    'Vor den Arbeitselementen werden {types} Typen, {statuses} Status und {priorities} Prioritäten für den Eigentümer des Projekts angelegt. Sie lassen sich in dessen Einstellungen ändern.',
+  projectImportErrorCreate:
+    'Zum Anlegen von Typen, Status und Prioritäten musst du das Team oder die Organisation verwalten, der das Projekt gehört, und sie muss ein Abonnement haben.',
+  projectImportSubscribe: 'Importiere die Vorgänge eines Jira-Projekts als Arbeitselemente in dieses Projekt.',
 };
 
 export default de;

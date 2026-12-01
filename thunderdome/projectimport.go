@@ -200,6 +200,10 @@ type ImportPreview struct {
 	// PeopleMatched and PeopleAsText count the people named, by whether they became a user
 	PeopleMatched int `json:"peopleMatched"`
 	PeopleAsText  int `json:"peopleAsText"`
+	// NewTypes, NewStatuses and NewPriorities are how many entries are made before the work items
+	NewTypes      int `json:"newTypes"`
+	NewStatuses   int `json:"newStatuses"`
+	NewPriorities int `json:"newPriorities"`
 }
 
 // ImportMappingOptions is what a mapping is chosen from, with what is suggested and what was chosen before
@@ -209,6 +213,8 @@ type ImportMappingOptions struct {
 	Types      []*ItemLookup  `json:"types"`
 	Statuses   []*ItemLookup  `json:"statuses"`
 	Priorities []*ItemLookup  `json:"priorities"`
+	// CanCreate is set when the person may have the import make the types, statuses and priorities that are missing
+	CanCreate bool `json:"canCreate"`
 	// Users are the people issues can be assigned to
 	Users []*ItemAssignee `json:"users"`
 }
@@ -233,3 +239,11 @@ const (
 
 // ImportMaxKeptNumber is the highest issue number that is kept, a larger one would use up the project's numbers
 const ImportMaxKeptNumber = 100_000_000
+
+// ImportMappingCreate, in place of an entry's ID in a mapping, has the import make a new type, status or priority with
+// the name Jira uses, in the project's owner, before it starts
+const ImportMappingCreate = "create"
+
+// ErrImportCreateForbidden is returned when a mapping has entries to make and the person can't make them, which needs
+// administering the project's owner and the owner's subscription
+var ErrImportCreateForbidden = errors.New("IMPORT_CREATE_FORBIDDEN")

@@ -1705,6 +1705,14 @@ const en: BaseTranslation = {
   projectImportErrorState: 'The import is not in a state where that can be done. Reload the page.',
   workItemHistoryImported: 'Imported from',
   workItemImportedName: 'Named on the imported issue as: {name}',
+  projectImportCreateType: 'Make "{name}" a new type',
+  projectImportCreateStatus: 'Make "{name}" a new status',
+  projectImportCreatePriority: 'Make "{name}" a new priority',
+  projectImportPreviewMade:
+    'Before the work items, {types} types, {statuses} statuses and {priorities} priorities will be made for the project owner. They can be changed in its settings.',
+  projectImportErrorCreate:
+    'Making types, statuses and priorities needs you to administer the team or organization that owns the project, and it to be subscribed.',
+  projectImportSubscribe: 'Import the issues of a Jira project into this project as work items.',
 };
 
 export default en;

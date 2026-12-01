@@ -24,6 +24,7 @@ type importSvcStub struct {
 	cancelled string
 	mapping   thunderdome.ImportMapping
 	run       []string
+	canCreate bool
 }
 
 func (s *importSvcStub) StartImport(_ context.Context, actor integration.Actor, projectID string, connectionID string,
@@ -32,6 +33,11 @@ func (s *importSvcStub) StartImport(_ context.Context, actor integration.Actor, 
 	s.started = append(s.started, actor.UserID, projectID, connectionID, containerKey)
 	return thunderdome.ProjectImport{ID: childID, State: thunderdome.ImportStateScanning}, s.err
 }
+
+// the router hands these to the service when it is made
+func (s *importSvcStub) SetStoriesNotifier(func(string)) {}
+
+func (s *importSvcStub) WakeJobs() {}
 
 func (s *importSvcStub) GetImport(context.Context, string, string) (thunderdome.ProjectImport, error) {
 	return thunderdome.ProjectImport{ID: childID, State: thunderdome.ImportStateReady,
@@ -43,20 +49,24 @@ func (s *importSvcStub) CancelImport(_ context.Context, _ string, importID strin
 	return s.err
 }
 
-func (s *importSvcStub) ImportMappingOptions(context.Context, string, string) (thunderdome.ImportMappingOptions, error) {
+func (s *importSvcStub) ImportMappingOptions(_ context.Context, _ string, _ string, canCreate bool,
+) (thunderdome.ImportMappingOptions, error) {
+	s.canCreate = canCreate
 	return thunderdome.ImportMappingOptions{
 		Suggested: thunderdome.ImportMapping{Types: map[string]string{"Task": "t1"}},
 		Users:     []*thunderdome.ItemAssignee{{ID: ownerUserID, Name: "Ada"}},
 	}, s.err
 }
 
-func (s *importSvcStub) SaveImportMapping(_ context.Context, _ string, _ string, mapping thunderdome.ImportMapping,
+func (s *importSvcStub) SaveImportMapping(_ context.Context, _ string, _ string, canCreate bool,
+	mapping thunderdome.ImportMapping,
 ) (thunderdome.ImportPreview, error) {
-	s.mapping = mapping
+	s.mapping, s.canCreate = mapping, canCreate
 	return thunderdome.ImportPreview{Create: 4}, s.err
 }
 
-func (s *importSvcStub) StartImportRun(_ context.Context, projectID string, importID string) error {
+func (s *importSvcStub) StartImportRun(_ context.Context, projectID string, importID string, canCreate bool) error {
+	s.canCreate = canCreate
 	s.run = append(s.run, projectID, importID)
 	return s.err
 }
@@ -131,7 +141,7 @@ func TestProjectImportStart(t *testing.T) {
 func TestProjectImportGetAndCancel(t *testing.T) {
 	validate = validator.New()
 	stub := &importSvcStub{}
-	s := &Service{IntegrationSvc: stub, Logger: otelzap.New(zap.NewNop())}
+	s := &Service{IntegrationSvc: stub, Logger: otelzap.New(zap.NewNop()), ProjectDataSvc: importProjectStub{manage: true}, Config: &Config{}}
 
 	res := httptest.NewRecorder()
 	s.handleProjectImportGet()(res, importRequest(http.MethodGet, ""))
@@ -165,7 +175,7 @@ func TestProjectImportGetAndCancel(t *testing.T) {
 func TestProjectImportMapping(t *testing.T) {
 	validate = validator.New()
 	stub := &importSvcStub{}
-	s := &Service{IntegrationSvc: stub, Logger: otelzap.New(zap.NewNop())}
+	s := &Service{IntegrationSvc: stub, Logger: otelzap.New(zap.NewNop()), ProjectDataSvc: importProjectStub{manage: true}, Config: &Config{}}
 
 	res := httptest.NewRecorder()
 	s.handleProjectImportMappingGet()(res, importRequest(http.MethodGet, ""))
@@ -228,6 +238,7 @@ func TestProjectImportRun(t *testing.T) {
 			s := &Service{
 				IntegrationSvc: stub, Logger: otelzap.New(zap.NewNop()), Config: &Config{SubscriptionsEnabled: tt.subscriptions},
 				SubscriptionDataSvc: imageSubscriptionStub{subscribed: tt.subscribed},
+				ProjectDataSvc:      importProjectStub{manage: true},
 			}
 			res := httptest.NewRecorder()
 
@@ -246,7 +257,7 @@ func TestProjectImportRun(t *testing.T) {
 func TestProjectImportCurrent(t *testing.T) {
 	validate = validator.New()
 	stub := &importSvcStub{}
-	s := &Service{IntegrationSvc: stub, Logger: otelzap.New(zap.NewNop())}
+	s := &Service{IntegrationSvc: stub, Logger: otelzap.New(zap.NewNop()), ProjectDataSvc: importProjectStub{manage: true}, Config: &Config{}}
 
 	res := httptest.NewRecorder()
 	s.handleProjectImportCurrent()(res, importRequest(http.MethodGet, ""))
@@ -259,4 +270,63 @@ func TestProjectImportCurrent(t *testing.T) {
 	s.handleProjectImportCurrent()(res, importRequest(http.MethodGet, ""))
 	require.Equal(t, http.StatusOK, res.Code)
 	assert.Contains(t, res.Body.String(), `"data":{}`)
+}
+
+// importProjectStub is what the person administers
+type importProjectStub struct {
+	ProjectDataSvc
+	manage bool
+}
+
+func (p importProjectStub) GetProjectContext(context.Context, string, string) (*thunderdome.ProjectContext, error) {
+	return &thunderdome.ProjectContext{CanManage: p.manage}, nil
+}
+
+func TestProjectImportEntriesMayBeMadeBy(t *testing.T) {
+	validate = validator.New()
+
+	tests := []struct {
+		name          string
+		manage        bool
+		subscribed    bool
+		subscriptions bool
+		admin         bool
+		want          bool
+	}{
+		{name: "those who administer a subscribed owner", manage: true, subscribed: true, subscriptions: true, want: true},
+		{name: "those who administer an owner when subscriptions are off", manage: true, want: true},
+		{name: "a global admin", admin: true, subscriptions: true, want: true},
+		{name: "those who administer an owner that isn't subscribed", manage: true, subscriptions: true},
+		{name: "a project admin who doesn't administer the owner", subscribed: true, subscriptions: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &importSvcStub{}
+			s := &Service{
+				IntegrationSvc: stub, Logger: otelzap.New(zap.NewNop()), Config: &Config{SubscriptionsEnabled: tt.subscriptions},
+				SubscriptionDataSvc: imageSubscriptionStub{subscribed: tt.subscribed},
+				ProjectDataSvc:      importProjectStub{manage: tt.manage},
+			}
+			for name, handler := range map[string]func() http.HandlerFunc{
+				"options": s.handleProjectImportMappingGet, "save": s.handleProjectImportMappingSave,
+				"run": s.handleProjectImportRun,
+			} {
+				stub.canCreate = !tt.want
+				req := importRequest(http.MethodPut, `{}`)
+				if tt.admin {
+					req = req.WithContext(context.WithValue(req.Context(), contextKeyUserType, thunderdome.AdminUserType))
+				}
+				res := httptest.NewRecorder()
+
+				handler()(res, req)
+
+				// a project that isn't subscribed has the import refused before it asks
+				if name == "run" && tt.subscriptions && !tt.subscribed && !tt.admin {
+					assert.Equal(t, http.StatusForbidden, res.Code, name)
+					continue
+				}
+				assert.Equal(t, tt.want, stub.canCreate, name)
+			}
+		})
+	}
 }

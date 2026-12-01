@@ -1720,6 +1720,14 @@ const it: Translation = {
   projectImportErrorState: 'L’importazione non è in uno stato in cui questo sia possibile. Ricarica la pagina.',
   workItemHistoryImported: 'Importato da',
   workItemImportedName: 'Indicato nel ticket importato come: {name}',
+  projectImportCreateType: 'Crea «{name}» come nuovo tipo',
+  projectImportCreateStatus: 'Crea «{name}» come nuovo stato',
+  projectImportCreatePriority: 'Crea «{name}» come nuova priorità',
+  projectImportPreviewMade:
+    'Prima degli elementi di lavoro verranno creati {types} tipi, {statuses} stati e {priorities} priorità per il proprietario del progetto. Si possono modificare nelle sue impostazioni.',
+  projectImportErrorCreate:
+    'Creare tipi, stati e priorità richiede di amministrare il team o l’organizzazione proprietaria del progetto, e che abbia un abbonamento.',
+  projectImportSubscribe: 'Importa i ticket di un progetto Jira in questo progetto come elementi di lavoro.',
 };
 
 export default it;

@@ -5,14 +5,14 @@ import { page } from 'vitest/browser';
 import { user } from '../../stores';
 import ProjectSettings from './ProjectSettings.svelte';
 
-function setup(canManage: boolean) {
+function setup(canManage: boolean, paid?: boolean) {
   user.create({ id: 'u1', name: 'Admin', rank: 'REGISTERED' } as any);
   const xfetch = vi.fn((_url: string, _options?: { method?: string; body?: unknown }) =>
     Promise.resolve(
       new Response(
         JSON.stringify({
           data: { id: 'p1', projectKey: 'APP', name: 'Mobile', description: '', departmentId: 'd1', isPublic: true },
-          meta: { canManage, organization: { id: 'o1', name: 'Acme', canView: true } },
+          meta: { canManage, paid, organization: { id: 'o1', name: 'Acme', canView: true } },
         }),
       ),
     ),
@@ -51,6 +51,13 @@ describe('ProjectSettings', () => {
     setup(true);
 
     await expect.element(page.getByTestId('project-import-link')).toHaveAttribute('href', '/projects/p1/import');
+  });
+
+  it('says a subscription is needed, instead of leading to the import, when the owner has none', async () => {
+    setup(true, false);
+
+    await expect.element(page.getByTestId('project-import-card')).toHaveTextContent('Subscribe now');
+    expect(page.getByTestId('project-import-link').query()).toBeNull();
   });
 
   it('deletes after confirming', async () => {

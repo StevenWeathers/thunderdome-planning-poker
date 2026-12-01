@@ -11,9 +11,11 @@
     projectImport: ProjectImport;
     projectId: string;
     onagain: () => void;
+    /** whether another import may be started, which needs the project's owner to be subscribed */
+    canStart?: boolean;
   }
 
-  let { projectImport, projectId, onagain }: Props = $props();
+  let { projectImport, projectId, onagain, canStart = true }: Props = $props();
 
   const progress = $derived(projectImport.progress);
 
@@ -55,6 +57,8 @@
     <SolidButton href="{appRoutes.projects}/{projectId}/items" testid="import-view-items">
       {$LL.projectImportViewItems()}
     </SolidButton>
-    <HollowButton onClick={onagain} testid="import-again">{$LL.projectImportAgain()}</HollowButton>
+    {#if canStart}
+      <HollowButton onClick={onagain} testid="import-again">{$LL.projectImportAgain()}</HollowButton>
+    {/if}
   </div>
 </div>

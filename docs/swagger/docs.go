@@ -34191,6 +34191,10 @@ const docTemplate = `{
         "thunderdome.ImportMappingOptions": {
             "type": "object",
             "properties": {
+                "canCreate": {
+                    "description": "CanCreate is set when the person may have the import make the types, statuses and priorities that are missing",
+                    "type": "boolean"
+                },
                 "priorities": {
                     "type": "array",
                     "items": {
@@ -34247,6 +34251,16 @@ const docTemplate = `{
             "properties": {
                 "create": {
                     "description": "Create is how many work items are made",
+                    "type": "integer"
+                },
+                "newPriorities": {
+                    "type": "integer"
+                },
+                "newStatuses": {
+                    "type": "integer"
+                },
+                "newTypes": {
+                    "description": "NewTypes, NewStatuses and NewPriorities are how many entries are made before the work items",
                     "type": "integer"
                 },
                 "parentDropped": {
