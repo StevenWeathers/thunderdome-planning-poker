@@ -162,7 +162,8 @@ func (d *CheckinService) CheckinCreate(
 ) error {
 	var userCount int
 	// target user must be on team to check in
-	usrErr := d.DB.QueryRowContext(ctx, `SELECT count(user_id) FROM thunderdome.team_user WHERE team_id = $1 AND user_id = $2;`,
+	usrErr := d.DB.QueryRowContext(ctx, `SELECT count(user_id) FROM thunderdome.team_user
+		WHERE team_id = $1 AND user_id = $2 AND role <> 'VIEWER';`,
 		teamID,
 		userID,
 	).Scan(&userCount)
@@ -273,7 +274,8 @@ func (d *CheckinService) CheckinComment(
 ) error {
 	var userCount int
 	// target user must be on team to comment on checkin
-	usrErr := d.DB.QueryRowContext(ctx, `SELECT count(user_id) FROM thunderdome.team_user WHERE team_id = $1 AND user_id = $2;`,
+	usrErr := d.DB.QueryRowContext(ctx, `SELECT count(user_id) FROM thunderdome.team_user
+		WHERE team_id = $1 AND user_id = $2 AND role <> 'VIEWER';`,
 		teamID,
 		userID,
 	).Scan(&userCount)

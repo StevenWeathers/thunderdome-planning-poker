@@ -219,7 +219,7 @@ func (s *Service) confirmProjectRetroTemplate(w http.ResponseWriter, r *http.Req
 //	@Router			/projects/{projectId}/retros/{retroId} [post]
 func (s *Service) handleLinkProjectRetro() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		s.linkProjectSession(w, r, "retroId", s.RetroDataSvc.RetroConfirmFacilitator,
+		s.linkProjectSession(w, r, "retroId", thunderdome.SessionTypeRetro, s.RetroDataSvc.RetroConfirmFacilitator,
 			func(projectID string, retroID string) error {
 				return s.ProjectDataSvc.AssociateRetro(r.Context(), projectID, retroID)
 			})

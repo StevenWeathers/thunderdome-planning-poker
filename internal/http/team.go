@@ -355,7 +355,7 @@ type userAddMeta struct {
 
 type teamInviteUserRequestBody struct {
 	Email string `json:"email" validate:"required,email"`
-	Role  string `json:"role" enums:"MEMBER,ADMIN" validate:"required,oneof=MEMBER ADMIN"`
+	Role  string `json:"role" enums:"MEMBER,ADMIN,VIEWER" validate:"required,oneof=MEMBER ADMIN VIEWER"`
 }
 
 // handleTeamInviteUser handles inviting user to a team
@@ -459,7 +459,7 @@ func (s *Service) handleTeamInviteUser() http.HandlerFunc {
 }
 
 type teamUpdateUserRequestBody struct {
-	Role string `json:"role" enums:"MEMBER,ADMIN" validate:"required,oneof=MEMBER ADMIN"`
+	Role string `json:"role" enums:"MEMBER,ADMIN,VIEWER" validate:"required,oneof=MEMBER ADMIN VIEWER"`
 	// Title describes what the user does on the team, omit to leave unchanged
 	Title *string `json:"title,omitempty" validate:"omitempty,max=128"`
 	// Notes are visible to other team members, omit to leave unchanged

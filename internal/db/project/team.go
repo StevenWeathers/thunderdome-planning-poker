@@ -42,11 +42,12 @@ func (s *Service) listTeams(ctx context.Context, query string, args ...any) ([]*
 }
 
 // GetProjectTeams gets the teams taking part in the project. CanUse is set on those the user may create sessions
-// for, as a member of the team or an admin of its department or organization.
+// for, as a member (not a viewer) of the team or an admin of its department or organization.
 func (s *Service) GetProjectTeams(ctx context.Context, projectID string, userID string) ([]*thunderdome.ProjectTeam, error) {
 	return s.listTeams(ctx,
 		`SELECT t.id, t.name, d.id, COALESCE(d.name, ''),
-			EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = t.id AND tu.user_id = $2)
+			EXISTS (SELECT 1 FROM thunderdome.team_user tu
+				WHERE tu.team_id = t.id AND tu.user_id = $2 AND tu.role <> 'VIEWER')
 			OR EXISTS (SELECT 1 FROM thunderdome.department_user du
 				WHERE du.department_id = t.department_id AND du.user_id = $2 AND du.role = 'ADMIN')
 			OR EXISTS (SELECT 1 FROM thunderdome.organization_user ou

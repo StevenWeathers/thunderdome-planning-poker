@@ -6,6 +6,7 @@
   import ActionsMenu from '../global/ActionsMenu.svelte';
   import type { UserDisplay } from '../../types/user';
   import UserAvatar from '../user/UserAvatar.svelte';
+  import { useViewOnly } from '../global/viewOnly';
 
   interface Comment {
     comment: string;
@@ -30,6 +31,8 @@
     handleEdit = () => {},
     handleDelete = () => {},
   }: Props = $props();
+
+  const viewOnly = useViewOnly();
 
   let showEdit = $state(false);
   let editcomment = $state('');
@@ -71,7 +74,7 @@
     return date.toLocaleDateString();
   }
 
-  let canEdit = $derived(comment.user_id === $user.id || isAdmin);
+  let canEdit = $derived(!viewOnly() && (comment.user_id === $user.id || isAdmin));
 
   let showDeleteConfirm = $state(false);
 

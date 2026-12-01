@@ -70,6 +70,15 @@ export type SessionUser = {
   subscribed: boolean;
 };
 
+/** a viewer who has a session open without taking part in it */
+export type Watcher = {
+  id: string;
+  name: string;
+  avatar: string;
+  gravatarHash: string;
+  pictureUrl: string;
+};
+
 export type UserDisplay = {
   id: string;
   name: string;

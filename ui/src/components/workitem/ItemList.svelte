@@ -5,6 +5,7 @@
   import ItemAssignees from './ItemAssignees.svelte';
   import ItemLabels from './ItemLabels.svelte';
   import BlockedBadge from './BlockedBadge.svelte';
+  import { useViewOnly } from '../global/viewOnly';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import type { Snippet } from 'svelte';
@@ -44,6 +45,8 @@
     onReorder = () => {},
   }: Props = $props();
 
+  const viewOnly = useViewOnly();
+
   // dragging shows its own order until the new one is saved
   let rows = $derived(items);
 
@@ -71,13 +74,13 @@
 <ul
   class="divide-y divide-gray-200 dark:divide-gray-700"
   data-testid="item-list"
-  use:dndzone={{ items: rows, type: 'work-item', dragDisabled: !sortable, dropTargetStyle: {} }}
+  use:dndzone={{ items: rows, type: 'work-item', dragDisabled: !sortable || viewOnly(), dropTargetStyle: {} }}
   onconsider={handleConsider}
   onfinalize={handleFinalize}
 >
   {#each rows as item (item.id)}
     <li class="flex items-center gap-3 px-4 py-3 text-gray-800 dark:text-gray-200" data-testid="item-row">
-      {#if sortable}
+      {#if sortable && !viewOnly()}
         <GripVertical class="h-4 w-4 shrink-0 cursor-grab text-gray-400" aria-hidden="true" />
       {/if}
       {#if selected}

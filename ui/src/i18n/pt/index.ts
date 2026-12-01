@@ -277,6 +277,8 @@ const pt: Translation = {
   importJiraXMLBadFileTypeError: 'Tipo de arquivo incorreto',
   importJiraXMLReadFileError: 'Erro ao ler o arquivo',
   jiraLoadMore: 'Carregar mais histórias',
+  watchersTitle: 'Assistindo ({count})',
+  viewOnlyNotice: 'Você tem acesso somente leitura aqui: pode ver, mas não fazer alterações.',
   incorrectPassCode: 'Código de acesso incorreto',
   inviteLinkCopyFailure: 'Não foi possível copiar o link do convite para a área de transferência',
   inviteLinkCopySuccess: 'Link de convite copiado para a área de transferência',

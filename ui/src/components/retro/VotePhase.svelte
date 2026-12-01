@@ -2,6 +2,7 @@
   import { user } from '../../stores';
   import type { RetroGroup } from '../../types/retro';
   import RetroFeedbackGroup from './RetroFeedbackGroup.svelte';
+  import { useViewOnly } from '../global/viewOnly';
 
   interface Props {
     phase?: string;
@@ -33,6 +34,8 @@
     sendSocketEvent = (event: string, value: any) => {},
   }: Props = $props();
 
+  const viewOnly = useViewOnly();
+
   // Calculate total votes used by current user across all groups
   const userVotesUsed = $derived(
     groups.reduce((acc, group) => {
@@ -49,6 +52,7 @@
   };
 </script>
 
+{#if !viewOnly()}
 <div
   class="col-span-full flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-3 rounded-lg border bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300"
   role="status"
@@ -65,6 +69,7 @@
     {/if}
   </p>
 </div>
+{/if}
 
 {#each groups as group, _ (group.id)}
   {#if (group.items ?? []).length > 0}

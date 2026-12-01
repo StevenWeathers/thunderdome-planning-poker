@@ -2,6 +2,7 @@
   import { Angry, CircleQuestionMark, Frown, Smile } from '@lucide/svelte';
   import GrowingTextArea from '../global/GrowingTextArea.svelte';
   import RetroFeedbackItem from './RetroFeedbackItem.svelte';
+  import { useViewOnly } from '../global/viewOnly';
   import type { RetroItem, RetroUser } from '../../types/retro';
 
   interface Props {
@@ -33,6 +34,8 @@
     color = 'blue',
     columnColors = {},
   }: Props = $props();
+
+  const viewOnly = useViewOnly();
 
   let textareaComponent: any;
 
@@ -83,6 +86,9 @@
       </div>
     {/if}
     <div class="flex-grow">
+      {#if viewOnly()}
+        <h2 class="pt-1 font-semibold">{newItemPlaceholder.replace(/...$/, '')}</h2>
+      {:else}
       <form onsubmit={handleFormSubmit} class="flex flex-col w-full min-w-0">
         <GrowingTextArea
           bind:this={textareaComponent}
@@ -100,6 +106,7 @@
         />
         <button type="submit" class="hidden">submit</button>
       </form>
+      {/if}
     </div>
   </div>
   <div class="min-w-0">

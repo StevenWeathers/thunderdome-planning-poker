@@ -346,3 +346,27 @@ describe('Poker vote timer', () => {
     expect(timerText(container)).toBe('04:59');
   });
 });
+
+describe('Poker game for a viewer', () => {
+  it('offers no points to vote with and no way to leave', () => {
+    const container = setup('viewer', { votingMode: 'live', asyncPhase: '', votingLocked: false });
+    expect(container.querySelector('[data-testid="pointCard"]')).not.toBeNull();
+
+    receive('view_only', '');
+
+    expect(find(container, 'view-only')).not.toBeNull();
+    expect(container.querySelector('[data-testid="pointCard"]')).toBeNull();
+    expect(find(container, 'battle-abandon')).toBeNull();
+    expect(find(container, 'plans-add')).toBeNull();
+  });
+});
+
+describe('Poker game watchers', () => {
+  it('names who is watching', () => {
+    const container = setup('voter');
+
+    receive('watchers_updated', [{ id: 'v1', name: 'Val Viewer', avatar: '', gravatarHash: '', pictureUrl: '' }]);
+
+    expect(find(container, 'watchers')?.textContent).toContain('Val Viewer');
+  });
+});

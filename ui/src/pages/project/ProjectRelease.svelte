@@ -19,6 +19,7 @@
   import { appRoutes } from '../../config';
   import { onItemsChanged } from '../../components/workitem/itemModal';
   import LL from '../../i18n/i18n-svelte';
+  import { provideViewOnly } from '../../components/global/viewOnly';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -42,6 +43,8 @@
 
   let projectName = $state('');
   let meta = $state<Partial<ProjectMeta>>({});
+  const viewOnly = $derived(meta.role === 'VIEWER');
+  provideViewOnly(() => viewOnly);
   let lookups = $state<ItemLookups>(emptyLookups());
   let releases = $state<Release[]>([]);
   let items = $state<WorkItem[]>([]);
@@ -58,7 +61,7 @@
   const targets = $derived(releases.filter(entry => entry.id !== releaseId && !entry.releasedAt));
   const isAdmin = $derived(meta.role === 'ADMIN' || validateUserIsAdmin($user));
   // only admins take items out of a released release
-  const canRemove = $derived(!release?.releasedAt || isAdmin);
+  const canRemove = $derived(!viewOnly && (!release?.releasedAt || isAdmin));
   const categoryOf = (item: WorkItem) =>
     lookups.statuses.find(status => status.id === item.statusId)?.category || 'todo';
   const groups = $derived(
@@ -223,7 +226,7 @@
       {/if}
       <div class="mb-6"><ProgressBar progress={release.progress} /></div>
 
-      {#if !release.releasedAt}
+      {#if !release.releasedAt && !viewOnly}
         <div class="mb-4 flex justify-end">
           <HollowButton onClick={() => (showAdd = true)} testid="release-add">{$LL.releaseAddItems()}</HollowButton>
         </div>

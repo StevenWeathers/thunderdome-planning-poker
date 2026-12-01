@@ -50,10 +50,10 @@ type healthCheckDetail struct {
 	Results []*thunderdome.HealthCheckAreaResult `json:"results"`
 }
 
-// isTeamParticipant reports whether the user belongs to the team itself,
+// isTeamParticipant reports whether the user belongs to the team itself and not just as a viewer,
 // organization and department admins who don't can only view results
 func isTeamParticipant(roles *thunderdome.UserTeamRoleInfo) bool {
-	return roles.TeamRole != nil
+	return roles.TeamRole != nil && *roles.TeamRole != thunderdome.EntityViewerUserType
 }
 
 // canManageHealthCheck reports whether the user may change a health check: its creator or a team admin

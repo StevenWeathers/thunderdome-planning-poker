@@ -11,6 +11,7 @@
   import ItemAssignees from './ItemAssignees.svelte';
   import ItemLabels from './ItemLabels.svelte';
   import BlockedBadge from './BlockedBadge.svelte';
+  import { useViewOnly } from '../global/viewOnly';
   import { itemCategories, itemCategoryName, itemLookupName } from './itemLookups';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
@@ -28,6 +29,8 @@
   }
 
   let { items, lookups, projectId, blocked = new Set(), onMove, onCreate }: Props = $props();
+
+  const viewOnly = useViewOnly();
 
   type Columns = Record<ItemCategory, WorkItem[]>;
 
@@ -94,7 +97,7 @@
           {itemCategoryName(category, $LL)}
           <span class="text-gray-500 dark:text-gray-400">{columns[category].length}</span>
         </h2>
-        {#if statusFor(category)}
+        {#if statusFor(category) && !viewOnly()}
           {@const label = $LL.workItemCreateIn({ column: itemCategoryName(category, $LL) })}
           <button
             type="button"
@@ -116,6 +119,7 @@
         use:dndzone={{
           items: columns[category],
           type: 'board-item',
+          dragDisabled: viewOnly(),
           dropFromOthersDisabled: !statusFor(category),
           dropTargetStyle: {},
           dropTargetClasses: ['outline', 'outline-2', 'outline-indigo-500'],
@@ -125,7 +129,8 @@
       >
         {#each columns[category] as item (item.id)}
           <li
-            class="cursor-grab rounded-lg bg-white p-3 text-gray-800 shadow dark:bg-gray-700 dark:text-gray-200"
+            class="rounded-lg bg-white p-3 text-gray-800 shadow dark:bg-gray-700 dark:text-gray-200"
+            class:cursor-grab={!viewOnly()}
             data-testid="board-card"
           >
             <a
@@ -157,6 +162,7 @@
             {/if}
             <div class="mt-2 text-sm">
               <SelectInput
+                disabled={viewOnly()}
                 value={item.statusId}
                 aria-label={$LL.workItemBoardStatusOf({ key: item.itemKey })}
                 onchange={(event: Event) =>

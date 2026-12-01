@@ -19,6 +19,10 @@
   import { isPhaseComplete, type PhaseUser } from '../../components/retro/phaseReady';
   import GroupedItems from '../../components/retro/GroupedItems.svelte';
   import RetroActionForm from '../../components/retro/RetroActionForm.svelte';
+  import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
+  import Watchers from '../../components/global/Watchers.svelte';
+  import type { Watcher } from '../../types/user';
+  import { provideViewOnly } from '../../components/global/viewOnly';
   import UserCard from '../../components/retro/UserCard.svelte';
   import InviteUser from '../../components/retro/InviteUser.svelte';
   import UserAvatar from '../../components/user/UserAvatar.svelte';
@@ -87,6 +91,10 @@
   });
   const tagSuggestions = $derived(buildTagSuggestions(retro.tagOptions, retro.items));
   setTagSuggestions(() => tagSuggestions);
+  // viewers watch without taking part
+  let viewOnly = $state(false);
+  let watchers: Watcher[] = $state([]);
+  provideViewOnly(() => viewOnly);
   let showDeleteRetro = $state(false);
   let showExport = $state(false);
   let groupedItems = $state([]);
@@ -167,7 +175,15 @@
       case 'join_code_incorrect':
         notifications.danger($LL.incorrectPassCode());
         break;
+      case 'watchers_updated':
+        watchers = JSON.parse(parsedEvent.value);
+        break;
+      case 'view_only':
+        viewOnly = true;
+        break;
       case 'init':
+        viewOnly = false;
+        watchers = [];
         JoinPassRequired = false;
         retro = JSON.parse(parsedEvent.value);
         columnColors = retro.template.format.columns.reduce((p, c) => {
@@ -640,7 +656,7 @@
     showOpenActionItems = !showOpenActionItems;
   }
 
-  let isFacilitator = $derived(retro.facilitators && retro.facilitators.includes($user.id));
+  let isFacilitator = $derived(!viewOnly && retro.facilitators && retro.facilitators.includes($user.id));
 </script>
 
 <svelte:head>
@@ -686,6 +702,7 @@
             </SolidButton>
           {/if}
         {/if}
+        {#if !viewOnly}
         <SubMenu label={$LL.retroSettings()} icon={Settings} testId="retro-settings">
           {#snippet children({ toggleSubmenu })}
             {#if isFacilitator}
@@ -717,6 +734,7 @@
             {/if}
           {/snippet}
         </SubMenu>
+        {/if}
       </div>
     </div>
   </div>
@@ -795,6 +813,9 @@
   {/if}
   {#if !showExport}
     <div class="w-full p-4 flex flex-col flex-grow">
+      {#if viewOnly}
+        <ViewOnlyNotice />
+      {/if}
       {#if retro.phase === 'intro'}
         {#if showOpenActionItems}
           <RetroActionItemReview {team} toggle={toggleReviewActionItems} {xfetch} {notifications} />
@@ -904,7 +925,7 @@
           </div>
           <div class="w-full md:w-1/3">
             <div class="ps-4">
-              {#if retro.phase === 'action'}
+              {#if retro.phase === 'action' && !viewOnly}
                 <RetroActionForm onsubmit={handleActionItem} />
               {/if}
               {#each retro.actionItems as item, i}
@@ -912,6 +933,7 @@
                   class="mb-2 p-2 bg-white dark:bg-gray-800 shadow border-s-4 border-indigo-500 dark:border-violet-400"
                 >
                   <div class="flex items-start">
+                    {#if !viewOnly}
                     <div class="flex-shrink">
                       <ActionsMenu
                         ariaLabel="Action item actions"
@@ -929,6 +951,7 @@
                         ]}
                       />
                     </div>
+                    {/if}
                     <div class="flex-grow dark:text-white">
                       <div class="pe-2">
                         {#each item.assignees as assignee}
@@ -949,6 +972,7 @@
                         type="checkbox"
                         id="{i}Completed"
                         checked={item.completed}
+                        disabled={viewOnly}
                         class="opacity-0 absolute h-6 w-6"
                         onchange={handleActionUpdate(item.id, item.completed, item.content)}
                       />
@@ -990,6 +1014,7 @@
             {/if}
           {/each}
         </div>
+        <Watchers {watchers} class="mt-4 text-center" />
         {#if retro.phase === 'intro'}
           <div class="mt-4 flex w-full p-2 dark:text-white justify-center">
             <div class="w-full md:w-1/2 lg:w-1/3 p-4 bg-white dark:bg-gray-800 shadow-lg rounded-lg">

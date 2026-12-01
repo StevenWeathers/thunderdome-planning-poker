@@ -151,3 +151,38 @@ describe('ProjectBacklog', () => {
     expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/sprints/s1', { method: 'DELETE', body: undefined });
   });
 });
+
+describe('ProjectBacklog for a viewer', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+  });
+
+  it('shows the sprints without anything to change them with', async () => {
+    setup({ role: 'VIEWER' });
+
+    await expect.element(page.getByRole('link', { name: 'APP-1 Item 1' })).toBeVisible();
+    for (const testId of ['sprint-create', 'sprint-complete', 'sprint-edit', 'sprint-delete', 'sprint-reopen']) {
+      expect(page.getByTestId(testId).query()).toBeNull();
+    }
+    expect(page.getByRole('combobox').query()).toBeNull();
+  });
+});
+
+describe('ProjectBacklog drag affordance', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+  });
+
+  it.each([
+    ['MEMBER', true],
+    ['VIEWER', false],
+  ])('offers a %s the drag hand: %s', async (role, draggable) => {
+    setup({ role });
+
+    await expect.element(page.getByRole('link', { name: 'APP-1 Item 1' })).toBeVisible();
+    const row = page.getByTestId('plan-row').first().element() as HTMLElement;
+    expect(row.classList.contains('cursor-grab')).toBe(draggable);
+    // the drag library sets its own
+    await expect.poll(() => row.style.cursor).toBe(draggable ? 'grab' : '');
+  });
+});

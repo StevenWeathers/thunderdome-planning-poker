@@ -2,7 +2,9 @@ package wshub
 
 import (
 	"context"
+	"errors"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/gorilla/websocket"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 )
@@ -32,6 +34,7 @@ type member struct {
 // Hub maintains the set of active connections and broadcasts messages to the connections.
 type Hub struct {
 	rooms                     map[string]map[Connection]string
+	watchers                  map[Connection]thunderdome.Watcher
 	broadcast                 chan Message
 	register                  chan Subscription
 	unregister                chan Subscription
@@ -44,6 +47,22 @@ type Hub struct {
 	facilitatorOnlyOperations map[string]struct{}
 	confirmFacilitator        func(roomId string, userId string) error
 	retreatUser               func(roomId string, userId string) string
+	confirmParticipant        func(ctx context.Context, roomID string, userID string) error
+}
+
+// RequireParticipant makes every event, from a socket or the API, depend on the user being allowed to take part in
+// the room and not just watch it. Call it before connections are accepted.
+func (h *Hub) RequireParticipant(confirm func(ctx context.Context, roomID string, userID string) error) {
+	h.confirmParticipant = confirm
+}
+
+// ConfirmParticipant returns an error unless the user may take part in the room
+func (h *Hub) ConfirmParticipant(ctx context.Context, roomID string, userID string) error {
+	if h.confirmParticipant == nil {
+		return nil
+	}
+
+	return h.confirmParticipant(ctx, roomID, userID)
 }
 
 // NewHub creates a new websocket hub.
@@ -60,6 +79,7 @@ func NewHub(
 		register:                  make(chan Subscription),
 		unregister:                make(chan Subscription),
 		rooms:                     make(map[string]map[Connection]string),
+		watchers:                  make(map[Connection]thunderdome.Watcher),
 		roomExists:                make(chan roomExistsRequest),
 		members:                   make(chan chan []member),
 		disconnect:                make(chan []member),
@@ -82,7 +102,17 @@ func (h *Hub) Run() {
 			}
 			h.rooms[sub.RoomID][sub.Conn] = sub.UserID
 
+			// queued here, so these follow what the connection is sent before its write pump starts
+			if sub.Watcher != nil {
+				h.watchers[sub.Conn] = *sub.Watcher
+				h.send(sub.RoomID, h.watchersEvent(sub.RoomID))
+			} else if h.hasWatchers(sub.RoomID) {
+				sub.Conn.send <- h.watchersEvent(sub.RoomID)
+			}
+
 		case sub := <-h.unregister:
+			_, wasWatching := h.watchers[sub.Conn]
+			delete(h.watchers, sub.Conn)
 			if _, ok := h.rooms[sub.RoomID]; ok {
 				if _, ok := h.rooms[sub.RoomID][sub.Conn]; ok {
 					delete(h.rooms[sub.RoomID], sub.Conn)
@@ -92,21 +122,12 @@ func (h *Hub) Run() {
 					}
 				}
 			}
+			if wasWatching {
+				h.send(sub.RoomID, h.watchersEvent(sub.RoomID))
+			}
 
 		case m := <-h.broadcast:
-			if connections, ok := h.rooms[m.Room]; ok {
-				for conn := range connections {
-					select {
-					case conn.Send() <- m.Data:
-					default:
-						close(conn.Send())
-						delete(connections, conn)
-						if len(connections) == 0 {
-							delete(h.rooms, m.Room)
-						}
-					}
-				}
-			}
+			h.send(m.Room, m.Data)
 
 		case response := <-h.members:
 			members := make([]member, 0)
@@ -138,6 +159,36 @@ func (h *Hub) Run() {
 	}
 }
 
+// send queues data for everyone in the room, dropping connections that can't keep up. Only Run may call it.
+func (h *Hub) send(roomID string, data []byte) {
+	connections, ok := h.rooms[roomID]
+	if !ok {
+		return
+	}
+	for conn := range connections {
+		select {
+		case conn.Send() <- data:
+		default:
+			close(conn.Send())
+			delete(connections, conn)
+			if len(connections) == 0 {
+				delete(h.rooms, roomID)
+			}
+		}
+	}
+}
+
+// hasWatchers reports whether anyone is watching the room. Only Run may call it.
+func (h *Hub) hasWatchers(roomID string) bool {
+	for conn := range h.rooms[roomID] {
+		if _, ok := h.watchers[conn]; ok {
+			return true
+		}
+	}
+
+	return false
+}
+
 // Register adds a subscription to the room.
 func (h *Hub) Register(sub Subscription) {
 	h.register <- sub
@@ -151,6 +202,16 @@ func (h *Hub) Unregister(sub Subscription) {
 // Broadcast sends a message to all connections in the room.
 func (h *Hub) Broadcast(msg Message) {
 	h.broadcast <- msg
+}
+
+// IsWatching reports whether the user is a viewer who may only watch the room
+func (h *Hub) IsWatching(ctx context.Context, roomID string, userID string) (bool, error) {
+	err := h.ConfirmParticipant(ctx, roomID, userID)
+	if errors.Is(err, thunderdome.ErrViewerReadOnly) {
+		return true, nil
+	}
+
+	return false, err
 }
 
 // DisconnectWhere closes the connections of every room and user pair that matches. Sockets are only authorized

@@ -233,6 +233,7 @@ func TestHandleLinkProjectPokerGame(t *testing.T) {
 			projects := &projectStub{}
 			s := projectService(projects)
 			s.PokerDataSvc = projectPokerStub{facilitatorErr: tt.facilitatorErr}
+			s.TeamDataSvc = &viewerTeamStub{}
 
 			rec := serveProject(s.handleLinkProjectPokerGame(), http.MethodPost, "", tt.userType, "MEMBER",
 				map[string]string{"projectId": testProjectID, "gameId": testEntityID})

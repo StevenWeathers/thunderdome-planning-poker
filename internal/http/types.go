@@ -310,6 +310,8 @@ type OrganizationDataSvc interface {
 }
 
 type TeamDataSvc interface {
+	ViewerSessionScope(ctx context.Context, sessionType thunderdome.SessionType, sessionID string,
+		userID string) (*thunderdome.SessionScope, error)
 	TeamUserRoleByUserID(ctx context.Context, userID string, teamID string) (string, error)
 	TeamGetByID(ctx context.Context, teamID string) (*thunderdome.Team, error)
 	TeamListByUser(ctx context.Context, userID string, limit int, offset int) []*thunderdome.UserTeam

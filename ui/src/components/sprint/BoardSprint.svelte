@@ -1,6 +1,7 @@
 <script lang="ts">
   import SolidButton from '../global/SolidButton.svelte';
   import ProgressBar from '../workitem/ProgressBar.svelte';
+  import { useViewOnly } from '../global/viewOnly';
   import { formatReleaseDate } from '../release/releases';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
@@ -13,6 +14,8 @@
   }
 
   let { sprint, onComplete }: Props = $props();
+
+  const viewOnly = useViewOnly();
 
   // whole days from today to the end date, negative once it has passed
   const daysLeft = $derived.by(() => {
@@ -54,7 +57,7 @@
         {/if}
       </div>
     </div>
-    {#if sprint.state === 'active'}
+    {#if sprint.state === 'active' && !viewOnly()}
       <SolidButton onClick={onComplete} testid="sprint-complete">{$LL.sprintComplete()}</SolidButton>
     {/if}
   </div>

@@ -1118,6 +1118,15 @@ type RootTranslation = {
 	 */
 	jiraLoadMore: string
 	/**
+	 * W​a​t​c​h​i​n​g​ ​(​{​c​o​u​n​t​}​)
+	 * @param {unknown} count
+	 */
+	watchersTitle: RequiredParams<'count'>
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​v​i​e​w​ ​o​n​l​y​ ​a​c​c​e​s​s​ ​h​e​r​e​,​ ​s​o​ ​y​o​u​ ​c​a​n​ ​l​o​o​k​ ​b​u​t​ ​n​o​t​ ​m​a​k​e​ ​c​h​a​n​g​e​s​.
+	 */
+	viewOnlyNotice: string
+	/**
 	 * I​n​c​o​r​r​e​c​t​ ​p​a​s​s​c​o​d​e
 	 */
 	incorrectPassCode: string
@@ -7106,6 +7115,14 @@ export type TranslationFunctions = {
 	 * Load more stories
 	 */
 	jiraLoadMore: () => LocalizedString
+	/**
+	 * Watching ({count})
+	 */
+	watchersTitle: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * You have view only access here, so you can look but not make changes.
+	 */
+	viewOnlyNotice: () => LocalizedString
 	/**
 	 * Incorrect passcode
 	 */

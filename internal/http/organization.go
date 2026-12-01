@@ -14,7 +14,7 @@ import (
 
 type addUserRequestBody struct {
 	UserID string `json:"user_id" validate:"required,uuid"`
-	Role   string `json:"role" enums:"MEMBER,ADMIN" validate:"required,oneof=MEMBER ADMIN"`
+	Role   string `json:"role" enums:"MEMBER,ADMIN,VIEWER" validate:"required,oneof=MEMBER ADMIN VIEWER"`
 }
 
 type organizationResponse struct {

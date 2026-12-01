@@ -16,16 +16,19 @@ import (
 // Otherwise a direct project role applies, then membership of the owner itself, then of a team taking part.
 // Membership of an organization or department only opens its public projects.
 // Being a plain member of a parent grants nothing.
+// A viewer of a public organization or department project who takes part through a team is a member.
 func (s *Service) IsUserProjectMember(ctx context.Context, userID, projectID string) (bool, string, error) {
 	var (
-		ownerIsTeam, ownerIsDepartment, inProjectTeam, isPublic bool
-		projectRole, teamRole, departmentRole, orgRole          sql.NullString
+		ownerIsTeam, ownerIsDepartment, isPublic       bool
+		projectRole, teamRole, departmentRole, orgRole sql.NullString
+		// unset when in no team taking part, false when only ever as a viewer
+		projectTeamParticipant sql.NullBool
 	)
 
 	err := s.DB.QueryRowContext(ctx,
 		`SELECT p.team_id IS NOT NULL, p.department_id IS NOT NULL, p.is_public, pu.role, tu.role, du.role, ou.role,
-			EXISTS (
-				SELECT 1 FROM thunderdome.project_team pt
+			(
+				SELECT BOOL_OR(atu.role <> 'VIEWER') FROM thunderdome.project_team pt
 				JOIN thunderdome.team at ON at.id = pt.team_id
 				JOIN thunderdome.team_user atu ON atu.team_id = pt.team_id AND atu.user_id = $1
 				WHERE pt.project_id = p.id AND `+teamEligible("p", "at")+`
@@ -42,7 +45,7 @@ func (s *Service) IsUserProjectMember(ctx context.Context, userID, projectID str
 			AND ou.user_id = $1
 		WHERE p.id = $2`,
 		userID, projectID,
-	).Scan(&ownerIsTeam, &ownerIsDepartment, &isPublic, &projectRole, &teamRole, &departmentRole, &orgRole, &inProjectTeam)
+	).Scan(&ownerIsTeam, &ownerIsDepartment, &isPublic, &projectRole, &teamRole, &departmentRole, &orgRole, &projectTeamParticipant)
 	if err != nil {
 		return false, "", fmt.Errorf("check project membership error: %w", err)
 	}
@@ -65,9 +68,15 @@ func (s *Service) IsUserProjectMember(ctx context.Context, userID, projectID str
 	}
 
 	if ownerRole.Valid && (ownerIsTeam || isPublic) {
+		if ownerRole.String == thunderdome.EntityViewerUserType && projectTeamParticipant.Bool {
+			return true, thunderdome.EntityMemberUserType, nil
+		}
 		return true, ownerRole.String, nil
 	}
-	if inProjectTeam {
+	if projectTeamParticipant.Valid {
+		if !projectTeamParticipant.Bool {
+			return true, thunderdome.EntityViewerUserType, nil
+		}
 		return true, thunderdome.EntityMemberUserType, nil
 	}
 

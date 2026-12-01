@@ -379,7 +379,24 @@ Teams can be simple, or they can be within Organizations and Departments.
 
 - User Email
 - Role  
-  Admin or Member
+  Admin, Member or Viewer
+
+#### Viewer role
+
+Organizations, departments, teams and projects each offer a **Viewer** role for people who should follow along without
+taking part, such as stakeholders. A viewer sees what a member sees and can't create, change or delete anything.
+
+- In a team, viewers can't create or join in games, retrospectives or storyboards, check in, comment, give kudos or
+  answer health checks. They can open the team's sessions to watch. They aren't among those taking part, and are listed by name under
+  **Watching** for everyone in the session to see.
+- In a project, viewers can't change work items, sprints or releases, comment or add sessions. They can watch and
+  export work items.
+- The most specific role applies. Someone who views an organization but is a member of one of its teams takes part in
+  that team. A role on a project itself applies over the role from its team or organization.
+- Admins of a team's department or organization stay admins, whatever role they have in the team.
+- Being a viewer limits what the role gives, not what anyone with a link can do. Games, retrospectives and storyboards
+  that you don't view, such as another team's, stay open to you as before, and so do the ones you join signed out as a
+  guest.
 
 #### Checkins
 

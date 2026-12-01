@@ -1,5 +1,6 @@
 <script lang="ts">
   import LL from '../../i18n/i18n-svelte';
+  import { useViewOnly } from '../global/viewOnly';
 
   interface Props {
     groupId?: string;
@@ -8,6 +9,8 @@
   }
 
   let { groupId = '', groupName = $bindable(''), handleGroupNameChange = () => {} }: Props = $props();
+
+  const viewOnly = useViewOnly();
 
   function handleChange(e) {
     e.preventDefault();
@@ -27,6 +30,7 @@
     id="groupName_{groupId}"
     name="groupName"
     type="text"
+    disabled={viewOnly()}
   />
   <button type="submit" class="hidden">submit</button>
 </form>

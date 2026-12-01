@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Check, Minus, Plus, ThumbsUp, X } from '@lucide/svelte';
   import RetroFeedbackItem from './RetroFeedbackItem.svelte';
+  import { useViewOnly } from '../global/viewOnly';
 
   interface Props {
     phase?: string;
@@ -36,6 +37,8 @@
     userVotesOnThisGroup = 0,
     hideVotesDuringVoting = false,
   }: Props = $props();
+
+  const viewOnly = useViewOnly();
 
   // >= because the facilitator can lower the limit after votes are cast
   const voteLimitReached = $derived(userVotesUsed >= voteLimit);
@@ -107,7 +110,7 @@
   </header>
 
   <!-- Current user's vote controls -->
-  {#if phase === 'vote'}
+  {#if phase === 'vote' && !viewOnly()}
     <div class="mb-4" dir="ltr">
       {#if allowCumulativeVoting}
         <div

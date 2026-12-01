@@ -19,6 +19,7 @@
   import CommentEmptyState from '../comments/CommentEmptyState.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
+  import { useViewOnly } from '../global/viewOnly';
 
   interface Props {
     toggleStoryForm?: any;
@@ -43,6 +44,8 @@
     pointValues = [],
     showDiscussion = false,
   }: Props = $props();
+
+  const viewOnly = useViewOnly();
 
   const isAbsolute = new RegExp('^([a-z]+://|//)', 'i');
 
@@ -202,6 +205,7 @@
       </label>
       <TextInput
         id="storyName"
+        disabled={viewOnly()}
         onchange={updateName}
         value={story.name}
         placeholder={$LL.storyboardStoryNamePlaceholder()}
@@ -218,14 +222,21 @@
             {$LL.storyboardStoryDescription()}
           </label>
           <div class="border border-gray-300 dark:border-gray-600 rounded-lg overflow-hidden bg-white">
-            <Editor
-              content={story.content}
-              placeholder={$LL.storyboardStoryDescriptionPlaceholder()}
-              id="storyDescription"
-              handleTextChange={(c: string) => {
-                updateContent(c);
-              }}
-            />
+            {#if viewOnly()}
+              <!-- sanitized by the server before it is stored -->
+              <div id="storyDescription" class="unreset p-3 text-gray-800" data-testid="story-description-view">
+                {@html story.content}
+              </div>
+            {:else}
+              <Editor
+                content={story.content}
+                placeholder={$LL.storyboardStoryDescriptionPlaceholder()}
+                id="storyDescription"
+                handleTextChange={(c: string) => {
+                  updateContent(c);
+                }}
+              />
+            {/if}
           </div>
         </div>
 
@@ -234,6 +245,7 @@
             lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-0 lg:max-h-[calc(100dvh-16rem)] lg:overflow-y-auto"
           aria-label={$LL.storyboardStoryDetails()}
         >
+          <fieldset class="flex min-w-0 flex-col gap-5" disabled={viewOnly()}>
           <div>
             <div class="text-gray-700 dark:text-gray-300 mb-2 text-lg">{$LL.storyboardStoryStatus()}</div>
             {#if !story.closed}
@@ -295,12 +307,15 @@
             />
           </div>
 
+          {#if !viewOnly()}
           <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
             <div class="text-red-800 dark:text-red-400 mb-2 text-lg">{$LL.storyboardStoryDangerZone()}</div>
             <HollowButton color="red" onClick={() => (showDeleteConfirm = true)} testid="story-delete">
               <Trash2 class="w-4 h-4 inline me-2" aria-hidden="true" />{$LL.storyboardStoryDelete()}
             </HollowButton>
           </div>
+          {/if}
+          </fieldset>
         </aside>
 
         <div

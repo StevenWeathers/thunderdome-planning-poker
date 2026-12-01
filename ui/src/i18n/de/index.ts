@@ -277,6 +277,8 @@ const de: Translation = {
   importJiraXMLBadFileTypeError: 'Fehler: falscher Dateityp',
   importJiraXMLReadFileError: 'Fehler beim Lesen der Datei',
   jiraLoadMore: 'Weitere Storys laden',
+  watchersTitle: 'Zuschauer ({count})',
+  viewOnlyNotice: 'Du hast hier nur Lesezugriff: Du kannst alles ansehen, aber nichts ändern.',
   incorrectPassCode: 'Falscher Passcode',
   inviteLinkCopyFailure: 'Einladungslink konnte nicht in die Zwischenablage kopiert werden',
   inviteLinkCopySuccess: 'Einladungslink in die Zwischenablage kopiert',

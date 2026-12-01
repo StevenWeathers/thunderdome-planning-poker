@@ -673,14 +673,15 @@ func (s *Service) handleUserDepartmentInvite() http.HandlerFunc {
 			return
 		}
 
-		_, orgAddErr := s.OrganizationDataSvc.OrganizationUpsertUser(ctx, org.ID, userID, thunderdome.EntityMemberUserType)
+		parentRole := invitedParentRole(deptInvite.Role)
+		_, orgAddErr := s.OrganizationDataSvc.OrganizationUpsertUser(ctx, org.ID, userID, parentRole)
 		if orgAddErr != nil {
 			s.Logger.Ctx(ctx).Error(
 				"handleUserDepartmentInvite upsert organization user error", zap.Error(orgAddErr),
 				zap.String("session_user_id", *sessionUserID),
 				zap.String("organization_id", org.ID),
 				zap.String("department_id", dept.ID),
-				zap.String("user_id", userID), zap.String("user_role", thunderdome.EntityMemberUserType))
+				zap.String("user_id", userID), zap.String("user_role", parentRole))
 			s.Failure(w, r, http.StatusInternalServerError, orgAddErr)
 			return
 		}
@@ -830,14 +831,16 @@ func (s *Service) handleUserTeamInvite() http.HandlerFunc {
 			return
 		}
 
+		parentRole := invitedParentRole(teamInvite.Role)
+
 		if team.OrganizationID != "" {
-			_, orgAddErr := s.OrganizationDataSvc.OrganizationUpsertUser(ctx, team.OrganizationID, userID, thunderdome.EntityMemberUserType)
+			_, orgAddErr := s.OrganizationDataSvc.OrganizationUpsertUser(ctx, team.OrganizationID, userID, parentRole)
 			if orgAddErr != nil {
 				s.Logger.Ctx(ctx).Error(
 					"handleTeamInviteUser upsert organization user error", zap.Error(orgAddErr),
 					zap.String("session_user_id", *sessionUserID),
 					zap.String("organization_id", team.OrganizationID),
-					zap.String("user_id", userID), zap.String("user_role", thunderdome.EntityMemberUserType))
+					zap.String("user_id", userID), zap.String("user_role", parentRole))
 				s.Failure(w, r, http.StatusInternalServerError, orgAddErr)
 				return
 			}
@@ -865,25 +868,25 @@ func (s *Service) handleUserTeamInvite() http.HandlerFunc {
 
 			team.OrganizationID = org.ID
 
-			_, orgAddErr := s.OrganizationDataSvc.OrganizationUpsertUser(ctx, org.ID, userID, thunderdome.EntityMemberUserType)
+			_, orgAddErr := s.OrganizationDataSvc.OrganizationUpsertUser(ctx, org.ID, userID, parentRole)
 			if orgAddErr != nil {
 				s.Logger.Ctx(ctx).Error(
 					"handleTeamInviteUser upsert organization user error", zap.Error(orgAddErr),
 					zap.String("session_user_id", *sessionUserID),
 					zap.String("organization_id", org.ID),
 					zap.String("department_id", dept.ID),
-					zap.String("user_id", userID), zap.String("user_role", thunderdome.EntityMemberUserType))
+					zap.String("user_id", userID), zap.String("user_role", parentRole))
 				s.Failure(w, r, http.StatusInternalServerError, orgAddErr)
 				return
 			}
 
-			_, deptAddErr := s.OrganizationDataSvc.DepartmentUpsertUser(ctx, team.DepartmentID, userID, thunderdome.EntityMemberUserType)
+			_, deptAddErr := s.OrganizationDataSvc.DepartmentUpsertUser(ctx, team.DepartmentID, userID, parentRole)
 			if deptAddErr != nil {
 				s.Logger.Ctx(ctx).Error(
 					"handleTeamInviteUser upsert department user error", zap.Error(deptAddErr),
 					zap.String("session_user_id", *sessionUserID),
 					zap.String("department_id", team.DepartmentID),
-					zap.String("user_id", userID), zap.String("user_role", thunderdome.EntityMemberUserType))
+					zap.String("user_id", userID), zap.String("user_role", parentRole))
 				s.Failure(w, r, http.StatusInternalServerError, deptAddErr)
 				return
 			}

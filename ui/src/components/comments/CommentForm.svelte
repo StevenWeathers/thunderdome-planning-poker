@@ -1,12 +1,15 @@
 <script lang="ts">
   import LL from '../../i18n/i18n-svelte';
   import { Send } from '@lucide/svelte';
+  import { useViewOnly } from '../global/viewOnly';
 
   interface Props {
     onSubmit: (comment: string) => void;
   }
 
   let { onSubmit = () => {} }: Props = $props();
+
+  const viewOnly = useViewOnly();
 
   let comment = $state('');
   function handleSubmit(e: Event) {
@@ -18,6 +21,7 @@
   }
 </script>
 
+{#if !viewOnly()}
 <!-- Divider -->
 <div class="relative">
   <div class="absolute inset-0 flex items-center" aria-hidden="true">
@@ -72,3 +76,4 @@
     </button>
   </div>
 </form>
+{/if}

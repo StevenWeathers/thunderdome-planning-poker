@@ -2508,3 +2508,8 @@ func TestPanicRecovery(t *testing.T) {
 		})
 	}
 }
+
+func (m *MockTeamDataSvc) ViewerSessionScope(context.Context, thunderdome.SessionType, string,
+	string) (*thunderdome.SessionScope, error) {
+	return nil, nil
+}

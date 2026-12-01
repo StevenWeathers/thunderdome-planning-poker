@@ -12,6 +12,8 @@
   import ActionItemAssignees from '../../components/retro/ActionItemAssignees.svelte';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
+  import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
+  import { provideViewOnly } from '../../components/global/viewOnly';
   import { AppConfig, appRoutes } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
   import Table from '../../components/table/Table.svelte';
@@ -114,6 +116,8 @@
   let teamRole = $state('');
   let isAdmin = $state(false);
   let isTeamMember = $state(false);
+  let viewOnly = $state(false);
+  provideViewOnly(() => viewOnly);
 
   const apiPrefix = '/api';
   let orgPrefix = $derived(
@@ -261,7 +265,8 @@
         }
 
         isAdmin = organizationRole === 'ADMIN' || departmentRole === 'ADMIN' || teamRole === 'ADMIN';
-        isTeamMember = organizationRole === 'ADMIN' || departmentRole === 'ADMIN' || teamRole !== '';
+        viewOnly = !isAdmin && teamRole === 'VIEWER';
+        isTeamMember = !viewOnly && (organizationRole === 'ADMIN' || departmentRole === 'ADMIN' || teamRole !== '');
 
         getBattles();
         getRetros();
@@ -540,6 +545,10 @@
     </div>
   </div>
 
+  {#if viewOnly}
+    <ViewOnlyNotice />
+  {/if}
+
   {#if FeaturePoker}
     <div class="w-full mb-6 lg:mb-8">
       <div class="flex w-full">
@@ -653,6 +662,7 @@
                         </button>
                       </RowCol>
                       <RowCol type="action">
+                        {#if !viewOnly}
                         <CrudActions
                           editBtnClickHandler={toggleRetroActionEdit(item.retroId, item.id)}
                           deleteBtnEnabled={false}
@@ -665,6 +675,7 @@
                             <UsersRound />
                           </button>
                         </CrudActions>
+                        {/if}
                       </RowCol>
                     </TableRow>
                   {/each}

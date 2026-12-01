@@ -4,6 +4,7 @@
   import HollowButton from '../global/HollowButton.svelte';
   import Modal from '../global/Modal.svelte';
   import UserAvatar from '../user/UserAvatar.svelte';
+  import { useViewOnly } from '../global/viewOnly';
   import LL from '../../i18n/i18n-svelte';
   import type { TeamUser } from '../../types/team';
 
@@ -41,6 +42,8 @@
     onDelete = () => {},
   }: Props = $props();
 
+  const viewOnly = useViewOnly();
+
   let editingKudoId = $state('');
   let draftComment = $state('');
   let showCreateForm = $state(false);
@@ -49,7 +52,7 @@
   const availableKudoUsers = $derived(users.filter((teamUser: TeamUser) => teamUser.id !== currentUserId));
 
   function canManageKudo(kudo: TeamKudo): boolean {
-    return isAdmin || kudo.user.id === currentUserId;
+    return !viewOnly() && (isAdmin || kudo.user.id === currentUserId);
   }
 
   function startEditing(kudo: TeamKudo): void {
@@ -133,6 +136,7 @@
         <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Appreciation shared in today&apos;s check-in.</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
+        {#if !viewOnly()}
         <HollowButton
           color="green"
           size="medium"
@@ -142,6 +146,7 @@
           <Plus class="h-4 w-4 shrink-0" />
           <span class="whitespace-nowrap">Give Kudos</span>
         </HollowButton>
+        {/if}
       </div>
     </div>
 

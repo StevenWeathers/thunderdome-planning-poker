@@ -127,17 +127,34 @@ func (s *Service) ServeBattleWs() http.HandlerFunc {
 		}
 
 		if userAllowed {
-			sub := s.hub.NewSubscriber(c.Ws, user.ID, roomID)
+			watching, watchErr := s.hub.IsWatching(ctx, roomID, user.ID)
+			if watchErr != nil {
+				return &wshub.AuthError{Code: 4005, Message: "internal error"}
+			}
 
-			users, _ := s.PokerService.AddUser(roomID, user.ID)
+			var sub wshub.Subscription
+			if watching {
+				sub = s.hub.NewWatcher(c.Ws, user, roomID)
+			} else {
+				sub = s.hub.NewSubscriber(c.Ws, user.ID, roomID)
+			}
+
+			var users []*thunderdome.PokerUser
+			if !watching {
+				users, _ = s.PokerService.AddUser(roomID, user.ID)
+			}
 			updatedUsers, _ := json.Marshal(users)
 
 			Battle, _ := json.Marshal(battle)
 			initEvent := wshub.CreateSocketEvent("init", string(Battle), user.ID)
 			_ = sub.Conn.Write(websocket.TextMessage, initEvent)
 
-			userJoinedEvent := wshub.CreateSocketEvent("user_joined", string(updatedUsers), user.ID)
-			s.hub.Broadcast(wshub.Message{Data: userJoinedEvent, Room: roomID})
+			if watching {
+				_ = sub.Conn.Write(websocket.TextMessage, wshub.CreateSocketEvent("view_only", "", user.ID))
+			} else {
+				userJoinedEvent := wshub.CreateSocketEvent("user_joined", string(updatedUsers), user.ID)
+				s.hub.Broadcast(wshub.Message{Data: userJoinedEvent, Room: roomID})
+			}
 
 			go sub.WritePump()
 			go sub.ReadPump(ctx, s.hub)

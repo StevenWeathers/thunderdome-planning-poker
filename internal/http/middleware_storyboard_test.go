@@ -48,7 +48,7 @@ func TestStoryboardUserOnly(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			service := &Service{StoryboardDataSvc: tt.svc, Logger: otelzap.New(zap.NewNop())}
+			service := &Service{StoryboardDataSvc: tt.svc, TeamDataSvc: &viewerTeamStub{}, Logger: otelzap.New(zap.NewNop())}
 			called := false
 			handler := service.storyboardUserOnly(func(w http.ResponseWriter, _ *http.Request) {
 				called = true

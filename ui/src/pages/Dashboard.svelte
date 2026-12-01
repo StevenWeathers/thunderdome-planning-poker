@@ -4,6 +4,7 @@
   import type { NotificationService } from '../types/notifications';
   import type { SessionUser } from '../types/user';
   import LL from '../i18n/i18n-svelte';
+  import { provideViewOnly } from '../components/global/viewOnly';
   import type { Team } from '../types/team';
   import PokerGame from './poker/PokerGame.svelte';
   import MyProjects from '../components/project/MyProjects.svelte';
@@ -57,6 +58,10 @@
   let showRetroActionEdit: boolean = $state(false);
   let showRetroActionAssignees: boolean = $state(false);
   let selectedRetroAction: RetroAction | null = $state(null);
+  // action items of a team the user only views can be read but not changed
+  const isViewedTeam = (teamId?: string) =>
+    teams.some(team => team.id === teamId && (team as { role?: string }).role === 'VIEWER');
+  provideViewOnly(() => isViewedTeam(retroActions.find(action => action.id === selectedRetroActionId)?.teamId));
   let storyboards: Storyboard[] = $state([]);
   let storyboardCount: number = $state(0);
   type InviteKind = 'organization' | 'department' | 'team' | 'project';
@@ -254,7 +259,7 @@
       return Promise.resolve();
     }
     try {
-      xfetch(`/api/users/${$user.id}/teams`)
+      xfetch(`/api/users/${$user.id}/teams?limit=1000`)
         .then(res => res.json())
         .then(function (result) {
           teams = result.data;
@@ -790,10 +795,12 @@
                                 <MessageSquareMore class="h-4 w-4" />
                                 <span>{action.comments.length}</span>
                               </button>
-                              <ActionsMenu
-                                actions={getRetroActionMenuActions(action)}
-                                ariaLabel="Action item actions"
-                              />
+                              {#if !isViewedTeam(action.teamId)}
+                                <ActionsMenu
+                                  actions={getRetroActionMenuActions(action)}
+                                  ariaLabel="Action item actions"
+                                />
+                              {/if}
                             </div>
                           </div>
                           <p

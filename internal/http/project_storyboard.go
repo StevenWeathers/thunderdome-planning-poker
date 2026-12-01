@@ -188,7 +188,7 @@ func (s *Service) handleProjectStoryboardRemove() http.HandlerFunc {
 //	@Router			/projects/{projectId}/storyboards/{storyboardId} [post]
 func (s *Service) handleLinkProjectStoryboard() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		s.linkProjectSession(w, r, "storyboardId", s.StoryboardDataSvc.ConfirmStoryboardFacilitator,
+		s.linkProjectSession(w, r, "storyboardId", thunderdome.SessionTypeStoryboard, s.StoryboardDataSvc.ConfirmStoryboardFacilitator,
 			func(projectID string, storyboardID string) error {
 				return s.ProjectDataSvc.AssociateStoryboard(r.Context(), projectID, storyboardID)
 			})
