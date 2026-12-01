@@ -14,6 +14,7 @@
   import TableNav from '../table/TableNav.svelte';
   import CrudActions from '../table/CrudActions.svelte';
   import { createEventDispatcher } from 'svelte';
+  import { apiErrorCode } from '../workitem/itemLookups';
 
   import type { AddUserRequest, InviteUserRequest, UserTitle } from '../../types/team';
   import type { NotificationService } from '../../types/notifications';
@@ -93,8 +94,13 @@
         notifications.success(allAdded ? $LL.userAddSuccess() : $LL.userInviteSent());
         getUsers();
       })
-      .catch(function () {
-        notifications.danger($LL.userAddError());
+      .catch(async function (error) {
+        // projects only take people from outside their organization or team with a subscription
+        const code = await apiErrorCode(error);
+        notifications.danger(
+          code.includes('SUBSCRIPTION_REQUIRED') ? $LL.projectOutsideInviteSubscribe() : $LL.userAddError(),
+        );
+        getUsers();
       });
   }
 

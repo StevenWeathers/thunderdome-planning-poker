@@ -20,6 +20,8 @@ const (
 	ProjectImageMaxBytes = 5 << 20
 	// ProjectImagesMaxTotalBytes is the most a project's images may take up together
 	ProjectImagesMaxTotalBytes = 200 << 20
+	// ProjectImagesMaxFreeBytes is that limit for a project without a subscription, where the instance requires one
+	ProjectImagesMaxFreeBytes = 100 << 20
 	// ProjectImageMaxDimension is the widest or tallest an image may be, in pixels
 	ProjectImageMaxDimension = 20000
 	// ProjectImageMaxMemory is the most memory a decoded image may need. A small file can declare a huge image, which
@@ -40,7 +42,7 @@ var (
 	ErrImageTooLarge = errors.New("IMAGE_TOO_LARGE")
 	// ErrImageDimensions is returned when an image has too many pixels
 	ErrImageDimensions = errors.New("IMAGE_DIMENSIONS_TOO_LARGE")
-	// ErrImageQuotaReached is returned when a project's images would exceed ProjectImagesMaxTotalBytes
+	// ErrImageQuotaReached is returned when a project's images would exceed its limit
 	ErrImageQuotaReached = errors.New("IMAGE_QUOTA_REACHED")
 )
 

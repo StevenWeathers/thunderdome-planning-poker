@@ -134,8 +134,7 @@ func (s *Service) handleCreateProjectPokerGame() http.HandlerFunc {
 				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrGameItemInvalid.Error()))
 				return
 			}
-			if err := s.WorkItemDataSvc.CheckGameItems(ctx, projectID, sessionUserID, b.WorkItemIds,
-				s.Config.SubscriptionsEnabled); err != nil {
+			if err := s.WorkItemDataSvc.CheckGameItems(ctx, projectID, sessionUserID, b.WorkItemIds); err != nil {
 				s.workItemFailure(w, r, "check poker work items", err)
 				return
 			}
@@ -169,7 +168,7 @@ func (s *Service) handleCreateProjectPokerGame() http.HandlerFunc {
 
 		if len(b.WorkItemIds) > 0 {
 			if err := s.WorkItemDataSvc.AddItemsToGame(ctx, newGame.ID, sessionUserID, b.WorkItemIds,
-				s.Config.SubscriptionsEnabled, s.workItemURL); err != nil {
+				s.workItemURL); err != nil {
 				s.workItemFailure(w, r, "add poker work items", err)
 				return
 			}

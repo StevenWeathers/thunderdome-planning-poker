@@ -14,6 +14,7 @@
   import SelectWithSubtext from '../forms/SelectWithSubtext.svelte';
   import { validateUserIsAdmin } from '../../validationUtils';
   import { Crown, Lock } from '@lucide/svelte';
+  import { isUnsubscribedOrganization } from '../subscription/orgSubscription';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -205,8 +206,10 @@
           orgRetroSettings = result.data;
           combineRetroSettings();
         })
-        .catch(function () {
-          notifications.danger('Failed to get organization retro settings');
+        .catch(async function (error) {
+          if (!(await isUnsubscribedOrganization(error))) {
+            notifications.danger('Failed to get organization retro settings');
+          }
         });
     }
 
@@ -220,8 +223,10 @@
           departmentRetroSettings = result.data;
           combineRetroSettings();
         })
-        .catch(function () {
-          notifications.danger('Failed to get department retro settings');
+        .catch(async function (error) {
+          if (!(await isUnsubscribedOrganization(error))) {
+            notifications.danger('Failed to get department retro settings');
+          }
         });
     }
   }
@@ -271,8 +276,10 @@
           organizationRetroTemplates = result.data;
           combineRetroTemplates();
         })
-        .catch(function () {
-          notifications.danger('Failed to get organization retro templates');
+        .catch(async function (error) {
+          if (!(await isUnsubscribedOrganization(error))) {
+            notifications.danger('Failed to get organization retro templates');
+          }
         });
     }
   }

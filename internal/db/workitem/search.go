@@ -23,11 +23,6 @@ func searchCondition(param int) string {
 	return fmt.Sprintf(`NOT EXISTS (SELECT 1 FROM unnest($%d::text[]) AS term WHERE NOT `+termIn+`)`, param)
 }
 
-// reachable limits projects to those the viewer of the parameters can open and, where required, are subscribed
-func reachable(viewer string, subscribedOnly string) string {
-	return project.OpenTo(viewer) + ` AND (NOT ` + subscribedOnly + `::boolean OR ` + project.Subscribed() + `)`
-}
-
 const foundColumns = `i.id, i.project_id, project.name, i.item_key, i.title,
 	t.name, t.type_key, t.organization_id IS NULL AND t.team_id IS NULL, COALESCE(t.color::text, ''),
 	s.name, s.status_key, s.organization_id IS NULL AND s.team_id IS NULL, COALESCE(s.color::text, ''), s.category,
@@ -79,9 +74,9 @@ func (s *Service) ListWork(ctx context.Context, viewer thunderdome.ItemViewer, v
 	if mine == "" {
 		return nil, 0, thunderdome.ErrItemInvalid
 	}
-	where := ` WHERE ` + mine + ` AND i.archived_at IS NULL AND ($4::boolean OR s.category <> 'done') AND ` +
-		reachable("$2", "$3")
-	args := []any{viewer.UserID, viewerParam(viewer), viewer.SubscribedOnly, includeDone}
+	where := ` WHERE ` + mine + ` AND i.archived_at IS NULL AND ($3::boolean OR s.category <> 'done') AND ` +
+		project.OpenTo("$2")
+	args := []any{viewer.UserID, viewerParam(viewer), includeDone}
 
 	var count int
 	if err := s.DB.QueryRowContext(ctx, `SELECT COUNT(*) `+foundTables+where, args...).Scan(&count); err != nil {
@@ -92,7 +87,7 @@ func (s *Service) ListWork(ctx context.Context, viewer thunderdome.ItemViewer, v
 		`SELECT `+foundColumns+` `+foundTables+where+`
 		ORDER BY array_position(ARRAY['in_progress', 'todo', 'done'], s.category::text), p.priority_level NULLS LAST,
 			i.updated_at DESC, i.id
-		LIMIT $5 OFFSET $6`,
+		LIMIT $4 OFFSET $5`,
 		append(args, limit, offset)...,
 	)
 	if err != nil {
@@ -190,8 +185,8 @@ func (s *Service) SearchItems(ctx context.Context, viewer thunderdome.ItemViewer
 		return results, 0, nil
 	}
 
-	where := ` WHERE ` + searchCondition(1) + ` AND ` + reachable("$2", "$3")
-	args := []any{terms, viewerParam(viewer), viewer.SubscribedOnly}
+	where := ` WHERE ` + searchCondition(1) + ` AND ` + project.OpenTo("$2")
+	args := []any{terms, viewerParam(viewer)}
 
 	var count int
 	if err := s.DB.QueryRowContext(ctx, `SELECT COUNT(*) `+foundTables+where, args...).Scan(&count); err != nil {
@@ -206,13 +201,13 @@ func (s *Service) SearchItems(ctx context.Context, viewer thunderdome.ItemViewer
 				ORDER BY c.created_at, c.id LIMIT 1), '')
 		`+foundTables+where+`
 		ORDER BY CASE
-				WHEN lower(i.item_key) = $4 THEN 0
-				WHEN strpos(lower(i.item_key), $4) = 1 OR lower(i.external_reference_id) = $4 THEN 1
+				WHEN lower(i.item_key) = $3 THEN 0
+				WHEN strpos(lower(i.item_key), $3) = 1 OR lower(i.external_reference_id) = $3 THEN 1
 				WHEN NOT EXISTS (SELECT 1 FROM unnest($1::text[]) AS term WHERE strpos(lower(i.title), term) = 0) THEN 2
 				WHEN EXISTS (SELECT 1 FROM unnest($1::text[]) AS term WHERE strpos(lower(i.title), term) > 0) THEN 3
 				ELSE 4
 			END, i.archived_at IS NOT NULL, i.updated_at DESC, i.id
-		LIMIT $5 OFFSET $6`,
+		LIMIT $4 OFFSET $5`,
 		append(args, strings.Join(terms, " "), limit, offset)...,
 	)
 	if err != nil {

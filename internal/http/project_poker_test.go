@@ -35,12 +35,12 @@ type gameItemsStub struct {
 	link     string
 }
 
-func (s *gameItemsStub) CheckGameItems(_ context.Context, projectID string, _ string, _ []string, _ bool) error {
+func (s *gameItemsStub) CheckGameItems(_ context.Context, projectID string, _ string, _ []string) error {
 	s.checked = projectID
 	return s.checkErr
 }
 
-func (s *gameItemsStub) AddItemsToGame(_ context.Context, pokerID string, _ string, _ []string, _ bool,
+func (s *gameItemsStub) AddItemsToGame(_ context.Context, pokerID string, _ string, _ []string,
 	itemLink func(string, string) string,
 ) error {
 	s.added, s.link = pokerID, itemLink(testProjectID, "item")

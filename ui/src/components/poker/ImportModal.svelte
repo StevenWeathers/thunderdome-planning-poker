@@ -69,6 +69,9 @@
       priority: story.priority || 99,
     });
   }
+
+  // importing from other games and storyboards needs a subscription, from work items doesn't
+  const canImportSessions = $derived(!AppConfig.SubscriptionsEnabled || Boolean($user.subscribed));
 </script>
 
 <Modal
@@ -98,30 +101,31 @@
             <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Internal Import</h3>
           </div>
 
-          {#if AppConfig.SubscriptionsEnabled && !$user.subscribed}
-            <FeatureSubscribeBanner salesPitch="Import stories from other Poker Plannings or Storyboards." />
-          {:else if !AppConfig.SubscriptionsEnabled || (AppConfig.SubscriptionsEnabled && $user.subscribed)}
-            {#if !showGameImport && !showStoryboardImport && !showWorkItemImport}
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {#if handleWorkItems && AppConfig.FeatureProject && validateUserIsRegistered($user)}
-                  <HollowButton
-                    fullWidth={true}
-                    size="large"
-                    color="green"
-                    onClick={() => (showWorkItemImport = true)}
-                    testid="import-from-work-items"
-                  >
-                    {$LL.importFromWorkItems()}
-                  </HollowButton>
-                {/if}
+          {#if !showGameImport && !showStoryboardImport && !showWorkItemImport}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {#if handleWorkItems && AppConfig.FeatureProject && validateUserIsRegistered($user)}
+                <HollowButton
+                  fullWidth={true}
+                  size="large"
+                  color="green"
+                  onClick={() => (showWorkItemImport = true)}
+                  testid="import-from-work-items"
+                >
+                  {$LL.importFromWorkItems()}
+                </HollowButton>
+              {/if}
+              {#if canImportSessions}
                 <HollowButton fullWidth={true} size="large" color="blue" onClick={toggleGameImport}>
                   Import from Game
                 </HollowButton>
                 <HollowButton fullWidth={true} size="large" color="purple" onClick={toggleStoryboardImport}>
                   Import from Storyboard
                 </HollowButton>
-              </div>
-            {/if}
+              {/if}
+            </div>
+          {/if}
+          {#if !canImportSessions}
+            <FeatureSubscribeBanner salesPitch="Import stories from other Poker Plannings or Storyboards." />
           {/if}
         </div>
 

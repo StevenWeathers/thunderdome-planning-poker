@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
-  import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
   import TableContainer from '../../components/table/TableContainer.svelte';
   import TableNav from '../../components/table/TableNav.svelte';
   import TableFooter from '../../components/table/TableFooter.svelte';
@@ -18,7 +17,6 @@
     emptyLookups,
     loadBlockedItems,
     loadProjectItemContext,
-    needsSubscription,
   } from '../../components/workitem/projectItems';
   import { user } from '../../stores';
   import { validateUserIsRegistered } from '../../validationUtils';
@@ -58,7 +56,6 @@
   let filters = $state<ItemFilterValues>(emptyItemFilters());
   let blocked = $state(new Set<string>());
   let ready = $state(false);
-  let subscriptionRequired = $state(false);
   let showCreate = $state(false);
   // kept as items rather than IDs, so that they stay chosen across pages and filters
   let chosen = $state<WorkItem[]>([]);
@@ -182,11 +179,7 @@
         ({ projectName, meta, lookups, users, labels, releases, sprints } = context);
         getItems();
       })
-      .catch(async error => {
-        if (await needsSubscription(error)) {
-          subscriptionRequired = true;
-          return;
-        }
+      .catch(function () {
         notifications.danger($LL.workItemsError());
       });
   });
@@ -202,72 +195,68 @@
       <a class="hover:underline" href="{appRoutes.projects}/{projectId}">{projectName}</a>
     </h1>
 
-    {#if subscriptionRequired}
-      <FeatureSubscribeBanner salesPitch={$LL.projectSubscriptionRequired()} />
-    {:else}
-      <TableContainer>
-        <TableNav
-          title={$LL.workItems()}
-          createBtnEnabled={ready}
-          createBtnText={$LL.workItemCreate()}
-          createButtonHandler={() => (showCreate = true)}
-          createBtnTestId="item-create"
-        />
-        <ItemFilters {releases} {sprints} {filters} {lookups} {users} {labels} onChange={handleFilter} />
+    <TableContainer>
+      <TableNav
+        title={$LL.workItems()}
+        createBtnEnabled={ready}
+        createBtnText={$LL.workItemCreate()}
+        createButtonHandler={() => (showCreate = true)}
+        createBtnTestId="item-create"
+      />
+      <ItemFilters {releases} {sprints} {filters} {lookups} {users} {labels} onChange={handleFilter} />
 
-        {#if chosen.length}
-          <div class="flex flex-wrap items-center gap-3 px-4 py-2 text-gray-800 dark:text-gray-200">
-            <span role="status">{$LL.workItemsSelected({ count: chosen.length })}</span>
-            {#if AppConfig.FeaturePoker && gameChoices.length}
-              <SolidButton onClick={() => (showCreateGame = true)} testid="game-from-items">
-                {$LL.gameFromItemsCreate()}
-              </SolidButton>
-            {/if}
-            <ExportItems itemIds={chosenIds} {projectPrefix} {xfetch} {notifications} />
-            <HollowButton onClick={() => (chosen = [])}>{$LL.workItemsSelectNone()}</HollowButton>
-            {#if chosen.length >= exportMaxItems}
-              <span class="text-sm">{$LL.gameItemsLimit({ count: exportMaxItems })}</span>
-            {/if}
-          </div>
-        {/if}
+      {#if chosen.length}
+        <div class="flex flex-wrap items-center gap-3 px-4 py-2 text-gray-800 dark:text-gray-200">
+          <span role="status">{$LL.workItemsSelected({ count: chosen.length })}</span>
+          {#if AppConfig.FeaturePoker && gameChoices.length}
+            <SolidButton onClick={() => (showCreateGame = true)} testid="game-from-items">
+              {$LL.gameFromItemsCreate()}
+            </SolidButton>
+          {/if}
+          <ExportItems itemIds={chosenIds} {projectPrefix} {xfetch} {notifications} />
+          <HollowButton onClick={() => (chosen = [])}>{$LL.workItemsSelectNone()}</HollowButton>
+          {#if chosen.length >= exportMaxItems}
+            <span class="text-sm">{$LL.gameItemsLimit({ count: exportMaxItems })}</span>
+          {/if}
+        </div>
+      {/if}
 
-        {#if items.length}
-          <label class="flex w-fit cursor-pointer items-center gap-3 px-4 py-2 text-sm text-gray-600 dark:text-gray-400">
-            <input
-              type="checkbox"
-              class="h-4 w-4 cursor-pointer"
-              checked={pageChosen}
-              disabled={!pageChosen && chosen.length >= exportMaxItems}
-              onchange={event => selectPage(event.currentTarget.checked)}
-            />
-            {$LL.workItemsSelectPage()}
-          </label>
-        {/if}
-
-        {#if ready && items.length === 0}
-          <p class="px-4 py-8 text-center text-gray-600 dark:text-gray-400">
-            {filtered ? $LL.workItemsNoneMatch() : $LL.workItemsNone()}
-          </p>
-        {:else}
-          <!-- a filtered list has gaps, so it can't say where an item should go -->
-          <ItemList
-            {items}
-            {lookups}
-            {projectId}
-            {blocked}
-            sortable={!filtered}
-            onReorder={handleReorder}
-            selected={chosenIds}
-            maxSelected={exportMaxItems}
-            onSelect={handleSelect}
+      {#if items.length}
+        <label class="flex w-fit cursor-pointer items-center gap-3 px-4 py-2 text-sm text-gray-600 dark:text-gray-400">
+          <input
+            type="checkbox"
+            class="h-4 w-4 cursor-pointer"
+            checked={pageChosen}
+            disabled={!pageChosen && chosen.length >= exportMaxItems}
+            onchange={event => selectPage(event.currentTarget.checked)}
           />
-        {/if}
+          {$LL.workItemsSelectPage()}
+        </label>
+      {/if}
 
-        {#if itemCount > pageLimit}
-          <TableFooter bind:current={currentPage} num_items={itemCount} per_page={pageLimit} on:navigate={getItems} />
-        {/if}
-      </TableContainer>
-    {/if}
+      {#if ready && items.length === 0}
+        <p class="px-4 py-8 text-center text-gray-600 dark:text-gray-400">
+          {filtered ? $LL.workItemsNoneMatch() : $LL.workItemsNone()}
+        </p>
+      {:else}
+        <!-- a filtered list has gaps, so it can't say where an item should go -->
+        <ItemList
+          {items}
+          {lookups}
+          {projectId}
+          {blocked}
+          sortable={!filtered}
+          onReorder={handleReorder}
+          selected={chosenIds}
+          maxSelected={exportMaxItems}
+          onSelect={handleSelect}
+        />
+      {/if}
+
+      {#if itemCount > pageLimit}
+        <TableFooter bind:current={currentPage} num_items={itemCount} per_page={pageLimit} on:navigate={getItems} />
+      {/if}
+    </TableContainer>
 
     {#if showCreateGame}
       <CreateGameFromItems

@@ -1,4 +1,3 @@
-import { apiErrorCode } from './itemLookups';
 import type { ApiClient } from '../../types/apiclient';
 import type { ProjectMeta } from '../../types/project';
 import type { Release } from '../../types/release';
@@ -46,9 +45,4 @@ export async function loadBlockedItems(xfetch: ApiClient, projectPrefix: string)
   const result = await xfetch(`${projectPrefix}/blocked-items`).then(res => res.json());
 
   return new Set<string>(result.data);
-}
-
-/** whether loading failed for want of a subscription */
-export async function needsSubscription(error: any): Promise<boolean> {
-  return (await apiErrorCode(error)).includes('SUBSCRIPTION_REQUIRED');
 }

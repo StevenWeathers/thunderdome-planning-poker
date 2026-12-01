@@ -41,8 +41,10 @@ func (s *Service) pruneAfterChange(ctx context.Context, projectID string) {
 	}
 }
 
-// CreateImage stores an image in a project, returning its ID. The content type must already be checked.
+// CreateImage stores an image in a project, returning its ID, unless the project's images would then take up more than
+// maxTotalBytes. The content type must already be checked.
 func (s *Service) CreateImage(ctx context.Context, projectID string, userID string, image thunderdome.ProjectImage,
+	maxTotalBytes int64,
 ) (string, error) {
 	var id string
 
@@ -58,7 +60,7 @@ func (s *Service) CreateImage(ctx context.Context, projectID string, userID stri
 		).Scan(&total); err != nil {
 			return fmt.Errorf("get project images size error: %w", err)
 		}
-		if total+int64(len(image.Data)) > thunderdome.ProjectImagesMaxTotalBytes {
+		if total+int64(len(image.Data)) > maxTotalBytes {
 			return thunderdome.ErrImageQuotaReached
 		}
 

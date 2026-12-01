@@ -16,7 +16,7 @@ import (
 // WorkItemDataSvc is what a game needs of the work items its stories come from
 type WorkItemDataSvc interface {
 	// AddItemsToGame adds stories for the items the user can open
-	AddItemsToGame(ctx context.Context, pokerID string, userID string, itemIDs []string, subscribedOnly bool,
+	AddItemsToGame(ctx context.Context, pokerID string, userID string, itemIDs []string,
 		itemLink func(projectID string, itemID string) string) error
 	// ApplyEstimate writes a story's points back to the item it came from, where the user can open it
 	ApplyEstimate(ctx context.Context, storyID string, userID string, points string) error
@@ -24,16 +24,15 @@ type WorkItemDataSvc interface {
 
 // workItems is how a game reaches work items, empty where projects are off
 type workItems struct {
-	data           WorkItemDataSvc
-	subscribedOnly bool
-	itemLink       func(projectID string, itemID string) string
+	data     WorkItemDataSvc
+	itemLink func(projectID string, itemID string) string
 }
 
 // EnableWorkItems lets games take stories from work items and write estimates back to them
-func (s *Service) EnableWorkItems(data WorkItemDataSvc, subscribedOnly bool,
+func (s *Service) EnableWorkItems(data WorkItemDataSvc,
 	itemLink func(projectID string, itemID string) string,
 ) {
-	s.items = workItems{data: data, subscribedOnly: subscribedOnly, itemLink: itemLink}
+	s.items = workItems{data: data, itemLink: itemLink}
 }
 
 // StoryAddFromWorkItems adds stories made from work items the facilitator can open
@@ -50,7 +49,7 @@ func (s *Service) StoryAddFromWorkItems(ctx context.Context, pokerID string, use
 		return nil, nil, errors.New(thunderdome.ErrGameItemInvalid.Error()), false
 	}
 
-	if err := s.items.data.AddItemsToGame(ctx, pokerID, userID, p.ItemIDs, s.items.subscribedOnly,
+	if err := s.items.data.AddItemsToGame(ctx, pokerID, userID, p.ItemIDs,
 		s.items.itemLink); err != nil {
 		return nil, nil, err, false
 	}

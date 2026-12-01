@@ -12208,7 +12208,8 @@ paths:
       - image/gif
       description: |-
         stores a PNG, JPEG, GIF or WebP image sent as the request body, of at most 5 MB, 20000 pixels a side
-        and 128 MB once decoded. Images are stored as sent, resize them before uploading.
+        and 128 MB once decoded. Images are stored as sent, resize them before uploading. A project holds
+        200 MB of images, or 100 MB without a subscription where the instance requires one.
       parameters:
       - description: the project ID
         in: path
@@ -12322,7 +12323,8 @@ paths:
     post:
       description: |-
         add a user by email. People of the project's organization, or its team when it has none, are added
-        right away and anyone else is sent an invite.
+        right away and anyone else is sent an invite, which needs the project to be subscribed where the
+        instance requires subscriptions.
       parameters:
       - description: the project ID
         in: path
@@ -12340,6 +12342,10 @@ paths:
       responses:
         "200":
           description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":

@@ -6,6 +6,7 @@
   import SelectWithSubtext from '../forms/SelectWithSubtext.svelte';
   import { onMount } from 'svelte';
   import { AppConfig } from '../../config';
+  import { isUnsubscribedOrganization } from '../subscription/orgSubscription';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -104,7 +105,13 @@
         requests.push(
           xfetch(`/api/organizations/${currentOrganizationId}/color-legend-templates`)
             .then(res => res.json())
-            .then(result => result.data as Array<ColorLegendTemplate>),
+            .then(result => result.data as Array<ColorLegendTemplate>)
+            .catch(async error => {
+              if (await isUnsubscribedOrganization(error)) {
+                return [];
+              }
+              throw error;
+            }),
         );
       }
 

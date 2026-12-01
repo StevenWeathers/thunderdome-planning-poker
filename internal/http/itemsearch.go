@@ -16,7 +16,7 @@ func (s *Service) userViewer(r *http.Request, userID string) thunderdome.ItemVie
 	isAdmin := userType == thunderdome.AdminUserType && strings.EqualFold(sessionID, userID)
 
 	return thunderdome.ItemViewer{
-		UserID: userID, IsAdmin: isAdmin, SubscribedOnly: s.Config.SubscriptionsEnabled && !isAdmin,
+		UserID: userID, IsAdmin: isAdmin,
 	}
 }
 

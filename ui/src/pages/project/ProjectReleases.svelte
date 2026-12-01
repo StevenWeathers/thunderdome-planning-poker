@@ -1,12 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
-  import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import ReleaseForm from '../../components/release/ReleaseForm.svelte';
   import ProgressBar from '../../components/workitem/ProgressBar.svelte';
   import ReleaseState from '../../components/release/ReleaseState.svelte';
-  import { needsSubscription } from '../../components/workitem/projectItems';
   import { user } from '../../stores';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
   import { appRoutes } from '../../config';
@@ -32,7 +30,6 @@
   let meta = $state<Partial<ProjectMeta>>({});
   let releases = $state<Release[]>([]);
   let ready = $state(false);
-  let subscriptionRequired = $state(false);
   let showCreate = $state(false);
 
   const isAdmin = $derived(meta.role === 'ADMIN' || validateUserIsAdmin($user));
@@ -53,11 +50,7 @@
         releases = result.data;
         ready = true;
       })
-      .catch(async error => {
-        if (await needsSubscription(error)) {
-          subscriptionRequired = true;
-          return;
-        }
+      .catch(function () {
         notifications.danger($LL.releaseError());
       });
   }
@@ -87,9 +80,7 @@
       {/if}
     </div>
 
-    {#if subscriptionRequired}
-      <FeatureSubscribeBanner salesPitch={$LL.projectSubscriptionRequired()} />
-    {:else if ready && releases.length === 0}
+    {#if ready && releases.length === 0}
       <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$LL.releasesNone()}</p>
     {:else}
       {#each groups as group (group.id)}

@@ -157,3 +157,98 @@ func TestItemLookupRoutes(t *testing.T) {
 		})
 	}
 }
+
+type subscribedTeamStub struct {
+	routeTeamStub
+	subscribed bool
+}
+
+func (s subscribedTeamStub) TeamIsSubscribed(context.Context, string) (bool, error) {
+	return s.subscribed, nil
+}
+
+type unsubscribedOrgStub struct{ routeOrgStub }
+
+func (unsubscribedOrgStub) OrganizationIsSubscribed(context.Context, string) (bool, error) {
+	return false, nil
+}
+
+// a team's own subscription covers its item lookups on every path to the team, in an organization or not
+func TestTeamItemLookupRoutesWithATeamSubscription(t *testing.T) {
+	orgPath := "/api/organizations/" + scopeOrgID
+	for _, subscribed := range []bool{true, false} {
+		handler := New(Service{
+			Config:              &Config{FeatureProject: true, SubscriptionsEnabled: true},
+			Logger:              otelzap.New(zap.NewNop()),
+			Cookie:              routeCookieStub{},
+			AuthDataSvc:         routeAuthStub{},
+			AlertDataSvc:        routeAlertStub{},
+			TeamDataSvc:         subscribedTeamStub{subscribed: subscribed},
+			OrganizationDataSvc: unsubscribedOrgStub{},
+			PokerDataSvc:        routePokerStub{},
+			RetroDataSvc:        routeRetroStub{},
+			StoryboardDataSvc:   routeStoryboardStub{},
+			WorkItemDataSvc:     &itemLookupStub{},
+		}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
+
+		want := http.StatusForbidden
+		if subscribed {
+			want = http.StatusOK
+		}
+		for _, team := range []string{
+			"/api/teams/" + scopeTeamID, orgPath + "/teams/" + scopeTeamID,
+			orgPath + "/departments/" + scopeDeptID + "/teams/" + scopeTeamID,
+		} {
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, team+"/item-lookups", nil))
+
+			assert.Equal(t, want, rec.Code, "%s subscribed %v: %s", team, subscribed, rec.Body.String())
+		}
+	}
+}
+
+// the same holds for a team's other custom scales, templates and tags. A plain team member sends the changes, so one
+// that gets past the subscription check stops at the admin check.
+func TestTeamCustomizationRoutesWithATeamSubscription(t *testing.T) {
+	orgPath := "/api/organizations/" + scopeOrgID
+	for _, subscribed := range []bool{true, false} {
+		handler := New(Service{
+			Config: &Config{
+				FeaturePoker: true, FeatureRetro: true, FeatureStoryboard: true, SubscriptionsEnabled: true,
+			},
+			Logger:              otelzap.New(zap.NewNop()),
+			Cookie:              routeCookieStub{},
+			AuthDataSvc:         routeAuthStub{},
+			AlertDataSvc:        routeAlertStub{},
+			TeamDataSvc:         subscribedTeamStub{subscribed: subscribed},
+			OrganizationDataSvc: unsubscribedOrgStub{},
+			PokerDataSvc:        routePokerStub{},
+			RetroDataSvc:        routeRetroStub{},
+			StoryboardDataSvc:   routeStoryboardStub{},
+		}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
+
+		want := "TEAM_SUBSCRIPTION_REQUIRED"
+		if subscribed {
+			want = "REQUIRES_TEAM_ADMIN"
+		}
+		for _, team := range []string{
+			"/api/teams/" + scopeTeamID, orgPath + "/teams/" + scopeTeamID,
+			orgPath + "/departments/" + scopeDeptID + "/teams/" + scopeTeamID,
+		} {
+			for _, resource := range []string{
+				"estimation-scales", "retro-templates", "retro-tags", "color-legend-templates", "persona-templates",
+			} {
+				path := team + "/" + resource
+				for method, target := range map[string]string{
+					http.MethodPost: path, http.MethodPut: path + "/" + scopeLookupID,
+					http.MethodDelete: path + "/" + scopeLookupID,
+				} {
+					rec := httptest.NewRecorder()
+					handler.ServeHTTP(rec, httptest.NewRequest(method, target, strings.NewReader(`{}`)))
+
+					assert.Contains(t, rec.Body.String(), `"`+want+`"`, "%s %s", method, target)
+				}
+			}
+		}
+	}
+}

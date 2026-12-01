@@ -2,7 +2,6 @@
   import { onMount, untrack } from 'svelte';
   import { Maximize2 } from '@lucide/svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
-  import FeatureSubscribeBanner from '../global/FeatureSubscribeBanner.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import ChildrenOffer from './ChildrenOffer.svelte';
   import ItemComments from './ItemComments.svelte';
@@ -16,7 +15,7 @@
   import SubItems from './SubItems.svelte';
   import WatchButton from './WatchButton.svelte';
   import { childrenToMove } from './childrenToMove';
-  import { emptyLookups, loadProjectItemContext, needsSubscription, type ProjectItemContext } from './projectItems';
+  import { emptyLookups, loadProjectItemContext, type ProjectItemContext } from './projectItems';
   import { apiErrorCode } from './itemLookups';
   import { itemPath } from './itemModal';
   import { user } from '../../stores';
@@ -62,7 +61,6 @@
   let context = $state<ProjectItemContext | null>(null);
   let item = $state<WorkItem | null>(null);
   let children = $state<WorkItem[]>([]);
-  let subscriptionRequired = $state(false);
   let failed = $state(false);
   let showDelete = $state(false);
   let showAddChild = $state(false);
@@ -88,11 +86,7 @@
     onDirty(Object.values(dirty).some(Boolean));
   }
 
-  async function failure(error: unknown) {
-    if (await needsSubscription(error)) {
-      subscriptionRequired = true;
-      return;
-    }
+  function failure() {
     failed = item === null;
     notifications.danger($LL.workItemError());
   }
@@ -267,9 +261,7 @@
     }`;
 </script>
 
-{#if subscriptionRequired}
-  <FeatureSubscribeBanner salesPitch={$LL.projectSubscriptionRequired()} />
-{:else if failed}
+{#if failed}
   <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$LL.workItemError()}</p>
 {:else if item && context}
   <div class="flex h-full flex-col text-gray-800 dark:text-gray-200">

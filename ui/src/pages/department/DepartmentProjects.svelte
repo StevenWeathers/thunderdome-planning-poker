@@ -7,7 +7,6 @@
   import { validateUserIsRegistered } from '../../validationUtils';
   import PageLayout from '../../components/PageLayout.svelte';
   import ProjectsList from '../../components/project/ProjectsList.svelte';
-  import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -100,25 +99,18 @@
     </div>
   </div>
 
-  {#if !AppConfig.SubscriptionsEnabled || organization.subscribed}
-    <ProjectsList
-      {xfetch}
-      {notifications}
-      {projects}
-      apiPrefix={deptPrefix}
-      {getProjects}
-      changePage={changeProjectsPage}
-      {projectCount}
-      {projectsPage}
-      {projectsPageLimit}
-      {organizationId}
-      {departmentId}
-      {isEntityAdmin}
-    />
-  {:else}
-    <FeatureSubscribeBanner
-      isNew={true}
-      salesPitch={$LL.projectSalesPitch()}
-    />
-  {/if}
+  <ProjectsList
+    {xfetch}
+    {notifications}
+    {projects}
+    apiPrefix={deptPrefix}
+    {getProjects}
+    changePage={changeProjectsPage}
+    {projectCount}
+    {projectsPage}
+    {projectsPageLimit}
+    {organizationId}
+    {departmentId}
+    {isEntityAdmin}
+  />
 </PageLayout>

@@ -50,3 +50,31 @@ describe('InvitesList', () => {
     expect(page.getByRole('button', { name: 'Resend' }).query()).toBeNull();
   });
 });
+
+describe('InvitesList without a subscription', () => {
+  it('says why an invite can not be resent', async () => {
+    const notifications = {
+      show: vi.fn(),
+      success: vi.fn(),
+      danger: vi.fn(),
+      warning: vi.fn(),
+      info: vi.fn(),
+      removeToast: vi.fn(),
+    };
+    const xfetch = vi.fn((_url: string, options?: { method?: string }) =>
+      options?.method === 'POST'
+        ? Promise.reject([
+            new Error('forbidden'),
+            new Response(JSON.stringify({ error: 'ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED' }), { status: 403 }),
+          ])
+        : Promise.resolve(new Response(JSON.stringify({ data: [invite] }))),
+    );
+    render(InvitesList, { xfetch, router: {}, notifications, pageType: 'project', teamPrefix: '/api/projects/p1' });
+
+    await page.getByRole('button', { name: 'Resend' }).click();
+
+    await vi.waitFor(() =>
+      expect(notifications.danger).toHaveBeenCalledWith(expect.stringContaining('needs a Team or Organization')),
+    );
+  });
+});

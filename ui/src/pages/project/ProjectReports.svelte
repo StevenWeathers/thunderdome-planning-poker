@@ -1,13 +1,12 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
-  import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
   import SelectInput from '../../components/forms/SelectInput.svelte';
   import SprintBurndown from '../../components/report/SprintBurndown.svelte';
   import VelocityChart from '../../components/report/VelocityChart.svelte';
   import CycleTime from '../../components/report/CycleTime.svelte';
   import UnitSwitch from '../../components/report/UnitSwitch.svelte';
-  import { emptyLookups, loadProjectItemContext, needsSubscription } from '../../components/workitem/projectItems';
+  import { emptyLookups, loadProjectItemContext } from '../../components/workitem/projectItems';
   import { itemLookupName } from '../../components/workitem/itemLookups';
   import { user } from '../../stores';
   import { validateUserIsRegistered } from '../../validationUtils';
@@ -44,7 +43,6 @@
   let days = $state(90);
   let typeId = $state('');
   let ready = $state(false);
-  let subscriptionRequired = $state(false);
 
   // only a started sprint has anything to follow, the running one first
   const started = $derived(sprints.filter(sprint => sprint.state !== 'planned'));
@@ -97,11 +95,7 @@
         ready = true;
         getCycleTime();
       })
-      .catch(async error => {
-        if (await needsSubscription(error)) {
-          subscriptionRequired = true;
-          return;
-        }
+      .catch(function () {
         notifications.danger($LL.reportError());
       });
   });
@@ -126,9 +120,7 @@
       {/if}
     </div>
 
-    {#if subscriptionRequired}
-      <FeatureSubscribeBanner salesPitch={$LL.projectSubscriptionRequired()} />
-    {:else if ready}
+    {#if ready}
       <section class={sectionClass} aria-labelledby="report-burndown" data-testid="report-burndown">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 id="report-burndown" class={headingClass}>{$LL.reportBurndown()}</h2>

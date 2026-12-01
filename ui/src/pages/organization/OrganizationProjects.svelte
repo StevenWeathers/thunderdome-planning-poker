@@ -6,7 +6,6 @@
   import { AppConfig, appRoutes } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
   import { ChevronRight } from '@lucide/svelte';
-  import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -103,26 +102,19 @@
 
   {#if AppConfig.FeatureProject}
     <div class="mt-8">
-      {#if !AppConfig.SubscriptionsEnabled || (AppConfig.SubscriptionsEnabled && organization.subscribed)}
-        <ProjectsList
-          {xfetch}
-          {notifications}
-          {projects}
-          apiPrefix={orgPrefix}
-          {getProjects}
-          changePage={changeProjectsPage}
-          {projectCount}
-          {projectsPage}
-          {projectsPageLimit}
-          {organizationId}
-          {isEntityAdmin}
-        />
-      {:else}
-        <FeatureSubscribeBanner
-          isNew={true}
-          salesPitch={$LL.projectSalesPitch()}
-        />
-      {/if}
+      <ProjectsList
+        {xfetch}
+        {notifications}
+        {projects}
+        apiPrefix={orgPrefix}
+        {getProjects}
+        changePage={changeProjectsPage}
+        {projectCount}
+        {projectsPage}
+        {projectsPageLimit}
+        {organizationId}
+        {isEntityAdmin}
+      />
     </div>
   {/if}
 </OrgPageLayout>

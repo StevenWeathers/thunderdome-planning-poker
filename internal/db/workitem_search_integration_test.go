@@ -111,13 +111,6 @@ func TestWorkItemWorkAndSearch(t *testing.T) {
 		assert.Contains(t, search(both, "zebra"), "Zebra elsewhere")
 		assert.Contains(t, search(thunderdome.ItemViewer{UserID: one.UserID, IsAdmin: true}, "zebra"),
 			"Zebra elsewhere")
-
-		subscribed := both
-		subscribed.SubscribedOnly = true
-		assert.Empty(t, search(subscribed, "zebra"))
-		exec(`INSERT INTO thunderdome.subscription (user_id, team_id, customer_id, subscription_id, expires, type)
-			VALUES ($1, $2, 'c', 's', NOW() + INTERVAL '1 day', 'team')`, both.UserID, f.soloTeam)
-		assert.Equal(t, []string{"Zebra elsewhere"}, search(subscribed, "zebra"))
 	})
 
 	t.Run("a deleted comment no longer matches, archived items still do", func(t *testing.T) {

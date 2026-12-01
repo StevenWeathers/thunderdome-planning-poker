@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
-  import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
   import ItemBoard, { type ItemMove } from '../../components/workitem/ItemBoard.svelte';
   import ItemForm from '../../components/workitem/ItemForm.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
@@ -13,7 +12,6 @@
     emptyLookups,
     loadBlockedItems,
     loadProjectItemContext,
-    needsSubscription,
   } from '../../components/workitem/projectItems';
   import { user } from '../../stores';
   import { validateUserIsRegistered } from '../../validationUtils';
@@ -53,7 +51,6 @@
   let filters = $state<ItemFilterValues>(emptyItemFilters());
   let blocked = $state(new Set<string>());
   let ready = $state(false);
-  let subscriptionRequired = $state(false);
   // the status the item being created starts with, null while not creating
   let createStatus = $state<string | null>(null);
   // the sprint whose items the board shows, empty for all items
@@ -197,11 +194,7 @@
         view = activeId();
         getItems();
       })
-      .catch(async error => {
-        if (await needsSubscription(error)) {
-          subscriptionRequired = true;
-          return;
-        }
+      .catch(function () {
         notifications.danger($LL.workItemsError());
       });
   });
@@ -238,38 +231,34 @@
       {/if}
     </div>
 
-    {#if subscriptionRequired}
-      <FeatureSubscribeBanner salesPitch={$LL.projectSubscriptionRequired()} />
-    {:else}
-      {#if shown}
-        <BoardSprint sprint={shown} onComplete={() => (completing = true)} />
-      {/if}
-      <div class="mb-4 rounded-lg bg-white shadow dark:bg-gray-800">
-        <ItemFilters
-          {releases}
-          {filters}
-          {lookups}
-          {users}
-          {labels}
-          fields={['typeId', 'assigneeId', 'label', 'releaseId']}
-          onChange={handleFilter}
-        />
-      </div>
-      {#if itemCount > items.length}
-        <p class="mb-4 text-amber-700 dark:text-amber-300" role="status">
-          {$LL.workItemBoardTruncated({ count: items.length })}
-        </p>
-      {/if}
-      {#if ready}
-        <ItemBoard
-          {items}
-          {lookups}
-          {projectId}
-          {blocked}
-          onMove={handleMove}
-          onCreate={statusId => (createStatus = statusId)}
-        />
-      {/if}
+    {#if shown}
+      <BoardSprint sprint={shown} onComplete={() => (completing = true)} />
+    {/if}
+    <div class="mb-4 rounded-lg bg-white shadow dark:bg-gray-800">
+      <ItemFilters
+        {releases}
+        {filters}
+        {lookups}
+        {users}
+        {labels}
+        fields={['typeId', 'assigneeId', 'label', 'releaseId']}
+        onChange={handleFilter}
+      />
+    </div>
+    {#if itemCount > items.length}
+      <p class="mb-4 text-amber-700 dark:text-amber-300" role="status">
+        {$LL.workItemBoardTruncated({ count: items.length })}
+      </p>
+    {/if}
+    {#if ready}
+      <ItemBoard
+        {items}
+        {lookups}
+        {projectId}
+        {blocked}
+        onMove={handleMove}
+        onCreate={statusId => (createStatus = statusId)}
+      />
     {/if}
 
     {#if createStatus !== null}

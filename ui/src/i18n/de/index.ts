@@ -216,7 +216,8 @@ const de: Translation = {
   projectGetError: 'Das Projekt konnte nicht geladen werden.',
   projectScalesError: 'Die Schätzskalen des Projekts konnten nicht geladen werden.',
   projectTemplatesError: 'Die Retro-Vorlagen des Projekts konnten nicht geladen werden.',
-  projectSubscriptionRequired: 'Für den Zugriff auf dieses Projekt ist ein aktives Abonnement erforderlich.',
+  projectOutsideInviteSubscribe:
+    'Um Personen außerhalb der Organisation oder des Teams einzuladen, ist ein Team- oder Organisationsabonnement erforderlich.',
   inviteJoinedOrganization: 'Sie sind der Organisation erfolgreich beigetreten',
   inviteJoinedDepartment: 'Sie sind der Abteilung erfolgreich beigetreten',
   inviteJoinedTeam: 'Sie sind dem Team erfolgreich beigetreten',
@@ -230,7 +231,6 @@ const de: Translation = {
   registerJoinTeam: 'um Ihrem Team beizutreten',
   registerJoinOrganization: 'um Ihrer Organisation beizutreten',
   projectsGetError: 'Die Projekte konnten nicht geladen werden.',
-  projectSalesPitch: 'Optimieren Sie die Abläufe Ihres Teams mit übersichtlichen Projekten, die alles verbinden.',
   projectView: 'Projekt ansehen',
   projectScopeGlobal: 'Global',
   subscribeBannerNew: 'Neu:',

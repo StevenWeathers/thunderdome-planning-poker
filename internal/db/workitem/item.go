@@ -44,12 +44,36 @@ func projectChain(ctx context.Context, q querier, projectID string) (chain, erro
 
 // GetProjectItemLookups gets the types, statuses and priorities of a project, including the hidden ones
 func (s *Service) GetProjectItemLookups(ctx context.Context, projectID string) (*thunderdome.ItemLookups, error) {
-	c, err := projectChain(ctx, s.DB, projectID)
+	return s.projectLookups(ctx, s.DB, projectID)
+}
+
+// projectLookups gets the types, statuses and priorities of a project. Without a subscription, where the instance
+// requires one, the defaults are offered and nothing else: custom entries stay with the items already using them.
+// Defaults hidden by an owner are offered again, as hiding them may rely on custom ones to replace them.
+func (s *Service) projectLookups(ctx context.Context, q querier, projectID string) (*thunderdome.ItemLookups, error) {
+	c, err := projectChain(ctx, q, projectID)
 	if err != nil {
 		return nil, err
 	}
+	lookups, err := allLookups(ctx, q, c)
+	if err != nil || !s.SubscriptionsEnabled {
+		return lookups, err
+	}
 
-	return allLookups(ctx, s.DB, c)
+	var subscribed bool
+	if err := q.QueryRowContext(ctx,
+		`SELECT EXISTS (SELECT 1 FROM thunderdome.project WHERE project.id = $1 AND `+project.Subscribed()+`)`,
+		projectID,
+	).Scan(&subscribed); err != nil {
+		return nil, fmt.Errorf("get project subscription error: %w", err)
+	}
+	if !subscribed {
+		for _, entry := range slices.Concat(lookups.Types, lookups.Statuses, lookups.Priorities) {
+			entry.Hidden, entry.HiddenByParent = !entry.IsGlobal, false
+		}
+	}
+
+	return lookups, nil
 }
 
 const itemColumns = `i.id, i.project_id, i.parent_id, COALESCE(parent.item_key, ''), i.item_key, i.title,
@@ -368,7 +392,7 @@ func findEntry(entries []*thunderdome.ItemLookup, id string) *thunderdome.ItemLo
 }
 
 // checkLookups confirms the project offers the type, status and priority, choosing a status when none is named
-func checkLookups(ctx context.Context, tx *sql.Tx, projectID string, input thunderdome.ItemInput,
+func (s *Service) checkLookups(ctx context.Context, tx *sql.Tx, projectID string, input thunderdome.ItemInput,
 	stored current,
 ) (checked, error) {
 	var result checked
@@ -387,11 +411,7 @@ func checkLookups(ctx context.Context, tx *sql.Tx, projectID string, input thund
 		}
 	}
 
-	c, err := projectChain(ctx, tx, projectID)
-	if err != nil {
-		return result, err
-	}
-	lookups, err := allLookups(ctx, tx, c)
+	lookups, err := s.projectLookups(ctx, tx, projectID)
 	if err != nil {
 		return result, err
 	}
@@ -572,7 +592,7 @@ func (s *Service) CreateItem(ctx context.Context, projectID string, userID strin
 	var itemID string
 
 	err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
-		values, err := checkLookups(ctx, tx, projectID, input, current{})
+		values, err := s.checkLookups(ctx, tx, projectID, input, current{})
 		if err != nil {
 			return err
 		}
@@ -669,7 +689,7 @@ func (s *Service) UpdateItem(ctx context.Context, projectID string, itemID strin
 			return err
 		}
 
-		return updateItem(ctx, tx, projectID, itemID, input, s.sanitize(input.Description))
+		return s.updateItem(ctx, tx, projectID, itemID, input, s.sanitize(input.Description))
 	})
 	if err != nil {
 		return nil, err
@@ -704,7 +724,7 @@ func (s *Service) PatchItem(ctx context.Context, projectID string, itemID string
 			description = s.sanitize(input.Description)
 		}
 
-		return updateItem(ctx, tx, projectID, itemID, input, description)
+		return s.updateItem(ctx, tx, projectID, itemID, input, description)
 	})
 	if err != nil {
 		return nil, err
@@ -747,7 +767,7 @@ func storedInput(ctx context.Context, tx *sql.Tx, projectID string, itemID strin
 }
 
 // updateItem saves an active item's values within a change to its project
-func updateItem(ctx context.Context, tx *sql.Tx, projectID string, itemID string, input thunderdome.ItemInput,
+func (s *Service) updateItem(ctx context.Context, tx *sql.Tx, projectID string, itemID string, input thunderdome.ItemInput,
 	description string,
 ) error {
 	var stored current
@@ -767,7 +787,7 @@ func updateItem(ctx context.Context, tx *sql.Tx, projectID string, itemID string
 		return fmt.Errorf("get item to update error: %w", err)
 	}
 
-	values, err := checkLookups(ctx, tx, projectID, input, stored)
+	values, err := s.checkLookups(ctx, tx, projectID, input, stored)
 	if err != nil {
 		return err
 	}
@@ -1007,7 +1027,7 @@ func (s *Service) MoveItem(ctx context.Context, projectID string, itemID string,
 			return err
 		}
 		if statusID != "" {
-			if err := setStatus(ctx, tx, projectID, itemID, userID, statusID); err != nil {
+			if err := s.setStatus(ctx, tx, projectID, itemID, userID, statusID); err != nil {
 				return err
 			}
 		}
@@ -1020,7 +1040,7 @@ func (s *Service) MoveItem(ctx context.Context, projectID string, itemID string,
 }
 
 // setStatus gives the item a status the project offers, or the one it already has
-func setStatus(ctx context.Context, tx *sql.Tx, projectID string, itemID string, userID string,
+func (s *Service) setStatus(ctx context.Context, tx *sql.Tx, projectID string, itemID string, userID string,
 	statusID string,
 ) error {
 	var current string
@@ -1043,15 +1063,11 @@ func setStatus(ctx context.Context, tx *sql.Tx, projectID string, itemID string,
 	); err != nil {
 		return fmt.Errorf("lock item status error: %w", err)
 	}
-	c, err := projectChain(ctx, tx, projectID)
+	lookups, err := s.projectLookups(ctx, tx, projectID)
 	if err != nil {
 		return err
 	}
-	statuses, err := listLookups(ctx, tx, c, thunderdome.ItemLookupStatus)
-	if err != nil {
-		return err
-	}
-	if status := findEntry(statuses, statusID); status == nil || status.Hidden {
+	if status := findEntry(lookups.Statuses, statusID); status == nil || status.Hidden {
 		return thunderdome.ErrItemStatusUnavailable
 	}
 

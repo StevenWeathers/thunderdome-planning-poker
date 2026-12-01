@@ -9,7 +9,6 @@
   import CreateStoryboard from '../../components/storyboard/CreateStoryboard.svelte';
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import BoxList from '../../components/BoxList.svelte';
   import LL from '../../i18n/i18n-svelte';
@@ -71,8 +70,6 @@
   let retrosPage = $state(1);
   let storyboardsPage = $state(1);
 
-  // set when the project can't be used without a subscription, invited members don't need one of their own
-  let subscriptionRequired = $state(false);
   let addExisting = $state<'poker' | 'retros' | 'storyboards' | null>(null);
 
   const refreshSessions = { poker: getBattles, retros: getRetros, storyboards: getStoryboards };
@@ -122,12 +119,7 @@
         getRetros();
         getStoryboards();
       })
-      .catch(async error => {
-        const reason = await error?.[1]?.json?.().catch(() => null);
-        if (reason?.error?.includes('SUBSCRIPTION_REQUIRED')) {
-          subscriptionRequired = true;
-          return;
-        }
+      .catch(function () {
         notifications.danger($LL.projectGetError());
       });
   }
@@ -260,124 +252,119 @@
     </h1>
     <ProjectDetails {meta} description={project.description} />
 
-    <!-- Subscription Required if enabled -->
-    {#if subscriptionRequired}
-      <FeatureSubscribeBanner salesPitch={$LL.projectSubscriptionRequired()} />
-    {:else}
-      {#if FeaturePoker}
-        <div class="w-full mb-6 lg:mb-8">
-          <div class="flex w-full">
-            <div class="flex-1">
-              <h2 class="text-2xl font-semibold font-rajdhani uppercase mb-4 dark:text-white">
-                {$LL.battles()}
-              </h2>
-            </div>
-            <div class="flex-1 text-right">
-              <HollowButton onClick={() => toggleAddExisting('poker')} testid="poker-add-existing">
-                {$LL.projectAddExisting()}
-              </HollowButton>
-              <SolidButton onClick={toggleCreateBattle}>{$LL.battleCreate()}</SolidButton>
-            </div>
+    {#if FeaturePoker}
+      <div class="w-full mb-6 lg:mb-8">
+        <div class="flex w-full">
+          <div class="flex-1">
+            <h2 class="text-2xl font-semibold font-rajdhani uppercase mb-4 dark:text-white">
+              {$LL.battles()}
+            </h2>
           </div>
-
-          <div class="flex flex-wrap">
-            <BoxList
-              items={battles}
-              itemType="battle"
-              pageRoute={appRoutes.game}
-              joinBtnText={$LL.battleJoin()}
-              isAdmin={isProjectAdmin}
-              toggleRemove={toggleRemoveBattle}
-            />
+          <div class="flex-1 text-right">
+            <HollowButton onClick={() => toggleAddExisting('poker')} testid="poker-add-existing">
+              {$LL.projectAddExisting()}
+            </HollowButton>
+            <SolidButton onClick={toggleCreateBattle}>{$LL.battleCreate()}</SolidButton>
           </div>
         </div>
 
-        {#if showCreateBattle}
-          <Modal closeModal={toggleCreateBattle}>
-            <CreateBattle apiPrefix={projectPrefix} scope={'project'} projectTeams={usableTeams} {notifications} {router} {xfetch} />
-          </Modal>
-        {/if}
+        <div class="flex flex-wrap">
+          <BoxList
+            items={battles}
+            itemType="battle"
+            pageRoute={appRoutes.game}
+            joinBtnText={$LL.battleJoin()}
+            isAdmin={isProjectAdmin}
+            toggleRemove={toggleRemoveBattle}
+          />
+        </div>
+      </div>
+
+      {#if showCreateBattle}
+        <Modal closeModal={toggleCreateBattle}>
+          <CreateBattle apiPrefix={projectPrefix} scope={'project'} projectTeams={usableTeams} {notifications} {router} {xfetch} />
+        </Modal>
       {/if}
+    {/if}
 
-      {#if FeatureRetro}
-        <div class="w-full mb-6 lg:mb-8">
-          <div class="flex w-full">
-            <div class="flex-1">
-              <h2 class="text-2xl font-semibold font-rajdhani uppercase mb-4 dark:text-white">
-                {$LL.retros()}
-              </h2>
-            </div>
-            <div class="flex-1 text-right">
-              <HollowButton onClick={() => toggleAddExisting('retros')} testid="retros-add-existing">
-                {$LL.projectAddExisting()}
-              </HollowButton>
-              <SolidButton onClick={toggleCreateRetro}>{$LL.createRetro()}</SolidButton>
-            </div>
+    {#if FeatureRetro}
+      <div class="w-full mb-6 lg:mb-8">
+        <div class="flex w-full">
+          <div class="flex-1">
+            <h2 class="text-2xl font-semibold font-rajdhani uppercase mb-4 dark:text-white">
+              {$LL.retros()}
+            </h2>
           </div>
-
-          <div class="flex flex-wrap">
-            <BoxList
-              items={retros}
-              itemType="retro"
-              pageRoute={appRoutes.retro}
-              joinBtnText={$LL.joinRetro()}
-              isAdmin={isProjectAdmin}
-              toggleRemove={toggleRemoveRetro}
-              showOwner={false}
-            />
+          <div class="flex-1 text-right">
+            <HollowButton onClick={() => toggleAddExisting('retros')} testid="retros-add-existing">
+              {$LL.projectAddExisting()}
+            </HollowButton>
+            <SolidButton onClick={toggleCreateRetro}>{$LL.createRetro()}</SolidButton>
           </div>
         </div>
-        {#if showCreateRetro}
-          <Modal closeModal={toggleCreateRetro}>
-            <CreateRetro apiPrefix={projectPrefix} scope={'project'} projectTeams={usableTeams} {notifications} {router} {xfetch} />
-          </Modal>
-        {/if}
+
+        <div class="flex flex-wrap">
+          <BoxList
+            items={retros}
+            itemType="retro"
+            pageRoute={appRoutes.retro}
+            joinBtnText={$LL.joinRetro()}
+            isAdmin={isProjectAdmin}
+            toggleRemove={toggleRemoveRetro}
+            showOwner={false}
+          />
+        </div>
+      </div>
+      {#if showCreateRetro}
+        <Modal closeModal={toggleCreateRetro}>
+          <CreateRetro apiPrefix={projectPrefix} scope={'project'} projectTeams={usableTeams} {notifications} {router} {xfetch} />
+        </Modal>
       {/if}
+    {/if}
 
-      {#if FeatureStoryboard}
-        <div class="w-full mb-6 lg:mb-8">
-          <div class="flex w-full">
-            <div class="flex-1">
-              <h2 class="text-2xl font-semibold font-rajdhani uppercase mb-4 dark:text-white">
-                {$LL.storyboards()}
-              </h2>
-            </div>
-            <div class="flex-1 text-right">
-              <HollowButton onClick={() => toggleAddExisting('storyboards')} testid="storyboards-add-existing">
-                {$LL.projectAddExisting()}
-              </HollowButton>
-              <SolidButton onClick={toggleCreateStoryboard}>{$LL.createStoryboard()}</SolidButton>
-            </div>
+    {#if FeatureStoryboard}
+      <div class="w-full mb-6 lg:mb-8">
+        <div class="flex w-full">
+          <div class="flex-1">
+            <h2 class="text-2xl font-semibold font-rajdhani uppercase mb-4 dark:text-white">
+              {$LL.storyboards()}
+            </h2>
           </div>
-
-          <div class="flex flex-wrap">
-            <BoxList
-              items={storyboards}
-              itemType="storyboard"
-              pageRoute={appRoutes.storyboard}
-              joinBtnText={$LL.joinStoryboard()}
-              isAdmin={isProjectAdmin}
-              toggleRemove={toggleRemoveStoryboard}
-              showOwner={false}
-            />
+          <div class="flex-1 text-right">
+            <HollowButton onClick={() => toggleAddExisting('storyboards')} testid="storyboards-add-existing">
+              {$LL.projectAddExisting()}
+            </HollowButton>
+            <SolidButton onClick={toggleCreateStoryboard}>{$LL.createStoryboard()}</SolidButton>
           </div>
         </div>
 
-        {#if showCreateStoryboard}
-          <Modal closeModal={toggleCreateStoryboard}>
-            <CreateStoryboard
-              apiPrefix={projectPrefix}
-              scope={'project'}
-              projectTeams={usableTeams}
-              organizationId={project.organizationId ?? ''}
-              teamId={project.teamId ?? ''}
-              subscribed={true}
-              {notifications}
-              {router}
-              {xfetch}
-            />
-          </Modal>
-        {/if}
+        <div class="flex flex-wrap">
+          <BoxList
+            items={storyboards}
+            itemType="storyboard"
+            pageRoute={appRoutes.storyboard}
+            joinBtnText={$LL.joinStoryboard()}
+            isAdmin={isProjectAdmin}
+            toggleRemove={toggleRemoveStoryboard}
+            showOwner={false}
+          />
+        </div>
+      </div>
+
+      {#if showCreateStoryboard}
+        <Modal closeModal={toggleCreateStoryboard}>
+          <CreateStoryboard
+            apiPrefix={projectPrefix}
+            scope={'project'}
+            projectTeams={usableTeams}
+            organizationId={project.organizationId ?? ''}
+            teamId={project.teamId ?? ''}
+            subscribed={true}
+            {notifications}
+            {router}
+            {xfetch}
+          />
+        </Modal>
       {/if}
     {/if}
 

@@ -48,8 +48,8 @@ func storyPriority(priorityKey string) int32 {
 
 // gameItems gets the active items among those listed that the user can open, in project and rank order, failing unless
 // that is all of them
-func (s *Service) gameItems(ctx context.Context, userID string, itemIDs []string, projectID string,
-	subscribedOnly bool,
+func (s *Service) gameItems(ctx context.Context, userID string, itemIDs []string,
+	projectID string,
 ) ([]gameItem, error) {
 	ids := slices.Compact(slices.Sorted(slices.Values(itemIDs)))
 	if len(ids) == 0 || len(ids) > thunderdome.GameMaxItems {
@@ -66,7 +66,7 @@ func (s *Service) gameItems(ctx context.Context, userID string, itemIDs []string
 	if err != nil {
 		return nil, fmt.Errorf("find game item user error: %w", err)
 	}
-	viewer := thunderdome.ItemViewer{UserID: userID, IsAdmin: isAdmin, SubscribedOnly: subscribedOnly && !isAdmin}
+	viewer := thunderdome.ItemViewer{UserID: userID, IsAdmin: isAdmin}
 
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT i.id, i.project_id, i.item_key, i.title, COALESCE(i.description, ''), t.name, t.type_key,
@@ -76,9 +76,9 @@ func (s *Service) gameItems(ctx context.Context, userID string, itemIDs []string
 		JOIN thunderdome.item_type t ON t.id = i.type_id
 		LEFT JOIN thunderdome.item_priority p ON p.id = i.priority_id
 		WHERE i.id = ANY($1::text[]::uuid[]) AND i.archived_at IS NULL
-			AND ($2 = '' OR i.project_id::text = $2) AND `+reachable("$3", "$4")+`
+			AND ($2 = '' OR i.project_id::text = $2) AND `+project.OpenTo("$3")+`
 		ORDER BY project.name, project.id, i.rank`,
-		ids, projectID, viewerParam(viewer), viewer.SubscribedOnly,
+		ids, projectID, viewerParam(viewer),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("list game items error: %w", err)
@@ -105,10 +105,8 @@ func (s *Service) gameItems(ctx context.Context, userID string, itemIDs []string
 }
 
 // CheckGameItems confirms the user can bring all of a project's items into a game
-func (s *Service) CheckGameItems(ctx context.Context, projectID string, userID string, itemIDs []string,
-	subscribedOnly bool,
-) error {
-	_, err := s.gameItems(ctx, userID, itemIDs, projectID, subscribedOnly)
+func (s *Service) CheckGameItems(ctx context.Context, projectID string, userID string, itemIDs []string) error {
+	_, err := s.gameItems(ctx, userID, itemIDs, projectID)
 
 	return err
 }
@@ -116,9 +114,9 @@ func (s *Service) CheckGameItems(ctx context.Context, projectID string, userID s
 // AddItemsToGame adds a story to a Poker Planning game for each of the items the user can open that it doesn't have
 // yet. The link of each comes from itemLink.
 func (s *Service) AddItemsToGame(ctx context.Context, pokerID string, userID string, itemIDs []string,
-	subscribedOnly bool, itemLink func(projectID string, itemID string) string,
+	itemLink func(projectID string, itemID string) string,
 ) error {
-	items, err := s.gameItems(ctx, userID, itemIDs, "", subscribedOnly)
+	items, err := s.gameItems(ctx, userID, itemIDs, "")
 	if err != nil {
 		return err
 	}

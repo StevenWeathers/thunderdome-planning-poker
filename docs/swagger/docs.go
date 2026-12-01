@@ -13423,7 +13423,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/images": {
             "post": {
-                "description": "stores a PNG, JPEG, GIF or WebP image sent as the request body, of at most 5 MB, 20000 pixels a side\nand 128 MB once decoded. Images are stored as sent, resize them before uploading.",
+                "description": "stores a PNG, JPEG, GIF or WebP image sent as the request body, of at most 5 MB, 20000 pixels a side\nand 128 MB once decoded. Images are stored as sent, resize them before uploading. A project holds\n200 MB of images, or 100 MB without a subscription where the instance requires one.",
                 "consumes": [
                     "image/png",
                     "image/jpeg",
@@ -13609,7 +13609,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "add a user by email. People of the project's organization, or its team when it has none, are added\nright away and anyone else is sent an invite.",
+                "description": "add a user by email. People of the project's organization, or its team when it has none, are added\nright away and anyone else is sent an invite, which needs the project to be subscribed where the\ninstance requires subscriptions.",
                 "produces": [
                     "application/json"
                 ],
@@ -13638,6 +13638,12 @@ const docTemplate = `{
                 "responses": {
                     "200": {
                         "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }

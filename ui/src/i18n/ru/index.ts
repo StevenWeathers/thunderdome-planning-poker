@@ -215,7 +215,8 @@ const ru: Translation = {
   projectGetError: 'Не удалось загрузить проект.',
   projectScalesError: 'Не удалось загрузить шкалы оценки проекта.',
   projectTemplatesError: 'Не удалось загрузить шаблоны ретроспектив проекта.',
-  projectSubscriptionRequired: 'Для доступа к этому проекту нужна активная подписка.',
+  projectOutsideInviteSubscribe:
+    'Чтобы приглашать людей не из организации или команды, нужна подписка для команды или организации.',
   inviteJoinedOrganization: 'Вы успешно присоединились к организации',
   inviteJoinedDepartment: 'Вы успешно присоединились к отделу',
   inviteJoinedTeam: 'Вы успешно присоединились к команде',
@@ -229,7 +230,6 @@ const ru: Translation = {
   registerJoinTeam: 'чтобы присоединиться к вашей команде',
   registerJoinOrganization: 'чтобы присоединиться к вашей организации',
   projectsGetError: 'Не удалось загрузить проекты.',
-  projectSalesPitch: 'Упорядочьте работу команды с помощью проектов, которые связывают всё воедино.',
   projectView: 'Открыть проект',
   projectScopeGlobal: 'Глобальный',
   subscribeBannerNew: 'Новое:',

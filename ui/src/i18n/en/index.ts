@@ -216,7 +216,8 @@ const en: BaseTranslation = {
   projectGetError: "Couldn't load the project.",
   projectScalesError: "Couldn't load the project's estimation scales.",
   projectTemplatesError: "Couldn't load the project's retro templates.",
-  projectSubscriptionRequired: 'An active subscription is required to access this project.',
+  projectOutsideInviteSubscribe:
+    'Inviting people from outside the organization or team needs a Team or Organization subscription.',
   inviteJoinedOrganization: 'You have successfully joined the organization',
   inviteJoinedDepartment: 'You have successfully joined the department',
   inviteJoinedTeam: 'You have successfully joined the team',
@@ -230,7 +231,6 @@ const en: BaseTranslation = {
   registerJoinTeam: 'to join your Team',
   registerJoinOrganization: 'to join your Organization',
   projectsGetError: "Couldn't load the projects.",
-  projectSalesPitch: "Streamline your team's workflow with organized Projects that keep everything connected.",
   projectView: 'View Project',
   projectScopeGlobal: 'Global',
   subscribeBannerNew: 'New:',
