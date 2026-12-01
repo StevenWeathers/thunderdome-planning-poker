@@ -53,6 +53,15 @@ describe('ItemSearch', () => {
     expect(xfetch).toHaveBeenCalledWith('/api/users/u1/item-search?q=zebra&limit=20');
   });
 
+  it('shows the external reference that matched', async () => {
+    const { input } = setup({ results: [result('3', 'reference', 'JIRA-4821')] });
+
+    await userEvent.fill(input, '4821');
+
+    await expect.element(page.getByText('External reference:')).toBeVisible();
+    await expect.element(page.getByText('JIRA-4821')).toBeVisible();
+  });
+
   it('opens the highlighted result from the keyboard', async () => {
     const { router, toggleClose, input } = setup();
     await userEvent.fill(input, 'zebra');

@@ -25,6 +25,7 @@ const (
 // Where a search found what it was looking for
 const (
 	MatchedTitle       = "title"
+	MatchedReference   = "reference"
 	MatchedDescription = "description"
 	MatchedComment     = "comment"
 )
@@ -69,8 +70,8 @@ type FoundItem struct {
 // ItemSearchResult is a work item matching a search, with why it did
 type ItemSearchResult struct {
 	FoundItem
-	// MatchedIn is title, description or comment
+	// MatchedIn is title, reference, description or comment
 	MatchedIn string `json:"matchedIn"`
-	// Snippet is the text around the match when it isn't in the title or key
+	// Snippet is the text around a match outside the title and key, or the whole external reference
 	Snippet string `json:"snippet"`
 }

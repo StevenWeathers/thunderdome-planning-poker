@@ -128,13 +128,13 @@ func (s *Service) handleProjectItemLinkDelete() http.HandlerFunc {
 // handleGetProjectItemLinkCandidates searches for items a work item could be linked to
 //
 //	@Summary		Search Project Item Link Candidates
-//	@Description	search the active items of every project the user can open, by key or title, for ones not linked to
+//	@Description	search the active items of every project the user can open, by key, title or external reference, for ones not linked to
 //	@Description	this item yet. Items of its own project come first, at most 20 are returned.
 //	@Tags			workItem
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
 //	@Param			itemId		path		string	true	"the item ID"
-//	@Param			search		query		string	false	"part of a key or title"
+//	@Param			search		query		string	false	"part of a key, title or external reference"
 //	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.LinkedItem}
 //	@Failure		404			{object}	standardJsonResponse{}
 //	@Failure		500			{object}	standardJsonResponse{}

@@ -4652,7 +4652,7 @@ type RootTranslation = {
 	 */
 	workItemAssignees: string
 	/**
-	 * S​e​a​r​c​h​ ​k​e​y​,​ ​t​i​t​l​e​ ​o​r​ ​t​e​x​t
+	 * S​e​a​r​c​h​ ​k​e​y​,​ ​t​i​t​l​e​,​ ​r​e​f​e​r​e​n​c​e​ ​o​r​ ​t​e​x​t
 	 */
 	workItemSearch: string
 	/**
@@ -5151,7 +5151,7 @@ type RootTranslation = {
 	 */
 	workItemLinkItem: string
 	/**
-	 * S​e​a​r​c​h​ ​b​y​ ​k​e​y​ ​o​r​ ​t​i​t​l​e
+	 * S​e​a​r​c​h​ ​b​y​ ​k​e​y​,​ ​t​i​t​l​e​ ​o​r​ ​e​x​t​e​r​n​a​l​ ​r​e​f​e​r​e​n​c​e
 	 */
 	workItemLinkSearch: string
 	/**
@@ -5862,7 +5862,7 @@ type RootTranslation = {
 	 */
 	itemSearchOpen: string
 	/**
-	 * S​e​a​r​c​h​ ​k​e​y​s​,​ ​t​i​t​l​e​s​,​ ​d​e​s​c​r​i​p​t​i​o​n​s​ ​a​n​d​ ​c​o​m​m​e​n​t​s
+	 * S​e​a​r​c​h​ ​k​e​y​s​,​ ​t​i​t​l​e​s​,​ ​r​e​f​e​r​e​n​c​e​s​,​ ​d​e​s​c​r​i​p​t​i​o​n​s​ ​a​n​d​ ​c​o​m​m​e​n​t​s
 	 */
 	itemSearchPlaceholder: string
 	/**
@@ -10577,7 +10577,7 @@ export type TranslationFunctions = {
 	 */
 	workItemAssignees: () => LocalizedString
 	/**
-	 * Search key, title or text
+	 * Search key, title, reference or text
 	 */
 	workItemSearch: () => LocalizedString
 	/**
@@ -11065,7 +11065,7 @@ export type TranslationFunctions = {
 	 */
 	workItemLinkItem: () => LocalizedString
 	/**
-	 * Search by key or title
+	 * Search by key, title or external reference
 	 */
 	workItemLinkSearch: () => LocalizedString
 	/**
@@ -11737,7 +11737,7 @@ export type TranslationFunctions = {
 	 */
 	itemSearchOpen: () => LocalizedString
 	/**
-	 * Search keys, titles, descriptions and comments
+	 * Search keys, titles, references, descriptions and comments
 	 */
 	itemSearchPlaceholder: () => LocalizedString
 	/**
