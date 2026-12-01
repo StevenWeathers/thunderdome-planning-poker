@@ -12,6 +12,7 @@
   import ShipRelease, { type Unfinished } from '../../components/release/ShipRelease.svelte';
   import AddReleaseItems from '../../components/release/AddReleaseItems.svelte';
   import ChildrenOffer from '../../components/workitem/ChildrenOffer.svelte';
+  import { itemPageSize, loadItems } from '../../components/workitem/loadItems';
   import { emptyLookups, loadProjectItemContext } from '../../components/workitem/projectItems';
   import { apiErrorCode, itemCategories, itemCategoryName } from '../../components/workitem/itemLookups';
   import { user } from '../../stores';
@@ -37,8 +38,6 @@
 
   let { xfetch, router, notifications, projectId, releaseId }: Props = $props();
 
-  // the most items the server returns at once
-  const itemLimit = 1000;
   const projectPrefix = $derived(`/api/projects/${projectId}`);
 
   let projectName = $state('');
@@ -49,6 +48,8 @@
   let releases = $state<Release[]>([]);
   let items = $state<WorkItem[]>([]);
   let itemCount = $state(0);
+  // how many items have been asked for, so that a reload keeps what was shown
+  let wanted = itemPageSize;
   let ready = $state(false);
   let showEdit = $state(false);
   let showDelete = $state(false);
@@ -77,19 +78,23 @@
     const current = ++request;
     const data = (path: string) => xfetch(`${projectPrefix}${path}`).then(res => res.json());
 
-    Promise.all([data('/releases'), data(`/items?releaseId=${releaseId}&limit=${itemLimit}`)])
-      .then(([releaseResult, itemResult]) => {
+    Promise.all([data('/releases'), loadItems(xfetch, projectPrefix, `releaseId=${releaseId}`, wanted)])
+      .then(([releaseResult, list]) => {
         if (current !== request) {
           return;
         }
         releases = releaseResult.data;
-        items = itemResult.data;
-        itemCount = itemResult.meta.count;
+        ({ items, count: itemCount } = list);
         ready = true;
       })
       .catch(() => {
         notifications.danger($LL.releaseError());
       });
+  }
+
+  function loadMore() {
+    wanted += itemPageSize;
+    refresh();
   }
 
   const releaseErrors: Record<string, () => string> = {
@@ -137,8 +142,20 @@
     );
   }
 
-  function handleRemove(item: WorkItem) {
-    if (items.some(other => other.parentId === item.id)) {
+  async function handleRemove(item: WorkItem) {
+    let hasChildren = items.some(other => other.parentId === item.id);
+    // those under it may be among the items not loaded
+    if (!hasChildren && itemCount > items.length) {
+      try {
+        const query = `releaseId=${releaseId}&parentId=${item.id}&limit=1`;
+        const result = await (await xfetch(`${projectPrefix}/items?${query}`)).json();
+        hasChildren = result.meta.count > 0;
+      } catch {
+        notifications.danger($LL.releaseItemsError());
+        return;
+      }
+    }
+    if (hasChildren) {
       removing = item;
     } else {
       takeOut(item, false);
@@ -235,11 +252,6 @@
       {#if items.length === 0}
         <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$LL.releaseEmpty()}</p>
       {/if}
-      {#if itemCount > items.length}
-        <p class="mb-4 text-amber-700 dark:text-amber-300" role="status">
-          {$LL.workItemBoardTruncated({ count: items.length })}
-        </p>
-      {/if}
       {#each groups as group (group.category)}
         <section class="mb-4" aria-labelledby="release-{group.category}" data-testid="release-items-{group.category}">
           <h2 id="release-{group.category}" class="mb-2 font-rajdhani text-xl font-semibold uppercase dark:text-white">
@@ -266,6 +278,14 @@
           </div>
         </section>
       {/each}
+      {#if itemCount > items.length}
+        <div class="flex flex-wrap items-center gap-3">
+          <p class="text-amber-700 dark:text-amber-300" role="status">
+            {$LL.backlogTruncated({ count: items.length })}
+          </p>
+          <HollowButton color="blue" onClick={loadMore} testid="load-more">{$LL.projectLoadMore()}</HollowButton>
+        </div>
+      {/if}
     {/if}
 
     {#if showEdit && release}

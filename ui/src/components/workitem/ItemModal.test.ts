@@ -46,7 +46,7 @@ function stub() {
     '/api/projects/p1/releases': { data: [] },
     '/api/projects/p1/sprints': { data: [] },
     '/api/projects/p1/items/item-1': { data: item },
-    '/api/projects/p1/items?parentId=item-1&limit=1000': { data: [] },
+    '/api/projects/p1/items?parentId=item-1&limit=1000': { data: [], meta: { count: 0 } },
     '/api/projects/p1/items?limit=1000': { data: [] },
     '/api/projects/p1/items/item-1/comments': { data: [] },
     '/api/projects/p1/items/item-1/links': { data: [] },
