@@ -19,8 +19,19 @@ type project struct {
 	Name string `json:"name"`
 }
 
-// Containers lists the projects matching the query, by key or name
+// Containers lists the projects matching the query, by key or name, that the person may create issues in
 func (c *client) Containers(ctx context.Context, query string) ([]thunderdome.Container, error) {
+	return c.projects(ctx, query, "create")
+}
+
+// Projects lists the projects matching the query, by key or name, that the person can see
+func (c *client) Projects(ctx context.Context, query string) ([]thunderdome.Container, error) {
+	return c.projects(ctx, query, "view")
+}
+
+// projects lists the projects matching the query, those the person may do the action in. Data Center doesn't say
+// where an action is allowed, so it lists those that can be seen.
+func (c *client) projects(ctx context.Context, query string, action string) ([]thunderdome.Container, error) {
 	jira, err := c.open(ctx)
 	if err != nil {
 		return nil, err
@@ -32,8 +43,7 @@ func (c *client) Containers(ctx context.Context, query string) ([]thunderdome.Co
 		var page struct {
 			Values []project `json:"values"`
 		}
-		// only projects the person may create issues in
-		path := "project/search?action=create&orderBy=name&maxResults=100&query=" + url.QueryEscape(query)
+		path := "project/search?action=" + action + "&orderBy=name&maxResults=100&query=" + url.QueryEscape(query)
 		err = jira.Call(ctx, http.MethodGet, path, nil, &page)
 		projects = page.Values
 	} else {
@@ -58,6 +68,15 @@ func (c *client) Containers(ctx context.Context, query string) ([]thunderdome.Co
 
 // IssueTypes lists a project's kinds of issue, leaving out sub-tasks which need a parent
 func (c *client) IssueTypes(ctx context.Context, containerKey string) ([]thunderdome.IssueType, error) {
+	return c.issueTypes(ctx, containerKey, false)
+}
+
+// ProjectIssueTypes lists every kind of issue a project has, sub-tasks included
+func (c *client) ProjectIssueTypes(ctx context.Context, projectKey string) ([]thunderdome.IssueType, error) {
+	return c.issueTypes(ctx, projectKey, true)
+}
+
+func (c *client) issueTypes(ctx context.Context, containerKey string, withSubtasks bool) ([]thunderdome.IssueType, error) {
 	jira, err := c.open(ctx)
 	if err != nil {
 		return nil, err
@@ -75,7 +94,7 @@ func (c *client) IssueTypes(ctx context.Context, containerKey string) ([]thunder
 
 	types := make([]thunderdome.IssueType, 0, len(found.IssueTypes))
 	for _, t := range found.IssueTypes {
-		if !t.Subtask {
+		if withSubtasks || !t.Subtask {
 			types = append(types, thunderdome.IssueType{ID: t.ID, Name: t.Name})
 		}
 	}

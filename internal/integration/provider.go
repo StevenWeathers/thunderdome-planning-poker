@@ -45,6 +45,10 @@ type Reader interface {
 	Search(ctx context.Context, query string, cursor string) (thunderdome.IssuePage, error)
 	// Get fetches issues by key with their descriptions, in the order asked for
 	Get(ctx context.Context, keys []string) ([]thunderdome.ExternalIssue, error)
+	// Projects lists the projects whose issues the person can see, matching the query by key or name
+	Projects(ctx context.Context, query string) ([]thunderdome.Container, error)
+	// ProjectIssueTypes lists every kind of issue a project has, sub-tasks included
+	ProjectIssueTypes(ctx context.Context, projectKey string) ([]thunderdome.IssueType, error)
 }
 
 // EstimateWriter is a Client that can send an estimate to an issue
@@ -55,6 +59,17 @@ type EstimateWriter interface {
 	// *thunderdome.WriteRefusedError when it turns the change down and a *thunderdome.RateLimitedError to be called
 	// later
 	SetEstimate(ctx context.Context, issueID string, fieldID string, value string) error
+}
+
+// Fetcher is a Client that can fetch a file from the tool's own site with the person's credentials, such as an image
+// an issue shows. It refuses addresses anywhere else.
+type Fetcher interface {
+	// Fetch returns thunderdome.ErrFetchForeign for an address of another site, thunderdome.ErrFetchUnavailable
+	// where the tool won't give the file, thunderdome.ErrFetchTooLarge for one over maxBytes and
+	// thunderdome.ErrConnectionUnauthorized for a rejected token. Any other error may pass.
+	Fetch(ctx context.Context, fileURL string, maxBytes int64) ([]byte, error)
+	// IsTemporary reports whether an error from Fetch may be different when asked again later
+	IsTemporary(err error) bool
 }
 
 // IssueCreator is a Client that can make issues

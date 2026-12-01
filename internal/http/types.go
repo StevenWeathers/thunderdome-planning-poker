@@ -86,6 +86,7 @@ type Config struct {
 	FeatureHealthCheck bool
 	// Whether images can be uploaded to projects
 	FeatureProjectImageUploads bool
+	FeatureStoryImageImport    bool
 	// Feature flag for Projects
 	FeatureProject bool
 	// Whether Organizations (and Departments) feature is enabled
@@ -390,6 +391,8 @@ type UserDataSvc interface {
 }
 
 type PokerDataSvc interface {
+	// GetImportedImage returns an image copied into a game
+	GetImportedImage(ctx context.Context, pokerID string, imageID string) (*thunderdome.ProjectImage, error)
 	// CreateGame creates a new poker game
 	CreateGame(ctx context.Context, facilitatorID string, name string, estimationScaleID string, pointValuesAllowed []string, stories []*thunderdome.Story, autoFinishVoting bool, pointAverageRounding string, joinCode string, facilitatorCode string, hideVoterIdentity bool, votingMode string, voteTimer thunderdome.PokerVoteTimer) (*thunderdome.Poker, error)
 	// TeamCreateGame creates a new poker game for a team

@@ -1,0 +1,104 @@
+package poker
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// StoreImportedImage keeps an image copied from another tool for a story of the game, returning its ID. The same
+// source is kept once, and a game takes only so many bytes of them.
+func (d *Service) StoreImportedImage(ctx context.Context, pokerID string, storyID string, sourceURL string,
+	image thunderdome.ProjectImage,
+) (string, error) {
+	tx, err := d.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return "", fmt.Errorf("begin store imported image: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	// the game's row orders the checks of its size
+	var id string
+	err = tx.QueryRowContext(ctx,
+		`SELECT p.id FROM thunderdome.poker p
+			JOIN thunderdome.poker_story s ON s.poker_id = p.id AND s.id = $2
+			WHERE p.id = $1 FOR NO KEY UPDATE OF p`,
+		pokerID, storyID).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", thunderdome.ErrIssueTargetNotFound
+	} else if err != nil {
+		return "", fmt.Errorf("find story for imported image: %w", err)
+	}
+
+	err = tx.QueryRowContext(ctx,
+		`SELECT id FROM thunderdome.poker_imported_image WHERE story_id = $1 AND source_url = $2`,
+		storyID, sourceURL).Scan(&id)
+	if err == nil {
+		return id, nil
+	} else if !errors.Is(err, sql.ErrNoRows) {
+		return "", fmt.Errorf("find imported image: %w", err)
+	}
+
+	var used int64
+	if err := tx.QueryRowContext(ctx,
+		`SELECT COALESCE(SUM(size), 0) FROM thunderdome.poker_imported_image WHERE poker_id = $1`, pokerID,
+	).Scan(&used); err != nil {
+		return "", fmt.Errorf("sum imported images: %w", err)
+	}
+	if used+int64(len(image.Data)) > thunderdome.StoryImagesMaxGameBytes {
+		return "", thunderdome.ErrImageQuotaReached
+	}
+
+	if err := tx.QueryRowContext(ctx,
+		`INSERT INTO thunderdome.poker_imported_image (poker_id, story_id, source_url, content_type, size, data)
+			VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+		pokerID, storyID, sourceURL, image.ContentType, len(image.Data), image.Data,
+	).Scan(&id); err != nil {
+		return "", fmt.Errorf("insert imported image: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
+		return "", fmt.Errorf("commit imported image: %w", err)
+	}
+
+	return id, nil
+}
+
+// GetImportedImage returns an image copied into a game
+func (d *Service) GetImportedImage(ctx context.Context, pokerID string, imageID string,
+) (*thunderdome.ProjectImage, error) {
+	image := &thunderdome.ProjectImage{}
+	err := d.DB.QueryRowContext(ctx,
+		`SELECT content_type, data FROM thunderdome.poker_imported_image WHERE poker_id = $1 AND id = $2`,
+		pokerID, imageID,
+	).Scan(&image.ContentType, &image.Data)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, thunderdome.ErrImageNotFound
+	} else if err != nil {
+		return nil, fmt.Errorf("get imported image: %w", err)
+	}
+
+	return image, nil
+}
+
+// ReplaceImportedDescription gives a story the description with its images in place, but only while it still has the
+// one it was made with, so that nothing anyone has written since is lost. It reports whether it did.
+func (d *Service) ReplaceImportedDescription(ctx context.Context, pokerID string, storyID string, expected string,
+	description string,
+) (bool, error) {
+	result, err := d.DB.ExecContext(ctx,
+		`UPDATE thunderdome.poker_story SET description = $4, updated_date = NOW()
+			WHERE poker_id = $1 AND id = $2 AND description = $3`,
+		pokerID, storyID, expected, d.HTMLSanitizerPolicy.Sanitize(description))
+	if err != nil {
+		return false, fmt.Errorf("replace imported description: %w", err)
+	}
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("replace imported description rows: %w", err)
+	}
+
+	return rows == 1, nil
+}

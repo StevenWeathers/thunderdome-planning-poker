@@ -120,6 +120,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	pokerSvc.RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypePoker))
 	if a.IntegrationSvc != nil {
 		pokerSvc.EnableEstimatePush(a.IntegrationSvc)
+		// jobs that copy images change stories in the background
+		a.IntegrationSvc.SetStoriesNotifier(pokerSvc.BroadcastStories)
 	}
 	retroSvc.RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypeRetro))
 	storyboardSvc.RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypeStoryboard))
@@ -238,6 +240,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("DELETE "+prefix+"/api/users/{userId}/connections/{connectionId}", connections(a.entityUserOnly(a.handleDeleteUserConnection())))
 	router.Handle("POST "+prefix+"/api/users/{userId}/connections/{connectionId}/search", connections(a.entityUserOnly(a.handleSearchConnectionIssues())))
 	router.Handle("PUT "+prefix+"/api/users/{userId}/connections/{connectionId}/access", connections(a.entityUserOnly(a.handleSetUserConnectionAccess())))
+	router.Handle("GET "+prefix+"/api/users/{userId}/connections/{connectionId}/projects", connections(a.entityUserOnly(a.handleGetConnectionProjects())))
+	router.Handle("GET "+prefix+"/api/users/{userId}/connections/{connectionId}/projects/{projectKey}/issue-types", connections(a.entityUserOnly(a.handleGetConnectionProjectIssueTypes())))
 	router.Handle("GET "+prefix+"/api/users/{userId}/connections/{connectionId}/containers", connections(a.entityUserOnly(a.handleGetConnectionContainers())))
 	router.Handle("GET "+prefix+"/api/users/{userId}/connections/{connectionId}/containers/{containerKey}/issue-types", connections(a.entityUserOnly(a.handleGetConnectionIssueTypes())))
 
@@ -264,6 +268,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 
 	if a.Config.FeaturePoker {
 		router.Handle("POST "+prefix+"/api/battles/{battleId}/imports", connections(a.handlePokerImport(pokerSvc)))
+		// copied into stories, so shown to whoever is in the game
+		router.Handle("GET "+prefix+"/api/battles/{battleId}/images/{imageId}", a.userOnly(a.handleGetPokerImage()))
 		sync := prefix + "/api/battles/{battleId}/estimate-sync"
 		router.Handle("GET "+sync, connections(a.handleGetPokerEstimates(pokerSvc)))
 		router.Handle("PUT "+sync, connections(a.handleSetPokerEstimates(pokerSvc)))

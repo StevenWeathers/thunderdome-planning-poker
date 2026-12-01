@@ -2,6 +2,7 @@ package integration_test
 
 import (
 	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -149,7 +150,9 @@ func TestQueueEstimate(t *testing.T) {
 			assert.Equal(t, tt.wantReason, estimates.queued.Reason)
 			assert.Equal(t, tt.wantConn, estimates.queued.ConnectionID)
 			assert.Equal(t, owner, estimates.queued.UserID)
-			assert.Equal(t, tt.points, estimates.queued.Payload.Value)
+			var payload thunderdome.EstimatePayload
+			require.NoError(t, json.Unmarshal(estimates.queued.Payload, &payload))
+			assert.Equal(t, tt.points, payload.Value)
 		})
 	}
 }
@@ -241,7 +244,7 @@ func TestRunNextJob(t *testing.T) {
 				enabled: !tt.disabled, ref: storyRef, field: tt.field,
 				claim: thunderdome.Job{
 					ID: "job", Kind: thunderdome.JobKindEstimate, StoryID: "story", UserID: owner, ConnectionID: "c1",
-					Payload:  thunderdome.EstimatePayload{PokerID: "game", Value: tt.value},
+					Payload:  json.RawMessage(`{"pokerId":"game","value":"` + tt.value + `"}`),
 					Attempts: max(tt.attempts, 1),
 				},
 			}

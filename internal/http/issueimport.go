@@ -26,6 +26,8 @@ type issueSearchRequestBody struct {
 type pokerImportRequestBody struct {
 	ConnectionID string   `json:"connectionId" validate:"required,uuid"`
 	IssueKeys    []string `json:"issueKeys" validate:"required,min=1,max=100,dive,required,max=100"`
+	// IncludeImages copies the images of the descriptions into the game, which everyone in it can then see
+	IncludeImages bool `json:"includeImages"`
 }
 
 // handleSearchConnectionIssues searches another tool with the user's own connection
@@ -100,19 +102,27 @@ func (s *Service) handlePokerImport(games pokerImporter) http.HandlerFunc {
 			return
 		}
 
-		if err := games.AddImportedStories(ctx, gameID, actor.UserID, importedStories(conn, issues)); err != nil {
+		copyImages := body.IncludeImages && s.Config.FeatureStoryImageImport
+		stories := importedStories(conn, issues, actor.UserID, copyImages)
+		if err := games.AddImportedStories(ctx, gameID, actor.UserID, stories); err != nil {
 			s.Logger.Ctx(ctx).Error("handlePokerImport error", zap.Error(err), zap.String("poker_id", gameID),
 				zap.String("session_user_id", actor.UserID), zap.String("connection_id", conn.ID))
 			s.Failure(w, r, http.StatusInternalServerError, err)
 			return
 		}
 
+		if copyImages {
+			s.IntegrationSvc.WakeJobs()
+		}
+
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }
 
-// importedStories turns fetched issues into stories, noting the site each came from
-func importedStories(conn thunderdome.Connection, issues []thunderdome.ExternalIssue) []thunderdome.ImportedStory {
+// importedStories turns fetched issues into stories, noting the site each came from. Images are copied for those that
+// have some, once the story is made.
+func importedStories(conn thunderdome.Connection, issues []thunderdome.ExternalIssue, userID string, copyImages bool,
+) []thunderdome.ImportedStory {
 	// connections moved from jira-instances hold the address as it was typed
 	site, err := integration.NormalizeAddress(conn.BaseURL, false)
 	if err != nil {
@@ -121,14 +131,18 @@ func importedStories(conn thunderdome.Connection, issues []thunderdome.ExternalI
 
 	stories := make([]thunderdome.ImportedStory, 0, len(issues))
 	for _, issue := range issues {
-		stories = append(stories, thunderdome.ImportedStory{
+		story := thunderdome.ImportedStory{
 			Name: issue.Title, Type: pokerStoryType(issue.Type), Priority: pokerStoryPriority(issue.Priority),
 			Description: issue.DescriptionHTML,
 			Source: thunderdome.ExternalRef{
 				Provider: conn.Provider, BaseURL: site, ContainerKey: issue.ContainerKey,
 				ExternalID: issue.ID, ExternalKey: issue.Key, URL: issue.URL,
 			},
-		})
+		}
+		if copyImages && issue.ImageHTML != "" {
+			story.Images = &thunderdome.StoryImageCopy{UserID: userID, ConnectionID: conn.ID, HTML: issue.ImageHTML}
+		}
+		stories = append(stories, story)
 	}
 
 	return stories

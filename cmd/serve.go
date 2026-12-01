@@ -192,10 +192,10 @@ func serve(embedUseOS bool) {
 		Logger:               logger,
 		Estimates:            connectionDataSvc,
 		Links:                connectionDataSvc,
+		Images:               battleService,
+		PathPrefix:           c.Http.PathPrefix,
 		Wake:                 make(chan struct{}, 1),
 	}
-	// sends what games and others queue for other tools, for as long as the app runs
-	go integrationSvc.RunJobs(context.Background())
 	projectDataSvc := &project.Service{DB: d.DB, Logger: logger}
 	healthCheckDataSvc := &healthcheck.Service{DB: d.DB}
 	notificationDataSvc := &notification.Service{DB: d.DB, Logger: logger}
@@ -261,6 +261,7 @@ func serve(embedUseOS bool) {
 			FeatureProject:             c.Feature.Project,
 			FeatureHealthCheck:         c.Feature.HealthCheck,
 			FeatureProjectImageUploads: c.Feature.ProjectImageUploads,
+			FeatureStoryImageImport:    c.Feature.StoryImageImport,
 			OrganizationsEnabled:       c.Config.OrganizationsEnabled,
 			AvatarService:              c.Config.AvatarService,
 			EmbedUseOS:                 embedUseOS,
@@ -376,6 +377,7 @@ func serve(embedUseOS bool) {
 				FeatureProject:              c.Feature.Project,
 				FeatureHealthCheck:          c.Feature.HealthCheck,
 				FeatureProjectImageUploads:  c.Feature.ProjectImageUploads,
+				FeatureStoryImageImport:     c.Feature.StoryImageImport,
 				RequireTeams:                c.Config.RequireTeams,
 				SubscriptionsEnabled:        c.Config.SubscriptionsEnabled,
 				Subscription:                c.Subscription,
@@ -386,6 +388,10 @@ func serve(embedUseOS bool) {
 			},
 		},
 	}, uiFilesystem, uiHTTPFilesystem)
+
+	// sends what games and others queue for other tools, for as long as the app runs. It starts once the server can
+	// be told of what it changes.
+	go integrationSvc.RunJobs(context.Background())
 
 	err := h.ListenAndServe()
 	if err != nil {

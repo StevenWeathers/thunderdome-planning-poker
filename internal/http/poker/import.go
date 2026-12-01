@@ -3,7 +3,8 @@ package poker
 import (
 	"context"
 	"encoding/json"
-	"fmt"
+
+	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -31,12 +32,18 @@ func (s *Service) AddImportedStories(ctx context.Context, pokerID string, userID
 	if err := s.PokerService.AddImportedStories(ctx, pokerID, userID, stories); err != nil {
 		return err
 	}
+	s.BroadcastStories(pokerID)
+
+	return nil
+}
+
+// BroadcastStories shows everyone in the game its stories as they now are
+func (s *Service) BroadcastStories(pokerID string) {
 	// everyone receives these, so no one's hidden votes are included
 	updated, err := json.Marshal(s.PokerService.GetStories(pokerID, ""))
 	if err != nil {
-		return fmt.Errorf("marshal imported stories error: %w", err)
+		s.logger.Error("marshal stories error", zap.Error(err), zap.String("poker_id", pokerID))
+		return
 	}
 	s.hub.Broadcast(wshub.Message{Data: wshub.CreateSocketEvent("plan_added", string(updated), ""), Room: pokerID})
-
-	return nil
 }

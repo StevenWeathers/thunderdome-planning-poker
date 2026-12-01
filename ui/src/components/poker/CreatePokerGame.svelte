@@ -114,25 +114,31 @@
   }
 
   // issues of other tools are imported by the server once there is a game
-  let pendingIssues = $state<(ExternalIssue & { connectionId: string })[]>([]);
+  let pendingIssues = $state<(ExternalIssue & { connectionId: string; includeImages: boolean })[]>([]);
 
-  function addIssues(connectionId: string, issues: ExternalIssue[]) {
+  function addIssues(connectionId: string, issues: ExternalIssue[], includeImages: boolean) {
     const chosen = new Set(pendingIssues.map(issue => `${issue.connectionId}/${issue.key}`));
     pendingIssues = [
       ...pendingIssues,
       ...issues
         .filter(issue => !chosen.has(`${connectionId}/${issue.key}`))
-        .map(issue => ({ ...issue, connectionId })),
+        .map(issue => ({ ...issue, connectionId, includeImages })),
     ];
     return Promise.resolve();
   }
 
   async function importPendingIssues(gameId: string) {
-    const connectionIds = [...new Set(pendingIssues.map(issue => issue.connectionId))];
+    // issues chosen with and without images are asked for apart
+    const groups = [
+      ...new Set(pendingIssues.map(issue => `${issue.connectionId}/${issue.includeImages ? 'images' : 'plain'}`)),
+    ];
     try {
-      for (const connectionId of connectionIds) {
-        const keys = pendingIssues.filter(issue => issue.connectionId === connectionId).map(issue => issue.key);
-        await importIssues(xfetch, gameId, connectionId, keys);
+      for (const group of groups) {
+        const [connectionId, kind] = group.split('/');
+        const keys = pendingIssues
+          .filter(issue => issue.connectionId === connectionId && issue.includeImages === (kind === 'images'))
+          .map(issue => issue.key);
+        await importIssues(xfetch, gameId, connectionId, keys, kind === 'images');
       }
     } catch (error) {
       // the game exists, so it is opened with what could be added

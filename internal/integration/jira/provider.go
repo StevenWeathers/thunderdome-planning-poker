@@ -75,6 +75,8 @@ type api interface {
 	) ([]thunderdome.ExternalIssue, string, error)
 	// Call sends a request to a path of the Jira API, decoding the answer into out when there is one
 	Call(ctx context.Context, method string, path string, body any, out any) error
+	// Fetch gets a file from Jira's own site, such as an attachment
+	Fetch(ctx context.Context, fileURL string, maxBytes int64) ([]byte, error)
 	EditMeta(ctx context.Context, issueID string, out any) error
 	SetFields(ctx context.Context, issueID string, fields map[string]any) error
 }

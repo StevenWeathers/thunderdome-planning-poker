@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
@@ -75,6 +76,12 @@ type Service struct {
 	Logger               *otelzap.Logger
 	Estimates            EstimateStore
 	Links                LinkStore
+	Images               ImageStore
+	// PathPrefix is where the app is served from, which addresses of its own images begin with
+	PathPrefix string
+	// OnStoriesChanged is told when a game's stories were changed in the background, and may be nil
+	OnStoriesChanged func(pokerID string)
+	notifyMu         sync.Mutex
 	// Wake tells RunJobs there is new work, and may be nil
 	Wake chan struct{}
 }

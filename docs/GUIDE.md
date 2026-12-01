@@ -242,12 +242,23 @@ This can be a list of Stories, Bugs, Tasks, etc. and serves as a queue for team 
 
 Premium feature. Add a [connection](#connections-premium-only) to Jira Cloud or Jira Data Center first.
 
-Choose a connection and search with JQL, then import stories one at a time or with **Import all**. Results are listed
+Choose a connection, then a project. The search can be narrowed by issue type, status (open issues by default),
+assignee and words, and the Jira query it makes (JQL) is shown below the choices. To import exact issues, paste their
+keys or links into the words field instead. Choose **Edit the JQL** to write the query yourself. The project last used
+with a connection is remembered in your browser. Import stories one at a time or with **Import all**. Results are listed
 100 at a time. Use **Load more stories** for the next page; **Import all** imports only the stories listed so far.
 
 Facilitators can import. Each story takes the issue's title, key, link, type, priority and description. Everyone in the
 game sees them, whether or not they can open the issue in Jira. Images in a description become links to Jira. An issue
 already imported into the game isn't added again.
+
+**Include images** copies the images of the descriptions into Thunderdome, so that players see them in the story. It is
+off for every import. The stories are added at once, with links, and the images replace them a moment later, using the
+importer's own connection. Everyone who can open the game then sees them, **including people who can't open the issue
+in Jira**, so leave it off when they may show something others shouldn't see. Images are stored in Thunderdome's
+database, up to 5 MB each and 50 MB for a game. They have to be PNG, JPEG, GIF or WebP files on your Jira site. What
+can't be copied, or is edited in the story meanwhile, stays as it is. A server can turn this off with
+`feature.story_image_import`.
 
 On the create game screen the chosen stories are listed, and are imported when the game is created.
 

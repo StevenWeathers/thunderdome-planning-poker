@@ -28,7 +28,7 @@
     /** adds work items to the game, offered where there is a game to add them to */
     handleWorkItems?: (itemIds: string[]) => void;
     /** takes issues of another tool where there is no game yet to import them into */
-    handleIssues?: (connectionId: string, issues: ExternalIssue[]) => Promise<void>;
+    handleIssues?: (connectionId: string, issues: ExternalIssue[], includeImages: boolean) => Promise<void>;
   }
 
   let {
@@ -41,14 +41,15 @@
     handleIssues,
   }: Props = $props();
 
-  const takeIssues = (connectionId: string, issues: ExternalIssue[]) =>
+  const takeIssues = (connectionId: string, issues: ExternalIssue[], includeImages: boolean) =>
     handleIssues
-      ? handleIssues(connectionId, issues)
+      ? handleIssues(connectionId, issues, includeImages)
       : importIssues(
           xfetch,
           gameId,
           connectionId,
           issues.map(issue => issue.key),
+          includeImages,
         );
 
   let showJiraCloudSearch = $state(false);
