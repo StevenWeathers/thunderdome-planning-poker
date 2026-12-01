@@ -102,6 +102,9 @@ type AppConfig struct {
 	SubscriptionsEnabled        bool     `mapstructure:"subscriptions_enabled"`
 	RetroDefaultTemplateID      string   `mapstructure:"retro_default_template_id"`
 	DefaultPointAverageRounding string   `mapstructure:"default_point_average_rounding"`
+
+	// Refuse connecting to other tools on private, loopback and link local addresses
+	IntegrationsBlockPrivateAddresses bool `mapstructure:"integrations_block_private_addresses"`
 }
 
 // Feature is the application feature enablement configuration

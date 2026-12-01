@@ -2,19 +2,19 @@
 package jira
 
 import (
-	"net/http"
-	"time"
-
 	jira "github.com/ctreminiom/go-atlassian/v2/jira/v3"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/httpx"
 )
 
 // New creates a new JIRA client
 func New(config Config) (*Client, error) {
 
-	httpClient := http.Client{
-		Timeout: time.Second * 10,
+	httpClient := config.HTTPClient
+	if httpClient == nil {
+		httpClient = httpx.New(httpx.Options{})
 	}
-	instance, err := jira.New(&httpClient, config.InstanceHost)
+	instance, err := jira.New(httpClient, config.InstanceHost)
 
 	if err != nil {
 		return nil, err

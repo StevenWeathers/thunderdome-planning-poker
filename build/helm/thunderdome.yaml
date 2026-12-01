@@ -75,6 +75,8 @@ app:
         value: true
       - key: CONFIG_ALLOW_CSV_IMPORT
         value: true
+      - key: CONFIG_INTEGRATIONS_BLOCK_PRIVATE_ADDRESSES
+        value: false
       - key: CONFIG_DEFAULT_LOCALE
         value: en
       - key: CONFIG_FRIENDLY_UI_VERBS

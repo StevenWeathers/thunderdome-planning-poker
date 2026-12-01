@@ -96,6 +96,7 @@ func TestHandleJiraStoryJQLSearchRejectsAnotherUsersInstance(t *testing.T) {
 	req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(`{"jql":"project = X","startAt":0,"maxResults":10}`))
 	req.SetPathValue("userId", ownerUserID)
 	req.SetPathValue("instanceId", childID)
+	req = req.WithContext(context.WithValue(req.Context(), contextKeyUserID, ownerUserID))
 	rec := httptest.NewRecorder()
 
 	s.handleJiraStoryJQLSearch()(rec, req)

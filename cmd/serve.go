@@ -202,6 +202,8 @@ func serve(embedUseOS bool) {
 	uiHTTPFilesystem, uiFilesystem := ui.New(embedUseOS)
 	h := http.New(http.Service{
 		Config: &http.Config{
+			IntegrationsBlockPrivateAddresses: c.Config.IntegrationsBlockPrivateAddresses,
+
 			Port:                       c.Http.Port,
 			HttpWriteTimeout:           c.Http.WriteTimeout,
 			HttpReadTimeout:            c.Http.ReadTimeout,

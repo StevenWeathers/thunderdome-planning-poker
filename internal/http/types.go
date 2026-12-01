@@ -45,6 +45,9 @@ type AuthProvider struct {
 
 // Config contains configuration values used by the APIs
 type Config struct {
+	// Whether calls to other tools refuse private, loopback and link local addresses
+	IntegrationsBlockPrivateAddresses bool
+
 	// OIDC hardening, off by default so existing instances keep working
 	OIDCRequireVerifiedEmail bool
 	Port                     string
@@ -121,6 +124,8 @@ type Service struct {
 	// userSockets and teamSockets revoke websocket access, set by New
 	userSockets []socketRevoker
 	teamSockets membershipRevoker
+	// outbound calls other tools, set by New
+	outbound *http.Client
 
 	Config                     *Config
 	Cookie                     CookieManager
