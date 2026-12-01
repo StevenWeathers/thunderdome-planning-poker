@@ -42,7 +42,7 @@ func Summarize(items []thunderdome.ImportItem, truncated bool) thunderdome.Impor
 		if p == nil {
 			return
 		}
-		key := cmp.Or(p.ID, p.Name)
+		key := p.Key()
 		if people[key] == nil {
 			people[key] = &thunderdome.ImportPersonCount{ImportPerson: *p}
 		}

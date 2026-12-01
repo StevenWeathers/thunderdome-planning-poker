@@ -37,6 +37,8 @@ type IntegrationSvc interface {
 	StartImport(ctx context.Context, actor integration.Actor, projectID string, connectionID string, containerKey string) (thunderdome.ProjectImport, error)
 	GetImport(ctx context.Context, projectID string, importID string) (thunderdome.ProjectImport, error)
 	CancelImport(ctx context.Context, projectID string, importID string) error
+	ImportMappingOptions(ctx context.Context, projectID string, importID string) (thunderdome.ImportMappingOptions, error)
+	SaveImportMapping(ctx context.Context, projectID string, importID string, mapping thunderdome.ImportMapping) (thunderdome.ImportPreview, error)
 	Containers(ctx context.Context, actor integration.Actor, connectionID string, query string) ([]thunderdome.Container, error)
 	IssueTypes(ctx context.Context, actor integration.Actor, connectionID string, containerKey string) ([]thunderdome.IssueType, error)
 	CreateIssue(ctx context.Context, actor integration.Actor, target thunderdome.IssueTarget, request integration.CreateIssueRequest) (thunderdome.IssueLink, error)
@@ -96,7 +98,7 @@ var connectionErrors = map[int][]error{
 		thunderdome.ErrConnectionFailed, thunderdome.ErrConnectionReconnectRequired,
 		thunderdome.ErrConnectionUnsupported, thunderdome.ErrIssueSelectionInvalid,
 		thunderdome.ErrConnectionReadOnly, thunderdome.ErrEstimateFieldInvalid, thunderdome.ErrEstimateStoryNotLinked,
-		thunderdome.ErrIssueInvalid, thunderdome.ErrIssueOutcomeUnknown,
+		thunderdome.ErrIssueInvalid, thunderdome.ErrIssueOutcomeUnknown, thunderdome.ErrImportMappingInvalid,
 	},
 }
 

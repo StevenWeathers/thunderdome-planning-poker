@@ -153,9 +153,58 @@ type ProjectImport struct {
 	Reason       string         `json:"reason"`
 	Scanned      int            `json:"scanned"`
 	Summary      *ImportSummary `json:"summary"`
-	CreatedAt    time.Time      `json:"createdAt"`
-	UpdatedAt    time.Time      `json:"updatedAt"`
+	// Mapping is what was chosen, nil until it has been
+	Mapping   *ImportMapping `json:"mapping"`
+	CreatedAt time.Time      `json:"createdAt"`
+	UpdatedAt time.Time      `json:"updatedAt"`
 	// Cursor is where the scan goes on from
 	Cursor   string `json:"-"`
 	Attempts int    `json:"-"`
+}
+
+// ErrImportMappingInvalid is returned when a mapping leaves out something the issues use, or names an entry or person
+// the project doesn't offer
+var ErrImportMappingInvalid = errors.New("IMPORT_MAPPING_INVALID")
+
+// Key identifies the person among those of an import: the tool's own ID, or the name where it gave none
+func (p ImportPerson) Key() string {
+	if p.ID != "" {
+		return p.ID
+	}
+
+	return p.Name
+}
+
+// ImportMapping says which of a project's own entries each of the other tool's names becomes
+type ImportMapping struct {
+	// Types and Statuses map every name the issues use to the ID of a type or status of the project
+	Types    map[string]string `json:"types"`
+	Statuses map[string]string `json:"statuses"`
+	// Priorities map a name to the ID of a priority, or to nothing for an issue to have none
+	Priorities map[string]string `json:"priorities"`
+	// People map a person's key to the ID of a user. Anyone left out is kept as the name written on the issue.
+	People map[string]string `json:"people"`
+}
+
+// ImportPreview is what importing with a mapping would do
+type ImportPreview struct {
+	// Create is how many work items are made
+	Create int `json:"create"`
+	// ParentDropped is how many issues' parents can't be kept because of the types they became, as a work item's
+	// parent must be one level above it. The issue is linked to its parent as related instead.
+	ParentDropped int `json:"parentDropped"`
+	// PeopleMatched and PeopleAsText count the people named, by whether they became a user
+	PeopleMatched int `json:"peopleMatched"`
+	PeopleAsText  int `json:"peopleAsText"`
+}
+
+// ImportMappingOptions is what a mapping is chosen from, with what is suggested and what was chosen before
+type ImportMappingOptions struct {
+	Suggested  ImportMapping  `json:"suggested"`
+	Saved      *ImportMapping `json:"saved"`
+	Types      []*ItemLookup  `json:"types"`
+	Statuses   []*ItemLookup  `json:"statuses"`
+	Priorities []*ItemLookup  `json:"priorities"`
+	// Users are the people issues can be assigned to
+	Users []*ItemAssignee `json:"users"`
 }

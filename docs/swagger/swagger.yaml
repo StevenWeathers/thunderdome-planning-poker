@@ -2348,6 +2348,55 @@ definitions:
       count:
         type: integer
     type: object
+  thunderdome.ImportMapping:
+    properties:
+      people:
+        additionalProperties:
+          type: string
+        description: People map a person's key to the ID of a user. Anyone left out
+          is kept as the name written on the issue.
+        type: object
+      priorities:
+        additionalProperties:
+          type: string
+        description: Priorities map a name to the ID of a priority, or to nothing
+          for an issue to have none
+        type: object
+      statuses:
+        additionalProperties:
+          type: string
+        type: object
+      types:
+        additionalProperties:
+          type: string
+        description: Types and Statuses map every name the issues use to the ID of
+          a type or status of the project
+        type: object
+    type: object
+  thunderdome.ImportMappingOptions:
+    properties:
+      priorities:
+        items:
+          $ref: '#/definitions/thunderdome.ItemLookup'
+        type: array
+      saved:
+        $ref: '#/definitions/thunderdome.ImportMapping'
+      statuses:
+        items:
+          $ref: '#/definitions/thunderdome.ItemLookup'
+        type: array
+      suggested:
+        $ref: '#/definitions/thunderdome.ImportMapping'
+      types:
+        items:
+          $ref: '#/definitions/thunderdome.ItemLookup'
+        type: array
+      users:
+        description: Users are the people issues can be assigned to
+        items:
+          $ref: '#/definitions/thunderdome.ItemAssignee'
+        type: array
+    type: object
   thunderdome.ImportPersonCount:
     properties:
       count:
@@ -2360,6 +2409,23 @@ definitions:
         type: string
       name:
         type: string
+    type: object
+  thunderdome.ImportPreview:
+    properties:
+      create:
+        description: Create is how many work items are made
+        type: integer
+      parentDropped:
+        description: |-
+          ParentDropped is how many issues' parents can't be kept because of the types they became, as a work item's
+          parent must be one level above it. The issue is linked to its parent as related instead.
+        type: integer
+      peopleAsText:
+        type: integer
+      peopleMatched:
+        description: PeopleMatched and PeopleAsText count the people named, by whether
+          they became a user
+        type: integer
     type: object
   thunderdome.ImportSummary:
     properties:
@@ -3031,6 +3097,10 @@ definitions:
         type: string
       id:
         type: string
+      mapping:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ImportMapping'
+        description: Mapping is what was chosen, nil until it has been
       projectId:
         type: string
       provider:
@@ -13129,6 +13199,99 @@ paths:
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
       summary: Get Project Import
+      tags:
+      - project
+  /projects/{projectId}/imports/{importId}/mapping:
+    get:
+      description: |-
+        for an import whose issues are read: the project's types, statuses, priorities and people to match
+        the other tool's names to, a suggested match for each, and the match chosen before. Never has
+        anyone's email.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the import ID
+        in: path
+        name: importId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ImportMappingOptions'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Project Import Mapping
+      tags:
+      - project
+    put:
+      description: |-
+        keeps which of the project's types, statuses, priorities and people each of the other tool's names
+        becomes, for an import whose issues are read. Every type and status the issues use needs one. It
+        answers with what importing would do.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the import ID
+        in: path
+        name: importId
+        required: true
+        type: string
+      - description: the mapping
+        in: body
+        name: mapping
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.ImportMapping'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ImportPreview'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Save Project Import Mapping
       tags:
       - project
   /projects/{projectId}/invites:

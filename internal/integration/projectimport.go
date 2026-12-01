@@ -33,6 +33,7 @@ type ImportStore interface {
 	ReleaseImport(ctx context.Context, importID string, wait time.Duration) error
 	FailImport(ctx context.Context, importID string, reason string) error
 	CancelImport(ctx context.Context, projectID string, importID string) error
+	SaveImportMapping(ctx context.Context, projectID string, importID string, mapping thunderdome.ImportMapping) error
 }
 
 // StartImport begins reading the issues of a project of another tool, to be imported into a project of Thunderdome.

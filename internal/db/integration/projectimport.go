@@ -14,13 +14,13 @@ import (
 )
 
 const importColumns = `id, project_id, user_id, COALESCE(connection_id::text, ''), provider, base_url, container_key, state,
-	reason, cursor, scanned, summary, attempts, created_at, updated_at`
+	reason, cursor, scanned, summary, mapping, attempts, created_at, updated_at`
 
 func scanImport(row scanner) (thunderdome.ProjectImport, error) {
 	var imp thunderdome.ProjectImport
-	var summary []byte
+	var summary, mapping []byte
 	err := row.Scan(&imp.ID, &imp.ProjectID, &imp.UserID, &imp.ConnectionID, &imp.Provider, &imp.BaseURL,
-		&imp.ContainerKey, &imp.State, &imp.Reason, &imp.Cursor, &imp.Scanned, &summary, &imp.Attempts,
+		&imp.ContainerKey, &imp.State, &imp.Reason, &imp.Cursor, &imp.Scanned, &summary, &mapping, &imp.Attempts,
 		&imp.CreatedAt, &imp.UpdatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return imp, thunderdome.ErrImportNotFound
@@ -31,6 +31,13 @@ func scanImport(row scanner) (thunderdome.ProjectImport, error) {
 		imp.Summary = &thunderdome.ImportSummary{}
 		if err := json.Unmarshal(summary, imp.Summary); err != nil {
 			return imp, fmt.Errorf("read import summary: %w", err)
+		}
+	}
+
+	if mapping != nil {
+		imp.Mapping = &thunderdome.ImportMapping{}
+		if err := json.Unmarshal(mapping, imp.Mapping); err != nil {
+			return imp, fmt.Errorf("read import mapping: %w", err)
 		}
 	}
 
@@ -239,4 +246,28 @@ func (s *Service) CancelImport(ctx context.Context, projectID string, importID s
 	}
 
 	return tx.Commit()
+}
+
+// SaveImportMapping keeps what was chosen for an import whose issues are read and which hasn't been started
+func (s *Service) SaveImportMapping(ctx context.Context, projectID string, importID string,
+	mapping thunderdome.ImportMapping,
+) error {
+	data, err := json.Marshal(mapping)
+	if err != nil {
+		return fmt.Errorf("save import mapping: %w", err)
+	}
+	result, err := s.DB.ExecContext(ctx,
+		`UPDATE thunderdome.project_import SET mapping = $3, updated_at = NOW()
+		WHERE project_id = $1 AND id = $2 AND state = 'ready'`, projectID, importID, data)
+	if err != nil {
+		return fmt.Errorf("save import mapping: %w", err)
+	}
+	if n, _ := result.RowsAffected(); n == 0 {
+		if _, err := s.GetImport(ctx, projectID, importID); err != nil {
+			return err
+		}
+		return thunderdome.ErrImportState
+	}
+
+	return nil
 }

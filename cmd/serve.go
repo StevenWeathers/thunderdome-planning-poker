@@ -204,6 +204,7 @@ func serve(embedUseOS bool) {
 		DB: d.DB, Logger: logger, HTMLSanitizerPolicy: richTextPolicy,
 		SubscriptionsEnabled: c.Config.SubscriptionsEnabled,
 	}
+	integrationSvc.ImportProjects = workItemDataSvc
 
 	cook := cookie.New(cookie.Config{
 		AppDomain:           c.Http.Domain,

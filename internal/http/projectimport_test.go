@@ -22,6 +22,7 @@ type importSvcStub struct {
 	err       error
 	started   []string
 	cancelled string
+	mapping   thunderdome.ImportMapping
 }
 
 func (s *importSvcStub) StartImport(_ context.Context, actor integration.Actor, projectID string, connectionID string,
@@ -39,6 +40,19 @@ func (s *importSvcStub) GetImport(context.Context, string, string) (thunderdome.
 func (s *importSvcStub) CancelImport(_ context.Context, _ string, importID string) error {
 	s.cancelled = importID
 	return s.err
+}
+
+func (s *importSvcStub) ImportMappingOptions(context.Context, string, string) (thunderdome.ImportMappingOptions, error) {
+	return thunderdome.ImportMappingOptions{
+		Suggested: thunderdome.ImportMapping{Types: map[string]string{"Task": "t1"}},
+		Users:     []*thunderdome.ItemAssignee{{ID: ownerUserID, Name: "Ada"}},
+	}, s.err
+}
+
+func (s *importSvcStub) SaveImportMapping(_ context.Context, _ string, _ string, mapping thunderdome.ImportMapping,
+) (thunderdome.ImportPreview, error) {
+	s.mapping = mapping
+	return thunderdome.ImportPreview{Create: 4}, s.err
 }
 
 func importRequest(method string, body string) *http.Request {
@@ -136,4 +150,45 @@ func TestProjectImportGetAndCancel(t *testing.T) {
 	res = httptest.NewRecorder()
 	s.handleProjectImportGet()(res, req)
 	assert.Equal(t, http.StatusBadRequest, res.Code)
+}
+
+func TestProjectImportMapping(t *testing.T) {
+	validate = validator.New()
+	stub := &importSvcStub{}
+	s := &Service{IntegrationSvc: stub, Logger: otelzap.New(zap.NewNop())}
+
+	res := httptest.NewRecorder()
+	s.handleProjectImportMappingGet()(res, importRequest(http.MethodGet, ""))
+	require.Equal(t, http.StatusOK, res.Code)
+	assert.Contains(t, res.Body.String(), `"suggested"`)
+	// people are offered by name, never by email
+	assert.NotContains(t, res.Body.String(), "email")
+
+	body := `{"types":{"Task":"t1"},"statuses":{"Open":"s1"},"priorities":{"High":""},"people":{"a":"` + ownerUserID + `"}}`
+	res = httptest.NewRecorder()
+	s.handleProjectImportMappingSave()(res, importRequest(http.MethodPut, body))
+	require.Equal(t, http.StatusOK, res.Code)
+	assert.Contains(t, res.Body.String(), `"create":4`)
+	assert.Equal(t, map[string]string{"Task": "t1"}, stub.mapping.Types)
+	assert.Equal(t, map[string]string{"a": ownerUserID}, stub.mapping.People)
+
+	for name, tt := range map[string]struct {
+		body string
+		err  error
+		want int
+	}{
+		"not JSON":              {body: "nope", want: http.StatusBadRequest},
+		"a mapping that is bad": {body: body, err: thunderdome.ErrImportMappingInvalid, want: http.StatusBadRequest},
+		"not ready":             {body: body, err: thunderdome.ErrImportState, want: http.StatusConflict},
+		"no such import":        {body: body, err: thunderdome.ErrImportNotFound, want: http.StatusNotFound},
+	} {
+		t.Run(name, func(t *testing.T) {
+			stub.err = tt.err
+			res := httptest.NewRecorder()
+
+			s.handleProjectImportMappingSave()(res, importRequest(http.MethodPut, tt.body))
+
+			assert.Equal(t, tt.want, res.Code)
+		})
+	}
 }

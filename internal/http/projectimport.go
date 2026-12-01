@@ -117,3 +117,71 @@ func (s *Service) handleProjectImportCancel() http.HandlerFunc {
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }
+
+// handleProjectImportMappingGet returns what an import's mapping can be chosen from
+//
+//	@Summary		Get Project Import Mapping
+//	@Description	for an import whose issues are read: the project's types, statuses, priorities and people to match
+//	@Description	the other tool's names to, a suggested match for each, and the match chosen before. Never has
+//	@Description	anyone's email.
+//	@Tags			project
+//	@Produce		json
+//	@Param			projectId	path	string	true	"the project ID"
+//	@Param			importId	path	string	true	"the import ID"
+//	@Success		200			object	standardJsonResponse{data=thunderdome.ImportMappingOptions}
+//	@Failure		400			object	standardJsonResponse{}
+//	@Failure		404			object	standardJsonResponse{}
+//	@Failure		409			object	standardJsonResponse{}
+//	@Router			/projects/{projectId}/imports/{importId}/mapping [get]
+func (s *Service) handleProjectImportMappingGet() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !s.validIDs(w, r, "projectId", "importId") {
+			return
+		}
+
+		options, err := s.IntegrationSvc.ImportMappingOptions(r.Context(), r.PathValue("projectId"), r.PathValue("importId"))
+		if err != nil {
+			s.connectionFailure(w, r, "handleProjectImportMappingGet", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, options, nil)
+	}
+}
+
+// handleProjectImportMappingSave keeps the mapping chosen for an import
+//
+//	@Summary		Save Project Import Mapping
+//	@Description	keeps which of the project's types, statuses, priorities and people each of the other tool's names
+//	@Description	becomes, for an import whose issues are read. Every type and status the issues use needs one. It
+//	@Description	answers with what importing would do.
+//	@Tags			project
+//	@Produce		json
+//	@Param			projectId	path	string						true	"the project ID"
+//	@Param			importId	path	string						true	"the import ID"
+//	@Param			mapping		body	thunderdome.ImportMapping	true	"the mapping"
+//	@Success		200			object	standardJsonResponse{data=thunderdome.ImportPreview}
+//	@Failure		400			object	standardJsonResponse{}
+//	@Failure		404			object	standardJsonResponse{}
+//	@Failure		409			object	standardJsonResponse{}
+//	@Router			/projects/{projectId}/imports/{importId}/mapping [put]
+func (s *Service) handleProjectImportMappingSave() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !s.validIDs(w, r, "projectId", "importId") {
+			return
+		}
+		var mapping thunderdome.ImportMapping
+		if err := json.NewDecoder(r.Body).Decode(&mapping); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrImportMappingInvalid.Error()))
+			return
+		}
+
+		preview, err := s.IntegrationSvc.SaveImportMapping(r.Context(), r.PathValue("projectId"), r.PathValue("importId"), mapping)
+		if err != nil {
+			s.connectionFailure(w, r, "handleProjectImportMappingSave", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, preview, nil)
+	}
+}

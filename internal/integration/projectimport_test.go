@@ -25,6 +25,12 @@ type importStore struct {
 	failed   string
 	summary  *thunderdome.ImportSummary
 	claimed  bool
+	saved    *thunderdome.ImportMapping
+}
+
+func (s *importStore) SaveImportMapping(_ context.Context, _ string, _ string, mapping thunderdome.ImportMapping) error {
+	s.saved = &mapping
+	return nil
 }
 
 func (s *importStore) CreateImport(_ context.Context, imp thunderdome.ProjectImport) (thunderdome.ProjectImport, error) {
