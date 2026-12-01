@@ -14,7 +14,7 @@
   import ChildrenOffer from '../../components/workitem/ChildrenOffer.svelte';
   import { itemPageSize, loadItems } from '../../components/workitem/loadItems';
   import { emptyLookups, loadProjectItemContext } from '../../components/workitem/projectItems';
-  import { apiErrorCode, itemCategories, itemCategoryName } from '../../components/workitem/itemLookups';
+  import { apiErrorCode, categoryCount, itemCategories, itemCategoryName } from '../../components/workitem/itemLookups';
   import { user } from '../../stores';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
   import { appRoutes } from '../../config';
@@ -256,7 +256,7 @@
         <section class="mb-4" aria-labelledby="release-{group.category}" data-testid="release-items-{group.category}">
           <h2 id="release-{group.category}" class="mb-2 font-rajdhani text-xl font-semibold uppercase dark:text-white">
             {itemCategoryName(group.category, $LL)}
-            <span class="text-gray-500 dark:text-gray-400">{group.items.length}</span>
+            <span class="text-gray-500 dark:text-gray-400">{categoryCount(release.progress, group.category)}</span>
           </h2>
           <div class="rounded-lg bg-white shadow dark:bg-gray-800">
             <ItemList items={group.items} {lookups} {projectId} showRelease={false}>

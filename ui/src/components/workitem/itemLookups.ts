@@ -1,5 +1,5 @@
 import type { TranslationFunctions } from '../../i18n/i18n-types';
-import type { ItemCategory, ItemLookup, ItemLookupKind } from '../../types/workitem';
+import type { ItemCategory, ItemLookup, ItemLookupKind, ItemProgress } from '../../types/workitem';
 
 export const ITEM_LOOKUP_NAME_MAX_LENGTH = 50;
 
@@ -109,4 +109,9 @@ export async function apiErrorCode(error: any): Promise<string> {
   const body = await error?.[1]?.json?.().catch(() => null);
 
   return body?.error ?? '';
+}
+
+/** how many of the items counted are in the category, whether or not they have been loaded */
+export function categoryCount(progress: ItemProgress, category: (typeof itemCategories)[number]): number {
+  return { todo: progress.toDo, in_progress: progress.inProgress, done: progress.done }[category];
 }

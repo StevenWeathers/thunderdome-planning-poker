@@ -10,7 +10,7 @@
   import HollowButton from '../../components/global/HollowButton.svelte';
   import { itemPageSize, loadItems } from '../../components/workitem/loadItems';
   import { emptyLookups, loadProjectItemContext } from '../../components/workitem/projectItems';
-  import { itemCategories, itemCategoryName } from '../../components/workitem/itemLookups';
+  import { categoryCount, itemCategories, itemCategoryName } from '../../components/workitem/itemLookups';
   import { user } from '../../stores';
   import { validateUserIsRegistered } from '../../validationUtils';
   import { appRoutes } from '../../config';
@@ -171,7 +171,7 @@
           <section class="mb-4" aria-labelledby="sprint-{group.category}" data-testid="sprint-items-{group.category}">
             <h2 id="sprint-{group.category}" class="mb-2 font-rajdhani text-xl font-semibold uppercase dark:text-white">
               {itemCategoryName(group.category, $LL)}
-              <span class="text-gray-500 dark:text-gray-400">{group.items.length}</span>
+              <span class="text-gray-500 dark:text-gray-400">{categoryCount(sprint.progress, group.category)}</span>
             </h2>
             <div class="rounded-lg bg-white shadow dark:bg-gray-800">
               <ItemList items={group.items} {lookups} {projectId} />

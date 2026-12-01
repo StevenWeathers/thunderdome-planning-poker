@@ -114,10 +114,13 @@ describe('ProjectRelease', () => {
 
   it('loads the items past the first page on request', async () => {
     const { xfetch } = setup({
+      current: release('r1', 'Version 1', { progress: { ...progress, toDo: 1000 } }),
       overrides: { ...long, [`${firstPage}&offset=1000`]: { data: [item('4', 'done')], meta: { count: 1001 } } },
     });
 
     await expect.element(page.getByText('Showing the first 1 items.')).toBeVisible();
+    // the count is of the whole release, not only what is loaded
+    await expect.element(page.getByTestId('release-items-todo').getByRole('heading')).toHaveTextContent('1000');
     await userEvent.click(page.getByTestId('load-more'));
 
     await expect.element(page.getByTestId('release-items-done').getByRole('link', { name: /APP-4/ })).toBeVisible();
