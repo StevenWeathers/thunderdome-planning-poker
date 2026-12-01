@@ -238,6 +238,30 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("DELETE "+prefix+"/api/users/{userId}/connections/{connectionId}", connections(a.entityUserOnly(a.handleDeleteUserConnection())))
 	router.Handle("POST "+prefix+"/api/users/{userId}/connections/{connectionId}/search", connections(a.entityUserOnly(a.handleSearchConnectionIssues())))
 	router.Handle("PUT "+prefix+"/api/users/{userId}/connections/{connectionId}/access", connections(a.entityUserOnly(a.handleSetUserConnectionAccess())))
+	router.Handle("GET "+prefix+"/api/users/{userId}/connections/{connectionId}/containers", connections(a.entityUserOnly(a.handleGetConnectionContainers())))
+	router.Handle("GET "+prefix+"/api/users/{userId}/connections/{connectionId}/containers/{containerKey}/issue-types", connections(a.entityUserOnly(a.handleGetConnectionIssueTypes())))
+
+	// issues made from the records of sessions: seeing them is for those who can see the session, making them for
+	// those who can change it
+	issueRoutes := func(base string, record string, enabled bool, userOnly func(http.HandlerFunc) http.HandlerFunc,
+		session issueSession,
+	) {
+		if !enabled {
+			return
+		}
+		router.Handle("GET "+base+"/issue-links", a.userOnly(userOnly(a.handleGetSessionIssueLinks(session))))
+		router.Handle("DELETE "+base+"/issue-links/{linkId}", connections(userOnly(a.handleDismissSessionIssueLink(session))))
+		router.Handle("POST "+base+record+"/issues", connections(userOnly(a.handleCreateSessionIssue(session))))
+	}
+	issueRoutes(prefix+"/api/retros/{retroId}", "/actions/{actionId}", a.Config.FeatureRetro, a.retroUserOnly, issueSession{
+		kind: thunderdome.IssueTargetRetroAction, sessionID: "retroId", recordID: "actionId", notifier: retroSvc,
+		routeTitle: "retro",
+	})
+	issueRoutes(prefix+"/api/storyboards/{storyboardId}", "/stories/{storyId}", a.Config.FeatureStoryboard, a.storyboardUserOnly, issueSession{
+		kind: thunderdome.IssueTargetStoryboardStory, sessionID: "storyboardId", recordID: "storyId", notifier: storyboardSvc,
+		routeTitle: "storyboard",
+	})
+
 	if a.Config.FeaturePoker {
 		router.Handle("POST "+prefix+"/api/battles/{battleId}/imports", connections(a.handlePokerImport(pokerSvc)))
 		sync := prefix + "/api/battles/{battleId}/estimate-sync"

@@ -5,6 +5,7 @@
   import HollowButton from '../global/HollowButton.svelte';
   import Checkbox from '../forms/Checkbox.svelte';
   import GrowingTextArea from '../global/GrowingTextArea.svelte';
+  import IssueLinks from '../integration/IssueLinks.svelte';
   import { onMount } from 'svelte';
 
   import type { RetroAction } from '../../types/retro';
@@ -95,4 +96,13 @@
       </div>
     </div>
   </form>
+
+  <!-- shown only within a retro, and outside the form so that nothing here saves the action item -->
+  <div class="mt-4">
+    <IssueLinks
+      records="actions"
+      recordId={resolvedAction.id}
+      draft={() => ({ title: editAction.content.split('\n')[0], description: editAction.content })}
+    />
+  </div>
 </Modal>

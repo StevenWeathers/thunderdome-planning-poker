@@ -1,6 +1,6 @@
 <script lang="ts">
   import Sockette from '../../lib/sockette';
-  import { onDestroy, onMount } from 'svelte';
+  import { untrack, onDestroy, onMount } from 'svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
   import { Check, ChevronRight, Crown, ExternalLink, LogOut, Pencil, Settings, Trash, Users } from '@lucide/svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
@@ -23,6 +23,7 @@
   import Watchers from '../../components/global/Watchers.svelte';
   import type { Watcher } from '../../types/user';
   import { provideViewOnly } from '../../components/global/viewOnly';
+  import { provideIssueLinks } from '../../components/integration/issueLinks';
   import UserCard from '../../components/retro/UserCard.svelte';
   import InviteUser from '../../components/retro/InviteUser.svelte';
   import UserAvatar from '../../components/user/UserAvatar.svelte';
@@ -95,6 +96,12 @@
   let viewOnly = $state(false);
   let watchers: Watcher[] = $state([]);
   provideViewOnly(() => viewOnly);
+  // xfetch and the others are the same for the life of the page
+  const issueLinks = provideIssueLinks(
+    () => `/api/retros/${retroId}`,
+    untrack(() => xfetch),
+    untrack(() => notifications),
+  );
   let showDeleteRetro = $state(false);
   let showExport = $state(false);
   let groupedItems = $state([]);
@@ -169,6 +176,9 @@
     const parsedEvent = JSON.parse(evt.data);
 
     switch (parsedEvent.type) {
+      case 'issue_links_changed':
+        issueLinks.refresh();
+        break;
       case 'join_code_required':
         JoinPassRequired = true;
         break;

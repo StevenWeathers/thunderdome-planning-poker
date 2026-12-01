@@ -20,6 +20,8 @@
   import SelectInput from '../forms/SelectInput.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import { useViewOnly } from '../global/viewOnly';
+  import IssueLinks from '../integration/IssueLinks.svelte';
+  import { htmlToText } from '../integration/htmlToText';
 
   interface Props {
     toggleStoryForm?: any;
@@ -316,6 +318,12 @@
           </div>
           {/if}
           </fieldset>
+
+          <IssueLinks
+            records="stories"
+            recordId={story.id}
+            draft={() => ({ title: story.name ?? '', description: htmlToText(story.content ?? '') })}
+          />
         </aside>
 
         <div

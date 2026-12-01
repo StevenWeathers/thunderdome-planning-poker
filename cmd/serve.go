@@ -191,6 +191,7 @@ func serve(embedUseOS bool) {
 		HTTPClient:           httpx.New(httpx.Options{BlockPrivateAddresses: c.Config.IntegrationsBlockPrivateAddresses}),
 		Logger:               logger,
 		Estimates:            connectionDataSvc,
+		Links:                connectionDataSvc,
 		Wake:                 make(chan struct{}, 1),
 	}
 	// sends what games and others queue for other tools, for as long as the app runs

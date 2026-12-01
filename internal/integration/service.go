@@ -21,6 +21,7 @@ const (
 	UsedForPokerImport = "poker_import"
 	UsedForSearch      = "search"
 	UsedForEstimate    = "estimate"
+	UsedForIssue       = "create_issue"
 )
 
 // Store keeps connections and their secrets
@@ -73,6 +74,7 @@ type Service struct {
 	HTTPClient           *http.Client
 	Logger               *otelzap.Logger
 	Estimates            EstimateStore
+	Links                LinkStore
 	// Wake tells RunJobs there is new work, and may be nil
 	Wake chan struct{}
 }

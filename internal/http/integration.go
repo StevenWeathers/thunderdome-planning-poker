@@ -32,6 +32,11 @@ type IntegrationSvc interface {
 	QueueEstimate(ctx context.Context, pokerID string, userID string, storyID string) error
 	EstimateFields(ctx context.Context, actor integration.Actor, pokerID string, storyID string) ([]thunderdome.EstimateField, string, error)
 	SetEstimateField(ctx context.Context, actor integration.Actor, pokerID string, storyID string, fieldID string) error
+	Containers(ctx context.Context, actor integration.Actor, connectionID string, query string) ([]thunderdome.Container, error)
+	IssueTypes(ctx context.Context, actor integration.Actor, connectionID string, containerKey string) ([]thunderdome.IssueType, error)
+	CreateIssue(ctx context.Context, actor integration.Actor, target thunderdome.IssueTarget, request integration.CreateIssueRequest) (thunderdome.IssueLink, error)
+	SessionLinks(ctx context.Context, kind string, sessionID string) ([]*thunderdome.IssueLink, error)
+	DismissLink(ctx context.Context, kind string, sessionID string, linkID string) error
 	// Used and Rejected record the outcome of a call made with a connection
 	Used(ctx context.Context, connectionID string, usedFor string)
 	Rejected(ctx context.Context, connectionID string)
@@ -65,7 +70,10 @@ func integrationActor(ctx context.Context) integration.Actor {
 
 // the errors a person can act on, by the status they are sent with. None is 401, which would sign the person out.
 var connectionErrors = map[int][]error{
-	http.StatusNotFound: {thunderdome.ErrConnectionNotFound},
+	http.StatusNotFound: {
+		thunderdome.ErrConnectionNotFound, thunderdome.ErrIssueTargetNotFound, thunderdome.ErrIssueLinkNotFound,
+	},
+	http.StatusConflict: {thunderdome.ErrIssueExists, thunderdome.ErrIssueCreationPending},
 	http.StatusForbidden: {
 		thunderdome.ErrConnectionOwnerOnly, thunderdome.ErrConnectionSubscriptionNeeded,
 	},
@@ -76,6 +84,7 @@ var connectionErrors = map[int][]error{
 		thunderdome.ErrConnectionFailed, thunderdome.ErrConnectionReconnectRequired,
 		thunderdome.ErrConnectionUnsupported, thunderdome.ErrIssueSelectionInvalid,
 		thunderdome.ErrConnectionReadOnly, thunderdome.ErrEstimateFieldInvalid, thunderdome.ErrEstimateStoryNotLinked,
+		thunderdome.ErrIssueInvalid, thunderdome.ErrIssueOutcomeUnknown,
 	},
 }
 
@@ -84,6 +93,12 @@ func (s *Service) connectionFailure(w http.ResponseWriter, r *http.Request, acti
 	var queryErr *thunderdome.IssueQueryError
 	if errors.As(err, &queryErr) {
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, queryErr.Error()))
+		return
+	}
+	// likewise why it turned down a change, such as a field it requires
+	var refused *thunderdome.WriteRefusedError
+	if errors.As(err, &refused) {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.IssueRefusedCode+": "+refused.Message))
 		return
 	}
 

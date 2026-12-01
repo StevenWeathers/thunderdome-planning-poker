@@ -9,8 +9,8 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/jira/apierror"
 )
 
-// call sends a request to a path of the Jira API, decoding the answer into out when there is one
-func (c *Client) call(ctx context.Context, method string, path string, body any, out any) error {
+// Call sends a request to a path of the Jira API, decoding the answer into out when there is one
+func (c *Client) Call(ctx context.Context, method string, path string, body any, out any) error {
 	req, err := c.instance.NewRequest(ctx, method, "rest/api/2/"+path, body)
 	if err != nil {
 		return err
@@ -35,10 +35,10 @@ func (c *Client) call(ctx context.Context, method string, path string, body any,
 
 // EditMeta reads which fields of an issue the person may set
 func (c *Client) EditMeta(ctx context.Context, issueID string, out any) error {
-	return c.call(ctx, http.MethodGet, "issue/"+url.PathEscape(issueID)+"/editmeta", nil, out)
+	return c.Call(ctx, http.MethodGet, "issue/"+url.PathEscape(issueID)+"/editmeta", nil, out)
 }
 
 // SetFields sets fields of an issue
 func (c *Client) SetFields(ctx context.Context, issueID string, fields map[string]any) error {
-	return c.call(ctx, http.MethodPut, "issue/"+url.PathEscape(issueID), map[string]any{"fields": fields}, nil)
+	return c.Call(ctx, http.MethodPut, "issue/"+url.PathEscape(issueID), map[string]any{"fields": fields}, nil)
 }

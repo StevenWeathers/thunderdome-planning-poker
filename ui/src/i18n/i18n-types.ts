@@ -6423,6 +6423,89 @@ type RootTranslation = {
 	 * S​t​o​r​i​e​s​ ​a​p​p​e​a​r​ ​h​e​r​e​ ​o​n​c​e​ ​t​h​e​y​ ​a​r​e​ ​p​o​i​n​t​e​d​.
 	 */
 	estimateSyncNonePointed: string
+	/**
+	 * J​i​r​a​ ​i​s​s​u​e​s
+	 */
+	issueLinksTitle: string
+	/**
+	 * C​r​e​a​t​e​ ​J​i​r​a​ ​i​s​s​u​e
+	 */
+	issueNew: string
+	/**
+	 * C​r​e​a​t​e​ ​i​s​s​u​e
+	 */
+	issueCreate: string
+	/**
+	 * {​k​e​y​}​ ​c​r​e​a​t​e​d
+	 * @param {string} key
+	 */
+	issueCreated: RequiredParams<'key'>
+	/**
+	 * C​r​e​a​t​i​n​g​:​ ​{​t​i​t​l​e​}
+	 * @param {string} title
+	 */
+	issuePending: RequiredParams<'title'>
+	/**
+	 * M​a​y​ ​h​a​v​e​ ​b​e​e​n​ ​c​r​e​a​t​e​d​ ​i​n​ ​J​i​r​a​:​ ​{​t​i​t​l​e​}
+	 * @param {string} title
+	 */
+	issueUnknown: RequiredParams<'title'>
+	/**
+	 * C​h​e​c​k​e​d​,​ ​d​i​s​m​i​s​s
+	 */
+	issueDismiss: string
+	/**
+	 * A​d​d​ ​a​ ​J​i​r​a​ ​c​o​n​n​e​c​t​i​o​n​ ​t​h​a​t​ ​a​l​l​o​w​s​ ​u​p​d​a​t​e​s​.
+	 */
+	issueNoConnection: string
+	/**
+	 * S​e​a​r​c​h​ ​p​r​o​j​e​c​t​s
+	 */
+	issueProjectSearch: string
+	/**
+	 * P​r​o​j​e​c​t
+	 */
+	issueProject: string
+	/**
+	 * I​s​s​u​e​ ​t​y​p​e
+	 */
+	issueType: string
+	/**
+	 * I​s​s​u​e​ ​t​i​t​l​e
+	 */
+	issueTitle: string
+	/**
+	 * I​s​s​u​e​ ​d​e​s​c​r​i​p​t​i​o​n
+	 */
+	issueDescription: string
+	/**
+	 * O​n​l​y​ ​t​h​i​s​ ​t​i​t​l​e​ ​a​n​d​ ​d​e​s​c​r​i​p​t​i​o​n​ ​a​r​e​ ​s​e​n​t​ ​t​o​ ​J​i​r​a​.
+	 */
+	issueSendNotice: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​a​l​r​e​a​d​y​ ​a​n​ ​i​s​s​u​e​.​ ​C​r​e​a​t​e​ ​a​n​o​t​h​e​r
+	 */
+	issueAllowAnother: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​a​l​r​e​a​d​y​ ​a​n​ ​i​s​s​u​e
+	 */
+	issueErrorExists: string
+	/**
+	 * A​n​ ​i​s​s​u​e​ ​i​s​ ​a​l​r​e​a​d​y​ ​b​e​i​n​g​ ​c​r​e​a​t​e​d
+	 */
+	issueErrorPending: string
+	/**
+	 * J​i​r​a​ ​m​a​y​ ​h​a​v​e​ ​c​r​e​a​t​e​d​ ​t​h​e​ ​i​s​s​u​e​,​ ​c​h​e​c​k​ ​t​h​e​r​e​ ​b​e​f​o​r​e​ ​t​r​y​i​n​g​ ​a​g​a​i​n
+	 */
+	issueErrorUnknown: string
+	/**
+	 * C​h​e​c​k​ ​t​h​e​ ​t​i​t​l​e​,​ ​p​r​o​j​e​c​t​ ​a​n​d​ ​i​s​s​u​e​ ​t​y​p​e
+	 */
+	issueErrorInvalid: string
+	/**
+	 * T​h​i​s​ ​i​t​e​m​ ​n​o​ ​l​o​n​g​e​r​ ​e​x​i​s​t​s
+	 */
+	issueErrorGone: string
 }
 
 export type TranslationFunctions = {
@@ -12684,6 +12767,86 @@ export type TranslationFunctions = {
 	 * Stories appear here once they are pointed.
 	 */
 	estimateSyncNonePointed: () => LocalizedString
+	/**
+	 * Jira issues
+	 */
+	issueLinksTitle: () => LocalizedString
+	/**
+	 * Create Jira issue
+	 */
+	issueNew: () => LocalizedString
+	/**
+	 * Create issue
+	 */
+	issueCreate: () => LocalizedString
+	/**
+	 * {key} created
+	 */
+	issueCreated: (arg: { key: string }) => LocalizedString
+	/**
+	 * Creating: {title}
+	 */
+	issuePending: (arg: { title: string }) => LocalizedString
+	/**
+	 * May have been created in Jira: {title}
+	 */
+	issueUnknown: (arg: { title: string }) => LocalizedString
+	/**
+	 * Checked, dismiss
+	 */
+	issueDismiss: () => LocalizedString
+	/**
+	 * Add a Jira connection that allows updates.
+	 */
+	issueNoConnection: () => LocalizedString
+	/**
+	 * Search projects
+	 */
+	issueProjectSearch: () => LocalizedString
+	/**
+	 * Project
+	 */
+	issueProject: () => LocalizedString
+	/**
+	 * Issue type
+	 */
+	issueType: () => LocalizedString
+	/**
+	 * Issue title
+	 */
+	issueTitle: () => LocalizedString
+	/**
+	 * Issue description
+	 */
+	issueDescription: () => LocalizedString
+	/**
+	 * Only this title and description are sent to Jira.
+	 */
+	issueSendNotice: () => LocalizedString
+	/**
+	 * There is already an issue. Create another
+	 */
+	issueAllowAnother: () => LocalizedString
+	/**
+	 * There is already an issue
+	 */
+	issueErrorExists: () => LocalizedString
+	/**
+	 * An issue is already being created
+	 */
+	issueErrorPending: () => LocalizedString
+	/**
+	 * Jira may have created the issue, check there before trying again
+	 */
+	issueErrorUnknown: () => LocalizedString
+	/**
+	 * Check the title, project and issue type
+	 */
+	issueErrorInvalid: () => LocalizedString
+	/**
+	 * This item no longer exists
+	 */
+	issueErrorGone: () => LocalizedString
 }
 
 export type Formatters = {}
