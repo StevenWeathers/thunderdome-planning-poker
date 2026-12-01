@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
-  import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
@@ -15,7 +14,7 @@
   import { itemsToEstimate } from '../../components/workitem/gameItems';
   import { childrenToMove } from '../../components/workitem/childrenToMove';
   import { formatReleaseDate } from '../../components/release/releases';
-  import { emptyLookups, loadProjectItemContext, needsSubscription } from '../../components/workitem/projectItems';
+  import { emptyLookups, loadProjectItemContext } from '../../components/workitem/projectItems';
   import { apiErrorCode } from '../../components/workitem/itemLookups';
   import { user } from '../../stores';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
@@ -51,7 +50,6 @@
   // the items of each open sprint by its ID, and of the backlog under an empty one
   let lists = $state<Record<string, List>>({});
   let ready = $state(false);
-  let subscriptionRequired = $state(false);
   let showCreate = $state(false);
   let editing = $state<Sprint | null>(null);
   let starting = $state<Sprint | null>(null);
@@ -229,11 +227,7 @@
         ({ projectName, meta, lookups } = context);
         refresh();
       })
-      .catch(async error => {
-        if (await needsSubscription(error)) {
-          subscriptionRequired = true;
-          return;
-        }
+      .catch(function () {
         notifications.danger($LL.sprintError());
       });
   });
@@ -257,9 +251,7 @@
       {/if}
     </div>
 
-    {#if subscriptionRequired}
-      <FeatureSubscribeBanner salesPitch={$LL.projectSubscriptionRequired()} />
-    {:else if ready}
+    {#if ready}
       {#each open as sprint (sprint.id)}
         <section
           class="mb-6 rounded-lg bg-white p-4 shadow dark:bg-gray-800"

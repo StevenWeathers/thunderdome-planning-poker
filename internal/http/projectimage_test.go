@@ -20,12 +20,24 @@ import (
 
 type imageStub struct {
 	WorkItemDataSvc
-	err   error
-	saved thunderdome.ProjectImage
+	err      error
+	saved    thunderdome.ProjectImage
+	maxTotal int64
 }
 
-func (s *imageStub) CreateImage(_ context.Context, _ string, _ string, image thunderdome.ProjectImage) (string, error) {
-	s.saved = image
+type imageSubscriptionStub struct {
+	SubscriptionDataSvc
+	subscribed bool
+}
+
+func (s imageSubscriptionStub) ProjectIsSubscribed(context.Context, string) (bool, error) {
+	return s.subscribed, nil
+}
+
+func (s *imageStub) CreateImage(_ context.Context, _ string, _ string, image thunderdome.ProjectImage,
+	maxTotal int64,
+) (string, error) {
+	s.saved, s.maxTotal = image, maxTotal
 	return scopeItemID, s.err
 }
 
@@ -45,17 +57,22 @@ func imageHandler(member bool, stub *imageStub) http.Handler {
 }
 
 func imageHandlerWith(member bool, stub *imageStub, uploads bool) http.Handler {
+	return imageRouter(member, stub, &Config{FeatureProject: true, FeatureProjectImageUploads: uploads}, nil)
+}
+
+func imageRouter(member bool, stub *imageStub, config *Config, subscriptions SubscriptionDataSvc) http.Handler {
 	return New(Service{
-		Config:            &Config{FeatureProject: true, FeatureProjectImageUploads: uploads},
-		Logger:            otelzap.New(zap.NewNop()),
-		Cookie:            routeCookieStub{},
-		AuthDataSvc:       routeAuthStub{},
-		AlertDataSvc:      routeAlertStub{},
-		PokerDataSvc:      routePokerStub{},
-		RetroDataSvc:      routeRetroStub{},
-		StoryboardDataSvc: routeStoryboardStub{},
-		ProjectDataSvc:    routeProjectStub{member: member},
-		WorkItemDataSvc:   stub,
+		Config:              config,
+		SubscriptionDataSvc: subscriptions,
+		Logger:              otelzap.New(zap.NewNop()),
+		Cookie:              routeCookieStub{},
+		AuthDataSvc:         routeAuthStub{},
+		AlertDataSvc:        routeAlertStub{},
+		PokerDataSvc:        routePokerStub{},
+		RetroDataSvc:        routeRetroStub{},
+		StoryboardDataSvc:   routeStoryboardStub{},
+		ProjectDataSvc:      routeProjectStub{member: member},
+		WorkItemDataSvc:     stub,
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 
@@ -105,6 +122,37 @@ func TestProjectImageUpload(t *testing.T) {
 				assert.Equal(t, "image/png", stub.saved.ContentType)
 				assert.Len(t, stub.saved.Data, len(tt.body))
 			}
+		})
+	}
+}
+
+func TestProjectImageLimit(t *testing.T) {
+	tests := []struct {
+		name          string
+		subscriptions bool
+		subscribed    bool
+		want          int64
+	}{
+		{"without subscriptions", false, false, thunderdome.ProjectImagesMaxTotalBytes},
+		{"a free project", true, false, thunderdome.ProjectImagesMaxFreeBytes},
+		{"a subscribed project", true, true, thunderdome.ProjectImagesMaxTotalBytes},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &imageStub{}
+			handler := imageRouter(true, stub, &Config{
+				FeatureProject: true, FeatureProjectImageUploads: true, SubscriptionsEnabled: tt.subscriptions,
+			}, imageSubscriptionStub{subscribed: tt.subscribed})
+			req := httptest.NewRequest(http.MethodPost, "/api/projects/"+scopeProjectID+"/images",
+				bytes.NewReader(pngHeader))
+			req.Header.Set("Content-Type", "image/png")
+			rec := httptest.NewRecorder()
+
+			handler.ServeHTTP(rec, req)
+
+			assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			assert.Equal(t, tt.want, stub.maxTotal)
 		})
 	}
 }

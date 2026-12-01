@@ -56,7 +56,7 @@ func TestWorkItemPokerStories(t *testing.T) {
 			ids = append(ids, item.ID)
 		}
 
-		return items.AddItemsToGame(ctx, gameID, userID, ids, false, link)
+		return items.AddItemsToGame(ctx, gameID, userID, ids, link)
 	}
 	points := func(item *thunderdome.Item) string {
 		found, err := items.GetItem(ctx, f.teamProject, item.ID)
@@ -103,12 +103,10 @@ func TestWorkItemPokerStories(t *testing.T) {
 		assert.ErrorIs(t, add(gameID, outsider, bug), thunderdome.ErrGameItemInvalid)
 		assert.ErrorIs(t, add(gameID, member, bug, archived), thunderdome.ErrGameItemInvalid)
 		assert.ErrorIs(t, add(gameID, member), thunderdome.ErrGameItemInvalid)
-		assert.ErrorIs(t, items.AddItemsToGame(ctx, gameID, member, []string{bug.ID}, true, link),
-			thunderdome.ErrGameItemInvalid, "without a subscription")
 		assert.Empty(t, games.GetStories(gameID, ""))
 
-		assert.NoError(t, items.CheckGameItems(ctx, f.teamProject, member, []string{bug.ID}, false))
-		assert.ErrorIs(t, items.CheckGameItems(ctx, f.orgProject, member, []string{bug.ID}, false),
+		assert.NoError(t, items.CheckGameItems(ctx, f.teamProject, member, []string{bug.ID}))
+		assert.ErrorIs(t, items.CheckGameItems(ctx, f.orgProject, member, []string{bug.ID}),
 			thunderdome.ErrGameItemInvalid, "another project's item")
 		assert.NoError(t, add(gameID, admin, bug), "a global admin")
 	})
@@ -163,7 +161,7 @@ func TestWorkItemPokerStories(t *testing.T) {
 		kept := func() bool {
 			// storing an image tidies up the ones nothing shows
 			_, err := items.CreateImage(ctx, f.teamProject, member,
-				thunderdome.ProjectImage{ContentType: "image/png", Data: []byte{0}})
+				thunderdome.ProjectImage{ContentType: "image/png", Data: []byte{0}}, thunderdome.ProjectImagesMaxTotalBytes)
 			require.NoError(t, err)
 			var found bool
 			require.NoError(t, d.DB.QueryRow(

@@ -882,9 +882,9 @@ type RootTranslation = {
 	 */
 	projectTemplatesError: string
 	/**
-	 * A​n​ ​a​c​t​i​v​e​ ​s​u​b​s​c​r​i​p​t​i​o​n​ ​i​s​ ​r​e​q​u​i​r​e​d​ ​t​o​ ​a​c​c​e​s​s​ ​t​h​i​s​ ​p​r​o​j​e​c​t​.
+	 * I​n​v​i​t​i​n​g​ ​p​e​o​p​l​e​ ​f​r​o​m​ ​o​u​t​s​i​d​e​ ​t​h​e​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​o​r​ ​t​e​a​m​ ​n​e​e​d​s​ ​a​ ​T​e​a​m​ ​o​r​ ​O​r​g​a​n​i​z​a​t​i​o​n​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
 	 */
-	projectSubscriptionRequired: string
+	projectOutsideInviteSubscribe: string
 	/**
 	 * Y​o​u​ ​h​a​v​e​ ​s​u​c​c​e​s​s​f​u​l​l​y​ ​j​o​i​n​e​d​ ​t​h​e​ ​o​r​g​a​n​i​z​a​t​i​o​n
 	 */
@@ -937,10 +937,6 @@ type RootTranslation = {
 	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​p​r​o​j​e​c​t​s​.
 	 */
 	projectsGetError: string
-	/**
-	 * S​t​r​e​a​m​l​i​n​e​ ​y​o​u​r​ ​t​e​a​m​'​s​ ​w​o​r​k​f​l​o​w​ ​w​i​t​h​ ​o​r​g​a​n​i​z​e​d​ ​P​r​o​j​e​c​t​s​ ​t​h​a​t​ ​k​e​e​p​ ​e​v​e​r​y​t​h​i​n​g​ ​c​o​n​n​e​c​t​e​d​.
-	 */
-	projectSalesPitch: string
 	/**
 	 * V​i​e​w​ ​P​r​o​j​e​c​t
 	 */
@@ -6879,9 +6875,9 @@ export type TranslationFunctions = {
 	 */
 	projectTemplatesError: () => LocalizedString
 	/**
-	 * An active subscription is required to access this project.
+	 * Inviting people from outside the organization or team needs a Team or Organization subscription.
 	 */
-	projectSubscriptionRequired: () => LocalizedString
+	projectOutsideInviteSubscribe: () => LocalizedString
 	/**
 	 * You have successfully joined the organization
 	 */
@@ -6934,10 +6930,6 @@ export type TranslationFunctions = {
 	 * Couldn't load the projects.
 	 */
 	projectsGetError: () => LocalizedString
-	/**
-	 * Streamline your team's workflow with organized Projects that keep everything connected.
-	 */
-	projectSalesPitch: () => LocalizedString
 	/**
 	 * View Project
 	 */

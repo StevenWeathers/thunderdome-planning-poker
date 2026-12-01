@@ -249,4 +249,37 @@ describe('ColorLegendForm component', () => {
       .element(container.querySelector('input[name="legend-blue"]') as HTMLInputElement)
       .toHaveValue('Backlog');
   });
+
+  it('should keep the team templates when only the team is subscribed', async () => {
+    const refused = [
+      new Error('forbidden'),
+      new Response(JSON.stringify({ error: 'ORGANIZATION_SUBSCRIPTION_REQUIRED' }), { status: 403 }),
+    ];
+    const base = buildXfetch({
+      subscribed: true,
+      orgId: 'org-1',
+      templates: [
+        { id: 'team-template', name: 'Team Template', description: '', teamId: 'team-1', colorLegend: legend },
+      ],
+    });
+    const xfetch = vi.fn((endpoint: string) =>
+      endpoint === '/api/organizations/org-1/color-legend-templates' ? Promise.reject(refused) : base(endpoint),
+    );
+    notifications.danger.mockClear();
+
+    render(ColorLegendForm, {
+      handleLegendRevision: vi.fn(),
+      toggleEditLegend: vi.fn(),
+      colorLegend: legend,
+      isFacilitator: true,
+      xfetch,
+      teamId: 'team-1',
+      notifications,
+    });
+    await userEvent.click(page.getByRole('button', { name: 'Copy From Template' }));
+    await userEvent.click(page.getByRole('button', { name: 'Select a color legend template...' }));
+
+    await expect.element(page.getByRole('button', { name: /Team: Team Template/i })).toBeVisible();
+    expect(notifications.danger).not.toHaveBeenCalled();
+  });
 });

@@ -28,7 +28,8 @@ func TestProjectImages(t *testing.T) {
 
 	upload := func(projectID string) string {
 		id, err := items.CreateImage(ctx, projectID, author,
-			thunderdome.ProjectImage{ContentType: "image/png", Data: []byte("pixels")})
+			thunderdome.ProjectImage{ContentType: "image/png", Data: []byte("pixels")},
+			thunderdome.ProjectImagesMaxTotalBytes)
 		require.NoError(t, err)
 
 		return id
@@ -92,9 +93,11 @@ func TestProjectImages(t *testing.T) {
 	t.Run("a project's images have a total size", func(t *testing.T) {
 		exec(`INSERT INTO thunderdome.project_image (project_id, content_type, size, data)
 			VALUES ($1, 'image/png', $2, '')`, f.soloProject, thunderdome.ProjectImagesMaxTotalBytes-3)
-		_, err := items.CreateImage(ctx, f.soloProject, author,
-			thunderdome.ProjectImage{ContentType: "image/png", Data: []byte("1234")})
+		image := thunderdome.ProjectImage{ContentType: "image/png", Data: []byte("1234")}
+		_, err := items.CreateImage(ctx, f.soloProject, author, image, thunderdome.ProjectImagesMaxTotalBytes)
 		assert.ErrorIs(t, err, thunderdome.ErrImageQuotaReached)
+		_, err = items.CreateImage(ctx, f.soloProject, author, image, thunderdome.ProjectImagesMaxTotalBytes+1)
+		assert.NoError(t, err, "the limit is the caller's")
 	})
 
 	t.Run("images go with their project", func(t *testing.T) {

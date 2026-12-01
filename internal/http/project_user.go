@@ -281,12 +281,14 @@ func (s *Service) handleGetProjectUserInvites() http.HandlerFunc {
 //
 //	@Summary		Invite Project User
 //	@Description	add a user by email. People of the project's organization, or its team when it has none, are added
-//	@Description	right away and anyone else is sent an invite.
+//	@Description	right away and anyone else is sent an invite, which needs the project to be subscribed where the
+//	@Description	instance requires subscriptions.
 //	@Tags			project
 //	@Produce		json
 //	@Param			projectId	path		string						true	"the project ID"
 //	@Param			user		body		teamInviteUserRequestBody	true	"the user to invite"
 //	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
 //	@Failure		500			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/invites [post]
@@ -324,6 +326,10 @@ func (s *Service) handleProjectInviteUser() http.HandlerFunc {
 			}
 			s.notifyAddedToProject(ctx, projectID, user.ID)
 			s.Success(w, r, http.StatusOK, nil, userAddMeta{Invited: false, Added: true})
+			return
+		}
+
+		if !s.confirmOutsideInvite(w, r, projectID) {
 			return
 		}
 
@@ -376,6 +382,27 @@ func (s *Service) handleResendProjectUserInvite() http.HandlerFunc {
 		fail := func(err error) {
 			s.projectFailure(w, r, "resend project invite", err, zap.String("project_id", projectID),
 				zap.String("invite_id", ids[1]))
+		}
+
+		// before renewing, so that a refused invite isn't left open
+		invites, err := s.ProjectDataSvc.ProjectGetUserInvites(ctx, projectID)
+		if err != nil {
+			fail(err)
+			return
+		}
+		for _, pending := range invites {
+			if pending.InviteID != ids[1] {
+				continue
+			}
+			user, userErr := s.UserDataSvc.GetUserByEmail(ctx, pending.Email)
+			if userErr != nil && !errors.Is(userErr, sql.ErrNoRows) {
+				fail(userErr)
+				return
+			}
+			outsider := userErr != nil || !s.userInProjectOwner(ctx, scope, user.ID)
+			if outsider && !s.confirmOutsideInvite(w, r, projectID) {
+				return
+			}
 		}
 
 		invite, err := s.ProjectDataSvc.ProjectRenewUserInvite(ctx, projectID, ids[1])

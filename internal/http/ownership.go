@@ -1,6 +1,7 @@
 package http
 
 import (
+	"context"
 	"net/http"
 
 	"go.uber.org/zap"
@@ -30,7 +31,7 @@ func ownedByRequestScope(r *http.Request, isPublic bool, organizationID string, 
 }
 
 // confirmProjectAccess rejects the request unless the session user may add content to every project,
-// matching projectUserOnly and subscribedProjectOnly. It writes the failure response.
+// matching projectUserOnly. It writes the failure response.
 func (s *Service) confirmProjectAccess(w http.ResponseWriter, r *http.Request, projectIDs []string) bool {
 	if len(projectIDs) == 0 {
 		return true
@@ -55,15 +56,6 @@ func (s *Service) confirmProjectAccess(w http.ResponseWriter, r *http.Request, p
 				zap.String("project_id", projectID), zap.String("session_user_id", sessionUserID))
 			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "PROJECT_MEMBERSHIP_REQUIRED"))
 			return false
-		}
-
-		if s.Config.SubscriptionsEnabled {
-			subscribed, err := s.SubscriptionDataSvc.ProjectIsSubscribed(ctx, projectID)
-			if err != nil || !subscribed {
-				s.Failure(w, r, http.StatusForbidden,
-					Errorf(EUNAUTHORIZED, "ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED"))
-				return false
-			}
 		}
 	}
 
@@ -175,4 +167,35 @@ func (s *Service) ownInvitesAccess() func(http.HandlerFunc) http.HandlerFunc {
 	}
 
 	return s.verifiedUserOnly
+}
+
+// projectIsPaid reports whether the project gets the paid features: its owner is subscribed, or the instance doesn't
+// use subscriptions
+func (s *Service) projectIsPaid(ctx context.Context, projectID string) (bool, error) {
+	if !s.Config.SubscriptionsEnabled {
+		return true, nil
+	}
+
+	return s.SubscriptionDataSvc.ProjectIsSubscribed(ctx, projectID)
+}
+
+// confirmOutsideInvite rejects inviting someone from outside a project's owner unless the project is subscribed, with
+// bypass for global admins. It writes the failure response.
+func (s *Service) confirmOutsideInvite(w http.ResponseWriter, r *http.Request, projectID string) bool {
+	ctx := r.Context()
+	if userType, _ := ctx.Value(contextKeyUserType).(string); userType == thunderdome.AdminUserType {
+		return true
+	}
+
+	paid, err := s.projectIsPaid(ctx, projectID)
+	if err != nil {
+		s.projectFailure(w, r, "check project subscription", err, zap.String("project_id", projectID))
+		return false
+	}
+	if !paid {
+		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED"))
+		return false
+	}
+
+	return true
 }

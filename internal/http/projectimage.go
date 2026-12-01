@@ -35,7 +35,8 @@ func isImageUpload(r *http.Request, prefix string) bool {
 //
 //	@Summary		Upload Project Image
 //	@Description	stores a PNG, JPEG, GIF or WebP image sent as the request body, of at most 5 MB, 20000 pixels a side
-//	@Description	and 128 MB once decoded. Images are stored as sent, resize them before uploading.
+//	@Description	and 128 MB once decoded. Images are stored as sent, resize them before uploading. A project holds
+//	@Description	200 MB of images, or 100 MB without a subscription where the instance requires one.
 //	@Tags			workItem
 //	@Accept			png,jpeg,gif
 //	@Produce		json
@@ -82,8 +83,18 @@ func (s *Service) handleProjectImageUpload() http.HandlerFunc {
 			return
 		}
 
+		paid, err := s.projectIsPaid(r.Context(), ids[0])
+		if err != nil {
+			s.workItemFailure(w, r, "upload image", err)
+			return
+		}
+		var maxTotal int64 = thunderdome.ProjectImagesMaxFreeBytes
+		if paid {
+			maxTotal = thunderdome.ProjectImagesMaxTotalBytes
+		}
+
 		userID, _ := r.Context().Value(contextKeyUserID).(string)
-		id, err := s.WorkItemDataSvc.CreateImage(r.Context(), ids[0], userID, image)
+		id, err := s.WorkItemDataSvc.CreateImage(r.Context(), ids[0], userID, image, maxTotal)
 		if err != nil {
 			s.workItemFailure(w, r, "upload image", err)
 			return

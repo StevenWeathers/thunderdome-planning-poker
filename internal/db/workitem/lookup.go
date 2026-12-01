@@ -20,6 +20,8 @@ type Service struct {
 	DB                  *sql.DB
 	Logger              *otelzap.Logger
 	HTMLSanitizerPolicy *bluemonday.Policy
+	// SubscriptionsEnabled limits projects without a subscription to what is free
+	SubscriptionsEnabled bool
 }
 
 type querier interface {

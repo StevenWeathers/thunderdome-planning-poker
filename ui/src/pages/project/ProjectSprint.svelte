@@ -1,14 +1,13 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
-  import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
   import ItemList from '../../components/workitem/ItemList.svelte';
   import ProgressBar from '../../components/workitem/ProgressBar.svelte';
   import SprintReport from '../../components/sprint/SprintReport.svelte';
   import SprintBurndown from '../../components/report/SprintBurndown.svelte';
   import UnitSwitch from '../../components/report/UnitSwitch.svelte';
   import { formatReleaseDate } from '../../components/release/releases';
-  import { emptyLookups, loadProjectItemContext, needsSubscription } from '../../components/workitem/projectItems';
+  import { emptyLookups, loadProjectItemContext } from '../../components/workitem/projectItems';
   import { itemCategories, itemCategoryName } from '../../components/workitem/itemLookups';
   import { user } from '../../stores';
   import { validateUserIsRegistered } from '../../validationUtils';
@@ -47,7 +46,6 @@
   let itemCount = $state(0);
   let missing = $state(false);
   let unit = $state<ReportUnit>('points');
-  let subscriptionRequired = $state(false);
 
   const categoryOf = (item: WorkItem) =>
     lookups.statuses.find(status => status.id === item.statusId)?.category || 'todo';
@@ -94,11 +92,7 @@
         ({ projectName, meta, lookups } = context);
         return load(context);
       })
-      .catch(async error => {
-        if (await needsSubscription(error)) {
-          subscriptionRequired = true;
-          return;
-        }
+      .catch(function () {
         notifications.danger($LL.sprintError());
       });
   });
@@ -120,9 +114,7 @@
       <a class={linkClass} href="{appRoutes.projects}/{projectId}/backlog">{$LL.backlog()}</a>
     </nav>
 
-    {#if subscriptionRequired}
-      <FeatureSubscribeBanner salesPitch={$LL.projectSubscriptionRequired()} />
-    {:else if missing}
+    {#if missing}
       <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$LL.sprintNotFound()}</p>
     {:else if sprint}
       <h1 class="mb-2 break-words text-3xl font-semibold font-rajdhani dark:text-white" data-testid="sprint-title">

@@ -686,35 +686,6 @@ func (s *Service) subscribedTeamOnly(h http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
-func (s *Service) subscribedProjectOnly(h http.HandlerFunc) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-
-		ctx := r.Context()
-		userType := ctx.Value(contextKeyUserType).(string)
-		projectID := r.PathValue("projectId")
-		idErr := validate.Var(projectID, "required,uuid")
-		if idErr != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
-			return
-		}
-
-		if !s.Config.SubscriptionsEnabled {
-			h(w, r)
-			return
-		}
-
-		if userType != thunderdome.AdminUserType {
-			subscribed, err := s.SubscriptionDataSvc.ProjectIsSubscribed(ctx, projectID)
-			if err != nil || !subscribed {
-				s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED"))
-				return
-			}
-		}
-
-		h(w, r.WithContext(ctx))
-	}
-}
-
 func (s *Service) projectUserOnly(h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 

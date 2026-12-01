@@ -41,14 +41,13 @@ func TestWorkAndSearchHandlers(t *testing.T) {
 	validate = validator.New()
 
 	tests := []struct {
-		name          string
-		handler       func(*Service) http.HandlerFunc
-		query         string
-		userType      string
-		pathUser      string
-		subscriptions bool
-		status        int
-		check         func(*testing.T, *searchStub)
+		name     string
+		handler  func(*Service) http.HandlerFunc
+		query    string
+		userType string
+		pathUser string
+		status   int
+		check    func(*testing.T, *searchStub)
 	}{
 		{name: "lists assigned work by default", handler: (*Service).handleGetUserWorkItems, status: http.StatusOK,
 			check: func(t *testing.T, s *searchStub) {
@@ -72,15 +71,9 @@ func TestWorkAndSearchHandlers(t *testing.T) {
 			status: http.StatusBadRequest},
 		{name: "too long", handler: (*Service).handleSearchUserWorkItems, query: "q=" + strings.Repeat("a", 201),
 			status: http.StatusBadRequest},
-		{name: "only subscribed projects where required", handler: (*Service).handleSearchUserWorkItems, query: "q=a",
-			subscriptions: true, status: http.StatusOK,
-			check: func(t *testing.T, s *searchStub) { assert.True(t, s.viewer.SubscribedOnly) }},
 		{name: "a global admin sees everything of their own", handler: (*Service).handleSearchUserWorkItems,
-			query: "q=a", userType: thunderdome.AdminUserType, subscriptions: true, status: http.StatusOK,
-			check: func(t *testing.T, s *searchStub) {
-				assert.True(t, s.viewer.IsAdmin)
-				assert.False(t, s.viewer.SubscribedOnly)
-			}},
+			query: "q=a", userType: thunderdome.AdminUserType, status: http.StatusOK,
+			check: func(t *testing.T, s *searchStub) { assert.True(t, s.viewer.IsAdmin) }},
 		{name: "an admin looking at another sees what they can", handler: (*Service).handleGetUserWorkItems,
 			userType: thunderdome.AdminUserType, pathUser: scopeLookupID, status: http.StatusOK,
 			check: func(t *testing.T, s *searchStub) {
@@ -92,7 +85,7 @@ func TestWorkAndSearchHandlers(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			stub := &searchStub{}
 			s := &Service{
-				Config: &Config{SubscriptionsEnabled: tt.subscriptions}, Logger: otelzap.New(zap.NewNop()),
+				Config: &Config{}, Logger: otelzap.New(zap.NewNop()),
 				WorkItemDataSvc: stub,
 			}
 			userType := tt.userType

@@ -413,8 +413,26 @@ See each individual section for further details about creating games, retros, an
 ## Projects
 
 Projects gather the games, retrospectives and storyboards for a piece of work. They are still being built and are off
-unless the `feature.project` setting is enabled, see [Configuration](CONFIGURATION.md). With subscriptions enabled,
-they need a team or organization subscription.
+unless the `feature.project` setting is enabled, see [Configuration](CONFIGURATION.md).
+
+### Free and Subscribed Projects
+
+With subscriptions enabled, anyone can use Projects. A few things need a subscription of the team or organization that
+owns the project, an individual subscription doesn't count. Without subscriptions, everything below is included.
+
+| | Free | Team or Organization |
+|---|---|---|
+| Projects, work items, board, backlog, sprints, releases and reports | Yes | Yes |
+| Description images per project | 100 MB | 200 MB |
+| [Custom item types, statuses and priorities](#item-types-statuses-and-priorities) | No | Yes |
+| Inviting people from outside the owning organization or team | No | Yes |
+
+A team's subscription covers its own projects. An organization's covers its projects and those of its departments and
+teams.
+
+When a subscription ends nothing is removed. Items keep their custom types, statuses and priorities, but they aren't
+offered for new use, and the project offers all the defaults, including hidden ones. Outside members keep their access.
+A project holding more than 100 MB of images takes no new ones.
 
 The **Projects** link in the top navigation lists every project you can open.
 
@@ -446,6 +464,7 @@ A project's **Users** page lists the people added to it. Project admins can add 
 - Anyone already in the project's organization, or its team when it has no organization, is added right away and
   emailed.
 - Anyone else is emailed an invite that lasts 24 hours. Expired invites stay listed for 30 days and can be resent.
+  With subscriptions enabled, inviting and resending to them needs a subscribed project.
 - If you were invited from outside the owning organization (or the team, for a team without one), **Leave project**
   removes you. Its own members can't leave, a project admin can remove their role.
 
@@ -469,8 +488,9 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   page, as does opening the link in a new tab.
 - An item shows its description, child items, links, comments and history on one side and its other fields on the other.
 - Change anything where it is. Fields are saved as soon as you choose a value, or when you leave a text or date box.
-  The title and description have **Save** and **Cancel**, and closing with unsaved text asks first. The browser's Back
-  button does not ask.
+  The title and description have **Save** and **Cancel**. Leaving an unsaved title, description or comment asks first,
+  whether you close the dialog, go elsewhere in the app or use the browser's Back or Forward button. Reloading or
+  closing the page brings up the browser's own warning.
 - Saving one field leaves the others as they are stored, so it doesn't undo changes someone else has made meanwhile.
   Two people editing the same field: the later save wins.
 - Each item has a key made from the project key and a number, such as `APP-12`. Numbers are never reused.
@@ -673,6 +693,7 @@ Admins can add their own types, statuses and priorities on the organization, dep
 they don't use.
 
 - A project offers the defaults plus those of its owner and the owner's parents. Hiding applies to everything below.
+- With subscriptions enabled, these need a team or organization subscription.
 - Hidden entries aren't offered for new use, items already using one keep it.
 - A custom entry can't be deleted while an item uses it.
 

@@ -216,7 +216,8 @@ const pt: Translation = {
   projectGetError: 'Não foi possível carregar o projeto.',
   projectScalesError: 'Não foi possível carregar as escalas de estimativa do projeto.',
   projectTemplatesError: 'Não foi possível carregar os modelos de retrospectiva do projeto.',
-  projectSubscriptionRequired: 'É necessária uma assinatura ativa para acessar este projeto.',
+  projectOutsideInviteSubscribe:
+    'Para convidar pessoas de fora da organização ou equipe é necessária uma assinatura de equipe ou de organização.',
   inviteJoinedOrganization: 'Você entrou na organização com sucesso',
   inviteJoinedDepartment: 'Você entrou no departamento com sucesso',
   inviteJoinedTeam: 'Você entrou na equipe com sucesso',
@@ -230,7 +231,6 @@ const pt: Translation = {
   registerJoinTeam: 'para entrar na sua equipe',
   registerJoinOrganization: 'para entrar na sua organização',
   projectsGetError: 'Não foi possível carregar os projetos.',
-  projectSalesPitch: 'Agilize o fluxo de trabalho da sua equipe com projetos organizados que mantêm tudo conectado.',
   projectView: 'Ver projeto',
   projectScopeGlobal: 'Global',
   subscribeBannerNew: 'Novo:',

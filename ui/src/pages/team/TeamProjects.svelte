@@ -6,7 +6,6 @@
   import LL from '../../i18n/i18n-svelte';
   import { AppConfig, appRoutes } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
-  import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -163,28 +162,21 @@
 
   {#if AppConfig.FeatureProject}
     <div class="mt-8">
-      {#if !AppConfig.SubscriptionsEnabled || team.subscribed || organization.subscribed}
-        <ProjectsList
-          {xfetch}
-          {notifications}
-          {projects}
-          apiPrefix={teamPrefix}
-          {getProjects}
-          changePage={changeProjectsPage}
-          {projectCount}
-          {projectsPage}
-          {projectsPageLimit}
-          {organizationId}
-          {departmentId}
-          {teamId}
-          {isEntityAdmin}
-        />
-      {:else}
-        <FeatureSubscribeBanner
-          isNew={true}
-          salesPitch={$LL.projectSalesPitch()}
-        />
-      {/if}
+      <ProjectsList
+        {xfetch}
+        {notifications}
+        {projects}
+        apiPrefix={teamPrefix}
+        {getProjects}
+        changePage={changeProjectsPage}
+        {projectCount}
+        {projectsPage}
+        {projectsPageLimit}
+        {organizationId}
+        {departmentId}
+        {teamId}
+        {isEntityAdmin}
+      />
     </div>
   {/if}
 </TeamPageLayout>

@@ -17,6 +17,7 @@
   import SelectWithSubtext from '../forms/SelectWithSubtext.svelte';
   import { validateUserIsAdmin } from '../../validationUtils';
   import { Crown, Lock } from '@lucide/svelte';
+  import { isUnsubscribedOrganization } from '../subscription/orgSubscription';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -248,8 +249,10 @@
           organizationEstimationScales = result.data;
           combineEstimationScales();
         })
-        .catch(function () {
-          notifications.danger('Failed to get organization estimation scales');
+        .catch(async function (error) {
+          if (!(await isUnsubscribedOrganization(error))) {
+            notifications.danger('Failed to get organization estimation scales');
+          }
         });
     }
   }
@@ -310,8 +313,10 @@
           orgPokerSettings = result.data;
           combinePokerSettings();
         })
-        .catch(function () {
-          notifications.danger('Failed to get organization poker settings');
+        .catch(async function (error) {
+          if (!(await isUnsubscribedOrganization(error))) {
+            notifications.danger('Failed to get organization poker settings');
+          }
         });
     }
 
@@ -325,8 +330,10 @@
           departmentPokerSettings = result.data;
           combinePokerSettings();
         })
-        .catch(function () {
-          notifications.danger('Failed to get department poker settings');
+        .catch(async function (error) {
+          if (!(await isUnsubscribedOrganization(error))) {
+            notifications.danger('Failed to get department poker settings');
+          }
         });
     }
   }

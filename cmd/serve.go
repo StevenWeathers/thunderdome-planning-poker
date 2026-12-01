@@ -164,7 +164,10 @@ func serve(embedUseOS bool) {
 	projectDataSvc := &project.Service{DB: d.DB, Logger: logger}
 	healthCheckDataSvc := &healthcheck.Service{DB: d.DB}
 	notificationDataSvc := &notification.Service{DB: d.DB, Logger: logger}
-	workItemDataSvc := &workitem.Service{DB: d.DB, Logger: logger, HTMLSanitizerPolicy: richTextPolicy}
+	workItemDataSvc := &workitem.Service{
+		DB: d.DB, Logger: logger, HTMLSanitizerPolicy: richTextPolicy,
+		SubscriptionsEnabled: c.Config.SubscriptionsEnabled,
+	}
 
 	cook := cookie.New(cookie.Config{
 		AppDomain:           c.Http.Domain,

@@ -34,7 +34,7 @@ type workItemStub struct {
 	err      error
 }
 
-func (s *workItemStub) AddItemsToGame(_ context.Context, _ string, _ string, itemIDs []string, _ bool,
+func (s *workItemStub) AddItemsToGame(_ context.Context, _ string, _ string, itemIDs []string,
 	_ func(string, string) string,
 ) error {
 	s.added = itemIDs
@@ -69,7 +69,7 @@ func TestStoryAddFromWorkItems(t *testing.T) {
 			items := &workItemStub{err: tt.err}
 			s := &Service{PokerService: &itemPokerStub{}}
 			if !tt.disabled {
-				s.EnableWorkItems(items, false, nil)
+				s.EnableWorkItems(items, nil)
 			}
 
 			_, msg, err, _ := s.StoryAddFromWorkItems(context.Background(), "game", "user", tt.value)
@@ -111,7 +111,7 @@ func TestStoryFinalizeWritesEstimate(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			items := &workItemStub{err: tt.itemErr}
 			s := &Service{PokerService: &itemPokerStub{finalizeErr: tt.finalizeErr}, logger: otelzap.New(zap.NewNop())}
-			s.EnableWorkItems(items, false, nil)
+			s.EnableWorkItems(items, nil)
 
 			_, msg, err, _ := s.StoryFinalize(context.Background(), "game", "user", value)
 

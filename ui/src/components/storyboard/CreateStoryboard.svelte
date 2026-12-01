@@ -13,6 +13,7 @@
   import SelectWithSubtext from '../forms/SelectWithSubtext.svelte';
   import { Crown, Lock } from '@lucide/svelte';
   import EstimationScaleSelect from './EstimationScaleSelect.svelte';
+  import { isUnsubscribedOrganization } from '../subscription/orgSubscription';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -158,7 +159,13 @@
         requests.push(
           xfetch(`/api/organizations/${templateScopeOrganizationId}/color-legend-templates`)
             .then(res => res.json())
-            .then(result => result.data as Array<ColorLegendTemplate>),
+            .then(result => result.data as Array<ColorLegendTemplate>)
+            .catch(async error => {
+              if (await isUnsubscribedOrganization(error)) {
+                return [];
+              }
+              throw error;
+            }),
         );
       }
 

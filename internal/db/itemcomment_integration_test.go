@@ -148,7 +148,7 @@ func TestItemComments(t *testing.T) {
 
 	t.Run("images in comments survive the cleanup until the comment goes", func(t *testing.T) {
 		image, err := items.CreateImage(ctx, f.teamProject, author,
-			thunderdome.ProjectImage{ContentType: "image/png", Data: []byte("pixels")})
+			thunderdome.ProjectImage{ContentType: "image/png", Data: []byte("pixels")}, thunderdome.ProjectImagesMaxTotalBytes)
 		require.NoError(t, err)
 		c := comment(author, "", `<p><img src="/api/projects/x/images/`+image+`" alt="a"></p>`)
 		exec(`UPDATE thunderdome.project_image SET created_at = NOW() - INTERVAL '2 days'`)

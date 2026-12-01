@@ -39,6 +39,7 @@ type projectStub struct {
 	query   string
 	viewer  string
 	teams   []*thunderdome.ProjectTeam
+	renewed bool
 }
 
 func (p *projectStub) CreateProject(_ context.Context, project *thunderdome.Project) error {
@@ -433,7 +434,12 @@ func TestHandleGetLinkableProjectSessions(t *testing.T) {
 }
 
 func (p *projectStub) ProjectRenewUserInvite(context.Context, string, string) (thunderdome.ProjectUserInvite, error) {
+	p.renewed = true
 	return p.invite, p.err
+}
+
+func (p *projectStub) ProjectGetUserInvites(context.Context, string) ([]thunderdome.ProjectUserInvite, error) {
+	return []thunderdome.ProjectUserInvite{p.invite}, nil
 }
 
 type projectResendEmailStub struct {
@@ -583,5 +589,57 @@ func TestHandleGetProjectByIDCanLeave(t *testing.T) {
 			map[string]string{"projectId": testProjectID})
 
 		assert.Contains(t, rec.Body.String(), tt.want, "direct %v member %v", tt.direct, tt.orgMember)
+	}
+}
+
+func TestOutsideProjectInvitesNeedASubscription(t *testing.T) {
+	const email = "person@thunderdome.dev"
+
+	tests := []struct {
+		name          string
+		subscriptions bool
+		subscribed    bool
+		orgMember     bool
+		userType      string
+		wantStatus    int
+	}{
+		{"without subscriptions", false, false, false, "REGISTERED", http.StatusOK},
+		{"a free project", true, false, false, "REGISTERED", http.StatusForbidden},
+		{"a subscribed project", true, true, false, "REGISTERED", http.StatusOK},
+		{"someone of the organization", true, false, true, "REGISTERED", http.StatusOK},
+		{"a global admin", true, false, false, thunderdome.AdminUserType, http.StatusOK},
+	}
+	handlers := map[string]func(*Service) http.HandlerFunc{
+		"invite": (*Service).handleProjectInviteUser,
+		"resend": (*Service).handleResendProjectUserInvite,
+	}
+
+	for action, handler := range handlers {
+		for _, tt := range tests {
+			t.Run(action+" "+tt.name, func(t *testing.T) {
+				var sent []string
+				projects := &projectStub{
+					scope:  thunderdome.ProjectScope{OrganizationID: testEntityID},
+					invite: thunderdome.ProjectUserInvite{InviteID: testEntityID, Email: email, Role: "MEMBER"},
+				}
+				s := projectService(projects)
+				s.Config.SubscriptionsEnabled = tt.subscriptions
+				s.SubscriptionDataSvc = imageSubscriptionStub{subscribed: tt.subscribed}
+				s.UserDataSvc = projectUserStub{email: email}
+				s.OrganizationDataSvc = projectOrgStub{member: tt.orgMember}
+				s.Email = projectResendEmailStub{sent: &sent}
+
+				rec := serveProject(handler(s), http.MethodPost, `{"email":"`+email+`","role":"MEMBER"}`,
+					tt.userType, "ADMIN", map[string]string{"projectId": testProjectID, "inviteId": testEntityID})
+
+				assert.Equal(t, tt.wantStatus, rec.Code, rec.Body.String())
+				if tt.wantStatus == http.StatusForbidden {
+					assert.Contains(t, rec.Body.String(), "ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED")
+					assert.Empty(t, sent)
+					assert.Empty(t, projects.invited)
+					assert.False(t, projects.renewed, "a refused invite isn't left open")
+				}
+			})
+		}
 	}
 }

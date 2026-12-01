@@ -89,7 +89,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		WebsocketSubdomain: a.Config.WebsocketConfig.WebsocketSubdomain,
 	}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc, a.PokerDataSvc)
 	if a.Config.FeatureProject {
-		pokerSvc.EnableWorkItems(a.WorkItemDataSvc, a.Config.SubscriptionsEnabled, a.workItemURL)
+		pokerSvc.EnableWorkItems(a.WorkItemDataSvc, a.workItemURL)
 	}
 	retroSvc := retro.New(retro.Config{
 		WriteWaitSec:         a.Config.WebsocketConfig.WriteWaitSec,
@@ -403,14 +403,14 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("POST "+prefix+"/api/organizations/{orgId}/estimation-scales", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationEstimationScaleCreate()))))
 		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/estimation-scales/{scaleId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationEstimationScaleUpdate()))))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/estimation-scales/{scaleId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationEstimationScaleDelete()))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/estimation-scales", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.handleGetTeamEstimationScales()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/estimation-scales", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamEstimationScaleCreate())))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/estimation-scales/{scaleId}", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamEstimationScaleUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/estimation-scales/{scaleId}", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamEstimationScaleDelete())))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/estimation-scales", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.handleGetTeamEstimationScales()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/estimation-scales", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamEstimationScaleCreate())))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/teams/{teamId}/estimation-scales/{scaleId}", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamEstimationScaleUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/estimation-scales/{scaleId}", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamEstimationScaleDelete())))))
+		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/estimation-scales", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamEstimationScales()))))
+		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/estimation-scales", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamEstimationScaleCreate())))))
+		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/estimation-scales/{scaleId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamEstimationScaleUpdate())))))
+		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/estimation-scales/{scaleId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamEstimationScaleDelete())))))
+		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/estimation-scales", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamEstimationScales()))))
+		router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/estimation-scales", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamEstimationScaleCreate())))))
+		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/teams/{teamId}/estimation-scales/{scaleId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamEstimationScaleUpdate())))))
+		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/estimation-scales/{scaleId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamEstimationScaleDelete())))))
 
 		// Team-specific estimation scale routes
 		router.Handle("GET "+prefix+"/api/teams/{teamId}/estimation-scales", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamEstimationScales()))))
@@ -529,14 +529,14 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("POST "+prefix+"/api/organizations/{orgId}/retro-templates", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationRetroTemplateCreate()))))
 		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/retro-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationRetroTemplateUpdate()))))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/retro-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationRetroTemplateDelete()))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-templates", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.handleGetTeamRetroTemplates()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-templates", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTemplateCreate())))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTemplateUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTemplateDelete())))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-templates", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.handleGetTeamRetroTemplates()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-templates", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTemplateCreate())))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTemplateUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTemplateDelete())))))
+		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamRetroTemplates()))))
+		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTemplateCreate())))))
+		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTemplateUpdate())))))
+		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTemplateDelete())))))
+		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamRetroTemplates()))))
+		router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTemplateCreate())))))
+		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTemplateUpdate())))))
+		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTemplateDelete())))))
 
 		// Team templates
 		router.Handle("GET "+prefix+"/api/teams/{teamId}/retro-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamRetroTemplates()))))
@@ -579,14 +579,14 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("POST "+prefix+"/api/organizations/{orgId}/retro-tags", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationRetroTagCreate()))))
 		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/retro-tags/{tagId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationRetroTagUpdate()))))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/retro-tags/{tagId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationRetroTagDelete()))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-tags", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.handleGetTeamRetroTags()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-tags", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagCreate())))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-tags/{tagId}", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-tags/{tagId}", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagDelete())))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-tags", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.handleGetTeamRetroTags()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-tags", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagCreate())))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-tags/{tagId}", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-tags/{tagId}", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagDelete())))))
+		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-tags", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamRetroTags()))))
+		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-tags", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagCreate())))))
+		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-tags/{tagId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagUpdate())))))
+		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-tags/{tagId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagDelete())))))
+		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-tags", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamRetroTags()))))
+		router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-tags", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagCreate())))))
+		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-tags/{tagId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagUpdate())))))
+		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/retro-tags/{tagId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagDelete())))))
 		router.Handle("GET "+prefix+"/api/teams/{teamId}/retro-tags", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamRetroTags()))))
 		router.Handle("POST "+prefix+"/api/teams/{teamId}/retro-tags", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagCreate())))))
 		router.Handle("PUT "+prefix+"/api/teams/{teamId}/retro-tags/{tagId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamRetroTagUpdate())))))
@@ -618,14 +618,14 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("POST "+prefix+"/api/organizations/{orgId}/color-legend-templates", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationColorLegendTemplateCreate()))))
 		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/color-legend-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationColorLegendTemplateUpdate()))))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/color-legend-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationColorLegendTemplateDelete()))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/color-legend-templates", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.handleGetTeamColorLegendTemplates()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/color-legend-templates", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateCreate())))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/color-legend-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/color-legend-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateDelete())))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/color-legend-templates", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.handleGetTeamColorLegendTemplates()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/color-legend-templates", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateCreate())))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/teams/{teamId}/color-legend-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/color-legend-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateDelete())))))
+		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/color-legend-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamColorLegendTemplates()))))
+		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/color-legend-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateCreate())))))
+		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/color-legend-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateUpdate())))))
+		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/color-legend-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateDelete())))))
+		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/color-legend-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamColorLegendTemplates()))))
+		router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/color-legend-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateCreate())))))
+		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/teams/{teamId}/color-legend-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateUpdate())))))
+		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/color-legend-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateDelete())))))
 		router.Handle("GET "+prefix+"/api/teams/{teamId}/color-legend-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamColorLegendTemplates()))))
 		router.Handle("POST "+prefix+"/api/teams/{teamId}/color-legend-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateCreate())))))
 		router.Handle("PUT "+prefix+"/api/teams/{teamId}/color-legend-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamColorLegendTemplateUpdate())))))
@@ -640,14 +640,14 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("POST "+prefix+"/api/organizations/{orgId}/persona-templates", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationPersonaTemplateCreate()))))
 		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/persona-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationPersonaTemplateUpdate()))))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/persona-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationPersonaTemplateDelete()))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/persona-templates", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.handleGetTeamPersonaTemplates()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/persona-templates", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamPersonaTemplateCreate())))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/persona-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamPersonaTemplateUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/persona-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamPersonaTemplateDelete())))))
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/persona-templates", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.handleGetTeamPersonaTemplates()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/persona-templates", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamPersonaTemplateCreate())))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/teams/{teamId}/persona-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamPersonaTemplateUpdate())))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/persona-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamPersonaTemplateDelete())))))
+		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/persona-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamPersonaTemplates()))))
+		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/persona-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamPersonaTemplateCreate())))))
+		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/persona-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamPersonaTemplateUpdate())))))
+		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/persona-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamPersonaTemplateDelete())))))
+		router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/persona-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamPersonaTemplates()))))
+		router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/persona-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamPersonaTemplateCreate())))))
+		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/teams/{teamId}/persona-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamPersonaTemplateUpdate())))))
+		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/persona-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamPersonaTemplateDelete())))))
 		router.Handle("GET "+prefix+"/api/teams/{teamId}/persona-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamPersonaTemplates()))))
 		router.Handle("POST "+prefix+"/api/teams/{teamId}/persona-templates", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamPersonaTemplateCreate())))))
 		router.Handle("PUT "+prefix+"/api/teams/{teamId}/persona-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamPersonaTemplateUpdate())))))
@@ -681,16 +681,16 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	if a.Config.FeatureProject {
 		// Projects
 		// Organization projects
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/projects", a.userOnly(a.subscribedOrgOnly(a.orgUserOnly(a.handleGetOrganizationProjects()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/projects", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationProjectCreate()))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/projects/{projectId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationProjectUpdate()))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/projects/{projectId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationProjectDelete()))))
+		router.Handle("GET "+prefix+"/api/organizations/{orgId}/projects", a.userOnly(a.orgUserOnly(a.handleGetOrganizationProjects())))
+		router.Handle("POST "+prefix+"/api/organizations/{orgId}/projects", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectCreate())))
+		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/projects/{projectId}", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectUpdate())))
+		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/projects/{projectId}", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectDelete())))
 
 		// Department projects (nested under organization)
-		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects", a.userOnly(a.subscribedOrgOnly(a.departmentUserOnly(a.handleGetDepartmentProjects()))))
-		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleDepartmentProjectCreate()))))
-		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects/{projectId}", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleDepartmentProjectUpdate()))))
-		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects/{projectId}", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleDepartmentProjectDelete()))))
+		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects", a.userOnly(a.departmentUserOnly(a.handleGetDepartmentProjects())))
+		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectCreate())))
+		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects/{projectId}", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectUpdate())))
+		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects/{projectId}", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectDelete())))
 
 		// Team projects
 		for _, teamPath := range []string{
@@ -699,10 +699,10 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
 		} {
 			path := prefix + teamPath + "/projects"
-			router.Handle("GET "+path, a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamProjects()))))
-			router.Handle("POST "+path, a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectCreate())))))
-			router.Handle("PUT "+path+"/{projectId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectUpdate())))))
-			router.Handle("DELETE "+path+"/{projectId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectDelete())))))
+			router.Handle("GET "+path, a.userOnly(a.teamUserOnly(a.handleGetTeamProjects())))
+			router.Handle("POST "+path, a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectCreate()))))
+			router.Handle("PUT "+path+"/{projectId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectUpdate()))))
+			router.Handle("DELETE "+path+"/{projectId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectDelete()))))
 		}
 
 		// Work item types, statuses and priorities
@@ -718,25 +718,26 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("PUT "+deptPath+"/item-lookups/{kind}/{lookupId}", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleDepartmentItemLookupUpdate()))))
 		router.Handle("DELETE "+deptPath+"/item-lookups/{kind}/{lookupId}", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleDepartmentItemLookupDelete()))))
 		router.Handle("PUT "+deptPath+"/item-lookups/{kind}/{lookupId}/hidden", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleDepartmentItemLookupHidden()))))
-		for teamPath, subscribed := range map[string]func(http.HandlerFunc) http.HandlerFunc{
-			"/api/teams/{teamId}":                                                  a.subscribedTeamOnly,
-			"/api/organizations/{orgId}/teams/{teamId}":                            a.subscribedOrgOnly,
-			"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}": a.subscribedOrgOnly,
+		// a team's own subscription counts as well as its organization's, as it does for the team's projects
+		for _, teamPath := range []string{
+			"/api/teams/{teamId}",
+			"/api/organizations/{orgId}/teams/{teamId}",
+			"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
 		} {
 			path := prefix + teamPath
-			router.Handle("GET "+path+"/item-lookups", a.userOnly(subscribed(a.teamUserOnly(a.handleGetTeamItemLookups()))))
-			router.Handle("POST "+path+"/item-lookups/{kind}", a.userOnly(subscribed(a.teamUserOnly(a.teamAdminOnly(a.handleTeamItemLookupCreate())))))
-			router.Handle("PUT "+path+"/item-lookups/{kind}/{lookupId}", a.userOnly(subscribed(a.teamUserOnly(a.teamAdminOnly(a.handleTeamItemLookupUpdate())))))
-			router.Handle("DELETE "+path+"/item-lookups/{kind}/{lookupId}", a.userOnly(subscribed(a.teamUserOnly(a.teamAdminOnly(a.handleTeamItemLookupDelete())))))
-			router.Handle("PUT "+path+"/item-lookups/{kind}/{lookupId}/hidden", a.userOnly(subscribed(a.teamUserOnly(a.teamAdminOnly(a.handleTeamItemLookupHidden())))))
+			router.Handle("GET "+path+"/item-lookups", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamItemLookups()))))
+			router.Handle("POST "+path+"/item-lookups/{kind}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamItemLookupCreate())))))
+			router.Handle("PUT "+path+"/item-lookups/{kind}/{lookupId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamItemLookupUpdate())))))
+			router.Handle("DELETE "+path+"/item-lookups/{kind}/{lookupId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamItemLookupDelete())))))
+			router.Handle("PUT "+path+"/item-lookups/{kind}/{lookupId}/hidden", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamItemLookupHidden())))))
 		}
 
 		// Project operations
 		projectUser := func(h http.HandlerFunc) http.HandlerFunc {
-			return a.userOnly(a.subscribedProjectOnly(a.projectUserOnly(h)))
+			return a.userOnly(a.projectUserOnly(h))
 		}
 		projectAdmin := func(h http.HandlerFunc) http.HandlerFunc {
-			return a.userOnly(a.subscribedProjectOnly(a.projectAdminOnly(h)))
+			return a.userOnly(a.projectAdminOnly(h))
 		}
 		router.Handle("GET "+prefix+"/api/projects/{projectId}", projectUser(a.handleGetProjectByID()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/estimation-scales", projectUser(a.handleGetProjectEstimationScales()))
@@ -806,7 +807,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		}
 		// stories made from work items show these to whoever joins the game, those without access are told so
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/images/{imageId}",
-			a.userOnly(withImageNotice(a.subscribedProjectOnly(a.projectUserOnly(a.handleGetProjectImage())))))
+			a.userOnly(withImageNotice(a.projectUserOnly(a.handleGetProjectImage()))))
 
 		// Project members and invites
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/available-users", projectAdmin(a.handleGetProjectAvailableUsers()))
@@ -826,27 +827,27 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 
 		// Project storyboards
 		if a.Config.FeatureStoryboard {
-			router.Handle("GET "+prefix+"/api/projects/{projectId}/storyboards", a.userOnly(a.subscribedProjectOnly(a.projectUserOnly(a.handleGetProjectStoryboards()))))
-			router.Handle("POST "+prefix+"/api/projects/{projectId}/storyboards", a.userOnly(a.subscribedProjectOnly(a.projectUserOnly(a.handleCreateProjectStoryboard()))))
-			router.Handle("DELETE "+prefix+"/api/projects/{projectId}/storyboards/{storyboardId}", a.userOnly(a.subscribedProjectOnly(a.projectAdminOnly(a.handleProjectStoryboardRemove()))))
+			router.Handle("GET "+prefix+"/api/projects/{projectId}/storyboards", a.userOnly(a.projectUserOnly(a.handleGetProjectStoryboards())))
+			router.Handle("POST "+prefix+"/api/projects/{projectId}/storyboards", a.userOnly(a.projectUserOnly(a.handleCreateProjectStoryboard())))
+			router.Handle("DELETE "+prefix+"/api/projects/{projectId}/storyboards/{storyboardId}", a.userOnly(a.projectAdminOnly(a.handleProjectStoryboardRemove())))
 			router.Handle("POST "+prefix+"/api/projects/{projectId}/storyboards/{storyboardId}", projectUser(a.handleLinkProjectStoryboard()))
 			router.Handle("GET "+prefix+"/api/projects/{projectId}/linkable-storyboards", projectUser(a.handleGetLinkableProjectStoryboards()))
 		}
 
 		// Project retros
 		if a.Config.FeatureRetro {
-			router.Handle("GET "+prefix+"/api/projects/{projectId}/retros", a.userOnly(a.subscribedProjectOnly(a.projectUserOnly(a.handleGetProjectRetros()))))
-			router.Handle("POST "+prefix+"/api/projects/{projectId}/retros", a.userOnly(a.subscribedProjectOnly(a.projectUserOnly(a.handleCreateProjectRetro()))))
-			router.Handle("DELETE "+prefix+"/api/projects/{projectId}/retros/{retroId}", a.userOnly(a.subscribedProjectOnly(a.projectAdminOnly(a.handleProjectRetroRemove()))))
+			router.Handle("GET "+prefix+"/api/projects/{projectId}/retros", a.userOnly(a.projectUserOnly(a.handleGetProjectRetros())))
+			router.Handle("POST "+prefix+"/api/projects/{projectId}/retros", a.userOnly(a.projectUserOnly(a.handleCreateProjectRetro())))
+			router.Handle("DELETE "+prefix+"/api/projects/{projectId}/retros/{retroId}", a.userOnly(a.projectAdminOnly(a.handleProjectRetroRemove())))
 			router.Handle("POST "+prefix+"/api/projects/{projectId}/retros/{retroId}", projectUser(a.handleLinkProjectRetro()))
 			router.Handle("GET "+prefix+"/api/projects/{projectId}/linkable-retros", projectUser(a.handleGetLinkableProjectRetros()))
 		}
 
 		// Project poker games
 		if a.Config.FeaturePoker {
-			router.Handle("GET "+prefix+"/api/projects/{projectId}/poker", a.userOnly(a.subscribedProjectOnly(a.projectUserOnly(a.handleGetProjectPokerGames()))))
-			router.Handle("POST "+prefix+"/api/projects/{projectId}/poker", a.userOnly(a.subscribedProjectOnly(a.projectUserOnly(a.handleCreateProjectPokerGame()))))
-			router.Handle("DELETE "+prefix+"/api/projects/{projectId}/poker/{gameId}", a.userOnly(a.subscribedProjectOnly(a.projectAdminOnly(a.handleProjectPokerGameRemove()))))
+			router.Handle("GET "+prefix+"/api/projects/{projectId}/poker", a.userOnly(a.projectUserOnly(a.handleGetProjectPokerGames())))
+			router.Handle("POST "+prefix+"/api/projects/{projectId}/poker", a.userOnly(a.projectUserOnly(a.handleCreateProjectPokerGame())))
+			router.Handle("DELETE "+prefix+"/api/projects/{projectId}/poker/{gameId}", a.userOnly(a.projectAdminOnly(a.handleProjectPokerGameRemove())))
 			router.Handle("POST "+prefix+"/api/projects/{projectId}/poker/{gameId}", projectUser(a.handleLinkProjectPokerGame()))
 			router.Handle("GET "+prefix+"/api/projects/{projectId}/linkable-poker", projectUser(a.handleGetLinkableProjectPoker()))
 		}

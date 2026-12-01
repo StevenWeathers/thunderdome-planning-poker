@@ -2,7 +2,6 @@
   import { onMount } from 'svelte';
   import { X } from '@lucide/svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
-  import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
@@ -13,7 +12,7 @@
   import ShipRelease, { type Unfinished } from '../../components/release/ShipRelease.svelte';
   import AddReleaseItems from '../../components/release/AddReleaseItems.svelte';
   import ChildrenOffer from '../../components/workitem/ChildrenOffer.svelte';
-  import { emptyLookups, loadProjectItemContext, needsSubscription } from '../../components/workitem/projectItems';
+  import { emptyLookups, loadProjectItemContext } from '../../components/workitem/projectItems';
   import { apiErrorCode, itemCategories, itemCategoryName } from '../../components/workitem/itemLookups';
   import { user } from '../../stores';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
@@ -48,7 +47,6 @@
   let items = $state<WorkItem[]>([]);
   let itemCount = $state(0);
   let ready = $state(false);
-  let subscriptionRequired = $state(false);
   let showEdit = $state(false);
   let showDelete = $state(false);
   let showShip = $state(false);
@@ -174,11 +172,7 @@
         ({ projectName, meta, lookups } = context);
         refresh();
       })
-      .catch(async error => {
-        if (await needsSubscription(error)) {
-          subscriptionRequired = true;
-          return;
-        }
+      .catch(function () {
         notifications.danger($LL.releaseError());
       });
   });
@@ -198,9 +192,7 @@
       <a class={linkClass} href="{appRoutes.projects}/{projectId}/releases">{$LL.releases()}</a>
     </nav>
 
-    {#if subscriptionRequired}
-      <FeatureSubscribeBanner salesPitch={$LL.projectSubscriptionRequired()} />
-    {:else if ready && !release}
+    {#if ready && !release}
       <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$LL.releaseNotFound()}</p>
     {:else if release}
       <div class="mb-4 flex flex-wrap items-start justify-between gap-4">

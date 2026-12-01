@@ -11,6 +11,7 @@
   import CrudActions from '../table/CrudActions.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import Badge from '../global/Badge.svelte';
+  import { apiErrorCode } from '../workitem/itemLookups';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -43,8 +44,11 @@
           getInvites();
         }
       })
-      .catch(function () {
-        notifications.danger($LL.inviteResendError());
+      .catch(async function (error) {
+        const code = await apiErrorCode(error);
+        notifications.danger(
+          code.includes('SUBSCRIPTION_REQUIRED') ? $LL.projectOutsideInviteSubscribe() : $LL.inviteResendError(),
+        );
       })
       .finally(function () {
         resendingInviteId = '';
