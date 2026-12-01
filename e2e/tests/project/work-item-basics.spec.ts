@@ -59,9 +59,7 @@ test.describe("Project work item basics", { tag: ["@project"] }, () => {
     await expect(
       items.dialog.getByLabel("Type", { exact: true }).locator("option:checked"),
     ).toHaveText("Sub-task");
-    await expect(items.dialog.getByLabel("Parent").locator("option:checked")).toContainText(
-      "BAS-1",
-    );
+    await expect(items.dialog.getByRole("combobox", { name: "Parent" })).toHaveValue(/BAS-1/);
     await items.dialog.getByLabel("Title").fill("Receipt email");
     await items.dialog.getByLabel("Status", { exact: true }).selectOption({ label: "Done" });
     await items.dialog.getByTestId("item-save").click();

@@ -14,6 +14,7 @@
   import { itemsToEstimate } from '../../components/workitem/gameItems';
   import { provideViewOnly } from '../../components/global/viewOnly';
   import { childrenToMove } from '../../components/workitem/childrenToMove';
+  import { itemPageSize, loadItems, type ItemList } from '../../components/workitem/loadItems';
   import { formatReleaseDate } from '../../components/release/releases';
   import { emptyLookups, loadProjectItemContext } from '../../components/workitem/projectItems';
   import { apiErrorCode } from '../../components/workitem/itemLookups';
@@ -38,11 +39,7 @@
 
   let { xfetch, router, notifications, projectId }: Props = $props();
 
-  // the most items the server returns at once
-  const itemLimit = 1000;
   const projectPrefix = $derived(`/api/projects/${projectId}`);
-
-  type List = { items: WorkItem[]; count: number };
 
   let projectName = $state('');
   let meta = $state<Partial<ProjectMeta>>({});
@@ -51,7 +48,9 @@
   let lookups = $state<ItemLookups>(emptyLookups());
   let sprints = $state<Sprint[]>([]);
   // the items of each open sprint by its ID, and of the backlog under an empty one
-  let lists = $state<Record<string, List>>({});
+  let lists = $state<Record<string, ItemList>>({});
+  // how many items of each list have been asked for, so that a reload keeps what was shown
+  const wanted: Record<string, number> = {};
   let ready = $state(false);
   let showCreate = $state(false);
   let editing = $state<Sprint | null>(null);
@@ -85,15 +84,13 @@
         const found: Sprint[] = result.data;
         const sections = [...found.filter(sprint => sprint.state !== 'completed').map(sprint => sprint.id), ''];
         const answers = await Promise.all(
-          sections.map(id => data(`/items?${id ? `sprintId=${id}` : 'backlog=true'}&limit=${itemLimit}`)),
+          sections.map(id => loadItems(xfetch, projectPrefix, id ? `sprintId=${id}` : 'backlog=true', wanted[id])),
         );
         if (current !== request) {
           return;
         }
         sprints = found;
-        lists = Object.fromEntries(
-          sections.map((id, index) => [id, { items: answers[index].data, count: answers[index].meta.count }]),
-        );
+        lists = Object.fromEntries(sections.map((id, index) => [id, answers[index]]));
         ready = true;
       })
       .catch(() => {
@@ -122,6 +119,11 @@
       })
       .catch(error => sprintFailure(error, failed))
       .then(refresh);
+  }
+
+  function loadMore(section: string) {
+    wanted[section] = (wanted[section] ?? itemPageSize) + itemPageSize;
+    refresh();
   }
 
   const allItems = () => Object.values(lists).flatMap(list => list.items);
@@ -238,6 +240,19 @@
   const headingClass = 'break-words text-2xl font-semibold font-rajdhani uppercase dark:text-white';
 </script>
 
+{#snippet more(section: string)}
+  {#if lists[section] && lists[section].count > lists[section].items.length}
+    <div class="mt-2 flex flex-wrap items-center gap-3" data-testid="list-more">
+      <p class="text-amber-700 dark:text-amber-300" role="status">
+        {$LL.backlogTruncated({ count: lists[section].items.length })}
+      </p>
+      <HollowButton color="blue" onClick={() => loadMore(section)} testid="load-more">
+        {$LL.projectLoadMore()}
+      </HollowButton>
+    </div>
+  {/if}
+{/snippet}
+
 <svelte:head>
   <title>{$LL.backlog()} {projectName} | {$LL.appName()}</title>
 </svelte:head>
@@ -317,6 +332,7 @@
             onDrop={(itemId, afterId, beforeId) => handleDrop(sprint.id, itemId, afterId, beforeId)}
             onMove={moveItem}
           />
+          {@render more(sprint.id)}
         </section>
       {/each}
 
@@ -340,11 +356,6 @@
             </HollowButton>
           {/if}
         </div>
-        {#if lists[''] && lists[''].count > lists[''].items.length}
-          <p class="mb-2 text-amber-700 dark:text-amber-300" role="status">
-            {$LL.backlogTruncated({ count: lists[''].items.length })}
-          </p>
-        {/if}
         <PlanList
           items={lists['']?.items ?? []}
           {lookups}
@@ -355,6 +366,7 @@
           onDrop={(itemId, afterId, beforeId) => handleDrop('', itemId, afterId, beforeId)}
           onMove={moveItem}
         />
+        {@render more('')}
       </section>
 
       {#if completed.length}

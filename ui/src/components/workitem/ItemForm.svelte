@@ -10,6 +10,7 @@
   import { apiErrorCode, itemLookupName } from './itemLookups';
   import { projectImageUploader } from './uploadImage';
   import LabelInput from './LabelInput.svelte';
+  import ParentSelect from './ParentSelect.svelte';
   import ReporterSelect from './ReporterSelect.svelte';
   import { user } from '../../stores';
 
@@ -72,7 +73,7 @@
   let typeId = $state(defaultType?.id ?? '');
   let statusId = $state(untrack(() => initialStatusId) || (statuses[0]?.id ?? ''));
   let priorityId = $state('');
-  let parentId = $state(startParent?.id ?? '');
+  let parent = $state.raw<WorkItem | null>(startParent);
   let storyPoints = $state('');
   let startDate = $state('');
   let endDate = $state('');
@@ -101,30 +102,15 @@
 
   let focusInput: any;
 
-  let others = $state<WorkItem[]>([]);
   const levelOf = (id: string) => lookups.types.find(entry => entry.id === id)?.hierarchyLevel ?? 1;
   const level = $derived(levelOf(typeId));
-  const parents = $derived(others.filter(other => levelOf(other.typeId) === level - 1));
 
   // what the server will give a new item left alone: its parent's release and sprint, if those are still open
-  const chosenParent = $derived(
-    level > 0 ? (parentId === startParent?.id ? startParent : others.find(other => other.id === parentId)) : undefined,
-  );
+  const chosenParent = $derived(level > 0 ? parent : null);
   const inherited = (choices: { id: string }[], id: string | null | undefined) =>
     choices.find(choice => choice.id === id)?.id ?? '';
   const releaseId = $derived(chosenRelease ?? inherited(releaseChoices, chosenParent?.releaseId));
   const sprintId = $derived(chosenSprint ?? inherited(sprintChoices, chosenParent?.sprintId));
-
-  function getOthers() {
-    xfetch(`${projectPrefix}/items?limit=1000`)
-      .then(res => res.json())
-      .then(result => {
-        others = result.data;
-      })
-      .catch(() => {
-        notifications.danger($LL.workItemsError());
-      });
-  }
 
   function getLabels() {
     xfetch(`${projectPrefix}/item-labels`)
@@ -139,7 +125,7 @@
 
   // a parent only fits the level it was chosen for
   function handleTypeChange() {
-    parentId = '';
+    parent = null;
   }
 
   const errors: Record<string, () => string> = {
@@ -164,7 +150,7 @@
       typeId,
       statusId,
       priorityId,
-      parentId: level === 0 ? '' : parentId,
+      parentId: chosenParent?.id ?? '',
       description,
       storyPoints,
       startDate,
@@ -195,7 +181,6 @@
   const labelClass = 'block text-gray-700 font-bold mb-2 dark:text-gray-400';
 
   onMount(() => {
-    getOthers();
     getLabels();
     focusInput?.focus();
   });
@@ -260,16 +245,15 @@
       {#if level > 0}
         <div>
           <label class={labelClass} for="itemParent">{$LL.workItemParent()}</label>
-          <SelectInput bind:value={parentId} id="itemParent">
-            <option value="">{$LL.workItemNone()}</option>
-            <!-- listed before the others have loaded -->
-            {#if startParent && level === startLevel && !parents.some(parent => parent.id === startParent.id)}
-              <option value={startParent.id}>{startParent.itemKey} {startParent.title}</option>
-            {/if}
-            {#each parents as parent (parent.id)}
-              <option value={parent.id}>{parent.itemKey} {parent.title}</option>
-            {/each}
-          </SelectInput>
+          <ParentSelect
+            id="itemParent"
+            selected={parent}
+            level={level - 1}
+            {projectPrefix}
+            onSelect={chosen => (parent = chosen)}
+            {xfetch}
+            {notifications}
+          />
         </div>
       {/if}
       {#if releaseChoices.length}

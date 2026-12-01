@@ -45,7 +45,8 @@ export class ProjectItemsPage {
       await this.dialog.getByLabel("Status", { exact: true }).selectOption({ label: status });
     }
     if (parent) {
-      await this.dialog.getByLabel("Parent").selectOption({ label: parent });
+      await this.dialog.getByRole("combobox", { name: "Parent" }).click();
+      await this.dialog.getByRole("option", { name: parent }).click();
     }
     if (assignee) {
       await this.dialog.getByLabel(assignee).check();

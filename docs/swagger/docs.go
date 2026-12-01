@@ -14124,6 +14124,12 @@ const docTemplate = `{
                         "in": "query"
                     },
                     {
+                        "type": "integer",
+                        "description": "only items of types on this level: 0 epic, 1 standard, 2 sub-task",
+                        "name": "level",
+                        "in": "query"
+                    },
+                    {
                         "type": "string",
                         "description": "only items with this label",
                         "name": "label",
@@ -31721,6 +31727,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "parentKey": {
+                    "type": "string"
+                },
+                "parentTitle": {
                     "type": "string"
                 },
                 "priorityId": {

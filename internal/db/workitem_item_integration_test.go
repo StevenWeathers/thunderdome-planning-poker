@@ -130,6 +130,14 @@ func TestWorkItems(t *testing.T) {
 		assert.Equal(t, epic.ItemKey, story.ParentKey)
 		sub, err := child("sub", "sub-task", story.ID)
 		require.NoError(t, err)
+		assert.Equal(t, "story", sub.ParentTitle)
+
+		// what a parent picker asks for: the items one level up
+		epics, count, err := items.ListItems(ctx, f.teamProject, thunderdome.ItemFilter{Level: "0"}, 10, 0)
+		require.NoError(t, err)
+		require.Len(t, epics, 1)
+		assert.Equal(t, 1, count)
+		assert.Equal(t, epic.ID, epics[0].ID)
 
 		_, err = child("skips a level", "sub-task", epic.ID)
 		assert.ErrorIs(t, err, thunderdome.ErrItemParentInvalid)

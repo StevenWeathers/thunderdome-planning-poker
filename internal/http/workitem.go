@@ -287,6 +287,7 @@ func (s *Service) handleGetProjectAssignableUsers() http.HandlerFunc {
 //	@Param			priorityId	query		string	false	"only items with this priority"
 //	@Param			assigneeId	query		string	false	"only items assigned to this user"
 //	@Param			parentId	query		string	false	"only children of this item"
+//	@Param			level		query		int		false	"only items of types on this level: 0 epic, 1 standard, 2 sub-task"
 //	@Param			label		query		string	false	"only items with this label"
 //	@Param			search		query		string	false	"words in the key, title, external reference, description or comments"
 //	@Param			archived	query		bool	false	"the archived items instead of the active ones"
@@ -311,6 +312,11 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 			Label: strings.TrimSpace(query.Get("label")), Search: strings.TrimSpace(query.Get("search")),
 			Archived: query.Get("archived") == "true", ReleaseID: query.Get("releaseId"),
 			SprintID: query.Get("sprintId"), Backlog: query.Get("backlog") == "true",
+			Level: query.Get("level"),
+		}
+		if err := validate.Var(filter.Level, "omitempty,oneof=0 1 2"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
 		}
 		if filter.SprintID != thunderdome.ItemFilterNoSprint {
 			if err := validate.Var(filter.SprintID, "omitempty,uuid"); err != nil {

@@ -178,6 +178,7 @@ type Item struct {
 	ProjectID   string  `json:"projectId"`
 	ParentID    *string `json:"parentId"`
 	ParentKey   string  `json:"parentKey"`
+	ParentTitle string  `json:"parentTitle"`
 	ItemKey     string  `json:"itemKey"`
 	Title       string  `json:"title"`
 	Description string  `json:"description"`
@@ -305,6 +306,8 @@ type ItemFilter struct {
 	SprintID string
 	// Backlog lists the unfinished items that aren't in a planned or active sprint
 	Backlog bool
+	// Level lists the items whose type is on this hierarchy level, as when choosing a parent
+	Level string
 }
 
 // NormalizeItemLookup tidies and validates the name, color and category of a type, status or priority, deriving its key

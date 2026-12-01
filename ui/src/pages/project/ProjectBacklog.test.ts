@@ -34,7 +34,11 @@ const item = (id: string, sprintId: string | null = null, parentId: string | nul
 const planned = sprint('s2', 'Sprint 2', 'planned');
 const running = sprint('s1', 'Sprint 1', 'active', { goal: 'Ship sign in' });
 
-function setup({ role = 'MEMBER', sprints = [running, planned, sprint('s0', 'Sprint 0', 'completed')] as any[] } = {}) {
+function setup({
+  role = 'MEMBER',
+  sprints = [running, planned, sprint('s0', 'Sprint 0', 'completed')] as any[],
+  backlogCount = 2,
+} = {}) {
   const xfetch = vi.fn((url: string, config?: any) => {
     const responses: Record<string, any> = {
       '/api/projects/p1': { data: { name: 'App' }, meta: { role } },
@@ -47,7 +51,12 @@ function setup({ role = 'MEMBER', sprints = [running, planned, sprint('s0', 'Spr
       '/api/projects/p1/items?sprintId=s2&limit=1000': { data: [], meta: { count: 0 } },
       '/api/projects/p1/items?backlog=true&limit=1000': {
         data: [item('2'), item('3', null, '2')],
-        meta: { count: 2 },
+        meta: { count: backlogCount },
+      },
+      '/api/projects/p1/items?backlog=true&limit=1000&offset=1000': {
+        data: [item('4')],
+        // the second page is the last
+        meta: { count: 3 },
       },
     };
     const body = config ? { data: {} } : responses[url];
@@ -63,6 +72,18 @@ function setup({ role = 'MEMBER', sprints = [running, planned, sprint('s0', 'Spr
 describe('ProjectBacklog', () => {
   beforeEach(() => {
     user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+  });
+
+  it('loads more of a list longer than one request holds', async () => {
+    const { xfetch } = setup({ sprints: [], backlogCount: 1001 });
+    const backlog = page.getByTestId('backlog');
+    await expect.element(backlog.getByText('Showing the first 2 items.')).toBeVisible();
+
+    await userEvent.click(backlog.getByRole('button', { name: 'Load more' }));
+
+    await expect.element(backlog.getByRole('link', { name: 'APP-4 Item 4' })).toBeVisible();
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items?backlog=true&limit=1000&offset=1000');
+    expect(page.getByTestId('load-more').query()).toBeNull();
   });
 
   it('shows the active sprint, those planned and the backlog', async () => {

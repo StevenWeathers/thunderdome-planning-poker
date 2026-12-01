@@ -7,6 +7,8 @@
   import SprintBurndown from '../../components/report/SprintBurndown.svelte';
   import UnitSwitch from '../../components/report/UnitSwitch.svelte';
   import { formatReleaseDate } from '../../components/release/releases';
+  import HollowButton from '../../components/global/HollowButton.svelte';
+  import { itemPageSize, loadItems } from '../../components/workitem/loadItems';
   import { emptyLookups, loadProjectItemContext } from '../../components/workitem/projectItems';
   import { itemCategories, itemCategoryName } from '../../components/workitem/itemLookups';
   import { user } from '../../stores';
@@ -32,8 +34,6 @@
 
   let { xfetch, router, notifications, projectId, sprintId }: Props = $props();
 
-  // the most items the server returns at once
-  const itemLimit = 1000;
   const projectPrefix = $derived(`/api/projects/${projectId}`);
 
   let projectName = $state('');
@@ -44,6 +44,8 @@
   let report = $state<SprintReportItem[]>([]);
   let items = $state<WorkItem[]>([]);
   let itemCount = $state(0);
+  // how many items have been asked for, so that a reload keeps what was shown
+  let wanted = itemPageSize;
   let missing = $state(false);
   let unit = $state<ReportUnit>('points');
 
@@ -65,11 +67,16 @@
     if (found.state === 'completed') {
       report = (await data(`/sprints/${sprintId}/report`)).data;
     } else {
-      const result = await data(`/items?sprintId=${sprintId}&limit=${itemLimit}`);
-      items = result.data;
-      itemCount = result.meta.count;
+      ({ items, count: itemCount } = await loadItems(xfetch, projectPrefix, `sprintId=${sprintId}`, wanted));
     }
     sprint = found;
+  }
+
+  function loadMore() {
+    wanted += itemPageSize;
+    loadItems(xfetch, projectPrefix, `sprintId=${sprintId}`, wanted)
+      .then(list => ({ items, count: itemCount } = list))
+      .catch(() => notifications.danger($LL.sprintError()));
   }
 
   // work items changed in the dialog over this page
@@ -160,11 +167,6 @@
         {#if items.length === 0}
           <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$LL.sprintNoItems()}</p>
         {/if}
-        {#if itemCount > items.length}
-          <p class="mb-4 text-amber-700 dark:text-amber-300" role="status">
-            {$LL.backlogTruncated({ count: items.length })}
-          </p>
-        {/if}
         {#each groups as group (group.category)}
           <section class="mb-4" aria-labelledby="sprint-{group.category}" data-testid="sprint-items-{group.category}">
             <h2 id="sprint-{group.category}" class="mb-2 font-rajdhani text-xl font-semibold uppercase dark:text-white">
@@ -176,6 +178,14 @@
             </div>
           </section>
         {/each}
+        {#if itemCount > items.length}
+          <div class="flex flex-wrap items-center gap-3">
+            <p class="text-amber-700 dark:text-amber-300" role="status">
+              {$LL.backlogTruncated({ count: items.length })}
+            </p>
+            <HollowButton color="blue" onClick={loadMore} testid="load-more">{$LL.projectLoadMore()}</HollowButton>
+          </div>
+        {/if}
       {/if}
     {/if}
   </div>
