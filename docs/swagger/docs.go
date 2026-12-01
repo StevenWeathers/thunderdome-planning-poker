@@ -13853,7 +13853,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/item-release": {
             "put": {
-                "description": "puts work items into an upcoming release, or takes them out of theirs",
+                "description": "puts work items into an upcoming release, or takes them out of theirs. Only project admins may\ntake items out of a released release.",
                 "produces": [
                     "application/json"
                 ],
@@ -13888,6 +13888,12 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -14294,6 +14300,12 @@ const docTemplate = `{
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "schema": {
@@ -14428,6 +14440,12 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }

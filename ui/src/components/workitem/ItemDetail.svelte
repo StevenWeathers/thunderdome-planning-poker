@@ -132,6 +132,7 @@
     ITEM_LABEL_INVALID: () => $LL.workItemLabelInvalid(),
     ITEM_REPORTER_INVALID: () => $LL.workItemReporterInvalid(),
     RELEASE_RELEASED: () => $LL.releaseReleasedError(),
+    RELEASE_REMOVE_FORBIDDEN: () => $LL.releaseRemoveForbidden(),
     SPRINT_COMPLETED: () => $LL.sprintClosedError(),
     REQUEST_TOO_LARGE: () => $LL.workItemTooLarge(),
   };
@@ -430,6 +431,7 @@
           users={context.users}
           releases={context.releases}
           sprints={context.sprints}
+          {isAdmin}
           {projectId}
           {projectPrefix}
           readOnly={archived}

@@ -758,7 +758,7 @@ type WorkItemDataSvc interface {
 	DeleteRelease(ctx context.Context, projectID string, releaseID string, userID string) error
 	ShipRelease(ctx context.Context, projectID string, releaseID string, userID string, unfinished string, targetID string) error
 	ReopenRelease(ctx context.Context, projectID string, releaseID string) error
-	SetItemsRelease(ctx context.Context, projectID string, userID string, itemIDs []string, releaseID string, includeChildren bool) error
+	SetItemsRelease(ctx context.Context, projectID string, userID string, itemIDs []string, releaseID string, includeChildren bool, isAdmin bool) error
 
 	ListSprints(ctx context.Context, projectID string) ([]*thunderdome.Sprint, error)
 	GetSprint(ctx context.Context, projectID string, sprintID string) (*thunderdome.Sprint, error)

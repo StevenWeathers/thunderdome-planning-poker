@@ -129,5 +129,13 @@ describe('ProjectRelease', () => {
     expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/releases/r1/reopen', { method: 'POST', body: undefined });
     expect(page.getByTestId('release-add').query()).toBeNull();
     expect(page.getByTestId('release-ship').query()).toBeNull();
+    await expect.element(page.getByRole('button', { name: 'Remove APP-1 from the release' })).toBeVisible();
+  });
+
+  it('leaves taking items out of a released release to admins', async () => {
+    setup({ role: 'MEMBER', current: release('r1', 'Version 1', { releasedAt: '2026-05-01T10:00:00Z' }) });
+
+    await expect.element(page.getByTestId('release-items-done').getByRole('link', { name: /APP-3/ })).toBeVisible();
+    expect(page.getByRole('button', { name: /from the release/ }).query()).toBeNull();
   });
 });

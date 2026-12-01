@@ -560,7 +560,7 @@ the top. Each chart's figures are also listed under **Show figures**.
 ### Releases
 
 A project's **Releases** page groups work items toward a version or date. Project admins create, edit, release, reopen
-and delete releases. Everyone who can open the project can put items in them and take them out.
+and delete releases. Everyone who can open the project can put items in upcoming releases and take them out.
 
 - A release has a name, an optional description, and optional start and target dates. An upcoming release past its
   target date is marked **Overdue**.
@@ -571,7 +571,8 @@ and delete releases. Everyone who can open the project can put items in them and
 - Progress counts the items by status. Where story points are numbers it adds them up, and says how many items have
   none. Archived items aren't counted.
 - **Release** marks it released. Choose whether unfinished items move to another upcoming release, leave it, or stay.
-- A released release takes no new items until an admin chooses **Reopen**.
+- A released release takes no new items until an admin chooses **Reopen**. Only project admins can take items out of it,
+  including by moving them to another release.
 - Deleting a release keeps its work items, which are then in no release.
 
 ### Watching and Notifications

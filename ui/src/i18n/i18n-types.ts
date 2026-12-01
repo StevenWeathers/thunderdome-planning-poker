@@ -5484,6 +5484,10 @@ type RootTranslation = {
 	 */
 	releaseReleasedError: string
 	/**
+	 * O​n​l​y​ ​p​r​o​j​e​c​t​ ​a​d​m​i​n​s​ ​c​a​n​ ​t​a​k​e​ ​i​t​e​m​s​ ​o​u​t​ ​o​f​ ​a​ ​r​e​l​e​a​s​e​d​ ​r​e​l​e​a​s​e​.
+	 */
+	releaseRemoveForbidden: string
+	/**
 	 * B​a​c​k​l​o​g
 	 */
 	backlog: string
@@ -11352,6 +11356,10 @@ export type TranslationFunctions = {
 	 * That release has already been released.
 	 */
 	releaseReleasedError: () => LocalizedString
+	/**
+	 * Only project admins can take items out of a released release.
+	 */
+	releaseRemoveForbidden: () => LocalizedString
 	/**
 	 * Backlog
 	 */

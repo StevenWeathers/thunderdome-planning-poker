@@ -36,6 +36,9 @@ var (
 	ErrReleaseInvalid = errors.New("RELEASE_INVALID")
 	// ErrReleaseReleased is returned when adding to, or releasing, a release that is already released
 	ErrReleaseReleased = errors.New("RELEASE_RELEASED")
+	// ErrReleaseRemoveForbidden is returned when someone other than a project admin takes an item out of a released
+	// release
+	ErrReleaseRemoveForbidden = errors.New("RELEASE_REMOVE_FORBIDDEN")
 )
 
 // Release groups a project's work items toward a version or date

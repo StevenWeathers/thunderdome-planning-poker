@@ -1363,6 +1363,7 @@ const ru: Translation = {
   releaseDatesInvalid: 'Целевая дата не может быть раньше даты начала.',
   releaseItemsError: 'Не удалось изменить элементы релиза.',
   releaseReleasedError: 'Этот релиз уже выпущен.',
+  releaseRemoveForbidden: 'Только администраторы проекта могут убирать элементы из выпущенного релиза.',
   backlog: 'Бэклог',
   workItemSprint: 'Спринт',
   sprintCreate: 'Создать спринт',

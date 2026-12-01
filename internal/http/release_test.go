@@ -24,6 +24,7 @@ type releaseStub struct {
 	target     string
 	itemIDs    []string
 	children   bool
+	isAdmin    bool
 }
 
 func (s *releaseStub) ListReleases(context.Context, string) ([]*thunderdome.Release, error) {
@@ -58,9 +59,9 @@ func (s *releaseStub) ShipRelease(_ context.Context, _ string, _ string, _ strin
 func (s *releaseStub) ReopenRelease(context.Context, string, string) error { return s.err }
 
 func (s *releaseStub) SetItemsRelease(_ context.Context, _ string, _ string, itemIDs []string, _ string,
-	includeChildren bool,
+	includeChildren bool, isAdmin bool,
 ) error {
-	s.itemIDs, s.children = itemIDs, includeChildren
+	s.itemIDs, s.children, s.isAdmin = itemIDs, includeChildren, isAdmin
 	return s.err
 }
 
@@ -74,6 +75,7 @@ func TestReleaseHandlers(t *testing.T) {
 		err     error
 		status  int
 		check   func(*testing.T, *releaseStub)
+		role    string
 	}{
 		{name: "creates with tidied values", handler: (*Service).handleProjectReleaseCreate,
 			body: `{"name":"  Version   2 ","targetDate":"2027-01-31"}`, status: http.StatusOK,
@@ -104,7 +106,14 @@ func TestReleaseHandlers(t *testing.T) {
 			check: func(t *testing.T, s *releaseStub) {
 				assert.Equal(t, []string{scopeLookupID}, s.itemIDs)
 				assert.True(t, s.children)
+				assert.False(t, s.isAdmin)
 			}},
+		{name: "project admins may take items out of a released release", handler: (*Service).handleProjectItemRelease,
+			body: `{"itemIds":["` + scopeLookupID + `"]}`, role: thunderdome.AdminUserType, status: http.StatusOK,
+			check: func(t *testing.T, s *releaseStub) { assert.True(t, s.isAdmin) }},
+		{name: "members may not take items out of a released release", handler: (*Service).handleProjectItemRelease,
+			body: `{"itemIds":["` + scopeLookupID + `"]}`, err: thunderdome.ErrReleaseRemoveForbidden,
+			status: http.StatusForbidden},
 		{name: "needs items", handler: (*Service).handleProjectItemRelease, body: `{"itemIds":[]}`,
 			status: http.StatusBadRequest},
 	}
@@ -115,6 +124,7 @@ func TestReleaseHandlers(t *testing.T) {
 			s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), WorkItemDataSvc: stub}
 			ctx := context.WithValue(context.Background(), contextKeyUserID, ownerUserID)
 			ctx = context.WithValue(ctx, contextKeyUserType, thunderdome.RegisteredUserType)
+			ctx = context.WithValue(ctx, contextKeyUserProjectRole, tt.role)
 			req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/", strings.NewReader(tt.body))
 			req.SetPathValue("projectId", scopeProjectID)
 			req.SetPathValue("releaseId", scopeLookupID)

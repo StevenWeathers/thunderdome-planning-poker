@@ -22,6 +22,8 @@
     users: ItemAssignee[];
     releases: Release[];
     sprints: Sprint[];
+    /** whether the viewer administers the project */
+    isAdmin?: boolean;
     projectId: string;
     projectPrefix: string;
     /** an archived item's values stay as they are */
@@ -38,6 +40,7 @@
     users,
     releases,
     sprints,
+    isAdmin = false,
     projectId,
     projectPrefix,
     readOnly = false,
@@ -67,6 +70,8 @@
   const level = $derived(levelOf(item.typeId));
   const parents = $derived(others.filter(other => other.id !== item.id && levelOf(other.typeId) === level - 1));
   const releaseChoices = $derived(offeredReleases(releases, item.releaseId));
+  // only admins take an item out of a released release
+  const releaseLocked = $derived(!isAdmin && releases.some(entry => entry.id === item.releaseId && entry.releasedAt));
   // completed sprints take nothing new
   const sprintChoices = $derived(sprints.filter(sprint => sprint.state !== 'completed' || sprint.id === item.sprintId));
   const status = $derived(find('statuses', item.statusId));
@@ -271,6 +276,8 @@
                 id="fieldRelease"
                 class={control}
                 value={item.releaseId ?? ''}
+                disabled={releaseLocked}
+                title={releaseLocked ? $LL.releaseRemoveForbidden() : undefined}
                 onchange={event => save({ releaseId: value(event) })}
               >
                 <option class={optionClass} value="">{$LL.workItemNone()}</option>

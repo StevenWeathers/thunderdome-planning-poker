@@ -1360,6 +1360,7 @@ const en: BaseTranslation = {
   releaseDatesInvalid: "The target date can't be before the start date.",
   releaseItemsError: "Failed to change the release's items.",
   releaseReleasedError: 'That release has already been released.',
+  releaseRemoveForbidden: 'Only project admins can take items out of a released release.',
   backlog: 'Backlog',
   workItemSprint: 'Sprint',
   sprintCreate: 'Create sprint',
