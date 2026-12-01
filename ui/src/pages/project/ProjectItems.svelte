@@ -23,6 +23,7 @@
   import { AppConfig, appRoutes } from '../../config';
   import { onItemsChanged } from '../../components/workitem/itemModal';
   import LL from '../../i18n/i18n-svelte';
+  import { provideViewOnly } from '../../components/global/viewOnly';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -45,6 +46,8 @@
 
   let projectName = $state('');
   let meta = $state<Partial<ProjectMeta>>({});
+  const viewOnly = $derived(meta.role === 'VIEWER');
+  provideViewOnly(() => viewOnly);
   let lookups = $state<ItemLookups>(emptyLookups());
   let users = $state<ItemAssignee[]>([]);
   let labels = $state<string[]>([]);
@@ -198,7 +201,7 @@
     <TableContainer>
       <TableNav
         title={$LL.workItems()}
-        createBtnEnabled={ready}
+        createBtnEnabled={ready && !viewOnly}
         createBtnText={$LL.workItemCreate()}
         createButtonHandler={() => (showCreate = true)}
         createBtnTestId="item-create"
@@ -208,7 +211,7 @@
       {#if chosen.length}
         <div class="flex flex-wrap items-center gap-3 px-4 py-2 text-gray-800 dark:text-gray-200">
           <span role="status">{$LL.workItemsSelected({ count: chosen.length })}</span>
-          {#if AppConfig.FeaturePoker && gameChoices.length}
+          {#if !viewOnly && AppConfig.FeaturePoker && gameChoices.length}
             <SolidButton onClick={() => (showCreateGame = true)} testid="game-from-items">
               {$LL.gameFromItemsCreate()}
             </SolidButton>

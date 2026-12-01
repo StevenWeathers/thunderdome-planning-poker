@@ -12,6 +12,7 @@
   import CompleteSprint, { type SprintUnfinished } from '../../components/sprint/CompleteSprint.svelte';
   import CreateGameFromItems from '../../components/workitem/CreateGameFromItems.svelte';
   import { itemsToEstimate } from '../../components/workitem/gameItems';
+  import { provideViewOnly } from '../../components/global/viewOnly';
   import { childrenToMove } from '../../components/workitem/childrenToMove';
   import { formatReleaseDate } from '../../components/release/releases';
   import { emptyLookups, loadProjectItemContext } from '../../components/workitem/projectItems';
@@ -45,6 +46,8 @@
 
   let projectName = $state('');
   let meta = $state<Partial<ProjectMeta>>({});
+  const viewOnly = $derived(meta.role === 'VIEWER');
+  provideViewOnly(() => viewOnly);
   let lookups = $state<ItemLookups>(emptyLookups());
   let sprints = $state<Sprint[]>([]);
   // the items of each open sprint by its ID, and of the backlog under an empty one
@@ -246,7 +249,7 @@
         <a class="hover:underline" href="{appRoutes.projects}/{projectId}">{projectName}</a>
         <span class="text-gray-500 dark:text-gray-400">{$LL.backlog()}</span>
       </h1>
-      {#if ready}
+      {#if ready && !viewOnly}
         <SolidButton onClick={() => (showCreate = true)} testid="sprint-create">{$LL.sprintCreate()}</SolidButton>
       {/if}
     </div>
@@ -275,6 +278,7 @@
                 {/if}
               </div>
             </div>
+            {#if !viewOnly}
             <div class="flex flex-wrap gap-2">
               {#if sprint.state === 'active'}
                 <SolidButton onClick={() => (completing = sprint)} testid="sprint-complete">
@@ -297,6 +301,7 @@
                 </HollowButton>
               {/if}
             </div>
+            {/if}
           </div>
           {#if sprint.goal}
             <p class="mb-2 whitespace-pre-wrap break-words">{sprint.goal}</p>
@@ -325,7 +330,7 @@
             {$LL.backlog()}
             <span class="text-gray-500 dark:text-gray-400">{lists['']?.count ?? 0}</span>
           </h2>
-          {#if AppConfig.FeaturePoker && lists['']?.items.length}
+          {#if !viewOnly && AppConfig.FeaturePoker && lists['']?.items.length}
             <HollowButton
               color="blue"
               onClick={() => estimate('', `${projectName} ${$LL.backlog()}`)}
@@ -369,9 +374,11 @@
                   </a>
                   <span class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
                     {$LL.sprintCompletedOn({ date: new Date(sprint.completedAt!).toLocaleDateString() })}
+                    {#if !viewOnly}
                     <HollowButton color="blue" onClick={() => reopen(sprint)} testid="sprint-reopen">
                       {$LL.releaseReopen()}
                     </HollowButton>
+                    {/if}
                     {#if isAdmin}
                       <HollowButton color="red" onClick={() => (deleting = sprint)}>{$LL.delete()}</HollowButton>
                     {/if}

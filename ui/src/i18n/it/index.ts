@@ -278,6 +278,8 @@ const it: Translation = {
   importJiraXMLBadFileTypeError: 'Errore Tipo di file cattivo',
   importJiraXMLReadFileError: 'Errore di lettura del file ',
   jiraLoadMore: 'Carica altre storie',
+  watchersTitle: 'In osservazione ({count})',
+  viewOnlyNotice: 'Qui hai accesso in sola lettura: puoi guardare ma non apportare modifiche.',
   incorrectPassCode: 'Codice di accesso errato',
   inviteLinkCopyFailure: 'Impossibile copiare il link di invito negli appunti',
   inviteLinkCopySuccess: 'Link di invito copiato negli appunti',

@@ -191,7 +191,7 @@ func (d *Service) HealthCheckResponseSubmit(ctx context.Context, teamID string, 
 		`INSERT INTO thunderdome.health_check_response (health_check_id, user_id, answers)
 		SELECT hc.id, tu.user_id, $4::jsonb
 		FROM thunderdome.health_check hc
-		JOIN thunderdome.team_user tu ON tu.team_id = hc.team_id AND tu.user_id = $3
+		JOIN thunderdome.team_user tu ON tu.team_id = hc.team_id AND tu.user_id = $3 AND tu.role <> 'VIEWER'
 		WHERE hc.team_id = $1 AND hc.id = $2 AND hc.deadline > CURRENT_TIMESTAMP
 		ON CONFLICT (health_check_id, user_id)
 		DO UPDATE SET answers = EXCLUDED.answers, updated_at = CURRENT_TIMESTAMP;`,
@@ -262,7 +262,7 @@ func (d *Service) HealthCheckPendingUsers(ctx context.Context, teamID string, he
 		`SELECT u.id, u.name
 		FROM thunderdome.team_user tu
 		JOIN thunderdome.users u ON u.id = tu.user_id
-		WHERE tu.team_id = $1 AND NOT EXISTS (
+		WHERE tu.team_id = $1 AND tu.role <> 'VIEWER' AND NOT EXISTS (
 			SELECT 1 FROM thunderdome.health_check_response r
 			WHERE r.health_check_id = $2 AND r.user_id = tu.user_id
 		)

@@ -3,6 +3,7 @@
   import { Plus } from '@lucide/svelte';
   import GroupNameForm from './GroupNameForm.svelte';
   import RetroFeedbackItem from './RetroFeedbackItem.svelte';
+  import { useViewOnly } from '../global/viewOnly';
 
   interface Props {
     phase?: string;
@@ -25,6 +26,8 @@
     columnColors = {},
     sendSocketEvent = (event: string, value: any) => {},
   }: Props = $props();
+
+  const viewOnly = useViewOnly();
 
   // group ids on screen and the item being dragged, null when not dragging
   let idsAtDragStart = $state<string[] | null>(null);
@@ -130,6 +133,7 @@
       use:dndzone={{
         items: group.items,
         type: 'item',
+        dragDisabled: viewOnly(),
         dropTargetStyle: {},
         dropTargetClasses: ['outline', 'outline-2', 'outline-indigo-500', 'dark:outline-yellow-400'],
       }}

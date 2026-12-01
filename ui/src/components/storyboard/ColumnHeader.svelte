@@ -5,6 +5,7 @@
   import ActionsMenu from '../global/ActionsMenu.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import ColumnPersonasModal from './ColumnPersonasModal.svelte';
+  import { useViewOnly } from '../global/viewOnly';
 
   interface Props {
     goal: StoryboardGoal;
@@ -41,6 +42,8 @@
     selectAllStories = () => {},
     cancelSelection = () => {},
   }: Props = $props();
+
+  const viewOnly = useViewOnly();
 
   let showColumnDeleteConfirmation = $state(false);
   let showPersonaManagement = $state(false);
@@ -98,6 +101,7 @@
     >
       {columnName}
     </span>
+    {#if !viewOnly()}
     <ActionsMenu
       actions={[
         {
@@ -132,9 +136,12 @@
       iconSize="medium"
       disabled={columnOrderEditMode || columnSelectionMode}
     />
+    {/if}
   </div>
   <div class="w-full">
-    {#if selectionMode}
+    {#if viewOnly()}
+      <!-- nothing can be added -->
+    {:else if selectionMode}
       <div class="flex flex-col gap-1 text-sm" data-testid="story-selection-toolbar">
         <button
           type="button"

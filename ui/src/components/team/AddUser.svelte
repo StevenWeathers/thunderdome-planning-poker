@@ -39,7 +39,7 @@
     xfetch,
   }: Props = $props();
 
-  const roles = ['ADMIN', 'MEMBER'];
+  const roles = ['ADMIN', 'MEMBER', 'VIEWER'];
   const showDeptUsers = $derived(pageType === 'team' && deptId !== '');
   // a department team only takes people from its department, so offering the organization's would fail
   const showOrgUsers = $derived(pageType === 'department' || (pageType === 'team' && orgId !== '' && deptId === ''));

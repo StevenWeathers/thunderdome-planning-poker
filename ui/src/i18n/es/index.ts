@@ -277,6 +277,8 @@ const es: Translation = {
   importJiraXMLBadFileTypeError: 'Error tipo de archivo incorrecto',
   importJiraXMLReadFileError: 'Error al leer el archivo',
   jiraLoadMore: 'Cargar más historias',
+  watchersTitle: 'Observando ({count})',
+  viewOnlyNotice: 'Aquí tienes acceso de solo lectura: puedes ver, pero no hacer cambios.',
   incorrectPassCode: 'Código de acceso incorrecto',
   inviteLinkCopyFailure: 'No se ha podido copiar el enlace de invitación al portapapeles',
   inviteLinkCopySuccess: 'Enlace de invitación copiado en el portapapeles',

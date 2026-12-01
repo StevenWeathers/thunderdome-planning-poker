@@ -310,7 +310,8 @@
     xfetch(`/api/users/${$user.id}/teams?limit=100`)
       .then(res => res.json())
       .then(function (result) {
-        teams = result.data;
+        // sessions can't be added to a team that is only viewed
+        teams = result.data.filter((team: { role?: string }) => team.role !== 'VIEWER');
       })
       .catch(function () {
         notifications.danger($LL.getTeamsError());

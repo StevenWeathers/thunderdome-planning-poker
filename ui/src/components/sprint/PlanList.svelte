@@ -4,6 +4,7 @@
   import ItemBadge from '../workitem/ItemBadge.svelte';
   import ItemAssignees from '../workitem/ItemAssignees.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
+  import { useViewOnly } from '../global/viewOnly';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import type { ItemLookups, WorkItem } from '../../types/workitem';
@@ -23,6 +24,8 @@
   }
 
   let { items, lookups, projectId, label, emptyText, destinations, onDrop, onMove }: Props = $props();
+
+  const viewOnly = useViewOnly();
 
   // dragging shows its own arrangement until the saved one is loaded
   let rows = $derived(items);
@@ -65,6 +68,7 @@
     use:dndzone={{
       items: rows,
       type: 'plan-item',
+      dragDisabled: viewOnly(),
       dropTargetStyle: {},
       dropTargetClasses: ['outline', 'outline-2', 'outline-indigo-500'],
     }}
@@ -72,8 +76,10 @@
     onfinalize={handleFinalize}
   >
     {#each rows as item (item.id)}
-      <li class="flex cursor-grab flex-wrap items-center gap-3 px-3 py-2" data-testid="plan-row">
-        <GripVertical class="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
+      <li class="flex flex-wrap items-center gap-3 px-3 py-2" class:cursor-grab={!viewOnly()} data-testid="plan-row">
+        {#if !viewOnly()}
+          <GripVertical class="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
+        {/if}
         <div class="min-w-0 flex-1">
           <a
             class="break-words font-medium text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
@@ -95,6 +101,7 @@
           </div>
         </div>
         <ItemAssignees assignees={item.assignees} />
+        {#if !viewOnly()}
         <div class="w-36 shrink-0 text-sm">
           <SelectInput
             value="stay"
@@ -107,6 +114,7 @@
             {/each}
           </SelectInput>
         </div>
+        {/if}
       </li>
     {/each}
   </ul>

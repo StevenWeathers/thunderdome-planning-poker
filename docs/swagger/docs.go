@@ -28754,7 +28754,8 @@ const docTemplate = `{
                     "type": "string",
                     "enum": [
                         "MEMBER",
-                        "ADMIN"
+                        "ADMIN",
+                        "VIEWER"
                     ]
                 },
                 "user_id": {
@@ -30007,7 +30008,8 @@ const docTemplate = `{
                     "type": "string",
                     "enum": [
                         "MEMBER",
-                        "ADMIN"
+                        "ADMIN",
+                        "VIEWER"
                     ]
                 },
                 "user_id": {
@@ -30063,7 +30065,8 @@ const docTemplate = `{
                     "type": "string",
                     "enum": [
                         "MEMBER",
-                        "ADMIN"
+                        "ADMIN",
+                        "VIEWER"
                     ]
                 }
             }
@@ -30731,7 +30734,8 @@ const docTemplate = `{
                     "type": "string",
                     "enum": [
                         "MEMBER",
-                        "ADMIN"
+                        "ADMIN",
+                        "VIEWER"
                     ]
                 }
             }
@@ -30762,7 +30766,8 @@ const docTemplate = `{
                     "type": "string",
                     "enum": [
                         "MEMBER",
-                        "ADMIN"
+                        "ADMIN",
+                        "VIEWER"
                     ]
                 },
                 "title": {

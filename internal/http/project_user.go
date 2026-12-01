@@ -14,11 +14,11 @@ import (
 
 type projectAddUserRequestBody struct {
 	UserID string `json:"user_id" validate:"required,uuid"`
-	Role   string `json:"role" enums:"MEMBER,ADMIN" validate:"required,oneof=MEMBER ADMIN"`
+	Role   string `json:"role" enums:"MEMBER,ADMIN,VIEWER" validate:"required,oneof=MEMBER ADMIN VIEWER"`
 }
 
 type projectUpdateUserRequestBody struct {
-	Role string `json:"role" enums:"MEMBER,ADMIN" validate:"required,oneof=MEMBER ADMIN"`
+	Role string `json:"role" enums:"MEMBER,ADMIN,VIEWER" validate:"required,oneof=MEMBER ADMIN VIEWER"`
 }
 
 // decodeValid reads and validates a JSON request body, writing the failure response when it can't

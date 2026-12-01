@@ -53,6 +53,10 @@
   import ActiveUsers from '../../components/storyboard/ActiveUsers.svelte';
   import type { NotificationService } from '../../types/notifications';
   import GoalColumns from '../../components/storyboard/GoalColumns.svelte';
+  import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
+  import Watchers from '../../components/global/Watchers.svelte';
+  import type { Watcher } from '../../types/user';
+  import { provideViewOnly } from '../../components/global/viewOnly';
   import type { ApiClient } from '../../types/apiclient';
 
   interface Props {
@@ -85,6 +89,10 @@
     joinCode: '',
     owner_id: '',
   });
+  // viewers watch without taking part
+  let viewOnly = $state(false);
+  let watchers: Watcher[] = $state([]);
+  provideViewOnly(() => viewOnly);
   let showUsers = $state(false);
   let showColorLegend = $state(false);
   let showColorLegendForm = $state(false);
@@ -116,7 +124,15 @@
       case 'join_code_incorrect':
         notifications.danger($LL.incorrectPassCode());
         break;
+      case 'watchers_updated':
+        watchers = JSON.parse(parsedEvent.value);
+        break;
+      case 'view_only':
+        viewOnly = true;
+        break;
       case 'init':
+        viewOnly = false;
+        watchers = [];
         JoinPassRequired = false;
         storyboard = JSON.parse(parsedEvent.value);
         break;
@@ -441,7 +457,7 @@
     scale = Math.max(scale - 0.1, ZOOM_MIN);
   }
 
-  let isFacilitator = $derived(storyboard.facilitators.length > 0 && storyboard.facilitators.includes($user.id));
+  let isFacilitator = $derived(!viewOnly && storyboard.facilitators.includes($user.id));
 
   // falls back to the board if the user stops being a facilitator while reordering
   let showGoalOrder = $derived(goalOrderEditMode && isFacilitator);
@@ -544,9 +560,11 @@
           </div>
         </div>
         <div class="w-px h-8 bg-gray-300 dark:bg-gray-600 self-center"></div>
+        {#if !viewOnly}
         <SolidButton color="green" onClick={() => toggleAddGoal(undefined)()} testid="goal-add">
           <Plus class="inline-block w-4 h-4" />&nbsp;{$LL.storyboardAddGoal()}
         </SolidButton>
+        {/if}
         <SubMenu label="Storyboard Settings" icon={Settings} testId="storyboard-settings">
           {#snippet children({ toggleSubmenu })}
             <SubMenuItem
@@ -555,12 +573,14 @@
               icon={Users}
               label={$LL.personas()}
             />
+            {#if !viewOnly}
             <SubMenuItem
               onClickHandler={toggleEditLegend(toggleSubmenu)}
               testId="colorlegend"
               icon={SwatchBook}
               label={$LL.colorLegend()}
             />
+            {/if}
             <SubMenuItem
               onClickHandler={toggleExportStoryboard(toggleSubmenu)}
               testId="storyboard-export"
@@ -580,7 +600,7 @@
                 icon={Trash}
                 label={$LL.deleteStoryboard()}
               />
-            {:else}
+            {:else if !viewOnly}
               <SubMenuItem
                 onClickHandler={toggleBecomeFacilitator(toggleSubmenu)}
                 testId="become-facilitator"
@@ -608,6 +628,12 @@
       </SolidButton>
     </div>
   </div>
+  {#if viewOnly}
+    <div class="px-6 pt-3">
+      <ViewOnlyNotice />
+    </div>
+  {/if}
+  <Watchers {watchers} class="px-6 py-2 border-b border-gray-200 dark:border-gray-700" />
   {#if showUsers}
     <ActiveUsers
       users={storyboard.users}
@@ -631,9 +657,11 @@
         you organize stories into columns to map how work supports that outcome.
       </p>
       <div class="mt-6 flex justify-center">
+        {#if !viewOnly}
         <SolidButton color="green" onClick={() => toggleAddGoal(undefined)()} testid="goal-add-empty">
           <Plus class="inline-block w-4 h-4" />&nbsp;{$LL.storyboardAddGoal()}
         </SolidButton>
+        {/if}
       </div>
     </div>
   {/if}
@@ -670,9 +698,11 @@
               different types of work, or however else you'd like to group your stories.
             </p>
             <div class="mt-6 flex justify-center">
+              {#if !viewOnly}
               <SolidButton color="green" onClick={() => addColumn(goal.id)} testid="goal-col-add-empty">
                 <Plus class="inline-block w-4 h-4" />&nbsp;{$LL.storyboardAddColumn()}
               </SolidButton>
+              {/if}
             </div>
           </div>
         {:else}

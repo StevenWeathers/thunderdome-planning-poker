@@ -7,6 +7,8 @@ import (
 
 	"github.com/gorilla/websocket"
 	"go.uber.org/zap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // Subscription represents a subscription to a room.
@@ -14,6 +16,8 @@ type Subscription struct {
 	Conn   Connection
 	RoomID string
 	UserID string
+	// Watcher is set for viewers, who never joined the room's participants so don't leave them either
+	Watcher *thunderdome.Watcher
 }
 
 // WritePump pumps messages from the Hub to the websocket connection.
@@ -50,7 +54,8 @@ func (s *Subscription) ReadPump(
 	forceClosed := false
 	defer func() {
 		var UpdatedUsers string
-		if hub.retreatUser != nil {
+		retreat := hub.retreatUser != nil && s.Watcher == nil
+		if retreat {
 			UpdatedUsers = hub.retreatUser(s.RoomID, s.UserID)
 		}
 
@@ -65,7 +70,7 @@ func (s *Subscription) ReadPump(
 
 		hub.Unregister(*s)
 
-		if hub.retreatUser != nil {
+		if retreat {
 			userLeaveEvent := CreateSocketEvent("user_left", UpdatedUsers, s.UserID)
 			if hub.RoomExists(s.RoomID) {
 				hub.Broadcast(Message{Data: userLeaveEvent, Room: s.RoomID})
@@ -121,6 +126,10 @@ func (s *Subscription) ReadPump(
 		known = known && !hub.config.IgnoreClientEvents
 		if !known {
 			// never relay client frames verbatim, other clients trust them as server events
+			badEvent = true
+		}
+		// viewers can only watch, their events are dropped
+		if known && !badEvent && hub.ConfirmParticipant(ctx, s.RoomID, s.UserID) != nil {
 			badEvent = true
 		}
 		if known && !badEvent {

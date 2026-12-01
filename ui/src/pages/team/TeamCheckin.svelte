@@ -10,6 +10,8 @@
   import { Calendar, ChevronRight, Gift } from '@lucide/svelte';
   import Gauge from '../../components/Gauge.svelte';
   import LL from '../../i18n/i18n-svelte';
+  import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
+  import { provideViewOnly } from '../../components/global/viewOnly';
   import { user } from '../../stores';
   import { AppConfig, appRoutes } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
@@ -377,8 +379,9 @@
     xfetch(`${teamPrefix}/users?limit=1000&offset=0`)
       .then((res: Response) => res.json())
       .then(function (result: any) {
-        users = result.data;
-        userCount = result.meta.count;
+        // viewers don't check in, so they aren't waited on
+        users = result.data.filter((teamUser: TeamUser) => teamUser.role !== 'VIEWER');
+        userCount = result.meta.count - (result.data.length - users.length);
         userMap = users.reduce((prev: Map<string, UserDisplay>, cur: TeamUser) => {
           prev.set(cur.id, {
             id: cur.id,
@@ -632,7 +635,12 @@
   // Derived reactive values
   const isAdmin = $derived(organizationRole === 'ADMIN' || departmentRole === 'ADMIN' || teamRole === 'ADMIN');
 
-  const isTeamMember = $derived(organizationRole === 'ADMIN' || departmentRole === 'ADMIN' || teamRole !== '');
+  const viewOnly = $derived(!isAdmin && teamRole === 'VIEWER');
+  provideViewOnly(() => viewOnly);
+
+  const isTeamMember = $derived(
+    !viewOnly && (organizationRole === 'ADMIN' || departmentRole === 'ADMIN' || teamRole !== ''),
+  );
 
   const alreadyCheckedIn = $derived(
     checkins && checkins.find((c: TeamCheckin) => c.user.id === $user.id) !== undefined,
@@ -738,6 +746,9 @@
 </svelte:head>
 
 <PageLayout>
+  {#if viewOnly}
+    <ViewOnlyNotice />
+  {/if}
   <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
     <div class="min-w-0 md:grow">
       <div class="text-2xl font-semibold font-rajdhani leading-none dark:text-white sm:text-3xl">
@@ -808,6 +819,7 @@
             aria-hidden="true"
           />
         </div>
+        {#if !viewOnly}
         <SolidButton
           additionalClasses="font-rajdhani uppercase text-2xl"
           onClick={toggleCheckin}
@@ -815,6 +827,7 @@
           disabled={!selectedDate || alreadyCheckedIn || teamCheckinLocked}
           >{$LL.checkIn()}
         </SolidButton>
+        {/if}
       </div>
       {#if team.checkinTimezone || (isAdmin && selectedDate)}
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600 dark:text-slate-300">

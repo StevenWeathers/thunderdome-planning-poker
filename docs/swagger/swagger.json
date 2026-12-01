@@ -28746,7 +28746,8 @@
                     "type": "string",
                     "enum": [
                         "MEMBER",
-                        "ADMIN"
+                        "ADMIN",
+                        "VIEWER"
                     ]
                 },
                 "user_id": {
@@ -29999,7 +30000,8 @@
                     "type": "string",
                     "enum": [
                         "MEMBER",
-                        "ADMIN"
+                        "ADMIN",
+                        "VIEWER"
                     ]
                 },
                 "user_id": {
@@ -30055,7 +30057,8 @@
                     "type": "string",
                     "enum": [
                         "MEMBER",
-                        "ADMIN"
+                        "ADMIN",
+                        "VIEWER"
                     ]
                 }
             }
@@ -30723,7 +30726,8 @@
                     "type": "string",
                     "enum": [
                         "MEMBER",
-                        "ADMIN"
+                        "ADMIN",
+                        "VIEWER"
                     ]
                 }
             }
@@ -30754,7 +30758,8 @@
                     "type": "string",
                     "enum": [
                         "MEMBER",
-                        "ADMIN"
+                        "ADMIN",
+                        "VIEWER"
                     ]
                 },
                 "title": {

@@ -3,6 +3,7 @@
   import StoryCard from './StoryCard.svelte';
   import StoryCommentPreview from './StoryCommentPreview.svelte';
   import StoryForm from './StoryForm.svelte';
+  import { useViewOnly } from '../global/viewOnly';
   import type { StoryboardGoal, StoryboardColumn, StoryboardStory } from '../../types/storyboard';
   import type { ColorLegend } from '../../types/storyboard';
   import type { NotificationService } from '../../types/notifications';
@@ -44,6 +45,8 @@
     selectedStoryIds = [],
     toggleStorySelection = () => {},
   }: Props = $props();
+
+  const viewOnly = useViewOnly();
 
   let activeStoryId: string | null = $state(null);
   let showStoryDiscussion = $state(false);
@@ -152,7 +155,7 @@
       type: 'story' as const,
       dropTargetStyle: {},
       dropTargetClasses: ['outline', 'outline-2', 'outline-indigo-500', 'dark:outline-yellow-400'],
-      dragDisabled: columnOrderEditMode || selectionMode,
+      dragDisabled: viewOnly() || columnOrderEditMode || selectionMode,
     }}
     onconsider={handleDndConsider}
     onfinalize={handleDndFinalize}

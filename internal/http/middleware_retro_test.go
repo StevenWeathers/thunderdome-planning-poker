@@ -48,6 +48,7 @@ func TestRetroUserOnly(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			s := &Service{
 				RetroDataSvc: &retroAccessStub{allowed: tt.allowed, err: tt.err},
+				TeamDataSvc:  &viewerTeamStub{},
 				Logger:       otelzap.New(zap.NewNop()),
 			}
 			handler := s.retroUserOnly(func(http.ResponseWriter, *http.Request) {})

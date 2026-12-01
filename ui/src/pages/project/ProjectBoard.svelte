@@ -8,6 +8,7 @@
   import BoardSprint from '../../components/sprint/BoardSprint.svelte';
   import CompleteSprint, { type SprintUnfinished } from '../../components/sprint/CompleteSprint.svelte';
   import ItemFilters, { emptyItemFilters, type ItemFilterValues } from '../../components/workitem/ItemFilters.svelte';
+  import { provideViewOnly } from '../../components/global/viewOnly';
   import {
     emptyLookups,
     loadBlockedItems,
@@ -41,6 +42,8 @@
 
   let projectName = $state('');
   let meta = $state<Partial<ProjectMeta>>({});
+  const viewOnly = $derived(meta.role === 'VIEWER');
+  provideViewOnly(() => viewOnly);
   let lookups = $state<ItemLookups>(emptyLookups());
   let users = $state<ItemAssignee[]>([]);
   let labels = $state<string[]>([]);
@@ -226,7 +229,9 @@
               </SelectInput>
             </div>
           {/if}
+          {#if !viewOnly}
           <SolidButton onClick={() => (createStatus = '')} testid="item-create">{$LL.workItemCreate()}</SolidButton>
+          {/if}
         </div>
       {/if}
     </div>

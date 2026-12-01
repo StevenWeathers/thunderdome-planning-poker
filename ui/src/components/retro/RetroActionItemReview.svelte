@@ -15,6 +15,7 @@
   import ActionItemAssignees from './ActionItemAssignees.svelte';
   import ActionComments from './ActionComments.svelte';
   import Table from '../table/Table.svelte';
+  import { useViewOnly } from '../global/viewOnly';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -39,6 +40,8 @@
       role: '',
     },
   }: Props = $props();
+
+  const viewOnly = useViewOnly();
 
   const orgPrefix = $derived(team.organization_id !== '' ? `/api/organizations/${team.organization_id}` : '/api');
   const deptPrefix = $derived(team.department_id !== '' ? `${orgPrefix}/departments/${team.department_id}` : orgPrefix);
@@ -214,6 +217,7 @@
                   </button>
                 </RowCol>
                 <RowCol type="action">
+                  {#if !viewOnly()}
                   <CrudActions
                     editBtnClickHandler={toggleRetroActionEdit(item.retroId, item.id)}
                     deleteBtnEnabled={false}
@@ -223,6 +227,7 @@
                       <UsersRound />
                     </button>
                   </CrudActions>
+                  {/if}
                 </RowCol>
               </TableRow>
             {/each}

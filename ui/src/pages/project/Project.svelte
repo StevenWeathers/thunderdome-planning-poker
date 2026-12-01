@@ -16,6 +16,7 @@
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import AddExistingSession from '../../components/project/AddExistingSession.svelte';
   import type { ProjectMeta, ProjectTeam } from '../../types/project';
+  import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
   import ProjectDetails from '../../components/project/ProjectDetails.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
 
@@ -104,6 +105,7 @@
   }
 
   let meta = $state<Partial<ProjectMeta>>({});
+  const viewOnly = $derived(meta.role === 'VIEWER');
   function getProject() {
     xfetch(projectPrefix)
       .then(res => res.json())
@@ -251,6 +253,9 @@
       {project.name}
     </h1>
     <ProjectDetails {meta} description={project.description} />
+    {#if viewOnly}
+      <ViewOnlyNotice />
+    {/if}
 
     {#if FeaturePoker}
       <div class="w-full mb-6 lg:mb-8">
@@ -260,12 +265,14 @@
               {$LL.battles()}
             </h2>
           </div>
+          {#if !viewOnly}
           <div class="flex-1 text-right">
             <HollowButton onClick={() => toggleAddExisting('poker')} testid="poker-add-existing">
               {$LL.projectAddExisting()}
             </HollowButton>
             <SolidButton onClick={toggleCreateBattle}>{$LL.battleCreate()}</SolidButton>
           </div>
+          {/if}
         </div>
 
         <div class="flex flex-wrap">
@@ -295,12 +302,14 @@
               {$LL.retros()}
             </h2>
           </div>
+          {#if !viewOnly}
           <div class="flex-1 text-right">
             <HollowButton onClick={() => toggleAddExisting('retros')} testid="retros-add-existing">
               {$LL.projectAddExisting()}
             </HollowButton>
             <SolidButton onClick={toggleCreateRetro}>{$LL.createRetro()}</SolidButton>
           </div>
+          {/if}
         </div>
 
         <div class="flex flex-wrap">
@@ -330,12 +339,14 @@
               {$LL.storyboards()}
             </h2>
           </div>
+          {#if !viewOnly}
           <div class="flex-1 text-right">
             <HollowButton onClick={() => toggleAddExisting('storyboards')} testid="storyboards-add-existing">
               {$LL.projectAddExisting()}
             </HollowButton>
             <SolidButton onClick={toggleCreateStoryboard}>{$LL.createStoryboard()}</SolidButton>
           </div>
+          {/if}
         </div>
 
         <div class="flex flex-wrap">

@@ -150,6 +150,10 @@ func (s *Service) storyboardUserOnly(h http.HandlerFunc) http.HandlerFunc {
 			}
 		}
 
+		if !s.confirmParticipantRequest(w, r, thunderdome.SessionTypeStoryboard, storyboardID) {
+			return
+		}
+
 		h(w, r)
 	}
 }
@@ -182,6 +186,10 @@ func (s *Service) retroUserOnly(h http.HandlerFunc) http.HandlerFunc {
 				s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "USER_MUST_JOIN_RETRO"))
 				return
 			}
+		}
+
+		if !s.confirmParticipantRequest(w, r, thunderdome.SessionTypeRetro, retroID) {
+			return
 		}
 
 		h(w, r)
@@ -593,6 +601,11 @@ func (s *Service) teamUserOnly(h http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 
+		if !isReadRequest(r) && userType != thunderdome.AdminUserType && roles.IsViewer() {
+			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrViewerReadOnly.Error()))
+			return
+		}
+
 		if !s.verifyOrgPath(w, r) {
 			return
 		}
@@ -686,7 +699,22 @@ func (s *Service) subscribedTeamOnly(h http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
+// projectUserOnly validates that the request was made by a user of the project, viewers may only read
 func (s *Service) projectUserOnly(h http.HandlerFunc) http.HandlerFunc {
+	return s.projectReaderOnly(func(w http.ResponseWriter, r *http.Request) {
+		role, _ := r.Context().Value(contextKeyUserProjectRole).(string)
+		if !isReadRequest(r) && role == thunderdome.EntityViewerUserType {
+			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrViewerReadOnly.Error()))
+			return
+		}
+
+		h(w, r)
+	})
+}
+
+// projectReaderOnly is projectUserOnly for requests viewers may make whatever their method: those that only read, and
+// those that only change what the user follows
+func (s *Service) projectReaderOnly(h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 
 		ctx := r.Context()

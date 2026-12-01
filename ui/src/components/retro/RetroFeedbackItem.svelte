@@ -4,6 +4,7 @@
   import { DEVELOPER_REACTION_OPTIONS, type EmojiPickerItem, type EmojiPickerOption } from '../global/emoji-picker';
   import ItemComments from './ItemComments.svelte';
   import ItemTags from './ItemTags.svelte';
+  import { useViewOnly } from '../global/viewOnly';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
   import type { RetroItem, RetroItemReaction } from '../../types/retro';
@@ -39,13 +40,15 @@
     children,
   }: Props = $props();
 
+  const viewOnly = useViewOnly();
+
   let showComments = $state(false);
   let selectedItem = $state<RetroItem | null>(null);
 
   const interactionsDisabled = $derived(phase === 'brainstorm' && feedbackVisibility === 'hidden');
   // tags would hint at the content of feedback that is still hidden from this user
   const showTags = $derived(!interactionsDisabled || item.userId === $user.id);
-  const canEditTags = $derived(isFacilitator && !interactionsDisabled);
+  const canEditTags = $derived(!viewOnly() && isFacilitator && !interactionsDisabled);
   const itemReactions = $derived((item.reactions ?? []) as RetroItemReaction[]);
   const reactionSummary = $derived(
     DEVELOPER_REACTION_OPTIONS.map((option: EmojiPickerOption) => {
@@ -147,7 +150,7 @@
         <span data-testid="retro-feedback-item-comments">{item.comments?.length ?? 0}</span>
       </button>
     </div>
-    {#if phase === 'brainstorm' && item.userId === $user.id}
+    {#if !viewOnly() && phase === 'brainstorm' && item.userId === $user.id}
       <button
         aria-label="Delete feedback"
         onclick={handleDelete}
@@ -176,7 +179,7 @@
   <div class="mt-3 flex flex-wrap items-center gap-2" data-testid="retro-feedback-item-reactions">
     <EmojiPicker
       options={reactionSummary}
-      disabled={interactionsDisabled}
+      disabled={interactionsDisabled || viewOnly()}
       onToggle={handleReactionToggle}
       toggleAriaLabel="Open reaction picker"
       toggleTestId="reaction-picker-toggle"

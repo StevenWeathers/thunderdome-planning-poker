@@ -247,7 +247,7 @@ func (s *Service) handleProjectPokerGameRemove() http.HandlerFunc {
 //	@Router			/projects/{projectId}/poker/{gameId} [post]
 func (s *Service) handleLinkProjectPokerGame() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		s.linkProjectSession(w, r, "gameId", s.PokerDataSvc.ConfirmFacilitator,
+		s.linkProjectSession(w, r, "gameId", thunderdome.SessionTypePoker, s.PokerDataSvc.ConfirmFacilitator,
 			func(projectID string, gameID string) error {
 				return s.ProjectDataSvc.AssociatePoker(r.Context(), projectID, gameID)
 			})

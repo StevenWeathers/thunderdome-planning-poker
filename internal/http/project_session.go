@@ -40,8 +40,10 @@ func (s *Service) projectScope(w http.ResponseWriter, r *http.Request) (*thunder
 }
 
 // linkProjectSession links an existing session to the project. Only a facilitator of the session may link it, as
-// doing so shows it to everyone on the project.
+// doing so shows it to everyone on the project. A facilitator who may now only watch the session can't, as a role on
+// the project would let them take part again.
 func (s *Service) linkProjectSession(w http.ResponseWriter, r *http.Request, pathName string,
+	sessionType thunderdome.SessionType,
 	confirmFacilitator func(sessionID string, userID string) error,
 	associate func(projectID string, sessionID string) error,
 ) {
@@ -59,6 +61,10 @@ func (s *Service) linkProjectSession(w http.ResponseWriter, r *http.Request, pat
 			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "REQUIRES_FACILITATOR"))
 			return
 		}
+	}
+
+	if !s.confirmParticipantRequest(w, r, sessionType, ids[1]) {
+		return
 	}
 
 	if err := associate(ids[0], ids[1]); err != nil {

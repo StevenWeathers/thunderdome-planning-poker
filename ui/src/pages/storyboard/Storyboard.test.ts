@@ -128,3 +128,32 @@ describe('Storyboard bulk column delete', () => {
     expect(page.getByTestId('column-select').elements()).toHaveLength(0);
   });
 });
+
+describe('Storyboard for a viewer', () => {
+  beforeEach(() => {
+    user.create({ id: 'viewer', name: 'viewer', rank: 'REGISTERED', locale: 'en' } as any);
+  });
+
+  it('shows the board without anything to change it with', async () => {
+    setup();
+    await expect.element(page.getByTestId('goal-add')).toBeVisible();
+
+    receive('view_only', '');
+
+    await expect.element(page.getByTestId('view-only')).toBeVisible();
+    await expect.element(page.getByText('To Do')).toBeVisible();
+    expect(page.getByTestId('goal-add').query()).toBeNull();
+    expect(page.getByTestId('story-add').query()).toBeNull();
+    expect(page.getByTestId('column-actions-menu').query()).toBeNull();
+  });
+});
+
+describe('Storyboard watchers', () => {
+  it('names who is watching without opening the users panel', async () => {
+    setup();
+
+    receive('watchers_updated', [{ id: 'v1', name: 'Val Viewer', avatar: '', gravatarHash: '', pictureUrl: '' }]);
+
+    await expect.element(page.getByTestId('watchers').getByText('Val Viewer')).toBeVisible();
+  });
+});

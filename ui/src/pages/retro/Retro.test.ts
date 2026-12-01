@@ -215,3 +215,57 @@ describe('Retro phase auto advance', () => {
     expect(autoAdvances()).toBe(0);
   });
 });
+
+describe('Retro for a viewer', () => {
+  beforeEach(() => {
+    user.create({ id: 'viewer', name: 'viewer', rank: 'REGISTERED', locale: 'en' } as any);
+  });
+
+  afterEach(() => {
+    user.delete();
+  });
+
+  it('shows the feedback without anything to add it with', () => {
+    const { container } = setup({ phase: 'brainstorm' });
+    expect(container.querySelector('#newworked')).not.toBeNull();
+
+    receive('view_only', '');
+
+    expect(container.querySelector('[data-testid="view-only"]')).not.toBeNull();
+    expect(container.querySelector('#newworked')).toBeNull();
+    expect(container.querySelector('[data-testid="retro-settings"]')).toBeNull();
+    expect(container.textContent).toContain('Ship it');
+  });
+
+  it('has no voting controls', () => {
+    const { container } = setup();
+
+    receive('view_only', '');
+
+    expect(container.querySelector('[data-testid="vote-summary"]')).toBeNull();
+    expect(container.querySelector('button[aria-label="Vote for Deploys"]')).toBeNull();
+  });
+});
+
+describe('Retro watchers', () => {
+  beforeEach(() => {
+    user.create({ id: 'voter', name: 'voter', rank: 'REGISTERED', locale: 'en' } as any);
+  });
+
+  afterEach(() => {
+    user.delete();
+  });
+
+  it('names who is watching, apart from the participants', () => {
+    const { container } = setup();
+    expect(container.querySelector('[data-testid="watchers"]')).toBeNull();
+
+    receive('watchers_updated', [{ id: 'v1', name: 'Val Viewer', avatar: '', gravatarHash: '', pictureUrl: '' }]);
+    const watchers = container.querySelector('[data-testid="watchers"]');
+    expect(watchers?.textContent).toContain('Watching (1)');
+    expect(watchers?.textContent).toContain('Val Viewer');
+
+    receive('watchers_updated', []);
+    expect(container.querySelector('[data-testid="watchers"]')).toBeNull();
+  });
+});

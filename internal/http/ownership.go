@@ -50,7 +50,11 @@ func (s *Service) confirmProjectAccess(w http.ResponseWriter, r *http.Request, p
 			continue
 		}
 
-		isMember, _, err := s.ProjectDataSvc.IsUserProjectMember(ctx, sessionUserID, projectID)
+		isMember, role, err := s.ProjectDataSvc.IsUserProjectMember(ctx, sessionUserID, projectID)
+		if err == nil && role == thunderdome.EntityViewerUserType {
+			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrViewerReadOnly.Error()))
+			return false
+		}
 		if err != nil || !isMember {
 			s.Logger.Ctx(ctx).Warn("confirmProjectAccess denied", zap.Error(err),
 				zap.String("project_id", projectID), zap.String("session_user_id", sessionUserID))

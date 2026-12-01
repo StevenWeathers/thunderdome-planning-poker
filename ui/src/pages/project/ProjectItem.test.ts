@@ -199,3 +199,17 @@ describe('ProjectItem', () => {
     await expect.element(page.getByTestId('item-delete')).toBeVisible();
   });
 });
+
+describe('ProjectItem for a viewer', () => {
+  it('offers watching but nothing that changes the item', async () => {
+    const { xfetch } = setup('someone', 'VIEWER');
+
+    await userEvent.click(page.getByTestId('item-watch'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items/item-1/watch', { method: 'PUT' });
+    await expect.element(page.getByTestId('view-only')).toBeVisible();
+    for (const testId of ['item-archive', 'item-delete', 'item-title-edit', 'comment-add']) {
+      expect(page.getByTestId(testId).query()).toBeNull();
+    }
+  });
+});

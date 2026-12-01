@@ -277,6 +277,8 @@ const en: BaseTranslation = {
   importJiraXMLBadFileTypeError: 'Error bad file type',
   importJiraXMLReadFileError: 'Error reading file',
   jiraLoadMore: 'Load more stories',
+  watchersTitle: 'Watching ({count})',
+  viewOnlyNotice: 'You have view only access here, so you can look but not make changes.',
   incorrectPassCode: 'Incorrect passcode',
   inviteLinkCopyFailure: "Couldn't copy invite link to clipboard",
   inviteLinkCopySuccess: 'Invite Link copied to clipboard',

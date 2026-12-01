@@ -125,13 +125,26 @@ func (s *Service) ServeWs() http.HandlerFunc {
 		}
 
 		if userAllowed {
-			sub := s.hub.NewSubscriber(c.Ws, user.ID, roomID)
+			watching, watchErr := s.hub.IsWatching(ctx, roomID, user.ID)
+			if watchErr != nil {
+				return &wshub.AuthError{Code: 4005, Message: "internal error"}
+			}
 
-			users, _ := s.RetroService.RetroAddUser(roomID, user.ID)
-			updatedUsers, _ := json.Marshal(users)
+			var sub wshub.Subscription
+			if watching {
+				sub = s.hub.NewWatcher(c.Ws, user, roomID)
+			} else {
+				sub = s.hub.NewSubscriber(c.Ws, user.ID, roomID)
+			}
 
-			// retro was loaded before this user was marked active, send the current user list
-			retro.Users = users
+			var updatedUsers []byte
+			if !watching {
+				users, _ := s.RetroService.RetroAddUser(roomID, user.ID)
+				updatedUsers, _ = json.Marshal(users)
+
+				// retro was loaded before this user was marked active, send the current user list
+				retro.Users = users
+			}
 
 			tagOptions, tagErr := s.RetroService.GetRetroTagOptions(ctx, roomID, s.config.SubscriptionsEnabled)
 			if tagErr != nil {
@@ -146,8 +159,12 @@ func (s *Service) ServeWs() http.HandlerFunc {
 			initEvent := wshub.CreateSocketEvent("init", string(Retro), user.ID)
 			_ = sub.Conn.Write(websocket.TextMessage, initEvent)
 
-			userJoinedEvent := wshub.CreateSocketEvent("user_joined", string(updatedUsers), user.ID)
-			s.hub.Broadcast(wshub.Message{Data: userJoinedEvent, Room: roomID})
+			if watching {
+				_ = sub.Conn.Write(websocket.TextMessage, wshub.CreateSocketEvent("view_only", "", user.ID))
+			} else {
+				userJoinedEvent := wshub.CreateSocketEvent("user_joined", string(updatedUsers), user.ID)
+				s.hub.Broadcast(wshub.Message{Data: userJoinedEvent, Room: roomID})
+			}
 
 			go sub.WritePump()
 			go sub.ReadPump(ctx, s.hub)

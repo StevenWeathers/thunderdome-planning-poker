@@ -4,6 +4,7 @@
   import ActionsMenu from '../global/ActionsMenu.svelte';
   import UserAvatar from '../user/UserAvatar.svelte';
   import Comments from './Comments.svelte';
+  import { useViewOnly } from '../global/viewOnly';
   import LL from '../../i18n/i18n-svelte';
 
   import type { TeamUser, TeamCheckin as BaseTeamCheckin } from '../../types/team';
@@ -41,7 +42,9 @@
     onDeleteComment,
   }: Props = $props();
 
-  const canManageCheckin = $derived(checkin.user.id === currentUserId || isAdmin);
+  const viewOnly = useViewOnly();
+
+  const canManageCheckin = $derived(!viewOnly() && (checkin.user.id === currentUserId || isAdmin));
 </script>
 
 <article

@@ -190,3 +190,8 @@ func New(
 
 	return s
 }
+
+// RequireParticipant limits users the check rejects to watching
+func (s *Service) RequireParticipant(confirm func(ctx context.Context, roomID string, userID string) error) {
+	s.hub.RequireParticipant(confirm)
+}

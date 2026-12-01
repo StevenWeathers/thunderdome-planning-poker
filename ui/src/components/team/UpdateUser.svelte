@@ -33,7 +33,7 @@
     showDetails = true,
   }: Props = $props();
 
-  const roles = ['ADMIN', 'MEMBER'];
+  const roles = ['ADMIN', 'MEMBER', 'VIEWER'];
   const CUSTOM_TITLE = '__custom__';
 
   // a title that isn't in the organization's list is a custom one

@@ -32,6 +32,9 @@
   import AsyncControls from '../../components/poker/AsyncControls.svelte';
   import AsyncStories from '../../components/poker/AsyncStories.svelte';
   import { syncOwnVotes, type OwnVotes } from '../../components/poker/asyncVoting';
+  import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
+  import Watchers from '../../components/global/Watchers.svelte';
+  import type { Watcher } from '../../types/user';
 
   interface Props {
     battleId: string;
@@ -90,6 +93,9 @@
   let showEditGame: boolean = $state(false);
   let showDeleteGame: boolean = $state(false);
   let isSpectator: boolean = $state(false);
+  // viewers watch without taking part, they are never among the game's users
+  let viewOnly: boolean = $state(false);
+  let watchers: Watcher[] = $state([]);
   let voteStartTime: Date = $state(new Date());
   let showEndGameModal: boolean = $state(false);
   let gameOver: boolean = $derived(typeof pokerGame.endTime !== 'undefined' && pokerGame.endTime !== null);
@@ -128,7 +134,15 @@
       case 'join_code_incorrect':
         notifications.danger($LL.incorrectPassCode());
         break;
+      case 'watchers_updated':
+        watchers = JSON.parse(parsedEvent.value);
+        break;
+      case 'view_only':
+        viewOnly = true;
+        break;
       case 'init': {
+        viewOnly = false;
+        watchers = [];
         JoinPassRequired = false;
         pokerGame = JSON.parse(parsedEvent.value);
         points = pokerGame.pointValuesAllowed;
@@ -181,7 +195,7 @@
       case 'users_updated':
         pokerGame.users = JSON.parse(parsedEvent.value);
         const updatedWarrior = pokerGame.users.find(w => w.id === $user.id);
-        isSpectator = updatedWarrior.spectator;
+        isSpectator = updatedWarrior?.spectator ?? false;
         break;
       case 'plan_added':
         updatePlans(JSON.parse(parsedEvent.value));
@@ -494,7 +508,7 @@
   );
   let showVotingResults = $derived(pokerGame.activePlanId !== '' && pokerGame.votingLocked === true);
 
-  let isFacilitator = $derived(pokerGame.leaders.includes($user.id));
+  let isFacilitator = $derived(!viewOnly && pokerGame.leaders.includes($user.id));
 
   function voteTimeAlmostUp() {
     if ($user.notificationsEnabled) {
@@ -560,6 +574,9 @@
 </svelte:head>
 
 <PageLayout>
+  {#if viewOnly}
+    <ViewOnlyNotice />
+  {/if}
   <div class="mb-6 flex flex-wrap">
     <div class="w-full text-center md:w-2/3 md:text-left">
       {#if !gameOver && !isAsync}
@@ -644,7 +661,7 @@
           {ownVotes}
           votingLocked={pokerGame.votingLocked}
           deadline={pokerGame.votingDeadline}
-          {isSpectator}
+          isSpectator={isSpectator || viewOnly}
           {isFacilitator}
           {gameOver}
           hideVoterIdentity={pokerGame.hideVoterIdentity}
@@ -666,7 +683,7 @@
               averageRounding={pokerGame.pointAverageRounding}
             />
           </div>
-        {:else}
+        {:else if !viewOnly}
           <div class="flex flex-wrap mb-4 -mx-2 mb-4 lg:mb-6">
             {#each points as point}
               <div class="w-1/4 md:w-1/6 px-2 mb-4">
@@ -740,9 +757,11 @@
         {/if}
       </div>
 
+      <Watchers {watchers} class="bg-white dark:bg-gray-800 shadow-lg p-4 mb-4 rounded-lg" />
+
       <div class="bg-white dark:bg-gray-800 shadow-lg p-4 mb-4 rounded-lg">
         <InviteUser {hostname} battleId={pokerGame.id} joinCode={pokerGame.joinCode} {notifications} />
-        {#if !isFacilitator}
+        {#if !isFacilitator && !viewOnly}
           <div class="mt-4 text-right">
             <HollowButton color="red" onClick={abandonBattle} testid="battle-abandon">
               {$LL.battleAbandon()}

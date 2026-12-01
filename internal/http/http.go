@@ -116,6 +116,10 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		WebsocketSubdomain: a.Config.WebsocketConfig.WebsocketSubdomain,
 	}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc, a.CheckinDataSvc, a.TeamDataSvc)
 
+	pokerSvc.RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypePoker))
+	retroSvc.RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypeRetro))
+	storyboardSvc.RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypeStoryboard))
+
 	a.userSockets = []socketRevoker{pokerSvc, retroSvc, storyboardSvc, checkinSvc}
 	a.teamSockets = checkinSvc
 
@@ -756,7 +760,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/reporter-candidates", projectUser(a.handleGetProjectReporterCandidates()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items", projectUser(a.handleGetProjectItems()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/items", projectUser(a.handleProjectItemCreate()))
-		router.Handle("POST "+prefix+"/api/projects/{projectId}/item-export", projectUser(a.handleProjectItemExport()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/item-export", a.userOnly(a.projectReaderOnly(a.handleProjectItemExport())))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}", projectUser(a.handleGetProjectItem()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}", projectUser(a.handleProjectItemUpdate()))
 		router.Handle("PATCH "+prefix+"/api/projects/{projectId}/items/{itemId}", projectUser(a.handleProjectItemPatch()))
@@ -795,8 +799,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/item-sprint", projectUser(a.handleProjectItemSprint()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/blocked-items", projectUser(a.handleGetProjectBlockedItems()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/watch", projectUser(a.handleGetProjectItemWatch()))
-		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/watch", projectUser(a.handleProjectItemWatch(true)))
-		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}/watch", projectUser(a.handleProjectItemWatch(false)))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/watch", a.userOnly(a.projectReaderOnly(a.handleProjectItemWatch(true))))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}/watch", a.userOnly(a.projectReaderOnly(a.handleProjectItemWatch(false))))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/comments", projectUser(a.handleGetItemComments()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/items/{itemId}/comments", projectUser(a.handleItemCommentCreate()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/comments/{commentId}", projectUser(a.handleItemCommentUpdate()))

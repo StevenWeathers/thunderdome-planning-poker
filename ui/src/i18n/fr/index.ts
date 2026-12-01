@@ -278,6 +278,8 @@ const fr: Translation = {
   importJiraXMLBadFileTypeError: 'Erreur de type de fichier incorrect',
   importJiraXMLReadFileError: 'Erreur de lecture du fichier',
   jiraLoadMore: 'Charger plus de stories',
+  watchersTitle: 'Observateurs ({count})',
+  viewOnlyNotice: 'Vous avez un accès en lecture seule : vous pouvez consulter, mais rien modifier.',
   incorrectPassCode: "Code d'accès incorrect",
   inviteLinkCopyFailure: "Impossible de copier le lien d'invitation dans le presse-papiers",
   inviteLinkCopySuccess: "Lien d'invitation copié dans le presse-papiers",

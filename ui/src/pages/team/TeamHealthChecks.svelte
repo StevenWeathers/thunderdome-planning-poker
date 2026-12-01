@@ -61,7 +61,7 @@
       .then(res => res.json())
       .then(result => {
         teamName = result.data.team.name;
-        isTeamMember = !!result.data.teamRole;
+        isTeamMember = !!result.data.teamRole && result.data.teamRole !== 'VIEWER';
       })
       .catch(() => {
         notifications.danger($LL.teamGetError());

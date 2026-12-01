@@ -21,6 +21,8 @@
   import { user } from '../../stores';
   import { validateUserIsAdmin } from '../../validationUtils';
   import { appRoutes } from '../../config';
+  import { provideViewOnly } from '../global/viewOnly';
+  import ViewOnlyNotice from '../global/ViewOnlyNotice.svelte';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -77,8 +79,11 @@
   const lookups = $derived(context?.lookups ?? emptyLookups());
   const meta = $derived(context?.meta ?? {});
   const isAdmin = $derived(meta.role === 'ADMIN' || validateUserIsAdmin($user));
-  const canDelete = $derived(item !== null && (item.createdBy === $user.id || isAdmin));
+  const viewOnly = $derived(meta.role === 'VIEWER');
+  provideViewOnly(() => viewOnly);
+  const canDelete = $derived(!viewOnly && item !== null && (item.createdBy === $user.id || isAdmin));
   const archived = $derived(Boolean(item?.archivedAt));
+  const locked = $derived(archived || viewOnly);
 
   const dirty = { title: false, description: false, comments: false };
   function setDirty(part: keyof typeof dirty, value: boolean) {
@@ -286,7 +291,9 @@
           itemId={item.id}
           version="{item.updatedAt}:{commented}"
         />
-        {#if archived}
+        {#if viewOnly}
+          <!-- viewers can't archive or restore -->
+        {:else if archived}
           <HollowButton onClick={() => changeArchive('restore')} testid="item-restore">
             {$LL.workItemRestore()}
           </HollowButton>
@@ -321,6 +328,10 @@
       </div>
     </div>
 
+    {#if viewOnly}
+      <ViewOnlyNotice />
+    {/if}
+
     {#if archived}
       <p
         class="mb-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200"
@@ -336,7 +347,7 @@
         <ItemTitle
           itemKey={item.itemKey}
           title={item.title}
-          readOnly={archived}
+          readOnly={locked}
           onSave={title => save({ title })}
           onDirty={value => setDirty('title', value)}
         />
@@ -345,7 +356,7 @@
           html={item.description}
           people={context.users}
           {projectPrefix}
-          readOnly={archived}
+          readOnly={locked}
           onSave={description => save({ description })}
           onDirty={value => setDirty('description', value)}
           {xfetch}
@@ -362,7 +373,7 @@
           onAddDetailed={() => (showAddChild = true)}
           {xfetch}
           {notifications}
-          readOnly={archived}
+          readOnly={locked}
         />
 
         <ItemLinks
@@ -372,7 +383,7 @@
           {projectId}
           itemId={item.id}
           version={item.updatedAt}
-          readOnly={archived}
+          readOnly={locked}
           onChange={changed}
         />
 
@@ -406,7 +417,7 @@
               {projectPrefix}
               itemId={item.id}
               {isAdmin}
-              readOnly={archived}
+              readOnly={locked}
               people={context.users}
               onSaved={() => (commented += 1)}
               onDirty={value => setDirty('comments', value)}
@@ -428,7 +439,7 @@
           {isAdmin}
           {projectId}
           {projectPrefix}
-          readOnly={archived}
+          readOnly={locked}
           onSave={save}
           {xfetch}
           {notifications}
