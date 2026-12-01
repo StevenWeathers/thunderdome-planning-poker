@@ -531,6 +531,8 @@ A project belongs to an organization, a department or a team. Open its **Project
   created.
 - Use **Settings** in the project's sidebar to change the name, description or visibility later, or to delete
   the project.
+- To fill a new project from Jira, tick **Import the issues of a Jira project into it** when creating it, and
+  [see below](#import-a-jira-project-into-a-project).
 
 ### Who can open a Project
 
@@ -658,6 +660,16 @@ administers the project can do it, with their own [connection](#connections-prem
 that owns the project needs a subscription. Open **Settings** in the project's sidebar and choose **Import issues**.
 Without one, the settings page and the import page say so, and offer to subscribe, instead of the import. An
 import already under way can still be looked at and cancelled, but a new one can't be started or run.
+
+**Into a new project.** When creating a project, tick **Import the issues of a Jira project
+into it**, choose the connection and the Jira project, and the project's key and name are filled in from it where
+they fit, so that `ABC-12` stays `ABC-12`. A key is 2 to 10 letters or numbers and can't be changed afterwards, so
+one Jira has that doesn't fit, such as one with an underscore, is left for you to choose. **Create and read the
+issues** makes the project and takes you to the import, which carries on from step 2 below, as the issues are already being read. If the import can't be
+started, the empty project is removed again. Those who administer the team, department or organization can do
+this from its **Projects** page, once it is subscribed.
+
+For an existing project:
 
 1. **Choose** a connection and the Jira project, then **Read the issues**. They are read in the background, so you can
    leave and come back. One import reads up to 10,000 issues, and a project has one import at a time. A connection

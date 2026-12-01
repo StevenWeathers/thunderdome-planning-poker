@@ -163,6 +163,8 @@
   {#if AppConfig.FeatureProject}
     <div class="mt-8">
       <ProjectsList
+        subscribed={team.subscribed || organization.subscribed}
+        {router}
         {xfetch}
         {notifications}
         {projects}

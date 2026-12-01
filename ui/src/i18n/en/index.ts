@@ -1713,6 +1713,10 @@ const en: BaseTranslation = {
   projectImportErrorCreate:
     'Making types, statuses and priorities needs you to administer the team or organization that owns the project, and it to be subscribed.',
   projectImportSubscribe: 'Import the issues of a Jira project into this project as work items.',
+  projectImportAlso: 'Import the issues of a Jira project into it',
+  projectImportKeyHint:
+    'The key can not be changed later. Choosing a Jira project fills in its key where it fits, so that ABC-12 stays ABC-12 here.',
+  projectImportCreateAndImport: 'Create and read the issues',
 };
 
 export default en;

@@ -6904,6 +6904,18 @@ type RootTranslation = {
 	 * I​m​p​o​r​t​ ​t​h​e​ ​i​s​s​u​e​s​ ​o​f​ ​a​ ​J​i​r​a​ ​p​r​o​j​e​c​t​ ​i​n​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t​ ​a​s​ ​w​o​r​k​ ​i​t​e​m​s​.
 	 */
 	projectImportSubscribe: string
+	/**
+	 * I​m​p​o​r​t​ ​t​h​e​ ​i​s​s​u​e​s​ ​o​f​ ​a​ ​J​i​r​a​ ​p​r​o​j​e​c​t​ ​i​n​t​o​ ​i​t
+	 */
+	projectImportAlso: string
+	/**
+	 * T​h​e​ ​k​e​y​ ​c​a​n​ ​n​o​t​ ​b​e​ ​c​h​a​n​g​e​d​ ​l​a​t​e​r​.​ ​C​h​o​o​s​i​n​g​ ​a​ ​J​i​r​a​ ​p​r​o​j​e​c​t​ ​f​i​l​l​s​ ​i​n​ ​i​t​s​ ​k​e​y​ ​w​h​e​r​e​ ​i​t​ ​f​i​t​s​,​ ​s​o​ ​t​h​a​t​ ​A​B​C​-​1​2​ ​s​t​a​y​s​ ​A​B​C​-​1​2​ ​h​e​r​e​.
+	 */
+	projectImportKeyHint: string
+	/**
+	 * C​r​e​a​t​e​ ​a​n​d​ ​r​e​a​d​ ​t​h​e​ ​i​s​s​u​e​s
+	 */
+	projectImportCreateAndImport: string
 }
 
 export type TranslationFunctions = {
@@ -13613,6 +13625,18 @@ export type TranslationFunctions = {
 	 * Import the issues of a Jira project into this project as work items.
 	 */
 	projectImportSubscribe: () => LocalizedString
+	/**
+	 * Import the issues of a Jira project into it
+	 */
+	projectImportAlso: () => LocalizedString
+	/**
+	 * The key can not be changed later. Choosing a Jira project fills in its key where it fits, so that ABC-12 stays ABC-12 here.
+	 */
+	projectImportKeyHint: () => LocalizedString
+	/**
+	 * Create and read the issues
+	 */
+	projectImportCreateAndImport: () => LocalizedString
 }
 
 export type Formatters = {}

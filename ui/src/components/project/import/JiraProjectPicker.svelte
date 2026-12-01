@@ -1,0 +1,143 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+
+  import SelectInput from '../../forms/SelectInput.svelte';
+  import TextInput from '../../forms/TextInput.svelte';
+  import { importErrorMessage } from './importErrors';
+  import { user } from '../../../stores';
+  import LL from '../../../i18n/i18n-svelte';
+
+  import type { ApiClient } from '../../../types/apiclient';
+  import type { NotificationService } from '../../../types/notifications';
+  import type { Connection, IssueContainer } from '../../../types/integration';
+
+  interface Props {
+    /** the connection chosen, empty until one is */
+    connectionId?: string;
+    /** the key of the Jira project chosen, empty until one is */
+    containerKey?: string;
+    /** called with the Jira project when one is chosen, and with nothing when the choice is cleared */
+    onchosen?: (project: IssueContainer | undefined) => void;
+    /** keeps the ids of two pickers on a page apart */
+    idPrefix?: string;
+    xfetch: ApiClient;
+    notifications: NotificationService;
+  }
+
+  let {
+    connectionId = $bindable(''),
+    containerKey = $bindable(''),
+    onchosen = () => {},
+    idPrefix = 'import',
+    xfetch,
+    notifications,
+  }: Props = $props();
+
+  let connections = $state<Connection[]>([]);
+  let loaded = $state(false);
+  let jiraProjects = $state<IssueContainer[]>([]);
+  let projectQuery = $state('');
+  // answers for an earlier connection or search are ignored
+  let request = 0;
+  let debounce: ReturnType<typeof setTimeout> | undefined;
+
+  const base = () => `/api/users/${$user.id}/connections`;
+  // the chosen project is listed even when a search has left it out
+  const listed = $derived(
+    containerKey !== '' && !jiraProjects.some(p => p.key === containerKey)
+      ? [{ key: containerKey, name: containerKey }, ...jiraProjects]
+      : jiraProjects,
+  );
+
+  const fail = async (error: unknown) => notifications.danger(await importErrorMessage(error, $LL));
+
+  function loadConnections() {
+    xfetch(base())
+      .then(res => res.json())
+      .then(result => {
+        // one that needs its token replaced can't be used
+        connections = (result.data as Connection[]).filter(c => c.provider.startsWith('jira_') && c.status === 'ok');
+        loaded = true;
+      })
+      .catch(fail);
+  }
+
+  function loadProjects() {
+    const current = ++request;
+    xfetch(`${base()}/${connectionId}/projects?query=${encodeURIComponent(projectQuery)}`)
+      .then(res => res.json())
+      .then(result => {
+        if (current === request) {
+          jiraProjects = result.data;
+        }
+      })
+      .catch(fail);
+  }
+
+  function chooseConnection() {
+    request++;
+    jiraProjects = [];
+    projectQuery = '';
+    containerKey = '';
+    onchosen(undefined);
+    if (connectionId !== '') {
+      loadProjects();
+    }
+  }
+
+  function chooseProject() {
+    onchosen(jiraProjects.find(p => p.key === containerKey));
+  }
+
+  function searchProjects() {
+    clearTimeout(debounce);
+    debounce = setTimeout(loadProjects, 300);
+  }
+
+  onMount(loadConnections);
+</script>
+
+{#if loaded && connections.length === 0}
+  <p class="text-gray-700 dark:text-gray-300" data-testid="import-no-connection">{$LL.projectImportNoConnection()}</p>
+{:else}
+  <div class="space-y-4">
+    <div>
+      <label class="block font-medium text-gray-700 dark:text-gray-300 mb-1" for="{idPrefix}-connection">
+        {$LL.projectImportConnection()}
+      </label>
+      <SelectInput id="{idPrefix}-connection" bind:value={connectionId} onchange={chooseConnection}>
+        <option value="">{$LL.projectImportChooseConnection()}</option>
+        {#each connections as connection (connection.id)}
+          <option value={connection.id}>{connection.name}</option>
+        {/each}
+      </SelectInput>
+    </div>
+
+    {#if connectionId !== ''}
+      <div>
+        <label class="block font-medium text-gray-700 dark:text-gray-300 mb-1" for="{idPrefix}-jira-project">
+          {$LL.projectImportJiraProject()}
+        </label>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <div class="sm:w-1/3">
+            <TextInput
+              aria-label={$LL.jiraSearchProjectSearch()}
+              placeholder={$LL.jiraSearchProjectSearch()}
+              bind:value={projectQuery}
+              oninput={searchProjects}
+              autocomplete="off"
+            />
+          </div>
+          <div class="flex-1">
+            <SelectInput id="{idPrefix}-jira-project" bind:value={containerKey} onchange={chooseProject}>
+              <option value="">{$LL.projectImportChooseProject()}</option>
+              {#each listed as jiraProject (jiraProject.key)}
+                <option value={jiraProject.key}>{jiraProject.name} ({jiraProject.key})</option>
+              {/each}
+            </SelectInput>
+          </div>
+        </div>
+      </div>
+    {/if}
+  </div>
+{/if}

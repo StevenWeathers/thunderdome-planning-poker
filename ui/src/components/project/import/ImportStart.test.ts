@@ -45,7 +45,7 @@ describe('ImportStart', () => {
     setup({}, []);
 
     await expect.element(page.getByTestId('import-no-connection')).toBeInTheDocument();
-    expect(page.getByTestId('import-read').query()).toBeNull();
+    await expect.element(page.getByTestId('import-read')).toBeDisabled();
   });
 
   it('lists the projects of the connection, and starts reading the one chosen', async () => {

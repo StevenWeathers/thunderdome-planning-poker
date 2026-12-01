@@ -4,10 +4,15 @@
   import SolidButton from '../global/SolidButton.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import Checkbox from '../forms/Checkbox.svelte';
+  import FeatureSubscribeBanner from '../global/FeatureSubscribeBanner.svelte';
+  import JiraProjectPicker from './import/JiraProjectPicker.svelte';
+  import { importErrorMessage } from './import/importErrors';
+  import { appRoutes } from '../../config';
   import { onMount } from 'svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
+  import type { IssueContainer } from '../../types/integration';
 
   interface Props {
     xfetch: ApiClient;
@@ -27,6 +32,10 @@
     isPublic?: boolean;
     /** shows the form on the page instead of in a dialog */
     inline?: boolean;
+    /** offers to fill a new project from a Jira project, or says it needs a subscription. Nothing when absent. */
+    jiraImport?: 'available' | 'subscribe';
+    /** takes the person to the import once it has started */
+    router?: any;
   }
 
   let {
@@ -46,7 +55,51 @@
     teamId = '',
     isPublic = $bindable(false),
     inline = false,
+    jiraImport,
+    router,
   }: Props = $props();
+
+  // a project made to be filled from Jira takes its key and name from it, which can still be changed
+  let importIssues = $state(false);
+  let jiraConnectionId = $state('');
+  let jiraProjectKey = $state('');
+  let filledKey = '';
+  let filledName = '';
+
+  function fillFrom(jira: IssueContainer | undefined) {
+    if (!jira) {
+      return;
+    }
+    const key = jira.key.toUpperCase();
+    // the permanent key is the Jira key where it fits, so that ABC-12 stays ABC-12
+    if (/^[A-Z0-9]{2,10}$/.test(key) && (projectKey === '' || projectKey === filledKey)) {
+      projectKey = key;
+      filledKey = key;
+    }
+    if (projectName === '' || projectName === filledName) {
+      projectName = jira.name;
+      filledName = jira.name;
+    }
+  }
+
+  /** starts reading the Jira project into the project just made, taking the project away again when it can't */
+  async function startImport(created: { id: string }): Promise<boolean> {
+    try {
+      await xfetch(`/api/projects/${created.id}/imports`, {
+        body: { connectionId: jiraConnectionId, containerKey: jiraProjectKey },
+      });
+
+      return true;
+    } catch (error) {
+      // an empty project isn't what was asked for
+      await xfetch(`${apiPrefix}/projects/${created.id}`, { method: 'DELETE' }).catch(() =>
+        notifications.danger($LL.projectRemoveError()),
+      );
+      notifications.danger(await importErrorMessage(error, $LL));
+
+      return false;
+    }
+  }
 
   function toggleClose() {
     if (projectId != '') {
@@ -89,13 +142,22 @@
         }
         return res.json();
       })
-      .then(function (result) {
+      .then(async function (result) {
         if (projectId !== '') {
           notifications.success($LL.projectUpdateSuccess());
           handleUpdate();
-        } else {
-          notifications.success($LL.projectCreateSuccess());
-          handleCreate();
+          return;
+        }
+
+        const created = result.data;
+        const importing = importIssues && jiraImport === 'available';
+        if (importing && !(await startImport(created))) {
+          return;
+        }
+        notifications.success($LL.projectCreateSuccess());
+        handleCreate(created);
+        if (importing) {
+          router?.route(`${appRoutes.projects}/${created.id}/import`);
         }
       })
       .catch(function (error) {
@@ -117,7 +179,12 @@
   });
 
   let createDisabled = $derived(
-    projectName === '' || projectKey === '' || !projectKeyValid() || projectKey.length < 2 || projectKey.length > 10,
+    projectName === '' ||
+      projectKey === '' ||
+      !projectKeyValid() ||
+      projectKey.length < 2 ||
+      projectKey.length > 10 ||
+      (importIssues && (jiraConnectionId === '' || jiraProjectKey === '')),
   );
 
   function handleProjectKeyInput(event: Event) {
@@ -220,6 +287,32 @@
       </div>
     {/if}
 
+    {#if !projectId && jiraImport === 'available'}
+      <div class="mb-4 space-y-3 rounded-lg border border-gray-200 dark:border-gray-700 p-3" data-testid="project-import-option">
+        <Checkbox
+          bind:checked={importIssues}
+          id="projectImportIssues"
+          name="projectImportIssues"
+          label={$LL.projectImportAlso()}
+        />
+        {#if importIssues}
+          <p class="text-sm text-gray-500 dark:text-gray-400">{$LL.projectImportKeyHint()}</p>
+          <JiraProjectPicker
+            idPrefix="create"
+            bind:connectionId={jiraConnectionId}
+            bind:containerKey={jiraProjectKey}
+            onchosen={fillFrom}
+            {xfetch}
+            {notifications}
+          />
+        {/if}
+      </div>
+    {:else if !projectId && jiraImport === 'subscribe'}
+      <div data-testid="project-import-subscribe">
+        <FeatureSubscribeBanner salesPitch={$LL.projectImportSubscribe()} />
+      </div>
+    {/if}
+
     <!-- Show scope information -->
     {#if teamId || departmentId || organizationId}
       <div class="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
@@ -239,7 +332,7 @@
     <div>
       <div class="text-right">
         <SolidButton type="submit" disabled={createDisabled}>
-          {projectId ? $LL.projectUpdate() : $LL.projectCreate()}
+          {projectId ? $LL.projectUpdate() : importIssues ? $LL.projectImportCreateAndImport() : $LL.projectCreate()}
         </SolidButton>
       </div>
     </div>

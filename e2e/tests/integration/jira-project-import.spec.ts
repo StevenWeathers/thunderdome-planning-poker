@@ -194,6 +194,46 @@ test.describe(
       ]);
     });
 
+    test("makes a new project with the key of the Jira project, and fills it", async ({
+      page,
+      member,
+      connection,
+      testDatabase,
+    }) => {
+      const { seeder, pool } = testDatabase;
+      const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+      // an admin of the team, who isn't one of the organization it is in
+      const owner = await seeder.createUser(`Owner ${run}`, `new-owner-${run}@thunderdome.dev`);
+      const org = await seeder.createOrganization(`New Org ${run}`, owner.id);
+      const team = await seeder.createOrgTeam(`New Team ${run}`, org.id);
+      await seeder.addUserToTeam(member.id, team.id, "ADMIN");
+
+      const importing = new ProjectImportPage(page);
+      const dialog = await importing.createFromJira(org.id, team.id, connection.id);
+
+      // the key and name come from Jira, which a project can't change its key from afterwards
+      await expect(dialog.getByLabel("Project Key")).toHaveValue("ABC");
+      await expect(dialog.getByLabel("Name", { exact: true })).toHaveValue("Apples");
+      await dialog.getByRole("button", { name: "Create and read the issues" }).click();
+
+      // taken to the import, which is already reading
+      await expect(page).toHaveURL(new RegExp("/projects/[0-9a-f-]{36}/import$"));
+      await importing.mapping.waitFor();
+      await importing.run();
+      await expect(importing.report).toContainText("3 made", { timeout: 30_000 });
+
+      const made = await pool.query(
+        "SELECT id FROM thunderdome.project WHERE team_id = $1 AND project_key = 'ABC'",
+        [team.id],
+      );
+      expect(made.rows).toHaveLength(1);
+      // so that ABC-1 stays ABC-1
+      const items = new ProjectItemsPage(page);
+      await items.goto(made.rows[0].id);
+      await expect(items.row("Fix the login page")).toContainText("ABC-1");
+      await expect(items.row("Add dark mode")).toContainText("ABC-3");
+    });
+
     test("is for those who administer the project", async ({ page, member, testDatabase }) => {
       const { seeder, pool } = testDatabase;
       const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;

@@ -1723,6 +1723,10 @@ const es: Translation = {
   projectImportErrorCreate:
     'Crear tipos, estados y prioridades requiere que administres el equipo o la organización propietaria del proyecto, y que tenga una suscripción.',
   projectImportSubscribe: 'Importa las incidencias de un proyecto de Jira en este proyecto como elementos de trabajo.',
+  projectImportAlso: 'Importar en él las incidencias de un proyecto de Jira',
+  projectImportKeyHint:
+    'La clave no se puede cambiar después. Al elegir un proyecto de Jira se rellena su clave cuando es válida, para que ABC-12 siga siendo ABC-12.',
+  projectImportCreateAndImport: 'Crear y leer las incidencias',
 };
 
 export default es;

@@ -1734,6 +1734,10 @@ const fr: Translation = {
   projectImportErrorCreate:
     'Créer des types, statuts et priorités nécessite d’administrer l’équipe ou l’organisation propriétaire du projet, et qu’elle ait un abonnement.',
   projectImportSubscribe: 'Importez les tickets d’un projet Jira dans ce projet sous forme d’éléments de travail.',
+  projectImportAlso: 'Importer dans ce projet les tickets d’un projet Jira',
+  projectImportKeyHint:
+    'La clé ne peut plus être changée ensuite. Choisir un projet Jira renseigne sa clé quand elle convient, pour que ABC-12 reste ABC-12 ici.',
+  projectImportCreateAndImport: 'Créer et lire les tickets',
 };
 
 export default fr;

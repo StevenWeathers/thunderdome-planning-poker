@@ -1728,6 +1728,10 @@ const it: Translation = {
   projectImportErrorCreate:
     'Creare tipi, stati e priorità richiede di amministrare il team o l’organizzazione proprietaria del progetto, e che abbia un abbonamento.',
   projectImportSubscribe: 'Importa i ticket di un progetto Jira in questo progetto come elementi di lavoro.',
+  projectImportAlso: 'Importa nel progetto i ticket di un progetto Jira',
+  projectImportKeyHint:
+    'La chiave non può essere cambiata in seguito. Scegliendo un progetto Jira viene inserita la sua chiave, se adatta, così ABC-12 resta ABC-12 anche qui.',
+  projectImportCreateAndImport: 'Crea e leggi i ticket',
 };
 
 export default it;

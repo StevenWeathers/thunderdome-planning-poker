@@ -1724,6 +1724,10 @@ const pt: Translation = {
   projectImportErrorCreate:
     'Criar tipos, status e prioridades exige que você administre a equipe ou organização proprietária do projeto, e que ela tenha uma assinatura.',
   projectImportSubscribe: 'Importe as tarefas de um projeto do Jira para este projeto como itens de trabalho.',
+  projectImportAlso: 'Importar para ele as tarefas de um projeto do Jira',
+  projectImportKeyHint:
+    'A chave não pode ser alterada depois. Ao escolher um projeto do Jira, a chave dele é preenchida quando serve, para que ABC-12 continue ABC-12 aqui.',
+  projectImportCreateAndImport: 'Criar e ler as tarefas',
 };
 
 export default pt;
