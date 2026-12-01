@@ -178,10 +178,30 @@ func checkRelease(ctx context.Context, q querier, projectID string, releaseID st
 	return nil
 }
 
+// checkLeavingReleased fails when moving the items to the release, empty for none, would take any of them out of a
+// released one
+func checkLeavingReleased(ctx context.Context, q querier, itemIDs []string, releaseID string) error {
+	var leaving bool
+	if err := q.QueryRowContext(ctx,
+		`SELECT EXISTS (SELECT 1 FROM thunderdome.project_item i
+			JOIN thunderdome.project_release r ON r.id = i.release_id AND r.released_at IS NOT NULL
+			WHERE i.id = ANY($1::text[]::uuid[]) AND i.release_id IS DISTINCT FROM NULLIF($2, '')::uuid)`,
+		itemIDs, releaseID,
+	).Scan(&leaving); err != nil {
+		return fmt.Errorf("check released items error: %w", err)
+	}
+	if leaving {
+		return thunderdome.ErrReleaseRemoveForbidden
+	}
+
+	return nil
+}
+
 // SetItemsRelease puts active items into an upcoming release, or takes them out when it is empty. With
-// includeChildren the items under each go too, other than any in a release of their own.
+// includeChildren the items under each go too, other than any in a release of their own. Only project admins may take
+// items out of a released release.
 func (s *Service) SetItemsRelease(ctx context.Context, projectID string, userID string, itemIDs []string,
-	releaseID string, includeChildren bool,
+	releaseID string, includeChildren bool, isAdmin bool,
 ) error {
 	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
 		if releaseID != "" {
@@ -192,6 +212,11 @@ func (s *Service) SetItemsRelease(ctx context.Context, projectID string, userID 
 		ids, err := itemsToGroup(ctx, tx, projectID, releaseColumn, itemIDs, includeChildren)
 		if err != nil {
 			return err
+		}
+		if !isAdmin {
+			if err := checkLeavingReleased(ctx, tx, ids, releaseID); err != nil {
+				return err
+			}
 		}
 
 		return setGroup(ctx, tx, userID, releaseColumn, ids, releaseID)

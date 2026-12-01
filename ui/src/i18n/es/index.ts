@@ -1364,6 +1364,7 @@ const es: Translation = {
   releaseDatesInvalid: 'La fecha objetivo no puede ser anterior a la de inicio.',
   releaseItemsError: 'No se pudieron cambiar los elementos de la versión.',
   releaseReleasedError: 'Esa versión ya se publicó.',
+  releaseRemoveForbidden: 'Solo los administradores del proyecto pueden quitar elementos de una versión publicada.',
   backlog: 'Backlog',
   workItemSprint: 'Sprint',
   sprintCreate: 'Crear sprint',

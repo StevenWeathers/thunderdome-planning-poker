@@ -1,6 +1,7 @@
 package http
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"strings"
@@ -63,6 +64,14 @@ type itemPatchRequestBody struct {
 	SprintID  *string `json:"sprintId"`
 }
 
+// isProjectAdmin gets whether the user administers the project, as global admins do every project
+func isProjectAdmin(ctx context.Context) bool {
+	userType, _ := ctx.Value(contextKeyUserType).(string)
+	role, _ := ctx.Value(contextKeyUserProjectRole).(string)
+
+	return userType == thunderdome.AdminUserType || role == thunderdome.AdminUserType
+}
+
 // itemPatch reads and validates the changes to a work item in the request body
 func (s *Service) itemPatch(w http.ResponseWriter, r *http.Request) (thunderdome.ItemPatch, bool) {
 	var patch thunderdome.ItemPatch
@@ -105,6 +114,7 @@ func (s *Service) itemPatch(w http.ResponseWriter, r *http.Request) (thunderdome
 	patch.ActorID, _ = r.Context().Value(contextKeyUserID).(string)
 	userType, _ := r.Context().Value(contextKeyUserType).(string)
 	patch.ActorIsAdmin = userType == thunderdome.AdminUserType
+	patch.ActorIsProjectAdmin = isProjectAdmin(r.Context())
 
 	return patch, true
 }
@@ -121,6 +131,7 @@ func (s *Service) itemPatch(w http.ResponseWriter, r *http.Request) (thunderdome
 //	@Param			item		body		itemPatchRequestBody	true	"the fields to change"
 //	@Success		200			{object}	standardJsonResponse{data=thunderdome.Item}
 //	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
 //	@Failure		404			{object}	standardJsonResponse{}
 //	@Failure		409			{object}	standardJsonResponse{}
 //	@Failure		500			{object}	standardJsonResponse{}
@@ -197,6 +208,7 @@ func (s *Service) itemInput(w http.ResponseWriter, r *http.Request) (thunderdome
 	input.ActorID, _ = r.Context().Value(contextKeyUserID).(string)
 	userType, _ := r.Context().Value(contextKeyUserType).(string)
 	input.ActorIsAdmin = userType == thunderdome.AdminUserType
+	input.ActorIsProjectAdmin = isProjectAdmin(r.Context())
 	if err := input.Normalize(); err != nil {
 		s.workItemFailure(w, r, "validate item", err)
 		return input, false
@@ -411,6 +423,7 @@ func (s *Service) handleProjectItemCreate() http.HandlerFunc {
 //	@Param			item		body		itemRequestBody	true	"the item"
 //	@Success		200			{object}	standardJsonResponse{data=thunderdome.Item}
 //	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
 //	@Failure		404			{object}	standardJsonResponse{}
 //	@Failure		500			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
@@ -458,11 +471,8 @@ func (s *Service) handleProjectItemDelete() http.HandlerFunc {
 		}
 		ctx := r.Context()
 		userID, _ := ctx.Value(contextKeyUserID).(string)
-		userType, _ := ctx.Value(contextKeyUserType).(string)
-		role, _ := ctx.Value(contextKeyUserProjectRole).(string)
-		isAdmin := userType == thunderdome.AdminUserType || role == thunderdome.AdminUserType
 
-		if err := s.WorkItemDataSvc.DeleteItem(ctx, ids[0], ids[1], userID, isAdmin); err != nil {
+		if err := s.WorkItemDataSvc.DeleteItem(ctx, ids[0], ids[1], userID, isProjectAdmin(ctx)); err != nil {
 			s.workItemFailure(w, r, "delete item", err)
 			return
 		}

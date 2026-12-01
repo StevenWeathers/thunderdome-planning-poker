@@ -1368,6 +1368,7 @@ const pt: Translation = {
   releaseDatesInvalid: 'A data prevista não pode ser anterior à de início.',
   releaseItemsError: 'Falha ao alterar os itens da versão.',
   releaseReleasedError: 'Essa versão já foi publicada.',
+  releaseRemoveForbidden: 'Apenas administradores do projeto podem remover itens de uma versão publicada.',
   backlog: 'Backlog',
   workItemSprint: 'Sprint',
   sprintCreate: 'Criar sprint',

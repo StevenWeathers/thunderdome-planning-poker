@@ -1372,6 +1372,7 @@ const fr: Translation = {
   releaseDatesInvalid: 'La date cible ne peut pas précéder la date de début.',
   releaseItemsError: 'Impossible de modifier les éléments de la version.',
   releaseReleasedError: 'Cette version a déjà été publiée.',
+  releaseRemoveForbidden: "Seuls les administrateurs du projet peuvent retirer des éléments d'une version publiée.",
   backlog: 'Backlog',
   workItemSprint: 'Sprint',
   sprintCreate: 'Créer un sprint',

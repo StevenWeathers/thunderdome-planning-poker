@@ -1372,6 +1372,7 @@ const de: Translation = {
   releaseDatesInvalid: 'Das Zieldatum darf nicht vor dem Startdatum liegen.',
   releaseItemsError: 'Elemente des Releases konnten nicht geändert werden.',
   releaseReleasedError: 'Dieses Release wurde bereits veröffentlicht.',
+  releaseRemoveForbidden: 'Nur Projektadministratoren können Elemente aus einem veröffentlichten Release entfernen.',
   backlog: 'Backlog',
   workItemSprint: 'Sprint',
   sprintCreate: 'Sprint erstellen',

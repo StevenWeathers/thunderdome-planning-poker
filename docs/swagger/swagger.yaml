@@ -12455,8 +12455,9 @@ paths:
       - workItem
   /projects/{projectId}/item-release:
     put:
-      description: puts work items into an upcoming release, or takes them out of
-        theirs
+      description: |-
+        puts work items into an upcoming release, or takes them out of theirs. Only project admins may
+        take items out of a released release.
       parameters:
       - description: the project ID
         in: path
@@ -12478,6 +12479,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "404":
@@ -12771,6 +12776,10 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "404":
           description: Not Found
           schema:
@@ -12822,6 +12831,10 @@ paths:
               type: object
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "404":

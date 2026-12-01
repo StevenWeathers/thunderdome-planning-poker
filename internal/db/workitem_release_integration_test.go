@@ -57,7 +57,7 @@ func TestWorkItemReleases(t *testing.T) {
 		for _, item := range list {
 			ids = append(ids, item.ID)
 		}
-		require.NoError(t, items.SetItemsRelease(ctx, f.teamProject, author, ids, releaseID, children))
+		require.NoError(t, items.SetItemsRelease(ctx, f.teamProject, author, ids, releaseID, children, false))
 	}
 	progress := func(release *thunderdome.Release) thunderdome.ItemProgress {
 		found, err := items.GetRelease(ctx, f.teamProject, release.ID)
@@ -92,7 +92,7 @@ func TestWorkItemReleases(t *testing.T) {
 		_, err = items.GetRelease(ctx, f.teamProject, other.ID)
 		assert.ErrorIs(t, err, thunderdome.ErrReleaseNotFound)
 		item := create(input("loose", "story", "", ""))
-		assert.ErrorIs(t, items.SetItemsRelease(ctx, f.teamProject, author, []string{item.ID}, other.ID, false),
+		assert.ErrorIs(t, items.SetItemsRelease(ctx, f.teamProject, author, []string{item.ID}, other.ID, false, false),
 			thunderdome.ErrReleaseInvalid)
 		in := input("loose", "story", "", "")
 		in.ReleaseID = &other.ID
@@ -207,8 +207,45 @@ func TestWorkItemReleases(t *testing.T) {
 		assert.Equal(t, "Soon", releases[len(releases)-1].Name, "released go last")
 	})
 
+	t.Run("only admins take items out of a released release", func(t *testing.T) {
+		for _, target := range []string{"", next.ID} {
+			assert.ErrorIs(t, items.SetItemsRelease(ctx, f.teamProject, author, []string{finished.ID}, target, false,
+				false), thunderdome.ErrReleaseRemoveForbidden)
+			// one that may move doesn't go without the other
+			assert.ErrorIs(t, items.SetItemsRelease(ctx, f.teamProject, author, []string{unknown.ID, finished.ID},
+				target, false, false), thunderdome.ErrReleaseRemoveForbidden)
+
+			in := input("finished", "story", "", "5")
+			in.ReleaseID = &target
+			_, err := items.UpdateItem(ctx, f.teamProject, finished.ID, in)
+			assert.ErrorIs(t, err, thunderdome.ErrReleaseRemoveForbidden)
+			_, err = items.PatchItem(ctx, f.teamProject, finished.ID,
+				thunderdome.ItemPatch{ReleaseID: &target, ActorID: author})
+			assert.ErrorIs(t, err, thunderdome.ErrReleaseRemoveForbidden)
+		}
+		assert.Equal(t, "Soon", releaseOf(finished))
+
+		// an admin may, either way
+		_, err := items.PatchItem(ctx, f.teamProject, finished.ID,
+			thunderdome.ItemPatch{ReleaseID: new(""), ActorID: author, ActorIsProjectAdmin: true})
+		require.NoError(t, err)
+		assert.Equal(t, "", releaseOf(finished))
+
+		// puts it back for what follows
+		reship := func() {
+			require.NoError(t, items.ReopenRelease(ctx, f.teamProject, soon.ID))
+			set(soon.ID, false, finished)
+			require.NoError(t, items.ShipRelease(ctx, f.teamProject, soon.ID, author,
+				thunderdome.ReleaseUnfinishedKeep, ""))
+		}
+		reship()
+		require.NoError(t, items.SetItemsRelease(ctx, f.teamProject, author, []string{finished.ID}, "", false, true))
+		assert.Equal(t, "", releaseOf(finished))
+		reship()
+	})
+
 	t.Run("a released release takes nothing new until reopened", func(t *testing.T) {
-		assert.ErrorIs(t, items.SetItemsRelease(ctx, f.teamProject, author, []string{unknown.ID}, soon.ID, false),
+		assert.ErrorIs(t, items.SetItemsRelease(ctx, f.teamProject, author, []string{unknown.ID}, soon.ID, false, false),
 			thunderdome.ErrReleaseReleased)
 		assert.ErrorIs(t, items.ShipRelease(ctx, f.teamProject, next.ID, author,
 			thunderdome.ReleaseUnfinishedMove, soon.ID), thunderdome.ErrReleaseReleased)

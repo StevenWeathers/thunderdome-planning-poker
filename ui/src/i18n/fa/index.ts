@@ -1356,6 +1356,7 @@ const fa: Translation = {
   releaseDatesInvalid: 'تاریخ هدف نمی‌تواند قبل از تاریخ شروع باشد.',
   releaseItemsError: 'تغییر موارد انتشار ناموفق بود.',
   releaseReleasedError: 'آن انتشار قبلاً منتشر شده است.',
+  releaseRemoveForbidden: 'فقط مدیران پروژه می‌توانند موارد را از انتشار منتشرشده خارج کنند.',
   backlog: 'بک‌لاگ',
   workItemSprint: 'اسپرینت',
   sprintCreate: 'ایجاد اسپرینت',

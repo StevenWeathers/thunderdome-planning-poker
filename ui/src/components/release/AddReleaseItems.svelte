@@ -3,6 +3,7 @@
   import Modal from '../global/Modal.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import TextInput from '../forms/TextInput.svelte';
+  import { apiErrorCode } from '../workitem/itemLookups';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -69,9 +70,11 @@
         notifications.success($LL.releaseItemsUpdated());
         handleAdded();
       })
-      .catch(() => {
+      .catch(async error => {
         saving = false;
-        notifications.danger($LL.releaseItemsError());
+        // one of those chosen may be in a released release
+        const forbidden = (await apiErrorCode(error)) === 'RELEASE_REMOVE_FORBIDDEN';
+        notifications.danger(forbidden ? $LL.releaseRemoveForbidden() : $LL.releaseItemsError());
       });
   }
 

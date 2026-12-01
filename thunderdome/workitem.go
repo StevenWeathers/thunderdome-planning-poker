@@ -236,6 +236,8 @@ type ItemInput struct {
 	ActorID string
 	// ActorIsAdmin is set for global admins
 	ActorIsAdmin bool
+	// ActorIsProjectAdmin is set for project and global admins, who may take an item out of a released release
+	ActorIsProjectAdmin bool
 }
 
 // ItemPatch changes some of a work item's fields, the nil ones stay as they are
@@ -245,8 +247,9 @@ type ItemPatch struct {
 	ReporterID, ReleaseID, SprintID                                         *string
 	AssigneeIDs, Labels                                                     *[]string
 	// ActorID is who is saving, as in ItemInput
-	ActorID      string
-	ActorIsAdmin bool
+	ActorID             string
+	ActorIsAdmin        bool
+	ActorIsProjectAdmin bool
 }
 
 // Apply puts the changed fields over the item's current values
@@ -280,7 +283,7 @@ func (p ItemPatch) Apply(in *ItemInput) {
 	if p.Labels != nil {
 		in.Labels = *p.Labels
 	}
-	in.ActorID, in.ActorIsAdmin = p.ActorID, p.ActorIsAdmin
+	in.ActorID, in.ActorIsAdmin, in.ActorIsProjectAdmin = p.ActorID, p.ActorIsAdmin, p.ActorIsProjectAdmin
 }
 
 // ItemFilter narrows a work item listing, empty values don't filter

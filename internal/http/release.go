@@ -289,13 +289,15 @@ func (s *Service) handleProjectReleaseReopen() http.HandlerFunc {
 // handleProjectItemRelease puts work items into a release or takes them out
 //
 //	@Summary		Set Project Item Release
-//	@Description	puts work items into an upcoming release, or takes them out of theirs
+//	@Description	puts work items into an upcoming release, or takes them out of theirs. Only project admins may
+//	@Description	take items out of a released release.
 //	@Tags			release
 //	@Produce		json
 //	@Param			projectId	path		string					true	"the project ID"
 //	@Param			items		body		itemReleaseRequestBody	true	"the items and the release"
 //	@Success		200			{object}	standardJsonResponse{}
 //	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
 //	@Failure		404			{object}	standardJsonResponse{}
 //	@Failure		409			{object}	standardJsonResponse{}
 //	@Failure		500			{object}	standardJsonResponse{}
@@ -318,7 +320,7 @@ func (s *Service) handleProjectItemRelease() http.HandlerFunc {
 		userID, _ := r.Context().Value(contextKeyUserID).(string)
 
 		err := s.WorkItemDataSvc.SetItemsRelease(r.Context(), ids[0], userID, body.ItemIDs, body.ReleaseID,
-			body.IncludeChildren)
+			body.IncludeChildren, isProjectAdmin(r.Context()))
 		if err != nil {
 			s.workItemFailure(w, r, "set item release", err)
 			return

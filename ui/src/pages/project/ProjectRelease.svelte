@@ -59,6 +59,8 @@
   const release = $derived(releases.find(entry => entry.id === releaseId));
   const targets = $derived(releases.filter(entry => entry.id !== releaseId && !entry.releasedAt));
   const isAdmin = $derived(meta.role === 'ADMIN' || validateUserIsAdmin($user));
+  // only admins take items out of a released release
+  const canRemove = $derived(!release?.releasedAt || isAdmin);
   const categoryOf = (item: WorkItem) =>
     lookups.statuses.find(status => status.id === item.statusId)?.category || 'todo';
   const groups = $derived(
@@ -89,6 +91,11 @@
       });
   }
 
+  const releaseErrors: Record<string, () => string> = {
+    RELEASE_RELEASED: () => $LL.releaseReleasedError(),
+    RELEASE_REMOVE_FORBIDDEN: () => $LL.releaseRemoveForbidden(),
+  };
+
   /** runs a change to the release, then shows what it left */
   function change(path: string, method: string, body: object | undefined, done: string, failed: () => string) {
     return xfetch(`${projectPrefix}${path}`, { method, body })
@@ -97,7 +104,8 @@
         refresh();
       })
       .catch(async error => {
-        notifications.danger((await apiErrorCode(error)) === 'RELEASE_RELEASED' ? $LL.releaseReleasedError() : failed());
+        const message = releaseErrors[await apiErrorCode(error)] ?? failed;
+        notifications.danger(message());
         refresh();
       });
   }
@@ -246,16 +254,18 @@
           <div class="rounded-lg bg-white shadow dark:bg-gray-800">
             <ItemList items={group.items} {lookups} {projectId} showRelease={false}>
               {#snippet action(item: WorkItem)}
-                {@const label = $LL.releaseRemoveItem({ key: item.itemKey })}
-                <button
-                  type="button"
-                  class="rounded p-1 text-gray-500 hover:bg-gray-200 hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 dark:hover:bg-gray-700 dark:hover:text-red-300"
-                  aria-label={label}
-                  title={label}
-                  onclick={() => handleRemove(item)}
-                >
-                  <X class="h-4 w-4" aria-hidden="true" />
-                </button>
+                {#if canRemove}
+                  {@const label = $LL.releaseRemoveItem({ key: item.itemKey })}
+                  <button
+                    type="button"
+                    class="rounded p-1 text-gray-500 hover:bg-gray-200 hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 dark:hover:bg-gray-700 dark:hover:text-red-300"
+                    aria-label={label}
+                    title={label}
+                    onclick={() => handleRemove(item)}
+                  >
+                    <X class="h-4 w-4" aria-hidden="true" />
+                  </button>
+                {/if}
               {/snippet}
             </ItemList>
           </div>

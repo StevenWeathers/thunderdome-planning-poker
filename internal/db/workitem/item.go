@@ -806,6 +806,11 @@ func updateItem(ctx context.Context, tx *sql.Tx, projectID string, itemID string
 	releaseID := storedRelease
 	if input.ReleaseID != nil && *input.ReleaseID != storedRelease {
 		releaseID = *input.ReleaseID
+		if !input.ActorIsProjectAdmin {
+			if err := checkLeavingReleased(ctx, tx, []string{itemID}, releaseID); err != nil {
+				return err
+			}
+		}
 		if releaseID != "" {
 			if err := checkRelease(ctx, tx, projectID, releaseID); err != nil {
 				return err
