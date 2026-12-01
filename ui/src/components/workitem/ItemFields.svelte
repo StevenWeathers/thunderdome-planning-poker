@@ -5,6 +5,7 @@
   import ItemAssignees from './ItemAssignees.svelte';
   import ItemLabels from './ItemLabels.svelte';
   import LabelInput from './LabelInput.svelte';
+  import ParentSelect from './ParentSelect.svelte';
   import ReporterSelect from './ReporterSelect.svelte';
   import { itemColorClasses, itemLookupName } from './itemLookups';
   import { offeredReleases } from '../release/releases';
@@ -49,7 +50,6 @@
     notifications,
   }: Props = $props();
 
-  let others = $state<WorkItem[]>([]);
   let labelSuggestions = $state<string[]>([]);
   // a refused value must not stay in its box looking saved
   let attempt = $state(0);
@@ -68,7 +68,9 @@
   const levelOf = (typeId: string) => lookups.types.find(entry => entry.id === typeId)?.hierarchyLevel ?? 1;
 
   const level = $derived(levelOf(item.typeId));
-  const parents = $derived(others.filter(other => other.id !== item.id && levelOf(other.typeId) === level - 1));
+  const parent = $derived(
+    item.parentId ? { id: item.parentId, itemKey: item.parentKey, title: item.parentTitle ?? '' } : null,
+  );
   const releaseChoices = $derived(offeredReleases(releases, item.releaseId));
   // only admins take an item out of a released release
   const releaseLocked = $derived(!isAdmin && releases.some(entry => entry.id === item.releaseId && entry.releasedAt));
@@ -123,10 +125,6 @@
     if (untrack(() => readOnly)) {
       return;
     }
-    xfetch(`${projectPrefix}/items?limit=1000`)
-      .then(res => res.json())
-      .then(result => (others = result.data))
-      .catch(() => notifications.danger($LL.workItemsError()));
     xfetch(`${projectPrefix}/item-labels`)
       .then(res => res.json())
       .then(result => (labelSuggestions = result.data))
@@ -245,21 +243,17 @@
             {#if readOnly}
               <div class="{plain} flex-1" dir="ltr">{item.parentKey || $LL.workItemNone()}</div>
             {:else}
-              <select
-                id="fieldParent"
-                class={control}
-                value={item.parentId ?? ''}
-                onchange={event => save({ parentId: value(event) })}
-              >
-                <option class={optionClass} value="">{$LL.workItemNone()}</option>
-                <!-- listed before the others have loaded, or when it isn't among them -->
-                {#if item.parentId && !parents.some(parent => parent.id === item.parentId)}
-                  <option class={optionClass} value={item.parentId}>{item.parentKey}</option>
-                {/if}
-                {#each parents as parent (parent.id)}
-                  <option class={optionClass} value={parent.id}>{parent.itemKey} {parent.title}</option>
-                {/each}
-              </select>
+              <div class="min-w-0 flex-1 {quiet}">
+                <ParentSelect
+                  id="fieldParent"
+                  selected={parent}
+                  level={level - 1}
+                  {projectPrefix}
+                  onSelect={chosen => save({ parentId: chosen?.id ?? '' })}
+                  {xfetch}
+                  {notifications}
+                />
+              </div>
             {/if}
           </dd>
         </div>

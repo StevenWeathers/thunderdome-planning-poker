@@ -38,7 +38,7 @@ const item = (id: string, statusId: string, parentId: string | null = null, rele
   releaseName: releaseId ? 'Version 1' : '',
 });
 
-function setup({ role = 'ADMIN', current = release('r1', 'Version 1') } = {}) {
+function setup({ role = 'ADMIN', current = release('r1', 'Version 1'), overrides = {} as Record<string, any> } = {}) {
   const xfetch = vi.fn((url: string, config?: any) => {
     const responses: Record<string, any> = {
       '/api/projects/p1': { data: { name: 'App' }, meta: { role } },
@@ -51,6 +51,7 @@ function setup({ role = 'ADMIN', current = release('r1', 'Version 1') } = {}) {
         data: [item('1', 'todo'), item('2', 'todo', '1'), item('3', 'done')],
         meta: { count: 3 },
       },
+      ...overrides,
     };
     const body = config ? {} : (responses[url] ?? { data: [item('9', 'todo', null, null)], meta: { count: 1 } });
 
@@ -102,6 +103,40 @@ describe('ProjectRelease', () => {
     await userEvent.click(page.getByRole('button', { name: 'Remove APP-1 from the release' }));
     await userEvent.click(page.getByTestId('children-include'));
 
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-release', {
+      method: 'PUT',
+      body: { itemIds: ['1'], releaseId: '', includeChildren: true },
+    });
+  });
+
+  const firstPage = '/api/projects/p1/items?releaseId=r1&limit=1000';
+  const long = { [firstPage]: { data: [item('1', 'todo')], meta: { count: 1001 } } };
+
+  it('loads the items past the first page on request', async () => {
+    const { xfetch } = setup({
+      current: release('r1', 'Version 1', { progress: { ...progress, toDo: 1000 } }),
+      overrides: { ...long, [`${firstPage}&offset=1000`]: { data: [item('4', 'done')], meta: { count: 1001 } } },
+    });
+
+    await expect.element(page.getByText('Showing the first 1 items.')).toBeVisible();
+    // the count is of the whole release, not only what is loaded
+    await expect.element(page.getByTestId('release-items-todo').getByRole('heading')).toHaveTextContent('1000');
+    await userEvent.click(page.getByTestId('load-more'));
+
+    await expect.element(page.getByTestId('release-items-done').getByRole('link', { name: /APP-4/ })).toBeVisible();
+    expect(xfetch).toHaveBeenCalledWith(`${firstPage}&offset=1000`);
+  });
+
+  it('asks about items under one that are not loaded', async () => {
+    const children = '/api/projects/p1/items?releaseId=r1&parentId=1&limit=1';
+    const { xfetch } = setup({
+      overrides: { ...long, [children]: { data: [item('2', 'todo', '1')], meta: { count: 1 } } },
+    });
+
+    await userEvent.click(page.getByRole('button', { name: 'Remove APP-1 from the release' }));
+    await userEvent.click(page.getByTestId('children-include'));
+
+    expect(xfetch).toHaveBeenCalledWith(children);
     expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-release', {
       method: 'PUT',
       body: { itemIds: ['1'], releaseId: '', includeChildren: true },

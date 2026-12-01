@@ -152,6 +152,7 @@ export type WorkItem = {
   projectId: string;
   parentId: string | null;
   parentKey: string;
+  parentTitle?: string;
   itemKey: string;
   title: string;
   description: string;

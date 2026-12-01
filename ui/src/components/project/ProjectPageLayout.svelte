@@ -2,7 +2,20 @@
   import SidenavPageLayout, { type PageItem } from '../SidenavPageLayout.svelte';
   import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
-  import { Users, User, Package, Settings, ListTodo, SquareKanban, Rocket, ListOrdered, ChartLine } from '@lucide/svelte';
+  import {
+    Users,
+    User,
+    Package,
+    Settings,
+    ListTodo,
+    SquareKanban,
+    Rocket,
+    ListOrdered,
+    ChartLine,
+    Vote,
+    RefreshCcw,
+    LayoutDashboard,
+  } from '@lucide/svelte';
 
   interface Props {
     activePage?: string;
@@ -14,7 +27,7 @@
 
   let { activePage = 'Team', children, projectId, canManage = false }: Props = $props();
 
-  const { FeatureProject } = AppConfig;
+  const { FeaturePoker, FeatureRetro, FeatureStoryboard } = AppConfig;
 
   // Project pages configuration
   let pages: PageItem[] = $derived(
@@ -61,6 +74,27 @@
             path: `${appRoutes.projects}/${projectId}/reports`,
             icon: ChartLine,
             enabled: true,
+          },
+          {
+            name: 'poker',
+            label: $LL.battles(),
+            path: `${appRoutes.projects}/${projectId}/poker`,
+            icon: Vote,
+            enabled: FeaturePoker,
+          },
+          {
+            name: 'retros',
+            label: $LL.retros(),
+            path: `${appRoutes.projects}/${projectId}/retros`,
+            icon: RefreshCcw,
+            enabled: FeatureRetro,
+          },
+          {
+            name: 'storyboards',
+            label: $LL.storyboards(),
+            path: `${appRoutes.projects}/${projectId}/storyboards`,
+            icon: LayoutDashboard,
+            enabled: FeatureStoryboard,
           },
           {
             name: 'Users',

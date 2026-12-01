@@ -13750,6 +13750,82 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/item-bulk": {
+            "put": {
+                "description": "makes the same changes to up to 500 work items, or archives them. Nothing changes when any item can't be.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Bulk Change Project Items",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the items and what to change",
+                        "name": "change",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.itemBulkRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/item-export": {
             "post": {
                 "description": "downloads up to 500 of a project's work items as CSV, XML or JSON, without images or attachments",
@@ -14065,7 +14141,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/items": {
             "get": {
-                "description": "get a project's work items in rank order, without their descriptions",
+                "description": "get a project's work items in rank order unless sorted otherwise, without their descriptions",
                 "produces": [
                     "application/json"
                 ],
@@ -14124,6 +14200,12 @@ const docTemplate = `{
                         "in": "query"
                     },
                     {
+                        "type": "integer",
+                        "description": "only items of types on this level: 0 epic, 1 standard, 2 sub-task",
+                        "name": "level",
+                        "in": "query"
+                    },
+                    {
                         "type": "string",
                         "description": "only items with this label",
                         "name": "label",
@@ -14139,6 +14221,18 @@ const docTemplate = `{
                         "type": "boolean",
                         "description": "the archived items instead of the active ones",
                         "name": "archived",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "only unfinished items",
+                        "name": "open",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "updated for the most recently changed first",
+                        "name": "sort",
                         "in": "query"
                     }
                 ],
@@ -18236,6 +18330,64 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/work-summary": {
+            "get": {
+                "description": "counts the active work items by the category of their status, adding up their story points",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Get Project Work Summary",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ItemProgress"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "500": {
@@ -29304,6 +29456,58 @@ const docTemplate = `{
                 }
             }
         },
+        "http.itemBulkRequestBody": {
+            "type": "object",
+            "required": [
+                "itemIds"
+            ],
+            "properties": {
+                "addLabels": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "archive": {
+                    "description": "Archive archives the items and those under them, after any other changes",
+                    "type": "boolean"
+                },
+                "assigneeIds": {
+                    "description": "AssigneeIDs replaces the assignees, empty unassigns everyone",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "itemIds": {
+                    "description": "ItemIDs holds at most thunderdome.ItemBulkMaxItems",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "releaseId": {
+                    "description": "ReleaseID and SprintID are empty to take the items out of their release or sprint",
+                    "type": "string"
+                },
+                "removeLabels": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "sprintId": {
+                    "type": "string"
+                },
+                "statusId": {
+                    "description": "StatusID, ReleaseID, SprintID and AssigneeIDs are left out to keep what each item has",
+                    "type": "string"
+                }
+            }
+        },
         "http.itemCommentRequestBody": {
             "type": "object",
             "required": [
@@ -31721,6 +31925,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "parentKey": {
+                    "type": "string"
+                },
+                "parentTitle": {
                     "type": "string"
                 },
                 "priorityId": {

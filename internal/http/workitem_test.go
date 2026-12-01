@@ -143,6 +143,14 @@ func (s *workItemStub) SearchItemReporters(_ context.Context, _ string, _ string
 	return []*thunderdome.ItemAssignee{}, s.err
 }
 
+func (s *workItemStub) ChangeItems(_ context.Context, _ string, _ []string, _ thunderdome.ItemBulkChange) error {
+	return s.err
+}
+
+func (s *workItemStub) GetWorkSummary(_ context.Context, _ string) (*thunderdome.ItemProgress, error) {
+	return &thunderdome.ItemProgress{}, s.err
+}
+
 func TestWorkItemHandlers(t *testing.T) {
 	validate = validator.New()
 
@@ -195,6 +203,17 @@ func TestWorkItemHandlers(t *testing.T) {
 			err: thunderdome.ErrItemParentInvalid, status: http.StatusBadRequest},
 		{name: "missing item", handler: (*Service).handleGetProjectItem, err: thunderdome.ErrItemNotFound,
 			status: http.StatusNotFound},
+		{name: "lists open items, newest changes first", handler: (*Service).handleGetProjectItems,
+			query: "open=true&sort=updated&level=1", status: http.StatusOK,
+			check: func(t *testing.T, s *workItemStub) {
+				assert.True(t, s.filter.Open)
+				assert.True(t, s.filter.RecentFirst)
+				assert.Equal(t, "1", s.filter.Level)
+			}},
+		{name: "unknown sort", handler: (*Service).handleGetProjectItems, query: "sort=title",
+			status: http.StatusBadRequest},
+		{name: "unknown level", handler: (*Service).handleGetProjectItems, query: "level=3",
+			status: http.StatusBadRequest},
 		{name: "caps the page size", handler: (*Service).handleGetProjectItems, query: "limit=5000&search=%20x%20",
 			status: http.StatusOK,
 			check: func(t *testing.T, s *workItemStub) {
@@ -313,12 +332,14 @@ func TestWorkItemRoutes(t *testing.T) {
 	base := "/api/projects/" + scopeProjectID
 	item := base + "/items/" + scopeItemID
 	body := `{"title":"a","typeId":"` + scopeLookupID + `","afterId":"` + scopeLookupID + `","relation":"blocks","itemId":"` +
-		scopeItemID + `"}`
+		scopeItemID + `","itemIds":["` + scopeItemID + `"],"archive":true}`
 	routes := []struct{ method, path string }{
 		{http.MethodGet, base + "/item-options"},
+		{http.MethodGet, base + "/work-summary"},
 		{http.MethodGet, base + "/assignable-users"},
 		{http.MethodGet, base + "/item-labels"},
 		{http.MethodGet, base + "/reporter-candidates"},
+		{http.MethodPut, base + "/item-bulk"},
 		{http.MethodGet, base + "/items"},
 		{http.MethodPost, base + "/items"},
 		{http.MethodGet, item},

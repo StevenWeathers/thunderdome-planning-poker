@@ -130,6 +130,14 @@ func TestWorkItems(t *testing.T) {
 		assert.Equal(t, epic.ItemKey, story.ParentKey)
 		sub, err := child("sub", "sub-task", story.ID)
 		require.NoError(t, err)
+		assert.Equal(t, "story", sub.ParentTitle)
+
+		// what a parent picker asks for: the items one level up
+		epics, count, err := items.ListItems(ctx, f.teamProject, thunderdome.ItemFilter{Level: "0"}, 10, 0)
+		require.NoError(t, err)
+		require.Len(t, epics, 1)
+		assert.Equal(t, 1, count)
+		assert.Equal(t, epic.ID, epics[0].ID)
 
 		_, err = child("skips a level", "sub-task", epic.ID)
 		assert.ErrorIs(t, err, thunderdome.ErrItemParentInvalid)
@@ -280,6 +288,28 @@ func TestWorkItems(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, 2, count)
 		assert.Len(t, list, 1)
+
+		open, _, err := items.ListItems(ctx, f.teamProject, thunderdome.ItemFilter{Open: true}, 10, 0)
+		require.NoError(t, err)
+		require.Len(t, open, 1)
+		assert.Equal(t, "Write docs", open[0].Title)
+
+		// by rank the other comes first, by change this one once it is saved again
+		in.Title, in.StoryPoints = "Fix login again", "3"
+		all, _, err := items.ListItems(ctx, f.teamProject, thunderdome.ItemFilter{}, 10, 0)
+		require.NoError(t, err)
+		_, err = items.UpdateItem(ctx, f.teamProject, all[0].ID, in)
+		require.NoError(t, err)
+		recent, _, err := items.ListItems(ctx, f.teamProject, thunderdome.ItemFilter{RecentFirst: true}, 10, 0)
+		require.NoError(t, err)
+		assert.Equal(t, "Fix login again", recent[0].Title)
+
+		summary, err := items.GetWorkSummary(ctx, f.teamProject)
+		require.NoError(t, err)
+		assert.Equal(t, thunderdome.ItemProgress{ToDo: 1, Done: 1, Points: 3, DonePoints: 3, Unestimated: 1}, *summary)
+		empty, err := items.GetWorkSummary(ctx, f.soloProject)
+		require.NoError(t, err)
+		assert.Equal(t, thunderdome.ItemProgress{}, *empty)
 		clear()
 	})
 

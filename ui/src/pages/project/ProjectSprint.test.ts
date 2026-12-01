@@ -85,6 +85,8 @@ describe('ProjectSprint', () => {
     const { xfetch } = setup('active');
 
     await expect.element(page.getByTestId('sprint-items-todo').getByRole('link', { name: /APP-1/ })).toBeVisible();
+    // counted by the server, so it holds however many items have been loaded
+    await expect.element(page.getByTestId('sprint-items-todo').getByRole('heading')).toHaveTextContent('1');
     await expect.element(page.getByText('Ship sign in')).toBeVisible();
     expect(xfetch).not.toHaveBeenCalledWith('/api/projects/p1/sprints/s1/report');
   });

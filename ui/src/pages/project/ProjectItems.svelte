@@ -10,6 +10,8 @@
   import CreateGameFromItems from '../../components/workitem/CreateGameFromItems.svelte';
   import { gameMaxItems } from '../../components/workitem/gameItems';
   import ExportItems from '../../components/workitem/ExportItems.svelte';
+  import BulkEditItems from '../../components/workitem/BulkEditItems.svelte';
+  import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import { exportMaxItems } from '../../components/workitem/exportItems';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
@@ -63,10 +65,12 @@
   // kept as items rather than IDs, so that they stay chosen across pages and filters
   let chosen = $state<WorkItem[]>([]);
   let showCreateGame = $state(false);
+  let showBulkEdit = $state(false);
+  let showBulkArchive = $state(false);
 
   const chosenIds = $derived(chosen.map(item => item.id));
-  // archived items can be exported, but not estimated
-  const gameChoices = $derived(chosen.filter(item => !item.archivedAt));
+  // archived items can be exported, but not estimated or changed
+  const activeChosen = $derived(chosen.filter(item => !item.archivedAt));
   const pageChosen = $derived(items.length > 0 && items.every(item => chosenIds.includes(item.id)));
 
   const filtered = $derived(Object.values(filters).some(value => value !== ''));
@@ -106,6 +110,12 @@
       .then(res => res.json())
       .then(result => {
         if (current !== request) {
+          return;
+        }
+        // archiving can leave the page past the end
+        if (result.data.length === 0 && currentPage > 1) {
+          currentPage = Math.max(1, Math.ceil(result.meta.count / pageLimit));
+          getItems();
           return;
         }
         items = result.data;
@@ -163,6 +173,29 @@
     getLabels();
   }
 
+  // what was chosen is out of date once changed, so the selection starts over
+  function handleBulkSaved() {
+    showBulkEdit = false;
+    chosen = [];
+    getItems();
+    getLabels();
+  }
+
+  function archiveChosen() {
+    showBulkArchive = false;
+    xfetch(`${projectPrefix}/item-bulk`, {
+      method: 'PUT',
+      body: { itemIds: activeChosen.map(item => item.id), archive: true },
+    })
+      .then(() => {
+        notifications.success($LL.workItemsBulkArchived());
+        handleBulkSaved();
+      })
+      .catch(() => {
+        notifications.danger($LL.workItemsBulkArchiveError());
+      });
+  }
+
   // work items changed in the dialog over this page
   onItemsChanged(() => {
     if (ready) {
@@ -211,7 +244,15 @@
       {#if chosen.length}
         <div class="flex flex-wrap items-center gap-3 px-4 py-2 text-gray-800 dark:text-gray-200">
           <span role="status">{$LL.workItemsSelected({ count: chosen.length })}</span>
-          {#if !viewOnly && AppConfig.FeaturePoker && gameChoices.length}
+          {#if !viewOnly && activeChosen.length}
+            <HollowButton color="blue" onClick={() => (showBulkEdit = true)} testid="bulk-edit">
+              {$LL.workItemsBulkEdit()}
+            </HollowButton>
+            <HollowButton color="red" onClick={() => (showBulkArchive = true)} testid="bulk-archive">
+              {$LL.workItemsBulkArchive()}
+            </HollowButton>
+          {/if}
+          {#if !viewOnly && AppConfig.FeaturePoker && activeChosen.length}
             <SolidButton onClick={() => (showCreateGame = true)} testid="game-from-items">
               {$LL.gameFromItemsCreate()}
             </SolidButton>
@@ -261,10 +302,36 @@
       {/if}
     </TableContainer>
 
+    {#if showBulkEdit}
+      <BulkEditItems
+        items={activeChosen}
+        {lookups}
+        {users}
+        {releases}
+        {sprints}
+        labelSuggestions={labels}
+        {projectPrefix}
+        toggleClose={() => (showBulkEdit = false)}
+        handleSaved={handleBulkSaved}
+        {xfetch}
+        {notifications}
+      />
+    {/if}
+    {#if showBulkArchive}
+      <DeleteConfirmation
+        toggleDelete={() => (showBulkArchive = false)}
+        handleDelete={archiveChosen}
+        permanent={false}
+        confirmText={$LL.workItemsBulkArchiveConfirm()}
+        confirmBtnText={$LL.workItemArchive()}
+        ariaLabel={$LL.workItemsBulkArchive()}
+      />
+    {/if}
+
     {#if showCreateGame}
       <CreateGameFromItems
-        items={gameChoices}
-        initial={gameChoices.slice(0, gameMaxItems).map(item => item.id)}
+        items={activeChosen}
+        initial={activeChosen.slice(0, gameMaxItems).map(item => item.id)}
         gameName={projectName}
         {projectId}
         toggleClose={() => (showCreateGame = false)}

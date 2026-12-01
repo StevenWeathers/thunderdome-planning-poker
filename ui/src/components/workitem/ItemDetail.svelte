@@ -15,6 +15,7 @@
   import SubItems from './SubItems.svelte';
   import WatchButton from './WatchButton.svelte';
   import { childrenToMove } from './childrenToMove';
+  import { itemPageSize, loadItems } from './loadItems';
   import { emptyLookups, loadProjectItemContext, type ProjectItemContext } from './projectItems';
   import { apiErrorCode } from './itemLookups';
   import { itemPath } from './itemModal';
@@ -104,15 +105,14 @@
       .then(async result => {
         // an archived item's children are archived too
         const state = result.data.archivedAt ? '&archived=true' : '';
-        const childResult = await xfetch(`${projectPrefix}/items?parentId=${id}&limit=1000${state}`).then(res =>
-          res.json(),
-        );
+        // all of them, as archiving, printing and moving them along concern every one
+        const under = await loadItems(xfetch, projectPrefix, `parentId=${id}${state}`, Infinity);
         // the page may have moved to another item meanwhile
         if (id !== itemId) {
           return;
         }
         item = result.data;
-        children = childResult.data;
+        children = under.items;
         onItem(result.data);
       })
       .catch(failure);
@@ -180,7 +180,7 @@
     offers = [...offers.filter(waiting => !asked.includes(waiting.field)), ...found];
   }
 
-  function moveChildren() {
+  async function moveChildren() {
     if (!offer) {
       return;
     }
@@ -188,17 +188,23 @@
     offers = offers.slice(1);
     const release = field === 'releaseId';
 
-    xfetch(`${projectPrefix}/${release ? 'item-release' : 'item-sprint'}`, {
-      method: 'PUT',
-      body: { itemIds, [field]: groupId, includeChildren: true },
-    })
-      .then(() => {
-        notifications.success(release ? $LL.releaseItemsUpdated() : $LL.sprintItemsUpdated());
-        changed();
-      })
-      .catch(() => {
-        notifications.danger(release ? $LL.releaseItemsError() : $LL.sprintItemsError());
-      });
+    let moved = 0;
+    try {
+      // one request moves no more than a page holds
+      for (; moved < itemIds.length; moved += itemPageSize) {
+        await xfetch(`${projectPrefix}/${release ? 'item-release' : 'item-sprint'}`, {
+          method: 'PUT',
+          body: { itemIds: itemIds.slice(moved, moved + itemPageSize), [field]: groupId, includeChildren: true },
+        });
+      }
+      notifications.success(release ? $LL.releaseItemsUpdated() : $LL.sprintItemsUpdated());
+    } catch {
+      notifications.danger(release ? $LL.releaseItemsError() : $LL.sprintItemsError());
+    }
+    // earlier requests stand when a later one fails
+    if (moved > 0) {
+      changed();
+    }
   }
 
   function offerQuestion(asked: Offer) {

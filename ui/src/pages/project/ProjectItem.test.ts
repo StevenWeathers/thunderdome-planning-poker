@@ -36,7 +36,7 @@ function setup(userId: string, role: string, overrides: Record<string, any> = {}
     '/api/projects/p1/releases': { data: [] },
     '/api/projects/p1/sprints': { data: [] },
     '/api/projects/p1/items/item-1': { data: item },
-    '/api/projects/p1/items?parentId=item-1&limit=1000': { data: [] },
+    '/api/projects/p1/items?parentId=item-1&limit=1000': { data: [], meta: { count: 0 } },
     '/api/projects/p1/items/item-1/comments': { data: [] },
     '/api/projects/p1/items/item-1/links': { data: [] },
     '/api/projects/p1/items/item-1/watch': { data: { watching: false } },
@@ -108,7 +108,7 @@ describe('ProjectItem', () => {
   it('confirms before archiving what is under it too', async () => {
     const child = { ...item, id: 'sub-1', itemKey: 'APP-3', title: 'Under it', parentId: 'item-1' };
     const { xfetch } = setup('someone', 'MEMBER', {
-      '/api/projects/p1/items?parentId=item-1&limit=1000': { data: [child] },
+      '/api/projects/p1/items?parentId=item-1&limit=1000': { data: [child], meta: { count: 1 } },
       '/api/projects/p1/items/item-1/archive': {},
     });
     await expect.element(page.getByText('Under it')).toBeVisible();
@@ -123,7 +123,7 @@ describe('ProjectItem', () => {
   it('shows an archived item read only, with a way to restore it', async () => {
     const { xfetch } = setup('author', 'MEMBER', {
       '/api/projects/p1/items/item-1': { data: { ...item, archivedAt: '2026-11-30T10:00:00Z' } },
-      '/api/projects/p1/items?parentId=item-1&limit=1000&archived=true': { data: [] },
+      '/api/projects/p1/items?parentId=item-1&archived=true&limit=1000': { data: [], meta: { count: 0 } },
       '/api/projects/p1/items/item-1/restore': {},
     });
 
@@ -148,7 +148,7 @@ describe('ProjectItem', () => {
     const { xfetch } = setup('someone', 'MEMBER', {
       '/api/projects/p1/releases': { data: releases },
       '/api/projects/p1/item-options': { data: { types, statuses: [], priorities: [] } },
-      '/api/projects/p1/items?parentId=item-1&limit=1000': { data: [child] },
+      '/api/projects/p1/items?parentId=item-1&limit=1000': { data: [child], meta: { count: 1 } },
       '/api/projects/p1/items/item-1': { data: { ...item, releaseId: null, releaseName: '' } },
       '/api/projects/p1/items?limit=1000': { data: [] },
       '/api/projects/p1/item-release': {},
@@ -173,6 +173,43 @@ describe('ProjectItem', () => {
       method: 'PUT',
       body: { itemIds: ['sub-1'], releaseId: 'r1', includeChildren: true },
     });
+  });
+
+  it('moves more under it than one request holds', async () => {
+    const releases = [{ id: 'r1', name: 'Version 1', releasedAt: null }];
+    const types = [{ id: 'story', name: 'Feature', key: 'feature', hierarchyLevel: 1 }];
+    const children = Array.from({ length: 1001 }, (_, i) => ({
+      ...item,
+      id: `sub-${i}`,
+      itemKey: `APP-${i + 3}`,
+      title: `Under it ${i}`,
+      parentId: 'item-1',
+    }));
+    const under = '/api/projects/p1/items?parentId=item-1&limit=1000';
+    const { xfetch } = setup('someone', 'MEMBER', {
+      '/api/projects/p1/releases': { data: releases },
+      '/api/projects/p1/item-options': { data: { types, statuses: [], priorities: [] } },
+      [under]: { data: children.slice(0, 1000), meta: { count: 1001 } },
+      [`${under}&offset=1000`]: { data: children.slice(1000), meta: { count: 1001 } },
+      '/api/projects/p1/items/item-1': { data: { ...item, releaseId: null, releaseName: '' } },
+      '/api/projects/p1/items?limit=1000': { data: [] },
+      '/api/projects/p1/item-release': {},
+    });
+    await expect.element(page.getByText('Under it 1000')).toBeInTheDocument();
+
+    xfetch.mockImplementationOnce(() =>
+      Promise.resolve({
+        json: () => Promise.resolve({ data: { ...item, releaseId: 'r1', releaseName: 'Version 1' } }),
+      } as Response),
+    );
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Release' }), 'r1');
+    await userEvent.click(page.getByTestId('children-include'));
+
+    const sent = () =>
+      xfetch.mock.calls
+        .filter(([url]) => url === '/api/projects/p1/item-release')
+        .map(([, config]) => config.body.itemIds.length);
+    await expect.poll(sent).toEqual([1000, 1]);
   });
 
   it('asks before leaving unsaved text for another page', async () => {

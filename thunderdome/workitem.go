@@ -30,6 +30,8 @@ const (
 	ItemMaxMentions = 50
 	// ItemReporterSearchLimit is the most people one search for a reporter returns
 	ItemReporterSearchLimit = 20
+	// ItemBulkMaxItems is the most work items one request changes at once
+	ItemBulkMaxItems = 500
 )
 
 // The hierarchy levels of item types, an item's parent is exactly one level above it
@@ -178,6 +180,7 @@ type Item struct {
 	ProjectID   string  `json:"projectId"`
 	ParentID    *string `json:"parentId"`
 	ParentKey   string  `json:"parentKey"`
+	ParentTitle string  `json:"parentTitle"`
 	ItemKey     string  `json:"itemKey"`
 	Title       string  `json:"title"`
 	Description string  `json:"description"`
@@ -286,6 +289,31 @@ func (p ItemPatch) Apply(in *ItemInput) {
 	in.ActorID, in.ActorIsAdmin, in.ActorIsProjectAdmin = p.ActorID, p.ActorIsAdmin, p.ActorIsProjectAdmin
 }
 
+// ItemBulkChange is what to do to several work items at once, the nil and empty values leave them as they are
+type ItemBulkChange struct {
+	StatusID *string
+	// ReleaseID and SprintID are empty to take the items out of their release or sprint
+	ReleaseID *string
+	SprintID  *string
+	// AssigneeIDs replaces the assignees, empty unassigns everyone
+	AssigneeIDs *[]string
+	// AddLabels and RemoveLabels change the labels each item has, keeping the others
+	AddLabels    []string
+	RemoveLabels []string
+	// Archive archives the items and those under them, after any other changes
+	Archive bool
+	// ActorID is who is saving, as in ItemInput
+	ActorID             string
+	ActorIsAdmin        bool
+	ActorIsProjectAdmin bool
+}
+
+// Edits gets whether any field of the items is to change
+func (c ItemBulkChange) Edits() bool {
+	return c.StatusID != nil || c.ReleaseID != nil || c.SprintID != nil || c.AssigneeIDs != nil ||
+		len(c.AddLabels) > 0 || len(c.RemoveLabels) > 0
+}
+
 // ItemFilter narrows a work item listing, empty values don't filter
 type ItemFilter struct {
 	TypeID     string
@@ -305,6 +333,12 @@ type ItemFilter struct {
 	SprintID string
 	// Backlog lists the unfinished items that aren't in a planned or active sprint
 	Backlog bool
+	// Level lists the items whose type is on this hierarchy level, as when choosing a parent
+	Level string
+	// Open lists the unfinished items
+	Open bool
+	// RecentFirst orders by when the items last changed, newest first, instead of by rank
+	RecentFirst bool
 }
 
 // NormalizeItemLookup tidies and validates the name, color and category of a type, status or priority, deriving its key

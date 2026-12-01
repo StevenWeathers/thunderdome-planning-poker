@@ -766,6 +766,34 @@ type RootTranslation = {
 	 */
 	projectAddExisting: string
 	/**
+	 * V​i​e​w​ ​a​l​l
+	 */
+	projectSeeAll: string
+	/**
+	 * A​c​t​i​v​e​ ​s​p​r​i​n​t
+	 */
+	projectActiveSprint: string
+	/**
+	 * N​o​ ​s​p​r​i​n​t​ ​i​s​ ​a​c​t​i​v​e​.
+	 */
+	projectNoActiveSprint: string
+	/**
+	 * M​y​ ​o​p​e​n​ ​i​t​e​m​s
+	 */
+	projectMyOpenItems: string
+	/**
+	 * N​o​t​h​i​n​g​ ​o​p​e​n​ ​i​s​ ​a​s​s​i​g​n​e​d​ ​t​o​ ​y​o​u​.
+	 */
+	projectNoOpenItems: string
+	/**
+	 * R​e​c​e​n​t​l​y​ ​c​h​a​n​g​e​d
+	 */
+	projectRecentItems: string
+	/**
+	 * T​h​e​ ​p​r​o​j​e​c​t​'​s​ ​w​o​r​k​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​l​o​a​d​e​d​.
+	 */
+	projectOverviewError: string
+	/**
 	 * A​d​d
 	 */
 	projectAddSession: string
@@ -5931,6 +5959,54 @@ type RootTranslation = {
 	 */
 	workItemsSelectNone: string
 	/**
+	 * E​d​i​t​ ​s​e​l​e​c​t​e​d
+	 */
+	workItemsBulkEdit: string
+	/**
+	 * D​o​n​'​t​ ​c​h​a​n​g​e
+	 */
+	workItemsBulkKeep: string
+	/**
+	 * U​n​a​s​s​i​g​n​e​d
+	 */
+	workItemsBulkUnassigned: string
+	/**
+	 * A​d​d​ ​l​a​b​e​l​s
+	 */
+	workItemsBulkAddLabels: string
+	/**
+	 * R​e​m​o​v​e​ ​l​a​b​e​l​s
+	 */
+	workItemsBulkRemoveLabels: string
+	/**
+	 * A​p​p​l​y​ ​c​h​a​n​g​e​s
+	 */
+	workItemsBulkApply: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​s​ ​u​p​d​a​t​e​d​.
+	 */
+	workItemsBulkSaved: string
+	/**
+	 * T​h​e​ ​w​o​r​k​ ​i​t​e​m​s​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​c​h​a​n​g​e​d​.​ ​N​o​t​h​i​n​g​ ​w​a​s​ ​s​a​v​e​d​.
+	 */
+	workItemsBulkError: string
+	/**
+	 * A​r​c​h​i​v​e​ ​s​e​l​e​c​t​e​d
+	 */
+	workItemsBulkArchive: string
+	/**
+	 * A​r​c​h​i​v​e​ ​t​h​e​ ​s​e​l​e​c​t​e​d​ ​i​t​e​m​s​ ​a​n​d​ ​t​h​e​ ​i​t​e​m​s​ ​u​n​d​e​r​ ​t​h​e​m​?
+	 */
+	workItemsBulkArchiveConfirm: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​s​ ​a​r​c​h​i​v​e​d​.
+	 */
+	workItemsBulkArchived: string
+	/**
+	 * T​h​e​ ​w​o​r​k​ ​i​t​e​m​s​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​a​r​c​h​i​v​e​d​.
+	 */
+	workItemsBulkArchiveError: string
+	/**
 	 * S​e​l​e​c​t​ ​{​k​e​y​}
 	 * @param {string} key
 	 */
@@ -6767,6 +6843,34 @@ export type TranslationFunctions = {
 	 * Add existing
 	 */
 	projectAddExisting: () => LocalizedString
+	/**
+	 * View all
+	 */
+	projectSeeAll: () => LocalizedString
+	/**
+	 * Active sprint
+	 */
+	projectActiveSprint: () => LocalizedString
+	/**
+	 * No sprint is active.
+	 */
+	projectNoActiveSprint: () => LocalizedString
+	/**
+	 * My open items
+	 */
+	projectMyOpenItems: () => LocalizedString
+	/**
+	 * Nothing open is assigned to you.
+	 */
+	projectNoOpenItems: () => LocalizedString
+	/**
+	 * Recently changed
+	 */
+	projectRecentItems: () => LocalizedString
+	/**
+	 * The project's work couldn't be loaded.
+	 */
+	projectOverviewError: () => LocalizedString
 	/**
 	 * Add
 	 */
@@ -11805,6 +11909,54 @@ export type TranslationFunctions = {
 	 * Clear selection
 	 */
 	workItemsSelectNone: () => LocalizedString
+	/**
+	 * Edit selected
+	 */
+	workItemsBulkEdit: () => LocalizedString
+	/**
+	 * Don't change
+	 */
+	workItemsBulkKeep: () => LocalizedString
+	/**
+	 * Unassigned
+	 */
+	workItemsBulkUnassigned: () => LocalizedString
+	/**
+	 * Add labels
+	 */
+	workItemsBulkAddLabels: () => LocalizedString
+	/**
+	 * Remove labels
+	 */
+	workItemsBulkRemoveLabels: () => LocalizedString
+	/**
+	 * Apply changes
+	 */
+	workItemsBulkApply: () => LocalizedString
+	/**
+	 * Work items updated.
+	 */
+	workItemsBulkSaved: () => LocalizedString
+	/**
+	 * The work items couldn't be changed. Nothing was saved.
+	 */
+	workItemsBulkError: () => LocalizedString
+	/**
+	 * Archive selected
+	 */
+	workItemsBulkArchive: () => LocalizedString
+	/**
+	 * Archive the selected items and the items under them?
+	 */
+	workItemsBulkArchiveConfirm: () => LocalizedString
+	/**
+	 * Work items archived.
+	 */
+	workItemsBulkArchived: () => LocalizedString
+	/**
+	 * The work items couldn't be archived.
+	 */
+	workItemsBulkArchiveError: () => LocalizedString
 	/**
 	 * Select {key}
 	 */
