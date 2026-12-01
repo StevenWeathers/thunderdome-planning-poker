@@ -1651,6 +1651,81 @@ const fr: Translation = {
   jiraSearchUseFilters: 'Utiliser plutôt les filtres',
   jiraSearchPick: 'Choisissez un projet, ou saisissez des mots ou des clés de tickets',
   jiraSearchNoResultsHint: 'Essayez un autre statut, comme « Tout statut », ou moins de filtres.',
+  projectImportTitle: 'Importer depuis Jira',
+  projectImportOpen: 'Importer des tickets',
+  projectImportSettingsDescription:
+    'Copiez les tickets d’un projet Jira dans ce projet sous forme d’éléments de travail.',
+  projectImportIntro:
+    'Copiez les tickets d’un projet Jira dans ce projet sous forme d’éléments de travail. C’est une copie unique, pas une synchronisation. Les tickets déjà importés ne sont pas touchés et seuls les nouveaux sont ajoutés. Personne n’est notifié.',
+  projectImportConnection: 'Connexion Jira',
+  projectImportChooseConnection: 'Choisissez une connexion',
+  projectImportNoConnection:
+    'Vous n’avez aucune connexion Jira qui fonctionne. Ajoutez-en une ou reconnectez-la d’abord depuis votre profil.',
+  projectImportJiraProject: 'Projet Jira',
+  projectImportChooseProject: 'Choisissez un projet',
+  projectImportRead: 'Lire les tickets',
+  projectImportReading: 'Lecture des tickets depuis Jira',
+  projectImportReadCount: '{count} tickets lus jusqu’ici',
+  projectImportWriting: 'Création des éléments de travail',
+  projectImportWriteCount: '{done} tickets sur {total} traités',
+  projectImportCancel: 'Annuler l’importation',
+  projectImportCancelled: 'L’importation a été annulée. Les éléments de travail déjà créés sont conservés.',
+  projectImportMappingTitle: 'Faire correspondre Jira à ce projet',
+  projectImportMappingIntro:
+    '{count} tickets trouvés dans {project}. Choisissez ce que devient dans ce projet chaque nom utilisé dans Jira.',
+  projectImportTruncated:
+    'Le projet a plus de tickets qu’une importation n’en lit. Seuls les {count} premiers ont été lus.',
+  projectImportTypes: 'Types',
+  projectImportStatuses: 'Statuts',
+  projectImportPriorities: 'Priorités',
+  projectImportPeople: 'Personnes',
+  projectImportIssues: '{count} tickets',
+  projectImportChoose: 'Choisir…',
+  projectImportNoPriority: 'Aucune priorité',
+  projectImportKeepName: 'Conserver le nom comme texte',
+  projectImportPeopleHint:
+    'Les personnes sont associées par leur e-mail vérifié. Celles qui ne le sont pas sont conservées avec le nom écrit sur le ticket, et ne peuvent ni être notifiées ni servir de filtre.',
+  projectImportFindings: 'Ce qui change pour s’adapter',
+  projectImportFindingTitleCut: '{count} titres dépassent 255 caractères et sont raccourcis.',
+  projectImportFindingPointsDropped:
+    '{count} tickets ont des points d’histoire trop longs pour être conservés. Ils restent vides.',
+  projectImportFindingLabelsDropped:
+    '{count} tickets ont plus de 10 étiquettes. Seules les 10 premières sont conservées.',
+  projectImportFindingLabelCut: '{count} tickets ont une étiquette de plus de 50 caractères, qui est raccourcie.',
+  projectImportFindingParentMissing:
+    '{count} tickets sont sous un parent absent de cette importation. Ils n’ont pas de parent.',
+  projectImportFindingTooDeep:
+    '{count} tickets sont imbriqués plus profondément que ne le permettent les éléments de travail. Ils sont liés à leur parent comme associés à la place.',
+  projectImportFindingLinkConverted:
+    '{count} tickets ont des liens d’un type que les éléments de travail n’ont pas. Ils deviennent des liens d’association.',
+  projectImportFindingLinkMissing:
+    '{count} tickets sont liés à des tickets absents de cette importation. Ces liens sont omis.',
+  projectImportPreview: 'Enregistrer et prévisualiser',
+  projectImportPreviewCreate: '{count} éléments de travail seront créés.',
+  projectImportPreviewParents:
+    '{count} tickets ne peuvent pas rester sous leur parent avec les types choisis. Ils lui sont liés comme associés à la place.',
+  projectImportPreviewPeople: '{matched} personnes associées à des utilisateurs, {text} conservées comme noms.',
+  projectImportNeedsPreview: 'Enregistrez vos choix et prévisualisez avant d’importer.',
+  projectImportRun: 'Importer {count} tickets',
+  projectImportDone: 'L’importation est terminée',
+  projectImportFailedTitle: 'L’importation s’est arrêtée',
+  projectImportFailed: 'Un problème est survenu et elle n’a pas pu continuer. Ce qui a été créé est conservé.',
+  projectImportFailedUnauthorized:
+    'Jira a refusé le jeton de la connexion. Reconnectez-la depuis votre profil, puis réimportez.',
+  projectImportFailedUnavailable:
+    'La connexion n’existe plus. Ajoutez-la de nouveau depuis votre profil, puis réimportez.',
+  projectImportFailedSubscription: 'L’importation nécessite un abonnement, qui a pris fin.',
+  projectImportReportCounts:
+    '{created} créés, {skipped} ignorés car déjà importés, {failed} n’ont pas pu être importés.',
+  projectImportViewItems: 'Voir les éléments de travail',
+  projectImportAgain: 'Lancer une autre importation',
+  projectImportErrorActive: 'Ce projet a déjà une importation en cours.',
+  projectImportErrorSubscription:
+    'L’importation nécessite que l’équipe ou l’organisation propriétaire du projet ait un abonnement.',
+  projectImportErrorMapping: 'Certains choix sont manquants ou ne sont plus proposés. Rechargez et réessayez.',
+  projectImportErrorState: 'L’importation n’est pas dans un état qui permet cela. Rechargez la page.',
+  workItemHistoryImported: 'Importé depuis',
+  workItemImportedName: 'Nommé sur le ticket importé comme : {name}',
 };
 
 export default fr;

@@ -1,0 +1,212 @@
+import { describe, expect, it, vi } from 'vitest';
+import { render } from 'vitest-browser-svelte';
+import { page, userEvent } from 'vitest/browser';
+import ImportMapping from './ImportMapping.svelte';
+import type { ProjectImport } from '../../../types/projectimport';
+
+const json = (data: unknown) => Promise.resolve({ json: () => Promise.resolve({ data }) });
+const failure = (error: string) => Promise.reject([new Error(), { json: () => Promise.resolve({ error }) }]);
+
+const lookup = (id: string, name: string, extra = {}) => ({
+  id,
+  name,
+  key: id,
+  isGlobal: false,
+  hierarchyLevel: 1,
+  ...extra,
+});
+
+const options = {
+  suggested: {
+    types: { Task: 't-story', Epic: 't-epic' },
+    statuses: { Backlog: 's-todo', Closed: '' },
+    priorities: { High: 'p-high', Highest: '' },
+    people: { a: 'user-ada' },
+  },
+  saved: null,
+  types: [lookup('t-epic', 'Epic', { hierarchyLevel: 0 }), lookup('t-story', 'Story')],
+  statuses: [lookup('s-todo', 'To do'), lookup('s-done', 'Done')],
+  priorities: [lookup('p-high', 'High'), lookup('p-low', 'Low')],
+  users: [
+    { id: 'user-ada', name: 'Ada' },
+    { id: 'user-bob', name: 'Bob' },
+  ],
+};
+
+const imported = (change: Partial<ProjectImport> = {}): ProjectImport => ({
+  id: 'i1',
+  projectId: 'p1',
+  containerKey: 'ABC',
+  state: 'ready',
+  reason: '',
+  scanned: 7,
+  mapping: null,
+  progress: null,
+  summary: {
+    total: 7,
+    truncated: false,
+    types: [
+      { name: 'Task', count: 5 },
+      { name: 'Epic', count: 2 },
+    ],
+    statuses: [
+      { name: 'Backlog', count: 6, category: 'todo' },
+      { name: 'Closed', count: 1, category: 'done' },
+    ],
+    priorities: [
+      { name: 'High', count: 3 },
+      { name: 'Highest', count: 1 },
+    ],
+    people: [{ id: 'a', name: 'Ada Lovelace', email: 'ada@example.com', count: 4 }],
+    findings: [
+      { code: 'TITLE_CUT', count: 2 },
+      { code: 'HIERARCHY_TOO_DEEP', count: 1 },
+    ],
+  },
+  ...change,
+});
+
+const base = '/api/projects/p1/imports/i1';
+
+function setup(
+  answers: Record<string, () => Promise<unknown>> = {},
+  projectImport = imported(),
+  changeOptions: Partial<typeof options> = {},
+) {
+  const xfetch = vi.fn((url: string, init?: { method?: string }) => {
+    const key = `${init?.method ?? 'GET'} ${url}`;
+    if (answers[key]) return answers[key]();
+    if (key === `GET ${base}/mapping`) return json({ ...options, ...changeOptions });
+    if (key === `PUT ${base}/mapping`) return json({ create: 7, parentDropped: 1, peopleMatched: 1, peopleAsText: 0 });
+    return json(null);
+  });
+  const props = {
+    projectId: 'p1',
+    projectImport,
+    onrun: vi.fn(),
+    oncancel: vi.fn(),
+    xfetch: xfetch as any,
+    notifications: { danger: vi.fn() } as any,
+  };
+  render(ImportMapping, props);
+
+  return { xfetch, ...props };
+}
+
+const calls = (xfetch: ReturnType<typeof vi.fn>, method: string) =>
+  (xfetch.mock.calls as any[]).filter(call => call[1]?.method === method);
+
+describe('ImportMapping', () => {
+  it('starts from the suggested match, which every choice can change', async () => {
+    setup();
+
+    await expect.element(page.getByTestId('map-type-Task')).toHaveValue('t-story');
+    await expect.element(page.getByTestId('map-status-Backlog')).toHaveValue('s-todo');
+    await expect.element(page.getByTestId('map-priority-High')).toHaveValue('p-high');
+    await expect.element(page.getByTestId('map-person-a')).toHaveValue('user-ada');
+    // no suggestion is a choice still to be made
+    await expect.element(page.getByTestId('map-status-Closed')).toHaveValue('');
+  });
+
+  it('says what changes to fit, and how many issues there are', async () => {
+    setup();
+
+    await expect.element(page.getByText('Found 7 issues in ABC.', { exact: false })).toBeInTheDocument();
+    await expect.element(page.getByTestId('import-findings')).toHaveTextContent('2 titles are over 255 characters');
+    await expect.element(page.getByTestId('import-findings')).toHaveTextContent('1 issues are nested deeper');
+  });
+
+  it('can not be previewed until every type and status has a match', async () => {
+    setup();
+    await expect.element(page.getByTestId('map-status-Closed')).toBeInTheDocument();
+
+    await expect.element(page.getByTestId('import-preview-button')).toBeDisabled();
+    await userEvent.selectOptions(page.getByTestId('map-status-Closed'), 's-done');
+
+    await expect.element(page.getByTestId('import-preview-button')).toBeEnabled();
+  });
+
+  it('previews what was chosen, and imports only after that', async () => {
+    const { xfetch, onrun } = setup();
+    await userEvent.selectOptions(page.getByTestId('map-status-Closed'), 's-done');
+    await expect.element(page.getByTestId('import-run')).toBeDisabled();
+
+    await userEvent.click(page.getByTestId('import-preview-button'));
+
+    await expect.element(page.getByTestId('import-preview')).toHaveTextContent('7 work items will be made.');
+    await expect
+      .element(page.getByTestId('import-preview'))
+      .toHaveTextContent('1 issues can not stay under their parent');
+    expect(calls(xfetch, 'PUT')[0][1].body).toEqual({
+      types: { Task: 't-story', Epic: 't-epic' },
+      statuses: { Backlog: 's-todo', Closed: 's-done' },
+      priorities: { High: 'p-high', Highest: '' },
+      people: { a: 'user-ada' },
+    });
+
+    await userEvent.click(page.getByTestId('import-run'));
+
+    await vi.waitFor(() => expect(onrun).toHaveBeenCalled());
+    expect(xfetch).toHaveBeenCalledWith(`${base}/run`, { method: 'POST' });
+  });
+
+  it('asks for a new preview when a choice is changed', async () => {
+    setup();
+    await userEvent.selectOptions(page.getByTestId('map-status-Closed'), 's-done');
+    await userEvent.click(page.getByTestId('import-preview-button'));
+    await expect.element(page.getByTestId('import-run')).toBeEnabled();
+
+    await userEvent.selectOptions(page.getByTestId('map-person-a'), 'user-bob');
+
+    expect(page.getByTestId('import-preview').query()).toBeNull();
+    await expect.element(page.getByTestId('import-run')).toBeDisabled();
+  });
+
+  it('shows the choices made before, rather than the suggestion', async () => {
+    setup({}, imported(), {
+      saved: {
+        types: { Task: 't-epic', Epic: 't-epic' },
+        statuses: { Backlog: 's-done', Closed: 's-done' },
+        priorities: {},
+        people: {},
+      },
+    });
+
+    await expect.element(page.getByTestId('map-type-Task')).toHaveValue('t-epic');
+    await expect.element(page.getByTestId('map-person-a')).toHaveValue('');
+  });
+
+  it('keeps people as names when no user is chosen, and offers no priorities that issues do not use', async () => {
+    setup({}, imported({ summary: { ...imported().summary!, priorities: [], people: [] } }));
+
+    await expect.element(page.getByTestId('map-type-Task')).toBeInTheDocument();
+    expect(page.getByTestId('map-person-a').query()).toBeNull();
+    expect(page.getByTestId('map-priority-High').query()).toBeNull();
+  });
+
+  it('warns when the project has more issues than are read', async () => {
+    setup({}, imported({ summary: { ...imported().summary!, truncated: true } }));
+
+    await expect.element(page.getByTestId('import-truncated')).toBeInTheDocument();
+  });
+
+  it('can be cancelled', async () => {
+    const { oncancel } = setup();
+
+    await userEvent.click(page.getByTestId('import-cancel'));
+
+    expect(oncancel).toHaveBeenCalled();
+  });
+
+  it('says why a save was refused, and does not go on', async () => {
+    const { notifications } = setup({ [`PUT ${base}/mapping`]: () => failure('IMPORT_MAPPING_INVALID') });
+    await userEvent.selectOptions(page.getByTestId('map-status-Closed'), 's-done');
+
+    await userEvent.click(page.getByTestId('import-preview-button'));
+
+    await vi.waitFor(() =>
+      expect(notifications.danger).toHaveBeenCalledWith(expect.stringContaining('Some choices are missing')),
+    );
+    expect(page.getByTestId('import-preview').query()).toBeNull();
+  });
+});

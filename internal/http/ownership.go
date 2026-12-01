@@ -186,6 +186,12 @@ func (s *Service) projectIsPaid(ctx context.Context, projectID string) (bool, er
 // confirmOutsideInvite rejects inviting someone from outside a project's owner unless the project is subscribed, with
 // bypass for global admins. It writes the failure response.
 func (s *Service) confirmOutsideInvite(w http.ResponseWriter, r *http.Request, projectID string) bool {
+	return s.confirmProjectSubscribed(w, r, projectID)
+}
+
+// confirmProjectSubscribed rejects what only a subscribed project may do, with bypass for global admins. It writes the
+// failure response.
+func (s *Service) confirmProjectSubscribed(w http.ResponseWriter, r *http.Request, projectID string) bool {
 	ctx := r.Context()
 	if userType, _ := ctx.Value(contextKeyUserType).(string); userType == thunderdome.AdminUserType {
 		return true

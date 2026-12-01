@@ -1,0 +1,146 @@
+import { expect, test } from "@fixtures/integration-setup";
+import { ProjectImportPage } from "@fixtures/pages/project-import-page";
+import { ProjectItemsPage } from "@fixtures/pages/project-items-page";
+
+test.describe(
+  "Importing a Jira project into a project",
+  { tag: ["@integration", "@project"] },
+  () => {
+    test("reads, matches and imports the issues, then adds only what is new", async ({
+      page,
+      member,
+      connection,
+      fakeJira,
+      testDatabase,
+    }) => {
+      const { seeder, pool } = testDatabase;
+      const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+      // email matches people only when verified
+      await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [member.id]);
+      const org = await seeder.createOrganization(`Import Org ${run}`, member.id);
+      const team = await seeder.createOrgTeam(`Import Team ${run}`, org.id);
+      await seeder.addUserToTeam(member.id, team.id);
+      const created = await pool.query(
+        `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('IMP', $1, $2) RETURNING id`,
+        [`Import ${run}`, team.id],
+      );
+      const projectId = created.rows[0].id;
+
+      // one issue is assigned to the person importing, another is raised by someone with no account here
+      fakeJira.issues[0].assignee = {
+        key: "ada",
+        displayName: "Ada Jira",
+        emailAddress: member.email,
+      };
+      fakeJira.issues[1].reporter = { key: "rae", displayName: "Rae Reporter" };
+      fakeJira.issues[2].links = [{ type: { name: "Blocks" }, outwardIssue: { key: "ABC-2" } }];
+
+      const importing = new ProjectImportPage(page);
+      await importing.goto(projectId);
+      await importing.read(connection.id);
+
+      // the match starts from what is suggested: by name for types, by category for statuses
+      await expect(importing.typeSelect("Bug")).not.toHaveValue("");
+      await expect(importing.statusSelect("Open")).not.toHaveValue("");
+      await expect(importing.personSelect("ada")).not.toHaveValue("");
+      await expect(importing.personSelect("rae")).toHaveValue("");
+      // choices have to be previewed before anything is made
+      await expect(importing.runButton).toBeDisabled();
+
+      await importing.previewButton.click();
+      await expect(importing.preview).toContainText("3 work items will be made.");
+      await expect(importing.preview).toContainText("1 people matched to users, 1 kept as names.");
+      await importing.runButton.click();
+
+      await expect(importing.report).toContainText("The import is done", { timeout: 30_000 });
+      await expect(importing.report).toContainText("3 made");
+
+      // what Jira was asked for
+      const searches = fakeJira.sent("GET", "/search");
+      expect(searches.length).toBeGreaterThan(0);
+      expect(searches[0].query.get("jql")).toBe('project = "ABC" ORDER BY created ASC, key ASC');
+
+      // the work items keep the numbers the issues had, and where they came from
+      const items = new ProjectItemsPage(page);
+      await items.goto(projectId);
+      await expect(items.rows).toHaveCount(3);
+      await expect(items.row("Fix the login page")).toContainText("IMP-1");
+      await expect(items.row("Speed up search")).toContainText("IMP-2");
+      await expect(items.row("Add dark mode")).toContainText("IMP-3");
+
+      await items.openPage("Speed up search");
+      await expect(page.getByTestId("imported-reporter")).toContainText("Rae Reporter");
+      await page.getByTestId("item-history-toggle").click();
+      await expect(page.getByTestId("item-history").getByTestId("history-change")).toContainText(
+        "Imported from ABC-2",
+      );
+
+      // the one with a matched assignee is assigned to them, with nobody told
+      const assigned = await pool.query(
+        `SELECT COUNT(*)::int AS count FROM thunderdome.project_item_assignee a
+        JOIN thunderdome.project_item i ON i.id = a.item_id
+        WHERE i.project_id = $1 AND a.user_id = $2 AND i.item_key = 'IMP-1'`,
+        [projectId, member.id],
+      );
+      expect(assigned.rows[0].count).toBe(1);
+      const told = await pool.query(
+        `SELECT COUNT(*)::int AS count FROM thunderdome.notification WHERE user_id = $1`,
+        [member.id],
+      );
+      expect(told.rows[0].count).toBe(0);
+
+      // the link between two of the issues came along
+      const links = await pool.query(
+        `SELECT l.link_type FROM thunderdome.project_item_link l
+        JOIN thunderdome.project_item s ON s.id = l.source_item_id
+        JOIN thunderdome.project_item t ON t.id = l.target_item_id
+        WHERE s.item_key = 'IMP-3' AND t.item_key = 'IMP-2' AND s.project_id = $1`,
+        [projectId],
+      );
+      expect(links.rows).toEqual([{ link_type: "blocks" }]);
+
+      // importing again leaves what is there alone, and adds the issue that is new
+      fakeJira.issues.push({
+        id: "10009",
+        key: "ABC-9",
+        summary: "Brand new",
+        type: "Task",
+      });
+      await importing.goto(projectId);
+      await page.getByTestId("import-again").click();
+      await importing.read(connection.id);
+      await importing.run();
+
+      await expect(importing.report).toContainText("1 made, 3 skipped");
+      await items.goto(projectId);
+      await expect(items.rows).toHaveCount(4);
+      await expect(items.row("Brand new")).toContainText("IMP-9");
+    });
+
+    test("is for those who administer the project", async ({ page, member, testDatabase }) => {
+      const { seeder, pool } = testDatabase;
+      const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+      const owner = await seeder.createUser(`Owner ${run}`, `owner-${run}@thunderdome.dev`);
+      const org = await seeder.createOrganization(`Other Org ${run}`, owner.id);
+      const team = await seeder.createOrgTeam(`Other Team ${run}`, org.id);
+      await seeder.addUserToTeam(owner.id, team.id);
+      await seeder.addUserToTeam(member.id, team.id);
+      const created = await pool.query(
+        `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('NOP', $1, $2) RETURNING id`,
+        [`Not admin ${run}`, team.id],
+      );
+
+      // a member of the project who doesn't administer it is taken back to the project
+      await new ProjectImportPage(page).goto(created.rows[0].id);
+
+      await expect(page).toHaveURL(new RegExp(`/projects/${created.rows[0].id}$`));
+      await expect(page.getByTestId("import-start")).toHaveCount(0);
+
+      // and the server refuses to start one
+      const refused = await page.request.post(`/api/projects/${created.rows[0].id}/imports`, {
+        data: { connectionId: member.id, containerKey: "ABC" },
+      });
+      expect(refused.status()).toBe(403);
+    });
+  },
+);

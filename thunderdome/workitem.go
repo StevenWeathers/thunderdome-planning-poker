@@ -199,7 +199,11 @@ type Item struct {
 	Assignees             []*ItemAssignee `json:"assignees"`
 	// Reporter is who raised the item, nil when their account is gone
 	Reporter *ItemAssignee `json:"reporter"`
-	Labels   []string      `json:"labels"`
+	// ImportedReporter and ImportedAssignee are the names written on the issue an item was imported from, for people
+	// who have no account here. They can't be notified or filtered by.
+	ImportedReporter string   `json:"importedReporter"`
+	ImportedAssignee string   `json:"importedAssignee"`
+	Labels           []string `json:"labels"`
 	// ReleaseID is the release the item is in, nil when in none
 	ReleaseID   *string `json:"releaseId"`
 	ReleaseName string  `json:"releaseName"`

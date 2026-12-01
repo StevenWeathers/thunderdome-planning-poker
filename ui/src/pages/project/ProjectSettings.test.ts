@@ -47,6 +47,12 @@ describe('ProjectSettings', () => {
     expect(page.getByRole('dialog').query()).toBeNull();
   });
 
+  it('leads to importing issues from Jira', async () => {
+    setup(true);
+
+    await expect.element(page.getByTestId('project-import-link')).toHaveAttribute('href', '/projects/p1/import');
+  });
+
   it('deletes after confirming', async () => {
     const { xfetch, router } = setup(true);
 

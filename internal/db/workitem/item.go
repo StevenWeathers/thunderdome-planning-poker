@@ -82,7 +82,8 @@ const itemColumns = `i.id, i.project_id, i.parent_id, COALESCE(parent.item_key, 
 	i.created_by, COALESCE(i.external_reference_id, ''), COALESCE(i.external_reference_link, ''),
 	i.created_at, i.updated_at, i.archived_at, array_to_json(i.labels), reporter.id, COALESCE(reporter.name, ''),
 	COALESCE(reporter.email, ''), COALESCE(reporter.avatar, ''), COALESCE(reporter.picture, ''), i.release_id,
-	COALESCE(rel.name, ''), i.sprint_id, COALESCE(sprint.name, ''), COALESCE(parent.title, '')`
+	COALESCE(rel.name, ''), i.sprint_id, COALESCE(sprint.name, ''), COALESCE(parent.title, ''), i.imported_reporter,
+	i.imported_assignee`
 
 const itemTables = `FROM thunderdome.project_item i
 	LEFT JOIN thunderdome.project_item parent ON parent.id = i.parent_id
@@ -105,6 +106,7 @@ func scanItem(row interface{ Scan(dest ...any) error }, item *thunderdome.Item, 
 		&item.CreatedBy, &item.ExternalReferenceID, &item.ExternalReferenceLink,
 		&item.CreatedAt, &item.UpdatedAt, &item.ArchivedAt, &labels, &reporterID, &reporter.Name, &reporterEmail, &reporter.Avatar,
 		&reporter.PictureURL, &item.ReleaseID, &item.ReleaseName, &item.SprintID, &item.SprintName, &item.ParentTitle,
+		&item.ImportedReporter, &item.ImportedAssignee,
 	}, extra...)...); err != nil {
 		return err
 	}
@@ -301,21 +303,7 @@ func assignableUsers(ctx context.Context, q querier, projectID string, ids []str
 
 	// narrow to the users near the project before applying the access rules to each
 	rows, err := q.QueryContext(ctx,
-		`SELECT `+assigneeColumns+`
-		FROM thunderdome.project
-		LEFT JOIN thunderdome.team owner ON owner.id = project.team_id
-		LEFT JOIN thunderdome.organization_department od
-			ON od.id = COALESCE(project.department_id, owner.department_id)
-		JOIN thunderdome.users u ON u.id IN (
-			SELECT pu.user_id FROM thunderdome.project_user pu WHERE pu.project_id = project.id
-			UNION SELECT tu.user_id FROM thunderdome.team_user tu WHERE tu.team_id = project.team_id
-			UNION SELECT tu.user_id FROM thunderdome.project_team pt
-				JOIN thunderdome.team_user tu ON tu.team_id = pt.team_id WHERE pt.project_id = project.id
-			UNION SELECT du.user_id FROM thunderdome.department_user du WHERE du.department_id = od.id
-			UNION SELECT ou.user_id FROM thunderdome.organization_user ou
-				WHERE ou.organization_id = COALESCE(project.organization_id, owner.organization_id, od.organization_id)
-		)
-		WHERE project.id = $1 AND `+project.VisibleTo("u.id")+limit+`
+		`SELECT `+assigneeColumns+assignableFrom+limit+`
 		ORDER BY u.name, u.id`,
 		args...,
 	)
@@ -1103,4 +1091,52 @@ func (s *Service) setStatus(ctx context.Context, tx *sql.Tx, projectID string, i
 	}
 
 	return recordChanges(ctx, tx, itemID, userID, before)
+}
+
+// assignableFrom is what the people who can be assigned to a project are selected from, as `u`. The project is $1.
+var assignableFrom = `
+		FROM thunderdome.project
+		LEFT JOIN thunderdome.team owner ON owner.id = project.team_id
+		LEFT JOIN thunderdome.organization_department od
+			ON od.id = COALESCE(project.department_id, owner.department_id)
+		JOIN thunderdome.users u ON u.id IN (
+			SELECT pu.user_id FROM thunderdome.project_user pu WHERE pu.project_id = project.id
+			UNION SELECT tu.user_id FROM thunderdome.team_user tu WHERE tu.team_id = project.team_id
+			UNION SELECT tu.user_id FROM thunderdome.project_team pt
+				JOIN thunderdome.team_user tu ON tu.team_id = pt.team_id WHERE pt.project_id = project.id
+			UNION SELECT du.user_id FROM thunderdome.department_user du WHERE du.department_id = od.id
+			UNION SELECT ou.user_id FROM thunderdome.organization_user ou
+				WHERE ou.organization_id = COALESCE(project.organization_id, owner.organization_id, od.organization_id)
+		)
+		WHERE project.id = $1 AND ` + project.VisibleTo("u.id")
+
+// AssignableUsersByEmail finds the people with access to the project who have verified one of the emails, so that
+// someone else's issues can be matched to them. It returns the user ID of each email, in lower case.
+func (s *Service) AssignableUsersByEmail(ctx context.Context, projectID string, emails []string) (map[string]string, error) {
+	found := make(map[string]string)
+	if len(emails) == 0 {
+		return found, nil
+	}
+	lower := make([]string, 0, len(emails))
+	for _, email := range emails {
+		lower = append(lower, strings.ToLower(email))
+	}
+
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT u.id, LOWER(u.email) `+assignableFrom+` AND u.verified AND LOWER(u.email) = ANY($2::text[])`,
+		projectID, lower)
+	if err != nil {
+		return nil, fmt.Errorf("match users by email error: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var id, email string
+		if err := rows.Scan(&id, &email); err != nil {
+			return nil, fmt.Errorf("match users by email error: %w", err)
+		}
+		found[email] = id
+	}
+
+	return found, rows.Err()
 }

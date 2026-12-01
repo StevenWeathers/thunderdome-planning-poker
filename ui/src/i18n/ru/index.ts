@@ -1640,6 +1640,76 @@ const ru: Translation = {
   jiraSearchUseFilters: 'Использовать фильтры',
   jiraSearchPick: 'Выберите проект или введите слова либо ключи задач',
   jiraSearchNoResultsHint: 'Попробуйте другой статус, например «Любой статус», или меньше фильтров.',
+  projectImportTitle: 'Импорт из Jira',
+  projectImportOpen: 'Импортировать задачи',
+  projectImportSettingsDescription: 'Скопируйте задачи проекта Jira в этот проект в виде рабочих элементов.',
+  projectImportIntro:
+    'Скопируйте задачи проекта Jira в этот проект в виде рабочих элементов. Это однократное копирование, а не синхронизация. Ранее импортированные задачи не трогаются, добавляются только новые. Никто не получает уведомлений.',
+  projectImportConnection: 'Подключение к Jira',
+  projectImportChooseConnection: 'Выберите подключение',
+  projectImportNoConnection:
+    'У вас нет работающего подключения к Jira. Сначала добавьте или переподключите его в своём профиле.',
+  projectImportJiraProject: 'Проект Jira',
+  projectImportChooseProject: 'Выберите проект',
+  projectImportRead: 'Прочитать задачи',
+  projectImportReading: 'Чтение задач из Jira',
+  projectImportReadCount: 'Прочитано задач: {count}',
+  projectImportWriting: 'Создание рабочих элементов',
+  projectImportWriteCount: 'Обработано задач: {done} из {total}',
+  projectImportCancel: 'Отменить импорт',
+  projectImportCancelled: 'Импорт отменён. Уже созданные рабочие элементы сохранены.',
+  projectImportMappingTitle: 'Сопоставление Jira с этим проектом',
+  projectImportMappingIntro:
+    'Найдено задач в {project}: {count}. Выберите, чем станет в этом проекте каждое имя, используемое в Jira.',
+  projectImportTruncated: 'В проекте больше задач, чем читает один импорт. Прочитаны только первые {count}.',
+  projectImportTypes: 'Типы',
+  projectImportStatuses: 'Статусы',
+  projectImportPriorities: 'Приоритеты',
+  projectImportPeople: 'Люди',
+  projectImportIssues: 'Задач: {count}',
+  projectImportChoose: 'Выбрать…',
+  projectImportNoPriority: 'Без приоритета',
+  projectImportKeepName: 'Сохранить имя как текст',
+  projectImportPeopleHint:
+    'Люди сопоставляются по подтверждённой электронной почте. Не сопоставленные сохраняются с именем, указанным в задаче; их нельзя уведомлять или использовать в фильтрах.',
+  projectImportFindings: 'Что изменится для соответствия',
+  projectImportFindingTitleCut: 'Заголовков длиннее 255 символов: {count}. Они будут обрезаны.',
+  projectImportFindingPointsDropped: 'Задач со слишком длинными story points: {count}. Они останутся пустыми.',
+  projectImportFindingLabelsDropped: 'Задач с более чем 10 метками: {count}. Сохранятся только первые 10.',
+  projectImportFindingLabelCut: 'Задач с меткой длиннее 50 символов: {count}. Она будет обрезана.',
+  projectImportFindingParentMissing:
+    'Задач с родителем, которого нет в этом импорте: {count}. У них не будет родителя.',
+  projectImportFindingTooDeep:
+    'Задач, вложенных глубже, чем допускают рабочие элементы: {count}. Вместо этого они связываются с родителем как связанные.',
+  projectImportFindingLinkConverted:
+    'Задач со связями типа, которого нет у рабочих элементов: {count}. Они станут связями «связано».',
+  projectImportFindingLinkMissing: 'Задач, связанных с задачами вне этого импорта: {count}. Эти связи будут пропущены.',
+  projectImportPreview: 'Сохранить и просмотреть',
+  projectImportPreviewCreate: 'Будет создано рабочих элементов: {count}.',
+  projectImportPreviewParents:
+    'Задач, которые не могут остаться под своим родителем при выбранных типах: {count}. Вместо этого они связываются с ним как связанные.',
+  projectImportPreviewPeople: 'Сопоставлено с пользователями: {matched}, сохранено как имена: {text}.',
+  projectImportNeedsPreview: 'Сохраните выбор и просмотрите результат перед импортом.',
+  projectImportRun: 'Импортировать задач: {count}',
+  projectImportDone: 'Импорт завершён',
+  projectImportFailedTitle: 'Импорт остановлен',
+  projectImportFailed: 'Что-то пошло не так, и продолжить не удалось. Уже созданное сохранено.',
+  projectImportFailedUnauthorized:
+    'Jira отклонила токен подключения. Переподключите его в своём профиле и повторите импорт.',
+  projectImportFailedUnavailable: 'Подключения больше нет. Добавьте его снова в своём профиле и повторите импорт.',
+  projectImportFailedSubscription: 'Для импорта нужна подписка, срок которой истёк.',
+  projectImportReportCounts:
+    'Создано: {created}, пропущено как уже импортированные: {skipped}, не удалось импортировать: {failed}.',
+  projectImportViewItems: 'Посмотреть рабочие элементы',
+  projectImportAgain: 'Начать другой импорт',
+  projectImportErrorActive: 'В этом проекте уже идёт импорт.',
+  projectImportErrorSubscription:
+    'Для импорта у команды или организации, которой принадлежит проект, должна быть подписка.',
+  projectImportErrorMapping:
+    'Некоторые варианты отсутствуют или больше не предлагаются. Перезагрузите страницу и повторите попытку.',
+  projectImportErrorState: 'Импорт находится в состоянии, в котором это сделать нельзя. Перезагрузите страницу.',
+  workItemHistoryImported: 'Импортировано из',
+  workItemImportedName: 'Указано в импортированной задаче как: {name}',
 };
 
 export default ru;

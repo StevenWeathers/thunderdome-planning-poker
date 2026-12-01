@@ -815,6 +815,17 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/assignable-users", projectUser(a.handleGetProjectAssignableUsers()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-labels", projectUser(a.handleGetProjectItemLabels()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/reporter-candidates", projectUser(a.handleGetProjectReporterCandidates()))
+		// importing holds the person's token for a while, so API keys can't start one
+		projectImport := func(h http.HandlerFunc) http.HandlerFunc {
+			return a.userOnly(a.signedInOnly(a.registeredUserOnly(a.projectAdminOnly(h))))
+		}
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/imports", projectImport(a.handleProjectImportStart()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/imports/current", projectImport(a.handleProjectImportCurrent()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/imports/{importId}", projectImport(a.handleProjectImportGet()))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/imports/{importId}", projectImport(a.handleProjectImportCancel()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/imports/{importId}/mapping", projectImport(a.handleProjectImportMappingGet()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/imports/{importId}/mapping", projectImport(a.handleProjectImportMappingSave()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/imports/{importId}/run", projectImport(a.handleProjectImportRun()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items", projectUser(a.handleGetProjectItems()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/items", projectUser(a.handleProjectItemCreate()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/item-bulk", projectUser(a.handleProjectItemBulk()))

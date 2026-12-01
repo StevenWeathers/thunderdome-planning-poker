@@ -1,0 +1,58 @@
+import { Locator, Page } from "@playwright/test";
+
+export class ProjectImportPage {
+  readonly page: Page;
+  readonly mapping: Locator;
+  readonly progress: Locator;
+  readonly report: Locator;
+  readonly preview: Locator;
+  readonly previewButton: Locator;
+  readonly runButton: Locator;
+  readonly findings: Locator;
+
+  constructor(page: Page) {
+    this.page = page;
+    this.mapping = page.getByTestId("import-mapping");
+    this.progress = page.getByTestId("import-progress");
+    this.report = page.getByTestId("import-report");
+    this.preview = page.getByTestId("import-preview");
+    this.previewButton = page.getByTestId("import-preview-button");
+    this.runButton = page.getByTestId("import-run");
+    this.findings = page.getByTestId("import-findings");
+  }
+
+  async goto(projectId: string) {
+    await this.page.goto(`/projects/${projectId}/import`);
+  }
+
+  /** chooses the connection and the Jira project, then has the issues read */
+  async read(connectionId: string, jiraProject = "ABC") {
+    await this.page.getByLabel("Jira connection").selectOption(connectionId);
+    await this.page
+      .getByRole("option", { name: `Apples (${jiraProject})` })
+      .waitFor({ state: "attached" });
+    await this.page.getByLabel("Jira project").selectOption(jiraProject);
+    await this.page.getByTestId("import-read").click();
+    await this.mapping.waitFor();
+  }
+
+  /** saves the suggested match and has it previewed, then runs the import */
+  async run() {
+    await this.previewButton.click();
+    await this.preview.waitFor();
+    await this.runButton.click();
+    await this.report.waitFor({ timeout: 30_000 });
+  }
+
+  typeSelect(jiraName: string) {
+    return this.page.getByTestId(`map-type-${jiraName}`);
+  }
+
+  statusSelect(jiraName: string) {
+    return this.page.getByTestId(`map-status-${jiraName}`);
+  }
+
+  personSelect(jiraKey: string) {
+    return this.page.getByTestId(`map-person-${jiraKey}`);
+  }
+}

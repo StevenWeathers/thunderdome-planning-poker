@@ -195,6 +195,11 @@
               onChange={assigneeIds => save({ assigneeIds })}
             />
           {/if}
+          {#if item.importedAssignee}
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400" data-testid="imported-assignee">
+              {$LL.workItemImportedName({ name: item.importedAssignee })}
+            </p>
+          {/if}
         </dd>
       </div>
 
@@ -374,6 +379,11 @@
               {xfetch}
               {notifications}
             />
+          {/if}
+          {#if item.importedReporter}
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400" data-testid="imported-reporter">
+              {$LL.workItemImportedName({ name: item.importedReporter })}
+            </p>
           {/if}
         </dd>
       </div>

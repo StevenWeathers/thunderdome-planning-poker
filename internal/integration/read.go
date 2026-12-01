@@ -88,6 +88,13 @@ func (s *Service) Issues(ctx context.Context, actor Actor, connectionID string, 
 func (s *Service) read(ctx context.Context, actor Actor, connectionID string, usedFor string,
 	call func(Reader) error,
 ) (thunderdome.Connection, error) {
+	return useClient(ctx, s, actor, connectionID, usedFor, call)
+}
+
+// useClient calls a tool as the actor with the ability it must have, returning only errors that are safe to show
+func useClient[T any](ctx context.Context, s *Service, actor Actor, connectionID string, usedFor string,
+	call func(T) error,
+) (thunderdome.Connection, error) {
 	conn, provider, err := s.usable(ctx, actor, connectionID)
 	if err != nil {
 		return conn, err
@@ -106,11 +113,11 @@ func (s *Service) read(ctx context.Context, actor Actor, connectionID string, us
 
 	client, err := provider.Open(conn, StaticToken(secret.Token), s.HTTPClient)
 	if err == nil {
-		reader, ok := client.(Reader)
+		able, ok := client.(T)
 		if !ok {
 			return conn, thunderdome.ErrConnectionUnsupported
 		}
-		err = call(reader)
+		err = call(able)
 	}
 
 	var queryErr *thunderdome.IssueQueryError

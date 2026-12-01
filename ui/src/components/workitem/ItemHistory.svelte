@@ -77,6 +77,7 @@
 
   const fieldNames = $derived<Record<ItemHistoryField, string>>({
     created: '',
+    imported: '',
     links: '',
     archived: '',
     restored: '',
@@ -168,6 +169,9 @@
                   {#if entry.to.length}
                     <span class="text-gray-500 dark:text-gray-400">({describe('created', entry.to)})</span>
                   {/if}
+                {:else if entry.field === 'imported'}
+                  {$LL.workItemHistoryImported()}
+                  <bdi class="font-mono text-sm" dir="ltr">{entry.to[0]?.name ?? ''}</bdi>
                 {:else if entry.field === 'archived' || entry.field === 'restored'}
                   {entry.field === 'archived' ? $LL.workItemHistoryArchived() : $LL.workItemHistoryRestored()}
                   {#if entry.to.length}

@@ -1,0 +1,253 @@
+package http
+
+import (
+	"encoding/json"
+	"errors"
+	"net/http"
+	"strings"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+type projectImportRequest struct {
+	ConnectionID string `json:"connectionId" validate:"required,uuid"`
+	// ContainerKey is the key of the project in the other tool
+	ContainerKey string `json:"containerKey" validate:"required,max=100"`
+}
+
+// handleProjectImportStart starts reading the issues of a project of another tool
+//
+//	@Summary		Start Project Import
+//	@Description	starts importing the issues of a project of another tool, such as Jira, into a project, with the
+//	@Description	person's own connection. The issues are read first, so that they can be looked at before anything is
+//	@Description	written. A project has one import at a time. Needs the project's owner to be subscribed. API keys
+//	@Description	can't be used.
+//	@Tags			project
+//	@Produce		json
+//	@Param			projectId	path	string					true	"the project ID"
+//	@Param			import		body	projectImportRequest	true	"the connection and the project to read"
+//	@Success		201			object	standardJsonResponse{data=thunderdome.ProjectImport}
+//	@Failure		400			object	standardJsonResponse{}
+//	@Failure		403			object	standardJsonResponse{}
+//	@Failure		404			object	standardJsonResponse{}
+//	@Failure		409			object	standardJsonResponse{}
+//	@Router			/projects/{projectId}/imports [post]
+func (s *Service) handleProjectImportStart() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !s.validIDs(w, r, "projectId") {
+			return
+		}
+		var body projectImportRequest
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrIssueInvalid.Error()))
+			return
+		}
+		body.ContainerKey = strings.TrimSpace(body.ContainerKey)
+		if err := validate.Struct(body); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+		if !s.confirmProjectSubscribed(w, r, r.PathValue("projectId")) {
+			return
+		}
+
+		started, err := s.IntegrationSvc.StartImport(r.Context(), integrationActor(r.Context()),
+			r.PathValue("projectId"), body.ConnectionID, body.ContainerKey)
+		if err != nil {
+			s.connectionFailure(w, r, "handleProjectImportStart", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusCreated, started, nil)
+	}
+}
+
+// handleProjectImportGet returns an import and what it has found so far
+//
+//	@Summary		Get Project Import
+//	@Description	where an import of another tool's issues has got to, and once its issues are read, what they hold
+//	@Tags			project
+//	@Produce		json
+//	@Param			projectId	path	string	true	"the project ID"
+//	@Param			importId	path	string	true	"the import ID"
+//	@Success		200			object	standardJsonResponse{data=thunderdome.ProjectImport}
+//	@Failure		400			object	standardJsonResponse{}
+//	@Failure		404			object	standardJsonResponse{}
+//	@Router			/projects/{projectId}/imports/{importId} [get]
+func (s *Service) handleProjectImportGet() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !s.validIDs(w, r, "projectId", "importId") {
+			return
+		}
+
+		found, err := s.IntegrationSvc.GetImport(r.Context(), r.PathValue("projectId"), r.PathValue("importId"))
+		if err != nil {
+			s.connectionFailure(w, r, "handleProjectImportGet", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, found, nil)
+	}
+}
+
+// handleProjectImportCancel ends an import that hasn't finished
+//
+//	@Summary		Cancel Project Import
+//	@Description	ends an import that hasn't finished and drops the issues read for it, which frees the project for
+//	@Description	another. Work items already made stay.
+//	@Tags			project
+//	@Produce		json
+//	@Param			projectId	path	string	true	"the project ID"
+//	@Param			importId	path	string	true	"the import ID"
+//	@Success		200			object	standardJsonResponse{}
+//	@Failure		400			object	standardJsonResponse{}
+//	@Failure		404			object	standardJsonResponse{}
+//	@Failure		409			object	standardJsonResponse{}
+//	@Router			/projects/{projectId}/imports/{importId} [delete]
+func (s *Service) handleProjectImportCancel() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !s.validIDs(w, r, "projectId", "importId") {
+			return
+		}
+
+		if err := s.IntegrationSvc.CancelImport(r.Context(), r.PathValue("projectId"), r.PathValue("importId")); err != nil {
+			s.connectionFailure(w, r, "handleProjectImportCancel", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleProjectImportMappingGet returns what an import's mapping can be chosen from
+//
+//	@Summary		Get Project Import Mapping
+//	@Description	for an import whose issues are read: the project's types, statuses, priorities and people to match
+//	@Description	the other tool's names to, a suggested match for each, and the match chosen before. Never has
+//	@Description	anyone's email.
+//	@Tags			project
+//	@Produce		json
+//	@Param			projectId	path	string	true	"the project ID"
+//	@Param			importId	path	string	true	"the import ID"
+//	@Success		200			object	standardJsonResponse{data=thunderdome.ImportMappingOptions}
+//	@Failure		400			object	standardJsonResponse{}
+//	@Failure		404			object	standardJsonResponse{}
+//	@Failure		409			object	standardJsonResponse{}
+//	@Router			/projects/{projectId}/imports/{importId}/mapping [get]
+func (s *Service) handleProjectImportMappingGet() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !s.validIDs(w, r, "projectId", "importId") {
+			return
+		}
+
+		options, err := s.IntegrationSvc.ImportMappingOptions(r.Context(), r.PathValue("projectId"), r.PathValue("importId"))
+		if err != nil {
+			s.connectionFailure(w, r, "handleProjectImportMappingGet", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, options, nil)
+	}
+}
+
+// handleProjectImportMappingSave keeps the mapping chosen for an import
+//
+//	@Summary		Save Project Import Mapping
+//	@Description	keeps which of the project's types, statuses, priorities and people each of the other tool's names
+//	@Description	becomes, for an import whose issues are read. Every type and status the issues use needs one. It
+//	@Description	answers with what importing would do.
+//	@Tags			project
+//	@Produce		json
+//	@Param			projectId	path	string						true	"the project ID"
+//	@Param			importId	path	string						true	"the import ID"
+//	@Param			mapping		body	thunderdome.ImportMapping	true	"the mapping"
+//	@Success		200			object	standardJsonResponse{data=thunderdome.ImportPreview}
+//	@Failure		400			object	standardJsonResponse{}
+//	@Failure		404			object	standardJsonResponse{}
+//	@Failure		409			object	standardJsonResponse{}
+//	@Router			/projects/{projectId}/imports/{importId}/mapping [put]
+func (s *Service) handleProjectImportMappingSave() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !s.validIDs(w, r, "projectId", "importId") {
+			return
+		}
+		var mapping thunderdome.ImportMapping
+		if err := json.NewDecoder(r.Body).Decode(&mapping); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrImportMappingInvalid.Error()))
+			return
+		}
+
+		preview, err := s.IntegrationSvc.SaveImportMapping(r.Context(), r.PathValue("projectId"), r.PathValue("importId"), mapping)
+		if err != nil {
+			s.connectionFailure(w, r, "handleProjectImportMappingSave", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, preview, nil)
+	}
+}
+
+// handleProjectImportRun has an import write its work items
+//
+//	@Summary		Run Project Import
+//	@Description	makes work items of the issues an import has read, matched as its mapping says. Numbers the issues
+//	@Description	had are kept where the project hadn't issued them, issues imported before are left alone, and
+//	@Description	nobody is notified. It runs in the background: read the import for how far it has got. Needs the
+//	@Description	project's owner to be subscribed.
+//	@Tags			project
+//	@Produce		json
+//	@Param			projectId	path	string	true	"the project ID"
+//	@Param			importId	path	string	true	"the import ID"
+//	@Success		200			object	standardJsonResponse{}
+//	@Failure		400			object	standardJsonResponse{}
+//	@Failure		403			object	standardJsonResponse{}
+//	@Failure		404			object	standardJsonResponse{}
+//	@Failure		409			object	standardJsonResponse{}
+//	@Router			/projects/{projectId}/imports/{importId}/run [post]
+func (s *Service) handleProjectImportRun() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !s.validIDs(w, r, "projectId", "importId") {
+			return
+		}
+		if !s.confirmProjectSubscribed(w, r, r.PathValue("projectId")) {
+			return
+		}
+
+		if err := s.IntegrationSvc.StartImportRun(r.Context(), r.PathValue("projectId"), r.PathValue("importId")); err != nil {
+			s.connectionFailure(w, r, "handleProjectImportRun", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleProjectImportCurrent returns the import a project is busy with, or the latest that ended
+//
+//	@Summary		Get Current Project Import
+//	@Description	the import the project is busy with, otherwise the latest that ended, so that someone who left can
+//	@Description	come back to it. The data is empty for a project that has had none.
+//	@Tags			project
+//	@Produce		json
+//	@Param			projectId	path	string	true	"the project ID"
+//	@Success		200			object	standardJsonResponse{data=thunderdome.ProjectImport}
+//	@Failure		400			object	standardJsonResponse{}
+//	@Router			/projects/{projectId}/imports/current [get]
+func (s *Service) handleProjectImportCurrent() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !s.validIDs(w, r, "projectId") {
+			return
+		}
+
+		current, err := s.IntegrationSvc.CurrentImport(r.Context(), r.PathValue("projectId"))
+		if errors.Is(err, thunderdome.ErrImportNotFound) {
+			s.Success(w, r, http.StatusOK, nil, nil)
+			return
+		} else if err != nil {
+			s.connectionFailure(w, r, "handleProjectImportCurrent", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, current, nil)
+	}
+}

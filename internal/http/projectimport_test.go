@@ -1,0 +1,262 @@
+package http
+
+import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/go-playground/validator/v10"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"github.com/uptrace/opentelemetry-go-extra/otelzap"
+	"go.uber.org/zap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+type importSvcStub struct {
+	IntegrationSvc
+	err       error
+	started   []string
+	cancelled string
+	mapping   thunderdome.ImportMapping
+	run       []string
+}
+
+func (s *importSvcStub) StartImport(_ context.Context, actor integration.Actor, projectID string, connectionID string,
+	containerKey string,
+) (thunderdome.ProjectImport, error) {
+	s.started = append(s.started, actor.UserID, projectID, connectionID, containerKey)
+	return thunderdome.ProjectImport{ID: childID, State: thunderdome.ImportStateScanning}, s.err
+}
+
+func (s *importSvcStub) GetImport(context.Context, string, string) (thunderdome.ProjectImport, error) {
+	return thunderdome.ProjectImport{ID: childID, State: thunderdome.ImportStateReady,
+		Summary: &thunderdome.ImportSummary{Total: 3}}, s.err
+}
+
+func (s *importSvcStub) CancelImport(_ context.Context, _ string, importID string) error {
+	s.cancelled = importID
+	return s.err
+}
+
+func (s *importSvcStub) ImportMappingOptions(context.Context, string, string) (thunderdome.ImportMappingOptions, error) {
+	return thunderdome.ImportMappingOptions{
+		Suggested: thunderdome.ImportMapping{Types: map[string]string{"Task": "t1"}},
+		Users:     []*thunderdome.ItemAssignee{{ID: ownerUserID, Name: "Ada"}},
+	}, s.err
+}
+
+func (s *importSvcStub) SaveImportMapping(_ context.Context, _ string, _ string, mapping thunderdome.ImportMapping,
+) (thunderdome.ImportPreview, error) {
+	s.mapping = mapping
+	return thunderdome.ImportPreview{Create: 4}, s.err
+}
+
+func (s *importSvcStub) StartImportRun(_ context.Context, projectID string, importID string) error {
+	s.run = append(s.run, projectID, importID)
+	return s.err
+}
+
+func (s *importSvcStub) CurrentImport(context.Context, string) (thunderdome.ProjectImport, error) {
+	return thunderdome.ProjectImport{ID: childID, State: thunderdome.ImportStateRunning}, s.err
+}
+
+func importRequest(method string, body string) *http.Request {
+	req := httptest.NewRequest(method, "/", strings.NewReader(body))
+	req.SetPathValue("projectId", scopeItemID)
+	req.SetPathValue("importId", childID)
+	ctx := context.WithValue(req.Context(), contextKeyUserID, ownerUserID)
+
+	return req.WithContext(ctx)
+}
+
+func TestProjectImportStart(t *testing.T) {
+	validate = validator.New()
+	good := `{"connectionId":"` + childID + `","containerKey":" ABC "}`
+
+	tests := []struct {
+		name          string
+		body          string
+		subscribed    bool
+		subscriptions bool
+		admin         bool
+		err           error
+		want          int
+		wantStarted   bool
+	}{
+		{name: "a subscribed project", body: good, subscribed: true, subscriptions: true, want: http.StatusCreated, wantStarted: true},
+		{name: "subscriptions off", body: good, want: http.StatusCreated, wantStarted: true},
+		{name: "a project that isn't subscribed", body: good, subscriptions: true, want: http.StatusForbidden},
+		{name: "a global admin needs no subscription", body: good, subscriptions: true, admin: true,
+			want: http.StatusCreated, wantStarted: true},
+		{name: "no connection", body: `{"containerKey":"ABC"}`, subscribed: true, want: http.StatusBadRequest},
+		{name: "no project to read", body: `{"connectionId":"` + childID + `"}`, subscribed: true, want: http.StatusBadRequest},
+		{name: "not JSON", body: `nope`, subscribed: true, want: http.StatusBadRequest},
+		{name: "one already going", body: good, subscribed: true, err: thunderdome.ErrImportActive,
+			want: http.StatusConflict, wantStarted: true},
+		{name: "someone else's connection", body: good, subscribed: true, err: thunderdome.ErrConnectionNotFound,
+			want: http.StatusNotFound, wantStarted: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &importSvcStub{err: tt.err}
+			s := &Service{
+				IntegrationSvc: stub, Logger: otelzap.New(zap.NewNop()), Config: &Config{SubscriptionsEnabled: tt.subscriptions},
+				SubscriptionDataSvc: imageSubscriptionStub{subscribed: tt.subscribed},
+			}
+			req := importRequest(http.MethodPost, tt.body)
+			if tt.admin {
+				req = req.WithContext(context.WithValue(req.Context(), contextKeyUserType, thunderdome.AdminUserType))
+			}
+			res := httptest.NewRecorder()
+
+			s.handleProjectImportStart()(res, req)
+
+			assert.Equal(t, tt.want, res.Code)
+			if tt.wantStarted {
+				// the key is trimmed, and it is the signed in person's own connection that is used
+				assert.Equal(t, []string{ownerUserID, scopeItemID, childID, "ABC"}, stub.started)
+			} else {
+				assert.Empty(t, stub.started)
+			}
+		})
+	}
+}
+
+func TestProjectImportGetAndCancel(t *testing.T) {
+	validate = validator.New()
+	stub := &importSvcStub{}
+	s := &Service{IntegrationSvc: stub, Logger: otelzap.New(zap.NewNop())}
+
+	res := httptest.NewRecorder()
+	s.handleProjectImportGet()(res, importRequest(http.MethodGet, ""))
+	require.Equal(t, http.StatusOK, res.Code)
+	assert.Contains(t, res.Body.String(), `"total":3`)
+	// what the tool sent is never part of the answer
+	assert.NotContains(t, res.Body.String(), "descriptionHtml")
+
+	res = httptest.NewRecorder()
+	s.handleProjectImportCancel()(res, importRequest(http.MethodDelete, ""))
+	assert.Equal(t, http.StatusOK, res.Code)
+	assert.Equal(t, childID, stub.cancelled)
+
+	stub.err = thunderdome.ErrImportState
+	res = httptest.NewRecorder()
+	s.handleProjectImportCancel()(res, importRequest(http.MethodDelete, ""))
+	assert.Equal(t, http.StatusConflict, res.Code)
+
+	stub.err = thunderdome.ErrImportNotFound
+	res = httptest.NewRecorder()
+	s.handleProjectImportGet()(res, importRequest(http.MethodGet, ""))
+	assert.Equal(t, http.StatusNotFound, res.Code)
+
+	req := importRequest(http.MethodGet, "")
+	req.SetPathValue("importId", "not-an-id")
+	res = httptest.NewRecorder()
+	s.handleProjectImportGet()(res, req)
+	assert.Equal(t, http.StatusBadRequest, res.Code)
+}
+
+func TestProjectImportMapping(t *testing.T) {
+	validate = validator.New()
+	stub := &importSvcStub{}
+	s := &Service{IntegrationSvc: stub, Logger: otelzap.New(zap.NewNop())}
+
+	res := httptest.NewRecorder()
+	s.handleProjectImportMappingGet()(res, importRequest(http.MethodGet, ""))
+	require.Equal(t, http.StatusOK, res.Code)
+	assert.Contains(t, res.Body.String(), `"suggested"`)
+	// people are offered by name, never by email
+	assert.NotContains(t, res.Body.String(), "email")
+
+	body := `{"types":{"Task":"t1"},"statuses":{"Open":"s1"},"priorities":{"High":""},"people":{"a":"` + ownerUserID + `"}}`
+	res = httptest.NewRecorder()
+	s.handleProjectImportMappingSave()(res, importRequest(http.MethodPut, body))
+	require.Equal(t, http.StatusOK, res.Code)
+	assert.Contains(t, res.Body.String(), `"create":4`)
+	assert.Equal(t, map[string]string{"Task": "t1"}, stub.mapping.Types)
+	assert.Equal(t, map[string]string{"a": ownerUserID}, stub.mapping.People)
+
+	for name, tt := range map[string]struct {
+		body string
+		err  error
+		want int
+	}{
+		"not JSON":              {body: "nope", want: http.StatusBadRequest},
+		"a mapping that is bad": {body: body, err: thunderdome.ErrImportMappingInvalid, want: http.StatusBadRequest},
+		"not ready":             {body: body, err: thunderdome.ErrImportState, want: http.StatusConflict},
+		"no such import":        {body: body, err: thunderdome.ErrImportNotFound, want: http.StatusNotFound},
+	} {
+		t.Run(name, func(t *testing.T) {
+			stub.err = tt.err
+			res := httptest.NewRecorder()
+
+			s.handleProjectImportMappingSave()(res, importRequest(http.MethodPut, tt.body))
+
+			assert.Equal(t, tt.want, res.Code)
+		})
+	}
+}
+
+func TestProjectImportRun(t *testing.T) {
+	validate = validator.New()
+
+	tests := []struct {
+		name          string
+		subscribed    bool
+		subscriptions bool
+		err           error
+		want          int
+		wantRun       bool
+	}{
+		{name: "a subscribed project", subscribed: true, subscriptions: true, want: http.StatusOK, wantRun: true},
+		{name: "subscriptions off", want: http.StatusOK, wantRun: true},
+		{name: "a project that isn't subscribed", subscriptions: true, want: http.StatusForbidden},
+		{name: "not ready, or already going", subscribed: true, err: thunderdome.ErrImportState,
+			want: http.StatusConflict, wantRun: true},
+		{name: "no such import", subscribed: true, err: thunderdome.ErrImportNotFound,
+			want: http.StatusNotFound, wantRun: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &importSvcStub{err: tt.err}
+			s := &Service{
+				IntegrationSvc: stub, Logger: otelzap.New(zap.NewNop()), Config: &Config{SubscriptionsEnabled: tt.subscriptions},
+				SubscriptionDataSvc: imageSubscriptionStub{subscribed: tt.subscribed},
+			}
+			res := httptest.NewRecorder()
+
+			s.handleProjectImportRun()(res, importRequest(http.MethodPost, ""))
+
+			assert.Equal(t, tt.want, res.Code)
+			if tt.wantRun {
+				assert.Equal(t, []string{scopeItemID, childID}, stub.run)
+			} else {
+				assert.Empty(t, stub.run)
+			}
+		})
+	}
+}
+
+func TestProjectImportCurrent(t *testing.T) {
+	validate = validator.New()
+	stub := &importSvcStub{}
+	s := &Service{IntegrationSvc: stub, Logger: otelzap.New(zap.NewNop())}
+
+	res := httptest.NewRecorder()
+	s.handleProjectImportCurrent()(res, importRequest(http.MethodGet, ""))
+	require.Equal(t, http.StatusOK, res.Code)
+	assert.Contains(t, res.Body.String(), `"state":"running"`)
+
+	// a project that has had none is not an error, there is just nothing to come back to
+	stub.err = thunderdome.ErrImportNotFound
+	res = httptest.NewRecorder()
+	s.handleProjectImportCurrent()(res, importRequest(http.MethodGet, ""))
+	require.Equal(t, http.StatusOK, res.Code)
+	assert.Contains(t, res.Body.String(), `"data":{}`)
+}

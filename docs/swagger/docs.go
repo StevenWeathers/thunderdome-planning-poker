@@ -13990,6 +13990,438 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/imports": {
+            "post": {
+                "description": "starts importing the issues of a project of another tool, such as Jira, into a project, with the\nperson's own connection. The issues are read first, so that they can be looked at before anything is\nwritten. A project has one import at a time. Needs the project's owner to be subscribed. API keys\ncan't be used.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Start Project Import",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the connection and the project to read",
+                        "name": "import",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.projectImportRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ProjectImport"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/projects/{projectId}/imports/current": {
+            "get": {
+                "description": "the import the project is busy with, otherwise the latest that ended, so that someone who left can\ncome back to it. The data is empty for a project that has had none.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Get Current Project Import",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ProjectImport"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/projects/{projectId}/imports/{importId}": {
+            "get": {
+                "description": "where an import of another tool's issues has got to, and once its issues are read, what they hold",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Get Project Import",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the import ID",
+                        "name": "importId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ProjectImport"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "ends an import that hasn't finished and drops the issues read for it, which frees the project for\nanother. Work items already made stay.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Cancel Project Import",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the import ID",
+                        "name": "importId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/projects/{projectId}/imports/{importId}/mapping": {
+            "get": {
+                "description": "for an import whose issues are read: the project's types, statuses, priorities and people to match\nthe other tool's names to, a suggested match for each, and the match chosen before. Never has\nanyone's email.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Get Project Import Mapping",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the import ID",
+                        "name": "importId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ImportMappingOptions"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "description": "keeps which of the project's types, statuses, priorities and people each of the other tool's names\nbecomes, for an import whose issues are read. Every type and status the issues use needs one. It\nanswers with what importing would do.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Save Project Import Mapping",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the import ID",
+                        "name": "importId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the mapping",
+                        "name": "mapping",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.ImportMapping"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ImportPreview"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/projects/{projectId}/imports/{importId}/run": {
+            "post": {
+                "description": "makes work items of the issues an import has read, matched as its mapping says. Numbers the issues\nhad are kept where the project hadn't issued them, issues imported before are left alone, and\nnobody is notified. It runs in the background: read the import for how far it has got. Needs the\nproject's owner to be subscribed.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Run Project Import",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the import ID",
+                        "name": "importId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/projects/{projectId}/invites": {
             "get": {
                 "description": "get the project's pending invites and those that expired in the last 30 days",
@@ -31879,6 +32311,23 @@ const docTemplate = `{
                 }
             }
         },
+        "http.projectImportRequest": {
+            "type": "object",
+            "required": [
+                "connectionId",
+                "containerKey"
+            ],
+            "properties": {
+                "connectionId": {
+                    "type": "string"
+                },
+                "containerKey": {
+                    "description": "ContainerKey is the key of the project in the other tool",
+                    "type": "string",
+                    "maxLength": 100
+                }
+            }
+        },
         "http.projectRequestBody": {
             "type": "object",
             "required": [
@@ -33677,6 +34126,202 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.ImportCount": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "description": "Category is the category of a status",
+                    "type": "string"
+                },
+                "count": {
+                    "type": "integer"
+                },
+                "isSubTask": {
+                    "description": "IsSubTask is set for a type that needs a parent",
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.ImportFinding": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "count": {
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.ImportMapping": {
+            "type": "object",
+            "properties": {
+                "people": {
+                    "description": "People map a person's key to the ID of a user. Anyone left out is kept as the name written on the issue.",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "priorities": {
+                    "description": "Priorities map a name to the ID of a priority, or to nothing for an issue to have none",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "statuses": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "types": {
+                    "description": "Types and Statuses map every name the issues use to the ID of a type or status of the project",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "thunderdome.ImportMappingOptions": {
+            "type": "object",
+            "properties": {
+                "priorities": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ItemLookup"
+                    }
+                },
+                "saved": {
+                    "$ref": "#/definitions/thunderdome.ImportMapping"
+                },
+                "statuses": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ItemLookup"
+                    }
+                },
+                "suggested": {
+                    "$ref": "#/definitions/thunderdome.ImportMapping"
+                },
+                "types": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ItemLookup"
+                    }
+                },
+                "users": {
+                    "description": "Users are the people issues can be assigned to",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ItemAssignee"
+                    }
+                }
+            }
+        },
+        "thunderdome.ImportPersonCount": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "id": {
+                    "description": "ID is the tool's own identifier for the person, such as Jira's account ID",
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.ImportPreview": {
+            "type": "object",
+            "properties": {
+                "create": {
+                    "description": "Create is how many work items are made",
+                    "type": "integer"
+                },
+                "parentDropped": {
+                    "description": "ParentDropped is how many issues' parents can't be kept because of the types they became, as a work item's\nparent must be one level above it. The issue is linked to its parent as related instead.",
+                    "type": "integer"
+                },
+                "peopleAsText": {
+                    "type": "integer"
+                },
+                "peopleMatched": {
+                    "description": "PeopleMatched and PeopleAsText count the people named, by whether they became a user",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.ImportProgress": {
+            "type": "object",
+            "properties": {
+                "created": {
+                    "type": "integer"
+                },
+                "failed": {
+                    "type": "integer"
+                },
+                "pending": {
+                    "type": "integer"
+                },
+                "skipped": {
+                    "description": "Skipped issues were imported before",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.ImportSummary": {
+            "type": "object",
+            "properties": {
+                "findings": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ImportFinding"
+                    }
+                },
+                "people": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ImportPersonCount"
+                    }
+                },
+                "priorities": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ImportCount"
+                    }
+                },
+                "statuses": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ImportCount"
+                    }
+                },
+                "total": {
+                    "type": "integer"
+                },
+                "truncated": {
+                    "description": "Truncated is set when the project has more issues than ImportMaxItems",
+                    "type": "boolean"
+                },
+                "types": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ImportCount"
+                    }
+                }
+            }
+        },
         "thunderdome.IssueLink": {
             "type": "object",
             "properties": {
@@ -33760,6 +34405,13 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "id": {
+                    "type": "string"
+                },
+                "importedAssignee": {
+                    "type": "string"
+                },
+                "importedReporter": {
+                    "description": "ImportedReporter and ImportedAssignee are the names written on the issue an item was imported from, for people\nwho have no account here. They can't be notified or filtered by.",
                     "type": "string"
                 },
                 "itemKey": {
@@ -34600,6 +35252,66 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.ProjectImport": {
+            "type": "object",
+            "properties": {
+                "baseUrl": {
+                    "type": "string"
+                },
+                "connectionId": {
+                    "type": "string"
+                },
+                "containerKey": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "mapping": {
+                    "description": "Mapping is what was chosen, nil until it has been",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.ImportMapping"
+                        }
+                    ]
+                },
+                "progress": {
+                    "description": "Progress is filled in for an import that has started",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.ImportProgress"
+                        }
+                    ]
+                },
+                "projectId": {
+                    "type": "string"
+                },
+                "provider": {
+                    "type": "string"
+                },
+                "reason": {
+                    "type": "string"
+                },
+                "scanned": {
+                    "type": "integer"
+                },
+                "state": {
+                    "type": "string"
+                },
+                "summary": {
+                    "$ref": "#/definitions/thunderdome.ImportSummary"
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "userId": {
                     "type": "string"
                 }
             }

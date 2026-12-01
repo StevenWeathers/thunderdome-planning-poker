@@ -193,6 +193,7 @@ func serve(embedUseOS bool) {
 		Estimates:            connectionDataSvc,
 		Links:                connectionDataSvc,
 		Images:               battleService,
+		Imports:              connectionDataSvc,
 		PathPrefix:           c.Http.PathPrefix,
 		Wake:                 make(chan struct{}, 1),
 	}
@@ -203,6 +204,8 @@ func serve(embedUseOS bool) {
 		DB: d.DB, Logger: logger, HTMLSanitizerPolicy: richTextPolicy,
 		SubscriptionsEnabled: c.Config.SubscriptionsEnabled,
 	}
+	integrationSvc.ImportProjects = workItemDataSvc
+	integrationSvc.Writer = workItemDataSvc
 
 	cook := cookie.New(cookie.Config{
 		AppDomain:           c.Http.Domain,
