@@ -193,6 +193,7 @@ func serve(embedUseOS bool) {
 		Estimates:            connectionDataSvc,
 		Links:                connectionDataSvc,
 		Images:               battleService,
+		Imports:              connectionDataSvc,
 		PathPrefix:           c.Http.PathPrefix,
 		Wake:                 make(chan struct{}, 1),
 	}

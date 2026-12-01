@@ -1,0 +1,217 @@
+package integration_test
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// importStore keeps one import in memory
+type importStore struct {
+	imp      thunderdome.ProjectImport
+	items    []thunderdome.ImportItem
+	released []time.Duration
+	failed   string
+	summary  *thunderdome.ImportSummary
+	claimed  bool
+}
+
+func (s *importStore) CreateImport(_ context.Context, imp thunderdome.ProjectImport) (thunderdome.ProjectImport, error) {
+	if s.imp.ID != "" {
+		return imp, thunderdome.ErrImportActive
+	}
+	imp.ID, imp.State = "import", thunderdome.ImportStateScanning
+	s.imp = imp
+
+	return imp, nil
+}
+
+func (s *importStore) GetImport(context.Context, string, string) (thunderdome.ProjectImport, error) {
+	return s.imp, nil
+}
+
+func (s *importStore) ClaimImport(context.Context, time.Duration) (thunderdome.ProjectImport, bool, error) {
+	if s.imp.ID == "" || s.imp.State != thunderdome.ImportStateScanning || s.claimed {
+		return s.imp, false, nil
+	}
+	s.claimed = true
+	s.imp.Attempts++
+
+	return s.imp, true, nil
+}
+
+func (s *importStore) AddScanned(_ context.Context, _ string, items []thunderdome.ImportItem, cursor string) (int, error) {
+	if s.imp.State != thunderdome.ImportStateScanning {
+		return 0, thunderdome.ErrImportState
+	}
+	s.items = append(s.items, items...)
+	s.imp.Cursor, s.imp.Attempts = cursor, 0
+
+	return len(s.items), nil
+}
+
+func (s *importStore) ScannedForSummary(context.Context, string) ([]thunderdome.ImportItem, error) {
+	return s.items, nil
+}
+
+func (s *importStore) FinishScan(_ context.Context, _ string, summary thunderdome.ImportSummary) error {
+	s.imp.State, s.summary = thunderdome.ImportStateReady, &summary
+	return nil
+}
+
+func (s *importStore) ReleaseImport(_ context.Context, _ string, wait time.Duration) error {
+	s.released = append(s.released, wait)
+	s.claimed = false
+	return nil
+}
+
+func (s *importStore) FailImport(_ context.Context, _ string, reason string) error {
+	s.imp.State, s.failed = thunderdome.ImportStateFailed, reason
+	return nil
+}
+
+func (s *importStore) CancelImport(context.Context, string, string) error { return nil }
+
+// jiraProject is a Data Center with three issues that it gives two at a time
+func jiraProject(t *testing.T, status int) (*httptest.Server, *[]string) {
+	var searches []string
+	issue := func(n int) string {
+		return fmt.Sprintf(`{"id":"%d","key":"ABC-%d","fields":{"summary":"Issue %d","issuetype":{"name":"Task"},`+
+			`"status":{"name":"Open","statusCategory":{"key":"new"}},"labels":[]}}`, n, n, n)
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if status != http.StatusOK {
+			w.WriteHeader(status)
+			return
+		}
+		switch r.URL.Path {
+		case "/rest/api/2/field":
+			_, _ = w.Write([]byte(`[]`))
+		case "/rest/api/2/search":
+			searches = append(searches, r.URL.Query().Get("startAt"))
+			start, _ := strconv.Atoi(r.URL.Query().Get("startAt"))
+			issues := []string{issue(1), issue(2), issue(3)}[start:min(start+2, 3)]
+			_, _ = w.Write([]byte(`{"total":3,"issues":[` + strings.Join(issues, ",") + `]}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	t.Cleanup(server.Close)
+
+	return server, &searches
+}
+
+func importService(server *httptest.Server, subscribed bool) (*integration.Service, *importStore) {
+	conn := connectionTo(server.URL)
+	conn.Status = thunderdome.ConnectionStatusOK
+	imports := &importStore{}
+	service := newService(&store{conn: conn, secret: thunderdome.ConnectionSecret{Token: "token"}}, subscribed)
+	service.Imports = imports
+	service.Estimates = &estimateStore{}
+
+	return service, imports
+}
+
+func TestScanningAProject(t *testing.T) {
+	ctx := context.Background()
+	me := integration.Actor{UserID: owner}
+
+	t.Run("reads every page and says what it found", func(t *testing.T) {
+		server, searches := jiraProject(t, http.StatusOK)
+		service, imports := importService(server, true)
+
+		started, err := service.StartImport(ctx, me, "project", "c1", "ABC")
+		require.NoError(t, err)
+		assert.Equal(t, thunderdome.ImportStateScanning, started.State)
+		ran, err := service.RunNextImport(ctx)
+		require.NoError(t, err)
+		require.True(t, ran)
+
+		assert.Equal(t, []string{"0", "2"}, *searches)
+		assert.Equal(t, thunderdome.ImportStateReady, imports.imp.State)
+		require.NotNil(t, imports.summary)
+		assert.Equal(t, 3, imports.summary.Total)
+		assert.False(t, imports.summary.Truncated)
+		assert.Equal(t, []thunderdome.ImportCount{{Name: "Task", Count: 3}}, imports.summary.Types)
+	})
+
+	t.Run("a project has one import at a time", func(t *testing.T) {
+		server, _ := jiraProject(t, http.StatusOK)
+		service, _ := importService(server, true)
+
+		_, err := service.StartImport(ctx, me, "project", "c1", "ABC")
+		require.NoError(t, err)
+		_, err = service.StartImport(ctx, me, "project", "c1", "ABC")
+		assert.ErrorIs(t, err, thunderdome.ErrImportActive)
+	})
+
+	t.Run("only the owner's connection, and while subscribed", func(t *testing.T) {
+		server, _ := jiraProject(t, http.StatusOK)
+		service, _ := importService(server, true)
+		_, err := service.StartImport(ctx, integration.Actor{UserID: other}, "project", "c1", "ABC")
+		assert.ErrorIs(t, err, thunderdome.ErrConnectionNotFound)
+
+		service, _ = importService(server, false)
+		_, err = service.StartImport(ctx, me, "project", "c1", "ABC")
+		assert.ErrorIs(t, err, thunderdome.ErrConnectionSubscriptionNeeded)
+	})
+
+	t.Run("refuses a project key that isn't one", func(t *testing.T) {
+		server, _ := jiraProject(t, http.StatusOK)
+		service, _ := importService(server, true)
+		_, err := service.StartImport(ctx, me, "project", "c1", `ABC" OR 1=1`)
+		assert.ErrorIs(t, err, thunderdome.ErrIssueSelectionInvalid)
+	})
+
+	t.Run("gives up when Jira rejects the token", func(t *testing.T) {
+		server, _ := jiraProject(t, http.StatusUnauthorized)
+		service, imports := importService(server, true)
+		_, err := service.StartImport(ctx, me, "project", "c1", "ABC")
+		require.NoError(t, err)
+
+		_, err = service.RunNextImport(ctx)
+		require.NoError(t, err)
+
+		assert.Equal(t, thunderdome.ImportStateFailed, imports.imp.State)
+		assert.Equal(t, thunderdome.ImportReasonUnauthorized, imports.failed)
+	})
+
+	t.Run("waits and tries again when Jira fails", func(t *testing.T) {
+		server, _ := jiraProject(t, http.StatusBadGateway)
+		service, imports := importService(server, true)
+		_, err := service.StartImport(ctx, me, "project", "c1", "ABC")
+		require.NoError(t, err)
+
+		_, err = service.RunNextImport(ctx)
+		require.NoError(t, err)
+
+		assert.Equal(t, thunderdome.ImportStateScanning, imports.imp.State)
+		require.Len(t, imports.released, 1)
+		assert.Positive(t, imports.released[0])
+	})
+
+	t.Run("gives up on an import claimed too often without progress", func(t *testing.T) {
+		server, _ := jiraProject(t, http.StatusOK)
+		service, imports := importService(server, true)
+		_, err := service.StartImport(ctx, me, "project", "c1", "ABC")
+		require.NoError(t, err)
+		imports.imp.Attempts = 50
+
+		_, err = service.RunNextImport(ctx)
+		require.NoError(t, err)
+
+		assert.Equal(t, thunderdome.ImportStateFailed, imports.imp.State)
+	})
+}

@@ -77,6 +77,7 @@ type Service struct {
 	Estimates            EstimateStore
 	Links                LinkStore
 	Images               ImageStore
+	Imports              ImportStore
 	// PathPrefix is where the app is served from, which addresses of its own images begin with
 	PathPrefix string
 	// OnStoriesChanged is told when a game's stories were changed in the background, and may be nil

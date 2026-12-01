@@ -1,0 +1,145 @@
+package integration
+
+import (
+	"cmp"
+	"slices"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// the kinds of link a work item has, which other tools' names are matched to
+var linkKinds = []string{"blocks", "duplicate", "duplicates", "relates", "relates to"}
+
+// Summarize says what the issues of a scan hold, and what importing them changes or leaves out to fit a project's
+// work items. Nothing is left out without being said here.
+func Summarize(items []thunderdome.ImportItem, truncated bool) thunderdome.ImportSummary {
+	known := make(map[string]struct{}, len(items))
+	parents := make(map[string]string, len(items))
+	for _, item := range items {
+		known[item.Key] = struct{}{}
+		parents[item.Key] = item.ParentKey
+	}
+
+	types := map[string]*thunderdome.ImportCount{}
+	statuses := map[string]*thunderdome.ImportCount{}
+	priorities := map[string]*thunderdome.ImportCount{}
+	people := map[string]*thunderdome.ImportPersonCount{}
+	findings := map[string]int{}
+
+	count := func(counts map[string]*thunderdome.ImportCount, name string, make func() thunderdome.ImportCount) {
+		if name == "" {
+			return
+		}
+		if counts[name] == nil {
+			c := make()
+			counts[name] = &c
+		}
+		counts[name].Count++
+	}
+	named := func(p *thunderdome.ImportPerson) {
+		if p == nil {
+			return
+		}
+		key := cmp.Or(p.ID, p.Name)
+		if people[key] == nil {
+			people[key] = &thunderdome.ImportPersonCount{ImportPerson: *p}
+		}
+		people[key].Count++
+	}
+
+	for _, item := range items {
+		count(types, item.Type, func() thunderdome.ImportCount {
+			return thunderdome.ImportCount{Name: item.Type, IsSubTask: item.IsSubTask}
+		})
+		count(statuses, item.Status, func() thunderdome.ImportCount {
+			return thunderdome.ImportCount{Name: item.Status, Category: item.StatusCategory}
+		})
+		count(priorities, item.Priority, func() thunderdome.ImportCount { return thunderdome.ImportCount{Name: item.Priority} })
+		named(item.Assignee)
+		if item.Reporter != nil && (item.Assignee == nil || item.Reporter.ID != item.Assignee.ID || item.Reporter.ID == "") {
+			named(item.Reporter)
+		}
+
+		if utf8.RuneCountInString(item.Title) > thunderdome.ItemTitleMaxLength {
+			findings[thunderdome.ImportFindingTitleCut]++
+		}
+		if utf8.RuneCountInString(item.StoryPoints) > thunderdome.ItemStoryPointsMaxLength {
+			findings[thunderdome.ImportFindingPointsDropped]++
+		}
+		if len(item.Labels) > thunderdome.ItemMaxLabels {
+			findings[thunderdome.ImportFindingLabelsDropped]++
+		}
+		if slices.ContainsFunc(item.Labels, func(l string) bool { return utf8.RuneCountInString(l) > thunderdome.ItemLabelMaxLength }) {
+			findings[thunderdome.ImportFindingLabelCut]++
+		}
+		if item.ParentKey != "" {
+			if _, ok := known[item.ParentKey]; !ok {
+				findings[thunderdome.ImportFindingParentMissing]++
+			}
+		}
+		if ancestors(item.Key, parents) > thunderdome.ItemLevelSubTask {
+			findings[thunderdome.ImportFindingTooDeep]++
+		}
+
+		converted, missing := false, false
+		for _, link := range item.Links {
+			if !slices.Contains(linkKinds, strings.ToLower(link.Kind)) {
+				converted = true
+			}
+			if _, ok := known[link.Key]; !ok {
+				missing = true
+			}
+		}
+		if converted {
+			findings[thunderdome.ImportFindingLinkConverted]++
+		}
+		if missing {
+			findings[thunderdome.ImportFindingLinkMissing]++
+		}
+	}
+
+	summary := thunderdome.ImportSummary{
+		Total: len(items), Truncated: truncated,
+		Types: sortedCounts(types), Statuses: sortedCounts(statuses), Priorities: sortedCounts(priorities),
+		People: make([]thunderdome.ImportPersonCount, 0, len(people)), Findings: make([]thunderdome.ImportFinding, 0, len(findings)),
+	}
+	for _, p := range people {
+		summary.People = append(summary.People, *p)
+	}
+	slices.SortFunc(summary.People, func(a, b thunderdome.ImportPersonCount) int {
+		return cmp.Or(cmp.Compare(b.Count, a.Count), strings.Compare(a.Name, b.Name), strings.Compare(a.ID, b.ID))
+	})
+	for code, n := range findings {
+		summary.Findings = append(summary.Findings, thunderdome.ImportFinding{Code: code, Count: n})
+	}
+	slices.SortFunc(summary.Findings, func(a, b thunderdome.ImportFinding) int { return strings.Compare(a.Code, b.Code) })
+
+	return summary
+}
+
+// ancestors counts the parents above an issue that are in the import, stopping at a loop
+func ancestors(key string, parents map[string]string) int {
+	n := 0
+	for parent := parents[key]; parent != ""; parent = parents[parent] {
+		if _, ok := parents[parent]; !ok || n > len(parents) {
+			break
+		}
+		n++
+	}
+
+	return n
+}
+
+func sortedCounts(counts map[string]*thunderdome.ImportCount) []thunderdome.ImportCount {
+	list := make([]thunderdome.ImportCount, 0, len(counts))
+	for _, c := range counts {
+		list = append(list, *c)
+	}
+	slices.SortFunc(list, func(a, b thunderdome.ImportCount) int {
+		return cmp.Or(cmp.Compare(b.Count, a.Count), strings.Compare(a.Name, b.Name))
+	})
+
+	return list
+}

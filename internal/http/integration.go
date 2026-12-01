@@ -34,6 +34,9 @@ type IntegrationSvc interface {
 	SetEstimateField(ctx context.Context, actor integration.Actor, pokerID string, storyID string, fieldID string) error
 	Projects(ctx context.Context, actor integration.Actor, connectionID string, query string) ([]thunderdome.Container, error)
 	ProjectIssueTypes(ctx context.Context, actor integration.Actor, connectionID string, projectKey string) ([]thunderdome.IssueType, error)
+	StartImport(ctx context.Context, actor integration.Actor, projectID string, connectionID string, containerKey string) (thunderdome.ProjectImport, error)
+	GetImport(ctx context.Context, projectID string, importID string) (thunderdome.ProjectImport, error)
+	CancelImport(ctx context.Context, projectID string, importID string) error
 	Containers(ctx context.Context, actor integration.Actor, connectionID string, query string) ([]thunderdome.Container, error)
 	IssueTypes(ctx context.Context, actor integration.Actor, connectionID string, containerKey string) ([]thunderdome.IssueType, error)
 	CreateIssue(ctx context.Context, actor integration.Actor, target thunderdome.IssueTarget, request integration.CreateIssueRequest) (thunderdome.IssueLink, error)
@@ -77,8 +80,12 @@ func integrationActor(ctx context.Context) integration.Actor {
 var connectionErrors = map[int][]error{
 	http.StatusNotFound: {
 		thunderdome.ErrConnectionNotFound, thunderdome.ErrIssueTargetNotFound, thunderdome.ErrIssueLinkNotFound,
+		thunderdome.ErrImportNotFound,
 	},
-	http.StatusConflict: {thunderdome.ErrIssueExists, thunderdome.ErrIssueCreationPending},
+	http.StatusConflict: {
+		thunderdome.ErrIssueExists, thunderdome.ErrIssueCreationPending, thunderdome.ErrImportActive,
+		thunderdome.ErrImportState,
+	},
 	http.StatusForbidden: {
 		thunderdome.ErrConnectionOwnerOnly, thunderdome.ErrConnectionSubscriptionNeeded,
 	},

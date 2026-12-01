@@ -51,6 +51,13 @@ type Reader interface {
 	ProjectIssueTypes(ctx context.Context, projectKey string) ([]thunderdome.IssueType, error)
 }
 
+// Exporter is a Client that can hand over everything about the issues of a container, for importing them elsewhere
+type Exporter interface {
+	// Export returns a page of a container's issues with their descriptions, oldest first. An empty cursor is the
+	// first page.
+	Export(ctx context.Context, containerKey string, cursor string) (thunderdome.ImportPage, error)
+}
+
 // EstimateWriter is a Client that can send an estimate to an issue
 type EstimateWriter interface {
 	// EstimateFields lists where the person could write an issue's estimate

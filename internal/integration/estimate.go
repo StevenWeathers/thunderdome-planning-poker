@@ -282,6 +282,9 @@ func (s *Service) RunJobs(ctx context.Context) {
 	for {
 		for {
 			ran, err := s.RunNextJob(ctx)
+			if !ran && err == nil && s.Imports != nil {
+				ran, err = s.RunNextImport(ctx)
+			}
 			if err != nil {
 				s.Logger.Ctx(ctx).Error("integration job error", zap.Error(err))
 			}
