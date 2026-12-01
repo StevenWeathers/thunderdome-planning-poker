@@ -1,6 +1,8 @@
 package jira
 
 import (
+	"net/http"
+
 	jira "github.com/ctreminiom/go-atlassian/v2/jira/v3"
 	"github.com/ctreminiom/go-atlassian/v2/pkg/infra/models"
 )
@@ -11,6 +13,8 @@ type Config struct {
 	JiraDataCenter bool   `json:"jira_data_center"`
 	AccessToken    string `json:"access_token"`
 	ClientMail     string `json:"client_mail"`
+	// HTTPClient sends the requests, nil takes the default safe client
+	HTTPClient *http.Client `json:"-"`
 }
 
 // Client is the Jira client

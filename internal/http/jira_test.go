@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/go-playground/validator/v10"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
@@ -188,6 +189,118 @@ func TestHandleJiraStoryJQLSearchPaging(t *testing.T) {
 			assert.Equal(t, tt.wantTotal, result.Data["total"])
 			token, _ := result.Data["nextPageToken"].(string)
 			assert.Equal(t, tt.wantNextToken, token)
+		})
+	}
+}
+
+// searchJira runs a search as sessionUserID, under userID's path, with the given instance
+func searchJira(s *Service, sessionUserID string, userID string) *httptest.ResponseRecorder {
+	req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(`{"jql":"project = X","maxResults":10}`))
+	req.SetPathValue("userId", userID)
+	req.SetPathValue("instanceId", "b3a1f6de-2b1c-4a57-8f1e-5a0f3c9e7d22")
+	req = req.WithContext(context.WithValue(req.Context(), contextKeyUserID, sessionUserID))
+	res := httptest.NewRecorder()
+	s.handleJiraStoryJQLSearch().ServeHTTP(res, req)
+	return res
+}
+
+func jiraSearchService(host string, dataCenter bool) *Service {
+	validate = validator.New()
+	return &Service{
+		Logger: otelzap.New(zap.NewNop()),
+		JiraDataSvc: &jiraSearchStub{instance: thunderdome.JiraInstance{
+			UserID: ownerUserID, Host: host, ClientMail: "a@example.com",
+			AccessToken: "secret-token", JiraDataCenter: dataCenter,
+		}},
+	}
+}
+
+// global admins pass the route middleware for any user, but a stored token is only for its owner to use
+func TestHandleJiraStoryJQLSearchRejectsAdminUsingOwnersToken(t *testing.T) {
+	called := false
+	jiraServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		called = true
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"issues":[]}`))
+	}))
+	defer jiraServer.Close()
+
+	res := searchJira(jiraSearchService(jiraServer.URL, false), otherUserID, ownerUserID)
+
+	assert.Equal(t, http.StatusNotFound, res.Code)
+	assert.False(t, called)
+}
+
+func TestHandleJiraStoryJQLSearchKeepsTokenOnItsHost(t *testing.T) {
+	for name, dataCenter := range map[string]bool{"cloud": false, "data center": true} {
+		t.Run(name, func(t *testing.T) {
+			leaked := ""
+			elsewhere := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				leaked = r.Header.Get("Authorization")
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = w.Write([]byte(`{"issues":[]}`))
+			}))
+			defer elsewhere.Close()
+			jiraServer := httptest.NewServer(http.RedirectHandler(elsewhere.URL, http.StatusTemporaryRedirect))
+			defer jiraServer.Close()
+
+			res := searchJira(jiraSearchService(jiraServer.URL, dataCenter), ownerUserID, ownerUserID)
+
+			assert.Empty(t, leaked)
+			assert.Equal(t, http.StatusInternalServerError, res.Code)
+		})
+	}
+}
+
+// what answers at the typed address must not be handed back to the browser
+func TestHandleJiraStoryJQLSearchDoesNotEchoResponses(t *testing.T) {
+	for name, dataCenter := range map[string]bool{"cloud": false, "data center": true} {
+		t.Run(name, func(t *testing.T) {
+			jiraServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(http.StatusForbidden)
+				_, _ = w.Write([]byte("internal-only-content"))
+			}))
+			defer jiraServer.Close()
+
+			res := searchJira(jiraSearchService(jiraServer.URL, dataCenter), ownerUserID, ownerUserID)
+
+			assert.Equal(t, http.StatusInternalServerError, res.Code)
+			assert.NotContains(t, res.Body.String(), "internal-only-content")
+			assert.NotContains(t, res.Body.String(), jiraServer.URL[len("http://"):])
+		})
+	}
+}
+
+// Jira's explanation of a bad query is what lets someone correct it
+func TestHandleJiraStoryJQLSearchExplainsBadQuery(t *testing.T) {
+	jiraServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		_, _ = w.Write([]byte(`{"errorMessages":["The field projct does not exist."],"errors":{}}`))
+	}))
+	defer jiraServer.Close()
+
+	res := searchJira(jiraSearchService(jiraServer.URL, true), ownerUserID, ownerUserID)
+
+	assert.Equal(t, http.StatusInternalServerError, res.Code)
+	assert.Contains(t, res.Body.String(), "The field projct does not exist.")
+}
+
+func TestHandleJiraStoryJQLSearchPrivateAddresses(t *testing.T) {
+	for name, dataCenter := range map[string]bool{"cloud": false, "data center": true} {
+		t.Run(name, func(t *testing.T) {
+			called := false
+			jiraServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				called = true
+			}))
+			defer jiraServer.Close()
+			s := jiraSearchService(jiraServer.URL, dataCenter)
+			s.Config = &Config{IntegrationsBlockPrivateAddresses: true}
+
+			res := searchJira(s, ownerUserID, ownerUserID)
+
+			assert.False(t, called)
+			assert.Contains(t, res.Body.String(), "does not allow connecting")
 		})
 	}
 }

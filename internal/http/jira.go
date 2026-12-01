@@ -3,13 +3,17 @@ package http
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
+	"time"
 
+	"github.com/ctreminiom/go-atlassian/v2/pkg/infra/models"
 	"go.uber.org/zap"
 
 	jira "github.com/StevenWeathers/thunderdome-planning-poker/internal/atlassian/jira"
 	jira_data_center "github.com/StevenWeathers/thunderdome-planning-poker/internal/atlassian/jiraDataCenter"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/httpx"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -292,16 +296,21 @@ func (s *Service) handleJiraStoryJQLSearch() http.HandlerFunc {
 			s.logJiraSearchError(err, errorTitle, w, r, ctx, userID, instanceID, fields, req)
 			return
 		}
-		// the search uses the instance's stored credentials, so it must be the user's own
-		if instance.UserID != userID {
+		// the search uses the instance's stored credentials, so only its owner may run it. Global admins pass the route
+		// middleware for any user, so the signed in user is checked as well as the path.
+		sessionUserID, _ := ctx.Value(contextKeyUserID).(string)
+		if instance.UserID != userID || instance.UserID != sessionUserID {
 			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "JIRA_INSTANCE_NOT_FOUND"))
 			return
 		}
 
+		// Jira can take longer than the server's write timeout
+		_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(httpx.DefaultTimeout + 5*time.Second))
+
 		// check here for DataCenter
 		if instance.JiraDataCenter {
 
-			jiraDataCenterClient, err := CreateNewJiraDataCenterInstance(instance)
+			jiraDataCenterClient, err := CreateNewJiraDataCenterInstance(instance, s.outboundClient())
 			if err != nil {
 				s.logJiraSearchError(err, errorTitle, w, r, ctx, userID, instanceID, fields, req)
 				return
@@ -309,14 +318,14 @@ func (s *Service) handleJiraStoryJQLSearch() http.HandlerFunc {
 
 			stories, err := jiraDataCenterClient.StoriesJQLSearch(ctx, req.JQL, fields, req.StartAt, req.MaxResults)
 			if err != nil {
-				s.logErrorWithJSONResponse(err, errorTitle, w, ctx, userID, instanceID, fields, req)
+				s.jiraSearchFailure(err, errorTitle, w, r, ctx, userID, instanceID, fields, req)
 				return
 			}
 			s.Success(w, r, http.StatusOK, stories, nil)
 
 		} else {
 
-			jiraClient, err := CreateNewJiraInstance(instance)
+			jiraClient, err := CreateNewJiraInstance(instance, s.outboundClient())
 			if err != nil {
 				s.logJiraSearchError(err, errorTitle, w, r, ctx, userID, instanceID, fields, req)
 				return
@@ -324,7 +333,7 @@ func (s *Service) handleJiraStoryJQLSearch() http.HandlerFunc {
 
 			stories, err := jiraClient.StoriesJQLSearch(ctx, req.JQL, fields, req.MaxResults, req.NextPageToken)
 			if err != nil {
-				s.logErrorWithJSONResponse(err, errorTitle, w, ctx, userID, instanceID, fields, req)
+				s.jiraSearchFailure(err, errorTitle, w, r, ctx, userID, instanceID, fields, req)
 				return
 			}
 			s.Success(w, r, http.StatusOK, stories, nil)
@@ -333,23 +342,25 @@ func (s *Service) handleJiraStoryJQLSearch() http.HandlerFunc {
 	}
 
 }
-func CreateNewJiraDataCenterInstance(instance thunderdome.JiraInstance) (*jira_data_center.Client, error) {
+func CreateNewJiraDataCenterInstance(instance thunderdome.JiraInstance, httpClient *http.Client) (*jira_data_center.Client, error) {
 
 	jiraClient, err := jira_data_center.New(jira_data_center.Config{
 		InstanceHost:   instance.Host,
 		ClientMail:     instance.ClientMail,
 		JiraDataCenter: instance.JiraDataCenter,
 		AccessToken:    instance.AccessToken,
+		HTTPClient:     httpClient,
 	})
 	return jiraClient, err
 }
-func CreateNewJiraInstance(instance thunderdome.JiraInstance) (*jira.Client, error) {
+func CreateNewJiraInstance(instance thunderdome.JiraInstance, httpClient *http.Client) (*jira.Client, error) {
 
 	jiraClient, err := jira.New(jira.Config{
 		InstanceHost:   instance.Host,
 		ClientMail:     instance.ClientMail,
 		JiraDataCenter: instance.JiraDataCenter,
 		AccessToken:    instance.AccessToken,
+		HTTPClient:     httpClient,
 	})
 	return jiraClient, err
 }
@@ -362,26 +373,40 @@ func (s *Service) logJiraSearchError(err error, errorTitle string, w http.Respon
 	}
 }
 
-func (s *Service) logErrorWithJSONResponse(err error, errorTitle string, w http.ResponseWriter, ctx context.Context, userID string, instanceID string, fields []string, req jiraStoryJQLSearchRequestBody) {
+// jiraSearchFailure logs what went wrong and tells the user only what is safe to. The address is one a user typed, so
+// what answers there, or why it couldn't be reached, is not passed on.
+func (s *Service) jiraSearchFailure(err error, errorTitle string, w http.ResponseWriter, r *http.Request, ctx context.Context, userID string, instanceID string, fields []string, req jiraStoryJQLSearchRequestBody) {
+	s.createJiraLoggerStructure(err, errorTitle, ctx, userID, instanceID, fields, req)
 
-	if err != nil {
-		s.createJiraLoggerStructure(err, errorTitle, ctx, userID, instanceID, fields, req)
-
-		result := &standardJsonResponse{
-			Success: false,
-			Error:   err.Error(),
-			Data:    map[string]any{},
-			Meta:    map[string]any{},
-		}
-
-		response, _ := json.Marshal(result)
-
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusInternalServerError)
-		w.Write(response)
-		return
+	message := "Could not search Jira, check the instance address and access token"
+	var queryErr *jira_data_center.QueryError
+	switch {
+	case errors.As(err, &queryErr):
+		message = queryErr.Message
+	case errors.Is(err, models.ErrBadRequest):
+		message = "Jira rejected the search, check the JQL"
+	case errors.Is(err, models.ErrUnauthorized), errors.Is(err, jira_data_center.ErrUnauthorized):
+		message = "Jira rejected the access token"
+	case errors.Is(err, httpx.ErrAddressNotAllowed):
+		message = "This server does not allow connecting to that Jira address"
 	}
 
+	s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, message))
+}
+
+// outboundClient calls other tools at addresses people type
+func (s *Service) outboundClient() *http.Client {
+	if s.outbound != nil {
+		return s.outbound
+	}
+
+	return newOutboundClient(s.Config)
+}
+
+func newOutboundClient(config *Config) *http.Client {
+	return httpx.New(httpx.Options{
+		BlockPrivateAddresses: config != nil && config.IntegrationsBlockPrivateAddresses,
+	})
 }
 
 func (s *Service) createJiraLoggerStructure(err error, errorTitle string, ctx context.Context, userID string, instanceID string, fields []string, req jiraStoryJQLSearchRequestBody) {

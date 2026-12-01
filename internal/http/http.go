@@ -45,6 +45,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	staticHandler := http.FileServer(HFS)
 
 	var a = &apiService
+	a.outbound = newOutboundClient(a.Config)
 	authProviderConfigs := make([]thunderdome.AuthProviderConfig, 0)
 	connectSrcCsp := []string{
 		"'self'",
