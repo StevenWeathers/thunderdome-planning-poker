@@ -1710,6 +1710,13 @@ const ru: Translation = {
   projectImportErrorState: 'Импорт находится в состоянии, в котором это сделать нельзя. Перезагрузите страницу.',
   workItemHistoryImported: 'Импортировано из',
   workItemImportedName: 'Указано в импортированной задаче как: {name}',
+  projectImportCreateType: 'Создать «{name}» как новый тип',
+  projectImportCreateStatus: 'Создать «{name}» как новый статус',
+  projectImportCreatePriority: 'Создать «{name}» как новый приоритет',
+  projectImportPreviewMade:
+    'Перед рабочими элементами для владельца проекта будут созданы типы: {types}, статусы: {statuses}, приоритеты: {priorities}. Их можно изменить в настройках владельца.',
+  projectImportErrorCreate:
+    'Для создания типов, статусов и приоритетов нужно администрировать команду или организацию, которой принадлежит проект, и у неё должна быть подписка.',
 };
 
 export default ru;

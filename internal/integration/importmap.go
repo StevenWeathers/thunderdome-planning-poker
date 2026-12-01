@@ -2,6 +2,7 @@ package integration
 
 import (
 	"context"
+	"errors"
 	"slices"
 	"strings"
 
@@ -15,6 +16,9 @@ type ImportProjectStore interface {
 	// AssignableUsersByEmail returns the user ID of each of the emails, in lower case, that someone with access to the
 	// project has verified
 	AssignableUsersByEmail(ctx context.Context, projectID string, emails []string) (map[string]string, error)
+	// CreateImportLookup makes a custom type, status or priority in the project's owner, setting its ID. The entry
+	// must be normalized.
+	CreateImportLookup(ctx context.Context, projectID string, kind thunderdome.ItemLookupKind, entry *thunderdome.ItemLookup) error
 }
 
 // offered are the entries a project offers for new use
@@ -100,10 +104,34 @@ func SuggestMapping(summary thunderdome.ImportSummary, lookups *thunderdome.Item
 	return mapping
 }
 
+// creatable says whether the import can make a type, status or priority for a name of the other tool. Custom types
+// are always standard, so an epic or sub-task has to be matched to the project's own.
+func creatableType(count thunderdome.ImportCount) bool {
+	return !count.IsSubTask && !strings.EqualFold(strings.TrimSpace(count.Name), "epic")
+}
+
+// newEntry is the type, status or priority made for a name, with its key, or false for a name that can't be one
+func newEntry(name string, category string) (*thunderdome.ItemLookup, bool) {
+	entry := &thunderdome.ItemLookup{Name: name, Description: importedDescription, Category: category}
+	if thunderdome.NormalizeItemLookup(entry) != nil {
+		return nil, false
+	}
+
+	return entry, true
+}
+
+// importedDescription says where an entry the import made came from
+const importedDescription = "Made by an import from Jira"
+
+// keyTaken says whether an entry with the key exists, hidden or not, as a new one couldn't be made
+func keyTaken(entries []*thunderdome.ItemLookup, key string) bool {
+	return slices.ContainsFunc(entries, func(e *thunderdome.ItemLookup) bool { return e.Key == key })
+}
+
 // ValidateMapping checks that a mapping covers everything the issues use, and only names entries the project offers
-// and people with access to it
+// and people with access to it. Entries to make are only for those who can make them, and only for names that are free.
 func ValidateMapping(summary thunderdome.ImportSummary, mapping thunderdome.ImportMapping,
-	lookups *thunderdome.ItemLookups, users []*thunderdome.ItemAssignee,
+	lookups *thunderdome.ItemLookups, users []*thunderdome.ItemAssignee, canCreate bool,
 ) error {
 	allowed := func(entries []*thunderdome.ItemLookup) map[string]bool {
 		ids := map[string]bool{}
@@ -113,27 +141,68 @@ func ValidateMapping(summary thunderdome.ImportSummary, mapping thunderdome.Impo
 		return ids
 	}
 	// every name has an entry, and no entry is for a name the issues don't use
-	check := func(counts []thunderdome.ImportCount, chosen map[string]string, ids map[string]bool, optional bool) bool {
+	check := func(counts []thunderdome.ImportCount, chosen map[string]string, entries []*thunderdome.ItemLookup,
+		optional bool, makeable func(thunderdome.ImportCount) (string, bool),
+	) error {
+		ids := allowed(entries)
 		names := map[string]bool{}
 		for _, c := range counts {
 			names[c.Name] = true
 			id, ok := chosen[c.Name]
-			if (!ok && !optional) || (id == "" && !optional) || (id != "" && !ids[id]) {
-				return false
+			switch {
+			case id == thunderdome.ImportMappingCreate:
+				category, can := makeable(c)
+				entry, valid := newEntry(c.Name, category)
+				if !can || !valid {
+					return thunderdome.ErrImportMappingInvalid
+				}
+				if !canCreate {
+					return thunderdome.ErrImportCreateForbidden
+				}
+				if keyTaken(entries, entry.Key) {
+					return thunderdome.ErrImportMappingInvalid
+				}
+			case (!ok && !optional) || (id == "" && !optional) || (id != "" && !ids[id]):
+				return thunderdome.ErrImportMappingInvalid
 			}
 		}
 		for name := range chosen {
 			if !names[name] {
-				return false
+				return thunderdome.ErrImportMappingInvalid
 			}
 		}
-		return true
+		return nil
 	}
+	typeMakeable := func(c thunderdome.ImportCount) (string, bool) { return "", creatableType(c) }
+	anyMakeable := func(thunderdome.ImportCount) (string, bool) { return "", true }
+	statusMakeable := func(c thunderdome.ImportCount) (string, bool) { return categoryOf(c), true }
 	// a priority that is left out has none
-	if !check(summary.Types, mapping.Types, allowed(lookups.Types), false) ||
-		!check(summary.Statuses, mapping.Statuses, allowed(lookups.Statuses), false) ||
-		!check(summary.Priorities, mapping.Priorities, allowed(lookups.Priorities), true) {
-		return thunderdome.ErrImportMappingInvalid
+	for _, err := range []error{
+		check(summary.Types, mapping.Types, lookups.Types, false, typeMakeable),
+		check(summary.Statuses, mapping.Statuses, lookups.Statuses, false, statusMakeable),
+		check(summary.Priorities, mapping.Priorities, lookups.Priorities, true, anyMakeable),
+	} {
+		if err != nil {
+			return err
+		}
+	}
+
+	// two names that would make the same entry can't both be made
+	for _, kind := range []struct {
+		counts []thunderdome.ImportCount
+		chosen map[string]string
+	}{{summary.Types, mapping.Types}, {summary.Statuses, mapping.Statuses}, {summary.Priorities, mapping.Priorities}} {
+		keys := map[string]bool{}
+		for _, c := range kind.counts {
+			if kind.chosen[c.Name] != thunderdome.ImportMappingCreate {
+				continue
+			}
+			entry, _ := newEntry(c.Name, "")
+			if keys[entry.Key] {
+				return thunderdome.ErrImportMappingInvalid
+			}
+			keys[entry.Key] = true
+		}
 	}
 
 	for key, userID := range mapping.People {
@@ -148,11 +217,21 @@ func ValidateMapping(summary thunderdome.ImportSummary, mapping thunderdome.Impo
 	return nil
 }
 
+// categoryOf is the category a status made for a name of Jira's has
+func categoryOf(c thunderdome.ImportCount) string {
+	switch c.Category {
+	case thunderdome.ItemCategoryDone, thunderdome.ItemCategoryInProgress:
+		return c.Category
+	default:
+		return thunderdome.ItemCategoryToDo
+	}
+}
+
 // PreviewMapping says what importing the issues with a mapping would do
 func PreviewMapping(items []thunderdome.ImportItem, summary thunderdome.ImportSummary, mapping thunderdome.ImportMapping,
 	lookups *thunderdome.ItemLookups,
 ) thunderdome.ImportPreview {
-	levels := map[string]int{}
+	levels := map[string]int{thunderdome.ImportMappingCreate: thunderdome.ItemLevelStandard}
 	for _, t := range lookups.Types {
 		levels[t.ID] = t.HierarchyLevel
 	}
@@ -174,12 +253,96 @@ func PreviewMapping(items []thunderdome.ImportItem, summary thunderdome.ImportSu
 			preview.PeopleAsText++
 		}
 	}
+	count := func(chosen map[string]string) (n int) {
+		for _, id := range chosen {
+			if id == thunderdome.ImportMappingCreate {
+				n++
+			}
+		}
+		return n
+	}
+	preview.NewTypes, preview.NewStatuses, preview.NewPriorities = count(mapping.Types), count(mapping.Statuses),
+		count(mapping.Priorities)
 
 	return preview
 }
 
+// createEntries makes the types, statuses and priorities a mapping asks for, in the project's owner, and returns the
+// mapping with their IDs in place of the request. Entries made before a failure are in the mapping it returns with the
+// error, so that asking again doesn't make them twice. Statuses and priorities are put after those there are, as
+// they can be moved in the settings.
+func (s *Service) createEntries(ctx context.Context, projectID string, summary thunderdome.ImportSummary,
+	mapping thunderdome.ImportMapping, lookups *thunderdome.ItemLookups,
+) (thunderdome.ImportMapping, error) {
+	next := func(entries []*thunderdome.ItemLookup) func() int {
+		highest := 0
+		for _, e := range entries {
+			highest = max(highest, e.SortOrder)
+		}
+		return func() int {
+			highest += 10
+			return highest
+		}
+	}
+	nextStatus, nextPriority := next(lookups.Statuses), next(lookups.Priorities)
+
+	// the same order every time, so that what is made doesn't depend on the order names were read in
+	counts := func(all []thunderdome.ImportCount) []thunderdome.ImportCount {
+		sorted := slices.Clone(all)
+		slices.SortFunc(sorted, func(a, b thunderdome.ImportCount) int { return strings.Compare(a.Name, b.Name) })
+		return sorted
+	}
+	statusOrder := map[string]int{
+		thunderdome.ItemCategoryToDo: 0, thunderdome.ItemCategoryInProgress: 1, thunderdome.ItemCategoryDone: 2,
+	}
+	statuses := counts(summary.Statuses)
+	slices.SortStableFunc(statuses, func(a, b thunderdome.ImportCount) int {
+		return statusOrder[categoryOf(a)] - statusOrder[categoryOf(b)]
+	})
+
+	makeEntry := func(kind thunderdome.ItemLookupKind, chosen map[string]string, c thunderdome.ImportCount, category string,
+		order int,
+	) error {
+		if chosen[c.Name] != thunderdome.ImportMappingCreate {
+			return nil
+		}
+		entry, _ := newEntry(c.Name, category)
+		entry.SortOrder = order
+		if err := s.ImportProjects.CreateImportLookup(ctx, projectID, kind, entry); err != nil {
+			return err
+		}
+		chosen[c.Name] = entry.ID
+
+		return nil
+	}
+
+	for _, c := range counts(summary.Types) {
+		if err := makeEntry(thunderdome.ItemLookupType, mapping.Types, c, "", 0); err != nil {
+			return mapping, err
+		}
+	}
+	for _, c := range statuses {
+		if mapping.Statuses[c.Name] != thunderdome.ImportMappingCreate {
+			continue
+		}
+		if err := makeEntry(thunderdome.ItemLookupStatus, mapping.Statuses, c, categoryOf(c), nextStatus()); err != nil {
+			return mapping, err
+		}
+	}
+	for _, c := range counts(summary.Priorities) {
+		if mapping.Priorities[c.Name] != thunderdome.ImportMappingCreate {
+			continue
+		}
+		if err := makeEntry(thunderdome.ItemLookupPriority, mapping.Priorities, c, "", nextPriority()); err != nil {
+			return mapping, err
+		}
+	}
+
+	return mapping, nil
+}
+
 // ImportMappingOptions returns what a ready import's mapping can be chosen from, with a suggestion
-func (s *Service) ImportMappingOptions(ctx context.Context, projectID string, importID string,
+func (s *Service) ImportMappingOptions(ctx context.Context, projectID string, importID string, canCreate bool,
 ) (thunderdome.ImportMappingOptions, error) {
 	var options thunderdome.ImportMappingOptions
 	imp, err := s.readyImport(ctx, projectID, importID)
@@ -207,7 +370,8 @@ func (s *Service) ImportMappingOptions(ctx context.Context, projectID string, im
 
 	return thunderdome.ImportMappingOptions{
 		Suggested:  SuggestMapping(*imp.Summary, lookups, matched),
-		Saved:      imp.Mapping,
+		Saved:      withoutCreating(imp.Mapping, canCreate),
+		CanCreate:  canCreate,
 		Types:      offered(lookups.Types),
 		Statuses:   offered(lookups.Statuses),
 		Priorities: offered(lookups.Priorities),
@@ -216,7 +380,7 @@ func (s *Service) ImportMappingOptions(ctx context.Context, projectID string, im
 }
 
 // SaveImportMapping keeps the mapping chosen for a ready import and says what importing with it would do
-func (s *Service) SaveImportMapping(ctx context.Context, projectID string, importID string,
+func (s *Service) SaveImportMapping(ctx context.Context, projectID string, importID string, canCreate bool,
 	mapping thunderdome.ImportMapping,
 ) (thunderdome.ImportPreview, error) {
 	imp, err := s.readyImport(ctx, projectID, importID)
@@ -236,7 +400,7 @@ func (s *Service) SaveImportMapping(ctx context.Context, projectID string, impor
 			*m = map[string]string{}
 		}
 	}
-	if err := ValidateMapping(*imp.Summary, mapping, lookups, users); err != nil {
+	if err := ValidateMapping(*imp.Summary, mapping, lookups, users, canCreate); err != nil {
 		return thunderdome.ImportPreview{}, err
 	}
 	items, err := s.Imports.ScannedForSummary(ctx, importID)
@@ -261,4 +425,66 @@ func (s *Service) readyImport(ctx context.Context, projectID string, importID st
 	}
 
 	return imp, nil
+}
+
+// withoutCreating is the mapping chosen before, without the entries it asked to be made for someone who can't ask
+func withoutCreating(mapping *thunderdome.ImportMapping, canCreate bool) *thunderdome.ImportMapping {
+	if mapping == nil || canCreate {
+		return mapping
+	}
+	clean := func(chosen map[string]string) map[string]string {
+		kept := make(map[string]string, len(chosen))
+		for name, id := range chosen {
+			if id != thunderdome.ImportMappingCreate {
+				kept[name] = id
+			}
+		}
+		return kept
+	}
+
+	return &thunderdome.ImportMapping{
+		Types: clean(mapping.Types), Statuses: clean(mapping.Statuses), Priorities: clean(mapping.Priorities),
+		People: mapping.People,
+	}
+}
+
+// createRequested makes the entries an import's mapping asks for, if it asks for any, and keeps their IDs in the
+// mapping, also when making them fails part way
+func (s *Service) createRequested(ctx context.Context, projectID string, imp thunderdome.ProjectImport, canCreate bool) error {
+	asks := func(chosen map[string]string) bool {
+		for _, id := range chosen {
+			if id == thunderdome.ImportMappingCreate {
+				return true
+			}
+		}
+		return false
+	}
+	mapping := *imp.Mapping
+	if !asks(mapping.Types) && !asks(mapping.Statuses) && !asks(mapping.Priorities) {
+		return nil
+	}
+
+	lookups, err := s.ImportProjects.GetProjectItemLookups(ctx, projectID)
+	if err != nil {
+		return err
+	}
+	users, err := s.ImportProjects.GetItemAssignableUsers(ctx, projectID)
+	if err != nil {
+		return err
+	}
+	// what was chosen is checked again, as what the project offers or who may ask may have changed since
+	if err := ValidateMapping(*imp.Summary, mapping, lookups, users, canCreate); err != nil {
+		return err
+	}
+
+	made, err := s.createEntries(ctx, projectID, *imp.Summary, mapping, lookups)
+	if saveErr := s.Imports.SaveImportMapping(ctx, projectID, imp.ID, made); err == nil {
+		err = saveErr
+	}
+	if errors.Is(err, thunderdome.ErrItemLookupExists) || errors.Is(err, thunderdome.ErrItemLookupInvalid) ||
+		errors.Is(err, thunderdome.ErrItemPriorityLevelExists) {
+		return thunderdome.ErrImportMappingInvalid
+	}
+
+	return err
 }

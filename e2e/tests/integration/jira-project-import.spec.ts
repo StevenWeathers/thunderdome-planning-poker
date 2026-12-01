@@ -117,6 +117,83 @@ test.describe(
       await expect(items.row("Brand new")).toContainText("IMP-9");
     });
 
+    test("makes the type, status and priority the project lacks, then imports with them", async ({
+      page,
+      member,
+      connection,
+      fakeJira,
+      testDatabase,
+    }) => {
+      const { seeder, pool } = testDatabase;
+      const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+      const org = await seeder.createOrganization(`Make Org ${run}`, member.id);
+      const team = await seeder.createOrgTeam(`Make Team ${run}`, org.id);
+      await seeder.addUserToTeam(member.id, team.id);
+      const created = await pool.query(
+        `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('MKE', $1, $2) RETURNING id`,
+        [`Make ${run}`, team.id],
+      );
+      const projectId = created.rows[0].id;
+
+      // a type, a status and a priority that Jira has and the project doesn't
+      fakeJira.issues[2].type = "Incident";
+      fakeJira.issues[2].status = "Peer Check";
+      fakeJira.issues[2].statusCategory = "indeterminate";
+      fakeJira.issues[2].priority = "Showstopper";
+
+      const importing = new ProjectImportPage(page);
+      await importing.goto(projectId);
+      await importing.read(connection.id);
+
+      // whoever administers the owner may have them made
+      await importing.typeSelect("Incident").selectOption("create");
+      await importing.statusSelect("Peer Check").selectOption("create");
+      await importing.prioritySelect("Showstopper").selectOption("create");
+      // an epic or sub-task is never offered, and what exists has nothing to make
+      await expect(importing.typeSelect("Bug").locator('option[value="create"]')).toHaveCount(0);
+
+      await importing.previewButton.click();
+      await expect(importing.preview).toContainText("3 work items will be made.");
+      await expect(importing.page.getByTestId("import-preview-made")).toContainText(
+        "1 types, 1 statuses and 1 priorities will be made",
+      );
+      // nothing is made by previewing
+      const before = await pool.query(
+        "SELECT COUNT(*)::int AS count FROM thunderdome.item_type WHERE team_id = $1",
+        [team.id],
+      );
+      expect(before.rows[0].count).toBe(0);
+      await importing.runButton.click();
+      await expect(importing.report).toContainText("3 made", { timeout: 30_000 });
+
+      // they are the team's, with the names Jira used, and the issue uses them
+      const types = await pool.query("SELECT name FROM thunderdome.item_type WHERE team_id = $1", [
+        team.id,
+      ]);
+      expect(types.rows).toEqual([{ name: "Incident" }]);
+      const statuses = await pool.query(
+        "SELECT name, category FROM thunderdome.item_status WHERE team_id = $1",
+        [team.id],
+      );
+      expect(statuses.rows).toEqual([{ name: "Peer Check", category: "in_progress" }]);
+      const priorities = await pool.query(
+        "SELECT name FROM thunderdome.item_priority WHERE team_id = $1",
+        [team.id],
+      );
+      expect(priorities.rows).toEqual([{ name: "Showstopper" }]);
+      const used = await pool.query(
+        `SELECT t.name AS type, s.name AS status, p.name AS priority FROM thunderdome.project_item i
+        JOIN thunderdome.item_type t ON t.id = i.type_id
+        JOIN thunderdome.item_status s ON s.id = i.status_id
+        JOIN thunderdome.item_priority p ON p.id = i.priority_id
+        WHERE i.project_id = $1 AND i.item_key = 'MKE-3'`,
+        [projectId],
+      );
+      expect(used.rows).toEqual([
+        { type: "Incident", status: "Peer Check", priority: "Showstopper" },
+      ]);
+    });
+
     test("is for those who administer the project", async ({ page, member, testDatabase }) => {
       const { seeder, pool } = testDatabase;
       const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;

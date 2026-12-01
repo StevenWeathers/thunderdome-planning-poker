@@ -1716,6 +1716,13 @@ const pt: Translation = {
   projectImportErrorState: 'A importação não está em um estado em que isso possa ser feito. Recarregue a página.',
   workItemHistoryImported: 'Importado de',
   workItemImportedName: 'Nomeado na tarefa importada como: {name}',
+  projectImportCreateType: 'Criar “{name}” como novo tipo',
+  projectImportCreateStatus: 'Criar “{name}” como novo status',
+  projectImportCreatePriority: 'Criar “{name}” como nova prioridade',
+  projectImportPreviewMade:
+    'Antes dos itens de trabalho, serão criados {types} tipos, {statuses} status e {priorities} prioridades para o proprietário do projeto. Podem ser alterados nas configurações dele.',
+  projectImportErrorCreate:
+    'Criar tipos, status e prioridades exige que você administre a equipe ou organização proprietária do projeto, e que ela tenha uma assinatura.',
 };
 
 export default pt;

@@ -2,6 +2,7 @@ package integration_test
 
 import (
 	"context"
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -12,6 +13,20 @@ import (
 )
 
 func projectLookups() *thunderdome.ItemLookups {
+	lookups := projectLookupEntries()
+	// every entry has the key its name gives it, as those of a project do
+	for _, entries := range [][]*thunderdome.ItemLookup{lookups.Types, lookups.Statuses, lookups.Priorities} {
+		for _, entry := range entries {
+			keyed := &thunderdome.ItemLookup{Name: entry.Name}
+			_ = thunderdome.NormalizeItemLookup(keyed)
+			entry.Key = keyed.Key
+		}
+	}
+
+	return lookups
+}
+
+func projectLookupEntries() *thunderdome.ItemLookups {
 	return &thunderdome.ItemLookups{
 		Types: []*thunderdome.ItemLookup{
 			{ID: "t-epic", Name: "Epic", HierarchyLevel: 0},
@@ -107,7 +122,7 @@ func TestValidateMapping(t *testing.T) {
 			mapping := good()
 			tt.change(&mapping)
 
-			err := integration.ValidateMapping(summary, mapping, lookups, users)
+			err := integration.ValidateMapping(summary, mapping, lookups, users, false)
 
 			if tt.valid {
 				assert.NoError(t, err)
@@ -146,6 +161,9 @@ type projectsStub struct {
 	users   []*thunderdome.ItemAssignee
 	emails  map[string]string
 	asked   []string
+	// made are the entries the import had made, and refuse names that fail
+	made   []string
+	refuse string
 }
 
 func (p *projectsStub) GetProjectItemLookups(context.Context, string) (*thunderdome.ItemLookups, error) {
@@ -181,7 +199,7 @@ func TestImportMapping(t *testing.T) {
 	t.Run("offers what to choose from, and a suggestion", func(t *testing.T) {
 		service, _, projects := readyImport()
 
-		options, err := service.ImportMappingOptions(ctx, "project", "import")
+		options, err := service.ImportMappingOptions(ctx, "project", "import", false)
 
 		require.NoError(t, err)
 		assert.ElementsMatch(t, []string{"Ada@Example.com", "bob@example.com"}, projects.asked)
@@ -194,10 +212,10 @@ func TestImportMapping(t *testing.T) {
 
 	t.Run("keeps a valid mapping and previews it", func(t *testing.T) {
 		service, imports, _ := readyImport()
-		options, err := service.ImportMappingOptions(ctx, "project", "import")
+		options, err := service.ImportMappingOptions(ctx, "project", "import", false)
 		require.NoError(t, err)
 
-		preview, err := service.SaveImportMapping(ctx, "project", "import", options.Suggested)
+		preview, err := service.SaveImportMapping(ctx, "project", "import", false, options.Suggested)
 
 		require.NoError(t, err)
 		assert.Equal(t, 2, preview.Create)
@@ -208,7 +226,7 @@ func TestImportMapping(t *testing.T) {
 	t.Run("refuses an incomplete one and keeps nothing", func(t *testing.T) {
 		service, imports, _ := readyImport()
 
-		_, err := service.SaveImportMapping(ctx, "project", "import", thunderdome.ImportMapping{})
+		_, err := service.SaveImportMapping(ctx, "project", "import", false, thunderdome.ImportMapping{})
 
 		assert.ErrorIs(t, err, thunderdome.ErrImportMappingInvalid)
 		assert.Nil(t, imports.saved)
@@ -218,9 +236,21 @@ func TestImportMapping(t *testing.T) {
 		service, imports, _ := readyImport()
 		imports.imp.State = thunderdome.ImportStateScanning
 
-		_, err := service.ImportMappingOptions(ctx, "project", "import")
+		_, err := service.ImportMappingOptions(ctx, "project", "import", false)
 		assert.ErrorIs(t, err, thunderdome.ErrImportState)
-		_, err = service.SaveImportMapping(ctx, "project", "import", thunderdome.ImportMapping{})
+		_, err = service.SaveImportMapping(ctx, "project", "import", false, thunderdome.ImportMapping{})
 		assert.ErrorIs(t, err, thunderdome.ErrImportState)
 	})
+}
+
+func (p *projectsStub) CreateImportLookup(_ context.Context, _ string, kind thunderdome.ItemLookupKind,
+	entry *thunderdome.ItemLookup,
+) error {
+	if entry.Name == p.refuse {
+		return thunderdome.ErrItemLookupExists
+	}
+	entry.ID = "new-" + string(kind) + "-" + entry.Key
+	p.made = append(p.made, fmt.Sprintf("%s:%s:%s:%d", kind, entry.Name, entry.Category, entry.SortOrder))
+
+	return nil
 }

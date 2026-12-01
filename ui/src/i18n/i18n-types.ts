@@ -6874,6 +6874,32 @@ type RootTranslation = {
 	 * @param {unknown} name
 	 */
 	workItemImportedName: RequiredParams<'name'>
+	/**
+	 * M​a​k​e​ ​"​{​n​a​m​e​}​"​ ​a​ ​n​e​w​ ​t​y​p​e
+	 * @param {unknown} name
+	 */
+	projectImportCreateType: RequiredParams<'name'>
+	/**
+	 * M​a​k​e​ ​"​{​n​a​m​e​}​"​ ​a​ ​n​e​w​ ​s​t​a​t​u​s
+	 * @param {unknown} name
+	 */
+	projectImportCreateStatus: RequiredParams<'name'>
+	/**
+	 * M​a​k​e​ ​"​{​n​a​m​e​}​"​ ​a​ ​n​e​w​ ​p​r​i​o​r​i​t​y
+	 * @param {unknown} name
+	 */
+	projectImportCreatePriority: RequiredParams<'name'>
+	/**
+	 * B​e​f​o​r​e​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​s​,​ ​{​t​y​p​e​s​}​ ​t​y​p​e​s​,​ ​{​s​t​a​t​u​s​e​s​}​ ​s​t​a​t​u​s​e​s​ ​a​n​d​ ​{​p​r​i​o​r​i​t​i​e​s​}​ ​p​r​i​o​r​i​t​i​e​s​ ​w​i​l​l​ ​b​e​ ​m​a​d​e​ ​f​o​r​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​o​w​n​e​r​.​ ​T​h​e​y​ ​c​a​n​ ​b​e​ ​c​h​a​n​g​e​d​ ​i​n​ ​i​t​s​ ​s​e​t​t​i​n​g​s​.
+	 * @param {unknown} priorities
+	 * @param {unknown} statuses
+	 * @param {unknown} types
+	 */
+	projectImportPreviewMade: RequiredParams<'priorities' | 'statuses' | 'types'>
+	/**
+	 * M​a​k​i​n​g​ ​t​y​p​e​s​,​ ​s​t​a​t​u​s​e​s​ ​a​n​d​ ​p​r​i​o​r​i​t​i​e​s​ ​n​e​e​d​s​ ​y​o​u​ ​t​o​ ​a​d​m​i​n​i​s​t​e​r​ ​t​h​e​ ​t​e​a​m​ ​o​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​t​h​a​t​ ​o​w​n​s​ ​t​h​e​ ​p​r​o​j​e​c​t​,​ ​a​n​d​ ​i​t​ ​t​o​ ​b​e​ ​s​u​b​s​c​r​i​b​e​d​.
+	 */
+	projectImportErrorCreate: string
 }
 
 export type TranslationFunctions = {
@@ -13559,6 +13585,26 @@ export type TranslationFunctions = {
 	 * Named on the imported issue as: {name}
 	 */
 	workItemImportedName: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Make "{name}" a new type
+	 */
+	projectImportCreateType: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Make "{name}" a new status
+	 */
+	projectImportCreateStatus: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Make "{name}" a new priority
+	 */
+	projectImportCreatePriority: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Before the work items, {types} types, {statuses} statuses and {priorities} priorities will be made for the project owner. They can be changed in its settings.
+	 */
+	projectImportPreviewMade: (arg: { priorities: unknown, statuses: unknown, types: unknown }) => LocalizedString
+	/**
+	 * Making types, statuses and priorities needs you to administer the team or organization that owns the project, and it to be subscribed.
+	 */
+	projectImportErrorCreate: () => LocalizedString
 }
 
 export type Formatters = {}

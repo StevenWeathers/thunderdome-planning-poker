@@ -488,3 +488,16 @@ func importLinkType(kind string) string {
 		return "relates"
 	}
 }
+
+// CreateImportLookup makes a custom type, status or priority in the owner of the project, for an import to match issues
+// to. The entry must be normalized.
+func (s *Service) CreateImportLookup(ctx context.Context, projectID string, kind thunderdome.ItemLookupKind,
+	entry *thunderdome.ItemLookup,
+) error {
+	scope, err := projectScope(ctx, s.DB, projectID)
+	if err != nil {
+		return err
+	}
+
+	return s.CreateItemLookup(ctx, scope, kind, entry)
+}

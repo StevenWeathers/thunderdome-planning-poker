@@ -1701,6 +1701,13 @@ const fa: Translation = {
   projectImportErrorState: 'درون‌ریزی در وضعیتی نیست که بتوان این کار را انجام داد. صفحه را دوباره بارگیری کنید.',
   workItemHistoryImported: 'درون‌ریزی‌شده از',
   workItemImportedName: 'در مسئله درون‌ریزی‌شده با این نام آمده است: {name}',
+  projectImportCreateType: 'ساخت «{name}» به‌عنوان نوع جدید',
+  projectImportCreateStatus: 'ساخت «{name}» به‌عنوان وضعیت جدید',
+  projectImportCreatePriority: 'ساخت «{name}» به‌عنوان اولویت جدید',
+  projectImportPreviewMade:
+    'پیش از آیتم‌های کاری، {types} نوع، {statuses} وضعیت و {priorities} اولویت برای مالک پروژه ساخته می‌شود. می‌توان آن‌ها را در تنظیمات مالک تغییر داد.',
+  projectImportErrorCreate:
+    'ساخت نوع، وضعیت و اولویت نیاز دارد که مدیر تیم یا سازمان مالک پروژه باشید و آن اشتراک داشته باشد.',
 };
 
 export default fa;

@@ -663,7 +663,14 @@ that owns the project needs a subscription. Open **Settings** in the project's s
 2. **Match** what Jira calls things to the project's own types, statuses and priorities. Each has a suggestion, by
    name where one matches, otherwise by what it stands for: a sub-task type for Jira's sub-tasks, a status of the same
    category (to do, in progress or done). Every type and status needs a match. An issue with no priority match has
-   none. Custom types, statuses and priorities are created beforehand, in the owner's settings.
+   none.
+   Where one is missing, each choice offers **Make "Name" a new type** (or status, or priority). Those are made in the
+   team, department or organization that owns the project, when you import, and then belong to it like any custom
+   entry, so its other projects offer them too. Only those who administer that owner can ask for them, and it needs
+   a subscription, as [custom types, statuses and priorities](#item-types-statuses-and-priorities) always do. A type made
+   is a standard one, so Jira's epics and sub-tasks are matched to the project's own. Statuses are put after those
+   there are, to do before in progress before done, and priorities after the lowest, so you may want to reorder them in
+   the settings. A name the owner already has, hidden or not, can't be made again.
 3. **People** are matched to the project's members by their **verified email**, which Jira Cloud only shows for people
    who allow it. Anyone not matched stays as the name written on the issue, shown under **Reporter** and
    **Assignees**. They can't be notified or filtered by.
