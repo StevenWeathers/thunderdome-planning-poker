@@ -1,8 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
+  import DiscardConfirmation from '../../components/workitem/DiscardConfirmation.svelte';
   import ItemDetail from '../../components/workitem/ItemDetail.svelte';
-  import { onItemsChanged } from '../../components/workitem/itemModal';
+  import { onItemsChanged, parseItemPath } from '../../components/workitem/itemModal';
+  import { guardLeaving } from '../../leaveGuard';
   import { user } from '../../stores';
   import { validateUserIsRegistered } from '../../validationUtils';
   import { appRoutes } from '../../config';
@@ -28,6 +30,16 @@
   // counts up to read everything again after changes made in a dialog over the page
   let reloads = $state(0);
   let signedIn = $state(false);
+  let dirty = false;
+  // what to do once the unsaved text is given up
+  let leaving = $state<(() => void) | null>(null);
+
+  function discard() {
+    const proceed = leaving;
+    leaving = null;
+    dirty = false;
+    proceed?.();
+  }
 
   onItemsChanged(() => (reloads += 1));
 
@@ -37,6 +49,12 @@
       return;
     }
     signedIn = true;
+
+    return guardLeaving({
+      // a dialog opened over the page leaves it where it is
+      holds: to => dirty && (!to || parseItemPath(to.pathname)?.itemId !== itemId),
+      ask: proceed => (leaving = proceed),
+    });
   });
 </script>
 
@@ -54,7 +72,12 @@
           {itemId}
           onLoaded={context => (meta = context.meta)}
           onItem={loaded => (item = loaded)}
-          onDeleted={() => router.route(`${appRoutes.projects}/${projectId}/items`)}
+          onDirty={value => (dirty = value)}
+          onDeleted={() => {
+            // there is nothing left to save it to
+            dirty = false;
+            router.route(`${appRoutes.projects}/${projectId}/items`);
+          }}
           {xfetch}
           {notifications}
         />
@@ -62,3 +85,7 @@
     {/if}
   </div>
 </ProjectPageLayout>
+
+{#if leaving}
+  <DiscardConfirmation onKeep={() => (leaving = null)} onDiscard={discard} />
+{/if}

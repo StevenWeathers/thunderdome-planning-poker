@@ -1254,6 +1254,7 @@ const en: BaseTranslation = {
   workItemQuickAdd: 'New child item title',
   workItemProgress: '{done:number} of {total:number} done',
   workItemAdd: 'Add',
+  workItemMoreOptions: 'More options',
   workItemHistory: 'History',
   workItemHistoryCreated: 'Created the item',
   workItemHistoryDescription: 'Description updated',

@@ -140,6 +140,10 @@ describe('SubItems', () => {
   it('quick adds a child one level down', async () => {
     const { xfetch, onAdded } = setup('feature');
     const input = page.getByRole('textbox', { name: 'New child item title' });
+    expect(input.query()).toBeNull();
+
+    await userEvent.click(page.getByTestId('item-add-child'));
+    await expect.element(input).toHaveFocus();
 
     await userEvent.fill(input, 'Write the tests');
     await userEvent.keyboard('{Enter}');
@@ -157,7 +161,21 @@ describe('SubItems', () => {
 
     await expect.element(page.getByText('2 of 3 done')).toBeVisible();
     await userEvent.click(page.getByTestId('item-add-child'));
+    await userEvent.click(page.getByTestId('item-child-details'));
     expect(onAddDetailed).toHaveBeenCalled();
+  });
+
+  it('puts the field away on Escape, without what was typed', async () => {
+    setup('feature');
+    const input = page.getByRole('textbox', { name: 'New child item title' });
+
+    await userEvent.click(page.getByTestId('item-add-child'));
+    await userEvent.fill(input, 'Write the tests');
+    await userEvent.keyboard('{Escape}');
+    expect(input.query()).toBeNull();
+
+    await userEvent.click(page.getByTestId('item-add-child'));
+    await expect.element(input).toHaveValue('');
   });
 
   it('shows nothing for the lowest level without children', async () => {

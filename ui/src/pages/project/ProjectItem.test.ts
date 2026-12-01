@@ -3,6 +3,7 @@ import { page, userEvent } from 'vitest/browser';
 import { describe, expect, it, vi } from 'vitest';
 import ProjectItem from './ProjectItem.svelte';
 import { user } from '../../stores';
+import { installLeaveGuard } from '../../leaveGuard';
 
 const item = {
   id: 'item-1',
@@ -152,6 +153,24 @@ describe('ProjectItem', () => {
       method: 'PUT',
       body: { itemIds: ['sub-1'], releaseId: 'r1', includeChildren: true },
     });
+  });
+
+  it('asks before leaving unsaved text for another page', async () => {
+    const uninstall = installLeaveGuard();
+    const start = window.location.pathname + window.location.search;
+    setup('someone', 'MEMBER');
+    await userEvent.click(page.getByTestId('item-title-edit'));
+    await userEvent.fill(page.getByRole('textbox', { name: 'Title' }), 'Log in page');
+
+    window.history.pushState(null, '', '/projects/p1/board');
+
+    await expect.element(page.getByText('Discard your unsaved changes?')).toBeVisible();
+    expect(window.location.pathname + window.location.search).toBe(start);
+    await userEvent.click(page.getByTestId('confirm-confirm'));
+    expect(window.location.pathname).toBe('/projects/p1/board');
+
+    window.history.replaceState(null, '', start);
+    uninstall();
   });
 
   it('lets a project admin delete it', async () => {

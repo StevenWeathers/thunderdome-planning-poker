@@ -3,7 +3,8 @@ import { page, userEvent } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ItemDetail from './ItemDetail.svelte';
 import ItemModal from './ItemModal.svelte';
-import { itemOfClick, modalItem, parseItemPath } from './itemModal';
+import { itemOfClick, modalItem, openItem, parseItemPath } from './itemModal';
+import { installLeaveGuard } from '../../leaveGuard';
 import { user } from '../../stores';
 
 const item = {
@@ -160,6 +161,27 @@ describe('ItemModal', () => {
     expect(onClose).not.toHaveBeenCalled();
     await userEvent.click(page.getByTestId('confirm-confirm'));
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('asks before the back button leaves unsaved text', async () => {
+    const start = window.location.pathname + window.location.search;
+    const uninstall = installLeaveGuard();
+    window.history.pushState(null, '', '/projects/p1/board');
+    openItem({ projectId: 'p1', itemId: 'item-1' });
+    const { xfetch, notifications } = stub();
+    render(ItemModal, { projectId: 'p1', itemId: 'item-1', onClose: vi.fn(), xfetch: xfetch as any, notifications });
+    await userEvent.click(page.getByTestId('item-title-edit'));
+    await userEvent.fill(page.getByRole('textbox', { name: 'Title' }), 'Log in page');
+
+    window.history.back();
+
+    await expect.element(page.getByText('Discard your unsaved changes?')).toBeVisible();
+    expect(modalItem(window.location.search)?.itemId).toBe('item-1');
+    await userEvent.click(page.getByTestId('confirm-confirm'));
+    await vi.waitFor(() => expect(modalItem(window.location.search)).toBeNull());
+
+    window.history.replaceState(null, '', start);
+    uninstall();
   });
 });
 

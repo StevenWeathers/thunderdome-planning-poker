@@ -32,6 +32,7 @@ test.describe("Project work item archive", { tag: ["@project"] }, () => {
     await items.dialog.waitFor({ state: "detached" });
     await items.openPage("Checkout");
     const subItems = page.getByTestId("sub-items");
+    await page.getByTestId("item-add-child").click();
     await subItems.getByRole("textbox", { name: "New child item title" }).fill("Card form");
     await subItems.getByRole("textbox", { name: "New child item title" }).press("Enter");
     await expect(subItems.getByTestId("item-row")).toHaveCount(1);

@@ -1250,6 +1250,7 @@ const fa: Translation = {
   workItemQuickAdd: 'عنوان مورد فرزند جدید',
   workItemProgress: '{done:number} از {total:number} انجام شده',
   workItemAdd: 'افزودن',
+  workItemMoreOptions: 'گزینه‌های بیشتر',
   workItemHistory: 'تاریخچه',
   workItemHistoryCreated: 'مورد را ایجاد کرد',
   workItemHistoryDescription: 'توضیحات به‌روز شد',

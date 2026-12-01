@@ -77,5 +77,46 @@ test.describe("Project work item dialog", { tag: ["@project"] }, () => {
     await expect(page).toHaveURL(new RegExp(`/projects/${projectId}/items/[0-9a-f-]{36}$`));
     await expect(items.itemTitle).toContainText("DLG-1 Checkout");
     await expect(page.getByTestId("item-description")).toHaveText("By card");
+
+    const question = page.getByText("Discard your unsaved changes?");
+    const title = page.getByRole("textbox", { name: "Title", exact: true });
+    const typeTitle = async () => {
+      await page.getByTestId("item-title-edit").click();
+      await title.fill("Checkout flow");
+    };
+
+    // the item's page asks before its links or the browser's buttons take the typing away
+    const itemPage = page.url();
+    await typeTitle();
+    await page.getByRole("link", { name: "Work items", exact: true }).first().click();
+    await expect(question).toBeVisible();
+    await page.getByTestId("confirm-cancel").click();
+    await page.goBack();
+    await expect(question).toBeVisible();
+    await expect(page).toHaveURL(itemPage);
+    await expect(title).toHaveValue("Checkout flow");
+    await page.getByTestId("confirm-confirm").click();
+    await expect(page).toHaveURL(new RegExp(`${board}\\?item=`));
+
+    // and so does the dialog on Back
+    await expect(items.modal.getByTestId("item-title")).toContainText("Checkout");
+    await typeTitle();
+    await page.goBack();
+    await expect(question).toBeVisible();
+    await expect(title).toHaveValue("Checkout flow");
+    await page.getByTestId("confirm-confirm").click();
+    await expect(items.modal).toBeHidden();
+    await expect(page).toHaveURL(board);
+
+    // reloading is left to the browser to ask about
+    await page.getByTestId("board-card").getByRole("link", { name: "Checkout" }).click();
+    await typeTitle();
+    const asked = page.waitForEvent("dialog");
+    // never finishes, as staying is chosen
+    page.evaluate(() => window.location.reload()).catch(() => {});
+    const dialog = await asked;
+    expect(dialog.type()).toBe("beforeunload");
+    await dialog.dismiss();
+    await expect(title).toHaveValue("Checkout flow");
   });
 });

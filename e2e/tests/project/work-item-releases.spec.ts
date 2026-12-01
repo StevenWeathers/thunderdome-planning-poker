@@ -55,6 +55,7 @@ test.describe("Project releases", { tag: ["@project"] }, () => {
     await items.openPage("Checkout");
     const subItems = page.getByTestId("sub-items");
     const quickAdd = subItems.getByRole("textbox", { name: "New child item title" });
+    await page.getByTestId("item-add-child").click();
     await quickAdd.fill("Card form");
     await quickAdd.press("Enter");
     await expect(subItems.getByTestId("item-row")).toHaveCount(1);
