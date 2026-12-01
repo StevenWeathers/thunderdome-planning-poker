@@ -190,7 +190,11 @@ func serve(embedUseOS bool) {
 		SubscriptionsEnabled: c.Config.SubscriptionsEnabled,
 		HTTPClient:           httpx.New(httpx.Options{BlockPrivateAddresses: c.Config.IntegrationsBlockPrivateAddresses}),
 		Logger:               logger,
+		Estimates:            connectionDataSvc,
+		Wake:                 make(chan struct{}, 1),
 	}
+	// sends what games and others queue for other tools, for as long as the app runs
+	go integrationSvc.RunJobs(context.Background())
 	projectDataSvc := &project.Service{DB: d.DB, Logger: logger}
 	healthCheckDataSvc := &healthcheck.Service{DB: d.DB}
 	notificationDataSvc := &notification.Service{DB: d.DB, Logger: logger}

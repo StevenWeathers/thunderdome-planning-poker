@@ -10,6 +10,22 @@ export interface ExternalIssue {
   title: string;
 }
 
+export interface EstimateField {
+  id: string;
+  name: string;
+  recommended?: boolean;
+}
+
+export interface StoryEstimate {
+  storyId: string;
+  externalKey: string;
+  url: string;
+  state: '' | 'pending' | 'running' | 'sent' | 'failed' | 'skipped';
+  reason: string;
+  detail: string;
+  value: string;
+}
+
 export interface Connection {
   id: string;
   userId: string;
@@ -19,6 +35,7 @@ export interface Connection {
   baseUrl: string;
   account: string;
   status: 'ok' | 'reconnect';
+  access: 'read' | 'write';
   lastUsedAt: string | null;
   lastUsedFor: string;
   lastError: string;

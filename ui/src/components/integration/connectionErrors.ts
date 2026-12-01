@@ -20,6 +20,10 @@ export async function connectionErrorMessage(error: any, LL: TranslationFunction
   switch (code) {
     case 'REQUIRES_FACILITATOR':
       return LL.jiraImportNotFacilitator();
+    case 'CONNECTION_NOT_FOUND':
+      return LL.estimateReasonNoConnection();
+    case 'CONNECTION_READ_ONLY':
+      return LL.estimateReasonReadOnly();
     case 'REQUIRES_SUBSCRIBED_USER':
       user.update({ ...get(user), subscribed: false });
       return LL.connectionErrorSubscription();

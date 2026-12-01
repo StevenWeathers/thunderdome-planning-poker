@@ -21,7 +21,7 @@ type Service struct {
 }
 
 // every column but the secret
-const connectionColumns = `id, user_id, provider, auth_type, name, base_url, api_url, account, status,
+const connectionColumns = `id, user_id, provider, auth_type, name, base_url, api_url, account, access, status,
 	last_used_at, last_used_for, last_error, expires_at, created_at, updated_at`
 
 type scanner interface{ Scan(dest ...any) error }
@@ -29,7 +29,7 @@ type scanner interface{ Scan(dest ...any) error }
 func scanConnection(row scanner) (thunderdome.Connection, error) {
 	var c thunderdome.Connection
 	err := row.Scan(
-		&c.ID, &c.UserID, &c.Provider, &c.AuthType, &c.Name, &c.BaseURL, &c.APIURL, &c.Account, &c.Status,
+		&c.ID, &c.UserID, &c.Provider, &c.AuthType, &c.Name, &c.BaseURL, &c.APIURL, &c.Account, &c.Access, &c.Status,
 		&c.LastUsedAt, &c.LastUsedFor, &c.LastError, &c.ExpiresAt, &c.CreatedAt, &c.UpdatedAt,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -108,10 +108,10 @@ func (s *Service) CreateConnection(ctx context.Context, c thunderdome.Connection
 
 	created, err := scanConnection(s.DB.QueryRowContext(ctx,
 		`INSERT INTO thunderdome.integration_connection
-			(user_id, provider, auth_type, name, base_url, api_url, account, secret, secret_version, expires_at)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+			(user_id, provider, auth_type, name, base_url, api_url, account, secret, secret_version, expires_at, access)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, COALESCE(NULLIF($11, ''), 'read'))
 			RETURNING `+connectionColumns,
-		c.UserID, c.Provider, c.AuthType, c.Name, c.BaseURL, c.APIURL, c.Account, sealed, SecretVersion, c.ExpiresAt,
+		c.UserID, c.Provider, c.AuthType, c.Name, c.BaseURL, c.APIURL, c.Account, sealed, SecretVersion, c.ExpiresAt, c.Access,
 	))
 	if err != nil {
 		return created, fmt.Errorf("create connection: %w", err)
@@ -138,6 +138,22 @@ func (s *Service) ReplaceSecret(ctx context.Context, userID string, connectionID
 	))
 	if err != nil && !errors.Is(err, thunderdome.ErrConnectionNotFound) {
 		err = fmt.Errorf("replace connection secret: %w", err)
+	}
+
+	return c, err
+}
+
+// SetAccess changes what a user's connection may be used for
+func (s *Service) SetAccess(ctx context.Context, userID string, connectionID string, access string,
+) (thunderdome.Connection, error) {
+	c, err := scanConnection(s.DB.QueryRowContext(ctx,
+		`UPDATE thunderdome.integration_connection SET access = $3, updated_at = NOW()
+			WHERE user_id = $1 AND id = $2
+			RETURNING `+connectionColumns,
+		userID, connectionID, access,
+	))
+	if err != nil && !errors.Is(err, thunderdome.ErrConnectionNotFound) {
+		err = fmt.Errorf("set connection access: %w", err)
 	}
 
 	return c, err

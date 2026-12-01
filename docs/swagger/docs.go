@@ -4048,6 +4048,284 @@ const docTemplate = `{
                 ]
             }
         },
+        "/battles/{battleId}/estimate-sync": {
+            "get": {
+                "description": "for facilitators, whether the game sends estimates back and how each imported story's has gone",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "poker"
+                ],
+                "summary": "Get Poker Estimate Sending",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the poker game ID",
+                        "name": "battleId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.GameEstimates"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "description": "for facilitators, send final estimates back to the issues stories were imported from",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "poker"
+                ],
+                "summary": "Set Poker Estimate Sending",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the poker game ID",
+                        "name": "battleId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "setting",
+                        "name": "setting",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.estimateSyncRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/battles/{battleId}/estimate-sync/stories/{planId}/field": {
+            "put": {
+                "description": "for facilitators, choose the field written for stories of the same project",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "poker"
+                ],
+                "summary": "Set Poker Estimate Field",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the poker game ID",
+                        "name": "battleId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the story ID",
+                        "name": "planId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "field",
+                        "name": "field",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.estimateFieldRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/battles/{battleId}/estimate-sync/stories/{planId}/fields": {
+            "get": {
+                "description": "for facilitators, the fields of a story's issue that their own connection can write",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "poker"
+                ],
+                "summary": "Get Poker Estimate Fields",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the poker game ID",
+                        "name": "battleId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the story ID",
+                        "name": "planId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.estimateFieldsResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/battles/{battleId}/estimate-sync/stories/{planId}/send": {
+            "post": {
+                "description": "for facilitators, queue a story's current points to be sent again, with their own connection",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "poker"
+                ],
+                "summary": "Send Poker Estimate",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the poker game ID",
+                        "name": "battleId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the story ID",
+                        "name": "planId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/battles/{battleId}/imports": {
             "post": {
                 "description": "add stories from another tool's issues, which are fetched with the facilitator's own connection.\nAPI keys can't be used.",
@@ -26269,6 +26547,81 @@ const docTemplate = `{
                 }
             }
         },
+        "/users/{userId}/connections/{connectionId}/access": {
+            "put": {
+                "description": "allow or stop a connection changing things in the other tool. API keys can't be used.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "integration"
+                ],
+                "summary": "Set User Connection Access",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the connection ID",
+                        "name": "connectionId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "access",
+                        "name": "access",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.connectionAccessRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Connection"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/users/{userId}/connections/{connectionId}/search": {
             "post": {
                 "description": "search another tool's issues in its own query language, JQL for Jira. API keys can't be used.",
@@ -29651,6 +30004,14 @@ const docTemplate = `{
                 }
             }
         },
+        "http.connectionAccessRequestBody": {
+            "type": "object",
+            "properties": {
+                "allowWrite": {
+                    "type": "boolean"
+                }
+            }
+        },
         "http.connectionRequestBody": {
             "type": "object",
             "required": [
@@ -29666,6 +30027,10 @@ const docTemplate = `{
                 "address": {
                     "type": "string",
                     "maxLength": 2048
+                },
+                "allowWrite": {
+                    "description": "AllowWrite lets the connection change things in the tool, such as sending estimates",
+                    "type": "boolean"
                 },
                 "expiresAt": {
                     "description": "ExpiresAt is the day the token expires, as YYYY-MM-DD, where known",
@@ -29753,6 +30118,41 @@ const docTemplate = `{
                         "Cancelled",
                         "Abandoned"
                     ]
+                }
+            }
+        },
+        "http.estimateFieldRequestBody": {
+            "type": "object",
+            "required": [
+                "fieldId"
+            ],
+            "properties": {
+                "fieldId": {
+                    "type": "string",
+                    "maxLength": 100
+                }
+            }
+        },
+        "http.estimateFieldsResponse": {
+            "type": "object",
+            "properties": {
+                "chosen": {
+                    "description": "Chosen is the field the game writes to, empty when none has been chosen",
+                    "type": "string"
+                },
+                "fields": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.EstimateField"
+                    }
+                }
+            }
+        },
+        "http.estimateSyncRequestBody": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean"
                 }
             }
         },
@@ -32079,6 +32479,9 @@ const docTemplate = `{
         "thunderdome.Connection": {
             "type": "object",
             "properties": {
+                "access": {
+                    "type": "string"
+                },
                 "account": {
                     "type": "string"
                 },
@@ -32256,6 +32659,21 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.EstimateField": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "recommended": {
+                    "description": "Recommended marks a field the tool itself uses for estimates",
+                    "type": "boolean"
+                }
+            }
+        },
         "thunderdome.EstimationScale": {
             "type": "object",
             "properties": {
@@ -32378,6 +32796,20 @@ const docTemplate = `{
                 },
                 "updatedAt": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.GameEstimates": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean"
+                },
+                "stories": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.StoryEstimate"
+                    }
                 }
             }
         },
@@ -34215,6 +34647,39 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.StoryEstimate": {
+            "type": "object",
+            "properties": {
+                "detail": {
+                    "type": "string"
+                },
+                "externalKey": {
+                    "type": "string"
+                },
+                "provider": {
+                    "type": "string"
+                },
+                "reason": {
+                    "type": "string"
+                },
+                "state": {
+                    "description": "State is empty while nothing has been sent or tried",
+                    "type": "string"
+                },
+                "storyId": {
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "url": {
+                    "type": "string"
+                },
+                "value": {
                     "type": "string"
                 }
             }

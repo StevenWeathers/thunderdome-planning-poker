@@ -218,6 +218,11 @@ definitions:
     - colorLegend
     - name
     type: object
+  http.connectionAccessRequestBody:
+    properties:
+      allowWrite:
+        type: boolean
+    type: object
   http.connectionRequestBody:
     properties:
       account:
@@ -226,6 +231,10 @@ definitions:
       address:
         maxLength: 2048
         type: string
+      allowWrite:
+        description: AllowWrite lets the connection change things in the tool, such
+          as sending estimates
+        type: boolean
       expiresAt:
         description: ExpiresAt is the day the token expires, as YYYY-MM-DD, where
           known
@@ -290,6 +299,30 @@ definitions:
         type: string
     required:
     - endReason
+    type: object
+  http.estimateFieldRequestBody:
+    properties:
+      fieldId:
+        maxLength: 100
+        type: string
+    required:
+    - fieldId
+    type: object
+  http.estimateFieldsResponse:
+    properties:
+      chosen:
+        description: Chosen is the field the game writes to, empty when none has been
+          chosen
+        type: string
+      fields:
+        items:
+          $ref: '#/definitions/thunderdome.EstimateField'
+        type: array
+    type: object
+  http.estimateSyncRequestBody:
+    properties:
+      enabled:
+        type: boolean
     type: object
   http.estimationScaleRequestBody:
     properties:
@@ -1912,6 +1945,8 @@ definitions:
     type: object
   thunderdome.Connection:
     properties:
+      access:
+        type: string
       account:
         type: string
       authType:
@@ -2030,6 +2065,16 @@ definitions:
       role:
         type: string
     type: object
+  thunderdome.EstimateField:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      recommended:
+        description: Recommended marks a field the tool itself uses for estimates
+        type: boolean
+    type: object
   thunderdome.EstimationScale:
     properties:
       createdAt:
@@ -2113,6 +2158,15 @@ definitions:
         $ref: '#/definitions/thunderdome.LookupSummary'
       updatedAt:
         type: string
+    type: object
+  thunderdome.GameEstimates:
+    properties:
+      enabled:
+        type: boolean
+      stories:
+        items:
+          $ref: '#/definitions/thunderdome.StoryEstimate'
+        type: array
     type: object
   thunderdome.HealthCheck:
     properties:
@@ -3346,6 +3400,28 @@ definitions:
       updated_date:
         type: string
       user_id:
+        type: string
+    type: object
+  thunderdome.StoryEstimate:
+    properties:
+      detail:
+        type: string
+      externalKey:
+        type: string
+      provider:
+        type: string
+      reason:
+        type: string
+      state:
+        description: State is empty while nothing has been sent or tried
+        type: string
+      storyId:
+        type: string
+      updatedAt:
+        type: string
+      url:
+        type: string
+      value:
         type: string
     type: object
   thunderdome.Storyboard:
@@ -6587,6 +6663,190 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: End Poker Game
+      tags:
+      - poker
+  /battles/{battleId}/estimate-sync:
+    get:
+      description: for facilitators, whether the game sends estimates back and how
+        each imported story's has gone
+      parameters:
+      - description: the poker game ID
+        in: path
+        name: battleId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.GameEstimates'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Poker Estimate Sending
+      tags:
+      - poker
+    put:
+      description: for facilitators, send final estimates back to the issues stories
+        were imported from
+      parameters:
+      - description: the poker game ID
+        in: path
+        name: battleId
+        required: true
+        type: string
+      - description: setting
+        in: body
+        name: setting
+        required: true
+        schema:
+          $ref: '#/definitions/http.estimateSyncRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Set Poker Estimate Sending
+      tags:
+      - poker
+  /battles/{battleId}/estimate-sync/stories/{planId}/field:
+    put:
+      description: for facilitators, choose the field written for stories of the same
+        project
+      parameters:
+      - description: the poker game ID
+        in: path
+        name: battleId
+        required: true
+        type: string
+      - description: the story ID
+        in: path
+        name: planId
+        required: true
+        type: string
+      - description: field
+        in: body
+        name: field
+        required: true
+        schema:
+          $ref: '#/definitions/http.estimateFieldRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Set Poker Estimate Field
+      tags:
+      - poker
+  /battles/{battleId}/estimate-sync/stories/{planId}/fields:
+    get:
+      description: for facilitators, the fields of a story's issue that their own
+        connection can write
+      parameters:
+      - description: the poker game ID
+        in: path
+        name: battleId
+        required: true
+        type: string
+      - description: the story ID
+        in: path
+        name: planId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.estimateFieldsResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Poker Estimate Fields
+      tags:
+      - poker
+  /battles/{battleId}/estimate-sync/stories/{planId}/send:
+    post:
+      description: for facilitators, queue a story's current points to be sent again,
+        with their own connection
+      parameters:
+      - description: the poker game ID
+        in: path
+        name: battleId
+        required: true
+        type: string
+      - description: the story ID
+        in: path
+        name: planId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Send Poker Estimate
       tags:
       - poker
   /battles/{battleId}/imports:
@@ -20422,6 +20682,54 @@ paths:
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
       summary: Delete User Connection
+      tags:
+      - integration
+  /users/{userId}/connections/{connectionId}/access:
+    put:
+      description: allow or stop a connection changing things in the other tool. API
+        keys can't be used.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the connection ID
+        in: path
+        name: connectionId
+        required: true
+        type: string
+      - description: access
+        in: body
+        name: access
+        required: true
+        schema:
+          $ref: '#/definitions/http.connectionAccessRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Connection'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Set User Connection Access
       tags:
       - integration
   /users/{userId}/connections/{connectionId}/search:

@@ -118,6 +118,9 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc, a.CheckinDataSvc, a.TeamDataSvc)
 
 	pokerSvc.RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypePoker))
+	if a.IntegrationSvc != nil {
+		pokerSvc.EnableEstimatePush(a.IntegrationSvc)
+	}
 	retroSvc.RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypeRetro))
 	storyboardSvc.RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypeStoryboard))
 
@@ -234,8 +237,15 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("POST "+prefix+"/api/users/{userId}/connections/{connectionId}/test", connections(a.entityUserOnly(a.handleTestUserConnection())))
 	router.Handle("DELETE "+prefix+"/api/users/{userId}/connections/{connectionId}", connections(a.entityUserOnly(a.handleDeleteUserConnection())))
 	router.Handle("POST "+prefix+"/api/users/{userId}/connections/{connectionId}/search", connections(a.entityUserOnly(a.handleSearchConnectionIssues())))
+	router.Handle("PUT "+prefix+"/api/users/{userId}/connections/{connectionId}/access", connections(a.entityUserOnly(a.handleSetUserConnectionAccess())))
 	if a.Config.FeaturePoker {
 		router.Handle("POST "+prefix+"/api/battles/{battleId}/imports", connections(a.handlePokerImport(pokerSvc)))
+		sync := prefix + "/api/battles/{battleId}/estimate-sync"
+		router.Handle("GET "+sync, connections(a.handleGetPokerEstimates(pokerSvc)))
+		router.Handle("PUT "+sync, connections(a.handleSetPokerEstimates(pokerSvc)))
+		router.Handle("GET "+sync+"/stories/{planId}/fields", connections(a.handleGetPokerEstimateFields(pokerSvc)))
+		router.Handle("PUT "+sync+"/stories/{planId}/field", connections(a.handleSetPokerEstimateField(pokerSvc)))
+		router.Handle("POST "+sync+"/stories/{planId}/send", connections(a.handleSendPokerEstimate(pokerSvc)))
 	}
 
 	if a.Config.ExternalAPIEnabled {

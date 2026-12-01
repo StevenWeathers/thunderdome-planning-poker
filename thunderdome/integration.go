@@ -53,6 +53,7 @@ type Connection struct {
 	// APIURL is where calls go, which can differ from the site address
 	APIURL      string     `json:"-"`
 	Account     string     `json:"account"`
+	Access      string     `json:"access"`
 	Status      string     `json:"status"`
 	LastUsedAt  *time.Time `json:"lastUsedAt"`
 	LastUsedFor string     `json:"lastUsedFor"`

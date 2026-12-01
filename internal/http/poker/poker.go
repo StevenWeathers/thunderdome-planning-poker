@@ -109,6 +109,8 @@ type Service struct {
 	PokerService          PokerDataSvc
 	hub                   *wshub.Hub
 	items                 workItems
+	// estimates is set by EnableEstimatePush
+	estimates EstimateQueue
 }
 
 // New returns a new battle with websocket hub/client and event handlers

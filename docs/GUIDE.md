@@ -160,6 +160,9 @@ still delete your connections after a subscription ends.
   token.
 - **Jira Data Center:** the address of your server and a personal access token.
 
+A new connection only reads. Tick **Allow Thunderdome to update issues**, or choose **Allow updates** later, to let it
+send estimates.
+
 A connection is yours alone: other people can't use it. A global admin can see that it exists and delete it. The token
 is stored encrypted and is never shown again, and API keys can't be used to manage connections.
 
@@ -246,6 +249,23 @@ game sees them, whether or not they can open the issue in Jira. Images in a desc
 already imported into the game isn't added again.
 
 On the create game screen the chosen stories are listed, and are imported when the game is created.
+
+#### Send estimates back to Jira
+
+A facilitator of a game with imported stories can turn on **Send estimates back when a story is pointed**. It is off
+for every new game.
+
+Points are sent with the connection of the person who saves them, to the issue the story was imported from. That
+connection has to allow updates: choose **Allow updates** for it under [Connections](#connections-premium-only), and use
+a token that may edit the issue. Without one, nothing is sent and the story says why.
+
+Thunderdome writes the story points field it finds on the issue. When it can't tell which field to use, choose one; the
+choice applies to the game's stories from the same Jira project.
+
+Once an imported story is pointed, the panel lists it and whether its points were sent. Failures that may pass are tried again automatically. Use
+**Send** after fixing anything else, or to send points saved before sending was turned on. `?`, coffee and empty points
+aren't sent, and sizes such as XL aren't numbers Jira can hold. Jira may notify watchers of the change. Stories
+imported before this feature, or added by hand, aren't linked to an issue.
 
 #### Import stories from Jira XML
 

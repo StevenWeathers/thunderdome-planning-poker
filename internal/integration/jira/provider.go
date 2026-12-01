@@ -73,6 +73,8 @@ type api interface {
 	Myself(ctx context.Context) (id string, name string, err error)
 	Issues(ctx context.Context, jql string, maxResults int, cursor string, withDescription bool,
 	) ([]thunderdome.ExternalIssue, string, error)
+	EditMeta(ctx context.Context, issueID string, out any) error
+	SetFields(ctx context.Context, issueID string, fields map[string]any) error
 }
 
 type client struct {
