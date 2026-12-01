@@ -5902,6 +5902,26 @@ type RootTranslation = {
 	 */
 	workItemsSelectAll: string
 	/**
+	 * S​e​l​e​c​t​ ​a​l​l​ ​o​n​ ​t​h​i​s​ ​p​a​g​e
+	 */
+	workItemsSelectPage: string
+	/**
+	 * E​x​p​o​r​t
+	 */
+	workItemsExport: string
+	/**
+	 * E​x​p​o​r​t​ ​f​o​r​m​a​t
+	 */
+	workItemsExportFormat: string
+	/**
+	 * S​o​m​e​ ​c​h​o​s​e​n​ ​i​t​e​m​s​ ​n​o​ ​l​o​n​g​e​r​ ​e​x​i​s​t​.​ ​C​l​e​a​r​ ​t​h​e​ ​s​e​l​e​c​t​i​o​n​ ​a​n​d​ ​c​h​o​o​s​e​ ​a​g​a​i​n​.
+	 */
+	workItemsExportGone: string
+	/**
+	 * T​h​e​ ​w​o​r​k​ ​i​t​e​m​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​e​x​p​o​r​t​e​d​.
+	 */
+	workItemsExportError: string
+	/**
 	 * C​l​e​a​r​ ​s​e​l​e​c​t​i​o​n
 	 */
 	workItemsSelectNone: string
@@ -11752,6 +11772,26 @@ export type TranslationFunctions = {
 	 * Select all
 	 */
 	workItemsSelectAll: () => LocalizedString
+	/**
+	 * Select all on this page
+	 */
+	workItemsSelectPage: () => LocalizedString
+	/**
+	 * Export
+	 */
+	workItemsExport: () => LocalizedString
+	/**
+	 * Export format
+	 */
+	workItemsExportFormat: () => LocalizedString
+	/**
+	 * Some chosen items no longer exist. Clear the selection and choose again.
+	 */
+	workItemsExportGone: () => LocalizedString
+	/**
+	 * The work items could not be exported.
+	 */
+	workItemsExportError: () => LocalizedString
 	/**
 	 * Clear selection
 	 */

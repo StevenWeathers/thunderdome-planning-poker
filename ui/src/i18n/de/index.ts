@@ -1471,6 +1471,12 @@ const de: Translation = {
   itemDue: 'Fällig {date:string}',
   workItemsSelected: '{count:number} ausgewählt',
   workItemsSelectAll: 'Alle auswählen',
+  workItemsSelectPage: 'Alle auf dieser Seite auswählen',
+  workItemsExport: 'Exportieren',
+  workItemsExportFormat: 'Exportformat',
+  workItemsExportGone:
+    'Einige ausgewählte Einträge gibt es nicht mehr. Heben Sie die Auswahl auf und wählen Sie erneut.',
+  workItemsExportError: 'Die Arbeitselemente konnten nicht exportiert werden.',
   workItemsSelectNone: 'Auswahl aufheben',
   workItemSelect: '{key:string} auswählen',
   gameFromItemsCreate: 'Poker Planning erstellen',

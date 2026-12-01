@@ -1,0 +1,40 @@
+package thunderdome
+
+import (
+	"errors"
+	"time"
+)
+
+// ItemExportMaxItems is the most work items one export holds, as exporting a whole project could be too large
+const ItemExportMaxItems = 500
+
+// ErrItemExportInvalid is returned when no items or too many are asked for
+var ErrItemExportInvalid = errors.New("ITEM_EXPORT_INVALID")
+
+// ExportedItem is a work item written out to a file, with names in place of IDs so that it reads on its own
+type ExportedItem struct {
+	Key   string `json:"key" xml:"key"`
+	Type  string `json:"type" xml:"type"`
+	Title string `json:"title" xml:"title"`
+	// Description is HTML without its images
+	Description    string `json:"description" xml:"description"`
+	Status         string `json:"status" xml:"status"`
+	StatusCategory string `json:"statusCategory" xml:"statusCategory"`
+	Priority       string `json:"priority" xml:"priority"`
+	StoryPoints    string `json:"storyPoints" xml:"storyPoints"`
+	// ParentKey may name an item that isn't in the export
+	ParentKey string   `json:"parentKey" xml:"parentKey"`
+	Assignees []string `json:"assignees" xml:"assignees>assignee"`
+	Reporter  string   `json:"reporter" xml:"reporter"`
+	Labels    []string `json:"labels" xml:"labels>label"`
+	Release   string   `json:"release" xml:"release"`
+	Sprint    string   `json:"sprint" xml:"sprint"`
+	// StartDate and EndDate are YYYY-MM-DD, empty when not set
+	StartDate             string     `json:"startDate" xml:"startDate"`
+	EndDate               string     `json:"endDate" xml:"endDate"`
+	ExternalReferenceID   string     `json:"externalReferenceId" xml:"externalReferenceId"`
+	ExternalReferenceLink string     `json:"externalReferenceLink" xml:"externalReferenceLink"`
+	CreatedAt             time.Time  `json:"createdAt" xml:"createdAt"`
+	UpdatedAt             time.Time  `json:"updatedAt" xml:"updatedAt"`
+	ArchivedAt            *time.Time `json:"archivedAt" xml:"archivedAt,omitempty"`
+}

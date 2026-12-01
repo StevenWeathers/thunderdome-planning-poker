@@ -65,6 +65,26 @@ describe('ProjectItem', () => {
     expect(page.getByTestId('item-delete').query()).toBeNull();
   });
 
+  it('prints a copy of the item alone', async () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    setup('someone', 'MEMBER');
+    await expect.element(page.getByTestId('item-title')).toBeVisible();
+    expect(page.getByTestId('item-print-copy').query()).toBeNull();
+
+    await userEvent.click(page.getByTestId('item-print'));
+
+    await vi.waitFor(() => expect(print).toHaveBeenCalled());
+    const copy = document.querySelector('body > .item-print');
+    expect(copy?.textContent).toContain('Sign in page');
+    expect(copy?.textContent).toContain('Use a magic link');
+    expect(document.title).toBe('APP-2 Sign in page');
+
+    window.dispatchEvent(new Event('afterprint'));
+
+    await vi.waitFor(() => expect(document.querySelector('.item-print')).toBeNull());
+    print.mockRestore();
+  });
+
   it('lets the creator delete it', async () => {
     const { xfetch, router } = setup('author', 'MEMBER');
 
