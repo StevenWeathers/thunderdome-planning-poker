@@ -544,7 +544,7 @@ func TestHandleGetProjectByIDMeta(t *testing.T) {
 		rec := serveProject(s.handleGetProjectByID(), http.MethodGet, "", userType, "MEMBER",
 			map[string]string{"projectId": testProjectID})
 
-		assert.Contains(t, rec.Body.String(), `"role":"MEMBER","canManage":`+canManage)
+		assert.Contains(t, rec.Body.String(), `"role":"MEMBER","paid":true,"canManage":`+canManage)
 	}
 }
 
@@ -642,5 +642,34 @@ func TestOutsideProjectInvitesNeedASubscription(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+// whether a project gets what needs its owner to be subscribed is told with it, so that the interface can say so
+// before offering something that would be refused
+func TestHandleGetProjectByIDSaysWhetherTheOwnerIsSubscribed(t *testing.T) {
+	tests := []struct {
+		name          string
+		userType      string
+		subscriptions bool
+		subscribed    bool
+		want          string
+	}{
+		{name: "an owner that is subscribed", userType: "REGISTERED", subscriptions: true, subscribed: true, want: "true"},
+		{name: "an owner that is not", userType: "REGISTERED", subscriptions: true, want: "false"},
+		{name: "an instance without subscriptions", userType: "REGISTERED", want: "true"},
+		{name: "a global admin, as for what they may do", userType: thunderdome.AdminUserType, subscriptions: true, want: "true"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := projectService(&projectStub{})
+			s.Config.SubscriptionsEnabled = tt.subscriptions
+			s.SubscriptionDataSvc = imageSubscriptionStub{subscribed: tt.subscribed}
+
+			rec := serveProject(s.handleGetProjectByID(), http.MethodGet, "", tt.userType, "MEMBER",
+				map[string]string{"projectId": testProjectID})
+
+			assert.Contains(t, rec.Body.String(), `"paid":`+tt.want)
+		})
 	}
 }

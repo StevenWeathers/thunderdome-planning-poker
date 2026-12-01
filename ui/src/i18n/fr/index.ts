@@ -1733,6 +1733,7 @@ const fr: Translation = {
     'Avant les éléments de travail, {types} types, {statuses} statuts et {priorities} priorités seront créés pour le propriétaire du projet. Ils se modifient dans ses paramètres.',
   projectImportErrorCreate:
     'Créer des types, statuts et priorités nécessite d’administrer l’équipe ou l’organisation propriétaire du projet, et qu’elle ait un abonnement.',
+  projectImportSubscribe: 'Importez les tickets d’un projet Jira dans ce projet sous forme d’éléments de travail.',
 };
 
 export default fr;

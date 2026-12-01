@@ -6900,6 +6900,10 @@ type RootTranslation = {
 	 * M​a​k​i​n​g​ ​t​y​p​e​s​,​ ​s​t​a​t​u​s​e​s​ ​a​n​d​ ​p​r​i​o​r​i​t​i​e​s​ ​n​e​e​d​s​ ​y​o​u​ ​t​o​ ​a​d​m​i​n​i​s​t​e​r​ ​t​h​e​ ​t​e​a​m​ ​o​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​t​h​a​t​ ​o​w​n​s​ ​t​h​e​ ​p​r​o​j​e​c​t​,​ ​a​n​d​ ​i​t​ ​t​o​ ​b​e​ ​s​u​b​s​c​r​i​b​e​d​.
 	 */
 	projectImportErrorCreate: string
+	/**
+	 * I​m​p​o​r​t​ ​t​h​e​ ​i​s​s​u​e​s​ ​o​f​ ​a​ ​J​i​r​a​ ​p​r​o​j​e​c​t​ ​i​n​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t​ ​a​s​ ​w​o​r​k​ ​i​t​e​m​s​.
+	 */
+	projectImportSubscribe: string
 }
 
 export type TranslationFunctions = {
@@ -13605,6 +13609,10 @@ export type TranslationFunctions = {
 	 * Making types, statuses and priorities needs you to administer the team or organization that owns the project, and it to be subscribed.
 	 */
 	projectImportErrorCreate: () => LocalizedString
+	/**
+	 * Import the issues of a Jira project into this project as work items.
+	 */
+	projectImportSubscribe: () => LocalizedString
 }
 
 export type Formatters = {}

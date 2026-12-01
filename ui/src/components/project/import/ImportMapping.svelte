@@ -24,6 +24,8 @@
     projectId: string;
     /** an import whose issues are read */
     projectImport: ProjectImport;
+    /** whether the import may be run, which needs the project's owner to be subscribed */
+    canRun?: boolean;
     /** called when the import has been started */
     onrun: () => void;
     oncancel: () => void;
@@ -31,7 +33,7 @@
     notifications: NotificationService;
   }
 
-  let { projectId, projectImport, onrun, oncancel, xfetch, notifications }: Props = $props();
+  let { projectId, projectImport, canRun = true, onrun, oncancel, xfetch, notifications }: Props = $props();
 
   let options = $state<ImportMappingOptions | null>(null);
   let mapping = $state<ImportMapping>({ types: {}, statuses: {}, priorities: {}, people: {} });
@@ -253,7 +255,7 @@
         <HollowButton onClick={save} disabled={!complete || working} testid="import-preview-button">
           {$LL.projectImportPreview()}
         </HollowButton>
-        <SolidButton onClick={run} disabled={!preview || working} testid="import-run">
+        <SolidButton onClick={run} disabled={!preview || working || !canRun} testid="import-run">
           {$LL.projectImportRun({ count: preview?.create ?? summary.total })}
         </SolidButton>
       </div>

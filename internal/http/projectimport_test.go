@@ -34,6 +34,11 @@ func (s *importSvcStub) StartImport(_ context.Context, actor integration.Actor, 
 	return thunderdome.ProjectImport{ID: childID, State: thunderdome.ImportStateScanning}, s.err
 }
 
+// the router hands these to the service when it is made
+func (s *importSvcStub) SetStoriesNotifier(func(string)) {}
+
+func (s *importSvcStub) WakeJobs() {}
+
 func (s *importSvcStub) GetImport(context.Context, string, string) (thunderdome.ProjectImport, error) {
 	return thunderdome.ProjectImport{ID: childID, State: thunderdome.ImportStateReady,
 		Summary: &thunderdome.ImportSummary{Total: 3}}, s.err

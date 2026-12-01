@@ -1712,6 +1712,7 @@ const en: BaseTranslation = {
     'Before the work items, {types} types, {statuses} statuses and {priorities} priorities will be made for the project owner. They can be changed in its settings.',
   projectImportErrorCreate:
     'Making types, statuses and priorities needs you to administer the team or organization that owns the project, and it to be subscribed.',
+  projectImportSubscribe: 'Import the issues of a Jira project into this project as work items.',
 };
 
 export default en;

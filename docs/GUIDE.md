@@ -656,6 +656,8 @@ Copy the issues of a Jira Cloud or Jira Data Center project into a project as wo
 sync: later changes in Jira don't reach the items, and changes to the items don't reach Jira. Anyone who
 administers the project can do it, with their own [connection](#connections-premium-only), and the team or organization
 that owns the project needs a subscription. Open **Settings** in the project's sidebar and choose **Import issues**.
+Without one, the settings page and the import page say so, and offer to subscribe, instead of the import. An
+import already under way can still be looked at and cancelled, but a new one can't be started or run.
 
 1. **Choose** a connection and the Jira project, then **Read the issues**. They are read in the background, so you can
    leave and come back. One import reads up to 10,000 issues, and a project has one import at a time. A connection

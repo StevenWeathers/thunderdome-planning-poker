@@ -1723,6 +1723,7 @@ const pt: Translation = {
     'Antes dos itens de trabalho, serão criados {types} tipos, {statuses} status e {priorities} prioridades para o proprietário do projeto. Podem ser alterados nas configurações dele.',
   projectImportErrorCreate:
     'Criar tipos, status e prioridades exige que você administre a equipe ou organização proprietária do projeto, e que ela tenha uma assinatura.',
+  projectImportSubscribe: 'Importe as tarefas de um projeto do Jira para este projeto como itens de trabalho.',
 };
 
 export default pt;

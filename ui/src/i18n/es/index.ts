@@ -1722,6 +1722,7 @@ const es: Translation = {
     'Antes de los elementos de trabajo se crearán {types} tipos, {statuses} estados y {priorities} prioridades para el propietario del proyecto. Se pueden cambiar en su configuración.',
   projectImportErrorCreate:
     'Crear tipos, estados y prioridades requiere que administres el equipo o la organización propietaria del proyecto, y que tenga una suscripción.',
+  projectImportSubscribe: 'Importa las incidencias de un proyecto de Jira en este proyecto como elementos de trabajo.',
 };
 
 export default es;

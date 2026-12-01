@@ -30,12 +30,12 @@ const base = '/api/projects/p1/imports';
 
 type Answers = Record<string, () => Promise<unknown>>;
 
-function setup(current: unknown, answers: Answers = {}, canManage = true) {
+function setup(current: unknown, answers: Answers = {}, canManage = true, paid: boolean | undefined = true) {
   user.create({ id: 'u1', name: 'Admin', rank: 'REGISTERED' } as any);
   const xfetch = vi.fn((url: string, init?: { method?: string }) => {
     const key = `${init?.method ?? 'GET'} ${url}`;
     if (answers[key]) return answers[key]();
-    if (url === '/api/projects/p1') return json({ id: 'p1', name: 'Mobile', projectKey: 'APP' }, { canManage });
+    if (url === '/api/projects/p1') return json({ id: 'p1', name: 'Mobile', projectKey: 'APP' }, { canManage, paid });
     if (url === `${base}/current`) return json(current);
     if (url === '/api/users/u1/connections') return json([]);
     if (url === `${base}/i1/mapping`) return json(options);
@@ -122,6 +122,36 @@ describe('ProjectImport', () => {
 
     await expect.element(page.getByText('The import was cancelled.', { exact: false })).toBeInTheDocument();
     expect(xfetch).toHaveBeenCalledWith(`${base}/i1`, { method: 'DELETE' });
+  });
+
+  it('says a subscription is needed, instead of offering to start, when the owner has none', async () => {
+    setup({}, {}, true, false);
+
+    await expect.element(page.getByTestId('import-subscribe')).toBeInTheDocument();
+    expect(page.getByTestId('import-start').query()).toBeNull();
+  });
+
+  it('offers to start when the owner is subscribed, or when the server does not say', async () => {
+    setup({}, {}, true, undefined);
+
+    await expect.element(page.getByTestId('import-start')).toBeInTheDocument();
+    expect(page.getByTestId('import-subscribe').query()).toBeNull();
+  });
+
+  it('still shows an import that is under way when the subscription has ended, which can not be run', async () => {
+    setup(imported({}), {}, true, false);
+
+    await expect.element(page.getByTestId('import-subscribe')).toBeInTheDocument();
+    await expect.element(page.getByTestId('import-mapping')).toBeInTheDocument();
+    await expect.element(page.getByTestId('import-run')).toBeDisabled();
+  });
+
+  it('does not offer another import to an owner that has no subscription', async () => {
+    setup(imported({ state: 'done', progress: { pending: 0, created: 3, skipped: 0, failed: 0 } }), {}, true, false);
+
+    await expect.element(page.getByTestId('import-report')).toBeInTheDocument();
+    expect(page.getByTestId('import-again').query()).toBeNull();
+    expect(page.getByTestId('import-start').query()).toBeNull();
   });
 
   it('is for those who can manage the project', async () => {
