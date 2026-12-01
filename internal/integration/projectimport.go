@@ -34,6 +34,57 @@ type ImportStore interface {
 	FailImport(ctx context.Context, importID string, reason string) error
 	CancelImport(ctx context.Context, projectID string, importID string) error
 	SaveImportMapping(ctx context.Context, projectID string, importID string, mapping thunderdome.ImportMapping) error
+	StartImportRun(ctx context.Context, projectID string, importID string) error
+	FinishImport(ctx context.Context, importID string) error
+}
+
+// ImportWriter makes work items of the issues an import has read
+type ImportWriter interface {
+	// WriteImportChunk writes some of the issues still to do and reports how many are left. It returns
+	// thunderdome.ErrImportState when the import is no longer running.
+	WriteImportChunk(ctx context.Context, imp thunderdome.ProjectImport, limit int) (int, error)
+	WriteImportLinks(ctx context.Context, imp thunderdome.ProjectImport) error
+}
+
+// how many issues are written in one go
+const importChunk = 50
+
+// StartImportRun has an import whose issues are read and mapping is saved write its work items
+func (s *Service) StartImportRun(ctx context.Context, projectID string, importID string) error {
+	if err := s.Imports.StartImportRun(ctx, projectID, importID); err != nil {
+		return err
+	}
+	s.wake()
+
+	return nil
+}
+
+// write makes work items of the issues an import has read, as long as the slice allows, and when there are no more
+// joins them as they were joined. It needs no connection, as everything it writes is already here.
+func (s *Service) write(ctx context.Context, imp thunderdome.ProjectImport) error {
+	deadline := time.Now().Add(importSlice)
+
+	for {
+		remaining, err := s.Writer.WriteImportChunk(ctx, imp, importChunk)
+		if errors.Is(err, thunderdome.ErrImportState) {
+			return nil
+		} else if err != nil {
+			s.Logger.Ctx(ctx).Warn("project import write failed", zap.Error(err), zap.String("import_id", imp.ID))
+			return s.Imports.ReleaseImport(ctx, imp.ID, min(retryBase<<min(imp.Attempts, 5), retryMax))
+		}
+
+		if remaining == 0 {
+			if err := s.Writer.WriteImportLinks(ctx, imp); err != nil {
+				s.Logger.Ctx(ctx).Warn("project import links failed", zap.Error(err), zap.String("import_id", imp.ID))
+				return s.Imports.ReleaseImport(ctx, imp.ID, min(retryBase<<min(imp.Attempts, 5), retryMax))
+			}
+
+			return s.Imports.FinishImport(ctx, imp.ID)
+		}
+		if time.Now().After(deadline) || ctx.Err() != nil {
+			return s.Imports.ReleaseImport(ctx, imp.ID, 0)
+		}
+	}
 }
 
 // StartImport begins reading the issues of a project of another tool, to be imported into a project of Thunderdome.
@@ -93,6 +144,8 @@ func (s *Service) RunNextImport(ctx context.Context) (bool, error) {
 		err = s.Imports.FailImport(ctx, imp.ID, thunderdome.ImportReasonFailed)
 	case imp.State == thunderdome.ImportStateScanning:
 		err = s.scan(ctx, imp)
+	case imp.State == thunderdome.ImportStateRunning && s.Writer != nil:
+		err = s.write(ctx, imp)
 	default:
 		err = s.Imports.FailImport(ctx, imp.ID, thunderdome.ImportReasonFailed)
 	}

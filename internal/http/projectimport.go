@@ -185,3 +185,38 @@ func (s *Service) handleProjectImportMappingSave() http.HandlerFunc {
 		s.Success(w, r, http.StatusOK, preview, nil)
 	}
 }
+
+// handleProjectImportRun has an import write its work items
+//
+//	@Summary		Run Project Import
+//	@Description	makes work items of the issues an import has read, matched as its mapping says. Numbers the issues
+//	@Description	had are kept where the project hadn't issued them, issues imported before are left alone, and
+//	@Description	nobody is notified. It runs in the background: read the import for how far it has got. Needs the
+//	@Description	project's owner to be subscribed.
+//	@Tags			project
+//	@Produce		json
+//	@Param			projectId	path	string	true	"the project ID"
+//	@Param			importId	path	string	true	"the import ID"
+//	@Success		200			object	standardJsonResponse{}
+//	@Failure		400			object	standardJsonResponse{}
+//	@Failure		403			object	standardJsonResponse{}
+//	@Failure		404			object	standardJsonResponse{}
+//	@Failure		409			object	standardJsonResponse{}
+//	@Router			/projects/{projectId}/imports/{importId}/run [post]
+func (s *Service) handleProjectImportRun() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !s.validIDs(w, r, "projectId", "importId") {
+			return
+		}
+		if !s.confirmProjectSubscribed(w, r, r.PathValue("projectId")) {
+			return
+		}
+
+		if err := s.IntegrationSvc.StartImportRun(r.Context(), r.PathValue("projectId"), r.PathValue("importId")); err != nil {
+			s.connectionFailure(w, r, "handleProjectImportRun", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}

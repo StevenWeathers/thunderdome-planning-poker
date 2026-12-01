@@ -14315,6 +14315,66 @@ const docTemplate = `{
                 }
             }
         },
+        "/projects/{projectId}/imports/{importId}/run": {
+            "post": {
+                "description": "makes work items of the issues an import has read, matched as its mapping says. Numbers the issues\nhad are kept where the project hadn't issued them, issues imported before are left alone, and\nnobody is notified. It runs in the background: read the import for how far it has got. Needs the\nproject's owner to be subscribed.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Run Project Import",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the import ID",
+                        "name": "importId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/projects/{projectId}/invites": {
             "get": {
                 "description": "get the project's pending invites and those that expired in the last 30 days",
@@ -34155,6 +34215,24 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.ImportProgress": {
+            "type": "object",
+            "properties": {
+                "created": {
+                    "type": "integer"
+                },
+                "failed": {
+                    "type": "integer"
+                },
+                "pending": {
+                    "type": "integer"
+                },
+                "skipped": {
+                    "description": "Skipped issues were imported before",
+                    "type": "integer"
+                }
+            }
+        },
         "thunderdome.ImportSummary": {
             "type": "object",
             "properties": {
@@ -35147,6 +35225,14 @@ const docTemplate = `{
                     "allOf": [
                         {
                             "$ref": "#/definitions/thunderdome.ImportMapping"
+                        }
+                    ]
+                },
+                "progress": {
+                    "description": "Progress is filled in for an import that has started",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.ImportProgress"
                         }
                     ]
                 },

@@ -2,6 +2,7 @@ package integration_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -28,6 +29,16 @@ type importStore struct {
 	saved    *thunderdome.ImportMapping
 }
 
+func (s *importStore) StartImportRun(context.Context, string, string) error {
+	s.imp.State = thunderdome.ImportStateRunning
+	return nil
+}
+
+func (s *importStore) FinishImport(context.Context, string) error {
+	s.imp.State = thunderdome.ImportStateDone
+	return nil
+}
+
 func (s *importStore) SaveImportMapping(_ context.Context, _ string, _ string, mapping thunderdome.ImportMapping) error {
 	s.saved = &mapping
 	return nil
@@ -48,7 +59,7 @@ func (s *importStore) GetImport(context.Context, string, string) (thunderdome.Pr
 }
 
 func (s *importStore) ClaimImport(context.Context, time.Duration) (thunderdome.ProjectImport, bool, error) {
-	if s.imp.ID == "" || s.imp.State != thunderdome.ImportStateScanning || s.claimed {
+	if s.imp.ID == "" || (s.imp.State != thunderdome.ImportStateScanning && s.imp.State != thunderdome.ImportStateRunning) || s.claimed {
 		return s.imp, false, nil
 	}
 	s.claimed = true
@@ -219,5 +230,100 @@ func TestScanningAProject(t *testing.T) {
 		require.NoError(t, err)
 
 		assert.Equal(t, thunderdome.ImportStateFailed, imports.imp.State)
+	})
+}
+
+// writerStub writes in chunks, leaving what is left after each
+type writerStub struct {
+	left     []int
+	err      error
+	chunks   int
+	linked   bool
+	linkFail error
+}
+
+func (w *writerStub) WriteImportChunk(context.Context, thunderdome.ProjectImport, int) (int, error) {
+	w.chunks++
+	if w.err != nil {
+		return 0, w.err
+	}
+	remaining := w.left[0]
+	w.left = w.left[1:]
+
+	return remaining, nil
+}
+
+func (w *writerStub) WriteImportLinks(context.Context, thunderdome.ProjectImport) error {
+	w.linked = true
+	return w.linkFail
+}
+
+func TestWritingAnImportInTheBackground(t *testing.T) {
+	ctx := context.Background()
+	running := func(writer *writerStub) (*integration.Service, *importStore) {
+		server, _ := jiraProject(t, http.StatusOK)
+		service, imports := importService(server, true)
+		imports.imp = thunderdome.ProjectImport{ID: "import", State: thunderdome.ImportStateRunning}
+		service.Writer = writer
+
+		return service, imports
+	}
+
+	t.Run("writes until nothing is left, then joins them and finishes", func(t *testing.T) {
+		writer := &writerStub{left: []int{120, 70, 20, 0}}
+		service, imports := running(writer)
+
+		ran, err := service.RunNextImport(ctx)
+
+		require.NoError(t, err)
+		require.True(t, ran)
+		assert.Equal(t, 4, writer.chunks)
+		assert.True(t, writer.linked)
+		assert.Equal(t, thunderdome.ImportStateDone, imports.imp.State)
+	})
+
+	t.Run("leaves it when it was cancelled", func(t *testing.T) {
+		writer := &writerStub{err: thunderdome.ErrImportState}
+		service, imports := running(writer)
+
+		_, err := service.RunNextImport(ctx)
+
+		require.NoError(t, err)
+		assert.False(t, writer.linked)
+		assert.Equal(t, thunderdome.ImportStateRunning, imports.imp.State)
+		assert.Empty(t, imports.released)
+	})
+
+	t.Run("waits and tries again when writing fails", func(t *testing.T) {
+		writer := &writerStub{err: errors.New("database is down")}
+		service, imports := running(writer)
+
+		_, err := service.RunNextImport(ctx)
+
+		require.NoError(t, err)
+		assert.Equal(t, thunderdome.ImportStateRunning, imports.imp.State)
+		require.Len(t, imports.released, 1)
+		assert.Positive(t, imports.released[0])
+	})
+
+	t.Run("waits and tries again when the links fail, and doesn't finish", func(t *testing.T) {
+		writer := &writerStub{left: []int{0}, linkFail: errors.New("database is down")}
+		service, imports := running(writer)
+
+		_, err := service.RunNextImport(ctx)
+
+		require.NoError(t, err)
+		assert.Equal(t, thunderdome.ImportStateRunning, imports.imp.State)
+		assert.Len(t, imports.released, 1)
+	})
+
+	t.Run("is started only by the service", func(t *testing.T) {
+		writer := &writerStub{left: []int{0}}
+		service, imports := running(writer)
+		imports.imp.State = thunderdome.ImportStateReady
+
+		require.NoError(t, service.StartImportRun(ctx, "project", "import"))
+
+		assert.Equal(t, thunderdome.ImportStateRunning, imports.imp.State)
 	})
 }

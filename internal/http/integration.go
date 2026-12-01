@@ -37,6 +37,7 @@ type IntegrationSvc interface {
 	StartImport(ctx context.Context, actor integration.Actor, projectID string, connectionID string, containerKey string) (thunderdome.ProjectImport, error)
 	GetImport(ctx context.Context, projectID string, importID string) (thunderdome.ProjectImport, error)
 	CancelImport(ctx context.Context, projectID string, importID string) error
+	StartImportRun(ctx context.Context, projectID string, importID string) error
 	ImportMappingOptions(ctx context.Context, projectID string, importID string) (thunderdome.ImportMappingOptions, error)
 	SaveImportMapping(ctx context.Context, projectID string, importID string, mapping thunderdome.ImportMapping) (thunderdome.ImportPreview, error)
 	Containers(ctx context.Context, actor integration.Actor, connectionID string, query string) ([]thunderdome.Container, error)

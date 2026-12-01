@@ -14,13 +14,13 @@ import (
 )
 
 const importColumns = `id, project_id, user_id, COALESCE(connection_id::text, ''), provider, base_url, container_key, state,
-	reason, cursor, scanned, summary, mapping, attempts, created_at, updated_at`
+	reason, cursor, scanned, summary, mapping, start_number, attempts, created_at, updated_at`
 
 func scanImport(row scanner) (thunderdome.ProjectImport, error) {
 	var imp thunderdome.ProjectImport
 	var summary, mapping []byte
 	err := row.Scan(&imp.ID, &imp.ProjectID, &imp.UserID, &imp.ConnectionID, &imp.Provider, &imp.BaseURL,
-		&imp.ContainerKey, &imp.State, &imp.Reason, &imp.Cursor, &imp.Scanned, &summary, &mapping, &imp.Attempts,
+		&imp.ContainerKey, &imp.State, &imp.Reason, &imp.Cursor, &imp.Scanned, &summary, &mapping, &imp.StartNumber, &imp.Attempts,
 		&imp.CreatedAt, &imp.UpdatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return imp, thunderdome.ErrImportNotFound
@@ -70,8 +70,92 @@ func (s *Service) GetImport(ctx context.Context, projectID string, importID stri
 	if err != nil && !errors.Is(err, thunderdome.ErrImportNotFound) {
 		return imp, fmt.Errorf("get import: %w", err)
 	}
+	if err != nil {
+		return imp, err
+	}
 
-	return imp, err
+	if imp.State == thunderdome.ImportStateRunning || imp.State == thunderdome.ImportStateDone ||
+		imp.State == thunderdome.ImportStateFailed {
+		progress := &thunderdome.ImportProgress{}
+		if err := s.DB.QueryRowContext(ctx,
+			`SELECT COUNT(*) FILTER (WHERE state = 'pending'),
+				COUNT(*) FILTER (WHERE state = 'created'),
+				COUNT(*) FILTER (WHERE state = 'skipped'),
+				COUNT(*) FILTER (WHERE state = 'failed')
+			FROM thunderdome.project_import_item WHERE import_id = $1`, importID,
+		).Scan(&progress.Pending, &progress.Created, &progress.Skipped, &progress.Failed); err != nil {
+			return imp, fmt.Errorf("get import progress: %w", err)
+		}
+		imp.Progress = progress
+	}
+
+	return imp, nil
+}
+
+// StartImportRun sets an import whose issues are read and whose mapping is chosen to writing work items. Numbers the
+// issues had in the other tool above the project's own are kept, so the project is moved past them now and
+// no number is issued twice.
+func (s *Service) StartImportRun(ctx context.Context, projectID string, importID string) error {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("start import run: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	var state string
+	var hasMapping bool
+	err = tx.QueryRowContext(ctx,
+		`SELECT state, mapping IS NOT NULL FROM thunderdome.project_import
+		WHERE project_id = $1 AND id = $2 FOR UPDATE`, projectID, importID).Scan(&state, &hasMapping)
+	if errors.Is(err, sql.ErrNoRows) {
+		return thunderdome.ErrImportNotFound
+	} else if err != nil {
+		return fmt.Errorf("start import run: %w", err)
+	}
+	if state != thunderdome.ImportStateReady || !hasMapping {
+		return thunderdome.ErrImportState
+	}
+
+	// the project's numbers are given out one at a time under this lock
+	var last int
+	if err := tx.QueryRowContext(ctx,
+		`SELECT last_item_number FROM thunderdome.project WHERE id = $1 FOR UPDATE`, projectID).Scan(&last); err != nil {
+		return fmt.Errorf("start import run: %w", err)
+	}
+	var highest sql.NullInt64
+	if err := tx.QueryRowContext(ctx,
+		`SELECT MAX(n) FROM (
+			SELECT (regexp_match(source_key, '-([0-9]{1,9})$'))[1]::bigint AS n
+			FROM thunderdome.project_import_item WHERE import_id = $1
+		) numbers WHERE n <= $2`, importID, thunderdome.ImportMaxKeptNumber).Scan(&highest); err != nil {
+		return fmt.Errorf("start import run: %w", err)
+	}
+	if highest.Valid && int(highest.Int64) > last {
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.project SET last_item_number = $2 WHERE id = $1`, projectID, highest.Int64); err != nil {
+			return fmt.Errorf("start import run: %w", err)
+		}
+	}
+
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE thunderdome.project_import SET state = 'running', start_number = $2, attempts = 0, run_after = NOW(),
+			lease_until = NULL, updated_at = NOW() WHERE id = $1`, importID, last); err != nil {
+		return fmt.Errorf("start import run: %w", err)
+	}
+
+	return tx.Commit()
+}
+
+// FinishImport ends an import whose issues are all written
+func (s *Service) FinishImport(ctx context.Context, importID string) error {
+	_, err := s.DB.ExecContext(ctx,
+		`UPDATE thunderdome.project_import SET state = 'done', lease_until = NULL, attempts = 0, updated_at = NOW()
+		WHERE id = $1 AND state = 'running'`, importID)
+	if err != nil {
+		return fmt.Errorf("finish import: %w", err)
+	}
+
+	return nil
 }
 
 // ClaimImport takes the next import that has something to do, or whose run was abandoned, for the length of the lease.

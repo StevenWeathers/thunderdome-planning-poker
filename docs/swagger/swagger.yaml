@@ -2427,6 +2427,18 @@ definitions:
           they became a user
         type: integer
     type: object
+  thunderdome.ImportProgress:
+    properties:
+      created:
+        type: integer
+      failed:
+        type: integer
+      pending:
+        type: integer
+      skipped:
+        description: Skipped issues were imported before
+        type: integer
+    type: object
   thunderdome.ImportSummary:
     properties:
       findings:
@@ -3101,6 +3113,10 @@ definitions:
         allOf:
         - $ref: '#/definitions/thunderdome.ImportMapping'
         description: Mapping is what was chosen, nil until it has been
+      progress:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ImportProgress'
+        description: Progress is filled in for an import that has started
       projectId:
         type: string
       provider:
@@ -13292,6 +13308,50 @@ paths:
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
       summary: Save Project Import Mapping
+      tags:
+      - project
+  /projects/{projectId}/imports/{importId}/run:
+    post:
+      description: |-
+        makes work items of the issues an import has read, matched as its mapping says. Numbers the issues
+        had are kept where the project hadn't issued them, issues imported before are left alone, and
+        nobody is notified. It runs in the background: read the import for how far it has got. Needs the
+        project's owner to be subscribed.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the import ID
+        in: path
+        name: importId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Run Project Import
       tags:
       - project
   /projects/{projectId}/invites:

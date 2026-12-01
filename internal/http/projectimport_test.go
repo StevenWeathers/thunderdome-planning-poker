@@ -23,6 +23,7 @@ type importSvcStub struct {
 	started   []string
 	cancelled string
 	mapping   thunderdome.ImportMapping
+	run       []string
 }
 
 func (s *importSvcStub) StartImport(_ context.Context, actor integration.Actor, projectID string, connectionID string,
@@ -53,6 +54,11 @@ func (s *importSvcStub) SaveImportMapping(_ context.Context, _ string, _ string,
 ) (thunderdome.ImportPreview, error) {
 	s.mapping = mapping
 	return thunderdome.ImportPreview{Create: 4}, s.err
+}
+
+func (s *importSvcStub) StartImportRun(_ context.Context, projectID string, importID string) error {
+	s.run = append(s.run, projectID, importID)
+	return s.err
 }
 
 func importRequest(method string, body string) *http.Request {
@@ -189,6 +195,46 @@ func TestProjectImportMapping(t *testing.T) {
 			s.handleProjectImportMappingSave()(res, importRequest(http.MethodPut, tt.body))
 
 			assert.Equal(t, tt.want, res.Code)
+		})
+	}
+}
+
+func TestProjectImportRun(t *testing.T) {
+	validate = validator.New()
+
+	tests := []struct {
+		name          string
+		subscribed    bool
+		subscriptions bool
+		err           error
+		want          int
+		wantRun       bool
+	}{
+		{name: "a subscribed project", subscribed: true, subscriptions: true, want: http.StatusOK, wantRun: true},
+		{name: "subscriptions off", want: http.StatusOK, wantRun: true},
+		{name: "a project that isn't subscribed", subscriptions: true, want: http.StatusForbidden},
+		{name: "not ready, or already going", subscribed: true, err: thunderdome.ErrImportState,
+			want: http.StatusConflict, wantRun: true},
+		{name: "no such import", subscribed: true, err: thunderdome.ErrImportNotFound,
+			want: http.StatusNotFound, wantRun: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &importSvcStub{err: tt.err}
+			s := &Service{
+				IntegrationSvc: stub, Logger: otelzap.New(zap.NewNop()), Config: &Config{SubscriptionsEnabled: tt.subscriptions},
+				SubscriptionDataSvc: imageSubscriptionStub{subscribed: tt.subscribed},
+			}
+			res := httptest.NewRecorder()
+
+			s.handleProjectImportRun()(res, importRequest(http.MethodPost, ""))
+
+			assert.Equal(t, tt.want, res.Code)
+			if tt.wantRun {
+				assert.Equal(t, []string{scopeItemID, childID}, stub.run)
+			} else {
+				assert.Empty(t, stub.run)
+			}
 		})
 	}
 }

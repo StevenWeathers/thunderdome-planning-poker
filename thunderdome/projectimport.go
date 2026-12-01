@@ -154,12 +154,16 @@ type ProjectImport struct {
 	Scanned      int            `json:"scanned"`
 	Summary      *ImportSummary `json:"summary"`
 	// Mapping is what was chosen, nil until it has been
-	Mapping   *ImportMapping `json:"mapping"`
-	CreatedAt time.Time      `json:"createdAt"`
-	UpdatedAt time.Time      `json:"updatedAt"`
+	Mapping *ImportMapping `json:"mapping"`
+	// Progress is filled in for an import that has started
+	Progress  *ImportProgress `json:"progress"`
+	CreatedAt time.Time       `json:"createdAt"`
+	UpdatedAt time.Time       `json:"updatedAt"`
 	// Cursor is where the scan goes on from
 	Cursor   string `json:"-"`
 	Attempts int    `json:"-"`
+	// StartNumber is the number the project had issued when the import was started
+	StartNumber int `json:"-"`
 }
 
 // ErrImportMappingInvalid is returned when a mapping leaves out something the issues use, or names an entry or person
@@ -208,3 +212,24 @@ type ImportMappingOptions struct {
 	// Users are the people issues can be assigned to
 	Users []*ItemAssignee `json:"users"`
 }
+
+// ImportProgress counts the staged issues of an import by what became of them
+type ImportProgress struct {
+	Pending int `json:"pending"`
+	Created int `json:"created"`
+	// Skipped issues were imported before
+	Skipped int `json:"skipped"`
+	Failed  int `json:"failed"`
+}
+
+// ItemHistoryImported records where an imported work item came from, with the issue's key as the name
+const ItemHistoryImported = "imported"
+
+// ImportFailedReason says why an issue wasn't imported, which the interface words
+const (
+	ImportItemFailed          = "FAILED"
+	ImportItemAlreadyImported = "ALREADY_IMPORTED"
+)
+
+// ImportMaxKeptNumber is the highest issue number that is kept, a larger one would use up the project's numbers
+const ImportMaxKeptNumber = 100_000_000
