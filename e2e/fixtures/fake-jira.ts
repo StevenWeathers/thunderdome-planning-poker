@@ -9,6 +9,20 @@ export type FakeIssue = {
   priority?: string;
   /** Jira's rendered HTML for the description */
   descriptionHtml?: string;
+  /** what a project import reads besides, which have defaults */
+  status?: string;
+  statusCategory?: "new" | "indeterminate" | "done";
+  labels?: string[];
+  parent?: string;
+  points?: number;
+  assignee?: { key: string; displayName: string; emailAddress?: string };
+  reporter?: { key: string; displayName: string; emailAddress?: string };
+  links?: {
+    type: { name: string };
+    outwardIssue?: { key: string };
+    inwardIssue?: { key: string };
+  }[];
+  subtask?: boolean;
 };
 
 export type FakeRequest = {
@@ -148,6 +162,16 @@ export class FakeJira {
     if (path === "/search") {
       return reply(200, this.search(url.searchParams));
     }
+    if (path === "/field") {
+      return reply(200, [
+        { id: "summary", name: "Summary", schema: { type: "string" } },
+        {
+          id: "customfield_10016",
+          name: "Story point estimate",
+          schema: { type: "number", custom: "com.pyxis.greenhopper.jira:jsw-story-points" },
+        },
+      ]);
+    }
     if (path === "/project") {
       return reply(200, [{ key: "ABC", name: "Apples" }]);
     }
@@ -191,9 +215,21 @@ export class FakeJira {
         key: issue.key,
         fields: {
           summary: issue.summary,
-          issuetype: { name: issue.type ?? "Story" },
+          issuetype: { name: issue.type ?? "Story", subtask: issue.subtask ?? false },
           priority: issue.priority ? { name: issue.priority } : null,
           project: { key: "ABC" },
+          status: {
+            name: issue.status ?? "Open",
+            statusCategory: { key: issue.statusCategory ?? "new" },
+          },
+          labels: issue.labels ?? [],
+          parent: issue.parent ? { key: issue.parent } : undefined,
+          assignee: issue.assignee ?? null,
+          reporter: issue.reporter ?? null,
+          issuelinks: issue.links ?? [],
+          created: "2026-01-02T03:04:05.000+0000",
+          updated: "2026-02-03T04:05:06.000+0000",
+          customfield_10016: issue.points ?? null,
         },
         renderedFields: withDescription ? { description: issue.descriptionHtml ?? "" } : undefined,
       })),

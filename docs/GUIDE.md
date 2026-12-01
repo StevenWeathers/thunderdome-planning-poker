@@ -511,6 +511,7 @@ owns the project, an individual subscription doesn't count. Without subscription
 | Description images per project | 100 MB | 200 MB |
 | [Custom item types, statuses and priorities](#item-types-statuses-and-priorities) | No | Yes |
 | Inviting people from outside the owning organization or team | No | Yes |
+| [Importing a Jira project](#import-a-jira-project-into-a-project) | No | Yes |
 
 A team's subscription covers its own projects. An organization's covers its projects and those of its departments and
 teams.
@@ -648,6 +649,45 @@ Work items can be estimated in a game without retyping them.
   This happens only when that facilitator can open the item's project and the item isn't archived. `?` and the coffee
   cup aren't saved.
 - A game takes up to 100 items at a time and skips ones it already has.
+
+### Import a Jira project into a Project
+
+Copy the issues of a Jira Cloud or Jira Data Center project into a project as work items. It is a one time copy, not a
+sync: later changes in Jira don't reach the items, and changes to the items don't reach Jira. Anyone who
+administers the project can do it, with their own [connection](#connections-premium-only), and the team or organization
+that owns the project needs a subscription. Open **Settings** in the project's sidebar and choose **Import issues**.
+
+1. **Choose** a connection and the Jira project, then **Read the issues**. They are read in the background, so you can
+   leave and come back. One import reads up to 10,000 issues, and a project has one import at a time. A connection
+   that needs its token replaced can't be used.
+2. **Match** what Jira calls things to the project's own types, statuses and priorities. Each has a suggestion, by
+   name where one matches, otherwise by what it stands for: a sub-task type for Jira's sub-tasks, a status of the same
+   category (to do, in progress or done). Every type and status needs a match. An issue with no priority match has
+   none. Custom types, statuses and priorities are created beforehand, in the owner's settings.
+3. **People** are matched to the project's members by their **verified email**, which Jira Cloud only shows for people
+   who allow it. Anyone not matched stays as the name written on the issue, shown under **Reporter** and
+   **Assignees**. They can't be notified or filtered by.
+4. **Save and preview** shows how many work items will be made, and what changes to fit: titles over 255 characters are
+   cut, story points over 8 characters and labels past the first 10 are left out, labels over 50 characters are cut, and
+   issue links of kinds other than blocks, duplicates and relates become related links. Nothing is left out without
+   being listed. Then **Import**.
+
+What the import makes:
+
+- Work items keep their **original created and updated times**, and the Jira number where the project hasn't issued
+  it yet, so `ABC-12` becomes `KEY-12`. Other issues take the next free number, and numbers are never reused.
+- Each item has the Jira key and link as its **external reference**, and its history starts with **Imported from**
+  the key. Descriptions are cleaned like any description. Images stay links to Jira, and Jira's attachments aren't
+  copied.
+- A parent stays where the types allow it: an epic holds items and an item holds sub-tasks. Where they don't, the item
+  is linked to its parent as **related** instead.
+- **Nobody is notified**, and nobody starts watching.
+- Epic links of Jira Data Center and parents of Jira Cloud both become parents.
+- Comments, sprints, releases and Jira's custom fields aren't imported.
+
+An issue that fails is skipped and counted in the report, and the rest go on. **Cancel import** stops it at any point
+and keeps the items already made. Importing the same Jira project again adds only issues that are new: those imported
+before are left alone, whatever was done to them since, and new sub-tasks go under their parents.
 
 ### My Work and Search
 
