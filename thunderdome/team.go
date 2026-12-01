@@ -5,13 +5,15 @@ import (
 )
 
 type Team struct {
-	ID             string    `json:"id"`
-	Name           string    `json:"name"`
-	OrganizationID string    `json:"organization_id"`
-	DepartmentID   string    `json:"department_id"`
-	Subscribed     *bool     `json:"subscribed,omitempty"`
-	CreatedDate    time.Time `json:"createdDate"`
-	UpdatedDate    time.Time `json:"updatedDate"`
+	ID             string `json:"id"`
+	Name           string `json:"name"`
+	OrganizationID string `json:"organization_id"`
+	DepartmentID   string `json:"department_id"`
+	Subscribed     *bool  `json:"subscribed,omitempty"`
+	// CheckinTimezone is the IANA time zone check-ins default to, empty when the team hasn't chosen one
+	CheckinTimezone string    `json:"checkinTimezone,omitempty"`
+	CreatedDate     time.Time `json:"createdDate"`
+	UpdatedDate     time.Time `json:"updatedDate"`
 }
 
 type UserTeam struct {

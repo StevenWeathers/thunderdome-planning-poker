@@ -1375,6 +1375,11 @@ definitions:
     - fullName
     - inquiry
     type: object
+  http.teamCheckinTimezoneRequestBody:
+    properties:
+      timeZone:
+        type: string
+    type: object
   http.teamCreateRequestBody:
     properties:
       name:
@@ -3324,6 +3329,10 @@ definitions:
     type: object
   thunderdome.Team:
     properties:
+      checkinTimezone:
+        description: CheckinTimezone is the IANA time zone check-ins default to, empty
+          when the team hasn't chosen one
+        type: string
       createdDate:
         type: string
       department_id:
@@ -3565,6 +3574,10 @@ definitions:
     type: object
   thunderdome.UserTeam:
     properties:
+      checkinTimezone:
+        description: CheckinTimezone is the IANA time zone check-ins default to, empty
+          when the team hasn't chosen one
+        type: string
       createdDate:
         type: string
       department_id:
@@ -16701,6 +16714,46 @@ paths:
       summary: Remove Team Poker
       tags:
       - team
+  /teams/{teamId}/checkin-timezone:
+    put:
+      description: Sets the time zone team check-ins default to, an empty timeZone
+        removes it
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: IANA time zone name e.g. America/New_York
+        in: body
+        name: timezone
+        required: true
+        schema:
+          $ref: '#/definitions/http.teamCheckinTimezoneRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Team Check-in Time Zone
+      tags:
+      - team
   /teams/{teamId}/checkins:
     get:
       description: Get a list of team checkins
@@ -16714,7 +16767,8 @@ paths:
         in: query
         name: date
         type: string
-      - description: the timezone name e.g. America/New_York
+      - description: the timezone name e.g. America/New_York, defaults to the team's
+          check-in time zone
         in: query
         name: tz
         type: string

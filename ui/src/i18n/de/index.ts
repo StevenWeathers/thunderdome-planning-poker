@@ -1488,6 +1488,11 @@ const de: Translation = {
   workItemEditTitle: 'Titel bearbeiten',
   workItemCreatedAt: 'Erstellt: {time:string}',
   workItemUpdatedAt: 'Aktualisiert: {time:string}',
+  checkinTeamTimezone: 'Standardzeitzone des Teams: {timezone:string}',
+  checkinTeamTimezoneSet: 'Als Teamstandard festlegen',
+  checkinTeamTimezoneRemove: 'Teamstandard entfernen',
+  checkinTeamTimezoneSaved: 'Team-Zeitzone gespeichert',
+  checkinTeamTimezoneSaveError: 'Fehler beim Speichern der Team-Zeitzone',
 };
 
 export default de;

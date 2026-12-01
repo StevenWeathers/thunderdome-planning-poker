@@ -5970,6 +5970,27 @@ type RootTranslation = {
 	 * @param {string} time
 	 */
 	workItemUpdatedAt: RequiredParams<'time'>
+	/**
+	 * T​e​a​m​ ​d​e​f​a​u​l​t​ ​t​i​m​e​ ​z​o​n​e​:​ ​{​t​i​m​e​z​o​n​e​}
+	 * @param {string} timezone
+	 */
+	checkinTeamTimezone: RequiredParams<'timezone'>
+	/**
+	 * S​e​t​ ​a​s​ ​t​e​a​m​ ​d​e​f​a​u​l​t
+	 */
+	checkinTeamTimezoneSet: string
+	/**
+	 * R​e​m​o​v​e​ ​t​e​a​m​ ​d​e​f​a​u​l​t
+	 */
+	checkinTeamTimezoneRemove: string
+	/**
+	 * T​e​a​m​ ​t​i​m​e​ ​z​o​n​e​ ​s​a​v​e​d
+	 */
+	checkinTeamTimezoneSaved: string
+	/**
+	 * E​r​r​o​r​ ​s​a​v​i​n​g​ ​t​h​e​ ​t​e​a​m​ ​t​i​m​e​ ​z​o​n​e
+	 */
+	checkinTeamTimezoneSaveError: string
 }
 
 export type TranslationFunctions = {
@@ -11787,6 +11808,26 @@ export type TranslationFunctions = {
 	 * Updated {time}
 	 */
 	workItemUpdatedAt: (arg: { time: string }) => LocalizedString
+	/**
+	 * Team default time zone: {timezone}
+	 */
+	checkinTeamTimezone: (arg: { timezone: string }) => LocalizedString
+	/**
+	 * Set as team default
+	 */
+	checkinTeamTimezoneSet: () => LocalizedString
+	/**
+	 * Remove team default
+	 */
+	checkinTeamTimezoneRemove: () => LocalizedString
+	/**
+	 * Team time zone saved
+	 */
+	checkinTeamTimezoneSaved: () => LocalizedString
+	/**
+	 * Error saving the team time zone
+	 */
+	checkinTeamTimezoneSaveError: () => LocalizedString
 }
 
 export type Formatters = {}

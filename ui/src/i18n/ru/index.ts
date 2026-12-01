@@ -1479,6 +1479,11 @@ const ru: Translation = {
   workItemEditTitle: 'Изменить название',
   workItemCreatedAt: 'Создано: {time:string}',
   workItemUpdatedAt: 'Обновлено: {time:string}',
+  checkinTeamTimezone: 'Часовой пояс команды по умолчанию: {timezone:string}',
+  checkinTeamTimezoneSet: 'Сделать поясом команды по умолчанию',
+  checkinTeamTimezoneRemove: 'Убрать пояс команды по умолчанию',
+  checkinTeamTimezoneSaved: 'Часовой пояс команды сохранён',
+  checkinTeamTimezoneSaveError: 'Не удалось сохранить часовой пояс команды',
 };
 
 export default ru;

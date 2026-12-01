@@ -79,6 +79,7 @@
     id: '',
     name: '',
     subscribed: false,
+    checkinTimezone: '',
   });
   let organization = $state({
     id: '',
@@ -307,7 +308,7 @@
   const teamPrefix = $derived(organizationId ? `${orgPrefix}/teams/${teamId}` : `${apiPrefix}/teams/${teamId}`);
 
   function getTeam() {
-    xfetch(teamPrefix)
+    return xfetch(teamPrefix)
       .then((res: Response) => res.json())
       .then(function (result: any) {
         team = result.data.team;
@@ -327,7 +328,23 @@
       });
   }
 
+  function saveTeamTimezone(tz: string) {
+    xfetch(`${teamPrefix}/checkin-timezone`, { method: 'PUT', body: { timeZone: tz } })
+      .then(() => {
+        team.checkinTimezone = tz;
+        notifications.success($LL.checkinTeamTimezoneSaved());
+      })
+      .catch(function () {
+        notifications.danger($LL.checkinTeamTimezoneSaveError());
+      });
+  }
+
   function getCheckins() {
+    // the date is chosen once the team, and so its time zone, has loaded
+    if (!selectedDate) {
+      return;
+    }
+
     xfetch(`${teamPrefix}/checkins?date=${selectedDate}&tz=${timezone}`)
       .then((res: Response) => res.json())
       .then(function (result: any) {
@@ -342,6 +359,10 @@
   }
 
   function getKudos() {
+    if (!selectedDate) {
+      return;
+    }
+
     xfetch(`${teamPrefix}/checkins/kudos?date=${selectedDate}&tz=${timezone}`)
       .then((res: Response) => res.json())
       .then(function (result: any) {
@@ -681,11 +702,12 @@
       return;
     }
 
-    syncDateBounds(new Date(), timezone, true);
-
-    getTeam();
+    getTeam().then(() => {
+      timezone = team.checkinTimezone || timezone;
+      syncDateBounds(new Date(), timezone, true);
+      refreshDailyData();
+    });
     getUsers();
-    refreshDailyData();
 
     ws = new Sockette(`${getWebsocketAddress()}/api/teams/${teamId}/checkin`, {
       timeout: 2e3,
@@ -790,10 +812,35 @@
           additionalClasses="font-rajdhani uppercase text-2xl"
           onClick={toggleCheckin}
           testid="check-in"
-          disabled={alreadyCheckedIn || teamCheckinLocked}
+          disabled={!selectedDate || alreadyCheckedIn || teamCheckinLocked}
           >{$LL.checkIn()}
         </SolidButton>
       </div>
+      {#if team.checkinTimezone || (isAdmin && selectedDate)}
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600 dark:text-slate-300">
+          {#if team.checkinTimezone}
+            <span data-testid="team-timezone">{$LL.checkinTeamTimezone({ timezone: team.checkinTimezone })}</span>
+          {/if}
+          {#if isAdmin && selectedDate && timezone !== team.checkinTimezone}
+            <button
+              type="button"
+              class="font-semibold text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
+              onclick={() => saveTeamTimezone(timezone)}
+            >
+              {$LL.checkinTeamTimezoneSet()}
+            </button>
+          {/if}
+          {#if isAdmin && team.checkinTimezone}
+            <button
+              type="button"
+              class="font-semibold text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+              onclick={() => saveTeamTimezone('')}
+            >
+              {$LL.checkinTeamTimezoneRemove()}
+            </button>
+          {/if}
+        </div>
+      {/if}
     </div>
   </div>
 

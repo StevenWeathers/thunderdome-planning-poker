@@ -1489,6 +1489,11 @@ const fr: Translation = {
   workItemEditTitle: 'Modifier le titre',
   workItemCreatedAt: 'Créé le {time:string}',
   workItemUpdatedAt: 'Mis à jour le {time:string}',
+  checkinTeamTimezone: "Fuseau horaire par défaut de l'équipe : {timezone:string}",
+  checkinTeamTimezoneSet: "Définir par défaut pour l'équipe",
+  checkinTeamTimezoneRemove: 'Retirer le fuseau par défaut',
+  checkinTeamTimezoneSaved: "Fuseau horaire de l'équipe enregistré",
+  checkinTeamTimezoneSaveError: "Erreur lors de l'enregistrement du fuseau horaire de l'équipe",
 };
 
 export default fr;

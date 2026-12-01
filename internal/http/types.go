@@ -316,6 +316,7 @@ type TeamDataSvc interface {
 	TeamListByUserNonOrg(ctx context.Context, userID string, limit int, offset int) []*thunderdome.UserTeam
 	TeamCreate(ctx context.Context, userID string, teamName string) (*thunderdome.Team, error)
 	TeamUpdate(ctx context.Context, teamID string, teamName string) (*thunderdome.Team, error)
+	TeamUpdateCheckinTimezone(ctx context.Context, teamID string, timezone string) error
 	TeamAddUser(ctx context.Context, teamID string, userID string, role string) (string, error)
 	TeamUserList(ctx context.Context, teamID string, limit int, offset int) ([]*thunderdome.TeamUser, int, error)
 	TeamUpdateUser(ctx context.Context, teamID string, userID string, role string, title *string, notes *string) (string, error)

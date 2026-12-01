@@ -1476,6 +1476,11 @@ const en: BaseTranslation = {
   workItemEditTitle: 'Edit title',
   workItemCreatedAt: 'Created {time:string}',
   workItemUpdatedAt: 'Updated {time:string}',
+  checkinTeamTimezone: 'Team default time zone: {timezone:string}',
+  checkinTeamTimezoneSet: 'Set as team default',
+  checkinTeamTimezoneRemove: 'Remove team default',
+  checkinTeamTimezoneSaved: 'Team time zone saved',
+  checkinTeamTimezoneSaveError: 'Error saving the team time zone',
 };
 
 export default en;

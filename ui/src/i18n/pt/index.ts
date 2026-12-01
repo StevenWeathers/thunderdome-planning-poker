@@ -1484,6 +1484,11 @@ const pt: Translation = {
   workItemEditTitle: 'Editar título',
   workItemCreatedAt: 'Criado em {time:string}',
   workItemUpdatedAt: 'Atualizado em {time:string}',
+  checkinTeamTimezone: 'Fuso horário padrão da equipe: {timezone:string}',
+  checkinTeamTimezoneSet: 'Definir como padrão da equipe',
+  checkinTeamTimezoneRemove: 'Remover padrão da equipe',
+  checkinTeamTimezoneSaved: 'Fuso horário da equipe salvo',
+  checkinTeamTimezoneSaveError: 'Erro ao salvar o fuso horário da equipe',
 };
 
 export default pt;
