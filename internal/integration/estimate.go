@@ -2,6 +2,7 @@ package integration
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"slices"
@@ -82,9 +83,13 @@ func (s *Service) QueueEstimate(ctx context.Context, pokerID string, userID stri
 	if err != nil {
 		return err
 	}
+	payload, err := json.Marshal(thunderdome.EstimatePayload{PokerID: pokerID, Value: points})
+	if err != nil {
+		return fmt.Errorf("marshal estimate payload: %w", err)
+	}
 	job := thunderdome.Job{
 		Kind: thunderdome.JobKindEstimate, StoryID: storyID, UserID: userID, ConnectionID: conn.ID,
-		Payload: thunderdome.EstimatePayload{PokerID: pokerID, Value: points},
+		Payload: payload,
 		State:   thunderdome.JobStatePending, Reason: reason,
 	}
 	if reason != "" {
@@ -205,6 +210,20 @@ func sameSite(a string, b string) bool {
 }
 
 func (s *Service) openWriter(ctx context.Context, conn thunderdome.Connection) (EstimateWriter, error) {
+	client, err := s.openClient(ctx, conn)
+	if err != nil {
+		return nil, err
+	}
+	writer, ok := client.(EstimateWriter)
+	if !ok {
+		return nil, thunderdome.ErrConnectionUnsupported
+	}
+
+	return writer, nil
+}
+
+// openClient opens a connection with its stored token, which is marked as needing to be replaced when it can't be read
+func (s *Service) openClient(ctx context.Context, conn thunderdome.Connection) (Client, error) {
 	provider, err := s.Registry.Provider(conn.Provider)
 	if err != nil {
 		return nil, err
@@ -220,12 +239,8 @@ func (s *Service) openWriter(ctx context.Context, conn thunderdome.Connection) (
 	if err != nil {
 		return nil, fmt.Errorf("open connection: %w", err)
 	}
-	writer, ok := client.(EstimateWriter)
-	if !ok {
-		return nil, thunderdome.ErrConnectionUnsupported
-	}
 
-	return writer, nil
+	return client, nil
 }
 
 // writeError turns an error from calling a tool for a person into one that is safe to show
@@ -308,16 +323,20 @@ func (s *Service) RunNextJob(ctx context.Context) (bool, error) {
 
 	var result outcome
 	switch {
-	case job.Kind != thunderdome.JobKindEstimate:
+	case job.Kind != thunderdome.JobKindEstimate && job.Kind != thunderdome.JobKindStoryImages:
 		result = failed(thunderdome.SendReasonFailed, "")
 	// claimed this often without finishing, something about it stops the app
 	case job.Attempts > jobMaxAttempts:
 		result = failed(thunderdome.SendReasonFailed, "")
 	default:
-		result, err = s.sendEstimate(ctx, job)
+		if job.Kind == thunderdome.JobKindStoryImages {
+			result, err = s.copyStoryImages(ctx, job)
+		} else {
+			result, err = s.sendEstimate(ctx, job)
+		}
 		if err != nil {
-			s.Logger.Ctx(ctx).Warn("send estimate error", zap.Error(err), zap.String("job_id", job.ID),
-				zap.String("connection_id", job.ConnectionID))
+			s.Logger.Ctx(ctx).Warn("job error", zap.Error(err), zap.String("job_id", job.ID),
+				zap.String("kind", job.Kind), zap.String("connection_id", job.ConnectionID))
 			result = retry(job, err)
 		}
 	}
@@ -342,6 +361,10 @@ func retry(job thunderdome.Job, err error) outcome {
 // sendEstimate sends one estimate, checking again that it should be, since time has passed since it was asked for. An
 // error is something that may pass, anything else is how the job ended. Setting an estimate twice does no harm.
 func (s *Service) sendEstimate(ctx context.Context, job thunderdome.Job) (outcome, error) {
+	var payload thunderdome.EstimatePayload
+	if err := json.Unmarshal(job.Payload, &payload); err != nil {
+		return failed(thunderdome.SendReasonFailed, ""), nil
+	}
 	if job.ConnectionID == "" {
 		return skipped(thunderdome.SendReasonNoConnection), nil
 	}
@@ -351,14 +374,14 @@ func (s *Service) sendEstimate(ctx context.Context, job thunderdome.Job) (outcom
 	} else if err != nil {
 		return outcome{}, err
 	}
-	enabled, err := s.Estimates.SendEstimates(ctx, job.Payload.PokerID)
+	enabled, err := s.Estimates.SendEstimates(ctx, payload.PokerID)
 	if err != nil {
 		return outcome{}, err
 	}
 	if !enabled {
 		return skipped(thunderdome.SendReasonDisabled), nil
 	}
-	_, ref, err := s.Estimates.EstimateSource(ctx, job.Payload.PokerID, job.StoryID)
+	_, ref, err := s.Estimates.EstimateSource(ctx, payload.PokerID, job.StoryID)
 	if err != nil {
 		return outcome{}, err
 	}
@@ -383,7 +406,7 @@ func (s *Service) sendEstimate(ctx context.Context, job thunderdome.Job) (outcom
 	if err != nil {
 		return writeOutcome(ctx, s, conn, err)
 	}
-	fieldID, err := s.Estimates.EstimateField(ctx, job.Payload.PokerID, ref)
+	fieldID, err := s.Estimates.EstimateField(ctx, payload.PokerID, ref)
 	if err != nil {
 		return outcome{}, err
 	}
@@ -404,7 +427,7 @@ func (s *Service) sendEstimate(ctx context.Context, job thunderdome.Job) (outcom
 		}
 	}
 
-	if err := writer.SetEstimate(ctx, ref.ExternalID, fieldID, job.Payload.Value); err != nil {
+	if err := writer.SetEstimate(ctx, ref.ExternalID, fieldID, payload.Value); err != nil {
 		return writeOutcome(ctx, s, conn, err)
 	}
 	s.Used(ctx, conn.ID, UsedForEstimate)

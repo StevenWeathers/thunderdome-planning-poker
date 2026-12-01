@@ -116,6 +116,8 @@ type Feature struct {
 	HealthCheck bool `mapstructure:"health_check"`
 	// ProjectImageUploads allows images to be uploaded into work item descriptions
 	ProjectImageUploads bool `mapstructure:"project_image_uploads"`
+	// StoryImageImport allows the images of Jira descriptions to be copied into Poker Planning stories
+	StoryImageImport bool `mapstructure:"story_image_import"`
 }
 
 // Google is the application Google OAuth2 configuration

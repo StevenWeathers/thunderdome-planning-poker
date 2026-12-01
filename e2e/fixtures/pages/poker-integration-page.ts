@@ -5,7 +5,9 @@ export class PokerIntegrationPage {
   readonly page: Page;
   readonly importBtn: Locator;
   readonly connectionSelect: Locator;
-  readonly searchField: Locator;
+  readonly projectSelect: Locator;
+  readonly textField: Locator;
+  readonly jql: Locator;
   readonly searchBtn: Locator;
   readonly importAllBtn: Locator;
   readonly estimatePanel: Locator;
@@ -14,22 +16,33 @@ export class PokerIntegrationPage {
     this.page = page;
     this.importBtn = page.getByRole("button", { name: "Import Stories" });
     this.connectionSelect = page.getByLabel("Select a Jira connection");
-    this.searchField = page.getByLabel("Search", { exact: true });
-    this.searchBtn = page.getByRole("button", { name: "Search", exact: true });
+    this.projectSelect = page.getByLabel("Project", { exact: true });
+    this.textField = page.getByLabel("Words to find, or issue keys and links");
+    this.jql = page.getByTestId("jira-jql");
+    this.searchBtn = page.getByTestId("jira-search-submit");
     this.importAllBtn = page.getByTestId("jira-import-all");
     this.estimatePanel = page.getByTestId("estimate-sync");
   }
 
-  /** opens the import dialog and lists the issues matching a JQL search */
-  async search(connectionId: string, jql = "order by created") {
+  /** opens the import dialog and chooses the connection, which lists its projects */
+  async open(connectionId: string) {
     await this.importBtn.click();
     await this.connectionSelect.selectOption(connectionId);
-    await this.searchField.fill(jql);
+    await this.page.getByRole("option", { name: "Apples (ABC)" }).waitFor({ state: "attached" });
+  }
+
+  /** lists the issues of the project the fake Jira has, which is all of them */
+  async search(connectionId: string, includeImages = false) {
+    await this.open(connectionId);
+    if (includeImages) {
+      await this.page.getByLabel("Include images").check();
+    }
+    await this.projectSelect.selectOption("ABC");
     await this.searchBtn.click();
   }
 
-  async importAll(connectionId: string) {
-    await this.search(connectionId);
+  async importAll(connectionId: string, includeImages = false) {
+    await this.search(connectionId, includeImages);
     await this.importAllBtn.click();
     await this.page.getByText("All stories have been imported!").waitFor();
     await this.page.keyboard.press("Escape");

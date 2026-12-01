@@ -2,6 +2,7 @@ package poker
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -77,6 +78,22 @@ func (d *Service) AddImportedStories(ctx context.Context, pokerID string, userID
 		}
 		if err := RecordStoryImages(ctx, tx, storyID, description); err != nil {
 			return err
+		}
+		if story.Images != nil {
+			payload, err := json.Marshal(thunderdome.StoryImagesPayload{
+				PokerID: pokerID, Expected: description, HTML: story.Images.HTML,
+			})
+			if err != nil {
+				return fmt.Errorf("marshal story images payload: %w", err)
+			}
+			// in the same transaction, so that a story and the copying of its images are one thing
+			if _, err := tx.ExecContext(ctx,
+				`INSERT INTO thunderdome.integration_job (kind, poker_story_id, user_id, connection_id, payload, state)
+				VALUES ($1, $2, $3, $4, $5, 'pending')`,
+				thunderdome.JobKindStoryImages, storyID, story.Images.UserID, story.Images.ConnectionID, string(payload),
+			); err != nil {
+				return fmt.Errorf("queue story images error: %w", err)
+			}
 		}
 	}
 

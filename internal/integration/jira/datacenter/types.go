@@ -2,6 +2,7 @@ package datacenter
 
 import (
 	"net/http"
+	"net/url"
 
 	jira_data_center "github.com/andygrunwald/go-jira/v2/onpremise"
 )
@@ -19,6 +20,10 @@ type Config struct {
 // Client is the Jira client
 type Client struct {
 	instance *jira_data_center.Client
+	// http is the shared client, which doesn't carry the token, so that it is only sent where it is meant to be
+	http      *http.Client
+	site      *url.URL
+	authorize func(*http.Request)
 }
 
 // IssuesSearchResult is the result of a search for issues

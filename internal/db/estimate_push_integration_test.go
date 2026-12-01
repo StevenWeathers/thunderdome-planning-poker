@@ -2,6 +2,7 @@ package db_test
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 	"time"
 
@@ -63,7 +64,7 @@ func TestEstimateJobs(t *testing.T) {
 	job := func(value string) thunderdome.Job {
 		return thunderdome.Job{
 			Kind: thunderdome.JobKindEstimate, StoryID: storyID, UserID: userID, ConnectionID: conn.ID,
-			Payload: thunderdome.EstimatePayload{PokerID: gameID, Value: value}, State: thunderdome.JobStatePending,
+			Payload: json.RawMessage(`{"pokerId":"` + gameID + `","value":"` + value + `"}`), State: thunderdome.JobStatePending,
 		}
 	}
 	require.NoError(t, store.Enqueue(ctx, job("3")))
@@ -72,7 +73,7 @@ func TestEstimateJobs(t *testing.T) {
 	claimed, ok, err := store.Claim(ctx, time.Minute)
 	require.NoError(t, err)
 	require.True(t, ok)
-	assert.Equal(t, "5", claimed.Payload.Value, "only the latest is sent")
+	assert.JSONEq(t, `{"pokerId":"`+gameID+`","value":"5"}`, string(claimed.Payload), "only the latest is sent")
 	assert.Equal(t, 1, claimed.Attempts)
 	_, ok, err = store.Claim(ctx, time.Minute)
 	require.NoError(t, err)
@@ -87,7 +88,7 @@ func TestEstimateJobs(t *testing.T) {
 	claimed, ok, err = store.Claim(ctx, time.Minute)
 	require.NoError(t, err)
 	require.True(t, ok)
-	assert.Equal(t, "8", claimed.Payload.Value)
+	assert.JSONEq(t, `{"pokerId":"`+gameID+`","value":"8"}`, string(claimed.Payload))
 
 	// an abandoned run is picked up once its lease ends
 	_, err = d.DB.Exec(`UPDATE thunderdome.integration_job SET lease_until = NOW() - interval '1 second'`)

@@ -1,6 +1,7 @@
 package thunderdome
 
 import (
+	"encoding/json"
 	"errors"
 	"time"
 )
@@ -105,11 +106,12 @@ type Job struct {
 	// UserID is who asked, and whose connection is used
 	UserID       string
 	ConnectionID string
-	Payload      EstimatePayload
-	State        string
-	Reason       string
-	Detail       string
-	Attempts     int
+	// Payload is what the kind of job works from, as JSON
+	Payload  json.RawMessage
+	State    string
+	Reason   string
+	Detail   string
+	Attempts int
 	// Generation changes each time the job is asked for again, so an older run can't mark a newer request done
 	Generation int64
 }

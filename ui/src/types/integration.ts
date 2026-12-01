@@ -8,6 +8,8 @@ export interface IntegrationProvider {
 export interface ExternalIssue {
   key: string;
   title: string;
+  type?: string;
+  priority?: string;
 }
 
 export interface IssueContainer {

@@ -1,6 +1,9 @@
 package datacenter
 
 import (
+	"net/http"
+	"net/url"
+
 	jira "github.com/andygrunwald/go-jira/v2/onpremise"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/httpx"
@@ -19,7 +22,17 @@ func New(config Config) (*Client, error) {
 	if err != nil {
 		return nil, err
 	}
+	site, err := url.Parse(config.InstanceHost)
+	if err != nil {
+		return nil, err
+	}
+
 	return &Client{
 		instance: instance,
+		http:     httpClient,
+		site:     site,
+		authorize: func(req *http.Request) {
+			req.Header.Set("Authorization", "Bearer "+config.AccessToken)
+		},
 	}, nil
 }

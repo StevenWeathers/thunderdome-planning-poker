@@ -103,6 +103,9 @@ type ExternalIssue struct {
 	// DescriptionHTML is only filled when issues are fetched to be used. It comes from the tool, so it must be
 	// sanitized before it is stored or shown.
 	DescriptionHTML string `json:"-"`
+	// ImageHTML is DescriptionHTML with the images that can be copied left in place, empty when there are none.
+	// It is only filled when asked for, and is as untrusted as DescriptionHTML.
+	ImageHTML string `json:"-"`
 }
 
 // IssuePage is one page of a search, with an empty NextCursor on the last
@@ -129,6 +132,8 @@ type ImportedStory struct {
 	Description string
 	Priority    int32
 	Source      ExternalRef
+	// Images asks for the description's images to be copied, nil to leave them as links
+	Images *StoryImageCopy
 }
 
 // ExternalAccount is who a connection signs in as at the other tool

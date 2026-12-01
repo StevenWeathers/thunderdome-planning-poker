@@ -11,7 +11,19 @@ export type FakeIssue = {
   descriptionHtml?: string;
 };
 
-export type FakeRequest = { method: string; path: string; query: URLSearchParams; body: string };
+export type FakeRequest = {
+  method: string;
+  path: string;
+  query: URLSearchParams;
+  body: string;
+  authorization: string;
+};
+
+/** a picture of one pixel */
+export const tinyPng = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "base64",
+);
 
 const defaultIssues = (): FakeIssue[] => [
   {
@@ -25,7 +37,16 @@ const defaultIssues = (): FakeIssue[] => [
       '<p><img src="/secure/attachment/1/shot.png" alt="shot.png"/><script>window.pwned=1</script></p>',
   },
   { id: "10002", key: "ABC-2", summary: "Speed up search", type: "Story", priority: "Medium" },
-  { id: "10003", key: "ABC-3", summary: "Add dark mode", type: "Task" },
+  {
+    id: "10003",
+    key: "ABC-3",
+    summary: "Add dark mode",
+    type: "Task",
+    descriptionHtml:
+      '<p>Mock-up:</p><a href="/rest/api/2/attachment/content/2"><img src="/rest/api/2/attachment/thumbnail/2" alt="mock-up"/></a>' +
+      '<img src="https://example.org/remote.png" alt="remote"/>' +
+      '<img src="/secure/attachment/9/notes.txt" alt="notes"/>',
+  },
 ];
 
 /**
@@ -84,6 +105,7 @@ export class FakeJira {
       path: url.pathname,
       query: url.searchParams,
       body,
+      authorization: req.headers.authorization ?? "",
     };
     this.requests.push(request);
 
@@ -95,6 +117,28 @@ export class FakeJira {
     };
     if (req.headers.authorization !== `Bearer ${this.token}`) {
       return reply(401, {});
+    }
+
+    // files, which are sent as they are rather than as JSON
+    const file = (type: string, data: Buffer | string) => {
+      res.writeHead(200, { "Content-Type": type });
+      res.end(data);
+    };
+    if (request.method === "GET") {
+      if (/^\/secure\/(attachment\/1\/shot|media\/2)\.png$/.test(url.pathname)) {
+        return file("image/png", tinyPng);
+      }
+      if (url.pathname === "/rest/api/2/attachment/thumbnail/2") {
+        return file("image/png", tinyPng);
+      }
+      if (url.pathname === "/rest/api/2/attachment/content/2") {
+        // Jira Cloud sends attachments on to a file host
+        res.writeHead(303, { Location: "/secure/media/2.png" });
+        return res.end();
+      }
+      if (url.pathname === "/secure/attachment/9/notes.txt") {
+        return file("text/plain", "not a picture");
+      }
     }
 
     const path = url.pathname.replace(/^\/rest\/api\/2/, "");
@@ -111,6 +155,7 @@ export class FakeJira {
       return reply(200, {
         issueTypes: [
           { id: "3", name: "Task", subtask: false },
+          { id: "1", name: "Bug", subtask: false },
           { id: "5", name: "Sub-task", subtask: true },
         ],
       });
@@ -133,7 +178,9 @@ export class FakeJira {
   }
 
   private search(params: URLSearchParams) {
-    const asked = [...(params.get("jql") ?? "").matchAll(/"([A-Z]+-\d+)"/g)].map((m) => m[1]);
+    const asked = [...(params.get("jql") ?? "").matchAll(/\b([A-Z][A-Z0-9]*-\d+)\b/g)].map(
+      (m) => m[1],
+    );
     const found = asked.length ? this.issues.filter((i) => asked.includes(i.key)) : this.issues;
     const withDescription = (params.get("expand") ?? "").includes("renderedFields");
 

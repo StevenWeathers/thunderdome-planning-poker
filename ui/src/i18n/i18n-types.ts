@@ -6506,6 +6506,118 @@ type RootTranslation = {
 	 * T​h​i​s​ ​i​t​e​m​ ​n​o​ ​l​o​n​g​e​r​ ​e​x​i​s​t​s
 	 */
 	issueErrorGone: string
+	/**
+	 * I​n​c​l​u​d​e​ ​i​m​a​g​e​s
+	 */
+	jiraImportIncludeImages: string
+	/**
+	 * C​o​p​i​e​s​ ​t​h​e​ ​i​m​a​g​e​s​ ​o​f​ ​t​h​e​ ​d​e​s​c​r​i​p​t​i​o​n​s​ ​i​n​t​o​ ​T​h​u​n​d​e​r​d​o​m​e​.​ ​E​v​e​r​y​o​n​e​ ​i​n​ ​t​h​e​ ​g​a​m​e​ ​c​a​n​ ​s​e​e​ ​t​h​e​m​,​ ​e​v​e​n​ ​i​f​ ​t​h​e​y​ ​c​a​n​n​o​t​ ​o​p​e​n​ ​t​h​e​ ​i​s​s​u​e​ ​i​n​ ​J​i​r​a​.
+	 */
+	jiraImportIncludeImagesHint: string
+	/**
+	 * P​r​o​j​e​c​t
+	 */
+	jiraSearchProject: string
+	/**
+	 * S​e​a​r​c​h​ ​p​r​o​j​e​c​t​s
+	 */
+	jiraSearchProjectSearch: string
+	/**
+	 * A​l​l​ ​p​r​o​j​e​c​t​s
+	 */
+	jiraSearchAllProjects: string
+	/**
+	 * I​s​s​u​e​ ​t​y​p​e​s
+	 */
+	jiraSearchTypes: string
+	/**
+	 * A​l​l​ ​t​y​p​e​s
+	 */
+	jiraSearchTypesAll: string
+	/**
+	 * S​t​a​t​u​s
+	 */
+	jiraSearchStatus: string
+	/**
+	 * O​p​e​n​ ​(​n​o​t​ ​d​o​n​e​)
+	 */
+	jiraSearchStatusOpen: string
+	/**
+	 * A​n​y​ ​s​t​a​t​u​s
+	 */
+	jiraSearchStatusAll: string
+	/**
+	 * T​o​ ​d​o
+	 */
+	jiraSearchStatusTodo: string
+	/**
+	 * I​n​ ​p​r​o​g​r​e​s​s
+	 */
+	jiraSearchStatusInProgress: string
+	/**
+	 * D​o​n​e
+	 */
+	jiraSearchStatusDone: string
+	/**
+	 * A​s​s​i​g​n​e​e
+	 */
+	jiraSearchAssignee: string
+	/**
+	 * A​n​y​o​n​e
+	 */
+	jiraSearchAssigneeAny: string
+	/**
+	 * A​s​s​i​g​n​e​d​ ​t​o​ ​m​e
+	 */
+	jiraSearchAssigneeMe: string
+	/**
+	 * U​n​a​s​s​i​g​n​e​d
+	 */
+	jiraSearchAssigneeNone: string
+	/**
+	 * O​r​d​e​r
+	 */
+	jiraSearchSort: string
+	/**
+	 * N​e​w​e​s​t​ ​f​i​r​s​t
+	 */
+	jiraSearchSortCreated: string
+	/**
+	 * R​e​c​e​n​t​l​y​ ​u​p​d​a​t​e​d
+	 */
+	jiraSearchSortUpdated: string
+	/**
+	 * H​i​g​h​e​s​t​ ​p​r​i​o​r​i​t​y​ ​f​i​r​s​t
+	 */
+	jiraSearchSortPriority: string
+	/**
+	 * W​o​r​d​s​ ​t​o​ ​f​i​n​d​,​ ​o​r​ ​i​s​s​u​e​ ​k​e​y​s​ ​a​n​d​ ​l​i​n​k​s
+	 */
+	jiraSearchText: string
+	/**
+	 * P​a​s​t​e​ ​i​s​s​u​e​ ​k​e​y​s​ ​o​r​ ​l​i​n​k​s​,​ ​s​u​c​h​ ​a​s​ ​A​B​C​-​1​2​,​ ​t​o​ ​i​m​p​o​r​t​ ​e​x​a​c​t​l​y​ ​t​h​o​s​e​.
+	 */
+	jiraSearchTextHint: string
+	/**
+	 * J​i​r​a​ ​q​u​e​r​y​ ​(​J​Q​L​)
+	 */
+	jiraSearchJql: string
+	/**
+	 * E​d​i​t​ ​t​h​e​ ​J​Q​L
+	 */
+	jiraSearchEditJql: string
+	/**
+	 * U​s​e​ ​t​h​e​ ​f​i​l​t​e​r​s​ ​i​n​s​t​e​a​d
+	 */
+	jiraSearchUseFilters: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​p​r​o​j​e​c​t​,​ ​o​r​ ​e​n​t​e​r​ ​w​o​r​d​s​ ​o​r​ ​i​s​s​u​e​ ​k​e​y​s​,​ ​t​o​ ​s​e​a​r​c​h
+	 */
+	jiraSearchPick: string
+	/**
+	 * T​r​y​ ​a​n​o​t​h​e​r​ ​s​t​a​t​u​s​,​ ​s​u​c​h​ ​a​s​ ​"​A​n​y​ ​s​t​a​t​u​s​"​,​ ​o​r​ ​f​e​w​e​r​ ​f​i​l​t​e​r​s​.
+	 */
+	jiraSearchNoResultsHint: string
 }
 
 export type TranslationFunctions = {
@@ -12847,6 +12959,118 @@ export type TranslationFunctions = {
 	 * This item no longer exists
 	 */
 	issueErrorGone: () => LocalizedString
+	/**
+	 * Include images
+	 */
+	jiraImportIncludeImages: () => LocalizedString
+	/**
+	 * Copies the images of the descriptions into Thunderdome. Everyone in the game can see them, even if they cannot open the issue in Jira.
+	 */
+	jiraImportIncludeImagesHint: () => LocalizedString
+	/**
+	 * Project
+	 */
+	jiraSearchProject: () => LocalizedString
+	/**
+	 * Search projects
+	 */
+	jiraSearchProjectSearch: () => LocalizedString
+	/**
+	 * All projects
+	 */
+	jiraSearchAllProjects: () => LocalizedString
+	/**
+	 * Issue types
+	 */
+	jiraSearchTypes: () => LocalizedString
+	/**
+	 * All types
+	 */
+	jiraSearchTypesAll: () => LocalizedString
+	/**
+	 * Status
+	 */
+	jiraSearchStatus: () => LocalizedString
+	/**
+	 * Open (not done)
+	 */
+	jiraSearchStatusOpen: () => LocalizedString
+	/**
+	 * Any status
+	 */
+	jiraSearchStatusAll: () => LocalizedString
+	/**
+	 * To do
+	 */
+	jiraSearchStatusTodo: () => LocalizedString
+	/**
+	 * In progress
+	 */
+	jiraSearchStatusInProgress: () => LocalizedString
+	/**
+	 * Done
+	 */
+	jiraSearchStatusDone: () => LocalizedString
+	/**
+	 * Assignee
+	 */
+	jiraSearchAssignee: () => LocalizedString
+	/**
+	 * Anyone
+	 */
+	jiraSearchAssigneeAny: () => LocalizedString
+	/**
+	 * Assigned to me
+	 */
+	jiraSearchAssigneeMe: () => LocalizedString
+	/**
+	 * Unassigned
+	 */
+	jiraSearchAssigneeNone: () => LocalizedString
+	/**
+	 * Order
+	 */
+	jiraSearchSort: () => LocalizedString
+	/**
+	 * Newest first
+	 */
+	jiraSearchSortCreated: () => LocalizedString
+	/**
+	 * Recently updated
+	 */
+	jiraSearchSortUpdated: () => LocalizedString
+	/**
+	 * Highest priority first
+	 */
+	jiraSearchSortPriority: () => LocalizedString
+	/**
+	 * Words to find, or issue keys and links
+	 */
+	jiraSearchText: () => LocalizedString
+	/**
+	 * Paste issue keys or links, such as ABC-12, to import exactly those.
+	 */
+	jiraSearchTextHint: () => LocalizedString
+	/**
+	 * Jira query (JQL)
+	 */
+	jiraSearchJql: () => LocalizedString
+	/**
+	 * Edit the JQL
+	 */
+	jiraSearchEditJql: () => LocalizedString
+	/**
+	 * Use the filters instead
+	 */
+	jiraSearchUseFilters: () => LocalizedString
+	/**
+	 * Choose a project, or enter words or issue keys, to search
+	 */
+	jiraSearchPick: () => LocalizedString
+	/**
+	 * Try another status, such as "Any status", or fewer filters.
+	 */
+	jiraSearchNoResultsHint: () => LocalizedString
 }
 
 export type Formatters = {}

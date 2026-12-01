@@ -999,6 +999,10 @@ definitions:
     properties:
       connectionId:
         type: string
+      includeImages:
+        description: IncludeImages copies the images of the descriptions into the
+          game, which everyone in it can then see
+        type: boolean
       issueKeys:
         items:
           type: string
@@ -6903,6 +6907,47 @@ paths:
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
       summary: Send Poker Estimate
+      tags:
+      - poker
+  /battles/{battleId}/images/{imageId}:
+    get:
+      description: get an image copied into one of the game's stories, for those who
+        can open the game
+      parameters:
+      - description: the poker game ID
+        in: path
+        name: battleId
+        required: true
+        type: string
+      - description: the image ID
+        in: path
+        name: imageId
+        required: true
+        type: string
+      produces:
+      - image/png
+      - image/jpeg
+      - image/gif
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Poker Story Image
       tags:
       - poker
   /battles/{battleId}/imports:
@@ -21072,6 +21117,96 @@ paths:
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
       summary: Get Connection Issue Types
+      tags:
+      - integration
+  /users/{userId}/connections/{connectionId}/projects:
+    get:
+      description: |-
+        the projects of another tool the person can see, matching a query, with their own connection. API
+        keys can't be used.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the connection ID
+        in: path
+        name: connectionId
+        required: true
+        type: string
+      - description: part of a key or name
+        in: query
+        name: query
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Container'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Connection Projects
+      tags:
+      - integration
+  /users/{userId}/connections/{connectionId}/projects/{projectKey}/issue-types:
+    get:
+      description: every kind of issue a project has, with the user's own connection.
+        API keys can't be used.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the connection ID
+        in: path
+        name: connectionId
+        required: true
+        type: string
+      - description: the project key
+        in: path
+        name: projectKey
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.IssueType'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Connection Project Issue Types
       tags:
       - integration
   /users/{userId}/connections/{connectionId}/search:

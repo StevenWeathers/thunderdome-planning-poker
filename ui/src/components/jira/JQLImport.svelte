@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { SearchIcon } from '@lucide/svelte';
 
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
+  import JiraSearchForm from './JiraSearchForm.svelte';
   import FeatureSubscribeBanner from '../global/FeatureSubscribeBanner.svelte';
   import { connectionErrorMessage } from '../integration/connectionErrors';
   import { AppConfig, appRoutes } from '../../config';
@@ -16,7 +16,7 @@
 
   interface Props {
     /** takes the chosen issues, resolving once they have been accepted */
-    handleImport: (connectionId: string, issues: ExternalIssue[]) => Promise<void>;
+    handleImport: (connectionId: string, issues: ExternalIssue[], includeImages: boolean) => Promise<void>;
     onConnectionSelected?: () => void;
     notifications: NotificationService;
     xfetch: ApiClient;
@@ -27,15 +27,16 @@
   let connections = $state<Connection[]>([]);
   let loaded = $state(false);
   let selected = $state('');
-  let searchJQL = $state('');
   let jqlError = $state('');
   let issues = $state<ExternalIssue[]>([]);
   let importedKeys = $state<string[]>([]);
   let importing = $state(false);
+  // off for every import, as everyone in the game then sees the images
+  let includeImages = $state(false);
   let searchCompleted = $state(false);
   let loadingMore = $state(false);
   let nextCursor = $state('');
-  // later pages must use the query that was searched, not what has since been typed
+  // later pages must use the query that was searched, not what has since been chosen
   let searchedJQL = '';
   // an answer for an earlier search or connection must not be shown
   let request = 0;
@@ -66,10 +67,9 @@
     nextCursor = '';
   }
 
-  function handleSearch(event: Event) {
-    event.preventDefault();
+  function search(jql: string) {
     resetResults();
-    searchedJQL = searchJQL;
+    searchedJQL = jql;
     getIssues('');
   }
 
@@ -110,7 +110,7 @@
   function importChosen(chosen: ExternalIssue[]) {
     importing = true;
     jqlError = '';
-    handleImport(selected, chosen)
+    handleImport(selected, chosen, includeImages)
       .then(() => {
         importedKeys = [...importedKeys, ...chosen.map(issue => issue.key)];
       })
@@ -159,27 +159,23 @@
   </div>
 
   {#if selected !== ''}
-    <form onsubmit={handleSearch} class="search-form">
-      <label for="jql-search" class="search-label">{$LL.jiraImportSearch()}</label>
-      <div class="search-container">
-        <div class="search-icon-wrapper">
-          <SearchIcon class="w-4 h-4 text-gray-500 dark:text-gray-400" />
-        </div>
-        <input
-          type="search"
-          id="jql-search"
-          class="search-input"
-          placeholder={$LL.jiraImportPlaceholder()}
-          bind:value={searchJQL}
-          required
-        />
-        <button type="submit" class="search-button">{$LL.jiraImportSearch()}</button>
-      </div>
-    </form>
+    {#if AppConfig.FeatureStoryImageImport}
+      <label class="flex items-start gap-2 mb-4 cursor-pointer text-gray-700 dark:text-gray-300">
+        <input type="checkbox" class="mt-1 w-5 h-5 rounded border-indigo-400" bind:checked={includeImages} />
+        <span>
+          <span class="font-medium">{$LL.jiraImportIncludeImages()}</span>
+          <span class="block text-sm text-gray-600 dark:text-gray-400">{$LL.jiraImportIncludeImagesHint()}</span>
+        </span>
+      </label>
+    {/if}
+    <JiraSearchForm connectionId={selected} onsearch={search} {xfetch} {notifications} />
 
     <div class="stories-wrapper">
       {#if searchCompleted && issues.length === 0 && jqlError === ''}
-        <p class="no-stories-message">{$LL.jiraImportNoResults()}</p>
+        <p class="no-stories-message">
+          {$LL.jiraImportNoResults()}
+          <span class="block not-italic text-sm">{$LL.jiraSearchNoResultsHint()}</span>
+        </p>
       {/if}
       {#if issues.length > 0 && remaining.length === 0 && nextCursor === ''}
         <p class="all-imported-message">{$LL.jiraImportAllImported()}</p>
@@ -194,7 +190,14 @@
       {/if}
       {#each remaining as issue (issue.key)}
         <div class="story-item" data-testid="jira-issue">
-          <div>[{issue.key}] {issue.title}</div>
+          <div>
+            <div>[{issue.key}] {issue.title}</div>
+            {#if issue.type || issue.priority}
+              <div class="text-sm text-gray-600 dark:text-gray-400">
+                {[issue.type, issue.priority].filter(Boolean).join(' · ')}
+              </div>
+            {/if}
+          </div>
           <div>
             <SolidButton onClick={() => importChosen([issue])} disabled={importing} testid="jira-import">
               {$LL.jiraImportOne()}
@@ -232,70 +235,6 @@
 
   .select-wrapper {
     @apply mb-4;
-  }
-
-  .search-form {
-    @apply mb-4;
-  }
-
-  .search-label {
-    @apply mb-2 text-sm font-medium text-gray-900 sr-only;
-  }
-
-  :root.dark .search-label {
-    @apply text-white;
-  }
-
-  .search-container {
-    @apply relative;
-  }
-
-  .search-icon-wrapper {
-    @apply absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none;
-  }
-
-  :root.dark .search-icon-wrapper {
-    @apply text-gray-400;
-  }
-
-  .search-input {
-    @apply block w-full p-4 ps-10 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50;
-  }
-
-  :root.dark .search-input {
-    @apply bg-gray-700 border-gray-600 placeholder-gray-400 text-white;
-  }
-
-  .search-input:focus {
-    @apply ring-blue-500 border-blue-500;
-  }
-
-  :root.dark .search-input:focus {
-    @apply ring-blue-500 border-blue-500;
-  }
-
-  .search-button {
-    @apply text-white absolute end-2.5 bottom-2.5 bg-blue-700 font-medium rounded-lg text-sm px-4 py-2;
-  }
-
-  :root.dark .search-button {
-    @apply bg-blue-600;
-  }
-
-  .search-button:hover {
-    @apply bg-blue-800;
-  }
-
-  :root.dark .search-button:hover {
-    @apply bg-blue-700;
-  }
-
-  .search-button:focus {
-    @apply ring-4 outline-none ring-blue-300;
-  }
-
-  :root.dark .search-button:focus {
-    @apply ring-blue-800;
   }
 
   .search-result-header {

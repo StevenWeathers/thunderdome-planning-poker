@@ -30,6 +30,39 @@ func (s *Service) Search(ctx context.Context, actor Actor, connectionID string, 
 	return page, nil
 }
 
+// Projects lists the projects the actor can pick issues from with one of their connections
+func (s *Service) Projects(ctx context.Context, actor Actor, connectionID string, query string,
+) ([]thunderdome.Container, error) {
+	projects := []thunderdome.Container{}
+	_, err := s.read(ctx, actor, connectionID, UsedForSearch, func(reader Reader) error {
+		found, err := reader.Projects(ctx, query)
+		if found != nil {
+			projects = found
+		}
+		return err
+	})
+
+	return projects, err
+}
+
+// ProjectIssueTypes lists the kinds of issue a project has
+func (s *Service) ProjectIssueTypes(ctx context.Context, actor Actor, connectionID string, projectKey string,
+) ([]thunderdome.IssueType, error) {
+	types := []thunderdome.IssueType{}
+	if !containerKeyPattern.MatchString(projectKey) {
+		return types, thunderdome.ErrIssueInvalid
+	}
+	_, err := s.read(ctx, actor, connectionID, UsedForSearch, func(reader Reader) error {
+		found, err := reader.ProjectIssueTypes(ctx, projectKey)
+		if found != nil {
+			types = found
+		}
+		return err
+	})
+
+	return types, err
+}
+
 // Issues fetches issues with their descriptions, returning also the connection they were fetched with
 func (s *Service) Issues(ctx context.Context, actor Actor, connectionID string, keys []string,
 ) (thunderdome.Connection, []thunderdome.ExternalIssue, error) {

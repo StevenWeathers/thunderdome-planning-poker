@@ -3,7 +3,6 @@ package integration
 import (
 	"context"
 	"database/sql"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -132,11 +131,7 @@ func (s *Service) UserIsAdmin(ctx context.Context, userID string) (bool, error) 
 // Enqueue records the latest thing to send for a story, replacing any earlier one. A job being run keeps its lease,
 // so that two aren't sent at once and the older can't arrive last.
 func (s *Service) Enqueue(ctx context.Context, job thunderdome.Job) error {
-	payload, err := json.Marshal(job.Payload)
-	if err != nil {
-		return fmt.Errorf("marshal job payload: %w", err)
-	}
-	_, err = s.DB.ExecContext(ctx,
+	_, err := s.DB.ExecContext(ctx,
 		`INSERT INTO thunderdome.integration_job AS j
 				(kind, poker_story_id, user_id, connection_id, payload, state, reason)
 			VALUES ($1, $2, $3, NULLIF($4, '')::uuid, $5, $6, $7)
@@ -145,7 +140,7 @@ func (s *Service) Enqueue(ctx context.Context, job thunderdome.Job) error {
 				state = CASE WHEN j.state = 'running' AND j.lease_until > NOW() THEN 'running' ELSE EXCLUDED.state END,
 				reason = EXCLUDED.reason, detail = '', attempts = 0, generation = j.generation + 1,
 				run_after = NOW(), updated_at = NOW()`,
-		job.Kind, job.StoryID, job.UserID, job.ConnectionID, string(payload), job.State, job.Reason)
+		job.Kind, job.StoryID, job.UserID, job.ConnectionID, string(job.Payload), job.State, job.Reason)
 	if err != nil {
 		return fmt.Errorf("enqueue job: %w", err)
 	}
@@ -157,7 +152,6 @@ func (s *Service) Enqueue(ctx context.Context, job thunderdome.Job) error {
 // the database never claim the same one.
 func (s *Service) Claim(ctx context.Context, lease time.Duration) (thunderdome.Job, bool, error) {
 	var job thunderdome.Job
-	var payload []byte
 	err := s.DB.QueryRowContext(ctx,
 		`UPDATE thunderdome.integration_job SET state = 'running', attempts = attempts + 1,
 				lease_until = NOW() + make_interval(secs => $1), updated_at = NOW()
@@ -171,15 +165,12 @@ func (s *Service) Claim(ctx context.Context, lease time.Duration) (thunderdome.J
 			RETURNING id, kind, COALESCE(poker_story_id::text, ''), user_id, COALESCE(connection_id::text, ''),
 				payload, state, attempts, generation`,
 		lease.Seconds(),
-	).Scan(&job.ID, &job.Kind, &job.StoryID, &job.UserID, &job.ConnectionID, &payload, &job.State, &job.Attempts,
+	).Scan(&job.ID, &job.Kind, &job.StoryID, &job.UserID, &job.ConnectionID, &job.Payload, &job.State, &job.Attempts,
 		&job.Generation)
 	if errors.Is(err, sql.ErrNoRows) {
 		return job, false, nil
 	} else if err != nil {
 		return job, false, fmt.Errorf("claim job: %w", err)
-	}
-	if err := json.Unmarshal(payload, &job.Payload); err != nil {
-		return job, false, fmt.Errorf("unmarshal job payload: %w", err)
 	}
 
 	return job, true, nil

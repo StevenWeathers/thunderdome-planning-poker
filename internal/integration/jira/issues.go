@@ -11,6 +11,7 @@ import (
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/jira/download"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -77,7 +78,9 @@ func (c *client) Get(ctx context.Context, keys []string) ([]thunderdome.External
 
 	for i := range issues {
 		issues[i].URL = c.browseURL(issues[i].Key)
-		issues[i].DescriptionHTML = portableHTML(issues[i].DescriptionHTML, c.conn.BaseURL)
+		rendered := issues[i].DescriptionHTML
+		issues[i].DescriptionHTML = portableHTML(rendered, c.conn.BaseURL)
+		issues[i].ImageHTML = imageHTML(rendered, c.conn.BaseURL)
 	}
 
 	return issues, nil
@@ -87,64 +90,122 @@ func (c *client) browseURL(key string) string {
 	return strings.TrimRight(c.conn.BaseURL, "/") + "/browse/" + url.PathEscape(key)
 }
 
+// Fetch gets a file from Jira's own site with the person's credentials, such as an image a description shows
+func (c *client) Fetch(ctx context.Context, fileURL string, maxBytes int64) ([]byte, error) {
+	jira, err := c.open(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return jira.Fetch(ctx, fileURL, maxBytes)
+}
+
+// IsTemporary reports whether asking for a file again later may work
+func (c *client) IsTemporary(err error) bool {
+	return download.IsTemporary(err)
+}
+
 // portableHTML makes Jira's rendered HTML work away from Jira. Links become absolute, and images, which need the
 // person's token to load, become links to them.
 func portableHTML(rendered string, baseURL string) string {
-	if rendered == "" {
+	html, _ := rewriteHTML(rendered, baseURL, false)
+
+	return html
+}
+
+// imageHTML is portableHTML with the images that are Jira's own left in place, empty when there are none. Each has
+// its address as src, and as data-full where it is shown as a link to a larger one.
+func imageHTML(rendered string, baseURL string) string {
+	html, kept := rewriteHTML(rendered, baseURL, true)
+	if kept == 0 {
 		return ""
+	}
+
+	return html
+}
+
+func rewriteHTML(rendered string, baseURL string, keepImages bool) (string, int) {
+	if rendered == "" {
+		return "", 0
 	}
 	base, err := url.Parse(baseURL)
 	if err != nil {
-		return ""
+		return "", 0
 	}
 	body := &html.Node{Type: html.ElementNode, Data: "body", DataAtom: atom.Body}
 	nodes, err := html.ParseFragment(strings.NewReader(rendered), body)
 	if err != nil {
-		return ""
+		return "", 0
 	}
 	for _, node := range nodes {
 		body.AppendChild(node)
 	}
-	rewrite(body, base, false)
+	w := rewriter{base: base, keepImages: keepImages}
+	w.rewrite(body, "", false)
 
 	var out strings.Builder
 	for node := body.FirstChild; node != nil; node = node.NextSibling {
 		if err := html.Render(&out, node); err != nil {
-			return ""
+			return "", 0
 		}
 	}
 
-	return out.String()
+	return out.String(), w.kept
 }
 
-func rewrite(node *html.Node, base *url.URL, inLink bool) {
+type rewriter struct {
+	base       *url.URL
+	keepImages bool
+	// kept counts the images left in place
+	kept int
+}
+
+// rewrite goes through a node's children. linkHref is the address of the link they are in, if any.
+func (w *rewriter) rewrite(node *html.Node, linkHref string, inLink bool) {
 	for child := node.FirstChild; child != nil; {
 		next := child.NextSibling
 		switch {
 		case child.Type == html.ElementNode && child.DataAtom == atom.Img:
-			replaceImage(node, child, base, inLink)
+			w.replaceImage(node, child, linkHref, inLink)
 		case child.Type == html.ElementNode && child.DataAtom == atom.A:
+			href := ""
 			for i, a := range child.Attr {
 				if a.Key == "href" {
-					child.Attr[i].Val = absolute(base, a.Val)
+					href = absolute(w.base, a.Val)
+					child.Attr[i].Val = href
 				}
 			}
-			rewrite(child, base, true)
+			w.rewrite(child, href, true)
 		default:
-			rewrite(child, base, inLink)
+			w.rewrite(child, linkHref, inLink)
 		}
 		child = next
 	}
 }
 
-func replaceImage(parent *html.Node, img *html.Node, base *url.URL, inLink bool) {
-	defer parent.RemoveChild(img)
-
+func (w *rewriter) replaceImage(parent *html.Node, img *html.Node, linkHref string, inLink bool) {
+	base := w.base
 	// emoticons are decoration, not worth a link
 	if strings.Contains(attribute(img, "class"), "emoticon") {
+		parent.RemoveChild(img)
 		return
 	}
 	source := absolute(base, attribute(img, "src"))
+	// only Jira's own images can be copied, as it is Jira that the person's token is for
+	if own := w.keepImages && source != "" && sameSite(base, source); own {
+		kept := &html.Node{Type: html.ElementNode, Data: "img", DataAtom: atom.Img, Attr: []html.Attribute{
+			{Key: "src", Val: source}, {Key: "alt", Val: attribute(img, "alt")},
+		}}
+		if linkHref != "" && sameSite(base, linkHref) {
+			kept.Attr = append(kept.Attr, html.Attribute{Key: "data-full", Val: linkHref})
+		}
+		parent.InsertBefore(kept, img)
+		parent.RemoveChild(img)
+		w.kept++
+		return
+	}
+
+	defer parent.RemoveChild(img)
 	label := attribute(img, "alt")
 	if label == "" {
 		label = attribute(img, "title")
@@ -173,6 +234,13 @@ func attribute(node *html.Node, key string) string {
 	}
 
 	return ""
+}
+
+// sameSite reports whether an address is on the site
+func sameSite(base *url.URL, address string) bool {
+	u, err := url.Parse(address)
+
+	return err == nil && strings.EqualFold(u.Scheme, base.Scheme) && strings.EqualFold(u.Host, base.Host)
 }
 
 // absolute resolves an address against the site's, empty when it isn't a web or mail address

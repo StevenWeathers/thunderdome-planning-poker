@@ -32,11 +32,16 @@ type IntegrationSvc interface {
 	QueueEstimate(ctx context.Context, pokerID string, userID string, storyID string) error
 	EstimateFields(ctx context.Context, actor integration.Actor, pokerID string, storyID string) ([]thunderdome.EstimateField, string, error)
 	SetEstimateField(ctx context.Context, actor integration.Actor, pokerID string, storyID string, fieldID string) error
+	Projects(ctx context.Context, actor integration.Actor, connectionID string, query string) ([]thunderdome.Container, error)
+	ProjectIssueTypes(ctx context.Context, actor integration.Actor, connectionID string, projectKey string) ([]thunderdome.IssueType, error)
 	Containers(ctx context.Context, actor integration.Actor, connectionID string, query string) ([]thunderdome.Container, error)
 	IssueTypes(ctx context.Context, actor integration.Actor, connectionID string, containerKey string) ([]thunderdome.IssueType, error)
 	CreateIssue(ctx context.Context, actor integration.Actor, target thunderdome.IssueTarget, request integration.CreateIssueRequest) (thunderdome.IssueLink, error)
 	SessionLinks(ctx context.Context, kind string, sessionID string) ([]*thunderdome.IssueLink, error)
 	DismissLink(ctx context.Context, kind string, sessionID string, linkID string) error
+	// WakeJobs has queued jobs run now, and SetStoriesNotifier gives what is told when a job changes a game's stories
+	WakeJobs()
+	SetStoriesNotifier(notify func(pokerID string))
 	// Used and Rejected record the outcome of a call made with a connection
 	Used(ctx context.Context, connectionID string, usedFor string)
 	Rejected(ctx context.Context, connectionID string)
