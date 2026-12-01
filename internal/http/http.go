@@ -233,6 +233,10 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("PUT "+prefix+"/api/users/{userId}/connections/{connectionId}/token", connections(a.entityUserOnly(a.handleReplaceUserConnectionToken())))
 	router.Handle("POST "+prefix+"/api/users/{userId}/connections/{connectionId}/test", connections(a.entityUserOnly(a.handleTestUserConnection())))
 	router.Handle("DELETE "+prefix+"/api/users/{userId}/connections/{connectionId}", connections(a.entityUserOnly(a.handleDeleteUserConnection())))
+	router.Handle("POST "+prefix+"/api/users/{userId}/connections/{connectionId}/search", connections(a.entityUserOnly(a.handleSearchConnectionIssues())))
+	if a.Config.FeaturePoker {
+		router.Handle("POST "+prefix+"/api/battles/{battleId}/imports", connections(a.handlePokerImport(pokerSvc)))
+	}
 
 	if a.Config.ExternalAPIEnabled {
 		router.Handle("GET "+prefix+"/api/users/{userId}/apikeys", a.userOnly(a.entityUserOnly(a.handleUserAPIKeys())))

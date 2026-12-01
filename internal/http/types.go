@@ -443,6 +443,7 @@ type PokerDataSvc interface {
 	// GetStories retrieves a list of stories in a poker game
 	GetStories(pokerID string, userID string) []*thunderdome.Story
 	// CreateStory creates a new story in a poker game
+	AddImportedStories(ctx context.Context, pokerID string, userID string, stories []thunderdome.ImportedStory) error
 	CreateStory(pokerID string, name string, storyType string, referenceID string, link string, description string, acceptanceCriteria string, priority int32) ([]*thunderdome.Story, error)
 	// ActivateStoryVoting activates voting for a story in a poker game
 	ActivateStoryVoting(pokerID string, storyID string) ([]*thunderdome.Story, error)

@@ -10,10 +10,10 @@ import (
 	"github.com/ctreminiom/go-atlassian/v2/pkg/infra/models"
 	"go.uber.org/zap"
 
-	jira "github.com/StevenWeathers/thunderdome-planning-poker/internal/atlassian/jira"
-	jira_data_center "github.com/StevenWeathers/thunderdome-planning-poker/internal/atlassian/jiraDataCenter"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/httpx"
+	jira "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/jira/cloud"
+	jira_data_center "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/jira/datacenter"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 

@@ -4,6 +4,7 @@
   import CsvImport from './CsvImport.svelte';
   import JiraImport from './JiraImport.svelte';
   import JQLImport from '../jira/JQLImport.svelte';
+  import { importIssues } from '../integration/importIssues';
   import StoryFromGameImport from './StoryFromGameImport.svelte';
   import { AppConfig } from '../../config';
   import { user } from '../../stores';
@@ -16,6 +17,7 @@
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
   import HollowButton from '../global/HollowButton.svelte';
+  import type { ExternalIssue } from '../../types/integration';
 
   interface Props {
     notifications: NotificationService;
@@ -25,6 +27,8 @@
     gameId?: string;
     /** adds work items to the game, offered where there is a game to add them to */
     handleWorkItems?: (itemIds: string[]) => void;
+    /** takes issues of another tool where there is no game yet to import them into */
+    handleIssues?: (connectionId: string, issues: ExternalIssue[]) => Promise<void>;
   }
 
   let {
@@ -34,7 +38,18 @@
     handlePlanAdd = handleAdd => {},
     gameId = '',
     handleWorkItems,
+    handleIssues,
   }: Props = $props();
+
+  const takeIssues = (connectionId: string, issues: ExternalIssue[]) =>
+    handleIssues
+      ? handleIssues(connectionId, issues)
+      : importIssues(
+          xfetch,
+          gameId,
+          connectionId,
+          issues.map(issue => issue.key),
+        );
 
   let showJiraCloudSearch = $state(false);
   let showGameImport = $state(false);
@@ -157,7 +172,7 @@
 
     <!-- External Import Sections -->
     {#if !showGameImport && !showStoryboardImport && !showWorkItemImport}
-      <!-- Jira Cloud Section -->
+      <!-- Jira Section -->
       <div class="mb-8">
         <div
           class="bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-950/20 dark:to-cyan-950/20 rounded-xl p-6 border border-blue-100 dark:border-blue-800/30"
@@ -166,15 +181,15 @@
             <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
               <FileText class="w-4 h-4 text-white" />
             </div>
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Import from Jira Cloud</h3>
+            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">{$LL.jiraImportTitle()}</h3>
           </div>
 
           <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
             <JQLImport
               {notifications}
               {xfetch}
-              handleImport={importStory}
-              on:instance_selected={() => {
+              handleImport={takeIssues}
+              onConnectionSelected={() => {
                 showJiraCloudSearch = true;
               }}
             />

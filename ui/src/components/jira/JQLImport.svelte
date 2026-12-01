@@ -1,335 +1,219 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import { SearchIcon } from '@lucide/svelte';
+
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
+  import FeatureSubscribeBanner from '../global/FeatureSubscribeBanner.svelte';
+  import { connectionErrorMessage } from '../integration/connectionErrors';
   import { AppConfig, appRoutes } from '../../config';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
-  import { createEventDispatcher, onMount } from 'svelte';
-  import FeatureSubscribeBanner from '../global/FeatureSubscribeBanner.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
-  import type { SessionUser } from '../../types/user';
-  import { SearchIcon } from '@lucide/svelte';
-
-  const dispatch = createEventDispatcher();
+  import type { Connection, ExternalIssue } from '../../types/integration';
 
   interface Props {
-    handleImport?: any;
+    /** takes the chosen issues, resolving once they have been accepted */
+    handleImport: (connectionId: string, issues: ExternalIssue[]) => Promise<void>;
+    onConnectionSelected?: () => void;
     notifications: NotificationService;
     xfetch: ApiClient;
   }
 
-  let { handleImport = (story: any) => {}, notifications, xfetch }: Props = $props();
+  let { handleImport, onConnectionSelected = () => {}, notifications, xfetch }: Props = $props();
 
-  // going by common Jira issue types for now
-  const planTypes = [
-    $LL.planTypeStory(),
-    $LL.planTypeBug(),
-    $LL.planTypeSpike(),
-    $LL.planTypeEpic(),
-    $LL.planTypeTask(),
-    $LL.planTypeSubtask(),
-  ];
-
-  // going by common Jira issue priorities for now
-  const priorities = [
-    { name: $LL.planPriorityBlocker(), value: 1 },
-    {
-      name: $LL.planPriorityHighest(),
-      value: 2,
-    },
-    { name: $LL.planPriorityHigh(), value: 3 },
-    { name: $LL.planPriorityMedium(), value: 4 },
-    { name: $LL.planPriorityLow(), value: 5 },
-    {
-      name: $LL.planPriorityLowest(),
-      value: 6,
-    },
-  ];
-
-  let jiraInstances = $state([]);
-  let jiraStories = $state([]);
-  let selectedJiraInstance: string = $state('');
-  let searchJQL: string = $state('');
-  let jqlError: string = $state('');
-  let importedStoryKeys = $state([]);
-  let searchCompleted: boolean = $state(false);
-  let hasMore: boolean = $state(false);
-  let loadingMore: boolean = $state(false);
+  let connections = $state<Connection[]>([]);
+  let loaded = $state(false);
+  let selected = $state('');
+  let searchJQL = $state('');
+  let jqlError = $state('');
+  let issues = $state<ExternalIssue[]>([]);
+  let importedKeys = $state<string[]>([]);
+  let importing = $state(false);
+  let searchCompleted = $state(false);
+  let loadingMore = $state(false);
+  let nextCursor = $state('');
   // later pages must use the query that was searched, not what has since been typed
   let searchedJQL = '';
-  let nextPageToken = '';
-  // an answer for an earlier search or instance must not be shown
+  // an answer for an earlier search or connection must not be shown
   let request = 0;
 
-  const pageSize = 100;
+  const isGuest = $derived($user.rank === 'GUEST');
+  const canUse = $derived(!isGuest && (!AppConfig.SubscriptionsEnabled || Boolean($user.subscribed)));
+  const remaining = $derived(issues.filter(issue => !importedKeys.includes(issue.key)));
 
-  function getJiraInstances() {
-    xfetch(`/api/users/${$user.id}/jira-instances`)
+  const path = () => `/api/users/${$user.id}/connections`;
+
+  function loadConnections() {
+    xfetch(path())
       .then(res => res.json())
-      .then(function (result) {
-        jiraInstances = result.data;
+      .then(result => {
+        connections = (result.data as Connection[]).filter(c => c.provider.startsWith('jira_'));
+        loaded = true;
       })
-      .catch(function (error) {
-        if (Array.isArray(error)) {
-          error[1].json().then(function (result: any) {
-            if (result.error === 'REQUIRES_SUBSCRIBED_USER') {
-              user.update({
-                id: $user.id,
-                name: $user.name,
-                email: $user.email,
-                rank: $user.rank,
-                avatar: $user.avatar,
-                verified: $user.verified,
-                notificationsEnabled: $user.notificationsEnabled,
-                locale: $user.locale,
-                theme: $user.theme,
-                subscribed: false,
-              } as SessionUser);
-              notifications.danger('subscription(s) expired');
-            } else {
-              notifications.danger('error getting jira instances');
-            }
-          });
-        } else {
-          notifications.danger('error getting jira instances');
-        }
-      });
+      .catch(async error => notifications.danger(await connectionErrorMessage(error, $LL)));
   }
 
   function resetResults() {
     request++;
-    jiraStories = [];
-    importedStoryKeys = [];
+    issues = [];
+    importedKeys = [];
     jqlError = '';
     searchCompleted = false;
-    hasMore = false;
     loadingMore = false;
-    nextPageToken = '';
+    nextCursor = '';
   }
 
-  function handleJQLSearch(event: Event) {
+  function handleSearch(event: Event) {
     event.preventDefault();
-
-    if (searchJQL === '') {
-      notifications.danger('Must enter a JQL search query ex: order by created DESC', 5000);
-      return;
-    }
-
     resetResults();
     searchedJQL = searchJQL;
-    getStories();
+    getIssues('');
   }
 
   function loadMore() {
     loadingMore = true;
     jqlError = '';
-    getStories();
+    getIssues(nextCursor);
   }
 
-  function getStories() {
+  function getIssues(cursor: string) {
     const current = ++request;
 
-    xfetch(`/api/users/${$user.id}/jira-instances/${jiraInstances[selectedJiraInstance].id}/jql-story-search`, {
-      body: {
-        jql: searchedJQL,
-        // Jira Data Center pages by offset, Jira Cloud by token
-        startAt: jiraStories.length,
-        maxResults: pageSize,
-        nextPageToken,
-      },
-    })
+    xfetch(`${path()}/${selected}/search`, { body: { query: searchedJQL, cursor } })
       .then(res => res.json())
-      .then(function (result) {
+      .then(result => {
         if (current !== request) {
           return;
         }
-        const page = result.data.issues ?? [];
-        const loadedKeys = new Set(jiraStories.map(story => story.key));
-        jiraStories = [...jiraStories, ...page.filter(story => !loadedKeys.has(story.key))];
-        nextPageToken = result.data.nextPageToken ?? '';
-        // Jira Cloud sends a token while there are more pages, Jira Data Center sends the total
-        hasMore = nextPageToken !== '' || (page.length > 0 && jiraStories.length < result.data.total);
-        jqlError = '';
+        const keys = new Set(issues.map(issue => issue.key));
+        issues = [...issues, ...(result.data.issues as ExternalIssue[]).filter(issue => !keys.has(issue.key))];
+        nextCursor = result.data.nextCursor;
         searchCompleted = true;
         loadingMore = false;
       })
-      .catch(function (error) {
+      .catch(async error => {
+        const message = await connectionErrorMessage(error, $LL);
         if (current !== request) {
           return;
         }
-        if (Array.isArray(error)) {
-          error[1].json().then(function (result) {
-            if (current !== request) {
-              return;
-            }
-            loadingMore = false;
-            if (result.error === 'REQUIRES_SUBSCRIBED_USER') {
-              user.update({
-                id: $user.id,
-                name: $user.name,
-                email: $user.email,
-                rank: $user.rank,
-                avatar: $user.avatar,
-                verified: $user.verified,
-                notificationsEnabled: $user.notificationsEnabled,
-                locale: $user.locale,
-                theme: $user.theme,
-                subscribed: false,
-              } as SessionUser);
-              jqlError = 'subscription(s) expired';
-            } else {
-              jqlError = `Jira JQL Search Error: ${result.error}`;
-            }
-            searchCompleted = true;
-          });
-        } else {
-          notifications.danger('Unknown Jira JQL search error');
-          searchCompleted = true;
-          loadingMore = false;
-        }
+        jqlError = message;
+        searchCompleted = true;
+        loadingMore = false;
+        // a rejected token changes the connection's status
+        loadConnections();
       });
   }
 
-  function findPlanType(type: string) {
-    return planTypes.includes(type) ? type : 'Story';
-  }
-
-  function findPriority(priority) {
-    const found = priorities.find(p => p.name === priority);
-    return found ? found.value : 99;
-  }
-
-  function stripTrailingSlash(str: string) {
-    return str.endsWith('/') ? str.slice(0, -1) : str;
-  }
-
-  function importStory(idx: number) {
-    return function () {
-      const story = jiraStories[idx];
-      handleImport({
-        name: story.fields.summary,
-        type: findPlanType(story.fields.issuetype.name),
-        referenceId: story.key,
-        link: `${stripTrailingSlash(jiraInstances[selectedJiraInstance].host)}/browse/${story.key}`,
-        description: '', // @TODO - get description
-        priority: findPriority(story.fields.priority.name),
+  function importChosen(chosen: ExternalIssue[]) {
+    importing = true;
+    jqlError = '';
+    handleImport(selected, chosen)
+      .then(() => {
+        importedKeys = [...importedKeys, ...chosen.map(issue => issue.key)];
+      })
+      .catch(async error => {
+        jqlError = await connectionErrorMessage(error, $LL);
+      })
+      .finally(() => {
+        importing = false;
       });
-      importedStoryKeys = [...importedStoryKeys, story.key];
-    };
-  }
-
-  function importAllStories() {
-    const storiesToImport = jiraStories.filter(story => !importedStoryKeys.includes(story.key));
-    storiesToImport.forEach(story => {
-      handleImport({
-        name: story.fields.summary,
-        type: findPlanType(story.fields.issuetype.name),
-        referenceId: story.key,
-        link: `${stripTrailingSlash(jiraInstances[selectedJiraInstance].host)}/browse/${story.key}`,
-        description: '', // @TODO - get description
-        priority: findPriority(story.fields.priority.name),
-      });
-      importedStoryKeys = [...importedStoryKeys, story.key];
-    });
   }
 
   onMount(() => {
-    if ((AppConfig.SubscriptionsEnabled && $user.subscribed) || !AppConfig.SubscriptionsEnabled) {
-      getJiraInstances();
+    if (canUse) {
+      loadConnections();
     }
   });
 </script>
 
-{#if AppConfig.SubscriptionsEnabled && !$user.subscribed}
-  <FeatureSubscribeBanner salesPitch="Import your stories for Poker Planning from Jira Cloud." />
-{:else if !AppConfig.SubscriptionsEnabled || (AppConfig.SubscriptionsEnabled && $user.subscribed)}
-  {#if jiraInstances.length === 0}
-    <p class="info-banner">
-      Visit your <a href={appRoutes.profile} class="info-banner-link" target="_blank">profile page</a> to setup instances
-      of Jira Cloud.
-    </p>
-  {:else}
-    <div class="select-wrapper">
-      <SelectInput
-        id="jirainstance"
-        bind:value={selectedJiraInstance}
-        onchange={() => {
-          resetResults();
-          dispatch('instance_selected');
-        }}
-      >
-        <option value="" disabled>Select Jira Instance to import from</option>
-        {#each jiraInstances as ji, idx}
-          <option value={idx}>{ji.host}</option>
-        {/each}
-      </SelectInput>
-    </div>
+{#if isGuest}
+  <p class="info-banner">{$LL.connectionsLoginRequired()}</p>
+{:else if !canUse}
+  <FeatureSubscribeBanner salesPitch={$LL.connectionsSubscribePitch()} />
+{:else if loaded && connections.length === 0}
+  <p class="info-banner">
+    {$LL.jiraImportNoConnection()}
+    <a href={appRoutes.profile} class="info-banner-link" target="_blank">{$LL.jiraImportProfileLink()}</a>
+  </p>
+{:else if loaded}
+  <div class="select-wrapper">
+    <SelectInput
+      id="jira-connection"
+      aria-label={$LL.jiraImportSelect()}
+      bind:value={selected}
+      onchange={() => {
+        resetResults();
+        onConnectionSelected();
+      }}
+    >
+      <option value="" disabled>{$LL.jiraImportSelect()}</option>
+      {#each connections as connection (connection.id)}
+        <option value={connection.id} disabled={connection.status === 'reconnect'}>
+          {connection.name}{connection.status === 'reconnect' ? ` (${$LL.connectionStatusReconnect()})` : ''}
+        </option>
+      {/each}
+    </SelectInput>
+  </div>
 
-    {#if selectedJiraInstance !== ''}
-      <form onsubmit={handleJQLSearch} class="search-form">
-        <label for="jql-search" class="search-label">Search</label>
-        <div class="search-container">
-          <div class="search-icon-wrapper">
-            <SearchIcon class="w-4 h-4 text-gray-500 dark:text-gray-400" />
-          </div>
-          <input
-            type="search"
-            id="jql-search"
-            class="search-input"
-            placeholder="Enter Search JQL..."
-            bind:value={searchJQL}
-            required
-          />
-          <button type="submit" class="search-button"> Search </button>
+  {#if selected !== ''}
+    <form onsubmit={handleSearch} class="search-form">
+      <label for="jql-search" class="search-label">{$LL.jiraImportSearch()}</label>
+      <div class="search-container">
+        <div class="search-icon-wrapper">
+          <SearchIcon class="w-4 h-4 text-gray-500 dark:text-gray-400" />
         </div>
-      </form>
+        <input
+          type="search"
+          id="jql-search"
+          class="search-input"
+          placeholder={$LL.jiraImportPlaceholder()}
+          bind:value={searchJQL}
+          required
+        />
+        <button type="submit" class="search-button">{$LL.jiraImportSearch()}</button>
+      </div>
+    </form>
 
-      <div class="stories-wrapper">
-        {#if searchCompleted && jiraStories.length === 0 && jqlError === ''}
-          <p class="no-stories-message">No stories found for this JQL query.</p>
-        {/if}
-        {#if jiraStories.length > 0 && importedStoryKeys.length === jiraStories.length && !hasMore}
-          <p class="all-imported-message">All stories have been imported!</p>
-        {/if}
-        {#if jiraStories.length > 0 && importedStoryKeys.length < jiraStories.length}
-          <div class="search-result-header">
-            <span class="text-lg font-semibold">
-              Search Results {jiraStories.length > 0 ? `(${jiraStories.length - importedStoryKeys.length})` : ''}
-            </span>
-            <SolidButton onClick={importAllStories}>Import All</SolidButton>
-          </div>
-        {/if}
-        {#each jiraStories as story, idx}
-          <div
-            class="story-item"
-            class:hidden={importedStoryKeys.includes(story.key)}
-            aria-hidden={importedStoryKeys.includes(story.key)}
-          >
-            <div>
-              [{story.key}] {story.fields.summary}
-            </div>
-            <div>
-              <SolidButton onClick={importStory(idx)}>Import</SolidButton>
-            </div>
-          </div>
-        {/each}
-        <!-- below the results so that a failure to load more is seen -->
-        {#if jqlError !== ''}
-          <div class="error-message" role="alert">
-            {jqlError}
-          </div>
-        {/if}
-        {#if hasMore}
-          <div class="load-more">
-            <SolidButton onClick={loadMore} disabled={loadingMore} testid="jira-load-more">
-              {$LL.jiraLoadMore()}
+    <div class="stories-wrapper">
+      {#if searchCompleted && issues.length === 0 && jqlError === ''}
+        <p class="no-stories-message">{$LL.jiraImportNoResults()}</p>
+      {/if}
+      {#if issues.length > 0 && remaining.length === 0 && nextCursor === ''}
+        <p class="all-imported-message">{$LL.jiraImportAllImported()}</p>
+      {/if}
+      {#if remaining.length > 0}
+        <div class="search-result-header">
+          <span class="text-lg font-semibold">{$LL.jiraImportResults({ count: remaining.length })}</span>
+          <SolidButton onClick={() => importChosen(remaining)} disabled={importing} testid="jira-import-all">
+            {$LL.jiraImportAll()}
+          </SolidButton>
+        </div>
+      {/if}
+      {#each remaining as issue (issue.key)}
+        <div class="story-item" data-testid="jira-issue">
+          <div>[{issue.key}] {issue.title}</div>
+          <div>
+            <SolidButton onClick={() => importChosen([issue])} disabled={importing} testid="jira-import">
+              {$LL.jiraImportOne()}
             </SolidButton>
           </div>
-        {/if}
-      </div>
-    {/if}
+        </div>
+      {/each}
+      <!-- below the results so that a failure to load more is seen -->
+      {#if jqlError !== ''}
+        <div class="error-message" role="alert">{jqlError}</div>
+      {/if}
+      {#if nextCursor !== ''}
+        <div class="load-more">
+          <SolidButton onClick={loadMore} disabled={loadingMore} testid="jira-load-more">
+            {$LL.jiraLoadMore()}
+          </SolidButton>
+        </div>
+      {/if}
+    </div>
   {/if}
 {/if}
 
@@ -464,24 +348,11 @@
     border-radius: 0.5rem;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
     align-items: center;
-    transition: all 200ms ease-out;
     margin-bottom: 0.5rem;
   }
 
   :root.dark .story-item {
     background-color: theme('colors.gray.700');
     color: white;
-  }
-
-  .story-item.hidden {
-    pointer-events: none;
-    max-height: 0;
-    padding: 0;
-    overflow: hidden;
-    margin-bottom: 0;
-    transition:
-      padding 200ms ease-out,
-      max-height 200ms ease-out,
-      margin-bottom 200ms ease-out;
   }
 </style>

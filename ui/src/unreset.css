@@ -12,6 +12,16 @@
     margin: 1em 0;
   }
 
+  & a[href] {
+    color: #2563eb;
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+  }
+
+  .dark & a[href] {
+    color: #93c5fd;
+  }
+
   & blockquote,
   & figure {
     margin: 1em 40px;

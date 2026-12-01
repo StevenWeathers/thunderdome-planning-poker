@@ -16,6 +16,7 @@
   import SolidButton from '../global/SolidButton.svelte';
   import AsyncPointsForm from './AsyncPointsForm.svelte';
   import VoteTimer from './VoteTimer.svelte';
+  import { linksInNewTab } from './linksInNewTab';
   import { needsDiscussion, voteResults } from './asyncVoting';
 
   import type { PokerStory, PokerUser } from '../../types/poker';
@@ -217,13 +218,13 @@
       {#if story.description}
         <div>
           <div class="font-bold text-sm">{$LL.planDescription()}</div>
-          <div class="unreset [&_img]:h-auto [&_img]:max-w-full">{@html story.description}</div>
+          <div class="unreset [&_img]:h-auto [&_img]:max-w-full" use:linksInNewTab>{@html story.description}</div>
         </div>
       {/if}
       {#if story.acceptanceCriteria}
         <div>
           <div class="font-bold text-sm">{$LL.planAcceptanceCriteria()}</div>
-          <div class="unreset [&_img]:h-auto [&_img]:max-w-full">{@html story.acceptanceCriteria}</div>
+          <div class="unreset [&_img]:h-auto [&_img]:max-w-full" use:linksInNewTab>{@html story.acceptanceCriteria}</div>
         </div>
       {/if}
       {#if isFacilitator}

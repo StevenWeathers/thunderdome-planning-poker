@@ -1,4 +1,4 @@
-package jiradatacenter
+package datacenter
 
 import (
 	jira "github.com/andygrunwald/go-jira/v2/onpremise"

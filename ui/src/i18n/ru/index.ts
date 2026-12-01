@@ -1548,6 +1548,22 @@ const ru: Translation = {
   connectionErrorAccountRequired: 'Введите эл. почту учётной записи',
   connectionErrorReconnect: 'Замените токен доступа, чтобы снова использовать это подключение',
   connectionErrorSubscription: 'Для подключений требуется подписка',
+  jiraImportTitle: 'Импорт из Jira',
+  jiraImportSelect: 'Выберите подключение Jira',
+  jiraImportNoConnection: 'Добавьте подключение Jira, чтобы импортировать задачи.',
+  jiraImportProfileLink: 'Открыть профиль',
+  jiraImportSearch: 'Поиск',
+  jiraImportPlaceholder: 'Введите JQL-запрос, например order by created DESC',
+  jiraImportNoResults: 'По этому запросу ничего не найдено.',
+  jiraImportAllImported: 'Все задачи импортированы!',
+  jiraImportResults: 'Результаты поиска ({count:number})',
+  jiraImportAll: 'Импортировать все',
+  jiraImportOne: 'Импортировать',
+  jiraImportQueryRejected: 'Jira: {message:string}',
+  jiraImportPending: 'Задачи из Jira, будут добавлены при создании игры',
+  jiraImportCreateFailed: 'Игра создана, но не все задачи Jira импортированы. {reason:string}',
+  jiraImportNotFacilitator: 'Добавлять задачи могут только ведущие',
+  jiraImportRemove: 'Убрать {key:string}',
 };
 
 export default ru;

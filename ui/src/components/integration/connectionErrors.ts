@@ -11,7 +11,15 @@ export async function connectionErrorMessage(error: any, LL: TranslationFunction
     // not every failure has a JSON body
   }
 
+  // the tool's own explanation of a rejected search follows the code
+  const rejected = 'ISSUE_QUERY_REJECTED: ';
+  if (code.startsWith(rejected)) {
+    return LL.jiraImportQueryRejected({ message: code.slice(rejected.length) });
+  }
+
   switch (code) {
+    case 'REQUIRES_FACILITATOR':
+      return LL.jiraImportNotFacilitator();
     case 'REQUIRES_SUBSCRIBED_USER':
       user.update({ ...get(user), subscribed: false });
       return LL.connectionErrorSubscription();

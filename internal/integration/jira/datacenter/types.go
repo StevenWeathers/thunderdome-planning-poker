@@ -1,4 +1,4 @@
-package jiradatacenter
+package datacenter
 
 import (
 	"net/http"

@@ -234,12 +234,18 @@ A game that is ended before review can only be cancelled, and its votes stay hid
 
 This can be a list of Stories, Bugs, Tasks, etc. and serves as a queue for team voting.
 
-#### Import stories from Jira Cloud
+#### Import stories from Jira
 
-Premium feature.
+Premium feature. Add a [connection](#connections-premium-only) to Jira Cloud or Jira Data Center first.
 
-Search with JQL, then import stories one at a time or with **Import All**. Results are listed 100 at a time. Use
-**Load more stories** for the next page; **Import All** imports only the stories listed so far.
+Choose a connection and search with JQL, then import stories one at a time or with **Import all**. Results are listed
+100 at a time. Use **Load more stories** for the next page; **Import all** imports only the stories listed so far.
+
+Facilitators can import. Each story takes the issue's title, key, link, type, priority and description. Everyone in the
+game sees them, whether or not they can open the issue in Jira. Images in a description become links to Jira. An issue
+already imported into the game isn't added again.
+
+On the create game screen the chosen stories are listed, and are imported when the game is created.
 
 #### Import stories from Jira XML
 

@@ -6245,6 +6245,74 @@ type RootTranslation = {
 	 * A​ ​s​u​b​s​c​r​i​p​t​i​o​n​ ​i​s​ ​n​e​e​d​e​d​ ​t​o​ ​u​s​e​ ​c​o​n​n​e​c​t​i​o​n​s
 	 */
 	connectionErrorSubscription: string
+	/**
+	 * I​m​p​o​r​t​ ​f​r​o​m​ ​J​i​r​a
+	 */
+	jiraImportTitle: string
+	/**
+	 * S​e​l​e​c​t​ ​a​ ​J​i​r​a​ ​c​o​n​n​e​c​t​i​o​n
+	 */
+	jiraImportSelect: string
+	/**
+	 * A​d​d​ ​a​ ​J​i​r​a​ ​c​o​n​n​e​c​t​i​o​n​ ​t​o​ ​i​m​p​o​r​t​ ​s​t​o​r​i​e​s​.
+	 */
+	jiraImportNoConnection: string
+	/**
+	 * O​p​e​n​ ​y​o​u​r​ ​p​r​o​f​i​l​e
+	 */
+	jiraImportProfileLink: string
+	/**
+	 * S​e​a​r​c​h
+	 */
+	jiraImportSearch: string
+	/**
+	 * E​n​t​e​r​ ​a​ ​J​Q​L​ ​s​e​a​r​c​h​,​ ​s​u​c​h​ ​a​s​ ​o​r​d​e​r​ ​b​y​ ​c​r​e​a​t​e​d​ ​D​E​S​C
+	 */
+	jiraImportPlaceholder: string
+	/**
+	 * N​o​ ​s​t​o​r​i​e​s​ ​f​o​u​n​d​ ​f​o​r​ ​t​h​i​s​ ​s​e​a​r​c​h​.
+	 */
+	jiraImportNoResults: string
+	/**
+	 * A​l​l​ ​s​t​o​r​i​e​s​ ​h​a​v​e​ ​b​e​e​n​ ​i​m​p​o​r​t​e​d​!
+	 */
+	jiraImportAllImported: string
+	/**
+	 * S​e​a​r​c​h​ ​r​e​s​u​l​t​s​ ​(​{​c​o​u​n​t​}​)
+	 * @param {number} count
+	 */
+	jiraImportResults: RequiredParams<'count'>
+	/**
+	 * I​m​p​o​r​t​ ​a​l​l
+	 */
+	jiraImportAll: string
+	/**
+	 * I​m​p​o​r​t
+	 */
+	jiraImportOne: string
+	/**
+	 * J​i​r​a​:​ ​{​m​e​s​s​a​g​e​}
+	 * @param {string} message
+	 */
+	jiraImportQueryRejected: RequiredParams<'message'>
+	/**
+	 * S​t​o​r​i​e​s​ ​f​r​o​m​ ​J​i​r​a​,​ ​a​d​d​e​d​ ​w​h​e​n​ ​t​h​e​ ​g​a​m​e​ ​i​s​ ​c​r​e​a​t​e​d
+	 */
+	jiraImportPending: string
+	/**
+	 * T​h​e​ ​g​a​m​e​ ​w​a​s​ ​c​r​e​a​t​e​d​,​ ​b​u​t​ ​n​o​t​ ​a​l​l​ ​J​i​r​a​ ​s​t​o​r​i​e​s​ ​w​e​r​e​ ​i​m​p​o​r​t​e​d​.​ ​{​r​e​a​s​o​n​}
+	 * @param {string} reason
+	 */
+	jiraImportCreateFailed: RequiredParams<'reason'>
+	/**
+	 * O​n​l​y​ ​f​a​c​i​l​i​t​a​t​o​r​s​ ​c​a​n​ ​a​d​d​ ​s​t​o​r​i​e​s
+	 */
+	jiraImportNotFacilitator: string
+	/**
+	 * R​e​m​o​v​e​ ​{​k​e​y​}
+	 * @param {string} key
+	 */
+	jiraImportRemove: RequiredParams<'key'>
 }
 
 export type TranslationFunctions = {
@@ -12334,6 +12402,70 @@ export type TranslationFunctions = {
 	 * A subscription is needed to use connections
 	 */
 	connectionErrorSubscription: () => LocalizedString
+	/**
+	 * Import from Jira
+	 */
+	jiraImportTitle: () => LocalizedString
+	/**
+	 * Select a Jira connection
+	 */
+	jiraImportSelect: () => LocalizedString
+	/**
+	 * Add a Jira connection to import stories.
+	 */
+	jiraImportNoConnection: () => LocalizedString
+	/**
+	 * Open your profile
+	 */
+	jiraImportProfileLink: () => LocalizedString
+	/**
+	 * Search
+	 */
+	jiraImportSearch: () => LocalizedString
+	/**
+	 * Enter a JQL search, such as order by created DESC
+	 */
+	jiraImportPlaceholder: () => LocalizedString
+	/**
+	 * No stories found for this search.
+	 */
+	jiraImportNoResults: () => LocalizedString
+	/**
+	 * All stories have been imported!
+	 */
+	jiraImportAllImported: () => LocalizedString
+	/**
+	 * Search results ({count})
+	 */
+	jiraImportResults: (arg: { count: number }) => LocalizedString
+	/**
+	 * Import all
+	 */
+	jiraImportAll: () => LocalizedString
+	/**
+	 * Import
+	 */
+	jiraImportOne: () => LocalizedString
+	/**
+	 * Jira: {message}
+	 */
+	jiraImportQueryRejected: (arg: { message: string }) => LocalizedString
+	/**
+	 * Stories from Jira, added when the game is created
+	 */
+	jiraImportPending: () => LocalizedString
+	/**
+	 * The game was created, but not all Jira stories were imported. {reason}
+	 */
+	jiraImportCreateFailed: (arg: { reason: string }) => LocalizedString
+	/**
+	 * Only facilitators can add stories
+	 */
+	jiraImportNotFacilitator: () => LocalizedString
+	/**
+	 * Remove {key}
+	 */
+	jiraImportRemove: (arg: { key: string }) => LocalizedString
 }
 
 export type Formatters = {}

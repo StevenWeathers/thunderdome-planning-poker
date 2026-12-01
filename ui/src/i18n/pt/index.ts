@@ -1553,6 +1553,22 @@ const pt: Translation = {
   connectionErrorAccountRequired: 'Informe o e-mail da conta',
   connectionErrorReconnect: 'Substitua o token de acesso para usar esta conexão novamente',
   connectionErrorSubscription: 'É necessária uma assinatura para usar conexões',
+  jiraImportTitle: 'Importar do Jira',
+  jiraImportSelect: 'Selecione uma conexão do Jira',
+  jiraImportNoConnection: 'Adicione uma conexão do Jira para importar histórias.',
+  jiraImportProfileLink: 'Abrir seu perfil',
+  jiraImportSearch: 'Pesquisar',
+  jiraImportPlaceholder: 'Informe uma pesquisa JQL, como order by created DESC',
+  jiraImportNoResults: 'Nenhuma história encontrada para esta pesquisa.',
+  jiraImportAllImported: 'Todas as histórias foram importadas!',
+  jiraImportResults: 'Resultados da pesquisa ({count:number})',
+  jiraImportAll: 'Importar todas',
+  jiraImportOne: 'Importar',
+  jiraImportQueryRejected: 'Jira: {message:string}',
+  jiraImportPending: 'Histórias do Jira, adicionadas quando o jogo for criado',
+  jiraImportCreateFailed: 'O jogo foi criado, mas nem todas as histórias do Jira foram importadas. {reason:string}',
+  jiraImportNotFacilitator: 'Somente facilitadores podem adicionar histórias',
+  jiraImportRemove: 'Remover {key:string}',
 };
 
 export default pt;

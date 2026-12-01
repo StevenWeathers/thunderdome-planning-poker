@@ -5,6 +5,11 @@ export interface IntegrationProvider {
   accountRequired: boolean;
 }
 
+export interface ExternalIssue {
+  key: string;
+  title: string;
+}
+
 export interface Connection {
   id: string;
   userId: string;

@@ -1545,6 +1545,22 @@ const en: BaseTranslation = {
   connectionErrorAccountRequired: 'Enter the account email',
   connectionErrorReconnect: 'Replace the access token to use this connection again',
   connectionErrorSubscription: 'A subscription is needed to use connections',
+  jiraImportTitle: 'Import from Jira',
+  jiraImportSelect: 'Select a Jira connection',
+  jiraImportNoConnection: 'Add a Jira connection to import stories.',
+  jiraImportProfileLink: 'Open your profile',
+  jiraImportSearch: 'Search',
+  jiraImportPlaceholder: 'Enter a JQL search, such as order by created DESC',
+  jiraImportNoResults: 'No stories found for this search.',
+  jiraImportAllImported: 'All stories have been imported!',
+  jiraImportResults: 'Search results ({count:number})',
+  jiraImportAll: 'Import all',
+  jiraImportOne: 'Import',
+  jiraImportQueryRejected: 'Jira: {message:string}',
+  jiraImportPending: 'Stories from Jira, added when the game is created',
+  jiraImportCreateFailed: 'The game was created, but not all Jira stories were imported. {reason:string}',
+  jiraImportNotFacilitator: 'Only facilitators can add stories',
+  jiraImportRemove: 'Remove {key:string}',
 };
 
 export default en;

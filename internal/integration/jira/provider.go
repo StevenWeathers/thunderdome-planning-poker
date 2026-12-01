@@ -8,9 +8,9 @@ import (
 
 	"github.com/ctreminiom/go-atlassian/v2/pkg/infra/models"
 
-	cloud "github.com/StevenWeathers/thunderdome-planning-poker/internal/atlassian/jira"
-	datacenter "github.com/StevenWeathers/thunderdome-planning-poker/internal/atlassian/jiraDataCenter"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/jira/cloud"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/jira/datacenter"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -27,24 +27,19 @@ func (Cloud) Descriptor() integration.Descriptor {
 // Open returns a client for the connection
 func (Cloud) Open(conn thunderdome.Connection, credentials integration.CredentialSource, httpClient *http.Client,
 ) (integration.Client, error) {
-	return verifier(func(ctx context.Context) (thunderdome.ExternalAccount, error) {
+	return &client{conn: conn, open: func(ctx context.Context) (api, error) {
 		token, err := credentials.Token(ctx)
 		if err != nil {
-			return thunderdome.ExternalAccount{}, err
+			return nil, err
 		}
-		client, err := cloud.New(cloud.Config{
+		c, err := cloud.New(cloud.Config{
 			InstanceHost: conn.APIURL, ClientMail: conn.Account, AccessToken: token, HTTPClient: httpClient,
 		})
 		if err != nil {
-			return thunderdome.ExternalAccount{}, err
+			return nil, err
 		}
-		id, name, err := client.Myself(ctx)
-		if errors.Is(err, models.ErrUnauthorized) {
-			return thunderdome.ExternalAccount{}, errors.Join(thunderdome.ErrConnectionUnauthorized, err)
-		}
-
-		return thunderdome.ExternalAccount{ID: id, Name: name}, err
-	}), nil
+		return c, nil
+	}}, nil
 }
 
 // DataCenter provides Jira Data Center, which signs in with a personal access token
@@ -58,29 +53,50 @@ func (DataCenter) Descriptor() integration.Descriptor {
 // Open returns a client for the connection
 func (DataCenter) Open(conn thunderdome.Connection, credentials integration.CredentialSource, httpClient *http.Client,
 ) (integration.Client, error) {
-	return verifier(func(ctx context.Context) (thunderdome.ExternalAccount, error) {
+	return &client{conn: conn, open: func(ctx context.Context) (api, error) {
 		token, err := credentials.Token(ctx)
 		if err != nil {
-			return thunderdome.ExternalAccount{}, err
+			return nil, err
 		}
-		client, err := datacenter.New(datacenter.Config{
+		c, err := datacenter.New(datacenter.Config{
 			InstanceHost: conn.APIURL, AccessToken: token, HTTPClient: httpClient,
 		})
 		if err != nil {
-			return thunderdome.ExternalAccount{}, err
+			return nil, err
 		}
-		id, name, err := client.Myself(ctx)
-		if errors.Is(err, datacenter.ErrUnauthorized) {
-			return thunderdome.ExternalAccount{}, errors.Join(thunderdome.ErrConnectionUnauthorized, err)
-		}
-
-		return thunderdome.ExternalAccount{ID: id, Name: name}, err
-	}), nil
+		return c, nil
+	}}, nil
 }
 
-type verifier func(ctx context.Context) (thunderdome.ExternalAccount, error)
+// api is what both kinds of Jira offer, however differently they do it
+type api interface {
+	Myself(ctx context.Context) (id string, name string, err error)
+	Issues(ctx context.Context, jql string, maxResults int, cursor string, withDescription bool,
+	) ([]thunderdome.ExternalIssue, string, error)
+}
+
+type client struct {
+	conn thunderdome.Connection
+	// open is called for each use, so that the token is the current one
+	open func(ctx context.Context) (api, error)
+}
 
 // Verify checks the credentials by asking who they belong to
-func (v verifier) Verify(ctx context.Context) (thunderdome.ExternalAccount, error) {
-	return v(ctx)
+func (c *client) Verify(ctx context.Context) (thunderdome.ExternalAccount, error) {
+	jira, err := c.open(ctx)
+	if err != nil {
+		return thunderdome.ExternalAccount{}, err
+	}
+	id, name, err := jira.Myself(ctx)
+
+	return thunderdome.ExternalAccount{ID: id, Name: name}, translate(err)
+}
+
+// translate turns what either library says into the errors common to every tool
+func translate(err error) error {
+	if errors.Is(err, models.ErrUnauthorized) || errors.Is(err, datacenter.ErrUnauthorized) {
+		return errors.Join(thunderdome.ErrConnectionUnauthorized, err)
+	}
+
+	return err
 }
