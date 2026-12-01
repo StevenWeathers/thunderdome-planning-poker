@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import Modal from '../global/Modal.svelte';
-  import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
+  import DiscardConfirmation from './DiscardConfirmation.svelte';
   import ItemDetail from './ItemDetail.svelte';
-  import { itemsChanged } from './itemModal';
+  import { itemsChanged, modalItem } from './itemModal';
+  import { guardLeaving } from '../../leaveGuard';
   import LL from '../../i18n/i18n-svelte';
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -36,6 +38,14 @@
     dirty = false;
     proceed?.();
   }
+
+  // for what the dialog doesn't see coming, such as the browser's back button
+  onMount(() =>
+    guardLeaving({
+      holds: to => dirty && (!to || modalItem(to.search)?.itemId !== itemId),
+      ask: proceed => (leaving = proceed),
+    }),
+  );
 </script>
 
 <Modal
@@ -51,6 +61,8 @@
       onDirty={value => (dirty = value)}
       onChanged={itemsChanged}
       onDeleted={() => {
+        // there is nothing left to save it to
+        dirty = false;
         itemsChanged();
         onClose();
       }}
@@ -61,12 +73,5 @@
 </Modal>
 
 {#if leaving}
-  <DeleteConfirmation
-    toggleDelete={() => (leaving = null)}
-    handleDelete={discard}
-    confirmText={$LL.workItemDiscardConfirm()}
-    confirmBtnText={$LL.workItemDiscard()}
-    ariaLabel={$LL.workItemDiscard()}
-    permanent={false}
-  />
+  <DiscardConfirmation onKeep={() => (leaving = null)} onDiscard={discard} />
 {/if}

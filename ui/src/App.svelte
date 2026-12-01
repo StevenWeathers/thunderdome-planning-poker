@@ -27,6 +27,7 @@
   import { detectLocale, isLocale } from './i18n/i18n-util';
   import { loadLocaleAsync } from './i18n/i18n-util.async';
   import { createPageLoader, reloadOnce } from './pageLoader';
+  import { installLeaveGuard } from './leaveGuard';
   import { reloadForNewVersion, startVersionCheck } from './versionCheck';
 
   const {
@@ -496,7 +497,7 @@
     });
   }
 
-  router.listen();
+  const uninstallLeaveGuard = installLeaveGuard(() => router.listen());
 
   const xfetch: ApiClient = apiclient(handle401);
 
@@ -517,6 +518,7 @@
 
   onDestroy(() => {
     stopVersionCheck();
+    uninstallLeaveGuard();
     if (router.unlisten) {
       router.unlisten();
     }
