@@ -14,7 +14,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
 - [Profile](#profile)
   - [Details](#details)
   - [API Access](#api-access)
-  - [Jira Integration](#jira-integration-premium-only)
+  - [Connections](#connections-premium-only)
   - [Delete Account](#delete-account)
 - [Game](#game)
   - [Create a Game](#create-a-game)
@@ -147,9 +147,24 @@ See API Documentation here [Thunderdome API Docs](https://thunderdome.dev/swagge
 
 ![API Key](img/api-key.png)
 
-### Jira Integration (premium only)
+### Connections (premium only)
 
-Integrate directly with your team's backlog to import your stories to point.
+Connect your accounts in other tools to import your stories to point. Jira Cloud and Jira Data Center are supported.
+
+On the hosted service this needs your own subscription, or membership of a subscribed Team or Organization. You can
+still delete your connections after a subscription ends.
+
+**Add connection** asks for the tool, its address and an access token. The token is tried before it is saved.
+
+- **Jira Cloud:** the address of your site, such as `https://yourteam.atlassian.net`, your account email and an API
+  token.
+- **Jira Data Center:** the address of your server and a personal access token.
+
+A connection is yours alone: other people can't use it. A global admin can see that it exists and delete it. The token
+is stored encrypted and is never shown again, and API keys can't be used to manage connections.
+
+A connection shows **Reconnect needed** once the tool rejects its token. Use **Replace token** to carry on with the same
+connection. Enter the token's expiry date, if it has one, to see a warning in the last 14 days.
 
 _Other integrations coming soon._
 

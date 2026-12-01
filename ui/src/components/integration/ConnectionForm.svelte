@@ -1,0 +1,121 @@
+<script lang="ts">
+  import Modal from '../global/Modal.svelte';
+  import SolidButton from '../global/SolidButton.svelte';
+  import SelectInput from '../forms/SelectInput.svelte';
+  import TextInput from '../forms/TextInput.svelte';
+  import { connectionErrorMessage } from './connectionErrors';
+  import { user } from '../../stores';
+  import LL from '../../i18n/i18n-svelte';
+
+  import type { ApiClient } from '../../types/apiclient';
+  import type { NotificationService } from '../../types/notifications';
+  import type { Connection, IntegrationProvider } from '../../types/integration';
+
+  interface Props {
+    providers: IntegrationProvider[];
+    /** the connection whose token is being replaced, none when adding one */
+    connection?: Connection;
+    handleSaved: () => void;
+    toggleClose: () => void;
+    xfetch: ApiClient;
+    notifications: NotificationService;
+  }
+
+  let { providers, connection, handleSaved, toggleClose, xfetch, notifications }: Props = $props();
+
+  let providerId = $state('');
+  let name = $state('');
+  let address = $state('');
+  let account = $state('');
+  let token = $state('');
+  let expiresAt = $state('');
+  let saving = $state(false);
+
+  const provider = $derived(providers.find(p => p.id === (providerId || providers[0]?.id)));
+  const title = $derived(connection ? $LL.connectionReplaceToken() : $LL.connectionsAdd());
+
+  function handleSubmit(event: Event) {
+    event.preventDefault();
+    if (!provider && !connection) {
+      return;
+    }
+    saving = true;
+
+    const path = `/api/users/${$user.id}/connections`;
+    const request = connection
+      ? xfetch(`${path}/${connection.id}/token`, { method: 'PUT', body: { token, expiresAt } })
+      : xfetch(path, {
+          body: {
+            provider: provider!.id,
+            name,
+            address,
+            account: provider!.accountRequired ? account : '',
+            token,
+            expiresAt,
+          },
+        });
+
+    request
+      .then(() => {
+        notifications.success($LL.connectionSaved());
+        handleSaved();
+        toggleClose();
+      })
+      .catch(async error => {
+        saving = false;
+        notifications.danger(await connectionErrorMessage(error, $LL));
+      });
+  }
+</script>
+
+<Modal closeModal={toggleClose} ariaLabel={title}>
+  <form onsubmit={handleSubmit} name="connection">
+    <h3 class="text-xl font-semibold mb-4 dark:text-white">{title}</h3>
+
+    {#if !connection}
+      <div class="mb-4">
+        <label class="block dark:text-gray-400 font-bold mb-2" for="connection-provider">{$LL.connectionTool()}</label>
+        <SelectInput id="connection-provider" bind:value={providerId}>
+          {#each providers as p (p.id)}
+            <option value={p.id}>{p.name}</option>
+          {/each}
+        </SelectInput>
+      </div>
+      <div class="mb-4">
+        <label class="block dark:text-gray-400 font-bold mb-2" for="connection-address">{$LL.connectionAddress()}</label>
+        <TextInput id="connection-address" type="url" bind:value={address} required />
+        <span class="text-sm dark:text-gray-400">{$LL.connectionAddressHint()}</span>
+      </div>
+      <div class="mb-4">
+        <label class="block dark:text-gray-400 font-bold mb-2" for="connection-name">{$LL.connectionName()}</label>
+        <TextInput id="connection-name" bind:value={name} maxlength={100} />
+        <span class="text-sm dark:text-gray-400">{$LL.connectionNameHint()}</span>
+      </div>
+      {#if provider?.accountRequired}
+        <div class="mb-4">
+          <label class="block dark:text-gray-400 font-bold mb-2" for="connection-account">
+            {$LL.connectionAccount()}
+          </label>
+          <TextInput id="connection-account" type="email" bind:value={account} required />
+        </div>
+      {/if}
+    {:else}
+      <p class="mb-4 dark:text-gray-300">{connection.name} ({connection.baseUrl})</p>
+    {/if}
+
+    <div class="mb-4">
+      <label class="block dark:text-gray-400 font-bold mb-2" for="connection-token">{$LL.connectionToken()}</label>
+      <TextInput id="connection-token" type="password" bind:value={token} autocomplete="off" required />
+      <span class="text-sm dark:text-gray-400">{$LL.connectionTokenHint()}</span>
+    </div>
+    <div class="mb-4">
+      <label class="block dark:text-gray-400 font-bold mb-2" for="connection-expires">{$LL.connectionExpires()}</label>
+      <TextInput id="connection-expires" type="date" bind:value={expiresAt} />
+      <span class="text-sm dark:text-gray-400">{$LL.connectionExpiresHint()}</span>
+    </div>
+
+    <div class="text-right">
+      <SolidButton type="submit" disabled={saving} testid="connection-save">{$LL.connectionSave()}</SolidButton>
+    </div>
+  </form>
+</Modal>

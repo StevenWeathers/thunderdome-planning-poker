@@ -6,13 +6,13 @@ import (
 	"errors"
 	"io"
 	"net/http"
-	"time"
 
 	"github.com/ctreminiom/go-atlassian/v2/pkg/infra/models"
 	"go.uber.org/zap"
 
 	jira "github.com/StevenWeathers/thunderdome-planning-poker/internal/atlassian/jira"
 	jira_data_center "github.com/StevenWeathers/thunderdome-planning-poker/internal/atlassian/jiraDataCenter"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/httpx"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -304,8 +304,14 @@ func (s *Service) handleJiraStoryJQLSearch() http.HandlerFunc {
 			return
 		}
 
+		if instance.Status == thunderdome.ConnectionStatusReconnect {
+			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID,
+				"Jira rejected the access token, replace it on your profile"))
+			return
+		}
+
 		// Jira can take longer than the server's write timeout
-		_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(httpx.DefaultTimeout + 5*time.Second))
+		allowSlowCall(w)
 
 		// check here for DataCenter
 		if instance.JiraDataCenter {
@@ -321,6 +327,7 @@ func (s *Service) handleJiraStoryJQLSearch() http.HandlerFunc {
 				s.jiraSearchFailure(err, errorTitle, w, r, ctx, userID, instanceID, fields, req)
 				return
 			}
+			s.jiraSearchSucceeded(ctx, instanceID)
 			s.Success(w, r, http.StatusOK, stories, nil)
 
 		} else {
@@ -336,6 +343,7 @@ func (s *Service) handleJiraStoryJQLSearch() http.HandlerFunc {
 				s.jiraSearchFailure(err, errorTitle, w, r, ctx, userID, instanceID, fields, req)
 				return
 			}
+			s.jiraSearchSucceeded(ctx, instanceID)
 			s.Success(w, r, http.StatusOK, stories, nil)
 		}
 
@@ -386,12 +394,22 @@ func (s *Service) jiraSearchFailure(err error, errorTitle string, w http.Respons
 	case errors.Is(err, models.ErrBadRequest):
 		message = "Jira rejected the search, check the JQL"
 	case errors.Is(err, models.ErrUnauthorized), errors.Is(err, jira_data_center.ErrUnauthorized):
-		message = "Jira rejected the access token"
+		message = "Jira rejected the access token, replace it on your profile"
+		if s.IntegrationSvc != nil {
+			s.IntegrationSvc.Rejected(ctx, instanceID)
+		}
 	case errors.Is(err, httpx.ErrAddressNotAllowed):
 		message = "This server does not allow connecting to that Jira address"
 	}
 
 	s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, message))
+}
+
+// jiraSearchSucceeded notes on the connection that it was used
+func (s *Service) jiraSearchSucceeded(ctx context.Context, instanceID string) {
+	if s.IntegrationSvc != nil {
+		s.IntegrationSvc.Used(ctx, instanceID, integration.UsedForPokerImport)
+	}
 }
 
 // outboundClient calls other tools at addresses people type
