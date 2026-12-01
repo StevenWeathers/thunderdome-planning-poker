@@ -1645,6 +1645,77 @@ const pt: Translation = {
   jiraSearchUseFilters: 'Usar os filtros em vez disso',
   jiraSearchPick: 'Escolha um projeto, ou informe palavras ou chaves de issues',
   jiraSearchNoResultsHint: 'Tente outro status, como “Qualquer status”, ou menos filtros.',
+  projectImportTitle: 'Importar do Jira',
+  projectImportOpen: 'Importar tarefas',
+  projectImportSettingsDescription: 'Copie as tarefas de um projeto do Jira para este projeto como itens de trabalho.',
+  projectImportIntro:
+    'Copie as tarefas de um projeto do Jira para este projeto como itens de trabalho. É uma cópia única, não uma sincronização. As tarefas importadas antes ficam intactas e só as novas são adicionadas. Ninguém é notificado.',
+  projectImportConnection: 'Conexão do Jira',
+  projectImportChooseConnection: 'Escolha uma conexão',
+  projectImportNoConnection:
+    'Você não tem nenhuma conexão do Jira que funcione. Adicione ou reconecte uma no seu perfil primeiro.',
+  projectImportJiraProject: 'Projeto do Jira',
+  projectImportChooseProject: 'Escolha um projeto',
+  projectImportRead: 'Ler as tarefas',
+  projectImportReading: 'Lendo as tarefas do Jira',
+  projectImportReadCount: '{count} tarefas lidas até agora',
+  projectImportWriting: 'Criando itens de trabalho',
+  projectImportWriteCount: '{done} de {total} tarefas concluídas',
+  projectImportCancel: 'Cancelar importação',
+  projectImportCancelled: 'A importação foi cancelada. Os itens de trabalho já criados são mantidos.',
+  projectImportMappingTitle: 'Relacionar o Jira a este projeto',
+  projectImportMappingIntro:
+    'Encontradas {count} tarefas em {project}. Escolha em que cada nome usado no Jira se torna neste projeto.',
+  projectImportTruncated:
+    'O projeto tem mais tarefas do que uma importação lê. Somente as primeiras {count} foram lidas.',
+  projectImportTypes: 'Tipos',
+  projectImportStatuses: 'Status',
+  projectImportPriorities: 'Prioridades',
+  projectImportPeople: 'Pessoas',
+  projectImportIssues: '{count} tarefas',
+  projectImportChoose: 'Escolher…',
+  projectImportNoPriority: 'Sem prioridade',
+  projectImportKeepName: 'Manter o nome como texto',
+  projectImportPeopleHint:
+    'As pessoas são relacionadas pelo e-mail verificado. Quem não for relacionado é mantido com o nome escrito na tarefa e não pode ser notificado nem usado como filtro.',
+  projectImportFindings: 'O que muda para caber',
+  projectImportFindingTitleCut: '{count} títulos têm mais de 255 caracteres e são encurtados.',
+  projectImportFindingPointsDropped: '{count} tarefas têm pontos de história longos demais para manter. Ficam vazios.',
+  projectImportFindingLabelsDropped: '{count} tarefas têm mais de 10 etiquetas. Apenas as 10 primeiras são mantidas.',
+  projectImportFindingLabelCut: '{count} tarefas têm uma etiqueta com mais de 50 caracteres, que é encurtada.',
+  projectImportFindingParentMissing:
+    '{count} tarefas estão sob um item pai que não está nesta importação. Ficam sem pai.',
+  projectImportFindingTooDeep:
+    '{count} tarefas estão aninhadas mais fundo do que os itens de trabalho permitem. Em vez disso, são vinculadas ao pai como relacionadas.',
+  projectImportFindingLinkConverted:
+    '{count} tarefas têm vínculos de um tipo que os itens de trabalho não têm. Tornam-se vínculos de relação.',
+  projectImportFindingLinkMissing:
+    '{count} tarefas estão vinculadas a tarefas que não estão nesta importação. Esses vínculos são omitidos.',
+  projectImportPreview: 'Salvar e visualizar',
+  projectImportPreviewCreate: '{count} itens de trabalho serão criados.',
+  projectImportPreviewParents:
+    '{count} tarefas não podem ficar sob o pai com os tipos escolhidos. Em vez disso, são vinculadas a ele como relacionadas.',
+  projectImportPreviewPeople: '{matched} pessoas relacionadas a usuários, {text} mantidas como nomes.',
+  projectImportNeedsPreview: 'Salve suas escolhas e visualize antes de importar.',
+  projectImportRun: 'Importar {count} tarefas',
+  projectImportDone: 'A importação foi concluída',
+  projectImportFailedTitle: 'A importação parou',
+  projectImportFailed: 'Algo deu errado e não foi possível continuar. O que foi criado é mantido.',
+  projectImportFailedUnauthorized: 'O Jira recusou o token da conexão. Reconecte-a no seu perfil e importe novamente.',
+  projectImportFailedUnavailable: 'A conexão não existe mais. Adicione-a novamente no seu perfil e importe novamente.',
+  projectImportFailedSubscription: 'A importação exige uma assinatura, que terminou.',
+  projectImportReportCounts:
+    '{created} criados, {skipped} ignorados por já terem sido importados, {failed} não puderam ser importados.',
+  projectImportViewItems: 'Ver itens de trabalho',
+  projectImportAgain: 'Iniciar outra importação',
+  projectImportErrorActive: 'Este projeto já tem uma importação em andamento.',
+  projectImportErrorSubscription:
+    'A importação exige que a equipe ou organização proprietária do projeto tenha uma assinatura.',
+  projectImportErrorMapping:
+    'Algumas escolhas estão faltando ou não são mais oferecidas. Recarregue e tente novamente.',
+  projectImportErrorState: 'A importação não está em um estado em que isso possa ser feito. Recarregue a página.',
+  workItemHistoryImported: 'Importado de',
+  workItemImportedName: 'Nomeado na tarefa importada como: {name}',
 };
 
 export default pt;

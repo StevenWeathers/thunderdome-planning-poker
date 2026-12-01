@@ -82,7 +82,8 @@ const itemColumns = `i.id, i.project_id, i.parent_id, COALESCE(parent.item_key, 
 	i.created_by, COALESCE(i.external_reference_id, ''), COALESCE(i.external_reference_link, ''),
 	i.created_at, i.updated_at, i.archived_at, array_to_json(i.labels), reporter.id, COALESCE(reporter.name, ''),
 	COALESCE(reporter.email, ''), COALESCE(reporter.avatar, ''), COALESCE(reporter.picture, ''), i.release_id,
-	COALESCE(rel.name, ''), i.sprint_id, COALESCE(sprint.name, ''), COALESCE(parent.title, '')`
+	COALESCE(rel.name, ''), i.sprint_id, COALESCE(sprint.name, ''), COALESCE(parent.title, ''), i.imported_reporter,
+	i.imported_assignee`
 
 const itemTables = `FROM thunderdome.project_item i
 	LEFT JOIN thunderdome.project_item parent ON parent.id = i.parent_id
@@ -105,6 +106,7 @@ func scanItem(row interface{ Scan(dest ...any) error }, item *thunderdome.Item, 
 		&item.CreatedBy, &item.ExternalReferenceID, &item.ExternalReferenceLink,
 		&item.CreatedAt, &item.UpdatedAt, &item.ArchivedAt, &labels, &reporterID, &reporter.Name, &reporterEmail, &reporter.Avatar,
 		&reporter.PictureURL, &item.ReleaseID, &item.ReleaseName, &item.SprintID, &item.SprintName, &item.ParentTitle,
+		&item.ImportedReporter, &item.ImportedAssignee,
 	}, extra...)...); err != nil {
 		return err
 	}

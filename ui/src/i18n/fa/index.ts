@@ -1632,6 +1632,75 @@ const fa: Translation = {
   jiraSearchUseFilters: 'استفاده از فیلترها',
   jiraSearchPick: 'یک پروژه انتخاب کنید، یا کلمات یا کلیدهای موارد را وارد کنید',
   jiraSearchNoResultsHint: 'وضعیت دیگری مانند «هر وضعیتی» یا فیلترهای کمتری را امتحان کنید.',
+  projectImportTitle: 'درون‌ریزی از Jira',
+  projectImportOpen: 'درون‌ریزی مسائل',
+  projectImportSettingsDescription: 'مسائل یک پروژه Jira را به‌عنوان آیتم‌های کاری در این پروژه کپی کنید.',
+  projectImportIntro:
+    'مسائل یک پروژه Jira را به‌عنوان آیتم‌های کاری در این پروژه کپی کنید. این یک کپی یک‌باره است، نه همگام‌سازی. مسائلی که قبلاً درون‌ریزی شده‌اند دست‌نخورده می‌مانند و فقط مسائل جدید اضافه می‌شوند. به هیچ‌کس اطلاع‌رسانی نمی‌شود.',
+  projectImportConnection: 'اتصال Jira',
+  projectImportChooseConnection: 'یک اتصال انتخاب کنید',
+  projectImportNoConnection: 'هیچ اتصال Jira فعالی ندارید. ابتدا در نمایه خود یکی اضافه یا دوباره متصل کنید.',
+  projectImportJiraProject: 'پروژه Jira',
+  projectImportChooseProject: 'یک پروژه انتخاب کنید',
+  projectImportRead: 'خواندن مسائل',
+  projectImportReading: 'در حال خواندن مسائل از Jira',
+  projectImportReadCount: 'تاکنون {count} مسئله خوانده شده است',
+  projectImportWriting: 'در حال ساخت آیتم‌های کاری',
+  projectImportWriteCount: '{done} از {total} مسئله انجام شد',
+  projectImportCancel: 'لغو درون‌ریزی',
+  projectImportCancelled: 'درون‌ریزی لغو شد. آیتم‌های کاری که ساخته شده بودند حفظ می‌شوند.',
+  projectImportMappingTitle: 'تطبیق Jira با این پروژه',
+  projectImportMappingIntro:
+    '{count} مسئله در {project} پیدا شد. انتخاب کنید هر نام مورد استفاده در Jira در این پروژه چه شود.',
+  projectImportTruncated: 'پروژه مسائل بیشتری از آنچه یک درون‌ریزی می‌خواند دارد. فقط {count} مسئله اول خوانده شد.',
+  projectImportTypes: 'انواع',
+  projectImportStatuses: 'وضعیت‌ها',
+  projectImportPriorities: 'اولویت‌ها',
+  projectImportPeople: 'افراد',
+  projectImportIssues: '{count} مسئله',
+  projectImportChoose: 'انتخاب کنید…',
+  projectImportNoPriority: 'بدون اولویت',
+  projectImportKeepName: 'نام به‌صورت متن حفظ شود',
+  projectImportPeopleHint:
+    'افراد بر اساس ایمیل تأییدشده‌شان تطبیق داده می‌شوند. هر کس تطبیق داده نشود با نامی که روی مسئله نوشته شده حفظ می‌شود و نمی‌توان به او اطلاع‌رسانی کرد یا بر اساس او فیلتر کرد.',
+  projectImportFindings: 'چه چیزی برای تطبیق تغییر می‌کند',
+  projectImportFindingTitleCut: '{count} عنوان بیش از ۲۵۵ نویسه دارند و کوتاه می‌شوند.',
+  projectImportFindingPointsDropped:
+    '{count} مسئله امتیاز داستانی دارند که برای حفظ بیش از حد طولانی است. خالی می‌مانند.',
+  projectImportFindingLabelsDropped: '{count} مسئله بیش از ۱۰ برچسب دارند. فقط ۱۰ برچسب اول حفظ می‌شود.',
+  projectImportFindingLabelCut: '{count} مسئله برچسبی بیش از ۵۰ نویسه دارند که کوتاه می‌شود.',
+  projectImportFindingParentMissing: '{count} مسئله زیر والدی هستند که در این درون‌ریزی نیست. والد ندارند.',
+  projectImportFindingTooDeep:
+    '{count} مسئله عمیق‌تر از حد آیتم‌های کاری تو در تو هستند. به‌جای آن به‌عنوان مرتبط به والدشان پیوند می‌خورند.',
+  projectImportFindingLinkConverted:
+    '{count} مسئله پیوندهایی از نوعی دارند که آیتم‌های کاری ندارند. به پیوند مرتبط تبدیل می‌شوند.',
+  projectImportFindingLinkMissing:
+    '{count} مسئله به مسائلی پیوند دارند که در این درون‌ریزی نیستند. آن پیوندها کنار گذاشته می‌شوند.',
+  projectImportPreview: 'ذخیره و پیش‌نمایش',
+  projectImportPreviewCreate: '{count} آیتم کاری ساخته خواهد شد.',
+  projectImportPreviewParents:
+    '{count} مسئله با نوع‌های انتخاب‌شده نمی‌توانند زیر والدشان بمانند. به‌جای آن به‌عنوان مرتبط به آن پیوند می‌خورند.',
+  projectImportPreviewPeople: '{matched} نفر با کاربران تطبیق داده شدند، {text} به‌صورت نام حفظ شدند.',
+  projectImportNeedsPreview: 'پیش از درون‌ریزی، انتخاب‌های خود را ذخیره و پیش‌نمایش کنید.',
+  projectImportRun: 'درون‌ریزی {count} مسئله',
+  projectImportDone: 'درون‌ریزی انجام شد',
+  projectImportFailedTitle: 'درون‌ریزی متوقف شد',
+  projectImportFailed: 'مشکلی پیش آمد و نتوانست ادامه یابد. آنچه ساخته شده حفظ می‌شود.',
+  projectImportFailedUnauthorized:
+    'Jira توکن اتصال را رد کرد. آن را در نمایه خود دوباره متصل کنید و سپس دوباره درون‌ریزی کنید.',
+  projectImportFailedUnavailable:
+    'اتصال دیگر وجود ندارد. آن را در نمایه خود دوباره اضافه کنید و سپس دوباره درون‌ریزی کنید.',
+  projectImportFailedSubscription: 'درون‌ریزی به اشتراک نیاز دارد که به پایان رسیده است.',
+  projectImportReportCounts: '{created} ساخته شد، {skipped} به دلیل درون‌ریزی قبلی رد شد، {failed} درون‌ریزی نشد.',
+  projectImportViewItems: 'مشاهده آیتم‌های کاری',
+  projectImportAgain: 'شروع درون‌ریزی دیگر',
+  projectImportErrorActive: 'این پروژه از قبل یک درون‌ریزی در جریان دارد.',
+  projectImportErrorSubscription: 'درون‌ریزی نیاز دارد که تیم یا سازمان مالک پروژه اشتراک داشته باشد.',
+  projectImportErrorMapping:
+    'برخی انتخاب‌ها وجود ندارند یا دیگر ارائه نمی‌شوند. صفحه را دوباره بارگیری کنید و دوباره تلاش کنید.',
+  projectImportErrorState: 'درون‌ریزی در وضعیتی نیست که بتوان این کار را انجام داد. صفحه را دوباره بارگیری کنید.',
+  workItemHistoryImported: 'درون‌ریزی‌شده از',
+  workItemImportedName: 'در مسئله درون‌ریزی‌شده با این نام آمده است: {name}',
 };
 
 export default fa;

@@ -1641,6 +1641,80 @@ const es: Translation = {
   jiraSearchUseFilters: 'Usar mejor los filtros',
   jiraSearchPick: 'Elige un proyecto, o escribe palabras o claves de incidencias',
   jiraSearchNoResultsHint: 'Prueba otro estado, como «Cualquier estado», o menos filtros.',
+  projectImportTitle: 'Importar desde Jira',
+  projectImportOpen: 'Importar incidencias',
+  projectImportSettingsDescription:
+    'Copia las incidencias de un proyecto de Jira en este proyecto como elementos de trabajo.',
+  projectImportIntro:
+    'Copia las incidencias de un proyecto de Jira en este proyecto como elementos de trabajo. Es una copia única, no una sincronización. Las incidencias importadas antes no se tocan y solo se añaden las nuevas. No se notifica a nadie.',
+  projectImportConnection: 'Conexión de Jira',
+  projectImportChooseConnection: 'Elige una conexión',
+  projectImportNoConnection:
+    'No tienes ninguna conexión de Jira que funcione. Añade o vuelve a conectar una en tu perfil primero.',
+  projectImportJiraProject: 'Proyecto de Jira',
+  projectImportChooseProject: 'Elige un proyecto',
+  projectImportRead: 'Leer las incidencias',
+  projectImportReading: 'Leyendo las incidencias de Jira',
+  projectImportReadCount: '{count} incidencias leídas hasta ahora',
+  projectImportWriting: 'Creando elementos de trabajo',
+  projectImportWriteCount: '{done} de {total} incidencias hechas',
+  projectImportCancel: 'Cancelar la importación',
+  projectImportCancelled: 'Se canceló la importación. Los elementos de trabajo ya creados se conservan.',
+  projectImportMappingTitle: 'Relacionar Jira con este proyecto',
+  projectImportMappingIntro:
+    'Se encontraron {count} incidencias en {project}. Elige en qué se convierte en este proyecto cada nombre usado en Jira.',
+  projectImportTruncated:
+    'El proyecto tiene más incidencias de las que lee una importación. Solo se leyeron las primeras {count}.',
+  projectImportTypes: 'Tipos',
+  projectImportStatuses: 'Estados',
+  projectImportPriorities: 'Prioridades',
+  projectImportPeople: 'Personas',
+  projectImportIssues: '{count} incidencias',
+  projectImportChoose: 'Elegir…',
+  projectImportNoPriority: 'Sin prioridad',
+  projectImportKeepName: 'Conservar el nombre como texto',
+  projectImportPeopleHint:
+    'Las personas se relacionan por su correo verificado. A quien no se relacione se le conserva el nombre escrito en la incidencia, y no se le puede notificar ni filtrar por él.',
+  projectImportFindings: 'Qué cambia para encajar',
+  projectImportFindingTitleCut: '{count} títulos superan los 255 caracteres y se acortan.',
+  projectImportFindingPointsDropped:
+    '{count} incidencias tienen puntos de historia demasiado largos para conservarlos. Se dejan vacíos.',
+  projectImportFindingLabelsDropped:
+    '{count} incidencias tienen más de 10 etiquetas. Solo se conservan las 10 primeras.',
+  projectImportFindingLabelCut: '{count} incidencias tienen una etiqueta de más de 50 caracteres, que se acorta.',
+  projectImportFindingParentMissing:
+    '{count} incidencias están bajo un elemento superior que no está en esta importación. No tienen elemento superior.',
+  projectImportFindingTooDeep:
+    '{count} incidencias están anidadas más profundamente de lo que permiten los elementos de trabajo. Se enlazan con su elemento superior como relacionadas.',
+  projectImportFindingLinkConverted:
+    '{count} incidencias tienen enlaces de un tipo que los elementos de trabajo no tienen. Pasan a ser enlaces de relación.',
+  projectImportFindingLinkMissing:
+    '{count} incidencias están enlazadas con incidencias que no están en esta importación. Esos enlaces se omiten.',
+  projectImportPreview: 'Guardar y previsualizar',
+  projectImportPreviewCreate: 'Se crearán {count} elementos de trabajo.',
+  projectImportPreviewParents:
+    '{count} incidencias no pueden quedar bajo su elemento superior con los tipos elegidos. Se enlazan con él como relacionadas.',
+  projectImportPreviewPeople: '{matched} personas relacionadas con usuarios, {text} conservadas como nombres.',
+  projectImportNeedsPreview: 'Guarda tus elecciones y previsualiza antes de importar.',
+  projectImportRun: 'Importar {count} incidencias',
+  projectImportDone: 'La importación ha terminado',
+  projectImportFailedTitle: 'La importación se detuvo',
+  projectImportFailed: 'Algo salió mal y no pudo continuar. Lo que se creó se conserva.',
+  projectImportFailedUnauthorized:
+    'Jira rechazó el token de la conexión. Vuelve a conectarla en tu perfil y luego importa de nuevo.',
+  projectImportFailedUnavailable: 'La conexión ya no existe. Añádela de nuevo en tu perfil y luego importa de nuevo.',
+  projectImportFailedSubscription: 'Importar requiere una suscripción, que ha terminado.',
+  projectImportReportCounts:
+    '{created} creados, {skipped} omitidos por haberse importado antes, {failed} no se pudieron importar.',
+  projectImportViewItems: 'Ver elementos de trabajo',
+  projectImportAgain: 'Iniciar otra importación',
+  projectImportErrorActive: 'Este proyecto ya tiene una importación en curso.',
+  projectImportErrorSubscription:
+    'Importar requiere que el equipo o la organización propietaria del proyecto tenga una suscripción.',
+  projectImportErrorMapping: 'Faltan algunas elecciones o ya no se ofrecen. Recarga e inténtalo de nuevo.',
+  projectImportErrorState: 'La importación no está en un estado en el que se pueda hacer eso. Recarga la página.',
+  workItemHistoryImported: 'Importado desde',
+  workItemImportedName: 'Nombrado en la incidencia importada como: {name}',
 };
 
 export default es;

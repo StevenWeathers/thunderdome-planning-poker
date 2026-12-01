@@ -820,6 +820,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			return a.userOnly(a.signedInOnly(a.registeredUserOnly(a.projectAdminOnly(h))))
 		}
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/imports", projectImport(a.handleProjectImportStart()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/imports/current", projectImport(a.handleProjectImportCurrent()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/imports/{importId}", projectImport(a.handleProjectImportGet()))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/imports/{importId}", projectImport(a.handleProjectImportCancel()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/imports/{importId}/mapping", projectImport(a.handleProjectImportMappingGet()))

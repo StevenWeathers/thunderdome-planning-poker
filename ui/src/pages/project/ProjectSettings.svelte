@@ -111,6 +111,14 @@
         {/key}
       </div>
 
+      <div class="mb-8 rounded-lg bg-white dark:bg-gray-800 shadow p-4 md:p-6" data-testid="project-import-card">
+        <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">{$LL.projectImportTitle()}</h2>
+        <p class="mb-4 text-gray-700 dark:text-gray-300">{$LL.projectImportSettingsDescription()}</p>
+        <SolidButton href="{appRoutes.projects}/{projectId}/import" testid="project-import-link">
+          {$LL.projectImportOpen()}
+        </SolidButton>
+      </div>
+
       <div class="rounded-lg border border-red-300 dark:border-red-700 p-4 md:p-6">
         <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">{$LL.removeProject()}</h2>
         <p class="mb-4 text-gray-700 dark:text-gray-300">{$LL.projectRemoveDescription()}</p>

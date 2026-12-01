@@ -26,6 +26,7 @@ const (
 type ImportStore interface {
 	CreateImport(ctx context.Context, imp thunderdome.ProjectImport) (thunderdome.ProjectImport, error)
 	GetImport(ctx context.Context, projectID string, importID string) (thunderdome.ProjectImport, error)
+	CurrentImport(ctx context.Context, projectID string) (thunderdome.ProjectImport, error)
 	ClaimImport(ctx context.Context, lease time.Duration) (thunderdome.ProjectImport, bool, error)
 	AddScanned(ctx context.Context, importID string, items []thunderdome.ImportItem, cursor string) (int, error)
 	ScannedForSummary(ctx context.Context, importID string) ([]thunderdome.ImportItem, error)
@@ -120,6 +121,11 @@ func (s *Service) StartImport(ctx context.Context, actor Actor, projectID string
 	s.wake()
 
 	return started, nil
+}
+
+// CurrentImport returns the import the project is busy with, otherwise the latest that ended
+func (s *Service) CurrentImport(ctx context.Context, projectID string) (thunderdome.ProjectImport, error) {
+	return s.Imports.CurrentImport(ctx, projectID)
 }
 
 // GetImport returns an import of the project

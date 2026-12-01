@@ -2524,6 +2524,13 @@ definitions:
         type: string
       id:
         type: string
+      importedAssignee:
+        type: string
+      importedReporter:
+        description: |-
+          ImportedReporter and ImportedAssignee are the names written on the issue an item was imported from, for people
+          who have no account here. They can't be notified or filtered by.
+        type: string
       itemKey:
         type: string
       labels:
@@ -13352,6 +13359,36 @@ paths:
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
       summary: Run Project Import
+      tags:
+      - project
+  /projects/{projectId}/imports/current:
+    get:
+      description: |-
+        the import the project is busy with, otherwise the latest that ended, so that someone who left can
+        come back to it. The data is empty for a project that has had none.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectImport'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Current Project Import
       tags:
       - project
   /projects/{projectId}/invites:

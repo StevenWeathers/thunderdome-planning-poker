@@ -2,6 +2,7 @@ package http
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 
@@ -218,5 +219,35 @@ func (s *Service) handleProjectImportRun() http.HandlerFunc {
 		}
 
 		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleProjectImportCurrent returns the import a project is busy with, or the latest that ended
+//
+//	@Summary		Get Current Project Import
+//	@Description	the import the project is busy with, otherwise the latest that ended, so that someone who left can
+//	@Description	come back to it. The data is empty for a project that has had none.
+//	@Tags			project
+//	@Produce		json
+//	@Param			projectId	path	string	true	"the project ID"
+//	@Success		200			object	standardJsonResponse{data=thunderdome.ProjectImport}
+//	@Failure		400			object	standardJsonResponse{}
+//	@Router			/projects/{projectId}/imports/current [get]
+func (s *Service) handleProjectImportCurrent() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !s.validIDs(w, r, "projectId") {
+			return
+		}
+
+		current, err := s.IntegrationSvc.CurrentImport(r.Context(), r.PathValue("projectId"))
+		if errors.Is(err, thunderdome.ErrImportNotFound) {
+			s.Success(w, r, http.StatusOK, nil, nil)
+			return
+		} else if err != nil {
+			s.connectionFailure(w, r, "handleProjectImportCurrent", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, current, nil)
 	}
 }

@@ -14064,6 +14064,53 @@ const docTemplate = `{
                 }
             }
         },
+        "/projects/{projectId}/imports/current": {
+            "get": {
+                "description": "the import the project is busy with, otherwise the latest that ended, so that someone who left can\ncome back to it. The data is empty for a project that has had none.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Get Current Project Import",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ProjectImport"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/projects/{projectId}/imports/{importId}": {
             "get": {
                 "description": "where an import of another tool's issues has got to, and once its issues are read, what they hold",
@@ -34358,6 +34405,13 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "id": {
+                    "type": "string"
+                },
+                "importedAssignee": {
+                    "type": "string"
+                },
+                "importedReporter": {
+                    "description": "ImportedReporter and ImportedAssignee are the names written on the issue an item was imported from, for people\nwho have no account here. They can't be notified or filtered by.",
                     "type": "string"
                 },
                 "itemKey": {

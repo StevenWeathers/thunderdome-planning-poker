@@ -61,6 +61,10 @@ func (s *importSvcStub) StartImportRun(_ context.Context, projectID string, impo
 	return s.err
 }
 
+func (s *importSvcStub) CurrentImport(context.Context, string) (thunderdome.ProjectImport, error) {
+	return thunderdome.ProjectImport{ID: childID, State: thunderdome.ImportStateRunning}, s.err
+}
+
 func importRequest(method string, body string) *http.Request {
 	req := httptest.NewRequest(method, "/", strings.NewReader(body))
 	req.SetPathValue("projectId", scopeItemID)
@@ -237,4 +241,22 @@ func TestProjectImportRun(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestProjectImportCurrent(t *testing.T) {
+	validate = validator.New()
+	stub := &importSvcStub{}
+	s := &Service{IntegrationSvc: stub, Logger: otelzap.New(zap.NewNop())}
+
+	res := httptest.NewRecorder()
+	s.handleProjectImportCurrent()(res, importRequest(http.MethodGet, ""))
+	require.Equal(t, http.StatusOK, res.Code)
+	assert.Contains(t, res.Body.String(), `"state":"running"`)
+
+	// a project that has had none is not an error, there is just nothing to come back to
+	stub.err = thunderdome.ErrImportNotFound
+	res = httptest.NewRecorder()
+	s.handleProjectImportCurrent()(res, importRequest(http.MethodGet, ""))
+	require.Equal(t, http.StatusOK, res.Code)
+	assert.Contains(t, res.Body.String(), `"data":{}`)
 }

@@ -70,6 +70,7 @@ export type ItemRelation = {
 export type ItemHistoryField =
   | 'links'
   | 'created'
+  | 'imported'
   | 'archived'
   | 'restored'
   | 'title'
@@ -170,6 +171,9 @@ export type WorkItem = {
   assignees: ItemAssignee[];
   /** who raised the item, null when their account is gone */
   reporter: ItemAssignee | null;
+  /** the names written on the issue an item was imported from, for people with no account here */
+  importedReporter?: string;
+  importedAssignee?: string;
   labels: string[];
   /** null when in no release */
   releaseId?: string | null;

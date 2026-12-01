@@ -58,6 +58,13 @@ func (s *importStore) GetImport(context.Context, string, string) (thunderdome.Pr
 	return s.imp, nil
 }
 
+func (s *importStore) CurrentImport(context.Context, string) (thunderdome.ProjectImport, error) {
+	if s.imp.ID == "" {
+		return s.imp, thunderdome.ErrImportNotFound
+	}
+	return s.imp, nil
+}
+
 func (s *importStore) ClaimImport(context.Context, time.Duration) (thunderdome.ProjectImport, bool, error) {
 	if s.imp.ID == "" || (s.imp.State != thunderdome.ImportStateScanning && s.imp.State != thunderdome.ImportStateRunning) || s.claimed {
 		return s.imp, false, nil

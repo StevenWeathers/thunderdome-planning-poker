@@ -1,0 +1,241 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+
+  import SolidButton from '../../global/SolidButton.svelte';
+  import HollowButton from '../../global/HollowButton.svelte';
+  import SelectInput from '../../forms/SelectInput.svelte';
+  import { itemLookupName } from '../../workitem/itemLookups';
+  import { importErrorMessage } from './importErrors';
+  import LL from '../../../i18n/i18n-svelte';
+
+  import type { ApiClient } from '../../../types/apiclient';
+  import type { NotificationService } from '../../../types/notifications';
+  import type { ItemLookup, ItemLookupKind } from '../../../types/workitem';
+  import {
+    personKey,
+    type ImportMapping,
+    type ImportMappingOptions,
+    type ImportPreview,
+    type ProjectImport,
+  } from '../../../types/projectimport';
+
+  interface Props {
+    projectId: string;
+    /** an import whose issues are read */
+    projectImport: ProjectImport;
+    /** called when the import has been started */
+    onrun: () => void;
+    oncancel: () => void;
+    xfetch: ApiClient;
+    notifications: NotificationService;
+  }
+
+  let { projectId, projectImport, onrun, oncancel, xfetch, notifications }: Props = $props();
+
+  let options = $state<ImportMappingOptions | null>(null);
+  let mapping = $state<ImportMapping>({ types: {}, statuses: {}, priorities: {}, people: {} });
+  // what saving the choices says importing would do, until a choice is changed
+  let preview = $state<ImportPreview | null>(null);
+  let working = $state(false);
+
+  const summary = $derived(projectImport.summary!);
+  const base = $derived(`/api/projects/${projectId}/imports/${projectImport.id}`);
+  // every type and status the issues use needs an entry before the choices can be saved
+  const complete = $derived(
+    summary.types.every(t => mapping.types[t.name]) && summary.statuses.every(s => mapping.statuses[s.name]),
+  );
+
+  const fail = async (error: unknown) => notifications.danger(await importErrorMessage(error, $LL));
+  const name = (entry: ItemLookup, kind: ItemLookupKind) => itemLookupName(entry, kind, $LL);
+
+  function choose() {
+    preview = null;
+  }
+
+  function load() {
+    xfetch(`${base}/mapping`)
+      .then(res => res.json())
+      .then(result => {
+        options = result.data as ImportMappingOptions;
+        const chosen = options.saved ?? options.suggested;
+        mapping = {
+          types: { ...chosen.types },
+          statuses: { ...chosen.statuses },
+          priorities: { ...chosen.priorities },
+          people: { ...chosen.people },
+        };
+      })
+      .catch(fail);
+  }
+
+  function save() {
+    working = true;
+    xfetch(`${base}/mapping`, { method: 'PUT', body: mapping })
+      .then(res => res.json())
+      .then(result => (preview = result.data as ImportPreview))
+      .catch(fail)
+      .finally(() => (working = false));
+  }
+
+  function run() {
+    working = true;
+    xfetch(`${base}/run`, { method: 'POST' })
+      .then(() => onrun())
+      .catch(fail)
+      .finally(() => (working = false));
+  }
+
+  onMount(load);
+
+  const findingMessages: Record<string, (count: number) => string> = {
+    TITLE_CUT: count => $LL.projectImportFindingTitleCut({ count }),
+    STORY_POINTS_DROPPED: count => $LL.projectImportFindingPointsDropped({ count }),
+    LABELS_DROPPED: count => $LL.projectImportFindingLabelsDropped({ count }),
+    LABEL_CUT: count => $LL.projectImportFindingLabelCut({ count }),
+    PARENT_NOT_IN_IMPORT: count => $LL.projectImportFindingParentMissing({ count }),
+    HIERARCHY_TOO_DEEP: count => $LL.projectImportFindingTooDeep({ count }),
+    LINK_CONVERTED: count => $LL.projectImportFindingLinkConverted({ count }),
+    LINK_NOT_IN_IMPORT: count => $LL.projectImportFindingLinkMissing({ count }),
+  };
+</script>
+
+<div class="space-y-6" data-testid="import-mapping">
+  <div>
+    <h2 class="text-2xl font-semibold font-rajdhani dark:text-white">{$LL.projectImportMappingTitle()}</h2>
+    <p class="text-gray-700 dark:text-gray-300">
+      {$LL.projectImportMappingIntro({ count: summary.total, project: projectImport.containerKey })}
+    </p>
+    {#if summary.truncated}
+      <p class="text-amber-700 dark:text-amber-400" data-testid="import-truncated">
+        {$LL.projectImportTruncated({ count: summary.total })}
+      </p>
+    {/if}
+  </div>
+
+  {#if options}
+    <section>
+      <h3 class="text-xl font-semibold font-rajdhani dark:text-white">{$LL.projectImportTypes()}</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2 mt-2">
+        {#each summary.types as type (type.name)}
+          <label class="flex flex-col gap-1 text-gray-700 dark:text-gray-300">
+            <span>{type.name} <span class="text-sm">({$LL.projectImportIssues({ count: type.count })})</span></span>
+            <SelectInput bind:value={mapping.types[type.name]} onchange={choose} data-testid="map-type-{type.name}">
+              <option value="">{$LL.projectImportChoose()}</option>
+              {#each options.types as entry (entry.id)}
+                <option value={entry.id}>{name(entry, 'types')}</option>
+              {/each}
+            </SelectInput>
+          </label>
+        {/each}
+      </div>
+    </section>
+
+    <section>
+      <h3 class="text-xl font-semibold font-rajdhani dark:text-white">{$LL.projectImportStatuses()}</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2 mt-2">
+        {#each summary.statuses as status (status.name)}
+          <label class="flex flex-col gap-1 text-gray-700 dark:text-gray-300">
+            <span>{status.name} <span class="text-sm">({$LL.projectImportIssues({ count: status.count })})</span></span>
+            <SelectInput bind:value={mapping.statuses[status.name]} onchange={choose} data-testid="map-status-{status.name}">
+              <option value="">{$LL.projectImportChoose()}</option>
+              {#each options.statuses as entry (entry.id)}
+                <option value={entry.id}>{name(entry, 'statuses')}</option>
+              {/each}
+            </SelectInput>
+          </label>
+        {/each}
+      </div>
+    </section>
+
+    {#if summary.priorities.length > 0}
+      <section>
+        <h3 class="text-xl font-semibold font-rajdhani dark:text-white">{$LL.projectImportPriorities()}</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2 mt-2">
+          {#each summary.priorities as priority (priority.name)}
+            <label class="flex flex-col gap-1 text-gray-700 dark:text-gray-300">
+              <span>
+                {priority.name} <span class="text-sm">({$LL.projectImportIssues({ count: priority.count })})</span>
+              </span>
+              <SelectInput
+                bind:value={mapping.priorities[priority.name]}
+                onchange={choose}
+                data-testid="map-priority-{priority.name}"
+              >
+                <option value="">{$LL.projectImportNoPriority()}</option>
+                {#each options.priorities as entry (entry.id)}
+                  <option value={entry.id}>{name(entry, 'priorities')}</option>
+                {/each}
+              </SelectInput>
+            </label>
+          {/each}
+        </div>
+      </section>
+    {/if}
+
+    {#if summary.people.length > 0}
+      <section>
+        <h3 class="text-xl font-semibold font-rajdhani dark:text-white">{$LL.projectImportPeople()}</h3>
+        <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.projectImportPeopleHint()}</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2 mt-2">
+          {#each summary.people as person (personKey(person))}
+            <label class="flex flex-col gap-1 text-gray-700 dark:text-gray-300">
+              <span>{person.name} <span class="text-sm">({$LL.projectImportIssues({ count: person.count })})</span></span>
+              <SelectInput
+                bind:value={mapping.people[personKey(person)]}
+                onchange={choose}
+                data-testid="map-person-{personKey(person)}"
+              >
+                <option value="">{$LL.projectImportKeepName()}</option>
+                {#each options.users as candidate (candidate.id)}
+                  <option value={candidate.id}>{candidate.name}</option>
+                {/each}
+              </SelectInput>
+            </label>
+          {/each}
+        </div>
+      </section>
+    {/if}
+
+    {#if summary.findings.length > 0}
+      <section data-testid="import-findings">
+        <h3 class="text-xl font-semibold font-rajdhani dark:text-white">{$LL.projectImportFindings()}</h3>
+        <ul class="list-disc ps-5 text-gray-700 dark:text-gray-300">
+          {#each summary.findings as finding (finding.code)}
+            {#if findingMessages[finding.code]}
+              <li>{findingMessages[finding.code](finding.count)}</li>
+            {/if}
+          {/each}
+        </ul>
+      </section>
+    {/if}
+
+    {#if preview}
+      <section class="rounded-lg bg-gray-100 dark:bg-gray-900 p-4" data-testid="import-preview">
+        <p class="font-medium text-gray-800 dark:text-gray-200">{$LL.projectImportPreviewCreate({ count: preview.create })}</p>
+        {#if preview.parentDropped > 0}
+          <p class="text-gray-700 dark:text-gray-300">
+            {$LL.projectImportPreviewParents({ count: preview.parentDropped })}
+          </p>
+        {/if}
+        <p class="text-gray-700 dark:text-gray-300">
+          {$LL.projectImportPreviewPeople({ matched: preview.peopleMatched, text: preview.peopleAsText })}
+        </p>
+      </section>
+    {/if}
+
+    <div class="flex flex-wrap justify-between gap-2">
+      <HollowButton color="red" onClick={oncancel} testid="import-cancel">{$LL.projectImportCancel()}</HollowButton>
+      <div class="flex flex-wrap gap-2">
+        <HollowButton onClick={save} disabled={!complete || working} testid="import-preview-button">
+          {$LL.projectImportPreview()}
+        </HollowButton>
+        <SolidButton onClick={run} disabled={!preview || working} testid="import-run">
+          {$LL.projectImportRun({ count: preview?.create ?? summary.total })}
+        </SolidButton>
+      </div>
+    </div>
+    {#if !preview}
+      <p class="text-end text-sm text-gray-600 dark:text-gray-400">{$LL.projectImportNeedsPreview()}</p>
+    {/if}
+  {/if}
+</div>

@@ -67,6 +67,12 @@ describe('ItemHistory', () => {
     await expect.element(changes()).toHaveTextContent(/Parent: BAS-1\s*to\s*None/);
   });
 
+  it('says where an imported item came from', async () => {
+    setup([entry(1, 'imported', [], [{ name: 'ABC-12' }])]);
+
+    await expect.element(changes()).toHaveTextContent('Imported from ABC-12');
+  });
+
   it('tells of archiving and restoring, naming what took the item along', async () => {
     setup([
       entry(2, 'restored', [], [], user('u1', 'Sam'), '11'),

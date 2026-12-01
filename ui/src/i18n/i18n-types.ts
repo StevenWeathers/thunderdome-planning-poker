@@ -6618,6 +6618,262 @@ type RootTranslation = {
 	 * T​r​y​ ​a​n​o​t​h​e​r​ ​s​t​a​t​u​s​,​ ​s​u​c​h​ ​a​s​ ​"​A​n​y​ ​s​t​a​t​u​s​"​,​ ​o​r​ ​f​e​w​e​r​ ​f​i​l​t​e​r​s​.
 	 */
 	jiraSearchNoResultsHint: string
+	/**
+	 * I​m​p​o​r​t​ ​f​r​o​m​ ​J​i​r​a
+	 */
+	projectImportTitle: string
+	/**
+	 * I​m​p​o​r​t​ ​i​s​s​u​e​s
+	 */
+	projectImportOpen: string
+	/**
+	 * C​o​p​y​ ​t​h​e​ ​i​s​s​u​e​s​ ​o​f​ ​a​ ​J​i​r​a​ ​p​r​o​j​e​c​t​ ​i​n​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t​ ​a​s​ ​w​o​r​k​ ​i​t​e​m​s​.
+	 */
+	projectImportSettingsDescription: string
+	/**
+	 * C​o​p​y​ ​t​h​e​ ​i​s​s​u​e​s​ ​o​f​ ​a​ ​J​i​r​a​ ​p​r​o​j​e​c​t​ ​i​n​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t​ ​a​s​ ​w​o​r​k​ ​i​t​e​m​s​.​ ​T​h​i​s​ ​i​s​ ​a​ ​o​n​e​ ​t​i​m​e​ ​c​o​p​y​,​ ​n​o​t​ ​a​ ​s​y​n​c​.​ ​I​s​s​u​e​s​ ​i​m​p​o​r​t​e​d​ ​b​e​f​o​r​e​ ​a​r​e​ ​l​e​f​t​ ​a​l​o​n​e​ ​a​n​d​ ​o​n​l​y​ ​n​e​w​ ​o​n​e​s​ ​a​r​e​ ​a​d​d​e​d​.​ ​N​o​b​o​d​y​ ​i​s​ ​n​o​t​i​f​i​e​d​.
+	 */
+	projectImportIntro: string
+	/**
+	 * J​i​r​a​ ​c​o​n​n​e​c​t​i​o​n
+	 */
+	projectImportConnection: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​c​o​n​n​e​c​t​i​o​n
+	 */
+	projectImportChooseConnection: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​n​o​ ​J​i​r​a​ ​c​o​n​n​e​c​t​i​o​n​ ​t​h​a​t​ ​w​o​r​k​s​.​ ​A​d​d​ ​o​r​ ​r​e​c​o​n​n​e​c​t​ ​o​n​e​ ​o​n​ ​y​o​u​r​ ​p​r​o​f​i​l​e​ ​f​i​r​s​t​.
+	 */
+	projectImportNoConnection: string
+	/**
+	 * J​i​r​a​ ​p​r​o​j​e​c​t
+	 */
+	projectImportJiraProject: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​p​r​o​j​e​c​t
+	 */
+	projectImportChooseProject: string
+	/**
+	 * R​e​a​d​ ​t​h​e​ ​i​s​s​u​e​s
+	 */
+	projectImportRead: string
+	/**
+	 * R​e​a​d​i​n​g​ ​t​h​e​ ​i​s​s​u​e​s​ ​f​r​o​m​ ​J​i​r​a
+	 */
+	projectImportReading: string
+	/**
+	 * {​c​o​u​n​t​}​ ​i​s​s​u​e​s​ ​r​e​a​d​ ​s​o​ ​f​a​r
+	 * @param {unknown} count
+	 */
+	projectImportReadCount: RequiredParams<'count'>
+	/**
+	 * M​a​k​i​n​g​ ​w​o​r​k​ ​i​t​e​m​s
+	 */
+	projectImportWriting: string
+	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​i​s​s​u​e​s​ ​d​o​n​e
+	 * @param {unknown} done
+	 * @param {unknown} total
+	 */
+	projectImportWriteCount: RequiredParams<'done' | 'total'>
+	/**
+	 * C​a​n​c​e​l​ ​i​m​p​o​r​t
+	 */
+	projectImportCancel: string
+	/**
+	 * T​h​e​ ​i​m​p​o​r​t​ ​w​a​s​ ​c​a​n​c​e​l​l​e​d​.​ ​W​o​r​k​ ​i​t​e​m​s​ ​a​l​r​e​a​d​y​ ​m​a​d​e​ ​a​r​e​ ​k​e​p​t​.
+	 */
+	projectImportCancelled: string
+	/**
+	 * M​a​t​c​h​ ​J​i​r​a​ ​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t
+	 */
+	projectImportMappingTitle: string
+	/**
+	 * F​o​u​n​d​ ​{​c​o​u​n​t​}​ ​i​s​s​u​e​s​ ​i​n​ ​{​p​r​o​j​e​c​t​}​.​ ​C​h​o​o​s​e​ ​w​h​a​t​ ​e​a​c​h​ ​n​a​m​e​ ​u​s​e​d​ ​i​n​ ​J​i​r​a​ ​b​e​c​o​m​e​s​ ​i​n​ ​t​h​i​s​ ​p​r​o​j​e​c​t​.
+	 * @param {unknown} count
+	 * @param {unknown} project
+	 */
+	projectImportMappingIntro: RequiredParams<'count' | 'project'>
+	/**
+	 * T​h​e​ ​p​r​o​j​e​c​t​ ​h​a​s​ ​m​o​r​e​ ​i​s​s​u​e​s​ ​t​h​a​n​ ​o​n​e​ ​i​m​p​o​r​t​ ​r​e​a​d​s​.​ ​O​n​l​y​ ​t​h​e​ ​f​i​r​s​t​ ​{​c​o​u​n​t​}​ ​w​e​r​e​ ​r​e​a​d​.
+	 * @param {unknown} count
+	 */
+	projectImportTruncated: RequiredParams<'count'>
+	/**
+	 * T​y​p​e​s
+	 */
+	projectImportTypes: string
+	/**
+	 * S​t​a​t​u​s​e​s
+	 */
+	projectImportStatuses: string
+	/**
+	 * P​r​i​o​r​i​t​i​e​s
+	 */
+	projectImportPriorities: string
+	/**
+	 * P​e​o​p​l​e
+	 */
+	projectImportPeople: string
+	/**
+	 * {​c​o​u​n​t​}​ ​i​s​s​u​e​s
+	 * @param {unknown} count
+	 */
+	projectImportIssues: RequiredParams<'count'>
+	/**
+	 * C​h​o​o​s​e​…
+	 */
+	projectImportChoose: string
+	/**
+	 * N​o​ ​p​r​i​o​r​i​t​y
+	 */
+	projectImportNoPriority: string
+	/**
+	 * K​e​e​p​ ​t​h​e​ ​n​a​m​e​ ​a​s​ ​t​e​x​t
+	 */
+	projectImportKeepName: string
+	/**
+	 * P​e​o​p​l​e​ ​a​r​e​ ​m​a​t​c​h​e​d​ ​b​y​ ​t​h​e​i​r​ ​v​e​r​i​f​i​e​d​ ​e​m​a​i​l​.​ ​A​n​y​o​n​e​ ​w​h​o​ ​i​s​ ​n​o​t​ ​m​a​t​c​h​e​d​ ​i​s​ ​k​e​p​t​ ​a​s​ ​t​h​e​ ​n​a​m​e​ ​w​r​i​t​t​e​n​ ​o​n​ ​t​h​e​ ​i​s​s​u​e​,​ ​a​n​d​ ​c​a​n​ ​n​o​t​ ​b​e​ ​n​o​t​i​f​i​e​d​ ​o​r​ ​f​i​l​t​e​r​e​d​ ​b​y​.
+	 */
+	projectImportPeopleHint: string
+	/**
+	 * W​h​a​t​ ​c​h​a​n​g​e​s​ ​t​o​ ​f​i​t
+	 */
+	projectImportFindings: string
+	/**
+	 * {​c​o​u​n​t​}​ ​t​i​t​l​e​s​ ​a​r​e​ ​o​v​e​r​ ​2​5​5​ ​c​h​a​r​a​c​t​e​r​s​ ​a​n​d​ ​a​r​e​ ​c​u​t​ ​s​h​o​r​t​.
+	 * @param {unknown} count
+	 */
+	projectImportFindingTitleCut: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​i​s​s​u​e​s​ ​h​a​v​e​ ​s​t​o​r​y​ ​p​o​i​n​t​s​ ​t​o​o​ ​l​o​n​g​ ​t​o​ ​k​e​e​p​.​ ​T​h​e​y​ ​a​r​e​ ​l​e​f​t​ ​e​m​p​t​y​.
+	 * @param {unknown} count
+	 */
+	projectImportFindingPointsDropped: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​i​s​s​u​e​s​ ​h​a​v​e​ ​m​o​r​e​ ​t​h​a​n​ ​1​0​ ​l​a​b​e​l​s​.​ ​O​n​l​y​ ​t​h​e​ ​f​i​r​s​t​ ​1​0​ ​a​r​e​ ​k​e​p​t​.
+	 * @param {unknown} count
+	 */
+	projectImportFindingLabelsDropped: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​i​s​s​u​e​s​ ​h​a​v​e​ ​a​ ​l​a​b​e​l​ ​o​v​e​r​ ​5​0​ ​c​h​a​r​a​c​t​e​r​s​,​ ​w​h​i​c​h​ ​i​s​ ​c​u​t​ ​s​h​o​r​t​.
+	 * @param {unknown} count
+	 */
+	projectImportFindingLabelCut: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​i​s​s​u​e​s​ ​a​r​e​ ​u​n​d​e​r​ ​a​ ​p​a​r​e​n​t​ ​t​h​a​t​ ​i​s​ ​n​o​t​ ​i​n​ ​t​h​i​s​ ​i​m​p​o​r​t​.​ ​T​h​e​y​ ​h​a​v​e​ ​n​o​ ​p​a​r​e​n​t​.
+	 * @param {unknown} count
+	 */
+	projectImportFindingParentMissing: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​i​s​s​u​e​s​ ​a​r​e​ ​n​e​s​t​e​d​ ​d​e​e​p​e​r​ ​t​h​a​n​ ​w​o​r​k​ ​i​t​e​m​s​ ​g​o​.​ ​T​h​e​y​ ​a​r​e​ ​l​i​n​k​e​d​ ​t​o​ ​t​h​e​i​r​ ​p​a​r​e​n​t​ ​a​s​ ​r​e​l​a​t​e​d​ ​i​n​s​t​e​a​d​.
+	 * @param {unknown} count
+	 */
+	projectImportFindingTooDeep: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​i​s​s​u​e​s​ ​h​a​v​e​ ​l​i​n​k​s​ ​o​f​ ​a​ ​k​i​n​d​ ​w​o​r​k​ ​i​t​e​m​s​ ​d​o​ ​n​o​t​ ​h​a​v​e​.​ ​T​h​e​y​ ​b​e​c​o​m​e​ ​r​e​l​a​t​e​d​ ​l​i​n​k​s​.
+	 * @param {unknown} count
+	 */
+	projectImportFindingLinkConverted: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​i​s​s​u​e​s​ ​a​r​e​ ​l​i​n​k​e​d​ ​t​o​ ​i​s​s​u​e​s​ ​t​h​a​t​ ​a​r​e​ ​n​o​t​ ​i​n​ ​t​h​i​s​ ​i​m​p​o​r​t​.​ ​T​h​o​s​e​ ​l​i​n​k​s​ ​a​r​e​ ​l​e​f​t​ ​o​u​t​.
+	 * @param {unknown} count
+	 */
+	projectImportFindingLinkMissing: RequiredParams<'count'>
+	/**
+	 * S​a​v​e​ ​a​n​d​ ​p​r​e​v​i​e​w
+	 */
+	projectImportPreview: string
+	/**
+	 * {​c​o​u​n​t​}​ ​w​o​r​k​ ​i​t​e​m​s​ ​w​i​l​l​ ​b​e​ ​m​a​d​e​.
+	 * @param {unknown} count
+	 */
+	projectImportPreviewCreate: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​i​s​s​u​e​s​ ​c​a​n​ ​n​o​t​ ​s​t​a​y​ ​u​n​d​e​r​ ​t​h​e​i​r​ ​p​a​r​e​n​t​ ​w​i​t​h​ ​t​h​e​ ​t​y​p​e​s​ ​c​h​o​s​e​n​.​ ​T​h​e​y​ ​a​r​e​ ​l​i​n​k​e​d​ ​t​o​ ​i​t​ ​a​s​ ​r​e​l​a​t​e​d​ ​i​n​s​t​e​a​d​.
+	 * @param {unknown} count
+	 */
+	projectImportPreviewParents: RequiredParams<'count'>
+	/**
+	 * {​m​a​t​c​h​e​d​}​ ​p​e​o​p​l​e​ ​m​a​t​c​h​e​d​ ​t​o​ ​u​s​e​r​s​,​ ​{​t​e​x​t​}​ ​k​e​p​t​ ​a​s​ ​n​a​m​e​s​.
+	 * @param {unknown} matched
+	 * @param {unknown} text
+	 */
+	projectImportPreviewPeople: RequiredParams<'matched' | 'text'>
+	/**
+	 * S​a​v​e​ ​a​n​d​ ​p​r​e​v​i​e​w​ ​y​o​u​r​ ​c​h​o​i​c​e​s​ ​b​e​f​o​r​e​ ​i​m​p​o​r​t​i​n​g​.
+	 */
+	projectImportNeedsPreview: string
+	/**
+	 * I​m​p​o​r​t​ ​{​c​o​u​n​t​}​ ​i​s​s​u​e​s
+	 * @param {unknown} count
+	 */
+	projectImportRun: RequiredParams<'count'>
+	/**
+	 * T​h​e​ ​i​m​p​o​r​t​ ​i​s​ ​d​o​n​e
+	 */
+	projectImportDone: string
+	/**
+	 * T​h​e​ ​i​m​p​o​r​t​ ​s​t​o​p​p​e​d
+	 */
+	projectImportFailedTitle: string
+	/**
+	 * S​o​m​e​t​h​i​n​g​ ​w​e​n​t​ ​w​r​o​n​g​,​ ​a​n​d​ ​i​t​ ​c​o​u​l​d​ ​n​o​t​ ​g​o​ ​o​n​.​ ​W​h​a​t​ ​w​a​s​ ​m​a​d​e​ ​i​s​ ​k​e​p​t​.
+	 */
+	projectImportFailed: string
+	/**
+	 * J​i​r​a​ ​t​u​r​n​e​d​ ​d​o​w​n​ ​t​h​e​ ​c​o​n​n​e​c​t​i​o​n​ ​t​o​k​e​n​.​ ​R​e​c​o​n​n​e​c​t​ ​i​t​ ​o​n​ ​y​o​u​r​ ​p​r​o​f​i​l​e​,​ ​t​h​e​n​ ​i​m​p​o​r​t​ ​a​g​a​i​n​.
+	 */
+	projectImportFailedUnauthorized: string
+	/**
+	 * T​h​e​ ​c​o​n​n​e​c​t​i​o​n​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​t​h​e​r​e​.​ ​A​d​d​ ​i​t​ ​a​g​a​i​n​ ​o​n​ ​y​o​u​r​ ​p​r​o​f​i​l​e​,​ ​t​h​e​n​ ​i​m​p​o​r​t​ ​a​g​a​i​n​.
+	 */
+	projectImportFailedUnavailable: string
+	/**
+	 * I​m​p​o​r​t​i​n​g​ ​n​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​,​ ​w​h​i​c​h​ ​h​a​s​ ​e​n​d​e​d​.
+	 */
+	projectImportFailedSubscription: string
+	/**
+	 * {​c​r​e​a​t​e​d​}​ ​m​a​d​e​,​ ​{​s​k​i​p​p​e​d​}​ ​s​k​i​p​p​e​d​ ​b​e​c​a​u​s​e​ ​t​h​e​y​ ​w​e​r​e​ ​i​m​p​o​r​t​e​d​ ​b​e​f​o​r​e​,​ ​{​f​a​i​l​e​d​}​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​i​m​p​o​r​t​e​d​.
+	 * @param {unknown} created
+	 * @param {unknown} failed
+	 * @param {unknown} skipped
+	 */
+	projectImportReportCounts: RequiredParams<'created' | 'failed' | 'skipped'>
+	/**
+	 * V​i​e​w​ ​w​o​r​k​ ​i​t​e​m​s
+	 */
+	projectImportViewItems: string
+	/**
+	 * S​t​a​r​t​ ​a​n​o​t​h​e​r​ ​i​m​p​o​r​t
+	 */
+	projectImportAgain: string
+	/**
+	 * T​h​i​s​ ​p​r​o​j​e​c​t​ ​a​l​r​e​a​d​y​ ​h​a​s​ ​a​n​ ​i​m​p​o​r​t​ ​g​o​i​n​g​.
+	 */
+	projectImportErrorActive: string
+	/**
+	 * I​m​p​o​r​t​i​n​g​ ​n​e​e​d​s​ ​t​h​e​ ​t​e​a​m​ ​o​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​t​h​a​t​ ​o​w​n​s​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​t​o​ ​b​e​ ​s​u​b​s​c​r​i​b​e​d​.
+	 */
+	projectImportErrorSubscription: string
+	/**
+	 * S​o​m​e​ ​c​h​o​i​c​e​s​ ​a​r​e​ ​m​i​s​s​i​n​g​ ​o​r​ ​n​o​ ​l​o​n​g​e​r​ ​o​f​f​e​r​e​d​.​ ​R​e​l​o​a​d​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.
+	 */
+	projectImportErrorMapping: string
+	/**
+	 * T​h​e​ ​i​m​p​o​r​t​ ​i​s​ ​n​o​t​ ​i​n​ ​a​ ​s​t​a​t​e​ ​w​h​e​r​e​ ​t​h​a​t​ ​c​a​n​ ​b​e​ ​d​o​n​e​.​ ​R​e​l​o​a​d​ ​t​h​e​ ​p​a​g​e​.
+	 */
+	projectImportErrorState: string
+	/**
+	 * I​m​p​o​r​t​e​d​ ​f​r​o​m
+	 */
+	workItemHistoryImported: string
+	/**
+	 * N​a​m​e​d​ ​o​n​ ​t​h​e​ ​i​m​p​o​r​t​e​d​ ​i​s​s​u​e​ ​a​s​:​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	workItemImportedName: RequiredParams<'name'>
 }
 
 export type TranslationFunctions = {
@@ -13071,6 +13327,238 @@ export type TranslationFunctions = {
 	 * Try another status, such as "Any status", or fewer filters.
 	 */
 	jiraSearchNoResultsHint: () => LocalizedString
+	/**
+	 * Import from Jira
+	 */
+	projectImportTitle: () => LocalizedString
+	/**
+	 * Import issues
+	 */
+	projectImportOpen: () => LocalizedString
+	/**
+	 * Copy the issues of a Jira project into this project as work items.
+	 */
+	projectImportSettingsDescription: () => LocalizedString
+	/**
+	 * Copy the issues of a Jira project into this project as work items. This is a one time copy, not a sync. Issues imported before are left alone and only new ones are added. Nobody is notified.
+	 */
+	projectImportIntro: () => LocalizedString
+	/**
+	 * Jira connection
+	 */
+	projectImportConnection: () => LocalizedString
+	/**
+	 * Choose a connection
+	 */
+	projectImportChooseConnection: () => LocalizedString
+	/**
+	 * You have no Jira connection that works. Add or reconnect one on your profile first.
+	 */
+	projectImportNoConnection: () => LocalizedString
+	/**
+	 * Jira project
+	 */
+	projectImportJiraProject: () => LocalizedString
+	/**
+	 * Choose a project
+	 */
+	projectImportChooseProject: () => LocalizedString
+	/**
+	 * Read the issues
+	 */
+	projectImportRead: () => LocalizedString
+	/**
+	 * Reading the issues from Jira
+	 */
+	projectImportReading: () => LocalizedString
+	/**
+	 * {count} issues read so far
+	 */
+	projectImportReadCount: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Making work items
+	 */
+	projectImportWriting: () => LocalizedString
+	/**
+	 * {done} of {total} issues done
+	 */
+	projectImportWriteCount: (arg: { done: unknown, total: unknown }) => LocalizedString
+	/**
+	 * Cancel import
+	 */
+	projectImportCancel: () => LocalizedString
+	/**
+	 * The import was cancelled. Work items already made are kept.
+	 */
+	projectImportCancelled: () => LocalizedString
+	/**
+	 * Match Jira to this project
+	 */
+	projectImportMappingTitle: () => LocalizedString
+	/**
+	 * Found {count} issues in {project}. Choose what each name used in Jira becomes in this project.
+	 */
+	projectImportMappingIntro: (arg: { count: unknown, project: unknown }) => LocalizedString
+	/**
+	 * The project has more issues than one import reads. Only the first {count} were read.
+	 */
+	projectImportTruncated: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Types
+	 */
+	projectImportTypes: () => LocalizedString
+	/**
+	 * Statuses
+	 */
+	projectImportStatuses: () => LocalizedString
+	/**
+	 * Priorities
+	 */
+	projectImportPriorities: () => LocalizedString
+	/**
+	 * People
+	 */
+	projectImportPeople: () => LocalizedString
+	/**
+	 * {count} issues
+	 */
+	projectImportIssues: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Choose…
+	 */
+	projectImportChoose: () => LocalizedString
+	/**
+	 * No priority
+	 */
+	projectImportNoPriority: () => LocalizedString
+	/**
+	 * Keep the name as text
+	 */
+	projectImportKeepName: () => LocalizedString
+	/**
+	 * People are matched by their verified email. Anyone who is not matched is kept as the name written on the issue, and can not be notified or filtered by.
+	 */
+	projectImportPeopleHint: () => LocalizedString
+	/**
+	 * What changes to fit
+	 */
+	projectImportFindings: () => LocalizedString
+	/**
+	 * {count} titles are over 255 characters and are cut short.
+	 */
+	projectImportFindingTitleCut: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {count} issues have story points too long to keep. They are left empty.
+	 */
+	projectImportFindingPointsDropped: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {count} issues have more than 10 labels. Only the first 10 are kept.
+	 */
+	projectImportFindingLabelsDropped: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {count} issues have a label over 50 characters, which is cut short.
+	 */
+	projectImportFindingLabelCut: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {count} issues are under a parent that is not in this import. They have no parent.
+	 */
+	projectImportFindingParentMissing: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {count} issues are nested deeper than work items go. They are linked to their parent as related instead.
+	 */
+	projectImportFindingTooDeep: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {count} issues have links of a kind work items do not have. They become related links.
+	 */
+	projectImportFindingLinkConverted: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {count} issues are linked to issues that are not in this import. Those links are left out.
+	 */
+	projectImportFindingLinkMissing: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Save and preview
+	 */
+	projectImportPreview: () => LocalizedString
+	/**
+	 * {count} work items will be made.
+	 */
+	projectImportPreviewCreate: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {count} issues can not stay under their parent with the types chosen. They are linked to it as related instead.
+	 */
+	projectImportPreviewParents: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {matched} people matched to users, {text} kept as names.
+	 */
+	projectImportPreviewPeople: (arg: { matched: unknown, text: unknown }) => LocalizedString
+	/**
+	 * Save and preview your choices before importing.
+	 */
+	projectImportNeedsPreview: () => LocalizedString
+	/**
+	 * Import {count} issues
+	 */
+	projectImportRun: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * The import is done
+	 */
+	projectImportDone: () => LocalizedString
+	/**
+	 * The import stopped
+	 */
+	projectImportFailedTitle: () => LocalizedString
+	/**
+	 * Something went wrong, and it could not go on. What was made is kept.
+	 */
+	projectImportFailed: () => LocalizedString
+	/**
+	 * Jira turned down the connection token. Reconnect it on your profile, then import again.
+	 */
+	projectImportFailedUnauthorized: () => LocalizedString
+	/**
+	 * The connection is no longer there. Add it again on your profile, then import again.
+	 */
+	projectImportFailedUnavailable: () => LocalizedString
+	/**
+	 * Importing needs a subscription, which has ended.
+	 */
+	projectImportFailedSubscription: () => LocalizedString
+	/**
+	 * {created} made, {skipped} skipped because they were imported before, {failed} could not be imported.
+	 */
+	projectImportReportCounts: (arg: { created: unknown, failed: unknown, skipped: unknown }) => LocalizedString
+	/**
+	 * View work items
+	 */
+	projectImportViewItems: () => LocalizedString
+	/**
+	 * Start another import
+	 */
+	projectImportAgain: () => LocalizedString
+	/**
+	 * This project already has an import going.
+	 */
+	projectImportErrorActive: () => LocalizedString
+	/**
+	 * Importing needs the team or organization that owns the project to be subscribed.
+	 */
+	projectImportErrorSubscription: () => LocalizedString
+	/**
+	 * Some choices are missing or no longer offered. Reload and try again.
+	 */
+	projectImportErrorMapping: () => LocalizedString
+	/**
+	 * The import is not in a state where that can be done. Reload the page.
+	 */
+	projectImportErrorState: () => LocalizedString
+	/**
+	 * Imported from
+	 */
+	workItemHistoryImported: () => LocalizedString
+	/**
+	 * Named on the imported issue as: {name}
+	 */
+	workItemImportedName: (arg: { name: unknown }) => LocalizedString
 }
 
 export type Formatters = {}

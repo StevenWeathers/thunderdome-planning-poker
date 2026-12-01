@@ -183,6 +183,13 @@ func TestWritingAnImport(t *testing.T) {
 		`SELECT user_id FROM thunderdome.project_item_assignee WHERE item_id = $1`, story.id).Scan(&assigned))
 	assert.Equal(t, ada, assigned)
 
+	// the names of people without an account come back with the item
+	fetched, err := items.GetItem(ctx, projectID, story.id)
+	require.NoError(t, err)
+	assert.Equal(t, "Bob Outsider", fetched.ImportedReporter)
+	assert.Empty(t, fetched.ImportedAssignee)
+	assert.Nil(t, fetched.Reporter)
+
 	// the link back, one history entry, and nobody told or watching
 	var links, imported, watchers, notifications int
 	require.NoError(t, d.DB.QueryRow(

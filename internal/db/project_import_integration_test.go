@@ -162,3 +162,38 @@ func TestProjectImportFailureAndRelease(t *testing.T) {
 	})
 	require.NoError(t, err)
 }
+
+func TestCurrentProjectImport(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	imports := &integration.Service{DB: d.DB, Logger: d.Logger, AESHashKey: connectionKey}
+	userID := insertUser(t, d)
+	teamID := insertID(t, d, `INSERT INTO thunderdome.team (name) VALUES ('current') RETURNING id`)
+	projectID := insertID(t, d,
+		`INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('CUR', 'Current', $1) RETURNING id`, teamID)
+	start := func() thunderdome.ProjectImport {
+		imp, err := imports.CreateImport(ctx, thunderdome.ProjectImport{
+			ProjectID: projectID, UserID: userID, Provider: thunderdome.ProviderJiraCloud, BaseURL: "https://a.atlassian.net",
+			ContainerKey: "ABC",
+		})
+		require.NoError(t, err)
+		return imp
+	}
+
+	_, err := imports.CurrentImport(ctx, projectID)
+	assert.ErrorIs(t, err, thunderdome.ErrImportNotFound)
+
+	first := start()
+	require.NoError(t, imports.CancelImport(ctx, projectID, first.ID))
+	cancelled, err := imports.CurrentImport(ctx, projectID)
+	require.NoError(t, err)
+	assert.Equal(t, first.ID, cancelled.ID, "the latest that ended, when nothing is going")
+	assert.Equal(t, thunderdome.ImportStateCancelled, cancelled.State)
+
+	second := start()
+	require.NoError(t, imports.FailImport(ctx, second.ID, thunderdome.ImportReasonFailed))
+	third := start()
+	current, err := imports.CurrentImport(ctx, projectID)
+	require.NoError(t, err)
+	assert.Equal(t, third.ID, current.ID, "the one going comes before those that ended")
+}

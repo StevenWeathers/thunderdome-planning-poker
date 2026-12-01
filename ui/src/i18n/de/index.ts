@@ -1650,6 +1650,79 @@ const de: Translation = {
   jiraSearchUseFilters: 'Stattdessen die Filter verwenden',
   jiraSearchPick: 'Wähle ein Projekt oder gib Suchbegriffe oder Vorgangsschlüssel ein',
   jiraSearchNoResultsHint: 'Versuche einen anderen Status, etwa „Beliebiger Status“, oder weniger Filter.',
+  projectImportTitle: 'Aus Jira importieren',
+  projectImportOpen: 'Vorgänge importieren',
+  projectImportSettingsDescription: 'Kopiere die Vorgänge eines Jira-Projekts als Arbeitselemente in dieses Projekt.',
+  projectImportIntro:
+    'Kopiere die Vorgänge eines Jira-Projekts als Arbeitselemente in dieses Projekt. Das ist eine einmalige Kopie, keine Synchronisierung. Früher importierte Vorgänge bleiben unberührt, nur neue werden hinzugefügt. Niemand wird benachrichtigt.',
+  projectImportConnection: 'Jira-Verbindung',
+  projectImportChooseConnection: 'Verbindung wählen',
+  projectImportNoConnection:
+    'Du hast keine funktionierende Jira-Verbindung. Füge zuerst in deinem Profil eine hinzu oder verbinde sie neu.',
+  projectImportJiraProject: 'Jira-Projekt',
+  projectImportChooseProject: 'Projekt wählen',
+  projectImportRead: 'Vorgänge lesen',
+  projectImportReading: 'Vorgänge werden aus Jira gelesen',
+  projectImportReadCount: '{count} Vorgänge bisher gelesen',
+  projectImportWriting: 'Arbeitselemente werden erstellt',
+  projectImportWriteCount: '{done} von {total} Vorgängen erledigt',
+  projectImportCancel: 'Import abbrechen',
+  projectImportCancelled: 'Der Import wurde abgebrochen. Bereits erstellte Arbeitselemente bleiben erhalten.',
+  projectImportMappingTitle: 'Jira diesem Projekt zuordnen',
+  projectImportMappingIntro:
+    '{count} Vorgänge in {project} gefunden. Wähle, was jeder in Jira verwendete Name in diesem Projekt wird.',
+  projectImportTruncated: 'Das Projekt hat mehr Vorgänge, als ein Import liest. Nur die ersten {count} wurden gelesen.',
+  projectImportTypes: 'Typen',
+  projectImportStatuses: 'Status',
+  projectImportPriorities: 'Prioritäten',
+  projectImportPeople: 'Personen',
+  projectImportIssues: '{count} Vorgänge',
+  projectImportChoose: 'Auswählen…',
+  projectImportNoPriority: 'Keine Priorität',
+  projectImportKeepName: 'Namen als Text behalten',
+  projectImportPeopleHint:
+    'Personen werden anhand ihrer bestätigten E-Mail-Adresse zugeordnet. Wer nicht zugeordnet wird, bleibt als der auf dem Vorgang geschriebene Name erhalten und kann weder benachrichtigt noch zum Filtern verwendet werden.',
+  projectImportFindings: 'Was angepasst wird',
+  projectImportFindingTitleCut: '{count} Titel haben über 255 Zeichen und werden gekürzt.',
+  projectImportFindingPointsDropped:
+    '{count} Vorgänge haben zu lange Story Points, um sie zu behalten. Sie bleiben leer.',
+  projectImportFindingLabelsDropped: '{count} Vorgänge haben mehr als 10 Labels. Nur die ersten 10 bleiben erhalten.',
+  projectImportFindingLabelCut: '{count} Vorgänge haben ein Label über 50 Zeichen, das gekürzt wird.',
+  projectImportFindingParentMissing:
+    '{count} Vorgänge gehören zu einem übergeordneten Vorgang, der nicht in diesem Import ist. Sie haben keinen übergeordneten Vorgang.',
+  projectImportFindingTooDeep:
+    '{count} Vorgänge sind tiefer verschachtelt, als Arbeitselemente es zulassen. Sie werden stattdessen als verwandt mit ihrem übergeordneten Vorgang verknüpft.',
+  projectImportFindingLinkConverted:
+    '{count} Vorgänge haben Verknüpfungen einer Art, die Arbeitselemente nicht haben. Sie werden zu verwandten Verknüpfungen.',
+  projectImportFindingLinkMissing:
+    '{count} Vorgänge sind mit Vorgängen verknüpft, die nicht in diesem Import sind. Diese Verknüpfungen entfallen.',
+  projectImportPreview: 'Speichern und Vorschau',
+  projectImportPreviewCreate: '{count} Arbeitselemente werden erstellt.',
+  projectImportPreviewParents:
+    '{count} Vorgänge können mit den gewählten Typen nicht unter ihrem übergeordneten Vorgang bleiben. Sie werden stattdessen als verwandt damit verknüpft.',
+  projectImportPreviewPeople: '{matched} Personen Benutzern zugeordnet, {text} als Namen behalten.',
+  projectImportNeedsPreview: 'Speichere deine Auswahl und sieh dir die Vorschau an, bevor du importierst.',
+  projectImportRun: '{count} Vorgänge importieren',
+  projectImportDone: 'Der Import ist abgeschlossen',
+  projectImportFailedTitle: 'Der Import wurde angehalten',
+  projectImportFailed: 'Etwas ist schiefgelaufen und es konnte nicht weitergehen. Was erstellt wurde, bleibt erhalten.',
+  projectImportFailedUnauthorized:
+    'Jira hat das Token der Verbindung abgelehnt. Verbinde sie in deinem Profil neu und importiere dann erneut.',
+  projectImportFailedUnavailable:
+    'Die Verbindung existiert nicht mehr. Füge sie in deinem Profil erneut hinzu und importiere dann erneut.',
+  projectImportFailedSubscription: 'Der Import erfordert ein Abonnement, das abgelaufen ist.',
+  projectImportReportCounts:
+    '{created} erstellt, {skipped} übersprungen, weil sie schon früher importiert wurden, {failed} konnten nicht importiert werden.',
+  projectImportViewItems: 'Arbeitselemente ansehen',
+  projectImportAgain: 'Weiteren Import starten',
+  projectImportErrorActive: 'Dieses Projekt hat bereits einen laufenden Import.',
+  projectImportErrorSubscription:
+    'Für den Import muss das Team oder die Organisation, der das Projekt gehört, ein Abonnement haben.',
+  projectImportErrorMapping:
+    'Einige Auswahlen fehlen oder werden nicht mehr angeboten. Lade neu und versuche es erneut.',
+  projectImportErrorState: 'Der Import ist nicht in einem Zustand, in dem das möglich ist. Lade die Seite neu.',
+  workItemHistoryImported: 'Importiert aus',
+  workItemImportedName: 'Auf dem importierten Vorgang genannt als: {name}',
 };
 
 export default de;

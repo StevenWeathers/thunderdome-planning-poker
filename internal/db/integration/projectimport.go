@@ -355,3 +355,19 @@ func (s *Service) SaveImportMapping(ctx context.Context, projectID string, impor
 
 	return nil
 }
+
+// CurrentImport returns the import the project is busy with, otherwise the latest one that ended, so that a person
+// who left can come back to it. thunderdome.ErrImportNotFound is returned for a project that has had none.
+func (s *Service) CurrentImport(ctx context.Context, projectID string) (thunderdome.ProjectImport, error) {
+	var importID string
+	err := s.DB.QueryRowContext(ctx,
+		`SELECT id FROM thunderdome.project_import WHERE project_id = $1
+		ORDER BY (state IN ('scanning', 'ready', 'running')) DESC, created_at DESC LIMIT 1`, projectID).Scan(&importID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return thunderdome.ProjectImport{}, thunderdome.ErrImportNotFound
+	} else if err != nil {
+		return thunderdome.ProjectImport{}, fmt.Errorf("get current import: %w", err)
+	}
+
+	return s.GetImport(ctx, projectID, importID)
+}
