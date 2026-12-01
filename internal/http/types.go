@@ -735,6 +735,7 @@ type WorkItemDataSvc interface {
 	GetItemAssignableUsers(ctx context.Context, projectID string) ([]*thunderdome.ItemAssignee, error)
 	ListItems(ctx context.Context, projectID string, filter thunderdome.ItemFilter, limit int, offset int) ([]*thunderdome.Item, int, error)
 	GetItem(ctx context.Context, projectID string, itemID string) (*thunderdome.Item, error)
+	ExportItems(ctx context.Context, projectID string, itemIDs []string) ([]*thunderdome.ExportedItem, error)
 	CreateItem(ctx context.Context, projectID string, userID string, input thunderdome.ItemInput) (*thunderdome.Item, error)
 	UpdateItem(ctx context.Context, projectID string, itemID string, input thunderdome.ItemInput) (*thunderdome.Item, error)
 	PatchItem(ctx context.Context, projectID string, itemID string, patch thunderdome.ItemPatch) (*thunderdome.Item, error)

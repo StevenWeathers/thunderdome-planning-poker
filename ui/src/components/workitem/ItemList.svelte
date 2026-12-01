@@ -86,7 +86,7 @@
           class="h-4 w-4 shrink-0 cursor-pointer"
           aria-label={$LL.workItemSelect({ key: item.itemKey })}
           checked={selected.includes(item.id)}
-          disabled={!!item.archivedAt || (selected.length >= maxSelected && !selected.includes(item.id))}
+          disabled={selected.length >= maxSelected && !selected.includes(item.id)}
           onchange={event => onSelect(item, event.currentTarget.checked)}
         />
       {/if}

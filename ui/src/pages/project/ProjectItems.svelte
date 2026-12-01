@@ -10,6 +10,8 @@
   import ItemForm from '../../components/workitem/ItemForm.svelte';
   import CreateGameFromItems from '../../components/workitem/CreateGameFromItems.svelte';
   import { gameMaxItems } from '../../components/workitem/gameItems';
+  import ExportItems from '../../components/workitem/ExportItems.svelte';
+  import { exportMaxItems } from '../../components/workitem/exportItems';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
   import {
@@ -61,6 +63,11 @@
   // kept as items rather than IDs, so that they stay chosen across pages and filters
   let chosen = $state<WorkItem[]>([]);
   let showCreateGame = $state(false);
+
+  const chosenIds = $derived(chosen.map(item => item.id));
+  // archived items can be exported, but not estimated
+  const gameChoices = $derived(chosen.filter(item => !item.archivedAt));
+  const pageChosen = $derived(items.length > 0 && items.every(item => chosenIds.includes(item.id)));
 
   const filtered = $derived(Object.values(filters).some(value => value !== ''));
 
@@ -141,6 +148,15 @@
     chosen = checked ? [...chosen, item] : chosen.filter(other => other.id !== item.id);
   }
 
+  function selectPage(checked: boolean) {
+    if (!checked) {
+      chosen = chosen.filter(other => !items.some(item => item.id === other.id));
+      return;
+    }
+    const added = items.filter(item => !chosenIds.includes(item.id));
+    chosen = [...chosen, ...added.slice(0, exportMaxItems - chosen.length)];
+  }
+
   function handleCreated() {
     showCreate = false;
     getItems();
@@ -202,11 +218,30 @@
         {#if chosen.length}
           <div class="flex flex-wrap items-center gap-3 px-4 py-2 text-gray-800 dark:text-gray-200">
             <span role="status">{$LL.workItemsSelected({ count: chosen.length })}</span>
-            <SolidButton onClick={() => (showCreateGame = true)} testid="game-from-items">
-              {$LL.gameFromItemsCreate()}
-            </SolidButton>
+            {#if AppConfig.FeaturePoker && gameChoices.length}
+              <SolidButton onClick={() => (showCreateGame = true)} testid="game-from-items">
+                {$LL.gameFromItemsCreate()}
+              </SolidButton>
+            {/if}
+            <ExportItems itemIds={chosenIds} {projectPrefix} {xfetch} {notifications} />
             <HollowButton onClick={() => (chosen = [])}>{$LL.workItemsSelectNone()}</HollowButton>
+            {#if chosen.length >= exportMaxItems}
+              <span class="text-sm">{$LL.gameItemsLimit({ count: exportMaxItems })}</span>
+            {/if}
           </div>
+        {/if}
+
+        {#if items.length}
+          <label class="flex w-fit cursor-pointer items-center gap-3 px-4 py-2 text-sm text-gray-600 dark:text-gray-400">
+            <input
+              type="checkbox"
+              class="h-4 w-4 cursor-pointer"
+              checked={pageChosen}
+              disabled={!pageChosen && chosen.length >= exportMaxItems}
+              onchange={event => selectPage(event.currentTarget.checked)}
+            />
+            {$LL.workItemsSelectPage()}
+          </label>
         {/if}
 
         {#if ready && items.length === 0}
@@ -222,8 +257,8 @@
             {blocked}
             sortable={!filtered}
             onReorder={handleReorder}
-            selected={AppConfig.FeaturePoker ? chosen.map(item => item.id) : undefined}
-            maxSelected={gameMaxItems}
+            selected={chosenIds}
+            maxSelected={exportMaxItems}
             onSelect={handleSelect}
           />
         {/if}
@@ -236,8 +271,8 @@
 
     {#if showCreateGame}
       <CreateGameFromItems
-        items={chosen}
-        initial={chosen.map(item => item.id)}
+        items={gameChoices}
+        initial={gameChoices.slice(0, gameMaxItems).map(item => item.id)}
         gameName={projectName}
         {projectId}
         toggleClose={() => (showCreateGame = false)}

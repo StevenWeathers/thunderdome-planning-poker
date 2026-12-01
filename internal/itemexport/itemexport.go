@@ -1,0 +1,120 @@
+// Package itemexport writes work items out as CSV, XML or JSON files
+package itemexport
+
+import (
+	"encoding/csv"
+	"encoding/json"
+	"encoding/xml"
+	"fmt"
+	"io"
+	"strings"
+	"time"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// Format is a kind of file work items can be written as
+type Format string
+
+const (
+	CSV  Format = "csv"
+	XML  Format = "xml"
+	JSON Format = "json"
+)
+
+// ContentType is the media type of a file in the format
+func (f Format) ContentType() string {
+	switch f {
+	case CSV:
+		return "text/csv; charset=utf-8"
+	case XML:
+		return "application/xml; charset=utf-8"
+	default:
+		return "application/json; charset=utf-8"
+	}
+}
+
+// listSeparator parts the assignees and labels sharing a CSV cell
+const listSeparator = "; "
+
+// byteOrderMark has Excel read a CSV file as UTF-8, without it other alphabets are garbled
+const byteOrderMark = "\xef\xbb\xbf"
+
+var csvHeader = []string{
+	"Key", "Type", "Title", "Description", "Status", "Status Category", "Priority", "Story Points", "Parent Key",
+	"Assignees", "Reporter", "Labels", "Release", "Sprint", "Start Date", "End Date", "External Reference",
+	"External Link", "Created", "Updated", "Archived",
+}
+
+// Write puts the items into w in the format
+func Write(w io.Writer, format Format, items []*thunderdome.ExportedItem) error {
+	switch format {
+	case CSV:
+		return writeCSV(w, items)
+	case XML:
+		return writeXML(w, items)
+	case JSON:
+		encoder := json.NewEncoder(w)
+		encoder.SetIndent("", "  ")
+		// the descriptions are HTML, which reads better unescaped
+		encoder.SetEscapeHTML(false)
+		return encoder.Encode(items)
+	default:
+		return fmt.Errorf("unknown export format %q", format)
+	}
+}
+
+// cell keeps a spreadsheet from running a value as a formula, which it would for these first characters
+func cell(value string) string {
+	if value != "" && strings.ContainsRune("=+-@\t\r", rune(value[0])) {
+		return "'" + value
+	}
+
+	return value
+}
+
+func writeCSV(w io.Writer, items []*thunderdome.ExportedItem) error {
+	if _, err := io.WriteString(w, byteOrderMark); err != nil {
+		return err
+	}
+
+	writer := csv.NewWriter(w)
+	if err := writer.Write(csvHeader); err != nil {
+		return err
+	}
+	for _, item := range items {
+		archived := ""
+		if item.ArchivedAt != nil {
+			archived = item.ArchivedAt.UTC().Format(time.RFC3339)
+		}
+		record := []string{
+			item.Key, item.Type, item.Title, item.Description, item.Status, item.StatusCategory, item.Priority,
+			item.StoryPoints, item.ParentKey, strings.Join(item.Assignees, listSeparator), item.Reporter,
+			strings.Join(item.Labels, listSeparator), item.Release, item.Sprint, item.StartDate, item.EndDate,
+			item.ExternalReferenceID, item.ExternalReferenceLink, item.CreatedAt.UTC().Format(time.RFC3339),
+			item.UpdatedAt.UTC().Format(time.RFC3339), archived,
+		}
+		for index := range record {
+			record[index] = cell(record[index])
+		}
+		if err := writer.Write(record); err != nil {
+			return err
+		}
+	}
+	writer.Flush()
+
+	return writer.Error()
+}
+
+func writeXML(w io.Writer, items []*thunderdome.ExportedItem) error {
+	if _, err := io.WriteString(w, xml.Header); err != nil {
+		return err
+	}
+	encoder := xml.NewEncoder(w)
+	encoder.Indent("", "  ")
+
+	return encoder.Encode(struct {
+		XMLName xml.Name                    `xml:"items"`
+		Items   []*thunderdome.ExportedItem `xml:"item"`
+	}{Items: items})
+}

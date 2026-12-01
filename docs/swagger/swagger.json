@@ -13736,6 +13736,72 @@
                 ]
             }
         },
+        "/projects/{projectId}/item-export": {
+            "post": {
+                "description": "downloads up to 500 of a project's work items as CSV, XML or JSON, without images or attachments",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json",
+                    "text/xml",
+                    "text/csv"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Export Project Items",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the items and the format",
+                        "name": "export",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.itemExportRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/item-labels": {
             "get": {
                 "description": "get the labels the project's work items use, to suggest when labelling",
@@ -29236,6 +29302,32 @@
                 "parentId": {
                     "description": "ParentID is the comment replied to, only used when creating",
                     "type": "string"
+                }
+            }
+        },
+        "http.itemExportRequestBody": {
+            "type": "object",
+            "required": [
+                "format",
+                "itemIds"
+            ],
+            "properties": {
+                "format": {
+                    "type": "string",
+                    "enum": [
+                        "csv",
+                        "xml",
+                        "json"
+                    ]
+                },
+                "itemIds": {
+                    "description": "ItemIDs holds at most thunderdome.ItemExportMaxItems",
+                    "type": "array",
+                    "maxItems": 500,
+                    "minItems": 1,
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },

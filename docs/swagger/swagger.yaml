@@ -429,6 +429,25 @@ definitions:
     required:
     - content
     type: object
+  http.itemExportRequestBody:
+    properties:
+      format:
+        enum:
+        - csv
+        - xml
+        - json
+        type: string
+      itemIds:
+        description: ItemIDs holds at most thunderdome.ItemExportMaxItems
+        items:
+          type: string
+        maxItems: 500
+        minItems: 1
+        type: array
+    required:
+    - format
+    - itemIds
+    type: object
   http.itemLookupHiddenRequestBody:
     properties:
       hidden:
@@ -12390,6 +12409,50 @@ paths:
       summary: Resend Project Invite
       tags:
       - project
+  /projects/{projectId}/item-export:
+    post:
+      consumes:
+      - application/json
+      description: downloads up to 500 of a project's work items as CSV, XML or JSON,
+        without images or attachments
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the items and the format
+        in: body
+        name: export
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemExportRequestBody'
+      produces:
+      - application/json
+      - text/xml
+      - text/csv
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Export Project Items
+      tags:
+      - workItem
   /projects/{projectId}/item-labels:
     get:
       description: get the labels the project's work items use, to suggest when labelling

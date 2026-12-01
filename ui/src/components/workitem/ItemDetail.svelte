@@ -11,6 +11,7 @@
   import ItemForm from './ItemForm.svelte';
   import ItemHistory from './ItemHistory.svelte';
   import ItemLinks from './ItemLinks.svelte';
+  import ItemPrint from './ItemPrint.svelte';
   import ItemTitle from './ItemTitle.svelte';
   import SubItems from './SubItems.svelte';
   import WatchButton from './WatchButton.svelte';
@@ -312,6 +313,7 @@
             {$LL.delete()}
           </HollowButton>
         {/if}
+        <ItemPrint {item} childItems={children} {lookups} projectName={context.projectName} />
         {#if inModal}
           <a
             class="rounded-lg p-1.5 text-gray-500 hover:bg-gray-200 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-600 dark:hover:text-white"

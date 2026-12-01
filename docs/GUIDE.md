@@ -511,6 +511,20 @@ complete sprints. Deleting one is limited to project admins.
   recorded then. Items deleted since are missing from it.
 - Deleting a sprint removes what was kept of it and returns its items to the backlog.
 
+### Exporting Work Items
+
+- On the **Work items** page, select items, choose **CSV**, **XML** or **JSON**, then **Export**. **Select all on this
+  page** selects a page at a time, and the selection is kept across pages and filters. One export holds up to 500 items,
+  so take a larger project in parts. Archived items can be exported; filter to them first.
+- Each item has its key, type, title, description, status and status category, priority, story points, parent key,
+  assignees, reporter, labels, release, sprint, dates, external reference and link, and when it was created, updated and
+  archived. People are named, without email addresses.
+- Descriptions are HTML. **Images are left out**, as are comments, links between items and history.
+- In CSV, assignees and labels share a cell, separated by `; `. A value starting with `=`, `+`, `-` or `@` gets a `'`
+  in front, so that a spreadsheet doesn't run it as a formula.
+- To make a PDF of one item, open it, choose **Export PDF** (the printer) and pick **Save as PDF** in the print dialog.
+  It has the item's fields, description with images, and child items.
+
 ### Poker Planning from Work Items
 
 Work items can be estimated in a game without retyping them.

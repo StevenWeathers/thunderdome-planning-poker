@@ -54,6 +54,7 @@ var workItemErrors = []struct {
 	{thunderdome.ErrItemLookupInUse, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrItemLookupRequired, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrItemLookupInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrItemExportInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemDatesInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemLinkInvalid, http.StatusBadRequest, EINVALID},

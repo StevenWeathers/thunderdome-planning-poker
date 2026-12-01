@@ -141,4 +141,38 @@ describe('ProjectItems', () => {
       }),
     });
   });
+
+  it('exports the chosen items in the format picked', async () => {
+    const download = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:export');
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const { xfetch } = setup([item, { ...item, id: 'item-2', itemKey: 'APP-2', archivedAt: '2026-01-02T00:00:00Z' }]);
+
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select all on this page' }));
+    await expect.element(page.getByRole('status')).toHaveTextContent('2 selected');
+    xfetch.mockImplementationOnce(() => Promise.resolve(new Response('[]')));
+    await userEvent.selectOptions(page.getByLabelText('Export format'), 'json');
+    await userEvent.click(page.getByTestId('items-export'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-export', {
+      method: 'POST',
+      body: { itemIds: ['item-1', 'item-2'], format: 'json' },
+    });
+    await vi.waitFor(() => expect(click).toHaveBeenCalled());
+    download.mockRestore();
+    click.mockRestore();
+  });
+
+  it('says when a chosen item is gone', async () => {
+    const { xfetch, notifications } = setup();
+
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select APP-1' }));
+    xfetch.mockImplementationOnce(() => Promise.reject([new Error(), { status: 404 }]));
+    await userEvent.click(page.getByTestId('items-export'));
+
+    await vi.waitFor(() =>
+      expect(notifications.danger).toHaveBeenCalledWith(
+        'Some chosen items no longer exist. Clear the selection and choose again.',
+      ),
+    );
+  });
 });
