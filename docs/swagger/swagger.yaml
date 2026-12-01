@@ -12714,7 +12714,8 @@ paths:
       - sprint
   /projects/{projectId}/items:
     get:
-      description: get a project's work items in rank order, without their descriptions
+      description: get a project's work items in rank order unless sorted otherwise,
+        without their descriptions
       parameters:
       - description: the project ID
         in: path
@@ -12765,6 +12766,14 @@ paths:
         in: query
         name: archived
         type: boolean
+      - description: only unfinished items
+        in: query
+        name: open
+        type: boolean
+      - description: updated for the most recently changed first
+        in: query
+        name: sort
+        type: string
       produces:
       - application/json
       responses:
@@ -15364,6 +15373,41 @@ paths:
       summary: Get Project Velocity
       tags:
       - report
+  /projects/{projectId}/work-summary:
+    get:
+      description: counts the active work items by the category of their status, adding
+        up their story points
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemProgress'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Work Summary
+      tags:
+      - workItem
   /retro-templates/public:
     get:
       description: get list of public retro templates

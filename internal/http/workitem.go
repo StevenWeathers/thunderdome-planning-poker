@@ -303,6 +303,35 @@ func (s *Service) handleProjectItemBulk() http.HandlerFunc {
 	}
 }
 
+// handleGetProjectWorkSummary counts a project's work items by how far along they are
+//
+//	@Summary		Get Project Work Summary
+//	@Description	counts the active work items by the category of their status, adding up their story points
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.ItemProgress}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/work-summary [get]
+func (s *Service) handleGetProjectWorkSummary() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+
+		summary, err := s.WorkItemDataSvc.GetWorkSummary(r.Context(), ids[0])
+		if err != nil {
+			s.workItemFailure(w, r, "get work summary", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, summary, nil)
+	}
+}
+
 // handleGetProjectItemOptions gets the types, statuses and priorities of a project's work items
 //
 //	@Summary		Get Project Item Options
@@ -362,7 +391,7 @@ func (s *Service) handleGetProjectAssignableUsers() http.HandlerFunc {
 // handleGetProjectItems gets a page of a project's work items
 //
 //	@Summary		Get Project Items
-//	@Description	get a project's work items in rank order, without their descriptions
+//	@Description	get a project's work items in rank order unless sorted otherwise, without their descriptions
 //	@Tags			workItem
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
@@ -377,6 +406,8 @@ func (s *Service) handleGetProjectAssignableUsers() http.HandlerFunc {
 //	@Param			label		query		string	false	"only items with this label"
 //	@Param			search		query		string	false	"words in the key, title, external reference, description or comments"
 //	@Param			archived	query		bool	false	"the archived items instead of the active ones"
+//	@Param			open		query		bool	false	"only unfinished items"
+//	@Param			sort		query		string	false	"updated for the most recently changed first"
 //	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.Item}
 //	@Failure		400			{object}	standardJsonResponse{}
 //	@Failure		500			{object}	standardJsonResponse{}
@@ -398,7 +429,12 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 			Label: strings.TrimSpace(query.Get("label")), Search: strings.TrimSpace(query.Get("search")),
 			Archived: query.Get("archived") == "true", ReleaseID: query.Get("releaseId"),
 			SprintID: query.Get("sprintId"), Backlog: query.Get("backlog") == "true",
-			Level: query.Get("level"),
+			Level: query.Get("level"), Open: query.Get("open") == "true",
+			RecentFirst: query.Get("sort") == "updated",
+		}
+		if err := validate.Var(query.Get("sort"), "omitempty,oneof=updated"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
 		}
 		if err := validate.Var(filter.Level, "omitempty,oneof=0 1 2"); err != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))

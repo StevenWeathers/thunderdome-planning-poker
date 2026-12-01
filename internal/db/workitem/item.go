@@ -171,7 +171,11 @@ func (s *Service) addAssignees(ctx context.Context, items []*thunderdome.Item) e
 	return nil
 }
 
-// ListItems gets a page of a project's items in rank order, without their descriptions, along with the total count
+// unfinished is the condition for an item not having a status that finishes it
+const unfinished = `NOT EXISTS (SELECT 1 FROM thunderdome.item_status s WHERE s.id = i.status_id AND s.category = 'done')`
+
+// ListItems gets a page of a project's items in rank order unless the filter asks otherwise, without their
+// descriptions, along with the total count
 func (s *Service) ListItems(ctx context.Context, projectID string, filter thunderdome.ItemFilter, limit int,
 	offset int,
 ) ([]*thunderdome.Item, int, error) {
@@ -204,9 +208,11 @@ func (s *Service) ListItems(ctx context.Context, projectID string, filter thunde
 	} else {
 		add("i.sprint_id = ?", filter.SprintID)
 	}
+	if filter.Open || filter.Backlog {
+		conditions = append(conditions, unfinished)
+	}
 	if filter.Backlog {
 		conditions = append(conditions,
-			`NOT EXISTS (SELECT 1 FROM thunderdome.item_status s WHERE s.id = i.status_id AND s.category = 'done')`,
 			`NOT EXISTS (SELECT 1 FROM thunderdome.project_sprint sp
 				WHERE sp.id = i.sprint_id AND sp.completed_at IS NULL)`)
 	}
@@ -228,9 +234,14 @@ func (s *Service) ListItems(ctx context.Context, projectID string, filter thunde
 		return nil, 0, fmt.Errorf("count items error: %w", err)
 	}
 
+	order := "i.rank, i.id"
+	if filter.RecentFirst {
+		order = "i.updated_at DESC, i.id"
+	}
+
 	rows, err := s.DB.QueryContext(ctx,
-		fmt.Sprintf(`SELECT %s %s %s ORDER BY i.rank, i.id LIMIT $%d OFFSET $%d`,
-			itemColumns, itemTables, where, len(args)+1, len(args)+2),
+		fmt.Sprintf(`SELECT %s %s %s ORDER BY %s LIMIT $%d OFFSET $%d`,
+			itemColumns, itemTables, where, order, len(args)+1, len(args)+2),
 		append(args, limit, offset)...,
 	)
 	if err != nil {

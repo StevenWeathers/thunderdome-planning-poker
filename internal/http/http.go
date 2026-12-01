@@ -754,6 +754,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/teams/{teamId}", projectAdmin(a.handleProjectRemoveTeam()))
 
 		// Project work items
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/work-summary", projectUser(a.handleGetProjectWorkSummary()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-options", projectUser(a.handleGetProjectItemOptions()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/assignable-users", projectUser(a.handleGetProjectAssignableUsers()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-labels", projectUser(a.handleGetProjectItemLabels()))

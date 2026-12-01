@@ -335,6 +335,10 @@ type ItemFilter struct {
 	Backlog bool
 	// Level lists the items whose type is on this hierarchy level, as when choosing a parent
 	Level string
+	// Open lists the unfinished items
+	Open bool
+	// RecentFirst orders by when the items last changed, newest first, instead of by rank
+	RecentFirst bool
 }
 
 // NormalizeItemLookup tidies and validates the name, color and category of a type, status or priority, deriving its key

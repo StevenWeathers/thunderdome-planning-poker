@@ -143,7 +143,10 @@ test.describe("Project work items", { tag: ["@project"] }, () => {
     await items.create("First task");
     await items.create("Second task");
 
-    await page.getByTestId("project-nav-item").filter({ hasText: "Board" }).click();
+    await page
+      .getByTestId("project-nav-item")
+      .filter({ hasText: /^\s*Board\s*$/ })
+      .click();
     await expect(items.cards("todo")).toHaveCount(2);
 
     await items.dragCard("Second task", items.column("in_progress").getByRole("list"));

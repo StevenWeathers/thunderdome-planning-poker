@@ -14141,7 +14141,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/items": {
             "get": {
-                "description": "get a project's work items in rank order, without their descriptions",
+                "description": "get a project's work items in rank order unless sorted otherwise, without their descriptions",
                 "produces": [
                     "application/json"
                 ],
@@ -14221,6 +14221,18 @@ const docTemplate = `{
                         "type": "boolean",
                         "description": "the archived items instead of the active ones",
                         "name": "archived",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "only unfinished items",
+                        "name": "open",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "updated for the most recently changed first",
+                        "name": "sort",
                         "in": "query"
                     }
                 ],
@@ -18318,6 +18330,64 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/work-summary": {
+            "get": {
+                "description": "counts the active work items by the category of their status, adding up their story points",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Get Project Work Summary",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ItemProgress"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "500": {

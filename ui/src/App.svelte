@@ -418,6 +418,18 @@
     router.on(`${appRoutes.projects}/:projectId`, params => {
       showPage(() => import('./pages/project/Project.svelte'), params, 'project');
     });
+    const sessionPages = [
+      ['poker', FeaturePoker],
+      ['retros', FeatureRetro],
+      ['storyboards', FeatureStoryboard],
+    ] as const;
+    for (const [kind, enabled] of sessionPages) {
+      if (enabled) {
+        router.on(`${appRoutes.projects}/:projectId/${kind}`, params => {
+          showPage(() => import('./pages/project/ProjectSessions.svelte'), { ...params, kind }, `project-${kind}`);
+        });
+      }
+    }
     router.on(`${appRoutes.projects}/:projectId/board`, params => {
       showPage(() => import('./pages/project/ProjectBoard.svelte'), params, 'project-board');
     });

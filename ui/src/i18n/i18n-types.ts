@@ -766,6 +766,34 @@ type RootTranslation = {
 	 */
 	projectAddExisting: string
 	/**
+	 * V​i​e​w​ ​a​l​l
+	 */
+	projectSeeAll: string
+	/**
+	 * A​c​t​i​v​e​ ​s​p​r​i​n​t
+	 */
+	projectActiveSprint: string
+	/**
+	 * N​o​ ​s​p​r​i​n​t​ ​i​s​ ​a​c​t​i​v​e​.
+	 */
+	projectNoActiveSprint: string
+	/**
+	 * M​y​ ​o​p​e​n​ ​i​t​e​m​s
+	 */
+	projectMyOpenItems: string
+	/**
+	 * N​o​t​h​i​n​g​ ​o​p​e​n​ ​i​s​ ​a​s​s​i​g​n​e​d​ ​t​o​ ​y​o​u​.
+	 */
+	projectNoOpenItems: string
+	/**
+	 * R​e​c​e​n​t​l​y​ ​c​h​a​n​g​e​d
+	 */
+	projectRecentItems: string
+	/**
+	 * T​h​e​ ​p​r​o​j​e​c​t​'​s​ ​w​o​r​k​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​l​o​a​d​e​d​.
+	 */
+	projectOverviewError: string
+	/**
 	 * A​d​d
 	 */
 	projectAddSession: string
@@ -6815,6 +6843,34 @@ export type TranslationFunctions = {
 	 * Add existing
 	 */
 	projectAddExisting: () => LocalizedString
+	/**
+	 * View all
+	 */
+	projectSeeAll: () => LocalizedString
+	/**
+	 * Active sprint
+	 */
+	projectActiveSprint: () => LocalizedString
+	/**
+	 * No sprint is active.
+	 */
+	projectNoActiveSprint: () => LocalizedString
+	/**
+	 * My open items
+	 */
+	projectMyOpenItems: () => LocalizedString
+	/**
+	 * Nothing open is assigned to you.
+	 */
+	projectNoOpenItems: () => LocalizedString
+	/**
+	 * Recently changed
+	 */
+	projectRecentItems: () => LocalizedString
+	/**
+	 * The project's work couldn't be loaded.
+	 */
+	projectOverviewError: () => LocalizedString
 	/**
 	 * Add
 	 */
