@@ -1540,6 +1540,22 @@ const fa: Translation = {
   connectionErrorAccountRequired: 'ایمیل حساب را وارد کنید',
   connectionErrorReconnect: 'برای استفاده دوباره از این اتصال، توکن دسترسی را جایگزین کنید',
   connectionErrorSubscription: 'برای استفاده از اتصال‌ها اشتراک لازم است',
+  jiraImportTitle: 'وارد کردن از Jira',
+  jiraImportSelect: 'یک اتصال Jira انتخاب کنید',
+  jiraImportNoConnection: 'برای وارد کردن داستان‌ها یک اتصال Jira بیفزایید.',
+  jiraImportProfileLink: 'باز کردن نمایه',
+  jiraImportSearch: 'جستجو',
+  jiraImportPlaceholder: 'یک جستجوی JQL وارد کنید، مانند order by created DESC',
+  jiraImportNoResults: 'برای این جستجو داستانی پیدا نشد.',
+  jiraImportAllImported: 'همه داستان‌ها وارد شدند!',
+  jiraImportResults: 'نتایج جستجو ({count:number})',
+  jiraImportAll: 'وارد کردن همه',
+  jiraImportOne: 'وارد کردن',
+  jiraImportQueryRejected: 'Jira: {message:string}',
+  jiraImportPending: 'داستان‌های Jira که هنگام ساخت بازی افزوده می‌شوند',
+  jiraImportCreateFailed: 'بازی ساخته شد، اما همه داستان‌های Jira وارد نشدند. {reason:string}',
+  jiraImportNotFacilitator: 'فقط تسهیلگرها می‌توانند داستان بیفزایند',
+  jiraImportRemove: 'حذف {key:string}',
 };
 
 export default fa;

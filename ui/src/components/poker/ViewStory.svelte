@@ -3,6 +3,7 @@
   import LL from '../../i18n/i18n-svelte';
   import { Ban, ChevronDown, ChevronsDown, ChevronsUp, ChevronUp, ExternalLink } from '@lucide/svelte';
   import Bars2 from '../icons/Bars2.svelte';
+  import { linksInNewTab } from './linksInNewTab';
 
   interface Props {
     togglePlanView?: any;
@@ -101,7 +102,7 @@
     <div class="font-bold mb-2 dark:text-gray-400">
       {$LL.planDescription()}
     </div>
-    <div class="unreset dark:text-white [&_img]:h-auto [&_img]:max-w-full">
+    <div class="unreset dark:text-white [&_img]:h-auto [&_img]:max-w-full" use:linksInNewTab>
       {@html description}
     </div>
   </div>
@@ -109,7 +110,7 @@
     <div class="font-bold mb-2 dark:text-gray-400">
       {$LL.planAcceptanceCriteria()}
     </div>
-    <div class="unreset dark:text-white [&_img]:h-auto [&_img]:max-w-full">
+    <div class="unreset dark:text-white [&_img]:h-auto [&_img]:max-w-full" use:linksInNewTab>
       {@html acceptanceCriteria}
     </div>
   </div>

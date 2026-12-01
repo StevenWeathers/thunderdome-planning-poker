@@ -455,6 +455,19 @@ definitions:
     - deadline
     - name
     type: object
+  http.issueSearchRequestBody:
+    properties:
+      cursor:
+        description: Cursor is the previous page's nextCursor, empty for the first
+          page
+        maxLength: 4000
+        type: string
+      query:
+        maxLength: 4000
+        type: string
+    required:
+    - query
+    type: object
   http.itemBulkRequestBody:
     properties:
       addLabels:
@@ -923,6 +936,20 @@ definitions:
         type: string
       type:
         type: string
+    type: object
+  http.pokerImportRequestBody:
+    properties:
+      connectionId:
+        type: string
+      issueKeys:
+        items:
+          type: string
+        maxItems: 100
+        minItems: 1
+        type: array
+    required:
+    - connectionId
+    - issueKeys
     type: object
   http.pokerSettingsRequestBody:
     properties:
@@ -2039,6 +2066,26 @@ definitions:
       name:
         type: string
     type: object
+  thunderdome.ExternalIssue:
+    properties:
+      containerKey:
+        type: string
+      id:
+        description: ID stays the same when the issue is moved, Key is what people
+          call it
+        type: string
+      key:
+        type: string
+      priority:
+        type: string
+      title:
+        type: string
+      type:
+        description: Type and Priority are the tool's own names
+        type: string
+      url:
+        type: string
+    type: object
   thunderdome.FoundItem:
     properties:
       archived:
@@ -2178,6 +2225,15 @@ definitions:
         type: integer
       stable:
         type: integer
+    type: object
+  thunderdome.IssuePage:
+    properties:
+      issues:
+        items:
+          $ref: '#/definitions/thunderdome.ExternalIssue'
+        type: array
+      nextCursor:
+        type: string
     type: object
   thunderdome.Item:
     properties:
@@ -6531,6 +6587,45 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: End Poker Game
+      tags:
+      - poker
+  /battles/{battleId}/imports:
+    post:
+      description: |-
+        add stories from another tool's issues, which are fetched with the facilitator's own connection.
+        API keys can't be used.
+      parameters:
+      - description: the poker game ID
+        in: path
+        name: battleId
+        required: true
+        type: string
+      - description: the connection and issue keys
+        in: body
+        name: import
+        required: true
+        schema:
+          $ref: '#/definitions/http.pokerImportRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Import Poker Stories
       tags:
       - poker
   /battles/{battleId}/plans:
@@ -20327,6 +20422,54 @@ paths:
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
       summary: Delete User Connection
+      tags:
+      - integration
+  /users/{userId}/connections/{connectionId}/search:
+    post:
+      description: search another tool's issues in its own query language, JQL for
+        Jira. API keys can't be used.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the connection ID
+        in: path
+        name: connectionId
+        required: true
+        type: string
+      - description: search
+        in: body
+        name: search
+        required: true
+        schema:
+          $ref: '#/definitions/http.issueSearchRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.IssuePage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Search Connection Issues
       tags:
       - integration
   /users/{userId}/connections/{connectionId}/test:

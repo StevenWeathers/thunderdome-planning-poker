@@ -1,4 +1,4 @@
-package jira
+package cloud
 
 import (
 	"net/http"

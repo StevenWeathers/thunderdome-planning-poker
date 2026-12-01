@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { importIssues } from '../integration/importIssues';
+  import { connectionErrorMessage } from '../integration/connectionErrors';
+  import type { ExternalIssue } from '../../types/integration';
   import { onMount, untrack } from 'svelte';
 
   import SolidButton from '../global/SolidButton.svelte';
@@ -110,6 +113,33 @@
     plans = plans;
   }
 
+  // issues of other tools are imported by the server once there is a game
+  let pendingIssues = $state<(ExternalIssue & { connectionId: string })[]>([]);
+
+  function addIssues(connectionId: string, issues: ExternalIssue[]) {
+    const chosen = new Set(pendingIssues.map(issue => `${issue.connectionId}/${issue.key}`));
+    pendingIssues = [
+      ...pendingIssues,
+      ...issues
+        .filter(issue => !chosen.has(`${connectionId}/${issue.key}`))
+        .map(issue => ({ ...issue, connectionId })),
+    ];
+    return Promise.resolve();
+  }
+
+  async function importPendingIssues(gameId: string) {
+    const connectionIds = [...new Set(pendingIssues.map(issue => issue.connectionId))];
+    try {
+      for (const connectionId of connectionIds) {
+        const keys = pendingIssues.filter(issue => issue.connectionId === connectionId).map(issue => issue.key);
+        await importIssues(xfetch, gameId, connectionId, keys);
+      }
+    } catch (error) {
+      // the game exists, so it is opened with what could be added
+      notifications.danger($LL.jiraImportCreateFailed({ reason: await connectionErrorMessage(error, $LL) }));
+    }
+  }
+
   function removePlan(i) {
     return function remove() {
       plans.splice(i, 1);
@@ -157,8 +187,9 @@
 
     xfetch(endpoint, { body })
       .then(res => res.json())
-      .then(function (result) {
+      .then(async function (result) {
         const battle = result.data;
+        await importPendingIssues(battle.id);
         router.route(`${appRoutes.game}/${battle.id}`);
       })
       .catch(function (error) {
@@ -467,9 +498,35 @@
         {$LL.addPlan()}
       </HollowButton>
       {#if showImport}
-        <ImportModal {notifications} {toggleImport} handlePlanAdd={handlePlanImport} {xfetch} />
+        <ImportModal
+          {notifications}
+          {toggleImport}
+          handlePlanAdd={handlePlanImport}
+          handleIssues={addIssues}
+          {xfetch}
+        />
       {/if}
     </div>
+
+    {#if pendingIssues.length > 0}
+      <div class="mb-4" data-testid="pending-issues">
+        <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">{$LL.jiraImportPending()}</p>
+        <ul class="space-y-1">
+          {#each pendingIssues as issue (`${issue.connectionId}/${issue.key}`)}
+            <li class="flex justify-between items-center gap-2 rounded bg-gray-200 dark:bg-gray-700 p-2">
+              <span class="dark:text-white">[{issue.key}] {issue.title}</span>
+              <HollowButton
+                color="red"
+                onClick={() => (pendingIssues = pendingIssues.filter(other => other !== issue))}
+                options={{ 'aria-label': $LL.jiraImportRemove({ key: issue.key }) }}
+              >
+                {$LL.remove()}
+              </HollowButton>
+            </li>
+          {/each}
+        </ul>
+      </div>
+    {/if}
 
     {#each plans as plan, i}
       <div class="flex flex-wrap mb-2">

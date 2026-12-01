@@ -19,6 +19,7 @@ import (
 const (
 	UsedForTest        = "test"
 	UsedForPokerImport = "poker_import"
+	UsedForSearch      = "search"
 )
 
 // Store keeps connections and their secrets
@@ -107,7 +108,7 @@ func (s *Service) Create(ctx context.Context, actor Actor, ownerID string, input
 		return conn, err
 	}
 	descriptor := provider.Descriptor()
-	address, err := normalizeAddress(input.Address, descriptor.RequiresHTTPS)
+	address, err := NormalizeAddress(input.Address, descriptor.RequiresHTTPS)
 	if err != nil {
 		return conn, err
 	}
@@ -262,8 +263,8 @@ func errorCode(err error) string {
 	return thunderdome.ErrConnectionFailed.Error()
 }
 
-// normalizeAddress returns a tool's site address in one form, so that the same site compares equal
-func normalizeAddress(address string, requireHTTPS bool) (string, error) {
+// NormalizeAddress returns a tool's site address in one form, so that the same site compares equal
+func NormalizeAddress(address string, requireHTTPS bool) (string, error) {
 	address = strings.TrimSpace(address)
 	parsed, err := url.Parse(address)
 	if err != nil || len(address) > thunderdome.ConnectionAddressMaxLength || parsed.Hostname() == "" ||

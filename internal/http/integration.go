@@ -23,6 +23,8 @@ type IntegrationSvc interface {
 	Create(ctx context.Context, actor integration.Actor, ownerID string, input integration.NewConnection) (thunderdome.Connection, error)
 	ReplaceToken(ctx context.Context, actor integration.Actor, connectionID string, token string, expiresAt *time.Time) (thunderdome.Connection, error)
 	Test(ctx context.Context, actor integration.Actor, connectionID string) (thunderdome.ExternalAccount, error)
+	Search(ctx context.Context, actor integration.Actor, connectionID string, query string, cursor string) (thunderdome.IssuePage, error)
+	Issues(ctx context.Context, actor integration.Actor, connectionID string, keys []string) (thunderdome.Connection, []thunderdome.ExternalIssue, error)
 	Delete(ctx context.Context, actor integration.Actor, ownerID string, connectionID string) error
 	// Used and Rejected record the outcome of a call made with a connection
 	Used(ctx context.Context, connectionID string, usedFor string)
@@ -64,10 +66,18 @@ var connectionErrors = map[int][]error{
 		thunderdome.ErrConnectionAccountRequired, thunderdome.ErrConnectionInvalid,
 		thunderdome.ErrConnectionAddressNotAllowed, thunderdome.ErrConnectionUnauthorized,
 		thunderdome.ErrConnectionFailed, thunderdome.ErrConnectionReconnectRequired,
+		thunderdome.ErrConnectionUnsupported, thunderdome.ErrIssueSelectionInvalid,
 	},
 }
 
 func (s *Service) connectionFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
+	// the tool's explanation of a rejected search is what lets someone correct it
+	var queryErr *thunderdome.IssueQueryError
+	if errors.As(err, &queryErr) {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, queryErr.Error()))
+		return
+	}
+
 	for status, known := range connectionErrors {
 		if i := slices.IndexFunc(known, func(e error) bool { return errors.Is(err, e) }); i >= 0 {
 			s.Failure(w, r, status, Errorf(EINVALID, known[i].Error()))

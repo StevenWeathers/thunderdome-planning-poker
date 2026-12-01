@@ -4048,6 +4048,62 @@ const docTemplate = `{
                 ]
             }
         },
+        "/battles/{battleId}/imports": {
+            "post": {
+                "description": "add stories from another tool's issues, which are fetched with the facilitator's own connection.\nAPI keys can't be used.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "poker"
+                ],
+                "summary": "Import Poker Stories",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the poker game ID",
+                        "name": "battleId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the connection and issue keys",
+                        "name": "import",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.pokerImportRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/battles/{battleId}/plans": {
             "post": {
                 "description": "Creates a poker story",
@@ -26213,6 +26269,81 @@ const docTemplate = `{
                 }
             }
         },
+        "/users/{userId}/connections/{connectionId}/search": {
+            "post": {
+                "description": "search another tool's issues in its own query language, JQL for Jira. API keys can't be used.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "integration"
+                ],
+                "summary": "Search Connection Issues",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the connection ID",
+                        "name": "connectionId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "search",
+                        "name": "search",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.issueSearchRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.IssuePage"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/users/{userId}/connections/{connectionId}/test": {
             "post": {
                 "description": "check that the other tool accepts a connection's token. API keys can't be used.",
@@ -29857,6 +29988,23 @@ const docTemplate = `{
                 }
             }
         },
+        "http.issueSearchRequestBody": {
+            "type": "object",
+            "required": [
+                "query"
+            ],
+            "properties": {
+                "cursor": {
+                    "description": "Cursor is the previous page's nextCursor, empty for the first page",
+                    "type": "string",
+                    "maxLength": 4000
+                },
+                "query": {
+                    "type": "string",
+                    "maxLength": 4000
+                }
+            }
+        },
         "http.itemBulkRequestBody": {
             "type": "object",
             "required": [
@@ -30510,6 +30658,26 @@ const docTemplate = `{
                 },
                 "type": {
                     "type": "string"
+                }
+            }
+        },
+        "http.pokerImportRequestBody": {
+            "type": "object",
+            "required": [
+                "connectionId",
+                "issueKeys"
+            ],
+            "properties": {
+                "connectionId": {
+                    "type": "string"
+                },
+                "issueKeys": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },
@@ -32143,6 +32311,34 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.ExternalIssue": {
+            "type": "object",
+            "properties": {
+                "containerKey": {
+                    "type": "string"
+                },
+                "id": {
+                    "description": "ID stays the same when the issue is moved, Key is what people call it",
+                    "type": "string"
+                },
+                "key": {
+                    "type": "string"
+                },
+                "priority": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "type": {
+                    "description": "Type and Priority are the tool's own names",
+                    "type": "string"
+                },
+                "url": {
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.FoundItem": {
             "type": "object",
             "properties": {
@@ -32354,6 +32550,20 @@ const docTemplate = `{
                 },
                 "stable": {
                     "type": "integer"
+                }
+            }
+        },
+        "thunderdome.IssuePage": {
+            "type": "object",
+            "properties": {
+                "issues": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ExternalIssue"
+                    }
+                },
+                "nextCursor": {
+                    "type": "string"
                 }
             }
         },

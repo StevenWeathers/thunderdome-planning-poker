@@ -1558,6 +1558,23 @@ const fr: Translation = {
   connectionErrorAccountRequired: 'Saisissez l’e-mail du compte',
   connectionErrorReconnect: 'Remplacez le jeton d’accès pour réutiliser cette connexion',
   connectionErrorSubscription: 'Un abonnement est nécessaire pour utiliser les connexions',
+  jiraImportTitle: 'Importer depuis Jira',
+  jiraImportSelect: 'Sélectionnez une connexion Jira',
+  jiraImportNoConnection: 'Ajoutez une connexion Jira pour importer des stories.',
+  jiraImportProfileLink: 'Ouvrir votre profil',
+  jiraImportSearch: 'Rechercher',
+  jiraImportPlaceholder: 'Saisissez une recherche JQL, comme order by created DESC',
+  jiraImportNoResults: 'Aucune story trouvée pour cette recherche.',
+  jiraImportAllImported: 'Toutes les stories ont été importées !',
+  jiraImportResults: 'Résultats de la recherche ({count:number})',
+  jiraImportAll: 'Tout importer',
+  jiraImportOne: 'Importer',
+  jiraImportQueryRejected: 'Jira : {message:string}',
+  jiraImportPending: 'Stories de Jira, ajoutées à la création de la partie',
+  jiraImportCreateFailed:
+    'La partie a été créée, mais toutes les stories Jira n’ont pas été importées. {reason:string}',
+  jiraImportNotFacilitator: 'Seuls les facilitateurs peuvent ajouter des stories',
+  jiraImportRemove: 'Retirer {key:string}',
 };
 
 export default fr;

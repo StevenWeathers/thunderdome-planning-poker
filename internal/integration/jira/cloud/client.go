@@ -1,5 +1,5 @@
-// Package jira provides JIRA cloud integration
-package jira
+// Package cloud calls the Jira Cloud API
+package cloud
 
 import (
 	jira "github.com/ctreminiom/go-atlassian/v2/jira/v3"
