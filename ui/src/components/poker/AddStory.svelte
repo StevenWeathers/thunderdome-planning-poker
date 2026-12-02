@@ -187,14 +187,12 @@
       </div>
       {#if descriptionExpanded}
         <div class="mb-2">
-          <div class="bg-white">
             <RichTextEditor
               content={description}
               label={$LL.planDescriptionPlaceholder()}
               id="storyDescription"
               onChange={(c: string) => (description = c)}
             />
-          </div>
         </div>
       {/if}
     </div>
@@ -216,14 +214,12 @@
       </div>
       {#if acceptanceExpanded}
         <div class="mb-2">
-          <div class="bg-white">
             <RichTextEditor
               content={acceptanceCriteria}
               label={$LL.planAcceptanceCriteriaPlaceholder()}
               id="acceptanceCriteria"
               onChange={(c: string) => (acceptanceCriteria = c)}
             />
-          </div>
         </div>
       {/if}
     </div>
