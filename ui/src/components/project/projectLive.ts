@@ -13,12 +13,11 @@ export type ProjectChange = {
 const settleMs = 250;
 
 /**
- * Listens for changes other people make to the project, and calls onChange once for each burst of them. Your own
- * changes are left out, as the page that made them already shows them. Returns a function that stops listening.
+ * Listens for changes made to the project, and calls onChange once for each burst of them. Your own are included, as
+ * the server can't tell your tabs apart and another tab of yours needs them. Returns a function that stops listening.
  */
 export function watchProject(
   projectId: string,
-  userId: string,
   onChange: (change: ProjectChange) => void = remoteItemsChanged,
 ): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -60,7 +59,7 @@ export function watchProject(
       } catch {
         return;
       }
-      if (message.type !== 'changed' || message.userId === userId) {
+      if (message.type !== 'changed') {
         return;
       }
 

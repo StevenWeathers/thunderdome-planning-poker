@@ -28,7 +28,7 @@ afterEach(() => {
 describe('watching a project', () => {
   it('connects to the project and tells of what others changed', () => {
     const onChange = vi.fn();
-    watchProject('p1', 'me', onChange);
+    watchProject('p1', onChange);
 
     expect(sockets[0].url).toContain('/api/projects/p1/live');
     sockets[0].options.onmessage(message('other', { section: 'items', itemId: 'item-1' }));
@@ -38,19 +38,19 @@ describe('watching a project', () => {
     expect(onChange).toHaveBeenCalledExactlyOnceWith({ section: 'items', itemId: 'item-1' });
   });
 
-  it('leaves out what you changed yourself', () => {
+  it('includes your own changes, which another tab of yours needs', () => {
     const onChange = vi.fn();
-    watchProject('p1', 'me', onChange);
+    watchProject('p1', onChange);
 
     sockets[0].options.onmessage(message('me', { section: 'items' }));
     vi.advanceTimersByTime(300);
 
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onChange).toHaveBeenCalledTimes(1);
   });
 
   it('reads once for changes that come together, naming the item only when it is the one', () => {
     const onChange = vi.fn();
-    watchProject('p1', 'me', onChange);
+    watchProject('p1', onChange);
 
     sockets[0].options.onmessage(message('other', { section: 'items', itemId: 'item-1' }));
     sockets[0].options.onmessage(message('other', { section: 'items', itemId: 'item-1' }));
@@ -62,7 +62,7 @@ describe('watching a project', () => {
 
   it('reads again once the connection is back, as changes may have been missed', () => {
     const onChange = vi.fn();
-    watchProject('p1', 'me', onChange);
+    watchProject('p1', onChange);
 
     sockets[0].options.onopen();
     vi.advanceTimersByTime(300);
@@ -75,7 +75,7 @@ describe('watching a project', () => {
 
   it('ignores what it does not understand', () => {
     const onChange = vi.fn();
-    watchProject('p1', 'me', onChange);
+    watchProject('p1', onChange);
 
     sockets[0].options.onmessage({ data: 'not json' });
     sockets[0].options.onmessage({ data: JSON.stringify({ type: 'init', userId: 'other' }) });
@@ -85,7 +85,7 @@ describe('watching a project', () => {
   });
 
   it('gives up when not allowed, and stops when asked', () => {
-    const stop = watchProject('p1', 'me', vi.fn());
+    const stop = watchProject('p1', vi.fn());
 
     sockets[0].options.onclose({ code: 4005 });
     expect(sockets[0].close).toHaveBeenCalledTimes(1);
