@@ -408,3 +408,24 @@ type ImportCommentPictures struct {
 	ID string
 	ImportPictures
 }
+
+// the provider of an import read from a file a person uploads rather than from a connection to a tool
+const ImportProviderCSV = "csv"
+
+// the most an uploaded file of issues may be, in bytes
+const ImportFileMaxBytes = 10 << 20
+
+var (
+	// ErrImportFileInvalid is returned when an uploaded file can't be read as the format it was said to be
+	ErrImportFileInvalid = errors.New("IMPORT_FILE_INVALID")
+	// ErrImportFileEmpty is returned when an uploaded file has no issues in it
+	ErrImportFileEmpty = errors.New("IMPORT_FILE_EMPTY")
+	// ErrImportFileTooLarge is returned when an uploaded file is over ImportFileMaxBytes
+	ErrImportFileTooLarge = errors.New("IMPORT_FILE_TOO_LARGE")
+	// ErrImportFileTooMany is returned when an uploaded file has more issues than ImportMaxItems
+	ErrImportFileTooMany = errors.New("IMPORT_FILE_TOO_MANY")
+	// ErrImportFileDuplicateKey is returned when two issues of an uploaded file have the same key
+	ErrImportFileDuplicateKey = errors.New("IMPORT_FILE_DUPLICATE_KEY")
+	// ErrImportFileDisabled is returned when the instance doesn't allow importing from that kind of file
+	ErrImportFileDisabled = errors.New("IMPORT_FILE_DISABLED")
+)

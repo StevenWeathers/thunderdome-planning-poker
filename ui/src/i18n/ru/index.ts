@@ -1763,6 +1763,18 @@ const ru: Translation = {
   projectImportPreviewPictures: 'Будет скопировано изображений в описаниях и комментариях: {count}.',
   projectImportCopiedCount: 'Обработано файлов: {count}',
   projectImportReportFiles: 'Скопировано файлов: {copied}, пропущено: {skipped}, не удалось получить: {failed}.',
+  projectImportSource: 'Импортировать из',
+  projectImportSourceJira: 'Подключение Jira',
+  projectImportSourceCsv: 'CSV-файл',
+  projectImportCsvIntro:
+    'Загрузите CSV-файл со строкой заголовков. Столбцы сопоставляются по названию. Title (или Summary) обязателен. Key, Description, Acceptance Criteria, Type, Status, Priority, Labels, Story Points, Parent, Assignee, Reporter, Created, Resolved, Sprint, Fix Versions и Link используются, если они есть, как в столбцах CSV-экспорта Jira. До 10 МБ и 10 000 задач.',
+  projectImportFile: 'CSV-файл',
+  projectImportErrorFileInvalid: 'Не удалось прочитать файл как файл этого типа. Проверьте его и повторите попытку.',
+  projectImportErrorFileEmpty: 'В файле нет задач.',
+  projectImportErrorFileTooLarge: 'Файл больше 10 МБ. Импортируйте его по частям.',
+  projectImportErrorFileTooMany: 'В файле больше 10 000 задач. Импортируйте его по частям.',
+  projectImportErrorFileDuplicateKey: 'У двух задач в файле одинаковый ключ. Ключи должны быть уникальными.',
+  projectImportErrorFileDisabled: 'Импорт из файлов этого типа отключён.',
   projectImportSprintsReleases: 'Спринты и релизы',
   projectImportGroupHint:
     'Создаются в проекте из Jira. Если имя уже есть в проекте, то он присоединяется, а не создаётся заново.',

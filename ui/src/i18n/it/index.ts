@@ -1774,6 +1774,19 @@ const it: Translation = {
   projectImportPreviewPictures: 'Verranno copiate {count} immagini nelle descrizioni e nei commenti.',
   projectImportCopiedCount: '{count} file completati finora',
   projectImportReportFiles: '{copied} file copiati, {skipped} esclusi e {failed} non è stato possibile ottenerli.',
+  projectImportSource: 'Importa da',
+  projectImportSourceJira: 'Connessione Jira',
+  projectImportSourceCsv: 'File CSV',
+  projectImportCsvIntro:
+    "Carica un file CSV con una riga di intestazione. Le colonne vengono abbinate per nome. Title (o Summary) è obbligatoria. Key, Description, Acceptance Criteria, Type, Status, Priority, Labels, Story Points, Parent, Assignee, Reporter, Created, Resolved, Sprint, Fix Versions e Link vengono usate se presenti, come nelle colonne di un'esportazione CSV di Jira. Fino a 10 MB e 10.000 issue.",
+  projectImportFile: 'File CSV',
+  projectImportErrorFileInvalid:
+    'Non è stato possibile leggere il file come questo tipo di file. Controllalo e riprova.',
+  projectImportErrorFileEmpty: 'Il file non contiene issue.',
+  projectImportErrorFileTooLarge: 'Il file supera i 10 MB. Importalo in più parti.',
+  projectImportErrorFileTooMany: 'Il file contiene più di 10.000 issue. Importalo in più parti.',
+  projectImportErrorFileDuplicateKey: 'Due issue del file hanno la stessa chiave. Le chiavi devono essere univoche.',
+  projectImportErrorFileDisabled: "L'importazione da questo tipo di file è disattivata.",
   projectImportSprintsReleases: 'Sprint e release',
   projectImportGroupHint:
     'Creati nel progetto da Jira. Uno con un nome che il progetto ha già viene unito, non creato di nuovo.',

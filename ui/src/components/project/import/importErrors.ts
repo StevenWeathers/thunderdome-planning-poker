@@ -24,6 +24,18 @@ export async function importErrorMessage(error: any, LL: TranslationFunctions): 
     case 'IMPORT_NOT_FOUND':
     case 'IMPORT_STATE_INVALID':
       return LL.projectImportErrorState();
+    case 'IMPORT_FILE_INVALID':
+      return LL.projectImportErrorFileInvalid();
+    case 'IMPORT_FILE_EMPTY':
+      return LL.projectImportErrorFileEmpty();
+    case 'IMPORT_FILE_TOO_LARGE':
+      return LL.projectImportErrorFileTooLarge();
+    case 'IMPORT_FILE_TOO_MANY':
+      return LL.projectImportErrorFileTooMany();
+    case 'IMPORT_FILE_DUPLICATE_KEY':
+      return LL.projectImportErrorFileDuplicateKey();
+    case 'IMPORT_FILE_DISABLED':
+      return LL.projectImportErrorFileDisabled();
     default:
       return connectionErrorMessage(error, LL);
   }

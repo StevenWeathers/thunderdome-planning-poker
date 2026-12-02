@@ -1,7 +1,9 @@
 <script lang="ts">
   import SolidButton from '../../global/SolidButton.svelte';
   import JiraProjectPicker from './JiraProjectPicker.svelte';
+  import ImportFileStart from './ImportFileStart.svelte';
   import { importErrorMessage } from './importErrors';
+  import { AppConfig } from '../../../config';
   import LL from '../../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../../types/apiclient';
@@ -18,6 +20,15 @@
 
   let { projectId, onstarted, xfetch, notifications }: Props = $props();
 
+  type Source = 'jira' | 'csv';
+
+  // what can be imported from, besides a Jira connection, is up to the instance
+  const sources = $derived<{ id: Source; label: string }[]>([
+    { id: 'jira', label: $LL.projectImportSourceJira() },
+    ...(AppConfig.AllowCsvImport ? [{ id: 'csv' as Source, label: $LL.projectImportSourceCsv() }] : []),
+  ]);
+
+  let source = $state<Source>('jira');
   let connectionId = $state('');
   let containerKey = $state('');
   let starting = $state(false);
@@ -33,14 +44,33 @@
   }
 </script>
 
-<form onsubmit={start} class="space-y-4" data-testid="import-start">
-  <p class="text-gray-700 dark:text-gray-300">{$LL.projectImportIntro()}</p>
+<div class="space-y-4">
+  {#if sources.length > 1}
+    <fieldset class="flex flex-wrap items-center gap-x-6 gap-y-2" data-testid="import-sources">
+      <legend class="sr-only">{$LL.projectImportSource()}</legend>
+      <span class="font-semibold dark:text-gray-300" aria-hidden="true">{$LL.projectImportSource()}</span>
+      {#each sources as option (option.id)}
+        <label class="inline-flex items-center gap-2 dark:text-gray-300">
+          <input type="radio" name="import-source" value={option.id} bind:group={source} />
+          {option.label}
+        </label>
+      {/each}
+    </fieldset>
+  {/if}
 
-  <JiraProjectPicker bind:connectionId bind:containerKey {xfetch} {notifications} />
+  {#if source === 'csv'}
+    <ImportFileStart {projectId} format="csv" {onstarted} {xfetch} {notifications} />
+  {:else}
+    <form onsubmit={start} class="space-y-4" data-testid="import-start">
+      <p class="text-gray-700 dark:text-gray-300">{$LL.projectImportIntro()}</p>
 
-  <div class="text-end">
-    <SolidButton type="submit" disabled={connectionId === '' || containerKey === '' || starting} testid="import-read">
-      {$LL.projectImportRead()}
-    </SolidButton>
-  </div>
-</form>
+      <JiraProjectPicker bind:connectionId bind:containerKey {xfetch} {notifications} />
+
+      <div class="text-end">
+        <SolidButton type="submit" disabled={connectionId === '' || containerKey === '' || starting} testid="import-read">
+          {$LL.projectImportRead()}
+        </SolidButton>
+      </div>
+    </form>
+  {/if}
+</div>

@@ -787,6 +787,36 @@ An issue that fails is skipped and counted in the report, and the rest go on. **
 and keeps the items already made. Importing the same Jira project again adds only issues that are new: those imported
 before are left alone, whatever was done to them since, and new sub-tasks go under their parents.
 
+#### Import from a CSV file
+
+No connection or account is needed. On the import page choose **CSV file** (when the instance allows it, see
+`config.allow_csv_import`), pick a file of up to 10 MB and 10,000 issues, and **Read the issues**. The import then goes on
+from step 2 above: you match the file's types, statuses, priorities and people to the project's, look at the preview,
+and import. Importing from a file needs the project's owner to be subscribed, like importing from Jira.
+
+The first row is a header, and columns are matched by their name, ignoring case, spaces and punctuation. **Title** (or
+**Summary**) is needed, and the others are used when they are there. Comma, semicolon and tab separated files are read.
+
+| Column                                         | Becomes                                                                          |
+| ---------------------------------------------- | -------------------------------------------------------------------------------- |
+| Key, Issue key, ReferenceId                    | the work item's external reference. Without one it is `row_` and the line it is on.        |
+| Title, Summary                                 | the title                                                                        |
+| Description                                    | the description, as plain text                                                   |
+| Acceptance Criteria                            | added to the description under a heading                                         |
+| Type, Issue Type, Status, Priority             | what you match in step 2. Status names such as Done or In Progress are matched by category. |
+| Labels                                         | labels, separated by commas or semicolons, or one column each                    |
+| Story Points, Story point estimate, Points     | story points                                                                     |
+| Parent, Parent key                             | the parent, by the parent's key, when it is in the file                          |
+| Assignee, Reporter                             | matched to a member by **verified email** where it is one, otherwise kept as the name |
+| Link, URL                                      | the external link                                                                |
+| Created, Updated, Resolved                     | dates, as `2024-01-31`, `2024-01-31 15:04:05`, RFC 3339, or as Jira writes them  |
+| Sprint, Fix versions                           | sprints and releases by name. A column may be repeated.                          |
+
+A file can be Thunderdome's own template (`Type,Title,ReferenceId,Link,Description,AcceptanceCriteria`) or a CSV export
+from Jira. A Jira export's comments and attachments aren't imported. Keys must be unique in a file. An issue with no key
+is always added, while one with a key that was imported before into the project is left alone, as with Jira. A file
+tells nothing of how far a sprint got, so an issue's earlier sprints are made as completed and its last as planned.
+
 ### My Work and Search
 
 Both look across every project you can open, and are for registered users.

@@ -1778,6 +1778,20 @@ const de: Translation = {
   projectImportCopiedCount: '{count} Dateien bisher erledigt',
   projectImportReportFiles:
     '{copied} Dateien kopiert, {skipped} ausgelassen und {failed} konnten nicht abgerufen werden.',
+  projectImportSource: 'Importieren aus',
+  projectImportSourceJira: 'Jira-Verbindung',
+  projectImportSourceCsv: 'CSV-Datei',
+  projectImportCsvIntro:
+    'Lade eine CSV-Datei mit Kopfzeile hoch. Spalten werden nach ihrem Namen zugeordnet. Title (oder Summary) ist erforderlich. Key, Description, Acceptance Criteria, Type, Status, Priority, Labels, Story Points, Parent, Assignee, Reporter, Created, Resolved, Sprint, Fix Versions und Link werden verwendet, wenn sie vorhanden sind, wie in den Spalten eines Jira-CSV-Exports. Bis zu 10 MB und 10.000 Vorgänge.',
+  projectImportFile: 'CSV-Datei',
+  projectImportErrorFileInvalid:
+    'Die Datei konnte nicht als diese Art von Datei gelesen werden. Prüfe sie und versuche es erneut.',
+  projectImportErrorFileEmpty: 'Die Datei enthält keine Vorgänge.',
+  projectImportErrorFileTooLarge: 'Die Datei ist größer als 10 MB. Importiere sie in Teilen.',
+  projectImportErrorFileTooMany: 'Die Datei enthält mehr als 10.000 Vorgänge. Importiere sie in Teilen.',
+  projectImportErrorFileDuplicateKey:
+    'Zwei Vorgänge in der Datei haben denselben Schlüssel. Schlüssel müssen eindeutig sein.',
+  projectImportErrorFileDisabled: 'Der Import aus dieser Art von Datei ist ausgeschaltet.',
   projectImportSprintsReleases: 'Sprints und Releases',
   projectImportGroupHint:
     'Werden aus Jira im Projekt angelegt. Eines mit einem Namen, den das Projekt schon hat, wird verknüpft und nicht erneut angelegt.',

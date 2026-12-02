@@ -1781,6 +1781,18 @@ const fr: Translation = {
   projectImportCopiedCount: "{count} fichiers traités jusqu'ici",
   projectImportReportFiles:
     "{copied} fichiers copiés, {skipped} laissés de côté et {failed} n'ont pas pu être récupérés.",
+  projectImportSource: 'Importer depuis',
+  projectImportSourceJira: 'Connexion Jira',
+  projectImportSourceCsv: 'Fichier CSV',
+  projectImportCsvIntro:
+    "Téléversez un fichier CSV avec une ligne d'en-tête. Les colonnes sont associées par leur nom. Title (ou Summary) est obligatoire. Key, Description, Acceptance Criteria, Type, Status, Priority, Labels, Story Points, Parent, Assignee, Reporter, Created, Resolved, Sprint, Fix Versions et Link sont utilisées si elles sont présentes, comme dans les colonnes d'un export CSV de Jira. Jusqu'à 10 Mo et 10 000 tickets.",
+  projectImportFile: 'Fichier CSV',
+  projectImportErrorFileInvalid: "Le fichier n'a pas pu être lu comme ce type de fichier. Vérifiez-le et réessayez.",
+  projectImportErrorFileEmpty: 'Le fichier ne contient aucun ticket.',
+  projectImportErrorFileTooLarge: 'Le fichier dépasse 10 Mo. Importez-le en plusieurs parties.',
+  projectImportErrorFileTooMany: 'Le fichier contient plus de 10 000 tickets. Importez-le en plusieurs parties.',
+  projectImportErrorFileDuplicateKey: 'Deux tickets du fichier ont la même clé. Les clés doivent être uniques.',
+  projectImportErrorFileDisabled: "L'import depuis ce type de fichier est désactivé.",
   projectImportSprintsReleases: 'Sprints et versions',
   projectImportGroupHint: 'Créés dans le projet depuis Jira. Un nom que le projet a déjà est rejoint, pas recréé.',
   projectImportSprints: 'Sprints',

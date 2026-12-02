@@ -197,3 +197,50 @@ func TestCurrentProjectImport(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, third.ID, current.ID, "the one going comes before those that ended")
 }
+
+func TestProjectImportFromFile(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	imports := &integration.Service{DB: d.DB, Logger: d.Logger, AESHashKey: connectionKey}
+	userID := insertUser(t, d)
+	teamID := insertID(t, d, `INSERT INTO thunderdome.team (name) VALUES ('file imports') RETURNING id`)
+	projectID := insertID(t, d,
+		`INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('FIL', 'Files', $1) RETURNING id`, teamID)
+	items := []thunderdome.ImportItem{
+		{ID: "1", Key: "FIL-1", Title: "One", Labels: []string{}},
+		{ID: "2", Key: "FIL-2", Title: "Two", Labels: []string{}},
+	}
+	staged := func() (thunderdome.ProjectImport, error) {
+		return imports.CreateStagedImport(ctx, thunderdome.ProjectImport{
+			ProjectID: projectID, UserID: userID, Provider: thunderdome.ImportProviderCSV,
+		}, items, thunderdome.ImportSummary{Total: 2})
+	}
+
+	imp, err := staged()
+	require.NoError(t, err)
+	// it is ready to be looked at, without a connection, and nothing is left for a worker to read
+	assert.Equal(t, thunderdome.ImportStateReady, imp.State)
+	assert.Empty(t, imp.ConnectionID)
+	assert.Equal(t, 2, imp.Scanned)
+	require.NotNil(t, imp.Summary)
+	assert.Equal(t, 2, imp.Summary.Total)
+	_, claimed, err := imports.ClaimImport(ctx, time.Minute)
+	require.NoError(t, err)
+	assert.False(t, claimed)
+
+	read, err := imports.ScannedForSummary(ctx, imp.ID)
+	require.NoError(t, err)
+	assert.Equal(t, []string{"FIL-1", "FIL-2"}, []string{read[0].Key, read[1].Key})
+
+	// a project has one import at a time, and a refused one leaves nothing behind
+	_, err = staged()
+	assert.ErrorIs(t, err, thunderdome.ErrImportActive)
+	var count int
+	require.NoError(t, d.DB.QueryRowContext(ctx, `SELECT COUNT(*) FROM thunderdome.project_import WHERE project_id = $1`,
+		projectID).Scan(&count))
+	assert.Equal(t, 1, count)
+
+	require.NoError(t, imports.CancelImport(ctx, projectID, imp.ID))
+	_, err = staged()
+	assert.NoError(t, err)
+}

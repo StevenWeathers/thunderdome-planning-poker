@@ -1753,6 +1753,18 @@ const fa: Translation = {
   projectImportPreviewPictures: '{count} تصویر در توضیحات و نظرها کپی خواهد شد.',
   projectImportCopiedCount: 'تا اکنون {count} فایل انجام شده است',
   projectImportReportFiles: '{copied} فایل کپی شد، {skipped} کنار گذاشته شد و {failed} فایل دریافت نشد.',
+  projectImportSource: 'وارد کردن از',
+  projectImportSourceJira: 'اتصال Jira',
+  projectImportSourceCsv: 'فایل CSV',
+  projectImportCsvIntro:
+    'یک فایل CSV با ردیف عنوان بارگذاری کنید. ستون‌ها بر اساس نام تطبیق داده می‌شوند. Title (یا Summary) لازم است. Key، Description، Acceptance Criteria، Type، Status، Priority، Labels، Story Points، Parent، Assignee، Reporter، Created، Resolved، Sprint، Fix Versions و Link در صورت وجود استفاده می‌شوند، مانند ستون‌های خروجی CSV در Jira. حداکثر ۱۰ مگابایت و ۱۰٬۰۰۰ مورد.',
+  projectImportFile: 'فایل CSV',
+  projectImportErrorFileInvalid: 'فایل را نمی‌توان به‌عنوان این نوع فایل خواند. آن را بررسی کنید و دوباره تلاش کنید.',
+  projectImportErrorFileEmpty: 'فایل هیچ موردی ندارد.',
+  projectImportErrorFileTooLarge: 'فایل بزرگ‌تر از ۱۰ مگابایت است. آن را در چند بخش وارد کنید.',
+  projectImportErrorFileTooMany: 'فایل بیش از ۱۰٬۰۰۰ مورد دارد. آن را در چند بخش وارد کنید.',
+  projectImportErrorFileDuplicateKey: 'دو مورد در فایل کلید یکسان دارند. کلیدها باید یکتا باشند.',
+  projectImportErrorFileDisabled: 'وارد کردن از این نوع فایل خاموش است.',
   projectImportSprintsReleases: 'اسپرینت‌ها و انتشارها',
   projectImportGroupHint:
     'از Jira در پروژه ساخته می‌شوند. موردی که نامش در پروژه هست، دوباره ساخته نمی‌شود و به آن متصل می‌شود.',

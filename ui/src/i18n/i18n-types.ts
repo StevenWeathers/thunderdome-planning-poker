@@ -7079,6 +7079,50 @@ type RootTranslation = {
 	 */
 	projectImportReportFiles: RequiredParams<'copied' | 'failed' | 'skipped'>
 	/**
+	 * I​m​p​o​r​t​ ​f​r​o​m
+	 */
+	projectImportSource: string
+	/**
+	 * J​i​r​a​ ​c​o​n​n​e​c​t​i​o​n
+	 */
+	projectImportSourceJira: string
+	/**
+	 * C​S​V​ ​f​i​l​e
+	 */
+	projectImportSourceCsv: string
+	/**
+	 * U​p​l​o​a​d​ ​a​ ​C​S​V​ ​f​i​l​e​ ​w​i​t​h​ ​a​ ​h​e​a​d​e​r​ ​r​o​w​.​ ​C​o​l​u​m​n​s​ ​a​r​e​ ​m​a​t​c​h​e​d​ ​b​y​ ​n​a​m​e​.​ ​T​i​t​l​e​ ​(​o​r​ ​S​u​m​m​a​r​y​)​ ​i​s​ ​n​e​e​d​e​d​.​ ​K​e​y​,​ ​D​e​s​c​r​i​p​t​i​o​n​,​ ​A​c​c​e​p​t​a​n​c​e​ ​C​r​i​t​e​r​i​a​,​ ​T​y​p​e​,​ ​S​t​a​t​u​s​,​ ​P​r​i​o​r​i​t​y​,​ ​L​a​b​e​l​s​,​ ​S​t​o​r​y​ ​P​o​i​n​t​s​,​ ​P​a​r​e​n​t​,​ ​A​s​s​i​g​n​e​e​,​ ​R​e​p​o​r​t​e​r​,​ ​C​r​e​a​t​e​d​,​ ​R​e​s​o​l​v​e​d​,​ ​S​p​r​i​n​t​,​ ​F​i​x​ ​V​e​r​s​i​o​n​s​ ​a​n​d​ ​L​i​n​k​ ​a​r​e​ ​u​s​e​d​ ​w​h​e​n​ ​t​h​e​y​ ​a​r​e​ ​t​h​e​r​e​,​ ​a​s​ ​i​n​ ​t​h​e​ ​c​o​l​u​m​n​s​ ​o​f​ ​a​ ​J​i​r​a​ ​C​S​V​ ​e​x​p​o​r​t​.​ ​U​p​ ​t​o​ ​1​0​ ​M​B​ ​a​n​d​ ​1​0​,​0​0​0​ ​i​s​s​u​e​s​.
+	 */
+	projectImportCsvIntro: string
+	/**
+	 * C​S​V​ ​f​i​l​e
+	 */
+	projectImportFile: string
+	/**
+	 * T​h​e​ ​f​i​l​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​r​e​a​d​ ​a​s​ ​t​h​a​t​ ​k​i​n​d​ ​o​f​ ​f​i​l​e​.​ ​C​h​e​c​k​ ​i​t​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.
+	 */
+	projectImportErrorFileInvalid: string
+	/**
+	 * T​h​e​ ​f​i​l​e​ ​h​a​s​ ​n​o​ ​i​s​s​u​e​s​ ​i​n​ ​i​t​.
+	 */
+	projectImportErrorFileEmpty: string
+	/**
+	 * T​h​e​ ​f​i​l​e​ ​i​s​ ​o​v​e​r​ ​1​0​ ​M​B​.​ ​I​m​p​o​r​t​ ​i​t​ ​i​n​ ​p​a​r​t​s​.
+	 */
+	projectImportErrorFileTooLarge: string
+	/**
+	 * T​h​e​ ​f​i​l​e​ ​h​a​s​ ​m​o​r​e​ ​t​h​a​n​ ​1​0​,​0​0​0​ ​i​s​s​u​e​s​.​ ​I​m​p​o​r​t​ ​i​t​ ​i​n​ ​p​a​r​t​s​.
+	 */
+	projectImportErrorFileTooMany: string
+	/**
+	 * T​w​o​ ​i​s​s​u​e​s​ ​i​n​ ​t​h​e​ ​f​i​l​e​ ​h​a​v​e​ ​t​h​e​ ​s​a​m​e​ ​k​e​y​.​ ​K​e​y​s​ ​m​u​s​t​ ​b​e​ ​u​n​i​q​u​e​.
+	 */
+	projectImportErrorFileDuplicateKey: string
+	/**
+	 * I​m​p​o​r​t​i​n​g​ ​f​r​o​m​ ​t​h​i​s​ ​k​i​n​d​ ​o​f​ ​f​i​l​e​ ​i​s​ ​t​u​r​n​e​d​ ​o​f​f​.
+	 */
+	projectImportErrorFileDisabled: string
+	/**
 	 * S​p​r​i​n​t​s​ ​a​n​d​ ​r​e​l​e​a​s​e​s
 	 */
 	projectImportSprintsReleases: string
@@ -14243,6 +14287,50 @@ export type TranslationFunctions = {
 	 * {copied} files copied, {skipped} left out and {failed} could not be had.
 	 */
 	projectImportReportFiles: (arg: { copied: unknown, failed: unknown, skipped: unknown }) => LocalizedString
+	/**
+	 * Import from
+	 */
+	projectImportSource: () => LocalizedString
+	/**
+	 * Jira connection
+	 */
+	projectImportSourceJira: () => LocalizedString
+	/**
+	 * CSV file
+	 */
+	projectImportSourceCsv: () => LocalizedString
+	/**
+	 * Upload a CSV file with a header row. Columns are matched by name. Title (or Summary) is needed. Key, Description, Acceptance Criteria, Type, Status, Priority, Labels, Story Points, Parent, Assignee, Reporter, Created, Resolved, Sprint, Fix Versions and Link are used when they are there, as in the columns of a Jira CSV export. Up to 10 MB and 10,000 issues.
+	 */
+	projectImportCsvIntro: () => LocalizedString
+	/**
+	 * CSV file
+	 */
+	projectImportFile: () => LocalizedString
+	/**
+	 * The file could not be read as that kind of file. Check it and try again.
+	 */
+	projectImportErrorFileInvalid: () => LocalizedString
+	/**
+	 * The file has no issues in it.
+	 */
+	projectImportErrorFileEmpty: () => LocalizedString
+	/**
+	 * The file is over 10 MB. Import it in parts.
+	 */
+	projectImportErrorFileTooLarge: () => LocalizedString
+	/**
+	 * The file has more than 10,000 issues. Import it in parts.
+	 */
+	projectImportErrorFileTooMany: () => LocalizedString
+	/**
+	 * Two issues in the file have the same key. Keys must be unique.
+	 */
+	projectImportErrorFileDuplicateKey: () => LocalizedString
+	/**
+	 * Importing from this kind of file is turned off.
+	 */
+	projectImportErrorFileDisabled: () => LocalizedString
 	/**
 	 * Sprints and releases
 	 */

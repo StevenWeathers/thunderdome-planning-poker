@@ -29,7 +29,7 @@ func (routeAdminStub) GetProjectContext(context.Context, string, string) (*thund
 // the whole router, so that no route can skip what its handler asks for
 func importRoutes(subscriptions bool, subscribed bool, stub *importSvcStub) http.Handler {
 	return New(Service{
-		Config:              &Config{FeatureProject: true, SubscriptionsEnabled: subscriptions},
+		Config:              &Config{FeatureProject: true, SubscriptionsEnabled: subscriptions, AllowCsvImport: true},
 		SubscriptionDataSvc: imageSubscriptionStub{subscribed: subscribed},
 		IntegrationSvc:      stub,
 		Logger:              otelzap.New(zap.NewNop()),
@@ -107,4 +107,31 @@ func TestProjectImportNeedsASubscribedOwner(t *testing.T) {
 			assert.Empty(t, stub.run)
 		})
 	}
+}
+
+// A file of issues is far larger than the JSON bodies the limit on API bodies is for. It reaches the import, and only for
+// the owner of a project that is subscribed.
+func TestProjectImportFileGoesThroughTheRouter(t *testing.T) {
+	path := "/api/projects/" + scopeProjectID + "/imports/file?format=csv"
+	file := "title\n" + strings.Repeat("An issue\n", 9_000)
+
+	t.Run("owner subscribed", func(t *testing.T) {
+		stub := &importSvcStub{}
+		rec := httptest.NewRecorder()
+
+		importRoutes(true, true, stub).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, path, strings.NewReader(file)))
+
+		assert.Equal(t, http.StatusCreated, rec.Code, rec.Body.String())
+		assert.Len(t, stub.fileItems, 9_000)
+	})
+
+	t.Run("owner not subscribed", func(t *testing.T) {
+		stub := &importSvcStub{}
+		rec := httptest.NewRecorder()
+
+		importRoutes(true, false, stub).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, path, strings.NewReader(file)))
+
+		assert.Equal(t, http.StatusForbidden, rec.Code)
+		assert.Empty(t, stub.fileItems)
+	})
 }

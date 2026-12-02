@@ -1756,6 +1756,18 @@ const en: BaseTranslation = {
   projectImportPreviewPictures: '{count} pictures in descriptions and comments will be copied.',
   projectImportCopiedCount: '{count} files done so far',
   projectImportReportFiles: '{copied} files copied, {skipped} left out and {failed} could not be had.',
+  projectImportSource: 'Import from',
+  projectImportSourceJira: 'Jira connection',
+  projectImportSourceCsv: 'CSV file',
+  projectImportCsvIntro:
+    'Upload a CSV file with a header row. Columns are matched by name. Title (or Summary) is needed. Key, Description, Acceptance Criteria, Type, Status, Priority, Labels, Story Points, Parent, Assignee, Reporter, Created, Resolved, Sprint, Fix Versions and Link are used when they are there, as in the columns of a Jira CSV export. Up to 10 MB and 10,000 issues.',
+  projectImportFile: 'CSV file',
+  projectImportErrorFileInvalid: 'The file could not be read as that kind of file. Check it and try again.',
+  projectImportErrorFileEmpty: 'The file has no issues in it.',
+  projectImportErrorFileTooLarge: 'The file is over 10 MB. Import it in parts.',
+  projectImportErrorFileTooMany: 'The file has more than 10,000 issues. Import it in parts.',
+  projectImportErrorFileDuplicateKey: 'Two issues in the file have the same key. Keys must be unique.',
+  projectImportErrorFileDisabled: 'Importing from this kind of file is turned off.',
   projectImportSprintsReleases: 'Sprints and releases',
   projectImportGroupHint:
     'Made in the project from Jira. One with a name the project has already is joined, not made again.',

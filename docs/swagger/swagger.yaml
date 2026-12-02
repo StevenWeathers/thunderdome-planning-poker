@@ -13627,6 +13627,63 @@ paths:
       summary: Get Current Project Import
       tags:
       - project
+  /projects/{projectId}/imports/file:
+    post:
+      consumes:
+      - application/octet-stream
+      description: |-
+        starts importing the issues of a CSV file into a project. The file is
+        the request body, up to 10 MB, and the issues are staged to be looked at before anything is written.
+        A project has one import at a time. Needs the project's owner to be subscribed. API keys can't be
+        used.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the kind of file
+        enum:
+        - csv
+        in: query
+        name: format
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectImport'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Start Project Import From File
+      tags:
+      - project
   /projects/{projectId}/invites:
     get:
       description: get the project's pending invites and those that expired in the

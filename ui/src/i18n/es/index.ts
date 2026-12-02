@@ -1769,6 +1769,18 @@ const es: Translation = {
   projectImportPreviewPictures: 'Se copiarán {count} imágenes de descripciones y comentarios.',
   projectImportCopiedCount: '{count} archivos hasta ahora',
   projectImportReportFiles: '{copied} archivos copiados, {skipped} omitidos y {failed} no se pudieron obtener.',
+  projectImportSource: 'Importar desde',
+  projectImportSourceJira: 'Conexión de Jira',
+  projectImportSourceCsv: 'Archivo CSV',
+  projectImportCsvIntro:
+    'Sube un archivo CSV con una fila de encabezado. Las columnas se asocian por su nombre. Title (o Summary) es obligatoria. Key, Description, Acceptance Criteria, Type, Status, Priority, Labels, Story Points, Parent, Assignee, Reporter, Created, Resolved, Sprint, Fix Versions y Link se usan cuando están, como en las columnas de una exportación CSV de Jira. Hasta 10 MB y 10.000 incidencias.',
+  projectImportFile: 'Archivo CSV',
+  projectImportErrorFileInvalid: 'No se pudo leer el archivo como ese tipo de archivo. Revísalo e inténtalo de nuevo.',
+  projectImportErrorFileEmpty: 'El archivo no tiene incidencias.',
+  projectImportErrorFileTooLarge: 'El archivo supera los 10 MB. Impórtalo por partes.',
+  projectImportErrorFileTooMany: 'El archivo tiene más de 10.000 incidencias. Impórtalo por partes.',
+  projectImportErrorFileDuplicateKey: 'Dos incidencias del archivo tienen la misma clave. Las claves deben ser únicas.',
+  projectImportErrorFileDisabled: 'La importación desde este tipo de archivo está desactivada.',
   projectImportSprintsReleases: 'Sprints y versiones',
   projectImportGroupHint:
     'Se crean en el proyecto desde Jira. Una con un nombre que el proyecto ya tiene se une, no se vuelve a crear.',
