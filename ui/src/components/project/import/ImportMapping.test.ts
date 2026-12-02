@@ -327,6 +327,66 @@ describe('ImportMapping', () => {
     expect(page.getByTestId('import-preview-comments').query()).toBeNull();
   });
 
+  it('lists the sprints and releases that will be made, and how many are new', async () => {
+    const summary = imported().summary!;
+    setup(
+      {
+        [`PUT ${base}/mapping`]: () =>
+          json({
+            create: 7,
+            comments: 0,
+            newSprints: 1,
+            newReleases: 2,
+            parentDropped: 0,
+            peopleMatched: 1,
+            peopleAsText: 0,
+            newTypes: 0,
+            newStatuses: 0,
+            newPriorities: 0,
+          }),
+      },
+      imported({
+        summary: {
+          ...summary,
+          sprints: [
+            { name: 'Sprint 1', state: 'closed', count: 5 },
+            { name: 'Sprint 2', state: 'active', count: 3 },
+          ],
+          releases: [{ name: '1.0', state: 'released', count: 4 }],
+          findings: [
+            { code: 'RELEASES_DROPPED', count: 2 },
+            { code: 'SPRINTS_NOT_STARTED', count: 1 },
+          ],
+        },
+      }),
+    );
+
+    await expect
+      .element(page.getByTestId('import-groups'))
+      .toHaveTextContent('Sprint 1 (completed, 5), Sprint 2 (running, 3)');
+    await expect.element(page.getByTestId('import-groups')).toHaveTextContent('1.0 (released, 4)');
+    await expect
+      .element(page.getByTestId('import-findings'))
+      .toHaveTextContent('2 issues are to be fixed in more than one version');
+    await expect
+      .element(page.getByTestId('import-findings'))
+      .toHaveTextContent('1 sprints are running in Jira beside another');
+    await userEvent.selectOptions(page.getByTestId('map-status-Closed'), 's-done');
+    await userEvent.click(page.getByTestId('import-preview-button'));
+
+    await expect
+      .element(page.getByTestId('import-preview-groups'))
+      .toHaveTextContent('1 sprints and 2 releases will be made.');
+  });
+
+  it('says nothing of sprints and releases for an import that has none, or was read before they were', async () => {
+    const summary = imported().summary!;
+    setup({}, imported({ summary: { ...summary, sprints: null as any, releases: undefined as any } }));
+
+    await expect.element(page.getByTestId('map-type-Task')).toBeInTheDocument();
+    expect(page.getByTestId('import-groups').query()).toBeNull();
+  });
+
   it('can be cancelled', async () => {
     const { oncancel } = setup();
 

@@ -1727,6 +1727,23 @@ const ru: Translation = {
   projectImportFindingCommentsOver:
     '{count} комментариев пропускаются, так как они идут после первых 500 в задаче или слишком длинные.',
   projectImportPreviewComments: 'Будет добавлено комментариев: {count}.',
+  projectImportSprintsReleases: 'Спринты и релизы',
+  projectImportGroupHint:
+    'Создаются в проекте из Jira. Если имя уже есть в проекте, то он присоединяется, а не создаётся заново.',
+  projectImportSprints: 'Спринты',
+  projectImportReleases: 'Релизы',
+  projectImportGroupEntry: '{name} ({state}, {count})',
+  projectImportStateCompleted: 'завершён',
+  projectImportStateRunning: 'идёт',
+  projectImportStatePlanned: 'запланирован',
+  projectImportStateReleased: 'выпущен',
+  projectImportStateUpcoming: 'предстоящий',
+  projectImportFindingReleasesDropped:
+    'Задач, которые нужно исправить более чем в одной версии: {count}. У рабочего элемента один релиз, поэтому каждый попадает в самый поздний.',
+  projectImportFindingSprintsNotStarted:
+    'Спринтов, идущих в Jira рядом с другим: {count}. Проект ведёт один спринт за раз, поэтому они создаются как запланированные.',
+  projectImportPreviewGroups:
+    'Будет создано спринтов: {sprints}, релизов: {releases}. Те, чьё имя уже есть в проекте, присоединяются.',
 };
 
 export default ru;

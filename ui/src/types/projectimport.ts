@@ -21,9 +21,18 @@ export interface ImportFinding {
   count: number;
 }
 
+export interface ImportGroupCount {
+  name: string;
+  /** a sprint's: future, active or closed, and a release's: released or upcoming */
+  state: string;
+  count: number;
+}
+
 export interface ImportSummary {
   total: number;
   comments: number;
+  sprints: ImportGroupCount[];
+  releases: ImportGroupCount[];
   truncated: boolean;
   types: ImportCount[];
   statuses: ImportCount[];
@@ -61,6 +70,8 @@ export interface ProjectImport {
 export interface ImportPreview {
   create: number;
   comments: number;
+  newSprints: number;
+  newReleases: number;
   parentDropped: number;
   peopleMatched: number;
   peopleAsText: number;

@@ -319,6 +319,111 @@ test.describe(
       expect(told.rows[0].count).toBe(0);
     });
 
+    test("brings sprints and releases along, with what a completed sprint showed", async ({
+      page,
+      member,
+      connection,
+      fakeJira,
+      testDatabase,
+    }) => {
+      const { seeder, pool } = testDatabase;
+      const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+      const org = await seeder.createOrganization(`Sprint Org ${run}`, member.id);
+      const team = await seeder.createOrgTeam(`Sprint Team ${run}`, org.id);
+      await seeder.addUserToTeam(member.id, team.id);
+      const created = await pool.query(
+        `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('SPR', $1, $2) RETURNING id`,
+        [`Sprints ${run}`, team.id],
+      );
+      const projectId = created.rows[0].id;
+
+      const first = {
+        id: 1,
+        name: "Sprint 1",
+        state: "closed" as const,
+        goal: "Ship it",
+        startDate: "2026-01-05T09:00:00.000Z",
+        endDate: "2026-01-19T09:00:00.000Z",
+        completeDate: "2026-01-19T10:00:00.000Z",
+      };
+      const second = {
+        id: 2,
+        name: "Sprint 2",
+        state: "active" as const,
+        startDate: "2026-01-19T09:00:00.000Z",
+        endDate: "2026-02-02T09:00:00.000Z",
+      };
+      const third = { id: 3, name: "Sprint 3", state: "future" as const };
+      // done in the first sprint, which is completed
+      fakeJira.issues[0].status = "Done";
+      fakeJira.issues[0].statusCategory = "done";
+      fakeJira.issues[0].resolved = "2026-01-10T09:00:00.000+0000";
+      fakeJira.issues[0].points = 5;
+      fakeJira.issues[0].sprints = [first];
+      fakeJira.issues[0].fixVersions = [
+        {
+          id: "10",
+          name: "1.0",
+          released: true,
+          releaseDate: "2026-02-01",
+          description: "First release",
+        },
+      ];
+      // carried over to the one running
+      fakeJira.issues[1].sprints = [first, second];
+      fakeJira.issues[1].points = 3;
+      fakeJira.issues[2].sprints = [third];
+
+      const importing = new ProjectImportPage(page);
+      await importing.goto(projectId);
+      await importing.read(connection.id);
+
+      await expect(importing.page.getByTestId("import-groups")).toContainText(
+        "Sprint 1 (completed, 2), Sprint 2 (running, 1), Sprint 3 (planned, 1)",
+      );
+      await expect(importing.page.getByTestId("import-groups")).toContainText("1.0 (released, 1)");
+      await importing.previewButton.click();
+      await expect(importing.page.getByTestId("import-preview-groups")).toContainText(
+        "3 sprints and 1 releases will be made.",
+      );
+      await importing.runButton.click();
+      await expect(importing.report).toContainText("3 made", { timeout: 30_000 });
+
+      const sprints = (await (await page.request.get(`/api/projects/${projectId}/sprints`)).json())
+        .data;
+      const byName = Object.fromEntries(sprints.map((s: { name: string }) => [s.name, s]));
+      expect(byName["Sprint 1"].state).toBe("completed");
+      expect(byName["Sprint 1"].goal).toBe("Ship it");
+      expect(byName["Sprint 1"].startDate).toBe("2026-01-05");
+      expect(byName["Sprint 2"].state).toBe("active");
+      expect(byName["Sprint 3"].state).toBe("planned");
+      // what the completed sprint showed: the issue done in it, and the one carried on that wasn't
+      expect(byName["Sprint 1"].progress.done).toBe(1);
+      expect(byName["Sprint 1"].progress.points).toBe(8);
+      expect(byName["Sprint 1"].progress.donePoints).toBe(5);
+
+      const releases = (
+        await (await page.request.get(`/api/projects/${projectId}/releases`)).json()
+      ).data;
+      expect(releases.map((r: { name: string }) => r.name)).toEqual(["1.0"]);
+      expect(releases[0].releasedAt).not.toBeNull();
+      expect(releases[0].targetDate).toBe("2026-02-01");
+
+      // the report of the completed sprint, and the item where it is now
+      await page.goto(`/projects/${projectId}/sprints/${byName["Sprint 1"].id}`);
+      await expect(page.getByText("Fix the login page").first()).toBeVisible();
+      const where = await pool.query(
+        `SELECT i.title, sp.name AS sprint FROM thunderdome.project_item i
+        LEFT JOIN thunderdome.project_sprint sp ON sp.id = i.sprint_id WHERE i.project_id = $1 ORDER BY i.item_key`,
+        [projectId],
+      );
+      expect(where.rows).toEqual([
+        { title: "Fix the login page", sprint: "Sprint 1" },
+        { title: "Speed up search", sprint: "Sprint 2" },
+        { title: "Add dark mode", sprint: "Sprint 3" },
+      ]);
+    });
+
     test("is for those who administer the project", async ({ page, member, testDatabase }) => {
       const { seeder, pool } = testDatabase;
       const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;

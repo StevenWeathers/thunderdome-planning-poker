@@ -14,6 +14,7 @@
   import {
     personKey,
     type ImportCount,
+    type ImportGroupCount,
     type ImportMapping,
     type ImportMappingOptions,
     type ImportPreview,
@@ -42,6 +43,9 @@
   let working = $state(false);
 
   const summary = $derived(projectImport.summary!);
+  // an import read before sprints and releases were, has neither
+  const sprints = $derived(summary.sprints ?? []);
+  const releases = $derived(summary.releases ?? []);
   const base = $derived(`/api/projects/${projectId}/imports/${projectImport.id}`);
   // every type and status the issues use needs an entry before the choices can be saved
   const complete = $derived(
@@ -52,6 +56,19 @@
   const creatableType = (type: ImportCount) => !type.isSubTask && type.name.trim().toLowerCase() !== 'epic';
   const taken = (entries: ItemLookup[], kind: ItemLookupKind, label: string) =>
     entries.some(entry => [entry.name, name(entry, kind)].some(n => n.trim().toLowerCase() === label.trim().toLowerCase()));
+
+  // what a sprint or release of Jira is called here, which is where it stands
+  const stateNames: Record<string, () => string> = {
+    closed: () => $LL.projectImportStateCompleted(),
+    active: () => $LL.projectImportStateRunning(),
+    future: () => $LL.projectImportStatePlanned(),
+    released: () => $LL.projectImportStateReleased(),
+    upcoming: () => $LL.projectImportStateUpcoming(),
+  };
+  const groupList = (groups: ImportGroupCount[]) =>
+    groups
+      .map(g => $LL.projectImportGroupEntry({ name: g.name, state: (stateNames[g.state] ?? (() => g.state))(), count: g.count }))
+      .join(', ');
 
   const fail = async (error: unknown) => notifications.danger(await importErrorMessage(error, $LL));
   const name = (entry: ItemLookup, kind: ItemLookupKind) => itemLookupName(entry, kind, $LL);
@@ -104,6 +121,8 @@
     HIERARCHY_TOO_DEEP: count => $LL.projectImportFindingTooDeep({ count }),
     LINK_CONVERTED: count => $LL.projectImportFindingLinkConverted({ count }),
     LINK_NOT_IN_IMPORT: count => $LL.projectImportFindingLinkMissing({ count }),
+    RELEASES_DROPPED: count => $LL.projectImportFindingReleasesDropped({ count }),
+    SPRINTS_NOT_STARTED: count => $LL.projectImportFindingSprintsNotStarted({ count }),
     COMMENTS_RESTRICTED: count => $LL.projectImportFindingCommentsRestricted({ count }),
     COMMENTS_OVER: count => $LL.projectImportFindingCommentsOver({ count }),
   };
@@ -215,6 +234,25 @@
       </section>
     {/if}
 
+    {#if sprints.length + releases.length > 0}
+      <section data-testid="import-groups">
+        <h3 class="text-xl font-semibold font-rajdhani dark:text-white">{$LL.projectImportSprintsReleases()}</h3>
+        <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.projectImportGroupHint()}</p>
+        {#if sprints.length > 0}
+          <p class="mt-1 text-gray-700 dark:text-gray-300">
+            <span class="font-medium">{$LL.projectImportSprints()}:</span>
+            {groupList(sprints)}
+          </p>
+        {/if}
+        {#if releases.length > 0}
+          <p class="mt-1 text-gray-700 dark:text-gray-300">
+            <span class="font-medium">{$LL.projectImportReleases()}:</span>
+            {groupList(releases)}
+          </p>
+        {/if}
+      </section>
+    {/if}
+
     {#if summary.findings.length > 0}
       <section data-testid="import-findings">
         <h3 class="text-xl font-semibold font-rajdhani dark:text-white">{$LL.projectImportFindings()}</h3>
@@ -234,6 +272,11 @@
         {#if preview.parentDropped > 0}
           <p class="text-gray-700 dark:text-gray-300">
             {$LL.projectImportPreviewParents({ count: preview.parentDropped })}
+          </p>
+        {/if}
+        {#if preview.newSprints + preview.newReleases > 0}
+          <p class="text-gray-700 dark:text-gray-300" data-testid="import-preview-groups">
+            {$LL.projectImportPreviewGroups({ sprints: preview.newSprints, releases: preview.newReleases })}
           </p>
         {/if}
         {#if preview.comments > 0}

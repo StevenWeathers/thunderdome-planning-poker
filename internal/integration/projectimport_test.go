@@ -242,10 +242,12 @@ func TestScanningAProject(t *testing.T) {
 
 // writerStub writes in chunks, leaving what is left after each
 type writerStub struct {
-	left     []int
-	err      error
-	chunks   int
-	linked   bool
+	left   []int
+	err    error
+	chunks int
+	linked bool
+	// recorded is whether what was in the sprints was recorded
+	recorded bool
 	linkFail error
 }
 
@@ -258,6 +260,11 @@ func (w *writerStub) WriteImportChunk(context.Context, thunderdome.ProjectImport
 	w.left = w.left[1:]
 
 	return remaining, nil
+}
+
+func (w *writerStub) WriteImportSprintRecords(context.Context, thunderdome.ProjectImport) error {
+	w.recorded = true
+	return nil
 }
 
 func (w *writerStub) WriteImportLinks(context.Context, thunderdome.ProjectImport) error {
@@ -285,6 +292,7 @@ func TestWritingAnImportInTheBackground(t *testing.T) {
 		require.NoError(t, err)
 		require.True(t, ran)
 		assert.Equal(t, 4, writer.chunks)
+		assert.True(t, writer.recorded, "what was in the sprints is recorded before the links")
 		assert.True(t, writer.linked)
 		assert.Equal(t, thunderdome.ImportStateDone, imports.imp.State)
 	})

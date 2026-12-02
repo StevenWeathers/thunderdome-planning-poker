@@ -161,6 +161,9 @@ type projectsStub struct {
 	users   []*thunderdome.ItemAssignee
 	emails  map[string]string
 	asked   []string
+	// what the project has of sprints and releases
+	sprints  []*thunderdome.Sprint
+	releases []*thunderdome.Release
 	// made are the entries the import had made, and refuse names that fail
 	made   []string
 	refuse string

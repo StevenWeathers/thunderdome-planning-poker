@@ -29,6 +29,11 @@ func Summarize(items []thunderdome.ImportItem, truncated bool) thunderdome.Impor
 	findings := map[string]int{}
 	// comments are counted themselves, as the people and issues they are on are counted elsewhere
 	var comments, restricted, over int
+	// the sprints and releases the issues are in, each once, and how many issues are in each
+	sprints := map[string]*thunderdome.ImportGroupCount{}
+	releases := map[string]*thunderdome.ImportGroupCount{}
+	active := map[string]bool{}
+	manyReleases := 0
 
 	count := func(counts map[string]*thunderdome.ImportCount, name string, make func() thunderdome.ImportCount) {
 		if name == "" {
@@ -76,6 +81,30 @@ func Summarize(items []thunderdome.ImportItem, truncated bool) thunderdome.Impor
 		restricted += item.CommentsRestricted
 		over += item.CommentsOver
 
+		for _, sprint := range item.Sprints {
+			if sprints[sprint.ID] == nil {
+				sprints[sprint.ID] = &thunderdome.ImportGroupCount{Name: sprint.Name, State: sprint.State}
+			}
+			sprints[sprint.ID].Count++
+			if sprint.State == thunderdome.ImportSprintActive {
+				active[sprint.ID] = true
+			}
+		}
+		for _, release := range item.Releases {
+			if releases[release.ID] == nil {
+				state := "upcoming"
+				if release.Released {
+					state = "released"
+				}
+				releases[release.ID] = &thunderdome.ImportGroupCount{Name: release.Name, State: state}
+			}
+			releases[release.ID].Count++
+		}
+		// a work item is in one release
+		if len(item.Releases) > 1 {
+			manyReleases++
+		}
+
 		if utf8.RuneCountInString(item.Title) > thunderdome.ItemTitleMaxLength {
 			findings[thunderdome.ImportFindingTitleCut]++
 		}
@@ -114,6 +143,13 @@ func Summarize(items []thunderdome.ImportItem, truncated bool) thunderdome.Impor
 		}
 	}
 
+	if manyReleases > 0 {
+		findings[thunderdome.ImportFindingReleasesDropped] = manyReleases
+	}
+	// a project runs one sprint at a time, so those running beyond the first are made as planned
+	if len(active) > 1 {
+		findings[thunderdome.ImportFindingSprintsNotStarted] = len(active) - 1
+	}
 	if restricted > 0 {
 		findings[thunderdome.ImportFindingCommentsRestricted] = restricted
 	}
@@ -123,6 +159,7 @@ func Summarize(items []thunderdome.ImportItem, truncated bool) thunderdome.Impor
 
 	summary := thunderdome.ImportSummary{
 		Total: len(items), Comments: comments, Truncated: truncated,
+		Sprints: sortedGroups(sprints), Releases: sortedGroups(releases),
 		Types: sortedCounts(types), Statuses: sortedCounts(statuses), Priorities: sortedCounts(priorities),
 		People: make([]thunderdome.ImportPersonCount, 0, len(people)), Findings: make([]thunderdome.ImportFinding, 0, len(findings)),
 	}
@@ -160,6 +197,18 @@ func sortedCounts(counts map[string]*thunderdome.ImportCount) []thunderdome.Impo
 	}
 	slices.SortFunc(list, func(a, b thunderdome.ImportCount) int {
 		return cmp.Or(cmp.Compare(b.Count, a.Count), strings.Compare(a.Name, b.Name))
+	})
+
+	return list
+}
+
+func sortedGroups(groups map[string]*thunderdome.ImportGroupCount) []thunderdome.ImportGroupCount {
+	list := make([]thunderdome.ImportGroupCount, 0, len(groups))
+	for _, g := range groups {
+		list = append(list, *g)
+	}
+	slices.SortFunc(list, func(a, b thunderdome.ImportGroupCount) int {
+		return cmp.Or(strings.Compare(a.Name, b.Name), strings.Compare(a.State, b.State))
 	})
 
 	return list

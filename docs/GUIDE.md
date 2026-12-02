@@ -712,7 +712,21 @@ What the import makes:
   over 200,000 characters is left out.
 - Comments that only some people could see in Jira, those limited to a group or role and the internal notes of a
   service project, **are left out**, as everyone who can open the project would see them here. The preview says how many.
-- Sprints, releases and Jira's custom fields aren't imported.
+- **Sprints** and **releases** (Jira's fix versions) are made in the project. One with a name the project already has is
+  joined instead of made again. A work item is in one sprint and one release:
+  - Its sprint is the one running, otherwise one planned, otherwise the last completed one when the item was
+    finished. An item that wasn't finished in a completed sprint goes back to the backlog, as completing a sprint here
+    does. Its release is the latest of its fix versions, and one with no date counts as later than those with. The
+    preview says how many issues have more than one.
+  - A completed sprint is made completed, with the dates Jira has, and **what it showed is recorded**, so that its
+    figures and its report work like those of a sprint completed here: who was in it when it started, and who when it
+    was completed and whether they were done. Jira doesn't say who was added after a sprint began, so those created
+    before it started count as in it at the start. An issue is done in a sprint when it was resolved by the time the
+    sprint was completed. Points are counted as they are for any sprint, once for each piece of work.
+  - A project runs one sprint at a time. When Jira has several running, the one that began last stays running and the
+    others are made planned, and so is a running sprint when the project already has one.
+  - A sprint only shows through the issues that are in it, so one with none isn't made.
+- Jira's custom fields aren't imported.
 
 An issue that fails is skipped and counted in the report, and the rest go on. **Cancel import** stops it at any point
 and keeps the items already made. Importing the same Jira project again adds only issues that are new: those imported

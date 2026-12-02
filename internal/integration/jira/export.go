@@ -25,6 +25,9 @@ const exportPageSize = 100
 // the custom field Jira Data Center links an issue to its epic with
 const epicLinkType = "com.pyxis.greenhopper.jira:gh-epic-link"
 
+// the custom field that lists the sprints an issue has been in
+const sprintType = "com.pyxis.greenhopper.jira:gh-sprint"
+
 // jiraTime is how Jira writes a moment, with an offset that has no colon
 const jiraTime = "2006-01-02T15:04:05.000-0700"
 
@@ -91,6 +94,7 @@ type jiraField struct {
 type exportFields struct {
 	storyPoints string
 	epicLink    string
+	sprint      string
 }
 
 // Export returns a page of the issues of a project with everything an import needs, oldest first
@@ -109,9 +113,9 @@ func (c *client) Export(ctx context.Context, projectKey string, cursor string) (
 
 	fields := []string{
 		"summary", "description", "issuetype", "status", "priority", "labels", "parent", "assignee", "reporter",
-		"issuelinks", "created", "updated", "comment",
+		"issuelinks", "created", "updated", "comment", "fixVersions", "resolutiondate",
 	}
-	for _, id := range []string{custom.storyPoints, custom.epicLink} {
+	for _, id := range []string{custom.storyPoints, custom.epicLink, custom.sprint} {
 		if id != "" {
 			fields = append(fields, id)
 		}
@@ -188,6 +192,8 @@ func (c *client) exportFields(ctx context.Context, jira api) (exportFields, erro
 		switch {
 		case field.Schema.Custom == epicLinkType:
 			found.epicLink = field.ID
+		case field.Schema.Custom == sprintType:
+			found.sprint = field.ID
 		case field.Schema.Type == "number" &&
 			(field.Schema.Custom == storyPointsType || name == "story points" || name == "story point estimate"):
 			// the one Jira's own boards use wins over another that is named alike
@@ -203,6 +209,7 @@ func (c *client) exportFields(ctx context.Context, jira api) (exportFields, erro
 func (c *client) importItem(issue jiraIssue, custom exportFields) thunderdome.ImportItem {
 	item := thunderdome.ImportItem{
 		ID: issue.ID, Key: issue.Key, URL: c.browseURL(issue.Key), Labels: []string{}, Links: []thunderdome.ImportLink{},
+		Sprints: []thunderdome.ImportSprint{}, Releases: []thunderdome.ImportRelease{},
 	}
 	read := func(name string, out any) bool {
 		raw, ok := issue.Fields[name]
@@ -258,6 +265,19 @@ func (c *client) importItem(issue jiraIssue, custom exportFields) thunderdome.Im
 		if read(custom.storyPoints, &points) && points >= 0 {
 			item.StoryPoints = strconv.FormatFloat(points, 'f', -1, 64)
 		}
+	}
+
+	if custom.sprint != "" {
+		if raw, ok := issue.Fields[custom.sprint]; ok {
+			item.Sprints = parseSprints(raw)
+		}
+	}
+	if raw, ok := issue.Fields["fixVersions"]; ok {
+		item.Releases = parseReleases(raw)
+	}
+	var resolved string
+	if read("resolutiondate", &resolved) {
+		item.ResolvedAt = parseJiraTime(resolved)
 	}
 
 	item.Assignee = person(issue, "assignee")
@@ -394,4 +414,112 @@ func (c *client) setComments(item *thunderdome.ImportItem, comments []jiraCommen
 		}
 	}
 	item.CommentCount = len(item.Comments)
+}
+
+// the ways Jira writes a moment and a day
+var jiraTimeLayouts = []string{time.RFC3339Nano, jiraTime, "2006-01-02T15:04:05.000Z", "2006-01-02T15:04:05Z", "2006-01-02"}
+
+// parseJiraTime reads a moment or day Jira wrote, zero when it isn't one
+func parseJiraTime(text string) time.Time {
+	text = strings.TrimSpace(text)
+	for _, layout := range jiraTimeLayouts {
+		if t, err := time.Parse(layout, text); err == nil {
+			return t
+		}
+	}
+
+	return time.Time{}
+}
+
+// parseReleases reads the versions an issue is to be fixed in
+func parseReleases(raw json.RawMessage) []thunderdome.ImportRelease {
+	var versions []struct {
+		ID          string `json:"id"`
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		Released    bool   `json:"released"`
+		StartDate   string `json:"startDate"`
+		ReleaseDate string `json:"releaseDate"`
+	}
+	releases := []thunderdome.ImportRelease{}
+	if json.Unmarshal(raw, &versions) != nil {
+		return releases
+	}
+	for _, v := range versions {
+		if strings.TrimSpace(v.Name) == "" {
+			continue
+		}
+		releases = append(releases, thunderdome.ImportRelease{
+			ID: v.ID, Name: strings.TrimSpace(v.Name), Description: strings.TrimSpace(v.Description), Released: v.Released,
+			StartDate: parseJiraTime(v.StartDate), ReleaseDate: parseJiraTime(v.ReleaseDate),
+		})
+	}
+
+	return releases
+}
+
+// the parts of a sprint that Data Center writes as text: Sprint@1a2b[id=1,state=CLOSED,name=Sprint 1,goal=<null>,...]
+var sprintParts = regexp.MustCompile(`,\s*([A-Za-z]+)=`)
+
+// parseSprints reads the sprints of an issue, which Jira Cloud gives as objects and Data Center as text
+func parseSprints(raw json.RawMessage) []thunderdome.ImportSprint {
+	var elements []json.RawMessage
+	sprints := []thunderdome.ImportSprint{}
+	if json.Unmarshal(raw, &elements) != nil {
+		return sprints
+	}
+	for _, element := range elements {
+		values := map[string]string{}
+		var text string
+		var object map[string]any
+		switch {
+		case json.Unmarshal(element, &object) == nil && object != nil:
+			for key, value := range object {
+				switch v := value.(type) {
+				case string:
+					values[key] = v
+				case float64:
+					values[key] = strconv.FormatInt(int64(v), 10)
+				}
+			}
+		case json.Unmarshal(element, &text) == nil:
+			start, end := strings.Index(text, "["), strings.LastIndex(text, "]")
+			if start < 0 || end <= start {
+				continue
+			}
+			inner := text[start+1 : end]
+			// a value may hold commas, so it ends where the next name= begins
+			matches := sprintParts.FindAllStringSubmatchIndex(inner, -1)
+			pairs := []string{}
+			previous := 0
+			for _, m := range matches {
+				pairs = append(pairs, inner[previous:m[0]])
+				previous = m[0] + 1
+			}
+			pairs = append(pairs, inner[previous:])
+			for _, pair := range pairs {
+				name, value, ok := strings.Cut(strings.TrimSpace(pair), "=")
+				if ok && value != "<null>" {
+					values[name] = value
+				}
+			}
+		default:
+			continue
+		}
+
+		if values["id"] == "" || strings.TrimSpace(values["name"]) == "" {
+			continue
+		}
+		state := strings.ToLower(values["state"])
+		if state != thunderdome.ImportSprintActive && state != thunderdome.ImportSprintClosed {
+			state = thunderdome.ImportSprintFuture
+		}
+		sprints = append(sprints, thunderdome.ImportSprint{
+			ID: values["id"], Name: strings.TrimSpace(values["name"]), State: state, Goal: strings.TrimSpace(values["goal"]),
+			StartDate: parseJiraTime(values["startDate"]), EndDate: parseJiraTime(values["endDate"]),
+			CompleteDate: parseJiraTime(values["completeDate"]),
+		})
+	}
+
+	return sprints
 }

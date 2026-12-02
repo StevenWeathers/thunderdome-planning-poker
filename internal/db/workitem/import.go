@@ -43,10 +43,11 @@ func (s *Service) WriteImportChunk(ctx context.Context, imp thunderdome.ProjectI
 	defer func() { _ = tx.Rollback() }()
 
 	// the import is held while it is written, so that cancelling it waits for the chunk
-	var rawMapping []byte
+	var rawMapping, rawStructures []byte
 	err = tx.QueryRowContext(ctx,
-		`SELECT mapping FROM thunderdome.project_import WHERE id = $1 AND project_id = $2 AND state = 'running' FOR UPDATE`,
-		imp.ID, imp.ProjectID).Scan(&rawMapping)
+		`SELECT mapping, structures FROM thunderdome.project_import
+		WHERE id = $1 AND project_id = $2 AND state = 'running' FOR UPDATE`,
+		imp.ID, imp.ProjectID).Scan(&rawMapping, &rawStructures)
 	if errors.Is(err, sql.ErrNoRows) {
 		return 0, thunderdome.ErrImportState
 	} else if err != nil {
@@ -55,6 +56,16 @@ func (s *Service) WriteImportChunk(ctx context.Context, imp thunderdome.ProjectI
 	var mapping thunderdome.ImportMapping
 	if err := json.Unmarshal(rawMapping, &mapping); err != nil {
 		return 0, fmt.Errorf("read import mapping: %w", err)
+	}
+
+	// the sprints and releases are made before the first issue
+	var structures importStructures
+	if rawStructures != nil {
+		if err := json.Unmarshal(rawStructures, &structures); err != nil {
+			return 0, fmt.Errorf("read import groups: %w", err)
+		}
+	} else if structures, err = s.ensureImportStructures(ctx, tx, imp); err != nil {
+		return 0, err
 	}
 
 	issues, err := nextStaged(ctx, tx, imp.ID, limit)
@@ -89,7 +100,7 @@ func (s *Service) WriteImportChunk(ctx context.Context, imp thunderdome.ProjectI
 		if _, err := tx.ExecContext(ctx, `SAVEPOINT import_item`); err != nil {
 			return 0, fmt.Errorf("write import: %w", err)
 		}
-		itemID, rank, existed, err := s.importIssue(ctx, tx, imp, mapping, projectKey, lastRank, issue.item)
+		itemID, rank, existed, err := s.importIssue(ctx, tx, imp, mapping, structures, projectKey, lastRank, issue.item)
 		if err != nil {
 			if _, rollbackErr := tx.ExecContext(ctx, `ROLLBACK TO SAVEPOINT import_item`); rollbackErr != nil {
 				return 0, fmt.Errorf("write import: %w", rollbackErr)
@@ -170,7 +181,8 @@ func nextStaged(ctx context.Context, tx *sql.Tx, importID string, limit int) ([]
 
 // importIssue writes one issue as a work item at the end of the project, or finds the one an earlier import made of it
 func (s *Service) importIssue(ctx context.Context, tx *sql.Tx, imp thunderdome.ProjectImport,
-	mapping thunderdome.ImportMapping, projectKey string, lastRank string, issue thunderdome.ImportItem,
+	mapping thunderdome.ImportMapping, structures importStructures, projectKey string, lastRank string,
+	issue thunderdome.ImportItem,
 ) (itemID string, rank string, existed bool, err error) {
 	// an issue imported before is left as it is, whatever was done with it since
 	err = tx.QueryRowContext(ctx,
@@ -271,14 +283,14 @@ func (s *Service) importIssue(ctx context.Context, tx *sql.Tx, imp thunderdome.P
 	err = tx.QueryRowContext(ctx,
 		`INSERT INTO thunderdome.project_item (project_id, parent_id, item_key, title, description, type_id, status_id,
 			priority_id, story_points, rank, created_by, external_reference_id, external_reference_link, reporter_id,
-			labels, created_at, updated_at, imported_reporter, imported_assignee)
+			labels, created_at, updated_at, imported_reporter, imported_assignee, release_id, sprint_id)
 		VALUES ($1, NULLIF($2, '')::uuid, $3, $4, $5, $6, $7, NULLIF($8, '')::uuid, $9, $10, $11, $12, $13,
-			NULLIF($14, '')::uuid, $15::text[], $16, $17, $18, $19)
+			NULLIF($14, '')::uuid, $15::text[], $16, $17, $18, $19, NULLIF($20, '')::uuid, NULLIF($21, '')::uuid)
 		RETURNING id`,
 		imp.ProjectID, parentID, fmt.Sprintf("%s-%d", projectKey, number), title, s.sanitize(issue.DescriptionHTML), typeID,
 		mapping.Statuses[issue.Status], mapping.Priorities[issue.Priority], points, rank, imp.UserID,
 		cut(issue.Key, thunderdome.ItemExternalIDMaxLength), webAddress(issue.URL), reporterID, labels, created, updated,
-		reporterName, assigneeName,
+		reporterName, assigneeName, pickRelease(issue, structures), pickSprint(issue, structures),
 	).Scan(&itemID)
 	if err != nil {
 		return "", "", false, fmt.Errorf("create item: %w", err)
