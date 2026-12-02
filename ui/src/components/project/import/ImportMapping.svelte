@@ -5,8 +5,10 @@
   import HollowButton from '../../global/HollowButton.svelte';
   import SelectInput from '../../forms/SelectInput.svelte';
   import { itemLookupName } from '../../workitem/itemLookups';
+  import { formatFileSize } from '../../workitem/fileSize';
+  import { AppConfig } from '../../../config';
   import { importErrorMessage } from './importErrors';
-  import LL from '../../../i18n/i18n-svelte';
+  import LL, { locale } from '../../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../../types/apiclient';
   import type { NotificationService } from '../../../types/notifications';
@@ -37,12 +39,20 @@
   let { projectId, projectImport, canRun = true, onrun, oncancel, xfetch, notifications }: Props = $props();
 
   let options = $state<ImportMappingOptions | null>(null);
-  let mapping = $state<ImportMapping>({ types: {}, statuses: {}, priorities: {}, people: {} });
+  let mapping = $state<ImportMapping>({
+    types: {},
+    statuses: {},
+    priorities: {},
+    people: {},
+    includeAttachments: false,
+  });
   // what saving the choices says importing would do, until a choice is changed
   let preview = $state<ImportPreview | null>(null);
   let working = $state(false);
 
   const summary = $derived(projectImport.summary!);
+  // files can be copied where the server keeps them outside the database, and when the issues have any
+  const canCopyFiles = $derived(Boolean(AppConfig.FeatureProjectAttachments) && (summary.attachments ?? 0) > 0);
   // an import read before sprints and releases were, has neither
   const sprints = $derived(summary.sprints ?? []);
   const releases = $derived(summary.releases ?? []);
@@ -88,6 +98,8 @@
           statuses: { ...chosen.statuses },
           priorities: { ...chosen.priorities },
           people: { ...chosen.people },
+          // chosen before, or on where there are files to copy
+          includeAttachments: canCopyFiles ? (options.saved?.includeAttachments ?? true) : false,
         };
       })
       .catch(fail);
@@ -234,6 +246,28 @@
       </section>
     {/if}
 
+    {#if canCopyFiles}
+      <section data-testid="import-attachments">
+        <h3 class="text-xl font-semibold font-rajdhani dark:text-white">{$LL.projectImportAttachments()}</h3>
+        <label class="mt-1 flex items-start gap-2 text-gray-700 dark:text-gray-300">
+          <input
+            type="checkbox"
+            class="mt-1"
+            bind:checked={mapping.includeAttachments}
+            onchange={choose}
+            data-testid="import-include-attachments"
+          />
+          <span>
+            {$LL.projectImportAttachmentsCopy({
+              count: summary.attachments ?? 0,
+              size: formatFileSize(summary.attachmentBytes ?? 0, $locale),
+            })}
+          </span>
+        </label>
+        <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.projectImportAttachmentsHint()}</p>
+      </section>
+    {/if}
+
     {#if sprints.length + releases.length > 0}
       <section data-testid="import-groups">
         <h3 class="text-xl font-semibold font-rajdhani dark:text-white">{$LL.projectImportSprintsReleases()}</h3>
@@ -282,6 +316,19 @@
         {#if preview.comments > 0}
           <p class="text-gray-700 dark:text-gray-300" data-testid="import-preview-comments">
             {$LL.projectImportPreviewComments({ count: preview.comments })}
+          </p>
+        {/if}
+        {#if (preview.attachments ?? 0) > 0}
+          <p class="text-gray-700 dark:text-gray-300" data-testid="import-preview-attachments">
+            {$LL.projectImportPreviewAttachments({
+              count: preview.attachments ?? 0,
+              size: formatFileSize(preview.attachmentBytes ?? 0, $locale),
+            })}
+          </p>
+        {/if}
+        {#if (preview.attachmentsLeftOut ?? 0) > 0}
+          <p class="text-gray-700 dark:text-gray-300" data-testid="import-preview-attachments-left-out">
+            {$LL.projectImportPreviewAttachmentsLeftOut({ count: preview.attachmentsLeftOut ?? 0 })}
           </p>
         {/if}
         <p class="text-gray-700 dark:text-gray-300">

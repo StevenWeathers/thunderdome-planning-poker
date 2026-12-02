@@ -1311,6 +1311,25 @@ const es: Translation = {
   workItemBlocked: 'Bloqueado',
   workItemHistoryLinked: 'Vinculado',
   workItemHistoryUnlinked: 'Vínculo quitado',
+  workItemAttachments: 'Archivos adjuntos',
+  workItemAttachmentAdd: 'Adjuntar archivo',
+  workItemAttachmentDrop: 'Suelta los archivos aquí o usa Adjuntar archivo.',
+  workItemAttachmentTypes:
+    'Permitidos: {types:string}. Hasta {size:string} cada uno. Los archivos no se analizan en busca de virus.',
+  workItemAttachmentUsage: '{used:string} de {limit:string} usados en este proyecto',
+  workItemAttachmentRemove: 'Quitar {name:string}',
+  workItemAttachmentAdded: 'Archivo adjuntado.',
+  workItemAttachmentRemoved: 'Adjunto quitado.',
+  workItemAttachmentLoadError: 'No se pudieron cargar los adjuntos.',
+  workItemAttachmentUploadError: 'No se pudo adjuntar el archivo.',
+  workItemAttachmentRemoveError: 'No se pudo quitar el adjunto.',
+  workItemAttachmentTooLarge: 'Los archivos no pueden superar {size:string}.',
+  workItemAttachmentInvalid:
+    'Solo se pueden adjuntar archivos {types:string}, y un archivo debe ser lo que dice su nombre.',
+  workItemAttachmentQuota: 'El almacenamiento de adjuntos de este proyecto está lleno.',
+  workItemAttachmentForbidden: 'Solo quien lo adjuntó o un administrador del proyecto puede quitarlo.',
+  workItemHistoryAttached: 'Adjuntó',
+  workItemHistoryDetached: 'Quitó el adjunto',
   workItemLinkRestricted: 'En un proyecto que no puede abrir',
   workItemWatch: 'Seguir',
   workItemUnwatch: 'Dejar de seguir',
@@ -1732,6 +1751,16 @@ const es: Translation = {
   projectImportFindingCommentsOver:
     '{count} comentarios se omiten por pasar de los primeros 500 de una incidencia o ser demasiado largos.',
   projectImportPreviewComments: 'Se añadirán {count} comentarios.',
+  projectImportAttachments: 'Archivos adjuntos',
+  projectImportAttachmentsCopy: 'Copiar los archivos adjuntos de las incidencias ({count} archivos, {size})',
+  projectImportAttachmentsHint:
+    'Los archivos se copian con tu conexión de Jira y se guardan aquí, donde todos los que pueden abrir el proyecto pueden descargarlos, incluidas las personas que no pueden abrir la incidencia en Jira. Los archivos que no se pueden adjuntar aquí se omiten.',
+  projectImportPreviewAttachments: 'Se copiarán {count} archivos ({size}).',
+  projectImportPreviewAttachmentsLeftOut:
+    'No se pueden copiar {count} archivos: son de un tipo no aceptado, demasiado grandes o exceden los que puede tener una incidencia.',
+  projectImportCopyingFiles: 'Copiando archivos',
+  projectImportCopiedCount: '{count} archivos hasta ahora',
+  projectImportReportFiles: '{copied} archivos copiados, {skipped} omitidos y {failed} no se pudieron obtener.',
   projectImportSprintsReleases: 'Sprints y versiones',
   projectImportGroupHint:
     'Se crean en el proyecto desde Jira. Una con un nombre que el proyecto ya tiene se une, no se vuelve a crear.',

@@ -47,6 +47,16 @@ type ImportWriter interface {
 	// WriteImportSprintRecords records what was in the sprints that were made, once all the issues are written
 	WriteImportSprintRecords(ctx context.Context, imp thunderdome.ProjectImport) error
 	WriteImportLinks(ctx context.Context, imp thunderdome.ProjectImport) error
+	// StartImportFiles reports whether there are files of the issues to copy, which the mapping asked for, and has the
+	// import go on to copy them
+	StartImportFiles(ctx context.Context, imp thunderdome.ProjectImport) (bool, error)
+	NextImportFiles(ctx context.Context, imp thunderdome.ProjectImport, limit int) ([]thunderdome.ImportFiles, error)
+	// AddImportedAttachment reports false for a file that was copied before
+	AddImportedAttachment(ctx context.Context, imp thunderdome.ProjectImport, itemID string,
+		source thunderdome.ImportAttachment, file thunderdome.ItemAttachmentFile, maxTotalBytes int64) (bool, error)
+	FinishImportFiles(ctx context.Context, imp thunderdome.ProjectImport, sourceKey string, copied int, skipped int, failed int) error
+	// GiveUpImportFiles counts the files not yet copied as failed and ends the copying
+	GiveUpImportFiles(ctx context.Context, imp thunderdome.ProjectImport) error
 }
 
 // how many issues are written in one go
@@ -77,6 +87,17 @@ func (s *Service) StartImportRun(ctx context.Context, projectID string, importID
 // write makes work items of the issues an import has read, as long as the slice allows, and when there are no more
 // joins them as they were joined. It needs no connection, as everything it writes is already here.
 func (s *Service) write(ctx context.Context, imp thunderdome.ProjectImport) error {
+	if imp.CopyingFiles {
+		if imp.ConnectionID == "" {
+			if err := s.Writer.GiveUpImportFiles(ctx, imp); err != nil {
+				return s.filesRetry(ctx, imp, err)
+			}
+
+			return s.Imports.FinishImport(ctx, imp.ID)
+		}
+
+		return s.copyFiles(ctx, imp)
+	}
 	deadline := time.Now().Add(importSlice)
 
 	for {
@@ -96,6 +117,16 @@ func (s *Service) write(ctx context.Context, imp thunderdome.ProjectImport) erro
 			if err := s.Writer.WriteImportLinks(ctx, imp); err != nil {
 				s.Logger.Ctx(ctx).Warn("project import links failed", zap.Error(err), zap.String("import_id", imp.ID))
 				return s.Imports.ReleaseImport(ctx, imp.ID, min(retryBase<<min(imp.Attempts, 5), retryMax))
+			}
+
+			// the files go last, with the connection, whereas everything before needed nothing but what is here
+			copying, err := s.Writer.StartImportFiles(ctx, imp)
+			if err != nil {
+				s.Logger.Ctx(ctx).Warn("project import files failed", zap.Error(err), zap.String("import_id", imp.ID))
+				return s.Imports.ReleaseImport(ctx, imp.ID, min(retryBase<<min(imp.Attempts, 5), retryMax))
+			}
+			if copying {
+				return s.Imports.ReleaseImport(ctx, imp.ID, 0)
 			}
 
 			return s.Imports.FinishImport(ctx, imp.ID)
@@ -164,6 +195,12 @@ func (s *Service) RunNextImport(ctx context.Context) (bool, error) {
 	}
 
 	switch {
+	// the work items are written by then, only their files are given up
+	case imp.Attempts > importMaxAttempts && imp.State == thunderdome.ImportStateRunning && imp.CopyingFiles:
+		err = s.Writer.GiveUpImportFiles(ctx, imp)
+		if err == nil {
+			err = s.Imports.FinishImport(ctx, imp.ID)
+		}
 	case imp.Attempts > importMaxAttempts:
 		err = s.Imports.FailImport(ctx, imp.ID, thunderdome.ImportReasonFailed)
 	case imp.State == thunderdome.ImportStateScanning:

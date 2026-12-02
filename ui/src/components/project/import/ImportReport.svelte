@@ -53,6 +53,16 @@
     </p>
   {/if}
 
+  {#if progress && projectImport.state === 'done' && (progress.filesCopied ?? 0) + (progress.filesSkipped ?? 0) + (progress.filesFailed ?? 0) > 0}
+    <p class="text-gray-700 dark:text-gray-300" data-testid="import-report-files">
+      {$LL.projectImportReportFiles({
+        copied: progress.filesCopied ?? 0,
+        skipped: progress.filesSkipped ?? 0,
+        failed: progress.filesFailed ?? 0,
+      })}
+    </p>
+  {/if}
+
   <div class="flex flex-wrap gap-2">
     <SolidButton href="{appRoutes.projects}/{projectId}/items" testid="import-view-items">
       {$LL.projectImportViewItems()}

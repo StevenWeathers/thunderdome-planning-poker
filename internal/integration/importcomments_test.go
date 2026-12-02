@@ -45,7 +45,7 @@ func TestPreviewCountsTheComments(t *testing.T) {
 		{Key: "A-2", Type: "Task", CommentCount: 5},
 	}
 
-	preview := integration.PreviewMapping(items, summary, mapping, lookups)
+	preview := integration.PreviewMapping(items, summary, mapping, lookups, 10<<20)
 
 	assert.Equal(t, 7, preview.Comments)
 }

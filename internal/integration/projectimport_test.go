@@ -249,6 +249,15 @@ type writerStub struct {
 	// recorded is whether what was in the sprints was recorded
 	recorded bool
 	linkFail error
+
+	// the files of the issues written, and what became of them
+	include  bool
+	tasks    []thunderdome.ImportFiles
+	added    []string
+	finished map[string][3]int
+	gaveUp   bool
+	quota    bool
+	started  bool
 }
 
 func (w *writerStub) WriteImportChunk(context.Context, thunderdome.ProjectImport, int) (int, error) {
@@ -342,4 +351,46 @@ func TestWritingAnImportInTheBackground(t *testing.T) {
 
 		assert.Equal(t, thunderdome.ImportStateRunning, imports.imp.State)
 	})
+}
+
+func (w *writerStub) StartImportFiles(_ context.Context, imp thunderdome.ProjectImport) (bool, error) {
+	w.started = true
+	return w.include && len(w.tasks) > 0 && imp.Mapping != nil && imp.Mapping.IncludeAttachments, nil
+}
+
+func (w *writerStub) NextImportFiles(context.Context, thunderdome.ProjectImport, int) ([]thunderdome.ImportFiles, error) {
+	if len(w.tasks) == 0 {
+		return nil, nil
+	}
+	task := w.tasks[0]
+
+	return []thunderdome.ImportFiles{task}, nil
+}
+
+func (w *writerStub) AddImportedAttachment(_ context.Context, _ thunderdome.ProjectImport, _ string,
+	source thunderdome.ImportAttachment, _ thunderdome.ItemAttachmentFile, _ int64,
+) (bool, error) {
+	if w.quota {
+		return false, thunderdome.ErrAttachmentQuotaReached
+	}
+	w.added = append(w.added, source.ID)
+
+	return true, nil
+}
+
+func (w *writerStub) FinishImportFiles(_ context.Context, _ thunderdome.ProjectImport, key string, copied int, skipped int, failed int) error {
+	if w.finished == nil {
+		w.finished = map[string][3]int{}
+	}
+	w.finished[key] = [3]int{copied, skipped, failed}
+	w.tasks = w.tasks[1:]
+
+	return nil
+}
+
+func (w *writerStub) GiveUpImportFiles(context.Context, thunderdome.ProjectImport) error {
+	w.gaveUp = true
+	w.tasks = nil
+
+	return nil
 }

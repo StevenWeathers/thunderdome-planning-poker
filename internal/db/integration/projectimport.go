@@ -14,14 +14,14 @@ import (
 )
 
 const importColumns = `id, project_id, user_id, COALESCE(connection_id::text, ''), provider, base_url, container_key, state,
-	reason, cursor, scanned, summary, mapping, start_number, attempts, created_at, updated_at`
+	reason, cursor, scanned, summary, mapping, start_number, attempts, created_at, updated_at, copying_files`
 
 func scanImport(row scanner) (thunderdome.ProjectImport, error) {
 	var imp thunderdome.ProjectImport
 	var summary, mapping []byte
 	err := row.Scan(&imp.ID, &imp.ProjectID, &imp.UserID, &imp.ConnectionID, &imp.Provider, &imp.BaseURL,
 		&imp.ContainerKey, &imp.State, &imp.Reason, &imp.Cursor, &imp.Scanned, &summary, &mapping, &imp.StartNumber, &imp.Attempts,
-		&imp.CreatedAt, &imp.UpdatedAt)
+		&imp.CreatedAt, &imp.UpdatedAt, &imp.CopyingFiles)
 	if errors.Is(err, sql.ErrNoRows) {
 		return imp, thunderdome.ErrImportNotFound
 	} else if err != nil {
@@ -86,6 +86,12 @@ func (s *Service) GetImport(ctx context.Context, projectID string, importID stri
 		).Scan(&progress.Pending, &progress.Created, &progress.Skipped, &progress.Failed); err != nil {
 			return imp, fmt.Errorf("get import progress: %w", err)
 		}
+		if err := s.DB.QueryRowContext(ctx,
+			`SELECT files_copied, files_skipped, files_failed FROM thunderdome.project_import WHERE id = $1`, importID,
+		).Scan(&progress.FilesCopied, &progress.FilesSkipped, &progress.FilesFailed); err != nil {
+			return imp, fmt.Errorf("get import file progress: %w", err)
+		}
+		progress.CopyingFiles = imp.CopyingFiles && imp.State == thunderdome.ImportStateRunning
 		imp.Progress = progress
 	}
 
@@ -149,7 +155,7 @@ func (s *Service) StartImportRun(ctx context.Context, projectID string, importID
 // FinishImport ends an import whose issues are all written
 func (s *Service) FinishImport(ctx context.Context, importID string) error {
 	_, err := s.DB.ExecContext(ctx,
-		`UPDATE thunderdome.project_import SET state = 'done', lease_until = NULL, attempts = 0, updated_at = NOW()
+		`UPDATE thunderdome.project_import SET state = 'done', copying_files = false, lease_until = NULL, attempts = 0, updated_at = NOW()
 		WHERE id = $1 AND state = 'running'`, importID)
 	if err != nil {
 		return fmt.Errorf("finish import: %w", err)

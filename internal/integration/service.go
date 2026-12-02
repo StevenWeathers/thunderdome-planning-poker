@@ -80,6 +80,12 @@ type Service struct {
 	Imports              ImportStore
 	ImportProjects       ImportProjectStore
 	Writer               ImportWriter
+	// AttachmentsEnabled is set where files are kept outside the database, which attachments need. AttachmentMaxBytes is
+	// the largest file that may be attached.
+	AttachmentsEnabled bool
+	AttachmentMaxBytes int64
+	// ProjectAttachmentsMaxBytes is the most a project's attachments may take up together
+	ProjectAttachmentsMaxBytes int64
 	// PathPrefix is where the app is served from, which addresses of its own images begin with
 	PathPrefix string
 	// OnStoriesChanged is told when a game's stories were changed in the background, and may be nil

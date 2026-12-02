@@ -31,6 +31,9 @@ export interface ImportGroupCount {
 export interface ImportSummary {
   total: number;
   comments: number;
+  /** how many files the issues have, and how large they are altogether in bytes */
+  attachments?: number;
+  attachmentBytes?: number;
   sprints: ImportGroupCount[];
   releases: ImportGroupCount[];
   truncated: boolean;
@@ -46,6 +49,8 @@ export interface ImportMapping {
   statuses: Record<string, string>;
   priorities: Record<string, string>;
   people: Record<string, string>;
+  /** have the files attached to the issues copied too */
+  includeAttachments?: boolean;
 }
 
 export interface ImportProgress {
@@ -53,6 +58,11 @@ export interface ImportProgress {
   created: number;
   skipped: number;
   failed: number;
+  filesCopied?: number;
+  filesSkipped?: number;
+  filesFailed?: number;
+  /** set while the files of the issues written are being copied */
+  copyingFiles?: boolean;
 }
 
 export interface ProjectImport {
@@ -70,6 +80,9 @@ export interface ProjectImport {
 export interface ImportPreview {
   create: number;
   comments: number;
+  attachments?: number;
+  attachmentBytes?: number;
+  attachmentsLeftOut?: number;
   newSprints: number;
   newReleases: number;
   parentDropped: number;

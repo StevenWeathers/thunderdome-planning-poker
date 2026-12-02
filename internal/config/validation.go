@@ -3,6 +3,8 @@ package config
 import (
 	"fmt"
 	"strings"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 const (
@@ -93,6 +95,9 @@ func (c Config) CheckStartup() error {
 	if err := c.checkStorage(); err != nil {
 		return err
 	}
+	if err := c.checkAttachments(); err != nil {
+		return err
+	}
 
 	// links aren't used with other auth methods, so their settings don't matter there
 	if c.Auth.Method != defaultAuthMethod || !c.Auth.MagicLink.Required {
@@ -152,4 +157,36 @@ func (c Config) checkStorage() error {
 	}
 
 	return nil
+}
+
+// checkAttachments returns an error for limits on attached files that can't work. Zero is the default.
+func (c Config) checkAttachments() error {
+	file, project := c.Config.AttachmentMaxMB, c.Config.ProjectAttachmentsMaxMB
+	if file < 0 || file > thunderdome.ItemAttachmentCeilingBytes>>20 {
+		return ValidationIssue{
+			Key:     "config.attachment_max_mb",
+			Message: fmt.Sprintf("must be between 1 and %d", thunderdome.ItemAttachmentCeilingBytes>>20),
+		}
+	}
+	if project < 0 || (file > 0 && project > 0 && project < file) {
+		return ValidationIssue{
+			Key:     "config.project_attachments_max_mb",
+			Message: "must be at least config.attachment_max_mb",
+		}
+	}
+
+	return nil
+}
+
+// AttachmentLimits are the largest file and the most a project may attach, in bytes, with the defaults for what isn't set
+func (c Config) AttachmentLimits() (file int64, project int64) {
+	file, project = thunderdome.ItemAttachmentDefaultMaxBytes, thunderdome.ProjectAttachmentsDefaultMaxBytes
+	if c.Config.AttachmentMaxMB > 0 {
+		file = int64(c.Config.AttachmentMaxMB) << 20
+	}
+	if c.Config.ProjectAttachmentsMaxMB > 0 {
+		project = int64(c.Config.ProjectAttachmentsMaxMB) << 20
+	}
+
+	return file, project
 }

@@ -1315,6 +1315,25 @@ const it: Translation = {
   workItemBlocked: 'Bloccato',
   workItemHistoryLinked: 'Collegato',
   workItemHistoryUnlinked: 'Collegamento rimosso',
+  workItemAttachments: 'Allegati',
+  workItemAttachmentAdd: 'Allega file',
+  workItemAttachmentDrop: 'Trascina i file qui, oppure usa Allega file.',
+  workItemAttachmentTypes:
+    'Consentiti: {types:string}. Fino a {size:string} ciascuno. I file non vengono analizzati alla ricerca di virus.',
+  workItemAttachmentUsage: '{used:string} di {limit:string} usati in questo progetto',
+  workItemAttachmentRemove: 'Rimuovi {name:string}',
+  workItemAttachmentAdded: 'File allegato.',
+  workItemAttachmentRemoved: 'Allegato rimosso.',
+  workItemAttachmentLoadError: 'Impossibile caricare gli allegati.',
+  workItemAttachmentUploadError: 'Impossibile allegare il file.',
+  workItemAttachmentRemoveError: "Impossibile rimuovere l'allegato.",
+  workItemAttachmentTooLarge: 'I file non possono superare {size:string}.',
+  workItemAttachmentInvalid:
+    'Si possono allegare solo file {types:string}, e un file deve essere ciò che dice il suo nome.',
+  workItemAttachmentQuota: 'Lo spazio per gli allegati di questo progetto è esaurito.',
+  workItemAttachmentForbidden: "Solo chi l'ha allegato o un amministratore del progetto può rimuoverlo.",
+  workItemHistoryAttached: 'Allegato',
+  workItemHistoryDetached: 'Allegato rimosso',
   workItemLinkRestricted: 'In un progetto che non puoi aprire',
   workItemWatch: 'Segui',
   workItemUnwatch: 'Smetti di seguire',
@@ -1737,6 +1756,16 @@ const it: Translation = {
   projectImportFindingCommentsOver:
     '{count} commenti vengono omessi perché oltre i primi 500 di un ticket, o troppo lunghi.',
   projectImportPreviewComments: 'Verranno aggiunti {count} commenti.',
+  projectImportAttachments: 'Allegati',
+  projectImportAttachmentsCopy: 'Copia i file allegati alle issue ({count} file, {size})',
+  projectImportAttachmentsHint:
+    'I file vengono copiati con la tua connessione Jira e conservati qui, dove tutti quelli che possono aprire il progetto possono scaricarli, comprese le persone che non possono aprire la issue in Jira. I file che non possono essere allegati qui vengono esclusi.',
+  projectImportPreviewAttachments: 'Verranno copiati {count} file ({size}).',
+  projectImportPreviewAttachmentsLeftOut:
+    '{count} file non possono essere copiati: sono di un tipo non accettato, troppo grandi o oltre il numero che una issue può avere.',
+  projectImportCopyingFiles: 'Copia dei file',
+  projectImportCopiedCount: '{count} file completati finora',
+  projectImportReportFiles: '{copied} file copiati, {skipped} esclusi e {failed} non è stato possibile ottenerli.',
   projectImportSprintsReleases: 'Sprint e release',
   projectImportGroupHint:
     'Creati nel progetto da Jira. Uno con un nome che il progetto ha già viene unito, non creato di nuovo.',

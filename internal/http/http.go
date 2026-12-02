@@ -878,6 +878,13 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		if a.Config.FeatureProjectImageUploads {
 			router.Handle("POST "+prefix+"/api/projects/{projectId}/images", projectUser(a.handleProjectImageUpload()))
 		}
+		// attachments already uploaded stay readable and removable when files go back into the database
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/attachments", projectUser(a.handleGetItemAttachments()))
+		if a.Config.FeatureProjectAttachments {
+			router.Handle("POST "+prefix+"/api/projects/{projectId}/items/{itemId}/attachments", projectUser(a.handleItemAttachmentUpload()))
+		}
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/attachments/{attachmentId}", projectUser(a.handleGetItemAttachment()))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}/attachments/{attachmentId}", projectUser(a.handleItemAttachmentDelete()))
 		// stories made from work items show these to whoever joins the game, those without access are told so
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/images/{imageId}",
 			a.userOnly(withImageNotice(a.projectUserOnly(a.handleGetProjectImage()))))

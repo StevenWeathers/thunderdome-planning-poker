@@ -87,6 +87,11 @@ type Config struct {
 	// Whether images can be uploaded to projects
 	FeatureProjectImageUploads bool
 	FeatureStoryImageImport    bool
+	// Whether files can be attached to work items, which needs them kept outside the database, and the most a file and
+	// a project's files may be, in bytes
+	FeatureProjectAttachments  bool
+	AttachmentMaxBytes         int64
+	ProjectAttachmentsMaxBytes int64
 	// Feature flag for Projects
 	FeatureProject bool
 	// Whether Organizations (and Departments) feature is enabled
@@ -803,6 +808,11 @@ type WorkItemDataSvc interface {
 	CreateImage(ctx context.Context, projectID string, userID string, image thunderdome.ProjectImage,
 		maxTotalBytes int64) (string, error)
 	GetImage(ctx context.Context, projectID string, imageID string) (*thunderdome.ProjectImage, error)
+
+	ListItemAttachments(ctx context.Context, projectID string, itemID string) ([]*thunderdome.ItemAttachment, int64, error)
+	CreateItemAttachment(ctx context.Context, projectID string, itemID string, userID string, file thunderdome.ItemAttachmentFile, maxTotalBytes int64) (*thunderdome.ItemAttachment, error)
+	GetItemAttachment(ctx context.Context, projectID string, itemID string, attachmentID string) (*thunderdome.ItemAttachment, []byte, error)
+	DeleteItemAttachment(ctx context.Context, projectID string, itemID string, attachmentID string, userID string, isAdmin bool) error
 
 	ListItemComments(ctx context.Context, projectID string, itemID string) ([]*thunderdome.ItemComment, error)
 	CreateItemComment(ctx context.Context, projectID string, itemID string, userID string, parentID string, content string) (*thunderdome.ItemComment, error)

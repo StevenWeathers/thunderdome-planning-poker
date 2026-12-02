@@ -79,6 +79,7 @@
     created: '',
     imported: '',
     links: '',
+    attachments: '',
     archived: '',
     restored: '',
     title: $LL.workItemTitle(),
@@ -184,6 +185,9 @@
                   {entry.to.length ? $LL.workItemHistoryLinked() : $LL.workItemHistoryUnlinked()}:
                   {itemRelationName(link.key as ItemRelationType, $LL)}
                   <bdi class="font-mono text-sm" dir="ltr">{link.name}</bdi>
+                {:else if entry.field === 'attachments'}
+                  {entry.to.length ? $LL.workItemHistoryAttached() : $LL.workItemHistoryDetached()}:
+                  <bdi dir="auto">{(entry.to[0] ?? entry.from[0])?.name ?? ''}</bdi>
                 {:else if entry.field === 'description'}
                   {$LL.workItemHistoryDescription()}
                 {:else}

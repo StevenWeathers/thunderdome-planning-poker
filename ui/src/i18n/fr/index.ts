@@ -1320,6 +1320,25 @@ const fr: Translation = {
   workItemBlocked: 'Bloqué',
   workItemHistoryLinked: 'Lien ajouté',
   workItemHistoryUnlinked: 'Lien supprimé',
+  workItemAttachments: 'Pièces jointes',
+  workItemAttachmentAdd: 'Joindre un fichier',
+  workItemAttachmentDrop: 'Déposez des fichiers ici, ou utilisez Joindre un fichier.',
+  workItemAttachmentTypes:
+    "Autorisés : {types:string}. Jusqu'à {size:string} chacun. Les fichiers ne sont pas analysés à la recherche de virus.",
+  workItemAttachmentUsage: '{used:string} utilisés sur {limit:string} dans ce projet',
+  workItemAttachmentRemove: 'Retirer {name:string}',
+  workItemAttachmentAdded: 'Fichier joint.',
+  workItemAttachmentRemoved: 'Pièce jointe retirée.',
+  workItemAttachmentLoadError: 'Échec du chargement des pièces jointes.',
+  workItemAttachmentUploadError: 'Impossible de joindre le fichier.',
+  workItemAttachmentRemoveError: 'Impossible de retirer la pièce jointe.',
+  workItemAttachmentTooLarge: 'Les fichiers ne peuvent pas dépasser {size:string}.',
+  workItemAttachmentInvalid:
+    'Seuls les fichiers {types:string} peuvent être joints, et un fichier doit être ce que son nom indique.',
+  workItemAttachmentQuota: 'Le stockage des pièces jointes de ce projet est plein.',
+  workItemAttachmentForbidden: "Seul l'auteur de l'ajout ou un administrateur du projet peut la retirer.",
+  workItemHistoryAttached: 'Pièce jointe ajoutée',
+  workItemHistoryDetached: 'Pièce jointe retirée',
   workItemLinkRestricted: 'Dans un projet que vous ne pouvez pas ouvrir',
   workItemWatch: 'Suivre',
   workItemUnwatch: 'Ne plus suivre',
@@ -1743,6 +1762,17 @@ const fr: Translation = {
   projectImportFindingCommentsOver:
     '{count} commentaires sont omis car au-delà des 500 premiers d’un ticket, ou trop longs.',
   projectImportPreviewComments: '{count} commentaires seront ajoutés.',
+  projectImportAttachments: 'Pièces jointes',
+  projectImportAttachmentsCopy: 'Copier les fichiers joints aux tickets ({count} fichiers, {size})',
+  projectImportAttachmentsHint:
+    'Les fichiers sont copiés avec votre connexion Jira et conservés ici, où tous ceux qui peuvent ouvrir le projet peuvent les télécharger, y compris les personnes qui ne peuvent pas ouvrir le ticket dans Jira. Les fichiers qui ne peuvent pas être joints ici sont laissés de côté.',
+  projectImportPreviewAttachments: '{count} fichiers ({size}) seront copiés.',
+  projectImportPreviewAttachmentsLeftOut:
+    "{count} fichiers ne peuvent pas être copiés : leur type n'est pas accepté, ils sont trop volumineux ou dépassent le nombre qu'un ticket peut avoir.",
+  projectImportCopyingFiles: 'Copie des fichiers',
+  projectImportCopiedCount: "{count} fichiers traités jusqu'ici",
+  projectImportReportFiles:
+    "{copied} fichiers copiés, {skipped} laissés de côté et {failed} n'ont pas pu être récupérés.",
   projectImportSprintsReleases: 'Sprints et versions',
   projectImportGroupHint: 'Créés dans le projet depuis Jira. Un nom que le projet a déjà est rejoint, pas recréé.',
   projectImportSprints: 'Sprints',

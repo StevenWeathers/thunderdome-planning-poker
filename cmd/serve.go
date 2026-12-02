@@ -153,6 +153,9 @@ func serve(embedUseOS bool) {
 		logger.Fatal("invalid storage", zap.Error(blobErr))
 	}
 	logger.Info("storing files", zap.String("backend", blobs.Active()))
+	// files can only be attached where they are kept outside the database
+	attachmentsEnabled := blobs.ActiveBackend() != nil
+	attachmentMaxBytes, projectAttachmentsMaxBytes := c.AttachmentLimits()
 
 	d := db.New(c.Admin.Email, &db.Config{
 		Host:                   c.Db.Host,
@@ -192,18 +195,21 @@ func serve(embedUseOS bool) {
 	connectionDataSvc := &integrationData.Service{DB: d.DB, Logger: logger, AESHashKey: d.Config.AESHashkey}
 	warnIfConnectionsUseDefaultKey(c, connectionDataSvc, logger)
 	integrationSvc := &integration.Service{
-		Registry:             integration.NewRegistry(jiraProvider.Cloud{}, jiraProvider.DataCenter{}),
-		Store:                connectionDataSvc,
-		Subscriptions:        subscriptionDataSvc,
-		SubscriptionsEnabled: c.Config.SubscriptionsEnabled,
-		HTTPClient:           httpx.New(httpx.Options{BlockPrivateAddresses: c.Config.IntegrationsBlockPrivateAddresses}),
-		Logger:               logger,
-		Estimates:            connectionDataSvc,
-		Links:                connectionDataSvc,
-		Images:               battleService,
-		Imports:              connectionDataSvc,
-		PathPrefix:           c.Http.PathPrefix,
-		Wake:                 make(chan struct{}, 1),
+		Registry:                   integration.NewRegistry(jiraProvider.Cloud{}, jiraProvider.DataCenter{}),
+		Store:                      connectionDataSvc,
+		Subscriptions:              subscriptionDataSvc,
+		SubscriptionsEnabled:       c.Config.SubscriptionsEnabled,
+		HTTPClient:                 httpx.New(httpx.Options{BlockPrivateAddresses: c.Config.IntegrationsBlockPrivateAddresses}),
+		Logger:                     logger,
+		Estimates:                  connectionDataSvc,
+		Links:                      connectionDataSvc,
+		Images:                     battleService,
+		Imports:                    connectionDataSvc,
+		PathPrefix:                 c.Http.PathPrefix,
+		Wake:                       make(chan struct{}, 1),
+		AttachmentsEnabled:         attachmentsEnabled,
+		AttachmentMaxBytes:         attachmentMaxBytes,
+		ProjectAttachmentsMaxBytes: projectAttachmentsMaxBytes,
 	}
 	projectDataSvc := &project.Service{DB: d.DB, Logger: logger}
 	healthCheckDataSvc := &healthcheck.Service{DB: d.DB}
@@ -273,6 +279,9 @@ func serve(embedUseOS bool) {
 			FeatureHealthCheck:         c.Feature.HealthCheck,
 			FeatureProjectImageUploads: c.Feature.ProjectImageUploads,
 			FeatureStoryImageImport:    c.Feature.StoryImageImport,
+			FeatureProjectAttachments:  attachmentsEnabled,
+			AttachmentMaxBytes:         attachmentMaxBytes,
+			ProjectAttachmentsMaxBytes: projectAttachmentsMaxBytes,
 			OrganizationsEnabled:       c.Config.OrganizationsEnabled,
 			AvatarService:              c.Config.AvatarService,
 			EmbedUseOS:                 embedUseOS,
@@ -389,6 +398,8 @@ func serve(embedUseOS bool) {
 				FeatureHealthCheck:          c.Feature.HealthCheck,
 				FeatureProjectImageUploads:  c.Feature.ProjectImageUploads,
 				FeatureStoryImageImport:     c.Feature.StoryImageImport,
+				FeatureProjectAttachments:   attachmentsEnabled,
+				AttachmentMaxBytes:          attachmentMaxBytes,
 				RequireTeams:                c.Config.RequireTeams,
 				SubscriptionsEnabled:        c.Config.SubscriptionsEnabled,
 				Subscription:                c.Subscription,

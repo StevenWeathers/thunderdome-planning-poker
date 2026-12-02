@@ -8,6 +8,7 @@
   import ItemDescription from './ItemDescription.svelte';
   import ItemFields from './ItemFields.svelte';
   import ItemForm from './ItemForm.svelte';
+  import ItemAttachments from './ItemAttachments.svelte';
   import ItemHistory from './ItemHistory.svelte';
   import ItemLinks from './ItemLinks.svelte';
   import ItemPrint from './ItemPrint.svelte';
@@ -389,6 +390,17 @@
           {projectId}
           itemId={item.id}
           version={item.updatedAt}
+          readOnly={locked}
+          onChange={changed}
+        />
+
+        <ItemAttachments
+          {xfetch}
+          {notifications}
+          {projectPrefix}
+          itemId={item.id}
+          version={item.updatedAt}
+          {isAdmin}
           readOnly={locked}
           onChange={changed}
         />

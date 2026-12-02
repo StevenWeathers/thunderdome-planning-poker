@@ -1320,6 +1320,25 @@ const de: Translation = {
   workItemBlocked: 'Blockiert',
   workItemHistoryLinked: 'Verknüpft',
   workItemHistoryUnlinked: 'Verknüpfung entfernt',
+  workItemAttachments: 'Anhänge',
+  workItemAttachmentAdd: 'Datei anhängen',
+  workItemAttachmentDrop: 'Dateien hierher ziehen oder „Datei anhängen“ verwenden.',
+  workItemAttachmentTypes:
+    'Erlaubt: {types:string}. Bis zu {size:string} pro Datei. Dateien werden nicht auf Viren geprüft.',
+  workItemAttachmentUsage: '{used:string} von {limit:string} in diesem Projekt belegt',
+  workItemAttachmentRemove: '{name:string} entfernen',
+  workItemAttachmentAdded: 'Datei angehängt.',
+  workItemAttachmentRemoved: 'Anhang entfernt.',
+  workItemAttachmentLoadError: 'Anhänge konnten nicht geladen werden.',
+  workItemAttachmentUploadError: 'Die Datei konnte nicht angehängt werden.',
+  workItemAttachmentRemoveError: 'Der Anhang konnte nicht entfernt werden.',
+  workItemAttachmentTooLarge: 'Dateien dürfen nicht größer als {size:string} sein.',
+  workItemAttachmentInvalid:
+    'Nur {types:string}-Dateien können angehängt werden, und eine Datei muss dem entsprechen, was ihr Name sagt.',
+  workItemAttachmentQuota: 'Der Anhangsspeicher dieses Projekts ist voll.',
+  workItemAttachmentForbidden: 'Nur wer ihn angehängt hat oder ein Projektadmin kann ihn entfernen.',
+  workItemHistoryAttached: 'Angehängt',
+  workItemHistoryDetached: 'Anhang entfernt',
   workItemLinkRestricted: 'In einem Projekt, das Sie nicht öffnen können',
   workItemWatch: 'Beobachten',
   workItemUnwatch: 'Nicht mehr beobachten',
@@ -1740,6 +1759,17 @@ const de: Translation = {
   projectImportFindingCommentsOver:
     '{count} Kommentare werden ausgelassen, weil sie über die ersten 500 eines Vorgangs hinausgehen oder zu lang sind.',
   projectImportPreviewComments: '{count} Kommentare werden hinzugefügt.',
+  projectImportAttachments: 'Anhänge',
+  projectImportAttachmentsCopy: 'Die an die Vorgänge angehängten Dateien kopieren ({count} Dateien, {size})',
+  projectImportAttachmentsHint:
+    'Die Dateien werden mit Ihrer Jira-Verbindung kopiert und hier gespeichert. Alle, die das Projekt öffnen können, können sie herunterladen, auch Personen, die den Vorgang in Jira nicht öffnen können. Dateien, die hier nicht angehängt werden können, werden ausgelassen.',
+  projectImportPreviewAttachments: '{count} Dateien ({size}) werden kopiert.',
+  projectImportPreviewAttachmentsLeftOut:
+    '{count} Dateien können nicht kopiert werden: Sie haben einen nicht akzeptierten Typ, sind zu groß oder übersteigen die Anzahl, die ein Vorgang haben darf.',
+  projectImportCopyingFiles: 'Dateien werden kopiert',
+  projectImportCopiedCount: '{count} Dateien bisher erledigt',
+  projectImportReportFiles:
+    '{copied} Dateien kopiert, {skipped} ausgelassen und {failed} konnten nicht abgerufen werden.',
   projectImportSprintsReleases: 'Sprints und Releases',
   projectImportGroupHint:
     'Werden aus Jira im Projekt angelegt. Eines mit einem Namen, den das Projekt schon hat, wird verknüpft und nicht erneut angelegt.',

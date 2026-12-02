@@ -94,3 +94,56 @@ describe('ImportReport', () => {
     expect(page.getByText('3 made', { exact: false }).query()).toBeNull();
   });
 });
+
+describe('ImportProgress files', () => {
+  it('says how many files are dealt with while they are copied, as there is no total to count to', async () => {
+    render(ImportProgress, {
+      projectImport: imported({
+        state: 'running',
+        summary: { total: 5 } as any,
+        progress: {
+          pending: 0,
+          created: 5,
+          skipped: 0,
+          failed: 0,
+          filesCopied: 4,
+          filesSkipped: 1,
+          filesFailed: 1,
+          copyingFiles: true,
+        },
+      }),
+      oncancel: vi.fn(),
+    });
+
+    await expect.element(page.getByRole('heading', { name: 'Copying files' })).toBeVisible();
+    await expect.element(page.getByTestId('import-files-progress')).toHaveTextContent('6 files done so far');
+    expect(page.getByRole('progressbar').query()).toBeNull();
+  });
+});
+
+describe('ImportReport files', () => {
+  const done = (progress: Partial<NonNullable<ProjectImport['progress']>>) =>
+    imported({
+      state: 'done',
+      progress: { pending: 0, created: 5, skipped: 0, failed: 0, ...progress },
+    });
+
+  it('says what became of the files', async () => {
+    render(ImportReport, {
+      projectImport: done({ filesCopied: 4, filesSkipped: 2, filesFailed: 1 }),
+      projectId: 'p1',
+      onagain: vi.fn(),
+    });
+
+    await expect
+      .element(page.getByTestId('import-report-files'))
+      .toHaveTextContent('4 files copied, 2 left out and 1 could not be had.');
+  });
+
+  it('says nothing about files when there were none', async () => {
+    render(ImportReport, { projectImport: done({}), projectId: 'p1', onagain: vi.fn() });
+
+    await expect.element(page.getByTestId('import-report')).toBeVisible();
+    expect(page.getByTestId('import-report-files').query()).toBeNull();
+  });
+});

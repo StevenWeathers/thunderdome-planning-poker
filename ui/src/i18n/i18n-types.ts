@@ -5253,6 +5253,81 @@ type RootTranslation = {
 	 */
 	workItemHistoryUnlinked: string
 	/**
+	 * A​t​t​a​c​h​m​e​n​t​s
+	 */
+	workItemAttachments: string
+	/**
+	 * A​t​t​a​c​h​ ​f​i​l​e
+	 */
+	workItemAttachmentAdd: string
+	/**
+	 * D​r​o​p​ ​f​i​l​e​s​ ​h​e​r​e​,​ ​o​r​ ​u​s​e​ ​A​t​t​a​c​h​ ​f​i​l​e​.
+	 */
+	workItemAttachmentDrop: string
+	/**
+	 * A​l​l​o​w​e​d​:​ ​{​t​y​p​e​s​}​.​ ​U​p​ ​t​o​ ​{​s​i​z​e​}​ ​e​a​c​h​.​ ​F​i​l​e​s​ ​a​r​e​ ​n​o​t​ ​s​c​a​n​n​e​d​ ​f​o​r​ ​v​i​r​u​s​e​s​.
+	 * @param {string} size
+	 * @param {string} types
+	 */
+	workItemAttachmentTypes: RequiredParams<'size' | 'types'>
+	/**
+	 * {​u​s​e​d​}​ ​o​f​ ​{​l​i​m​i​t​}​ ​u​s​e​d​ ​i​n​ ​t​h​i​s​ ​p​r​o​j​e​c​t
+	 * @param {string} limit
+	 * @param {string} used
+	 */
+	workItemAttachmentUsage: RequiredParams<'limit' | 'used'>
+	/**
+	 * R​e​m​o​v​e​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	workItemAttachmentRemove: RequiredParams<'name'>
+	/**
+	 * F​i​l​e​ ​a​t​t​a​c​h​e​d​.
+	 */
+	workItemAttachmentAdded: string
+	/**
+	 * A​t​t​a​c​h​m​e​n​t​ ​r​e​m​o​v​e​d​.
+	 */
+	workItemAttachmentRemoved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​a​t​t​a​c​h​m​e​n​t​s​.
+	 */
+	workItemAttachmentLoadError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​a​t​t​a​c​h​ ​t​h​e​ ​f​i​l​e​.
+	 */
+	workItemAttachmentUploadError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​r​e​m​o​v​e​ ​t​h​e​ ​a​t​t​a​c​h​m​e​n​t​.
+	 */
+	workItemAttachmentRemoveError: string
+	/**
+	 * F​i​l​e​s​ ​c​a​n​'​t​ ​b​e​ ​l​a​r​g​e​r​ ​t​h​a​n​ ​{​s​i​z​e​}​.
+	 * @param {string} size
+	 */
+	workItemAttachmentTooLarge: RequiredParams<'size'>
+	/**
+	 * O​n​l​y​ ​{​t​y​p​e​s​}​ ​f​i​l​e​s​ ​c​a​n​ ​b​e​ ​a​t​t​a​c​h​e​d​,​ ​a​n​d​ ​a​ ​f​i​l​e​ ​h​a​s​ ​t​o​ ​b​e​ ​w​h​a​t​ ​i​t​s​ ​n​a​m​e​ ​s​a​y​s​.
+	 * @param {string} types
+	 */
+	workItemAttachmentInvalid: RequiredParams<'types'>
+	/**
+	 * T​h​i​s​ ​p​r​o​j​e​c​t​'​s​ ​a​t​t​a​c​h​m​e​n​t​ ​s​t​o​r​a​g​e​ ​i​s​ ​f​u​l​l​.
+	 */
+	workItemAttachmentQuota: string
+	/**
+	 * O​n​l​y​ ​w​h​o​ ​a​t​t​a​c​h​e​d​ ​i​t​ ​o​r​ ​a​ ​p​r​o​j​e​c​t​ ​a​d​m​i​n​ ​c​a​n​ ​r​e​m​o​v​e​ ​i​t​.
+	 */
+	workItemAttachmentForbidden: string
+	/**
+	 * A​t​t​a​c​h​e​d
+	 */
+	workItemHistoryAttached: string
+	/**
+	 * R​e​m​o​v​e​d​ ​a​t​t​a​c​h​m​e​n​t
+	 */
+	workItemHistoryDetached: string
+	/**
 	 * I​n​ ​a​ ​p​r​o​j​e​c​t​ ​y​o​u​ ​c​a​n​'​t​ ​o​p​e​n
 	 */
 	workItemLinkRestricted: string
@@ -6931,6 +7006,47 @@ type RootTranslation = {
 	 * @param {unknown} count
 	 */
 	projectImportPreviewComments: RequiredParams<'count'>
+	/**
+	 * A​t​t​a​c​h​m​e​n​t​s
+	 */
+	projectImportAttachments: string
+	/**
+	 * C​o​p​y​ ​t​h​e​ ​f​i​l​e​s​ ​a​t​t​a​c​h​e​d​ ​t​o​ ​t​h​e​ ​i​s​s​u​e​s​ ​(​{​c​o​u​n​t​}​ ​f​i​l​e​s​,​ ​{​s​i​z​e​}​)
+	 * @param {unknown} count
+	 * @param {unknown} size
+	 */
+	projectImportAttachmentsCopy: RequiredParams<'count' | 'size'>
+	/**
+	 * T​h​e​ ​f​i​l​e​s​ ​a​r​e​ ​c​o​p​i​e​d​ ​w​i​t​h​ ​y​o​u​r​ ​J​i​r​a​ ​c​o​n​n​e​c​t​i​o​n​ ​a​n​d​ ​k​e​p​t​ ​h​e​r​e​,​ ​w​h​e​r​e​ ​e​v​e​r​y​o​n​e​ ​w​h​o​ ​c​a​n​ ​o​p​e​n​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​c​a​n​ ​d​o​w​n​l​o​a​d​ ​t​h​e​m​,​ ​i​n​c​l​u​d​i​n​g​ ​p​e​o​p​l​e​ ​w​h​o​ ​c​a​n​'​t​ ​o​p​e​n​ ​t​h​e​ ​i​s​s​u​e​ ​i​n​ ​J​i​r​a​.​ ​F​i​l​e​s​ ​t​h​a​t​ ​c​a​n​'​t​ ​b​e​ ​a​t​t​a​c​h​e​d​ ​h​e​r​e​ ​a​r​e​ ​l​e​f​t​ ​o​u​t​.
+	 */
+	projectImportAttachmentsHint: string
+	/**
+	 * {​c​o​u​n​t​}​ ​f​i​l​e​s​ ​(​{​s​i​z​e​}​)​ ​w​i​l​l​ ​b​e​ ​c​o​p​i​e​d​.
+	 * @param {unknown} count
+	 * @param {unknown} size
+	 */
+	projectImportPreviewAttachments: RequiredParams<'count' | 'size'>
+	/**
+	 * {​c​o​u​n​t​}​ ​f​i​l​e​s​ ​c​a​n​'​t​ ​b​e​ ​c​o​p​i​e​d​:​ ​t​h​e​y​ ​a​r​e​ ​o​f​ ​a​ ​t​y​p​e​ ​t​h​a​t​ ​i​s​n​'​t​ ​a​c​c​e​p​t​e​d​,​ ​t​o​o​ ​l​a​r​g​e​,​ ​o​r​ ​m​o​r​e​ ​t​h​a​n​ ​a​n​ ​i​s​s​u​e​ ​m​a​y​ ​h​a​v​e​.
+	 * @param {unknown} count
+	 */
+	projectImportPreviewAttachmentsLeftOut: RequiredParams<'count'>
+	/**
+	 * C​o​p​y​i​n​g​ ​f​i​l​e​s
+	 */
+	projectImportCopyingFiles: string
+	/**
+	 * {​c​o​u​n​t​}​ ​f​i​l​e​s​ ​d​o​n​e​ ​s​o​ ​f​a​r
+	 * @param {unknown} count
+	 */
+	projectImportCopiedCount: RequiredParams<'count'>
+	/**
+	 * {​c​o​p​i​e​d​}​ ​f​i​l​e​s​ ​c​o​p​i​e​d​,​ ​{​s​k​i​p​p​e​d​}​ ​l​e​f​t​ ​o​u​t​ ​a​n​d​ ​{​f​a​i​l​e​d​}​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​h​a​d​.
+	 * @param {unknown} copied
+	 * @param {unknown} failed
+	 * @param {unknown} skipped
+	 */
+	projectImportReportFiles: RequiredParams<'copied' | 'failed' | 'skipped'>
 	/**
 	 * S​p​r​i​n​t​s​ ​a​n​d​ ​r​e​l​e​a​s​e​s
 	 */
@@ -12136,6 +12252,74 @@ export type TranslationFunctions = {
 	 */
 	workItemHistoryUnlinked: () => LocalizedString
 	/**
+	 * Attachments
+	 */
+	workItemAttachments: () => LocalizedString
+	/**
+	 * Attach file
+	 */
+	workItemAttachmentAdd: () => LocalizedString
+	/**
+	 * Drop files here, or use Attach file.
+	 */
+	workItemAttachmentDrop: () => LocalizedString
+	/**
+	 * Allowed: {types}. Up to {size} each. Files are not scanned for viruses.
+	 */
+	workItemAttachmentTypes: (arg: { size: string, types: string }) => LocalizedString
+	/**
+	 * {used} of {limit} used in this project
+	 */
+	workItemAttachmentUsage: (arg: { limit: string, used: string }) => LocalizedString
+	/**
+	 * Remove {name}
+	 */
+	workItemAttachmentRemove: (arg: { name: string }) => LocalizedString
+	/**
+	 * File attached.
+	 */
+	workItemAttachmentAdded: () => LocalizedString
+	/**
+	 * Attachment removed.
+	 */
+	workItemAttachmentRemoved: () => LocalizedString
+	/**
+	 * Failed to load attachments.
+	 */
+	workItemAttachmentLoadError: () => LocalizedString
+	/**
+	 * Couldn't attach the file.
+	 */
+	workItemAttachmentUploadError: () => LocalizedString
+	/**
+	 * Couldn't remove the attachment.
+	 */
+	workItemAttachmentRemoveError: () => LocalizedString
+	/**
+	 * Files can't be larger than {size}.
+	 */
+	workItemAttachmentTooLarge: (arg: { size: string }) => LocalizedString
+	/**
+	 * Only {types} files can be attached, and a file has to be what its name says.
+	 */
+	workItemAttachmentInvalid: (arg: { types: string }) => LocalizedString
+	/**
+	 * This project's attachment storage is full.
+	 */
+	workItemAttachmentQuota: () => LocalizedString
+	/**
+	 * Only who attached it or a project admin can remove it.
+	 */
+	workItemAttachmentForbidden: () => LocalizedString
+	/**
+	 * Attached
+	 */
+	workItemHistoryAttached: () => LocalizedString
+	/**
+	 * Removed attachment
+	 */
+	workItemHistoryDetached: () => LocalizedString
+	/**
 	 * In a project you can't open
 	 */
 	workItemLinkRestricted: () => LocalizedString
@@ -13723,6 +13907,38 @@ export type TranslationFunctions = {
 	 * {count} comments will be added.
 	 */
 	projectImportPreviewComments: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Attachments
+	 */
+	projectImportAttachments: () => LocalizedString
+	/**
+	 * Copy the files attached to the issues ({count} files, {size})
+	 */
+	projectImportAttachmentsCopy: (arg: { count: unknown, size: unknown }) => LocalizedString
+	/**
+	 * The files are copied with your Jira connection and kept here, where everyone who can open the project can download them, including people who can't open the issue in Jira. Files that can't be attached here are left out.
+	 */
+	projectImportAttachmentsHint: () => LocalizedString
+	/**
+	 * {count} files ({size}) will be copied.
+	 */
+	projectImportPreviewAttachments: (arg: { count: unknown, size: unknown }) => LocalizedString
+	/**
+	 * {count} files can't be copied: they are of a type that isn't accepted, too large, or more than an issue may have.
+	 */
+	projectImportPreviewAttachmentsLeftOut: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Copying files
+	 */
+	projectImportCopyingFiles: () => LocalizedString
+	/**
+	 * {count} files done so far
+	 */
+	projectImportCopiedCount: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {copied} files copied, {skipped} left out and {failed} could not be had.
+	 */
+	projectImportReportFiles: (arg: { copied: unknown, failed: unknown, skipped: unknown }) => LocalizedString
 	/**
 	 * Sprints and releases
 	 */

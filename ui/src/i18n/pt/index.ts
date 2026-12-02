@@ -1315,6 +1315,25 @@ const pt: Translation = {
   workItemBlocked: 'Bloqueado',
   workItemHistoryLinked: 'Ligado',
   workItemHistoryUnlinked: 'Ligação removida',
+  workItemAttachments: 'Anexos',
+  workItemAttachmentAdd: 'Anexar arquivo',
+  workItemAttachmentDrop: 'Solte arquivos aqui ou use Anexar arquivo.',
+  workItemAttachmentTypes:
+    'Permitidos: {types:string}. Até {size:string} cada. Os arquivos não são verificados quanto a vírus.',
+  workItemAttachmentUsage: '{used:string} de {limit:string} usados neste projeto',
+  workItemAttachmentRemove: 'Remover {name:string}',
+  workItemAttachmentAdded: 'Arquivo anexado.',
+  workItemAttachmentRemoved: 'Anexo removido.',
+  workItemAttachmentLoadError: 'Falha ao carregar os anexos.',
+  workItemAttachmentUploadError: 'Não foi possível anexar o arquivo.',
+  workItemAttachmentRemoveError: 'Não foi possível remover o anexo.',
+  workItemAttachmentTooLarge: 'Os arquivos não podem ser maiores que {size:string}.',
+  workItemAttachmentInvalid:
+    'Só é possível anexar arquivos {types:string}, e um arquivo deve ser o que o seu nome diz.',
+  workItemAttachmentQuota: 'O armazenamento de anexos deste projeto está cheio.',
+  workItemAttachmentForbidden: 'Só quem o anexou ou um administrador do projeto pode removê-lo.',
+  workItemHistoryAttached: 'Anexou',
+  workItemHistoryDetached: 'Removeu o anexo',
   workItemLinkRestricted: 'Num projeto que não pode abrir',
   workItemWatch: 'Seguir',
   workItemUnwatch: 'Deixar de seguir',
@@ -1733,6 +1752,17 @@ const pt: Translation = {
   projectImportFindingCommentsOver:
     '{count} comentários são omitidos por passarem dos primeiros 500 de uma tarefa, ou por serem longos demais.',
   projectImportPreviewComments: '{count} comentários serão adicionados.',
+  projectImportAttachments: 'Anexos',
+  projectImportAttachmentsCopy: 'Copiar os arquivos anexados às issues ({count} arquivos, {size})',
+  projectImportAttachmentsHint:
+    'Os arquivos são copiados com a sua conexão do Jira e guardados aqui, onde todos que podem abrir o projeto podem baixá-los, incluindo pessoas que não podem abrir a issue no Jira. Arquivos que não podem ser anexados aqui são deixados de fora.',
+  projectImportPreviewAttachments: '{count} arquivos ({size}) serão copiados.',
+  projectImportPreviewAttachmentsLeftOut:
+    '{count} arquivos não podem ser copiados: são de um tipo não aceito, grandes demais ou excedem o número que uma issue pode ter.',
+  projectImportCopyingFiles: 'Copiando arquivos',
+  projectImportCopiedCount: '{count} arquivos concluídos até agora',
+  projectImportReportFiles:
+    '{copied} arquivos copiados, {skipped} deixados de fora e {failed} não puderam ser obtidos.',
   projectImportSprintsReleases: 'Sprints e versões',
   projectImportGroupHint:
     'Criados no projeto a partir do Jira. Um com um nome que o projeto já tem é unido, não criado de novo.',

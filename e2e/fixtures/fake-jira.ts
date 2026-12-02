@@ -31,6 +31,18 @@ export type FakeIssue = {
   fixVersions?: FakeVersion[];
   /** when it was done */
   resolved?: string;
+  /** files attached to it, which are given at their own address */
+  attachments?: FakeAttachment[];
+};
+
+export type FakeAttachment = {
+  id: string;
+  filename: string;
+  mimeType: string;
+  body: Buffer | string;
+  author?: { key: string; displayName: string; emailAddress?: string };
+  /** what Jira says its size is, which is the size of its body unless set */
+  size?: number;
 };
 
 export type FakeSprint = {
@@ -188,6 +200,14 @@ export class FakeJira {
       if (url.pathname === "/secure/attachment/9/notes.txt") {
         return file("text/plain", "not a picture");
       }
+      // the files attached to issues
+      const attached = /^\/secure\/attachment\/(\d+)\/[^/]+$/.exec(url.pathname);
+      const found = attached
+        ? this.issues.flatMap((i) => i.attachments ?? []).find((a) => a.id === attached[1])
+        : undefined;
+      if (found) {
+        return file(found.mimeType, found.body);
+      }
     }
 
     const path = url.pathname.replace(/^\/rest\/api\/2/, "");
@@ -273,6 +293,15 @@ export class FakeJira {
           customfield_10020: issue.sprints ?? null,
           fixVersions: issue.fixVersions ?? [],
           resolutiondate: issue.resolved ?? null,
+          attachment: (issue.attachments ?? []).map((a) => ({
+            id: a.id,
+            filename: a.filename,
+            mimeType: a.mimeType,
+            size: a.size ?? Buffer.byteLength(a.body),
+            content: `${this.address}/secure/attachment/${a.id}/${a.filename}`,
+            author: a.author,
+            created: "2026-01-03T03:04:05.000+0000",
+          })),
           comment: {
             total: (issue.comments ?? []).length,
             startAt: 0,

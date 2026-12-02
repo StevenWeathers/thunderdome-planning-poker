@@ -233,6 +233,7 @@ func categoryOf(c thunderdome.ImportCount) string {
 // PreviewMapping says what importing the issues with a mapping would do
 func PreviewMapping(items []thunderdome.ImportItem, summary thunderdome.ImportSummary, mapping thunderdome.ImportMapping,
 	lookups *thunderdome.ItemLookups,
+	maxFileBytes int64,
 ) thunderdome.ImportPreview {
 	levels := map[string]int{thunderdome.ImportMappingCreate: thunderdome.ItemLevelStandard}
 	for _, t := range lookups.Types {
@@ -246,6 +247,17 @@ func PreviewMapping(items []thunderdome.ImportItem, summary thunderdome.ImportSu
 	preview := thunderdome.ImportPreview{Create: len(items)}
 	for _, item := range items {
 		preview.Comments += item.CommentCount
+		if mapping.IncludeAttachments {
+			preview.AttachmentsLeftOut += item.AttachmentsOver
+			for _, a := range item.Attachments {
+				if thunderdome.ItemAttachmentNameAllowed(a.Name) && a.Size > 0 && a.Size <= maxFileBytes {
+					preview.Attachments++
+					preview.AttachmentBytes += a.Size
+				} else {
+					preview.AttachmentsLeftOut++
+				}
+			}
+		}
 	}
 	for _, item := range items {
 		if parent, ok := level[item.ParentKey]; ok && item.ParentKey != "" && level[item.Key] != parent+1 {
@@ -409,6 +421,10 @@ func (s *Service) SaveImportMapping(ctx context.Context, projectID string, impor
 	if err := ValidateMapping(*imp.Summary, mapping, lookups, users, canCreate); err != nil {
 		return thunderdome.ImportPreview{}, err
 	}
+	// files can only be copied to where files are kept outside the database
+	if mapping.IncludeAttachments && !s.AttachmentsEnabled {
+		return thunderdome.ImportPreview{}, thunderdome.ErrImportMappingInvalid
+	}
 	items, err := s.Imports.ScannedForSummary(ctx, importID)
 	if err != nil {
 		return thunderdome.ImportPreview{}, err
@@ -417,7 +433,7 @@ func (s *Service) SaveImportMapping(ctx context.Context, projectID string, impor
 		return thunderdome.ImportPreview{}, err
 	}
 
-	preview := PreviewMapping(items, *imp.Summary, mapping, lookups)
+	preview := PreviewMapping(items, *imp.Summary, mapping, lookups, s.AttachmentMaxBytes)
 	sprints, err := s.ImportProjects.ListSprints(ctx, projectID)
 	if err != nil {
 		return thunderdome.ImportPreview{}, err
