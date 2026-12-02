@@ -28,6 +28,7 @@ test.describe("Project work item clone", { tag: ["@project"] }, () => {
     await items.openPage("Original item");
     await expect(page.getByText("CLN-1").first()).toBeVisible();
 
+    await page.getByTestId("item-actions").click();
     await page.getByTestId("item-clone").click();
 
     // the clone is the item shown, with its own key and a title that says what it is

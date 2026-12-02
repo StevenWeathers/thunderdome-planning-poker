@@ -62,6 +62,7 @@ describe('ProjectItem', () => {
     await expect.element(page.getByRole('textbox', { name: 'External reference' })).toHaveValue('EXT-9');
     expect(page.getByRole('link', { name: 'EXT-9' }).query()).toBeNull();
     // neither the creator nor a project admin
+    await userEvent.click(page.getByTestId('item-actions'));
     expect(page.getByTestId('item-delete').query()).toBeNull();
   });
 
@@ -71,6 +72,7 @@ describe('ProjectItem', () => {
     await expect.element(page.getByTestId('item-title')).toBeVisible();
     expect(page.getByTestId('item-print-copy').query()).toBeNull();
 
+    await userEvent.click(page.getByTestId('item-actions'));
     await userEvent.click(page.getByTestId('item-print'));
 
     await vi.waitFor(() => expect(print).toHaveBeenCalled());
@@ -88,6 +90,7 @@ describe('ProjectItem', () => {
   it('lets the creator delete it', async () => {
     const { xfetch, router } = setup('author', 'MEMBER');
 
+    await userEvent.click(page.getByTestId('item-actions'));
     await userEvent.click(page.getByTestId('item-delete'));
     await userEvent.click(page.getByTestId('confirm-confirm'));
 
@@ -98,6 +101,7 @@ describe('ProjectItem', () => {
   it('archives at once without children', async () => {
     const { xfetch } = setup('someone', 'MEMBER', { '/api/projects/p1/items/item-1/archive': {} });
 
+    await userEvent.click(page.getByTestId('item-actions'));
     await userEvent.click(page.getByTestId('item-archive'));
 
     await vi.waitFor(() =>
@@ -113,6 +117,7 @@ describe('ProjectItem', () => {
     });
     await expect.element(page.getByText('Under it')).toBeVisible();
 
+    await userEvent.click(page.getByTestId('item-actions'));
     await userEvent.click(page.getByTestId('item-archive'));
     expect(xfetch).not.toHaveBeenCalledWith('/api/projects/p1/items/item-1/archive', { method: 'PUT' });
     await userEvent.click(page.getByTestId('confirm-confirm'));
@@ -128,6 +133,7 @@ describe('ProjectItem', () => {
     });
 
     await expect.element(page.getByTestId('item-archived')).toBeVisible();
+    await userEvent.click(page.getByTestId('item-actions'));
     await expect.element(page.getByTestId('item-delete')).toBeVisible();
     for (const id of ['item-title-edit', 'item-description-edit', 'item-status', 'item-assignees']) {
       expect(page.getByTestId(id).query(), id).toBeNull();
@@ -233,6 +239,7 @@ describe('ProjectItem', () => {
   it('lets a project admin delete it', async () => {
     setup('someone', 'ADMIN');
 
+    await userEvent.click(page.getByTestId('item-actions'));
     await expect.element(page.getByTestId('item-delete')).toBeVisible();
   });
 });
@@ -245,6 +252,7 @@ describe('ProjectItem for a viewer', () => {
 
     expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items/item-1/watch', { method: 'PUT' });
     await expect.element(page.getByTestId('view-only')).toBeVisible();
+    await userEvent.click(page.getByTestId('item-actions'));
     for (const testId of ['item-archive', 'item-delete', 'item-title-edit', 'comment-add']) {
       expect(page.getByTestId(testId).query()).toBeNull();
     }

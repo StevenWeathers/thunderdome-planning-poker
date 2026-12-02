@@ -18,6 +18,8 @@
     testId?: string;
     disabled?: boolean;
     iconSize?: 'small' | 'medium' | 'large';
+    /** the least width of the menu, for labels longer than a word */
+    minWidthClass?: string;
   }
 
   let {
@@ -27,6 +29,7 @@
     testId = 'actions-menu-button',
     disabled = false,
     iconSize = 'small',
+    minWidthClass = 'min-w-32',
   }: Props = $props();
 
   let showActions = $state(false);
@@ -77,13 +80,13 @@
   {#if showActions}
     <!-- Actions Dropdown -->
     <div
-      class="absolute top-full end-0 rtl:start-0 rtl:end-auto mt-1 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600 z-10 min-w-32"
+      class="absolute top-full end-0 rtl:start-0 rtl:end-auto mt-1 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600 z-10 {minWidthClass}"
     >
       <div class="py-1">
         {#each actions as action}
           <button
             onclick={() => handleAction(action)}
-            class="flex items-center gap-2 w-full px-3 py-2 text-sm {action.className ||
+            class="flex items-center gap-2 w-full px-3 py-2 text-sm text-start whitespace-nowrap {action.className ||
               'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'} transition-colors duration-150 {action?.disabled
               ? 'opacity-50 cursor-not-allowed'
               : ''}"

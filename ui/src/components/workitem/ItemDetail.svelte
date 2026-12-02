@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { Maximize2 } from '@lucide/svelte';
+  import { Archive, ArchiveRestore, ArrowRightLeft, Copy, Maximize2, Printer, Trash2 } from '@lucide/svelte';
+  import ActionsMenu from '../global/ActionsMenu.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import ChildrenOffer from './ChildrenOffer.svelte';
@@ -89,6 +90,52 @@
   // commenting can start the viewer watching
   let commented = $state(0);
   let activity = $state<'comments' | 'history'>('comments');
+
+  let printer = $state<ItemPrint>();
+
+  // what can be done to the item, by what the person may do
+  const menuActions = $derived.by(() => {
+    const actions = [];
+    if (!viewOnly) {
+      actions.push({ label: $LL.workItemClone(), icon: Copy, onclick: cloneItem, testId: 'item-clone', disabled: cloning });
+    }
+    if (isAdmin && !viewOnly) {
+      actions.push({
+        label: $LL.workItemMoveToProject(),
+        icon: ArrowRightLeft,
+        onclick: () => (showMove = true),
+        testId: 'item-move-open',
+      });
+    }
+    if (!viewOnly && archived) {
+      actions.push({
+        label: $LL.workItemRestore(),
+        icon: ArchiveRestore,
+        onclick: () => changeArchive('restore'),
+        testId: 'item-restore',
+      });
+    } else if (!viewOnly) {
+      // others go with it, so that is worth confirming
+      actions.push({
+        label: $LL.workItemArchive(),
+        icon: Archive,
+        onclick: () => (children.length ? (showArchive = true) : changeArchive('archive')),
+        testId: 'item-archive',
+      });
+    }
+    actions.push({ label: $LL.exportPdf(), icon: Printer, onclick: () => printer?.print(), testId: 'item-print' });
+    if (canDelete) {
+      actions.push({
+        label: $LL.delete(),
+        icon: Trash2,
+        onclick: () => (showDelete = true),
+        testId: 'item-delete',
+        className: 'text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-gray-700',
+      });
+    }
+
+    return actions;
+  });
 
   const lookups = $derived(context?.lookups ?? emptyLookups());
   const meta = $derived(context?.meta ?? {});
@@ -389,38 +436,8 @@
           itemId={item.id}
           version="{item.updatedAt}:{commented}"
         />
-        {#if !viewOnly}
-          <HollowButton onClick={cloneItem} disabled={cloning} testid="item-clone">
-            {$LL.workItemClone()}
-          </HollowButton>
-        {/if}
-        {#if isAdmin && !viewOnly}
-          <HollowButton onClick={() => (showMove = true)} testid="item-move-open">
-            {$LL.workItemMoveToProject()}
-          </HollowButton>
-        {/if}
-        {#if viewOnly}
-          <!-- viewers can't archive or restore -->
-        {:else if archived}
-          <HollowButton onClick={() => changeArchive('restore')} testid="item-restore">
-            {$LL.workItemRestore()}
-          </HollowButton>
-        {:else}
-          <!-- others go with it, so that is worth confirming -->
-          <HollowButton
-            color="blue"
-            onClick={() => (children.length ? (showArchive = true) : changeArchive('archive'))}
-            testid="item-archive"
-          >
-            {$LL.workItemArchive()}
-          </HollowButton>
-        {/if}
-        {#if canDelete}
-          <HollowButton color="red" onClick={() => (showDelete = true)} testid="item-delete">
-            {$LL.delete()}
-          </HollowButton>
-        {/if}
-        <ItemPrint {item} childItems={children} {lookups} projectName={context.projectName} />
+        <ActionsMenu ariaLabel={$LL.actions()} testId="item-actions" actions={menuActions} minWidthClass="min-w-56" />
+        <ItemPrint bind:this={printer} {item} childItems={children} {lookups} projectName={context.projectName} />
         {#if inModal}
           <a
             class="rounded-lg p-1.5 text-gray-500 hover:bg-gray-200 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-600 dark:hover:text-white"
