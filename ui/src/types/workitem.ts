@@ -280,3 +280,22 @@ export type ItemView = {
   createdAt: string;
   updatedAt: string;
 };
+
+/** a field a workflow can require before an item enters a status */
+export type ItemWorkflowField =
+  | 'assignee'
+  | 'storyPoints'
+  | 'priority'
+  | 'description'
+  | 'labels'
+  | 'startDate'
+  | 'endDate';
+
+/** the rules for the items of one type: where each status can lead, and what a status needs */
+export type ItemWorkflow = {
+  typeId: string;
+  transitions: { fromStatusId: string; toStatusId: string }[];
+  requirements: { statusId: string; fields: ItemWorkflowField[] }[];
+  /** the rules belong to a parent of the scope listed */
+  inherited: boolean;
+};

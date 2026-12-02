@@ -7,7 +7,7 @@
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import LL from '../../i18n/i18n-svelte';
-  import { apiErrorCode, itemLookupName } from './itemLookups';
+  import { apiErrorCode, itemLookupName, workflowErrorMessage } from './itemLookups';
   import { projectImageUploader } from './uploadImage';
   import LabelInput from './LabelInput.svelte';
   import ParentSelect from './ParentSelect.svelte';
@@ -173,8 +173,9 @@
       })
       .catch(async error => {
         saving = false;
-        const message = errors[await apiErrorCode(error)];
-        notifications.danger(message ? message() : $LL.workItemSaveError());
+        const code = await apiErrorCode(error);
+        const message = errors[code];
+        notifications.danger(message ? message() : workflowErrorMessage(code, $LL) || $LL.workItemSaveError());
       });
   }
 

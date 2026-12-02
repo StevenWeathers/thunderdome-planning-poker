@@ -7,7 +7,7 @@
   import LabelInput from './LabelInput.svelte';
   import ParentSelect from './ParentSelect.svelte';
   import ReporterSelect from './ReporterSelect.svelte';
-  import { itemColorClasses, itemLookupName } from './itemLookups';
+  import { canMoveStatus, itemColorClasses, itemLookupName } from './itemLookups';
   import { offeredReleases } from '../release/releases';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
@@ -15,11 +15,13 @@
   import type { NotificationService } from '../../types/notifications';
   import type { Release } from '../../types/release';
   import type { Sprint } from '../../types/sprint';
-  import type { ItemAssignee, ItemLookupKind, ItemLookups, WorkItem } from '../../types/workitem';
+  import type { ItemAssignee, ItemLookupKind, ItemLookups, ItemWorkflow, WorkItem } from '../../types/workitem';
 
   interface Props {
     item: WorkItem;
     lookups: ItemLookups;
+    /** the rules for moving items between statuses */
+    workflows?: ItemWorkflow[];
     users: ItemAssignee[];
     releases: Release[];
     sprints: Sprint[];
@@ -38,6 +40,7 @@
   let {
     item,
     lookups,
+    workflows = [],
     users,
     releases,
     sprints,
@@ -168,7 +171,7 @@
           onchange={event => save({ statusId: value(event) })}
           data-testid="item-status"
         >
-          {#each offered('statuses', item.statusId) as entry (entry.id)}
+          {#each offered('statuses', item.statusId).filter( entry => canMoveStatus(workflows, item.typeId, item.statusId, entry.id), ) as entry (entry.id)}
             <option class={optionClass} value={entry.id}>{itemLookupName(entry, 'statuses', $LL)}</option>
           {/each}
         </select>

@@ -1923,6 +1923,22 @@ const it: Translation = {
   checkinWorkItemRemove: 'Rimuovi {key:string}',
   checkinWorkItemLimit: 'Fino a {max:number} elementi di lavoro.',
   checkinWorkItemNoResults: 'Nessun elemento di lavoro trovato.',
+  workItemWorkflow: 'Flusso di lavoro',
+  workItemWorkflowIntro:
+    'Scegli a quali stati può passare un elemento di lavoro da ogni stato e cosa va compilato prima di entrare in uno. Uno stato senza scelte può passare a qualsiasi stato.',
+  workItemWorkflowMovesTo: 'Può passare a',
+  workItemWorkflowRequires: "Richiesto per l'ingresso",
+  workItemWorkflowInherited:
+    'Queste regole arrivano da un livello superiore. Salvando si definiscono regole per questo livello.',
+  workItemWorkflowSave: 'Salva flusso di lavoro',
+  workItemWorkflowClear: 'Rimuovi regole',
+  workItemWorkflowSaved: 'Flusso di lavoro salvato.',
+  workItemWorkflowSaveError: 'Impossibile salvare il flusso di lavoro.',
+  workItemWorkflowLoadError: 'Impossibile caricare il flusso di lavoro.',
+  workItemWorkflowNone: 'Nessuna regola per questo tipo. Gli elementi di lavoro possono passare a qualsiasi stato.',
+  workItemWorkflowNeeds: 'Richiede',
+  workItemTransitionNotAllowed: 'Il flusso di lavoro non consente a questo elemento di passare a quello stato.',
+  workItemFieldsRequired: 'Compila {fields:string} prima di passare a questo stato.',
 };
 
 export default it;

@@ -1,5 +1,12 @@
 import type { TranslationFunctions } from '../../i18n/i18n-types';
-import type { ItemCategory, ItemLookup, ItemLookupKind, ItemProgress } from '../../types/workitem';
+import type {
+  ItemCategory,
+  ItemLookup,
+  ItemLookupKind,
+  ItemProgress,
+  ItemWorkflow,
+  ItemWorkflowField,
+} from '../../types/workitem';
 
 export const ITEM_LOOKUP_NAME_MAX_LENGTH = 50;
 
@@ -114,4 +121,64 @@ export async function apiErrorCode(error: any): Promise<string> {
 /** how many of the items counted are in the category, whether or not they have been loaded */
 export function categoryCount(progress: ItemProgress, category: (typeof itemCategories)[number]): number {
   return { todo: progress.toDo, in_progress: progress.inProgress, done: progress.done }[category];
+}
+
+/** the fields a workflow can require, in the order they are listed */
+export const workflowFields: ItemWorkflowField[] = [
+  'assignee',
+  'storyPoints',
+  'priority',
+  'description',
+  'labels',
+  'startDate',
+  'endDate',
+];
+
+export function workflowFieldName(field: ItemWorkflowField, LL: TranslationFunctions): string {
+  const names: Record<ItemWorkflowField, () => string> = {
+    assignee: LL.workItemAssignees,
+    storyPoints: LL.workItemStoryPoints,
+    priority: LL.workItemPriority,
+    description: LL.description,
+    labels: LL.workItemLabels,
+    startDate: LL.workItemStartDate,
+    endDate: LL.workItemEndDate,
+  };
+
+  return names[field]();
+}
+
+/** whether the workflow of the item's type lets it move between the statuses, staying put is always allowed */
+export function canMoveStatus(
+  workflows: ItemWorkflow[],
+  typeId: string,
+  fromStatusId: string | null,
+  toStatusId: string,
+): boolean {
+  if (!fromStatusId || fromStatusId === toStatusId) {
+    return true;
+  }
+  const leaving = workflows
+    .find(workflow => workflow.typeId === typeId)
+    ?.transitions.filter(t => t.fromStatusId === fromStatusId);
+
+  return !leaving?.length || leaving.some(t => t.toStatusId === toStatusId);
+}
+
+/** what to tell the person about a rejected move or save under a workflow, empty for other errors */
+export function workflowErrorMessage(code: string, LL: TranslationFunctions): string {
+  if (code === 'ITEM_TRANSITION_NOT_ALLOWED') {
+    return LL.workItemTransitionNotAllowed();
+  }
+  if (code.startsWith('ITEM_FIELDS_REQUIRED:')) {
+    const fields = code
+      .slice('ITEM_FIELDS_REQUIRED:'.length)
+      .split(',')
+      .filter(field => workflowFields.includes(field as ItemWorkflowField))
+      .map(field => workflowFieldName(field as ItemWorkflowField, LL));
+
+    return LL.workItemFieldsRequired({ fields: fields.join(', ') });
+  }
+
+  return '';
 }

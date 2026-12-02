@@ -1902,6 +1902,21 @@ const en: BaseTranslation = {
   checkinWorkItemRemove: 'Remove {key:string}',
   checkinWorkItemLimit: 'Up to {max:number} work items.',
   checkinWorkItemNoResults: 'No work items found.',
+  workItemWorkflow: 'Workflow',
+  workItemWorkflowIntro:
+    'Choose which statuses a work item can move to from each status, and what it needs filled in before it enters one. A status with nothing chosen can move to any status.',
+  workItemWorkflowMovesTo: 'Can move to',
+  workItemWorkflowRequires: 'Needs before entering',
+  workItemWorkflowInherited: 'These rules come from a parent. Saving sets rules for this level instead.',
+  workItemWorkflowSave: 'Save workflow',
+  workItemWorkflowClear: 'Remove rules',
+  workItemWorkflowSaved: 'Workflow saved.',
+  workItemWorkflowSaveError: "Couldn't save the workflow.",
+  workItemWorkflowLoadError: "Couldn't load the workflow.",
+  workItemWorkflowNone: 'No rules for this type. Work items can move to any status.',
+  workItemWorkflowNeeds: 'Needs',
+  workItemTransitionNotAllowed: "The workflow doesn't let this work item move to that status.",
+  workItemFieldsRequired: 'Fill in {fields:string} before moving to this status.',
 };
 
 export default en;

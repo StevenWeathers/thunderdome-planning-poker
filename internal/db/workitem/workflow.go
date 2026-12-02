@@ -1,0 +1,276 @@
+package workitem
+
+import (
+	"context"
+	"database/sql"
+	"fmt"
+	"slices"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// ownerLevel is the level a workflow row is owned at
+func ownerLevel(departmentID string, teamID string) int {
+	switch {
+	case teamID != "":
+		return levelTeam
+	case departmentID != "":
+		return levelDepartment
+	default:
+		return levelOrganization
+	}
+}
+
+// chainWorkflows reads the workflows of the scopes in the chain, a type taking those of its most specific scope that
+// has any. The chain's own are marked as not inherited.
+func chainWorkflows(ctx context.Context, q querier, c chain) ([]*thunderdome.ItemWorkflow, error) {
+	type rows struct {
+		level        int
+		transitions  []*thunderdome.ItemWorkflowTransition
+		requirements map[string][]string
+	}
+	byType := make(map[string]map[int]*rows)
+	slot := func(typeID string, level int) *rows {
+		if byType[typeID] == nil {
+			byType[typeID] = make(map[int]*rows)
+		}
+		if byType[typeID][level] == nil {
+			byType[typeID][level] = &rows{level: level, requirements: make(map[string][]string)}
+		}
+
+		return byType[typeID][level]
+	}
+
+	transitionRows, err := q.QueryContext(ctx,
+		`SELECT w.type_id, COALESCE(w.department_id::text, ''), COALESCE(w.team_id::text, ''), w.from_status_id,
+			w.to_status_id
+		FROM thunderdome.item_workflow_transition w WHERE `+inChain("w")+` ORDER BY w.created_at, w.id`,
+		c.args()...,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("get item workflow transitions error: %w", err)
+	}
+	defer transitionRows.Close()
+	for transitionRows.Next() {
+		var typeID, departmentID, teamID string
+		t := &thunderdome.ItemWorkflowTransition{}
+		if err := transitionRows.Scan(&typeID, &departmentID, &teamID, &t.FromStatusID, &t.ToStatusID); err != nil {
+			return nil, fmt.Errorf("get item workflow transitions error: %w", err)
+		}
+		r := slot(typeID, ownerLevel(departmentID, teamID))
+		r.transitions = append(r.transitions, t)
+	}
+	if err := transitionRows.Err(); err != nil {
+		return nil, fmt.Errorf("get item workflow transitions error: %w", err)
+	}
+
+	requirementRows, err := q.QueryContext(ctx,
+		`SELECT w.type_id, COALESCE(w.department_id::text, ''), COALESCE(w.team_id::text, ''), w.status_id, w.field
+		FROM thunderdome.item_workflow_requirement w WHERE `+inChain("w")+` ORDER BY w.created_at, w.id`,
+		c.args()...,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("get item workflow requirements error: %w", err)
+	}
+	defer requirementRows.Close()
+	for requirementRows.Next() {
+		var typeID, departmentID, teamID, statusID, field string
+		if err := requirementRows.Scan(&typeID, &departmentID, &teamID, &statusID, &field); err != nil {
+			return nil, fmt.Errorf("get item workflow requirements error: %w", err)
+		}
+		r := slot(typeID, ownerLevel(departmentID, teamID))
+		r.requirements[statusID] = append(r.requirements[statusID], field)
+	}
+	if err := requirementRows.Err(); err != nil {
+		return nil, fmt.Errorf("get item workflow requirements error: %w", err)
+	}
+
+	workflows := make([]*thunderdome.ItemWorkflow, 0, len(byType))
+	for typeID, levels := range byType {
+		best := slices.Max(mapKeys(levels))
+		r := levels[best]
+		workflow := &thunderdome.ItemWorkflow{
+			TypeID: typeID, Transitions: r.transitions, Inherited: best != c.level,
+			Requirements: make([]*thunderdome.ItemWorkflowRequirement, 0, len(r.requirements)),
+		}
+		if workflow.Transitions == nil {
+			workflow.Transitions = make([]*thunderdome.ItemWorkflowTransition, 0)
+		}
+		for statusID, fields := range r.requirements {
+			slices.Sort(fields)
+			workflow.Requirements = append(workflow.Requirements,
+				&thunderdome.ItemWorkflowRequirement{StatusID: statusID, Fields: fields})
+		}
+		slices.SortFunc(workflow.Requirements, func(a, b *thunderdome.ItemWorkflowRequirement) int {
+			return compareStrings(a.StatusID, b.StatusID)
+		})
+		workflows = append(workflows, workflow)
+	}
+	slices.SortFunc(workflows, func(a, b *thunderdome.ItemWorkflow) int { return compareStrings(a.TypeID, b.TypeID) })
+
+	return workflows, nil
+}
+
+func mapKeys[V any](m map[int]V) []int {
+	keys := make([]int, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+
+	return keys
+}
+
+func compareStrings(a, b string) int {
+	switch {
+	case a < b:
+		return -1
+	case a > b:
+		return 1
+	}
+
+	return 0
+}
+
+// GetItemWorkflows gets the workflows in effect for the scope, those of its parents included
+func (s *Service) GetItemWorkflows(ctx context.Context, scope thunderdome.ItemScope) ([]*thunderdome.ItemWorkflow, error) {
+	c, err := resolveScope(ctx, s.DB, scope)
+	if err != nil {
+		return nil, err
+	}
+
+	return chainWorkflows(ctx, s.DB, c)
+}
+
+// SetItemWorkflow replaces the workflow the scope itself owns for an item type, an empty one removing it so that the
+// parents' apply again. The workflow must be normalized.
+func (s *Service) SetItemWorkflow(ctx context.Context, scope thunderdome.ItemScope, workflow thunderdome.ItemWorkflow,
+) error {
+	return s.changeLookups(ctx, scope, func(tx *sql.Tx, c chain) error {
+		// types and statuses must be ones the scope offers, hidden or not
+		offered := func(table string, id string) (bool, error) {
+			var found bool
+			err := tx.QueryRowContext(ctx,
+				`SELECT EXISTS (SELECT 1 FROM `+table+` l WHERE l.id = $4 AND `+available()+`)`, c.args(id)...,
+			).Scan(&found)
+			if err != nil {
+				return false, fmt.Errorf("check item workflow entry error: %w", err)
+			}
+
+			return found, nil
+		}
+		ok, err := offered("thunderdome.item_type", workflow.TypeID)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			return thunderdome.ErrItemWorkflowInvalid
+		}
+		statuses := make([]string, 0, len(workflow.Transitions)*2+len(workflow.Requirements))
+		for _, t := range workflow.Transitions {
+			statuses = append(statuses, t.FromStatusID, t.ToStatusID)
+		}
+		for _, req := range workflow.Requirements {
+			statuses = append(statuses, req.StatusID)
+		}
+		slices.Sort(statuses)
+		for _, id := range slices.Compact(statuses) {
+			if ok, err := offered("thunderdome.item_status", id); err != nil {
+				return err
+			} else if !ok {
+				return thunderdome.ErrItemWorkflowInvalid
+			}
+		}
+
+		owner := c.owner()
+		for _, table := range []string{"item_workflow_transition", "item_workflow_requirement"} {
+			if _, err := tx.ExecContext(ctx,
+				`DELETE FROM thunderdome.`+table+` w WHERE w.type_id = $1 AND `+ownedBy("w", 2),
+				append([]any{workflow.TypeID}, owner...)...,
+			); err != nil {
+				return fmt.Errorf("clear item workflow error: %w", err)
+			}
+		}
+		for _, t := range workflow.Transitions {
+			if _, err := tx.ExecContext(ctx,
+				`INSERT INTO thunderdome.item_workflow_transition
+					(organization_id, department_id, team_id, type_id, from_status_id, to_status_id)
+				VALUES ($1, $2, $3, $4, $5, $6)`,
+				append(slices.Clone(owner), workflow.TypeID, t.FromStatusID, t.ToStatusID)...,
+			); err != nil {
+				return fmt.Errorf("create item workflow transition error: %w", err)
+			}
+		}
+		for _, req := range workflow.Requirements {
+			for _, field := range req.Fields {
+				if _, err := tx.ExecContext(ctx,
+					`INSERT INTO thunderdome.item_workflow_requirement
+						(organization_id, department_id, team_id, type_id, status_id, field)
+					VALUES ($1, $2, $3, $4, $5, $6)`,
+					append(slices.Clone(owner), workflow.TypeID, req.StatusID, field)...,
+				); err != nil {
+					return fmt.Errorf("create item workflow requirement error: %w", err)
+				}
+			}
+		}
+
+		return nil
+	})
+}
+
+// GetProjectItemWorkflows gets the workflows the project's items follow. Without a subscription, where the instance
+// requires one, there are none.
+func (s *Service) GetProjectItemWorkflows(ctx context.Context, projectID string) ([]*thunderdome.ItemWorkflow, error) {
+	return s.projectWorkflows(ctx, s.DB, projectID)
+}
+
+func (s *Service) projectWorkflows(ctx context.Context, q querier, projectID string) ([]*thunderdome.ItemWorkflow, error) {
+	c, err := projectChain(ctx, q, projectID)
+	if err != nil {
+		return nil, err
+	}
+
+	if s.SubscriptionsEnabled {
+		var subscribed bool
+		if err := q.QueryRowContext(ctx,
+			`SELECT EXISTS (SELECT 1 FROM thunderdome.project WHERE project.id = $1 AND `+project.Subscribed()+`)`,
+			projectID,
+		).Scan(&subscribed); err != nil {
+			return nil, fmt.Errorf("get project subscription error: %w", err)
+		}
+		if !subscribed {
+			return make([]*thunderdome.ItemWorkflow, 0), nil
+		}
+	}
+
+	// a project's rules are those of its owner, which may be inherited
+	return chainWorkflows(ctx, q, c)
+}
+
+// checkWorkflow confirms an item may enter the status: the type's workflow must allow moving from the status the item
+// has, none when creating it, and the item must have the fields it requires
+func (s *Service) checkWorkflow(ctx context.Context, tx *sql.Tx, projectID string, fromStatusID string,
+	toStatusID string, input thunderdome.ItemInput,
+) error {
+	if fromStatusID == toStatusID {
+		return nil
+	}
+	workflows, err := s.projectWorkflows(ctx, tx, projectID)
+	if err != nil {
+		return err
+	}
+	index := slices.IndexFunc(workflows, func(w *thunderdome.ItemWorkflow) bool { return w.TypeID == input.TypeID })
+	if index < 0 {
+		return nil
+	}
+	workflow := workflows[index]
+
+	if fromStatusID != "" && !workflow.CanMove(fromStatusID, toStatusID) {
+		return thunderdome.ErrItemTransitionNotAllowed
+	}
+	if missing := workflow.Missing(toStatusID, input); len(missing) > 0 {
+		return &thunderdome.ItemFieldsRequiredError{Fields: missing}
+	}
+
+	return nil
+}

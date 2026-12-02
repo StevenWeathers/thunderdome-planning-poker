@@ -11,6 +11,7 @@
   import HollowButton from '../global/HollowButton.svelte';
   import ItemBadge from './ItemBadge.svelte';
   import ItemLookupForm from './ItemLookupForm.svelte';
+  import ItemWorkflowSettings from './ItemWorkflowSettings.svelte';
 
   import LL from '../../i18n/i18n-svelte';
   import { validateUserIsAdmin } from '../../validationUtils';
@@ -195,6 +196,8 @@
       </Table>
     </TableContainer>
   {/each}
+
+  <ItemWorkflowSettings {xfetch} {notifications} {apiPrefix} {lookups} {canManage} />
 
   {#if form && formSection}
     <ItemLookupForm

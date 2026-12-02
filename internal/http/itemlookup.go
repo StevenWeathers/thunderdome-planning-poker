@@ -68,6 +68,8 @@ var workItemErrors = []struct {
 	{thunderdome.ErrItemLookupInUse, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrItemLookupRequired, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrItemLookupInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrItemWorkflowInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrItemTransitionNotAllowed, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrItemExportInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemViewNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrItemViewInvalid, http.StatusBadRequest, EINVALID},
@@ -110,6 +112,12 @@ var workItemErrors = []struct {
 
 // workItemFailure writes the response matching a work item data service error, logging unexpected ones
 func (s *Service) workItemFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
+	// the message names the fields, for the person to fill in
+	var required *thunderdome.ItemFieldsRequiredError
+	if errors.As(err, &required) {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, required.Error()))
+		return
+	}
 	for _, known := range workItemErrors {
 		if errors.Is(err, known.err) {
 			s.Failure(w, r, known.status, Errorf(known.code, known.err.Error()))

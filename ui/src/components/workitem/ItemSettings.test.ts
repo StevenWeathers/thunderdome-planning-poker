@@ -49,8 +49,8 @@ describe('ItemSettings', () => {
   it('translates global entries and explains where each comes from', async () => {
     const { xfetch } = setup(false);
 
-    await expect.element(page.getByText('Sub-task', { exact: true })).toBeVisible();
-    await expect.element(page.getByText('QA', { exact: true })).toBeVisible();
+    await expect.element(page.getByTestId('item-lookup-name').getByText('Sub-task', { exact: true })).toBeVisible();
+    await expect.element(page.getByTestId('item-lookup-name').getByText('QA', { exact: true })).toBeVisible();
     await expect.element(page.getByText('Hidden by a parent')).toBeVisible();
     await expect.element(page.getByRole('cell', { name: 'In progress' })).toBeVisible();
     expect(xfetch).toHaveBeenCalledWith('/api/teams/1/item-lookups');
@@ -72,7 +72,7 @@ describe('ItemSettings', () => {
 
   it('creates a status after the existing ones', async () => {
     const { xfetch } = setup(true);
-    await expect.element(page.getByText('QA', { exact: true })).toBeVisible();
+    await expect.element(page.getByTestId('item-lookup-name').getByText('QA', { exact: true })).toBeVisible();
 
     await userEvent.click(page.getByTestId('item-statuses-create'));
     await userEvent.fill(page.getByLabelText('Name'), 'Deployed');

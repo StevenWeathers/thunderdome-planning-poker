@@ -1929,6 +1929,22 @@ const de: Translation = {
   checkinWorkItemRemove: '{key:string} entfernen',
   checkinWorkItemLimit: 'Bis zu {max:number} Arbeitseinträge.',
   checkinWorkItemNoResults: 'Keine Arbeitseinträge gefunden.',
+  workItemWorkflow: 'Workflow',
+  workItemWorkflowIntro:
+    'Lege fest, in welche Status ein Arbeitselement von jedem Status aus wechseln darf und was ausgefüllt sein muss, bevor es einen Status erreicht. Ein Status ohne Auswahl erlaubt den Wechsel in jeden Status.',
+  workItemWorkflowMovesTo: 'Darf wechseln zu',
+  workItemWorkflowRequires: 'Erforderlich beim Eintritt',
+  workItemWorkflowInherited:
+    'Diese Regeln stammen von einer übergeordneten Ebene. Beim Speichern gelten Regeln für diese Ebene.',
+  workItemWorkflowSave: 'Workflow speichern',
+  workItemWorkflowClear: 'Regeln entfernen',
+  workItemWorkflowSaved: 'Workflow gespeichert.',
+  workItemWorkflowSaveError: 'Der Workflow konnte nicht gespeichert werden.',
+  workItemWorkflowLoadError: 'Der Workflow konnte nicht geladen werden.',
+  workItemWorkflowNone: 'Keine Regeln für diesen Typ. Arbeitselemente können in jeden Status wechseln.',
+  workItemWorkflowNeeds: 'Benötigt',
+  workItemTransitionNotAllowed: 'Der Workflow erlaubt diesen Wechsel in den Status nicht.',
+  workItemFieldsRequired: 'Fülle {fields:string} aus, bevor du in diesen Status wechselst.',
 };
 
 export default de;

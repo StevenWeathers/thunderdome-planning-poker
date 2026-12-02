@@ -22,7 +22,7 @@
   import { childrenToMove } from './childrenToMove';
   import { itemPageSize, loadItems } from './loadItems';
   import { emptyLookups, loadProjectItemContext, type ProjectItemContext } from './projectItems';
-  import { apiErrorCode } from './itemLookups';
+  import { apiErrorCode, workflowErrorMessage } from './itemLookups';
   import { itemPath, liveProjectId, onRemoteItemsChanged } from './itemModal';
   import { get } from 'svelte/store';
   import { user } from '../../stores';
@@ -273,8 +273,9 @@
           return true;
         })
         .catch(async error => {
-          const message = saveErrors[await apiErrorCode(error)];
-          notifications.danger(message ? message() : $LL.workItemSaveError());
+          const code = await apiErrorCode(error);
+          const message = saveErrors[code];
+          notifications.danger(message ? message() : workflowErrorMessage(code, $LL) || $LL.workItemSaveError());
           return false;
         }),
     );
@@ -590,6 +591,7 @@
         <ItemFields
           {item}
           {lookups}
+          workflows={context.workflows}
           users={context.users}
           releases={context.releases}
           sprints={context.sprints}
