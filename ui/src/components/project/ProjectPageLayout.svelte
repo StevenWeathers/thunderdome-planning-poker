@@ -12,6 +12,7 @@
     ListTodo,
     SquareKanban,
     Rocket,
+    ChartGantt,
     ListOrdered,
     ChartLine,
     Vote,
@@ -71,6 +72,13 @@
             label: $LL.releases(),
             path: `${appRoutes.projects}/${projectId}/releases`,
             icon: Rocket,
+            enabled: true,
+          },
+          {
+            name: 'timeline',
+            label: $LL.timeline(),
+            path: `${appRoutes.projects}/${projectId}/timeline`,
+            icon: ChartGantt,
             enabled: true,
           },
           {
