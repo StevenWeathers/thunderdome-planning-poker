@@ -61,6 +61,58 @@ describe('StoryForm story points', () => {
   });
 });
 
+describe('StoryForm description editor', () => {
+  const notifications = { success: vi.fn(), danger: vi.fn(), warning: vi.fn(), info: vi.fn() } as any;
+  const story = {
+    id: 'story-1',
+    name: 'Story',
+    content: '',
+    color: 'gray',
+    points: '',
+    closed: false,
+    link: '',
+    annotations: [],
+    sort_order: 'a',
+    comments: [],
+  };
+
+  const lastContent = (sendSocketEvent: ReturnType<typeof vi.fn>) => {
+    const calls = sendSocketEvent.mock.calls.filter(([event]) => event === 'update_story_content');
+    const container = document.createElement('div');
+    container.innerHTML = JSON.parse(calls.at(-1)?.[1] ?? '{"content":""}').content;
+
+    return container;
+  };
+
+  it('sends what is written in the description', async () => {
+    const sendSocketEvent = vi.fn();
+    render(StoryForm, { notifications, sendSocketEvent, story });
+
+    await userEvent.click(page.getByRole('textbox', { name: 'Enter story content' }));
+    await userEvent.keyboard('As a user');
+
+    await vi.waitFor(() => expect(lastContent(sendSocketEvent).querySelector('p')?.textContent).toBe('As a user'));
+  });
+
+  it('keeps the formatting of a description written in the old editor', async () => {
+    const sendSocketEvent = vi.fn();
+    const content = '<p class="ql-align-right">Notes</p><ol><li>a</li><li class="ql-indent-1">b</li></ol>';
+    render(StoryForm, { notifications, sendSocketEvent, story: { ...story, content } });
+    const textbox = page.getByRole('textbox', { name: 'Enter story content' });
+    await expect.element(textbox.getByText('Notes')).toBeVisible();
+    // loading is not a change
+    expect(sendSocketEvent).not.toHaveBeenCalledWith('update_story_content', expect.anything());
+
+    await userEvent.click(textbox.getByText('Notes'));
+    await userEvent.keyboard('{End}!');
+
+    await vi.waitFor(() => expect(lastContent(sendSocketEvent).querySelector('p')?.textContent).toBe('Notes!'));
+    const saved = lastContent(sendSocketEvent);
+    expect(saved.querySelector<HTMLElement>('p')?.style.textAlign).toBe('right');
+    expect(saved.querySelector('ol ol li')?.textContent).toBe('b');
+  });
+});
+
 describe('StoryForm layout', () => {
   const notifications = { success: vi.fn(), danger: vi.fn(), warning: vi.fn(), info: vi.fn() } as any;
   const story = {
