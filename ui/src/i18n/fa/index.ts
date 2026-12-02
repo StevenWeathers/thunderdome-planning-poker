@@ -1709,6 +1709,10 @@ const fa: Translation = {
   projectImportErrorCreate:
     'ساخت نوع، وضعیت و اولویت نیاز دارد که مدیر تیم یا سازمان مالک پروژه باشید و آن اشتراک داشته باشد.',
   projectImportSubscribe: 'مسائل یک پروژه Jira را به‌عنوان آیتم‌های کاری در این پروژه درون‌ریزی کنید.',
+  projectImportAlso: 'مسائل یک پروژه Jira را در آن درون‌ریزی کنید',
+  projectImportKeyHint:
+    'کلید را بعداً نمی‌توان تغییر داد. با انتخاب یک پروژه Jira کلید آن در صورت مناسب بودن وارد می‌شود، تا ABC-12 اینجا هم ABC-12 بماند.',
+  projectImportCreateAndImport: 'ساخت و خواندن مسائل',
 };
 
 export default fa;

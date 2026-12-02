@@ -1731,6 +1731,10 @@ const de: Translation = {
   projectImportErrorCreate:
     'Zum Anlegen von Typen, Status und Prioritäten musst du das Team oder die Organisation verwalten, der das Projekt gehört, und sie muss ein Abonnement haben.',
   projectImportSubscribe: 'Importiere die Vorgänge eines Jira-Projekts als Arbeitselemente in dieses Projekt.',
+  projectImportAlso: 'Die Vorgänge eines Jira-Projekts hineinimportieren',
+  projectImportKeyHint:
+    'Der Schlüssel lässt sich später nicht mehr ändern. Wenn du ein Jira-Projekt wählst, wird sein Schlüssel eingetragen, sofern er passt, damit ABC-12 hier ABC-12 bleibt.',
+  projectImportCreateAndImport: 'Erstellen und Vorgänge lesen',
 };
 
 export default de;

@@ -14,7 +14,7 @@
   import { user } from '../../stores';
   import CreateProject from './CreateProject.svelte';
   import TableFooter from '../table/TableFooter.svelte';
-  import { appRoutes } from '../../config';
+  import { AppConfig, appRoutes } from '../../config';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -34,6 +34,9 @@
     projectsPageLimit?: number;
     changePage?: (e: CustomEvent) => void;
     getProjects?: () => void;
+    /** whether the owner of the projects is subscribed, which importing issues needs */
+    subscribed?: boolean;
+    router?: any;
   }
 
   interface Project {
@@ -66,6 +69,8 @@
     projectsPageLimit = 10,
     changePage = (e: CustomEvent) => {},
     getProjects = () => {},
+    subscribed = false,
+    router,
   }: Props = $props();
 
   let showAddProject = $state(false);
@@ -74,7 +79,7 @@
   let showRemoveProject = $state(false);
   let removeProjectId: string | null = null;
 
-  function handleCreateProject() {
+  function handleCreateProject(_created?: unknown) {
     getProjects();
     toggleCreateProject();
   }
@@ -121,6 +126,16 @@
 
   // Only allow create button if user has permissions AND a scope is set
   let canCreateProject = $derived((isAdmin || isEntityAdmin) && hasScopeSet);
+
+  // a new project can be filled from Jira by those who make it, once its owner is subscribed, which global admins
+  // needn't wait for. Not from the admin page, where a project is made for someone else.
+  const jiraImport = $derived(
+    isAdminPage || !AppConfig.FeatureProject || !canCreateProject
+      ? undefined
+      : !AppConfig.SubscriptionsEnabled || subscribed || isAdmin
+        ? ('available' as const)
+        : ('subscribe' as const),
+  );
 
   // a team page also lists the organization and department projects the team takes part in
   const canManage = (project: Project) => (isAdmin || isEntityAdmin) && (!teamId || project.teamId === teamId);
@@ -270,6 +285,8 @@
     <CreateProject
       toggleCreate={toggleCreateProject}
       handleCreate={handleCreateProject}
+      {jiraImport}
+      {router}
       {organizationId}
       {departmentId}
       {teamId}

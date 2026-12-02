@@ -25,6 +25,26 @@ export class ProjectImportPage {
     await this.page.goto(`/projects/${projectId}/import`);
   }
 
+  /** from the projects of a team, makes a project that takes its key and name from a Jira project */
+  async createFromJira(
+    organizationId: string,
+    teamId: string,
+    connectionId: string,
+    jiraProject = "ABC",
+  ) {
+    await this.page.goto(`/organization/${organizationId}/team/${teamId}/projects`);
+    await this.page.getByTestId("project-create").click();
+    const dialog = this.page.getByRole("dialog");
+    await dialog.getByText("Import the issues of a Jira project into it").click();
+    await dialog.getByLabel("Jira connection", { exact: true }).selectOption(connectionId);
+    await dialog
+      .getByRole("option", { name: `Apples (${jiraProject})` })
+      .waitFor({ state: "attached" });
+    await dialog.getByLabel("Jira project", { exact: true }).selectOption(jiraProject);
+
+    return dialog;
+  }
+
   /** chooses the connection and the Jira project, then has the issues read */
   async read(connectionId: string, jiraProject = "ABC") {
     await this.page.getByLabel("Jira connection").selectOption(connectionId);
