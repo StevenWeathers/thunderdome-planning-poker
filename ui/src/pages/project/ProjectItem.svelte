@@ -3,7 +3,7 @@
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import DiscardConfirmation from '../../components/workitem/DiscardConfirmation.svelte';
   import ItemDetail from '../../components/workitem/ItemDetail.svelte';
-  import { onItemsChanged, parseItemPath } from '../../components/workitem/itemModal';
+  import { itemPath, onItemsChanged, parseItemPath } from '../../components/workitem/itemModal';
   import { guardLeaving } from '../../leaveGuard';
   import { user } from '../../stores';
   import { validateUserIsRegistered } from '../../validationUtils';
@@ -73,6 +73,7 @@
           onLoaded={context => (meta = context.meta)}
           onItem={loaded => (item = loaded)}
           onDirty={value => (dirty = value)}
+          onCloned={clone => router.route(itemPath({ projectId, itemId: clone.id }))}
           onDeleted={() => {
             // there is nothing left to save it to
             dirty = false;

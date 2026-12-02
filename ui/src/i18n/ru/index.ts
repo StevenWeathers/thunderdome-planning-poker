@@ -1810,6 +1810,10 @@ const ru: Translation = {
   workItemHistoryFlagged: 'Пометил(а)',
   workItemHistoryFlagChanged: 'Изменил(а) пометку',
   workItemHistoryFlagCleared: 'Снял(а) пометку',
+  workItemClone: 'Клонировать',
+  workItemCloneTitle: 'Копия {title:string}',
+  workItemCloned: 'Клонировано как {key:string}.',
+  workItemCloneError: 'Не удалось клонировать элемент.',
 };
 
 export default ru;

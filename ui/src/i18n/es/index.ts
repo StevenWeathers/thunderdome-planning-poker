@@ -1816,6 +1816,10 @@ const es: Translation = {
   workItemHistoryFlagged: 'Marcó',
   workItemHistoryFlagChanged: 'Cambió la marca',
   workItemHistoryFlagCleared: 'Quitó la marca',
+  workItemClone: 'Clonar',
+  workItemCloneTitle: 'Clon de {title:string}',
+  workItemCloned: 'Clonado como {key:string}.',
+  workItemCloneError: 'No se pudo clonar el elemento.',
 };
 
 export default es;

@@ -1827,6 +1827,10 @@ const fr: Translation = {
   workItemHistoryFlagged: 'Signalé',
   workItemHistoryFlagChanged: 'Signalement modifié',
   workItemHistoryFlagCleared: 'Signalement retiré',
+  workItemClone: 'Cloner',
+  workItemCloneTitle: 'Clone de {title:string}',
+  workItemCloned: 'Cloné sous {key:string}.',
+  workItemCloneError: "Impossible de cloner l'élément.",
 };
 
 export default fr;

@@ -43,6 +43,8 @@
     /** after anything about the item is saved */
     onChanged?: () => void;
     onDeleted: () => void;
+    /** after the item is cloned, with the clone */
+    onCloned?: (clone: WorkItem) => void;
     /** whether there is typing that leaving would lose */
     onDirty?: (dirty: boolean) => void;
     xfetch: ApiClient;
@@ -57,6 +59,7 @@
     onItem = () => {},
     onChanged = () => {},
     onDeleted,
+    onCloned = () => {},
     onDirty = () => {},
     xfetch,
     notifications,
@@ -72,6 +75,7 @@
   let showAddChild = $state(false);
   let showArchive = $state(false);
   let changingArchive = $state(false);
+  let cloning = $state(false);
   type Offer = { field: 'releaseId' | 'sprintId'; itemIds: string[]; groupId: string; name: string };
   // the items under this one that could follow it into its new release or sprint, asked about one at a time
   let offers = $state<Offer[]>([]);
@@ -241,6 +245,29 @@
       .finally(() => (changingArchive = false));
   }
 
+  function cloneItem() {
+    if (cloning || !item) {
+      return;
+    }
+    cloning = true;
+    // named here so that it is in the language of the person cloning, within what the server keeps
+    const title = Array.from($LL.workItemCloneTitle({ title: item.title }))
+      .slice(0, 255)
+      .join('');
+
+    xfetch(`${projectPrefix}/items/${item.id}/clone`, { method: 'POST', body: { title } })
+      .then(res => res.json())
+      .then(result => {
+        notifications.success($LL.workItemCloned({ key: result.data.itemKey }));
+        onChanged();
+        onCloned(result.data);
+      })
+      .catch(() => {
+        notifications.danger($LL.workItemCloneError());
+      })
+      .finally(() => (cloning = false));
+  }
+
   function handleDelete() {
     showDelete = false;
     xfetch(`${projectPrefix}/items/${itemId}`, { method: 'DELETE' })
@@ -300,6 +327,11 @@
           itemId={item.id}
           version="{item.updatedAt}:{commented}"
         />
+        {#if !viewOnly}
+          <HollowButton onClick={cloneItem} disabled={cloning} testid="item-clone">
+            {$LL.workItemClone()}
+          </HollowButton>
+        {/if}
         {#if viewOnly}
           <!-- viewers can't archive or restore -->
         {:else if archived}

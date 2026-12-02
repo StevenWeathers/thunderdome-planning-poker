@@ -1817,6 +1817,10 @@ const pt: Translation = {
   workItemHistoryFlagged: 'Sinalizou',
   workItemHistoryFlagChanged: 'Alterou a sinalização',
   workItemHistoryFlagCleared: 'Removeu a sinalização',
+  workItemClone: 'Clonar',
+  workItemCloneTitle: 'Clone de {title:string}',
+  workItemCloned: 'Clonado como {key:string}.',
+  workItemCloneError: 'Não foi possível clonar o item.',
 };
 
 export default pt;

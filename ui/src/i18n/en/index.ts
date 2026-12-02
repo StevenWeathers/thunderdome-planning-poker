@@ -1803,6 +1803,10 @@ const en: BaseTranslation = {
   workItemHistoryFlagged: 'Flagged',
   workItemHistoryFlagChanged: 'Changed flag',
   workItemHistoryFlagCleared: 'Cleared flag',
+  workItemClone: 'Clone',
+  workItemCloneTitle: 'Clone of {title:string}',
+  workItemCloned: 'Cloned as {key:string}.',
+  workItemCloneError: "Couldn't clone the item.",
 };
 
 export default en;

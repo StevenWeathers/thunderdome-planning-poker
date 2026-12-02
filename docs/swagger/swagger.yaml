@@ -566,6 +566,14 @@ definitions:
     required:
     - itemIds
     type: object
+  http.itemCloneRequestBody:
+    properties:
+      title:
+        description: Title names the clone, "Clone of" and the original's title when
+          left out
+        maxLength: 255
+        type: string
+    type: object
   http.itemCommentRequestBody:
     properties:
       content:
@@ -14488,6 +14496,64 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Download Item Attachment
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/clone:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a new work item from an existing one, in the same project. It gets the title, description,
+        type, priority, story points, labels, assignees and parent of the original. The person cloning is its
+        reporter, it takes the first status offered and goes to the end of the project's order. Sub-items,
+        comments, attachments, links, web links, history, sprint, release and dates are not copied.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: a title for the clone
+        in: body
+        name: clone
+        schema:
+          $ref: '#/definitions/http.itemCloneRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Item'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clone Project Item
       tags:
       - workItem
   /projects/{projectId}/items/{itemId}/comments:

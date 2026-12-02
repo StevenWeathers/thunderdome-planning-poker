@@ -586,6 +586,10 @@ assign and reorder items. Deleting one is limited to project admins and the pers
 - Each item has a key made from the project key and a number, such as `APP-12`. Numbers are never reused.
 - Epics contain stories, bugs, tasks, spikes and custom types, which in turn contain sub-tasks. A parent is optional.
 - Drag items to reorder them. Reordering is off while the list is filtered.
+- **Clone** makes a copy of an item, named "Clone of" and its title, and opens it. The copy has the original's
+  description, type, priority, story points, labels, assignees and parent. You are its reporter, it takes the first
+  status offered and goes to the end of the order. Sub-items, comments, attachments, links, sprint, release and dates are
+  not copied. An archived item can be cloned, and its copy is active.
 - On an item, **Add child** opens the form with the parent filled in, and a title alone can be added with the box
   below the child items. Progress counts the children with a **Done** status.
 - Labels are typed on the item, up to 10. Labels already used in the project are suggested, and capitals don't make a

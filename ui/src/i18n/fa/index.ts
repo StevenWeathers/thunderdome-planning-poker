@@ -1800,6 +1800,10 @@ const fa: Translation = {
   workItemHistoryFlagged: 'پرچم‌گذاری کرد',
   workItemHistoryFlagChanged: 'پرچم را تغییر داد',
   workItemHistoryFlagCleared: 'پرچم را برداشت',
+  workItemClone: 'همسان‌سازی',
+  workItemCloneTitle: 'رونوشت {title:string}',
+  workItemCloned: 'با شناسه {key:string} همسان‌سازی شد.',
+  workItemCloneError: 'همسان‌سازی مورد ممکن نشد.',
 };
 
 export default fa;

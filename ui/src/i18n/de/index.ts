@@ -1825,6 +1825,10 @@ const de: Translation = {
   workItemHistoryFlagged: 'Markiert',
   workItemHistoryFlagChanged: 'Markierung geändert',
   workItemHistoryFlagCleared: 'Markierung entfernt',
+  workItemClone: 'Klonen',
+  workItemCloneTitle: 'Klon von {title:string}',
+  workItemCloned: 'Geklont als {key:string}.',
+  workItemCloneError: 'Der Eintrag konnte nicht geklont werden.',
 };
 
 export default de;

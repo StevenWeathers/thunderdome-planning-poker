@@ -7261,6 +7261,24 @@ type RootTranslation = {
 	 * C​l​e​a​r​e​d​ ​f​l​a​g
 	 */
 	workItemHistoryFlagCleared: string
+	/**
+	 * C​l​o​n​e
+	 */
+	workItemClone: string
+	/**
+	 * C​l​o​n​e​ ​o​f​ ​{​t​i​t​l​e​}
+	 * @param {string} title
+	 */
+	workItemCloneTitle: RequiredParams<'title'>
+	/**
+	 * C​l​o​n​e​d​ ​a​s​ ​{​k​e​y​}​.
+	 * @param {string} key
+	 */
+	workItemCloned: RequiredParams<'key'>
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​l​o​n​e​ ​t​h​e​ ​i​t​e​m​.
+	 */
+	workItemCloneError: string
 }
 
 export type TranslationFunctions = {
@@ -14294,6 +14312,22 @@ export type TranslationFunctions = {
 	 * Cleared flag
 	 */
 	workItemHistoryFlagCleared: () => LocalizedString
+	/**
+	 * Clone
+	 */
+	workItemClone: () => LocalizedString
+	/**
+	 * Clone of {title}
+	 */
+	workItemCloneTitle: (arg: { title: string }) => LocalizedString
+	/**
+	 * Cloned as {key}.
+	 */
+	workItemCloned: (arg: { key: string }) => LocalizedString
+	/**
+	 * Couldn't clone the item.
+	 */
+	workItemCloneError: () => LocalizedString
 }
 
 export type Formatters = {}

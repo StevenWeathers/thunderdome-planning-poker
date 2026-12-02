@@ -15858,6 +15858,94 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/items/{itemId}/clone": {
+            "post": {
+                "description": "makes a new work item from an existing one, in the same project. It gets the title, description,\ntype, priority, story points, labels, assignees and parent of the original. The person cloning is its\nreporter, it takes the first status offered and goes to the end of the project's order. Sub-items,\ncomments, attachments, links, web links, history, sprint, release and dates are not copied.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Clone Project Item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "a title for the clone",
+                        "name": "clone",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/http.itemCloneRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Item"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/items/{itemId}/comments": {
             "get": {
                 "description": "get a work item's comments, oldest first, each with its replies",
@@ -32231,6 +32319,16 @@ const docTemplate = `{
                 "statusId": {
                     "description": "StatusID, ReleaseID, SprintID and AssigneeIDs are left out to keep what each item has",
                     "type": "string"
+                }
+            }
+        },
+        "http.itemCloneRequestBody": {
+            "type": "object",
+            "properties": {
+                "title": {
+                    "description": "Title names the clone, \"Clone of\" and the original's title when left out",
+                    "type": "string",
+                    "maxLength": 255
                 }
             }
         },
