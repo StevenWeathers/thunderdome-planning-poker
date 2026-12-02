@@ -5510,6 +5510,38 @@ type RootTranslation = {
 	 */
 	releasesNone: string
 	/**
+	 * T​i​m​e​l​i​n​e
+	 */
+	timeline: string
+	/**
+	 * N​o​ ​e​p​i​c​s​ ​o​r​ ​r​e​l​e​a​s​e​s​ ​w​i​t​h​ ​d​a​t​e​s​ ​y​e​t​.​ ​G​i​v​e​ ​t​h​e​m​ ​s​t​a​r​t​ ​a​n​d​ ​e​n​d​ ​d​a​t​e​s​ ​t​o​ ​s​e​e​ ​t​h​e​m​ ​h​e​r​e​.
+	 */
+	timelineNone: string
+	/**
+	 * W​i​t​h​o​u​t​ ​d​a​t​e​s
+	 */
+	timelineUndated: string
+	/**
+	 * Z​o​o​m
+	 */
+	timelineZoom: string
+	/**
+	 * W​e​e​k​s
+	 */
+	timelineZoomWeeks: string
+	/**
+	 * M​o​n​t​h​s
+	 */
+	timelineZoomMonths: string
+	/**
+	 * Q​u​a​r​t​e​r​s
+	 */
+	timelineZoomQuarters: string
+	/**
+	 * E​p​i​c​s
+	 */
+	timelineEpics: string
+	/**
 	 * R​e​l​e​a​s​e​ ​n​o​t​ ​f​o​u​n​d​.
 	 */
 	releaseNotFound: string
@@ -12952,6 +12984,38 @@ export type TranslationFunctions = {
 	 * No releases yet.
 	 */
 	releasesNone: () => LocalizedString
+	/**
+	 * Timeline
+	 */
+	timeline: () => LocalizedString
+	/**
+	 * No epics or releases with dates yet. Give them start and end dates to see them here.
+	 */
+	timelineNone: () => LocalizedString
+	/**
+	 * Without dates
+	 */
+	timelineUndated: () => LocalizedString
+	/**
+	 * Zoom
+	 */
+	timelineZoom: () => LocalizedString
+	/**
+	 * Weeks
+	 */
+	timelineZoomWeeks: () => LocalizedString
+	/**
+	 * Months
+	 */
+	timelineZoomMonths: () => LocalizedString
+	/**
+	 * Quarters
+	 */
+	timelineZoomQuarters: () => LocalizedString
+	/**
+	 * Epics
+	 */
+	timelineEpics: () => LocalizedString
 	/**
 	 * Release not found.
 	 */
