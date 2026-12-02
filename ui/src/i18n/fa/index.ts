@@ -1913,6 +1913,9 @@ const fa: Translation = {
   workItemWorkflowLoadError: 'گردش کار بارگیری نشد.',
   workItemWorkflowNone: 'برای این نوع قانونی وجود ندارد. موارد کاری می‌توانند به هر وضعیتی بروند.',
   workItemWorkflowNeeds: 'نیازمند',
+  settings: 'تنظیمات',
+  settingsPoker: 'پلنینگ پوکر',
+  settingsSections: 'بخش‌های تنظیمات',
   workItemTransitionNotAllowed: 'گردش کار اجازه نمی‌دهد این مورد کاری به آن وضعیت برود.',
   workItemFieldsRequired: 'پیش از رفتن به این وضعیت {fields:string} را پر کنید.',
 };

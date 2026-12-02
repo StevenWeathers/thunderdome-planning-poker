@@ -2,7 +2,7 @@
   import SidenavPageLayout, { type PageItem } from '../SidenavPageLayout.svelte';
   import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
-  import { Users, User, Package, HeartPulse } from '@lucide/svelte';
+  import { Users, User, Package, HeartPulse, Settings } from '@lucide/svelte';
 
   const { PathPrefix } = AppConfig;
 
@@ -57,6 +57,13 @@
             path: `${routePrefix}/health-checks`,
             icon: HeartPulse,
             enabled: FeatureHealthCheck,
+          },
+          {
+            name: 'Settings',
+            label: $LL.settings(),
+            path: `${routePrefix}/settings`,
+            icon: Settings,
+            enabled: true,
           },
         ]
       : [],

@@ -33,7 +33,7 @@ test.describe("Project work items", { tag: ["@project"] }, () => {
     await expect(page.locator("h1")).toContainText("Welcome back");
 
     const items = new ProjectItemsPage(page);
-    await page.goto(`/team/${team.id}`);
+    await page.goto(`/team/${team.id}/settings?settings=work-items`);
     await items.createStatus("Ready to ship");
     await expect(items.settings.getByText("Ready to ship")).toBeVisible();
 

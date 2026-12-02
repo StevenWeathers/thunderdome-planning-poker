@@ -1942,6 +1942,9 @@ const fr: Translation = {
   workItemWorkflowLoadError: 'Impossible de charger le flux de travail.',
   workItemWorkflowNone: "Aucune règle pour ce type. Les éléments de travail peuvent passer à n'importe quel statut.",
   workItemWorkflowNeeds: 'Requiert',
+  settings: 'Paramètres',
+  settingsPoker: 'Poker Planning',
+  settingsSections: 'Sections des paramètres',
   workItemTransitionNotAllowed: 'Le flux de travail ne permet pas à cet élément de passer à ce statut.',
   workItemFieldsRequired: 'Renseignez {fields:string} avant de passer à ce statut.',
 };

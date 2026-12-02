@@ -76,6 +76,11 @@ test.describe("Teams page", { tag: ["@team"] }, () => {
             hasText: "Users",
           }),
         ).toBeVisible();
+        await expect(
+          teamsPage.page.locator('[data-testid="team-nav-item"]', {
+            hasText: "Settings",
+          }),
+        ).toBeVisible();
       });
     });
   });

@@ -1915,6 +1915,9 @@ const en: BaseTranslation = {
   workItemWorkflowLoadError: "Couldn't load the workflow.",
   workItemWorkflowNone: 'No rules for this type. Work items can move to any status.',
   workItemWorkflowNeeds: 'Needs',
+  settings: 'Settings',
+  settingsPoker: 'Poker Planning',
+  settingsSections: 'Settings sections',
   workItemTransitionNotAllowed: "The workflow doesn't let this work item move to that status.",
   workItemFieldsRequired: 'Fill in {fields:string} before moving to this status.',
 };

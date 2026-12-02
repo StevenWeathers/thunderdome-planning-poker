@@ -1943,6 +1943,9 @@ const de: Translation = {
   workItemWorkflowLoadError: 'Der Workflow konnte nicht geladen werden.',
   workItemWorkflowNone: 'Keine Regeln für diesen Typ. Arbeitselemente können in jeden Status wechseln.',
   workItemWorkflowNeeds: 'Benötigt',
+  settings: 'Einstellungen',
+  settingsPoker: 'Poker Planning',
+  settingsSections: 'Einstellungsbereiche',
   workItemTransitionNotAllowed: 'Der Workflow erlaubt diesen Wechsel in den Status nicht.',
   workItemFieldsRequired: 'Fülle {fields:string} aus, bevor du in diesen Status wechselst.',
 };

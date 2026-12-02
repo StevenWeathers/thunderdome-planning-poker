@@ -1005,8 +1005,9 @@ belongs to one of them, and every card shows its exact status.
 
 ### Item Types, Statuses and Priorities
 
-Admins can add their own types, statuses and priorities on the organization, department or team page, and hide ones
-they don't use.
+Admins can add their own types, statuses and priorities, and hide ones they don't use, in **Settings** › **Work items**
+of the organization, department or team. The settings page has a group for each feature, such as Poker Planning, Retro
+and Work items, and other members can read them.
 
 - A project offers the defaults plus those of its owner and the owner's parents. Hiding applies to everything below.
 - With subscriptions enabled, these need a team or organization subscription.
@@ -1016,7 +1017,7 @@ they don't use.
 ### Workflow Rules
 
 Admins can set which statuses a work item can move to, and what it needs filled in before it enters a status, in the
-**Workflow** section of the work item settings on the organization, department or team page. Rules are set for each
+**Workflow** section of **Settings** › **Work items** of the organization, department or team. Rules are set for each
 item type.
 
 - **Can move to** lists the statuses an item can move to from a status. A status with nothing chosen can move to any

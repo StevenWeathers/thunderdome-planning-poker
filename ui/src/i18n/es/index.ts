@@ -1929,6 +1929,9 @@ const es: Translation = {
   workItemWorkflowLoadError: 'No se pudo cargar el flujo de trabajo.',
   workItemWorkflowNone: 'No hay reglas para este tipo. Los elementos de trabajo pueden pasar a cualquier estado.',
   workItemWorkflowNeeds: 'Requiere',
+  settings: 'Configuración',
+  settingsPoker: 'Poker Planning',
+  settingsSections: 'Secciones de configuración',
   workItemTransitionNotAllowed: 'El flujo de trabajo no permite pasar este elemento a ese estado.',
   workItemFieldsRequired: 'Completa {fields:string} antes de pasar a este estado.',
 };

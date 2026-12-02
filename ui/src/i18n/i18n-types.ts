@@ -7704,6 +7704,18 @@ type RootTranslation = {
 	 */
 	workItemWorkflowNeeds: string
 	/**
+	 * S​e​t​t​i​n​g​s
+	 */
+	settings: string
+	/**
+	 * P​o​k​e​r​ ​P​l​a​n​n​i​n​g
+	 */
+	settingsPoker: string
+	/**
+	 * S​e​t​t​i​n​g​s​ ​s​e​c​t​i​o​n​s
+	 */
+	settingsSections: string
+	/**
 	 * T​h​e​ ​w​o​r​k​f​l​o​w​ ​d​o​e​s​n​'​t​ ​l​e​t​ ​t​h​i​s​ ​w​o​r​k​ ​i​t​e​m​ ​m​o​v​e​ ​t​o​ ​t​h​a​t​ ​s​t​a​t​u​s​.
 	 */
 	workItemTransitionNotAllowed: string
@@ -15173,6 +15185,18 @@ export type TranslationFunctions = {
 	 * Needs
 	 */
 	workItemWorkflowNeeds: () => LocalizedString
+	/**
+	 * Settings
+	 */
+	settings: () => LocalizedString
+	/**
+	 * Poker Planning
+	 */
+	settingsPoker: () => LocalizedString
+	/**
+	 * Settings sections
+	 */
+	settingsSections: () => LocalizedString
 	/**
 	 * The workflow doesn't let this work item move to that status.
 	 */

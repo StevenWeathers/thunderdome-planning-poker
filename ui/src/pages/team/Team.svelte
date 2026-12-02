@@ -29,17 +29,7 @@
   import TableFooter from '../../components/table/TableFooter.svelte';
   import CrudActions from '../../components/table/CrudActions.svelte';
   import Toggle from '../../components/forms/Toggle.svelte';
-  import EstimationScalesList from '../../components/estimationscale/EstimationScalesList.svelte';
   import BooleanDisplay from '../../components/global/BooleanDisplay.svelte';
-  import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
-  import RetroTemplatesList from '../../components/retrotemplate/RetroTemplatesList.svelte';
-  import PokerSettings from '../../components/poker/PokerSettings.svelte';
-  import RetroSettings from '../../components/retro/RetroSettings.svelte';
-  import ItemSettings from '../../components/workitem/ItemSettings.svelte';
-  import RetroTagsList from '../../components/retrotag/RetroTagsList.svelte';
-  import PersonaTemplatesList from '../../components/personatemplate/PersonaTemplatesList.svelte';
-  import HealthCheckTemplatesList from '../../components/healthcheck/HealthCheckTemplatesList.svelte';
-  import ColorLegendTemplatesList from '../../components/colorlegendtemplate/ColorLegendTemplatesList.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -91,8 +81,6 @@
   let retros = $state([]);
   let retroActions = $state<RetroAction[]>([]);
   let storyboards = $state([]);
-  let estimationScales = $state([]);
-  let colorLegendTemplates = $state([]);
   let showCreateBattle = $state(false);
   let showCreateRetro = $state(false);
   let showCreateStoryboard = $state(false);
@@ -126,8 +114,6 @@
       : `${apiPrefix}/organizations/${organizationId}`,
   );
   let teamPrefix = $derived(organizationId ? `${orgPrefix}/teams/${teamId}` : `${apiPrefix}/teams/${teamId}`);
-
-  const teamOnlyPrefix = $derived(`${apiPrefix}/teams/${teamId}`);
 
   let currentPageUrl = $derived(
     teamPrefix
@@ -168,79 +154,6 @@
     showDeleteTeam = !showDeleteTeam;
   };
 
-  const scalesPageLimit = 20;
-  let scaleCount = $state(0);
-  let scalesPage = $state(1);
-
-  const changeScalesPage = (evt: CustomEvent) => {
-    scalesPage = evt.detail;
-    getEstimationScales();
-  };
-
-  function getEstimationScales() {
-    const scalesOffset = (scalesPage - 1) * scalesPageLimit;
-    if (
-      FeaturePoker &&
-      (!AppConfig.SubscriptionsEnabled ||
-        (AppConfig.SubscriptionsEnabled && (team.subscribed || organization.subscribed)))
-    ) {
-      xfetch(`${teamPrefix}/estimation-scales?limit=${scalesPageLimit}&offset=${scalesOffset}`)
-        .then(res => res.json())
-        .then(function (result) {
-          estimationScales = result.data;
-          scaleCount = result.meta.count;
-        })
-        .catch(function () {
-          notifications.danger('Failed to get estimation scales');
-        });
-    }
-  }
-
-  const retroTemplatePageLimit = 20;
-  let retroTemplates = $state([]);
-  let retroTemplateCount = 0;
-  let retroTemplatesPage = $state(1);
-
-  const changeRetroTemplatesPage = (evt: CustomEvent) => {
-    retroTemplatesPage = evt.detail;
-    getRetroTemplates();
-  };
-
-  function getRetroTemplates() {
-    const offset = (retroTemplatesPage - 1) * retroTemplatePageLimit;
-    if (
-      AppConfig.FeatureRetro &&
-      (!AppConfig.SubscriptionsEnabled ||
-        (AppConfig.SubscriptionsEnabled && (team.subscribed || organization.subscribed)))
-    ) {
-      xfetch(`${teamPrefix}/retro-templates?limit=${retroTemplatePageLimit}&offset=${offset}`)
-        .then(res => res.json())
-        .then(function (result) {
-          retroTemplates = result.data;
-        })
-        .catch(function () {
-          notifications.danger('Failed to get retro templates');
-        });
-    }
-  }
-
-  function getColorLegendTemplates() {
-    if (
-      FeatureStoryboard &&
-      (!AppConfig.SubscriptionsEnabled ||
-        (AppConfig.SubscriptionsEnabled && (team.subscribed || organization.subscribed)))
-    ) {
-      xfetch(`${teamPrefix}/color-legend-templates`)
-        .then(res => res.json())
-        .then(function (result) {
-          colorLegendTemplates = result.data;
-        })
-        .catch(function () {
-          notifications.danger('Failed to get color legend templates');
-        });
-    }
-  }
-
   let showRetroActionComments = $state(false);
   let selectedRetroAction = $state<string | null>(null);
   const toggleRetroActionComments = (id: string | null) => () => {
@@ -273,9 +186,6 @@
         getRetrosActions();
         getStoryboards();
         getUsers();
-        getEstimationScales();
-        getRetroTemplates();
-        getColorLegendTemplates();
       })
       .catch(function () {
         notifications.danger($LL.teamGetError());
@@ -742,145 +652,6 @@
         />
       </Modal>
     {/if}
-  {/if}
-
-  {#if FeatureStoryboard}
-    <div class="mt-8">
-      {#if !AppConfig.SubscriptionsEnabled || (AppConfig.SubscriptionsEnabled && (team.subscribed || organization.subscribed))}
-        <ColorLegendTemplatesList
-          {xfetch}
-          {notifications}
-          isEntityAdmin={isAdmin}
-          apiPrefix={teamPrefix}
-          templates={colorLegendTemplates}
-          getTemplates={getColorLegendTemplates}
-        />
-      {:else}
-        <FeatureSubscribeBanner salesPitch="Create reusable storyboard color legend templates for your team." />
-      {/if}
-    </div>
-
-    <div class="mt-8">
-      {#if !AppConfig.SubscriptionsEnabled || (AppConfig.SubscriptionsEnabled && (team.subscribed || organization.subscribed))}
-        <PersonaTemplatesList {xfetch} {notifications} isEntityAdmin={isAdmin} apiPrefix={teamPrefix} />
-      {:else}
-        <FeatureSubscribeBanner salesPitch="Create reusable story mapping persona templates for your team." />
-      {/if}
-    </div>
-  {/if}
-
-  {#if FeaturePoker}
-    <div class="mt-8">
-      {#if !AppConfig.SubscriptionsEnabled || (AppConfig.SubscriptionsEnabled && (team.subscribed || organization.subscribed))}
-        <PokerSettings
-          {xfetch}
-          {notifications}
-          isEntityAdmin={isAdmin}
-          apiPrefix={teamOnlyPrefix}
-          {organizationId}
-          {departmentId}
-          {teamId}
-        />
-      {:else}
-        <FeatureSubscribeBanner
-          salesPitch="Optimize your Team's estimation workflow with customized default Planning Poker settings."
-        />
-      {/if}
-    </div>
-
-    <div class="mt-8">
-      {#if !AppConfig.SubscriptionsEnabled || (AppConfig.SubscriptionsEnabled && (team.subscribed || organization.subscribed))}
-        <EstimationScalesList
-          {xfetch}
-          {notifications}
-          isEntityAdmin={isAdmin}
-          apiPrefix={teamPrefix}
-          {organizationId}
-          {departmentId}
-          {teamId}
-          scales={estimationScales}
-          getScales={getEstimationScales}
-          {scaleCount}
-          {scalesPage}
-          {scalesPageLimit}
-          changePage={changeScalesPage}
-        />
-      {:else}
-        <FeatureSubscribeBanner salesPitch="Create custom poker point scales to match your team's estimation style." />
-      {/if}
-    </div>
-  {/if}
-
-  {#if AppConfig.FeatureRetro}
-    <div class="mt-8">
-      {#if !AppConfig.SubscriptionsEnabled || (AppConfig.SubscriptionsEnabled && (team.subscribed || organization.subscribed))}
-        <RetroSettings
-          {xfetch}
-          {notifications}
-          isEntityAdmin={isAdmin}
-          apiPrefix={teamOnlyPrefix}
-          {organizationId}
-          {departmentId}
-          {teamId}
-        />
-      {:else}
-        <FeatureSubscribeBanner
-          salesPitch="Enhance your Team's reflection process with customized default Retrospective settings."
-        />
-      {/if}
-    </div>
-
-    <div class="mt-8">
-      {#if !AppConfig.SubscriptionsEnabled || (AppConfig.SubscriptionsEnabled && (team.subscribed || organization.subscribed))}
-        <RetroTemplatesList
-          {xfetch}
-          {notifications}
-          isEntityAdmin={isAdmin}
-          apiPrefix={teamPrefix}
-          {organizationId}
-          {departmentId}
-          {teamId}
-          templates={retroTemplates}
-          getTemplates={getRetroTemplates}
-          templateCount={retroTemplateCount}
-          templatesPage={retroTemplatesPage}
-          templatesPageLimit={retroTemplatePageLimit}
-          changePage={changeRetroTemplatesPage}
-        />
-      {:else}
-        <FeatureSubscribeBanner
-          salesPitch="Tailor your Team's reflection process with custom retrospective templates."
-        />
-      {/if}
-    </div>
-
-    <div class="mt-8">
-      {#if !AppConfig.SubscriptionsEnabled || (AppConfig.SubscriptionsEnabled && (team.subscribed || organization.subscribed))}
-        <RetroTagsList {xfetch} {notifications} isEntityAdmin={isAdmin} apiPrefix={teamPrefix} />
-      {:else}
-        <FeatureSubscribeBanner salesPitch="Create custom retrospective tags for your Team." />
-      {/if}
-    </div>
-  {/if}
-
-  {#if AppConfig.FeatureProject}
-    <div class="mt-8">
-      {#if !AppConfig.SubscriptionsEnabled || (team.subscribed || organization.subscribed)}
-        <ItemSettings {xfetch} {notifications} isEntityAdmin={isAdmin} apiPrefix={teamPrefix} />
-      {:else}
-        <FeatureSubscribeBanner salesPitch={$LL.workItemSettingsSubscribe()} />
-      {/if}
-    </div>
-  {/if}
-
-  {#if AppConfig.FeatureHealthCheck}
-    <div class="mt-8">
-      {#if !AppConfig.SubscriptionsEnabled || (AppConfig.SubscriptionsEnabled && (team.subscribed || organization.subscribed))}
-        <HealthCheckTemplatesList {xfetch} {notifications} isEntityAdmin={isAdmin} apiPrefix={teamPrefix} />
-      {:else}
-        <FeatureSubscribeBanner salesPitch={$LL.healthCheckSubscribePitch()} />
-      {/if}
-    </div>
   {/if}
 
   {#if isAdmin && !organizationId && !departmentId}

@@ -1937,6 +1937,9 @@ const it: Translation = {
   workItemWorkflowLoadError: 'Impossibile caricare il flusso di lavoro.',
   workItemWorkflowNone: 'Nessuna regola per questo tipo. Gli elementi di lavoro possono passare a qualsiasi stato.',
   workItemWorkflowNeeds: 'Richiede',
+  settings: 'Impostazioni',
+  settingsPoker: 'Poker Planning',
+  settingsSections: 'Sezioni delle impostazioni',
   workItemTransitionNotAllowed: 'Il flusso di lavoro non consente a questo elemento di passare a quello stato.',
   workItemFieldsRequired: 'Compila {fields:string} prima di passare a questo stato.',
 };
