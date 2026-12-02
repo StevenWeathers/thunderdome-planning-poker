@@ -946,6 +946,7 @@
         blockers={selectedCheckin.blockers}
         discuss={selectedCheckin.discuss}
         goalsMet={selectedCheckin.goalsMet}
+        workItems={selectedCheckin.workItems ?? []}
         {toggleCheckin}
         {handleCheckin}
         {handleCheckinEdit}

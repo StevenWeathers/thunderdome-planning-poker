@@ -251,8 +251,8 @@ type AuthDataSvc interface {
 
 type CheckinDataSvc interface {
 	CheckinList(ctx context.Context, teamID string, Date string) ([]*thunderdome.TeamCheckin, error)
-	CheckinCreate(ctx context.Context, teamID string, userId string, checkinDate string, yesterday string, today string, blockers string, discuss string, goalsMet bool) error
-	CheckinUpdate(ctx context.Context, teamID string, userId string, checkinId string, yesterday string, today string, blockers string, discuss string, goalsMet bool) error
+	CheckinCreate(ctx context.Context, teamID string, userId string, checkinDate string, yesterday string, today string, blockers string, discuss string, goalsMet bool, workItems *thunderdome.CheckinWorkItemRefs) error
+	CheckinUpdate(ctx context.Context, teamID string, userId string, checkinId string, yesterday string, today string, blockers string, discuss string, goalsMet bool, workItems *thunderdome.CheckinWorkItemRefs) error
 	CheckinDelete(ctx context.Context, teamID string, userId string, checkinId string) error
 	CheckinComment(ctx context.Context, teamID string, checkinId string, userId string, comment string) error
 	CheckinCommentEdit(ctx context.Context, teamID string, userId string, commentId string, comment string) error
@@ -813,6 +813,18 @@ type WorkItemDataSvc interface {
 	CreateItemAttachment(ctx context.Context, projectID string, itemID string, userID string, file thunderdome.ItemAttachmentFile, maxTotalBytes int64) (*thunderdome.ItemAttachment, error)
 	GetItemAttachment(ctx context.Context, projectID string, itemID string, attachmentID string) (*thunderdome.ItemAttachment, []byte, error)
 	DeleteItemAttachment(ctx context.Context, projectID string, itemID string, attachmentID string, userID string, isAdmin bool) error
+
+	CloneItem(ctx context.Context, projectID string, itemID string, userID string, title string) (*thunderdome.Item, error)
+	GetLinkedItems(ctx context.Context, viewer thunderdome.ItemViewer, itemIDs []string) (map[string]*thunderdome.LinkedItem, error)
+	CreateSessionWorkItem(ctx context.Context, projectID string, userID string, target thunderdome.IssueTarget, pathPrefix string) (*thunderdome.SessionWorkItem, error)
+	SessionWorkItems(ctx context.Context, kind string, sessionID string, viewer thunderdome.ItemViewer) ([]*thunderdome.SessionWorkItem, error)
+	UnlinkSessionWorkItem(ctx context.Context, target thunderdome.IssueTarget) error
+	SetItemFlag(ctx context.Context, projectID string, itemID string, userID string, reason string) (*thunderdome.ItemFlag, error)
+	ClearItemFlag(ctx context.Context, projectID string, itemID string, userID string) error
+
+	ListItemWebLinks(ctx context.Context, projectID string, itemID string) ([]*thunderdome.ItemWebLink, error)
+	CreateItemWebLink(ctx context.Context, projectID string, itemID string, userID string, input thunderdome.ItemWebLinkInput) (*thunderdome.ItemWebLink, error)
+	DeleteItemWebLink(ctx context.Context, projectID string, itemID string, webLinkID string, userID string) error
 
 	ListItemComments(ctx context.Context, projectID string, itemID string) ([]*thunderdome.ItemComment, error)
 	CreateItemComment(ctx context.Context, projectID string, itemID string, userID string, parentID string, content string) (*thunderdome.ItemComment, error)

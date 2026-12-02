@@ -3,7 +3,7 @@
   import Modal from '../global/Modal.svelte';
   import DiscardConfirmation from './DiscardConfirmation.svelte';
   import ItemDetail from './ItemDetail.svelte';
-  import { itemsChanged, modalItem } from './itemModal';
+  import { itemsChanged, modalItem, openItem } from './itemModal';
   import { guardLeaving } from '../../leaveGuard';
   import LL from '../../i18n/i18n-svelte';
   import type { ApiClient } from '../../types/apiclient';
@@ -60,6 +60,7 @@
       inModal={true}
       onDirty={value => (dirty = value)}
       onChanged={itemsChanged}
+      onCloned={clone => leave(() => openItem({ projectId, itemId: clone.id }))}
       onDeleted={() => {
         // there is nothing left to save it to
         dirty = false;

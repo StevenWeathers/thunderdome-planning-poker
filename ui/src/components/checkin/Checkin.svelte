@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import Modal from '../global/Modal.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import LL from '../../i18n/i18n-svelte';
@@ -7,9 +8,11 @@
   import { AppConfig } from '../../config';
   import { user } from '../../stores';
   import FeatureSubscribeBanner from '../global/FeatureSubscribeBanner.svelte';
+  import CheckinWorkItemPicker, { type ChosenItem } from './CheckinWorkItemPicker.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
+  import type { CheckinWorkItem } from '../../types/team';
   import { CircleCheckBig, Save } from '@lucide/svelte';
 
   interface Props {
@@ -28,6 +31,8 @@
     teamPrefix?: string;
     selectedDate?: string;
     timeZone?: string;
+    /** the work items the check-in being edited names */
+    workItems?: CheckinWorkItem[];
   }
 
   let {
@@ -44,7 +49,29 @@
     teamPrefix = '',
     selectedDate = '',
     timeZone = '',
+    workItems = [],
   }: Props = $props();
+
+  // the work items named under each field, of which only those the person can open are theirs to change
+  const named = (field: CheckinWorkItem['field']) => workItems.filter(entry => entry.field === field);
+  const chosenFor = (field: CheckinWorkItem['field']): ChosenItem[] =>
+    named(field)
+      .filter(entry => !entry.item.restricted)
+      .map(entry => ({ id: entry.item.id, itemKey: entry.item.itemKey, title: entry.item.title }));
+  const keptFor = (field: CheckinWorkItem['field']) =>
+    named(field)
+      .filter(entry => entry.item.restricted)
+      .map(entry => entry.item.itemKey);
+  let chosen = $state({
+    yesterday: untrack(() => chosenFor('yesterday')),
+    today: untrack(() => chosenFor('today')),
+    blockers: untrack(() => chosenFor('blockers')),
+  });
+  const kept = {
+    yesterday: untrack(() => keptFor('yesterday')),
+    today: untrack(() => keptFor('today')),
+    blockers: untrack(() => keptFor('blockers')),
+  };
 
   let userSubscribed = $state(false);
   let isSubmitting = $state(false);
@@ -67,6 +94,16 @@
       goalsMet,
       checkinDate: selectedDate,
       timeZone,
+      // what is named is only sent where Projects are on
+      ...(AppConfig.FeatureProject
+        ? {
+            workItems: {
+              yesterday: chosen.yesterday.map(entry => entry.id),
+              today: chosen.today.map(entry => entry.id),
+              blockers: chosen.blockers.map(entry => entry.id),
+            },
+          }
+        : {}),
     };
 
     try {
@@ -326,6 +363,15 @@
               id="yesterday"
               handleTextChange={(c: string) => (yesterday = c)}
             />
+            {#if AppConfig.FeatureProject}
+              <CheckinWorkItemPicker
+                field="yesterday"
+                {userId}
+                {xfetch}
+                bind:selected={chosen.yesterday}
+                keptKeys={kept.yesterday}
+              />
+            {/if}
           </div>
         </div>
 
@@ -379,6 +425,9 @@
             id="today"
             handleTextChange={(c: string) => (today = c)}
           />
+          {#if AppConfig.FeatureProject}
+            <CheckinWorkItemPicker field="today" {userId} {xfetch} bind:selected={chosen.today} keptKeys={kept.today} />
+          {/if}
         </div>
       </div>
     </div>
@@ -414,6 +463,15 @@
             id="blockers"
             handleTextChange={(c: string) => (blockers = c)}
           />
+          {#if AppConfig.FeatureProject}
+            <CheckinWorkItemPicker
+              field="blockers"
+              {userId}
+              {xfetch}
+              bind:selected={chosen.blockers}
+              keptKeys={kept.blockers}
+            />
+          {/if}
         </div>
       </div>
 

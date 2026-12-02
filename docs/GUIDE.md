@@ -24,6 +24,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Users](#users)
   - [Invite](#invite)
 - [Issues from Retros and Storyboards](#issues-from-retros-and-storyboards)
+- [Work Items from Retros and Storyboards](#work-items-from-retros-and-storyboards)
 - [Retrospectives](#retrospectives)
   - [Create a Retro](#create-a-retro)
 - [Storyboards](#storyboards)
@@ -54,6 +55,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Work Items](#work-items)
   - [Comments](#comments)
   - [Attachments](#attachments)
+  - [Web links](#web-links)
   - [Board](#board)
   - [Item Types, Statuses and Priorities](#item-types-statuses-and-priorities)
 - [Languages](#languages)
@@ -332,6 +334,24 @@ the issue's key and link, whether or not they can open it in Jira. Creating a se
 Nothing is retried automatically. If it isn't known whether Jira made the issue, a note says so: check Jira, then
 **Dismiss** the note. Projects that require other fields refuse the issue and say which.
 
+## Work Items from Retros and Storyboards
+
+Where [Projects](#projects) are on, an action item of a retro or a story of a storyboard can be made into a work item.
+Open it and choose **Create work item**, then pick one of the projects you are a member of. The project you picked last
+is offered first.
+
+- The action item becomes a task and the story a story, in the project's first status, with you as the reporter. The
+  action item's first line is its title, a story keeps its name and formatted text as the description. The description
+  ends with a link back to the retro or storyboard.
+- An action item or story has one work item. **Remove link** takes the link away and leaves the work item as it is, so
+  that another can be made.
+- The work item's key and status show beside the action item in the retro and on the story's card. They are read when
+  the page opens and when someone makes or removes a link, so a status changed in the project shows after the page is
+  reloaded. The storyboard also tells how many of its work items are done.
+- Everyone in the session sees the key. Only those who can open the project see the status and can follow the key to
+  the item, to others the key is all there is.
+- Deleting the work item removes the link. Anyone who can change the action item or story can make and remove links.
+
 ## Retrospectives
 
 Facilitates an agile sprint retrospective.
@@ -481,6 +501,18 @@ discuss?
 
 ![Checkin Report](img/checkin-report.png)
 
+Where [Projects](#projects) are on, yesterday, today and blockers each have a **Work items** box. Start typing a work
+item's key or title and choose it from the results, which come from every project you can open. The work items show
+beside that part of the check-in with their status, and link to the item.
+
+- Up to 10 work items can be named under each of yesterday, today and blockers.
+- Everyone in the team sees the key. Those who can open the project also see the title and status, to others the key is
+  all there is. Naming a work item doesn't give anyone access to it.
+- When you edit a check-in, work items you can't open are kept as they are, whoever named them.
+- Deleting a work item takes it off the check-ins naming it.
+- API clients name them with a `workItems` object of item IDs in the check-in's request, and read them back as
+  `workItems` of each check-in. Leaving `workItems` out when updating keeps the ones named.
+
 Choose your timezone.
 
 ![Timezone](img/timezone.png)
@@ -585,10 +617,18 @@ assign and reorder items. Deleting one is limited to project admins and the pers
 - Each item has a key made from the project key and a number, such as `APP-12`. Numbers are never reused.
 - Epics contain stories, bugs, tasks, spikes and custom types, which in turn contain sub-tasks. A parent is optional.
 - Drag items to reorder them. Reordering is off while the list is filtered.
+- **Clone** makes a copy of an item, named "Clone of" and its title, and opens it. The copy has the original's
+  description, type, priority, story points, labels, assignees and parent. You are its reporter, it takes the first
+  status offered and goes to the end of the order. Sub-items, comments, attachments, links, sprint, release and dates are
+  not copied. An archived item can be cloned, and its copy is active.
 - On an item, **Add child** opens the form with the parent filled in, and a title alone can be added with the box
   below the child items. Progress counts the children with a **Done** status.
 - Labels are typed on the item, up to 10. Labels already used in the project are suggested, and capitals don't make a
   different label. Filter the list or board by one.
+- **Flag item** marks an item that needs attention, with a reason of up to 500 characters that shows on the item.
+  Flagged items carry a **Flagged** badge on the list and the board, and **Flagged only** in the filters lists just
+  them. Anyone who can edit the item can change the reason or **Clear flag**. Flagging, changing and clearing show in
+  the item's history, and an archived item keeps its flag as it is.
 - The reporter is whoever creates the item unless changed. Members of the project's organization, or of its team when
   it has none, can search everyone there, including people who can't open the project. Others can only pick from those
   with access to it.
@@ -867,6 +907,16 @@ screenshots, documents and logs. Choose **Attach file** or drop files onto the s
 - Files are downloaded, not shown in the page. Everyone who can open the project can download them.
 - The person who attached a file and project admins can remove it. Adding and removing show in the item's history.
 - An archived item's files can be downloaded, not changed.
+
+### Web links
+
+A work item has a **Web links** section for pages that are useful for it, such as a design, a document or a pull request.
+Choose **Add web link**, enter the address and, if you like, a title. Without a title the address's site name is shown.
+
+- Only addresses starting with `http://` or `https://` are accepted, without a user name or password in them.
+- A link opens in a new tab. An item has up to 50 web links, and never the same address twice.
+- Everyone who can edit the item can add and remove web links. Adding and removing show in the item's history.
+- An archived item's web links can be followed, not changed.
 
 ### Board
 

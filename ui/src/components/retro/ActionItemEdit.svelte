@@ -6,6 +6,7 @@
   import Checkbox from '../forms/Checkbox.svelte';
   import GrowingTextArea from '../global/GrowingTextArea.svelte';
   import IssueLinks from '../integration/IssueLinks.svelte';
+  import SessionWorkItemForm from '../integration/SessionWorkItemForm.svelte';
   import { onMount } from 'svelte';
 
   import type { RetroAction } from '../../types/retro';
@@ -104,5 +105,8 @@
       recordId={resolvedAction.id}
       draft={() => ({ title: editAction.content.split('\n')[0], description: editAction.content })}
     />
+  </div>
+  <div class="mt-4">
+    <SessionWorkItemForm records="actions" recordId={resolvedAction.id} />
   </div>
 </Modal>

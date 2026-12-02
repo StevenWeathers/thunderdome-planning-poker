@@ -246,7 +246,7 @@
         {lookups}
         {users}
         {labels}
-        fields={['typeId', 'assigneeId', 'label', 'releaseId']}
+        fields={['typeId', 'assigneeId', 'label', 'releaseId', 'flagged']}
         onChange={handleFilter}
       />
     </div>

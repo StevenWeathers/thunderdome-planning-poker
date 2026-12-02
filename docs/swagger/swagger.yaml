@@ -174,6 +174,12 @@ definitions:
         type: string
       today:
         type: string
+      workItems:
+        allOf:
+        - $ref: '#/definitions/thunderdome.CheckinWorkItemRefs'
+        description: |-
+          WorkItems are the work items named under yesterday, today and blockers, up to 10 each. They are only used where
+          Projects are on.
       yesterday:
         type: string
     type: object
@@ -187,6 +193,12 @@ definitions:
         type: boolean
       today:
         type: string
+      workItems:
+        allOf:
+        - $ref: '#/definitions/thunderdome.CheckinWorkItemRefs'
+        description: |-
+          WorkItems replace the work items named under yesterday, today and blockers, up to 10 each, and are left out to
+          keep them. Only used where Projects are on.
       yesterday:
         type: string
     type: object
@@ -566,6 +578,14 @@ definitions:
     required:
     - itemIds
     type: object
+  http.itemCloneRequestBody:
+    properties:
+      title:
+        description: Title names the clone, "Clone of" and the original's title when
+          left out
+        maxLength: 255
+        type: string
+    type: object
   http.itemCommentRequestBody:
     properties:
       content:
@@ -809,6 +829,13 @@ definitions:
     properties:
       watching:
         type: boolean
+    type: object
+  http.itemWebLinkRequestBody:
+    properties:
+      title:
+        type: string
+      url:
+        type: string
     type: object
   http.jiraInstanceRequestBody:
     properties:
@@ -1952,6 +1979,29 @@ definitions:
       user_id:
         type: string
     type: object
+  thunderdome.CheckinWorkItem:
+    properties:
+      field:
+        description: Field is yesterday, today or blockers
+        type: string
+      item:
+        $ref: '#/definitions/thunderdome.LinkedItem'
+    type: object
+  thunderdome.CheckinWorkItemRefs:
+    properties:
+      blockers:
+        items:
+          type: string
+        type: array
+      today:
+        items:
+          type: string
+        type: array
+      yesterday:
+        items:
+          type: string
+        type: array
+    type: object
   thunderdome.Color:
     properties:
       color:
@@ -2606,6 +2656,11 @@ definitions:
         type: string
       externalReferenceLink:
         type: string
+      flag:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ItemFlag'
+        description: Flag says the item needs attention and why, nil when it isn't
+          flagged
       id:
         type: string
       importedAssignee:
@@ -2745,6 +2800,24 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.ItemComment'
         type: array
+    type: object
+  thunderdome.ItemFlag:
+    properties:
+      flaggedAt:
+        type: string
+      flaggedBy:
+        description: FlaggedBy is the ID of who set it, nil when their account is
+          gone, and FlaggedByName their name
+        type: string
+      flaggedByName:
+        type: string
+      reason:
+        type: string
+    type: object
+  thunderdome.ItemFlagInput:
+    properties:
+      reason:
+        type: string
     type: object
   thunderdome.ItemHistoryEntry:
     properties:
@@ -2898,6 +2971,23 @@ definitions:
       type:
         $ref: '#/definitions/thunderdome.LookupSummary'
       updatedAt:
+        type: string
+    type: object
+  thunderdome.ItemWebLink:
+    properties:
+      createdAt:
+        type: string
+      createdBy:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ItemAssignee'
+        description: CreatedBy is nil when their account is gone
+      id:
+        type: string
+      itemId:
+        type: string
+      title:
+        type: string
+      url:
         type: string
     type: object
   thunderdome.JiraInstance:
@@ -3649,6 +3739,18 @@ definitions:
       userId:
         type: string
     type: object
+  thunderdome.SessionWorkItem:
+    properties:
+      item:
+        $ref: '#/definitions/thunderdome.LinkedItem'
+      recordId:
+        type: string
+    type: object
+  thunderdome.SessionWorkItemInput:
+    properties:
+      projectId:
+        type: string
+    type: object
   thunderdome.Sprint:
     properties:
       completedAt:
@@ -4042,6 +4144,13 @@ definitions:
         type: string
       user:
         $ref: '#/definitions/thunderdome.TeamUser'
+      workItems:
+        description: |-
+          WorkItems are the work items named under yesterday, today and blockers, oldest first. They are only given where
+          Projects are on.
+        items:
+          $ref: '#/definitions/thunderdome.CheckinWorkItem'
+        type: array
       yesterday:
         type: string
     type: object
@@ -13950,6 +14059,10 @@ paths:
         in: query
         name: open
         type: boolean
+      - description: only flagged items
+        in: query
+        name: flagged
+        type: boolean
       - description: updated for the most recently changed first
         in: query
         name: sort
@@ -14439,6 +14552,64 @@ paths:
       summary: Download Item Attachment
       tags:
       - workItem
+  /projects/{projectId}/items/{itemId}/clone:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a new work item from an existing one, in the same project. It gets the title, description,
+        type, priority, story points, labels, assignees and parent of the original. The person cloning is its
+        reporter, it takes the first status offered and goes to the end of the project's order. Sub-items,
+        comments, attachments, links, web links, history, sprint, release and dates are not copied.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: a title for the clone
+        in: body
+        name: clone
+        schema:
+          $ref: '#/definitions/http.itemCloneRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Item'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clone Project Item
+      tags:
+      - workItem
   /projects/{projectId}/items/{itemId}/comments:
     get:
       description: get a work item's comments, oldest first, each with its replies
@@ -14627,6 +14798,101 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Item Comment
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/flag:
+    delete:
+      description: takes the flag off a work item. An item that isn't flagged is left
+        as it is.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clear Item Flag
+      tags:
+      - workItem
+    put:
+      consumes:
+      - application/json
+      description: |-
+        flags a work item as needing attention, with the reason, which is up to 500 characters. Flagging an
+        item that is flagged changes the reason. An archived item can't be flagged.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the reason
+        in: body
+        name: flag
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.ItemFlagInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemFlag'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Flag Item
       tags:
       - workItem
   /projects/{projectId}/items/{itemId}/history:
@@ -15095,6 +15361,146 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Watch Project Item
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/web-links:
+    get:
+      description: get the web links of a work item, oldest first
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ItemWebLink'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Item Web Links
+      tags:
+      - workItem
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a link to a page on the web to a work item. Only http and https addresses are kept. Without a
+        title the address's host is used. An item has at most 50 web links, and never the same address twice.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the address and title
+        in: body
+        name: webLink
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemWebLinkRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemWebLink'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Item Web Link
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/web-links/{webLinkId}:
+    delete:
+      description: removes a web link from a work item
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the web link ID
+        in: path
+        name: webLinkId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Item Web Link
       tags:
       - workItem
   /projects/{projectId}/linkable-poker:
@@ -17232,6 +17638,91 @@ paths:
       summary: Create Issue
       tags:
       - integration
+  /retros/{retroId}/actions/{actionId}/work-item:
+    delete:
+      description: |-
+        takes the link between a retro action item or a storyboard story and its work item away. The work item
+        stays as it is.
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      - description: the action item ID
+        in: path
+        name: actionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Unlink Session Work Item
+      tags:
+      - workItem
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a work item in a project the user is a member of from a retro action item or a storyboard story.
+        The record gives it its title and description, which also names the session with a link back to it.
+        A record has one work item.
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      - description: the action item ID
+        in: path
+        name: actionId
+        required: true
+        type: string
+      - description: the project the item goes in
+        in: body
+        name: workItem
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.SessionWorkItemInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SessionWorkItem'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Create Session Work Item
+      tags:
+      - workItem
   /retros/{retroId}/issue-links:
     get:
       description: the issues made in other tools from a retro's action items or a
@@ -17292,6 +17783,46 @@ paths:
       summary: Dismiss Issue Link
       tags:
       - integration
+  /retros/{retroId}/work-items:
+    get:
+      description: |-
+        the work items made from a retro's action items or a storyboard's stories, with their status. Of one in
+        a project the user can't open only the key is given, marked restricted.
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SessionWorkItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Session Work Items
+      tags:
+      - workItem
   /storyboards:
     get:
       description: get list of storyboards
@@ -18132,6 +18663,104 @@ paths:
       summary: Storyboard Story Points Update
       tags:
       - storyboard
+  /storyboards/{storyboardId}/stories/{storyId}/work-item:
+    delete:
+      description: |-
+        takes the link between a retro action item or a storyboard story and its work item away. The work item
+        stays as it is.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Unlink Session Work Item
+      tags:
+      - workItem
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a work item in a project the user is a member of from a retro action item or a storyboard story.
+        The record gives it its title and description, which also names the session with a link back to it.
+        A record has one work item.
+      parameters:
+      - description: the project the item goes in
+        in: body
+        name: workItem
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.SessionWorkItemInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SessionWorkItem'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Create Session Work Item
+      tags:
+      - workItem
+  /storyboards/{storyboardId}/work-items:
+    get:
+      description: |-
+        the work items made from a retro's action items or a storyboard's stories, with their status. Of one in
+        a project the user can't open only the key is given, marked restricted.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SessionWorkItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Session Work Items
+      tags:
+      - workItem
   /subscriptions:
     get:
       description: get list of subscriptions

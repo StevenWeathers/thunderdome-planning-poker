@@ -28,8 +28,8 @@ type Config struct {
 
 type CheckinDataSvc interface {
 	CheckinList(ctx context.Context, teamID string, date string) ([]*thunderdome.TeamCheckin, error)
-	CheckinCreate(ctx context.Context, teamID string, userID string, checkinDate string, yesterday string, today string, blockers string, discuss string, goalsMet bool) error
-	CheckinUpdate(ctx context.Context, teamID string, userID string, checkinID string, yesterday string, today string, blockers string, discuss string, goalsMet bool) error
+	CheckinCreate(ctx context.Context, teamID string, userID string, checkinDate string, yesterday string, today string, blockers string, discuss string, goalsMet bool, workItems *thunderdome.CheckinWorkItemRefs) error
+	CheckinUpdate(ctx context.Context, teamID string, userID string, checkinID string, yesterday string, today string, blockers string, discuss string, goalsMet bool, workItems *thunderdome.CheckinWorkItemRefs) error
 	CheckinDelete(ctx context.Context, teamID string, userID string, checkinID string) error
 	CheckinComment(ctx context.Context, teamID string, checkinID string, userID string, comment string) error
 	CheckinCommentEdit(ctx context.Context, teamID string, userID string, commentID string, comment string) error

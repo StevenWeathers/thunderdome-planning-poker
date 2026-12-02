@@ -83,13 +83,14 @@ const itemColumns = `i.id, i.project_id, i.parent_id, COALESCE(parent.item_key, 
 	i.created_at, i.updated_at, i.archived_at, array_to_json(i.labels), reporter.id, COALESCE(reporter.name, ''),
 	COALESCE(reporter.email, ''), COALESCE(reporter.avatar, ''), COALESCE(reporter.picture, ''), i.release_id,
 	COALESCE(rel.name, ''), i.sprint_id, COALESCE(sprint.name, ''), COALESCE(parent.title, ''), i.imported_reporter,
-	i.imported_assignee`
+	i.imported_assignee, i.flag_reason, i.flagged_at, i.flagged_by, COALESCE(flagger.name, '')`
 
 const itemTables = `FROM thunderdome.project_item i
 	LEFT JOIN thunderdome.project_item parent ON parent.id = i.parent_id
 	LEFT JOIN thunderdome.users reporter ON reporter.id = i.reporter_id
 	LEFT JOIN thunderdome.project_release rel ON rel.id = i.release_id
-	LEFT JOIN thunderdome.project_sprint sprint ON sprint.id = i.sprint_id`
+	LEFT JOIN thunderdome.project_sprint sprint ON sprint.id = i.sprint_id
+	LEFT JOIN thunderdome.users flagger ON flagger.id = i.flagged_by`
 
 func scanItem(row interface{ Scan(dest ...any) error }, item *thunderdome.Item, extra ...any) error {
 	item.Assignees = make([]*thunderdome.ItemAssignee, 0)
@@ -98,6 +99,10 @@ func scanItem(row interface{ Scan(dest ...any) error }, item *thunderdome.Item, 
 	var reporterID sql.NullString
 	var reporter thunderdome.ItemAssignee
 	var reporterEmail string
+	var flagReason sql.NullString
+	var flaggedAt sql.NullTime
+	var flaggedBy sql.NullString
+	var flaggedByName string
 
 	if err := row.Scan(append([]any{
 		&item.ID, &item.ProjectID, &item.ParentID, &item.ParentKey, &item.ItemKey, &item.Title,
@@ -107,6 +112,7 @@ func scanItem(row interface{ Scan(dest ...any) error }, item *thunderdome.Item, 
 		&item.CreatedAt, &item.UpdatedAt, &item.ArchivedAt, &labels, &reporterID, &reporter.Name, &reporterEmail, &reporter.Avatar,
 		&reporter.PictureURL, &item.ReleaseID, &item.ReleaseName, &item.SprintID, &item.SprintName, &item.ParentTitle,
 		&item.ImportedReporter, &item.ImportedAssignee,
+		&flagReason, &flaggedAt, &flaggedBy, &flaggedByName,
 	}, extra...)...); err != nil {
 		return err
 	}
@@ -114,6 +120,12 @@ func scanItem(row interface{ Scan(dest ...any) error }, item *thunderdome.Item, 
 		reporter.ID = reporterID.String
 		reporter.GravatarHash = db.CreateGravatarHash(reporterEmail)
 		item.Reporter = &reporter
+	}
+	if flagReason.Valid && flaggedAt.Valid {
+		item.Flag = &thunderdome.ItemFlag{Reason: flagReason.String, FlaggedAt: flaggedAt.Time, FlaggedByName: flaggedByName}
+		if flaggedBy.Valid {
+			item.Flag.FlaggedBy = &flaggedBy.String
+		}
 	}
 
 	return json.Unmarshal([]byte(labels), &item.Labels)
@@ -209,6 +221,9 @@ func (s *Service) ListItems(ctx context.Context, projectID string, filter thunde
 		conditions = append(conditions, "i.sprint_id IS NULL")
 	} else {
 		add("i.sprint_id = ?", filter.SprintID)
+	}
+	if filter.Flagged {
+		conditions = append(conditions, "i.flagged_at IS NOT NULL")
 	}
 	if filter.Open || filter.Backlog {
 		conditions = append(conditions, unfinished)

@@ -10,6 +10,7 @@ import (
 // issueNotifier tells everyone in a session that its issues changed
 type issueNotifier interface {
 	IssueLinksChanged(sessionID string)
+	SessionWorkItemsChanged(sessionID string)
 }
 
 // issueSession is a kind of session whose records issues can be made from

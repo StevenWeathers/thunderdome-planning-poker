@@ -21,6 +21,7 @@
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import { useViewOnly } from '../global/viewOnly';
   import IssueLinks from '../integration/IssueLinks.svelte';
+  import SessionWorkItemForm from '../integration/SessionWorkItemForm.svelte';
   import { htmlToText } from '../integration/htmlToText';
 
   interface Props {
@@ -324,6 +325,7 @@
             recordId={story.id}
             draft={() => ({ title: story.name ?? '', description: htmlToText(story.content ?? '') })}
           />
+          <SessionWorkItemForm records="stories" recordId={story.id} />
         </aside>
 
         <div

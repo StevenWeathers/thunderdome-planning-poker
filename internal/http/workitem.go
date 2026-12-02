@@ -407,6 +407,7 @@ func (s *Service) handleGetProjectAssignableUsers() http.HandlerFunc {
 //	@Param			search		query		string	false	"words in the key, title, external reference, description or comments"
 //	@Param			archived	query		bool	false	"the archived items instead of the active ones"
 //	@Param			open		query		bool	false	"only unfinished items"
+//	@Param			flagged		query		bool	false	"only flagged items"
 //	@Param			sort		query		string	false	"updated for the most recently changed first"
 //	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.Item}
 //	@Failure		400			{object}	standardJsonResponse{}
@@ -431,6 +432,7 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 			SprintID: query.Get("sprintId"), Backlog: query.Get("backlog") == "true",
 			Level: query.Get("level"), Open: query.Get("open") == "true",
 			RecentFirst: query.Get("sort") == "updated",
+			Flagged:     query.Get("flagged") == "true",
 		}
 		if err := validate.Var(query.Get("sort"), "omitempty,oneof=updated"); err != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))

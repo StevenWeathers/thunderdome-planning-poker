@@ -210,6 +210,8 @@ type Item struct {
 	// SprintID is the sprint the item is in, nil when in none
 	SprintID   *string `json:"sprintId"`
 	SprintName string  `json:"sprintName"`
+	// Flag says the item needs attention and why, nil when it isn't flagged
+	Flag *ItemFlag `json:"flag"`
 	// ArchivedAt is set while the item is archived: kept with its history, but out of the way and read only
 	ArchivedAt *time.Time `json:"archivedAt"`
 	CreatedAt  time.Time  `json:"createdAt"`
@@ -341,6 +343,8 @@ type ItemFilter struct {
 	Level string
 	// Open lists the unfinished items
 	Open bool
+	// Flagged lists the items that are flagged
+	Flagged bool
 	// RecentFirst orders by when the items last changed, newest first, instead of by rank
 	RecentFirst bool
 }

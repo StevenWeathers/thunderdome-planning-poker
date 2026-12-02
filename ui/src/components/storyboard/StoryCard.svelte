@@ -3,6 +3,7 @@
   import { SHADOW_ITEM_MARKER_PROPERTY_NAME } from 'svelte-dnd-action';
   import LL from '../../i18n/i18n-svelte';
   import { hasStoryboardPoints } from './storyPoints';
+  import SessionWorkItemBadge from '../integration/SessionWorkItemBadge.svelte';
   import type { StoryboardStory, StoryboardColumn, StoryboardGoal } from '../../types/storyboard';
 
   interface Props {
@@ -145,6 +146,7 @@
                 <MessageSquareMore class="inline-block" />
               </button>
             {/if}
+            <span class="ms-2 inline-block align-middle"><SessionWorkItemBadge recordId={story.id} compact /></span>
           </div>
           <div class="w-1/2 flex space-x-2 justify-end">
             {#if story.link !== ''}

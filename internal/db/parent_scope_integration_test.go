@@ -41,13 +41,13 @@ func TestWritesAreScopedToParent(t *testing.T) {
 
 	t.Run("check-ins", func(t *testing.T) {
 		svc := &team.CheckinService{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: bluemonday.UGCPolicy()}
-		require.NoError(t, svc.CheckinCreate(ctx, teamID, userID, "", "y", "mine", "", "", true))
+		require.NoError(t, svc.CheckinCreate(ctx, teamID, userID, "", "y", "mine", "", "", true, nil))
 		checkinID := insertID(t, d, `SELECT id FROM thunderdome.team_checkin WHERE team_id = $1`, teamID)
 		today := func() int {
 			return count(t, d, `SELECT count(*) FROM thunderdome.team_checkin WHERE id = $1 AND today = 'mine'`, checkinID)
 		}
 
-		assert.Error(t, svc.CheckinUpdate(ctx, otherTeamID, userID, checkinID, "y", "theirs", "", "", true))
+		assert.Error(t, svc.CheckinUpdate(ctx, otherTeamID, userID, checkinID, "y", "theirs", "", "", true, nil))
 		assert.Equal(t, 1, today())
 		assert.Error(t, svc.CheckinComment(ctx, otherTeamID, checkinID, userID, "theirs"))
 		require.NoError(t, svc.CheckinComment(ctx, teamID, checkinID, userID, "mine"))
@@ -58,7 +58,7 @@ func TestWritesAreScopedToParent(t *testing.T) {
 		assert.NoError(t, svc.CheckinCommentDelete(ctx, teamID, userID, commentID))
 		assert.Error(t, svc.CheckinDelete(ctx, otherTeamID, userID, checkinID))
 		assert.Equal(t, 1, today())
-		assert.NoError(t, svc.CheckinUpdate(ctx, teamID, userID, checkinID, "y", "updated", "", "", true))
+		assert.NoError(t, svc.CheckinUpdate(ctx, teamID, userID, checkinID, "y", "updated", "", "", true, nil))
 		assert.NoError(t, svc.CheckinDelete(ctx, teamID, userID, checkinID))
 	})
 

@@ -4,6 +4,7 @@
   import ActionsMenu from '../global/ActionsMenu.svelte';
   import UserAvatar from '../user/UserAvatar.svelte';
   import Comments from './Comments.svelte';
+  import CheckinWorkItemList from './CheckinWorkItemList.svelte';
   import { useViewOnly } from '../global/viewOnly';
   import LL from '../../i18n/i18n-svelte';
 
@@ -41,6 +42,11 @@
     onEditComment,
     onDeleteComment,
   }: Props = $props();
+
+  // blockers are shown when there is text for them, or work items named under them
+  const blocked = $derived(
+    checkin.blockers !== '' || (checkin.workItems ?? []).some(entry => entry.field === 'blockers'),
+  );
 
   const viewOnly = useViewOnly();
 
@@ -123,7 +129,7 @@
                       {$LL.goalsNotMet()}
                     </span>
                   {/if}
-                  {#if checkin.blockers !== ''}
+                  {#if blocked}
                     <span
                       class="whitespace-nowrap rounded-full bg-red-50 px-2.5 py-1 text-red-700 dark:bg-red-900/20 dark:text-red-300"
                     >
@@ -204,6 +210,7 @@
                 >
                   {@html checkin.yesterday}
                 </div>
+                <CheckinWorkItemList workItems={checkin.workItems} field="yesterday" />
               </section>
 
               <section class="space-y-2 border-t border-slate-200/70 pt-3 dark:border-slate-700/70">
@@ -219,12 +226,13 @@
                 >
                   {@html checkin.today}
                 </div>
+                <CheckinWorkItemList workItems={checkin.workItems} field="today" />
               </section>
             </div>
           {/if}
         </section>
 
-        {#if checkin.blockers !== ''}
+        {#if blocked}
           <section
             class="space-y-2 rounded-xl border border-red-100 bg-red-50/70 p-4 dark:border-red-900/40 dark:bg-red-900/10"
           >
@@ -249,6 +257,7 @@
             >
               {@html checkin.blockers}
             </div>
+            <CheckinWorkItemList workItems={checkin.workItems} field="blockers" />
           </section>
         {/if}
 

@@ -72,6 +72,8 @@ export type ItemRelation = {
 export type ItemHistoryField =
   | 'links'
   | 'attachments'
+  | 'webLinks'
+  | 'flag'
   | 'created'
   | 'imported'
   | 'archived'
@@ -183,10 +185,21 @@ export type WorkItem = {
   releaseName?: string;
   sprintId?: string | null;
   sprintName?: string;
+  /** null when the item isn't flagged */
+  flag?: ItemFlag | null;
   /** set while archived: kept with its history, left out of listings and read only */
   archivedAt?: string | null;
   createdAt: string;
   updatedAt: string;
+};
+
+/** says an item needs attention, and why */
+export type ItemFlag = {
+  reason: string;
+  flaggedAt: string;
+  /** null when their account is gone */
+  flaggedBy: string | null;
+  flaggedByName: string;
 };
 
 /** a file attached to a work item */
@@ -201,10 +214,27 @@ export type ItemAttachment = {
   createdBy: ItemAssignee | null;
 };
 
+/** a link to a page on the web that is useful for a work item */
+export type ItemWebLink = {
+  id: string;
+  itemId: string;
+  url: string;
+  title: string;
+  createdAt: string;
+  /** null when their account is gone */
+  createdBy: ItemAssignee | null;
+};
+
 /** an item's attachments with how much of the project's room is used, in bytes */
 export type ItemAttachmentList = {
   attachments: ItemAttachment[];
   usedBytes: number;
   limitBytes: number;
   maxFileBytes: number;
+};
+
+/** a work item made from a record of a retro or storyboard: an action item or a story */
+export type SessionWorkItem = {
+  recordId: string;
+  item: LinkedItem;
 };

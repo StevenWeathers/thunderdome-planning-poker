@@ -12,6 +12,8 @@
     sprintId: string;
     /** 'true' lists the archived items instead of the active ones */
     archived: string;
+    /** 'true' lists only the flagged items */
+    flagged: string;
   };
 
   export const emptyItemFilters = (): ItemFilterValues => ({
@@ -24,6 +26,7 @@
     releaseId: '',
     sprintId: '',
     archived: '',
+    flagged: '',
   });
 </script>
 
@@ -150,6 +153,17 @@
       {#each users as assignee (assignee.id)}
         <option value={assignee.id}>{assignee.name}</option>
       {/each}
+    </SelectInput>
+  {/if}
+
+  {#if offers('flagged')}
+    <SelectInput
+      value={filters.flagged}
+      aria-label={$LL.workItemFilterFlag()}
+      onchange={(event: Event) => set('flagged', (event.target as HTMLSelectElement).value)}
+    >
+      <option value="">{$LL.workItemFilterFlagAny()}</option>
+      <option value="true">{$LL.workItemFilterFlagged()}</option>
     </SelectInput>
   {/if}
 

@@ -7121,6 +7121,251 @@ type RootTranslation = {
 	 * @param {unknown} sprints
 	 */
 	projectImportPreviewGroups: RequiredParams<'releases' | 'sprints'>
+	/**
+	 * W​e​b​ ​l​i​n​k​s
+	 */
+	workItemWebLinks: string
+	/**
+	 * A​d​d​ ​w​e​b​ ​l​i​n​k
+	 */
+	workItemWebLinkAdd: string
+	/**
+	 * A​d​d​r​e​s​s
+	 */
+	workItemWebLinkUrl: string
+	/**
+	 * h​t​t​p​s​:​/​/
+	 */
+	workItemWebLinkUrlPlaceholder: string
+	/**
+	 * T​i​t​l​e​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	workItemWebLinkTitle: string
+	/**
+	 * R​e​m​o​v​e​ ​{​t​i​t​l​e​}
+	 * @param {string} title
+	 */
+	workItemWebLinkRemove: RequiredParams<'title'>
+	/**
+	 * W​e​b​ ​l​i​n​k​ ​a​d​d​e​d​.
+	 */
+	workItemWebLinkAdded: string
+	/**
+	 * W​e​b​ ​l​i​n​k​ ​r​e​m​o​v​e​d​.
+	 */
+	workItemWebLinkRemoved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​w​e​b​ ​l​i​n​k​s​.
+	 */
+	workItemWebLinkLoadError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​a​d​d​ ​t​h​e​ ​w​e​b​ ​l​i​n​k​.
+	 */
+	workItemWebLinkAddError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​r​e​m​o​v​e​ ​t​h​e​ ​w​e​b​ ​l​i​n​k​.
+	 */
+	workItemWebLinkRemoveError: string
+	/**
+	 * E​n​t​e​r​ ​a​ ​w​e​b​ ​a​d​d​r​e​s​s​ ​t​h​a​t​ ​s​t​a​r​t​s​ ​w​i​t​h​ ​h​t​t​p​:​/​/​ ​o​r​ ​h​t​t​p​s​:​/​/​.
+	 */
+	workItemWebLinkInvalid: string
+	/**
+	 * T​h​i​s​ ​i​t​e​m​ ​a​l​r​e​a​d​y​ ​h​a​s​ ​t​h​a​t​ ​w​e​b​ ​l​i​n​k​.
+	 */
+	workItemWebLinkExists: string
+	/**
+	 * A​n​ ​i​t​e​m​ ​c​a​n​ ​h​a​v​e​ ​u​p​ ​t​o​ ​{​m​a​x​}​ ​w​e​b​ ​l​i​n​k​s​.
+	 * @param {number} max
+	 */
+	workItemWebLinkLimit: RequiredParams<'max'>
+	/**
+	 * A​d​d​e​d​ ​w​e​b​ ​l​i​n​k
+	 */
+	workItemHistoryWebLinkAdded: string
+	/**
+	 * R​e​m​o​v​e​d​ ​w​e​b​ ​l​i​n​k
+	 */
+	workItemHistoryWebLinkRemoved: string
+	/**
+	 * F​l​a​g​g​e​d
+	 */
+	workItemFlagged: string
+	/**
+	 * F​l​a​g​ ​i​t​e​m
+	 */
+	workItemFlagAdd: string
+	/**
+	 * W​h​y​ ​d​o​e​s​ ​t​h​i​s​ ​i​t​e​m​ ​n​e​e​d​ ​a​t​t​e​n​t​i​o​n​?
+	 */
+	workItemFlagReason: string
+	/**
+	 * F​l​a​g​ ​i​t​e​m
+	 */
+	workItemFlagSave: string
+	/**
+	 * E​d​i​t​ ​r​e​a​s​o​n
+	 */
+	workItemFlagEdit: string
+	/**
+	 * C​l​e​a​r​ ​f​l​a​g
+	 */
+	workItemFlagClear: string
+	/**
+	 * F​l​a​g​g​e​d​ ​b​y​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	workItemFlagBy: RequiredParams<'name'>
+	/**
+	 * I​t​e​m​ ​f​l​a​g​g​e​d​.
+	 */
+	workItemFlagSaved: string
+	/**
+	 * F​l​a​g​ ​c​l​e​a​r​e​d​.
+	 */
+	workItemFlagCleared: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​f​l​a​g​ ​t​h​e​ ​i​t​e​m​.
+	 */
+	workItemFlagSaveError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​l​e​a​r​ ​t​h​e​ ​f​l​a​g​.
+	 */
+	workItemFlagClearError: string
+	/**
+	 * G​i​v​e​ ​a​ ​r​e​a​s​o​n​ ​o​f​ ​u​p​ ​t​o​ ​{​m​a​x​}​ ​c​h​a​r​a​c​t​e​r​s​.
+	 * @param {number} max
+	 */
+	workItemFlagInvalid: RequiredParams<'max'>
+	/**
+	 * F​l​a​g
+	 */
+	workItemFilterFlag: string
+	/**
+	 * F​l​a​g​g​e​d​ ​o​r​ ​n​o​t
+	 */
+	workItemFilterFlagAny: string
+	/**
+	 * F​l​a​g​g​e​d​ ​o​n​l​y
+	 */
+	workItemFilterFlagged: string
+	/**
+	 * F​l​a​g​g​e​d
+	 */
+	workItemHistoryFlagged: string
+	/**
+	 * C​h​a​n​g​e​d​ ​f​l​a​g
+	 */
+	workItemHistoryFlagChanged: string
+	/**
+	 * C​l​e​a​r​e​d​ ​f​l​a​g
+	 */
+	workItemHistoryFlagCleared: string
+	/**
+	 * C​l​o​n​e
+	 */
+	workItemClone: string
+	/**
+	 * C​l​o​n​e​ ​o​f​ ​{​t​i​t​l​e​}
+	 * @param {string} title
+	 */
+	workItemCloneTitle: RequiredParams<'title'>
+	/**
+	 * C​l​o​n​e​d​ ​a​s​ ​{​k​e​y​}​.
+	 * @param {string} key
+	 */
+	workItemCloned: RequiredParams<'key'>
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​l​o​n​e​ ​t​h​e​ ​i​t​e​m​.
+	 */
+	workItemCloneError: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m
+	 */
+	sessionWorkItemTitle: string
+	/**
+	 * C​r​e​a​t​e​ ​w​o​r​k​ ​i​t​e​m
+	 */
+	sessionWorkItemCreate: string
+	/**
+	 * A​ ​w​o​r​k​ ​i​t​e​m​ ​i​s​ ​m​a​d​e​ ​i​n​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​w​i​t​h​ ​t​h​e​ ​t​e​x​t​ ​o​f​ ​t​h​i​s​ ​r​e​c​o​r​d​ ​a​n​d​ ​a​ ​l​i​n​k​ ​b​a​c​k​ ​t​o​ ​i​t​.
+	 */
+	sessionWorkItemNotice: string
+	/**
+	 * Y​o​u​ ​a​r​e​n​'​t​ ​a​ ​m​e​m​b​e​r​ ​o​f​ ​a​ ​p​r​o​j​e​c​t​ ​y​e​t​.
+	 */
+	sessionWorkItemNoProjects: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​ ​{​k​e​y​}​ ​c​r​e​a​t​e​d​.
+	 * @param {string} key
+	 */
+	sessionWorkItemCreated: RequiredParams<'key'>
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​r​e​a​t​e​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​.
+	 */
+	sessionWorkItemCreateError: string
+	/**
+	 * A​ ​w​o​r​k​ ​i​t​e​m​ ​w​a​s​ ​a​l​r​e​a​d​y​ ​m​a​d​e​ ​f​r​o​m​ ​t​h​i​s​.
+	 */
+	sessionWorkItemExists: string
+	/**
+	 * T​h​i​s​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​h​e​r​e​.
+	 */
+	sessionWorkItemRecordGone: string
+	/**
+	 * Y​o​u​ ​c​a​n​ ​o​n​l​y​ ​c​r​e​a​t​e​ ​w​o​r​k​ ​i​t​e​m​s​ ​i​n​ ​p​r​o​j​e​c​t​s​ ​y​o​u​ ​a​r​e​ ​a​ ​m​e​m​b​e​r​ ​o​f​.
+	 */
+	sessionWorkItemNotMember: string
+	/**
+	 * R​e​m​o​v​e​ ​l​i​n​k
+	 */
+	sessionWorkItemUnlink: string
+	/**
+	 * L​i​n​k​ ​r​e​m​o​v​e​d​.​ ​T​h​e​ ​w​o​r​k​ ​i​t​e​m​ ​s​t​a​y​s​ ​i​n​ ​i​t​s​ ​p​r​o​j​e​c​t​.
+	 */
+	sessionWorkItemUnlinked: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​r​e​m​o​v​e​ ​t​h​e​ ​l​i​n​k​.
+	 */
+	sessionWorkItemUnlinkError: string
+	/**
+	 * Y​o​u​ ​c​a​n​'​t​ ​o​p​e​n​ ​t​h​i​s​ ​w​o​r​k​ ​i​t​e​m​.
+	 */
+	sessionWorkItemRestricted: string
+	/**
+	 * O​p​e​n​ ​w​o​r​k​ ​i​t​e​m​ ​{​k​e​y​}​:​ ​{​t​i​t​l​e​}
+	 * @param {string} key
+	 * @param {string} title
+	 */
+	sessionWorkItemOpen: RequiredParams<'key' | 'title'>
+	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​w​o​r​k​ ​i​t​e​m​s​ ​d​o​n​e
+	 * @param {number} done
+	 * @param {number} total
+	 */
+	sessionWorkItemProgress: RequiredParams<'done' | 'total'>
+	/**
+	 * W​o​r​k​ ​i​t​e​m​s
+	 */
+	checkinWorkItems: string
+	/**
+	 * A​d​d​ ​a​ ​w​o​r​k​ ​i​t​e​m​ ​b​y​ ​k​e​y​ ​o​r​ ​t​i​t​l​e
+	 */
+	checkinWorkItemSearch: string
+	/**
+	 * R​e​m​o​v​e​ ​{​k​e​y​}
+	 * @param {string} key
+	 */
+	checkinWorkItemRemove: RequiredParams<'key'>
+	/**
+	 * U​p​ ​t​o​ ​{​m​a​x​}​ ​w​o​r​k​ ​i​t​e​m​s​.
+	 * @param {number} max
+	 */
+	checkinWorkItemLimit: RequiredParams<'max'>
+	/**
+	 * N​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​f​o​u​n​d​.
+	 */
+	checkinWorkItemNoResults: string
 }
 
 export type TranslationFunctions = {
@@ -14018,6 +14263,238 @@ export type TranslationFunctions = {
 	 * {sprints} sprints and {releases} releases will be made. Those with a name the project has are joined.
 	 */
 	projectImportPreviewGroups: (arg: { releases: unknown, sprints: unknown }) => LocalizedString
+	/**
+	 * Web links
+	 */
+	workItemWebLinks: () => LocalizedString
+	/**
+	 * Add web link
+	 */
+	workItemWebLinkAdd: () => LocalizedString
+	/**
+	 * Address
+	 */
+	workItemWebLinkUrl: () => LocalizedString
+	/**
+	 * https://
+	 */
+	workItemWebLinkUrlPlaceholder: () => LocalizedString
+	/**
+	 * Title (optional)
+	 */
+	workItemWebLinkTitle: () => LocalizedString
+	/**
+	 * Remove {title}
+	 */
+	workItemWebLinkRemove: (arg: { title: string }) => LocalizedString
+	/**
+	 * Web link added.
+	 */
+	workItemWebLinkAdded: () => LocalizedString
+	/**
+	 * Web link removed.
+	 */
+	workItemWebLinkRemoved: () => LocalizedString
+	/**
+	 * Failed to load web links.
+	 */
+	workItemWebLinkLoadError: () => LocalizedString
+	/**
+	 * Couldn't add the web link.
+	 */
+	workItemWebLinkAddError: () => LocalizedString
+	/**
+	 * Couldn't remove the web link.
+	 */
+	workItemWebLinkRemoveError: () => LocalizedString
+	/**
+	 * Enter a web address that starts with http:// or https://.
+	 */
+	workItemWebLinkInvalid: () => LocalizedString
+	/**
+	 * This item already has that web link.
+	 */
+	workItemWebLinkExists: () => LocalizedString
+	/**
+	 * An item can have up to {max} web links.
+	 */
+	workItemWebLinkLimit: (arg: { max: number }) => LocalizedString
+	/**
+	 * Added web link
+	 */
+	workItemHistoryWebLinkAdded: () => LocalizedString
+	/**
+	 * Removed web link
+	 */
+	workItemHistoryWebLinkRemoved: () => LocalizedString
+	/**
+	 * Flagged
+	 */
+	workItemFlagged: () => LocalizedString
+	/**
+	 * Flag item
+	 */
+	workItemFlagAdd: () => LocalizedString
+	/**
+	 * Why does this item need attention?
+	 */
+	workItemFlagReason: () => LocalizedString
+	/**
+	 * Flag item
+	 */
+	workItemFlagSave: () => LocalizedString
+	/**
+	 * Edit reason
+	 */
+	workItemFlagEdit: () => LocalizedString
+	/**
+	 * Clear flag
+	 */
+	workItemFlagClear: () => LocalizedString
+	/**
+	 * Flagged by {name}
+	 */
+	workItemFlagBy: (arg: { name: string }) => LocalizedString
+	/**
+	 * Item flagged.
+	 */
+	workItemFlagSaved: () => LocalizedString
+	/**
+	 * Flag cleared.
+	 */
+	workItemFlagCleared: () => LocalizedString
+	/**
+	 * Couldn't flag the item.
+	 */
+	workItemFlagSaveError: () => LocalizedString
+	/**
+	 * Couldn't clear the flag.
+	 */
+	workItemFlagClearError: () => LocalizedString
+	/**
+	 * Give a reason of up to {max} characters.
+	 */
+	workItemFlagInvalid: (arg: { max: number }) => LocalizedString
+	/**
+	 * Flag
+	 */
+	workItemFilterFlag: () => LocalizedString
+	/**
+	 * Flagged or not
+	 */
+	workItemFilterFlagAny: () => LocalizedString
+	/**
+	 * Flagged only
+	 */
+	workItemFilterFlagged: () => LocalizedString
+	/**
+	 * Flagged
+	 */
+	workItemHistoryFlagged: () => LocalizedString
+	/**
+	 * Changed flag
+	 */
+	workItemHistoryFlagChanged: () => LocalizedString
+	/**
+	 * Cleared flag
+	 */
+	workItemHistoryFlagCleared: () => LocalizedString
+	/**
+	 * Clone
+	 */
+	workItemClone: () => LocalizedString
+	/**
+	 * Clone of {title}
+	 */
+	workItemCloneTitle: (arg: { title: string }) => LocalizedString
+	/**
+	 * Cloned as {key}.
+	 */
+	workItemCloned: (arg: { key: string }) => LocalizedString
+	/**
+	 * Couldn't clone the item.
+	 */
+	workItemCloneError: () => LocalizedString
+	/**
+	 * Work item
+	 */
+	sessionWorkItemTitle: () => LocalizedString
+	/**
+	 * Create work item
+	 */
+	sessionWorkItemCreate: () => LocalizedString
+	/**
+	 * A work item is made in the project with the text of this record and a link back to it.
+	 */
+	sessionWorkItemNotice: () => LocalizedString
+	/**
+	 * You aren't a member of a project yet.
+	 */
+	sessionWorkItemNoProjects: () => LocalizedString
+	/**
+	 * Work item {key} created.
+	 */
+	sessionWorkItemCreated: (arg: { key: string }) => LocalizedString
+	/**
+	 * Couldn't create the work item.
+	 */
+	sessionWorkItemCreateError: () => LocalizedString
+	/**
+	 * A work item was already made from this.
+	 */
+	sessionWorkItemExists: () => LocalizedString
+	/**
+	 * This is no longer here.
+	 */
+	sessionWorkItemRecordGone: () => LocalizedString
+	/**
+	 * You can only create work items in projects you are a member of.
+	 */
+	sessionWorkItemNotMember: () => LocalizedString
+	/**
+	 * Remove link
+	 */
+	sessionWorkItemUnlink: () => LocalizedString
+	/**
+	 * Link removed. The work item stays in its project.
+	 */
+	sessionWorkItemUnlinked: () => LocalizedString
+	/**
+	 * Couldn't remove the link.
+	 */
+	sessionWorkItemUnlinkError: () => LocalizedString
+	/**
+	 * You can't open this work item.
+	 */
+	sessionWorkItemRestricted: () => LocalizedString
+	/**
+	 * Open work item {key}: {title}
+	 */
+	sessionWorkItemOpen: (arg: { key: string, title: string }) => LocalizedString
+	/**
+	 * {done} of {total} work items done
+	 */
+	sessionWorkItemProgress: (arg: { done: number, total: number }) => LocalizedString
+	/**
+	 * Work items
+	 */
+	checkinWorkItems: () => LocalizedString
+	/**
+	 * Add a work item by key or title
+	 */
+	checkinWorkItemSearch: () => LocalizedString
+	/**
+	 * Remove {key}
+	 */
+	checkinWorkItemRemove: (arg: { key: string }) => LocalizedString
+	/**
+	 * Up to {max} work items.
+	 */
+	checkinWorkItemLimit: (arg: { max: number }) => LocalizedString
+	/**
+	 * No work items found.
+	 */
+	checkinWorkItemNoResults: () => LocalizedString
 }
 
 export type Formatters = {}
