@@ -27,10 +27,23 @@
   let moves = $state<string[]>([]);
   let needs = $state<string[]>([]);
   let saving = $state(false);
+  // the checkboxes are only shown while editing, a summary of the saved rules is shown otherwise
+  let editing = $state(false);
 
   const types = $derived(lookups.types.filter(entry => !entry.hidden));
   const statuses = $derived(lookups.statuses.filter(entry => !entry.hidden));
   const selected = $derived(workflows.find(workflow => workflow.typeId === typeId));
+  const summary = $derived(
+    statuses
+      .map(status => ({
+        status,
+        moves: statuses.filter(other =>
+          selected?.transitions.some(t => t.fromStatusId === status.id && t.toStatusId === other.id),
+        ),
+        needs: selected?.requirements.find(req => req.statusId === status.id)?.fields ?? [],
+      }))
+      .filter(row => row.moves.length || row.needs.length),
+  );
 
   function loadDraft() {
     moves = (selected?.transitions ?? []).map(t => `${t.fromStatusId}>${t.toStatusId}`);
@@ -80,6 +93,7 @@
     xfetch(`${apiPrefix}/item-workflow/${typeId}`, { method: 'PUT', body: payload })
       .then(() => {
         notifications.success($LL.workItemWorkflowSaved());
+        editing = false;
         getWorkflows();
       })
       .catch(() => {
@@ -95,8 +109,14 @@
   // choosing another type shows its rules
   $effect(() => {
     typeId;
+    editing = false;
     loadDraft();
   });
+
+  function cancel() {
+    editing = false;
+    loadDraft();
+  }
 
   const boxClass = 'h-4 w-4 rounded border-gray-300 accent-indigo-600 dark:border-gray-600';
 </script>
@@ -123,13 +143,37 @@
       </p>
     {/if}
 
+    {#if !editing}
+      {#if summary.length}
+        <ul class="mt-4 space-y-2" data-testid="workflow-summary">
+          {#each summary as row (row.status.id)}
+            <li class="text-gray-800 dark:text-gray-200">
+              <span class="font-semibold">{itemLookupName(row.status, 'statuses', $LL)}</span>
+              {#if row.moves.length}
+                <span aria-hidden="true">→</span>
+                {row.moves.map(other => itemLookupName(other, 'statuses', $LL)).join(', ')}
+              {/if}
+              {#if row.needs.length}
+                <span class="text-gray-600 dark:text-gray-400">
+                  · {$LL.workItemWorkflowNeeds()}
+                  {row.needs.map(field => workflowFieldName(field as ItemWorkflowField, $LL)).join(', ')}
+                </span>
+              {/if}
+            </li>
+          {/each}
+        </ul>
+      {:else}
+        <p class="mt-4 text-gray-600 dark:text-gray-400" data-testid="workflow-none">{$LL.workItemWorkflowNone()}</p>
+      {/if}
+      {#if canManage}
+        <div class="mt-4">
+          <SolidButton onClick={() => (editing = true)} testid="workflow-edit">{$LL.edit()}</SolidButton>
+        </div>
+      {/if}
+    {:else}
     <div class="mt-4 space-y-4">
       {#each statuses as status (status.id)}
-        <fieldset
-          class="rounded border border-gray-200 p-3 dark:border-gray-700"
-          data-testid="workflow-status"
-          disabled={!canManage}
-        >
+        <fieldset class="rounded border border-gray-200 p-3 dark:border-gray-700" data-testid="workflow-status">
           <legend class="px-1 font-semibold dark:text-white">{itemLookupName(status, 'statuses', $LL)}</legend>
           <div class="grid gap-4 md:grid-cols-2">
             <div role="group" aria-label="{itemLookupName(status, 'statuses', $LL)}: {$LL.workItemWorkflowMovesTo()}">
@@ -175,19 +219,19 @@
       {/each}
     </div>
 
-    {#if canManage}
-      <div class="mt-4 flex items-center gap-2">
-        <SolidButton onClick={() => save(body())} disabled={saving} testid="workflow-save">
-          {$LL.workItemWorkflowSave()}
-        </SolidButton>
-        <HollowButton
-          onClick={() => save({ transitions: [], requirements: [] })}
-          disabled={saving || !selected || selected.inherited}
-          testid="workflow-clear"
-        >
-          {$LL.workItemWorkflowClear()}
-        </HollowButton>
-      </div>
+    <div class="mt-4 flex items-center gap-2">
+      <SolidButton onClick={() => save(body())} disabled={saving} testid="workflow-save">
+        {$LL.workItemWorkflowSave()}
+      </SolidButton>
+      <HollowButton
+        onClick={() => save({ transitions: [], requirements: [] })}
+        disabled={saving || !selected || selected.inherited}
+        testid="workflow-clear"
+      >
+        {$LL.workItemWorkflowClear()}
+      </HollowButton>
+      <HollowButton onClick={cancel} disabled={saving} testid="workflow-cancel">{$LL.cancel()}</HollowButton>
+    </div>
     {/if}
   {/if}
 </section>

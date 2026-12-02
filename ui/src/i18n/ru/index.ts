@@ -1922,6 +1922,8 @@ const ru: Translation = {
   workItemWorkflowSaved: 'Рабочий процесс сохранён.',
   workItemWorkflowSaveError: 'Не удалось сохранить рабочий процесс.',
   workItemWorkflowLoadError: 'Не удалось загрузить рабочий процесс.',
+  workItemWorkflowNone: 'Для этого типа нет правил. Рабочие элементы могут переходить в любой статус.',
+  workItemWorkflowNeeds: 'Требуется',
   workItemTransitionNotAllowed: 'Рабочий процесс не позволяет перевести элемент в этот статус.',
   workItemFieldsRequired: 'Заполните {fields:string} перед переходом в этот статус.',
 };

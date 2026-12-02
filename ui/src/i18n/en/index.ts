@@ -1913,6 +1913,8 @@ const en: BaseTranslation = {
   workItemWorkflowSaved: 'Workflow saved.',
   workItemWorkflowSaveError: "Couldn't save the workflow.",
   workItemWorkflowLoadError: "Couldn't load the workflow.",
+  workItemWorkflowNone: 'No rules for this type. Work items can move to any status.',
+  workItemWorkflowNeeds: 'Needs',
   workItemTransitionNotAllowed: "The workflow doesn't let this work item move to that status.",
   workItemFieldsRequired: 'Fill in {fields:string} before moving to this status.',
 };

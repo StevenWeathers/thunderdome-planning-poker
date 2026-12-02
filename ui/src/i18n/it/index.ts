@@ -1935,6 +1935,8 @@ const it: Translation = {
   workItemWorkflowSaved: 'Flusso di lavoro salvato.',
   workItemWorkflowSaveError: 'Impossibile salvare il flusso di lavoro.',
   workItemWorkflowLoadError: 'Impossibile caricare il flusso di lavoro.',
+  workItemWorkflowNone: 'Nessuna regola per questo tipo. Gli elementi di lavoro possono passare a qualsiasi stato.',
+  workItemWorkflowNeeds: 'Richiede',
   workItemTransitionNotAllowed: 'Il flusso di lavoro non consente a questo elemento di passare a quello stato.',
   workItemFieldsRequired: 'Compila {fields:string} prima di passare a questo stato.',
 };

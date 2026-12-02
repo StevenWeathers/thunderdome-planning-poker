@@ -1930,6 +1930,8 @@ const pt: Translation = {
   workItemWorkflowSaved: 'Fluxo de trabalho salvo.',
   workItemWorkflowSaveError: 'Não foi possível salvar o fluxo de trabalho.',
   workItemWorkflowLoadError: 'Não foi possível carregar o fluxo de trabalho.',
+  workItemWorkflowNone: 'Sem regras para este tipo. Os itens de trabalho podem ir para qualquer estado.',
+  workItemWorkflowNeeds: 'Requer',
   workItemTransitionNotAllowed: 'O fluxo de trabalho não permite que este item vá para esse status.',
   workItemFieldsRequired: 'Preencha {fields:string} antes de ir para este status.',
 };

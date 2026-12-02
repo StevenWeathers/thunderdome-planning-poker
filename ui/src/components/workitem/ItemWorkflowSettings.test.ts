@@ -47,7 +47,7 @@ function setup(workflows: ItemWorkflow[], canManage = true) {
 }
 
 describe('ItemWorkflowSettings', () => {
-  it('shows the saved rules of the chosen type, leaving out hidden statuses', async () => {
+  it('summarizes the saved rules until editing starts', async () => {
     setup([
       {
         typeId: 'story',
@@ -56,6 +56,46 @@ describe('ItemWorkflowSettings', () => {
         inherited: false,
       },
     ]);
+
+    const summary = page.getByTestId('workflow-summary');
+    await expect.element(summary.getByText('Todo')).toBeVisible();
+    await expect.element(summary).toHaveTextContent('Doing');
+    await expect.element(summary).toHaveTextContent('Needs Story points');
+    expect(page.getByRole('checkbox').query()).toBeNull();
+    expect(page.getByTestId('workflow-save').query()).toBeNull();
+  });
+
+  it('says when a type has no rules', async () => {
+    setup([]);
+
+    await expect.element(page.getByTestId('workflow-none')).toBeVisible();
+  });
+
+  it('goes back to the summary on cancel, dropping unsaved choices', async () => {
+    const { xfetch } = setup([]);
+    await page.getByTestId('workflow-edit').click();
+    await page.getByRole('group', { name: 'Doing: Can move to' }).getByRole('checkbox', { name: 'Done' }).click();
+
+    await page.getByTestId('workflow-cancel').click();
+
+    await expect.element(page.getByTestId('workflow-none')).toBeVisible();
+    expect(xfetch).not.toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ method: 'PUT' }));
+    await page.getByTestId('workflow-edit').click();
+    await expect
+      .element(page.getByRole('group', { name: 'Doing: Can move to' }).getByRole('checkbox', { name: 'Done' }))
+      .not.toBeChecked();
+  });
+
+  it('shows the saved rules of the chosen type when editing, leaving out hidden statuses', async () => {
+    setup([
+      {
+        typeId: 'story',
+        transitions: [{ fromStatusId: 'todo', toStatusId: 'doing' }],
+        requirements: [{ statusId: 'done', fields: ['storyPoints'] }],
+        inherited: false,
+      },
+    ]);
+    await page.getByTestId('workflow-edit').click();
 
     const todo = page.getByRole('group', { name: 'Todo: Can move to' });
     await expect.element(todo.getByRole('checkbox', { name: 'Doing' })).toBeChecked();
@@ -68,6 +108,7 @@ describe('ItemWorkflowSettings', () => {
 
   it('saves what was chosen', async () => {
     const { xfetch, notifications } = setup([]);
+    await page.getByTestId('workflow-edit').click();
 
     await page.getByRole('group', { name: 'Doing: Can move to' }).getByRole('checkbox', { name: 'Done' }).click();
     await page
@@ -97,6 +138,7 @@ describe('ItemWorkflowSettings', () => {
         inherited: false,
       },
     ]);
+    await page.getByTestId('workflow-edit').click();
 
     await page.getByTestId('workflow-clear').click();
 
@@ -112,19 +154,18 @@ describe('ItemWorkflowSettings', () => {
     setup([
       { typeId: 'story', transitions: [], requirements: [{ statusId: 'done', fields: ['labels'] }], inherited: true },
     ]);
-
     await expect.element(page.getByTestId('workflow-inherited')).toBeVisible();
+    await page.getByTestId('workflow-edit').click();
+
     await expect.element(page.getByTestId('workflow-clear')).toBeDisabled();
   });
 
   it('can be read but not changed by those who do not manage', async () => {
     setup([], false);
 
-    await expect.element(page.getByRole('group', { name: 'Todo: Can move to' })).toBeVisible();
-    expect(page.getByTestId('workflow-save').query()).toBeNull();
-    await expect
-      .element(page.getByRole('group', { name: 'Todo: Can move to' }).getByRole('checkbox', { name: 'Done' }))
-      .toBeDisabled();
+    await expect.element(page.getByTestId('workflow-none')).toBeVisible();
+    expect(page.getByTestId('workflow-edit').query()).toBeNull();
+    expect(page.getByRole('checkbox').query()).toBeNull();
   });
 
   it('tells the person when saving fails', async () => {
@@ -135,6 +176,7 @@ describe('ItemWorkflowSettings', () => {
     );
     const notifications = { success: vi.fn(), danger: vi.fn() } as any;
     render(ItemWorkflowSettings, { xfetch, notifications, apiPrefix: '/api/teams/1', lookups, canManage: true });
+    await page.getByTestId('workflow-edit').click();
 
     await page.getByTestId('workflow-save').click();
 

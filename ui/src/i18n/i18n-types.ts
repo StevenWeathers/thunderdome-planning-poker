@@ -7696,6 +7696,14 @@ type RootTranslation = {
 	 */
 	workItemWorkflowLoadError: string
 	/**
+	 * N​o​ ​r​u​l​e​s​ ​f​o​r​ ​t​h​i​s​ ​t​y​p​e​.​ ​W​o​r​k​ ​i​t​e​m​s​ ​c​a​n​ ​m​o​v​e​ ​t​o​ ​a​n​y​ ​s​t​a​t​u​s​.
+	 */
+	workItemWorkflowNone: string
+	/**
+	 * N​e​e​d​s
+	 */
+	workItemWorkflowNeeds: string
+	/**
 	 * T​h​e​ ​w​o​r​k​f​l​o​w​ ​d​o​e​s​n​'​t​ ​l​e​t​ ​t​h​i​s​ ​w​o​r​k​ ​i​t​e​m​ ​m​o​v​e​ ​t​o​ ​t​h​a​t​ ​s​t​a​t​u​s​.
 	 */
 	workItemTransitionNotAllowed: string
@@ -15157,6 +15165,14 @@ export type TranslationFunctions = {
 	 * Couldn't load the workflow.
 	 */
 	workItemWorkflowLoadError: () => LocalizedString
+	/**
+	 * No rules for this type. Work items can move to any status.
+	 */
+	workItemWorkflowNone: () => LocalizedString
+	/**
+	 * Needs
+	 */
+	workItemWorkflowNeeds: () => LocalizedString
 	/**
 	 * The workflow doesn't let this work item move to that status.
 	 */

@@ -1911,6 +1911,8 @@ const fa: Translation = {
   workItemWorkflowSaved: 'گردش کار ذخیره شد.',
   workItemWorkflowSaveError: 'گردش کار ذخیره نشد.',
   workItemWorkflowLoadError: 'گردش کار بارگیری نشد.',
+  workItemWorkflowNone: 'برای این نوع قانونی وجود ندارد. موارد کاری می‌توانند به هر وضعیتی بروند.',
+  workItemWorkflowNeeds: 'نیازمند',
   workItemTransitionNotAllowed: 'گردش کار اجازه نمی‌دهد این مورد کاری به آن وضعیت برود.',
   workItemFieldsRequired: 'پیش از رفتن به این وضعیت {fields:string} را پر کنید.',
 };

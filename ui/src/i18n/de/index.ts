@@ -1941,6 +1941,8 @@ const de: Translation = {
   workItemWorkflowSaved: 'Workflow gespeichert.',
   workItemWorkflowSaveError: 'Der Workflow konnte nicht gespeichert werden.',
   workItemWorkflowLoadError: 'Der Workflow konnte nicht geladen werden.',
+  workItemWorkflowNone: 'Keine Regeln für diesen Typ. Arbeitselemente können in jeden Status wechseln.',
+  workItemWorkflowNeeds: 'Benötigt',
   workItemTransitionNotAllowed: 'Der Workflow erlaubt diesen Wechsel in den Status nicht.',
   workItemFieldsRequired: 'Fülle {fields:string} aus, bevor du in diesen Status wechselst.',
 };

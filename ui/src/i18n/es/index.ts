@@ -1927,6 +1927,8 @@ const es: Translation = {
   workItemWorkflowSaved: 'Flujo de trabajo guardado.',
   workItemWorkflowSaveError: 'No se pudo guardar el flujo de trabajo.',
   workItemWorkflowLoadError: 'No se pudo cargar el flujo de trabajo.',
+  workItemWorkflowNone: 'No hay reglas para este tipo. Los elementos de trabajo pueden pasar a cualquier estado.',
+  workItemWorkflowNeeds: 'Requiere',
   workItemTransitionNotAllowed: 'El flujo de trabajo no permite pasar este elemento a ese estado.',
   workItemFieldsRequired: 'Completa {fields:string} antes de pasar a este estado.',
 };
