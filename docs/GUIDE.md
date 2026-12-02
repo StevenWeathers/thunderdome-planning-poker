@@ -539,6 +539,8 @@ Each team, department and organization has a **Settings** page. For teams and or
 navigation, and a department links to it from its page. The settings are in groups, one group shown at a time. The
 group is kept in the address, as in `?settings=work-items`, so a link opens it.
 
+![Settings](img/settings.png)
+
 - **Poker Planning:** the default game settings and custom estimation scales.
 - **Retro:** the default retrospective settings, retro templates and tags.
 - **Storyboard:** color legend and persona templates.
@@ -1039,7 +1041,9 @@ and Work items, and other members can read them.
 
 Admins can set which statuses a work item can move to, and what it needs filled in before it enters a status, in the
 **Workflow** section of **Settings** › **Work items** of the organization, department or team. Rules are set for each
-item type.
+item type. The saved rules are shown as a summary, and **Edit** opens the checkboxes to change them.
+
+![Workflow rules](img/workflow-rules.png)
 
 - **Can move to** lists the statuses an item can move to from a status. A status with nothing chosen can move to any
   status, so nothing changes until rules are set.
