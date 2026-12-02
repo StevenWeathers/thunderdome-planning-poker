@@ -4,9 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"html"
 	"net/http"
 	"net/url"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -38,11 +40,43 @@ type jiraIssue struct {
 	ID     string                     `json:"id"`
 	Key    string                     `json:"key"`
 	Fields map[string]json.RawMessage `json:"fields"`
-	// RenderedFields has the descriptions as HTML
+	// RenderedFields has the descriptions, and the comments, as HTML
 	RenderedFields struct {
 		Description string `json:"description"`
+		Comment     struct {
+			Comments []struct {
+				ID   string `json:"id"`
+				Body string `json:"body"`
+			} `json:"comments"`
+		} `json:"comment"`
 	} `json:"renderedFields"`
 }
+
+// jiraComment is a comment as Jira gives it, whose body is in its own markup or document format
+type jiraComment struct {
+	ID           string          `json:"id"`
+	Author       *jiraPerson     `json:"author"`
+	Body         json.RawMessage `json:"body"`
+	RenderedBody string          `json:"renderedBody"`
+	Created      string          `json:"created"`
+	Updated      string          `json:"updated"`
+	// Visibility is set for a comment that only some groups or roles can see
+	Visibility *struct {
+		Type string `json:"type"`
+	} `json:"visibility"`
+	// JSDPublic is false for an internal comment of a service project, which the customer can't see
+	JSDPublic *bool `json:"jsdPublic"`
+}
+
+type jiraComments struct {
+	Comments   []jiraComment `json:"comments"`
+	Total      int           `json:"total"`
+	StartAt    int           `json:"startAt"`
+	MaxResults int           `json:"maxResults"`
+}
+
+// the most comments of one issue that are read, which is more than are kept to have the kept ones come first
+const commentReadLimit = 1000
 
 type jiraField struct {
 	ID     string `json:"id"`
@@ -75,7 +109,7 @@ func (c *client) Export(ctx context.Context, projectKey string, cursor string) (
 
 	fields := []string{
 		"summary", "description", "issuetype", "status", "priority", "labels", "parent", "assignee", "reporter",
-		"issuelinks", "created", "updated",
+		"issuelinks", "created", "updated", "comment",
 	}
 	for _, id := range []string{custom.storyPoints, custom.epicLink} {
 		if id != "" {
@@ -126,7 +160,13 @@ func (c *client) Export(ctx context.Context, projectKey string, cursor string) (
 
 	items := make([]thunderdome.ImportItem, 0, len(issues))
 	for _, issue := range issues {
-		items = append(items, c.importItem(issue, custom))
+		item := c.importItem(issue, custom)
+		comments, err := c.comments(ctx, jira, issue)
+		if err != nil {
+			return thunderdome.ImportPage{}, err
+		}
+		c.setComments(&item, comments)
+		items = append(items, item)
 	}
 
 	return thunderdome.ImportPage{Items: items, NextCursor: next}, nil
@@ -261,6 +301,12 @@ func person(issue jiraIssue, field string) *thunderdome.ImportPerson {
 	if json.Unmarshal(raw, &p) != nil {
 		return nil
 	}
+
+	return personOf(p)
+}
+
+// personOf is the person Jira describes
+func personOf(p jiraPerson) *thunderdome.ImportPerson {
 	id := p.AccountID
 	if id == "" {
 		id = p.Key
@@ -273,4 +319,79 @@ func person(issue jiraIssue, field string) *thunderdome.ImportPerson {
 	}
 
 	return &thunderdome.ImportPerson{ID: id, Name: p.DisplayName, Email: strings.TrimSpace(p.EmailAddress)}
+}
+
+// comments reads the comments of an issue with their bodies as HTML, asking Jira for those the search didn't give
+func (c *client) comments(ctx context.Context, jira api, issue jiraIssue) ([]jiraComment, error) {
+	var found jiraComments
+	if raw, ok := issue.Fields["comment"]; ok && string(raw) != "null" {
+		_ = json.Unmarshal(raw, &found)
+	}
+	// the search shows each body as HTML on the side
+	rendered := make(map[string]string, len(issue.RenderedFields.Comment.Comments))
+	for _, r := range issue.RenderedFields.Comment.Comments {
+		rendered[r.ID] = r.Body
+	}
+	comments := found.Comments
+	for i := range comments {
+		comments[i].RenderedBody = rendered[comments[i].ID]
+	}
+
+	// a search shows the first of them, an issue with more has the rest asked for in pages
+	for len(comments) < min(found.Total, commentReadLimit) && issueKey.MatchString(issue.Key) {
+		var page jiraComments
+		path := fmt.Sprintf("issue/%s/comment?expand=renderedBody&startAt=%d&maxResults=100", url.PathEscape(issue.Key), len(comments))
+		if err := jira.Call(ctx, http.MethodGet, path, nil, &page); err != nil {
+			return nil, translate(err)
+		}
+		if len(page.Comments) == 0 {
+			break
+		}
+		comments = append(comments, page.Comments...)
+	}
+
+	return comments, nil
+}
+
+// setComments puts the comments that can be imported on the item, counting those that can't
+func (c *client) setComments(item *thunderdome.ImportItem, comments []jiraComment) {
+	item.Comments, item.CommentAuthors = []thunderdome.ImportComment{}, []thunderdome.ImportPerson{}
+	for _, comment := range comments {
+		switch {
+		case comment.Visibility != nil || (comment.JSDPublic != nil && !*comment.JSDPublic):
+			// shown to those it was written for here, which isn't who can open the project
+			item.CommentsRestricted++
+			continue
+		case len(item.Comments) >= thunderdome.ImportMaxCommentsPerItem:
+			item.CommentsOver++
+			continue
+		}
+
+		body := portableHTML(comment.RenderedBody, c.conn.BaseURL)
+		if body == "" {
+			// Data Center writes a comment as text, which is shown as it is written
+			var text string
+			if json.Unmarshal(comment.Body, &text) == nil && strings.TrimSpace(text) != "" {
+				body = "<p>" + strings.ReplaceAll(html.EscapeString(strings.TrimSpace(text)), "\n", "<br>") + "</p>"
+			}
+		}
+		if body == "" || len(body) > thunderdome.ImportCommentMaxBytes {
+			item.CommentsOver++
+			continue
+		}
+
+		imported := thunderdome.ImportComment{ID: comment.ID, BodyHTML: body}
+		imported.CreatedAt, _ = time.Parse(jiraTime, comment.Created)
+		imported.UpdatedAt, _ = time.Parse(jiraTime, comment.Updated)
+		if comment.Author != nil {
+			imported.Author = personOf(*comment.Author)
+		}
+		item.Comments = append(item.Comments, imported)
+		if imported.Author != nil && !slices.ContainsFunc(item.CommentAuthors, func(p thunderdome.ImportPerson) bool {
+			return p.Key() == imported.Author.Key()
+		}) {
+			item.CommentAuthors = append(item.CommentAuthors, *imported.Author)
+		}
+	}
+	item.CommentCount = len(item.Comments)
 }

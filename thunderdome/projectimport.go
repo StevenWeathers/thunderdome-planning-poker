@@ -24,6 +24,22 @@ type ImportLink struct {
 	Outward bool `json:"outward"`
 }
 
+// ImportMaxCommentsPerItem is the most comments imported for one issue, the first ones
+const ImportMaxCommentsPerItem = 500
+
+// ImportCommentMaxBytes is the longest comment imported, as HTML. A longer one is left out.
+const ImportCommentMaxBytes = 200_000
+
+// ImportComment is a comment on an issue of another tool
+type ImportComment struct {
+	ID     string        `json:"id"`
+	Author *ImportPerson `json:"author"`
+	// BodyHTML comes from the tool, so it must be sanitized before it is stored or shown
+	BodyHTML  string    `json:"bodyHtml"`
+	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
 // ImportItem is an issue of another tool in the shape every source is turned into before it becomes a work item
 type ImportItem struct {
 	// ID stays the same when the issue is moved, Key is what people call it
@@ -53,6 +69,17 @@ type ImportItem struct {
 	Assignee *ImportPerson `json:"assignee"`
 	Reporter *ImportPerson `json:"reporter"`
 	Links    []ImportLink  `json:"links"`
+
+	// Comments are those that can be imported, oldest first, up to ImportMaxCommentsPerItem. The others are counted.
+	Comments []ImportComment `json:"comments"`
+	// CommentCount is how many comments will be imported, which a summary can say without holding their text
+	CommentCount int `json:"commentCount"`
+	// CommentAuthors are those who wrote them, each once
+	CommentAuthors []ImportPerson `json:"commentAuthors"`
+	// CommentsRestricted is how many comments were left out for being visible to only some people in the tool, which
+	// they would not be here, and CommentsOver how many for being too many or too long
+	CommentsRestricted int `json:"commentsRestricted"`
+	CommentsOver       int `json:"commentsOver"`
 
 	CreatedAt time.Time `json:"createdAt"`
 	UpdatedAt time.Time `json:"updatedAt"`
@@ -112,14 +139,16 @@ type ImportPersonCount struct {
 
 // the things an import changes or leaves out to fit, said before it runs
 const (
-	ImportFindingTitleCut      = "TITLE_CUT"
-	ImportFindingPointsDropped = "STORY_POINTS_DROPPED"
-	ImportFindingLabelsDropped = "LABELS_DROPPED"
-	ImportFindingLabelCut      = "LABEL_CUT"
-	ImportFindingParentMissing = "PARENT_NOT_IN_IMPORT"
-	ImportFindingTooDeep       = "HIERARCHY_TOO_DEEP"
-	ImportFindingLinkConverted = "LINK_CONVERTED"
-	ImportFindingLinkMissing   = "LINK_NOT_IN_IMPORT"
+	ImportFindingTitleCut           = "TITLE_CUT"
+	ImportFindingPointsDropped      = "STORY_POINTS_DROPPED"
+	ImportFindingLabelsDropped      = "LABELS_DROPPED"
+	ImportFindingLabelCut           = "LABEL_CUT"
+	ImportFindingParentMissing      = "PARENT_NOT_IN_IMPORT"
+	ImportFindingTooDeep            = "HIERARCHY_TOO_DEEP"
+	ImportFindingLinkConverted      = "LINK_CONVERTED"
+	ImportFindingLinkMissing        = "LINK_NOT_IN_IMPORT"
+	ImportFindingCommentsRestricted = "COMMENTS_RESTRICTED"
+	ImportFindingCommentsOver       = "COMMENTS_OVER"
 )
 
 // ImportFinding counts the issues something is true of
@@ -131,6 +160,8 @@ type ImportFinding struct {
 // ImportSummary is what a scan found, from which the person chooses how to import
 type ImportSummary struct {
 	Total int `json:"total"`
+	// Comments is how many comments will be imported
+	Comments int `json:"comments"`
 	// Truncated is set when the project has more issues than ImportMaxItems
 	Truncated  bool                `json:"truncated"`
 	Types      []ImportCount       `json:"types"`
@@ -194,6 +225,8 @@ type ImportMapping struct {
 type ImportPreview struct {
 	// Create is how many work items are made
 	Create int `json:"create"`
+	// Comments is how many comments are made on them
+	Comments int `json:"comments"`
 	// ParentDropped is how many issues' parents can't be kept because of the types they became, as a work item's
 	// parent must be one level above it. The issue is linked to its parent as related instead.
 	ParentDropped int `json:"parentDropped"`

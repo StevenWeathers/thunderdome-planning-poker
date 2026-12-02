@@ -24,6 +24,8 @@ type ItemComment struct {
 	ParentID *string `json:"parentId"`
 	// Author is nil for deleted comments and users
 	Author *ItemAssignee `json:"author"`
+	// ImportedAuthor is the name written on a comment imported from another tool, whose author has no account here
+	ImportedAuthor string `json:"importedAuthor"`
 	// Content is sanitized HTML
 	Content string `json:"content"`
 	// IsDeleted comments are only kept while they have replies

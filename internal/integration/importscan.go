@@ -27,6 +27,8 @@ func Summarize(items []thunderdome.ImportItem, truncated bool) thunderdome.Impor
 	priorities := map[string]*thunderdome.ImportCount{}
 	people := map[string]*thunderdome.ImportPersonCount{}
 	findings := map[string]int{}
+	// comments are counted themselves, as the people and issues they are on are counted elsewhere
+	var comments, restricted, over int
 
 	count := func(counts map[string]*thunderdome.ImportCount, name string, make func() thunderdome.ImportCount) {
 		if name == "" {
@@ -57,10 +59,22 @@ func Summarize(items []thunderdome.ImportItem, truncated bool) thunderdome.Impor
 			return thunderdome.ImportCount{Name: item.Status, Category: item.StatusCategory}
 		})
 		count(priorities, item.Priority, func() thunderdome.ImportCount { return thunderdome.ImportCount{Name: item.Priority} })
-		named(item.Assignee)
-		if item.Reporter != nil && (item.Assignee == nil || item.Reporter.ID != item.Assignee.ID || item.Reporter.ID == "") {
-			named(item.Reporter)
+		// a person is counted once for an issue, whatever they did on it
+		seen := map[string]bool{}
+		namedOnce := func(p *thunderdome.ImportPerson) {
+			if p != nil && !seen[p.Key()] {
+				seen[p.Key()] = true
+				named(p)
+			}
 		}
+		namedOnce(item.Assignee)
+		namedOnce(item.Reporter)
+		for i := range item.CommentAuthors {
+			namedOnce(&item.CommentAuthors[i])
+		}
+		comments += item.CommentCount
+		restricted += item.CommentsRestricted
+		over += item.CommentsOver
 
 		if utf8.RuneCountInString(item.Title) > thunderdome.ItemTitleMaxLength {
 			findings[thunderdome.ImportFindingTitleCut]++
@@ -100,8 +114,15 @@ func Summarize(items []thunderdome.ImportItem, truncated bool) thunderdome.Impor
 		}
 	}
 
+	if restricted > 0 {
+		findings[thunderdome.ImportFindingCommentsRestricted] = restricted
+	}
+	if over > 0 {
+		findings[thunderdome.ImportFindingCommentsOver] = over
+	}
+
 	summary := thunderdome.ImportSummary{
-		Total: len(items), Truncated: truncated,
+		Total: len(items), Comments: comments, Truncated: truncated,
 		Types: sortedCounts(types), Statuses: sortedCounts(statuses), Priorities: sortedCounts(priorities),
 		People: make([]thunderdome.ImportPersonCount, 0, len(people)), Findings: make([]thunderdome.ImportFinding, 0, len(findings)),
 	}

@@ -29,7 +29,7 @@ func (s *Service) commentContent(content string) (string, error) {
 
 const commentColumns = `c.id, c.item_id, c.parent_id, c.content, c.deleted_at IS NOT NULL,
 	c.updated_at > c.created_at, c.created_at, u.id, COALESCE(u.name, ''), COALESCE(u.email, ''),
-	COALESCE(u.avatar, ''), COALESCE(u.picture, '')`
+	COALESCE(u.avatar, ''), COALESCE(u.picture, ''), c.imported_author`
 
 const commentTables = `FROM thunderdome.project_item_comment c
 	LEFT JOIN thunderdome.users u ON u.id = c.user_id`
@@ -40,7 +40,7 @@ func scanComment(row interface{ Scan(dest ...any) error }) (*thunderdome.ItemCom
 	var author thunderdome.ItemAssignee
 	var email string
 	if err := row.Scan(&c.ID, &c.ItemID, &c.ParentID, &c.Content, &c.IsDeleted, &c.IsEdited, &c.CreatedAt,
-		&authorID, &author.Name, &email, &author.Avatar, &author.PictureURL); err != nil {
+		&authorID, &author.Name, &email, &author.Avatar, &author.PictureURL, &c.ImportedAuthor); err != nil {
 		return nil, err
 	}
 	if authorID.Valid {

@@ -23,6 +23,7 @@ export interface ImportFinding {
 
 export interface ImportSummary {
   total: number;
+  comments: number;
   truncated: boolean;
   types: ImportCount[];
   statuses: ImportCount[];
@@ -59,6 +60,7 @@ export interface ProjectImport {
 
 export interface ImportPreview {
   create: number;
+  comments: number;
   parentDropped: number;
   peopleMatched: number;
   peopleAsText: number;

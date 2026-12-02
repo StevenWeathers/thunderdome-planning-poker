@@ -23,6 +23,17 @@ export type FakeIssue = {
     inwardIssue?: { key: string };
   }[];
   subtask?: boolean;
+  /** comments, which Jira shows as the text written, and as HTML on the side */
+  comments?: FakeComment[];
+};
+
+export type FakeComment = {
+  id: string;
+  text: string;
+  author?: { key: string; displayName: string; emailAddress?: string };
+  /** set for a comment only some people can see */
+  restricted?: boolean;
+  internal?: boolean;
 };
 
 export type FakeRequest = {
@@ -230,8 +241,32 @@ export class FakeJira {
           created: "2026-01-02T03:04:05.000+0000",
           updated: "2026-02-03T04:05:06.000+0000",
           customfield_10016: issue.points ?? null,
+          comment: {
+            total: (issue.comments ?? []).length,
+            startAt: 0,
+            comments: (issue.comments ?? []).map((c, i) => ({
+              id: c.id,
+              author: c.author,
+              body: c.text,
+              visibility: c.restricted ? { type: "role", value: "Administrators" } : undefined,
+              jsdPublic: c.internal ? false : undefined,
+              // in the order they were written
+              created: `2026-01-02T03:0${i}:05.000+0000`,
+              updated: `2026-01-02T03:0${i}:05.000+0000`,
+            })),
+          },
         },
-        renderedFields: withDescription ? { description: issue.descriptionHtml ?? "" } : undefined,
+        renderedFields: withDescription
+          ? {
+              description: issue.descriptionHtml ?? "",
+              comment: {
+                comments: (issue.comments ?? []).map((c) => ({
+                  id: c.id,
+                  body: `<p>${c.text}</p>`,
+                })),
+              },
+            }
+          : undefined,
       })),
     };
   }

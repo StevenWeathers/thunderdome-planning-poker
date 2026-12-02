@@ -1727,6 +1727,11 @@ const es: Translation = {
   projectImportKeyHint:
     'La clave no se puede cambiar después. Al elegir un proyecto de Jira se rellena su clave cuando es válida, para que ABC-12 siga siendo ABC-12.',
   projectImportCreateAndImport: 'Crear y leer las incidencias',
+  projectImportFindingCommentsRestricted:
+    '{count} comentarios eran visibles solo para algunas personas en Jira, así que se omiten.',
+  projectImportFindingCommentsOver:
+    '{count} comentarios se omiten por pasar de los primeros 500 de una incidencia o ser demasiado largos.',
+  projectImportPreviewComments: 'Se añadirán {count} comentarios.',
 };
 
 export default es;

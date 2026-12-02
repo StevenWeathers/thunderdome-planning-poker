@@ -60,7 +60,8 @@
   const count = $derived(
     comments.reduce((total, comment) => total + (comment.isDeleted ? 0 : 1) + comment.replies.length, 0),
   );
-  const nameOf = (comment: ItemComment) => comment.author?.name ?? $LL.commentDeletedUser();
+  const nameOf = (comment: ItemComment) =>
+    comment.author?.name ?? (comment.importedAuthor || $LL.commentDeletedUser());
 
   // the editors with typing in them
   const unsaved = new Set<string>();

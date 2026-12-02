@@ -86,6 +86,16 @@ func TestWritingAnImport(t *testing.T) {
 	rich.Reporter = &thunderdome.ImportPerson{ID: "b", Name: "Bob Outsider"}
 	rich.Labels = []string{"web", "WEB", "", "l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9", "l10"}
 	rich.Links = []thunderdome.ImportLink{{Kind: "Blocks", Key: "ABC-6", Outward: true}}
+	rich.Comments = []thunderdome.ImportComment{
+		{ID: "c1", Author: rich.Assignee, BodyHTML: "<p>First <b>words</b></p><script>alert(1)</script>",
+			CreatedAt: moment.Add(2 * time.Hour), UpdatedAt: moment.Add(3 * time.Hour)},
+		{ID: "c2", Author: &thunderdome.ImportPerson{ID: "rae", Name: "Rae Reporter"}, BodyHTML: "<p>From outside</p>",
+			CreatedAt: moment.Add(4 * time.Hour), UpdatedAt: moment.Add(4 * time.Hour)},
+		// nothing to say is not a comment
+		{ID: "c3", Author: rich.Assignee, BodyHTML: "<p> </p>", CreatedAt: moment},
+		{ID: "c4", BodyHTML: "<p>Nobody wrote this</p>", CreatedAt: moment.Add(5 * time.Hour)},
+	}
+	rich.CommentCount = 4
 	second := issue("ABC-6", "Story", "ABC-1")
 	second.Links = []thunderdome.ImportLink{{Kind: "Blocks", Key: "ABC-5"}}
 	// a sub-task straight under an epic doesn't fit, so it is related to it
@@ -189,6 +199,22 @@ func TestWritingAnImport(t *testing.T) {
 	assert.Equal(t, "Bob Outsider", fetched.ImportedReporter)
 	assert.Empty(t, fetched.ImportedAssignee)
 	assert.Nil(t, fetched.Reporter)
+
+	// the comments come with the item, as they were written, by those who are matched or with the name written
+	comments, err := items.ListItemComments(ctx, projectID, story.id)
+	require.NoError(t, err)
+	require.Len(t, comments, 3, "the empty one is left out")
+	assert.Equal(t, ada, comments[0].Author.ID)
+	assert.Empty(t, comments[0].ImportedAuthor)
+	assert.NotContains(t, comments[0].Content, "script")
+	assert.Contains(t, comments[0].Content, "words")
+	assert.True(t, comments[0].CreatedAt.Equal(moment.Add(2*time.Hour)), "written when it was")
+	assert.True(t, comments[0].IsEdited)
+	assert.Nil(t, comments[1].Author)
+	assert.Equal(t, "Rae Reporter", comments[1].ImportedAuthor)
+	assert.False(t, comments[1].IsEdited)
+	assert.Nil(t, comments[2].Author)
+	assert.Empty(t, comments[2].ImportedAuthor)
 
 	// the link back, one history entry, and nobody told or watching
 	var links, imported, watchers, notifications int

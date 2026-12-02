@@ -278,6 +278,55 @@ describe('ImportMapping', () => {
     );
   });
 
+  it('says how many comments will be added, and what is left out of them', async () => {
+    const summary = imported().summary!;
+    setup(
+      {
+        [`PUT ${base}/mapping`]: () =>
+          json({
+            create: 7,
+            comments: 12,
+            parentDropped: 0,
+            peopleMatched: 1,
+            peopleAsText: 0,
+            newTypes: 0,
+            newStatuses: 0,
+            newPriorities: 0,
+          }),
+      },
+      imported({
+        summary: {
+          ...summary,
+          comments: 12,
+          findings: [
+            { code: 'COMMENTS_RESTRICTED', count: 4 },
+            { code: 'COMMENTS_OVER', count: 2 },
+          ],
+        },
+      }),
+    );
+
+    await expect
+      .element(page.getByTestId('import-findings'))
+      .toHaveTextContent('4 comments were visible to only some people in Jira');
+    await expect
+      .element(page.getByTestId('import-findings'))
+      .toHaveTextContent('2 comments are left out for being past the first 500');
+    await userEvent.selectOptions(page.getByTestId('map-status-Closed'), 's-done');
+    await userEvent.click(page.getByTestId('import-preview-button'));
+
+    await expect.element(page.getByTestId('import-preview-comments')).toHaveTextContent('12 comments will be added.');
+  });
+
+  it('says nothing of comments when there are none', async () => {
+    setup();
+    await userEvent.selectOptions(page.getByTestId('map-status-Closed'), 's-done');
+    await userEvent.click(page.getByTestId('import-preview-button'));
+    await expect.element(page.getByTestId('import-preview')).toBeInTheDocument();
+
+    expect(page.getByTestId('import-preview-comments').query()).toBeNull();
+  });
+
   it('can be cancelled', async () => {
     const { oncancel } = setup();
 

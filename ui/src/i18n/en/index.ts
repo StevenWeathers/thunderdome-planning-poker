@@ -1717,6 +1717,11 @@ const en: BaseTranslation = {
   projectImportKeyHint:
     'The key can not be changed later. Choosing a Jira project fills in its key where it fits, so that ABC-12 stays ABC-12 here.',
   projectImportCreateAndImport: 'Create and read the issues',
+  projectImportFindingCommentsRestricted:
+    '{count} comments were visible to only some people in Jira, so they are left out.',
+  projectImportFindingCommentsOver:
+    '{count} comments are left out for being past the first 500 of an issue, or too long.',
+  projectImportPreviewComments: '{count} comments will be added.',
 };
 
 export default en;

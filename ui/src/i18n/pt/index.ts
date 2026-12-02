@@ -1728,6 +1728,11 @@ const pt: Translation = {
   projectImportKeyHint:
     'A chave não pode ser alterada depois. Ao escolher um projeto do Jira, a chave dele é preenchida quando serve, para que ABC-12 continue ABC-12 aqui.',
   projectImportCreateAndImport: 'Criar e ler as tarefas',
+  projectImportFindingCommentsRestricted:
+    '{count} comentários eram visíveis apenas para algumas pessoas no Jira, por isso são omitidos.',
+  projectImportFindingCommentsOver:
+    '{count} comentários são omitidos por passarem dos primeiros 500 de uma tarefa, ou por serem longos demais.',
+  projectImportPreviewComments: '{count} comentários serão adicionados.',
 };
 
 export default pt;

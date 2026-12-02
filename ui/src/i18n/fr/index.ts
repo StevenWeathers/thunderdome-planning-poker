@@ -1738,6 +1738,11 @@ const fr: Translation = {
   projectImportKeyHint:
     'La clé ne peut plus être changée ensuite. Choisir un projet Jira renseigne sa clé quand elle convient, pour que ABC-12 reste ABC-12 ici.',
   projectImportCreateAndImport: 'Créer et lire les tickets',
+  projectImportFindingCommentsRestricted:
+    '{count} commentaires n’étaient visibles que par certaines personnes dans Jira, ils sont donc omis.',
+  projectImportFindingCommentsOver:
+    '{count} commentaires sont omis car au-delà des 500 premiers d’un ticket, ou trop longs.',
+  projectImportPreviewComments: '{count} commentaires seront ajoutés.',
 };
 
 export default fr;

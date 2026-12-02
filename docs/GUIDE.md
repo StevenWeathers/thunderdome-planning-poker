@@ -704,7 +704,15 @@ What the import makes:
   is linked to its parent as **related** instead.
 - **Nobody is notified**, and nobody starts watching.
 - Epic links of Jira Data Center and parents of Jira Cloud both become parents.
-- Comments, sprints, releases and Jira's custom fields aren't imported.
+- **Comments** come with each issue, as they were written: when, and by whom. An author with a verified email that
+  matches a member of the project is that member, and any other keeps the name written on the comment. People who
+  commented are listed to match like those who are assigned. They are plain comments in the order they were written. A
+  reply in Jira comes across as a comment of its own, as Jira's API doesn't say which comment it answers. Nobody is
+  notified or mentioned, and pictures in them stay links to Jira. An issue's first 500 comments are imported, and one
+  over 200,000 characters is left out.
+- Comments that only some people could see in Jira, those limited to a group or role and the internal notes of a
+  service project, **are left out**, as everyone who can open the project would see them here. The preview says how many.
+- Sprints, releases and Jira's custom fields aren't imported.
 
 An issue that fails is skipped and counted in the report, and the rest go on. **Cancel import** stops it at any point
 and keeps the items already made. Importing the same Jira project again adds only issues that are new: those imported

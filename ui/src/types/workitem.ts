@@ -37,6 +37,8 @@ export type ItemComment = {
   parentId: string | null;
   /** null for deleted comments and users */
   author: ItemAssignee | null;
+  /** the name written on a comment imported from another tool, whose author has no account here */
+  importedAuthor?: string;
   /** sanitized HTML */
   content: string;
   isDeleted: boolean;
