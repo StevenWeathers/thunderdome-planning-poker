@@ -1743,6 +1743,22 @@ const fr: Translation = {
   projectImportFindingCommentsOver:
     '{count} commentaires sont omis car au-delà des 500 premiers d’un ticket, ou trop longs.',
   projectImportPreviewComments: '{count} commentaires seront ajoutés.',
+  projectImportSprintsReleases: 'Sprints et versions',
+  projectImportGroupHint: 'Créés dans le projet depuis Jira. Un nom que le projet a déjà est rejoint, pas recréé.',
+  projectImportSprints: 'Sprints',
+  projectImportReleases: 'Versions',
+  projectImportGroupEntry: '{name} ({state}, {count})',
+  projectImportStateCompleted: 'terminé',
+  projectImportStateRunning: 'en cours',
+  projectImportStatePlanned: 'planifié',
+  projectImportStateReleased: 'publiée',
+  projectImportStateUpcoming: 'à venir',
+  projectImportFindingReleasesDropped:
+    '{count} tickets doivent être corrigés dans plus d’une version. Un élément de travail a une version, chacun est donc mis dans la plus récente.',
+  projectImportFindingSprintsNotStarted:
+    '{count} sprints sont en cours dans Jira à côté d’un autre. Un projet mène un sprint à la fois, ils sont donc créés comme planifiés.',
+  projectImportPreviewGroups:
+    '{sprints} sprints et {releases} versions seront créés. Ceux dont le nom existe déjà dans le projet sont rejoints.',
 };
 
 export default fr;

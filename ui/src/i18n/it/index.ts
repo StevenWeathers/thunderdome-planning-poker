@@ -1737,6 +1737,23 @@ const it: Translation = {
   projectImportFindingCommentsOver:
     '{count} commenti vengono omessi perché oltre i primi 500 di un ticket, o troppo lunghi.',
   projectImportPreviewComments: 'Verranno aggiunti {count} commenti.',
+  projectImportSprintsReleases: 'Sprint e release',
+  projectImportGroupHint:
+    'Creati nel progetto da Jira. Uno con un nome che il progetto ha già viene unito, non creato di nuovo.',
+  projectImportSprints: 'Sprint',
+  projectImportReleases: 'Release',
+  projectImportGroupEntry: '{name} ({state}, {count})',
+  projectImportStateCompleted: 'completato',
+  projectImportStateRunning: 'in corso',
+  projectImportStatePlanned: 'pianificato',
+  projectImportStateReleased: 'rilasciata',
+  projectImportStateUpcoming: 'in arrivo',
+  projectImportFindingReleasesDropped:
+    '{count} ticket devono essere risolti in più di una versione. Un elemento di lavoro ha una release, quindi ognuno va nella più recente.',
+  projectImportFindingSprintsNotStarted:
+    '{count} sprint sono in corso in Jira accanto a un altro. Un progetto esegue uno sprint alla volta, quindi vengono creati come pianificati.',
+  projectImportPreviewGroups:
+    'Verranno creati {sprints} sprint e {releases} release. Quelli con un nome che il progetto ha già vengono uniti.',
 };
 
 export default it;

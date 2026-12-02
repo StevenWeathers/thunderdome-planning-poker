@@ -31,6 +31,7 @@ func runImport(t *testing.T, imports *integration.Service, items *workitem.Servi
 			break
 		}
 	}
+	require.NoError(t, items.WriteImportSprintRecords(ctx, running))
 	require.NoError(t, items.WriteImportLinks(ctx, running))
 	require.NoError(t, imports.FinishImport(ctx, imp.ID))
 }

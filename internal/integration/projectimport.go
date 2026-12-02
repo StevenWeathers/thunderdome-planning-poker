@@ -44,6 +44,8 @@ type ImportWriter interface {
 	// WriteImportChunk writes some of the issues still to do and reports how many are left. It returns
 	// thunderdome.ErrImportState when the import is no longer running.
 	WriteImportChunk(ctx context.Context, imp thunderdome.ProjectImport, limit int) (int, error)
+	// WriteImportSprintRecords records what was in the sprints that were made, once all the issues are written
+	WriteImportSprintRecords(ctx context.Context, imp thunderdome.ProjectImport) error
 	WriteImportLinks(ctx context.Context, imp thunderdome.ProjectImport) error
 }
 
@@ -87,6 +89,10 @@ func (s *Service) write(ctx context.Context, imp thunderdome.ProjectImport) erro
 		}
 
 		if remaining == 0 {
+			if err := s.Writer.WriteImportSprintRecords(ctx, imp); err != nil {
+				s.Logger.Ctx(ctx).Warn("project import sprints failed", zap.Error(err), zap.String("import_id", imp.ID))
+				return s.Imports.ReleaseImport(ctx, imp.ID, min(retryBase<<min(imp.Attempts, 5), retryMax))
+			}
 			if err := s.Writer.WriteImportLinks(ctx, imp); err != nil {
 				s.Logger.Ctx(ctx).Warn("project import links failed", zap.Error(err), zap.String("import_id", imp.ID))
 				return s.Imports.ReleaseImport(ctx, imp.ID, min(retryBase<<min(imp.Attempts, 5), retryMax))

@@ -1722,6 +1722,23 @@ const en: BaseTranslation = {
   projectImportFindingCommentsOver:
     '{count} comments are left out for being past the first 500 of an issue, or too long.',
   projectImportPreviewComments: '{count} comments will be added.',
+  projectImportSprintsReleases: 'Sprints and releases',
+  projectImportGroupHint:
+    'Made in the project from Jira. One with a name the project has already is joined, not made again.',
+  projectImportSprints: 'Sprints',
+  projectImportReleases: 'Releases',
+  projectImportGroupEntry: '{name} ({state}, {count})',
+  projectImportStateCompleted: 'completed',
+  projectImportStateRunning: 'running',
+  projectImportStatePlanned: 'planned',
+  projectImportStateReleased: 'released',
+  projectImportStateUpcoming: 'upcoming',
+  projectImportFindingReleasesDropped:
+    '{count} issues are to be fixed in more than one version. A work item has one release, so each is put in the latest.',
+  projectImportFindingSprintsNotStarted:
+    '{count} sprints are running in Jira beside another. A project runs one sprint at a time, so they are made planned.',
+  projectImportPreviewGroups:
+    '{sprints} sprints and {releases} releases will be made. Those with a name the project has are joined.',
 };
 
 export default en;

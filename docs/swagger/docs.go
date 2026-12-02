@@ -34156,6 +34156,21 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.ImportGroupCount": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "state": {
+                    "description": "State is a sprint's, future, active or closed, and a release's, released or upcoming",
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.ImportMapping": {
             "type": "object",
             "properties": {
@@ -34260,6 +34275,13 @@ const docTemplate = `{
                 "newPriorities": {
                     "type": "integer"
                 },
+                "newReleases": {
+                    "type": "integer"
+                },
+                "newSprints": {
+                    "description": "NewSprints and NewReleases are those made, the others have a name the project already uses and are joined",
+                    "type": "integer"
+                },
                 "newStatuses": {
                     "type": "integer"
                 },
@@ -34321,6 +34343,18 @@ const docTemplate = `{
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/thunderdome.ImportCount"
+                    }
+                },
+                "releases": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ImportGroupCount"
+                    }
+                },
+                "sprints": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ImportGroupCount"
                     }
                 },
                 "statuses": {

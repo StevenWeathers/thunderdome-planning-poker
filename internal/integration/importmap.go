@@ -19,6 +19,9 @@ type ImportProjectStore interface {
 	// CreateImportLookup makes a custom type, status or priority in the project's owner, setting its ID. The entry
 	// must be normalized.
 	CreateImportLookup(ctx context.Context, projectID string, kind thunderdome.ItemLookupKind, entry *thunderdome.ItemLookup) error
+	// ListSprints and ListReleases are what the project has, whose names an import joins instead of making again
+	ListSprints(ctx context.Context, projectID string) ([]*thunderdome.Sprint, error)
+	ListReleases(ctx context.Context, projectID string) ([]*thunderdome.Release, error)
 }
 
 // offered are the entries a project offers for new use
@@ -414,7 +417,35 @@ func (s *Service) SaveImportMapping(ctx context.Context, projectID string, impor
 		return thunderdome.ImportPreview{}, err
 	}
 
-	return PreviewMapping(items, *imp.Summary, mapping, lookups), nil
+	preview := PreviewMapping(items, *imp.Summary, mapping, lookups)
+	sprints, err := s.ImportProjects.ListSprints(ctx, projectID)
+	if err != nil {
+		return thunderdome.ImportPreview{}, err
+	}
+	releases, err := s.ImportProjects.ListReleases(ctx, projectID)
+	if err != nil {
+		return thunderdome.ImportPreview{}, err
+	}
+	preview.NewSprints = countNew(imp.Summary.Sprints, func(name string) bool {
+		return slices.ContainsFunc(sprints, func(sp *thunderdome.Sprint) bool { return strings.EqualFold(sp.Name, name) })
+	})
+	preview.NewReleases = countNew(imp.Summary.Releases, func(name string) bool {
+		return slices.ContainsFunc(releases, func(r *thunderdome.Release) bool { return strings.EqualFold(r.Name, name) })
+	})
+
+	return preview, nil
+}
+
+// countNew is how many of the groups have a name the project doesn't use
+func countNew(groups []thunderdome.ImportGroupCount, exists func(name string) bool) int {
+	n := 0
+	for _, g := range groups {
+		if !exists(g.Name) {
+			n++
+		}
+	}
+
+	return n
 }
 
 // readyImport returns an import whose issues are read and which hasn't been started

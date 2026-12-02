@@ -25,6 +25,30 @@ export type FakeIssue = {
   subtask?: boolean;
   /** comments, which Jira shows as the text written, and as HTML on the side */
   comments?: FakeComment[];
+  /** the sprints it has been in, as Jira Cloud describes them */
+  sprints?: FakeSprint[];
+  /** the versions it is to be fixed in */
+  fixVersions?: FakeVersion[];
+  /** when it was done */
+  resolved?: string;
+};
+
+export type FakeSprint = {
+  id: number;
+  name: string;
+  state: "closed" | "active" | "future";
+  goal?: string;
+  startDate?: string;
+  endDate?: string;
+  completeDate?: string;
+};
+
+export type FakeVersion = {
+  id: string;
+  name: string;
+  released: boolean;
+  releaseDate?: string;
+  description?: string;
 };
 
 export type FakeComment = {
@@ -181,6 +205,11 @@ export class FakeJira {
           name: "Story point estimate",
           schema: { type: "number", custom: "com.pyxis.greenhopper.jira:jsw-story-points" },
         },
+        {
+          id: "customfield_10020",
+          name: "Sprint",
+          schema: { type: "array", custom: "com.pyxis.greenhopper.jira:gh-sprint" },
+        },
       ]);
     }
     if (path === "/project") {
@@ -241,6 +270,9 @@ export class FakeJira {
           created: "2026-01-02T03:04:05.000+0000",
           updated: "2026-02-03T04:05:06.000+0000",
           customfield_10016: issue.points ?? null,
+          customfield_10020: issue.sprints ?? null,
+          fixVersions: issue.fixVersions ?? [],
+          resolutiondate: issue.resolved ?? null,
           comment: {
             total: (issue.comments ?? []).length,
             startAt: 0,

@@ -1740,6 +1740,23 @@ const de: Translation = {
   projectImportFindingCommentsOver:
     '{count} Kommentare werden ausgelassen, weil sie über die ersten 500 eines Vorgangs hinausgehen oder zu lang sind.',
   projectImportPreviewComments: '{count} Kommentare werden hinzugefügt.',
+  projectImportSprintsReleases: 'Sprints und Releases',
+  projectImportGroupHint:
+    'Werden aus Jira im Projekt angelegt. Eines mit einem Namen, den das Projekt schon hat, wird verknüpft und nicht erneut angelegt.',
+  projectImportSprints: 'Sprints',
+  projectImportReleases: 'Releases',
+  projectImportGroupEntry: '{name} ({state}, {count})',
+  projectImportStateCompleted: 'abgeschlossen',
+  projectImportStateRunning: 'laufend',
+  projectImportStatePlanned: 'geplant',
+  projectImportStateReleased: 'veröffentlicht',
+  projectImportStateUpcoming: 'bevorstehend',
+  projectImportFindingReleasesDropped:
+    '{count} Vorgänge sollen in mehr als einer Version behoben werden. Ein Arbeitselement hat ein Release, daher kommt jedes in das neueste.',
+  projectImportFindingSprintsNotStarted:
+    '{count} Sprints laufen in Jira neben einem anderen. Ein Projekt führt einen Sprint zur Zeit aus, daher werden sie als geplant angelegt.',
+  projectImportPreviewGroups:
+    '{sprints} Sprints und {releases} Releases werden angelegt. Solche mit einem Namen, den das Projekt hat, werden verknüpft.',
 };
 
 export default de;

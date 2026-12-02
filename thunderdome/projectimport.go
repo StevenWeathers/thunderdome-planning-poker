@@ -40,6 +40,36 @@ type ImportComment struct {
 	UpdatedAt time.Time `json:"updatedAt"`
 }
 
+// the states of a sprint in another tool
+const (
+	ImportSprintFuture = "future"
+	ImportSprintActive = "active"
+	ImportSprintClosed = "closed"
+)
+
+// ImportSprint is a sprint an issue of another tool is or was in
+type ImportSprint struct {
+	ID    string `json:"id"`
+	Name  string `json:"name"`
+	State string `json:"state"`
+	Goal  string `json:"goal"`
+	// StartDate and EndDate are when it was planned to run, CompleteDate is when it was completed. Zero when not set.
+	StartDate    time.Time `json:"startDate"`
+	EndDate      time.Time `json:"endDate"`
+	CompleteDate time.Time `json:"completeDate"`
+}
+
+// ImportRelease is a version an issue of another tool is to be fixed in
+type ImportRelease struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Released    bool   `json:"released"`
+	// StartDate and ReleaseDate are zero when not set
+	StartDate   time.Time `json:"startDate"`
+	ReleaseDate time.Time `json:"releaseDate"`
+}
+
 // ImportItem is an issue of another tool in the shape every source is turned into before it becomes a work item
 type ImportItem struct {
 	// ID stays the same when the issue is moved, Key is what people call it
@@ -69,6 +99,12 @@ type ImportItem struct {
 	Assignee *ImportPerson `json:"assignee"`
 	Reporter *ImportPerson `json:"reporter"`
 	Links    []ImportLink  `json:"links"`
+
+	// Sprints and Releases are all those the issue has been in, and is to be fixed in. A work item has one of each.
+	Sprints  []ImportSprint  `json:"sprints"`
+	Releases []ImportRelease `json:"releases"`
+	// ResolvedAt is when the issue was done, zero while it is not
+	ResolvedAt time.Time `json:"resolvedAt"`
 
 	// Comments are those that can be imported, oldest first, up to ImportMaxCommentsPerItem. The others are counted.
 	Comments []ImportComment `json:"comments"`
@@ -147,6 +183,8 @@ const (
 	ImportFindingTooDeep            = "HIERARCHY_TOO_DEEP"
 	ImportFindingLinkConverted      = "LINK_CONVERTED"
 	ImportFindingLinkMissing        = "LINK_NOT_IN_IMPORT"
+	ImportFindingReleasesDropped    = "RELEASES_DROPPED"
+	ImportFindingSprintsNotStarted  = "SPRINTS_NOT_STARTED"
 	ImportFindingCommentsRestricted = "COMMENTS_RESTRICTED"
 	ImportFindingCommentsOver       = "COMMENTS_OVER"
 )
@@ -154,6 +192,14 @@ const (
 // ImportFinding counts the issues something is true of
 type ImportFinding struct {
 	Code  string `json:"code"`
+	Count int    `json:"count"`
+}
+
+// ImportGroupCount is how many issues are in a sprint or release of another tool
+type ImportGroupCount struct {
+	Name string `json:"name"`
+	// State is a sprint's, future, active or closed, and a release's, released or upcoming
+	State string `json:"state"`
 	Count int    `json:"count"`
 }
 
@@ -167,6 +213,8 @@ type ImportSummary struct {
 	Types      []ImportCount       `json:"types"`
 	Statuses   []ImportCount       `json:"statuses"`
 	Priorities []ImportCount       `json:"priorities"`
+	Sprints    []ImportGroupCount  `json:"sprints"`
+	Releases   []ImportGroupCount  `json:"releases"`
 	People     []ImportPersonCount `json:"people"`
 	Findings   []ImportFinding     `json:"findings"`
 }
@@ -227,6 +275,9 @@ type ImportPreview struct {
 	Create int `json:"create"`
 	// Comments is how many comments are made on them
 	Comments int `json:"comments"`
+	// NewSprints and NewReleases are those made, the others have a name the project already uses and are joined
+	NewSprints  int `json:"newSprints"`
+	NewReleases int `json:"newReleases"`
 	// ParentDropped is how many issues' parents can't be kept because of the types they became, as a work item's
 	// parent must be one level above it. The issue is linked to its parent as related instead.
 	ParentDropped int `json:"parentDropped"`

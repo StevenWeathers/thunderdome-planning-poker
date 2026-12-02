@@ -6931,6 +6931,65 @@ type RootTranslation = {
 	 * @param {unknown} count
 	 */
 	projectImportPreviewComments: RequiredParams<'count'>
+	/**
+	 * S​p​r​i​n​t​s​ ​a​n​d​ ​r​e​l​e​a​s​e​s
+	 */
+	projectImportSprintsReleases: string
+	/**
+	 * M​a​d​e​ ​i​n​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​f​r​o​m​ ​J​i​r​a​.​ ​O​n​e​ ​w​i​t​h​ ​a​ ​n​a​m​e​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​h​a​s​ ​a​l​r​e​a​d​y​ ​i​s​ ​j​o​i​n​e​d​,​ ​n​o​t​ ​m​a​d​e​ ​a​g​a​i​n​.
+	 */
+	projectImportGroupHint: string
+	/**
+	 * S​p​r​i​n​t​s
+	 */
+	projectImportSprints: string
+	/**
+	 * R​e​l​e​a​s​e​s
+	 */
+	projectImportReleases: string
+	/**
+	 * {​n​a​m​e​}​ ​(​{​s​t​a​t​e​}​,​ ​{​c​o​u​n​t​}​)
+	 * @param {unknown} count
+	 * @param {unknown} name
+	 * @param {unknown} state
+	 */
+	projectImportGroupEntry: RequiredParams<'count' | 'name' | 'state'>
+	/**
+	 * c​o​m​p​l​e​t​e​d
+	 */
+	projectImportStateCompleted: string
+	/**
+	 * r​u​n​n​i​n​g
+	 */
+	projectImportStateRunning: string
+	/**
+	 * p​l​a​n​n​e​d
+	 */
+	projectImportStatePlanned: string
+	/**
+	 * r​e​l​e​a​s​e​d
+	 */
+	projectImportStateReleased: string
+	/**
+	 * u​p​c​o​m​i​n​g
+	 */
+	projectImportStateUpcoming: string
+	/**
+	 * {​c​o​u​n​t​}​ ​i​s​s​u​e​s​ ​a​r​e​ ​t​o​ ​b​e​ ​f​i​x​e​d​ ​i​n​ ​m​o​r​e​ ​t​h​a​n​ ​o​n​e​ ​v​e​r​s​i​o​n​.​ ​A​ ​w​o​r​k​ ​i​t​e​m​ ​h​a​s​ ​o​n​e​ ​r​e​l​e​a​s​e​,​ ​s​o​ ​e​a​c​h​ ​i​s​ ​p​u​t​ ​i​n​ ​t​h​e​ ​l​a​t​e​s​t​.
+	 * @param {unknown} count
+	 */
+	projectImportFindingReleasesDropped: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​s​p​r​i​n​t​s​ ​a​r​e​ ​r​u​n​n​i​n​g​ ​i​n​ ​J​i​r​a​ ​b​e​s​i​d​e​ ​a​n​o​t​h​e​r​.​ ​A​ ​p​r​o​j​e​c​t​ ​r​u​n​s​ ​o​n​e​ ​s​p​r​i​n​t​ ​a​t​ ​a​ ​t​i​m​e​,​ ​s​o​ ​t​h​e​y​ ​a​r​e​ ​m​a​d​e​ ​p​l​a​n​n​e​d​.
+	 * @param {unknown} count
+	 */
+	projectImportFindingSprintsNotStarted: RequiredParams<'count'>
+	/**
+	 * {​s​p​r​i​n​t​s​}​ ​s​p​r​i​n​t​s​ ​a​n​d​ ​{​r​e​l​e​a​s​e​s​}​ ​r​e​l​e​a​s​e​s​ ​w​i​l​l​ ​b​e​ ​m​a​d​e​.​ ​T​h​o​s​e​ ​w​i​t​h​ ​a​ ​n​a​m​e​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​h​a​s​ ​a​r​e​ ​j​o​i​n​e​d​.
+	 * @param {unknown} releases
+	 * @param {unknown} sprints
+	 */
+	projectImportPreviewGroups: RequiredParams<'releases' | 'sprints'>
 }
 
 export type TranslationFunctions = {
@@ -13664,6 +13723,58 @@ export type TranslationFunctions = {
 	 * {count} comments will be added.
 	 */
 	projectImportPreviewComments: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Sprints and releases
+	 */
+	projectImportSprintsReleases: () => LocalizedString
+	/**
+	 * Made in the project from Jira. One with a name the project has already is joined, not made again.
+	 */
+	projectImportGroupHint: () => LocalizedString
+	/**
+	 * Sprints
+	 */
+	projectImportSprints: () => LocalizedString
+	/**
+	 * Releases
+	 */
+	projectImportReleases: () => LocalizedString
+	/**
+	 * {name} ({state}, {count})
+	 */
+	projectImportGroupEntry: (arg: { count: unknown, name: unknown, state: unknown }) => LocalizedString
+	/**
+	 * completed
+	 */
+	projectImportStateCompleted: () => LocalizedString
+	/**
+	 * running
+	 */
+	projectImportStateRunning: () => LocalizedString
+	/**
+	 * planned
+	 */
+	projectImportStatePlanned: () => LocalizedString
+	/**
+	 * released
+	 */
+	projectImportStateReleased: () => LocalizedString
+	/**
+	 * upcoming
+	 */
+	projectImportStateUpcoming: () => LocalizedString
+	/**
+	 * {count} issues are to be fixed in more than one version. A work item has one release, so each is put in the latest.
+	 */
+	projectImportFindingReleasesDropped: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {count} sprints are running in Jira beside another. A project runs one sprint at a time, so they are made planned.
+	 */
+	projectImportFindingSprintsNotStarted: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {sprints} sprints and {releases} releases will be made. Those with a name the project has are joined.
+	 */
+	projectImportPreviewGroups: (arg: { releases: unknown, sprints: unknown }) => LocalizedString
 }
 
 export type Formatters = {}

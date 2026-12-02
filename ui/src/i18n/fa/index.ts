@@ -1718,6 +1718,23 @@ const fa: Translation = {
   projectImportFindingCommentsOver:
     '{count} نظر به دلیل خارج بودن از ۵۰۰ نظر اول یک مسئله یا بیش از حد طولانی بودن کنار گذاشته می‌شود.',
   projectImportPreviewComments: '{count} نظر اضافه خواهد شد.',
+  projectImportSprintsReleases: 'اسپرینت‌ها و انتشارها',
+  projectImportGroupHint:
+    'از Jira در پروژه ساخته می‌شوند. موردی که نامش در پروژه هست، دوباره ساخته نمی‌شود و به آن متصل می‌شود.',
+  projectImportSprints: 'اسپرینت‌ها',
+  projectImportReleases: 'انتشارها',
+  projectImportGroupEntry: '{name} ({state}، {count})',
+  projectImportStateCompleted: 'تکمیل‌شده',
+  projectImportStateRunning: 'در حال اجرا',
+  projectImportStatePlanned: 'برنامه‌ریزی‌شده',
+  projectImportStateReleased: 'منتشرشده',
+  projectImportStateUpcoming: 'پیش‌رو',
+  projectImportFindingReleasesDropped:
+    '{count} مسئله باید در بیش از یک نسخه رفع شوند. هر آیتم کاری یک انتشار دارد، پس هرکدام در جدیدترین قرار می‌گیرد.',
+  projectImportFindingSprintsNotStarted:
+    '{count} اسپرینت در Jira در کنار دیگری در حال اجراست. یک پروژه هم‌زمان یک اسپرینت اجرا می‌کند، پس به‌صورت برنامه‌ریزی‌شده ساخته می‌شوند.',
+  projectImportPreviewGroups:
+    '{sprints} اسپرینت و {releases} انتشار ساخته می‌شود. مواردی که نامشان در پروژه هست متصل می‌شوند.',
 };
 
 export default fa;

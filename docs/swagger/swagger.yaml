@@ -2348,6 +2348,17 @@ definitions:
       count:
         type: integer
     type: object
+  thunderdome.ImportGroupCount:
+    properties:
+      count:
+        type: integer
+      name:
+        type: string
+      state:
+        description: State is a sprint's, future, active or closed, and a release's,
+          released or upcoming
+        type: string
+    type: object
   thunderdome.ImportMapping:
     properties:
       people:
@@ -2424,6 +2435,12 @@ definitions:
         type: integer
       newPriorities:
         type: integer
+      newReleases:
+        type: integer
+      newSprints:
+        description: NewSprints and NewReleases are those made, the others have a
+          name the project already uses and are joined
+        type: integer
       newStatuses:
         type: integer
       newTypes:
@@ -2470,6 +2487,14 @@ definitions:
       priorities:
         items:
           $ref: '#/definitions/thunderdome.ImportCount'
+        type: array
+      releases:
+        items:
+          $ref: '#/definitions/thunderdome.ImportGroupCount'
+        type: array
+      sprints:
+        items:
+          $ref: '#/definitions/thunderdome.ImportGroupCount'
         type: array
       statuses:
         items:
