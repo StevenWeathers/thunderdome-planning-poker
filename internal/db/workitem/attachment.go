@@ -15,7 +15,7 @@ import (
 )
 
 const attachmentColumns = `a.id, a.item_id, a.name, a.content_type, a.size, a.created_at, u.id, COALESCE(u.name, ''),
-	COALESCE(u.email, ''), COALESCE(u.avatar, ''), COALESCE(u.picture, '')`
+	COALESCE(u.email, ''), COALESCE(u.avatar, ''), COALESCE(u.picture, ''), a.imported_author`
 
 const attachmentTables = `FROM thunderdome.project_item_attachment a
 	LEFT JOIN thunderdome.users u ON u.id = a.created_by`
@@ -27,7 +27,7 @@ func scanAttachment(row interface{ Scan(dest ...any) error }, extra ...any) (*th
 	var email string
 	if err := row.Scan(
 		append([]any{&a.ID, &a.ItemID, &a.Name, &a.ContentType, &a.Size, &a.CreatedAt, &authorID, &author.Name,
-			&email, &author.Avatar, &author.PictureURL}, extra...)...); err != nil {
+			&email, &author.Avatar, &author.PictureURL, &a.ImportedAuthor}, extra...)...); err != nil {
 		return nil, err
 	}
 	if authorID.Valid {
@@ -108,25 +108,47 @@ func (s *Service) ListItemAttachments(ctx context.Context, projectID string, ite
 func (s *Service) CreateItemAttachment(ctx context.Context, projectID string, itemID string, userID string,
 	file thunderdome.ItemAttachmentFile, maxTotalBytes int64,
 ) (*thunderdome.ItemAttachment, error) {
+	id, _, err := s.addAttachment(ctx, projectID, itemID, userID, file, maxTotalBytes, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return s.getAttachment(ctx, id)
+}
+
+// copiedAttachment says an attachment is copied from another tool, which is recorded and not made known in the item's
+// history
+type copiedAttachment struct {
+	externalID string
+	author     string
+	createdAt  time.Time
+}
+
+// addAttachment keeps the file and adds its row, returning the ID of the attachment, and whether it was there already
+// when it is a copy of one from another tool
+func (s *Service) addAttachment(ctx context.Context, projectID string, itemID string, userID string,
+	file thunderdome.ItemAttachmentFile, maxTotalBytes int64, copied *copiedAttachment,
+) (string, bool, error) {
 	backend := s.Storage.ActiveBackend()
 	if backend == nil {
-		return nil, thunderdome.ErrAttachmentsUnavailable
+		return "", false, thunderdome.ErrAttachmentsUnavailable
 	}
 	// an item that isn't there, or can't be changed, is found out before the file is kept
 	if err := ensureActive(ctx, s.DB, projectID, itemID); err != nil {
-		return nil, err
+		return "", false, err
 	}
 
 	// the file is kept before the project is locked, for as long as keeping it takes, and taken away again when it
 	// isn't saved
 	key, err := storage.NewKey(storage.KindItemAttachment)
 	if err != nil {
-		return nil, err
+		return "", false, err
 	}
 	if err := backend.Put(ctx, key, file.ContentType, file.Data); err != nil {
-		return nil, fmt.Errorf("keep item attachment error: %w", err)
+		return "", false, fmt.Errorf("keep item attachment error: %w", err)
 	}
 	var id string
+	existed := false
 	defer func() {
 		if id == "" {
 			s.forgetAttachment(ctx, backend, key)
@@ -136,6 +158,20 @@ func (s *Service) CreateItemAttachment(ctx context.Context, projectID string, it
 	err = s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
 		if err := ensureActive(ctx, tx, projectID, itemID); err != nil {
 			return err
+		}
+
+		if copied != nil {
+			var found string
+			err := tx.QueryRowContext(ctx,
+				`SELECT id FROM thunderdome.project_item_attachment WHERE item_id = $1 AND external_id = $2`,
+				itemID, copied.externalID).Scan(&found)
+			if err == nil {
+				existed = true
+				return nil
+			}
+			if !errors.Is(err, sql.ErrNoRows) {
+				return fmt.Errorf("find copied item attachment error: %w", err)
+			}
 		}
 
 		// the project lock keeps simultaneous uploads from passing the total together
@@ -149,29 +185,42 @@ func (s *Service) CreateItemAttachment(ctx context.Context, projectID string, it
 			return thunderdome.ErrAttachmentQuotaReached
 		}
 
+		var externalID, author any
+		createdAt := time.Now()
+		if copied != nil {
+			externalID, author = copied.externalID, copied.author
+			if !copied.createdAt.IsZero() && copied.createdAt.Before(createdAt) {
+				createdAt = copied.createdAt
+			}
+		}
 		if err := tx.QueryRowContext(ctx,
 			`INSERT INTO thunderdome.project_item_attachment
-				(project_id, item_id, created_by, name, content_type, size, storage, storage_key)
-			VALUES ($1, $2, NULLIF($3, '')::uuid, $4, $5, $6, $7, $8) RETURNING id`,
-			projectID, itemID, userID, file.Name, file.ContentType, len(file.Data), backend.Name(), key,
+				(project_id, item_id, created_by, name, content_type, size, storage, storage_key, external_id,
+				imported_author, created_at)
+			VALUES ($1, $2, NULLIF($3, '')::uuid, $4, $5, $6, $7, $8, $9, COALESCE($10, ''), $11) RETURNING id`,
+			projectID, itemID, userID, file.Name, file.ContentType, len(file.Data), backend.Name(), key, externalID, author,
+			createdAt,
 		).Scan(&id); err != nil {
 			id = ""
 			return fmt.Errorf("create item attachment error: %w", err)
 		}
 
-		if err := recordAttachment(ctx, tx, itemID, userID, id, file.Name, true); err != nil {
-			id = ""
-			return err
+		// an import has its own line in the item's history
+		if copied == nil {
+			if err := recordAttachment(ctx, tx, itemID, userID, id, file.Name, true); err != nil {
+				id = ""
+				return err
+			}
 		}
 
 		return nil
 	})
 	if err != nil {
 		id = ""
-		return nil, err
+		return "", false, err
 	}
 
-	return s.getAttachment(ctx, id)
+	return id, existed, nil
 }
 
 func (s *Service) getAttachment(ctx context.Context, attachmentID string) (*thunderdome.ItemAttachment, error) {

@@ -1736,6 +1736,16 @@ const fa: Translation = {
   projectImportFindingCommentsOver:
     '{count} نظر به دلیل خارج بودن از ۵۰۰ نظر اول یک مسئله یا بیش از حد طولانی بودن کنار گذاشته می‌شود.',
   projectImportPreviewComments: '{count} نظر اضافه خواهد شد.',
+  projectImportAttachments: 'پیوست‌ها',
+  projectImportAttachmentsCopy: 'کپی فایل‌های پیوست‌شده به مسائل ({count} فایل، {size})',
+  projectImportAttachmentsHint:
+    'فایل‌ها با اتصال Jira شما کپی و اینجا نگهداری می‌شوند و همه کسانی که می‌توانند پروژه را باز کنند، از جمله افرادی که نمی‌توانند مسئله را در Jira باز کنند، می‌توانند آن‌ها را دانلود کنند. فایل‌هایی که نمی‌توان اینجا پیوست کرد کنار گذاشته می‌شوند.',
+  projectImportPreviewAttachments: '{count} فایل ({size}) کپی خواهد شد.',
+  projectImportPreviewAttachmentsLeftOut:
+    '{count} فایل را نمی‌توان کپی کرد: نوع آن‌ها پذیرفته نیست، بیش از حد بزرگ‌اند یا از تعداد مجاز یک مسئله بیشترند.',
+  projectImportCopyingFiles: 'در حال کپی فایل‌ها',
+  projectImportCopiedCount: 'تا اکنون {count} فایل انجام شده است',
+  projectImportReportFiles: '{copied} فایل کپی شد، {skipped} کنار گذاشته شد و {failed} فایل دریافت نشد.',
   projectImportSprintsReleases: 'اسپرینت‌ها و انتشارها',
   projectImportGroupHint:
     'از Jira در پروژه ساخته می‌شوند. موردی که نامش در پروژه هست، دوباره ساخته نمی‌شود و به آن متصل می‌شود.',

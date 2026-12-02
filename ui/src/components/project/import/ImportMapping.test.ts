@@ -1,7 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page, userEvent } from 'vitest/browser';
 import ImportMapping from './ImportMapping.svelte';
+import { AppConfig } from '../../../config';
 import type { ProjectImport } from '../../../types/projectimport';
 
 const json = (data: unknown) => Promise.resolve({ json: () => Promise.resolve({ data }) });
@@ -143,6 +144,7 @@ describe('ImportMapping', () => {
       statuses: { Backlog: 's-todo', Closed: 's-done' },
       priorities: { High: 'p-high', Highest: '' },
       people: { a: 'user-ada' },
+      includeAttachments: false,
     });
 
     await userEvent.click(page.getByTestId('import-run'));
@@ -405,5 +407,86 @@ describe('ImportMapping', () => {
       expect(notifications.danger).toHaveBeenCalledWith(expect.stringContaining('Some choices are missing')),
     );
     expect(page.getByTestId('import-preview').query()).toBeNull();
+  });
+});
+
+describe('ImportMapping attachments', () => {
+  const withFiles = (change: Partial<ProjectImport> = {}) => {
+    const projectImport = imported(change);
+    projectImport.summary = { ...projectImport.summary!, attachments: 3, attachmentBytes: 1536 * 1024 };
+
+    return projectImport;
+  };
+
+  afterEach(() => {
+    (AppConfig as any).FeatureProjectAttachments = false;
+  });
+
+  it('offers to copy the files only where they can be kept', async () => {
+    (AppConfig as any).FeatureProjectAttachments = false;
+    setup({}, withFiles());
+
+    await expect.element(page.getByTestId('map-type-Task')).toBeVisible();
+    expect(page.getByTestId('import-attachments').query()).toBeNull();
+  });
+
+  it('offers nothing when the issues have no files', async () => {
+    (AppConfig as any).FeatureProjectAttachments = true;
+    setup();
+
+    await expect.element(page.getByTestId('map-type-Task')).toBeVisible();
+    expect(page.getByTestId('import-attachments').query()).toBeNull();
+  });
+
+  it('copies them unless told not to, and says how many and how large', async () => {
+    (AppConfig as any).FeatureProjectAttachments = true;
+    const { xfetch } = setup({}, withFiles());
+
+    await userEvent.selectOptions(page.getByTestId('map-status-Closed'), 's-done');
+    const box = page.getByTestId('import-include-attachments');
+    await expect.element(box).toBeChecked();
+    await expect.element(page.getByTestId('import-attachments')).toHaveTextContent('3 files, 1.5 MB');
+
+    await userEvent.click(page.getByTestId('import-preview-button'));
+    await vi.waitFor(() => expect(calls(xfetch, 'PUT')).toHaveLength(1));
+    expect(calls(xfetch, 'PUT')[0][1].body.includeAttachments).toBe(true);
+
+    await userEvent.click(box);
+    await userEvent.click(page.getByTestId('import-preview-button'));
+    await vi.waitFor(() => expect(calls(xfetch, 'PUT')).toHaveLength(2));
+    expect(calls(xfetch, 'PUT')[1][1].body.includeAttachments).toBe(false);
+  });
+
+  it('keeps what was chosen before', async () => {
+    (AppConfig as any).FeatureProjectAttachments = true;
+    setup({}, withFiles(), { saved: { ...options.suggested, includeAttachments: false } as any });
+
+    await expect.element(page.getByTestId('import-include-attachments')).not.toBeChecked();
+  });
+
+  it('says how many files will be copied and how many can not be', async () => {
+    (AppConfig as any).FeatureProjectAttachments = true;
+    setup(
+      {
+        [`PUT ${base}/mapping`]: () =>
+          json({
+            create: 7,
+            attachments: 2,
+            attachmentBytes: 2048,
+            attachmentsLeftOut: 1,
+            peopleMatched: 1,
+            peopleAsText: 0,
+          }),
+      },
+      withFiles(),
+    );
+    await userEvent.selectOptions(page.getByTestId('map-status-Closed'), 's-done');
+
+    await userEvent.click(page.getByTestId('import-preview-button'));
+
+    await expect
+      .element(page.getByTestId('import-preview-attachments'))
+      .toHaveTextContent('2 files (2 KB) will be copied.');
+    await expect.element(page.getByTestId('import-preview-attachments-left-out')).toHaveTextContent('1 files can');
   });
 });

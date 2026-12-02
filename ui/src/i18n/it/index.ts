@@ -1756,6 +1756,16 @@ const it: Translation = {
   projectImportFindingCommentsOver:
     '{count} commenti vengono omessi perché oltre i primi 500 di un ticket, o troppo lunghi.',
   projectImportPreviewComments: 'Verranno aggiunti {count} commenti.',
+  projectImportAttachments: 'Allegati',
+  projectImportAttachmentsCopy: 'Copia i file allegati alle issue ({count} file, {size})',
+  projectImportAttachmentsHint:
+    'I file vengono copiati con la tua connessione Jira e conservati qui, dove tutti quelli che possono aprire il progetto possono scaricarli, comprese le persone che non possono aprire la issue in Jira. I file che non possono essere allegati qui vengono esclusi.',
+  projectImportPreviewAttachments: 'Verranno copiati {count} file ({size}).',
+  projectImportPreviewAttachmentsLeftOut:
+    '{count} file non possono essere copiati: sono di un tipo non accettato, troppo grandi o oltre il numero che una issue può avere.',
+  projectImportCopyingFiles: 'Copia dei file',
+  projectImportCopiedCount: '{count} file completati finora',
+  projectImportReportFiles: '{copied} file copiati, {skipped} esclusi e {failed} non è stato possibile ottenerli.',
   projectImportSprintsReleases: 'Sprint e release',
   projectImportGroupHint:
     'Creati nel progetto da Jira. Uno con un nome che il progetto ha già viene unito, non creato di nuovo.',

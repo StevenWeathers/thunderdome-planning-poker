@@ -416,6 +416,8 @@ the upload route isn't there. Turn on a directory or a bucket first, as describe
 - **Files already attached stay available** to the API, and can be removed, if files go back into the database and
   the place they are kept is still set up. Nothing new can be attached and the page doesn't show them.
 - **`migrate-images` moves them too,** between a directory and a bucket.
+- **A Jira project import can copy the files of its issues** into attachments, when the person importing ticks it. The
+  server downloads them with that person's Jira connection, so they count against the same limits.
 - Back up the files with the database, as for images. A file that is missing can't be downloaded.
 
 ## Optional configuration items

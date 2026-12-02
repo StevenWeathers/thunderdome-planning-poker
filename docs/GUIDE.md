@@ -699,8 +699,7 @@ What the import makes:
 - Work items keep their **original created and updated times**, and the Jira number where the project hasn't issued
   it yet, so `ABC-12` becomes `KEY-12`. Other issues take the next free number, and numbers are never reused.
 - Each item has the Jira key and link as its **external reference**, and its history starts with **Imported from**
-  the key. Descriptions are cleaned like any description. Images stay links to Jira, and Jira's attachments aren't
-  copied.
+  the key. Descriptions are cleaned like any description. Images in them stay links to Jira.
 - A parent stays where the types allow it: an epic holds items and an item holds sub-tasks. Where they don't, the item
   is linked to its parent as **related** instead.
 - **Nobody is notified**, and nobody starts watching.
@@ -727,6 +726,16 @@ What the import makes:
   - A project runs one sprint at a time. When Jira has several running, the one that began last stays running and the
     others are made planned, and so is a running sprint when the project already has one.
   - A sprint only shows through the issues that are in it, so one with none isn't made.
+- **Attachments** can be copied too, where the server keeps files in a directory or a bucket (see [Attachments](#attachments)),
+  and only when the issues have some. **Copy the files attached to the issues** is ticked then, and the preview says how
+  many will be copied and how large they are. They are fetched with your Jira connection after the work items are made,
+  so the import shows **Copying files** for a while, and **everyone who can open the project can then download them**,
+  including people who can't open the issue in Jira. Each keeps the day it was attached and who attached it, matched to a
+  member of the project like comment authors, otherwise by name. Files are left out and counted when they are of a type
+  that attachments don't accept, larger than the server allows, or would fill the project, when an issue has more than
+  50, or when what arrived isn't what its name says. A file Jira won't give is counted as failed. If your connection stops
+  working meanwhile, the work items stay and the rest of the files are counted as failed. Files that were copied are
+  not copied again when the project is imported again.
 - Jira's custom fields aren't imported.
 
 An issue that fails is skipped and counted in the report, and the rest go on. **Cancel import** stops it at any point

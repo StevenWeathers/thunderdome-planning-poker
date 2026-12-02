@@ -52,6 +52,8 @@ type ItemAttachment struct {
 	CreatedAt   time.Time `json:"createdAt"`
 	// CreatedBy is nil when their account is gone
 	CreatedBy *ItemAssignee `json:"createdBy"`
+	// ImportedAuthor names who attached it in the tool it was imported from, when there is no account to show
+	ImportedAuthor string `json:"importedAuthor,omitempty"`
 }
 
 // ItemAttachmentList is an item's attachments and how much of the project's room they and the others use
@@ -216,4 +218,11 @@ func docxAttachment(data []byte) (string, bool) {
 	}
 
 	return contentType, typed && document
+}
+
+// ItemAttachmentNameAllowed says whether a file name ends in an extension that can be attached
+func ItemAttachmentNameAllowed(name string) bool {
+	_, ok := itemAttachmentTypes[strings.ToLower(path.Ext(cleanAttachmentName(name)))]
+
+	return ok
 }

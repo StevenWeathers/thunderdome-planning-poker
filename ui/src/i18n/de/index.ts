@@ -1759,6 +1759,17 @@ const de: Translation = {
   projectImportFindingCommentsOver:
     '{count} Kommentare werden ausgelassen, weil sie über die ersten 500 eines Vorgangs hinausgehen oder zu lang sind.',
   projectImportPreviewComments: '{count} Kommentare werden hinzugefügt.',
+  projectImportAttachments: 'Anhänge',
+  projectImportAttachmentsCopy: 'Die an die Vorgänge angehängten Dateien kopieren ({count} Dateien, {size})',
+  projectImportAttachmentsHint:
+    'Die Dateien werden mit Ihrer Jira-Verbindung kopiert und hier gespeichert. Alle, die das Projekt öffnen können, können sie herunterladen, auch Personen, die den Vorgang in Jira nicht öffnen können. Dateien, die hier nicht angehängt werden können, werden ausgelassen.',
+  projectImportPreviewAttachments: '{count} Dateien ({size}) werden kopiert.',
+  projectImportPreviewAttachmentsLeftOut:
+    '{count} Dateien können nicht kopiert werden: Sie haben einen nicht akzeptierten Typ, sind zu groß oder übersteigen die Anzahl, die ein Vorgang haben darf.',
+  projectImportCopyingFiles: 'Dateien werden kopiert',
+  projectImportCopiedCount: '{count} Dateien bisher erledigt',
+  projectImportReportFiles:
+    '{copied} Dateien kopiert, {skipped} ausgelassen und {failed} konnten nicht abgerufen werden.',
   projectImportSprintsReleases: 'Sprints und Releases',
   projectImportGroupHint:
     'Werden aus Jira im Projekt angelegt. Eines mit einem Namen, den das Projekt schon hat, wird verknüpft und nicht erneut angelegt.',

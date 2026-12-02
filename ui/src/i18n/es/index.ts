@@ -1751,6 +1751,16 @@ const es: Translation = {
   projectImportFindingCommentsOver:
     '{count} comentarios se omiten por pasar de los primeros 500 de una incidencia o ser demasiado largos.',
   projectImportPreviewComments: 'Se añadirán {count} comentarios.',
+  projectImportAttachments: 'Archivos adjuntos',
+  projectImportAttachmentsCopy: 'Copiar los archivos adjuntos de las incidencias ({count} archivos, {size})',
+  projectImportAttachmentsHint:
+    'Los archivos se copian con tu conexión de Jira y se guardan aquí, donde todos los que pueden abrir el proyecto pueden descargarlos, incluidas las personas que no pueden abrir la incidencia en Jira. Los archivos que no se pueden adjuntar aquí se omiten.',
+  projectImportPreviewAttachments: 'Se copiarán {count} archivos ({size}).',
+  projectImportPreviewAttachmentsLeftOut:
+    'No se pueden copiar {count} archivos: son de un tipo no aceptado, demasiado grandes o exceden los que puede tener una incidencia.',
+  projectImportCopyingFiles: 'Copiando archivos',
+  projectImportCopiedCount: '{count} archivos hasta ahora',
+  projectImportReportFiles: '{copied} archivos copiados, {skipped} omitidos y {failed} no se pudieron obtener.',
   projectImportSprintsReleases: 'Sprints y versiones',
   projectImportGroupHint:
     'Se crean en el proyecto desde Jira. Una con un nombre que el proyecto ya tiene se une, no se vuelve a crear.',

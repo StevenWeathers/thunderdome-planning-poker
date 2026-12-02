@@ -29,6 +29,8 @@ func Summarize(items []thunderdome.ImportItem, truncated bool) thunderdome.Impor
 	findings := map[string]int{}
 	// comments are counted themselves, as the people and issues they are on are counted elsewhere
 	var comments, restricted, over int
+	var attachments int
+	var attachmentBytes int64
 	// the sprints and releases the issues are in, each once, and how many issues are in each
 	sprints := map[string]*thunderdome.ImportGroupCount{}
 	releases := map[string]*thunderdome.ImportGroupCount{}
@@ -78,6 +80,10 @@ func Summarize(items []thunderdome.ImportItem, truncated bool) thunderdome.Impor
 			namedOnce(&item.CommentAuthors[i])
 		}
 		comments += item.CommentCount
+		attachments += len(item.Attachments)
+		for _, a := range item.Attachments {
+			attachmentBytes += a.Size
+		}
 		restricted += item.CommentsRestricted
 		over += item.CommentsOver
 
@@ -158,8 +164,9 @@ func Summarize(items []thunderdome.ImportItem, truncated bool) thunderdome.Impor
 	}
 
 	summary := thunderdome.ImportSummary{
-		Total: len(items), Comments: comments, Truncated: truncated,
-		Sprints: sortedGroups(sprints), Releases: sortedGroups(releases),
+		Total: len(items), Comments: comments, Attachments: attachments, AttachmentBytes: attachmentBytes,
+		Truncated: truncated,
+		Sprints:   sortedGroups(sprints), Releases: sortedGroups(releases),
 		Types: sortedCounts(types), Statuses: sortedCounts(statuses), Priorities: sortedCounts(priorities),
 		People: make([]thunderdome.ImportPersonCount, 0, len(people)), Findings: make([]thunderdome.ImportFinding, 0, len(findings)),
 	}

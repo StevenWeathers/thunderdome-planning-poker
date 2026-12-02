@@ -1745,6 +1745,16 @@ const ru: Translation = {
   projectImportFindingCommentsOver:
     '{count} комментариев пропускаются, так как они идут после первых 500 в задаче или слишком длинные.',
   projectImportPreviewComments: 'Будет добавлено комментариев: {count}.',
+  projectImportAttachments: 'Вложения',
+  projectImportAttachmentsCopy: 'Скопировать файлы, прикреплённые к задачам ({count} файлов, {size})',
+  projectImportAttachmentsHint:
+    'Файлы копируются с помощью вашего подключения к Jira и хранятся здесь, где их может скачать любой, кто может открыть проект, включая тех, кто не может открыть задачу в Jira. Файлы, которые нельзя прикрепить здесь, пропускаются.',
+  projectImportPreviewAttachments: 'Будет скопировано файлов: {count} ({size}).',
+  projectImportPreviewAttachmentsLeftOut:
+    'Не удастся скопировать файлов: {count}. Они неподдерживаемого типа, слишком большие или превышают число, допустимое для задачи.',
+  projectImportCopyingFiles: 'Копирование файлов',
+  projectImportCopiedCount: 'Обработано файлов: {count}',
+  projectImportReportFiles: 'Скопировано файлов: {copied}, пропущено: {skipped}, не удалось получить: {failed}.',
   projectImportSprintsReleases: 'Спринты и релизы',
   projectImportGroupHint:
     'Создаются в проекте из Jira. Если имя уже есть в проекте, то он присоединяется, а не создаётся заново.',

@@ -424,6 +424,133 @@ test.describe(
       ]);
     });
 
+    test("copies the files attached to the issues, leaving out those that can't be", async ({
+      page,
+      member,
+      connection,
+      fakeJira,
+      testDatabase,
+    }) => {
+      const { seeder, pool } = testDatabase;
+      const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+      await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [member.id]);
+      const org = await seeder.createOrganization(`Files Org ${run}`, member.id);
+      const team = await seeder.createOrgTeam(`Files Team ${run}`, org.id);
+      await seeder.addUserToTeam(member.id, team.id);
+      const created = await pool.query(
+        `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('FIL', $1, $2) RETURNING id`,
+        [`Files ${run}`, team.id],
+      );
+      const projectId = created.rows[0].id;
+
+      const ada = { key: "ada", displayName: "Ada Jira", emailAddress: member.email };
+      fakeJira.issues[0].attachments = [
+        {
+          id: "101",
+          filename: "notes.txt",
+          mimeType: "text/plain",
+          body: "Steps to reproduce",
+          author: ada,
+        },
+        { id: "102", filename: "spec.pdf", mimeType: "application/pdf", body: "%PDF-1.4 a spec" },
+        // not what its name says, which is found out once it is fetched
+        { id: "103", filename: "fake.pdf", mimeType: "application/pdf", body: "not a pdf" },
+        // a type that isn't accepted
+        { id: "104", filename: "run.exe", mimeType: "application/octet-stream", body: "MZ..." },
+      ];
+      fakeJira.issues[1].assignee = ada;
+
+      const importing = new ProjectImportPage(page);
+      await importing.goto(projectId);
+      await importing.read(connection.id);
+
+      await expect(page.getByTestId("import-attachments")).toContainText("4 files");
+      await expect(page.getByTestId("import-include-attachments")).toBeChecked();
+      await importing.previewButton.click();
+      await expect(page.getByTestId("import-preview-attachments")).toContainText("3 files (");
+      await expect(page.getByTestId("import-preview-attachments-left-out")).toContainText(
+        "1 files can't be copied",
+      );
+      await importing.runButton.click();
+
+      await expect(importing.report).toContainText("3 made", { timeout: 30_000 });
+      await expect(page.getByTestId("import-report-files")).toContainText(
+        "2 files copied, 2 left out and 0 could not be had.",
+      );
+
+      // fetched with the importer's own token
+      const fetched = fakeJira.requests.filter((r) => r.path.startsWith("/secure/attachment/10"));
+      expect(fetched.map((r) => r.path).sort()).toEqual([
+        "/secure/attachment/101/notes.txt",
+        "/secure/attachment/102/spec.pdf",
+        "/secure/attachment/103/fake.pdf",
+      ]);
+      expect(fetched.every((r) => r.authorization === `Bearer ${fakeJira.token}`)).toBe(true);
+
+      const items = new ProjectItemsPage(page);
+      await items.goto(projectId);
+      await items.openPage("Fix the login page");
+      const files = page.getByTestId("item-attachment");
+      await expect(files).toHaveCount(2);
+      await expect(files.filter({ hasText: "notes.txt" })).toContainText(member.name);
+      await expect(page.getByTestId("item-attachments")).not.toContainText("run.exe");
+      await expect(page.getByTestId("item-attachments")).not.toContainText("fake.pdf");
+
+      const download = await page.request.get(
+        await page
+          .getByRole("link", { name: "notes.txt" })
+          .evaluate((link: HTMLAnchorElement) => link.href),
+      );
+      expect(await download.text()).toBe("Steps to reproduce");
+
+      // importing the same issues again copies no file twice
+      await importing.goto(projectId);
+      await page.getByTestId("import-again").click();
+      await importing.read(connection.id);
+      await importing.run();
+      await items.goto(projectId);
+      await items.openPage("Fix the login page");
+      await expect(page.getByTestId("item-attachment")).toHaveCount(2);
+    });
+
+    test("copies no file when told not to", async ({
+      page,
+      member,
+      connection,
+      fakeJira,
+      testDatabase,
+    }) => {
+      const { seeder, pool } = testDatabase;
+      const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+      const org = await seeder.createOrganization(`NoFiles Org ${run}`, member.id);
+      const team = await seeder.createOrgTeam(`NoFiles Team ${run}`, org.id);
+      await seeder.addUserToTeam(member.id, team.id);
+      const created = await pool.query(
+        `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('NOF', $1, $2) RETURNING id`,
+        [`No files ${run}`, team.id],
+      );
+      fakeJira.issues[0].attachments = [
+        { id: "111", filename: "notes.txt", mimeType: "text/plain", body: "kept in Jira" },
+      ];
+
+      const importing = new ProjectImportPage(page);
+      await importing.goto(created.rows[0].id);
+      await importing.read(connection.id);
+      await page.getByTestId("import-include-attachments").uncheck();
+      await importing.run();
+
+      await expect(importing.report).toContainText("3 made");
+      await expect(page.getByTestId("import-report-files")).toHaveCount(0);
+      expect(fakeJira.requests.filter((r) => r.path.startsWith("/secure/attachment/111"))).toEqual(
+        [],
+      );
+      const stored = await pool.query(
+        `SELECT COUNT(*)::int AS count FROM thunderdome.project_item_attachment WHERE project_id = $1`,
+        [created.rows[0].id],
+      );
+      expect(stored.rows[0].count).toBe(0);
+    });
+
     test("is for those who administer the project", async ({ page, member, testDatabase }) => {
       const { seeder, pool } = testDatabase;
       const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;

@@ -195,18 +195,21 @@ func serve(embedUseOS bool) {
 	connectionDataSvc := &integrationData.Service{DB: d.DB, Logger: logger, AESHashKey: d.Config.AESHashkey}
 	warnIfConnectionsUseDefaultKey(c, connectionDataSvc, logger)
 	integrationSvc := &integration.Service{
-		Registry:             integration.NewRegistry(jiraProvider.Cloud{}, jiraProvider.DataCenter{}),
-		Store:                connectionDataSvc,
-		Subscriptions:        subscriptionDataSvc,
-		SubscriptionsEnabled: c.Config.SubscriptionsEnabled,
-		HTTPClient:           httpx.New(httpx.Options{BlockPrivateAddresses: c.Config.IntegrationsBlockPrivateAddresses}),
-		Logger:               logger,
-		Estimates:            connectionDataSvc,
-		Links:                connectionDataSvc,
-		Images:               battleService,
-		Imports:              connectionDataSvc,
-		PathPrefix:           c.Http.PathPrefix,
-		Wake:                 make(chan struct{}, 1),
+		Registry:                   integration.NewRegistry(jiraProvider.Cloud{}, jiraProvider.DataCenter{}),
+		Store:                      connectionDataSvc,
+		Subscriptions:              subscriptionDataSvc,
+		SubscriptionsEnabled:       c.Config.SubscriptionsEnabled,
+		HTTPClient:                 httpx.New(httpx.Options{BlockPrivateAddresses: c.Config.IntegrationsBlockPrivateAddresses}),
+		Logger:                     logger,
+		Estimates:                  connectionDataSvc,
+		Links:                      connectionDataSvc,
+		Images:                     battleService,
+		Imports:                    connectionDataSvc,
+		PathPrefix:                 c.Http.PathPrefix,
+		Wake:                       make(chan struct{}, 1),
+		AttachmentsEnabled:         attachmentsEnabled,
+		AttachmentMaxBytes:         attachmentMaxBytes,
+		ProjectAttachmentsMaxBytes: projectAttachmentsMaxBytes,
 	}
 	projectDataSvc := &project.Service{DB: d.DB, Logger: logger}
 	healthCheckDataSvc := &healthcheck.Service{DB: d.DB}

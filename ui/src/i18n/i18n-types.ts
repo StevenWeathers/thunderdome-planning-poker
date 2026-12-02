@@ -7007,6 +7007,47 @@ type RootTranslation = {
 	 */
 	projectImportPreviewComments: RequiredParams<'count'>
 	/**
+	 * A​t​t​a​c​h​m​e​n​t​s
+	 */
+	projectImportAttachments: string
+	/**
+	 * C​o​p​y​ ​t​h​e​ ​f​i​l​e​s​ ​a​t​t​a​c​h​e​d​ ​t​o​ ​t​h​e​ ​i​s​s​u​e​s​ ​(​{​c​o​u​n​t​}​ ​f​i​l​e​s​,​ ​{​s​i​z​e​}​)
+	 * @param {unknown} count
+	 * @param {unknown} size
+	 */
+	projectImportAttachmentsCopy: RequiredParams<'count' | 'size'>
+	/**
+	 * T​h​e​ ​f​i​l​e​s​ ​a​r​e​ ​c​o​p​i​e​d​ ​w​i​t​h​ ​y​o​u​r​ ​J​i​r​a​ ​c​o​n​n​e​c​t​i​o​n​ ​a​n​d​ ​k​e​p​t​ ​h​e​r​e​,​ ​w​h​e​r​e​ ​e​v​e​r​y​o​n​e​ ​w​h​o​ ​c​a​n​ ​o​p​e​n​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​c​a​n​ ​d​o​w​n​l​o​a​d​ ​t​h​e​m​,​ ​i​n​c​l​u​d​i​n​g​ ​p​e​o​p​l​e​ ​w​h​o​ ​c​a​n​'​t​ ​o​p​e​n​ ​t​h​e​ ​i​s​s​u​e​ ​i​n​ ​J​i​r​a​.​ ​F​i​l​e​s​ ​t​h​a​t​ ​c​a​n​'​t​ ​b​e​ ​a​t​t​a​c​h​e​d​ ​h​e​r​e​ ​a​r​e​ ​l​e​f​t​ ​o​u​t​.
+	 */
+	projectImportAttachmentsHint: string
+	/**
+	 * {​c​o​u​n​t​}​ ​f​i​l​e​s​ ​(​{​s​i​z​e​}​)​ ​w​i​l​l​ ​b​e​ ​c​o​p​i​e​d​.
+	 * @param {unknown} count
+	 * @param {unknown} size
+	 */
+	projectImportPreviewAttachments: RequiredParams<'count' | 'size'>
+	/**
+	 * {​c​o​u​n​t​}​ ​f​i​l​e​s​ ​c​a​n​'​t​ ​b​e​ ​c​o​p​i​e​d​:​ ​t​h​e​y​ ​a​r​e​ ​o​f​ ​a​ ​t​y​p​e​ ​t​h​a​t​ ​i​s​n​'​t​ ​a​c​c​e​p​t​e​d​,​ ​t​o​o​ ​l​a​r​g​e​,​ ​o​r​ ​m​o​r​e​ ​t​h​a​n​ ​a​n​ ​i​s​s​u​e​ ​m​a​y​ ​h​a​v​e​.
+	 * @param {unknown} count
+	 */
+	projectImportPreviewAttachmentsLeftOut: RequiredParams<'count'>
+	/**
+	 * C​o​p​y​i​n​g​ ​f​i​l​e​s
+	 */
+	projectImportCopyingFiles: string
+	/**
+	 * {​c​o​u​n​t​}​ ​f​i​l​e​s​ ​d​o​n​e​ ​s​o​ ​f​a​r
+	 * @param {unknown} count
+	 */
+	projectImportCopiedCount: RequiredParams<'count'>
+	/**
+	 * {​c​o​p​i​e​d​}​ ​f​i​l​e​s​ ​c​o​p​i​e​d​,​ ​{​s​k​i​p​p​e​d​}​ ​l​e​f​t​ ​o​u​t​ ​a​n​d​ ​{​f​a​i​l​e​d​}​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​h​a​d​.
+	 * @param {unknown} copied
+	 * @param {unknown} failed
+	 * @param {unknown} skipped
+	 */
+	projectImportReportFiles: RequiredParams<'copied' | 'failed' | 'skipped'>
+	/**
 	 * S​p​r​i​n​t​s​ ​a​n​d​ ​r​e​l​e​a​s​e​s
 	 */
 	projectImportSprintsReleases: string
@@ -13866,6 +13907,38 @@ export type TranslationFunctions = {
 	 * {count} comments will be added.
 	 */
 	projectImportPreviewComments: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Attachments
+	 */
+	projectImportAttachments: () => LocalizedString
+	/**
+	 * Copy the files attached to the issues ({count} files, {size})
+	 */
+	projectImportAttachmentsCopy: (arg: { count: unknown, size: unknown }) => LocalizedString
+	/**
+	 * The files are copied with your Jira connection and kept here, where everyone who can open the project can download them, including people who can't open the issue in Jira. Files that can't be attached here are left out.
+	 */
+	projectImportAttachmentsHint: () => LocalizedString
+	/**
+	 * {count} files ({size}) will be copied.
+	 */
+	projectImportPreviewAttachments: (arg: { count: unknown, size: unknown }) => LocalizedString
+	/**
+	 * {count} files can't be copied: they are of a type that isn't accepted, too large, or more than an issue may have.
+	 */
+	projectImportPreviewAttachmentsLeftOut: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Copying files
+	 */
+	projectImportCopyingFiles: () => LocalizedString
+	/**
+	 * {count} files done so far
+	 */
+	projectImportCopiedCount: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {copied} files copied, {skipped} left out and {failed} could not be had.
+	 */
+	projectImportReportFiles: (arg: { copied: unknown, failed: unknown, skipped: unknown }) => LocalizedString
 	/**
 	 * Sprints and releases
 	 */

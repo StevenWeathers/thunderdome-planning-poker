@@ -147,13 +147,13 @@ func TestPreviewMapping(t *testing.T) {
 	summary := importedSummary()
 	mapping := integration.SuggestMapping(summary, lookups, map[string]string{"ada@example.com": "user-ada"})
 
-	preview := integration.PreviewMapping(items, summary, mapping, lookups)
+	preview := integration.PreviewMapping(items, summary, mapping, lookups, 10<<20)
 
 	assert.Equal(t, thunderdome.ImportPreview{Create: 5, ParentDropped: 1, PeopleMatched: 1, PeopleAsText: 2}, preview)
 
 	// with epics made stories, A-2 is a story under a story, but A-4 now fits under one
 	mapping.Types["Epic"] = "t-story"
-	assert.Equal(t, 1, integration.PreviewMapping(items, summary, mapping, lookups).ParentDropped)
+	assert.Equal(t, 1, integration.PreviewMapping(items, summary, mapping, lookups, 10<<20).ParentDropped)
 }
 
 type projectsStub struct {

@@ -1739,6 +1739,16 @@ const en: BaseTranslation = {
   projectImportFindingCommentsOver:
     '{count} comments are left out for being past the first 500 of an issue, or too long.',
   projectImportPreviewComments: '{count} comments will be added.',
+  projectImportAttachments: 'Attachments',
+  projectImportAttachmentsCopy: 'Copy the files attached to the issues ({count} files, {size})',
+  projectImportAttachmentsHint:
+    "The files are copied with your Jira connection and kept here, where everyone who can open the project can download them, including people who can't open the issue in Jira. Files that can't be attached here are left out.",
+  projectImportPreviewAttachments: '{count} files ({size}) will be copied.',
+  projectImportPreviewAttachmentsLeftOut:
+    "{count} files can't be copied: they are of a type that isn't accepted, too large, or more than an issue may have.",
+  projectImportCopyingFiles: 'Copying files',
+  projectImportCopiedCount: '{count} files done so far',
+  projectImportReportFiles: '{copied} files copied, {skipped} left out and {failed} could not be had.',
   projectImportSprintsReleases: 'Sprints and releases',
   projectImportGroupHint:
     'Made in the project from Jira. One with a name the project has already is joined, not made again.',

@@ -34469,6 +34469,10 @@ const docTemplate = `{
         "thunderdome.ImportMapping": {
             "type": "object",
             "properties": {
+                "includeAttachments": {
+                    "description": "IncludeAttachments has the files of the issues copied too, which needs files to be kept outside the database",
+                    "type": "boolean"
+                },
                 "people": {
                     "description": "People map a person's key to the ID of a user. Anyone left out is kept as the name written on the issue.",
                     "type": "object",
@@ -34559,6 +34563,16 @@ const docTemplate = `{
         "thunderdome.ImportPreview": {
             "type": "object",
             "properties": {
+                "attachmentBytes": {
+                    "type": "integer"
+                },
+                "attachments": {
+                    "description": "Attachments is how many files are copied, AttachmentBytes how large they are, and AttachmentsLeftOut how many\ncan't be: of a type that isn't accepted, too large, or more than an issue may have",
+                    "type": "integer"
+                },
+                "attachmentsLeftOut": {
+                    "type": "integer"
+                },
                 "comments": {
                     "description": "Comments is how many comments are made on them",
                     "type": "integer"
@@ -34600,10 +34614,23 @@ const docTemplate = `{
         "thunderdome.ImportProgress": {
             "type": "object",
             "properties": {
+                "copyingFiles": {
+                    "type": "boolean"
+                },
                 "created": {
                     "type": "integer"
                 },
                 "failed": {
+                    "type": "integer"
+                },
+                "filesCopied": {
+                    "description": "Files are the attachments copied, left out for being of a type or size that isn't accepted or for the project being\nfull, and failed. CopyingFiles is set while the files of the issues written are being copied.",
+                    "type": "integer"
+                },
+                "filesFailed": {
+                    "type": "integer"
+                },
+                "filesSkipped": {
                     "type": "integer"
                 },
                 "pending": {
@@ -34618,6 +34645,13 @@ const docTemplate = `{
         "thunderdome.ImportSummary": {
             "type": "object",
             "properties": {
+                "attachmentBytes": {
+                    "type": "integer"
+                },
+                "attachments": {
+                    "description": "Attachments is how many files the issues have, and AttachmentBytes how large they are altogether",
+                    "type": "integer"
+                },
                 "comments": {
                     "description": "Comments is how many comments will be imported",
                     "type": "integer"
@@ -34874,6 +34908,10 @@ const docTemplate = `{
                     ]
                 },
                 "id": {
+                    "type": "string"
+                },
+                "importedAuthor": {
+                    "description": "ImportedAuthor names who attached it in the tool it was imported from, when there is no account to show",
                     "type": "string"
                 },
                 "itemId": {

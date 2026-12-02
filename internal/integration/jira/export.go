@@ -113,7 +113,7 @@ func (c *client) Export(ctx context.Context, projectKey string, cursor string) (
 
 	fields := []string{
 		"summary", "description", "issuetype", "status", "priority", "labels", "parent", "assignee", "reporter",
-		"issuelinks", "created", "updated", "comment", "fixVersions", "resolutiondate",
+		"issuelinks", "created", "updated", "comment", "fixVersions", "resolutiondate", "attachment",
 	}
 	for _, id := range []string{custom.storyPoints, custom.epicLink, custom.sprint} {
 		if id != "" {
@@ -299,6 +299,8 @@ func (c *client) importItem(issue jiraIssue, custom exportFields) thunderdome.Im
 			item.Links = append(item.Links, thunderdome.ImportLink{Kind: link.Type.Name, Key: link.InwardIssue.Key})
 		}
 	}
+
+	c.setAttachments(&item, read)
 
 	var moment string
 	if read("created", &moment) {
@@ -522,4 +524,38 @@ func parseSprints(raw json.RawMessage) []thunderdome.ImportSprint {
 	}
 
 	return sprints
+}
+
+// setAttachments reads the files attached to an issue, the first ones that fit, and counts the others
+func (c *client) setAttachments(item *thunderdome.ImportItem, read func(name string, out any) bool) {
+	item.Attachments = []thunderdome.ImportAttachment{}
+	var attached []struct {
+		ID       string      `json:"id"`
+		Filename string      `json:"filename"`
+		MimeType string      `json:"mimeType"`
+		Size     int64       `json:"size"`
+		Content  string      `json:"content"`
+		Author   *jiraPerson `json:"author"`
+		Created  string      `json:"created"`
+	}
+	if !read("attachment", &attached) {
+		return
+	}
+	for _, a := range attached {
+		if a.ID == "" || a.Content == "" {
+			continue
+		}
+		if len(item.Attachments) >= thunderdome.ImportMaxAttachmentsPerItem {
+			item.AttachmentsOver++
+			continue
+		}
+		file := thunderdome.ImportAttachment{
+			ID: a.ID, Name: a.Filename, ContentType: a.MimeType, Size: a.Size, URL: a.Content,
+		}
+		file.CreatedAt, _ = time.Parse(jiraTime, a.Created)
+		if a.Author != nil {
+			file.Author = personOf(*a.Author)
+		}
+		item.Attachments = append(item.Attachments, file)
+	}
 }

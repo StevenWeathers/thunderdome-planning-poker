@@ -1762,6 +1762,17 @@ const fr: Translation = {
   projectImportFindingCommentsOver:
     '{count} commentaires sont omis car au-delà des 500 premiers d’un ticket, ou trop longs.',
   projectImportPreviewComments: '{count} commentaires seront ajoutés.',
+  projectImportAttachments: 'Pièces jointes',
+  projectImportAttachmentsCopy: 'Copier les fichiers joints aux tickets ({count} fichiers, {size})',
+  projectImportAttachmentsHint:
+    'Les fichiers sont copiés avec votre connexion Jira et conservés ici, où tous ceux qui peuvent ouvrir le projet peuvent les télécharger, y compris les personnes qui ne peuvent pas ouvrir le ticket dans Jira. Les fichiers qui ne peuvent pas être joints ici sont laissés de côté.',
+  projectImportPreviewAttachments: '{count} fichiers ({size}) seront copiés.',
+  projectImportPreviewAttachmentsLeftOut:
+    "{count} fichiers ne peuvent pas être copiés : leur type n'est pas accepté, ils sont trop volumineux ou dépassent le nombre qu'un ticket peut avoir.",
+  projectImportCopyingFiles: 'Copie des fichiers',
+  projectImportCopiedCount: "{count} fichiers traités jusqu'ici",
+  projectImportReportFiles:
+    "{copied} fichiers copiés, {skipped} laissés de côté et {failed} n'ont pas pu être récupérés.",
   projectImportSprintsReleases: 'Sprints et versions',
   projectImportGroupHint: 'Créés dans le projet depuis Jira. Un nom que le projet a déjà est rejoint, pas recréé.',
   projectImportSprints: 'Sprints',

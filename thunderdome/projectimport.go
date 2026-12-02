@@ -70,6 +70,22 @@ type ImportRelease struct {
 	ReleaseDate time.Time `json:"releaseDate"`
 }
 
+// ImportMaxAttachmentsPerItem is the most files imported for one issue, the first ones
+const ImportMaxAttachmentsPerItem = 50
+
+// ImportAttachment is a file attached to an issue of another tool. Only what is known of it is kept with the issue, its
+// bytes are fetched when the import copies the files.
+type ImportAttachment struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	ContentType string `json:"contentType"`
+	Size        int64  `json:"size"`
+	// URL is where the tool gives the file, to be fetched with the importer's own connection
+	URL       string        `json:"url"`
+	Author    *ImportPerson `json:"author"`
+	CreatedAt time.Time     `json:"createdAt"`
+}
+
 // ImportItem is an issue of another tool in the shape every source is turned into before it becomes a work item
 type ImportItem struct {
 	// ID stays the same when the issue is moved, Key is what people call it
@@ -116,6 +132,11 @@ type ImportItem struct {
 	// they would not be here, and CommentsOver how many for being too many or too long
 	CommentsRestricted int `json:"commentsRestricted"`
 	CommentsOver       int `json:"commentsOver"`
+
+	// Attachments are the files attached to the issue, the first ImportMaxAttachmentsPerItem of them, and
+	// AttachmentsOver how many more there were
+	Attachments     []ImportAttachment `json:"attachments"`
+	AttachmentsOver int                `json:"attachmentsOver"`
 
 	CreatedAt time.Time `json:"createdAt"`
 	UpdatedAt time.Time `json:"updatedAt"`
@@ -208,6 +229,9 @@ type ImportSummary struct {
 	Total int `json:"total"`
 	// Comments is how many comments will be imported
 	Comments int `json:"comments"`
+	// Attachments is how many files the issues have, and AttachmentBytes how large they are altogether
+	Attachments     int   `json:"attachments"`
+	AttachmentBytes int64 `json:"attachmentBytes"`
 	// Truncated is set when the project has more issues than ImportMaxItems
 	Truncated  bool                `json:"truncated"`
 	Types      []ImportCount       `json:"types"`
@@ -243,6 +267,8 @@ type ProjectImport struct {
 	Attempts int    `json:"-"`
 	// StartNumber is the number the project had issued when the import was started
 	StartNumber int `json:"-"`
+	// CopyingFiles is set once the issues are written, while the files attached to them are copied
+	CopyingFiles bool `json:"-"`
 }
 
 // ErrImportMappingInvalid is returned when a mapping leaves out something the issues use, or names an entry or person
@@ -267,6 +293,8 @@ type ImportMapping struct {
 	Priorities map[string]string `json:"priorities"`
 	// People map a person's key to the ID of a user. Anyone left out is kept as the name written on the issue.
 	People map[string]string `json:"people"`
+	// IncludeAttachments has the files of the issues copied too, which needs files to be kept outside the database
+	IncludeAttachments bool `json:"includeAttachments"`
 }
 
 // ImportPreview is what importing with a mapping would do
@@ -275,6 +303,11 @@ type ImportPreview struct {
 	Create int `json:"create"`
 	// Comments is how many comments are made on them
 	Comments int `json:"comments"`
+	// Attachments is how many files are copied, AttachmentBytes how large they are, and AttachmentsLeftOut how many
+	// can't be: of a type that isn't accepted, too large, or more than an issue may have
+	Attachments        int   `json:"attachments"`
+	AttachmentBytes    int64 `json:"attachmentBytes"`
+	AttachmentsLeftOut int   `json:"attachmentsLeftOut"`
 	// NewSprints and NewReleases are those made, the others have a name the project already uses and are joined
 	NewSprints  int `json:"newSprints"`
 	NewReleases int `json:"newReleases"`
@@ -310,6 +343,12 @@ type ImportProgress struct {
 	// Skipped issues were imported before
 	Skipped int `json:"skipped"`
 	Failed  int `json:"failed"`
+	// Files are the attachments copied, left out for being of a type or size that isn't accepted or for the project being
+	// full, and failed. CopyingFiles is set while the files of the issues written are being copied.
+	FilesCopied  int  `json:"filesCopied"`
+	FilesSkipped int  `json:"filesSkipped"`
+	FilesFailed  int  `json:"filesFailed"`
+	CopyingFiles bool `json:"copyingFiles"`
 }
 
 // ItemHistoryImported records where an imported work item came from, with the issue's key as the name
@@ -331,3 +370,10 @@ const ImportMappingCreate = "create"
 // ErrImportCreateForbidden is returned when a mapping has entries to make and the person can't make them, which needs
 // administering the project's owner and the owner's subscription
 var ErrImportCreateForbidden = errors.New("IMPORT_CREATE_FORBIDDEN")
+
+// ImportFiles are the files attached to an issue that was written as a work item, which are still to be copied
+type ImportFiles struct {
+	SourceKey   string
+	ItemID      string
+	Attachments []ImportAttachment
+}

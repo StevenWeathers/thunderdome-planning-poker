@@ -97,7 +97,7 @@ func TestPreviewCountsWhatIsMade(t *testing.T) {
 		{Key: "A-2", Type: "Task", ParentKey: "A-1"},
 	}
 
-	preview := integration.PreviewMapping(items, summary, mapping, lookups)
+	preview := integration.PreviewMapping(items, summary, mapping, lookups, 10<<20)
 
 	assert.Equal(t, thunderdome.ImportPreview{
 		Create: 2, PeopleAsText: 3, NewTypes: 1, NewStatuses: 2, NewPriorities: 1,
