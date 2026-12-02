@@ -63,7 +63,11 @@
       if (openModals.length === 0) {
         document.documentElement.style.overflow = pageOverflow;
       }
-      focusTrap.deactivate();
+      try {
+        focusTrap.deactivate();
+      } catch {
+        // closing with the modal it was opened from has already removed the one it would give focus back to
+      }
     };
   });
 </script>

@@ -4,6 +4,7 @@ import { render } from 'vitest-browser-svelte';
 import { createRawSnippet } from 'svelte';
 
 import Modal from './Modal.svelte';
+import NestedModalsHarness from './NestedModalsHarness.test.svelte';
 
 const children = createRawSnippet(() => ({ render: () => '<input aria-label="Name" />' }));
 
@@ -59,5 +60,25 @@ describe('Modal page scroll', () => {
 
     first.unmount();
     expect(pageOverflow()).toBe('');
+  });
+});
+
+describe('Modal nesting', () => {
+  it('closes with the modal it was opened from, without a focus trap error', async () => {
+    const errors: string[] = [];
+    const record = (event: ErrorEvent | PromiseRejectionEvent) =>
+      errors.push(String('reason' in event ? event.reason : event.message));
+    window.addEventListener('error', record);
+    window.addEventListener('unhandledrejection', record);
+
+    const view = render(NestedModalsHarness);
+    await userEvent.click(page.getByRole('button', { name: 'Open confirmation' }));
+    await expect.element(page.getByRole('dialog', { name: 'Inner' })).toBeVisible();
+    view.unmount();
+    await new Promise(resolve => setTimeout(resolve, 50));
+
+    window.removeEventListener('error', record);
+    window.removeEventListener('unhandledrejection', record);
+    expect(errors).toEqual([]);
   });
 });
