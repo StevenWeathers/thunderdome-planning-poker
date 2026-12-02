@@ -47,6 +47,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Checkins](#checkins)
     - [Check In](#check-in)
     - [Create Games, Retros, and Storyboards](#create-games-retros-and-storyboards)
+  - [Settings](#settings)
 - [Projects](#projects)
   - [Create a Project](#create-a-project)
   - [Who can open a Project](#who-can-open-a-project)
@@ -531,6 +532,26 @@ timezone use the team default too. Existing check-ins keep the day they were rec
 Creating these sessions within a Team, Organization, or Department will pre-populate those fields.
 
 See each individual section for further details about creating games, retros, and storyboards.
+
+### Settings
+
+Each team, department and organization has a **Settings** page. For teams and organizations it is in the side
+navigation, and a department links to it from its page. The settings are in groups, one group shown at a time. The
+group is kept in the address, as in `?settings=work-items`, so a link opens it.
+
+- **Poker Planning:** the default game settings and custom estimation scales.
+- **Retro:** the default retrospective settings, retro templates and tags.
+- **Storyboard:** color legend and persona templates.
+- **Work items:** [types, statuses and priorities](#item-types-statuses-and-priorities) and
+  [workflow rules](#workflow-rules).
+- **Health Checks:** health check templates.
+
+A group is left out where its feature is turned off, and a department only has **Work items**. With subscriptions
+enabled, the groups need a subscription of the team or organization, and the page offers to subscribe without one.
+
+Admins change the settings, and everyone else in the team, department or organization can read them. Admins also
+use the page to rename (**Edit**) and **Delete** the team, department or organization, after confirming. A team of an
+organization is deleted from the organization's **Teams** page, or from its department's page, instead.
 
 ## Projects
 
