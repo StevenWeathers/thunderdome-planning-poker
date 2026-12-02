@@ -5,7 +5,7 @@
   import TableNav from '../../components/table/TableNav.svelte';
   import TableFooter from '../../components/table/TableFooter.svelte';
   import ItemList from '../../components/workitem/ItemList.svelte';
-  import ItemFilters, { emptyItemFilters, type ItemFilterValues } from '../../components/workitem/ItemFilters.svelte';
+  import ItemFilters, { type ItemFilterValues } from '../../components/workitem/ItemFilters.svelte';
   import ItemForm from '../../components/workitem/ItemForm.svelte';
   import CreateGameFromItems from '../../components/workitem/CreateGameFromItems.svelte';
   import { gameMaxItems } from '../../components/workitem/gameItems';
@@ -13,6 +13,7 @@
   import BulkEditItems from '../../components/workitem/BulkEditItems.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import { exportMaxItems } from '../../components/workitem/exportItems';
+  import { filtersFromAddress, writeFiltersToAddress } from '../../components/workitem/itemFilters';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
   import {
@@ -58,7 +59,8 @@
   let items = $state<WorkItem[]>([]);
   let itemCount = $state(0);
   let currentPage = $state(1);
-  let filters = $state<ItemFilterValues>(emptyItemFilters());
+  // the filters are in the address, so the list can be shared and reloaded as it is
+  let filters = $state<ItemFilterValues>(filtersFromAddress(window.location.search));
   let blocked = $state(new Set<string>());
   let ready = $state(false);
   let showCreate = $state(false);
@@ -141,6 +143,7 @@
 
   function handleFilter(values: ItemFilterValues) {
     filters = values;
+    writeFiltersToAddress(values);
     currentPage = 1;
     getItems();
   }
@@ -239,7 +242,18 @@
         createButtonHandler={() => (showCreate = true)}
         createBtnTestId="item-create"
       />
-      <ItemFilters {releases} {sprints} {filters} {lookups} {users} {labels} onChange={handleFilter} />
+      <ItemFilters
+        {releases}
+        {sprints}
+        {filters}
+        {lookups}
+        {users}
+        {labels}
+        {projectPrefix}
+        {xfetch}
+        {notifications}
+        onChange={handleFilter}
+      />
 
       {#if chosen.length}
         <div class="flex flex-wrap items-center gap-3 px-4 py-2 text-gray-800 dark:text-gray-200">

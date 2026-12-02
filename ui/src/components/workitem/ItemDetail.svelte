@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { Maximize2 } from '@lucide/svelte';
+  import { Archive, ArchiveRestore, ArrowRightLeft, Copy, Maximize2, Printer, Trash2 } from '@lucide/svelte';
+  import ActionsMenu from '../global/ActionsMenu.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import ChildrenOffer from './ChildrenOffer.svelte';
@@ -13,6 +14,7 @@
   import ItemWebLinks from './ItemWebLinks.svelte';
   import ItemHistory from './ItemHistory.svelte';
   import ItemLinks from './ItemLinks.svelte';
+  import ItemMove from './ItemMove.svelte';
   import ItemPrint from './ItemPrint.svelte';
   import ItemTitle from './ItemTitle.svelte';
   import SubItems from './SubItems.svelte';
@@ -21,7 +23,8 @@
   import { itemPageSize, loadItems } from './loadItems';
   import { emptyLookups, loadProjectItemContext, type ProjectItemContext } from './projectItems';
   import { apiErrorCode } from './itemLookups';
-  import { itemPath } from './itemModal';
+  import { itemPath, liveProjectId, onRemoteItemsChanged } from './itemModal';
+  import { get } from 'svelte/store';
   import { user } from '../../stores';
   import { validateUserIsAdmin } from '../../validationUtils';
   import { appRoutes } from '../../config';
@@ -45,6 +48,8 @@
     onDeleted: () => void;
     /** after the item is cloned, with the clone */
     onCloned?: (clone: WorkItem) => void;
+    /** after the item is moved to another project, or found to be in one, with where it is */
+    onMoved?: (where: { projectId: string; itemId: string }) => void;
     /** whether there is typing that leaving would lose */
     onDirty?: (dirty: boolean) => void;
     xfetch: ApiClient;
@@ -60,6 +65,7 @@
     onChanged = () => {},
     onDeleted,
     onCloned = () => {},
+    onMoved = () => {},
     onDirty = () => {},
     xfetch,
     notifications,
@@ -76,6 +82,7 @@
   let showArchive = $state(false);
   let changingArchive = $state(false);
   let cloning = $state(false);
+  let showMove = $state(false);
   type Offer = { field: 'releaseId' | 'sprintId'; itemIds: string[]; groupId: string; name: string };
   // the items under this one that could follow it into its new release or sprint, asked about one at a time
   let offers = $state<Offer[]>([]);
@@ -83,6 +90,52 @@
   // commenting can start the viewer watching
   let commented = $state(0);
   let activity = $state<'comments' | 'history'>('comments');
+
+  let printer = $state<ItemPrint>();
+
+  // what can be done to the item, by what the person may do
+  const menuActions = $derived.by(() => {
+    const actions = [];
+    if (!viewOnly) {
+      actions.push({ label: $LL.workItemClone(), icon: Copy, onclick: cloneItem, testId: 'item-clone', disabled: cloning });
+    }
+    if (isAdmin && !viewOnly) {
+      actions.push({
+        label: $LL.workItemMoveToProject(),
+        icon: ArrowRightLeft,
+        onclick: () => (showMove = true),
+        testId: 'item-move-open',
+      });
+    }
+    if (!viewOnly && archived) {
+      actions.push({
+        label: $LL.workItemRestore(),
+        icon: ArchiveRestore,
+        onclick: () => changeArchive('restore'),
+        testId: 'item-restore',
+      });
+    } else if (!viewOnly) {
+      // others go with it, so that is worth confirming
+      actions.push({
+        label: $LL.workItemArchive(),
+        icon: Archive,
+        onclick: () => (children.length ? (showArchive = true) : changeArchive('archive')),
+        testId: 'item-archive',
+      });
+    }
+    actions.push({ label: $LL.exportPdf(), icon: Printer, onclick: () => printer?.print(), testId: 'item-print' });
+    if (canDelete) {
+      actions.push({
+        label: $LL.delete(),
+        icon: Trash2,
+        onclick: () => (showDelete = true),
+        testId: 'item-delete',
+        className: 'text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-gray-700',
+      });
+    }
+
+    return actions;
+  });
 
   const lookups = $derived(context?.lookups ?? emptyLookups());
   const meta = $derived(context?.meta ?? {});
@@ -94,14 +147,70 @@
   const locked = $derived(archived || viewOnly);
 
   const dirty = { title: false, description: false, comments: false };
+  // counts the changes other people made, which the comments read again
+  let remote = $state(0);
+  // other people changed the item while there was typing, which a fresh copy would replace
+  let stale = false;
   function setDirty(part: keyof typeof dirty, value: boolean) {
     dirty[part] = value;
-    onDirty(Object.values(dirty).some(Boolean));
+    const typing = Object.values(dirty).some(Boolean);
+    onDirty(typing);
+    if (!typing && stale) {
+      stale = false;
+      getItem();
+    }
+  }
+
+  // the page behind a dialog may have no live connection to its project, which polling stands in for
+  const pollMs = 15000;
+  onMount(() => {
+    if (!inModal) {
+      return;
+    }
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible' && get(liveProjectId) !== projectId) {
+        refreshRemote();
+      }
+    }, pollMs);
+
+    return () => clearInterval(timer);
+  });
+
+  onRemoteItemsChanged(() => refreshRemote());
+
+  function refreshRemote() {
+    remote += 1;
+    if (!item) {
+      return;
+    }
+    if (dirty.title || dirty.description) {
+      stale = true;
+    } else {
+      getItem();
+    }
   }
 
   function failure() {
     failed = item === null;
+    if (failed) {
+      relocate();
+      return;
+    }
     notifications.danger($LL.workItemError());
+  }
+
+  // a link made before the item was moved leads to where it is now
+  function relocate() {
+    xfetch(`/api/work-items/${itemId}/location`)
+      .then(res => res.json())
+      .then(result => {
+        if (result.data.projectId !== projectId) {
+          onMoved({ projectId: result.data.projectId, itemId: result.data.itemId });
+          return;
+        }
+        notifications.danger($LL.workItemError());
+      })
+      .catch(() => notifications.danger($LL.workItemError()));
   }
 
   function getItem() {
@@ -327,33 +436,8 @@
           itemId={item.id}
           version="{item.updatedAt}:{commented}"
         />
-        {#if !viewOnly}
-          <HollowButton onClick={cloneItem} disabled={cloning} testid="item-clone">
-            {$LL.workItemClone()}
-          </HollowButton>
-        {/if}
-        {#if viewOnly}
-          <!-- viewers can't archive or restore -->
-        {:else if archived}
-          <HollowButton onClick={() => changeArchive('restore')} testid="item-restore">
-            {$LL.workItemRestore()}
-          </HollowButton>
-        {:else}
-          <!-- others go with it, so that is worth confirming -->
-          <HollowButton
-            color="blue"
-            onClick={() => (children.length ? (showArchive = true) : changeArchive('archive'))}
-            testid="item-archive"
-          >
-            {$LL.workItemArchive()}
-          </HollowButton>
-        {/if}
-        {#if canDelete}
-          <HollowButton color="red" onClick={() => (showDelete = true)} testid="item-delete">
-            {$LL.delete()}
-          </HollowButton>
-        {/if}
-        <ItemPrint {item} childItems={children} {lookups} projectName={context.projectName} />
+        <ActionsMenu ariaLabel={$LL.actions()} testId="item-actions" actions={menuActions} minWidthClass="min-w-56" />
+        <ItemPrint bind:this={printer} {item} childItems={children} {lookups} projectName={context.projectName} />
         {#if inModal}
           <a
             class="rounded-lg p-1.5 text-gray-500 hover:bg-gray-200 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-600 dark:hover:text-white"
@@ -491,6 +575,7 @@
               {isAdmin}
               readOnly={locked}
               people={context.users}
+              version={remote}
               onSaved={() => (commented += 1)}
               onDirty={value => setDirty('comments', value)}
             />
@@ -558,6 +643,21 @@
       confirmBtnText={$LL.workItemArchive()}
       ariaLabel={$LL.workItemArchive()}
       permanent={false}
+    />
+  {/if}
+
+  {#if showMove}
+    <ItemMove
+      {projectId}
+      {item}
+      {xfetch}
+      {notifications}
+      toggleClose={() => (showMove = false)}
+      onMoved={moved => {
+        showMove = false;
+        onChanged();
+        onMoved({ projectId: moved.projectId, itemId: moved.id });
+      }}
     />
   {/if}
 

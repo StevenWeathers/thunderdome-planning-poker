@@ -35,4 +35,52 @@ describe('ItemFilters', () => {
 
     expect(onChange).toHaveBeenCalledWith(emptyItemFilters());
   });
+
+  it('filters to the items a person reported', async () => {
+    const onChange = vi.fn();
+    render(ItemFilters, {
+      filters: emptyItemFilters(),
+      lookups,
+      users: [{ id: 'u1', name: 'Sam' } as any],
+      onChange,
+    });
+
+    await userEvent.selectOptions(page.getByLabelText('All reporters'), 'u1');
+
+    expect(onChange).toHaveBeenCalledWith({ ...emptyItemFilters(), reporterId: 'u1' });
+  });
+
+  it('filters to the children of a parent found by searching, and names a parent from the address', async () => {
+    const onChange = vi.fn();
+    const parent = { id: 'p1', itemKey: 'APP-1', title: 'Checkout' };
+    const xfetch = vi.fn((url: string) =>
+      Promise.resolve({
+        json: () =>
+          Promise.resolve(
+            url.endsWith('/item-views')
+              ? { data: [] }
+              : url.endsWith('/items/p1')
+                ? { data: parent }
+                : { data: [parent], meta: { count: 1 } },
+          ),
+      } as Response),
+    );
+    render(ItemFilters, {
+      filters: { ...emptyItemFilters(), parentId: 'p1' },
+      lookups,
+      users: [],
+      projectPrefix: '/api/projects/p1',
+      xfetch: xfetch as any,
+      notifications: { success: vi.fn(), danger: vi.fn() } as any,
+      onChange,
+    });
+
+    // the address has its ID, people read its key and title
+    await expect.element(page.getByRole('combobox', { name: '' }).first()).toBeVisible();
+    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items/p1'));
+    await expect.element(page.getByTestId('item-filter-parent').getByRole('combobox')).toHaveValue('APP-1 Checkout');
+
+    await userEvent.click(page.getByTestId('item-filters-clear'));
+    expect(onChange).toHaveBeenCalledWith(emptyItemFilters());
+  });
 });

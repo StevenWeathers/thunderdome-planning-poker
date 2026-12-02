@@ -1,6 +1,5 @@
 <script lang="ts">
   import { flushSync, tick } from 'svelte';
-  import { Printer } from '@lucide/svelte';
   import RichText from './RichText.svelte';
   import { itemLookupName } from './itemLookups';
   import LL from '../../i18n/i18n-svelte';
@@ -63,7 +62,8 @@
     }
   }
 
-  async function print() {
+  /** prints the item, which the menu it is chosen from asks for */
+  export async function print() {
     prepare();
     await tick();
     // a picture that hasn't arrived would print as a gap, one that fails shouldn't stop the printing
@@ -85,17 +85,6 @@
 </script>
 
 <svelte:window onbeforeprint={handleBeforePrint} onafterprint={finish} />
-
-<button
-  type="button"
-  class="rounded-lg p-1.5 text-gray-500 hover:bg-gray-200 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-600 dark:hover:text-white"
-  aria-label={$LL.exportPdf()}
-  title={$LL.exportPdf()}
-  data-testid="item-print"
-  onclick={print}
->
-  <Printer class="h-5 w-5" aria-hidden="true" />
-</button>
 
 {#if printing}
   <div>

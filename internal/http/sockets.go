@@ -19,10 +19,10 @@ func (s *Service) disconnectUser(userID string) {
 	}
 }
 
-// disconnectFormerTeamMembers closes check-in websockets after team membership is removed. Poker, retro and
+// disconnectFormerTeamMembers closes check-in and project websockets after membership is removed. Poker, retro and
 // storyboard access doesn't depend on team membership, so those connections stay open.
 func (s *Service) disconnectFormerTeamMembers(ctx context.Context) {
-	if s.teamSockets != nil {
-		s.teamSockets.DisconnectNonMembers(context.WithoutCancel(ctx))
+	for _, sockets := range s.teamSockets {
+		sockets.DisconnectNonMembers(context.WithoutCancel(ctx))
 	}
 }

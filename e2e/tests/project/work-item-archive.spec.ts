@@ -37,6 +37,7 @@ test.describe("Project work item archive", { tag: ["@project"] }, () => {
     await subItems.getByRole("textbox", { name: "New child item title" }).press("Enter");
     await expect(subItems.getByTestId("item-row")).toHaveCount(1);
 
+    await page.getByTestId("item-actions").click();
     await page.getByTestId("item-archive").click();
     await page.getByTestId("confirm-confirm").click();
     await expect(page.getByTestId("item-archived")).toBeVisible();
@@ -54,11 +55,13 @@ test.describe("Project work item archive", { tag: ["@project"] }, () => {
 
     // the child waits for its parent
     await items.openPage("Card form");
+    await page.getByTestId("item-actions").click();
     await page.getByTestId("item-restore").click();
     await expect(page.getByText("Restore ARC-1 first")).toBeVisible();
 
     await page.getByRole("link", { name: "ARC-1", exact: true }).first().click();
     await expect(page.getByTestId("item-title")).toContainText("Checkout");
+    await page.getByTestId("item-actions").click();
     await page.getByTestId("item-restore").click();
     await expect(page.getByTestId("item-title-edit")).toBeVisible();
     await expect(page.getByTestId("item-archived")).toBeHidden();

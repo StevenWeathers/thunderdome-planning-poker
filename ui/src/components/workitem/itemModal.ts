@@ -13,10 +13,17 @@ export const itemsVersion = writable(0);
 
 export const itemsChanged = () => itemsVersion.update(version => version + 1);
 
-/** runs for each change made to work items while the component is shown */
-export function onItemsChanged(refresh: () => void) {
+/** the project whose live connection is open, empty when none is, as on pages outside the project's own */
+export const liveProjectId = writable('');
+
+/** bumped when other people changed the project's work items, as told by the live connection */
+export const remoteItemsVersion = writable(0);
+
+export const remoteItemsChanged = () => remoteItemsVersion.update(version => version + 1);
+
+function onVersion(version: { subscribe: typeof itemsVersion.subscribe }, refresh: () => void) {
   let first = true;
-  const unsubscribe = itemsVersion.subscribe(() => {
+  const unsubscribe = version.subscribe(() => {
     // subscribing answers at once with how things are now
     if (!first) {
       refresh();
@@ -24,6 +31,22 @@ export function onItemsChanged(refresh: () => void) {
     first = false;
   });
   onDestroy(unsubscribe);
+}
+
+/**
+ * runs for each change made to work items while the component is shown, including those other people make unless
+ * remote is false, for what would lose the typing of whoever is looking
+ */
+export function onItemsChanged(refresh: () => void, { remote = true }: { remote?: boolean } = {}) {
+  onVersion(itemsVersion, refresh);
+  if (remote) {
+    onVersion(remoteItemsVersion, refresh);
+  }
+}
+
+/** runs for each change other people make to work items while the component is shown */
+export function onRemoteItemsChanged(refresh: () => void) {
+  onVersion(remoteItemsVersion, refresh);
 }
 
 export const itemPath = ({ projectId, itemId }: ItemRef) => `${appRoutes.projects}/${projectId}/items/${itemId}`;

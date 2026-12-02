@@ -83,6 +83,7 @@ describe('cloning a work item', () => {
   it('asks the server for a copy named in the language of the person cloning, and hands it over', async () => {
     const { xfetch, notifications, onCloned, onChanged } = setup();
 
+    await userEvent.click(page.getByTestId('item-actions'));
     await userEvent.click(page.getByTestId('item-clone'));
 
     await vi.waitFor(() =>
@@ -99,6 +100,7 @@ describe('cloning a work item', () => {
   it('says when it could not be cloned, and stays where it is', async () => {
     const { notifications, onCloned } = setup({ failure: true });
 
+    await userEvent.click(page.getByTestId('item-actions'));
     await userEvent.click(page.getByTestId('item-clone'));
 
     await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith("Couldn't clone the item."));
@@ -109,6 +111,7 @@ describe('cloning a work item', () => {
     setup({ role: 'VIEWER' });
 
     await expect.element(page.getByText('Sign in page').first()).toBeVisible();
+    await userEvent.click(page.getByTestId('item-actions'));
     expect(page.getByTestId('item-clone').query()).toBeNull();
   });
 });

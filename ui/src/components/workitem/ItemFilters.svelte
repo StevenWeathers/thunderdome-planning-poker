@@ -1,33 +1,5 @@
 <script module lang="ts">
-  export type ItemFilterValues = {
-    search: string;
-    typeId: string;
-    statusId: string;
-    priorityId: string;
-    assigneeId: string;
-    label: string;
-    /** a release, or 'none' for the items in none */
-    releaseId: string;
-    /** a sprint, or 'none' for the items in none */
-    sprintId: string;
-    /** 'true' lists the archived items instead of the active ones */
-    archived: string;
-    /** 'true' lists only the flagged items */
-    flagged: string;
-  };
-
-  export const emptyItemFilters = (): ItemFilterValues => ({
-    search: '',
-    typeId: '',
-    statusId: '',
-    priorityId: '',
-    assigneeId: '',
-    label: '',
-    releaseId: '',
-    sprintId: '',
-    archived: '',
-    flagged: '',
-  });
+  export { emptyItemFilters, type ItemFilterValues } from './itemFilters';
 </script>
 
 <script lang="ts">
@@ -35,8 +7,13 @@
   import SelectInput from '../forms/SelectInput.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import HollowButton from '../global/HollowButton.svelte';
+  import ItemViews from './ItemViews.svelte';
+  import ParentSelect, { type ParentChoice } from './ParentSelect.svelte';
+  import { emptyItemFilters, type ItemFilterValues } from './itemFilters';
   import LL from '../../i18n/i18n-svelte';
   import { itemLookupName } from './itemLookups';
+  import type { ApiClient } from '../../types/apiclient';
+  import type { NotificationService } from '../../types/notifications';
   import type { Release } from '../../types/release';
   import type { Sprint } from '../../types/sprint';
   import type { ItemAssignee, ItemLookupKind, ItemLookups } from '../../types/workitem';
@@ -52,9 +29,25 @@
     onChange: (filters: ItemFilterValues) => void;
     /** which filters to offer, all of them when left out */
     fields?: (keyof ItemFilterValues)[];
+    /** with these the parent can be searched for, and views are saved and chosen */
+    projectPrefix?: string;
+    xfetch?: ApiClient;
+    notifications?: NotificationService;
   }
 
-  let { filters, lookups, users, labels = [], releases = [], sprints = [], onChange, fields }: Props = $props();
+  let {
+    filters,
+    lookups,
+    users,
+    labels = [],
+    releases = [],
+    sprints = [],
+    onChange,
+    fields,
+    projectPrefix,
+    xfetch,
+    notifications,
+  }: Props = $props();
 
   const offers = (field: keyof ItemFilterValues) => !fields || fields.includes(field);
 
@@ -69,6 +62,28 @@
   function set(field: keyof ItemFilterValues, value: string) {
     onChange({ ...filters, search: search.trim(), [field]: value });
   }
+
+  // the parent is known by its ID in the address, and by its key and title for people
+  let parent = $state<ParentChoice | null>(null);
+
+  $effect(() => {
+    const id = filters.parentId;
+    if (id === '') {
+      parent = null;
+    } else if (parent?.id !== id && xfetch && projectPrefix) {
+      xfetch(`${projectPrefix}/items/${id}`)
+        .then(res => res.json())
+        .then(result => {
+          if (filters.parentId === id) {
+            parent = { id, itemKey: result.data.itemKey, title: result.data.title };
+          }
+        })
+        .catch(() => {
+          // the item is gone, and so are its children
+          parent = { id, itemKey: id, title: '' };
+        });
+    }
+  });
 
   function handleSearch(event: Event) {
     event.preventDefault();
@@ -156,6 +171,36 @@
     </SelectInput>
   {/if}
 
+  {#if offers('reporterId')}
+    <SelectInput
+      value={filters.reporterId}
+      aria-label={$LL.workItemFilterReporter()}
+      onchange={(event: Event) => set('reporterId', (event.target as HTMLSelectElement).value)}
+    >
+      <option value="">{$LL.workItemFilterReporter()}</option>
+      {#each users as reporter (reporter.id)}
+        <option value={reporter.id}>{reporter.name}</option>
+      {/each}
+    </SelectInput>
+  {/if}
+
+  {#if offers('parentId') && xfetch && notifications && projectPrefix}
+    <div class="flex min-w-0 lg:col-span-2" data-testid="item-filter-parent">
+      <ParentSelect
+        id="item-filter-parent"
+        placeholder={$LL.workItemFilterParent()}
+        selected={parent}
+        projectPrefix={projectPrefix}
+        {xfetch}
+        {notifications}
+        onSelect={choice => {
+          parent = choice;
+          set('parentId', choice?.id ?? '');
+        }}
+      />
+    </div>
+  {/if}
+
   {#if offers('flagged')}
     <SelectInput
       value={filters.flagged}
@@ -194,3 +239,17 @@
     </div>
   {/if}
 </div>
+
+{#if xfetch && notifications && projectPrefix}
+  <ItemViews
+    {filters}
+    {projectPrefix}
+    {xfetch}
+    {notifications}
+    {fields}
+    onApply={values => {
+      search = values.search;
+      onChange(values);
+    }}
+  />
+{/if}

@@ -210,6 +210,7 @@ func (s *Service) ListItems(ctx context.Context, projectID string, filter thunde
 	add("i.status_id = ?", filter.StatusID)
 	add("i.priority_id = ?", filter.PriorityID)
 	add("i.parent_id = ?", filter.ParentID)
+	add("i.reporter_id = ?", filter.ReporterID)
 	add("EXISTS (SELECT 1 FROM thunderdome.item_type t WHERE t.id = i.type_id AND t.hierarchy_level = ?::int)",
 		filter.Level)
 	if filter.ReleaseID == thunderdome.ItemFilterNoRelease {

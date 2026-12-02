@@ -84,6 +84,7 @@
     flag: '',
     archived: '',
     restored: '',
+    project: $LL.project(),
     title: $LL.workItemTitle(),
     description: $LL.description(),
     type: $LL.workItemType(),
@@ -119,6 +120,9 @@
     }
     if (field === 'assignees' || field === 'reporter') {
       return value.name || $LL.commentDeletedUser();
+    }
+    if (field === 'project') {
+      return value.key ? `${value.name ?? ''} (${value.key})` : (value.name ?? '');
     }
     if (field === 'startDate' || field === 'endDate') {
       return new Date(value.name ?? '').toLocaleDateString(undefined, { timeZone: 'UTC' });

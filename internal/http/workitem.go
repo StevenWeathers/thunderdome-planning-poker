@@ -401,6 +401,7 @@ func (s *Service) handleGetProjectAssignableUsers() http.HandlerFunc {
 //	@Param			statusId	query		string	false	"only items with this status"
 //	@Param			priorityId	query		string	false	"only items with this priority"
 //	@Param			assigneeId	query		string	false	"only items assigned to this user"
+//	@Param			reporterId	query		string	false	"only items raised by this user"
 //	@Param			parentId	query		string	false	"only children of this item"
 //	@Param			level		query		int		false	"only items of types on this level: 0 epic, 1 standard, 2 sub-task"
 //	@Param			label		query		string	false	"only items with this label"
@@ -426,7 +427,7 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 		query := r.URL.Query()
 		filter := thunderdome.ItemFilter{
 			TypeID: query.Get("typeId"), StatusID: query.Get("statusId"), PriorityID: query.Get("priorityId"),
-			AssigneeID: query.Get("assigneeId"), ParentID: query.Get("parentId"),
+			AssigneeID: query.Get("assigneeId"), ParentID: query.Get("parentId"), ReporterID: query.Get("reporterId"),
 			Label: strings.TrimSpace(query.Get("label")), Search: strings.TrimSpace(query.Get("search")),
 			Archived: query.Get("archived") == "true", ReleaseID: query.Get("releaseId"),
 			SprintID: query.Get("sprintId"), Backlog: query.Get("backlog") == "true",
@@ -455,7 +456,7 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 			}
 		}
 		for _, id := range []string{
-			filter.TypeID, filter.StatusID, filter.PriorityID, filter.AssigneeID, filter.ParentID,
+			filter.TypeID, filter.StatusID, filter.PriorityID, filter.AssigneeID, filter.ParentID, filter.ReporterID,
 		} {
 			if err := validate.Var(id, "omitempty,uuid"); err != nil {
 				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))

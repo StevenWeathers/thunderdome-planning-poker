@@ -110,6 +110,7 @@ export class ProjectItemsPage {
   }
 
   async delete() {
+    await this.page.getByTestId("item-actions").click();
     await this.page.getByTestId("item-delete").click();
     await this.page.getByTestId("confirm-confirm").click();
   }

@@ -14,16 +14,18 @@
   interface Props {
     /** the chosen parent, null for none */
     selected: ParentChoice | null;
-    /** the hierarchy level a parent has to be on */
-    level: number;
+    /** the hierarchy level a parent has to be on, any when left out */
+    level?: number;
     projectPrefix: string;
     id: string;
+    /** what the box says with nothing chosen, "None" when left out */
+    placeholder?: string;
     onSelect: (parent: WorkItem | null) => void;
     xfetch: ApiClient;
     notifications: NotificationService;
   }
 
-  let { selected, level, projectPrefix, id, onSelect, xfetch, notifications }: Props = $props();
+  let { selected, level, projectPrefix, id, placeholder, onSelect, xfetch, notifications }: Props = $props();
 
   const LIMIT = 20;
 
@@ -45,7 +47,9 @@
 
   function search(term: string) {
     const current = ++request;
-    const params = new URLSearchParams({ level: String(level), limit: String(LIMIT) });
+    const params = new URLSearchParams(
+      level === undefined ? { limit: String(LIMIT) } : { level: String(level), limit: String(LIMIT) },
+    );
     if (term) {
       params.set('search', term);
     }
@@ -131,7 +135,7 @@
     aria-autocomplete="list"
     aria-activedescendant={open && active < choices.length ? `${id}-${choices[active]?.id ?? 'none'}` : undefined}
     autocomplete="off"
-    placeholder={open ? $LL.workItemSearch() : $LL.workItemNone()}
+    placeholder={open ? $LL.workItemSearch() : (placeholder ?? $LL.workItemNone())}
     onclick={show}
     oninput={handleInput}
     onkeydown={handleKey}

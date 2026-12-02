@@ -326,6 +326,8 @@ type ItemFilter struct {
 	StatusID   string
 	PriorityID string
 	AssigneeID string
+	// ReporterID lists the items raised by this user
+	ReporterID string
 	ParentID   string
 	// Label matches ignoring case
 	Label string

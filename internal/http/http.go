@@ -21,6 +21,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/docs/swagger"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/checkin"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/poker"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectlive"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/retro"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/go-playground/validator/v10"
@@ -117,6 +118,14 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		WebsocketSubdomain: a.Config.WebsocketConfig.WebsocketSubdomain,
 	}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc, a.CheckinDataSvc, a.TeamDataSvc)
 
+	projectLiveSvc := projectlive.New(projectlive.Config{
+		WriteWaitSec:       a.Config.WebsocketConfig.WriteWaitSec,
+		PongWaitSec:        a.Config.WebsocketConfig.PongWaitSec,
+		PingPeriodSec:      a.Config.WebsocketConfig.PingPeriodSec,
+		AppDomain:          a.Config.AppDomain,
+		WebsocketSubdomain: a.Config.WebsocketConfig.WebsocketSubdomain,
+	}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc, a.ProjectDataSvc)
+
 	pokerSvc.RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypePoker))
 	if a.IntegrationSvc != nil {
 		pokerSvc.EnableEstimatePush(a.IntegrationSvc)
@@ -126,8 +135,9 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	retroSvc.RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypeRetro))
 	storyboardSvc.RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypeStoryboard))
 
-	a.userSockets = []socketRevoker{pokerSvc, retroSvc, storyboardSvc, checkinSvc}
-	a.teamSockets = checkinSvc
+	a.userSockets = []socketRevoker{pokerSvc, retroSvc, storyboardSvc, checkinSvc, projectLiveSvc}
+	a.teamSockets = []membershipRevoker{checkinSvc, projectLiveSvc}
+	a.projectLive = projectLiveSvc
 
 	validate = validator.New()
 
@@ -812,11 +822,13 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 
 		// Project operations
 		projectUser := func(h http.HandlerFunc) http.HandlerFunc {
-			return a.userOnly(a.projectUserOnly(h))
+			return a.userOnly(a.projectUserOnly(a.announceChange(h)))
 		}
 		projectAdmin := func(h http.HandlerFunc) http.HandlerFunc {
-			return a.userOnly(a.projectAdminOnly(h))
+			return a.userOnly(a.projectAdminOnly(a.announceChange(h)))
 		}
+		// those looking at a project are told when its work items change, who may look is checked as they connect
+		router.Handle(prefix+"/api/projects/{projectId}/live", projectLiveSvc.ServeWs())
 		router.Handle("GET "+prefix+"/api/projects/{projectId}", projectUser(a.handleGetProjectByID()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/estimation-scales", projectUser(a.handleGetProjectEstimationScales()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/retro-templates", projectUser(a.handleGetProjectRetroTemplates()))
@@ -832,6 +844,11 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-options", projectUser(a.handleGetProjectItemOptions()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/assignable-users", projectUser(a.handleGetProjectAssignableUsers()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-labels", projectUser(a.handleGetProjectItemLabels()))
+		// saved views are the person's own, so viewers keep theirs as they follow items
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-views", a.userOnly(a.projectReaderOnly(a.handleGetItemViews())))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/item-views", a.userOnly(a.projectReaderOnly(a.handleItemViewCreate())))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/item-views/{viewId}", a.userOnly(a.projectReaderOnly(a.handleItemViewUpdate())))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/item-views/{viewId}", a.userOnly(a.projectReaderOnly(a.handleItemViewDelete())))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/reporter-candidates", projectUser(a.handleGetProjectReporterCandidates()))
 		// importing holds the person's token for a while, so API keys can't start one
 		projectImport := func(h http.HandlerFunc) http.HandlerFunc {
@@ -905,6 +922,10 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/attachments/{attachmentId}", projectUser(a.handleGetItemAttachment()))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}/attachments/{attachmentId}", projectUser(a.handleItemAttachmentDelete()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/items/{itemId}/clone", projectUser(a.handleProjectItemClone()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/move-preview", projectUser(a.handleGetProjectItemMovePreview()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/project", projectAdmin(a.handleProjectItemMoveToProject()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-keys/{itemKey}", a.userOnly(a.handleGetProjectItemByKey()))
+		router.Handle("GET "+prefix+"/api/work-items/{itemId}/location", a.userOnly(a.handleGetItemLocation()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/flag", projectUser(a.handleItemFlagSet()))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}/flag", projectUser(a.handleItemFlagClear()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/web-links", projectUser(a.handleGetItemWebLinks()))

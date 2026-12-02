@@ -135,7 +135,9 @@ type Config struct {
 type Service struct {
 	// userSockets and teamSockets revoke websocket access, set by New
 	userSockets []socketRevoker
-	teamSockets membershipRevoker
+	teamSockets []membershipRevoker
+	// projectLive tells those looking at a project when it changes, set by New
+	projectLive projectBroadcaster
 	// outbound calls other tools, set by New
 	outbound *http.Client
 
@@ -808,6 +810,10 @@ type WorkItemDataSvc interface {
 	SetItemWatch(ctx context.Context, projectID string, itemID string, userID string, watching bool) error
 
 	ListItemLabels(ctx context.Context, projectID string) ([]string, error)
+	ListItemViews(ctx context.Context, projectID string, userID string) ([]*thunderdome.ItemView, error)
+	CreateItemView(ctx context.Context, projectID string, userID string, input thunderdome.ItemViewInput) (*thunderdome.ItemView, error)
+	UpdateItemView(ctx context.Context, projectID string, userID string, viewID string, input thunderdome.ItemViewInput) (*thunderdome.ItemView, error)
+	DeleteItemView(ctx context.Context, projectID string, userID string, viewID string) error
 	SearchItemReporters(ctx context.Context, projectID string, userID string, isAdmin bool, search string) ([]*thunderdome.ItemAssignee, error)
 
 	CreateImage(ctx context.Context, projectID string, userID string, image thunderdome.ProjectImage,
@@ -820,6 +826,10 @@ type WorkItemDataSvc interface {
 	DeleteItemAttachment(ctx context.Context, projectID string, itemID string, attachmentID string, userID string, isAdmin bool) error
 
 	CloneItem(ctx context.Context, projectID string, itemID string, userID string, title string) (*thunderdome.Item, error)
+	PreviewItemMove(ctx context.Context, projectID string, itemID string, targetProjectID string) (*thunderdome.ItemMovePreview, error)
+	MoveItemToProject(ctx context.Context, projectID string, itemID string, userID string, targetProjectID string, mapping thunderdome.ItemMoveMapping, allowCreate bool) (*thunderdome.Item, error)
+	GetItemLocation(ctx context.Context, viewer thunderdome.ItemViewer, itemID string) (*thunderdome.ItemLocation, error)
+	FindItemByKey(ctx context.Context, viewer thunderdome.ItemViewer, projectID string, key string) (*thunderdome.ItemLocation, error)
 	GetLinkedItems(ctx context.Context, viewer thunderdome.ItemViewer, itemIDs []string) (map[string]*thunderdome.LinkedItem, error)
 	CreateSessionWorkItem(ctx context.Context, projectID string, userID string, target thunderdome.IssueTarget, pathPrefix string) (*thunderdome.SessionWorkItem, error)
 	SessionWorkItems(ctx context.Context, kind string, sessionID string, viewer thunderdome.ItemViewer) ([]*thunderdome.SessionWorkItem, error)
