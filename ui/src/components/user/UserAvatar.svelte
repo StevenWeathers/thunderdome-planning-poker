@@ -3,6 +3,7 @@
   import LL from '../../i18n/i18n-svelte';
 
   const { PathPrefix, AvatarService } = AppConfig;
+  const uploadedPrefix = 'upload-';
 
   interface Props {
     class?: string;
@@ -66,13 +67,26 @@
     return (words[0][0] + words[1][0]).toUpperCase();
   }
 
+  // an uploaded picture is shown only while uploads are allowed, otherwise the avatar is the default one
+  let uploaded = $derived(avatar.startsWith(uploadedPrefix) && warriorId !== '' && AppConfig.FeatureUserAvatarUploads);
+  let style = $derived(avatar.startsWith(uploadedPrefix) ? '' : avatar);
   let avatarColor = $derived(generateColorFromId(warriorId || userName));
   let initials = $derived(getInitials(userName));
 </script>
 
 {#if pictureUrl !== ''}
   <img src={pictureUrl} alt={$LL.avatarAltText()} class={klass} title={userName} {...options} />
-{:else if avatar === 'none' || AvatarService === 'none'}
+{:else if uploaded}
+  <img
+    src="{PathPrefix}/api/users/{warriorId}/avatar?v={avatar}"
+    alt={$LL.avatarAltText()}
+    class={klass}
+    title={userName}
+    width={width}
+    height={width}
+    {...options}
+  />
+{:else if style === 'none' || AvatarService === 'none'}
   <div
     class={klass}
     style="background-color: {avatarColor}; width: {width}px; height: {width}px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; font-size: {Math.max(
@@ -87,7 +101,7 @@
 {:else if AvatarService === 'gravatar'}
   {#if gravatarHash !== ''}
     <img
-      src="https://gravatar.com/avatar/{gravatarHash}?s={width}&d={avatar !== '' ? avatar : 'mp'}&r=g"
+      src="https://gravatar.com/avatar/{gravatarHash}?s={width}&d={style !== '' ? style : 'mp'}&r=g"
       alt={$LL.avatarAltText()}
       class={klass}
       title={userName}
@@ -95,7 +109,7 @@
     />
   {:else}
     <img
-      src="https://gravatar.com/avatar/{warriorId}?s={width}&d={avatar !== '' ? avatar : 'mp'}&r=g"
+      src="https://gravatar.com/avatar/{warriorId}?s={width}&d={style !== '' ? style : 'mp'}&r=g"
       alt={$LL.avatarAltText()}
       class={klass}
       title={userName}
@@ -104,7 +118,7 @@
   {/if}
 {:else if AvatarService === 'robohash'}
   <img
-    src="https://robohash.org/{warriorId}.png?set={avatar}&size={width}x{width}"
+    src="https://robohash.org/{warriorId}.png?set={style}&size={width}x{width}"
     alt={$LL.avatarAltText()}
     class={klass}
     title={userName}
@@ -112,7 +126,7 @@
   />
 {:else if AvatarService === 'govatar'}
   <img
-    src="{PathPrefix}/avatar/{width}/{warriorId}/{avatar}"
+    src="{PathPrefix}/avatar/{width}/{warriorId}/{style}"
     alt={$LL.avatarAltText()}
     class={klass}
     title={userName}

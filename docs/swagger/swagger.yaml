@@ -1668,6 +1668,11 @@ definitions:
     - password1
     - password2
     type: object
+  http.userAvatarResponse:
+    properties:
+      avatar:
+        type: string
+    type: object
   http.userCreateRequestBody:
     properties:
       email:
@@ -22281,6 +22286,126 @@ paths:
       summary: Update API Key
       tags:
       - apikey
+  /users/{userId}/avatar:
+    delete:
+      description: |-
+        removes the picture the user uploaded as their avatar, which puts their avatar back to the default.
+        A user can remove their own and an admin can remove anyone's.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.userAvatarResponse'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete User Avatar
+      tags:
+      - user
+    get:
+      description: get the picture a user uploaded as their avatar, for any signed
+        in user to see
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - image/png
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get User Avatar Picture
+      tags:
+      - user
+    post:
+      consumes:
+      - image/png
+      - image/jpeg
+      - image/gif
+      description: |-
+        stores a PNG, JPEG, GIF or WebP picture sent as the request body, of at most 2 MB and 8000 pixels a
+        side, as the user's avatar. The middle of it is kept as a square of 256 pixels and nothing else of the
+        file is. With subscriptions enabled the user needs an active subscription, which includes belonging
+        to a subscribed team or organization. Needs a registered user.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the picture
+        in: body
+        name: image
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.userAvatarResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Upload User Avatar
+      tags:
+      - user
   /users/{userId}/battles:
     get:
       description: get list of poker games for the user

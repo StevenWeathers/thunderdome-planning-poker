@@ -6,6 +6,7 @@
   import { validateName, validateUserIsAdmin } from '../../validationUtils';
   import LL, { locale, setLocale } from '../../i18n/i18n-svelte';
   import UserAvatar from './UserAvatar.svelte';
+  import AvatarUpload from './AvatarUpload.svelte';
   import SetupMFA from '../auth/SetupMFA.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import { user } from '../../stores';
@@ -142,6 +143,8 @@
       });
   }
 
+  // a picture that was uploaded stands in place of choosing an avatar, until it is removed
+  let isUploadedAvatar = $derived((profile.avatar ?? '').startsWith('upload-'));
   let updateDisabled = $derived(profile.name === '');
   let userIsAdmin = $derived(validateUserIsAdmin($user));
 </script>
@@ -300,27 +303,38 @@
     <Checkbox bind:checked={profile.notificationsEnabled} label={$LL.enableBattleNotifications()} />
   </div>
 
-  {#if isAvatarConfigurable}
+  {#if isAvatarConfigurable || AppConfig.FeatureUserAvatarUploads || isUploadedAvatar}
     <div class="mb-4">
-      <label
-        class="block text-gray-700 dark:text-gray-400 font-bold
+      {#if isAvatarConfigurable && !isUploadedAvatar}
+        <label
+          class="block text-gray-700 dark:text-gray-400 font-bold
                                 mb-2"
-        for="yourAvatar"
-      >
-        {$LL.avatar()}
-      </label>
+          for="yourAvatar"
+        >
+          {$LL.avatar()}
+        </label>
+      {:else}
+        <div class="block text-gray-700 dark:text-gray-400 font-bold mb-2">
+          {isUploadedAvatar ? $LL.avatarUploadedPicture() : $LL.avatar()}
+        </div>
+      {/if}
       <div class="flex items-center content-center">
         <div class="grow">
-          {#if AvatarService === 'gravatar'}
-            <span class="dark:text-gray-300">Optional Gravatar Fallback</span>
+          {#if isAvatarConfigurable && !isUploadedAvatar}
+            {#if AvatarService === 'gravatar'}
+              <span class="dark:text-gray-300">Optional Gravatar Fallback</span>
+            {/if}
+            <SelectInput bind:value={profile.avatar} id="yourAvatar" name="yourAvatar">
+              {#each avatars as item}
+                <option value={item}>
+                  {item}
+                </option>
+              {/each}
+            </SelectInput>
           {/if}
-          <SelectInput bind:value={profile.avatar} id="yourAvatar" name="yourAvatar">
-            {#each avatars as item}
-              <option value={item}>
-                {item}
-              </option>
-            {/each}
-          </SelectInput>
+          <div class={isAvatarConfigurable && !isUploadedAvatar ? 'mt-2' : ''}>
+            <AvatarUpload userId={profile.id} bind:avatar={profile.avatar} {notifications} {xfetch} />
+          </div>
         </div>
         <div class="shrink ms-4">
           <UserAvatar

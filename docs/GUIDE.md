@@ -140,6 +140,9 @@ User, it is all about you! Control your Thunderdome experience.
 - Option: Enable Game Notification, default: true
 - Avatar, default: robohash  
   Several others to choose from, pick your flavor; mp, identicon, monsterid, wavatar, retro.
+  Where the administrator allows it, you can instead upload your own picture. Choose Upload a picture, and the middle of
+  it is used as a square. Remove it to go back to choosing an avatar. When the service requires a subscription, uploading
+  needs you to be subscribed, or to belong to a subscribed team or organization.
 
 ### API Access
 

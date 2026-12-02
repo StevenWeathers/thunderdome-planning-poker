@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
@@ -17,6 +18,8 @@ import (
 type Service struct {
 	DB     *sql.DB
 	Logger *otelzap.Logger
+	// Storage is where the bytes of uploaded avatars are kept, in the database when nil
+	Storage *storage.Store
 }
 
 // GetRegisteredUsers gets a list of registered users
@@ -301,7 +304,7 @@ func (d *Service) UpdateUserProfile(ctx context.Context, userID string, userName
 		`UPDATE thunderdome.users
 		SET
 			name = $2,
-			avatar = $3,
+			avatar = CASE WHEN $3 LIKE 'upload-%' THEN CASE WHEN avatar LIKE 'upload-%' THEN avatar ELSE 'robohash' END ELSE $3 END,
 			notifications_enabled = $4,
 			country = $5,
 			locale = $6,
@@ -338,7 +341,7 @@ func (d *Service) UpdateUserProfileLdap(ctx context.Context, userID string, avat
 	if _, err := d.DB.ExecContext(ctx,
 		`UPDATE thunderdome.users
 			SET
-				avatar = $2,
+				avatar = CASE WHEN $2 LIKE 'upload-%' THEN CASE WHEN avatar LIKE 'upload-%' THEN avatar ELSE 'robohash' END ELSE $2 END,
 				notifications_enabled = $3,
 				country = $4,
 				locale = $5,
@@ -385,7 +388,7 @@ func (d *Service) UpdateUserAccount(ctx context.Context, userID string, userName
 			SET
 				name = $2,
 				email = $3,
-				avatar = $4,
+				avatar = CASE WHEN $4 LIKE 'upload-%' THEN CASE WHEN avatar LIKE 'upload-%' THEN avatar ELSE 'robohash' END ELSE $4 END,
 				notifications_enabled = $5,
 				country = $6,
 				locale = $7,
