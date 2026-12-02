@@ -269,3 +269,14 @@ export type ItemLocation = {
   itemId: string;
   itemKey: string;
 };
+
+/** a person's named filters for a project's work items */
+export type ItemView = {
+  id: string;
+  projectId: string;
+  name: string;
+  /** the values of the filters that are set, by the names of the list's address */
+  filters: Record<string, string>;
+  createdAt: string;
+  updatedAt: string;
+};

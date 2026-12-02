@@ -810,6 +810,10 @@ type WorkItemDataSvc interface {
 	SetItemWatch(ctx context.Context, projectID string, itemID string, userID string, watching bool) error
 
 	ListItemLabels(ctx context.Context, projectID string) ([]string, error)
+	ListItemViews(ctx context.Context, projectID string, userID string) ([]*thunderdome.ItemView, error)
+	CreateItemView(ctx context.Context, projectID string, userID string, input thunderdome.ItemViewInput) (*thunderdome.ItemView, error)
+	UpdateItemView(ctx context.Context, projectID string, userID string, viewID string, input thunderdome.ItemViewInput) (*thunderdome.ItemView, error)
+	DeleteItemView(ctx context.Context, projectID string, userID string, viewID string) error
 	SearchItemReporters(ctx context.Context, projectID string, userID string, isAdmin bool, search string) ([]*thunderdome.ItemAssignee, error)
 
 	CreateImage(ctx context.Context, projectID string, userID string, image thunderdome.ProjectImage,

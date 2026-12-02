@@ -7,7 +7,12 @@
   import SelectInput from '../../components/forms/SelectInput.svelte';
   import BoardSprint from '../../components/sprint/BoardSprint.svelte';
   import CompleteSprint, { type SprintUnfinished } from '../../components/sprint/CompleteSprint.svelte';
-  import ItemFilters, { emptyItemFilters, type ItemFilterValues } from '../../components/workitem/ItemFilters.svelte';
+  import ItemFilters, { type ItemFilterValues } from '../../components/workitem/ItemFilters.svelte';
+  import {
+    filtersFromAddress,
+    writeFiltersToAddress,
+    type ItemFilterName,
+  } from '../../components/workitem/itemFilters';
   import { provideViewOnly } from '../../components/global/viewOnly';
   import {
     emptyLookups,
@@ -51,7 +56,18 @@
   let sprints = $state<Sprint[]>([]);
   let items = $state<WorkItem[]>([]);
   let itemCount = $state(0);
-  let filters = $state<ItemFilterValues>(emptyItemFilters());
+  // what the board can filter by
+  const filterFields: ItemFilterName[] = [
+    'typeId',
+    'assigneeId',
+    'reporterId',
+    'parentId',
+    'label',
+    'releaseId',
+    'flagged',
+  ];
+  // the filters are in the address, so the board can be shared and reloaded as it is
+  let filters = $state<ItemFilterValues>(filtersFromAddress(window.location.search, filterFields));
   let blocked = $state(new Set<string>());
   let ready = $state(false);
   // the status the item being created starts with, null while not creating
@@ -131,6 +147,7 @@
 
   function handleFilter(values: ItemFilterValues) {
     filters = values;
+    writeFiltersToAddress(values, filterFields);
     getItems();
   }
 
@@ -246,7 +263,10 @@
         {lookups}
         {users}
         {labels}
-        fields={['typeId', 'assigneeId', 'label', 'releaseId', 'flagged']}
+        fields={filterFields}
+        {projectPrefix}
+        {xfetch}
+        {notifications}
         onChange={handleFilter}
       />
     </div>

@@ -3,6 +3,7 @@ import { page, userEvent } from 'vitest/browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ProjectBoard from './ProjectBoard.svelte';
 import { user } from '../../stores';
+import { emptyItemFilters, writeFiltersToAddress } from '../../components/workitem/itemFilters';
 import type { ItemLookup } from '../../types/workitem';
 
 function entry(overrides: Partial<ItemLookup>): ItemLookup {
@@ -78,6 +79,7 @@ function setup({ count = items.length, failMove = false, sprints = [] as any[] }
       '/api/projects/p1/releases': { data: [] },
       '/api/projects/p1/sprints': { data: [] },
       '/api/projects/p1/blocked-items': { data: ['2'] },
+      '/api/projects/p1/item-views': { data: [] },
     };
     const body = responses[url] ?? { data: items, meta: { count } };
 
@@ -93,6 +95,8 @@ function setup({ count = items.length, failMove = false, sprints = [] as any[] }
 describe('ProjectBoard', () => {
   beforeEach(() => {
     user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+    // earlier tests leave their filters in the address
+    writeFiltersToAddress(emptyItemFilters());
   });
 
   it('puts each item in the column of its status category', async () => {

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ProjectItems from './ProjectItems.svelte';
 import { user } from '../../stores';
 import { AppConfig } from '../../config';
+import { emptyItemFilters, writeFiltersToAddress } from '../../components/workitem/itemFilters';
 import type { ItemLookup } from '../../types/workitem';
 
 function entry(overrides: Partial<ItemLookup>): ItemLookup {
@@ -58,6 +59,7 @@ function setup(items: any[] = [item]) {
     '/api/projects/p1/releases': { data: [] },
     '/api/projects/p1/sprints': { data: [] },
     '/api/projects/p1/blocked-items': { data: ['item-1'] },
+    '/api/projects/p1/item-views': { data: [] },
   };
   const xfetch = vi.fn((url: string, config?: any) => {
     let body = responses[url];
@@ -77,6 +79,29 @@ function setup(items: any[] = [item]) {
 describe('ProjectItems', () => {
   beforeEach(() => {
     user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+    // earlier tests leave their filters in the address
+    writeFiltersToAddress(emptyItemFilters());
+  });
+
+  it('keeps the filters in the address, and starts from those it is given', async () => {
+    const { xfetch } = setup();
+    await expect.element(page.getByTestId('item-row')).toBeVisible();
+
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'All reporters' }), 'u1');
+    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=50&offset=0&reporterId=u1');
+    expect(new URLSearchParams(window.location.search).get('reporterId')).toBe('u1');
+
+    await userEvent.click(page.getByTestId('item-filters-clear'));
+    expect(new URLSearchParams(window.location.search).has('reporterId')).toBe(false);
+  });
+
+  it('opens with the filters of a shared address', async () => {
+    window.history.replaceState(null, '', `${window.location.pathname}?statusId=done&reporterId=u1`);
+    const { xfetch } = setup();
+
+    await expect.element(page.getByTestId('item-row')).toBeVisible();
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items?limit=50&offset=0&statusId=done&reporterId=u1');
+    await expect.element(page.getByRole('combobox', { name: 'All reporters' })).toHaveValue('u1');
   });
 
   it('lists the items with links to them', async () => {
