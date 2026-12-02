@@ -1674,10 +1674,10 @@ const fr: Translation = {
   jiraSearchUseFilters: 'Utiliser plutôt les filtres',
   jiraSearchPick: 'Choisissez un projet, ou saisissez des mots ou des clés de tickets',
   jiraSearchNoResultsHint: 'Essayez un autre statut, comme « Tout statut », ou moins de filtres.',
-  projectImportTitle: 'Importer depuis Jira',
-  projectImportOpen: 'Importer des tickets',
+  projectImportTitle: 'Importer des éléments de travail',
+  projectImportOpen: 'Importer des éléments de travail',
   projectImportSettingsDescription:
-    'Copiez les tickets d’un projet Jira dans ce projet sous forme d’éléments de travail.',
+    'Copiez des tickets depuis Jira, un export XML de Jira ou un fichier CSV dans ce projet sous forme d’éléments de travail.',
   projectImportIntro:
     'Copiez les tickets d’un projet Jira dans ce projet sous forme d’éléments de travail. C’est une copie unique, pas une synchronisation. Les tickets déjà importés ne sont pas touchés et seuls les nouveaux sont ajoutés. Personne n’est notifié.',
   projectImportConnection: 'Connexion Jira',
@@ -1756,7 +1756,8 @@ const fr: Translation = {
     'Avant les éléments de travail, {types} types, {statuses} statuts et {priorities} priorités seront créés pour le propriétaire du projet. Ils se modifient dans ses paramètres.',
   projectImportErrorCreate:
     'Créer des types, statuts et priorités nécessite d’administrer l’équipe ou l’organisation propriétaire du projet, et qu’elle ait un abonnement.',
-  projectImportSubscribe: 'Importez les tickets d’un projet Jira dans ce projet sous forme d’éléments de travail.',
+  projectImportSubscribe:
+    'Importez des tickets depuis Jira, un export XML de Jira ou un fichier CSV dans ce projet sous forme d’éléments de travail.',
   projectImportAlso: 'Importer dans ce projet les tickets d’un projet Jira',
   projectImportKeyHint:
     'La clé ne peut plus être changée ensuite. Choisir un projet Jira renseigne sa clé quand elle convient, pour que ABC-12 reste ABC-12 ici.',
@@ -1781,6 +1782,22 @@ const fr: Translation = {
   projectImportCopiedCount: "{count} fichiers traités jusqu'ici",
   projectImportReportFiles:
     "{copied} fichiers copiés, {skipped} laissés de côté et {failed} n'ont pas pu être récupérés.",
+  projectImportSource: 'Importer depuis',
+  projectImportSourceJira: 'Connexion Jira',
+  projectImportSourceCsv: 'Fichier CSV',
+  projectImportCsvIntro:
+    "Téléversez un fichier CSV avec une ligne d'en-tête. Les colonnes sont associées par leur nom. Title (ou Summary) est obligatoire. Key, Description, Acceptance Criteria, Type, Status, Priority, Labels, Story Points, Parent, Assignee, Reporter, Created, Resolved, Sprint, Fix Versions et Link sont utilisées si elles sont présentes, comme dans les colonnes d'un export CSV de Jira. Jusqu'à 10 Mo et 10 000 tickets.",
+  projectImportFile: 'Fichier CSV',
+  projectImportErrorFileInvalid: "Le fichier n'a pas pu être lu comme ce type de fichier. Vérifiez-le et réessayez.",
+  projectImportErrorFileEmpty: 'Le fichier ne contient aucun ticket.',
+  projectImportErrorFileTooLarge: 'Le fichier dépasse 10 Mo. Importez-le en plusieurs parties.',
+  projectImportErrorFileTooMany: 'Le fichier contient plus de 10 000 tickets. Importez-le en plusieurs parties.',
+  projectImportErrorFileDuplicateKey: 'Deux tickets du fichier ont la même clé. Les clés doivent être uniques.',
+  projectImportErrorFileDisabled: "L'import depuis ce type de fichier est désactivé.",
+  projectImportSourceJiraXml: 'Fichier XML Jira',
+  projectImportJiraXmlIntro:
+    "Téléversez un export XML de Jira : dans le navigateur de tickets, choisissez Exporter puis XML. Aucune connexion n'est nécessaire. Le titre, la clé, le lien, le type, le statut, la priorité, les étiquettes, les story points, l'assigné, le rapporteur, le parent ou l'epic, les liens, les commentaires, les sprints, les versions, les dates et les critères d'acceptation sont importés. Les fichiers joints aux tickets et les images qu'ils contiennent ne le sont pas, car l'export ne fait que les nommer. Jusqu'à 10 Mo et 10 000 tickets.",
+  projectImportFileXml: 'Fichier XML Jira',
   projectImportSprintsReleases: 'Sprints et versions',
   projectImportGroupHint: 'Créés dans le projet depuis Jira. Un nom que le projet a déjà est rejoint, pas recréé.',
   projectImportSprints: 'Sprints',

@@ -377,3 +377,51 @@ func (s *Service) CurrentImport(ctx context.Context, projectID string) (thunderd
 
 	return s.GetImport(ctx, projectID, importID)
 }
+
+// CreateStagedImport starts an import whose issues are already read, from a file, so that it is ready to be looked at
+// at once. The issues and the import are stored together, as the import would otherwise be taken for one to read.
+func (s *Service) CreateStagedImport(ctx context.Context, imp thunderdome.ProjectImport, items []thunderdome.ImportItem,
+	summary thunderdome.ImportSummary,
+) (thunderdome.ProjectImport, error) {
+	var created thunderdome.ProjectImport
+	data, err := json.Marshal(summary)
+	if err != nil {
+		return created, fmt.Errorf("create staged import: %w", err)
+	}
+
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return created, fmt.Errorf("create staged import: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	created, err = scanImport(tx.QueryRowContext(ctx,
+		`INSERT INTO thunderdome.project_import (project_id, user_id, provider, base_url, container_key, state, summary, scanned)
+		VALUES ($1, $2, $3, $4, $5, 'ready', $6, $7)
+		RETURNING `+importColumns,
+		imp.ProjectID, imp.UserID, imp.Provider, imp.BaseURL, imp.ContainerKey, data, len(items)))
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+		return created, thunderdome.ErrImportActive
+	} else if err != nil {
+		return created, fmt.Errorf("create staged import: %w", err)
+	}
+
+	for position, item := range items {
+		raw, err := json.Marshal(item)
+		if err != nil {
+			return created, fmt.Errorf("create staged import: %w", err)
+		}
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.project_import_item (import_id, position, source_key, data) VALUES ($1, $2, $3, $4)`,
+			created.ID, position, item.Key, raw); err != nil {
+			return created, fmt.Errorf("create staged import: %w", err)
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		return created, fmt.Errorf("create staged import: %w", err)
+	}
+
+	return created, nil
+}

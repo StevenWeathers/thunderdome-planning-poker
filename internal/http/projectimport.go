@@ -4,9 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"strings"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/importfile"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -289,4 +291,91 @@ func (s *Service) canCreateImportLookups(ctx context.Context, projectID string) 
 	}
 
 	return details.CanManage, nil
+}
+
+// isProjectImportFileUpload matches the API route that takes an uploaded file of issues as its body, which applies its
+// own limit once it has confirmed who is asking
+func isProjectImportFileUpload(r *http.Request, prefix string) bool {
+	rest, ok := strings.CutPrefix(r.URL.Path, prefix+"/api/projects/")
+	if !ok || r.Method != http.MethodPost {
+		return false
+	}
+	parts := strings.Split(rest, "/")
+
+	return len(parts) == 3 && parts[0] != "" && parts[1] == "imports" && parts[2] == "file"
+}
+
+// handleProjectImportFileStart starts an import of the issues in an uploaded file
+//
+//	@Summary		Start Project Import From File
+//	@Description	starts importing the issues of a CSV file, or of a Jira XML export, into a project. The file is
+//	@Description	the request body, up to 10 MB, and the issues are staged to be looked at before anything is written.
+//	@Description	A project has one import at a time. Needs the project's owner to be subscribed. API keys can't be
+//	@Description	used.
+//	@Tags			project
+//	@Accept			octet-stream
+//	@Produce		json
+//	@Param			projectId	path	string	true	"the project ID"
+//	@Param			format		query	string	true	"the kind of file"	Enums(csv, jira_xml)
+//	@Success		201			object	standardJsonResponse{data=thunderdome.ProjectImport}
+//	@Failure		400			object	standardJsonResponse{}
+//	@Failure		403			object	standardJsonResponse{}
+//	@Failure		404			object	standardJsonResponse{}
+//	@Failure		409			object	standardJsonResponse{}
+//	@Failure		413			object	standardJsonResponse{}
+//	@Router			/projects/{projectId}/imports/file [post]
+func (s *Service) handleProjectImportFileStart() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !s.validIDs(w, r, "projectId") {
+			return
+		}
+
+		var parse func([]byte) ([]thunderdome.ImportItem, error)
+		var provider string
+		switch r.URL.Query().Get("format") {
+		case "csv":
+			provider, parse = thunderdome.ImportProviderCSV, importfile.ParseCSV
+			if !s.Config.AllowCsvImport {
+				s.connectionFailure(w, r, "handleProjectImportFileStart", thunderdome.ErrImportFileDisabled)
+				return
+			}
+		case "jira_xml":
+			provider, parse = thunderdome.ImportProviderJiraXML, importfile.ParseJiraXML
+			if !s.Config.AllowJiraImport {
+				s.connectionFailure(w, r, "handleProjectImportFileStart", thunderdome.ErrImportFileDisabled)
+				return
+			}
+		default:
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrImportFileInvalid.Error()))
+			return
+		}
+		if !s.confirmProjectSubscribed(w, r, r.PathValue("projectId")) {
+			return
+		}
+
+		data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, thunderdome.ImportFileMaxBytes))
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			s.connectionFailure(w, r, "handleProjectImportFileStart", thunderdome.ErrImportFileTooLarge)
+			return
+		} else if err != nil {
+			s.connectionFailure(w, r, "handleProjectImportFileStart", thunderdome.ErrImportFileInvalid)
+			return
+		}
+
+		items, err := parse(data)
+		if err != nil {
+			s.connectionFailure(w, r, "handleProjectImportFileStart", err)
+			return
+		}
+
+		started, err := s.IntegrationSvc.StartFileImport(r.Context(), integrationActor(r.Context()),
+			r.PathValue("projectId"), provider, items)
+		if err != nil {
+			s.connectionFailure(w, r, "handleProjectImportFileStart", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusCreated, started, nil)
+	}
 }

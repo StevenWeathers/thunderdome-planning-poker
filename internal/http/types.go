@@ -92,6 +92,11 @@ type Config struct {
 	FeatureProjectAttachments  bool
 	AttachmentMaxBytes         int64
 	ProjectAttachmentsMaxBytes int64
+
+	// Whether issues may be imported into a project from a CSV file, and from a Jira XML export
+	AllowCsvImport  bool
+	AllowJiraImport bool
+
 	// Feature flag for Projects
 	FeatureProject bool
 	// Whether Organizations (and Departments) feature is enabled

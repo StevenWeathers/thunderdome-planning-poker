@@ -1654,9 +1654,10 @@ const fa: Translation = {
   jiraSearchUseFilters: 'استفاده از فیلترها',
   jiraSearchPick: 'یک پروژه انتخاب کنید، یا کلمات یا کلیدهای موارد را وارد کنید',
   jiraSearchNoResultsHint: 'وضعیت دیگری مانند «هر وضعیتی» یا فیلترهای کمتری را امتحان کنید.',
-  projectImportTitle: 'درون‌ریزی از Jira',
-  projectImportOpen: 'درون‌ریزی مسائل',
-  projectImportSettingsDescription: 'مسائل یک پروژه Jira را به‌عنوان آیتم‌های کاری در این پروژه کپی کنید.',
+  projectImportTitle: 'درون‌ریزی آیتم‌های کاری',
+  projectImportOpen: 'درون‌ریزی آیتم‌های کاری',
+  projectImportSettingsDescription:
+    'مسائل را از Jira، خروجی XML جیرا یا فایل CSV به‌عنوان آیتم‌های کاری در این پروژه کپی کنید.',
   projectImportIntro:
     'مسائل یک پروژه Jira را به‌عنوان آیتم‌های کاری در این پروژه کپی کنید. این یک کپی یک‌باره است، نه همگام‌سازی. مسائلی که قبلاً درون‌ریزی شده‌اند دست‌نخورده می‌مانند و فقط مسائل جدید اضافه می‌شوند. به هیچ‌کس اطلاع‌رسانی نمی‌شود.',
   projectImportConnection: 'اتصال Jira',
@@ -1730,7 +1731,8 @@ const fa: Translation = {
     'پیش از آیتم‌های کاری، {types} نوع، {statuses} وضعیت و {priorities} اولویت برای مالک پروژه ساخته می‌شود. می‌توان آن‌ها را در تنظیمات مالک تغییر داد.',
   projectImportErrorCreate:
     'ساخت نوع، وضعیت و اولویت نیاز دارد که مدیر تیم یا سازمان مالک پروژه باشید و آن اشتراک داشته باشد.',
-  projectImportSubscribe: 'مسائل یک پروژه Jira را به‌عنوان آیتم‌های کاری در این پروژه درون‌ریزی کنید.',
+  projectImportSubscribe:
+    'مسائل را از Jira، خروجی XML جیرا یا فایل CSV به‌عنوان آیتم‌های کاری در این پروژه درون‌ریزی کنید.',
   projectImportAlso: 'مسائل یک پروژه Jira را در آن درون‌ریزی کنید',
   projectImportKeyHint:
     'کلید را بعداً نمی‌توان تغییر داد. با انتخاب یک پروژه Jira کلید آن در صورت مناسب بودن وارد می‌شود، تا ABC-12 اینجا هم ABC-12 بماند.',
@@ -1753,6 +1755,22 @@ const fa: Translation = {
   projectImportPreviewPictures: '{count} تصویر در توضیحات و نظرها کپی خواهد شد.',
   projectImportCopiedCount: 'تا اکنون {count} فایل انجام شده است',
   projectImportReportFiles: '{copied} فایل کپی شد، {skipped} کنار گذاشته شد و {failed} فایل دریافت نشد.',
+  projectImportSource: 'وارد کردن از',
+  projectImportSourceJira: 'اتصال Jira',
+  projectImportSourceCsv: 'فایل CSV',
+  projectImportCsvIntro:
+    'یک فایل CSV با ردیف عنوان بارگذاری کنید. ستون‌ها بر اساس نام تطبیق داده می‌شوند. Title (یا Summary) لازم است. Key، Description، Acceptance Criteria، Type، Status، Priority، Labels، Story Points، Parent، Assignee، Reporter، Created، Resolved، Sprint، Fix Versions و Link در صورت وجود استفاده می‌شوند، مانند ستون‌های خروجی CSV در Jira. حداکثر ۱۰ مگابایت و ۱۰٬۰۰۰ مورد.',
+  projectImportFile: 'فایل CSV',
+  projectImportErrorFileInvalid: 'فایل را نمی‌توان به‌عنوان این نوع فایل خواند. آن را بررسی کنید و دوباره تلاش کنید.',
+  projectImportErrorFileEmpty: 'فایل هیچ موردی ندارد.',
+  projectImportErrorFileTooLarge: 'فایل بزرگ‌تر از ۱۰ مگابایت است. آن را در چند بخش وارد کنید.',
+  projectImportErrorFileTooMany: 'فایل بیش از ۱۰٬۰۰۰ مورد دارد. آن را در چند بخش وارد کنید.',
+  projectImportErrorFileDuplicateKey: 'دو مورد در فایل کلید یکسان دارند. کلیدها باید یکتا باشند.',
+  projectImportErrorFileDisabled: 'وارد کردن از این نوع فایل خاموش است.',
+  projectImportSourceJiraXml: 'فایل XML جیرا',
+  projectImportJiraXmlIntro:
+    'یک خروجی XML از Jira بارگذاری کنید: در مرورگر مسائل گزینه Export و سپس XML را انتخاب کنید. به هیچ اتصالی نیاز نیست. عنوان، کلید، پیوند، نوع، وضعیت، اولویت، برچسب‌ها، امتیاز داستان، مسئول، گزارش‌دهنده، والد یا اپیک، پیوندها، نظرها، اسپرینت‌ها، نسخه‌های رفع، تاریخ‌ها و معیارهای پذیرش وارد می‌شوند. فایل‌های پیوست مسائل و تصاویر درون آن‌ها وارد نمی‌شوند، زیرا خروجی فقط نام آن‌ها را می‌آورد. حداکثر ۱۰ مگابایت و ۱۰٬۰۰۰ مورد.',
+  projectImportFileXml: 'فایل XML جیرا',
   projectImportSprintsReleases: 'اسپرینت‌ها و انتشارها',
   projectImportGroupHint:
     'از Jira در پروژه ساخته می‌شوند. موردی که نامش در پروژه هست، دوباره ساخته نمی‌شود و به آن متصل می‌شود.',

@@ -25,6 +25,8 @@ const (
 // ImportStore keeps imports and the issues read for them
 type ImportStore interface {
 	CreateImport(ctx context.Context, imp thunderdome.ProjectImport) (thunderdome.ProjectImport, error)
+	// CreateStagedImport stores an import whose issues are read already, from a file, as ready to be looked at
+	CreateStagedImport(ctx context.Context, imp thunderdome.ProjectImport, items []thunderdome.ImportItem, summary thunderdome.ImportSummary) (thunderdome.ProjectImport, error)
 	GetImport(ctx context.Context, projectID string, importID string) (thunderdome.ProjectImport, error)
 	CurrentImport(ctx context.Context, projectID string) (thunderdome.ProjectImport, error)
 	ClaimImport(ctx context.Context, lease time.Duration) (thunderdome.ProjectImport, bool, error)
@@ -284,4 +286,21 @@ func (s *Service) scanFailed(ctx context.Context, imp thunderdome.ProjectImport,
 	wait := retryBase << min(imp.Attempts, 5)
 
 	return s.Imports.ReleaseImport(ctx, imp.ID, min(wait, retryMax))
+}
+
+// StartFileImport stages the issues read from a file a person uploaded, ready for them to match to the project as those
+// read from another tool are. The actor must already be allowed to import into the project.
+func (s *Service) StartFileImport(ctx context.Context, actor Actor, projectID string, provider string,
+	items []thunderdome.ImportItem,
+) (thunderdome.ProjectImport, error) {
+	if len(items) == 0 {
+		return thunderdome.ProjectImport{}, thunderdome.ErrImportFileEmpty
+	}
+	if len(items) > thunderdome.ImportMaxItems {
+		return thunderdome.ProjectImport{}, thunderdome.ErrImportFileTooMany
+	}
+
+	return s.Imports.CreateStagedImport(ctx, thunderdome.ProjectImport{
+		ProjectID: projectID, UserID: actor.UserID, Provider: provider,
+	}, items, Summarize(items, false))
 }

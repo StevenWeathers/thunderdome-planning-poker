@@ -1658,9 +1658,10 @@ const en: BaseTranslation = {
   jiraSearchUseFilters: 'Use the filters instead',
   jiraSearchPick: 'Choose a project, or enter words or issue keys, to search',
   jiraSearchNoResultsHint: 'Try another status, such as "Any status", or fewer filters.',
-  projectImportTitle: 'Import from Jira',
-  projectImportOpen: 'Import issues',
-  projectImportSettingsDescription: 'Copy the issues of a Jira project into this project as work items.',
+  projectImportTitle: 'Import work items',
+  projectImportOpen: 'Import work items',
+  projectImportSettingsDescription:
+    'Copy issues from Jira, a Jira XML export or a CSV file into this project as work items.',
   projectImportIntro:
     'Copy the issues of a Jira project into this project as work items. This is a one time copy, not a sync. Issues imported before are left alone and only new ones are added. Nobody is notified.',
   projectImportConnection: 'Jira connection',
@@ -1733,7 +1734,7 @@ const en: BaseTranslation = {
     'Before the work items, {types} types, {statuses} statuses and {priorities} priorities will be made for the project owner. They can be changed in its settings.',
   projectImportErrorCreate:
     'Making types, statuses and priorities needs you to administer the team or organization that owns the project, and it to be subscribed.',
-  projectImportSubscribe: 'Import the issues of a Jira project into this project as work items.',
+  projectImportSubscribe: 'Import issues from Jira, a Jira XML export or a CSV file into this project as work items.',
   projectImportAlso: 'Import the issues of a Jira project into it',
   projectImportKeyHint:
     'The key can not be changed later. Choosing a Jira project fills in its key where it fits, so that ABC-12 stays ABC-12 here.',
@@ -1756,6 +1757,22 @@ const en: BaseTranslation = {
   projectImportPreviewPictures: '{count} pictures in descriptions and comments will be copied.',
   projectImportCopiedCount: '{count} files done so far',
   projectImportReportFiles: '{copied} files copied, {skipped} left out and {failed} could not be had.',
+  projectImportSource: 'Import from',
+  projectImportSourceJira: 'Jira connection',
+  projectImportSourceCsv: 'CSV file',
+  projectImportCsvIntro:
+    'Upload a CSV file with a header row. Columns are matched by name. Title (or Summary) is needed. Key, Description, Acceptance Criteria, Type, Status, Priority, Labels, Story Points, Parent, Assignee, Reporter, Created, Resolved, Sprint, Fix Versions and Link are used when they are there, as in the columns of a Jira CSV export. Up to 10 MB and 10,000 issues.',
+  projectImportFile: 'CSV file',
+  projectImportErrorFileInvalid: 'The file could not be read as that kind of file. Check it and try again.',
+  projectImportErrorFileEmpty: 'The file has no issues in it.',
+  projectImportErrorFileTooLarge: 'The file is over 10 MB. Import it in parts.',
+  projectImportErrorFileTooMany: 'The file has more than 10,000 issues. Import it in parts.',
+  projectImportErrorFileDuplicateKey: 'Two issues in the file have the same key. Keys must be unique.',
+  projectImportErrorFileDisabled: 'Importing from this kind of file is turned off.',
+  projectImportSourceJiraXml: 'Jira XML file',
+  projectImportJiraXmlIntro:
+    'Upload an XML export from Jira: in the issue navigator choose Export, then XML. No connection is needed. Title, key, link, type, status, priority, labels, story points, assignee, reporter, parent or epic, links, comments, sprints, fix versions, dates and acceptance criteria are imported. Files attached to the issues and pictures in them are not, as the export only names them. Up to 10 MB and 10,000 issues.',
+  projectImportFileXml: 'Jira XML file',
   projectImportSprintsReleases: 'Sprints and releases',
   projectImportGroupHint:
     'Made in the project from Jira. One with a name the project has already is joined, not made again.',

@@ -1673,9 +1673,10 @@ const de: Translation = {
   jiraSearchUseFilters: 'Stattdessen die Filter verwenden',
   jiraSearchPick: 'Wähle ein Projekt oder gib Suchbegriffe oder Vorgangsschlüssel ein',
   jiraSearchNoResultsHint: 'Versuche einen anderen Status, etwa „Beliebiger Status“, oder weniger Filter.',
-  projectImportTitle: 'Aus Jira importieren',
-  projectImportOpen: 'Vorgänge importieren',
-  projectImportSettingsDescription: 'Kopiere die Vorgänge eines Jira-Projekts als Arbeitselemente in dieses Projekt.',
+  projectImportTitle: 'Arbeitselemente importieren',
+  projectImportOpen: 'Arbeitselemente importieren',
+  projectImportSettingsDescription:
+    'Kopiere Vorgänge aus Jira, einem Jira-XML-Export oder einer CSV-Datei als Arbeitselemente in dieses Projekt.',
   projectImportIntro:
     'Kopiere die Vorgänge eines Jira-Projekts als Arbeitselemente in dieses Projekt. Das ist eine einmalige Kopie, keine Synchronisierung. Früher importierte Vorgänge bleiben unberührt, nur neue werden hinzugefügt. Niemand wird benachrichtigt.',
   projectImportConnection: 'Jira-Verbindung',
@@ -1753,7 +1754,8 @@ const de: Translation = {
     'Vor den Arbeitselementen werden {types} Typen, {statuses} Status und {priorities} Prioritäten für den Eigentümer des Projekts angelegt. Sie lassen sich in dessen Einstellungen ändern.',
   projectImportErrorCreate:
     'Zum Anlegen von Typen, Status und Prioritäten musst du das Team oder die Organisation verwalten, der das Projekt gehört, und sie muss ein Abonnement haben.',
-  projectImportSubscribe: 'Importiere die Vorgänge eines Jira-Projekts als Arbeitselemente in dieses Projekt.',
+  projectImportSubscribe:
+    'Importiere Vorgänge aus Jira, einem Jira-XML-Export oder einer CSV-Datei als Arbeitselemente in dieses Projekt.',
   projectImportAlso: 'Die Vorgänge eines Jira-Projekts hineinimportieren',
   projectImportKeyHint:
     'Der Schlüssel lässt sich später nicht mehr ändern. Wenn du ein Jira-Projekt wählst, wird sein Schlüssel eingetragen, sofern er passt, damit ABC-12 hier ABC-12 bleibt.',
@@ -1778,6 +1780,24 @@ const de: Translation = {
   projectImportCopiedCount: '{count} Dateien bisher erledigt',
   projectImportReportFiles:
     '{copied} Dateien kopiert, {skipped} ausgelassen und {failed} konnten nicht abgerufen werden.',
+  projectImportSource: 'Importieren aus',
+  projectImportSourceJira: 'Jira-Verbindung',
+  projectImportSourceCsv: 'CSV-Datei',
+  projectImportCsvIntro:
+    'Lade eine CSV-Datei mit Kopfzeile hoch. Spalten werden nach ihrem Namen zugeordnet. Title (oder Summary) ist erforderlich. Key, Description, Acceptance Criteria, Type, Status, Priority, Labels, Story Points, Parent, Assignee, Reporter, Created, Resolved, Sprint, Fix Versions und Link werden verwendet, wenn sie vorhanden sind, wie in den Spalten eines Jira-CSV-Exports. Bis zu 10 MB und 10.000 Vorgänge.',
+  projectImportFile: 'CSV-Datei',
+  projectImportErrorFileInvalid:
+    'Die Datei konnte nicht als diese Art von Datei gelesen werden. Prüfe sie und versuche es erneut.',
+  projectImportErrorFileEmpty: 'Die Datei enthält keine Vorgänge.',
+  projectImportErrorFileTooLarge: 'Die Datei ist größer als 10 MB. Importiere sie in Teilen.',
+  projectImportErrorFileTooMany: 'Die Datei enthält mehr als 10.000 Vorgänge. Importiere sie in Teilen.',
+  projectImportErrorFileDuplicateKey:
+    'Zwei Vorgänge in der Datei haben denselben Schlüssel. Schlüssel müssen eindeutig sein.',
+  projectImportErrorFileDisabled: 'Der Import aus dieser Art von Datei ist ausgeschaltet.',
+  projectImportSourceJiraXml: 'Jira-XML-Datei',
+  projectImportJiraXmlIntro:
+    'Lade einen XML-Export aus Jira hoch: Wähle im Vorgangs-Navigator Exportieren und dann XML. Es ist keine Verbindung nötig. Titel, Schlüssel, Link, Typ, Status, Priorität, Labels, Story Points, Bearbeiter, Melder, übergeordneter Vorgang oder Epic, Verknüpfungen, Kommentare, Sprints, Fix-Versionen, Datumsangaben und Akzeptanzkriterien werden importiert. An Vorgänge angehängte Dateien und Bilder darin nicht, da der Export sie nur nennt. Bis zu 10 MB und 10.000 Vorgänge.',
+  projectImportFileXml: 'Jira-XML-Datei',
   projectImportSprintsReleases: 'Sprints und Releases',
   projectImportGroupHint:
     'Werden aus Jira im Projekt angelegt. Eines mit einem Namen, den das Projekt schon hat, wird verknüpft und nicht erneut angelegt.',

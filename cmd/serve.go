@@ -280,6 +280,8 @@ func serve(embedUseOS bool) {
 			FeatureProjectImageUploads: c.Feature.ProjectImageUploads,
 			FeatureStoryImageImport:    c.Feature.StoryImageImport,
 			FeatureProjectAttachments:  attachmentsEnabled,
+			AllowCsvImport:             c.Config.AllowCsvImport,
+			AllowJiraImport:            c.Config.AllowJiraImport,
 			AttachmentMaxBytes:         attachmentMaxBytes,
 			ProjectAttachmentsMaxBytes: projectAttachmentsMaxBytes,
 			OrganizationsEnabled:       c.Config.OrganizationsEnabled,

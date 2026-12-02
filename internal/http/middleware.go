@@ -33,7 +33,8 @@ func (s *Service) panicRecovery(h http.Handler) http.Handler {
 func (s *Service) requestBodyLimit(h http.Handler, prefix string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !shouldLimitJSONRequestBody(r, prefix) || (isImageUpload(r, prefix) && s.Config.FeatureProjectImageUploads) ||
-			(isAttachmentUpload(r, prefix) && s.Config.FeatureProjectAttachments) {
+			(isAttachmentUpload(r, prefix) && s.Config.FeatureProjectAttachments) ||
+			isProjectImportFileUpload(r, prefix) {
 			h.ServeHTTP(w, r)
 			return
 		}

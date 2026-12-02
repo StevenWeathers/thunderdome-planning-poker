@@ -1664,10 +1664,10 @@ const es: Translation = {
   jiraSearchUseFilters: 'Usar mejor los filtros',
   jiraSearchPick: 'Elige un proyecto, o escribe palabras o claves de incidencias',
   jiraSearchNoResultsHint: 'Prueba otro estado, como «Cualquier estado», o menos filtros.',
-  projectImportTitle: 'Importar desde Jira',
-  projectImportOpen: 'Importar incidencias',
+  projectImportTitle: 'Importar elementos de trabajo',
+  projectImportOpen: 'Importar elementos de trabajo',
   projectImportSettingsDescription:
-    'Copia las incidencias de un proyecto de Jira en este proyecto como elementos de trabajo.',
+    'Copia incidencias de Jira, de una exportación XML de Jira o de un archivo CSV en este proyecto como elementos de trabajo.',
   projectImportIntro:
     'Copia las incidencias de un proyecto de Jira en este proyecto como elementos de trabajo. Es una copia única, no una sincronización. Las incidencias importadas antes no se tocan y solo se añaden las nuevas. No se notifica a nadie.',
   projectImportConnection: 'Conexión de Jira',
@@ -1745,7 +1745,8 @@ const es: Translation = {
     'Antes de los elementos de trabajo se crearán {types} tipos, {statuses} estados y {priorities} prioridades para el propietario del proyecto. Se pueden cambiar en su configuración.',
   projectImportErrorCreate:
     'Crear tipos, estados y prioridades requiere que administres el equipo o la organización propietaria del proyecto, y que tenga una suscripción.',
-  projectImportSubscribe: 'Importa las incidencias de un proyecto de Jira en este proyecto como elementos de trabajo.',
+  projectImportSubscribe:
+    'Importa incidencias de Jira, de una exportación XML de Jira o de un archivo CSV en este proyecto como elementos de trabajo.',
   projectImportAlso: 'Importar en él las incidencias de un proyecto de Jira',
   projectImportKeyHint:
     'La clave no se puede cambiar después. Al elegir un proyecto de Jira se rellena su clave cuando es válida, para que ABC-12 siga siendo ABC-12.',
@@ -1769,6 +1770,22 @@ const es: Translation = {
   projectImportPreviewPictures: 'Se copiarán {count} imágenes de descripciones y comentarios.',
   projectImportCopiedCount: '{count} archivos hasta ahora',
   projectImportReportFiles: '{copied} archivos copiados, {skipped} omitidos y {failed} no se pudieron obtener.',
+  projectImportSource: 'Importar desde',
+  projectImportSourceJira: 'Conexión de Jira',
+  projectImportSourceCsv: 'Archivo CSV',
+  projectImportCsvIntro:
+    'Sube un archivo CSV con una fila de encabezado. Las columnas se asocian por su nombre. Title (o Summary) es obligatoria. Key, Description, Acceptance Criteria, Type, Status, Priority, Labels, Story Points, Parent, Assignee, Reporter, Created, Resolved, Sprint, Fix Versions y Link se usan cuando están, como en las columnas de una exportación CSV de Jira. Hasta 10 MB y 10.000 incidencias.',
+  projectImportFile: 'Archivo CSV',
+  projectImportErrorFileInvalid: 'No se pudo leer el archivo como ese tipo de archivo. Revísalo e inténtalo de nuevo.',
+  projectImportErrorFileEmpty: 'El archivo no tiene incidencias.',
+  projectImportErrorFileTooLarge: 'El archivo supera los 10 MB. Impórtalo por partes.',
+  projectImportErrorFileTooMany: 'El archivo tiene más de 10.000 incidencias. Impórtalo por partes.',
+  projectImportErrorFileDuplicateKey: 'Dos incidencias del archivo tienen la misma clave. Las claves deben ser únicas.',
+  projectImportErrorFileDisabled: 'La importación desde este tipo de archivo está desactivada.',
+  projectImportSourceJiraXml: 'Archivo XML de Jira',
+  projectImportJiraXmlIntro:
+    'Sube una exportación XML de Jira: en el navegador de incidencias elige Exportar y luego XML. No hace falta ninguna conexión. Se importan el título, la clave, el enlace, el tipo, el estado, la prioridad, las etiquetas, los story points, el responsable, el informador, el padre o la épica, los vínculos, los comentarios, los sprints, las versiones, las fechas y los criterios de aceptación. Los archivos adjuntos a las incidencias y las imágenes en ellas no, porque la exportación solo los nombra. Hasta 10 MB y 10.000 incidencias.',
+  projectImportFileXml: 'Archivo XML de Jira',
   projectImportSprintsReleases: 'Sprints y versiones',
   projectImportGroupHint:
     'Se crean en el proyecto desde Jira. Una con un nombre que el proyecto ya tiene se une, no se vuelve a crear.',

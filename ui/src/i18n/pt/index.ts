@@ -1668,9 +1668,10 @@ const pt: Translation = {
   jiraSearchUseFilters: 'Usar os filtros em vez disso',
   jiraSearchPick: 'Escolha um projeto, ou informe palavras ou chaves de issues',
   jiraSearchNoResultsHint: 'Tente outro status, como “Qualquer status”, ou menos filtros.',
-  projectImportTitle: 'Importar do Jira',
-  projectImportOpen: 'Importar tarefas',
-  projectImportSettingsDescription: 'Copie as tarefas de um projeto do Jira para este projeto como itens de trabalho.',
+  projectImportTitle: 'Importar itens de trabalho',
+  projectImportOpen: 'Importar itens de trabalho',
+  projectImportSettingsDescription:
+    'Copie tarefas do Jira, de uma exportação XML do Jira ou de um arquivo CSV para este projeto como itens de trabalho.',
   projectImportIntro:
     'Copie as tarefas de um projeto do Jira para este projeto como itens de trabalho. É uma cópia única, não uma sincronização. As tarefas importadas antes ficam intactas e só as novas são adicionadas. Ninguém é notificado.',
   projectImportConnection: 'Conexão do Jira',
@@ -1746,7 +1747,8 @@ const pt: Translation = {
     'Antes dos itens de trabalho, serão criados {types} tipos, {statuses} status e {priorities} prioridades para o proprietário do projeto. Podem ser alterados nas configurações dele.',
   projectImportErrorCreate:
     'Criar tipos, status e prioridades exige que você administre a equipe ou organização proprietária do projeto, e que ela tenha uma assinatura.',
-  projectImportSubscribe: 'Importe as tarefas de um projeto do Jira para este projeto como itens de trabalho.',
+  projectImportSubscribe:
+    'Importe tarefas do Jira, de uma exportação XML do Jira ou de um arquivo CSV para este projeto como itens de trabalho.',
   projectImportAlso: 'Importar para ele as tarefas de um projeto do Jira',
   projectImportKeyHint:
     'A chave não pode ser alterada depois. Ao escolher um projeto do Jira, a chave dele é preenchida quando serve, para que ABC-12 continue ABC-12 aqui.',
@@ -1770,6 +1772,23 @@ const pt: Translation = {
   projectImportCopiedCount: '{count} arquivos concluídos até agora',
   projectImportReportFiles:
     '{copied} arquivos copiados, {skipped} deixados de fora e {failed} não puderam ser obtidos.',
+  projectImportSource: 'Importar de',
+  projectImportSourceJira: 'Conexão do Jira',
+  projectImportSourceCsv: 'Arquivo CSV',
+  projectImportCsvIntro:
+    'Envie um arquivo CSV com uma linha de cabeçalho. As colunas são associadas pelo nome. Title (ou Summary) é obrigatória. Key, Description, Acceptance Criteria, Type, Status, Priority, Labels, Story Points, Parent, Assignee, Reporter, Created, Resolved, Sprint, Fix Versions e Link são usadas quando existem, como nas colunas de uma exportação CSV do Jira. Até 10 MB e 10.000 itens.',
+  projectImportFile: 'Arquivo CSV',
+  projectImportErrorFileInvalid:
+    'Não foi possível ler o arquivo como esse tipo de arquivo. Verifique-o e tente novamente.',
+  projectImportErrorFileEmpty: 'O arquivo não tem itens.',
+  projectImportErrorFileTooLarge: 'O arquivo tem mais de 10 MB. Importe-o em partes.',
+  projectImportErrorFileTooMany: 'O arquivo tem mais de 10.000 itens. Importe-o em partes.',
+  projectImportErrorFileDuplicateKey: 'Dois itens do arquivo têm a mesma chave. As chaves devem ser únicas.',
+  projectImportErrorFileDisabled: 'A importação desse tipo de arquivo está desativada.',
+  projectImportSourceJiraXml: 'Arquivo XML do Jira',
+  projectImportJiraXmlIntro:
+    'Envie uma exportação XML do Jira: no navegador de itens escolha Exportar e depois XML. Não é preciso nenhuma conexão. São importados o título, a chave, o link, o tipo, o status, a prioridade, os rótulos, os story points, o responsável, o relator, o pai ou épico, os vínculos, os comentários, as sprints, as versões, as datas e os critérios de aceitação. Os arquivos anexados aos itens e as imagens neles não, porque a exportação apenas os nomeia. Até 10 MB e 10.000 itens.',
+  projectImportFileXml: 'Arquivo XML do Jira',
   projectImportSprintsReleases: 'Sprints e versões',
   projectImportGroupHint:
     'Criados no projeto a partir do Jira. Um com um nome que o projeto já tem é unido, não criado de novo.',

@@ -1670,9 +1670,10 @@ const it: Translation = {
   jiraSearchUseFilters: 'Usa invece i filtri',
   jiraSearchPick: 'Scegli un progetto, o inserisci parole o chiavi dei ticket',
   jiraSearchNoResultsHint: 'Prova un altro stato, come «Qualsiasi stato», o meno filtri.',
-  projectImportTitle: 'Importa da Jira',
-  projectImportOpen: 'Importa ticket',
-  projectImportSettingsDescription: 'Copia i ticket di un progetto Jira in questo progetto come elementi di lavoro.',
+  projectImportTitle: 'Importa elementi di lavoro',
+  projectImportOpen: 'Importa elementi di lavoro',
+  projectImportSettingsDescription:
+    'Copia ticket da Jira, da un’esportazione XML di Jira o da un file CSV in questo progetto come elementi di lavoro.',
   projectImportIntro:
     'Copia i ticket di un progetto Jira in questo progetto come elementi di lavoro. È una copia una tantum, non una sincronizzazione. I ticket importati in precedenza restano intatti e vengono aggiunti solo quelli nuovi. Nessuno viene notificato.',
   projectImportConnection: 'Connessione Jira',
@@ -1750,7 +1751,8 @@ const it: Translation = {
     'Prima degli elementi di lavoro verranno creati {types} tipi, {statuses} stati e {priorities} priorità per il proprietario del progetto. Si possono modificare nelle sue impostazioni.',
   projectImportErrorCreate:
     'Creare tipi, stati e priorità richiede di amministrare il team o l’organizzazione proprietaria del progetto, e che abbia un abbonamento.',
-  projectImportSubscribe: 'Importa i ticket di un progetto Jira in questo progetto come elementi di lavoro.',
+  projectImportSubscribe:
+    'Importa ticket da Jira, da un’esportazione XML di Jira o da un file CSV in questo progetto come elementi di lavoro.',
   projectImportAlso: 'Importa nel progetto i ticket di un progetto Jira',
   projectImportKeyHint:
     'La chiave non può essere cambiata in seguito. Scegliendo un progetto Jira viene inserita la sua chiave, se adatta, così ABC-12 resta ABC-12 anche qui.',
@@ -1774,6 +1776,23 @@ const it: Translation = {
   projectImportPreviewPictures: 'Verranno copiate {count} immagini nelle descrizioni e nei commenti.',
   projectImportCopiedCount: '{count} file completati finora',
   projectImportReportFiles: '{copied} file copiati, {skipped} esclusi e {failed} non è stato possibile ottenerli.',
+  projectImportSource: 'Importa da',
+  projectImportSourceJira: 'Connessione Jira',
+  projectImportSourceCsv: 'File CSV',
+  projectImportCsvIntro:
+    "Carica un file CSV con una riga di intestazione. Le colonne vengono abbinate per nome. Title (o Summary) è obbligatoria. Key, Description, Acceptance Criteria, Type, Status, Priority, Labels, Story Points, Parent, Assignee, Reporter, Created, Resolved, Sprint, Fix Versions e Link vengono usate se presenti, come nelle colonne di un'esportazione CSV di Jira. Fino a 10 MB e 10.000 issue.",
+  projectImportFile: 'File CSV',
+  projectImportErrorFileInvalid:
+    'Non è stato possibile leggere il file come questo tipo di file. Controllalo e riprova.',
+  projectImportErrorFileEmpty: 'Il file non contiene issue.',
+  projectImportErrorFileTooLarge: 'Il file supera i 10 MB. Importalo in più parti.',
+  projectImportErrorFileTooMany: 'Il file contiene più di 10.000 issue. Importalo in più parti.',
+  projectImportErrorFileDuplicateKey: 'Due issue del file hanno la stessa chiave. Le chiavi devono essere univoche.',
+  projectImportErrorFileDisabled: "L'importazione da questo tipo di file è disattivata.",
+  projectImportSourceJiraXml: 'File XML di Jira',
+  projectImportJiraXmlIntro:
+    "Carica un'esportazione XML di Jira: nel navigatore delle issue scegli Esporta, poi XML. Non serve alcuna connessione. Vengono importati titolo, chiave, link, tipo, stato, priorità, etichette, story point, assegnatario, segnalatore, padre o epic, collegamenti, commenti, sprint, versioni, date e criteri di accettazione. I file allegati alle issue e le immagini al loro interno no, perché l'esportazione li nomina soltanto. Fino a 10 MB e 10.000 issue.",
+  projectImportFileXml: 'File XML di Jira',
   projectImportSprintsReleases: 'Sprint e release',
   projectImportGroupHint:
     'Creati nel progetto da Jira. Uno con un nome che il progetto ha già viene unito, non creato di nuovo.',

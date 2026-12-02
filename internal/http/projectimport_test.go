@@ -25,6 +25,7 @@ type importSvcStub struct {
 	mapping   thunderdome.ImportMapping
 	run       []string
 	canCreate bool
+	fileItems []thunderdome.ImportItem
 }
 
 func (s *importSvcStub) StartImport(_ context.Context, actor integration.Actor, projectID string, connectionID string,
@@ -329,4 +330,91 @@ func TestProjectImportEntriesMayBeMadeBy(t *testing.T) {
 			}
 		})
 	}
+}
+
+func (s *importSvcStub) StartFileImport(_ context.Context, actor integration.Actor, projectID string, provider string,
+	items []thunderdome.ImportItem,
+) (thunderdome.ProjectImport, error) {
+	s.started = append(s.started, actor.UserID, projectID, provider)
+	s.fileItems = items
+
+	return thunderdome.ProjectImport{ID: childID, State: thunderdome.ImportStateReady}, s.err
+}
+
+func TestProjectImportFileStart(t *testing.T) {
+	validate = validator.New()
+	csv := "title,type\nSign in,Story\nSign out,Story\n"
+	xml := `<rss><channel><item><key id="1">A-1</key><summary>S</summary></item></channel></rss>`
+
+	tests := []struct {
+		name          string
+		format        string
+		body          string
+		csvAllowed    bool
+		xmlAllowed    bool
+		subscribed    bool
+		subscriptions bool
+		err           error
+		want          int
+		wantItems     int
+		wantProvider  string
+	}{
+		{name: "a csv file", format: "csv", body: csv, csvAllowed: true, subscribed: true, subscriptions: true,
+			want: http.StatusCreated, wantItems: 2, wantProvider: thunderdome.ImportProviderCSV},
+		{name: "a Jira XML export", format: "jira_xml", body: xml, xmlAllowed: true, subscribed: true, subscriptions: true,
+			want: http.StatusCreated, wantItems: 1, wantProvider: thunderdome.ImportProviderJiraXML},
+		{name: "Jira XML import turned off", format: "jira_xml", body: xml, csvAllowed: true, subscribed: true,
+			want: http.StatusForbidden},
+		{name: "XML that is not an export", format: "jira_xml", body: "<html/>", xmlAllowed: true, want: http.StatusBadRequest},
+		{name: "subscriptions off", format: "csv", body: csv, csvAllowed: true, want: http.StatusCreated, wantItems: 2, wantProvider: thunderdome.ImportProviderCSV},
+		{name: "a project that isn't subscribed", format: "csv", body: csv, csvAllowed: true, subscriptions: true,
+			want: http.StatusForbidden},
+		{name: "csv import turned off", format: "csv", body: csv, subscribed: true, want: http.StatusForbidden},
+		{name: "a kind of file that isn't known", format: "pdf", body: csv, csvAllowed: true, want: http.StatusBadRequest},
+		{name: "no kind of file", body: csv, csvAllowed: true, want: http.StatusBadRequest},
+		{name: "an empty file", format: "csv", body: "", csvAllowed: true, want: http.StatusBadRequest},
+		{name: "no column of titles", format: "csv", body: "type\nStory\n", csvAllowed: true, want: http.StatusBadRequest},
+		{name: "a file over the limit", format: "csv", body: "title\n" + strings.Repeat("x", thunderdome.ImportFileMaxBytes),
+			csvAllowed: true, want: http.StatusRequestEntityTooLarge},
+		{name: "one already going", format: "csv", body: csv, csvAllowed: true, err: thunderdome.ErrImportActive,
+			want: http.StatusConflict, wantItems: 2, wantProvider: thunderdome.ImportProviderCSV},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &importSvcStub{err: tt.err}
+			s := &Service{
+				IntegrationSvc: stub, Logger: otelzap.New(zap.NewNop()),
+				Config:              &Config{SubscriptionsEnabled: tt.subscriptions, AllowCsvImport: tt.csvAllowed, AllowJiraImport: tt.xmlAllowed},
+				SubscriptionDataSvc: imageSubscriptionStub{subscribed: tt.subscribed},
+			}
+			req := importRequest(http.MethodPost, tt.body)
+			req.URL.RawQuery = "format=" + tt.format
+			res := httptest.NewRecorder()
+
+			s.handleProjectImportFileStart()(res, req)
+
+			assert.Equal(t, tt.want, res.Code, res.Body.String())
+			assert.Len(t, stub.fileItems, tt.wantItems)
+			if tt.wantItems > 0 {
+				assert.Equal(t, []string{ownerUserID, scopeItemID, tt.wantProvider}, stub.started)
+			} else {
+				assert.Empty(t, stub.started)
+			}
+		})
+	}
+}
+
+// a file is the body of the request, which the limit on JSON bodies must leave for the handler to limit
+func TestProjectImportFileUploadsAreNotLimitedLikeJSON(t *testing.T) {
+	post := func(path string) *http.Request {
+		return httptest.NewRequest(http.MethodPost, path, strings.NewReader("x"))
+	}
+	base := "/api/projects/" + scopeProjectID + "/imports"
+
+	assert.True(t, isProjectImportFileUpload(post(base+"/file"), ""))
+	assert.True(t, isProjectImportFileUpload(post("/pre"+base+"/file"), "/pre"))
+	assert.False(t, isProjectImportFileUpload(post(base), ""))
+	assert.False(t, isProjectImportFileUpload(post(base+"/"+childID+"/run"), ""))
+	assert.False(t, isProjectImportFileUpload(httptest.NewRequest(http.MethodGet, base+"/file", nil), ""))
 }

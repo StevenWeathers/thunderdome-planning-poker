@@ -35,6 +35,7 @@ type IntegrationSvc interface {
 	Projects(ctx context.Context, actor integration.Actor, connectionID string, query string) ([]thunderdome.Container, error)
 	ProjectIssueTypes(ctx context.Context, actor integration.Actor, connectionID string, projectKey string) ([]thunderdome.IssueType, error)
 	StartImport(ctx context.Context, actor integration.Actor, projectID string, connectionID string, containerKey string) (thunderdome.ProjectImport, error)
+	StartFileImport(ctx context.Context, actor integration.Actor, projectID string, provider string, items []thunderdome.ImportItem) (thunderdome.ProjectImport, error)
 	GetImport(ctx context.Context, projectID string, importID string) (thunderdome.ProjectImport, error)
 	CancelImport(ctx context.Context, projectID string, importID string) error
 	StartImportRun(ctx context.Context, projectID string, importID string, canCreate bool) error
@@ -90,8 +91,9 @@ var connectionErrors = map[int][]error{
 		thunderdome.ErrIssueExists, thunderdome.ErrIssueCreationPending, thunderdome.ErrImportActive,
 		thunderdome.ErrImportState,
 	},
+	http.StatusRequestEntityTooLarge: {thunderdome.ErrImportFileTooLarge},
 	http.StatusForbidden: {
-		thunderdome.ErrConnectionOwnerOnly, thunderdome.ErrConnectionSubscriptionNeeded, thunderdome.ErrImportCreateForbidden,
+		thunderdome.ErrConnectionOwnerOnly, thunderdome.ErrConnectionSubscriptionNeeded, thunderdome.ErrImportCreateForbidden, thunderdome.ErrImportFileDisabled,
 	},
 	http.StatusBadRequest: {
 		thunderdome.ErrConnectionProviderUnknown, thunderdome.ErrConnectionAddressInvalid,
@@ -101,6 +103,8 @@ var connectionErrors = map[int][]error{
 		thunderdome.ErrConnectionUnsupported, thunderdome.ErrIssueSelectionInvalid,
 		thunderdome.ErrConnectionReadOnly, thunderdome.ErrEstimateFieldInvalid, thunderdome.ErrEstimateStoryNotLinked,
 		thunderdome.ErrIssueInvalid, thunderdome.ErrIssueOutcomeUnknown, thunderdome.ErrImportMappingInvalid,
+		thunderdome.ErrImportFileInvalid, thunderdome.ErrImportFileEmpty, thunderdome.ErrImportFileTooMany,
+		thunderdome.ErrImportFileDuplicateKey,
 	},
 }
 

@@ -1662,9 +1662,10 @@ const ru: Translation = {
   jiraSearchUseFilters: 'Использовать фильтры',
   jiraSearchPick: 'Выберите проект или введите слова либо ключи задач',
   jiraSearchNoResultsHint: 'Попробуйте другой статус, например «Любой статус», или меньше фильтров.',
-  projectImportTitle: 'Импорт из Jira',
-  projectImportOpen: 'Импортировать задачи',
-  projectImportSettingsDescription: 'Скопируйте задачи проекта Jira в этот проект в виде рабочих элементов.',
+  projectImportTitle: 'Импорт рабочих элементов',
+  projectImportOpen: 'Импортировать рабочие элементы',
+  projectImportSettingsDescription:
+    'Скопируйте задачи из Jira, XML-экспорта Jira или CSV-файла в этот проект в виде рабочих элементов.',
   projectImportIntro:
     'Скопируйте задачи проекта Jira в этот проект в виде рабочих элементов. Это однократное копирование, а не синхронизация. Ранее импортированные задачи не трогаются, добавляются только новые. Никто не получает уведомлений.',
   projectImportConnection: 'Подключение к Jira',
@@ -1739,7 +1740,8 @@ const ru: Translation = {
     'Перед рабочими элементами для владельца проекта будут созданы типы: {types}, статусы: {statuses}, приоритеты: {priorities}. Их можно изменить в настройках владельца.',
   projectImportErrorCreate:
     'Для создания типов, статусов и приоритетов нужно администрировать команду или организацию, которой принадлежит проект, и у неё должна быть подписка.',
-  projectImportSubscribe: 'Импортируйте задачи проекта Jira в этот проект в виде рабочих элементов.',
+  projectImportSubscribe:
+    'Импортируйте задачи из Jira, XML-экспорта Jira или CSV-файла в этот проект в виде рабочих элементов.',
   projectImportAlso: 'Импортировать в него задачи проекта Jira',
   projectImportKeyHint:
     'Ключ позже изменить нельзя. При выборе проекта Jira его ключ подставляется, если подходит, чтобы ABC-12 остался ABC-12 и здесь.',
@@ -1763,6 +1765,22 @@ const ru: Translation = {
   projectImportPreviewPictures: 'Будет скопировано изображений в описаниях и комментариях: {count}.',
   projectImportCopiedCount: 'Обработано файлов: {count}',
   projectImportReportFiles: 'Скопировано файлов: {copied}, пропущено: {skipped}, не удалось получить: {failed}.',
+  projectImportSource: 'Импортировать из',
+  projectImportSourceJira: 'Подключение Jira',
+  projectImportSourceCsv: 'CSV-файл',
+  projectImportCsvIntro:
+    'Загрузите CSV-файл со строкой заголовков. Столбцы сопоставляются по названию. Title (или Summary) обязателен. Key, Description, Acceptance Criteria, Type, Status, Priority, Labels, Story Points, Parent, Assignee, Reporter, Created, Resolved, Sprint, Fix Versions и Link используются, если они есть, как в столбцах CSV-экспорта Jira. До 10 МБ и 10 000 задач.',
+  projectImportFile: 'CSV-файл',
+  projectImportErrorFileInvalid: 'Не удалось прочитать файл как файл этого типа. Проверьте его и повторите попытку.',
+  projectImportErrorFileEmpty: 'В файле нет задач.',
+  projectImportErrorFileTooLarge: 'Файл больше 10 МБ. Импортируйте его по частям.',
+  projectImportErrorFileTooMany: 'В файле больше 10 000 задач. Импортируйте его по частям.',
+  projectImportErrorFileDuplicateKey: 'У двух задач в файле одинаковый ключ. Ключи должны быть уникальными.',
+  projectImportErrorFileDisabled: 'Импорт из файлов этого типа отключён.',
+  projectImportSourceJiraXml: 'XML-файл Jira',
+  projectImportJiraXmlIntro:
+    'Загрузите XML-экспорт из Jira: в навигаторе задач выберите «Экспорт», затем XML. Подключение не требуется. Импортируются название, ключ, ссылка, тип, статус, приоритет, метки, оценка в story points, исполнитель, автор, родитель или эпик, связи, комментарии, спринты, версии исправления, даты и критерии приёмки. Файлы, прикреплённые к задачам, и картинки в них не импортируются, так как экспорт лишь называет их. До 10 МБ и 10 000 задач.',
+  projectImportFileXml: 'XML-файл Jira',
   projectImportSprintsReleases: 'Спринты и релизы',
   projectImportGroupHint:
     'Создаются в проекте из Jira. Если имя уже есть в проекте, то он присоединяется, а не создаётся заново.',
