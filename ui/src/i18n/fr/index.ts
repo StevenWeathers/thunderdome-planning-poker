@@ -1674,10 +1674,10 @@ const fr: Translation = {
   jiraSearchUseFilters: 'Utiliser plutôt les filtres',
   jiraSearchPick: 'Choisissez un projet, ou saisissez des mots ou des clés de tickets',
   jiraSearchNoResultsHint: 'Essayez un autre statut, comme « Tout statut », ou moins de filtres.',
-  projectImportTitle: 'Importer depuis Jira',
-  projectImportOpen: 'Importer des tickets',
+  projectImportTitle: 'Importer des éléments de travail',
+  projectImportOpen: 'Importer des éléments de travail',
   projectImportSettingsDescription:
-    'Copiez les tickets d’un projet Jira dans ce projet sous forme d’éléments de travail.',
+    'Copiez des tickets depuis Jira, un export XML de Jira ou un fichier CSV dans ce projet sous forme d’éléments de travail.',
   projectImportIntro:
     'Copiez les tickets d’un projet Jira dans ce projet sous forme d’éléments de travail. C’est une copie unique, pas une synchronisation. Les tickets déjà importés ne sont pas touchés et seuls les nouveaux sont ajoutés. Personne n’est notifié.',
   projectImportConnection: 'Connexion Jira',
@@ -1756,7 +1756,8 @@ const fr: Translation = {
     'Avant les éléments de travail, {types} types, {statuses} statuts et {priorities} priorités seront créés pour le propriétaire du projet. Ils se modifient dans ses paramètres.',
   projectImportErrorCreate:
     'Créer des types, statuts et priorités nécessite d’administrer l’équipe ou l’organisation propriétaire du projet, et qu’elle ait un abonnement.',
-  projectImportSubscribe: 'Importez les tickets d’un projet Jira dans ce projet sous forme d’éléments de travail.',
+  projectImportSubscribe:
+    'Importez des tickets depuis Jira, un export XML de Jira ou un fichier CSV dans ce projet sous forme d’éléments de travail.',
   projectImportAlso: 'Importer dans ce projet les tickets d’un projet Jira',
   projectImportKeyHint:
     'La clé ne peut plus être changée ensuite. Choisir un projet Jira renseigne sa clé quand elle convient, pour que ABC-12 reste ABC-12 ici.',

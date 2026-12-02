@@ -1670,9 +1670,10 @@ const it: Translation = {
   jiraSearchUseFilters: 'Usa invece i filtri',
   jiraSearchPick: 'Scegli un progetto, o inserisci parole o chiavi dei ticket',
   jiraSearchNoResultsHint: 'Prova un altro stato, come «Qualsiasi stato», o meno filtri.',
-  projectImportTitle: 'Importa da Jira',
-  projectImportOpen: 'Importa ticket',
-  projectImportSettingsDescription: 'Copia i ticket di un progetto Jira in questo progetto come elementi di lavoro.',
+  projectImportTitle: 'Importa elementi di lavoro',
+  projectImportOpen: 'Importa elementi di lavoro',
+  projectImportSettingsDescription:
+    'Copia ticket da Jira, da un’esportazione XML di Jira o da un file CSV in questo progetto come elementi di lavoro.',
   projectImportIntro:
     'Copia i ticket di un progetto Jira in questo progetto come elementi di lavoro. È una copia una tantum, non una sincronizzazione. I ticket importati in precedenza restano intatti e vengono aggiunti solo quelli nuovi. Nessuno viene notificato.',
   projectImportConnection: 'Connessione Jira',
@@ -1750,7 +1751,8 @@ const it: Translation = {
     'Prima degli elementi di lavoro verranno creati {types} tipi, {statuses} stati e {priorities} priorità per il proprietario del progetto. Si possono modificare nelle sue impostazioni.',
   projectImportErrorCreate:
     'Creare tipi, stati e priorità richiede di amministrare il team o l’organizzazione proprietaria del progetto, e che abbia un abbonamento.',
-  projectImportSubscribe: 'Importa i ticket di un progetto Jira in questo progetto come elementi di lavoro.',
+  projectImportSubscribe:
+    'Importa ticket da Jira, da un’esportazione XML di Jira o da un file CSV in questo progetto come elementi di lavoro.',
   projectImportAlso: 'Importa nel progetto i ticket di un progetto Jira',
   projectImportKeyHint:
     'La chiave non può essere cambiata in seguito. Scegliendo un progetto Jira viene inserita la sua chiave, se adatta, così ABC-12 resta ABC-12 anche qui.',

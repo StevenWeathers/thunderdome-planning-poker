@@ -1668,9 +1668,10 @@ const pt: Translation = {
   jiraSearchUseFilters: 'Usar os filtros em vez disso',
   jiraSearchPick: 'Escolha um projeto, ou informe palavras ou chaves de issues',
   jiraSearchNoResultsHint: 'Tente outro status, como “Qualquer status”, ou menos filtros.',
-  projectImportTitle: 'Importar do Jira',
-  projectImportOpen: 'Importar tarefas',
-  projectImportSettingsDescription: 'Copie as tarefas de um projeto do Jira para este projeto como itens de trabalho.',
+  projectImportTitle: 'Importar itens de trabalho',
+  projectImportOpen: 'Importar itens de trabalho',
+  projectImportSettingsDescription:
+    'Copie tarefas do Jira, de uma exportação XML do Jira ou de um arquivo CSV para este projeto como itens de trabalho.',
   projectImportIntro:
     'Copie as tarefas de um projeto do Jira para este projeto como itens de trabalho. É uma cópia única, não uma sincronização. As tarefas importadas antes ficam intactas e só as novas são adicionadas. Ninguém é notificado.',
   projectImportConnection: 'Conexão do Jira',
@@ -1746,7 +1747,8 @@ const pt: Translation = {
     'Antes dos itens de trabalho, serão criados {types} tipos, {statuses} status e {priorities} prioridades para o proprietário do projeto. Podem ser alterados nas configurações dele.',
   projectImportErrorCreate:
     'Criar tipos, status e prioridades exige que você administre a equipe ou organização proprietária do projeto, e que ela tenha uma assinatura.',
-  projectImportSubscribe: 'Importe as tarefas de um projeto do Jira para este projeto como itens de trabalho.',
+  projectImportSubscribe:
+    'Importe tarefas do Jira, de uma exportação XML do Jira ou de um arquivo CSV para este projeto como itens de trabalho.',
   projectImportAlso: 'Importar para ele as tarefas de um projeto do Jira',
   projectImportKeyHint:
     'A chave não pode ser alterada depois. Ao escolher um projeto do Jira, a chave dele é preenchida quando serve, para que ABC-12 continue ABC-12 aqui.',

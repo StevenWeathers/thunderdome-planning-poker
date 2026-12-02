@@ -1664,10 +1664,10 @@ const es: Translation = {
   jiraSearchUseFilters: 'Usar mejor los filtros',
   jiraSearchPick: 'Elige un proyecto, o escribe palabras o claves de incidencias',
   jiraSearchNoResultsHint: 'Prueba otro estado, como «Cualquier estado», o menos filtros.',
-  projectImportTitle: 'Importar desde Jira',
-  projectImportOpen: 'Importar incidencias',
+  projectImportTitle: 'Importar elementos de trabajo',
+  projectImportOpen: 'Importar elementos de trabajo',
   projectImportSettingsDescription:
-    'Copia las incidencias de un proyecto de Jira en este proyecto como elementos de trabajo.',
+    'Copia incidencias de Jira, de una exportación XML de Jira o de un archivo CSV en este proyecto como elementos de trabajo.',
   projectImportIntro:
     'Copia las incidencias de un proyecto de Jira en este proyecto como elementos de trabajo. Es una copia única, no una sincronización. Las incidencias importadas antes no se tocan y solo se añaden las nuevas. No se notifica a nadie.',
   projectImportConnection: 'Conexión de Jira',
@@ -1745,7 +1745,8 @@ const es: Translation = {
     'Antes de los elementos de trabajo se crearán {types} tipos, {statuses} estados y {priorities} prioridades para el propietario del proyecto. Se pueden cambiar en su configuración.',
   projectImportErrorCreate:
     'Crear tipos, estados y prioridades requiere que administres el equipo o la organización propietaria del proyecto, y que tenga una suscripción.',
-  projectImportSubscribe: 'Importa las incidencias de un proyecto de Jira en este proyecto como elementos de trabajo.',
+  projectImportSubscribe:
+    'Importa incidencias de Jira, de una exportación XML de Jira o de un archivo CSV en este proyecto como elementos de trabajo.',
   projectImportAlso: 'Importar en él las incidencias de un proyecto de Jira',
   projectImportKeyHint:
     'La clave no se puede cambiar después. Al elegir un proyecto de Jira se rellena su clave cuando es válida, para que ABC-12 siga siendo ABC-12.',

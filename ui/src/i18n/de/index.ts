@@ -1673,9 +1673,10 @@ const de: Translation = {
   jiraSearchUseFilters: 'Stattdessen die Filter verwenden',
   jiraSearchPick: 'Wähle ein Projekt oder gib Suchbegriffe oder Vorgangsschlüssel ein',
   jiraSearchNoResultsHint: 'Versuche einen anderen Status, etwa „Beliebiger Status“, oder weniger Filter.',
-  projectImportTitle: 'Aus Jira importieren',
-  projectImportOpen: 'Vorgänge importieren',
-  projectImportSettingsDescription: 'Kopiere die Vorgänge eines Jira-Projekts als Arbeitselemente in dieses Projekt.',
+  projectImportTitle: 'Arbeitselemente importieren',
+  projectImportOpen: 'Arbeitselemente importieren',
+  projectImportSettingsDescription:
+    'Kopiere Vorgänge aus Jira, einem Jira-XML-Export oder einer CSV-Datei als Arbeitselemente in dieses Projekt.',
   projectImportIntro:
     'Kopiere die Vorgänge eines Jira-Projekts als Arbeitselemente in dieses Projekt. Das ist eine einmalige Kopie, keine Synchronisierung. Früher importierte Vorgänge bleiben unberührt, nur neue werden hinzugefügt. Niemand wird benachrichtigt.',
   projectImportConnection: 'Jira-Verbindung',
@@ -1753,7 +1754,8 @@ const de: Translation = {
     'Vor den Arbeitselementen werden {types} Typen, {statuses} Status und {priorities} Prioritäten für den Eigentümer des Projekts angelegt. Sie lassen sich in dessen Einstellungen ändern.',
   projectImportErrorCreate:
     'Zum Anlegen von Typen, Status und Prioritäten musst du das Team oder die Organisation verwalten, der das Projekt gehört, und sie muss ein Abonnement haben.',
-  projectImportSubscribe: 'Importiere die Vorgänge eines Jira-Projekts als Arbeitselemente in dieses Projekt.',
+  projectImportSubscribe:
+    'Importiere Vorgänge aus Jira, einem Jira-XML-Export oder einer CSV-Datei als Arbeitselemente in dieses Projekt.',
   projectImportAlso: 'Die Vorgänge eines Jira-Projekts hineinimportieren',
   projectImportKeyHint:
     'Der Schlüssel lässt sich später nicht mehr ändern. Wenn du ein Jira-Projekt wählst, wird sein Schlüssel eingetragen, sofern er passt, damit ABC-12 hier ABC-12 bleibt.',

@@ -1658,9 +1658,10 @@ const en: BaseTranslation = {
   jiraSearchUseFilters: 'Use the filters instead',
   jiraSearchPick: 'Choose a project, or enter words or issue keys, to search',
   jiraSearchNoResultsHint: 'Try another status, such as "Any status", or fewer filters.',
-  projectImportTitle: 'Import from Jira',
-  projectImportOpen: 'Import issues',
-  projectImportSettingsDescription: 'Copy the issues of a Jira project into this project as work items.',
+  projectImportTitle: 'Import work items',
+  projectImportOpen: 'Import work items',
+  projectImportSettingsDescription:
+    'Copy issues from Jira, a Jira XML export or a CSV file into this project as work items.',
   projectImportIntro:
     'Copy the issues of a Jira project into this project as work items. This is a one time copy, not a sync. Issues imported before are left alone and only new ones are added. Nobody is notified.',
   projectImportConnection: 'Jira connection',
@@ -1733,7 +1734,7 @@ const en: BaseTranslation = {
     'Before the work items, {types} types, {statuses} statuses and {priorities} priorities will be made for the project owner. They can be changed in its settings.',
   projectImportErrorCreate:
     'Making types, statuses and priorities needs you to administer the team or organization that owns the project, and it to be subscribed.',
-  projectImportSubscribe: 'Import the issues of a Jira project into this project as work items.',
+  projectImportSubscribe: 'Import issues from Jira, a Jira XML export or a CSV file into this project as work items.',
   projectImportAlso: 'Import the issues of a Jira project into it',
   projectImportKeyHint:
     'The key can not be changed later. Choosing a Jira project fills in its key where it fits, so that ABC-12 stays ABC-12 here.',

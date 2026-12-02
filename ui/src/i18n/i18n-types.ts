@@ -6710,15 +6710,15 @@ type RootTranslation = {
 	 */
 	jiraSearchNoResultsHint: string
 	/**
-	 * I​m​p​o​r​t​ ​f​r​o​m​ ​J​i​r​a
+	 * I​m​p​o​r​t​ ​w​o​r​k​ ​i​t​e​m​s
 	 */
 	projectImportTitle: string
 	/**
-	 * I​m​p​o​r​t​ ​i​s​s​u​e​s
+	 * I​m​p​o​r​t​ ​w​o​r​k​ ​i​t​e​m​s
 	 */
 	projectImportOpen: string
 	/**
-	 * C​o​p​y​ ​t​h​e​ ​i​s​s​u​e​s​ ​o​f​ ​a​ ​J​i​r​a​ ​p​r​o​j​e​c​t​ ​i​n​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t​ ​a​s​ ​w​o​r​k​ ​i​t​e​m​s​.
+	 * C​o​p​y​ ​i​s​s​u​e​s​ ​f​r​o​m​ ​J​i​r​a​,​ ​a​ ​J​i​r​a​ ​X​M​L​ ​e​x​p​o​r​t​ ​o​r​ ​a​ ​C​S​V​ ​f​i​l​e​ ​i​n​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t​ ​a​s​ ​w​o​r​k​ ​i​t​e​m​s​.
 	 */
 	projectImportSettingsDescription: string
 	/**
@@ -6992,7 +6992,7 @@ type RootTranslation = {
 	 */
 	projectImportErrorCreate: string
 	/**
-	 * I​m​p​o​r​t​ ​t​h​e​ ​i​s​s​u​e​s​ ​o​f​ ​a​ ​J​i​r​a​ ​p​r​o​j​e​c​t​ ​i​n​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t​ ​a​s​ ​w​o​r​k​ ​i​t​e​m​s​.
+	 * I​m​p​o​r​t​ ​i​s​s​u​e​s​ ​f​r​o​m​ ​J​i​r​a​,​ ​a​ ​J​i​r​a​ ​X​M​L​ ​e​x​p​o​r​t​ ​o​r​ ​a​ ​C​S​V​ ​f​i​l​e​ ​i​n​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t​ ​a​s​ ​w​o​r​k​ ​i​t​e​m​s​.
 	 */
 	projectImportSubscribe: string
 	/**
@@ -13976,15 +13976,15 @@ export type TranslationFunctions = {
 	 */
 	jiraSearchNoResultsHint: () => LocalizedString
 	/**
-	 * Import from Jira
+	 * Import work items
 	 */
 	projectImportTitle: () => LocalizedString
 	/**
-	 * Import issues
+	 * Import work items
 	 */
 	projectImportOpen: () => LocalizedString
 	/**
-	 * Copy the issues of a Jira project into this project as work items.
+	 * Copy issues from Jira, a Jira XML export or a CSV file into this project as work items.
 	 */
 	projectImportSettingsDescription: () => LocalizedString
 	/**
@@ -14228,7 +14228,7 @@ export type TranslationFunctions = {
 	 */
 	projectImportErrorCreate: () => LocalizedString
 	/**
-	 * Import the issues of a Jira project into this project as work items.
+	 * Import issues from Jira, a Jira XML export or a CSV file into this project as work items.
 	 */
 	projectImportSubscribe: () => LocalizedString
 	/**
