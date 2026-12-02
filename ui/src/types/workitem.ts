@@ -71,6 +71,7 @@ export type ItemRelation = {
 
 export type ItemHistoryField =
   | 'links'
+  | 'attachments'
   | 'created'
   | 'imported'
   | 'archived'
@@ -186,4 +187,24 @@ export type WorkItem = {
   archivedAt?: string | null;
   createdAt: string;
   updatedAt: string;
+};
+
+/** a file attached to a work item */
+export type ItemAttachment = {
+  id: string;
+  itemId: string;
+  name: string;
+  contentType: string;
+  size: number;
+  createdAt: string;
+  /** null when their account is gone */
+  createdBy: ItemAssignee | null;
+};
+
+/** an item's attachments with how much of the project's room is used, in bytes */
+export type ItemAttachmentList = {
+  attachments: ItemAttachment[];
+  usedBytes: number;
+  limitBytes: number;
+  maxFileBytes: number;
 };

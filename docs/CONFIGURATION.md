@@ -394,6 +394,30 @@ thunderdome migrate-images --limit 1000                   # a thousand at a time
   be used again, and `VACUUM FULL` makes the files smaller, which locks the tables while it runs.
 - The database has to be up to date. Start the app, or run `migrate up`, before the first run after an upgrade.
 
+### Attachments
+
+Files can be attached to work items, such as screenshots, documents and logs, **only while `storage.backend` is
+`filesystem` or `s3`**. They are never kept in the database, so with the default `database` the option isn't shown and
+the upload route isn't there. Turn on a directory or a bucket first, as described above.
+
+| Option                              | Environment Variable              | Description                                                                        | Default |
+|-------------------------------------|-----------------------------------|------------------------------------------------------------------------------------|---------|
+| `config.attachment_max_mb`          | CONFIG_ATTACHMENT_MAX_MB          | The largest file that can be attached, from 1 to 100 MB                            | 10      |
+| `config.project_attachments_max_mb` | CONFIG_PROJECT_ATTACHMENTS_MAX_MB | The most all the attachments of a project may take up, at least the size of a file | 500     |
+
+- **Only these types are accepted:** `png`, `jpg`, `jpeg`, `gif`, `webp`, `txt`, `md`, `json`, `pdf`, `doc` and `docx`.
+  The file has to be what its name says, so a renamed file is refused. SVG, HTML and video are not accepted.
+- **Files are not scanned for viruses.** `doc` and `docx` files can carry macros. If you need a scan, do it in front of
+  the bucket or the directory.
+- **Files are always downloaded, never shown in a page.** They are sent with a fixed type, `nosniff` and a policy
+  that blocks scripts, whatever they hold. Only people who can open the project can download them, through the app.
+- **Only who attached a file, or a project admin, can remove it.** Adding and removing show in the item's history.
+  Removing an item or a project removes its files in the background, about an hour later, as for images.
+- **Files already attached stay available** to the API, and can be removed, if files go back into the database and
+  the place they are kept is still set up. Nothing new can be attached and the page doesn't show them.
+- **`migrate-images` moves them too,** between a directory and a bucket.
+- Back up the files with the database, as for images. A file that is missing can't be downloaded.
+
 ## Optional configuration items
 
 The following configuration items have sane defaults however aid in fine tuning your self-hosted instance to fit your
@@ -413,6 +437,8 @@ needs.
 | `config.allow_csv_import`               | CONFIG_ALLOW_CSV_IMPORT               | Whether or not to allow import plans from a csv file                                                                                     | true                                                      |
 | `config.default_locale`                 | CONFIG_DEFAULT_LOCALE                 | The default locale (language) for the UI                                                                                                 | en                                                        |
 | `config.integrations_block_private_addresses` | CONFIG_INTEGRATIONS_BLOCK_PRIVATE_ADDRESSES | Whether to refuse connecting to Jira instances on private, loopback and link local addresses. Turn on where users should not reach your internal network. HTTP proxy settings are not used for these calls when on. | false |
+| `config.attachment_max_mb` | CONFIG_ATTACHMENT_MAX_MB | The largest file that can be attached to a work item, from 1 to 100. Needs `storage.backend` to be `filesystem` or `s3`, see [Attachments](#attachments) | 10 |
+| `config.project_attachments_max_mb` | CONFIG_PROJECT_ATTACHMENTS_MAX_MB | The most a project's attachments may take up together | 500 |
 | `config.allow_external_api`             | CONFIG_ALLOW_EXTERNAL_API             | Whether or not to allow External API access                                                                                              | true                                                      |
 | `config.external_api_verify_required`   | CONFIG_EXTERNAL_API_VERIFY_REQUIRED   | Whether External API access requires user to be email verified                                                                           | true                                                      |
 | `config.user_apikey_limit`              | CONFIG_USER_APIKEY_LIMIT              | Limit users number of API keys                                                                                                           | 5                                                         |

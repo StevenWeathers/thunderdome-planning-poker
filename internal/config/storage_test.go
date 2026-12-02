@@ -43,3 +43,40 @@ func TestStorageSettingsAreCheckedAtStartup(t *testing.T) {
 		})
 	}
 }
+
+func TestAttachmentLimits(t *testing.T) {
+	withLimits := func(file int, project int) Config {
+		return Config{Config: AppConfig{AttachmentMaxMB: file, ProjectAttachmentsMaxMB: project}}
+	}
+
+	tests := []struct {
+		name        string
+		config      Config
+		wantKey     string
+		wantFile    int64
+		wantProject int64
+	}{
+		{name: "nothing set is the defaults", config: withLimits(0, 0), wantFile: 10 << 20, wantProject: 500 << 20},
+		{name: "both set", config: withLimits(25, 2000), wantFile: 25 << 20, wantProject: 2000 << 20},
+		{name: "only the file", config: withLimits(50, 0), wantFile: 50 << 20, wantProject: 500 << 20},
+		{name: "a file larger than can be held", config: withLimits(101, 0), wantKey: "config.attachment_max_mb"},
+		{name: "less than nothing", config: withLimits(-1, 0), wantKey: "config.attachment_max_mb"},
+		{name: "a project smaller than a file", config: withLimits(50, 20), wantKey: "config.project_attachments_max_mb"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := tt.config.CheckStartup()
+
+			if tt.wantKey != "" {
+				var issue ValidationIssue
+				assert.ErrorAs(t, err, &issue)
+				assert.Equal(t, tt.wantKey, issue.Key)
+				return
+			}
+			assert.NoError(t, err)
+			file, project := tt.config.AttachmentLimits()
+			assert.Equal(t, tt.wantFile, file)
+			assert.Equal(t, tt.wantProject, project)
+		})
+	}
+}

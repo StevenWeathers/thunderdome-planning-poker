@@ -11,6 +11,15 @@ import (
 	"go.uber.org/zap"
 )
 
+// clearBytes is what an update leaves out of a row once its bytes are elsewhere. Attachments never had them in the row.
+func clearBytes(table string) string {
+	if table == "project_item_attachment" {
+		return ""
+	}
+
+	return ", data = NULL"
+}
+
 // the images of the app, where each is kept and the kind of key it is given
 var movable = []struct {
 	table string
@@ -20,6 +29,8 @@ var movable = []struct {
 }{
 	{table: "project_image", kind: KindProjectImage, maxBytes: 5 << 20},
 	{table: "poker_imported_image", kind: KindStoryImage, maxBytes: 5 << 20},
+	// the most an attachment may be set to be, which is 100 MB
+	{table: "project_item_attachment", kind: KindItemAttachment, maxBytes: 100 << 20},
 }
 
 // MoveOptions says which images are moved, and where to
@@ -210,7 +221,7 @@ func (m *Mover) moveOne(ctx context.Context, target Backend, table string, kind 
 	// the row is changed only if it is as it was found, so that an image changed or deleted since isn't pointed at
 	// bytes that are no longer its own
 	result, err := m.DB.ExecContext(ctx,
-		`UPDATE thunderdome.`+table+` SET storage = $2, storage_key = $3, data = NULL
+		`UPDATE thunderdome.`+table+` SET storage = $2, storage_key = $3`+clearBytes(table)+`
 		WHERE id = $1 AND storage = $4 AND storage_key IS NOT DISTINCT FROM $5`,
 		r.id, target.Name(), key, r.place, nullable(r.key))
 	if err != nil {

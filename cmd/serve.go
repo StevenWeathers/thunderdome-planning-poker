@@ -153,6 +153,9 @@ func serve(embedUseOS bool) {
 		logger.Fatal("invalid storage", zap.Error(blobErr))
 	}
 	logger.Info("storing files", zap.String("backend", blobs.Active()))
+	// files can only be attached where they are kept outside the database
+	attachmentsEnabled := blobs.ActiveBackend() != nil
+	attachmentMaxBytes, projectAttachmentsMaxBytes := c.AttachmentLimits()
 
 	d := db.New(c.Admin.Email, &db.Config{
 		Host:                   c.Db.Host,
@@ -273,6 +276,9 @@ func serve(embedUseOS bool) {
 			FeatureHealthCheck:         c.Feature.HealthCheck,
 			FeatureProjectImageUploads: c.Feature.ProjectImageUploads,
 			FeatureStoryImageImport:    c.Feature.StoryImageImport,
+			FeatureProjectAttachments:  attachmentsEnabled,
+			AttachmentMaxBytes:         attachmentMaxBytes,
+			ProjectAttachmentsMaxBytes: projectAttachmentsMaxBytes,
 			OrganizationsEnabled:       c.Config.OrganizationsEnabled,
 			AvatarService:              c.Config.AvatarService,
 			EmbedUseOS:                 embedUseOS,
@@ -389,6 +395,8 @@ func serve(embedUseOS bool) {
 				FeatureHealthCheck:          c.Feature.HealthCheck,
 				FeatureProjectImageUploads:  c.Feature.ProjectImageUploads,
 				FeatureStoryImageImport:     c.Feature.StoryImageImport,
+				FeatureProjectAttachments:   attachmentsEnabled,
+				AttachmentMaxBytes:          attachmentMaxBytes,
 				RequireTeams:                c.Config.RequireTeams,
 				SubscriptionsEnabled:        c.Config.SubscriptionsEnabled,
 				Subscription:                c.Subscription,

@@ -53,6 +53,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Teams and Sessions](#teams-and-sessions)
   - [Work Items](#work-items)
   - [Comments](#comments)
+  - [Attachments](#attachments)
   - [Board](#board)
   - [Item Types, Statuses and Priorities](#item-types-statuses-and-priorities)
 - [Languages](#languages)
@@ -840,6 +841,18 @@ Comment on a work item from its **Comments** tab. Everyone who can open the proj
 - Replies are one level deep: you reply to a comment, not to a reply.
 - Only the author can edit a comment. The author and project admins can delete it.
 - A deleted comment that has replies stays as a placeholder until the last reply is deleted.
+
+### Attachments
+
+Where the server keeps files in a directory or a bucket, a work item has an **Attachments** section for files such as
+screenshots, documents and logs. Choose **Attach file** or drop files onto the section.
+
+- PNG, JPG, GIF, WebP, TXT, MD, JSON, PDF, DOC and DOCX files can be attached, up to 10 MB each unless the server sets
+  another limit. The file has to be what its name says. Files are not scanned for viruses, so open `doc` files with care.
+- The section shows how much of the project's room is used.
+- Files are downloaded, not shown in the page. Everyone who can open the project can download them.
+- The person who attached a file and project admins can remove it. Adding and removing show in the item's history.
+- An archived item's files can be downloaded, not changed.
 
 ### Board
 

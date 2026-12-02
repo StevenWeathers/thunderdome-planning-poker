@@ -53,6 +53,8 @@ type AppConfig struct {
 	FeatureHealthCheck          bool
 	FeatureProjectImageUploads  bool
 	FeatureStoryImageImport     bool
+	FeatureProjectAttachments   bool
+	AttachmentMaxBytes          int64
 	RequireTeams                bool
 	RepoURL                     string
 	SubscriptionsEnabled        bool

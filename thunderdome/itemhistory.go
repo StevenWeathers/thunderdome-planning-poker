@@ -27,6 +27,8 @@ const (
 	// ItemHistoryLinks records a link added or removed, with the other item's key as the name and the relation as the
 	// key
 	ItemHistoryLinks = "links"
+	// ItemHistoryAttachments records a file attached or removed, with its name
+	ItemHistoryAttachments = "attachments"
 )
 
 // ItemHistoryValue is one value a field had. Text fields and labels only have a name. Types, statuses, priorities and

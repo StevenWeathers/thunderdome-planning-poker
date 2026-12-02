@@ -2634,6 +2634,41 @@ definitions:
       pictureUrl:
         type: string
     type: object
+  thunderdome.ItemAttachment:
+    properties:
+      contentType:
+        type: string
+      createdAt:
+        type: string
+      createdBy:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ItemAssignee'
+        description: CreatedBy is nil when their account is gone
+      id:
+        type: string
+      itemId:
+        type: string
+      name:
+        type: string
+      size:
+        type: integer
+    type: object
+  thunderdome.ItemAttachmentList:
+    properties:
+      attachments:
+        items:
+          $ref: '#/definitions/thunderdome.ItemAttachment'
+        type: array
+      limitBytes:
+        type: integer
+      maxFileBytes:
+        type: integer
+      usedBytes:
+        description: |-
+          UsedBytes is what all of the project's attachments take up, LimitBytes the most they may and MaxFileBytes the
+          largest one file may be
+        type: integer
+    type: object
   thunderdome.ItemComment:
     properties:
       author:
@@ -14163,6 +14198,200 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Archive Project Item
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/attachments:
+    get:
+      description: get the files attached to a work item, oldest first, with how much
+        of the project's room is used
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemAttachmentList'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Item Attachments
+      tags:
+      - workItem
+    post:
+      consumes:
+      - application/octet-stream
+      description: |-
+        attaches the file sent as the request body, with its name in the name query parameter. Allowed are
+        png, jpg, jpeg, gif, webp, txt, md, json, pdf, doc and docx files, whose content has to be of the type
+        the name says. The body is sent as application/octet-stream. Files are not scanned for viruses.
+        Only available when files are kept in a directory or a bucket.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the file name
+        in: query
+        name: name
+        required: true
+        type: string
+      - description: the file
+        in: body
+        name: file
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemAttachment'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Attach File To Item
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/attachments/{attachmentId}:
+    delete:
+      description: removes a file from a work item, only for who attached it and project
+        admins
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the attachment ID
+        in: path
+        name: attachmentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Item Attachment
+      tags:
+      - workItem
+    get:
+      description: downloads a file attached to a work item. It is always sent as
+        a download, never to be shown in a page.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the attachment ID
+        in: path
+        name: attachmentId
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Download Item Attachment
       tags:
       - workItem
   /projects/{projectId}/items/{itemId}/comments:

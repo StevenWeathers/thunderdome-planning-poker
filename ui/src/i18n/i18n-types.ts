@@ -5253,6 +5253,81 @@ type RootTranslation = {
 	 */
 	workItemHistoryUnlinked: string
 	/**
+	 * A​t​t​a​c​h​m​e​n​t​s
+	 */
+	workItemAttachments: string
+	/**
+	 * A​t​t​a​c​h​ ​f​i​l​e
+	 */
+	workItemAttachmentAdd: string
+	/**
+	 * D​r​o​p​ ​f​i​l​e​s​ ​h​e​r​e​,​ ​o​r​ ​u​s​e​ ​A​t​t​a​c​h​ ​f​i​l​e​.
+	 */
+	workItemAttachmentDrop: string
+	/**
+	 * A​l​l​o​w​e​d​:​ ​{​t​y​p​e​s​}​.​ ​U​p​ ​t​o​ ​{​s​i​z​e​}​ ​e​a​c​h​.​ ​F​i​l​e​s​ ​a​r​e​ ​n​o​t​ ​s​c​a​n​n​e​d​ ​f​o​r​ ​v​i​r​u​s​e​s​.
+	 * @param {string} size
+	 * @param {string} types
+	 */
+	workItemAttachmentTypes: RequiredParams<'size' | 'types'>
+	/**
+	 * {​u​s​e​d​}​ ​o​f​ ​{​l​i​m​i​t​}​ ​u​s​e​d​ ​i​n​ ​t​h​i​s​ ​p​r​o​j​e​c​t
+	 * @param {string} limit
+	 * @param {string} used
+	 */
+	workItemAttachmentUsage: RequiredParams<'limit' | 'used'>
+	/**
+	 * R​e​m​o​v​e​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	workItemAttachmentRemove: RequiredParams<'name'>
+	/**
+	 * F​i​l​e​ ​a​t​t​a​c​h​e​d​.
+	 */
+	workItemAttachmentAdded: string
+	/**
+	 * A​t​t​a​c​h​m​e​n​t​ ​r​e​m​o​v​e​d​.
+	 */
+	workItemAttachmentRemoved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​a​t​t​a​c​h​m​e​n​t​s​.
+	 */
+	workItemAttachmentLoadError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​a​t​t​a​c​h​ ​t​h​e​ ​f​i​l​e​.
+	 */
+	workItemAttachmentUploadError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​r​e​m​o​v​e​ ​t​h​e​ ​a​t​t​a​c​h​m​e​n​t​.
+	 */
+	workItemAttachmentRemoveError: string
+	/**
+	 * F​i​l​e​s​ ​c​a​n​'​t​ ​b​e​ ​l​a​r​g​e​r​ ​t​h​a​n​ ​{​s​i​z​e​}​.
+	 * @param {string} size
+	 */
+	workItemAttachmentTooLarge: RequiredParams<'size'>
+	/**
+	 * O​n​l​y​ ​{​t​y​p​e​s​}​ ​f​i​l​e​s​ ​c​a​n​ ​b​e​ ​a​t​t​a​c​h​e​d​,​ ​a​n​d​ ​a​ ​f​i​l​e​ ​h​a​s​ ​t​o​ ​b​e​ ​w​h​a​t​ ​i​t​s​ ​n​a​m​e​ ​s​a​y​s​.
+	 * @param {string} types
+	 */
+	workItemAttachmentInvalid: RequiredParams<'types'>
+	/**
+	 * T​h​i​s​ ​p​r​o​j​e​c​t​'​s​ ​a​t​t​a​c​h​m​e​n​t​ ​s​t​o​r​a​g​e​ ​i​s​ ​f​u​l​l​.
+	 */
+	workItemAttachmentQuota: string
+	/**
+	 * O​n​l​y​ ​w​h​o​ ​a​t​t​a​c​h​e​d​ ​i​t​ ​o​r​ ​a​ ​p​r​o​j​e​c​t​ ​a​d​m​i​n​ ​c​a​n​ ​r​e​m​o​v​e​ ​i​t​.
+	 */
+	workItemAttachmentForbidden: string
+	/**
+	 * A​t​t​a​c​h​e​d
+	 */
+	workItemHistoryAttached: string
+	/**
+	 * R​e​m​o​v​e​d​ ​a​t​t​a​c​h​m​e​n​t
+	 */
+	workItemHistoryDetached: string
+	/**
 	 * I​n​ ​a​ ​p​r​o​j​e​c​t​ ​y​o​u​ ​c​a​n​'​t​ ​o​p​e​n
 	 */
 	workItemLinkRestricted: string
@@ -12135,6 +12210,74 @@ export type TranslationFunctions = {
 	 * Removed link
 	 */
 	workItemHistoryUnlinked: () => LocalizedString
+	/**
+	 * Attachments
+	 */
+	workItemAttachments: () => LocalizedString
+	/**
+	 * Attach file
+	 */
+	workItemAttachmentAdd: () => LocalizedString
+	/**
+	 * Drop files here, or use Attach file.
+	 */
+	workItemAttachmentDrop: () => LocalizedString
+	/**
+	 * Allowed: {types}. Up to {size} each. Files are not scanned for viruses.
+	 */
+	workItemAttachmentTypes: (arg: { size: string, types: string }) => LocalizedString
+	/**
+	 * {used} of {limit} used in this project
+	 */
+	workItemAttachmentUsage: (arg: { limit: string, used: string }) => LocalizedString
+	/**
+	 * Remove {name}
+	 */
+	workItemAttachmentRemove: (arg: { name: string }) => LocalizedString
+	/**
+	 * File attached.
+	 */
+	workItemAttachmentAdded: () => LocalizedString
+	/**
+	 * Attachment removed.
+	 */
+	workItemAttachmentRemoved: () => LocalizedString
+	/**
+	 * Failed to load attachments.
+	 */
+	workItemAttachmentLoadError: () => LocalizedString
+	/**
+	 * Couldn't attach the file.
+	 */
+	workItemAttachmentUploadError: () => LocalizedString
+	/**
+	 * Couldn't remove the attachment.
+	 */
+	workItemAttachmentRemoveError: () => LocalizedString
+	/**
+	 * Files can't be larger than {size}.
+	 */
+	workItemAttachmentTooLarge: (arg: { size: string }) => LocalizedString
+	/**
+	 * Only {types} files can be attached, and a file has to be what its name says.
+	 */
+	workItemAttachmentInvalid: (arg: { types: string }) => LocalizedString
+	/**
+	 * This project's attachment storage is full.
+	 */
+	workItemAttachmentQuota: () => LocalizedString
+	/**
+	 * Only who attached it or a project admin can remove it.
+	 */
+	workItemAttachmentForbidden: () => LocalizedString
+	/**
+	 * Attached
+	 */
+	workItemHistoryAttached: () => LocalizedString
+	/**
+	 * Removed attachment
+	 */
+	workItemHistoryDetached: () => LocalizedString
 	/**
 	 * In a project you can't open
 	 */

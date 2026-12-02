@@ -28,7 +28,7 @@ var (
 var migrateImagesCmd = &cobra.Command{
 	Use:   "migrate-images",
 	Short: "Move stored images to the configured storage backend",
-	Long: `Moves the bytes of images kept in the database, or in another storage backend, to where new images
+	Long: `Moves the bytes of images and attachments kept in the database, or in another storage backend, to where new ones
 are kept: the backend set by storage.backend, or the one given with --to.
 
 Each image is moved on its own, so the command can be stopped and run again, and it can be run while the app is.
@@ -119,7 +119,7 @@ func moveImages(cmd *cobra.Command, logger *otelzap.Logger) error {
 		DB: d.DB, Store: store, Logger: logger,
 		Progress: func(table string, report storage.MoveReport) {
 			if n := report.Moved + report.Failed; n%100 == 0 {
-				_, _ = fmt.Fprintf(out, "%s: %d images looked at, %d failed\n", table, n, report.Failed)
+				_, _ = fmt.Fprintf(out, "%s: %d files looked at, %d failed\n", table, n, report.Failed)
 			}
 		},
 	}
@@ -136,7 +136,7 @@ func moveImages(cmd *cobra.Command, logger *otelzap.Logger) error {
 		_, _ = fmt.Fprintln(out, "Stopped before all were looked at, run it again to carry on.")
 	}
 	if report.Failed > 0 {
-		return fmt.Errorf("%d images could not be moved and were left where they were, see the log for each", report.Failed)
+		return fmt.Errorf("%d files could not be moved and were left where they were, see the log for each", report.Failed)
 	}
 
 	return nil

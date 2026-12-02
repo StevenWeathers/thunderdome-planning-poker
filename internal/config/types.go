@@ -110,6 +110,11 @@ type AppConfig struct {
 
 	// Refuse connecting to other tools on private, loopback and link local addresses
 	IntegrationsBlockPrivateAddresses bool `mapstructure:"integrations_block_private_addresses"`
+
+	// AttachmentMaxMB is the largest file that can be attached to a work item, ProjectAttachmentsMaxMB the most a
+	// project's attachments take up together. Files can only be attached where files are kept outside the database.
+	AttachmentMaxMB         int `mapstructure:"attachment_max_mb"`
+	ProjectAttachmentsMaxMB int `mapstructure:"project_attachments_max_mb"`
 }
 
 // Feature is the application feature enablement configuration

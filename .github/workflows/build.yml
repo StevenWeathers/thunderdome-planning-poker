@@ -81,6 +81,9 @@ jobs:
           FEATURE_PROJECT: "true"
           FEATURE_STORY_IMAGE_IMPORT: "true"
           FEATURE_PROJECT_IMAGE_UPLOADS: "true"
+          # files are attached to work items only where they are kept outside the database
+          STORAGE_BACKEND: filesystem
+          STORAGE_FILESYSTEM_PATH: ${{ runner.temp }}/thunderdome-files
 
       - name: Install Playwright dependencies
         working-directory: ./e2e
