@@ -356,14 +356,15 @@
             </div>
             <p class="text-sm text-amber-700 dark:text-amber-300 mt-1">What did you accomplish yesterday?</p>
           </div>
-          <div class="p-6 bg-white">
-            <RichTextEditor
-              content={yesterday}
-              label={$LL.yesterdayPlaceholder()}
-              id="yesterday"
-              onChange={(c: string) => (yesterday = c)}
-            />
-            {#if AppConfig.FeatureProject}
+          <RichTextEditor
+            flush
+            content={yesterday}
+            label={$LL.yesterdayPlaceholder()}
+            id="yesterday"
+            onChange={(c: string) => (yesterday = c)}
+          />
+          {#if AppConfig.FeatureProject}
+            <div class="px-6 pb-6">
               <CheckinWorkItemPicker
                 field="yesterday"
                 {userId}
@@ -371,8 +372,8 @@
                 bind:selected={chosen.yesterday}
                 keptKeys={kept.yesterday}
               />
-            {/if}
-          </div>
+            </div>
+          {/if}
         </div>
 
         <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
@@ -418,17 +419,18 @@
           </div>
           <p class="text-sm text-blue-700 dark:text-blue-300 mt-1">What are your plans for today?</p>
         </div>
-        <div class="p-6 bg-white">
-          <RichTextEditor
-            content={today}
-            label={$LL.todayPlaceholder()}
-            id="today"
-            onChange={(c: string) => (today = c)}
-          />
-          {#if AppConfig.FeatureProject}
+        <RichTextEditor
+          flush
+          content={today}
+          label={$LL.todayPlaceholder()}
+          id="today"
+          onChange={(c: string) => (today = c)}
+        />
+        {#if AppConfig.FeatureProject}
+          <div class="px-6 pb-6">
             <CheckinWorkItemPicker field="today" {userId} {xfetch} bind:selected={chosen.today} keptKeys={kept.today} />
-          {/if}
-        </div>
+          </div>
+        {/if}
       </div>
     </div>
 
@@ -456,14 +458,15 @@
           </div>
           <p class="text-sm text-red-700 dark:text-red-300 mt-1">What's preventing you from making progress?</p>
         </div>
-        <div class="p-6 bg-white">
-          <RichTextEditor
-            content={blockers}
-            label={$LL.blockersPlaceholder()}
-            id="blockers"
-            onChange={(c: string) => (blockers = c)}
-          />
-          {#if AppConfig.FeatureProject}
+        <RichTextEditor
+          flush
+          content={blockers}
+          label={$LL.blockersPlaceholder()}
+          id="blockers"
+          onChange={(c: string) => (blockers = c)}
+        />
+        {#if AppConfig.FeatureProject}
+          <div class="px-6 pb-6">
             <CheckinWorkItemPicker
               field="blockers"
               {userId}
@@ -471,8 +474,8 @@
               bind:selected={chosen.blockers}
               keptKeys={kept.blockers}
             />
-          {/if}
-        </div>
+          </div>
+        {/if}
       </div>
 
       <!-- Discussion Section -->
@@ -502,14 +505,14 @@
           </div>
           <p class="text-sm text-emerald-700 dark:text-emerald-300 mt-1">What topics need team discussion?</p>
         </div>
-        <div class="p-6 bg-white">
-          <RichTextEditor
-            content={discuss}
-            label={$LL.discussPlaceholder()}
-            id="discuss"
-            onChange={(c: string) => (discuss = c)}
-          />
-        </div>
+        <RichTextEditor
+          flush
+          content={discuss}
+          label={$LL.discussPlaceholder()}
+          id="discuss"
+          onChange={(c: string) => (discuss = c)}
+        />
+
       </div>
     </div>
 

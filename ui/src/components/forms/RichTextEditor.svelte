@@ -36,11 +36,13 @@
     onBusy?: (busy: boolean) => void;
     /** moves the cursor into the editor once it appears */
     autofocus?: boolean;
+    /** drops the border and rounded corners, for an editor that fills the card around it */
+    flush?: boolean;
     /** who can be mentioned by typing @ */
     people?: { id: string; name: string }[];
   }
 
-  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, onBusy = () => {}, autofocus = false, people = [] }: Props = $props();
+  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, onBusy = () => {}, autofocus = false, flush = false, people = [] }: Props = $props();
 
   const listId = $props.id();
   // what follows the @ at the cursor, null when there is none
@@ -277,7 +279,9 @@
 </script>
 
 <div
-  class="rounded-lg border border-gray-300 bg-white text-gray-900 focus-within:ring-2 focus-within:ring-purple-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100"
+  class="bg-white text-gray-900 focus-within:ring-2 focus-within:ring-purple-500 dark:bg-gray-900 dark:text-gray-100 {flush
+    ? 'focus-within:ring-inset'
+    : 'rounded-lg border border-gray-300 dark:border-gray-600'}"
 >
   <div
     class="flex flex-wrap items-center gap-1 border-b border-gray-300 p-1 dark:border-gray-600"

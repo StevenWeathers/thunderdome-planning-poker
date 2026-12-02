@@ -350,4 +350,15 @@ describe('RichTextEditor', () => {
     expect(paragraph?.getAttribute('dir')).toBe('rtl');
     expect(paragraph?.style.textAlign).toBe('right');
   });
+
+  it('can fill the card around it, without its own border', async () => {
+    const framed = render(RichTextEditor, { label: 'Framed' });
+    const frame = (label: string) => page.getByRole('textbox', { name: label }).element().closest('div.bg-white');
+    expect(frame('Framed')?.classList.contains('border')).toBe(true);
+    framed.unmount();
+
+    render(RichTextEditor, { label: 'Flush', flush: true });
+    expect(frame('Flush')?.classList.contains('border')).toBe(false);
+    expect(frame('Flush')?.classList.contains('rounded-lg')).toBe(false);
+  });
 });
