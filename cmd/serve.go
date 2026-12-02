@@ -171,7 +171,7 @@ func serve(embedUseOS bool) {
 		DefaultEstimationScale: c.Config.AllowedPointValues,
 	}, logger, true)
 
-	userService := &user.Service{DB: d.DB, Logger: logger}
+	userService := &user.Service{DB: d.DB, Logger: logger, Storage: blobs}
 	apkService := &apikey.Service{DB: d.DB, Logger: logger}
 	alertService := &alert.Service{DB: d.DB, Logger: logger}
 	authService := &auth.Service{DB: d.DB, Logger: logger, AESHashkey: d.Config.AESHashkey}
@@ -278,6 +278,7 @@ func serve(embedUseOS bool) {
 			FeatureProject:             c.Feature.Project,
 			FeatureHealthCheck:         c.Feature.HealthCheck,
 			FeatureProjectImageUploads: c.Feature.ProjectImageUploads,
+			FeatureUserAvatarUploads:   c.Feature.UserAvatarUploads,
 			FeatureStoryImageImport:    c.Feature.StoryImageImport,
 			FeatureProjectAttachments:  attachmentsEnabled,
 			AllowCsvImport:             c.Config.AllowCsvImport,
@@ -399,6 +400,7 @@ func serve(embedUseOS bool) {
 				FeatureProject:              c.Feature.Project,
 				FeatureHealthCheck:          c.Feature.HealthCheck,
 				FeatureProjectImageUploads:  c.Feature.ProjectImageUploads,
+				FeatureUserAvatarUploads:    c.Feature.UserAvatarUploads,
 				FeatureStoryImageImport:     c.Feature.StoryImageImport,
 				FeatureProjectAttachments:   attachmentsEnabled,
 				AttachmentMaxBytes:          attachmentMaxBytes,

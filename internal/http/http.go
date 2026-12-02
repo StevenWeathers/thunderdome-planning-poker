@@ -204,6 +204,12 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("GET "+prefix+"/api/users/{userId}", a.userOnly(a.entityUserOnly(a.handleUserProfile())))
 	router.Handle("PUT "+prefix+"/api/users/{userId}", a.userOnly(a.entityUserOnly(a.handleUserProfileUpdate())))
 	router.Handle("DELETE "+prefix+"/api/users/{userId}", a.userOnly(a.entityUserOnly(a.handleUserDelete())))
+	// an uploaded avatar stays readable and removable when uploads are turned off
+	router.Handle("GET "+prefix+"/api/users/{userId}/avatar", a.userOnly(a.handleGetUserAvatarImage()))
+	router.Handle("DELETE "+prefix+"/api/users/{userId}/avatar", a.userOnly(a.entityUserOnly(a.handleUserAvatarDelete())))
+	if a.Config.FeatureUserAvatarUploads {
+		router.Handle("POST "+prefix+"/api/users/{userId}/avatar", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.subscribedEntityUserOnly(a.handleUserAvatarUpload())))))
+	}
 	router.Handle("GET "+prefix+"/api/users/{userId}/credential", a.userOnly(a.entityUserOnly(a.handleUserCredential())))
 	router.Handle("POST "+prefix+"/api/users/{userId}/request-verify", a.userOnly(a.entityUserOnly(a.handleVerifyRequest())))
 	router.Handle("POST "+prefix+"/api/users/{userId}/email-change", a.userOnly(a.entityUserOnly(a.handleChangeEmailRequest())))

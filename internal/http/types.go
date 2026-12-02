@@ -86,7 +86,9 @@ type Config struct {
 	FeatureHealthCheck bool
 	// Whether images can be uploaded to projects
 	FeatureProjectImageUploads bool
-	FeatureStoryImageImport    bool
+	// Whether people can upload a picture to be their avatar
+	FeatureUserAvatarUploads bool
+	FeatureStoryImageImport  bool
 	// Whether files can be attached to work items, which needs them kept outside the database, and the most a file and
 	// a project's files may be, in bytes
 	FeatureProjectAttachments  bool
@@ -388,6 +390,9 @@ type UserDataSvc interface {
 	UpdateUserAccount(ctx context.Context, userID string, userName string, email string, userAvatar string, notificationsEnabled bool, country string, locale string, company string, jobTitle string, theme string) error
 	UpdateUserProfile(ctx context.Context, userID string, userName string, userAvatar string, notificationsEnabled bool, country string, locale string, company string, jobTitle string, theme string) error
 	UpdateUserProfileLdap(ctx context.Context, userID string, userAvatar string, notificationsEnabled bool, country string, locale string, company string, jobTitle string, theme string) error
+	SetUserAvatar(ctx context.Context, userID string, avatar thunderdome.UserAvatar) (string, error)
+	GetUserAvatar(ctx context.Context, userID string) (*thunderdome.UserAvatar, error)
+	DeleteUserAvatar(ctx context.Context, userID string) error
 	PromoteUser(ctx context.Context, userID string) error
 	DemoteUser(ctx context.Context, userID string) error
 	DisableUser(ctx context.Context, userID string) error

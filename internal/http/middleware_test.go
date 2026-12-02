@@ -2155,6 +2155,18 @@ func (m *MockUserDataService) UpdateUserProfileLdap(ctx context.Context, UserID 
 	panic("implement me")
 }
 
+func (m *MockUserDataService) SetUserAvatar(ctx context.Context, UserID string, Avatar thunderdome.UserAvatar) (string, error) {
+	panic("implement me")
+}
+
+func (m *MockUserDataService) GetUserAvatar(ctx context.Context, UserID string) (*thunderdome.UserAvatar, error) {
+	panic("implement me")
+}
+
+func (m *MockUserDataService) DeleteUserAvatar(ctx context.Context, UserID string) error {
+	panic("implement me")
+}
+
 func (m *MockUserDataService) PromoteUser(ctx context.Context, UserID string) error {
 	//TODO implement me
 	panic("implement me")

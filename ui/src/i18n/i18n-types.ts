@@ -2602,6 +2602,62 @@ type RootTranslation = {
 	 */
 	avatar: string
 	/**
+	 * U​p​l​o​a​d​ ​a​ ​p​i​c​t​u​r​e
+	 */
+	avatarUploadPicture: string
+	/**
+	 * R​e​p​l​a​c​e​ ​p​i​c​t​u​r​e
+	 */
+	avatarReplacePicture: string
+	/**
+	 * R​e​m​o​v​e​ ​p​i​c​t​u​r​e
+	 */
+	avatarRemovePicture: string
+	/**
+	 * P​N​G​,​ ​J​P​E​G​,​ ​G​I​F​ ​o​r​ ​W​e​b​P​.​ ​T​h​e​ ​m​i​d​d​l​e​ ​o​f​ ​t​h​e​ ​p​i​c​t​u​r​e​ ​i​s​ ​u​s​e​d​,​ ​a​s​ ​a​ ​s​q​u​a​r​e​.
+	 */
+	avatarUploadHint: string
+	/**
+	 * U​p​l​o​a​d​e​d​ ​p​i​c​t​u​r​e
+	 */
+	avatarUploadedPicture: string
+	/**
+	 * U​s​e​ ​y​o​u​r​ ​o​w​n​ ​p​i​c​t​u​r​e​ ​a​s​ ​y​o​u​r​ ​a​v​a​t​a​r​.
+	 */
+	avatarUploadSubscribePitch: string
+	/**
+	 * Y​o​u​r​ ​a​v​a​t​a​r​ ​w​a​s​ ​u​p​d​a​t​e​d​.
+	 */
+	avatarUploadSuccess: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​u​p​l​o​a​d​ ​t​h​e​ ​p​i​c​t​u​r​e​.
+	 */
+	avatarUploadError: string
+	/**
+	 * P​i​c​t​u​r​e​s​ ​c​a​n​'​t​ ​b​e​ ​l​a​r​g​e​r​ ​t​h​a​n​ ​2​ ​M​B​.
+	 */
+	avatarUploadTooLarge: string
+	/**
+	 * O​n​l​y​ ​P​N​G​,​ ​J​P​E​G​,​ ​G​I​F​ ​a​n​d​ ​W​e​b​P​ ​p​i​c​t​u​r​e​s​ ​c​a​n​ ​b​e​ ​u​s​e​d​.
+	 */
+	avatarUploadInvalid: string
+	/**
+	 * T​h​e​ ​p​i​c​t​u​r​e​ ​h​a​s​ ​t​o​o​ ​m​a​n​y​ ​p​i​x​e​l​s​.​ ​R​e​s​i​z​e​ ​i​t​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.
+	 */
+	avatarUploadDimensions: string
+	/**
+	 * T​h​e​ ​u​p​l​o​a​d​e​d​ ​p​i​c​t​u​r​e​ ​w​a​s​ ​r​e​m​o​v​e​d​.
+	 */
+	avatarRemoveSuccess: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​r​e​m​o​v​e​ ​t​h​e​ ​p​i​c​t​u​r​e​.
+	 */
+	avatarRemoveError: string
+	/**
+	 * R​e​m​o​v​e​ ​t​h​e​ ​u​p​l​o​a​d​e​d​ ​p​i​c​t​u​r​e​?​ ​T​h​e​ ​d​e​f​a​u​l​t​ ​a​v​a​t​a​r​ ​i​s​ ​u​s​e​d​ ​i​n​s​t​e​a​d​.
+	 */
+	avatarRemoveConfirm: string
+	/**
 	 * U​p​d​a​t​e​ ​P​r​o​f​i​l​e
 	 */
 	updateProfile: string
@@ -10140,6 +10196,62 @@ export type TranslationFunctions = {
 	 * Avatar
 	 */
 	avatar: () => LocalizedString
+	/**
+	 * Upload a picture
+	 */
+	avatarUploadPicture: () => LocalizedString
+	/**
+	 * Replace picture
+	 */
+	avatarReplacePicture: () => LocalizedString
+	/**
+	 * Remove picture
+	 */
+	avatarRemovePicture: () => LocalizedString
+	/**
+	 * PNG, JPEG, GIF or WebP. The middle of the picture is used, as a square.
+	 */
+	avatarUploadHint: () => LocalizedString
+	/**
+	 * Uploaded picture
+	 */
+	avatarUploadedPicture: () => LocalizedString
+	/**
+	 * Use your own picture as your avatar.
+	 */
+	avatarUploadSubscribePitch: () => LocalizedString
+	/**
+	 * Your avatar was updated.
+	 */
+	avatarUploadSuccess: () => LocalizedString
+	/**
+	 * Couldn't upload the picture.
+	 */
+	avatarUploadError: () => LocalizedString
+	/**
+	 * Pictures can't be larger than 2 MB.
+	 */
+	avatarUploadTooLarge: () => LocalizedString
+	/**
+	 * Only PNG, JPEG, GIF and WebP pictures can be used.
+	 */
+	avatarUploadInvalid: () => LocalizedString
+	/**
+	 * The picture has too many pixels. Resize it and try again.
+	 */
+	avatarUploadDimensions: () => LocalizedString
+	/**
+	 * The uploaded picture was removed.
+	 */
+	avatarRemoveSuccess: () => LocalizedString
+	/**
+	 * Couldn't remove the picture.
+	 */
+	avatarRemoveError: () => LocalizedString
+	/**
+	 * Remove the uploaded picture? The default avatar is used instead.
+	 */
+	avatarRemoveConfirm: () => LocalizedString
 	/**
 	 * Update Profile
 	 */

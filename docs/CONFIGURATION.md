@@ -31,6 +31,7 @@ located in one of:
 - [File storage](#file-storage)
   - [Moving images](#moving-images)
 - [Optional configuration items](#optional-configuration-items)
+  - [Uploaded avatars](#uploaded-avatars)
   - [Avatar Service configuration](#avatar-service-configuration)
 
 ### Example yaml configuration file
@@ -458,9 +459,26 @@ needs.
 | `feature.health_check`                  | FEATURE_HEALTH_CHECK                  | Enable or Disable Team Health Checks feature                                                                                             | true                                                      |
 | `feature.story_image_import`            | FEATURE_STORY_IMAGE_IMPORT            | Allow the images of Jira descriptions to be copied into Poker Planning stories when imported, when the person importing chooses to. They are kept where [file storage](#file-storage) says, up to 50 MB for each game, and shown to everyone who can open the game | false |
 | `feature.project_image_uploads`         | FEATURE_PROJECT_IMAGE_UPLOADS         | Allow images to be uploaded into work item descriptions. They are kept where [file storage](#file-storage) says. Needs `feature.project`                        | false                                                      |
+| `feature.user_avatar_uploads`           | FEATURE_USER_AVATAR_UPLOADS           | Allow people to upload a picture to be their avatar, in place of Gravatar or the generated avatars. See [Uploaded avatars](#uploaded-avatars)                  | true                                                       |
 
 Only admins can list pending invites. With `ldap` or `header` authentication users can list and reject their own pending
 invites without a verified account, as the directory or proxy already vouches for their email address.
+
+### Uploaded avatars
+
+With `feature.user_avatar_uploads` on, registered users can upload their own picture from their profile page, and it is
+shown in place of their Gravatar or generated avatar. Turn it off to stop uploads and to show every avatar from the
+avatar service again, whatever people uploaded before.
+
+- The picture can be a PNG, JPEG, GIF or WebP file of at most 2 MB. The middle of it is kept as a square of 256 pixels
+  in PNG, and nothing else of the file is, which removes where a photo was taken and all but the first frame of an
+  animation.
+- It is kept where [file storage](#file-storage) says, in the database unless set otherwise, and is covered by the
+  `migrate-images` command and the sweep of files nothing points to.
+- It can be seen by anyone who is signed in, and is removed when the user is deleted.
+- With `config.subscriptions_enabled`, uploading needs an active subscription, which includes belonging to a subscribed
+  team or organization. A picture already uploaded stays when a subscription ends, and the user and global admins can
+  remove it. Admins remove one from the user's profile in the admin user list.
 
 ### Avatar Service configuration
 
