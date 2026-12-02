@@ -90,6 +90,10 @@ func (c Config) Validate() []ValidationIssue {
 // CheckStartup returns an error for a configuration the server must not run with. Unlike the issues from
 // Validate, which are advice, these would leave it unusable or less secure than the operator asked for.
 func (c Config) CheckStartup() error {
+	if err := c.checkStorage(); err != nil {
+		return err
+	}
+
 	// links aren't used with other auth methods, so their settings don't matter there
 	if c.Auth.Method != defaultAuthMethod || !c.Auth.MagicLink.Required {
 		return nil
@@ -123,4 +127,29 @@ func appendIfInvalid(issues []ValidationIssue, key string, invalid bool, message
 	}
 
 	return issues
+}
+
+// checkStorage returns an error for a place to keep files that is chosen and not set up
+func (c Config) checkStorage() error {
+	switch c.Storage.Backend {
+	case "", "database":
+		return nil
+	case "filesystem":
+		if c.Storage.Filesystem.Path == "" {
+			return ValidationIssue{Key: "storage.filesystem.path", Message: "must be set when storage.backend=filesystem"}
+		}
+	case "s3":
+		for key, value := range map[string]string{
+			"storage.s3.bucket": c.Storage.S3.Bucket, "storage.s3.access_key": c.Storage.S3.AccessKey,
+			"storage.s3.secret_key": c.Storage.S3.SecretKey,
+		} {
+			if value == "" {
+				return ValidationIssue{Key: key, Message: "must be set when storage.backend=s3"}
+			}
+		}
+	default:
+		return ValidationIssue{Key: "storage.backend", Message: "must be database, filesystem or s3"}
+	}
+
+	return nil
 }

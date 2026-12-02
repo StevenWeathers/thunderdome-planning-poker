@@ -10,6 +10,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/httpx"
 	jiraProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/jira"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/webhook/subscription"
 
@@ -146,6 +147,13 @@ func serve(embedUseOS bool) {
 		googleAuthEnabled = false
 	}
 
+	// where the bytes of images are kept, which is checked by keeping a file there now rather than at the first upload
+	blobs, blobErr := storage.New(context.Background(), c.Storage, nil)
+	if blobErr != nil {
+		logger.Fatal("invalid storage", zap.Error(blobErr))
+	}
+	logger.Info("storing files", zap.String("backend", blobs.Active()))
+
 	d := db.New(c.Admin.Email, &db.Config{
 		Host:                   c.Db.Host,
 		Port:                   c.Db.Port,
@@ -167,7 +175,7 @@ func serve(embedUseOS bool) {
 	richTextPolicy := sanitize.RichTextPolicy()
 	battleService := &poker.Service{
 		DB: d.DB, Logger: logger, AESHashKey: d.Config.AESHashkey,
-		HTMLSanitizerPolicy: richTextPolicy,
+		HTMLSanitizerPolicy: richTextPolicy, Storage: blobs,
 	}
 	checkinService := &team.CheckinService{DB: d.DB, Logger: logger, HTMLSanitizerPolicy: d.HTMLSanitizerPolicy}
 	retroService := &retro.Service{DB: d.DB, Logger: logger, AESHashKey: d.Config.AESHashkey}
@@ -202,7 +210,7 @@ func serve(embedUseOS bool) {
 	notificationDataSvc := &notification.Service{DB: d.DB, Logger: logger}
 	workItemDataSvc := &workitem.Service{
 		DB: d.DB, Logger: logger, HTMLSanitizerPolicy: richTextPolicy,
-		SubscriptionsEnabled: c.Config.SubscriptionsEnabled,
+		SubscriptionsEnabled: c.Config.SubscriptionsEnabled, Storage: blobs,
 	}
 	integrationSvc.ImportProjects = workItemDataSvc
 	integrationSvc.Writer = workItemDataSvc
@@ -395,6 +403,12 @@ func serve(embedUseOS bool) {
 	// sends what games and others queue for other tools, for as long as the app runs. It starts once the server can
 	// be told of what it changes.
 	go integrationSvc.RunJobs(context.Background())
+
+	// removes the files of images that are gone, from where files are kept outside the database
+	if len(blobs.Backends()) > 0 {
+		sweeper := &storage.Sweeper{DB: d.DB, Store: blobs, Logger: logger}
+		go sweeper.Run(context.Background())
+	}
 
 	err := h.ListenAndServe()
 	if err != nil {

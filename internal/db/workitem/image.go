@@ -5,9 +5,11 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"time"
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -48,6 +50,26 @@ func (s *Service) CreateImage(ctx context.Context, projectID string, userID stri
 ) (string, error) {
 	var id string
 
+	// where the bytes go. They are kept before the project is locked, which is for as long as keeping them takes, and
+	// taken away again if the image isn't saved.
+	var place, key string
+	data := image.Data
+	if backend := s.Storage.ActiveBackend(); backend != nil {
+		var err error
+		if key, err = storage.NewKey(storage.KindProjectImage); err != nil {
+			return "", err
+		}
+		if err := backend.Put(ctx, key, image.ContentType, image.Data); err != nil {
+			return "", fmt.Errorf("keep project image error: %w", err)
+		}
+		place, data = backend.Name(), nil
+		defer func() {
+			if id == "" {
+				s.forget(ctx, backend, key)
+			}
+		}()
+	}
+
 	// the project lock keeps simultaneous uploads from passing the total together
 	err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
 		if err := pruneImages(ctx, tx, projectID); err != nil {
@@ -65,9 +87,9 @@ func (s *Service) CreateImage(ctx context.Context, projectID string, userID stri
 		}
 
 		if err := tx.QueryRowContext(ctx,
-			`INSERT INTO thunderdome.project_image (project_id, created_by, content_type, size, data)
-			VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-			projectID, userID, image.ContentType, len(image.Data), image.Data,
+			`INSERT INTO thunderdome.project_image (project_id, created_by, content_type, size, data, storage, storage_key)
+			VALUES ($1, $2, $3, $4, $5, COALESCE(NULLIF($6, ''), 'database'), NULLIF($7, '')) RETURNING id`,
+			projectID, userID, image.ContentType, len(image.Data), data, place, key,
 		).Scan(&id); err != nil {
 			return fmt.Errorf("create project image error: %w", err)
 		}
@@ -84,10 +106,12 @@ func (s *Service) CreateImage(ctx context.Context, projectID string, userID stri
 // GetImage gets one of a project's images
 func (s *Service) GetImage(ctx context.Context, projectID string, imageID string) (*thunderdome.ProjectImage, error) {
 	image := &thunderdome.ProjectImage{}
+	var place string
+	var key sql.NullString
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT content_type, data FROM thunderdome.project_image WHERE project_id = $1 AND id = $2`,
+		`SELECT content_type, data, storage, storage_key FROM thunderdome.project_image WHERE project_id = $1 AND id = $2`,
 		projectID, imageID,
-	).Scan(&image.ContentType, &image.Data)
+	).Scan(&image.ContentType, &image.Data, &place, &key)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrImageNotFound
 	}
@@ -95,5 +119,34 @@ func (s *Service) GetImage(ctx context.Context, projectID string, imageID string
 		return nil, fmt.Errorf("get project image error: %w", err)
 	}
 
+	if place != storage.Database {
+		if image.Data, err = readStored(ctx, s.Storage, place, key.String); err != nil {
+			return nil, fmt.Errorf("get project image error: %w", err)
+		}
+	}
+
 	return image, nil
+}
+
+// readStored reads the bytes of an image kept outside the database. Bytes that are gone are an image that isn't there.
+func readStored(ctx context.Context, store *storage.Store, place string, key string) ([]byte, error) {
+	backend, err := store.Backend(place)
+	if err != nil {
+		return nil, err
+	}
+	data, err := backend.Get(ctx, key, thunderdome.ProjectImageMaxBytes)
+	if errors.Is(err, storage.ErrNotFound) {
+		return nil, thunderdome.ErrImageNotFound
+	}
+
+	return data, err
+}
+
+// forget removes the bytes of an image that wasn't saved. Failing to isn't a failure, as the sweep finds them.
+func (s *Service) forget(ctx context.Context, backend storage.Backend, key string) {
+	cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
+	defer cancel()
+	if err := backend.Delete(cleanup, key); err != nil {
+		s.Logger.Ctx(ctx).Warn("remove unsaved project image error", zap.Error(err), zap.String("storage", backend.Name()))
+	}
 }

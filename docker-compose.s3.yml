@@ -1,0 +1,48 @@
+# Keeps images in an S3 compatible bucket served by RustFS, instead of in the database.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.s3.yml up --build
+#
+# The credentials are for local development only. The RustFS console is on http://localhost:9001.
+services:
+  thunderdome:
+    depends_on:
+      - db
+      - s3-bucket
+    environment:
+      STORAGE_BACKEND: s3
+      STORAGE_S3_ENDPOINT: http://s3:9000
+      STORAGE_S3_BUCKET: thunderdome
+      STORAGE_S3_ACCESS_KEY: thunderdome
+      STORAGE_S3_SECRET_KEY: thunderdome-dev-secret
+      STORAGE_S3_PATH_STYLE: "true"
+  s3:
+    image: rustfs/rustfs:latest
+    restart: always
+    environment:
+      RUSTFS_ACCESS_KEY: thunderdome
+      RUSTFS_SECRET_KEY: thunderdome-dev-secret
+    ports:
+      - 9000:9000
+      - 9001:9001
+    volumes:
+      - thunderdome_s3:/data
+    networks:
+      - asgard
+  # makes the bucket once the server is up, which the app needs to exist
+  s3-bucket:
+    image: curlimages/curl:8.11.1
+    restart: "no"
+    depends_on:
+      - s3
+    networks:
+      - asgard
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        until curl -s -o /dev/null http://s3:9000/; do sleep 1; done;
+        curl -sf -X PUT --aws-sigv4 "aws:amz:us-east-1:s3" --user "thunderdome:thunderdome-dev-secret" http://s3:9000/thunderdome
+        || curl -s http://s3:9000/thunderdome -o /dev/null
+
+volumes:
+  thunderdome_s3:

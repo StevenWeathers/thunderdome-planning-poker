@@ -1,6 +1,9 @@
 package config
 
-import "github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+import (
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
 
 // Config is the main application configuration
 type Config struct {
@@ -13,6 +16,8 @@ type Config struct {
 	Feature
 	Auth
 	Subscription thunderdome.SubscriptionConfig
+	// Storage says where the bytes of files such as images are kept
+	Storage storage.Config
 }
 
 // Http is the application HTTP server configuration

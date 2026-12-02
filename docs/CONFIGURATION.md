@@ -28,6 +28,8 @@ located in one of:
   - [Email Magic Link Login](#email-magic-link-login)
 - [HTTP Configuration](#http-configuration)
 - [Open Telemetry Tracing](#open-telemetry-tracing)
+- [File storage](#file-storage)
+  - [Moving images](#moving-images)
 - [Optional configuration items](#optional-configuration-items)
   - [Avatar Service configuration](#avatar-service-configuration)
 
@@ -310,6 +312,88 @@ Thunderdome features [Open Telemetry](https://opentelemetry.io/) tracing to aid 
 | `otel.collector_url` | OTEL_COLLECTOR_URL   | Open Telemetry supported tracing tool e.g. Uptrace, DataDog           | localhost:4317 |
 | `otel.insecure_mode` | OTEL_INSECURE_MODE   | Disables client transport security for the exporter's gRPC connection | false          |
 
+## File storage
+
+Images, such as those uploaded into work items or copied from Jira, are kept in the database unless you say otherwise,
+which needs nothing but PostgreSQL. A site with many images can keep them in a directory or in an S3 compatible bucket
+instead, which keeps the database small and its backups quick.
+
+| Option                          | Environment Variable           | Description                                                                                                                        | Default     |
+|---------------------------------|--------------------------------|------------------------------------------------------------------------------------------------------------------------------------|-------------|
+| `storage.backend`               | STORAGE_BACKEND                | Where new images are kept: `database`, `filesystem` or `s3`                                                                      | database    |
+| `storage.filesystem.path`       | STORAGE_FILESYSTEM_PATH        | The directory for `filesystem`, made when it isn't there                                                                           |             |
+| `storage.s3.endpoint`           | STORAGE_S3_ENDPOINT            | The address of the service, such as `https://minio.example.com`. For Amazon S3 it is made from the region when left empty          |             |
+| `storage.s3.region`             | STORAGE_S3_REGION              | The region the requests are signed for. Services other than Amazon S3 usually accept the default                                   | us-east-1   |
+| `storage.s3.bucket`             | STORAGE_S3_BUCKET              | The bucket, which has to exist already                                                                                             |             |
+| `storage.s3.access_key`         | STORAGE_S3_ACCESS_KEY          | The access key                                                                                                                     |             |
+| `storage.s3.secret_key`         | STORAGE_S3_SECRET_KEY          | The secret key. Keep it out of files that are committed                                                                            |             |
+| `storage.s3.session_token`      | STORAGE_S3_SESSION_TOKEN       | The session token that goes with temporary credentials                                                                             |             |
+| `storage.s3.path_style`         | STORAGE_S3_PATH_STYLE          | Put the bucket in the path of the address, rather than in the name of the host. MinIO and many others need it                      | false       |
+| `storage.s3.prefix`             | STORAGE_S3_PREFIX              | A folder to keep everything in, to share a bucket with something else. Use a different one for each site that shares a bucket      |             |
+
+```yaml
+storage:
+  backend: s3
+  s3:
+    endpoint: https://minio.example.com
+    bucket: thunderdome
+    path_style: true
+    prefix: production
+    access_key: ...
+    secret_key: ...
+```
+
+- **The setting is checked when the app starts.** It keeps a small file in each place that is set up, reads it and
+  removes it, and refuses to start when that fails, so a wrong key or a missing bucket shows at once rather than when
+  the first image is uploaded.
+- **Only new images go where `storage.backend` says.** Images already kept elsewhere stay where they are and are still
+  read from there, as long as that place is set up, so changing the setting breaks nothing. A place that is set up is
+  read from even when it isn't the one chosen, so keep a bucket's settings after moving to a directory for as long as
+  images are in it. To move the images that are already kept, see [moving images](#moving-images).
+- **Everyone who may open an image still goes through the app.** Images are not given a public address: the app checks
+  that the person can open the project or game and then sends the image, so the bucket and directory can stay private.
+- **A directory has to be shared** by every instance of the app that uses the same database, and kept in backups with it.
+  In a container, make it a volume.
+- **A bucket needs permission to** put, get, delete and list objects. Requests are signed with Signature Version 4, and the
+  endpoint can be any service that speaks the S3 API, such as Amazon S3, MinIO, Cloudflare R2, Backblaze B2 or Ceph.
+- **Files are cleaned up in the background.** Deleting a project, a game or an image removes its row, and within about an hour
+  a sweep removes the file. The sweep only removes files the app made, that nothing in the database points to and
+  that are over an hour old, and one instance does it at a time. It refuses to remove anything when more than half of
+  what it found has no row, which means the files belong to another site, as when two sites share a bucket without
+  different prefixes.
+- **Back up the database and the files together.** An image whose file is missing is shown as not found.
+
+To try a bucket locally, `docker-compose.s3.yml` adds [RustFS](https://rustfs.com), an S3 compatible server, and makes the
+bucket for the app. It is for development only, as it uses fixed credentials:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.s3.yml up --build
+```
+
+### Moving images
+
+`migrate-images` moves images that are kept in the database, or in another place, to where new images go. Use it after
+turning on a directory or a bucket, or to change from one to the other.
+
+```sh
+thunderdome migrate-images --dry-run                      # how many images and bytes would be moved
+thunderdome migrate-images                                # all that aren't where storage.backend says
+thunderdome migrate-images --to s3 --from database        # only those in the database, to the bucket
+thunderdome migrate-images --to filesystem --from s3       # from the bucket to the directory
+thunderdome migrate-images --limit 1000                   # a thousand at a time
+```
+
+- It reads the same settings as the app, so give it the same configuration file or environment. A place images are
+  moved from has to be set up as well as the one they go to.
+- Each image is moved on its own: its bytes are kept in the new place, the image is pointed to them only if it hasn't
+  changed meanwhile, and then what was kept before is removed. Stopping it with Ctrl-C, or running it again, loses
+  nothing, and it **can be run while the app is running**. One that can't be moved, such as one whose file is missing,
+  is left where it is and counted, and the command exits with an error at the end.
+- Images are moved to `filesystem` or `s3`, not back into the database.
+- The database doesn't give back the space of images that were moved out of it until it is vacuumed. `VACUUM` lets it
+  be used again, and `VACUUM FULL` makes the files smaller, which locks the tables while it runs.
+- The database has to be up to date. Start the app, or run `migrate up`, before the first run after an upgrade.
+
 ## Optional configuration items
 
 The following configuration items have sane defaults however aid in fine tuning your self-hosted instance to fit your
@@ -344,8 +428,8 @@ needs.
 | `feature.storyboard`                    | FEATURE_STORYBOARD                    | Enable or Disable Agile Storyboard feature                                                                                               | true                                                      |
 | `feature.project`                       | FEATURE_PROJECT                       | Enable or Disable the Projects feature (work in progress)                                                                                | false                                                     |
 | `feature.health_check`                  | FEATURE_HEALTH_CHECK                  | Enable or Disable Team Health Checks feature                                                                                             | true                                                      |
-| `feature.story_image_import`            | FEATURE_STORY_IMAGE_IMPORT            | Allow the images of Jira descriptions to be copied into Poker Planning stories when imported, when the person importing chooses to. They are stored in the database, up to 50 MB for each game, and shown to everyone who can open the game | false |
-| `feature.project_image_uploads`         | FEATURE_PROJECT_IMAGE_UPLOADS         | Allow images to be uploaded into work item descriptions. They are stored in the database. Needs `feature.project`                        | false                                                      |
+| `feature.story_image_import`            | FEATURE_STORY_IMAGE_IMPORT            | Allow the images of Jira descriptions to be copied into Poker Planning stories when imported, when the person importing chooses to. They are kept where [file storage](#file-storage) says, up to 50 MB for each game, and shown to everyone who can open the game | false |
+| `feature.project_image_uploads`         | FEATURE_PROJECT_IMAGE_UPLOADS         | Allow images to be uploaded into work item descriptions. They are kept where [file storage](#file-storage) says. Needs `feature.project`                        | false                                                      |
 
 Only admins can list pending invites. With `ldap` or `header` authentication users can list and reject their own pending
 invites without a verified account, as the directory or proxy already vouches for their email address.

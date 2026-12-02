@@ -12,6 +12,7 @@ import (
 	"github.com/microcosm-cc/bluemonday"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -22,6 +23,8 @@ type Service struct {
 	HTMLSanitizerPolicy *bluemonday.Policy
 	// SubscriptionsEnabled limits projects without a subscription to what is free
 	SubscriptionsEnabled bool
+	// Storage is where the bytes of images are kept, in the database when nil
+	Storage *storage.Store
 }
 
 type querier interface {
