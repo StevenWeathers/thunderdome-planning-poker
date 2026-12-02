@@ -79,6 +79,12 @@ test.describe("Project work item comments", { tag: ["@project"] }, () => {
     await expect(reply).toContainText("I can reproduce it");
     await expect(reply.getByRole("button", { name: "Reply" })).toHaveCount(0);
 
+    // a reply sits in from the comment it answers, so that the thread reads as one
+    const parentBox = await theirs.boundingBox();
+    const replyBox = await reply.boundingBox();
+    expect(replyBox!.x - parentBox!.x).toBeGreaterThanOrEqual(24);
+    await expect(other.getByTestId("comment-replies")).toHaveCount(1);
+
     await reply.getByRole("button", { name: "Edit" }).click();
     await write(other, "Comment", " too");
     await other.getByRole("button", { name: "Update Comment" }).click();
