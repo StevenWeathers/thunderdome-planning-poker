@@ -225,9 +225,11 @@
             {$LL.storyboardStoryDescription()}
           </label>
           {#if viewOnly()}
-            <div class="border border-gray-300 dark:border-gray-600 rounded-lg overflow-hidden bg-white">
+            <div
+              class="border border-gray-300 dark:border-gray-600 rounded-lg overflow-hidden bg-white dark:bg-gray-900"
+            >
               <!-- sanitized by the server before it is stored -->
-              <div id="storyDescription" class="unreset p-3 text-gray-800" data-testid="story-description-view">
+              <div id="storyDescription" class="unreset p-3 text-gray-800 dark:text-gray-100" data-testid="story-description-view">
                 {@html story.content}
               </div>
             </div>
