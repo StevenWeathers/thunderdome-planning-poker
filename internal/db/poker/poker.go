@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/microcosm-cc/bluemonday"
@@ -25,6 +26,8 @@ type Service struct {
 	Logger              *otelzap.Logger
 	AESHashKey          string
 	HTMLSanitizerPolicy *bluemonday.Policy
+	// Storage is where the bytes of images are kept, in the database when nil
+	Storage *storage.Store
 }
 
 // initialVotingMode returns the mode a new game is stored with and, for async games, its first phase

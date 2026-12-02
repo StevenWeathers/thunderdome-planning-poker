@@ -111,6 +111,18 @@ func InitConfig(logger *otelzap.Logger) Config {
 	viper.SetDefault("subscription.organization.month_checkout_link", "https://buy.stripe.com/8wM6qK2mr0kF5IA8wC")
 	viper.SetDefault("subscription.organization.year_checkout_link", "https://buy.stripe.com/eVa02m2mr7N74EwcMT")
 
+	// where the bytes of images are kept: database, filesystem or s3
+	viper.SetDefault("storage.backend", "database")
+	viper.SetDefault("storage.filesystem.path", "")
+	viper.SetDefault("storage.s3.endpoint", "")
+	viper.SetDefault("storage.s3.region", "us-east-1")
+	viper.SetDefault("storage.s3.bucket", "")
+	viper.SetDefault("storage.s3.access_key", "")
+	viper.SetDefault("storage.s3.secret_key", "")
+	viper.SetDefault("storage.s3.session_token", "")
+	viper.SetDefault("storage.s3.path_style", false)
+	viper.SetDefault("storage.s3.prefix", "")
+
 	viper.SetDefault("admin.email", "")
 
 	// feature flags
