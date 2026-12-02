@@ -10,6 +10,8 @@ import {
   $isRangeSelection,
   $isTextNode,
   FORMAT_TEXT_COMMAND,
+  INDENT_CONTENT_COMMAND,
+  OUTDENT_CONTENT_COMMAND,
   REDO_COMMAND,
   UNDO_COMMAND,
   COMMAND_PRIORITY_HIGH,
@@ -33,6 +35,7 @@ import {
   RichTextExtension,
 } from '@lexical/rich-text';
 import { $createImageNode, ImageImportRule, ImageNode } from './imageNode';
+import { QuillBlockImportRule, QuillListImportRule } from './quillImport';
 import { $createMentionNode, $isMentionNode, MentionImportRule, MentionNode } from './mentionNode';
 import { HistoryExtension } from '@lexical/history';
 import {
@@ -64,7 +67,7 @@ import {
 } from '@lexical/html';
 import { $getSelectionStyleValueForProperty, $patchStyleText, $setBlocksType } from '@lexical/selection';
 
-export type TextStyle = 'bold' | 'italic' | 'underline' | 'strikethrough';
+export type TextStyle = 'bold' | 'italic' | 'underline' | 'strikethrough' | 'subscript' | 'superscript';
 export type ListType = 'bullet' | 'number';
 export type BlockType = 'paragraph' | 'h2' | 'h3' | 'quote' | 'code';
 export type TableChange = 'insertRow' | 'insertColumn' | 'deleteRow' | 'deleteColumn' | 'deleteTable';
@@ -179,6 +182,8 @@ function $readSelection(): Omit<RichTextState, 'empty'> {
     italic: selection.hasFormat('italic'),
     underline: selection.hasFormat('underline'),
     strikethrough: selection.hasFormat('strikethrough'),
+    subscript: selection.hasFormat('subscript'),
+    superscript: selection.hasFormat('superscript'),
   };
   for (const property of COLOR_PROPERTIES) {
     state.colors[property] = $getSelectionStyleValueForProperty(selection, property, '');
@@ -262,7 +267,9 @@ export function createRichTextEditor(
         configExtension(TableExtension, { hasCellBackgroundColor: false }),
         configExtension(LinkExtension, { validateUrl: (url: string) => LINK_PATTERN.test(url) }),
         ClipboardDOMImportExtension,
-        configExtension(DOMImportExtension, { rules: [MentionImportRule, KeepColorsRule, ImageImportRule] }),
+        configExtension(DOMImportExtension, {
+          rules: [MentionImportRule, KeepColorsRule, ImageImportRule, QuillBlockImportRule, QuillListImportRule],
+        }),
       ],
       $initialEditorState: () => $importContent(content),
     }),
@@ -395,6 +402,8 @@ export function createRichTextEditor(
     undo: () => editor.dispatchCommand(UNDO_COMMAND, undefined),
     redo: () => editor.dispatchCommand(REDO_COMMAND, undefined),
     format: (style: TextStyle) => editor.dispatchCommand(FORMAT_TEXT_COMMAND, style),
+    indent: () => editor.dispatchCommand(INDENT_CONTENT_COMMAND, undefined),
+    outdent: () => editor.dispatchCommand(OUTDENT_CONTENT_COMMAND, undefined),
     setBlock(type: BlockType) {
       editor.update(() => {
         const selection = $getSelection();

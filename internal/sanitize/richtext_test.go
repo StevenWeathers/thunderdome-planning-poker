@@ -33,6 +33,9 @@ func TestRichTextPolicyKeepsEditorFormatting(t *testing.T) {
 		`<pre class="ql-syntax">x</pre>`,
 		`<ol><li class="ql-indent-1">x</li></ol>`,
 		`<h2>x</h2><blockquote>x</blockquote>`,
+		`<p style="text-align: center">x</p><h2 style="text-align: justify">x</h2>`,
+		`<p style="padding-inline-start: 80px; text-align: right">x</p>`,
+		`<ul><li style="text-align: center; padding-inline-start: 40px" value="1">x</li></ul>`,
 		`<p><strong>b</strong><em>i</em><u>u</u><s>s</s><sub>1</sub><sup>2</sup></p>`,
 		`<span style="color: rgb(230, 0, 0)">x</span>`,
 		`<strong style="background-color: rgb(255, 255, 0)">x</strong>`,
@@ -61,4 +64,18 @@ func TestRichTextPolicyCleansWorkItemEditorOutput(t *testing.T) {
 		`<span style="white-space: nowrap">y</span>`)
 
 	assert.Equal(t, `<pre><span style="white-space: pre-wrap">x</span></pre><span>y</span>`, got)
+}
+
+func TestRichTextPolicyRejectsOtherBlockStyles(t *testing.T) {
+	p := RichTextPolicy()
+	tests := map[string]string{
+		`<p style="text-align: expression(alert(1))">x</p>`:        `<p>x</p>`,
+		`<p style="padding-inline-start: 999px">x</p>`:             `<p>x</p>`,
+		`<p style="padding-inline-start: 80px; float: left">x</p>`: `<p style="padding-inline-start: 80px">x</p>`,
+		`<span style="text-align: center">x</span>`:                `<span>x</span>`,
+	}
+
+	for input, want := range tests {
+		assert.Equal(t, want, p.Sanitize(input), input)
+	}
 }

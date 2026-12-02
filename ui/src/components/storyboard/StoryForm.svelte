@@ -4,7 +4,7 @@
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
   import TextInput from '../forms/TextInput.svelte';
-  import Editor from '../forms/Editor.svelte';
+  import RichTextEditor from '../forms/RichTextEditor.svelte';
   import StoryColorSelector from './StoryColorSelector.svelte';
   import { Check, Link, RotateCcw, Trash2 } from '@lucide/svelte';
   import { onMount } from 'svelte';
@@ -224,23 +224,25 @@
           <label for="storyDescription" class="block text-gray-700 dark:text-gray-300 mb-2 text-lg">
             {$LL.storyboardStoryDescription()}
           </label>
-          <div class="border border-gray-300 dark:border-gray-600 rounded-lg overflow-hidden bg-white">
-            {#if viewOnly()}
+          {#if viewOnly()}
+            <div
+              class="border border-gray-300 dark:border-gray-600 rounded-lg overflow-hidden bg-white dark:bg-gray-900"
+            >
               <!-- sanitized by the server before it is stored -->
-              <div id="storyDescription" class="unreset p-3 text-gray-800" data-testid="story-description-view">
+              <div id="storyDescription" class="unreset p-3 text-gray-800 dark:text-gray-100" data-testid="story-description-view">
                 {@html story.content}
               </div>
-            {:else}
-              <Editor
-                content={story.content}
-                placeholder={$LL.storyboardStoryDescriptionPlaceholder()}
-                id="storyDescription"
-                handleTextChange={(c: string) => {
-                  updateContent(c);
-                }}
-              />
-            {/if}
-          </div>
+            </div>
+          {:else}
+            <RichTextEditor
+              content={story.content}
+              label={$LL.storyboardStoryDescriptionPlaceholder()}
+              id="storyDescription"
+              onChange={(c: string) => {
+                updateContent(c);
+              }}
+            />
+          {/if}
         </div>
 
         <aside
@@ -363,7 +365,7 @@
 </Modal>
 
 <style>
-  .story-description :global(.ql-editor) {
+  .story-description :global(.rich-text) {
     min-height: max(12rem, 30vh);
   }
 </style>

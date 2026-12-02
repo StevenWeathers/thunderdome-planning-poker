@@ -4817,6 +4817,22 @@ type RootTranslation = {
 	 */
 	richTextStrikethrough: string
 	/**
+	 * S​u​b​s​c​r​i​p​t
+	 */
+	richTextSubscript: string
+	/**
+	 * S​u​p​e​r​s​c​r​i​p​t
+	 */
+	richTextSuperscript: string
+	/**
+	 * I​n​c​r​e​a​s​e​ ​i​n​d​e​n​t
+	 */
+	richTextIndent: string
+	/**
+	 * D​e​c​r​e​a​s​e​ ​i​n​d​e​n​t
+	 */
+	richTextOutdent: string
+	/**
 	 * B​u​l​l​e​t​e​d​ ​l​i​s​t
 	 */
 	richTextBulletList: string
@@ -12087,6 +12103,22 @@ export type TranslationFunctions = {
 	 * Strikethrough
 	 */
 	richTextStrikethrough: () => LocalizedString
+	/**
+	 * Subscript
+	 */
+	richTextSubscript: () => LocalizedString
+	/**
+	 * Superscript
+	 */
+	richTextSuperscript: () => LocalizedString
+	/**
+	 * Increase indent
+	 */
+	richTextIndent: () => LocalizedString
+	/**
+	 * Decrease indent
+	 */
+	richTextOutdent: () => LocalizedString
 	/**
 	 * Bulleted list
 	 */

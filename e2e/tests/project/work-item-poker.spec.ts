@@ -100,7 +100,7 @@ test.describe("Project work items in Poker Planning", { tag: ["@project", "@poke
     await page.getByTestId("plan-edit").first().click();
     const editor = page.getByRole("dialog");
     await editor.getByRole("button", { name: "+" }).first().click();
-    await editor.locator("#storyDescription .ql-editor p").first().click();
+    await editor.locator("#storyDescription p").first().click();
     await page.keyboard.press("End");
     await page.keyboard.type(" by hand");
     await editor.getByTestId("plan-save").click();

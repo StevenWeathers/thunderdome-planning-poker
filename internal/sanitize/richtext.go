@@ -11,6 +11,9 @@ import (
 var quillClasses = regexp.MustCompile(`^ql-(align-(center|right|justify)|indent-[1-8]|direction-rtl|syntax)` +
 	`( ql-(align-(center|right|justify)|indent-[1-8]|direction-rtl|syntax))*$`)
 
+// indentStyle is an indent of one to eight levels, 40px each
+var indentStyle = regexp.MustCompile(`^(40|80|120|160|200|240|280|320)px$`)
+
 // mentionID is what a mentioned person is named by
 var mentionID = regexp.MustCompile(
 	`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
@@ -24,6 +27,10 @@ func RichTextPolicy() *bluemonday.Policy {
 		OnElements("p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "blockquote", "pre")
 	p.AllowStyles("color", "background-color").
 		OnElements("span", "strong", "em", "u", "s", "sub", "sup", "a")
+	// block alignment and indent, written as styles by the editor in place of the older ql- classes
+	blocks := []string{"p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "blockquote", "pre"}
+	p.AllowStyles("text-align").MatchingEnum("left", "center", "right", "justify").OnElements(blocks...)
+	p.AllowStyles("padding-inline-start").Matching(indentStyle).OnElements(blocks...)
 	// the work item editor keeps runs of spaces visible this way
 	p.AllowStyles("white-space").MatchingEnum("pre-wrap").OnElements("span", "strong", "em", "code")
 	// who a work item's description or comment mentions
