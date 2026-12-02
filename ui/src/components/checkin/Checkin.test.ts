@@ -29,8 +29,7 @@ function setup(props: Record<string, string> = {}) {
   return { xfetch };
 }
 
-const sent = (xfetch: ReturnType<typeof vi.fn>) =>
-  (xfetch.mock.calls as any[]).find(call => call[1]?.body)?.[1].body;
+const sent = (xfetch: ReturnType<typeof vi.fn>) => (xfetch.mock.calls as any[]).find(call => call[1]?.body)?.[1].body;
 
 describe('Checkin editors', () => {
   it('sends what is written in each field as HTML', async () => {

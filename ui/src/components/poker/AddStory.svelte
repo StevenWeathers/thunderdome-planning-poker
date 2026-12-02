@@ -6,7 +6,7 @@
   import LL from '../../i18n/i18n-svelte';
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
-  import Editor from '../forms/Editor.svelte';
+  import RichTextEditor from '../forms/RichTextEditor.svelte';
   import { onMount } from 'svelte';
 
   import type { NotificationService } from '../../types/notifications';
@@ -188,11 +188,11 @@
       {#if descriptionExpanded}
         <div class="mb-2">
           <div class="bg-white">
-            <Editor
+            <RichTextEditor
               content={description}
-              placeholder={$LL.planDescriptionPlaceholder()}
+              label={$LL.planDescriptionPlaceholder()}
               id="storyDescription"
-              handleTextChange={(c: string) => (description = c)}
+              onChange={(c: string) => (description = c)}
             />
           </div>
         </div>
@@ -217,11 +217,11 @@
       {#if acceptanceExpanded}
         <div class="mb-2">
           <div class="bg-white">
-            <Editor
+            <RichTextEditor
               content={acceptanceCriteria}
-              placeholder={$LL.planAcceptanceCriteriaPlaceholder()}
+              label={$LL.planAcceptanceCriteriaPlaceholder()}
               id="acceptanceCriteria"
-              handleTextChange={(c: string) => (acceptanceCriteria = c)}
+              onChange={(c: string) => (acceptanceCriteria = c)}
             />
           </div>
         </div>
