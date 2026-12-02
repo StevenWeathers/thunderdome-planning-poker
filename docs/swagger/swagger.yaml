@@ -13632,7 +13632,7 @@ paths:
       consumes:
       - application/octet-stream
       description: |-
-        starts importing the issues of a CSV file into a project. The file is
+        starts importing the issues of a CSV file, or of a Jira XML export, into a project. The file is
         the request body, up to 10 MB, and the issues are staged to be looked at before anything is written.
         A project has one import at a time. Needs the project's owner to be subscribed. API keys can't be
         used.
@@ -13645,6 +13645,7 @@ paths:
       - description: the kind of file
         enum:
         - csv
+        - jira_xml
         in: query
         name: format
         required: true

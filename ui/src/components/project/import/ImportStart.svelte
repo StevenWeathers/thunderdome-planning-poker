@@ -20,12 +20,13 @@
 
   let { projectId, onstarted, xfetch, notifications }: Props = $props();
 
-  type Source = 'jira' | 'csv';
+  type Source = 'jira' | 'csv' | 'jira_xml';
 
   // what can be imported from, besides a Jira connection, is up to the instance
   const sources = $derived<{ id: Source; label: string }[]>([
     { id: 'jira', label: $LL.projectImportSourceJira() },
     ...(AppConfig.AllowCsvImport ? [{ id: 'csv' as Source, label: $LL.projectImportSourceCsv() }] : []),
+    ...(AppConfig.AllowJiraImport ? [{ id: 'jira_xml' as Source, label: $LL.projectImportSourceJiraXml() }] : []),
   ]);
 
   let source = $state<Source>('jira');
@@ -58,8 +59,10 @@
     </fieldset>
   {/if}
 
-  {#if source === 'csv'}
-    <ImportFileStart {projectId} format="csv" {onstarted} {xfetch} {notifications} />
+  {#if source === 'csv' || source === 'jira_xml'}
+    {#key source}
+      <ImportFileStart {projectId} format={source} {onstarted} {xfetch} {notifications} />
+    {/key}
   {:else}
     <form onsubmit={start} class="space-y-4" data-testid="import-start">
       <p class="text-gray-700 dark:text-gray-300">{$LL.projectImportIntro()}</p>

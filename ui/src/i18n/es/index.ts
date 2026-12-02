@@ -1781,6 +1781,10 @@ const es: Translation = {
   projectImportErrorFileTooMany: 'El archivo tiene más de 10.000 incidencias. Impórtalo por partes.',
   projectImportErrorFileDuplicateKey: 'Dos incidencias del archivo tienen la misma clave. Las claves deben ser únicas.',
   projectImportErrorFileDisabled: 'La importación desde este tipo de archivo está desactivada.',
+  projectImportSourceJiraXml: 'Archivo XML de Jira',
+  projectImportJiraXmlIntro:
+    'Sube una exportación XML de Jira: en el navegador de incidencias elige Exportar y luego XML. No hace falta ninguna conexión. Se importan el título, la clave, el enlace, el tipo, el estado, la prioridad, las etiquetas, los story points, el responsable, el informador, el padre o la épica, los vínculos, los comentarios, los sprints, las versiones, las fechas y los criterios de aceptación. Los archivos adjuntos a las incidencias y las imágenes en ellas no, porque la exportación solo los nombra. Hasta 10 MB y 10.000 incidencias.',
+  projectImportFileXml: 'Archivo XML de Jira',
   projectImportSprintsReleases: 'Sprints y versiones',
   projectImportGroupHint:
     'Se crean en el proyecto desde Jira. Una con un nombre que el proyecto ya tiene se une, no se vuelve a crear.',

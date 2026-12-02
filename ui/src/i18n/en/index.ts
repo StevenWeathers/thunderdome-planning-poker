@@ -1768,6 +1768,10 @@ const en: BaseTranslation = {
   projectImportErrorFileTooMany: 'The file has more than 10,000 issues. Import it in parts.',
   projectImportErrorFileDuplicateKey: 'Two issues in the file have the same key. Keys must be unique.',
   projectImportErrorFileDisabled: 'Importing from this kind of file is turned off.',
+  projectImportSourceJiraXml: 'Jira XML file',
+  projectImportJiraXmlIntro:
+    'Upload an XML export from Jira: in the issue navigator choose Export, then XML. No connection is needed. Title, key, link, type, status, priority, labels, story points, assignee, reporter, parent or epic, links, comments, sprints, fix versions, dates and acceptance criteria are imported. Files attached to the issues and pictures in them are not, as the export only names them. Up to 10 MB and 10,000 issues.',
+  projectImportFileXml: 'Jira XML file',
   projectImportSprintsReleases: 'Sprints and releases',
   projectImportGroupHint:
     'Made in the project from Jira. One with a name the project has already is joined, not made again.',

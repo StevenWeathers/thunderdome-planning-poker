@@ -7123,6 +7123,18 @@ type RootTranslation = {
 	 */
 	projectImportErrorFileDisabled: string
 	/**
+	 * J​i​r​a​ ​X​M​L​ ​f​i​l​e
+	 */
+	projectImportSourceJiraXml: string
+	/**
+	 * U​p​l​o​a​d​ ​a​n​ ​X​M​L​ ​e​x​p​o​r​t​ ​f​r​o​m​ ​J​i​r​a​:​ ​i​n​ ​t​h​e​ ​i​s​s​u​e​ ​n​a​v​i​g​a​t​o​r​ ​c​h​o​o​s​e​ ​E​x​p​o​r​t​,​ ​t​h​e​n​ ​X​M​L​.​ ​N​o​ ​c​o​n​n​e​c​t​i​o​n​ ​i​s​ ​n​e​e​d​e​d​.​ ​T​i​t​l​e​,​ ​k​e​y​,​ ​l​i​n​k​,​ ​t​y​p​e​,​ ​s​t​a​t​u​s​,​ ​p​r​i​o​r​i​t​y​,​ ​l​a​b​e​l​s​,​ ​s​t​o​r​y​ ​p​o​i​n​t​s​,​ ​a​s​s​i​g​n​e​e​,​ ​r​e​p​o​r​t​e​r​,​ ​p​a​r​e​n​t​ ​o​r​ ​e​p​i​c​,​ ​l​i​n​k​s​,​ ​c​o​m​m​e​n​t​s​,​ ​s​p​r​i​n​t​s​,​ ​f​i​x​ ​v​e​r​s​i​o​n​s​,​ ​d​a​t​e​s​ ​a​n​d​ ​a​c​c​e​p​t​a​n​c​e​ ​c​r​i​t​e​r​i​a​ ​a​r​e​ ​i​m​p​o​r​t​e​d​.​ ​F​i​l​e​s​ ​a​t​t​a​c​h​e​d​ ​t​o​ ​t​h​e​ ​i​s​s​u​e​s​ ​a​n​d​ ​p​i​c​t​u​r​e​s​ ​i​n​ ​t​h​e​m​ ​a​r​e​ ​n​o​t​,​ ​a​s​ ​t​h​e​ ​e​x​p​o​r​t​ ​o​n​l​y​ ​n​a​m​e​s​ ​t​h​e​m​.​ ​U​p​ ​t​o​ ​1​0​ ​M​B​ ​a​n​d​ ​1​0​,​0​0​0​ ​i​s​s​u​e​s​.
+	 */
+	projectImportJiraXmlIntro: string
+	/**
+	 * J​i​r​a​ ​X​M​L​ ​f​i​l​e
+	 */
+	projectImportFileXml: string
+	/**
 	 * S​p​r​i​n​t​s​ ​a​n​d​ ​r​e​l​e​a​s​e​s
 	 */
 	projectImportSprintsReleases: string
@@ -14331,6 +14343,18 @@ export type TranslationFunctions = {
 	 * Importing from this kind of file is turned off.
 	 */
 	projectImportErrorFileDisabled: () => LocalizedString
+	/**
+	 * Jira XML file
+	 */
+	projectImportSourceJiraXml: () => LocalizedString
+	/**
+	 * Upload an XML export from Jira: in the issue navigator choose Export, then XML. No connection is needed. Title, key, link, type, status, priority, labels, story points, assignee, reporter, parent or epic, links, comments, sprints, fix versions, dates and acceptance criteria are imported. Files attached to the issues and pictures in them are not, as the export only names them. Up to 10 MB and 10,000 issues.
+	 */
+	projectImportJiraXmlIntro: () => LocalizedString
+	/**
+	 * Jira XML file
+	 */
+	projectImportFileXml: () => LocalizedString
 	/**
 	 * Sprints and releases
 	 */

@@ -14,7 +14,7 @@
   interface Props {
     projectId: string;
     /** the kind of file, as the server names it */
-    format: 'csv';
+    format: 'csv' | 'jira_xml';
     /** called with the import once it has started */
     onstarted: (started: ProjectImport) => void;
     xfetch: ApiClient;
@@ -26,7 +26,7 @@
   let file = $state<File | null>(null);
   let starting = $state(false);
 
-  const accept = $derived(format === 'csv' ? '.csv,text/csv' : '');
+  const accept = $derived(format === 'csv' ? '.csv,text/csv' : '.xml,text/xml,application/xml');
 
   function pick(event: Event) {
     const chosen = (event.currentTarget as HTMLInputElement).files?.[0] ?? null;
@@ -58,7 +58,9 @@
 </script>
 
 <form onsubmit={start} class="space-y-4" data-testid="import-file-start">
-  <p class="text-gray-700 dark:text-gray-300">{$LL.projectImportCsvIntro()}</p>
+  <p class="text-gray-700 dark:text-gray-300">
+    {format === 'csv' ? $LL.projectImportCsvIntro() : $LL.projectImportJiraXmlIntro()}
+  </p>
 
   <div class="flex items-center gap-3">
     <HollowButton type="label" color="blue" labelFor="project-import-file">
@@ -69,7 +71,7 @@
         class="hidden"
         {accept}
         onchange={pick}
-        aria-label={$LL.projectImportFile()}
+        aria-label={format === 'csv' ? $LL.projectImportFile() : $LL.projectImportFileXml()}
         data-testid="import-file-input"
       />
     </HollowButton>

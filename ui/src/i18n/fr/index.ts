@@ -1793,6 +1793,10 @@ const fr: Translation = {
   projectImportErrorFileTooMany: 'Le fichier contient plus de 10 000 tickets. Importez-le en plusieurs parties.',
   projectImportErrorFileDuplicateKey: 'Deux tickets du fichier ont la même clé. Les clés doivent être uniques.',
   projectImportErrorFileDisabled: "L'import depuis ce type de fichier est désactivé.",
+  projectImportSourceJiraXml: 'Fichier XML Jira',
+  projectImportJiraXmlIntro:
+    "Téléversez un export XML de Jira : dans le navigateur de tickets, choisissez Exporter puis XML. Aucune connexion n'est nécessaire. Le titre, la clé, le lien, le type, le statut, la priorité, les étiquettes, les story points, l'assigné, le rapporteur, le parent ou l'epic, les liens, les commentaires, les sprints, les versions, les dates et les critères d'acceptation sont importés. Les fichiers joints aux tickets et les images qu'ils contiennent ne le sont pas, car l'export ne fait que les nommer. Jusqu'à 10 Mo et 10 000 tickets.",
+  projectImportFileXml: 'Fichier XML Jira',
   projectImportSprintsReleases: 'Sprints et versions',
   projectImportGroupHint: 'Créés dans le projet depuis Jira. Un nom que le projet a déjà est rejoint, pas recréé.',
   projectImportSprints: 'Sprints',

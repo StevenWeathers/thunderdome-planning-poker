@@ -1792,6 +1792,10 @@ const de: Translation = {
   projectImportErrorFileDuplicateKey:
     'Zwei Vorgänge in der Datei haben denselben Schlüssel. Schlüssel müssen eindeutig sein.',
   projectImportErrorFileDisabled: 'Der Import aus dieser Art von Datei ist ausgeschaltet.',
+  projectImportSourceJiraXml: 'Jira-XML-Datei',
+  projectImportJiraXmlIntro:
+    'Lade einen XML-Export aus Jira hoch: Wähle im Vorgangs-Navigator Exportieren und dann XML. Es ist keine Verbindung nötig. Titel, Schlüssel, Link, Typ, Status, Priorität, Labels, Story Points, Bearbeiter, Melder, übergeordneter Vorgang oder Epic, Verknüpfungen, Kommentare, Sprints, Fix-Versionen, Datumsangaben und Akzeptanzkriterien werden importiert. An Vorgänge angehängte Dateien und Bilder darin nicht, da der Export sie nur nennt. Bis zu 10 MB und 10.000 Vorgänge.',
+  projectImportFileXml: 'Jira-XML-Datei',
   projectImportSprintsReleases: 'Sprints und Releases',
   projectImportGroupHint:
     'Werden aus Jira im Projekt angelegt. Eines mit einem Namen, den das Projekt schon hat, wird verknüpft und nicht erneut angelegt.',

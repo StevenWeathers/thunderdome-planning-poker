@@ -344,21 +344,29 @@ func (s *importSvcStub) StartFileImport(_ context.Context, actor integration.Act
 func TestProjectImportFileStart(t *testing.T) {
 	validate = validator.New()
 	csv := "title,type\nSign in,Story\nSign out,Story\n"
+	xml := `<rss><channel><item><key id="1">A-1</key><summary>S</summary></item></channel></rss>`
 
 	tests := []struct {
 		name          string
 		format        string
 		body          string
 		csvAllowed    bool
+		xmlAllowed    bool
 		subscribed    bool
 		subscriptions bool
 		err           error
 		want          int
 		wantItems     int
+		wantProvider  string
 	}{
 		{name: "a csv file", format: "csv", body: csv, csvAllowed: true, subscribed: true, subscriptions: true,
-			want: http.StatusCreated, wantItems: 2},
-		{name: "subscriptions off", format: "csv", body: csv, csvAllowed: true, want: http.StatusCreated, wantItems: 2},
+			want: http.StatusCreated, wantItems: 2, wantProvider: thunderdome.ImportProviderCSV},
+		{name: "a Jira XML export", format: "jira_xml", body: xml, xmlAllowed: true, subscribed: true, subscriptions: true,
+			want: http.StatusCreated, wantItems: 1, wantProvider: thunderdome.ImportProviderJiraXML},
+		{name: "Jira XML import turned off", format: "jira_xml", body: xml, csvAllowed: true, subscribed: true,
+			want: http.StatusForbidden},
+		{name: "XML that is not an export", format: "jira_xml", body: "<html/>", xmlAllowed: true, want: http.StatusBadRequest},
+		{name: "subscriptions off", format: "csv", body: csv, csvAllowed: true, want: http.StatusCreated, wantItems: 2, wantProvider: thunderdome.ImportProviderCSV},
 		{name: "a project that isn't subscribed", format: "csv", body: csv, csvAllowed: true, subscriptions: true,
 			want: http.StatusForbidden},
 		{name: "csv import turned off", format: "csv", body: csv, subscribed: true, want: http.StatusForbidden},
@@ -369,7 +377,7 @@ func TestProjectImportFileStart(t *testing.T) {
 		{name: "a file over the limit", format: "csv", body: "title\n" + strings.Repeat("x", thunderdome.ImportFileMaxBytes),
 			csvAllowed: true, want: http.StatusRequestEntityTooLarge},
 		{name: "one already going", format: "csv", body: csv, csvAllowed: true, err: thunderdome.ErrImportActive,
-			want: http.StatusConflict, wantItems: 2},
+			want: http.StatusConflict, wantItems: 2, wantProvider: thunderdome.ImportProviderCSV},
 	}
 
 	for _, tt := range tests {
@@ -377,7 +385,7 @@ func TestProjectImportFileStart(t *testing.T) {
 			stub := &importSvcStub{err: tt.err}
 			s := &Service{
 				IntegrationSvc: stub, Logger: otelzap.New(zap.NewNop()),
-				Config:              &Config{SubscriptionsEnabled: tt.subscriptions, AllowCsvImport: tt.csvAllowed},
+				Config:              &Config{SubscriptionsEnabled: tt.subscriptions, AllowCsvImport: tt.csvAllowed, AllowJiraImport: tt.xmlAllowed},
 				SubscriptionDataSvc: imageSubscriptionStub{subscribed: tt.subscribed},
 			}
 			req := importRequest(http.MethodPost, tt.body)
@@ -389,7 +397,7 @@ func TestProjectImportFileStart(t *testing.T) {
 			assert.Equal(t, tt.want, res.Code, res.Body.String())
 			assert.Len(t, stub.fileItems, tt.wantItems)
 			if tt.wantItems > 0 {
-				assert.Equal(t, []string{ownerUserID, scopeItemID, thunderdome.ImportProviderCSV}, stub.started)
+				assert.Equal(t, []string{ownerUserID, scopeItemID, tt.wantProvider}, stub.started)
 			} else {
 				assert.Empty(t, stub.started)
 			}

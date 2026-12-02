@@ -308,7 +308,7 @@ func isProjectImportFileUpload(r *http.Request, prefix string) bool {
 // handleProjectImportFileStart starts an import of the issues in an uploaded file
 //
 //	@Summary		Start Project Import From File
-//	@Description	starts importing the issues of a CSV file into a project. The file is
+//	@Description	starts importing the issues of a CSV file, or of a Jira XML export, into a project. The file is
 //	@Description	the request body, up to 10 MB, and the issues are staged to be looked at before anything is written.
 //	@Description	A project has one import at a time. Needs the project's owner to be subscribed. API keys can't be
 //	@Description	used.
@@ -316,7 +316,7 @@ func isProjectImportFileUpload(r *http.Request, prefix string) bool {
 //	@Accept			octet-stream
 //	@Produce		json
 //	@Param			projectId	path	string	true	"the project ID"
-//	@Param			format		query	string	true	"the kind of file"	Enums(csv)
+//	@Param			format		query	string	true	"the kind of file"	Enums(csv, jira_xml)
 //	@Success		201			object	standardJsonResponse{data=thunderdome.ProjectImport}
 //	@Failure		400			object	standardJsonResponse{}
 //	@Failure		403			object	standardJsonResponse{}
@@ -336,6 +336,12 @@ func (s *Service) handleProjectImportFileStart() http.HandlerFunc {
 		case "csv":
 			provider, parse = thunderdome.ImportProviderCSV, importfile.ParseCSV
 			if !s.Config.AllowCsvImport {
+				s.connectionFailure(w, r, "handleProjectImportFileStart", thunderdome.ErrImportFileDisabled)
+				return
+			}
+		case "jira_xml":
+			provider, parse = thunderdome.ImportProviderJiraXML, importfile.ParseJiraXML
+			if !s.Config.AllowJiraImport {
 				s.connectionFailure(w, r, "handleProjectImportFileStart", thunderdome.ErrImportFileDisabled)
 				return
 			}

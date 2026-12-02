@@ -1787,6 +1787,10 @@ const it: Translation = {
   projectImportErrorFileTooMany: 'Il file contiene più di 10.000 issue. Importalo in più parti.',
   projectImportErrorFileDuplicateKey: 'Due issue del file hanno la stessa chiave. Le chiavi devono essere univoche.',
   projectImportErrorFileDisabled: "L'importazione da questo tipo di file è disattivata.",
+  projectImportSourceJiraXml: 'File XML di Jira',
+  projectImportJiraXmlIntro:
+    "Carica un'esportazione XML di Jira: nel navigatore delle issue scegli Esporta, poi XML. Non serve alcuna connessione. Vengono importati titolo, chiave, link, tipo, stato, priorità, etichette, story point, assegnatario, segnalatore, padre o epic, collegamenti, commenti, sprint, versioni, date e criteri di accettazione. I file allegati alle issue e le immagini al loro interno no, perché l'esportazione li nomina soltanto. Fino a 10 MB e 10.000 issue.",
+  projectImportFileXml: 'File XML di Jira',
   projectImportSprintsReleases: 'Sprint e release',
   projectImportGroupHint:
     'Creati nel progetto da Jira. Uno con un nome che il progetto ha già viene unito, non creato di nuovo.',

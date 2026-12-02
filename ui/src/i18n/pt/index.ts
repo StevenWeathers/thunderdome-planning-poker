@@ -1783,6 +1783,10 @@ const pt: Translation = {
   projectImportErrorFileTooMany: 'O arquivo tem mais de 10.000 itens. Importe-o em partes.',
   projectImportErrorFileDuplicateKey: 'Dois itens do arquivo têm a mesma chave. As chaves devem ser únicas.',
   projectImportErrorFileDisabled: 'A importação desse tipo de arquivo está desativada.',
+  projectImportSourceJiraXml: 'Arquivo XML do Jira',
+  projectImportJiraXmlIntro:
+    'Envie uma exportação XML do Jira: no navegador de itens escolha Exportar e depois XML. Não é preciso nenhuma conexão. São importados o título, a chave, o link, o tipo, o status, a prioridade, os rótulos, os story points, o responsável, o relator, o pai ou épico, os vínculos, os comentários, as sprints, as versões, as datas e os critérios de aceitação. Os arquivos anexados aos itens e as imagens neles não, porque a exportação apenas os nomeia. Até 10 MB e 10.000 itens.',
+  projectImportFileXml: 'Arquivo XML do Jira',
   projectImportSprintsReleases: 'Sprints e versões',
   projectImportGroupHint:
     'Criados no projeto a partir do Jira. Um com um nome que o projeto já tem é unido, não criado de novo.',

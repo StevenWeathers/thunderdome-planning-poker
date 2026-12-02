@@ -409,8 +409,11 @@ type ImportCommentPictures struct {
 	ImportPictures
 }
 
-// the provider of an import read from a file a person uploads rather than from a connection to a tool
-const ImportProviderCSV = "csv"
+// the providers of an import read from a file a person uploads rather than from a connection to a tool
+const (
+	ImportProviderCSV     = "csv"
+	ImportProviderJiraXML = "jira_xml"
+)
 
 // the most an uploaded file of issues may be, in bytes
 const ImportFileMaxBytes = 10 << 20

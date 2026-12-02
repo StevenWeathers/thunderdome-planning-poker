@@ -817,6 +817,25 @@ from Jira. A Jira export's comments and attachments aren't imported. Keys must b
 is always added, while one with a key that was imported before into the project is left alone, as with Jira. A file
 tells nothing of how far a sprint got, so an issue's earlier sprints are made as completed and its last as planned.
 
+#### Import from a Jira XML file
+
+For a Jira site you have no connection to, or no access to the API of. In Jira's issue navigator choose **Export**, then
+**XML**, and save the file (Jira Cloud has dropped this export, Jira Data Center and Server have it). On the import page
+choose **Jira XML file** (when the instance allows it, see `config.allow_jira_import`), pick the file, up to 10 MB and
+10,000 issues, and **Read the issues**. It goes on from step 2 above like an import from a connection, and needs the
+project's owner to be subscribed.
+
+It makes what Jira shows of each issue: key and link, title, description, type, status and its category, priority,
+labels, story points, assignee and reporter, parent or epic, issue links, comments, sprints, fix versions, dates and an
+**Acceptance Criteria** field. Differences from importing through a connection:
+
+- Files attached to the issues are only named in the export, and pictures in descriptions and comments are links to
+  Jira, so neither is imported. The pictures are dropped from the text.
+- Comments and people are known by the username Jira exports, not the name or email, so people are not matched to
+  members automatically, and stay as the name written on the issue unless you match them yourself in step 3. Comments only some can see in Jira are left out and counted.
+- Sprints are only named, so an issue's earlier sprints are made as completed and its last as planned.
+- Importing the file again adds only the issues that are new.
+
 ### My Work and Search
 
 Both look across every project you can open, and are for registered users.

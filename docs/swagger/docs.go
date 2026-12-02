@@ -14113,7 +14113,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/imports/file": {
             "post": {
-                "description": "starts importing the issues of a CSV file into a project. The file is\nthe request body, up to 10 MB, and the issues are staged to be looked at before anything is written.\nA project has one import at a time. Needs the project's owner to be subscribed. API keys can't be\nused.",
+                "description": "starts importing the issues of a CSV file, or of a Jira XML export, into a project. The file is\nthe request body, up to 10 MB, and the issues are staged to be looked at before anything is written.\nA project has one import at a time. Needs the project's owner to be subscribed. API keys can't be\nused.",
                 "consumes": [
                     "application/octet-stream"
                 ],
@@ -14134,7 +14134,8 @@ const docTemplate = `{
                     },
                     {
                         "enum": [
-                            "csv"
+                            "csv",
+                            "jira_xml"
                         ],
                         "type": "string",
                         "description": "the kind of file",
