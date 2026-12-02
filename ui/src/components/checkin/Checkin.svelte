@@ -3,7 +3,7 @@
   import Modal from '../global/Modal.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import LL from '../../i18n/i18n-svelte';
-  import Editor from '../forms/Editor.svelte';
+  import RichTextEditor from '../forms/RichTextEditor.svelte';
   import Toggle from '../forms/Toggle.svelte';
   import { AppConfig } from '../../config';
   import { user } from '../../stores';
@@ -357,11 +357,11 @@
             <p class="text-sm text-amber-700 dark:text-amber-300 mt-1">What did you accomplish yesterday?</p>
           </div>
           <div class="p-6 bg-white">
-            <Editor
+            <RichTextEditor
               content={yesterday}
-              placeholder={$LL.yesterdayPlaceholder()}
+              label={$LL.yesterdayPlaceholder()}
               id="yesterday"
-              handleTextChange={(c: string) => (yesterday = c)}
+              onChange={(c: string) => (yesterday = c)}
             />
             {#if AppConfig.FeatureProject}
               <CheckinWorkItemPicker
@@ -419,11 +419,11 @@
           <p class="text-sm text-blue-700 dark:text-blue-300 mt-1">What are your plans for today?</p>
         </div>
         <div class="p-6 bg-white">
-          <Editor
+          <RichTextEditor
             content={today}
-            placeholder={$LL.todayPlaceholder()}
+            label={$LL.todayPlaceholder()}
             id="today"
-            handleTextChange={(c: string) => (today = c)}
+            onChange={(c: string) => (today = c)}
           />
           {#if AppConfig.FeatureProject}
             <CheckinWorkItemPicker field="today" {userId} {xfetch} bind:selected={chosen.today} keptKeys={kept.today} />
@@ -457,11 +457,11 @@
           <p class="text-sm text-red-700 dark:text-red-300 mt-1">What's preventing you from making progress?</p>
         </div>
         <div class="p-6 bg-white">
-          <Editor
+          <RichTextEditor
             content={blockers}
-            placeholder={$LL.blockersPlaceholder()}
+            label={$LL.blockersPlaceholder()}
             id="blockers"
-            handleTextChange={(c: string) => (blockers = c)}
+            onChange={(c: string) => (blockers = c)}
           />
           {#if AppConfig.FeatureProject}
             <CheckinWorkItemPicker
@@ -503,11 +503,11 @@
           <p class="text-sm text-emerald-700 dark:text-emerald-300 mt-1">What topics need team discussion?</p>
         </div>
         <div class="p-6 bg-white">
-          <Editor
+          <RichTextEditor
             content={discuss}
-            placeholder={$LL.discussPlaceholder()}
+            label={$LL.discussPlaceholder()}
             id="discuss"
-            handleTextChange={(c: string) => (discuss = c)}
+            onChange={(c: string) => (discuss = c)}
           />
         </div>
       </div>
