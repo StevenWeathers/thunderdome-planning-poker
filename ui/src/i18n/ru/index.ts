@@ -1753,6 +1753,10 @@ const ru: Translation = {
   projectImportPreviewAttachmentsLeftOut:
     'Не удастся скопировать файлов: {count}. Они неподдерживаемого типа, слишком большие или превышают число, допустимое для задачи.',
   projectImportCopyingFiles: 'Копирование файлов',
+  projectImportPicturesCopy: 'Скопировать изображения в описаниях и комментариях ({count})',
+  projectImportPicturesNote:
+    'Изображения в описаниях и комментариях ({count}) тоже копируются и показываются в тексте.',
+  projectImportPreviewPictures: 'Будет скопировано изображений в описаниях и комментариях: {count}.',
   projectImportCopiedCount: 'Обработано файлов: {count}',
   projectImportReportFiles: 'Скопировано файлов: {copied}, пропущено: {skipped}, не удалось получить: {failed}.',
   projectImportSprintsReleases: 'Спринты и релизы',

@@ -57,6 +57,12 @@ type ImportWriter interface {
 	FinishImportFiles(ctx context.Context, imp thunderdome.ProjectImport, sourceKey string, copied int, skipped int, failed int) error
 	// GiveUpImportFiles counts the files not yet copied as failed and ends the copying
 	GiveUpImportFiles(ctx context.Context, imp thunderdome.ProjectImport) error
+	// AddImportedPicture keeps a picture a text shows, returning its ID in the project
+	AddImportedPicture(ctx context.Context, imp thunderdome.ProjectImport, image thunderdome.ProjectImage) (string, error)
+	// ReplaceImportedDescription and ReplaceImportedComment change a text an import wrote to show the pictures that were
+	// copied, only while nobody has changed it, and report whether they did
+	ReplaceImportedDescription(ctx context.Context, imp thunderdome.ProjectImport, itemID string, written string, replacement string) (bool, error)
+	ReplaceImportedComment(ctx context.Context, imp thunderdome.ProjectImport, itemID string, commentID string, written string, replacement string) (bool, error)
 }
 
 // how many issues are written in one go

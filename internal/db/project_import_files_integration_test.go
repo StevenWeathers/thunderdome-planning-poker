@@ -214,3 +214,116 @@ func TestCopyingTheFilesOfAnImport(t *testing.T) {
 		assert.False(t, copying)
 	})
 }
+
+func TestCopyingThePicturesOfAnImport(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	store, dir := newFileStore(t)
+	imports := &integration.Service{DB: d.DB, Logger: d.Logger, AESHashKey: connectionKey}
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy(), Storage: store}
+	importer := insertUser(t, d)
+	teamID := insertID(t, d, `INSERT INTO thunderdome.team (name) VALUES ('pictures import') RETURNING id`)
+	projectID := insertID(t, d,
+		`INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('PIC', 'Pictures', $1) RETURNING id`, teamID)
+	_, err := d.DB.Exec(`INSERT INTO thunderdome.team_user (team_id, user_id, role) VALUES ($1, $2, 'MEMBER')`, teamID, importer)
+	require.NoError(t, err)
+	lookups, err := items.GetProjectItemLookups(ctx, projectID)
+	require.NoError(t, err)
+	var story string
+	for _, entry := range lookups.Types {
+		if entry.HierarchyLevel == thunderdome.ItemLevelStandard && !entry.Hidden {
+			story = entry.ID
+			break
+		}
+	}
+	mapping := thunderdome.ImportMapping{
+		Types: map[string]string{"Story": story}, Statuses: map[string]string{"Open": lookups.Statuses[0].ID},
+		Priorities: map[string]string{}, People: map[string]string{}, IncludeAttachments: true,
+	}
+
+	issue := thunderdome.ImportItem{
+		ID: "id-1", Key: "PIC-1", Title: "Pictures", Type: "Story", Status: "Open", Labels: []string{},
+		DescriptionHTML:       `<p>See <a href="https://a.atlassian.net/x">image</a></p>`,
+		DescriptionImagesHTML: `<p>See <img src="https://a.atlassian.net/x" alt="x"/></p>`,
+		Comments: []thunderdome.ImportComment{
+			{ID: "c1", BodyHTML: `<p>Shown <a href="https://a.atlassian.net/y">image</a></p>`,
+				ImagesHTML: `<p>Shown <img src="https://a.atlassian.net/y" alt="y"/></p>`},
+			{ID: "c2", BodyHTML: "<p>Words only</p>"},
+		},
+		CommentCount: 2, Pictures: 2,
+	}
+	imp, err := imports.CreateImport(ctx, thunderdome.ProjectImport{
+		ProjectID: projectID, UserID: importer, Provider: thunderdome.ProviderJiraCloud, BaseURL: "https://a.atlassian.net",
+		ContainerKey: "PIC",
+	})
+	require.NoError(t, err)
+	_, err = imports.AddScanned(ctx, imp.ID, []thunderdome.ImportItem{issue}, "")
+	require.NoError(t, err)
+	require.NoError(t, imports.FinishScan(ctx, imp.ID, thunderdome.ImportSummary{Total: 1}))
+	require.NoError(t, imports.SaveImportMapping(ctx, projectID, imp.ID, mapping))
+	require.NoError(t, imports.StartImportRun(ctx, projectID, imp.ID))
+	running, err := imports.GetImport(ctx, projectID, imp.ID)
+	require.NoError(t, err)
+	for {
+		remaining, err := items.WriteImportChunk(ctx, running, 10)
+		require.NoError(t, err)
+		if remaining == 0 {
+			break
+		}
+	}
+
+	copying, err := items.StartImportFiles(ctx, running)
+	require.NoError(t, err)
+	require.True(t, copying, "an issue with only pictures has files to copy")
+	tasks, err := items.NextImportFiles(ctx, running, 10)
+	require.NoError(t, err)
+	require.Len(t, tasks, 1)
+	task := tasks[0]
+	assert.Empty(t, task.Attachments)
+	assert.Equal(t, issue.DescriptionHTML, task.Description.HTML)
+	assert.Equal(t, issue.DescriptionImagesHTML, task.Description.ImagesHTML)
+	require.Len(t, task.Comments, 1, "only a comment with a picture is asked for")
+	assert.Equal(t, "c1", task.Comments[0].ID)
+
+	picture := thunderdome.ProjectImage{ContentType: "image/png", Data: []byte("pixels")}
+	id, err := items.AddImportedPicture(ctx, running, picture)
+	require.NoError(t, err)
+	assert.Equal(t, 1, filesIn(t, dir), "it is kept where files are kept")
+	shown := `/api/projects/` + projectID + `/images/` + id
+
+	t.Run("the texts show the copies", func(t *testing.T) {
+		applied, err := items.ReplaceImportedDescription(ctx, running, task.ItemID, task.Description.HTML,
+			`<p>See <img src="`+shown+`" alt="x"/></p>`)
+		require.NoError(t, err)
+		assert.True(t, applied)
+		applied, err = items.ReplaceImportedComment(ctx, running, task.ItemID, "c1", task.Comments[0].HTML,
+			`<p>Shown <img src="`+shown+`" alt="y"/></p>`)
+		require.NoError(t, err)
+		assert.True(t, applied)
+
+		var description, comment string
+		var edited bool
+		require.NoError(t, d.DB.QueryRow(`SELECT description FROM thunderdome.project_item WHERE id = $1`, task.ItemID).Scan(&description))
+		require.NoError(t, d.DB.QueryRow(
+			`SELECT content, updated_at > created_at FROM thunderdome.project_item_comment WHERE item_id = $1 AND external_id = 'c1'`,
+			task.ItemID).Scan(&comment, &edited))
+		assert.Contains(t, description, shown)
+		assert.Contains(t, comment, shown)
+		assert.False(t, edited, "a comment isn't marked as edited for it")
+
+		// a picture shown by a text is not one that is pruned
+		got, err := items.GetImage(ctx, projectID, id)
+		require.NoError(t, err)
+		assert.Equal(t, picture.Data, got.Data)
+	})
+
+	t.Run("a text people changed meanwhile is left as it is", func(t *testing.T) {
+		_, err := d.DB.Exec(`UPDATE thunderdome.project_item SET description = '<p>Rewritten</p>' WHERE id = $1`, task.ItemID)
+		require.NoError(t, err)
+
+		applied, err := items.ReplaceImportedDescription(ctx, running, task.ItemID, task.Description.HTML, "<p>Again</p>")
+
+		require.NoError(t, err)
+		assert.False(t, applied)
+	})
+}

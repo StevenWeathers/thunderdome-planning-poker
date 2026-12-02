@@ -699,7 +699,7 @@ What the import makes:
 - Work items keep their **original created and updated times**, and the Jira number where the project hasn't issued
   it yet, so `ABC-12` becomes `KEY-12`. Other issues take the next free number, and numbers are never reused.
 - Each item has the Jira key and link as its **external reference**, and its history starts with **Imported from**
-  the key. Descriptions are cleaned like any description. Images in them stay links to Jira.
+  the key. Descriptions are cleaned like any description. Pictures in them stay links to Jira unless they are copied, see below.
 - A parent stays where the types allow it: an epic holds items and an item holds sub-tasks. Where they don't, the item
   is linked to its parent as **related** instead.
 - **Nobody is notified**, and nobody starts watching.
@@ -708,7 +708,7 @@ What the import makes:
   matches a member of the project is that member, and any other keeps the name written on the comment. People who
   commented are listed to match like those who are assigned. They are plain comments in the order they were written. A
   reply in Jira comes across as a comment of its own, as Jira's API doesn't say which comment it answers. Nobody is
-  notified or mentioned, and pictures in them stay links to Jira. An issue's first 500 comments are imported, and one
+  notified or mentioned, and pictures in them stay links to Jira unless copied, see below. An issue's first 500 comments are imported, and one
   over 200,000 characters is left out.
 - Comments that only some people could see in Jira, those limited to a group or role and the internal notes of a
   service project, **are left out**, as everyone who can open the project would see them here. The preview says how many.
@@ -726,6 +726,9 @@ What the import makes:
   - A project runs one sprint at a time. When Jira has several running, the one that began last stays running and the
     others are made planned, and so is a running sprint when the project already has one.
   - A sprint only shows through the issues that are in it, so one with none isn't made.
+- **Pictures** that Jira shows in descriptions and comments, from its own site, can be copied the same way, with the
+  files below. They are kept as the pictures of any description are, and the text shows the copy. A picture that can't
+  be copied stays a link to Jira, and so does one in a description or comment that was changed here meanwhile.
 - **Attachments** can be copied too, where the server keeps files in a directory or a bucket (see [Attachments](#attachments)),
   and only when the issues have some. **Copy the files attached to the issues** is ticked then, and the preview says how
   many will be copied and how large they are. They are fetched with your Jira connection after the work items are made,

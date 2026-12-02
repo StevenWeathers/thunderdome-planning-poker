@@ -1767,6 +1767,10 @@ const de: Translation = {
   projectImportPreviewAttachmentsLeftOut:
     '{count} Dateien können nicht kopiert werden: Sie haben einen nicht akzeptierten Typ, sind zu groß oder übersteigen die Anzahl, die ein Vorgang haben darf.',
   projectImportCopyingFiles: 'Dateien werden kopiert',
+  projectImportPicturesCopy: 'Die Bilder in Beschreibungen und Kommentaren kopieren ({count})',
+  projectImportPicturesNote:
+    '{count} Bilder in Beschreibungen und Kommentaren werden ebenfalls kopiert und im Text angezeigt.',
+  projectImportPreviewPictures: '{count} Bilder in Beschreibungen und Kommentaren werden kopiert.',
   projectImportCopiedCount: '{count} Dateien bisher erledigt',
   projectImportReportFiles:
     '{copied} Dateien kopiert, {skipped} ausgelassen und {failed} konnten nicht abgerufen werden.',

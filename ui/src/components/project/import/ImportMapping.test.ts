@@ -490,3 +490,50 @@ describe('ImportMapping attachments', () => {
     await expect.element(page.getByTestId('import-preview-attachments-left-out')).toHaveTextContent('1 files can');
   });
 });
+
+describe('ImportMapping pictures', () => {
+  const withPictures = (attachments: number) => {
+    const projectImport = imported();
+    projectImport.summary = { ...projectImport.summary!, attachments, attachmentBytes: 2048, pictures: 4 };
+
+    return projectImport;
+  };
+
+  afterEach(() => {
+    (AppConfig as any).FeatureProjectAttachments = false;
+  });
+
+  it('offers the pictures alone when the issues have no files', async () => {
+    (AppConfig as any).FeatureProjectAttachments = true;
+    setup({}, withPictures(0));
+
+    await expect.element(page.getByTestId('import-include-attachments')).toBeChecked();
+    await expect
+      .element(page.getByTestId('import-attachments'))
+      .toHaveTextContent('Copy the pictures in descriptions and comments (4)');
+    expect(page.getByTestId('import-pictures-note').query()).toBeNull();
+  });
+
+  it('says the pictures come along with the files', async () => {
+    (AppConfig as any).FeatureProjectAttachments = true;
+    setup({}, withPictures(3));
+
+    await expect.element(page.getByTestId('import-attachments')).toHaveTextContent('3 files, 2 KB');
+    await expect.element(page.getByTestId('import-pictures-note')).toHaveTextContent('4 pictures');
+  });
+
+  it('says how many pictures will be copied', async () => {
+    (AppConfig as any).FeatureProjectAttachments = true;
+    setup(
+      { [`PUT ${base}/mapping`]: () => json({ create: 7, pictures: 4, peopleMatched: 0, peopleAsText: 0 }) },
+      withPictures(0),
+    );
+    await userEvent.selectOptions(page.getByTestId('map-status-Closed'), 's-done');
+
+    await userEvent.click(page.getByTestId('import-preview-button'));
+
+    await expect
+      .element(page.getByTestId('import-preview-pictures'))
+      .toHaveTextContent('4 pictures in descriptions and comments will be copied.');
+  });
+});

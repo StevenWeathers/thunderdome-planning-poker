@@ -1764,6 +1764,10 @@ const it: Translation = {
   projectImportPreviewAttachmentsLeftOut:
     '{count} file non possono essere copiati: sono di un tipo non accettato, troppo grandi o oltre il numero che una issue può avere.',
   projectImportCopyingFiles: 'Copia dei file',
+  projectImportPicturesCopy: 'Copia le immagini nelle descrizioni e nei commenti ({count})',
+  projectImportPicturesNote:
+    'Vengono copiate anche {count} immagini nelle descrizioni e nei commenti, che sono mostrate nel testo.',
+  projectImportPreviewPictures: 'Verranno copiate {count} immagini nelle descrizioni e nei commenti.',
   projectImportCopiedCount: '{count} file completati finora',
   projectImportReportFiles: '{copied} file copiati, {skipped} esclusi e {failed} non è stato possibile ottenerli.',
   projectImportSprintsReleases: 'Sprint e release',

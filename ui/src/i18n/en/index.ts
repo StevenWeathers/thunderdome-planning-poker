@@ -1747,6 +1747,9 @@ const en: BaseTranslation = {
   projectImportPreviewAttachmentsLeftOut:
     "{count} files can't be copied: they are of a type that isn't accepted, too large, or more than an issue may have.",
   projectImportCopyingFiles: 'Copying files',
+  projectImportPicturesCopy: 'Copy the pictures in descriptions and comments ({count})',
+  projectImportPicturesNote: '{count} pictures in descriptions and comments are copied too, and shown in the text.',
+  projectImportPreviewPictures: '{count} pictures in descriptions and comments will be copied.',
   projectImportCopiedCount: '{count} files done so far',
   projectImportReportFiles: '{copied} files copied, {skipped} left out and {failed} could not be had.',
   projectImportSprintsReleases: 'Sprints and releases',

@@ -70,7 +70,15 @@ func (s *Service) copyStoryImages(ctx context.Context, job thunderdome.Job) (out
 	}
 
 	copier := imageCopy{
-		service: s, fetcher: fetcher, pokerID: payload.PokerID, storyID: job.StoryID, bound: map[string]string{},
+		service: s, fetcher: fetcher, bound: map[string]string{},
+		keep: func(ctx context.Context, address string, image thunderdome.ProjectImage) (string, error) {
+			id, err := s.Images.StoreImportedImage(ctx, payload.PokerID, job.StoryID, address, image)
+			if err != nil {
+				return "", err
+			}
+
+			return "/api/battles/" + payload.PokerID + "/images/" + id, nil
+		},
 	}
 	res, err := copier.run(ctx, body)
 	switch {
@@ -107,11 +115,13 @@ func (s *Service) copyStoryImages(ctx context.Context, job thunderdome.Job) (out
 type imageCopy struct {
 	service *Service
 	fetcher Fetcher
-	pokerID string
-	storyID string
+	// keep stores an image where the text it is in belongs, returning the address it can be read at without the prefix
+	keep func(ctx context.Context, sourceURL string, image thunderdome.ProjectImage) (string, error)
 	// bound is where each address fetched has been kept, so that one used twice is fetched once
-	bound   map[string]string
-	copied  int
+	bound  map[string]string
+	copied int
+	// left is how many stayed links
+	left    int
 	stopped bool
 }
 
@@ -162,6 +172,7 @@ func (c *imageCopy) image(ctx context.Context, parent *html.Node, img *html.Node
 	}
 
 	// it stays a link, to the larger one where there is one
+	c.left++
 	label := attr(img, "alt")
 	if label == "" {
 		label = "image"
@@ -200,18 +211,18 @@ func (c *imageCopy) fetch(ctx context.Context, address string) (string, *outcome
 	if err != nil {
 		return "", nil, nil
 	}
-	id, err := c.service.Images.StoreImportedImage(ctx, c.pokerID, c.storyID, address, image)
+	stored, err := c.keep(ctx, address, image)
 	switch {
 	case errors.Is(err, thunderdome.ErrImageQuotaReached):
 		c.stopped = true
 		return "", nil, nil
-	case errors.Is(err, thunderdome.ErrIssueTargetNotFound):
+	case errors.Is(err, thunderdome.ErrIssueTargetNotFound), errors.Is(err, thunderdome.ErrItemNotFound),
+		errors.Is(err, thunderdome.ErrProjectNotFound):
 		res := skipped(thunderdome.SendReasonStoryChanged)
 		return "", &res, nil
 	case err != nil:
 		return "", nil, err
 	}
-	stored := "/api/battles/" + c.pokerID + "/images/" + id
 	c.bound[address] = stored
 
 	return stored, nil, nil

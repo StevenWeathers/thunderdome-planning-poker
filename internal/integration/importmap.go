@@ -245,6 +245,9 @@ func PreviewMapping(items []thunderdome.ImportItem, summary thunderdome.ImportSu
 	}
 
 	preview := thunderdome.ImportPreview{Create: len(items)}
+	if mapping.IncludeAttachments {
+		preview.Pictures = summary.Pictures
+	}
 	for _, item := range items {
 		preview.Comments += item.CommentCount
 		if mapping.IncludeAttachments {

@@ -124,6 +124,16 @@ func imageHTML(rendered string, baseURL string) string {
 	return html
 }
 
+// imagesOf is imageHTML that says how many images it kept
+func imagesOf(rendered string, baseURL string) (string, int) {
+	html, kept := rewriteHTML(rendered, baseURL, true)
+	if kept == 0 {
+		return "", 0
+	}
+
+	return html, kept
+}
+
 func rewriteHTML(rendered string, baseURL string, keepImages bool) (string, int) {
 	if rendered == "" {
 		return "", 0

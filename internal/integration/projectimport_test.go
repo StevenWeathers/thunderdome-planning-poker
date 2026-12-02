@@ -257,6 +257,10 @@ type writerStub struct {
 	finished map[string][3]int
 	gaveUp   bool
 	quota    bool
+	// pictures counts those kept, replaced is each text changed to show them, and edited says people have changed the texts
+	pictures int
+	replaced []string
+	edited   bool
 	started  bool
 }
 
@@ -393,4 +397,35 @@ func (w *writerStub) GiveUpImportFiles(context.Context, thunderdome.ProjectImpor
 	w.tasks = nil
 
 	return nil
+}
+
+func (w *writerStub) AddImportedPicture(context.Context, thunderdome.ProjectImport, thunderdome.ProjectImage) (string, error) {
+	if w.quota {
+		return "", thunderdome.ErrImageQuotaReached
+	}
+	w.pictures++
+
+	return fmt.Sprintf("picture-%d", w.pictures), nil
+}
+
+func (w *writerStub) ReplaceImportedDescription(_ context.Context, _ thunderdome.ProjectImport, _ string, written string,
+	replacement string,
+) (bool, error) {
+	if w.edited {
+		return false, nil
+	}
+	w.replaced = append(w.replaced, "description|"+written+"|"+replacement)
+
+	return true, nil
+}
+
+func (w *writerStub) ReplaceImportedComment(_ context.Context, _ thunderdome.ProjectImport, _ string, id string,
+	written string, replacement string,
+) (bool, error) {
+	if w.edited {
+		return false, nil
+	}
+	w.replaced = append(w.replaced, "comment "+id+"|"+written+"|"+replacement)
+
+	return true, nil
 }

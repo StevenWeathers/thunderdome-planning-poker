@@ -2,8 +2,10 @@ package integration_test
 
 import (
 	"context"
+	"encoding/base64"
 	"net/http"
 	"net/http/httptest"
+	"sync"
 	"sync/atomic"
 	"testing"
 
@@ -237,4 +239,111 @@ func TestFilesCanOnlyBeCopiedWhereTheyCanBeKept(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, imports.saved)
 	assert.True(t, imports.saved.IncludeAttachments)
+}
+
+func TestCopyingThePicturesOfDescriptionsAndComments(t *testing.T) {
+	ctx := context.Background()
+	// a one pixel PNG, which is what is fetched for the pictures that can be
+	png, err := base64.StdEncoding.DecodeString(
+		"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
+	require.NoError(t, err)
+	files := map[string]string{"/secure/attachment/1/shot.png": string(png), "/secure/attachment/2/not.png": "plain text"}
+
+	run := func(t *testing.T, writer *writerStub) (*writerStub, []string) {
+		server, fetched := fileServerWithPaths(t, files)
+		service, imports := importService(server, true)
+		imports.imp = thunderdome.ProjectImport{
+			ID: "import", State: thunderdome.ImportStateRunning, UserID: owner, ConnectionID: "c1", CopyingFiles: true,
+			ProjectID: "project", Mapping: &thunderdome.ImportMapping{IncludeAttachments: true},
+		}
+		service.Writer = writer
+		service.AttachmentMaxBytes = 1024
+		service.PathPrefix = "/td"
+		shot := func(id string) string {
+			return `<img src="` + server.URL + `/secure/attachment/` + id + `" alt="shot"/>`
+		}
+		writer.tasks = []thunderdome.ImportFiles{{
+			SourceKey: "ABC-1", ItemID: "item",
+			Description: thunderdome.ImportPictures{
+				HTML: "<p>See shot</p>", ImagesHTML: "<p>See " + shot("1/shot.png") + "</p>",
+			},
+			Comments: []thunderdome.ImportCommentPictures{
+				{ID: "10", ImportPictures: thunderdome.ImportPictures{HTML: "<p>Again</p>", ImagesHTML: "<p>" + shot("1/shot.png") + "</p>"}},
+				{ID: "11", ImportPictures: thunderdome.ImportPictures{HTML: "<p>Not</p>", ImagesHTML: "<p>" + shot("2/not.png") + "</p>"}},
+			},
+		}}
+
+		_, err := service.RunNextImport(ctx)
+		require.NoError(t, err)
+
+		return writer, *fetched
+	}
+
+	t.Run("shows copies in the description and the comments, fetching a picture used twice once", func(t *testing.T) {
+		writer, fetched := run(t, &writerStub{})
+
+		require.Len(t, writer.replaced, 3)
+		assert.Equal(t, `description|<p>See shot</p>|<p>See <img src="/td/api/projects/project/images/picture-1" alt="shot"/></p>`,
+			writer.replaced[0])
+		assert.Equal(t, `comment 10|<p>Again</p>|<p><img src="/td/api/projects/project/images/picture-1" alt="shot"/></p>`,
+			writer.replaced[1])
+		assert.Equal(t, 1, writer.pictures, "the same picture is kept once")
+		assert.Equal(t, 1, occurrences(fetched, "/secure/attachment/1/shot.png"))
+		// the one that isn't a picture stays a link, as it was
+		assert.Contains(t, writer.replaced[2], `<a href="`)
+		assert.NotContains(t, writer.replaced[2], "<img")
+		// two copies of the same picture are two shown, and one that stayed a link is left out
+		assert.Equal(t, [3]int{2, 1, 0}, writer.finished["ABC-1"])
+	})
+
+	t.Run("leaves what people changed meanwhile, and says so", func(t *testing.T) {
+		writer, _ := run(t, &writerStub{edited: true})
+
+		assert.Empty(t, writer.replaced)
+		assert.Equal(t, [3]int{0, 3, 0}, writer.finished["ABC-1"])
+	})
+
+	t.Run("keeps links when the project can hold no more pictures", func(t *testing.T) {
+		writer, _ := run(t, &writerStub{quota: true})
+
+		for _, replaced := range writer.replaced {
+			assert.NotContains(t, replaced, "<img")
+		}
+		assert.Zero(t, writer.pictures)
+	})
+}
+
+func occurrences(paths []string, path string) int {
+	n := 0
+	for _, p := range paths {
+		if p == path {
+			n++
+		}
+	}
+
+	return n
+}
+
+// fileServerWithPaths is fileServer that says which paths were asked for
+func fileServerWithPaths(t *testing.T, files map[string]string) (*httptest.Server, *[]string) {
+	var fetched []string
+	var mu sync.Mutex
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "Bearer token" {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		body, ok := files[r.URL.Path]
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		mu.Lock()
+		fetched = append(fetched, r.URL.Path)
+		mu.Unlock()
+		_, _ = w.Write([]byte(body))
+	}))
+	t.Cleanup(server.Close)
+
+	return server, &fetched
 }

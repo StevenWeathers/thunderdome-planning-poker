@@ -218,6 +218,7 @@ func (c *client) importItem(issue jiraIssue, custom exportFields) thunderdome.Im
 
 	read("summary", &item.Title)
 	item.DescriptionHTML = portableHTML(issue.RenderedFields.Description, c.conn.BaseURL)
+	item.DescriptionImagesHTML, item.Pictures = imagesOf(issue.RenderedFields.Description, c.conn.BaseURL)
 	read("labels", &item.Labels)
 	if item.Labels == nil {
 		item.Labels = []string{}
@@ -403,6 +404,10 @@ func (c *client) setComments(item *thunderdome.ImportItem, comments []jiraCommen
 		}
 
 		imported := thunderdome.ImportComment{ID: comment.ID, BodyHTML: body}
+		if pictures, n := imagesOf(comment.RenderedBody, c.conn.BaseURL); n > 0 {
+			imported.ImagesHTML = pictures
+			item.Pictures += n
+		}
 		imported.CreatedAt, _ = time.Parse(jiraTime, comment.Created)
 		imported.UpdatedAt, _ = time.Parse(jiraTime, comment.Updated)
 		if comment.Author != nil {

@@ -66,6 +66,8 @@ export type FakeVersion = {
 export type FakeComment = {
   id: string;
   text: string;
+  /** Jira's rendered HTML for it, when it isn't just the text */
+  html?: string;
   author?: { key: string; displayName: string; emailAddress?: string };
   /** set for a comment only some people can see */
   restricted?: boolean;
@@ -323,7 +325,7 @@ export class FakeJira {
               comment: {
                 comments: (issue.comments ?? []).map((c) => ({
                   id: c.id,
-                  body: `<p>${c.text}</p>`,
+                  body: c.html ?? `<p>${c.text}</p>`,
                 })),
               },
             }

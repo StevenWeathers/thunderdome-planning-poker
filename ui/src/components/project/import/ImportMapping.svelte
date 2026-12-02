@@ -52,7 +52,9 @@
 
   const summary = $derived(projectImport.summary!);
   // files can be copied where the server keeps them outside the database, and when the issues have any
-  const canCopyFiles = $derived(Boolean(AppConfig.FeatureProjectAttachments) && (summary.attachments ?? 0) > 0);
+  const canCopyFiles = $derived(
+    Boolean(AppConfig.FeatureProjectAttachments) && ((summary.attachments ?? 0) > 0 || (summary.pictures ?? 0) > 0),
+  );
   // an import read before sprints and releases were, has neither
   const sprints = $derived(summary.sprints ?? []);
   const releases = $derived(summary.releases ?? []);
@@ -258,13 +260,22 @@
             data-testid="import-include-attachments"
           />
           <span>
-            {$LL.projectImportAttachmentsCopy({
-              count: summary.attachments ?? 0,
-              size: formatFileSize(summary.attachmentBytes ?? 0, $locale),
-            })}
+            {#if (summary.attachments ?? 0) > 0}
+              {$LL.projectImportAttachmentsCopy({
+                count: summary.attachments ?? 0,
+                size: formatFileSize(summary.attachmentBytes ?? 0, $locale),
+              })}
+            {:else}
+              {$LL.projectImportPicturesCopy({ count: summary.pictures ?? 0 })}
+            {/if}
           </span>
         </label>
         <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.projectImportAttachmentsHint()}</p>
+        {#if (summary.attachments ?? 0) > 0 && (summary.pictures ?? 0) > 0}
+          <p class="text-sm text-gray-600 dark:text-gray-400" data-testid="import-pictures-note">
+            {$LL.projectImportPicturesNote({ count: summary.pictures ?? 0 })}
+          </p>
+        {/if}
       </section>
     {/if}
 
@@ -324,6 +335,11 @@
               count: preview.attachments ?? 0,
               size: formatFileSize(preview.attachmentBytes ?? 0, $locale),
             })}
+          </p>
+        {/if}
+        {#if (preview.pictures ?? 0) > 0}
+          <p class="text-gray-700 dark:text-gray-300" data-testid="import-preview-pictures">
+            {$LL.projectImportPreviewPictures({ count: preview.pictures ?? 0 })}
           </p>
         {/if}
         {#if (preview.attachmentsLeftOut ?? 0) > 0}
