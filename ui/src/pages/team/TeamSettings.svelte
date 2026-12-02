@@ -6,6 +6,8 @@
   import LL from '../../i18n/i18n-svelte';
   import { appRoutes } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
+  import HollowButton from '../../components/global/HollowButton.svelte';
+  import CreateTeam from '../../components/team/CreateTeam.svelte';
   import ScopeSettings from '../../components/settings/ScopeSettings.svelte';
   import TeamPageLayout from '../../components/team/TeamPageLayout.svelte';
 
@@ -61,6 +63,25 @@
       });
   }
 
+  let showTeamUpdate = $state(false);
+
+  function toggleUpdateTeam() {
+    showTeamUpdate = !showTeamUpdate;
+  }
+
+  function updateTeamHandler(name: string) {
+    xfetch(teamPrefix, { method: 'PUT', body: { name } })
+      .then(res => res.json())
+      .then(function () {
+        toggleUpdateTeam();
+        getTeam();
+        notifications.success($LL.teamUpdateSuccess());
+      })
+      .catch(function () {
+        notifications.danger($LL.teamUpdateError());
+      });
+  }
+
   onMount(() => {
     if (!$user.id || !validateUserIsRegistered($user)) {
       router.route(appRoutes.login);
@@ -76,7 +97,8 @@
 </svelte:head>
 
 <TeamPageLayout activePage="settings" {teamId} {organizationId} {departmentId}>
-  <div class="mb-6 lg:mb-8">
+  <div class="flex mb-6 lg:mb-8">
+    <div class="flex-1">
     <h1 class="text-3xl font-semibold font-rajdhani dark:text-white">
       <span class="uppercase">{$LL.team()}</span>
       <ChevronRight class="w-8 h-8 inline-block" />
@@ -109,7 +131,17 @@
         {/if}
       </div>
     {/if}
+    </div>
+    {#if isAdmin}
+      <div class="flex-1 text-right">
+        <HollowButton onClick={toggleUpdateTeam} testid="team-edit">{$LL.edit()}</HollowButton>
+      </div>
+    {/if}
   </div>
+
+  {#if showTeamUpdate}
+    <CreateTeam teamName={team.name} toggleCreate={toggleUpdateTeam} handleCreate={updateTeamHandler} />
+  {/if}
 
   <ScopeSettings
     {xfetch}

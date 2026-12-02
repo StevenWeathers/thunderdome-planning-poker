@@ -6,6 +6,8 @@
   import { appRoutes } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
   import { ChevronRight } from '@lucide/svelte';
+  import HollowButton from '../../components/global/HollowButton.svelte';
+  import CreateOrganization from '../../components/team/CreateOrganization.svelte';
   import ScopeSettings from '../../components/settings/ScopeSettings.svelte';
   import OrgPageLayout from '../../components/organization/OrgPageLayout.svelte';
 
@@ -39,6 +41,25 @@
       });
   }
 
+  let showOrganizationUpdate = $state(false);
+
+  function toggleUpdateOrganization() {
+    showOrganizationUpdate = !showOrganizationUpdate;
+  }
+
+  function updateOrganizationHandler(name: string) {
+    xfetch(orgPrefix, { method: 'PUT', body: { name } })
+      .then(res => res.json())
+      .then(function () {
+        toggleUpdateOrganization();
+        getOrganization();
+        notifications.success($LL.orgUpdateSuccess());
+      })
+      .catch(function () {
+        notifications.danger($LL.orgUpdateError());
+      });
+  }
+
   onMount(() => {
     if (!$user.id || !validateUserIsRegistered($user)) {
       router.route(appRoutes.login);
@@ -54,13 +75,28 @@
 </svelte:head>
 
 <OrgPageLayout activePage="settings" {organizationId}>
-  <h1 class="mb-6 text-3xl font-semibold font-rajdhani dark:text-white">
-    <span class="uppercase">{$LL.organization()}</span>
-    <ChevronRight class="w-8 h-8 inline-block" />
-    {organization.name}
-    <ChevronRight class="w-8 h-8 inline-block" />
-    {$LL.settings()}
-  </h1>
+  <div class="flex mb-6">
+    <h1 class="flex-1 text-3xl font-semibold font-rajdhani dark:text-white">
+      <span class="uppercase">{$LL.organization()}</span>
+      <ChevronRight class="w-8 h-8 inline-block" />
+      {organization.name}
+      <ChevronRight class="w-8 h-8 inline-block" />
+      {$LL.settings()}
+    </h1>
+    {#if isAdmin}
+      <div class="flex-1 text-right">
+        <HollowButton onClick={toggleUpdateOrganization} testid="organization-edit">{$LL.edit()}</HollowButton>
+      </div>
+    {/if}
+  </div>
+
+  {#if showOrganizationUpdate}
+    <CreateOrganization
+      organizationName={organization.name}
+      toggleCreate={toggleUpdateOrganization}
+      handleCreate={updateOrganizationHandler}
+    />
+  {/if}
 
   <ScopeSettings
     {xfetch}

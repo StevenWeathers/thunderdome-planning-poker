@@ -1,0 +1,62 @@
+import { render } from 'vitest-browser-svelte';
+import { page, userEvent } from 'vitest/browser';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import DepartmentSettings from './DepartmentSettings.svelte';
+import { user } from '../../stores';
+
+const url = '/api/organizations/o1/departments/d1';
+
+function setup(departmentRole: string) {
+  const xfetch = vi.fn((requested: string, config?: any) => {
+    if (config?.method === 'PUT') {
+      return Promise.resolve({ json: () => Promise.resolve({}) });
+    }
+    const data =
+      requested === url
+        ? {
+            organization: { id: 'o1', name: 'Acme', subscribed: true },
+            department: { id: 'd1', name: 'Platform' },
+            organizationRole: '',
+            departmentRole,
+          }
+        : [];
+
+    return Promise.resolve({ json: () => Promise.resolve({ data, meta: { count: 0 } }) } as Response);
+  });
+  const notifications = { success: vi.fn(), danger: vi.fn() } as any;
+  render(DepartmentSettings, {
+    xfetch,
+    router: { route: vi.fn() },
+    notifications,
+    organizationId: 'o1',
+    departmentId: 'd1',
+  });
+
+  return { xfetch, notifications };
+}
+
+describe('DepartmentSettings', () => {
+  beforeEach(() => user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any));
+  afterEach(() => user.delete());
+
+  it('lets an admin rename the department', async () => {
+    const { xfetch, notifications } = setup('ADMIN');
+    await expect.element(page.getByRole('heading', { level: 1 })).toHaveTextContent('Platform');
+
+    await page.getByTestId('department-edit').click();
+    const name = page.getByRole('dialog').getByRole('textbox');
+    await expect.element(name).toHaveValue('Platform');
+    await userEvent.fill(name, 'Core');
+    await userEvent.keyboard('{Enter}');
+
+    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith(url, { method: 'PUT', body: { name: 'Core' } }));
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('Department updated successfully'));
+  });
+
+  it('offers no edit to a member', async () => {
+    setup('MEMBER');
+    await expect.element(page.getByRole('heading', { level: 1 })).toHaveTextContent('Platform');
+
+    expect(page.getByTestId('department-edit').query()).toBeNull();
+  });
+});

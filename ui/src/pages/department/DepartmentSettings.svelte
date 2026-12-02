@@ -6,6 +6,8 @@
   import { appRoutes } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
   import PageLayout from '../../components/PageLayout.svelte';
+  import HollowButton from '../../components/global/HollowButton.svelte';
+  import CreateDepartment from '../../components/team/CreateDepartment.svelte';
   import ScopeSettings from '../../components/settings/ScopeSettings.svelte';
 
   import type { NotificationService } from '../../types/notifications';
@@ -27,12 +29,7 @@
   let department = $state({ id: '', name: '' });
   let isAdmin = $state(false);
 
-  onMount(() => {
-    if (!$user.id || !validateUserIsRegistered($user)) {
-      router.route(appRoutes.login);
-      return;
-    }
-
+  function getDepartment() {
     xfetch(deptPrefix)
       .then(res => res.json())
       .then(function (result) {
@@ -43,6 +40,34 @@
       .catch(function () {
         notifications.danger($LL.departmentGetError());
       });
+  }
+
+  let showDepartmentUpdate = $state(false);
+
+  function toggleUpdateDepartment() {
+    showDepartmentUpdate = !showDepartmentUpdate;
+  }
+
+  function updateDepartmentHandler(name: string) {
+    xfetch(deptPrefix, { method: 'PUT', body: { name } })
+      .then(res => res.json())
+      .then(function () {
+        toggleUpdateDepartment();
+        getDepartment();
+        notifications.success($LL.deptUpdateSuccess());
+      })
+      .catch(function () {
+        notifications.danger($LL.deptUpdateError());
+      });
+  }
+
+  onMount(() => {
+    if (!$user.id || !validateUserIsRegistered($user)) {
+      router.route(appRoutes.login);
+      return;
+    }
+
+    getDepartment();
   });
 </script>
 
@@ -51,7 +76,8 @@
 </svelte:head>
 
 <PageLayout>
-  <div class="mb-6 lg:mb-8 dark:text-white">
+  <div class="flex mb-6 lg:mb-8 dark:text-white">
+    <div class="flex-1">
     <h1 class="text-3xl font-semibold font-rajdhani">
       <span class="uppercase">{$LL.department()}</span>
       <ChevronRight class="w-8 h-8 inline-block" />
@@ -74,7 +100,21 @@
         {organization.name}
       </a>
     </div>
+    </div>
+    {#if isAdmin}
+      <div class="flex-1 text-right">
+        <HollowButton onClick={toggleUpdateDepartment} testid="department-edit">{$LL.edit()}</HollowButton>
+      </div>
+    {/if}
   </div>
+
+  {#if showDepartmentUpdate}
+    <CreateDepartment
+      departmentName={department.name}
+      toggleCreate={toggleUpdateDepartment}
+      handleCreate={updateDepartmentHandler}
+    />
+  {/if}
 
   <ScopeSettings
     {xfetch}
