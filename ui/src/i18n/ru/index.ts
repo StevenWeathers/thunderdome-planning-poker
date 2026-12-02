@@ -1776,6 +1776,22 @@ const ru: Translation = {
     'Спринтов, идущих в Jira рядом с другим: {count}. Проект ведёт один спринт за раз, поэтому они создаются как запланированные.',
   projectImportPreviewGroups:
     'Будет создано спринтов: {sprints}, релизов: {releases}. Те, чьё имя уже есть в проекте, присоединяются.',
+  workItemWebLinks: 'Веб-ссылки',
+  workItemWebLinkAdd: 'Добавить веб-ссылку',
+  workItemWebLinkUrl: 'Адрес',
+  workItemWebLinkUrlPlaceholder: 'https://',
+  workItemWebLinkTitle: 'Название (необязательно)',
+  workItemWebLinkRemove: 'Удалить {title:string}',
+  workItemWebLinkAdded: 'Веб-ссылка добавлена.',
+  workItemWebLinkRemoved: 'Веб-ссылка удалена.',
+  workItemWebLinkLoadError: 'Не удалось загрузить веб-ссылки.',
+  workItemWebLinkAddError: 'Не удалось добавить веб-ссылку.',
+  workItemWebLinkRemoveError: 'Не удалось удалить веб-ссылку.',
+  workItemWebLinkInvalid: 'Введите веб-адрес, начинающийся с http:// или https://.',
+  workItemWebLinkExists: 'У этого элемента уже есть такая веб-ссылка.',
+  workItemWebLinkLimit: 'У элемента может быть не более {max:number} веб-ссылок.',
+  workItemHistoryWebLinkAdded: 'Добавил(а) веб-ссылку',
+  workItemHistoryWebLinkRemoved: 'Удалил(а) веб-ссылку',
 };
 
 export default ru;

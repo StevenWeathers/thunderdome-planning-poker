@@ -29,6 +29,8 @@ const (
 	ItemHistoryLinks = "links"
 	// ItemHistoryAttachments records a file attached or removed, with its name
 	ItemHistoryAttachments = "attachments"
+	// ItemHistoryWebLinks records a web link added or removed, with its title
+	ItemHistoryWebLinks = "webLinks"
 )
 
 // ItemHistoryValue is one value a field had. Text fields and labels only have a name. Types, statuses, priorities and

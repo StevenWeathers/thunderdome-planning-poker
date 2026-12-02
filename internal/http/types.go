@@ -814,6 +814,10 @@ type WorkItemDataSvc interface {
 	GetItemAttachment(ctx context.Context, projectID string, itemID string, attachmentID string) (*thunderdome.ItemAttachment, []byte, error)
 	DeleteItemAttachment(ctx context.Context, projectID string, itemID string, attachmentID string, userID string, isAdmin bool) error
 
+	ListItemWebLinks(ctx context.Context, projectID string, itemID string) ([]*thunderdome.ItemWebLink, error)
+	CreateItemWebLink(ctx context.Context, projectID string, itemID string, userID string, input thunderdome.ItemWebLinkInput) (*thunderdome.ItemWebLink, error)
+	DeleteItemWebLink(ctx context.Context, projectID string, itemID string, webLinkID string, userID string) error
+
 	ListItemComments(ctx context.Context, projectID string, itemID string) ([]*thunderdome.ItemComment, error)
 	CreateItemComment(ctx context.Context, projectID string, itemID string, userID string, parentID string, content string) (*thunderdome.ItemComment, error)
 	UpdateItemComment(ctx context.Context, projectID string, itemID string, commentID string, userID string, content string) (*thunderdome.ItemComment, error)

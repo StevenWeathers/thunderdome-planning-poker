@@ -1793,6 +1793,22 @@ const fr: Translation = {
     '{count} sprints sont en cours dans Jira à côté d’un autre. Un projet mène un sprint à la fois, ils sont donc créés comme planifiés.',
   projectImportPreviewGroups:
     '{sprints} sprints et {releases} versions seront créés. Ceux dont le nom existe déjà dans le projet sont rejoints.',
+  workItemWebLinks: 'Liens web',
+  workItemWebLinkAdd: 'Ajouter un lien web',
+  workItemWebLinkUrl: 'Adresse',
+  workItemWebLinkUrlPlaceholder: 'https://',
+  workItemWebLinkTitle: 'Titre (facultatif)',
+  workItemWebLinkRemove: 'Retirer {title:string}',
+  workItemWebLinkAdded: 'Lien web ajouté.',
+  workItemWebLinkRemoved: 'Lien web retiré.',
+  workItemWebLinkLoadError: 'Échec du chargement des liens web.',
+  workItemWebLinkAddError: "Impossible d'ajouter le lien web.",
+  workItemWebLinkRemoveError: 'Impossible de retirer le lien web.',
+  workItemWebLinkInvalid: 'Saisissez une adresse web commençant par http:// ou https://.',
+  workItemWebLinkExists: 'Cet élément a déjà ce lien web.',
+  workItemWebLinkLimit: "Un élément peut avoir jusqu'à {max:number} liens web.",
+  workItemHistoryWebLinkAdded: 'Lien web ajouté',
+  workItemHistoryWebLinkRemoved: 'Lien web retiré',
 };
 
 export default fr;

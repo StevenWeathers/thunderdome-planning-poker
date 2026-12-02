@@ -7121,6 +7121,72 @@ type RootTranslation = {
 	 * @param {unknown} sprints
 	 */
 	projectImportPreviewGroups: RequiredParams<'releases' | 'sprints'>
+	/**
+	 * W​e​b​ ​l​i​n​k​s
+	 */
+	workItemWebLinks: string
+	/**
+	 * A​d​d​ ​w​e​b​ ​l​i​n​k
+	 */
+	workItemWebLinkAdd: string
+	/**
+	 * A​d​d​r​e​s​s
+	 */
+	workItemWebLinkUrl: string
+	/**
+	 * h​t​t​p​s​:​/​/
+	 */
+	workItemWebLinkUrlPlaceholder: string
+	/**
+	 * T​i​t​l​e​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	workItemWebLinkTitle: string
+	/**
+	 * R​e​m​o​v​e​ ​{​t​i​t​l​e​}
+	 * @param {string} title
+	 */
+	workItemWebLinkRemove: RequiredParams<'title'>
+	/**
+	 * W​e​b​ ​l​i​n​k​ ​a​d​d​e​d​.
+	 */
+	workItemWebLinkAdded: string
+	/**
+	 * W​e​b​ ​l​i​n​k​ ​r​e​m​o​v​e​d​.
+	 */
+	workItemWebLinkRemoved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​w​e​b​ ​l​i​n​k​s​.
+	 */
+	workItemWebLinkLoadError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​a​d​d​ ​t​h​e​ ​w​e​b​ ​l​i​n​k​.
+	 */
+	workItemWebLinkAddError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​r​e​m​o​v​e​ ​t​h​e​ ​w​e​b​ ​l​i​n​k​.
+	 */
+	workItemWebLinkRemoveError: string
+	/**
+	 * E​n​t​e​r​ ​a​ ​w​e​b​ ​a​d​d​r​e​s​s​ ​t​h​a​t​ ​s​t​a​r​t​s​ ​w​i​t​h​ ​h​t​t​p​:​/​/​ ​o​r​ ​h​t​t​p​s​:​/​/​.
+	 */
+	workItemWebLinkInvalid: string
+	/**
+	 * T​h​i​s​ ​i​t​e​m​ ​a​l​r​e​a​d​y​ ​h​a​s​ ​t​h​a​t​ ​w​e​b​ ​l​i​n​k​.
+	 */
+	workItemWebLinkExists: string
+	/**
+	 * A​n​ ​i​t​e​m​ ​c​a​n​ ​h​a​v​e​ ​u​p​ ​t​o​ ​{​m​a​x​}​ ​w​e​b​ ​l​i​n​k​s​.
+	 * @param {number} max
+	 */
+	workItemWebLinkLimit: RequiredParams<'max'>
+	/**
+	 * A​d​d​e​d​ ​w​e​b​ ​l​i​n​k
+	 */
+	workItemHistoryWebLinkAdded: string
+	/**
+	 * R​e​m​o​v​e​d​ ​w​e​b​ ​l​i​n​k
+	 */
+	workItemHistoryWebLinkRemoved: string
 }
 
 export type TranslationFunctions = {
@@ -14018,6 +14084,70 @@ export type TranslationFunctions = {
 	 * {sprints} sprints and {releases} releases will be made. Those with a name the project has are joined.
 	 */
 	projectImportPreviewGroups: (arg: { releases: unknown, sprints: unknown }) => LocalizedString
+	/**
+	 * Web links
+	 */
+	workItemWebLinks: () => LocalizedString
+	/**
+	 * Add web link
+	 */
+	workItemWebLinkAdd: () => LocalizedString
+	/**
+	 * Address
+	 */
+	workItemWebLinkUrl: () => LocalizedString
+	/**
+	 * https://
+	 */
+	workItemWebLinkUrlPlaceholder: () => LocalizedString
+	/**
+	 * Title (optional)
+	 */
+	workItemWebLinkTitle: () => LocalizedString
+	/**
+	 * Remove {title}
+	 */
+	workItemWebLinkRemove: (arg: { title: string }) => LocalizedString
+	/**
+	 * Web link added.
+	 */
+	workItemWebLinkAdded: () => LocalizedString
+	/**
+	 * Web link removed.
+	 */
+	workItemWebLinkRemoved: () => LocalizedString
+	/**
+	 * Failed to load web links.
+	 */
+	workItemWebLinkLoadError: () => LocalizedString
+	/**
+	 * Couldn't add the web link.
+	 */
+	workItemWebLinkAddError: () => LocalizedString
+	/**
+	 * Couldn't remove the web link.
+	 */
+	workItemWebLinkRemoveError: () => LocalizedString
+	/**
+	 * Enter a web address that starts with http:// or https://.
+	 */
+	workItemWebLinkInvalid: () => LocalizedString
+	/**
+	 * This item already has that web link.
+	 */
+	workItemWebLinkExists: () => LocalizedString
+	/**
+	 * An item can have up to {max} web links.
+	 */
+	workItemWebLinkLimit: (arg: { max: number }) => LocalizedString
+	/**
+	 * Added web link
+	 */
+	workItemHistoryWebLinkAdded: () => LocalizedString
+	/**
+	 * Removed web link
+	 */
+	workItemHistoryWebLinkRemoved: () => LocalizedString
 }
 
 export type Formatters = {}

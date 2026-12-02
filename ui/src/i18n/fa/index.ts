@@ -1766,6 +1766,22 @@ const fa: Translation = {
     '{count} اسپرینت در Jira در کنار دیگری در حال اجراست. یک پروژه هم‌زمان یک اسپرینت اجرا می‌کند، پس به‌صورت برنامه‌ریزی‌شده ساخته می‌شوند.',
   projectImportPreviewGroups:
     '{sprints} اسپرینت و {releases} انتشار ساخته می‌شود. مواردی که نامشان در پروژه هست متصل می‌شوند.',
+  workItemWebLinks: 'پیوندهای وب',
+  workItemWebLinkAdd: 'افزودن پیوند وب',
+  workItemWebLinkUrl: 'نشانی',
+  workItemWebLinkUrlPlaceholder: 'https://',
+  workItemWebLinkTitle: 'عنوان (اختیاری)',
+  workItemWebLinkRemove: 'حذف {title:string}',
+  workItemWebLinkAdded: 'پیوند وب افزوده شد.',
+  workItemWebLinkRemoved: 'پیوند وب حذف شد.',
+  workItemWebLinkLoadError: 'بارگیری پیوندهای وب ناموفق بود.',
+  workItemWebLinkAddError: 'افزودن پیوند وب ممکن نشد.',
+  workItemWebLinkRemoveError: 'حذف پیوند وب ممکن نشد.',
+  workItemWebLinkInvalid: 'نشانی وبی وارد کنید که با http:// یا https:// شروع شود.',
+  workItemWebLinkExists: 'این مورد از پیش آن پیوند وب را دارد.',
+  workItemWebLinkLimit: 'هر مورد حداکثر می‌تواند {max:number} پیوند وب داشته باشد.',
+  workItemHistoryWebLinkAdded: 'پیوند وب افزود',
+  workItemHistoryWebLinkRemoved: 'پیوند وب حذف کرد',
 };
 
 export default fa;

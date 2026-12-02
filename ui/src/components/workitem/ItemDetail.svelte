@@ -9,6 +9,7 @@
   import ItemFields from './ItemFields.svelte';
   import ItemForm from './ItemForm.svelte';
   import ItemAttachments from './ItemAttachments.svelte';
+  import ItemWebLinks from './ItemWebLinks.svelte';
   import ItemHistory from './ItemHistory.svelte';
   import ItemLinks from './ItemLinks.svelte';
   import ItemPrint from './ItemPrint.svelte';
@@ -388,6 +389,16 @@
           {notifications}
           {projectPrefix}
           {projectId}
+          itemId={item.id}
+          version={item.updatedAt}
+          readOnly={locked}
+          onChange={changed}
+        />
+
+        <ItemWebLinks
+          {xfetch}
+          {notifications}
+          {projectPrefix}
           itemId={item.id}
           version={item.updatedAt}
           readOnly={locked}

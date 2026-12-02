@@ -810,6 +810,13 @@ definitions:
       watching:
         type: boolean
     type: object
+  http.itemWebLinkRequestBody:
+    properties:
+      title:
+        type: string
+      url:
+        type: string
+    type: object
   http.jiraInstanceRequestBody:
     properties:
       access_token:
@@ -2898,6 +2905,23 @@ definitions:
       type:
         $ref: '#/definitions/thunderdome.LookupSummary'
       updatedAt:
+        type: string
+    type: object
+  thunderdome.ItemWebLink:
+    properties:
+      createdAt:
+        type: string
+      createdBy:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ItemAssignee'
+        description: CreatedBy is nil when their account is gone
+      id:
+        type: string
+      itemId:
+        type: string
+      title:
+        type: string
+      url:
         type: string
     type: object
   thunderdome.JiraInstance:
@@ -15095,6 +15119,146 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Watch Project Item
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/web-links:
+    get:
+      description: get the web links of a work item, oldest first
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ItemWebLink'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Item Web Links
+      tags:
+      - workItem
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a link to a page on the web to a work item. Only http and https addresses are kept. Without a
+        title the address's host is used. An item has at most 50 web links, and never the same address twice.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the address and title
+        in: body
+        name: webLink
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemWebLinkRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemWebLink'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Item Web Link
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/web-links/{webLinkId}:
+    delete:
+      description: removes a web link from a work item
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the web link ID
+        in: path
+        name: webLinkId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Item Web Link
       tags:
       - workItem
   /projects/{projectId}/linkable-poker:

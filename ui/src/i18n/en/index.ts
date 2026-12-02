@@ -1769,6 +1769,22 @@ const en: BaseTranslation = {
     '{count} sprints are running in Jira beside another. A project runs one sprint at a time, so they are made planned.',
   projectImportPreviewGroups:
     '{sprints} sprints and {releases} releases will be made. Those with a name the project has are joined.',
+  workItemWebLinks: 'Web links',
+  workItemWebLinkAdd: 'Add web link',
+  workItemWebLinkUrl: 'Address',
+  workItemWebLinkUrlPlaceholder: 'https://',
+  workItemWebLinkTitle: 'Title (optional)',
+  workItemWebLinkRemove: 'Remove {title:string}',
+  workItemWebLinkAdded: 'Web link added.',
+  workItemWebLinkRemoved: 'Web link removed.',
+  workItemWebLinkLoadError: 'Failed to load web links.',
+  workItemWebLinkAddError: "Couldn't add the web link.",
+  workItemWebLinkRemoveError: "Couldn't remove the web link.",
+  workItemWebLinkInvalid: 'Enter a web address that starts with http:// or https://.',
+  workItemWebLinkExists: 'This item already has that web link.',
+  workItemWebLinkLimit: 'An item can have up to {max:number} web links.',
+  workItemHistoryWebLinkAdded: 'Added web link',
+  workItemHistoryWebLinkRemoved: 'Removed web link',
 };
 
 export default en;

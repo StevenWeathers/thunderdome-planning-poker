@@ -72,6 +72,7 @@ export type ItemRelation = {
 export type ItemHistoryField =
   | 'links'
   | 'attachments'
+  | 'webLinks'
   | 'created'
   | 'imported'
   | 'archived'
@@ -196,6 +197,17 @@ export type ItemAttachment = {
   name: string;
   contentType: string;
   size: number;
+  createdAt: string;
+  /** null when their account is gone */
+  createdBy: ItemAssignee | null;
+};
+
+/** a link to a page on the web that is useful for a work item */
+export type ItemWebLink = {
+  id: string;
+  itemId: string;
+  url: string;
+  title: string;
   createdAt: string;
   /** null when their account is gone */
   createdBy: ItemAssignee | null;

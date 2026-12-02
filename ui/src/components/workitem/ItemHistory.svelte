@@ -80,6 +80,7 @@
     imported: '',
     links: '',
     attachments: '',
+    webLinks: '',
     archived: '',
     restored: '',
     title: $LL.workItemTitle(),
@@ -187,6 +188,9 @@
                   <bdi class="font-mono text-sm" dir="ltr">{link.name}</bdi>
                 {:else if entry.field === 'attachments'}
                   {entry.to.length ? $LL.workItemHistoryAttached() : $LL.workItemHistoryDetached()}:
+                  <bdi dir="auto">{(entry.to[0] ?? entry.from[0])?.name ?? ''}</bdi>
+                {:else if entry.field === 'webLinks'}
+                  {entry.to.length ? $LL.workItemHistoryWebLinkAdded() : $LL.workItemHistoryWebLinkRemoved()}:
                   <bdi dir="auto">{(entry.to[0] ?? entry.from[0])?.name ?? ''}</bdi>
                 {:else if entry.field === 'description'}
                   {$LL.workItemHistoryDescription()}

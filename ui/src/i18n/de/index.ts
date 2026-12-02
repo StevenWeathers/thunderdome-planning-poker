@@ -1791,6 +1791,22 @@ const de: Translation = {
     '{count} Sprints laufen in Jira neben einem anderen. Ein Projekt führt einen Sprint zur Zeit aus, daher werden sie als geplant angelegt.',
   projectImportPreviewGroups:
     '{sprints} Sprints und {releases} Releases werden angelegt. Solche mit einem Namen, den das Projekt hat, werden verknüpft.',
+  workItemWebLinks: 'Weblinks',
+  workItemWebLinkAdd: 'Weblink hinzufügen',
+  workItemWebLinkUrl: 'Adresse',
+  workItemWebLinkUrlPlaceholder: 'https://',
+  workItemWebLinkTitle: 'Titel (optional)',
+  workItemWebLinkRemove: '{title:string} entfernen',
+  workItemWebLinkAdded: 'Weblink hinzugefügt.',
+  workItemWebLinkRemoved: 'Weblink entfernt.',
+  workItemWebLinkLoadError: 'Weblinks konnten nicht geladen werden.',
+  workItemWebLinkAddError: 'Der Weblink konnte nicht hinzugefügt werden.',
+  workItemWebLinkRemoveError: 'Der Weblink konnte nicht entfernt werden.',
+  workItemWebLinkInvalid: 'Gib eine Webadresse ein, die mit http:// oder https:// beginnt.',
+  workItemWebLinkExists: 'Dieser Eintrag hat diesen Weblink bereits.',
+  workItemWebLinkLimit: 'Ein Eintrag kann bis zu {max:number} Weblinks haben.',
+  workItemHistoryWebLinkAdded: 'Weblink hinzugefügt',
+  workItemHistoryWebLinkRemoved: 'Weblink entfernt',
 };
 
 export default de;

@@ -54,6 +54,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Work Items](#work-items)
   - [Comments](#comments)
   - [Attachments](#attachments)
+  - [Web links](#web-links)
   - [Board](#board)
   - [Item Types, Statuses and Priorities](#item-types-statuses-and-priorities)
 - [Languages](#languages)
@@ -867,6 +868,16 @@ screenshots, documents and logs. Choose **Attach file** or drop files onto the s
 - Files are downloaded, not shown in the page. Everyone who can open the project can download them.
 - The person who attached a file and project admins can remove it. Adding and removing show in the item's history.
 - An archived item's files can be downloaded, not changed.
+
+### Web links
+
+A work item has a **Web links** section for pages that are useful for it, such as a design, a document or a pull request.
+Choose **Add web link**, enter the address and, if you like, a title. Without a title the address's site name is shown.
+
+- Only addresses starting with `http://` or `https://` are accepted, without a user name or password in them.
+- A link opens in a new tab. An item has up to 50 web links, and never the same address twice.
+- Everyone who can edit the item can add and remove web links. Adding and removing show in the item's history.
+- An archived item's web links can be followed, not changed.
 
 ### Board
 
