@@ -60,7 +60,8 @@
   const count = $derived(
     comments.reduce((total, comment) => total + (comment.isDeleted ? 0 : 1) + comment.replies.length, 0),
   );
-  const nameOf = (comment: ItemComment) => comment.author?.name ?? $LL.commentDeletedUser();
+  const nameOf = (comment: ItemComment) =>
+    comment.author?.name ?? (comment.importedAuthor || $LL.commentDeletedUser());
 
   // the editors with typing in them
   const unsaved = new Set<string>();
@@ -203,9 +204,15 @@
         {@render entry(comment, false)}
 
         {#if comment.replies.length || (replying[comment.id] && !readOnly)}
-          <ul class="mt-3 space-y-3 border-s-2 border-gray-200 ps-4 dark:border-gray-600">
+          <!-- replies sit in from their comment, behind a line and on a panel, so that a thread reads as one -->
+          <ul
+            class="mt-3 ms-4 space-y-3 border-s-4 border-blue-300 ps-4 sm:ms-8 dark:border-sky-600"
+            data-testid="comment-replies"
+          >
             {#each comment.replies as reply (reply.id)}
-              <li>{@render entry(reply, true)}</li>
+              <li class="rounded-md bg-gray-50 p-3 dark:bg-gray-900/60" data-testid="comment-reply">
+                {@render entry(reply, true)}
+              </li>
             {/each}
             {#if replying[comment.id] && !readOnly}
               <li>

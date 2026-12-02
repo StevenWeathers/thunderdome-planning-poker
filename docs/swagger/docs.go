@@ -34249,6 +34249,10 @@ const docTemplate = `{
         "thunderdome.ImportPreview": {
             "type": "object",
             "properties": {
+                "comments": {
+                    "description": "Comments is how many comments are made on them",
+                    "type": "integer"
+                },
                 "create": {
                     "description": "Create is how many work items are made",
                     "type": "integer"
@@ -34297,6 +34301,10 @@ const docTemplate = `{
         "thunderdome.ImportSummary": {
             "type": "object",
             "properties": {
+                "comments": {
+                    "description": "Comments is how many comments will be imported",
+                    "type": "integer"
+                },
                 "findings": {
                     "type": "array",
                     "items": {
@@ -34538,6 +34546,10 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "id": {
+                    "type": "string"
+                },
+                "importedAuthor": {
+                    "description": "ImportedAuthor is the name written on a comment imported from another tool, whose author has no account here",
                     "type": "string"
                 },
                 "isDeleted": {

@@ -234,7 +234,7 @@ func (s *Service) AddScanned(ctx context.Context, importID string, items []thund
 // ScannedForSummary returns the staged issues without their descriptions, which a summary has no use for
 func (s *Service) ScannedForSummary(ctx context.Context, importID string) ([]thunderdome.ImportItem, error) {
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT data - 'descriptionHtml' FROM thunderdome.project_import_item WHERE import_id = $1 ORDER BY position`,
+		`SELECT data - 'descriptionHtml' - 'comments' FROM thunderdome.project_import_item WHERE import_id = $1 ORDER BY position`,
 		importID)
 	if err != nil {
 		return nil, fmt.Errorf("get scanned: %w", err)

@@ -2416,6 +2416,9 @@ definitions:
     type: object
   thunderdome.ImportPreview:
     properties:
+      comments:
+        description: Comments is how many comments are made on them
+        type: integer
       create:
         description: Create is how many work items are made
         type: integer
@@ -2453,6 +2456,9 @@ definitions:
     type: object
   thunderdome.ImportSummary:
     properties:
+      comments:
+        description: Comments is how many comments will be imported
+        type: integer
       findings:
         items:
           $ref: '#/definitions/thunderdome.ImportFinding'
@@ -2615,6 +2621,10 @@ definitions:
       createdAt:
         type: string
       id:
+        type: string
+      importedAuthor:
+        description: ImportedAuthor is the name written on a comment imported from
+          another tool, whose author has no account here
         type: string
       isDeleted:
         description: IsDeleted comments are only kept while they have replies

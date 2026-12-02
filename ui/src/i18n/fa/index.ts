@@ -1713,6 +1713,11 @@ const fa: Translation = {
   projectImportKeyHint:
     'کلید را بعداً نمی‌توان تغییر داد. با انتخاب یک پروژه Jira کلید آن در صورت مناسب بودن وارد می‌شود، تا ABC-12 اینجا هم ABC-12 بماند.',
   projectImportCreateAndImport: 'ساخت و خواندن مسائل',
+  projectImportFindingCommentsRestricted:
+    '{count} نظر در Jira فقط برای برخی افراد قابل مشاهده بود، بنابراین کنار گذاشته می‌شود.',
+  projectImportFindingCommentsOver:
+    '{count} نظر به دلیل خارج بودن از ۵۰۰ نظر اول یک مسئله یا بیش از حد طولانی بودن کنار گذاشته می‌شود.',
+  projectImportPreviewComments: '{count} نظر اضافه خواهد شد.',
 };
 
 export default fa;

@@ -1732,6 +1732,11 @@ const it: Translation = {
   projectImportKeyHint:
     'La chiave non può essere cambiata in seguito. Scegliendo un progetto Jira viene inserita la sua chiave, se adatta, così ABC-12 resta ABC-12 anche qui.',
   projectImportCreateAndImport: 'Crea e leggi i ticket',
+  projectImportFindingCommentsRestricted:
+    '{count} commenti erano visibili solo ad alcune persone in Jira, quindi vengono omessi.',
+  projectImportFindingCommentsOver:
+    '{count} commenti vengono omessi perché oltre i primi 500 di un ticket, o troppo lunghi.',
+  projectImportPreviewComments: 'Verranno aggiunti {count} commenti.',
 };
 
 export default it;

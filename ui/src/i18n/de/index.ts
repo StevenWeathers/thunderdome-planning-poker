@@ -1735,6 +1735,11 @@ const de: Translation = {
   projectImportKeyHint:
     'Der Schlüssel lässt sich später nicht mehr ändern. Wenn du ein Jira-Projekt wählst, wird sein Schlüssel eingetragen, sofern er passt, damit ABC-12 hier ABC-12 bleibt.',
   projectImportCreateAndImport: 'Erstellen und Vorgänge lesen',
+  projectImportFindingCommentsRestricted:
+    '{count} Kommentare waren in Jira nur für einige Personen sichtbar und werden daher ausgelassen.',
+  projectImportFindingCommentsOver:
+    '{count} Kommentare werden ausgelassen, weil sie über die ersten 500 eines Vorgangs hinausgehen oder zu lang sind.',
+  projectImportPreviewComments: '{count} Kommentare werden hinzugefügt.',
 };
 
 export default de;

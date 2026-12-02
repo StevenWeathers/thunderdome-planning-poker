@@ -1722,6 +1722,11 @@ const ru: Translation = {
   projectImportKeyHint:
     'Ключ позже изменить нельзя. При выборе проекта Jira его ключ подставляется, если подходит, чтобы ABC-12 остался ABC-12 и здесь.',
   projectImportCreateAndImport: 'Создать и прочитать задачи',
+  projectImportFindingCommentsRestricted:
+    '{count} комментариев были видны в Jira только некоторым людям, поэтому они пропускаются.',
+  projectImportFindingCommentsOver:
+    '{count} комментариев пропускаются, так как они идут после первых 500 в задаче или слишком длинные.',
+  projectImportPreviewComments: 'Будет добавлено комментариев: {count}.',
 };
 
 export default ru;

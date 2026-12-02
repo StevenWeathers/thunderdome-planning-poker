@@ -6916,6 +6916,21 @@ type RootTranslation = {
 	 * C​r​e​a​t​e​ ​a​n​d​ ​r​e​a​d​ ​t​h​e​ ​i​s​s​u​e​s
 	 */
 	projectImportCreateAndImport: string
+	/**
+	 * {​c​o​u​n​t​}​ ​c​o​m​m​e​n​t​s​ ​w​e​r​e​ ​v​i​s​i​b​l​e​ ​t​o​ ​o​n​l​y​ ​s​o​m​e​ ​p​e​o​p​l​e​ ​i​n​ ​J​i​r​a​,​ ​s​o​ ​t​h​e​y​ ​a​r​e​ ​l​e​f​t​ ​o​u​t​.
+	 * @param {unknown} count
+	 */
+	projectImportFindingCommentsRestricted: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​c​o​m​m​e​n​t​s​ ​a​r​e​ ​l​e​f​t​ ​o​u​t​ ​f​o​r​ ​b​e​i​n​g​ ​p​a​s​t​ ​t​h​e​ ​f​i​r​s​t​ ​5​0​0​ ​o​f​ ​a​n​ ​i​s​s​u​e​,​ ​o​r​ ​t​o​o​ ​l​o​n​g​.
+	 * @param {unknown} count
+	 */
+	projectImportFindingCommentsOver: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​c​o​m​m​e​n​t​s​ ​w​i​l​l​ ​b​e​ ​a​d​d​e​d​.
+	 * @param {unknown} count
+	 */
+	projectImportPreviewComments: RequiredParams<'count'>
 }
 
 export type TranslationFunctions = {
@@ -13637,6 +13652,18 @@ export type TranslationFunctions = {
 	 * Create and read the issues
 	 */
 	projectImportCreateAndImport: () => LocalizedString
+	/**
+	 * {count} comments were visible to only some people in Jira, so they are left out.
+	 */
+	projectImportFindingCommentsRestricted: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {count} comments are left out for being past the first 500 of an issue, or too long.
+	 */
+	projectImportFindingCommentsOver: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {count} comments will be added.
+	 */
+	projectImportPreviewComments: (arg: { count: unknown }) => LocalizedString
 }
 
 export type Formatters = {}

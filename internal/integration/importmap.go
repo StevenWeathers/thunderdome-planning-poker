@@ -242,6 +242,9 @@ func PreviewMapping(items []thunderdome.ImportItem, summary thunderdome.ImportSu
 
 	preview := thunderdome.ImportPreview{Create: len(items)}
 	for _, item := range items {
+		preview.Comments += item.CommentCount
+	}
+	for _, item := range items {
 		if parent, ok := level[item.ParentKey]; ok && item.ParentKey != "" && level[item.Key] != parent+1 {
 			preview.ParentDropped++
 		}

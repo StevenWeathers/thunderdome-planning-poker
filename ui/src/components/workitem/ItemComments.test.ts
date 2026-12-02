@@ -64,6 +64,24 @@ describe('ItemComments', () => {
     expect(document.querySelector('[data-testid="comment-content"] strong')?.textContent).toBe('Looks broken');
   });
 
+  it('names the author of an imported comment who has no account, rather than calling them deleted', async () => {
+    setup({
+      comments: [
+        {
+          ...comment('c1', 'other', '<p>From Jira</p>'),
+          author: null,
+          isDeleted: false,
+          importedAuthor: 'Rae Reporter',
+        },
+        { ...comment('c2', 'other', '<p>Written by nobody</p>'), author: null, isDeleted: false },
+      ],
+    });
+
+    await expect.element(page.getByText('From Jira')).toBeVisible();
+    await expect.element(page.getByRole('article', { name: 'Comment by Rae Reporter' })).toBeVisible();
+    await expect.element(page.getByRole('article', { name: 'Comment by Deleted user' })).toBeVisible();
+  });
+
   it('offers replying to comments but not to replies, and changes only to those allowed', async () => {
     setup();
     await expect.element(page.getByText('On it')).toBeVisible();

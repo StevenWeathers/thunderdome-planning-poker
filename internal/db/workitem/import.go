@@ -300,6 +300,9 @@ func (s *Service) importIssue(ctx context.Context, tx *sql.Tx, imp thunderdome.P
 		[]thunderdome.ItemHistoryValue{{Name: issue.Key}}); err != nil {
 		return "", "", false, err
 	}
+	if err := s.importComments(ctx, tx, itemID, mapping, issue.Comments); err != nil {
+		return "", "", false, err
+	}
 
 	return itemID, rank, false, nil
 }

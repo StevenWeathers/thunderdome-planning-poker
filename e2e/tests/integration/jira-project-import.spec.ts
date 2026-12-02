@@ -234,6 +234,91 @@ test.describe(
       await expect(items.row("Add dark mode")).toContainText("ABC-3");
     });
 
+    test("brings the comments along, leaving out those only some people could see", async ({
+      page,
+      member,
+      connection,
+      fakeJira,
+      testDatabase,
+    }) => {
+      const { seeder, pool } = testDatabase;
+      const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+      await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [member.id]);
+      const org = await seeder.createOrganization(`Talk Org ${run}`, member.id);
+      const team = await seeder.createOrgTeam(`Talk Team ${run}`, org.id);
+      await seeder.addUserToTeam(member.id, team.id);
+      const created = await pool.query(
+        `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('TLK', $1, $2) RETURNING id`,
+        [`Talk ${run}`, team.id],
+      );
+      const projectId = created.rows[0].id;
+
+      fakeJira.issues[0].comments = [
+        {
+          id: "1",
+          text: "Checked it",
+          author: { key: "ada", displayName: "Ada Jira", emailAddress: member.email },
+        },
+        { id: "2", text: "Seen too", author: { key: "rae", displayName: "Rae Commenter" } },
+        {
+          id: "3",
+          text: "Admins only",
+          restricted: true,
+          author: { key: "rae", displayName: "Rae Commenter" },
+        },
+        {
+          id: "4",
+          text: "Internal note",
+          internal: true,
+          author: { key: "rae", displayName: "Rae Commenter" },
+        },
+      ];
+
+      const importing = new ProjectImportPage(page);
+      await importing.goto(projectId);
+      await importing.read(connection.id);
+
+      // the comments are counted, and what is left out is said
+      await expect(importing.findings).toContainText(
+        "2 comments were visible to only some people in Jira",
+      );
+      // those who commented are people to match too, and the one with a verified email is
+      await expect(importing.personSelect("ada")).not.toHaveValue("");
+      await expect(importing.personSelect("rae")).toHaveValue("");
+      await importing.previewButton.click();
+      await expect(importing.page.getByTestId("import-preview-comments")).toContainText(
+        "2 comments will be added.",
+      );
+      await importing.runButton.click();
+      await expect(importing.report).toContainText("3 made", { timeout: 30_000 });
+
+      const items = new ProjectItemsPage(page);
+      await items.goto(projectId);
+      await items.openPage("Fix the login page");
+      const comments = page.getByTestId("comment");
+      await expect(comments).toHaveCount(2);
+      await expect(comments.nth(0)).toContainText(member.name);
+      await expect(comments.nth(0)).toContainText("Checked it");
+      // someone without an account is named as written, not as a deleted user
+      await expect(comments.nth(1)).toContainText("Rae Commenter");
+      await expect(comments.nth(1)).toContainText("Seen too");
+      await expect(page.getByText("Admins only")).toHaveCount(0);
+      await expect(page.getByText("Internal note")).toHaveCount(0);
+
+      // written when they were, and nobody was told
+      const stored = await pool.query(
+        `SELECT c.created_at::date::text AS day FROM thunderdome.project_item_comment c
+        JOIN thunderdome.project_item i ON i.id = c.item_id WHERE i.project_id = $1`,
+        [projectId],
+      );
+      expect(stored.rows).toEqual([{ day: "2026-01-02" }, { day: "2026-01-02" }]);
+      const told = await pool.query(
+        "SELECT COUNT(*)::int AS count FROM thunderdome.notification WHERE user_id = $1",
+        [member.id],
+      );
+      expect(told.rows[0].count).toBe(0);
+    });
+
     test("is for those who administer the project", async ({ page, member, testDatabase }) => {
       const { seeder, pool } = testDatabase;
       const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;

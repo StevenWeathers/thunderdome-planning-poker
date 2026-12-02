@@ -104,6 +104,8 @@
     HIERARCHY_TOO_DEEP: count => $LL.projectImportFindingTooDeep({ count }),
     LINK_CONVERTED: count => $LL.projectImportFindingLinkConverted({ count }),
     LINK_NOT_IN_IMPORT: count => $LL.projectImportFindingLinkMissing({ count }),
+    COMMENTS_RESTRICTED: count => $LL.projectImportFindingCommentsRestricted({ count }),
+    COMMENTS_OVER: count => $LL.projectImportFindingCommentsOver({ count }),
   };
 </script>
 
@@ -232,6 +234,11 @@
         {#if preview.parentDropped > 0}
           <p class="text-gray-700 dark:text-gray-300">
             {$LL.projectImportPreviewParents({ count: preview.parentDropped })}
+          </p>
+        {/if}
+        {#if preview.comments > 0}
+          <p class="text-gray-700 dark:text-gray-300" data-testid="import-preview-comments">
+            {$LL.projectImportPreviewComments({ count: preview.comments })}
           </p>
         {/if}
         <p class="text-gray-700 dark:text-gray-300">
