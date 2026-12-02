@@ -23,6 +23,7 @@
   import { validateUserIsRegistered } from '../../validationUtils';
   import { appRoutes } from '../../config';
   import { onItemsChanged } from '../../components/workitem/itemModal';
+  import { apiErrorCode, workflowErrorMessage } from '../../components/workitem/itemLookups';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -30,7 +31,7 @@
   import type { ProjectMeta } from '../../types/project';
   import type { Release } from '../../types/release';
   import type { Sprint } from '../../types/sprint';
-  import type { ItemAssignee, ItemLookups, WorkItem } from '../../types/workitem';
+  import type { ItemAssignee, ItemLookups, ItemWorkflow, WorkItem } from '../../types/workitem';
 
   interface Props {
     xfetch: ApiClient;
@@ -50,6 +51,7 @@
   const viewOnly = $derived(meta.role === 'VIEWER');
   provideViewOnly(() => viewOnly);
   let lookups = $state<ItemLookups>(emptyLookups());
+  let workflows = $state<ItemWorkflow[]>([]);
   let users = $state<ItemAssignee[]>([]);
   let labels = $state<string[]>([]);
   let releases = $state<Release[]>([]);
@@ -155,8 +157,9 @@
   function handleMove(itemId: string, move: ItemMove) {
     xfetch(`${projectPrefix}/items/${itemId}/move`, { method: 'PUT', body: move })
       .then(getItems)
-      .catch(() => {
-        notifications.danger($LL.workItemRankError());
+      .catch(async error => {
+        const message = workflowErrorMessage(await apiErrorCode(error), $LL);
+        notifications.danger(message || $LL.workItemRankError());
         getItems();
       });
   }
@@ -210,7 +213,7 @@
 
     loadProjectItemContext(xfetch, projectPrefix)
       .then(context => {
-        ({ projectName, meta, lookups, users, labels, releases, sprints } = context);
+        ({ projectName, meta, lookups, workflows, users, labels, releases, sprints } = context);
         view = activeId();
         getItems();
       })
@@ -279,6 +282,7 @@
       <ItemBoard
         {items}
         {lookups}
+        {workflows}
         {projectId}
         {blocked}
         onMove={handleMove}

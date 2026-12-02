@@ -3,7 +3,7 @@
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import LabelInput from './LabelInput.svelte';
-  import { apiErrorCode, itemLookupName } from './itemLookups';
+  import { apiErrorCode, itemLookupName, workflowErrorMessage } from './itemLookups';
   import { offeredReleases } from '../release/releases';
   import LL from '../../i18n/i18n-svelte';
 
@@ -96,8 +96,9 @@
       })
       .catch(async error => {
         saving = false;
-        const message = errors[await apiErrorCode(error)];
-        notifications.danger(message ? message() : $LL.workItemsBulkError());
+        const code = await apiErrorCode(error);
+        const message = errors[code];
+        notifications.danger(message ? message() : workflowErrorMessage(code, $LL) || $LL.workItemsBulkError());
       });
   }
 

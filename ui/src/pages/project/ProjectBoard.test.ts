@@ -58,11 +58,17 @@ const sprint = (id: string, name: string, state: string) => ({
   progress: { toDo: 2, inProgress: 0, done: 1, points: 0, donePoints: 0, unestimated: 0 },
 });
 
-function setup({ count = items.length, failMove = false, sprints = [] as any[] } = {}) {
+function setup({
+  count = items.length,
+  failMove = false,
+  sprints = [] as any[],
+  workflows = [] as any[],
+  failure = '',
+} = {}) {
   const xfetch = vi.fn((url: string, config?: any) => {
     if (config?.method === 'PUT') {
       return failMove
-        ? Promise.reject([new Error(), { status: 400 }])
+        ? Promise.reject([new Error(), { status: 400, json: () => Promise.resolve({ error: failure }) }])
         : Promise.resolve({ json: () => Promise.resolve({}) } as Response);
     }
     if (url === '/api/projects/p1/sprints') {
@@ -74,6 +80,7 @@ function setup({ count = items.length, failMove = false, sprints = [] as any[] }
     const responses: Record<string, any> = {
       '/api/projects/p1': { data: { name: 'App' }, meta: {} },
       '/api/projects/p1/item-options': { data: lookups },
+      '/api/projects/p1/item-workflow': { data: workflows },
       '/api/projects/p1/assignable-users': { data: [{ id: 'u1', name: 'Sam' }] },
       '/api/projects/p1/item-labels': { data: ['api'] },
       '/api/projects/p1/releases': { data: [] },
@@ -137,6 +144,41 @@ describe('ProjectBoard', () => {
     await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith("Couldn't move the work item."));
     expect(loads()).toBe(before + 1);
     await expect.element(select).toHaveValue('ready');
+  });
+
+  it("offers only the statuses the item's workflow leads to", async () => {
+    setup({
+      workflows: [
+        {
+          typeId: 'story',
+          transitions: [{ fromStatusId: 'ready', toStatusId: 'shipped' }],
+          requirements: [],
+          inherited: false,
+        },
+      ],
+    });
+    const select = page.getByRole('combobox', { name: 'Status of APP-1' });
+    await expect.element(select).toBeVisible();
+
+    await expect.element(select.getByRole('option', { name: 'Shipped' })).toBeInTheDocument();
+    expect(select.getByRole('option', { name: 'Dropped' }).query()).toBeNull();
+    // an item with no transitions listed from its status can still go anywhere
+    const free = page.getByRole('combobox', { name: 'Status of APP-3' });
+    await expect.element(free.getByRole('option', { name: 'Dropped' })).toBeInTheDocument();
+  });
+
+  it('says which fields a move needs when the workflow refuses it', async () => {
+    const { notifications } = setup({ failMove: true, failure: 'ITEM_FIELDS_REQUIRED:assignee,storyPoints' });
+    const select = page.getByRole('combobox', { name: 'Status of APP-1' });
+    await expect.element(select).toBeVisible();
+
+    await userEvent.selectOptions(select, 'shipped');
+
+    await vi.waitFor(() =>
+      expect(notifications.danger).toHaveBeenCalledWith(
+        'Fill in Assignees, Story points before moving to this status.',
+      ),
+    );
   });
 
   it.each([

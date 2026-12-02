@@ -812,6 +812,11 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("PUT "+deptPath+"/item-lookups/{kind}/{lookupId}", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleDepartmentItemLookupUpdate()))))
 		router.Handle("DELETE "+deptPath+"/item-lookups/{kind}/{lookupId}", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleDepartmentItemLookupDelete()))))
 		router.Handle("PUT "+deptPath+"/item-lookups/{kind}/{lookupId}/hidden", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleDepartmentItemLookupHidden()))))
+		// Work item workflow rules, which are a premium feature like custom lookups
+		router.Handle("GET "+orgPath+"/item-workflow", a.userOnly(a.subscribedOrgOnly(a.orgUserOnly(a.handleGetOrganizationItemWorkflows()))))
+		router.Handle("PUT "+orgPath+"/item-workflow/{typeId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationItemWorkflowSave()))))
+		router.Handle("GET "+deptPath+"/item-workflow", a.userOnly(a.subscribedOrgOnly(a.departmentUserOnly(a.handleGetDepartmentItemWorkflows()))))
+		router.Handle("PUT "+deptPath+"/item-workflow/{typeId}", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleDepartmentItemWorkflowSave()))))
 		// a team's own subscription counts as well as its organization's, as it does for the team's projects
 		for _, teamPath := range []string{
 			"/api/teams/{teamId}",
@@ -819,6 +824,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
 		} {
 			path := prefix + teamPath
+			router.Handle("GET "+path+"/item-workflow", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamItemWorkflows()))))
+			router.Handle("PUT "+path+"/item-workflow/{typeId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamItemWorkflowSave())))))
 			router.Handle("GET "+path+"/item-lookups", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamItemLookups()))))
 			router.Handle("POST "+path+"/item-lookups/{kind}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamItemLookupCreate())))))
 			router.Handle("PUT "+path+"/item-lookups/{kind}/{lookupId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamItemLookupUpdate())))))
@@ -848,6 +855,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		// Project work items
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/work-summary", projectUser(a.handleGetProjectWorkSummary()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-options", projectUser(a.handleGetProjectItemOptions()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-workflow", projectUser(a.handleGetProjectItemWorkflows()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/assignable-users", projectUser(a.handleGetProjectAssignableUsers()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-labels", projectUser(a.handleGetProjectItemLabels()))
 		// saved views are the person's own, so viewers keep theirs as they follow items

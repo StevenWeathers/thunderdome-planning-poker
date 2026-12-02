@@ -761,6 +761,10 @@ type WorkItemDataSvc interface {
 	DeleteItemLookup(ctx context.Context, scope thunderdome.ItemScope, kind thunderdome.ItemLookupKind, id string) error
 	SetItemLookupHidden(ctx context.Context, scope thunderdome.ItemScope, kind thunderdome.ItemLookupKind, id string, hidden bool) error
 
+	GetItemWorkflows(ctx context.Context, scope thunderdome.ItemScope) ([]*thunderdome.ItemWorkflow, error)
+	SetItemWorkflow(ctx context.Context, scope thunderdome.ItemScope, workflow thunderdome.ItemWorkflow) error
+	GetProjectItemWorkflows(ctx context.Context, projectID string) ([]*thunderdome.ItemWorkflow, error)
+
 	GetProjectItemLookups(ctx context.Context, projectID string) (*thunderdome.ItemLookups, error)
 	GetItemAssignableUsers(ctx context.Context, projectID string) ([]*thunderdome.ItemAssignee, error)
 	ListItems(ctx context.Context, projectID string, filter thunderdome.ItemFilter, limit int, offset int) ([]*thunderdome.Item, int, error)

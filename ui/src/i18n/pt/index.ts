@@ -1919,6 +1919,19 @@ const pt: Translation = {
   checkinWorkItemRemove: 'Remover {key:string}',
   checkinWorkItemLimit: 'Até {max:number} itens de trabalho.',
   checkinWorkItemNoResults: 'Nenhum item de trabalho encontrado.',
+  workItemWorkflow: 'Fluxo de trabalho',
+  workItemWorkflowIntro:
+    'Escolha para quais status um item de trabalho pode ir a partir de cada status e o que precisa estar preenchido antes de entrar em um. Um status sem escolhas pode ir para qualquer status.',
+  workItemWorkflowMovesTo: 'Pode ir para',
+  workItemWorkflowRequires: 'Necessário para entrar',
+  workItemWorkflowInherited: 'Estas regras vêm de um nível superior. Ao salvar, são definidas regras para este nível.',
+  workItemWorkflowSave: 'Salvar fluxo de trabalho',
+  workItemWorkflowClear: 'Remover regras',
+  workItemWorkflowSaved: 'Fluxo de trabalho salvo.',
+  workItemWorkflowSaveError: 'Não foi possível salvar o fluxo de trabalho.',
+  workItemWorkflowLoadError: 'Não foi possível carregar o fluxo de trabalho.',
+  workItemTransitionNotAllowed: 'O fluxo de trabalho não permite que este item vá para esse status.',
+  workItemFieldsRequired: 'Preencha {fields:string} antes de ir para este status.',
 };
 
 export default pt;

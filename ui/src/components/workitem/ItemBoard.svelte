@@ -13,14 +13,16 @@
   import BlockedBadge from './BlockedBadge.svelte';
   import ItemFlagBadge from './ItemFlagBadge.svelte';
   import { useViewOnly } from '../global/viewOnly';
-  import { itemCategories, itemCategoryName, itemLookupName } from './itemLookups';
+  import { canMoveStatus, itemCategories, itemCategoryName, itemLookupName } from './itemLookups';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
-  import type { ItemCategory, ItemLookups, WorkItem } from '../../types/workitem';
+  import type { ItemCategory, ItemLookups, ItemWorkflow, WorkItem } from '../../types/workitem';
 
   interface Props {
     items: WorkItem[];
     lookups: ItemLookups;
+    /** the rules for moving items between statuses */
+    workflows?: ItemWorkflow[];
     projectId: string;
     /** the IDs of the items something is blocking */
     blocked?: Set<string>;
@@ -29,7 +31,7 @@
     onCreate: (statusId: string) => void;
   }
 
-  let { items, lookups, projectId, blocked = new Set(), onMove, onCreate }: Props = $props();
+  let { items, lookups, workflows = [], projectId, blocked = new Set(), onMove, onCreate }: Props = $props();
 
   const viewOnly = useViewOnly();
 
@@ -38,8 +40,14 @@
   const find = (kind: keyof ItemLookups, id: string | null) => lookups[kind].find(entry => entry.id === id);
   const categoryOf = (item: WorkItem): ItemCategory => find('statuses', item.statusId)?.category || 'todo';
   // a card dropped in another column takes the first status offered there
-  const statusFor = (category: ItemCategory) =>
-    lookups.statuses.find(status => status.category === category && !status.hidden);
+  // and one the item's workflow lets it move to, when it is dropped
+  const statusFor = (category: ItemCategory, item?: WorkItem) =>
+    lookups.statuses.find(
+      status =>
+        status.category === category &&
+        !status.hidden &&
+        (!item || canMoveStatus(workflows, item.typeId, item.statusId, status.id)),
+    );
 
   // dragging shows its own arrangement until the saved one is loaded
   let columns = $derived(
@@ -69,7 +77,7 @@
       beforeId: dropped[index + 1]?.id ?? '',
     };
     if (categoryOf(item) !== category) {
-      move.statusId = statusFor(category)?.id ?? '';
+      move.statusId = statusFor(category, item)?.id ?? '';
     } else {
       const before = items.filter(other => categoryOf(other) === category);
       if (dropped.every((other, position) => other.id === before[position]?.id)) {
@@ -83,7 +91,11 @@
 
   // hidden statuses are only listed for the card already using one
   const statusOptions = (item: WorkItem) =>
-    lookups.statuses.filter(status => !status.hidden || status.id === item.statusId);
+    lookups.statuses.filter(
+      status =>
+        (!status.hidden || status.id === item.statusId) &&
+        canMoveStatus(workflows, item.typeId, item.statusId, status.id),
+    );
 </script>
 
 <div class="grid flex-1 gap-4 md:grid-cols-3">

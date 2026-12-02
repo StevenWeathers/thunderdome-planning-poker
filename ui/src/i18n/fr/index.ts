@@ -1928,6 +1928,20 @@ const fr: Translation = {
   checkinWorkItemRemove: 'Retirer {key:string}',
   checkinWorkItemLimit: "Jusqu'à {max:number} éléments de travail.",
   checkinWorkItemNoResults: 'Aucun élément de travail trouvé.',
+  workItemWorkflow: 'Flux de travail',
+  workItemWorkflowIntro:
+    "Choisissez vers quels statuts un élément de travail peut passer depuis chaque statut, et ce qui doit être renseigné avant d'en intégrer un. Un statut sans choix peut passer à n'importe quel statut.",
+  workItemWorkflowMovesTo: 'Peut passer à',
+  workItemWorkflowRequires: "Requis pour l'entrée",
+  workItemWorkflowInherited:
+    "Ces règles viennent d'un niveau supérieur. L'enregistrement définit des règles pour ce niveau.",
+  workItemWorkflowSave: 'Enregistrer le flux de travail',
+  workItemWorkflowClear: 'Supprimer les règles',
+  workItemWorkflowSaved: 'Flux de travail enregistré.',
+  workItemWorkflowSaveError: "Impossible d'enregistrer le flux de travail.",
+  workItemWorkflowLoadError: 'Impossible de charger le flux de travail.',
+  workItemTransitionNotAllowed: 'Le flux de travail ne permet pas à cet élément de passer à ce statut.',
+  workItemFieldsRequired: 'Renseignez {fields:string} avant de passer à ce statut.',
 };
 
 export default fr;

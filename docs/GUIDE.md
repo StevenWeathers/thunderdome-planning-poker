@@ -58,6 +58,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Web links](#web-links)
   - [Board](#board)
   - [Item Types, Statuses and Priorities](#item-types-statuses-and-priorities)
+  - [Workflow Rules](#workflow-rules)
 - [Languages](#languages)
 - [Contributions](#contributions)
 
@@ -1011,6 +1012,25 @@ they don't use.
 - With subscriptions enabled, these need a team or organization subscription.
 - Hidden entries aren't offered for new use, items already using one keep it.
 - A custom entry can't be deleted while an item uses it.
+
+### Workflow Rules
+
+Admins can set which statuses a work item can move to, and what it needs filled in before it enters a status, in the
+**Workflow** section of the work item settings on the organization, department or team page. Rules are set for each
+item type.
+
+- **Can move to** lists the statuses an item can move to from a status. A status with nothing chosen can move to any
+  status, so nothing changes until rules are set.
+- **Needs before entering** lists the fields an item must have to enter a status: assignee, story points, priority,
+  description, labels, start date or end date. It is checked when an item moves into the status, and when one is
+  created with it.
+- A team uses its own rules for a type, or those of its department, or its organization. A level with rules for a type
+  replaces the rules of the levels above for that type. **Remove rules** goes back to the parent's.
+- Rules apply to editing, the board, bulk changes and creating or cloning items. Admins can't bypass them. Importing
+  issues from another tool isn't checked, as the issues are already in the statuses they have.
+- The item page and the board only offer the statuses an item can move to.
+- With subscriptions enabled, this needs a team or organization subscription. Without one the rules are kept but
+  aren't applied.
 
 ## Languages
 

@@ -7655,6 +7655,55 @@ type RootTranslation = {
 	 * N​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​f​o​u​n​d​.
 	 */
 	checkinWorkItemNoResults: string
+	/**
+	 * W​o​r​k​f​l​o​w
+	 */
+	workItemWorkflow: string
+	/**
+	 * C​h​o​o​s​e​ ​w​h​i​c​h​ ​s​t​a​t​u​s​e​s​ ​a​ ​w​o​r​k​ ​i​t​e​m​ ​c​a​n​ ​m​o​v​e​ ​t​o​ ​f​r​o​m​ ​e​a​c​h​ ​s​t​a​t​u​s​,​ ​a​n​d​ ​w​h​a​t​ ​i​t​ ​n​e​e​d​s​ ​f​i​l​l​e​d​ ​i​n​ ​b​e​f​o​r​e​ ​i​t​ ​e​n​t​e​r​s​ ​o​n​e​.​ ​A​ ​s​t​a​t​u​s​ ​w​i​t​h​ ​n​o​t​h​i​n​g​ ​c​h​o​s​e​n​ ​c​a​n​ ​m​o​v​e​ ​t​o​ ​a​n​y​ ​s​t​a​t​u​s​.
+	 */
+	workItemWorkflowIntro: string
+	/**
+	 * C​a​n​ ​m​o​v​e​ ​t​o
+	 */
+	workItemWorkflowMovesTo: string
+	/**
+	 * N​e​e​d​s​ ​b​e​f​o​r​e​ ​e​n​t​e​r​i​n​g
+	 */
+	workItemWorkflowRequires: string
+	/**
+	 * T​h​e​s​e​ ​r​u​l​e​s​ ​c​o​m​e​ ​f​r​o​m​ ​a​ ​p​a​r​e​n​t​.​ ​S​a​v​i​n​g​ ​s​e​t​s​ ​r​u​l​e​s​ ​f​o​r​ ​t​h​i​s​ ​l​e​v​e​l​ ​i​n​s​t​e​a​d​.
+	 */
+	workItemWorkflowInherited: string
+	/**
+	 * S​a​v​e​ ​w​o​r​k​f​l​o​w
+	 */
+	workItemWorkflowSave: string
+	/**
+	 * R​e​m​o​v​e​ ​r​u​l​e​s
+	 */
+	workItemWorkflowClear: string
+	/**
+	 * W​o​r​k​f​l​o​w​ ​s​a​v​e​d​.
+	 */
+	workItemWorkflowSaved: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​t​h​e​ ​w​o​r​k​f​l​o​w​.
+	 */
+	workItemWorkflowSaveError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​w​o​r​k​f​l​o​w​.
+	 */
+	workItemWorkflowLoadError: string
+	/**
+	 * T​h​e​ ​w​o​r​k​f​l​o​w​ ​d​o​e​s​n​'​t​ ​l​e​t​ ​t​h​i​s​ ​w​o​r​k​ ​i​t​e​m​ ​m​o​v​e​ ​t​o​ ​t​h​a​t​ ​s​t​a​t​u​s​.
+	 */
+	workItemTransitionNotAllowed: string
+	/**
+	 * F​i​l​l​ ​i​n​ ​{​f​i​e​l​d​s​}​ ​b​e​f​o​r​e​ ​m​o​v​i​n​g​ ​t​o​ ​t​h​i​s​ ​s​t​a​t​u​s​.
+	 * @param {string} fields
+	 */
+	workItemFieldsRequired: RequiredParams<'fields'>
 }
 
 export type TranslationFunctions = {
@@ -15068,6 +15117,54 @@ export type TranslationFunctions = {
 	 * No work items found.
 	 */
 	checkinWorkItemNoResults: () => LocalizedString
+	/**
+	 * Workflow
+	 */
+	workItemWorkflow: () => LocalizedString
+	/**
+	 * Choose which statuses a work item can move to from each status, and what it needs filled in before it enters one. A status with nothing chosen can move to any status.
+	 */
+	workItemWorkflowIntro: () => LocalizedString
+	/**
+	 * Can move to
+	 */
+	workItemWorkflowMovesTo: () => LocalizedString
+	/**
+	 * Needs before entering
+	 */
+	workItemWorkflowRequires: () => LocalizedString
+	/**
+	 * These rules come from a parent. Saving sets rules for this level instead.
+	 */
+	workItemWorkflowInherited: () => LocalizedString
+	/**
+	 * Save workflow
+	 */
+	workItemWorkflowSave: () => LocalizedString
+	/**
+	 * Remove rules
+	 */
+	workItemWorkflowClear: () => LocalizedString
+	/**
+	 * Workflow saved.
+	 */
+	workItemWorkflowSaved: () => LocalizedString
+	/**
+	 * Couldn't save the workflow.
+	 */
+	workItemWorkflowSaveError: () => LocalizedString
+	/**
+	 * Couldn't load the workflow.
+	 */
+	workItemWorkflowLoadError: () => LocalizedString
+	/**
+	 * The workflow doesn't let this work item move to that status.
+	 */
+	workItemTransitionNotAllowed: () => LocalizedString
+	/**
+	 * Fill in {fields} before moving to this status.
+	 */
+	workItemFieldsRequired: (arg: { fields: string }) => LocalizedString
 }
 
 export type Formatters = {}

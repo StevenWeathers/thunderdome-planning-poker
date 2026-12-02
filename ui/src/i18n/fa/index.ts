@@ -1900,6 +1900,19 @@ const fa: Translation = {
   checkinWorkItemRemove: 'حذف {key:string}',
   checkinWorkItemLimit: 'حداکثر {max:number} مورد کاری.',
   checkinWorkItemNoResults: 'موردی یافت نشد.',
+  workItemWorkflow: 'گردش کار',
+  workItemWorkflowIntro:
+    'مشخص کنید هر مورد کاری از هر وضعیت به کدام وضعیت‌ها می‌تواند برود و پیش از ورود به یک وضعیت چه چیزهایی باید پر شده باشد. وضعیتی که چیزی برایش انتخاب نشده به هر وضعیتی می‌رود.',
+  workItemWorkflowMovesTo: 'می‌تواند برود به',
+  workItemWorkflowRequires: 'لازم برای ورود',
+  workItemWorkflowInherited: 'این قوانین از سطح بالاتر آمده‌اند. با ذخیره، قوانین برای این سطح تعیین می‌شوند.',
+  workItemWorkflowSave: 'ذخیره گردش کار',
+  workItemWorkflowClear: 'حذف قوانین',
+  workItemWorkflowSaved: 'گردش کار ذخیره شد.',
+  workItemWorkflowSaveError: 'گردش کار ذخیره نشد.',
+  workItemWorkflowLoadError: 'گردش کار بارگیری نشد.',
+  workItemTransitionNotAllowed: 'گردش کار اجازه نمی‌دهد این مورد کاری به آن وضعیت برود.',
+  workItemFieldsRequired: 'پیش از رفتن به این وضعیت {fields:string} را پر کنید.',
 };
 
 export default fa;

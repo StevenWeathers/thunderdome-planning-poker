@@ -856,6 +856,17 @@ definitions:
       url:
         type: string
     type: object
+  http.itemWorkflowRequestBody:
+    properties:
+      requirements:
+        items:
+          $ref: '#/definitions/thunderdome.ItemWorkflowRequirement'
+        type: array
+      transitions:
+        items:
+          $ref: '#/definitions/thunderdome.ItemWorkflowTransition'
+        type: array
+    type: object
   http.jiraInstanceRequestBody:
     properties:
       access_token:
@@ -3129,6 +3140,38 @@ definitions:
       title:
         type: string
       url:
+        type: string
+    type: object
+  thunderdome.ItemWorkflow:
+    properties:
+      inherited:
+        description: Inherited rules belong to a parent of the scope listed
+        type: boolean
+      requirements:
+        items:
+          $ref: '#/definitions/thunderdome.ItemWorkflowRequirement'
+        type: array
+      transitions:
+        items:
+          $ref: '#/definitions/thunderdome.ItemWorkflowTransition'
+        type: array
+      typeId:
+        type: string
+    type: object
+  thunderdome.ItemWorkflowRequirement:
+    properties:
+      fields:
+        items:
+          type: string
+        type: array
+      statusId:
+        type: string
+    type: object
+  thunderdome.ItemWorkflowTransition:
+    properties:
+      fromStatusId:
+        type: string
+      toStatusId:
         type: string
     type: object
   thunderdome.JiraInstance:
@@ -8744,6 +8787,95 @@ paths:
       summary: Hide Department Item Lookup
       tags:
       - workItem
+  /organizations/{orgId}/departments/{departmentId}/item-workflow:
+    get:
+      description: get which statuses work items of each type can move between, and
+        what they need filled in to enter one
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ItemWorkflow'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Department Item Workflows
+      tags:
+      - workItem
+  /organizations/{orgId}/departments/{departmentId}/item-workflow/{typeId}:
+    put:
+      description: replaces the workflow of an item type, sending none removes it
+        so that the organization's applies
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      - description: the item type ID
+        in: path
+        name: typeId
+        required: true
+        type: string
+      - description: the workflow
+        in: body
+        name: workflow
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemWorkflowRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemWorkflow'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Department Item Workflow
+      tags:
+      - workItem
   /organizations/{orgId}/departments/{departmentId}/projects:
     get:
       description: get list of projects for a department
@@ -10931,6 +11063,85 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Hide Organization Item Lookup
+      tags:
+      - workItem
+  /organizations/{orgId}/item-workflow:
+    get:
+      description: get which statuses work items of each type can move between, and
+        what they need filled in to enter one
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ItemWorkflow'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Item Workflows
+      tags:
+      - workItem
+  /organizations/{orgId}/item-workflow/{typeId}:
+    put:
+      description: replaces the workflow of an item type, sending none removes it
+        so that the type has no rules
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the item type ID
+        in: path
+        name: typeId
+        required: true
+        type: string
+      - description: the workflow
+        in: body
+        name: workflow
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemWorkflowRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemWorkflow'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Organization Item Workflow
       tags:
       - workItem
   /organizations/{orgId}/metrics:
@@ -14414,6 +14625,39 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Item View
+      tags:
+      - workItem
+  /projects/{projectId}/item-workflow:
+    get:
+      description: get the workflows of the project's work item types, none without
+        a subscription where one is required
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ItemWorkflow'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Item Workflows
       tags:
       - workItem
   /projects/{projectId}/items:
@@ -21145,6 +21389,85 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Hide Team Item Lookup
+      tags:
+      - workItem
+  /teams/{teamId}/item-workflow:
+    get:
+      description: get which statuses work items of each type can move between, and
+        what they need filled in to enter one
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ItemWorkflow'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Item Workflows
+      tags:
+      - workItem
+  /teams/{teamId}/item-workflow/{typeId}:
+    put:
+      description: replaces the workflow of an item type, sending none removes it
+        so that its parents' applies
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the item type ID
+        in: path
+        name: typeId
+        required: true
+        type: string
+      - description: the workflow
+        in: body
+        name: workflow
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemWorkflowRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemWorkflow'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Team Item Workflow
       tags:
       - workItem
   /teams/{teamId}/persona-templates:

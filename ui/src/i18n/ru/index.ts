@@ -1910,6 +1910,20 @@ const ru: Translation = {
   checkinWorkItemRemove: 'Удалить {key:string}',
   checkinWorkItemLimit: 'Не более {max:number} рабочих элементов.',
   checkinWorkItemNoResults: 'Рабочие элементы не найдены.',
+  workItemWorkflow: 'Рабочий процесс',
+  workItemWorkflowIntro:
+    'Выберите, в какие статусы рабочий элемент может перейти из каждого статуса и что нужно заполнить перед входом в статус. Статус без выбора допускает переход в любой статус.',
+  workItemWorkflowMovesTo: 'Может перейти в',
+  workItemWorkflowRequires: 'Нужно для входа',
+  workItemWorkflowInherited:
+    'Эти правила унаследованы от верхнего уровня. При сохранении правила задаются для этого уровня.',
+  workItemWorkflowSave: 'Сохранить рабочий процесс',
+  workItemWorkflowClear: 'Удалить правила',
+  workItemWorkflowSaved: 'Рабочий процесс сохранён.',
+  workItemWorkflowSaveError: 'Не удалось сохранить рабочий процесс.',
+  workItemWorkflowLoadError: 'Не удалось загрузить рабочий процесс.',
+  workItemTransitionNotAllowed: 'Рабочий процесс не позволяет перевести элемент в этот статус.',
+  workItemFieldsRequired: 'Заполните {fields:string} перед переходом в этот статус.',
 };
 
 export default ru;

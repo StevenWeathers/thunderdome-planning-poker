@@ -613,6 +613,9 @@ func (s *Service) CreateItem(ctx context.Context, projectID string, userID strin
 		if err != nil {
 			return err
 		}
+		if err := s.checkWorkflow(ctx, tx, projectID, "", values.statusID, input); err != nil {
+			return err
+		}
 		if err := checkParent(ctx, tx, projectID, "", input.ParentID, values.level); err != nil {
 			return err
 		}
@@ -806,6 +809,9 @@ func (s *Service) updateItem(ctx context.Context, tx *sql.Tx, projectID string, 
 
 	values, err := s.checkLookups(ctx, tx, projectID, input, stored)
 	if err != nil {
+		return err
+	}
+	if err := s.checkWorkflow(ctx, tx, projectID, stored.statusID, values.statusID, input); err != nil {
 		return err
 	}
 	if err := checkParent(ctx, tx, projectID, itemID, input.ParentID, values.level); err != nil {
@@ -1086,6 +1092,14 @@ func (s *Service) setStatus(ctx context.Context, tx *sql.Tx, projectID string, i
 	}
 	if status := findEntry(lookups.Statuses, statusID); status == nil || status.Hidden {
 		return thunderdome.ErrItemStatusUnavailable
+	}
+
+	input, err := storedInput(ctx, tx, projectID, itemID)
+	if err != nil {
+		return err
+	}
+	if err := s.checkWorkflow(ctx, tx, projectID, current, statusID, input); err != nil {
+		return err
 	}
 
 	before, err := readItemState(ctx, tx, itemID)
