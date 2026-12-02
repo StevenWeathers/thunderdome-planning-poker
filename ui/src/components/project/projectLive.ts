@@ -1,6 +1,6 @@
 import Sockette from '../../lib/sockette';
 import { getWebsocketAddress } from '../../websocketUtil';
-import { remoteItemsChanged } from '../workitem/itemModal';
+import { liveProjectId, remoteItemsChanged } from '../workitem/itemModal';
 
 /** what changed in a project, as the server tells it */
 export type ProjectChange = {
@@ -42,6 +42,7 @@ export function watchProject(
     }, settleMs);
   }
 
+  liveProjectId.set(projectId);
   const ws = new Sockette(`${getWebsocketAddress()}/api/projects/${projectId}/live`, {
     timeout: 2e3,
     maxAttempts: 15,
@@ -78,6 +79,7 @@ export function watchProject(
   });
 
   return () => {
+    liveProjectId.update(id => (id === projectId ? '' : id));
     clearTimeout(timer);
     ws.close();
   };

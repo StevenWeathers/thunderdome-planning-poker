@@ -22,7 +22,8 @@
   import { itemPageSize, loadItems } from './loadItems';
   import { emptyLookups, loadProjectItemContext, type ProjectItemContext } from './projectItems';
   import { apiErrorCode } from './itemLookups';
-  import { itemPath, onRemoteItemsChanged } from './itemModal';
+  import { itemPath, liveProjectId, onRemoteItemsChanged } from './itemModal';
+  import { get } from 'svelte/store';
   import { user } from '../../stores';
   import { validateUserIsAdmin } from '../../validationUtils';
   import { appRoutes } from '../../config';
@@ -113,7 +114,24 @@
     }
   }
 
-  onRemoteItemsChanged(() => {
+  // the page behind a dialog may have no live connection to its project, which polling stands in for
+  const pollMs = 15000;
+  onMount(() => {
+    if (!inModal) {
+      return;
+    }
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible' && get(liveProjectId) !== projectId) {
+        refreshRemote();
+      }
+    }, pollMs);
+
+    return () => clearInterval(timer);
+  });
+
+  onRemoteItemsChanged(() => refreshRemote());
+
+  function refreshRemote() {
     remote += 1;
     if (!item) {
       return;
@@ -123,7 +141,7 @@
     } else {
       getItem();
     }
-  });
+  }
 
   function failure() {
     failed = item === null;

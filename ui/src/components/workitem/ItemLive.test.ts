@@ -2,7 +2,7 @@ import { render } from 'vitest-browser-svelte';
 import { page } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ItemDetail from './ItemDetail.svelte';
-import { remoteItemsChanged } from './itemModal';
+import { liveProjectId, remoteItemsChanged } from './itemModal';
 import { user } from '../../stores';
 
 const item = {
@@ -33,7 +33,7 @@ const lookups = {
   priorities: [],
 };
 
-function setup() {
+function setup(inModal = false) {
   const current = { ...item };
   const responses: Record<string, any> = {
     '/api/projects/p1': { data: { name: 'App' }, meta: { role: 'MEMBER' } },
@@ -57,6 +57,7 @@ function setup() {
   render(ItemDetail, {
     projectId: 'p1',
     itemId: 'item-1',
+    inModal,
     onDeleted: vi.fn(),
     xfetch: xfetch as any,
     notifications: { success: vi.fn(), danger: vi.fn() } as any,
@@ -87,5 +88,36 @@ describe('an open work item when someone else changes things', () => {
 
     await expect.element(page.getByText('Sign in with a passkey').first()).toBeVisible();
     await vi.waitFor(() => expect(calls(xfetch, '/api/projects/p1/items/item-1/comments')).toBe(2));
+  });
+
+  describe('in a dialog', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+      liveProjectId.set('');
+    });
+
+    it('polls when the page behind has no live connection to the project', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+      const { xfetch } = setup(true);
+      await expect.element(page.getByText('Sign in page').first()).toBeVisible();
+      const reads = () => calls(xfetch, '/api/projects/p1/items/item-1');
+      const before = reads();
+
+      await vi.advanceTimersByTimeAsync(15000);
+
+      await vi.waitFor(() => expect(reads()).toBe(before + 1));
+    });
+
+    it('leaves it to the live connection when there is one', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+      liveProjectId.set('p1');
+      const { xfetch } = setup(true);
+      await expect.element(page.getByText('Sign in page').first()).toBeVisible();
+      const before = calls(xfetch, '/api/projects/p1/items/item-1');
+
+      await vi.advanceTimersByTimeAsync(45000);
+
+      expect(calls(xfetch, '/api/projects/p1/items/item-1')).toBe(before);
+    });
   });
 });

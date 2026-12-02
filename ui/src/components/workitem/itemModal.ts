@@ -13,6 +13,9 @@ export const itemsVersion = writable(0);
 
 export const itemsChanged = () => itemsVersion.update(version => version + 1);
 
+/** the project whose live connection is open, empty when none is, as on pages outside the project's own */
+export const liveProjectId = writable('');
+
 /** bumped when other people changed the project's work items, as told by the live connection */
 export const remoteItemsVersion = writable(0);
 

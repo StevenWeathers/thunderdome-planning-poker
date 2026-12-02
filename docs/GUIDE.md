@@ -638,7 +638,7 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   changes other people make appear without reloading, over a websocket at `/api/projects/{projectId}/live`. The
   socket only says what changed, pages read it through the API as they always do, so it needs no setup beyond what
   the other websockets use. An open item holds off while there is unsaved typing in its title or description and
-  updates once it is saved or given up. Your own changes aren't announced to you.
+  updates once it is saved or given up. An item open in a dialog over a page without a live connection to its project, such as My work, checks for changes every 15 seconds while the tab is visible. Your own changes aren't announced to you.
 - On an item, **Add child** opens the form with the parent filled in, and a title alone can be added with the box
   below the child items. Progress counts the children with a **Done** status.
 - Labels are typed on the item, up to 10. Labels already used in the project are suggested, and capitals don't make a
