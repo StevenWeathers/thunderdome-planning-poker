@@ -24,15 +24,16 @@ function setup(departmentRole: string) {
     return Promise.resolve({ json: () => Promise.resolve({ data, meta: { count: 0 } }) } as Response);
   });
   const notifications = { success: vi.fn(), danger: vi.fn() } as any;
+  const router = { route: vi.fn() };
   render(DepartmentSettings, {
     xfetch,
-    router: { route: vi.fn() },
+    router,
     notifications,
     organizationId: 'o1',
     departmentId: 'd1',
   });
 
-  return { xfetch, notifications };
+  return { xfetch, notifications, router };
 }
 
 describe('DepartmentSettings', () => {
@@ -51,6 +52,24 @@ describe('DepartmentSettings', () => {
 
     await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith(url, { method: 'PUT', body: { name: 'Core' } }));
     await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('Department updated successfully'));
+  });
+
+  it('lets an admin delete the department after confirming, then leaves for its departments', async () => {
+    const { xfetch, notifications, router } = setup('ADMIN');
+
+    await page.getByTestId('department-delete').click();
+    await page.getByTestId('confirm-confirm').click();
+
+    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith(url, { method: 'DELETE' }));
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('Department deleted successfully.'));
+    expect(router.route).toHaveBeenCalledWith('/organization/o1/departments');
+  });
+
+  it('offers no delete to a member', async () => {
+    setup('MEMBER');
+    await expect.element(page.getByRole('heading', { level: 1 })).toHaveTextContent('Platform');
+
+    expect(page.getByTestId('department-delete').query()).toBeNull();
   });
 
   it('offers no edit to a member', async () => {

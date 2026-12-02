@@ -7,6 +7,7 @@
   import { validateUserIsRegistered } from '../../validationUtils';
   import { ChevronRight } from '@lucide/svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
+  import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import CreateOrganization from '../../components/team/CreateOrganization.svelte';
   import ScopeSettings from '../../components/settings/ScopeSettings.svelte';
   import OrgPageLayout from '../../components/organization/OrgPageLayout.svelte';
@@ -38,6 +39,24 @@
       })
       .catch(function () {
         notifications.danger($LL.organizationGetError());
+      });
+  }
+
+  let showDeleteOrganization = $state(false);
+
+  function toggleDeleteOrganization() {
+    showDeleteOrganization = !showDeleteOrganization;
+  }
+
+  function handleDeleteOrganization() {
+    xfetch(orgPrefix, { method: 'DELETE' })
+      .then(function () {
+        toggleDeleteOrganization();
+        notifications.success($LL.organizationDeleteSuccess());
+        router.route(appRoutes.teams);
+      })
+      .catch(function () {
+        notifications.danger($LL.organizationDeleteError());
       });
   }
 
@@ -107,4 +126,21 @@
     apiPrefix={orgPrefix}
     {organizationId}
   />
+
+  {#if isAdmin}
+    <div class="w-full text-center mt-8">
+      <HollowButton onClick={toggleDeleteOrganization} color="red" testid="organization-delete">
+        {$LL.deleteOrganization()}
+      </HollowButton>
+    </div>
+  {/if}
+
+  {#if showDeleteOrganization}
+    <DeleteConfirmation
+      toggleDelete={toggleDeleteOrganization}
+      handleDelete={handleDeleteOrganization}
+      confirmText={$LL.deleteOrganizationConfirmText()}
+      confirmBtnText={$LL.deleteOrganization()}
+    />
+  {/if}
 </OrgPageLayout>

@@ -7,6 +7,7 @@
   import { validateUserIsRegistered } from '../../validationUtils';
   import PageLayout from '../../components/PageLayout.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
+  import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import CreateDepartment from '../../components/team/CreateDepartment.svelte';
   import ScopeSettings from '../../components/settings/ScopeSettings.svelte';
 
@@ -39,6 +40,24 @@
       })
       .catch(function () {
         notifications.danger($LL.departmentGetError());
+      });
+  }
+
+  let showDeleteDepartment = $state(false);
+
+  function toggleDeleteDepartment() {
+    showDeleteDepartment = !showDeleteDepartment;
+  }
+
+  function handleDeleteDepartment() {
+    xfetch(deptPrefix, { method: 'DELETE' })
+      .then(function () {
+        toggleDeleteDepartment();
+        notifications.success($LL.departmentDeleteSuccess());
+        router.route(`${appRoutes.organization}/${organizationId}/departments`);
+      })
+      .catch(function () {
+        notifications.danger($LL.departmentDeleteError());
       });
   }
 
@@ -126,4 +145,21 @@
     {organizationId}
     {departmentId}
   />
+
+  {#if isAdmin}
+    <div class="w-full text-center mt-8">
+      <HollowButton onClick={toggleDeleteDepartment} color="red" testid="department-delete">
+        {$LL.deleteDepartment()}
+      </HollowButton>
+    </div>
+  {/if}
+
+  {#if showDeleteDepartment}
+    <DeleteConfirmation
+      toggleDelete={toggleDeleteDepartment}
+      handleDelete={handleDeleteDepartment}
+      confirmText={$LL.deleteDepartmentConfirmText()}
+      confirmBtnText={$LL.deleteDepartment()}
+    />
+  {/if}
 </PageLayout>

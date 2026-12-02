@@ -87,7 +87,6 @@
   let showRemoveBattle = $state(false);
   let showRemoveRetro = $state(false);
   let showRemoveStoryboard = $state(false);
-  let showDeleteTeam = $state(false);
   let removeBattleId = $state<string | null>(null);
   let removeRetroId = $state<string | null>(null);
   let removeStoryboardId = $state<string | null>(null);
@@ -148,10 +147,6 @@
   const toggleRemoveStoryboard = (storyboardId: string | null) => () => {
     showRemoveStoryboard = !showRemoveStoryboard;
     removeStoryboardId = storyboardId;
-  };
-
-  const toggleDeleteTeam = () => {
-    showDeleteTeam = !showDeleteTeam;
   };
 
   let showRetroActionComments = $state(false);
@@ -300,20 +295,6 @@
       })
       .catch(function () {
         notifications.danger($LL.storyboardRemoveError());
-      });
-  }
-
-  function handleDeleteTeam() {
-    xfetch(`${teamPrefix}`, {
-      method: 'DELETE',
-    })
-      .then(function () {
-        toggleDeleteTeam();
-        notifications.success($LL.teamDeleteSuccess());
-        router.route(appRoutes.teams);
-      })
-      .catch(function () {
-        notifications.danger($LL.teamDeleteError());
       });
   }
 
@@ -654,14 +635,6 @@
     {/if}
   {/if}
 
-  {#if isAdmin && !organizationId && !departmentId}
-    <div class="w-full text-center mt-8">
-      <HollowButton onClick={toggleDeleteTeam} color="red">
-        {$LL.deleteTeam()}
-      </HollowButton>
-    </div>
-  {/if}
-
   {#if showRemoveBattle}
     <DeleteConfirmation
       toggleDelete={toggleRemoveBattle(null)}
@@ -689,15 +662,6 @@
       permanent={false}
       confirmText={$LL.removeStoryboardConfirmText()}
       confirmBtnText={$LL.removeStoryboard()}
-    />
-  {/if}
-
-  {#if showDeleteTeam}
-    <DeleteConfirmation
-      toggleDelete={toggleDeleteTeam}
-      handleDelete={handleDeleteTeam}
-      confirmText={$LL.deleteTeamConfirmText()}
-      confirmBtnText={$LL.deleteTeam()}
     />
   {/if}
 

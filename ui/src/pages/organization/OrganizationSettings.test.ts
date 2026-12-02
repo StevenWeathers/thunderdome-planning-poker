@@ -15,9 +15,10 @@ function setup(role: string) {
     return Promise.resolve({ json: () => Promise.resolve({ data, meta: { count: 0 } }) } as Response);
   });
   const notifications = { success: vi.fn(), danger: vi.fn() } as any;
-  render(OrganizationSettings, { xfetch, router: { route: vi.fn() }, notifications, organizationId: 'o1' });
+  const router = { route: vi.fn() };
+  render(OrganizationSettings, { xfetch, router, notifications, organizationId: 'o1' });
 
-  return { xfetch, notifications };
+  return { xfetch, notifications, router };
 }
 
 describe('OrganizationSettings', () => {
@@ -38,6 +39,24 @@ describe('OrganizationSettings', () => {
       expect(xfetch).toHaveBeenCalledWith('/api/organizations/o1', { method: 'PUT', body: { name: 'Globex' } }),
     );
     await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('Organization updated successfully'));
+  });
+
+  it('lets an admin delete the organization after confirming', async () => {
+    const { xfetch, notifications, router } = setup('ADMIN');
+
+    await page.getByTestId('organization-delete').click();
+    await page.getByTestId('confirm-confirm').click();
+
+    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/organizations/o1', { method: 'DELETE' }));
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('Organization deleted successfully.'));
+    expect(router.route).toHaveBeenCalledWith('/teams');
+  });
+
+  it('offers no delete to a member', async () => {
+    setup('MEMBER');
+    await expect.element(page.getByRole('heading', { level: 1 })).toHaveTextContent('Acme');
+
+    expect(page.getByTestId('organization-delete').query()).toBeNull();
   });
 
   it('offers no edit to a member', async () => {

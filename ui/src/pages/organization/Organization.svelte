@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
 
-  import HollowButton from '../../components/global/HollowButton.svelte';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
   import { appRoutes } from '../../config';
@@ -19,7 +18,6 @@
     Vote,
     type IconProps,
   } from '@lucide/svelte';
-  import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import MetricsDisplay from '../../components/global/MetricsDisplay.svelte';
   import { fetchAndUpdateMetrics, type MetricItem } from '../../components/team/metrics';
 
@@ -46,15 +44,10 @@
     subscribed: false,
   });
   let role = $state('MEMBER');
-  let showDeleteOrganization = $state(false);
 
   $effect(() => {
     organization.id = organizationId;
   });
-
-  const toggleDeleteOrganization = () => {
-    showDeleteOrganization = !showDeleteOrganization;
-  };
 
   function getOrganization() {
     xfetch(orgPrefix)
@@ -105,20 +98,6 @@
     },
   ]);
 
-  function handleDeleteOrganization() {
-    xfetch(`${orgPrefix}`, {
-      method: 'DELETE',
-    })
-      .then(function () {
-        toggleDeleteOrganization();
-        notifications.success($LL.organizationDeleteSuccess());
-        router.route(appRoutes.teams);
-      })
-      .catch(function () {
-        notifications.danger($LL.organizationDeleteError());
-      });
-  }
-
   onMount(async () => {
     if (!$user.id || !validateUserIsRegistered($user)) {
       router.route(appRoutes.login);
@@ -151,20 +130,4 @@
     <MetricsDisplay metrics={organizationMetrics} />
   </div>
 
-  {#if isAdmin}
-    <div class="w-full text-center mt-8">
-      <HollowButton onClick={toggleDeleteOrganization} color="red">
-        {$LL.deleteOrganization()}
-      </HollowButton>
-    </div>
-  {/if}
-
-  {#if showDeleteOrganization}
-    <DeleteConfirmation
-      toggleDelete={toggleDeleteOrganization}
-      handleDelete={handleDeleteOrganization}
-      confirmText={$LL.deleteOrganizationConfirmText()}
-      confirmBtnText={$LL.deleteOrganization()}
-    />
-  {/if}
 </OrgPageLayout>

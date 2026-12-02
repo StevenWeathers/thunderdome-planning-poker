@@ -7,6 +7,7 @@
   import { appRoutes } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
   import HollowButton from '../../components/global/HollowButton.svelte';
+  import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import CreateTeam from '../../components/team/CreateTeam.svelte';
   import ScopeSettings from '../../components/settings/ScopeSettings.svelte';
   import TeamPageLayout from '../../components/team/TeamPageLayout.svelte';
@@ -60,6 +61,24 @@
       })
       .catch(function () {
         notifications.danger($LL.teamGetError());
+      });
+  }
+
+  let showDeleteTeam = $state(false);
+
+  function toggleDeleteTeam() {
+    showDeleteTeam = !showDeleteTeam;
+  }
+
+  function handleDeleteTeam() {
+    xfetch(teamPrefix, { method: 'DELETE' })
+      .then(function () {
+        toggleDeleteTeam();
+        notifications.success($LL.teamDeleteSuccess());
+        router.route(appRoutes.teams);
+      })
+      .catch(function () {
+        notifications.danger($LL.teamDeleteError());
       });
   }
 
@@ -155,4 +174,22 @@
     {departmentId}
     {teamId}
   />
+
+  <!-- a team of an organization is deleted from the organization's teams -->
+  {#if isAdmin && !organizationId && !departmentId}
+    <div class="w-full text-center mt-8">
+      <HollowButton onClick={toggleDeleteTeam} color="red" testid="team-delete">
+        {$LL.deleteTeam()}
+      </HollowButton>
+    </div>
+  {/if}
+
+  {#if showDeleteTeam}
+    <DeleteConfirmation
+      toggleDelete={toggleDeleteTeam}
+      handleDelete={handleDeleteTeam}
+      confirmText={$LL.deleteTeamConfirmText()}
+      confirmBtnText={$LL.deleteTeam()}
+    />
+  {/if}
 </TeamPageLayout>
