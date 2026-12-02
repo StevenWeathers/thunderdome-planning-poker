@@ -193,3 +193,56 @@ func TestMakingTheEntriesAnImportAsksFor(t *testing.T) {
 		assert.NotContains(t, refused.Saved.Statuses, "Backlog")
 	})
 }
+
+func TestPrioritiesKeepTheOrderOfTheOtherTool(t *testing.T) {
+	ctx := context.Background()
+	create := thunderdome.ImportMappingCreate
+
+	t.Run("the summary lists them highest first, with those not placed last", func(t *testing.T) {
+		summary := integration.Summarize([]thunderdome.ImportItem{
+			{Key: "A-1", Priority: "Low", PriorityRank: 4},
+			{Key: "A-2", Priority: "Low", PriorityRank: 4},
+			{Key: "A-3", Priority: "Highest", PriorityRank: 1},
+			{Key: "A-4", Priority: "Custom"},
+			{Key: "A-5", Priority: "Medium", PriorityRank: 3},
+		}, false)
+
+		names := make([]string, len(summary.Priorities))
+		for i, p := range summary.Priorities {
+			names[i] = p.Name
+		}
+		assert.Equal(t, []string{"Highest", "Medium", "Low", "Custom"}, names)
+		assert.Equal(t, 4, summary.Priorities[2].Rank)
+	})
+
+	t.Run("those that are made rank as they did there, after the project's own", func(t *testing.T) {
+		server, _ := jiraProject(t, 200)
+		service, imports := importService(server, true)
+		summary := importedSummary()
+		// named so that the alphabet would give the opposite order
+		summary.Priorities = []thunderdome.ImportCount{
+			{Name: "Zeta", Count: 1, Rank: 1}, {Name: "Alpha", Count: 1, Rank: 2}, {Name: "Mid", Count: 1, Rank: 3},
+			{Name: "Beta", Count: 1},
+		}
+		mapping := integration.SuggestMapping(summary, projectLookups(), nil)
+		for _, p := range summary.Priorities {
+			mapping.Priorities[p.Name] = create
+		}
+		imports.imp = thunderdome.ProjectImport{
+			ID: "import", State: thunderdome.ImportStateReady, Summary: &summary, Mapping: &mapping,
+		}
+		projects := &projectsStub{lookups: projectLookups(), users: []*thunderdome.ItemAssignee{{ID: "user-ada"}}}
+		service.ImportProjects = projects
+
+		require.NoError(t, service.StartImportRun(ctx, "project", "import", true))
+
+		var made []string
+		for _, m := range projects.made {
+			if strings.HasPrefix(m, "priority:") {
+				made = append(made, m)
+			}
+		}
+		// each ten further on than the one before, the project's own having none here
+		assert.Equal(t, []string{"priority:Zeta::10", "priority:Alpha::20", "priority:Mid::30", "priority:Beta::40"}, made)
+	})
+}

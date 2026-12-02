@@ -149,3 +149,53 @@ func TestExportingPicturesOfDescriptionsAndComments(t *testing.T) {
 	assert.Empty(t, page.Items[1].DescriptionImagesHTML)
 	assert.Zero(t, page.Items[1].Pictures)
 }
+
+func TestExportingThePriorityOrder(t *testing.T) {
+	issues := `{"issues":[
+		{"id":"1","key":"ABC-1","fields":{"summary":"A","issuetype":{"name":"Task"},"priority":{"name":"Low"},
+			"status":{"name":"Open","statusCategory":{"key":"new"}}}},
+		{"id":"2","key":"ABC-2","fields":{"summary":"B","issuetype":{"name":"Task"},"priority":{"name":"Custom"},
+			"status":{"name":"Open","statusCategory":{"key":"new"}}}},
+		{"id":"3","key":"ABC-3","fields":{"summary":"C","issuetype":{"name":"Task"},"priority":null,
+			"status":{"name":"Open","statusCategory":{"key":"new"}}}}],"total":3}`
+
+	for _, listed := range []bool{true, false} {
+		name := "from the site's list"
+		if !listed {
+			name = "for a site that won't give it"
+		}
+		t.Run(name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				switch {
+				case r.URL.Path == "/rest/api/2/field":
+					_, _ = w.Write([]byte(`[]`))
+				case r.URL.Path == "/rest/api/2/priority" && listed:
+					_, _ = w.Write([]byte(`[{"name":"Highest"},{"name":"High"},{"name":"Medium"},{"name":"Low"},{"name":"Lowest"}]`))
+				case r.URL.Path == "/rest/api/2/search":
+					_, _ = w.Write([]byte(issues))
+				default:
+					http.NotFound(w, r)
+				}
+			}))
+			defer server.Close()
+			client, err := providers["data center"].Open(
+				thunderdome.Connection{Provider: thunderdome.ProviderJiraDataCenter, BaseURL: server.URL, APIURL: server.URL},
+				integration.StaticToken("token"), httpx.New(httpx.Options{}))
+			require.NoError(t, err)
+
+			page, err := client.(integration.Exporter).Export(context.Background(), "ABC", "")
+
+			require.NoError(t, err)
+			require.Len(t, page.Items, 3)
+			if listed {
+				assert.Equal(t, 4, page.Items[0].PriorityRank, "Low is the fourth of five")
+			} else {
+				assert.Zero(t, page.Items[0].PriorityRank)
+			}
+			assert.Zero(t, page.Items[1].PriorityRank, "one the site doesn't list has none")
+			assert.Zero(t, page.Items[2].PriorityRank)
+			assert.Equal(t, "Low", page.Items[0].Priority, "importing is not stopped for it")
+		})
+	}
+}

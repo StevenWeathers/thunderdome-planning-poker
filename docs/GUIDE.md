@@ -684,8 +684,10 @@ For an existing project:
    entry, so its other projects offer them too. Only those who administer that owner can ask for them, and it needs
    a subscription, as [custom types, statuses and priorities](#item-types-statuses-and-priorities) always do. A type made
    is a standard one, so Jira's epics and sub-tasks are matched to the project's own. Statuses are put after those
-   there are, to do before in progress before done, and priorities after the lowest, so you may want to reorder them in
-   the settings. A name the owner already has, hidden or not, can't be made again.
+   there are, to do before in progress before done. Priorities are put after the lowest, in the order your Jira
+   site ranks them, highest first, which the match also lists them in. A priority the site doesn't list, or a site that
+   won't say, has them after those, alphabetically. You may want to reorder them in the settings.
+   A name the owner already has, hidden or not, can't be made again.
 3. **People** are matched to the project's members by their **verified email**, which Jira Cloud only shows for people
    who allow it. Anyone not matched stays as the name written on the issue, shown under **Reporter** and
    **Assignees**. They can't be notified or filtered by.

@@ -122,6 +122,8 @@ export class FakeJira {
   readonly requests: FakeRequest[] = [];
   /** the token that is accepted */
   token = "good-token";
+  /** the priorities the site has, from the highest to the lowest, which is how it lists them */
+  priorities = ["Highest", "High", "Medium", "Low", "Lowest"];
   /** how Jira answers writes, to make it refuse or fail */
   writeStatus = 204;
   createStatus = 201;
@@ -233,6 +235,12 @@ export class FakeJira {
           schema: { type: "array", custom: "com.pyxis.greenhopper.jira:gh-sprint" },
         },
       ]);
+    }
+    if (path === "/priority") {
+      return reply(
+        200,
+        this.priorities.map((name, i) => ({ id: String(i + 1), name })),
+      );
     }
     if (path === "/project") {
       return reply(200, [{ key: "ABC", name: "Apples" }]);

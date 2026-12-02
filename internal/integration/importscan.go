@@ -66,7 +66,9 @@ func Summarize(items []thunderdome.ImportItem, truncated bool) thunderdome.Impor
 		count(statuses, item.Status, func() thunderdome.ImportCount {
 			return thunderdome.ImportCount{Name: item.Status, Category: item.StatusCategory}
 		})
-		count(priorities, item.Priority, func() thunderdome.ImportCount { return thunderdome.ImportCount{Name: item.Priority} })
+		count(priorities, item.Priority, func() thunderdome.ImportCount {
+			return thunderdome.ImportCount{Name: item.Priority, Rank: item.PriorityRank}
+		})
 		// a person is counted once for an issue, whatever they did on it
 		seen := map[string]bool{}
 		namedOnce := func(p *thunderdome.ImportPerson) {
@@ -169,7 +171,7 @@ func Summarize(items []thunderdome.ImportItem, truncated bool) thunderdome.Impor
 		Total: len(items), Comments: comments, Attachments: attachments, AttachmentBytes: attachmentBytes, Pictures: pictures,
 		Truncated: truncated,
 		Sprints:   sortedGroups(sprints), Releases: sortedGroups(releases),
-		Types: sortedCounts(types), Statuses: sortedCounts(statuses), Priorities: sortedCounts(priorities),
+		Types: sortedCounts(types), Statuses: sortedCounts(statuses), Priorities: sortedPriorities(priorities),
 		People: make([]thunderdome.ImportPersonCount, 0, len(people)), Findings: make([]thunderdome.ImportFinding, 0, len(findings)),
 	}
 	for _, p := range people {
@@ -221,4 +223,27 @@ func sortedGroups(groups map[string]*thunderdome.ImportGroupCount) []thunderdome
 	})
 
 	return list
+}
+
+// sortedPriorities puts the priorities in the order the other tool has them, highest first, those it didn't place
+// after, and each by how many issues have it
+func sortedPriorities(counts map[string]*thunderdome.ImportCount) []thunderdome.ImportCount {
+	list := sortedCounts(counts)
+	slices.SortStableFunc(list, comparePriorities)
+
+	return list
+}
+
+// comparePriorities orders by the place in the other tool's order, with those that have none last
+func comparePriorities(a, b thunderdome.ImportCount) int {
+	switch {
+	case a.Rank == b.Rank:
+		return 0
+	case a.Rank == 0:
+		return 1
+	case b.Rank == 0:
+		return -1
+	}
+
+	return cmp.Compare(a.Rank, b.Rank)
 }

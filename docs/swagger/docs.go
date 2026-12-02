@@ -34437,6 +34437,10 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
+                },
+                "rank": {
+                    "description": "Rank is a priority's place in the other tool's own order, 1 being the highest, and 0 when that isn't known",
+                    "type": "integer"
                 }
             }
         },

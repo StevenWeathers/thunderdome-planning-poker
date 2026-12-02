@@ -113,6 +113,8 @@ type ImportItem struct {
 	// StatusCategory is ItemCategoryToDo, ItemCategoryInProgress or ItemCategoryDone
 	StatusCategory string `json:"statusCategory"`
 	Priority       string `json:"priority"`
+	// PriorityRank is where the priority comes in the tool's own order, 1 being the highest, and 0 when it isn't known
+	PriorityRank int `json:"priorityRank,omitempty"`
 
 	Labels      []string `json:"labels"`
 	StoryPoints string   `json:"storyPoints"`
@@ -193,6 +195,8 @@ type ImportCount struct {
 	IsSubTask bool `json:"isSubTask,omitempty"`
 	// Category is the category of a status
 	Category string `json:"category,omitempty"`
+	// Rank is a priority's place in the other tool's own order, 1 being the highest, and 0 when that isn't known
+	Rank int `json:"rank,omitempty"`
 }
 
 // ImportPersonCount is how many issues a person is named on
