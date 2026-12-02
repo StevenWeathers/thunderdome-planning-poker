@@ -1770,6 +1770,10 @@ const fr: Translation = {
   projectImportPreviewAttachmentsLeftOut:
     "{count} fichiers ne peuvent pas être copiés : leur type n'est pas accepté, ils sont trop volumineux ou dépassent le nombre qu'un ticket peut avoir.",
   projectImportCopyingFiles: 'Copie des fichiers',
+  projectImportPicturesCopy: 'Copier les images des descriptions et des commentaires ({count})',
+  projectImportPicturesNote:
+    '{count} images des descriptions et des commentaires sont aussi copiées et affichées dans le texte.',
+  projectImportPreviewPictures: '{count} images des descriptions et des commentaires seront copiées.',
   projectImportCopiedCount: "{count} fichiers traités jusqu'ici",
   projectImportReportFiles:
     "{copied} fichiers copiés, {skipped} laissés de côté et {failed} n'ont pas pu être récupérés.",

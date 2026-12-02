@@ -99,3 +99,53 @@ func TestExportingAttachments(t *testing.T) {
 		})
 	}
 }
+
+func TestExportingPicturesOfDescriptionsAndComments(t *testing.T) {
+	issues := `{"issues":[
+		{"id":"1","key":"ABC-1","fields":{"summary":"Pictures","issuetype":{"name":"Task"},
+			"status":{"name":"Open","statusCategory":{"key":"new"}},
+			"comment":{"total":2,"startAt":0,"maxResults":50,"comments":[
+				{"id":"10","body":"x","created":"2026-01-02T03:04:05.000+0000"},
+				{"id":"11","body":"y","created":"2026-01-02T03:04:06.000+0000"}]}},
+		"renderedFields":{"description":"<p>Look <img src=\"/secure/attachment/1/a.png\" alt=\"a\"/> and <img src=\"https://elsewhere.example.com/b.png\"/></p>",
+			"comment":{"comments":[
+				{"id":"10","body":"<p><img src=\"/secure/attachment/2/c.png\" alt=\"c\"/></p>"},
+				{"id":"11","body":"<p>No picture</p>"}]}}},
+		{"id":"2","key":"ABC-2","fields":{"summary":"None","issuetype":{"name":"Task"},
+			"status":{"name":"Open","statusCategory":{"key":"new"}}},
+		"renderedFields":{"description":"<p>Plain</p>"}}],"total":2}`
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/rest/api/2/field":
+			_, _ = w.Write([]byte(`[]`))
+		case "/rest/api/2/search":
+			_, _ = w.Write([]byte(issues))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	client, err := providers["data center"].Open(
+		thunderdome.Connection{Provider: thunderdome.ProviderJiraDataCenter, BaseURL: server.URL, APIURL: server.URL},
+		integration.StaticToken("token"), httpx.New(httpx.Options{}))
+	require.NoError(t, err)
+
+	page, err := client.(integration.Exporter).Export(context.Background(), "ABC", "")
+
+	require.NoError(t, err)
+	require.Len(t, page.Items, 2)
+	first := page.Items[0]
+	// the picture of Jira's own site is kept to be copied, the other is not Jira's to copy
+	assert.Contains(t, first.DescriptionImagesHTML, `<img src="`+server.URL+`/secure/attachment/1/a.png"`)
+	assert.NotContains(t, first.DescriptionImagesHTML, `<img src="https://elsewhere`)
+	// the text that is shown without them still has links
+	assert.NotContains(t, first.DescriptionHTML, "<img")
+	require.Len(t, first.Comments, 2)
+	assert.Contains(t, first.Comments[0].ImagesHTML, "/secure/attachment/2/c.png")
+	assert.Empty(t, first.Comments[1].ImagesHTML, "a comment with no picture has no second text")
+	assert.Equal(t, 2, first.Pictures)
+
+	assert.Empty(t, page.Items[1].DescriptionImagesHTML)
+	assert.Zero(t, page.Items[1].Pictures)
+}

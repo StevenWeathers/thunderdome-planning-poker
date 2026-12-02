@@ -444,6 +444,10 @@ test.describe(
       const projectId = created.rows[0].id;
 
       const ada = { key: "ada", displayName: "Ada Jira", emailAddress: member.email };
+      // no pictures in the descriptions, which would be copied too
+      for (const issue of fakeJira.issues) {
+        issue.descriptionHtml = "";
+      }
       fakeJira.issues[0].attachments = [
         {
           id: "101",
@@ -549,6 +553,81 @@ test.describe(
         [created.rows[0].id],
       );
       expect(stored.rows[0].count).toBe(0);
+    });
+
+    test("shows the pictures of descriptions and comments as copies", async ({
+      page,
+      member,
+      connection,
+      fakeJira,
+      testDatabase,
+    }) => {
+      const { seeder, pool } = testDatabase;
+      const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+      const org = await seeder.createOrganization(`Pic Org ${run}`, member.id);
+      const team = await seeder.createOrgTeam(`Pic Team ${run}`, org.id);
+      await seeder.addUserToTeam(member.id, team.id);
+      const created = await pool.query(
+        `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('PIC', $1, $2) RETURNING id`,
+        [`Pictures ${run}`, team.id],
+      );
+      const projectId = created.rows[0].id;
+
+      // the first issue's description shows a picture of Jira's, and a comment shows it too, and another that isn't one
+      fakeJira.issues[0].comments = [
+        {
+          id: "1",
+          text: "Same one",
+          html: '<p>Again <img src="/secure/attachment/1/shot.png" alt="shot.png"/></p>',
+        },
+        {
+          id: "2",
+          text: "Not one",
+          html: '<p>Notes <img src="/secure/attachment/9/notes.txt" alt="notes"/></p>',
+        },
+      ];
+
+      const importing = new ProjectImportPage(page);
+      await importing.goto(projectId);
+      await importing.read(connection.id);
+      await expect(page.getByTestId("import-attachments")).toContainText(
+        "Copy the pictures in descriptions and comments (5)",
+      );
+      await importing.previewButton.click();
+      await expect(page.getByTestId("import-preview-pictures")).toContainText("5 pictures");
+      await importing.runButton.click();
+      await expect(importing.report).toContainText("3 made", { timeout: 30_000 });
+      // the pictures of the first issue and the mock-up of the third are copied, the two that aren't pictures stay links
+      await expect(page.getByTestId("import-report-files")).toContainText(
+        "3 files copied, 2 left out",
+      );
+
+      const items = new ProjectItemsPage(page);
+      await items.goto(projectId);
+      await items.openPage("Fix the login page");
+      // the description shows a copy, which is served from here and is a picture
+      const description = page.getByTestId("item-main").locator("img").first();
+      await expect(description).toHaveAttribute(
+        "src",
+        new RegExp(`/api/projects/${projectId}/images/`),
+      );
+      await expect
+        .poll(() => description.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBeGreaterThan(0);
+      const comments = page.getByTestId("comment");
+      await expect(comments.nth(0).locator("img")).toHaveAttribute(
+        "src",
+        new RegExp(`/api/projects/${projectId}/images/`),
+      );
+      // what wasn't a picture is a link to Jira, not a broken image
+      await expect(comments.nth(1).locator("img")).toHaveCount(0);
+      await expect(comments.nth(1).getByRole("link", { name: "notes" })).toBeVisible();
+      // the picture used twice was kept once, so there are two
+      const pictures = await pool.query(
+        `SELECT COUNT(*)::int AS count FROM thunderdome.project_image WHERE project_id = $1`,
+        [projectId],
+      );
+      expect(pictures.rows[0].count).toBe(2);
     });
 
     test("is for those who administer the project", async ({ page, member, testDatabase }) => {

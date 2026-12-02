@@ -2471,6 +2471,10 @@ definitions:
         description: PeopleMatched and PeopleAsText count the people named, by whether
           they became a user
         type: integer
+      pictures:
+        description: Pictures is how many in descriptions and comments are copied,
+          those of the other tool's own site
+        type: integer
     type: object
   thunderdome.ImportProgress:
     properties:
@@ -2514,6 +2518,9 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.ImportPersonCount'
         type: array
+      pictures:
+        description: Pictures is how many the descriptions and comments show
+        type: integer
       priorities:
         items:
           $ref: '#/definitions/thunderdome.ImportCount'

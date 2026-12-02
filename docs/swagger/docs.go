@@ -34608,6 +34608,10 @@ const docTemplate = `{
                 "peopleMatched": {
                     "description": "PeopleMatched and PeopleAsText count the people named, by whether they became a user",
                     "type": "integer"
+                },
+                "pictures": {
+                    "description": "Pictures is how many in descriptions and comments are copied, those of the other tool's own site",
+                    "type": "integer"
                 }
             }
         },
@@ -34667,6 +34671,10 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/thunderdome.ImportPersonCount"
                     }
+                },
+                "pictures": {
+                    "description": "Pictures is how many the descriptions and comments show",
+                    "type": "integer"
                 },
                 "priorities": {
                     "type": "array",

@@ -1744,6 +1744,9 @@ const fa: Translation = {
   projectImportPreviewAttachmentsLeftOut:
     '{count} فایل را نمی‌توان کپی کرد: نوع آن‌ها پذیرفته نیست، بیش از حد بزرگ‌اند یا از تعداد مجاز یک مسئله بیشترند.',
   projectImportCopyingFiles: 'در حال کپی فایل‌ها',
+  projectImportPicturesCopy: 'کپی تصاویر توضیحات و نظرها ({count})',
+  projectImportPicturesNote: '{count} تصویر در توضیحات و نظرها نیز کپی و در متن نمایش داده می‌شود.',
+  projectImportPreviewPictures: '{count} تصویر در توضیحات و نظرها کپی خواهد شد.',
   projectImportCopiedCount: 'تا اکنون {count} فایل انجام شده است',
   projectImportReportFiles: '{copied} فایل کپی شد، {skipped} کنار گذاشته شد و {failed} فایل دریافت نشد.',
   projectImportSprintsReleases: 'اسپرینت‌ها و انتشارها',

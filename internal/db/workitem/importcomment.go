@@ -34,9 +34,11 @@ func (s *Service) importComments(ctx context.Context, tx *sql.Tx, itemID string,
 		}
 
 		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO thunderdome.project_item_comment (item_id, user_id, content, created_at, updated_at, imported_author)
-			VALUES ($1, NULLIF($2, '')::uuid, $3, $4, $5, $6)`,
-			itemID, userID, content, created, updated, name); err != nil {
+			`INSERT INTO thunderdome.project_item_comment
+				(item_id, user_id, content, created_at, updated_at, imported_author, external_id)
+			VALUES ($1, NULLIF($2, '')::uuid, $3, $4, $5, $6, NULLIF($7, ''))
+			ON CONFLICT (item_id, external_id) WHERE external_id IS NOT NULL DO NOTHING`,
+			itemID, userID, content, created, updated, name, comment.ID); err != nil {
 			return fmt.Errorf("create imported comment: %w", err)
 		}
 	}

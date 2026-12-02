@@ -34,6 +34,8 @@ export interface ImportSummary {
   /** how many files the issues have, and how large they are altogether in bytes */
   attachments?: number;
   attachmentBytes?: number;
+  /** how many pictures the descriptions and comments show */
+  pictures?: number;
   sprints: ImportGroupCount[];
   releases: ImportGroupCount[];
   truncated: boolean;
@@ -83,6 +85,7 @@ export interface ImportPreview {
   attachments?: number;
   attachmentBytes?: number;
   attachmentsLeftOut?: number;
+  pictures?: number;
   newSprints: number;
   newReleases: number;
   parentDropped: number;

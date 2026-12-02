@@ -7036,6 +7036,21 @@ type RootTranslation = {
 	 */
 	projectImportCopyingFiles: string
 	/**
+	 * C​o​p​y​ ​t​h​e​ ​p​i​c​t​u​r​e​s​ ​i​n​ ​d​e​s​c​r​i​p​t​i​o​n​s​ ​a​n​d​ ​c​o​m​m​e​n​t​s​ ​(​{​c​o​u​n​t​}​)
+	 * @param {unknown} count
+	 */
+	projectImportPicturesCopy: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​p​i​c​t​u​r​e​s​ ​i​n​ ​d​e​s​c​r​i​p​t​i​o​n​s​ ​a​n​d​ ​c​o​m​m​e​n​t​s​ ​a​r​e​ ​c​o​p​i​e​d​ ​t​o​o​,​ ​a​n​d​ ​s​h​o​w​n​ ​i​n​ ​t​h​e​ ​t​e​x​t​.
+	 * @param {unknown} count
+	 */
+	projectImportPicturesNote: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​p​i​c​t​u​r​e​s​ ​i​n​ ​d​e​s​c​r​i​p​t​i​o​n​s​ ​a​n​d​ ​c​o​m​m​e​n​t​s​ ​w​i​l​l​ ​b​e​ ​c​o​p​i​e​d​.
+	 * @param {unknown} count
+	 */
+	projectImportPreviewPictures: RequiredParams<'count'>
+	/**
 	 * {​c​o​u​n​t​}​ ​f​i​l​e​s​ ​d​o​n​e​ ​s​o​ ​f​a​r
 	 * @param {unknown} count
 	 */
@@ -13931,6 +13946,18 @@ export type TranslationFunctions = {
 	 * Copying files
 	 */
 	projectImportCopyingFiles: () => LocalizedString
+	/**
+	 * Copy the pictures in descriptions and comments ({count})
+	 */
+	projectImportPicturesCopy: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {count} pictures in descriptions and comments are copied too, and shown in the text.
+	 */
+	projectImportPicturesNote: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {count} pictures in descriptions and comments will be copied.
+	 */
+	projectImportPreviewPictures: (arg: { count: unknown }) => LocalizedString
 	/**
 	 * {count} files done so far
 	 */

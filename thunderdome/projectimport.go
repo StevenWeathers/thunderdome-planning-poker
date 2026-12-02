@@ -35,9 +35,12 @@ type ImportComment struct {
 	ID     string        `json:"id"`
 	Author *ImportPerson `json:"author"`
 	// BodyHTML comes from the tool, so it must be sanitized before it is stored or shown
-	BodyHTML  string    `json:"bodyHtml"`
-	CreatedAt time.Time `json:"createdAt"`
-	UpdatedAt time.Time `json:"updatedAt"`
+	BodyHTML string `json:"bodyHtml"`
+	// ImagesHTML is the body again with the pictures of the tool's own site left in it, where there are any. They are
+	// copied, if asked for, and what is shown here is changed to show the copies.
+	ImagesHTML string    `json:"imagesHtml,omitempty"`
+	CreatedAt  time.Time `json:"createdAt"`
+	UpdatedAt  time.Time `json:"updatedAt"`
 }
 
 // the states of a sprint in another tool
@@ -97,6 +100,10 @@ type ImportItem struct {
 	// DescriptionHTML comes from the tool, so it must be sanitized before it is stored or shown. It is kept with the
 	// staged issue and never sent to a browser.
 	DescriptionHTML string `json:"descriptionHtml"`
+	// DescriptionImagesHTML is the description with its pictures left in, as ImportComment.ImagesHTML is
+	DescriptionImagesHTML string `json:"descriptionImagesHtml,omitempty"`
+	// Pictures is how many the description and the comments have
+	Pictures int `json:"pictures"`
 
 	// Type, Status and Priority are the tool's own names
 	Type string `json:"type"`
@@ -232,6 +239,8 @@ type ImportSummary struct {
 	// Attachments is how many files the issues have, and AttachmentBytes how large they are altogether
 	Attachments     int   `json:"attachments"`
 	AttachmentBytes int64 `json:"attachmentBytes"`
+	// Pictures is how many the descriptions and comments show
+	Pictures int `json:"pictures"`
 	// Truncated is set when the project has more issues than ImportMaxItems
 	Truncated  bool                `json:"truncated"`
 	Types      []ImportCount       `json:"types"`
@@ -308,6 +317,8 @@ type ImportPreview struct {
 	Attachments        int   `json:"attachments"`
 	AttachmentBytes    int64 `json:"attachmentBytes"`
 	AttachmentsLeftOut int   `json:"attachmentsLeftOut"`
+	// Pictures is how many in descriptions and comments are copied, those of the other tool's own site
+	Pictures int `json:"pictures"`
 	// NewSprints and NewReleases are those made, the others have a name the project already uses and are joined
 	NewSprints  int `json:"newSprints"`
 	NewReleases int `json:"newReleases"`
@@ -376,4 +387,20 @@ type ImportFiles struct {
 	SourceKey   string
 	ItemID      string
 	Attachments []ImportAttachment
+	// Description and Comments are there when they show pictures to copy, with the text as it was written and with the
+	// pictures in it
+	Description ImportPictures
+	Comments    []ImportCommentPictures
+}
+
+// ImportPictures is a text as it was written to a work item, and again with the pictures of the other tool in it
+type ImportPictures struct {
+	HTML       string
+	ImagesHTML string
+}
+
+// ImportCommentPictures is that for a comment, which the tool's own ID tells from the others
+type ImportCommentPictures struct {
+	ID string
+	ImportPictures
 }

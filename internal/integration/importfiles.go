@@ -3,9 +3,12 @@ package integration
 import (
 	"context"
 	"errors"
+	"strings"
 	"time"
 
 	"go.uber.org/zap"
+	"golang.org/x/net/html"
+	"golang.org/x/net/html/atom"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -123,8 +126,92 @@ func (s *Service) copyIssueFiles(ctx context.Context, actor Actor, imp thunderdo
 			}
 		}
 
+		pictures, left, err := s.copyTextPictures(ctx, f, imp, task)
+		if err != nil {
+			return err
+		}
+		copied += pictures
+		skipped += left
+
 		return nil
 	})
 
 	return copied, skipped, failed, err
+}
+
+// copyTextPictures copies the pictures of the other tool that an issue's description and comments show, and has the
+// texts show the copies. What can't be copied stays a link to the tool, as it was written. It returns how many were
+// copied and how many stayed links.
+func (s *Service) copyTextPictures(ctx context.Context, f Fetcher, imp thunderdome.ProjectImport,
+	task thunderdome.ImportFiles,
+) (copied int, left int, err error) {
+	// a picture used twice is fetched once
+	bound := map[string]string{}
+	keep := func(ctx context.Context, _ string, image thunderdome.ProjectImage) (string, error) {
+		id, err := s.Writer.AddImportedPicture(ctx, imp, image)
+		if err != nil {
+			return "", err
+		}
+
+		return "/api/projects/" + imp.ProjectID + "/images/" + id, nil
+	}
+
+	type text struct {
+		pictures thunderdome.ImportPictures
+		replace  func(replacement string) (bool, error)
+	}
+	var texts []text
+	if task.Description.ImagesHTML != "" {
+		texts = append(texts, text{task.Description, func(replacement string) (bool, error) {
+			return s.Writer.ReplaceImportedDescription(ctx, imp, task.ItemID, task.Description.HTML, replacement)
+		}})
+	}
+	for _, c := range task.Comments {
+		texts = append(texts, text{c.ImportPictures, func(replacement string) (bool, error) {
+			return s.Writer.ReplaceImportedComment(ctx, imp, task.ItemID, c.ID, c.HTML, replacement)
+		}})
+	}
+
+	for _, t := range texts {
+		body := &html.Node{Type: html.ElementNode, Data: "body", DataAtom: atom.Body}
+		nodes, err := html.ParseFragment(strings.NewReader(t.pictures.ImagesHTML), body)
+		if err != nil {
+			left++
+			continue
+		}
+		for _, node := range nodes {
+			body.AppendChild(node)
+		}
+
+		copier := imageCopy{service: s, fetcher: f, keep: keep, bound: bound}
+		res, err := copier.run(ctx, body)
+		if err != nil {
+			return copied, left, err
+		}
+		if res != nil {
+			// the work item is gone, which leaves nothing to show them
+			return copied, left, nil
+		}
+
+		var rendered strings.Builder
+		for node := body.FirstChild; node != nil; node = node.NextSibling {
+			if err := html.Render(&rendered, node); err != nil {
+				left += copier.copied + copier.left
+				continue
+			}
+		}
+		applied, err := t.replace(rendered.String())
+		if err != nil {
+			return copied, left, err
+		}
+		if !applied {
+			// changed meanwhile, which is left as it is. What was copied for it is pruned when nothing shows it.
+			left += copier.copied + copier.left
+			continue
+		}
+		copied += copier.copied
+		left += copier.left
+	}
+
+	return copied, left, nil
 }
