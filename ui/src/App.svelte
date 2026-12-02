@@ -205,6 +205,21 @@
   router.on(`${appRoutes.organization}/:organizationId/users`, params => {
     showPage(() => import('./pages/organization/OrganizationUsers.svelte'), params, 'organization-users');
   });
+  router.on(`${appRoutes.organization}/:organizationId/settings`, params => {
+    showPage(() => import('./pages/organization/OrganizationSettings.svelte'), params, 'organization-settings');
+  });
+  router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/settings`, params => {
+    showPage(() => import('./pages/department/DepartmentSettings.svelte'), params, 'department-settings');
+  });
+  router.on(`${appRoutes.organization}/:organizationId/team/:teamId/settings`, params => {
+    showPage(() => import('./pages/team/TeamSettings.svelte'), params, 'team-settings');
+  });
+  router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId/settings`, params => {
+    showPage(() => import('./pages/team/TeamSettings.svelte'), params, 'team-settings');
+  });
+  router.on(`${appRoutes.team}/:teamId/settings`, params => {
+    showPage(() => import('./pages/team/TeamSettings.svelte'), params, 'team-settings');
+  });
   router.on(`${appRoutes.organization}/:organizationId/teams`, params => {
     showPage(() => import('./pages/organization/OrganizationTeams.svelte'), params, 'organization-teams');
   });

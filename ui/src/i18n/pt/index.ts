@@ -1932,6 +1932,9 @@ const pt: Translation = {
   workItemWorkflowLoadError: 'Não foi possível carregar o fluxo de trabalho.',
   workItemWorkflowNone: 'Sem regras para este tipo. Os itens de trabalho podem ir para qualquer estado.',
   workItemWorkflowNeeds: 'Requer',
+  settings: 'Configurações',
+  settingsPoker: 'Poker Planning',
+  settingsSections: 'Seções de configurações',
   workItemTransitionNotAllowed: 'O fluxo de trabalho não permite que este item vá para esse status.',
   workItemFieldsRequired: 'Preencha {fields:string} antes de ir para este status.',
 };
