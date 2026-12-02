@@ -95,6 +95,8 @@ type exportFields struct {
 	storyPoints string
 	epicLink    string
 	sprint      string
+	// priorities are the places priorities have in the site's own order, 1 being the highest
+	priorities map[string]int
 }
 
 // Export returns a page of the issues of a project with everything an import needs, oldest first
@@ -184,6 +186,7 @@ func (c *client) exportFields(ctx context.Context, jira api) (exportFields, erro
 	}
 
 	var found exportFields
+	found.priorities = c.priorityOrder(ctx, jira)
 	for _, field := range all {
 		if !customField.MatchString(field.ID) {
 			continue
@@ -250,6 +253,7 @@ func (c *client) importItem(issue jiraIssue, custom exportFields) thunderdome.Im
 	named.Name = ""
 	if read("priority", &named) {
 		item.Priority = named.Name
+		item.PriorityRank = custom.priorities[named.Name]
 	}
 
 	var parent struct {
@@ -563,4 +567,23 @@ func (c *client) setAttachments(item *thunderdome.ImportItem, read func(name str
 		}
 		item.Attachments = append(item.Attachments, file)
 	}
+}
+
+// priorityOrder reads where the site puts each priority, which Jira lists from the highest to the lowest. Without it
+// the priorities are matched all the same, so a site that won't say is not an error.
+func (c *client) priorityOrder(ctx context.Context, jira api) map[string]int {
+	var list []struct {
+		Name string `json:"name"`
+	}
+	order := map[string]int{}
+	if err := jira.Call(ctx, http.MethodGet, "priority", nil, &list); err != nil {
+		return order
+	}
+	for i, p := range list {
+		if _, seen := order[p.Name]; !seen && p.Name != "" {
+			order[p.Name] = i + 1
+		}
+	}
+
+	return order
 }

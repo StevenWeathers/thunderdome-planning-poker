@@ -630,6 +630,61 @@ test.describe(
       expect(pictures.rows[0].count).toBe(2);
     });
 
+    test("makes the priorities in the order Jira ranks them, whatever their names", async ({
+      page,
+      member,
+      connection,
+      fakeJira,
+      testDatabase,
+    }) => {
+      const { seeder, pool } = testDatabase;
+      const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+      const org = await seeder.createOrganization(`Rank Org ${run}`, member.id);
+      const team = await seeder.createOrgTeam(`Rank Team ${run}`, org.id);
+      await seeder.addUserToTeam(member.id, team.id);
+      const created = await pool.query(
+        `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('RNK', $1, $2) RETURNING id`,
+        [`Rank ${run}`, team.id],
+      );
+
+      // in the alphabet they would come the other way round
+      fakeJira.priorities = ["Showstopper", "Critical", "Annoying"];
+      fakeJira.issues[0].priority = "Annoying";
+      fakeJira.issues[1].priority = "Showstopper";
+      fakeJira.issues[2].priority = "Critical";
+
+      const importing = new ProjectImportPage(page);
+      await importing.goto(created.rows[0].id);
+      await importing.read(connection.id);
+
+      // the match lists them highest first
+      const listed = await page
+        .locator('[data-testid^="map-priority-"]')
+        .evaluateAll((selects) => selects.map((s) => s.getAttribute("data-testid")));
+      expect(listed).toEqual([
+        "map-priority-Showstopper",
+        "map-priority-Critical",
+        "map-priority-Annoying",
+      ]);
+
+      for (const name of ["Showstopper", "Critical", "Annoying"]) {
+        await importing.prioritySelect(name).selectOption("create");
+      }
+      await importing.run();
+      await expect(importing.report).toContainText("3 made");
+
+      // lower comes first here, so the one Jira ranks highest has the lowest level
+      const ranked = await pool.query(
+        "SELECT name FROM thunderdome.item_priority WHERE team_id = $1 ORDER BY priority_level",
+        [team.id],
+      );
+      expect(ranked.rows.map((r: { name: string }) => r.name)).toEqual([
+        "Showstopper",
+        "Critical",
+        "Annoying",
+      ]);
+    });
+
     test("is for those who administer the project", async ({ page, member, testDatabase }) => {
       const { seeder, pool } = testDatabase;
       const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;

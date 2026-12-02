@@ -350,7 +350,10 @@ func (s *Service) createEntries(ctx context.Context, projectID string, summary t
 			return mapping, err
 		}
 	}
-	for _, c := range counts(summary.Priorities) {
+	// in the other tool's own order, so that they rank here as they did there
+	priorities := counts(summary.Priorities)
+	slices.SortStableFunc(priorities, comparePriorities)
+	for _, c := range priorities {
 		if mapping.Priorities[c.Name] != thunderdome.ImportMappingCreate {
 			continue
 		}
