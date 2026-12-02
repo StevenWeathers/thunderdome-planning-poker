@@ -279,4 +279,75 @@ describe('RichTextEditor', () => {
       expect(latest(onChange).container.querySelector('a')?.getAttribute('href')).toBe('https://example.com/docs'),
     );
   });
+
+  it('sets subscript and superscript from the toolbar', async () => {
+    const { onChange, textbox } = setup('<p>H2O x2</p>');
+
+    await userEvent.click(textbox.getByText('H2O x2'));
+    await userEvent.keyboard('{Control>}a{/Control}');
+    const subscript = page.getByRole('button', { name: 'Subscript' });
+    await userEvent.click(subscript);
+    await expect.element(subscript).toHaveAttribute('aria-pressed', 'true');
+    await vi.waitFor(() => expect(latest(onChange).container.querySelector('sub')?.textContent).toBe('H2O x2'));
+
+    // a text can't be both, so the other button replaces it
+    await userEvent.click(page.getByRole('button', { name: 'Superscript' }));
+    await vi.waitFor(() => expect(latest(onChange).container.querySelector('sup')?.textContent).toBe('H2O x2'));
+    expect(latest(onChange).container.querySelector('sub')).toBeNull();
+  });
+
+  it('indents and outdents a paragraph from the toolbar', async () => {
+    const { onChange, textbox } = setup('<p>step</p>');
+
+    await userEvent.click(textbox.getByText('step'));
+    await userEvent.click(page.getByRole('button', { name: 'Increase indent' }));
+    await vi.waitFor(() =>
+      expect(latest(onChange).container.querySelector('p')?.style.paddingInlineStart).toBe('40px'),
+    );
+
+    await userEvent.click(page.getByRole('button', { name: 'Decrease indent' }));
+    await vi.waitFor(() => expect(latest(onChange).container.querySelector('p')?.style.paddingInlineStart).toBe(''));
+  });
+
+  it('nests a list item when indented', async () => {
+    const { onChange, textbox } = setup('<ul><li>one</li><li>two</li></ul>');
+
+    await userEvent.click(textbox.getByText('two'));
+    await userEvent.click(page.getByRole('button', { name: 'Increase indent' }));
+
+    await vi.waitFor(() => expect(latest(onChange).container.querySelector('ul ul li')?.textContent).toBe('two'));
+  });
+
+  it('keeps the alignment, indent and sub/superscript of Quill content through an edit', async () => {
+    const { onChange, textbox } = setup(
+      '<p class="ql-align-center">mid</p><p class="ql-indent-2">deep</p>' +
+        '<ul><li>a</li><li class="ql-indent-1">b</li></ul><p>H<sub>2</sub>O x<sup>2</sup></p>',
+    );
+    await expect.element(textbox.getByText('mid')).toBeVisible();
+
+    await userEvent.click(textbox.getByText('mid'));
+    await userEvent.keyboard('{End}!');
+
+    await vi.waitFor(() => expect(latest(onChange).container.textContent).toContain('mid!'));
+    const { container } = latest(onChange);
+    const paragraphs = container.querySelectorAll<HTMLElement>('p');
+    expect(paragraphs[0].style.textAlign).toBe('center');
+    expect(paragraphs[1].style.paddingInlineStart).toBe('80px');
+    expect(container.querySelector('ul ul li')?.textContent).toBe('b');
+    expect(container.querySelector('sub')?.textContent).toBe('2');
+    expect(container.querySelector('sup')?.textContent).toBe('2');
+  });
+
+  it('keeps the direction of right to left content', async () => {
+    const { onChange, textbox } = setup('<p class="ql-direction-rtl ql-align-right">مرحبا</p>');
+    await expect.element(textbox.getByText('مرحبا')).toBeVisible();
+
+    await userEvent.click(textbox.getByText('مرحبا'));
+    await userEvent.keyboard('{End}!');
+
+    await vi.waitFor(() => expect(latest(onChange).container.textContent).toContain('!'));
+    const paragraph = latest(onChange).container.querySelector<HTMLElement>('p');
+    expect(paragraph?.getAttribute('dir')).toBe('rtl');
+    expect(paragraph?.style.textAlign).toBe('right');
+  });
 });

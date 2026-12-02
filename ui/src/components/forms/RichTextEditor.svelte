@@ -1,9 +1,25 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { Bold, ImagePlus, Italic, Link, List, ListOrdered, Redo2, Strikethrough, Table, Underline, Undo2 } from '@lucide/svelte';
+  import {
+    Bold,
+    ImagePlus,
+    IndentDecrease,
+    IndentIncrease,
+    Italic,
+    Link,
+    List,
+    ListOrdered,
+    Redo2,
+    Strikethrough,
+    Subscript,
+    Superscript,
+    Table,
+    Underline,
+    Undo2,
+  } from '@lucide/svelte';
   import { HIGHLIGHT_COLORS,
     LINK_PATTERN,
-    TEXT_COLORS, createRichTextEditor, type BlockType, type ListType, type MentionKey, type RichTextState } from './richTextEditor';
+    TEXT_COLORS, createRichTextEditor, type BlockType, type ListType, type MentionKey, type RichTextState, type TextStyle } from './richTextEditor';
   import { itemColorName } from '../workitem/itemLookups';
   import LL from '../../i18n/i18n-svelte';
 
@@ -82,7 +98,7 @@
   });
   let linkUrl = $state<string | null>(null);
 
-  const format = (style: 'bold' | 'italic' | 'underline' | 'strikethrough') => editor?.format(style);
+  const format = (style: TextStyle) => editor?.format(style);
 
   function toggleList(type: ListType) {
     if (current.blockType === type) {
@@ -203,6 +219,20 @@
       click: () => format('strikethrough'),
     },
     {
+      name: 'subscript',
+      label: $LL.richTextSubscript(),
+      icon: Subscript,
+      pressed: current.formats.subscript,
+      click: () => format('subscript'),
+    },
+    {
+      name: 'superscript',
+      label: $LL.richTextSuperscript(),
+      icon: Superscript,
+      pressed: current.formats.superscript,
+      click: () => format('superscript'),
+    },
+    {
       name: 'bullet',
       label: $LL.richTextBulletList(),
       icon: List,
@@ -217,6 +247,11 @@
       click: () => toggleList('number'),
     },
     { name: 'link', label: $LL.richTextLink(), icon: Link, pressed: current.inLink, click: toggleLink },
+  ]);
+
+  const indents = $derived([
+    { name: 'outdent', label: $LL.richTextOutdent(), icon: IndentDecrease, click: () => editor?.outdent() },
+    { name: 'indent', label: $LL.richTextIndent(), icon: IndentIncrease, click: () => editor?.indent() },
   ]);
 
   const colorPickers = $derived([
@@ -292,6 +327,13 @@
         onclick={toggle.click}
       >
         <Icon class="h-4 w-4" aria-hidden="true" />
+      </button>
+    {/each}
+
+    {#each indents as action (action.name)}
+      {@const Icon = action.icon}
+      <button type="button" class={buttonClass} aria-label={action.label} title={action.label} onclick={action.click}>
+        <Icon class="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
       </button>
     {/each}
 
