@@ -7352,6 +7352,70 @@ type RootTranslation = {
 	 */
 	workItemCloneError: string
 	/**
+	 * M​o​v​e​ ​t​o​ ​p​r​o​j​e​c​t
+	 */
+	workItemMoveToProject: string
+	/**
+	 * M​o​v​e​ ​{​k​e​y​}​ ​t​o​ ​a​n​o​t​h​e​r​ ​p​r​o​j​e​c​t
+	 * @param {string} key
+	 */
+	workItemMoveTitle: RequiredParams<'key'>
+	/**
+	 * M​o​v​e​ ​t​o
+	 */
+	workItemMoveTarget: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​p​r​o​j​e​c​t
+	 */
+	workItemMoveChooseProject: string
+	/**
+	 * M​o​v​e​s​ ​{​c​o​u​n​t​}​ ​i​t​e​m​(​s​)​,​ ​s​u​b​-​i​t​e​m​s​ ​i​n​c​l​u​d​e​d​,​ ​w​i​t​h​ ​t​h​e​i​r​ ​c​o​m​m​e​n​t​s​,​ ​f​i​l​e​s​,​ ​l​i​n​k​s​ ​a​n​d​ ​h​i​s​t​o​r​y​.​ ​T​h​e​y​ ​g​e​t​ ​n​e​w​ ​k​e​y​s​,​ ​a​n​d​ ​t​h​e​ ​o​l​d​ ​k​e​y​s​ ​a​n​d​ ​l​i​n​k​s​ ​s​t​i​l​l​ ​l​e​a​d​ ​t​o​ ​t​h​e​m​.​ ​S​p​r​i​n​t​ ​a​n​d​ ​r​e​l​e​a​s​e​ ​a​r​e​ ​c​l​e​a​r​e​d​,​ ​a​n​d​ ​p​e​o​p​l​e​ ​w​h​o​ ​c​a​n​'​t​ ​o​p​e​n​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​a​r​e​ ​n​o​ ​l​o​n​g​e​r​ ​a​s​s​i​g​n​e​d​ ​o​r​ ​w​a​t​c​h​i​n​g​.
+	 * @param {number} count
+	 */
+	workItemMoveSummary: RequiredParams<'count'>
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​m​a​t​c​h
+	 */
+	workItemMoveChoose: string
+	/**
+	 * C​r​e​a​t​e​ ​"​{​n​a​m​e​}​"​ ​i​n​ ​t​h​e​ ​p​r​o​j​e​c​t
+	 * @param {string} name
+	 */
+	workItemMoveCreate: RequiredParams<'name'>
+	/**
+	 * M​o​v​e
+	 */
+	workItemMoveSubmit: string
+	/**
+	 * M​o​v​e​d​ ​a​s​ ​{​k​e​y​}​.
+	 * @param {string} key
+	 */
+	workItemMoved: RequiredParams<'key'>
+	/**
+	 * C​o​u​l​d​n​'​t​ ​m​o​v​e​ ​t​h​e​ ​i​t​e​m​.
+	 */
+	workItemMoveError: string
+	/**
+	 * T​h​e​ ​i​t​e​m​ ​c​a​n​'​t​ ​b​e​ ​m​o​v​e​d​ ​w​i​t​h​ ​t​h​e​s​e​ ​c​h​o​i​c​e​s​.
+	 */
+	workItemMoveInvalid: string
+	/**
+	 * M​o​v​i​n​g​ ​i​t​e​m​s​ ​b​e​t​w​e​e​n​ ​p​r​o​j​e​c​t​s​ ​n​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​ ​o​n​ ​o​n​e​ ​o​f​ ​t​h​e​ ​t​w​o​ ​p​r​o​j​e​c​t​s​.
+	 */
+	workItemMoveSubscription: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​p​r​o​j​e​c​t​s​ ​o​r​ ​w​h​a​t​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​o​f​f​e​r​s​.
+	 */
+	workItemMovePreviewError: string
+	/**
+	 * Y​o​u​ ​n​e​e​d​ ​t​o​ ​b​e​ ​a​ ​m​e​m​b​e​r​ ​o​f​ ​t​h​a​t​ ​p​r​o​j​e​c​t​,​ ​n​o​t​ ​a​ ​v​i​e​w​e​r​,​ ​t​o​ ​m​o​v​e​ ​i​t​e​m​s​ ​t​o​ ​i​t​.
+	 */
+	workItemMoveNotMember: string
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​o​t​h​e​r​ ​p​r​o​j​e​c​t​s​ ​y​o​u​ ​c​a​n​ ​m​o​v​e​ ​t​h​i​s​ ​i​t​e​m​ ​t​o​.
+	 */
+	workItemMoveNoProjects: string
+	/**
 	 * W​o​r​k​ ​i​t​e​m
 	 */
 	sessionWorkItemTitle: string
@@ -14559,6 +14623,66 @@ export type TranslationFunctions = {
 	 * Couldn't clone the item.
 	 */
 	workItemCloneError: () => LocalizedString
+	/**
+	 * Move to project
+	 */
+	workItemMoveToProject: () => LocalizedString
+	/**
+	 * Move {key} to another project
+	 */
+	workItemMoveTitle: (arg: { key: string }) => LocalizedString
+	/**
+	 * Move to
+	 */
+	workItemMoveTarget: () => LocalizedString
+	/**
+	 * Choose a project
+	 */
+	workItemMoveChooseProject: () => LocalizedString
+	/**
+	 * Moves {count} item(s), sub-items included, with their comments, files, links and history. They get new keys, and the old keys and links still lead to them. Sprint and release are cleared, and people who can't open the project are no longer assigned or watching.
+	 */
+	workItemMoveSummary: (arg: { count: number }) => LocalizedString
+	/**
+	 * Choose a match
+	 */
+	workItemMoveChoose: () => LocalizedString
+	/**
+	 * Create "{name}" in the project
+	 */
+	workItemMoveCreate: (arg: { name: string }) => LocalizedString
+	/**
+	 * Move
+	 */
+	workItemMoveSubmit: () => LocalizedString
+	/**
+	 * Moved as {key}.
+	 */
+	workItemMoved: (arg: { key: string }) => LocalizedString
+	/**
+	 * Couldn't move the item.
+	 */
+	workItemMoveError: () => LocalizedString
+	/**
+	 * The item can't be moved with these choices.
+	 */
+	workItemMoveInvalid: () => LocalizedString
+	/**
+	 * Moving items between projects needs a subscription on one of the two projects.
+	 */
+	workItemMoveSubscription: () => LocalizedString
+	/**
+	 * Couldn't load the projects or what the project offers.
+	 */
+	workItemMovePreviewError: () => LocalizedString
+	/**
+	 * You need to be a member of that project, not a viewer, to move items to it.
+	 */
+	workItemMoveNotMember: () => LocalizedString
+	/**
+	 * There are no other projects you can move this item to.
+	 */
+	workItemMoveNoProjects: () => LocalizedString
 	/**
 	 * Work item
 	 */

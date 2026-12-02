@@ -621,6 +621,13 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   description, type, priority, story points, labels, assignees and parent. You are its reporter, it takes the first
   status offered and goes to the end of the order. Sub-items, comments, attachments, links, sprint, release and dates are
   not copied. An archived item can be cloned, and its copy is active.
+- **Move to project** (project admins) moves an item and its sub-items to another project you work in. They get the next
+  keys of that project, and their old keys and links still lead to them (a link to the old project redirects, and
+  searching an old key finds the item). Comments, links, attachments, web links, history, images and watchers go along.
+  The item's own parent stays behind, sprint and release are cleared, and people who can't open the new project are no
+  longer assigned or watching. Types, statuses and priorities the new project lacks under the same key are matched
+  by you in the dialog, or copied into the project's owner if you manage it. When subscriptions are enabled the source
+  or the target project must be subscribed.
 - On an item, **Add child** opens the form with the parent filled in, and a title alone can be added with the box
   below the child items. Progress counts the children with a **Done** status.
 - Labels are typed on the item, up to 10. Labels already used in the project are suggested, and capitals don't make a

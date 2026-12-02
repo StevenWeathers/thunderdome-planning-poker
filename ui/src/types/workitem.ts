@@ -78,6 +78,7 @@ export type ItemHistoryField =
   | 'imported'
   | 'archived'
   | 'restored'
+  | 'project'
   | 'title'
   | 'description'
   | 'type'
@@ -237,4 +238,34 @@ export type ItemAttachmentList = {
 export type SessionWorkItem = {
   recordId: string;
   item: LinkedItem;
+};
+
+/** what a type, status or priority of the moved items becomes in the target project */
+export type ItemMoveChoice = {
+  /** the entry of the target to use, none for a priority going without */
+  id: string;
+  /** makes a copy of the original in the target instead */
+  create: boolean;
+};
+
+/** a type, status or priority the moved items use, with the entry of the target under the same key */
+export type ItemMoveUsed = ItemLookup & {
+  count: number;
+  suggestedId: string;
+};
+
+export type ItemMovePreview = {
+  count: number;
+  types: ItemMoveUsed[];
+  statuses: ItemMoveUsed[];
+  priorities: ItemMoveUsed[];
+  canCreate: boolean;
+  target: ItemLookups;
+};
+
+/** where an item is now */
+export type ItemLocation = {
+  projectId: string;
+  itemId: string;
+  itemKey: string;
 };

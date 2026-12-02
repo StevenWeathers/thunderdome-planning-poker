@@ -13,6 +13,7 @@
   import ItemWebLinks from './ItemWebLinks.svelte';
   import ItemHistory from './ItemHistory.svelte';
   import ItemLinks from './ItemLinks.svelte';
+  import ItemMove from './ItemMove.svelte';
   import ItemPrint from './ItemPrint.svelte';
   import ItemTitle from './ItemTitle.svelte';
   import SubItems from './SubItems.svelte';
@@ -45,6 +46,8 @@
     onDeleted: () => void;
     /** after the item is cloned, with the clone */
     onCloned?: (clone: WorkItem) => void;
+    /** after the item is moved to another project, or found to be in one, with where it is */
+    onMoved?: (where: { projectId: string; itemId: string }) => void;
     /** whether there is typing that leaving would lose */
     onDirty?: (dirty: boolean) => void;
     xfetch: ApiClient;
@@ -60,6 +63,7 @@
     onChanged = () => {},
     onDeleted,
     onCloned = () => {},
+    onMoved = () => {},
     onDirty = () => {},
     xfetch,
     notifications,
@@ -76,6 +80,7 @@
   let showArchive = $state(false);
   let changingArchive = $state(false);
   let cloning = $state(false);
+  let showMove = $state(false);
   type Offer = { field: 'releaseId' | 'sprintId'; itemIds: string[]; groupId: string; name: string };
   // the items under this one that could follow it into its new release or sprint, asked about one at a time
   let offers = $state<Offer[]>([]);
@@ -101,7 +106,25 @@
 
   function failure() {
     failed = item === null;
+    if (failed) {
+      relocate();
+      return;
+    }
     notifications.danger($LL.workItemError());
+  }
+
+  // a link made before the item was moved leads to where it is now
+  function relocate() {
+    xfetch(`/api/work-items/${itemId}/location`)
+      .then(res => res.json())
+      .then(result => {
+        if (result.data.projectId !== projectId) {
+          onMoved({ projectId: result.data.projectId, itemId: result.data.itemId });
+          return;
+        }
+        notifications.danger($LL.workItemError());
+      })
+      .catch(() => notifications.danger($LL.workItemError()));
   }
 
   function getItem() {
@@ -332,6 +355,11 @@
             {$LL.workItemClone()}
           </HollowButton>
         {/if}
+        {#if isAdmin && !viewOnly}
+          <HollowButton onClick={() => (showMove = true)} testid="item-move-open">
+            {$LL.workItemMoveToProject()}
+          </HollowButton>
+        {/if}
         {#if viewOnly}
           <!-- viewers can't archive or restore -->
         {:else if archived}
@@ -558,6 +586,21 @@
       confirmBtnText={$LL.workItemArchive()}
       ariaLabel={$LL.workItemArchive()}
       permanent={false}
+    />
+  {/if}
+
+  {#if showMove}
+    <ItemMove
+      {projectId}
+      {item}
+      {xfetch}
+      {notifications}
+      toggleClose={() => (showMove = false)}
+      onMoved={moved => {
+        showMove = false;
+        onChanged();
+        onMoved({ projectId: moved.projectId, itemId: moved.id });
+      }}
     />
   {/if}
 

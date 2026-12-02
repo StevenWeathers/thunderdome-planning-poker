@@ -74,6 +74,10 @@
           onItem={loaded => (item = loaded)}
           onDirty={value => (dirty = value)}
           onCloned={clone => router.route(itemPath({ projectId, itemId: clone.id }))}
+          onMoved={where => {
+            dirty = false;
+            router.route(itemPath(where));
+          }}
           onDeleted={() => {
             // there is nothing left to save it to
             dirty = false;

@@ -702,6 +702,25 @@ definitions:
       typeId:
         type: string
     type: object
+  http.itemProjectMoveRequestBody:
+    properties:
+      priorities:
+        additionalProperties:
+          $ref: '#/definitions/thunderdome.ItemMoveChoice'
+        type: object
+      statuses:
+        additionalProperties:
+          $ref: '#/definitions/thunderdome.ItemMoveChoice'
+        type: object
+      targetProjectId:
+        type: string
+      types:
+        additionalProperties:
+          $ref: '#/definitions/thunderdome.ItemMoveChoice'
+        type: object
+    required:
+    - targetProjectId
+    type: object
   http.itemRankRequestBody:
     properties:
       afterId:
@@ -2857,6 +2876,15 @@ definitions:
       name:
         type: string
     type: object
+  thunderdome.ItemLocation:
+    properties:
+      itemId:
+        type: string
+      itemKey:
+        type: string
+      projectId:
+        type: string
+    type: object
   thunderdome.ItemLookup:
     properties:
       category:
@@ -2908,6 +2936,87 @@ definitions:
       types:
         items:
           $ref: '#/definitions/thunderdome.ItemLookup'
+        type: array
+    type: object
+  thunderdome.ItemMoveChoice:
+    properties:
+      create:
+        description: Create makes a copy of the original in the target project's owner
+          instead of using ID
+        type: boolean
+      id:
+        description: ID is the entry of the target project to use
+        type: string
+    type: object
+  thunderdome.ItemMoveLookup:
+    properties:
+      category:
+        description: 'Category is a status''s: todo, in_progress or done. Empty for
+          types and priorities'
+        type: string
+      color:
+        type: string
+      count:
+        description: Count is how many of the moved items use it
+        type: integer
+      description:
+        type: string
+      hidden:
+        description: Hidden entries are not offered for new use
+        type: boolean
+      hiddenByParent:
+        description: HiddenByParent entries can't be shown again by the scope listed
+        type: boolean
+      hierarchyLevel:
+        description: 'HierarchyLevel is a type''s level: 0 epic, 1 standard, 2 sub-task'
+        type: integer
+      id:
+        type: string
+      inherited:
+        description: Inherited entries belong to a parent of the scope listed, or
+          are global
+        type: boolean
+      isGlobal:
+        type: boolean
+      key:
+        description: Key identifies the entry within its owner, global entries are
+          translated by it
+        type: string
+      name:
+        type: string
+      sortOrder:
+        description: SortOrder is a status's position or a priority's level, lower
+          comes first
+        type: integer
+      suggestedId:
+        description: SuggestedID is the target entry with the same key, empty when
+          there is none
+        type: string
+    type: object
+  thunderdome.ItemMovePreview:
+    properties:
+      canCreate:
+        description: CanCreate is whether the person may copy entries into the target
+          project's owner
+        type: boolean
+      count:
+        description: Count is the item and the sub-items that go with it
+        type: integer
+      priorities:
+        items:
+          $ref: '#/definitions/thunderdome.ItemMoveLookup'
+        type: array
+      statuses:
+        items:
+          $ref: '#/definitions/thunderdome.ItemMoveLookup'
+        type: array
+      target:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ItemLookups'
+        description: Target is what the target project offers
+      types:
+        items:
+          $ref: '#/definitions/thunderdome.ItemMoveLookup'
         type: array
     type: object
   thunderdome.ItemProgress:
@@ -13903,6 +14012,51 @@ paths:
       summary: Export Project Items
       tags:
       - workItem
+  /projects/{projectId}/item-keys/{itemKey}:
+    get:
+      description: |-
+        finds the work item a project's key names, whether it is the item's key now or one it had before it was
+        moved to another project. Only for items in projects the user can open.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item key, such as PROJ-12
+        in: path
+        name: itemKey
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemLocation'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Item By Key
+      tags:
+      - workItem
   /projects/{projectId}/item-labels:
     get:
       description: get the labels the project's work items use, to suggest when labelling
@@ -15227,6 +15381,127 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Move Project Item
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/move-preview:
+    get:
+      description: |-
+        lists the sub-items that move with a work item, the types, statuses and priorities they use, and what the
+        target project offers instead. Moving is part of the paid features when subscriptions are enabled: the
+        source or the target project must be subscribed.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the project to move to
+        in: query
+        name: targetProjectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemMovePreview'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Preview Project Item Move
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/project:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        moves a work item and its sub-items to another project. They get the next keys of the target project and
+        their old keys and links still lead to them. Comments, links, attachments, history and watchers go with
+        them, the sprint and release are cleared. A type, status or priority the target doesn't offer under the
+        same key is replaced as the body says, or copied into the target project's owner by those who manage it.
+        The person moving administers the project and works in the target. Part of the paid features when
+        subscriptions are enabled: the source or the target project must be subscribed.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the target project and what the types, statuses and priorities
+          become
+        in: body
+        name: move
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemProjectMoveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Item'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move Project Item To Project
       tags:
       - workItem
   /projects/{projectId}/items/{itemId}/rank:
@@ -24301,6 +24576,46 @@ paths:
       summary: Get App Version
       tags:
       - app
+  /work-items/{itemId}/location:
+    get:
+      description: |-
+        finds the project holding a work item, which links made before it was moved to another project name
+        the old one of. Only for items in projects the user can open.
+      parameters:
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemLocation'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Work Item Location
+      tags:
+      - workItem
 securityDefinitions:
   ApiKeyAuth:
     in: header

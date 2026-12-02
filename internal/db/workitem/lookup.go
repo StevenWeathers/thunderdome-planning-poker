@@ -370,29 +370,36 @@ func (s *Service) CreateItemLookup(ctx context.Context, scope thunderdome.ItemSc
 	}
 
 	return s.changeLookups(ctx, scope, func(tx *sql.Tx, c chain) error {
-		if err := ensureKeyFree(ctx, tx, c, t, entry.Key, ""); err != nil {
-			return err
-		}
-
-		columns, values := writeColumns(kind, t, entry)
-		columns = append(columns, "organization_id", "department_id", "team_id")
-		values = append(values, c.owner()...)
-		params := make([]string, len(values))
-		for i := range params {
-			params[i] = fmt.Sprintf("$%d", i+1)
-		}
-
-		if err := tx.QueryRowContext(ctx,
-			fmt.Sprintf(`INSERT INTO %s (%s) VALUES (%s) RETURNING id`,
-				t.name, strings.Join(columns, ", "), strings.Join(params, ", ")),
-			values...,
-		).Scan(&entry.ID); err != nil {
-			return lookupWriteError("create item "+string(kind), err)
-		}
-		setSaved(kind, entry)
-
-		return nil
+		return insertLookup(ctx, tx, c, kind, t, entry)
 	})
+}
+
+// insertLookup adds a custom entry owned by the scope the chain ends in
+func insertLookup(ctx context.Context, tx *sql.Tx, c chain, kind thunderdome.ItemLookupKind, t lookupTable,
+	entry *thunderdome.ItemLookup,
+) error {
+	if err := ensureKeyFree(ctx, tx, c, t, entry.Key, ""); err != nil {
+		return err
+	}
+
+	columns, values := writeColumns(kind, t, entry)
+	columns = append(columns, "organization_id", "department_id", "team_id")
+	values = append(values, c.owner()...)
+	params := make([]string, len(values))
+	for i := range params {
+		params[i] = fmt.Sprintf("$%d", i+1)
+	}
+
+	if err := tx.QueryRowContext(ctx,
+		fmt.Sprintf(`INSERT INTO %s (%s) VALUES (%s) RETURNING id`,
+			t.name, strings.Join(columns, ", "), strings.Join(params, ", ")),
+		values...,
+	).Scan(&entry.ID); err != nil {
+		return lookupWriteError("create item "+string(kind), err)
+	}
+	setSaved(kind, entry)
+
+	return nil
 }
 
 // UpdateItemLookup changes a custom entry the scope owns. The entry must be normalized.

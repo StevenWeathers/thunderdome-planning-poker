@@ -69,6 +69,8 @@ var workItemErrors = []struct {
 	{thunderdome.ErrItemLookupRequired, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrItemLookupInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemExportInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrItemMoveInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrItemMoveMappingRequired, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemDatesInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemLinkInvalid, http.StatusBadRequest, EINVALID},
