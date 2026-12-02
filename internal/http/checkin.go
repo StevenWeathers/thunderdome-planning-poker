@@ -3,6 +3,7 @@ package http
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"time"
@@ -54,6 +55,44 @@ func resolveTeamCheckinDate(date string, timezone string) (string, error) {
 	return date, nil
 }
 
+// addCheckinWorkItems gives each check-in the work items it names as the person asking may see them. Of one in a
+// project they can't open only the key is given. Where Projects are off none are given.
+func (s *Service) addCheckinWorkItems(ctx context.Context, checkins []*thunderdome.TeamCheckin, sessionUserID string,
+) error {
+	var ids []string
+	for _, c := range checkins {
+		if !s.Config.FeatureProject {
+			c.WorkItems = make([]*thunderdome.CheckinWorkItem, 0)
+			continue
+		}
+		for _, entry := range c.WorkItems {
+			ids = append(ids, entry.ItemID)
+		}
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+
+	userType, _ := ctx.Value(contextKeyUserType).(string)
+	found, err := s.WorkItemDataSvc.GetLinkedItems(ctx,
+		thunderdome.ItemViewer{UserID: sessionUserID, IsAdmin: userType == thunderdome.AdminUserType}, ids)
+	if err != nil {
+		return err
+	}
+	for _, c := range checkins {
+		kept := make([]*thunderdome.CheckinWorkItem, 0, len(c.WorkItems))
+		for _, entry := range c.WorkItems {
+			if item := found[entry.ItemID]; item != nil {
+				entry.Item = *item
+				kept = append(kept, entry)
+			}
+		}
+		c.WorkItems = kept
+	}
+
+	return nil
+}
+
 // handleCheckinsGet gets a list of team checkins
 //
 //	@Summary		Get Team Checkins
@@ -94,6 +133,12 @@ func (s *Service) handleCheckinsGet() http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleCheckinsGet error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("checkins_date", date), zap.String("checkins_timezone", tz),
+				zap.String("session_user_id", sessionUserID))
+			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+		if err := s.addCheckinWorkItems(ctx, checkins, sessionUserID); err != nil {
+			s.Logger.Ctx(ctx).Error("handleCheckinsGet work items error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("session_user_id", sessionUserID))
 			s.Failure(w, r, http.StatusInternalServerError, err)
 			return
@@ -177,6 +222,24 @@ type checkinCreateRequestBody struct {
 	Blockers    string `json:"blockers"`
 	Discuss     string `json:"discuss"`
 	GoalsMet    bool   `json:"goalsMet"`
+	// WorkItems are the work items named under yesterday, today and blockers, up to 10 each. They are only used where
+	// Projects are on.
+	WorkItems *thunderdome.CheckinWorkItemRefs `json:"workItems"`
+}
+
+// checkinWorkItems confirms the work items a check-in names, leaving them out where Projects are off. It writes the
+// failure response.
+func (s *Service) checkinWorkItems(w http.ResponseWriter, r *http.Request, refs *thunderdome.CheckinWorkItemRefs,
+) (*thunderdome.CheckinWorkItemRefs, bool) {
+	if refs == nil || !s.Config.FeatureProject {
+		return nil, true
+	}
+	if _, err := refs.ByField(); err != nil {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		return nil, false
+	}
+
+	return refs, true
 }
 
 // handleCheckinCreate handles creating a team user checkin
@@ -227,6 +290,11 @@ func (s *Service) handleCheckinCreate(tc *checkin.Service) http.HandlerFunc {
 				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 				return
 			}
+		}
+
+		var workItemsOK bool
+		if c.WorkItems, workItemsOK = s.checkinWorkItems(w, r, c.WorkItems); !workItemsOK {
+			return
 		}
 
 		c.TimeZone = s.checkinTimezone(ctx, teamID, c.TimeZone)
@@ -281,7 +349,7 @@ func (s *Service) handleCheckinCreate(tc *checkin.Service) http.HandlerFunc {
 				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 				return
 			}
-			if err.Error() == "CHECKIN_ALREADY_EXISTS" {
+			if err.Error() == "CHECKIN_ALREADY_EXISTS" || errors.Is(err, thunderdome.ErrCheckinWorkItemInvalid) {
 				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 				return
 			}
@@ -302,6 +370,9 @@ type checkinUpdateRequestBody struct {
 	Blockers  string `json:"blockers"`
 	Discuss   string `json:"discuss"`
 	GoalsMet  bool   `json:"goalsMet"`
+	// WorkItems replace the work items named under yesterday, today and blockers, up to 10 each, and are left out to
+	// keep them. Only used where Projects are on.
+	WorkItems *thunderdome.CheckinWorkItemRefs `json:"workItems"`
 }
 
 // handleCheckinUpdate handles updating a team user checkin
@@ -348,6 +419,11 @@ func (s *Service) handleCheckinUpdate(tc *checkin.Service) http.HandlerFunc {
 			return
 		}
 
+		var workItemsOK bool
+		if c.WorkItems, workItemsOK = s.checkinWorkItems(w, r, c.WorkItems); !workItemsOK {
+			return
+		}
+
 		c.CheckinID = checkinID
 		cu, jsonErr := json.Marshal(c)
 		if jsonErr != nil {
@@ -357,6 +433,10 @@ func (s *Service) handleCheckinUpdate(tc *checkin.Service) http.HandlerFunc {
 
 		_, err := tc.APIEvent(ctx, teamID, sessionUserID, "checkin_update", string(cu))
 		if err != nil {
+			if errors.Is(err, thunderdome.ErrCheckinWorkItemInvalid) {
+				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				return
+			}
 			if s.ownershipFailure(w, r, err) {
 				return
 			}

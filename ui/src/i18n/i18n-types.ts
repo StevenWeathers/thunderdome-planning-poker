@@ -7344,6 +7344,28 @@ type RootTranslation = {
 	 * @param {number} total
 	 */
 	sessionWorkItemProgress: RequiredParams<'done' | 'total'>
+	/**
+	 * W​o​r​k​ ​i​t​e​m​s
+	 */
+	checkinWorkItems: string
+	/**
+	 * A​d​d​ ​a​ ​w​o​r​k​ ​i​t​e​m​ ​b​y​ ​k​e​y​ ​o​r​ ​t​i​t​l​e
+	 */
+	checkinWorkItemSearch: string
+	/**
+	 * R​e​m​o​v​e​ ​{​k​e​y​}
+	 * @param {string} key
+	 */
+	checkinWorkItemRemove: RequiredParams<'key'>
+	/**
+	 * U​p​ ​t​o​ ​{​m​a​x​}​ ​w​o​r​k​ ​i​t​e​m​s​.
+	 * @param {number} max
+	 */
+	checkinWorkItemLimit: RequiredParams<'max'>
+	/**
+	 * N​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​f​o​u​n​d​.
+	 */
+	checkinWorkItemNoResults: string
 }
 
 export type TranslationFunctions = {
@@ -14453,6 +14475,26 @@ export type TranslationFunctions = {
 	 * {done} of {total} work items done
 	 */
 	sessionWorkItemProgress: (arg: { done: number, total: number }) => LocalizedString
+	/**
+	 * Work items
+	 */
+	checkinWorkItems: () => LocalizedString
+	/**
+	 * Add a work item by key or title
+	 */
+	checkinWorkItemSearch: () => LocalizedString
+	/**
+	 * Remove {key}
+	 */
+	checkinWorkItemRemove: (arg: { key: string }) => LocalizedString
+	/**
+	 * Up to {max} work items.
+	 */
+	checkinWorkItemLimit: (arg: { max: number }) => LocalizedString
+	/**
+	 * No work items found.
+	 */
+	checkinWorkItemNoResults: () => LocalizedString
 }
 
 export type Formatters = {}

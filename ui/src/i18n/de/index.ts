@@ -1845,6 +1845,11 @@ const de: Translation = {
   sessionWorkItemRestricted: 'Du kannst diesen Arbeitseintrag nicht öffnen.',
   sessionWorkItemOpen: 'Arbeitseintrag {key:string} öffnen: {title:string}',
   sessionWorkItemProgress: '{done:number} von {total:number} Arbeitseinträgen erledigt',
+  checkinWorkItems: 'Arbeitseinträge',
+  checkinWorkItemSearch: 'Arbeitseintrag nach Schlüssel oder Titel hinzufügen',
+  checkinWorkItemRemove: '{key:string} entfernen',
+  checkinWorkItemLimit: 'Bis zu {max:number} Arbeitseinträge.',
+  checkinWorkItemNoResults: 'Keine Arbeitseinträge gefunden.',
 };
 
 export default de;

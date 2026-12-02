@@ -96,14 +96,14 @@ func TestTeamContentOwnership(t *testing.T) {
 			exec(`DELETE FROM thunderdome.team_checkin WHERE team_id = $1`, teamID)
 			exec(`DELETE FROM thunderdome.team_kudos WHERE team_id = $1`, teamID)
 
-			require.NoError(t, checkins.CheckinCreate(ctx, teamID, author, "", "y", "t", "", "", true))
+			require.NoError(t, checkins.CheckinCreate(ctx, teamID, author, "", "y", "t", "", "", true, nil))
 			checkinID := insertID(t, d, `SELECT id FROM thunderdome.team_checkin WHERE team_id = $1`, teamID)
 			require.NoError(t, checkins.CheckinComment(ctx, teamID, checkinID, author, "original"))
 			commentID := insertID(t, d, `SELECT id FROM thunderdome.team_checkin_comment WHERE checkin_id = $1`, checkinID)
 
 			check(checkins.CheckinCommentEdit(ctx, teamID, tt.userID, commentID, "edited"), "REQUIRES_COMMENT_OWNER")
 			check(checkins.CheckinCommentDelete(ctx, teamID, tt.userID, commentID), "REQUIRES_COMMENT_OWNER")
-			check(checkins.CheckinUpdate(ctx, teamID, tt.userID, checkinID, "y", "edited", "", "", true),
+			check(checkins.CheckinUpdate(ctx, teamID, tt.userID, checkinID, "y", "edited", "", "", true, nil),
 				"REQUIRES_CHECKIN_OWNER")
 			check(checkins.CheckinDelete(ctx, teamID, tt.userID, checkinID), "REQUIRES_CHECKIN_OWNER")
 

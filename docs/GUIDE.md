@@ -501,6 +501,18 @@ discuss?
 
 ![Checkin Report](img/checkin-report.png)
 
+Where [Projects](#projects) are on, yesterday, today and blockers each have a **Work items** box. Start typing a work
+item's key or title and choose it from the results, which come from every project you can open. The work items show
+beside that part of the check-in with their status, and link to the item.
+
+- Up to 10 work items can be named under each of yesterday, today and blockers.
+- Everyone in the team sees the key. Those who can open the project also see the title and status, to others the key is
+  all there is. Naming a work item doesn't give anyone access to it.
+- When you edit a check-in, work items you can't open are kept as they are, whoever named them.
+- Deleting a work item takes it off the check-ins naming it.
+- API clients name them with a `workItems` object of item IDs in the check-in's request, and read them back as
+  `workItems` of each check-in. Leaving `workItems` out when updating keeps the ones named.
+
 Choose your timezone.
 
 ![Timezone](img/timezone.png)

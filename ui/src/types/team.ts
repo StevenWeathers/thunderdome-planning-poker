@@ -1,3 +1,5 @@
+import type { LinkedItem } from './workitem';
+
 export type Team = {
   createdDate: string;
   id: string;
@@ -34,6 +36,13 @@ export type TeamCheckin = {
   updatedDate: string;
   user: Array<TeamUser>;
   yesterday: string;
+  /** the work items named under yesterday, today and blockers, as the person looking may see them */
+  workItems?: Array<CheckinWorkItem>;
+};
+
+export type CheckinWorkItem = {
+  field: 'yesterday' | 'today' | 'blockers';
+  item: LinkedItem;
 };
 
 export type CheckinComment = {

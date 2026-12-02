@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // CheckinCreate creates a checkin
@@ -17,13 +18,15 @@ func (s *Service) CheckinCreate(ctx context.Context, teamID string, userID strin
 		Blockers    string `json:"blockers"`
 		Discuss     string `json:"discuss"`
 		GoalsMet    bool   `json:"goalsMet"`
+		// WorkItems are left out to name none
+		WorkItems *thunderdome.CheckinWorkItemRefs `json:"workItems"`
 	}
 	err := json.Unmarshal([]byte(eventValue), &c)
 	if err != nil {
 		return nil, nil, err, false
 	}
 
-	err = s.CheckinService.CheckinCreate(context.Background(), teamID, userID, c.CheckinDate, c.Yesterday, c.Today, c.Blockers, c.Discuss, c.GoalsMet)
+	err = s.CheckinService.CheckinCreate(context.Background(), teamID, userID, c.CheckinDate, c.Yesterday, c.Today, c.Blockers, c.Discuss, c.GoalsMet, c.WorkItems)
 	if err != nil {
 		return nil, nil, err, false
 	}
@@ -42,13 +45,15 @@ func (s *Service) CheckinUpdate(ctx context.Context, teamID string, userID strin
 		Blockers  string `json:"blockers"`
 		Discuss   string `json:"discuss"`
 		GoalsMet  bool   `json:"goalsMet"`
+		// WorkItems are left out to keep the ones named
+		WorkItems *thunderdome.CheckinWorkItemRefs `json:"workItems"`
 	}
 	err := json.Unmarshal([]byte(eventValue), &c)
 	if err != nil {
 		return nil, nil, err, false
 	}
 
-	err = s.CheckinService.CheckinUpdate(context.Background(), teamID, userID, c.CheckinID, c.Yesterday, c.Today, c.Blockers, c.Discuss, c.GoalsMet)
+	err = s.CheckinService.CheckinUpdate(context.Background(), teamID, userID, c.CheckinID, c.Yesterday, c.Today, c.Blockers, c.Discuss, c.GoalsMet, c.WorkItems)
 	if err != nil {
 		return nil, nil, err, false
 	}

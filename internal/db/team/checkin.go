@@ -104,6 +104,14 @@ func (d *CheckinService) CheckinList(ctx context.Context, teamID string, date st
 				checkins = append(checkins, &checkin)
 			}
 		}
+		if err := rows.Err(); err != nil {
+			return nil, err
+		}
+		rows.Close()
+
+		if err := d.addCheckinWorkItems(ctx, checkins); err != nil {
+			return nil, err
+		}
 	}
 
 	return checkins, err
@@ -159,6 +167,7 @@ func (d *CheckinService) CheckinCreate(
 	checkinDate string,
 	yesterday string, today string, blockers string, discuss string,
 	goalsMet bool,
+	workItems *thunderdome.CheckinWorkItemRefs,
 ) error {
 	var userCount int
 	// target user must be on team to check in
@@ -179,12 +188,19 @@ func (d *CheckinService) CheckinCreate(
 	sanitizedBlockers := d.HTMLSanitizerPolicy.Sanitize(blockers)
 	sanitizedDiscuss := d.HTMLSanitizerPolicy.Sanitize(discuss)
 
-	if _, err := d.DB.ExecContext(ctx, `INSERT INTO thunderdome.team_checkin
+	tx, err := d.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("checkin create begin error: %v", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	var checkinID string
+	if err := tx.QueryRowContext(ctx, `INSERT INTO thunderdome.team_checkin
 		(team_id, user_id, yesterday, today, blockers, discuss, goals_met, checkin_date)
 		VALUES (
 			$1, $2, $3, $4, $5, $6, $7,
 			COALESCE($8::date, CURRENT_DATE)
-		);
+		) RETURNING id;
 		`,
 		teamID,
 		userID,
@@ -194,12 +210,20 @@ func (d *CheckinService) CheckinCreate(
 		sanitizedDiscuss,
 		goalsMet,
 		sql.NullString{String: checkinDate, Valid: checkinDate != ""},
-	); err != nil {
+	).Scan(&checkinID); err != nil {
 		if isCheckinAlreadyExistsError(err) {
 			return errors.New(errCheckinAlreadyExists)
 		}
 
 		return fmt.Errorf("checkin create error: %v", err)
+	}
+
+	if err := setCheckinWorkItems(ctx, tx, checkinID, userID, workItems); err != nil {
+		return err
+	}
+
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("checkin create commit error: %v", err)
 	}
 
 	return nil
@@ -213,13 +237,20 @@ func (d *CheckinService) CheckinUpdate(
 	checkinID string,
 	yesterday string, today string, blockers string, discuss string,
 	goalsMet bool,
+	workItems *thunderdome.CheckinWorkItemRefs,
 ) error {
 	sanitizedYesterday := d.HTMLSanitizerPolicy.Sanitize(yesterday)
 	sanitizedToday := d.HTMLSanitizerPolicy.Sanitize(today)
 	sanitizedBlockers := d.HTMLSanitizerPolicy.Sanitize(blockers)
 	sanitizedDiscuss := d.HTMLSanitizerPolicy.Sanitize(discuss)
 
-	result, err := d.DB.ExecContext(ctx, `
+	tx, err := d.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("checkin update begin error: %v", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	result, err := tx.ExecContext(ctx, `
 		UPDATE thunderdome.team_checkin c
 		SET Yesterday = $2, today = $3, blockers = $4, discuss = $5, goals_met = $6
 		WHERE c.id = $1 AND c.team_id = $7 AND `+db.AuthorOrTeamAdminCondition("c.user_id", "c.team_id", "$8")+`;
@@ -237,7 +268,18 @@ func (d *CheckinService) CheckinUpdate(
 		return fmt.Errorf("checkin update query error: %v", err)
 	}
 
-	return d.requireCheckinWrite(ctx, result, teamID, checkinID)
+	if err := d.requireCheckinWrite(ctx, result, teamID, checkinID); err != nil {
+		return err
+	}
+	if err := setCheckinWorkItems(ctx, tx, checkinID, userID, workItems); err != nil {
+		return err
+	}
+
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("checkin update commit error: %v", err)
+	}
+
+	return nil
 }
 
 // CheckinDelete deletes a team checkin on behalf of its owner or an admin

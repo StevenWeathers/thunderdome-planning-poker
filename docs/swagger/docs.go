@@ -32103,6 +32103,14 @@ const docTemplate = `{
                 "today": {
                     "type": "string"
                 },
+                "workItems": {
+                    "description": "WorkItems are the work items named under yesterday, today and blockers, up to 10 each. They are only used where\nProjects are on.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.CheckinWorkItemRefs"
+                        }
+                    ]
+                },
                 "yesterday": {
                     "type": "string"
                 }
@@ -32122,6 +32130,14 @@ const docTemplate = `{
                 },
                 "today": {
                     "type": "string"
+                },
+                "workItems": {
+                    "description": "WorkItems replace the work items named under yesterday, today and blockers, up to 10 each, and are left out to\nkeep them. Only used where Projects are on.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.CheckinWorkItemRefs"
+                        }
+                    ]
                 },
                 "yesterday": {
                     "type": "string"
@@ -34664,6 +34680,41 @@ const docTemplate = `{
                 },
                 "user_id": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.CheckinWorkItem": {
+            "type": "object",
+            "properties": {
+                "field": {
+                    "description": "Field is yesterday, today or blockers",
+                    "type": "string"
+                },
+                "item": {
+                    "$ref": "#/definitions/thunderdome.LinkedItem"
+                }
+            }
+        },
+        "thunderdome.CheckinWorkItemRefs": {
+            "type": "object",
+            "properties": {
+                "blockers": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "today": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "yesterday": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },
@@ -37833,6 +37884,13 @@ const docTemplate = `{
                 },
                 "user": {
                     "$ref": "#/definitions/thunderdome.TeamUser"
+                },
+                "workItems": {
+                    "description": "WorkItems are the work items named under yesterday, today and blockers, oldest first. They are only given where\nProjects are on.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.CheckinWorkItem"
+                    }
                 },
                 "yesterday": {
                     "type": "string"

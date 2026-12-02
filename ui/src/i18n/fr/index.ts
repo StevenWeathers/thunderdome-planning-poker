@@ -1847,6 +1847,11 @@ const fr: Translation = {
   sessionWorkItemRestricted: 'Vous ne pouvez pas ouvrir cet élément de travail.',
   sessionWorkItemOpen: "Ouvrir l'élément de travail {key:string} : {title:string}",
   sessionWorkItemProgress: '{done:number} éléments de travail terminés sur {total:number}',
+  checkinWorkItems: 'Éléments de travail',
+  checkinWorkItemSearch: 'Ajouter un élément de travail par clé ou titre',
+  checkinWorkItemRemove: 'Retirer {key:string}',
+  checkinWorkItemLimit: "Jusqu'à {max:number} éléments de travail.",
+  checkinWorkItemNoResults: 'Aucun élément de travail trouvé.',
 };
 
 export default fr;

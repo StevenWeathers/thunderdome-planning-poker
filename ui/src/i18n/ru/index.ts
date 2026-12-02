@@ -1829,6 +1829,11 @@ const ru: Translation = {
   sessionWorkItemRestricted: 'Вы не можете открыть этот рабочий элемент.',
   sessionWorkItemOpen: 'Открыть рабочий элемент {key:string}: {title:string}',
   sessionWorkItemProgress: 'Выполнено рабочих элементов: {done:number} из {total:number}',
+  checkinWorkItems: 'Рабочие элементы',
+  checkinWorkItemSearch: 'Добавить рабочий элемент по ключу или названию',
+  checkinWorkItemRemove: 'Удалить {key:string}',
+  checkinWorkItemLimit: 'Не более {max:number} рабочих элементов.',
+  checkinWorkItemNoResults: 'Рабочие элементы не найдены.',
 };
 
 export default ru;

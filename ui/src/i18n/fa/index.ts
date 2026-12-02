@@ -1819,6 +1819,11 @@ const fa: Translation = {
   sessionWorkItemRestricted: 'نمی‌توانید این مورد کاری را باز کنید.',
   sessionWorkItemOpen: 'باز کردن مورد کاری {key:string}: {title:string}',
   sessionWorkItemProgress: '{done:number} از {total:number} مورد کاری انجام شده',
+  checkinWorkItems: 'موارد کاری',
+  checkinWorkItemSearch: 'افزودن مورد کاری با کلید یا عنوان',
+  checkinWorkItemRemove: 'حذف {key:string}',
+  checkinWorkItemLimit: 'حداکثر {max:number} مورد کاری.',
+  checkinWorkItemNoResults: 'موردی یافت نشد.',
 };
 
 export default fa;

@@ -14,12 +14,12 @@ type actorStub struct {
 	actor string
 }
 
-func (s *actorStub) CheckinCreate(_ context.Context, _ string, userID string, _, _, _, _, _ string, _ bool) error {
+func (s *actorStub) CheckinCreate(_ context.Context, _ string, userID string, _, _, _, _, _ string, _ bool, _ *thunderdome.CheckinWorkItemRefs) error {
 	s.actor = userID
 	return nil
 }
 
-func (s *actorStub) CheckinUpdate(_ context.Context, _ string, userID string, _, _, _, _, _ string, _ bool) error {
+func (s *actorStub) CheckinUpdate(_ context.Context, _ string, userID string, _, _, _, _, _ string, _ bool, _ *thunderdome.CheckinWorkItemRefs) error {
 	s.actor = userID
 	return nil
 }

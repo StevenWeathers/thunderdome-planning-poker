@@ -139,9 +139,9 @@ func TestViewerRole(t *testing.T) {
 
 	t.Run("viewers don't check in or answer health checks", func(t *testing.T) {
 		checkins := &team.CheckinService{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: bluemonday.UGCPolicy()}
-		err := checkins.CheckinCreate(ctx, teamID, viewerID, "", "y", "t", "b", "d", true)
+		err := checkins.CheckinCreate(ctx, teamID, viewerID, "", "y", "t", "b", "d", true, nil)
 		assert.EqualError(t, err, "REQUIRES_TEAM_USER")
-		require.NoError(t, checkins.CheckinCreate(ctx, teamID, memberID, "", "y", "t", "b", "d", true))
+		require.NoError(t, checkins.CheckinCreate(ctx, teamID, memberID, "", "y", "t", "b", "d", true, nil))
 		checkinID := insertID(t, d, `SELECT id FROM thunderdome.team_checkin WHERE team_id = $1`, teamID)
 		assert.EqualError(t, checkins.CheckinComment(ctx, teamID, checkinID, viewerID, "hi"), "REQUIRES_TEAM_USER")
 

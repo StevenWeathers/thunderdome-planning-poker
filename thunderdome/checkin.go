@@ -12,6 +12,9 @@ type TeamCheckin struct {
 	CreatedDate string            `json:"createdDate"`
 	UpdatedDate string            `json:"updatedDate"`
 	Comments    []*CheckinComment `json:"comments"`
+	// WorkItems are the work items named under yesterday, today and blockers, oldest first. They are only given where
+	// Projects are on.
+	WorkItems []*CheckinWorkItem `json:"workItems"`
 }
 
 // CheckinComment A checkin comment by a user

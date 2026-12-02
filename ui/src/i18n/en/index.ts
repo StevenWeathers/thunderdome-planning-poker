@@ -1822,6 +1822,11 @@ const en: BaseTranslation = {
   sessionWorkItemRestricted: "You can't open this work item.",
   sessionWorkItemOpen: 'Open work item {key:string}: {title:string}',
   sessionWorkItemProgress: '{done:number} of {total:number} work items done',
+  checkinWorkItems: 'Work items',
+  checkinWorkItemSearch: 'Add a work item by key or title',
+  checkinWorkItemRemove: 'Remove {key:string}',
+  checkinWorkItemLimit: 'Up to {max:number} work items.',
+  checkinWorkItemNoResults: 'No work items found.',
 };
 
 export default en;

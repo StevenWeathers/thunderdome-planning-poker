@@ -1837,6 +1837,11 @@ const pt: Translation = {
   sessionWorkItemRestricted: 'Você não pode abrir este item de trabalho.',
   sessionWorkItemOpen: 'Abrir item de trabalho {key:string}: {title:string}',
   sessionWorkItemProgress: '{done:number} de {total:number} itens de trabalho concluídos',
+  checkinWorkItems: 'Itens de trabalho',
+  checkinWorkItemSearch: 'Adicionar um item de trabalho por chave ou título',
+  checkinWorkItemRemove: 'Remover {key:string}',
+  checkinWorkItemLimit: 'Até {max:number} itens de trabalho.',
+  checkinWorkItemNoResults: 'Nenhum item de trabalho encontrado.',
 };
 
 export default pt;
