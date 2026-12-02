@@ -47,7 +47,7 @@ export class ProjectImportPage {
 
   /** chooses the connection and the Jira project, then has the issues read */
   async read(connectionId: string, jiraProject = "ABC") {
-    await this.page.getByLabel("Jira connection").selectOption(connectionId);
+    await this.page.locator("#import-connection").selectOption(connectionId);
     await this.page
       .getByRole("option", { name: `Apples (${jiraProject})` })
       .waitFor({ state: "attached" });
