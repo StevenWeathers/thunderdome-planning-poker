@@ -22,7 +22,7 @@
   import { itemPageSize, loadItems } from './loadItems';
   import { emptyLookups, loadProjectItemContext, type ProjectItemContext } from './projectItems';
   import { apiErrorCode } from './itemLookups';
-  import { itemPath } from './itemModal';
+  import { itemPath, onRemoteItemsChanged } from './itemModal';
   import { user } from '../../stores';
   import { validateUserIsAdmin } from '../../validationUtils';
   import { appRoutes } from '../../config';
@@ -99,10 +99,31 @@
   const locked = $derived(archived || viewOnly);
 
   const dirty = { title: false, description: false, comments: false };
+  // counts the changes other people made, which the comments read again
+  let remote = $state(0);
+  // other people changed the item while there was typing, which a fresh copy would replace
+  let stale = false;
   function setDirty(part: keyof typeof dirty, value: boolean) {
     dirty[part] = value;
-    onDirty(Object.values(dirty).some(Boolean));
+    const typing = Object.values(dirty).some(Boolean);
+    onDirty(typing);
+    if (!typing && stale) {
+      stale = false;
+      getItem();
+    }
   }
+
+  onRemoteItemsChanged(() => {
+    remote += 1;
+    if (!item) {
+      return;
+    }
+    if (dirty.title || dirty.description) {
+      stale = true;
+    } else {
+      getItem();
+    }
+  });
 
   function failure() {
     failed = item === null;
@@ -519,6 +540,7 @@
               {isAdmin}
               readOnly={locked}
               people={context.users}
+              version={remote}
               onSaved={() => (commented += 1)}
               onDirty={value => setDirty('comments', value)}
             />

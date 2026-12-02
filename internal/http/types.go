@@ -135,7 +135,9 @@ type Config struct {
 type Service struct {
 	// userSockets and teamSockets revoke websocket access, set by New
 	userSockets []socketRevoker
-	teamSockets membershipRevoker
+	teamSockets []membershipRevoker
+	// projectLive tells those looking at a project when it changes, set by New
+	projectLive projectBroadcaster
 	// outbound calls other tools, set by New
 	outbound *http.Client
 

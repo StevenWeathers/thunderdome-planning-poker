@@ -1,5 +1,8 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import SidenavPageLayout, { type PageItem } from '../SidenavPageLayout.svelte';
+  import { watchProject } from './projectLive';
+  import { user } from '../../stores';
   import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import {
@@ -28,6 +31,9 @@
   let { activePage = 'Team', children, projectId, canManage = false }: Props = $props();
 
   const { FeaturePoker, FeatureRetro, FeatureStoryboard } = AppConfig;
+
+  // what other people change in the project shows up as they change it
+  onMount(() => watchProject(projectId, $user.id));
 
   // Project pages configuration
   let pages: PageItem[] = $derived(

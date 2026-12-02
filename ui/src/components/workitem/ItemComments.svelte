@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import UserAvatar from '../user/UserAvatar.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import RichText from './RichText.svelte';
@@ -25,6 +25,8 @@
     readOnly?: boolean;
     /** who can be mentioned */
     people?: { id: string; name: string }[];
+    /** changes when the comments may have been changed by someone else, to read them again */
+    version?: number;
     /** after a comment or reply is saved */
     onSaved?: () => void;
     /** whether there is typing in a comment or reply that isn't posted */
@@ -39,6 +41,7 @@
     isAdmin = false,
     readOnly = false,
     people = [],
+    version = 0,
     onSaved = () => {},
     onDirty = () => {},
   }: Props = $props();
@@ -119,6 +122,14 @@
   }
 
   onMount(getComments);
+
+  let seen = untrack(() => version);
+  $effect(() => {
+    if (version !== seen) {
+      seen = version;
+      getComments();
+    }
+  });
 
   const actionClass =
     'text-sm font-semibold text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200';

@@ -1,0 +1,66 @@
+package http
+
+import (
+	"net/http"
+	"strings"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectlive"
+)
+
+// projectBroadcaster tells those looking at a project that it changed
+type projectBroadcaster interface {
+	Publish(projectID string, actorID string, change projectlive.Change)
+}
+
+// liveSections are the parts of a project, by the first part of their address under it, whose changes are announced
+var liveSections = map[string]bool{
+	"items": true, "item-bulk": true, "item-release": true, "item-sprint": true, "sprints": true, "releases": true,
+}
+
+// statusRecorder notes the status a handler answers with
+type statusRecorder struct {
+	http.ResponseWriter
+	status int
+}
+
+func (r *statusRecorder) WriteHeader(status int) {
+	r.status = status
+	r.ResponseWriter.WriteHeader(status)
+}
+
+// Unwrap lets http.ResponseController reach the writer underneath
+func (r *statusRecorder) Unwrap() http.ResponseWriter {
+	return r.ResponseWriter
+}
+
+// announceChange tells those looking at the project when a request changed its work items, sprints or releases. Only
+// requests that worked are announced.
+func (s *Service) announceChange(h http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if s.projectLive == nil || isReadRequest(r) {
+			h(w, r)
+			return
+		}
+
+		recorder := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
+		h(recorder, r)
+		if recorder.status >= http.StatusMultipleChoices {
+			return
+		}
+
+		// the address is /api/projects/{projectId}/{section}/..., behind any path prefix
+		_, after, found := strings.Cut(r.URL.Path, "/api/projects/")
+		if !found {
+			return
+		}
+		parts := strings.Split(after, "/")
+		if len(parts) < 2 || !liveSections[parts[1]] {
+			return
+		}
+
+		actorID, _ := r.Context().Value(contextKeyUserID).(string)
+		s.projectLive.Publish(r.PathValue("projectId"), actorID, projectlive.Change{
+			Section: parts[1], ItemID: r.PathValue("itemId"),
+		})
+	}
+}

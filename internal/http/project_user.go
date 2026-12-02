@@ -105,6 +105,7 @@ func (s *Service) handleLeaveProject() http.HandlerFunc {
 			s.projectFailure(w, r, "leave project", err, zap.String("project_id", ids[1]))
 			return
 		}
+		s.disconnectFormerTeamMembers(r.Context())
 
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
@@ -245,6 +246,7 @@ func (s *Service) handleProjectRemoveUser() http.HandlerFunc {
 			s.projectFailure(w, r, "remove project user", err, zap.String("project_id", ids[0]))
 			return
 		}
+		s.disconnectFormerTeamMembers(r.Context())
 
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}

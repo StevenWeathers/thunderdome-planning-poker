@@ -41,7 +41,8 @@
     proceed?.();
   }
 
-  onItemsChanged(() => (reloads += 1));
+  // other people's changes are read by the item itself, which starts over for these and would lose what is typed
+  onItemsChanged(() => (reloads += 1), { remote: false });
 
   onMount(() => {
     if (!$user.id || !validateUserIsRegistered($user)) {

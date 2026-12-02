@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectlive"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -180,6 +181,11 @@ func (s *Service) handleProjectItemMoveToProject() http.HandlerFunc {
 		if err != nil {
 			s.workItemFailure(w, r, "move item to project", err)
 			return
+		}
+
+		// the source project is told by the route, the target is told here
+		if s.projectLive != nil {
+			s.projectLive.Publish(body.TargetProjectID, userID, projectlive.Change{Section: "items", ItemID: item.ID})
 		}
 
 		s.Success(w, r, http.StatusOK, item, nil)
