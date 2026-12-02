@@ -1807,6 +1807,21 @@ const en: BaseTranslation = {
   workItemCloneTitle: 'Clone of {title:string}',
   workItemCloned: 'Cloned as {key:string}.',
   workItemCloneError: "Couldn't clone the item.",
+  sessionWorkItemTitle: 'Work item',
+  sessionWorkItemCreate: 'Create work item',
+  sessionWorkItemNotice: 'A work item is made in the project with the text of this record and a link back to it.',
+  sessionWorkItemNoProjects: "You aren't a member of a project yet.",
+  sessionWorkItemCreated: 'Work item {key:string} created.',
+  sessionWorkItemCreateError: "Couldn't create the work item.",
+  sessionWorkItemExists: 'A work item was already made from this.',
+  sessionWorkItemRecordGone: 'This is no longer here.',
+  sessionWorkItemNotMember: 'You can only create work items in projects you are a member of.',
+  sessionWorkItemUnlink: 'Remove link',
+  sessionWorkItemUnlinked: 'Link removed. The work item stays in its project.',
+  sessionWorkItemUnlinkError: "Couldn't remove the link.",
+  sessionWorkItemRestricted: "You can't open this work item.",
+  sessionWorkItemOpen: 'Open work item {key:string}: {title:string}',
+  sessionWorkItemProgress: '{done:number} of {total:number} work items done',
 };
 
 export default en;

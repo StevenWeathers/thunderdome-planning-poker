@@ -7279,6 +7279,71 @@ type RootTranslation = {
 	 * C​o​u​l​d​n​'​t​ ​c​l​o​n​e​ ​t​h​e​ ​i​t​e​m​.
 	 */
 	workItemCloneError: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m
+	 */
+	sessionWorkItemTitle: string
+	/**
+	 * C​r​e​a​t​e​ ​w​o​r​k​ ​i​t​e​m
+	 */
+	sessionWorkItemCreate: string
+	/**
+	 * A​ ​w​o​r​k​ ​i​t​e​m​ ​i​s​ ​m​a​d​e​ ​i​n​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​w​i​t​h​ ​t​h​e​ ​t​e​x​t​ ​o​f​ ​t​h​i​s​ ​r​e​c​o​r​d​ ​a​n​d​ ​a​ ​l​i​n​k​ ​b​a​c​k​ ​t​o​ ​i​t​.
+	 */
+	sessionWorkItemNotice: string
+	/**
+	 * Y​o​u​ ​a​r​e​n​'​t​ ​a​ ​m​e​m​b​e​r​ ​o​f​ ​a​ ​p​r​o​j​e​c​t​ ​y​e​t​.
+	 */
+	sessionWorkItemNoProjects: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​ ​{​k​e​y​}​ ​c​r​e​a​t​e​d​.
+	 * @param {string} key
+	 */
+	sessionWorkItemCreated: RequiredParams<'key'>
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​r​e​a​t​e​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​.
+	 */
+	sessionWorkItemCreateError: string
+	/**
+	 * A​ ​w​o​r​k​ ​i​t​e​m​ ​w​a​s​ ​a​l​r​e​a​d​y​ ​m​a​d​e​ ​f​r​o​m​ ​t​h​i​s​.
+	 */
+	sessionWorkItemExists: string
+	/**
+	 * T​h​i​s​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​h​e​r​e​.
+	 */
+	sessionWorkItemRecordGone: string
+	/**
+	 * Y​o​u​ ​c​a​n​ ​o​n​l​y​ ​c​r​e​a​t​e​ ​w​o​r​k​ ​i​t​e​m​s​ ​i​n​ ​p​r​o​j​e​c​t​s​ ​y​o​u​ ​a​r​e​ ​a​ ​m​e​m​b​e​r​ ​o​f​.
+	 */
+	sessionWorkItemNotMember: string
+	/**
+	 * R​e​m​o​v​e​ ​l​i​n​k
+	 */
+	sessionWorkItemUnlink: string
+	/**
+	 * L​i​n​k​ ​r​e​m​o​v​e​d​.​ ​T​h​e​ ​w​o​r​k​ ​i​t​e​m​ ​s​t​a​y​s​ ​i​n​ ​i​t​s​ ​p​r​o​j​e​c​t​.
+	 */
+	sessionWorkItemUnlinked: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​r​e​m​o​v​e​ ​t​h​e​ ​l​i​n​k​.
+	 */
+	sessionWorkItemUnlinkError: string
+	/**
+	 * Y​o​u​ ​c​a​n​'​t​ ​o​p​e​n​ ​t​h​i​s​ ​w​o​r​k​ ​i​t​e​m​.
+	 */
+	sessionWorkItemRestricted: string
+	/**
+	 * O​p​e​n​ ​w​o​r​k​ ​i​t​e​m​ ​{​k​e​y​}​:​ ​{​t​i​t​l​e​}
+	 * @param {string} key
+	 * @param {string} title
+	 */
+	sessionWorkItemOpen: RequiredParams<'key' | 'title'>
+	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​w​o​r​k​ ​i​t​e​m​s​ ​d​o​n​e
+	 * @param {number} done
+	 * @param {number} total
+	 */
+	sessionWorkItemProgress: RequiredParams<'done' | 'total'>
 }
 
 export type TranslationFunctions = {
@@ -14328,6 +14393,66 @@ export type TranslationFunctions = {
 	 * Couldn't clone the item.
 	 */
 	workItemCloneError: () => LocalizedString
+	/**
+	 * Work item
+	 */
+	sessionWorkItemTitle: () => LocalizedString
+	/**
+	 * Create work item
+	 */
+	sessionWorkItemCreate: () => LocalizedString
+	/**
+	 * A work item is made in the project with the text of this record and a link back to it.
+	 */
+	sessionWorkItemNotice: () => LocalizedString
+	/**
+	 * You aren't a member of a project yet.
+	 */
+	sessionWorkItemNoProjects: () => LocalizedString
+	/**
+	 * Work item {key} created.
+	 */
+	sessionWorkItemCreated: (arg: { key: string }) => LocalizedString
+	/**
+	 * Couldn't create the work item.
+	 */
+	sessionWorkItemCreateError: () => LocalizedString
+	/**
+	 * A work item was already made from this.
+	 */
+	sessionWorkItemExists: () => LocalizedString
+	/**
+	 * This is no longer here.
+	 */
+	sessionWorkItemRecordGone: () => LocalizedString
+	/**
+	 * You can only create work items in projects you are a member of.
+	 */
+	sessionWorkItemNotMember: () => LocalizedString
+	/**
+	 * Remove link
+	 */
+	sessionWorkItemUnlink: () => LocalizedString
+	/**
+	 * Link removed. The work item stays in its project.
+	 */
+	sessionWorkItemUnlinked: () => LocalizedString
+	/**
+	 * Couldn't remove the link.
+	 */
+	sessionWorkItemUnlinkError: () => LocalizedString
+	/**
+	 * You can't open this work item.
+	 */
+	sessionWorkItemRestricted: () => LocalizedString
+	/**
+	 * Open work item {key}: {title}
+	 */
+	sessionWorkItemOpen: (arg: { key: string, title: string }) => LocalizedString
+	/**
+	 * {done} of {total} work items done
+	 */
+	sessionWorkItemProgress: (arg: { done: number, total: number }) => LocalizedString
 }
 
 export type Formatters = {}

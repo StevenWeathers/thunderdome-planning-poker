@@ -1804,6 +1804,21 @@ const fa: Translation = {
   workItemCloneTitle: 'رونوشت {title:string}',
   workItemCloned: 'با شناسه {key:string} همسان‌سازی شد.',
   workItemCloneError: 'همسان‌سازی مورد ممکن نشد.',
+  sessionWorkItemTitle: 'مورد کاری',
+  sessionWorkItemCreate: 'ایجاد مورد کاری',
+  sessionWorkItemNotice: 'در پروژه یک مورد کاری با متن این مورد و پیوندی به آن ساخته می‌شود.',
+  sessionWorkItemNoProjects: 'هنوز عضو هیچ پروژه‌ای نیستید.',
+  sessionWorkItemCreated: 'مورد کاری {key:string} ایجاد شد.',
+  sessionWorkItemCreateError: 'ایجاد مورد کاری ممکن نشد.',
+  sessionWorkItemExists: 'پیش از این از این مورد، یک مورد کاری ساخته شده است.',
+  sessionWorkItemRecordGone: 'این دیگر وجود ندارد.',
+  sessionWorkItemNotMember: 'فقط در پروژه‌هایی که عضو آن‌ها هستید می‌توانید مورد کاری بسازید.',
+  sessionWorkItemUnlink: 'حذف پیوند',
+  sessionWorkItemUnlinked: 'پیوند حذف شد. مورد کاری در پروژه‌اش می‌ماند.',
+  sessionWorkItemUnlinkError: 'حذف پیوند ممکن نشد.',
+  sessionWorkItemRestricted: 'نمی‌توانید این مورد کاری را باز کنید.',
+  sessionWorkItemOpen: 'باز کردن مورد کاری {key:string}: {title:string}',
+  sessionWorkItemProgress: '{done:number} از {total:number} مورد کاری انجام شده',
 };
 
 export default fa;

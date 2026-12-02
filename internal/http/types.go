@@ -815,6 +815,10 @@ type WorkItemDataSvc interface {
 	DeleteItemAttachment(ctx context.Context, projectID string, itemID string, attachmentID string, userID string, isAdmin bool) error
 
 	CloneItem(ctx context.Context, projectID string, itemID string, userID string, title string) (*thunderdome.Item, error)
+	GetLinkedItems(ctx context.Context, viewer thunderdome.ItemViewer, itemIDs []string) (map[string]*thunderdome.LinkedItem, error)
+	CreateSessionWorkItem(ctx context.Context, projectID string, userID string, target thunderdome.IssueTarget, pathPrefix string) (*thunderdome.SessionWorkItem, error)
+	SessionWorkItems(ctx context.Context, kind string, sessionID string, viewer thunderdome.ItemViewer) ([]*thunderdome.SessionWorkItem, error)
+	UnlinkSessionWorkItem(ctx context.Context, target thunderdome.IssueTarget) error
 	SetItemFlag(ctx context.Context, projectID string, itemID string, userID string, reason string) (*thunderdome.ItemFlag, error)
 	ClearItemFlag(ctx context.Context, projectID string, itemID string, userID string) error
 

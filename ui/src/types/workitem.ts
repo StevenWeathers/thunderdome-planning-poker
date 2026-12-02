@@ -232,3 +232,9 @@ export type ItemAttachmentList = {
   limitBytes: number;
   maxFileBytes: number;
 };
+
+/** a work item made from a record of a retro or storyboard: an action item or a story */
+export type SessionWorkItem = {
+  recordId: string;
+  item: LinkedItem;
+};

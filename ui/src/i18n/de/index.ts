@@ -1829,6 +1829,22 @@ const de: Translation = {
   workItemCloneTitle: 'Klon von {title:string}',
   workItemCloned: 'Geklont als {key:string}.',
   workItemCloneError: 'Der Eintrag konnte nicht geklont werden.',
+  sessionWorkItemTitle: 'Arbeitseintrag',
+  sessionWorkItemCreate: 'Arbeitseintrag erstellen',
+  sessionWorkItemNotice:
+    'Im Projekt wird ein Arbeitseintrag mit dem Text dieses Eintrags und einem Link dorthin erstellt.',
+  sessionWorkItemNoProjects: 'Du bist noch in keinem Projekt Mitglied.',
+  sessionWorkItemCreated: 'Arbeitseintrag {key:string} erstellt.',
+  sessionWorkItemCreateError: 'Der Arbeitseintrag konnte nicht erstellt werden.',
+  sessionWorkItemExists: 'Daraus wurde bereits ein Arbeitseintrag erstellt.',
+  sessionWorkItemRecordGone: 'Das ist nicht mehr vorhanden.',
+  sessionWorkItemNotMember: 'Du kannst nur in Projekten Arbeitseinträge erstellen, in denen du Mitglied bist.',
+  sessionWorkItemUnlink: 'Verknüpfung entfernen',
+  sessionWorkItemUnlinked: 'Verknüpfung entfernt. Der Arbeitseintrag bleibt in seinem Projekt.',
+  sessionWorkItemUnlinkError: 'Die Verknüpfung konnte nicht entfernt werden.',
+  sessionWorkItemRestricted: 'Du kannst diesen Arbeitseintrag nicht öffnen.',
+  sessionWorkItemOpen: 'Arbeitseintrag {key:string} öffnen: {title:string}',
+  sessionWorkItemProgress: '{done:number} von {total:number} Arbeitseinträgen erledigt',
 };
 
 export default de;

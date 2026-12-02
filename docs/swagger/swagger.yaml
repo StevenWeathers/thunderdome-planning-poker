@@ -3704,6 +3704,18 @@ definitions:
       userId:
         type: string
     type: object
+  thunderdome.SessionWorkItem:
+    properties:
+      item:
+        $ref: '#/definitions/thunderdome.LinkedItem'
+      recordId:
+        type: string
+    type: object
+  thunderdome.SessionWorkItemInput:
+    properties:
+      projectId:
+        type: string
+    type: object
   thunderdome.Sprint:
     properties:
       completedAt:
@@ -17584,6 +17596,91 @@ paths:
       summary: Create Issue
       tags:
       - integration
+  /retros/{retroId}/actions/{actionId}/work-item:
+    delete:
+      description: |-
+        takes the link between a retro action item or a storyboard story and its work item away. The work item
+        stays as it is.
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      - description: the action item ID
+        in: path
+        name: actionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Unlink Session Work Item
+      tags:
+      - workItem
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a work item in a project the user is a member of from a retro action item or a storyboard story.
+        The record gives it its title and description, which also names the session with a link back to it.
+        A record has one work item.
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      - description: the action item ID
+        in: path
+        name: actionId
+        required: true
+        type: string
+      - description: the project the item goes in
+        in: body
+        name: workItem
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.SessionWorkItemInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SessionWorkItem'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Create Session Work Item
+      tags:
+      - workItem
   /retros/{retroId}/issue-links:
     get:
       description: the issues made in other tools from a retro's action items or a
@@ -17644,6 +17741,46 @@ paths:
       summary: Dismiss Issue Link
       tags:
       - integration
+  /retros/{retroId}/work-items:
+    get:
+      description: |-
+        the work items made from a retro's action items or a storyboard's stories, with their status. Of one in
+        a project the user can't open only the key is given, marked restricted.
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SessionWorkItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Session Work Items
+      tags:
+      - workItem
   /storyboards:
     get:
       description: get list of storyboards
@@ -18484,6 +18621,104 @@ paths:
       summary: Storyboard Story Points Update
       tags:
       - storyboard
+  /storyboards/{storyboardId}/stories/{storyId}/work-item:
+    delete:
+      description: |-
+        takes the link between a retro action item or a storyboard story and its work item away. The work item
+        stays as it is.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Unlink Session Work Item
+      tags:
+      - workItem
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a work item in a project the user is a member of from a retro action item or a storyboard story.
+        The record gives it its title and description, which also names the session with a link back to it.
+        A record has one work item.
+      parameters:
+      - description: the project the item goes in
+        in: body
+        name: workItem
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.SessionWorkItemInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SessionWorkItem'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Create Session Work Item
+      tags:
+      - workItem
+  /storyboards/{storyboardId}/work-items:
+    get:
+      description: |-
+        the work items made from a retro's action items or a storyboard's stories, with their status. Of one in
+        a project the user can't open only the key is given, marked restricted.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SessionWorkItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Session Work Items
+      tags:
+      - workItem
   /subscriptions:
     get:
       description: get list of subscriptions

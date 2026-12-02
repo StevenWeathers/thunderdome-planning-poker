@@ -257,14 +257,32 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("DELETE "+base+"/issue-links/{linkId}", connections(userOnly(a.handleDismissSessionIssueLink(session))))
 		router.Handle("POST "+base+record+"/issues", connections(userOnly(a.handleCreateSessionIssue(session))))
 	}
-	issueRoutes(prefix+"/api/retros/{retroId}", "/actions/{actionId}", a.Config.FeatureRetro, a.retroUserOnly, issueSession{
+	// work items made from the records of sessions, to be had where Projects are
+	workItemRoutes := func(base string, record string, enabled bool, userOnly func(http.HandlerFunc) http.HandlerFunc,
+		session issueSession,
+	) {
+		if !enabled || !a.Config.FeatureProject {
+			return
+		}
+		router.Handle("GET "+base+"/work-items", a.userOnly(userOnly(a.handleGetSessionWorkItems(session))))
+		router.Handle("POST "+base+record+"/work-item", a.userOnly(userOnly(a.handleCreateSessionWorkItem(session))))
+		router.Handle("DELETE "+base+record+"/work-item", a.userOnly(userOnly(a.handleUnlinkSessionWorkItem(session))))
+	}
+	retroSession := issueSession{
 		kind: thunderdome.IssueTargetRetroAction, sessionID: "retroId", recordID: "actionId", notifier: retroSvc,
 		routeTitle: "retro",
-	})
-	issueRoutes(prefix+"/api/storyboards/{storyboardId}", "/stories/{storyId}", a.Config.FeatureStoryboard, a.storyboardUserOnly, issueSession{
-		kind: thunderdome.IssueTargetStoryboardStory, sessionID: "storyboardId", recordID: "storyId", notifier: storyboardSvc,
-		routeTitle: "storyboard",
-	})
+	}
+	storyboardSession := issueSession{
+		kind: thunderdome.IssueTargetStoryboardStory, sessionID: "storyboardId", recordID: "storyId",
+		notifier: storyboardSvc, routeTitle: "storyboard",
+	}
+	issueRoutes(prefix+"/api/retros/{retroId}", "/actions/{actionId}", a.Config.FeatureRetro, a.retroUserOnly, retroSession)
+	issueRoutes(prefix+"/api/storyboards/{storyboardId}", "/stories/{storyId}", a.Config.FeatureStoryboard,
+		a.storyboardUserOnly, storyboardSession)
+	workItemRoutes(prefix+"/api/retros/{retroId}", "/actions/{actionId}", a.Config.FeatureRetro, a.retroUserOnly,
+		retroSession)
+	workItemRoutes(prefix+"/api/storyboards/{storyboardId}", "/stories/{storyId}", a.Config.FeatureStoryboard,
+		a.storyboardUserOnly, storyboardSession)
 
 	if a.Config.FeaturePoker {
 		router.Handle("POST "+prefix+"/api/battles/{battleId}/imports", connections(a.handlePokerImport(pokerSvc)))

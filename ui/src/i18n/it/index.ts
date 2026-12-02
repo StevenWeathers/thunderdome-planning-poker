@@ -1825,6 +1825,22 @@ const it: Translation = {
   workItemCloneTitle: 'Clone di {title:string}',
   workItemCloned: 'Clonato come {key:string}.',
   workItemCloneError: "Impossibile clonare l'elemento.",
+  sessionWorkItemTitle: 'Elemento di lavoro',
+  sessionWorkItemCreate: 'Crea elemento di lavoro',
+  sessionWorkItemNotice:
+    'Nel progetto viene creato un elemento di lavoro con il testo di questo elemento e un collegamento ad esso.',
+  sessionWorkItemNoProjects: 'Non sei ancora membro di nessun progetto.',
+  sessionWorkItemCreated: 'Elemento di lavoro {key:string} creato.',
+  sessionWorkItemCreateError: "Impossibile creare l'elemento di lavoro.",
+  sessionWorkItemExists: 'Da questo è già stato creato un elemento di lavoro.',
+  sessionWorkItemRecordGone: "Questo non c'è più.",
+  sessionWorkItemNotMember: 'Puoi creare elementi di lavoro solo nei progetti di cui sei membro.',
+  sessionWorkItemUnlink: 'Rimuovi collegamento',
+  sessionWorkItemUnlinked: "Collegamento rimosso. L'elemento di lavoro resta nel suo progetto.",
+  sessionWorkItemUnlinkError: 'Impossibile rimuovere il collegamento.',
+  sessionWorkItemRestricted: 'Non puoi aprire questo elemento di lavoro.',
+  sessionWorkItemOpen: "Apri l'elemento di lavoro {key:string}: {title:string}",
+  sessionWorkItemProgress: '{done:number} elementi di lavoro su {total:number} completati',
 };
 
 export default it;

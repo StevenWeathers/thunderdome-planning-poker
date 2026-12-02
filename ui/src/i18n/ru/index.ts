@@ -1814,6 +1814,21 @@ const ru: Translation = {
   workItemCloneTitle: 'Копия {title:string}',
   workItemCloned: 'Клонировано как {key:string}.',
   workItemCloneError: 'Не удалось клонировать элемент.',
+  sessionWorkItemTitle: 'Рабочий элемент',
+  sessionWorkItemCreate: 'Создать рабочий элемент',
+  sessionWorkItemNotice: 'В проекте создаётся рабочий элемент с текстом этой записи и ссылкой на неё.',
+  sessionWorkItemNoProjects: 'Вы пока не состоите ни в одном проекте.',
+  sessionWorkItemCreated: 'Рабочий элемент {key:string} создан.',
+  sessionWorkItemCreateError: 'Не удалось создать рабочий элемент.',
+  sessionWorkItemExists: 'Рабочий элемент из этого уже создан.',
+  sessionWorkItemRecordGone: 'Этого больше нет.',
+  sessionWorkItemNotMember: 'Рабочие элементы можно создавать только в проектах, в которых вы состоите.',
+  sessionWorkItemUnlink: 'Убрать связь',
+  sessionWorkItemUnlinked: 'Связь убрана. Рабочий элемент остаётся в своём проекте.',
+  sessionWorkItemUnlinkError: 'Не удалось убрать связь.',
+  sessionWorkItemRestricted: 'Вы не можете открыть этот рабочий элемент.',
+  sessionWorkItemOpen: 'Открыть рабочий элемент {key:string}: {title:string}',
+  sessionWorkItemProgress: 'Выполнено рабочих элементов: {done:number} из {total:number}',
 };
 
 export default ru;

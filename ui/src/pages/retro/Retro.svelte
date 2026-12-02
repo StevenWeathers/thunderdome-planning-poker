@@ -24,6 +24,7 @@
   import type { Watcher } from '../../types/user';
   import { provideViewOnly } from '../../components/global/viewOnly';
   import { provideIssueLinks } from '../../components/integration/issueLinks';
+  import SessionWorkItemBadge from '../../components/integration/SessionWorkItemBadge.svelte';
   import UserCard from '../../components/retro/UserCard.svelte';
   import InviteUser from '../../components/retro/InviteUser.svelte';
   import UserAvatar from '../../components/user/UserAvatar.svelte';
@@ -178,6 +179,9 @@
     switch (parsedEvent.type) {
       case 'issue_links_changed':
         issueLinks.refresh();
+        break;
+      case 'session_work_items_changed':
+        issueLinks.refreshWorkItems();
         break;
       case 'join_code_required':
         JoinPassRequired = true;
@@ -337,6 +341,8 @@
       router.route(`${loginOrRegister}/retro/${retroId}`);
       return;
     }
+
+    issueLinks.loadWorkItems();
 
     ws = new Sockette(`${getWebsocketAddress()}/api/retro/${retroId}`, {
       timeout: 2e3,
@@ -975,6 +981,7 @@
                           />
                         {/each}
                         <span class="whitespace-pre-wrap break-words">{item.content}</span>
+                        <div class="mt-1"><SessionWorkItemBadge recordId={item.id} /></div>
                       </div>
                     </div>
                     <div class="flex-shrink pt-1">

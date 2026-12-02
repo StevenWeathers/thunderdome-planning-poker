@@ -1821,6 +1821,22 @@ const pt: Translation = {
   workItemCloneTitle: 'Clone de {title:string}',
   workItemCloned: 'Clonado como {key:string}.',
   workItemCloneError: 'Não foi possível clonar o item.',
+  sessionWorkItemTitle: 'Item de trabalho',
+  sessionWorkItemCreate: 'Criar item de trabalho',
+  sessionWorkItemNotice:
+    'Um item de trabalho é criado no projeto com o texto deste registro e um link de volta para ele.',
+  sessionWorkItemNoProjects: 'Você ainda não é membro de nenhum projeto.',
+  sessionWorkItemCreated: 'Item de trabalho {key:string} criado.',
+  sessionWorkItemCreateError: 'Não foi possível criar o item de trabalho.',
+  sessionWorkItemExists: 'Já foi criado um item de trabalho a partir disto.',
+  sessionWorkItemRecordGone: 'Isto não existe mais.',
+  sessionWorkItemNotMember: 'Você só pode criar itens de trabalho em projetos dos quais é membro.',
+  sessionWorkItemUnlink: 'Remover link',
+  sessionWorkItemUnlinked: 'Link removido. O item de trabalho continua no seu projeto.',
+  sessionWorkItemUnlinkError: 'Não foi possível remover o link.',
+  sessionWorkItemRestricted: 'Você não pode abrir este item de trabalho.',
+  sessionWorkItemOpen: 'Abrir item de trabalho {key:string}: {title:string}',
+  sessionWorkItemProgress: '{done:number} de {total:number} itens de trabalho concluídos',
 };
 
 export default pt;
