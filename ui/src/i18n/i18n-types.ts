@@ -7187,6 +7187,80 @@ type RootTranslation = {
 	 * R​e​m​o​v​e​d​ ​w​e​b​ ​l​i​n​k
 	 */
 	workItemHistoryWebLinkRemoved: string
+	/**
+	 * F​l​a​g​g​e​d
+	 */
+	workItemFlagged: string
+	/**
+	 * F​l​a​g​ ​i​t​e​m
+	 */
+	workItemFlagAdd: string
+	/**
+	 * W​h​y​ ​d​o​e​s​ ​t​h​i​s​ ​i​t​e​m​ ​n​e​e​d​ ​a​t​t​e​n​t​i​o​n​?
+	 */
+	workItemFlagReason: string
+	/**
+	 * F​l​a​g​ ​i​t​e​m
+	 */
+	workItemFlagSave: string
+	/**
+	 * E​d​i​t​ ​r​e​a​s​o​n
+	 */
+	workItemFlagEdit: string
+	/**
+	 * C​l​e​a​r​ ​f​l​a​g
+	 */
+	workItemFlagClear: string
+	/**
+	 * F​l​a​g​g​e​d​ ​b​y​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	workItemFlagBy: RequiredParams<'name'>
+	/**
+	 * I​t​e​m​ ​f​l​a​g​g​e​d​.
+	 */
+	workItemFlagSaved: string
+	/**
+	 * F​l​a​g​ ​c​l​e​a​r​e​d​.
+	 */
+	workItemFlagCleared: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​f​l​a​g​ ​t​h​e​ ​i​t​e​m​.
+	 */
+	workItemFlagSaveError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​l​e​a​r​ ​t​h​e​ ​f​l​a​g​.
+	 */
+	workItemFlagClearError: string
+	/**
+	 * G​i​v​e​ ​a​ ​r​e​a​s​o​n​ ​o​f​ ​u​p​ ​t​o​ ​{​m​a​x​}​ ​c​h​a​r​a​c​t​e​r​s​.
+	 * @param {number} max
+	 */
+	workItemFlagInvalid: RequiredParams<'max'>
+	/**
+	 * F​l​a​g
+	 */
+	workItemFilterFlag: string
+	/**
+	 * F​l​a​g​g​e​d​ ​o​r​ ​n​o​t
+	 */
+	workItemFilterFlagAny: string
+	/**
+	 * F​l​a​g​g​e​d​ ​o​n​l​y
+	 */
+	workItemFilterFlagged: string
+	/**
+	 * F​l​a​g​g​e​d
+	 */
+	workItemHistoryFlagged: string
+	/**
+	 * C​h​a​n​g​e​d​ ​f​l​a​g
+	 */
+	workItemHistoryFlagChanged: string
+	/**
+	 * C​l​e​a​r​e​d​ ​f​l​a​g
+	 */
+	workItemHistoryFlagCleared: string
 }
 
 export type TranslationFunctions = {
@@ -14148,6 +14222,78 @@ export type TranslationFunctions = {
 	 * Removed web link
 	 */
 	workItemHistoryWebLinkRemoved: () => LocalizedString
+	/**
+	 * Flagged
+	 */
+	workItemFlagged: () => LocalizedString
+	/**
+	 * Flag item
+	 */
+	workItemFlagAdd: () => LocalizedString
+	/**
+	 * Why does this item need attention?
+	 */
+	workItemFlagReason: () => LocalizedString
+	/**
+	 * Flag item
+	 */
+	workItemFlagSave: () => LocalizedString
+	/**
+	 * Edit reason
+	 */
+	workItemFlagEdit: () => LocalizedString
+	/**
+	 * Clear flag
+	 */
+	workItemFlagClear: () => LocalizedString
+	/**
+	 * Flagged by {name}
+	 */
+	workItemFlagBy: (arg: { name: string }) => LocalizedString
+	/**
+	 * Item flagged.
+	 */
+	workItemFlagSaved: () => LocalizedString
+	/**
+	 * Flag cleared.
+	 */
+	workItemFlagCleared: () => LocalizedString
+	/**
+	 * Couldn't flag the item.
+	 */
+	workItemFlagSaveError: () => LocalizedString
+	/**
+	 * Couldn't clear the flag.
+	 */
+	workItemFlagClearError: () => LocalizedString
+	/**
+	 * Give a reason of up to {max} characters.
+	 */
+	workItemFlagInvalid: (arg: { max: number }) => LocalizedString
+	/**
+	 * Flag
+	 */
+	workItemFilterFlag: () => LocalizedString
+	/**
+	 * Flagged or not
+	 */
+	workItemFilterFlagAny: () => LocalizedString
+	/**
+	 * Flagged only
+	 */
+	workItemFilterFlagged: () => LocalizedString
+	/**
+	 * Flagged
+	 */
+	workItemHistoryFlagged: () => LocalizedString
+	/**
+	 * Changed flag
+	 */
+	workItemHistoryFlagChanged: () => LocalizedString
+	/**
+	 * Cleared flag
+	 */
+	workItemHistoryFlagCleared: () => LocalizedString
 }
 
 export type Formatters = {}

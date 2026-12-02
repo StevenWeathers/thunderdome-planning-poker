@@ -2613,6 +2613,11 @@ definitions:
         type: string
       externalReferenceLink:
         type: string
+      flag:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ItemFlag'
+        description: Flag says the item needs attention and why, nil when it isn't
+          flagged
       id:
         type: string
       importedAssignee:
@@ -2752,6 +2757,24 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.ItemComment'
         type: array
+    type: object
+  thunderdome.ItemFlag:
+    properties:
+      flaggedAt:
+        type: string
+      flaggedBy:
+        description: FlaggedBy is the ID of who set it, nil when their account is
+          gone, and FlaggedByName their name
+        type: string
+      flaggedByName:
+        type: string
+      reason:
+        type: string
+    type: object
+  thunderdome.ItemFlagInput:
+    properties:
+      reason:
+        type: string
     type: object
   thunderdome.ItemHistoryEntry:
     properties:
@@ -13974,6 +13997,10 @@ paths:
         in: query
         name: open
         type: boolean
+      - description: only flagged items
+        in: query
+        name: flagged
+        type: boolean
       - description: updated for the most recently changed first
         in: query
         name: sort
@@ -14651,6 +14678,101 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Item Comment
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/flag:
+    delete:
+      description: takes the flag off a work item. An item that isn't flagged is left
+        as it is.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clear Item Flag
+      tags:
+      - workItem
+    put:
+      consumes:
+      - application/json
+      description: |-
+        flags a work item as needing attention, with the reason, which is up to 500 characters. Flagging an
+        item that is flagged changes the reason. An archived item can't be flagged.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the reason
+        in: body
+        name: flag
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.ItemFlagInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemFlag'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Flag Item
       tags:
       - workItem
   /projects/{projectId}/items/{itemId}/history:

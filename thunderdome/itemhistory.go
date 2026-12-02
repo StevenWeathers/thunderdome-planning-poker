@@ -31,6 +31,8 @@ const (
 	ItemHistoryAttachments = "attachments"
 	// ItemHistoryWebLinks records a web link added or removed, with its title
 	ItemHistoryWebLinks = "webLinks"
+	// ItemHistoryFlag records a flag set, changed or cleared, with its reason
+	ItemHistoryFlag = "flag"
 )
 
 // ItemHistoryValue is one value a field had. Text fields and labels only have a name. Types, statuses, priorities and

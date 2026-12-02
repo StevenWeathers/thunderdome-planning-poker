@@ -5,6 +5,7 @@
   import ItemAssignees from './ItemAssignees.svelte';
   import ItemLabels from './ItemLabels.svelte';
   import BlockedBadge from './BlockedBadge.svelte';
+  import ItemFlagBadge from './ItemFlagBadge.svelte';
   import { useViewOnly } from '../global/viewOnly';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
@@ -104,6 +105,9 @@
         <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600 dark:text-gray-400">
           {#if blocked.has(item.id)}
             <BlockedBadge />
+          {/if}
+          {#if item.flag}
+            <ItemFlagBadge reason={item.flag.reason} />
           {/if}
           <ItemBadge entry={find('types', item.typeId)} kind="types" />
           <ItemBadge entry={find('statuses', item.statusId)} kind="statuses" />

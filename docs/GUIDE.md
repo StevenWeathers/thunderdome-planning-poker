@@ -590,6 +590,10 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   below the child items. Progress counts the children with a **Done** status.
 - Labels are typed on the item, up to 10. Labels already used in the project are suggested, and capitals don't make a
   different label. Filter the list or board by one.
+- **Flag item** marks an item that needs attention, with a reason of up to 500 characters that shows on the item.
+  Flagged items carry a **Flagged** badge on the list and the board, and **Flagged only** in the filters lists just
+  them. Anyone who can edit the item can change the reason or **Clear flag**. Flagging, changing and clearing show in
+  the item's history, and an archived item keeps its flag as it is.
 - The reporter is whoever creates the item unless changed. Members of the project's organization, or of its team when
   it has none, can search everyone there, including people who can't open the project. Others can only pick from those
   with access to it.

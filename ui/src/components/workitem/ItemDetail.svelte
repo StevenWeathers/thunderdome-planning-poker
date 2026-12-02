@@ -9,6 +9,7 @@
   import ItemFields from './ItemFields.svelte';
   import ItemForm from './ItemForm.svelte';
   import ItemAttachments from './ItemAttachments.svelte';
+  import ItemFlag from './ItemFlag.svelte';
   import ItemWebLinks from './ItemWebLinks.svelte';
   import ItemHistory from './ItemHistory.svelte';
   import ItemLinks from './ItemLinks.svelte';
@@ -358,6 +359,16 @@
           readOnly={locked}
           onSave={title => save({ title })}
           onDirty={value => setDirty('title', value)}
+        />
+
+        <ItemFlag
+          {xfetch}
+          {notifications}
+          {projectPrefix}
+          itemId={item.id}
+          flag={item.flag ?? null}
+          readOnly={locked}
+          onChange={changed}
         />
 
         <ItemDescription

@@ -73,6 +73,7 @@ export type ItemHistoryField =
   | 'links'
   | 'attachments'
   | 'webLinks'
+  | 'flag'
   | 'created'
   | 'imported'
   | 'archived'
@@ -184,10 +185,21 @@ export type WorkItem = {
   releaseName?: string;
   sprintId?: string | null;
   sprintName?: string;
+  /** null when the item isn't flagged */
+  flag?: ItemFlag | null;
   /** set while archived: kept with its history, left out of listings and read only */
   archivedAt?: string | null;
   createdAt: string;
   updatedAt: string;
+};
+
+/** says an item needs attention, and why */
+export type ItemFlag = {
+  reason: string;
+  flaggedAt: string;
+  /** null when their account is gone */
+  flaggedBy: string | null;
+  flaggedByName: string;
 };
 
 /** a file attached to a work item */

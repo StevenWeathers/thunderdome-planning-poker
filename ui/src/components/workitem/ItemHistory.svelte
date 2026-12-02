@@ -81,6 +81,7 @@
     links: '',
     attachments: '',
     webLinks: '',
+    flag: '',
     archived: '',
     restored: '',
     title: $LL.workItemTitle(),
@@ -191,6 +192,13 @@
                   <bdi dir="auto">{(entry.to[0] ?? entry.from[0])?.name ?? ''}</bdi>
                 {:else if entry.field === 'webLinks'}
                   {entry.to.length ? $LL.workItemHistoryWebLinkAdded() : $LL.workItemHistoryWebLinkRemoved()}:
+                  <bdi dir="auto">{(entry.to[0] ?? entry.from[0])?.name ?? ''}</bdi>
+                {:else if entry.field === 'flag'}
+                  {entry.to.length
+                    ? entry.from.length
+                      ? $LL.workItemHistoryFlagChanged()
+                      : $LL.workItemHistoryFlagged()
+                    : $LL.workItemHistoryFlagCleared()}:
                   <bdi dir="auto">{(entry.to[0] ?? entry.from[0])?.name ?? ''}</bdi>
                 {:else if entry.field === 'description'}
                   {$LL.workItemHistoryDescription()}

@@ -54,6 +54,7 @@ var workItemErrors = []struct {
 	{thunderdome.ErrAttachmentQuotaReached, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrAttachmentForbidden, http.StatusForbidden, EUNAUTHORIZED},
 	{thunderdome.ErrAttachmentsUnavailable, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrItemFlagInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrWebLinkNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrWebLinkInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrWebLinkExists, http.StatusConflict, ECONFLICT},

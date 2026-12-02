@@ -885,6 +885,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		}
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/attachments/{attachmentId}", projectUser(a.handleGetItemAttachment()))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}/attachments/{attachmentId}", projectUser(a.handleItemAttachmentDelete()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/flag", projectUser(a.handleItemFlagSet()))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}/flag", projectUser(a.handleItemFlagClear()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/web-links", projectUser(a.handleGetItemWebLinks()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/items/{itemId}/web-links", projectUser(a.handleItemWebLinkCreate()))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}/web-links/{webLinkId}", projectUser(a.handleItemWebLinkDelete()))
