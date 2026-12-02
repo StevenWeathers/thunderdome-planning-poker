@@ -24,7 +24,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Users](#users)
   - [Invite](#invite)
 - [Issues from Retros and Storyboards](#issues-from-retros-and-storyboards)
-- [Work Items from Retros](#work-items-from-retros)
+- [Work Items from Retros and Storyboards](#work-items-from-retros-and-storyboards)
 - [Retrospectives](#retrospectives)
   - [Create a Retro](#create-a-retro)
 - [Storyboards](#storyboards)
@@ -334,20 +334,23 @@ the issue's key and link, whether or not they can open it in Jira. Creating a se
 Nothing is retried automatically. If it isn't known whether Jira made the issue, a note says so: check Jira, then
 **Dismiss** the note. Projects that require other fields refuse the issue and say which.
 
-## Work Items from Retros
+## Work Items from Retros and Storyboards
 
-Where [Projects](#projects) are on, an action item of a retro can be made into a work item. Open it and choose
-**Create work item**, then pick one of the projects you are a member of. The project you picked last is offered first.
+Where [Projects](#projects) are on, an action item of a retro or a story of a storyboard can be made into a work item.
+Open it and choose **Create work item**, then pick one of the projects you are a member of. The project you picked last
+is offered first.
 
-- The action item becomes a task in the project's first status, with you as the reporter. Its first line is the title
-  and its text the description, which ends with a link back to the retro.
-- An action item has one work item. **Remove link** takes the link away and leaves the work item as it is, so that
-  another can be made.
-- The work item's key and status show beside the action item in the retro. They are read when the page opens and when
-  someone makes or removes a link, so a status changed in the project shows after the page is reloaded.
-- Everyone in the retro sees the key. Only those who can open the project see the status and can follow the key to the
-  item, to others the key is all there is.
-- Deleting the work item removes the link. Anyone who can change the action items can make and remove links.
+- The action item becomes a task and the story a story, in the project's first status, with you as the reporter. The
+  action item's first line is its title, a story keeps its name and formatted text as the description. The description
+  ends with a link back to the retro or storyboard.
+- An action item or story has one work item. **Remove link** takes the link away and leaves the work item as it is, so
+  that another can be made.
+- The work item's key and status show beside the action item in the retro and on the story's card. They are read when
+  the page opens and when someone makes or removes a link, so a status changed in the project shows after the page is
+  reloaded. The storyboard also tells how many of its work items are done.
+- Everyone in the session sees the key. Only those who can open the project see the status and can follow the key to
+  the item, to others the key is all there is.
+- Deleting the work item removes the link. Anyone who can change the action item or story can make and remove links.
 
 ## Retrospectives
 

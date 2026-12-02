@@ -29,10 +29,12 @@
 
 {#if item}
   <span
-    class="inline-flex items-center gap-1.5 text-sm text-gray-800 dark:text-gray-200"
+    class="inline-flex items-center gap-1.5 whitespace-nowrap {compact ? 'text-xs' : 'text-sm'} text-gray-800 dark:text-gray-200"
     data-testid="session-work-item"
   >
-    <SquareKanban class="h-4 w-4 shrink-0" aria-hidden="true" />
+    {#if !compact}
+      <SquareKanban class="h-4 w-4 shrink-0" aria-hidden="true" />
+    {/if}
     {#if item.restricted}
       <!-- the person can't open it, so only the key is known -->
       <span class="font-mono" dir="ltr">{item.itemKey}</span>
@@ -43,7 +45,7 @@
     {:else}
       <!-- a new tab, so that the session stays where it is -->
       <a
-        class="font-mono font-semibold text-blue-700 hover:underline dark:text-sky-400"
+        class="font-mono font-semibold whitespace-nowrap text-blue-700 hover:underline dark:text-sky-400"
         href="{appRoutes.projects}/{item.projectId}/items/{item.id}"
         target="_blank"
         rel="noopener"

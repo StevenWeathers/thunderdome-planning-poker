@@ -58,6 +58,7 @@
   import type { Watcher } from '../../types/user';
   import { provideViewOnly } from '../../components/global/viewOnly';
   import { provideIssueLinks } from '../../components/integration/issueLinks';
+  import SessionWorkItemProgress from '../../components/integration/SessionWorkItemProgress.svelte';
   import type { ApiClient } from '../../types/apiclient';
 
   interface Props {
@@ -127,6 +128,9 @@
     switch (parsedEvent.type) {
       case 'issue_links_changed':
         issueLinks.refresh();
+        break;
+      case 'session_work_items_changed':
+        issueLinks.refreshWorkItems();
         break;
       case 'join_code_required':
         JoinPassRequired = true;
@@ -478,6 +482,8 @@
       return;
     }
 
+    issueLinks.loadWorkItems();
+
     ws = new Sockette(`${getWebsocketAddress()}/api/storyboard/${storyboardId}`, {
       timeout: 2e3,
       maxAttempts: 15,
@@ -537,6 +543,7 @@
       <h1 class="text-3xl font-bold leading-tight text-gray-900 dark:text-gray-100">
         {storyboard.name}
       </h1>
+      <SessionWorkItemProgress />
     </div>
     <div class="flex justify-end space-x-2">
       {#if showGoalOrder}

@@ -79,6 +79,15 @@ describe('work items made from a retro action item', () => {
     await expect.element(page.getByTestId('session-work-item-status').first()).toHaveTextContent('In progress');
   });
 
+  it('can be shown as the key with a dot for the status, for where there is little room', async () => {
+    user.create({ id: 'user-1', rank: 'REGISTERED' } as SessionUser);
+    const xfetch = vi.fn(() => json([linked()]));
+    render(Harness, { xfetch, notifications: { success: vi.fn(), danger: vi.fn() }, compact: true });
+
+    await expect.element(page.getByTestId('session-work-item-link').first()).toHaveTextContent('APP-7');
+    await expect.element(page.getByTestId('session-work-item-status').last()).toHaveAttribute('title', 'In progress');
+  });
+
   it('show only the key where the person cannot open the item', async () => {
     show([restricted()]);
 

@@ -5,7 +5,12 @@
   import SessionWorkItemForm from './SessionWorkItemForm.svelte';
   import { provideIssueLinks } from './issueLinks';
 
-  let { xfetch, notifications, recordId = 'a1' }: { xfetch: any; notifications: any; recordId?: string } = $props();
+  let {
+    xfetch,
+    notifications,
+    recordId = 'a1',
+    compact = false,
+  }: { xfetch: any; notifications: any; recordId?: string; compact?: boolean } = $props();
 
   const session = provideIssueLinks(
     () => '/api/retros/r1',
@@ -17,4 +22,4 @@
 </script>
 
 <SessionWorkItemForm records="actions" {recordId} />
-<SessionWorkItemBadge {recordId} />
+<SessionWorkItemBadge {recordId} {compact} />
