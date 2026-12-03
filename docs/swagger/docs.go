@@ -17009,7 +17009,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/items/{itemId}/flag": {
             "put": {
-                "description": "flags a work item as needing attention, with the reason, which is up to 500 characters. Flagging an\nitem that is flagged changes the reason. An archived item can't be flagged.",
+                "description": "flags a work item as needing attention, with a reason of up to 500 characters, which may be left\nempty. Flagging an item that is flagged changes the reason. An archived item can't be flagged.",
                 "consumes": [
                     "application/json"
                 ],
@@ -17096,7 +17096,10 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "takes the flag off a work item. An item that isn't flagged is left as it is.",
+                "description": "takes the flag off a work item. The body may give the reason for clearing it, up to 500 characters,\nwhich is written to the item's history. An item that isn't flagged is left as it is.",
+                "consumes": [
+                    "application/json"
+                ],
                 "produces": [
                     "application/json"
                 ],
@@ -17118,11 +17121,25 @@ const docTemplate = `{
                         "name": "itemId",
                         "in": "path",
                         "required": true
+                    },
+                    {
+                        "description": "the reason",
+                        "name": "flag",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.ItemFlagClearInput"
+                        }
                     }
                 ],
                 "responses": {
                     "200": {
                         "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -18245,6 +18262,330 @@ const docTemplate = `{
                 "responses": {
                     "200": {
                         "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/items/{itemId}/worklog": {
+            "get": {
+                "description": "get the work logged on a work item, the latest work first, with the time it adds up to and the latest\nestimate of the time remaining",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Get Item Worklog",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ItemWorklog"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "logs time spent working on a work item, with when the work began, a description of\nthe work, and optionally what is left on the item afterwards. An item has at most 1000 entries.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Create Item Worklog Entry",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the work",
+                        "name": "worklog",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.itemWorklogRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ItemWorklogEntry"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/items/{itemId}/worklog/{worklogId}": {
+            "put": {
+                "description": "changes logged work, only its author may",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Update Item Worklog Entry",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the worklog entry ID",
+                        "name": "worklogId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the work",
+                        "name": "worklog",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.itemWorklogRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ItemWorklogEntry"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes logged work, only for its author and project admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Delete Item Worklog Entry",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the worklog entry ID",
+                        "name": "worklogId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -34381,6 +34722,27 @@ const docTemplate = `{
                 }
             }
         },
+        "http.itemWorklogRequestBody": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "description": "Description says what was done, HTML that is sanitized",
+                    "type": "string"
+                },
+                "remainingMinutes": {
+                    "description": "RemainingMinutes is what is left on the item after the work, left out when not estimated",
+                    "type": "integer"
+                },
+                "startedAt": {
+                    "description": "StartedAt is when the work began, RFC 3339, now when left out",
+                    "type": "string"
+                },
+                "timeSpentMinutes": {
+                    "description": "TimeSpentMinutes is the time worked, from 1 minute",
+                    "type": "integer"
+                }
+            }
+        },
         "http.jiraInstanceRequestBody": {
             "type": "object",
             "required": [
@@ -37261,6 +37623,16 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "reason": {
+                    "description": "Reason is empty when none was given",
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.ItemFlagClearInput": {
+            "type": "object",
+            "properties": {
+                "reason": {
+                    "description": "Reason says why the flag is cleared, and may be left out",
                     "type": "string"
                 }
             }
@@ -37727,6 +38099,62 @@ const docTemplate = `{
                 },
                 "toStatusId": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.ItemWorklog": {
+            "type": "object",
+            "properties": {
+                "entries": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ItemWorklogEntry"
+                    }
+                },
+                "remainingMinutes": {
+                    "description": "RemainingMinutes is the latest estimate of what is left, nil when none was ever given",
+                    "type": "integer"
+                },
+                "totalMinutes": {
+                    "description": "TotalMinutes is all the time logged",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.ItemWorklogEntry": {
+            "type": "object",
+            "properties": {
+                "author": {
+                    "description": "Author is nil when their account is gone",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.ItemAssignee"
+                        }
+                    ]
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "description": {
+                    "description": "Description is sanitized HTML saying what was done, empty when it says nothing",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "itemId": {
+                    "type": "string"
+                },
+                "remainingMinutes": {
+                    "description": "RemainingMinutes is what the author estimated was left on the item after this work, nil when they gave none",
+                    "type": "integer"
+                },
+                "startedAt": {
+                    "description": "StartedAt is when the work began",
+                    "type": "string"
+                },
+                "timeSpentMinutes": {
+                    "type": "integer"
                 }
             }
         },

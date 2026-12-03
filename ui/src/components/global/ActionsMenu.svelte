@@ -9,6 +9,8 @@
     className?: string;
     testId?: string;
     disabled?: boolean;
+    /** the key that does the same, shown beside the label. Whoever offers it handles the key. */
+    shortcut?: string;
   }
 
   interface Props {
@@ -92,9 +94,19 @@
               : ''}"
             data-testid={action.testId || `action-${action.label.toLowerCase().replace(/\s+/g, '-')}`}
             disabled={action?.disabled}
+            aria-keyshortcuts={action.shortcut}
           >
             <action.icon class="w-4 h-4" />
             {action.label}
+            {#if action.shortcut}
+              <kbd
+                class="ms-auto ps-4 font-sans text-xs text-gray-500 dark:text-gray-400"
+                aria-hidden="true"
+                dir="ltr"
+              >
+                {action.shortcut}
+              </kbd>
+            {/if}
           </button>
         {/each}
       </div>

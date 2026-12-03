@@ -47,6 +47,7 @@ function setup(inModal = false) {
     '/api/projects/p1/items/item-1/comments': { data: [] },
     '/api/projects/p1/items/item-1/links': { data: [] },
     '/api/projects/p1/items/item-1/web-links': { data: [] },
+    '/api/projects/p1/items/item-1/worklog': { data: { entries: [], totalMinutes: 0, remainingMinutes: null } },
     '/api/projects/p1/items/item-1/attachments': { data: { attachments: [] } },
     '/api/projects/p1/items/item-1/watch': { data: { watching: false } },
   };

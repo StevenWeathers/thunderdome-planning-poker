@@ -99,40 +99,102 @@ func TestItemFlag(t *testing.T) {
 		assert.Equal(t, "Legal said no", to)
 	})
 
-	t.Run("a reason is needed, and may not be too long", func(t *testing.T) {
-		_, err := items.SetItemFlag(ctx, f.teamProject, other.ID, author, "   ")
-		assert.ErrorIs(t, err, thunderdome.ErrItemFlagInvalid)
+	t.Run("a reason may not be too long", func(t *testing.T) {
 		long := make([]byte, thunderdome.ItemFlagReasonMaxLength+1)
 		for i := range long {
 			long[i] = 'a'
 		}
-		_, err = items.SetItemFlag(ctx, f.teamProject, other.ID, author, string(long))
+		_, err := items.SetItemFlag(ctx, f.teamProject, other.ID, author, string(long))
 		assert.ErrorIs(t, err, thunderdome.ErrItemFlagInvalid)
+	})
+
+	t.Run("an item is flagged without a reason, shown in lists and its history, and one can be added later", func(t *testing.T) {
+		bare := newItem("bare")
+
+		flag, err := items.SetItemFlag(ctx, f.teamProject, bare.ID, author, "   ")
+		require.NoError(t, err)
+		assert.Equal(t, "", flag.Reason)
+		got, err := items.GetItem(ctx, f.teamProject, bare.ID)
+		require.NoError(t, err)
+		require.NotNil(t, got.Flag)
+		assert.Equal(t, "", got.Flag.Reason)
+
+		assert.Equal(t, 1, history(bare.ID))
+
+		// flagging again without one changes nothing
+		_, err = items.SetItemFlag(ctx, f.teamProject, bare.ID, author, "")
+		require.NoError(t, err)
+		assert.Equal(t, 1, history(bare.ID))
+
+		flag, err = items.SetItemFlag(ctx, f.teamProject, bare.ID, author, "Now we know why")
+		require.NoError(t, err)
+		assert.Equal(t, "Now we know why", flag.Reason)
+		assert.Equal(t, 2, history(bare.ID))
+
+		// the reason can be dropped again, leaving the flag
+		flag, err = items.SetItemFlag(ctx, f.teamProject, bare.ID, author, "")
+		require.NoError(t, err)
+		assert.Equal(t, "", flag.Reason)
+		assert.Equal(t, 3, history(bare.ID))
+		require.NoError(t, items.ClearItemFlag(ctx, f.teamProject, bare.ID, author, ""))
 	})
 
 	t.Run("an item of another project can't be flagged or cleared", func(t *testing.T) {
 		_, err := items.SetItemFlag(ctx, f.orgProject, item.ID, author, "x")
 		assert.ErrorIs(t, err, thunderdome.ErrItemNotFound)
-		assert.ErrorIs(t, items.ClearItemFlag(ctx, f.orgProject, item.ID, author), thunderdome.ErrItemNotFound)
+		assert.ErrorIs(t, items.ClearItemFlag(ctx, f.orgProject, item.ID, author, ""), thunderdome.ErrItemNotFound)
 	})
 
-	t.Run("the flag is cleared, once", func(t *testing.T) {
-		require.NoError(t, items.ClearItemFlag(ctx, f.teamProject, item.ID, author))
+	cleared := func(itemID string) (count int) {
+		require.NoError(t, d.DB.QueryRow(
+			`SELECT COUNT(*) FROM thunderdome.project_item_history WHERE item_id = $1 AND field = 'flagCleared'`, itemID,
+		).Scan(&count))
+		return count
+	}
+
+	t.Run("the flag is cleared with the reason for it, once", func(t *testing.T) {
+		require.NoError(t, items.ClearItemFlag(ctx, f.teamProject, item.ID, author, "  Legal agreed "))
 		got, err := items.GetItem(ctx, f.teamProject, item.ID)
 		require.NoError(t, err)
 		assert.Nil(t, got.Flag)
 
-		var from string
-		var to int
+		var from, to string
 		require.NoError(t, d.DB.QueryRow(
-			`SELECT old_value->0->>'name', jsonb_array_length(new_value) FROM thunderdome.project_item_history
-			WHERE item_id = $1 AND field = 'flag' ORDER BY created_at DESC, id DESC LIMIT 1`, item.ID).Scan(&from, &to))
-		assert.Equal(t, "Legal said no", from)
-		assert.Zero(t, to)
+			`SELECT old_value->0->>'name', new_value->0->>'name' FROM thunderdome.project_item_history
+			WHERE item_id = $1 AND field = 'flagCleared' ORDER BY created_at DESC, id DESC LIMIT 1`, item.ID,
+		).Scan(&from, &to))
+		assert.Equal(t, "Legal said no", from, "what the flag said")
+		assert.Equal(t, "Legal agreed", to, "why it was cleared")
 
-		before := history(item.ID)
-		require.NoError(t, items.ClearItemFlag(ctx, f.teamProject, item.ID, author))
-		assert.Equal(t, before, history(item.ID))
+		before := cleared(item.ID)
+		require.NoError(t, items.ClearItemFlag(ctx, f.teamProject, item.ID, author, "again"))
+		assert.Equal(t, before, cleared(item.ID))
+	})
+
+	t.Run("the flag is cleared without a reason, but not with one that is too long", func(t *testing.T) {
+		quiet := newItem("quiet")
+		_, err := items.SetItemFlag(ctx, f.teamProject, quiet.ID, author, "stuck")
+		require.NoError(t, err)
+
+		long := make([]byte, thunderdome.ItemFlagReasonMaxLength+1)
+		for i := range long {
+			long[i] = 'a'
+		}
+		assert.ErrorIs(t, items.ClearItemFlag(ctx, f.teamProject, quiet.ID, author, string(long)),
+			thunderdome.ErrItemFlagInvalid)
+		got, err := items.GetItem(ctx, f.teamProject, quiet.ID)
+		require.NoError(t, err)
+		assert.NotNil(t, got.Flag, "a refused reason leaves the flag")
+
+		require.NoError(t, items.ClearItemFlag(ctx, f.teamProject, quiet.ID, author, "  "))
+		got, err = items.GetItem(ctx, f.teamProject, quiet.ID)
+		require.NoError(t, err)
+		assert.Nil(t, got.Flag)
+		var to string
+		require.NoError(t, d.DB.QueryRow(
+			`SELECT COALESCE(new_value->0->>'name', '') FROM thunderdome.project_item_history
+			WHERE item_id = $1 AND field = 'flagCleared'`, quiet.ID).Scan(&to))
+		assert.Equal(t, "", to)
 	})
 
 	t.Run("an archived item keeps its flag as it is", func(t *testing.T) {
@@ -144,7 +206,7 @@ func TestItemFlag(t *testing.T) {
 
 		_, err = items.SetItemFlag(ctx, f.teamProject, archived.ID, author, "other")
 		assert.ErrorIs(t, err, thunderdome.ErrItemArchived)
-		assert.ErrorIs(t, items.ClearItemFlag(ctx, f.teamProject, archived.ID, author), thunderdome.ErrItemArchived)
+		assert.ErrorIs(t, items.ClearItemFlag(ctx, f.teamProject, archived.ID, author, ""), thunderdome.ErrItemArchived)
 	})
 
 	t.Run("a deleted account leaves the flag without a person", func(t *testing.T) {

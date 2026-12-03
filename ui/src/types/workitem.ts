@@ -74,6 +74,7 @@ export type ItemHistoryField =
   | 'attachments'
   | 'webLinks'
   | 'flag'
+  | 'flagCleared'
   | 'created'
   | 'imported'
   | 'archived'
@@ -224,6 +225,29 @@ export type ItemWebLink = {
   createdAt: string;
   /** null when their account is gone */
   createdBy: ItemAssignee | null;
+};
+
+/** time someone spent working on an item */
+export type ItemWorklogEntry = {
+  id: string;
+  itemId: string;
+  /** null when their account is gone */
+  author: ItemAssignee | null;
+  timeSpentMinutes: number;
+  /** what the author estimated was left on the item after this work */
+  remainingMinutes: number | null;
+  /** when the work began, a UTC moment */
+  startedAt: string;
+  /** plain text, line breaks kept */
+  description: string;
+  createdAt: string;
+};
+
+/** the work logged on an item, the latest first, with the time it adds up to and the latest estimate of what is left */
+export type ItemWorklog = {
+  entries: ItemWorklogEntry[];
+  totalMinutes: number;
+  remainingMinutes: number | null;
 };
 
 /** an item's attachments with how much of the project's room is used, in bytes */

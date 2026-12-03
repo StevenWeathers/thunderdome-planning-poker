@@ -1,6 +1,9 @@
 package http
 
 import (
+	"bytes"
+	"encoding/json"
+	"io"
 	"net/http"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -9,8 +12,8 @@ import (
 // handleItemFlagSet flags a work item
 //
 //	@Summary		Flag Item
-//	@Description	flags a work item as needing attention, with the reason, which is up to 500 characters. Flagging an
-//	@Description	item that is flagged changes the reason. An archived item can't be flagged.
+//	@Description	flags a work item as needing attention, with a reason of up to 500 characters, which may be left
+//	@Description	empty. Flagging an item that is flagged changes the reason. An archived item can't be flagged.
 //	@Tags			workItem
 //	@Accept			json
 //	@Produce		json
@@ -49,12 +52,16 @@ func (s *Service) handleItemFlagSet() http.HandlerFunc {
 // handleItemFlagClear takes the flag off a work item
 //
 //	@Summary		Clear Item Flag
-//	@Description	takes the flag off a work item. An item that isn't flagged is left as it is.
+//	@Description	takes the flag off a work item. The body may give the reason for clearing it, up to 500 characters,
+//	@Description	which is written to the item's history. An item that isn't flagged is left as it is.
 //	@Tags			workItem
+//	@Accept			json
 //	@Produce		json
-//	@Param			projectId	path		string	true	"the project ID"
-//	@Param			itemId		path		string	true	"the item ID"
+//	@Param			projectId	path		string							true	"the project ID"
+//	@Param			itemId		path		string							true	"the item ID"
+//	@Param			flag		body		thunderdome.ItemFlagClearInput	false	"the reason"
 //	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
 //	@Failure		404			{object}	standardJsonResponse{}
 //	@Failure		409			{object}	standardJsonResponse{}
 //	@Failure		500			{object}	standardJsonResponse{}
@@ -67,8 +74,19 @@ func (s *Service) handleItemFlagClear() http.HandlerFunc {
 			return
 		}
 
+		// the reason can be left out altogether, as it was before reasons were asked for
+		var body thunderdome.ItemFlagClearInput
+		raw, err := io.ReadAll(r.Body)
+		if err == nil && len(bytes.TrimSpace(raw)) > 0 {
+			err = json.Unmarshal(raw, &body)
+		}
+		if err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
 		userID, _ := r.Context().Value(contextKeyUserID).(string)
-		if err := s.WorkItemDataSvc.ClearItemFlag(r.Context(), ids[0], ids[1], userID); err != nil {
+		if err := s.WorkItemDataSvc.ClearItemFlag(r.Context(), ids[0], ids[1], userID, body.Reason); err != nil {
 			s.workItemFailure(w, r, "clear item flag", err)
 			return
 		}

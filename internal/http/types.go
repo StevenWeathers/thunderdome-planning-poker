@@ -844,7 +844,7 @@ type WorkItemDataSvc interface {
 	SessionWorkItems(ctx context.Context, kind string, sessionID string, viewer thunderdome.ItemViewer) ([]*thunderdome.SessionWorkItem, error)
 	UnlinkSessionWorkItem(ctx context.Context, target thunderdome.IssueTarget) error
 	SetItemFlag(ctx context.Context, projectID string, itemID string, userID string, reason string) (*thunderdome.ItemFlag, error)
-	ClearItemFlag(ctx context.Context, projectID string, itemID string, userID string) error
+	ClearItemFlag(ctx context.Context, projectID string, itemID string, userID string, reason string) error
 
 	ListItemWebLinks(ctx context.Context, projectID string, itemID string) ([]*thunderdome.ItemWebLink, error)
 	CreateItemWebLink(ctx context.Context, projectID string, itemID string, userID string, input thunderdome.ItemWebLinkInput) (*thunderdome.ItemWebLink, error)
@@ -854,6 +854,11 @@ type WorkItemDataSvc interface {
 	CreateItemComment(ctx context.Context, projectID string, itemID string, userID string, parentID string, content string) (*thunderdome.ItemComment, error)
 	UpdateItemComment(ctx context.Context, projectID string, itemID string, commentID string, userID string, content string) (*thunderdome.ItemComment, error)
 	DeleteItemComment(ctx context.Context, projectID string, itemID string, commentID string, userID string, isAdmin bool) error
+
+	ListItemWorklog(ctx context.Context, projectID string, itemID string) (*thunderdome.ItemWorklog, error)
+	CreateItemWorklog(ctx context.Context, projectID string, itemID string, userID string, input thunderdome.ItemWorklogInput) (*thunderdome.ItemWorklogEntry, error)
+	UpdateItemWorklog(ctx context.Context, projectID string, itemID string, entryID string, userID string, input thunderdome.ItemWorklogInput) (*thunderdome.ItemWorklogEntry, error)
+	DeleteItemWorklog(ctx context.Context, projectID string, itemID string, entryID string, userID string, isAdmin bool) error
 }
 
 // ProjectDataSvc represents the interface for project data operations

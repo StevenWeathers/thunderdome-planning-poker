@@ -62,6 +62,10 @@ var workItemErrors = []struct {
 	{thunderdome.ErrWebLinkInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrWebLinkExists, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrWebLinkLimitReached, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrWorklogNotFound, http.StatusNotFound, ENOTFOUND},
+	{thunderdome.ErrWorklogInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrWorklogForbidden, http.StatusForbidden, EUNAUTHORIZED},
+	{thunderdome.ErrWorklogLimitReached, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrProjectNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrItemLookupExists, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrItemPriorityLevelExists, http.StatusConflict, ECONFLICT},
@@ -138,7 +142,8 @@ func (s *Service) workItemFailure(w http.ResponseWriter, r *http.Request, action
 		zap.String("link_id", r.PathValue("linkId")),
 		zap.String("release_id", r.PathValue("releaseId")),
 		zap.String("sprint_id", r.PathValue("sprintId")),
-		zap.String("comment_id", r.PathValue("commentId")))
+		zap.String("comment_id", r.PathValue("commentId")),
+		zap.String("worklog_id", r.PathValue("worklogId")))
 	s.Failure(w, r, http.StatusInternalServerError, err)
 }
 

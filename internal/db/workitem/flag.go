@@ -56,8 +56,15 @@ func (s *Service) SetItemFlag(ctx context.Context, projectID string, itemID stri
 	return s.getFlag(ctx, itemID)
 }
 
-// ClearItemFlag takes the flag off an item. An item that has none is left as it is.
-func (s *Service) ClearItemFlag(ctx context.Context, projectID string, itemID string, userID string) error {
+// ClearItemFlag takes the flag off an item, with the reason for it if there is one, which is written to the history. An
+// item that has no flag is left as it is.
+func (s *Service) ClearItemFlag(ctx context.Context, projectID string, itemID string, userID string, reason string,
+) error {
+	reason, err := thunderdome.NormalizeItemFlagReason(reason)
+	if err != nil {
+		return err
+	}
+
 	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
 		if err := ensureActive(ctx, tx, projectID, itemID); err != nil {
 			return err
@@ -81,8 +88,8 @@ func (s *Service) ClearItemFlag(ctx context.Context, projectID string, itemID st
 			return fmt.Errorf("clear item flag error: %w", err)
 		}
 
-		return addHistory(ctx, tx, itemID, userID, thunderdome.ItemHistoryFlag,
-			[]thunderdome.ItemHistoryValue{{Name: before.String}}, nil)
+		return addHistory(ctx, tx, itemID, userID, thunderdome.ItemHistoryFlagCleared,
+			[]thunderdome.ItemHistoryValue{{Name: before.String}}, []thunderdome.ItemHistoryValue{{Name: reason}})
 	})
 }
 

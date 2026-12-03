@@ -31,17 +31,27 @@ test.describe("Project work item flags", { tag: ["@project"] }, () => {
     await items.create("Fine item");
     await items.openPage("Stuck item");
 
-    // a reason is needed
-    await page.getByTestId("item-flag-add").click();
-    await expect(page.getByTestId("item-flag-save")).toBeDisabled();
-    await page.getByLabel("Why does this item need attention?").fill("Waiting on legal");
+    // a reason is asked for, but not needed, in a dialog opened from the actions menu
+    await page.getByTestId("item-actions").click();
+    await page.getByTestId("item-flag-action").click();
+    await expect(page.getByRole("dialog", { name: "Flag item" })).toBeVisible();
+    await expect(page.getByTestId("item-flag-save")).toBeEnabled();
+    await page.getByLabel("Why does this item need attention? (optional)").fill("Waiting on legal");
     await page.getByTestId("item-flag-save").click();
-    await expect(page.getByTestId("item-flag-reason")).toHaveText("Waiting on legal");
+    // a small flag icon by the title tells of it, rather than a banner
+    await expect(page.getByTestId("item-flag")).toHaveAttribute(
+      "aria-label",
+      "Flagged: Waiting on legal",
+    );
 
-    await page.getByTestId("item-flag-edit").click();
-    await page.getByLabel("Why does this item need attention?").fill("Legal said no");
+    await page.getByTestId("item-actions").click();
+    await page.getByTestId("item-flag-action").click();
+    await page.getByLabel("Why does this item need attention? (optional)").fill("Legal said no");
     await page.getByTestId("item-flag-save").click();
-    await expect(page.getByTestId("item-flag-reason")).toHaveText("Legal said no");
+    await expect(page.getByTestId("item-flag")).toHaveAttribute(
+      "aria-label",
+      "Flagged: Legal said no",
+    );
 
     await page.getByTestId("item-history-toggle").click();
     await expect(page.getByText("Flagged: Waiting on legal")).toBeVisible();
@@ -56,8 +66,15 @@ test.describe("Project work item flags", { tag: ["@project"] }, () => {
     await expect(page.getByText("Fine item")).toHaveCount(0);
 
     await items.openPage("Stuck item");
+    // the icon opens a dialog to clear the flag, with a reason for it
+    await page.getByTestId("item-flag").click();
+    await page.getByLabel("Why is the flag being cleared? (optional)").fill("Legal agreed");
     await page.getByTestId("item-flag-clear").click();
     await expect(page.getByTestId("item-flag")).toHaveCount(0);
-    await expect(page.getByTestId("item-flag-add")).toBeVisible();
+    await page.getByTestId("item-actions").click();
+    await expect(page.getByTestId("item-flag-action")).toHaveText("Flag item");
+    await page.keyboard.press("Escape");
+    await page.getByTestId("item-history-toggle").click();
+    await expect(page.getByText("Cleared flag: Legal agreed")).toBeVisible();
   });
 });
