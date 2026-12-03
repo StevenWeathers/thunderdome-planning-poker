@@ -589,6 +589,49 @@ describe('Roadmap board', () => {
   });
 });
 
+describe('Roadmap table', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
+  it('lists the work with its priority, assignees and labels, and follows the filters', async () => {
+    setup(
+      'MEMBER',
+      { roadmapId: 'r1' },
+      {
+        '/api/teams/t1/roadmaps/r1': { data: roadmap('r1', '2027 H1') },
+        '/api/teams/t1/roadmaps/r1/items': {
+          data: [
+            item('a', {
+              itemKey: 'APP-1',
+              title: 'Backend',
+              priority: { name: 'High', key: 'high', isGlobal: true, color: '' },
+              priorityLevel: 10,
+              assignees: ['Amy', 'Bob'],
+              labels: ['api'],
+            }),
+            item('b', { itemKey: 'APP-2', title: 'Frontend' }),
+          ],
+        },
+      },
+    );
+
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Show as' }), 'table');
+    expect(window.location.search).toContain('display=table');
+
+    const table = page.getByTestId('roadmap-table');
+    await expect.element(table).toHaveTextContent('Backend');
+    await expect.element(table).toHaveTextContent('Amy, Bob');
+    await expect.element(table).toHaveTextContent('api');
+    await expect.element(table).toHaveTextContent('Frontend');
+
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Assignee' }), 'Bob');
+    await expect.element(table).not.toHaveTextContent('Frontend');
+    expect(page.getByTestId('roadmap-timeline').query()).toBeNull();
+  });
+});
+
 describe('Roadmap calendar', () => {
   beforeEach(() => {
     user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);

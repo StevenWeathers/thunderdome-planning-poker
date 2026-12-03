@@ -3,7 +3,7 @@ import type { RoadmapItem } from '../../types/roadmap';
 export const roadmapGroupings = ['none', 'status', 'project', 'type', 'priority', 'assignee'] as const;
 export type RoadmapGrouping = (typeof roadmapGroupings)[number];
 
-export const roadmapDisplays = ['timeline', 'calendar', 'board'] as const;
+export const roadmapDisplays = ['timeline', 'calendar', 'board', 'table'] as const;
 export type RoadmapDisplay = (typeof roadmapDisplays)[number];
 
 /** how a roadmap is looked at: what is shown, and how it is grouped. It is kept in the address, to share. */
@@ -22,7 +22,7 @@ export type RoadmapView = {
   /** a label, empty for all */
   label: string;
   group: RoadmapGrouping;
-  /** the timeline, a calendar of months, or a board of now, next and later */
+  /** the timeline, a calendar of months, a board of now, next and later, or a table */
   display: RoadmapDisplay;
 };
 

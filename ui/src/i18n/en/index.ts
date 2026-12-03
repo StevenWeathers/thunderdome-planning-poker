@@ -1553,6 +1553,7 @@ const en: BaseTranslation = {
   roadmapDisplayTimeline: 'Timeline',
   roadmapDisplayCalendar: 'Calendar',
   roadmapDisplayBoard: 'Board',
+  roadmapDisplayTable: 'Table',
   roadmapBucketNow: 'Now',
   roadmapBucketNext: 'Next',
   roadmapBucketLater: 'Later',

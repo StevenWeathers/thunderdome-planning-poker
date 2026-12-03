@@ -6253,6 +6253,10 @@ type RootTranslation = {
 	 */
 	roadmapDisplayBoard: string
 	/**
+	 * T​a​b​l​e
+	 */
+	roadmapDisplayTable: string
+	/**
 	 * N​o​w
 	 */
 	roadmapBucketNow: string
@@ -14917,6 +14921,10 @@ export type TranslationFunctions = {
 	 * Board
 	 */
 	roadmapDisplayBoard: () => LocalizedString
+	/**
+	 * Table
+	 */
+	roadmapDisplayTable: () => LocalizedString
 	/**
 	 * Now
 	 */

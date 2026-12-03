@@ -1549,6 +1549,7 @@ const fa: Translation = {
   roadmapDisplayTimeline: 'خط زمانی',
   roadmapDisplayCalendar: 'تقویم',
   roadmapDisplayBoard: 'برد',
+  roadmapDisplayTable: 'جدول',
   roadmapBucketNow: 'اکنون',
   roadmapBucketNext: 'بعدی',
   roadmapBucketLater: 'بعداً',

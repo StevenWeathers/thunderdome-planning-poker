@@ -1560,6 +1560,7 @@ const es: Translation = {
   roadmapDisplayTimeline: 'Cronología',
   roadmapDisplayCalendar: 'Calendario',
   roadmapDisplayBoard: 'Tablero',
+  roadmapDisplayTable: 'Tabla',
   roadmapBucketNow: 'Ahora',
   roadmapBucketNext: 'Siguiente',
   roadmapBucketLater: 'Después',

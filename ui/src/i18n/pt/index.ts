@@ -1564,6 +1564,7 @@ const pt: Translation = {
   roadmapDisplayTimeline: 'Linha do tempo',
   roadmapDisplayCalendar: 'Calendário',
   roadmapDisplayBoard: 'Quadro',
+  roadmapDisplayTable: 'Tabela',
   roadmapBucketNow: 'Agora',
   roadmapBucketNext: 'Próximo',
   roadmapBucketLater: 'Depois',

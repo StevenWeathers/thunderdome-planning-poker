@@ -1055,6 +1055,8 @@ department or organization brings together work from several projects. Roadmaps 
 - **Board** is a third choice in **Show as**: **Now**, **Next**, **Later** and **Done** columns. Work is placed by its
   status and dates: done or released is Done; under way, started or past its end is Now; starting within 60 days is
   Next; the rest, undated included, is Later.
+- **Table** is a fourth choice in **Show as**: a row for each item with its key, title, type, project, status, priority,
+  assignees, labels, dates and progress. It shows what the filters leave, in the roadmap's order.
 - **Saved views.** Once a filter, grouping or layout is set, **Save view** names it, and **Saved views** brings it back
   later. A view is yours alone, per roadmap, and you can keep 50. Choosing a view sets the filters, grouping and layout
   in the page's address, and **Delete view** removes the one you are looking at.

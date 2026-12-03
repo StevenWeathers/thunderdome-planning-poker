@@ -1558,6 +1558,7 @@ const ru: Translation = {
   roadmapDisplayTimeline: 'Шкала времени',
   roadmapDisplayCalendar: 'Календарь',
   roadmapDisplayBoard: 'Доска',
+  roadmapDisplayTable: 'Таблица',
   roadmapBucketNow: 'Сейчас',
   roadmapBucketNext: 'Далее',
   roadmapBucketLater: 'Позже',

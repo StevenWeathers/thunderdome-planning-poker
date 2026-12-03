@@ -1571,6 +1571,7 @@ const fr: Translation = {
   roadmapDisplayTimeline: 'Chronologie',
   roadmapDisplayCalendar: 'Calendrier',
   roadmapDisplayBoard: 'Tableau',
+  roadmapDisplayTable: 'Tableau',
   roadmapBucketNow: 'Maintenant',
   roadmapBucketNext: 'Ensuite',
   roadmapBucketLater: 'Plus tard',
