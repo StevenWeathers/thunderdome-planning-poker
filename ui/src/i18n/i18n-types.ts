@@ -6043,6 +6043,22 @@ type RootTranslation = {
 	 */
 	roadmapProjectAll: string
 	/**
+	 * P​r​i​o​r​i​t​y
+	 */
+	roadmapPriorityFilter: string
+	/**
+	 * A​l​l​ ​p​r​i​o​r​i​t​i​e​s
+	 */
+	roadmapPriorityAll: string
+	/**
+	 * A​s​s​i​g​n​e​e
+	 */
+	roadmapAssigneeFilter: string
+	/**
+	 * E​v​e​r​y​o​n​e
+	 */
+	roadmapAssigneeAll: string
+	/**
 	 * G​r​o​u​p​ ​b​y
 	 */
 	roadmapGroupBy: string
@@ -14689,6 +14705,22 @@ export type TranslationFunctions = {
 	 * All projects
 	 */
 	roadmapProjectAll: () => LocalizedString
+	/**
+	 * Priority
+	 */
+	roadmapPriorityFilter: () => LocalizedString
+	/**
+	 * All priorities
+	 */
+	roadmapPriorityAll: () => LocalizedString
+	/**
+	 * Assignee
+	 */
+	roadmapAssigneeFilter: () => LocalizedString
+	/**
+	 * Everyone
+	 */
+	roadmapAssigneeAll: () => LocalizedString
 	/**
 	 * Group by
 	 */

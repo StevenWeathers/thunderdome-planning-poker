@@ -29,6 +29,7 @@
     filterRoadmapItems,
     groupRoadmapItems,
     isRoadmapViewFiltered,
+    roadmapPeopleAndPriorities,
     roadmapDisplays,
     roadmapGroupings,
     roadmapGroupOf,
@@ -101,6 +102,7 @@
     board: $LL.roadmapDisplayBoard(),
   });
   const projects = $derived(roadmapProjects(items));
+  const people = $derived(roadmapPeopleAndPriorities(items));
   // those the view shows, those of a group together
   const shown = $derived(groupRoadmapItems(filterRoadmapItems(items, view), view.group, groupNames).flatMap(g => g.items));
   const rows = $derived(
@@ -344,6 +346,22 @@
             {/each}
           </SelectInput>
         {/if}
+        {#if people.priorities.length > 0}
+          <SelectInput bind:value={view.priority} aria-label={$LL.roadmapPriorityFilter()}>
+            <option value="">{$LL.roadmapPriorityAll()}</option>
+            {#each people.priorities as name (name)}
+              <option value={name}>{name}</option>
+            {/each}
+          </SelectInput>
+        {/if}
+        {#if people.assignees.length > 0}
+          <SelectInput bind:value={view.assignee} aria-label={$LL.roadmapAssigneeFilter()}>
+            <option value="">{$LL.roadmapAssigneeAll()}</option>
+            {#each people.assignees as name (name)}
+              <option value={name}>{name}</option>
+            {/each}
+          </SelectInput>
+        {/if}
         {#if view.display === 'timeline'}
           <SelectInput bind:value={view.group} aria-label={$LL.roadmapGroupBy()}>
             {#each roadmapGroupings as grouping (grouping)}
@@ -362,7 +380,7 @@
             <button
               type="button"
               class="ms-2 text-blue-600 hover:underline dark:text-sky-400"
-              onclick={() => (view = { ...view, search: '', status: '', kind: '', projectId: '' })}
+              onclick={() => (view = { ...view, search: '', status: '', kind: '', projectId: '', priority: '', assignee: '' })}
             >
               {$LL.roadmapFiltersClear()}
             </button>
