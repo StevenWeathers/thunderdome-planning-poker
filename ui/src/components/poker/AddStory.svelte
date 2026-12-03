@@ -72,8 +72,6 @@
   let planNameTextInput: TextInput | null = $state(null);
 
   const isAbsolute = new RegExp('^([a-z]+://|//)', 'i');
-  let descriptionExpanded = $state(false);
-  let acceptanceExpanded = $state(false);
 
   function handleSubmit(event: Event) {
     event.preventDefault();
@@ -112,121 +110,97 @@
   });
 </script>
 
-<Modal closeModal={toggleAddPlan} widthClasses="md:w-2/3 lg:w-3/5 xl:w-1/2" ariaLabel={$LL.modalAddPokerStory()}>
+<Modal closeModal={toggleAddPlan} widthClasses="w-full md:w-11/12 max-w-screen-xl" ariaLabel={$LL.modalAddPokerStory()}>
   <form onsubmit={handleSubmit} name="addPlan">
-    <div class="mb-4">
-      <label class="block font-bold mb-2 dark:text-gray-400" for="planType">
-        {$LL.planType()}
-      </label>
-      <SelectInput name="planType" id="planType" bind:value={planType} required>
-        <option value="" disabled>
-          {$LL.planTypePlaceholder()}
-        </option>
-        {#each planTypes as pType}
-          <option value={pType}>{pType}</option>
-        {/each}
-      </SelectInput>
-    </div>
-    <div class="mb-4">
-      <label class="block font-bold mb-2 dark:text-gray-400" for="planName">
-        {$LL.planName()}
-      </label>
-      <TextInput
-        id="planName"
-        name="planName"
-        bind:this={planNameTextInput}
-        bind:value={planName}
-        placeholder={$LL.planNamePlaceholder()}
-      />
-    </div>
-    <div class="mb-4">
-      <label class="block font-bold mb-2 dark:text-gray-400" for="referenceId">
-        {$LL.planReferenceId()}
-      </label>
-      <TextInput
-        id="referenceId"
-        name="referenceId"
-        bind:value={referenceId}
-        placeholder={$LL.planReferenceIdPlaceholder()}
-      />
-    </div>
-    <div class="mb-4">
-      <label class="block font-bold mb-2 dark:text-gray-400" for="planLink">
-        {$LL.planLink()}
-      </label>
-      <TextInput id="planLink" name="planLink" bind:value={planLink} placeholder={$LL.planLinkPlaceholder()} />
-    </div>
-    <div class="mb-4">
-      <label class="block font-bold mb-2 dark:text-gray-400" for="priority">
-        {$LL.planPriority()}
-      </label>
-      <SelectInput name="priority" id="priority" bind:value={priority}>
-        <option value={99} disabled>
-          {$LL.planPriorityPlaceholder()}
-        </option>
-        {#each priorities as p}
-          <option value={p.value}> <p.icon class="inline-block w-6 h-6" />{p.name}</option>
-        {/each}
-      </SelectInput>
-    </div>
-    <div>
-      <div class="font-bold mb-2">
-        <button
-          onclick={(e: Event) => {
-            e.preventDefault();
-            descriptionExpanded = !descriptionExpanded;
-          }}
-          class="inline-block align-baseline text-sm
-                        text-blue-700 dark:text-sky-400 hover:text-blue-800 dark:hover:text-sky-600 bg-transparent
-                        border-transparent me-1 font-bold text-xl"
-          type="button"
-        >
-          {#if descriptionExpanded}-{:else}+{/if}
-        </button>
-        <span class="dark:text-gray-400">{$LL.planDescription()}</span>
-      </div>
-      {#if descriptionExpanded}
-        <div class="mb-2">
-            <RichTextEditor
-              content={description}
-              label={$LL.planDescriptionPlaceholder()}
-              id="storyDescription"
-              onChange={(c: string) => (description = c)}
-            />
+    <div class="grid grid-cols-1 gap-6 pt-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div class="min-w-0 space-y-6">
+        <div>
+          <label class="block text-gray-700 dark:text-gray-300 mb-2 text-lg" for="planName">
+            {$LL.planName()}
+          </label>
+          <TextInput
+            id="planName"
+            name="planName"
+            bind:this={planNameTextInput}
+            bind:value={planName}
+            placeholder={$LL.planNamePlaceholder()}
+          />
         </div>
-      {/if}
-    </div>
-    <div>
-      <div class="font-bold mb-2">
-        <button
-          onclick={(e: Event) => {
-            e.preventDefault();
-            acceptanceExpanded = !acceptanceExpanded;
-          }}
-          class="inline-block align-baseline text-sm
-                        text-blue-700 dark:text-sky-400 hover:text-blue-800 dark:hover:text-sky-600 bg-transparent
-                        border-transparent me-1 font-bold text-xl"
-          type="button"
-        >
-          {#if acceptanceExpanded}-{:else}+{/if}
-        </button>
-        <span class="dark:text-gray-400">{$LL.planAcceptanceCriteria()}</span>
-      </div>
-      {#if acceptanceExpanded}
-        <div class="mb-2">
-            <RichTextEditor
-              content={acceptanceCriteria}
-              label={$LL.planAcceptanceCriteriaPlaceholder()}
-              id="acceptanceCriteria"
-              onChange={(c: string) => (acceptanceCriteria = c)}
-            />
+        <div>
+          <label class="block text-gray-700 dark:text-gray-300 mb-2 text-lg" for="storyDescription">
+            {$LL.planDescription()}
+          </label>
+          <RichTextEditor
+            content={description}
+            label={$LL.planDescriptionPlaceholder()}
+            id="storyDescription"
+            onChange={(c: string) => (description = c)}
+          />
         </div>
-      {/if}
-    </div>
-    <div class="text-right">
-      <div>
-        <SolidButton type="submit" testid="plan-save">{$LL.save()}</SolidButton>
+        <div>
+          <label class="block text-gray-700 dark:text-gray-300 mb-2 text-lg" for="acceptanceCriteria">
+            {$LL.planAcceptanceCriteria()}
+          </label>
+          <RichTextEditor
+            content={acceptanceCriteria}
+            label={$LL.planAcceptanceCriteriaPlaceholder()}
+            id="acceptanceCriteria"
+            onChange={(c: string) => (acceptanceCriteria = c)}
+          />
+        </div>
       </div>
+
+      <aside
+        class="flex flex-col gap-5 self-start rounded-xl p-4 bg-gray-50 dark:bg-gray-700/30 border border-gray-200/50 dark:border-gray-600/30"
+        aria-label={$LL.storyboardStoryDetails()}
+      >
+        <div>
+          <label class="block text-gray-700 dark:text-gray-300 mb-2 text-lg" for="planType">
+            {$LL.planType()}
+          </label>
+          <SelectInput name="planType" id="planType" bind:value={planType} required>
+            <option value="" disabled>
+              {$LL.planTypePlaceholder()}
+            </option>
+            {#each planTypes as pType}
+              <option value={pType}>{pType}</option>
+            {/each}
+          </SelectInput>
+        </div>
+        <div>
+          <label class="block text-gray-700 dark:text-gray-300 mb-2 text-lg" for="priority">
+            {$LL.planPriority()}
+          </label>
+          <SelectInput name="priority" id="priority" bind:value={priority}>
+            <option value={99} disabled>
+              {$LL.planPriorityPlaceholder()}
+            </option>
+            {#each priorities as p}
+              <option value={p.value}> <p.icon class="inline-block w-6 h-6" />{p.name}</option>
+            {/each}
+          </SelectInput>
+        </div>
+        <div>
+          <label class="block text-gray-700 dark:text-gray-300 mb-2 text-lg" for="referenceId">
+            {$LL.planReferenceId()}
+          </label>
+          <TextInput
+            id="referenceId"
+            name="referenceId"
+            bind:value={referenceId}
+            placeholder={$LL.planReferenceIdPlaceholder()}
+          />
+        </div>
+        <div>
+          <label class="block text-gray-700 dark:text-gray-300 mb-2 text-lg" for="planLink">
+            {$LL.planLink()}
+          </label>
+          <TextInput id="planLink" name="planLink" bind:value={planLink} placeholder={$LL.planLinkPlaceholder()} />
+        </div>
+        <div class="text-right">
+          <SolidButton type="submit" testid="plan-save">{$LL.save()}</SolidButton>
+        </div>
+      </aside>
     </div>
   </form>
 </Modal>

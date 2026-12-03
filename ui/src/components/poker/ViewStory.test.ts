@@ -20,4 +20,20 @@ describe('ViewStory component', () => {
 
     await expect.element(page.getByRole('link', { name: 'other' })).toHaveAttribute('target', '_blank');
   });
+
+  it('shows the name and text beside the type, reference, link and priority', async () => {
+    render(ViewStory, {
+      planName: 'Login',
+      planType: 'Bug',
+      referenceId: 'APP-7',
+      planLink: 'https://example.com/APP-7',
+      priority: 2,
+    });
+
+    await expect.element(page.getByRole('heading', { name: 'Login' })).toBeVisible();
+    const details = page.getByRole('complementary', { name: 'Story details' });
+    await expect.element(details).toHaveTextContent('Bug');
+    await expect.element(details).toHaveTextContent('APP-7');
+    await expect.element(details.getByRole('link', { name: 'https://example.com/APP-7' })).toBeVisible();
+  });
 });

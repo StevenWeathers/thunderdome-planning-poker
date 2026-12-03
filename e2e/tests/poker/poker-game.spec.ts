@@ -181,6 +181,18 @@ test.describe("Poker Game page", { tag: ["@poker"] }, () => {
     await expect(bp.storyName.filter({ hasText: newPlanName })).toBeVisible();
   });
 
+  test("should show the story name and fields beside each other when viewing a story", async ({
+    registeredPage,
+  }) => {
+    const bp = new PokerGamePage(registeredPage.page);
+    await bp.goto(pokerWithStory.id);
+
+    await bp.viewStoryBtn.first().click();
+    const dialog = bp.page.getByRole("dialog");
+    await expect(dialog.getByRole("heading", { name: lokiPlan.name })).toBeVisible();
+    await expect(dialog.getByRole("complementary")).toContainText(lokiPlan.type);
+  });
+
   test("should allow editing stories", async ({ registeredPage }) => {
     const newType = "Story";
     const bp = new PokerGamePage(registeredPage.page);
@@ -188,6 +200,9 @@ test.describe("Poker Game page", { tag: ["@poker"] }, () => {
 
     await expect(bp.storyType.filter({ hasText: thanosPlan.type })).toBeVisible();
     await bp.editStoryBtn.click();
+    // the editors are open without expanding, with the fields in a panel beside them
+    await expect(bp.page.getByRole("dialog").getByRole("complementary")).toBeVisible();
+    await expect(bp.page.getByRole("textbox", { name: "Enter a description" })).toBeVisible();
     await bp.storyTypeField.selectOption(newType);
     await bp.saveStoryBtn.click();
     await expect(bp.storyType.filter({ hasText: newType })).toBeVisible();
