@@ -37,10 +37,10 @@ services:
     networks:
       - asgard
   mail:
-    image: maildev/maildev:2.1.0
+    image: axllent/mailpit:v1.29
     restart: always
     ports:
-      - 1080:1080
+      - 8025:8025
       - 1025:1025
     networks:
       - asgard
