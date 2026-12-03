@@ -1541,6 +1541,18 @@ const de: Translation = {
   roadmapUpdatesShowLess: 'Nur das neueste anzeigen',
   roadmapExport: 'CSV exportieren',
   roadmapColumnKey: 'Schlüssel',
+  roadmapShare: 'Teilen',
+  roadmapShareHint:
+    'Jeder mit dem Link kann diese Roadmap ohne Anmeldung lesen. Zu sehen sind nur Schlüssel, Titel, Daten und Status, keine Namen, Projekte oder Beschreibungen.',
+  roadmapShareCreate: 'Freigabelink erstellen',
+  roadmapShareNew: 'Neuen Link erstellen',
+  roadmapShareStop: 'Teilen beenden',
+  roadmapShareLink: 'Freigabelink',
+  roadmapShareCopy: 'Link kopieren',
+  roadmapShareCopied: 'Link kopiert.',
+  roadmapShareError: 'Das Teilen konnte nicht geändert werden.',
+  roadmapSharedNotFound: 'Diese Roadmap wird nicht geteilt, oder ihr Link hat sich geändert.',
+  roadmapShareStopped: 'Teilen beendet.',
   roadmapDatesError:
     'Die Daten konnten nicht geändert werden. Möglicherweise fehlt die Berechtigung, oder sie sind in falscher Reihenfolge.',
   backlog: 'Backlog',

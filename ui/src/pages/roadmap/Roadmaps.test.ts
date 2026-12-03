@@ -490,3 +490,63 @@ describe('Roadmap planning', () => {
     expect(page.getByTestId('roadmap-update-open').query()).toBeNull();
   });
 });
+
+describe('Roadmap sharing', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
+  function setupShare(teamRole: string, initialToken: string) {
+    const xfetch = vi.fn((url: string, config?: any) => {
+      if (url === '/api/teams/t1/roadmaps/r1/share') {
+        if (config?.method === 'POST') return ok({ data: { token: 'newtoken' } });
+        if (config?.method === 'DELETE') return ok({ data: null });
+        return ok({ data: { token: initialToken } });
+      }
+      const base: Record<string, any> = {
+        '/api/teams/t1': { data: { team: { name: 'Core' }, teamRole } },
+        '/api/teams/t1/roadmaps/r1': { data: roadmap('r1', '2027 H1') },
+        '/api/teams/t1/roadmaps/r1/items': { data: [] },
+        '/api/teams/t1/roadmaps/r1/updates': { data: [] },
+      };
+
+      return ok(base[url]);
+    });
+    const notifications = { success: vi.fn(), danger: vi.fn() } as any;
+    render(Roadmaps, { xfetch, notifications, router: { route: vi.fn() }, teamId: 't1', roadmapId: 'r1' });
+
+    return { xfetch, notifications };
+  }
+
+  it('lets an admin create a share link, and stop sharing', async () => {
+    const { xfetch } = setupShare('ADMIN', '');
+
+    await userEvent.click(page.getByTestId('roadmap-share'));
+    await userEvent.click(page.getByTestId('roadmap-share-create'));
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/roadmaps/r1/share', { method: 'POST' });
+    await expect
+      .element(page.getByLabelText('Share link'))
+      .toHaveValue(`${window.location.origin}/shared/roadmaps/newtoken`);
+
+    await userEvent.click(page.getByTestId('roadmap-share-stop'));
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/roadmaps/r1/share', { method: 'DELETE' });
+    await expect.element(page.getByTestId('roadmap-share-create')).toBeInTheDocument();
+  });
+
+  it('shows the link a roadmap already has', async () => {
+    setupShare('ADMIN', 'oldtoken');
+
+    await userEvent.click(page.getByTestId('roadmap-share'));
+    await expect
+      .element(page.getByLabelText('Share link'))
+      .toHaveValue(`${window.location.origin}/shared/roadmaps/oldtoken`);
+  });
+
+  it('is left to admins', async () => {
+    setupShare('MEMBER', 'oldtoken');
+
+    await expect.element(page.getByTestId('roadmap-updates')).toBeInTheDocument();
+    expect(page.getByTestId('roadmap-share').query()).toBeNull();
+  });
+});

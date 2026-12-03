@@ -1415,6 +1415,13 @@ definitions:
     required:
     - name
     type: object
+  http.roadmapShareResponse:
+    properties:
+      token:
+        description: Token is empty when the roadmap isn't shared. The link is the
+          app's /shared/roadmaps/{token} page.
+        type: string
+    type: object
   http.roadmapUpdateRequestBody:
     properties:
       body:
@@ -4203,6 +4210,23 @@ definitions:
   thunderdome.SessionWorkItemInput:
     properties:
       projectId:
+        type: string
+    type: object
+  thunderdome.SharedRoadmap:
+    properties:
+      description:
+        type: string
+      health:
+        description: Health and LatestUpdate are those of the latest status update,
+          left out when there is none
+        type: string
+      items:
+        items:
+          $ref: '#/definitions/thunderdome.RoadmapItem'
+        type: array
+      latestUpdate:
+        $ref: '#/definitions/thunderdome.RoadmapUpdate'
+      name:
         type: string
     type: object
   thunderdome.Sprint:
@@ -10133,6 +10157,116 @@ paths:
       summary: Remove Roadmap Item
       tags:
       - roadmap
+  /organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/share:
+    delete:
+      description: stops sharing a roadmap, so its link no longer works. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Stop Sharing Roadmap
+      tags:
+      - roadmap
+    get:
+      description: gets the token of a roadmap's share link, empty when it isn't shared.
+        For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.roadmapShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Share
+      tags:
+      - roadmap
+    post:
+      description: gives a roadmap a share link that anyone who has it can read, without
+        signing in, as keys, titles, dates and status only. A new link replaces the
+        old one. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.roadmapShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Share Roadmap
+      tags:
+      - roadmap
   /organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/updates:
     get:
       description: get the latest status updates of a roadmap, newest first. The newest
@@ -11614,6 +11748,116 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Remove Roadmap Item
+      tags:
+      - roadmap
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/share:
+    delete:
+      description: stops sharing a roadmap, so its link no longer works. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Stop Sharing Roadmap
+      tags:
+      - roadmap
+    get:
+      description: gets the token of a roadmap's share link, empty when it isn't shared.
+        For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.roadmapShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Share
+      tags:
+      - roadmap
+    post:
+      description: gives a roadmap a share link that anyone who has it can read, without
+        signing in, as keys, titles, dates and status only. A new link replaces the
+        old one. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.roadmapShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Share Roadmap
       tags:
       - roadmap
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/updates:
@@ -13950,6 +14194,116 @@ paths:
       summary: Remove Roadmap Item
       tags:
       - roadmap
+  /organizations/{orgId}/roadmaps/{roadmapId}/share:
+    delete:
+      description: stops sharing a roadmap, so its link no longer works. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Stop Sharing Roadmap
+      tags:
+      - roadmap
+    get:
+      description: gets the token of a roadmap's share link, empty when it isn't shared.
+        For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.roadmapShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Share
+      tags:
+      - roadmap
+    post:
+      description: gives a roadmap a share link that anyone who has it can read, without
+        signing in, as keys, titles, dates and status only. A new link replaces the
+        old one. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.roadmapShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Share Roadmap
+      tags:
+      - roadmap
   /organizations/{orgId}/roadmaps/{roadmapId}/updates:
     get:
       description: get the latest status updates of a roadmap, newest first. The newest
@@ -15424,6 +15778,116 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Remove Roadmap Item
+      tags:
+      - roadmap
+  /organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/share:
+    delete:
+      description: stops sharing a roadmap, so its link no longer works. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Stop Sharing Roadmap
+      tags:
+      - roadmap
+    get:
+      description: gets the token of a roadmap's share link, empty when it isn't shared.
+        For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.roadmapShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Share
+      tags:
+      - roadmap
+    post:
+      description: gives a roadmap a share link that anyone who has it can read, without
+        signing in, as keys, titles, dates and status only. A new link replaces the
+        old one. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.roadmapShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Share Roadmap
       tags:
       - roadmap
   /organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/updates:
@@ -20327,6 +20791,116 @@ paths:
       summary: Remove Roadmap Item
       tags:
       - roadmap
+  /projects/{projectId}/roadmaps/{roadmapId}/share:
+    delete:
+      description: stops sharing a roadmap, so its link no longer works. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Stop Sharing Roadmap
+      tags:
+      - roadmap
+    get:
+      description: gets the token of a roadmap's share link, empty when it isn't shared.
+        For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.roadmapShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Share
+      tags:
+      - roadmap
+    post:
+      description: gives a roadmap a share link that anyone who has it can read, without
+        signing in, as keys, titles, dates and status only. A new link replaces the
+        old one. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.roadmapShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Share Roadmap
+      tags:
+      - roadmap
   /projects/{projectId}/roadmaps/{roadmapId}/updates:
     get:
       description: get the latest status updates of a roadmap, newest first. The newest
@@ -22123,6 +22697,39 @@ paths:
       summary: Get Session Work Items
       tags:
       - workItem
+  /shared/roadmaps/{token}:
+    get:
+      description: gets a roadmap by the token of its share link, for anyone who has
+        it. Items are given as key, title, dates and status only.
+      parameters:
+      - description: the share token
+        in: path
+        name: token
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SharedRoadmap'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Shared Roadmap
+      tags:
+      - roadmap
   /storyboards:
     get:
       description: get list of storyboards
@@ -26375,6 +26982,116 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Remove Roadmap Item
+      tags:
+      - roadmap
+  /teams/{teamId}/roadmaps/{roadmapId}/share:
+    delete:
+      description: stops sharing a roadmap, so its link no longer works. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Stop Sharing Roadmap
+      tags:
+      - roadmap
+    get:
+      description: gets the token of a roadmap's share link, empty when it isn't shared.
+        For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.roadmapShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Share
+      tags:
+      - roadmap
+    post:
+      description: gives a roadmap a share link that anyone who has it can read, without
+        signing in, as keys, titles, dates and status only. A new link replaces the
+        old one. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.roadmapShareResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Share Roadmap
       tags:
       - roadmap
   /teams/{teamId}/roadmaps/{roadmapId}/updates:

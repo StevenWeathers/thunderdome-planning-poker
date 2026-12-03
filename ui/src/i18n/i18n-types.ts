@@ -6149,6 +6149,50 @@ type RootTranslation = {
 	 */
 	roadmapColumnKey: string
 	/**
+	 * S​h​a​r​e
+	 */
+	roadmapShare: string
+	/**
+	 * A​n​y​o​n​e​ ​w​h​o​ ​h​a​s​ ​t​h​e​ ​l​i​n​k​ ​c​a​n​ ​r​e​a​d​ ​t​h​i​s​ ​r​o​a​d​m​a​p​ ​w​i​t​h​o​u​t​ ​s​i​g​n​i​n​g​ ​i​n​.​ ​T​h​e​y​ ​s​e​e​ ​k​e​y​s​,​ ​t​i​t​l​e​s​,​ ​d​a​t​e​s​ ​a​n​d​ ​s​t​a​t​u​s​ ​o​n​l​y​,​ ​a​n​d​ ​n​o​ ​n​a​m​e​s​,​ ​p​r​o​j​e​c​t​s​ ​o​r​ ​d​e​s​c​r​i​p​t​i​o​n​s​.
+	 */
+	roadmapShareHint: string
+	/**
+	 * C​r​e​a​t​e​ ​s​h​a​r​e​ ​l​i​n​k
+	 */
+	roadmapShareCreate: string
+	/**
+	 * C​r​e​a​t​e​ ​a​ ​n​e​w​ ​l​i​n​k
+	 */
+	roadmapShareNew: string
+	/**
+	 * S​t​o​p​ ​s​h​a​r​i​n​g
+	 */
+	roadmapShareStop: string
+	/**
+	 * S​h​a​r​e​ ​l​i​n​k
+	 */
+	roadmapShareLink: string
+	/**
+	 * C​o​p​y​ ​l​i​n​k
+	 */
+	roadmapShareCopy: string
+	/**
+	 * L​i​n​k​ ​c​o​p​i​e​d​.
+	 */
+	roadmapShareCopied: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​s​h​a​r​i​n​g​.
+	 */
+	roadmapShareError: string
+	/**
+	 * T​h​i​s​ ​r​o​a​d​m​a​p​ ​i​s​n​'​t​ ​s​h​a​r​e​d​,​ ​o​r​ ​i​t​s​ ​l​i​n​k​ ​h​a​s​ ​c​h​a​n​g​e​d​.
+	 */
+	roadmapSharedNotFound: string
+	/**
+	 * S​h​a​r​i​n​g​ ​s​t​o​p​p​e​d​.
+	 */
+	roadmapShareStopped: string
+	/**
 	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​d​a​t​e​s​.​ ​Y​o​u​ ​m​a​y​ ​n​o​t​ ​b​e​ ​a​l​l​o​w​e​d​ ​t​o​,​ ​o​r​ ​t​h​e​y​ ​a​r​e​ ​o​u​t​ ​o​f​ ​o​r​d​e​r​.
 	 */
 	roadmapDatesError: string
@@ -14622,6 +14666,50 @@ export type TranslationFunctions = {
 	 * Key
 	 */
 	roadmapColumnKey: () => LocalizedString
+	/**
+	 * Share
+	 */
+	roadmapShare: () => LocalizedString
+	/**
+	 * Anyone who has the link can read this roadmap without signing in. They see keys, titles, dates and status only, and no names, projects or descriptions.
+	 */
+	roadmapShareHint: () => LocalizedString
+	/**
+	 * Create share link
+	 */
+	roadmapShareCreate: () => LocalizedString
+	/**
+	 * Create a new link
+	 */
+	roadmapShareNew: () => LocalizedString
+	/**
+	 * Stop sharing
+	 */
+	roadmapShareStop: () => LocalizedString
+	/**
+	 * Share link
+	 */
+	roadmapShareLink: () => LocalizedString
+	/**
+	 * Copy link
+	 */
+	roadmapShareCopy: () => LocalizedString
+	/**
+	 * Link copied.
+	 */
+	roadmapShareCopied: () => LocalizedString
+	/**
+	 * Couldn't change sharing.
+	 */
+	roadmapShareError: () => LocalizedString
+	/**
+	 * This roadmap isn't shared, or its link has changed.
+	 */
+	roadmapSharedNotFound: () => LocalizedString
+	/**
+	 * Sharing stopped.
+	 */
+	roadmapShareStopped: () => LocalizedString
 	/**
 	 * Couldn't change the dates. You may not be allowed to, or they are out of order.
 	 */

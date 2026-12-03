@@ -65,3 +65,12 @@ export type RoadmapUpdate = {
   authorName: string;
   createdAt: string;
 };
+
+/** a roadmap as anyone with its share link sees it, every item is given as a restricted one */
+export type SharedRoadmap = {
+  name: string;
+  description: string;
+  health?: RoadmapHealth;
+  latestUpdate?: RoadmapUpdate;
+  items: RoadmapItem[];
+};

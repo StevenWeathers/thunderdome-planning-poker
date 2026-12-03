@@ -74,6 +74,7 @@ const appRoutes = {
   support: `${PathPrefix}/support`,
   openSource: `${PathPrefix}/open-source`,
   invite: `${PathPrefix}/invite`,
+  sharedRoadmap: `${PathPrefix}/shared/roadmaps`,
   projects: `${PathPrefix}/projects`,
 };
 

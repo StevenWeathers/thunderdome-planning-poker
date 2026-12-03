@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Download, Lock, TriangleAlert, X } from '@lucide/svelte';
+  import { Download, Lock, Share2, TriangleAlert, X } from '@lucide/svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
@@ -8,6 +8,7 @@
   import Timeline from '../timeline/Timeline.svelte';
   import AddRoadmapItems from './AddRoadmapItems.svelte';
   import RoadmapHealth from './RoadmapHealth.svelte';
+  import RoadmapShare from './RoadmapShare.svelte';
   import { blockerConflicts, roadmapCsv, roadmapItemProgress, roadmapProgress } from './roadmapPlan';
   import { timelineZooms, type TimelineZoom } from '../timeline/timelineLayout';
   import { roadmapItemHref, roadmapRows } from './roadmapScope';
@@ -51,6 +52,7 @@
   let zoom = $state<TimelineZoom>('months');
   let ready = $state(false);
   let showAdd = $state(false);
+  let showShare = $state(false);
 
   // YYYY-MM-DD in the viewer's day
   const today = new Date().toLocaleDateString('en-CA');
@@ -185,6 +187,12 @@
           </span>
         </HollowButton>
       {#if canManage}
+        <HollowButton onClick={() => (showShare = true)} testid="roadmap-share">
+          <span class="inline-flex items-center gap-1">
+            <Share2 class="h-4 w-4" aria-hidden="true" />
+            {$LL.roadmapShare()}
+          </span>
+        </HollowButton>
         <SolidButton onClick={() => (showAdd = true)} testid="roadmap-add-items">{$LL.roadmapAddItems()}</SolidButton>
       {/if}
       </div>
@@ -341,6 +349,10 @@
         {/each}
       </ul>
     {/if}
+  {/if}
+
+  {#if showShare}
+    <RoadmapShare {xfetch} {notifications} {roadmapPrefix} toggleClose={() => (showShare = false)} />
   {/if}
 
   {#if showAdd}

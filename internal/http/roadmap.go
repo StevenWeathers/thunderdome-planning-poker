@@ -539,3 +539,148 @@ func (s *Service) handleRoadmapUpdatePost(pathName string) http.HandlerFunc {
 		s.Success(w, r, http.StatusOK, update, nil)
 	}
 }
+
+type roadmapShareResponse struct {
+	// Token is empty when the roadmap isn't shared. The link is the app's /shared/roadmaps/{token} page.
+	Token string `json:"token"`
+}
+
+// handleGetRoadmapShare gets the token of a roadmap's share link
+//
+//	@Summary		Get Roadmap Share
+//	@Description	gets the token of a roadmap's share link, empty when it isn't shared. For admins.
+//	@Tags			roadmap
+//	@Produce		json
+//	@Param			roadmapId	path		string	true	"the roadmap ID"
+//	@Success		200			{object}	standardJsonResponse{data=roadmapShareResponse}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/roadmaps/{roadmapId}/share [get]
+//	@Router			/teams/{teamId}/roadmaps/{roadmapId}/share [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/share [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/share [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/share [get]
+//	@Router			/organizations/{orgId}/roadmaps/{roadmapId}/share [get]
+func (s *Service) handleGetRoadmapShare(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		scope, ok := s.roadmapScope(w, r, pathName)
+		if !ok {
+			return
+		}
+		ids, ok := s.pathIDs(w, r, "roadmapId")
+		if !ok {
+			return
+		}
+
+		token, err := s.RoadmapDataSvc.GetRoadmapShare(r.Context(), scope, ids[0])
+		if err != nil {
+			s.workItemFailure(w, r, "get roadmap share", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, roadmapShareResponse{Token: token}, nil)
+	}
+}
+
+// handleRoadmapShareCreate gives a roadmap a share link
+//
+//	@Summary		Share Roadmap
+//	@Description	gives a roadmap a share link that anyone who has it can read, without signing in, as keys, titles, dates and status only. A new link replaces the old one. For admins.
+//	@Tags			roadmap
+//	@Produce		json
+//	@Param			roadmapId	path		string	true	"the roadmap ID"
+//	@Success		200			{object}	standardJsonResponse{data=roadmapShareResponse}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/roadmaps/{roadmapId}/share [post]
+//	@Router			/teams/{teamId}/roadmaps/{roadmapId}/share [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/share [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/share [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/share [post]
+//	@Router			/organizations/{orgId}/roadmaps/{roadmapId}/share [post]
+func (s *Service) handleRoadmapShareCreate(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		scope, ok := s.roadmapScope(w, r, pathName)
+		if !ok {
+			return
+		}
+		ids, ok := s.pathIDs(w, r, "roadmapId")
+		if !ok {
+			return
+		}
+
+		token, err := s.RoadmapDataSvc.CreateRoadmapShare(r.Context(), scope, ids[0])
+		if err != nil {
+			s.workItemFailure(w, r, "share roadmap", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, roadmapShareResponse{Token: token}, nil)
+	}
+}
+
+// handleRoadmapShareDelete stops sharing a roadmap
+//
+//	@Summary		Stop Sharing Roadmap
+//	@Description	stops sharing a roadmap, so its link no longer works. For admins.
+//	@Tags			roadmap
+//	@Produce		json
+//	@Param			roadmapId	path		string	true	"the roadmap ID"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/roadmaps/{roadmapId}/share [delete]
+//	@Router			/teams/{teamId}/roadmaps/{roadmapId}/share [delete]
+//	@Router			/organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/share [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/share [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/share [delete]
+//	@Router			/organizations/{orgId}/roadmaps/{roadmapId}/share [delete]
+func (s *Service) handleRoadmapShareDelete(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		scope, ok := s.roadmapScope(w, r, pathName)
+		if !ok {
+			return
+		}
+		ids, ok := s.pathIDs(w, r, "roadmapId")
+		if !ok {
+			return
+		}
+
+		if err := s.RoadmapDataSvc.DeleteRoadmapShare(r.Context(), scope, ids[0]); err != nil {
+			s.workItemFailure(w, r, "stop sharing roadmap", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleGetSharedRoadmap gets a shared roadmap by its token
+//
+//	@Summary		Get Shared Roadmap
+//	@Description	gets a roadmap by the token of its share link, for anyone who has it. Items are given as key, title, dates and status only.
+//	@Tags			roadmap
+//	@Produce		json
+//	@Param			token	path		string	true	"the share token"
+//	@Success		200		{object}	standardJsonResponse{data=thunderdome.SharedRoadmap}
+//	@Failure		404		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Router			/shared/roadmaps/{token} [get]
+func (s *Service) handleGetSharedRoadmap() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		shared, err := s.RoadmapDataSvc.GetSharedRoadmap(r.Context(), r.PathValue("token"))
+		if err != nil {
+			s.workItemFailure(w, r, "get shared roadmap", err)
+			return
+		}
+
+		w.Header().Set("Cache-Control", "no-store")
+		s.Success(w, r, http.StatusOK, shared, nil)
+	}
+}

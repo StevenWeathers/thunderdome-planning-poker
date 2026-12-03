@@ -1544,6 +1544,18 @@ const fr: Translation = {
   roadmapUpdatesShowLess: 'Afficher seulement la dernière',
   roadmapExport: 'Exporter en CSV',
   roadmapColumnKey: 'Clé',
+  roadmapShare: 'Partager',
+  roadmapShareHint:
+    'Toute personne ayant le lien peut lire cette feuille de route sans se connecter. Elle ne voit que les clés, titres, dates et statuts, sans noms, projets ni descriptions.',
+  roadmapShareCreate: 'Créer un lien de partage',
+  roadmapShareNew: 'Créer un nouveau lien',
+  roadmapShareStop: 'Arrêter le partage',
+  roadmapShareLink: 'Lien de partage',
+  roadmapShareCopy: 'Copier le lien',
+  roadmapShareCopied: 'Lien copié.',
+  roadmapShareError: 'Impossible de modifier le partage.',
+  roadmapSharedNotFound: 'Cette feuille de route n’est pas partagée, ou son lien a changé.',
+  roadmapShareStopped: 'Partage arrêté.',
   roadmapDatesError:
     'Impossible de modifier les dates. Vous n’y êtes peut-être pas autorisé, ou elles sont dans le mauvais ordre.',
   backlog: 'Backlog',

@@ -287,4 +287,61 @@ test.describe("Project roadmaps", { tag: ["@project"] }, () => {
     await expect(memberPage.getByTestId("roadmap-update")).toContainText("Waiting on the vendor");
     await expect(memberPage.getByTestId("roadmap-update-open")).toHaveCount(0);
   });
+
+  test("a shared roadmap is read by anyone with its link, as keys and titles only", async ({
+    page,
+    browser,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `r${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const admin = await seeder.createUser(`RSA ${run}`, `roadmap-s-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [admin.id]);
+    const org = await seeder.createOrganization(`Roadmap Org ${run}`, admin.id);
+    const team = await seeder.createOrgTeam(`Roadmap Team ${run}`, org.id);
+    await seeder.addUserToTeam(admin.id, team.id, "ADMIN");
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('RMS', $1, $2) RETURNING id`,
+      [`Secret project ${run}`, team.id],
+    );
+    const release = await pool.query(
+      `INSERT INTO thunderdome.project_release (project_id, name, description, start_date, target_date)
+        VALUES ($1, 'Launch', 'private notes', '2030-01-01', '2030-03-31') RETURNING id`,
+      [rows[0].id],
+    );
+    const roadmap = await pool.query(
+      `INSERT INTO thunderdome.roadmap (name, team_id) VALUES ('Share plan', $1) RETURNING id`,
+      [team.id],
+    );
+    await pool.query(
+      `INSERT INTO thunderdome.roadmap_item (roadmap_id, release_id, position) VALUES ($1, $2, 1)`,
+      [roadmap.rows[0].id, release.rows[0].id],
+    );
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(admin.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    await page.goto(`/team/${team.id}/roadmaps/${roadmap.rows[0].id}`);
+    await page.getByTestId("roadmap-share").click();
+    await page.getByTestId("roadmap-share-create").click();
+    const link = await page.getByLabel("Share link").inputValue();
+    expect(link).toContain("/shared/roadmaps/");
+
+    // someone who isn't signed in
+    const visitor = await (await browser.newContext()).newPage();
+    await visitor.goto(link);
+    await expect(visitor.getByRole("heading", { name: "Share plan" })).toBeVisible();
+    await expect(visitor.getByTestId("shared-roadmap-timeline")).toBeVisible();
+    await expect(visitor.getByText("Launch").first()).toBeVisible();
+    await expect(visitor.getByText("Secret project")).toHaveCount(0);
+    await expect(visitor.getByText("private notes")).toHaveCount(0);
+
+    // once sharing stops the link doesn't work
+    await page.getByTestId("roadmap-share-stop").click();
+    await expect(page.getByTestId("roadmap-share-create")).toBeVisible();
+    await visitor.reload();
+    await expect(visitor.getByTestId("shared-roadmap-missing")).toBeVisible();
+  });
 });

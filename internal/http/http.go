@@ -806,6 +806,9 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			router.Handle("DELETE "+path+"/{projectId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectDelete()))))
 		}
 
+		// A shared roadmap is read by anyone with its link, the token being the secret
+		router.Handle("GET "+prefix+"/api/shared/roadmaps/{token}", a.handleGetSharedRoadmap())
+
 		// Roadmaps of an organization, department, team (on each of its paths) or project. Everyone who can see the
 		// owner reads them, its admins change them.
 		roadmapRoutes := func(path string, pathName string, read func(http.HandlerFunc) http.HandlerFunc,
@@ -822,6 +825,9 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			router.Handle("DELETE "+path+"/{roadmapId}/items/{roadmapItemId}", write(a.handleRoadmapItemRemove(pathName)))
 			router.Handle("GET "+path+"/{roadmapId}/updates", read(a.handleGetRoadmapUpdates(pathName)))
 			router.Handle("POST "+path+"/{roadmapId}/updates", write(a.handleRoadmapUpdatePost(pathName)))
+			router.Handle("GET "+path+"/{roadmapId}/share", write(a.handleGetRoadmapShare(pathName)))
+			router.Handle("POST "+path+"/{roadmapId}/share", write(a.handleRoadmapShareCreate(pathName)))
+			router.Handle("DELETE "+path+"/{roadmapId}/share", write(a.handleRoadmapShareDelete(pathName)))
 		}
 		roadmapRoutes(prefix+"/api/organizations/{orgId}/roadmaps", "orgId",
 			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgUserOnly(h)) },

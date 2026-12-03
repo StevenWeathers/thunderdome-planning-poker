@@ -475,6 +475,10 @@
     router.on(`${appRoutes.projects}/:projectId/releases/:releaseId`, params => {
       showPage(() => import('./pages/project/ProjectRelease.svelte'), params, 'project-release');
     });
+    // a roadmap shared by link, which anyone with the link can read
+    router.on(`${appRoutes.sharedRoadmap}/:token`, params => {
+      showPage(() => import('./pages/roadmap/SharedRoadmap.svelte'), params, 'shared-roadmap');
+    });
     // roadmaps of a project, a team (on each of its paths), a department and an organization, the list and one roadmap
     for (const owner of [
       `${appRoutes.projects}/:projectId`,

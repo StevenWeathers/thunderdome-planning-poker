@@ -14,12 +14,16 @@ func (s *Service) ListRoadmapUpdates(ctx context.Context, scope thunderdome.Road
 		return nil, err
 	}
 
+	return s.listUpdates(ctx, roadmapID, thunderdome.RoadmapUpdatesLimit)
+}
+
+func (s *Service) listUpdates(ctx context.Context, roadmapID string, limit int) ([]*thunderdome.RoadmapUpdate, error) {
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT u.id, u.health, u.body, COALESCE(author.name, ''), u.created_at
 		FROM thunderdome.roadmap_update u
 		LEFT JOIN thunderdome.users author ON author.id = u.created_by
 		WHERE u.roadmap_id = $1
-		ORDER BY u.created_at DESC, u.id LIMIT $2`, roadmapID, thunderdome.RoadmapUpdatesLimit)
+		ORDER BY u.created_at DESC, u.id LIMIT $2`, roadmapID, limit)
 	if err != nil {
 		return nil, fmt.Errorf("list roadmap updates error: %w", err)
 	}

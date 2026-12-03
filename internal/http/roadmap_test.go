@@ -276,3 +276,92 @@ func TestRoadmapUpdatePost(t *testing.T) {
 		})
 	}
 }
+
+func (s *roadmapStub) GetRoadmapShare(_ context.Context, scope thunderdome.RoadmapScope, _ string) (string, error) {
+	s.scope = scope
+	return "token", s.err
+}
+
+func (s *roadmapStub) CreateRoadmapShare(_ context.Context, scope thunderdome.RoadmapScope, _ string) (string, error) {
+	s.scope = scope
+	return "new-token", s.err
+}
+
+func (s *roadmapStub) DeleteRoadmapShare(_ context.Context, scope thunderdome.RoadmapScope, _ string) error {
+	s.scope = scope
+	return s.err
+}
+
+func (s *roadmapStub) GetSharedRoadmap(_ context.Context, token string) (*thunderdome.SharedRoadmap, error) {
+	s.text = token
+	return &thunderdome.SharedRoadmap{Name: "Plan", Items: []*thunderdome.RoadmapItem{}}, s.err
+}
+
+func TestRoadmapShare(t *testing.T) {
+	validate = validator.New()
+
+	tests := []struct {
+		name    string
+		handler func(*Service) http.HandlerFunc
+		err     error
+		status  int
+		body    string
+	}{
+		{name: "gets the token", handler: func(s *Service) http.HandlerFunc { return s.handleGetRoadmapShare("projectId") },
+			status: http.StatusOK, body: `"token":"token"`},
+		{name: "shares", handler: func(s *Service) http.HandlerFunc { return s.handleRoadmapShareCreate("projectId") },
+			status: http.StatusOK, body: `"token":"new-token"`},
+		{name: "stops sharing", handler: func(s *Service) http.HandlerFunc { return s.handleRoadmapShareDelete("projectId") },
+			status: http.StatusOK},
+		{name: "missing roadmap", handler: func(s *Service) http.HandlerFunc { return s.handleRoadmapShareCreate("projectId") },
+			err: thunderdome.ErrRoadmapNotFound, status: http.StatusNotFound},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &roadmapStub{err: tt.err}
+			s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), RoadmapDataSvc: stub}
+			req := httptest.NewRequestWithContext(context.Background(), http.MethodPost, "/", nil)
+			req.SetPathValue("projectId", scopeProjectID)
+			req.SetPathValue("roadmapId", scopeLookupID)
+			rec := httptest.NewRecorder()
+
+			tt.handler(s)(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			assert.Contains(t, rec.Body.String(), tt.body)
+			if tt.status == http.StatusOK {
+				assert.Equal(t, thunderdome.RoadmapScope{ProjectID: scopeProjectID}, stub.scope)
+			}
+		})
+	}
+}
+
+func TestGetSharedRoadmap(t *testing.T) {
+	tests := []struct {
+		name   string
+		err    error
+		status int
+	}{
+		{name: "gives the roadmap without signing in", status: http.StatusOK},
+		{name: "unknown token", err: thunderdome.ErrRoadmapNotFound, status: http.StatusNotFound},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &roadmapStub{err: tt.err}
+			s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), RoadmapDataSvc: stub}
+			req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/", nil)
+			req.SetPathValue("token", "abc")
+			rec := httptest.NewRecorder()
+
+			s.handleGetSharedRoadmap()(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			assert.Equal(t, "abc", stub.text)
+			if tt.status == http.StatusOK {
+				assert.Equal(t, "no-store", rec.Header().Get("Cache-Control"))
+			}
+		})
+	}
+}

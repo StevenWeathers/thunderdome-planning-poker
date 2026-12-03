@@ -180,3 +180,17 @@ type RoadmapUpdate struct {
 	AuthorName string    `json:"authorName"`
 	CreatedAt  time.Time `json:"createdAt"`
 }
+
+// RoadmapShareTokenLength is the length of a roadmap's share token, 32 random bytes in unpadded base64
+const RoadmapShareTokenLength = 43
+
+// SharedRoadmap is a roadmap as anyone with its share link sees it. Every item is given as the key, title, dates and
+// status category only, as for a project the viewer can't open, and no one is named.
+type SharedRoadmap struct {
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	// Health and LatestUpdate are those of the latest status update, left out when there is none
+	Health       string         `json:"health,omitempty"`
+	LatestUpdate *RoadmapUpdate `json:"latestUpdate,omitempty"`
+	Items        []*RoadmapItem `json:"items"`
+}

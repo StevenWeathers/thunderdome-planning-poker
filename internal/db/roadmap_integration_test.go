@@ -115,6 +115,56 @@ func TestRoadmap(t *testing.T) {
 		assert.Equal(t, 3, got.ItemCount)
 	})
 
+	t.Run("a share link gives anyone a cut down roadmap, until it is stopped", func(t *testing.T) {
+		r := create(projectScope, "Shared")
+		_, err := roadmaps.AddRoadmapItem(ctx, projectScope, r.ID, author, admin, thunderdome.RoadmapItemInput{ItemID: teamItem})
+		require.NoError(t, err)
+		_, err = roadmaps.CreateRoadmapUpdate(ctx, projectScope, r.ID, author,
+			thunderdome.RoadmapUpdateInput{Health: thunderdome.RoadmapHealthAtRisk, Body: "late"})
+		require.NoError(t, err)
+
+		token, err := roadmaps.GetRoadmapShare(ctx, projectScope, r.ID)
+		require.NoError(t, err)
+		assert.Empty(t, token)
+
+		token, err = roadmaps.CreateRoadmapShare(ctx, projectScope, r.ID)
+		require.NoError(t, err)
+		assert.Len(t, token, thunderdome.RoadmapShareTokenLength)
+
+		shared, err := roadmaps.GetSharedRoadmap(ctx, token)
+		require.NoError(t, err)
+		assert.Equal(t, "Shared", shared.Name)
+		assert.Equal(t, thunderdome.RoadmapHealthAtRisk, shared.Health)
+		require.NotNil(t, shared.LatestUpdate)
+		assert.Equal(t, "late", shared.LatestUpdate.Body)
+		assert.Empty(t, shared.LatestUpdate.AuthorName)
+		require.Len(t, shared.Items, 1)
+		item := shared.Items[0]
+		assert.Equal(t, "team work", item.Title)
+		assert.True(t, item.Restricted)
+		assert.Empty(t, item.ProjectID)
+		assert.Empty(t, item.ProjectName)
+		assert.Empty(t, item.ItemID)
+		assert.Nil(t, item.Type)
+		assert.False(t, item.CanEdit)
+
+		// another roadmap's owner can't read or stop it, and a new link replaces the old
+		_, err = roadmaps.GetRoadmapShare(ctx, teamScope, r.ID)
+		assert.ErrorIs(t, err, thunderdome.ErrRoadmapNotFound)
+		assert.ErrorIs(t, roadmaps.DeleteRoadmapShare(ctx, teamScope, r.ID), thunderdome.ErrRoadmapNotFound)
+		next, err := roadmaps.CreateRoadmapShare(ctx, projectScope, r.ID)
+		require.NoError(t, err)
+		assert.NotEqual(t, token, next)
+		_, err = roadmaps.GetSharedRoadmap(ctx, token)
+		assert.ErrorIs(t, err, thunderdome.ErrRoadmapNotFound)
+
+		require.NoError(t, roadmaps.DeleteRoadmapShare(ctx, projectScope, r.ID))
+		_, err = roadmaps.GetSharedRoadmap(ctx, next)
+		assert.ErrorIs(t, err, thunderdome.ErrRoadmapNotFound)
+		_, err = roadmaps.GetSharedRoadmap(ctx, "short")
+		assert.ErrorIs(t, err, thunderdome.ErrRoadmapNotFound)
+	})
+
 	t.Run("status updates give the roadmap its health, newest first", func(t *testing.T) {
 		r := create(projectScope, "Health")
 		assert.Empty(t, r.Health)
