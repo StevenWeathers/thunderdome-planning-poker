@@ -1,0 +1,140 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  emptyRoadmapView,
+  filterRoadmapItems,
+  groupRoadmapItems,
+  roadmapProjects,
+  roadmapViewFromAddress,
+  writeRoadmapViewToAddress,
+  type RoadmapGroupNames,
+} from './roadmapView';
+import type { RoadmapItem } from '../../types/roadmap';
+
+const names: RoadmapGroupNames = {
+  todo: 'To do',
+  in_progress: 'In progress',
+  done: 'Done',
+  release: 'Release',
+  restricted: 'Restricted',
+  other: 'Other',
+};
+
+const item = (id: string, extra: Partial<RoadmapItem> = {}): RoadmapItem => ({
+  id,
+  kind: 'item',
+  position: 1,
+  projectId: 'p1',
+  projectName: 'App',
+  itemKey: `APP-${id}`,
+  title: `Work ${id}`,
+  startDate: '',
+  endDate: '',
+  statusCategory: 'todo',
+  type: { name: 'Story', key: 'story', isGlobal: true, color: '' },
+  archived: false,
+  restricted: false,
+  ...extra,
+});
+
+const items = [
+  item('1', { title: 'Login page', statusCategory: 'done' }),
+  item('2', { projectId: 'p2', projectName: 'Billing', type: { name: 'Bug', key: 'bug', isGlobal: true, color: '' } }),
+  item('3', { kind: 'release', itemKey: '', title: 'Launch', statusCategory: '', projectId: 'p1', type: undefined }),
+  item('4', { restricted: true, projectId: undefined, projectName: undefined, type: undefined, title: 'Secret' }),
+];
+
+afterEach(() => {
+  writeRoadmapViewToAddress(emptyRoadmapView());
+});
+
+describe('roadmap view in the address', () => {
+  it('reads the values the address has, and no others', () => {
+    expect(roadmapViewFromAddress('?q=login&status=done&kind=release&projectId=p1&group=project&other=1')).toEqual({
+      search: 'login',
+      status: 'done',
+      kind: 'release',
+      projectId: 'p1',
+      group: 'project',
+    });
+    expect(roadmapViewFromAddress('?status=nope&kind=nope&group=nope')).toEqual(emptyRoadmapView());
+  });
+
+  it('writes the view, keeping what else the address says', () => {
+    window.history.replaceState(null, '', `${window.location.pathname}?other=1`);
+
+    writeRoadmapViewToAddress({ ...emptyRoadmapView(), search: 'login', group: 'status' });
+    let query = new URLSearchParams(window.location.search);
+    expect([query.get('q'), query.get('group'), query.get('other')]).toEqual(['login', 'status', '1']);
+
+    writeRoadmapViewToAddress(emptyRoadmapView());
+    query = new URLSearchParams(window.location.search);
+    expect([query.get('q'), query.get('group'), query.get('other')]).toEqual([null, null, '1']);
+  });
+});
+
+describe('filterRoadmapItems', () => {
+  const ids = (view = {}) => filterRoadmapItems(items, { ...emptyRoadmapView(), ...view }).map(found => found.id);
+
+  it('shows everything without filters', () => {
+    expect(ids()).toEqual(['1', '2', '3', '4']);
+  });
+
+  it('finds text in the key or title, ignoring case', () => {
+    expect(ids({ search: ' LOGIN ' })).toEqual(['1']);
+    expect(ids({ search: 'app-2' })).toEqual(['2']);
+  });
+
+  it('filters by status, which leaves out releases', () => {
+    expect(ids({ status: 'done' })).toEqual(['1']);
+    expect(ids({ status: 'todo' })).toEqual(['2', '4']);
+  });
+
+  it('filters by kind and project', () => {
+    expect(ids({ kind: 'release' })).toEqual(['3']);
+    expect(ids({ projectId: 'p2' })).toEqual(['2']);
+    expect(ids({ projectId: 'p1', kind: 'item' })).toEqual(['1']);
+  });
+});
+
+describe('roadmapProjects', () => {
+  it('lists the projects of the items by name, leaving out restricted ones', () => {
+    expect(roadmapProjects(items)).toEqual([
+      { id: 'p1', name: 'App' },
+      { id: 'p2', name: 'Billing' },
+    ]);
+  });
+});
+
+describe('groupRoadmapItems', () => {
+  const grouped = (grouping: Parameters<typeof groupRoadmapItems>[1]) =>
+    groupRoadmapItems(items, grouping, names).map(group => [group.name, group.items.map(found => found.id)]);
+
+  it('does not group by default', () => {
+    expect(grouped('none')).toEqual([['', ['1', '2', '3', '4']]]);
+  });
+
+  it('groups by status in its order, with releases last', () => {
+    expect(grouped('status')).toEqual([
+      ['To do', ['2', '4']],
+      ['Done', ['1']],
+      ['Release', ['3']],
+    ]);
+  });
+
+  it('groups by project, with the restricted ones apart', () => {
+    expect(grouped('project')).toEqual([
+      ['App', ['1', '3']],
+      ['Billing', ['2']],
+      ['Restricted', ['4']],
+    ]);
+  });
+
+  it('groups by type', () => {
+    expect(grouped('type')).toEqual([
+      ['Bug', ['2']],
+      ['Release', ['3']],
+      ['Restricted', ['4']],
+      ['Story', ['1']],
+    ]);
+  });
+});

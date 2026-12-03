@@ -6011,6 +6011,74 @@ type RootTranslation = {
 	 */
 	roadmapKindItem: string
 	/**
+	 * R​o​a​d​m​a​p​ ​v​i​e​w
+	 */
+	roadmapView: string
+	/**
+	 * F​i​l​t​e​r​ ​b​y​ ​k​e​y​ ​o​r​ ​t​i​t​l​e
+	 */
+	roadmapFilterSearch: string
+	/**
+	 * A​n​y​ ​s​t​a​t​u​s
+	 */
+	roadmapStatusAll: string
+	/**
+	 * S​h​o​w
+	 */
+	roadmapKindFilter: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​s​ ​a​n​d​ ​r​e​l​e​a​s​e​s
+	 */
+	roadmapKindAll: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​s
+	 */
+	roadmapKindItems: string
+	/**
+	 * A​l​l​ ​p​r​o​j​e​c​t​s
+	 */
+	roadmapProjectAll: string
+	/**
+	 * G​r​o​u​p​ ​b​y
+	 */
+	roadmapGroupBy: string
+	/**
+	 * N​o​ ​g​r​o​u​p​i​n​g
+	 */
+	roadmapGroupNone: string
+	/**
+	 * G​r​o​u​p​ ​b​y​ ​s​t​a​t​u​s
+	 */
+	roadmapGroupStatus: string
+	/**
+	 * G​r​o​u​p​ ​b​y​ ​p​r​o​j​e​c​t
+	 */
+	roadmapGroupProject: string
+	/**
+	 * G​r​o​u​p​ ​b​y​ ​t​y​p​e
+	 */
+	roadmapGroupType: string
+	/**
+	 * O​t​h​e​r
+	 */
+	roadmapGroupOther: string
+	/**
+	 * N​o​t​h​i​n​g​ ​o​n​ ​t​h​i​s​ ​r​o​a​d​m​a​p​ ​m​a​t​c​h​e​s​ ​t​h​e​ ​f​i​l​t​e​r​s​.
+	 */
+	roadmapNoMatch: string
+	/**
+	 * C​l​e​a​r​ ​f​i​l​t​e​r​s
+	 */
+	roadmapFiltersClear: string
+	/**
+	 * D​r​a​g​ ​a​ ​b​a​r​ ​t​o​ ​m​o​v​e​ ​i​t​,​ ​o​r​ ​d​r​a​g​ ​i​t​s​ ​e​n​d​s​ ​t​o​ ​c​h​a​n​g​e​ ​t​h​e​ ​d​a​t​e​s​.​ ​W​i​t​h​ ​a​ ​b​a​r​ ​f​o​c​u​s​e​d​,​ ​t​h​e​ ​a​r​r​o​w​ ​k​e​y​s​ ​m​o​v​e​ ​i​t​ ​b​y​ ​a​ ​d​a​y​,​ ​a​n​d​ ​S​h​i​f​t​ ​w​i​t​h​ ​a​n​ ​a​r​r​o​w​ ​k​e​y​ ​m​o​v​e​s​ ​i​t​s​ ​e​n​d​.
+	 */
+	roadmapEditHint: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​d​a​t​e​s​.​ ​Y​o​u​ ​m​a​y​ ​n​o​t​ ​b​e​ ​a​l​l​o​w​e​d​ ​t​o​,​ ​o​r​ ​t​h​e​y​ ​a​r​e​ ​o​u​t​ ​o​f​ ​o​r​d​e​r​.
+	 */
+	roadmapDatesError: string
+	/**
 	 * B​a​c​k​l​o​g
 	 */
 	backlog: string
@@ -14348,6 +14416,74 @@ export type TranslationFunctions = {
 	 * Work item
 	 */
 	roadmapKindItem: () => LocalizedString
+	/**
+	 * Roadmap view
+	 */
+	roadmapView: () => LocalizedString
+	/**
+	 * Filter by key or title
+	 */
+	roadmapFilterSearch: () => LocalizedString
+	/**
+	 * Any status
+	 */
+	roadmapStatusAll: () => LocalizedString
+	/**
+	 * Show
+	 */
+	roadmapKindFilter: () => LocalizedString
+	/**
+	 * Work items and releases
+	 */
+	roadmapKindAll: () => LocalizedString
+	/**
+	 * Work items
+	 */
+	roadmapKindItems: () => LocalizedString
+	/**
+	 * All projects
+	 */
+	roadmapProjectAll: () => LocalizedString
+	/**
+	 * Group by
+	 */
+	roadmapGroupBy: () => LocalizedString
+	/**
+	 * No grouping
+	 */
+	roadmapGroupNone: () => LocalizedString
+	/**
+	 * Group by status
+	 */
+	roadmapGroupStatus: () => LocalizedString
+	/**
+	 * Group by project
+	 */
+	roadmapGroupProject: () => LocalizedString
+	/**
+	 * Group by type
+	 */
+	roadmapGroupType: () => LocalizedString
+	/**
+	 * Other
+	 */
+	roadmapGroupOther: () => LocalizedString
+	/**
+	 * Nothing on this roadmap matches the filters.
+	 */
+	roadmapNoMatch: () => LocalizedString
+	/**
+	 * Clear filters
+	 */
+	roadmapFiltersClear: () => LocalizedString
+	/**
+	 * Drag a bar to move it, or drag its ends to change the dates. With a bar focused, the arrow keys move it by a day, and Shift with an arrow key moves its end.
+	 */
+	roadmapEditHint: () => LocalizedString
+	/**
+	 * Couldn't change the dates. You may not be allowed to, or they are out of order.
+	 */
+	roadmapDatesError: () => LocalizedString
 	/**
 	 * Backlog
 	 */

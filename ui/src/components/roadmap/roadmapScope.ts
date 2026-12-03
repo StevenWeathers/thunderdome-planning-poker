@@ -124,8 +124,14 @@ export function roadmapItemHref(item: RoadmapItem): string {
     : `${appRoutes.projects}/${item.projectId}/items/${item.itemId}`;
 }
 
-/** what the timeline draws for the roadmap's items */
-export function roadmapRows(items: RoadmapItem[]): TimelineRow[] {
+/**
+ * what the timeline draws for the roadmap's items. Dates can be changed of those the viewer can open, when editable.
+ * groupOf names the group of an item, when they are grouped.
+ */
+export function roadmapRows(
+  items: RoadmapItem[],
+  { editable = false, groupOf }: { editable?: boolean; groupOf?: (item: RoadmapItem) => string } = {},
+): TimelineRow[] {
   return items.map(item => ({
     id: item.id,
     start: item.startDate,
@@ -139,5 +145,7 @@ export function roadmapRows(items: RoadmapItem[]): TimelineRow[] {
           : 'bg-violet-500'
         : (categoryColor[item.statusCategory] ?? categoryColor.todo),
     title: [item.startDate, item.endDate].filter(Boolean).join(' – '),
+    editable: editable && !item.restricted && !item.archived,
+    group: groupOf?.(item),
   }));
 }

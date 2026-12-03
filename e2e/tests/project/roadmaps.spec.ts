@@ -125,4 +125,102 @@ test.describe("Project roadmaps", { tag: ["@project"] }, () => {
     await page.getByTestId("roadmap-add-items").click();
     await expect(page.getByRole("checkbox", { name: /Beta/ })).toBeVisible();
   });
+
+  test("bars are dragged to change dates, and the roadmap is filtered and grouped", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `r${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const admin = await seeder.createUser(`RDA ${run}`, `roadmap-d-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [admin.id]);
+    const org = await seeder.createOrganization(`Roadmap Org ${run}`, admin.id);
+    const team = await seeder.createOrgTeam(`Roadmap Team ${run}`, org.id);
+    await seeder.addUserToTeam(admin.id, team.id, "ADMIN");
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('RMD', $1, $2) RETURNING id`,
+      [`Roadmap ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+    await pool.query(
+      `INSERT INTO thunderdome.project_user (project_id, user_id, role) VALUES ($1, $2, 'ADMIN')`,
+      [projectId, admin.id],
+    );
+    const roadmap = await pool.query(
+      `INSERT INTO thunderdome.roadmap (name, team_id) VALUES ('Drag plan', $1) RETURNING id`,
+      [team.id],
+    );
+    for (const [position, name, start, target] of [
+      [1, "Alpha", "2030-01-10", "2030-01-20"],
+      [2, "Beta", "2030-03-01", "2030-03-31"],
+    ] as const) {
+      const release = await pool.query(
+        `INSERT INTO thunderdome.project_release (project_id, name, description, start_date, target_date)
+          VALUES ($1, $2, 'keep me', $3, $4) RETURNING id`,
+        [projectId, name, start, target],
+      );
+      await pool.query(
+        `INSERT INTO thunderdome.roadmap_item (roadmap_id, release_id, position) VALUES ($1, $2, $3)`,
+        [roadmap.rows[0].id, release.rows[0].id, position],
+      );
+    }
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(admin.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const address = `/team/${team.id}/roadmaps/${roadmap.rows[0].id}`;
+    await page.goto(address);
+    const alpha = page
+      .getByRole("img", { name: /^Alpha/ })
+      .or(page.getByRole("link", { name: /^Alpha, / }));
+    await expect(alpha).toHaveAttribute("title", "2030-01-10 – 2030-01-20");
+
+    // five days at eight pixels a day
+    const box = (await alpha.boundingBox())!;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + box.width / 2, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 20, y, { steps: 4 });
+    await page.mouse.move(box.x + box.width / 2 + 40, y, { steps: 4 });
+    const firstSave = page.waitForResponse(
+      (response) => response.request().method() === "PUT" && response.url().includes("/releases/"),
+    );
+    await page.mouse.up();
+    await firstSave;
+    await expect(alpha).toHaveAttribute("title", "2030-01-15 – 2030-01-25");
+
+    // the end is dragged on its own, and the description is kept
+    const moved = (await alpha.boundingBox())!;
+    const end = page.getByTestId("timeline-handle-end").first();
+    const handle = (await end.boundingBox())!;
+    await page.mouse.move(handle.x + handle.width / 2, moved.y + moved.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(handle.x + handle.width / 2 + 24, moved.y + moved.height / 2, {
+      steps: 4,
+    });
+    const secondSave = page.waitForResponse(
+      (response) => response.request().method() === "PUT" && response.url().includes("/releases/"),
+    );
+    await page.mouse.up();
+    await secondSave;
+    await expect(alpha).toHaveAttribute("title", "2030-01-15 – 2030-01-28");
+
+    await page.reload();
+    await expect(alpha).toHaveAttribute("title", "2030-01-15 – 2030-01-28");
+    const saved = await pool.query(
+      `SELECT description FROM thunderdome.project_release WHERE name = 'Alpha' AND project_id = $1`,
+      [projectId],
+    );
+    expect(saved.rows[0].description).toBe("keep me");
+
+    // filtering keeps the view in the address
+    await page.getByRole("searchbox", { name: "Filter by key or title" }).fill("beta");
+    await expect(page.getByTestId("roadmap-item")).toHaveCount(1);
+    expect(new URL(page.url()).searchParams.get("q")).toBe("beta");
+    await page.getByRole("searchbox", { name: "Filter by key or title" }).fill("");
+    await page.getByRole("combobox", { name: "Group by" }).selectOption("project");
+    await expect(page.getByTestId("timeline-group")).toHaveCount(1);
+  });
 });

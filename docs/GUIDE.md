@@ -1039,6 +1039,12 @@ department or organization brings together work from several projects. Roadmaps 
 - If you can't open a project, you still see its work on a roadmap, but only as the key, title, dates and status
   colour. There is no link, and the project, description and people aren't shown.
 - A roadmap name is unique for its project, team, department or organization, ignoring case.
+- Drag a bar to move a work item or release, or drag either end of the bar to change its start or end date. With a bar
+  focused, the left and right arrow keys move it a day, and Shift with an arrow key moves its end. This saves the dates on
+  the work item or release itself, as editing it there would, so it needs the same permission. If the change isn't
+  allowed, the bar goes back and you are told. Work in a project you can't open can't be changed.
+- Filter a roadmap by text in the key or title, status, work items or releases, and project, and group the timeline by
+  status, project or type. The filters and grouping are kept in the page's address, so a link shares the view.
 
 ### Watching and Notifications
 

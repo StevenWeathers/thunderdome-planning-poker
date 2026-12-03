@@ -3,10 +3,24 @@
   import { Lock, X } from '@lucide/svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
+  import TextInput from '../forms/TextInput.svelte';
   import Timeline from '../timeline/Timeline.svelte';
   import AddRoadmapItems from './AddRoadmapItems.svelte';
   import { timelineZooms, type TimelineZoom } from '../timeline/timelineLayout';
   import { roadmapItemHref, roadmapRows } from './roadmapScope';
+  import { saveRoadmapItemDates } from './roadmapDates';
+  import {
+    filterRoadmapItems,
+    groupRoadmapItems,
+    isRoadmapViewFiltered,
+    roadmapGroupings,
+    roadmapGroupOf,
+    roadmapProjects,
+    roadmapViewFromAddress,
+    writeRoadmapViewToAddress,
+    type RoadmapGroupNames,
+    type RoadmapGrouping,
+  } from './roadmapView';
   import LL, { locale } from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -37,7 +51,33 @@
 
   // YYYY-MM-DD in the viewer's day
   const today = new Date().toLocaleDateString('en-CA');
-  const rows = $derived(roadmapRows(items));
+  // how the roadmap is looked at is in the address, so that a link shows it the same
+  let view = $state(roadmapViewFromAddress(window.location.search));
+  $effect(() => writeRoadmapViewToAddress(view));
+
+  const groupNames = $derived<RoadmapGroupNames>({
+    todo: $LL.workItemStatusToDo(),
+    in_progress: $LL.workItemStatusInProgress(),
+    done: $LL.workItemStatusDone(),
+    release: $LL.roadmapKindRelease(),
+    restricted: $LL.roadmapRestricted(),
+    other: $LL.roadmapGroupOther(),
+  });
+  const groupLabels = $derived<Record<RoadmapGrouping, string>>({
+    none: $LL.roadmapGroupNone(),
+    status: $LL.roadmapGroupStatus(),
+    project: $LL.roadmapGroupProject(),
+    type: $LL.roadmapGroupType(),
+  });
+  const projects = $derived(roadmapProjects(items));
+  // those the view shows, those of a group together
+  const shown = $derived(groupRoadmapItems(filterRoadmapItems(items, view), view.group, groupNames).flatMap(g => g.items));
+  const rows = $derived(
+    roadmapRows(shown, {
+      editable: true,
+      groupOf: view.group === 'none' ? undefined : item => roadmapGroupOf(item, view.group, groupNames),
+    }),
+  );
   const zoomNames = $derived<Record<TimelineZoom, string>>({
     weeks: $LL.timelineZoomWeeks(),
     months: $LL.timelineZoomMonths(),
@@ -59,6 +99,21 @@
       .catch(() => {
         notifications.danger($LL.roadmapError());
       });
+  }
+
+  // dragging a bar changes the dates of its work item or release in its project, which says if it may
+  function changeDates(id: string, start: string, end: string) {
+    const item = items.find(found => found.id === id);
+    if (!item) {
+      return;
+    }
+    const before = items;
+    items = items.map(found => (found.id === id ? { ...found, startDate: start, endDate: end } : found));
+
+    saveRoadmapItemDates(xfetch, item, start, end).catch(() => {
+      items = before;
+      notifications.danger($LL.roadmapDatesError());
+    });
   }
 
   function remove(item: RoadmapItem) {
@@ -99,12 +154,64 @@
         {$LL.roadmapItemsNone()}
       </p>
     {:else}
+      <div class="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5" role="group" aria-label={$LL.roadmapView()}>
+        <TextInput
+          bind:value={view.search}
+          type="search"
+          aria-label={$LL.roadmapFilterSearch()}
+          placeholder={$LL.roadmapFilterSearch()}
+          maxlength={100}
+        />
+        <SelectInput bind:value={view.status} aria-label={$LL.workItemStatus()}>
+          <option value="">{$LL.roadmapStatusAll()}</option>
+          <option value="todo">{$LL.workItemStatusToDo()}</option>
+          <option value="in_progress">{$LL.workItemStatusInProgress()}</option>
+          <option value="done">{$LL.workItemStatusDone()}</option>
+        </SelectInput>
+        <SelectInput bind:value={view.kind} aria-label={$LL.roadmapKindFilter()}>
+          <option value="">{$LL.roadmapKindAll()}</option>
+          <option value="item">{$LL.roadmapKindItems()}</option>
+          <option value="release">{$LL.releases()}</option>
+        </SelectInput>
+        {#if projects.length > 1}
+          <SelectInput bind:value={view.projectId} aria-label={$LL.project()}>
+            <option value="">{$LL.roadmapProjectAll()}</option>
+            {#each projects as project (project.id)}
+              <option value={project.id}>{project.name}</option>
+            {/each}
+          </SelectInput>
+        {/if}
+        <SelectInput bind:value={view.group} aria-label={$LL.roadmapGroupBy()}>
+          {#each roadmapGroupings as grouping (grouping)}
+            <option value={grouping}>
+              {groupLabels[grouping]}
+            </option>
+          {/each}
+        </SelectInput>
+      </div>
+
+      {#if shown.length === 0}
+        <p class="py-8 text-center text-gray-600 dark:text-gray-400" data-testid="roadmap-items-nomatch">
+          {$LL.roadmapNoMatch()}
+          {#if isRoadmapViewFiltered(view)}
+            <button
+              type="button"
+              class="ms-2 text-blue-600 hover:underline dark:text-sky-400"
+              onclick={() => (view = { ...view, search: '', status: '', kind: '', projectId: '' })}
+            >
+              {$LL.roadmapFiltersClear()}
+            </button>
+          {/if}
+        </p>
+      {/if}
+
       <section class="mb-8">
-        <Timeline {rows} {zoom} {today} locale={$locale} testid="roadmap-timeline" />
+        <Timeline {rows} {zoom} {today} locale={$locale} testid="roadmap-timeline" onChange={changeDates} />
+        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">{$LL.roadmapEditHint()}</p>
       </section>
 
       <ul class="space-y-2" data-testid="roadmap-items">
-        {#each items as item (item.id)}
+        {#each shown as item (item.id)}
           <li
             class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-4 py-3 shadow dark:bg-gray-800"
             data-testid="roadmap-item"

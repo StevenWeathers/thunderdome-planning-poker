@@ -183,3 +183,122 @@ describe('roadmapRows', () => {
     expect(rows[3].href).toBe('');
   });
 });
+
+describe('Roadmap view and dates', () => {
+  const responses = {
+    '/api/teams/t1/roadmaps/r1': { data: roadmap('r1', '2027 H1') },
+    '/api/teams/t1/roadmaps/r1/items': {
+      data: [
+        item('a', { title: 'Login page', statusCategory: 'done' }),
+        item('b', { itemKey: 'BIL-2', title: 'Invoices', projectId: 'p2', projectName: 'Billing' }),
+        item('c', { kind: 'release', itemId: undefined, releaseId: 'rel-1', itemKey: '', title: 'Launch' }),
+      ],
+    },
+  };
+
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
+  it('filters what is on the roadmap, and keeps the view in the address', async () => {
+    setup('MEMBER', { roadmapId: 'r1' }, responses);
+
+    await expect.element(page.getByTestId('roadmap-items').getByText('Invoices')).toBeVisible();
+    await userEvent.fill(page.getByRole('searchbox', { name: 'Filter by key or title' }), 'login');
+
+    await expect.element(page.getByTestId('roadmap-item')).toHaveLength(1);
+    await expect.element(page.getByTestId('roadmap-items').getByText('Login page')).toBeVisible();
+    expect(new URLSearchParams(window.location.search).get('q')).toBe('login');
+
+    await userEvent.fill(page.getByRole('searchbox', { name: 'Filter by key or title' }), 'zzz');
+    await expect.element(page.getByTestId('roadmap-items-nomatch')).toBeVisible();
+    await userEvent.click(page.getByRole('button', { name: 'Clear filters' }));
+    await expect.element(page.getByTestId('roadmap-item')).toHaveLength(3);
+  });
+
+  it('groups the timeline under headings', async () => {
+    setup('MEMBER', { roadmapId: 'r1' }, responses);
+
+    await expect.element(page.getByTestId('roadmap-items').getByText('Invoices')).toBeVisible();
+    expect(page.getByTestId('timeline-group').query()).toBeNull();
+
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Group by' }), 'project');
+
+    await expect.element(page.getByTestId('timeline-group')).toHaveLength(2);
+    await expect.element(page.getByTestId('timeline-group').nth(0)).toHaveTextContent('App');
+    await expect.element(page.getByTestId('timeline-group').nth(1)).toHaveTextContent('Billing');
+    expect(new URLSearchParams(window.location.search).get('group')).toBe('project');
+  });
+
+  it('saves the dates of a work item moved with the keyboard, and a release', async () => {
+    const { xfetch } = setup(
+      'MEMBER',
+      { roadmapId: 'r1' },
+      {
+        ...responses,
+        '/api/projects/p1/releases/rel-1': { data: { name: 'Launch', description: 'v1' } },
+      },
+    );
+
+    const bars = page.getByTestId('timeline-bar');
+    await expect.element(bars).toHaveLength(3);
+    (bars.nth(0).element() as HTMLElement).focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items/item-a', {
+      method: 'PATCH',
+      body: { startDate: '2027-01-02', endDate: '2027-02-02' },
+    });
+
+    // shift changes the end
+    (bars.nth(2).element() as HTMLElement).focus();
+    await userEvent.keyboard('{Shift>}{ArrowRight}{/Shift}');
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/releases/rel-1', {
+        method: 'PUT',
+        body: { name: 'Launch', description: 'v1', startDate: '2027-01-01', targetDate: '2027-02-02' },
+      }),
+    );
+  });
+
+  it('puts the dates back and says so when they cannot be saved', async () => {
+    const xfetch = vi.fn((url: string, config?: any) =>
+      config?.method === 'PATCH'
+        ? Promise.reject([new Error('forbidden'), { status: 403 }])
+        : ok(
+            (
+              {
+                '/api/teams/t1': { data: { team: { name: 'Core' }, teamRole: 'MEMBER' } },
+                ...responses,
+              } as Record<string, any>
+            )[url],
+          ),
+    );
+    const notifications = { success: vi.fn(), danger: vi.fn() } as any;
+    render(Roadmaps, { xfetch, notifications, router: { route: vi.fn() }, teamId: 't1', roadmapId: 'r1' });
+
+    const bar = page.getByTestId('timeline-bar').nth(0);
+    await expect.element(bar).toHaveAttribute('title', '2027-01-01 – 2027-02-01');
+    (bar.element() as HTMLElement).focus();
+    await userEvent.keyboard('{ArrowRight}');
+
+    await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalled());
+    await expect.element(page.getByTestId('timeline-bar').nth(0)).toHaveAttribute('title', '2027-01-01 – 2027-02-01');
+  });
+
+  it('does not offer to change the dates of work in a project the viewer cannot open', async () => {
+    setup(
+      'MEMBER',
+      { roadmapId: 'r1' },
+      {
+        ...responses,
+        '/api/teams/t1/roadmaps/r1/items': {
+          data: [item('a', { restricted: true, itemId: undefined, projectId: undefined, projectName: undefined })],
+        },
+      },
+    );
+
+    await expect.element(page.getByTestId('timeline-bar')).toBeInTheDocument();
+    expect(page.getByTestId('timeline-handle-start').query()).toBeNull();
+  });
+});
