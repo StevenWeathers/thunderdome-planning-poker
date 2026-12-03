@@ -5072,6 +5072,89 @@ type RootTranslation = {
 	 */
 	workItemBoardTruncated: RequiredParams<'count'>
 	/**
+	 * A​t​ ​t​h​e​ ​l​i​m​i​t​ ​o​f​ ​{​l​i​m​i​t​}​ ​c​a​r​d​s
+	 * @param {number} limit
+	 */
+	workItemBoardLimitAt: RequiredParams<'limit'>
+	/**
+	 * O​v​e​r​ ​t​h​e​ ​l​i​m​i​t​ ​o​f​ ​{​l​i​m​i​t​}​ ​c​a​r​d​s
+	 * @param {number} limit
+	 */
+	workItemBoardLimitOver: RequiredParams<'limit'>
+	/**
+	 * N​o​ ​l​i​m​i​t
+	 */
+	workItemBoardLimitNone: string
+	/**
+	 * E​n​t​e​r​ ​a​ ​w​h​o​l​e​ ​n​u​m​b​e​r​ ​f​r​o​m​ ​1​ ​t​o​ ​{​m​a​x​}​,​ ​o​r​ ​l​e​a​v​e​ ​e​m​p​t​y​.
+	 * @param {number} max
+	 */
+	workItemBoardLimitInvalid: RequiredParams<'max'>
+	/**
+	 * W​o​r​k​ ​i​n​ ​p​r​o​g​r​e​s​s​ ​l​i​m​i​t​s
+	 */
+	workItemBoardLimitsTitle: string
+	/**
+	 * A​ ​c​o​l​u​m​n​ ​o​v​e​r​ ​i​t​s​ ​l​i​m​i​t​ ​i​s​ ​m​a​r​k​e​d​ ​o​n​ ​t​h​e​ ​b​o​a​r​d​.​ ​C​a​r​d​s​ ​c​a​n​ ​s​t​i​l​l​ ​b​e​ ​m​o​v​e​d​ ​t​h​e​r​e​.​ ​L​e​a​v​e​ ​a​ ​c​o​l​u​m​n​ ​e​m​p​t​y​ ​f​o​r​ ​n​o​ ​l​i​m​i​t​.
+	 */
+	workItemBoardLimitsHelp: string
+	/**
+	 * W​I​P​ ​l​i​m​i​t​s
+	 */
+	workItemBoardLimitsEdit: string
+	/**
+	 * T​h​e​ ​l​i​m​i​t​s​ ​w​e​r​e​ ​s​a​v​e​d​.
+	 */
+	workItemBoardLimitsSaved: string
+	/**
+	 * T​h​e​ ​l​i​m​i​t​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​s​a​v​e​d​.
+	 */
+	workItemBoardLimitsError: string
+	/**
+	 * S​w​i​m​l​a​n​e​s
+	 */
+	workItemBoardSwimlanes: string
+	/**
+	 * N​o​ ​s​w​i​m​l​a​n​e​s
+	 */
+	workItemBoardSwimlaneNone: string
+	/**
+	 * B​y​ ​a​s​s​i​g​n​e​e
+	 */
+	workItemBoardSwimlaneAssignee: string
+	/**
+	 * B​y​ ​e​p​i​c
+	 */
+	workItemBoardSwimlaneEpic: string
+	/**
+	 * U​n​a​s​s​i​g​n​e​d
+	 */
+	workItemBoardLaneUnassigned: string
+	/**
+	 * N​o​ ​e​p​i​c
+	 */
+	workItemBoardLaneNoEpic: string
+	/**
+	 * Q​u​i​c​k​ ​f​i​l​t​e​r​s
+	 */
+	workItemQuickFilters: string
+	/**
+	 * M​y​ ​i​t​e​m​s
+	 */
+	workItemQuickMine: string
+	/**
+	 * U​n​a​s​s​i​g​n​e​d
+	 */
+	workItemQuickUnassigned: string
+	/**
+	 * B​l​o​c​k​e​d
+	 */
+	workItemQuickBlocked: string
+	/**
+	 * F​l​a​g​g​e​d
+	 */
+	workItemQuickFlagged: string
+	/**
 	 * C​r​e​a​t​e​ ​w​o​r​k​ ​i​t​e​m​ ​i​n​ ​{​c​o​l​u​m​n​}
 	 * @param {string} column
 	 */
@@ -12887,6 +12970,86 @@ export type TranslationFunctions = {
 	 * Showing the first {count} work items. Filter to see others.
 	 */
 	workItemBoardTruncated: (arg: { count: number }) => LocalizedString
+	/**
+	 * At the limit of {limit} cards
+	 */
+	workItemBoardLimitAt: (arg: { limit: number }) => LocalizedString
+	/**
+	 * Over the limit of {limit} cards
+	 */
+	workItemBoardLimitOver: (arg: { limit: number }) => LocalizedString
+	/**
+	 * No limit
+	 */
+	workItemBoardLimitNone: () => LocalizedString
+	/**
+	 * Enter a whole number from 1 to {max}, or leave empty.
+	 */
+	workItemBoardLimitInvalid: (arg: { max: number }) => LocalizedString
+	/**
+	 * Work in progress limits
+	 */
+	workItemBoardLimitsTitle: () => LocalizedString
+	/**
+	 * A column over its limit is marked on the board. Cards can still be moved there. Leave a column empty for no limit.
+	 */
+	workItemBoardLimitsHelp: () => LocalizedString
+	/**
+	 * WIP limits
+	 */
+	workItemBoardLimitsEdit: () => LocalizedString
+	/**
+	 * The limits were saved.
+	 */
+	workItemBoardLimitsSaved: () => LocalizedString
+	/**
+	 * The limits could not be saved.
+	 */
+	workItemBoardLimitsError: () => LocalizedString
+	/**
+	 * Swimlanes
+	 */
+	workItemBoardSwimlanes: () => LocalizedString
+	/**
+	 * No swimlanes
+	 */
+	workItemBoardSwimlaneNone: () => LocalizedString
+	/**
+	 * By assignee
+	 */
+	workItemBoardSwimlaneAssignee: () => LocalizedString
+	/**
+	 * By epic
+	 */
+	workItemBoardSwimlaneEpic: () => LocalizedString
+	/**
+	 * Unassigned
+	 */
+	workItemBoardLaneUnassigned: () => LocalizedString
+	/**
+	 * No epic
+	 */
+	workItemBoardLaneNoEpic: () => LocalizedString
+	/**
+	 * Quick filters
+	 */
+	workItemQuickFilters: () => LocalizedString
+	/**
+	 * My items
+	 */
+	workItemQuickMine: () => LocalizedString
+	/**
+	 * Unassigned
+	 */
+	workItemQuickUnassigned: () => LocalizedString
+	/**
+	 * Blocked
+	 */
+	workItemQuickBlocked: () => LocalizedString
+	/**
+	 * Flagged
+	 */
+	workItemQuickFlagged: () => LocalizedString
 	/**
 	 * Create work item in {column}
 	 */

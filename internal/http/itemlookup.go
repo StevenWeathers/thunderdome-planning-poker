@@ -76,6 +76,7 @@ var workItemErrors = []struct {
 	{thunderdome.ErrItemWorkflowInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemTransitionNotAllowed, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrItemExportInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrBoardLimitInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemViewNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrItemViewInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemViewExists, http.StatusConflict, ECONFLICT},

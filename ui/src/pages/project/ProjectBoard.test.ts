@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ProjectBoard from './ProjectBoard.svelte';
 import { user } from '../../stores';
 import { emptyItemFilters, writeFiltersToAddress } from '../../components/workitem/itemFilters';
+import { writeBoardViewToAddress } from '../../components/workitem/boardView';
 import type { ItemLookup } from '../../types/workitem';
 
 function entry(overrides: Partial<ItemLookup>): ItemLookup {
@@ -64,8 +65,14 @@ function setup({
   sprints = [] as any[],
   workflows = [] as any[],
   failure = '',
+  limits = {} as Record<string, number>,
+  canManage = false,
+  rows = items as any[],
 } = {}) {
   const xfetch = vi.fn((url: string, config?: any) => {
+    if (config?.method === 'PUT' && url.endsWith('/board-limits')) {
+      return Promise.resolve({ json: () => Promise.resolve({ data: config.body }) } as Response);
+    }
     if (config?.method === 'PUT') {
       return failMove
         ? Promise.reject([new Error(), { status: 400, json: () => Promise.resolve({ error: failure }) }])
@@ -78,7 +85,8 @@ function setup({
       return Promise.resolve({ json: () => Promise.resolve({ data: items[0] }) } as Response);
     }
     const responses: Record<string, any> = {
-      '/api/projects/p1': { data: { name: 'App' }, meta: {} },
+      '/api/projects/p1': { data: { name: 'App' }, meta: { canManage } },
+      '/api/projects/p1/board-limits': { data: limits },
       '/api/projects/p1/item-options': { data: lookups },
       '/api/projects/p1/item-workflow': { data: workflows },
       '/api/projects/p1/assignable-users': { data: [{ id: 'u1', name: 'Sam' }] },
@@ -88,7 +96,7 @@ function setup({
       '/api/projects/p1/blocked-items': { data: ['2'] },
       '/api/projects/p1/item-views': { data: [] },
     };
-    const body = responses[url] ?? { data: items, meta: { count } };
+    const body = responses[url] ?? { data: rows, meta: { count } };
 
     return Promise.resolve({ json: () => Promise.resolve(body) } as Response);
   });
@@ -104,6 +112,147 @@ describe('ProjectBoard', () => {
     user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
     // earlier tests leave their filters in the address
     writeFiltersToAddress(emptyItemFilters());
+    writeBoardViewToAddress({ swimlane: '', unassigned: false, blocked: false });
+  });
+
+  const sam = { id: 'u1', name: 'Sam' };
+  const ana = { id: 'u2', name: 'Ana' };
+  const owned = (id: string, statusId: string, assignees: any[], parent?: { id: string; key: string }) => ({
+    ...item(id, statusId),
+    assignees,
+    parentId: parent?.id ?? null,
+    parentKey: parent?.key ?? '',
+  });
+
+  it('marks a column at or over its limit without stopping anything', async () => {
+    const rows = [item('1', 'ready'), item('2', 'ready'), item('3', 'ready')];
+    setup({ rows, limits: { todo: 3, done: 1 } });
+
+    const count = (category: string) => page.getByTestId(`board-count-${category}`);
+    await expect.element(count('todo')).toHaveTextContent('3/3');
+    await expect.element(count('todo')).toHaveAttribute('data-limit-state', 'at');
+    await expect.element(page.getByText('At the limit of 3 cards')).toBeInTheDocument();
+    await expect.element(count('done')).toHaveTextContent('0/1');
+    await expect.element(count('done')).toHaveAttribute('data-limit-state', '');
+    // a column without a limit shows its count alone
+    await expect.element(count('in_progress')).toHaveTextContent(/^\s*0\s*$/);
+  });
+
+  it('warns when a column is over its limit', async () => {
+    setup({ rows: [item('1', 'ready'), item('2', 'ready')], limits: { todo: 1 } });
+
+    await expect.element(page.getByTestId('board-count-todo')).toHaveAttribute('data-limit-state', 'over');
+    await expect.element(page.getByText('Over the limit of 1 cards')).toBeInTheDocument();
+  });
+
+  it('lets only those who manage the project set the limits', async () => {
+    setup({ limits: { todo: 3 } });
+    await expect.element(page.getByTestId('item-create')).toBeVisible();
+    expect(page.getByTestId('board-limits-edit').query()).toBeNull();
+  });
+
+  it('saves the limits, leaving a column without one empty', async () => {
+    const { xfetch, notifications } = setup({ canManage: true, limits: { todo: 3 } });
+
+    await userEvent.click(page.getByTestId('board-limits-edit'));
+    const todo = page.getByRole('dialog').getByLabelText('To do');
+    await expect.element(todo).toHaveValue('3');
+    await userEvent.fill(page.getByRole('dialog').getByLabelText('In progress'), '2');
+    await userEvent.fill(todo, '');
+    await userEvent.click(page.getByTestId('board-limits-save'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/board-limits', { method: 'PUT', body: { in_progress: 2 } });
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('The limits were saved.'));
+    await expect.element(page.getByTestId('board-count-in_progress')).toHaveTextContent('1/2');
+  });
+
+  it('refuses a limit that is not a whole number from 1 to 999', async () => {
+    const { xfetch } = setup({ canManage: true });
+
+    await userEvent.click(page.getByTestId('board-limits-edit'));
+    await userEvent.fill(page.getByRole('dialog').getByLabelText('To do'), '0');
+
+    await expect
+      .element(page.getByRole('dialog').getByRole('alert'))
+      .toHaveTextContent('Enter a whole number from 1 to 999');
+    await expect.element(page.getByTestId('board-limits-save')).toBeDisabled();
+    expect(xfetch).not.toHaveBeenCalledWith(
+      '/api/projects/p1/board-limits',
+      expect.objectContaining({ method: 'PUT' }),
+    );
+  });
+
+  it('groups the cards in a row for each assignee, and one for nobody', async () => {
+    const rows = [owned('1', 'ready', [sam]), owned('2', 'shipped', [ana, sam]), owned('3', 'ready', [])];
+    setup({ rows });
+
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Swimlanes' }), 'assignee');
+
+    const lanes = page.getByTestId('board-lane');
+    await expect.element(lanes).toHaveLength(3);
+    // rows are ordered by name, those with nobody last, and a card goes in the row of its first assignee
+    await expect.element(lanes.nth(0).getByRole('button', { name: /Ana/ })).toBeVisible();
+    await expect.element(lanes.nth(0).getByRole('link', { name: 'APP-2 Item 2' })).toBeVisible();
+    await expect.element(lanes.nth(1).getByRole('link', { name: 'APP-1 Item 1' })).toBeVisible();
+    await expect.element(lanes.nth(2).getByRole('button', { name: /Unassigned/ })).toBeVisible();
+    expect(window.location.search).toContain('swimlane=assignee');
+  });
+
+  it('groups the cards by their parent epic and hides a row on request', async () => {
+    const epic = { id: 'e1', key: 'APP-9' };
+    setup({ rows: [owned('1', 'ready', [], epic), owned('2', 'ready', [])] });
+
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Swimlanes' }), 'epic');
+
+    const first = page.getByTestId('board-lane').nth(0);
+    await expect.element(first.getByRole('button', { name: /APP-9/ })).toHaveAttribute('aria-expanded', 'true');
+    await expect
+      .element(
+        page
+          .getByTestId('board-lane')
+          .nth(1)
+          .getByRole('button', { name: /No epic/ }),
+      )
+      .toBeVisible();
+
+    await userEvent.click(first.getByRole('button', { name: /APP-9/ }));
+
+    expect(first.getByRole('link', { name: 'APP-1 Item 1' }).query()).toBeNull();
+    await expect.element(first.getByRole('button', { name: /APP-9/ })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('keeps only the cards nobody has, or something blocks, with the quick filters', async () => {
+    setup({ rows: [owned('1', 'ready', [sam]), owned('2', 'ready', []), owned('3', 'ready', [])] });
+    await expect.element(page.getByRole('link', { name: 'APP-1 Item 1' })).toBeVisible();
+
+    await userEvent.click(page.getByRole('button', { name: 'Unassigned' }));
+    expect(page.getByRole('link', { name: 'APP-1 Item 1' }).query()).toBeNull();
+    await expect.element(page.getByRole('link', { name: 'APP-2 Item 2' })).toBeVisible();
+
+    // the blocked items are those the server names, here item 2
+    await userEvent.click(page.getByRole('button', { name: 'Blocked' }));
+    expect(page.getByRole('link', { name: 'APP-3 Item 3' }).query()).toBeNull();
+    await expect.element(page.getByRole('link', { name: 'APP-2 Item 2' })).toBeVisible();
+    expect(window.location.search).toContain('unassigned=true');
+
+    await userEvent.click(page.getByRole('button', { name: 'Unassigned' }));
+    await userEvent.click(page.getByRole('button', { name: 'Blocked' }));
+    await expect.element(page.getByRole('link', { name: 'APP-1 Item 1' })).toBeVisible();
+  });
+
+  it('asks the server for the items of the person, or flagged ones', async () => {
+    const { xfetch } = setup();
+    await expect.element(page.getByTestId('item-create')).toBeVisible();
+
+    await userEvent.click(page.getByRole('button', { name: 'My items' }));
+    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=1000&assigneeId=u1');
+    await expect.element(page.getByRole('button', { name: 'My items' })).toHaveAttribute('aria-pressed', 'true');
+
+    await userEvent.click(page.getByRole('button', { name: 'Flagged', exact: true }));
+    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=1000&assigneeId=u1&flagged=true');
+
+    await userEvent.click(page.getByRole('button', { name: 'My items' }));
+    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=1000&flagged=true');
   });
 
   it('puts each item in the column of its status category', async () => {

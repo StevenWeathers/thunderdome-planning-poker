@@ -4,6 +4,7 @@
   import ItemBoard, { type ItemMove } from '../../components/workitem/ItemBoard.svelte';
   import ItemForm from '../../components/workitem/ItemForm.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
+  import HollowButton from '../../components/global/HollowButton.svelte';
   import SelectInput from '../../components/forms/SelectInput.svelte';
   import BoardSprint from '../../components/sprint/BoardSprint.svelte';
   import CompleteSprint, { type SprintUnfinished } from '../../components/sprint/CompleteSprint.svelte';
@@ -13,6 +14,13 @@
     writeFiltersToAddress,
     type ItemFilterName,
   } from '../../components/workitem/itemFilters';
+  import BoardLimitsForm from '../../components/workitem/BoardLimits.svelte';
+  import BoardQuickFilters from '../../components/workitem/BoardQuickFilters.svelte';
+  import {
+    boardViewFromAddress,
+    writeBoardViewToAddress,
+    type BoardView,
+  } from '../../components/workitem/boardView';
   import { provideViewOnly } from '../../components/global/viewOnly';
   import {
     emptyLookups,
@@ -31,7 +39,14 @@
   import type { ProjectMeta } from '../../types/project';
   import type { Release } from '../../types/release';
   import type { Sprint } from '../../types/sprint';
-  import type { ItemAssignee, ItemLookups, ItemWorkflow, WorkItem } from '../../types/workitem';
+  import type {
+    BoardLimits,
+    BoardSwimlane,
+    ItemAssignee,
+    ItemLookups,
+    ItemWorkflow,
+    WorkItem,
+  } from '../../types/workitem';
 
   interface Props {
     xfetch: ApiClient;
@@ -71,6 +86,17 @@
   // the filters are in the address, so the board can be shared and reloaded as it is
   let filters = $state<ItemFilterValues>(filtersFromAddress(window.location.search, filterFields));
   let blocked = $state(new Set<string>());
+  let limits = $state<BoardLimits>({});
+  let editingLimits = $state(false);
+  // how the cards are shown, also kept in the address
+  let boardView = $state<BoardView>(boardViewFromAddress(window.location.search));
+  // the cards the board shows, those the quick filters the server doesn't have leave out are not
+  const shownItems = $derived(
+    items.filter(
+      item =>
+        (!boardView.unassigned || item.assignees.length === 0) && (!boardView.blocked || blocked.has(item.id)),
+    ),
+  );
   let ready = $state(false);
   // the status the item being created starts with, null while not creating
   let createStatus = $state<string | null>(null);
@@ -119,6 +145,7 @@
   function getItems() {
     const current = ++request;
     getBlocked();
+    getLimits();
     if (openSprints.length) {
       getSprints();
     }
@@ -145,6 +172,59 @@
       .catch(() => {
         notifications.danger($LL.workItemsError());
       });
+  }
+
+  function getLimits() {
+    xfetch(`${projectPrefix}/board-limits`)
+      .then(res => res.json())
+      .then(result => {
+        limits = result.data ?? {};
+      })
+      .catch(() => {
+        notifications.danger($LL.workItemBoardLimitsError());
+      });
+  }
+
+  function saveLimits(values: BoardLimits) {
+    xfetch(`${projectPrefix}/board-limits`, { method: 'PUT', body: values })
+      .then(res => res.json())
+      .then(result => {
+        limits = result.data ?? {};
+        editingLimits = false;
+        notifications.success($LL.workItemBoardLimitsSaved());
+      })
+      .catch(() => {
+        notifications.danger($LL.workItemBoardLimitsError());
+      });
+  }
+
+  function setBoardView(next: BoardView) {
+    boardView = next;
+    writeBoardViewToAddress(next);
+  }
+
+  function handleQuickFilter(name: 'mine' | 'flagged' | 'unassigned' | 'blocked') {
+    if (name === 'unassigned' || name === 'blocked') {
+      // someone's own cards and nobody's are not both wanted
+      setBoardView({ ...boardView, [name]: !boardView[name] });
+      if (name === 'unassigned' && !boardView.unassigned && filters.assigneeId) {
+        handleFilter({ ...filters, assigneeId: '' });
+      }
+      return;
+    }
+    if (name === 'mine') {
+      const on = filters.assigneeId !== $user.id;
+      handleFilter({ ...filters, assigneeId: on ? $user.id : '' });
+      if (on && boardView.unassigned) {
+        setBoardView({ ...boardView, unassigned: false });
+      }
+      return;
+    }
+    handleFilter({ ...filters, flagged: filters.flagged === 'true' ? '' : 'true' });
+  }
+
+  function handleSwimlane(event: Event) {
+    setBoardView({ ...boardView, swimlane: (event.target as HTMLSelectElement).value as BoardSwimlane });
   }
 
   function handleFilter(values: ItemFilterValues) {
@@ -249,6 +329,18 @@
               </SelectInput>
             </div>
           {/if}
+          <div class="min-w-40">
+            <SelectInput value={boardView.swimlane} aria-label={$LL.workItemBoardSwimlanes()} onchange={handleSwimlane}>
+              <option value="">{$LL.workItemBoardSwimlaneNone()}</option>
+              <option value="assignee">{$LL.workItemBoardSwimlaneAssignee()}</option>
+              <option value="epic">{$LL.workItemBoardSwimlaneEpic()}</option>
+            </SelectInput>
+          </div>
+          {#if meta.canManage}
+            <HollowButton onClick={() => (editingLimits = true)} testid="board-limits-edit">
+              {$LL.workItemBoardLimitsEdit()}
+            </HollowButton>
+          {/if}
           {#if !viewOnly}
           <SolidButton onClick={() => (createStatus = '')} testid="item-create">{$LL.workItemCreate()}</SolidButton>
           {/if}
@@ -259,6 +351,16 @@
     {#if shown}
       <BoardSprint sprint={shown} onComplete={() => (completing = true)} />
     {/if}
+    <div class="mb-3">
+      <BoardQuickFilters
+        userId={$user.id}
+        mine={filters.assigneeId !== '' && filters.assigneeId === $user.id}
+        flagged={filters.flagged === 'true'}
+        unassigned={boardView.unassigned}
+        blocked={boardView.blocked}
+        onToggle={handleQuickFilter}
+      />
+    </div>
     <div class="mb-4 rounded-lg bg-white shadow dark:bg-gray-800">
       <ItemFilters
         {releases}
@@ -280,11 +382,13 @@
     {/if}
     {#if ready}
       <ItemBoard
-        {items}
+        items={shownItems}
         {lookups}
         {workflows}
         {projectId}
         {blocked}
+        {limits}
+        swimlane={boardView.swimlane}
         onMove={handleMove}
         onCreate={statusId => (createStatus = statusId)}
       />
@@ -304,6 +408,9 @@
         {xfetch}
         {notifications}
       />
+    {/if}
+    {#if editingLimits}
+      <BoardLimitsForm {limits} toggleClose={() => (editingLimits = false)} onSave={saveLimits} />
     {/if}
     {#if completing && shown}
       <CompleteSprint

@@ -15,6 +15,7 @@ type projectBroadcaster interface {
 // liveSections are the parts of a project, by the first part of their address under it, whose changes are announced
 var liveSections = map[string]bool{
 	"items": true, "item-bulk": true, "item-release": true, "item-sprint": true, "sprints": true, "releases": true,
+	"board-limits": true,
 }
 
 // statusRecorder notes the status a handler answers with

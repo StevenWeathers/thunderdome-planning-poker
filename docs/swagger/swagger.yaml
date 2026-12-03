@@ -1997,6 +1997,10 @@ definitions:
       userSubscriptionActiveCount:
         type: integer
     type: object
+  thunderdome.BoardLimits:
+    additionalProperties:
+      type: integer
+    type: object
   thunderdome.BurndownDay:
     properties:
       date:
@@ -13623,6 +13627,81 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Project Blocked Items
+      tags:
+      - workItem
+  /projects/{projectId}/board-limits:
+    get:
+      description: |-
+        get the most cards each column of the project's board should hold, by column: todo, in_progress and
+        done. A column without a limit is left out. Limits warn on the board and never stop a card moving.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.BoardLimits'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Board Limits
+      tags:
+      - workItem
+    put:
+      consumes:
+      - application/json
+      description: |-
+        replaces the limits of the project's board. Each is a whole number from 1 to 999 for the column todo,
+        in_progress or done, and a column left out has no limit. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the limits by column
+        in: body
+        name: limits
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.BoardLimits'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.BoardLimits'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Board Limits
       tags:
       - workItem
   /projects/{projectId}/cycle-time:
