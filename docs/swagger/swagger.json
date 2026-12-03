@@ -20964,6 +20964,90 @@
                 ]
             }
         },
+        "/projects/{projectId}/timesheet": {
+            "get": {
+                "description": "get the time logged on work items in a period of up to 366 days, by member, work item and day, with\neveryone who logged any. Work counts on the day it started. The rows can be limited to one member.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "report"
+                ],
+                "summary": "Get Project Timesheet",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the first day, YYYY-MM-DD",
+                        "name": "from",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the last day, YYYY-MM-DD",
+                        "name": "to",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "minutes the viewer's days are ahead of UTC",
+                        "name": "offset",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the work of this member",
+                        "name": "userId",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Timesheet"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/users": {
             "get": {
                 "description": "get the users added to the project, emails are only shown to project admins",
@@ -40002,6 +40086,71 @@
                     "type": "string"
                 },
                 "team_name": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.Timesheet": {
+            "type": "object",
+            "properties": {
+                "from": {
+                    "description": "From and To are the first and last day, YYYY-MM-DD",
+                    "type": "string"
+                },
+                "members": {
+                    "description": "Members is everyone who logged work in the period, so that one can be picked even when the rows are of another",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.TimesheetMember"
+                    }
+                },
+                "rows": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.TimesheetRow"
+                    }
+                },
+                "to": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.TimesheetMember": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "description": "ID is empty for work whose author's account is gone",
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "totalMinutes": {
+                    "description": "TotalMinutes is all the work they logged in the period, whoever else the timesheet is limited to",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.TimesheetRow": {
+            "type": "object",
+            "properties": {
+                "date": {
+                    "description": "Date is YYYY-MM-DD in the viewer's time zone, the day the work started",
+                    "type": "string"
+                },
+                "itemId": {
+                    "type": "string"
+                },
+                "itemKey": {
+                    "type": "string"
+                },
+                "itemTitle": {
+                    "type": "string"
+                },
+                "minutes": {
+                    "type": "integer"
+                },
+                "userId": {
                     "type": "string"
                 }
             }

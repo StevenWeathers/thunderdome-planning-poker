@@ -35,3 +35,30 @@ export type CycleTimeItem = {
   /** null when it was never in progress */
   cycleDays: number | null;
 };
+
+/** someone who logged work in the period, with all they logged whoever the timesheet is limited to */
+export type TimesheetMember = {
+  /** empty for work whose author's account is gone */
+  id: string;
+  name: string;
+  totalMinutes: number;
+};
+
+/** the time one member logged on one work item, on the day the work started */
+export type TimesheetRow = {
+  userId: string;
+  itemId: string;
+  itemKey: string;
+  itemTitle: string;
+  /** YYYY-MM-DD in the viewer's time zone */
+  date: string;
+  minutes: number;
+};
+
+export type Timesheet = {
+  /** the first and last day, YYYY-MM-DD */
+  from: string;
+  to: string;
+  members: TimesheetMember[];
+  rows: TimesheetRow[];
+};
