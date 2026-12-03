@@ -272,7 +272,7 @@ func (s *Service) SendDeleteConfirmation(userName string, userEmail string) erro
 }
 
 // SendTeamInvite sends the team invite email to user
-func (s *Service) SendTeamInvite(teamName string, userEmail string, inviteID string) error {
+func (s *Service) SendTeamInvite(teamName string, userEmail string, code string) error {
 	subject := fmt.Sprintf("Join team %s on Thunderdome", teamName)
 	emailBody, err := s.generateBody(
 		hermes.Body{
@@ -288,7 +288,7 @@ func (s *Service) SendTeamInvite(teamName string, userEmail string, inviteID str
 					Button: hermes.Button{
 						Color: "#22BC66",
 						Text:  "Join Team",
-						Link:  s.Config.AppURL + "invite/team/" + inviteID,
+						Link:  s.Config.AppURL + "invite/team/" + code,
 					},
 				},
 				{
@@ -316,8 +316,7 @@ func (s *Service) SendTeamInvite(teamName string, userEmail string, inviteID str
 	)
 	if sendErr != nil {
 		s.Logger.Error("Error sending Team Invite Email", zap.Error(sendErr),
-			zap.String("user_email", userEmail),
-			zap.String("invite_id", inviteID))
+			zap.String("user_email", userEmail))
 		return sendErr
 	}
 
@@ -325,7 +324,7 @@ func (s *Service) SendTeamInvite(teamName string, userEmail string, inviteID str
 }
 
 // SendProjectInvite sends the project invite email to user
-func (s *Service) SendProjectInvite(projectName string, userEmail string, inviteID string) error {
+func (s *Service) SendProjectInvite(projectName string, userEmail string, code string) error {
 	subject := fmt.Sprintf("Join project %s on Thunderdome", projectName)
 	emailBody, err := s.generateBody(
 		hermes.Body{
@@ -339,7 +338,7 @@ func (s *Service) SendProjectInvite(projectName string, userEmail string, invite
 					Button: hermes.Button{
 						Color: "#22BC66",
 						Text:  "Join Project",
-						Link:  s.Config.AppURL + "invite/project/" + inviteID,
+						Link:  s.Config.AppURL + "invite/project/" + code,
 					},
 				},
 				{
@@ -361,7 +360,7 @@ func (s *Service) SendProjectInvite(projectName string, userEmail string, invite
 
 	if err := s.send("", userEmail, subject, emailBody); err != nil {
 		s.Logger.Error("Error sending Project Invite Email", zap.Error(err),
-			zap.String("user_email", userEmail), zap.String("invite_id", inviteID))
+			zap.String("user_email", userEmail))
 
 		return err
 	}
@@ -406,7 +405,7 @@ func (s *Service) SendProjectAdded(projectName string, userEmail string, project
 }
 
 // SendOrganizationInvite sends the organization invite email to user
-func (s *Service) SendOrganizationInvite(organizationName string, userEmail string, inviteID string) error {
+func (s *Service) SendOrganizationInvite(organizationName string, userEmail string, code string) error {
 	subject := fmt.Sprintf("Join %s organization on Thunderdome", organizationName)
 	emailBody, err := s.generateBody(
 		hermes.Body{
@@ -422,7 +421,7 @@ func (s *Service) SendOrganizationInvite(organizationName string, userEmail stri
 					Button: hermes.Button{
 						Color: "#22BC66",
 						Text:  "Join Organization",
-						Link:  s.Config.AppURL + "invite/organization/" + inviteID,
+						Link:  s.Config.AppURL + "invite/organization/" + code,
 					},
 				},
 				{
@@ -450,8 +449,7 @@ func (s *Service) SendOrganizationInvite(organizationName string, userEmail stri
 	)
 	if sendErr != nil {
 		s.Logger.Error("Error sending Organization Invite Email", zap.Error(sendErr),
-			zap.String("user_email", userEmail),
-			zap.String("invite_id", inviteID))
+			zap.String("user_email", userEmail))
 		return sendErr
 	}
 
@@ -459,7 +457,7 @@ func (s *Service) SendOrganizationInvite(organizationName string, userEmail stri
 }
 
 // SendDepartmentInvite sends the department invite email to unregistered user
-func (s *Service) SendDepartmentInvite(organizationName string, departmentName string, userEmail string, inviteID string) error {
+func (s *Service) SendDepartmentInvite(organizationName string, departmentName string, userEmail string, code string) error {
 	emailBody, err := s.generateBody(
 		hermes.Body{
 			Name: "",
@@ -474,7 +472,7 @@ func (s *Service) SendDepartmentInvite(organizationName string, departmentName s
 					Button: hermes.Button{
 						Color: "#22BC66",
 						Text:  "Register Account",
-						Link:  s.Config.AppURL + "register/department/" + inviteID,
+						Link:  s.Config.AppURL + "register/department/" + code,
 					},
 				},
 				{
@@ -502,8 +500,7 @@ func (s *Service) SendDepartmentInvite(organizationName string, departmentName s
 	)
 	if sendErr != nil {
 		s.Logger.Error("Error sending Department Invite Email", zap.Error(sendErr),
-			zap.String("user_email", userEmail),
-			zap.String("invite_id", inviteID))
+			zap.String("user_email", userEmail))
 		return sendErr
 	}
 

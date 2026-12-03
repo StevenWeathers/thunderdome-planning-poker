@@ -43,11 +43,12 @@ describe('InvitesList', () => {
     await vi.waitFor(() => expect(notifications.success).toHaveBeenCalled());
   });
 
-  it('offers no resend for other invites', async () => {
-    setup('team');
+  it.each(['team', 'organization', 'department'])('resends a %s invite', async pageType => {
+    const { xfetch } = setup(pageType);
 
-    await expect.element(page.getByTestId('invite-user-email')).toBeVisible();
-    expect(page.getByRole('button', { name: 'Resend' }).query()).toBeNull();
+    await page.getByRole('button', { name: 'Resend' }).click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/invites/i1/resend', { method: 'POST' });
   });
 });
 

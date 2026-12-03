@@ -972,7 +972,9 @@ func (s *Service) handleDepartmentInviteUser() http.HandlerFunc {
 			s.Failure(w, r, http.StatusInternalServerError, orgErr)
 			return
 		}
-		emailErr := s.Email.SendDepartmentInvite(org.Name, dept.Name, userEmail, inviteID)
+		emailErr := s.sendInviteEmail(ctx, thunderdome.InviteKindDepartment, inviteID, func(code string) error {
+			return s.Email.SendDepartmentInvite(org.Name, dept.Name, userEmail, code)
+		})
 		if emailErr != nil {
 			s.Logger.Ctx(ctx).Error("handleDepartmentInviteUser error", zap.Error(emailErr),
 				zap.String("organization_id", orgID),

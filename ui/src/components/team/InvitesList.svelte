@@ -27,8 +27,6 @@
   }
 
   let { xfetch, router, notifications, teamPrefix = '', pageType = '', getUsers }: Props = $props();
-  // only project invites can be resent, and only they are still listed once expired
-  const canResend = $derived(pageType === 'project');
   let resendingInviteId = $state('');
 
   function resendInvite(inviteId: string) {
@@ -133,7 +131,6 @@
             </RowCol>
             <RowCol type="action">
               <CrudActions editBtnEnabled={false} deleteBtnClickHandler={toggleDeleteInvite(item.invite_id)}>
-                {#if canResend}
                   <HollowButton
                     onClick={() => resendInvite(item.invite_id)}
                     disabled={resendingInviteId === item.invite_id}
@@ -141,7 +138,6 @@
                   >
                     {$LL.inviteResend()}
                   </HollowButton>
-                {/if}
               </CrudActions>
             </RowCol>
           </TableRow>

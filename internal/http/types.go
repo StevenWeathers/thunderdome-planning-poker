@@ -17,6 +17,7 @@ const (
 	contextKeyUserType        contextKey = "userType"
 	apiKeyHeaderName          string     = "X-API-Key"
 	contextKeyAPIKeyAuth      contextKey = "apiKeyAuth"
+	contextKeyInviteByCode    contextKey = "inviteByCode"
 	contextKeyUserTeamRoles   contextKey = "userTeamRoles"
 	contextKeyOrgRole         contextKey = "orgRole"
 	contextKeyDepartmentRole  contextKey = "departmentRole"
@@ -172,6 +173,7 @@ type Service struct {
 	ProjectDataSvc             ProjectDataSvc
 	HealthCheckDataSvc         HealthCheckDataSvc
 	NotificationDataSvc        NotificationDataSvc
+	InviteCodeDataSvc          InviteCodeDataSvc
 	WorkItemDataSvc            WorkItemDataSvc
 }
 
@@ -736,11 +738,11 @@ type EmailService interface {
 	SendRegistrationLink(userName string, userEmail string, token string) error
 	SendMFALockout(userName string, userEmail string, minutes int, passwordLogin bool, magicLinkLogin bool) error
 	SendDeleteConfirmation(userName string, userEmail string) error
-	SendTeamInvite(TeamName string, userEmail string, inviteID string) error
-	SendProjectInvite(projectName string, userEmail string, inviteID string) error
+	SendTeamInvite(TeamName string, userEmail string, code string) error
+	SendProjectInvite(projectName string, userEmail string, code string) error
 	SendProjectAdded(projectName string, userEmail string, projectID string) error
-	SendOrganizationInvite(organizationName string, userEmail string, inviteID string) error
-	SendDepartmentInvite(organizationName string, departmentName string, userEmail string, inviteID string) error
+	SendOrganizationInvite(organizationName string, userEmail string, code string) error
+	SendDepartmentInvite(organizationName string, departmentName string, userEmail string, code string) error
 	// SendRetroOverview sends the retro overview (items, action items) email to attendees
 	SendRetroOverview(retro *thunderdome.Retro, template *thunderdome.RetroTemplate, userName string, userEmail string) error
 	SendEmailChangeRequest(userName string, userEmail string, changeId string) error
@@ -968,4 +970,11 @@ type UserTitleDataSvc interface {
 	UserTitleCreate(ctx context.Context, title *thunderdome.UserTitle) error
 	UserTitleUpdate(ctx context.Context, title *thunderdome.UserTitle) error
 	UserTitleDelete(ctx context.Context, organizationID string, titleID string) error
+}
+
+// InviteCodeDataSvc holds the codes in emailed invite links
+type InviteCodeDataSvc interface {
+	InviteCodeIssue(ctx context.Context, kind string, inviteID string) (string, error)
+	InviteCodeResolve(ctx context.Context, kind string, code string) (string, error)
+	InviteCodeVerifyEmail(ctx context.Context, userID string, email string) error
 }

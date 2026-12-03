@@ -6964,7 +6964,7 @@ paths:
     get:
       description: Get a department user invite details
       parameters:
-      - description: the invite ID
+      - description: the code emailed to the invited
         in: path
         name: inviteId
         required: true
@@ -6988,7 +6988,7 @@ paths:
     get:
       description: Get a organization user invite details
       parameters:
-      - description: the invite ID
+      - description: the code emailed to the invited
         in: path
         name: inviteId
         required: true
@@ -7014,7 +7014,7 @@ paths:
     get:
       description: Get a project user invite details
       parameters:
-      - description: the invite ID
+      - description: the code emailed to the invited
         in: path
         name: inviteId
         required: true
@@ -7038,7 +7038,7 @@ paths:
     get:
       description: Get a team user invite details
       parameters:
-      - description: the invite ID
+      - description: the code emailed to the invited
         in: path
         name: inviteId
         required: true
@@ -8875,6 +8875,46 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Delete Department User Invite
+      tags:
+      - organization
+  /organizations/{orgId}/departments/{departmentId}/invites/{inviteId}/resend:
+    post:
+      description: email a pending invite to the department again, with a new link
+        that replaces the last one
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      - description: the invite ID
+        in: path
+        name: inviteId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Resend Department Invite
       tags:
       - organization
   /organizations/{orgId}/departments/{departmentId}/item-lookups:
@@ -11177,6 +11217,41 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Delete Org User Invite
+      tags:
+      - organization
+  /organizations/{orgId}/invites/{inviteId}/resend:
+    post:
+      description: email a pending invite to the organization again, with a new link
+        that replaces the last one
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the invite ID
+        in: path
+        name: inviteId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Resend Organization Invite
       tags:
       - organization
   /organizations/{orgId}/item-lookups:
@@ -14610,7 +14685,7 @@ paths:
   /projects/{projectId}/invites/{inviteId}/resend:
     post:
       description: |-
-        give an invite, expired or not, another 24 hours and email it again. Someone who has since joined the
+        give an invite, expired or not, another 30 days and email it again with a new link. Someone who has since joined the
         project's organization or team is added right away instead.
       parameters:
       - description: the project ID
@@ -21959,6 +22034,41 @@ paths:
       summary: Deletes Team User Invite
       tags:
       - team
+  /teams/{teamId}/invites/{inviteId}/resend:
+    post:
+      description: email a pending invite to the team again, with a new link that
+        replaces the last one
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the invite ID
+        in: path
+        name: inviteId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Resend Team Invite
+      tags:
+      - team
   /teams/{teamId}/item-lookups:
     get:
       description: get the item types, statuses and priorities available to a team,
@@ -24673,7 +24783,7 @@ paths:
         name: inviteType
         required: true
         type: string
-      - description: the invite ID
+      - description: the invite ID, or the code emailed to the invited
         in: path
         name: inviteId
         required: true
@@ -24716,7 +24826,7 @@ paths:
         name: userId
         required: true
         type: string
-      - description: the invite ID
+      - description: the invite ID, or the code emailed to the invited
         in: path
         name: inviteId
         required: true
@@ -24745,7 +24855,7 @@ paths:
         name: userId
         required: true
         type: string
-      - description: the invite ID
+      - description: the invite ID, or the code emailed to the invited
         in: path
         name: inviteId
         required: true
@@ -24775,7 +24885,7 @@ paths:
         name: userId
         required: true
         type: string
-      - description: the invite ID
+      - description: the invite ID, or the code emailed to the invited
         in: path
         name: inviteId
         required: true
@@ -24804,7 +24914,7 @@ paths:
         name: userId
         required: true
         type: string
-      - description: the invite ID
+      - description: the invite ID, or the code emailed to the invited
         in: path
         name: inviteId
         required: true
@@ -24834,7 +24944,7 @@ paths:
         name: userId
         required: true
         type: string
-      - description: the invite ID
+      - description: the invite ID, or the code emailed to the invited
         in: path
         name: inviteId
         required: true
@@ -24861,7 +24971,7 @@ paths:
         name: userId
         required: true
         type: string
-      - description: the invite ID
+      - description: the invite ID, or the code emailed to the invited
         in: path
         name: inviteId
         required: true
@@ -24894,7 +25004,7 @@ paths:
         name: userId
         required: true
         type: string
-      - description: the invite ID
+      - description: the invite ID, or the code emailed to the invited
         in: path
         name: inviteId
         required: true
@@ -24923,7 +25033,7 @@ paths:
         name: userId
         required: true
         type: string
-      - description: the invite ID
+      - description: the invite ID, or the code emailed to the invited
         in: path
         name: inviteId
         required: true

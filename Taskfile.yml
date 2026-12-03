@@ -107,7 +107,7 @@ tasks:
       - caddy start --config build/dev.caddyfile
       - FEATURE_PROJECT="true" FEATURE_USER_AVATAR_UPLOADS="true" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" ./{{.BINARY}} serve --live
 
-  # dev-secure-go with email sent to the compose mail catcher, read it at http://localhost:1080
+  # dev-secure-go with email sent to the compose mail catcher, read it at http://localhost:8025
   dev-secure-go-mail:
     cmds:
       - docker compose up -d db mail

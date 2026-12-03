@@ -69,7 +69,7 @@
   userNameTextInput?.focus();
 </script>
 
-{#if !AppConfig.AllowRegistration && !AppConfig.AllowGuests && !isAdmin}
+{#if !AppConfig.AllowRegistration && (!AppConfig.AllowGuests || fullOnly) && !isAdmin}
   <div class="text-red-500">
     {$LL.registrationDisabled()}
   </div>
