@@ -4106,6 +4106,65 @@ definitions:
         - $ref: '#/definitions/thunderdome.Amount'
         description: Start is the work in the sprint when it started
     type: object
+  thunderdome.SprintCapacity:
+    properties:
+      averageVelocity:
+        description: AverageVelocity is the mean of the points finished by the latest
+          completed sprints, nil when there are none
+        type: number
+      hours:
+        type: number
+      members:
+        items:
+          $ref: '#/definitions/thunderdome.SprintCapacityMember'
+        type: array
+      plannedPoints:
+        description: PlannedPoints is the points of the work in the sprint
+        type: number
+      points:
+        description: Points and Hours add up what the members can effectively give
+        type: number
+      workingDays:
+        description: WorkingDays counts the weekdays from the sprint's start to its
+          end, 0 when it has no dates
+        type: integer
+    type: object
+  thunderdome.SprintCapacityInput:
+    properties:
+      allocationPercent:
+        description: AllocationPercent is how much of their time goes to this project's
+          sprint, 0 to 100
+        type: integer
+      daysOff:
+        type: number
+      hours:
+        type: number
+      points:
+        type: number
+    type: object
+  thunderdome.SprintCapacityMember:
+    properties:
+      allocationPercent:
+        description: AllocationPercent is how much of their time goes to this project's
+          sprint, 0 to 100
+        type: integer
+      daysOff:
+        type: number
+      effectiveHours:
+        type: number
+      effectivePoints:
+        type: number
+      hours:
+        type: number
+      points:
+        type: number
+      set:
+        description: Set is whether capacity has been entered for them, those who
+          haven't give nothing
+        type: boolean
+      user:
+        $ref: '#/definitions/thunderdome.ItemAssignee'
+    type: object
   thunderdome.SprintReportItem:
     properties:
       atEnd:
@@ -18178,6 +18237,146 @@ paths:
       summary: Get Sprint Burndown
       tags:
       - report
+  /projects/{projectId}/sprints/{sprintId}/capacity:
+    get:
+      description: |-
+        get what each member of the project can give a sprint after time off and allocation, their total, the
+        points planned in the sprint and the average velocity of the latest completed sprints
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the sprint ID
+        in: path
+        name: sprintId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SprintCapacity'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Sprint Capacity
+      tags:
+      - sprint
+  /projects/{projectId}/sprints/{sprintId}/capacity/{userId}:
+    delete:
+      description: remove what a member of the project was set to give a sprint that
+        isn't completed. Members set their own, project admins anyone's.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the sprint ID
+        in: path
+        name: sprintId
+        required: true
+        type: string
+      - description: the member's user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clear Project Sprint Capacity
+      tags:
+      - sprint
+    put:
+      consumes:
+      - application/json
+      description: set what a member of the project can give a sprint that isn't completed.
+        Members set their own, project admins anyone's.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the sprint ID
+        in: path
+        name: sprintId
+        required: true
+        type: string
+      - description: the member's user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the capacity
+        in: body
+        name: capacity
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.SprintCapacityInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Project Sprint Capacity
+      tags:
+      - sprint
   /projects/{projectId}/sprints/{sprintId}/complete:
     post:
       description: completes the active sprint, moving its unfinished work items to

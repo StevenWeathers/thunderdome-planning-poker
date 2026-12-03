@@ -115,6 +115,8 @@ var workItemErrors = []struct {
 	{thunderdome.ErrSprintActive, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrSprintNotActive, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrSprintNotCompleted, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrSprintCapacityInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrSprintCapacityMemberInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemRelationNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrItemRelationInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemRelationExists, http.StatusConflict, ECONFLICT},

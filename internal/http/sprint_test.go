@@ -165,6 +165,9 @@ func TestSprintRoutes(t *testing.T) {
 		{http.MethodPost, sprint + "/complete", false},
 		{http.MethodPost, sprint + "/reopen", false},
 		{http.MethodGet, sprint + "/report", false},
+		{http.MethodGet, sprint + "/capacity", false},
+		{http.MethodPut, sprint + "/capacity/" + ownerUserID, false},
+		{http.MethodDelete, sprint + "/capacity/" + ownerUserID, false},
 		{http.MethodPut, base + "/item-sprint", false},
 		{http.MethodDelete, sprint, true},
 	}

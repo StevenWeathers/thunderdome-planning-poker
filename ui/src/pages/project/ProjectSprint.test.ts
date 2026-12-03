@@ -46,6 +46,9 @@ function setup(state: string, sprintId = 's1') {
       '/api/projects/p1/releases': { data: [] },
       '/api/projects/p1/sprints': { data: [sprint(state)] },
       '/api/projects/p1/sprints/s1/report': { data: report },
+      '/api/projects/p1/sprints/s1/capacity': {
+        data: { workingDays: 0, members: [], points: 0, hours: 0, plannedPoints: 0, averageVelocity: null },
+      },
       '/api/projects/p1/items?sprintId=s1&limit=1000': {
         data: [{ id: '1', itemKey: 'APP-1', title: 'Item 1', statusId: 'todo', assignees: [] }],
         meta: { count: 1 },
