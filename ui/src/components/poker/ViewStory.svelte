@@ -59,59 +59,64 @@
   };
 </script>
 
-<Modal closeModal={togglePlanView} widthClasses="md:w-2/3 lg:w-3/5" ariaLabel={$LL.modalViewPokerStory()}>
-  <div class="mb-4 dark:text-white">
-    <div class="font-bold mb-2 dark:text-gray-400">
-      {$LL.planType()}
-    </div>
-    {planType}
-  </div>
-  <div class="mb-4 dark:text-white">
-    <div class="font-bold mb-2 dark:text-gray-400">
-      {$LL.planName()}
-    </div>
-    {planName}
-  </div>
-  <div class="mb-4 dark:text-white">
-    <div class="font-bold mb-2 dark:text-gray-400">
-      {$LL.planReferenceId()}
-    </div>
-    {referenceId}
-  </div>
-  <div class="mb-4">
-    <div class="font-bold mb-2 dark:text-gray-400">{$LL.planLink()}</div>
-    {#if planLink !== ''}
-      <a
-        href={planLink}
-        target="_blank"
-        class="text-blue-800 hover:text-blue-600 dark:text-sky-400 dark:hover:text-sky-600"
-      >
-        <ExternalLink class="inline-block" />
-        {planLink}
-      </a>
-    {/if}
-  </div>
+<Modal closeModal={togglePlanView} widthClasses="w-full md:w-11/12 max-w-screen-xl" ariaLabel={$LL.modalViewPokerStory()}>
   {@const SvelteComponent = priorities[priority].icon}
-  <div class="mb-4 dark:text-white">
-    <div class="font-bold mb-2 dark:text-gray-400">
-      {$LL.planPriority()}
+  <div class="grid grid-cols-1 gap-6 pt-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div class="min-w-0 space-y-6">
+      <h2 class="text-2xl font-semibold dark:text-white break-words">{planName}</h2>
+      <div>
+        <div class="text-gray-700 dark:text-gray-300 mb-2 text-lg">
+          {$LL.planDescription()}
+        </div>
+        <div class="unreset dark:text-white [&_img]:h-auto [&_img]:max-w-full" use:linksInNewTab>
+          {@html description}
+        </div>
+      </div>
+      <div>
+        <div class="text-gray-700 dark:text-gray-300 mb-2 text-lg">
+          {$LL.planAcceptanceCriteria()}
+        </div>
+        <div class="unreset dark:text-white [&_img]:h-auto [&_img]:max-w-full" use:linksInNewTab>
+          {@html acceptanceCriteria}
+        </div>
+      </div>
     </div>
-    <SvelteComponent class="inline-block w-6 h-6" />{priorities[priority].name}
-  </div>
-  <div class="mb-4">
-    <div class="font-bold mb-2 dark:text-gray-400">
-      {$LL.planDescription()}
-    </div>
-    <div class="unreset dark:text-white [&_img]:h-auto [&_img]:max-w-full" use:linksInNewTab>
-      {@html description}
-    </div>
-  </div>
-  <div class="mb-4">
-    <div class="font-bold mb-2 dark:text-gray-400">
-      {$LL.planAcceptanceCriteria()}
-    </div>
-    <div class="unreset dark:text-white [&_img]:h-auto [&_img]:max-w-full" use:linksInNewTab>
-      {@html acceptanceCriteria}
-    </div>
+
+    <aside
+      class="flex flex-col gap-5 self-start rounded-xl p-4 bg-gray-50 dark:bg-gray-700/30 border border-gray-200/50 dark:border-gray-600/30"
+      aria-label={$LL.storyboardStoryDetails()}
+    >
+      <div class="dark:text-white">
+        <div class="text-gray-700 dark:text-gray-300 mb-2 text-lg">
+          {$LL.planType()}
+        </div>
+        {planType}
+      </div>
+      <div class="dark:text-white">
+        <div class="text-gray-700 dark:text-gray-300 mb-2 text-lg">
+          {$LL.planPriority()}
+        </div>
+        {#if SvelteComponent}<SvelteComponent class="inline-block w-6 h-6" />{/if}{priorities[priority].name}
+      </div>
+      <div class="dark:text-white">
+        <div class="text-gray-700 dark:text-gray-300 mb-2 text-lg">
+          {$LL.planReferenceId()}
+        </div>
+        {referenceId}
+      </div>
+      <div>
+        <div class="text-gray-700 dark:text-gray-300 mb-2 text-lg">{$LL.planLink()}</div>
+        {#if planLink !== ''}
+          <a
+            href={planLink}
+            target="_blank"
+            class="text-blue-800 hover:text-blue-600 dark:text-sky-400 dark:hover:text-sky-600 break-all"
+          >
+            <ExternalLink class="inline-block" />
+            {planLink}
+          </a>
+        {/if}
+      </div>
+    </aside>
   </div>
 </Modal>

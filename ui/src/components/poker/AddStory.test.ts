@@ -27,12 +27,9 @@ const html = (value: string) => {
 describe('AddStory editors', () => {
   it('sends the description and acceptance criteria written in them', async () => {
     const { handlePlanAdd } = setup();
-    const buttons = page.getByRole('button', { name: '+' });
 
-    await userEvent.click(buttons.first());
     await userEvent.click(page.getByRole('textbox', { name: 'Enter a description' }));
     await userEvent.keyboard('As a user');
-    await userEvent.click(buttons.first());
     await userEvent.click(page.getByRole('textbox', { name: 'Enter acceptance criteria' }));
     await userEvent.keyboard('It works');
     await userEvent.click(page.getByTestId('plan-save'));
@@ -50,7 +47,6 @@ describe('AddStory editors', () => {
       description: `<p class="ql-indent-1">Steps</p><p><img src="${picture}" alt="login" width="200"></p>`,
     });
 
-    await userEvent.click(page.getByRole('button', { name: '+' }).first());
     const description = page.getByRole('textbox', { name: 'Enter a description' });
     await userEvent.click(description.getByText('Steps'));
     await userEvent.keyboard('{End}!');
@@ -66,8 +62,6 @@ describe('AddStory editors', () => {
 
   it('offers no image upload', async () => {
     setup();
-
-    await userEvent.click(page.getByRole('button', { name: '+' }).first());
 
     expect(page.getByRole('button', { name: 'Insert image' }).query()).toBeNull();
   });
