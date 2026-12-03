@@ -915,6 +915,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/sprints/{sprintId}/burndown", projectUser(a.handleGetProjectSprintBurndown()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/velocity", projectUser(a.handleGetProjectVelocity()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/cycle-time", projectUser(a.handleGetProjectCycleTime()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/timesheet", projectUser(a.handleGetProjectTimesheet()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/item-sprint", projectUser(a.handleProjectItemSprint()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/blocked-items", projectUser(a.handleGetProjectBlockedItems()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/watch", projectUser(a.handleGetProjectItemWatch()))

@@ -4474,6 +4474,53 @@ definitions:
       team_name:
         type: string
     type: object
+  thunderdome.Timesheet:
+    properties:
+      from:
+        description: From and To are the first and last day, YYYY-MM-DD
+        type: string
+      members:
+        description: Members is everyone who logged work in the period, so that one
+          can be picked even when the rows are of another
+        items:
+          $ref: '#/definitions/thunderdome.TimesheetMember'
+        type: array
+      rows:
+        items:
+          $ref: '#/definitions/thunderdome.TimesheetRow'
+        type: array
+      to:
+        type: string
+    type: object
+  thunderdome.TimesheetMember:
+    properties:
+      id:
+        description: ID is empty for work whose author's account is gone
+        type: string
+      name:
+        type: string
+      totalMinutes:
+        description: TotalMinutes is all the work they logged in the period, whoever
+          else the timesheet is limited to
+        type: integer
+    type: object
+  thunderdome.TimesheetRow:
+    properties:
+      date:
+        description: Date is YYYY-MM-DD in the viewer's time zone, the day the work
+          started
+        type: string
+      itemId:
+        type: string
+      itemKey:
+        type: string
+      itemTitle:
+        type: string
+      minutes:
+        type: integer
+      userId:
+        type: string
+    type: object
   thunderdome.User:
     properties:
       avatar:
@@ -18048,6 +18095,60 @@ paths:
       summary: Add Project Team
       tags:
       - project
+  /projects/{projectId}/timesheet:
+    get:
+      description: |-
+        get the time logged on work items in a period of up to 366 days, by member, work item and day, with
+        everyone who logged any. Work counts on the day it started. The rows can be limited to one member.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the first day, YYYY-MM-DD
+        in: query
+        name: from
+        required: true
+        type: string
+      - description: the last day, YYYY-MM-DD
+        in: query
+        name: to
+        required: true
+        type: string
+      - description: minutes the viewer's days are ahead of UTC
+        in: query
+        name: offset
+        type: integer
+      - description: only the work of this member
+        in: query
+        name: userId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Timesheet'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Timesheet
+      tags:
+      - report
   /projects/{projectId}/users:
     get:
       description: get the users added to the project, emails are only shown to project

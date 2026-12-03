@@ -15,6 +15,7 @@
     ChartGantt,
     ListOrdered,
     ChartLine,
+    ClipboardClock,
     Vote,
     RefreshCcw,
     LayoutDashboard,
@@ -86,6 +87,13 @@
             label: $LL.reports(),
             path: `${appRoutes.projects}/${projectId}/reports`,
             icon: ChartLine,
+            enabled: true,
+          },
+          {
+            name: 'timesheet',
+            label: $LL.timesheet(),
+            path: `${appRoutes.projects}/${projectId}/timesheet`,
+            icon: ClipboardClock,
             enabled: true,
           },
           {

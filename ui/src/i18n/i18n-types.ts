@@ -6106,6 +6106,76 @@ type RootTranslation = {
 	 */
 	reportError: string
 	/**
+	 * T​i​m​e​s​h​e​e​t
+	 */
+	timesheet: string
+	/**
+	 * F​r​o​m
+	 */
+	timesheetFrom: string
+	/**
+	 * T​o
+	 */
+	timesheetTo: string
+	/**
+	 * P​r​e​v​i​o​u​s​ ​p​e​r​i​o​d
+	 */
+	timesheetPrevious: string
+	/**
+	 * N​e​x​t​ ​p​e​r​i​o​d
+	 */
+	timesheetNext: string
+	/**
+	 * T​h​i​s​ ​w​e​e​k
+	 */
+	timesheetThisWeek: string
+	/**
+	 * M​e​m​b​e​r
+	 */
+	timesheetMember: string
+	/**
+	 * A​l​l​ ​m​e​m​b​e​r​s
+	 */
+	timesheetAllMembers: string
+	/**
+	 * T​i​c​k​e​t
+	 */
+	timesheetTicket: string
+	/**
+	 * T​o​t​a​l
+	 */
+	timesheetTotal: string
+	/**
+	 * D​a​t​e
+	 */
+	timesheetDate: string
+	/**
+	 * H​o​u​r​s
+	 */
+	timesheetHours: string
+	/**
+	 * N​o​ ​w​o​r​k​ ​w​a​s​ ​l​o​g​g​e​d​ ​i​n​ ​t​h​i​s​ ​p​e​r​i​o​d​.
+	 */
+	timesheetEmpty: string
+	/**
+	 * E​x​p​o​r​t​ ​C​S​V
+	 */
+	timesheetExport: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​t​i​m​e​s​h​e​e​t​.
+	 */
+	timesheetError: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​f​i​r​s​t​ ​d​a​y​ ​t​h​a​t​ ​i​s​ ​n​o​t​ ​a​f​t​e​r​ ​t​h​e​ ​l​a​s​t​,​ ​u​p​ ​t​o​ ​{​m​a​x​}​ ​d​a​y​s​ ​a​p​a​r​t​.
+	 * @param {number} max
+	 */
+	timesheetRangeInvalid: RequiredParams<'max'>
+	/**
+	 * T​i​m​e​ ​l​o​g​g​e​d​ ​b​y​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	timesheetCaption: RequiredParams<'name'>
+	/**
 	 * M​y​ ​w​o​r​k
 	 */
 	myWork: string
@@ -13797,6 +13867,74 @@ export type TranslationFunctions = {
 	 * Failed to load the report.
 	 */
 	reportError: () => LocalizedString
+	/**
+	 * Timesheet
+	 */
+	timesheet: () => LocalizedString
+	/**
+	 * From
+	 */
+	timesheetFrom: () => LocalizedString
+	/**
+	 * To
+	 */
+	timesheetTo: () => LocalizedString
+	/**
+	 * Previous period
+	 */
+	timesheetPrevious: () => LocalizedString
+	/**
+	 * Next period
+	 */
+	timesheetNext: () => LocalizedString
+	/**
+	 * This week
+	 */
+	timesheetThisWeek: () => LocalizedString
+	/**
+	 * Member
+	 */
+	timesheetMember: () => LocalizedString
+	/**
+	 * All members
+	 */
+	timesheetAllMembers: () => LocalizedString
+	/**
+	 * Ticket
+	 */
+	timesheetTicket: () => LocalizedString
+	/**
+	 * Total
+	 */
+	timesheetTotal: () => LocalizedString
+	/**
+	 * Date
+	 */
+	timesheetDate: () => LocalizedString
+	/**
+	 * Hours
+	 */
+	timesheetHours: () => LocalizedString
+	/**
+	 * No work was logged in this period.
+	 */
+	timesheetEmpty: () => LocalizedString
+	/**
+	 * Export CSV
+	 */
+	timesheetExport: () => LocalizedString
+	/**
+	 * Failed to load the timesheet.
+	 */
+	timesheetError: () => LocalizedString
+	/**
+	 * Choose a first day that is not after the last, up to {max} days apart.
+	 */
+	timesheetRangeInvalid: (arg: { max: number }) => LocalizedString
+	/**
+	 * Time logged by {name}
+	 */
+	timesheetCaption: (arg: { name: string }) => LocalizedString
 	/**
 	 * My work
 	 */

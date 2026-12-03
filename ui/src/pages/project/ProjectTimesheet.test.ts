@@ -1,0 +1,222 @@
+import { render } from 'vitest-browser-svelte';
+import { page, userEvent } from 'vitest/browser';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import ProjectTimesheet from './ProjectTimesheet.svelte';
+import { formatDayForInput } from '../../dateUtils';
+import { weekOf } from '../../components/report/timesheet';
+import { user } from '../../stores';
+
+const row = (userId: string, itemKey: string, date: string, minutes: number) => ({
+  userId,
+  itemId: `id-${itemKey}`,
+  itemKey,
+  itemTitle: `Title ${itemKey}`,
+  date,
+  minutes,
+});
+
+const members = [
+  { id: 'sam', name: 'Sam', totalMinutes: 210 },
+  { id: 'alex', name: 'Alex', totalMinutes: 60 },
+];
+
+const week = weekOf(formatDayForInput(new Date()));
+const monday = week.from;
+const tuesday = new Date(Date.parse(`${monday}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+
+const allRows = [
+  row('sam', 'APP-9', monday, 30),
+  row('sam', 'APP-9', tuesday, 120),
+  row('sam', 'APP-10', monday, 60),
+  row('alex', 'APP-3', tuesday, 60),
+];
+
+function setup({ empty = false, failure = false, registered = true } = {}) {
+  const xfetch = vi.fn((url: string) => {
+    if (failure && url.includes('/timesheet')) {
+      return Promise.reject([new Error(), { status: 500 }]);
+    }
+    if (url.includes('/timesheet?')) {
+      const query = new URL(url, 'http://localhost').searchParams;
+      const who = query.get('userId');
+      const rows = empty ? [] : allRows.filter(entry => !who || entry.userId === who);
+
+      return Promise.resolve({
+        json: () =>
+          Promise.resolve({
+            data: { from: query.get('from'), to: query.get('to'), members: empty ? [] : members, rows },
+          }),
+      } as Response);
+    }
+
+    return Promise.resolve({ json: () => Promise.resolve({ data: { name: 'App' }, meta: {} }) } as Response);
+  });
+  const notifications = { success: vi.fn(), danger: vi.fn() } as any;
+  const router = { route: vi.fn() };
+  if (!registered) {
+    user.delete();
+  }
+  render(ProjectTimesheet, { xfetch: xfetch as any, notifications, router, projectId: 'p1' });
+
+  return { xfetch, notifications, router };
+}
+
+const timesheetCalls = (xfetch: ReturnType<typeof vi.fn>) =>
+  xfetch.mock.calls
+    .map(call => new URL(call[0] as string, 'http://localhost'))
+    .filter(url => url.pathname.endsWith('/timesheet'));
+
+describe('ProjectTimesheet', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+  });
+
+  afterEach(() => {
+    user.delete();
+    vi.restoreAllMocks();
+  });
+
+  it('shows this week, in the viewer time zone, by member and ticket', async () => {
+    const { xfetch } = setup();
+
+    await expect.element(page.getByTestId('timesheet-total')).toHaveTextContent('4h 30m');
+    const [call] = timesheetCalls(xfetch);
+    expect(call.searchParams.get('from')).toBe(week.from);
+    expect(call.searchParams.get('to')).toBe(week.to);
+    expect(call.searchParams.get('offset')).toBe(String(-new Date().getTimezoneOffset()));
+    expect(call.searchParams.has('userId')).toBe(false);
+
+    const sections = page.getByTestId('timesheet-member');
+    await expect.element(sections.nth(0).getByTestId('timesheet-member-name')).toHaveTextContent('Sam');
+    await expect.element(sections.nth(0).getByTestId('timesheet-member-total')).toHaveTextContent('3h 30m');
+    await expect.element(sections.nth(1).getByTestId('timesheet-member-name')).toHaveTextContent('Alex');
+
+    // a column for each day of the week, tickets in key order, each linked to its item
+    const tickets = sections.nth(0).getByTestId('timesheet-ticket');
+    await expect.element(tickets.nth(0)).toHaveTextContent('APP-9');
+    await expect.element(tickets.nth(0)).toHaveTextContent('Title APP-9');
+    await expect.element(tickets.nth(1)).toHaveTextContent('APP-10');
+    await expect.element(tickets.nth(0).getByRole('link')).toHaveAttribute('href', '/projects/p1/items/id-APP-9');
+    expect(sections.nth(0).element().querySelectorAll('thead th')).toHaveLength(1 + 7 + 1);
+    await expect.element(tickets.nth(0).getByTestId('timesheet-ticket-total')).toHaveTextContent('2h 30m');
+    expect(tickets.nth(0).element().querySelector(`[data-day="${monday}"]`)?.textContent).toBe('30m');
+    expect(tickets.nth(0).element().querySelector(`[data-day="${tuesday}"]`)?.textContent).toBe('2h');
+    await expect.element(sections.nth(0).getByTestId('timesheet-day-total').nth(0)).toHaveTextContent('1h 30m');
+  });
+
+  it('shows one member alone, asking the server for theirs', async () => {
+    const { xfetch } = setup();
+    await expect.element(page.getByTestId('timesheet-member')).toHaveLength(2);
+
+    await userEvent.selectOptions(page.getByLabelText('Member'), 'alex');
+
+    await vi.waitFor(() => expect(timesheetCalls(xfetch).at(-1)?.searchParams.get('userId')).toBe('alex'));
+    await expect.element(page.getByTestId('timesheet-member')).toHaveLength(1);
+    await expect.element(page.getByTestId('timesheet-member-name')).toHaveTextContent('Alex');
+    await expect.element(page.getByTestId('timesheet-total')).toHaveTextContent('1h');
+    // the others are still there to pick
+    await expect.element(page.getByRole('option', { name: 'Sam' })).toBeInTheDocument();
+
+    await userEvent.selectOptions(page.getByLabelText('Member'), '');
+    await expect.element(page.getByTestId('timesheet-member')).toHaveLength(2);
+  });
+
+  it('moves to the period before and after, by as many days as it covers', async () => {
+    const { xfetch } = setup();
+    await expect.element(page.getByTestId('timesheet-total')).toBeVisible();
+
+    await userEvent.click(page.getByRole('button', { name: 'Previous period' }));
+    await vi.waitFor(() => expect(timesheetCalls(xfetch)).toHaveLength(2));
+    const before = timesheetCalls(xfetch)[1].searchParams;
+    expect(before.get('from')).toBe(
+      new Date(Date.parse(`${week.from}T00:00:00Z`) - 7 * 86400000).toISOString().slice(0, 10),
+    );
+    expect(before.get('to')).toBe(
+      new Date(Date.parse(`${week.to}T00:00:00Z`) - 7 * 86400000).toISOString().slice(0, 10),
+    );
+
+    await userEvent.click(page.getByRole('button', { name: 'Next period' }));
+    await userEvent.click(page.getByRole('button', { name: 'Next period' }));
+    await vi.waitFor(() => expect(timesheetCalls(xfetch)).toHaveLength(4));
+    expect(timesheetCalls(xfetch)[3].searchParams.get('from')).toBe(
+      new Date(Date.parse(`${week.from}T00:00:00Z`) + 7 * 86400000).toISOString().slice(0, 10),
+    );
+
+    await userEvent.click(page.getByTestId('timesheet-this-week'));
+    await vi.waitFor(() => expect(timesheetCalls(xfetch)).toHaveLength(5));
+    expect(timesheetCalls(xfetch)[4].searchParams.get('from')).toBe(week.from);
+  });
+
+  it('asks again for the days chosen, and lays out a column for each', async () => {
+    const { xfetch } = setup();
+    await expect.element(page.getByTestId('timesheet-total')).toBeVisible();
+
+    await userEvent.fill(page.getByLabelText('From'), '2026-12-01');
+    await userEvent.fill(page.getByLabelText('To'), '2026-12-03');
+
+    await vi.waitFor(() => expect(timesheetCalls(xfetch).at(-1)?.searchParams.get('to')).toBe('2026-12-03'));
+    expect(timesheetCalls(xfetch).at(-1)?.searchParams.get('from')).toBe('2026-12-01');
+    await vi.waitFor(() =>
+      expect(page.getByTestId('timesheet-member').first().element().querySelectorAll('thead th')).toHaveLength(
+        1 + 3 + 1,
+      ),
+    );
+  });
+
+  it('does not ask for days that end before they begin, or too many of them', async () => {
+    const { xfetch } = setup();
+    await expect.element(page.getByTestId('timesheet-total')).toBeVisible();
+    const asked = timesheetCalls(xfetch).length;
+
+    await userEvent.fill(page.getByLabelText('From'), '2026-12-10');
+    await userEvent.fill(page.getByLabelText('To'), '2026-12-01');
+    await expect.element(page.getByTestId('timesheet-range-invalid')).toHaveTextContent('up to 62 days');
+
+    await userEvent.fill(page.getByLabelText('To'), '2027-12-01');
+    await expect.element(page.getByTestId('timesheet-range-invalid')).toBeVisible();
+    expect(timesheetCalls(xfetch)).toHaveLength(asked);
+    expect(page.getByTestId('timesheet-member').query()).toBeNull();
+  });
+
+  it('says when no work was logged, with nothing to export', async () => {
+    setup({ empty: true });
+
+    await expect.element(page.getByTestId('timesheet-empty')).toHaveTextContent('No work was logged in this period.');
+    await expect.element(page.getByTestId('timesheet-export')).toBeDisabled();
+  });
+
+  it('exports what is shown as a CSV file', async () => {
+    setup();
+    await expect.element(page.getByTestId('timesheet-total')).toBeVisible();
+    let blob: Blob | undefined;
+    vi.spyOn(URL, 'createObjectURL').mockImplementation(value => {
+      blob = value as Blob;
+      return 'blob:timesheet';
+    });
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const clicked = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    await userEvent.click(page.getByTestId('timesheet-export'));
+
+    expect(clicked).toHaveBeenCalled();
+    const text = await blob!.text();
+    const lines = text.trimEnd().split('\r\n');
+    expect(lines[0]).toBe('Member,Ticket,Title,Date,Hours');
+    expect(lines).toContain(`Sam,APP-9,Title APP-9,${monday},0.50`);
+    expect(lines).toContain(`Alex,APP-3,Title APP-3,${tuesday},1.00`);
+    expect(lines).toHaveLength(1 + 4);
+  });
+
+  it('says when the timesheet could not be read', async () => {
+    const { notifications } = setup({ failure: true });
+
+    await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith('Failed to load the timesheet.'));
+  });
+
+  it('sends those who are not registered to sign in', async () => {
+    const { router, xfetch } = setup({ registered: false });
+
+    await vi.waitFor(() => expect(router.route).toHaveBeenCalled());
+    expect(xfetch).not.toHaveBeenCalled();
+  });
+});

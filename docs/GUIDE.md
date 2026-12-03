@@ -58,6 +58,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Attachments](#attachments)
   - [Web links](#web-links)
   - [Time tracking](#time-tracking)
+    - [Timesheet](#timesheet)
   - [Board](#board)
   - [Item Types, Statuses and Priorities](#item-types-statuses-and-priorities)
   - [Workflow Rules](#workflow-rules)
@@ -1041,6 +1042,23 @@ its work was on. Removing that entry brings back the estimate before it.
   **Log work** there.
 - The work log is also available through the API: `GET`, `POST`, `PUT` and `DELETE` on
   `/api/projects/{projectId}/items/{itemId}/worklog`.
+
+#### Timesheet
+
+The project's **Timesheet** page, in the project's menu, adds up the work logged in a period as a timesheet.
+
+- It shows this week, Monday to Sunday, to begin with. Choose other **From** and **To** days, up to 62 days apart, or
+  go to the **Previous period** and **Next period**, which move by as many days as the period has, and **This week**
+  comes back.
+- Each member who logged work has a table of the tickets they worked on, with a column for each day, a total for each
+  ticket and day, and their total. Work counts on the day it started, in your own time zone.
+- Choose a **Member** to see only their time. The list has everyone who logged work in the period.
+- Everyone who can open the project can read its timesheet, including the time of the other members.
+- **Export CSV** saves what is shown, a line for each member, ticket and day with the time in hours, for spreadsheets
+  and payroll.
+- Through the API, `GET /api/projects/{projectId}/timesheet` takes `from` and `to` days (`YYYY-MM-DD`, up to 366 days
+  apart), the viewer's `offset` from UTC in minutes and a `userId` to limit it to one member. Time logged on archived
+  items still counts, and moving an item to another project takes its time along.
 
 ### Board
 

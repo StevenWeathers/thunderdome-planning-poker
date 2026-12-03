@@ -133,3 +133,54 @@ func (s *Service) handleGetProjectCycleTime() http.HandlerFunc {
 		s.Success(w, r, http.StatusOK, items, nil)
 	}
 }
+
+// handleGetProjectTimesheet gets the work logged in a project over a period
+//
+//	@Summary		Get Project Timesheet
+//	@Description	get the time logged on work items in a period of up to 366 days, by member, work item and day, with
+//	@Description	everyone who logged any. Work counts on the day it started. The rows can be limited to one member.
+//	@Tags			report
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			from		query		string	true	"the first day, YYYY-MM-DD"
+//	@Param			to			query		string	true	"the last day, YYYY-MM-DD"
+//	@Param			offset		query		int		false	"minutes the viewer's days are ahead of UTC"
+//	@Param			userId		query		string	false	"only the work of this member"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.Timesheet}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/timesheet [get]
+func (s *Service) handleGetProjectTimesheet() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+		query := r.URL.Query()
+		from, to, err := thunderdome.NewTimesheetRange(query.Get("from"), query.Get("to"))
+		if err != nil {
+			s.workItemFailure(w, r, "get timesheet", err)
+			return
+		}
+		offset, ok := s.queryNumber(w, r, "offset", 0, func(value int) bool {
+			return value >= -thunderdome.ReportMaxOffsetMinutes && value <= thunderdome.ReportMaxOffsetMinutes
+		})
+		if !ok {
+			return
+		}
+		userID := query.Get("userId")
+		if err := validate.Var(userID, "omitempty,uuid"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
+		timesheet, err := s.WorkItemDataSvc.ListTimesheet(r.Context(), ids[0], from, to, offset, userID)
+		if err != nil {
+			s.workItemFailure(w, r, "get timesheet", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, timesheet, nil)
+	}
+}
