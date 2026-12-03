@@ -11,114 +11,64 @@ const flag = {
   flaggedByName: 'Sam',
 };
 
-function setup({ flagged = true, readOnly = false, failure = '' } = {}) {
-  const xfetch = vi.fn((_: string, _config?: any) => {
-    if (failure) {
-      return Promise.reject([new Error(), { status: 400, json: () => Promise.resolve({ error: failure }) }]);
-    }
-    return Promise.resolve({ json: () => Promise.resolve({ data: flag }) } as Response);
-  });
-  const notifications = { success: vi.fn(), danger: vi.fn() } as any;
-  const onChange = vi.fn();
-  render(ItemFlag, {
-    xfetch,
-    notifications,
-    projectPrefix: '/api/projects/p1',
-    itemId: 'i1',
-    flag: flagged ? flag : null,
-    readOnly,
-    onChange,
-  });
+function setup({ flagged = true, readOnly = false, reason = flag.reason } = {}) {
+  const onOpen = vi.fn();
+  render(ItemFlag, { flag: flagged ? { ...flag, reason } : null, readOnly, onOpen });
 
-  return { xfetch, notifications, onChange };
+  return { onOpen };
 }
 
-const url = '/api/projects/p1/items/i1/flag';
-
 describe('ItemFlag', () => {
-  it('shows the reason and who flagged the item', async () => {
+  it('is a small flag icon that names the reason, not a banner', async () => {
     setup();
 
-    await expect.element(page.getByTestId('item-flag-reason')).toHaveTextContent('Waiting on legal');
-    await expect.element(page.getByTestId('item-flag')).toHaveTextContent('Flagged by Sam');
+    const icon = page.getByTestId('item-flag');
+    await expect.element(icon).toHaveAttribute('aria-label', 'Flagged: Waiting on legal');
+    await expect.element(icon).toHaveAttribute('title', 'Flagged: Waiting on legal');
+    expect(icon.element().textContent?.trim()).toBe('');
+    expect(icon.element().querySelector('svg')).not.toBeNull();
+    expect(page.getByText('Waiting on legal').query()).toBeNull();
   });
 
-  it('flags an item with a reason', async () => {
-    const { xfetch, notifications, onChange } = setup({ flagged: false });
+  it('only says flagged when there is no reason', async () => {
+    setup({ reason: '' });
 
-    await userEvent.click(page.getByTestId('item-flag-add'));
-    await expect.element(page.getByTestId('item-flag-save')).toBeDisabled();
-    await userEvent.fill(page.getByLabelText('Why does this item need attention?'), '  Needs a decision ');
-    await userEvent.click(page.getByTestId('item-flag-save'));
-
-    await vi.waitFor(() =>
-      expect(xfetch).toHaveBeenCalledWith(url, { method: 'PUT', body: { reason: 'Needs a decision' } }),
-    );
-    await vi.waitFor(() => expect(onChange).toHaveBeenCalled());
-    expect(notifications.success).toHaveBeenCalledWith('Item flagged.');
+    await expect.element(page.getByTestId('item-flag')).toHaveAttribute('aria-label', 'Flagged');
   });
 
-  it('changes the reason, starting from the one it has', async () => {
-    const { xfetch } = setup();
+  it('opens the dialog to clear the flag', async () => {
+    const { onOpen } = setup();
 
-    await userEvent.click(page.getByTestId('item-flag-edit'));
-    const field = page.getByLabelText('Why does this item need attention?');
-    await expect.element(field).toHaveValue('Waiting on legal');
-    await userEvent.fill(field, 'Legal said no');
-    await userEvent.click(page.getByTestId('item-flag-save'));
+    await userEvent.click(page.getByRole('button', { name: 'Flagged: Waiting on legal' }));
 
-    await vi.waitFor(() =>
-      expect(xfetch).toHaveBeenCalledWith(url, { method: 'PUT', body: { reason: 'Legal said no' } }),
-    );
+    expect(onOpen).toHaveBeenCalled();
   });
 
-  it('leaves the flag as it is when editing is cancelled', async () => {
-    const { xfetch } = setup();
+  it('shows nothing for an item that is not flagged', async () => {
+    setup({ flagged: false });
 
-    await userEvent.click(page.getByTestId('item-flag-edit'));
-    await userEvent.click(page.getByTestId('item-flag-cancel'));
-
-    expect(xfetch).not.toHaveBeenCalled();
-    await expect.element(page.getByTestId('item-flag-reason')).toBeVisible();
-  });
-
-  it('clears the flag', async () => {
-    const { xfetch, notifications, onChange } = setup();
-
-    await userEvent.click(page.getByTestId('item-flag-clear'));
-
-    expect(xfetch).toHaveBeenCalledWith(url, { method: 'DELETE' });
-    await vi.waitFor(() => expect(onChange).toHaveBeenCalled());
-    expect(notifications.success).toHaveBeenCalledWith('Flag cleared.');
-  });
-
-  it('says when the reason was refused', async () => {
-    const { notifications } = setup({ flagged: false, failure: 'ITEM_FLAG_INVALID' });
-
-    await userEvent.click(page.getByTestId('item-flag-add'));
-    await userEvent.fill(page.getByLabelText('Why does this item need attention?'), 'x');
-    await userEvent.click(page.getByTestId('item-flag-save'));
-
-    await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith('Give a reason of up to 500 characters.'));
-  });
-
-  it('offers nothing to change on an archived item, but still shows its flag', async () => {
-    setup({ readOnly: true });
-
-    await expect.element(page.getByTestId('item-flag-reason')).toBeVisible();
-    expect(page.getByTestId('item-flag-edit').query()).toBeNull();
-    expect(page.getByTestId('item-flag-clear').query()).toBeNull();
-  });
-
-  it('offers nothing to an archived item that has no flag', async () => {
-    setup({ flagged: false, readOnly: true });
-
-    expect(page.getByTestId('item-flag-add').query()).toBeNull();
     expect(page.getByTestId('item-flag').query()).toBeNull();
+  });
+
+  it('only tells of the flag on an archived item, or to a viewer, with nothing to press', async () => {
+    const { onOpen } = setup({ readOnly: true });
+
+    await expect.element(page.getByTestId('item-flag')).toHaveAttribute('aria-label', 'Flagged: Waiting on legal');
+    expect(page.getByRole('button', { name: /Flagged/ }).query()).toBeNull();
+    expect(onOpen).not.toHaveBeenCalled();
   });
 });
 
 describe('ItemFlagBadge', () => {
+  it('says only that the item is flagged when there is no reason', async () => {
+    render(ItemFlagBadge, { reason: '' });
+
+    const badge = page.getByTestId('item-flagged');
+    await expect.element(badge).toHaveTextContent('Flagged');
+    expect(badge.element().hasAttribute('title')).toBe(false);
+    expect(badge.element().textContent).not.toContain(':');
+  });
+
   it('names the reason for those who hover over it or use a screen reader', async () => {
     render(ItemFlagBadge, { reason: 'Waiting on legal' });
 

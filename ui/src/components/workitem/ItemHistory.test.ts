@@ -121,4 +121,34 @@ describe('ItemHistory', () => {
     await expect.element(changes().nth(0)).toHaveTextContent(/Removed link:\s*Blocked by\s*CORE-7/);
     await expect.element(changes().nth(1)).toHaveTextContent(/Linked:\s*Blocks\s*APP-3/);
   });
+
+  it('shows a flag with its reason, and one without a reason without a dangling colon', async () => {
+    setup([
+      entry(3, 'flag', [{ name: 'Waiting' }], [], user('u1', 'Sam'), '11'),
+      entry(2, 'flag', [], [{ name: '' }], user('u1', 'Sam'), '10'),
+      entry(1, 'flag', [], [{ name: 'Waiting' }], user('u1', 'Sam'), '09'),
+    ]);
+
+    await expect.element(changes().nth(0)).toHaveTextContent(/Cleared flag:\s*Waiting/);
+    await expect.element(changes().nth(2)).toHaveTextContent(/Flagged:\s*Waiting/);
+    const bare = changes().nth(1).element().textContent ?? '';
+    expect(bare).toContain('Flagged');
+    expect(bare).not.toContain('Flagged:');
+  });
+
+  it('says why a flag was cleared, when it was said, and not when it was not', async () => {
+    setup([
+      entry(4, 'flagCleared', [{ name: 'Waiting' }], [], user('u1', 'Sam'), '12'),
+      entry(3, 'flagCleared', [{ name: 'Waiting' }], [{ name: 'Legal agreed' }], user('u1', 'Sam'), '11'),
+      entry(2, 'flag', [{ name: 'Waiting' }], [], user('u1', 'Sam'), '10'),
+      entry(1, 'flag', [], [{ name: 'Waiting' }], user('u1', 'Sam'), '09'),
+    ]);
+
+    await expect.element(changes().nth(1)).toHaveTextContent(/Cleared flag:\s*Legal agreed/);
+    const bare = changes().nth(0).element().textContent ?? '';
+    expect(bare).toContain('Cleared flag');
+    expect(bare).not.toContain('Cleared flag:');
+    // flags cleared before reasons were asked for keep reading as they did
+    await expect.element(changes().nth(2)).toHaveTextContent(/Cleared flag:\s*Waiting/);
+  });
 });

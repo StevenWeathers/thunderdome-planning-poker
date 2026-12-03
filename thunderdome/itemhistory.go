@@ -33,6 +33,10 @@ const (
 	ItemHistoryWebLinks = "webLinks"
 	// ItemHistoryFlag records a flag set, changed or cleared, with its reason
 	ItemHistoryFlag = "flag"
+	// ItemHistoryFlagCleared records a flag cleared, with the reason it had as what it was and the reason it was
+	// cleared for, if one was given, as what it became. Flags cleared before reasons were asked for are in ItemHistoryFlag
+	// with nothing to become.
+	ItemHistoryFlagCleared = "flagCleared"
 )
 
 // ItemHistoryValue is one value a field had. Text fields and labels only have a name. Types, statuses, priorities and

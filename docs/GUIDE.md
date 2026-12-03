@@ -57,6 +57,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Comments](#comments)
   - [Attachments](#attachments)
   - [Web links](#web-links)
+  - [Time tracking](#time-tracking)
   - [Board](#board)
   - [Item Types, Statuses and Priorities](#item-types-statuses-and-priorities)
   - [Workflow Rules](#workflow-rules)
@@ -650,7 +651,8 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   not copied. An archived item can be cloned, and its copy is active.
 - **Move to project** (project admins) moves an item and its sub-items to another project you work in. They get the next
   keys of that project, and their old keys and links still lead to them (a link to the old project redirects, and
-  searching an old key finds the item). Comments, links, attachments, web links, history, images and watchers go along.
+  searching an old key finds the item). Comments, links, attachments, web links, logged work, history, images and
+  watchers go along.
   The item's own parent stays behind, sprint and release are cleared, and people who can't open the new project are no
   longer assigned or watching. Types, statuses and priorities the new project lacks under the same key are matched
   by you in the dialog, or copied into the project's owner if you manage it. When subscriptions are enabled the source
@@ -670,10 +672,12 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   below the child items. Progress counts the children with a **Done** status.
 - Labels are typed on the item, up to 10. Labels already used in the project are suggested, and capitals don't make a
   different label. Filter the list or board by one.
-- **Flag item** marks an item that needs attention, with a reason of up to 500 characters that shows on the item.
-  Flagged items carry a **Flagged** badge on the list and the board, and **Flagged only** in the filters lists just
-  them. Anyone who can edit the item can change the reason or **Clear flag**. Flagging, changing and clearing show in
-  the item's history, and an archived item keeps its flag as it is.
+- **Flag item**, in the item's **Actions** menu, marks an item that needs attention. It asks in a dialog for a reason,
+  which is optional and up to 500 characters. A flagged item shows a small flag icon by its title, with the reason when
+  you point at it, and a **Flagged** badge on the list and the board. **Flagged only** in the filters lists just them.
+  Anyone who can edit the item can change the reason from the **Actions** menu, or select the flag icon to see who
+  flagged it and why and **Clear flag**, giving a reason for clearing it if they like. Flagging, changing and clearing,
+  with the reasons given, show in the item's history, and an archived item keeps its flag as it is.
 - The reporter is whoever creates the item unless changed. Members of the project's organization, or of its team when
   it has none, can search everyone there, including people who can't open the project. Others can only pick from those
   with access to it.
@@ -1011,6 +1015,32 @@ Choose **Add web link**, enter the address and, if you like, a title. Without a 
 - A link opens in a new tab. An item has up to 50 web links, and never the same address twice.
 - Everyone who can edit the item can add and remove web links. Adding and removing show in the item's history.
 - An archived item's web links can be followed, not changed.
+
+### Time tracking
+
+A work item records the work people did on it in a **Time tracking** dialog. Open it with **Log work** in the item's
+**Actions** menu, or press `Q` while nothing is being typed. It shows the time logged and remaining, the entries, and a
+form with:
+
+- **Time spent**, in hours and minutes such as `1h 30m`, `45m`, `1.5h` or `1:30`. A number without a unit is not accepted.
+- **Time remaining** (optional), your estimate of what is left on the item after this work. Leave it empty to give no
+  estimate.
+- **Date and time started**, now unless you change it. Times are shown in your own time zone.
+- A **work description** (optional), written in the same editor as item descriptions, with formatting, lists, tables
+  and links but without images or mentions. It is sanitized by the server, and one left empty is kept as none.
+
+The section adds up the time logged and shows the time remaining from the most recently logged estimate, whichever day
+its work was on. Removing that entry brings back the estimate before it.
+
+- Everyone who can edit the item can log work. Only the person who logged it can edit an entry; they and project admins
+  can remove it.
+- An item has up to 1000 entries, each up to 1000 hours. Entries go along when an item is moved to another project.
+- An archived item's work log can be read, not changed.
+- Under the item's **Activity** heading, next to **Comments** and **History**, the **Work log** tab lists the work logged,
+  latest first, with the totals. Everyone who can open the item can read it, and those who can edit it can choose
+  **Log work** there.
+- The work log is also available through the API: `GET`, `POST`, `PUT` and `DELETE` on
+  `/api/projects/{projectId}/items/{itemId}/worklog`.
 
 ### Board
 

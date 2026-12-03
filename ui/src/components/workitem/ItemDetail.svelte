@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { Archive, ArchiveRestore, ArrowRightLeft, Copy, Maximize2, Printer, Trash2 } from '@lucide/svelte';
+  import { Archive, ArchiveRestore, ArrowRightLeft, Clock, Copy, Flag, Maximize2, Printer, Trash2 } from '@lucide/svelte';
   import ActionsMenu from '../global/ActionsMenu.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import HollowButton from '../global/HollowButton.svelte';
@@ -11,7 +11,12 @@
   import ItemForm from './ItemForm.svelte';
   import ItemAttachments from './ItemAttachments.svelte';
   import ItemFlag from './ItemFlag.svelte';
+  import ItemFlagClear from './ItemFlagClear.svelte';
+  import ItemFlagForm from './ItemFlagForm.svelte';
   import ItemWebLinks from './ItemWebLinks.svelte';
+  import ItemWorklog from './ItemWorklog.svelte';
+  import ItemWorklogActivity from './ItemWorklogActivity.svelte';
+  import Modal from '../global/Modal.svelte';
   import ItemHistory from './ItemHistory.svelte';
   import ItemLinks from './ItemLinks.svelte';
   import ItemMove from './ItemMove.svelte';
@@ -89,13 +94,62 @@
   const offer = $derived(offers[0]);
   // commenting can start the viewer watching
   let commented = $state(0);
-  let activity = $state<'comments' | 'history'>('comments');
+  let activity = $state<'comments' | 'history' | 'worklog'>('comments');
 
   let printer = $state<ItemPrint>();
+  let showWorklog = $state(false);
+  let showFlag = $state(false);
+  let showFlagClear = $state(false);
+
+  // Q logs work, unless something is being typed or a dialog is open
+  function handleShortcut(event: KeyboardEvent) {
+    if (
+      event.defaultPrevented ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      event.key.toLowerCase() !== 'q' ||
+      locked ||
+      item === null ||
+      showWorklog ||
+      showFlag ||
+      showFlagClear ||
+      showDelete ||
+      showAddChild ||
+      showArchive ||
+      showMove ||
+      offers.length
+    ) {
+      return;
+    }
+    const target = event.target as HTMLElement | null;
+    if (target?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName ?? '')) {
+      return;
+    }
+
+    event.preventDefault();
+    showWorklog = true;
+  }
 
   // what can be done to the item, by what the person may do
   const menuActions = $derived.by(() => {
     const actions = [];
+    // those who can't change the item can still read the work logged
+    actions.push({
+      label: locked ? $LL.workItemWorklog() : $LL.workItemWorklogLog(),
+      icon: Clock,
+      onclick: () => (showWorklog = true),
+      testId: 'item-log-work-action',
+      shortcut: locked ? undefined : 'Q',
+    });
+    if (!locked) {
+      actions.push({
+        label: item?.flag ? $LL.workItemFlagEdit() : $LL.workItemFlagAdd(),
+        icon: Flag,
+        onclick: () => (showFlag = true),
+        testId: 'item-flag-action',
+      });
+    }
     if (!viewOnly) {
       actions.push({ label: $LL.workItemClone(), icon: Copy, onclick: cloneItem, testId: 'item-clone', disabled: cloning });
     }
@@ -412,6 +466,8 @@
     }`;
 </script>
 
+<svelte:window onkeydown={handleShortcut} />
+
 {#if failed}
   <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$LL.workItemError()}</p>
 {:else if item && context}
@@ -470,23 +526,18 @@
     <!-- in the modal each column scrolls on its own, so the fields stay in reach of long text -->
     <div class="grid min-h-0 flex-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div class="min-w-0 space-y-6 {inModal ? 'lg:overflow-y-auto lg:pe-2' : ''}" data-testid="item-main">
-        <ItemTitle
-          itemKey={item.itemKey}
-          title={item.title}
-          readOnly={locked}
-          onSave={title => save({ title })}
-          onDirty={value => setDirty('title', value)}
-        />
-
-        <ItemFlag
-          {xfetch}
-          {notifications}
-          {projectPrefix}
-          itemId={item.id}
-          flag={item.flag ?? null}
-          readOnly={locked}
-          onChange={changed}
-        />
+        <div class="flex items-start gap-2">
+          <div class="min-w-0 flex-1">
+            <ItemTitle
+              itemKey={item.itemKey}
+              title={item.title}
+              readOnly={locked}
+              onSave={title => save({ title })}
+              onDirty={value => setDirty('title', value)}
+            />
+          </div>
+          <ItemFlag flag={item.flag ?? null} readOnly={locked} onOpen={() => (showFlagClear = true)} />
+        </div>
 
         <ItemDescription
           html={item.description}
@@ -545,7 +596,14 @@
         />
 
         <div>
-          <div class="flex gap-1 border-b border-gray-200 dark:border-gray-700" role="tablist">
+          <h2 id="item-activity" class="mb-2 text-2xl font-semibold font-rajdhani uppercase dark:text-white">
+            {$LL.workItemActivity()}
+          </h2>
+          <div
+            class="flex gap-1 border-b border-gray-200 dark:border-gray-700"
+            role="tablist"
+            aria-labelledby="item-activity"
+          >
             <button
               type="button"
               role="tab"
@@ -565,6 +623,16 @@
             >
               {$LL.workItemHistory()}
             </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activity === 'worklog'}
+              class={tabClass(activity === 'worklog')}
+              data-testid="item-worklog-toggle"
+              onclick={() => (activity = 'worklog')}
+            >
+              {$LL.workItemWorklogTab()}
+            </button>
           </div>
           <!-- comments stay in place while history is shown, so that nothing half typed is lost -->
           <div class:hidden={activity !== 'comments'}>
@@ -583,6 +651,16 @@
           </div>
           {#if activity === 'history'}
             <ItemHistory {xfetch} {notifications} {projectPrefix} itemId={item.id} version={item.updatedAt} />
+          {/if}
+          {#if activity === 'worklog'}
+            <ItemWorklogActivity
+              {xfetch}
+              {notifications}
+              {projectPrefix}
+              itemId={item.id}
+              version={item.updatedAt}
+              onLog={locked ? undefined : () => (showWorklog = true)}
+            />
           {/if}
         </div>
       </div>
@@ -646,6 +724,50 @@
       ariaLabel={$LL.workItemArchive()}
       permanent={false}
     />
+  {/if}
+
+  {#if showFlagClear && item.flag}
+    <ItemFlagClear
+      {xfetch}
+      {notifications}
+      {projectPrefix}
+      itemId={item.id}
+      flag={item.flag}
+      onClose={() => (showFlagClear = false)}
+      onChange={changed}
+    />
+  {/if}
+
+  {#if showFlag}
+    <ItemFlagForm
+      {xfetch}
+      {notifications}
+      {projectPrefix}
+      itemId={item.id}
+      flag={item.flag ?? null}
+      onClose={() => (showFlag = false)}
+      onChange={changed}
+    />
+  {/if}
+
+  {#if showWorklog}
+    <Modal
+      closeModal={() => (showWorklog = false)}
+      widthClasses="md:w-2/3 lg:w-1/2"
+      ariaLabelledby="item-worklog"
+    >
+      <ItemWorklog
+        {xfetch}
+        {notifications}
+        {projectPrefix}
+        itemId={item.id}
+        version={item.updatedAt}
+        {isAdmin}
+        readOnly={locked}
+        onChange={changed}
+        startLogging
+      />
+    </Modal>
   {/if}
 
   {#if showMove}

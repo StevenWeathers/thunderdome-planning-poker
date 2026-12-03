@@ -945,6 +945,10 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/web-links", projectUser(a.handleGetItemWebLinks()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/items/{itemId}/web-links", projectUser(a.handleItemWebLinkCreate()))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}/web-links/{webLinkId}", projectUser(a.handleItemWebLinkDelete()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/worklog", projectUser(a.handleGetItemWorklog()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/items/{itemId}/worklog", projectUser(a.handleItemWorklogCreate()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/worklog/{worklogId}", projectUser(a.handleItemWorklogUpdate()))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}/worklog/{worklogId}", projectUser(a.handleItemWorklogDelete()))
 		// stories made from work items show these to whoever joins the game, those without access are told so
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/images/{imageId}",
 			a.userOnly(withImageNotice(a.projectUserOnly(a.handleGetProjectImage()))))

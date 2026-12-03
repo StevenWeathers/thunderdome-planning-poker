@@ -82,6 +82,7 @@
     attachments: '',
     webLinks: '',
     flag: '',
+    flagCleared: '',
     archived: '',
     restored: '',
     project: $LL.project(),
@@ -198,12 +199,17 @@
                   {entry.to.length ? $LL.workItemHistoryWebLinkAdded() : $LL.workItemHistoryWebLinkRemoved()}:
                   <bdi dir="auto">{(entry.to[0] ?? entry.from[0])?.name ?? ''}</bdi>
                 {:else if entry.field === 'flag'}
+                  {@const reason = (entry.to[0] ?? entry.from[0])?.name ?? ''}
                   {entry.to.length
                     ? entry.from.length
                       ? $LL.workItemHistoryFlagChanged()
                       : $LL.workItemHistoryFlagged()
-                    : $LL.workItemHistoryFlagCleared()}:
-                  <bdi dir="auto">{(entry.to[0] ?? entry.from[0])?.name ?? ''}</bdi>
+                    : $LL.workItemHistoryFlagCleared()}{reason ? ':' : ''}
+                  {#if reason}<bdi dir="auto">{reason}</bdi>{/if}
+                {:else if entry.field === 'flagCleared'}
+                  {@const why = entry.to[0]?.name ?? ''}
+                  {$LL.workItemHistoryFlagCleared()}{why ? ':' : ''}
+                  {#if why}<bdi dir="auto">{why}</bdi>{/if}
                 {:else if entry.field === 'description'}
                   {$LL.workItemHistoryDescription()}
                 {:else}

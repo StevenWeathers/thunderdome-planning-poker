@@ -20,6 +20,8 @@ type flagStub struct {
 	err     error
 	reason  string
 	cleared bool
+	// clearedFor is the reason the flag was cleared for
+	clearedFor string
 }
 
 func (s *flagStub) SetItemFlag(_ context.Context, _ string, _ string, _ string, reason string,
@@ -28,8 +30,9 @@ func (s *flagStub) SetItemFlag(_ context.Context, _ string, _ string, _ string, 
 	return &thunderdome.ItemFlag{Reason: reason}, s.err
 }
 
-func (s *flagStub) ClearItemFlag(context.Context, string, string, string) error {
+func (s *flagStub) ClearItemFlag(_ context.Context, _ string, _ string, _ string, reason string) error {
 	s.cleared = true
+	s.clearedFor = reason
 	return s.err
 }
 
@@ -62,7 +65,8 @@ func TestItemFlag(t *testing.T) {
 	}{
 		{"a member flags", http.MethodPut, `{"reason":"Waiting on legal"}`, true, nil, http.StatusOK, "Waiting on legal", false},
 		{"an outsider can't flag", http.MethodPut, `{"reason":"x"}`, false, nil, http.StatusForbidden, "", false},
-		{"no reason", http.MethodPut, `{"reason":" "}`, true, thunderdome.ErrItemFlagInvalid, http.StatusBadRequest, " ", false},
+		{"a member flags without a reason", http.MethodPut, `{"reason":""}`, true, nil, http.StatusOK, "", false},
+		{"a reason that is refused", http.MethodPut, `{"reason":" "}`, true, thunderdome.ErrItemFlagInvalid, http.StatusBadRequest, " ", false},
 		{"not json", http.MethodPut, `reason`, true, nil, http.StatusBadRequest, "", false},
 		{"item archived", http.MethodPut, `{"reason":"x"}`, true, thunderdome.ErrItemArchived, http.StatusConflict, "x", false},
 		{"item not found", http.MethodPut, `{"reason":"x"}`, true, thunderdome.ErrItemNotFound, http.StatusNotFound, "x", false},
@@ -83,6 +87,40 @@ func TestItemFlag(t *testing.T) {
 			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
 			assert.Equal(t, tt.reason, stub.reason)
 			assert.Equal(t, tt.clear, stub.cleared)
+		})
+	}
+}
+
+func TestItemFlagClearReason(t *testing.T) {
+	path := "/api/projects/" + scopeProjectID + "/items/" + scopeItemID + "/flag"
+	tests := []struct {
+		name       string
+		body       string
+		err        error
+		status     int
+		clearedFor string
+		cleared    bool
+	}{
+		{"cleared without a body, as before reasons were asked for", "", nil, http.StatusOK, "", true},
+		{"cleared with only space as a body", "  \n", nil, http.StatusOK, "", true},
+		{"cleared with a reason", `{"reason":"Legal agreed"}`, nil, http.StatusOK, "Legal agreed", true},
+		{"cleared with an empty reason", `{"reason":""}`, nil, http.StatusOK, "", true},
+		{"a body that isn't json", `reason`, nil, http.StatusBadRequest, "", false},
+		{"a reason that is refused", `{"reason":"too long"}`, thunderdome.ErrItemFlagInvalid, http.StatusBadRequest, "too long", true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &flagStub{err: tt.err}
+			req := httptest.NewRequest(http.MethodDelete, path, strings.NewReader(tt.body))
+			req.Header.Set("Content-Type", "application/json")
+			rec := httptest.NewRecorder()
+
+			flagHandler(true, stub).ServeHTTP(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			assert.Equal(t, tt.cleared, stub.cleared)
+			assert.Equal(t, tt.clearedFor, stub.clearedFor)
 		})
 	}
 }

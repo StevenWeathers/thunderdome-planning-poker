@@ -17,8 +17,8 @@ func TestNormalizeItemFlagReason(t *testing.T) {
 	}{
 		{"a reason", "Waiting on legal", "Waiting on legal", false},
 		{"space around it is trimmed", "  Waiting\non legal \n", "Waiting\non legal", false},
-		{"a reason is needed", "", "", true},
-		{"only space is not one", " \n\t ", "", true},
+		{"a reason is optional", "", "", false},
+		{"only space is no reason", " \n\t ", "", false},
 		{"at the limit", strings.Repeat("é", ItemFlagReasonMaxLength), strings.Repeat("é", ItemFlagReasonMaxLength), false},
 		{"over the limit", strings.Repeat("é", ItemFlagReasonMaxLength+1), "", true},
 		{"bytes that aren't text are dropped", "ab\xffc", "abc", false},

@@ -5205,6 +5205,18 @@ type RootTranslation = {
 	 */
 	workItemHistory: string
 	/**
+	 * A​c​t​i​v​i​t​y
+	 */
+	workItemActivity: string
+	/**
+	 * W​o​r​k​ ​l​o​g
+	 */
+	workItemWorklogTab: string
+	/**
+	 * N​o​ ​w​o​r​k​ ​h​a​s​ ​b​e​e​n​ ​l​o​g​g​e​d​ ​y​e​t​.
+	 */
+	workItemWorklogEmpty: string
+	/**
 	 * C​r​e​a​t​e​d​ ​t​h​e​ ​i​t​e​m
 	 */
 	workItemHistoryCreated: string
@@ -7413,6 +7425,110 @@ type RootTranslation = {
 	 */
 	workItemHistoryWebLinkRemoved: string
 	/**
+	 * T​i​m​e​ ​t​r​a​c​k​i​n​g
+	 */
+	workItemWorklog: string
+	/**
+	 * L​o​g​ ​w​o​r​k
+	 */
+	workItemWorklogLog: string
+	/**
+	 * L​o​g​g​e​d
+	 */
+	workItemWorklogLogged: string
+	/**
+	 * R​e​m​a​i​n​i​n​g
+	 */
+	workItemWorklogRemaining: string
+	/**
+	 * N​o​t​ ​e​s​t​i​m​a​t​e​d
+	 */
+	workItemWorklogNotEstimated: string
+	/**
+	 * {​t​i​m​e​}​ ​r​e​m​a​i​n​i​n​g
+	 * @param {string} time
+	 */
+	workItemWorklogRemainingAfter: RequiredParams<'time'>
+	/**
+	 * T​i​m​e​ ​s​p​e​n​t
+	 */
+	workItemWorklogTimeSpent: string
+	/**
+	 * T​i​m​e​ ​r​e​m​a​i​n​i​n​g​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	workItemWorklogTimeRemaining: string
+	/**
+	 * 1​h​ ​3​0​m
+	 */
+	workItemWorklogTimePlaceholder: string
+	/**
+	 * U​s​e​ ​h​o​u​r​s​ ​(​h​)​ ​a​n​d​ ​m​i​n​u​t​e​s​ ​(​m​)​,​ ​s​u​c​h​ ​a​s​ ​1​h​ ​3​0​m​,​ ​4​5​m​ ​o​r​ ​1​.​5​h​.
+	 */
+	workItemWorklogTimeHint: string
+	/**
+	 * D​a​t​e​ ​a​n​d​ ​t​i​m​e​ ​s​t​a​r​t​e​d
+	 */
+	workItemWorklogStartedOn: string
+	/**
+	 * W​o​r​k​ ​d​e​s​c​r​i​p​t​i​o​n​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	workItemWorklogDescription: string
+	/**
+	 * E​d​i​t​ ​{​t​i​m​e​}​ ​o​f​ ​w​o​r​k
+	 * @param {string} time
+	 */
+	workItemWorklogEdit: RequiredParams<'time'>
+	/**
+	 * R​e​m​o​v​e​ ​{​t​i​m​e​}​ ​o​f​ ​w​o​r​k
+	 * @param {string} time
+	 */
+	workItemWorklogRemove: RequiredParams<'time'>
+	/**
+	 * W​o​r​k​ ​l​o​g​g​e​d​.
+	 */
+	workItemWorklogAdded: string
+	/**
+	 * W​o​r​k​ ​l​o​g​ ​e​n​t​r​y​ ​u​p​d​a​t​e​d​.
+	 */
+	workItemWorklogUpdated: string
+	/**
+	 * W​o​r​k​ ​l​o​g​ ​e​n​t​r​y​ ​r​e​m​o​v​e​d​.
+	 */
+	workItemWorklogRemoved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​w​o​r​k​ ​l​o​g​.
+	 */
+	workItemWorklogLoadError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​g​ ​t​h​e​ ​w​o​r​k​.
+	 */
+	workItemWorklogAddError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​u​p​d​a​t​e​ ​t​h​e​ ​w​o​r​k​ ​l​o​g​ ​e​n​t​r​y​.
+	 */
+	workItemWorklogUpdateError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​r​e​m​o​v​e​ ​t​h​e​ ​w​o​r​k​ ​l​o​g​ ​e​n​t​r​y​.
+	 */
+	workItemWorklogRemoveError: string
+	/**
+	 * E​n​t​e​r​ ​t​h​e​ ​t​i​m​e​ ​s​p​e​n​t​,​ ​s​u​c​h​ ​a​s​ ​1​h​ ​3​0​m​.
+	 */
+	workItemWorklogInvalid: string
+	/**
+	 * A​n​ ​i​t​e​m​ ​c​a​n​ ​h​a​v​e​ ​u​p​ ​t​o​ ​{​m​a​x​}​ ​w​o​r​k​ ​l​o​g​ ​e​n​t​r​i​e​s​.
+	 * @param {number} max
+	 */
+	workItemWorklogLimit: RequiredParams<'max'>
+	/**
+	 * O​n​l​y​ ​t​h​e​ ​p​e​r​s​o​n​ ​w​h​o​ ​l​o​g​g​e​d​ ​t​h​e​ ​w​o​r​k​ ​c​a​n​ ​c​h​a​n​g​e​ ​i​t​.
+	 */
+	workItemWorklogForbidden: string
+	/**
+	 * T​h​a​t​ ​w​o​r​k​ ​l​o​g​ ​e​n​t​r​y​ ​n​o​ ​l​o​n​g​e​r​ ​e​x​i​s​t​s​.
+	 */
+	workItemWorklogGone: string
+	/**
 	 * F​l​a​g​g​e​d
 	 */
 	workItemFlagged: string
@@ -7421,7 +7537,7 @@ type RootTranslation = {
 	 */
 	workItemFlagAdd: string
 	/**
-	 * W​h​y​ ​d​o​e​s​ ​t​h​i​s​ ​i​t​e​m​ ​n​e​e​d​ ​a​t​t​e​n​t​i​o​n​?
+	 * W​h​y​ ​d​o​e​s​ ​t​h​i​s​ ​i​t​e​m​ ​n​e​e​d​ ​a​t​t​e​n​t​i​o​n​?​ ​(​o​p​t​i​o​n​a​l​)
 	 */
 	workItemFlagReason: string
 	/**
@@ -7436,6 +7552,10 @@ type RootTranslation = {
 	 * C​l​e​a​r​ ​f​l​a​g
 	 */
 	workItemFlagClear: string
+	/**
+	 * W​h​y​ ​i​s​ ​t​h​e​ ​f​l​a​g​ ​b​e​i​n​g​ ​c​l​e​a​r​e​d​?​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	workItemFlagClearReason: string
 	/**
 	 * F​l​a​g​g​e​d​ ​b​y​ ​{​n​a​m​e​}
 	 * @param {string} name
@@ -12826,6 +12946,18 @@ export type TranslationFunctions = {
 	 */
 	workItemHistory: () => LocalizedString
 	/**
+	 * Activity
+	 */
+	workItemActivity: () => LocalizedString
+	/**
+	 * Work log
+	 */
+	workItemWorklogTab: () => LocalizedString
+	/**
+	 * No work has been logged yet.
+	 */
+	workItemWorklogEmpty: () => LocalizedString
+	/**
 	 * Created the item
 	 */
 	workItemHistoryCreated: () => LocalizedString
@@ -14910,6 +15042,106 @@ export type TranslationFunctions = {
 	 */
 	workItemHistoryWebLinkRemoved: () => LocalizedString
 	/**
+	 * Time tracking
+	 */
+	workItemWorklog: () => LocalizedString
+	/**
+	 * Log work
+	 */
+	workItemWorklogLog: () => LocalizedString
+	/**
+	 * Logged
+	 */
+	workItemWorklogLogged: () => LocalizedString
+	/**
+	 * Remaining
+	 */
+	workItemWorklogRemaining: () => LocalizedString
+	/**
+	 * Not estimated
+	 */
+	workItemWorklogNotEstimated: () => LocalizedString
+	/**
+	 * {time} remaining
+	 */
+	workItemWorklogRemainingAfter: (arg: { time: string }) => LocalizedString
+	/**
+	 * Time spent
+	 */
+	workItemWorklogTimeSpent: () => LocalizedString
+	/**
+	 * Time remaining (optional)
+	 */
+	workItemWorklogTimeRemaining: () => LocalizedString
+	/**
+	 * 1h 30m
+	 */
+	workItemWorklogTimePlaceholder: () => LocalizedString
+	/**
+	 * Use hours (h) and minutes (m), such as 1h 30m, 45m or 1.5h.
+	 */
+	workItemWorklogTimeHint: () => LocalizedString
+	/**
+	 * Date and time started
+	 */
+	workItemWorklogStartedOn: () => LocalizedString
+	/**
+	 * Work description (optional)
+	 */
+	workItemWorklogDescription: () => LocalizedString
+	/**
+	 * Edit {time} of work
+	 */
+	workItemWorklogEdit: (arg: { time: string }) => LocalizedString
+	/**
+	 * Remove {time} of work
+	 */
+	workItemWorklogRemove: (arg: { time: string }) => LocalizedString
+	/**
+	 * Work logged.
+	 */
+	workItemWorklogAdded: () => LocalizedString
+	/**
+	 * Work log entry updated.
+	 */
+	workItemWorklogUpdated: () => LocalizedString
+	/**
+	 * Work log entry removed.
+	 */
+	workItemWorklogRemoved: () => LocalizedString
+	/**
+	 * Failed to load the work log.
+	 */
+	workItemWorklogLoadError: () => LocalizedString
+	/**
+	 * Couldn't log the work.
+	 */
+	workItemWorklogAddError: () => LocalizedString
+	/**
+	 * Couldn't update the work log entry.
+	 */
+	workItemWorklogUpdateError: () => LocalizedString
+	/**
+	 * Couldn't remove the work log entry.
+	 */
+	workItemWorklogRemoveError: () => LocalizedString
+	/**
+	 * Enter the time spent, such as 1h 30m.
+	 */
+	workItemWorklogInvalid: () => LocalizedString
+	/**
+	 * An item can have up to {max} work log entries.
+	 */
+	workItemWorklogLimit: (arg: { max: number }) => LocalizedString
+	/**
+	 * Only the person who logged the work can change it.
+	 */
+	workItemWorklogForbidden: () => LocalizedString
+	/**
+	 * That work log entry no longer exists.
+	 */
+	workItemWorklogGone: () => LocalizedString
+	/**
 	 * Flagged
 	 */
 	workItemFlagged: () => LocalizedString
@@ -14918,7 +15150,7 @@ export type TranslationFunctions = {
 	 */
 	workItemFlagAdd: () => LocalizedString
 	/**
-	 * Why does this item need attention?
+	 * Why does this item need attention? (optional)
 	 */
 	workItemFlagReason: () => LocalizedString
 	/**
@@ -14933,6 +15165,10 @@ export type TranslationFunctions = {
 	 * Clear flag
 	 */
 	workItemFlagClear: () => LocalizedString
+	/**
+	 * Why is the flag being cleared? (optional)
+	 */
+	workItemFlagClearReason: () => LocalizedString
 	/**
 	 * Flagged by {name}
 	 */

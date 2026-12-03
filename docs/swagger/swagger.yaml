@@ -867,6 +867,22 @@ definitions:
           $ref: '#/definitions/thunderdome.ItemWorkflowTransition'
         type: array
     type: object
+  http.itemWorklogRequestBody:
+    properties:
+      description:
+        description: Description says what was done, HTML that is sanitized
+        type: string
+      remainingMinutes:
+        description: RemainingMinutes is what is left on the item after the work,
+          left out when not estimated
+        type: integer
+      startedAt:
+        description: StartedAt is when the work began, RFC 3339, now when left out
+        type: string
+      timeSpentMinutes:
+        description: TimeSpentMinutes is the time worked, from 1 minute
+        type: integer
+    type: object
   http.jiraInstanceRequestBody:
     properties:
       access_token:
@@ -2847,6 +2863,13 @@ definitions:
       flaggedByName:
         type: string
       reason:
+        description: Reason is empty when none was given
+        type: string
+    type: object
+  thunderdome.ItemFlagClearInput:
+    properties:
+      reason:
+        description: Reason says why the flag is cleared, and may be left out
         type: string
     type: object
   thunderdome.ItemFlagInput:
@@ -3173,6 +3196,46 @@ definitions:
         type: string
       toStatusId:
         type: string
+    type: object
+  thunderdome.ItemWorklog:
+    properties:
+      entries:
+        items:
+          $ref: '#/definitions/thunderdome.ItemWorklogEntry'
+        type: array
+      remainingMinutes:
+        description: RemainingMinutes is the latest estimate of what is left, nil
+          when none was ever given
+        type: integer
+      totalMinutes:
+        description: TotalMinutes is all the time logged
+        type: integer
+    type: object
+  thunderdome.ItemWorklogEntry:
+    properties:
+      author:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ItemAssignee'
+        description: Author is nil when their account is gone
+      createdAt:
+        type: string
+      description:
+        description: Description is sanitized HTML saying what was done, empty when
+          it says nothing
+        type: string
+      id:
+        type: string
+      itemId:
+        type: string
+      remainingMinutes:
+        description: RemainingMinutes is what the author estimated was left on the
+          item after this work, nil when they gave none
+        type: integer
+      startedAt:
+        description: StartedAt is when the work began
+        type: string
+      timeSpentMinutes:
+        type: integer
     type: object
   thunderdome.JiraInstance:
     properties:
@@ -15465,8 +15528,11 @@ paths:
       - workItem
   /projects/{projectId}/items/{itemId}/flag:
     delete:
-      description: takes the flag off a work item. An item that isn't flagged is left
-        as it is.
+      consumes:
+      - application/json
+      description: |-
+        takes the flag off a work item. The body may give the reason for clearing it, up to 500 characters,
+        which is written to the item's history. An item that isn't flagged is left as it is.
       parameters:
       - description: the project ID
         in: path
@@ -15478,11 +15544,20 @@ paths:
         name: itemId
         required: true
         type: string
+      - description: the reason
+        in: body
+        name: flag
+        schema:
+          $ref: '#/definitions/thunderdome.ItemFlagClearInput'
       produces:
       - application/json
       responses:
         "200":
           description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "404":
@@ -15506,8 +15581,8 @@ paths:
       consumes:
       - application/json
       description: |-
-        flags a work item as needing attention, with the reason, which is up to 500 characters. Flagging an
-        item that is flagged changes the reason. An archived item can't be flagged.
+        flags a work item as needing attention, with a reason of up to 500 characters, which may be left
+        empty. Flagging an item that is flagged changes the reason. An archived item can't be flagged.
       parameters:
       - description: the project ID
         in: path
@@ -16285,6 +16360,213 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Delete Item Web Link
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/worklog:
+    get:
+      description: |-
+        get the work logged on a work item, the latest work first, with the time it adds up to and the latest
+        estimate of the time remaining
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemWorklog'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Item Worklog
+      tags:
+      - workItem
+    post:
+      consumes:
+      - application/json
+      description: |-
+        logs time spent working on a work item, with when the work began, a description of
+        the work, and optionally what is left on the item afterwards. An item has at most 1000 entries.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the work
+        in: body
+        name: worklog
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemWorklogRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemWorklogEntry'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Item Worklog Entry
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/worklog/{worklogId}:
+    delete:
+      description: removes logged work, only for its author and project admins
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the worklog entry ID
+        in: path
+        name: worklogId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Item Worklog Entry
+      tags:
+      - workItem
+    put:
+      consumes:
+      - application/json
+      description: changes logged work, only its author may
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the worklog entry ID
+        in: path
+        name: worklogId
+        required: true
+        type: string
+      - description: the work
+        in: body
+        name: worklog
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemWorklogRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemWorklogEntry'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Item Worklog Entry
       tags:
       - workItem
   /projects/{projectId}/linkable-poker:
