@@ -1533,6 +1533,8 @@ const it: Translation = {
   roadmapUpdateNote: 'Cosa è cambiato? (facoltativo)',
   roadmapUpdatePosted: 'Aggiornamento pubblicato.',
   roadmapUpdateError: 'Impossibile pubblicare l’aggiornamento.',
+  roadmapUpdatesShowAll: 'Mostra tutti gli aggiornamenti ({count})',
+  roadmapUpdatesShowLess: 'Mostra solo l’ultimo',
   roadmapDatesError: 'Impossibile modificare le date. Potresti non avere il permesso, o sono in ordine errato.',
   backlog: 'Backlog',
   workItemSprint: 'Sprint',

@@ -1522,6 +1522,8 @@ const en: BaseTranslation = {
   roadmapUpdateNote: 'What changed? (optional)',
   roadmapUpdatePosted: 'Update posted.',
   roadmapUpdateError: "Couldn't post the update.",
+  roadmapUpdatesShowAll: 'Show all updates ({count})',
+  roadmapUpdatesShowLess: 'Show only the latest',
   roadmapDatesError: "Couldn't change the dates. You may not be allowed to, or they are out of order.",
   backlog: 'Backlog',
   workItemSprint: 'Sprint',

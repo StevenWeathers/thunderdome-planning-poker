@@ -1533,6 +1533,8 @@ const pt: Translation = {
   roadmapUpdateNote: 'O que mudou? (opcional)',
   roadmapUpdatePosted: 'Atualização publicada.',
   roadmapUpdateError: 'Não foi possível publicar a atualização.',
+  roadmapUpdatesShowAll: 'Mostrar todas as atualizações ({count})',
+  roadmapUpdatesShowLess: 'Mostrar só a mais recente',
   roadmapDatesError: 'Não foi possível alterar as datas. Você pode não ter permissão, ou elas estão fora de ordem.',
   backlog: 'Backlog',
   workItemSprint: 'Sprint',

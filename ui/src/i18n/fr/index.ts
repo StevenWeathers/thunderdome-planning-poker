@@ -1540,6 +1540,8 @@ const fr: Translation = {
   roadmapUpdateNote: 'Qu’est-ce qui a changé ? (facultatif)',
   roadmapUpdatePosted: 'Mise à jour publiée.',
   roadmapUpdateError: 'Impossible de publier la mise à jour.',
+  roadmapUpdatesShowAll: 'Afficher toutes les mises à jour ({count})',
+  roadmapUpdatesShowLess: 'Afficher seulement la dernière',
   roadmapDatesError:
     'Impossible de modifier les dates. Vous n’y êtes peut-être pas autorisé, ou elles sont dans le mauvais ordre.',
   backlog: 'Backlog',

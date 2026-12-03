@@ -1527,6 +1527,8 @@ const ru: Translation = {
   roadmapUpdateNote: 'Что изменилось? (необязательно)',
   roadmapUpdatePosted: 'Обновление опубликовано.',
   roadmapUpdateError: 'Не удалось опубликовать обновление.',
+  roadmapUpdatesShowAll: 'Показать все обновления ({count})',
+  roadmapUpdatesShowLess: 'Показать только последнее',
   roadmapDatesError: 'Не удалось изменить даты. Возможно, у вас нет прав, или они в неверном порядке.',
   backlog: 'Бэклог',
   workItemSprint: 'Спринт',

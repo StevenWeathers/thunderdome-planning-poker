@@ -1537,6 +1537,8 @@ const de: Translation = {
   roadmapUpdateNote: 'Was hat sich geändert? (optional)',
   roadmapUpdatePosted: 'Update veröffentlicht.',
   roadmapUpdateError: 'Das Update konnte nicht veröffentlicht werden.',
+  roadmapUpdatesShowAll: 'Alle Updates anzeigen ({count})',
+  roadmapUpdatesShowLess: 'Nur das neueste anzeigen',
   roadmapDatesError:
     'Die Daten konnten nicht geändert werden. Möglicherweise fehlt die Berechtigung, oder sie sind in falscher Reihenfolge.',
   backlog: 'Backlog',

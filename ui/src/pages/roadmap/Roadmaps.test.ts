@@ -416,6 +416,7 @@ describe('Roadmap planning', () => {
     await expect.element(page.getByTestId('roadmap-update')).toHaveTextContent('Behind on the backend');
     await expect.element(page.getByTestId('roadmap-health').first()).toHaveTextContent('At risk');
 
+    await userEvent.click(page.getByTestId('roadmap-update-open'));
     await userEvent.fill(page.getByTestId('roadmap-update-note'), 'Back on track');
     await userEvent.click(page.getByTestId('roadmap-update-post'));
 
@@ -425,10 +426,49 @@ describe('Roadmap planning', () => {
     });
   });
 
+  it('shows the latest update, and all of them on request', async () => {
+    setup(
+      'MEMBER',
+      { roadmapId: 'r1' },
+      {
+        ...planned,
+        '/api/teams/t1/roadmaps/r1/updates': {
+          data: [
+            { id: 'u2', health: 'on_track', body: 'Recovered', authorName: 'Sam', createdAt: '2027-01-12T10:00:00Z' },
+            { id: 'u1', health: 'at_risk', body: 'Behind', authorName: 'Sam', createdAt: '2027-01-05T10:00:00Z' },
+          ],
+        },
+      },
+    );
+
+    await expect.element(page.getByTestId('roadmap-update')).toHaveLength(1);
+    await expect.element(page.getByTestId('roadmap-update')).toHaveTextContent('Recovered');
+    await userEvent.click(page.getByTestId('roadmap-updates-toggle'));
+    await expect.element(page.getByTestId('roadmap-update')).toHaveLength(2);
+    await userEvent.click(page.getByTestId('roadmap-updates-toggle'));
+    await expect.element(page.getByTestId('roadmap-update')).toHaveLength(1);
+  });
+
+  it('has nothing to expand with one update', async () => {
+    setup(
+      'MEMBER',
+      { roadmapId: 'r1' },
+      {
+        ...planned,
+        '/api/teams/t1/roadmaps/r1/updates': {
+          data: [{ id: 'u1', health: 'at_risk', body: 'Behind', authorName: 'Sam', createdAt: '2027-01-05T10:00:00Z' }],
+        },
+      },
+    );
+
+    await expect.element(page.getByTestId('roadmap-update')).toHaveLength(1);
+    expect(page.getByTestId('roadmap-updates-toggle').query()).toBeNull();
+  });
+
   it('leaves posting updates to admins', async () => {
     setup('MEMBER', { roadmapId: 'r1' }, planned);
 
     await expect.element(page.getByTestId('roadmap-updates')).toBeVisible();
-    expect(page.getByTestId('roadmap-update-post').query()).toBeNull();
+    expect(page.getByTestId('roadmap-update-open').query()).toBeNull();
   });
 });

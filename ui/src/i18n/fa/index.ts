@@ -1518,6 +1518,8 @@ const fa: Translation = {
   roadmapUpdateNote: 'چه چیزی تغییر کرد؟ (اختیاری)',
   roadmapUpdatePosted: 'به‌روزرسانی ارسال شد.',
   roadmapUpdateError: 'ارسال به‌روزرسانی ناموفق بود.',
+  roadmapUpdatesShowAll: 'نمایش همه به‌روزرسانی‌ها ({count})',
+  roadmapUpdatesShowLess: 'نمایش فقط آخرین مورد',
   roadmapDatesError: 'تغییر تاریخ‌ها ناموفق بود. ممکن است اجازه نداشته باشید، یا ترتیب آن‌ها نادرست باشد.',
   backlog: 'بک‌لاگ',
   workItemSprint: 'اسپرینت',

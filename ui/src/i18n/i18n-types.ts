@@ -6132,6 +6132,15 @@ type RootTranslation = {
 	 */
 	roadmapUpdateError: string
 	/**
+	 * S​h​o​w​ ​a​l​l​ ​u​p​d​a​t​e​s​ ​(​{​c​o​u​n​t​}​)
+	 * @param {unknown} count
+	 */
+	roadmapUpdatesShowAll: RequiredParams<'count'>
+	/**
+	 * S​h​o​w​ ​o​n​l​y​ ​t​h​e​ ​l​a​t​e​s​t
+	 */
+	roadmapUpdatesShowLess: string
+	/**
 	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​d​a​t​e​s​.​ ​Y​o​u​ ​m​a​y​ ​n​o​t​ ​b​e​ ​a​l​l​o​w​e​d​ ​t​o​,​ ​o​r​ ​t​h​e​y​ ​a​r​e​ ​o​u​t​ ​o​f​ ​o​r​d​e​r​.
 	 */
 	roadmapDatesError: string
@@ -14589,6 +14598,14 @@ export type TranslationFunctions = {
 	 * Couldn't post the update.
 	 */
 	roadmapUpdateError: () => LocalizedString
+	/**
+	 * Show all updates ({count})
+	 */
+	roadmapUpdatesShowAll: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Show only the latest
+	 */
+	roadmapUpdatesShowLess: () => LocalizedString
 	/**
 	 * Couldn't change the dates. You may not be allowed to, or they are out of order.
 	 */

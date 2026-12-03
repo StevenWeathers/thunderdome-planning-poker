@@ -265,6 +265,7 @@ test.describe("Project roadmaps", { tag: ["@project"] }, () => {
 
     const address = `/team/${team.id}/roadmaps/${roadmap.rows[0].id}`;
     await page.goto(address);
+    await page.getByTestId("roadmap-update-open").click();
     await page.getByRole("combobox", { name: "Health" }).selectOption("at_risk");
     await page.getByTestId("roadmap-update-note").fill("Waiting on the vendor");
     await page.getByTestId("roadmap-update-post").click();
@@ -284,6 +285,6 @@ test.describe("Project roadmaps", { tag: ["@project"] }, () => {
     await expect(memberPage.locator("h1")).toContainText("Welcome back");
     await memberPage.goto(address);
     await expect(memberPage.getByTestId("roadmap-update")).toContainText("Waiting on the vendor");
-    await expect(memberPage.getByTestId("roadmap-update-post")).toHaveCount(0);
+    await expect(memberPage.getByTestId("roadmap-update-open")).toHaveCount(0);
   });
 });

@@ -1052,8 +1052,8 @@ department or organization brings together work from several projects. Roadmaps 
   the start of the blocked item. It is red, with a warning in the list, when the blocker is not done and ends after the
   other starts. Only links between work you can open are drawn. Links themselves are added on the work item.
 - **Health.** An admin can post a status update on a roadmap: **On track**, **At risk** or **Off track**, with a note.
-  The latest update is the roadmap's health, shown on the roadmap and in the list of roadmaps. The last five updates
-  are shown, newest first.
+  The latest update is the roadmap's health, shown on the roadmap and in the list of roadmaps. The roadmap shows the
+  latest update, and **Show all updates** lists the earlier ones, newest first.
 
 ### Watching and Notifications
 
