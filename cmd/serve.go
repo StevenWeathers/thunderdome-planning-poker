@@ -153,8 +153,11 @@ func serve(embedUseOS bool) {
 		logger.Fatal("invalid storage", zap.Error(blobErr))
 	}
 	logger.Info("storing files", zap.String("backend", blobs.Active()))
-	// files can only be attached where they are kept outside the database
-	attachmentsEnabled := blobs.ActiveBackend() != nil
+	// files can only be attached when turned on, and where they are kept outside the database
+	attachmentsEnabled := c.Feature.ProjectAttachments && blobs.ActiveBackend() != nil
+	if c.Feature.ProjectAttachments && !attachmentsEnabled {
+		logger.Warn("feature.project_attachments needs storage.backend to be filesystem or s3, attachments are off")
+	}
 	attachmentMaxBytes, projectAttachmentsMaxBytes := c.AttachmentLimits()
 
 	d := db.New(c.Admin.Email, &db.Config{

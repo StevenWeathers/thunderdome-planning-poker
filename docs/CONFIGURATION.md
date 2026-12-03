@@ -397,8 +397,8 @@ thunderdome migrate-images --limit 1000                   # a thousand at a time
 
 ### Attachments
 
-Files can be attached to work items, such as screenshots, documents and logs, **only while `storage.backend` is
-`filesystem` or `s3`**. They are never kept in the database, so with the default `database` the option isn't shown and
+Files can be attached to work items, such as screenshots, documents and logs, **only while `feature.project_attachments`
+is `true` (it is `false` by default) and `storage.backend` is `filesystem` or `s3`**. They are never kept in the database, so with the default `database` the option isn't shown and
 the upload route isn't there. Turn on a directory or a bucket first, as described above.
 
 | Option                              | Environment Variable              | Description                                                                        | Default |
@@ -458,6 +458,7 @@ needs.
 | `feature.project`                       | FEATURE_PROJECT                       | Enable or Disable the Projects feature (work in progress)                                                                                | false                                                     |
 | `feature.health_check`                  | FEATURE_HEALTH_CHECK                  | Enable or Disable Team Health Checks feature                                                                                             | true                                                      |
 | `feature.story_image_import`            | FEATURE_STORY_IMAGE_IMPORT            | Allow the images of Jira descriptions to be copied into Poker Planning stories when imported, when the person importing chooses to. They are kept where [file storage](#file-storage) says, up to 50 MB for each game, and shown to everyone who can open the game | false |
+| `feature.project_attachments`           | FEATURE_PROJECT_ATTACHMENTS           | Allow files to be attached to work items. Needs `feature.project` and a `filesystem` or `s3` [file storage](#file-storage), see [Attachments](#attachments) | false |
 | `feature.project_image_uploads`         | FEATURE_PROJECT_IMAGE_UPLOADS         | Allow images to be uploaded into work item descriptions. They are kept where [file storage](#file-storage) says. Needs `feature.project`                        | false                                                      |
 | `feature.user_avatar_uploads`           | FEATURE_USER_AVATAR_UPLOADS           | Allow people to upload a picture to be their avatar, in place of Gravatar or the generated avatars. See [Uploaded avatars](#uploaded-avatars)                  | false                                                       |
 
