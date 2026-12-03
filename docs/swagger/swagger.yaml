@@ -1397,6 +1397,24 @@ definitions:
     - format
     - name
     type: object
+  http.roadmapItemRequestBody:
+    properties:
+      itemId:
+        description: ItemID is the work item to put on the roadmap, or ReleaseID the
+          release, one of them
+        type: string
+      releaseId:
+        type: string
+    type: object
+  http.roadmapRequestBody:
+    properties:
+      description:
+        type: string
+      name:
+        type: string
+    required:
+    - name
+    type: object
   http.scopedProjectRequestBody:
     properties:
       description:
@@ -4061,6 +4079,76 @@ definitions:
         type: string
       userId:
         type: string
+    type: object
+  thunderdome.Roadmap:
+    properties:
+      createdAt:
+        type: string
+      departmentId:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      itemCount:
+        type: integer
+      name:
+        type: string
+      organizationId:
+        type: string
+      projectId:
+        description: the owner, only the one it has is set
+        type: string
+      teamId:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  thunderdome.RoadmapItem:
+    properties:
+      archived:
+        type: boolean
+      endDate:
+        type: string
+      id:
+        description: ID identifies the place on the roadmap, to take it off again
+        type: string
+      itemId:
+        description: ItemID or ReleaseID, by kind, and the project, are left out when
+          restricted
+        type: string
+      itemKey:
+        description: ItemKey is empty for a release
+        type: string
+      kind:
+        type: string
+      position:
+        type: integer
+      projectId:
+        type: string
+      projectName:
+        type: string
+      releaseId:
+        type: string
+      releasedAt:
+        description: ReleasedAt is set once a release is released
+        type: string
+      restricted:
+        type: boolean
+      startDate:
+        description: StartDate and EndDate are YYYY-MM-DD, empty when not set. A release
+          ends on its target date.
+        type: string
+      status:
+        $ref: '#/definitions/thunderdome.LookupSummary'
+      statusCategory:
+        description: StatusCategory is todo, in_progress or done, empty for a release
+        type: string
+      title:
+        description: Title is the work item's title or the release's name
+        type: string
+      type:
+        $ref: '#/definitions/thunderdome.LookupSummary'
     type: object
   thunderdome.SessionWorkItem:
     properties:
@@ -9629,6 +9717,332 @@ paths:
       summary: Update Department Retro Settings
       tags:
       - retro-settings
+  /organizations/{orgId}/departments/{departmentId}/roadmaps:
+    get:
+      description: get the roadmaps of a project, team, department or organization
+        by name
+      parameters:
+      - description: the department ID, for a department's roadmaps
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's roadmaps
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Roadmap'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmaps
+      tags:
+      - roadmap
+    post:
+      description: creates a roadmap for a project, team, department or organization,
+        for its admins
+      parameters:
+      - description: the roadmap
+        in: body
+        name: roadmap
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Roadmap'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Roadmap
+      tags:
+      - roadmap
+  /organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}:
+    delete:
+      description: deletes a roadmap and what is on it, the work items and releases
+        stay. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Roadmap
+      tags:
+      - roadmap
+    get:
+      description: get a roadmap with how many items are on it
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Roadmap'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap
+      tags:
+      - roadmap
+    put:
+      description: replaces a roadmap's name and description, for admins
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the roadmap
+        in: body
+        name: roadmap
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Roadmap'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Roadmap
+      tags:
+      - roadmap
+  /organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/items:
+    get:
+      description: get the work items and releases on a roadmap in order. Those of
+        a project the viewer can't open are given as key, title, dates and status
+        category only, with restricted set.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RoadmapItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Items
+      tags:
+      - roadmap
+    post:
+      description: puts a work item or a release on a roadmap, for admins who can
+        open its project. It must be of a project the roadmap's owner has.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the work item or release
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapItemRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.RoadmapItem'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Roadmap Item
+      tags:
+      - roadmap
+  /organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/items/{roadmapItemId}:
+    delete:
+      description: takes a work item or release off a roadmap, it stays in its project.
+        For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the roadmap item ID, as listed with the roadmap's items
+        in: path
+        name: roadmapItemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Roadmap Item
+      tags:
+      - roadmap
   /organizations/{orgId}/departments/{departmentId}/teams:
     get:
       description: Gets a list of organization department teams, non organization
@@ -10650,6 +11064,336 @@ paths:
       summary: Update Team Retro Tag
       tags:
       - retroTag
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps:
+    get:
+      description: get the roadmaps of a project, team, department or organization
+        by name
+      parameters:
+      - description: the team ID, for a team's roadmaps
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's roadmaps
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's roadmaps
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Roadmap'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmaps
+      tags:
+      - roadmap
+    post:
+      description: creates a roadmap for a project, team, department or organization,
+        for its admins
+      parameters:
+      - description: the roadmap
+        in: body
+        name: roadmap
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Roadmap'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Roadmap
+      tags:
+      - roadmap
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}:
+    delete:
+      description: deletes a roadmap and what is on it, the work items and releases
+        stay. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Roadmap
+      tags:
+      - roadmap
+    get:
+      description: get a roadmap with how many items are on it
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Roadmap'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap
+      tags:
+      - roadmap
+    put:
+      description: replaces a roadmap's name and description, for admins
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the roadmap
+        in: body
+        name: roadmap
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Roadmap'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Roadmap
+      tags:
+      - roadmap
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/items:
+    get:
+      description: get the work items and releases on a roadmap in order. Those of
+        a project the viewer can't open are given as key, title, dates and status
+        category only, with restricted set.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RoadmapItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Items
+      tags:
+      - roadmap
+    post:
+      description: puts a work item or a release on a roadmap, for admins who can
+        open its project. It must be of a project the roadmap's owner has.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the work item or release
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapItemRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.RoadmapItem'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Roadmap Item
+      tags:
+      - roadmap
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/items/{roadmapItemId}:
+    delete:
+      description: takes a work item or release off a roadmap, it stays in its project.
+        For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the roadmap item ID, as listed with the roadmap's items
+        in: path
+        name: roadmapItemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Roadmap Item
+      tags:
+      - roadmap
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/users:
     post:
       description: Add a User to Department Team
@@ -12530,6 +13274,328 @@ paths:
       summary: Delete Organization Retro Template
       tags:
       - retroTemplate
+  /organizations/{orgId}/roadmaps:
+    get:
+      description: get the roadmaps of a project, team, department or organization
+        by name
+      parameters:
+      - description: the organization ID, for an organization's roadmaps
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Roadmap'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmaps
+      tags:
+      - roadmap
+    post:
+      description: creates a roadmap for a project, team, department or organization,
+        for its admins
+      parameters:
+      - description: the roadmap
+        in: body
+        name: roadmap
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Roadmap'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Roadmap
+      tags:
+      - roadmap
+  /organizations/{orgId}/roadmaps/{roadmapId}:
+    delete:
+      description: deletes a roadmap and what is on it, the work items and releases
+        stay. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Roadmap
+      tags:
+      - roadmap
+    get:
+      description: get a roadmap with how many items are on it
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Roadmap'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap
+      tags:
+      - roadmap
+    put:
+      description: replaces a roadmap's name and description, for admins
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the roadmap
+        in: body
+        name: roadmap
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Roadmap'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Roadmap
+      tags:
+      - roadmap
+  /organizations/{orgId}/roadmaps/{roadmapId}/items:
+    get:
+      description: get the work items and releases on a roadmap in order. Those of
+        a project the viewer can't open are given as key, title, dates and status
+        category only, with restricted set.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RoadmapItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Items
+      tags:
+      - roadmap
+    post:
+      description: puts a work item or a release on a roadmap, for admins who can
+        open its project. It must be of a project the roadmap's owner has.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the work item or release
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapItemRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.RoadmapItem'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Roadmap Item
+      tags:
+      - roadmap
+  /organizations/{orgId}/roadmaps/{roadmapId}/items/{roadmapItemId}:
+    delete:
+      description: takes a work item or release off a roadmap, it stays in its project.
+        For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the roadmap item ID, as listed with the roadmap's items
+        in: path
+        name: roadmapItemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Roadmap Item
+      tags:
+      - roadmap
   /organizations/{orgId}/teams:
     get:
       description: Get a list of organization teams, non organization admins only
@@ -13548,6 +14614,332 @@ paths:
       summary: Update Team Retro Tag
       tags:
       - retroTag
+  /organizations/{orgId}/teams/{teamId}/roadmaps:
+    get:
+      description: get the roadmaps of a project, team, department or organization
+        by name
+      parameters:
+      - description: the team ID, for a team's roadmaps
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's roadmaps
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Roadmap'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmaps
+      tags:
+      - roadmap
+    post:
+      description: creates a roadmap for a project, team, department or organization,
+        for its admins
+      parameters:
+      - description: the roadmap
+        in: body
+        name: roadmap
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Roadmap'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Roadmap
+      tags:
+      - roadmap
+  /organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}:
+    delete:
+      description: deletes a roadmap and what is on it, the work items and releases
+        stay. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Roadmap
+      tags:
+      - roadmap
+    get:
+      description: get a roadmap with how many items are on it
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Roadmap'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap
+      tags:
+      - roadmap
+    put:
+      description: replaces a roadmap's name and description, for admins
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the roadmap
+        in: body
+        name: roadmap
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Roadmap'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Roadmap
+      tags:
+      - roadmap
+  /organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/items:
+    get:
+      description: get the work items and releases on a roadmap in order. Those of
+        a project the viewer can't open are given as key, title, dates and status
+        category only, with restricted set.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RoadmapItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Items
+      tags:
+      - roadmap
+    post:
+      description: puts a work item or a release on a roadmap, for admins who can
+        open its project. It must be of a project the roadmap's owner has.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the work item or release
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapItemRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.RoadmapItem'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Roadmap Item
+      tags:
+      - roadmap
+  /organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/items/{roadmapItemId}:
+    delete:
+      description: takes a work item or release off a roadmap, it stays in its project.
+        For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the roadmap item ID, as listed with the roadmap's items
+        in: path
+        name: roadmapItemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Roadmap Item
+      tags:
+      - roadmap
   /organizations/{orgId}/teams/{teamId}/users:
     post:
       description: Add user to organization team as long as they are already in the
@@ -17995,6 +19387,328 @@ paths:
       tags:
       - projects
       - retro
+  /projects/{projectId}/roadmaps:
+    get:
+      description: get the roadmaps of a project, team, department or organization
+        by name
+      parameters:
+      - description: the project ID, for a project's roadmaps
+        in: path
+        name: projectId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Roadmap'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmaps
+      tags:
+      - roadmap
+    post:
+      description: creates a roadmap for a project, team, department or organization,
+        for its admins
+      parameters:
+      - description: the roadmap
+        in: body
+        name: roadmap
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Roadmap'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Roadmap
+      tags:
+      - roadmap
+  /projects/{projectId}/roadmaps/{roadmapId}:
+    delete:
+      description: deletes a roadmap and what is on it, the work items and releases
+        stay. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Roadmap
+      tags:
+      - roadmap
+    get:
+      description: get a roadmap with how many items are on it
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Roadmap'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap
+      tags:
+      - roadmap
+    put:
+      description: replaces a roadmap's name and description, for admins
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the roadmap
+        in: body
+        name: roadmap
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Roadmap'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Roadmap
+      tags:
+      - roadmap
+  /projects/{projectId}/roadmaps/{roadmapId}/items:
+    get:
+      description: get the work items and releases on a roadmap in order. Those of
+        a project the viewer can't open are given as key, title, dates and status
+        category only, with restricted set.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RoadmapItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Items
+      tags:
+      - roadmap
+    post:
+      description: puts a work item or a release on a roadmap, for admins who can
+        open its project. It must be of a project the roadmap's owner has.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the work item or release
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapItemRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.RoadmapItem'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Roadmap Item
+      tags:
+      - roadmap
+  /projects/{projectId}/roadmaps/{roadmapId}/items/{roadmapItemId}:
+    delete:
+      description: takes a work item or release off a roadmap, it stays in its project.
+        For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the roadmap item ID, as listed with the roadmap's items
+        in: path
+        name: roadmapItemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Roadmap Item
+      tags:
+      - roadmap
   /projects/{projectId}/sprints:
     get:
       description: 'get a project''s sprints with their progress: the active one,
@@ -23591,6 +25305,328 @@ paths:
       summary: Remove Team Retro
       tags:
       - team
+  /teams/{teamId}/roadmaps:
+    get:
+      description: get the roadmaps of a project, team, department or organization
+        by name
+      parameters:
+      - description: the team ID, for a team's roadmaps
+        in: path
+        name: teamId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Roadmap'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmaps
+      tags:
+      - roadmap
+    post:
+      description: creates a roadmap for a project, team, department or organization,
+        for its admins
+      parameters:
+      - description: the roadmap
+        in: body
+        name: roadmap
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Roadmap'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Roadmap
+      tags:
+      - roadmap
+  /teams/{teamId}/roadmaps/{roadmapId}:
+    delete:
+      description: deletes a roadmap and what is on it, the work items and releases
+        stay. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Roadmap
+      tags:
+      - roadmap
+    get:
+      description: get a roadmap with how many items are on it
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Roadmap'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap
+      tags:
+      - roadmap
+    put:
+      description: replaces a roadmap's name and description, for admins
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the roadmap
+        in: body
+        name: roadmap
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Roadmap'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Roadmap
+      tags:
+      - roadmap
+  /teams/{teamId}/roadmaps/{roadmapId}/items:
+    get:
+      description: get the work items and releases on a roadmap in order. Those of
+        a project the viewer can't open are given as key, title, dates and status
+        category only, with restricted set.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RoadmapItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Items
+      tags:
+      - roadmap
+    post:
+      description: puts a work item or a release on a roadmap, for admins who can
+        open its project. It must be of a project the roadmap's owner has.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the work item or release
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapItemRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.RoadmapItem'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Roadmap Item
+      tags:
+      - roadmap
+  /teams/{teamId}/roadmaps/{roadmapId}/items/{roadmapItemId}:
+    delete:
+      description: takes a work item or release off a roadmap, it stays in its project.
+        For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the roadmap item ID, as listed with the roadmap's items
+        in: path
+        name: roadmapItemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Roadmap Item
+      tags:
+      - roadmap
   /teams/{teamId}/storyboards:
     get:
       description: Get a list of storyboards associated to the team

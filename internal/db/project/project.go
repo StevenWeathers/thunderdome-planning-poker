@@ -172,12 +172,16 @@ func (s *Service) GetProjectsByDepartment(ctx context.Context, departmentID stri
 
 // GetProjectsByTeam retrieves a paginated list of the projects a team owns or takes part in that the viewer can open
 func (s *Service) GetProjectsByTeam(ctx context.Context, teamID string, viewerID string, limit int, offset int) ([]*thunderdome.Project, int, error) {
-	return s.listProjects(ctx,
-		`WHERE (project.team_id = $1 OR EXISTS (
-			SELECT 1 FROM thunderdome.project_team pt
-			JOIN thunderdome.team t ON t.id = pt.team_id
-			WHERE pt.project_id = project.id AND pt.team_id = $1 AND `+teamEligible("project", "t")+`)) AND `+visibleTo("$2"),
-		limit, offset, teamID, viewerID)
+	return s.listProjects(ctx, `WHERE `+TeamProjects("$1")+` AND `+visibleTo("$2"), limit, offset, teamID, viewerID)
+}
+
+// TeamProjects is the condition over thunderdome.project that the team named by an SQL expression owns the project or
+// takes part in it
+func TeamProjects(team string) string {
+	return `(project.team_id = ` + team + ` OR EXISTS (
+		SELECT 1 FROM thunderdome.project_team pt
+		JOIN thunderdome.team t ON t.id = pt.team_id
+		WHERE pt.project_id = project.id AND pt.team_id = ` + team + ` AND ` + teamEligible("project", "t") + `))`
 }
 
 // GetProjectByID retrieves a project by its ID, returning nil when there is none

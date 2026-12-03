@@ -1,0 +1,126 @@
+package thunderdome
+
+import (
+	"errors"
+	"strings"
+	"time"
+	"unicode/utf8"
+)
+
+const (
+	// RoadmapNameMaxLength is the longest roadmap name
+	RoadmapNameMaxLength = 100
+	// RoadmapDescriptionMaxLength is the longest roadmap description
+	RoadmapDescriptionMaxLength = 2000
+	// RoadmapMaxItems is the most items and releases one roadmap holds
+	RoadmapMaxItems = 500
+)
+
+// What a roadmap item refers to
+const (
+	RoadmapItemKindItem    = "item"
+	RoadmapItemKindRelease = "release"
+)
+
+var (
+	// ErrRoadmapNotFound is returned when the owner has no such roadmap
+	ErrRoadmapNotFound = errors.New("ROADMAP_NOT_FOUND")
+	// ErrRoadmapExists is returned when the owner already has a roadmap of that name
+	ErrRoadmapExists = errors.New("ROADMAP_EXISTS")
+	// ErrRoadmapInvalid is returned when a roadmap field is missing or too long
+	ErrRoadmapInvalid = errors.New("ROADMAP_INVALID")
+	// ErrRoadmapItemNotFound is returned when the roadmap has no such item
+	ErrRoadmapItemNotFound = errors.New("ROADMAP_ITEM_NOT_FOUND")
+	// ErrRoadmapItemExists is returned when the roadmap already has the work item or release
+	ErrRoadmapItemExists = errors.New("ROADMAP_ITEM_EXISTS")
+	// ErrRoadmapItemInvalid is returned when the work item or release is not given, doesn't exist, belongs to a
+	// project outside the roadmap's owner, or is in a project the person can't open
+	ErrRoadmapItemInvalid = errors.New("ROADMAP_ITEM_INVALID")
+	// ErrRoadmapFull is returned when the roadmap holds as many items as it can
+	ErrRoadmapFull = errors.New("ROADMAP_FULL")
+)
+
+// RoadmapScope names what owns a roadmap, one of its IDs is set
+type RoadmapScope struct {
+	ProjectID      string
+	TeamID         string
+	DepartmentID   string
+	OrganizationID string
+}
+
+// Roadmap plans work items and releases over time for a project, team, department or organization
+type Roadmap struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	// the owner, only the one it has is set
+	ProjectID      string    `json:"projectId,omitempty"`
+	TeamID         string    `json:"teamId,omitempty"`
+	DepartmentID   string    `json:"departmentId,omitempty"`
+	OrganizationID string    `json:"organizationId,omitempty"`
+	ItemCount      int       `json:"itemCount"`
+	CreatedAt      time.Time `json:"createdAt"`
+	UpdatedAt      time.Time `json:"updatedAt"`
+}
+
+// RoadmapInput holds the values a roadmap is created or updated with
+type RoadmapInput struct {
+	Name        string
+	Description string
+}
+
+// Normalize tidies and validates the values
+func (r *RoadmapInput) Normalize() error {
+	r.Name = strings.Join(strings.Fields(strings.ToValidUTF8(r.Name, "")), " ")
+	r.Description = strings.TrimSpace(strings.ToValidUTF8(r.Description, ""))
+	if r.Name == "" || utf8.RuneCountInString(r.Name) > RoadmapNameMaxLength ||
+		utf8.RuneCountInString(r.Description) > RoadmapDescriptionMaxLength {
+		return ErrRoadmapInvalid
+	}
+
+	return nil
+}
+
+// RoadmapItemInput is the work item or release to add to a roadmap, exactly one is set
+type RoadmapItemInput struct {
+	ItemID    string
+	ReleaseID string
+}
+
+// Validate checks that exactly one of the work item and the release is given
+func (r RoadmapItemInput) Validate() error {
+	if (r.ItemID == "") == (r.ReleaseID == "") {
+		return ErrRoadmapItemInvalid
+	}
+
+	return nil
+}
+
+// RoadmapItem is a work item or release on a roadmap. When the viewer can't open its project only the key, title,
+// dates and status category are given, and Restricted is set.
+type RoadmapItem struct {
+	// ID identifies the place on the roadmap, to take it off again
+	ID       string `json:"id"`
+	Kind     string `json:"kind"`
+	Position int    `json:"position"`
+	// ItemID or ReleaseID, by kind, and the project, are left out when restricted
+	ItemID      string `json:"itemId,omitempty"`
+	ReleaseID   string `json:"releaseId,omitempty"`
+	ProjectID   string `json:"projectId,omitempty"`
+	ProjectName string `json:"projectName,omitempty"`
+	// ItemKey is empty for a release
+	ItemKey string `json:"itemKey"`
+	// Title is the work item's title or the release's name
+	Title string `json:"title"`
+	// StartDate and EndDate are YYYY-MM-DD, empty when not set. A release ends on its target date.
+	StartDate string         `json:"startDate"`
+	EndDate   string         `json:"endDate"`
+	Type      *LookupSummary `json:"type,omitempty"`
+	Status    *LookupSummary `json:"status,omitempty"`
+	// StatusCategory is todo, in_progress or done, empty for a release
+	StatusCategory string `json:"statusCategory"`
+	Archived       bool   `json:"archived"`
+	// ReleasedAt is set once a release is released
+	ReleasedAt *time.Time `json:"releasedAt,omitempty"`
+	Restricted bool       `json:"restricted"`
+}

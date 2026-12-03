@@ -1,0 +1,203 @@
+package db_test
+
+import (
+	"context"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/roadmap"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+func TestRoadmap(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	roadmaps := &roadmap.Service{DB: d.DB, Logger: d.Logger}
+	insert := func(query string, args ...any) string { return insertID(t, d, query, args...) }
+	f := newProjectFixture(insert)
+	author := insertUser(t, d)
+	teamMember := insertUser(t, d)
+	_, err := d.DB.Exec(`INSERT INTO thunderdome.team_user (team_id, user_id, role) VALUES ($1, $2, 'MEMBER')`,
+		f.team, teamMember)
+	require.NoError(t, err)
+
+	newItem := func(projectID string, title string) string {
+		lookups, err := items.GetProjectItemLookups(ctx, projectID)
+		require.NoError(t, err)
+		item, err := items.CreateItem(ctx, projectID, author,
+			thunderdome.ItemInput{Title: title, TypeID: findLookup(lookups.Types, "task").ID})
+		require.NoError(t, err)
+		return item.ID
+	}
+	teamItem := newItem(f.teamProject, "team work")
+	deptItem := newItem(f.deptProject, "department work")
+	soloItem := newItem(f.soloProject, "solo work")
+	release, err := items.CreateRelease(ctx, f.teamProject, author, thunderdome.ReleaseInput{
+		Name: "v1", StartDate: "2027-01-01", TargetDate: "2027-03-31",
+	})
+	require.NoError(t, err)
+
+	teamScope := thunderdome.RoadmapScope{TeamID: f.team}
+	orgScope := thunderdome.RoadmapScope{OrganizationID: f.org}
+	deptScope := thunderdome.RoadmapScope{DepartmentID: f.dept}
+	projectScope := thunderdome.RoadmapScope{ProjectID: f.teamProject}
+	admin := thunderdome.ItemViewer{UserID: author, IsAdmin: true}
+	member := thunderdome.ItemViewer{UserID: teamMember}
+	stranger := thunderdome.ItemViewer{UserID: insertUser(t, d)}
+	create := func(scope thunderdome.RoadmapScope, name string) *thunderdome.Roadmap {
+		r, err := roadmaps.CreateRoadmap(ctx, scope, author, thunderdome.RoadmapInput{Name: name})
+		require.NoError(t, err)
+		return r
+	}
+
+	t.Run("a roadmap belongs to one owner, with unique names ignoring case", func(t *testing.T) {
+		r := create(teamScope, "Plan")
+		assert.Equal(t, f.team, r.TeamID)
+		assert.Empty(t, r.OrganizationID)
+		assert.Zero(t, r.ItemCount)
+
+		_, err := roadmaps.CreateRoadmap(ctx, teamScope, author, thunderdome.RoadmapInput{Name: "plan"})
+		assert.ErrorIs(t, err, thunderdome.ErrRoadmapExists)
+		// another owner may reuse the name
+		assert.Equal(t, f.org, create(orgScope, "Plan").OrganizationID)
+
+		listed, err := roadmaps.ListRoadmaps(ctx, teamScope)
+		require.NoError(t, err)
+		require.Len(t, listed, 1)
+		assert.Equal(t, r.ID, listed[0].ID)
+	})
+
+	t.Run("a roadmap can't be reached through another owner", func(t *testing.T) {
+		r := create(deptScope, "Department plan")
+		_, err := roadmaps.GetRoadmap(ctx, teamScope, r.ID)
+		assert.ErrorIs(t, err, thunderdome.ErrRoadmapNotFound)
+		_, err = roadmaps.UpdateRoadmap(ctx, teamScope, r.ID, thunderdome.RoadmapInput{Name: "x"})
+		assert.ErrorIs(t, err, thunderdome.ErrRoadmapNotFound)
+		assert.ErrorIs(t, roadmaps.DeleteRoadmap(ctx, teamScope, r.ID), thunderdome.ErrRoadmapNotFound)
+
+		updated, err := roadmaps.UpdateRoadmap(ctx, deptScope, r.ID,
+			thunderdome.RoadmapInput{Name: "Renamed", Description: "why"})
+		require.NoError(t, err)
+		assert.Equal(t, "Renamed", updated.Name)
+		assert.NoError(t, roadmaps.DeleteRoadmap(ctx, deptScope, r.ID))
+	})
+
+	t.Run("work items and releases of the owner's projects go on a roadmap in order", func(t *testing.T) {
+		r := create(orgScope, "Org items")
+		for _, input := range []thunderdome.RoadmapItemInput{{ItemID: teamItem}, {ItemID: deptItem},
+			{ReleaseID: release.ID}} {
+			_, err := roadmaps.AddRoadmapItem(ctx, orgScope, r.ID, author, admin, input)
+			require.NoError(t, err)
+		}
+
+		listed, err := roadmaps.ListRoadmapItems(ctx, orgScope, r.ID, admin)
+		require.NoError(t, err)
+		require.Len(t, listed, 3)
+		assert.Equal(t, []string{"team work", "department work", "v1"},
+			[]string{listed[0].Title, listed[1].Title, listed[2].Title})
+		assert.Equal(t, thunderdome.RoadmapItemKindItem, listed[0].Kind)
+		assert.Equal(t, "TEAM-1", listed[0].ItemKey)
+		assert.Equal(t, f.teamProject, listed[0].ProjectID)
+		require.NotNil(t, listed[0].Status)
+		assert.Equal(t, "todo", listed[0].StatusCategory)
+		assert.Equal(t, thunderdome.RoadmapItemKindRelease, listed[2].Kind)
+		assert.Equal(t, "2027-01-01", listed[2].StartDate)
+		assert.Equal(t, "2027-03-31", listed[2].EndDate)
+		assert.False(t, listed[0].Restricted)
+
+		got, err := roadmaps.GetRoadmap(ctx, orgScope, r.ID)
+		require.NoError(t, err)
+		assert.Equal(t, 3, got.ItemCount)
+	})
+
+	t.Run("a viewer who can't open a project sees only the key, title, dates and status", func(t *testing.T) {
+		r := create(orgScope, "Restricted")
+		_, err := roadmaps.AddRoadmapItem(ctx, orgScope, r.ID, author, admin, thunderdome.RoadmapItemInput{ItemID: deptItem})
+		require.NoError(t, err)
+		_, err = roadmaps.AddRoadmapItem(ctx, orgScope, r.ID, author, admin, thunderdome.RoadmapItemInput{ItemID: teamItem})
+		require.NoError(t, err)
+
+		listed, err := roadmaps.ListRoadmapItems(ctx, orgScope, r.ID, member)
+		require.NoError(t, err)
+		require.Len(t, listed, 2)
+		hidden, open := listed[0], listed[1]
+		assert.True(t, hidden.Restricted)
+		assert.Equal(t, "department work", hidden.Title)
+		assert.Equal(t, "DEPT-1", hidden.ItemKey)
+		assert.Equal(t, "todo", hidden.StatusCategory)
+		assert.Empty(t, hidden.ItemID)
+		assert.Empty(t, hidden.ProjectID)
+		assert.Empty(t, hidden.ProjectName)
+		assert.Nil(t, hidden.Type)
+		assert.Nil(t, hidden.Status)
+		assert.False(t, open.Restricted)
+		assert.Equal(t, teamItem, open.ItemID)
+	})
+
+	t.Run("an item must be of the owner's projects and one the person can open", func(t *testing.T) {
+		r := create(teamScope, "Team items")
+		for name, input := range map[string]thunderdome.RoadmapItemInput{
+			"another team's item":      {ItemID: soloItem},
+			"the department's item":    {ItemID: deptItem},
+			"neither item nor release": {},
+			"both":                     {ItemID: teamItem, ReleaseID: release.ID},
+			"unknown item":             {ItemID: "00000000-0000-0000-0000-000000000000"},
+		} {
+			_, err := roadmaps.AddRoadmapItem(ctx, teamScope, r.ID, author, admin, input)
+			assert.ErrorIs(t, err, thunderdome.ErrRoadmapItemInvalid, name)
+		}
+
+		// organization roadmaps hold what is in the organization's departments and teams, not a team outside it
+		orgRoadmap := create(orgScope, "Scope check")
+		_, err := roadmaps.AddRoadmapItem(ctx, orgScope, orgRoadmap.ID, author, admin,
+			thunderdome.RoadmapItemInput{ItemID: soloItem})
+		assert.ErrorIs(t, err, thunderdome.ErrRoadmapItemInvalid)
+
+		_, err = roadmaps.AddRoadmapItem(ctx, teamScope, r.ID, author, stranger, thunderdome.RoadmapItemInput{ItemID: teamItem})
+		assert.ErrorIs(t, err, thunderdome.ErrRoadmapItemInvalid)
+
+		_, err = roadmaps.AddRoadmapItem(ctx, deptScope, r.ID, author, admin, thunderdome.RoadmapItemInput{ItemID: teamItem})
+		assert.ErrorIs(t, err, thunderdome.ErrRoadmapNotFound)
+	})
+
+	t.Run("a project roadmap holds that project's items only, and an item goes on once", func(t *testing.T) {
+		r := create(projectScope, "Project plan")
+		added, err := roadmaps.AddRoadmapItem(ctx, projectScope, r.ID, author, member, thunderdome.RoadmapItemInput{ItemID: teamItem})
+		require.NoError(t, err)
+		assert.Equal(t, "team work", added.Title)
+
+		_, err = roadmaps.AddRoadmapItem(ctx, projectScope, r.ID, author, member, thunderdome.RoadmapItemInput{ItemID: teamItem})
+		assert.ErrorIs(t, err, thunderdome.ErrRoadmapItemExists)
+		_, err = roadmaps.AddRoadmapItem(ctx, projectScope, r.ID, author, admin, thunderdome.RoadmapItemInput{ItemID: deptItem})
+		assert.ErrorIs(t, err, thunderdome.ErrRoadmapItemInvalid)
+	})
+
+	t.Run("items come off a roadmap and stay in their project, deleting either side tidies up", func(t *testing.T) {
+		r := create(teamScope, "Removal")
+		added, err := roadmaps.AddRoadmapItem(ctx, teamScope, r.ID, author, admin, thunderdome.RoadmapItemInput{ItemID: teamItem})
+		require.NoError(t, err)
+		releaseOn, err := roadmaps.AddRoadmapItem(ctx, teamScope, r.ID, author, admin,
+			thunderdome.RoadmapItemInput{ReleaseID: release.ID})
+		require.NoError(t, err)
+
+		assert.ErrorIs(t, roadmaps.RemoveRoadmapItem(ctx, orgScope, r.ID, added.ID), thunderdome.ErrRoadmapItemNotFound)
+		require.NoError(t, roadmaps.RemoveRoadmapItem(ctx, teamScope, r.ID, added.ID))
+		assert.ErrorIs(t, roadmaps.RemoveRoadmapItem(ctx, teamScope, r.ID, added.ID), thunderdome.ErrRoadmapItemNotFound)
+		_, err = items.GetItem(ctx, f.teamProject, teamItem)
+		assert.NoError(t, err)
+
+		require.NoError(t, items.DeleteRelease(ctx, f.teamProject, release.ID, author))
+		listed, err := roadmaps.ListRoadmapItems(ctx, teamScope, r.ID, admin)
+		require.NoError(t, err)
+		assert.Empty(t, listed, "the deleted release (%s) is gone from the roadmap", releaseOn.ID)
+
+		require.NoError(t, roadmaps.DeleteRoadmap(ctx, teamScope, r.ID))
+		_, err = roadmaps.ListRoadmapItems(ctx, teamScope, r.ID, admin)
+		assert.ErrorIs(t, err, thunderdome.ErrRoadmapNotFound)
+	})
+}

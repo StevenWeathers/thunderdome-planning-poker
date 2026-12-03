@@ -175,6 +175,7 @@ type Service struct {
 	NotificationDataSvc        NotificationDataSvc
 	InviteCodeDataSvc          InviteCodeDataSvc
 	WorkItemDataSvc            WorkItemDataSvc
+	RoadmapDataSvc             RoadmapDataSvc
 }
 
 // standardJsonResponse structure used for all restful APIs response body
@@ -982,4 +983,16 @@ type InviteCodeDataSvc interface {
 	InviteCodeIssue(ctx context.Context, kind string, inviteID string) (string, error)
 	InviteCodeResolve(ctx context.Context, kind string, code string) (string, error)
 	InviteCodeVerifyEmail(ctx context.Context, userID string, email string) error
+}
+
+// RoadmapDataSvc represents the interface for roadmaps and their items
+type RoadmapDataSvc interface {
+	ListRoadmaps(ctx context.Context, scope thunderdome.RoadmapScope) ([]*thunderdome.Roadmap, error)
+	GetRoadmap(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) (*thunderdome.Roadmap, error)
+	CreateRoadmap(ctx context.Context, scope thunderdome.RoadmapScope, userID string, input thunderdome.RoadmapInput) (*thunderdome.Roadmap, error)
+	UpdateRoadmap(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, input thunderdome.RoadmapInput) (*thunderdome.Roadmap, error)
+	DeleteRoadmap(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) error
+	ListRoadmapItems(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, viewer thunderdome.ItemViewer) ([]*thunderdome.RoadmapItem, error)
+	AddRoadmapItem(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, viewer thunderdome.ItemViewer, input thunderdome.RoadmapItemInput) (*thunderdome.RoadmapItem, error)
+	RemoveRoadmapItem(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, roadmapItemID string) error
 }

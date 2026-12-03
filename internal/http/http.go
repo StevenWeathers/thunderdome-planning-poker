@@ -806,6 +806,39 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			router.Handle("DELETE "+path+"/{projectId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectDelete()))))
 		}
 
+		// Roadmaps of an organization, department, team (on each of its paths) or project. Everyone who can see the
+		// owner reads them, its admins change them.
+		roadmapRoutes := func(path string, pathName string, read func(http.HandlerFunc) http.HandlerFunc,
+			write func(http.HandlerFunc) http.HandlerFunc,
+		) {
+			router.Handle("GET "+path, read(a.handleGetRoadmaps(pathName)))
+			router.Handle("POST "+path, write(a.handleRoadmapCreate(pathName)))
+			router.Handle("GET "+path+"/{roadmapId}", read(a.handleGetRoadmap(pathName)))
+			router.Handle("PUT "+path+"/{roadmapId}", write(a.handleRoadmapUpdate(pathName)))
+			router.Handle("DELETE "+path+"/{roadmapId}", write(a.handleRoadmapDelete(pathName)))
+			router.Handle("GET "+path+"/{roadmapId}/items", read(a.handleGetRoadmapItems(pathName)))
+			router.Handle("POST "+path+"/{roadmapId}/items", write(a.handleRoadmapItemAdd(pathName)))
+			router.Handle("DELETE "+path+"/{roadmapId}/items/{roadmapItemId}", write(a.handleRoadmapItemRemove(pathName)))
+		}
+		roadmapRoutes(prefix+"/api/organizations/{orgId}/roadmaps", "orgId",
+			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgUserOnly(h)) },
+			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgAdminOnly(h)) })
+		roadmapRoutes(prefix+"/api/organizations/{orgId}/departments/{departmentId}/roadmaps", "departmentId",
+			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.departmentUserOnly(h)) },
+			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.departmentAdminOnly(h)) })
+		for _, teamPath := range []string{
+			"/api/teams/{teamId}",
+			"/api/organizations/{orgId}/teams/{teamId}",
+			"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
+		} {
+			roadmapRoutes(prefix+teamPath+"/roadmaps", "teamId",
+				func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.teamUserOnly(h)) },
+				func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.teamUserOnly(a.teamAdminOnly(h))) })
+		}
+		roadmapRoutes(prefix+"/api/projects/{projectId}/roadmaps", "projectId",
+			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.projectReaderOnly(h)) },
+			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.projectAdminOnly(h)) })
+
 		// Work item types, statuses and priorities
 		orgPath := prefix + "/api/organizations/{orgId}"
 		deptPath := orgPath + "/departments/{departmentId}"

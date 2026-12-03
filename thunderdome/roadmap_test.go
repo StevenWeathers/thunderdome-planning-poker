@@ -1,0 +1,63 @@
+package thunderdome
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+)
+
+func TestRoadmapInputNormalize(t *testing.T) {
+	tests := []struct {
+		name  string
+		input RoadmapInput
+		want  RoadmapInput
+		err   error
+	}{
+		{name: "tidies the values", input: RoadmapInput{Name: "  2027   H1 ", Description: " plan "},
+			want: RoadmapInput{Name: "2027 H1", Description: "plan"}},
+		{name: "needs a name", input: RoadmapInput{Name: "  "}, err: ErrRoadmapInvalid},
+		{name: "name too long", input: RoadmapInput{Name: strings.Repeat("a", RoadmapNameMaxLength+1)},
+			err: ErrRoadmapInvalid},
+		{name: "name at the limit", input: RoadmapInput{Name: strings.Repeat("a", RoadmapNameMaxLength)},
+			want: RoadmapInput{Name: strings.Repeat("a", RoadmapNameMaxLength)}},
+		{name: "description too long",
+			input: RoadmapInput{Name: "a", Description: strings.Repeat("a", RoadmapDescriptionMaxLength+1)},
+			err:   ErrRoadmapInvalid},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := tt.input.Normalize()
+			if tt.err != nil {
+				assert.ErrorIs(t, err, tt.err)
+				return
+			}
+			assert.NoError(t, err)
+			assert.Equal(t, tt.want, tt.input)
+		})
+	}
+}
+
+func TestRoadmapItemInputValidate(t *testing.T) {
+	tests := []struct {
+		name  string
+		input RoadmapItemInput
+		ok    bool
+	}{
+		{name: "a work item", input: RoadmapItemInput{ItemID: "a"}, ok: true},
+		{name: "a release", input: RoadmapItemInput{ReleaseID: "a"}, ok: true},
+		{name: "neither", input: RoadmapItemInput{}},
+		{name: "both", input: RoadmapItemInput{ItemID: "a", ReleaseID: "b"}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if tt.ok {
+				assert.NoError(t, tt.input.Validate())
+				return
+			}
+			assert.ErrorIs(t, tt.input.Validate(), ErrRoadmapItemInvalid)
+		})
+	}
+}

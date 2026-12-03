@@ -1,0 +1,241 @@
+package roadmap
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgconn"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// itemsQuery lists what is on a roadmap, with whether the viewer in the second parameter can open each one's project
+const itemsQuery = `SELECT ri.id, ri.position, COALESCE(ri.item_id::text, ''), COALESCE(ri.release_id::text, ''),
+		%s AS visible, project.id, project.name,
+		COALESCE(i.item_key, ''), COALESCE(i.title, rel.name),
+		COALESCE(to_char(COALESCE(i.start_date, rel.start_date), 'YYYY-MM-DD'), ''),
+		COALESCE(to_char(COALESCE(i.end_date, rel.target_date), 'YYYY-MM-DD'), ''),
+		COALESCE(i.archived_at IS NOT NULL, FALSE),
+		t.name, t.type_key, t.organization_id IS NULL AND t.team_id IS NULL, COALESCE(t.color::text, ''),
+		s.name, s.status_key, s.organization_id IS NULL AND s.team_id IS NULL, COALESCE(s.color::text, ''),
+		s.category::text, rel.released_at
+	FROM thunderdome.roadmap_item ri
+	LEFT JOIN thunderdome.project_item i ON i.id = ri.item_id
+	LEFT JOIN thunderdome.project_release rel ON rel.id = ri.release_id
+	JOIN thunderdome.project ON project.id = COALESCE(i.project_id, rel.project_id)
+	LEFT JOIN thunderdome.item_type t ON t.id = i.type_id
+	LEFT JOIN thunderdome.item_status s ON s.id = i.status_id
+	WHERE ri.roadmap_id = $1`
+
+func scanItem(row interface{ Scan(dest ...any) error }) (*thunderdome.RoadmapItem, error) {
+	var (
+		item                                               thunderdome.RoadmapItem
+		visible                                            bool
+		projectID, projectName                             string
+		typeName, typeKey, typeColor                       sql.NullString
+		typeGlobal                                         sql.NullBool
+		statusName, statusKey, statusColor, statusCategory sql.NullString
+		statusGlobal                                       sql.NullBool
+		releasedAt                                         sql.NullTime
+	)
+	if err := row.Scan(&item.ID, &item.Position, &item.ItemID, &item.ReleaseID, &visible, &projectID, &projectName,
+		&item.ItemKey, &item.Title, &item.StartDate, &item.EndDate, &item.Archived,
+		&typeName, &typeKey, &typeGlobal, &typeColor,
+		&statusName, &statusKey, &statusGlobal, &statusColor, &statusCategory, &releasedAt); err != nil {
+		return nil, err
+	}
+
+	item.Kind = thunderdome.RoadmapItemKindItem
+	if item.ReleaseID != "" {
+		item.Kind = thunderdome.RoadmapItemKindRelease
+	}
+	item.StatusCategory = statusCategory.String
+	if releasedAt.Valid {
+		released := releasedAt.Time
+		item.ReleasedAt = &released
+	}
+
+	if !visible {
+		// what the viewer sees of a project they can't open: the key, title, dates and status category
+		item.ItemID, item.ReleaseID = "", ""
+		item.Restricted = true
+
+		return &item, nil
+	}
+
+	item.ProjectID, item.ProjectName = projectID, projectName
+	if typeName.Valid {
+		item.Type = &thunderdome.LookupSummary{
+			Name: typeName.String, Key: typeKey.String, IsGlobal: typeGlobal.Bool, Color: typeColor.String,
+		}
+	}
+	if statusName.Valid {
+		item.Status = &thunderdome.LookupSummary{
+			Name: statusName.String, Key: statusKey.String, IsGlobal: statusGlobal.Bool, Color: statusColor.String,
+		}
+	}
+
+	return &item, nil
+}
+
+// listItems gets what is on a roadmap in order, or only the one place on it when roadmapItemID is given
+func (s *Service) listItems(ctx context.Context, roadmapID string, viewer thunderdome.ItemViewer,
+	roadmapItemID string,
+) ([]*thunderdome.RoadmapItem, error) {
+	query := fmt.Sprintf(itemsQuery, project.VisibleTo("$2"))
+	args := []any{roadmapID, viewerParam(viewer)}
+	if roadmapItemID != "" {
+		query += ` AND ri.id = $3`
+		args = append(args, roadmapItemID)
+	}
+
+	rows, err := s.DB.QueryContext(ctx, query+` ORDER BY ri.position, ri.created_at, ri.id`, args...)
+	if err != nil {
+		return nil, fmt.Errorf("list roadmap items error: %w", err)
+	}
+	defer rows.Close()
+
+	items := make([]*thunderdome.RoadmapItem, 0)
+	for rows.Next() {
+		item, err := scanItem(rows)
+		if err != nil {
+			return nil, fmt.Errorf("scan roadmap item error: %w", err)
+		}
+		items = append(items, item)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list roadmap items error: %w", err)
+	}
+
+	return items, nil
+}
+
+// ListRoadmapItems gets the work items and releases on one of an owner's roadmaps
+func (s *Service) ListRoadmapItems(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string,
+	viewer thunderdome.ItemViewer,
+) ([]*thunderdome.RoadmapItem, error) {
+	if _, err := s.GetRoadmap(ctx, scope, roadmapID); err != nil {
+		return nil, err
+	}
+
+	return s.listItems(ctx, roadmapID, viewer, "")
+}
+
+// AddRoadmapItem puts a work item or release on a roadmap. It must be of a project the roadmap's owner has and the
+// viewer can open.
+func (s *Service) AddRoadmapItem(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string,
+	viewer thunderdome.ItemViewer, input thunderdome.RoadmapItemInput,
+) (*thunderdome.RoadmapItem, error) {
+	if err := input.Validate(); err != nil {
+		return nil, err
+	}
+	column, ownerID, err := scopeColumn(scope)
+	if err != nil {
+		return nil, err
+	}
+
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, fmt.Errorf("add roadmap item error: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	// the roadmap row is locked so that the limit holds for requests at the same time
+	var locked string
+	if err := tx.QueryRowContext(ctx,
+		`SELECT id FROM thunderdome.roadmap WHERE `+column+` = $1 AND id = $2 FOR UPDATE`, ownerID, roadmapID,
+	).Scan(&locked); errors.Is(err, sql.ErrNoRows) {
+		return nil, thunderdome.ErrRoadmapNotFound
+	} else if err != nil {
+		return nil, fmt.Errorf("add roadmap item error: %w", err)
+	}
+
+	target := `SELECT EXISTS (SELECT 1 FROM thunderdome.project_item i
+		JOIN thunderdome.project ON project.id = i.project_id WHERE i.id = $1 AND `
+	targetID := input.ItemID
+	if input.ReleaseID != "" {
+		target = `SELECT EXISTS (SELECT 1 FROM thunderdome.project_release i
+			JOIN thunderdome.project ON project.id = i.project_id WHERE i.id = $1 AND `
+		targetID = input.ReleaseID
+	}
+	var allowed bool
+	if err := tx.QueryRowContext(ctx,
+		target+scopeProjects(column, "$2::uuid")+` AND `+project.OpenTo("$3")+`)`,
+		targetID, ownerID, viewerParam(viewer),
+	).Scan(&allowed); err != nil {
+		return nil, fmt.Errorf("check roadmap item error: %w", err)
+	}
+	if !allowed {
+		return nil, thunderdome.ErrRoadmapItemInvalid
+	}
+
+	var count int
+	if err := tx.QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM thunderdome.roadmap_item WHERE roadmap_id = $1`, roadmapID).Scan(&count); err != nil {
+		return nil, fmt.Errorf("count roadmap items error: %w", err)
+	}
+	if count >= thunderdome.RoadmapMaxItems {
+		return nil, thunderdome.ErrRoadmapFull
+	}
+
+	var id string
+	if err := tx.QueryRowContext(ctx,
+		`INSERT INTO thunderdome.roadmap_item (roadmap_id, item_id, release_id, position, created_by)
+		VALUES ($1, NULLIF($2, '')::uuid, NULLIF($3, '')::uuid,
+			(SELECT COALESCE(MAX(position), 0) + 1 FROM thunderdome.roadmap_item WHERE roadmap_id = $1), $4)
+		RETURNING id`,
+		roadmapID, input.ItemID, input.ReleaseID, userID,
+	).Scan(&id); err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			return nil, thunderdome.ErrRoadmapItemExists
+		}
+
+		return nil, fmt.Errorf("add roadmap item error: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE thunderdome.roadmap SET updated_at = $2 WHERE id = $1`, roadmapID, time.Now()); err != nil {
+		return nil, fmt.Errorf("add roadmap item error: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, fmt.Errorf("add roadmap item error: %w", err)
+	}
+
+	items, err := s.listItems(ctx, roadmapID, viewer, id)
+	if err != nil {
+		return nil, err
+	}
+	if len(items) == 0 {
+		return nil, thunderdome.ErrRoadmapItemNotFound
+	}
+
+	return items[0], nil
+}
+
+// RemoveRoadmapItem takes a work item or release off a roadmap, it stays in its project
+func (s *Service) RemoveRoadmapItem(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string,
+	roadmapItemID string,
+) error {
+	column, ownerID, err := scopeColumn(scope)
+	if err != nil {
+		return err
+	}
+
+	result, err := s.DB.ExecContext(ctx,
+		`DELETE FROM thunderdome.roadmap_item ri USING thunderdome.roadmap r
+		WHERE ri.roadmap_id = r.id AND r.`+column+` = $1 AND r.id = $2 AND ri.id = $3`,
+		ownerID, roadmapID, roadmapItemID,
+	)
+	if err != nil {
+		return fmt.Errorf("remove roadmap item error: %w", err)
+	}
+	if count, err := result.RowsAffected(); err != nil || count == 0 {
+		return errors.Join(thunderdome.ErrRoadmapItemNotFound, err)
+	}
+
+	return nil
+}

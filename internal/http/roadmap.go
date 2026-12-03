@@ -1,0 +1,392 @@
+package http
+
+import (
+	"net/http"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// The roadmap handlers serve every owner of roadmaps: a project, a team, a department or an organization. Each is made
+// with the name of the path value holding the owner's ID.
+
+type roadmapRequestBody struct {
+	Name        string `json:"name" validate:"required"`
+	Description string `json:"description"`
+}
+
+type roadmapItemRequestBody struct {
+	// ItemID is the work item to put on the roadmap, or ReleaseID the release, one of them
+	ItemID    string `json:"itemId" validate:"omitempty,uuid"`
+	ReleaseID string `json:"releaseId" validate:"omitempty,uuid"`
+}
+
+// roadmapScope reads the owner of the roadmaps from the route
+func (s *Service) roadmapScope(w http.ResponseWriter, r *http.Request, pathName string) (thunderdome.RoadmapScope, bool) {
+	var scope thunderdome.RoadmapScope
+	ids, ok := s.pathIDs(w, r, pathName)
+	if !ok {
+		return scope, false
+	}
+
+	switch pathName {
+	case "projectId":
+		scope.ProjectID = ids[0]
+	case "teamId":
+		scope.TeamID = ids[0]
+	case "departmentId":
+		scope.DepartmentID = ids[0]
+	default:
+		scope.OrganizationID = ids[0]
+	}
+
+	return scope, true
+}
+
+// roadmapInput reads and validates the roadmap in the request body
+func (s *Service) roadmapInput(w http.ResponseWriter, r *http.Request) (thunderdome.RoadmapInput, bool) {
+	var input thunderdome.RoadmapInput
+	var body roadmapRequestBody
+	if !s.decodeBody(w, r, &body) {
+		return input, false
+	}
+	if err := validate.Struct(body); err != nil {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		return input, false
+	}
+
+	input = thunderdome.RoadmapInput{Name: body.Name, Description: body.Description}
+	if err := input.Normalize(); err != nil {
+		s.workItemFailure(w, r, "validate roadmap", err)
+		return input, false
+	}
+
+	return input, true
+}
+
+// handleGetRoadmaps gets the roadmaps of a project, team, department or organization
+//
+//	@Summary		Get Roadmaps
+//	@Description	get the roadmaps of a project, team, department or organization by name
+//	@Tags			roadmap
+//	@Produce		json
+//	@Param			projectId		path		string	false	"the project ID, for a project's roadmaps"
+//	@Param			teamId			path		string	false	"the team ID, for a team's roadmaps"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's roadmaps"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's roadmaps"
+//	@Success		200				{object}	standardJsonResponse{data=[]thunderdome.Roadmap}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/roadmaps [get]
+//	@Router			/teams/{teamId}/roadmaps [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/roadmaps [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/roadmaps [get]
+//	@Router			/organizations/{orgId}/roadmaps [get]
+func (s *Service) handleGetRoadmaps(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		scope, ok := s.roadmapScope(w, r, pathName)
+		if !ok {
+			return
+		}
+
+		roadmaps, err := s.RoadmapDataSvc.ListRoadmaps(r.Context(), scope)
+		if err != nil {
+			s.workItemFailure(w, r, "list roadmaps", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, roadmaps, nil)
+	}
+}
+
+// handleGetRoadmap gets one roadmap
+//
+//	@Summary		Get Roadmap
+//	@Description	get a roadmap with how many items are on it
+//	@Tags			roadmap
+//	@Produce		json
+//	@Param			roadmapId	path		string	true	"the roadmap ID"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.Roadmap}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/roadmaps/{roadmapId} [get]
+//	@Router			/teams/{teamId}/roadmaps/{roadmapId} [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId} [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId} [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId} [get]
+//	@Router			/organizations/{orgId}/roadmaps/{roadmapId} [get]
+func (s *Service) handleGetRoadmap(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		scope, ok := s.roadmapScope(w, r, pathName)
+		if !ok {
+			return
+		}
+		ids, ok := s.pathIDs(w, r, "roadmapId")
+		if !ok {
+			return
+		}
+
+		roadmap, err := s.RoadmapDataSvc.GetRoadmap(r.Context(), scope, ids[0])
+		if err != nil {
+			s.workItemFailure(w, r, "get roadmap", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, roadmap, nil)
+	}
+}
+
+// handleRoadmapCreate creates a roadmap
+//
+//	@Summary		Create Roadmap
+//	@Description	creates a roadmap for a project, team, department or organization, for its admins
+//	@Tags			roadmap
+//	@Produce		json
+//	@Param			roadmap	body		roadmapRequestBody	true	"the roadmap"
+//	@Success		200		{object}	standardJsonResponse{data=thunderdome.Roadmap}
+//	@Failure		400		{object}	standardJsonResponse{}
+//	@Failure		409		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/roadmaps [post]
+//	@Router			/teams/{teamId}/roadmaps [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/roadmaps [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/roadmaps [post]
+//	@Router			/organizations/{orgId}/roadmaps [post]
+func (s *Service) handleRoadmapCreate(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		scope, ok := s.roadmapScope(w, r, pathName)
+		if !ok {
+			return
+		}
+		input, ok := s.roadmapInput(w, r)
+		if !ok {
+			return
+		}
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+
+		roadmap, err := s.RoadmapDataSvc.CreateRoadmap(r.Context(), scope, userID, input)
+		if err != nil {
+			s.workItemFailure(w, r, "create roadmap", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, roadmap, nil)
+	}
+}
+
+// handleRoadmapUpdate updates a roadmap
+//
+//	@Summary		Update Roadmap
+//	@Description	replaces a roadmap's name and description, for admins
+//	@Tags			roadmap
+//	@Produce		json
+//	@Param			roadmapId	path		string				true	"the roadmap ID"
+//	@Param			roadmap		body		roadmapRequestBody	true	"the roadmap"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.Roadmap}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/roadmaps/{roadmapId} [put]
+//	@Router			/teams/{teamId}/roadmaps/{roadmapId} [put]
+//	@Router			/organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId} [put]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId} [put]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId} [put]
+//	@Router			/organizations/{orgId}/roadmaps/{roadmapId} [put]
+func (s *Service) handleRoadmapUpdate(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		scope, ok := s.roadmapScope(w, r, pathName)
+		if !ok {
+			return
+		}
+		ids, ok := s.pathIDs(w, r, "roadmapId")
+		if !ok {
+			return
+		}
+		input, ok := s.roadmapInput(w, r)
+		if !ok {
+			return
+		}
+
+		roadmap, err := s.RoadmapDataSvc.UpdateRoadmap(r.Context(), scope, ids[0], input)
+		if err != nil {
+			s.workItemFailure(w, r, "update roadmap", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, roadmap, nil)
+	}
+}
+
+// handleRoadmapDelete deletes a roadmap
+//
+//	@Summary		Delete Roadmap
+//	@Description	deletes a roadmap and what is on it, the work items and releases stay. For admins.
+//	@Tags			roadmap
+//	@Produce		json
+//	@Param			roadmapId	path		string	true	"the roadmap ID"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/roadmaps/{roadmapId} [delete]
+//	@Router			/teams/{teamId}/roadmaps/{roadmapId} [delete]
+//	@Router			/organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId} [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId} [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId} [delete]
+//	@Router			/organizations/{orgId}/roadmaps/{roadmapId} [delete]
+func (s *Service) handleRoadmapDelete(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		scope, ok := s.roadmapScope(w, r, pathName)
+		if !ok {
+			return
+		}
+		ids, ok := s.pathIDs(w, r, "roadmapId")
+		if !ok {
+			return
+		}
+
+		if err := s.RoadmapDataSvc.DeleteRoadmap(r.Context(), scope, ids[0]); err != nil {
+			s.workItemFailure(w, r, "delete roadmap", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleGetRoadmapItems gets what is on a roadmap
+//
+//	@Summary		Get Roadmap Items
+//	@Description	get the work items and releases on a roadmap in order. Those of a project the viewer can't open are given as key, title, dates and status category only, with restricted set.
+//	@Tags			roadmap
+//	@Produce		json
+//	@Param			roadmapId	path		string	true	"the roadmap ID"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.RoadmapItem}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/roadmaps/{roadmapId}/items [get]
+//	@Router			/teams/{teamId}/roadmaps/{roadmapId}/items [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/items [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/items [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/items [get]
+//	@Router			/organizations/{orgId}/roadmaps/{roadmapId}/items [get]
+func (s *Service) handleGetRoadmapItems(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		scope, ok := s.roadmapScope(w, r, pathName)
+		if !ok {
+			return
+		}
+		ids, ok := s.pathIDs(w, r, "roadmapId")
+		if !ok {
+			return
+		}
+
+		items, err := s.RoadmapDataSvc.ListRoadmapItems(r.Context(), scope, ids[0], itemViewer(r))
+		if err != nil {
+			s.workItemFailure(w, r, "list roadmap items", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, items, nil)
+	}
+}
+
+// handleRoadmapItemAdd puts a work item or release on a roadmap
+//
+//	@Summary		Add Roadmap Item
+//	@Description	puts a work item or a release on a roadmap, for admins who can open its project. It must be of a project the roadmap's owner has.
+//	@Tags			roadmap
+//	@Produce		json
+//	@Param			roadmapId	path		string					true	"the roadmap ID"
+//	@Param			item		body		roadmapItemRequestBody	true	"the work item or release"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.RoadmapItem}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/roadmaps/{roadmapId}/items [post]
+//	@Router			/teams/{teamId}/roadmaps/{roadmapId}/items [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/items [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/items [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/items [post]
+//	@Router			/organizations/{orgId}/roadmaps/{roadmapId}/items [post]
+func (s *Service) handleRoadmapItemAdd(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		scope, ok := s.roadmapScope(w, r, pathName)
+		if !ok {
+			return
+		}
+		ids, ok := s.pathIDs(w, r, "roadmapId")
+		if !ok {
+			return
+		}
+		var body roadmapItemRequestBody
+		if !s.decodeBody(w, r, &body) {
+			return
+		}
+		if err := validate.Struct(body); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+
+		item, err := s.RoadmapDataSvc.AddRoadmapItem(r.Context(), scope, ids[0], userID, itemViewer(r),
+			thunderdome.RoadmapItemInput{ItemID: body.ItemID, ReleaseID: body.ReleaseID})
+		if err != nil {
+			s.workItemFailure(w, r, "add roadmap item", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, item, nil)
+	}
+}
+
+// handleRoadmapItemRemove takes a work item or release off a roadmap
+//
+//	@Summary		Remove Roadmap Item
+//	@Description	takes a work item or release off a roadmap, it stays in its project. For admins.
+//	@Tags			roadmap
+//	@Produce		json
+//	@Param			roadmapId		path		string	true	"the roadmap ID"
+//	@Param			roadmapItemId	path		string	true	"the roadmap item ID, as listed with the roadmap's items"
+//	@Success		200				{object}	standardJsonResponse{}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		404				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/roadmaps/{roadmapId}/items/{roadmapItemId} [delete]
+//	@Router			/teams/{teamId}/roadmaps/{roadmapId}/items/{roadmapItemId} [delete]
+//	@Router			/organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/items/{roadmapItemId} [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/items/{roadmapItemId} [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/items/{roadmapItemId} [delete]
+//	@Router			/organizations/{orgId}/roadmaps/{roadmapId}/items/{roadmapItemId} [delete]
+func (s *Service) handleRoadmapItemRemove(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		scope, ok := s.roadmapScope(w, r, pathName)
+		if !ok {
+			return
+		}
+		ids, ok := s.pathIDs(w, r, "roadmapId", "roadmapItemId")
+		if !ok {
+			return
+		}
+
+		if err := s.RoadmapDataSvc.RemoveRoadmapItem(r.Context(), scope, ids[0], ids[1]); err != nil {
+			s.workItemFailure(w, r, "remove roadmap item", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
