@@ -119,6 +119,17 @@ Selecting an invite, here, on the Dashboard or from the invite email, shows its 
 dismiss a notification to stop listing it. That leaves the invite pending, so you can still accept it from the Dashboard
 or the invite email. Resending a project invite brings its notification back.
 
+An invite lasts 30 days, but the link in its email lasts 24 hours. Whoever manages the team, organization, department
+or project can send the invite again from its **Invites** list with **Resend**, which replaces the earlier link. The
+invite itself can only be accepted from the emailed link, or by someone signed in with the invited email address.
+Accepting through the emailed link also verifies your account's email, as it proves you own the address.
+
+Links in invite emails sent before invites worked this way no longer open anything. When Thunderdome is upgraded, the
+invites still pending get 30 days and, where email is enabled, are emailed again with a new link in the background. A
+send that fails is tried again later, by default up to 5 times (see `config.invite_resend_max_attempts`), and the reason
+is kept in the `invite_send` table. Invites that had already expired are not sent again, but can be from the
+**Invites** list.
+
 You are notified of an invite only if you had an account when it was sent. An invite sent before you registered is still
 on the Dashboard and in your email.
 

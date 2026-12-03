@@ -72,7 +72,7 @@ func TestInviteNotifications(t *testing.T) {
 		assert.Equal(t, teamInvite, *invited.ReferenceID)
 		assert.Equal(t, map[string]string{"name": "integration", "role": "ADMIN"}, invited.Data)
 		assert.False(t, invited.Read)
-		assert.WithinDuration(t, invited.CreatedDate.Add(24*time.Hour), invited.ExpireDate, time.Minute,
+		assert.WithinDuration(t, invited.CreatedDate.AddDate(0, 0, 30), invited.ExpireDate, time.Hour,
 			"expires with the invite")
 
 		assert.Empty(t, list(otherID, true, true))

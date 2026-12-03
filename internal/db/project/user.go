@@ -322,13 +322,13 @@ func (s *Service) ProjectDeleteUserInvite(ctx context.Context, projectID string,
 	return nil
 }
 
-// ProjectRenewUserInvite gives a project's invite, expired or not, another 24 hours and returns it
+// ProjectRenewUserInvite gives a project's invite, expired or not, another 30 days and returns it
 func (s *Service) ProjectRenewUserInvite(ctx context.Context, projectID string, inviteID string) (thunderdome.ProjectUserInvite, error) {
 	var i thunderdome.ProjectUserInvite
 
 	err := s.DB.QueryRowContext(ctx,
 		`WITH invite AS (
-			UPDATE thunderdome.project_user_invite SET expire_date = NOW() + INTERVAL '24 hours'
+			UPDATE thunderdome.project_user_invite SET expire_date = NOW() + INTERVAL '30 days'
 			WHERE project_id = $1 AND invite_id = $2
 			RETURNING invite_id, project_id, email, role, created_date, expire_date
 		), notified AS (

@@ -164,7 +164,7 @@ func serveProject(h http.HandlerFunc, method string, body string, userType strin
 }
 
 func projectService(projects *projectStub) *Service {
-	return &Service{Config: &Config{}, ProjectDataSvc: projects, Logger: otelzap.New(zap.NewNop())}
+	return &Service{Config: &Config{}, ProjectDataSvc: projects, InviteCodeDataSvc: &inviteCodeStub{}, Logger: otelzap.New(zap.NewNop())}
 }
 
 func TestScopedProjectHandlers(t *testing.T) {

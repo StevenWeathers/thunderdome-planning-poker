@@ -381,7 +381,7 @@ func (s *Service) handleUserAvatar() http.HandlerFunc {
 //	@Description	Processes an organization invite for the user
 //	@Tags			user
 //	@Param			userId		path	string	true	"the user ID"
-//	@Param			inviteId	path	string	true	"the invite ID"
+//	@Param			inviteId	path	string	true	"the invite ID, or the code emailed to the invited"
 //	@Success		200			object	standardJsonResponse{}
 //	@Success		400			object	standardJsonResponse{}
 //	@Success		500			object	standardJsonResponse{}
@@ -419,6 +419,7 @@ func (s *Service) handleUserOrganizationInvite() http.HandlerFunc {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVITE_EMAIL_MISMATCH"))
 			return
 		}
+		s.verifyInvitedUser(ctx, user)
 
 		orgID, inviteErr := s.OrganizationDataSvc.OrganizationAddUser(ctx, orgInvite.OrganizationID, userID, orgInvite.Role)
 		if inviteErr != nil {
@@ -465,7 +466,7 @@ func (s *Service) handleUserOrganizationInvite() http.HandlerFunc {
 //	@Description	Rejects an organization invite for the user
 //	@Tags			user
 //	@Param			userId		path	string	true	"the user ID"
-//	@Param			inviteId	path	string	true	"the invite ID"
+//	@Param			inviteId	path	string	true	"the invite ID, or the code emailed to the invited"
 //	@Success		200			object	standardJsonResponse{}
 //	@Success		400			object	standardJsonResponse{}
 //	@Success		500			object	standardJsonResponse{}
@@ -615,7 +616,7 @@ func (s *Service) handleGetPendingUserInvites() http.HandlerFunc {
 //	@Description	Processes an department invite for the user
 //	@Tags			user
 //	@Param			userId		path	string	true	"the user ID"
-//	@Param			inviteId	path	string	true	"the invite ID"
+//	@Param			inviteId	path	string	true	"the invite ID, or the code emailed to the invited"
 //	@Success		200			object	standardJsonResponse{}
 //	@Success		400			object	standardJsonResponse{}
 //	@Success		500			object	standardJsonResponse{}
@@ -653,6 +654,7 @@ func (s *Service) handleUserDepartmentInvite() http.HandlerFunc {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVITE_EMAIL_MISMATCH"))
 			return
 		}
+		s.verifyInvitedUser(ctx, user)
 
 		dept, deptErr := s.OrganizationDataSvc.DepartmentGetByID(ctx, deptInvite.DepartmentID)
 		if deptErr != nil {
@@ -721,7 +723,7 @@ func (s *Service) handleUserDepartmentInvite() http.HandlerFunc {
 //	@Description	Rejects a department invite for the user
 //	@Tags			user
 //	@Param			userId		path	string	true	"the user ID"
-//	@Param			inviteId	path	string	true	"the invite ID"
+//	@Param			inviteId	path	string	true	"the invite ID, or the code emailed to the invited"
 //	@Success		200			object	standardJsonResponse{}
 //	@Success		400			object	standardJsonResponse{}
 //	@Success		500			object	standardJsonResponse{}
@@ -784,7 +786,7 @@ func (s *Service) handleRejectUserDepartmentInvite() http.HandlerFunc {
 //	@Description	Processes a team invite for the user
 //	@Tags			user
 //	@Param			userId		path	string	true	"the user ID"
-//	@Param			inviteId	path	string	true	"the invite ID"
+//	@Param			inviteId	path	string	true	"the invite ID, or the code emailed to the invited"
 //	@Success		200			object	standardJsonResponse{}
 //	@Success		400			object	standardJsonResponse{}
 //	@Success		500			object	standardJsonResponse{}
@@ -822,6 +824,7 @@ func (s *Service) handleUserTeamInvite() http.HandlerFunc {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVITE_EMAIL_MISMATCH"))
 			return
 		}
+		s.verifyInvitedUser(ctx, user)
 
 		team, teamErr := s.TeamDataSvc.TeamGetByID(ctx, teamInvite.TeamID)
 		if teamErr != nil {
@@ -925,7 +928,7 @@ func (s *Service) handleUserTeamInvite() http.HandlerFunc {
 //	@Description	Rejects a team invite for the user
 //	@Tags			user
 //	@Param			userId		path	string	true	"the user ID"
-//	@Param			inviteId	path	string	true	"the invite ID"
+//	@Param			inviteId	path	string	true	"the invite ID, or the code emailed to the invited"
 //	@Success		200			object	standardJsonResponse{}
 //	@Success		400			object	standardJsonResponse{}
 //	@Success		500			object	standardJsonResponse{}

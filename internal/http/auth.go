@@ -866,7 +866,7 @@ func (s *Service) handleMFARemove() http.HandlerFunc {
 //	@Description	Get a team user invite details
 //	@Tags			auth
 //	@Produce		json
-//	@Param			inviteId	path	string	true	"the invite ID"
+//	@Param			inviteId	path	string	true	"the code emailed to the invited"
 //	@Success		200			object	standardJsonResponse{data=[]thunderdome.TeamUserInvite}
 //	@Router			/auth/invite/team/{inviteId} [get]
 func (s *Service) handleGetTeamInviteByID() http.HandlerFunc {
@@ -896,7 +896,7 @@ func (s *Service) handleGetTeamInviteByID() http.HandlerFunc {
 //	@Description	Get a organization user invite details
 //	@Tags			auth
 //	@Produce		json
-//	@Param			inviteId	path	string	true	"the invite ID"
+//	@Param			inviteId	path	string	true	"the code emailed to the invited"
 //	@Success		200			object	standardJsonResponse{data=[]thunderdome.OrganizationUserInvite}
 //	@Router			/auth/invite/organization/{inviteId} [get]
 func (s *Service) handleGetOrganizationInviteByID() http.HandlerFunc {
@@ -926,7 +926,7 @@ func (s *Service) handleGetOrganizationInviteByID() http.HandlerFunc {
 //	@Description	Get a department user invite details
 //	@Tags			auth
 //	@Produce		json
-//	@Param			inviteId	path	string	true	"the invite ID"
+//	@Param			inviteId	path	string	true	"the code emailed to the invited"
 //	@Success		200			object	standardJsonResponse{data=thunderdome.DepartmentUserInvite}
 //	@Router			/auth/invite/department/{inviteId} [get]
 func (s *Service) handleGetDepartmentInviteByID() http.HandlerFunc {

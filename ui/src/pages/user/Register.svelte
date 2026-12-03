@@ -39,7 +39,8 @@
   }: Props = $props();
 
   let userName = $user.name || '';
-  let wasInvited = $state(false);
+  // an invite is for an account, a guest could not accept it
+  const wasInvited = $derived(!!(orgInviteId || teamInviteId || deptInviteId || projectInviteId));
   // set once an account has to be activated by the link emailed to it
   let linkSentTo = $state('');
   let inviteDetails = $state({
@@ -162,7 +163,6 @@
 
   onMount(() => {
     if (orgInviteId || teamInviteId || deptInviteId || projectInviteId) {
-      wasInvited = true;
       getInviteDetails();
     }
   });
@@ -240,6 +240,7 @@
           {notifications}
           email={wasInvited ? inviteDetails.email : ''}
           {wasInvited}
+          fullOnly={wasInvited}
         />
       {/if}
     </div>

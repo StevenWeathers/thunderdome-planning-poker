@@ -3169,7 +3169,7 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "the invite ID",
+                        "description": "the code emailed to the invited",
                         "name": "inviteId",
                         "in": "path",
                         "required": true
@@ -3210,7 +3210,7 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "the invite ID",
+                        "description": "the code emailed to the invited",
                         "name": "inviteId",
                         "in": "path",
                         "required": true
@@ -3254,7 +3254,7 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "the invite ID",
+                        "description": "the code emailed to the invited",
                         "name": "inviteId",
                         "in": "path",
                         "required": true
@@ -3295,7 +3295,7 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "the invite ID",
+                        "description": "the code emailed to the invited",
                         "name": "inviteId",
                         "in": "path",
                         "required": true
@@ -6199,6 +6199,66 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/invites/{inviteId}/resend": {
+            "post": {
+                "description": "email a pending invite to the department again, with a new link that replaces the last one",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Resend Department Invite",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID",
+                        "name": "departmentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the invite ID",
+                        "name": "inviteId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -9897,6 +9957,59 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/invites/{inviteId}/resend": {
+            "post": {
+                "description": "email a pending invite to the organization again, with a new link that replaces the last one",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Resend Organization Invite",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the invite ID",
+                        "name": "inviteId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -15404,7 +15517,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/invites/{inviteId}/resend": {
             "post": {
-                "description": "give an invite, expired or not, another 24 hours and email it again. Someone who has since joined the\nproject's organization or team is added right away instead.",
+                "description": "give an invite, expired or not, another 30 days and email it again with a new link. Someone who has since joined the\nproject's organization or team is added right away instead.",
                 "produces": [
                     "application/json"
                 ],
@@ -27020,6 +27133,59 @@ const docTemplate = `{
                 ]
             }
         },
+        "/teams/{teamId}/invites/{inviteId}/resend": {
+            "post": {
+                "description": "email a pending invite to the team again, with a new link that replaces the last one",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "team"
+                ],
+                "summary": "Resend Team Invite",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID",
+                        "name": "teamId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the invite ID",
+                        "name": "inviteId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/teams/{teamId}/item-lookups": {
             "get": {
                 "description": "get the item types, statuses and priorities available to a team, including hidden ones",
@@ -31393,7 +31559,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "the invite ID",
+                        "description": "the invite ID, or the code emailed to the invited",
                         "name": "inviteId",
                         "in": "path",
                         "required": true
@@ -31436,7 +31602,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "the invite ID",
+                        "description": "the invite ID, or the code emailed to the invited",
                         "name": "inviteId",
                         "in": "path",
                         "required": true
@@ -31481,7 +31647,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "the invite ID",
+                        "description": "the invite ID, or the code emailed to the invited",
                         "name": "inviteId",
                         "in": "path",
                         "required": true
@@ -31524,7 +31690,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "the invite ID",
+                        "description": "the invite ID, or the code emailed to the invited",
                         "name": "inviteId",
                         "in": "path",
                         "required": true
@@ -31569,7 +31735,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "the invite ID",
+                        "description": "the invite ID, or the code emailed to the invited",
                         "name": "inviteId",
                         "in": "path",
                         "required": true
@@ -31623,7 +31789,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "the invite ID",
+                        "description": "the invite ID, or the code emailed to the invited",
                         "name": "inviteId",
                         "in": "path",
                         "required": true
@@ -31667,7 +31833,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "the invite ID",
+                        "description": "the invite ID, or the code emailed to the invited",
                         "name": "inviteId",
                         "in": "path",
                         "required": true
@@ -31710,7 +31876,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "the invite ID",
+                        "description": "the invite ID, or the code emailed to the invited",
                         "name": "inviteId",
                         "in": "path",
                         "required": true
@@ -31771,7 +31937,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "the invite ID",
+                        "description": "the invite ID, or the code emailed to the invited",
                         "name": "inviteId",
                         "in": "path",
                         "required": true

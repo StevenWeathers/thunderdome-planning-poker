@@ -438,7 +438,9 @@ func (s *Service) handleOrganizationInviteUser() http.HandlerFunc {
 			return
 		}
 
-		emailErr := s.Email.SendOrganizationInvite(org.Name, userEmail, inviteID)
+		emailErr := s.sendInviteEmail(ctx, thunderdome.InviteKindOrganization, inviteID, func(code string) error {
+			return s.Email.SendOrganizationInvite(org.Name, userEmail, code)
+		})
 		if emailErr != nil {
 			s.Logger.Ctx(ctx).Error("handleOrganizationInviteUser error", zap.Error(emailErr),
 				zap.String("organization_id", orgID), zap.String("session_user_id", sessionUserID))

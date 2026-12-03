@@ -447,10 +447,13 @@ func (s *Service) handleTeamInviteUser() http.HandlerFunc {
 			return
 		}
 
-		emailErr := s.Email.SendTeamInvite(team.Name, userEmail, inviteID)
+		emailErr := s.sendInviteEmail(ctx, thunderdome.InviteKindTeam, inviteID, func(code string) error {
+			return s.Email.SendTeamInvite(team.Name, userEmail, code)
+		})
 		if emailErr != nil {
 			s.Logger.Ctx(ctx).Error("handleTeamInviteUser error", zap.Error(emailErr),
 				zap.String("team_id", teamID), zap.String("session_user_id", sessionUserID))
+			s.Failure(w, r, http.StatusInternalServerError, emailErr)
 			return
 		}
 

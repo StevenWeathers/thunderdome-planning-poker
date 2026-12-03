@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -93,6 +94,9 @@ func (c Config) Validate() []ValidationIssue {
 // Validate, which are advice, these would leave it unusable or less secure than the operator asked for.
 func (c Config) CheckStartup() error {
 	if err := c.checkStorage(); err != nil {
+		return err
+	}
+	if err := c.checkInviteResend(); err != nil {
 		return err
 	}
 	if err := c.checkAttachments(); err != nil {
@@ -189,4 +193,49 @@ func (c Config) AttachmentLimits() (file int64, project int64) {
 	}
 
 	return file, project
+}
+
+// Defaults for emailing queued invites again
+const (
+	defaultInviteResendMaxAttempts  = 5
+	defaultInviteResendRetryMinutes = 15
+	defaultInviteResendBatchSize    = 10
+)
+
+// checkInviteResend returns an error for limits on emailing queued invites again that can't work. Zero is the default.
+func (c Config) checkInviteResend() error {
+	limits := []struct {
+		key   string
+		value int
+		max   int
+	}{
+		{"config.invite_resend_max_attempts", c.Config.InviteResendMaxAttempts, 20},
+		{"config.invite_resend_retry_minutes", c.Config.InviteResendRetryMinutes, 24 * 60},
+		{"config.invite_resend_batch_size", c.Config.InviteResendBatchSize, 500},
+	}
+	for _, limit := range limits {
+		if limit.value < 0 || limit.value > limit.max {
+			return ValidationIssue{Key: limit.key, Message: fmt.Sprintf("must be between 1 and %d", limit.max)}
+		}
+	}
+
+	return nil
+}
+
+// InviteResendLimits are how many times emailing a queued invite is tried, how long a failed try waits per try made
+// before the next, and how many are emailed a minute, with the defaults for what isn't set
+func (c Config) InviteResendLimits() (maxAttempts int, retryDelay time.Duration, batchSize int) {
+	maxAttempts, retryMinutes, batchSize := defaultInviteResendMaxAttempts, defaultInviteResendRetryMinutes,
+		defaultInviteResendBatchSize
+	if c.Config.InviteResendMaxAttempts > 0 {
+		maxAttempts = c.Config.InviteResendMaxAttempts
+	}
+	if c.Config.InviteResendRetryMinutes > 0 {
+		retryMinutes = c.Config.InviteResendRetryMinutes
+	}
+	if c.Config.InviteResendBatchSize > 0 {
+		batchSize = c.Config.InviteResendBatchSize
+	}
+
+	return maxAttempts, time.Duration(retryMinutes) * time.Minute, batchSize
 }

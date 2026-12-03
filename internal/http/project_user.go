@@ -348,7 +348,10 @@ func (s *Service) handleProjectInviteUser() http.HandlerFunc {
 			fail(err)
 			return
 		}
-		if err := s.Email.SendProjectInvite(project.Name, email, inviteID); err != nil {
+		err = s.sendInviteEmail(ctx, thunderdome.InviteKindProject, inviteID, func(code string) error {
+			return s.Email.SendProjectInvite(project.Name, email, code)
+		})
+		if err != nil {
 			fail(err)
 			return
 		}
@@ -360,7 +363,7 @@ func (s *Service) handleProjectInviteUser() http.HandlerFunc {
 // handleResendProjectUserInvite renews a project invite and emails it again
 //
 //	@Summary		Resend Project Invite
-//	@Description	give an invite, expired or not, another 24 hours and email it again. Someone who has since joined the
+//	@Description	give an invite, expired or not, another 30 days and email it again with a new link. Someone who has since joined the
 //	@Description	project's organization or team is added right away instead.
 //	@Tags			project
 //	@Produce		json
@@ -432,7 +435,10 @@ func (s *Service) handleResendProjectUserInvite() http.HandlerFunc {
 			return
 		}
 
-		if err := s.Email.SendProjectInvite(invite.ProjectName, invite.Email, invite.InviteID); err != nil {
+		err = s.sendInviteEmail(ctx, thunderdome.InviteKindProject, invite.InviteID, func(code string) error {
+			return s.Email.SendProjectInvite(invite.ProjectName, invite.Email, code)
+		})
+		if err != nil {
 			fail(err)
 			return
 		}
@@ -474,7 +480,7 @@ func (s *Service) handleDeleteProjectUserInvite() http.HandlerFunc {
 //	@Description	Get a project user invite details
 //	@Tags			auth
 //	@Produce		json
-//	@Param			inviteId	path		string	true	"the invite ID"
+//	@Param			inviteId	path		string	true	"the code emailed to the invited"
 //	@Success		200			{object}	standardJsonResponse{data=thunderdome.ProjectUserInvite}
 //	@Router			/auth/invite/project/{inviteId} [get]
 func (s *Service) handleGetProjectInviteByID() http.HandlerFunc {
@@ -520,7 +526,7 @@ func (s *Service) userAndProjectInvite(w http.ResponseWriter, r *http.Request) (
 //	@Description	Accepts a project invite, adding the user to the project only
 //	@Tags			user
 //	@Param			userId		path		string	true	"the user ID"
-//	@Param			inviteId	path		string	true	"the invite ID"
+//	@Param			inviteId	path		string	true	"the invite ID, or the code emailed to the invited"
 //	@Success		200			{object}	standardJsonResponse{data=thunderdome.UserProject}
 //	@Failure		400			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
@@ -536,6 +542,7 @@ func (s *Service) handleUserProjectInvite() http.HandlerFunc {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVITE_EMAIL_MISMATCH"))
 			return
 		}
+		s.verifyInvitedUser(ctx, user)
 
 		project, err := s.ProjectDataSvc.GetProjectByID(ctx, invite.ProjectID)
 		if err == nil && project == nil {
@@ -562,7 +569,7 @@ func (s *Service) handleUserProjectInvite() http.HandlerFunc {
 //	@Description	Rejects a project invite for the user
 //	@Tags			user
 //	@Param			userId		path		string	true	"the user ID"
-//	@Param			inviteId	path		string	true	"the invite ID"
+//	@Param			inviteId	path		string	true	"the invite ID, or the code emailed to the invited"
 //	@Success		200			{object}	standardJsonResponse{}
 //	@Failure		400			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth

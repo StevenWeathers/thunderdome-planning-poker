@@ -2,6 +2,7 @@ package config
 
 import (
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 
@@ -77,6 +78,47 @@ func TestAttachmentLimits(t *testing.T) {
 			file, project := tt.config.AttachmentLimits()
 			assert.Equal(t, tt.wantFile, file)
 			assert.Equal(t, tt.wantProject, project)
+		})
+	}
+}
+
+func TestInviteResendLimits(t *testing.T) {
+	with := func(attempts int, minutes int, batch int) Config {
+		return Config{Config: AppConfig{
+			InviteResendMaxAttempts: attempts, InviteResendRetryMinutes: minutes, InviteResendBatchSize: batch,
+		}}
+	}
+
+	tests := []struct {
+		name         string
+		config       Config
+		wantKey      string
+		wantAttempts int
+		wantDelay    time.Duration
+		wantBatch    int
+	}{
+		{name: "nothing set is the defaults", config: with(0, 0, 0), wantAttempts: 5, wantDelay: 15 * time.Minute, wantBatch: 10},
+		{name: "all set", config: with(3, 60, 50), wantAttempts: 3, wantDelay: time.Hour, wantBatch: 50},
+		{name: "only the batch", config: with(0, 0, 100), wantAttempts: 5, wantDelay: 15 * time.Minute, wantBatch: 100},
+		{name: "too many attempts", config: with(21, 0, 0), wantKey: "config.invite_resend_max_attempts"},
+		{name: "a delay longer than a day", config: with(0, 1441, 0), wantKey: "config.invite_resend_retry_minutes"},
+		{name: "less than nothing", config: with(0, 0, -1), wantKey: "config.invite_resend_batch_size"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := tt.config.CheckStartup()
+
+			if tt.wantKey != "" {
+				var issue ValidationIssue
+				assert.ErrorAs(t, err, &issue)
+				assert.Equal(t, tt.wantKey, issue.Key)
+				return
+			}
+			assert.NoError(t, err)
+			attempts, delay, batch := tt.config.InviteResendLimits()
+			assert.Equal(t, tt.wantAttempts, attempts)
+			assert.Equal(t, tt.wantDelay, delay)
+			assert.Equal(t, tt.wantBatch, batch)
 		})
 	}
 }

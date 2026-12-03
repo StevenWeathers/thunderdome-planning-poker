@@ -23,6 +23,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/apikey"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/auth"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/healthcheck"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/invitecode"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/poker"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/retro"
@@ -32,6 +33,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/team"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/user"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/invitesender"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http"
@@ -218,6 +220,7 @@ func serve(embedUseOS bool) {
 	projectDataSvc := &project.Service{DB: d.DB, Logger: logger}
 	healthCheckDataSvc := &healthcheck.Service{DB: d.DB}
 	notificationDataSvc := &notification.Service{DB: d.DB, Logger: logger}
+	inviteCodeDataSvc := &invitecode.Service{DB: d.DB, Logger: logger}
 	workItemDataSvc := &workitem.Service{
 		DB: d.DB, Logger: logger, HTMLSanitizerPolicy: richTextPolicy,
 		SubscriptionsEnabled: c.Config.SubscriptionsEnabled, Storage: blobs,
@@ -367,6 +370,7 @@ func serve(embedUseOS bool) {
 		ProjectDataSvc:             projectDataSvc,
 		HealthCheckDataSvc:         healthCheckDataSvc,
 		NotificationDataSvc:        notificationDataSvc,
+		InviteCodeDataSvc:          inviteCodeDataSvc,
 		WorkItemDataSvc:            workItemDataSvc,
 		UIConfig: thunderdome.UIConfig{
 			AppConfig: thunderdome.AppConfig{
@@ -422,6 +426,19 @@ func serve(embedUseOS bool) {
 	// sends what games and others queue for other tools, for as long as the app runs. It starts once the server can
 	// be told of what it changes.
 	go integrationSvc.RunJobs(context.Background())
+
+	// sends again the invites that were pending when links became codes, and keeps trying those that fail. It only
+	// runs where mail is sent, as nothing could be told otherwise.
+	if c.Smtp.Enabled {
+		inviteResendAttempts, inviteResendDelay, inviteResendBatch := c.InviteResendLimits()
+		inviteSender := &invitesender.Sender{
+			Queue: inviteCodeDataSvc, Codes: inviteCodeDataSvc, Teams: teamService,
+			Organizations: organizationService, Projects: projectDataSvc, Email: emailSvc, Logger: logger,
+			OrganizationsEnabled: c.Config.OrganizationsEnabled, ProjectsEnabled: c.Feature.Project,
+			MaxAttempts: inviteResendAttempts, RetryDelay: inviteResendDelay, BatchSize: inviteResendBatch,
+		}
+		go inviteSender.Run(context.Background())
+	}
 
 	// removes the files of images that are gone, from where files are kept outside the database
 	if len(blobs.Backends()) > 0 {

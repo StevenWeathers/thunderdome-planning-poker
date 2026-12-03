@@ -216,7 +216,7 @@ func (s *Service) getUserInvite(
 //	@Produce		json
 //	@Param			userId		path		string	true	"the user ID"
 //	@Param			inviteType	path		string	true	"the invite type"	Enums(organization, department, team, project)
-//	@Param			inviteId	path		string	true	"the invite ID"
+//	@Param			inviteId	path		string	true	"the invite ID, or the code emailed to the invited"
 //	@Success		200			{object}	standardJsonResponse{data=thunderdome.UserInvite}
 //	@Failure		400			{object}	standardJsonResponse{}
 //	@Failure		404			{object}	standardJsonResponse{}
