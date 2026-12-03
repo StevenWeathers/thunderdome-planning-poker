@@ -714,6 +714,7 @@ const ru: Translation = {
   userNotificationUnread: 'Непрочитано',
   notificationAddedToTeam: "Вас добавили в команду '{name}'",
   notificationViewTeam: 'Открыть команду',
+  notificationRoadmapHealth: '{actor:string} установил(а) статус дорожной карты: {health:string}',
   notificationNewSupportTicket: "Новое обращение в поддержку от '{name}'",
   notificationSupportTicketAssigned: "Вам назначено обращение в поддержку от '{name}'",
   notificationViewTicket: 'Открыть обращение',

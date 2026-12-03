@@ -1,6 +1,7 @@
 package http
 
 import (
+	"context"
 	"net/http"
 	"strings"
 	"unicode/utf8"
@@ -506,6 +507,14 @@ func (s *Service) handleGetRoadmapUpdates(pathName string) http.HandlerFunc {
 	}
 }
 
+// notifyRoadmapHealth tells the admins that the health of a roadmap changed.
+// A failure is only logged, as the update has been posted either way.
+func (s *Service) notifyRoadmapHealth(ctx context.Context, roadmapID string, actorID string, health string) {
+	if err := s.NotificationDataSvc.NotifyRoadmapHealth(ctx, roadmapID, actorID, health); err != nil {
+		s.Logger.Ctx(ctx).Error("notifyRoadmapHealth error", zap.Error(err), zap.String("roadmap_id", roadmapID))
+	}
+}
+
 // roadmapItemName is how an item is named in the history: its key, else its title
 func roadmapItemName(item *thunderdome.RoadmapItem) string {
 	if item.ItemKey != "" {
@@ -606,6 +615,12 @@ func (s *Service) handleRoadmapUpdatePost(pathName string) http.HandlerFunc {
 		}
 		userID, _ := r.Context().Value(contextKeyUserID).(string)
 
+		// the health before, to tell the admins only when it changes
+		before := ""
+		if updates, err := s.RoadmapDataSvc.ListRoadmapUpdates(r.Context(), scope, ids[0]); err == nil && len(updates) > 0 {
+			before = updates[0].Health
+		}
+
 		update, err := s.RoadmapDataSvc.CreateRoadmapUpdate(r.Context(), scope, ids[0], userID, input)
 		if err != nil {
 			s.workItemFailure(w, r, "post roadmap update", err)
@@ -613,6 +628,10 @@ func (s *Service) handleRoadmapUpdatePost(pathName string) http.HandlerFunc {
 		}
 
 		s.recordRoadmapEvent(r, ids[0], thunderdome.RoadmapEventHealthUpdated, update.Health)
+		// a first update saying all is well is no news
+		if input.Health != before && (before != "" || input.Health != thunderdome.RoadmapHealthOnTrack) {
+			s.notifyRoadmapHealth(r.Context(), ids[0], userID, input.Health)
+		}
 		s.Success(w, r, http.StatusOK, update, nil)
 	}
 }

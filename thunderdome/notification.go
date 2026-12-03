@@ -21,6 +21,7 @@ const (
 	NotificationTypeItemStatus            = "ITEM_STATUS"
 	NotificationTypeItemArchived          = "ITEM_ARCHIVED"
 	NotificationTypeItemRestored          = "ITEM_RESTORED"
+	NotificationTypeRoadmapHealth         = "ROADMAP_HEALTH"
 )
 
 // ItemNotificationTypes are the notifications about a work item, which their reference ID names

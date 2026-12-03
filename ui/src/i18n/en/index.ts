@@ -717,6 +717,7 @@ const en: BaseTranslation = {
   userNotificationUnread: 'Unread',
   notificationAddedToTeam: "You have been added to team '{name}'",
   notificationViewTeam: 'View Team',
+  notificationRoadmapHealth: '{actor:string} set the status of a roadmap to {health:string}',
   notificationNewSupportTicket: "New support ticket from '{name}'",
   notificationSupportTicketAssigned: "A support ticket from '{name}' has been assigned to you",
   notificationViewTicket: 'View Ticket',

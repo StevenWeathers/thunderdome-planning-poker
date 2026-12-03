@@ -1,5 +1,6 @@
 import { appRoutes } from '../../config';
 import { itemLookupName } from '../workitem/itemLookups';
+import { roadmapOwner } from '../roadmap/roadmapScope';
 import type { TranslationFunctions } from '../../i18n/i18n-types';
 import type { UserNotification } from '../../types/userNotification';
 
@@ -61,6 +62,20 @@ export const notificationTypes: Record<string, NotificationType> = {
   ITEM_STATUS: workItem((LL, actor, data) => LL.notificationItemStatus({ actor, status: statusName(LL, data) })),
   ITEM_ARCHIVED: workItem((LL, actor) => LL.notificationItemArchived({ actor })),
   ITEM_RESTORED: workItem((LL, actor) => LL.notificationItemRestored({ actor })),
+  // the roadmap's name is shown below the message
+  ROADMAP_HEALTH: {
+    message: (LL, _, data) => {
+      const health =
+        {
+          on_track: LL.roadmapHealthOnTrack(),
+          at_risk: LL.roadmapHealthAtRisk(),
+          off_track: LL.roadmapHealthOffTrack(),
+        }[data.health] ?? data.health;
+
+      return LL.notificationRoadmapHealth({ actor: data.actor || LL.commentDeletedUser(), health });
+    },
+    href: ({ referenceId, data }) => `${roadmapOwner(data).route}/${referenceId}`,
+  },
   SUPPORT_TICKET_NEW: supportTicket((LL, name) => LL.notificationNewSupportTicket({ name })),
   SUPPORT_TICKET_ASSIGNED: supportTicket((LL, name) => LL.notificationSupportTicketAssigned({ name })),
 };

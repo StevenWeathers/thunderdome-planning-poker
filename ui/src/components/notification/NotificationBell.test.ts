@@ -65,6 +65,25 @@ describe('header notifications', () => {
       .toHaveAttribute('href', '/projects/p1/items/item-1');
   });
 
+  it.each([
+    [{ teamId: 't1', organizationId: 'o1' }, '/organization/o1/team/t1/roadmaps/r1'],
+    [{ projectId: 'p1' }, '/projects/p1/roadmaps/r1'],
+  ])('shows a roadmap whose health changed and leads to it', async (owner, href) => {
+    setup([
+      {
+        ...invite,
+        type: 'ROADMAP_HEALTH',
+        referenceId: 'r1',
+        data: { name: '2027 H1', health: 'at_risk', actor: 'Sam', ...owner },
+      },
+    ]);
+    await page.getByTestId('user-notifications').click();
+
+    const dialog = page.getByRole('dialog', { name: 'Notifications' });
+    await expect.element(dialog.getByText('Sam set the status of a roadmap to At risk')).toBeVisible();
+    await expect.element(dialog.getByRole('link', { name: /2027 H1/ })).toHaveAttribute('href', href);
+  });
+
   it('stays unread when only looked at', async () => {
     const twoDaysAgo = new Date(Date.now() - 49 * 60 * 60 * 1000).toISOString();
     const { xfetch } = setup([{ ...invite, createdDate: twoDaysAgo }]);

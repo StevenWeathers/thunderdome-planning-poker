@@ -111,6 +111,10 @@ sign in with LDAP or header authentication.
 Admins are also notified when a support ticket is submitted, and when another admin assigns a ticket to them, with a
 **View Ticket** button.
 
+Admins of a project, team, department or organization are also notified when someone else changes the health of one of
+its roadmaps, from **On track**, **At risk** or **Off track** to another. A first update saying **On track** is not news.
+The notification names the roadmap and leads to it, and lasts while you still administer its owner.
+
 A notification stays unread until you open it or mark it read. Select one or more to mark them read or unread, or to
 dismiss them.
 

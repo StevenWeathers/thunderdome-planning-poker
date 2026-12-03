@@ -32,6 +32,8 @@ type roadmapStub struct {
 	projects  [][]string
 	events    []string
 	recordErr error
+	// health is the latest health the roadmap has, when it has one
+	health string
 }
 
 func (s *roadmapStub) ListRoadmaps(_ context.Context, scope thunderdome.RoadmapScope) ([]*thunderdome.Roadmap, error) {
@@ -244,6 +246,15 @@ func (s *roadmapStub) CreateRoadmapUpdate(_ context.Context, scope thunderdome.R
 	return &thunderdome.RoadmapUpdate{}, s.err
 }
 
+func (s *roadmapStub) ListRoadmapUpdates(_ context.Context, _ thunderdome.RoadmapScope, _ string,
+) ([]*thunderdome.RoadmapUpdate, error) {
+	if s.health == "" {
+		return []*thunderdome.RoadmapUpdate{}, s.err
+	}
+
+	return []*thunderdome.RoadmapUpdate{{Health: s.health}}, s.err
+}
+
 func TestRoadmapUpdatePost(t *testing.T) {
 	validate = validator.New()
 
@@ -265,7 +276,8 @@ func TestRoadmapUpdatePost(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			stub := &roadmapStub{err: tt.err}
-			s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), RoadmapDataSvc: stub}
+			s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), RoadmapDataSvc: stub,
+				NotificationDataSvc: &notificationStub{}}
 			ctx := context.WithValue(context.Background(), contextKeyUserID, ownerUserID)
 			ctx = context.WithValue(ctx, contextKeyUserType, thunderdome.RegisteredUserType)
 			req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/", strings.NewReader(tt.body))
@@ -279,6 +291,48 @@ func TestRoadmapUpdatePost(t *testing.T) {
 			if tt.status == http.StatusOK {
 				assert.Equal(t, tt.want, stub.update)
 				assert.Equal(t, thunderdome.RoadmapScope{TeamID: scopeProjectID}, stub.scope)
+			}
+		})
+	}
+}
+
+func TestRoadmapUpdatePostNotifies(t *testing.T) {
+	validate = validator.New()
+
+	tests := []struct {
+		name     string
+		before   string
+		health   string
+		notified bool
+	}{
+		{name: "a first update that is worrying", health: "at_risk", notified: true},
+		{name: "a first update saying all is well is no news", health: "on_track"},
+		{name: "a change of health", before: "on_track", health: "off_track", notified: true},
+		{name: "the same health again", before: "at_risk", health: "at_risk"},
+		{name: "back on track", before: "at_risk", health: "on_track", notified: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			notes := &notificationStub{}
+			s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()),
+				RoadmapDataSvc: &roadmapStub{health: tt.before}, NotificationDataSvc: notes}
+			ctx := context.WithValue(context.Background(), contextKeyUserID, ownerUserID)
+			req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/",
+				strings.NewReader(`{"health":"`+tt.health+`"}`))
+			req.SetPathValue("teamId", scopeProjectID)
+			req.SetPathValue("roadmapId", scopeLookupID)
+			rec := httptest.NewRecorder()
+
+			s.handleRoadmapUpdatePost("teamId")(rec, req)
+
+			assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			if tt.notified {
+				assert.Equal(t, "health", notes.action)
+				assert.Equal(t, ownerUserID, notes.userID)
+				assert.Equal(t, []string{scopeLookupID, tt.health}, notes.ids)
+			} else {
+				assert.Empty(t, notes.action)
 			}
 		})
 	}

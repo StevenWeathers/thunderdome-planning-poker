@@ -63,6 +63,11 @@ func (s *notificationStub) DismissNotifications(_ context.Context, userID string
 	return nil
 }
 
+func (s *notificationStub) NotifyRoadmapHealth(_ context.Context, roadmapID string, actorID string, health string) error {
+	s.action, s.userID, s.ids = "health", actorID, []string{roadmapID, health}
+	return nil
+}
+
 func (s *notificationStub) NotifyAddedToTeam(_ context.Context, teamID string, userID string) error {
 	s.action, s.userID, s.ids = "added", userID, []string{teamID}
 	return nil

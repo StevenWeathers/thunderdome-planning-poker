@@ -20,6 +20,16 @@ type Service struct {
 	Logger *otelzap.Logger
 }
 
+// roadmapAdmins selects who administers the owner of the roadmap `r`: those who can post its status updates
+const roadmapAdmins = `SELECT pu.user_id FROM thunderdome.project_user pu
+		WHERE pu.project_id = r.project_id AND pu.role = 'ADMIN'
+	UNION SELECT tu.user_id FROM thunderdome.team_user tu
+		WHERE tu.team_id = r.team_id AND tu.role = 'ADMIN'
+	UNION SELECT du.user_id FROM thunderdome.department_user du
+		WHERE du.department_id = r.department_id AND du.role = 'ADMIN'
+	UNION SELECT ou.user_id FROM thunderdome.organization_user ou
+		WHERE ou.organization_id = r.organization_id AND ou.role = 'ADMIN'`
+
 // GetUserNotifications gets the user's newest notifications that haven't been dismissed or expired.
 // An invite notification is only listed while the invite is still pending for the user's email, so that accepting,
 // rejecting, revoking and deleting what the invite is for need no handling of their own.
@@ -28,6 +38,8 @@ type Service struct {
 // With includeInvites false no invite is listed. With includeProjects false nothing about projects is.
 // Work item notifications are listed only while the item exists and the user can open its project, and are given the
 // item's current key and title.
+// Roadmap notifications are listed only while the roadmap exists and the user still administers its owner, and are
+// given the roadmap's current name.
 // Support ticket notifications are listed only while the user is an admin and the ticket exists,
 // and an assignment only while the ticket is still assigned to them.
 func (s *Service) GetUserNotifications(
@@ -42,6 +54,11 @@ func (s *Service) GetUserNotifications(
 				FROM thunderdome.project_item i
 				LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(n.data->>'actorId', '')::uuid
 				WHERE i.id = n.reference_id AND n.type = ANY($12::text[])
+			), '{}') || COALESCE((
+				SELECT jsonb_strip_nulls(jsonb_build_object('name', r.name, 'actor', actor.name))
+				FROM thunderdome.roadmap r
+				LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(n.data->>'actorId', '')::uuid
+				WHERE r.id = n.reference_id AND n.type = $13
 			), '{}'), n.read_date IS NOT NULL, n.created_date, n.expire_date
 		FROM thunderdome.notification n
 		JOIN thunderdome.users u ON u.id = n.user_id
@@ -74,6 +91,9 @@ func (s *Service) GetUserNotifications(
 			WHEN $11 THEN u.type = 'ADMIN' AND EXISTS (
 				SELECT 1 FROM thunderdome.support_ticket st
 				WHERE st.id = n.reference_id AND st.assigned_to = n.user_id)
+			WHEN $13 THEN $3::boolean AND EXISTS (
+				SELECT 1 FROM thunderdome.roadmap r
+				WHERE r.id = n.reference_id AND n.user_id IN (`+roadmapAdmins+`))
 			ELSE TRUE
 			END
 			END
@@ -87,7 +107,7 @@ func (s *Service) GetUserNotifications(
 		thunderdome.NotificationTypeTeamAdded,
 		thunderdome.NotificationTypeSupportTicketNew,
 		thunderdome.NotificationTypeSupportTicketAssigned,
-		thunderdome.ItemNotificationTypes,
+		thunderdome.ItemNotificationTypes, thunderdome.NotificationTypeRoadmapHealth,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get user notifications error: %w", err)
@@ -211,6 +231,35 @@ func (s *Service) NotifySupportTicketAssigned(ctx context.Context, ticketID stri
 		ticketID, userID, thunderdome.NotificationTypeSupportTicketAssigned,
 	); err != nil {
 		return fmt.Errorf("notify support ticket assigned error: %w", err)
+	}
+
+	return nil
+}
+
+// NotifyRoadmapHealth tells those who administer the owner of a roadmap that its health changed, except the person
+// who changed it. A newer change replaces the one before it.
+func (s *Service) NotifyRoadmapHealth(ctx context.Context, roadmapID string, actorID string, health string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`INSERT INTO thunderdome.notification (user_id, type, reference_id, data)
+		SELECT u.id, $3::text, r.id, jsonb_strip_nulls(jsonb_build_object(
+			'name', r.name,
+			'health', $4::text,
+			'actorId', $2::text,
+			'projectId', r.project_id,
+			'teamId', r.team_id,
+			'departmentId', COALESCE(r.department_id, t.department_id),
+			'organizationId', COALESCE(r.organization_id, od.organization_id, t.organization_id, td.organization_id)))
+		FROM thunderdome.roadmap r
+		LEFT JOIN thunderdome.team t ON t.id = r.team_id
+		LEFT JOIN thunderdome.organization_department od ON od.id = r.department_id
+		LEFT JOIN thunderdome.organization_department td ON td.id = t.department_id
+		JOIN thunderdome.users u ON u.id IN (`+roadmapAdmins+`)
+		WHERE r.id = $1 AND u.disabled IS NOT TRUE AND u.id IS DISTINCT FROM NULLIF($2::text, '')::uuid
+		ON CONFLICT (user_id, type, reference_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
+			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL`,
+		roadmapID, actorID, thunderdome.NotificationTypeRoadmapHealth, health,
+	); err != nil {
+		return fmt.Errorf("notify roadmap health error: %w", err)
 	}
 
 	return nil

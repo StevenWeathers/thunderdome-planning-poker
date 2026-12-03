@@ -716,6 +716,7 @@ const es: Translation = {
   userNotificationUnread: 'Sin leer',
   notificationAddedToTeam: "Te han añadido al equipo '{name}'",
   notificationViewTeam: 'Ver equipo',
+  notificationRoadmapHealth: '{actor:string} cambió el estado de una hoja de ruta a {health:string}',
   notificationNewSupportTicket: "Nuevo ticket de soporte de '{name}'",
   notificationSupportTicketAssigned: "Se te ha asignado un ticket de soporte de '{name}'",
   notificationViewTicket: 'Ver ticket',

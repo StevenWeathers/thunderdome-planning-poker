@@ -714,6 +714,7 @@ const fa: Translation = {
   userNotificationUnread: 'خوانده‌نشده',
   notificationAddedToTeam: "شما به تیم '{name}' اضافه شده‌اید",
   notificationViewTeam: 'مشاهده تیم',
+  notificationRoadmapHealth: '{actor:string} وضعیت یک نقشه راه را به {health:string} تغییر داد',
   notificationNewSupportTicket: "تیکت پشتیبانی جدید از '{name}'",
   notificationSupportTicketAssigned: "یک تیکت پشتیبانی از '{name}' به شما واگذار شد",
   notificationViewTicket: 'مشاهده تیکت',

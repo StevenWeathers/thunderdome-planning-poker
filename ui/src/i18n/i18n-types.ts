@@ -2883,6 +2883,12 @@ type RootTranslation = {
 	 */
 	notificationViewTeam: string
 	/**
+	 * {​a​c​t​o​r​}​ ​s​e​t​ ​t​h​e​ ​s​t​a​t​u​s​ ​o​f​ ​a​ ​r​o​a​d​m​a​p​ ​t​o​ ​{​h​e​a​l​t​h​}
+	 * @param {string} actor
+	 * @param {string} health
+	 */
+	notificationRoadmapHealth: RequiredParams<'actor' | 'health'>
+	/**
 	 * N​e​w​ ​s​u​p​p​o​r​t​ ​t​i​c​k​e​t​ ​f​r​o​m​ ​'​{​n​a​m​e​}​'
 	 * @param {unknown} name
 	 */
@@ -11693,6 +11699,10 @@ export type TranslationFunctions = {
 	 * View Team
 	 */
 	notificationViewTeam: () => LocalizedString
+	/**
+	 * {actor} set the status of a roadmap to {health}
+	 */
+	notificationRoadmapHealth: (arg: { actor: string, health: string }) => LocalizedString
 	/**
 	 * New support ticket from '{name}'
 	 */
