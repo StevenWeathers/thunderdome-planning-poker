@@ -1042,9 +1042,18 @@ department or organization brings together work from several projects. Roadmaps 
 - Drag a bar to move a work item or release, or drag either end of the bar to change its start or end date. With a bar
   focused, the left and right arrow keys move it a day, and Shift with an arrow key moves its end. This saves the dates on
   the work item or release itself, as editing it there would, so it needs the same permission. If the change isn't
-  allowed, the bar goes back and you are told. Work in a project you can't open can't be changed.
+  allowed, the bar goes back and you are told. Bars you may not change have no handles: a release needs project admin,
+  a work item any role but viewer. Work in a project you can't open can't be changed.
 - Filter a roadmap by text in the key or title, status, work items or releases, and project, and group the timeline by
   status, project or type. The filters and grouping are kept in the page's address, so a link shares the view.
+- **Progress.** An epic, or any work item with items under it, and a release, show how many of the work under it is done,
+  as a fill in its bar and in the list. The top of a roadmap says how many of its work items are done.
+- **Dependencies.** Where one work item on the roadmap **blocks** another, an arrow runs from the end of the blocker to
+  the start of the blocked item. It is red, with a warning in the list, when the blocker is not done and ends after the
+  other starts. Only links between work you can open are drawn. Links themselves are added on the work item.
+- **Health.** An admin can post a status update on a roadmap: **On track**, **At risk** or **Off track**, with a note.
+  The latest update is the roadmap's health, shown on the roadmap and in the list of roadmaps. The last five updates
+  are shown, newest first.
 
 ### Watching and Notifications
 

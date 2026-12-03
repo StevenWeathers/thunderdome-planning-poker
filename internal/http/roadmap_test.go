@@ -24,6 +24,7 @@ type roadmapStub struct {
 	viewer thunderdome.ItemViewer
 	text   string
 	limit  int
+	update thunderdome.RoadmapUpdateInput
 }
 
 func (s *roadmapStub) ListRoadmaps(_ context.Context, scope thunderdome.RoadmapScope) ([]*thunderdome.Roadmap, error) {
@@ -224,6 +225,53 @@ func TestRoadmapCandidates(t *testing.T) {
 				assert.Equal(t, tt.text, stub.text)
 				assert.Equal(t, thunderdome.RoadmapCandidatesLimit, stub.limit)
 				assert.Equal(t, thunderdome.RoadmapScope{OrganizationID: scopeProjectID}, stub.scope)
+			}
+		})
+	}
+}
+
+func (s *roadmapStub) CreateRoadmapUpdate(_ context.Context, scope thunderdome.RoadmapScope, _ string, _ string,
+	input thunderdome.RoadmapUpdateInput,
+) (*thunderdome.RoadmapUpdate, error) {
+	s.scope, s.update = scope, input
+	return &thunderdome.RoadmapUpdate{}, s.err
+}
+
+func TestRoadmapUpdatePost(t *testing.T) {
+	validate = validator.New()
+
+	tests := []struct {
+		name   string
+		body   string
+		err    error
+		status int
+		want   thunderdome.RoadmapUpdateInput
+	}{
+		{name: "posts the update", body: `{"health":" at_risk ","body":" slipping "}`, status: http.StatusOK,
+			want: thunderdome.RoadmapUpdateInput{Health: "at_risk", Body: "slipping"}},
+		{name: "health is needed", body: `{"body":"x"}`, status: http.StatusBadRequest},
+		{name: "health must be known", body: `{"health":"fine"}`, status: http.StatusBadRequest},
+		{name: "missing roadmap", body: `{"health":"on_track"}`, err: thunderdome.ErrRoadmapNotFound,
+			status: http.StatusNotFound},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &roadmapStub{err: tt.err}
+			s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), RoadmapDataSvc: stub}
+			ctx := context.WithValue(context.Background(), contextKeyUserID, ownerUserID)
+			ctx = context.WithValue(ctx, contextKeyUserType, thunderdome.RegisteredUserType)
+			req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/", strings.NewReader(tt.body))
+			req.SetPathValue("teamId", scopeProjectID)
+			req.SetPathValue("roadmapId", scopeLookupID)
+			rec := httptest.NewRecorder()
+
+			s.handleRoadmapUpdatePost("teamId")(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			if tt.status == http.StatusOK {
+				assert.Equal(t, tt.want, stub.update)
+				assert.Equal(t, thunderdome.RoadmapScope{TeamID: scopeProjectID}, stub.scope)
 			}
 		})
 	}

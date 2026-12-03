@@ -223,4 +223,67 @@ test.describe("Project roadmaps", { tag: ["@project"] }, () => {
     await page.getByRole("combobox", { name: "Group by" }).selectOption("project");
     await expect(page.getByTestId("timeline-group")).toHaveCount(1);
   });
+
+  test("an admin posts a status update that gives the roadmap its health", async ({
+    page,
+    browser,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `r${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const admin = await seeder.createUser(`RHA ${run}`, `roadmap-h-${run}@thunderdome.dev`);
+    const member = await seeder.createUser(`RHM ${run}`, `roadmap-hm-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = ANY($1)", [
+      [admin.id, member.id],
+    ]);
+    const org = await seeder.createOrganization(`Roadmap Org ${run}`, admin.id);
+    const team = await seeder.createOrgTeam(`Roadmap Team ${run}`, org.id);
+    await seeder.addUserToTeam(admin.id, team.id, "ADMIN");
+    await seeder.addUserToTeam(member.id, team.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('RMH', $1, $2) RETURNING id`,
+      [`Roadmap ${run}`, team.id],
+    );
+    const release = await pool.query(
+      `INSERT INTO thunderdome.project_release (project_id, name, start_date, target_date)
+        VALUES ($1, 'Launch', '2030-01-01', '2030-03-31') RETURNING id`,
+      [rows[0].id],
+    );
+    const roadmap = await pool.query(
+      `INSERT INTO thunderdome.roadmap (name, team_id) VALUES ('Health plan', $1) RETURNING id`,
+      [team.id],
+    );
+    await pool.query(
+      `INSERT INTO thunderdome.roadmap_item (roadmap_id, release_id, position) VALUES ($1, $2, 1)`,
+      [roadmap.rows[0].id, release.rows[0].id],
+    );
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(admin.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const address = `/team/${team.id}/roadmaps/${roadmap.rows[0].id}`;
+    await page.goto(address);
+    await page.getByRole("combobox", { name: "Health" }).selectOption("at_risk");
+    await page.getByTestId("roadmap-update-note").fill("Waiting on the vendor");
+    await page.getByTestId("roadmap-update-post").click();
+    await expect(page.getByTestId("roadmap-update")).toContainText("Waiting on the vendor");
+
+    // the list of roadmaps shows the health too
+    await page.goto(`/team/${team.id}/roadmaps`);
+    await expect(page.getByTestId("roadmap-row").getByTestId("roadmap-health")).toHaveText(
+      "At risk",
+    );
+
+    // a member reads the update but can't post one
+    const memberPage = await (await browser.newContext()).newPage();
+    const memberLogin = new LoginPage(memberPage);
+    await memberLogin.goto();
+    await memberLogin.login(member.email, password);
+    await expect(memberPage.locator("h1")).toContainText("Welcome back");
+    await memberPage.goto(address);
+    await expect(memberPage.getByTestId("roadmap-update")).toContainText("Waiting on the vendor");
+    await expect(memberPage.getByTestId("roadmap-update-post")).toHaveCount(0);
+  });
 });

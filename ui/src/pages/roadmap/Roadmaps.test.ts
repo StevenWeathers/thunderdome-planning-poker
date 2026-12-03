@@ -38,6 +38,7 @@ function setup(teamRole: string, props: Record<string, any>, responses: Record<s
   const xfetch = vi.fn((url: string, config?: any) => {
     const base: Record<string, any> = {
       '/api/teams/t1': { data: { team: { name: 'Core' }, teamRole } },
+      '/api/teams/t1/roadmaps/r1/updates': { data: [] },
       ...responses,
     };
 
@@ -341,5 +342,93 @@ describe('Roadmap dates the viewer may not change', () => {
     (bars.nth(1).element() as HTMLElement).focus();
     await userEvent.keyboard('{ArrowRight}');
     expect(xfetch).not.toHaveBeenCalledWith(expect.stringContaining('/releases/rel-1'), expect.anything());
+  });
+});
+
+describe('Roadmap planning', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
+  const planned = {
+    '/api/teams/t1/roadmaps/r1': { data: roadmap('r1', '2027 H1') },
+    '/api/teams/t1/roadmaps/r1/items': {
+      data: [
+        item('a', {
+          itemKey: 'APP-1',
+          title: 'Backend',
+          startDate: '2027-01-01',
+          endDate: '2027-02-20',
+          progress: { toDo: 1, inProgress: 0, done: 3 },
+        }),
+        item('b', {
+          itemKey: 'APP-2',
+          title: 'Frontend',
+          startDate: '2027-02-01',
+          endDate: '2027-03-01',
+          blockedBy: ['a'],
+        }),
+      ],
+    },
+  };
+
+  it('shows progress, dependencies and a warning when the blocker ends late', async () => {
+    setup('MEMBER', { roadmapId: 'r1' }, planned);
+
+    await expect.element(page.getByTestId('roadmap-progress')).toHaveTextContent('0 of 2 work items done');
+    await expect.element(page.getByTestId('roadmap-item-progress')).toHaveTextContent('3 of 4 done');
+    await expect.element(page.getByTestId('timeline-progress')).toBeInTheDocument();
+    await expect.element(page.getByTestId('timeline-arrow-late')).toBeInTheDocument();
+    await expect.element(page.getByTestId('roadmap-item-conflict')).toHaveTextContent('Blocked by APP-1');
+  });
+
+  it('draws an arrow that is not late when the blocker ends first', async () => {
+    const early = structuredClone(planned);
+    early['/api/teams/t1/roadmaps/r1/items'].data[0].endDate = '2027-01-20';
+    setup('MEMBER', { roadmapId: 'r1' }, early);
+
+    await expect.element(page.getByTestId('timeline-arrow')).toBeInTheDocument();
+    expect(page.getByTestId('timeline-arrow-late').query()).toBeNull();
+    expect(page.getByTestId('roadmap-item-conflict').query()).toBeNull();
+  });
+
+  it('shows how the roadmap is going, and lets an admin post an update', async () => {
+    const { xfetch } = setup(
+      'ADMIN',
+      { roadmapId: 'r1' },
+      {
+        ...planned,
+        '/api/teams/t1/roadmaps/r1/updates': {
+          data: [
+            {
+              id: 'u1',
+              health: 'at_risk',
+              body: 'Behind on the backend',
+              authorName: 'Sam',
+              createdAt: '2027-01-05T10:00:00Z',
+            },
+          ],
+        },
+      },
+    );
+
+    await expect.element(page.getByTestId('roadmap-update')).toHaveTextContent('Behind on the backend');
+    await expect.element(page.getByTestId('roadmap-health').first()).toHaveTextContent('At risk');
+
+    await userEvent.fill(page.getByTestId('roadmap-update-note'), 'Back on track');
+    await userEvent.click(page.getByTestId('roadmap-update-post'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/roadmaps/r1/updates', {
+      method: 'POST',
+      body: { health: 'at_risk', body: 'Back on track' },
+    });
+  });
+
+  it('leaves posting updates to admins', async () => {
+    setup('MEMBER', { roadmapId: 'r1' }, planned);
+
+    await expect.element(page.getByTestId('roadmap-updates')).toBeVisible();
+    expect(page.getByTestId('roadmap-update-post').query()).toBeNull();
   });
 });

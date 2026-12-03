@@ -110,6 +110,7 @@ var workItemErrors = []struct {
 	{thunderdome.ErrRoadmapItemExists, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrRoadmapItemInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrRoadmapFull, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrRoadmapUpdateInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrReleaseNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrReleaseExists, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrReleaseInvalid, http.StatusBadRequest, EINVALID},

@@ -61,3 +61,33 @@ func TestRoadmapItemInputValidate(t *testing.T) {
 		})
 	}
 }
+
+func TestRoadmapUpdateInputNormalize(t *testing.T) {
+	tests := []struct {
+		name  string
+		input RoadmapUpdateInput
+		want  RoadmapUpdateInput
+		err   error
+	}{
+		{name: "tidies the note", input: RoadmapUpdateInput{Health: RoadmapHealthAtRisk, Body: " late "},
+			want: RoadmapUpdateInput{Health: RoadmapHealthAtRisk, Body: "late"}},
+		{name: "the note may be empty", input: RoadmapUpdateInput{Health: RoadmapHealthOnTrack},
+			want: RoadmapUpdateInput{Health: RoadmapHealthOnTrack}},
+		{name: "needs a known health", input: RoadmapUpdateInput{Health: "fine"}, err: ErrRoadmapUpdateInvalid},
+		{name: "note too long",
+			input: RoadmapUpdateInput{Health: RoadmapHealthOffTrack, Body: strings.Repeat("a", RoadmapUpdateMaxLength+1)},
+			err:   ErrRoadmapUpdateInvalid},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := tt.input.Normalize()
+			if tt.err != nil {
+				assert.ErrorIs(t, err, tt.err)
+				return
+			}
+			assert.NoError(t, err)
+			assert.Equal(t, tt.want, tt.input)
+		})
+	}
+}

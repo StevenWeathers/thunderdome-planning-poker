@@ -4,6 +4,7 @@
   import SolidButton from '../global/SolidButton.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import RoadmapForm from './RoadmapForm.svelte';
+  import RoadmapHealthBadge from './RoadmapHealthBadge.svelte';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -88,6 +89,9 @@
               {roadmap.name}
             </a>
             <span class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
+              {#if roadmap.health}
+                <RoadmapHealthBadge health={roadmap.health} />
+              {/if}
               {$LL.roadmapItemCount({ count: roadmap.itemCount })}
               {#if canManage}
                 <button

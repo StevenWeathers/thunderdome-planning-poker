@@ -441,3 +441,101 @@ func (s *Service) handleGetRoadmapCandidates(pathName string) http.HandlerFunc {
 		s.Success(w, r, http.StatusOK, candidates, nil)
 	}
 }
+
+type roadmapUpdateRequestBody struct {
+	Health string `json:"health" validate:"required"`
+	Body   string `json:"body"`
+}
+
+// handleGetRoadmapUpdates gets the status updates of a roadmap
+//
+//	@Summary		Get Roadmap Updates
+//	@Description	get the latest status updates of a roadmap, newest first. The newest says how the roadmap is going.
+//	@Tags			roadmap
+//	@Produce		json
+//	@Param			roadmapId	path		string	true	"the roadmap ID"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.RoadmapUpdate}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/roadmaps/{roadmapId}/updates [get]
+//	@Router			/teams/{teamId}/roadmaps/{roadmapId}/updates [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/updates [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/updates [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/updates [get]
+//	@Router			/organizations/{orgId}/roadmaps/{roadmapId}/updates [get]
+func (s *Service) handleGetRoadmapUpdates(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		scope, ok := s.roadmapScope(w, r, pathName)
+		if !ok {
+			return
+		}
+		ids, ok := s.pathIDs(w, r, "roadmapId")
+		if !ok {
+			return
+		}
+
+		updates, err := s.RoadmapDataSvc.ListRoadmapUpdates(r.Context(), scope, ids[0])
+		if err != nil {
+			s.workItemFailure(w, r, "list roadmap updates", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, updates, nil)
+	}
+}
+
+// handleRoadmapUpdatePost posts a status update on a roadmap
+//
+//	@Summary		Post Roadmap Update
+//	@Description	posts how a roadmap is going: on_track, at_risk or off_track, with a note. For admins.
+//	@Tags			roadmap
+//	@Produce		json
+//	@Param			roadmapId	path		string						true	"the roadmap ID"
+//	@Param			update		body		roadmapUpdateRequestBody	true	"the status update"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.RoadmapUpdate}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/roadmaps/{roadmapId}/updates [post]
+//	@Router			/teams/{teamId}/roadmaps/{roadmapId}/updates [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/updates [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/updates [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/updates [post]
+//	@Router			/organizations/{orgId}/roadmaps/{roadmapId}/updates [post]
+func (s *Service) handleRoadmapUpdatePost(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		scope, ok := s.roadmapScope(w, r, pathName)
+		if !ok {
+			return
+		}
+		ids, ok := s.pathIDs(w, r, "roadmapId")
+		if !ok {
+			return
+		}
+		var body roadmapUpdateRequestBody
+		if !s.decodeBody(w, r, &body) {
+			return
+		}
+		if err := validate.Struct(body); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+		input := thunderdome.RoadmapUpdateInput{Health: strings.TrimSpace(body.Health), Body: body.Body}
+		if err := input.Normalize(); err != nil {
+			s.workItemFailure(w, r, "validate roadmap update", err)
+			return
+		}
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+
+		update, err := s.RoadmapDataSvc.CreateRoadmapUpdate(r.Context(), scope, ids[0], userID, input)
+		if err != nil {
+			s.workItemFailure(w, r, "post roadmap update", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, update, nil)
+	}
+}

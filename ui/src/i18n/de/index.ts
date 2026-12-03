@@ -1523,6 +1523,20 @@ const de: Translation = {
   roadmapFiltersClear: 'Filter zurücksetzen',
   roadmapEditHint:
     'Ziehen Sie einen Balken, um ihn zu verschieben, oder seine Enden, um die Daten zu ändern. Bei fokussiertem Balken verschieben die Pfeiltasten ihn um einen Tag, und Umschalt mit einer Pfeiltaste verschiebt sein Ende.',
+  roadmapProgressSummary: '{done} von {total} Arbeitselementen erledigt',
+  roadmapItemProgress: '{done} von {total} erledigt',
+  roadmapBlockedLate: 'Blockiert durch {key}, das nach dem Start endet',
+  roadmapDependencyLegend:
+    'Pfeile führen von der blockierenden Arbeit zur blockierten, rot, wenn der Blocker nach dem Start der anderen endet.',
+  roadmapHealth: 'Zustand',
+  roadmapHealthNone: 'Noch keine Updates',
+  roadmapHealthOnTrack: 'Im Plan',
+  roadmapHealthAtRisk: 'Gefährdet',
+  roadmapHealthOffTrack: 'Nicht im Plan',
+  roadmapUpdatePost: 'Update veröffentlichen',
+  roadmapUpdateNote: 'Was hat sich geändert? (optional)',
+  roadmapUpdatePosted: 'Update veröffentlicht.',
+  roadmapUpdateError: 'Das Update konnte nicht veröffentlicht werden.',
   roadmapDatesError:
     'Die Daten konnten nicht geändert werden. Möglicherweise fehlt die Berechtigung, oder sie sind in falscher Reihenfolge.',
   backlog: 'Backlog',

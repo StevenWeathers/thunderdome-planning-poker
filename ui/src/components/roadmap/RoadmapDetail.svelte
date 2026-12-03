@@ -1,11 +1,13 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Lock, X } from '@lucide/svelte';
+  import { Lock, TriangleAlert, X } from '@lucide/svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import Timeline from '../timeline/Timeline.svelte';
   import AddRoadmapItems from './AddRoadmapItems.svelte';
+  import RoadmapHealth from './RoadmapHealth.svelte';
+  import { blockerConflicts, roadmapItemProgress, roadmapProgress } from './roadmapPlan';
   import { timelineZooms, type TimelineZoom } from '../timeline/timelineLayout';
   import { roadmapItemHref, roadmapRows } from './roadmapScope';
   import { saveRoadmapItemDates } from './roadmapDates';
@@ -83,6 +85,9 @@
     months: $LL.timelineZoomMonths(),
     quarters: $LL.timelineZoomQuarters(),
   });
+  const progress = $derived(roadmapProgress(items));
+  // the work that is to end after what it blocks starts
+  const conflicts = $derived(blockerConflicts(items));
   const dates = (item: RoadmapItem) => [item.startDate, item.endDate].filter(Boolean).join(' – ');
 
   function load() {
@@ -149,6 +154,8 @@
       {/if}
     </div>
 
+    <RoadmapHealth {xfetch} {notifications} {roadmapPrefix} {canManage} />
+
     {#if items.length === 0}
       <p class="py-8 text-center text-gray-600 dark:text-gray-400" data-testid="roadmap-items-none">
         {$LL.roadmapItemsNone()}
@@ -205,9 +212,30 @@
         </p>
       {/if}
 
+      {#if progress.total > 0}
+        <div class="mb-4" data-testid="roadmap-progress">
+          <p class="mb-1 text-sm text-gray-600 dark:text-gray-400">
+            {$LL.roadmapProgressSummary({ done: progress.done, total: progress.total })}
+          </p>
+          <div
+            class="h-2 overflow-hidden rounded bg-gray-200 dark:bg-gray-700"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={progress.total}
+            aria-valuenow={progress.done}
+            aria-label={$LL.roadmapProgressSummary({ done: progress.done, total: progress.total })}
+          >
+            <div class="h-full bg-green-500" style="width: {(progress.done / progress.total) * 100}%"></div>
+          </div>
+        </div>
+      {/if}
+
       <section class="mb-8">
         <Timeline {rows} {zoom} {today} locale={$locale} testid="roadmap-timeline" onChange={changeDates} />
         <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">{$LL.roadmapEditHint()}</p>
+        {#if items.some(item => item.blockedBy?.length)}
+          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.roadmapDependencyLegend()}</p>
+        {/if}
       </section>
 
       <ul class="space-y-2" data-testid="roadmap-items">
@@ -246,8 +274,20 @@
               {:else}
                 {item.projectName}
               {/if}
+              {#if roadmapItemProgress(item)}
+                {@const counted = roadmapItemProgress(item)!}
+                <span data-testid="roadmap-item-progress">
+                  {$LL.roadmapItemProgress({ done: counted.done, total: counted.total })}
+                </span>
+              {/if}
               {#if dates(item)}
                 <span>{dates(item)}</span>
+              {/if}
+              {#if conflicts.get(item.id)}
+                <span class="flex items-center gap-1 text-red-700 dark:text-red-400" data-testid="roadmap-item-conflict">
+                  <TriangleAlert class="h-4 w-4" />
+                  {$LL.roadmapBlockedLate({ key: conflicts.get(item.id)!.map(blocker => blocker.itemKey || blocker.title).join(', ') })}
+                </span>
               {/if}
               {#if canManage}
                 <button

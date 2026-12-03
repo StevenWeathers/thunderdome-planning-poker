@@ -996,4 +996,6 @@ type RoadmapDataSvc interface {
 	AddRoadmapItem(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, viewer thunderdome.ItemViewer, input thunderdome.RoadmapItemInput) (*thunderdome.RoadmapItem, error)
 	RemoveRoadmapItem(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, roadmapItemID string) error
 	ListRoadmapCandidates(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, viewer thunderdome.ItemViewer, text string, limit int) ([]*thunderdome.RoadmapItem, error)
+	ListRoadmapUpdates(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) ([]*thunderdome.RoadmapUpdate, error)
+	CreateRoadmapUpdate(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, input thunderdome.RoadmapUpdateInput) (*thunderdome.RoadmapUpdate, error)
 }

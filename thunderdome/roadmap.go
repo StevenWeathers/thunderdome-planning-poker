@@ -14,6 +14,17 @@ const (
 	RoadmapDescriptionMaxLength = 2000
 	// RoadmapMaxItems is the most items and releases one roadmap holds
 	RoadmapMaxItems = 500
+	// RoadmapUpdateMaxLength is the longest note of a roadmap status update
+	RoadmapUpdateMaxLength = 2000
+	// RoadmapUpdatesLimit is the most status updates listed for a roadmap
+	RoadmapUpdatesLimit = 50
+)
+
+// How a roadmap is going, as its latest status update says
+const (
+	RoadmapHealthOnTrack  = "on_track"
+	RoadmapHealthAtRisk   = "at_risk"
+	RoadmapHealthOffTrack = "off_track"
 )
 
 // What a roadmap item refers to
@@ -36,6 +47,8 @@ var (
 	// ErrRoadmapItemInvalid is returned when the work item or release is not given, doesn't exist, belongs to a
 	// project outside the roadmap's owner, or is in a project the person can't open
 	ErrRoadmapItemInvalid = errors.New("ROADMAP_ITEM_INVALID")
+	// ErrRoadmapUpdateInvalid is returned when a status update has no valid health, or a note that is too long
+	ErrRoadmapUpdateInvalid = errors.New("ROADMAP_UPDATE_INVALID")
 	// ErrRoadmapFull is returned when the roadmap holds as many items as it can
 	ErrRoadmapFull = errors.New("ROADMAP_FULL")
 )
@@ -54,13 +67,15 @@ type Roadmap struct {
 	Name        string `json:"name"`
 	Description string `json:"description"`
 	// the owner, only the one it has is set
-	ProjectID      string    `json:"projectId,omitempty"`
-	TeamID         string    `json:"teamId,omitempty"`
-	DepartmentID   string    `json:"departmentId,omitempty"`
-	OrganizationID string    `json:"organizationId,omitempty"`
-	ItemCount      int       `json:"itemCount"`
-	CreatedAt      time.Time `json:"createdAt"`
-	UpdatedAt      time.Time `json:"updatedAt"`
+	ProjectID      string `json:"projectId,omitempty"`
+	TeamID         string `json:"teamId,omitempty"`
+	DepartmentID   string `json:"departmentId,omitempty"`
+	OrganizationID string `json:"organizationId,omitempty"`
+	// Health is that of the latest status update, empty when there is none
+	Health    string    `json:"health,omitempty"`
+	ItemCount int       `json:"itemCount"`
+	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
 }
 
 // RoadmapInput holds the values a roadmap is created or updated with
@@ -123,6 +138,11 @@ type RoadmapItem struct {
 	// CanEdit is whether the viewer may change the dates: of a work item, as a project member who is not a viewer, and
 	// of a release, as a project admin
 	CanEdit bool `json:"canEdit"`
+	// Progress counts the work items under an epic, or in a release, by status category. It is left out for other
+	// work items, and when restricted.
+	Progress *ItemProgress `json:"progress,omitempty"`
+	// BlockedBy lists the places on this roadmap of the work items that block this one, when the viewer can open both
+	BlockedBy []string `json:"blockedBy,omitempty"`
 	// ReleasedAt is set once a release is released
 	ReleasedAt *time.Time `json:"releasedAt,omitempty"`
 	Restricted bool       `json:"restricted"`
@@ -130,3 +150,33 @@ type RoadmapItem struct {
 
 // RoadmapCandidatesLimit is the most work items, and the most releases, listed as ones to put on a roadmap
 const RoadmapCandidatesLimit = 20
+
+// RoadmapUpdateInput is a status update to post on a roadmap
+type RoadmapUpdateInput struct {
+	Health string
+	Body   string
+}
+
+// Normalize tidies and validates the values
+func (r *RoadmapUpdateInput) Normalize() error {
+	r.Body = strings.TrimSpace(strings.ToValidUTF8(r.Body, ""))
+	switch r.Health {
+	case RoadmapHealthOnTrack, RoadmapHealthAtRisk, RoadmapHealthOffTrack:
+	default:
+		return ErrRoadmapUpdateInvalid
+	}
+	if utf8.RuneCountInString(r.Body) > RoadmapUpdateMaxLength {
+		return ErrRoadmapUpdateInvalid
+	}
+
+	return nil
+}
+
+// RoadmapUpdate is how a roadmap was going when someone posted it
+type RoadmapUpdate struct {
+	ID         string    `json:"id"`
+	Health     string    `json:"health"`
+	Body       string    `json:"body"`
+	AuthorName string    `json:"authorName"`
+	CreatedAt  time.Time `json:"createdAt"`
+}

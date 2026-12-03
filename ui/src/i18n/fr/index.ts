@@ -1526,6 +1526,20 @@ const fr: Translation = {
   roadmapFiltersClear: 'Effacer les filtres',
   roadmapEditHint:
     'Faites glisser une barre pour la déplacer, ou ses extrémités pour changer les dates. Avec une barre sélectionnée, les flèches la déplacent d’un jour, et Maj avec une flèche déplace sa fin.',
+  roadmapProgressSummary: '{done} éléments de travail terminés sur {total}',
+  roadmapItemProgress: '{done} terminés sur {total}',
+  roadmapBlockedLate: 'Bloqué par {key}, qui se termine après le début de celui-ci',
+  roadmapDependencyLegend:
+    'Les flèches vont du travail bloquant à celui qu’il bloque, en rouge si le bloqueur se termine après le début de l’autre.',
+  roadmapHealth: 'Santé',
+  roadmapHealthNone: 'Aucune mise à jour pour l’instant',
+  roadmapHealthOnTrack: 'Dans les temps',
+  roadmapHealthAtRisk: 'À risque',
+  roadmapHealthOffTrack: 'Hors des temps',
+  roadmapUpdatePost: 'Publier une mise à jour',
+  roadmapUpdateNote: 'Qu’est-ce qui a changé ? (facultatif)',
+  roadmapUpdatePosted: 'Mise à jour publiée.',
+  roadmapUpdateError: 'Impossible de publier la mise à jour.',
   roadmapDatesError:
     'Impossible de modifier les dates. Vous n’y êtes peut-être pas autorisé, ou elles sont dans le mauvais ordre.',
   backlog: 'Backlog',

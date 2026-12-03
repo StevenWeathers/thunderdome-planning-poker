@@ -115,6 +115,76 @@ func TestRoadmap(t *testing.T) {
 		assert.Equal(t, 3, got.ItemCount)
 	})
 
+	t.Run("status updates give the roadmap its health, newest first", func(t *testing.T) {
+		r := create(projectScope, "Health")
+		assert.Empty(t, r.Health)
+
+		for _, input := range []thunderdome.RoadmapUpdateInput{
+			{Health: thunderdome.RoadmapHealthOnTrack, Body: "all well"},
+			{Health: thunderdome.RoadmapHealthAtRisk, Body: "slipping"},
+		} {
+			posted, err := roadmaps.CreateRoadmapUpdate(ctx, projectScope, r.ID, author, input)
+			require.NoError(t, err)
+			assert.Equal(t, input.Body, posted.Body)
+		}
+
+		got, err := roadmaps.GetRoadmap(ctx, projectScope, r.ID)
+		require.NoError(t, err)
+		assert.Equal(t, thunderdome.RoadmapHealthAtRisk, got.Health)
+
+		updates, err := roadmaps.ListRoadmapUpdates(ctx, projectScope, r.ID)
+		require.NoError(t, err)
+		require.Len(t, updates, 2)
+		assert.Equal(t, "slipping", updates[0].Body)
+		assert.NotEmpty(t, updates[0].AuthorName)
+
+		_, err = roadmaps.CreateRoadmapUpdate(ctx, teamScope, r.ID, author,
+			thunderdome.RoadmapUpdateInput{Health: thunderdome.RoadmapHealthOnTrack})
+		assert.ErrorIs(t, err, thunderdome.ErrRoadmapNotFound)
+	})
+
+	t.Run("progress of epics and releases, and what blocks what", func(t *testing.T) {
+		lookups, err := items.GetProjectItemLookups(ctx, f.teamProject)
+		require.NoError(t, err)
+		epic, err := items.CreateItem(ctx, f.teamProject, author,
+			thunderdome.ItemInput{Title: "epic", TypeID: findLookup(lookups.Types, "epic").ID})
+		require.NoError(t, err)
+		for _, status := range []string{"to-do", "in-progress", "to-do"} {
+			_, err := items.CreateItem(ctx, f.teamProject, author, thunderdome.ItemInput{
+				Title: "child " + status, TypeID: findLookup(lookups.Types, "story").ID, ParentID: epic.ID,
+				StatusID: findLookup(lookups.Statuses, status).ID,
+			})
+			require.NoError(t, err)
+		}
+		blocked := newItem(f.teamProject, "blocked")
+		_, err = d.DB.Exec(`INSERT INTO thunderdome.project_item_link (source_item_id, target_item_id, link_type)
+			VALUES ($1, $2, 'blocks')`, teamItem, blocked)
+		require.NoError(t, err)
+
+		r := create(projectScope, "Progress")
+		var places = map[string]string{}
+		for name, input := range map[string]thunderdome.RoadmapItemInput{
+			"epic": {ItemID: epic.ID}, "blocker": {ItemID: teamItem}, "blocked": {ItemID: blocked},
+		} {
+			added, err := roadmaps.AddRoadmapItem(ctx, projectScope, r.ID, author, admin, input)
+			require.NoError(t, err)
+			places[name] = added.ID
+		}
+
+		listed, err := roadmaps.ListRoadmapItems(ctx, projectScope, r.ID, admin)
+		require.NoError(t, err)
+		byTitle := map[string]*thunderdome.RoadmapItem{}
+		for _, item := range listed {
+			byTitle[item.Title] = item
+		}
+		require.NotNil(t, byTitle["epic"].Progress)
+		assert.Equal(t, 2, byTitle["epic"].Progress.ToDo)
+		assert.Equal(t, 1, byTitle["epic"].Progress.InProgress)
+		assert.Nil(t, byTitle["team work"].Progress)
+		assert.Equal(t, []string{places["blocker"]}, byTitle["blocked"].BlockedBy)
+		assert.Empty(t, byTitle["team work"].BlockedBy)
+	})
+
 	t.Run("who may change the dates follows the project's rules", func(t *testing.T) {
 		r := create(teamScope, "Editable")
 		for _, input := range []thunderdome.RoadmapItemInput{{ItemID: teamItem}, {ReleaseID: release.ID}} {

@@ -6075,6 +6075,63 @@ type RootTranslation = {
 	 */
 	roadmapEditHint: string
 	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​w​o​r​k​ ​i​t​e​m​s​ ​d​o​n​e
+	 * @param {unknown} done
+	 * @param {unknown} total
+	 */
+	roadmapProgressSummary: RequiredParams<'done' | 'total'>
+	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​d​o​n​e
+	 * @param {unknown} done
+	 * @param {unknown} total
+	 */
+	roadmapItemProgress: RequiredParams<'done' | 'total'>
+	/**
+	 * B​l​o​c​k​e​d​ ​b​y​ ​{​k​e​y​}​,​ ​w​h​i​c​h​ ​e​n​d​s​ ​a​f​t​e​r​ ​t​h​i​s​ ​s​t​a​r​t​s
+	 * @param {unknown} key
+	 */
+	roadmapBlockedLate: RequiredParams<'key'>
+	/**
+	 * A​r​r​o​w​s​ ​r​u​n​ ​f​r​o​m​ ​t​h​e​ ​w​o​r​k​ ​t​h​a​t​ ​b​l​o​c​k​s​ ​t​o​ ​t​h​e​ ​w​o​r​k​ ​i​t​ ​b​l​o​c​k​s​,​ ​i​n​ ​r​e​d​ ​w​h​e​n​ ​t​h​e​ ​b​l​o​c​k​e​r​ ​e​n​d​s​ ​a​f​t​e​r​ ​t​h​e​ ​o​t​h​e​r​ ​s​t​a​r​t​s​.
+	 */
+	roadmapDependencyLegend: string
+	/**
+	 * H​e​a​l​t​h
+	 */
+	roadmapHealth: string
+	/**
+	 * N​o​ ​u​p​d​a​t​e​s​ ​y​e​t
+	 */
+	roadmapHealthNone: string
+	/**
+	 * O​n​ ​t​r​a​c​k
+	 */
+	roadmapHealthOnTrack: string
+	/**
+	 * A​t​ ​r​i​s​k
+	 */
+	roadmapHealthAtRisk: string
+	/**
+	 * O​f​f​ ​t​r​a​c​k
+	 */
+	roadmapHealthOffTrack: string
+	/**
+	 * P​o​s​t​ ​u​p​d​a​t​e
+	 */
+	roadmapUpdatePost: string
+	/**
+	 * W​h​a​t​ ​c​h​a​n​g​e​d​?​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	roadmapUpdateNote: string
+	/**
+	 * U​p​d​a​t​e​ ​p​o​s​t​e​d​.
+	 */
+	roadmapUpdatePosted: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​p​o​s​t​ ​t​h​e​ ​u​p​d​a​t​e​.
+	 */
+	roadmapUpdateError: string
+	/**
 	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​d​a​t​e​s​.​ ​Y​o​u​ ​m​a​y​ ​n​o​t​ ​b​e​ ​a​l​l​o​w​e​d​ ​t​o​,​ ​o​r​ ​t​h​e​y​ ​a​r​e​ ​o​u​t​ ​o​f​ ​o​r​d​e​r​.
 	 */
 	roadmapDatesError: string
@@ -14480,6 +14537,58 @@ export type TranslationFunctions = {
 	 * Drag a bar to move it, or drag its ends to change the dates. With a bar focused, the arrow keys move it by a day, and Shift with an arrow key moves its end.
 	 */
 	roadmapEditHint: () => LocalizedString
+	/**
+	 * {done} of {total} work items done
+	 */
+	roadmapProgressSummary: (arg: { done: unknown, total: unknown }) => LocalizedString
+	/**
+	 * {done} of {total} done
+	 */
+	roadmapItemProgress: (arg: { done: unknown, total: unknown }) => LocalizedString
+	/**
+	 * Blocked by {key}, which ends after this starts
+	 */
+	roadmapBlockedLate: (arg: { key: unknown }) => LocalizedString
+	/**
+	 * Arrows run from the work that blocks to the work it blocks, in red when the blocker ends after the other starts.
+	 */
+	roadmapDependencyLegend: () => LocalizedString
+	/**
+	 * Health
+	 */
+	roadmapHealth: () => LocalizedString
+	/**
+	 * No updates yet
+	 */
+	roadmapHealthNone: () => LocalizedString
+	/**
+	 * On track
+	 */
+	roadmapHealthOnTrack: () => LocalizedString
+	/**
+	 * At risk
+	 */
+	roadmapHealthAtRisk: () => LocalizedString
+	/**
+	 * Off track
+	 */
+	roadmapHealthOffTrack: () => LocalizedString
+	/**
+	 * Post update
+	 */
+	roadmapUpdatePost: () => LocalizedString
+	/**
+	 * What changed? (optional)
+	 */
+	roadmapUpdateNote: () => LocalizedString
+	/**
+	 * Update posted.
+	 */
+	roadmapUpdatePosted: () => LocalizedString
+	/**
+	 * Couldn't post the update.
+	 */
+	roadmapUpdateError: () => LocalizedString
 	/**
 	 * Couldn't change the dates. You may not be allowed to, or they are out of order.
 	 */

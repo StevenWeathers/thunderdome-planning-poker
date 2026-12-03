@@ -69,12 +69,14 @@ func viewerParam(viewer thunderdome.ItemViewer) string {
 
 const roadmapColumns = `r.id, r.name, r.description, COALESCE(r.project_id::text, ''), COALESCE(r.team_id::text, ''),
 	COALESCE(r.department_id::text, ''), COALESCE(r.organization_id::text, ''),
+	COALESCE((SELECT u.health FROM thunderdome.roadmap_update u WHERE u.roadmap_id = r.id
+		ORDER BY u.created_at DESC, u.id LIMIT 1), ''),
 	(SELECT COUNT(*) FROM thunderdome.roadmap_item ri WHERE ri.roadmap_id = r.id), r.created_at, r.updated_at`
 
 func scanRoadmap(row interface{ Scan(dest ...any) error }) (*thunderdome.Roadmap, error) {
 	r := &thunderdome.Roadmap{}
 	if err := row.Scan(&r.ID, &r.Name, &r.Description, &r.ProjectID, &r.TeamID, &r.DepartmentID, &r.OrganizationID,
-		&r.ItemCount, &r.CreatedAt, &r.UpdatedAt); err != nil {
+		&r.Health, &r.ItemCount, &r.CreatedAt, &r.UpdatedAt); err != nil {
 		return nil, err
 	}
 

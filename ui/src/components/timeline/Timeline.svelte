@@ -14,6 +14,12 @@
     editable?: boolean;
     /** rows with the same group in a run are listed under its heading */
     group?: string;
+    /** the share of the work done under it, 0 to 1, drawn in the bar */
+    progress?: number;
+    /** IDs of the rows whose work blocks this one, drawn as arrows */
+    blockedBy?: string[];
+    /** its work is done, so it is no problem for the rows it blocks when it ends late */
+    done?: boolean;
   };
 </script>
 
@@ -41,6 +47,44 @@
   let drag = $state<{ id: string; mode: DragMode; delta: number; from: number; sign: number } | null>(null);
   // a drag ends with a click on the bar, which isn't meant to open it
   let dragged = false;
+
+  // heights in pixels of the month heading, of a row and of a group heading, to place the dependency arrows
+  const headHeight = 28;
+  const rowHeight = 36;
+  const groupHeight = 28;
+
+  // an arrow runs from the end of the work that blocks to the start of the work it blocks, in red when the one ends
+  // after the other starts
+  const arrows = $derived.by(() => {
+    const places = new Map<string, { bar: (typeof layout.bars)[number]; y: number }>();
+    let y = headHeight;
+    layout.bars.forEach((bar, index) => {
+      if (bar.entry.group !== undefined && bar.entry.group !== layout.bars[index - 1]?.entry.group) {
+        y += groupHeight;
+      }
+      places.set(bar.entry.id, { bar, y: y + rowHeight / 2 });
+      y += rowHeight;
+    });
+
+    const list: { id: string; x1: number; y1: number; x2: number; y2: number; late: boolean }[] = [];
+    for (const [id, to] of places) {
+      for (const fromId of to.bar.entry.blockedBy ?? []) {
+        const from = places.get(fromId);
+        if (from) {
+          list.push({
+            id: `${fromId}-${id}`,
+            x1: (from.bar.offset + from.bar.length) * pixels,
+            y1: from.y,
+            x2: to.bar.offset * pixels,
+            y2: to.y,
+            late: !from.bar.entry.done && from.bar.offset + from.bar.length - 1 > to.bar.offset,
+          });
+        }
+      }
+    }
+
+    return { list, height: y };
+  });
 
   const place = (bar: { entry: TimelineRow; offset: number; length: number }) =>
     drag && drag.id === bar.entry.id ? dragBar(bar.offset, bar.length, drag.mode, drag.delta) : bar;
@@ -96,7 +140,7 @@
 {#if layout.bars.length}
   <div class="overflow-x-auto rounded-lg bg-white shadow dark:bg-gray-800" data-testid={testid}>
     <div class="relative" style="width: calc(14rem + {layout.days * pixels}px)">
-      <div class="flex border-b border-gray-200 dark:border-gray-700">
+      <div class="flex h-7 border-b border-gray-200 dark:border-gray-700">
         <div class="sticky start-0 z-20 w-56 shrink-0 bg-white dark:bg-gray-800"></div>
         {#each layout.months as month (month.offset)}
           <div
@@ -110,7 +154,7 @@
       {#each layout.bars as bar, index (bar.entry.id)}
         {#if bar.entry.group !== undefined && bar.entry.group !== layout.bars[index - 1]?.entry.group}
           <div
-            class="flex border-b border-gray-100 bg-gray-50 dark:border-gray-700/50 dark:bg-gray-900/40"
+            class="flex h-7 border-b border-gray-100 bg-gray-50 dark:border-gray-700/50 dark:bg-gray-900/40"
             data-testid="timeline-group"
           >
             <h3
@@ -122,7 +166,7 @@
           </div>
         {/if}
         {@const shown = place(bar)}
-        <div class="flex items-center border-b border-gray-100 dark:border-gray-700/50" data-testid="timeline-row">
+        <div class="flex h-9 items-center border-b border-gray-100 dark:border-gray-700/50" data-testid="timeline-row">
           {#if bar.entry.href}
             <a
               href={bar.entry.href}
@@ -161,6 +205,13 @@
               onclick={(event: MouseEvent) => dragged && event.preventDefault()}
               ondragstart={(event: DragEvent) => event.preventDefault()}
             >
+              {#if bar.entry.progress !== undefined}
+                <span
+                  class="pointer-events-none absolute inset-y-0 start-0 rounded bg-black/30"
+                  style="width: {bar.entry.progress * 100}%"
+                  data-testid="timeline-progress"
+                ></span>
+              {/if}
               {#if bar.entry.editable}
                 <span
                   class="absolute inset-y-0 start-0 w-1.5 cursor-ew-resize"
@@ -177,6 +228,35 @@
           </div>
         </div>
       {/each}
+      {#if arrows.list.length}
+        <svg
+          class="pointer-events-none absolute top-0 z-10 rtl:-scale-x-100"
+          style="inset-inline-start: 14rem"
+          width={layout.days * pixels}
+          height={arrows.height}
+          aria-hidden="true"
+          data-testid="timeline-arrows"
+        >
+          <defs>
+            <marker id="{testid}-head" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+              <path d="M0 0 L6 3 L0 6 z" fill="#6b7280" />
+            </marker>
+            <marker id="{testid}-head-late" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+              <path d="M0 0 L6 3 L0 6 z" fill="#dc2626" />
+            </marker>
+          </defs>
+          {#each arrows.list as arrow (arrow.id)}
+            <path
+              d="M {arrow.x1} {arrow.y1} C {arrow.x1 + 24} {arrow.y1} {arrow.x2 - 24} {arrow.y2} {arrow.x2} {arrow.y2}"
+              fill="none"
+              stroke={arrow.late ? '#dc2626' : '#6b7280'}
+              stroke-width="1.5"
+              marker-end="url(#{testid}-{arrow.late ? 'head-late' : 'head'})"
+              data-testid={arrow.late ? 'timeline-arrow-late' : 'timeline-arrow'}
+            />
+          {/each}
+        </svg>
+      {/if}
       {#if layout.today !== null}
         <div
           class="pointer-events-none absolute top-0 bottom-0 z-10 w-px bg-red-500"

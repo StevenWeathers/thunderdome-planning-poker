@@ -2,6 +2,7 @@ import { appRoutes } from '../../config';
 
 import type { ApiClient } from '../../types/apiclient';
 import type { RoadmapItem } from '../../types/roadmap';
+import { roadmapItemProgress } from './roadmapPlan';
 import type { TimelineRow } from '../timeline/Timeline.svelte';
 
 export type RoadmapOwnerIds = {
@@ -147,5 +148,15 @@ export function roadmapRows(
     title: [item.startDate, item.endDate].filter(Boolean).join(' – '),
     editable: editable && item.canEdit && !item.restricted && !item.archived,
     group: groupOf?.(item),
+    progress: progressOf(item),
+    blockedBy: item.blockedBy,
+    done: item.statusCategory === 'done',
   }));
+}
+
+/** the share of the work done under an item, 0 to 1, left out when there is none */
+function progressOf(item: RoadmapItem): number | undefined {
+  const counted = roadmapItemProgress(item);
+
+  return counted ? counted.done / counted.total : undefined;
 }

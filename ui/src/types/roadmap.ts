@@ -7,6 +7,8 @@ export type Roadmap = {
   teamId?: string;
   departmentId?: string;
   organizationId?: string;
+  /** how the latest status update says it is going, not given when there is none */
+  health?: RoadmapHealth;
   itemCount: number;
   createdAt: string;
   updatedAt: string;
@@ -43,7 +45,23 @@ export type RoadmapItem = {
   archived: boolean;
   /** the viewer may change the dates: of a work item as a project member who isn't a viewer, of a release as a project admin */
   canEdit: boolean;
+  /** the work items under an epic, or in a release, by status category; not given for other work items */
+  progress?: { toDo: number; inProgress: number; done: number };
+  /** the places on this roadmap of the work items that block this one */
+  blockedBy?: string[];
   releasedAt?: string;
   /** the viewer can't open the project, so only the key, title, dates and status category are given */
   restricted: boolean;
+};
+
+export type RoadmapHealth = 'on_track' | 'at_risk' | 'off_track';
+
+export const roadmapHealths: RoadmapHealth[] = ['on_track', 'at_risk', 'off_track'];
+
+export type RoadmapUpdate = {
+  id: string;
+  health: RoadmapHealth;
+  body: string;
+  authorName: string;
+  createdAt: string;
 };

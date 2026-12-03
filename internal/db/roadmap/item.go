@@ -116,6 +116,10 @@ func (s *Service) listItems(ctx context.Context, roadmapID string, viewer thunde
 		return nil, err
 	}
 
+	if err := s.markRelations(ctx, roadmapID, items); err != nil {
+		return nil, err
+	}
+
 	return items, nil
 }
 
@@ -359,6 +363,86 @@ func (s *Service) markEditable(ctx context.Context, viewer thunderdome.ItemViewe
 		} else {
 			item.CanEdit = role != "" && role != thunderdome.EntityViewerUserType
 		}
+	}
+
+	return nil
+}
+
+// markRelations sets the progress of each epic and release, and what blocks each work item, from the roadmap's own
+// places. Restricted items are left as they are, so nothing of their project is given away.
+func (s *Service) markRelations(ctx context.Context, roadmapID string, items []*thunderdome.RoadmapItem) error {
+	byID := make(map[string]*thunderdome.RoadmapItem, len(items))
+	for _, item := range items {
+		if !item.Restricted {
+			byID[item.ID] = item
+		}
+	}
+	if len(byID) == 0 {
+		return nil
+	}
+
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT ri.id, s.category::text, COUNT(*)
+		FROM thunderdome.roadmap_item ri
+		JOIN thunderdome.project_item c ON c.archived_at IS NULL AND (c.parent_id = ri.item_id OR c.release_id = ri.release_id)
+		JOIN thunderdome.item_status s ON s.id = c.status_id
+		WHERE ri.roadmap_id = $1
+		GROUP BY ri.id, s.category`, roadmapID)
+	if err != nil {
+		return fmt.Errorf("list roadmap progress error: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var id, category string
+		var count int
+		if err := rows.Scan(&id, &category, &count); err != nil {
+			return fmt.Errorf("scan roadmap progress error: %w", err)
+		}
+		item, ok := byID[id]
+		if !ok {
+			continue
+		}
+		if item.Progress == nil {
+			item.Progress = &thunderdome.ItemProgress{}
+		}
+		switch category {
+		case "done":
+			item.Progress.Done += count
+		case "in_progress":
+			item.Progress.InProgress += count
+		default:
+			item.Progress.ToDo += count
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("list roadmap progress error: %w", err)
+	}
+
+	links, err := s.DB.QueryContext(ctx,
+		`SELECT blocked.id, blocker.id
+		FROM thunderdome.project_item_link l
+		JOIN thunderdome.roadmap_item blocker ON blocker.roadmap_id = $1 AND blocker.item_id = l.source_item_id
+		JOIN thunderdome.roadmap_item blocked ON blocked.roadmap_id = $1 AND blocked.item_id = l.target_item_id
+		WHERE l.link_type = 'blocks'
+		ORDER BY blocker.position, blocker.id`, roadmapID)
+	if err != nil {
+		return fmt.Errorf("list roadmap dependencies error: %w", err)
+	}
+	defer links.Close()
+
+	for links.Next() {
+		var blockedID, blockerID string
+		if err := links.Scan(&blockedID, &blockerID); err != nil {
+			return fmt.Errorf("scan roadmap dependency error: %w", err)
+		}
+		blocked, blocker := byID[blockedID], byID[blockerID]
+		if blocked != nil && blocker != nil {
+			blocked.BlockedBy = append(blocked.BlockedBy, blockerID)
+		}
+	}
+	if err := links.Err(); err != nil {
+		return fmt.Errorf("list roadmap dependencies error: %w", err)
 	}
 
 	return nil
