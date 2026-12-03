@@ -7687,6 +7687,73 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/events": {
+            "get": {
+                "description": "get the latest 50 things done to a roadmap, newest first: who, what and when",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "roadmap"
+                ],
+                "summary": "Get Roadmap History",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the roadmap ID",
+                        "name": "roadmapId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.RoadmapEvent"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/items": {
             "get": {
                 "description": "get the work items and releases on a roadmap in order. Those of a project the viewer can't open are given as key, title, dates and status category only, with restricted set.",
@@ -10489,6 +10556,73 @@ const docTemplate = `{
                                             "type": "array",
                                             "items": {
                                                 "$ref": "#/definitions/thunderdome.RoadmapItem"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/events": {
+            "get": {
+                "description": "get the latest 50 things done to a roadmap, newest first: who, what and when",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "roadmap"
+                ],
+                "summary": "Get Roadmap History",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the roadmap ID",
+                        "name": "roadmapId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.RoadmapEvent"
                                             }
                                         }
                                     }
@@ -14741,6 +14875,73 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/roadmaps/{roadmapId}/events": {
+            "get": {
+                "description": "get the latest 50 things done to a roadmap, newest first: who, what and when",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "roadmap"
+                ],
+                "summary": "Get Roadmap History",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the roadmap ID",
+                        "name": "roadmapId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.RoadmapEvent"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/roadmaps/{roadmapId}/items": {
             "get": {
                 "description": "get the work items and releases on a roadmap in order. Those of a project the viewer can't open are given as key, title, dates and status category only, with restricted set.",
@@ -17534,6 +17735,73 @@ const docTemplate = `{
                                             "type": "array",
                                             "items": {
                                                 "$ref": "#/definitions/thunderdome.RoadmapItem"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/events": {
+            "get": {
+                "description": "get the latest 50 things done to a roadmap, newest first: who, what and when",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "roadmap"
+                ],
+                "summary": "Get Roadmap History",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the roadmap ID",
+                        "name": "roadmapId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.RoadmapEvent"
                                             }
                                         }
                                     }
@@ -25666,6 +25934,73 @@ const docTemplate = `{
                                             "type": "array",
                                             "items": {
                                                 "$ref": "#/definitions/thunderdome.RoadmapItem"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/roadmaps/{roadmapId}/events": {
+            "get": {
+                "description": "get the latest 50 things done to a roadmap, newest first: who, what and when",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "roadmap"
+                ],
+                "summary": "Get Roadmap History",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the roadmap ID",
+                        "name": "roadmapId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.RoadmapEvent"
                                             }
                                         }
                                     }
@@ -35839,6 +36174,73 @@ const docTemplate = `{
                                             "type": "array",
                                             "items": {
                                                 "$ref": "#/definitions/thunderdome.RoadmapItem"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/roadmaps/{roadmapId}/events": {
+            "get": {
+                "description": "get the latest 50 things done to a roadmap, newest first: who, what and when",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "roadmap"
+                ],
+                "summary": "Get Roadmap History",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the roadmap ID",
+                        "name": "roadmapId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.RoadmapEvent"
                                             }
                                         }
                                     }
@@ -47789,6 +48191,28 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.RoadmapEvent": {
+            "type": "object",
+            "properties": {
+                "actorName": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "description": "Kind is one of the RoadmapEvent constants",
+                    "type": "string"
+                },
+                "subject": {
+                    "description": "Subject is what it was done to: the name, the key or title of a work item or release, or the health",
                     "type": "string"
                 }
             }

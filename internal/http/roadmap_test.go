@@ -2,6 +2,7 @@ package http
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -29,6 +30,8 @@ type roadmapStub struct {
 	savedView thunderdome.RoadmapSavedViewInput
 	order     []string
 	projects  [][]string
+	events    []string
+	recordErr error
 }
 
 func (s *roadmapStub) ListRoadmaps(_ context.Context, scope thunderdome.RoadmapScope) ([]*thunderdome.Roadmap, error) {
@@ -449,6 +452,17 @@ func (s *roadmapStub) ReorderRoadmapItems(_ context.Context, scope thunderdome.R
 	return s.err
 }
 
+func (s *roadmapStub) RecordRoadmapEvent(_ context.Context, _ string, _ string, kind string, subject string) error {
+	s.events = append(s.events, kind+":"+subject)
+	return s.recordErr
+}
+
+func (s *roadmapStub) ListRoadmapEvents(_ context.Context, scope thunderdome.RoadmapScope, _ string,
+) ([]*thunderdome.RoadmapEvent, error) {
+	s.scope = scope
+	return []*thunderdome.RoadmapEvent{{Kind: thunderdome.RoadmapEventReordered}}, s.err
+}
+
 func (s *roadmapStub) ListRoadmapProjectIDs(_ context.Context, _ string) ([]string, error) {
 	if len(s.projects) == 0 {
 		return []string{}, nil
@@ -496,10 +510,47 @@ func TestRoadmapItemsReorder(t *testing.T) {
 			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
 			if tt.status == http.StatusOK {
 				assert.Equal(t, tt.want, stub.order)
+				assert.Equal(t, []string{"reordered:"}, stub.events)
 				assert.Equal(t, thunderdome.RoadmapScope{OrganizationID: scopeProjectID}, stub.scope)
+			} else {
+				assert.Empty(t, stub.events)
 			}
 		})
 	}
+}
+
+func TestRoadmapEvents(t *testing.T) {
+	validate = validator.New()
+
+	t.Run("lists the history of the roadmap", func(t *testing.T) {
+		stub := &roadmapStub{}
+		s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), RoadmapDataSvc: stub}
+		req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/", nil)
+		req.SetPathValue("orgId", scopeProjectID)
+		req.SetPathValue("roadmapId", scopeLookupID)
+		rec := httptest.NewRecorder()
+
+		s.handleGetRoadmapEvents("orgId")(rec, req)
+
+		assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		assert.Contains(t, rec.Body.String(), thunderdome.RoadmapEventReordered)
+		assert.Equal(t, thunderdome.RoadmapScope{OrganizationID: scopeProjectID}, stub.scope)
+	})
+
+	t.Run("a history that can't be kept doesn't fail the change", func(t *testing.T) {
+		stub := &roadmapStub{recordErr: errors.New("down")}
+		s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), RoadmapDataSvc: stub}
+		first := "11111111-1111-4111-8111-111111111111"
+		req := httptest.NewRequestWithContext(context.Background(), http.MethodPut, "/",
+			strings.NewReader(`{"ids":["`+first+`"]}`))
+		req.SetPathValue("orgId", scopeProjectID)
+		req.SetPathValue("roadmapId", scopeLookupID)
+		rec := httptest.NewRecorder()
+
+		s.handleRoadmapItemsReorder("orgId")(rec, req)
+
+		assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	})
 }
 
 type liveEvents struct {

@@ -824,6 +824,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			router.Handle("PUT "+path+"/{roadmapId}/items/order", write(a.announceRoadmapChange(a.handleRoadmapItemsReorder(pathName))))
 			router.Handle("GET "+path+"/{roadmapId}/candidates", write(a.handleGetRoadmapCandidates(pathName)))
 			router.Handle("DELETE "+path+"/{roadmapId}/items/{roadmapItemId}", write(a.announceRoadmapChange(a.handleRoadmapItemRemove(pathName))))
+			router.Handle("GET "+path+"/{roadmapId}/events", read(a.handleGetRoadmapEvents(pathName)))
 			router.Handle("GET "+path+"/{roadmapId}/updates", read(a.handleGetRoadmapUpdates(pathName)))
 			router.Handle("POST "+path+"/{roadmapId}/updates", write(a.announceRoadmapChange(a.handleRoadmapUpdatePost(pathName))))
 			router.Handle("GET "+path+"/{roadmapId}/share", write(a.handleGetRoadmapShare(pathName)))

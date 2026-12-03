@@ -4136,6 +4136,22 @@ definitions:
       updatedAt:
         type: string
     type: object
+  thunderdome.RoadmapEvent:
+    properties:
+      actorName:
+        type: string
+      createdAt:
+        type: string
+      id:
+        type: string
+      kind:
+        description: Kind is one of the RoadmapEvent constants
+        type: string
+      subject:
+        description: 'Subject is what it was done to: the name, the key or title of
+          a work item or release, or the health'
+        type: string
+    type: object
   thunderdome.RoadmapItem:
     properties:
       archived:
@@ -10081,6 +10097,47 @@ paths:
       summary: Get Roadmap Candidates
       tags:
       - roadmap
+  /organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/events:
+    get:
+      description: 'get the latest 50 things done to a roadmap, newest first: who,
+        what and when'
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RoadmapEvent'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap History
+      tags:
+      - roadmap
   /organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/items:
     get:
       description: get the work items and releases on a roadmap in order. Those of
@@ -11843,6 +11900,47 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Roadmap Candidates
+      tags:
+      - roadmap
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/events:
+    get:
+      description: 'get the latest 50 things done to a roadmap, newest first: who,
+        what and when'
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RoadmapEvent'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap History
       tags:
       - roadmap
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/items:
@@ -14460,6 +14558,47 @@ paths:
       summary: Get Roadmap Candidates
       tags:
       - roadmap
+  /organizations/{orgId}/roadmaps/{roadmapId}/events:
+    get:
+      description: 'get the latest 50 things done to a roadmap, newest first: who,
+        what and when'
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RoadmapEvent'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap History
+      tags:
+      - roadmap
   /organizations/{orgId}/roadmaps/{roadmapId}/items:
     get:
       description: get the work items and releases on a roadmap in order. Those of
@@ -16215,6 +16354,47 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Roadmap Candidates
+      tags:
+      - roadmap
+  /organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/events:
+    get:
+      description: 'get the latest 50 things done to a roadmap, newest first: who,
+        what and when'
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RoadmapEvent'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap History
       tags:
       - roadmap
   /organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/items:
@@ -21397,6 +21577,47 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Roadmap Candidates
+      tags:
+      - roadmap
+  /projects/{projectId}/roadmaps/{roadmapId}/events:
+    get:
+      description: 'get the latest 50 things done to a roadmap, newest first: who,
+        what and when'
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RoadmapEvent'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap History
       tags:
       - roadmap
   /projects/{projectId}/roadmaps/{roadmapId}/items:
@@ -27761,6 +27982,47 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Roadmap Candidates
+      tags:
+      - roadmap
+  /teams/{teamId}/roadmaps/{roadmapId}/events:
+    get:
+      description: 'get the latest 50 things done to a roadmap, newest first: who,
+        what and when'
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RoadmapEvent'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap History
       tags:
       - roadmap
   /teams/{teamId}/roadmaps/{roadmapId}/items:

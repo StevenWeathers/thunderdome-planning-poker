@@ -6249,6 +6249,62 @@ type RootTranslation = {
 	 */
 	roadmapDisplayCalendar: string
 	/**
+	 * H​i​s​t​o​r​y
+	 */
+	roadmapHistory: string
+	/**
+	 * N​o​t​h​i​n​g​ ​h​a​s​ ​b​e​e​n​ ​d​o​n​e​ ​t​o​ ​t​h​i​s​ ​r​o​a​d​m​a​p​ ​y​e​t​.
+	 */
+	roadmapHistoryEmpty: string
+	/**
+	 * s​o​m​e​o​n​e
+	 */
+	roadmapEventSomeone: string
+	/**
+	 * {​a​c​t​o​r​}​ ​c​r​e​a​t​e​d​ ​t​h​e​ ​r​o​a​d​m​a​p
+	 * @param {string} actor
+	 */
+	roadmapEventCreated: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​u​p​d​a​t​e​d​ ​t​h​e​ ​r​o​a​d​m​a​p​:​ ​{​s​u​b​j​e​c​t​}
+	 * @param {string} actor
+	 * @param {string} subject
+	 */
+	roadmapEventUpdated: RequiredParams<'actor' | 'subject'>
+	/**
+	 * {​a​c​t​o​r​}​ ​a​d​d​e​d​ ​{​s​u​b​j​e​c​t​}
+	 * @param {string} actor
+	 * @param {string} subject
+	 */
+	roadmapEventItemAdded: RequiredParams<'actor' | 'subject'>
+	/**
+	 * {​a​c​t​o​r​}​ ​r​e​m​o​v​e​d​ ​{​s​u​b​j​e​c​t​}
+	 * @param {string} actor
+	 * @param {string} subject
+	 */
+	roadmapEventItemRemoved: RequiredParams<'actor' | 'subject'>
+	/**
+	 * {​a​c​t​o​r​}​ ​c​h​a​n​g​e​d​ ​t​h​e​ ​o​r​d​e​r​ ​o​f​ ​t​h​e​ ​i​t​e​m​s
+	 * @param {string} actor
+	 */
+	roadmapEventReordered: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​p​o​s​t​e​d​ ​a​ ​s​t​a​t​u​s​ ​u​p​d​a​t​e​:​ ​{​h​e​a​l​t​h​}
+	 * @param {string} actor
+	 * @param {string} health
+	 */
+	roadmapEventHealthUpdated: RequiredParams<'actor' | 'health'>
+	/**
+	 * {​a​c​t​o​r​}​ ​t​u​r​n​e​d​ ​o​n​ ​t​h​e​ ​s​h​a​r​e​ ​l​i​n​k
+	 * @param {string} actor
+	 */
+	roadmapEventShared: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​t​u​r​n​e​d​ ​o​f​f​ ​t​h​e​ ​s​h​a​r​e​ ​l​i​n​k
+	 * @param {string} actor
+	 */
+	roadmapEventUnshared: RequiredParams<'actor'>
+	/**
 	 * B​o​a​r​d
 	 */
 	roadmapDisplayBoard: string
@@ -14917,6 +14973,50 @@ export type TranslationFunctions = {
 	 * Calendar
 	 */
 	roadmapDisplayCalendar: () => LocalizedString
+	/**
+	 * History
+	 */
+	roadmapHistory: () => LocalizedString
+	/**
+	 * Nothing has been done to this roadmap yet.
+	 */
+	roadmapHistoryEmpty: () => LocalizedString
+	/**
+	 * someone
+	 */
+	roadmapEventSomeone: () => LocalizedString
+	/**
+	 * {actor} created the roadmap
+	 */
+	roadmapEventCreated: (arg: { actor: string }) => LocalizedString
+	/**
+	 * {actor} updated the roadmap: {subject}
+	 */
+	roadmapEventUpdated: (arg: { actor: string, subject: string }) => LocalizedString
+	/**
+	 * {actor} added {subject}
+	 */
+	roadmapEventItemAdded: (arg: { actor: string, subject: string }) => LocalizedString
+	/**
+	 * {actor} removed {subject}
+	 */
+	roadmapEventItemRemoved: (arg: { actor: string, subject: string }) => LocalizedString
+	/**
+	 * {actor} changed the order of the items
+	 */
+	roadmapEventReordered: (arg: { actor: string }) => LocalizedString
+	/**
+	 * {actor} posted a status update: {health}
+	 */
+	roadmapEventHealthUpdated: (arg: { actor: string, health: string }) => LocalizedString
+	/**
+	 * {actor} turned on the share link
+	 */
+	roadmapEventShared: (arg: { actor: string }) => LocalizedString
+	/**
+	 * {actor} turned off the share link
+	 */
+	roadmapEventUnshared: (arg: { actor: string }) => LocalizedString
 	/**
 	 * Board
 	 */

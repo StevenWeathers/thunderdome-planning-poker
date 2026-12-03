@@ -589,6 +589,43 @@ describe('Roadmap board', () => {
   });
 });
 
+describe('Roadmap history', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
+  it('shows who did what once opened', async () => {
+    setup(
+      'MEMBER',
+      { roadmapId: 'r1' },
+      {
+        '/api/teams/t1/roadmaps/r1': { data: roadmap('r1', '2027 H1') },
+        '/api/teams/t1/roadmaps/r1/items': { data: [item('a', { itemKey: 'APP-1', title: 'Backend' })] },
+        '/api/teams/t1/roadmaps/r1/events': {
+          data: [
+            {
+              id: 'e2',
+              kind: 'item_added',
+              subject: 'APP-1 Backend',
+              actorName: 'Amy',
+              createdAt: '2027-01-02T10:00:00Z',
+            },
+            { id: 'e1', kind: 'health_updated', subject: 'at_risk', actorName: '', createdAt: '2027-01-01T10:00:00Z' },
+          ],
+        },
+      },
+    );
+
+    const history = page.getByTestId('roadmap-history');
+    await expect.element(history).toBeInTheDocument();
+    await userEvent.click(history.getByText('History'));
+
+    await expect.element(history).toHaveTextContent('Amy added APP-1 Backend');
+    await expect.element(history).toHaveTextContent('someone posted a status update: At risk');
+  });
+});
+
 describe('Roadmap table', () => {
   beforeEach(() => {
     user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);

@@ -186,6 +186,7 @@ func (s *Service) handleRoadmapCreate(pathName string) http.HandlerFunc {
 			return
 		}
 
+		s.recordRoadmapEvent(r, roadmap.ID, thunderdome.RoadmapEventCreated, roadmap.Name)
 		s.Success(w, r, http.StatusOK, roadmap, nil)
 	}
 }
@@ -231,6 +232,7 @@ func (s *Service) handleRoadmapUpdate(pathName string) http.HandlerFunc {
 			return
 		}
 
+		s.recordRoadmapEvent(r, ids[0], thunderdome.RoadmapEventUpdated, roadmap.Name)
 		s.Success(w, r, http.StatusOK, roadmap, nil)
 	}
 }
@@ -359,6 +361,7 @@ func (s *Service) handleRoadmapItemAdd(pathName string) http.HandlerFunc {
 			return
 		}
 
+		s.recordRoadmapEvent(r, ids[0], thunderdome.RoadmapEventItemAdded, roadmapItemName(item))
 		s.Success(w, r, http.StatusOK, item, nil)
 	}
 }
@@ -393,10 +396,21 @@ func (s *Service) handleRoadmapItemRemove(pathName string) http.HandlerFunc {
 			return
 		}
 
+		// what it was is noted, so it is looked up before it goes
+		var name string
+		if items, err := s.RoadmapDataSvc.ListRoadmapItems(r.Context(), scope, ids[0], itemViewer(r)); err == nil {
+			for _, item := range items {
+				if item.ID == ids[1] {
+					name = roadmapItemName(item)
+				}
+			}
+		}
+
 		if err := s.RoadmapDataSvc.RemoveRoadmapItem(r.Context(), scope, ids[0], ids[1]); err != nil {
 			s.workItemFailure(w, r, "remove roadmap item", err)
 			return
 		}
+		s.recordRoadmapEvent(r, ids[0], thunderdome.RoadmapEventItemRemoved, name)
 
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
@@ -492,6 +506,62 @@ func (s *Service) handleGetRoadmapUpdates(pathName string) http.HandlerFunc {
 	}
 }
 
+// roadmapItemName is how an item is named in the history: its key, else its title
+func roadmapItemName(item *thunderdome.RoadmapItem) string {
+	if item.ItemKey != "" {
+		return item.ItemKey + " " + item.Title
+	}
+
+	return item.Title
+}
+
+// recordRoadmapEvent notes a change for the history, which is no reason to fail the change
+func (s *Service) recordRoadmapEvent(r *http.Request, roadmapID string, kind string, subject string) {
+	userID, _ := r.Context().Value(contextKeyUserID).(string)
+	if err := s.RoadmapDataSvc.RecordRoadmapEvent(r.Context(), roadmapID, userID, kind, subject); err != nil {
+		s.Logger.Ctx(r.Context()).Error("record roadmap event failed", zap.Error(err), zap.String("roadmap_id", roadmapID))
+	}
+}
+
+// handleGetRoadmapEvents gets the history of a roadmap
+//
+//	@Summary		Get Roadmap History
+//	@Description	get the latest 50 things done to a roadmap, newest first: who, what and when
+//	@Tags			roadmap
+//	@Produce		json
+//	@Param			roadmapId	path		string	true	"the roadmap ID"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.RoadmapEvent}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/roadmaps/{roadmapId}/events [get]
+//	@Router			/teams/{teamId}/roadmaps/{roadmapId}/events [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/events [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/events [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/events [get]
+//	@Router			/organizations/{orgId}/roadmaps/{roadmapId}/events [get]
+func (s *Service) handleGetRoadmapEvents(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		scope, ok := s.roadmapScope(w, r, pathName)
+		if !ok {
+			return
+		}
+		ids, ok := s.pathIDs(w, r, "roadmapId")
+		if !ok {
+			return
+		}
+
+		events, err := s.RoadmapDataSvc.ListRoadmapEvents(r.Context(), scope, ids[0])
+		if err != nil {
+			s.workItemFailure(w, r, "list roadmap events", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, events, nil)
+	}
+}
+
 // handleRoadmapUpdatePost posts a status update on a roadmap
 //
 //	@Summary		Post Roadmap Update
@@ -542,6 +612,7 @@ func (s *Service) handleRoadmapUpdatePost(pathName string) http.HandlerFunc {
 			return
 		}
 
+		s.recordRoadmapEvent(r, ids[0], thunderdome.RoadmapEventHealthUpdated, update.Health)
 		s.Success(w, r, http.StatusOK, update, nil)
 	}
 }
@@ -586,6 +657,7 @@ func (s *Service) handleGetRoadmapShare(pathName string) http.HandlerFunc {
 			return
 		}
 
+		s.recordRoadmapEvent(r, ids[0], thunderdome.RoadmapEventShared, "")
 		s.Success(w, r, http.StatusOK, roadmapShareResponse{Token: token}, nil)
 	}
 }
@@ -662,6 +734,7 @@ func (s *Service) handleRoadmapShareDelete(pathName string) http.HandlerFunc {
 			s.workItemFailure(w, r, "stop sharing roadmap", err)
 			return
 		}
+		s.recordRoadmapEvent(r, ids[0], thunderdome.RoadmapEventUnshared, "")
 
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
@@ -870,6 +943,7 @@ func (s *Service) handleRoadmapItemsReorder(pathName string) http.HandlerFunc {
 			s.workItemFailure(w, r, "reorder roadmap items", err)
 			return
 		}
+		s.recordRoadmapEvent(r, ids[0], thunderdome.RoadmapEventReordered, "")
 
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}

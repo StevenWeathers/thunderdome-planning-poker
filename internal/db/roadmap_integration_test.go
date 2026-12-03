@@ -343,6 +343,31 @@ func TestRoadmap(t *testing.T) {
 		assert.Empty(t, byTitle["team work"].Assignees)
 	})
 
+	t.Run("what is done to a roadmap is kept, newest first, and limited", func(t *testing.T) {
+		r := create(projectScope, "History")
+		_, err := roadmaps.ListRoadmapEvents(ctx, deptScope, r.ID)
+		assert.ErrorIs(t, err, thunderdome.ErrRoadmapNotFound)
+
+		require.NoError(t, roadmaps.RecordRoadmapEvent(ctx, r.ID, author, thunderdome.RoadmapEventCreated, "History"))
+		require.NoError(t, roadmaps.RecordRoadmapEvent(ctx, r.ID, "", thunderdome.RoadmapEventReordered, ""))
+
+		events, err := roadmaps.ListRoadmapEvents(ctx, projectScope, r.ID)
+		require.NoError(t, err)
+		require.Len(t, events, 2)
+		assert.Equal(t, thunderdome.RoadmapEventReordered, events[0].Kind)
+		assert.Empty(t, events[0].ActorName)
+		assert.Equal(t, thunderdome.RoadmapEventCreated, events[1].Kind)
+		assert.Equal(t, "History", events[1].Subject)
+		assert.NotEmpty(t, events[1].ActorName)
+
+		for range thunderdome.RoadmapEventsKept + 2 {
+			require.NoError(t, roadmaps.RecordRoadmapEvent(ctx, r.ID, author, thunderdome.RoadmapEventShared, ""))
+		}
+		var kept int
+		require.NoError(t, d.DB.QueryRow(`SELECT COUNT(*) FROM thunderdome.roadmap_event WHERE roadmap_id = $1`, r.ID).Scan(&kept))
+		assert.Equal(t, thunderdome.RoadmapEventsKept, kept)
+	})
+
 	t.Run("who may change the dates follows the project's rules", func(t *testing.T) {
 		r := create(teamScope, "Editable")
 		for _, input := range []thunderdome.RoadmapItemInput{{ItemID: teamItem}, {ReleaseID: release.ID}} {

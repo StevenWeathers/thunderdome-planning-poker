@@ -12,6 +12,7 @@
   import AddRoadmapItems from './AddRoadmapItems.svelte';
   import CreateRoadmapItem from './CreateRoadmapItem.svelte';
   import RoadmapHealth from './RoadmapHealth.svelte';
+  import RoadmapHistory from './RoadmapHistory.svelte';
   import RoadmapShare from './RoadmapShare.svelte';
   import RoadmapViews from './RoadmapViews.svelte';
   import {
@@ -310,6 +311,7 @@
     </div>
 
     <RoadmapHealth {xfetch} {notifications} {roadmapPrefix} {canManage} version={liveVersion} />
+    <RoadmapHistory {xfetch} {notifications} {roadmapPrefix} version={liveVersion} />
 
     {#if items.length === 0}
       <p class="py-8 text-center text-gray-600 dark:text-gray-400" data-testid="roadmap-items-none">

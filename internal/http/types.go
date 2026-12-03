@@ -998,6 +998,8 @@ type RoadmapDataSvc interface {
 	ReorderRoadmapItems(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, ids []string) error
 	ListRoadmapProjectIDs(ctx context.Context, roadmapID string) ([]string, error)
 	ListRoadmapCandidates(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, viewer thunderdome.ItemViewer, text string, limit int) ([]*thunderdome.RoadmapItem, error)
+	RecordRoadmapEvent(ctx context.Context, roadmapID string, userID string, kind string, subject string) error
+	ListRoadmapEvents(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) ([]*thunderdome.RoadmapEvent, error)
 	ListRoadmapUpdates(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) ([]*thunderdome.RoadmapUpdate, error)
 	CreateRoadmapUpdate(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, input thunderdome.RoadmapUpdateInput) (*thunderdome.RoadmapUpdate, error)
 	GetRoadmapShare(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) (string, error)

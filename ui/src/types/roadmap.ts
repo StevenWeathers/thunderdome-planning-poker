@@ -88,3 +88,14 @@ export type RoadmapSavedView = {
   settings: Record<string, string>;
   createdAt: string;
 };
+
+/** something a person did to a roadmap */
+export type RoadmapEvent = {
+  id: string;
+  kind: 'created' | 'updated' | 'item_added' | 'item_removed' | 'reordered' | 'health_updated' | 'shared' | 'unshared';
+  /** what it was done to: the name, a work item or release, or the health */
+  subject: string;
+  /** empty when the person has gone */
+  actorName: string;
+  createdAt: string;
+};

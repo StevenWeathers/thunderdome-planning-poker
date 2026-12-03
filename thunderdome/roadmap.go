@@ -17,6 +17,11 @@ const (
 	RoadmapMaxItems = 500
 	// RoadmapUpdateMaxLength is the longest note of a roadmap status update
 	RoadmapUpdateMaxLength = 2000
+	// RoadmapEventsLimit is the most events listed for a roadmap, and RoadmapEventsKept the most kept
+	RoadmapEventsLimit = 50
+	RoadmapEventsKept  = 500
+	// RoadmapEventSubjectMaxLength is the longest subject of an event
+	RoadmapEventSubjectMaxLength = 200
 	// RoadmapUpdatesLimit is the most status updates listed for a roadmap
 	RoadmapUpdatesLimit = 50
 	// RoadmapViewNameMaxLength is the longest name a saved view has, in characters
@@ -262,4 +267,27 @@ func (i *RoadmapSavedViewInput) Normalize() error {
 	i.Settings = settings
 
 	return nil
+}
+
+// The kinds of event on a roadmap
+const (
+	RoadmapEventCreated       = "created"
+	RoadmapEventUpdated       = "updated"
+	RoadmapEventItemAdded     = "item_added"
+	RoadmapEventItemRemoved   = "item_removed"
+	RoadmapEventReordered     = "reordered"
+	RoadmapEventHealthUpdated = "health_updated"
+	RoadmapEventShared        = "shared"
+	RoadmapEventUnshared      = "unshared"
+)
+
+// RoadmapEvent is something a person did to a roadmap
+type RoadmapEvent struct {
+	ID string `json:"id"`
+	// Kind is one of the RoadmapEvent constants
+	Kind string `json:"kind"`
+	// Subject is what it was done to: the name, the key or title of a work item or release, or the health
+	Subject   string    `json:"subject"`
+	ActorName string    `json:"actorName"`
+	CreatedAt time.Time `json:"createdAt"`
 }
