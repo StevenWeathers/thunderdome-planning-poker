@@ -50,17 +50,29 @@ export function roadmapViewFromAddress(search: string): RoadmapView {
   };
 }
 
+/** the values of the view by the names the address gives them, empty for what is as it is by default */
+const viewValues = (view: RoadmapView): Record<string, string> => ({
+  q: view.search,
+  status: view.status,
+  kind: view.kind,
+  projectId: view.projectId,
+  group: view.group === 'none' ? '' : view.group,
+  display: view.display === 'timeline' ? '' : view.display,
+});
+
+/** what a view sets, to save it: the values by the names of the address, those that aren't the default */
+export function roadmapViewSettings(view: RoadmapView): Record<string, string> {
+  return Object.fromEntries(Object.entries(viewValues(view)).filter(([, value]) => value.trim() !== ''));
+}
+
+/** the view that saved settings make, ignoring values that aren't ones */
+export const roadmapViewFromSettings = (settings: Record<string, string>): RoadmapView =>
+  roadmapViewFromAddress(new URLSearchParams(settings).toString());
+
 /** puts the view in the address, keeping what else it says */
 export function writeRoadmapViewToAddress(view: RoadmapView) {
   const url = new URL(window.location.href);
-  const values: Record<string, string> = {
-    q: view.search,
-    status: view.status,
-    kind: view.kind,
-    projectId: view.projectId,
-    group: view.group === 'none' ? '' : view.group,
-    display: view.display === 'timeline' ? '' : view.display,
-  };
+  const values = viewValues(view);
   for (const [name, value] of Object.entries(values)) {
     if (value === '') {
       url.searchParams.delete(name);

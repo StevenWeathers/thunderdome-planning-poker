@@ -344,4 +344,59 @@ test.describe("Project roadmaps", { tag: ["@project"] }, () => {
     await visitor.reload();
     await expect(visitor.getByTestId("shared-roadmap-missing")).toBeVisible();
   });
+
+  test("a person saves a view of a roadmap, as a calendar, and gets it back", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `r${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const admin = await seeder.createUser(`RVA ${run}`, `roadmap-v-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [admin.id]);
+    const org = await seeder.createOrganization(`Roadmap Org ${run}`, admin.id);
+    const team = await seeder.createOrgTeam(`Roadmap Team ${run}`, org.id);
+    await seeder.addUserToTeam(admin.id, team.id, "ADMIN");
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('RMV', $1, $2) RETURNING id`,
+      [`Roadmap ${run}`, team.id],
+    );
+    const release = await pool.query(
+      `INSERT INTO thunderdome.project_release (project_id, name, start_date, target_date)
+        VALUES ($1, 'Launch', '2030-01-10', '2030-01-20') RETURNING id`,
+      [rows[0].id],
+    );
+    const roadmap = await pool.query(
+      `INSERT INTO thunderdome.roadmap (name, team_id) VALUES ('View plan', $1) RETURNING id`,
+      [team.id],
+    );
+    await pool.query(
+      `INSERT INTO thunderdome.roadmap_item (roadmap_id, release_id, position) VALUES ($1, $2, 1)`,
+      [roadmap.rows[0].id, release.rows[0].id],
+    );
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(admin.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const address = `/team/${team.id}/roadmaps/${roadmap.rows[0].id}`;
+    await page.goto(address);
+    await expect(page.getByTestId("roadmap-timeline")).toBeVisible();
+    await page.getByRole("combobox", { name: "Show as" }).selectOption("calendar");
+    await expect(page.getByTestId("roadmap-calendar")).toBeVisible();
+
+    await page.getByTestId("roadmap-view-save").click();
+    await page.getByRole("dialog").getByLabel("View name").fill("Month by month");
+    await page.getByTestId("roadmap-view-confirm").click();
+    await expect(page.getByTestId("roadmap-view-delete")).toBeVisible();
+
+    // a fresh visit shows the timeline, and the saved view brings the calendar back
+    await page.goto(address);
+    await expect(page.getByTestId("roadmap-timeline")).toBeVisible();
+    await page
+      .getByRole("combobox", { name: "Saved views" })
+      .selectOption({ label: "Month by month" });
+    await expect(page.getByTestId("roadmap-calendar")).toBeVisible();
+    await expect(page).toHaveURL(/display=calendar/);
+  });
 });

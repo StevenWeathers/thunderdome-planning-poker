@@ -10,6 +10,7 @@
   import AddRoadmapItems from './AddRoadmapItems.svelte';
   import RoadmapHealth from './RoadmapHealth.svelte';
   import RoadmapShare from './RoadmapShare.svelte';
+  import RoadmapViews from './RoadmapViews.svelte';
   import { blockerConflicts, roadmapCsv, roadmapItemProgress, roadmapProgress } from './roadmapPlan';
   import { timelineZooms, type TimelineZoom } from '../timeline/timelineLayout';
   import { roadmapItemHref, roadmapRows } from './roadmapScope';
@@ -223,6 +224,8 @@
         {$LL.roadmapItemsNone()}
       </p>
     {:else}
+      <RoadmapViews {xfetch} {notifications} {roadmapPrefix} bind:view />
+
       <div class="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5" role="group" aria-label={$LL.roadmapView()}>
         <TextInput
           bind:value={view.search}

@@ -2,6 +2,7 @@ package db_test
 
 import (
 	"context"
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -113,6 +114,48 @@ func TestRoadmap(t *testing.T) {
 		got, err := roadmaps.GetRoadmap(ctx, orgScope, r.ID)
 		require.NoError(t, err)
 		assert.Equal(t, 3, got.ItemCount)
+	})
+
+	t.Run("a person's saved views are theirs, named once, and limited", func(t *testing.T) {
+		r := create(projectScope, "Views")
+		other := thunderdome.RoadmapSavedViewInput{Name: "Done", Settings: map[string]string{"status": "done"}}
+		saved, err := roadmaps.CreateRoadmapView(ctx, projectScope, r.ID, author, other)
+		require.NoError(t, err)
+		assert.Equal(t, "Done", saved.Name)
+
+		_, err = roadmaps.CreateRoadmapView(ctx, projectScope, r.ID, author,
+			thunderdome.RoadmapSavedViewInput{Name: "done", Settings: map[string]string{"kind": "release"}})
+		assert.ErrorIs(t, err, thunderdome.ErrRoadmapViewExists)
+		// someone else may use the name, and doesn't see the other's
+		_, err = roadmaps.CreateRoadmapView(ctx, projectScope, r.ID, teamMember, other)
+		require.NoError(t, err)
+
+		mine, err := roadmaps.ListRoadmapViews(ctx, projectScope, r.ID, author)
+		require.NoError(t, err)
+		require.Len(t, mine, 1)
+		assert.Equal(t, map[string]string{"status": "done"}, mine[0].Settings)
+
+		_, err = roadmaps.ListRoadmapViews(ctx, teamScope, r.ID, author)
+		assert.ErrorIs(t, err, thunderdome.ErrRoadmapNotFound)
+		_, err = roadmaps.CreateRoadmapView(ctx, teamScope, r.ID, author, other)
+		assert.ErrorIs(t, err, thunderdome.ErrRoadmapNotFound)
+
+		assert.ErrorIs(t, roadmaps.DeleteRoadmapView(ctx, projectScope, r.ID, teamMember, saved.ID),
+			thunderdome.ErrRoadmapViewNotFound)
+		require.NoError(t, roadmaps.DeleteRoadmapView(ctx, projectScope, r.ID, author, saved.ID))
+		mine, err = roadmaps.ListRoadmapViews(ctx, projectScope, r.ID, author)
+		require.NoError(t, err)
+		assert.Empty(t, mine)
+
+		for i := range thunderdome.RoadmapViewMaxPerUser {
+			_, err := roadmaps.CreateRoadmapView(ctx, projectScope, r.ID, author, thunderdome.RoadmapSavedViewInput{
+				Name: fmt.Sprintf("view %d", i), Settings: map[string]string{"q": "x"},
+			})
+			require.NoError(t, err)
+		}
+		_, err = roadmaps.CreateRoadmapView(ctx, projectScope, r.ID, author,
+			thunderdome.RoadmapSavedViewInput{Name: "one more", Settings: map[string]string{"q": "x"}})
+		assert.ErrorIs(t, err, thunderdome.ErrRoadmapViewLimitReached)
 	})
 
 	t.Run("a share link gives anyone a cut down roadmap, until it is stopped", func(t *testing.T) {

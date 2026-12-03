@@ -2,6 +2,7 @@ package thunderdome
 
 import (
 	"errors"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -18,6 +19,12 @@ const (
 	RoadmapUpdateMaxLength = 2000
 	// RoadmapUpdatesLimit is the most status updates listed for a roadmap
 	RoadmapUpdatesLimit = 50
+	// RoadmapViewNameMaxLength is the longest name a saved view has, in characters
+	RoadmapViewNameMaxLength = 60
+	// RoadmapViewMaxPerUser is the most views a person saves of one roadmap
+	RoadmapViewMaxPerUser = 50
+	// RoadmapViewValueMaxLength is the longest a value of a view is, in characters
+	RoadmapViewValueMaxLength = 255
 )
 
 // How a roadmap is going, as its latest status update says
@@ -49,6 +56,14 @@ var (
 	ErrRoadmapItemInvalid = errors.New("ROADMAP_ITEM_INVALID")
 	// ErrRoadmapUpdateInvalid is returned when a status update has no valid health, or a note that is too long
 	ErrRoadmapUpdateInvalid = errors.New("ROADMAP_UPDATE_INVALID")
+	// ErrRoadmapViewNotFound is returned when the person has no such saved view of the roadmap
+	ErrRoadmapViewNotFound = errors.New("ROADMAP_VIEW_NOT_FOUND")
+	// ErrRoadmapViewInvalid is returned when a name is empty or too long, or the view holds something unknown or nothing
+	ErrRoadmapViewInvalid = errors.New("ROADMAP_VIEW_INVALID")
+	// ErrRoadmapViewExists is returned when the person already saved a view of that name
+	ErrRoadmapViewExists = errors.New("ROADMAP_VIEW_EXISTS")
+	// ErrRoadmapViewLimitReached is returned when the person saved as many views of the roadmap as they may
+	ErrRoadmapViewLimitReached = errors.New("ROADMAP_VIEW_LIMIT_REACHED")
 	// ErrRoadmapFull is returned when the roadmap holds as many items as it can
 	ErrRoadmapFull = errors.New("ROADMAP_FULL")
 )
@@ -193,4 +208,51 @@ type SharedRoadmap struct {
 	Health       string         `json:"health,omitempty"`
 	LatestUpdate *RoadmapUpdate `json:"latestUpdate,omitempty"`
 	Items        []*RoadmapItem `json:"items"`
+}
+
+// RoadmapViewSettings are what a saved view of a roadmap holds, by the names the roadmap's address gives them
+var RoadmapViewSettings = []string{"q", "status", "kind", "projectId", "group", "display"}
+
+// RoadmapSavedView is a person's named view of a roadmap. Only they see it.
+type RoadmapSavedView struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// Settings hold the values that are set
+	Settings  map[string]string `json:"settings"`
+	CreatedAt time.Time         `json:"createdAt"`
+}
+
+// RoadmapSavedViewInput is what a saved view is made of
+type RoadmapSavedViewInput struct {
+	Name     string            `json:"name"`
+	Settings map[string]string `json:"settings"`
+}
+
+// Normalize trims the name and drops settings without a value, and checks what is left
+func (i *RoadmapSavedViewInput) Normalize() error {
+	i.Name = strings.Join(strings.Fields(strings.ToValidUTF8(i.Name, "")), " ")
+	if i.Name == "" || utf8.RuneCountInString(i.Name) > RoadmapViewNameMaxLength {
+		return ErrRoadmapViewInvalid
+	}
+
+	settings := make(map[string]string, len(i.Settings))
+	for name, value := range i.Settings {
+		if !slices.Contains(RoadmapViewSettings, name) {
+			return ErrRoadmapViewInvalid
+		}
+		value = strings.TrimSpace(value)
+		if utf8.RuneCountInString(value) > RoadmapViewValueMaxLength {
+			return ErrRoadmapViewInvalid
+		}
+		if value != "" {
+			settings[name] = value
+		}
+	}
+	// a view of nothing is the roadmap as it is
+	if len(settings) == 0 {
+		return ErrRoadmapViewInvalid
+	}
+	i.Settings = settings
+
+	return nil
 }

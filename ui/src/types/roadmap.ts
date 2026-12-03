@@ -74,3 +74,11 @@ export type SharedRoadmap = {
   latestUpdate?: RoadmapUpdate;
   items: RoadmapItem[];
 };
+
+/** a person's named view of a roadmap, by the names its address gives the filters, grouping and layout */
+export type RoadmapSavedView = {
+  id: string;
+  name: string;
+  settings: Record<string, string>;
+  createdAt: string;
+};

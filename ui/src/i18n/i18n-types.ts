@@ -6218,6 +6218,42 @@ type RootTranslation = {
 	 */
 	calendarMore: RequiredParams<'count'>
 	/**
+	 * S​a​v​e​d​ ​v​i​e​w​s
+	 */
+	roadmapViews: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​v​i​e​w
+	 */
+	roadmapViewNone: string
+	/**
+	 * S​a​v​e​ ​v​i​e​w
+	 */
+	roadmapViewSave: string
+	/**
+	 * V​i​e​w​ ​n​a​m​e
+	 */
+	roadmapViewName: string
+	/**
+	 * V​i​e​w​ ​s​a​v​e​d​.
+	 */
+	roadmapViewSaved: string
+	/**
+	 * D​e​l​e​t​e​ ​v​i​e​w
+	 */
+	roadmapViewDelete: string
+	/**
+	 * V​i​e​w​ ​d​e​l​e​t​e​d​.
+	 */
+	roadmapViewDeleted: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​y​o​u​r​ ​s​a​v​e​d​ ​v​i​e​w​s​.
+	 */
+	roadmapViewError: string
+	/**
+	 * Y​o​u​ ​a​l​r​e​a​d​y​ ​h​a​v​e​ ​a​ ​v​i​e​w​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​.
+	 */
+	roadmapViewExists: string
+	/**
 	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​d​a​t​e​s​.​ ​Y​o​u​ ​m​a​y​ ​n​o​t​ ​b​e​ ​a​l​l​o​w​e​d​ ​t​o​,​ ​o​r​ ​t​h​e​y​ ​a​r​e​ ​o​u​t​ ​o​f​ ​o​r​d​e​r​.
 	 */
 	roadmapDatesError: string
@@ -14759,6 +14795,42 @@ export type TranslationFunctions = {
 	 * +{count} more
 	 */
 	calendarMore: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Saved views
+	 */
+	roadmapViews: () => LocalizedString
+	/**
+	 * Choose a view
+	 */
+	roadmapViewNone: () => LocalizedString
+	/**
+	 * Save view
+	 */
+	roadmapViewSave: () => LocalizedString
+	/**
+	 * View name
+	 */
+	roadmapViewName: () => LocalizedString
+	/**
+	 * View saved.
+	 */
+	roadmapViewSaved: () => LocalizedString
+	/**
+	 * Delete view
+	 */
+	roadmapViewDelete: () => LocalizedString
+	/**
+	 * View deleted.
+	 */
+	roadmapViewDeleted: () => LocalizedString
+	/**
+	 * Couldn't change your saved views.
+	 */
+	roadmapViewError: () => LocalizedString
+	/**
+	 * You already have a view with that name.
+	 */
+	roadmapViewExists: () => LocalizedString
 	/**
 	 * Couldn't change the dates. You may not be allowed to, or they are out of order.
 	 */

@@ -17,14 +17,15 @@ import (
 
 type roadmapStub struct {
 	RoadmapDataSvc
-	err    error
-	scope  thunderdome.RoadmapScope
-	input  thunderdome.RoadmapInput
-	item   thunderdome.RoadmapItemInput
-	viewer thunderdome.ItemViewer
-	text   string
-	limit  int
-	update thunderdome.RoadmapUpdateInput
+	err       error
+	scope     thunderdome.RoadmapScope
+	input     thunderdome.RoadmapInput
+	item      thunderdome.RoadmapItemInput
+	viewer    thunderdome.ItemViewer
+	text      string
+	limit     int
+	update    thunderdome.RoadmapUpdateInput
+	savedView thunderdome.RoadmapSavedViewInput
 }
 
 func (s *roadmapStub) ListRoadmaps(_ context.Context, scope thunderdome.RoadmapScope) ([]*thunderdome.Roadmap, error) {
@@ -361,6 +362,79 @@ func TestGetSharedRoadmap(t *testing.T) {
 			assert.Equal(t, "abc", stub.text)
 			if tt.status == http.StatusOK {
 				assert.Equal(t, "no-store", rec.Header().Get("Cache-Control"))
+			}
+		})
+	}
+}
+
+func (s *roadmapStub) ListRoadmapViews(_ context.Context, scope thunderdome.RoadmapScope, _ string, userID string,
+) ([]*thunderdome.RoadmapSavedView, error) {
+	s.scope, s.text = scope, userID
+	return []*thunderdome.RoadmapSavedView{}, s.err
+}
+
+func (s *roadmapStub) CreateRoadmapView(_ context.Context, scope thunderdome.RoadmapScope, _ string, userID string,
+	input thunderdome.RoadmapSavedViewInput,
+) (*thunderdome.RoadmapSavedView, error) {
+	s.scope, s.text, s.savedView = scope, userID, input
+	return &thunderdome.RoadmapSavedView{}, s.err
+}
+
+func (s *roadmapStub) DeleteRoadmapView(_ context.Context, scope thunderdome.RoadmapScope, _ string, userID string,
+	_ string,
+) error {
+	s.scope, s.text = scope, userID
+	return s.err
+}
+
+func TestRoadmapViews(t *testing.T) {
+	validate = validator.New()
+
+	tests := []struct {
+		name    string
+		handler func(*Service) http.HandlerFunc
+		method  string
+		body    string
+		err     error
+		status  int
+		want    thunderdome.RoadmapSavedViewInput
+	}{
+		{name: "lists the person's views", handler: func(s *Service) http.HandlerFunc { return s.handleGetRoadmapViews("teamId") },
+			method: http.MethodGet, status: http.StatusOK},
+		{name: "saves a view", handler: func(s *Service) http.HandlerFunc { return s.handleRoadmapViewCreate("teamId") },
+			method: http.MethodPost, body: `{"name":" Late ","settings":{"status":"done","q":""}}`, status: http.StatusOK,
+			want: thunderdome.RoadmapSavedViewInput{Name: "Late", Settings: map[string]string{"status": "done"}}},
+		{name: "refuses an empty view", handler: func(s *Service) http.HandlerFunc { return s.handleRoadmapViewCreate("teamId") },
+			method: http.MethodPost, body: `{"name":"x","settings":{}}`, status: http.StatusBadRequest},
+		{name: "name taken", handler: func(s *Service) http.HandlerFunc { return s.handleRoadmapViewCreate("teamId") },
+			method: http.MethodPost, body: `{"name":"x","settings":{"q":"a"}}`, err: thunderdome.ErrRoadmapViewExists,
+			status: http.StatusConflict},
+		{name: "removes a view", handler: func(s *Service) http.HandlerFunc { return s.handleRoadmapViewDelete("teamId") },
+			method: http.MethodDelete, status: http.StatusOK},
+		{name: "missing view", handler: func(s *Service) http.HandlerFunc { return s.handleRoadmapViewDelete("teamId") },
+			method: http.MethodDelete, err: thunderdome.ErrRoadmapViewNotFound, status: http.StatusNotFound},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &roadmapStub{err: tt.err}
+			s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), RoadmapDataSvc: stub}
+			ctx := context.WithValue(context.Background(), contextKeyUserID, ownerUserID)
+			req := httptest.NewRequestWithContext(ctx, tt.method, "/", strings.NewReader(tt.body))
+			req.SetPathValue("teamId", scopeProjectID)
+			req.SetPathValue("roadmapId", scopeLookupID)
+			req.SetPathValue("viewId", scopeLookupID)
+			rec := httptest.NewRecorder()
+
+			tt.handler(s)(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			if tt.status == http.StatusOK {
+				assert.Equal(t, ownerUserID, stub.text)
+				assert.Equal(t, thunderdome.RoadmapScope{TeamID: scopeProjectID}, stub.scope)
+				if tt.body != "" {
+					assert.Equal(t, tt.want, stub.savedView)
+				}
 			}
 		})
 	}

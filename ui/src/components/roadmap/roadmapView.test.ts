@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   emptyRoadmapView,
+  roadmapViewFromSettings,
+  roadmapViewSettings,
   filterRoadmapItems,
   groupRoadmapItems,
   roadmapProjects,
@@ -150,5 +152,19 @@ describe('groupRoadmapItems', () => {
       ['Restricted', ['4']],
       ['Story', ['1']],
     ]);
+  });
+});
+
+describe('saved view settings', () => {
+  it('holds what is not the default, and gives the view back', () => {
+    const view = { ...emptyRoadmapView(), search: 'login', status: 'done' as const, display: 'calendar' as const };
+
+    expect(roadmapViewSettings(view)).toEqual({ q: 'login', status: 'done', display: 'calendar' });
+    expect(roadmapViewFromSettings(roadmapViewSettings(view))).toEqual(view);
+    expect(roadmapViewSettings(emptyRoadmapView())).toEqual({});
+    expect(roadmapViewFromSettings({ status: 'nope', group: 'project' })).toEqual({
+      ...emptyRoadmapView(),
+      group: 'project',
+    });
   });
 });

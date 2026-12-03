@@ -91,3 +91,42 @@ func TestRoadmapUpdateInputNormalize(t *testing.T) {
 		})
 	}
 }
+
+func TestRoadmapSavedViewInputNormalize(t *testing.T) {
+	tests := []struct {
+		name  string
+		input RoadmapSavedViewInput
+		want  RoadmapSavedViewInput
+		err   error
+	}{
+		{name: "tidies the name and drops empty settings",
+			input: RoadmapSavedViewInput{Name: "  My   view ", Settings: map[string]string{"status": " done ", "q": " "}},
+			want:  RoadmapSavedViewInput{Name: "My view", Settings: map[string]string{"status": "done"}}},
+		{name: "needs a name", input: RoadmapSavedViewInput{Settings: map[string]string{"status": "done"}},
+			err: ErrRoadmapViewInvalid},
+		{name: "name too long",
+			input: RoadmapSavedViewInput{Name: strings.Repeat("a", RoadmapViewNameMaxLength+1),
+				Settings: map[string]string{"status": "done"}},
+			err: ErrRoadmapViewInvalid},
+		{name: "knows only the settings of a roadmap",
+			input: RoadmapSavedViewInput{Name: "v", Settings: map[string]string{"other": "x"}},
+			err:   ErrRoadmapViewInvalid},
+		{name: "value too long",
+			input: RoadmapSavedViewInput{Name: "v", Settings: map[string]string{"q": strings.Repeat("a", RoadmapViewValueMaxLength+1)}},
+			err:   ErrRoadmapViewInvalid},
+		{name: "holds something", input: RoadmapSavedViewInput{Name: "v", Settings: map[string]string{"q": ""}},
+			err: ErrRoadmapViewInvalid},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := tt.input.Normalize()
+			if tt.err != nil {
+				assert.ErrorIs(t, err, tt.err)
+				return
+			}
+			assert.NoError(t, err)
+			assert.Equal(t, tt.want, tt.input)
+		})
+	}
+}

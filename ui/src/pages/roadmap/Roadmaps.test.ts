@@ -39,10 +39,11 @@ function setup(teamRole: string, props: Record<string, any>, responses: Record<s
     const base: Record<string, any> = {
       '/api/teams/t1': { data: { team: { name: 'Core' }, teamRole } },
       '/api/teams/t1/roadmaps/r1/updates': { data: [] },
+      '/api/teams/t1/roadmaps/r1/views': { data: [] },
       ...responses,
     };
 
-    return ok(config?.method ? { data: roadmap('r9', 'Created') } : base[url]);
+    return ok(config?.method ? (base[`${config.method} ${url}`] ?? { data: roadmap('r9', 'Created') }) : base[url]);
   });
   const notifications = { success: vi.fn(), danger: vi.fn() } as any;
   render(Roadmaps, { xfetch, notifications, router: { route: vi.fn() }, teamId: 't1', ...props });
@@ -509,6 +510,7 @@ describe('Roadmap sharing', () => {
         '/api/teams/t1/roadmaps/r1': { data: roadmap('r1', '2027 H1') },
         '/api/teams/t1/roadmaps/r1/items': { data: [] },
         '/api/teams/t1/roadmaps/r1/updates': { data: [] },
+        '/api/teams/t1/roadmaps/r1/views': { data: [] },
       };
 
       return ok(base[url]);
@@ -596,5 +598,74 @@ describe('Roadmap calendar', () => {
       .element(page.getByTestId('calendar-bar').first())
       .toHaveAttribute('aria-label', 'APP-2 Frontend, 2027-03-02 – 2027-03-02');
     await expect.element(page.getByTestId('roadmap-calendar-undated')).toHaveTextContent('APP-3');
+  });
+});
+
+describe('Roadmap saved views', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
+  const items = {
+    '/api/teams/t1/roadmaps/r1': { data: roadmap('r1', '2027 H1') },
+    '/api/teams/t1/roadmaps/r1/items': {
+      data: [
+        item('a', { title: 'Done work', statusCategory: 'done' }),
+        item('b', { itemKey: 'APP-2', title: 'Open work' }),
+      ],
+    },
+  };
+
+  it('saves the filters as a named view', async () => {
+    const { xfetch } = setup(
+      'MEMBER',
+      { roadmapId: 'r1' },
+      {
+        ...items,
+        'POST /api/teams/t1/roadmaps/r1/views': {
+          data: { id: 'v1', name: 'Finished', settings: { status: 'done' }, createdAt: '' },
+        },
+      },
+    );
+
+    // there is nothing to save while the roadmap is as it is
+    await expect.element(page.getByRole('combobox', { name: 'Status' })).toBeInTheDocument();
+    expect(page.getByTestId('roadmap-view-save').query()).toBeNull();
+
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Status' }), 'done');
+    await userEvent.click(page.getByTestId('roadmap-view-save'));
+    await userEvent.fill(page.getByRole('dialog').getByLabelText('View name'), 'Finished');
+    await userEvent.click(page.getByTestId('roadmap-view-confirm'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/roadmaps/r1/views', {
+      method: 'POST',
+      body: { name: 'Finished', settings: { status: 'done' } },
+    });
+    // it is the view the roadmap is looked at as now
+    await expect.element(page.getByTestId('roadmap-view-delete')).toBeInTheDocument();
+  });
+
+  it('applies a saved view, and removes it', async () => {
+    const { xfetch } = setup(
+      'MEMBER',
+      { roadmapId: 'r1' },
+      {
+        ...items,
+        '/api/teams/t1/roadmaps/r1/views': {
+          data: [{ id: 'v1', name: 'Finished', settings: { status: 'done', display: 'calendar' }, createdAt: '' }],
+        },
+      },
+    );
+
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Saved views' }), 'v1');
+    expect(window.location.search).toContain('status=done');
+    expect(window.location.search).toContain('display=calendar');
+    await expect.element(page.getByTestId('roadmap-calendar')).toBeInTheDocument();
+    await expect.element(page.getByTestId('roadmap-item')).toHaveLength(1);
+
+    await userEvent.click(page.getByTestId('roadmap-view-delete'));
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/roadmaps/r1/views/v1', { method: 'DELETE' });
+    await expect.element(page.getByRole('combobox', { name: 'Saved views' })).not.toBeInTheDocument();
   });
 });

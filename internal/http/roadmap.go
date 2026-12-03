@@ -684,3 +684,134 @@ func (s *Service) handleGetSharedRoadmap() http.HandlerFunc {
 		s.Success(w, r, http.StatusOK, shared, nil)
 	}
 }
+
+// handleGetRoadmapViews gets the views the person saved of a roadmap
+//
+//	@Summary		Get Roadmap Views
+//	@Description	gets the views the person saved of a roadmap, by name: its filters, grouping and layout. Only they see them.
+//	@Tags			roadmap
+//	@Produce		json
+//	@Param			roadmapId	path		string	true	"the roadmap ID"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.RoadmapSavedView}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/roadmaps/{roadmapId}/views [get]
+//	@Router			/teams/{teamId}/roadmaps/{roadmapId}/views [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/views [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/views [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/views [get]
+//	@Router			/organizations/{orgId}/roadmaps/{roadmapId}/views [get]
+func (s *Service) handleGetRoadmapViews(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		scope, ok := s.roadmapScope(w, r, pathName)
+		if !ok {
+			return
+		}
+		ids, ok := s.pathIDs(w, r, "roadmapId")
+		if !ok {
+			return
+		}
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+
+		views, err := s.RoadmapDataSvc.ListRoadmapViews(r.Context(), scope, ids[0], userID)
+		if err != nil {
+			s.workItemFailure(w, r, "list roadmap views", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, views, nil)
+	}
+}
+
+// handleRoadmapViewCreate saves a view of a roadmap for the person
+//
+//	@Summary		Save Roadmap View
+//	@Description	saves a named view of a roadmap for the person: the filters, grouping and layout set in it
+//	@Tags			roadmap
+//	@Accept			json
+//	@Produce		json
+//	@Param			roadmapId	path		string								true	"the roadmap ID"
+//	@Param			view		body		thunderdome.RoadmapSavedViewInput	true	"the name and settings"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.RoadmapSavedView}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/roadmaps/{roadmapId}/views [post]
+//	@Router			/teams/{teamId}/roadmaps/{roadmapId}/views [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/views [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/views [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/views [post]
+//	@Router			/organizations/{orgId}/roadmaps/{roadmapId}/views [post]
+func (s *Service) handleRoadmapViewCreate(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		scope, ok := s.roadmapScope(w, r, pathName)
+		if !ok {
+			return
+		}
+		ids, ok := s.pathIDs(w, r, "roadmapId")
+		if !ok {
+			return
+		}
+		var input thunderdome.RoadmapSavedViewInput
+		if !s.decodeBody(w, r, &input) {
+			return
+		}
+		if err := input.Normalize(); err != nil {
+			s.workItemFailure(w, r, "save roadmap view", err)
+			return
+		}
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+
+		view, err := s.RoadmapDataSvc.CreateRoadmapView(r.Context(), scope, ids[0], userID, input)
+		if err != nil {
+			s.workItemFailure(w, r, "save roadmap view", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, view, nil)
+	}
+}
+
+// handleRoadmapViewDelete removes a view the person saved of a roadmap
+//
+//	@Summary		Delete Roadmap View
+//	@Description	removes a view the person saved of a roadmap
+//	@Tags			roadmap
+//	@Produce		json
+//	@Param			roadmapId	path		string	true	"the roadmap ID"
+//	@Param			viewId		path		string	true	"the view ID"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/roadmaps/{roadmapId}/views/{viewId} [delete]
+//	@Router			/teams/{teamId}/roadmaps/{roadmapId}/views/{viewId} [delete]
+//	@Router			/organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/views/{viewId} [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/views/{viewId} [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/views/{viewId} [delete]
+//	@Router			/organizations/{orgId}/roadmaps/{roadmapId}/views/{viewId} [delete]
+func (s *Service) handleRoadmapViewDelete(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		scope, ok := s.roadmapScope(w, r, pathName)
+		if !ok {
+			return
+		}
+		ids, ok := s.pathIDs(w, r, "roadmapId", "viewId")
+		if !ok {
+			return
+		}
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+
+		if err := s.RoadmapDataSvc.DeleteRoadmapView(r.Context(), scope, ids[0], userID, ids[1]); err != nil {
+			s.workItemFailure(w, r, "delete roadmap view", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}

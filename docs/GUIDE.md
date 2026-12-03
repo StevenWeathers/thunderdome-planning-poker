@@ -1050,6 +1050,9 @@ department or organization brings together work from several projects. Roadmaps 
   the days it covers, week by week, with **Today** and the arrows to move between months. It uses the same filters. Dates
   are changed on the timeline, and items without dates are listed under the calendar. The choice is kept in the page's
   address.
+- **Saved views.** Once a filter, grouping or layout is set, **Save view** names it, and **Saved views** brings it back
+  later. A view is yours alone, per roadmap, and you can keep 50. Choosing a view sets the filters, grouping and layout
+  in the page's address, and **Delete view** removes the one you are looking at.
 - **Progress.** An epic, or any work item with items under it, and a release, show how many of the work under it is done,
   as a fill in its bar and in the list. The top of a roadmap says how many of its work items are done.
 - **Dependencies.** Where one work item on the roadmap **blocks** another, an arrow runs from the end of the blocker to
