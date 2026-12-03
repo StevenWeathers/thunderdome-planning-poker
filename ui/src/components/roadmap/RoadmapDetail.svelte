@@ -82,6 +82,8 @@
     done: $LL.workItemStatusDone(),
     release: $LL.roadmapKindRelease(),
     restricted: $LL.roadmapRestricted(),
+    noPriority: $LL.roadmapGroupNoPriority(),
+    unassigned: $LL.roadmapGroupUnassigned(),
     other: $LL.roadmapGroupOther(),
   });
   const groupLabels = $derived<Record<RoadmapGrouping, string>>({
@@ -89,6 +91,8 @@
     status: $LL.roadmapGroupStatus(),
     project: $LL.roadmapGroupProject(),
     type: $LL.roadmapGroupType(),
+    priority: $LL.roadmapGroupPriority(),
+    assignee: $LL.roadmapGroupAssignee(),
   });
   const displayLabels = $derived<Record<RoadmapDisplay, string>>({
     timeline: $LL.roadmapDisplayTimeline(),

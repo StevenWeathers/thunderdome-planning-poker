@@ -47799,6 +47799,13 @@ const docTemplate = `{
                 "archived": {
                     "type": "boolean"
                 },
+                "assignees": {
+                    "description": "Assignees are the names of those a work item is assigned to, by name",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "blockedBy": {
                     "description": "BlockedBy lists the places on this roadmap of the work items that block this one, when the viewer can open both",
                     "type": "array",
@@ -47829,6 +47836,17 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "position": {
+                    "type": "integer"
+                },
+                "priority": {
+                    "description": "Priority and PriorityLevel (lower is more urgent) are of a work item the viewer can open",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.LookupSummary"
+                        }
+                    ]
+                },
+                "priorityLevel": {
                     "type": "integer"
                 },
                 "progress": {

@@ -1,6 +1,6 @@
 import type { RoadmapItem } from '../../types/roadmap';
 
-export const roadmapGroupings = ['none', 'status', 'project', 'type'] as const;
+export const roadmapGroupings = ['none', 'status', 'project', 'type', 'priority', 'assignee'] as const;
 export type RoadmapGrouping = (typeof roadmapGroupings)[number];
 
 export const roadmapDisplays = ['timeline', 'calendar'] as const;
@@ -126,10 +126,14 @@ export type RoadmapGroupNames = {
   done: string;
   release: string;
   restricted: string;
+  /** a work item with no priority, or nobody assigned */
+  noPriority: string;
+  unassigned: string;
   /** a work item with no known status or type */
   other: string;
 };
 
+const cmp = (a: number, b: number) => (a === b ? 0 : a < b ? -1 : 1);
 const statusOrder = ['todo', 'in_progress', 'done'];
 
 /** the name of the group an item is in under the grouping, empty when it isn't grouped */
@@ -147,6 +151,18 @@ export function roadmapGroupOf(item: RoadmapItem, grouping: RoadmapGrouping, nam
         : item.restricted
           ? names.restricted
           : (item.type?.name ?? names.other);
+    case 'priority':
+      return item.kind === 'release'
+        ? names.release
+        : item.restricted
+          ? names.restricted
+          : (item.priority?.name ?? names.noPriority);
+    case 'assignee':
+      return item.kind === 'release'
+        ? names.release
+        : item.restricted
+          ? names.restricted
+          : (item.assignees?.[0] ?? names.unassigned);
     default:
       return '';
   }
@@ -173,10 +189,16 @@ export function groupRoadmapItems(
       return at === -1 ? statusOrder.length : at;
     }
 
+    if (grouping === 'priority') {
+      // the most urgent first, then those with none
+      const levels = (groups.get(name) ?? []).map(item => item.priorityLevel ?? Infinity);
+      return Math.min(...levels);
+    }
+
     return 0;
   };
 
   return [...groups]
     .map(([name, grouped]) => ({ name, items: grouped }))
-    .sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name));
+    .sort((a, b) => cmp(rank(a.name), rank(b.name)) || a.name.localeCompare(b.name));
 }

@@ -6063,6 +6063,22 @@ type RootTranslation = {
 	 */
 	roadmapGroupType: string
 	/**
+	 * G​r​o​u​p​ ​b​y​ ​p​r​i​o​r​i​t​y
+	 */
+	roadmapGroupPriority: string
+	/**
+	 * G​r​o​u​p​ ​b​y​ ​a​s​s​i​g​n​e​e
+	 */
+	roadmapGroupAssignee: string
+	/**
+	 * N​o​ ​p​r​i​o​r​i​t​y
+	 */
+	roadmapGroupNoPriority: string
+	/**
+	 * U​n​a​s​s​i​g​n​e​d
+	 */
+	roadmapGroupUnassigned: string
+	/**
 	 * O​t​h​e​r
 	 */
 	roadmapGroupOther: string
@@ -14673,6 +14689,22 @@ export type TranslationFunctions = {
 	 * Group by type
 	 */
 	roadmapGroupType: () => LocalizedString
+	/**
+	 * Group by priority
+	 */
+	roadmapGroupPriority: () => LocalizedString
+	/**
+	 * Group by assignee
+	 */
+	roadmapGroupAssignee: () => LocalizedString
+	/**
+	 * No priority
+	 */
+	roadmapGroupNoPriority: () => LocalizedString
+	/**
+	 * Unassigned
+	 */
+	roadmapGroupUnassigned: () => LocalizedString
 	/**
 	 * Other
 	 */

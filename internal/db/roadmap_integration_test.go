@@ -310,6 +310,35 @@ func TestRoadmap(t *testing.T) {
 		assert.Empty(t, byTitle["team work"].BlockedBy)
 	})
 
+	t.Run("work items give their priority and who they are assigned to", func(t *testing.T) {
+		prioritized := newItem(f.teamProject, "prioritized")
+		_, err := d.DB.Exec(`UPDATE thunderdome.project_item SET priority_id =
+			(SELECT id FROM thunderdome.item_priority WHERE organization_id IS NULL AND team_id IS NULL
+				ORDER BY priority_level LIMIT 1) WHERE id = $1`, prioritized)
+		require.NoError(t, err)
+		_, err = d.DB.Exec(`INSERT INTO thunderdome.project_item_assignee (item_id, user_id) VALUES ($1, $2)`,
+			prioritized, author)
+		require.NoError(t, err)
+
+		r := create(projectScope, "Who and how urgent")
+		for _, id := range []string{prioritized, teamItem} {
+			_, err = roadmaps.AddRoadmapItem(ctx, projectScope, r.ID, author, admin, thunderdome.RoadmapItemInput{ItemID: id})
+			require.NoError(t, err)
+		}
+
+		listed, err := roadmaps.ListRoadmapItems(ctx, projectScope, r.ID, admin)
+		require.NoError(t, err)
+		byTitle := map[string]*thunderdome.RoadmapItem{}
+		for _, item := range listed {
+			byTitle[item.Title] = item
+		}
+		require.NotNil(t, byTitle["prioritized"].Priority)
+		assert.NotEmpty(t, byTitle["prioritized"].Priority.Name)
+		assert.Len(t, byTitle["prioritized"].Assignees, 1)
+		assert.Nil(t, byTitle["team work"].Priority)
+		assert.Empty(t, byTitle["team work"].Assignees)
+	})
+
 	t.Run("who may change the dates follows the project's rules", func(t *testing.T) {
 		r := create(teamScope, "Editable")
 		for _, input := range []thunderdome.RoadmapItemInput{{ItemID: teamItem}, {ReleaseID: release.ID}} {

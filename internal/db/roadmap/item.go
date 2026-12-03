@@ -23,13 +23,15 @@ const itemsQuery = `SELECT ri.id, ri.position, COALESCE(ri.item_id::text, ''), C
 		COALESCE(i.archived_at IS NOT NULL, FALSE),
 		t.name, t.type_key, t.organization_id IS NULL AND t.team_id IS NULL, COALESCE(t.color::text, ''),
 		s.name, s.status_key, s.organization_id IS NULL AND s.team_id IS NULL, COALESCE(s.color::text, ''),
-		s.category::text, rel.released_at
+		s.category::text, rel.released_at,
+		pr.name, pr.priority_key, pr.organization_id IS NULL AND pr.team_id IS NULL, COALESCE(pr.color::text, ''), pr.priority_level
 	FROM thunderdome.roadmap_item ri
 	LEFT JOIN thunderdome.project_item i ON i.id = ri.item_id
 	LEFT JOIN thunderdome.project_release rel ON rel.id = ri.release_id
 	JOIN thunderdome.project ON project.id = COALESCE(i.project_id, rel.project_id)
 	LEFT JOIN thunderdome.item_type t ON t.id = i.type_id
 	LEFT JOIN thunderdome.item_status s ON s.id = i.status_id
+	LEFT JOIN thunderdome.item_priority pr ON pr.id = i.priority_id
 	WHERE ri.roadmap_id = $1`
 
 func scanItem(row interface{ Scan(dest ...any) error }) (*thunderdome.RoadmapItem, error) {
@@ -42,11 +44,15 @@ func scanItem(row interface{ Scan(dest ...any) error }) (*thunderdome.RoadmapIte
 		statusName, statusKey, statusColor, statusCategory sql.NullString
 		statusGlobal                                       sql.NullBool
 		releasedAt                                         sql.NullTime
+		priorityName, priorityKey, priorityColor           sql.NullString
+		priorityGlobal                                     sql.NullBool
+		priorityLevel                                      sql.NullInt64
 	)
 	if err := row.Scan(&item.ID, &item.Position, &item.ItemID, &item.ReleaseID, &visible, &projectID, &projectName,
 		&item.ItemKey, &item.Title, &item.StartDate, &item.EndDate, &item.Archived,
 		&typeName, &typeKey, &typeGlobal, &typeColor,
-		&statusName, &statusKey, &statusGlobal, &statusColor, &statusCategory, &releasedAt); err != nil {
+		&statusName, &statusKey, &statusGlobal, &statusColor, &statusCategory, &releasedAt,
+		&priorityName, &priorityKey, &priorityGlobal, &priorityColor, &priorityLevel); err != nil {
 		return nil, err
 	}
 
@@ -78,6 +84,13 @@ func scanItem(row interface{ Scan(dest ...any) error }) (*thunderdome.RoadmapIte
 		item.Status = &thunderdome.LookupSummary{
 			Name: statusName.String, Key: statusKey.String, IsGlobal: statusGlobal.Bool, Color: statusColor.String,
 		}
+	}
+
+	if priorityName.Valid {
+		item.Priority = &thunderdome.LookupSummary{
+			Name: priorityName.String, Key: priorityKey.String, IsGlobal: priorityGlobal.Bool, Color: priorityColor.String,
+		}
+		item.PriorityLevel = int(priorityLevel.Int64)
 	}
 
 	return &item, nil
@@ -417,6 +430,31 @@ func (s *Service) markRelations(ctx context.Context, roadmapID string, items []*
 	}
 	if err := rows.Err(); err != nil {
 		return fmt.Errorf("list roadmap progress error: %w", err)
+	}
+
+	assigned, err := s.DB.QueryContext(ctx,
+		`SELECT ri.id, u.name
+		FROM thunderdome.roadmap_item ri
+		JOIN thunderdome.project_item_assignee a ON a.item_id = ri.item_id
+		JOIN thunderdome.users u ON u.id = a.user_id
+		WHERE ri.roadmap_id = $1
+		ORDER BY LOWER(u.name), u.id`, roadmapID)
+	if err != nil {
+		return fmt.Errorf("list roadmap assignees error: %w", err)
+	}
+	defer assigned.Close()
+
+	for assigned.Next() {
+		var id, name string
+		if err := assigned.Scan(&id, &name); err != nil {
+			return fmt.Errorf("scan roadmap assignee error: %w", err)
+		}
+		if item, ok := byID[id]; ok {
+			item.Assignees = append(item.Assignees, name)
+		}
+	}
+	if err := assigned.Err(); err != nil {
+		return fmt.Errorf("list roadmap assignees error: %w", err)
 	}
 
 	links, err := s.DB.QueryContext(ctx,

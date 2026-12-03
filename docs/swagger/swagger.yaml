@@ -4140,6 +4140,12 @@ definitions:
     properties:
       archived:
         type: boolean
+      assignees:
+        description: Assignees are the names of those a work item is assigned to,
+          by name
+        items:
+          type: string
+        type: array
       blockedBy:
         description: BlockedBy lists the places on this roadmap of the work items
           that block this one, when the viewer can open both
@@ -4166,6 +4172,13 @@ definitions:
       kind:
         type: string
       position:
+        type: integer
+      priority:
+        allOf:
+        - $ref: '#/definitions/thunderdome.LookupSummary'
+        description: Priority and PriorityLevel (lower is more urgent) are of a work
+          item the viewer can open
+      priorityLevel:
         type: integer
       progress:
         allOf:

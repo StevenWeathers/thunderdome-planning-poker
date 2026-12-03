@@ -18,6 +18,8 @@ const names: RoadmapGroupNames = {
   done: 'Done',
   release: 'Release',
   restricted: 'Restricted',
+  noPriority: 'No priority',
+  unassigned: 'Unassigned',
   other: 'Other',
 };
 
@@ -157,6 +159,36 @@ describe('groupRoadmapItems', () => {
       ['Release', ['3']],
       ['Restricted', ['4']],
       ['Story', ['1']],
+    ]);
+  });
+
+  it('groups by priority, the most urgent first and those with none last', () => {
+    const lookup = (name: string) => ({ name, key: name, isGlobal: true, color: '' });
+    const prioritized = [
+      item('a', { priority: lookup('Low'), priorityLevel: 30 }),
+      item('b'),
+      item('c', { priority: lookup('High'), priorityLevel: 10 }),
+      item('d', { priority: lookup('High'), priorityLevel: 10 }),
+    ];
+    expect(groupRoadmapItems(prioritized, 'priority', names).map(g => [g.name, g.items.map(i => i.id)])).toEqual([
+      ['High', ['c', 'd']],
+      ['Low', ['a']],
+      ['No priority', ['b']],
+    ]);
+  });
+
+  it('groups by the first assignee, with those of nobody apart', () => {
+    const assigned = [
+      item('a', { assignees: ['Zed', 'Amy'] }),
+      item('b'),
+      item('c', { assignees: ['Bob'] }),
+      item('r', { kind: 'release' }),
+    ];
+    expect(groupRoadmapItems(assigned, 'assignee', names).map(g => [g.name, g.items.map(i => i.id)])).toEqual([
+      ['Bob', ['c']],
+      ['Release', ['r']],
+      ['Unassigned', ['b']],
+      ['Zed', ['a']],
     ]);
   });
 });

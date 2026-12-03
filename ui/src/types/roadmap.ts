@@ -40,6 +40,11 @@ export type RoadmapItem = {
   endDate: string;
   type?: RoadmapLookup;
   status?: RoadmapLookup;
+  /** of a work item the viewer can open; the level is lower for a more urgent one */
+  priority?: RoadmapLookup;
+  priorityLevel?: number;
+  /** the names of those a work item is assigned to */
+  assignees?: string[];
   /** todo, in_progress or done, empty for a release */
   statusCategory: string;
   archived: boolean;

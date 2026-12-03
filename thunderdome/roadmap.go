@@ -153,6 +153,11 @@ type RoadmapItem struct {
 	// CanEdit is whether the viewer may change the dates: of a work item, as a project member who is not a viewer, and
 	// of a release, as a project admin
 	CanEdit bool `json:"canEdit"`
+	// Priority and PriorityLevel (lower is more urgent) are of a work item the viewer can open
+	Priority      *LookupSummary `json:"priority,omitempty"`
+	PriorityLevel int            `json:"priorityLevel,omitempty"`
+	// Assignees are the names of those a work item is assigned to, by name
+	Assignees []string `json:"assignees,omitempty"`
 	// Progress counts the work items under an epic, or in a release, by status category. It is left out for other
 	// work items, and when restricted.
 	Progress *ItemProgress `json:"progress,omitempty"`
