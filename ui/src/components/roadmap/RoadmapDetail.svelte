@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { Download, Lock, Printer, Share2, TriangleAlert, X } from '@lucide/svelte';
+  import { ArrowDown, ArrowUp, Download, Lock, Plus, Printer, Share2, TriangleAlert, X } from '@lucide/svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
@@ -8,10 +8,19 @@
   import Calendar from '../timeline/Calendar.svelte';
   import Timeline from '../timeline/Timeline.svelte';
   import AddRoadmapItems from './AddRoadmapItems.svelte';
+  import CreateRoadmapItem from './CreateRoadmapItem.svelte';
   import RoadmapHealth from './RoadmapHealth.svelte';
   import RoadmapShare from './RoadmapShare.svelte';
   import RoadmapViews from './RoadmapViews.svelte';
-  import { blockerConflicts, roadmapCsv, roadmapItemProgress, roadmapProgress } from './roadmapPlan';
+  import {
+    blockerConflicts,
+    moveRoadmapItem,
+    roadmapCsv,
+    roadmapItemProgress,
+    roadmapLiveProjects,
+    roadmapProgress,
+  } from './roadmapPlan';
+  import { watchProject } from '../project/projectLive';
   import { timelineZooms, type TimelineZoom } from '../timeline/timelineLayout';
   import { roadmapItemHref, roadmapRows } from './roadmapScope';
   import { saveRoadmapItemDates } from './roadmapDates';
@@ -57,6 +66,9 @@
   let ready = $state(false);
   let showAdd = $state(false);
   let showShare = $state(false);
+  let showCreate = $state(false);
+  // bumped when someone else changed the roadmap, so that what it holds besides its items is read again
+  let liveVersion = $state(0);
 
   // YYYY-MM-DD in the viewer's day
   const today = new Date().toLocaleDateString('en-CA');
@@ -141,6 +153,49 @@
     link.download = `roadmap-${(roadmap?.name ?? 'export').replace(/[^w-]+/g, '-')}.csv`;
     link.click();
     URL.revokeObjectURL(url);
+  }
+
+  // read again, without the page starting over, once others have changed the roadmap or work on it
+  function refresh() {
+    Promise.all([
+      xfetch(roadmapPrefix).then(res => res.json()),
+      xfetch(`${roadmapPrefix}/items`).then(res => res.json()),
+    ])
+      .then(([found, list]) => {
+        roadmap = found.data;
+        items = list.data;
+        liveVersion++;
+        onLoaded?.(found.data);
+      })
+      .catch(() => {
+        // the next change reads it again
+      });
+  }
+
+  // the roadmap of a project is that project's, so it is followed with no work on it too
+  const ownProject = apiPrefix.match(/^\/api\/projects\/([^/]+)$/)?.[1] ?? '';
+  const liveKey = $derived(roadmapLiveProjects(items, ownProject).join(','));
+  $effect(() => {
+    if (!ready || !liveKey) {
+      return;
+    }
+    const stops = liveKey.split(',').map(id => watchProject(id, refresh, false));
+
+    return () => stops.forEach(stop => stop());
+  });
+
+  function move(item: RoadmapItem, direction: -1 | 1) {
+    const order = moveRoadmapItem(items, shown, item.id, direction);
+    if (!order) {
+      return;
+    }
+    const before = items;
+    items = order.map(id => items.find(found => found.id === id)!);
+
+    xfetch(`${roadmapPrefix}/items/order`, { method: 'PUT', body: { ids: order } }).catch(() => {
+      items = before;
+      notifications.danger($LL.roadmapError());
+    });
   }
 
   function load() {
@@ -233,12 +288,18 @@
             {$LL.roadmapShare()}
           </span>
         </HollowButton>
+        <HollowButton onClick={() => (showCreate = true)} testid="roadmap-create-item">
+          <span class="inline-flex items-center gap-1">
+            <Plus class="h-4 w-4" aria-hidden="true" />
+            {$LL.roadmapCreateItem()}
+          </span>
+        </HollowButton>
         <SolidButton onClick={() => (showAdd = true)} testid="roadmap-add-items">{$LL.roadmapAddItems()}</SolidButton>
       {/if}
       </div>
     </div>
 
-    <RoadmapHealth {xfetch} {notifications} {roadmapPrefix} {canManage} />
+    <RoadmapHealth {xfetch} {notifications} {roadmapPrefix} {canManage} version={liveVersion} />
 
     {#if items.length === 0}
       <p class="py-8 text-center text-gray-600 dark:text-gray-400" data-testid="roadmap-items-none">
@@ -384,6 +445,28 @@
                 </span>
               {/if}
               {#if canManage}
+                <span class="flex print:hidden">
+                  <button
+                    type="button"
+                    class="hover:text-gray-900 disabled:opacity-30 dark:hover:text-white"
+                    aria-label={$LL.roadmapItemMoveUp({ name: item.title })}
+                    disabled={shown[0]?.id === item.id}
+                    onclick={() => move(item, -1)}
+                    data-testid="roadmap-item-up"
+                  >
+                    <ArrowUp class="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    class="hover:text-gray-900 disabled:opacity-30 dark:hover:text-white"
+                    aria-label={$LL.roadmapItemMoveDown({ name: item.title })}
+                    disabled={shown[shown.length - 1]?.id === item.id}
+                    onclick={() => move(item, 1)}
+                    data-testid="roadmap-item-down"
+                  >
+                    <ArrowDown class="h-4 w-4" />
+                  </button>
+                </span>
                 <button
                   type="button"
                   class="hover:text-red-600 print:hidden"
@@ -403,6 +486,20 @@
 
   {#if showShare}
     <RoadmapShare {xfetch} {notifications} {roadmapPrefix} toggleClose={() => (showShare = false)} />
+  {/if}
+
+  {#if showCreate}
+    <CreateRoadmapItem
+      {roadmapPrefix}
+      {apiPrefix}
+      {xfetch}
+      {notifications}
+      toggleClose={() => (showCreate = false)}
+      handleCreated={() => {
+        showCreate = false;
+        load();
+      }}
+    />
   {/if}
 
   {#if showAdd}

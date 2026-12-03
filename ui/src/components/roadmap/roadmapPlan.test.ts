@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { blockerConflicts, roadmapCsv, roadmapItemProgress, roadmapProgress } from './roadmapPlan';
+import {
+  blockerConflicts,
+  moveRoadmapItem,
+  roadmapCsv,
+  roadmapItemProgress,
+  roadmapLiveProjects,
+  roadmapProgress,
+} from './roadmapPlan';
 
 import type { RoadmapItem } from '../../types/roadmap';
 
@@ -106,5 +113,48 @@ describe('roadmapCsv', () => {
     const restricted = item('a', { title: '=HYPERLINK("x")', restricted: true });
 
     expect(roadmapCsv([restricted], labels).split('\r\n')[1]).toBe('a,"\'=HYPERLINK(""x"")",,,To do,,,,');
+  });
+});
+
+describe('moveRoadmapItem', () => {
+  const items = [item('a'), item('b'), item('c'), item('d')];
+
+  it('swaps an item with the one next to it', () => {
+    expect(moveRoadmapItem(items, items, 'b', -1)).toEqual(['b', 'a', 'c', 'd']);
+    expect(moveRoadmapItem(items, items, 'b', 1)).toEqual(['a', 'c', 'b', 'd']);
+  });
+
+  it('has nowhere to go past the ends, or when it is not shown', () => {
+    expect(moveRoadmapItem(items, items, 'a', -1)).toBeNull();
+    expect(moveRoadmapItem(items, items, 'd', 1)).toBeNull();
+    expect(moveRoadmapItem(items, [items[0]], 'c', 1)).toBeNull();
+  });
+
+  it('moves past the next one that is shown, keeping what is hidden where it is', () => {
+    const shown = [items[0], items[2]];
+
+    expect(moveRoadmapItem(items, shown, 'a', 1)).toEqual(['c', 'b', 'a', 'd']);
+  });
+});
+
+describe('roadmapLiveProjects', () => {
+  it('lists each project once, with the roadmap own, and not those it cannot open', () => {
+    const items = [
+      item('a', { projectId: 'p2' }),
+      item('b', { projectId: 'p1' }),
+      item('c', { projectId: 'p2' }),
+      item('d', { restricted: true }),
+    ];
+
+    expect(roadmapLiveProjects(items, 'p3')).toEqual(['p1', 'p2', 'p3']);
+    expect(roadmapLiveProjects([])).toEqual([]);
+  });
+
+  it('is limited', () => {
+    const many = Array.from({ length: 15 }, (_, index) =>
+      item(`i${index}`, { projectId: `p${String(index).padStart(2, '0')}` }),
+    );
+
+    expect(roadmapLiveProjects(many)).toHaveLength(10);
   });
 });

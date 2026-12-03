@@ -6258,6 +6258,24 @@ type RootTranslation = {
 	 */
 	roadmapPrint: string
 	/**
+	 * C​r​e​a​t​e​ ​w​o​r​k​ ​i​t​e​m
+	 */
+	roadmapCreateItem: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​ ​c​r​e​a​t​e​d​ ​a​n​d​ ​a​d​d​e​d​.
+	 */
+	roadmapItemCreated: string
+	/**
+	 * M​o​v​e​ ​{​n​a​m​e​}​ ​u​p
+	 * @param {unknown} name
+	 */
+	roadmapItemMoveUp: RequiredParams<'name'>
+	/**
+	 * M​o​v​e​ ​{​n​a​m​e​}​ ​d​o​w​n
+	 * @param {unknown} name
+	 */
+	roadmapItemMoveDown: RequiredParams<'name'>
+	/**
 	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​d​a​t​e​s​.​ ​Y​o​u​ ​m​a​y​ ​n​o​t​ ​b​e​ ​a​l​l​o​w​e​d​ ​t​o​,​ ​o​r​ ​t​h​e​y​ ​a​r​e​ ​o​u​t​ ​o​f​ ​o​r​d​e​r​.
 	 */
 	roadmapDatesError: string
@@ -14839,6 +14857,22 @@ export type TranslationFunctions = {
 	 * Print
 	 */
 	roadmapPrint: () => LocalizedString
+	/**
+	 * Create work item
+	 */
+	roadmapCreateItem: () => LocalizedString
+	/**
+	 * Work item created and added.
+	 */
+	roadmapItemCreated: () => LocalizedString
+	/**
+	 * Move {name} up
+	 */
+	roadmapItemMoveUp: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Move {name} down
+	 */
+	roadmapItemMoveDown: (arg: { name: unknown }) => LocalizedString
 	/**
 	 * Couldn't change the dates. You may not be allowed to, or they are out of order.
 	 */

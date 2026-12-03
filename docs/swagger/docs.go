@@ -7831,6 +7831,70 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/items/order": {
+            "put": {
+                "description": "puts what is on a roadmap in the order given, which must hold the roadmap item ID of each of them once. For admins.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "roadmap"
+                ],
+                "summary": "Reorder Roadmap Items",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the roadmap ID",
+                        "name": "roadmapId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the roadmap item IDs in order",
+                        "name": "order",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.roadmapOrderRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/items/{roadmapItemId}": {
             "delete": {
                 "description": "takes a work item or release off a roadmap, it stays in its project. For admins.",
@@ -10584,6 +10648,70 @@ const docTemplate = `{
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/items/order": {
+            "put": {
+                "description": "puts what is on a roadmap in the order given, which must hold the roadmap item ID of each of them once. For admins.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "roadmap"
+                ],
+                "summary": "Reorder Roadmap Items",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the roadmap ID",
+                        "name": "roadmapId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the roadmap item IDs in order",
+                        "name": "order",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.roadmapOrderRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -14757,6 +14885,70 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/roadmaps/{roadmapId}/items/order": {
+            "put": {
+                "description": "puts what is on a roadmap in the order given, which must hold the roadmap item ID of each of them once. For admins.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "roadmap"
+                ],
+                "summary": "Reorder Roadmap Items",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the roadmap ID",
+                        "name": "roadmapId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the roadmap item IDs in order",
+                        "name": "order",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.roadmapOrderRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/roadmaps/{roadmapId}/items/{roadmapItemId}": {
             "delete": {
                 "description": "takes a work item or release off a roadmap, it stays in its project. For admins.",
@@ -17501,6 +17693,70 @@ const docTemplate = `{
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/items/order": {
+            "put": {
+                "description": "puts what is on a roadmap in the order given, which must hold the roadmap item ID of each of them once. For admins.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "roadmap"
+                ],
+                "summary": "Reorder Roadmap Items",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the roadmap ID",
+                        "name": "roadmapId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the roadmap item IDs in order",
+                        "name": "order",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.roadmapOrderRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -25569,6 +25825,70 @@ const docTemplate = `{
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/roadmaps/{roadmapId}/items/order": {
+            "put": {
+                "description": "puts what is on a roadmap in the order given, which must hold the roadmap item ID of each of them once. For admins.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "roadmap"
+                ],
+                "summary": "Reorder Roadmap Items",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the roadmap ID",
+                        "name": "roadmapId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the roadmap item IDs in order",
+                        "name": "order",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.roadmapOrderRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -35696,6 +36016,70 @@ const docTemplate = `{
                 ]
             }
         },
+        "/teams/{teamId}/roadmaps/{roadmapId}/items/order": {
+            "put": {
+                "description": "puts what is on a roadmap in the order given, which must hold the roadmap item ID of each of them once. For admins.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "roadmap"
+                ],
+                "summary": "Reorder Roadmap Items",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the roadmap ID",
+                        "name": "roadmapId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the roadmap item IDs in order",
+                        "name": "order",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.roadmapOrderRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/teams/{teamId}/roadmaps/{roadmapId}/items/{roadmapItemId}": {
             "delete": {
                 "description": "takes a work item or release off a roadmap, it stays in its project. For admins.",
@@ -43408,6 +43792,22 @@ const docTemplate = `{
                 },
                 "releaseId": {
                     "type": "string"
+                }
+            }
+        },
+        "http.roadmapOrderRequestBody": {
+            "type": "object",
+            "required": [
+                "ids"
+            ],
+            "properties": {
+                "ids": {
+                    "description": "IDs are the roadmap item IDs, all of them once each, in the order to give them",
+                    "type": "array",
+                    "maxItems": 500,
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },

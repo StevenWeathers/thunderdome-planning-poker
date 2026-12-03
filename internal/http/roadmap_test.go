@@ -12,6 +12,7 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectlive"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -26,6 +27,8 @@ type roadmapStub struct {
 	limit     int
 	update    thunderdome.RoadmapUpdateInput
 	savedView thunderdome.RoadmapSavedViewInput
+	order     []string
+	projects  [][]string
 }
 
 func (s *roadmapStub) ListRoadmaps(_ context.Context, scope thunderdome.RoadmapScope) ([]*thunderdome.Roadmap, error) {
@@ -436,6 +439,110 @@ func TestRoadmapViews(t *testing.T) {
 					assert.Equal(t, tt.want, stub.savedView)
 				}
 			}
+		})
+	}
+}
+
+func (s *roadmapStub) ReorderRoadmapItems(_ context.Context, scope thunderdome.RoadmapScope, _ string, ids []string,
+) error {
+	s.scope, s.order = scope, ids
+	return s.err
+}
+
+func (s *roadmapStub) ListRoadmapProjectIDs(_ context.Context, _ string) ([]string, error) {
+	if len(s.projects) == 0 {
+		return []string{}, nil
+	}
+	ids := s.projects[0]
+	if len(s.projects) > 1 {
+		s.projects = s.projects[1:]
+	}
+
+	return ids, nil
+}
+
+func TestRoadmapItemsReorder(t *testing.T) {
+	validate = validator.New()
+	first, second := "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"
+
+	tests := []struct {
+		name   string
+		body   string
+		err    error
+		status int
+		want   []string
+	}{
+		{name: "puts them in order", body: `{"ids":["` + second + `","` + first + `"]}`, status: http.StatusOK,
+			want: []string{second, first}},
+		{name: "needs IDs", body: `{}`, status: http.StatusBadRequest},
+		{name: "IDs must be IDs", body: `{"ids":["nope"]}`, status: http.StatusBadRequest},
+		{name: "not all of what is on it", body: `{"ids":["` + first + `"]}`, err: thunderdome.ErrRoadmapItemInvalid,
+			status: http.StatusBadRequest},
+		{name: "missing roadmap", body: `{"ids":["` + first + `"]}`, err: thunderdome.ErrRoadmapNotFound,
+			status: http.StatusNotFound},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &roadmapStub{err: tt.err}
+			s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), RoadmapDataSvc: stub}
+			req := httptest.NewRequestWithContext(context.Background(), http.MethodPut, "/", strings.NewReader(tt.body))
+			req.SetPathValue("orgId", scopeProjectID)
+			req.SetPathValue("roadmapId", scopeLookupID)
+			rec := httptest.NewRecorder()
+
+			s.handleRoadmapItemsReorder("orgId")(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			if tt.status == http.StatusOK {
+				assert.Equal(t, tt.want, stub.order)
+				assert.Equal(t, thunderdome.RoadmapScope{OrganizationID: scopeProjectID}, stub.scope)
+			}
+		})
+	}
+}
+
+type liveEvents struct {
+	published map[string]projectlive.Change
+}
+
+func (l *liveEvents) Publish(projectID string, _ string, change projectlive.Change) {
+	l.published[projectID] = change
+}
+
+func TestAnnounceRoadmapChange(t *testing.T) {
+	tests := []struct {
+		name     string
+		status   int
+		projects [][]string
+		want     []string
+	}{
+		{name: "tells the projects it had and has", status: http.StatusOK,
+			projects: [][]string{{"p1", "p2"}, {"p2", "p3"}}, want: []string{"p1", "p2", "p3"}},
+		{name: "says nothing of a failed change", status: http.StatusBadRequest,
+			projects: [][]string{{"p1"}, {"p1"}}, want: []string{}},
+		{name: "has no one to tell", status: http.StatusOK, want: []string{}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			live := &liveEvents{published: map[string]projectlive.Change{}}
+			stub := &roadmapStub{projects: tt.projects}
+			s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), RoadmapDataSvc: stub, projectLive: live}
+			ctx := context.WithValue(context.Background(), contextKeyUserID, ownerUserID)
+			req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/", nil)
+			req.SetPathValue("roadmapId", scopeLookupID)
+			rec := httptest.NewRecorder()
+
+			s.announceRoadmapChange(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(tt.status) })(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code)
+			got := make([]string, 0, len(live.published))
+			for id, change := range live.published {
+				got = append(got, id)
+				assert.Equal(t, roadmapLiveSection, change.Section)
+			}
+			assert.ElementsMatch(t, tt.want, got)
 		})
 	}
 }

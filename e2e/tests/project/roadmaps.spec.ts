@@ -399,4 +399,131 @@ test.describe("Project roadmaps", { tag: ["@project"] }, () => {
     await expect(page.getByTestId("roadmap-calendar")).toBeVisible();
     await expect(page).toHaveURL(/display=calendar/);
   });
+
+  test("an admin reorders a roadmap and makes a work item on it", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `r${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const admin = await seeder.createUser(`ROA ${run}`, `roadmap-o-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [admin.id]);
+    const org = await seeder.createOrganization(`Roadmap Org ${run}`, admin.id);
+    const team = await seeder.createOrgTeam(`Roadmap Team ${run}`, org.id);
+    await seeder.addUserToTeam(admin.id, team.id, "ADMIN");
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('RMO', $1, $2) RETURNING id`,
+      [`Roadmap ${run}`, team.id],
+    );
+    await pool.query(
+      `INSERT INTO thunderdome.project_user (project_id, user_id, role) VALUES ($1, $2, 'ADMIN')`,
+      [rows[0].id, admin.id],
+    );
+    const roadmap = await pool.query(
+      `INSERT INTO thunderdome.roadmap (name, team_id) VALUES ('Order plan', $1) RETURNING id`,
+      [team.id],
+    );
+    for (const [position, name] of [
+      [1, "Alpha"],
+      [2, "Beta"],
+    ] as const) {
+      const release = await pool.query(
+        `INSERT INTO thunderdome.project_release (project_id, name, start_date, target_date)
+          VALUES ($1, $2, '2030-01-10', '2030-01-20') RETURNING id`,
+        [rows[0].id, name],
+      );
+      await pool.query(
+        `INSERT INTO thunderdome.roadmap_item (roadmap_id, release_id, position) VALUES ($1, $2, $3)`,
+        [roadmap.rows[0].id, release.rows[0].id, position],
+      );
+    }
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(admin.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    await page.goto(`/team/${team.id}/roadmaps/${roadmap.rows[0].id}`);
+    const titles = page.getByTestId("roadmap-item");
+    await expect(titles.first()).toContainText("Alpha");
+    await page.getByRole("button", { name: "Move Alpha down" }).click();
+    await expect(titles.first()).toContainText("Beta");
+    await page.reload();
+    await expect(titles.first()).toContainText("Beta");
+
+    await page.getByTestId("roadmap-create-item").click();
+    await page.getByRole("dialog").getByLabel("Title").fill("Big bet");
+    await page.getByRole("dialog").getByLabel("Start date").fill("2030-04-01");
+    await page.getByTestId("roadmap-item-create").click();
+    await expect(titles.filter({ hasText: "Big bet" })).toHaveCount(1);
+    const created = await pool.query(
+      `SELECT i.title FROM thunderdome.roadmap_item ri JOIN thunderdome.project_item i ON i.id = ri.item_id
+        WHERE ri.roadmap_id = $1`,
+      [roadmap.rows[0].id],
+    );
+    expect(created.rows.map((row) => row.title)).toEqual(["Big bet"]);
+  });
+
+  test("a roadmap changes on its own when someone else changes it", async ({
+    page,
+    browser,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `r${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const watcher = await seeder.createUser(`RLW ${run}`, `roadmap-lw-${run}@thunderdome.dev`);
+    const author = await seeder.createUser(`RLA ${run}`, `roadmap-la-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = ANY($1)", [
+      [watcher.id, author.id],
+    ]);
+    const org = await seeder.createOrganization(`Roadmap Org ${run}`, watcher.id);
+    const team = await seeder.createOrgTeam(`Roadmap Team ${run}`, org.id);
+    await seeder.addUserToTeam(watcher.id, team.id, "ADMIN");
+    await seeder.addUserToTeam(author.id, team.id, "ADMIN");
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('RML', $1, $2) RETURNING id`,
+      [`Roadmap ${run}`, team.id],
+    );
+    for (const id of [watcher.id, author.id]) {
+      await pool.query(
+        `INSERT INTO thunderdome.project_user (project_id, user_id, role) VALUES ($1, $2, 'ADMIN')`,
+        [rows[0].id, id],
+      );
+    }
+    const release = await pool.query(
+      `INSERT INTO thunderdome.project_release (project_id, name, start_date, target_date)
+        VALUES ($1, 'Launch', '2030-01-10', '2030-01-20') RETURNING id`,
+      [rows[0].id],
+    );
+    const roadmap = await pool.query(
+      `INSERT INTO thunderdome.roadmap (name, team_id) VALUES ('Live plan', $1) RETURNING id`,
+      [team.id],
+    );
+    await pool.query(
+      `INSERT INTO thunderdome.roadmap_item (roadmap_id, release_id, position) VALUES ($1, $2, 1)`,
+      [roadmap.rows[0].id, release.rows[0].id],
+    );
+
+    const address = `/team/${team.id}/roadmaps/${roadmap.rows[0].id}`;
+    const watching = new LoginPage(page);
+    await watching.goto();
+    await watching.login(watcher.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+    await page.goto(address);
+    await expect(page.getByTestId("roadmap-item")).toContainText("Launch");
+    await expect(page.getByTestId("roadmap-health")).toHaveCount(0);
+
+    // someone else posts an update, which shows without the page being reloaded
+    const otherPage = await (await browser.newContext()).newPage();
+    const other = new LoginPage(otherPage);
+    await other.goto();
+    await other.login(author.email, password);
+    await expect(otherPage.locator("h1")).toContainText("Welcome back");
+    await otherPage.goto(address);
+    await otherPage.getByTestId("roadmap-update-open").click();
+    await otherPage.getByRole("dialog").getByRole("combobox").selectOption("off_track");
+    await otherPage.getByTestId("roadmap-update-post").click();
+
+    await expect(page.getByTestId("roadmap-health").first()).toHaveText("Off track");
+  });
 });

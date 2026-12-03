@@ -1572,6 +1572,10 @@ const fr: Translation = {
   roadmapViewError: 'Impossible de modifier vos vues enregistrées.',
   roadmapViewExists: 'Vous avez déjà une vue de ce nom.',
   roadmapPrint: 'Imprimer',
+  roadmapCreateItem: 'Créer un élément de travail',
+  roadmapItemCreated: 'Élément de travail créé et ajouté.',
+  roadmapItemMoveUp: 'Monter {name}',
+  roadmapItemMoveDown: 'Descendre {name}',
   roadmapDatesError:
     'Impossible de modifier les dates. Vous n’y êtes peut-être pas autorisé, ou elles sont dans le mauvais ordre.',
   backlog: 'Backlog',

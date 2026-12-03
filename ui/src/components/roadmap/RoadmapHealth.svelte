@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import Modal from '../global/Modal.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
@@ -17,9 +17,11 @@
     roadmapPrefix: string;
     /** may post updates */
     canManage: boolean;
+    /** changes when the roadmap was changed by someone else, to read the updates again */
+    version?: number;
   }
 
-  let { xfetch, notifications, roadmapPrefix, canManage }: Props = $props();
+  let { xfetch, notifications, roadmapPrefix, canManage, version = 0 }: Props = $props();
 
   let updates = $state<RoadmapUpdate[]>([]);
   let health = $state<RoadmapHealth>('on_track');
@@ -67,6 +69,14 @@
         saving = false;
       });
   }
+
+  let seen = untrack(() => version);
+  $effect(() => {
+    if (version !== seen) {
+      seen = version;
+      untrack(load);
+    }
+  });
 
   onMount(load);
 </script>

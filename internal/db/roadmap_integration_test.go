@@ -115,6 +115,38 @@ func TestRoadmap(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, 3, got.ItemCount)
 	})
+	t.Run("what is on a roadmap is put in order, all of it once", func(t *testing.T) {
+		r := create(projectScope, "Order")
+		var places []string
+		for _, id := range []string{teamItem, newItem(f.teamProject, "second"), newItem(f.teamProject, "third")} {
+			added, err := roadmaps.AddRoadmapItem(ctx, projectScope, r.ID, author, admin, thunderdome.RoadmapItemInput{ItemID: id})
+			require.NoError(t, err)
+			places = append(places, added.ID)
+		}
+		titles := func() []string {
+			listed, err := roadmaps.ListRoadmapItems(ctx, projectScope, r.ID, admin)
+			require.NoError(t, err)
+			out := make([]string, 0, len(listed))
+			for _, item := range listed {
+				out = append(out, item.Title)
+			}
+			return out
+		}
+		assert.Equal(t, []string{"team work", "second", "third"}, titles())
+
+		require.NoError(t, roadmaps.ReorderRoadmapItems(ctx, projectScope, r.ID, []string{places[2], places[0], places[1]}))
+		assert.Equal(t, []string{"third", "team work", "second"}, titles())
+
+		assert.ErrorIs(t, roadmaps.ReorderRoadmapItems(ctx, projectScope, r.ID, places[:2]), thunderdome.ErrRoadmapItemInvalid)
+		assert.ErrorIs(t, roadmaps.ReorderRoadmapItems(ctx, projectScope, r.ID, []string{places[0], places[0], places[1]}),
+			thunderdome.ErrRoadmapItemInvalid)
+		assert.ErrorIs(t, roadmaps.ReorderRoadmapItems(ctx, teamScope, r.ID, places), thunderdome.ErrRoadmapNotFound)
+		assert.Equal(t, []string{"third", "team work", "second"}, titles())
+
+		projects, err := roadmaps.ListRoadmapProjectIDs(ctx, r.ID)
+		require.NoError(t, err)
+		assert.Equal(t, []string{f.teamProject}, projects)
+	})
 
 	t.Run("a person's saved views are theirs, named once, and limited", func(t *testing.T) {
 		r := create(projectScope, "Views")

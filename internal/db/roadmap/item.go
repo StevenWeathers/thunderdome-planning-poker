@@ -447,3 +447,94 @@ func (s *Service) markRelations(ctx context.Context, roadmapID string, items []*
 
 	return nil
 }
+
+// ReorderRoadmapItems puts what is on a roadmap in the order of the roadmap item IDs given, which must be all of them
+// once each
+func (s *Service) ReorderRoadmapItems(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string,
+	ids []string,
+) error {
+	column, ownerID, err := scopeColumn(scope)
+	if err != nil {
+		return err
+	}
+
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("reorder roadmap items error: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	// the roadmap row is locked so that what is on it can't change under the order
+	var locked string
+	if err := tx.QueryRowContext(ctx,
+		`SELECT id FROM thunderdome.roadmap WHERE `+column+` = $1 AND id = $2 FOR UPDATE`, ownerID, roadmapID,
+	).Scan(&locked); errors.Is(err, sql.ErrNoRows) {
+		return thunderdome.ErrRoadmapNotFound
+	} else if err != nil {
+		return fmt.Errorf("reorder roadmap items error: %w", err)
+	}
+
+	var matching int
+	if err := tx.QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM thunderdome.roadmap_item WHERE roadmap_id = $1 AND id::text = ANY($2)`,
+		roadmapID, ids,
+	).Scan(&matching); err != nil {
+		return fmt.Errorf("check roadmap item order error: %w", err)
+	}
+	var total int
+	if err := tx.QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM thunderdome.roadmap_item WHERE roadmap_id = $1`, roadmapID).Scan(&total); err != nil {
+		return fmt.Errorf("count roadmap items error: %w", err)
+	}
+	unique := make(map[string]struct{}, len(ids))
+	for _, id := range ids {
+		unique[id] = struct{}{}
+	}
+	if len(unique) != len(ids) || matching != len(ids) || total != len(ids) {
+		return thunderdome.ErrRoadmapItemInvalid
+	}
+
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE thunderdome.roadmap_item ri SET position = ordered.position
+		FROM (SELECT id::uuid AS id, ordinality AS position FROM unnest($2::text[]) WITH ORDINALITY AS t(id, ordinality)) ordered
+		WHERE ri.roadmap_id = $1 AND ri.id = ordered.id`, roadmapID, ids); err != nil {
+		return fmt.Errorf("reorder roadmap items error: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE thunderdome.roadmap SET updated_at = NOW() WHERE id = $1`, roadmapID); err != nil {
+		return fmt.Errorf("reorder roadmap items error: %w", err)
+	}
+
+	return tx.Commit()
+}
+
+// ListRoadmapProjectIDs gets the projects whose work is on a roadmap, and its own when a project has it. They are
+// the ones whose live changes a roadmap follows.
+func (s *Service) ListRoadmapProjectIDs(ctx context.Context, roadmapID string) ([]string, error) {
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT COALESCE(i.project_id, rel.project_id)::text
+		FROM thunderdome.roadmap_item ri
+		LEFT JOIN thunderdome.project_item i ON i.id = ri.item_id
+		LEFT JOIN thunderdome.project_release rel ON rel.id = ri.release_id
+		WHERE ri.roadmap_id = $1
+		UNION
+		SELECT project_id::text FROM thunderdome.roadmap WHERE id = $1 AND project_id IS NOT NULL`, roadmapID)
+	if err != nil {
+		return nil, fmt.Errorf("list roadmap projects error: %w", err)
+	}
+	defer rows.Close()
+
+	ids := make([]string, 0)
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, fmt.Errorf("scan roadmap project error: %w", err)
+		}
+		ids = append(ids, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list roadmap projects error: %w", err)
+	}
+
+	return ids, nil
+}

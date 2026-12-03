@@ -1406,6 +1406,18 @@ definitions:
       releaseId:
         type: string
     type: object
+  http.roadmapOrderRequestBody:
+    properties:
+      ids:
+        description: IDs are the roadmap item IDs, all of them once each, in the order
+          to give them
+        items:
+          type: string
+        maxItems: 500
+        type: array
+    required:
+    - ids
+    type: object
   http.roadmapRequestBody:
     properties:
       description:
@@ -10180,6 +10192,48 @@ paths:
       summary: Remove Roadmap Item
       tags:
       - roadmap
+  /organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/items/order:
+    put:
+      consumes:
+      - application/json
+      description: puts what is on a roadmap in the order given, which must hold the
+        roadmap item ID of each of them once. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the roadmap item IDs in order
+        in: body
+        name: order
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapOrderRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Reorder Roadmap Items
+      tags:
+      - roadmap
   /organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/share:
     delete:
       description: stops sharing a roadmap, so its link no longer works. For admins.
@@ -11900,6 +11954,48 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Remove Roadmap Item
+      tags:
+      - roadmap
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/items/order:
+    put:
+      consumes:
+      - application/json
+      description: puts what is on a roadmap in the order given, which must hold the
+        roadmap item ID of each of them once. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the roadmap item IDs in order
+        in: body
+        name: order
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapOrderRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Reorder Roadmap Items
       tags:
       - roadmap
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/share:
@@ -14475,6 +14571,48 @@ paths:
       summary: Remove Roadmap Item
       tags:
       - roadmap
+  /organizations/{orgId}/roadmaps/{roadmapId}/items/order:
+    put:
+      consumes:
+      - application/json
+      description: puts what is on a roadmap in the order given, which must hold the
+        roadmap item ID of each of them once. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the roadmap item IDs in order
+        in: body
+        name: order
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapOrderRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Reorder Roadmap Items
+      tags:
+      - roadmap
   /organizations/{orgId}/roadmaps/{roadmapId}/share:
     delete:
       description: stops sharing a roadmap, so its link no longer works. For admins.
@@ -16188,6 +16326,48 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Remove Roadmap Item
+      tags:
+      - roadmap
+  /organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/items/order:
+    put:
+      consumes:
+      - application/json
+      description: puts what is on a roadmap in the order given, which must hold the
+        roadmap item ID of each of them once. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the roadmap item IDs in order
+        in: body
+        name: order
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapOrderRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Reorder Roadmap Items
       tags:
       - roadmap
   /organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/share:
@@ -21328,6 +21508,48 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Remove Roadmap Item
+      tags:
+      - roadmap
+  /projects/{projectId}/roadmaps/{roadmapId}/items/order:
+    put:
+      consumes:
+      - application/json
+      description: puts what is on a roadmap in the order given, which must hold the
+        roadmap item ID of each of them once. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the roadmap item IDs in order
+        in: body
+        name: order
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapOrderRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Reorder Roadmap Items
       tags:
       - roadmap
   /projects/{projectId}/roadmaps/{roadmapId}/share:
@@ -27650,6 +27872,48 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Remove Roadmap Item
+      tags:
+      - roadmap
+  /teams/{teamId}/roadmaps/{roadmapId}/items/order:
+    put:
+      consumes:
+      - application/json
+      description: puts what is on a roadmap in the order given, which must hold the
+        roadmap item ID of each of them once. For admins.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: the roadmap item IDs in order
+        in: body
+        name: order
+        required: true
+        schema:
+          $ref: '#/definitions/http.roadmapOrderRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Reorder Roadmap Items
       tags:
       - roadmap
   /teams/{teamId}/roadmaps/{roadmapId}/share:

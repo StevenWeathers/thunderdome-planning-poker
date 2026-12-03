@@ -5,11 +5,17 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"go.uber.org/zap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectlive"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // The roadmap handlers serve every owner of roadmaps: a project, a team, a department or an organization. Each is made
 // with the name of the path value holding the owner's ID.
+
+// roadmapLiveSection is the part of a project that a roadmap change is announced as
+const roadmapLiveSection = "roadmaps"
 
 // roadmapCandidateTextMaxLength is the longest text to find roadmap candidates by
 const roadmapCandidateTextMaxLength = 100
@@ -813,5 +819,96 @@ func (s *Service) handleRoadmapViewDelete(pathName string) http.HandlerFunc {
 		}
 
 		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+type roadmapOrderRequestBody struct {
+	// IDs are the roadmap item IDs, all of them once each, in the order to give them
+	IDs []string `json:"ids" validate:"required,max=500,dive,uuid"`
+}
+
+// handleRoadmapItemsReorder puts what is on a roadmap in a new order
+//
+//	@Summary		Reorder Roadmap Items
+//	@Description	puts what is on a roadmap in the order given, which must hold the roadmap item ID of each of them once. For admins.
+//	@Tags			roadmap
+//	@Accept			json
+//	@Produce		json
+//	@Param			roadmapId	path		string					true	"the roadmap ID"
+//	@Param			order		body		roadmapOrderRequestBody	true	"the roadmap item IDs in order"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/roadmaps/{roadmapId}/items/order [put]
+//	@Router			/teams/{teamId}/roadmaps/{roadmapId}/items/order [put]
+//	@Router			/organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/items/order [put]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/items/order [put]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/items/order [put]
+//	@Router			/organizations/{orgId}/roadmaps/{roadmapId}/items/order [put]
+func (s *Service) handleRoadmapItemsReorder(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		scope, ok := s.roadmapScope(w, r, pathName)
+		if !ok {
+			return
+		}
+		ids, ok := s.pathIDs(w, r, "roadmapId")
+		if !ok {
+			return
+		}
+		var body roadmapOrderRequestBody
+		if !s.decodeBody(w, r, &body) {
+			return
+		}
+		if err := validate.Struct(body); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
+		if err := s.RoadmapDataSvc.ReorderRoadmapItems(r.Context(), scope, ids[0], body.IDs); err != nil {
+			s.workItemFailure(w, r, "reorder roadmap items", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// announceRoadmapChange tells those looking at the projects whose work is on a roadmap that it changed, when a
+// request worked. The projects are those it had and has, so that what was taken off it is told as well.
+func (s *Service) announceRoadmapChange(h http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		roadmapID := r.PathValue("roadmapId")
+		if s.projectLive == nil || validate.Var(roadmapID, "required,uuid") != nil {
+			h(w, r)
+			return
+		}
+
+		ctx := r.Context()
+		projects := make(map[string]struct{})
+		collect := func() {
+			ids, err := s.RoadmapDataSvc.ListRoadmapProjectIDs(ctx, roadmapID)
+			if err != nil {
+				s.Logger.Ctx(ctx).Warn("list roadmap projects to announce error", zap.Error(err))
+				return
+			}
+			for _, id := range ids {
+				projects[id] = struct{}{}
+			}
+		}
+
+		collect()
+		recorder := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
+		h(recorder, r)
+		if recorder.status >= http.StatusMultipleChoices {
+			return
+		}
+		collect()
+
+		actorID, _ := ctx.Value(contextKeyUserID).(string)
+		for id := range projects {
+			s.projectLive.Publish(id, actorID, projectlive.Change{Section: roadmapLiveSection})
+		}
 	}
 }

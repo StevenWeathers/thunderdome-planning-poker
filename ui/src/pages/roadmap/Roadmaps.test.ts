@@ -3,7 +3,10 @@ import { page, userEvent } from 'vitest/browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Roadmaps from './Roadmaps.svelte';
 import { roadmapOwner, roadmapRows } from '../../components/roadmap/roadmapScope';
+import { watchProject } from '../../components/project/projectLive';
 import { user } from '../../stores';
+
+vi.mock('../../components/project/projectLive', () => ({ watchProject: vi.fn(() => () => {}) }));
 
 const roadmap = (id: string, name: string, extra: Record<string, any> = {}) => ({
   id,
@@ -695,5 +698,91 @@ describe('Roadmap printing', () => {
 
     window.dispatchEvent(new Event('afterprint'));
     await expect.element(zoom).toHaveValue('months');
+  });
+});
+
+describe('Roadmap order, creating and live changes', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+    window.history.replaceState(null, '', window.location.pathname);
+    vi.mocked(watchProject).mockClear();
+  });
+
+  const two = {
+    '/api/teams/t1/roadmaps/r1': { data: roadmap('r1', '2027 H1') },
+    '/api/teams/t1/roadmaps/r1/items': {
+      data: [item('a', { itemKey: 'APP-1', title: 'First' }), item('b', { itemKey: 'APP-2', title: 'Second' })],
+    },
+  };
+
+  it('moves an item down and up, with no way past the ends', async () => {
+    const { xfetch } = setup('ADMIN', { roadmapId: 'r1' }, two);
+
+    await expect.element(page.getByRole('button', { name: 'Move First up' })).toBeDisabled();
+    await expect.element(page.getByRole('button', { name: 'Move Second down' })).toBeDisabled();
+
+    await userEvent.click(page.getByRole('button', { name: 'Move First down' }));
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/roadmaps/r1/items/order', {
+      method: 'PUT',
+      body: { ids: ['b', 'a'] },
+    });
+    await expect.element(page.getByRole('button', { name: 'Move First down' })).toBeDisabled();
+  });
+
+  it('leaves the order to admins', async () => {
+    setup('MEMBER', { roadmapId: 'r1' }, two);
+
+    await expect.element(page.getByTestId('roadmap-items')).toBeInTheDocument();
+    expect(page.getByTestId('roadmap-item-up').query()).toBeNull();
+  });
+
+  it('makes a work item in a project of the team and puts it on the roadmap', async () => {
+    const { xfetch } = setup(
+      'ADMIN',
+      { roadmapId: 'r1' },
+      {
+        ...two,
+        '/api/teams/t1/projects?limit=100': { data: [{ id: 'p1', name: 'App' }] },
+        '/api/projects/p1/item-options': {
+          data: {
+            types: [
+              { id: 'ty-story', name: 'Story', key: 'story', isGlobal: true, hidden: false, hierarchyLevel: 1 },
+              { id: 'ty-epic', name: 'Epic', key: 'epic', isGlobal: true, hidden: false, hierarchyLevel: 0 },
+            ],
+          },
+        },
+        'POST /api/projects/p1/items': { data: { id: 'new-item' } },
+      },
+    );
+
+    await userEvent.click(page.getByTestId('roadmap-create-item'));
+    await expect.element(page.getByRole('dialog').getByLabelText('Type')).toHaveValue('ty-epic');
+    await userEvent.fill(page.getByRole('dialog').getByLabelText('Title'), 'Big bet');
+    await userEvent.fill(page.getByRole('dialog').getByLabelText('Start date'), '2027-04-01');
+    await userEvent.click(page.getByTestId('roadmap-item-create'));
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/roadmaps/r1/items', {
+        method: 'POST',
+        body: { itemId: 'new-item' },
+      }),
+    );
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items', {
+      method: 'POST',
+      body: { title: 'Big bet', typeId: 'ty-epic', startDate: '2027-04-01', endDate: '' },
+    });
+  });
+
+  it('follows the projects whose work is on it, and reads it again when they change', async () => {
+    const { xfetch } = setup('MEMBER', { roadmapId: 'r1' }, two);
+
+    await expect.element(page.getByTestId('roadmap-items')).toBeInTheDocument();
+    await vi.waitFor(() => expect(watchProject).toHaveBeenCalledWith('p1', expect.any(Function), false));
+    expect(watchProject).toHaveBeenCalledTimes(1);
+
+    const reads = () => xfetch.mock.calls.filter(([url]) => url === '/api/teams/t1/roadmaps/r1/items').length;
+    const before = reads();
+    vi.mocked(watchProject).mock.calls[0][1]({ section: 'items' });
+    await vi.waitFor(() => expect(reads()).toBe(before + 1));
   });
 });

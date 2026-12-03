@@ -1056,6 +1056,14 @@ department or organization brings together work from several projects. Roadmaps 
 - **Print** opens the browser's print dialog with the roadmap alone: the menus, filters and buttons are left out, and
   the timeline is shown at the quarter zoom so that more fits a page. Choose **Save as PDF** in the dialog to keep a
   copy. A shared roadmap can be printed the same way.
+- **Reordering.** Admins move an item up or down in the list with the arrows beside it. The order is the order of the
+  rows on the timeline, and is the same for everyone. With a filter set, an item moves past the next one that is shown.
+- **Create work item** (admins) makes a work item in one of the projects the roadmap covers, with a type, title and
+  dates, and puts it on the roadmap in one step. A project's own roadmap makes it in that project. The type starts as
+  the epic when the project has one. You need to be able to create work items in that project.
+- **Live changes.** A roadmap follows the projects whose work is on it, and reads itself again when someone changes that
+  work or the roadmap, so dates, status, progress and health stay current without reloading. A roadmap follows up to 10
+  projects, and only those you are a member of, so work in projects you can't open does not update on its own.
 - **Progress.** An epic, or any work item with items under it, and a release, show how many of the work under it is done,
   as a fill in its bar and in the list. The top of a roadmap says how many of its work items are done.
 - **Dependencies.** Where one work item on the roadmap **blocks** another, an arrow runs from the end of the blocker to

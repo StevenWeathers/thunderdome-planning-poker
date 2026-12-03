@@ -109,3 +109,42 @@ export function roadmapCsv(items: RoadmapItem[], labels: RoadmapCsvLabels): stri
 
   return lines.join('\r\n') + '\r\n';
 }
+
+/** the most projects a roadmap listens to for changes, as each takes a connection */
+export const roadmapLiveProjectsMax = 10;
+
+/** the projects whose changes a roadmap follows, with the one that owns it, by ID */
+export function roadmapLiveProjects(items: RoadmapItem[], ownProjectId = ''): string[] {
+  const ids = new Set<string>(ownProjectId ? [ownProjectId] : []);
+  for (const item of items) {
+    if (item.projectId) {
+      ids.add(item.projectId);
+    }
+  }
+
+  return [...ids].sort().slice(0, roadmapLiveProjectsMax);
+}
+
+/**
+ * the order of all the roadmap item IDs once one is moved past its neighbour in what is shown, or null when it is
+ * first or last there. What is hidden by a filter keeps its place.
+ */
+export function moveRoadmapItem(
+  items: RoadmapItem[],
+  shown: RoadmapItem[],
+  id: string,
+  direction: -1 | 1,
+): string[] | null {
+  const at = shown.findIndex(item => item.id === id);
+  const neighbour = shown[at + direction];
+  if (at === -1 || !neighbour) {
+    return null;
+  }
+
+  const order = items.map(item => item.id);
+  const from = order.indexOf(id);
+  const to = order.indexOf(neighbour.id);
+  [order[from], order[to]] = [order[to], order[from]];
+
+  return order;
+}

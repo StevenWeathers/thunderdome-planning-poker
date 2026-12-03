@@ -1569,6 +1569,10 @@ const de: Translation = {
   roadmapViewError: 'Deine gespeicherten Ansichten konnten nicht geändert werden.',
   roadmapViewExists: 'Du hast bereits eine Ansicht mit diesem Namen.',
   roadmapPrint: 'Drucken',
+  roadmapCreateItem: 'Arbeitselement erstellen',
+  roadmapItemCreated: 'Arbeitselement erstellt und hinzugefügt.',
+  roadmapItemMoveUp: '{name} nach oben verschieben',
+  roadmapItemMoveDown: '{name} nach unten verschieben',
   roadmapDatesError:
     'Die Daten konnten nicht geändert werden. Möglicherweise fehlt die Berechtigung, oder sie sind in falscher Reihenfolge.',
   backlog: 'Backlog',
