@@ -38,6 +38,7 @@ type notificationStub struct {
 	action          string
 	userID          string
 	ids             []string
+	prefs           thunderdome.ItemEmailPreferences
 }
 
 func (s *notificationStub) GetUserNotifications(
@@ -224,4 +225,50 @@ func TestHandleGetUserInvite(t *testing.T) {
 			assert.Contains(t, rec.Body.String(), tt.contains)
 		})
 	}
+}
+
+func (s *notificationStub) GetItemEmailPreferences(context.Context, string) (thunderdome.ItemEmailPreferences, error) {
+	return s.prefs, nil
+}
+
+func (s *notificationStub) SetItemEmailPreferences(
+	_ context.Context, userID string, prefs thunderdome.ItemEmailPreferences,
+) error {
+	s.action, s.userID, s.prefs = "prefs", userID, prefs
+	return nil
+}
+
+func TestHandleItemEmailPreferences(t *testing.T) {
+	t.Run("gets the preferences", func(t *testing.T) {
+		stub := &notificationStub{prefs: thunderdome.ItemEmailPreferences{Assigned: true}}
+		rec := httptest.NewRecorder()
+
+		(&Service{NotificationDataSvc: stub}).handleGetItemEmailPreferences()(rec, notificationRequest(http.MethodGet, ""))
+
+		assert.Equal(t, http.StatusOK, rec.Code)
+		assert.Contains(t, rec.Body.String(), `"assigned":true`)
+		assert.Contains(t, rec.Body.String(), `"mentioned":false`)
+	})
+
+	t.Run("saves the preferences", func(t *testing.T) {
+		stub := &notificationStub{}
+		rec := httptest.NewRecorder()
+
+		(&Service{NotificationDataSvc: stub}).handleSetItemEmailPreferences()(rec,
+			notificationRequest(http.MethodPut, `{"assigned":false,"mentioned":true,"watched":false,"replies":true}`))
+
+		assert.Equal(t, http.StatusOK, rec.Code)
+		assert.Equal(t, notificationUserID, stub.userID)
+		assert.Equal(t, thunderdome.ItemEmailPreferences{Mentioned: true, Replies: true}, stub.prefs)
+	})
+
+	t.Run("refuses a body that isn't JSON", func(t *testing.T) {
+		stub := &notificationStub{}
+		rec := httptest.NewRecorder()
+
+		(&Service{NotificationDataSvc: stub}).handleSetItemEmailPreferences()(rec, notificationRequest(http.MethodPut, "nope"))
+
+		assert.Equal(t, http.StatusBadRequest, rec.Code)
+		assert.Empty(t, stub.action)
+	})
 }

@@ -1,0 +1,48 @@
+import { describe, expect, it, vi } from 'vitest';
+import { render } from 'vitest-browser-svelte';
+import { page, userEvent } from 'vitest/browser';
+
+import ItemEmailPreferences from './ItemEmailPreferences.svelte';
+
+const respond = (data: unknown) => Promise.resolve({ json: () => Promise.resolve({ data }) });
+
+describe('ItemEmailPreferences', () => {
+  const everything = { assigned: true, mentioned: true, watched: true, replies: true };
+
+  it('lists what can be emailed, as chosen', async () => {
+    const xfetch = vi.fn(() => respond({ ...everything, mentioned: false }));
+    render(ItemEmailPreferences, { xfetch, notifications: { success: vi.fn(), danger: vi.fn() }, userId: 'u1' } as any);
+
+    await expect.element(page.getByLabelText('When I am assigned to a work item')).toBeChecked();
+    await expect.element(page.getByLabelText('When I am mentioned')).not.toBeChecked();
+    expect(xfetch).toHaveBeenCalledWith('/api/users/u1/notifications/email-preferences');
+  });
+
+  it('saves a change', async () => {
+    const xfetch = vi.fn(() => respond(everything));
+    const notifications = { success: vi.fn(), danger: vi.fn() };
+    render(ItemEmailPreferences, { xfetch, notifications, userId: 'u1' } as any);
+
+    await userEvent.click(page.getByLabelText('When someone replies to my comment'));
+
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalled());
+    expect(xfetch).toHaveBeenLastCalledWith('/api/users/u1/notifications/email-preferences', {
+      method: 'PUT',
+      body: { ...everything, replies: false },
+    });
+  });
+
+  it('puts the choice back when saving fails', async () => {
+    const xfetch = vi
+      .fn()
+      .mockImplementationOnce(() => respond(everything))
+      .mockImplementationOnce(() => Promise.reject([new Error('nope'), { status: 500 }]));
+    const notifications = { success: vi.fn(), danger: vi.fn() };
+    render(ItemEmailPreferences, { xfetch, notifications, userId: 'u1' } as any);
+
+    await userEvent.click(page.getByLabelText('When I am mentioned'));
+
+    await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith('Error saving your email preferences'));
+    await expect.element(page.getByLabelText('When I am mentioned')).toBeChecked();
+  });
+});

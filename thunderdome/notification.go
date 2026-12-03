@@ -30,6 +30,53 @@ var ItemNotificationTypes = []string{
 	NotificationTypeItemRestored,
 }
 
+// Item email preference groups, what a person chooses to be emailed about work items
+const (
+	ItemEmailAssigned  = "assigned"
+	ItemEmailMentioned = "mentioned"
+	ItemEmailWatched   = "watched"
+	ItemEmailReplies   = "replies"
+)
+
+// ItemEmailGroup is the preference that decides whether a work item notification of the type is emailed.
+// Changes to watched items (status, comments, archiving and restoring) share one.
+func ItemEmailGroup(notificationType string) string {
+	switch notificationType {
+	case NotificationTypeItemAssigned:
+		return ItemEmailAssigned
+	case NotificationTypeItemMentioned:
+		return ItemEmailMentioned
+	case NotificationTypeItemReply:
+		return ItemEmailReplies
+	default:
+		return ItemEmailWatched
+	}
+}
+
+// ItemEmailPreferences are what a person wants emailed about work items
+type ItemEmailPreferences struct {
+	Assigned  bool `json:"assigned"`
+	Mentioned bool `json:"mentioned"`
+	Watched   bool `json:"watched"`
+	Replies   bool `json:"replies"`
+}
+
+// QueuedItemEmail is a work item notification waiting to be emailed, with what the email says
+type QueuedItemEmail struct {
+	ID          string
+	Type        string
+	UserName    string
+	UserEmail   string
+	Actor       string
+	ItemID      string
+	ItemKey     string
+	ItemTitle   string
+	ProjectID   string
+	ProjectName string
+	// Status is the name of the status an item changed to, when that is what it is about
+	Status string
+}
+
 // NotificationLimit is the most notifications returned to a user, and so the most that can be marked read at once
 const NotificationLimit = 100
 

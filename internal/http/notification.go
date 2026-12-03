@@ -290,3 +290,81 @@ func (s *Service) notifySupportTicketAssigned(ctx context.Context, ticketID stri
 			zap.String("ticket_id", ticketID), zap.String("entity_user_id", userID))
 	}
 }
+
+// handleGetItemEmailPreferences gets what the user wants emailed about work items
+//
+//	@Summary		Get Work Item Email Preferences
+//	@Description	Gets which work item notifications the user wants emailed
+//	@Tags			user
+//	@Produce		json
+//	@Param			userId	path		string	true	"the user ID"
+//	@Success		200		{object}	standardJsonResponse{data=thunderdome.ItemEmailPreferences}
+//	@Failure		403		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/users/{userId}/notifications/email-preferences [get]
+func (s *Service) handleGetItemEmailPreferences() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+		ids, ok := s.pathIDs(w, r, "userId")
+		if !ok {
+			return
+		}
+		userID := ids[0]
+
+		prefs, err := s.NotificationDataSvc.GetItemEmailPreferences(ctx, userID)
+		if err != nil {
+			s.Logger.Ctx(ctx).Error("handleGetItemEmailPreferences error", zap.Error(err),
+				zap.String("entity_user_id", userID))
+			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, prefs, nil)
+	}
+}
+
+// handleSetItemEmailPreferences saves what the user wants emailed about work items
+//
+//	@Summary		Update Work Item Email Preferences
+//	@Description	Saves which work item notifications the user wants emailed
+//	@Tags			user
+//	@Accept			json
+//	@Produce		json
+//	@Param			userId		path		string								true	"the user ID"
+//	@Param			preferences	body		thunderdome.ItemEmailPreferences	true	"the preferences"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.ItemEmailPreferences}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/users/{userId}/notifications/email-preferences [put]
+func (s *Service) handleSetItemEmailPreferences() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+		ids, ok := s.pathIDs(w, r, "userId")
+		if !ok {
+			return
+		}
+		userID := ids[0]
+
+		var prefs thunderdome.ItemEmailPreferences
+		data, err := io.ReadAll(r.Body)
+		if err == nil {
+			err = json.Unmarshal(data, &prefs)
+		}
+		if err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
+		if err := s.NotificationDataSvc.SetItemEmailPreferences(ctx, userID, prefs); err != nil {
+			s.Logger.Ctx(ctx).Error("handleSetItemEmailPreferences error", zap.Error(err),
+				zap.String("entity_user_id", userID))
+			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, prefs, nil)
+	}
+}

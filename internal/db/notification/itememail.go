@@ -1,0 +1,133 @@
+package notification
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// itemEmailMaxAge is how old a notification can be and still be emailed, so that turning emailing on, or mail coming
+// back after being down, doesn't send what is no longer news
+const itemEmailMaxAge = "24 hours"
+
+// GetItemEmailPreferences gets what the user wants emailed about work items, everything unless they chose otherwise
+func (s *Service) GetItemEmailPreferences(ctx context.Context, userID string) (thunderdome.ItemEmailPreferences, error) {
+	prefs := thunderdome.ItemEmailPreferences{Assigned: true, Mentioned: true, Watched: true, Replies: true}
+
+	err := s.DB.QueryRowContext(ctx,
+		`SELECT assigned, mentioned, watched, replies FROM thunderdome.user_item_email_preference WHERE user_id = $1`,
+		userID,
+	).Scan(&prefs.Assigned, &prefs.Mentioned, &prefs.Watched, &prefs.Replies)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return prefs, fmt.Errorf("get item email preferences error: %w", err)
+	}
+
+	return prefs, nil
+}
+
+// SetItemEmailPreferences saves what the user wants emailed about work items
+func (s *Service) SetItemEmailPreferences(
+	ctx context.Context, userID string, prefs thunderdome.ItemEmailPreferences,
+) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`INSERT INTO thunderdome.user_item_email_preference (user_id, assigned, mentioned, watched, replies)
+		VALUES ($1, $2, $3, $4, $5)
+		ON CONFLICT (user_id) DO UPDATE SET assigned = EXCLUDED.assigned, mentioned = EXCLUDED.mentioned,
+			watched = EXCLUDED.watched, replies = EXCLUDED.replies, updated_date = NOW()`,
+		userID, prefs.Assigned, prefs.Mentioned, prefs.Watched, prefs.Replies,
+	); err != nil {
+		return fmt.Errorf("set item email preferences error: %w", err)
+	}
+
+	return nil
+}
+
+// ItemEmailClaim takes up to limit work item notifications that are due an email, waiting retryDelay per try made
+// between tries and giving up after maxAttempts. Each claim counts as an attempt, so that one that crashes the sender
+// can't be tried forever, and instances running together don't take the same ones.
+// What is no longer to be emailed is let go: read or dismissed already, or the item or the user's access to it gone.
+func (s *Service) ItemEmailClaim(
+	ctx context.Context, maxAttempts int, retryDelay time.Duration, limit int,
+) ([]thunderdome.QueuedItemEmail, error) {
+	rows, err := s.DB.QueryContext(ctx,
+		`WITH claimed AS (
+			UPDATE thunderdome.notification n
+			SET email_attempts = n.email_attempts + 1, email_last_attempt_date = NOW()
+			WHERE n.id IN (
+				SELECT id FROM thunderdome.notification
+				WHERE email_pending AND type = ANY($4::text[]) AND email_attempts < $1
+					AND read_date IS NULL AND dismissed_date IS NULL
+					AND created_date > NOW() - $5::interval
+					AND (email_last_attempt_date IS NULL OR email_last_attempt_date < NOW() - email_attempts * $2::interval)
+				ORDER BY created_date LIMIT $3
+				FOR UPDATE SKIP LOCKED
+			)
+			RETURNING n.id, n.user_id, n.type, n.reference_id, n.data
+		)
+		SELECT c.id, c.type, u.name, u.email, COALESCE(actor.name, ''), i.id, i.item_key, i.title, project.id,
+			project.name, COALESCE(c.data->>'status', '')
+		FROM claimed c
+		JOIN thunderdome.users u ON u.id = c.user_id
+		JOIN thunderdome.project_item i ON i.id = c.reference_id
+		JOIN thunderdome.project ON project.id = i.project_id
+		LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(c.data->>'actorId', '')::uuid
+		WHERE u.disabled IS NOT TRUE AND COALESCE(u.email, '') <> ''
+			AND (u.type = 'ADMIN' OR `+project.VisibleTo("c.user_id")+`)
+		ORDER BY c.id`,
+		maxAttempts, fmt.Sprintf("%d seconds", int(retryDelay.Seconds())), limit,
+		thunderdome.ItemNotificationTypes, itemEmailMaxAge,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("item email claim query error: %w", err)
+	}
+	defer rows.Close()
+
+	claimed := make([]thunderdome.QueuedItemEmail, 0)
+	for rows.Next() {
+		var q thunderdome.QueuedItemEmail
+		if err := rows.Scan(
+			&q.ID, &q.Type, &q.UserName, &q.UserEmail, &q.Actor, &q.ItemID, &q.ItemKey, &q.ItemTitle, &q.ProjectID,
+			&q.ProjectName, &q.Status,
+		); err != nil {
+			return nil, fmt.Errorf("item email claim scan error: %w", err)
+		}
+		claimed = append(claimed, q)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("item email claim rows error: %w", err)
+	}
+
+	return claimed, nil
+}
+
+// ItemEmailSent marks a notification's email sent
+func (s *Service) ItemEmailSent(ctx context.Context, notificationID string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`UPDATE thunderdome.notification SET email_pending = false, email_last_error = '' WHERE id = $1`,
+		notificationID,
+	); err != nil {
+		return fmt.Errorf("item email mark sent error: %w", err)
+	}
+
+	return nil
+}
+
+// ItemEmailFailed keeps why sending a notification's email failed, for it to be tried again until it has used its
+// attempts
+func (s *Service) ItemEmailFailed(ctx context.Context, notificationID string, reason string) error {
+	if len(reason) > 500 {
+		reason = reason[:500]
+	}
+	if _, err := s.DB.ExecContext(ctx,
+		`UPDATE thunderdome.notification SET email_last_error = $2 WHERE id = $1`, notificationID, reason,
+	); err != nil {
+		return fmt.Errorf("item email mark failed error: %w", err)
+	}
+
+	return nil
+}

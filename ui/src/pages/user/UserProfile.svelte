@@ -14,6 +14,7 @@
   import SolidButton from '../../components/global/SolidButton.svelte';
   import UserSubscriptionsList from '../../components/subscription/UserSubscriptionsList.svelte';
   import BooleanDisplay from '../../components/global/BooleanDisplay.svelte';
+  import ItemEmailPreferences from '../../components/user/ItemEmailPreferences.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -257,6 +258,11 @@
     </div>
 
     <div class="w-full md:w-1/2 lg:w-2/3">
+      {#if AppConfig.ItemEmailNotifications && $user.rank !== 'GUEST'}
+        <div class="ms-8 mb-8">
+          <ItemEmailPreferences {xfetch} {notifications} userId={$user.id} />
+        </div>
+      {/if}
       {#if SubscriptionsEnabled}
         <div class="ms-8 mb-8">
           <div class="flex w-full">

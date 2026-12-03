@@ -117,16 +117,23 @@ func notify(ctx context.Context, tx *sql.Tx, itemID string, actorID string, kind
 	}
 
 	if _, err := tx.ExecContext(ctx,
-		`INSERT INTO thunderdome.notification (user_id, type, reference_id, data)
-		SELECT u.id, $3::text, i.id, $4::jsonb
+		// what is emailed is decided here, by who verified an email and what they chose, and sent by the email sender
+		`INSERT INTO thunderdome.notification (user_id, type, reference_id, data, email_pending)
+		SELECT u.id, $3::text, i.id, $4::jsonb,
+			COALESCE(u.email, '') <> '' AND u.verified AND u.disabled IS NOT TRUE AND COALESCE((
+				SELECT CASE $6::text WHEN 'assigned' THEN p.assigned WHEN 'mentioned' THEN p.mentioned
+					WHEN 'replies' THEN p.replies ELSE p.watched END
+				FROM thunderdome.user_item_email_preference p WHERE p.user_id = u.id), true)
 		FROM thunderdome.project_item i
 		JOIN thunderdome.project ON project.id = i.project_id
 		JOIN thunderdome.users u ON u.id = ANY($5::text[]::uuid[])
 		WHERE i.id = $1 AND u.id IS DISTINCT FROM NULLIF($2, '')::uuid AND u.type <> 'GUEST'
 			AND (u.type = 'ADMIN' OR `+project.VisibleTo("u.id")+`)
 		ON CONFLICT (user_id, type, reference_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
-			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL`,
-		itemID, actorID, kind, string(encoded), userIDs,
+			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL,
+			email_pending = EXCLUDED.email_pending, email_attempts = 0, email_last_attempt_date = NULL,
+			email_last_error = ''`,
+		itemID, actorID, kind, string(encoded), userIDs, thunderdome.ItemEmailGroup(kind),
 	); err != nil {
 		return fmt.Errorf("notify of item error: %w", err)
 	}

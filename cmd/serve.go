@@ -3,6 +3,7 @@ package cmd
 import (
 	"context"
 	_ "embed"
+	"time"
 
 	integrationData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/integration"
 	jiraData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/jira"
@@ -34,6 +35,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/user"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/invitesender"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/itememailsender"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http"
@@ -419,6 +421,7 @@ func serve(embedUseOS bool) {
 				RetroDefaultTemplateID:      c.Config.RetroDefaultTemplateID,
 				WebsocketSubdomain:          c.Http.WebsocketSubdomain,
 				DefaultPointAverageRounding: c.Config.DefaultPointAverageRounding,
+				ItemEmailNotifications:      c.Config.ItemEmailNotifications && c.Smtp.Enabled,
 			},
 		},
 	}, uiFilesystem, uiHTTPFilesystem)
@@ -438,6 +441,15 @@ func serve(embedUseOS bool) {
 			MaxAttempts: inviteResendAttempts, RetryDelay: inviteResendDelay, BatchSize: inviteResendBatch,
 		}
 		go inviteSender.Run(context.Background())
+	}
+
+	// emails the work item notifications that people chose to get, and keeps trying those that fail
+	if c.Smtp.Enabled && c.Config.ItemEmailNotifications {
+		itemEmailSender := &itememailsender.Sender{
+			Queue: notificationDataSvc, Email: emailSvc, Logger: logger,
+			MaxAttempts: 5, RetryDelay: 5 * time.Minute, BatchSize: 20,
+		}
+		go itemEmailSender.Run(context.Background())
 	}
 
 	// removes the files of images that are gone, from where files are kept outside the database

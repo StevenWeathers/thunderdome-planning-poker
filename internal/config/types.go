@@ -122,6 +122,10 @@ type AppConfig struct {
 	InviteResendMaxAttempts  int `mapstructure:"invite_resend_max_attempts"`
 	InviteResendRetryMinutes int `mapstructure:"invite_resend_retry_minutes"`
 	InviteResendBatchSize    int `mapstructure:"invite_resend_batch_size"`
+
+	// ItemEmailNotifications turns on emailing work item notifications to the people who haven't turned them off.
+	// It needs SMTP.
+	ItemEmailNotifications bool `mapstructure:"item_email_notifications"`
 }
 
 // Feature is the application feature enablement configuration

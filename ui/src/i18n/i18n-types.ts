@@ -5585,6 +5585,42 @@ type RootTranslation = {
 	 */
 	notificationItemAssigned: RequiredParams<'actor'>
 	/**
+	 * W​o​r​k​ ​i​t​e​m​ ​e​m​a​i​l​s
+	 */
+	itemEmailTitle: string
+	/**
+	 * C​h​o​o​s​e​ ​w​h​i​c​h​ ​w​o​r​k​ ​i​t​e​m​ ​n​o​t​i​f​i​c​a​t​i​o​n​s​ ​a​r​e​ ​a​l​s​o​ ​e​m​a​i​l​e​d​ ​t​o​ ​y​o​u​.​ ​O​n​l​y​ ​a​ ​v​e​r​i​f​i​e​d​ ​e​m​a​i​l​ ​a​d​d​r​e​s​s​ ​r​e​c​e​i​v​e​s​ ​t​h​e​m​.
+	 */
+	itemEmailDescription: string
+	/**
+	 * W​h​e​n​ ​I​ ​a​m​ ​a​s​s​i​g​n​e​d​ ​t​o​ ​a​ ​w​o​r​k​ ​i​t​e​m
+	 */
+	itemEmailAssigned: string
+	/**
+	 * W​h​e​n​ ​I​ ​a​m​ ​m​e​n​t​i​o​n​e​d
+	 */
+	itemEmailMentioned: string
+	/**
+	 * W​h​e​n​ ​s​o​m​e​o​n​e​ ​r​e​p​l​i​e​s​ ​t​o​ ​m​y​ ​c​o​m​m​e​n​t
+	 */
+	itemEmailReplies: string
+	/**
+	 * C​h​a​n​g​e​s​ ​t​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​I​ ​w​a​t​c​h​,​ ​s​u​c​h​ ​a​s​ ​s​t​a​t​u​s​,​ ​c​o​m​m​e​n​t​s​ ​a​n​d​ ​a​r​c​h​i​v​i​n​g
+	 */
+	itemEmailWatched: string
+	/**
+	 * E​r​r​o​r​ ​r​e​t​r​i​e​v​i​n​g​ ​y​o​u​r​ ​e​m​a​i​l​ ​p​r​e​f​e​r​e​n​c​e​s
+	 */
+	itemEmailLoadError: string
+	/**
+	 * E​m​a​i​l​ ​p​r​e​f​e​r​e​n​c​e​s​ ​s​a​v​e​d
+	 */
+	itemEmailSaved: string
+	/**
+	 * E​r​r​o​r​ ​s​a​v​i​n​g​ ​y​o​u​r​ ​e​m​a​i​l​ ​p​r​e​f​e​r​e​n​c​e​s
+	 */
+	itemEmailSaveError: string
+	/**
 	 * {​a​c​t​o​r​}​ ​m​e​n​t​i​o​n​e​d​ ​y​o​u
 	 * @param {string} actor
 	 */
@@ -13785,6 +13821,42 @@ export type TranslationFunctions = {
 	 * {actor} assigned you a work item
 	 */
 	notificationItemAssigned: (arg: { actor: string }) => LocalizedString
+	/**
+	 * Work item emails
+	 */
+	itemEmailTitle: () => LocalizedString
+	/**
+	 * Choose which work item notifications are also emailed to you. Only a verified email address receives them.
+	 */
+	itemEmailDescription: () => LocalizedString
+	/**
+	 * When I am assigned to a work item
+	 */
+	itemEmailAssigned: () => LocalizedString
+	/**
+	 * When I am mentioned
+	 */
+	itemEmailMentioned: () => LocalizedString
+	/**
+	 * When someone replies to my comment
+	 */
+	itemEmailReplies: () => LocalizedString
+	/**
+	 * Changes to work items I watch, such as status, comments and archiving
+	 */
+	itemEmailWatched: () => LocalizedString
+	/**
+	 * Error retrieving your email preferences
+	 */
+	itemEmailLoadError: () => LocalizedString
+	/**
+	 * Email preferences saved
+	 */
+	itemEmailSaved: () => LocalizedString
+	/**
+	 * Error saving your email preferences
+	 */
+	itemEmailSaveError: () => LocalizedString
 	/**
 	 * {actor} mentioned you
 	 */

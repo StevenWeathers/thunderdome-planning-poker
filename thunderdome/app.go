@@ -63,6 +63,8 @@ type AppConfig struct {
 	RetroDefaultTemplateID      string
 	WebsocketSubdomain          string
 	DefaultPointAverageRounding string
+	// ItemEmailNotifications is whether work item notifications are emailed to those who want them
+	ItemEmailNotifications bool
 }
 
 type UIConfig struct {

@@ -229,6 +229,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("PUT "+prefix+"/api/users/{userId}/notifications/read", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleMarkUserNotificationsRead()))))
 	router.Handle("PUT "+prefix+"/api/users/{userId}/notifications/unread", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleMarkUserNotificationsUnread()))))
 	router.Handle("PUT "+prefix+"/api/users/{userId}/notifications/dismiss", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleDismissUserNotifications()))))
+	router.Handle("GET "+prefix+"/api/users/{userId}/notifications/email-preferences", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleGetItemEmailPreferences()))))
+	router.Handle("PUT "+prefix+"/api/users/{userId}/notifications/email-preferences", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleSetItemEmailPreferences()))))
 	router.Handle("GET "+prefix+"/api/users/{userId}/organizations", a.userOnly(a.entityUserOnly(a.handleGetOrganizationsByUser())))
 	router.Handle("POST "+prefix+"/api/users/{userId}/organizations", a.userOnly(a.entityUserOnly(a.handleCreateOrganization())))
 	router.Handle("GET "+prefix+"/api/users/{userId}/teams", a.userOnly(a.entityUserOnly(a.handleGetTeamsByUser())))

@@ -114,6 +114,12 @@ Admins are also notified when a support ticket is submitted, and when another ad
 A notification stays unread until you open it or mark it read. Select one or more to mark them read or unread, or to
 dismiss them.
 
+Work item notifications (assigned, mentioned, replies and changes to items you watch) can also be emailed. An admin
+turns this on with `config.item_email_notifications` and SMTP, see [Configuration](CONFIGURATION.md). Then, on your
+[Profile](#profile), under **Work item emails**, choose which of the four kinds you want by email. They are all on until
+you turn them off. Only a verified email address is emailed, each email links to the work item and to those choices,
+and one that couldn't be sent is tried again a few times.
+
 Selecting an invite, here, on the Dashboard or from the invite email, shows its details. You join only once you select
 **Accept Invite**. An invite stays listed until you accept or reject it, or it expires or is withdrawn. You can also
 dismiss a notification to stop listing it. That leaves the invite pending, so you can still accept it from the Dashboard

@@ -1403,6 +1403,17 @@ const fr: Translation = {
   workItemWatchError: 'Impossible de charger ou modifier le suivi.',
   richTextMention: 'Mentionner une personne',
   notificationItemAssigned: '{actor:string} vous a attribué un élément de travail',
+  itemEmailTitle: 'E-mails des éléments de travail',
+  itemEmailDescription:
+    'Choisissez les notifications d’éléments de travail qui vous sont aussi envoyées par e-mail. Seule une adresse e-mail vérifiée les reçoit.',
+  itemEmailAssigned: 'Quand un élément de travail m’est attribué',
+  itemEmailMentioned: 'Quand je suis mentionné',
+  itemEmailReplies: 'Quand quelqu’un répond à mon commentaire',
+  itemEmailWatched:
+    'Modifications des éléments de travail que je suis, comme le statut, les commentaires et l’archivage',
+  itemEmailLoadError: 'Erreur lors de la récupération de vos préférences e-mail',
+  itemEmailSaved: 'Préférences e-mail enregistrées',
+  itemEmailSaveError: 'Erreur lors de l’enregistrement de vos préférences e-mail',
   notificationItemMentioned: '{actor:string} vous a mentionné',
   notificationItemReply: '{actor:string} a répondu à votre commentaire',
   notificationItemComment: '{actor:string} a commenté un élément que vous suivez',

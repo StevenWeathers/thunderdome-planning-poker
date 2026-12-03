@@ -144,6 +144,18 @@ tasks:
         ignore_error: true
       - FEATURE_PROJECT="true" FEATURE_USER_AVATAR_UPLOADS="true" FEATURE_PROJECT_ATTACHMENTS="true" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" STORAGE_BACKEND="s3" STORAGE_S3_ENDPOINT="http://localhost:9000" STORAGE_S3_BUCKET="thunderdome" STORAGE_S3_ACCESS_KEY="thunderdome" STORAGE_S3_SECRET_KEY="thunderdome-dev-secret" STORAGE_S3_PATH_STYLE="true" ./{{.BINARY}} serve --live
 
+  # dev-secure-go-s3 with everything on: email sent to the compose mail catcher (read it at http://localhost:8025)
+  # and work item notification emails
+  dev-go-full:
+    cmds:
+      - docker compose up -d db mail
+      - task: s3-up
+      - task: build-go
+      # fails when Caddy is still running from an earlier run, which can be reused
+      - cmd: caddy start --config build/dev.caddyfile
+        ignore_error: true
+      - FEATURE_PROJECT="true" FEATURE_USER_AVATAR_UPLOADS="true" FEATURE_PROJECT_ATTACHMENTS="true" CONFIG_ITEM_EMAIL_NOTIFICATIONS="true" SMTP_ENABLED="true" SMTP_HOST="localhost" SMTP_PORT="1025" SMTP_SECURE="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" STORAGE_BACKEND="s3" STORAGE_S3_ENDPOINT="http://localhost:9000" STORAGE_S3_BUCKET="thunderdome" STORAGE_S3_ACCESS_KEY="thunderdome" STORAGE_S3_SECRET_KEY="thunderdome-dev-secret" STORAGE_S3_PATH_STYLE="true" ./{{.BINARY}} serve --live
+
   # moves the images of the dev database to the bucket of docker-compose.s3.yml, pass flags after --
   # such as: task migrate-images-s3 -- --dry-run
   migrate-images-s3:
@@ -174,4 +186,4 @@ tasks:
   migrate-status:
     cmds:
       - task: build-go
-      - DB_HOST="localhost" ./{{.BINARY}} migrate status
+      - DB_HOST="localhost" ./{{.BINARY}} migrate status

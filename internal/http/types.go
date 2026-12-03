@@ -966,6 +966,8 @@ type NotificationDataSvc interface {
 	NotifyAddedToTeam(ctx context.Context, teamID string, userID string) error
 	NotifyNewSupportTicket(ctx context.Context, ticketID string) error
 	NotifySupportTicketAssigned(ctx context.Context, ticketID string, userID string) error
+	GetItemEmailPreferences(ctx context.Context, userID string) (thunderdome.ItemEmailPreferences, error)
+	SetItemEmailPreferences(ctx context.Context, userID string, prefs thunderdome.ItemEmailPreferences) error
 }
 
 type UserTitleDataSvc interface {

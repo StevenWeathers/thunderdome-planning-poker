@@ -2917,6 +2917,17 @@ definitions:
           $ref: '#/definitions/thunderdome.ItemComment'
         type: array
     type: object
+  thunderdome.ItemEmailPreferences:
+    properties:
+      assigned:
+        type: boolean
+      mentioned:
+        type: boolean
+      replies:
+        type: boolean
+      watched:
+        type: boolean
+    type: object
   thunderdome.ItemFlag:
     properties:
       flaggedAt:
@@ -25584,6 +25595,85 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Dismiss User Notifications
+      tags:
+      - user
+  /users/{userId}/notifications/email-preferences:
+    get:
+      description: Gets which work item notifications the user wants emailed
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemEmailPreferences'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Work Item Email Preferences
+      tags:
+      - user
+    put:
+      consumes:
+      - application/json
+      description: Saves which work item notifications the user wants emailed
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the preferences
+        in: body
+        name: preferences
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.ItemEmailPreferences'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemEmailPreferences'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Work Item Email Preferences
       tags:
       - user
   /users/{userId}/notifications/read:
