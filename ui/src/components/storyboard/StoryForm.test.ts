@@ -88,20 +88,33 @@ describe('StoryForm layout', () => {
 
     await expect.element(page.getByLabelText('Story Points')).toBeVisible();
     await expect.element(page.getByLabelText('Story Link')).toBeVisible();
-    await expect.element(page.getByRole('button', { name: 'Mark as Closed' })).toBeVisible();
-    await expect.element(page.getByRole('button', { name: 'Delete Story' })).toBeVisible();
+    await expect.element(page.getByTestId('story-actions')).toBeVisible();
     await expect.element(page.getByTestId('story-discussion')).toBeVisible();
+  });
+
+  it('closes the story from the actions menu', async () => {
+    const { sendSocketEvent } = renderForm();
+
+    await userEvent.click(page.getByTestId('story-actions'));
+    await userEvent.click(page.getByRole('button', { name: 'Mark as Closed' }));
+
+    expect(sendSocketEvent).toHaveBeenCalledWith(
+      'update_story_closed',
+      JSON.stringify({ storyId: 'story-1', closed: true }),
+    );
   });
 
   it('deletes the story only after confirmation', async () => {
     const { sendSocketEvent, toggleStoryForm } = renderForm();
 
+    await userEvent.click(page.getByTestId('story-actions'));
     await userEvent.click(page.getByRole('button', { name: 'Delete Story' }));
     expect(sendSocketEvent).not.toHaveBeenCalled();
 
     await userEvent.click(page.getByTestId('confirm-cancel'));
     expect(sendSocketEvent).not.toHaveBeenCalled();
 
+    await userEvent.click(page.getByTestId('story-actions'));
     await userEvent.click(page.getByRole('button', { name: 'Delete Story' }));
     await userEvent.click(page.getByTestId('confirm-confirm'));
 

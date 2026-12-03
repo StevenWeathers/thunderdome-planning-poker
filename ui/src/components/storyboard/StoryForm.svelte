@@ -1,6 +1,6 @@
 <script lang="ts">
   import Modal from '../global/Modal.svelte';
-  import HollowButton from '../global/HollowButton.svelte';
+  import ActionsMenu from '../global/ActionsMenu.svelte';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
   import TextInput from '../forms/TextInput.svelte';
@@ -84,6 +84,19 @@
     sendSocketEvent('delete_story', story.id);
     toggleStoryForm();
   }
+
+  const menuActions = $derived([
+    story.closed
+      ? { label: $LL.storyboardStoryReopen(), icon: RotateCcw, onclick: markOpen, testId: 'story-reopen' }
+      : { label: $LL.storyboardStoryMarkClosed(), icon: Check, onclick: markClosed, testId: 'story-close' },
+    {
+      label: $LL.storyboardStoryDelete(),
+      icon: Trash2,
+      onclick: () => (showDeleteConfirm = true),
+      testId: 'story-delete',
+      className: 'text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-gray-700',
+    },
+  ]);
 
   function markClosed() {
     sendSocketEvent(
@@ -200,27 +213,23 @@
 </script>
 
 <Modal closeModal={toggleStoryForm} widthClasses="w-full md:w-11/12 max-w-screen-2xl" ariaLabel={$LL.modalStoryboardStory()}>
-  <div class="flex flex-col h-[calc(100dvh-8rem)]">
-    <!-- right padding keeps clear of the modal close button, which is on the right in both directions -->
-    <div class="pb-4 px-1 pr-10 border-b border-gray-200 dark:border-gray-700">
-      <label for="storyName" class="block text-gray-700 dark:text-gray-300 mb-2 text-lg">
-        {$LL.storyboardStoryName()} <span class="text-red-500">*</span>
-      </label>
-      <TextInput
-        id="storyName"
-        disabled={viewOnly()}
-        onchange={updateName}
-        value={story.name}
-        placeholder={$LL.storyboardStoryNamePlaceholder()}
-        name="storyName"
-        bind:this={focusInput}
-      />
-    </div>
-
+  <div class="flex flex-col pt-6 h-[calc(100dvh-8rem)]">
     <!-- one scrolling area, with the details beside the description on large screens and below it on small ones -->
     <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain dark:[color-scheme:dark] pt-4 px-1 pb-1">
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr]">
         <div class="story-description">
+          <div class="mb-6">
+            <label for="storyName" class="sr-only">{$LL.storyboardStoryName()}</label>
+            <TextInput
+              id="storyName"
+              disabled={viewOnly()}
+              onchange={updateName}
+              value={story.name}
+              placeholder={$LL.storyboardStoryNamePlaceholder()}
+              name="storyName"
+              bind:this={focusInput}
+            />
+          </div>
           <label for="storyDescription" class="block text-gray-700 dark:text-gray-300 mb-2 text-lg">
             {$LL.storyboardStoryDescription()}
           </label>
@@ -250,20 +259,12 @@
             lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-0 lg:max-h-[calc(100dvh-16rem)] lg:overflow-y-auto"
           aria-label={$LL.storyboardStoryDetails()}
         >
+          {#if !viewOnly()}
+            <div class="flex justify-end -mb-2">
+              <ActionsMenu ariaLabel={$LL.actions()} testId="story-actions" actions={menuActions} minWidthClass="min-w-48" iconSize="large" />
+            </div>
+          {/if}
           <fieldset class="flex min-w-0 flex-col gap-5" disabled={viewOnly()}>
-          <div>
-            <div class="text-gray-700 dark:text-gray-300 mb-2 text-lg">{$LL.storyboardStoryStatus()}</div>
-            {#if !story.closed}
-              <HollowButton color="orange" onClick={markClosed}>
-                <Check class="w-4 h-4 inline me-2" aria-hidden="true" />{$LL.storyboardStoryMarkClosed()}
-              </HollowButton>
-            {:else}
-              <HollowButton color="green" onClick={markOpen}>
-                <RotateCcw class="w-4 h-4 inline me-2" aria-hidden="true" />{$LL.storyboardStoryReopen()}
-              </HollowButton>
-            {/if}
-          </div>
-
           <div>
             <label for="storyPoints" class="block text-gray-700 dark:text-gray-300 mb-2 text-lg">
               {$LL.storyboardStoryPoints()}
@@ -312,14 +313,6 @@
             />
           </div>
 
-          {#if !viewOnly()}
-          <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
-            <div class="text-red-800 dark:text-red-400 mb-2 text-lg">{$LL.storyboardStoryDangerZone()}</div>
-            <HollowButton color="red" onClick={() => (showDeleteConfirm = true)} testid="story-delete">
-              <Trash2 class="w-4 h-4 inline me-2" aria-hidden="true" />{$LL.storyboardStoryDelete()}
-            </HollowButton>
-          </div>
-          {/if}
           </fieldset>
 
           <IssueLinks
