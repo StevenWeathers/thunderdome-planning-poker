@@ -1568,6 +1568,7 @@ const de: Translation = {
   roadmapViewDeleted: 'Ansicht gelöscht.',
   roadmapViewError: 'Deine gespeicherten Ansichten konnten nicht geändert werden.',
   roadmapViewExists: 'Du hast bereits eine Ansicht mit diesem Namen.',
+  roadmapPrint: 'Drucken',
   roadmapDatesError:
     'Die Daten konnten nicht geändert werden. Möglicherweise fehlt die Berechtigung, oder sie sind in falscher Reihenfolge.',
   backlog: 'Backlog',

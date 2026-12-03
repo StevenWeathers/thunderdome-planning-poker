@@ -1553,6 +1553,7 @@ const en: BaseTranslation = {
   roadmapViewDeleted: 'View deleted.',
   roadmapViewError: "Couldn't change your saved views.",
   roadmapViewExists: 'You already have a view with that name.',
+  roadmapPrint: 'Print',
   roadmapDatesError: "Couldn't change the dates. You may not be allowed to, or they are out of order.",
   backlog: 'Backlog',
   workItemSprint: 'Sprint',

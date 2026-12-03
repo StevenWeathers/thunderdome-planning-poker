@@ -1549,6 +1549,7 @@ const fa: Translation = {
   roadmapViewDeleted: 'نما حذف شد.',
   roadmapViewError: 'تغییر نماهای ذخیره‌شده شما ناموفق بود.',
   roadmapViewExists: 'شما از قبل نمایی با این نام دارید.',
+  roadmapPrint: 'چاپ',
   roadmapDatesError: 'تغییر تاریخ‌ها ناموفق بود. ممکن است اجازه نداشته باشید، یا ترتیب آن‌ها نادرست باشد.',
   backlog: 'بک‌لاگ',
   workItemSprint: 'اسپرینت',

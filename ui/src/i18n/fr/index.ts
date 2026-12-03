@@ -1571,6 +1571,7 @@ const fr: Translation = {
   roadmapViewDeleted: 'Vue supprimée.',
   roadmapViewError: 'Impossible de modifier vos vues enregistrées.',
   roadmapViewExists: 'Vous avez déjà une vue de ce nom.',
+  roadmapPrint: 'Imprimer',
   roadmapDatesError:
     'Impossible de modifier les dates. Vous n’y êtes peut-être pas autorisé, ou elles sont dans le mauvais ordre.',
   backlog: 'Backlog',

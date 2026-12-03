@@ -584,7 +584,7 @@
 {#if localeReady}
   <Notifications bind:this={notifications} />
 
-  <header class="w-full">
+  <header class="w-full print:hidden">
     <NewVersionBanner />
 
     <GlobalAlerts registered={!!activeWarrior?.name || false} />

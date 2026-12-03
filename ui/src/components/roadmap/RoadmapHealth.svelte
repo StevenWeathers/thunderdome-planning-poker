@@ -82,7 +82,7 @@
       {/if}
     </h2>
     {#if canManage}
-      <SolidButton onClick={() => (posting = true)} testid="roadmap-update-open">{$LL.roadmapUpdatePost()}</SolidButton>
+      <span class="print:hidden"><SolidButton onClick={() => (posting = true)} testid="roadmap-update-open">{$LL.roadmapUpdatePost()}</SolidButton></span>
     {/if}
   </div>
 
@@ -104,7 +104,7 @@
   {#if updates.length > 1}
     <button
       type="button"
-      class="mt-3 text-sm text-blue-600 hover:underline dark:text-sky-400"
+      class="mt-3 text-sm text-blue-600 hover:underline dark:text-sky-400 print:hidden"
       aria-expanded={showAll}
       onclick={() => (showAll = !showAll)}
       data-testid="roadmap-updates-toggle"

@@ -6254,6 +6254,10 @@ type RootTranslation = {
 	 */
 	roadmapViewExists: string
 	/**
+	 * P​r​i​n​t
+	 */
+	roadmapPrint: string
+	/**
 	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​d​a​t​e​s​.​ ​Y​o​u​ ​m​a​y​ ​n​o​t​ ​b​e​ ​a​l​l​o​w​e​d​ ​t​o​,​ ​o​r​ ​t​h​e​y​ ​a​r​e​ ​o​u​t​ ​o​f​ ​o​r​d​e​r​.
 	 */
 	roadmapDatesError: string
@@ -14831,6 +14835,10 @@ export type TranslationFunctions = {
 	 * You already have a view with that name.
 	 */
 	roadmapViewExists: () => LocalizedString
+	/**
+	 * Print
+	 */
+	roadmapPrint: () => LocalizedString
 	/**
 	 * Couldn't change the dates. You may not be allowed to, or they are out of order.
 	 */

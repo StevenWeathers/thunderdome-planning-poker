@@ -138,7 +138,7 @@
 </script>
 
 {#if layout.bars.length}
-  <div class="overflow-x-auto rounded-lg bg-white shadow dark:bg-gray-800" data-testid={testid}>
+  <div class="overflow-x-auto rounded-lg bg-white shadow print:overflow-visible print:shadow-none dark:bg-gray-800" data-testid={testid}>
     <div class="relative" style="width: calc(14rem + {layout.days * pixels}px)">
       <div class="flex h-7 border-b border-gray-200 dark:border-gray-700">
         <div class="sticky start-0 z-20 w-56 shrink-0 bg-white dark:bg-gray-800"></div>

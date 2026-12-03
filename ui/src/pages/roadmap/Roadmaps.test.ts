@@ -669,3 +669,31 @@ describe('Roadmap saved views', () => {
     await expect.element(page.getByRole('combobox', { name: 'Saved views' })).not.toBeInTheDocument();
   });
 });
+
+describe('Roadmap printing', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
+  it('prints the timeline at the zoom that fits a page, and puts the zoom back', async () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    setup(
+      'MEMBER',
+      { roadmapId: 'r1' },
+      {
+        '/api/teams/t1/roadmaps/r1': { data: roadmap('r1', '2027 H1') },
+        '/api/teams/t1/roadmaps/r1/items': { data: [item('a', { startDate: '2027-01-01', endDate: '2027-02-01' })] },
+      },
+    );
+    const zoom = page.getByRole('combobox', { name: 'Zoom' });
+    await expect.element(zoom).toHaveValue('months');
+
+    await userEvent.click(page.getByTestId('roadmap-print'));
+    expect(print).toHaveBeenCalledTimes(1);
+    await expect.element(zoom).toHaveValue('quarters');
+
+    window.dispatchEvent(new Event('afterprint'));
+    await expect.element(zoom).toHaveValue('months');
+  });
+});

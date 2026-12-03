@@ -13,7 +13,7 @@
 </script>
 
 <footer
-  class="relative w-full bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-950 border-t border-gray-200 dark:border-gray-800 overflow-hidden"
+  class="relative w-full print:hidden bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-950 border-t border-gray-200 dark:border-gray-800 overflow-hidden"
 >
   <!-- Subtle background pattern -->
   <div class="absolute inset-0 opacity-5 dark:opacity-10">

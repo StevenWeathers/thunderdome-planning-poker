@@ -1053,6 +1053,9 @@ department or organization brings together work from several projects. Roadmaps 
 - **Saved views.** Once a filter, grouping or layout is set, **Save view** names it, and **Saved views** brings it back
   later. A view is yours alone, per roadmap, and you can keep 50. Choosing a view sets the filters, grouping and layout
   in the page's address, and **Delete view** removes the one you are looking at.
+- **Print** opens the browser's print dialog with the roadmap alone: the menus, filters and buttons are left out, and
+  the timeline is shown at the quarter zoom so that more fits a page. Choose **Save as PDF** in the dialog to keep a
+  copy. A shared roadmap can be printed the same way.
 - **Progress.** An epic, or any work item with items under it, and a release, show how many of the work under it is done,
   as a fill in its bar and in the list. The top of a roadmap says how many of its work items are done.
 - **Dependencies.** Where one work item on the roadmap **blocks** another, an arrow runs from the end of the blocker to

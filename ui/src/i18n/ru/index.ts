@@ -1558,6 +1558,7 @@ const ru: Translation = {
   roadmapViewDeleted: 'Представление удалено.',
   roadmapViewError: 'Не удалось изменить сохранённые представления.',
   roadmapViewExists: 'У вас уже есть представление с таким названием.',
+  roadmapPrint: 'Печать',
   roadmapDatesError: 'Не удалось изменить даты. Возможно, у вас нет прав, или они в неверном порядке.',
   backlog: 'Бэклог',
   workItemSprint: 'Спринт',

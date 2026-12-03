@@ -1564,6 +1564,7 @@ const pt: Translation = {
   roadmapViewDeleted: 'Visualização excluída.',
   roadmapViewError: 'Não foi possível alterar suas visualizações salvas.',
   roadmapViewExists: 'Você já tem uma visualização com esse nome.',
+  roadmapPrint: 'Imprimir',
   roadmapDatesError: 'Não foi possível alterar as datas. Você pode não ter permissão, ou elas estão fora de ordem.',
   backlog: 'Backlog',
   workItemSprint: 'Sprint',

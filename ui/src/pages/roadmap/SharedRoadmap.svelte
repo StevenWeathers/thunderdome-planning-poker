@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
+  import { Printer } from '@lucide/svelte';
+  import HollowButton from '../../components/global/HollowButton.svelte';
   import PageLayout from '../../components/PageLayout.svelte';
   import SelectInput from '../../components/forms/SelectInput.svelte';
   import RoadmapHealthBadge from '../../components/roadmap/RoadmapHealthBadge.svelte';
@@ -33,6 +35,21 @@
     months: $LL.timelineZoomMonths(),
     quarters: $LL.timelineZoomQuarters(),
   });
+
+  // printed at the zoom that fits the most on a page, and then back to the one it was at
+  async function print() {
+    const before = zoom;
+    zoom = 'quarters';
+    await tick();
+    window.addEventListener(
+      'afterprint',
+      () => {
+        zoom = before;
+      },
+      { once: true },
+    );
+    window.print();
+  }
 
   onMount(() => {
     xfetch(`/api/shared/roadmaps/${encodeURIComponent(token)}`)
@@ -82,12 +99,20 @@
             <div class="h-full bg-green-500" style="width: {(progress.done / progress.total) * 100}%"></div>
           </div>
         {/if}
-        <div class="mb-4 max-w-xs">
-          <SelectInput bind:value={zoom} aria-label={$LL.timelineZoom()}>
-            {#each Object.keys(timelineZooms) as option (option)}
-              <option value={option}>{zoomNames[option as TimelineZoom]}</option>
-            {/each}
-          </SelectInput>
+        <div class="mb-4 flex flex-wrap items-center gap-3 print:hidden">
+          <div class="min-w-48">
+            <SelectInput bind:value={zoom} aria-label={$LL.timelineZoom()}>
+              {#each Object.keys(timelineZooms) as option (option)}
+                <option value={option}>{zoomNames[option as TimelineZoom]}</option>
+              {/each}
+            </SelectInput>
+          </div>
+          <HollowButton onClick={print} testid="shared-roadmap-print">
+            <span class="inline-flex items-center gap-1">
+              <Printer class="h-4 w-4" aria-hidden="true" />
+              {$LL.roadmapPrint()}
+            </span>
+          </HollowButton>
         </div>
         <Timeline {rows} {zoom} {today} locale={$locale} testid="shared-roadmap-timeline" />
       {:else}

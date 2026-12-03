@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { Download, Lock, Share2, TriangleAlert, X } from '@lucide/svelte';
+  import { onMount, tick } from 'svelte';
+  import { Download, Lock, Printer, Share2, TriangleAlert, X } from '@lucide/svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
@@ -101,6 +101,21 @@
   const conflicts = $derived(blockerConflicts(items));
   const dates = (item: RoadmapItem) => [item.startDate, item.endDate].filter(Boolean).join(' – ');
 
+  // printed at the zoom that fits the most on a page, and then back to the one it was at
+  async function print() {
+    const before = zoom;
+    zoom = 'quarters';
+    await tick();
+    window.addEventListener(
+      'afterprint',
+      () => {
+        zoom = before;
+      },
+      { once: true },
+    );
+    window.print();
+  }
+
   // what the view shows, as the viewer is given it
   function download() {
     const csv = roadmapCsv(shown, {
@@ -179,7 +194,7 @@
       <p class="mb-4 whitespace-pre-line break-words text-gray-600 dark:text-gray-400">{roadmap.description}</p>
     {/if}
 
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
       <div class="flex flex-wrap gap-3">
         <div class="min-w-48">
           <SelectInput bind:value={view.display} aria-label={$LL.roadmapDisplay()}>
@@ -199,6 +214,12 @@
         {/if}
       </div>
       <div class="flex flex-wrap items-center gap-2">
+        <HollowButton onClick={print} testid="roadmap-print" disabled={shown.length === 0}>
+          <span class="inline-flex items-center gap-1">
+            <Printer class="h-4 w-4" aria-hidden="true" />
+            {$LL.roadmapPrint()}
+          </span>
+        </HollowButton>
         <HollowButton onClick={download} testid="roadmap-export" disabled={shown.length === 0}>
           <span class="inline-flex items-center gap-1">
             <Download class="h-4 w-4" aria-hidden="true" />
@@ -224,9 +245,11 @@
         {$LL.roadmapItemsNone()}
       </p>
     {:else}
-      <RoadmapViews {xfetch} {notifications} {roadmapPrefix} bind:view />
+      <div class="print:hidden">
+        <RoadmapViews {xfetch} {notifications} {roadmapPrefix} bind:view />
+      </div>
 
-      <div class="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5" role="group" aria-label={$LL.roadmapView()}>
+      <div class="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5 print:hidden" role="group" aria-label={$LL.roadmapView()}>
         <TextInput
           bind:value={view.search}
           type="search"
@@ -302,7 +325,7 @@
           <Calendar {rows} {today} locale={$locale} testid="roadmap-calendar" />
         {:else}
           <Timeline {rows} {zoom} {today} locale={$locale} testid="roadmap-timeline" onChange={changeDates} />
-          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">{$LL.roadmapEditHint()}</p>
+          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400 print:hidden">{$LL.roadmapEditHint()}</p>
         {/if}
         {#if items.some(item => item.blockedBy?.length)}
           <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.roadmapDependencyLegend()}</p>
@@ -363,7 +386,7 @@
               {#if canManage}
                 <button
                   type="button"
-                  class="hover:text-red-600"
+                  class="hover:text-red-600 print:hidden"
                   aria-label={$LL.roadmapItemRemove({ name: item.title })}
                   onclick={() => remove(item)}
                   data-testid="roadmap-item-remove"

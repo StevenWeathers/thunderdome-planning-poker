@@ -1564,6 +1564,7 @@ const it: Translation = {
   roadmapViewDeleted: 'Vista eliminata.',
   roadmapViewError: 'Impossibile modificare le tue viste salvate.',
   roadmapViewExists: 'Hai già una vista con questo nome.',
+  roadmapPrint: 'Stampa',
   roadmapDatesError: 'Impossibile modificare le date. Potresti non avere il permesso, o sono in ordine errato.',
   backlog: 'Backlog',
   workItemSprint: 'Sprint',

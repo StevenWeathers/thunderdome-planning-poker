@@ -42,6 +42,7 @@ describe('SharedRoadmap', () => {
     await expect.element(page.getByTestId('shared-roadmap-timeline')).toBeInTheDocument();
     await expect.element(page.getByTestId('timeline-bar')).toHaveLength(2);
     expect(page.getByTestId('timeline-handle-start').query()).toBeNull();
+    await expect.element(page.getByTestId('shared-roadmap-print')).toBeInTheDocument();
     expect(page.getByRole('link', { name: /APP-1/ }).query()).toBeNull();
   });
 
