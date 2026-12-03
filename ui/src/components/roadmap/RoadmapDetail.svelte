@@ -66,7 +66,7 @@
 
   let roadmap = $state<Roadmap | null>(null);
   let items = $state<RoadmapItem[]>([]);
-  let zoom = $state<TimelineZoom>('months');
+  let zoom = $state<TimelineZoom | 'fit'>('months');
   let ready = $state(false);
   let showAdd = $state(false);
   let showShare = $state(false);
@@ -114,7 +114,8 @@
       groupOf: view.group === 'none' ? undefined : item => roadmapGroupOf(item, view.group, groupNames),
     }),
   );
-  const zoomNames = $derived<Record<TimelineZoom, string>>({
+  const zoomNames = $derived<Record<TimelineZoom | 'fit', string>>({
+    fit: $LL.timelineZoomFit(),
     weeks: $LL.timelineZoomWeeks(),
     months: $LL.timelineZoomMonths(),
     quarters: $LL.timelineZoomQuarters(),
@@ -272,8 +273,8 @@
         {#if view.display === 'timeline'}
           <div class="min-w-48">
             <SelectInput bind:value={zoom} aria-label={$LL.timelineZoom()}>
-              {#each Object.keys(timelineZooms) as option (option)}
-                <option value={option}>{zoomNames[option as TimelineZoom]}</option>
+              {#each [...Object.keys(timelineZooms), 'fit'] as option (option)}
+                <option value={option}>{zoomNames[option as TimelineZoom | 'fit']}</option>
               {/each}
             </SelectInput>
           </div>

@@ -1427,6 +1427,7 @@ const ru: Translation = {
   timelineZoomWeeks: 'Недели',
   timelineZoomMonths: 'Месяцы',
   timelineZoomQuarters: 'Кварталы',
+  timelineZoomFit: 'По ширине экрана',
   timelineEpics: 'Эпики',
   releaseNotFound: 'Релиз не найден.',
   progressDone: 'Готово {done:number} из {total:number}',

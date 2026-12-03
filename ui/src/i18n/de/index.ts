@@ -1437,6 +1437,7 @@ const de: Translation = {
   timelineZoomWeeks: 'Wochen',
   timelineZoomMonths: 'Monate',
   timelineZoomQuarters: 'Quartale',
+  timelineZoomFit: 'An Breite anpassen',
   timelineEpics: 'Epics',
   releaseNotFound: 'Release nicht gefunden.',
   progressDone: '{done:number} von {total:number} erledigt',

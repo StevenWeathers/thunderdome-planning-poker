@@ -29,7 +29,8 @@
 
   interface Props {
     rows: TimelineRow[];
-    zoom: TimelineZoom;
+    /** fit makes the whole timeline as wide as the space it has */
+    zoom: TimelineZoom | 'fit';
     /** YYYY-MM-DD */
     today: string;
     locale: string;
@@ -41,7 +42,14 @@
   let { rows, zoom, today, locale, testid = 'timeline', onChange }: Props = $props();
 
   const layout = $derived(layoutTimeline(rows, today, locale));
-  const pixels = $derived(timelineZooms[zoom]);
+  // the width taken by the row names, in pixels
+  const nameWidth = 224;
+  let width = $state(0);
+  const pixels = $derived(
+    zoom === 'fit' && width > 0 && layout.days > 0
+      ? Math.max(0.01, (width - nameWidth) / layout.days)
+      : timelineZooms[zoom === 'fit' ? 'months' : zoom],
+  );
 
   // the bar being dragged, by whole days from where the pointer went down
   let drag = $state<{ id: string; mode: DragMode; delta: number; from: number; sign: number } | null>(null);
@@ -138,7 +146,11 @@
 </script>
 
 {#if layout.bars.length}
-  <div class="overflow-x-auto rounded-lg bg-white shadow print:overflow-visible print:shadow-none dark:bg-gray-800" data-testid={testid}>
+  <div
+    class="overflow-x-auto rounded-lg bg-white shadow print:overflow-visible print:shadow-none dark:bg-gray-800"
+    data-testid={testid}
+    bind:clientWidth={width}
+  >
     <div class="relative" style="width: calc(14rem + {layout.days * pixels}px)">
       <div class="flex h-7 border-b border-gray-200 dark:border-gray-700">
         <div class="sticky start-0 z-20 w-56 shrink-0 bg-white dark:bg-gray-800"></div>

@@ -1419,6 +1419,7 @@ const fa: Translation = {
   timelineZoomWeeks: 'هفته‌ها',
   timelineZoomMonths: 'ماه‌ها',
   timelineZoomQuarters: 'فصل‌ها',
+  timelineZoomFit: 'متناسب با عرض',
   timelineEpics: 'اپیک‌ها',
   releaseNotFound: 'انتشار یافت نشد.',
   progressDone: '{done:number} از {total:number} انجام شده',

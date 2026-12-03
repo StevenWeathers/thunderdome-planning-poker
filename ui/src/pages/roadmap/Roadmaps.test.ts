@@ -814,6 +814,32 @@ describe('Roadmap printing', () => {
   });
 });
 
+describe('Roadmap zoom to fit', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
+  it('makes a long timeline as wide as the page, with no scrolling sideways', async () => {
+    setup(
+      'MEMBER',
+      { roadmapId: 'r1' },
+      {
+        '/api/teams/t1/roadmaps/r1': { data: roadmap('r1', '2027 H1') },
+        '/api/teams/t1/roadmaps/r1/items': { data: [item('a', { startDate: '2020-01-01', endDate: '2030-12-31' })] },
+      },
+    );
+    const timeline = page.getByTestId('roadmap-timeline');
+    await expect.element(timeline).toBeInTheDocument();
+    const element = timeline.element() as HTMLElement;
+    // eleven years at the month zoom is far wider than the page
+    expect(element.scrollWidth).toBeGreaterThan(element.clientWidth);
+
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Zoom' }), 'fit');
+    await vi.waitFor(() => expect(element.scrollWidth).toBeLessThanOrEqual(element.clientWidth));
+  });
+});
+
 describe('Roadmap order, creating and live changes', () => {
   beforeEach(() => {
     user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);

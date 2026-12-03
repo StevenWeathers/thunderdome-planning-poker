@@ -5725,6 +5725,10 @@ type RootTranslation = {
 	 */
 	timelineZoomQuarters: string
 	/**
+	 * F​i​t​ ​t​o​ ​w​i​d​t​h
+	 */
+	timelineZoomFit: string
+	/**
 	 * E​p​i​c​s
 	 */
 	timelineEpics: string
@@ -14469,6 +14473,10 @@ export type TranslationFunctions = {
 	 * Quarters
 	 */
 	timelineZoomQuarters: () => LocalizedString
+	/**
+	 * Fit to width
+	 */
+	timelineZoomFit: () => LocalizedString
 	/**
 	 * Epics
 	 */

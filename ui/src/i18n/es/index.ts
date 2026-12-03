@@ -1428,6 +1428,7 @@ const es: Translation = {
   timelineZoomWeeks: 'Semanas',
   timelineZoomMonths: 'Meses',
   timelineZoomQuarters: 'Trimestres',
+  timelineZoomFit: 'Ajustar al ancho',
   timelineEpics: 'Épicas',
   releaseNotFound: 'No se encontró la versión.',
   progressDone: '{done:number} de {total:number} terminados',

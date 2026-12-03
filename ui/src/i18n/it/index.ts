@@ -1432,6 +1432,7 @@ const it: Translation = {
   timelineZoomWeeks: 'Settimane',
   timelineZoomMonths: 'Mesi',
   timelineZoomQuarters: 'Trimestri',
+  timelineZoomFit: 'Adatta alla larghezza',
   timelineEpics: 'Epic',
   releaseNotFound: 'Rilascio non trovato.',
   progressDone: '{done:number} di {total:number} completati',

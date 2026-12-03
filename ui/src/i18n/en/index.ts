@@ -1423,6 +1423,7 @@ const en: BaseTranslation = {
   timelineZoomWeeks: 'Weeks',
   timelineZoomMonths: 'Months',
   timelineZoomQuarters: 'Quarters',
+  timelineZoomFit: 'Fit to width',
   timelineEpics: 'Epics',
   releaseNotFound: 'Release not found.',
   progressDone: '{done:number} of {total:number} done',

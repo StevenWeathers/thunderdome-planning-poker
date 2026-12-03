@@ -1057,6 +1057,8 @@ department or organization brings together work from several projects. Roadmaps 
   Next; the rest, undated included, is Later.
 - **Table** is a fourth choice in **Show as**: a row for each item with its key, title, type, project, status, priority,
   assignees, labels, dates and progress. It shows what the filters leave, in the roadmap's order.
+- **Zoom** sets how wide a day is on the timeline: weeks, months or quarters, or **Fit to width**, which makes the whole
+  timeline as wide as the page so nothing needs scrolling sideways.
 - **History** lists the latest 50 things done to the roadmap, newest first: who created or edited it, added or removed an
   item, changed the order, posted a status update, or turned the share link on or off. It is under the status and is read
   when opened. What is done to the work items themselves is in their own history.
