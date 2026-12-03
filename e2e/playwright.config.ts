@@ -1,7 +1,8 @@
 import type { PlaywrightTestConfig } from "@playwright/test";
 import { devices } from "@playwright/test";
 
-export const baseUrl = "http://localhost:8080";
+// where the app under test runs, E2E_HOST and E2E_PORT point the tests at another instance
+export const baseUrl = `http://${process.env.E2E_HOST || "localhost"}:${process.env.E2E_PORT || "8080"}`;
 
 /**
  * Read environment variables from file.
@@ -38,7 +39,7 @@ const config: PlaywrightTestConfig = {
     /* Maximum time each action such as `click()` can take. Defaults to 0 (no limit). */
     actionTimeout: 0,
     /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: "http://localhost:8080",
+    baseURL: baseUrl,
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: "on-first-retry",

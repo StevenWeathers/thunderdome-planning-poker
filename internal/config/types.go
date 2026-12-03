@@ -128,6 +128,8 @@ type Feature struct {
 	ProjectImageUploads bool `mapstructure:"project_image_uploads"`
 	// UserAvatarUploads allows people to upload a picture to be their avatar
 	UserAvatarUploads bool `mapstructure:"user_avatar_uploads"`
+	// ProjectAttachments allows files to be attached to work items, which also needs files kept outside the database
+	ProjectAttachments bool `mapstructure:"project_attachments"`
 	// StoryImageImport allows the images of Jira descriptions to be copied into Poker Planning stories
 	StoryImageImport bool `mapstructure:"story_image_import"`
 }

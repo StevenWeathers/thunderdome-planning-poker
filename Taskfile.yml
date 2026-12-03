@@ -88,24 +88,24 @@ tasks:
     deps: [ build-ui ]
     cmds:
       - task: build
-      - FEATURE_PROJECT="true" HTTP_SECURE_PROTOCOL="false" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="localhost" COOKIE_SECURE="false" ./{{.BINARY}} serve --live
+      - FEATURE_PROJECT="true" FEATURE_USER_AVATAR_UPLOADS="true" HTTP_SECURE_PROTOCOL="false" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="localhost" COOKIE_SECURE="false" ./{{.BINARY}} serve --live
 
   dev-go:
     cmds:
       - task: build-go
-      - FEATURE_PROJECT="true" HTTP_SECURE_PROTOCOL="false" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="localhost" COOKIE_SECURE="false" ./{{.BINARY}} serve --live
+      - FEATURE_PROJECT="true" FEATURE_USER_AVATAR_UPLOADS="true" HTTP_SECURE_PROTOCOL="false" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="localhost" COOKIE_SECURE="false" ./{{.BINARY}} serve --live
 
   dev-secure:
     cmds:
       - task: build
       - caddy start --config build/dev.caddyfile
-      - FEATURE_PROJECT="true" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" ./{{.BINARY}}  serve --live
+      - FEATURE_PROJECT="true" FEATURE_USER_AVATAR_UPLOADS="true" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" ./{{.BINARY}}  serve --live
 
   dev-secure-go:
     cmds:
       - task: build-go
       - caddy start --config build/dev.caddyfile
-      - FEATURE_PROJECT="true" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" ./{{.BINARY}} serve --live
+      - FEATURE_PROJECT="true" FEATURE_USER_AVATAR_UPLOADS="true" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" ./{{.BINARY}} serve --live
 
   # dev-secure-go with email sent to the compose mail catcher, read it at http://localhost:1080
   dev-secure-go-mail:
@@ -115,7 +115,7 @@ tasks:
       # fails when Caddy is still running from an earlier run, which can be reused
       - cmd: caddy start --config build/dev.caddyfile
         ignore_error: true
-      - FEATURE_PROJECT="true" SMTP_ENABLED="true" SMTP_HOST="localhost" SMTP_PORT="1025" SMTP_SECURE="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" ./{{.BINARY}} serve --live
+      - FEATURE_PROJECT="true" FEATURE_USER_AVATAR_UPLOADS="true" SMTP_ENABLED="true" SMTP_HOST="localhost" SMTP_PORT="1025" SMTP_SECURE="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" ./{{.BINARY}} serve --live
 
   # the dev tasks with images kept in the RustFS bucket of docker-compose.s3.yml, which is started with the database
   s3-up:
@@ -127,13 +127,13 @@ tasks:
     cmds:
       - task: s3-up
       - task: build
-      - FEATURE_PROJECT="true" HTTP_SECURE_PROTOCOL="false" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="localhost" COOKIE_SECURE="false" STORAGE_BACKEND="s3" STORAGE_S3_ENDPOINT="http://localhost:9000" STORAGE_S3_BUCKET="thunderdome" STORAGE_S3_ACCESS_KEY="thunderdome" STORAGE_S3_SECRET_KEY="thunderdome-dev-secret" STORAGE_S3_PATH_STYLE="true" ./{{.BINARY}} serve --live
+      - FEATURE_PROJECT="true" FEATURE_USER_AVATAR_UPLOADS="true" FEATURE_PROJECT_ATTACHMENTS="true" HTTP_SECURE_PROTOCOL="false" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="localhost" COOKIE_SECURE="false" STORAGE_BACKEND="s3" STORAGE_S3_ENDPOINT="http://localhost:9000" STORAGE_S3_BUCKET="thunderdome" STORAGE_S3_ACCESS_KEY="thunderdome" STORAGE_S3_SECRET_KEY="thunderdome-dev-secret" STORAGE_S3_PATH_STYLE="true" ./{{.BINARY}} serve --live
 
   dev-go-s3:
     cmds:
       - task: s3-up
       - task: build-go
-      - FEATURE_PROJECT="true" HTTP_SECURE_PROTOCOL="false" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="localhost" COOKIE_SECURE="false" STORAGE_BACKEND="s3" STORAGE_S3_ENDPOINT="http://localhost:9000" STORAGE_S3_BUCKET="thunderdome" STORAGE_S3_ACCESS_KEY="thunderdome" STORAGE_S3_SECRET_KEY="thunderdome-dev-secret" STORAGE_S3_PATH_STYLE="true" ./{{.BINARY}} serve --live
+      - FEATURE_PROJECT="true" FEATURE_USER_AVATAR_UPLOADS="true" FEATURE_PROJECT_ATTACHMENTS="true" HTTP_SECURE_PROTOCOL="false" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="localhost" COOKIE_SECURE="false" STORAGE_BACKEND="s3" STORAGE_S3_ENDPOINT="http://localhost:9000" STORAGE_S3_BUCKET="thunderdome" STORAGE_S3_ACCESS_KEY="thunderdome" STORAGE_S3_SECRET_KEY="thunderdome-dev-secret" STORAGE_S3_PATH_STYLE="true" ./{{.BINARY}} serve --live
 
   dev-secure-go-s3:
     cmds:
@@ -142,7 +142,7 @@ tasks:
       # fails when Caddy is still running from an earlier run, which can be reused
       - cmd: caddy start --config build/dev.caddyfile
         ignore_error: true
-      - FEATURE_PROJECT="true" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" STORAGE_BACKEND="s3" STORAGE_S3_ENDPOINT="http://localhost:9000" STORAGE_S3_BUCKET="thunderdome" STORAGE_S3_ACCESS_KEY="thunderdome" STORAGE_S3_SECRET_KEY="thunderdome-dev-secret" STORAGE_S3_PATH_STYLE="true" ./{{.BINARY}} serve --live
+      - FEATURE_PROJECT="true" FEATURE_USER_AVATAR_UPLOADS="true" FEATURE_PROJECT_ATTACHMENTS="true" SMTP_ENABLED="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" STORAGE_BACKEND="s3" STORAGE_S3_ENDPOINT="http://localhost:9000" STORAGE_S3_BUCKET="thunderdome" STORAGE_S3_ACCESS_KEY="thunderdome" STORAGE_S3_SECRET_KEY="thunderdome-dev-secret" STORAGE_S3_PATH_STYLE="true" ./{{.BINARY}} serve --live
 
   # moves the images of the dev database to the bucket of docker-compose.s3.yml, pass flags after --
   # such as: task migrate-images-s3 -- --dry-run

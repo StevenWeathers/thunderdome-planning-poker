@@ -103,6 +103,8 @@ features continue to work with every code change.
   on a free local port, which the app calls. If the app doesn't run on the same machine, for example in a container, set
   `E2E_FAKE_JIRA_HOST` to the address the app reaches this machine at. Jira Cloud is covered by Go tests only, since it
   has to be served over HTTPS.
+- The tests expect the app on `localhost:8080`. Set `E2E_HOST` and `E2E_PORT` to run them against an app somewhere else.
+  The database they seed is set with `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASS`.
 
 ## Authors
 
