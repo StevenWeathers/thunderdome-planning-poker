@@ -20,11 +20,12 @@
 
   let { projectId, onstarted, xfetch, notifications }: Props = $props();
 
-  type Source = 'jira' | 'csv' | 'jira_xml';
+  type Source = 'jira' | 'github' | 'csv' | 'jira_xml';
 
-  // what can be imported from, besides a Jira connection, is up to the instance
+  // what can be imported from, besides a connection to Jira or GitHub, is up to the instance
   const sources = $derived<{ id: Source; label: string }[]>([
     { id: 'jira', label: $LL.projectImportSourceJira() },
+    { id: 'github', label: $LL.projectImportSourceGitHub() },
     ...(AppConfig.AllowCsvImport ? [{ id: 'csv' as Source, label: $LL.projectImportSourceCsv() }] : []),
     ...(AppConfig.AllowJiraImport ? [{ id: 'jira_xml' as Source, label: $LL.projectImportSourceJiraXml() }] : []),
   ]);
@@ -52,7 +53,17 @@
       <span class="font-semibold dark:text-gray-300" aria-hidden="true">{$LL.projectImportSource()}</span>
       {#each sources as option (option.id)}
         <label class="inline-flex items-center gap-2 dark:text-gray-300">
-          <input type="radio" name="import-source" value={option.id} bind:group={source} />
+          <input
+            type="radio"
+            name="import-source"
+            value={option.id}
+            bind:group={source}
+            onchange={() => {
+              // a connection or project of one tool means nothing to another
+              connectionId = '';
+              containerKey = '';
+            }}
+          />
           {option.label}
         </label>
       {/each}
@@ -67,7 +78,11 @@
     <form onsubmit={start} class="space-y-4" data-testid="import-start">
       <p class="text-gray-700 dark:text-gray-300">{$LL.projectImportIntro()}</p>
 
-      <JiraProjectPicker bind:connectionId bind:containerKey {xfetch} {notifications} />
+      {#key source}
+        <JiraProjectPicker
+          provider={source === 'github' ? 'github' : 'jira'}
+          bind:connectionId bind:containerKey {xfetch} {notifications} />
+      {/key}
 
       <div class="text-end">
         <SolidButton type="submit" disabled={connectionId === '' || containerKey === '' || starting} testid="import-read">

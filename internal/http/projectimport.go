@@ -15,13 +15,13 @@ import (
 type projectImportRequest struct {
 	ConnectionID string `json:"connectionId" validate:"required,uuid"`
 	// ContainerKey is the key of the project in the other tool
-	ContainerKey string `json:"containerKey" validate:"required,max=100"`
+	ContainerKey string `json:"containerKey" validate:"required,max=201"`
 }
 
 // handleProjectImportStart starts reading the issues of a project of another tool
 //
 //	@Summary		Start Project Import
-//	@Description	starts importing the issues of a project of another tool, such as Jira, into a project, with the
+//	@Description	starts importing the issues of a project of another tool, such as Jira or a GitHub repository, into a project, with the
 //	@Description	person's own connection. The issues are read first, so that they can be looked at before anything is
 //	@Description	written. A project has one import at a time. Needs the project's owner to be subscribed. API keys
 //	@Description	can't be used.

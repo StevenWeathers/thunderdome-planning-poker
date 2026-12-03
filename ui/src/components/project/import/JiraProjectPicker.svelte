@@ -20,6 +20,8 @@
     onchosen?: (project: IssueContainer | undefined) => void;
     /** keeps the ids of two pickers on a page apart */
     idPrefix?: string;
+    /** the tool whose connections and projects are offered, which for GitHub are repositories */
+    provider?: 'jira' | 'github';
     xfetch: ApiClient;
     notifications: NotificationService;
   }
@@ -29,9 +31,12 @@
     containerKey = $bindable(''),
     onchosen = () => {},
     idPrefix = 'import',
+    provider = 'jira',
     xfetch,
     notifications,
   }: Props = $props();
+
+  const github = $derived(provider === 'github');
 
   let connections = $state<Connection[]>([]);
   let loaded = $state(false);
@@ -56,7 +61,9 @@
       .then(res => res.json())
       .then(result => {
         // one that needs its token replaced can't be used
-        connections = (result.data as Connection[]).filter(c => c.provider.startsWith('jira_') && c.status === 'ok');
+        connections = (result.data as Connection[]).filter(
+          c => (github ? c.provider === 'github' : c.provider.startsWith('jira_')) && c.status === 'ok',
+        );
         loaded = true;
       })
       .catch(fail);
@@ -98,7 +105,9 @@
 </script>
 
 {#if loaded && connections.length === 0}
-  <p class="text-gray-700 dark:text-gray-300" data-testid="import-no-connection">{$LL.projectImportNoConnection()}</p>
+  <p class="text-gray-700 dark:text-gray-300" data-testid="import-no-connection">
+    {github ? $LL.projectImportNoGitHubConnection() : $LL.projectImportNoConnection()}
+  </p>
 {:else}
   <div class="space-y-4">
     <div>
@@ -116,13 +125,13 @@
     {#if connectionId !== ''}
       <div>
         <label class="block font-medium text-gray-700 dark:text-gray-300 mb-1" for="{idPrefix}-jira-project">
-          {$LL.projectImportJiraProject()}
+          {github ? $LL.projectImportGitHubRepository() : $LL.projectImportJiraProject()}
         </label>
         <div class="flex flex-col sm:flex-row gap-2">
           <div class="sm:w-1/3">
             <TextInput
-              aria-label={$LL.jiraSearchProjectSearch()}
-              placeholder={$LL.jiraSearchProjectSearch()}
+              aria-label={github ? $LL.githubSearchRepositorySearch() : $LL.jiraSearchProjectSearch()}
+              placeholder={github ? $LL.githubSearchRepositorySearch() : $LL.jiraSearchProjectSearch()}
               bind:value={projectQuery}
               oninput={searchProjects}
               autocomplete="off"
@@ -132,7 +141,9 @@
             <SelectInput id="{idPrefix}-jira-project" bind:value={containerKey} onchange={chooseProject}>
               <option value="">{$LL.projectImportChooseProject()}</option>
               {#each listed as jiraProject (jiraProject.key)}
-                <option value={jiraProject.key}>{jiraProject.name} ({jiraProject.key})</option>
+                <option value={jiraProject.key}>
+                  {github ? jiraProject.name : `${jiraProject.name} (${jiraProject.key})`}
+                </option>
               {/each}
             </SelectInput>
           </div>

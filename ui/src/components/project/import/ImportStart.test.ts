@@ -15,6 +15,8 @@ const connections = [
   { id: 'c1', provider: 'jira_cloud', name: 'Work', status: 'ok' },
   { id: 'c2', provider: 'jira_data_center', name: 'Old', status: 'reconnect' },
   { id: 'c3', provider: 'another_tool', name: 'Elsewhere', status: 'ok' },
+  { id: 'c4', provider: 'github', name: 'Code', status: 'ok' },
+  { id: 'c5', provider: 'github', name: 'Old code', status: 'reconnect' },
 ];
 
 function setup(answers: Record<string, () => Promise<unknown>> = {}, list: unknown[] = connections) {
@@ -24,6 +26,7 @@ function setup(answers: Record<string, () => Promise<unknown>> = {}, list: unkno
     if (answers[key]) return answers[key]();
     if (url === base) return json(list);
     if (url.startsWith(`${base}/c1/projects?`)) return json([{ key: 'ABC', name: 'Apples' }]);
+    if (url.startsWith(`${base}/c4/projects?`)) return json([{ key: 'acme/widgets', name: 'acme/widgets' }]);
     return json({ id: 'i1', state: 'scanning' });
   });
   const onstarted = vi.fn();
@@ -40,6 +43,49 @@ describe('ImportStart', () => {
     await expect.element(page.getByRole('option', { name: 'Work' })).toBeInTheDocument();
     expect(page.getByRole('option', { name: 'Old' }).query()).toBeNull();
     expect(page.getByRole('option', { name: 'Elsewhere' }).query()).toBeNull();
+    // those of GitHub are for the other source
+    expect(page.getByRole('option', { name: 'Code' }).query()).toBeNull();
+  });
+
+  it('offers only GitHub connections that work, and starts reading the repository chosen', async () => {
+    const { xfetch, onstarted } = setup();
+    await expect.element(page.getByRole('option', { name: 'Work' })).toBeInTheDocument();
+
+    await userEvent.click(page.getByRole('radio', { name: 'GitHub connection' }));
+
+    await expect.element(page.getByRole('option', { name: 'Code' })).toBeInTheDocument();
+    expect(page.getByRole('option', { name: 'Work' }).query()).toBeNull();
+    expect(page.getByRole('option', { name: 'Old code' }).query()).toBeNull();
+    await userEvent.selectOptions(page.getByLabelText('Connection', { exact: true }), 'c4');
+    await expect.element(page.getByRole('option', { name: 'acme/widgets' })).toBeInTheDocument();
+    await userEvent.selectOptions(page.getByLabelText('GitHub repository'), 'acme/widgets');
+    await userEvent.click(page.getByTestId('import-read'));
+
+    await vi.waitFor(() => expect(onstarted).toHaveBeenCalledWith({ id: 'i1', state: 'scanning' }));
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/imports', {
+      body: { connectionId: 'c4', containerKey: 'acme/widgets' },
+    });
+  });
+
+  it('forgets the connection chosen when the source is changed', async () => {
+    setup();
+    await expect.element(page.getByRole('option', { name: 'Work' })).toBeInTheDocument();
+    await userEvent.selectOptions(page.getByLabelText('Connection', { exact: true }), 'c1');
+    await expect.element(page.getByRole('option', { name: 'Apples (ABC)' })).toBeInTheDocument();
+
+    await userEvent.click(page.getByRole('radio', { name: 'GitHub connection' }));
+
+    await expect.element(page.getByLabelText('Connection', { exact: true })).toHaveValue('');
+    await expect.element(page.getByTestId('import-read')).toBeDisabled();
+  });
+
+  it('says so when there is no GitHub connection to use', async () => {
+    setup({}, [connections[0]]);
+    await expect.element(page.getByRole('option', { name: 'Work' })).toBeInTheDocument();
+
+    await userEvent.click(page.getByRole('radio', { name: 'GitHub connection' }));
+
+    await expect.element(page.getByTestId('import-no-connection')).toHaveTextContent('no GitHub connection');
   });
 
   it('says so when there is no connection to use', async () => {
@@ -54,7 +100,7 @@ describe('ImportStart', () => {
     await expect.element(page.getByRole('option', { name: 'Work' })).toBeInTheDocument();
     await expect.element(page.getByTestId('import-read')).toBeDisabled();
 
-    await userEvent.selectOptions(page.getByLabelText('Jira connection'), 'c1');
+    await userEvent.selectOptions(page.getByLabelText('Connection', { exact: true }), 'c1');
     await expect.element(page.getByRole('option', { name: 'Apples (ABC)' })).toBeInTheDocument();
     await expect.element(page.getByTestId('import-read')).toBeDisabled();
     await userEvent.selectOptions(page.getByLabelText('Jira project'), 'ABC');
@@ -71,7 +117,7 @@ describe('ImportStart', () => {
       'POST /api/projects/p1/imports': () => failure('ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED'),
     });
     await expect.element(page.getByRole('option', { name: 'Work' })).toBeInTheDocument();
-    await userEvent.selectOptions(page.getByLabelText('Jira connection'), 'c1');
+    await userEvent.selectOptions(page.getByLabelText('Connection', { exact: true }), 'c1');
     await expect.element(page.getByRole('option', { name: 'Apples (ABC)' })).toBeInTheDocument();
     await userEvent.selectOptions(page.getByLabelText('Jira project'), 'ABC');
 
@@ -86,7 +132,7 @@ describe('ImportStart', () => {
   it('says when the project already has an import', async () => {
     const { notifications } = setup({ 'POST /api/projects/p1/imports': () => failure('IMPORT_ACTIVE') });
     await expect.element(page.getByRole('option', { name: 'Work' })).toBeInTheDocument();
-    await userEvent.selectOptions(page.getByLabelText('Jira connection'), 'c1');
+    await userEvent.selectOptions(page.getByLabelText('Connection', { exact: true }), 'c1');
     await expect.element(page.getByRole('option', { name: 'Apples (ABC)' })).toBeInTheDocument();
     await userEvent.selectOptions(page.getByLabelText('Jira project'), 'ABC');
 
@@ -99,13 +145,16 @@ describe('ImportStart', () => {
 });
 
 describe('ImportStart sources', () => {
-  it('offers only the Jira connection when files may not be imported', async () => {
+  it('offers only the connections when files may not be imported', async () => {
     AppConfig.AllowCsvImport = false;
     AppConfig.AllowJiraImport = false;
     setup();
 
     await expect.element(page.getByTestId('import-start')).toBeInTheDocument();
-    expect(page.getByTestId('import-sources').query()).toBeNull();
+    await expect.element(page.getByRole('radio', { name: 'Jira connection' })).toBeChecked();
+    await expect.element(page.getByRole('radio', { name: 'GitHub connection' })).toBeInTheDocument();
+    expect(page.getByRole('radio', { name: 'CSV file' }).query()).toBeNull();
+    expect(page.getByRole('radio', { name: 'Jira XML file' }).query()).toBeNull();
   });
 
   it('offers a CSV file when the instance allows it, in place of the Jira connection', async () => {

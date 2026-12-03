@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
+
   import Modal from '../global/Modal.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
@@ -35,6 +37,19 @@
 
   const provider = $derived(providers.find(p => p.id === (providerId || providers[0]?.id)));
   const title = $derived(connection ? $LL.connectionReplaceToken() : $LL.connectionsAdd());
+  const isGitHub = $derived(provider?.id === 'github');
+
+  // GitHub is mostly github.com, so the address starts there, unless the person has written one of their own
+  let defaultAddress = '';
+  $effect(() => {
+    const next = isGitHub ? 'https://github.com' : '';
+    untrack(() => {
+      if (address === '' || address === defaultAddress) {
+        address = next;
+      }
+      defaultAddress = next;
+    });
+  });
 
   function handleSubmit(event: Event) {
     event.preventDefault();
@@ -54,7 +69,7 @@
             account: provider!.accountRequired ? account : '',
             token,
             expiresAt,
-            allowWrite,
+            allowWrite: allowWrite && !provider?.readOnly,
           },
         });
 
@@ -87,7 +102,9 @@
       <div class="mb-4">
         <label class="block dark:text-gray-400 font-bold mb-2" for="connection-address">{$LL.connectionAddress()}</label>
         <TextInput id="connection-address" type="url" bind:value={address} required />
-        <span class="text-sm dark:text-gray-400">{$LL.connectionAddressHint()}</span>
+        <span class="text-sm dark:text-gray-400">
+          {isGitHub ? $LL.connectionAddressHintGitHub() : $LL.connectionAddressHint()}
+        </span>
       </div>
       <div class="mb-4">
         <label class="block dark:text-gray-400 font-bold mb-2" for="connection-name">{$LL.connectionName()}</label>
@@ -109,14 +126,16 @@
     <div class="mb-4">
       <label class="block dark:text-gray-400 font-bold mb-2" for="connection-token">{$LL.connectionToken()}</label>
       <TextInput id="connection-token" type="password" bind:value={token} autocomplete="off" required />
-      <span class="text-sm dark:text-gray-400">{$LL.connectionTokenHint()}</span>
+      <span class="text-sm dark:text-gray-400">
+        {isGitHub || connection?.provider === 'github' ? $LL.connectionTokenHintGitHub() : $LL.connectionTokenHint()}
+      </span>
     </div>
     <div class="mb-4">
       <label class="block dark:text-gray-400 font-bold mb-2" for="connection-expires">{$LL.connectionExpires()}</label>
       <TextInput id="connection-expires" type="date" bind:value={expiresAt} />
       <span class="text-sm dark:text-gray-400">{$LL.connectionExpiresHint()}</span>
     </div>
-    {#if !connection}
+    {#if !connection && !provider?.readOnly}
       <div class="mb-4 dark:text-gray-300">
         <Checkbox
           bind:checked={allowWrite}

@@ -3,6 +3,8 @@ export interface IntegrationProvider {
   name: string;
   requiresHttps: boolean;
   accountRequired: boolean;
+  /** a tool that can only be read from, so there are no updates to allow */
+  readOnly?: boolean;
 }
 
 export interface ExternalIssue {

@@ -1,6 +1,7 @@
 import { expect, test as base } from "@fixtures/test-setup";
 import type { Page } from "@playwright/test";
 import { FakeJira } from "@fixtures/fake-jira";
+import { FakeGitHub } from "@fixtures/fake-github";
 import { LoginPage } from "@fixtures/pages/login-page";
 import { ConnectionsPage } from "@fixtures/pages/connections-page";
 
@@ -13,6 +14,9 @@ export type IntegrationFixtures = {
   fakeJira: FakeJira;
   /** a registered user who is signed in on the page */
   member: Member;
+  fakeGitHub: FakeGitHub;
+  /** the signed in member's connection to the fake GitHub */
+  githubConnection: { id: string; name: string };
   /** the signed in member's connection to the fake Jira, which may be used to update issues */
   connection: { id: string; name: string };
 };
@@ -42,6 +46,25 @@ export const test = base.extend<IntegrationFixtures>({
     const jira = await new FakeJira().start();
     await use(jira);
     await jira.stop();
+  },
+
+  fakeGitHub: async ({}, use) => {
+    const github = await new FakeGitHub().start();
+    await use(github);
+    await github.stop();
+  },
+
+  githubConnection: async ({ page, member, fakeGitHub }, use) => {
+    const connections = new ConnectionsPage(page);
+    await use(
+      await connections.createViaApi(
+        member.id,
+        fakeGitHub.address,
+        fakeGitHub.token,
+        false,
+        "github",
+      ),
+    );
   },
 
   member: async ({ page, testDatabase }, use) => {

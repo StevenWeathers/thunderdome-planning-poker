@@ -23,8 +23,8 @@ import (
 // ImportChunkSize is how many issues are written in one transaction
 const ImportChunkSize = 50
 
-// the number at the end of an issue's key
-var sourceNumber = regexp.MustCompile(`-([0-9]{1,9})$`)
+// the number at the end of an issue's key, after the dash of Jira's or the hash of GitHub's
+var sourceNumber = regexp.MustCompile(`[-#]([0-9]{1,9})$`)
 
 // a staged issue to write
 type stagedIssue struct {
@@ -156,7 +156,7 @@ func nextStaged(ctx context.Context, tx *sql.Tx, importID string, limit int) ([]
 		JOIN thunderdome.project_import p ON p.id = i.import_id
 		JOIN thunderdome.item_type t ON t.id = (p.mapping->'types'->>(i.data->>'type'))::uuid
 		WHERE i.import_id = $1 AND i.state = 'pending'
-		ORDER BY t.hierarchy_level, COALESCE((regexp_match(i.source_key, '-([0-9]{1,9})$'))[1]::bigint, 0), i.position
+		ORDER BY t.hierarchy_level, COALESCE((regexp_match(i.source_key, '[-#]([0-9]{1,9})$'))[1]::bigint, 0), i.position
 		LIMIT $2`, importID, limit)
 	if err != nil {
 		return nil, fmt.Errorf("get staged issues: %w", err)

@@ -62,7 +62,7 @@ function setup(
 async function chooseJira() {
   await page.getByLabelText('Import the issues of a Jira project into it').click();
   await expect.element(page.getByRole('option', { name: 'Work' })).toBeInTheDocument();
-  await userEvent.selectOptions(page.getByLabelText('Jira connection', { exact: true }), 'c1');
+  await userEvent.selectOptions(page.getByLabelText('Connection', { exact: true }), 'c1');
   await expect.element(page.getByRole('option', { name: 'Apples (ABC)' })).toBeInTheDocument();
   await userEvent.selectOptions(page.getByLabelText('Jira project', { exact: true }), 'ABC');
 }
@@ -87,9 +87,9 @@ describe('CreateProject filled from Jira', () => {
     setup({ jiraImport: 'available' });
 
     await expect.element(page.getByTestId('project-import-option')).toBeInTheDocument();
-    expect(page.getByLabelText('Jira connection', { exact: true }).query()).toBeNull();
+    expect(page.getByLabelText('Connection', { exact: true }).query()).toBeNull();
     await page.getByLabelText('Import the issues of a Jira project into it').click();
-    await expect.element(page.getByLabelText('Jira connection', { exact: true })).toBeInTheDocument();
+    await expect.element(page.getByLabelText('Connection', { exact: true })).toBeInTheDocument();
   });
 
   it('fills in the key and name from the Jira project, until they are written over', async () => {
@@ -111,7 +111,7 @@ describe('CreateProject filled from Jira', () => {
     setup({ jiraImport: 'available' }, {}, [{ key: 'A_VERY_LONG_KEY', name: 'Long' }]);
     await page.getByLabelText('Import the issues of a Jira project into it').click();
     await expect.element(page.getByRole('option', { name: 'Work' })).toBeInTheDocument();
-    await userEvent.selectOptions(page.getByLabelText('Jira connection', { exact: true }), 'c1');
+    await userEvent.selectOptions(page.getByLabelText('Connection', { exact: true }), 'c1');
     await expect.element(page.getByRole('option', { name: 'Long (A_VERY_LONG_KEY)' })).toBeInTheDocument();
 
     await userEvent.selectOptions(page.getByLabelText('Jira project', { exact: true }), 'A_VERY_LONG_KEY');

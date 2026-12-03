@@ -161,7 +161,8 @@ See API Documentation here [Thunderdome API Docs](https://thunderdome.dev/swagge
 
 ### Connections (premium only)
 
-Connect your accounts in other tools to import your stories to point. Jira Cloud and Jira Data Center are supported.
+Connect your accounts in other tools to import your stories to point. Jira Cloud, Jira Data Center and GitHub are
+supported.
 
 On the hosted service this needs your own subscription, or membership of a subscribed Team or Organization. You can
 still delete your connections after a subscription ends.
@@ -171,9 +172,14 @@ still delete your connections after a subscription ends.
 - **Jira Cloud:** the address of your site, such as `https://yourteam.atlassian.net`, your account email and an API
   token.
 - **Jira Data Center:** the address of your server and a personal access token.
+- **GitHub:** `https://github.com`, which is filled in, or the address of your GitHub Enterprise Server (such as
+  `https://git.example.com`, or `https://yourname.ghe.com` for Enterprise Cloud with data residency), and a personal
+  access token. A fine-grained token needs read access to the **Issues** and **Metadata** of the repositories you
+  import from. A classic token needs `repo`, or `public_repo` where the repositories are public. If your organization
+  uses SAML single sign-on, authorize the token for it on GitHub. GitHub connections only read.
 
-A new connection only reads. Tick **Allow Thunderdome to update issues**, or choose **Allow updates** later, to let it
-send estimates.
+A new Jira connection only reads. Tick **Allow Thunderdome to update issues**, or choose **Allow updates** later, to let
+it send estimates. Estimates can't be sent to GitHub.
 
 A connection is yours alone: other people can't use it. A global admin can see that it exists and delete it. The token
 is stored encrypted and is never shown again, and API keys can't be used to manage connections.
@@ -272,6 +278,28 @@ can't be copied, or is edited in the story meanwhile, stays as it is. A server c
 `feature.story_image_import`.
 
 On the create game screen the chosen stories are listed, and are imported when the game is created.
+
+#### Import stories from GitHub
+
+Premium feature. Add a [connection](#connections-premium-only) to GitHub first.
+
+Choose a connection, then a repository. Search the list by name, or type `owner/name` to find a repository you are not
+a member of. The search can be narrowed by status (open issues by default), assignee, labels and words, and the search it
+makes is shown below the choices. Choose **Edit the search** to write it yourself, in
+[GitHub's issue search syntax](https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests).
+The repository last used with a connection is remembered in your browser. Pull requests aren't listed unless your own
+search asks for them. GitHub gives the first 1,000 results of a search, 100 at a time, and allows 30 searches a minute.
+Stories are imported one at a time or with **Import all**, as from Jira.
+
+Facilitators can import. Each story takes the issue's title, key (`owner/name#12`), link, type, priority and description.
+Everyone in the game sees them, whether or not they can open the issue on GitHub. The type is the issue's GitHub type
+where your organization uses them, otherwise Bug for the label `bug`, and a story's type where Poker Planning has it
+(Story, Bug, Spike, Epic, Task or Subtask), otherwise Story. GitHub has no priorities, so the priority is read from a
+label such as `priority: high` or `P1`, and a story without one has none. Descriptions are GitHub's own rendering of the markdown, with links made absolute. Task list items become ☐ and ☑,
+and images become links to GitHub.
+
+**Include images** works as it does for Jira, for the images GitHub holds itself, those uploaded to the issue. An image
+of another site, or one GitHub won't give to your token, such as in some private repositories, stays a link.
 
 #### Send estimates back to Jira
 
@@ -753,6 +781,23 @@ administers the project can do it, with their own [connection](#connections-prem
 that owns the project needs a subscription. Open **Settings** in the project's sidebar and choose **Import issues**.
 Without one, the settings page and the import page say so, and offer to subscribe, instead of the import. An
 import already under way can still be looked at and cancelled, but a new one can't be started or run.
+
+**From GitHub.** Choose **GitHub connection** as the source, and a repository in place of the Jira project. The steps
+below are the same, with these differences:
+
+- A repository's issues are read, oldest first. Pull requests aren't imported. The key is `owner/name#12`.
+- The type is the issue's GitHub type, or Bug or Feature from a `bug`, `enhancement` or `feature` label, otherwise
+  Issue. The status is Open, Closed, Closed (not planned) or Closed (duplicate), and closed ones are done. The priority
+  is read from a label such as `priority: high` or `P1`, and the labels themselves are kept as labels.
+- **Milestones** become releases, closed ones as released, with their due dates. A sub-issue becomes a child of its
+  parent. GitHub has no sprints, and files attached to issues are not imported, only the pictures in their text, which
+  can be copied as from Jira. Issues are not linked to each other.
+- **People** are known by their GitHub login, as GitHub doesn't give an email, so they are matched to members in step 3
+  by hand, and stay as the login written on the issue unless you do. Comments are imported with their authors' logins.
+- Reading a page of issues takes a request for each issue that has comments. When GitHub's rate limit is reached, the
+  import waits and carries on.
+- Only an existing project can be filled from GitHub. The option on creating a project is for Jira, as it takes the
+  project's key from Jira's.
 
 **Into a new project.** When creating a project, tick **Import the issues of a Jira project
 into it**, choose the connection and the Jira project, and the project's key and name are filled in from it where

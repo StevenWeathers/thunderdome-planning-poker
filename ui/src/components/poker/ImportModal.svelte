@@ -12,7 +12,7 @@
   import ImportFromWorkItems from './ImportFromWorkItems.svelte';
   import { validateUserIsRegistered } from '../../validationUtils';
   import FeatureSubscribeBanner from '../global/FeatureSubscribeBanner.svelte';
-  import { DownloadCloud, FileText, FilePlus, FileCode, FileSpreadsheet } from '@lucide/svelte';
+  import { DownloadCloud, FileText, FilePlus, FileCode, FileSpreadsheet, GitBranch } from '@lucide/svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -187,6 +187,32 @@
 
           <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
             <JQLImport
+              {notifications}
+              {xfetch}
+              handleImport={takeIssues}
+              onConnectionSelected={() => {
+                showJiraCloudSearch = true;
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- GitHub Section -->
+      <div class="mb-8">
+        <div
+          class="bg-gradient-to-r from-slate-50 to-gray-100 dark:from-slate-950/20 dark:to-gray-900/20 rounded-xl p-6 border border-slate-200 dark:border-slate-700/30"
+        >
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-8 h-8 bg-slate-700 rounded-lg flex items-center justify-center">
+              <GitBranch class="w-4 h-4 text-white" />
+            </div>
+            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">{$LL.githubImportTitle()}</h3>
+          </div>
+
+          <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+            <JQLImport
+              provider="github"
               {notifications}
               {xfetch}
               handleImport={takeIssues}

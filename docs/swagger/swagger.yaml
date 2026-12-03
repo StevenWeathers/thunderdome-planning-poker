@@ -1172,7 +1172,7 @@ definitions:
         type: string
       containerKey:
         description: ContainerKey is the key of the project in the other tool
-        maxLength: 100
+        maxLength: 201
         type: string
     required:
     - connectionId
@@ -1834,6 +1834,10 @@ definitions:
         type: string
       name:
         type: string
+      readOnly:
+        description: ReadOnly is for tools that can only be read from, which a connection
+          can't be allowed to change things in
+        type: boolean
       requiresHttps:
         description: RequiresHTTPS refuses plain HTTP addresses, for tools that are
           only served over HTTPS
@@ -14164,7 +14168,7 @@ paths:
   /projects/{projectId}/imports:
     post:
       description: |-
-        starts importing the issues of a project of another tool, such as Jira, into a project, with the
+        starts importing the issues of a project of another tool, such as Jira or a GitHub repository, into a project, with the
         person's own connection. The issues are read first, so that they can be looked at before anything is
         written. A project has one import at a time. Needs the project's owner to be subscribed. API keys
         can't be used.
@@ -24442,7 +24446,7 @@ paths:
   /users/{userId}/connections/{connectionId}/search:
     post:
       description: search another tool's issues in its own query language, JQL for
-        Jira. API keys can't be used.
+        Jira and the issue search syntax for GitHub. API keys can't be used.
       parameters:
       - description: the user ID
         in: path

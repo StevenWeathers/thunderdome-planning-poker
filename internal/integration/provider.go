@@ -18,6 +18,8 @@ type Descriptor struct {
 	RequiresHTTPS bool `json:"requiresHttps"`
 	// AccountRequired is for tools that need the person's account name or email with the token
 	AccountRequired bool `json:"accountRequired"`
+	// ReadOnly is for tools that can only be read from, which a connection can't be allowed to change things in
+	ReadOnly bool `json:"readOnly"`
 }
 
 // CredentialSource gives the token to call with at the time of the call, so refreshing one happens in one place

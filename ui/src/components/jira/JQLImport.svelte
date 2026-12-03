@@ -4,6 +4,7 @@
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import JiraSearchForm from './JiraSearchForm.svelte';
+  import GitHubSearchForm from '../github/GitHubSearchForm.svelte';
   import FeatureSubscribeBanner from '../global/FeatureSubscribeBanner.svelte';
   import { connectionErrorMessage } from '../integration/connectionErrors';
   import { AppConfig, appRoutes } from '../../config';
@@ -18,11 +19,15 @@
     /** takes the chosen issues, resolving once they have been accepted */
     handleImport: (connectionId: string, issues: ExternalIssue[], includeImages: boolean) => Promise<void>;
     onConnectionSelected?: () => void;
+    /** the tool whose issues are searched, with the connections to it */
+    provider?: 'jira' | 'github';
     notifications: NotificationService;
     xfetch: ApiClient;
   }
 
-  let { handleImport, onConnectionSelected = () => {}, notifications, xfetch }: Props = $props();
+  let { handleImport, onConnectionSelected = () => {}, provider = 'jira', notifications, xfetch }: Props = $props();
+
+  const github = $derived(provider === 'github');
 
   let connections = $state<Connection[]>([]);
   let loaded = $state(false);
@@ -51,7 +56,9 @@
     xfetch(path())
       .then(res => res.json())
       .then(result => {
-        connections = (result.data as Connection[]).filter(c => c.provider.startsWith('jira_'));
+        connections = (result.data as Connection[]).filter(c =>
+          github ? c.provider === 'github' : c.provider.startsWith('jira_'),
+        );
         loaded = true;
       })
       .catch(async error => notifications.danger(await connectionErrorMessage(error, $LL)));
@@ -135,21 +142,21 @@
   <FeatureSubscribeBanner salesPitch={$LL.connectionsSubscribePitch()} />
 {:else if loaded && connections.length === 0}
   <p class="info-banner">
-    {$LL.jiraImportNoConnection()}
+    {github ? $LL.githubImportNoConnection() : $LL.jiraImportNoConnection()}
     <a href={appRoutes.profile} class="info-banner-link" target="_blank">{$LL.jiraImportProfileLink()}</a>
   </p>
 {:else if loaded}
   <div class="select-wrapper">
     <SelectInput
-      id="jira-connection"
-      aria-label={$LL.jiraImportSelect()}
+      id="{provider}-connection"
+      aria-label={github ? $LL.githubImportSelect() : $LL.jiraImportSelect()}
       bind:value={selected}
       onchange={() => {
         resetResults();
         onConnectionSelected();
       }}
     >
-      <option value="" disabled>{$LL.jiraImportSelect()}</option>
+      <option value="" disabled>{github ? $LL.githubImportSelect() : $LL.jiraImportSelect()}</option>
       {#each connections as connection (connection.id)}
         <option value={connection.id} disabled={connection.status === 'reconnect'}>
           {connection.name}{connection.status === 'reconnect' ? ` (${$LL.connectionStatusReconnect()})` : ''}
@@ -168,7 +175,11 @@
         </span>
       </label>
     {/if}
-    <JiraSearchForm connectionId={selected} onsearch={search} {xfetch} {notifications} />
+    {#if github}
+      <GitHubSearchForm connectionId={selected} onsearch={search} {xfetch} {notifications} />
+    {:else}
+      <JiraSearchForm connectionId={selected} onsearch={search} {xfetch} {notifications} />
+    {/if}
 
     <div class="stories-wrapper">
       {#if searchCompleted && issues.length === 0 && jqlError === ''}
@@ -183,13 +194,13 @@
       {#if remaining.length > 0}
         <div class="search-result-header">
           <span class="text-lg font-semibold">{$LL.jiraImportResults({ count: remaining.length })}</span>
-          <SolidButton onClick={() => importChosen(remaining)} disabled={importing} testid="jira-import-all">
+          <SolidButton onClick={() => importChosen(remaining)} disabled={importing} testid="{provider}-import-all">
             {$LL.jiraImportAll()}
           </SolidButton>
         </div>
       {/if}
       {#each remaining as issue (issue.key)}
-        <div class="story-item" data-testid="jira-issue">
+        <div class="story-item" data-testid="{provider}-issue">
           <div>
             <div>[{issue.key}] {issue.title}</div>
             {#if issue.type || issue.priority}
@@ -199,7 +210,7 @@
             {/if}
           </div>
           <div>
-            <SolidButton onClick={() => importChosen([issue])} disabled={importing} testid="jira-import">
+            <SolidButton onClick={() => importChosen([issue])} disabled={importing} testid="{provider}-import">
               {$LL.jiraImportOne()}
             </SolidButton>
           </div>
@@ -211,7 +222,7 @@
       {/if}
       {#if nextCursor !== ''}
         <div class="load-more">
-          <SolidButton onClick={loadMore} disabled={loadingMore} testid="jira-load-more">
+          <SolidButton onClick={loadMore} disabled={loadingMore} testid="{provider}-load-more">
             {$LL.jiraLoadMore()}
           </SolidButton>
         </div>
