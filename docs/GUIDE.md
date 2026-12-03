@@ -1074,6 +1074,21 @@ belongs to one of them, and every card shows its exact status.
 - Choose **Create work item**, or the **+** on a column to start the new item there. It goes to the end of the order.
 - Filter by type or assignee. The board shows up to 1000 items.
 
+**Quick filters** above the filters keep one click away what people look for most: **My items**, **Flagged**,
+**Unassigned** and **Blocked**. They combine with the other filters, and are kept in the address, so a shared link
+shows the same board.
+
+**Swimlanes** split the board into rows, **By assignee** or **By epic**. A card with several assignees is in the row of
+the first, and cards with nobody or no parent epic are in the last row. Choose a row's name to hide or show it. A card
+can be dragged between columns within its row, not to another row, as that would change who or what it belongs to.
+Change the assignee or parent on the card's page.
+
+**WIP limits** are the most cards a column should hold. Project admins set them with **WIP limits**, for one or more
+of the three columns, from 1 to 999. A column shows its cards against its limit, such as `3/5`, in amber at the limit
+and in red over it. Limits are a warning only: cards can still be moved into a full column. The limit counts the cards
+the board shows, so a filter that hides cards also changes the count. The limits are for the whole project and are
+available through `GET` and `PUT /api/projects/{projectId}/board-limits`.
+
 ### Item Types, Statuses and Priorities
 
 Admins can add their own types, statuses and priorities, and hide ones they don't use, in **Settings** › **Work items**

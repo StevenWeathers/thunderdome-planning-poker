@@ -820,6 +820,8 @@ type WorkItemDataSvc interface {
 	SetItemWatch(ctx context.Context, projectID string, itemID string, userID string, watching bool) error
 
 	ListItemLabels(ctx context.Context, projectID string) ([]string, error)
+	GetBoardLimits(ctx context.Context, projectID string) (thunderdome.BoardLimits, error)
+	SetBoardLimits(ctx context.Context, projectID string, limits thunderdome.BoardLimits) error
 	ListItemViews(ctx context.Context, projectID string, userID string) ([]*thunderdome.ItemView, error)
 	CreateItemView(ctx context.Context, projectID string, userID string, input thunderdome.ItemViewInput) (*thunderdome.ItemView, error)
 	UpdateItemView(ctx context.Context, projectID string, userID string, viewID string, input thunderdome.ItemViewInput) (*thunderdome.ItemView, error)

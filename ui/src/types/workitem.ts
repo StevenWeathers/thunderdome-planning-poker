@@ -323,3 +323,9 @@ export type ItemWorkflow = {
   /** the rules belong to a parent of the scope listed */
   inherited: boolean;
 };
+
+/** the most cards a board column should hold by column, a column without a limit is left out */
+export type BoardLimits = Partial<Record<ItemCategory, number>>;
+
+/** how the board's cards are grouped into rows, empty for none */
+export type BoardSwimlane = '' | 'assignee' | 'epic';
