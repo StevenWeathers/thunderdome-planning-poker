@@ -28,6 +28,7 @@
   const maxLength = 500;
 
   // what the form starts with, later changes to the flag are not read
+  // svelte-ignore state_referenced_locally
   let reason = $state(flag?.reason ?? '');
   let saving = $state(false);
   let field = $state<HTMLTextAreaElement>();

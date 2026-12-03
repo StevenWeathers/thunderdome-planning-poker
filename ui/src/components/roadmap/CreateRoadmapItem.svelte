@@ -27,9 +27,11 @@
   type ProjectOption = { id: string; name: string };
 
   // a project's own roadmap holds the work of that project only
-  const ownProject = apiPrefix.match(/^\/api\/projects\/([^/]+)$/)?.[1] ?? '';
+  const ownProject = $derived(apiPrefix.match(/^\/api\/projects\/([^/]+)$/)?.[1] ?? '');
 
   let projects = $state<ProjectOption[]>([]);
+  // a project's own roadmap starts on that project; the form is opened afresh for each roadmap
+  // svelte-ignore state_referenced_locally
   let projectId = $state(ownProject);
   let types = $state<ItemLookup[]>([]);
   let typeId = $state('');

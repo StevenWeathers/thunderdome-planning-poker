@@ -19,6 +19,8 @@
   // the most rows of bars shown in a week, the rest are counted
   const maxLanes = 4;
 
+  // it opens on the month of today, and is moved from there
+  // svelte-ignore state_referenced_locally
   let month = $state(monthOf(today));
 
   // 1 Monday to 7 Sunday, as the locale has it

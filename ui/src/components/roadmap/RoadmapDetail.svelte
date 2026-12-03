@@ -185,7 +185,7 @@
   }
 
   // the roadmap of a project is that project's, so it is followed with no work on it too
-  const ownProject = apiPrefix.match(/^\/api\/projects\/([^/]+)$/)?.[1] ?? '';
+  const ownProject = $derived(apiPrefix.match(/^\/api\/projects\/([^/]+)$/)?.[1] ?? '');
   const liveKey = $derived(roadmapLiveProjects(items, ownProject).join(','));
   $effect(() => {
     if (!ready || !liveKey) {
