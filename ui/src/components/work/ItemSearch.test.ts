@@ -3,6 +3,7 @@ import { page, userEvent } from 'vitest/browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ItemSearch from './ItemSearch.svelte';
 import { user } from '../../stores';
+import { registerAction } from './shortcuts';
 
 const result = (id: string, matchedIn: string, snippet = '') => ({
   id,
@@ -85,5 +86,26 @@ describe('ItemSearch', () => {
 
     await userEvent.fill(input, 'giraffe');
     await expect.element(page.getByText('No matching work items.')).toBeVisible();
+  });
+
+  it('offers commands, from the page and for going places, that run from the keyboard', async () => {
+    const run = vi.fn();
+    const remove = registerAction({ id: 'create-item', label: 'Create work item', key: 'c', run });
+    const { router, toggleClose, input } = setup();
+
+    await expect.element(page.getByRole('option', { name: 'Create work item' })).toBeVisible();
+    await expect.element(page.getByRole('option', { name: 'Go to my work' })).toBeVisible();
+
+    await userEvent.fill(input, 'projects');
+    await expect.element(page.getByRole('option', { name: 'Go to projects' })).toBeVisible();
+    await expect.element(page.getByRole('option', { name: 'Create work item' })).not.toBeInTheDocument();
+    await userEvent.keyboard('{Enter}');
+    expect(router.route).toHaveBeenCalledWith('/projects');
+    expect(toggleClose).toHaveBeenCalled();
+
+    await userEvent.fill(input, 'create');
+    await userEvent.keyboard('{Enter}');
+    expect(run).toHaveBeenCalledTimes(1);
+    remove();
   });
 });

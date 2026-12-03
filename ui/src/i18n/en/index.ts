@@ -1987,6 +1987,21 @@ const en: BaseTranslation = {
   settingsSections: 'Settings sections',
   workItemTransitionNotAllowed: "The workflow doesn't let this work item move to that status.",
   workItemFieldsRequired: 'Fill in {fields:string} before moving to this status.',
+  shortcutsTitle: 'Keyboard shortcuts',
+  shortcutsNote: 'Single keys work when you are not typing in a field and no dialog is open.',
+  shortcutPalette: 'Open the command palette',
+  shortcutSearch: 'Search work items and commands',
+  shortcutCreateItem: 'Create a work item (on a project page)',
+  shortcutLogWork: 'Log work (on a work item)',
+  shortcutHelp: 'Show keyboard shortcuts',
+  commandGoMyWork: 'Go to my work',
+  commandGoProjects: 'Go to projects',
+  commandCopyLink: 'Copy link to work item',
+  commandCopyKey: 'Copy work item key',
+  itemLinkCopied: 'Link copied to clipboard.',
+  itemKeyCopied: 'Key copied to clipboard.',
+  copyError: 'Copying failed.',
+  workItemCreateAnother: 'Create another',
 };
 
 export default en;

@@ -2017,6 +2017,21 @@ const de: Translation = {
   settingsSections: 'Einstellungsbereiche',
   workItemTransitionNotAllowed: 'Der Workflow erlaubt diesen Wechsel in den Status nicht.',
   workItemFieldsRequired: 'Fülle {fields:string} aus, bevor du in diesen Status wechselst.',
+  shortcutsTitle: 'Tastenkürzel',
+  shortcutsNote: 'Einzelne Tasten funktionieren, wenn Sie nicht in ein Feld tippen und kein Dialog geöffnet ist.',
+  shortcutPalette: 'Befehlspalette öffnen',
+  shortcutSearch: 'Arbeitselemente und Befehle suchen',
+  shortcutCreateItem: 'Arbeitselement erstellen (auf einer Projektseite)',
+  shortcutLogWork: 'Arbeit erfassen (bei einem Arbeitselement)',
+  shortcutHelp: 'Tastenkürzel anzeigen',
+  commandGoMyWork: 'Zu meiner Arbeit gehen',
+  commandGoProjects: 'Zu den Projekten gehen',
+  commandCopyLink: 'Link zum Arbeitselement kopieren',
+  commandCopyKey: 'Schlüssel des Arbeitselements kopieren',
+  itemLinkCopied: 'Link in die Zwischenablage kopiert.',
+  itemKeyCopied: 'Schlüssel in die Zwischenablage kopiert.',
+  copyError: 'Kopieren fehlgeschlagen.',
+  workItemCreateAnother: 'Weiteres erstellen',
 };
 
 export default de;

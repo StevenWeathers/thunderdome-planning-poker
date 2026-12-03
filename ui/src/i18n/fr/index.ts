@@ -2016,6 +2016,22 @@ const fr: Translation = {
   settingsSections: 'Sections des paramètres',
   workItemTransitionNotAllowed: 'Le flux de travail ne permet pas à cet élément de passer à ce statut.',
   workItemFieldsRequired: 'Renseignez {fields:string} avant de passer à ce statut.',
+  shortcutsTitle: 'Raccourcis clavier',
+  shortcutsNote:
+    "Les touches simples fonctionnent quand vous ne saisissez pas dans un champ et qu'aucune boîte de dialogue n'est ouverte.",
+  shortcutPalette: 'Ouvrir la palette de commandes',
+  shortcutSearch: 'Rechercher des éléments de travail et des commandes',
+  shortcutCreateItem: 'Créer un élément de travail (sur une page de projet)',
+  shortcutLogWork: 'Saisir du travail (sur un élément de travail)',
+  shortcutHelp: 'Afficher les raccourcis clavier',
+  commandGoMyWork: 'Aller à mon travail',
+  commandGoProjects: 'Aller aux projets',
+  commandCopyLink: "Copier le lien de l'élément de travail",
+  commandCopyKey: "Copier la clé de l'élément de travail",
+  itemLinkCopied: 'Lien copié dans le presse-papiers.',
+  itemKeyCopied: 'Clé copiée dans le presse-papiers.',
+  copyError: 'La copie a échoué.',
+  workItemCreateAnother: 'En créer un autre',
 };
 
 export default fr;

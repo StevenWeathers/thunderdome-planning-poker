@@ -1986,6 +1986,21 @@ const fa: Translation = {
   settingsSections: 'بخش‌های تنظیمات',
   workItemTransitionNotAllowed: 'گردش کار اجازه نمی‌دهد این مورد کاری به آن وضعیت برود.',
   workItemFieldsRequired: 'پیش از رفتن به این وضعیت {fields:string} را پر کنید.',
+  shortcutsTitle: 'میانبرهای صفحه‌کلید',
+  shortcutsNote: 'کلیدهای تکی زمانی کار می‌کنند که در یک فیلد تایپ نمی‌کنید و هیچ پنجره‌ای باز نیست.',
+  shortcutPalette: 'باز کردن پالت فرمان',
+  shortcutSearch: 'جستجوی آیتم‌های کاری و فرمان‌ها',
+  shortcutCreateItem: 'ایجاد آیتم کاری (در صفحه پروژه)',
+  shortcutLogWork: 'ثبت کار (در یک آیتم کاری)',
+  shortcutHelp: 'نمایش میانبرهای صفحه‌کلید',
+  commandGoMyWork: 'رفتن به کارهای من',
+  commandGoProjects: 'رفتن به پروژه‌ها',
+  commandCopyLink: 'کپی پیوند آیتم کاری',
+  commandCopyKey: 'کپی کلید آیتم کاری',
+  itemLinkCopied: 'پیوند در کلیپ‌بورد کپی شد.',
+  itemKeyCopied: 'کلید در کلیپ‌بورد کپی شد.',
+  copyError: 'کپی ناموفق بود.',
+  workItemCreateAnother: 'ایجاد مورد دیگر',
 };
 
 export default fa;

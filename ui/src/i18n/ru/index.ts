@@ -1996,6 +1996,21 @@ const ru: Translation = {
   settingsSections: 'Разделы настроек',
   workItemTransitionNotAllowed: 'Рабочий процесс не позволяет перевести элемент в этот статус.',
   workItemFieldsRequired: 'Заполните {fields:string} перед переходом в этот статус.',
+  shortcutsTitle: 'Горячие клавиши',
+  shortcutsNote: 'Одиночные клавиши работают, когда вы не вводите текст в поле и нет открытых диалогов.',
+  shortcutPalette: 'Открыть палитру команд',
+  shortcutSearch: 'Искать рабочие элементы и команды',
+  shortcutCreateItem: 'Создать рабочий элемент (на странице проекта)',
+  shortcutLogWork: 'Учесть работу (в рабочем элементе)',
+  shortcutHelp: 'Показать горячие клавиши',
+  commandGoMyWork: 'Перейти к моей работе',
+  commandGoProjects: 'Перейти к проектам',
+  commandCopyLink: 'Скопировать ссылку на рабочий элемент',
+  commandCopyKey: 'Скопировать ключ рабочего элемента',
+  itemLinkCopied: 'Ссылка скопирована в буфер обмена.',
+  itemKeyCopied: 'Ключ скопирован в буфер обмена.',
+  copyError: 'Не удалось скопировать.',
+  workItemCreateAnother: 'Создать ещё один',
 };
 
 export default ru;

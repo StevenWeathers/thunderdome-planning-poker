@@ -7997,6 +7997,66 @@ type RootTranslation = {
 	 * @param {string} fields
 	 */
 	workItemFieldsRequired: RequiredParams<'fields'>
+	/**
+	 * K​e​y​b​o​a​r​d​ ​s​h​o​r​t​c​u​t​s
+	 */
+	shortcutsTitle: string
+	/**
+	 * S​i​n​g​l​e​ ​k​e​y​s​ ​w​o​r​k​ ​w​h​e​n​ ​y​o​u​ ​a​r​e​ ​n​o​t​ ​t​y​p​i​n​g​ ​i​n​ ​a​ ​f​i​e​l​d​ ​a​n​d​ ​n​o​ ​d​i​a​l​o​g​ ​i​s​ ​o​p​e​n​.
+	 */
+	shortcutsNote: string
+	/**
+	 * O​p​e​n​ ​t​h​e​ ​c​o​m​m​a​n​d​ ​p​a​l​e​t​t​e
+	 */
+	shortcutPalette: string
+	/**
+	 * S​e​a​r​c​h​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​n​d​ ​c​o​m​m​a​n​d​s
+	 */
+	shortcutSearch: string
+	/**
+	 * C​r​e​a​t​e​ ​a​ ​w​o​r​k​ ​i​t​e​m​ ​(​o​n​ ​a​ ​p​r​o​j​e​c​t​ ​p​a​g​e​)
+	 */
+	shortcutCreateItem: string
+	/**
+	 * L​o​g​ ​w​o​r​k​ ​(​o​n​ ​a​ ​w​o​r​k​ ​i​t​e​m​)
+	 */
+	shortcutLogWork: string
+	/**
+	 * S​h​o​w​ ​k​e​y​b​o​a​r​d​ ​s​h​o​r​t​c​u​t​s
+	 */
+	shortcutHelp: string
+	/**
+	 * G​o​ ​t​o​ ​m​y​ ​w​o​r​k
+	 */
+	commandGoMyWork: string
+	/**
+	 * G​o​ ​t​o​ ​p​r​o​j​e​c​t​s
+	 */
+	commandGoProjects: string
+	/**
+	 * C​o​p​y​ ​l​i​n​k​ ​t​o​ ​w​o​r​k​ ​i​t​e​m
+	 */
+	commandCopyLink: string
+	/**
+	 * C​o​p​y​ ​w​o​r​k​ ​i​t​e​m​ ​k​e​y
+	 */
+	commandCopyKey: string
+	/**
+	 * L​i​n​k​ ​c​o​p​i​e​d​ ​t​o​ ​c​l​i​p​b​o​a​r​d​.
+	 */
+	itemLinkCopied: string
+	/**
+	 * K​e​y​ ​c​o​p​i​e​d​ ​t​o​ ​c​l​i​p​b​o​a​r​d​.
+	 */
+	itemKeyCopied: string
+	/**
+	 * C​o​p​y​i​n​g​ ​f​a​i​l​e​d​.
+	 */
+	copyError: string
+	/**
+	 * C​r​e​a​t​e​ ​a​n​o​t​h​e​r
+	 */
+	workItemCreateAnother: string
 }
 
 export type TranslationFunctions = {
@@ -15742,6 +15802,66 @@ export type TranslationFunctions = {
 	 * Fill in {fields} before moving to this status.
 	 */
 	workItemFieldsRequired: (arg: { fields: string }) => LocalizedString
+	/**
+	 * Keyboard shortcuts
+	 */
+	shortcutsTitle: () => LocalizedString
+	/**
+	 * Single keys work when you are not typing in a field and no dialog is open.
+	 */
+	shortcutsNote: () => LocalizedString
+	/**
+	 * Open the command palette
+	 */
+	shortcutPalette: () => LocalizedString
+	/**
+	 * Search work items and commands
+	 */
+	shortcutSearch: () => LocalizedString
+	/**
+	 * Create a work item (on a project page)
+	 */
+	shortcutCreateItem: () => LocalizedString
+	/**
+	 * Log work (on a work item)
+	 */
+	shortcutLogWork: () => LocalizedString
+	/**
+	 * Show keyboard shortcuts
+	 */
+	shortcutHelp: () => LocalizedString
+	/**
+	 * Go to my work
+	 */
+	commandGoMyWork: () => LocalizedString
+	/**
+	 * Go to projects
+	 */
+	commandGoProjects: () => LocalizedString
+	/**
+	 * Copy link to work item
+	 */
+	commandCopyLink: () => LocalizedString
+	/**
+	 * Copy work item key
+	 */
+	commandCopyKey: () => LocalizedString
+	/**
+	 * Link copied to clipboard.
+	 */
+	itemLinkCopied: () => LocalizedString
+	/**
+	 * Key copied to clipboard.
+	 */
+	itemKeyCopied: () => LocalizedString
+	/**
+	 * Copying failed.
+	 */
+	copyError: () => LocalizedString
+	/**
+	 * Create another
+	 */
+	workItemCreateAnother: () => LocalizedString
 }
 
 export type Formatters = {}

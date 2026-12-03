@@ -2011,6 +2011,21 @@ const it: Translation = {
   settingsSections: 'Sezioni delle impostazioni',
   workItemTransitionNotAllowed: 'Il flusso di lavoro non consente a questo elemento di passare a quello stato.',
   workItemFieldsRequired: 'Compila {fields:string} prima di passare a questo stato.',
+  shortcutsTitle: 'Scorciatoie da tastiera',
+  shortcutsNote: 'I tasti singoli funzionano quando non si sta scrivendo in un campo e nessuna finestra è aperta.',
+  shortcutPalette: 'Apri la tavolozza dei comandi',
+  shortcutSearch: 'Cerca elementi di lavoro e comandi',
+  shortcutCreateItem: 'Crea un elemento di lavoro (in una pagina di progetto)',
+  shortcutLogWork: 'Registra il lavoro (su un elemento di lavoro)',
+  shortcutHelp: 'Mostra le scorciatoie da tastiera',
+  commandGoMyWork: 'Vai al mio lavoro',
+  commandGoProjects: 'Vai ai progetti',
+  commandCopyLink: "Copia il link all'elemento di lavoro",
+  commandCopyKey: "Copia la chiave dell'elemento di lavoro",
+  itemLinkCopied: 'Link copiato negli appunti.',
+  itemKeyCopied: 'Chiave copiata negli appunti.',
+  copyError: 'Copia non riuscita.',
+  workItemCreateAnother: 'Creane un altro',
 };
 
 export default it;

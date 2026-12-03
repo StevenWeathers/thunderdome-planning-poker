@@ -2003,6 +2003,21 @@ const es: Translation = {
   settingsSections: 'Secciones de configuración',
   workItemTransitionNotAllowed: 'El flujo de trabajo no permite pasar este elemento a ese estado.',
   workItemFieldsRequired: 'Completa {fields:string} antes de pasar a este estado.',
+  shortcutsTitle: 'Atajos de teclado',
+  shortcutsNote: 'Las teclas sueltas funcionan cuando no escribe en un campo y no hay ningún diálogo abierto.',
+  shortcutPalette: 'Abrir la paleta de comandos',
+  shortcutSearch: 'Buscar elementos de trabajo y comandos',
+  shortcutCreateItem: 'Crear un elemento de trabajo (en una página de proyecto)',
+  shortcutLogWork: 'Registrar trabajo (en un elemento de trabajo)',
+  shortcutHelp: 'Mostrar los atajos de teclado',
+  commandGoMyWork: 'Ir a mi trabajo',
+  commandGoProjects: 'Ir a los proyectos',
+  commandCopyLink: 'Copiar el enlace al elemento de trabajo',
+  commandCopyKey: 'Copiar la clave del elemento de trabajo',
+  itemLinkCopied: 'Enlace copiado al portapapeles.',
+  itemKeyCopied: 'Clave copiada al portapapeles.',
+  copyError: 'No se pudo copiar.',
+  workItemCreateAnother: 'Crear otro',
 };
 
 export default es;

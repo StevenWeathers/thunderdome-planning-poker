@@ -35,6 +35,8 @@
     projectPrefix: string;
     toggleClose: () => void;
     handleSaved: (item: WorkItem) => void;
+    /** after an item is saved with the form kept open for the next, which is offered when this is given */
+    onAnother?: (item: WorkItem) => void;
     xfetch: ApiClient;
     notifications: NotificationService;
   }
@@ -50,6 +52,7 @@
     projectPrefix,
     toggleClose,
     handleSaved,
+    onAnother,
     xfetch,
     notifications,
   }: Props = $props();
@@ -82,6 +85,9 @@
   let assigneeIds = $state<string[]>([]);
   let description = $state('');
   let saving = $state(false);
+  let createAnother = $state(false);
+  // counts the items made here, so that the description editor can start over
+  let created = $state(0);
   let labels = $state<string[]>([]);
   let labelSuggestions = $state<string[]>([]);
   // a new item is reported by whoever creates it unless they say otherwise
@@ -141,6 +147,20 @@
     REQUEST_TOO_LARGE: () => $LL.workItemTooLarge(),
   };
 
+  // keeps what usually stays the same between items, such as the type, status and parent
+  function startAnother() {
+    title = '';
+    description = '';
+    storyPoints = '';
+    startDate = '';
+    endDate = '';
+    externalReferenceId = '';
+    externalReferenceLink = '';
+    saving = false;
+    created++;
+    focusInput?.focus();
+  }
+
   function onSubmit(event: Event) {
     event.preventDefault();
     saving = true;
@@ -169,7 +189,12 @@
       .then(res => res.json())
       .then(result => {
         notifications.success($LL.workItemSaved());
-        handleSaved(result.data);
+        if (onAnother && createAnother) {
+          onAnother(result.data);
+          startAnother();
+        } else {
+          handleSaved(result.data);
+        }
       })
       .catch(async error => {
         saving = false;
@@ -204,15 +229,18 @@
       {#await editorModule}
         <div class="min-h-40"></div>
       {:then { default: RichTextEditor }}
-        <RichTextEditor
-          people={users.filter(person => person.id !== $user.id)}
-          content=""
-          label={$LL.description()}
-          id="itemDescription"
-          onChange={(html: string) => (description = html)}
-          {uploadImage}
-          onBusy={(busy: boolean) => (uploading = busy)}
-        />
+        <!-- starts over for the next item when another is created -->
+        {#key created}
+          <RichTextEditor
+            people={users.filter(person => person.id !== $user.id)}
+            content=""
+            label={$LL.description()}
+            id="itemDescription"
+            onChange={(html: string) => (description = html)}
+            {uploadImage}
+            onBusy={(busy: boolean) => (uploading = busy)}
+          />
+        {/key}
       {/await}
     </div>
 
@@ -338,7 +366,13 @@
     </div>
 
     <!-- stays in view while the fields scroll -->
-    <div class="sticky bottom-0 z-10 mt-4 flex justify-end gap-2 bg-white py-3 dark:bg-gray-800">
+    <div class="sticky bottom-0 z-10 mt-4 flex items-center justify-end gap-2 bg-white py-3 dark:bg-gray-800">
+      {#if onAnother}
+        <label class="me-2 flex items-center gap-2 text-gray-800 dark:text-gray-200">
+          <input type="checkbox" bind:checked={createAnother} data-testid="item-create-another" />
+          {$LL.workItemCreateAnother()}
+        </label>
+      {/if}
       <HollowButton onClick={toggleClose}>{$LL.cancel()}</HollowButton>
       <SolidButton type="submit" disabled={saving || uploading || title.trim() === '' || !typeId} testid="item-save">
         {$LL.save()}

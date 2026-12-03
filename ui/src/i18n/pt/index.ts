@@ -2006,6 +2006,21 @@ const pt: Translation = {
   settingsSections: 'Seções de configurações',
   workItemTransitionNotAllowed: 'O fluxo de trabalho não permite que este item vá para esse status.',
   workItemFieldsRequired: 'Preencha {fields:string} antes de ir para este status.',
+  shortcutsTitle: 'Atalhos de teclado',
+  shortcutsNote: 'As teclas simples funcionam quando você não está digitando em um campo e nenhum diálogo está aberto.',
+  shortcutPalette: 'Abrir a paleta de comandos',
+  shortcutSearch: 'Pesquisar itens de trabalho e comandos',
+  shortcutCreateItem: 'Criar um item de trabalho (em uma página de projeto)',
+  shortcutLogWork: 'Registrar trabalho (em um item de trabalho)',
+  shortcutHelp: 'Mostrar os atalhos de teclado',
+  commandGoMyWork: 'Ir para o meu trabalho',
+  commandGoProjects: 'Ir para os projetos',
+  commandCopyLink: 'Copiar o link do item de trabalho',
+  commandCopyKey: 'Copiar a chave do item de trabalho',
+  itemLinkCopied: 'Link copiado para a área de transferência.',
+  itemKeyCopied: 'Chave copiada para a área de transferência.',
+  copyError: 'Falha ao copiar.',
+  workItemCreateAnother: 'Criar outro',
 };
 
 export default pt;

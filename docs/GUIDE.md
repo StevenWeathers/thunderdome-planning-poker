@@ -898,6 +898,13 @@ Both look across every project you can open, and are for registered users.
   case. Matches of the key, a whole external reference and the title come first, and a snippet shows where else a match
   was found. External links aren't searched. Archived items are included and marked.
 - The search box on a project's **Work items** page matches the same text, within that project.
+- **Ctrl+K** also opens a command palette: the same box lists commands beside the matching items. Type to narrow them,
+  and use the arrow keys and **Enter**. Commands go to **My work** or **Projects**, show the shortcuts, create a work
+  item on a project's pages, and, with an item open, copy its link or key or clone it.
+- Single keys work when you aren't typing in a field and no dialog is open: **C** creates a work item on a project's
+  **Work items** and **Board** pages, **/** opens the search, **?** lists the shortcuts, and **Q** logs work on the open
+  item. Tick **Create another** in the create form to keep it open, with the type, status and parent kept, for the next
+  item.
 
 ### Reports
 

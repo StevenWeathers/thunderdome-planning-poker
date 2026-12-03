@@ -22,6 +22,7 @@
     loadProjectItemContext,
   } from '../../components/workitem/projectItems';
   import { user } from '../../stores';
+  import { registerAction } from '../../components/work/shortcuts';
   import { validateUserIsRegistered } from '../../validationUtils';
   import { AppConfig, appRoutes } from '../../config';
   import { onItemsChanged } from '../../components/workitem/itemModal';
@@ -170,10 +171,14 @@
     chosen = [...chosen, ...added.slice(0, exportMaxItems - chosen.length)];
   }
 
-  function handleCreated() {
-    showCreate = false;
+  function refreshAfterCreate() {
     getItems();
     getLabels();
+  }
+
+  function handleCreated() {
+    showCreate = false;
+    refreshAfterCreate();
   }
 
   // what was chosen is out of date once changed, so the selection starts over
@@ -204,6 +209,13 @@
     if (ready) {
       getItems();
       getLabels();
+    }
+  });
+
+  // C creates an item from the keyboard
+  $effect(() => {
+    if (ready && !viewOnly) {
+      return registerAction({ id: 'create-item', label: $LL.workItemCreate(), key: 'c', run: () => (showCreate = true) });
     }
   });
 
@@ -364,6 +376,7 @@
         {projectPrefix}
         toggleClose={() => (showCreate = false)}
         handleSaved={handleCreated}
+        onAnother={refreshAfterCreate}
         {xfetch}
         {notifications}
       />
