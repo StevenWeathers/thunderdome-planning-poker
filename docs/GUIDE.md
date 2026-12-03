@@ -751,6 +751,23 @@ complete sprints. Deleting one is limited to project admins.
   recorded then. Items deleted since are missing from it.
 - Deleting a sprint removes what was kept of it and returns its items to the backlog.
 
+#### Sprint Capacity
+
+A sprint's page has a **Capacity** section for planning how much its team can take on. Everyone who can open the
+project sees it. Members set their own capacity and project admins anyone's; viewers can't change it. A completed
+sprint's capacity is fixed.
+
+- The people listed are the project's own members and the members of its team or participating teams. Viewers are not.
+- For each person, they enter the **points** and **hours** they have when fully available, their **days
+  off** in the sprint (half days count) and their **allocation %**, how much of their time goes to this project.
+  Points and hours are optional and can be used together or alone. Someone with nothing entered gives no capacity.
+- What a person gives is their points or hours, times their allocation, times the share of the sprint's working days
+  they are in. Working days are the Monday to Friday days from the sprint's start to its end date; without dates, days
+  off are not taken from capacity.
+- The summary adds up the team's capacity and shows the points planned in the sprint against it, warning when it's
+  over. It also shows the average points finished by the project's latest completed sprints (up to 10), as a guide to
+  what the team has managed. Work items have no hours estimate, so hours are shown as capacity only.
+
 ### Exporting Work Items
 
 - On the **Work items** page, select items, choose **CSV**, **XML** or **JSON**, then **Export**. **Select all on this

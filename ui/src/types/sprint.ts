@@ -31,3 +31,31 @@ export type Sprint = {
   createdAt: string;
   updatedAt: string;
 };
+
+export type SprintCapacityValues = {
+  /** what they have to give when fully available */
+  points: number;
+  hours: number;
+  daysOff: number;
+  allocationPercent: number;
+};
+
+export type SprintCapacityMember = SprintCapacityValues & {
+  user: { id: string; name: string; avatar: string; gravatarHash: string; pictureUrl: string };
+  /** false when nothing has been entered, so they give nothing */
+  set: boolean;
+  /** what is left after time off and allocation */
+  effectivePoints: number;
+  effectiveHours: number;
+};
+
+export type SprintCapacity = {
+  /** weekdays in the sprint, 0 when it has no dates */
+  workingDays: number;
+  members: SprintCapacityMember[];
+  points: number;
+  hours: number;
+  plannedPoints: number;
+  /** null when no sprint has been completed */
+  averageVelocity: number | null;
+};

@@ -6076,6 +6076,94 @@ type RootTranslation = {
 	 */
 	sprintNotFound: string
 	/**
+	 * C​a​p​a​c​i​t​y
+	 */
+	sprintCapacity: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​s​p​r​i​n​t​ ​c​a​p​a​c​i​t​y​.
+	 */
+	sprintCapacityError: string
+	/**
+	 * C​a​p​a​c​i​t​y​ ​s​a​v​e​d​.
+	 */
+	sprintCapacitySaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​c​a​p​a​c​i​t​y​.
+	 */
+	sprintCapacitySaveError: string
+	/**
+	 * M​e​m​b​e​r
+	 */
+	sprintCapacityMember: string
+	/**
+	 * P​o​i​n​t​s
+	 */
+	sprintCapacityPointsLabel: string
+	/**
+	 * H​o​u​r​s
+	 */
+	sprintCapacityHours: string
+	/**
+	 * D​a​y​s​ ​o​f​f
+	 */
+	sprintCapacityDaysOff: string
+	/**
+	 * A​l​l​o​c​a​t​i​o​n​ ​%
+	 */
+	sprintCapacityAllocation: string
+	/**
+	 * A​v​a​i​l​a​b​l​e
+	 */
+	sprintCapacityAvailable: string
+	/**
+	 * {​p​o​i​n​t​s​}​ ​p​t​s​ ​/​ ​{​h​o​u​r​s​}​ ​h
+	 * @param {number} hours
+	 * @param {number} points
+	 */
+	sprintCapacityAvailableValue: RequiredParams<'hours' | 'points'>
+	/**
+	 * C​l​e​a​r
+	 */
+	sprintCapacityClear: string
+	/**
+	 * N​o​t​ ​s​e​t
+	 */
+	sprintCapacityNotSet: string
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​t​e​a​m​ ​m​e​m​b​e​r​s​ ​t​o​ ​p​l​a​n​ ​c​a​p​a​c​i​t​y​ ​f​o​r​.
+	 */
+	sprintCapacityNoMembers: string
+	/**
+	 * S​e​t​ ​t​h​e​ ​s​p​r​i​n​t​ ​d​a​t​e​s​ ​t​o​ ​a​c​c​o​u​n​t​ ​f​o​r​ ​d​a​y​s​ ​o​f​f​.
+	 */
+	sprintCapacityNoDates: string
+	/**
+	 * {​p​l​a​n​n​e​d​}​ ​o​f​ ​{​c​a​p​a​c​i​t​y​}​ ​p​o​i​n​t​s​ ​p​l​a​n​n​e​d
+	 * @param {number} capacity
+	 * @param {number} planned
+	 */
+	sprintCapacityPlanned: RequiredParams<'capacity' | 'planned'>
+	/**
+	 * O​v​e​r​ ​c​a​p​a​c​i​t​y​ ​b​y​ ​{​c​o​u​n​t​}​ ​p​o​i​n​t​s
+	 * @param {number} count
+	 */
+	sprintCapacityOver: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​h​o​u​r​s​ ​a​v​a​i​l​a​b​l​e
+	 * @param {number} count
+	 */
+	sprintCapacityHoursTotal: RequiredParams<'count'>
+	/**
+	 * A​v​e​r​a​g​e​ ​v​e​l​o​c​i​t​y​:​ ​{​c​o​u​n​t​}​ ​p​o​i​n​t​s
+	 * @param {number} count
+	 */
+	sprintCapacityVelocity: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​w​o​r​k​i​n​g​ ​d​a​y​s
+	 * @param {number} count
+	 */
+	sprintCapacityWorkingDays: RequiredParams<'count'>
+	/**
 	 * R​e​p​o​r​t​s
 	 */
 	reports: string
@@ -14157,6 +14245,86 @@ export type TranslationFunctions = {
 	 * Sprint not found.
 	 */
 	sprintNotFound: () => LocalizedString
+	/**
+	 * Capacity
+	 */
+	sprintCapacity: () => LocalizedString
+	/**
+	 * Failed to load sprint capacity.
+	 */
+	sprintCapacityError: () => LocalizedString
+	/**
+	 * Capacity saved.
+	 */
+	sprintCapacitySaved: () => LocalizedString
+	/**
+	 * Failed to save capacity.
+	 */
+	sprintCapacitySaveError: () => LocalizedString
+	/**
+	 * Member
+	 */
+	sprintCapacityMember: () => LocalizedString
+	/**
+	 * Points
+	 */
+	sprintCapacityPointsLabel: () => LocalizedString
+	/**
+	 * Hours
+	 */
+	sprintCapacityHours: () => LocalizedString
+	/**
+	 * Days off
+	 */
+	sprintCapacityDaysOff: () => LocalizedString
+	/**
+	 * Allocation %
+	 */
+	sprintCapacityAllocation: () => LocalizedString
+	/**
+	 * Available
+	 */
+	sprintCapacityAvailable: () => LocalizedString
+	/**
+	 * {points} pts / {hours} h
+	 */
+	sprintCapacityAvailableValue: (arg: { hours: number, points: number }) => LocalizedString
+	/**
+	 * Clear
+	 */
+	sprintCapacityClear: () => LocalizedString
+	/**
+	 * Not set
+	 */
+	sprintCapacityNotSet: () => LocalizedString
+	/**
+	 * There are no team members to plan capacity for.
+	 */
+	sprintCapacityNoMembers: () => LocalizedString
+	/**
+	 * Set the sprint dates to account for days off.
+	 */
+	sprintCapacityNoDates: () => LocalizedString
+	/**
+	 * {planned} of {capacity} points planned
+	 */
+	sprintCapacityPlanned: (arg: { capacity: number, planned: number }) => LocalizedString
+	/**
+	 * Over capacity by {count} points
+	 */
+	sprintCapacityOver: (arg: { count: number }) => LocalizedString
+	/**
+	 * {count} hours available
+	 */
+	sprintCapacityHoursTotal: (arg: { count: number }) => LocalizedString
+	/**
+	 * Average velocity: {count} points
+	 */
+	sprintCapacityVelocity: (arg: { count: number }) => LocalizedString
+	/**
+	 * {count} working days
+	 */
+	sprintCapacityWorkingDays: (arg: { count: number }) => LocalizedString
 	/**
 	 * Reports
 	 */

@@ -4,6 +4,7 @@
   import ItemList from '../../components/workitem/ItemList.svelte';
   import ProgressBar from '../../components/workitem/ProgressBar.svelte';
   import SprintReport from '../../components/sprint/SprintReport.svelte';
+  import SprintCapacity from '../../components/sprint/SprintCapacity.svelte';
   import SprintBurndown from '../../components/report/SprintBurndown.svelte';
   import UnitSwitch from '../../components/report/UnitSwitch.svelte';
   import { formatReleaseDate } from '../../components/release/releases';
@@ -144,6 +145,8 @@
         <p class="mb-4 whitespace-pre-wrap break-words">{sprint.goal}</p>
       {/if}
       <div class="mb-6"><ProgressBar progress={sprint.progress} /></div>
+
+      <SprintCapacity {xfetch} {notifications} {projectPrefix} {sprint} canManage={meta.canManage} />
 
       {#if sprint.state !== 'planned'}
         <section

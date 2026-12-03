@@ -20996,6 +20996,219 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/sprints/{sprintId}/capacity": {
+            "get": {
+                "description": "get what each member of the project can give a sprint after time off and allocation, their total, the\npoints planned in the sprint and the average velocity of the latest completed sprints",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sprint"
+                ],
+                "summary": "Get Project Sprint Capacity",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the sprint ID",
+                        "name": "sprintId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SprintCapacity"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/sprints/{sprintId}/capacity/{userId}": {
+            "put": {
+                "description": "set what a member of the project can give a sprint that isn't completed. Members set their own, project admins anyone's.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sprint"
+                ],
+                "summary": "Set Project Sprint Capacity",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the sprint ID",
+                        "name": "sprintId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the member's user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the capacity",
+                        "name": "capacity",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.SprintCapacityInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "remove what a member of the project was set to give a sprint that isn't completed. Members set their own, project admins anyone's.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sprint"
+                ],
+                "summary": "Clear Project Sprint Capacity",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the sprint ID",
+                        "name": "sprintId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the member's user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/sprints/{sprintId}/complete": {
             "post": {
                 "description": "completes the active sprint, moving its unfinished work items to a planned sprint or the backlog",
@@ -40282,6 +40495,85 @@ const docTemplate = `{
                             "$ref": "#/definitions/thunderdome.Amount"
                         }
                     ]
+                }
+            }
+        },
+        "thunderdome.SprintCapacity": {
+            "type": "object",
+            "properties": {
+                "averageVelocity": {
+                    "description": "AverageVelocity is the mean of the points finished by the latest completed sprints, nil when there are none",
+                    "type": "number"
+                },
+                "hours": {
+                    "type": "number"
+                },
+                "members": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SprintCapacityMember"
+                    }
+                },
+                "plannedPoints": {
+                    "description": "PlannedPoints is the points of the work in the sprint",
+                    "type": "number"
+                },
+                "points": {
+                    "description": "Points and Hours add up what the members can effectively give",
+                    "type": "number"
+                },
+                "workingDays": {
+                    "description": "WorkingDays counts the weekdays from the sprint's start to its end, 0 when it has no dates",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.SprintCapacityInput": {
+            "type": "object",
+            "properties": {
+                "allocationPercent": {
+                    "description": "AllocationPercent is how much of their time goes to this project's sprint, 0 to 100",
+                    "type": "integer"
+                },
+                "daysOff": {
+                    "type": "number"
+                },
+                "hours": {
+                    "type": "number"
+                },
+                "points": {
+                    "type": "number"
+                }
+            }
+        },
+        "thunderdome.SprintCapacityMember": {
+            "type": "object",
+            "properties": {
+                "allocationPercent": {
+                    "description": "AllocationPercent is how much of their time goes to this project's sprint, 0 to 100",
+                    "type": "integer"
+                },
+                "daysOff": {
+                    "type": "number"
+                },
+                "effectiveHours": {
+                    "type": "number"
+                },
+                "effectivePoints": {
+                    "type": "number"
+                },
+                "hours": {
+                    "type": "number"
+                },
+                "points": {
+                    "type": "number"
+                },
+                "set": {
+                    "description": "Set is whether capacity has been entered for them, those who haven't give nothing",
+                    "type": "boolean"
+                },
+                "user": {
+                    "$ref": "#/definitions/thunderdome.ItemAssignee"
                 }
             }
         },

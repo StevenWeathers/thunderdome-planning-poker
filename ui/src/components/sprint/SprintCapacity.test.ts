@@ -1,0 +1,127 @@
+import { render } from 'vitest-browser-svelte';
+import { page } from 'vitest/browser';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import SprintCapacity from './SprintCapacity.svelte';
+import { user } from '../../stores';
+
+const member = (id: string, name: string, extra: Record<string, any> = {}) => ({
+  user: { id, name, avatar: 'abyss', gravatarHash: '', pictureUrl: '' },
+  set: false,
+  points: 0,
+  hours: 0,
+  daysOff: 0,
+  allocationPercent: 100,
+  effectivePoints: 0,
+  effectiveHours: 0,
+  ...extra,
+});
+
+const capacity = (extra: Record<string, any> = {}) => ({
+  workingDays: 10,
+  members: [
+    member('u1', 'Sam', { set: true, points: 20, hours: 80, daysOff: 2, effectivePoints: 16, effectiveHours: 64 }),
+    member('u2', 'Alex'),
+  ],
+  points: 16,
+  hours: 64,
+  plannedPoints: 13,
+  averageVelocity: 14.5,
+  ...extra,
+});
+
+const sprint = (state = 'planned') => ({ id: 's1', state, updatedAt: '2027-01-01T00:00:00Z' }) as any;
+
+function setup(data: any, props: Record<string, any> = {}) {
+  const xfetch = vi.fn((_url: string, _options?: any) =>
+    Promise.resolve({ json: () => Promise.resolve({ data }) } as Response),
+  );
+  const notifications = { success: vi.fn(), danger: vi.fn() } as any;
+  render(SprintCapacity, { xfetch, notifications, projectPrefix: '/api/projects/p1', sprint: sprint(), ...props });
+
+  return { xfetch, notifications };
+}
+
+describe('SprintCapacity', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+  });
+
+  it('sets planned points against what the team can give', async () => {
+    setup(capacity());
+
+    const summary = page.getByTestId('capacity-summary');
+    await expect.element(summary).toHaveTextContent('13 of 16 points planned');
+    await expect.element(summary).toHaveTextContent('64 hours available');
+    await expect.element(summary).toHaveTextContent('Average velocity: 14.5 points');
+    await expect.element(summary).toHaveTextContent('10 working days');
+    await expect.element(page.getByTestId('capacity-over')).not.toBeInTheDocument();
+    await expect.element(page.getByTestId('capacity-available-u1')).toHaveTextContent('16 pts / 64 h');
+    await expect.element(page.getByTestId('capacity-available-u2')).toHaveTextContent('Not set');
+  });
+
+  it('warns when more is planned than can be given', async () => {
+    setup(capacity({ plannedPoints: 20.5 }));
+
+    await expect.element(page.getByTestId('capacity-over')).toHaveTextContent('Over capacity by 4.5 points');
+  });
+
+  it('lets a member change only their own', async () => {
+    setup(capacity());
+
+    await expect.element(page.getByTestId('capacity-save-u1')).toBeVisible();
+    await expect.element(page.getByTestId('capacity-save-u2')).not.toBeInTheDocument();
+  });
+
+  it('lets a manager change anyone', async () => {
+    setup(capacity(), { canManage: true });
+
+    await expect.element(page.getByTestId('capacity-save-u1')).toBeVisible();
+    await expect.element(page.getByTestId('capacity-save-u2')).toBeVisible();
+  });
+
+  it('offers nothing to someone who is not listed', async () => {
+    user.create({ id: 'u9', name: 'Pat', rank: 'REGISTERED' } as any);
+    setup(capacity());
+
+    await expect.element(page.getByTestId('capacity-member-u1')).toBeVisible();
+    await expect.element(page.getByTestId('capacity-save-u1')).not.toBeInTheDocument();
+  });
+
+  it('saves what is entered', async () => {
+    const { xfetch, notifications } = setup(capacity(), { canManage: true });
+
+    await page.getByLabelText('Points: Alex').fill('8');
+    await page.getByLabelText('Allocation %: Alex').fill('50');
+    await page.getByTestId('capacity-save-u2').click();
+
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalled());
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/sprints/s1/capacity/u2', {
+      method: 'PUT',
+      body: { points: 8, hours: 0, daysOff: 0, allocationPercent: 50 },
+    });
+  });
+
+  it('clears a member who was set', async () => {
+    const { xfetch } = setup(capacity(), { canManage: true });
+
+    await page.getByTestId('capacity-clear-u1').click();
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/sprints/s1/capacity/u1', { method: 'DELETE' }),
+    );
+    await expect.element(page.getByTestId('capacity-clear-u2')).not.toBeInTheDocument();
+  });
+
+  it('is read only once the sprint is completed', async () => {
+    setup(capacity(), { canManage: true, sprint: sprint('completed') });
+
+    await expect.element(page.getByTestId('capacity-member-u1')).toBeVisible();
+    await expect.element(page.getByTestId('capacity-save-u1')).not.toBeInTheDocument();
+  });
+
+  it('asks for dates when the sprint has none', async () => {
+    setup(capacity({ workingDays: 0 }));
+
+    await expect.element(page.getByText('Set the sprint dates to account for days off.')).toBeVisible();
+  });
+});
