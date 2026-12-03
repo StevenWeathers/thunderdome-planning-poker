@@ -3,7 +3,7 @@ import type { RoadmapItem } from '../../types/roadmap';
 export const roadmapGroupings = ['none', 'status', 'project', 'type', 'priority', 'assignee'] as const;
 export type RoadmapGrouping = (typeof roadmapGroupings)[number];
 
-export const roadmapDisplays = ['timeline', 'calendar'] as const;
+export const roadmapDisplays = ['timeline', 'calendar', 'board'] as const;
 export type RoadmapDisplay = (typeof roadmapDisplays)[number];
 
 /** how a roadmap is looked at: what is shown, and how it is grouped. It is kept in the address, to share. */
@@ -17,7 +17,7 @@ export type RoadmapView = {
   /** a project's ID, empty for all. Restricted items are of no project the viewer knows. */
   projectId: string;
   group: RoadmapGrouping;
-  /** the timeline, or a calendar of months */
+  /** the timeline, a calendar of months, or a board of now, next and later */
   display: RoadmapDisplay;
 };
 
@@ -201,4 +201,32 @@ export function groupRoadmapItems(
   return [...groups]
     .map(([name, grouped]) => ({ name, items: grouped }))
     .sort((a, b) => cmp(rank(a.name), rank(b.name)) || a.name.localeCompare(b.name));
+}
+
+export const roadmapBuckets = ['now', 'next', 'later', 'done'] as const;
+export type RoadmapBucket = (typeof roadmapBuckets)[number];
+
+/** how many days ahead something starting is next, rather than later */
+export const roadmapNextDays = 60;
+
+/**
+ * the bucket an item is in on the board, by its status and dates: done is done or released; now is under way,
+ * started, or past its end; next starts within roadmapNextDays; the rest, undated included, is later
+ */
+export function roadmapBucketOf(item: RoadmapItem, today: string): RoadmapBucket {
+  if (item.kind === 'release' ? Boolean(item.releasedAt) : item.statusCategory === 'done') {
+    return 'done';
+  }
+  const start = item.startDate || item.endDate;
+  if (
+    item.statusCategory === 'in_progress' ||
+    (start !== '' && start <= today) ||
+    (item.endDate && item.endDate < today)
+  ) {
+    return 'now';
+  }
+  const limit = new Date(`${today}T00:00:00Z`);
+  limit.setUTCDate(limit.getUTCDate() + roadmapNextDays);
+
+  return start !== '' && start <= limit.toISOString().slice(0, 10) ? 'next' : 'later';
 }

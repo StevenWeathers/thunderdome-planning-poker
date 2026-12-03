@@ -1050,6 +1050,9 @@ department or organization brings together work from several projects. Roadmaps 
   the days it covers, week by week, with **Today** and the arrows to move between months. It uses the same filters. Dates
   are changed on the timeline, and items without dates are listed under the calendar. The choice is kept in the page's
   address.
+- **Board** is a third choice in **Show as**: **Now**, **Next**, **Later** and **Done** columns. Work is placed by its
+  status and dates: done or released is Done; under way, started or past its end is Now; starting within 60 days is
+  Next; the rest, undated included, is Later.
 - **Saved views.** Once a filter, grouping or layout is set, **Save view** names it, and **Saved views** brings it back
   later. A view is yours alone, per roadmap, and you can keep 50. Choosing a view sets the filters, grouping and layout
   in the page's address, and **Delete view** removes the one you are looking at.

@@ -5,6 +5,7 @@ import {
   roadmapViewSettings,
   filterRoadmapItems,
   groupRoadmapItems,
+  roadmapBucketOf,
   roadmapProjects,
   roadmapViewFromAddress,
   writeRoadmapViewToAddress,
@@ -204,5 +205,26 @@ describe('saved view settings', () => {
       ...emptyRoadmapView(),
       group: 'project',
     });
+  });
+});
+
+describe('roadmapBucketOf', () => {
+  const bucket = (extra: Partial<RoadmapItem>) => roadmapBucketOf(item('x', extra), '2027-03-01');
+
+  it('puts what is done or released in done', () => {
+    expect(bucket({ statusCategory: 'done', startDate: '2027-06-01' })).toBe('done');
+    expect(bucket({ kind: 'release', statusCategory: '', releasedAt: '2027-01-01T00:00:00Z' })).toBe('done');
+  });
+
+  it('puts what is under way, started or overdue in now', () => {
+    expect(bucket({ statusCategory: 'in_progress', startDate: '2027-09-01' })).toBe('now');
+    expect(bucket({ statusCategory: 'todo', startDate: '2027-03-01' })).toBe('now');
+    expect(bucket({ statusCategory: 'todo', startDate: '', endDate: '2027-02-01' })).toBe('now');
+  });
+
+  it('puts what starts within sixty days in next, the rest and the undated in later', () => {
+    expect(bucket({ statusCategory: 'todo', startDate: '2027-04-30' })).toBe('next');
+    expect(bucket({ statusCategory: 'todo', startDate: '2027-05-01' })).toBe('later');
+    expect(bucket({ statusCategory: 'todo', startDate: '', endDate: '' })).toBe('later');
   });
 });

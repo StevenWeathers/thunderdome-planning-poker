@@ -6225,6 +6225,26 @@ type RootTranslation = {
 	 */
 	roadmapDisplayCalendar: string
 	/**
+	 * B​o​a​r​d
+	 */
+	roadmapDisplayBoard: string
+	/**
+	 * N​o​w
+	 */
+	roadmapBucketNow: string
+	/**
+	 * N​e​x​t
+	 */
+	roadmapBucketNext: string
+	/**
+	 * L​a​t​e​r
+	 */
+	roadmapBucketLater: string
+	/**
+	 * D​o​n​e
+	 */
+	roadmapBucketDone: string
+	/**
 	 * P​r​e​v​i​o​u​s​ ​m​o​n​t​h
 	 */
 	calendarPrevious: string
@@ -14845,6 +14865,26 @@ export type TranslationFunctions = {
 	 * Calendar
 	 */
 	roadmapDisplayCalendar: () => LocalizedString
+	/**
+	 * Board
+	 */
+	roadmapDisplayBoard: () => LocalizedString
+	/**
+	 * Now
+	 */
+	roadmapBucketNow: () => LocalizedString
+	/**
+	 * Next
+	 */
+	roadmapBucketNext: () => LocalizedString
+	/**
+	 * Later
+	 */
+	roadmapBucketLater: () => LocalizedString
+	/**
+	 * Done
+	 */
+	roadmapBucketDone: () => LocalizedString
 	/**
 	 * Previous month
 	 */

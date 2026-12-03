@@ -6,6 +6,7 @@
   import SelectInput from '../forms/SelectInput.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import Calendar from '../timeline/Calendar.svelte';
+  import RoadmapBoard from './RoadmapBoard.svelte';
   import Timeline from '../timeline/Timeline.svelte';
   import AddRoadmapItems from './AddRoadmapItems.svelte';
   import CreateRoadmapItem from './CreateRoadmapItem.svelte';
@@ -97,6 +98,7 @@
   const displayLabels = $derived<Record<RoadmapDisplay, string>>({
     timeline: $LL.roadmapDisplayTimeline(),
     calendar: $LL.roadmapDisplayCalendar(),
+    board: $LL.roadmapDisplayBoard(),
   });
   const projects = $derived(roadmapProjects(items));
   // those the view shows, those of a group together
@@ -387,7 +389,9 @@
       {/if}
 
       <section class="mb-8">
-        {#if view.display === 'calendar'}
+        {#if view.display === 'board'}
+          <RoadmapBoard items={shown} {today} />
+        {:else if view.display === 'calendar'}
           <Calendar {rows} {today} locale={$locale} testid="roadmap-calendar" />
         {:else}
           <Timeline {rows} {zoom} {today} locale={$locale} testid="roadmap-timeline" onChange={changeDates} />

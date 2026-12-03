@@ -556,6 +556,39 @@ describe('Roadmap sharing', () => {
   });
 });
 
+describe('Roadmap board', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
+  it('puts the work in now, later and done by its status and dates', async () => {
+    setup(
+      'MEMBER',
+      { roadmapId: 'r1' },
+      {
+        '/api/teams/t1/roadmaps/r1': { data: roadmap('r1', '2027 H1') },
+        '/api/teams/t1/roadmaps/r1/items': {
+          data: [
+            item('a', { itemKey: 'APP-1', title: 'Backend', statusCategory: 'in_progress' }),
+            item('b', { itemKey: 'APP-2', title: 'Frontend', statusCategory: 'todo', startDate: '2090-01-01' }),
+            item('c', { itemKey: 'APP-3', title: 'Shipped', statusCategory: 'done' }),
+          ],
+        },
+      },
+    );
+
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Show as' }), 'board');
+    expect(window.location.search).toContain('display=board');
+
+    await expect.element(page.getByTestId('roadmap-board-now')).toHaveTextContent('Backend');
+    await expect.element(page.getByTestId('roadmap-board-later')).toHaveTextContent('Frontend');
+    await expect.element(page.getByTestId('roadmap-board-done')).toHaveTextContent('Shipped');
+    await expect.element(page.getByTestId('roadmap-board-next')).not.toHaveTextContent('APP-');
+    expect(page.getByTestId('roadmap-timeline').query()).toBeNull();
+  });
+});
+
 describe('Roadmap calendar', () => {
   beforeEach(() => {
     user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
