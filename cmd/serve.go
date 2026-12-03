@@ -8,6 +8,7 @@ import (
 	jiraData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/jira"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration"
+	githubProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/github"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/httpx"
 	jiraProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/jira"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
@@ -198,7 +199,7 @@ func serve(embedUseOS bool) {
 	connectionDataSvc := &integrationData.Service{DB: d.DB, Logger: logger, AESHashKey: d.Config.AESHashkey}
 	warnIfConnectionsUseDefaultKey(c, connectionDataSvc, logger)
 	integrationSvc := &integration.Service{
-		Registry:                   integration.NewRegistry(jiraProvider.Cloud{}, jiraProvider.DataCenter{}),
+		Registry:                   integration.NewRegistry(jiraProvider.Cloud{}, jiraProvider.DataCenter{}, githubProvider.Provider{}),
 		Store:                      connectionDataSvc,
 		Subscriptions:              subscriptionDataSvc,
 		SubscriptionsEnabled:       c.Config.SubscriptionsEnabled,

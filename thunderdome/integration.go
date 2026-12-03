@@ -9,6 +9,7 @@ import (
 const (
 	ProviderJiraCloud      = "jira_cloud"
 	ProviderJiraDataCenter = "jira_data_center"
+	ProviderGitHub         = "github"
 )
 
 const (

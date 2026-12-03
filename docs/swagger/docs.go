@@ -14744,7 +14744,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/imports": {
             "post": {
-                "description": "starts importing the issues of a project of another tool, such as Jira, into a project, with the\nperson's own connection. The issues are read first, so that they can be looked at before anything is\nwritten. A project has one import at a time. Needs the project's owner to be subscribed. API keys\ncan't be used.",
+                "description": "starts importing the issues of a project of another tool, such as Jira or a GitHub repository, into a project, with the\nperson's own connection. The issues are read first, so that they can be looked at before anything is\nwritten. A project has one import at a time. Needs the project's owner to be subscribed. API keys\ncan't be used.",
                 "produces": [
                     "application/json"
                 ],
@@ -31039,7 +31039,7 @@ const docTemplate = `{
         },
         "/users/{userId}/connections/{connectionId}/search": {
             "post": {
-                "description": "search another tool's issues in its own query language, JQL for Jira. API keys can't be used.",
+                "description": "search another tool's issues in its own query language, JQL for Jira and the issue search syntax for GitHub. API keys can't be used.",
                 "produces": [
                     "application/json"
                 ],
@@ -35832,7 +35832,7 @@ const docTemplate = `{
                 "containerKey": {
                     "description": "ContainerKey is the key of the project in the other tool",
                     "type": "string",
-                    "maxLength": 100
+                    "maxLength": 201
                 }
             }
         },
@@ -36776,6 +36776,10 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
+                },
+                "readOnly": {
+                    "description": "ReadOnly is for tools that can only be read from, which a connection can't be allowed to change things in",
+                    "type": "boolean"
                 },
                 "requiresHttps": {
                     "description": "RequiresHTTPS refuses plain HTTP addresses, for tools that are only served over HTTPS",

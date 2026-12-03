@@ -12,6 +12,7 @@ const failure = (error: string) => Promise.reject([new Error(), { json: () => Pr
 const providers = [
   { id: 'jira_cloud', name: 'Jira Cloud', requiresHttps: true, accountRequired: true },
   { id: 'jira_data_center', name: 'Jira Data Center', requiresHttps: false, accountRequired: false },
+  { id: 'github', name: 'GitHub', requiresHttps: false, accountRequired: false, readOnly: true },
 ];
 
 const connection = (over: object = {}) => ({
@@ -82,6 +83,69 @@ describe('Connections component', () => {
       expiresAt: '',
       allowWrite: false,
     });
+  });
+
+  it('starts GitHub at github.com, with no email asked for', async () => {
+    const { xfetch, notifications } = show([]);
+
+    await userEvent.click(page.getByTestId('connection-add'));
+    await userEvent.selectOptions(page.getByLabelText('Tool'), 'github');
+
+    await expect.element(page.getByLabelText('Address')).toHaveValue('https://github.com');
+    await expect.element(page.getByText(/GitHub Enterprise Server/)).toBeInTheDocument();
+    expect(page.getByLabelText('Account email').query()).toBeNull();
+    await userEvent.fill(page.getByLabelText('Access token'), 'ghp_secret');
+    await userEvent.click(page.getByTestId('connection-save'));
+
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalled());
+    expect(sent(xfetch, '/api/users/user-1/connections')?.body).toMatchObject({
+      provider: 'github',
+      address: 'https://github.com',
+      account: '',
+      token: 'ghp_secret',
+    });
+  });
+
+  it('offers no updates to a tool that is only read from, but does to one that is not', async () => {
+    const { xfetch } = show([]);
+    await userEvent.click(page.getByTestId('connection-add'));
+
+    await expect.element(page.getByLabelText('Allow Thunderdome to update issues')).toBeInTheDocument();
+    await userEvent.click(page.getByLabelText('Allow Thunderdome to update issues'));
+    await userEvent.selectOptions(page.getByLabelText('Tool'), 'github');
+    expect(page.getByLabelText('Allow Thunderdome to update issues').query()).toBeNull();
+
+    // what was ticked for another tool isn't sent along
+    await userEvent.fill(page.getByLabelText('Access token'), 'ghp_secret');
+    await userEvent.click(page.getByTestId('connection-save'));
+    await vi.waitFor(() =>
+      expect(sent(xfetch, '/api/users/user-1/connections')?.body).toMatchObject({ allowWrite: false }),
+    );
+  });
+
+  it('shows no way to allow updates on a connection to a tool that is only read from', async () => {
+    show([connection({ id: 'g1', provider: 'github', name: 'Hub' }), connection({ id: 'j1', name: 'Tracker' })]);
+
+    await expect
+      .element(page.getByTestId('connection').filter({ hasText: 'Tracker' }).getByTestId('connection-write'))
+      .toBeInTheDocument();
+    expect(
+      page.getByTestId('connection').filter({ hasText: 'Hub' }).getByTestId('connection-write').query(),
+    ).toBeNull();
+  });
+
+  it('keeps an address that was written when the tool changes, and drops one that was only offered', async () => {
+    show([]);
+    await userEvent.click(page.getByTestId('connection-add'));
+
+    await userEvent.selectOptions(page.getByLabelText('Tool'), 'github');
+    await userEvent.selectOptions(page.getByLabelText('Tool'), 'jira_data_center');
+    await expect.element(page.getByLabelText('Address')).toHaveValue('');
+
+    await userEvent.selectOptions(page.getByLabelText('Tool'), 'github');
+    await userEvent.fill(page.getByLabelText('Address'), 'https://git.example.com');
+    await userEvent.selectOptions(page.getByLabelText('Tool'), 'jira_data_center');
+    await expect.element(page.getByLabelText('Address')).toHaveValue('https://git.example.com');
   });
 
   it('replaces a token without asking for the address again', async () => {

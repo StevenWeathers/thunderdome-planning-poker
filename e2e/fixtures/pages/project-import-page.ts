@@ -36,7 +36,7 @@ export class ProjectImportPage {
     await this.page.getByTestId("project-create").click();
     const dialog = this.page.getByRole("dialog");
     await dialog.getByText("Import the issues of a Jira project into it").click();
-    await dialog.getByLabel("Jira connection", { exact: true }).selectOption(connectionId);
+    await dialog.getByLabel("Connection", { exact: true }).selectOption(connectionId);
     await dialog
       .getByRole("option", { name: `Apples (${jiraProject})` })
       .waitFor({ state: "attached" });
@@ -52,6 +52,18 @@ export class ProjectImportPage {
       .getByRole("option", { name: `Apples (${jiraProject})` })
       .waitFor({ state: "attached" });
     await this.page.getByLabel("Jira project").selectOption(jiraProject);
+    await this.page.getByTestId("import-read").click();
+    await this.mapping.waitFor();
+  }
+
+  /** chooses GitHub as the source, then the connection and the repository, and has the issues read */
+  async readGitHub(connectionId: string, repository = "acme/widgets") {
+    await this.page.getByLabel("GitHub connection").check();
+    await this.page.locator("#import-connection").selectOption(connectionId);
+    await this.page
+      .getByRole("option", { name: repository, exact: true })
+      .waitFor({ state: "attached" });
+    await this.page.getByLabel("GitHub repository", { exact: true }).selectOption(repository);
     await this.page.getByTestId("import-read").click();
     await this.mapping.waitFor();
   }

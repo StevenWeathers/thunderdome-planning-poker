@@ -6518,9 +6518,89 @@ type RootTranslation = {
 	 */
 	connectionsEmpty: string
 	/**
-	 * C​o​n​n​e​c​t​ ​J​i​r​a​ ​t​o​ ​i​m​p​o​r​t​ ​y​o​u​r​ ​s​t​o​r​i​e​s​ ​i​n​t​o​ ​P​o​k​e​r​ ​P​l​a​n​n​i​n​g​.
+	 * C​o​n​n​e​c​t​ ​J​i​r​a​ ​o​r​ ​G​i​t​H​u​b​ ​t​o​ ​i​m​p​o​r​t​ ​y​o​u​r​ ​s​t​o​r​i​e​s​ ​i​n​t​o​ ​P​o​k​e​r​ ​P​l​a​n​n​i​n​g​.
 	 */
 	connectionsSubscribePitch: string
+	/**
+	 * h​t​t​p​s​:​/​/​g​i​t​h​u​b​.​c​o​m​,​ ​o​r​ ​t​h​e​ ​a​d​d​r​e​s​s​ ​o​f​ ​y​o​u​r​ ​G​i​t​H​u​b​ ​E​n​t​e​r​p​r​i​s​e​ ​S​e​r​v​e​r
+	 */
+	connectionAddressHintGitHub: string
+	/**
+	 * A​ ​p​e​r​s​o​n​a​l​ ​a​c​c​e​s​s​ ​t​o​k​e​n​ ​t​h​a​t​ ​c​a​n​ ​r​e​a​d​ ​i​s​s​u​e​s​.​ ​S​t​o​r​e​d​ ​e​n​c​r​y​p​t​e​d​ ​a​n​d​ ​n​e​v​e​r​ ​s​h​o​w​n​ ​a​g​a​i​n
+	 */
+	connectionTokenHintGitHub: string
+	/**
+	 * I​m​p​o​r​t​ ​f​r​o​m​ ​G​i​t​H​u​b
+	 */
+	githubImportTitle: string
+	/**
+	 * S​e​l​e​c​t​ ​a​ ​G​i​t​H​u​b​ ​c​o​n​n​e​c​t​i​o​n
+	 */
+	githubImportSelect: string
+	/**
+	 * A​d​d​ ​a​ ​G​i​t​H​u​b​ ​c​o​n​n​e​c​t​i​o​n​ ​t​o​ ​i​m​p​o​r​t​ ​s​t​o​r​i​e​s​.
+	 */
+	githubImportNoConnection: string
+	/**
+	 * E​n​t​e​r​ ​a​ ​G​i​t​H​u​b​ ​s​e​a​r​c​h​,​ ​s​u​c​h​ ​a​s​ ​r​e​p​o​:​o​w​n​e​r​/​n​a​m​e​ ​i​s​:​o​p​e​n​ ​l​a​b​e​l​:​b​u​g
+	 */
+	githubImportPlaceholder: string
+	/**
+	 * R​e​p​o​s​i​t​o​r​y
+	 */
+	githubSearchRepository: string
+	/**
+	 * S​e​a​r​c​h​ ​r​e​p​o​s​i​t​o​r​i​e​s
+	 */
+	githubSearchRepositorySearch: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​r​e​p​o​s​i​t​o​r​y
+	 */
+	githubSearchChooseRepository: string
+	/**
+	 * O​p​e​n
+	 */
+	githubSearchStatusOpen: string
+	/**
+	 * C​l​o​s​e​d
+	 */
+	githubSearchStatusClosed: string
+	/**
+	 * L​a​b​e​l​s
+	 */
+	githubSearchLabels: string
+	/**
+	 * S​e​p​a​r​a​t​e​ ​l​a​b​e​l​s​ ​w​i​t​h​ ​c​o​m​m​a​s
+	 */
+	githubSearchLabelsHint: string
+	/**
+	 * W​o​r​d​s​ ​t​o​ ​f​i​n​d
+	 */
+	githubSearchText: string
+	/**
+	 * G​i​t​H​u​b​ ​s​e​a​r​c​h
+	 */
+	githubSearchQuery: string
+	/**
+	 * E​d​i​t​ ​t​h​e​ ​s​e​a​r​c​h
+	 */
+	githubSearchEditQuery: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​r​e​p​o​s​i​t​o​r​y​,​ ​o​r​ ​e​n​t​e​r​ ​w​o​r​d​s​,​ ​t​o​ ​s​e​a​r​c​h
+	 */
+	githubSearchPick: string
+	/**
+	 * G​i​t​H​u​b​ ​c​o​n​n​e​c​t​i​o​n
+	 */
+	projectImportSourceGitHub: string
+	/**
+	 * G​i​t​H​u​b​ ​r​e​p​o​s​i​t​o​r​y
+	 */
+	projectImportGitHubRepository: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​n​o​ ​G​i​t​H​u​b​ ​c​o​n​n​e​c​t​i​o​n​ ​t​h​a​t​ ​w​o​r​k​s​.​ ​A​d​d​ ​o​r​ ​r​e​c​o​n​n​e​c​t​ ​o​n​e​ ​o​n​ ​y​o​u​r​ ​p​r​o​f​i​l​e​ ​f​i​r​s​t​.
+	 */
+	projectImportNoGitHubConnection: string
 	/**
 	 * L​o​g​ ​i​n​ ​t​o​ ​c​o​n​n​e​c​t​ ​o​t​h​e​r​ ​t​o​o​l​s
 	 */
@@ -6700,7 +6780,7 @@ type RootTranslation = {
 	 */
 	jiraImportOne: string
 	/**
-	 * J​i​r​a​:​ ​{​m​e​s​s​a​g​e​}
+	 * T​h​e​ ​s​e​a​r​c​h​ ​w​a​s​ ​r​e​j​e​c​t​e​d​:​ ​{​m​e​s​s​a​g​e​}
 	 * @param {string} message
 	 */
 	jiraImportQueryRejected: RequiredParams<'message'>
@@ -7036,7 +7116,7 @@ type RootTranslation = {
 	 */
 	projectImportOpen: string
 	/**
-	 * C​o​p​y​ ​i​s​s​u​e​s​ ​f​r​o​m​ ​J​i​r​a​,​ ​a​ ​J​i​r​a​ ​X​M​L​ ​e​x​p​o​r​t​ ​o​r​ ​a​ ​C​S​V​ ​f​i​l​e​ ​i​n​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t​ ​a​s​ ​w​o​r​k​ ​i​t​e​m​s​.
+	 * C​o​p​y​ ​i​s​s​u​e​s​ ​f​r​o​m​ ​J​i​r​a​,​ ​G​i​t​H​u​b​,​ ​a​ ​J​i​r​a​ ​X​M​L​ ​e​x​p​o​r​t​ ​o​r​ ​a​ ​C​S​V​ ​f​i​l​e​ ​i​n​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t​ ​a​s​ ​w​o​r​k​ ​i​t​e​m​s​.
 	 */
 	projectImportSettingsDescription: string
 	/**
@@ -7044,7 +7124,7 @@ type RootTranslation = {
 	 */
 	projectImportIntro: string
 	/**
-	 * J​i​r​a​ ​c​o​n​n​e​c​t​i​o​n
+	 * C​o​n​n​e​c​t​i​o​n
 	 */
 	projectImportConnection: string
 	/**
@@ -7068,7 +7148,7 @@ type RootTranslation = {
 	 */
 	projectImportRead: string
 	/**
-	 * R​e​a​d​i​n​g​ ​t​h​e​ ​i​s​s​u​e​s​ ​f​r​o​m​ ​J​i​r​a
+	 * R​e​a​d​i​n​g​ ​t​h​e​ ​i​s​s​u​e​s
 	 */
 	projectImportReading: string
 	/**
@@ -7095,11 +7175,11 @@ type RootTranslation = {
 	 */
 	projectImportCancelled: string
 	/**
-	 * M​a​t​c​h​ ​J​i​r​a​ ​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t
+	 * M​a​t​c​h​ ​t​h​e​ ​i​s​s​u​e​s​ ​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t
 	 */
 	projectImportMappingTitle: string
 	/**
-	 * F​o​u​n​d​ ​{​c​o​u​n​t​}​ ​i​s​s​u​e​s​ ​i​n​ ​{​p​r​o​j​e​c​t​}​.​ ​C​h​o​o​s​e​ ​w​h​a​t​ ​e​a​c​h​ ​n​a​m​e​ ​u​s​e​d​ ​i​n​ ​J​i​r​a​ ​b​e​c​o​m​e​s​ ​i​n​ ​t​h​i​s​ ​p​r​o​j​e​c​t​.
+	 * F​o​u​n​d​ ​{​c​o​u​n​t​}​ ​i​s​s​u​e​s​ ​i​n​ ​{​p​r​o​j​e​c​t​}​.​ ​C​h​o​o​s​e​ ​w​h​a​t​ ​e​a​c​h​ ​n​a​m​e​ ​u​s​e​d​ ​t​h​e​r​e​ ​b​e​c​o​m​e​s​ ​i​n​ ​t​h​i​s​ ​p​r​o​j​e​c​t​.
 	 * @param {unknown} count
 	 * @param {unknown} project
 	 */
@@ -7310,7 +7390,7 @@ type RootTranslation = {
 	 */
 	projectImportErrorCreate: string
 	/**
-	 * I​m​p​o​r​t​ ​i​s​s​u​e​s​ ​f​r​o​m​ ​J​i​r​a​,​ ​a​ ​J​i​r​a​ ​X​M​L​ ​e​x​p​o​r​t​ ​o​r​ ​a​ ​C​S​V​ ​f​i​l​e​ ​i​n​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t​ ​a​s​ ​w​o​r​k​ ​i​t​e​m​s​.
+	 * I​m​p​o​r​t​ ​i​s​s​u​e​s​ ​f​r​o​m​ ​J​i​r​a​,​ ​G​i​t​H​u​b​,​ ​a​ ​J​i​r​a​ ​X​M​L​ ​e​x​p​o​r​t​ ​o​r​ ​a​ ​C​S​V​ ​f​i​l​e​ ​i​n​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t​ ​a​s​ ​w​o​r​k​ ​i​t​e​m​s​.
 	 */
 	projectImportSubscribe: string
 	/**
@@ -14502,9 +14582,89 @@ export type TranslationFunctions = {
 	 */
 	connectionsEmpty: () => LocalizedString
 	/**
-	 * Connect Jira to import your stories into Poker Planning.
+	 * Connect Jira or GitHub to import your stories into Poker Planning.
 	 */
 	connectionsSubscribePitch: () => LocalizedString
+	/**
+	 * https://github.com, or the address of your GitHub Enterprise Server
+	 */
+	connectionAddressHintGitHub: () => LocalizedString
+	/**
+	 * A personal access token that can read issues. Stored encrypted and never shown again
+	 */
+	connectionTokenHintGitHub: () => LocalizedString
+	/**
+	 * Import from GitHub
+	 */
+	githubImportTitle: () => LocalizedString
+	/**
+	 * Select a GitHub connection
+	 */
+	githubImportSelect: () => LocalizedString
+	/**
+	 * Add a GitHub connection to import stories.
+	 */
+	githubImportNoConnection: () => LocalizedString
+	/**
+	 * Enter a GitHub search, such as repo:owner/name is:open label:bug
+	 */
+	githubImportPlaceholder: () => LocalizedString
+	/**
+	 * Repository
+	 */
+	githubSearchRepository: () => LocalizedString
+	/**
+	 * Search repositories
+	 */
+	githubSearchRepositorySearch: () => LocalizedString
+	/**
+	 * Choose a repository
+	 */
+	githubSearchChooseRepository: () => LocalizedString
+	/**
+	 * Open
+	 */
+	githubSearchStatusOpen: () => LocalizedString
+	/**
+	 * Closed
+	 */
+	githubSearchStatusClosed: () => LocalizedString
+	/**
+	 * Labels
+	 */
+	githubSearchLabels: () => LocalizedString
+	/**
+	 * Separate labels with commas
+	 */
+	githubSearchLabelsHint: () => LocalizedString
+	/**
+	 * Words to find
+	 */
+	githubSearchText: () => LocalizedString
+	/**
+	 * GitHub search
+	 */
+	githubSearchQuery: () => LocalizedString
+	/**
+	 * Edit the search
+	 */
+	githubSearchEditQuery: () => LocalizedString
+	/**
+	 * Choose a repository, or enter words, to search
+	 */
+	githubSearchPick: () => LocalizedString
+	/**
+	 * GitHub connection
+	 */
+	projectImportSourceGitHub: () => LocalizedString
+	/**
+	 * GitHub repository
+	 */
+	projectImportGitHubRepository: () => LocalizedString
+	/**
+	 * You have no GitHub connection that works. Add or reconnect one on your profile first.
+	 */
+	projectImportNoGitHubConnection: () => LocalizedString
 	/**
 	 * Log in to connect other tools
 	 */
@@ -14682,7 +14842,7 @@ export type TranslationFunctions = {
 	 */
 	jiraImportOne: () => LocalizedString
 	/**
-	 * Jira: {message}
+	 * The search was rejected: {message}
 	 */
 	jiraImportQueryRejected: (arg: { message: string }) => LocalizedString
 	/**
@@ -15010,7 +15170,7 @@ export type TranslationFunctions = {
 	 */
 	projectImportOpen: () => LocalizedString
 	/**
-	 * Copy issues from Jira, a Jira XML export or a CSV file into this project as work items.
+	 * Copy issues from Jira, GitHub, a Jira XML export or a CSV file into this project as work items.
 	 */
 	projectImportSettingsDescription: () => LocalizedString
 	/**
@@ -15018,7 +15178,7 @@ export type TranslationFunctions = {
 	 */
 	projectImportIntro: () => LocalizedString
 	/**
-	 * Jira connection
+	 * Connection
 	 */
 	projectImportConnection: () => LocalizedString
 	/**
@@ -15042,7 +15202,7 @@ export type TranslationFunctions = {
 	 */
 	projectImportRead: () => LocalizedString
 	/**
-	 * Reading the issues from Jira
+	 * Reading the issues
 	 */
 	projectImportReading: () => LocalizedString
 	/**
@@ -15066,11 +15226,11 @@ export type TranslationFunctions = {
 	 */
 	projectImportCancelled: () => LocalizedString
 	/**
-	 * Match Jira to this project
+	 * Match the issues to this project
 	 */
 	projectImportMappingTitle: () => LocalizedString
 	/**
-	 * Found {count} issues in {project}. Choose what each name used in Jira becomes in this project.
+	 * Found {count} issues in {project}. Choose what each name used there becomes in this project.
 	 */
 	projectImportMappingIntro: (arg: { count: unknown, project: unknown }) => LocalizedString
 	/**
@@ -15254,7 +15414,7 @@ export type TranslationFunctions = {
 	 */
 	projectImportErrorCreate: () => LocalizedString
 	/**
-	 * Import issues from Jira, a Jira XML export or a CSV file into this project as work items.
+	 * Import issues from Jira, GitHub, a Jira XML export or a CSV file into this project as work items.
 	 */
 	projectImportSubscribe: () => LocalizedString
 	/**

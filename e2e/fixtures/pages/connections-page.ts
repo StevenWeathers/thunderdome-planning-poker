@@ -30,10 +30,10 @@ export class ConnectionsPage {
     return this.rows.filter({ hasText: name });
   }
 
-  /** adds a connection to a Jira Data Center through the form */
-  async add(address: string, token: string, allowWrite = false) {
+  /** adds a connection to a Jira Data Center, or to the tool given, through the form */
+  async add(address: string, token: string, allowWrite = false, tool = "jira_data_center") {
     await this.addBtn.click();
-    await this.tool.selectOption("jira_data_center");
+    await this.tool.selectOption(tool);
     await this.address.fill(address);
     await this.token.fill(token);
     if (allowWrite) {
@@ -43,9 +43,21 @@ export class ConnectionsPage {
   }
 
   /** adds a connection through the API, as the signed in user */
-  async createViaApi(userId: string, address: string, token: string, allowWrite: boolean) {
+  async createViaApi(
+    userId: string,
+    address: string,
+    token: string,
+    allowWrite: boolean,
+    provider = "jira_data_center",
+  ) {
     const res = await this.page.request.post(`/api/users/${userId}/connections`, {
-      data: { provider: "jira_data_center", name: "Fake Jira", address, token, allowWrite },
+      data: {
+        provider,
+        name: provider === "github" ? "Fake GitHub" : "Fake Jira",
+        address,
+        token,
+        allowWrite,
+      },
     });
     if (!res.ok()) {
       throw new Error(`creating the connection failed: ${res.status()} ${await res.text()}`);

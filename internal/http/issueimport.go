@@ -25,7 +25,7 @@ type issueSearchRequestBody struct {
 
 type pokerImportRequestBody struct {
 	ConnectionID string   `json:"connectionId" validate:"required,uuid"`
-	IssueKeys    []string `json:"issueKeys" validate:"required,min=1,max=100,dive,required,max=100"`
+	IssueKeys    []string `json:"issueKeys" validate:"required,min=1,max=100,dive,required,max=250"`
 	// IncludeImages copies the images of the descriptions into the game, which everyone in it can then see
 	IncludeImages bool `json:"includeImages"`
 }
@@ -33,7 +33,7 @@ type pokerImportRequestBody struct {
 // handleSearchConnectionIssues searches another tool with the user's own connection
 //
 //	@Summary		Search Connection Issues
-//	@Description	search another tool's issues in its own query language, JQL for Jira. API keys can't be used.
+//	@Description	search another tool's issues in its own query language, JQL for Jira and the issue search syntax for GitHub. API keys can't be used.
 //	@Tags			integration
 //	@Produce		json
 //	@Param			userId			path	string					true	"the user ID"

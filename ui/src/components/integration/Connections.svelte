@@ -88,6 +88,7 @@
   }
 
   const providerName = (id: string) => providers.find(p => p.id === id)?.name ?? id;
+  const readOnly = (id: string) => providers.find(p => p.id === id)?.readOnly === true;
 
   function status(connection: Connection): { text: string; warning: boolean } {
     if (connection.status === 'reconnect') {
@@ -183,7 +184,7 @@
                       </HollowButton>
                     {/if}
                     <!-- taking the permission away is possible without a subscription -->
-                    {#if canUse || connection.access === 'write'}
+                    {#if !readOnly(connection.provider) && (canUse || connection.access === 'write')}
                       <HollowButton
                         color="blue"
                         onClick={() => setAllowWrite(connection, connection.access !== 'write')}

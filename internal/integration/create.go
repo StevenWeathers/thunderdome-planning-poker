@@ -34,7 +34,9 @@ type CreateIssueRequest struct {
 }
 
 var (
-	containerKeyPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$`)
+	// a container is a Jira project key, or a GitHub repository as owner/repo. Each provider checks the keys it takes more
+	// strictly before using one.
+	containerKeyPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}(/[A-Za-z0-9_.-]{1,100})?$`)
 	issueTypePattern    = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 )
 

@@ -131,7 +131,7 @@ func (s *Service) StartImportRun(ctx context.Context, projectID string, importID
 	var highest sql.NullInt64
 	if err := tx.QueryRowContext(ctx,
 		`SELECT MAX(n) FROM (
-			SELECT (regexp_match(source_key, '-([0-9]{1,9})$'))[1]::bigint AS n
+			SELECT (regexp_match(source_key, '[-#]([0-9]{1,9})$'))[1]::bigint AS n
 			FROM thunderdome.project_import_item WHERE import_id = $1
 		) numbers WHERE n <= $2`, importID, thunderdome.ImportMaxKeptNumber).Scan(&highest); err != nil {
 		return fmt.Errorf("start import run: %w", err)

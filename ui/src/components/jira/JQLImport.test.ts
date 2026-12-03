@@ -129,9 +129,73 @@ describe('JQLImport component', () => {
     expect(page.getByLabelText('Include images').query()).toBeNull();
   });
 
-  it("shows Jira's explanation of a rejected search", async () => {
+  it("shows the tool's explanation of a rejected search", async () => {
     await search([() => failure('ISSUE_QUERY_REJECTED: The field projct does not exist.')]);
 
-    await expect.element(page.getByRole('alert')).toHaveTextContent('Jira: The field projct does not exist.');
+    await expect
+      .element(page.getByRole('alert'))
+      .toHaveTextContent('The search was rejected: The field projct does not exist.');
+  });
+});
+
+describe('JQLImport component for GitHub', () => {
+  beforeEach(() => localStorage.clear());
+
+  const github = [
+    { id: 'c1', provider: 'jira_cloud', name: 'Work', status: 'ok' },
+    { id: 'c4', provider: 'github', name: 'Code', status: 'ok' },
+    { id: 'c5', provider: 'github', name: 'Old code', status: 'reconnect' },
+  ];
+
+  function show(list: unknown[] = github, found: unknown = { issues: [], nextCursor: '' }) {
+    user.create({ id: 'user-1', rank: 'REGISTERED', subscribed: true } as SessionUser);
+    const handleImport = vi.fn(() => Promise.resolve());
+    const xfetch = vi.fn((url: string) => {
+      if (url === base) return json(list);
+      if (url.startsWith(`${base}/c4/projects?`)) return json([{ key: 'acme/widgets', name: 'acme/widgets' }]);
+      if (url === `${base}/c4/search`) return json(found);
+      throw new Error(`unexpected request ${url}`);
+    });
+    render(JQLImport, {
+      provider: 'github',
+      xfetch: xfetch as any,
+      handleImport,
+      notifications: { danger: vi.fn() } as any,
+    });
+
+    return { xfetch, handleImport };
+  }
+
+  it('offers only GitHub connections, and not those that need reconnecting', async () => {
+    show();
+
+    await expect.element(page.getByRole('option', { name: 'Code', exact: true })).toBeInTheDocument();
+    await expect.element(page.getByRole('option', { name: 'Old code (Reconnect needed)' })).toBeDisabled();
+    expect(page.getByRole('option', { name: 'Work' }).query()).toBeNull();
+  });
+
+  it('says so when there is no GitHub connection', async () => {
+    show([github[0]]);
+
+    await expect.element(page.getByText('Add a GitHub connection to import stories.')).toBeInTheDocument();
+  });
+
+  it('searches the repository chosen, and imports what is found', async () => {
+    const issueFound = { key: 'acme/widgets#7', title: 'Crash on save', type: 'Bug', priority: 'High' };
+    const { xfetch, handleImport } = show(github, { issues: [issueFound], nextCursor: '' });
+    await userEvent.selectOptions(page.getByLabelText('Select a GitHub connection'), 'c4');
+    await expect.element(page.getByRole('option', { name: 'acme/widgets' })).toBeInTheDocument();
+    await userEvent.selectOptions(page.getByLabelText('Repository', { exact: true }), 'acme/widgets');
+
+    await userEvent.click(page.getByTestId('github-search-submit'));
+
+    await expect.element(page.getByTestId('github-issue')).toHaveTextContent('[acme/widgets#7] Crash on save');
+    await expect.element(page.getByTestId('github-issue')).toHaveTextContent('Bug · High');
+    expect(xfetch).toHaveBeenCalledWith(`${base}/c4/search`, {
+      body: { query: 'repo:acme/widgets is:issue is:open sort:created-desc', cursor: '' },
+    });
+
+    await userEvent.click(page.getByTestId('github-import'));
+    expect(handleImport).toHaveBeenCalledWith('c4', [issueFound], false);
   });
 });

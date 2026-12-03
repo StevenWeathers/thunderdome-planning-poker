@@ -180,7 +180,7 @@
               >
                 <Check class="w-4 h-4 text-blue-600 dark:text-blue-300" />
               </div>
-              <span class="text-gray-700 dark:text-gray-300 font-medium">Import stories from Jira Cloud</span>
+              <span class="text-gray-700 dark:text-gray-300 font-medium">Import stories from Jira and GitHub</span>
             </li>
             <li
               class="group flex items-center p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/50 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-all duration-200"

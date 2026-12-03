@@ -138,6 +138,10 @@ func (s *Service) Create(ctx context.Context, actor Actor, ownerID string, input
 		return conn, err
 	}
 
+	if input.AllowWrite && descriptor.ReadOnly {
+		return conn, thunderdome.ErrConnectionUnsupported
+	}
+
 	name, account, token := strings.TrimSpace(input.Name), strings.TrimSpace(input.Account), strings.TrimSpace(input.Token)
 	if name == "" {
 		parsed, _ := url.Parse(address)
@@ -194,6 +198,9 @@ func (s *Service) SetAllowWrite(ctx context.Context, actor Actor, connectionID s
 	}
 	// taking the permission away is always possible, giving it needs a subscription
 	if allow {
+		if provider, err := s.Registry.Provider(conn.Provider); err == nil && provider.Descriptor().ReadOnly {
+			return thunderdome.Connection{}, thunderdome.ErrConnectionUnsupported
+		}
 		if err := s.checkSubscribed(ctx, actor); err != nil {
 			return thunderdome.Connection{}, err
 		}
