@@ -37,7 +37,7 @@ export function dayNumber(date: string): number {
 }
 
 /** an entry with one date is a single day, and one ending before it starts is a single day too */
-function span(entry: TimelineEntry): [number, number] | null {
+export function span(entry: TimelineEntry): [number, number] | null {
   const start = dayNumber(entry.start);
   const end = dayNumber(entry.end);
   if (Number.isNaN(start) && Number.isNaN(end)) {

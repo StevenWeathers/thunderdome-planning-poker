@@ -50,26 +50,39 @@ afterEach(() => {
 
 describe('roadmap view in the address', () => {
   it('reads the values the address has, and no others', () => {
-    expect(roadmapViewFromAddress('?q=login&status=done&kind=release&projectId=p1&group=project&other=1')).toEqual({
+    expect(
+      roadmapViewFromAddress('?q=login&status=done&kind=release&projectId=p1&group=project&display=calendar&other=1'),
+    ).toEqual({
       search: 'login',
       status: 'done',
       kind: 'release',
       projectId: 'p1',
       group: 'project',
+      display: 'calendar',
     });
-    expect(roadmapViewFromAddress('?status=nope&kind=nope&group=nope')).toEqual(emptyRoadmapView());
+    expect(roadmapViewFromAddress('?status=nope&kind=nope&group=nope&display=nope')).toEqual(emptyRoadmapView());
   });
 
   it('writes the view, keeping what else the address says', () => {
     window.history.replaceState(null, '', `${window.location.pathname}?other=1`);
 
-    writeRoadmapViewToAddress({ ...emptyRoadmapView(), search: 'login', group: 'status' });
+    writeRoadmapViewToAddress({ ...emptyRoadmapView(), search: 'login', group: 'status', display: 'calendar' });
     let query = new URLSearchParams(window.location.search);
-    expect([query.get('q'), query.get('group'), query.get('other')]).toEqual(['login', 'status', '1']);
+    expect([query.get('q'), query.get('group'), query.get('display'), query.get('other')]).toEqual([
+      'login',
+      'status',
+      'calendar',
+      '1',
+    ]);
 
     writeRoadmapViewToAddress(emptyRoadmapView());
     query = new URLSearchParams(window.location.search);
-    expect([query.get('q'), query.get('group'), query.get('other')]).toEqual([null, null, '1']);
+    expect([query.get('q'), query.get('group'), query.get('display'), query.get('other')]).toEqual([
+      null,
+      null,
+      null,
+      '1',
+    ]);
   });
 });
 

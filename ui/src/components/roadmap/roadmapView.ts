@@ -3,6 +3,9 @@ import type { RoadmapItem } from '../../types/roadmap';
 export const roadmapGroupings = ['none', 'status', 'project', 'type'] as const;
 export type RoadmapGrouping = (typeof roadmapGroupings)[number];
 
+export const roadmapDisplays = ['timeline', 'calendar'] as const;
+export type RoadmapDisplay = (typeof roadmapDisplays)[number];
+
 /** how a roadmap is looked at: what is shown, and how it is grouped. It is kept in the address, to share. */
 export type RoadmapView = {
   /** text in the key or title, ignoring case */
@@ -13,9 +16,18 @@ export type RoadmapView = {
   /** a project's ID, empty for all. Restricted items are of no project the viewer knows. */
   projectId: string;
   group: RoadmapGrouping;
+  /** the timeline, or a calendar of months */
+  display: RoadmapDisplay;
 };
 
-export const emptyRoadmapView = (): RoadmapView => ({ search: '', status: '', kind: '', projectId: '', group: 'none' });
+export const emptyRoadmapView = (): RoadmapView => ({
+  search: '',
+  status: '',
+  kind: '',
+  projectId: '',
+  group: 'none',
+  display: 'timeline',
+});
 
 const statuses = ['todo', 'in_progress', 'done'];
 const kinds = ['item', 'release'];
@@ -26,6 +38,7 @@ export function roadmapViewFromAddress(search: string): RoadmapView {
   const status = query.get('status') ?? '';
   const kind = query.get('kind') ?? '';
   const group = query.get('group') ?? '';
+  const display = query.get('display') ?? '';
 
   return {
     search: query.get('q') ?? '',
@@ -33,6 +46,7 @@ export function roadmapViewFromAddress(search: string): RoadmapView {
     kind: kinds.includes(kind) ? (kind as RoadmapView['kind']) : '',
     projectId: query.get('projectId') ?? '',
     group: (roadmapGroupings as readonly string[]).includes(group) ? (group as RoadmapGrouping) : 'none',
+    display: (roadmapDisplays as readonly string[]).includes(display) ? (display as RoadmapDisplay) : 'timeline',
   };
 }
 
@@ -45,6 +59,7 @@ export function writeRoadmapViewToAddress(view: RoadmapView) {
     kind: view.kind,
     projectId: view.projectId,
     group: view.group === 'none' ? '' : view.group,
+    display: view.display === 'timeline' ? '' : view.display,
   };
   for (const [name, value] of Object.entries(values)) {
     if (value === '') {

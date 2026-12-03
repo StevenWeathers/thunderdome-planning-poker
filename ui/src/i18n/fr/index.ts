@@ -1556,6 +1556,12 @@ const fr: Translation = {
   roadmapShareError: 'Impossible de modifier le partage.',
   roadmapSharedNotFound: 'Cette feuille de route n’est pas partagée, ou son lien a changé.',
   roadmapShareStopped: 'Partage arrêté.',
+  roadmapDisplay: 'Afficher en',
+  roadmapDisplayTimeline: 'Chronologie',
+  roadmapDisplayCalendar: 'Calendrier',
+  calendarPrevious: 'Mois précédent',
+  calendarNext: 'Mois suivant',
+  calendarMore: '+{count} de plus',
   roadmapDatesError:
     'Impossible de modifier les dates. Vous n’y êtes peut-être pas autorisé, ou elles sont dans le mauvais ordre.',
   backlog: 'Backlog',

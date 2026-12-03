@@ -1553,6 +1553,12 @@ const de: Translation = {
   roadmapShareError: 'Das Teilen konnte nicht geändert werden.',
   roadmapSharedNotFound: 'Diese Roadmap wird nicht geteilt, oder ihr Link hat sich geändert.',
   roadmapShareStopped: 'Teilen beendet.',
+  roadmapDisplay: 'Anzeigen als',
+  roadmapDisplayTimeline: 'Zeitleiste',
+  roadmapDisplayCalendar: 'Kalender',
+  calendarPrevious: 'Vorheriger Monat',
+  calendarNext: 'Nächster Monat',
+  calendarMore: '+{count} weitere',
   roadmapDatesError:
     'Die Daten konnten nicht geändert werden. Möglicherweise fehlt die Berechtigung, oder sie sind in falscher Reihenfolge.',
   backlog: 'Backlog',

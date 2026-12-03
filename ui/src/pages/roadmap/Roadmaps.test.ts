@@ -550,3 +550,51 @@ describe('Roadmap sharing', () => {
     expect(page.getByTestId('roadmap-share').query()).toBeNull();
   });
 });
+
+describe('Roadmap calendar', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
+  const dated = {
+    '/api/teams/t1/roadmaps/r1': { data: roadmap('r1', '2027 H1') },
+    '/api/teams/t1/roadmaps/r1/items': {
+      data: [
+        item('a', { itemKey: 'APP-1', title: 'Backend', startDate: '2027-02-03', endDate: '2027-02-09' }),
+        item('b', { itemKey: 'APP-2', title: 'Frontend', startDate: '2027-03-02', endDate: '2027-03-02' }),
+        item('c', { itemKey: 'APP-3', title: 'Later', startDate: '', endDate: '' }),
+      ],
+    },
+  };
+
+  it('shows the work in a month, moves between months, and keeps the choice in the address', async () => {
+    setup('MEMBER', { roadmapId: 'r1' }, dated);
+
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Show as' }), 'calendar');
+    expect(window.location.search).toContain('display=calendar');
+    expect(page.getByTestId('roadmap-timeline').query()).toBeNull();
+
+    // the calendar opens on the month of today, so go to the work
+    await expect.element(page.getByTestId('roadmap-calendar')).toBeInTheDocument();
+    const month = page.getByTestId('calendar-month');
+    for (let guard = 0; guard < 400; guard++) {
+      const text = (month.element() as HTMLElement).textContent ?? '';
+      if (text.includes('February 2027')) break;
+      const target = new Date(Date.UTC(2027, 1, 1));
+      const [name, year] = text.trim().split(' ');
+      const shown = new Date(Date.parse(`${name} 1, ${year} UTC`));
+      await userEvent.click(page.getByTestId(shown > target ? 'calendar-previous' : 'calendar-next'));
+    }
+
+    await expect
+      .element(page.getByTestId('calendar-bar').first())
+      .toHaveAttribute('aria-label', 'APP-1 Backend, 2027-02-03 – 2027-02-09');
+    await userEvent.click(page.getByTestId('calendar-next'));
+    await expect.element(page.getByTestId('calendar-month')).toHaveTextContent('March 2027');
+    await expect
+      .element(page.getByTestId('calendar-bar').first())
+      .toHaveAttribute('aria-label', 'APP-2 Frontend, 2027-03-02 – 2027-03-02');
+    await expect.element(page.getByTestId('roadmap-calendar-undated')).toHaveTextContent('APP-3');
+  });
+});

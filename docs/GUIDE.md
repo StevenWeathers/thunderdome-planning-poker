@@ -1046,6 +1046,10 @@ department or organization brings together work from several projects. Roadmaps 
   a work item any role but viewer. Work in a project you can't open can't be changed.
 - Filter a roadmap by text in the key or title, status, work items or releases, and project, and group the timeline by
   status, project or type. The filters and grouping are kept in the page's address, so a link shares the view.
+- **Show as** switches the roadmap between the timeline and a **Calendar** of months. The calendar shows each item over
+  the days it covers, week by week, with **Today** and the arrows to move between months. It uses the same filters. Dates
+  are changed on the timeline, and items without dates are listed under the calendar. The choice is kept in the page's
+  address.
 - **Progress.** An epic, or any work item with items under it, and a release, show how many of the work under it is done,
   as a fill in its bar and in the list. The top of a roadmap says how many of its work items are done.
 - **Dependencies.** Where one work item on the roadmap **blocks** another, an arrow runs from the end of the blocker to

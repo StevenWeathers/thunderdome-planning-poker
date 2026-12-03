@@ -5,6 +5,7 @@
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import TextInput from '../forms/TextInput.svelte';
+  import Calendar from '../timeline/Calendar.svelte';
   import Timeline from '../timeline/Timeline.svelte';
   import AddRoadmapItems from './AddRoadmapItems.svelte';
   import RoadmapHealth from './RoadmapHealth.svelte';
@@ -17,11 +18,13 @@
     filterRoadmapItems,
     groupRoadmapItems,
     isRoadmapViewFiltered,
+    roadmapDisplays,
     roadmapGroupings,
     roadmapGroupOf,
     roadmapProjects,
     roadmapViewFromAddress,
     writeRoadmapViewToAddress,
+    type RoadmapDisplay,
     type RoadmapGroupNames,
     type RoadmapGrouping,
   } from './roadmapView';
@@ -73,6 +76,10 @@
     status: $LL.roadmapGroupStatus(),
     project: $LL.roadmapGroupProject(),
     type: $LL.roadmapGroupType(),
+  });
+  const displayLabels = $derived<Record<RoadmapDisplay, string>>({
+    timeline: $LL.roadmapDisplayTimeline(),
+    calendar: $LL.roadmapDisplayCalendar(),
   });
   const projects = $derived(roadmapProjects(items));
   // those the view shows, those of a group together
@@ -172,12 +179,23 @@
     {/if}
 
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="min-w-48">
-        <SelectInput bind:value={zoom} aria-label={$LL.timelineZoom()}>
-          {#each Object.keys(timelineZooms) as option (option)}
-            <option value={option}>{zoomNames[option as TimelineZoom]}</option>
-          {/each}
-        </SelectInput>
+      <div class="flex flex-wrap gap-3">
+        <div class="min-w-48">
+          <SelectInput bind:value={view.display} aria-label={$LL.roadmapDisplay()}>
+            {#each roadmapDisplays as option (option)}
+              <option value={option}>{displayLabels[option]}</option>
+            {/each}
+          </SelectInput>
+        </div>
+        {#if view.display === 'timeline'}
+          <div class="min-w-48">
+            <SelectInput bind:value={zoom} aria-label={$LL.timelineZoom()}>
+              {#each Object.keys(timelineZooms) as option (option)}
+                <option value={option}>{zoomNames[option as TimelineZoom]}</option>
+              {/each}
+            </SelectInput>
+          </div>
+        {/if}
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <HollowButton onClick={download} testid="roadmap-export" disabled={shown.length === 0}>
@@ -232,13 +250,15 @@
             {/each}
           </SelectInput>
         {/if}
-        <SelectInput bind:value={view.group} aria-label={$LL.roadmapGroupBy()}>
-          {#each roadmapGroupings as grouping (grouping)}
-            <option value={grouping}>
-              {groupLabels[grouping]}
-            </option>
-          {/each}
-        </SelectInput>
+        {#if view.display === 'timeline'}
+          <SelectInput bind:value={view.group} aria-label={$LL.roadmapGroupBy()}>
+            {#each roadmapGroupings as grouping (grouping)}
+              <option value={grouping}>
+                {groupLabels[grouping]}
+              </option>
+            {/each}
+          </SelectInput>
+        {/if}
       </div>
 
       {#if shown.length === 0}
@@ -275,8 +295,12 @@
       {/if}
 
       <section class="mb-8">
-        <Timeline {rows} {zoom} {today} locale={$locale} testid="roadmap-timeline" onChange={changeDates} />
-        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">{$LL.roadmapEditHint()}</p>
+        {#if view.display === 'calendar'}
+          <Calendar {rows} {today} locale={$locale} testid="roadmap-calendar" />
+        {:else}
+          <Timeline {rows} {zoom} {today} locale={$locale} testid="roadmap-timeline" onChange={changeDates} />
+          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">{$LL.roadmapEditHint()}</p>
+        {/if}
         {#if items.some(item => item.blockedBy?.length)}
           <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.roadmapDependencyLegend()}</p>
         {/if}

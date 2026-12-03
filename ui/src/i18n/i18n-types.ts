@@ -6193,6 +6193,31 @@ type RootTranslation = {
 	 */
 	roadmapShareStopped: string
 	/**
+	 * S​h​o​w​ ​a​s
+	 */
+	roadmapDisplay: string
+	/**
+	 * T​i​m​e​l​i​n​e
+	 */
+	roadmapDisplayTimeline: string
+	/**
+	 * C​a​l​e​n​d​a​r
+	 */
+	roadmapDisplayCalendar: string
+	/**
+	 * P​r​e​v​i​o​u​s​ ​m​o​n​t​h
+	 */
+	calendarPrevious: string
+	/**
+	 * N​e​x​t​ ​m​o​n​t​h
+	 */
+	calendarNext: string
+	/**
+	 * +​{​c​o​u​n​t​}​ ​m​o​r​e
+	 * @param {unknown} count
+	 */
+	calendarMore: RequiredParams<'count'>
+	/**
 	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​d​a​t​e​s​.​ ​Y​o​u​ ​m​a​y​ ​n​o​t​ ​b​e​ ​a​l​l​o​w​e​d​ ​t​o​,​ ​o​r​ ​t​h​e​y​ ​a​r​e​ ​o​u​t​ ​o​f​ ​o​r​d​e​r​.
 	 */
 	roadmapDatesError: string
@@ -14710,6 +14735,30 @@ export type TranslationFunctions = {
 	 * Sharing stopped.
 	 */
 	roadmapShareStopped: () => LocalizedString
+	/**
+	 * Show as
+	 */
+	roadmapDisplay: () => LocalizedString
+	/**
+	 * Timeline
+	 */
+	roadmapDisplayTimeline: () => LocalizedString
+	/**
+	 * Calendar
+	 */
+	roadmapDisplayCalendar: () => LocalizedString
+	/**
+	 * Previous month
+	 */
+	calendarPrevious: () => LocalizedString
+	/**
+	 * Next month
+	 */
+	calendarNext: () => LocalizedString
+	/**
+	 * +{count} more
+	 */
+	calendarMore: (arg: { count: unknown }) => LocalizedString
 	/**
 	 * Couldn't change the dates. You may not be allowed to, or they are out of order.
 	 */
