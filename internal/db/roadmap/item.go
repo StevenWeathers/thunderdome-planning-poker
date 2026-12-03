@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgconn"
@@ -238,4 +239,86 @@ func (s *Service) RemoveRoadmapItem(ctx context.Context, scope thunderdome.Roadm
 	}
 
 	return nil
+}
+
+// candidateItems and candidateReleases select the work items and releases that could go on a roadmap, with the
+// ID, project, key, title, dates, status category and release date. The access conditions are added to them.
+const (
+	candidateItems = `SELECT i.id, project.id, project.name, i.item_key, i.title,
+			COALESCE(to_char(i.start_date, 'YYYY-MM-DD'), ''), COALESCE(to_char(i.end_date, 'YYYY-MM-DD'), ''),
+			s.category::text, NULL::timestamptz
+		FROM thunderdome.project_item i
+		JOIN thunderdome.project ON project.id = i.project_id
+		JOIN thunderdome.item_status s ON s.id = i.status_id
+		WHERE i.archived_at IS NULL
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.roadmap_item ri WHERE ri.roadmap_id = $1 AND ri.item_id = i.id)
+			AND ($4 = '' OR strpos(lower(i.item_key), $4) > 0 OR strpos(lower(i.title), $4) > 0)`
+	candidateReleases = `SELECT i.id, project.id, project.name, '', i.name,
+			COALESCE(to_char(i.start_date, 'YYYY-MM-DD'), ''), COALESCE(to_char(i.target_date, 'YYYY-MM-DD'), ''),
+			'', i.released_at
+		FROM thunderdome.project_release i
+		JOIN thunderdome.project ON project.id = i.project_id
+		WHERE NOT EXISTS (SELECT 1 FROM thunderdome.roadmap_item ri WHERE ri.roadmap_id = $1 AND ri.release_id = i.id)
+			AND ($4 = '' OR strpos(lower(i.name), $4) > 0)`
+)
+
+// ListRoadmapCandidates gets the work items and releases that could go on a roadmap: of the owner's projects that the
+// viewer can open, not on it already, and whose key, title or name has the text in it. Releases come first, and each
+// kind is limited.
+func (s *Service) ListRoadmapCandidates(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string,
+	viewer thunderdome.ItemViewer, text string, limit int,
+) ([]*thunderdome.RoadmapItem, error) {
+	column, ownerID, err := scopeColumn(scope)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := s.GetRoadmap(ctx, scope, roadmapID); err != nil {
+		return nil, err
+	}
+
+	candidates := make([]*thunderdome.RoadmapItem, 0)
+	for _, kind := range []string{thunderdome.RoadmapItemKindRelease, thunderdome.RoadmapItemKindItem} {
+		query := candidateItems
+		if kind == thunderdome.RoadmapItemKindRelease {
+			query = candidateReleases
+		}
+
+		rows, err := s.DB.QueryContext(ctx,
+			query+` AND `+scopeProjects(column, "$2::uuid")+` AND `+project.OpenTo("$3")+
+				` ORDER BY i.updated_at DESC, i.id LIMIT $5`,
+			roadmapID, ownerID, viewerParam(viewer), strings.ToLower(strings.TrimSpace(text)), limit,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("list roadmap candidates error: %w", err)
+		}
+
+		for rows.Next() {
+			candidate := &thunderdome.RoadmapItem{Kind: kind}
+			var releasedAt sql.NullTime
+			var id string
+			if err := rows.Scan(&id, &candidate.ProjectID, &candidate.ProjectName, &candidate.ItemKey,
+				&candidate.Title, &candidate.StartDate, &candidate.EndDate, &candidate.StatusCategory,
+				&releasedAt); err != nil {
+				_ = rows.Close()
+				return nil, fmt.Errorf("scan roadmap candidate error: %w", err)
+			}
+			if kind == thunderdome.RoadmapItemKindRelease {
+				candidate.ReleaseID = id
+			} else {
+				candidate.ItemID = id
+			}
+			if releasedAt.Valid {
+				released := releasedAt.Time
+				candidate.ReleasedAt = &released
+			}
+			candidates = append(candidates, candidate)
+		}
+		err = rows.Err()
+		_ = rows.Close()
+		if err != nil {
+			return nil, fmt.Errorf("list roadmap candidates error: %w", err)
+		}
+	}
+
+	return candidates, nil
 }

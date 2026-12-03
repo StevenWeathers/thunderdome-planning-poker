@@ -5888,6 +5888,129 @@ type RootTranslation = {
 	 */
 	releaseRemoveForbidden: string
 	/**
+	 * R​o​a​d​m​a​p​s
+	 */
+	roadmaps: string
+	/**
+	 * R​o​a​d​m​a​p
+	 */
+	roadmap: string
+	/**
+	 * C​r​e​a​t​e​ ​r​o​a​d​m​a​p
+	 */
+	roadmapCreate: string
+	/**
+	 * E​d​i​t​ ​r​o​a​d​m​a​p
+	 */
+	roadmapEdit: string
+	/**
+	 * R​o​a​d​m​a​p​ ​n​a​m​e
+	 */
+	roadmapName: string
+	/**
+	 * R​o​a​d​m​a​p​ ​s​a​v​e​d​.
+	 */
+	roadmapSaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​r​o​a​d​m​a​p​.
+	 */
+	roadmapSaveError: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​a​l​r​e​a​d​y​ ​a​ ​r​o​a​d​m​a​p​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​.
+	 */
+	roadmapExists: string
+	/**
+	 * N​o​ ​r​o​a​d​m​a​p​s​ ​y​e​t​.
+	 */
+	roadmapsNone: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​r​o​a​d​m​a​p​s​.
+	 */
+	roadmapsError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​r​o​a​d​m​a​p​.
+	 */
+	roadmapError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​r​o​a​d​m​a​p​?​ ​T​h​e​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​n​d​ ​r​e​l​e​a​s​e​s​ ​o​n​ ​i​t​ ​s​t​a​y​ ​w​h​e​r​e​ ​t​h​e​y​ ​a​r​e​.
+	 */
+	roadmapDeleteConfirm: string
+	/**
+	 * R​o​a​d​m​a​p​ ​d​e​l​e​t​e​d​.
+	 */
+	roadmapDeleted: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​d​e​l​e​t​e​ ​t​h​e​ ​r​o​a​d​m​a​p​.
+	 */
+	roadmapDeleteError: string
+	/**
+	 * {​c​o​u​n​t​}​ ​{​{​i​t​e​m​|​i​t​e​m​s​}​}
+	 * @param {number} count
+	 */
+	roadmapItemCount: RequiredParams<'count'>
+	/**
+	 * N​o​t​h​i​n​g​ ​o​n​ ​t​h​i​s​ ​r​o​a​d​m​a​p​ ​y​e​t​.​ ​A​d​d​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​n​d​ ​r​e​l​e​a​s​e​s​ ​t​o​ ​p​l​a​n​ ​t​h​e​m​ ​o​v​e​r​ ​t​i​m​e​.
+	 */
+	roadmapItemsNone: string
+	/**
+	 * A​d​d​ ​t​o​ ​r​o​a​d​m​a​p
+	 */
+	roadmapAddItems: string
+	/**
+	 * S​e​a​r​c​h​ ​k​e​y​,​ ​t​i​t​l​e​ ​o​r​ ​n​a​m​e
+	 */
+	roadmapAddSearch: string
+	/**
+	 * A​d​d​ ​{​c​o​u​n​t​}​ ​s​e​l​e​c​t​e​d
+	 * @param {number} count
+	 */
+	roadmapAddSelected: RequiredParams<'count'>
+	/**
+	 * N​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​o​r​ ​r​e​l​e​a​s​e​s​ ​t​o​ ​a​d​d​.
+	 */
+	roadmapCandidatesNone: string
+	/**
+	 * A​d​d​e​d​ ​t​o​ ​t​h​e​ ​r​o​a​d​m​a​p​.
+	 */
+	roadmapItemsAdded: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​a​d​d​ ​t​o​ ​t​h​e​ ​r​o​a​d​m​a​p​.
+	 */
+	roadmapItemsAddError: string
+	/**
+	 * T​h​a​t​ ​c​a​n​'​t​ ​b​e​ ​p​u​t​ ​o​n​ ​t​h​i​s​ ​r​o​a​d​m​a​p​.
+	 */
+	roadmapItemInvalid: string
+	/**
+	 * T​h​i​s​ ​r​o​a​d​m​a​p​ ​i​s​ ​f​u​l​l​.
+	 */
+	roadmapFull: string
+	/**
+	 * R​e​m​o​v​e​ ​{​n​a​m​e​}​ ​f​r​o​m​ ​t​h​e​ ​r​o​a​d​m​a​p
+	 * @param {string} name
+	 */
+	roadmapItemRemove: RequiredParams<'name'>
+	/**
+	 * R​e​m​o​v​e​d​ ​f​r​o​m​ ​t​h​e​ ​r​o​a​d​m​a​p​.
+	 */
+	roadmapItemRemoved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​r​e​m​o​v​e​ ​f​r​o​m​ ​t​h​e​ ​r​o​a​d​m​a​p​.
+	 */
+	roadmapItemRemoveError: string
+	/**
+	 * Y​o​u​ ​c​a​n​'​t​ ​o​p​e​n​ ​t​h​i​s​ ​p​r​o​j​e​c​t
+	 */
+	roadmapRestricted: string
+	/**
+	 * R​e​l​e​a​s​e
+	 */
+	roadmapKindRelease: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m
+	 */
+	roadmapKindItem: string
+	/**
 	 * B​a​c​k​l​o​g
 	 */
 	backlog: string
@@ -14105,6 +14228,126 @@ export type TranslationFunctions = {
 	 * Only project admins can take items out of a released release.
 	 */
 	releaseRemoveForbidden: () => LocalizedString
+	/**
+	 * Roadmaps
+	 */
+	roadmaps: () => LocalizedString
+	/**
+	 * Roadmap
+	 */
+	roadmap: () => LocalizedString
+	/**
+	 * Create roadmap
+	 */
+	roadmapCreate: () => LocalizedString
+	/**
+	 * Edit roadmap
+	 */
+	roadmapEdit: () => LocalizedString
+	/**
+	 * Roadmap name
+	 */
+	roadmapName: () => LocalizedString
+	/**
+	 * Roadmap saved.
+	 */
+	roadmapSaved: () => LocalizedString
+	/**
+	 * Failed to save the roadmap.
+	 */
+	roadmapSaveError: () => LocalizedString
+	/**
+	 * There is already a roadmap with that name.
+	 */
+	roadmapExists: () => LocalizedString
+	/**
+	 * No roadmaps yet.
+	 */
+	roadmapsNone: () => LocalizedString
+	/**
+	 * Failed to load roadmaps.
+	 */
+	roadmapsError: () => LocalizedString
+	/**
+	 * Failed to load the roadmap.
+	 */
+	roadmapError: () => LocalizedString
+	/**
+	 * Delete this roadmap? The work items and releases on it stay where they are.
+	 */
+	roadmapDeleteConfirm: () => LocalizedString
+	/**
+	 * Roadmap deleted.
+	 */
+	roadmapDeleted: () => LocalizedString
+	/**
+	 * Failed to delete the roadmap.
+	 */
+	roadmapDeleteError: () => LocalizedString
+	/**
+	 * {count} {{item|items}}
+	 */
+	roadmapItemCount: (arg: { count: number }) => LocalizedString
+	/**
+	 * Nothing on this roadmap yet. Add work items and releases to plan them over time.
+	 */
+	roadmapItemsNone: () => LocalizedString
+	/**
+	 * Add to roadmap
+	 */
+	roadmapAddItems: () => LocalizedString
+	/**
+	 * Search key, title or name
+	 */
+	roadmapAddSearch: () => LocalizedString
+	/**
+	 * Add {count} selected
+	 */
+	roadmapAddSelected: (arg: { count: number }) => LocalizedString
+	/**
+	 * No work items or releases to add.
+	 */
+	roadmapCandidatesNone: () => LocalizedString
+	/**
+	 * Added to the roadmap.
+	 */
+	roadmapItemsAdded: () => LocalizedString
+	/**
+	 * Failed to add to the roadmap.
+	 */
+	roadmapItemsAddError: () => LocalizedString
+	/**
+	 * That can't be put on this roadmap.
+	 */
+	roadmapItemInvalid: () => LocalizedString
+	/**
+	 * This roadmap is full.
+	 */
+	roadmapFull: () => LocalizedString
+	/**
+	 * Remove {name} from the roadmap
+	 */
+	roadmapItemRemove: (arg: { name: string }) => LocalizedString
+	/**
+	 * Removed from the roadmap.
+	 */
+	roadmapItemRemoved: () => LocalizedString
+	/**
+	 * Failed to remove from the roadmap.
+	 */
+	roadmapItemRemoveError: () => LocalizedString
+	/**
+	 * You can't open this project
+	 */
+	roadmapRestricted: () => LocalizedString
+	/**
+	 * Release
+	 */
+	roadmapKindRelease: () => LocalizedString
+	/**
+	 * Work item
+	 */
+	roadmapKindItem: () => LocalizedString
 	/**
 	 * Backlog
 	 */

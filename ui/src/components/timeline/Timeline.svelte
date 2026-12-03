@@ -47,22 +47,42 @@
       </div>
       {#each layout.bars as bar (bar.entry.id)}
         <div class="flex items-center border-b border-gray-100 dark:border-gray-700/50" data-testid="timeline-row">
-          <a
-            href={bar.entry.href}
-            class="sticky start-0 z-20 w-56 shrink-0 truncate bg-white px-3 py-2 text-sm text-blue-600 hover:underline dark:bg-gray-800 dark:text-sky-400"
-            title={bar.entry.label}
-          >
-            {bar.entry.label}
-          </a>
-          <div class="relative h-8" style="width: {layout.days * pixels}px">
+          {#if bar.entry.href}
             <a
               href={bar.entry.href}
-              class="absolute top-1.5 h-5 rounded {bar.entry.color} opacity-90 hover:opacity-100"
-              style="inset-inline-start: {bar.offset * pixels}px; width: {bar.length * pixels}px; min-width: 6px"
-              aria-label="{bar.entry.label}, {bar.entry.title}"
-              title={bar.entry.title}
-              data-testid="timeline-bar"
-            ></a>
+              class="sticky start-0 z-20 w-56 shrink-0 truncate bg-white px-3 py-2 text-sm text-blue-600 hover:underline dark:bg-gray-800 dark:text-sky-400"
+              title={bar.entry.label}
+            >
+              {bar.entry.label}
+            </a>
+          {:else}
+            <span
+              class="sticky start-0 z-20 w-56 shrink-0 truncate bg-white px-3 py-2 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300"
+              title={bar.entry.label}
+            >
+              {bar.entry.label}
+            </span>
+          {/if}
+          <div class="relative h-8" style="width: {layout.days * pixels}px">
+            {#if bar.entry.href}
+              <a
+                href={bar.entry.href}
+                class="absolute top-1.5 h-5 rounded {bar.entry.color} opacity-90 hover:opacity-100"
+                style="inset-inline-start: {bar.offset * pixels}px; width: {bar.length * pixels}px; min-width: 6px"
+                aria-label="{bar.entry.label}, {bar.entry.title}"
+                title={bar.entry.title}
+                data-testid="timeline-bar"
+              ></a>
+            {:else}
+              <span
+                class="absolute top-1.5 h-5 rounded {bar.entry.color} opacity-90"
+                style="inset-inline-start: {bar.offset * pixels}px; width: {bar.length * pixels}px; min-width: 6px"
+                role="img"
+                aria-label="{bar.entry.label}, {bar.entry.title}"
+                title={bar.entry.title}
+                data-testid="timeline-bar"
+              ></span>
+            {/if}
           </div>
         </div>
       {/each}
@@ -84,7 +104,11 @@
     <ul class="mt-1 flex flex-wrap gap-x-4 gap-y-1">
       {#each layout.undated as entry (entry.id)}
         <li>
-          <a href={entry.href} class="text-blue-600 hover:underline dark:text-sky-400">{entry.label}</a>
+          {#if entry.href}
+            <a href={entry.href} class="text-blue-600 hover:underline dark:text-sky-400">{entry.label}</a>
+          {:else}
+            <span>{entry.label}</span>
+          {/if}
         </li>
       {/each}
     </ul>

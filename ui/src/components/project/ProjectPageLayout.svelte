@@ -13,6 +13,7 @@
     SquareKanban,
     Rocket,
     ChartGantt,
+    Route,
     ListOrdered,
     ChartLine,
     ClipboardClock,
@@ -80,6 +81,13 @@
             label: $LL.timeline(),
             path: `${appRoutes.projects}/${projectId}/timeline`,
             icon: ChartGantt,
+            enabled: true,
+          },
+          {
+            name: 'roadmaps',
+            label: $LL.roadmaps(),
+            path: `${appRoutes.projects}/${projectId}/roadmaps`,
+            icon: Route,
             enabled: true,
           },
           {

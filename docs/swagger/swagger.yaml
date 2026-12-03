@@ -9914,6 +9914,53 @@ paths:
       summary: Update Roadmap
       tags:
       - roadmap
+  /organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/candidates:
+    get:
+      description: 'get the work items and releases that could go on a roadmap: of
+        the owner''s projects the person can open, not on it already, with the text
+        in their key, title or name. Releases come first, and each kind is limited
+        to 20.'
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: text to find in the key, title or name
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RoadmapItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Candidates
+      tags:
+      - roadmap
   /organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/items:
     get:
       description: get the work items and releases on a roadmap in order. Those of
@@ -11263,6 +11310,53 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Roadmap
+      tags:
+      - roadmap
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/candidates:
+    get:
+      description: 'get the work items and releases that could go on a roadmap: of
+        the owner''s projects the person can open, not on it already, with the text
+        in their key, title or name. Releases come first, and each kind is limited
+        to 20.'
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: text to find in the key, title or name
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RoadmapItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Candidates
       tags:
       - roadmap
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/items:
@@ -13467,6 +13561,53 @@ paths:
       summary: Update Roadmap
       tags:
       - roadmap
+  /organizations/{orgId}/roadmaps/{roadmapId}/candidates:
+    get:
+      description: 'get the work items and releases that could go on a roadmap: of
+        the owner''s projects the person can open, not on it already, with the text
+        in their key, title or name. Releases come first, and each kind is limited
+        to 20.'
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: text to find in the key, title or name
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RoadmapItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Candidates
+      tags:
+      - roadmap
   /organizations/{orgId}/roadmaps/{roadmapId}/items:
     get:
       description: get the work items and releases on a roadmap in order. Those of
@@ -14809,6 +14950,53 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Roadmap
+      tags:
+      - roadmap
+  /organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/candidates:
+    get:
+      description: 'get the work items and releases that could go on a roadmap: of
+        the owner''s projects the person can open, not on it already, with the text
+        in their key, title or name. Releases come first, and each kind is limited
+        to 20.'
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: text to find in the key, title or name
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RoadmapItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Candidates
       tags:
       - roadmap
   /organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/items:
@@ -19578,6 +19766,53 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Roadmap
+      tags:
+      - roadmap
+  /projects/{projectId}/roadmaps/{roadmapId}/candidates:
+    get:
+      description: 'get the work items and releases that could go on a roadmap: of
+        the owner''s projects the person can open, not on it already, with the text
+        in their key, title or name. Releases come first, and each kind is limited
+        to 20.'
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: text to find in the key, title or name
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RoadmapItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Candidates
       tags:
       - roadmap
   /projects/{projectId}/roadmaps/{roadmapId}/items:
@@ -25496,6 +25731,53 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Roadmap
+      tags:
+      - roadmap
+  /teams/{teamId}/roadmaps/{roadmapId}/candidates:
+    get:
+      description: 'get the work items and releases that could go on a roadmap: of
+        the owner''s projects the person can open, not on it already, with the text
+        in their key, title or name. Releases come first, and each kind is limited
+        to 20.'
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      - description: text to find in the key, title or name
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RoadmapItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Candidates
       tags:
       - roadmap
   /teams/{teamId}/roadmaps/{roadmapId}/items:

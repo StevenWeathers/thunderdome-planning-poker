@@ -1020,6 +1020,26 @@ and delete releases. Everyone who can open the project can put items in upcoming
   including by moving them to another release.
 - Deleting a release keeps its work items, which are then in no release.
 
+### Roadmaps
+
+A **Roadmap** plans work items and releases over time on a timeline. Roadmaps belong to a project, team, department or
+organization, and are under **Roadmaps** in their navigation (for a department, on its page). A roadmap of a team,
+department or organization brings together work from several projects. Roadmaps are free.
+
+- Everyone who can see the project, team, department or organization can read its roadmaps. Its admins create, rename
+  and delete them, and add and remove what is on them.
+- A roadmap holds work items and releases. It refers to them rather than copying them, so their dates, status and title
+  are always those of the project. Dates are changed on the work item or release, and show on the timeline. Items
+  without dates are listed under **Without dates**. Taking something off a roadmap, or deleting the roadmap, doesn't
+  change the work item or release.
+- **Add to roadmap** lists the work items and releases of the owner's projects that you can open, which can be searched
+  by key, title or name. A project's roadmap holds that project's work only. A team's holds the projects it owns or takes
+  part in, a department's those of the department and its teams, and an organization's everything below it. A roadmap
+  holds up to 500 items.
+- If you can't open a project, you still see its work on a roadmap, but only as the key, title, dates and status
+  colour. There is no link, and the project, description and people aren't shown.
+- A roadmap name is unique for its project, team, department or organization, ignoring case.
+
 ### Watching and Notifications
 
 Work item notices appear under the bell at the top of the page. No email is sent, and you are never told about your own

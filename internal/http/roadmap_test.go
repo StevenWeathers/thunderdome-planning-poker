@@ -22,6 +22,8 @@ type roadmapStub struct {
 	input  thunderdome.RoadmapInput
 	item   thunderdome.RoadmapItemInput
 	viewer thunderdome.ItemViewer
+	text   string
+	limit  int
 }
 
 func (s *roadmapStub) ListRoadmaps(_ context.Context, scope thunderdome.RoadmapScope) ([]*thunderdome.Roadmap, error) {
@@ -175,6 +177,53 @@ func TestRoadmapHandlers(t *testing.T) {
 			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
 			if tt.check != nil {
 				tt.check(t, stub)
+			}
+		})
+	}
+}
+
+func (s *roadmapStub) ListRoadmapCandidates(_ context.Context, scope thunderdome.RoadmapScope, _ string,
+	viewer thunderdome.ItemViewer, text string, limit int,
+) ([]*thunderdome.RoadmapItem, error) {
+	s.scope, s.viewer, s.text, s.limit = scope, viewer, text, limit
+	return []*thunderdome.RoadmapItem{}, s.err
+}
+
+func TestRoadmapCandidates(t *testing.T) {
+	validate = validator.New()
+
+	tests := []struct {
+		name   string
+		query  string
+		err    error
+		status int
+		text   string
+	}{
+		{name: "lists with the text trimmed", query: "?q=%20Login%20", status: http.StatusOK, text: "Login"},
+		{name: "lists without text", status: http.StatusOK},
+		{name: "text too long", query: "?q=" + strings.Repeat("a", roadmapCandidateTextMaxLength+1),
+			status: http.StatusBadRequest},
+		{name: "missing roadmap", err: thunderdome.ErrRoadmapNotFound, status: http.StatusNotFound},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &roadmapStub{err: tt.err}
+			s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), RoadmapDataSvc: stub}
+			ctx := context.WithValue(context.Background(), contextKeyUserID, ownerUserID)
+			ctx = context.WithValue(ctx, contextKeyUserType, thunderdome.RegisteredUserType)
+			req := httptest.NewRequestWithContext(ctx, http.MethodGet, "/"+tt.query, nil)
+			req.SetPathValue("orgId", scopeProjectID)
+			req.SetPathValue("roadmapId", scopeLookupID)
+			rec := httptest.NewRecorder()
+
+			s.handleGetRoadmapCandidates("orgId")(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			if tt.status == http.StatusOK {
+				assert.Equal(t, tt.text, stub.text)
+				assert.Equal(t, thunderdome.RoadmapCandidatesLimit, stub.limit)
+				assert.Equal(t, thunderdome.RoadmapScope{OrganizationID: scopeProjectID}, stub.scope)
 			}
 		})
 	}

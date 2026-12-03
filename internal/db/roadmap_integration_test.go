@@ -201,3 +201,75 @@ func TestRoadmap(t *testing.T) {
 		assert.ErrorIs(t, err, thunderdome.ErrRoadmapNotFound)
 	})
 }
+
+func TestRoadmapCandidates(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	roadmaps := &roadmap.Service{DB: d.DB, Logger: d.Logger}
+	insert := func(query string, args ...any) string { return insertID(t, d, query, args...) }
+	f := newProjectFixture(insert)
+	author := insertUser(t, d)
+	teamMember := insertUser(t, d)
+	_, err := d.DB.Exec(`INSERT INTO thunderdome.team_user (team_id, user_id, role) VALUES ($1, $2, 'MEMBER')`,
+		f.team, teamMember)
+	require.NoError(t, err)
+
+	newItem := func(projectID string, title string) string {
+		lookups, err := items.GetProjectItemLookups(ctx, projectID)
+		require.NoError(t, err)
+		item, err := items.CreateItem(ctx, projectID, author,
+			thunderdome.ItemInput{Title: title, TypeID: findLookup(lookups.Types, "task").ID})
+		require.NoError(t, err)
+		return item.ID
+	}
+	login := newItem(f.teamProject, "Login page")
+	newItem(f.teamProject, "Billing")
+	newItem(f.deptProject, "Department login")
+	newItem(f.soloProject, "Solo login")
+	_, err = items.CreateRelease(ctx, f.teamProject, author, thunderdome.ReleaseInput{Name: "Login release"})
+	require.NoError(t, err)
+
+	scope := thunderdome.RoadmapScope{OrganizationID: f.org}
+	r, err := roadmaps.CreateRoadmap(ctx, scope, author, thunderdome.RoadmapInput{Name: "Plan"})
+	require.NoError(t, err)
+	titles := func(viewer thunderdome.ItemViewer, text string) []string {
+		found, err := roadmaps.ListRoadmapCandidates(ctx, scope, r.ID, viewer, text, 20)
+		require.NoError(t, err)
+		names := make([]string, 0, len(found))
+		for _, candidate := range found {
+			names = append(names, candidate.Title)
+		}
+		return names
+	}
+	admin := thunderdome.ItemViewer{UserID: author, IsAdmin: true}
+	member := thunderdome.ItemViewer{UserID: teamMember}
+
+	t.Run("lists the owner's releases then work items, from projects the viewer can open", func(t *testing.T) {
+		assert.Equal(t, []string{"Login release"},
+			titles(admin, "release"))
+		assert.ElementsMatch(t, []string{"Login release", "Login page", "Billing", "Department login"}, titles(admin, ""))
+		// the department's project is not open to a team member, and the solo team's is outside the organization
+		assert.ElementsMatch(t, []string{"Login release", "Login page", "Billing"}, titles(member, ""))
+	})
+
+	t.Run("finds by key or title ignoring case, and skips what is on the roadmap", func(t *testing.T) {
+		assert.ElementsMatch(t, []string{"Login release", "Login page", "Department login"}, titles(admin, " LOGIN "))
+		assert.Equal(t, []string{"Login page"}, titles(admin, "team-1"))
+
+		_, err := roadmaps.AddRoadmapItem(ctx, scope, r.ID, author, admin, thunderdome.RoadmapItemInput{ItemID: login})
+		require.NoError(t, err)
+		assert.ElementsMatch(t, []string{"Login release", "Department login"}, titles(admin, "login"))
+	})
+
+	t.Run("is limited for each kind", func(t *testing.T) {
+		found, err := roadmaps.ListRoadmapCandidates(ctx, scope, r.ID, admin, "", 1)
+		require.NoError(t, err)
+		assert.Len(t, found, 2)
+	})
+
+	t.Run("needs a roadmap of the owner", func(t *testing.T) {
+		_, err := roadmaps.ListRoadmapCandidates(ctx, thunderdome.RoadmapScope{TeamID: f.team}, r.ID, admin, "", 20)
+		assert.ErrorIs(t, err, thunderdome.ErrRoadmapNotFound)
+	})
+}

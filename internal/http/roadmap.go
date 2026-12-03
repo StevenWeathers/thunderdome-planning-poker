@@ -2,12 +2,17 @@ package http
 
 import (
 	"net/http"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // The roadmap handlers serve every owner of roadmaps: a project, a team, a department or an organization. Each is made
 // with the name of the path value holding the owner's ID.
+
+// roadmapCandidateTextMaxLength is the longest text to find roadmap candidates by
+const roadmapCandidateTextMaxLength = 100
 
 type roadmapRequestBody struct {
 	Name        string `json:"name" validate:"required"`
@@ -388,5 +393,51 @@ func (s *Service) handleRoadmapItemRemove(pathName string) http.HandlerFunc {
 		}
 
 		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleGetRoadmapCandidates gets the work items and releases that could go on a roadmap
+//
+//	@Summary		Get Roadmap Candidates
+//	@Description	get the work items and releases that could go on a roadmap: of the owner's projects the person can open, not on it already, with the text in their key, title or name. Releases come first, and each kind is limited to 20.
+//	@Tags			roadmap
+//	@Produce		json
+//	@Param			roadmapId	path		string	true	"the roadmap ID"
+//	@Param			q			query		string	false	"text to find in the key, title or name"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.RoadmapItem}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/roadmaps/{roadmapId}/candidates [get]
+//	@Router			/teams/{teamId}/roadmaps/{roadmapId}/candidates [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/candidates [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/candidates [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/candidates [get]
+//	@Router			/organizations/{orgId}/roadmaps/{roadmapId}/candidates [get]
+func (s *Service) handleGetRoadmapCandidates(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		scope, ok := s.roadmapScope(w, r, pathName)
+		if !ok {
+			return
+		}
+		ids, ok := s.pathIDs(w, r, "roadmapId")
+		if !ok {
+			return
+		}
+		text := strings.TrimSpace(r.URL.Query().Get("q"))
+		if utf8.RuneCountInString(text) > roadmapCandidateTextMaxLength {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrRoadmapInvalid.Error()))
+			return
+		}
+
+		candidates, err := s.RoadmapDataSvc.ListRoadmapCandidates(r.Context(), scope, ids[0], itemViewer(r), text,
+			thunderdome.RoadmapCandidatesLimit)
+		if err != nil {
+			s.workItemFailure(w, r, "list roadmap candidates", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, candidates, nil)
 	}
 }

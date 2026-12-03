@@ -124,3 +124,6 @@ type RoadmapItem struct {
 	ReleasedAt *time.Time `json:"releasedAt,omitempty"`
 	Restricted bool       `json:"restricted"`
 }
+
+// RoadmapCandidatesLimit is the most work items, and the most releases, listed as ones to put on a roadmap
+const RoadmapCandidatesLimit = 20
