@@ -41,6 +41,8 @@ export type RoadmapItem = {
   /** todo, in_progress or done, empty for a release */
   statusCategory: string;
   archived: boolean;
+  /** the viewer may change the dates: of a work item as a project member who isn't a viewer, of a release as a project admin */
+  canEdit: boolean;
   releasedAt?: string;
   /** the viewer can't open the project, so only the key, title, dates and status category are given */
   restricted: boolean;

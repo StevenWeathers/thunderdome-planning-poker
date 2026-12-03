@@ -32,6 +32,7 @@ const item = (id: string, extra: Partial<RoadmapItem> = {}): RoadmapItem => ({
   statusCategory: 'todo',
   type: { name: 'Story', key: 'story', isGlobal: true, color: '' },
   archived: false,
+  canEdit: true,
   restricted: false,
   ...extra,
 });

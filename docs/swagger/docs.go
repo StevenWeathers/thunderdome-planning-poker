@@ -44199,6 +44199,10 @@ const docTemplate = `{
                 "archived": {
                     "type": "boolean"
                 },
+                "canEdit": {
+                    "description": "CanEdit is whether the viewer may change the dates: of a work item, as a project member who is not a viewer, and\nof a release, as a project admin",
+                    "type": "boolean"
+                },
                 "endDate": {
                     "type": "string"
                 },

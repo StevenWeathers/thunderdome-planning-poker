@@ -120,6 +120,9 @@ type RoadmapItem struct {
 	// StatusCategory is todo, in_progress or done, empty for a release
 	StatusCategory string `json:"statusCategory"`
 	Archived       bool   `json:"archived"`
+	// CanEdit is whether the viewer may change the dates: of a work item, as a project member who is not a viewer, and
+	// of a release, as a project admin
+	CanEdit bool `json:"canEdit"`
 	// ReleasedAt is set once a release is released
 	ReleasedAt *time.Time `json:"releasedAt,omitempty"`
 	Restricted bool       `json:"restricted"`

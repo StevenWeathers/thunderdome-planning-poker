@@ -115,6 +115,35 @@ func TestRoadmap(t *testing.T) {
 		assert.Equal(t, 3, got.ItemCount)
 	})
 
+	t.Run("who may change the dates follows the project's rules", func(t *testing.T) {
+		r := create(teamScope, "Editable")
+		for _, input := range []thunderdome.RoadmapItemInput{{ItemID: teamItem}, {ReleaseID: release.ID}} {
+			_, err := roadmaps.AddRoadmapItem(ctx, teamScope, r.ID, author, admin, input)
+			require.NoError(t, err)
+		}
+		teamAdmin := insertUser(t, d)
+		_, err := d.DB.Exec(`INSERT INTO thunderdome.team_user (team_id, user_id, role) VALUES ($1, $2, 'ADMIN')`,
+			f.team, teamAdmin)
+		require.NoError(t, err)
+		viewerOnly := insertUser(t, d)
+		_, err = d.DB.Exec(`INSERT INTO thunderdome.team_user (team_id, user_id, role) VALUES ($1, $2, 'VIEWER')`,
+			f.team, viewerOnly)
+		require.NoError(t, err)
+
+		canEdit := func(viewer thunderdome.ItemViewer) []bool {
+			listed, err := roadmaps.ListRoadmapItems(ctx, teamScope, r.ID, viewer)
+			require.NoError(t, err)
+			require.Len(t, listed, 2)
+			return []bool{listed[0].CanEdit, listed[1].CanEdit}
+		}
+
+		// a work item, then a release
+		assert.Equal(t, []bool{true, true}, canEdit(admin), "global admins change everything")
+		assert.Equal(t, []bool{true, true}, canEdit(thunderdome.ItemViewer{UserID: teamAdmin}))
+		assert.Equal(t, []bool{true, false}, canEdit(member), "members change work items, not releases")
+		assert.Equal(t, []bool{false, false}, canEdit(thunderdome.ItemViewer{UserID: viewerOnly}))
+	})
+
 	t.Run("a viewer who can't open a project sees only the key, title, dates and status", func(t *testing.T) {
 		r := create(orgScope, "Restricted")
 		_, err := roadmaps.AddRoadmapItem(ctx, orgScope, r.ID, author, admin, thunderdome.RoadmapItemInput{ItemID: deptItem})

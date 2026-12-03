@@ -112,6 +112,10 @@ func (s *Service) listItems(ctx context.Context, roadmapID string, viewer thunde
 		return nil, fmt.Errorf("list roadmap items error: %w", err)
 	}
 
+	if err := s.markEditable(ctx, viewer, items); err != nil {
+		return nil, err
+	}
+
 	return items, nil
 }
 
@@ -321,4 +325,41 @@ func (s *Service) ListRoadmapCandidates(ctx context.Context, scope thunderdome.R
 	}
 
 	return candidates, nil
+}
+
+// markEditable sets whether the viewer may change the dates of each item, as the project's routes decide it: a
+// work item by anyone in the project but a viewer, a release by a project admin. Global admins may change all.
+func (s *Service) markEditable(ctx context.Context, viewer thunderdome.ItemViewer, items []*thunderdome.RoadmapItem) error {
+	projects := &project.Service{DB: s.DB, Logger: s.Logger}
+	roles := make(map[string]string)
+
+	for _, item := range items {
+		if item.Restricted || item.Archived {
+			continue
+		}
+		if viewer.IsAdmin {
+			item.CanEdit = true
+			continue
+		}
+
+		role, known := roles[item.ProjectID]
+		if !known {
+			member, found, err := projects.IsUserProjectMember(ctx, viewer.UserID, item.ProjectID)
+			if err != nil {
+				return fmt.Errorf("check roadmap item access error: %w", err)
+			}
+			if member {
+				role = found
+			}
+			roles[item.ProjectID] = role
+		}
+
+		if item.Kind == thunderdome.RoadmapItemKindRelease {
+			item.CanEdit = role == thunderdome.AdminUserType
+		} else {
+			item.CanEdit = role != "" && role != thunderdome.EntityViewerUserType
+		}
+	}
+
+	return nil
 }

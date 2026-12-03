@@ -27,6 +27,7 @@ const item = (id: string, extra: Record<string, any> = {}) => ({
   endDate: '2027-02-01',
   statusCategory: 'todo',
   archived: false,
+  canEdit: true,
   restricted: false,
   ...extra,
 });
@@ -300,5 +301,45 @@ describe('Roadmap view and dates', () => {
 
     await expect.element(page.getByTestId('timeline-bar')).toBeInTheDocument();
     expect(page.getByTestId('timeline-handle-start').query()).toBeNull();
+  });
+});
+
+describe('Roadmap dates the viewer may not change', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
+  it('only offers dragging to the work the viewer may change', async () => {
+    const { xfetch } = setup(
+      'MEMBER',
+      { roadmapId: 'r1' },
+      {
+        '/api/teams/t1/roadmaps/r1': { data: roadmap('r1', '2027 H1') },
+        '/api/teams/t1/roadmaps/r1/items': {
+          data: [
+            item('a', { title: 'Login page' }),
+            item('b', {
+              kind: 'release',
+              itemId: undefined,
+              releaseId: 'rel-1',
+              itemKey: '',
+              title: 'Launch',
+              canEdit: false,
+            }),
+          ],
+        },
+      },
+    );
+
+    const bars = page.getByTestId('timeline-bar');
+    await expect.element(bars).toHaveLength(2);
+    // handles are those of the one bar that can be changed
+    await expect.element(page.getByTestId('timeline-handle-start')).toHaveLength(1);
+    await expect.element(bars.nth(0).getByTestId('timeline-handle-start')).toBeInTheDocument();
+
+    (bars.nth(1).element() as HTMLElement).focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(xfetch).not.toHaveBeenCalledWith(expect.stringContaining('/releases/rel-1'), expect.anything());
   });
 });

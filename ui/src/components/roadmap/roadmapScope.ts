@@ -125,7 +125,7 @@ export function roadmapItemHref(item: RoadmapItem): string {
 }
 
 /**
- * what the timeline draws for the roadmap's items. Dates can be changed of those the viewer can open, when editable.
+ * what the timeline draws for the roadmap's items. Dates can be changed of those the viewer may change, when editable.
  * groupOf names the group of an item, when they are grouped.
  */
 export function roadmapRows(
@@ -145,7 +145,7 @@ export function roadmapRows(
           : 'bg-violet-500'
         : (categoryColor[item.statusCategory] ?? categoryColor.todo),
     title: [item.startDate, item.endDate].filter(Boolean).join(' – '),
-    editable: editable && !item.restricted && !item.archived,
+    editable: editable && item.canEdit && !item.restricted && !item.archived,
     group: groupOf?.(item),
   }));
 }
