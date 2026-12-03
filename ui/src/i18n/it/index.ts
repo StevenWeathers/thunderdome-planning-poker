@@ -1535,6 +1535,8 @@ const it: Translation = {
   roadmapUpdateError: 'Impossibile pubblicare l’aggiornamento.',
   roadmapUpdatesShowAll: 'Mostra tutti gli aggiornamenti ({count})',
   roadmapUpdatesShowLess: 'Mostra solo l’ultimo',
+  roadmapExport: 'Esporta CSV',
+  roadmapColumnKey: 'Chiave',
   roadmapDatesError: 'Impossibile modificare le date. Potresti non avere il permesso, o sono in ordine errato.',
   backlog: 'Backlog',
   workItemSprint: 'Sprint',

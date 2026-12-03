@@ -1520,6 +1520,8 @@ const fa: Translation = {
   roadmapUpdateError: 'ارسال به‌روزرسانی ناموفق بود.',
   roadmapUpdatesShowAll: 'نمایش همه به‌روزرسانی‌ها ({count})',
   roadmapUpdatesShowLess: 'نمایش فقط آخرین مورد',
+  roadmapExport: 'خروجی CSV',
+  roadmapColumnKey: 'کلید',
   roadmapDatesError: 'تغییر تاریخ‌ها ناموفق بود. ممکن است اجازه نداشته باشید، یا ترتیب آن‌ها نادرست باشد.',
   backlog: 'بک‌لاگ',
   workItemSprint: 'اسپرینت',

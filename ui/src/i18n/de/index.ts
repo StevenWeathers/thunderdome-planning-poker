@@ -1539,6 +1539,8 @@ const de: Translation = {
   roadmapUpdateError: 'Das Update konnte nicht veröffentlicht werden.',
   roadmapUpdatesShowAll: 'Alle Updates anzeigen ({count})',
   roadmapUpdatesShowLess: 'Nur das neueste anzeigen',
+  roadmapExport: 'CSV exportieren',
+  roadmapColumnKey: 'Schlüssel',
   roadmapDatesError:
     'Die Daten konnten nicht geändert werden. Möglicherweise fehlt die Berechtigung, oder sie sind in falscher Reihenfolge.',
   backlog: 'Backlog',

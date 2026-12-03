@@ -1,4 +1,5 @@
 import type { RoadmapItem } from '../../types/roadmap';
+import { csvCell } from '../report/timesheet';
 
 export type Counted = { done: number; total: number };
 
@@ -44,4 +45,67 @@ export function blockerConflicts(items: RoadmapItem[]): Map<string, RoadmapItem[
   }
 
   return conflicts;
+}
+
+export type RoadmapCsvLabels = {
+  key: string;
+  title: string;
+  type: string;
+  release: string;
+  project: string;
+  status: string;
+  start: string;
+  end: string;
+  progress: string;
+  blockedBy: string;
+  /** the names of the status categories, by category */
+  categories: Record<string, string>;
+};
+
+/**
+ * one line for each item, as the viewer is given it, so the work of projects they can't open has only its key, title,
+ * dates and status. Spreadsheets get the progress as done of total, and what blocks it as keys.
+ */
+export function roadmapCsv(items: RoadmapItem[], labels: RoadmapCsvLabels): string {
+  const byId = new Map(items.map(item => [item.id, item]));
+  const lines = [
+    [
+      labels.key,
+      labels.title,
+      labels.type,
+      labels.project,
+      labels.status,
+      labels.start,
+      labels.end,
+      labels.progress,
+      labels.blockedBy,
+    ]
+      .map(csvCell)
+      .join(','),
+  ];
+
+  for (const item of items) {
+    const counted = roadmapItemProgress(item);
+    lines.push(
+      [
+        item.itemKey,
+        item.title,
+        item.kind === 'release' ? labels.release : (item.type?.name ?? ''),
+        item.projectName ?? '',
+        item.kind === 'release' ? '' : (item.status?.name ?? labels.categories[item.statusCategory] ?? ''),
+        item.startDate,
+        item.endDate,
+        counted ? `${counted.done}/${counted.total}` : '',
+        (item.blockedBy ?? [])
+          .map(id => byId.get(id))
+          .filter((blocker): blocker is RoadmapItem => !!blocker)
+          .map(blocker => blocker.itemKey || blocker.title)
+          .join(' '),
+      ]
+        .map(csvCell)
+        .join(','),
+    );
+  }
+
+  return lines.join('\r\n') + '\r\n';
 }

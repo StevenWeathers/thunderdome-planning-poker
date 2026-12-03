@@ -1054,6 +1054,8 @@ department or organization brings together work from several projects. Roadmaps 
 - **Health.** An admin can post a status update on a roadmap: **On track**, **At risk** or **Off track**, with a note.
   The latest update is the roadmap's health, shown on the roadmap and in the list of roadmaps. The roadmap shows the
   latest update, and **Show all updates** lists the earlier ones, newest first.
+- **Export CSV** downloads what the roadmap shows with its current filters: key, title, type, project, status, dates,
+  progress and what blocks each item. Work in a project you can't open has only the key, title, dates and status.
 
 ### Watching and Notifications
 

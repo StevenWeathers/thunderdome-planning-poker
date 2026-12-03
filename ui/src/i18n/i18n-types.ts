@@ -6141,6 +6141,14 @@ type RootTranslation = {
 	 */
 	roadmapUpdatesShowLess: string
 	/**
+	 * E​x​p​o​r​t​ ​C​S​V
+	 */
+	roadmapExport: string
+	/**
+	 * K​e​y
+	 */
+	roadmapColumnKey: string
+	/**
 	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​d​a​t​e​s​.​ ​Y​o​u​ ​m​a​y​ ​n​o​t​ ​b​e​ ​a​l​l​o​w​e​d​ ​t​o​,​ ​o​r​ ​t​h​e​y​ ​a​r​e​ ​o​u​t​ ​o​f​ ​o​r​d​e​r​.
 	 */
 	roadmapDatesError: string
@@ -14606,6 +14614,14 @@ export type TranslationFunctions = {
 	 * Show only the latest
 	 */
 	roadmapUpdatesShowLess: () => LocalizedString
+	/**
+	 * Export CSV
+	 */
+	roadmapExport: () => LocalizedString
+	/**
+	 * Key
+	 */
+	roadmapColumnKey: () => LocalizedString
 	/**
 	 * Couldn't change the dates. You may not be allowed to, or they are out of order.
 	 */

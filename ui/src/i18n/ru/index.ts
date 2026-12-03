@@ -1529,6 +1529,8 @@ const ru: Translation = {
   roadmapUpdateError: 'Не удалось опубликовать обновление.',
   roadmapUpdatesShowAll: 'Показать все обновления ({count})',
   roadmapUpdatesShowLess: 'Показать только последнее',
+  roadmapExport: 'Экспорт в CSV',
+  roadmapColumnKey: 'Ключ',
   roadmapDatesError: 'Не удалось изменить даты. Возможно, у вас нет прав, или они в неверном порядке.',
   backlog: 'Бэклог',
   workItemSprint: 'Спринт',

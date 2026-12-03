@@ -465,6 +465,24 @@ describe('Roadmap planning', () => {
     expect(page.getByTestId('roadmap-updates-toggle').query()).toBeNull();
   });
 
+  it('exports what the view shows as a CSV file', async () => {
+    let blob: Blob | undefined;
+    vi.spyOn(URL, 'createObjectURL').mockImplementation(value => {
+      blob = value as Blob;
+      return 'blob:test';
+    });
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    setup('MEMBER', { roadmapId: 'r1' }, planned);
+
+    await userEvent.click(page.getByTestId('roadmap-export'));
+
+    const lines = (await blob!.text()).split('\r\n');
+    expect(lines[0]).toBe('Key,Title,Type,Project,Status,Start date,End date,Progress,Blocked by');
+    expect(lines[1]).toBe('APP-1,Backend,,App,To do,2027-01-01,2027-02-20,3/4,');
+    expect(lines[2]).toBe('APP-2,Frontend,,App,To do,2027-02-01,2027-03-01,,APP-1');
+  });
+
   it('leaves posting updates to admins', async () => {
     setup('MEMBER', { roadmapId: 'r1' }, planned);
 

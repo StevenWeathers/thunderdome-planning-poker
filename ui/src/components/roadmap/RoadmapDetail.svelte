@@ -1,13 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Lock, TriangleAlert, X } from '@lucide/svelte';
+  import { Download, Lock, TriangleAlert, X } from '@lucide/svelte';
+  import HollowButton from '../global/HollowButton.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import Timeline from '../timeline/Timeline.svelte';
   import AddRoadmapItems from './AddRoadmapItems.svelte';
   import RoadmapHealth from './RoadmapHealth.svelte';
-  import { blockerConflicts, roadmapItemProgress, roadmapProgress } from './roadmapPlan';
+  import { blockerConflicts, roadmapCsv, roadmapItemProgress, roadmapProgress } from './roadmapPlan';
   import { timelineZooms, type TimelineZoom } from '../timeline/timelineLayout';
   import { roadmapItemHref, roadmapRows } from './roadmapScope';
   import { saveRoadmapItemDates } from './roadmapDates';
@@ -90,6 +91,33 @@
   const conflicts = $derived(blockerConflicts(items));
   const dates = (item: RoadmapItem) => [item.startDate, item.endDate].filter(Boolean).join(' – ');
 
+  // what the view shows, as the viewer is given it
+  function download() {
+    const csv = roadmapCsv(shown, {
+      key: $LL.roadmapColumnKey(),
+      title: $LL.workItemTitle(),
+      type: $LL.workItemType(),
+      release: $LL.roadmapKindRelease(),
+      project: $LL.project(),
+      status: $LL.workItemStatus(),
+      start: $LL.workItemStartDate(),
+      end: $LL.workItemEndDate(),
+      progress: $LL.asyncProgress(),
+      blockedBy: $LL.workItemLinkBlockedBy(),
+      categories: {
+        todo: $LL.workItemStatusToDo(),
+        in_progress: $LL.workItemStatusInProgress(),
+        done: $LL.workItemStatusDone(),
+      },
+    });
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `roadmap-${(roadmap?.name ?? 'export').replace(/[^w-]+/g, '-')}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   function load() {
     Promise.all([
       xfetch(roadmapPrefix).then(res => res.json()),
@@ -149,9 +177,17 @@
           {/each}
         </SelectInput>
       </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <HollowButton onClick={download} testid="roadmap-export" disabled={shown.length === 0}>
+          <span class="inline-flex items-center gap-1">
+            <Download class="h-4 w-4" aria-hidden="true" />
+            {$LL.roadmapExport()}
+          </span>
+        </HollowButton>
       {#if canManage}
         <SolidButton onClick={() => (showAdd = true)} testid="roadmap-add-items">{$LL.roadmapAddItems()}</SolidButton>
       {/if}
+      </div>
     </div>
 
     <RoadmapHealth {xfetch} {notifications} {roadmapPrefix} {canManage} />
