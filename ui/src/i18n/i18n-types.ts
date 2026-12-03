@@ -6059,6 +6059,14 @@ type RootTranslation = {
 	 */
 	roadmapAssigneeAll: string
 	/**
+	 * L​a​b​e​l
+	 */
+	roadmapLabelFilter: string
+	/**
+	 * A​l​l​ ​l​a​b​e​l​s
+	 */
+	roadmapLabelAll: string
+	/**
 	 * G​r​o​u​p​ ​b​y
 	 */
 	roadmapGroupBy: string
@@ -14721,6 +14729,14 @@ export type TranslationFunctions = {
 	 * Everyone
 	 */
 	roadmapAssigneeAll: () => LocalizedString
+	/**
+	 * Label
+	 */
+	roadmapLabelFilter: () => LocalizedString
+	/**
+	 * All labels
+	 */
+	roadmapLabelAll: () => LocalizedString
 	/**
 	 * Group by
 	 */

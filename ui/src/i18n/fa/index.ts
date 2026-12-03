@@ -1499,6 +1499,8 @@ const fa: Translation = {
   roadmapPriorityAll: 'همه اولویت‌ها',
   roadmapAssigneeFilter: 'مسئول',
   roadmapAssigneeAll: 'همه',
+  roadmapLabelFilter: 'برچسب',
+  roadmapLabelAll: 'همه برچسب‌ها',
   roadmapGroupBy: 'گروه‌بندی بر اساس',
   roadmapGroupNone: 'بدون گروه‌بندی',
   roadmapGroupStatus: 'گروه‌بندی بر اساس وضعیت',

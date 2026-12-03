@@ -47835,6 +47835,13 @@ const docTemplate = `{
                 "kind": {
                     "type": "string"
                 },
+                "labels": {
+                    "description": "Labels are a work item's, by name",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "position": {
                     "type": "integer"
                 },

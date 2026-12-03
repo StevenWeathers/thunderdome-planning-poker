@@ -65,6 +65,7 @@ describe('roadmap view in the address', () => {
       projectId: 'p1',
       priority: '',
       assignee: '',
+      label: '',
       group: 'project',
       display: 'calendar',
     });
@@ -117,18 +118,24 @@ describe('filterRoadmapItems', () => {
     expect(filterRoadmapItems(released, { ...emptyRoadmapView(), status: 'open' })).toEqual([]);
   });
 
-  it('filters by priority and assignee', () => {
+  it('filters by priority, assignee and label', () => {
     const lookup = (name: string) => ({ name, key: name, isGlobal: true, color: '' });
     const people = [
-      item('a', { priority: lookup('High'), priorityLevel: 10, assignees: ['Amy', 'Bob'] }),
-      item('b', { priority: lookup('Low'), priorityLevel: 30, assignees: ['Bob'] }),
+      item('a', { priority: lookup('High'), priorityLevel: 10, assignees: ['Amy', 'Bob'], labels: ['ui'] }),
+      item('b', { priority: lookup('Low'), priorityLevel: 30, assignees: ['Bob'], labels: ['api', 'ui'] }),
       item('c'),
     ];
     const found = (view = {}) => filterRoadmapItems(people, { ...emptyRoadmapView(), ...view }).map(i => i.id);
     expect(found({ priority: 'Low' })).toEqual(['b']);
     expect(found({ assignee: 'Bob' })).toEqual(['a', 'b']);
     expect(found({ assignee: 'Amy', priority: 'Low' })).toEqual([]);
-    expect(roadmapPeopleAndPriorities(people)).toEqual({ priorities: ['High', 'Low'], assignees: ['Amy', 'Bob'] });
+    expect(found({ label: 'api' })).toEqual(['b']);
+    expect(found({ label: 'ui' })).toEqual(['a', 'b']);
+    expect(roadmapPeopleAndPriorities(people)).toEqual({
+      priorities: ['High', 'Low'],
+      assignees: ['Amy', 'Bob'],
+      labels: ['api', 'ui'],
+    });
   });
 
   it('filters by kind and project', () => {

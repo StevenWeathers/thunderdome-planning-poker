@@ -158,6 +158,8 @@ type RoadmapItem struct {
 	PriorityLevel int            `json:"priorityLevel,omitempty"`
 	// Assignees are the names of those a work item is assigned to, by name
 	Assignees []string `json:"assignees,omitempty"`
+	// Labels are a work item's, by name
+	Labels []string `json:"labels,omitempty"`
 	// Progress counts the work items under an epic, or in a release, by status category. It is left out for other
 	// work items, and when restricted.
 	Progress *ItemProgress `json:"progress,omitempty"`

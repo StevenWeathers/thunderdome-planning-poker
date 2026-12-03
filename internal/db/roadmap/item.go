@@ -457,6 +457,31 @@ func (s *Service) markRelations(ctx context.Context, roadmapID string, items []*
 		return fmt.Errorf("list roadmap assignees error: %w", err)
 	}
 
+	labelled, err := s.DB.QueryContext(ctx,
+		`SELECT ri.id, label
+		FROM thunderdome.roadmap_item ri
+		JOIN thunderdome.project_item i ON i.id = ri.item_id
+		CROSS JOIN LATERAL unnest(i.labels) AS label
+		WHERE ri.roadmap_id = $1
+		ORDER BY LOWER(label), label`, roadmapID)
+	if err != nil {
+		return fmt.Errorf("list roadmap labels error: %w", err)
+	}
+	defer labelled.Close()
+
+	for labelled.Next() {
+		var id, label string
+		if err := labelled.Scan(&id, &label); err != nil {
+			return fmt.Errorf("scan roadmap label error: %w", err)
+		}
+		if item, ok := byID[id]; ok {
+			item.Labels = append(item.Labels, label)
+		}
+	}
+	if err := labelled.Err(); err != nil {
+		return fmt.Errorf("list roadmap labels error: %w", err)
+	}
+
 	links, err := s.DB.QueryContext(ctx,
 		`SELECT blocked.id, blocker.id
 		FROM thunderdome.project_item_link l

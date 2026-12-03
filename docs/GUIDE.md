@@ -1045,7 +1045,7 @@ department or organization brings together work from several projects. Roadmaps 
   allowed, the bar goes back and you are told. Bars you may not change have no handles: a release needs project admin,
   a work item any role but viewer. Work in a project you can't open can't be changed.
 - Filter a roadmap by text in the key or title, status (or **Not done**, which also drops released releases), work items
-  or releases, project, priority and assignee, and group the timeline by status, project, type, priority or assignee (a
+  or releases, project, priority, assignee and label, and group the timeline by status, project, type, priority or assignee (a
   work item with several assignees is under the first by name). The filters and grouping are kept in the page's
   address, so a link shares the view.
 - **Show as** switches the roadmap between the timeline and a **Calendar** of months. The calendar shows each item over

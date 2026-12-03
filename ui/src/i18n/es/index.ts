@@ -1510,6 +1510,8 @@ const es: Translation = {
   roadmapPriorityAll: 'Todas las prioridades',
   roadmapAssigneeFilter: 'Responsable',
   roadmapAssigneeAll: 'Todos',
+  roadmapLabelFilter: 'Etiqueta',
+  roadmapLabelAll: 'Todas las etiquetas',
   roadmapGroupBy: 'Agrupar por',
   roadmapGroupNone: 'Sin agrupar',
   roadmapGroupStatus: 'Agrupar por estado',

@@ -19,6 +19,8 @@ export type RoadmapView = {
   /** a priority's name, or an assignee's, empty for all */
   priority: string;
   assignee: string;
+  /** a label, empty for all */
+  label: string;
   group: RoadmapGrouping;
   /** the timeline, a calendar of months, or a board of now, next and later */
   display: RoadmapDisplay;
@@ -31,6 +33,7 @@ export const emptyRoadmapView = (): RoadmapView => ({
   projectId: '',
   priority: '',
   assignee: '',
+  label: '',
   group: 'none',
   display: 'timeline',
 });
@@ -53,6 +56,7 @@ export function roadmapViewFromAddress(search: string): RoadmapView {
     projectId: query.get('projectId') ?? '',
     priority: query.get('priority') ?? '',
     assignee: query.get('assignee') ?? '',
+    label: query.get('label') ?? '',
     group: (roadmapGroupings as readonly string[]).includes(group) ? (group as RoadmapGrouping) : 'none',
     display: (roadmapDisplays as readonly string[]).includes(display) ? (display as RoadmapDisplay) : 'timeline',
   };
@@ -66,6 +70,7 @@ const viewValues = (view: RoadmapView): Record<string, string> => ({
   projectId: view.projectId,
   priority: view.priority,
   assignee: view.assignee,
+  label: view.label,
   group: view.group === 'none' ? '' : view.group,
   display: view.display === 'timeline' ? '' : view.display,
 });
@@ -102,7 +107,8 @@ export const isRoadmapViewFiltered = (view: RoadmapView) =>
   view.kind !== '' ||
   view.projectId !== '' ||
   view.priority !== '' ||
-  view.assignee !== '';
+  view.assignee !== '' ||
+  view.label !== '';
 
 /** the items the view shows, in their order */
 export function filterRoadmapItems(items: RoadmapItem[], view: RoadmapView): RoadmapItem[] {
@@ -120,7 +126,8 @@ export function filterRoadmapItems(items: RoadmapItem[], view: RoadmapView): Roa
           : item.statusCategory === view.status)) &&
       (view.projectId === '' || item.projectId === view.projectId) &&
       (view.priority === '' || item.priority?.name === view.priority) &&
-      (view.assignee === '' || (item.assignees ?? []).includes(view.assignee)),
+      (view.assignee === '' || (item.assignees ?? []).includes(view.assignee)) &&
+      (view.label === '' || (item.labels ?? []).includes(view.label)),
   );
 }
 
@@ -137,9 +144,14 @@ export function roadmapProjects(items: RoadmapItem[]): { id: string; name: strin
 }
 
 /** the priorities of the items, the most urgent first, and the people they are assigned to, by name */
-export function roadmapPeopleAndPriorities(items: RoadmapItem[]): { priorities: string[]; assignees: string[] } {
+export function roadmapPeopleAndPriorities(items: RoadmapItem[]): {
+  priorities: string[];
+  assignees: string[];
+  labels: string[];
+} {
   const levels = new Map<string, number>();
   const assignees = new Set<string>();
+  const labels = new Set<string>();
   for (const item of items) {
     if (item.priority) {
       levels.set(
@@ -150,6 +162,9 @@ export function roadmapPeopleAndPriorities(items: RoadmapItem[]): { priorities: 
     for (const name of item.assignees ?? []) {
       assignees.add(name);
     }
+    for (const name of item.labels ?? []) {
+      labels.add(name);
+    }
   }
 
   return {
@@ -157,6 +172,7 @@ export function roadmapPeopleAndPriorities(items: RoadmapItem[]): { priorities: 
       .sort((a, b) => (a[1] === b[1] ? a[0].localeCompare(b[0]) : a[1] < b[1] ? -1 : 1))
       .map(([name]) => name),
     assignees: [...assignees].sort((a, b) => a.localeCompare(b)),
+    labels: [...labels].sort((a, b) => a.localeCompare(b)),
   };
 }
 

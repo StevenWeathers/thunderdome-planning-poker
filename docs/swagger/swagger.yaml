@@ -4171,6 +4171,11 @@ definitions:
         type: string
       kind:
         type: string
+      labels:
+        description: Labels are a work item's, by name
+        items:
+          type: string
+        type: array
       position:
         type: integer
       priority:

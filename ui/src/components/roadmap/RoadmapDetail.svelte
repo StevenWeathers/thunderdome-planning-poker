@@ -362,6 +362,14 @@
             {/each}
           </SelectInput>
         {/if}
+        {#if people.labels.length > 0}
+          <SelectInput bind:value={view.label} aria-label={$LL.roadmapLabelFilter()}>
+            <option value="">{$LL.roadmapLabelAll()}</option>
+            {#each people.labels as name (name)}
+              <option value={name}>{name}</option>
+            {/each}
+          </SelectInput>
+        {/if}
         {#if view.display === 'timeline'}
           <SelectInput bind:value={view.group} aria-label={$LL.roadmapGroupBy()}>
             {#each roadmapGroupings as grouping (grouping)}
@@ -380,7 +388,7 @@
             <button
               type="button"
               class="ms-2 text-blue-600 hover:underline dark:text-sky-400"
-              onclick={() => (view = { ...view, search: '', status: '', kind: '', projectId: '', priority: '', assignee: '' })}
+              onclick={() => (view = { ...view, search: '', status: '', kind: '', projectId: '', priority: '', assignee: '', label: '' })}
             >
               {$LL.roadmapFiltersClear()}
             </button>

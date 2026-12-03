@@ -1503,6 +1503,8 @@ const en: BaseTranslation = {
   roadmapPriorityAll: 'All priorities',
   roadmapAssigneeFilter: 'Assignee',
   roadmapAssigneeAll: 'Everyone',
+  roadmapLabelFilter: 'Label',
+  roadmapLabelAll: 'All labels',
   roadmapGroupBy: 'Group by',
   roadmapGroupNone: 'No grouping',
   roadmapGroupStatus: 'Group by status',

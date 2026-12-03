@@ -316,6 +316,8 @@ func TestRoadmap(t *testing.T) {
 			(SELECT id FROM thunderdome.item_priority WHERE organization_id IS NULL AND team_id IS NULL
 				ORDER BY priority_level LIMIT 1) WHERE id = $1`, prioritized)
 		require.NoError(t, err)
+		_, err = d.DB.Exec(`UPDATE thunderdome.project_item SET labels = ARRAY['b-side', 'Alpha'] WHERE id = $1`, prioritized)
+		require.NoError(t, err)
 		_, err = d.DB.Exec(`INSERT INTO thunderdome.project_item_assignee (item_id, user_id) VALUES ($1, $2)`,
 			prioritized, author)
 		require.NoError(t, err)
@@ -335,6 +337,8 @@ func TestRoadmap(t *testing.T) {
 		require.NotNil(t, byTitle["prioritized"].Priority)
 		assert.NotEmpty(t, byTitle["prioritized"].Priority.Name)
 		assert.Len(t, byTitle["prioritized"].Assignees, 1)
+		assert.Equal(t, []string{"Alpha", "b-side"}, byTitle["prioritized"].Labels)
+		assert.Empty(t, byTitle["team work"].Labels)
 		assert.Nil(t, byTitle["team work"].Priority)
 		assert.Empty(t, byTitle["team work"].Assignees)
 	})

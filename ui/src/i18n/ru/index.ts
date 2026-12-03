@@ -1508,6 +1508,8 @@ const ru: Translation = {
   roadmapPriorityAll: 'Все приоритеты',
   roadmapAssigneeFilter: 'Исполнитель',
   roadmapAssigneeAll: 'Все',
+  roadmapLabelFilter: 'Метка',
+  roadmapLabelAll: 'Все метки',
   roadmapGroupBy: 'Группировать по',
   roadmapGroupNone: 'Без группировки',
   roadmapGroupStatus: 'Группировать по статусу',
