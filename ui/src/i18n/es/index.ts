@@ -1500,6 +1500,7 @@ const es: Translation = {
   roadmapKindItem: 'Elemento de trabajo',
   roadmapView: 'Vista de la hoja de ruta',
   roadmapFilterSearch: 'Filtrar por clave o título',
+  roadmapStatusOpen: 'No completados',
   roadmapStatusAll: 'Cualquier estado',
   roadmapKindFilter: 'Mostrar',
   roadmapKindAll: 'Elementos de trabajo y versiones',

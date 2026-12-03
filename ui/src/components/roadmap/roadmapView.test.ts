@@ -105,6 +105,12 @@ describe('filterRoadmapItems', () => {
     expect(ids({ status: 'todo' })).toEqual(['2', '4']);
   });
 
+  it('hides what is done with the not done status, keeping releases not yet released', () => {
+    expect(ids({ status: 'open' })).toEqual(['2', '3', '4']);
+    const released = [item('r', { kind: 'release', statusCategory: '', releasedAt: '2027-01-01T00:00:00Z' })];
+    expect(filterRoadmapItems(released, { ...emptyRoadmapView(), status: 'open' })).toEqual([]);
+  });
+
   it('filters by kind and project', () => {
     expect(ids({ kind: 'release' })).toEqual(['3']);
     expect(ids({ projectId: 'p2' })).toEqual(['2']);

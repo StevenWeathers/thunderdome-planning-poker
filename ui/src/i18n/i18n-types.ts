@@ -6019,6 +6019,10 @@ type RootTranslation = {
 	 */
 	roadmapFilterSearch: string
 	/**
+	 * N​o​t​ ​d​o​n​e
+	 */
+	roadmapStatusOpen: string
+	/**
 	 * A​n​y​ ​s​t​a​t​u​s
 	 */
 	roadmapStatusAll: string
@@ -14625,6 +14629,10 @@ export type TranslationFunctions = {
 	 * Filter by key or title
 	 */
 	roadmapFilterSearch: () => LocalizedString
+	/**
+	 * Not done
+	 */
+	roadmapStatusOpen: () => LocalizedString
 	/**
 	 * Any status
 	 */

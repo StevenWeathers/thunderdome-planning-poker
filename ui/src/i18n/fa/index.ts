@@ -1489,6 +1489,7 @@ const fa: Translation = {
   roadmapKindItem: 'آیتم کاری',
   roadmapView: 'نمای نقشه راه',
   roadmapFilterSearch: 'فیلتر بر اساس کلید یا عنوان',
+  roadmapStatusOpen: 'انجام‌نشده',
   roadmapStatusAll: 'هر وضعیتی',
   roadmapKindFilter: 'نمایش',
   roadmapKindAll: 'آیتم‌های کاری و نسخه‌ها',

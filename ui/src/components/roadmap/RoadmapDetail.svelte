@@ -320,6 +320,7 @@
         />
         <SelectInput bind:value={view.status} aria-label={$LL.workItemStatus()}>
           <option value="">{$LL.roadmapStatusAll()}</option>
+          <option value="open">{$LL.roadmapStatusOpen()}</option>
           <option value="todo">{$LL.workItemStatusToDo()}</option>
           <option value="in_progress">{$LL.workItemStatusInProgress()}</option>
           <option value="done">{$LL.workItemStatusDone()}</option>

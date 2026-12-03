@@ -1511,6 +1511,7 @@ const fr: Translation = {
   roadmapKindItem: 'Élément de travail',
   roadmapView: 'Vue de la feuille de route',
   roadmapFilterSearch: 'Filtrer par clé ou titre',
+  roadmapStatusOpen: 'Non terminés',
   roadmapStatusAll: "N'importe quel statut",
   roadmapKindFilter: 'Afficher',
   roadmapKindAll: 'Éléments de travail et versions',

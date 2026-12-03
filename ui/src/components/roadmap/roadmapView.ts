@@ -10,8 +10,9 @@ export type RoadmapDisplay = (typeof roadmapDisplays)[number];
 export type RoadmapView = {
   /** text in the key or title, ignoring case */
   search: string;
-  /** todo, in_progress or done, empty for all. Releases have no status, so a status leaves them out. */
-  status: '' | 'todo' | 'in_progress' | 'done';
+  /** todo, in_progress or done, empty for all. Releases have no status, so a status leaves them out, except open, which
+   * is whatever is not done: work items not done, and releases not yet released. */
+  status: '' | 'todo' | 'in_progress' | 'done' | 'open';
   kind: '' | 'item' | 'release';
   /** a project's ID, empty for all. Restricted items are of no project the viewer knows. */
   projectId: string;
@@ -29,7 +30,7 @@ export const emptyRoadmapView = (): RoadmapView => ({
   display: 'timeline',
 });
 
-const statuses = ['todo', 'in_progress', 'done'];
+const statuses = ['todo', 'in_progress', 'done', 'open'];
 const kinds = ['item', 'release'];
 
 /** the view the address has, ignoring values that aren't ones */
@@ -97,7 +98,12 @@ export function filterRoadmapItems(items: RoadmapItem[], view: RoadmapView): Roa
     item =>
       (text === '' || `${item.itemKey} ${item.title}`.toLowerCase().includes(text)) &&
       (view.kind === '' || item.kind === view.kind) &&
-      (view.status === '' || item.statusCategory === view.status) &&
+      (view.status === '' ||
+        (view.status === 'open'
+          ? item.kind === 'release'
+            ? !item.releasedAt
+            : item.statusCategory !== 'done'
+          : item.statusCategory === view.status)) &&
       (view.projectId === '' || item.projectId === view.projectId),
   );
 }

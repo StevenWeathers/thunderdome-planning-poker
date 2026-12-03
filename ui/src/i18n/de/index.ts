@@ -1508,6 +1508,7 @@ const de: Translation = {
   roadmapKindItem: 'Arbeitselement',
   roadmapView: 'Roadmap-Ansicht',
   roadmapFilterSearch: 'Nach Schlüssel oder Titel filtern',
+  roadmapStatusOpen: 'Nicht erledigt',
   roadmapStatusAll: 'Beliebiger Status',
   roadmapKindFilter: 'Anzeigen',
   roadmapKindAll: 'Arbeitselemente und Releases',

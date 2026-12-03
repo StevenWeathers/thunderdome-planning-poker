@@ -1044,7 +1044,7 @@ department or organization brings together work from several projects. Roadmaps 
   the work item or release itself, as editing it there would, so it needs the same permission. If the change isn't
   allowed, the bar goes back and you are told. Bars you may not change have no handles: a release needs project admin,
   a work item any role but viewer. Work in a project you can't open can't be changed.
-- Filter a roadmap by text in the key or title, status, work items or releases, and project, and group the timeline by
+- Filter a roadmap by text in the key or title, status (or **Not done**, which also drops released releases), work items or releases, and project, and group the timeline by
   status, project or type. The filters and grouping are kept in the page's address, so a link shares the view.
 - **Show as** switches the roadmap between the timeline and a **Calendar** of months. The calendar shows each item over
   the days it covers, week by week, with **Today** and the arrows to move between months. It uses the same filters. Dates

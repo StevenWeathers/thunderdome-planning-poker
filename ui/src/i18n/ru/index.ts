@@ -1498,6 +1498,7 @@ const ru: Translation = {
   roadmapKindItem: 'Рабочий элемент',
   roadmapView: 'Вид дорожной карты',
   roadmapFilterSearch: 'Фильтр по ключу или названию',
+  roadmapStatusOpen: 'Не завершённые',
   roadmapStatusAll: 'Любой статус',
   roadmapKindFilter: 'Показать',
   roadmapKindAll: 'Рабочие элементы и релизы',

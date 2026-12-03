@@ -1504,6 +1504,7 @@ const it: Translation = {
   roadmapKindItem: 'Elemento di lavoro',
   roadmapView: 'Vista della roadmap',
   roadmapFilterSearch: 'Filtra per chiave o titolo',
+  roadmapStatusOpen: 'Non completati',
   roadmapStatusAll: 'Qualsiasi stato',
   roadmapKindFilter: 'Mostra',
   roadmapKindAll: 'Elementi di lavoro e release',

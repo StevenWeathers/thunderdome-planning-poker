@@ -1493,6 +1493,7 @@ const en: BaseTranslation = {
   roadmapKindItem: 'Work item',
   roadmapView: 'Roadmap view',
   roadmapFilterSearch: 'Filter by key or title',
+  roadmapStatusOpen: 'Not done',
   roadmapStatusAll: 'Any status',
   roadmapKindFilter: 'Show',
   roadmapKindAll: 'Work items and releases',
