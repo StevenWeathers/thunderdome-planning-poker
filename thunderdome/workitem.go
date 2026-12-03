@@ -212,6 +212,8 @@ type Item struct {
 	SprintName string  `json:"sprintName"`
 	// Flag says the item needs attention and why, nil when it isn't flagged
 	Flag *ItemFlag `json:"flag"`
+	// CustomFields holds the values of the organization's custom fields that are set, by field ID
+	CustomFields map[string]any `json:"customFields"`
 	// ArchivedAt is set while the item is archived: kept with its history, but out of the way and read only
 	ArchivedAt *time.Time `json:"archivedAt"`
 	CreatedAt  time.Time  `json:"createdAt"`

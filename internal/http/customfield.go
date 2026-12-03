@@ -1,0 +1,215 @@
+package http
+
+import (
+	"net/http"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// handleGetOrganizationCustomFields lists an organization's custom fields
+//
+//	@Summary		Get Organization Custom Fields
+//	@Description	lists the custom fields an organization adds to the work items of its projects
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			orgId	path		string	true	"the organization ID"
+//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.CustomField}
+//	@Failure		403		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/custom-fields [get]
+func (s *Service) handleGetOrganizationCustomFields() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "orgId")
+		if !ok {
+			return
+		}
+
+		fields, err := s.WorkItemDataSvc.ListOrganizationCustomFields(r.Context(), ids[0])
+		if err != nil {
+			s.workItemFailure(w, r, "list organization custom fields", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, fields, nil)
+	}
+}
+
+// handleOrganizationCustomFieldCreate adds a custom field to an organization
+//
+//	@Summary		Create Organization Custom Field
+//	@Description	adds a text, number, date, select or checkbox field to the work items of an organization's projects.
+//	@Description	A select field offers up to 50 choices, and an organization may define up to 50 fields.
+//	@Tags			workItem
+//	@Accept			json
+//	@Produce		json
+//	@Param			orgId	path		string							true	"the organization ID"
+//	@Param			field	body		thunderdome.CustomFieldInput	true	"the field"
+//	@Success		201		{object}	standardJsonResponse{data=thunderdome.CustomField}
+//	@Failure		400		{object}	standardJsonResponse{}
+//	@Failure		403		{object}	standardJsonResponse{}
+//	@Failure		409		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/custom-fields [post]
+func (s *Service) handleOrganizationCustomFieldCreate() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "orgId")
+		if !ok {
+			return
+		}
+		var body thunderdome.CustomFieldInput
+		if !s.decodeBody(w, r, &body) {
+			return
+		}
+
+		field, err := s.WorkItemDataSvc.CreateOrganizationCustomField(r.Context(), ids[0], body)
+		if err != nil {
+			s.workItemFailure(w, r, "create organization custom field", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusCreated, field, nil)
+	}
+}
+
+// handleOrganizationCustomFieldUpdate changes an organization's custom field
+//
+//	@Summary		Update Organization Custom Field
+//	@Description	changes the name, choices and place of a custom field. Its type stays as it is.
+//	@Tags			workItem
+//	@Accept			json
+//	@Produce		json
+//	@Param			orgId	path		string							true	"the organization ID"
+//	@Param			fieldId	path		string							true	"the field ID"
+//	@Param			field	body		thunderdome.CustomFieldInput	true	"the field"
+//	@Success		200		{object}	standardJsonResponse{data=thunderdome.CustomField}
+//	@Failure		400		{object}	standardJsonResponse{}
+//	@Failure		403		{object}	standardJsonResponse{}
+//	@Failure		404		{object}	standardJsonResponse{}
+//	@Failure		409		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/custom-fields/{fieldId} [put]
+func (s *Service) handleOrganizationCustomFieldUpdate() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "orgId", "fieldId")
+		if !ok {
+			return
+		}
+		var body thunderdome.CustomFieldInput
+		if !s.decodeBody(w, r, &body) {
+			return
+		}
+
+		field, err := s.WorkItemDataSvc.UpdateOrganizationCustomField(r.Context(), ids[0], ids[1], body)
+		if err != nil {
+			s.workItemFailure(w, r, "update organization custom field", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, field, nil)
+	}
+}
+
+// handleOrganizationCustomFieldDelete removes an organization's custom field
+//
+//	@Summary		Delete Organization Custom Field
+//	@Description	removes a custom field from the organization's work items. The values they hold for it are left unread.
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			orgId	path		string	true	"the organization ID"
+//	@Param			fieldId	path		string	true	"the field ID"
+//	@Success		200		{object}	standardJsonResponse{}
+//	@Failure		403		{object}	standardJsonResponse{}
+//	@Failure		404		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/custom-fields/{fieldId} [delete]
+func (s *Service) handleOrganizationCustomFieldDelete() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "orgId", "fieldId")
+		if !ok {
+			return
+		}
+
+		if err := s.WorkItemDataSvc.DeleteOrganizationCustomField(r.Context(), ids[0], ids[1]); err != nil {
+			s.workItemFailure(w, r, "delete organization custom field", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleGetProjectCustomFields lists the custom fields a project's work items have
+//
+//	@Summary		Get Project Custom Fields
+//	@Description	lists the custom fields of the organization a project belongs to, none when it belongs to none or,
+//	@Description	where subscriptions are required, has no subscription
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.CustomField}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/custom-fields [get]
+func (s *Service) handleGetProjectCustomFields() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+
+		fields, err := s.WorkItemDataSvc.GetProjectCustomFields(r.Context(), ids[0])
+		if err != nil {
+			s.workItemFailure(w, r, "get project custom fields", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, fields, nil)
+	}
+}
+
+// handleItemCustomFieldsSet changes the values of a work item's custom fields
+//
+//	@Summary		Set Item Custom Fields
+//	@Description	changes the values of a work item's custom fields, by field ID. A null value or an empty one clears a
+//	@Description	field, and fields left out are kept. Returns all the values the item holds. An archived item can't be
+//	@Description	changed.
+//	@Tags			workItem
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId	path		string								true	"the project ID"
+//	@Param			itemId		path		string								true	"the item ID"
+//	@Param			values		body		thunderdome.CustomFieldValuesInput	true	"the values"
+//	@Success		200			{object}	standardJsonResponse{data=map[string]interface{}}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId}/custom-fields [put]
+func (s *Service) handleItemCustomFieldsSet() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "itemId")
+		if !ok {
+			return
+		}
+		var body thunderdome.CustomFieldValuesInput
+		if !s.decodeBody(w, r, &body) {
+			return
+		}
+
+		values, err := s.WorkItemDataSvc.SetItemCustomFields(r.Context(), ids[0], ids[1], body.Values)
+		if err != nil {
+			s.workItemFailure(w, r, "set item custom fields", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, values, nil)
+	}
+}

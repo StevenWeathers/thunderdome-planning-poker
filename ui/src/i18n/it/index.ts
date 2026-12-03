@@ -2026,6 +2026,31 @@ const it: Translation = {
   itemKeyCopied: 'Chiave copiata negli appunti.',
   copyError: 'Copia non riuscita.',
   workItemCreateAnother: 'Creane un altro',
+  customFields: 'Campi personalizzati',
+  customFieldsIntro:
+    "I campi personalizzati vengono aggiunti agli elementi di lavoro di tutti i progetti dell'organizzazione.",
+  customFieldsEmpty: 'Nessun campo personalizzato per ora.',
+  customFieldsError: 'Impossibile caricare i campi personalizzati.',
+  customFieldCreate: 'Aggiungi campo personalizzato',
+  customFieldEdit: 'Modifica campo personalizzato',
+  customFieldTypeText: 'Testo',
+  customFieldTypeNumber: 'Numero',
+  customFieldTypeDate: 'Data',
+  customFieldTypeSelect: 'Elenco di scelte',
+  customFieldTypeCheckbox: 'Casella di controllo',
+  customFieldTypeLocked: 'Il tipo non può essere modificato dopo la creazione del campo.',
+  customFieldChoices: 'Scelte',
+  customFieldChoicesHint: 'Una scelta per riga, fino a {max}.',
+  customFieldSaved: 'Campo personalizzato salvato.',
+  customFieldSaveError: 'Impossibile salvare il campo personalizzato.',
+  customFieldExists: 'Esiste già un campo personalizzato con questo nome.',
+  customFieldLimit: "Un'organizzazione può avere fino a {max} campi personalizzati.",
+  customFieldInvalid: 'Assegna un nome al campo e almeno una scelta a un elenco di scelte.',
+  customFieldRemoved: 'Campo personalizzato rimosso.',
+  customFieldRemoveError: 'Impossibile rimuovere il campo personalizzato.',
+  customFieldRemoveConfirm:
+    'Rimuovere {name}? I valori che gli elementi di lavoro hanno per questo campo non verranno più mostrati.',
+  customFieldValueError: 'Impossibile salvare il valore del campo personalizzato.',
 };
 
 export default it;

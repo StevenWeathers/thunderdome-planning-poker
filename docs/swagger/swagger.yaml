@@ -2145,6 +2145,58 @@ definitions:
       verified:
         type: boolean
     type: object
+  thunderdome.CustomField:
+    properties:
+      createdAt:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      options:
+        description: Options are the choices of a select field, empty for the other
+          types
+        items:
+          type: string
+        type: array
+      sortOrder:
+        type: integer
+      type:
+        $ref: '#/definitions/thunderdome.CustomFieldType'
+    type: object
+  thunderdome.CustomFieldInput:
+    properties:
+      name:
+        type: string
+      options:
+        items:
+          type: string
+        type: array
+      sortOrder:
+        type: integer
+      type:
+        $ref: '#/definitions/thunderdome.CustomFieldType'
+    type: object
+  thunderdome.CustomFieldType:
+    enum:
+    - text
+    - number
+    - date
+    - select
+    - checkbox
+    type: string
+    x-enum-varnames:
+    - CustomFieldText
+    - CustomFieldNumber
+    - CustomFieldDate
+    - CustomFieldSelect
+    - CustomFieldCheckbox
+  thunderdome.CustomFieldValuesInput:
+    properties:
+      values:
+        additionalProperties: {}
+        type: object
+    type: object
   thunderdome.CycleTimeItem:
     properties:
       cycleDays:
@@ -2703,6 +2755,11 @@ definitions:
         type: string
       createdBy:
         type: string
+      customFields:
+        additionalProperties: {}
+        description: CustomFields holds the values of the organization's custom fields
+          that are set, by field ID
+        type: object
       description:
         type: string
       endDate:
@@ -8356,6 +8413,192 @@ paths:
       summary: Update Organization Color Legend Template
       tags:
       - colorLegendTemplate
+  /organizations/{orgId}/custom-fields:
+    get:
+      description: lists the custom fields an organization adds to the work items
+        of its projects
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.CustomField'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Custom Fields
+      tags:
+      - workItem
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a text, number, date, select or checkbox field to the work items of an organization's projects.
+        A select field offers up to 50 choices, and an organization may define up to 50 fields.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the field
+        in: body
+        name: field
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.CustomFieldInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CustomField'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Organization Custom Field
+      tags:
+      - workItem
+  /organizations/{orgId}/custom-fields/{fieldId}:
+    delete:
+      description: removes a custom field from the organization's work items. The
+        values they hold for it are left unread.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the field ID
+        in: path
+        name: fieldId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Organization Custom Field
+      tags:
+      - workItem
+    put:
+      consumes:
+      - application/json
+      description: changes the name, choices and place of a custom field. Its type
+        stays as it is.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the field ID
+        in: path
+        name: fieldId
+        required: true
+        type: string
+      - description: the field
+        in: body
+        name: field
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.CustomFieldInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CustomField'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Organization Custom Field
+      tags:
+      - workItem
   /organizations/{orgId}/departments:
     get:
       description: get list of organizations departments, non organization admins
@@ -13704,6 +13947,48 @@ paths:
       summary: Set Board Limits
       tags:
       - workItem
+  /projects/{projectId}/custom-fields:
+    get:
+      description: |-
+        lists the custom fields of the organization a project belongs to, none when it belongs to none or,
+        where subscriptions are required, has no subscription
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.CustomField'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Custom Fields
+      tags:
+      - workItem
   /projects/{projectId}/cycle-time:
     get:
       description: get the cycle and lead time of the done work items finished in
@@ -15650,6 +15935,69 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Item Comment
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/custom-fields:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        changes the values of a work item's custom fields, by field ID. A null value or an empty one clears a
+        field, and fields left out are kept. Returns all the values the item holds. An archived item can't be
+        changed.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the values
+        in: body
+        name: values
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.CustomFieldValuesInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  additionalProperties: true
+                  type: object
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Item Custom Fields
       tags:
       - workItem
   /projects/{projectId}/items/{itemId}/flag:

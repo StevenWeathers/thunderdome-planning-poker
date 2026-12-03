@@ -2018,6 +2018,31 @@ const es: Translation = {
   itemKeyCopied: 'Clave copiada al portapapeles.',
   copyError: 'No se pudo copiar.',
   workItemCreateAnother: 'Crear otro',
+  customFields: 'Campos personalizados',
+  customFieldsIntro:
+    'Los campos personalizados se añaden a los elementos de trabajo de todos los proyectos de la organización.',
+  customFieldsEmpty: 'Aún no hay campos personalizados.',
+  customFieldsError: 'No se pudieron cargar los campos personalizados.',
+  customFieldCreate: 'Añadir campo personalizado',
+  customFieldEdit: 'Editar campo personalizado',
+  customFieldTypeText: 'Texto',
+  customFieldTypeNumber: 'Número',
+  customFieldTypeDate: 'Fecha',
+  customFieldTypeSelect: 'Lista de opciones',
+  customFieldTypeCheckbox: 'Casilla de verificación',
+  customFieldTypeLocked: 'El tipo no se puede cambiar una vez creado el campo.',
+  customFieldChoices: 'Opciones',
+  customFieldChoicesHint: 'Una opción por línea, hasta {max}.',
+  customFieldSaved: 'Campo personalizado guardado.',
+  customFieldSaveError: 'No se pudo guardar el campo personalizado.',
+  customFieldExists: 'Ya existe un campo personalizado con ese nombre.',
+  customFieldLimit: 'Una organización puede tener hasta {max} campos personalizados.',
+  customFieldInvalid: 'Dé un nombre al campo y al menos una opción a una lista de opciones.',
+  customFieldRemoved: 'Campo personalizado eliminado.',
+  customFieldRemoveError: 'No se pudo eliminar el campo personalizado.',
+  customFieldRemoveConfirm:
+    '¿Eliminar {name}? Los valores que tienen los elementos de trabajo para este campo dejarán de mostrarse.',
+  customFieldValueError: 'No se pudo guardar el valor del campo personalizado.',
 };
 
 export default es;

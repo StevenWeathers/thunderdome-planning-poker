@@ -2032,6 +2032,31 @@ const de: Translation = {
   itemKeyCopied: 'Schlüssel in die Zwischenablage kopiert.',
   copyError: 'Kopieren fehlgeschlagen.',
   workItemCreateAnother: 'Weiteres erstellen',
+  customFields: 'Benutzerdefinierte Felder',
+  customFieldsIntro:
+    'Benutzerdefinierte Felder werden den Arbeitselementen aller Projekte der Organisation hinzugefügt.',
+  customFieldsEmpty: 'Noch keine benutzerdefinierten Felder.',
+  customFieldsError: 'Die benutzerdefinierten Felder konnten nicht geladen werden.',
+  customFieldCreate: 'Benutzerdefiniertes Feld hinzufügen',
+  customFieldEdit: 'Benutzerdefiniertes Feld bearbeiten',
+  customFieldTypeText: 'Text',
+  customFieldTypeNumber: 'Zahl',
+  customFieldTypeDate: 'Datum',
+  customFieldTypeSelect: 'Auswahlliste',
+  customFieldTypeCheckbox: 'Kontrollkästchen',
+  customFieldTypeLocked: 'Der Typ kann nach dem Erstellen des Felds nicht mehr geändert werden.',
+  customFieldChoices: 'Auswahlmöglichkeiten',
+  customFieldChoicesHint: 'Eine Auswahlmöglichkeit pro Zeile, bis zu {max}.',
+  customFieldSaved: 'Benutzerdefiniertes Feld gespeichert.',
+  customFieldSaveError: 'Das benutzerdefinierte Feld konnte nicht gespeichert werden.',
+  customFieldExists: 'Ein benutzerdefiniertes Feld mit diesem Namen existiert bereits.',
+  customFieldLimit: 'Eine Organisation kann bis zu {max} benutzerdefinierte Felder haben.',
+  customFieldInvalid: 'Geben Sie dem Feld einen Namen und einer Auswahlliste mindestens eine Auswahlmöglichkeit.',
+  customFieldRemoved: 'Benutzerdefiniertes Feld entfernt.',
+  customFieldRemoveError: 'Das benutzerdefinierte Feld konnte nicht entfernt werden.',
+  customFieldRemoveConfirm:
+    '{name} entfernen? Die Werte, die Arbeitselemente dafür haben, werden nicht mehr angezeigt.',
+  customFieldValueError: 'Der Wert des benutzerdefinierten Felds konnte nicht gespeichert werden.',
 };
 
 export default de;

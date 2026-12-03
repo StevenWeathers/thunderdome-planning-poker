@@ -189,6 +189,8 @@ export type WorkItem = {
   sprintName?: string;
   /** null when the item isn't flagged */
   flag?: ItemFlag | null;
+  /** the values of the organization's custom fields that are set, by field ID */
+  customFields?: Record<string, string | number | boolean>;
   /** set while archived: kept with its history, left out of listings and read only */
   archivedAt?: string | null;
   createdAt: string;
@@ -329,3 +331,15 @@ export type BoardLimits = Partial<Record<ItemCategory, number>>;
 
 /** how the board's cards are grouped into rows, empty for none */
 export type BoardSwimlane = '' | 'assignee' | 'epic';
+
+export type CustomFieldType = 'text' | 'number' | 'date' | 'select' | 'checkbox';
+
+/** a field an organization adds to the work items of its projects */
+export interface CustomField {
+  id: string;
+  name: string;
+  type: CustomFieldType;
+  /** the choices of a select field */
+  options: string[];
+  sortOrder: number;
+}

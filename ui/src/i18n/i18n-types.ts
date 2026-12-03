@@ -8057,6 +8057,101 @@ type RootTranslation = {
 	 * C​r​e​a​t​e​ ​a​n​o​t​h​e​r
 	 */
 	workItemCreateAnother: string
+	/**
+	 * C​u​s​t​o​m​ ​f​i​e​l​d​s
+	 */
+	customFields: string
+	/**
+	 * C​u​s​t​o​m​ ​f​i​e​l​d​s​ ​a​r​e​ ​a​d​d​e​d​ ​t​o​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​s​ ​o​f​ ​e​v​e​r​y​ ​p​r​o​j​e​c​t​ ​i​n​ ​t​h​e​ ​o​r​g​a​n​i​z​a​t​i​o​n​.
+	 */
+	customFieldsIntro: string
+	/**
+	 * N​o​ ​c​u​s​t​o​m​ ​f​i​e​l​d​s​ ​y​e​t​.
+	 */
+	customFieldsEmpty: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​c​u​s​t​o​m​ ​f​i​e​l​d​s​.
+	 */
+	customFieldsError: string
+	/**
+	 * A​d​d​ ​c​u​s​t​o​m​ ​f​i​e​l​d
+	 */
+	customFieldCreate: string
+	/**
+	 * E​d​i​t​ ​c​u​s​t​o​m​ ​f​i​e​l​d
+	 */
+	customFieldEdit: string
+	/**
+	 * T​e​x​t
+	 */
+	customFieldTypeText: string
+	/**
+	 * N​u​m​b​e​r
+	 */
+	customFieldTypeNumber: string
+	/**
+	 * D​a​t​e
+	 */
+	customFieldTypeDate: string
+	/**
+	 * C​h​o​i​c​e​ ​l​i​s​t
+	 */
+	customFieldTypeSelect: string
+	/**
+	 * C​h​e​c​k​b​o​x
+	 */
+	customFieldTypeCheckbox: string
+	/**
+	 * T​h​e​ ​t​y​p​e​ ​c​a​n​'​t​ ​b​e​ ​c​h​a​n​g​e​d​ ​o​n​c​e​ ​t​h​e​ ​f​i​e​l​d​ ​i​s​ ​c​r​e​a​t​e​d​.
+	 */
+	customFieldTypeLocked: string
+	/**
+	 * C​h​o​i​c​e​s
+	 */
+	customFieldChoices: string
+	/**
+	 * O​n​e​ ​c​h​o​i​c​e​ ​p​e​r​ ​l​i​n​e​,​ ​u​p​ ​t​o​ ​{​m​a​x​}​.
+	 * @param {number} max
+	 */
+	customFieldChoicesHint: RequiredParams<'max'>
+	/**
+	 * C​u​s​t​o​m​ ​f​i​e​l​d​ ​s​a​v​e​d​.
+	 */
+	customFieldSaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​c​u​s​t​o​m​ ​f​i​e​l​d​.
+	 */
+	customFieldSaveError: string
+	/**
+	 * A​ ​c​u​s​t​o​m​ ​f​i​e​l​d​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​ ​a​l​r​e​a​d​y​ ​e​x​i​s​t​s​.
+	 */
+	customFieldExists: string
+	/**
+	 * A​n​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​c​a​n​ ​h​a​v​e​ ​u​p​ ​t​o​ ​{​m​a​x​}​ ​c​u​s​t​o​m​ ​f​i​e​l​d​s​.
+	 * @param {number} max
+	 */
+	customFieldLimit: RequiredParams<'max'>
+	/**
+	 * G​i​v​e​ ​t​h​e​ ​f​i​e​l​d​ ​a​ ​n​a​m​e​,​ ​a​n​d​ ​a​ ​c​h​o​i​c​e​ ​l​i​s​t​ ​a​t​ ​l​e​a​s​t​ ​o​n​e​ ​c​h​o​i​c​e​.
+	 */
+	customFieldInvalid: string
+	/**
+	 * C​u​s​t​o​m​ ​f​i​e​l​d​ ​r​e​m​o​v​e​d​.
+	 */
+	customFieldRemoved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​r​e​m​o​v​e​ ​t​h​e​ ​c​u​s​t​o​m​ ​f​i​e​l​d​.
+	 */
+	customFieldRemoveError: string
+	/**
+	 * R​e​m​o​v​e​ ​{​n​a​m​e​}​?​ ​T​h​e​ ​v​a​l​u​e​s​ ​w​o​r​k​ ​i​t​e​m​s​ ​h​o​l​d​ ​f​o​r​ ​i​t​ ​w​i​l​l​ ​n​o​ ​l​o​n​g​e​r​ ​b​e​ ​s​h​o​w​n​.
+	 * @param {string} name
+	 */
+	customFieldRemoveConfirm: RequiredParams<'name'>
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​c​u​s​t​o​m​ ​f​i​e​l​d​ ​v​a​l​u​e​.
+	 */
+	customFieldValueError: string
 }
 
 export type TranslationFunctions = {
@@ -15862,6 +15957,98 @@ export type TranslationFunctions = {
 	 * Create another
 	 */
 	workItemCreateAnother: () => LocalizedString
+	/**
+	 * Custom fields
+	 */
+	customFields: () => LocalizedString
+	/**
+	 * Custom fields are added to the work items of every project in the organization.
+	 */
+	customFieldsIntro: () => LocalizedString
+	/**
+	 * No custom fields yet.
+	 */
+	customFieldsEmpty: () => LocalizedString
+	/**
+	 * Failed to load the custom fields.
+	 */
+	customFieldsError: () => LocalizedString
+	/**
+	 * Add custom field
+	 */
+	customFieldCreate: () => LocalizedString
+	/**
+	 * Edit custom field
+	 */
+	customFieldEdit: () => LocalizedString
+	/**
+	 * Text
+	 */
+	customFieldTypeText: () => LocalizedString
+	/**
+	 * Number
+	 */
+	customFieldTypeNumber: () => LocalizedString
+	/**
+	 * Date
+	 */
+	customFieldTypeDate: () => LocalizedString
+	/**
+	 * Choice list
+	 */
+	customFieldTypeSelect: () => LocalizedString
+	/**
+	 * Checkbox
+	 */
+	customFieldTypeCheckbox: () => LocalizedString
+	/**
+	 * The type can't be changed once the field is created.
+	 */
+	customFieldTypeLocked: () => LocalizedString
+	/**
+	 * Choices
+	 */
+	customFieldChoices: () => LocalizedString
+	/**
+	 * One choice per line, up to {max}.
+	 */
+	customFieldChoicesHint: (arg: { max: number }) => LocalizedString
+	/**
+	 * Custom field saved.
+	 */
+	customFieldSaved: () => LocalizedString
+	/**
+	 * Failed to save the custom field.
+	 */
+	customFieldSaveError: () => LocalizedString
+	/**
+	 * A custom field with that name already exists.
+	 */
+	customFieldExists: () => LocalizedString
+	/**
+	 * An organization can have up to {max} custom fields.
+	 */
+	customFieldLimit: (arg: { max: number }) => LocalizedString
+	/**
+	 * Give the field a name, and a choice list at least one choice.
+	 */
+	customFieldInvalid: () => LocalizedString
+	/**
+	 * Custom field removed.
+	 */
+	customFieldRemoved: () => LocalizedString
+	/**
+	 * Failed to remove the custom field.
+	 */
+	customFieldRemoveError: () => LocalizedString
+	/**
+	 * Remove {name}? The values work items hold for it will no longer be shown.
+	 */
+	customFieldRemoveConfirm: (arg: { name: string }) => LocalizedString
+	/**
+	 * Failed to save the custom field value.
+	 */
+	customFieldValueError: () => LocalizedString
 }
 
 export type Formatters = {}

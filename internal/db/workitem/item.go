@@ -83,7 +83,7 @@ const itemColumns = `i.id, i.project_id, i.parent_id, COALESCE(parent.item_key, 
 	i.created_at, i.updated_at, i.archived_at, array_to_json(i.labels), reporter.id, COALESCE(reporter.name, ''),
 	COALESCE(reporter.email, ''), COALESCE(reporter.avatar, ''), COALESCE(reporter.picture, ''), i.release_id,
 	COALESCE(rel.name, ''), i.sprint_id, COALESCE(sprint.name, ''), COALESCE(parent.title, ''), i.imported_reporter,
-	i.imported_assignee, i.flag_reason, i.flagged_at, i.flagged_by, COALESCE(flagger.name, '')`
+	i.imported_assignee, i.flag_reason, i.flagged_at, i.flagged_by, COALESCE(flagger.name, ''), i.custom_fields`
 
 const itemTables = `FROM thunderdome.project_item i
 	LEFT JOIN thunderdome.project_item parent ON parent.id = i.parent_id
@@ -103,6 +103,7 @@ func scanItem(row interface{ Scan(dest ...any) error }, item *thunderdome.Item, 
 	var flaggedAt sql.NullTime
 	var flaggedBy sql.NullString
 	var flaggedByName string
+	var customFields []byte
 
 	if err := row.Scan(append([]any{
 		&item.ID, &item.ProjectID, &item.ParentID, &item.ParentKey, &item.ItemKey, &item.Title,
@@ -112,8 +113,12 @@ func scanItem(row interface{ Scan(dest ...any) error }, item *thunderdome.Item, 
 		&item.CreatedAt, &item.UpdatedAt, &item.ArchivedAt, &labels, &reporterID, &reporter.Name, &reporterEmail, &reporter.Avatar,
 		&reporter.PictureURL, &item.ReleaseID, &item.ReleaseName, &item.SprintID, &item.SprintName, &item.ParentTitle,
 		&item.ImportedReporter, &item.ImportedAssignee,
-		&flagReason, &flaggedAt, &flaggedBy, &flaggedByName,
+		&flagReason, &flaggedAt, &flaggedBy, &flaggedByName, &customFields,
 	}, extra...)...); err != nil {
+		return err
+	}
+	item.CustomFields = make(map[string]any)
+	if err := json.Unmarshal(customFields, &item.CustomFields); err != nil {
 		return err
 	}
 	if reporterID.Valid {

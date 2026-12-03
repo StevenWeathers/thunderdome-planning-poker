@@ -3,6 +3,7 @@
   import { ExternalLink } from '@lucide/svelte';
   import AssigneeSelect from './AssigneeSelect.svelte';
   import ItemAssignees from './ItemAssignees.svelte';
+  import ItemCustomFields from './ItemCustomFields.svelte';
   import ItemLabels from './ItemLabels.svelte';
   import LabelInput from './LabelInput.svelte';
   import ParentSelect from './ParentSelect.svelte';
@@ -461,6 +462,8 @@
         </dd>
       </div>
     </dl>
+
+    <ItemCustomFields {item} {projectPrefix} {readOnly} {xfetch} {notifications} />
 
     <div class="space-y-1 text-sm text-gray-500 dark:text-gray-400">
       {#if item.createdAt}

@@ -2032,6 +2032,31 @@ const fr: Translation = {
   itemKeyCopied: 'Clé copiée dans le presse-papiers.',
   copyError: 'La copie a échoué.',
   workItemCreateAnother: 'En créer un autre',
+  customFields: 'Champs personnalisés',
+  customFieldsIntro:
+    "Les champs personnalisés sont ajoutés aux éléments de travail de tous les projets de l'organisation.",
+  customFieldsEmpty: 'Aucun champ personnalisé pour le moment.',
+  customFieldsError: 'Échec du chargement des champs personnalisés.',
+  customFieldCreate: 'Ajouter un champ personnalisé',
+  customFieldEdit: 'Modifier le champ personnalisé',
+  customFieldTypeText: 'Texte',
+  customFieldTypeNumber: 'Nombre',
+  customFieldTypeDate: 'Date',
+  customFieldTypeSelect: 'Liste de choix',
+  customFieldTypeCheckbox: 'Case à cocher',
+  customFieldTypeLocked: 'Le type ne peut plus être modifié une fois le champ créé.',
+  customFieldChoices: 'Choix',
+  customFieldChoicesHint: "Un choix par ligne, jusqu'à {max}.",
+  customFieldSaved: 'Champ personnalisé enregistré.',
+  customFieldSaveError: "Échec de l'enregistrement du champ personnalisé.",
+  customFieldExists: 'Un champ personnalisé portant ce nom existe déjà.',
+  customFieldLimit: "Une organisation peut avoir jusqu'à {max} champs personnalisés.",
+  customFieldInvalid: 'Donnez un nom au champ, et au moins un choix à une liste de choix.',
+  customFieldRemoved: 'Champ personnalisé supprimé.',
+  customFieldRemoveError: 'Échec de la suppression du champ personnalisé.',
+  customFieldRemoveConfirm:
+    'Supprimer {name} ? Les valeurs que les éléments de travail y ont saisies ne seront plus affichées.',
+  customFieldValueError: "Échec de l'enregistrement de la valeur du champ personnalisé.",
 };
 
 export default fr;
