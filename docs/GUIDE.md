@@ -62,6 +62,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Board](#board)
   - [Item Types, Statuses and Priorities](#item-types-statuses-and-priorities)
   - [Workflow Rules](#workflow-rules)
+  - [Custom Fields](#custom-fields)
 - [Languages](#languages)
 - [Contributions](#contributions)
 
@@ -572,6 +573,7 @@ owns the project, an individual subscription doesn't count. Without subscription
 | Projects, work items, board, backlog, sprints, releases and reports | Yes | Yes |
 | Description images per project | 100 MB | 200 MB |
 | [Custom item types, statuses and priorities](#item-types-statuses-and-priorities) | No | Yes |
+| [Custom fields](#custom-fields) | No | Organization only |
 | Inviting people from outside the owning organization or team | No | Yes |
 | [Importing a Jira project](#import-a-jira-project-into-a-project) | No | Yes |
 
@@ -898,6 +900,13 @@ Both look across every project you can open, and are for registered users.
   case. Matches of the key, a whole external reference and the title come first, and a snippet shows where else a match
   was found. External links aren't searched. Archived items are included and marked.
 - The search box on a project's **Work items** page matches the same text, within that project.
+- **Ctrl+K** also opens a command palette: the same box lists commands beside the matching items. Type to narrow them,
+  and use the arrow keys and **Enter**. Commands go to **My work** or **Projects**, show the shortcuts, create a work
+  item on a project's pages, and, with an item open, copy its link or key or clone it.
+- Single keys work when you aren't typing in a field and no dialog is open: **C** creates a work item on a project's
+  **Work items** and **Board** pages, **/** opens the search, **?** lists the shortcuts, and **Q** logs work on the open
+  item. Tick **Create another** in the create form to keep it open, with the type, status and parent kept, for the next
+  item.
 
 ### Reports
 
@@ -1120,6 +1129,24 @@ item type. The saved rules are shown as a summary, and **Edit** opens the checkb
 - The item page and the board only offer the statuses an item can move to.
 - With subscriptions enabled, this needs a team or organization subscription. Without one the rules are kept but
   aren't applied.
+
+### Custom Fields
+
+Organization admins can add their own fields to the work items of every project in the organization, including those of
+its departments and teams, in **Settings** › **Work items** of the organization. Fields appear in the details panel of
+each work item, below the built in ones.
+
+- A field is text (up to 1,000 characters), a number, a date, a choice list (up to 50 choices) or a checkbox. Its name
+  is unique within the organization, and an organization can have up to 50 fields. The type can't be changed once a
+  field is created. Fields are shown by their order, then their name.
+- Members who can edit items change the values. Others, and archived items, show them as read only.
+- Removing a field hides the values items hold for it. Renaming a choice leaves the items that had the old one showing
+  it until they are changed.
+- Projects owned by a team that isn't in an organization have no custom fields.
+- With subscriptions enabled, defining fields needs an organization subscription. Without one the projects offer no
+  fields, and the values items hold are kept.
+- The API lists them at `/api/projects/{projectId}/custom-fields` and sets an item's values with
+  `PUT /api/projects/{projectId}/items/{itemId}/custom-fields`. Items include their `customFields`, by field ID.
 
 ## Languages
 

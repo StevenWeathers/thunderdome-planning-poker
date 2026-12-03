@@ -29,6 +29,7 @@
   import { emptyLookups, loadProjectItemContext, type ProjectItemContext } from './projectItems';
   import { apiErrorCode, workflowErrorMessage } from './itemLookups';
   import { itemPath, liveProjectId, onRemoteItemsChanged } from './itemModal';
+  import { copyText, registerAction } from '../work/shortcuts';
   import { get } from 'svelte/store';
   import { user } from '../../stores';
   import { validateUserIsAdmin } from '../../validationUtils';
@@ -408,6 +409,35 @@
       })
       .finally(() => (changingArchive = false));
   }
+
+  function copy(text: string, done: string) {
+    copyText(text).then(copied => (copied ? notifications.success(done) : notifications.danger($LL.copyError())));
+  }
+
+  // the command palette offers these while the item is open
+  $effect(() => {
+    if (!item) {
+      return;
+    }
+    const { itemKey } = item;
+    const removers = [
+      registerAction({
+        id: 'copy-item-link',
+        label: $LL.commandCopyLink(),
+        run: () => copy(`${window.location.origin}${itemPath({ projectId, itemId })}`, $LL.itemLinkCopied()),
+      }),
+      registerAction({
+        id: 'copy-item-key',
+        label: $LL.commandCopyKey(),
+        run: () => copy(itemKey, $LL.itemKeyCopied()),
+      }),
+    ];
+    if (!viewOnly) {
+      removers.push(registerAction({ id: 'clone-item', label: $LL.workItemClone(), run: cloneItem }));
+    }
+
+    return () => removers.forEach(remove => remove());
+  });
 
   function cloneItem() {
     if (cloning || !item) {

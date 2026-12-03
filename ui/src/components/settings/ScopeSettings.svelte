@@ -6,6 +6,7 @@
   import PokerSettings from '../poker/PokerSettings.svelte';
   import RetroSettings from '../retro/RetroSettings.svelte';
   import ItemSettings from '../workitem/ItemSettings.svelte';
+  import CustomFieldSettings from '../workitem/CustomFieldSettings.svelte';
   import RetroTagsList from '../retrotag/RetroTagsList.svelte';
   import PersonaTemplatesList from '../personatemplate/PersonaTemplatesList.svelte';
   import HealthCheckTemplatesList from '../healthcheck/HealthCheckTemplatesList.svelte';
@@ -309,6 +310,11 @@
     <div>
       {#if open}
         <ItemSettings {xfetch} {notifications} isEntityAdmin={isAdmin} {apiPrefix} />
+        {#if scope === 'organization'}
+          <div class="mt-8">
+            <CustomFieldSettings {xfetch} {notifications} isEntityAdmin={isAdmin} {apiPrefix} />
+          </div>
+        {/if}
       {:else}
         <FeatureSubscribeBanner salesPitch={$LL.workItemSettingsSubscribe()} />
       {/if}

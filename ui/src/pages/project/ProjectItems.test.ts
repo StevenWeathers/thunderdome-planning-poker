@@ -2,7 +2,9 @@ import { render } from 'vitest-browser-svelte';
 import { page, userEvent } from 'vitest/browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ProjectItems from './ProjectItems.svelte';
+import { get } from 'svelte/store';
 import { user } from '../../stores';
+import { pageActions } from '../../components/work/shortcuts';
 import { AppConfig } from '../../config';
 import { emptyItemFilters, writeFiltersToAddress } from '../../components/workitem/itemFilters';
 import type { ItemLookup } from '../../types/workitem';
@@ -201,6 +203,30 @@ describe('ProjectItems', () => {
     });
   });
 
+  it('offers creating an item to the keyboard shortcut, and can keep the form open for another', async () => {
+    const { xfetch, notifications } = setup();
+    await expect.element(page.getByTestId('item-row')).toBeVisible();
+
+    // what pressing C runs
+    get(pageActions)
+      .find(action => action.key === 'c')!
+      .run();
+    const dialog = page.getByRole('dialog');
+    await userEvent.fill(dialog.getByLabelText('Title'), 'First');
+    await userEvent.click(page.getByTestId('item-create-another'));
+    await userEvent.click(page.getByTestId('item-save'));
+
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalled());
+    // still open, and empty for the next
+    await expect.element(dialog.getByLabelText('Title')).toHaveValue('');
+    await userEvent.fill(dialog.getByLabelText('Title'), 'Second');
+    await userEvent.click(page.getByTestId('item-create-another'));
+    await userEvent.click(page.getByTestId('item-save'));
+
+    await vi.waitFor(() => expect(page.getByRole('dialog').query()).toBeNull());
+    const posted = xfetch.mock.calls.filter(([, config]) => config?.method === 'POST');
+    expect(posted.map(([, config]) => config.body.title)).toEqual(['First', 'Second']);
+  });
   it('exports the chosen items in the format picked', async () => {
     const download = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:export');
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});

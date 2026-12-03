@@ -12,6 +12,8 @@
   import NotificationBell from '../notification/NotificationBell.svelte';
   import NotificationModal from '../notification/NotificationModal.svelte';
   import ItemSearch from '../work/ItemSearch.svelte';
+  import ShortcutHelp from '../work/ShortcutHelp.svelte';
+  import { dialogOpen, isTyping, pageActions, showShortcutHelp } from '../work/shortcuts';
   import { Search } from '@lucide/svelte';
   import DomeLogo from '../logos/DomeLogo.svelte';
   import DomeLogoLight from '../logos/DomeLogoLight.svelte';
@@ -57,11 +59,32 @@
   // work items are for registered users, where projects are on
   const hasWork = $derived(FeatureProject && Boolean($user.id) && validateUserIsRegistered($user));
 
-  // Ctrl+K, or Command+K, searches from anywhere unless something on the page uses it
+  // Ctrl+K, or Command+K, opens the command palette from anywhere unless something on the page uses it.
+  // Single keys work while nothing is being typed and no dialog is open.
   function handleShortcut(event: KeyboardEvent) {
-    if (hasWork && !event.defaultPrevented && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    if (!hasWork || event.defaultPrevented) {
+      return;
+    }
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
       showSearch = true;
+      return;
+    }
+    if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target) || dialogOpen()) {
+      return;
+    }
+    if (event.key === '/') {
+      event.preventDefault();
+      showSearch = true;
+    } else if (event.key === '?') {
+      event.preventDefault();
+      $showShortcutHelp = true;
+    } else {
+      const action = $pageActions.find(entry => entry.key === event.key);
+      if (action) {
+        event.preventDefault();
+        action.run();
+      }
     }
   }
   let notificationBell: NotificationBell | undefined = $state();
@@ -406,6 +429,10 @@
     onUpdate={updateNotifications}
     closeModal={() => (showNotifications = false)}
   />
+{/if}
+
+{#if $showShortcutHelp && hasWork}
+  <ShortcutHelp toggleClose={() => ($showShortcutHelp = false)} />
 {/if}
 
 {#if showSearch && hasWork}

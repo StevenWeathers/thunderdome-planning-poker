@@ -6,6 +6,8 @@
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
   import { itemPath, modalItem, openItem, parseItemPath } from '../workitem/itemModal';
+  import { appRoutes } from '../../config';
+  import { pageActions, showShortcutHelp } from './shortcuts';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -30,6 +32,25 @@
   let answered = $state('');
   let active = $state(0);
   let input: any;
+
+  type Entry =
+    | { kind: 'command'; id: string; label: string; key?: string; run: () => void }
+    | { kind: 'item'; item: ItemSearchResult };
+
+  // what the page offers, with places to go from anywhere
+  const commands = $derived(
+    [
+      ...$pageActions,
+      { id: 'my-work', label: $LL.commandGoMyWork(), run: () => router.route(appRoutes.myWork) },
+      { id: 'projects', label: $LL.commandGoProjects(), run: () => router.route(appRoutes.projects) },
+      { id: 'shortcuts', label: $LL.shortcutHelp(), key: '?', run: () => ($showShortcutHelp = true) },
+    ].filter(command => command.label.toLowerCase().includes(query.trim().toLowerCase())),
+  );
+  const entries = $derived<Entry[]>([
+    ...commands.map(command => ({ kind: 'command' as const, ...command })),
+    ...results.map(item => ({ kind: 'item' as const, item })),
+  ]);
+  const entryId = (entry: Entry) => `${listId}-${entry.kind === 'item' ? entry.item.id : entry.id}`;
 
   let timer: ReturnType<typeof setTimeout> | undefined;
   // a slower, older search must not replace a newer one
@@ -60,6 +81,7 @@
 
   function handleInput(event: Event) {
     query = (event.target as HTMLInputElement).value;
+    active = 0;
     clearTimeout(timer);
     timer = setTimeout(() => search(query.trim()), 250);
   }
@@ -78,15 +100,22 @@
   function handleKey(event: KeyboardEvent) {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
-      if (results.length) {
-        active = (active + (event.key === 'ArrowDown' ? 1 : results.length - 1)) % results.length;
-        document.getElementById(`${listId}-${results[active].id}`)?.scrollIntoView({ block: 'nearest' });
+      if (entries.length) {
+        active = (active + (event.key === 'ArrowDown' ? 1 : entries.length - 1)) % entries.length;
+        document.getElementById(entryId(entries[active]))?.scrollIntoView({ block: 'nearest' });
       }
     } else if (event.key === 'Enter') {
       event.preventDefault();
-      if (results[active]) {
-        open(results[active]);
-      }
+      choose(entries[active]);
+    }
+  }
+
+  function choose(entry: Entry | undefined) {
+    if (entry?.kind === 'item') {
+      open(entry.item);
+    } else if (entry) {
+      toggleClose();
+      entry.run();
     }
   }
 
@@ -112,10 +141,10 @@
       type="search"
       role="combobox"
       aria-label={$LL.itemSearchOpen()}
-      aria-expanded={results.length > 0}
+      aria-expanded={entries.length > 0}
       aria-controls={listId}
       aria-autocomplete="list"
-      aria-activedescendant={results[active] ? `${listId}-${results[active].id}` : undefined}
+      aria-activedescendant={entries[active] ? entryId(entries[active]) : undefined}
       autocomplete="off"
       maxlength={200}
       placeholder={$LL.itemSearchPlaceholder()}
@@ -124,16 +153,39 @@
     />
 
     <ul id={listId} role="listbox" aria-label={$LL.itemSearchOpen()} class="max-h-96 overflow-y-auto">
-      {#each results as result, index (result.id)}
+      {#each entries as entry, index (entryId(entry))}
         <!-- the keyboard works through the input above, which keeps the focus -->
         <li
-          id="{listId}-{result.id}"
+          id={entryId(entry)}
           role="option"
           aria-selected={index === active}
           class="rounded-lg px-3 py-2 {index === active ? 'bg-indigo-50 dark:bg-indigo-900/40' : ''}"
           onmousemove={() => (active = index)}
         >
-          <FoundItemRow item={result} note={noteFor(result)} snippet={result.snippet} onOpen={toggleClose} />
+          {#if entry.kind === 'item'}
+            <FoundItemRow
+              item={entry.item}
+              note={noteFor(entry.item)}
+              snippet={entry.item.snippet}
+              onOpen={toggleClose}
+            />
+          {:else}
+            <button
+              type="button"
+              tabindex="-1"
+              class="flex w-full items-center justify-between gap-4 text-start"
+              data-testid="command-{entry.id}"
+              onclick={() => choose(entry)}
+            >
+              <span>{entry.label}</span>
+              {#if entry.key}
+                <kbd
+                  class="rounded border border-gray-300 bg-gray-100 px-2 py-0.5 font-mono text-sm dark:border-gray-600 dark:bg-gray-700"
+                  dir="ltr">{entry.key}</kbd
+                >
+              {/if}
+            </button>
+          {/if}
         </li>
       {/each}
     </ul>

@@ -28,6 +28,7 @@
     loadProjectItemContext,
   } from '../../components/workitem/projectItems';
   import { user } from '../../stores';
+  import { registerAction } from '../../components/work/shortcuts';
   import { validateUserIsRegistered } from '../../validationUtils';
   import { appRoutes } from '../../config';
   import { onItemsChanged } from '../../components/workitem/itemModal';
@@ -266,6 +267,10 @@
 
   function handleCreated() {
     createStatus = null;
+    refreshAfterCreate();
+  }
+
+  function refreshAfterCreate() {
     getItems();
     // the new item may have brought in a label to filter by
     xfetch(`${projectPrefix}/item-labels`)
@@ -282,6 +287,13 @@
   onItemsChanged(() => {
     if (ready) {
       getItems();
+    }
+  });
+
+  // C creates an item from the keyboard
+  $effect(() => {
+    if (ready && !viewOnly) {
+      return registerAction({ id: 'create-item', label: $LL.workItemCreate(), key: 'c', run: () => (createStatus = '') });
     }
   });
 
@@ -405,6 +417,7 @@
         {projectPrefix}
         toggleClose={() => (createStatus = null)}
         handleSaved={handleCreated}
+        onAnother={refreshAfterCreate}
         {xfetch}
         {notifications}
       />

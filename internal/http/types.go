@@ -848,6 +848,12 @@ type WorkItemDataSvc interface {
 	UnlinkSessionWorkItem(ctx context.Context, target thunderdome.IssueTarget) error
 	SetItemFlag(ctx context.Context, projectID string, itemID string, userID string, reason string) (*thunderdome.ItemFlag, error)
 	ClearItemFlag(ctx context.Context, projectID string, itemID string, userID string, reason string) error
+	ListOrganizationCustomFields(ctx context.Context, organizationID string) ([]*thunderdome.CustomField, error)
+	CreateOrganizationCustomField(ctx context.Context, organizationID string, input thunderdome.CustomFieldInput) (*thunderdome.CustomField, error)
+	UpdateOrganizationCustomField(ctx context.Context, organizationID string, fieldID string, input thunderdome.CustomFieldInput) (*thunderdome.CustomField, error)
+	DeleteOrganizationCustomField(ctx context.Context, organizationID string, fieldID string) error
+	GetProjectCustomFields(ctx context.Context, projectID string) ([]*thunderdome.CustomField, error)
+	SetItemCustomFields(ctx context.Context, projectID string, itemID string, values map[string]any) (map[string]any, error)
 
 	ListItemWebLinks(ctx context.Context, projectID string, itemID string) ([]*thunderdome.ItemWebLink, error)
 	CreateItemWebLink(ctx context.Context, projectID string, itemID string, userID string, input thunderdome.ItemWebLinkInput) (*thunderdome.ItemWebLink, error)

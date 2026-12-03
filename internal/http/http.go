@@ -803,6 +803,10 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		orgPath := prefix + "/api/organizations/{orgId}"
 		deptPath := orgPath + "/departments/{departmentId}"
 		router.Handle("GET "+orgPath+"/item-lookups", a.userOnly(a.subscribedOrgOnly(a.orgUserOnly(a.handleGetOrganizationItemLookups()))))
+		router.Handle("GET "+orgPath+"/custom-fields", a.userOnly(a.subscribedOrgOnly(a.orgUserOnly(a.handleGetOrganizationCustomFields()))))
+		router.Handle("POST "+orgPath+"/custom-fields", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationCustomFieldCreate()))))
+		router.Handle("PUT "+orgPath+"/custom-fields/{fieldId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationCustomFieldUpdate()))))
+		router.Handle("DELETE "+orgPath+"/custom-fields/{fieldId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationCustomFieldDelete()))))
 		router.Handle("POST "+orgPath+"/item-lookups/{kind}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationItemLookupCreate()))))
 		router.Handle("PUT "+orgPath+"/item-lookups/{kind}/{lookupId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationItemLookupUpdate()))))
 		router.Handle("DELETE "+orgPath+"/item-lookups/{kind}/{lookupId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationItemLookupDelete()))))
@@ -944,6 +948,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-keys/{itemKey}", a.userOnly(a.handleGetProjectItemByKey()))
 		router.Handle("GET "+prefix+"/api/work-items/{itemId}/location", a.userOnly(a.handleGetItemLocation()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/flag", projectUser(a.handleItemFlagSet()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/custom-fields", projectUser(a.handleGetProjectCustomFields()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/custom-fields", projectUser(a.handleItemCustomFieldsSet()))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}/flag", projectUser(a.handleItemFlagClear()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/web-links", projectUser(a.handleGetItemWebLinks()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/items/{itemId}/web-links", projectUser(a.handleItemWebLinkCreate()))
