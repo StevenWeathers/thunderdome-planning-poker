@@ -1545,6 +1545,8 @@ const es: Translation = {
   roadmapUpdatesShowAll: 'Mostrar todas las actualizaciones ({count})',
   roadmapUpdatesShowLess: 'Mostrar solo la última',
   roadmapExport: 'Exportar CSV',
+  roadmapImage: 'Exportar imagen',
+  roadmapImageUndated: '{count:number} sin fechas no se muestran',
   roadmapColumnKey: 'Clave',
   roadmapShare: 'Compartir',
   roadmapShareHint:

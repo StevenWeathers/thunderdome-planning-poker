@@ -1090,6 +1090,9 @@ department or organization brings together work from several projects. Roadmaps 
   latest update, and **Show all updates** lists the earlier ones, newest first.
 - **Export CSV** downloads what the roadmap shows with its current filters: key, title, type, project, status, dates,
   progress and what blocks each item. Work in a project you can't open has only the key, title, dates and status.
+- **Export image** downloads a PNG of the timeline of what the roadmap shows with its current filters and grouping: the
+  months, a bar for each item with how far its work is done, and today. Items without dates are counted at the bottom.
+  It leaves out the dependency arrows.
 - **Share** (admins) creates a link that anyone who has it can open to read the roadmap, without signing in. They see
   the name, description, health and latest update, and each item as its key, title, dates and status, with its progress
   and what blocks it. No names, projects, links or descriptions are shown, and nothing can be changed. **Create a new

@@ -1543,6 +1543,8 @@ const ru: Translation = {
   roadmapUpdatesShowAll: 'Показать все обновления ({count})',
   roadmapUpdatesShowLess: 'Показать только последнее',
   roadmapExport: 'Экспорт в CSV',
+  roadmapImage: 'Экспорт изображения',
+  roadmapImageUndated: 'Элементы без дат ({count:number}) не показаны',
   roadmapColumnKey: 'Ключ',
   roadmapShare: 'Поделиться',
   roadmapShareHint:

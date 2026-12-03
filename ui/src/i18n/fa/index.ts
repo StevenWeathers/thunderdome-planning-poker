@@ -1534,6 +1534,8 @@ const fa: Translation = {
   roadmapUpdatesShowAll: 'نمایش همه به‌روزرسانی‌ها ({count})',
   roadmapUpdatesShowLess: 'نمایش فقط آخرین مورد',
   roadmapExport: 'خروجی CSV',
+  roadmapImage: 'خروجی تصویر',
+  roadmapImageUndated: '{count:number} مورد بدون تاریخ نمایش داده نمی‌شود',
   roadmapColumnKey: 'کلید',
   roadmapShare: 'اشتراک‌گذاری',
   roadmapShareHint:

@@ -1538,6 +1538,8 @@ const en: BaseTranslation = {
   roadmapUpdatesShowAll: 'Show all updates ({count})',
   roadmapUpdatesShowLess: 'Show only the latest',
   roadmapExport: 'Export CSV',
+  roadmapImage: 'Export image',
+  roadmapImageUndated: '{count:number} without dates are not shown',
   roadmapColumnKey: 'Key',
   roadmapShare: 'Share',
   roadmapShareHint:

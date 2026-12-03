@@ -6199,6 +6199,15 @@ type RootTranslation = {
 	 */
 	roadmapExport: string
 	/**
+	 * E​x​p​o​r​t​ ​i​m​a​g​e
+	 */
+	roadmapImage: string
+	/**
+	 * {​c​o​u​n​t​}​ ​w​i​t​h​o​u​t​ ​d​a​t​e​s​ ​a​r​e​ ​n​o​t​ ​s​h​o​w​n
+	 * @param {number} count
+	 */
+	roadmapImageUndated: RequiredParams<'count'>
+	/**
 	 * K​e​y
 	 */
 	roadmapColumnKey: string
@@ -14931,6 +14940,14 @@ export type TranslationFunctions = {
 	 * Export CSV
 	 */
 	roadmapExport: () => LocalizedString
+	/**
+	 * Export image
+	 */
+	roadmapImage: () => LocalizedString
+	/**
+	 * {count} without dates are not shown
+	 */
+	roadmapImageUndated: (arg: { count: number }) => LocalizedString
 	/**
 	 * Key
 	 */

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { ArrowDown, ArrowUp, Download, Lock, Plus, Printer, Share2, TriangleAlert, X } from '@lucide/svelte';
+  import { ArrowDown, ArrowUp, Download, Image as ImageIcon, Lock, Plus, Printer, Share2, TriangleAlert, X } from '@lucide/svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
@@ -8,6 +8,7 @@
   import Calendar from '../timeline/Calendar.svelte';
   import RoadmapBoard from './RoadmapBoard.svelte';
   import RoadmapTable from './RoadmapTable.svelte';
+  import { drawRoadmapImage } from './roadmapImage';
   import Timeline from '../timeline/Timeline.svelte';
   import AddRoadmapItems from './AddRoadmapItems.svelte';
   import CreateRoadmapItem from './CreateRoadmapItem.svelte';
@@ -140,6 +141,32 @@
     window.print();
   }
 
+  const fileName = () => `roadmap-${(roadmap?.name ?? 'export').replace(/[^\w-]+/g, '-')}`;
+
+  // the timeline of what the view shows, as a picture
+  function downloadImage() {
+    const canvas = drawRoadmapImage(rows, {
+      title: roadmap?.name ?? '',
+      today,
+      locale: $locale,
+      undatedNote: count => $LL.roadmapImageUndated({ count }),
+    });
+    if (!canvas) {
+      return;
+    }
+    canvas.toBlob(blob => {
+      if (!blob) {
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${fileName()}.png`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }, 'image/png');
+  }
+
   // what the view shows, as the viewer is given it
   function download() {
     const csv = roadmapCsv(shown, {
@@ -162,7 +189,7 @@
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = `roadmap-${(roadmap?.name ?? 'export').replace(/[^w-]+/g, '-')}.csv`;
+    link.download = `${fileName()}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   }
@@ -285,6 +312,12 @@
           <span class="inline-flex items-center gap-1">
             <Printer class="h-4 w-4" aria-hidden="true" />
             {$LL.roadmapPrint()}
+          </span>
+        </HollowButton>
+        <HollowButton onClick={downloadImage} testid="roadmap-image" disabled={!rows.some(row => row.start || row.end)}>
+          <span class="inline-flex items-center gap-1">
+            <ImageIcon class="h-4 w-4" aria-hidden="true" />
+            {$LL.roadmapImage()}
           </span>
         </HollowButton>
         <HollowButton onClick={download} testid="roadmap-export" disabled={shown.length === 0}>

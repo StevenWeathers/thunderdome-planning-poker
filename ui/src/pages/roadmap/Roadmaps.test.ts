@@ -487,6 +487,26 @@ describe('Roadmap planning', () => {
     expect(lines[2]).toBe('APP-2,Frontend,,App,To do,2027-02-01,2027-03-01,,APP-1');
   });
 
+  it('exports the timeline of what the view shows as a png', async () => {
+    let blob: Blob | undefined;
+    let name = '';
+    vi.spyOn(URL, 'createObjectURL').mockImplementation(value => {
+      blob = value as Blob;
+      return 'blob:test';
+    });
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      name = this.download;
+    });
+    setup('MEMBER', { roadmapId: 'r1' }, planned);
+
+    await userEvent.click(page.getByTestId('roadmap-image'));
+
+    await vi.waitFor(() => expect(blob).toBeDefined());
+    expect(blob!.type).toBe('image/png');
+    expect(name).toBe('roadmap-2027-H1.png');
+  });
+
   it('leaves posting updates to admins', async () => {
     setup('MEMBER', { roadmapId: 'r1' }, planned);
 
