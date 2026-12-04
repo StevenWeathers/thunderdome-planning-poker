@@ -333,12 +333,12 @@ func TestEstimates(t *testing.T) {
 		assert.Equal(t, []thunderdome.EstimateField{{ID: "estimate", Name: "Estimate", Recommended: true}}, fields)
 	})
 
-	t.Run("a team that doesn't estimate has none", func(t *testing.T) {
+	t.Run("a team that doesn't estimate is refused with the reason", func(t *testing.T) {
 		scale = "notUsed"
-		fields, err := c.EstimateFields(ctx, issueID)
-		require.NoError(t, err)
-		assert.Empty(t, fields)
 		var refused *thunderdome.WriteRefusedError
+		_, err := c.EstimateFields(ctx, issueID)
+		require.ErrorAs(t, err, &refused)
+		assert.Contains(t, refused.Message, "doesn't use estimates")
 		assert.ErrorAs(t, c.SetEstimate(ctx, issueID, "estimate", "3"), &refused)
 		scale = "fibonacci"
 	})

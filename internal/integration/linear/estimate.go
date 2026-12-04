@@ -38,8 +38,9 @@ func (c *client) estimationType(ctx context.Context, id string) (string, error) 
 	return data.Issue.Team.IssueEstimationType, nil
 }
 
-// EstimateFields lists where an estimate could be written, which is the estimate of the issue, where its team uses
-// estimates
+// EstimateFields lists where an estimate could be written, which is the estimate of the issue. A team that doesn't use
+// estimates is refused with the reason, rather than shown as having no field, as that is worded for tools that have
+// fields to choose from.
 func (c *client) EstimateFields(ctx context.Context, id string) ([]thunderdome.EstimateField, error) {
 	if !uuid.MatchString(id) {
 		return nil, &thunderdome.WriteRefusedError{}
@@ -49,7 +50,7 @@ func (c *client) EstimateFields(ctx context.Context, id string) ([]thunderdome.E
 		return nil, err
 	}
 	if kind == "notUsed" {
-		return []thunderdome.EstimateField{}, nil
+		return nil, notUsedError()
 	}
 
 	return []thunderdome.EstimateField{{ID: estimateField, Name: "Estimate", Recommended: true}}, nil
@@ -66,7 +67,7 @@ func (c *client) SetEstimate(ctx context.Context, id string, fieldID string, val
 		return err
 	}
 	if kind == "notUsed" {
-		return &thunderdome.WriteRefusedError{Message: "the team doesn't use estimates"}
+		return notUsedError()
 	}
 	points, err := number(value, kind)
 	if err != nil {
@@ -121,4 +122,8 @@ func writeError(err error) error {
 	}
 
 	return err
+}
+
+func notUsedError() error {
+	return &thunderdome.WriteRefusedError{Message: "the team doesn't use estimates, which are turned on in the team's settings in Linear"}
 }
