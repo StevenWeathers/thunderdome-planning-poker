@@ -47,7 +47,7 @@
   let width = $state(0);
   const pixels = $derived(
     zoom === 'fit' && width > 0 && layout.days > 0
-      ? Math.max(0.01, (width - nameWidth) / layout.days)
+      ? Math.max(0.001, (width - nameWidth) / layout.days)
       : timelineZooms[zoom === 'fit' ? 'months' : zoom],
   );
 
@@ -155,11 +155,15 @@
       <div class="flex h-7 border-b border-gray-200 dark:border-gray-700">
         <div class="sticky start-0 z-20 w-56 shrink-0 bg-white dark:bg-gray-800"></div>
         {#each layout.months as month (month.offset)}
+          <!-- a month too narrow for its name has no padding or edge either, which would make it wider than it is -->
+          {@const narrow = month.length * pixels < 24}
           <div
-            class="shrink-0 overflow-hidden whitespace-nowrap border-s border-gray-200 px-1 py-1 text-xs text-gray-600 dark:border-gray-700 dark:text-gray-400"
+            class="shrink-0 overflow-hidden whitespace-nowrap py-1 text-xs text-gray-600 dark:text-gray-400 {narrow
+              ? ''
+              : 'border-s border-gray-200 px-1 dark:border-gray-700'}"
             style="width: {month.length * pixels}px"
           >
-            {month.label}
+            {narrow ? '' : month.label}
           </div>
         {/each}
       </div>
@@ -195,7 +199,7 @@
               {bar.entry.label}
             </span>
           {/if}
-          <div class="relative h-8" style="width: {layout.days * pixels}px">
+          <div class="relative h-8 {zoom === 'fit' ? 'overflow-x-clip' : ''}" style="width: {layout.days * pixels}px">
             <svelte:element
               this={bar.entry.href ? 'a' : 'span'}
               href={bar.entry.href || undefined}

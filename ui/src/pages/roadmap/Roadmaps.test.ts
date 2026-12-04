@@ -846,13 +846,13 @@ describe('Roadmap zoom to fit', () => {
       { roadmapId: 'r1' },
       {
         '/api/teams/t1/roadmaps/r1': { data: roadmap('r1', '2027 H1') },
-        '/api/teams/t1/roadmaps/r1/items': { data: [item('a', { startDate: '2020-01-01', endDate: '2030-12-31' })] },
+        '/api/teams/t1/roadmaps/r1/items': { data: [item('a', { startDate: '2020-01-01', endDate: '2090-12-31' })] },
       },
     );
     const timeline = page.getByTestId('roadmap-timeline');
     await expect.element(timeline).toBeInTheDocument();
     const element = timeline.element() as HTMLElement;
-    // eleven years at the month zoom is far wider than the page
+    // seventy years, with a month heading each, is far wider than the page
     expect(element.scrollWidth).toBeGreaterThan(element.clientWidth);
 
     await userEvent.selectOptions(page.getByRole('combobox', { name: 'Zoom' }), 'fit');
