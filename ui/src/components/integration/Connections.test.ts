@@ -13,6 +13,7 @@ const providers = [
   { id: 'jira_cloud', name: 'Jira Cloud', requiresHttps: true, accountRequired: true },
   { id: 'jira_data_center', name: 'Jira Data Center', requiresHttps: false, accountRequired: false },
   { id: 'github', name: 'GitHub', requiresHttps: false, accountRequired: false, readOnly: true },
+  { id: 'gitlab', name: 'GitLab', requiresHttps: false, accountRequired: false, readOnly: true },
 ];
 
 const connection = (over: object = {}) => ({
@@ -103,6 +104,28 @@ describe('Connections component', () => {
       address: 'https://github.com',
       account: '',
       token: 'ghp_secret',
+    });
+  });
+
+  it('starts GitLab at gitlab.com, with no email asked for', async () => {
+    const { xfetch, notifications } = show([]);
+
+    await userEvent.click(page.getByTestId('connection-add'));
+    await userEvent.selectOptions(page.getByLabelText('Tool'), 'gitlab');
+
+    await expect.element(page.getByLabelText('Address')).toHaveValue('https://gitlab.com');
+    await expect.element(page.getByText(/self-managed GitLab/)).toBeInTheDocument();
+    expect(page.getByLabelText('Account email').query()).toBeNull();
+    expect(page.getByLabelText('Allow Thunderdome to update issues').query()).toBeNull();
+    await userEvent.fill(page.getByLabelText('Access token'), 'glpat_secret');
+    await userEvent.click(page.getByTestId('connection-save'));
+
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalled());
+    expect(sent(xfetch, '/api/users/user-1/connections')?.body).toMatchObject({
+      provider: 'gitlab',
+      address: 'https://gitlab.com',
+      account: '',
+      token: 'glpat_secret',
     });
   });
 

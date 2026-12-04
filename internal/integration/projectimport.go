@@ -150,7 +150,7 @@ func (s *Service) write(ctx context.Context, imp thunderdome.ProjectImport) erro
 func (s *Service) StartImport(ctx context.Context, actor Actor, projectID string, connectionID string, containerKey string,
 ) (thunderdome.ProjectImport, error) {
 	var started thunderdome.ProjectImport
-	if !containerKeyPattern.MatchString(containerKey) {
+	if !validContainerKey(containerKey) {
 		return started, thunderdome.ErrIssueSelectionInvalid
 	}
 	conn, _, err := s.usable(ctx, actor, connectionID)
@@ -166,6 +166,9 @@ func (s *Service) StartImport(ctx context.Context, actor Actor, projectID string
 	}
 	if _, ok := client.(Exporter); !ok {
 		return started, thunderdome.ErrConnectionUnsupported
+	}
+	if v, ok := client.(ContainerValidator); ok && !v.ValidContainerKey(containerKey) {
+		return started, thunderdome.ErrIssueSelectionInvalid
 	}
 
 	started, err = s.Imports.CreateImport(ctx, thunderdome.ProjectImport{

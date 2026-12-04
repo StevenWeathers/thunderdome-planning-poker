@@ -307,3 +307,12 @@ func (c *client) ProjectIssueTypes(_ context.Context, projectKey string) ([]thun
 
 	return []thunderdome.IssueType{{ID: "issue", Name: "Issue"}}, nil
 }
+
+// containerKey is the shape of a key GitHub is asked about to begin with: a repository, or a name that is checked
+// further once it is read
+var containerKey = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}(/[A-Za-z0-9_.-]{1,100})?$`)
+
+// ValidContainerKey reports whether GitHub may be asked about a key, which has at most an owner and a name
+func (c *client) ValidContainerKey(key string) bool {
+	return containerKey.MatchString(key)
+}
