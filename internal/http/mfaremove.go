@@ -83,6 +83,10 @@ func (s *Service) confirmUser(w http.ResponseWriter, r *http.Request, userID str
 	var lockout *thunderdome.MFALockoutError
 	switch {
 	case err == nil:
+		// a right password and code aren't guesses, so they don't count against the limit
+		if s.reauthLimiter != nil {
+			s.reauthLimiter.reset(userID)
+		}
 		return true
 	case errors.Is(err, thunderdome.ErrReauthFailed), errors.Is(err, thunderdome.ErrPasskeyNeedsPassword):
 		s.Failure(w, r, http.StatusForbidden, Errorf(EINVALID, err.Error()))

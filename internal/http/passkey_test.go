@@ -11,6 +11,7 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
@@ -798,4 +799,57 @@ type passkeyLockoutEmailStub struct{ *passkeyEmailStub }
 func (s *passkeyLockoutEmailStub) SendMFALockout(_ string, email string, _ int, _ bool, _ bool) error {
 	s.sent = append(s.sent, "lockout "+email)
 	return nil
+}
+
+func TestIPLimiterSweepAndCap(t *testing.T) {
+	now := time.Now()
+
+	t.Run("stale clients are dropped, not on every request", func(t *testing.T) {
+		l := newIPLimiter(1, time.Minute)
+		l.allow("old", now)
+		l.allow("trigger", now)
+		assert.Len(t, l.hits, 2)
+
+		// within the window of the last sweep nothing is scanned, even if an entry is stale by then
+		l.nextSweep = now.Add(10 * time.Minute)
+		l.allow("later", now.Add(2*time.Minute))
+		assert.Contains(t, l.hits, "old")
+
+		l.nextSweep = now
+		l.allow("later", now.Add(2*time.Minute))
+		assert.NotContains(t, l.hits, "old")
+		assert.NotContains(t, l.hits, "trigger")
+	})
+
+	t.Run("memory is bounded, so a flood of new addresses is let through untracked", func(t *testing.T) {
+		l := newIPLimiter(1, time.Hour)
+		for i := range maxTrackedClients {
+			l.hits[fmt.Sprint(i)] = &ipWindow{start: now, count: 1}
+		}
+		l.nextSweep = now.Add(time.Hour)
+
+		assert.True(t, l.allow("new-1", now))
+		assert.True(t, l.allow("new-1", now))
+		assert.Len(t, l.hits, maxTrackedClients)
+		assert.False(t, l.allow("5", now), "tracked clients are still limited")
+	})
+
+	t.Run("reset forgets a client", func(t *testing.T) {
+		l := newIPLimiter(1, time.Hour)
+		l.allow("a", now)
+		assert.False(t, l.allow("a", now))
+
+		l.reset("a")
+		assert.True(t, l.allow("a", now))
+	})
+}
+
+func TestRightPasswordDoesNotCountAgainstTheLimit(t *testing.T) {
+	h := newPasskeyHarness(t)
+	h.s.reauthLimiter = newIPLimiter(2, time.Minute)
+
+	for range 5 {
+		code, _ := h.call(h.s.handlePasskeyRegisterBegin(), http.MethodPost, "/begin", map[string]any{"password": "hunter2"})
+		assert.Equal(t, http.StatusOK, code)
+	}
 }

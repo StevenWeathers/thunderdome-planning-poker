@@ -357,6 +357,7 @@ const fr: Translation = {
   passkeyConfirmIntro: 'Pour ajouter une clé d’accès, confirmez que c’est bien vous.',
   passkeyPasswordLabel: 'Votre mot de passe',
   passkeyReauthFailed: 'Le mot de passe ou le code d’authentification est incorrect',
+  reauthRateLimited: 'Trop de tentatives. Attendez quelques minutes et réessayez.',
   passkeyNeedsPassword:
     'Définissez un mot de passe avec « Mot de passe oublié » ou activez la 2FA avant d’ajouter une clé d’accès',
   passkeyAdded: 'Clé d’accès ajoutée',

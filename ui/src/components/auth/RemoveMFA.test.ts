@@ -29,6 +29,7 @@ describe('RemoveMFA', () => {
 
   it.each([
     [403, 'REAUTH_FAILED', 'The password or authenticator code is incorrect'],
+    [429, 'RATE_LIMITED', 'Too many attempts. Wait a few minutes and try again.'],
     [429, 'MFA_ATTEMPTS_EXCEEDED', 'Too many incorrect codes. Logging in is temporarily blocked, try again later.'],
   ])('explains a %i refusal and stays open', async (status, error, message) => {
     const xfetch = vi.fn(() => Promise.reject([new Error('no'), new Response(JSON.stringify({ error }), { status })]));

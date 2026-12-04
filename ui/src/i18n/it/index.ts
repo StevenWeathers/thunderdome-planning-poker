@@ -356,6 +356,7 @@ const it: Translation = {
   passkeyConfirmIntro: 'Per aggiungere una passkey, conferma la tua identità.',
   passkeyPasswordLabel: 'La tua password',
   passkeyReauthFailed: 'La password o il codice dell’autenticatore non è corretto',
+  reauthRateLimited: 'Troppi tentativi. Attendi qualche minuto e riprova.',
   passkeyNeedsPassword:
     'Imposta una password con Password dimenticata, o attiva la 2FA, prima di aggiungere una passkey',
   passkeyAdded: 'Passkey aggiunta',

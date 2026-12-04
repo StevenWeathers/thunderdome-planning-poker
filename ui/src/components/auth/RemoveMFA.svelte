@@ -47,8 +47,10 @@
       notifications.danger(
         code === 'REAUTH_FAILED'
           ? $LL.passkeyReauthFailed()
-          : error?.[1]?.status === 429
-            ? $LL.mfaTooManyAttempts()
+          : code === 'RATE_LIMITED'
+            ? $LL.reauthRateLimited()
+            : error?.[1]?.status === 429
+              ? $LL.mfaTooManyAttempts()
             : $LL.mfa2faRemoveFailure(),
       );
       passcode = '';

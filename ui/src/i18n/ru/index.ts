@@ -354,6 +354,7 @@ const ru: Translation = {
   passkeyConfirmIntro: 'Чтобы добавить passkey, подтвердите, что это вы.',
   passkeyPasswordLabel: 'Ваш пароль',
   passkeyReauthFailed: 'Неверный пароль или код аутентификатора',
+  reauthRateLimited: 'Слишком много попыток. Подождите несколько минут и повторите.',
   passkeyNeedsPassword: 'Задайте пароль через «Забыли пароль» или включите 2FA, прежде чем добавлять passkey',
   passkeyAdded: 'Passkey добавлен',
   passkeyAddFailed: 'Не удалось добавить passkey',

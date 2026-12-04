@@ -357,6 +357,7 @@ const de: Translation = {
   passkeyConfirmIntro: 'Bestätigen Sie zum Hinzufügen eines Passkeys, dass Sie es sind.',
   passkeyPasswordLabel: 'Ihr Passwort',
   passkeyReauthFailed: 'Das Passwort oder der Authentifizierungscode ist falsch',
+  reauthRateLimited: 'Zu viele Versuche. Warte ein paar Minuten und versuche es erneut.',
   passkeyNeedsPassword:
     'Legen Sie über „Passwort vergessen“ ein Passwort fest oder aktivieren Sie 2FA, bevor Sie einen Passkey hinzufügen',
   passkeyAdded: 'Passkey hinzugefügt',

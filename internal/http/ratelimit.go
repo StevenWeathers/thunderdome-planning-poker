@@ -8,13 +8,18 @@ import (
 	"time"
 )
 
+// maxTrackedClients bounds the memory a limiter uses. Past it new clients are let through untracked, as limits
+// here protect against bursts, and a flood from this many addresses is beyond what an in-memory limit can stop.
+const maxTrackedClients = 100000
+
 // ipLimiter allows each client address so many requests in a window, kept in memory per instance. It bounds what a
 // public endpoint that writes can be made to do, not to be a precise quota.
 type ipLimiter struct {
-	mu     sync.Mutex
-	limit  int
-	window time.Duration
-	hits   map[string]*ipWindow
+	mu        sync.Mutex
+	limit     int
+	window    time.Duration
+	hits      map[string]*ipWindow
+	nextSweep time.Time
 }
 
 type ipWindow struct {
@@ -31,23 +36,36 @@ func (l *ipLimiter) allow(addr string, now time.Time) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 
-	// stale windows are dropped once there are many, so the map can't grow without bound
-	if len(l.hits) > 10000 {
+	// stale windows are dropped at most once a window, so a busy limiter doesn't scan its map on every request
+	if now.After(l.nextSweep) {
 		for k, w := range l.hits {
 			if now.Sub(w.start) > l.window {
 				delete(l.hits, k)
 			}
 		}
+		l.nextSweep = now.Add(l.window)
 	}
 
 	w, ok := l.hits[addr]
 	if !ok || now.Sub(w.start) > l.window {
+		if !ok && len(l.hits) >= maxTrackedClients {
+			return true
+		}
 		l.hits[addr] = &ipWindow{start: now, count: 1}
 		return true
 	}
 	w.count++
 
 	return w.count <= l.limit
+}
+
+// reset forgets the address's requests, for when what the limit guards against has been ruled out, such as a
+// password guess that was right
+func (l *ipLimiter) reset(addr string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+
+	delete(l.hits, addr)
 }
 
 // clientAddr is the address a per-address limit counts the caller under. X-Forwarded-For is only believed as far as

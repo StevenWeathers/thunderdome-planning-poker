@@ -712,6 +712,11 @@ func (s *Service) handleUpdatePassword() http.HandlerFunc {
 			return
 		}
 
+		// a right password isn't a guess, so it doesn't count against the limit
+		if s.passwordChangeLimiter != nil {
+			s.passwordChangeLimiter.reset(sessionUserID)
+		}
+
 		emailErr := s.Email.SendPasswordUpdate(userName, userEmail)
 		if emailErr != nil {
 			s.Logger.Ctx(ctx).Error("handleUpdatePassword error sending password update email", zap.Error(emailErr),

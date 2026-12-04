@@ -355,6 +355,7 @@ const pt: Translation = {
   passkeyConfirmIntro: 'Para adicionar uma chave de acesso, confirme que é você.',
   passkeyPasswordLabel: 'Sua senha',
   passkeyReauthFailed: 'A senha ou o código do autenticador está incorreto',
+  reauthRateLimited: 'Muitas tentativas. Aguarde alguns minutos e tente novamente.',
   passkeyNeedsPassword: 'Defina uma senha em Esqueci a senha, ou ative o 2FA, antes de adicionar uma chave de acesso',
   passkeyAdded: 'Chave de acesso adicionada',
   passkeyAddFailed: 'Não foi possível adicionar a chave de acesso',

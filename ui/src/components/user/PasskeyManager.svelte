@@ -73,7 +73,9 @@
             ? $LL.passkeyReauthFailed()
             : code === 'PASSKEY_PASSWORD_NOT_SET'
               ? $LL.passkeyNeedsPassword()
-              : code === 'MFA_ATTEMPTS_EXCEEDED'
+              : code === 'RATE_LIMITED'
+                ? $LL.reauthRateLimited()
+                : code === 'MFA_ATTEMPTS_EXCEEDED'
                 ? $LL.mfaTooManyAttempts()
                 : code === 'PASSKEY_ALREADY_REGISTERED'
             ? $LL.passkeyAlreadyRegistered()

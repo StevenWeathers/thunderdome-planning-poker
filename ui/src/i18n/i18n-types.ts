@@ -1416,6 +1416,10 @@ type RootTranslation = {
 	 */
 	passkeyReauthFailed: string
 	/**
+	 * T​o​o​ ​m​a​n​y​ ​a​t​t​e​m​p​t​s​.​ ​W​a​i​t​ ​a​ ​f​e​w​ ​m​i​n​u​t​e​s​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.
+	 */
+	reauthRateLimited: string
+	/**
 	 * S​e​t​ ​a​ ​p​a​s​s​w​o​r​d​ ​w​i​t​h​ ​F​o​r​g​o​t​ ​P​a​s​s​w​o​r​d​,​ ​o​r​ ​t​u​r​n​ ​o​n​ ​2​F​A​,​ ​b​e​f​o​r​e​ ​a​d​d​i​n​g​ ​a​ ​p​a​s​s​k​e​y
 	 */
 	passkeyNeedsPassword: string
@@ -10784,6 +10788,10 @@ export type TranslationFunctions = {
 	 * The password or authenticator code is incorrect
 	 */
 	passkeyReauthFailed: () => LocalizedString
+	/**
+	 * Too many attempts. Wait a few minutes and try again.
+	 */
+	reauthRateLimited: () => LocalizedString
 	/**
 	 * Set a password with Forgot Password, or turn on 2FA, before adding a passkey
 	 */

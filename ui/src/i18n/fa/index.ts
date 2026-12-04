@@ -353,6 +353,7 @@ const fa: Translation = {
   passkeyConfirmIntro: 'برای افزودن پس‌کی، تأیید کنید که خودتان هستید.',
   passkeyPasswordLabel: 'رمز عبور شما',
   passkeyReauthFailed: 'رمز عبور یا کد احراز هویت نادرست است',
+  reauthRateLimited: 'تعداد تلاش‌ها بیش از حد است. چند دقیقه صبر کنید و دوباره تلاش کنید.',
   passkeyNeedsPassword: 'پیش از افزودن پس‌کی، با «فراموشی رمز عبور» رمز عبور تعیین کنید یا 2FA را فعال کنید',
   passkeyAdded: 'پس‌کی اضافه شد',
   passkeyAddFailed: 'افزودن پس‌کی ممکن نیست',

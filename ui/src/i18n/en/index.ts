@@ -354,6 +354,7 @@ const en: BaseTranslation = {
   passkeyConfirmIntro: 'To add a passkey, confirm it is you.',
   passkeyPasswordLabel: 'Your password',
   passkeyReauthFailed: 'The password or authenticator code is incorrect',
+  reauthRateLimited: 'Too many attempts. Wait a few minutes and try again.',
   passkeyNeedsPassword: 'Set a password with Forgot Password, or turn on 2FA, before adding a passkey',
   passkeyAdded: 'Passkey added',
   passkeyAddFailed: 'Unable to add the passkey',
