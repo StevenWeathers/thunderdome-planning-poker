@@ -15,7 +15,13 @@ test.describe("Work item email preferences API", { tag: ["@api", "@user", "@regi
       roadmaps: true,
     });
 
-    const chosen = { assigned: false, mentioned: true, watched: false, replies: true, roadmaps: false };
+    const chosen = {
+      assigned: false,
+      mentioned: true,
+      watched: false,
+      replies: true,
+      roadmaps: false,
+    };
     const saved = await context.put(endpoint, { data: chosen });
     expect(saved.status()).toBe(200);
 
