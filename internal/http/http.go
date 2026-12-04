@@ -1020,6 +1020,12 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/web-links", projectUser(a.handleGetItemWebLinks()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/items/{itemId}/web-links", projectUser(a.handleItemWebLinkCreate()))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}/web-links/{webLinkId}", projectUser(a.handleItemWebLinkDelete()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/code-links", projectUser(a.handleGetItemCodeLinks()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/code-webhook", projectAdmin(a.handleGetCodeWebhook()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/code-webhook", projectAdmin(a.handleCodeWebhookRotate()))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/code-webhook", projectAdmin(a.handleCodeWebhookDelete()))
+		// code hosts prove they know the project's secret instead of signing in
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/webhooks/code", a.handleCodeWebhook())
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/worklog", projectUser(a.handleGetItemWorklog()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/items/{itemId}/worklog", projectUser(a.handleItemWorklogCreate()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/worklog/{worklogId}", projectUser(a.handleItemWorklogUpdate()))

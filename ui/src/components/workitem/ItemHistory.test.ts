@@ -122,6 +122,14 @@ describe('ItemHistory', () => {
     await expect.element(changes().nth(1)).toHaveTextContent(/Linked:\s*Blocks\s*APP-3/);
   });
 
+  it('shows a commit or pull request linked by a code host as the code host, not a deleted user', async () => {
+    setup([entry(1, 'codeLinks', [], [{ name: 'TD-1 fix the vote' }], null)]);
+
+    await expect.element(changes()).toHaveTextContent('Code host');
+    await expect.element(changes()).toHaveTextContent('Linked commit or pull request: TD-1 fix the vote');
+    await expect.element(changes()).not.toHaveTextContent('Deleted user');
+  });
+
   it('shows a flag with its reason, and one without a reason without a dangling colon', async () => {
     setup([
       entry(3, 'flag', [{ name: 'Waiting' }], [], user('u1', 'Sam'), '11'),

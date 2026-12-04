@@ -57,6 +57,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Comments](#comments)
   - [Attachments](#attachments)
   - [Web links](#web-links)
+  - [Commits and pull requests](#commits-and-pull-requests)
   - [Time tracking](#time-tracking)
     - [Timesheet](#timesheet)
   - [Board](#board)
@@ -1314,6 +1315,34 @@ Choose **Add web link**, enter the address and, if you like, a title. Without a 
 - A link opens in a new tab. An item has up to 50 web links, and never the same address twice.
 - Everyone who can edit the item can add and remove web links. Adding and removing show in the item's history.
 - An archived item's web links can be followed, not changed.
+
+### Commits and pull requests
+
+A work item shows the commits and pull requests that mention it, from GitHub, GitLab, Forgejo, Gitea, Bitbucket Cloud
+or any other code host. The host tells the project through a webhook, so nothing is installed and no account is linked.
+
+**Set it up.** A project admin opens the project's **Settings** and, under **Commits and pull requests**, chooses
+**Create webhook**. The address and secret are shown once, and **Create new secret** replaces the secret, so the old one
+stops working. In the host's webhook settings, add the address and send **push** and **pull request** (**merge
+request** on GitLab) events:
+
+- **GitHub, Forgejo and Gitea:** use the address as it is, content type `application/json`, and paste the secret into
+  the **Secret** field. The host signs each delivery with it.
+- **GitLab:** use the address as it is, and paste the secret into **Secret token**.
+- **Bitbucket Cloud and any host without a secret field:** use the address with the secret, shown with it, which ends in
+  `?token=<the secret>`.
+- **Any other host or a script:** `POST` JSON to the address, with the secret as `?token=`, as a bearer token or as an
+  `X-Hub-Signature-256` signature. The body is an object, or a list of them, with `kind` (`commit` or `pullRequest`),
+  `reference` (the commit hash or pull request number), `url`, and optionally `repository`, `title`, `status` (`open`,
+  `merged` or `closed`), `author`, `branch`, `text` and `itemKeys` (keys of the work items to link).
+
+**Linking.** A commit or pull request is linked to the work items of the project whose keys it names, such as `TD-12`, in
+its message, title, description or branch name, in any case (`feature/td-12-fix` links TD-12). Keys of other projects
+are ignored. A pull request is updated as its title and state change, and shows as open, merged or closed.
+
+- Everyone who can see the item can see its commits and pull requests. Only the first link shows in the item's history.
+- An item keeps up to 200 commits and pull requests, and a push is read up to its first 100 commits.
+- Removing the webhook stops new links, those already made stay.
 
 ### Time tracking
 

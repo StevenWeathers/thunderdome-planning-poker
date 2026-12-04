@@ -6,6 +6,7 @@
   import LL from '../../i18n/i18n-svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import CreateProject from '../../components/project/CreateProject.svelte';
+  import ProjectCodeWebhook from '../../components/project/ProjectCodeWebhook.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
@@ -123,6 +124,8 @@
           </SolidButton>
         {/if}
       </div>
+
+      <ProjectCodeWebhook {xfetch} {notifications} {projectId} projectKey={project.projectKey} />
 
       <div class="rounded-lg border border-red-300 dark:border-red-700 p-4 md:p-6">
         <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">{$LL.removeProject()}</h2>

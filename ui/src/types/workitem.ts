@@ -73,6 +73,7 @@ export type ItemHistoryField =
   | 'links'
   | 'attachments'
   | 'webLinks'
+  | 'codeLinks'
   | 'flag'
   | 'flagCleared'
   | 'created'
@@ -227,6 +228,24 @@ export type ItemWebLink = {
   createdAt: string;
   /** null when their account is gone */
   createdBy: ItemAssignee | null;
+};
+
+/** a commit or pull request, from any code host, that mentions a work item */
+export type ItemCodeLink = {
+  id: string;
+  itemId: string;
+  kind: 'commit' | 'pullRequest';
+  repository: string;
+  /** the commit hash, or the number of the pull request */
+  reference: string;
+  url: string;
+  title: string;
+  /** open, merged or closed for a pull request, empty for a commit */
+  status: '' | 'open' | 'merged' | 'closed';
+  author: string;
+  branch: string;
+  createdAt: string;
+  updatedAt: string;
 };
 
 /** time someone spent working on an item */

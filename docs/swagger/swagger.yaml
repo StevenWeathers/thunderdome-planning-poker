@@ -202,6 +202,18 @@ definitions:
       yesterday:
         type: string
     type: object
+  http.codeWebhookResult:
+    properties:
+      events:
+        description: Events is how many commits and pull requests the webhook told
+          of
+        type: integer
+      linked:
+        description: Linked are the keys of the work items they were linked to
+        items:
+          type: string
+        type: array
+    type: object
   http.colorLegendTemplateColorRequestBody:
     properties:
       color:
@@ -2137,6 +2149,19 @@ definitions:
           type: string
         type: array
     type: object
+  thunderdome.CodeWebhook:
+    properties:
+      createdAt:
+        type: string
+      projectId:
+        type: string
+      secret:
+        description: Secret is only given when it is created or rotated, it can't
+          be read again
+        type: string
+      updatedAt:
+        type: string
+    type: object
   thunderdome.Color:
     properties:
       color:
@@ -2960,6 +2985,38 @@ definitions:
           UsedBytes is what all of the project's attachments take up, LimitBytes the most they may and MaxFileBytes the
           largest one file may be
         type: integer
+    type: object
+  thunderdome.ItemCodeLink:
+    properties:
+      author:
+        type: string
+      branch:
+        type: string
+      createdAt:
+        type: string
+      id:
+        type: string
+      itemId:
+        type: string
+      kind:
+        description: Kind is CodeLinkCommit or CodeLinkPullRequest
+        type: string
+      reference:
+        description: Reference is the commit hash, or the number of the pull request
+        type: string
+      repository:
+        description: Repository is the name of the repository on its host, as the
+          host gives it
+        type: string
+      status:
+        description: Status is the state of a pull request, empty for a commit
+        type: string
+      title:
+        type: string
+      updatedAt:
+        type: string
+      url:
+        type: string
     type: object
   thunderdome.ItemComment:
     properties:
@@ -17910,6 +17967,105 @@ paths:
       summary: Set Board Limits
       tags:
       - workItem
+  /projects/{projectId}/code-webhook:
+    delete:
+      description: removes a project's code webhook, hosts can no longer tell it of
+        commits. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Project Code Webhook
+      tags:
+      - workItem
+    get:
+      description: gets when a project's code webhook was made, never its secret.
+        Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CodeWebhook'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Code Webhook
+      tags:
+      - workItem
+    post:
+      description: |-
+        makes a project's code webhook, or replaces its secret so that the old one stops working. The secret
+        is in the response only, it can't be read again. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CodeWebhook'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Rotate Project Code Webhook
+      tags:
+      - workItem
   /projects/{projectId}/custom-fields:
     get:
       description: |-
@@ -19708,6 +19864,48 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Clone Project Item
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/code-links:
+    get:
+      description: get the commits and pull requests that mention a work item, newest
+        first
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ItemCodeLink'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Item Code Links
       tags:
       - workItem
   /projects/{projectId}/items/{itemId}/comments:
@@ -23730,6 +23928,59 @@ paths:
       summary: Get Project Velocity
       tags:
       - report
+  /projects/{projectId}/webhooks/code:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        receives a webhook from GitHub, GitLab, Forgejo, Gitea or Bitbucket Cloud, or a generic JSON payload
+        for any other host, and links its commits and pull requests to the work items of the project they name,
+        such as TD-12 in a commit message, pull request title or description, or branch name. The host is told
+        from its event headers. The project's secret is given as a token query parameter, a bearer token, a
+        GitLab token header, or the HMAC signature GitHub, Forgejo and Gitea make. The generic payload is an
+        object, or a list of them, with kind (commit or pullRequest), repository, reference, url, title, status
+        (open, merged or closed), author, branch, text and itemKeys.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the project's webhook secret
+        in: query
+        name: token
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.codeWebhookResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Receive Code Webhook
+      tags:
+      - workItem
   /projects/{projectId}/work-summary:
     get:
       description: counts the active work items by the category of their status, adding
