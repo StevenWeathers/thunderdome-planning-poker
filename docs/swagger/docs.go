@@ -4093,7 +4093,7 @@ const docTemplate = `{
         },
         "/auth/update-password": {
             "patch": {
-                "description": "Updates the user's password",
+                "description": "Changes the user's password. currentPassword is required, and password2 must match password1.\n400: the new password is missing, too short or long, or doesn't match.\n403 INVALID_CURRENT_PASSWORD: currentPassword is wrong or missing.\n403 PASSWORD_NOT_SET: the account has no password yet, Forgot Password sets one.\n429 RATE_LIMITED: more than 5 attempts by the user in 15 minutes.",
                 "produces": [
                     "application/json"
                 ],
@@ -4106,8 +4106,9 @@ const docTemplate = `{
                         "description": "update password object",
                         "name": "passwords",
                         "in": "body",
+                        "required": true,
                         "schema": {
-                            "$ref": "#/definitions/http.updatePasswordRequestBody"
+                            "$ref": "#/definitions/http.updateOwnPasswordRequestBody"
                         }
                     }
                 ],
@@ -4120,6 +4121,18 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -46662,6 +46675,31 @@ const docTemplate = `{
                     "description": "Title describes what the user does on the team, omit to leave unchanged",
                     "type": "string",
                     "maxLength": 128
+                }
+            }
+        },
+        "http.updateOwnPasswordRequestBody": {
+            "type": "object",
+            "required": [
+                "currentPassword",
+                "password1",
+                "password2"
+            ],
+            "properties": {
+                "currentPassword": {
+                    "description": "CurrentPassword proves the change is the account owner's, not only someone holding their session",
+                    "type": "string",
+                    "maxLength": 256
+                },
+                "password1": {
+                    "type": "string",
+                    "maxLength": 72,
+                    "minLength": 6
+                },
+                "password2": {
+                    "type": "string",
+                    "maxLength": 72,
+                    "minLength": 6
                 }
             }
         },

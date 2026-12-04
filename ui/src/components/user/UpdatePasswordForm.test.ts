@@ -143,7 +143,7 @@ describe('UpdatePasswordForm component', () => {
     await userEvent.fill(password2, 'longenough');
     await button.click();
 
-    expect(handleUpdate).toHaveBeenCalledWith('longenough', 'longenough');
+    expect(handleUpdate).toHaveBeenCalledWith('longenough', 'longenough', '');
     expect(handleUpdate).toHaveBeenCalledTimes(1);
     expect(notifications.danger).not.toHaveBeenCalled();
   });
@@ -169,5 +169,35 @@ describe('UpdatePasswordForm component', () => {
     });
 
     expect(container.querySelector('[data-testid="update-password-note"]')).toBeNull();
+  });
+
+  it('does not ask for the current password unless told to', () => {
+    const { container } = render(UpdatePasswordForm, {
+      handleUpdate: vi.fn(),
+      toggleForm: vi.fn(),
+      notifications: createNotifications(),
+    });
+
+    expect(container.querySelector('input[name="currentPassword"]')).toBeNull();
+  });
+
+  it('needs the current password before changing your own', async () => {
+    const handleUpdate = vi.fn();
+    const { container } = render(UpdatePasswordForm, {
+      handleUpdate,
+      toggleForm: vi.fn(),
+      notifications: createNotifications(),
+      requireCurrent: true,
+    });
+
+    const button = container.querySelector('button[type="submit"]') as HTMLButtonElement;
+    await userEvent.fill(page.getByLabelText('Password', { exact: true }), 'longenough');
+    await userEvent.fill(page.getByLabelText('Confirm Password'), 'longenough');
+    expect(button.disabled).toBe(true);
+
+    await userEvent.fill(page.getByLabelText('Current password'), 'old-password');
+    await page.getByRole('button', { name: /update/i }).click();
+
+    expect(handleUpdate).toHaveBeenCalledWith('longenough', 'longenough', 'old-password');
   });
 });

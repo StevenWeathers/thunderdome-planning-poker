@@ -1803,6 +1803,26 @@ definitions:
     required:
     - role
     type: object
+  http.updateOwnPasswordRequestBody:
+    properties:
+      currentPassword:
+        description: CurrentPassword proves the change is the account owner's, not
+          only someone holding their session
+        maxLength: 256
+        type: string
+      password1:
+        maxLength: 72
+        minLength: 6
+        type: string
+      password2:
+        maxLength: 72
+        minLength: 6
+        type: string
+    required:
+    - currentPassword
+    - password1
+    - password2
+    type: object
   http.updatePasswordRequestBody:
     properties:
       password1:
@@ -7999,13 +8019,19 @@ paths:
       - auth
   /auth/update-password:
     patch:
-      description: Updates the user's password
+      description: |-
+        Changes the user's password. currentPassword is required, and password2 must match password1.
+        400: the new password is missing, too short or long, or doesn't match.
+        403 INVALID_CURRENT_PASSWORD: currentPassword is wrong or missing.
+        403 PASSWORD_NOT_SET: the account has no password yet, Forgot Password sets one.
+        429 RATE_LIMITED: more than 5 attempts by the user in 15 minutes.
       parameters:
       - description: update password object
         in: body
         name: passwords
+        required: true
         schema:
-          $ref: '#/definitions/http.updatePasswordRequestBody'
+          $ref: '#/definitions/http.updateOwnPasswordRequestBody'
       produces:
       - application/json
       responses:
@@ -8015,6 +8041,14 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":

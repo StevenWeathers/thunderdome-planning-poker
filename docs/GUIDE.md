@@ -13,6 +13,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
 - [Notifications and Invites](#notifications-and-invites)
 - [Profile](#profile)
   - [Details](#details)
+  - [Change Password](#change-password)
   - [API Access](#api-access)
   - [Connections](#connections-premium-only)
   - [Delete Account](#delete-account)
@@ -173,6 +174,19 @@ User, it is all about you! Control your Thunderdome experience.
   Where the administrator allows it, you can instead upload your own picture. Choose Upload a picture, and the middle of
   it is used as a square. Remove it to go back to choosing an avatar. When the service requires a subscription, uploading
   needs you to be subscribed, or to belong to a subscribed team or organization.
+
+### Change Password
+
+Select **Update Password**, enter your current password, then the new one twice. Asking for the current password stops
+someone who only has your session, such as on a computer left signed in, from taking over the account. Five attempts are
+allowed every 15 minutes. You are emailed when your password changes.
+
+An account created from an emailed login link has no password yet, so there is no current password to give. Use
+[Password Retrieval](#password-retrieval) to set one.
+
+Through the API, `PATCH /api/auth/update-password` needs `currentPassword` alongside `password1` and `password2`. A wrong
+or missing one is refused with `INVALID_CURRENT_PASSWORD`, an account without a password with `PASSWORD_NOT_SET`, and
+too many attempts with `RATE_LIMITED`.
 
 ### API Access
 

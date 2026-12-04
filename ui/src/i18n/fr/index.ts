@@ -636,6 +636,12 @@ const fr: Translation = {
   profileUpdateSuccess: 'Profil mis à jour',
   passwordUpdated: 'Mot de passe mis à jour.',
   passwordUpdateError: 'Erreur lors de la tentative de mise à jour du mot de passe',
+  currentPassword: 'Mot de passe actuel',
+  currentPasswordPlaceholder: 'Entrez votre mot de passe actuel',
+  currentPasswordIncorrect: 'Votre mot de passe actuel est incorrect.',
+  passwordNotSet:
+    "Votre compte n'a pas encore de mot de passe. Utilisez « Mot de passe oublié ? » sur la page de connexion pour en définir un.",
+  passwordChangeTooManyAttempts: 'Trop de tentatives de modification du mot de passe. Réessayez plus tard.',
   profileDeleteError: 'Erreur lors de la tentative de suppression de votre compte.',
   profileTitle: 'Votre profil',
   profile: 'Profil',

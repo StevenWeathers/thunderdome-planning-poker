@@ -15,6 +15,7 @@
   import UserSubscriptionsList from '../../components/subscription/UserSubscriptionsList.svelte';
   import BooleanDisplay from '../../components/global/BooleanDisplay.svelte';
   import ItemEmailPreferences from '../../components/user/ItemEmailPreferences.svelte';
+  import { apiErrorCode } from '../../components/workitem/itemLookups';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -114,8 +115,9 @@
       });
   }
 
-  function updateUserPassword(password1: string, password2: string) {
+  function updateUserPassword(password1: string, password2: string, currentPassword: string) {
     const body = {
+      currentPassword,
       password1,
       password2,
     };
@@ -125,8 +127,14 @@
         notifications.success($LL.passwordUpdated(), 1500);
         toggleUpdatePassword();
       })
-      .catch(function () {
-        notifications.danger($LL.passwordUpdateError());
+      .catch(async function (error) {
+        const messages: Record<string, () => string> = {
+          INVALID_CURRENT_PASSWORD: $LL.currentPasswordIncorrect,
+          PASSWORD_NOT_SET: $LL.passwordNotSet,
+          RATE_LIMITED: $LL.passwordChangeTooManyAttempts,
+        };
+        const message = messages[await apiErrorCode(error)] ?? $LL.passwordUpdateError;
+        notifications.danger(message());
       });
   }
 
@@ -256,6 +264,7 @@
             handleUpdate={updateUserPassword}
             toggleForm={toggleUpdatePassword}
             {notifications}
+            requireCurrent
             note={AppConfig.PasskeyEnabled ? $LL.passwordUpdatePasskeyNote() : ''}
           />
         </div>

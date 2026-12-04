@@ -2507,6 +2507,26 @@ type RootTranslation = {
 	 */
 	passwordUpdateError: string
 	/**
+	 * C​u​r​r​e​n​t​ ​p​a​s​s​w​o​r​d
+	 */
+	currentPassword: string
+	/**
+	 * E​n​t​e​r​ ​y​o​u​r​ ​c​u​r​r​e​n​t​ ​p​a​s​s​w​o​r​d
+	 */
+	currentPasswordPlaceholder: string
+	/**
+	 * Y​o​u​r​ ​c​u​r​r​e​n​t​ ​p​a​s​s​w​o​r​d​ ​i​s​ ​i​n​c​o​r​r​e​c​t​.
+	 */
+	currentPasswordIncorrect: string
+	/**
+	 * Y​o​u​r​ ​a​c​c​o​u​n​t​ ​h​a​s​ ​n​o​ ​p​a​s​s​w​o​r​d​ ​y​e​t​.​ ​U​s​e​ ​F​o​r​g​o​t​ ​P​a​s​s​w​o​r​d​ ​o​n​ ​t​h​e​ ​l​o​g​i​n​ ​p​a​g​e​ ​t​o​ ​s​e​t​ ​o​n​e​.
+	 */
+	passwordNotSet: string
+	/**
+	 * T​o​o​ ​m​a​n​y​ ​a​t​t​e​m​p​t​s​ ​t​o​ ​c​h​a​n​g​e​ ​y​o​u​r​ ​p​a​s​s​w​o​r​d​.​ ​T​r​y​ ​a​g​a​i​n​ ​l​a​t​e​r​.
+	 */
+	passwordChangeTooManyAttempts: string
+	/**
 	 * E​r​r​o​r​ ​e​n​c​o​u​n​t​e​r​e​d​ ​a​t​t​e​m​p​t​i​n​g​ ​t​o​ ​d​e​l​e​t​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t​.
 	 */
 	profileDeleteError: string
@@ -11842,6 +11862,26 @@ export type TranslationFunctions = {
 	 * Error encountered attempting to update password
 	 */
 	passwordUpdateError: () => LocalizedString
+	/**
+	 * Current password
+	 */
+	currentPassword: () => LocalizedString
+	/**
+	 * Enter your current password
+	 */
+	currentPasswordPlaceholder: () => LocalizedString
+	/**
+	 * Your current password is incorrect.
+	 */
+	currentPasswordIncorrect: () => LocalizedString
+	/**
+	 * Your account has no password yet. Use Forgot Password on the login page to set one.
+	 */
+	passwordNotSet: () => LocalizedString
+	/**
+	 * Too many attempts to change your password. Try again later.
+	 */
+	passwordChangeTooManyAttempts: () => LocalizedString
 	/**
 	 * Error encountered attempting to delete your account.
 	 */

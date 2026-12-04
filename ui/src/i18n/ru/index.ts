@@ -629,6 +629,12 @@ const ru: Translation = {
   profileUpdateSuccess: 'Profile updated',
   passwordUpdated: 'Password updated.',
   passwordUpdateError: 'Error encountered attempting to update password',
+  currentPassword: 'Текущий пароль',
+  currentPasswordPlaceholder: 'Введите текущий пароль',
+  currentPasswordIncorrect: 'Текущий пароль неверен.',
+  passwordNotSet:
+    'У вашей учётной записи ещё нет пароля. Чтобы задать его, воспользуйтесь восстановлением пароля на странице входа.',
+  passwordChangeTooManyAttempts: 'Слишком много попыток сменить пароль. Попробуйте позже.',
   profileDeleteError: 'Error encountered attempting to delete your account.',
   profileTitle: 'Your Profile',
   profile: 'Profile',

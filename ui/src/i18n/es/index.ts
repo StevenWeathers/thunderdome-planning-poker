@@ -633,6 +633,12 @@ const es: Translation = {
   profileUpdateSuccess: 'Perfil actualizado',
   passwordUpdated: 'Contraseña actualizada.',
   passwordUpdateError: 'Error al intentar actualizar la contraseña',
+  currentPassword: 'Contraseña actual',
+  currentPasswordPlaceholder: 'Ingresa tu contraseña actual',
+  currentPasswordIncorrect: 'Tu contraseña actual es incorrecta.',
+  passwordNotSet:
+    'Tu cuenta aún no tiene contraseña. Usa «¿Ha olvidado su contraseña?» en la página de inicio de sesión para crear una.',
+  passwordChangeTooManyAttempts: 'Demasiados intentos de cambiar tu contraseña. Inténtalo de nuevo más tarde.',
   profileDeleteError: 'Error al intentar eliminar tu cuenta.',
   profileTitle: 'Tu Perfil',
   profile: 'Perfil',

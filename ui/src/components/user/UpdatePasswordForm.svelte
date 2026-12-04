@@ -8,17 +8,27 @@
   import type { NotificationService } from '../../types/notifications';
 
   interface Props {
-    handleUpdate?: any;
+    /** called with the new password, its confirmation and, when asked for, the current password */
+    handleUpdate?: (password1: string, password2: string, currentPassword: string) => void;
     toggleForm?: any;
     notifications: NotificationService;
     /** what else changing the password does, or doesn't, shown above the buttons */
     note?: string;
+    /** ask for the current password, as changing your own password needs it */
+    requireCurrent?: boolean;
   }
 
-  let { handleUpdate = () => {}, toggleForm = () => {}, notifications, note = '' }: Props = $props();
+  let {
+    handleUpdate = () => {},
+    toggleForm = () => {},
+    notifications,
+    note = '',
+    requireCurrent = false,
+  }: Props = $props();
 
   const { LdapEnabled, HeaderAuthEnabled } = AppConfig;
 
+  let currentPassword = $state('');
   let password1 = $state('');
   let password2 = $state('');
 
@@ -35,14 +45,36 @@
     }
 
     if (noFormErrors) {
-      handleUpdate(password1, password2);
+      handleUpdate(password1, password2, currentPassword);
     }
   }
 
-  let updatePasswordDisabled = $derived(password1 === '' || password2 === '' || LdapEnabled || HeaderAuthEnabled);
+  let updatePasswordDisabled = $derived(
+    password1 === '' ||
+      password2 === '' ||
+      (requireCurrent && currentPassword === '') ||
+      LdapEnabled ||
+      HeaderAuthEnabled,
+  );
 </script>
 
 <form onsubmit={updatePassword} name="updatePassword">
+  {#if requireCurrent}
+    <div class="mb-4">
+      <label class="block text-gray-700 dark:text-gray-400 font-bold mb-2" for="currentPassword">
+        {$LL.currentPassword()}
+      </label>
+      <PasswordInput
+        bind:value={currentPassword}
+        placeholder={$LL.currentPasswordPlaceholder()}
+        id="currentPassword"
+        name="currentPassword"
+        autocomplete="current-password"
+        required
+      />
+    </div>
+  {/if}
+
   <div class="mb-4">
     <label class="block text-gray-700 dark:text-gray-400 font-bold mb-2" for="yourPassword1">
       {$LL.password()}

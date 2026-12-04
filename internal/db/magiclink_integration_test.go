@@ -124,8 +124,11 @@ func TestMagicLinkAuth(t *testing.T) {
 
 	t.Run("password change revokes pending links", func(t *testing.T) {
 		userID := insertAccount(t, d, "password@example.com")
+		hash, err := db.HashSaltPassword("old-password")
+		require.NoError(t, err)
+		exec(t, `UPDATE thunderdome.auth_credential SET password = $2 WHERE user_id = $1`, userID, hash)
 		r := request(t, "password@example.com")
-		_, _, err := svc.UserUpdatePassword(ctx, userID, "new-password")
+		_, _, err = svc.UserUpdatePassword(ctx, userID, "old-password", "new-password")
 		require.NoError(t, err)
 		assertInvalid(t, r.Token)
 	})

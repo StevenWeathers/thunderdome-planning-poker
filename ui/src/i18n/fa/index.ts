@@ -628,6 +628,12 @@ const fa: Translation = {
   profileUpdateSuccess: 'پروفایل به‌روزرسانی شد',
   passwordUpdated: 'رمز عبور به‌روزرسانی شد.',
   passwordUpdateError: 'خطا در تلاش برای به‌روزرسانی رمز عبور',
+  currentPassword: 'رمز عبور فعلی',
+  currentPasswordPlaceholder: 'رمز عبور فعلی خود را وارد کنید',
+  currentPasswordIncorrect: 'رمز عبور فعلی شما نادرست است.',
+  passwordNotSet:
+    'حساب شما هنوز رمز عبور ندارد. برای تعیین آن از «رمز عبور خود را فراموش کردید؟» در صفحه ورود استفاده کنید.',
+  passwordChangeTooManyAttempts: 'تلاش‌های زیادی برای تغییر رمز عبور انجام شده است. بعداً دوباره امتحان کنید.',
   profileDeleteError: 'خطا در تلاش برای حذف حساب شما.',
   profileTitle: 'پروفایل شما',
   profile: 'پروفایل',

@@ -636,6 +636,12 @@ const de: Translation = {
   profileUpdateSuccess: 'Profil erfolgreich aktualisiert',
   passwordUpdated: 'Passwort aktualisiert',
   passwordUpdateError: 'Fehler beim Aktualisieren des Passworts',
+  currentPassword: 'Aktuelles Passwort',
+  currentPasswordPlaceholder: 'Geben Sie Ihr aktuelles Passwort ein',
+  currentPasswordIncorrect: 'Ihr aktuelles Passwort ist falsch.',
+  passwordNotSet:
+    'Ihr Konto hat noch kein Passwort. Verwenden Sie „Passwort vergessen?“ auf der Anmeldeseite, um eines festzulegen.',
+  passwordChangeTooManyAttempts: 'Zu viele Versuche, Ihr Passwort zu ändern. Versuchen Sie es später erneut.',
   profileDeleteError: 'Fehler beim Löschen des Profils',
   profileTitle: 'Profil',
   profile: 'Profil',

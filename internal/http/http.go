@@ -49,6 +49,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	a.outbound = newOutboundClient(a.Config)
 	a.passkeyLoginLimiter = newIPLimiter(30, time.Minute)
 	a.passkeyReauthLimiter = newIPLimiter(5, 15*time.Minute)
+	a.passwordChangeLimiter = newIPLimiter(5, 15*time.Minute)
 	authProviderConfigs := make([]thunderdome.AuthProviderConfig, 0)
 	connectSrcCsp := []string{
 		"'self'",

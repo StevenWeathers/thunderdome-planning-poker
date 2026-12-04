@@ -8,6 +8,13 @@ import (
 // ErrMagicLinkInvalid is returned for a login link that is unknown, expired, used or no longer matches an account
 var ErrMagicLinkInvalid = errors.New("INVALID_MAGIC_LINK")
 
+var (
+	// ErrPasswordIncorrect is returned when the current password given to change it is wrong
+	ErrPasswordIncorrect = errors.New("INVALID_CURRENT_PASSWORD")
+	// ErrPasswordNotSet is returned when changing a password the account doesn't have, which Forgot Password sets
+	ErrPasswordNotSet = errors.New("PASSWORD_NOT_SET")
+)
+
 const (
 	// MFAMaxAttempts is how many wrong passcodes, since the last correct one, lock a user out
 	MFAMaxAttempts = 5

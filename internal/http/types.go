@@ -153,6 +153,8 @@ type Service struct {
 	passkeyLoginLimiter *ipLimiter
 	// passkeyReauthLimiter bounds password guesses made with a session to add a passkey, by user, set by New
 	passkeyReauthLimiter *ipLimiter
+	// passwordChangeLimiter bounds guesses of the current password made with a session, by user, set by New
+	passwordChangeLimiter *ipLimiter
 
 	// WebAuthn verifies passkey ceremonies, nil when passkeys are off
 	WebAuthn *webauthn.WebAuthn
@@ -259,7 +261,7 @@ type AuthDataSvc interface {
 	OauthUpsertUser(ctx context.Context, provider string, sub string, email string, emailVerified bool, name string, pictureUrl string, requireVerifiedEmail bool) (*thunderdome.User, string, error)
 	UserResetRequest(ctx context.Context, email string) (resetID string, userName string, resetErr error)
 	UserResetPassword(ctx context.Context, resetID string, password string) (userName string, email string, resetErr error)
-	UserUpdatePassword(ctx context.Context, userID string, password string) (name string, email string, resetErr error)
+	UserUpdatePassword(ctx context.Context, userID string, currentPassword string, password string) (name string, email string, err error)
 	UserVerifyRequest(ctx context.Context, userId string) (*thunderdome.User, string, error)
 	VerifyUserAccount(ctx context.Context, verifyID string) error
 	MFASetupGenerate(email string) (string, string, error)
