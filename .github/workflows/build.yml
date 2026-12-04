@@ -79,6 +79,9 @@ jobs:
           COOKIE_SECURE: "false"
           SMTP_ENABLED: "false"
           FEATURE_PROJECT: "true"
+          # passkeys are bound to the address the browser uses, not the cookie domain above
+          AUTH_PASSKEY_RP_ID: "localhost"
+          AUTH_PASSKEY_ORIGINS: "http://localhost:8080"
           FEATURE_STORY_IMAGE_IMPORT: "true"
           FEATURE_PROJECT_IMAGE_UPLOADS: "true"
           FEATURE_PROJECT_ATTACHMENTS: "true"

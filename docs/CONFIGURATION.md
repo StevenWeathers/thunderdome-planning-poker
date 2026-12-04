@@ -274,6 +274,8 @@ or a security key instead of a password. It's enabled by default and needs no ex
 from their profile, and each passkey is stored separately from their password in the `auth_passkey` table.
 
 Passkeys only work on the domain they were created for, and browsers only offer them over HTTPS (or on `localhost`).
+A domain that can't hold passkeys, such as one starting with a dot or an IP address, turns passkeys off with a warning
+in the log, set `auth.passkey.rp_id` and `auth.passkey.origins` to use them.
 By default the domain is `http.domain` and the origin is `https://` and that domain, or with `http.secure_protocol`
 set to `false` (local development) `http://` and the domain with and without `http.port`. Set `auth.passkey.origins`
 when the app is reached some other way.

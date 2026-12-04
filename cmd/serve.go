@@ -163,7 +163,10 @@ func serve(embedUseOS bool) {
 			RPOrigins:     c.PasskeyOrigins(),
 		})
 		if passkeyErr != nil {
-			logger.Fatal("invalid passkey configuration", zap.Error(passkeyErr))
+			// a domain that can't hold passkeys, such as an IP address, only costs the feature and not the app
+			logger.Warn("passkeys are disabled, set auth.passkey.rp_id and auth.passkey.origins", zap.Error(passkeyErr))
+			passkeyEnabled = false
+			passkeyAuth = nil
 		}
 	}
 	googleAuthEnabled := c.Auth.Google.Enabled
