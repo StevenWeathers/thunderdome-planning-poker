@@ -6,6 +6,7 @@
   import JiraSearchForm from './JiraSearchForm.svelte';
   import GitHubSearchForm from '../github/GitHubSearchForm.svelte';
   import GitLabSearchForm from '../gitlab/GitLabSearchForm.svelte';
+  import ForgejoSearchForm from '../forgejo/ForgejoSearchForm.svelte';
   import FeatureSubscribeBanner from '../global/FeatureSubscribeBanner.svelte';
   import { connectionErrorMessage } from '../integration/connectionErrors';
   import { AppConfig, appRoutes } from '../../config';
@@ -21,7 +22,7 @@
     handleImport: (connectionId: string, issues: ExternalIssue[], includeImages: boolean) => Promise<void>;
     onConnectionSelected?: () => void;
     /** the tool whose issues are searched, with the connections to it */
-    provider?: 'jira' | 'github' | 'gitlab';
+    provider?: 'jira' | 'github' | 'gitlab' | 'forgejo';
     notifications: NotificationService;
     xfetch: ApiClient;
   }
@@ -30,6 +31,7 @@
 
   const github = $derived(provider === 'github');
   const gitlab = $derived(provider === 'gitlab');
+  const forgejo = $derived(provider === 'forgejo');
 
   let connections = $state<Connection[]>([]);
   let loaded = $state(false);
@@ -49,7 +51,13 @@
   let request = 0;
 
   const selectLabel = $derived(
-    gitlab ? $LL.gitlabImportSelect() : github ? $LL.githubImportSelect() : $LL.jiraImportSelect(),
+    forgejo
+      ? $LL.forgejoImportSelect()
+      : gitlab
+        ? $LL.gitlabImportSelect()
+        : github
+          ? $LL.githubImportSelect()
+          : $LL.jiraImportSelect(),
   );
   const isGuest = $derived($user.rank === 'GUEST');
   const canUse = $derived(!isGuest && (!AppConfig.SubscriptionsEnabled || Boolean($user.subscribed)));
@@ -147,7 +155,13 @@
   <FeatureSubscribeBanner salesPitch={$LL.connectionsSubscribePitch()} />
 {:else if loaded && connections.length === 0}
   <p class="info-banner">
-    {gitlab ? $LL.gitlabImportNoConnection() : github ? $LL.githubImportNoConnection() : $LL.jiraImportNoConnection()}
+    {forgejo
+      ? $LL.forgejoImportNoConnection()
+      : gitlab
+        ? $LL.gitlabImportNoConnection()
+        : github
+          ? $LL.githubImportNoConnection()
+          : $LL.jiraImportNoConnection()}
     <a href={appRoutes.profile} class="info-banner-link" target="_blank">{$LL.jiraImportProfileLink()}</a>
   </p>
 {:else if loaded}
@@ -180,7 +194,9 @@
         </span>
       </label>
     {/if}
-    {#if gitlab}
+    {#if forgejo}
+      <ForgejoSearchForm connectionId={selected} onsearch={search} {xfetch} {notifications} />
+    {:else if gitlab}
       <GitLabSearchForm connectionId={selected} onsearch={search} {xfetch} {notifications} />
     {:else if github}
       <GitHubSearchForm connectionId={selected} onsearch={search} {xfetch} {notifications} />

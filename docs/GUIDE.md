@@ -184,8 +184,8 @@ See API Documentation here [Thunderdome API Docs](https://thunderdome.dev/swagge
 
 ### Connections (premium only)
 
-Connect your accounts in other tools to import your stories to point. Jira Cloud, Jira Data Center, GitHub and GitLab
-are supported.
+Connect your accounts in other tools to import your stories to point. Jira Cloud, Jira Data Center, GitHub, GitLab and
+Forgejo (or Gitea) are supported.
 
 On the hosted service this needs your own subscription, or membership of a subscribed Team or Organization. You can
 still delete your connections after a subscription ends.
@@ -203,9 +203,12 @@ still delete your connections after a subscription ends.
 - **GitLab:** `https://gitlab.com`, which is filled in, or the address of your self-managed GitLab (such as
   `https://gitlab.example.com`), and a personal, project or group access token with the `read_api` scope. GitLab
   connections only read.
+- **Forgejo / Gitea:** the address of your instance, such as `https://codeberg.org` or `https://git.example.com`, and an
+  access token (in the instance's settings under Applications) that can read issues and repositories. Forgejo and Gitea
+  are supported, and Gogs may work for what is read but isn't tested. Connections only read.
 
 A new Jira connection only reads. Tick **Allow Thunderdome to update issues**, or choose **Allow updates** later, to let
-it send estimates. Estimates can't be sent to GitHub or GitLab.
+it send estimates. Estimates can't be sent to GitHub, GitLab or Forgejo.
 
 A connection is yours alone: other people can't use it. A global admin can see that it exists and delete it. The token
 is stored encrypted and is never shown again, and API keys can't be used to manage connections.
@@ -319,6 +322,21 @@ description. Everyone in the game sees them, whether or not they can open the is
 so the priority is read from a label such as `priority::high`, `priority::1` or `P1`, and a story without one has none.
 Descriptions are GitLab's own rendering of the markdown, with links made absolute, and images become links to GitLab.
 **Include images** works as it does for GitHub, for the images uploaded to the issue on the same GitLab.
+
+#### Import stories from Forgejo / Gitea
+
+Premium feature. Add a [connection](#connections-premium-only) to your Forgejo or Gitea first.
+
+Choose a connection, then a repository. Search the list by name, or type `owner/name` to find a repository you are not
+a member of. The search can be narrowed by status (open issues by default), whether they are assigned to you, labels,
+milestone and words. The repository last used with a connection is remembered in your browser. Pull requests aren't
+listed. Stories are imported one at a time or with **Import all**, as from Jira.
+
+Each story takes the issue's title, key (`owner/name#12`), link, type, priority and description. There are no issue types
+or priorities, so the type is Bug or Feature from a label such as `bug`, `kind/bug` or `enhancement`, otherwise Story,
+and the priority is read from a label such as `priority/high` or `P1`. Descriptions are the instance's own rendering of
+the markdown, with links made absolute, and images become links. **Include images** works as it does for GitHub, for the
+images uploaded to the issue on the same instance.
 
 #### Import stories from GitHub
 
@@ -873,6 +891,22 @@ are the same, with these differences:
 - Reading a page of issues takes a request for each issue and for each comment, to have GitLab render its markdown.
   When GitLab's rate limit is reached, the import waits and carries on.
 - Only an existing project can be filled from GitLab.
+
+**From Forgejo / Gitea.** Choose **Forgejo / Gitea connection** as the source, and a repository in place of the Jira
+project. The steps below are the same, with these differences:
+
+- A repository's issues are read in the order the instance gives them, which is the newest first. Pull requests aren't
+  imported. The key is `owner/name#12`.
+- The type is Bug or Feature from a label, otherwise Issue. The status is Open or Closed, and closed ones are done. The
+  priority is read from a label such as `priority/high` or `P1`, and the labels themselves are kept as labels.
+- **Milestones** become releases, closed ones as released, with their due dates. Parent issues, dependencies and
+  sprints are not imported, and files attached to issues are not imported, only the pictures in their text, which can be
+  copied as from Jira.
+- **People** are known by their login, as the instance doesn't give an email, so they are matched to members in step 3 by
+  hand. Comments are imported with their authors.
+- Reading a page of issues takes a request for each issue and for each comment, to have the instance render its
+  markdown.
+- Only an existing project can be filled from Forgejo / Gitea.
 
 **Into a new project.** When creating a project, tick **Import the issues of a Jira project
 into it**, choose the connection and the Jira project, and the project's key and name are filled in from it where

@@ -11,6 +11,7 @@ const (
 	ProviderJiraDataCenter = "jira_data_center"
 	ProviderGitHub         = "github"
 	ProviderGitLab         = "gitlab"
+	ProviderForgejo        = "forgejo"
 )
 
 const (

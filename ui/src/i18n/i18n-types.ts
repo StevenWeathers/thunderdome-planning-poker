@@ -7201,7 +7201,7 @@ type RootTranslation = {
 	 */
 	connectionsEmpty: string
 	/**
-	 * C​o​n​n​e​c​t​ ​J​i​r​a​ ​o​r​ ​G​i​t​H​u​b​ ​t​o​ ​i​m​p​o​r​t​ ​y​o​u​r​ ​s​t​o​r​i​e​s​ ​i​n​t​o​ ​P​o​k​e​r​ ​P​l​a​n​n​i​n​g​.
+	 * C​o​n​n​e​c​t​ ​J​i​r​a​,​ ​G​i​t​H​u​b​,​ ​G​i​t​L​a​b​ ​o​r​ ​F​o​r​g​e​j​o​ ​t​o​ ​i​m​p​o​r​t​ ​y​o​u​r​ ​s​t​o​r​i​e​s​ ​i​n​t​o​ ​P​o​k​e​r​ ​P​l​a​n​n​i​n​g​.
 	 */
 	connectionsSubscribePitch: string
 	/**
@@ -7356,6 +7356,42 @@ type RootTranslation = {
 	 * Y​o​u​ ​h​a​v​e​ ​n​o​ ​G​i​t​L​a​b​ ​c​o​n​n​e​c​t​i​o​n​ ​t​h​a​t​ ​w​o​r​k​s​.​ ​A​d​d​ ​o​r​ ​r​e​c​o​n​n​e​c​t​ ​o​n​e​ ​o​n​ ​y​o​u​r​ ​p​r​o​f​i​l​e​ ​f​i​r​s​t​.
 	 */
 	projectImportNoGitLabConnection: string
+	/**
+	 * T​h​e​ ​a​d​d​r​e​s​s​ ​o​f​ ​y​o​u​r​ ​F​o​r​g​e​j​o​ ​o​r​ ​G​i​t​e​a​,​ ​s​u​c​h​ ​a​s​ ​h​t​t​p​s​:​/​/​c​o​d​e​b​e​r​g​.​o​r​g
+	 */
+	connectionAddressHintForgejo: string
+	/**
+	 * A​n​ ​a​c​c​e​s​s​ ​t​o​k​e​n​ ​w​i​t​h​ ​r​e​a​d​ ​a​c​c​e​s​s​ ​t​o​ ​i​s​s​u​e​s​ ​a​n​d​ ​r​e​p​o​s​i​t​o​r​i​e​s​.​ ​S​t​o​r​e​d​ ​e​n​c​r​y​p​t​e​d​ ​a​n​d​ ​n​e​v​e​r​ ​s​h​o​w​n​ ​a​g​a​i​n
+	 */
+	connectionTokenHintForgejo: string
+	/**
+	 * I​m​p​o​r​t​ ​f​r​o​m​ ​F​o​r​g​e​j​o​ ​/​ ​G​i​t​e​a
+	 */
+	forgejoImportTitle: string
+	/**
+	 * S​e​l​e​c​t​ ​a​ ​F​o​r​g​e​j​o​ ​o​r​ ​G​i​t​e​a​ ​c​o​n​n​e​c​t​i​o​n
+	 */
+	forgejoImportSelect: string
+	/**
+	 * A​d​d​ ​a​ ​F​o​r​g​e​j​o​ ​o​r​ ​G​i​t​e​a​ ​c​o​n​n​e​c​t​i​o​n​ ​t​o​ ​i​m​p​o​r​t​ ​s​t​o​r​i​e​s​.
+	 */
+	forgejoImportNoConnection: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​r​e​p​o​s​i​t​o​r​y​ ​t​o​ ​s​e​a​r​c​h
+	 */
+	forgejoSearchPick: string
+	/**
+	 * F​o​r​g​e​j​o​ ​/​ ​G​i​t​e​a​ ​c​o​n​n​e​c​t​i​o​n
+	 */
+	projectImportSourceForgejo: string
+	/**
+	 * F​o​r​g​e​j​o​ ​/​ ​G​i​t​e​a​ ​r​e​p​o​s​i​t​o​r​y
+	 */
+	projectImportForgejoRepository: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​n​o​ ​F​o​r​g​e​j​o​ ​o​r​ ​G​i​t​e​a​ ​c​o​n​n​e​c​t​i​o​n​ ​t​h​a​t​ ​w​o​r​k​s​.​ ​A​d​d​ ​o​r​ ​r​e​c​o​n​n​e​c​t​ ​o​n​e​ ​o​n​ ​y​o​u​r​ ​p​r​o​f​i​l​e​ ​f​i​r​s​t​.
+	 */
+	projectImportNoForgejoConnection: string
 	/**
 	 * L​o​g​ ​i​n​ ​t​o​ ​c​o​n​n​e​c​t​ ​o​t​h​e​r​ ​t​o​o​l​s
 	 */
@@ -15985,7 +16021,7 @@ export type TranslationFunctions = {
 	 */
 	connectionsEmpty: () => LocalizedString
 	/**
-	 * Connect Jira or GitHub to import your stories into Poker Planning.
+	 * Connect Jira, GitHub, GitLab or Forgejo to import your stories into Poker Planning.
 	 */
 	connectionsSubscribePitch: () => LocalizedString
 	/**
@@ -16140,6 +16176,42 @@ export type TranslationFunctions = {
 	 * You have no GitLab connection that works. Add or reconnect one on your profile first.
 	 */
 	projectImportNoGitLabConnection: () => LocalizedString
+	/**
+	 * The address of your Forgejo or Gitea, such as https://codeberg.org
+	 */
+	connectionAddressHintForgejo: () => LocalizedString
+	/**
+	 * An access token with read access to issues and repositories. Stored encrypted and never shown again
+	 */
+	connectionTokenHintForgejo: () => LocalizedString
+	/**
+	 * Import from Forgejo / Gitea
+	 */
+	forgejoImportTitle: () => LocalizedString
+	/**
+	 * Select a Forgejo or Gitea connection
+	 */
+	forgejoImportSelect: () => LocalizedString
+	/**
+	 * Add a Forgejo or Gitea connection to import stories.
+	 */
+	forgejoImportNoConnection: () => LocalizedString
+	/**
+	 * Choose a repository to search
+	 */
+	forgejoSearchPick: () => LocalizedString
+	/**
+	 * Forgejo / Gitea connection
+	 */
+	projectImportSourceForgejo: () => LocalizedString
+	/**
+	 * Forgejo / Gitea repository
+	 */
+	projectImportForgejoRepository: () => LocalizedString
+	/**
+	 * You have no Forgejo or Gitea connection that works. Add or reconnect one on your profile first.
+	 */
+	projectImportNoForgejoConnection: () => LocalizedString
 	/**
 	 * Log in to connect other tools
 	 */

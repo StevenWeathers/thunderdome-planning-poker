@@ -1789,7 +1789,8 @@ const pt: Translation = {
   connectionsAdd: 'Adicionar conexão',
   connectionsDescription: 'Conecte suas contas de outras ferramentas. Somente você pode usá-las.',
   connectionsEmpty: 'Nenhuma conexão ainda',
-  connectionsSubscribePitch: 'Conecte o Jira, o GitHub ou o GitLab para importar suas histórias para o Poker Planning.',
+  connectionsSubscribePitch:
+    'Conecte o Jira, o GitHub, o GitLab ou o Forgejo para importar suas histórias para o Poker Planning.',
   connectionAddressHintGitHub: 'https://github.com, ou o endereço do seu GitHub Enterprise Server',
   connectionTokenHintGitHub:
     'Um token de acesso pessoal que possa ler tarefas. Armazenado criptografado e nunca mais exibido',
@@ -1832,6 +1833,17 @@ const pt: Translation = {
   projectImportGitLabProject: 'Projeto do GitLab',
   projectImportNoGitLabConnection:
     'Você não tem nenhuma conexão do GitLab funcionando. Adicione ou reconecte uma no seu perfil primeiro.',
+  connectionAddressHintForgejo: 'O endereço do seu Forgejo ou Gitea, como https://codeberg.org',
+  connectionTokenHintForgejo:
+    'Um token de acesso com leitura de issues e repositórios. Armazenado criptografado e nunca mais exibido',
+  forgejoImportTitle: 'Importar do Forgejo / Gitea',
+  forgejoImportSelect: 'Selecione uma conexão do Forgejo ou Gitea',
+  forgejoImportNoConnection: 'Adicione uma conexão do Forgejo ou Gitea para importar histórias.',
+  forgejoSearchPick: 'Escolha um repositório para pesquisar',
+  projectImportSourceForgejo: 'Conexão do Forgejo / Gitea',
+  projectImportForgejoRepository: 'Repositório do Forgejo / Gitea',
+  projectImportNoForgejoConnection:
+    'Você não tem nenhuma conexão do Forgejo ou Gitea funcionando. Adicione ou reconecte uma no seu perfil primeiro.',
   connectionsLoginRequired: 'Entre para conectar outras ferramentas',
   connectionName: 'Nome',
   connectionNameHint: 'Opcional, o endereço é usado se ficar em branco',
