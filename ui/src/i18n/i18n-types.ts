@@ -7285,6 +7285,78 @@ type RootTranslation = {
 	 */
 	projectImportNoGitHubConnection: string
 	/**
+	 * h​t​t​p​s​:​/​/​g​i​t​l​a​b​.​c​o​m​,​ ​o​r​ ​t​h​e​ ​a​d​d​r​e​s​s​ ​o​f​ ​y​o​u​r​ ​s​e​l​f​-​m​a​n​a​g​e​d​ ​G​i​t​L​a​b
+	 */
+	connectionAddressHintGitLab: string
+	/**
+	 * A​ ​p​e​r​s​o​n​a​l​,​ ​p​r​o​j​e​c​t​ ​o​r​ ​g​r​o​u​p​ ​a​c​c​e​s​s​ ​t​o​k​e​n​ ​w​i​t​h​ ​t​h​e​ ​r​e​a​d​_​a​p​i​ ​s​c​o​p​e​.​ ​S​t​o​r​e​d​ ​e​n​c​r​y​p​t​e​d​ ​a​n​d​ ​n​e​v​e​r​ ​s​h​o​w​n​ ​a​g​a​i​n
+	 */
+	connectionTokenHintGitLab: string
+	/**
+	 * I​m​p​o​r​t​ ​f​r​o​m​ ​G​i​t​L​a​b
+	 */
+	gitlabImportTitle: string
+	/**
+	 * S​e​l​e​c​t​ ​a​ ​G​i​t​L​a​b​ ​c​o​n​n​e​c​t​i​o​n
+	 */
+	gitlabImportSelect: string
+	/**
+	 * A​d​d​ ​a​ ​G​i​t​L​a​b​ ​c​o​n​n​e​c​t​i​o​n​ ​t​o​ ​i​m​p​o​r​t​ ​s​t​o​r​i​e​s​.
+	 */
+	gitlabImportNoConnection: string
+	/**
+	 * S​e​a​r​c​h​ ​i​n
+	 */
+	gitlabSearchScope: string
+	/**
+	 * A​ ​p​r​o​j​e​c​t
+	 */
+	gitlabSearchScopeProject: string
+	/**
+	 * A​ ​g​r​o​u​p​ ​a​n​d​ ​i​t​s​ ​s​u​b​g​r​o​u​p​s
+	 */
+	gitlabSearchScopeGroup: string
+	/**
+	 * P​r​o​j​e​c​t
+	 */
+	gitlabSearchProject: string
+	/**
+	 * S​e​a​r​c​h​ ​p​r​o​j​e​c​t​s
+	 */
+	gitlabSearchProjectSearch: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​p​r​o​j​e​c​t
+	 */
+	gitlabSearchChooseProject: string
+	/**
+	 * G​r​o​u​p​ ​p​a​t​h
+	 */
+	gitlabSearchGroup: string
+	/**
+	 * S​u​c​h​ ​a​s​ ​m​y​-​g​r​o​u​p​ ​o​r​ ​m​y​-​g​r​o​u​p​/​m​y​-​s​u​b​g​r​o​u​p
+	 */
+	gitlabSearchGroupHint: string
+	/**
+	 * M​i​l​e​s​t​o​n​e
+	 */
+	gitlabSearchMilestone: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​p​r​o​j​e​c​t​ ​o​r​ ​e​n​t​e​r​ ​a​ ​g​r​o​u​p​ ​t​o​ ​s​e​a​r​c​h
+	 */
+	gitlabSearchPick: string
+	/**
+	 * G​i​t​L​a​b​ ​c​o​n​n​e​c​t​i​o​n
+	 */
+	projectImportSourceGitLab: string
+	/**
+	 * G​i​t​L​a​b​ ​p​r​o​j​e​c​t
+	 */
+	projectImportGitLabProject: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​n​o​ ​G​i​t​L​a​b​ ​c​o​n​n​e​c​t​i​o​n​ ​t​h​a​t​ ​w​o​r​k​s​.​ ​A​d​d​ ​o​r​ ​r​e​c​o​n​n​e​c​t​ ​o​n​e​ ​o​n​ ​y​o​u​r​ ​p​r​o​f​i​l​e​ ​f​i​r​s​t​.
+	 */
+	projectImportNoGitLabConnection: string
+	/**
 	 * L​o​g​ ​i​n​ ​t​o​ ​c​o​n​n​e​c​t​ ​o​t​h​e​r​ ​t​o​o​l​s
 	 */
 	connectionsLoginRequired: string
@@ -15996,6 +16068,78 @@ export type TranslationFunctions = {
 	 * You have no GitHub connection that works. Add or reconnect one on your profile first.
 	 */
 	projectImportNoGitHubConnection: () => LocalizedString
+	/**
+	 * https://gitlab.com, or the address of your self-managed GitLab
+	 */
+	connectionAddressHintGitLab: () => LocalizedString
+	/**
+	 * A personal, project or group access token with the read_api scope. Stored encrypted and never shown again
+	 */
+	connectionTokenHintGitLab: () => LocalizedString
+	/**
+	 * Import from GitLab
+	 */
+	gitlabImportTitle: () => LocalizedString
+	/**
+	 * Select a GitLab connection
+	 */
+	gitlabImportSelect: () => LocalizedString
+	/**
+	 * Add a GitLab connection to import stories.
+	 */
+	gitlabImportNoConnection: () => LocalizedString
+	/**
+	 * Search in
+	 */
+	gitlabSearchScope: () => LocalizedString
+	/**
+	 * A project
+	 */
+	gitlabSearchScopeProject: () => LocalizedString
+	/**
+	 * A group and its subgroups
+	 */
+	gitlabSearchScopeGroup: () => LocalizedString
+	/**
+	 * Project
+	 */
+	gitlabSearchProject: () => LocalizedString
+	/**
+	 * Search projects
+	 */
+	gitlabSearchProjectSearch: () => LocalizedString
+	/**
+	 * Choose a project
+	 */
+	gitlabSearchChooseProject: () => LocalizedString
+	/**
+	 * Group path
+	 */
+	gitlabSearchGroup: () => LocalizedString
+	/**
+	 * Such as my-group or my-group/my-subgroup
+	 */
+	gitlabSearchGroupHint: () => LocalizedString
+	/**
+	 * Milestone
+	 */
+	gitlabSearchMilestone: () => LocalizedString
+	/**
+	 * Choose a project or enter a group to search
+	 */
+	gitlabSearchPick: () => LocalizedString
+	/**
+	 * GitLab connection
+	 */
+	projectImportSourceGitLab: () => LocalizedString
+	/**
+	 * GitLab project
+	 */
+	projectImportGitLabProject: () => LocalizedString
+	/**
+	 * You have no GitLab connection that works. Add or reconnect one on your profile first.
+	 */
+	projectImportNoGitLabConnection: () => LocalizedString
 	/**
 	 * Log in to connect other tools
 	 */

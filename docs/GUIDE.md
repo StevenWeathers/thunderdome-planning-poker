@@ -184,8 +184,8 @@ See API Documentation here [Thunderdome API Docs](https://thunderdome.dev/swagge
 
 ### Connections (premium only)
 
-Connect your accounts in other tools to import your stories to point. Jira Cloud, Jira Data Center and GitHub are
-supported.
+Connect your accounts in other tools to import your stories to point. Jira Cloud, Jira Data Center, GitHub and GitLab
+are supported.
 
 On the hosted service this needs your own subscription, or membership of a subscribed Team or Organization. You can
 still delete your connections after a subscription ends.
@@ -200,9 +200,12 @@ still delete your connections after a subscription ends.
   access token. A fine-grained token needs read access to the **Issues** and **Metadata** of the repositories you
   import from. A classic token needs `repo`, or `public_repo` where the repositories are public. If your organization
   uses SAML single sign-on, authorize the token for it on GitHub. GitHub connections only read.
+- **GitLab:** `https://gitlab.com`, which is filled in, or the address of your self-managed GitLab (such as
+  `https://gitlab.example.com`), and a personal, project or group access token with the `read_api` scope. GitLab
+  connections only read.
 
 A new Jira connection only reads. Tick **Allow Thunderdome to update issues**, or choose **Allow updates** later, to let
-it send estimates. Estimates can't be sent to GitHub.
+it send estimates. Estimates can't be sent to GitHub or GitLab.
 
 A connection is yours alone: other people can't use it. A global admin can see that it exists and delete it. The token
 is stored encrypted and is never shown again, and API keys can't be used to manage connections.
@@ -301,6 +304,21 @@ can't be copied, or is edited in the story meanwhile, stays as it is. A server c
 `feature.story_image_import`.
 
 On the create game screen the chosen stories are listed, and are imported when the game is created.
+
+#### Import stories from GitLab
+
+Premium feature. Add a [connection](#connections-premium-only) to GitLab first.
+
+Choose a connection, then search either a project or a group (with its subgroups). Search the project list by name, or
+type its full path, such as `group/subgroup/project`, to find one you are not a member of. The search can be narrowed by
+status (open issues by default), assignee, labels, milestone and words. The project last used with a connection is
+remembered in your browser. Stories are imported one at a time or with **Import all**, as from Jira.
+
+Facilitators can import. Each story takes the issue's title, key (`group/project#12`), link, type, priority and
+description. Everyone in the game sees them, whether or not they can open the issue on GitLab. GitLab has no priorities,
+so the priority is read from a label such as `priority::high`, `priority::1` or `P1`, and a story without one has none.
+Descriptions are GitLab's own rendering of the markdown, with links made absolute, and images become links to GitLab.
+**Include images** works as it does for GitHub, for the images uploaded to the issue on the same GitLab.
 
 #### Import stories from GitHub
 
@@ -838,6 +856,23 @@ below are the same, with these differences:
   import waits and carries on.
 - Only an existing project can be filled from GitHub. The option on creating a project is for Jira, as it takes the
   project's key from Jira's.
+
+**From GitLab.** Choose **GitLab connection** as the source, and a project in place of the Jira project. The steps below
+are the same, with these differences:
+
+- A project's issues are read, oldest first, and the key is `group/subgroup/project#12`. Epics and merge requests aren't
+  imported, and incidents and tasks come in as issues of that type.
+- The status is Open or Closed, and closed ones are done. The priority is read from a scoped label such as
+  `priority::high`, and the labels themselves are kept as labels. An issue's weight, where your GitLab has one, becomes
+  its story points.
+- **Milestones** become releases, closed ones as released, with their dates. GitLab's iterations, parent and linked
+  issues are not imported.
+- **People** are known by their GitLab account, as GitLab doesn't give an email, so they are matched to members in step 3
+  by hand. Comments are imported with their authors. What GitLab writes about the issue's own changes isn't a comment,
+  and internal notes are left out, as everyone here could read them.
+- Reading a page of issues takes a request for each issue and for each comment, to have GitLab render its markdown.
+  When GitLab's rate limit is reached, the import waits and carries on.
+- Only an existing project can be filled from GitLab.
 
 **Into a new project.** When creating a project, tick **Import the issues of a Jira project
 into it**, choose the connection and the Jira project, and the project's key and name are filled in from it where

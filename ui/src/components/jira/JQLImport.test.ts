@@ -199,3 +199,61 @@ describe('JQLImport component for GitHub', () => {
     expect(handleImport).toHaveBeenCalledWith('c4', [issueFound], false);
   });
 });
+
+describe('JQLImport component for GitLab', () => {
+  beforeEach(() => localStorage.clear());
+
+  const connections = [
+    { id: 'c1', provider: 'jira_cloud', name: 'Work', status: 'ok' },
+    { id: 'c4', provider: 'github', name: 'Code', status: 'ok' },
+    { id: 'c6', provider: 'gitlab', name: 'Lab', status: 'ok' },
+    { id: 'c7', provider: 'gitlab', name: 'Old lab', status: 'reconnect' },
+  ];
+
+  function show() {
+    user.create({ id: 'user-1', rank: 'REGISTERED', subscribed: true } as SessionUser);
+    const xfetch = vi.fn((url: string) => {
+      if (url === base) return json(connections);
+      if (url.startsWith(`${base}/c6/projects?`))
+        return json([{ key: 'acme/team/widgets', name: 'acme/team/widgets' }]);
+      if (url === `${base}/c6/search`) {
+        return json({
+          issues: [{ key: 'acme/team/widgets#7', title: 'Crash', type: 'Issue', priority: 'High' }],
+          nextCursor: '',
+        });
+      }
+      throw new Error(`unexpected request ${url}`);
+    });
+    render(JQLImport, {
+      provider: 'gitlab',
+      xfetch: xfetch as any,
+      handleImport: vi.fn(() => Promise.resolve()),
+      notifications: { danger: vi.fn() } as any,
+    });
+
+    return { xfetch };
+  }
+
+  it('offers only GitLab connections, and not those that need reconnecting', async () => {
+    show();
+
+    await expect.element(page.getByRole('option', { name: 'Lab', exact: true })).toBeInTheDocument();
+    await expect.element(page.getByRole('option', { name: 'Old lab (Reconnect needed)' })).toBeDisabled();
+    expect(page.getByRole('option', { name: 'Work' }).query()).toBeNull();
+    expect(page.getByRole('option', { name: 'Code' }).query()).toBeNull();
+  });
+
+  it('searches with the query the guided form writes', async () => {
+    const { xfetch } = show();
+    await expect.element(page.getByRole('option', { name: 'Lab', exact: true })).toBeInTheDocument();
+
+    await userEvent.selectOptions(page.getByLabelText('Select a GitLab connection'), 'c6');
+    await expect.element(page.getByRole('option', { name: 'acme/team/widgets' })).toBeInTheDocument();
+    await userEvent.selectOptions(page.getByLabelText('Project', { exact: true }), 'acme/team/widgets');
+    await userEvent.click(page.getByTestId('gitlab-search-submit'));
+
+    await expect.element(page.getByTestId('gitlab-issue')).toHaveTextContent('[acme/team/widgets#7] Crash');
+    const search = (xfetch.mock.calls as any[]).find(call => call[0] === `${base}/c6/search`);
+    expect(new URLSearchParams(search[1].body.query).get('project')).toBe('acme/team/widgets');
+  });
+});

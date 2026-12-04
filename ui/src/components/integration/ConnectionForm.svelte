@@ -38,11 +38,12 @@
   const provider = $derived(providers.find(p => p.id === (providerId || providers[0]?.id)));
   const title = $derived(connection ? $LL.connectionReplaceToken() : $LL.connectionsAdd());
   const isGitHub = $derived(provider?.id === 'github');
+  const isGitLab = $derived(provider?.id === 'gitlab');
 
-  // GitHub is mostly github.com, so the address starts there, unless the person has written one of their own
+  // GitHub and GitLab are mostly github.com and gitlab.com, so the address starts there, unless the person has written one of their own
   let defaultAddress = '';
   $effect(() => {
-    const next = isGitHub ? 'https://github.com' : '';
+    const next = isGitHub ? 'https://github.com' : isGitLab ? 'https://gitlab.com' : '';
     untrack(() => {
       if (address === '' || address === defaultAddress) {
         address = next;
@@ -103,7 +104,11 @@
         <label class="block dark:text-gray-400 font-bold mb-2" for="connection-address">{$LL.connectionAddress()}</label>
         <TextInput id="connection-address" type="url" bind:value={address} required />
         <span class="text-sm dark:text-gray-400">
-          {isGitHub ? $LL.connectionAddressHintGitHub() : $LL.connectionAddressHint()}
+          {isGitLab
+            ? $LL.connectionAddressHintGitLab()
+            : isGitHub
+              ? $LL.connectionAddressHintGitHub()
+              : $LL.connectionAddressHint()}
         </span>
       </div>
       <div class="mb-4">
@@ -127,7 +132,11 @@
       <label class="block dark:text-gray-400 font-bold mb-2" for="connection-token">{$LL.connectionToken()}</label>
       <TextInput id="connection-token" type="password" bind:value={token} autocomplete="off" required />
       <span class="text-sm dark:text-gray-400">
-        {isGitHub || connection?.provider === 'github' ? $LL.connectionTokenHintGitHub() : $LL.connectionTokenHint()}
+        {isGitLab || connection?.provider === 'gitlab'
+          ? $LL.connectionTokenHintGitLab()
+          : isGitHub || connection?.provider === 'github'
+            ? $LL.connectionTokenHintGitHub()
+            : $LL.connectionTokenHint()}
       </span>
     </div>
     <div class="mb-4">

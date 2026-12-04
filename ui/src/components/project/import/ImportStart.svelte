@@ -20,12 +20,13 @@
 
   let { projectId, onstarted, xfetch, notifications }: Props = $props();
 
-  type Source = 'jira' | 'github' | 'csv' | 'jira_xml';
+  type Source = 'jira' | 'github' | 'gitlab' | 'csv' | 'jira_xml';
 
-  // what can be imported from, besides a connection to Jira or GitHub, is up to the instance
+  // what can be imported from, besides a connection to Jira, GitHub or GitLab, is up to the instance
   const sources = $derived<{ id: Source; label: string }[]>([
     { id: 'jira', label: $LL.projectImportSourceJira() },
     { id: 'github', label: $LL.projectImportSourceGitHub() },
+    { id: 'gitlab', label: $LL.projectImportSourceGitLab() },
     ...(AppConfig.AllowCsvImport ? [{ id: 'csv' as Source, label: $LL.projectImportSourceCsv() }] : []),
     ...(AppConfig.AllowJiraImport ? [{ id: 'jira_xml' as Source, label: $LL.projectImportSourceJiraXml() }] : []),
   ]);
@@ -80,7 +81,7 @@
 
       {#key source}
         <JiraProjectPicker
-          provider={source === 'github' ? 'github' : 'jira'}
+          provider={source === 'github' || source === 'gitlab' ? source : 'jira'}
           bind:connectionId bind:containerKey {xfetch} {notifications} />
       {/key}
 

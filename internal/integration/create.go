@@ -34,9 +34,9 @@ type CreateIssueRequest struct {
 }
 
 var (
-	// a container is a Jira project key, or a GitHub repository as owner/repo. Each provider checks the keys it takes more
-	// strictly before using one.
-	containerKeyPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}(/[A-Za-z0-9_.-]{1,100})?$`)
+	// a container is a Jira project key, a GitHub repository as owner/repo, or a GitLab project in nested groups. Each
+	// provider checks the keys it takes more strictly before using one.
+	containerKeyPattern = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_.-]+)*$`)
 	issueTypePattern    = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 )
 
@@ -69,7 +69,7 @@ func (s *Service) Containers(ctx context.Context, actor Actor, connectionID stri
 func (s *Service) IssueTypes(ctx context.Context, actor Actor, connectionID string, containerKey string,
 ) ([]thunderdome.IssueType, error) {
 	types := []thunderdome.IssueType{}
-	if !containerKeyPattern.MatchString(containerKey) {
+	if !validContainerKey(containerKey) {
 		return types, thunderdome.ErrIssueInvalid
 	}
 	err := s.withCreator(ctx, actor, connectionID, func(creator IssueCreator) error {
@@ -207,7 +207,7 @@ func checkIssue(issue thunderdome.NewIssue) (thunderdome.NewIssue, error) {
 	issue.Description = strings.TrimSpace(strings.ReplaceAll(issue.Description, "\r\n", "\n"))
 	if issue.Title == "" || len([]rune(issue.Title)) > thunderdome.IssueTitleMaxLength ||
 		len([]rune(issue.Description)) > thunderdome.IssueDescriptionMaxLength ||
-		!containerKeyPattern.MatchString(issue.ContainerKey) || !issueTypePattern.MatchString(issue.TypeID) {
+		!validContainerKey(issue.ContainerKey) || !issueTypePattern.MatchString(issue.TypeID) {
 		return issue, thunderdome.ErrIssueInvalid
 	}
 
@@ -221,4 +221,12 @@ func siteOf(address string) string {
 	}
 
 	return strings.TrimRight(address, "/")
+}
+
+// maxContainerKeyLength is the longest path a container may have, which is GitLab's limit for a project's full path
+const maxContainerKeyLength = 255
+
+// validContainerKey reports whether a container key is one a provider may be asked about
+func validContainerKey(key string) bool {
+	return len(key) <= maxContainerKeyLength && containerKeyPattern.MatchString(key)
 }

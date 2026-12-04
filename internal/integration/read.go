@@ -49,7 +49,7 @@ func (s *Service) Projects(ctx context.Context, actor Actor, connectionID string
 func (s *Service) ProjectIssueTypes(ctx context.Context, actor Actor, connectionID string, projectKey string,
 ) ([]thunderdome.IssueType, error) {
 	types := []thunderdome.IssueType{}
-	if !containerKeyPattern.MatchString(projectKey) {
+	if !validContainerKey(projectKey) {
 		return types, thunderdome.ErrIssueInvalid
 	}
 	_, err := s.read(ctx, actor, connectionID, UsedForSearch, func(reader Reader) error {

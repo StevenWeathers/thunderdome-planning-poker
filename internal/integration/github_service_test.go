@@ -106,7 +106,7 @@ func TestGitHubThroughTheService(t *testing.T) {
 		require.NoError(t, err)
 		assert.NotEmpty(t, types)
 
-		for _, key := range []string{"../etc", "acme/widgets/extra", "acme/", "/widgets", "acme widgets"} {
+		for _, key := range []string{"../etc", "acme/", "/widgets", "acme widgets"} {
 			_, err := service.ProjectIssueTypes(ctx, actor, "c1", key)
 			assert.ErrorIs(t, err, thunderdome.ErrIssueInvalid, key)
 		}

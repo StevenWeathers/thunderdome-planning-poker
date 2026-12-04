@@ -5,6 +5,7 @@
   import SelectInput from '../forms/SelectInput.svelte';
   import JiraSearchForm from './JiraSearchForm.svelte';
   import GitHubSearchForm from '../github/GitHubSearchForm.svelte';
+  import GitLabSearchForm from '../gitlab/GitLabSearchForm.svelte';
   import FeatureSubscribeBanner from '../global/FeatureSubscribeBanner.svelte';
   import { connectionErrorMessage } from '../integration/connectionErrors';
   import { AppConfig, appRoutes } from '../../config';
@@ -20,7 +21,7 @@
     handleImport: (connectionId: string, issues: ExternalIssue[], includeImages: boolean) => Promise<void>;
     onConnectionSelected?: () => void;
     /** the tool whose issues are searched, with the connections to it */
-    provider?: 'jira' | 'github';
+    provider?: 'jira' | 'github' | 'gitlab';
     notifications: NotificationService;
     xfetch: ApiClient;
   }
@@ -28,6 +29,7 @@
   let { handleImport, onConnectionSelected = () => {}, provider = 'jira', notifications, xfetch }: Props = $props();
 
   const github = $derived(provider === 'github');
+  const gitlab = $derived(provider === 'gitlab');
 
   let connections = $state<Connection[]>([]);
   let loaded = $state(false);
@@ -46,6 +48,9 @@
   // an answer for an earlier search or connection must not be shown
   let request = 0;
 
+  const selectLabel = $derived(
+    gitlab ? $LL.gitlabImportSelect() : github ? $LL.githubImportSelect() : $LL.jiraImportSelect(),
+  );
   const isGuest = $derived($user.rank === 'GUEST');
   const canUse = $derived(!isGuest && (!AppConfig.SubscriptionsEnabled || Boolean($user.subscribed)));
   const remaining = $derived(issues.filter(issue => !importedKeys.includes(issue.key)));
@@ -57,7 +62,7 @@
       .then(res => res.json())
       .then(result => {
         connections = (result.data as Connection[]).filter(c =>
-          github ? c.provider === 'github' : c.provider.startsWith('jira_'),
+          provider === 'jira' ? c.provider.startsWith('jira_') : c.provider === provider,
         );
         loaded = true;
       })
@@ -142,21 +147,21 @@
   <FeatureSubscribeBanner salesPitch={$LL.connectionsSubscribePitch()} />
 {:else if loaded && connections.length === 0}
   <p class="info-banner">
-    {github ? $LL.githubImportNoConnection() : $LL.jiraImportNoConnection()}
+    {gitlab ? $LL.gitlabImportNoConnection() : github ? $LL.githubImportNoConnection() : $LL.jiraImportNoConnection()}
     <a href={appRoutes.profile} class="info-banner-link" target="_blank">{$LL.jiraImportProfileLink()}</a>
   </p>
 {:else if loaded}
   <div class="select-wrapper">
     <SelectInput
       id="{provider}-connection"
-      aria-label={github ? $LL.githubImportSelect() : $LL.jiraImportSelect()}
+      aria-label={selectLabel}
       bind:value={selected}
       onchange={() => {
         resetResults();
         onConnectionSelected();
       }}
     >
-      <option value="" disabled>{github ? $LL.githubImportSelect() : $LL.jiraImportSelect()}</option>
+      <option value="" disabled>{selectLabel}</option>
       {#each connections as connection (connection.id)}
         <option value={connection.id} disabled={connection.status === 'reconnect'}>
           {connection.name}{connection.status === 'reconnect' ? ` (${$LL.connectionStatusReconnect()})` : ''}
@@ -175,7 +180,9 @@
         </span>
       </label>
     {/if}
-    {#if github}
+    {#if gitlab}
+      <GitLabSearchForm connectionId={selected} onsearch={search} {xfetch} {notifications} />
+    {:else if github}
       <GitHubSearchForm connectionId={selected} onsearch={search} {xfetch} {notifications} />
     {:else}
       <JiraSearchForm connectionId={selected} onsearch={search} {xfetch} {notifications} />
