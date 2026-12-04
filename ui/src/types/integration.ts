@@ -64,3 +64,14 @@ export interface Connection {
   lastError: string;
   expiresAt: string | null;
 }
+
+export interface PageParent {
+  id: string;
+  title: string;
+}
+
+export interface PublishedPage {
+  id: string;
+  title: string;
+  url: string;
+}

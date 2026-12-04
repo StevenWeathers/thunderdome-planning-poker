@@ -9,6 +9,7 @@ import (
 	jiraData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/jira"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration"
+	confluenceProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/confluence"
 	forgejoProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/forgejo"
 	githubProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/github"
 	gitlabProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/gitlab"
@@ -207,7 +208,7 @@ func serve(embedUseOS bool) {
 	connectionDataSvc := &integrationData.Service{DB: d.DB, Logger: logger, AESHashKey: d.Config.AESHashkey}
 	warnIfConnectionsUseDefaultKey(c, connectionDataSvc, logger)
 	integrationSvc := &integration.Service{
-		Registry:                   integration.NewRegistry(jiraProvider.Cloud{}, jiraProvider.DataCenter{}, githubProvider.Provider{}, gitlabProvider.Provider{}, forgejoProvider.Provider{}, linearProvider.Provider{}),
+		Registry:                   integration.NewRegistry(jiraProvider.Cloud{}, jiraProvider.DataCenter{}, githubProvider.Provider{}, gitlabProvider.Provider{}, forgejoProvider.Provider{}, linearProvider.Provider{}, confluenceProvider.Cloud{}, confluenceProvider.DataCenter{}),
 		Store:                      connectionDataSvc,
 		Subscriptions:              subscriptionDataSvc,
 		SubscriptionsEnabled:       c.Config.SubscriptionsEnabled,

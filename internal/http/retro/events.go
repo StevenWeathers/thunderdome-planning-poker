@@ -655,20 +655,26 @@ func (s *Service) Abandon(ctx context.Context, RetroID string, UserID string, Ev
 
 // SendCompletedEmails sends an email to attendees with the retro items and actions
 func (s *Service) SendCompletedEmails(retro *thunderdome.Retro) {
-	users := s.RetroService.RetroGetUsers(retro.ID)
+	ctx := context.Background()
+	// guests have no email, and who turned retro emails off are left out
+	users, err := s.RetroService.RetroGetCompletedEmailUsers(ctx, retro.ID)
+	if err != nil {
+		s.logger.Error("Error getting retro email recipients", zap.Error(err))
+		return
+	}
+	if len(users) == 0 {
+		return
+	}
+
+	template, err := s.TemplateService.GetTemplateByID(ctx, retro.TemplateID)
+	if err != nil {
+		s.logger.Error("Error getting template", zap.Error(err))
+		return
+	}
 
 	for _, user := range users {
-		// don't send emails to guest's as they have no email
-		if user.Email != "" {
-			template, err := s.TemplateService.GetTemplateByID(context.Background(), retro.TemplateID)
-			if err != nil {
-				s.logger.Error("Error getting template", zap.Error(err))
-			} else {
-				err := s.EmailService.SendRetroOverview(retro, template, user.Name, user.Email)
-				if err != nil {
-					s.logger.Error("Error sending retro overview email", zap.Error(err))
-				}
-			}
+		if err := s.EmailService.SendRetroOverview(retro, template, user.Name, user.Email); err != nil {
+			s.logger.Error("Error sending retro overview email", zap.Error(err))
 		}
 	}
 }

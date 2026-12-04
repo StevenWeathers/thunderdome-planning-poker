@@ -7,12 +7,14 @@ import (
 
 // Tools a person can connect to
 const (
-	ProviderJiraCloud      = "jira_cloud"
-	ProviderJiraDataCenter = "jira_data_center"
-	ProviderGitHub         = "github"
-	ProviderGitLab         = "gitlab"
-	ProviderForgejo        = "forgejo"
-	ProviderLinear         = "linear"
+	ProviderJiraCloud            = "jira_cloud"
+	ProviderJiraDataCenter       = "jira_data_center"
+	ProviderGitHub               = "github"
+	ProviderGitLab               = "gitlab"
+	ProviderForgejo              = "forgejo"
+	ProviderLinear               = "linear"
+	ProviderConfluenceCloud      = "confluence_cloud"
+	ProviderConfluenceDataCenter = "confluence_data_center"
 )
 
 const (

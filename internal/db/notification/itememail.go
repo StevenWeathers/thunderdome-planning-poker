@@ -18,12 +18,12 @@ const itemEmailMaxAge = "24 hours"
 
 // GetItemEmailPreferences gets what the user wants emailed about work items, everything unless they chose otherwise
 func (s *Service) GetItemEmailPreferences(ctx context.Context, userID string) (thunderdome.ItemEmailPreferences, error) {
-	prefs := thunderdome.ItemEmailPreferences{Assigned: true, Mentioned: true, Watched: true, Replies: true, Roadmaps: true}
+	prefs := thunderdome.ItemEmailPreferences{Assigned: true, Mentioned: true, Watched: true, Replies: true, Roadmaps: true, Retros: true}
 
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT assigned, mentioned, watched, replies, roadmaps FROM thunderdome.user_item_email_preference WHERE user_id = $1`,
+		`SELECT assigned, mentioned, watched, replies, roadmaps, retros FROM thunderdome.user_item_email_preference WHERE user_id = $1`,
 		userID,
-	).Scan(&prefs.Assigned, &prefs.Mentioned, &prefs.Watched, &prefs.Replies, &prefs.Roadmaps)
+	).Scan(&prefs.Assigned, &prefs.Mentioned, &prefs.Watched, &prefs.Replies, &prefs.Roadmaps, &prefs.Retros)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return prefs, fmt.Errorf("get item email preferences error: %w", err)
 	}
@@ -36,11 +36,11 @@ func (s *Service) SetItemEmailPreferences(
 	ctx context.Context, userID string, prefs thunderdome.ItemEmailPreferences,
 ) error {
 	if _, err := s.DB.ExecContext(ctx,
-		`INSERT INTO thunderdome.user_item_email_preference (user_id, assigned, mentioned, watched, replies, roadmaps)
-		VALUES ($1, $2, $3, $4, $5, $6)
+		`INSERT INTO thunderdome.user_item_email_preference (user_id, assigned, mentioned, watched, replies, roadmaps, retros)
+		VALUES ($1, $2, $3, $4, $5, $6, $7)
 		ON CONFLICT (user_id) DO UPDATE SET assigned = EXCLUDED.assigned, mentioned = EXCLUDED.mentioned,
-			watched = EXCLUDED.watched, replies = EXCLUDED.replies, roadmaps = EXCLUDED.roadmaps, updated_date = NOW()`,
-		userID, prefs.Assigned, prefs.Mentioned, prefs.Watched, prefs.Replies, prefs.Roadmaps,
+			watched = EXCLUDED.watched, replies = EXCLUDED.replies, roadmaps = EXCLUDED.roadmaps, retros = EXCLUDED.retros, updated_date = NOW()`,
+		userID, prefs.Assigned, prefs.Mentioned, prefs.Watched, prefs.Replies, prefs.Roadmaps, prefs.Retros,
 	); err != nil {
 		return fmt.Errorf("set item email preferences error: %w", err)
 	}

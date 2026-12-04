@@ -65,6 +65,8 @@ type ItemEmailPreferences struct {
 	Replies   bool `json:"replies"`
 	// Roadmaps is the status updates of the roadmaps a person follows or administers
 	Roadmaps bool `json:"roadmaps"`
+	// Retros is the overview emailed when a retro the person joined is completed
+	Retros bool `json:"retros"`
 }
 
 // QueuedItemEmail is a work item notification waiting to be emailed, with what the email says

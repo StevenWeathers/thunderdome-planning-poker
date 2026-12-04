@@ -1209,6 +1209,31 @@ definitions:
     required:
     - role
     type: object
+  http.publishRetroPageBody:
+    properties:
+      actionItemsLabel:
+        description: ActionItemsLabel is what the action items are headed with, in
+          the language the person reads
+        maxLength: 100
+        type: string
+      connectionId:
+        type: string
+      parentId:
+        description: ParentID is the page to go under, empty for the top of the space
+        maxLength: 20
+        type: string
+      spaceKey:
+        maxLength: 255
+        type: string
+      title:
+        maxLength: 255
+        type: string
+    required:
+    - actionItemsLabel
+    - connectionId
+    - spaceKey
+    - title
+    type: object
   http.releaseRequestBody:
     properties:
       description:
@@ -2976,6 +3001,10 @@ definitions:
         type: boolean
       replies:
         type: boolean
+      retros:
+        description: Retros is the overview emailed when a retro the person joined
+          is completed
+        type: boolean
       roadmaps:
         description: Roadmaps is the status updates of the roadmaps a person follows
           or administers
@@ -3510,6 +3539,13 @@ definitions:
       role:
         type: string
     type: object
+  thunderdome.PageParent:
+    properties:
+      id:
+        type: string
+      title:
+        type: string
+    type: object
   thunderdome.PersonaTemplate:
     properties:
       createdAt:
@@ -3794,6 +3830,15 @@ definitions:
       project_name:
         type: string
       role:
+        type: string
+    type: object
+  thunderdome.PublishedPage:
+    properties:
+      id:
+        type: string
+      title:
+        type: string
+      url:
         type: string
     type: object
   thunderdome.Release:
@@ -24315,6 +24360,50 @@ paths:
       summary: Dismiss Issue Link
       tags:
       - integration
+  /retros/{retroId}/pages:
+    post:
+      description: |-
+        for facilitators, makes a page of a completed retro's feedback and action items in a wiki such as Confluence,
+        with the user's own connection. The page is made from the retro, not from what is sent. API keys can't be used.
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      - description: where the page goes
+        in: body
+        name: page
+        required: true
+        schema:
+          $ref: '#/definitions/http.publishRetroPageBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.PublishedPage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Publish Retro Page
+      tags:
+      - retro
   /retros/{retroId}/work-items:
     get:
       description: |-
@@ -30373,6 +30462,99 @@ paths:
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
       summary: Search Connection Issues
+      tags:
+      - integration
+  /users/{userId}/connections/{connectionId}/spaces:
+    get:
+      description: the spaces of a wiki matching a query, with the user's own connection.
+        API keys can't be used.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the connection ID
+        in: path
+        name: connectionId
+        required: true
+        type: string
+      - description: part of a key or name
+        in: query
+        name: query
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Container'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Connection Spaces
+      tags:
+      - integration
+  /users/{userId}/connections/{connectionId}/spaces/{spaceKey}/pages:
+    get:
+      description: the pages of a wiki's space matching a title query, with the user's
+        own connection. API keys can't be used.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the connection ID
+        in: path
+        name: connectionId
+        required: true
+        type: string
+      - description: the space key
+        in: path
+        name: spaceKey
+        required: true
+        type: string
+      - description: part of a title
+        in: query
+        name: query
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.PageParent'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Connection Space Pages
       tags:
       - integration
   /users/{userId}/connections/{connectionId}/test:

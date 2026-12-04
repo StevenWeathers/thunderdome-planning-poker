@@ -133,3 +133,14 @@ func (r *Registry) Descriptors() []Descriptor {
 type ContainerValidator interface {
 	ValidContainerKey(key string) bool
 }
+
+// PagePublisher is a Client that can make pages in a wiki
+type PagePublisher interface {
+	// Spaces lists the spaces the person can see, matching the query by key or name
+	Spaces(ctx context.Context, query string) ([]thunderdome.Container, error)
+	// Pages lists pages of a space that another can be made under, matching the query by title
+	Pages(ctx context.Context, spaceKey string, query string) ([]thunderdome.PageParent, error)
+	// CreatePage returns a *thunderdome.WriteRefusedError or *thunderdome.RateLimitedError when the tool turns it
+	// down, such as for a title the space has already. Any other error may have happened after the page was made.
+	CreatePage(ctx context.Context, page thunderdome.NewPage) (thunderdome.PublishedPage, error)
+}

@@ -7,7 +7,7 @@ import ItemEmailPreferences from './ItemEmailPreferences.svelte';
 const respond = (data: unknown) => Promise.resolve({ json: () => Promise.resolve({ data }) });
 
 describe('ItemEmailPreferences', () => {
-  const everything = { assigned: true, mentioned: true, watched: true, replies: true, roadmaps: true };
+  const everything = { assigned: true, mentioned: true, watched: true, replies: true, roadmaps: true, retros: true };
 
   it('lists what can be emailed, as chosen', async () => {
     const xfetch = vi.fn(() => respond({ ...everything, mentioned: false }));
@@ -16,6 +16,18 @@ describe('ItemEmailPreferences', () => {
     await expect.element(page.getByLabelText('When I am assigned to a work item')).toBeChecked();
     await expect.element(page.getByLabelText('When I am mentioned')).not.toBeChecked();
     expect(xfetch).toHaveBeenCalledWith('/api/users/u1/notifications/email-preferences');
+  });
+
+  it('groups the choices by the feature they are about', async () => {
+    const xfetch = vi.fn(() => respond(everything));
+    render(ItemEmailPreferences, { xfetch, notifications: { success: vi.fn(), danger: vi.fn() }, userId: 'u1' } as any);
+
+    const work = page.getByRole('group', { name: 'Work items and roadmaps' });
+    const retros = page.getByRole('group', { name: 'Retros' });
+    await expect.element(work.getByLabelText('When I am mentioned')).toBeInTheDocument();
+    await expect.element(work.getByLabelText('Status updates on roadmaps I follow or administer')).toBeInTheDocument();
+    await expect.element(retros.getByLabelText(/When a retro I joined is completed/)).toBeInTheDocument();
+    expect(work.getByLabelText(/When a retro I joined/).query()).toBeNull();
   });
 
   it('saves a change', async () => {
@@ -45,6 +57,22 @@ describe('ItemEmailPreferences', () => {
     expect(xfetch).toHaveBeenLastCalledWith('/api/users/u1/notifications/email-preferences', {
       method: 'PUT',
       body: { ...everything, roadmaps: false },
+    });
+  });
+
+  it('lets retro completion emails be turned off', async () => {
+    const xfetch = vi.fn(() => respond(everything));
+    const notifications = { success: vi.fn(), danger: vi.fn() };
+    render(ItemEmailPreferences, { xfetch, notifications, userId: 'u1' } as any);
+
+    const choice = page.getByLabelText('When a retro I joined is completed, with its items and actions');
+    await expect.element(choice).toBeChecked();
+    await userEvent.click(choice);
+
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalled());
+    expect(xfetch).toHaveBeenLastCalledWith('/api/users/u1/notifications/email-preferences', {
+      method: 'PUT',
+      body: { ...everything, retros: false },
     });
   });
 

@@ -1,17 +1,31 @@
 <script lang="ts">
-  import { Copy, Download, Printer, Square, SquareCheck } from '@lucide/svelte';
+  import { Copy, Download, FileUp, Printer, Square, SquareCheck } from '@lucide/svelte';
   import SolidButton from '../global/SolidButton.svelte';
+  import PublishPage from './PublishPage.svelte';
+  import { AppConfig } from '../../config';
+  import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
   import { retroExportFilename, retroToMarkdown, type ExportableRetro } from './retroMarkdown';
 
+  import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
 
   interface Props {
     retro: ExportableRetro;
     notifications: NotificationService;
+    /** with these, a facilitator can publish the results to a wiki such as Confluence */
+    retroId?: string;
+    xfetch?: ApiClient;
+    isFacilitator?: boolean;
   }
 
-  let { retro, notifications }: Props = $props();
+  let { retro, notifications, retroId, xfetch, isFacilitator = false }: Props = $props();
+
+  let publishing = $state(false);
+  const canPublish = $derived(
+    isFacilitator && Boolean(retroId && xfetch) && $user.rank !== 'GUEST' &&
+      (!AppConfig.SubscriptionsEnabled || Boolean($user.subscribed)),
+  );
 
   const markdown = () => retroToMarkdown(retro, $LL.actionItems());
 
@@ -53,6 +67,12 @@
       <Printer class="w-4 h-4 me-2" aria-hidden="true" />
       {$LL.exportPdf()}
     </SolidButton>
+    {#if canPublish}
+      <SolidButton color="blue" onClick={() => (publishing = true)} testid="retro-export-confluence">
+        <FileUp class="w-4 h-4 me-2" aria-hidden="true" />
+        {$LL.retroPublishConfluence()}
+      </SolidButton>
+    {/if}
   </div>
   <div class="px-4 break-words">
     <h1 class="hidden print:block text-4xl font-rajdhani mb-4">{retro.name}</h1>
@@ -95,6 +115,16 @@
     </div>
   </div>
 </div>
+
+{#if publishing && retroId && xfetch}
+  <PublishPage
+    {retroId}
+    retroName={retro.name}
+    {xfetch}
+    {notifications}
+    closeModal={() => (publishing = false)}
+  />
+{/if}
 
 <style>
   /* print only the retro results; :has scopes these rules to while the export view is open */

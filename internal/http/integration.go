@@ -45,6 +45,9 @@ type IntegrationSvc interface {
 	Containers(ctx context.Context, actor integration.Actor, connectionID string, query string) ([]thunderdome.Container, error)
 	IssueTypes(ctx context.Context, actor integration.Actor, connectionID string, containerKey string) ([]thunderdome.IssueType, error)
 	CreateIssue(ctx context.Context, actor integration.Actor, target thunderdome.IssueTarget, request integration.CreateIssueRequest) (thunderdome.IssueLink, error)
+	Spaces(ctx context.Context, actor integration.Actor, connectionID string, query string) ([]thunderdome.Container, error)
+	Pages(ctx context.Context, actor integration.Actor, connectionID string, spaceKey string, query string) ([]thunderdome.PageParent, error)
+	PublishPage(ctx context.Context, actor integration.Actor, connectionID string, page thunderdome.NewPage) (thunderdome.PublishedPage, error)
 	SessionLinks(ctx context.Context, kind string, sessionID string) ([]*thunderdome.IssueLink, error)
 	DismissLink(ctx context.Context, kind string, sessionID string, linkID string) error
 	// WakeJobs has queued jobs run now, and SetStoriesNotifier gives what is told when a job changes a game's stories
@@ -102,7 +105,7 @@ var connectionErrors = map[int][]error{
 		thunderdome.ErrConnectionFailed, thunderdome.ErrConnectionReconnectRequired,
 		thunderdome.ErrConnectionUnsupported, thunderdome.ErrIssueSelectionInvalid,
 		thunderdome.ErrConnectionReadOnly, thunderdome.ErrEstimateFieldInvalid, thunderdome.ErrEstimateStoryNotLinked,
-		thunderdome.ErrIssueInvalid, thunderdome.ErrIssueOutcomeUnknown, thunderdome.ErrImportMappingInvalid,
+		thunderdome.ErrIssueInvalid, thunderdome.ErrPageInvalid, thunderdome.ErrPageOutcomeUnknown, thunderdome.ErrIssueOutcomeUnknown, thunderdome.ErrImportMappingInvalid,
 		thunderdome.ErrImportFileInvalid, thunderdome.ErrImportFileEmpty, thunderdome.ErrImportFileTooMany,
 		thunderdome.ErrImportFileDuplicateKey,
 	},

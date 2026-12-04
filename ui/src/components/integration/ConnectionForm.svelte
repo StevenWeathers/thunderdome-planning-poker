@@ -41,6 +41,7 @@
   const isGitLab = $derived(provider?.id === 'gitlab');
   const isForgejo = $derived(provider?.id === 'forgejo');
   const isLinear = $derived(provider?.id === 'linear');
+  const isConfluence = $derived(provider?.id.startsWith('confluence_') ?? false);
 
   // GitHub and GitLab are mostly github.com and gitlab.com, so the address starts there, unless the person has written one of their own
   let defaultAddress = '';
@@ -107,7 +108,9 @@
         <label class="block dark:text-gray-400 font-bold mb-2" for="connection-address">{$LL.connectionAddress()}</label>
         <TextInput id="connection-address" type="url" bind:value={address} required />
         <span class="text-sm dark:text-gray-400">
-          {isForgejo
+          {isConfluence
+            ? $LL.connectionAddressHintConfluence()
+            : isForgejo
             ? $LL.connectionAddressHintForgejo()
             : isGitLab
               ? $LL.connectionAddressHintGitLab()
@@ -140,6 +143,8 @@
       <span class="text-sm dark:text-gray-400">
         {isLinear || connection?.provider === 'linear'
           ? $LL.connectionTokenHintLinear()
+          : isConfluence || connection?.provider.startsWith('confluence_')
+          ? $LL.connectionTokenHintConfluence()
           : isForgejo || connection?.provider === 'forgejo'
           ? $LL.connectionTokenHintForgejo()
           : isGitLab || connection?.provider === 'gitlab'
@@ -160,9 +165,11 @@
           bind:checked={allowWrite}
           id="connection-allow-write"
           name="connection-allow-write"
-          label={$LL.connectionAllowWrite()}
+          label={isConfluence ? $LL.connectionAllowWriteConfluence() : $LL.connectionAllowWrite()}
         />
-        <span class="text-sm dark:text-gray-400">{$LL.connectionAllowWriteHint()}</span>
+        <span class="text-sm dark:text-gray-400">
+          {isConfluence ? $LL.connectionAllowWriteHintConfluence() : $LL.connectionAllowWriteHint()}
+        </span>
       </div>
     {/if}
 
