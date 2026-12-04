@@ -167,6 +167,9 @@ func (s *Service) StartImport(ctx context.Context, actor Actor, projectID string
 	if _, ok := client.(Exporter); !ok {
 		return started, thunderdome.ErrConnectionUnsupported
 	}
+	if v, ok := client.(ContainerValidator); ok && !v.ValidContainerKey(containerKey) {
+		return started, thunderdome.ErrIssueSelectionInvalid
+	}
 
 	started, err = s.Imports.CreateImport(ctx, thunderdome.ProjectImport{
 		ProjectID: projectID, UserID: actor.UserID, ConnectionID: conn.ID, Provider: conn.Provider,

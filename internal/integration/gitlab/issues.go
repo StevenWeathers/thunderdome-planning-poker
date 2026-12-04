@@ -406,3 +406,8 @@ func noDotSegments(path string) bool {
 
 	return true
 }
+
+// ValidContainerKey reports whether GitLab may be asked about a key, which is the path of a project
+func (c *client) ValidContainerKey(key string) bool {
+	return isProject(key)
+}

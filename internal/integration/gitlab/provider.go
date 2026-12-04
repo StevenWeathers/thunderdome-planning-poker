@@ -12,9 +12,10 @@ import (
 )
 
 var (
-	_ integration.Reader   = (*client)(nil)
-	_ integration.Exporter = (*client)(nil)
-	_ integration.Fetcher  = (*client)(nil)
+	_ integration.Reader             = (*client)(nil)
+	_ integration.Exporter           = (*client)(nil)
+	_ integration.Fetcher            = (*client)(nil)
+	_ integration.ContainerValidator = (*client)(nil)
 )
 
 // Provider provides GitLab

@@ -127,3 +127,9 @@ func (r *Registry) Descriptors() []Descriptor {
 
 	return descriptors
 }
+
+// ContainerValidator is a Client that can say which container keys it takes, which are checked before anything is
+// started with one, on top of what is checked for every tool
+type ContainerValidator interface {
+	ValidContainerKey(key string) bool
+}
