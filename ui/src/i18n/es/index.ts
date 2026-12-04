@@ -355,6 +355,9 @@ const es: Translation = {
   passkeyConfirmIntro: 'Para añadir una clave de acceso, confirma que eres tú.',
   passkeyPasswordLabel: 'Tu contraseña',
   passkeyReauthFailed: 'La contraseña o el código del autenticador es incorrecto',
+  mfaSetupConfirmIntro: 'Para activar la 2FA, confirma que eres tú con tu contraseña.',
+  mfaSetupNeedsPassword: 'Establece una contraseña con «¿Olvidaste tu contraseña?» antes de activar la 2FA',
+  mfaRemoveConfirmIntro: 'Para desactivar la 2FA, confirma que eres tú con tu contraseña y un código.',
   reauthRateLimited: 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.',
   passkeyNeedsPassword:
     'Establece una contraseña con ¿Olvidaste tu contraseña? o activa 2FA antes de añadir una clave de acceso',

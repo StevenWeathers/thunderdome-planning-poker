@@ -3726,7 +3726,7 @@ const docTemplate = `{
         },
         "/auth/mfa/setup/validate": {
             "post": {
-                "description": "Validates the passcode for the MFA secret",
+                "description": "Validates the passcode for the MFA secret and turns 2FA on, after confirming the current password so a stolen\nsession or API key alone can't lock the owner out with an authenticator of its own",
                 "tags": [
                     "auth"
                 ],
@@ -3744,6 +3744,18 @@ const docTemplate = `{
                 "responses": {
                     "200": {
                         "description": "OK"
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
                     }
                 }
             }
@@ -45526,6 +45538,10 @@ const docTemplate = `{
             "properties": {
                 "passcode": {
                     "type": "string"
+                },
+                "password": {
+                    "type": "string",
+                    "maxLength": 256
                 },
                 "secret": {
                     "type": "string"

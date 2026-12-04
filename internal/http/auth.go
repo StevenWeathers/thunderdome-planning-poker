@@ -814,16 +814,20 @@ func (s *Service) handleMFASetupGenerate() http.HandlerFunc {
 
 type mfaSetupValidateRequestBody struct {
 	Secret   string `json:"secret" validate:"required"`
+	Password string `json:"password" validate:"max=256"`
 	Passcode string `json:"passcode" validate:"required"`
 }
 
 // handleMFASetupValidate validates the passcode for MFA secret during setup
 //
 //	@Summary		Validate MFA Setup passcode
-//	@Description	Validates the passcode for the MFA secret
+//	@Description	Validates the passcode for the MFA secret and turns 2FA on, after confirming the current password so a stolen
+//	@Description	session or API key alone can't lock the owner out with an authenticator of its own
 //	@Param			verify	body	mfaSetupValidateRequestBody	false	"verify object"
 //	@Tags			auth
 //	@Success		200
+//	@Failure		403	object	standardJsonResponse{}
+//	@Failure		429	object	standardJsonResponse{}
 //	@Router			/auth/mfa/setup/validate [post]
 func (s *Service) handleMFASetupValidate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -846,6 +850,12 @@ func (s *Service) handleMFASetupValidate() http.HandlerFunc {
 		inputErr := validate.Struct(v)
 		if inputErr != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			return
+		}
+
+		// the secret is held by the browser, so only turning it on needs confirming. A session alone could otherwise
+		// enroll an authenticator of its own and lock the owner out.
+		if !s.confirmUser(w, r, sessionUserID, v.Password, "") {
 			return
 		}
 

@@ -314,6 +314,8 @@ auth:
   twice. No one can block passkey logins by starting many of them.
 - Removing 2FA needs the user's password and a current authenticator code too, and emails them, as otherwise a stolen
   session could turn it off and then add a passkey with the password alone. An API key can't remove it.
+- Turning 2FA on needs the user's password too, so a stolen session or API key can't enroll an authenticator of its own
+  and lock the owner out. An API key is refused. Accounts with no password must set one with Forgot Password first.
 - Passkeys can only be added, listed and removed by a signed in user, an API key is refused as it would be a way to
   create a login.
 - A user may register up to 20 passkeys and can remove them at any time. Removing a user removes their passkeys.
