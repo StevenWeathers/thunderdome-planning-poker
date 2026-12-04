@@ -78,3 +78,32 @@ type Identity struct {
 // ErrOauthEmailNotVerified is returned when a login would link to an existing account by an email address
 // the identity provider hasn't verified, while verification is required
 var ErrOauthEmailNotVerified = errors.New("OAUTH_EMAIL_NOT_VERIFIED")
+
+const (
+	// MaxUserPasskeys is how many passkeys a user may register
+	MaxUserPasskeys = 20
+	// MaxPasskeyNameLength is the longest name a user may give a passkey
+	MaxPasskeyNameLength = 64
+)
+
+var (
+	// ErrPasskeyInvalid is returned when a passkey ceremony is unknown, expired, used or fails verification
+	ErrPasskeyInvalid = errors.New("INVALID_PASSKEY")
+	// ErrPasskeyLimit is returned when a user already has the most passkeys they can register
+	ErrPasskeyLimit = errors.New("PASSKEY_LIMIT_REACHED")
+	// ErrPasskeyExists is returned when the authenticator's passkey is already registered
+	ErrPasskeyExists = errors.New("PASSKEY_ALREADY_REGISTERED")
+	// ErrPasskeyNotFound is returned when the user has no such passkey
+	ErrPasskeyNotFound = errors.New("PASSKEY_NOT_FOUND")
+)
+
+// Passkey is a WebAuthn credential a user logs in with in place of a password
+type Passkey struct {
+	ID           string     `json:"id"`
+	Name         string     `json:"name"`
+	CreatedDate  time.Time  `json:"createdDate"`
+	LastUsedDate *time.Time `json:"lastUsedDate"`
+	// CredentialID and Credential are the authenticator's id and the WebAuthn record of its public key, kept private
+	CredentialID []byte `json:"-"`
+	Credential   []byte `json:"-"`
+}

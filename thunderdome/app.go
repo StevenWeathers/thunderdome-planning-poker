@@ -43,6 +43,7 @@ type AppConfig struct {
 	HeaderAuthEnabled           bool
 	MagicLinkEnabled            bool
 	MagicLinkRequired           bool
+	PasskeyEnabled              bool
 	GoogleAuthEnabled           bool
 	OIDCAuthEnabled             bool
 	OIDCProviderName            string

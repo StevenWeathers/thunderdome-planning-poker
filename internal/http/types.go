@@ -9,6 +9,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/webhook/subscription"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/go-playground/validator/v10"
+	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 )
 
@@ -77,6 +78,8 @@ type Config struct {
 	MagicLinkEnabled bool
 	// Whether the emailed link replaces password login
 	MagicLinkRequired bool
+	// Whether users can log in with a passkey, only with normal authentication
+	PasskeyEnabled bool
 	// Feature flag for Poker Planning
 	FeaturePoker bool
 	// Feature flag for Retrospectives
@@ -143,6 +146,9 @@ type Service struct {
 	projectLive projectBroadcaster
 	// outbound calls other tools, set by New
 	outbound *http.Client
+
+	// WebAuthn verifies passkey ceremonies, nil when passkeys are off
+	WebAuthn *webauthn.WebAuthn
 
 	Config                     *Config
 	Cookie                     CookieManager
@@ -259,6 +265,12 @@ type AuthDataSvc interface {
 	HasGoogleAccount(ctx context.Context, email string) (bool, error)
 	CreateRegistrationMagicLink(ctx context.Context, userID string, email string) (string, error)
 	AuthUserMagicLink(ctx context.Context, token string) (*thunderdome.User, *thunderdome.Credential, string, error)
+	CreatePasskeyChallenge(ctx context.Context, kind string, userID string, sessionData []byte) (string, error)
+	ConsumePasskeyChallenge(ctx context.Context, token string, kind string, userID string) ([]byte, error)
+	GetUserPasskeys(ctx context.Context, userID string) ([]*thunderdome.Passkey, error)
+	AddUserPasskey(ctx context.Context, userID string, name string, credentialID []byte, credential []byte) (*thunderdome.Passkey, error)
+	DeleteUserPasskey(ctx context.Context, userID string, passkeyID string) error
+	AuthUserPasskey(ctx context.Context, userID string, credentialID []byte, credential []byte) (*thunderdome.User, *thunderdome.Credential, string, error)
 }
 
 type CheckinDataSvc interface {

@@ -187,6 +187,14 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			router.Handle("POST "+prefix+"/api/auth/magic-link", a.handleMagicLinkRequest())
 			router.Handle("POST "+prefix+"/api/auth/magic-link/login", a.handleMagicLinkLogin())
 		}
+		if a.Config.PasskeyEnabled && a.WebAuthn != nil {
+			router.Handle("POST "+prefix+"/api/auth/passkey/login/begin", a.handlePasskeyLoginBegin())
+			router.Handle("POST "+prefix+"/api/auth/passkey/login/finish", a.handlePasskeyLoginFinish())
+			router.Handle("GET "+prefix+"/api/auth/passkeys", a.userOnly(a.signedInOnly(a.registeredUserOnly(a.handlePasskeyList()))))
+			router.Handle("POST "+prefix+"/api/auth/passkeys/register/begin", a.userOnly(a.signedInOnly(a.registeredUserOnly(a.handlePasskeyRegisterBegin()))))
+			router.Handle("POST "+prefix+"/api/auth/passkeys/register/finish", a.userOnly(a.signedInOnly(a.registeredUserOnly(a.handlePasskeyRegisterFinish()))))
+			router.Handle("DELETE "+prefix+"/api/auth/passkeys/{passkeyId}", a.userOnly(a.signedInOnly(a.registeredUserOnly(a.handlePasskeyDelete()))))
+		}
 		router.Handle("PATCH "+prefix+"/api/auth/verify", a.handleAccountVerification())
 		router.Handle("POST "+prefix+"/api/auth/register", a.handleUserRegistration())
 		router.Handle("GET "+prefix+"/api/auth/invite/team/{inviteId}", a.inviteByCode(thunderdome.InviteKindTeam, true, a.handleGetTeamInviteByID()))

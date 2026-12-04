@@ -26,6 +26,7 @@ located in one of:
   - [Header auth Configuration](#header-auth-configuration)
   - [Google OAuth](#google-oauth)
   - [Email Magic Link Login](#email-magic-link-login)
+  - [Passkey Login](#passkey-login)
 - [HTTP Configuration](#http-configuration)
 - [Open Telemetry Tracing](#open-telemetry-tracing)
 - [File storage](#file-storage)
@@ -265,6 +266,44 @@ auth:
   in with Google use a link sent to their verified Google email to reach the same account, and registration is refused
   for that email. If an email and password account has the same address, the link logs in to that one instead.
 - Turning `required` off again lets accounts created without a password set one through Forgot Password.
+
+### Passkey Login
+
+When `auth.method` is set to `normal`, users can log in with a passkey (WebAuthn), using their device's biometrics, PIN
+or a security key instead of a password. It's enabled by default and needs no extra services. Users register passkeys
+from their profile, and each passkey is stored separately from their password in the `auth_passkey` table.
+
+Passkeys only work on the domain they were created for, and browsers only offer them over HTTPS (or on `localhost`).
+By default the domain is `http.domain` and the origin is `https://` and that domain, or with `http.secure_protocol`
+set to `false` (local development) `http://` and the domain with and without `http.port`. Set `auth.passkey.origins`
+when the app is reached some other way.
+
+| Option                 | Environment Variable | Description                                                                          | Default Value |
+|------------------------|----------------------|--------------------------------------------------------------------------------------|---------------|
+| `auth.passkey.enabled` | AUTH_PASSKEY_ENABLED | Offer login with a passkey, and registering them                                     | true          |
+| `auth.passkey.rp_id`   | AUTH_PASSKEY_RP_ID   | The domain passkeys are bound to, changing it stops registered passkeys from working | `http.domain` |
+| `auth.passkey.rp_name` | AUTH_PASSKEY_RP_NAME | The name shown to users when they create a passkey                                   | Thunderdome   |
+| `auth.passkey.origins` | AUTH_PASSKEY_ORIGINS | Addresses the app is served from, comma separated in the environment variable        | `http.domain` |
+
+```yaml
+auth:
+  method: normal
+  passkey:
+    enabled: true # set to false to hide passkeys
+    rp_id: ""
+    rp_name: Thunderdome
+    origins: [] # for example ["https://poker.example.com", "https://example.com"]
+```
+
+- A passkey must verify the user (biometrics or PIN), so logging in with one is already two factors and doesn't ask
+  for an authenticator code, even when the user has 2FA enabled.
+- Passkeys are an alternative to the password, magic link and Google login. They don't replace them, and with
+  `auth.magic_link.required` they still work.
+- Passkeys can only be added, listed and removed by a signed in user, an API key is refused as it would be a way to
+  create a login.
+- A user may register up to 20 passkeys and can remove them at any time. Removing a user removes their passkeys.
+- A passkey whose signature counter goes backwards is refused, as it may have been copied.
+- Guests and users who sign in with LDAP, header or OpenID Connect can't use passkeys.
 
 ### Two-factor authentication limits
 

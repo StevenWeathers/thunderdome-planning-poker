@@ -130,6 +130,38 @@ func (c Config) MagicLinkEnabled() bool {
 	return c.Auth.Method == defaultAuthMethod && c.Auth.MagicLink.Enabled && (c.Smtp.Enabled || c.Auth.MagicLink.Required)
 }
 
+// PasskeyEnabled reports whether login with a passkey is offered, which needs normal authentication
+func (c Config) PasskeyEnabled() bool {
+	return c.Auth.Method == defaultAuthMethod && c.Auth.Passkey.Enabled
+}
+
+// PasskeyRPID is the domain passkeys are bound to
+func (c Config) PasskeyRPID() string {
+	if c.Auth.Passkey.RPID != "" {
+		return c.Auth.Passkey.RPID
+	}
+
+	return c.Http.Domain
+}
+
+// PasskeyOrigins are the addresses a passkey ceremony may come from
+func (c Config) PasskeyOrigins() []string {
+	if len(c.Auth.Passkey.Origins) > 0 {
+		return c.Auth.Passkey.Origins
+	}
+	if c.Http.SecureProtocol {
+		return []string{"https://" + c.Http.Domain}
+	}
+
+	// without HTTPS the app is run locally, where it is reached on the port it listens on
+	origins := []string{"http://" + c.Http.Domain}
+	if c.Http.Port != "" {
+		origins = append(origins, "http://"+c.Http.Domain+":"+c.Http.Port)
+	}
+
+	return origins
+}
+
 func appendIfInvalid(issues []ValidationIssue, key string, invalid bool, message string) []ValidationIssue {
 	if invalid {
 		issues = append(issues, ValidationIssue{Key: key, Message: message})

@@ -8,6 +8,8 @@
   import UserAvatar from './UserAvatar.svelte';
   import AvatarUpload from './AvatarUpload.svelte';
   import SetupMFA from '../auth/SetupMFA.svelte';
+  import PasskeyManager from './PasskeyManager.svelte';
+  import { passkeysSupported } from '../auth/passkey';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import { user } from '../../stores';
   import LocaleSwitcher from '../forms/LocaleInput.svelte';
@@ -235,6 +237,11 @@
         <HollowButton color="red" onClick={toggleMfaRemove}>{$LL.mfa2faRemove()}</HollowButton>
       {/if}
     </div>
+  {/if}
+
+  <!-- passkeys belong to the person logged in, so an admin editing someone else doesn't get them -->
+  {#if profile.rank !== 'GUEST' && profile.id === $user.id && AppConfig.PasskeyEnabled && passkeysSupported()}
+    <PasskeyManager {xfetch} {notifications} />
   {/if}
 
   <div class="mb-4">

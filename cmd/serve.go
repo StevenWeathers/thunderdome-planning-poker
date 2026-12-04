@@ -5,6 +5,8 @@ import (
 	_ "embed"
 	"time"
 
+	"github.com/go-webauthn/webauthn/webauthn"
+
 	integrationData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/integration"
 	jiraData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/jira"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
@@ -151,6 +153,19 @@ func serve(embedUseOS bool) {
 	oidcAuthEnabled := c.Auth.Method == "oidc"
 	magicLinkEnabled := c.MagicLinkEnabled()
 	magicLinkRequired := magicLinkEnabled && c.Auth.MagicLink.Required
+	passkeyEnabled := c.PasskeyEnabled()
+	var passkeyAuth *webauthn.WebAuthn
+	if passkeyEnabled {
+		var passkeyErr error
+		passkeyAuth, passkeyErr = webauthn.New(&webauthn.Config{
+			RPID:          c.PasskeyRPID(),
+			RPDisplayName: c.Auth.Passkey.RPName,
+			RPOrigins:     c.PasskeyOrigins(),
+		})
+		if passkeyErr != nil {
+			logger.Fatal("invalid passkey configuration", zap.Error(passkeyErr))
+		}
+	}
 	googleAuthEnabled := c.Auth.Google.Enabled
 	if magicLinkRequired && googleAuthEnabled {
 		logger.Warn("auth.google.enabled is ignored because auth.magic_link.required is true, Google sign in is disabled")
@@ -268,6 +283,7 @@ func serve(embedUseOS bool) {
 
 	uiHTTPFilesystem, uiFilesystem := ui.New(embedUseOS)
 	h := http.New(http.Service{
+		WebAuthn: passkeyAuth,
 		Config: &http.Config{
 			IntegrationsBlockPrivateAddresses: c.Config.IntegrationsBlockPrivateAddresses,
 
@@ -287,6 +303,7 @@ func serve(embedUseOS bool) {
 			HeaderAuthEnabled:          headerAuthEnabled,
 			MagicLinkEnabled:           magicLinkEnabled,
 			MagicLinkRequired:          magicLinkRequired,
+			PasskeyEnabled:             passkeyEnabled,
 			FeaturePoker:               c.Feature.Poker,
 			FeatureRetro:               c.Feature.Retro,
 			FeatureStoryboard:          c.Feature.Storyboard,
@@ -408,6 +425,7 @@ func serve(embedUseOS bool) {
 				HeaderAuthEnabled:           headerAuthEnabled,
 				MagicLinkEnabled:            magicLinkEnabled,
 				MagicLinkRequired:           magicLinkRequired,
+				PasskeyEnabled:              passkeyEnabled,
 				GoogleAuthEnabled:           googleAuthEnabled,
 				OIDCAuthEnabled:             oidcAuthEnabled,
 				OIDCProviderName:            c.Auth.OIDC.ProviderName,

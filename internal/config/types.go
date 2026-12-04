@@ -171,6 +171,18 @@ type Auth struct {
 	Google
 	OIDC
 	MagicLink AuthMagicLink `mapstructure:"magic_link"`
+	Passkey   AuthPasskey   `mapstructure:"passkey"`
+}
+
+// AuthPasskey is the passkey (WebAuthn) login configuration, only used with normal authentication
+type AuthPasskey struct {
+	Enabled bool
+	// RPID is the domain passkeys are bound to, defaulting to http.domain. Changing it orphans registered passkeys.
+	RPID string `mapstructure:"rp_id"`
+	// RPName is the name the authenticator shows when registering a passkey
+	RPName string `mapstructure:"rp_name"`
+	// Origins are the addresses the app is served from, defaulting to http.domain over http.secure_protocol
+	Origins []string
 }
 
 // AuthMagicLink is the email magic link login configuration, only used with normal authentication

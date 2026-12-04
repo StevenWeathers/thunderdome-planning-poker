@@ -1011,6 +1011,10 @@ definitions:
       offset:
         type: integer
     type: object
+  http.passkeyLoginFinishRequestBody:
+    type: object
+  http.passkeyRegisterFinishRequestBody:
+    type: object
   http.pendingUserInvitesResponse:
     properties:
       departmentInvites:
@@ -3601,6 +3605,17 @@ definitions:
       id:
         type: string
       title:
+        type: string
+    type: object
+  thunderdome.Passkey:
+    properties:
+      createdDate:
+        type: string
+      id:
+        type: string
+      lastUsedDate:
+        type: string
+      name:
         type: string
     type: object
   thunderdome.PersonaTemplate:
@@ -7638,6 +7653,173 @@ paths:
         "200":
           description: OK
       summary: Validate MFA Setup passcode
+      tags:
+      - auth
+  /auth/passkey/login/begin:
+    post:
+      description: |-
+        Creates the challenge a passkey signs to log in. No user is named, the passkey identifies them.
+        *Endpoint only available when passkeys are enabled
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Begin Passkey Login
+      tags:
+      - auth
+  /auth/passkey/login/finish:
+    post:
+      description: |-
+        verifies the signed challenge and logs in the user the passkey belongs to
+        *Endpoint only available when passkeys are enabled
+      parameters:
+      - description: passkey assertion object
+        in: body
+        name: credentials
+        required: true
+        schema:
+          $ref: '#/definitions/http.passkeyLoginFinishRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.loginResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Finish Passkey Login
+      tags:
+      - auth
+  /auth/passkeys:
+    get:
+      description: Gets the passkeys the user can log in with
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Passkey'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Passkeys
+      tags:
+      - auth
+  /auth/passkeys/{passkeyId}:
+    delete:
+      description: Removes a passkey so it can no longer be used to log in
+      parameters:
+      - description: the passkey ID
+        in: path
+        name: passkeyId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Delete Passkey
+      tags:
+      - auth
+  /auth/passkeys/register/begin:
+    post:
+      description: Creates the options the authenticator uses to create a passkey
+        for the user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Begin Passkey Registration
+      tags:
+      - auth
+  /auth/passkeys/register/finish:
+    post:
+      description: verifies the authenticator's response and saves the passkey for
+        the user
+      parameters:
+      - description: passkey registration object
+        in: body
+        name: passkey
+        required: true
+        schema:
+          $ref: '#/definitions/http.passkeyRegisterFinishRequestBody'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Passkey'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Finish Passkey Registration
       tags:
       - auth
   /auth/register:

@@ -1372,6 +1372,81 @@ type RootTranslation = {
 	 */
 	mfa2faSetup: string
 	/**
+	 * S​i​g​n​ ​i​n​ ​w​i​t​h​ ​a​ ​p​a​s​s​k​e​y
+	 */
+	passkeyLogin: string
+	/**
+	 * U​n​a​b​l​e​ ​t​o​ ​s​i​g​n​ ​i​n​ ​w​i​t​h​ ​t​h​a​t​ ​p​a​s​s​k​e​y
+	 */
+	passkeyLoginFailed: string
+	/**
+	 * P​a​s​s​k​e​y​s
+	 */
+	passkeysLabel: string
+	/**
+	 * S​i​g​n​ ​i​n​ ​w​i​t​h​ ​y​o​u​r​ ​f​i​n​g​e​r​p​r​i​n​t​,​ ​f​a​c​e​,​ ​s​c​r​e​e​n​ ​l​o​c​k​ ​o​r​ ​a​ ​s​e​c​u​r​i​t​y​ ​k​e​y​ ​i​n​s​t​e​a​d​ ​o​f​ ​a​ ​p​a​s​s​w​o​r​d​.
+	 */
+	passkeysDescription: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​n​o​t​ ​a​d​d​e​d​ ​a​ ​p​a​s​s​k​e​y​ ​y​e​t
+	 */
+	passkeysEmpty: string
+	/**
+	 * P​a​s​s​k​e​y​ ​n​a​m​e
+	 */
+	passkeyNameLabel: string
+	/**
+	 * e​.​g​.​ ​W​o​r​k​ ​l​a​p​t​o​p
+	 */
+	passkeyNamePlaceholder: string
+	/**
+	 * A​d​d​ ​a​ ​p​a​s​s​k​e​y
+	 */
+	passkeyAdd: string
+	/**
+	 * P​a​s​s​k​e​y​ ​a​d​d​e​d
+	 */
+	passkeyAdded: string
+	/**
+	 * U​n​a​b​l​e​ ​t​o​ ​a​d​d​ ​t​h​e​ ​p​a​s​s​k​e​y
+	 */
+	passkeyAddFailed: string
+	/**
+	 * T​h​i​s​ ​d​e​v​i​c​e​ ​a​l​r​e​a​d​y​ ​h​a​s​ ​a​ ​p​a​s​s​k​e​y​ ​f​o​r​ ​y​o​u​r​ ​a​c​c​o​u​n​t
+	 */
+	passkeyAlreadyRegistered: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​r​e​a​c​h​e​d​ ​t​h​e​ ​m​o​s​t​ ​p​a​s​s​k​e​y​s​ ​y​o​u​ ​c​a​n​ ​a​d​d
+	 */
+	passkeyLimitReached: string
+	/**
+	 * A​r​e​ ​y​o​u​ ​s​u​r​e​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​r​e​m​o​v​e​ ​t​h​e​ ​p​a​s​s​k​e​y​ ​{​n​a​m​e​}​?​ ​Y​o​u​ ​w​i​l​l​ ​n​o​ ​l​o​n​g​e​r​ ​b​e​ ​a​b​l​e​ ​t​o​ ​s​i​g​n​ ​i​n​ ​w​i​t​h​ ​i​t​.
+	 * @param {unknown} name
+	 */
+	passkeyRemoveText: RequiredParams<'name'>
+	/**
+	 * P​a​s​s​k​e​y​ ​r​e​m​o​v​e​d
+	 */
+	passkeyRemoved: string
+	/**
+	 * U​n​a​b​l​e​ ​t​o​ ​r​e​m​o​v​e​ ​t​h​e​ ​p​a​s​s​k​e​y
+	 */
+	passkeyRemoveFailed: string
+	/**
+	 * A​d​d​e​d​ ​{​d​a​t​e​}
+	 * @param {unknown} date
+	 */
+	passkeyCreatedOn: RequiredParams<'date'>
+	/**
+	 * L​a​s​t​ ​u​s​e​d​ ​{​d​a​t​e​}
+	 * @param {unknown} date
+	 */
+	passkeyLastUsedOn: RequiredParams<'date'>
+	/**
+	 * N​e​v​e​r​ ​u​s​e​d
+	 */
+	passkeyNeverUsed: string
+	/**
 	 * E​r​r​o​r​ ​v​a​l​i​d​a​t​i​n​g​ ​a​u​t​h​e​n​t​i​c​a​t​o​r​ ​t​o​k​e​n
 	 */
 	mfaAuthError: string
@@ -10612,6 +10687,78 @@ export type TranslationFunctions = {
 	 * Setup 2FA/MFA
 	 */
 	mfa2faSetup: () => LocalizedString
+	/**
+	 * Sign in with a passkey
+	 */
+	passkeyLogin: () => LocalizedString
+	/**
+	 * Unable to sign in with that passkey
+	 */
+	passkeyLoginFailed: () => LocalizedString
+	/**
+	 * Passkeys
+	 */
+	passkeysLabel: () => LocalizedString
+	/**
+	 * Sign in with your fingerprint, face, screen lock or a security key instead of a password.
+	 */
+	passkeysDescription: () => LocalizedString
+	/**
+	 * You have not added a passkey yet
+	 */
+	passkeysEmpty: () => LocalizedString
+	/**
+	 * Passkey name
+	 */
+	passkeyNameLabel: () => LocalizedString
+	/**
+	 * e.g. Work laptop
+	 */
+	passkeyNamePlaceholder: () => LocalizedString
+	/**
+	 * Add a passkey
+	 */
+	passkeyAdd: () => LocalizedString
+	/**
+	 * Passkey added
+	 */
+	passkeyAdded: () => LocalizedString
+	/**
+	 * Unable to add the passkey
+	 */
+	passkeyAddFailed: () => LocalizedString
+	/**
+	 * This device already has a passkey for your account
+	 */
+	passkeyAlreadyRegistered: () => LocalizedString
+	/**
+	 * You have reached the most passkeys you can add
+	 */
+	passkeyLimitReached: () => LocalizedString
+	/**
+	 * Are you sure you want to remove the passkey {name}? You will no longer be able to sign in with it.
+	 */
+	passkeyRemoveText: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Passkey removed
+	 */
+	passkeyRemoved: () => LocalizedString
+	/**
+	 * Unable to remove the passkey
+	 */
+	passkeyRemoveFailed: () => LocalizedString
+	/**
+	 * Added {date}
+	 */
+	passkeyCreatedOn: (arg: { date: unknown }) => LocalizedString
+	/**
+	 * Last used {date}
+	 */
+	passkeyLastUsedOn: (arg: { date: unknown }) => LocalizedString
+	/**
+	 * Never used
+	 */
+	passkeyNeverUsed: () => LocalizedString
 	/**
 	 * Error validating authenticator token
 	 */
