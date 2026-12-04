@@ -44,6 +44,8 @@ type TeamUserInvite struct {
 	Role        string    `json:"role"`
 	CreatedDate time.Time `json:"created_date"`
 	ExpireDate  time.Time `json:"expire_date"`
+	// Expired invites can no longer be accepted until a team admin resends them
+	Expired bool `json:"expired"`
 }
 
 // TeamMetrics represents the metrics for a single team
