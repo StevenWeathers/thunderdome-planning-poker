@@ -261,7 +261,17 @@
               >
                 <Check class="w-4 h-4 text-blue-600 dark:text-blue-300" />
               </div>
-              <span class="text-gray-700 dark:text-gray-300 font-medium">Import stories from Jira and GitHub</span>
+              <span class="text-gray-700 dark:text-gray-300 font-medium">Import issues from Jira, GitHub, Gitlab, Linear, or Forgejo</span>
+            </li>
+            <li
+              class="group flex items-center p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/50 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-all duration-200"
+            >
+              <div
+                class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-blue-100 dark:bg-blue-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
+              >
+                <Check class="w-4 h-4 text-blue-600 dark:text-blue-300" />
+              </div>
+              <span class="text-gray-700 dark:text-gray-300 font-medium">Write estimated story points back to Jira or Linear</span>
             </li>
             {#if AppConfig.FeatureUserAvatarUploads}
               <li

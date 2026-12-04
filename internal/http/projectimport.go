@@ -21,7 +21,7 @@ type projectImportRequest struct {
 // handleProjectImportStart starts reading the issues of a project of another tool
 //
 //	@Summary		Start Project Import
-//	@Description	starts importing the issues of a project of another tool, such as Jira, a GitHub repository, a GitLab project or a Forgejo repository, into a project, with the
+//	@Description	starts importing the issues of a project of another tool, such as Jira, a GitHub repository, a GitLab project, a Forgejo repository or a Linear team, into a project, with the
 //	@Description	person's own connection. The issues are read first, so that they can be looked at before anything is
 //	@Description	written. A project has one import at a time. Needs the project's owner to be subscribed. API keys
 //	@Description	can't be used.

@@ -184,8 +184,8 @@ See API Documentation here [Thunderdome API Docs](https://thunderdome.dev/swagge
 
 ### Connections (premium only)
 
-Connect your accounts in other tools to import your stories to point. Jira Cloud, Jira Data Center, GitHub, GitLab and
-Forgejo (or Gitea) are supported.
+Connect your accounts in other tools to import your stories to point. Jira Cloud, Jira Data Center, GitHub, GitLab,
+Forgejo (or Gitea) and Linear are supported.
 
 On the hosted service this needs your own subscription, or membership of a subscribed Team or Organization. You can
 still delete your connections after a subscription ends.
@@ -206,9 +206,11 @@ still delete your connections after a subscription ends.
 - **Forgejo / Gitea:** the address of your instance, such as `https://codeberg.org` or `https://git.example.com`, and an
   access token (in the instance's settings under Applications) that can read issues and repositories. Forgejo and Gitea
   are supported, and Gogs may work for what is read but isn't tested. Connections only read.
+- **Linear:** a personal API key, which you make in Linear under **Settings**, **Security & access**. There is no address
+  to give, as Linear is only served from `linear.app`, and the key is never sent anywhere else.
 
 A new Jira connection only reads. Tick **Allow Thunderdome to update issues**, or choose **Allow updates** later, to let
-it send estimates. Estimates can't be sent to GitHub, GitLab or Forgejo.
+it send estimates. Estimates can be sent to Jira and Linear, and not to GitHub, GitLab or Forgejo.
 
 A connection is yours alone: other people can't use it. A global admin can see that it exists and delete it. The token
 is stored encrypted and is never shown again, and API keys can't be used to manage connections.
@@ -323,6 +325,20 @@ so the priority is read from a label such as `priority::high`, `priority::1` or 
 Descriptions are GitLab's own rendering of the markdown, with links made absolute, and images become links to GitLab.
 **Include images** works as it does for GitHub, for the images uploaded to the issue on the same GitLab.
 
+#### Import stories from Linear
+
+Premium feature. Add a [connection](#connections-premium-only) to Linear first.
+
+Choose a connection, then a team. Search the list by name or key. The search can be narrowed by status (open issues by
+default, where open is any state that isn't completed or canceled), assignee, labels, the name of a project, words in
+the title or description, and the order. Stories are imported one at a time or with **Import all**, as from Jira.
+
+Each story takes the issue's key (`ENG-123`), title, link, type, priority and description. Linear has no issue types, so
+the type is Bug for the label `Bug`, Feature for `Feature` or `Improvement`, Sub-issue for an issue with a parent, and
+otherwise Story. The priority is Linear's own: Urgent, High, Medium or Low, and none for no priority. Linear gives
+descriptions as markdown, which is shown as formatted text, and images become links. **Include images** works as it does
+for GitHub, for the images uploaded to Linear.
+
 #### Import stories from Forgejo / Gitea
 
 Premium feature. Add a [connection](#connections-premium-only) to your Forgejo or Gitea first.
@@ -360,7 +376,7 @@ and images become links to GitHub.
 **Include images** works as it does for Jira, for the images GitHub holds itself, those uploaded to the issue. An image
 of another site, or one GitHub won't give to your token, such as in some private repositories, stays a link.
 
-#### Send estimates back to Jira
+#### Send estimates back to Jira and Linear
 
 A facilitator of a game with imported stories can turn on **Send estimates back when a story is pointed**. It is off
 for every new game.
@@ -376,6 +392,12 @@ Once an imported story is pointed, the panel lists it and whether its points wer
 **Send** after fixing anything else, or to send points saved before sending was turned on. `?`, coffee and empty points
 aren't sent, and sizes such as XL aren't numbers Jira can hold. Jira may notify watchers of the change. Stories
 imported before this feature, or added by hand, aren't linked to an issue.
+
+For **Linear** the points go to the issue's Estimate, with the key of the connection's owner. The team has to use
+estimates (they are turned on in the team's settings), and the points have to be on its scale: Linear turns down a value
+it doesn't have, such as 4 on a Fibonacci scale, and the story says why. Sizes such as XL are sent as the numbers Linear
+keeps them as (XS 1, S 2, M 3, L 5, XL 8) where the team estimates in sizes, and are not sent where it doesn't. Half
+points and fractions aren't sent either.
 
 #### Import stories from Jira XML
 
@@ -891,6 +913,22 @@ are the same, with these differences:
 - Reading a page of issues takes a request for each issue and for each comment, to have GitLab render its markdown.
   When GitLab's rate limit is reached, the import waits and carries on.
 - Only an existing project can be filled from GitLab.
+
+**From Linear.** Choose **Linear connection** as the source, and a team in place of the Jira project. The steps below
+are the same, with these differences:
+
+- A team's issues are read oldest first, archived ones too. The key is `ENG-123`.
+- The type is as for [stories](#import-stories-from-linear): Bug, Feature, Sub-issue or Issue. Sub-issues become children
+  of their parent issue. The status is the name of the issue's state, and its kind (backlog and unstarted, started,
+  completed and canceled) decides whether it is to do, in progress or done. The priority is Urgent, High, Medium or Low,
+  and the labels are kept as labels.
+- The **estimate** becomes the story points. A **cycle** becomes a sprint, and a **project milestone**, or else the
+  project, becomes a release. Blocking, duplicate and related issues are linked.
+- **People** are matched by the email Linear gives for the members of your workspace. Comments are imported with their
+  authors. Linear doesn't count comments, so a limit on the number read is shown as at least one comment left out.
+- Reading a page of issues takes a request for each issue with more comments than fit in the first, and Linear limits how
+  much can be asked in a minute. When the limit is reached, the import waits and carries on.
+- Only an existing project can be filled from Linear.
 
 **From Forgejo / Gitea.** Choose **Forgejo / Gitea connection** as the source, and a repository in place of the Jira
 project. The steps below are the same, with these differences:

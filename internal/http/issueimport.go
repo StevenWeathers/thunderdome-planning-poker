@@ -33,7 +33,7 @@ type pokerImportRequestBody struct {
 // handleSearchConnectionIssues searches another tool with the user's own connection
 //
 //	@Summary		Search Connection Issues
-//	@Description	search another tool's issues in its own query language, JQL for Jira, the issue search syntax for GitHub and a query string of filters for GitLab (such as project=group/project&state=opened) and Forgejo (such as repo=owner/name&state=open). API keys can't be used.
+//	@Description	search another tool's issues in its own query language, JQL for Jira, the issue search syntax for GitHub and a query string of filters for GitLab (such as project=group/project&state=opened), Forgejo (such as repo=owner/name&state=open) and Linear (such as team=ENG&state=open). API keys can't be used.
 //	@Tags			integration
 //	@Produce		json
 //	@Param			userId			path	string					true	"the user ID"

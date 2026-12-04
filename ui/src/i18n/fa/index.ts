@@ -1773,7 +1773,8 @@ const fa: Translation = {
   connectionsAdd: 'افزودن اتصال',
   connectionsDescription: 'حساب‌های خود در ابزارهای دیگر را متصل کنید. فقط شما می‌توانید از آن‌ها استفاده کنید.',
   connectionsEmpty: 'هنوز اتصالی وجود ندارد',
-  connectionsSubscribePitch: 'برای وارد کردن داستان‌ها به Poker Planning، Jira، GitHub، GitLab یا Forgejo را متصل کنید.',
+  connectionsSubscribePitch:
+    'برای وارد کردن داستان‌ها به Poker Planning، Jira، GitHub، GitLab، Forgejo یا Linear را متصل کنید.',
   connectionAddressHintGitHub: 'https://github.com یا نشانی GitHub Enterprise Server شما',
   connectionTokenHintGitHub:
     'یک توکن دسترسی شخصی که بتواند مسائل را بخواند. به‌صورت رمزگذاری‌شده ذخیره می‌شود و دیگر نمایش داده نمی‌شود',
@@ -1825,6 +1826,19 @@ const fa: Translation = {
   projectImportForgejoRepository: 'مخزن Forgejo / Gitea',
   projectImportNoForgejoConnection:
     'هیچ اتصال فعال Forgejo یا Gitea ندارید. ابتدا در نمایه خود یکی اضافه یا دوباره متصل کنید.',
+  connectionTokenHintLinear:
+    'یک کلید API شخصی که در Linear در Settings، Security & access ساخته می‌شود. به‌صورت رمزگذاری‌شده ذخیره می‌شود و دیگر نمایش داده نمی‌شود',
+  linearImportTitle: 'درون‌ریزی از Linear',
+  linearImportSelect: 'یک اتصال Linear انتخاب کنید',
+  linearImportNoConnection: 'برای درون‌ریزی داستان‌ها یک اتصال Linear اضافه کنید.',
+  linearSearchTeam: 'تیم',
+  linearSearchTeamSearch: 'جستجوی تیم‌ها',
+  linearSearchChooseTeam: 'یک تیم انتخاب کنید',
+  linearSearchProject: 'پروژه',
+  linearSearchPick: 'برای جستجو یک تیم انتخاب کنید',
+  projectImportSourceLinear: 'اتصال Linear',
+  projectImportLinearTeam: 'تیم Linear',
+  projectImportNoLinearConnection: 'هیچ اتصال فعال Linear ندارید. ابتدا در نمایه خود یکی اضافه یا دوباره متصل کنید.',
   connectionsLoginRequired: 'برای اتصال ابزارهای دیگر وارد شوید',
   connectionName: 'نام',
   connectionNameHint: 'اختیاری، اگر خالی بماند از نشانی استفاده می‌شود',

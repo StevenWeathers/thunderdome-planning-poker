@@ -20,14 +20,15 @@
 
   let { projectId, onstarted, xfetch, notifications }: Props = $props();
 
-  type Source = 'jira' | 'github' | 'gitlab' | 'forgejo' | 'csv' | 'jira_xml';
+  type Source = 'jira' | 'github' | 'gitlab' | 'forgejo' | 'linear' | 'csv' | 'jira_xml';
 
-  // what can be imported from, besides a connection to Jira, GitHub, GitLab or Forgejo, is up to the instance
+  // what can be imported from, besides a connection to Jira, GitHub, GitLab, Forgejo or Linear, is up to the instance
   const sources = $derived<{ id: Source; label: string }[]>([
     { id: 'jira', label: $LL.projectImportSourceJira() },
     { id: 'github', label: $LL.projectImportSourceGitHub() },
     { id: 'gitlab', label: $LL.projectImportSourceGitLab() },
     { id: 'forgejo', label: $LL.projectImportSourceForgejo() },
+    { id: 'linear', label: $LL.projectImportSourceLinear() },
     ...(AppConfig.AllowCsvImport ? [{ id: 'csv' as Source, label: $LL.projectImportSourceCsv() }] : []),
     ...(AppConfig.AllowJiraImport ? [{ id: 'jira_xml' as Source, label: $LL.projectImportSourceJiraXml() }] : []),
   ]);
@@ -82,7 +83,7 @@
 
       {#key source}
         <JiraProjectPicker
-          provider={source === 'github' || source === 'gitlab' || source === 'forgejo' ? source : 'jira'}
+          provider={source === 'github' || source === 'gitlab' || source === 'forgejo' || source === 'linear' ? source : 'jira'}
           bind:connectionId bind:containerKey {xfetch} {notifications} />
       {/key}
 

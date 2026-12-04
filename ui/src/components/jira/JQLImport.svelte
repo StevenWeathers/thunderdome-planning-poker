@@ -7,6 +7,7 @@
   import GitHubSearchForm from '../github/GitHubSearchForm.svelte';
   import GitLabSearchForm from '../gitlab/GitLabSearchForm.svelte';
   import ForgejoSearchForm from '../forgejo/ForgejoSearchForm.svelte';
+  import LinearSearchForm from '../linear/LinearSearchForm.svelte';
   import FeatureSubscribeBanner from '../global/FeatureSubscribeBanner.svelte';
   import { connectionErrorMessage } from '../integration/connectionErrors';
   import { AppConfig, appRoutes } from '../../config';
@@ -22,7 +23,7 @@
     handleImport: (connectionId: string, issues: ExternalIssue[], includeImages: boolean) => Promise<void>;
     onConnectionSelected?: () => void;
     /** the tool whose issues are searched, with the connections to it */
-    provider?: 'jira' | 'github' | 'gitlab' | 'forgejo';
+    provider?: 'jira' | 'github' | 'gitlab' | 'forgejo' | 'linear';
     notifications: NotificationService;
     xfetch: ApiClient;
   }
@@ -32,6 +33,7 @@
   const github = $derived(provider === 'github');
   const gitlab = $derived(provider === 'gitlab');
   const forgejo = $derived(provider === 'forgejo');
+  const linear = $derived(provider === 'linear');
 
   let connections = $state<Connection[]>([]);
   let loaded = $state(false);
@@ -51,7 +53,9 @@
   let request = 0;
 
   const selectLabel = $derived(
-    forgejo
+    linear
+      ? $LL.linearImportSelect()
+      : forgejo
       ? $LL.forgejoImportSelect()
       : gitlab
         ? $LL.gitlabImportSelect()
@@ -155,7 +159,9 @@
   <FeatureSubscribeBanner salesPitch={$LL.connectionsSubscribePitch()} />
 {:else if loaded && connections.length === 0}
   <p class="info-banner">
-    {forgejo
+    {linear
+      ? $LL.linearImportNoConnection()
+      : forgejo
       ? $LL.forgejoImportNoConnection()
       : gitlab
         ? $LL.gitlabImportNoConnection()
@@ -194,7 +200,9 @@
         </span>
       </label>
     {/if}
-    {#if forgejo}
+    {#if linear}
+      <LinearSearchForm connectionId={selected} onsearch={search} {xfetch} {notifications} />
+    {:else if forgejo}
       <ForgejoSearchForm connectionId={selected} onsearch={search} {xfetch} {notifications} />
     {:else if gitlab}
       <GitLabSearchForm connectionId={selected} onsearch={search} {xfetch} {notifications} />
