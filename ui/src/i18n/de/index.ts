@@ -360,6 +360,8 @@ const de: Translation = {
   passkeyLimitReached: 'Sie haben die maximale Anzahl an Passkeys erreicht',
   passkeyRemoveText:
     'Sind Sie sicher, dass Sie den Passkey {name} entfernen möchten? Sie können sich dann nicht mehr damit anmelden.',
+  passkeyAdminRemoveText:
+    'Sind Sie sicher, dass Sie den Passkey {name} entfernen möchten? Alle Sitzungen dieses Benutzers werden ebenfalls beendet.',
   passkeyRemoved: 'Passkey entfernt',
   passkeyRemoveFailed: 'Passkey konnte nicht entfernt werden',
   passkeyCreatedOn: 'Hinzugefügt am {date}',

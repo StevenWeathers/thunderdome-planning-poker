@@ -358,6 +358,8 @@ const es: Translation = {
   passkeyLimitReached: 'Has alcanzado el máximo de claves de acceso que puedes añadir',
   passkeyRemoveText:
     '¿Estás seguro de que quieres eliminar la clave de acceso {name}? Ya no podrás iniciar sesión con ella.',
+  passkeyAdminRemoveText:
+    '¿Estás seguro de que quieres eliminar la clave de acceso {name}? También se cerrarán todas las sesiones de este usuario.',
   passkeyRemoved: 'Clave de acceso eliminada',
   passkeyRemoveFailed: 'No se pudo eliminar la clave de acceso',
   passkeyCreatedOn: 'Añadida el {date}',

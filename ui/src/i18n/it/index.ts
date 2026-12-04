@@ -358,6 +358,8 @@ const it: Translation = {
   passkeyAlreadyRegistered: 'Questo dispositivo ha già una passkey per il tuo account',
   passkeyLimitReached: 'Hai raggiunto il numero massimo di passkey',
   passkeyRemoveText: 'Sei sicuro di voler rimuovere la passkey {name}? Non potrai più accedere con essa.',
+  passkeyAdminRemoveText:
+    'Sei sicuro di voler rimuovere la passkey {name}? Verranno terminate anche tutte le sessioni di questo utente.',
   passkeyRemoved: 'Passkey rimossa',
   passkeyRemoveFailed: 'Impossibile rimuovere la passkey',
   passkeyCreatedOn: 'Aggiunta il {date}',

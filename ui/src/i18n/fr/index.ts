@@ -360,6 +360,8 @@ const fr: Translation = {
   passkeyLimitReached: 'Vous avez atteint le nombre maximal de clés d’accès',
   passkeyRemoveText:
     'Êtes-vous sûr de vouloir supprimer la clé d’accès {name} ? Vous ne pourrez plus vous connecter avec.',
+  passkeyAdminRemoveText:
+    'Êtes-vous sûr de vouloir supprimer la clé d’accès {name} ? Toutes les sessions de cet utilisateur seront aussi terminées.',
   passkeyRemoved: 'Clé d’accès supprimée',
   passkeyRemoveFailed: 'Impossible de supprimer la clé d’accès',
   passkeyCreatedOn: 'Ajoutée le {date}',

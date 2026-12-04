@@ -357,6 +357,8 @@ const en: BaseTranslation = {
   passkeyLimitReached: 'You have reached the most passkeys you can add',
   passkeyRemoveText:
     'Are you sure you want to remove the passkey {name}? You will no longer be able to sign in with it.',
+  passkeyAdminRemoveText:
+    "Are you sure you want to remove the passkey {name}? All of this user's sessions will also end.",
   passkeyRemoved: 'Passkey removed',
   passkeyRemoveFailed: 'Unable to remove the passkey',
   passkeyCreatedOn: 'Added {date}',

@@ -306,7 +306,11 @@ auth:
 - Passkeys can only be added, listed and removed by a signed in user, an API key is refused as it would be a way to
   create a login.
 - A user may register up to 20 passkeys and can remove them at any time. Removing a user removes their passkeys.
-- A passkey whose signature counter goes backwards is refused, as it may have been copied.
+- A passkey whose signature counter goes backwards is refused, as it may have been copied, and its owner is emailed.
+- Removing a passkey ends the user's other sessions, as the ones it created are not told apart. Admins can see a user's
+  passkeys on their admin user page and remove them, which ends all of that user's sessions.
+- Starting a passkey login is limited to 30 requests a minute for each client address (the last `X-Forwarded-For`
+  entry when behind a proxy), kept per instance.
 - Guests, users who only sign in with Google (they have no email and password account), and users who sign in with
   LDAP, header or OpenID Connect can't use passkeys.
 

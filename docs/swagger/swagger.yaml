@@ -7072,6 +7072,79 @@ paths:
       summary: Enable User
       tags:
       - admin
+  /admin/users/{userId}/passkeys:
+    get:
+      description: Gets the passkeys a user can log in with, for an admin to review
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Passkey'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get User Passkeys
+      tags:
+      - admin
+  /admin/users/{userId}/passkeys/{passkeyId}:
+    delete:
+      description: Removes a user's passkey and ends all their sessions, for when
+        one shouldn't be trusted
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the passkey ID
+        in: path
+        name: passkeyId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete User Passkey
+      tags:
+      - admin
   /admin/users/{userId}/password:
     patch:
       description: Updates the user's password

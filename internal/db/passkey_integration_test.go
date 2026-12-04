@@ -195,3 +195,30 @@ func TestPasskeyAccountSafety(t *testing.T) {
 		assert.NoError(t, err)
 	})
 }
+
+func TestDeleteUserSessionsExcept(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	svc := &auth.Service{DB: d.DB, Logger: d.Logger}
+	userID := insertAccount(t, d, "sessions@example.com")
+	other := insertAccount(t, d, "sessions-other@example.com")
+
+	keep, err := svc.CreateSession(ctx, userID, true)
+	require.NoError(t, err)
+	gone, err := svc.CreateSession(ctx, userID, true)
+	require.NoError(t, err)
+	othersSession, err := svc.CreateSession(ctx, other, true)
+	require.NoError(t, err)
+
+	require.NoError(t, svc.DeleteUserSessionsExcept(ctx, userID, keep))
+	_, err = svc.GetSessionUserByID(ctx, keep)
+	assert.NoError(t, err)
+	_, err = svc.GetSessionUserByID(ctx, gone)
+	assert.Error(t, err)
+	_, err = svc.GetSessionUserByID(ctx, othersSession)
+	assert.NoError(t, err, "another user's session stays")
+
+	require.NoError(t, svc.DeleteUserSessionsExcept(ctx, userID, ""))
+	_, err = svc.GetSessionUserByID(ctx, keep)
+	assert.Error(t, err)
+}

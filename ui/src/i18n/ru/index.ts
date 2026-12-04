@@ -356,6 +356,8 @@ const ru: Translation = {
   passkeyAlreadyRegistered: 'На этом устройстве уже есть passkey для вашей учётной записи',
   passkeyLimitReached: 'Вы достигли максимального числа passkey',
   passkeyRemoveText: 'Вы уверены, что хотите удалить passkey {name}? Войти с ним больше не получится.',
+  passkeyAdminRemoveText:
+    'Вы уверены, что хотите удалить passkey {name}? Все сеансы этого пользователя также будут завершены.',
   passkeyRemoved: 'Passkey удалён',
   passkeyRemoveFailed: 'Не удалось удалить passkey',
   passkeyCreatedOn: 'Добавлен {date}',

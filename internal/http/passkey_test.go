@@ -15,6 +15,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/fxamacker/cbor/v2"
 	"github.com/go-playground/validator/v10"
@@ -36,10 +37,11 @@ const (
 // passkeyAuthStub keeps what the passkey endpoints store in memory
 type passkeyAuthStub struct {
 	AuthDataSvc
-	challenges map[string]passkeyStubChallenge
-	passkeys   []*thunderdome.Passkey
-	nextID     int
-	noAccount  bool
+	challenges    map[string]passkeyStubChallenge
+	passkeys      []*thunderdome.Passkey
+	nextID        int
+	noAccount     bool
+	endedSessions []string
 }
 
 type passkeyStubChallenge struct {
@@ -61,6 +63,11 @@ func (s *passkeyAuthStub) ConsumePasskeyChallenge(_ context.Context, token strin
 	}
 	delete(s.challenges, token)
 	return c.data, nil
+}
+
+func (s *passkeyAuthStub) DeleteUserSessionsExcept(_ context.Context, userID string, keep string) error {
+	s.endedSessions = append(s.endedSessions, userID+" except "+keep)
+	return nil
 }
 
 func (s *passkeyAuthStub) HasPasskeyAccount(context.Context, string) (bool, error) {
@@ -107,6 +114,11 @@ func (s *passkeyAuthStub) AuthUserPasskey(_ context.Context, userID string, cred
 type passkeyEmailStub struct {
 	EmailService
 	sent []string
+}
+
+func (s *passkeyEmailStub) SendPasskeyCloneWarning(_ string, email string, name string) error {
+	s.sent = append(s.sent, "clone "+email+" "+name)
+	return nil
 }
 
 func (s *passkeyEmailStub) SendPasskeyAdded(_ string, email string, name string) error {
@@ -486,4 +498,86 @@ type failingPasskeyAuthStub struct{ *passkeyAuthStub }
 
 func (*failingPasskeyAuthStub) CreatePasskeyChallenge(context.Context, string, string, []byte) (string, error) {
 	return "", errors.New("db down")
+}
+
+func (s *magicLinkCookieStub) ValidateSessionCookie(http.ResponseWriter, *http.Request) (string, error) {
+	return "current-session", nil
+}
+
+func TestPasskeyRemovalEndsOtherSessions(t *testing.T) {
+	h := newPasskeyHarness(t)
+	require.Equal(t, http.StatusCreated, h.register(newSoftAuthenticator(t), "Laptop"))
+	h.store.passkeys[0].ID = "3b8e2a52-3a53-4d7e-bf5c-0f6c5f0e9a11"
+
+	code, _ := h.call(h.s.handlePasskeyDelete(), http.MethodDelete, "/passkeys/3b8e2a52-3a53-4d7e-bf5c-0f6c5f0e9a11", nil)
+
+	assert.Equal(t, http.StatusOK, code)
+	assert.Equal(t, []string{passkeyTestUserID + " except current-session"}, h.store.endedSessions)
+}
+
+func TestPasskeyCloneWarningEmailsTheOwner(t *testing.T) {
+	h := newPasskeyHarness(t)
+	auth := newSoftAuthenticator(t)
+	require.Equal(t, http.StatusCreated, h.register(auth, "Laptop"))
+	require.Equal(t, http.StatusOK, h.login(auth))
+	require.Equal(t, http.StatusOK, h.login(auth))
+
+	auth.signCount = 0
+	assert.Equal(t, http.StatusUnauthorized, h.login(auth))
+	assert.Contains(t, h.email.sent, "clone thor@example.com Laptop")
+}
+
+func TestAdminPasskeys(t *testing.T) {
+	h := newPasskeyHarness(t)
+	require.Equal(t, http.StatusCreated, h.register(newSoftAuthenticator(t), "Laptop"))
+	id := "3b8e2a52-3a53-4d7e-bf5c-0f6c5f0e9a11"
+	h.store.passkeys[0].ID = id
+
+	admin := func(handler http.HandlerFunc, method string, userID string, passkeyID string) int {
+		r := httptest.NewRequest(method, "/", nil)
+		r = r.WithContext(context.WithValue(r.Context(), contextKeyUserID, "admin-id"))
+		r.SetPathValue("userId", userID)
+		r.SetPathValue("passkeyId", passkeyID)
+		w := httptest.NewRecorder()
+		handler(w, r)
+		return w.Code
+	}
+
+	assert.Equal(t, http.StatusOK, admin(h.s.handleAdminPasskeyList(), http.MethodGet, passkeyTestUserID, ""))
+	assert.Equal(t, http.StatusBadRequest, admin(h.s.handleAdminPasskeyList(), http.MethodGet, "nope", ""))
+	assert.Equal(t, http.StatusBadRequest, admin(h.s.handleAdminPasskeyDelete(), http.MethodDelete, passkeyTestUserID, "nope"))
+
+	assert.Equal(t, http.StatusOK, admin(h.s.handleAdminPasskeyDelete(), http.MethodDelete, passkeyTestUserID, id))
+	assert.Equal(t, []string{passkeyTestUserID + " except "}, h.store.endedSessions, "every session ends")
+	assert.Equal(t, http.StatusNotFound, admin(h.s.handleAdminPasskeyDelete(), http.MethodDelete, passkeyTestUserID, id))
+}
+
+func TestIPLimiter(t *testing.T) {
+	l := newIPLimiter(2, time.Minute)
+	now := time.Now()
+
+	assert.True(t, l.allow("1.1.1.1", now))
+	assert.True(t, l.allow("1.1.1.1", now))
+	assert.False(t, l.allow("1.1.1.1", now), "over the limit")
+	assert.True(t, l.allow("2.2.2.2", now), "another address")
+	assert.True(t, l.allow("1.1.1.1", now.Add(2*time.Minute)), "a new window")
+}
+
+func TestClientAddr(t *testing.T) {
+	r := httptest.NewRequest(http.MethodGet, "/", nil)
+	r.RemoteAddr = "10.0.0.1:5555"
+	assert.Equal(t, "10.0.0.1", clientAddr(r))
+
+	r.Header.Set("X-Forwarded-For", "6.6.6.6, 203.0.113.9")
+	assert.Equal(t, "203.0.113.9", clientAddr(r), "the entry the nearest proxy added")
+}
+
+func TestPasskeyLoginBeginIsRateLimited(t *testing.T) {
+	h := newPasskeyHarness(t)
+	h.s.passkeyLoginLimiter = newIPLimiter(1, time.Minute)
+
+	code, _ := h.call(h.s.handlePasskeyLoginBegin(), http.MethodPost, "/begin", nil)
+	assert.Equal(t, http.StatusOK, code)
+	code, _ = h.call(h.s.handlePasskeyLoginBegin(), http.MethodPost, "/begin", nil)
+	assert.Equal(t, http.StatusTooManyRequests, code)
 }

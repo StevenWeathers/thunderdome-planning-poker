@@ -7,6 +7,7 @@ import (
 	"errors"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/go-webauthn/webauthn/protocol"
 	"github.com/go-webauthn/webauthn/webauthn"
@@ -66,6 +67,11 @@ type passkeyBeginResponse struct {
 func (s *Service) handlePasskeyLoginBegin() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
+
+		if s.passkeyLoginLimiter != nil && !s.passkeyLoginLimiter.allow(clientAddr(r), time.Now()) {
+			s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, "RATE_LIMITED"))
+			return
+		}
 
 		// a passkey proves the user is present and verified, so that is required
 		options, session, err := s.WebAuthn.BeginDiscoverableLogin(
@@ -200,6 +206,7 @@ func (s *Service) finishPasskeyLogin(w http.ResponseWriter, r *http.Request, ses
 	}
 	// a counter that went backwards means the passkey may have been copied
 	if credential.Authenticator.CloneWarning {
+		s.warnPasskeyClone(r, uuid.UUID(user.WebAuthnID()).String(), credential.ID)
 		s.Logger.Ctx(ctx).Warn("passkey login refused, possible cloned authenticator",
 			zap.String("user_id", uuid.UUID(user.WebAuthnID()).String()), zap.String("credential_id", base64.RawURLEncoding.EncodeToString(credential.ID)))
 		return thunderdome.ErrPasskeyInvalid
@@ -452,6 +459,10 @@ func (s *Service) handlePasskeyDelete() http.HandlerFunc {
 		}
 
 		err := s.AuthDataSvc.DeleteUserPasskey(ctx, sessionUserID, passkeyID)
+		if err == nil {
+			// sessions the passkey created are not told apart, so the others all end
+			err = s.endOtherSessions(w, r, sessionUserID)
+		}
 		if errors.Is(err, thunderdome.ErrPasskeyNotFound) {
 			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
 			return
@@ -462,6 +473,114 @@ func (s *Service) handlePasskeyDelete() http.HandlerFunc {
 			return
 		}
 
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// warnPasskeyClone tells the owner of a passkey that a login with it was refused as it may have been copied
+func (s *Service) warnPasskeyClone(r *http.Request, userID string, credentialID []byte) {
+	ctx := r.Context()
+
+	owner, err := s.UserDataSvc.GetUserByID(ctx, userID)
+	if err == nil {
+		var passkeys []*thunderdome.Passkey
+		if passkeys, err = s.AuthDataSvc.GetUserPasskeys(ctx, userID); err == nil {
+			for _, p := range passkeys {
+				if bytes.Equal(p.CredentialID, credentialID) {
+					err = s.Email.SendPasskeyCloneWarning(owner.Name, owner.Email, p.Name)
+					break
+				}
+			}
+		}
+	}
+	if err != nil {
+		s.Logger.Ctx(ctx).Error("warnPasskeyClone error", zap.Error(err), zap.String("user_id", userID))
+	}
+}
+
+// endOtherSessions ends the user's sessions other than the one making the request
+func (s *Service) endOtherSessions(w http.ResponseWriter, r *http.Request, userID string) error {
+	// without a session cookie, as with an API key, none is kept
+	sessionID, _ := s.Cookie.ValidateSessionCookie(w, r)
+
+	return s.AuthDataSvc.DeleteUserSessionsExcept(r.Context(), userID, sessionID)
+}
+
+// handleAdminPasskeyList gets the passkeys of any user
+//
+//	@Summary		Get User Passkeys
+//	@Description	Gets the passkeys a user can log in with, for an admin to review
+//	@Tags			admin
+//	@Produce		json
+//	@Param			userId	path	string	true	"the user ID"
+//	@Success		200		object	standardJsonResponse{data=[]thunderdome.Passkey}
+//	@Failure		400		object	standardJsonResponse{}
+//	@Failure		500		object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/admin/users/{userId}/passkeys [get]
+func (s *Service) handleAdminPasskeyList() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+		userID := r.PathValue("userId")
+		if err := validate.Var(userID, "required,uuid"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
+		passkeys, err := s.AuthDataSvc.GetUserPasskeys(ctx, userID)
+		if err != nil {
+			s.Logger.Ctx(ctx).Error("handleAdminPasskeyList error", zap.Error(err), zap.String("entity_user_id", userID))
+			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, passkeys, nil)
+	}
+}
+
+// handleAdminPasskeyDelete removes a passkey of any user and ends their sessions
+//
+//	@Summary		Delete User Passkey
+//	@Description	Removes a user's passkey and ends all their sessions, for when one shouldn't be trusted
+//	@Tags			admin
+//	@Param			userId		path	string	true	"the user ID"
+//	@Param			passkeyId	path	string	true	"the passkey ID"
+//	@Success		200			object	standardJsonResponse{}
+//	@Failure		400			object	standardJsonResponse{}
+//	@Failure		404			object	standardJsonResponse{}
+//	@Failure		500			object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/admin/users/{userId}/passkeys/{passkeyId} [delete]
+func (s *Service) handleAdminPasskeyDelete() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		userID := r.PathValue("userId")
+		passkeyID := r.PathValue("passkeyId")
+		if err := validate.Var(userID, "required,uuid"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+		if err := validate.Var(passkeyID, "required,uuid"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
+		err := s.AuthDataSvc.DeleteUserPasskey(ctx, userID, passkeyID)
+		if errors.Is(err, thunderdome.ErrPasskeyNotFound) {
+			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+			return
+		} else if err == nil {
+			err = s.AuthDataSvc.DeleteUserSessionsExcept(ctx, userID, "")
+		}
+		if err != nil {
+			s.Logger.Ctx(ctx).Error("handleAdminPasskeyDelete error", zap.Error(err),
+				zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
+			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+
+		s.disconnectUser(userID)
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }

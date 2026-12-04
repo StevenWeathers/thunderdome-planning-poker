@@ -357,6 +357,8 @@ const pt: Translation = {
   passkeyAlreadyRegistered: 'Este dispositivo já tem uma chave de acesso para a sua conta',
   passkeyLimitReached: 'Você atingiu o máximo de chaves de acesso permitido',
   passkeyRemoveText: 'Tem certeza que quer remover a chave de acesso {name}? Você não poderá mais entrar com ela.',
+  passkeyAdminRemoveText:
+    'Tem certeza que quer remover a chave de acesso {name}? Todas as sessões deste usuário também serão encerradas.',
   passkeyRemoved: 'Chave de acesso removida',
   passkeyRemoveFailed: 'Não foi possível remover a chave de acesso',
   passkeyCreatedOn: 'Adicionada em {date}',

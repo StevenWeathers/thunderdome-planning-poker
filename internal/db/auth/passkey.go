@@ -223,3 +223,15 @@ func (d *Service) HasPasskeyAccount(ctx context.Context, userID string) (bool, e
 
 	return exists, nil
 }
+
+// DeleteUserSessionsExcept ends a user's sessions other than the one given, all of them when it is empty. It is how
+// removing a passkey also ends the logins that passkey may have created.
+func (d *Service) DeleteUserSessionsExcept(ctx context.Context, userID string, keepSessionID string) error {
+	if _, err := d.DB.ExecContext(ctx,
+		`DELETE FROM thunderdome.user_session WHERE user_id = $1 AND session_id <> $2`, userID, keepSessionID,
+	); err != nil {
+		return fmt.Errorf("delete user sessions query error: %w", err)
+	}
+
+	return nil
+}

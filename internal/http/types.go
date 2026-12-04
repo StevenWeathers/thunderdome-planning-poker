@@ -146,6 +146,8 @@ type Service struct {
 	projectLive projectBroadcaster
 	// outbound calls other tools, set by New
 	outbound *http.Client
+	// passkeyLoginLimiter bounds the public requests that start a passkey login, set by New
+	passkeyLoginLimiter *ipLimiter
 
 	// WebAuthn verifies passkey ceremonies, nil when passkeys are off
 	WebAuthn *webauthn.WebAuthn
@@ -269,6 +271,7 @@ type AuthDataSvc interface {
 	ConsumePasskeyChallenge(ctx context.Context, token string, kind string, userID string) ([]byte, error)
 	GetUserPasskeys(ctx context.Context, userID string) ([]*thunderdome.Passkey, error)
 	HasPasskeyAccount(ctx context.Context, userID string) (bool, error)
+	DeleteUserSessionsExcept(ctx context.Context, userID string, keepSessionID string) error
 	AddUserPasskey(ctx context.Context, userID string, name string, credentialID []byte, credential []byte) (*thunderdome.Passkey, error)
 	DeleteUserPasskey(ctx context.Context, userID string, passkeyID string) error
 	AuthUserPasskey(ctx context.Context, userID string, credentialID []byte, credential []byte) (*thunderdome.User, *thunderdome.Credential, string, error)
@@ -749,6 +752,7 @@ type EmailService interface {
 	SendPasswordReset(userName string, userEmail string) error
 	SendPasswordUpdate(userName string, userEmail string) error
 	SendPasskeyAdded(userName string, userEmail string, passkeyName string) error
+	SendPasskeyCloneWarning(userName string, userEmail string, passkeyName string) error
 	SendMagicLink(userName string, userEmail string, token string) error
 	SendMagicLinkNoAccount(userEmail string, allowRegistration bool) error
 	SendRegistrationLink(userName string, userEmail string, token string) error

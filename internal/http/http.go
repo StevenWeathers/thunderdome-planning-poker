@@ -47,6 +47,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 
 	var a = &apiService
 	a.outbound = newOutboundClient(a.Config)
+	a.passkeyLoginLimiter = newIPLimiter(30, time.Minute)
 	authProviderConfigs := make([]thunderdome.AuthProviderConfig, 0)
 	connectSrcCsp := []string{
 		"'self'",
@@ -467,6 +468,10 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/demote", a.userOnly(a.adminOnly(a.handleUserDemote())))
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/disable", a.userOnly(a.adminOnly(a.handleUserDisable())))
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/enable", a.userOnly(a.adminOnly(a.handleUserEnable())))
+	if a.Config.PasskeyEnabled && a.WebAuthn != nil {
+		router.Handle("GET "+prefix+"/api/admin/users/{userId}/passkeys", a.userOnly(a.adminOnly(a.handleAdminPasskeyList())))
+		router.Handle("DELETE "+prefix+"/api/admin/users/{userId}/passkeys/{passkeyId}", a.userOnly(a.adminOnly(a.handleAdminPasskeyDelete())))
+	}
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/password", a.userOnly(a.adminOnly(a.handleAdminUpdateUserPassword())))
 	router.Handle("GET "+prefix+"/api/admin/organizations", a.userOnly(a.adminOnly(a.handleGetOrganizations())))
 	router.Handle("GET "+prefix+"/api/admin/teams", a.userOnly(a.adminOnly(a.handleGetTeams())))

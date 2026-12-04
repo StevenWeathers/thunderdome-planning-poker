@@ -1425,6 +1425,11 @@ type RootTranslation = {
 	 */
 	passkeyRemoveText: RequiredParams<'name'>
 	/**
+	 * A​r​e​ ​y​o​u​ ​s​u​r​e​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​r​e​m​o​v​e​ ​t​h​e​ ​p​a​s​s​k​e​y​ ​{​n​a​m​e​}​?​ ​A​l​l​ ​o​f​ ​t​h​i​s​ ​u​s​e​r​'​s​ ​s​e​s​s​i​o​n​s​ ​w​i​l​l​ ​a​l​s​o​ ​e​n​d​.
+	 * @param {unknown} name
+	 */
+	passkeyAdminRemoveText: RequiredParams<'name'>
+	/**
 	 * P​a​s​s​k​e​y​ ​r​e​m​o​v​e​d
 	 */
 	passkeyRemoved: string
@@ -10739,6 +10744,10 @@ export type TranslationFunctions = {
 	 * Are you sure you want to remove the passkey {name}? You will no longer be able to sign in with it.
 	 */
 	passkeyRemoveText: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Are you sure you want to remove the passkey {name}? All of this user's sessions will also end.
+	 */
+	passkeyAdminRemoveText: (arg: { name: unknown }) => LocalizedString
 	/**
 	 * Passkey removed
 	 */

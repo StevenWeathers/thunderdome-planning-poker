@@ -355,6 +355,8 @@ const fa: Translation = {
   passkeyAlreadyRegistered: 'این دستگاه از قبل یک پس‌کی برای حساب شما دارد',
   passkeyLimitReached: 'به بیشترین تعداد پس‌کی مجاز رسیده‌اید',
   passkeyRemoveText: 'آیا مطمئن هستید که می‌خواهید پس‌کی {name} را حذف کنید؟ دیگر نمی‌توانید با آن وارد شوید.',
+  passkeyAdminRemoveText:
+    'آیا مطمئن هستید که می‌خواهید پس‌کی {name} را حذف کنید؟ همه نشست‌های این کاربر نیز پایان می‌یابد.',
   passkeyRemoved: 'پس‌کی حذف شد',
   passkeyRemoveFailed: 'حذف پس‌کی ممکن نیست',
   passkeyCreatedOn: 'افزوده شده در {date}',
