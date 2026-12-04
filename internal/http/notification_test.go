@@ -267,7 +267,19 @@ func TestHandleItemEmailPreferences(t *testing.T) {
 
 		assert.Equal(t, http.StatusOK, rec.Code)
 		assert.Equal(t, notificationUserID, stub.userID)
-		assert.Equal(t, thunderdome.ItemEmailPreferences{Mentioned: true, Replies: true}, stub.prefs)
+		assert.Equal(t, thunderdome.ItemEmailPreferences{Mentioned: true, Replies: true, Roadmaps: true}, stub.prefs,
+			"roadmaps stay on for a client that doesn't send them")
+	})
+
+	t.Run("saves turning roadmaps off", func(t *testing.T) {
+		stub := &notificationStub{}
+		rec := httptest.NewRecorder()
+
+		(&Service{NotificationDataSvc: stub}).handleSetItemEmailPreferences()(rec,
+			notificationRequest(http.MethodPut, `{"assigned":true,"roadmaps":false}`))
+
+		assert.Equal(t, http.StatusOK, rec.Code)
+		assert.Equal(t, thunderdome.ItemEmailPreferences{Assigned: true}, stub.prefs)
 	})
 
 	t.Run("refuses a body that isn't JSON", func(t *testing.T) {

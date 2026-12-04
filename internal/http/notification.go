@@ -348,7 +348,8 @@ func (s *Service) handleSetItemEmailPreferences() http.HandlerFunc {
 		}
 		userID := ids[0]
 
-		var prefs thunderdome.ItemEmailPreferences
+		// a client from before roadmaps were emailed doesn't send that choice, which stays on
+		prefs := thunderdome.ItemEmailPreferences{Roadmaps: true}
 		data, err := io.ReadAll(r.Body)
 		if err == nil {
 			err = json.Unmarshal(data, &prefs)

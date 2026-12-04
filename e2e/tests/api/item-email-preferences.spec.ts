@@ -12,18 +12,25 @@ test.describe("Work item email preferences API", { tag: ["@api", "@user", "@regi
       mentioned: true,
       watched: true,
       replies: true,
+      roadmaps: true,
     });
 
-    const chosen = { assigned: false, mentioned: true, watched: false, replies: true };
+    const chosen = { assigned: false, mentioned: true, watched: false, replies: true, roadmaps: false };
     const saved = await context.put(endpoint, { data: chosen });
     expect(saved.status()).toBe(200);
 
     const after = await context.get(endpoint);
     expect((await after.json()).data).toEqual(chosen);
 
+    // a client that doesn't know the roadmaps choice leaves it on
+    const older = await context.put(endpoint, {
+      data: { assigned: true, mentioned: true, watched: true, replies: true },
+    });
+    expect((await older.json()).data.roadmaps).toBe(true);
+
     // leave the user as found, as the others share it
     await context.put(endpoint, {
-      data: { assigned: true, mentioned: true, watched: true, replies: true },
+      data: { assigned: true, mentioned: true, watched: true, replies: true, roadmaps: true },
     });
   });
 
