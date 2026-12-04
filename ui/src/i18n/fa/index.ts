@@ -165,6 +165,7 @@ const fa: Translation = {
   exportDownloadMarkdown: 'دانلود Markdown',
   exportCopyMarkdown: 'کپی Markdown',
   exportPdf: 'خروجی PDF',
+  retroBoard: 'برد رترو',
   exportMarkdownCopied: 'Markdown در کلیپ‌بورد کپی شد',
   exportMarkdownCopyError: 'کپی Markdown ممکن نشد',
   facilitator: 'تسهیل‌گر',

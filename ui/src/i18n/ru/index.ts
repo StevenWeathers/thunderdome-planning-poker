@@ -165,6 +165,7 @@ const ru: Translation = {
   exportDownloadMarkdown: 'Скачать Markdown',
   exportCopyMarkdown: 'Копировать Markdown',
   exportPdf: 'Экспорт в PDF',
+  retroBoard: 'Доска ретроспективы',
   exportMarkdownCopied: 'Markdown скопирован в буфер обмена',
   exportMarkdownCopyError: 'Не удалось скопировать Markdown',
   facilitator: 'Facilitator',

@@ -165,6 +165,7 @@ const pt: Translation = {
   exportDownloadMarkdown: 'Baixar Markdown',
   exportCopyMarkdown: 'Copiar Markdown',
   exportPdf: 'Exportar PDF',
+  retroBoard: 'Quadro da retrospectiva',
   exportMarkdownCopied: 'Markdown copiado para a área de transferência',
   exportMarkdownCopyError: 'Não foi possível copiar o Markdown',
   facilitator: 'Facilitador',

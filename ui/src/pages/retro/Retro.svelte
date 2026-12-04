@@ -103,7 +103,9 @@
     untrack(() => notifications),
   );
   let showDeleteRetro = $state(false);
-  let showExport = $state(false);
+  // a completed retro shows its results to export, the board it was run on is one toggle away
+  let showBoard = $state(false);
+  const showExport = $derived(retro.phase === 'completed' && !showBoard);
   let groupedItems = $state([]);
   let JoinPassRequired = $state(false);
   let showEditRetro = $state(false);
@@ -239,7 +241,7 @@
         groupedItems = organizeItemsByGroup();
 
         if (retro.phase !== 'completed') {
-          showExport = false;
+          showBoard = false;
         }
         break;
       case 'items_updated': {
@@ -408,8 +410,8 @@
     toggleSubmenu?.();
   };
 
-  const toggleExport = () => {
-    showExport = !showExport;
+  const toggleBoard = () => {
+    showBoard = !showBoard;
   };
 
   let showActionEdit = $state(false);
@@ -691,11 +693,11 @@
     <div class="flex justify-end space-x-2">
       <div>
         {#if retro.phase === 'completed'}
-          <SolidButton color="green" onClick={toggleExport} testid="retro-export">
-            {#if showExport}
-              {$LL.back()}
-            {:else}
+          <SolidButton color="green" onClick={toggleBoard} testid="retro-view-toggle">
+            {#if showBoard}
               {$LL.export()}
+            {:else}
+              {$LL.retroBoard()}
             {/if}
           </SolidButton>
         {/if}

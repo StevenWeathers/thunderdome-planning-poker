@@ -165,6 +165,7 @@ const fr: Translation = {
   exportDownloadMarkdown: 'Télécharger en Markdown',
   exportCopyMarkdown: 'Copier le Markdown',
   exportPdf: 'Exporter en PDF',
+  retroBoard: 'Tableau de la rétro',
   exportMarkdownCopied: 'Markdown copié dans le presse-papiers',
   exportMarkdownCopyError: 'Impossible de copier le Markdown',
   facilitator: 'Facilitateur',

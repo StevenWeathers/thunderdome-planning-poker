@@ -485,7 +485,7 @@ Retrospectives happen in phases. The first phase is the Prime Directive. You may
 5. Action Items  
    Add Action Items, the grouping and voting phases become locked.
 6. Done  
-   Export the Retro
+   The results are listed by category, ready to export. **Retro Board** shows the board the retro was run on.
 
 ![Retrospective](img/retrospective.png)
 

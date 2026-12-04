@@ -269,3 +269,40 @@ describe('Retro watchers', () => {
     expect(container.querySelector('[data-testid="watchers"]')).toBeNull();
   });
 });
+
+describe('Retro done phase', () => {
+  beforeEach(() => {
+    user.create({ id: 'voter', name: 'voter', rank: 'REGISTERED', locale: 'en' } as any);
+  });
+
+  afterEach(() => {
+    user.delete();
+  });
+
+  const toggle = (container: HTMLElement) =>
+    container.querySelector<HTMLButtonElement>('[data-testid="retro-view-toggle"]');
+
+  it('opens on the results to export, with the board a toggle away', () => {
+    const { container } = setup({ phase: 'completed' });
+
+    expect(container.querySelector('[data-retro-export]')).not.toBeNull();
+    expect(container.textContent).toContain('Ship it');
+    expect(toggle(container)?.textContent).toContain('Retro Board');
+
+    toggle(container)?.click();
+    flushSync();
+    expect(container.querySelector('[data-retro-export]')).toBeNull();
+    expect(toggle(container)?.textContent).toContain('Export');
+
+    toggle(container)?.click();
+    flushSync();
+    expect(container.querySelector('[data-retro-export]')).not.toBeNull();
+  });
+
+  it('shows the board for the phases before it', () => {
+    const { container } = setup({ phase: 'action' });
+
+    expect(container.querySelector('[data-retro-export]')).toBeNull();
+    expect(toggle(container)).toBeNull();
+  });
+});

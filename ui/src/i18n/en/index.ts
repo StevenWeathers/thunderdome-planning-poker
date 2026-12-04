@@ -165,6 +165,7 @@ const en: BaseTranslation = {
   exportDownloadMarkdown: 'Download Markdown',
   exportCopyMarkdown: 'Copy Markdown',
   exportPdf: 'Export PDF',
+  retroBoard: 'Retro Board',
   exportMarkdownCopied: 'Markdown copied to clipboard',
   exportMarkdownCopyError: 'Unable to copy Markdown',
   facilitator: 'Facilitator',

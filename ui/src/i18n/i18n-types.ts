@@ -680,6 +680,10 @@ type RootTranslation = {
 	 */
 	exportPdf: string
 	/**
+	 * R​e​t​r​o​ ​B​o​a​r​d
+	 */
+	retroBoard: string
+	/**
 	 * M​a​r​k​d​o​w​n​ ​c​o​p​i​e​d​ ​t​o​ ​c​l​i​p​b​o​a​r​d
 	 */
 	exportMarkdownCopied: string
@@ -9734,6 +9738,10 @@ export type TranslationFunctions = {
 	 * Export PDF
 	 */
 	exportPdf: () => LocalizedString
+	/**
+	 * Retro Board
+	 */
+	retroBoard: () => LocalizedString
 	/**
 	 * Markdown copied to clipboard
 	 */
