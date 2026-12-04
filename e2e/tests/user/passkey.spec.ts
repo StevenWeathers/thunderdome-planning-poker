@@ -37,17 +37,20 @@ test.describe("Passkeys", { tag: ["@user", "@passkey"] }, () => {
       const profilePage = new ProfilePage(page);
       await profilePage.goto();
       const passkeys = page.getByTestId("passkeys");
-      await passkeys.getByLabel("Passkey name").fill("E2E virtual key");
-      // a session alone is not enough, the password is asked for again
-      await passkeys.getByLabel("Your password").fill("not-the-password");
+      // the form is behind a button, in a dialog
       await passkeys.getByRole("button", { name: "Add a passkey" }).click();
+      const addDialog = page.getByRole("dialog");
+      await addDialog.getByLabel("Passkey name").fill("E2E virtual key");
+      // a session alone is not enough, the password is asked for again
+      await addDialog.getByLabel("Your password").fill("not-the-password");
+      await addDialog.getByRole("button", { name: "Add a passkey" }).click();
       await expect(
         page
           .getByTestId("notification-msg")
           .filter({ hasText: "password or authenticator code is incorrect" }),
       ).toBeVisible();
-      await passkeys.getByLabel("Your password").fill("kentRules!");
-      await passkeys.getByRole("button", { name: "Add a passkey" }).click();
+      await addDialog.getByLabel("Your password").fill("kentRules!");
+      await addDialog.getByRole("button", { name: "Add a passkey" }).click();
       await expect(
         page.getByTestId("notification-msg").filter({ hasText: "Passkey added" }),
       ).toBeVisible();

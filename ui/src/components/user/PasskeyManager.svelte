@@ -3,6 +3,7 @@
   import { Fingerprint, KeyRound, Trash2 } from '@lucide/svelte';
   import LL from '../../i18n/i18n-svelte';
   import HollowButton from '../global/HollowButton.svelte';
+  import Modal from '../global/Modal.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import { createPasskey, passkeyPromptDismissed } from '../auth/passkey';
@@ -25,6 +26,7 @@
   let password = $state('');
   let passcode = $state('');
   let adding = $state(false);
+  let showAdd = $state(false);
   let removing: Passkey | null = $state(null);
 
   onMount(() => {
@@ -42,6 +44,23 @@
     return new Date(date).toLocaleDateString();
   }
 
+  function openAdd() {
+    showAdd = true;
+  }
+
+  function closeAdd() {
+    showAdd = false;
+    name = '';
+    password = '';
+    passcode = '';
+  }
+
+  function submitOnEnter(e: KeyboardEvent) {
+    if (e.key === 'Enter') {
+      addPasskey(e);
+    }
+  }
+
   async function addPasskey(e: Event) {
     e.preventDefault();
     if (adding || name.trim() === '' || (mfaEnabled && passcode === '')) {
@@ -57,9 +76,7 @@
       }).then(res => res.json());
 
       passkeys = [...passkeys, finish.data];
-      name = '';
-      password = '';
-      passcode = '';
+      closeAdd();
       notifications.success($LL.passkeyAdded());
     } catch (error: any) {
       if (passkeyPromptDismissed(error)) {
@@ -156,70 +173,70 @@
     </ul>
   {/if}
 
-  <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">{$LL.passkeyConfirmIntro()}</p>
-  <div class="flex flex-col sm:flex-row gap-3 mb-3">
-    <div class="grow">
-      <label class="block text-sm text-gray-700 dark:text-gray-400 mb-1" for="passkeyPassword">
-        {$LL.passkeyPasswordLabel()}
-      </label>
-      <TextInput
-        id="passkeyPassword"
-        name="passkeyPassword"
-        type="password"
-        autocomplete="current-password"
-        bind:value={password}
-        onkeydown={(e: KeyboardEvent) => {
-          if (e.key === 'Enter') {
-            addPasskey(e);
-          }
-        }}
-      />
-    </div>
-    {#if mfaEnabled}
-      <div class="grow">
-        <label class="block text-sm text-gray-700 dark:text-gray-400 mb-1" for="passkeyPasscode">
-          {$LL.mfaTokenLabel()}
+  <HollowButton color="teal" onClick={openAdd}>
+    {$LL.passkeyAdd()}
+  </HollowButton>
+</div>
+
+{#if showAdd}
+  <Modal closeModal={closeAdd} widthClasses="md:w-2/3 lg:w-1/2" ariaLabel={$LL.passkeyAdd()}>
+    <!-- not a form: this sits inside the profile form, which a nested submit would also reach -->
+    <div class="pt-12">
+      <p class="text-center text-sm text-gray-600 dark:text-gray-400 mb-6">{$LL.passkeyConfirmIntro()}</p>
+      <div class="mb-4">
+        <label class="block text-gray-700 dark:text-gray-400 font-bold mb-2" for="passkeyName">
+          {$LL.passkeyNameLabel()}
         </label>
         <TextInput
-          id="passkeyPasscode"
-          name="passkeyPasscode"
-          bind:value={passcode}
-          inputmode="numeric"
-          autocomplete="one-time-code"
-          onkeydown={(e: KeyboardEvent) => {
-            if (e.key === 'Enter') {
-              addPasskey(e);
-            }
-          }}
+          id="passkeyName"
+          name="passkeyName"
+          bind:value={name}
+          placeholder={$LL.passkeyNamePlaceholder()}
+          maxlength={64}
+          icon={Fingerprint}
+          onkeydown={submitOnEnter}
         />
       </div>
-    {/if}
-  </div>
-  <div class="flex flex-col sm:flex-row gap-3 sm:items-end">
-    <div class="grow">
-      <label class="block text-sm text-gray-700 dark:text-gray-400 mb-1" for="passkeyName">
-        {$LL.passkeyNameLabel()}
-      </label>
-      <TextInput
-        id="passkeyName"
-        name="passkeyName"
-        bind:value={name}
-        placeholder={$LL.passkeyNamePlaceholder()}
-        maxlength={64}
-        icon={Fingerprint}
-        onkeydown={(e: KeyboardEvent) => {
-          // the profile form around this must not be submitted
-          if (e.key === 'Enter') {
-            addPasskey(e);
-          }
-        }}
-      />
+      <div class="mb-4">
+        <label class="block text-gray-700 dark:text-gray-400 font-bold mb-2" for="passkeyPassword">
+          {$LL.passkeyPasswordLabel()}
+        </label>
+        <TextInput
+          id="passkeyPassword"
+          name="passkeyPassword"
+          type="password"
+          autocomplete="current-password"
+          bind:value={password}
+          onkeydown={submitOnEnter}
+        />
+      </div>
+      {#if mfaEnabled}
+        <div class="mb-4">
+          <label class="block text-gray-700 dark:text-gray-400 font-bold mb-2" for="passkeyPasscode">
+            {$LL.mfaTokenLabel()}
+          </label>
+          <TextInput
+            id="passkeyPasscode"
+            name="passkeyPasscode"
+            bind:value={passcode}
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            onkeydown={submitOnEnter}
+          />
+        </div>
+      {/if}
+      <div class="text-right">
+        <HollowButton
+          color="teal"
+          disabled={adding || name.trim() === '' || (mfaEnabled && passcode === '')}
+          onClick={addPasskey}
+        >
+          {$LL.passkeyAdd()}
+        </HollowButton>
+      </div>
     </div>
-    <HollowButton color="teal" disabled={adding || name.trim() === '' || (mfaEnabled && passcode === '')} onClick={addPasskey}>
-      {$LL.passkeyAdd()}
-    </HollowButton>
-  </div>
-</div>
+  </Modal>
+{/if}
 
 {#if removing}
   <DeleteConfirmation
