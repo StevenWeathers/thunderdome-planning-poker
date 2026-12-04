@@ -21,7 +21,7 @@
     /** keeps the ids of two pickers on a page apart */
     idPrefix?: string;
     /** the tool whose connections and projects are offered, which for GitHub are repositories */
-    provider?: 'jira' | 'github' | 'gitlab';
+    provider?: 'jira' | 'github' | 'gitlab' | 'forgejo';
     xfetch: ApiClient;
     notifications: NotificationService;
   }
@@ -38,8 +38,13 @@
 
   const github = $derived(provider === 'github');
   const gitlab = $derived(provider === 'gitlab');
+  const forgejo = $derived(provider === 'forgejo');
   const searchLabel = $derived(
-    gitlab ? $LL.gitlabSearchProjectSearch() : github ? $LL.githubSearchRepositorySearch() : $LL.jiraSearchProjectSearch(),
+    forgejo || github
+      ? $LL.githubSearchRepositorySearch()
+      : gitlab
+        ? $LL.gitlabSearchProjectSearch()
+        : $LL.jiraSearchProjectSearch(),
   );
 
   let connections = $state<Connection[]>([]);
@@ -110,7 +115,9 @@
 
 {#if loaded && connections.length === 0}
   <p class="text-gray-700 dark:text-gray-300" data-testid="import-no-connection">
-    {gitlab
+    {forgejo
+      ? $LL.projectImportNoForgejoConnection()
+      : gitlab
       ? $LL.projectImportNoGitLabConnection()
       : github
         ? $LL.projectImportNoGitHubConnection()
@@ -133,7 +140,7 @@
     {#if connectionId !== ''}
       <div>
         <label class="block font-medium text-gray-700 dark:text-gray-300 mb-1" for="{idPrefix}-jira-project">
-          {gitlab ? $LL.projectImportGitLabProject() : github ? $LL.projectImportGitHubRepository() : $LL.projectImportJiraProject()}
+          {forgejo ? $LL.projectImportForgejoRepository() : gitlab ? $LL.projectImportGitLabProject() : github ? $LL.projectImportGitHubRepository() : $LL.projectImportJiraProject()}
         </label>
         <div class="flex flex-col sm:flex-row gap-2">
           <div class="sm:w-1/3">
@@ -150,7 +157,7 @@
               <option value="">{$LL.projectImportChooseProject()}</option>
               {#each listed as jiraProject (jiraProject.key)}
                 <option value={jiraProject.key}>
-                  {github || gitlab ? jiraProject.name : `${jiraProject.name} (${jiraProject.key})`}
+                  {github || gitlab || forgejo ? jiraProject.name : `${jiraProject.name} (${jiraProject.key})`}
                 </option>
               {/each}
             </SelectInput>

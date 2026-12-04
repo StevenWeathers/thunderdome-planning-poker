@@ -14,6 +14,7 @@ const providers = [
   { id: 'jira_data_center', name: 'Jira Data Center', requiresHttps: false, accountRequired: false },
   { id: 'github', name: 'GitHub', requiresHttps: false, accountRequired: false, readOnly: true },
   { id: 'gitlab', name: 'GitLab', requiresHttps: false, accountRequired: false, readOnly: true },
+  { id: 'forgejo', name: 'Forgejo / Gitea', requiresHttps: false, accountRequired: false, readOnly: true },
 ];
 
 const connection = (over: object = {}) => ({
@@ -126,6 +127,27 @@ describe('Connections component', () => {
       address: 'https://gitlab.com',
       account: '',
       token: 'glpat_secret',
+    });
+  });
+
+  it('asks for the address of a Forgejo or Gitea, with no email', async () => {
+    const { xfetch, notifications } = show([]);
+
+    await userEvent.click(page.getByTestId('connection-add'));
+    await userEvent.selectOptions(page.getByLabelText('Tool'), 'forgejo');
+
+    await expect.element(page.getByLabelText('Address')).toHaveValue('');
+    await expect.element(page.getByText(/Forgejo or Gitea, such as/)).toBeInTheDocument();
+    expect(page.getByLabelText('Account email').query()).toBeNull();
+    await userEvent.fill(page.getByLabelText('Address'), 'https://codeberg.org');
+    await userEvent.fill(page.getByLabelText('Access token'), 'fj_secret');
+    await userEvent.click(page.getByTestId('connection-save'));
+
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalled());
+    expect(sent(xfetch, '/api/users/user-1/connections')?.body).toMatchObject({
+      provider: 'forgejo',
+      address: 'https://codeberg.org',
+      token: 'fj_secret',
     });
   });
 

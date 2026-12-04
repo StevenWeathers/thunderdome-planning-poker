@@ -1782,7 +1782,8 @@ const ru: Translation = {
   connectionsAdd: 'Добавить подключение',
   connectionsDescription: 'Подключите свои учётные записи в других инструментах. Пользоваться ими можете только вы.',
   connectionsEmpty: 'Пока нет подключений',
-  connectionsSubscribePitch: 'Подключите Jira, GitHub или GitLab, чтобы импортировать задачи в Poker Planning.',
+  connectionsSubscribePitch:
+    'Подключите Jira, GitHub, GitLab или Forgejo, чтобы импортировать задачи в Poker Planning.',
   connectionAddressHintGitHub: 'https://github.com или адрес вашего GitHub Enterprise Server',
   connectionTokenHintGitHub:
     'Персональный токен доступа с правом чтения задач. Хранится в зашифрованном виде и больше не показывается',
@@ -1825,6 +1826,17 @@ const ru: Translation = {
   projectImportGitLabProject: 'Проект GitLab',
   projectImportNoGitLabConnection:
     'У вас нет работающего подключения к GitLab. Сначала добавьте или переподключите его в своём профиле.',
+  connectionAddressHintForgejo: 'Адрес вашего Forgejo или Gitea, например https://codeberg.org',
+  connectionTokenHintForgejo:
+    'Токен доступа с правом чтения задач и репозиториев. Хранится в зашифрованном виде и больше не показывается',
+  forgejoImportTitle: 'Импорт из Forgejo / Gitea',
+  forgejoImportSelect: 'Выберите подключение к Forgejo или Gitea',
+  forgejoImportNoConnection: 'Добавьте подключение к Forgejo или Gitea, чтобы импортировать истории.',
+  forgejoSearchPick: 'Выберите репозиторий для поиска',
+  projectImportSourceForgejo: 'Подключение к Forgejo / Gitea',
+  projectImportForgejoRepository: 'Репозиторий Forgejo / Gitea',
+  projectImportNoForgejoConnection:
+    'У вас нет работающего подключения к Forgejo или Gitea. Сначала добавьте или переподключите его в своём профиле.',
   connectionsLoginRequired: 'Войдите, чтобы подключить другие инструменты',
   connectionName: 'Название',
   connectionNameHint: 'Необязательно, если оставить пустым, будет использован адрес',

@@ -20505,7 +20505,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/imports": {
             "post": {
-                "description": "starts importing the issues of a project of another tool, such as Jira, a GitHub repository or a GitLab project, into a project, with the\nperson's own connection. The issues are read first, so that they can be looked at before anything is\nwritten. A project has one import at a time. Needs the project's owner to be subscribed. API keys\ncan't be used.",
+                "description": "starts importing the issues of a project of another tool, such as Jira, a GitHub repository, a GitLab project or a Forgejo repository, into a project, with the\nperson's own connection. The issues are read first, so that they can be looked at before anything is\nwritten. A project has one import at a time. Needs the project's owner to be subscribed. API keys\ncan't be used.",
                 "produces": [
                     "application/json"
                 ],
@@ -39931,7 +39931,7 @@ const docTemplate = `{
         },
         "/users/{userId}/connections/{connectionId}/search": {
             "post": {
-                "description": "search another tool's issues in its own query language, JQL for Jira, the issue search syntax for GitHub and a query string of filters such as project=group/project\u0026state=opened for GitLab. API keys can't be used.",
+                "description": "search another tool's issues in its own query language, JQL for Jira, the issue search syntax for GitHub and a query string of filters for GitLab (such as project=group/project\u0026state=opened) and Forgejo (such as repo=owner/name\u0026state=open). API keys can't be used.",
                 "produces": [
                     "application/json"
                 ],

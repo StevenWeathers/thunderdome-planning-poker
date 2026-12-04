@@ -39,6 +39,7 @@
   const title = $derived(connection ? $LL.connectionReplaceToken() : $LL.connectionsAdd());
   const isGitHub = $derived(provider?.id === 'github');
   const isGitLab = $derived(provider?.id === 'gitlab');
+  const isForgejo = $derived(provider?.id === 'forgejo');
 
   // GitHub and GitLab are mostly github.com and gitlab.com, so the address starts there, unless the person has written one of their own
   let defaultAddress = '';
@@ -104,9 +105,11 @@
         <label class="block dark:text-gray-400 font-bold mb-2" for="connection-address">{$LL.connectionAddress()}</label>
         <TextInput id="connection-address" type="url" bind:value={address} required />
         <span class="text-sm dark:text-gray-400">
-          {isGitLab
-            ? $LL.connectionAddressHintGitLab()
-            : isGitHub
+          {isForgejo
+            ? $LL.connectionAddressHintForgejo()
+            : isGitLab
+              ? $LL.connectionAddressHintGitLab()
+              : isGitHub
               ? $LL.connectionAddressHintGitHub()
               : $LL.connectionAddressHint()}
         </span>
@@ -132,7 +135,9 @@
       <label class="block dark:text-gray-400 font-bold mb-2" for="connection-token">{$LL.connectionToken()}</label>
       <TextInput id="connection-token" type="password" bind:value={token} autocomplete="off" required />
       <span class="text-sm dark:text-gray-400">
-        {isGitLab || connection?.provider === 'gitlab'
+        {isForgejo || connection?.provider === 'forgejo'
+          ? $LL.connectionTokenHintForgejo()
+          : isGitLab || connection?.provider === 'gitlab'
           ? $LL.connectionTokenHintGitLab()
           : isGitHub || connection?.provider === 'github'
             ? $LL.connectionTokenHintGitHub()

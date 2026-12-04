@@ -1773,7 +1773,7 @@ const fa: Translation = {
   connectionsAdd: 'افزودن اتصال',
   connectionsDescription: 'حساب‌های خود در ابزارهای دیگر را متصل کنید. فقط شما می‌توانید از آن‌ها استفاده کنید.',
   connectionsEmpty: 'هنوز اتصالی وجود ندارد',
-  connectionsSubscribePitch: 'برای وارد کردن داستان‌ها به Poker Planning، Jira، GitHub یا GitLab را متصل کنید.',
+  connectionsSubscribePitch: 'برای وارد کردن داستان‌ها به Poker Planning، Jira، GitHub، GitLab یا Forgejo را متصل کنید.',
   connectionAddressHintGitHub: 'https://github.com یا نشانی GitHub Enterprise Server شما',
   connectionTokenHintGitHub:
     'یک توکن دسترسی شخصی که بتواند مسائل را بخواند. به‌صورت رمزگذاری‌شده ذخیره می‌شود و دیگر نمایش داده نمی‌شود',
@@ -1814,6 +1814,17 @@ const fa: Translation = {
   projectImportSourceGitLab: 'اتصال GitLab',
   projectImportGitLabProject: 'پروژه GitLab',
   projectImportNoGitLabConnection: 'هیچ اتصال GitLab فعالی ندارید. ابتدا در نمایه خود یکی اضافه یا دوباره متصل کنید.',
+  connectionAddressHintForgejo: 'نشانی Forgejo یا Gitea شما، مانند https://codeberg.org',
+  connectionTokenHintForgejo:
+    'یک توکن دسترسی با دسترسی خواندن به issueها و مخزن‌ها. به‌صورت رمزگذاری‌شده ذخیره می‌شود و دیگر نمایش داده نمی‌شود',
+  forgejoImportTitle: 'درون‌ریزی از Forgejo / Gitea',
+  forgejoImportSelect: 'یک اتصال Forgejo یا Gitea انتخاب کنید',
+  forgejoImportNoConnection: 'برای درون‌ریزی داستان‌ها یک اتصال Forgejo یا Gitea اضافه کنید.',
+  forgejoSearchPick: 'برای جستجو یک مخزن انتخاب کنید',
+  projectImportSourceForgejo: 'اتصال Forgejo / Gitea',
+  projectImportForgejoRepository: 'مخزن Forgejo / Gitea',
+  projectImportNoForgejoConnection:
+    'هیچ اتصال فعال Forgejo یا Gitea ندارید. ابتدا در نمایه خود یکی اضافه یا دوباره متصل کنید.',
   connectionsLoginRequired: 'برای اتصال ابزارهای دیگر وارد شوید',
   connectionName: 'نام',
   connectionNameHint: 'اختیاری، اگر خالی بماند از نشانی استفاده می‌شود',

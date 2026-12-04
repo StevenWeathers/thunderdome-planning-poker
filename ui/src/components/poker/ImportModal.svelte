@@ -241,6 +241,32 @@
         </div>
       </div>
 
+      <!-- Forgejo Section -->
+      <div class="mb-8">
+        <div
+          class="bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-950/20 dark:to-teal-950/20 rounded-xl p-6 border border-emerald-200 dark:border-emerald-700/30"
+        >
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-8 h-8 bg-emerald-600 rounded-lg flex items-center justify-center">
+              <GitBranch class="w-4 h-4 text-white" />
+            </div>
+            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">{$LL.forgejoImportTitle()}</h3>
+          </div>
+
+          <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+            <JQLImport
+              provider="forgejo"
+              {notifications}
+              {xfetch}
+              handleImport={takeIssues}
+              onConnectionSelected={() => {
+                showJiraCloudSearch = true;
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
       {#if !showJiraCloudSearch}
         <!-- File Import Section -->
         <div class="space-y-6">
