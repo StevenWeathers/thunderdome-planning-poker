@@ -77,7 +77,7 @@
         'Turn insights into action with accountability that actually works. No more forgotten commitments or repeated discussions.',
       features: [
         '<strong>Seamless action creation:</strong> Convert discussion points into trackable commitments instantly',
-        `<strong>Cross-sprint visibility:</strong> Review open action items from previous retrospectives${planNote}`,
+        `<strong>Cross-sprint visibility:</strong> Review open action items from previous retrospectives`,
       ],
       imageDark: '/img/previews/action_items.png',
       imageLight: '/img/previews/action_items_light.png',

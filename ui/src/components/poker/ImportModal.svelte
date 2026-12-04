@@ -11,7 +11,6 @@
   import StoryFromStoryboardImport from './StoryFromStoryboardImport.svelte';
   import ImportFromWorkItems from './ImportFromWorkItems.svelte';
   import { validateUserIsRegistered } from '../../validationUtils';
-  import FeatureSubscribeBanner from '../global/FeatureSubscribeBanner.svelte';
   import { DownloadCloud, FileText, FilePlus, FileCode, FileSpreadsheet, GitBranch } from '@lucide/svelte';
 
   import type { NotificationService } from '../../types/notifications';
@@ -85,9 +84,6 @@
       priority: story.priority || 99,
     });
   }
-
-  // importing from other games and storyboards needs a subscription, from work items doesn't
-  const canImportSessions = $derived(!AppConfig.SubscriptionsEnabled || Boolean($user.subscribed));
 </script>
 
 <Modal
@@ -130,18 +126,13 @@
                   {$LL.importFromWorkItems()}
                 </HollowButton>
               {/if}
-              {#if canImportSessions}
                 <HollowButton fullWidth={true} size="large" color="blue" onClick={toggleGameImport}>
                   Import from Game
                 </HollowButton>
                 <HollowButton fullWidth={true} size="large" color="purple" onClick={toggleStoryboardImport}>
                   Import from Storyboard
                 </HollowButton>
-              {/if}
             </div>
-          {/if}
-          {#if !canImportSessions}
-            <FeatureSubscribeBanner salesPitch="Import stories from other Poker Plannings or Storyboards." />
           {/if}
         </div>
 

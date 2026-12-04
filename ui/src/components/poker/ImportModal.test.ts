@@ -25,13 +25,12 @@ describe('ImportModal', () => {
     (AppConfig as any).SubscriptionsEnabled = true;
   });
 
-  it('offers work items without a subscription, other sessions only with one', async () => {
+  it('offers every import without a subscription', async () => {
     user.create({ id: 'user-1', name: 'Sam', rank: 'REGISTERED', subscribed: false } as any);
     setup();
-
     await expect.element(page.getByTestId('import-from-work-items')).toBeVisible();
-    expect(page.getByRole('button', { name: 'Import from Game' }).query()).toBeNull();
-    expect(page.getByRole('button', { name: 'Import from Storyboard' }).query()).toBeNull();
+    await expect.element(page.getByRole('button', { name: 'Import from Game' })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Import from Storyboard' })).toBeVisible();
   });
 
   it('offers every import with a subscription', async () => {

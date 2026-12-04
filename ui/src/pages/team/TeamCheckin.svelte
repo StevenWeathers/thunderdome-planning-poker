@@ -473,8 +473,6 @@
         error[1].json().then(function (result: any) {
           if (result.error === 'KUDO_ALREADY_EXISTS') {
             notifications.danger('A kudo for that teammate already exists for this day.');
-          } else if (result.error === 'TEAM_SUBSCRIPTION_REQUIRED') {
-            notifications.danger('Kudos require an active team subscription.');
           } else if (result.error === 'REQUIRES_TEAM_USER') {
             notifications.danger($LL.teamUserRequiredToCheckin());
           } else {
@@ -644,10 +642,6 @@
 
   const alreadyCheckedIn = $derived(
     checkins && checkins.find((c: TeamCheckin) => c.user.id === $user.id) !== undefined,
-  );
-
-  const teamCheckinLocked = $derived(
-    AppConfig.SubscriptionsEnabled && selectedDate !== formatDayForInput(now, timezone) && !team.subscribed,
   );
 
   const discussionCheckinCount = $derived(checkins.filter(checkin => hasDiscussionItems(checkin)).length);
@@ -824,7 +818,7 @@
           additionalClasses="font-rajdhani uppercase text-2xl"
           onClick={toggleCheckin}
           testid="check-in"
-          disabled={!selectedDate || alreadyCheckedIn || teamCheckinLocked}
+          disabled={!selectedDate || alreadyCheckedIn}
           >{$LL.checkIn()}
         </SolidButton>
         {/if}
@@ -872,23 +866,21 @@
   <div
     class="mt-8 mb-5 flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-sm dark:border-gray-700 dark:bg-gray-800/90 sm:px-4"
   >
-    {#if (AppConfig.SubscriptionsEnabled && team.subscribed) || !AppConfig.SubscriptionsEnabled}
-      <button
-        type="button"
-        class="inline-flex items-center gap-2 rounded-full border border-indigo-300 bg-indigo-50 px-3 py-2 text-sm font-semibold text-indigo-600 transition-colors hover:border-indigo-400 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:border-indigo-400/50 dark:bg-indigo-500/20 dark:text-indigo-200 dark:hover:border-indigo-300/60 dark:hover:bg-indigo-500/30 dark:focus-visible:ring-indigo-400 dark:focus-visible:ring-offset-gray-800"
-        onclick={toggleKudos}
-        aria-haspopup="dialog"
-        aria-expanded={showKudos}
+    <button
+      type="button"
+      class="inline-flex items-center gap-2 rounded-full border border-indigo-300 bg-indigo-50 px-3 py-2 text-sm font-semibold text-indigo-600 transition-colors hover:border-indigo-400 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:border-indigo-400/50 dark:bg-indigo-500/20 dark:text-indigo-200 dark:hover:border-indigo-300/60 dark:hover:bg-indigo-500/30 dark:focus-visible:ring-indigo-400 dark:focus-visible:ring-offset-gray-800"
+      onclick={toggleKudos}
+      aria-haspopup="dialog"
+      aria-expanded={showKudos}
+    >
+      <Gift class="h-4 w-4 text-indigo-500 dark:text-indigo-200" />
+      <span>Kudos</span>
+      <span
+        class="rounded-full bg-white/90 px-2 py-0.5 text-xs font-bold text-indigo-600 ring-1 ring-indigo-200 dark:bg-indigo-400/15 dark:text-indigo-200 dark:ring-indigo-300/35"
       >
-        <Gift class="h-4 w-4 text-indigo-500 dark:text-indigo-200" />
-        <span>Kudos</span>
-        <span
-          class="rounded-full bg-white/90 px-2 py-0.5 text-xs font-bold text-indigo-600 ring-1 ring-indigo-200 dark:bg-indigo-400/15 dark:text-indigo-200 dark:ring-indigo-300/35"
-        >
-          {kudosCount}
-        </span>
-      </button>
-    {/if}
+        {kudosCount}
+      </span>
+    </button>
 
     <button
       type="button"
