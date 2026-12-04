@@ -166,6 +166,27 @@ const ru: Translation = {
   exportCopyMarkdown: 'Копировать Markdown',
   exportPdf: 'Экспорт в PDF',
   retroBoard: 'Доска ретроспективы',
+  retroPublishConfluence: 'Опубликовать в Confluence',
+  retroPublishTitle: 'Опубликовать в Confluence',
+  retroPublishNoConnection:
+    'У вас нет подключения к Confluence, которое может создавать страницы. Подключите его с разрешением на изменения в своём профиле.',
+  retroPublishConnection: 'Выберите подключение к Confluence',
+  retroPublishSpaceSearch: 'Поиск пространств',
+  retroPublishSpace: 'Пространство',
+  retroPublishParentSearch: 'Поиск родительских страниц',
+  retroPublishParent: 'Родительская страница',
+  retroPublishTopOfSpace: 'Корень пространства (без родительской страницы)',
+  retroPublishPageTitle: 'Название страницы',
+  retroPublishNotice: 'Отзывы и действия этой ретроспективы отправляются в Confluence как новая страница.',
+  retroPublishSubmit: 'Опубликовать',
+  retroPublished: 'Опубликовано в Confluence',
+  retroPublishErrorInvalid:
+    'Эту страницу нельзя опубликовать. Проверьте пространство, родительскую страницу и название.',
+  retroPublishErrorUnknown:
+    'Confluence не ответил, поэтому страница могла быть создана. Проверьте пространство, прежде чем повторять.',
+  connectionAddressHintConfluence: 'https://yourteam.atlassian.net или адрес вашего Confluence Data Center',
+  connectionTokenHintConfluence:
+    'Токен API (Cloud) или персональный токен доступа (Data Center), который может создавать страницы. Хранится в зашифрованном виде и больше не показывается',
   exportMarkdownCopied: 'Markdown скопирован в буфер обмена',
   exportMarkdownCopyError: 'Не удалось скопировать Markdown',
   facilitator: 'Facilitator',
@@ -1924,6 +1945,9 @@ const ru: Translation = {
   estimateUseField: 'Использовать поле и отправить',
   connectionAllowWrite: 'Разрешить Thunderdome изменять задачи',
   connectionAllowWriteHint: 'Нужно для отправки оценок. Токен должен позволять редактировать задачи.',
+  connectionAllowWriteConfluence: 'Разрешить Thunderdome создавать или обновлять страницы',
+  connectionAllowWriteHintConfluence:
+    'Нужно для публикации ретроспектив. Токен должен позволять создавать страницы в пространствах, куда вы публикуете.',
   connectionAccessWrite: 'Может изменять задачи',
   connectionAccessRead: 'Только чтение',
   connectionAllowUpdates: 'Разрешить изменения',

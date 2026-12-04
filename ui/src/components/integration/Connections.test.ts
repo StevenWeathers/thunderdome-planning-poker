@@ -16,6 +16,7 @@ const providers = [
   { id: 'gitlab', name: 'GitLab', requiresHttps: false, accountRequired: false, readOnly: true },
   { id: 'forgejo', name: 'Forgejo / Gitea', requiresHttps: false, accountRequired: false, readOnly: true },
   { id: 'linear', name: 'Linear', requiresHttps: true, accountRequired: false },
+  { id: 'confluence_data_center', name: 'Confluence Data Center', requiresHttps: false, accountRequired: false },
 ];
 
 const connection = (over: object = {}) => ({
@@ -170,6 +171,28 @@ describe('Connections component', () => {
       provider: 'linear',
       address: 'https://linear.app',
       token: 'lin_api_secret',
+      allowWrite: true,
+    });
+  });
+
+  it('connects to a Confluence that retros can be published to', async () => {
+    const { xfetch, notifications } = show([]);
+
+    await userEvent.click(page.getByTestId('connection-add'));
+    await userEvent.selectOptions(page.getByLabelText('Tool'), 'confluence_data_center');
+
+    await expect.element(page.getByText(/or the address of your Confluence Data Center/)).toBeInTheDocument();
+    await expect.element(page.getByText(/that can create pages/)).toBeInTheDocument();
+    await userEvent.fill(page.getByLabelText('Address'), 'https://wiki.example.com');
+    await userEvent.fill(page.getByLabelText('Access token'), 'cf_secret');
+    await userEvent.click(page.getByLabelText('Allow Thunderdome to create or update pages'));
+    await userEvent.click(page.getByTestId('connection-save'));
+
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalled());
+    expect(sent(xfetch, '/api/users/user-1/connections')?.body).toMatchObject({
+      provider: 'confluence_data_center',
+      address: 'https://wiki.example.com',
+      token: 'cf_secret',
       allowWrite: true,
     });
   });

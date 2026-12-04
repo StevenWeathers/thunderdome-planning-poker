@@ -166,6 +166,27 @@ const de: Translation = {
   exportCopyMarkdown: 'Markdown kopieren',
   exportPdf: 'Als PDF exportieren',
   retroBoard: 'Retro-Board',
+  retroPublishConfluence: 'In Confluence veröffentlichen',
+  retroPublishTitle: 'In Confluence veröffentlichen',
+  retroPublishNoConnection:
+    'Sie haben keine Confluence-Verbindung, die Seiten erstellen kann. Verbinden Sie eine in Ihrem Profil und erlauben Sie Änderungen.',
+  retroPublishConnection: 'Confluence-Verbindung auswählen',
+  retroPublishSpaceSearch: 'Spaces suchen',
+  retroPublishSpace: 'Space',
+  retroPublishParentSearch: 'Übergeordnete Seiten suchen',
+  retroPublishParent: 'Übergeordnete Seite',
+  retroPublishTopOfSpace: 'Oberste Ebene des Spaces (keine übergeordnete Seite)',
+  retroPublishPageTitle: 'Seitentitel',
+  retroPublishNotice: 'Das Feedback und die Aktionspunkte dieser Retro werden als neue Seite an Confluence gesendet.',
+  retroPublishSubmit: 'Veröffentlichen',
+  retroPublished: 'In Confluence veröffentlicht',
+  retroPublishErrorInvalid:
+    'Diese Seite kann nicht veröffentlicht werden. Prüfen Sie Space, übergeordnete Seite und Titel.',
+  retroPublishErrorUnknown:
+    'Confluence hat nicht geantwortet, die Seite wurde möglicherweise erstellt. Prüfen Sie den Space, bevor Sie es erneut versuchen.',
+  connectionAddressHintConfluence: 'https://ihrteam.atlassian.net oder die Adresse Ihres Confluence Data Center',
+  connectionTokenHintConfluence:
+    'Ein API-Token (Cloud) oder persönliches Zugriffstoken (Data Center), das Seiten erstellen kann. Verschlüsselt gespeichert und nie wieder angezeigt',
   exportMarkdownCopied: 'Markdown in die Zwischenablage kopiert',
   exportMarkdownCopyError: 'Markdown konnte nicht kopiert werden',
   facilitator: 'Moderator',
@@ -1937,6 +1958,9 @@ const de: Translation = {
   estimateUseField: 'Feld verwenden und senden',
   connectionAllowWrite: 'Thunderdome darf Vorgänge ändern',
   connectionAllowWriteHint: 'Nötig, um Schätzungen zu senden. Das Token muss Vorgänge bearbeiten dürfen.',
+  connectionAllowWriteConfluence: 'Thunderdome erlauben, Seiten zu erstellen oder zu aktualisieren',
+  connectionAllowWriteHintConfluence:
+    'Erforderlich, um Retros zu veröffentlichen. Das Token muss in den Spaces, in denen Sie veröffentlichen, Seiten erstellen dürfen.',
   connectionAccessWrite: 'Darf Vorgänge ändern',
   connectionAccessRead: 'Nur lesen',
   connectionAllowUpdates: 'Änderungen erlauben',

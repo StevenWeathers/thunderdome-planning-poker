@@ -184,8 +184,8 @@ See API Documentation here [Thunderdome API Docs](https://thunderdome.dev/swagge
 
 ### Connections (premium only)
 
-Connect your accounts in other tools to import your stories to point. Jira Cloud, Jira Data Center, GitHub, GitLab,
-Forgejo (or Gitea) and Linear are supported.
+Connect your accounts in other tools to import your stories to point, or to publish a retro. Jira Cloud, Jira Data Center,
+GitHub, GitLab, Forgejo (or Gitea), Linear, Confluence Cloud and Confluence Data Center are supported.
 
 On the hosted service this needs your own subscription, or membership of a subscribed Team or Organization. You can
 still delete your connections after a subscription ends.
@@ -208,9 +208,15 @@ still delete your connections after a subscription ends.
   are supported, and Gogs may work for what is read but isn't tested. Connections only read.
 - **Linear:** a personal API key, which you make in Linear under **Settings**, **Security & access**. There is no address
   to give, as Linear is only served from `linear.app`, and the key is never sent anywhere else.
+- **Confluence Cloud:** the address of your site, such as `https://yourteam.atlassian.net`, your account email and an API
+  token. Confluence is used to publish retros, which needs **Allow Thunderdome to create or update pages** ticked so that pages
+  can be made.
+- **Confluence Data Center:** the address of your server (including its context path, if it has one) and a personal
+  access token that can create pages in the spaces you publish to. It also needs updates allowed.
 
-A new Jira connection only reads. Tick **Allow Thunderdome to update issues**, or choose **Allow updates** later, to let
-it send estimates. Estimates can be sent to Jira and Linear, and not to GitHub, GitLab or Forgejo.
+A new connection only reads. Tick **Allow Thunderdome to update issues**, or choose **Allow updates** later, to let
+a Jira or Linear connection send estimates, or a Confluence connection publish pages. Estimates can be sent to Jira and
+Linear, and not to GitHub, GitLab or Forgejo.
 
 A connection is yours alone: other people can't use it. A global admin can see that it exists and delete it. The token
 is stored encrypted and is never shown again, and API keys can't be used to manage connections.
@@ -485,13 +491,22 @@ Retrospectives happen in phases. The first phase is the Prime Directive. You may
 5. Action Items  
    Add Action Items, the grouping and voting phases become locked.
 6. Done  
-   The results are listed by category, ready to export. **Retro Board** shows the board the retro was run on.
+   The results are listed by category, ready to export or publish to Confluence. **Retro Board** shows the board the retro was run on.
 
 ![Retrospective](img/retrospective.png)
 
 When a retro is completed, an overview of its items and action items is emailed to the registered attendees with an
 email address (guests have none), if the instance has SMTP enabled. On your [Profile](#profile), under **Work item,
 roadmap and retro emails**, turn off the retro choice to stop receiving them. It is on until you turn it off.
+
+#### Publish a Retro to Confluence (premium only)
+
+Add a [connection](#connections-premium-only) to your Confluence first, with updates allowed. When a retro is Done, the
+facilitator sees **Publish to Confluence** beside the export buttons. Choose the connection, the space and, if the page
+should go under another, its parent page (search by title), then check the page title, which starts as the retro's name.
+**Publish** makes a new page with the feedback of each column, and the action items as tasks with who they are for and
+whether they are done, and links to it. The page is made from the retro as it is stored, and what you type is only its
+title and place. Confluence refuses a title the space already has, in which case change the title and publish again.
 
 ### Create a Retro
 

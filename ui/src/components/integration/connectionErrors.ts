@@ -29,6 +29,10 @@ export async function connectionErrorMessage(error: any, LL: TranslationFunction
       return LL.issueErrorPending();
     case 'ISSUE_OUTCOME_UNKNOWN':
       return LL.issueErrorUnknown();
+    case 'PAGE_INVALID':
+      return LL.retroPublishErrorInvalid();
+    case 'PAGE_OUTCOME_UNKNOWN':
+      return LL.retroPublishErrorUnknown();
     case 'ISSUE_INVALID':
       return LL.issueErrorInvalid();
     case 'ISSUE_TARGET_NOT_FOUND':

@@ -166,6 +166,27 @@ const fr: Translation = {
   exportCopyMarkdown: 'Copier le Markdown',
   exportPdf: 'Exporter en PDF',
   retroBoard: 'Tableau de la rétro',
+  retroPublishConfluence: 'Publier dans Confluence',
+  retroPublishTitle: 'Publier dans Confluence',
+  retroPublishNoConnection:
+    'Vous n’avez aucune connexion Confluence pouvant créer des pages. Connectez-en une, avec les modifications autorisées, dans votre profil.',
+  retroPublishConnection: 'Choisir une connexion Confluence',
+  retroPublishSpaceSearch: 'Rechercher des espaces',
+  retroPublishSpace: 'Espace',
+  retroPublishParentSearch: 'Rechercher des pages parentes',
+  retroPublishParent: 'Page parente',
+  retroPublishTopOfSpace: 'Racine de l’espace (sans page parente)',
+  retroPublishPageTitle: 'Titre de la page',
+  retroPublishNotice:
+    'Les retours et les actions de cette rétro sont envoyés à Confluence sous forme de nouvelle page.',
+  retroPublishSubmit: 'Publier',
+  retroPublished: 'Publié dans Confluence',
+  retroPublishErrorInvalid: 'Cette page ne peut pas être publiée. Vérifiez l’espace, la page parente et le titre.',
+  retroPublishErrorUnknown:
+    'Confluence n’a pas répondu, la page a donc peut-être été créée. Vérifiez l’espace avant de réessayer.',
+  connectionAddressHintConfluence: 'https://votreequipe.atlassian.net, ou l’adresse de votre Confluence Data Center',
+  connectionTokenHintConfluence:
+    'Un jeton d’API (Cloud) ou un jeton d’accès personnel (Data Center) pouvant créer des pages. Stocké chiffré et jamais réaffiché',
   exportMarkdownCopied: 'Markdown copié dans le presse-papiers',
   exportMarkdownCopyError: 'Impossible de copier le Markdown',
   facilitator: 'Facilitateur',
@@ -1941,6 +1962,9 @@ const fr: Translation = {
   estimateUseField: 'Utiliser ce champ et envoyer',
   connectionAllowWrite: 'Autoriser Thunderdome à modifier les tickets',
   connectionAllowWriteHint: 'Nécessaire pour envoyer les estimations. Le jeton doit pouvoir modifier les tickets.',
+  connectionAllowWriteConfluence: 'Autoriser Thunderdome à créer ou mettre à jour des pages',
+  connectionAllowWriteHintConfluence:
+    'Nécessaire pour publier des rétros. Le jeton doit pouvoir créer des pages dans les espaces où vous publiez.',
   connectionAccessWrite: 'Peut modifier les tickets',
   connectionAccessRead: 'Lecture seule',
   connectionAllowUpdates: 'Autoriser les modifications',

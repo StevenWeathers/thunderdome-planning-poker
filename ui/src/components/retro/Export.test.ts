@@ -1,7 +1,8 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page } from 'vitest/browser';
 
+import { user } from '../../stores';
 import Export from './Export.svelte';
 
 const retro = {
@@ -69,5 +70,48 @@ describe('Retro export', () => {
     await page.getByRole('button', { name: 'Export PDF' }).click();
 
     expect(print).toHaveBeenCalledOnce();
+  });
+});
+
+describe('Retro export publishing', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Ana', rank: 'REGISTERED', locale: 'en', subscribed: true } as any);
+  });
+
+  afterEach(() => {
+    user.delete();
+  });
+
+  const publishable = (props: object = {}) =>
+    render(Export, {
+      retro,
+      notifications: { success: vi.fn(), danger: vi.fn() } as any,
+      retroId: 'r1',
+      xfetch: vi.fn(() => Promise.reject(new Error('not asked'))) as any,
+      isFacilitator: true,
+      ...props,
+    });
+
+  it('lets a facilitator publish to Confluence', async () => {
+    publishable();
+
+    await page.getByRole('button', { name: 'Publish to Confluence' }).click();
+
+    await expect.element(page.getByTestId('retro-publish')).toBeInTheDocument();
+  });
+
+  it('offers publishing to no one else', async () => {
+    publishable({ isFacilitator: false });
+
+    await expect.element(page.getByRole('button', { name: 'Export PDF' })).toBeInTheDocument();
+    expect(page.getByRole('button', { name: 'Publish to Confluence' }).query()).toBeNull();
+  });
+
+  it('offers publishing to no guest', async () => {
+    user.update({ id: 'g1', rank: 'GUEST' } as any);
+    publishable();
+
+    await expect.element(page.getByRole('button', { name: 'Export PDF' })).toBeInTheDocument();
+    expect(page.getByRole('button', { name: 'Publish to Confluence' }).query()).toBeNull();
   });
 });

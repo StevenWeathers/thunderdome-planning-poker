@@ -98,6 +98,20 @@ func (s *Service) withCreator(ctx context.Context, actor Actor, connectionID str
 // creator opens one of the actor's own connections for making issues
 func (s *Service) creator(ctx context.Context, actor Actor, connectionID string,
 ) (thunderdome.Connection, IssueCreator, error) {
+	conn, client, err := s.openOwn(ctx, actor, connectionID)
+	if err != nil {
+		return conn, nil, err
+	}
+	creator, ok := client.(IssueCreator)
+	if !ok {
+		return conn, nil, thunderdome.ErrConnectionUnsupported
+	}
+
+	return conn, creator, nil
+}
+
+// openOwn opens one of the actor's own connections, which must be usable and not waiting for a new token
+func (s *Service) openOwn(ctx context.Context, actor Actor, connectionID string) (thunderdome.Connection, Client, error) {
 	conn, provider, err := s.usable(ctx, actor, connectionID)
 	if err != nil {
 		return conn, nil, err
@@ -116,12 +130,8 @@ func (s *Service) creator(ctx context.Context, actor Actor, connectionID string,
 	if err != nil {
 		return conn, nil, s.writeError(ctx, conn, err)
 	}
-	creator, ok := client.(IssueCreator)
-	if !ok {
-		return conn, nil, thunderdome.ErrConnectionUnsupported
-	}
 
-	return conn, creator, nil
+	return conn, client, nil
 }
 
 // CreateIssue makes an issue from a record while the person waits. A note is kept before the tool is called, and

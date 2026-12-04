@@ -23,6 +23,7 @@ const (
 	UsedForSearch      = "search"
 	UsedForEstimate    = "estimate"
 	UsedForIssue       = "create_issue"
+	UsedForPage        = "publish_page"
 )
 
 // Store keeps connections and their secrets

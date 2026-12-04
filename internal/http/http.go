@@ -262,6 +262,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("GET "+prefix+"/api/users/{userId}/connections/{connectionId}/projects/{projectKey}/issue-types", connections(a.entityUserOnly(a.handleGetConnectionProjectIssueTypes())))
 	router.Handle("GET "+prefix+"/api/users/{userId}/connections/{connectionId}/containers", connections(a.entityUserOnly(a.handleGetConnectionContainers())))
 	router.Handle("GET "+prefix+"/api/users/{userId}/connections/{connectionId}/containers/{containerKey}/issue-types", connections(a.entityUserOnly(a.handleGetConnectionIssueTypes())))
+	router.Handle("GET "+prefix+"/api/users/{userId}/connections/{connectionId}/spaces", connections(a.entityUserOnly(a.handleGetConnectionSpaces())))
+	router.Handle("GET "+prefix+"/api/users/{userId}/connections/{connectionId}/spaces/{spaceKey}/pages", connections(a.entityUserOnly(a.handleGetConnectionSpacePages())))
 
 	// issues made from the records of sessions: seeing them is for those who can see the session, making them for
 	// those who can change it
@@ -295,6 +297,10 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		notifier: storyboardSvc, routeTitle: "storyboard",
 	}
 	issueRoutes(prefix+"/api/retros/{retroId}", "/actions/{actionId}", a.Config.FeatureRetro, a.retroUserOnly, retroSession)
+	if a.Config.FeatureRetro {
+		// a completed retro published as a page of a wiki, by a facilitator
+		router.Handle("POST "+prefix+"/api/retros/{retroId}/pages", connections(a.retroUserOnly(a.handlePublishRetroPage())))
+	}
 	issueRoutes(prefix+"/api/storyboards/{storyboardId}", "/stories/{storyId}", a.Config.FeatureStoryboard,
 		a.storyboardUserOnly, storyboardSession)
 	workItemRoutes(prefix+"/api/retros/{retroId}", "/actions/{actionId}", a.Config.FeatureRetro, a.retroUserOnly,

@@ -1,0 +1,126 @@
+package integration
+
+import (
+	"context"
+	"regexp"
+	"strings"
+
+	"go.uber.org/zap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+var (
+	// a space key, which a personal space starts with ~ and may hold the account's ID
+	spaceKeyPattern = regexp.MustCompile(`^[~A-Za-z0-9_.:-]{1,255}$`)
+	pageIDPattern   = regexp.MustCompile(`^[0-9]{1,20}$`)
+)
+
+// Spaces lists the spaces of a wiki the actor could make a page in
+func (s *Service) Spaces(ctx context.Context, actor Actor, connectionID string, query string,
+) ([]thunderdome.Container, error) {
+	spaces := []thunderdome.Container{}
+	err := s.withPublisher(ctx, actor, connectionID, func(publisher PagePublisher) error {
+		found, err := publisher.Spaces(ctx, query)
+		if found != nil {
+			spaces = found
+		}
+		return err
+	})
+
+	return spaces, err
+}
+
+// Pages lists the pages of a space that a page could be made under
+func (s *Service) Pages(ctx context.Context, actor Actor, connectionID string, spaceKey string, query string,
+) ([]thunderdome.PageParent, error) {
+	pages := []thunderdome.PageParent{}
+	if !spaceKeyPattern.MatchString(spaceKey) {
+		return pages, thunderdome.ErrPageInvalid
+	}
+	err := s.withPublisher(ctx, actor, connectionID, func(publisher PagePublisher) error {
+		found, err := publisher.Pages(ctx, spaceKey, query)
+		if found != nil {
+			pages = found
+		}
+		return err
+	})
+
+	return pages, err
+}
+
+// PublishPage makes a page in a wiki while the person waits. Nothing is tried again, so that a page isn't made twice. A
+// wiki doesn't take a second page of the same title in a space, which also stops it. The caller confirms who may
+// publish what the page holds.
+func (s *Service) PublishPage(ctx context.Context, actor Actor, connectionID string, page thunderdome.NewPage,
+) (thunderdome.PublishedPage, error) {
+	var published thunderdome.PublishedPage
+	page, err := checkPage(page)
+	if err != nil {
+		return published, err
+	}
+	conn, client, err := s.openOwn(ctx, actor, connectionID)
+	if err != nil {
+		return published, err
+	}
+	publisher, ok := client.(PagePublisher)
+	if !ok {
+		return published, thunderdome.ErrConnectionUnsupported
+	}
+	if conn.Access != thunderdome.ConnectionAccessWrite {
+		return published, thunderdome.ErrConnectionReadOnly
+	}
+
+	published, err = publisher.CreatePage(ctx, page)
+	if err != nil {
+		if !certainlyNotMade(err) {
+			s.Logger.Ctx(ctx).Warn("page publishing outcome unknown", zap.Error(err), zap.String("connection_id", conn.ID))
+			return published, thunderdome.ErrPageOutcomeUnknown
+		}
+		return published, s.writeError(ctx, conn, err)
+	}
+	s.Used(ctx, conn.ID, UsedForPage)
+
+	return published, nil
+}
+
+func (s *Service) withPublisher(ctx context.Context, actor Actor, connectionID string, call func(PagePublisher) error) error {
+	conn, client, err := s.openOwn(ctx, actor, connectionID)
+	if err != nil {
+		return err
+	}
+	publisher, ok := client.(PagePublisher)
+	if !ok {
+		return thunderdome.ErrConnectionUnsupported
+	}
+	if err := call(publisher); err != nil {
+		return s.writeError(ctx, conn, err)
+	}
+	s.Used(ctx, conn.ID, UsedForSearch)
+
+	return nil
+}
+
+// checkPage trims and limits what is to be sent
+func checkPage(page thunderdome.NewPage) (thunderdome.NewPage, error) {
+	page.Title = strings.Join(strings.Fields(page.Title), " ")
+	if page.Title == "" || len([]rune(page.Title)) > thunderdome.PageTitleMaxLength ||
+		!spaceKeyPattern.MatchString(page.SpaceKey) || (page.ParentID != "" && !pageIDPattern.MatchString(page.ParentID)) ||
+		len(page.Sections) > thunderdome.PageMaxSections {
+		return page, thunderdome.ErrPageInvalid
+	}
+	items := 0
+	for _, section := range page.Sections {
+		items += len(section.Items)
+		for _, item := range section.Items {
+			if len([]rune(item.Text)) > thunderdome.PageTextMaxLength {
+				return page, thunderdome.ErrPageInvalid
+			}
+		}
+	}
+	if items > thunderdome.PageMaxItems {
+		return page, thunderdome.ErrPageInvalid
+	}
+
+	return page, nil
+}

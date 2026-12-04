@@ -684,6 +684,74 @@ type RootTranslation = {
 	 */
 	retroBoard: string
 	/**
+	 * P​u​b​l​i​s​h​ ​t​o​ ​C​o​n​f​l​u​e​n​c​e
+	 */
+	retroPublishConfluence: string
+	/**
+	 * P​u​b​l​i​s​h​ ​t​o​ ​C​o​n​f​l​u​e​n​c​e
+	 */
+	retroPublishTitle: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​n​o​ ​C​o​n​f​l​u​e​n​c​e​ ​c​o​n​n​e​c​t​i​o​n​ ​t​h​a​t​ ​c​a​n​ ​m​a​k​e​ ​p​a​g​e​s​.​ ​C​o​n​n​e​c​t​ ​o​n​e​,​ ​a​l​l​o​w​i​n​g​ ​u​p​d​a​t​e​s​,​ ​o​n​ ​y​o​u​r​ ​p​r​o​f​i​l​e​.
+	 */
+	retroPublishNoConnection: string
+	/**
+	 * S​e​l​e​c​t​ ​a​ ​C​o​n​f​l​u​e​n​c​e​ ​c​o​n​n​e​c​t​i​o​n
+	 */
+	retroPublishConnection: string
+	/**
+	 * S​e​a​r​c​h​ ​s​p​a​c​e​s
+	 */
+	retroPublishSpaceSearch: string
+	/**
+	 * S​p​a​c​e
+	 */
+	retroPublishSpace: string
+	/**
+	 * S​e​a​r​c​h​ ​p​a​r​e​n​t​ ​p​a​g​e​s
+	 */
+	retroPublishParentSearch: string
+	/**
+	 * P​a​r​e​n​t​ ​p​a​g​e
+	 */
+	retroPublishParent: string
+	/**
+	 * T​o​p​ ​o​f​ ​t​h​e​ ​s​p​a​c​e​ ​(​n​o​ ​p​a​r​e​n​t​ ​p​a​g​e​)
+	 */
+	retroPublishTopOfSpace: string
+	/**
+	 * P​a​g​e​ ​t​i​t​l​e
+	 */
+	retroPublishPageTitle: string
+	/**
+	 * T​h​e​ ​f​e​e​d​b​a​c​k​ ​a​n​d​ ​a​c​t​i​o​n​ ​i​t​e​m​s​ ​o​f​ ​t​h​i​s​ ​r​e​t​r​o​ ​a​r​e​ ​s​e​n​t​ ​t​o​ ​C​o​n​f​l​u​e​n​c​e​ ​a​s​ ​a​ ​n​e​w​ ​p​a​g​e​.
+	 */
+	retroPublishNotice: string
+	/**
+	 * P​u​b​l​i​s​h
+	 */
+	retroPublishSubmit: string
+	/**
+	 * P​u​b​l​i​s​h​e​d​ ​t​o​ ​C​o​n​f​l​u​e​n​c​e
+	 */
+	retroPublished: string
+	/**
+	 * T​h​a​t​ ​p​a​g​e​ ​c​a​n​’​t​ ​b​e​ ​p​u​b​l​i​s​h​e​d​.​ ​C​h​e​c​k​ ​t​h​e​ ​s​p​a​c​e​,​ ​p​a​r​e​n​t​ ​p​a​g​e​ ​a​n​d​ ​t​i​t​l​e​.
+	 */
+	retroPublishErrorInvalid: string
+	/**
+	 * C​o​n​f​l​u​e​n​c​e​ ​d​i​d​ ​n​o​t​ ​a​n​s​w​e​r​,​ ​s​o​ ​t​h​e​ ​p​a​g​e​ ​m​a​y​ ​h​a​v​e​ ​b​e​e​n​ ​m​a​d​e​.​ ​C​h​e​c​k​ ​t​h​e​ ​s​p​a​c​e​ ​b​e​f​o​r​e​ ​t​r​y​i​n​g​ ​a​g​a​i​n​.
+	 */
+	retroPublishErrorUnknown: string
+	/**
+	 * h​t​t​p​s​:​/​/​y​o​u​r​t​e​a​m​.​a​t​l​a​s​s​i​a​n​.​n​e​t​,​ ​o​r​ ​t​h​e​ ​a​d​d​r​e​s​s​ ​o​f​ ​y​o​u​r​ ​C​o​n​f​l​u​e​n​c​e​ ​D​a​t​a​ ​C​e​n​t​e​r
+	 */
+	connectionAddressHintConfluence: string
+	/**
+	 * A​n​ ​A​P​I​ ​t​o​k​e​n​ ​(​C​l​o​u​d​)​ ​o​r​ ​p​e​r​s​o​n​a​l​ ​a​c​c​e​s​s​ ​t​o​k​e​n​ ​(​D​a​t​a​ ​C​e​n​t​e​r​)​ ​t​h​a​t​ ​c​a​n​ ​c​r​e​a​t​e​ ​p​a​g​e​s​.​ ​S​t​o​r​e​d​ ​e​n​c​r​y​p​t​e​d​ ​a​n​d​ ​n​e​v​e​r​ ​s​h​o​w​n​ ​a​g​a​i​n
+	 */
+	connectionTokenHintConfluence: string
+	/**
 	 * M​a​r​k​d​o​w​n​ ​c​o​p​i​e​d​ ​t​o​ ​c​l​i​p​b​o​a​r​d
 	 */
 	exportMarkdownCopied: string
@@ -7740,6 +7808,14 @@ type RootTranslation = {
 	 */
 	connectionAllowWriteHint: string
 	/**
+	 * A​l​l​o​w​ ​T​h​u​n​d​e​r​d​o​m​e​ ​t​o​ ​c​r​e​a​t​e​ ​o​r​ ​u​p​d​a​t​e​ ​p​a​g​e​s
+	 */
+	connectionAllowWriteConfluence: string
+	/**
+	 * N​e​e​d​e​d​ ​t​o​ ​p​u​b​l​i​s​h​ ​r​e​t​r​o​s​.​ ​T​h​e​ ​t​o​k​e​n​ ​m​u​s​t​ ​b​e​ ​a​l​l​o​w​e​d​ ​t​o​ ​c​r​e​a​t​e​ ​p​a​g​e​s​ ​i​n​ ​t​h​e​ ​s​p​a​c​e​s​ ​y​o​u​ ​p​u​b​l​i​s​h​ ​t​o​.
+	 */
+	connectionAllowWriteHintConfluence: string
+	/**
 	 * C​a​n​ ​u​p​d​a​t​e​ ​i​s​s​u​e​s
 	 */
 	connectionAccessWrite: string
@@ -9742,6 +9818,74 @@ export type TranslationFunctions = {
 	 * Retro Board
 	 */
 	retroBoard: () => LocalizedString
+	/**
+	 * Publish to Confluence
+	 */
+	retroPublishConfluence: () => LocalizedString
+	/**
+	 * Publish to Confluence
+	 */
+	retroPublishTitle: () => LocalizedString
+	/**
+	 * You have no Confluence connection that can make pages. Connect one, allowing updates, on your profile.
+	 */
+	retroPublishNoConnection: () => LocalizedString
+	/**
+	 * Select a Confluence connection
+	 */
+	retroPublishConnection: () => LocalizedString
+	/**
+	 * Search spaces
+	 */
+	retroPublishSpaceSearch: () => LocalizedString
+	/**
+	 * Space
+	 */
+	retroPublishSpace: () => LocalizedString
+	/**
+	 * Search parent pages
+	 */
+	retroPublishParentSearch: () => LocalizedString
+	/**
+	 * Parent page
+	 */
+	retroPublishParent: () => LocalizedString
+	/**
+	 * Top of the space (no parent page)
+	 */
+	retroPublishTopOfSpace: () => LocalizedString
+	/**
+	 * Page title
+	 */
+	retroPublishPageTitle: () => LocalizedString
+	/**
+	 * The feedback and action items of this retro are sent to Confluence as a new page.
+	 */
+	retroPublishNotice: () => LocalizedString
+	/**
+	 * Publish
+	 */
+	retroPublishSubmit: () => LocalizedString
+	/**
+	 * Published to Confluence
+	 */
+	retroPublished: () => LocalizedString
+	/**
+	 * That page can’t be published. Check the space, parent page and title.
+	 */
+	retroPublishErrorInvalid: () => LocalizedString
+	/**
+	 * Confluence did not answer, so the page may have been made. Check the space before trying again.
+	 */
+	retroPublishErrorUnknown: () => LocalizedString
+	/**
+	 * https://yourteam.atlassian.net, or the address of your Confluence Data Center
+	 */
+	connectionAddressHintConfluence: () => LocalizedString
+	/**
+	 * An API token (Cloud) or personal access token (Data Center) that can create pages. Stored encrypted and never shown again
+	 */
+	connectionTokenHintConfluence: () => LocalizedString
 	/**
 	 * Markdown copied to clipboard
 	 */
@@ -16608,6 +16752,14 @@ export type TranslationFunctions = {
 	 * Needed to send estimates. The token must be allowed to edit issues.
 	 */
 	connectionAllowWriteHint: () => LocalizedString
+	/**
+	 * Allow Thunderdome to create or update pages
+	 */
+	connectionAllowWriteConfluence: () => LocalizedString
+	/**
+	 * Needed to publish retros. The token must be allowed to create pages in the spaces you publish to.
+	 */
+	connectionAllowWriteHintConfluence: () => LocalizedString
 	/**
 	 * Can update issues
 	 */

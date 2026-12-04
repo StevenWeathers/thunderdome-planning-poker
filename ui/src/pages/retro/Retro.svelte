@@ -826,7 +826,7 @@
     </div>
   </div>
   {#if showExport}
-    <Export {retro} {notifications} />
+    <Export {retro} {notifications} {retroId} {xfetch} {isFacilitator} />
   {/if}
   {#if !showExport}
     <div class="w-full p-4 flex flex-col flex-grow">
