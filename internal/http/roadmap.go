@@ -507,11 +507,11 @@ func (s *Service) handleGetRoadmapUpdates(pathName string) http.HandlerFunc {
 	}
 }
 
-// notifyRoadmapHealth tells the admins that the health of a roadmap changed.
-// A failure is only logged, as the update has been posted either way.
-func (s *Service) notifyRoadmapHealth(ctx context.Context, roadmapID string, actorID string, health string) {
-	if err := s.NotificationDataSvc.NotifyRoadmapHealth(ctx, roadmapID, actorID, health); err != nil {
-		s.Logger.Ctx(ctx).Error("notifyRoadmapHealth error", zap.Error(err), zap.String("roadmap_id", roadmapID))
+// notifyRoadmapUpdate tells those who follow a roadmap, and with admins those who administer its owner, that a status
+// update was posted. A failure is only logged, as the update has been posted either way.
+func (s *Service) notifyRoadmapUpdate(ctx context.Context, roadmapID string, actorID string, health string, admins bool) {
+	if err := s.NotificationDataSvc.NotifyRoadmapUpdate(ctx, roadmapID, actorID, health, admins); err != nil {
+		s.Logger.Ctx(ctx).Error("notifyRoadmapUpdate error", zap.Error(err), zap.String("roadmap_id", roadmapID))
 	}
 }
 
@@ -529,6 +529,95 @@ func (s *Service) recordRoadmapEvent(r *http.Request, roadmapID string, kind str
 	userID, _ := r.Context().Value(contextKeyUserID).(string)
 	if err := s.RoadmapDataSvc.RecordRoadmapEvent(r.Context(), roadmapID, userID, kind, subject); err != nil {
 		s.Logger.Ctx(r.Context()).Error("record roadmap event failed", zap.Error(err), zap.String("roadmap_id", roadmapID))
+	}
+}
+
+type roadmapWatchResponse struct {
+	Watching bool `json:"watching"`
+}
+
+// handleGetRoadmapWatch gets whether the session user follows the status updates of a roadmap
+//
+//	@Summary		Get Roadmap Watch
+//	@Description	get whether the session user follows the status updates of a roadmap
+//	@Tags			roadmap
+//	@Produce		json
+//	@Param			roadmapId	path		string	true	"the roadmap ID"
+//	@Success		200			{object}	standardJsonResponse{data=roadmapWatchResponse}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/roadmaps/{roadmapId}/watch [get]
+//	@Router			/teams/{teamId}/roadmaps/{roadmapId}/watch [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/watch [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/watch [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/watch [get]
+//	@Router			/organizations/{orgId}/roadmaps/{roadmapId}/watch [get]
+func (s *Service) handleGetRoadmapWatch(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		scope, ok := s.roadmapScope(w, r, pathName)
+		if !ok {
+			return
+		}
+		ids, ok := s.pathIDs(w, r, "roadmapId")
+		if !ok {
+			return
+		}
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+
+		watching, err := s.RoadmapDataSvc.IsRoadmapWatched(r.Context(), scope, ids[0], userID)
+		if err != nil {
+			s.workItemFailure(w, r, "get roadmap watch", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, roadmapWatchResponse{Watching: watching}, nil)
+	}
+}
+
+// handleRoadmapWatch starts or stops the session user following the status updates of a roadmap
+//
+//	@Summary		Watch Roadmap
+//	@Description	starts the session user following the status updates of a roadmap, to be notified of each one. DELETE stops.
+//	@Tags			roadmap
+//	@Produce		json
+//	@Param			roadmapId	path		string	true	"the roadmap ID"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/roadmaps/{roadmapId}/watch [put]
+//	@Router			/projects/{projectId}/roadmaps/{roadmapId}/watch [delete]
+//	@Router			/teams/{teamId}/roadmaps/{roadmapId}/watch [put]
+//	@Router			/teams/{teamId}/roadmaps/{roadmapId}/watch [delete]
+//	@Router			/organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/watch [put]
+//	@Router			/organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/watch [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/watch [put]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/watch [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/watch [put]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/watch [delete]
+//	@Router			/organizations/{orgId}/roadmaps/{roadmapId}/watch [put]
+//	@Router			/organizations/{orgId}/roadmaps/{roadmapId}/watch [delete]
+func (s *Service) handleRoadmapWatch(pathName string, watching bool) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		scope, ok := s.roadmapScope(w, r, pathName)
+		if !ok {
+			return
+		}
+		ids, ok := s.pathIDs(w, r, "roadmapId")
+		if !ok {
+			return
+		}
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+
+		if err := s.RoadmapDataSvc.SetRoadmapWatch(r.Context(), scope, ids[0], userID, watching); err != nil {
+			s.workItemFailure(w, r, "set roadmap watch", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }
 
@@ -628,10 +717,10 @@ func (s *Service) handleRoadmapUpdatePost(pathName string) http.HandlerFunc {
 		}
 
 		s.recordRoadmapEvent(r, ids[0], thunderdome.RoadmapEventHealthUpdated, update.Health)
-		// a first update saying all is well is no news
-		if input.Health != before && (before != "" || input.Health != thunderdome.RoadmapHealthOnTrack) {
-			s.notifyRoadmapHealth(r.Context(), ids[0], userID, input.Health)
-		}
+		// those who follow the roadmap are told of every update, the admins when the health changed. A first update saying
+		// all is well is no news to them.
+		changed := input.Health != before && (before != "" || input.Health != thunderdome.RoadmapHealthOnTrack)
+		s.notifyRoadmapUpdate(r.Context(), ids[0], userID, input.Health, changed)
 		s.Success(w, r, http.StatusOK, update, nil)
 	}
 }

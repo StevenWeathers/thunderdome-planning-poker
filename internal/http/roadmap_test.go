@@ -3,8 +3,10 @@ package http
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -33,7 +35,9 @@ type roadmapStub struct {
 	events    []string
 	recordErr error
 	// health is the latest health the roadmap has, when it has one
-	health string
+	health   string
+	watching bool
+	watchSet []string
 }
 
 func (s *roadmapStub) ListRoadmaps(_ context.Context, scope thunderdome.RoadmapScope) ([]*thunderdome.Roadmap, error) {
@@ -300,16 +304,16 @@ func TestRoadmapUpdatePostNotifies(t *testing.T) {
 	validate = validator.New()
 
 	tests := []struct {
-		name     string
-		before   string
-		health   string
-		notified bool
+		name   string
+		before string
+		health string
+		admins bool
 	}{
-		{name: "a first update that is worrying", health: "at_risk", notified: true},
-		{name: "a first update saying all is well is no news", health: "on_track"},
-		{name: "a change of health", before: "on_track", health: "off_track", notified: true},
-		{name: "the same health again", before: "at_risk", health: "at_risk"},
-		{name: "back on track", before: "at_risk", health: "on_track", notified: true},
+		{name: "a first update that is worrying", health: "at_risk", admins: true},
+		{name: "a first update saying all is well is no news to admins", health: "on_track"},
+		{name: "a change of health", before: "on_track", health: "off_track", admins: true},
+		{name: "the same health again is still news to followers", before: "at_risk", health: "at_risk"},
+		{name: "back on track", before: "at_risk", health: "on_track", admins: true},
 	}
 
 	for _, tt := range tests {
@@ -327,15 +331,74 @@ func TestRoadmapUpdatePostNotifies(t *testing.T) {
 			s.handleRoadmapUpdatePost("teamId")(rec, req)
 
 			assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-			if tt.notified {
-				assert.Equal(t, "health", notes.action)
-				assert.Equal(t, ownerUserID, notes.userID)
-				assert.Equal(t, []string{scopeLookupID, tt.health}, notes.ids)
-			} else {
-				assert.Empty(t, notes.action)
-			}
+			assert.Equal(t, "roadmap", notes.action)
+			assert.Equal(t, ownerUserID, notes.userID)
+			assert.Equal(t, []string{scopeLookupID, tt.health, strconv.FormatBool(tt.admins)}, notes.ids)
 		})
 	}
+}
+
+func TestRoadmapWatch(t *testing.T) {
+	validate = validator.New()
+
+	t.Run("says whether the session user follows the roadmap", func(t *testing.T) {
+		stub := &roadmapStub{watching: true}
+		s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), RoadmapDataSvc: stub}
+		ctx := context.WithValue(context.Background(), contextKeyUserID, ownerUserID)
+		req := httptest.NewRequestWithContext(ctx, http.MethodGet, "/", nil)
+		req.SetPathValue("teamId", scopeProjectID)
+		req.SetPathValue("roadmapId", scopeLookupID)
+		rec := httptest.NewRecorder()
+
+		s.handleGetRoadmapWatch("teamId")(rec, req)
+
+		assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		assert.Contains(t, rec.Body.String(), `"watching":true`)
+		assert.Equal(t, thunderdome.RoadmapScope{TeamID: scopeProjectID}, stub.scope)
+	})
+
+	for _, watching := range []bool{true, false} {
+		t.Run(fmt.Sprintf("sets watching to %v", watching), func(t *testing.T) {
+			stub := &roadmapStub{}
+			s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), RoadmapDataSvc: stub}
+			ctx := context.WithValue(context.Background(), contextKeyUserID, ownerUserID)
+			req := httptest.NewRequestWithContext(ctx, http.MethodPut, "/", nil)
+			req.SetPathValue("teamId", scopeProjectID)
+			req.SetPathValue("roadmapId", scopeLookupID)
+			rec := httptest.NewRecorder()
+
+			s.handleRoadmapWatch("teamId", watching)(rec, req)
+
+			assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			assert.Equal(t, []string{fmt.Sprintf("%s:%v", ownerUserID, watching)}, stub.watchSet)
+		})
+	}
+
+	t.Run("a missing roadmap is not found", func(t *testing.T) {
+		stub := &roadmapStub{err: thunderdome.ErrRoadmapNotFound}
+		s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), RoadmapDataSvc: stub}
+		req := httptest.NewRequestWithContext(context.Background(), http.MethodPut, "/", nil)
+		req.SetPathValue("teamId", scopeProjectID)
+		req.SetPathValue("roadmapId", scopeLookupID)
+		rec := httptest.NewRecorder()
+
+		s.handleRoadmapWatch("teamId", true)(rec, req)
+
+		assert.Equal(t, http.StatusNotFound, rec.Code)
+	})
+}
+
+func (s *roadmapStub) IsRoadmapWatched(_ context.Context, scope thunderdome.RoadmapScope, _ string, _ string,
+) (bool, error) {
+	s.scope = scope
+	return s.watching, s.err
+}
+
+func (s *roadmapStub) SetRoadmapWatch(_ context.Context, _ thunderdome.RoadmapScope, _ string, userID string,
+	watching bool,
+) error {
+	s.watchSet = append(s.watchSet, fmt.Sprintf("%s:%v", userID, watching))
+	return s.err
 }
 
 func (s *roadmapStub) GetRoadmapShare(_ context.Context, scope thunderdome.RoadmapScope, _ string) (string, error) {

@@ -1443,6 +1443,11 @@ definitions:
     required:
     - health
     type: object
+  http.roadmapWatchResponse:
+    properties:
+      watching:
+        type: boolean
+    type: object
   http.scopedProjectRequestBody:
     properties:
       description:
@@ -2970,6 +2975,10 @@ definitions:
       mentioned:
         type: boolean
       replies:
+        type: boolean
+      roadmaps:
+        description: Roadmaps is the status updates of the roadmaps a person follows
+          or administers
         type: boolean
       watched:
         type: boolean
@@ -10633,6 +10642,110 @@ paths:
       summary: Delete Roadmap View
       tags:
       - roadmap
+  /organizations/{orgId}/departments/{departmentId}/roadmaps/{roadmapId}/watch:
+    delete:
+      description: starts the session user following the status updates of a roadmap,
+        to be notified of each one. DELETE stops.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Watch Roadmap
+      tags:
+      - roadmap
+    get:
+      description: get whether the session user follows the status updates of a roadmap
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.roadmapWatchResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Watch
+      tags:
+      - roadmap
+    put:
+      description: starts the session user following the status updates of a roadmap,
+        to be notified of each one. DELETE stops.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Watch Roadmap
+      tags:
+      - roadmap
   /organizations/{orgId}/departments/{departmentId}/teams:
     get:
       description: Gets a list of organization department teams, non organization
@@ -12436,6 +12549,110 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Delete Roadmap View
+      tags:
+      - roadmap
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/roadmaps/{roadmapId}/watch:
+    delete:
+      description: starts the session user following the status updates of a roadmap,
+        to be notified of each one. DELETE stops.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Watch Roadmap
+      tags:
+      - roadmap
+    get:
+      description: get whether the session user follows the status updates of a roadmap
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.roadmapWatchResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Watch
+      tags:
+      - roadmap
+    put:
+      description: starts the session user following the status updates of a roadmap,
+        to be notified of each one. DELETE stops.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Watch Roadmap
       tags:
       - roadmap
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/users:
@@ -15094,6 +15311,110 @@ paths:
       summary: Delete Roadmap View
       tags:
       - roadmap
+  /organizations/{orgId}/roadmaps/{roadmapId}/watch:
+    delete:
+      description: starts the session user following the status updates of a roadmap,
+        to be notified of each one. DELETE stops.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Watch Roadmap
+      tags:
+      - roadmap
+    get:
+      description: get whether the session user follows the status updates of a roadmap
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.roadmapWatchResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Watch
+      tags:
+      - roadmap
+    put:
+      description: starts the session user following the status updates of a roadmap,
+        to be notified of each one. DELETE stops.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Watch Roadmap
+      tags:
+      - roadmap
   /organizations/{orgId}/teams:
     get:
       description: Get a list of organization teams, non organization admins only
@@ -16890,6 +17211,110 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Delete Roadmap View
+      tags:
+      - roadmap
+  /organizations/{orgId}/teams/{teamId}/roadmaps/{roadmapId}/watch:
+    delete:
+      description: starts the session user following the status updates of a roadmap,
+        to be notified of each one. DELETE stops.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Watch Roadmap
+      tags:
+      - roadmap
+    get:
+      description: get whether the session user follows the status updates of a roadmap
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.roadmapWatchResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Watch
+      tags:
+      - roadmap
+    put:
+      description: starts the session user following the status updates of a roadmap,
+        to be notified of each one. DELETE stops.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Watch Roadmap
       tags:
       - roadmap
   /organizations/{orgId}/teams/{teamId}/users:
@@ -22113,6 +22538,110 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Delete Roadmap View
+      tags:
+      - roadmap
+  /projects/{projectId}/roadmaps/{roadmapId}/watch:
+    delete:
+      description: starts the session user following the status updates of a roadmap,
+        to be notified of each one. DELETE stops.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Watch Roadmap
+      tags:
+      - roadmap
+    get:
+      description: get whether the session user follows the status updates of a roadmap
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.roadmapWatchResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Watch
+      tags:
+      - roadmap
+    put:
+      description: starts the session user following the status updates of a roadmap,
+        to be notified of each one. DELETE stops.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Watch Roadmap
       tags:
       - roadmap
   /projects/{projectId}/sprints:
@@ -28518,6 +29047,110 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Delete Roadmap View
+      tags:
+      - roadmap
+  /teams/{teamId}/roadmaps/{roadmapId}/watch:
+    delete:
+      description: starts the session user following the status updates of a roadmap,
+        to be notified of each one. DELETE stops.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Watch Roadmap
+      tags:
+      - roadmap
+    get:
+      description: get whether the session user follows the status updates of a roadmap
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.roadmapWatchResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Roadmap Watch
+      tags:
+      - roadmap
+    put:
+      description: starts the session user following the status updates of a roadmap,
+        to be notified of each one. DELETE stops.
+      parameters:
+      - description: the roadmap ID
+        in: path
+        name: roadmapId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Watch Roadmap
       tags:
       - roadmap
   /teams/{teamId}/storyboards:

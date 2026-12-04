@@ -8,6 +8,7 @@
   import Calendar from '../timeline/Calendar.svelte';
   import RoadmapBoard from './RoadmapBoard.svelte';
   import RoadmapTable from './RoadmapTable.svelte';
+  import RoadmapWatchButton from './RoadmapWatchButton.svelte';
   import { drawRoadmapImage } from './roadmapImage';
   import Timeline from '../timeline/Timeline.svelte';
   import AddRoadmapItems from './AddRoadmapItems.svelte';
@@ -308,6 +309,7 @@
         {/if}
       </div>
       <div class="flex flex-wrap items-center gap-2">
+        <RoadmapWatchButton {xfetch} {notifications} {roadmapPrefix} />
         <HollowButton onClick={print} testid="roadmap-print" disabled={shown.length === 0}>
           <span class="inline-flex items-center gap-1">
             <Printer class="h-4 w-4" aria-hidden="true" />

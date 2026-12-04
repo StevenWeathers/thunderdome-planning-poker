@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -63,8 +64,10 @@ func (s *notificationStub) DismissNotifications(_ context.Context, userID string
 	return nil
 }
 
-func (s *notificationStub) NotifyRoadmapHealth(_ context.Context, roadmapID string, actorID string, health string) error {
-	s.action, s.userID, s.ids = "health", actorID, []string{roadmapID, health}
+func (s *notificationStub) NotifyRoadmapUpdate(_ context.Context, roadmapID string, actorID string, health string,
+	admins bool,
+) error {
+	s.action, s.userID, s.ids = "roadmap", actorID, []string{roadmapID, health, strconv.FormatBool(admins)}
 	return nil
 }
 

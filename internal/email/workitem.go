@@ -39,9 +39,82 @@ func itemEmailSummary(n thunderdome.QueuedItemEmail) string {
 	}
 }
 
+// roadmapHealthName is how a roadmap's health reads in an email
+func roadmapHealthName(health string) string {
+	switch health {
+	case thunderdome.RoadmapHealthOnTrack:
+		return "On track"
+	case thunderdome.RoadmapHealthAtRisk:
+		return "At risk"
+	case thunderdome.RoadmapHealthOffTrack:
+		return "Off track"
+	default:
+		return health
+	}
+}
+
+// roadmapPath is where a roadmap is in the app, relative to its address, by its narrowest owner
+func roadmapPath(n thunderdome.QueuedItemEmail) string {
+	switch {
+	case n.OwnerProjectID != "":
+		return "projects/" + n.OwnerProjectID + "/roadmaps/" + n.RoadmapID
+	case n.OwnerTeamID != "" && n.OwnerOrgID != "" && n.OwnerDepartmentID != "":
+		return "organization/" + n.OwnerOrgID + "/department/" + n.OwnerDepartmentID + "/team/" + n.OwnerTeamID +
+			"/roadmaps/" + n.RoadmapID
+	case n.OwnerTeamID != "" && n.OwnerOrgID != "":
+		return "organization/" + n.OwnerOrgID + "/team/" + n.OwnerTeamID + "/roadmaps/" + n.RoadmapID
+	case n.OwnerTeamID != "":
+		return "team/" + n.OwnerTeamID + "/roadmaps/" + n.RoadmapID
+	case n.OwnerDepartmentID != "":
+		return "organization/" + n.OwnerOrgID + "/department/" + n.OwnerDepartmentID + "/roadmaps/" + n.RoadmapID
+	default:
+		return "organization/" + n.OwnerOrgID + "/roadmaps/" + n.RoadmapID
+	}
+}
+
+// sendRoadmapNotification emails a person about a status update on a roadmap
+func (s *Service) sendRoadmapNotification(n thunderdome.QueuedItemEmail) error {
+	actor := n.Actor
+	if actor == "" {
+		actor = "Someone"
+	}
+	emailBody, err := s.generateBody(
+		hermes.Body{
+			Name: n.UserName,
+			Intros: []string{
+				fmt.Sprintf("%s posted a status update on the roadmap %s: %s.", actor, n.RoadmapName,
+					roadmapHealthName(n.Health)),
+			},
+			Actions: []hermes.Action{
+				{
+					Instructions: "Open the roadmap to read the update.",
+					Button: hermes.Button{
+						Color: "#22BC66",
+						Text:  "View Roadmap",
+						Link:  s.Config.AppURL + roadmapPath(n),
+					},
+				},
+			},
+			Outros: []string{
+				"You get this email because of your Thunderdome notification settings. " +
+					"Choose what you are emailed about on your profile: " + s.Config.AppURL + "profile",
+			},
+		},
+	)
+	if err != nil {
+		return fmt.Errorf("generate roadmap email error: %w", err)
+	}
+
+	return s.send(n.UserName, n.UserEmail, n.RoadmapName, emailBody)
+}
+
 // SendItemNotification emails a person about something that happened to a work item, with links to the item and to
 // where they choose what they are emailed about
 func (s *Service) SendItemNotification(n thunderdome.QueuedItemEmail) error {
+	if n.Type == thunderdome.NotificationTypeRoadmapHealth {
+		return s.sendRoadmapNotification(n)
+	}
+
 	summary := itemEmailSummary(n)
 	emailBody, err := s.generateBody(
 		hermes.Body{

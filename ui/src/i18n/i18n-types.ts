@@ -5591,7 +5591,7 @@ type RootTranslation = {
 	 */
 	notificationItemAssigned: RequiredParams<'actor'>
 	/**
-	 * W​o​r​k​ ​i​t​e​m​ ​e​m​a​i​l​s
+	 * W​o​r​k​ ​i​t​e​m​ ​a​n​d​ ​r​o​a​d​m​a​p​ ​e​m​a​i​l​s
 	 */
 	itemEmailTitle: string
 	/**
@@ -5614,6 +5614,10 @@ type RootTranslation = {
 	 * C​h​a​n​g​e​s​ ​t​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​I​ ​w​a​t​c​h​,​ ​s​u​c​h​ ​a​s​ ​s​t​a​t​u​s​,​ ​c​o​m​m​e​n​t​s​ ​a​n​d​ ​a​r​c​h​i​v​i​n​g
 	 */
 	itemEmailWatched: string
+	/**
+	 * S​t​a​t​u​s​ ​u​p​d​a​t​e​s​ ​o​n​ ​r​o​a​d​m​a​p​s​ ​I​ ​f​o​l​l​o​w​ ​o​r​ ​a​d​m​i​n​i​s​t​e​r
+	 */
+	itemEmailRoadmaps: string
 	/**
 	 * E​r​r​o​r​ ​r​e​t​r​i​e​v​i​n​g​ ​y​o​u​r​ ​e​m​a​i​l​ ​p​r​e​f​e​r​e​n​c​e​s
 	 */
@@ -6198,6 +6202,26 @@ type RootTranslation = {
 	 * E​x​p​o​r​t​ ​C​S​V
 	 */
 	roadmapExport: string
+	/**
+	 * F​o​l​l​o​w​ ​u​p​d​a​t​e​s
+	 */
+	roadmapWatch: string
+	/**
+	 * S​t​o​p​ ​f​o​l​l​o​w​i​n​g
+	 */
+	roadmapUnwatch: string
+	/**
+	 * Y​o​u​ ​w​i​l​l​ ​b​e​ ​n​o​t​i​f​i​e​d​ ​o​f​ ​t​h​e​ ​s​t​a​t​u​s​ ​u​p​d​a​t​e​s​ ​p​o​s​t​e​d​ ​o​n​ ​t​h​i​s​ ​r​o​a​d​m​a​p​.
+	 */
+	roadmapWatchOn: string
+	/**
+	 * Y​o​u​ ​w​i​l​l​ ​n​o​ ​l​o​n​g​e​r​ ​b​e​ ​n​o​t​i​f​i​e​d​ ​o​f​ ​i​t​s​ ​s​t​a​t​u​s​ ​u​p​d​a​t​e​s​.
+	 */
+	roadmapWatchOff: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​o​r​ ​c​h​a​n​g​e​ ​f​o​l​l​o​w​i​n​g​.
+	 */
+	roadmapWatchError: string
 	/**
 	 * E​x​p​o​r​t​ ​i​m​a​g​e
 	 */
@@ -14361,7 +14385,7 @@ export type TranslationFunctions = {
 	 */
 	notificationItemAssigned: (arg: { actor: string }) => LocalizedString
 	/**
-	 * Work item emails
+	 * Work item and roadmap emails
 	 */
 	itemEmailTitle: () => LocalizedString
 	/**
@@ -14384,6 +14408,10 @@ export type TranslationFunctions = {
 	 * Changes to work items I watch, such as status, comments and archiving
 	 */
 	itemEmailWatched: () => LocalizedString
+	/**
+	 * Status updates on roadmaps I follow or administer
+	 */
+	itemEmailRoadmaps: () => LocalizedString
 	/**
 	 * Error retrieving your email preferences
 	 */
@@ -14940,6 +14968,26 @@ export type TranslationFunctions = {
 	 * Export CSV
 	 */
 	roadmapExport: () => LocalizedString
+	/**
+	 * Follow updates
+	 */
+	roadmapWatch: () => LocalizedString
+	/**
+	 * Stop following
+	 */
+	roadmapUnwatch: () => LocalizedString
+	/**
+	 * You will be notified of the status updates posted on this roadmap.
+	 */
+	roadmapWatchOn: () => LocalizedString
+	/**
+	 * You will no longer be notified of its status updates.
+	 */
+	roadmapWatchOff: () => LocalizedString
+	/**
+	 * Failed to load or change following.
+	 */
+	roadmapWatchError: () => LocalizedString
 	/**
 	 * Export image
 	 */

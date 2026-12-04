@@ -30,6 +30,28 @@ const roadmapAdmins = `SELECT pu.user_id FROM thunderdome.project_user pu
 	UNION SELECT ou.user_id FROM thunderdome.organization_user ou
 		WHERE ou.organization_id = r.organization_id AND ou.role = 'ADMIN'`
 
+// roadmapReader is the condition that the user, named by an SQL expression, can see the roadmap `r`, which is of
+// those who can see its owner
+func roadmapReader(user string) string {
+	return `(EXISTS (SELECT 1 FROM thunderdome.project WHERE project.id = r.project_id AND ` + project.VisibleTo(user) + `)
+		OR EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = r.team_id AND tu.user_id = ` + user + `)
+		OR EXISTS (SELECT 1 FROM thunderdome.team t
+			LEFT JOIN thunderdome.organization_department od ON od.id = t.department_id
+			WHERE t.id = r.team_id AND (
+				EXISTS (SELECT 1 FROM thunderdome.department_user du
+					WHERE du.department_id = t.department_id AND du.role = 'ADMIN' AND du.user_id = ` + user + `)
+				OR EXISTS (SELECT 1 FROM thunderdome.organization_user ou
+					WHERE ou.organization_id = COALESCE(t.organization_id, od.organization_id) AND ou.role = 'ADMIN'
+						AND ou.user_id = ` + user + `)))
+		OR EXISTS (SELECT 1 FROM thunderdome.department_user du
+			WHERE du.department_id = r.department_id AND du.user_id = ` + user + `)
+		OR EXISTS (SELECT 1 FROM thunderdome.organization_department od
+			JOIN thunderdome.organization_user ou ON ou.organization_id = od.organization_id AND ou.role = 'ADMIN'
+			WHERE od.id = r.department_id AND ou.user_id = ` + user + `)
+		OR EXISTS (SELECT 1 FROM thunderdome.organization_user ou
+			WHERE ou.organization_id = r.organization_id AND ou.user_id = ` + user + `))`
+}
+
 // GetUserNotifications gets the user's newest notifications that haven't been dismissed or expired.
 // An invite notification is only listed while the invite is still pending for the user's email, so that accepting,
 // rejecting, revoking and deleting what the invite is for need no handling of their own.
@@ -38,8 +60,8 @@ const roadmapAdmins = `SELECT pu.user_id FROM thunderdome.project_user pu
 // With includeInvites false no invite is listed. With includeProjects false nothing about projects is.
 // Work item notifications are listed only while the item exists and the user can open its project, and are given the
 // item's current key and title.
-// Roadmap notifications are listed only while the roadmap exists and the user still administers its owner, and are
-// given the roadmap's current name.
+// Roadmap notifications are listed only while the roadmap exists and the user can still see it, and are given the
+// roadmap's current name.
 // Support ticket notifications are listed only while the user is an admin and the ticket exists,
 // and an assignment only while the ticket is still assigned to them.
 func (s *Service) GetUserNotifications(
@@ -93,7 +115,8 @@ func (s *Service) GetUserNotifications(
 				WHERE st.id = n.reference_id AND st.assigned_to = n.user_id)
 			WHEN $13 THEN $3::boolean AND EXISTS (
 				SELECT 1 FROM thunderdome.roadmap r
-				WHERE r.id = n.reference_id AND n.user_id IN (`+roadmapAdmins+`))
+				WHERE r.id = n.reference_id AND (u.type = 'ADMIN' OR n.user_id IN (`+roadmapAdmins+`)
+					OR `+roadmapReader("n.user_id")+`))
 			ELSE TRUE
 			END
 			END
@@ -236,11 +259,13 @@ func (s *Service) NotifySupportTicketAssigned(ctx context.Context, ticketID stri
 	return nil
 }
 
-// NotifyRoadmapHealth tells those who administer the owner of a roadmap that its health changed, except the person
-// who changed it. A newer change replaces the one before it.
-func (s *Service) NotifyRoadmapHealth(ctx context.Context, roadmapID string, actorID string, health string) error {
+// NotifyRoadmapUpdate tells those who follow a roadmap that a status update was posted, and with admins those who
+// administer its owner too, except the person who posted it. A newer update replaces the one before it.
+func (s *Service) NotifyRoadmapUpdate(ctx context.Context, roadmapID string, actorID string, health string,
+	admins bool,
+) error {
 	if _, err := s.DB.ExecContext(ctx,
-		`INSERT INTO thunderdome.notification (user_id, type, reference_id, data)
+		`INSERT INTO thunderdome.notification (user_id, type, reference_id, data, email_pending)
 		SELECT u.id, $3::text, r.id, jsonb_strip_nulls(jsonb_build_object(
 			'name', r.name,
 			'health', $4::text,
@@ -248,18 +273,27 @@ func (s *Service) NotifyRoadmapHealth(ctx context.Context, roadmapID string, act
 			'projectId', r.project_id,
 			'teamId', r.team_id,
 			'departmentId', COALESCE(r.department_id, t.department_id),
-			'organizationId', COALESCE(r.organization_id, od.organization_id, t.organization_id, td.organization_id)))
+			'organizationId', COALESCE(r.organization_id, od.organization_id, t.organization_id, td.organization_id))),
+			-- what is emailed is decided here, by who verified an email and what they chose
+			COALESCE(u.email, '') <> '' AND u.verified AND COALESCE((
+				SELECT p.roadmaps FROM thunderdome.user_item_email_preference p WHERE p.user_id = u.id), true)
 		FROM thunderdome.roadmap r
 		LEFT JOIN thunderdome.team t ON t.id = r.team_id
 		LEFT JOIN thunderdome.organization_department od ON od.id = r.department_id
 		LEFT JOIN thunderdome.organization_department td ON td.id = t.department_id
-		JOIN thunderdome.users u ON u.id IN (`+roadmapAdmins+`)
-		WHERE r.id = $1 AND u.disabled IS NOT TRUE AND u.id IS DISTINCT FROM NULLIF($2::text, '')::uuid
+		JOIN thunderdome.users u ON u.id IN (
+			SELECT w.user_id FROM thunderdome.roadmap_watcher w WHERE w.roadmap_id = r.id
+			UNION SELECT a.user_id FROM (`+roadmapAdmins+`) a WHERE $5::boolean)
+		WHERE r.id = $1 AND u.disabled IS NOT TRUE AND u.type <> 'GUEST'
+			AND u.id IS DISTINCT FROM NULLIF($2::text, '')::uuid
+			AND (u.type = 'ADMIN' OR u.id IN (`+roadmapAdmins+`) OR `+roadmapReader("u.id")+`)
 		ON CONFLICT (user_id, type, reference_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
-			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL`,
-		roadmapID, actorID, thunderdome.NotificationTypeRoadmapHealth, health,
+			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL,
+			email_pending = EXCLUDED.email_pending, email_attempts = 0, email_last_attempt_date = NULL,
+			email_last_error = ''`,
+		roadmapID, actorID, thunderdome.NotificationTypeRoadmapHealth, health, admins,
 	); err != nil {
-		return fmt.Errorf("notify roadmap health error: %w", err)
+		return fmt.Errorf("notify roadmap update error: %w", err)
 	}
 
 	return nil

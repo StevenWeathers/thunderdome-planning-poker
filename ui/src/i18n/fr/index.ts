@@ -1404,7 +1404,7 @@ const fr: Translation = {
   workItemWatchError: 'Impossible de charger ou modifier le suivi.',
   richTextMention: 'Mentionner une personne',
   notificationItemAssigned: '{actor:string} vous a attribué un élément de travail',
-  itemEmailTitle: 'E-mails des éléments de travail',
+  itemEmailTitle: 'E-mails sur les éléments de travail et les feuilles de route',
   itemEmailDescription:
     'Choisissez les notifications d’éléments de travail qui vous sont aussi envoyées par e-mail. Seule une adresse e-mail vérifiée les reçoit.',
   itemEmailAssigned: 'Quand un élément de travail m’est attribué',
@@ -1412,6 +1412,7 @@ const fr: Translation = {
   itemEmailReplies: 'Quand quelqu’un répond à mon commentaire',
   itemEmailWatched:
     'Modifications des éléments de travail que je suis, comme le statut, les commentaires et l’archivage',
+  itemEmailRoadmaps: 'Mises à jour de statut des feuilles de route que je suis ou administre',
   itemEmailLoadError: 'Erreur lors de la récupération de vos préférences e-mail',
   itemEmailSaved: 'Préférences e-mail enregistrées',
   itemEmailSaveError: 'Erreur lors de l’enregistrement de vos préférences e-mail',
@@ -1556,6 +1557,11 @@ const fr: Translation = {
   roadmapUpdatesShowAll: 'Afficher toutes les mises à jour ({count})',
   roadmapUpdatesShowLess: 'Afficher seulement la dernière',
   roadmapExport: 'Exporter en CSV',
+  roadmapWatch: 'Suivre les mises à jour',
+  roadmapUnwatch: 'Ne plus suivre',
+  roadmapWatchOn: 'Vous serez averti des mises à jour de statut de cette feuille de route.',
+  roadmapWatchOff: 'Vous ne serez plus averti de ses mises à jour de statut.',
+  roadmapWatchError: 'Impossible de charger ou de modifier le suivi.',
   roadmapImage: "Exporter l'image",
   roadmapImageUndated: '{count:number} sans dates ne sont pas affichés',
   roadmapColumnKey: 'Clé',

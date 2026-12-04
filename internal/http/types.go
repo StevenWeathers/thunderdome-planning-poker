@@ -967,7 +967,7 @@ type NotificationDataSvc interface {
 	NotifyAddedToTeam(ctx context.Context, teamID string, userID string) error
 	NotifyNewSupportTicket(ctx context.Context, ticketID string) error
 	NotifySupportTicketAssigned(ctx context.Context, ticketID string, userID string) error
-	NotifyRoadmapHealth(ctx context.Context, roadmapID string, actorID string, health string) error
+	NotifyRoadmapUpdate(ctx context.Context, roadmapID string, actorID string, health string, admins bool) error
 	GetItemEmailPreferences(ctx context.Context, userID string) (thunderdome.ItemEmailPreferences, error)
 	SetItemEmailPreferences(ctx context.Context, userID string, prefs thunderdome.ItemEmailPreferences) error
 }
@@ -1000,6 +1000,8 @@ type RoadmapDataSvc interface {
 	ListRoadmapProjectIDs(ctx context.Context, roadmapID string) ([]string, error)
 	ListRoadmapCandidates(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, viewer thunderdome.ItemViewer, text string, limit int) ([]*thunderdome.RoadmapItem, error)
 	RecordRoadmapEvent(ctx context.Context, roadmapID string, userID string, kind string, subject string) error
+	IsRoadmapWatched(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string) (bool, error)
+	SetRoadmapWatch(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, watching bool) error
 	ListRoadmapEvents(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) ([]*thunderdome.RoadmapEvent, error)
 	ListRoadmapUpdates(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) ([]*thunderdome.RoadmapUpdate, error)
 	CreateRoadmapUpdate(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, input thunderdome.RoadmapUpdateInput) (*thunderdome.RoadmapUpdate, error)
