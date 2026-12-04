@@ -153,6 +153,9 @@ func TestRoadmapHealthNotifications(t *testing.T) {
 		}
 		require.NoError(t, svc.SetItemEmailPreferences(ctx, declines,
 			thunderdome.ItemEmailPreferences{Assigned: true, Mentioned: true, Watched: true, Replies: true}))
+		saved, err := svc.GetItemEmailPreferences(ctx, declines)
+		require.NoError(t, err)
+		assert.False(t, saved.Roadmaps, "what was saved reads back")
 		_, err = d.DB.Exec(`UPDATE thunderdome.notification SET email_pending = false`)
 		require.NoError(t, err)
 

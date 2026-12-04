@@ -21,9 +21,9 @@ func (s *Service) GetItemEmailPreferences(ctx context.Context, userID string) (t
 	prefs := thunderdome.ItemEmailPreferences{Assigned: true, Mentioned: true, Watched: true, Replies: true, Roadmaps: true}
 
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT assigned, mentioned, watched, replies FROM thunderdome.user_item_email_preference WHERE user_id = $1`,
+		`SELECT assigned, mentioned, watched, replies, roadmaps FROM thunderdome.user_item_email_preference WHERE user_id = $1`,
 		userID,
-	).Scan(&prefs.Assigned, &prefs.Mentioned, &prefs.Watched, &prefs.Replies)
+	).Scan(&prefs.Assigned, &prefs.Mentioned, &prefs.Watched, &prefs.Replies, &prefs.Roadmaps)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return prefs, fmt.Errorf("get item email preferences error: %w", err)
 	}
