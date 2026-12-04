@@ -71,7 +71,7 @@
         notifications.danger(
           code === 'REAUTH_FAILED'
             ? $LL.passkeyReauthFailed()
-            : code === 'PASSKEY_PASSWORD_NOT_SET'
+            : code === 'REAUTH_PASSWORD_NOT_SET'
               ? $LL.passkeyNeedsPassword()
               : code === 'RATE_LIMITED'
                 ? $LL.reauthRateLimited()

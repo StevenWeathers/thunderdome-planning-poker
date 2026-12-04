@@ -328,7 +328,7 @@ func TestPasskeyRegistrationReauth(t *testing.T) {
 	t.Run("an account without a password needs 2FA", func(t *testing.T) {
 		userID := withPassword(t, "reauth-nopass@example.com", "")
 
-		assert.ErrorIs(t, svc.ReauthUser(ctx, userID, "", ""), thunderdome.ErrPasskeyNeedsPassword)
+		assert.ErrorIs(t, svc.ReauthUser(ctx, userID, "", ""), thunderdome.ErrReauthNeedsPassword)
 
 		require.NoError(t, svc.MFASetupValidate(ctx, userID, secret, code(t, secret)))
 		assert.NoError(t, svc.ReauthUser(ctx, userID, "", code(t, secret)))

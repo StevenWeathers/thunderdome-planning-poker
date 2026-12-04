@@ -88,7 +88,7 @@ func (s *Service) confirmUser(w http.ResponseWriter, r *http.Request, userID str
 			s.reauthLimiter.reset(userID)
 		}
 		return true
-	case errors.Is(err, thunderdome.ErrReauthFailed), errors.Is(err, thunderdome.ErrPasskeyNeedsPassword):
+	case errors.Is(err, thunderdome.ErrReauthFailed), errors.Is(err, thunderdome.ErrReauthNeedsPassword):
 		s.Failure(w, r, http.StatusForbidden, Errorf(EINVALID, err.Error()))
 	case errors.Is(err, thunderdome.ErrMFAAttemptsExceeded):
 		if errors.As(err, &lockout) {

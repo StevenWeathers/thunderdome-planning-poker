@@ -272,13 +272,13 @@ func (d *Service) ReauthUser(ctx context.Context, userID string, password string
 	if errors.Is(err, sql.ErrNoRows) {
 		return thunderdome.ErrReauthFailed
 	} else if err != nil {
-		return fmt.Errorf("passkey reauth query error: %w", err)
+		return fmt.Errorf("reauth query error: %w", err)
 	}
 
 	// an account created without a password holds the hash of an empty one
 	hasPassword := !db.ComparePasswords(hash, "")
 	if !hasPassword && !mfaEnabled {
-		return thunderdome.ErrPasskeyNeedsPassword
+		return thunderdome.ErrReauthNeedsPassword
 	}
 	// the password goes first, so wrong guesses don't count against the passcode attempts
 	if hasPassword && !db.ComparePasswords(hash, password) {

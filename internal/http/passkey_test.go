@@ -765,7 +765,7 @@ func TestPasskeyRegistrationNeedsReauth(t *testing.T) {
 
 	t.Run("accounts without a password are told to set one", func(t *testing.T) {
 		h := newPasskeyHarness(t)
-		h.store.reauthErr = thunderdome.ErrPasskeyNeedsPassword
+		h.store.reauthErr = thunderdome.ErrReauthNeedsPassword
 
 		code, _ := begin(h, map[string]any{"password": ""})
 		assert.Equal(t, http.StatusForbidden, code)

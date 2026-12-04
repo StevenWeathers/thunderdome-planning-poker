@@ -104,8 +104,8 @@ var (
 	ErrPasskeyExists = errors.New("PASSKEY_ALREADY_REGISTERED")
 	// ErrReauthFailed is returned when the password or authenticator code given for a sensitive change is wrong
 	ErrReauthFailed = errors.New("REAUTH_FAILED")
-	// ErrPasskeyNeedsPassword is returned when adding a passkey needs a password the account hasn't set
-	ErrPasskeyNeedsPassword = errors.New("PASSKEY_PASSWORD_NOT_SET")
+	// ErrReauthNeedsPassword is returned when a sensitive change needs a password the account hasn't set
+	ErrReauthNeedsPassword = errors.New("REAUTH_PASSWORD_NOT_SET")
 	// ErrPasskeyNotFound is returned when the user has no such passkey
 	ErrPasskeyNotFound = errors.New("PASSKEY_NOT_FOUND")
 )
