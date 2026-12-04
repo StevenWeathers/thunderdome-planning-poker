@@ -12,6 +12,7 @@ const (
 	ProviderGitHub         = "github"
 	ProviderGitLab         = "gitlab"
 	ProviderForgejo        = "forgejo"
+	ProviderLinear         = "linear"
 )
 
 const (

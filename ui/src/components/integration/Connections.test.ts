@@ -15,6 +15,7 @@ const providers = [
   { id: 'github', name: 'GitHub', requiresHttps: false, accountRequired: false, readOnly: true },
   { id: 'gitlab', name: 'GitLab', requiresHttps: false, accountRequired: false, readOnly: true },
   { id: 'forgejo', name: 'Forgejo / Gitea', requiresHttps: false, accountRequired: false, readOnly: true },
+  { id: 'linear', name: 'Linear', requiresHttps: true, accountRequired: false },
 ];
 
 const connection = (over: object = {}) => ({
@@ -148,6 +149,28 @@ describe('Connections component', () => {
       provider: 'forgejo',
       address: 'https://codeberg.org',
       token: 'fj_secret',
+    });
+  });
+
+  it('connects Linear with only a key, which may be allowed to send estimates', async () => {
+    const { xfetch, notifications } = show([]);
+
+    await userEvent.click(page.getByTestId('connection-add'));
+    await userEvent.selectOptions(page.getByLabelText('Tool'), 'linear');
+
+    expect(page.getByLabelText('Address').query()).toBeNull();
+    expect(page.getByLabelText('Account email').query()).toBeNull();
+    await expect.element(page.getByLabelText('Allow Thunderdome to update issues')).toBeInTheDocument();
+    await userEvent.click(page.getByLabelText('Allow Thunderdome to update issues'));
+    await userEvent.fill(page.getByLabelText('Access token'), 'lin_api_secret');
+    await userEvent.click(page.getByTestId('connection-save'));
+
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalled());
+    expect(sent(xfetch, '/api/users/user-1/connections')?.body).toMatchObject({
+      provider: 'linear',
+      address: 'https://linear.app',
+      token: 'lin_api_secret',
+      allowWrite: true,
     });
   });
 

@@ -1790,7 +1790,7 @@ const pt: Translation = {
   connectionsDescription: 'Conecte suas contas de outras ferramentas. Somente você pode usá-las.',
   connectionsEmpty: 'Nenhuma conexão ainda',
   connectionsSubscribePitch:
-    'Conecte o Jira, o GitHub, o GitLab ou o Forgejo para importar suas histórias para o Poker Planning.',
+    'Conecte o Jira, o GitHub, o GitLab, o Forgejo ou o Linear para importar suas histórias para o Poker Planning.',
   connectionAddressHintGitHub: 'https://github.com, ou o endereço do seu GitHub Enterprise Server',
   connectionTokenHintGitHub:
     'Um token de acesso pessoal que possa ler tarefas. Armazenado criptografado e nunca mais exibido',
@@ -1844,6 +1844,20 @@ const pt: Translation = {
   projectImportForgejoRepository: 'Repositório do Forgejo / Gitea',
   projectImportNoForgejoConnection:
     'Você não tem nenhuma conexão do Forgejo ou Gitea funcionando. Adicione ou reconecte uma no seu perfil primeiro.',
+  connectionTokenHintLinear:
+    'Uma chave de API pessoal, criada no Linear em Settings, Security & access. Armazenada criptografada e nunca mais exibida',
+  linearImportTitle: 'Importar do Linear',
+  linearImportSelect: 'Selecione uma conexão do Linear',
+  linearImportNoConnection: 'Adicione uma conexão do Linear para importar histórias.',
+  linearSearchTeam: 'Equipe',
+  linearSearchTeamSearch: 'Pesquisar equipes',
+  linearSearchChooseTeam: 'Escolha uma equipe',
+  linearSearchProject: 'Projeto',
+  linearSearchPick: 'Escolha uma equipe para pesquisar',
+  projectImportSourceLinear: 'Conexão do Linear',
+  projectImportLinearTeam: 'Equipe do Linear',
+  projectImportNoLinearConnection:
+    'Você não tem nenhuma conexão do Linear funcionando. Adicione ou reconecte uma no seu perfil primeiro.',
   connectionsLoginRequired: 'Entre para conectar outras ferramentas',
   connectionName: 'Nome',
   connectionNameHint: 'Opcional, o endereço é usado se ficar em branco',

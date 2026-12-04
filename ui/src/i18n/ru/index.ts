@@ -1783,7 +1783,7 @@ const ru: Translation = {
   connectionsDescription: 'Подключите свои учётные записи в других инструментах. Пользоваться ими можете только вы.',
   connectionsEmpty: 'Пока нет подключений',
   connectionsSubscribePitch:
-    'Подключите Jira, GitHub, GitLab или Forgejo, чтобы импортировать задачи в Poker Planning.',
+    'Подключите Jira, GitHub, GitLab, Forgejo или Linear, чтобы импортировать задачи в Poker Planning.',
   connectionAddressHintGitHub: 'https://github.com или адрес вашего GitHub Enterprise Server',
   connectionTokenHintGitHub:
     'Персональный токен доступа с правом чтения задач. Хранится в зашифрованном виде и больше не показывается',
@@ -1837,6 +1837,20 @@ const ru: Translation = {
   projectImportForgejoRepository: 'Репозиторий Forgejo / Gitea',
   projectImportNoForgejoConnection:
     'У вас нет работающего подключения к Forgejo или Gitea. Сначала добавьте или переподключите его в своём профиле.',
+  connectionTokenHintLinear:
+    'Личный ключ API, созданный в Linear в разделе Settings, Security & access. Хранится в зашифрованном виде и больше не показывается',
+  linearImportTitle: 'Импорт из Linear',
+  linearImportSelect: 'Выберите подключение к Linear',
+  linearImportNoConnection: 'Добавьте подключение к Linear, чтобы импортировать истории.',
+  linearSearchTeam: 'Команда',
+  linearSearchTeamSearch: 'Поиск команд',
+  linearSearchChooseTeam: 'Выберите команду',
+  linearSearchProject: 'Проект',
+  linearSearchPick: 'Выберите команду для поиска',
+  projectImportSourceLinear: 'Подключение к Linear',
+  projectImportLinearTeam: 'Команда Linear',
+  projectImportNoLinearConnection:
+    'У вас нет работающего подключения к Linear. Сначала добавьте или переподключите его в своём профиле.',
   connectionsLoginRequired: 'Войдите, чтобы подключить другие инструменты',
   connectionName: 'Название',
   connectionNameHint: 'Необязательно, если оставить пустым, будет использован адрес',

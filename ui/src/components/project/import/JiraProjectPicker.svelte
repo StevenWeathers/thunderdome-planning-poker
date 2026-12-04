@@ -21,7 +21,7 @@
     /** keeps the ids of two pickers on a page apart */
     idPrefix?: string;
     /** the tool whose connections and projects are offered, which for GitHub are repositories */
-    provider?: 'jira' | 'github' | 'gitlab' | 'forgejo';
+    provider?: 'jira' | 'github' | 'gitlab' | 'forgejo' | 'linear';
     xfetch: ApiClient;
     notifications: NotificationService;
   }
@@ -39,8 +39,11 @@
   const github = $derived(provider === 'github');
   const gitlab = $derived(provider === 'gitlab');
   const forgejo = $derived(provider === 'forgejo');
+  const linear = $derived(provider === 'linear');
   const searchLabel = $derived(
-    forgejo || github
+    linear
+      ? $LL.linearSearchTeamSearch()
+      : forgejo || github
       ? $LL.githubSearchRepositorySearch()
       : gitlab
         ? $LL.gitlabSearchProjectSearch()
@@ -115,7 +118,9 @@
 
 {#if loaded && connections.length === 0}
   <p class="text-gray-700 dark:text-gray-300" data-testid="import-no-connection">
-    {forgejo
+    {linear
+      ? $LL.projectImportNoLinearConnection()
+      : forgejo
       ? $LL.projectImportNoForgejoConnection()
       : gitlab
       ? $LL.projectImportNoGitLabConnection()
@@ -140,7 +145,7 @@
     {#if connectionId !== ''}
       <div>
         <label class="block font-medium text-gray-700 dark:text-gray-300 mb-1" for="{idPrefix}-jira-project">
-          {forgejo ? $LL.projectImportForgejoRepository() : gitlab ? $LL.projectImportGitLabProject() : github ? $LL.projectImportGitHubRepository() : $LL.projectImportJiraProject()}
+          {linear ? $LL.projectImportLinearTeam() : forgejo ? $LL.projectImportForgejoRepository() : gitlab ? $LL.projectImportGitLabProject() : github ? $LL.projectImportGitHubRepository() : $LL.projectImportJiraProject()}
         </label>
         <div class="flex flex-col sm:flex-row gap-2">
           <div class="sm:w-1/3">

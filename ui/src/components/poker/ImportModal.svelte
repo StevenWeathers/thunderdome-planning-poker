@@ -241,6 +241,32 @@
         </div>
       </div>
 
+      <!-- Linear Section -->
+      <div class="mb-8">
+        <div
+          class="bg-gradient-to-r from-indigo-50 to-violet-50 dark:from-indigo-950/20 dark:to-violet-950/20 rounded-xl p-6 border border-indigo-200 dark:border-indigo-700/30"
+        >
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+              <GitBranch class="w-4 h-4 text-white" />
+            </div>
+            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">{$LL.linearImportTitle()}</h3>
+          </div>
+
+          <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+            <JQLImport
+              provider="linear"
+              {notifications}
+              {xfetch}
+              handleImport={takeIssues}
+              onConnectionSelected={() => {
+                showJiraCloudSearch = true;
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
       <!-- Forgejo Section -->
       <div class="mb-8">
         <div

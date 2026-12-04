@@ -315,7 +315,7 @@ Thunderdome features [Open Telemetry](https://opentelemetry.io/) tracing to aid 
 
 ## File storage
 
-Images, such as those uploaded into work items or copied from Jira, GitHub, GitLab or Forgejo, are kept in the database unless you say otherwise,
+Images, such as those uploaded into work items or copied from Jira, GitHub, GitLab, Forgejo or Linear, are kept in the database unless you say otherwise,
 which needs nothing but PostgreSQL. A site with many images can keep them in a directory or in an S3 compatible bucket
 instead, which keeps the database small and its backups quick.
 
@@ -461,7 +461,7 @@ needs.
 | `feature.storyboard`                    | FEATURE_STORYBOARD                    | Enable or Disable Agile Storyboard feature                                                                                               | true                                                      |
 | `feature.project`                       | FEATURE_PROJECT                       | Enable or Disable the Projects feature (work in progress)                                                                                | false                                                     |
 | `feature.health_check`                  | FEATURE_HEALTH_CHECK                  | Enable or Disable Team Health Checks feature                                                                                             | true                                                      |
-| `feature.story_image_import`            | FEATURE_STORY_IMAGE_IMPORT            | Allow the images of Jira, GitHub, GitLab and Forgejo descriptions to be copied into Poker Planning stories when imported, when the person importing chooses to. They are kept where [file storage](#file-storage) says, up to 50 MB for each game, and shown to everyone who can open the game | false |
+| `feature.story_image_import`            | FEATURE_STORY_IMAGE_IMPORT            | Allow the images of Jira, GitHub, GitLab, Forgejo and Linear descriptions to be copied into Poker Planning stories when imported, when the person importing chooses to. They are kept where [file storage](#file-storage) says, up to 50 MB for each game, and shown to everyone who can open the game | false |
 | `feature.project_attachments`           | FEATURE_PROJECT_ATTACHMENTS           | Allow files to be attached to work items. Needs `feature.project` and a `filesystem` or `s3` [file storage](#file-storage), see [Attachments](#attachments) | false |
 | `feature.project_image_uploads`         | FEATURE_PROJECT_IMAGE_UPLOADS         | Allow images to be uploaded into work item descriptions. They are kept where [file storage](#file-storage) says. Needs `feature.project`                        | false                                                      |
 | `feature.user_avatar_uploads`           | FEATURE_USER_AVATAR_UPLOADS           | Allow people to upload a picture to be their avatar, in place of Gravatar or the generated avatars. See [Uploaded avatars](#uploaded-avatars)                  | false                                                       |

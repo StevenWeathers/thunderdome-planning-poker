@@ -18082,7 +18082,7 @@ paths:
   /projects/{projectId}/imports:
     post:
       description: |-
-        starts importing the issues of a project of another tool, such as Jira, a GitHub repository, a GitLab project or a Forgejo repository, into a project, with the
+        starts importing the issues of a project of another tool, such as Jira, a GitHub repository, a GitLab project, a Forgejo repository or a Linear team, into a project, with the
         person's own connection. The issues are read first, so that they can be looked at before anything is
         written. A project has one import at a time. Needs the project's owner to be subscribed. API keys
         can't be used.
@@ -30329,8 +30329,8 @@ paths:
     post:
       description: search another tool's issues in its own query language, JQL for
         Jira, the issue search syntax for GitHub and a query string of filters for
-        GitLab (such as project=group/project&state=opened) and Forgejo (such as repo=owner/name&state=open).
-        API keys can't be used.
+        GitLab (such as project=group/project&state=opened), Forgejo (such as repo=owner/name&state=open)
+        and Linear (such as team=ENG&state=open). API keys can't be used.
       parameters:
       - description: the user ID
         in: path

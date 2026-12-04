@@ -7201,7 +7201,7 @@ type RootTranslation = {
 	 */
 	connectionsEmpty: string
 	/**
-	 * C​o​n​n​e​c​t​ ​J​i​r​a​,​ ​G​i​t​H​u​b​,​ ​G​i​t​L​a​b​ ​o​r​ ​F​o​r​g​e​j​o​ ​t​o​ ​i​m​p​o​r​t​ ​y​o​u​r​ ​s​t​o​r​i​e​s​ ​i​n​t​o​ ​P​o​k​e​r​ ​P​l​a​n​n​i​n​g​.
+	 * C​o​n​n​e​c​t​ ​J​i​r​a​,​ ​G​i​t​H​u​b​,​ ​G​i​t​L​a​b​,​ ​F​o​r​g​e​j​o​ ​o​r​ ​L​i​n​e​a​r​ ​t​o​ ​i​m​p​o​r​t​ ​y​o​u​r​ ​s​t​o​r​i​e​s​ ​i​n​t​o​ ​P​o​k​e​r​ ​P​l​a​n​n​i​n​g​.
 	 */
 	connectionsSubscribePitch: string
 	/**
@@ -7392,6 +7392,54 @@ type RootTranslation = {
 	 * Y​o​u​ ​h​a​v​e​ ​n​o​ ​F​o​r​g​e​j​o​ ​o​r​ ​G​i​t​e​a​ ​c​o​n​n​e​c​t​i​o​n​ ​t​h​a​t​ ​w​o​r​k​s​.​ ​A​d​d​ ​o​r​ ​r​e​c​o​n​n​e​c​t​ ​o​n​e​ ​o​n​ ​y​o​u​r​ ​p​r​o​f​i​l​e​ ​f​i​r​s​t​.
 	 */
 	projectImportNoForgejoConnection: string
+	/**
+	 * A​ ​p​e​r​s​o​n​a​l​ ​A​P​I​ ​k​e​y​,​ ​m​a​d​e​ ​i​n​ ​L​i​n​e​a​r​ ​u​n​d​e​r​ ​S​e​t​t​i​n​g​s​,​ ​S​e​c​u​r​i​t​y​ ​&​ ​a​c​c​e​s​s​.​ ​S​t​o​r​e​d​ ​e​n​c​r​y​p​t​e​d​ ​a​n​d​ ​n​e​v​e​r​ ​s​h​o​w​n​ ​a​g​a​i​n
+	 */
+	connectionTokenHintLinear: string
+	/**
+	 * I​m​p​o​r​t​ ​f​r​o​m​ ​L​i​n​e​a​r
+	 */
+	linearImportTitle: string
+	/**
+	 * S​e​l​e​c​t​ ​a​ ​L​i​n​e​a​r​ ​c​o​n​n​e​c​t​i​o​n
+	 */
+	linearImportSelect: string
+	/**
+	 * A​d​d​ ​a​ ​L​i​n​e​a​r​ ​c​o​n​n​e​c​t​i​o​n​ ​t​o​ ​i​m​p​o​r​t​ ​s​t​o​r​i​e​s​.
+	 */
+	linearImportNoConnection: string
+	/**
+	 * T​e​a​m
+	 */
+	linearSearchTeam: string
+	/**
+	 * S​e​a​r​c​h​ ​t​e​a​m​s
+	 */
+	linearSearchTeamSearch: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​t​e​a​m
+	 */
+	linearSearchChooseTeam: string
+	/**
+	 * P​r​o​j​e​c​t
+	 */
+	linearSearchProject: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​t​e​a​m​ ​t​o​ ​s​e​a​r​c​h
+	 */
+	linearSearchPick: string
+	/**
+	 * L​i​n​e​a​r​ ​c​o​n​n​e​c​t​i​o​n
+	 */
+	projectImportSourceLinear: string
+	/**
+	 * L​i​n​e​a​r​ ​t​e​a​m
+	 */
+	projectImportLinearTeam: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​n​o​ ​L​i​n​e​a​r​ ​c​o​n​n​e​c​t​i​o​n​ ​t​h​a​t​ ​w​o​r​k​s​.​ ​A​d​d​ ​o​r​ ​r​e​c​o​n​n​e​c​t​ ​o​n​e​ ​o​n​ ​y​o​u​r​ ​p​r​o​f​i​l​e​ ​f​i​r​s​t​.
+	 */
+	projectImportNoLinearConnection: string
 	/**
 	 * L​o​g​ ​i​n​ ​t​o​ ​c​o​n​n​e​c​t​ ​o​t​h​e​r​ ​t​o​o​l​s
 	 */
@@ -16021,7 +16069,7 @@ export type TranslationFunctions = {
 	 */
 	connectionsEmpty: () => LocalizedString
 	/**
-	 * Connect Jira, GitHub, GitLab or Forgejo to import your stories into Poker Planning.
+	 * Connect Jira, GitHub, GitLab, Forgejo or Linear to import your stories into Poker Planning.
 	 */
 	connectionsSubscribePitch: () => LocalizedString
 	/**
@@ -16212,6 +16260,54 @@ export type TranslationFunctions = {
 	 * You have no Forgejo or Gitea connection that works. Add or reconnect one on your profile first.
 	 */
 	projectImportNoForgejoConnection: () => LocalizedString
+	/**
+	 * A personal API key, made in Linear under Settings, Security & access. Stored encrypted and never shown again
+	 */
+	connectionTokenHintLinear: () => LocalizedString
+	/**
+	 * Import from Linear
+	 */
+	linearImportTitle: () => LocalizedString
+	/**
+	 * Select a Linear connection
+	 */
+	linearImportSelect: () => LocalizedString
+	/**
+	 * Add a Linear connection to import stories.
+	 */
+	linearImportNoConnection: () => LocalizedString
+	/**
+	 * Team
+	 */
+	linearSearchTeam: () => LocalizedString
+	/**
+	 * Search teams
+	 */
+	linearSearchTeamSearch: () => LocalizedString
+	/**
+	 * Choose a team
+	 */
+	linearSearchChooseTeam: () => LocalizedString
+	/**
+	 * Project
+	 */
+	linearSearchProject: () => LocalizedString
+	/**
+	 * Choose a team to search
+	 */
+	linearSearchPick: () => LocalizedString
+	/**
+	 * Linear connection
+	 */
+	projectImportSourceLinear: () => LocalizedString
+	/**
+	 * Linear team
+	 */
+	projectImportLinearTeam: () => LocalizedString
+	/**
+	 * You have no Linear connection that works. Add or reconnect one on your profile first.
+	 */
+	projectImportNoLinearConnection: () => LocalizedString
 	/**
 	 * Log in to connect other tools
 	 */

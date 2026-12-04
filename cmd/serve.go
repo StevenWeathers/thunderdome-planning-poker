@@ -14,6 +14,7 @@ import (
 	gitlabProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/gitlab"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/httpx"
 	jiraProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/jira"
+	linearProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/linear"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/webhook/subscription"
@@ -206,7 +207,7 @@ func serve(embedUseOS bool) {
 	connectionDataSvc := &integrationData.Service{DB: d.DB, Logger: logger, AESHashKey: d.Config.AESHashkey}
 	warnIfConnectionsUseDefaultKey(c, connectionDataSvc, logger)
 	integrationSvc := &integration.Service{
-		Registry:                   integration.NewRegistry(jiraProvider.Cloud{}, jiraProvider.DataCenter{}, githubProvider.Provider{}, gitlabProvider.Provider{}, forgejoProvider.Provider{}),
+		Registry:                   integration.NewRegistry(jiraProvider.Cloud{}, jiraProvider.DataCenter{}, githubProvider.Provider{}, gitlabProvider.Provider{}, forgejoProvider.Provider{}, linearProvider.Provider{}),
 		Store:                      connectionDataSvc,
 		Subscriptions:              subscriptionDataSvc,
 		SubscriptionsEnabled:       c.Config.SubscriptionsEnabled,
