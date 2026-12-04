@@ -6219,7 +6219,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/invites/{inviteId}/resend": {
             "post": {
-                "description": "email a pending invite to the department again, with a new link that replaces the last one",
+                "description": "give an invite to the department, expired or not, another 30 days and email it again, with a new\nlink that replaces the last one",
                 "produces": [
                     "application/json"
                 ],
@@ -12807,7 +12807,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/invites/{inviteId}/resend": {
             "post": {
-                "description": "email a pending invite to the organization again, with a new link that replaces the last one",
+                "description": "give an invite to the organization, expired or not, another 30 days and email it again, with a new\nlink that replaces the last one",
                 "produces": [
                     "application/json"
                 ],
@@ -34823,7 +34823,7 @@ const docTemplate = `{
         },
         "/teams/{teamId}/invites/{inviteId}/resend": {
             "post": {
-                "description": "email a pending invite to the team again, with a new link that replaces the last one",
+                "description": "give an invite to the team, expired or not, another 30 days and email it again, with a new link that\nreplaces the last one",
                 "produces": [
                     "application/json"
                 ],
@@ -47102,6 +47102,10 @@ const docTemplate = `{
                 "expire_date": {
                     "type": "string"
                 },
+                "expired": {
+                    "description": "Expired invites can no longer be accepted until a department admin resends them",
+                    "type": "boolean"
+                },
                 "invite_id": {
                     "type": "string"
                 },
@@ -48849,6 +48853,10 @@ const docTemplate = `{
                 },
                 "expire_date": {
                     "type": "string"
+                },
+                "expired": {
+                    "description": "Expired invites can no longer be accepted until an organization admin resends them",
+                    "type": "boolean"
                 },
                 "invite_id": {
                     "type": "string"
@@ -50845,6 +50853,10 @@ const docTemplate = `{
                 },
                 "expire_date": {
                     "type": "string"
+                },
+                "expired": {
+                    "description": "Expired invites can no longer be accepted until a team admin resends them",
+                    "type": "boolean"
                 },
                 "invite_id": {
                     "type": "string"

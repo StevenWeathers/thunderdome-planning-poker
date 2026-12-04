@@ -433,8 +433,11 @@ func (d *OrganizationService) DepartmentDelete(ctx context.Context, departmentID
 // DepartmentInviteUser invites a user to an organization
 func (d *OrganizationService) DepartmentInviteUser(ctx context.Context, deptID string, email string, role string) (string, error) {
 	var inviteID string
+	// a new invite replaces any earlier one to the same address, expired or not
 	err := d.DB.QueryRowContext(ctx,
-		`WITH invite AS (
+		`WITH replaced AS (
+			DELETE FROM thunderdome.department_user_invite WHERE department_id = $1 AND LOWER(email) = LOWER($2)
+		), invite AS (
 			INSERT INTO thunderdome.department_user_invite (department_id, email, role) VALUES ($1, $2, $3)
 			RETURNING invite_id, department_id, email, role, expire_date
 		), notified AS (
@@ -489,40 +492,77 @@ func (d *OrganizationService) DepartmentDeleteUserInvite(ctx context.Context, de
 	return nil
 }
 
-// DepartmentGetUserInvites gets departments user invites
+// DepartmentGetUserInvites gets the department's invites, including those that expired in the last 30 days
 func (d *OrganizationService) DepartmentGetUserInvites(ctx context.Context, deptID string) ([]thunderdome.DepartmentUserInvite, error) {
 	var invites = make([]thunderdome.DepartmentUserInvite, 0)
 	rows, err := d.DB.QueryContext(ctx,
-		`SELECT invite_id, department_id, email, role, created_date, expire_date
- 				FROM thunderdome.department_user_invite WHERE department_id = $1;`,
+		`SELECT invite_id, department_id, email, role, created_date, expire_date, expire_date <= CURRENT_TIMESTAMP
+				FROM thunderdome.department_user_invite
+				WHERE department_id = $1 AND expire_date > NOW() - INTERVAL '30 days'
+				ORDER BY created_date DESC;`,
 		deptID,
 	)
+	if err != nil {
+		return nil, fmt.Errorf("department get user invites query error: %w", err)
+	}
+	defer rows.Close()
 
-	if err == nil {
-		defer rows.Close()
-		for rows.Next() {
-			var invite thunderdome.DepartmentUserInvite
-
-			if err := rows.Scan(
-				&invite.InviteID,
-				&invite.DepartmentID,
-				&invite.Email,
-				&invite.Role,
-				&invite.CreatedDate,
-				&invite.ExpireDate,
-			); err != nil {
-				d.Logger.Ctx(ctx).Error("DepartmentGetUserInvites query scan error", zap.Error(err))
-			} else {
-				invites = append(invites, invite)
-			}
+	for rows.Next() {
+		var invite thunderdome.DepartmentUserInvite
+		if err := rows.Scan(
+			&invite.InviteID,
+			&invite.DepartmentID,
+			&invite.Email,
+			&invite.Role,
+			&invite.CreatedDate,
+			&invite.ExpireDate,
+			&invite.Expired,
+		); err != nil {
+			return nil, fmt.Errorf("department get user invites scan error: %w", err)
 		}
-	} else {
-		if !errors.Is(err, sql.ErrNoRows) {
-			d.Logger.Ctx(ctx).Error("DepartmentGetUserInvites query error", zap.Error(err))
-		}
+		invites = append(invites, invite)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("department get user invites query error: %w", err)
 	}
 
 	return invites, nil
+}
+
+// DepartmentRenewUserInvite gives a department's invite, expired or not, another 30 days and returns it
+func (d *OrganizationService) DepartmentRenewUserInvite(
+	ctx context.Context, deptID string, inviteID string,
+) (thunderdome.DepartmentUserInvite, error) {
+	var invite thunderdome.DepartmentUserInvite
+	err := d.DB.QueryRowContext(ctx,
+		`WITH invite AS (
+			UPDATE thunderdome.department_user_invite SET expire_date = NOW() + INTERVAL '30 days'
+			WHERE department_id = $1 AND invite_id = $2
+			RETURNING invite_id, department_id, email, role, created_date, expire_date
+		), notified AS (
+			INSERT INTO thunderdome.notification (user_id, type, reference_id, data, expire_date)
+			SELECT u.id, $3::text, i.invite_id, jsonb_build_object('name', p.name, 'role', i.role), i.expire_date
+			FROM invite i
+			JOIN thunderdome.users u ON LOWER(u.email) = LOWER(i.email) AND u.type <> 'GUEST'
+			JOIN thunderdome.organization_department p ON p.id = i.department_id
+			-- a resend replaces an earlier notification, read or dismissed, with a new one
+			ON CONFLICT (user_id, type, reference_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
+				expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL
+		)
+		SELECT i.invite_id, i.department_id, p.name, i.email, i.role, i.created_date, i.expire_date
+		FROM invite i
+		JOIN thunderdome.organization_department p ON p.id = i.department_id`,
+		deptID, inviteID, thunderdome.NotificationTypeDepartmentInvite,
+	).Scan(&invite.InviteID, &invite.DepartmentID, &invite.DepartmentName, &invite.Email, &invite.Role,
+		&invite.CreatedDate, &invite.ExpireDate)
+	if errors.Is(err, sql.ErrNoRows) {
+		return invite, thunderdome.ErrInviteNotFound
+	}
+	if err != nil {
+		return invite, fmt.Errorf("department renew user invite query error: %w", err)
+	}
+
+	return invite, nil
 }
 
 // DepartmentGetUserPendingInvites gets pending department invites for a user by email

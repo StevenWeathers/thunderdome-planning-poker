@@ -112,10 +112,11 @@ func (s *Service) resendFailure(w http.ResponseWriter, r *http.Request, name str
 	s.Failure(w, r, http.StatusInternalServerError, err)
 }
 
-// handleResendTeamUserInvite emails a team invite again
+// handleResendTeamUserInvite renews a team invite and emails it again
 //
 //	@Summary		Resend Team Invite
-//	@Description	email a pending invite to the team again, with a new link that replaces the last one
+//	@Description	give an invite to the team, expired or not, another 30 days and email it again, with a new link that
+//	@Description	replaces the last one
 //	@Tags			team
 //	@Produce		json
 //	@Param			teamId		path	string	true	"the team ID"
@@ -139,17 +140,10 @@ func (s *Service) handleResendTeamUserInvite() http.HandlerFunc {
 			return
 		}
 
-		invite, err := s.TeamDataSvc.TeamUserGetInviteByID(ctx, inviteID)
-		if err == nil && invite.TeamID != teamID {
-			err = thunderdome.ErrInviteNotFound
-		}
-		var team *thunderdome.Team
-		if err == nil {
-			team, err = s.TeamDataSvc.TeamGetByID(ctx, teamID)
-		}
+		invite, err := s.TeamDataSvc.TeamRenewUserInvite(ctx, teamID, inviteID)
 		if err == nil {
 			err = s.sendInviteEmail(ctx, thunderdome.InviteKindTeam, inviteID, func(code string) error {
-				return s.Email.SendTeamInvite(team.Name, invite.Email, code)
+				return s.Email.SendTeamInvite(invite.TeamName, invite.Email, code)
 			})
 		}
 		if err != nil {
@@ -161,10 +155,11 @@ func (s *Service) handleResendTeamUserInvite() http.HandlerFunc {
 	}
 }
 
-// handleResendOrganizationUserInvite emails an organization invite again
+// handleResendOrganizationUserInvite renews an organization invite and emails it again
 //
 //	@Summary		Resend Organization Invite
-//	@Description	email a pending invite to the organization again, with a new link that replaces the last one
+//	@Description	give an invite to the organization, expired or not, another 30 days and email it again, with a new
+//	@Description	link that replaces the last one
 //	@Tags			organization
 //	@Produce		json
 //	@Param			orgId		path	string	true	"the organization ID"
@@ -193,17 +188,10 @@ func (s *Service) handleResendOrganizationUserInvite() http.HandlerFunc {
 			return
 		}
 
-		invite, err := s.OrganizationDataSvc.OrganizationUserGetInviteByID(ctx, inviteID)
-		if err == nil && invite.OrganizationID != orgID {
-			err = thunderdome.ErrInviteNotFound
-		}
-		var org *thunderdome.Organization
-		if err == nil {
-			org, err = s.OrganizationDataSvc.OrganizationGetByID(ctx, orgID)
-		}
+		invite, err := s.OrganizationDataSvc.OrganizationRenewUserInvite(ctx, orgID, inviteID)
 		if err == nil {
 			err = s.sendInviteEmail(ctx, thunderdome.InviteKindOrganization, inviteID, func(code string) error {
-				return s.Email.SendOrganizationInvite(org.Name, invite.Email, code)
+				return s.Email.SendOrganizationInvite(invite.OrganizationName, invite.Email, code)
 			})
 		}
 		if err != nil {
@@ -215,10 +203,11 @@ func (s *Service) handleResendOrganizationUserInvite() http.HandlerFunc {
 	}
 }
 
-// handleResendDepartmentUserInvite emails a department invite again
+// handleResendDepartmentUserInvite renews a department invite and emails it again
 //
 //	@Summary		Resend Department Invite
-//	@Description	email a pending invite to the department again, with a new link that replaces the last one
+//	@Description	give an invite to the department, expired or not, another 30 days and email it again, with a new
+//	@Description	link that replaces the last one
 //	@Tags			organization
 //	@Produce		json
 //	@Param			orgId			path	string	true	"the organization ID"
@@ -250,21 +239,14 @@ func (s *Service) handleResendDepartmentUserInvite() http.HandlerFunc {
 			return
 		}
 
-		invite, err := s.OrganizationDataSvc.DepartmentUserGetInviteByID(ctx, inviteID)
-		if err == nil && invite.DepartmentID != departmentID {
-			err = thunderdome.ErrInviteNotFound
-		}
-		var org *thunderdome.Organization
+		org, err := s.OrganizationDataSvc.OrganizationGetByID(ctx, orgID)
+		var invite thunderdome.DepartmentUserInvite
 		if err == nil {
-			org, err = s.OrganizationDataSvc.OrganizationGetByID(ctx, orgID)
-		}
-		var dept *thunderdome.Department
-		if err == nil {
-			dept, err = s.OrganizationDataSvc.DepartmentGetByID(ctx, departmentID)
+			invite, err = s.OrganizationDataSvc.DepartmentRenewUserInvite(ctx, departmentID, inviteID)
 		}
 		if err == nil {
 			err = s.sendInviteEmail(ctx, thunderdome.InviteKindDepartment, inviteID, func(code string) error {
-				return s.Email.SendDepartmentInvite(org.Name, dept.Name, invite.Email, code)
+				return s.Email.SendDepartmentInvite(org.Name, invite.DepartmentName, invite.Email, code)
 			})
 		}
 		if err != nil {

@@ -299,8 +299,11 @@ func (d *OrganizationService) OrganizationRemoveUser(ctx context.Context, orgID 
 // OrganizationInviteUser invites a user to an organization
 func (d *OrganizationService) OrganizationInviteUser(ctx context.Context, orgID string, email string, role string) (string, error) {
 	var inviteID string
+	// a new invite replaces any earlier one to the same address, expired or not
 	err := d.DB.QueryRowContext(ctx,
-		`WITH invite AS (
+		`WITH replaced AS (
+			DELETE FROM thunderdome.organization_user_invite WHERE organization_id = $1 AND LOWER(email) = LOWER($2)
+		), invite AS (
 			INSERT INTO thunderdome.organization_user_invite (organization_id, email, role) VALUES ($1, $2, $3)
 			RETURNING invite_id, organization_id, email, role, expire_date
 		), notified AS (
@@ -357,40 +360,77 @@ func (d *OrganizationService) OrganizationDeleteUserInvite(ctx context.Context, 
 	return nil
 }
 
-// OrganizationGetUserInvites gets organizations user invites
+// OrganizationGetUserInvites gets the organization's invites, including those that expired in the last 30 days
 func (d *OrganizationService) OrganizationGetUserInvites(ctx context.Context, orgID string) ([]thunderdome.OrganizationUserInvite, error) {
 	var invites = make([]thunderdome.OrganizationUserInvite, 0)
 	rows, err := d.DB.QueryContext(ctx,
-		`SELECT invite_id, organization_id, email, role, created_date, expire_date
- 				FROM thunderdome.organization_user_invite WHERE organization_id = $1;`,
+		`SELECT invite_id, organization_id, email, role, created_date, expire_date, expire_date <= CURRENT_TIMESTAMP
+				FROM thunderdome.organization_user_invite
+				WHERE organization_id = $1 AND expire_date > NOW() - INTERVAL '30 days'
+				ORDER BY created_date DESC;`,
 		orgID,
 	)
+	if err != nil {
+		return nil, fmt.Errorf("organization get user invites query error: %w", err)
+	}
+	defer rows.Close()
 
-	if err == nil {
-		defer rows.Close()
-		for rows.Next() {
-			var invite thunderdome.OrganizationUserInvite
-
-			if err := rows.Scan(
-				&invite.InviteID,
-				&invite.OrganizationID,
-				&invite.Email,
-				&invite.Role,
-				&invite.CreatedDate,
-				&invite.ExpireDate,
-			); err != nil {
-				d.Logger.Ctx(ctx).Error("OrganizationGetUserInvites query scan error", zap.Error(err))
-			} else {
-				invites = append(invites, invite)
-			}
+	for rows.Next() {
+		var invite thunderdome.OrganizationUserInvite
+		if err := rows.Scan(
+			&invite.InviteID,
+			&invite.OrganizationID,
+			&invite.Email,
+			&invite.Role,
+			&invite.CreatedDate,
+			&invite.ExpireDate,
+			&invite.Expired,
+		); err != nil {
+			return nil, fmt.Errorf("organization get user invites scan error: %w", err)
 		}
-	} else {
-		if !errors.Is(err, sql.ErrNoRows) {
-			d.Logger.Ctx(ctx).Error("OrganizationGetUserInvites query error", zap.Error(err))
-		}
+		invites = append(invites, invite)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("organization get user invites query error: %w", err)
 	}
 
 	return invites, nil
+}
+
+// OrganizationRenewUserInvite gives an organization's invite, expired or not, another 30 days and returns it
+func (d *OrganizationService) OrganizationRenewUserInvite(
+	ctx context.Context, orgID string, inviteID string,
+) (thunderdome.OrganizationUserInvite, error) {
+	var invite thunderdome.OrganizationUserInvite
+	err := d.DB.QueryRowContext(ctx,
+		`WITH invite AS (
+			UPDATE thunderdome.organization_user_invite SET expire_date = NOW() + INTERVAL '30 days'
+			WHERE organization_id = $1 AND invite_id = $2
+			RETURNING invite_id, organization_id, email, role, created_date, expire_date
+		), notified AS (
+			INSERT INTO thunderdome.notification (user_id, type, reference_id, data, expire_date)
+			SELECT u.id, $3::text, i.invite_id, jsonb_build_object('name', p.name, 'role', i.role), i.expire_date
+			FROM invite i
+			JOIN thunderdome.users u ON LOWER(u.email) = LOWER(i.email) AND u.type <> 'GUEST'
+			JOIN thunderdome.organization p ON p.id = i.organization_id
+			-- a resend replaces an earlier notification, read or dismissed, with a new one
+			ON CONFLICT (user_id, type, reference_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
+				expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL
+		)
+		SELECT i.invite_id, i.organization_id, p.name, i.email, i.role, i.created_date, i.expire_date
+		FROM invite i
+		JOIN thunderdome.organization p ON p.id = i.organization_id`,
+		orgID, inviteID, thunderdome.NotificationTypeOrganizationInvite,
+	).Scan(&invite.InviteID, &invite.OrganizationID, &invite.OrganizationName, &invite.Email, &invite.Role,
+		&invite.CreatedDate, &invite.ExpireDate)
+	if errors.Is(err, sql.ErrNoRows) {
+		return invite, thunderdome.ErrInviteNotFound
+	}
+	if err != nil {
+		return invite, fmt.Errorf("organization renew user invite query error: %w", err)
+	}
+
+	return invite, nil
 }
 
 // OrganizationGetUserPendingInvites gets pending organization invites for a user by email

@@ -43,6 +43,8 @@ type OrganizationUserInvite struct {
 	Role             string    `json:"role"`
 	CreatedDate      time.Time `json:"created_date"`
 	ExpireDate       time.Time `json:"expire_date"`
+	// Expired invites can no longer be accepted until an organization admin resends them
+	Expired bool `json:"expired"`
 }
 
 type Department struct {
@@ -75,6 +77,8 @@ type DepartmentUserInvite struct {
 	Role           string    `json:"role"`
 	CreatedDate    time.Time `json:"created_date"`
 	ExpireDate     time.Time `json:"expire_date"`
+	// Expired invites can no longer be accepted until a department admin resends them
+	Expired bool `json:"expired"`
 }
 
 // OrganizationMetrics represents the metrics for a single organization
