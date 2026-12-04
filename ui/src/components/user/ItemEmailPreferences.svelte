@@ -25,14 +25,22 @@
 
   let preferences = $state<Preferences | null>(null);
 
-  // the order they are listed in
-  const choices = [
-    { key: 'assigned', label: () => $LL.itemEmailAssigned() },
-    { key: 'mentioned', label: () => $LL.itemEmailMentioned() },
-    { key: 'replies', label: () => $LL.itemEmailReplies() },
-    { key: 'watched', label: () => $LL.itemEmailWatched() },
-    { key: 'roadmaps', label: () => $LL.itemEmailRoadmaps() },
-    { key: 'retros', label: () => $LL.itemEmailRetros() },
+  // the order they are listed in, by the feature they are about
+  const groups = [
+    {
+      title: () => $LL.itemEmailGroupWork(),
+      choices: [
+        { key: 'assigned', label: () => $LL.itemEmailAssigned() },
+        { key: 'mentioned', label: () => $LL.itemEmailMentioned() },
+        { key: 'replies', label: () => $LL.itemEmailReplies() },
+        { key: 'watched', label: () => $LL.itemEmailWatched() },
+        { key: 'roadmaps', label: () => $LL.itemEmailRoadmaps() },
+      ],
+    },
+    {
+      title: () => $LL.itemEmailGroupRetros(),
+      choices: [{ key: 'retros', label: () => $LL.itemEmailRetros() }],
+    },
   ] as const;
 
   function save(key: keyof Preferences, checked: boolean) {
@@ -71,19 +79,24 @@
   <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">{$LL.itemEmailDescription()}</p>
 
   {#if preferences}
-    <div class="space-y-3">
-      {#each choices as choice (choice.key)}
-        <label class="flex items-center cursor-pointer select-none" for={`item-email-${choice.key}`}>
-          <input
-            type="checkbox"
-            id={`item-email-${choice.key}`}
-            name={`item-email-${choice.key}`}
-            class="w-5 h-5 rounded border-2 border-indigo-400 accent-indigo-600 dark:bg-gray-800"
-            checked={preferences[choice.key]}
-            onchange={event => save(choice.key, event.currentTarget.checked)}
-          />
-          <span class="ms-2 font-medium text-gray-700 dark:text-gray-300">{choice.label()}</span>
-        </label>
+    <div class="space-y-5">
+      {#each groups as group (group.title())}
+        <fieldset class="space-y-3">
+          <legend class="font-semibold text-gray-800 dark:text-gray-200 mb-2">{group.title()}</legend>
+          {#each group.choices as choice (choice.key)}  
+          <label class="flex items-center cursor-pointer select-none" for={`item-email-${choice.key}`}>
+            <input
+              type="checkbox"
+              id={`item-email-${choice.key}`}
+              name={`item-email-${choice.key}`}
+              class="w-5 h-5 rounded border-2 border-indigo-400 accent-indigo-600 dark:bg-gray-800"
+              checked={preferences[choice.key]}
+              onchange={event => save(choice.key, event.currentTarget.checked)}
+            />
+            <span class="ms-2 font-medium text-gray-700 dark:text-gray-300">{choice.label()}</span>
+          </label>
+          {/each}
+        </fieldset>
       {/each}
     </div>
   {/if}

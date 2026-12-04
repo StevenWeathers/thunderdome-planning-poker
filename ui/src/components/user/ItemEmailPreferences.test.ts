@@ -18,6 +18,18 @@ describe('ItemEmailPreferences', () => {
     expect(xfetch).toHaveBeenCalledWith('/api/users/u1/notifications/email-preferences');
   });
 
+  it('groups the choices by the feature they are about', async () => {
+    const xfetch = vi.fn(() => respond(everything));
+    render(ItemEmailPreferences, { xfetch, notifications: { success: vi.fn(), danger: vi.fn() }, userId: 'u1' } as any);
+
+    const work = page.getByRole('group', { name: 'Work items and roadmaps' });
+    const retros = page.getByRole('group', { name: 'Retros' });
+    await expect.element(work.getByLabelText('When I am mentioned')).toBeInTheDocument();
+    await expect.element(work.getByLabelText('Status updates on roadmaps I follow or administer')).toBeInTheDocument();
+    await expect.element(retros.getByLabelText(/When a retro I joined is completed/)).toBeInTheDocument();
+    expect(work.getByLabelText(/When a retro I joined/).query()).toBeNull();
+  });
+
   it('saves a change', async () => {
     const xfetch = vi.fn(() => respond(everything));
     const notifications = { success: vi.fn(), danger: vi.fn() };

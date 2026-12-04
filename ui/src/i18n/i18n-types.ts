@@ -5663,11 +5663,11 @@ type RootTranslation = {
 	 */
 	notificationItemAssigned: RequiredParams<'actor'>
 	/**
-	 * W​o​r​k​ ​i​t​e​m​,​ ​r​o​a​d​m​a​p​ ​a​n​d​ ​r​e​t​r​o​ ​e​m​a​i​l​s
+	 * E​m​a​i​l​ ​n​o​t​i​f​i​c​a​t​i​o​n​s
 	 */
 	itemEmailTitle: string
 	/**
-	 * C​h​o​o​s​e​ ​w​h​i​c​h​ ​w​o​r​k​ ​i​t​e​m​ ​n​o​t​i​f​i​c​a​t​i​o​n​s​ ​a​r​e​ ​a​l​s​o​ ​e​m​a​i​l​e​d​ ​t​o​ ​y​o​u​.​ ​O​n​l​y​ ​a​ ​v​e​r​i​f​i​e​d​ ​e​m​a​i​l​ ​a​d​d​r​e​s​s​ ​r​e​c​e​i​v​e​s​ ​t​h​e​m​.
+	 * C​h​o​o​s​e​ ​w​h​i​c​h​ ​n​o​t​i​f​i​c​a​t​i​o​n​s​ ​a​r​e​ ​a​l​s​o​ ​e​m​a​i​l​e​d​ ​t​o​ ​y​o​u​.​ ​W​o​r​k​ ​i​t​e​m​ ​a​n​d​ ​r​o​a​d​m​a​p​ ​e​m​a​i​l​s​ ​o​n​l​y​ ​g​o​ ​t​o​ ​a​ ​v​e​r​i​f​i​e​d​ ​e​m​a​i​l​ ​a​d​d​r​e​s​s​.
 	 */
 	itemEmailDescription: string
 	/**
@@ -5694,6 +5694,14 @@ type RootTranslation = {
 	 * W​h​e​n​ ​a​ ​r​e​t​r​o​ ​I​ ​j​o​i​n​e​d​ ​i​s​ ​c​o​m​p​l​e​t​e​d​,​ ​w​i​t​h​ ​i​t​s​ ​i​t​e​m​s​ ​a​n​d​ ​a​c​t​i​o​n​s
 	 */
 	itemEmailRetros: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​s​ ​a​n​d​ ​r​o​a​d​m​a​p​s
+	 */
+	itemEmailGroupWork: string
+	/**
+	 * R​e​t​r​o​s
+	 */
+	itemEmailGroupRetros: string
 	/**
 	 * E​r​r​o​r​ ​r​e​t​r​i​e​v​i​n​g​ ​y​o​u​r​ ​e​m​a​i​l​ ​p​r​e​f​e​r​e​n​c​e​s
 	 */
@@ -14697,11 +14705,11 @@ export type TranslationFunctions = {
 	 */
 	notificationItemAssigned: (arg: { actor: string }) => LocalizedString
 	/**
-	 * Work item, roadmap and retro emails
+	 * Email notifications
 	 */
 	itemEmailTitle: () => LocalizedString
 	/**
-	 * Choose which work item notifications are also emailed to you. Only a verified email address receives them.
+	 * Choose which notifications are also emailed to you. Work item and roadmap emails only go to a verified email address.
 	 */
 	itemEmailDescription: () => LocalizedString
 	/**
@@ -14728,6 +14736,14 @@ export type TranslationFunctions = {
 	 * When a retro I joined is completed, with its items and actions
 	 */
 	itemEmailRetros: () => LocalizedString
+	/**
+	 * Work items and roadmaps
+	 */
+	itemEmailGroupWork: () => LocalizedString
+	/**
+	 * Retros
+	 */
+	itemEmailGroupRetros: () => LocalizedString
 	/**
 	 * Error retrieving your email preferences
 	 */
