@@ -301,7 +301,9 @@ auth:
   `auth.magic_link.required` is on, as they would log in without the proof of the email address that mode asks for.
 - The user is emailed when a passkey is added, and a password reset (Forgot Password) removes all their passkeys, so
   recovering an account also removes any a thief added.
-- Adding a passkey needs a signed in session but no password or authenticator code. At most 5000 logins and
+- Adding a passkey needs a signed in session and the user's password again, and their authenticator code when they
+  have 2FA, so a stolen session alone can't add one. Wrong codes count towards the 2FA lockout, and attempts are
+  limited to 5 per user every 15 minutes. Accounts with no password need 2FA to add a passkey. At most 5000 logins and
   registrations may be waiting to finish at once, further requests get a 429 until they expire after 5 minutes.
 - Passkeys can only be added, listed and removed by a signed in user, an API key is refused as it would be a way to
   create a login.

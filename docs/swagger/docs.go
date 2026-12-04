@@ -3843,7 +3843,7 @@ const docTemplate = `{
         },
         "/auth/passkeys/register/begin": {
             "post": {
-                "description": "Creates the options the authenticator uses to create a passkey for the user",
+                "description": "Checks the password, and the authenticator passcode with 2FA, then creates the options the authenticator uses to create a passkey for the user",
                 "produces": [
                     "application/json"
                 ],
@@ -3851,6 +3851,17 @@ const docTemplate = `{
                     "auth"
                 ],
                 "summary": "Begin Passkey Registration",
+                "parameters": [
+                    {
+                        "description": "password and passcode",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.passkeyRegisterBeginRequestBody"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -3860,6 +3871,18 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -45508,6 +45531,20 @@ const docTemplate = `{
         },
         "http.passkeyLoginFinishRequestBody": {
             "type": "object"
+        },
+        "http.passkeyRegisterBeginRequestBody": {
+            "type": "object",
+            "properties": {
+                "passcode": {
+                    "description": "Passcode is the authenticator code, needed when the user has 2FA",
+                    "type": "string",
+                    "maxLength": 16
+                },
+                "password": {
+                    "type": "string",
+                    "maxLength": 256
+                }
+            }
         },
         "http.passkeyRegisterFinishRequestBody": {
             "type": "object"

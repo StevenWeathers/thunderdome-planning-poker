@@ -362,6 +362,19 @@ func (d *Service) MFATokenValidate(ctx context.Context, sessionID string, passco
 		return fmt.Errorf("find user mfa session query error: %w", err)
 	}
 
+	if err := d.CheckMFAPasscode(ctx, userID, passcode); err != nil {
+		return err
+	}
+
+	if err := d.EnableSession(ctx, sessionID); err != nil {
+		return fmt.Errorf("unable to enable user session: %v", err)
+	}
+
+	return nil
+}
+
+// CheckMFAPasscode checks a user's authenticator passcode, counting the attempt towards the lockout
+func (d *Service) CheckMFAPasscode(ctx context.Context, userID string, passcode string) error {
 	// the attempt is counted before the passcode is checked, so concurrent guesses can't exceed the limit.
 	// The attempt that reaches the limit locks the user out, longer each time, unless its passcode is correct.
 	// Counting by user rather than session means logging in again doesn't allow more guesses.
@@ -404,10 +417,6 @@ func (d *Service) MFATokenValidate(ctx context.Context, sessionID string, passco
 			WHERE user_id = $1`, userID,
 	); err != nil {
 		return fmt.Errorf("reset mfa attempts query error: %w", err)
-	}
-
-	if err := d.EnableSession(ctx, sessionID); err != nil {
-		return fmt.Errorf("unable to enable user session: %v", err)
 	}
 
 	return nil

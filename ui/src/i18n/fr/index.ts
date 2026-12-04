@@ -354,6 +354,11 @@ const fr: Translation = {
   passkeyNameLabel: 'Nom de la clé d’accès',
   passkeyNamePlaceholder: 'p. ex. Ordinateur du bureau',
   passkeyAdd: 'Ajouter une clé d’accès',
+  passkeyConfirmIntro: 'Pour ajouter une clé d’accès, confirmez que c’est bien vous.',
+  passkeyPasswordLabel: 'Votre mot de passe',
+  passkeyReauthFailed: 'Le mot de passe ou le code d’authentification est incorrect',
+  passkeyNeedsPassword:
+    'Définissez un mot de passe avec « Mot de passe oublié » ou activez la 2FA avant d’ajouter une clé d’accès',
   passkeyAdded: 'Clé d’accès ajoutée',
   passkeyAddFailed: 'Impossible d’ajouter la clé d’accès',
   passkeyAlreadyRegistered: 'Cet appareil a déjà une clé d’accès pour votre compte',

@@ -26,6 +26,15 @@ test.describe("Passkeys", { tag: ["@user", "@registered"] }, () => {
     await profilePage.goto();
     const passkeys = page.getByTestId("passkeys");
     await passkeys.getByLabel("Passkey name").fill("E2E virtual key");
+    // a session alone is not enough, the password is asked for again
+    await passkeys.getByLabel("Your password").fill("not-the-password");
+    await passkeys.getByRole("button", { name: "Add a passkey" }).click();
+    await expect(
+      page
+        .getByTestId("notification-msg")
+        .filter({ hasText: "password or authenticator code is incorrect" }),
+    ).toBeVisible();
+    await passkeys.getByLabel("Your password").fill("kentRules!");
     await passkeys.getByRole("button", { name: "Add a passkey" }).click();
     await expect(
       page.getByTestId("notification-msg").filter({ hasText: "Passkey added" }),

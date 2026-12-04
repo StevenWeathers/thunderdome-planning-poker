@@ -14,12 +14,16 @@
   interface Props {
     xfetch: ApiClient;
     notifications: NotificationService;
+    /** whether the user has 2FA, which adds their authenticator code to what they confirm */
+    mfaEnabled?: boolean;
   }
 
-  let { xfetch, notifications }: Props = $props();
+  let { xfetch, notifications, mfaEnabled = false }: Props = $props();
 
   let passkeys: Passkey[] = $state([]);
   let name = $state('');
+  let password = $state('');
+  let passcode = $state('');
   let adding = $state(false);
   let removing: Passkey | null = $state(null);
 
@@ -40,13 +44,13 @@
 
   async function addPasskey(e: Event) {
     e.preventDefault();
-    if (adding || name.trim() === '') {
+    if (adding || name.trim() === '' || (mfaEnabled && passcode === '')) {
       return;
     }
     adding = true;
 
     try {
-      const begin = await xfetch('/api/auth/passkeys/register/begin', { method: 'POST' }).then(res => res.json());
+      const begin = await xfetch('/api/auth/passkeys/register/begin', { body: { password, passcode } }).then(res => res.json());
       const credential = await createPasskey(begin.data.options);
       const finish = await xfetch('/api/auth/passkeys/register/finish', {
         body: { challengeId: begin.data.challengeId, name: name.trim(), credential },
@@ -54,6 +58,8 @@
 
       passkeys = [...passkeys, finish.data];
       name = '';
+      password = '';
+      passcode = '';
       notifications.success($LL.passkeyAdded());
     } catch (error: any) {
       if (passkeyPromptDismissed(error)) {
@@ -63,7 +69,13 @@
       } else {
         const code = await errorCode(error);
         notifications.danger(
-          code === 'PASSKEY_ALREADY_REGISTERED'
+          code === 'PASSKEY_REAUTH_FAILED'
+            ? $LL.passkeyReauthFailed()
+            : code === 'PASSKEY_PASSWORD_NOT_SET'
+              ? $LL.passkeyNeedsPassword()
+              : code === 'MFA_ATTEMPTS_EXCEEDED'
+                ? $LL.mfaTooManyAttempts()
+                : code === 'PASSKEY_ALREADY_REGISTERED'
             ? $LL.passkeyAlreadyRegistered()
             : code === 'PASSKEY_LIMIT_REACHED'
               ? $LL.passkeyLimitReached()
@@ -142,6 +154,45 @@
     </ul>
   {/if}
 
+  <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">{$LL.passkeyConfirmIntro()}</p>
+  <div class="flex flex-col sm:flex-row gap-3 mb-3">
+    <div class="grow">
+      <label class="block text-sm text-gray-700 dark:text-gray-400 mb-1" for="passkeyPassword">
+        {$LL.passkeyPasswordLabel()}
+      </label>
+      <TextInput
+        id="passkeyPassword"
+        name="passkeyPassword"
+        type="password"
+        autocomplete="current-password"
+        bind:value={password}
+        onkeydown={(e: KeyboardEvent) => {
+          if (e.key === 'Enter') {
+            addPasskey(e);
+          }
+        }}
+      />
+    </div>
+    {#if mfaEnabled}
+      <div class="grow">
+        <label class="block text-sm text-gray-700 dark:text-gray-400 mb-1" for="passkeyPasscode">
+          {$LL.mfaTokenLabel()}
+        </label>
+        <TextInput
+          id="passkeyPasscode"
+          name="passkeyPasscode"
+          bind:value={passcode}
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          onkeydown={(e: KeyboardEvent) => {
+            if (e.key === 'Enter') {
+              addPasskey(e);
+            }
+          }}
+        />
+      </div>
+    {/if}
+  </div>
   <div class="flex flex-col sm:flex-row gap-3 sm:items-end">
     <div class="grow">
       <label class="block text-sm text-gray-700 dark:text-gray-400 mb-1" for="passkeyName">
@@ -162,7 +213,7 @@
         }}
       />
     </div>
-    <HollowButton color="teal" disabled={adding || name.trim() === ''} onClick={addPasskey}>
+    <HollowButton color="teal" disabled={adding || name.trim() === '' || (mfaEnabled && passcode === '')} onClick={addPasskey}>
       {$LL.passkeyAdd()}
     </HollowButton>
   </div>

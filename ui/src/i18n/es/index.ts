@@ -352,6 +352,11 @@ const es: Translation = {
   passkeyNameLabel: 'Nombre de la clave de acceso',
   passkeyNamePlaceholder: 'p. ej. Portátil del trabajo',
   passkeyAdd: 'Añadir una clave de acceso',
+  passkeyConfirmIntro: 'Para añadir una clave de acceso, confirma que eres tú.',
+  passkeyPasswordLabel: 'Tu contraseña',
+  passkeyReauthFailed: 'La contraseña o el código del autenticador es incorrecto',
+  passkeyNeedsPassword:
+    'Establece una contraseña con ¿Olvidaste tu contraseña? o activa 2FA antes de añadir una clave de acceso',
   passkeyAdded: 'Clave de acceso añadida',
   passkeyAddFailed: 'No se pudo añadir la clave de acceso',
   passkeyAlreadyRegistered: 'Este dispositivo ya tiene una clave de acceso para tu cuenta',

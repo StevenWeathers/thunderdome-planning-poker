@@ -148,6 +148,8 @@ type Service struct {
 	outbound *http.Client
 	// passkeyLoginLimiter bounds the public requests that start a passkey login, set by New
 	passkeyLoginLimiter *ipLimiter
+	// passkeyReauthLimiter bounds password guesses made with a session to add a passkey, by user, set by New
+	passkeyReauthLimiter *ipLimiter
 
 	// WebAuthn verifies passkey ceremonies, nil when passkeys are off
 	WebAuthn *webauthn.WebAuthn
@@ -271,6 +273,7 @@ type AuthDataSvc interface {
 	ConsumePasskeyChallenge(ctx context.Context, token string, kind string, userID string) ([]byte, error)
 	GetUserPasskeys(ctx context.Context, userID string) ([]*thunderdome.Passkey, error)
 	HasPasskeyAccount(ctx context.Context, userID string) (bool, error)
+	ReauthPasskeyRegistration(ctx context.Context, userID string, password string, passcode string) error
 	DeleteUserSessionsExcept(ctx context.Context, userID string, keepSessionID string) error
 	AddUserPasskey(ctx context.Context, userID string, name string, credentialID []byte, credential []byte) (*thunderdome.Passkey, error)
 	DeleteUserPasskey(ctx context.Context, userID string, passkeyID string) error

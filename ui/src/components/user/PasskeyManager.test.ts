@@ -60,10 +60,14 @@ describe('PasskeyManager', () => {
     const add = page.getByRole('button', { name: 'Add a passkey' });
     await expect.element(add).toBeDisabled();
     await userEvent.fill(page.getByLabelText('Passkey name'), ' Tablet ');
+    await userEvent.fill(page.getByLabelText('Your password'), 'hunter2');
     await userEvent.click(add);
 
     await expect.element(page.getByText('Tablet')).toBeInTheDocument();
     expect(create).toHaveBeenCalled();
+    expect(xfetch).toHaveBeenCalledWith('/api/auth/passkeys/register/begin', {
+      body: { password: 'hunter2', passcode: '' },
+    });
     expect(xfetch).toHaveBeenCalledWith('/api/auth/passkeys/register/finish', {
       body: { challengeId: 'c1', name: 'Tablet', credential: { id: 'credential-id' } },
     });
@@ -81,6 +85,7 @@ describe('PasskeyManager', () => {
     render(PasskeyManager, { xfetch, notifications: notes } as any);
 
     await userEvent.fill(page.getByLabelText('Passkey name'), 'Tablet');
+    await userEvent.fill(page.getByLabelText('Your password'), 'hunter2');
     await userEvent.click(page.getByRole('button', { name: 'Add a passkey' }));
 
     await expect.element(page.getByRole('button', { name: 'Add a passkey' })).toBeEnabled();
@@ -99,6 +104,7 @@ describe('PasskeyManager', () => {
     render(PasskeyManager, { xfetch, notifications: notes } as any);
 
     await userEvent.fill(page.getByLabelText('Passkey name'), 'Tablet');
+    await userEvent.fill(page.getByLabelText('Your password'), 'hunter2');
     await userEvent.click(page.getByRole('button', { name: 'Add a passkey' }));
 
     await vi.waitFor(() =>
@@ -124,9 +130,59 @@ describe('PasskeyManager', () => {
     render(PasskeyManager, { xfetch, notifications: notes } as any);
 
     await userEvent.fill(page.getByLabelText('Passkey name'), 'Tablet');
+    await userEvent.fill(page.getByLabelText('Your password'), 'hunter2');
     await userEvent.click(page.getByRole('button', { name: 'Add a passkey' }));
 
     await vi.waitFor(() => expect(notes.danger).toHaveBeenCalledWith('You have reached the most passkeys you can add'));
+  });
+
+  it('asks for the authenticator code of users with 2FA, and sends it', async () => {
+    const xfetch = vi.fn((endpoint: string) =>
+      endpoint === '/api/auth/passkeys/register/begin'
+        ? respond({ challengeId: 'c1', options: creationOptions })
+        : respond([]),
+    );
+    fakeAuthenticator(() => Promise.reject(new DOMException('cancelled', 'NotAllowedError')));
+    render(PasskeyManager, { xfetch, notifications: notifications(), mfaEnabled: true } as any);
+
+    await userEvent.fill(page.getByLabelText('Passkey name'), 'Tablet');
+    await userEvent.fill(page.getByLabelText('Your password'), 'hunter2');
+    const add = page.getByRole('button', { name: 'Add a passkey' });
+    await expect.element(add).toBeDisabled();
+    await userEvent.fill(page.getByLabelText('Authenticator Token'), '123456');
+    await userEvent.click(add);
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/auth/passkeys/register/begin', {
+        body: { password: 'hunter2', passcode: '123456' },
+      }),
+    );
+  });
+
+  it('does not ask for a code without 2FA', async () => {
+    render(PasskeyManager, { xfetch: vi.fn(() => respond([])), notifications: notifications() } as any);
+
+    await expect.element(page.getByLabelText('Your password')).toBeInTheDocument();
+    expect(page.getByLabelText('Authenticator Token').query()).toBeNull();
+  });
+
+  it.each([
+    ['PASSKEY_REAUTH_FAILED', 'The password or authenticator code is incorrect'],
+    ['PASSKEY_PASSWORD_NOT_SET', 'Set a password with Forgot Password, or turn on 2FA, before adding a passkey'],
+  ])('explains a refusal of %s', async (code, message) => {
+    const xfetch = vi.fn((endpoint: string) =>
+      endpoint === '/api/auth/passkeys/register/begin'
+        ? Promise.reject([new Error('Forbidden'), new Response(JSON.stringify({ error: code }), { status: 403 })])
+        : respond([]),
+    );
+    const notes = notifications();
+    render(PasskeyManager, { xfetch, notifications: notes } as any);
+
+    await userEvent.fill(page.getByLabelText('Passkey name'), 'Tablet');
+    await userEvent.fill(page.getByLabelText('Your password'), 'nope');
+    await userEvent.click(page.getByRole('button', { name: 'Add a passkey' }));
+
+    await vi.waitFor(() => expect(notes.danger).toHaveBeenCalledWith(message));
   });
 
   it('removes a passkey once confirmed', async () => {

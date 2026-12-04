@@ -354,6 +354,11 @@ const de: Translation = {
   passkeyNameLabel: 'Name des Passkeys',
   passkeyNamePlaceholder: 'z. B. Arbeitslaptop',
   passkeyAdd: 'Passkey hinzufügen',
+  passkeyConfirmIntro: 'Bestätigen Sie zum Hinzufügen eines Passkeys, dass Sie es sind.',
+  passkeyPasswordLabel: 'Ihr Passwort',
+  passkeyReauthFailed: 'Das Passwort oder der Authentifizierungscode ist falsch',
+  passkeyNeedsPassword:
+    'Legen Sie über „Passwort vergessen“ ein Passwort fest oder aktivieren Sie 2FA, bevor Sie einen Passkey hinzufügen',
   passkeyAdded: 'Passkey hinzugefügt',
   passkeyAddFailed: 'Passkey konnte nicht hinzugefügt werden',
   passkeyAlreadyRegistered: 'Dieses Gerät hat bereits einen Passkey für Ihr Konto',

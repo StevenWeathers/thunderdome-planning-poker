@@ -235,3 +235,39 @@ func (d *Service) DeleteUserSessionsExcept(ctx context.Context, userID string, k
 
 	return nil
 }
+
+// ReauthPasskeyRegistration checks the password, and the authenticator passcode when the user has 2FA, so that a
+// stolen session alone can't add a passkey. Accounts with no password, such as Google users who added email login,
+// are only asked for the passcode, and need 2FA to add a passkey at all.
+func (d *Service) ReauthPasskeyRegistration(ctx context.Context, userID string, password string, passcode string) error {
+	var hash string
+	var mfaEnabled bool
+	err := d.DB.QueryRowContext(ctx,
+		`SELECT password, mfa_enabled FROM thunderdome.auth_credential WHERE user_id = $1`, userID,
+	).Scan(&hash, &mfaEnabled)
+	if errors.Is(err, sql.ErrNoRows) {
+		return thunderdome.ErrPasskeyReauth
+	} else if err != nil {
+		return fmt.Errorf("passkey reauth query error: %w", err)
+	}
+
+	// an account created without a password holds the hash of an empty one
+	hasPassword := !db.ComparePasswords(hash, "")
+	if !hasPassword && !mfaEnabled {
+		return thunderdome.ErrPasskeyNeedsPassword
+	}
+	// the password goes first, so wrong guesses don't count against the passcode attempts
+	if hasPassword && !db.ComparePasswords(hash, password) {
+		return thunderdome.ErrPasskeyReauth
+	}
+	if mfaEnabled {
+		if err := d.CheckMFAPasscode(ctx, userID, passcode); err != nil {
+			if err.Error() == "INVALID_AUTHENTICATOR_TOKEN" {
+				return thunderdome.ErrPasskeyReauth
+			}
+			return err
+		}
+	}
+
+	return nil
+}

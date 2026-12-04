@@ -1404,6 +1404,22 @@ type RootTranslation = {
 	 */
 	passkeyAdd: string
 	/**
+	 * T​o​ ​a​d​d​ ​a​ ​p​a​s​s​k​e​y​,​ ​c​o​n​f​i​r​m​ ​i​t​ ​i​s​ ​y​o​u​.
+	 */
+	passkeyConfirmIntro: string
+	/**
+	 * Y​o​u​r​ ​p​a​s​s​w​o​r​d
+	 */
+	passkeyPasswordLabel: string
+	/**
+	 * T​h​e​ ​p​a​s​s​w​o​r​d​ ​o​r​ ​a​u​t​h​e​n​t​i​c​a​t​o​r​ ​c​o​d​e​ ​i​s​ ​i​n​c​o​r​r​e​c​t
+	 */
+	passkeyReauthFailed: string
+	/**
+	 * S​e​t​ ​a​ ​p​a​s​s​w​o​r​d​ ​w​i​t​h​ ​F​o​r​g​o​t​ ​P​a​s​s​w​o​r​d​,​ ​o​r​ ​t​u​r​n​ ​o​n​ ​2​F​A​,​ ​b​e​f​o​r​e​ ​a​d​d​i​n​g​ ​a​ ​p​a​s​s​k​e​y
+	 */
+	passkeyNeedsPassword: string
+	/**
 	 * P​a​s​s​k​e​y​ ​a​d​d​e​d
 	 */
 	passkeyAdded: string
@@ -10724,6 +10740,22 @@ export type TranslationFunctions = {
 	 * Add a passkey
 	 */
 	passkeyAdd: () => LocalizedString
+	/**
+	 * To add a passkey, confirm it is you.
+	 */
+	passkeyConfirmIntro: () => LocalizedString
+	/**
+	 * Your password
+	 */
+	passkeyPasswordLabel: () => LocalizedString
+	/**
+	 * The password or authenticator code is incorrect
+	 */
+	passkeyReauthFailed: () => LocalizedString
+	/**
+	 * Set a password with Forgot Password, or turn on 2FA, before adding a passkey
+	 */
+	passkeyNeedsPassword: () => LocalizedString
 	/**
 	 * Passkey added
 	 */

@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/auth"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -221,4 +222,63 @@ func TestDeleteUserSessionsExcept(t *testing.T) {
 	require.NoError(t, svc.DeleteUserSessionsExcept(ctx, userID, ""))
 	_, err = svc.GetSessionUserByID(ctx, keep)
 	assert.Error(t, err)
+}
+
+func TestPasskeyRegistrationReauth(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	svc := &auth.Service{DB: d.DB, Logger: d.Logger, AESHashkey: "test-key"}
+	const secret = "JBSWY3DPEHPK3PXP"
+
+	withPassword := func(t *testing.T, email string, password string) string {
+		t.Helper()
+		userID := insertAccount(t, d, email)
+		hash, err := db.HashSaltPassword(password)
+		require.NoError(t, err)
+		_, err = d.DB.Exec(`UPDATE thunderdome.auth_credential SET password = $2 WHERE user_id = $1`, userID, hash)
+		require.NoError(t, err)
+		return userID
+	}
+
+	t.Run("the password is checked", func(t *testing.T) {
+		userID := withPassword(t, "reauth@example.com", "correct-Horse1")
+
+		assert.NoError(t, svc.ReauthPasskeyRegistration(ctx, userID, "correct-Horse1", ""))
+		assert.ErrorIs(t, svc.ReauthPasskeyRegistration(ctx, userID, "wrong", ""), thunderdome.ErrPasskeyReauth)
+		assert.ErrorIs(t, svc.ReauthPasskeyRegistration(ctx, userID, "", ""), thunderdome.ErrPasskeyReauth)
+	})
+
+	t.Run("2FA users also give a passcode, and wrong passwords don't use up attempts", func(t *testing.T) {
+		userID := withPassword(t, "reauth-mfa@example.com", "correct-Horse1")
+		require.NoError(t, svc.MFASetupValidate(ctx, userID, secret, code(t, secret)))
+
+		assert.NoError(t, svc.ReauthPasskeyRegistration(ctx, userID, "correct-Horse1", code(t, secret)))
+		assert.ErrorIs(t, svc.ReauthPasskeyRegistration(ctx, userID, "correct-Horse1", "000000"), thunderdome.ErrPasskeyReauth)
+		for range thunderdome.MFAMaxAttempts * 2 {
+			assert.ErrorIs(t, svc.ReauthPasskeyRegistration(ctx, userID, "wrong", "000000"), thunderdome.ErrPasskeyReauth)
+		}
+		assert.NoError(t, svc.ReauthPasskeyRegistration(ctx, userID, "correct-Horse1", code(t, secret)))
+	})
+
+	t.Run("passcode guesses lock the user out", func(t *testing.T) {
+		userID := withPassword(t, "reauth-lock@example.com", "correct-Horse1")
+		require.NoError(t, svc.MFASetupValidate(ctx, userID, secret, code(t, secret)))
+
+		var err error
+		for range thunderdome.MFAMaxAttempts {
+			err = svc.ReauthPasskeyRegistration(ctx, userID, "correct-Horse1", "000000")
+		}
+		assert.ErrorIs(t, err, thunderdome.ErrMFAAttemptsExceeded)
+		assert.ErrorIs(t, svc.ReauthPasskeyRegistration(ctx, userID, "correct-Horse1", code(t, secret)),
+			thunderdome.ErrMFAAttemptsExceeded, "even a right code waits")
+	})
+
+	t.Run("an account without a password needs 2FA", func(t *testing.T) {
+		userID := withPassword(t, "reauth-nopass@example.com", "")
+
+		assert.ErrorIs(t, svc.ReauthPasskeyRegistration(ctx, userID, "", ""), thunderdome.ErrPasskeyNeedsPassword)
+
+		require.NoError(t, svc.MFASetupValidate(ctx, userID, secret, code(t, secret)))
+		assert.NoError(t, svc.ReauthPasskeyRegistration(ctx, userID, "", code(t, secret)))
+	})
 }

@@ -271,15 +271,24 @@ func (s *Service) handlePasskeyList() http.HandlerFunc {
 	}
 }
 
+type passkeyRegisterBeginRequestBody struct {
+	Password string `json:"password" validate:"max=256"`
+	// Passcode is the authenticator code, needed when the user has 2FA
+	Passcode string `json:"passcode" validate:"max=16"`
+}
+
 // handlePasskeyRegisterBegin starts registering a passkey for the user
 //
 //	@Summary		Begin Passkey Registration
-//	@Description	Creates the options the authenticator uses to create a passkey for the user
+//	@Description	Checks the password, and the authenticator passcode with 2FA, then creates the options the authenticator uses to create a passkey for the user
+//	@Param			request	body	passkeyRegisterBeginRequestBody	true	"password and passcode"
 //	@Tags			auth
 //	@Produce		json
 //	@Success		200	object	standardJsonResponse{}
 //	@Failure		400	object	standardJsonResponse{}
 //	@Failure		500	object	standardJsonResponse{}
+//	@Failure		403	object	standardJsonResponse{}
+//	@Failure		429	object	standardJsonResponse{}
 //	@Router			/auth/passkeys/register/begin [post]
 func (s *Service) handlePasskeyRegisterBegin() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -296,6 +305,43 @@ func (s *Service) handlePasskeyRegisterBegin() http.HandlerFunc {
 		}
 		if !hasAccount {
 			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "PASSKEYS_NOT_AVAILABLE"))
+			return
+		}
+
+		// a session alone isn't enough to add a way to log in, the user proves who they are again
+		var body passkeyRegisterBeginRequestBody
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+		if err := validate.Struct(body); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+		if s.passkeyReauthLimiter != nil && !s.passkeyReauthLimiter.allow(sessionUserID, time.Now()) {
+			s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, "RATE_LIMITED"))
+			return
+		}
+		err = s.AuthDataSvc.ReauthPasskeyRegistration(ctx, sessionUserID, body.Password, body.Passcode)
+		var lockout *thunderdome.MFALockoutError
+		switch {
+		case errors.Is(err, thunderdome.ErrPasskeyReauth), errors.Is(err, thunderdome.ErrPasskeyNeedsPassword):
+			s.Failure(w, r, http.StatusForbidden, Errorf(EINVALID, err.Error()))
+			return
+		case errors.Is(err, thunderdome.ErrMFAAttemptsExceeded):
+			if errors.As(err, &lockout) {
+				if emailErr := s.Email.SendMFALockout(lockout.UserName, lockout.Email, lockout.Minutes,
+					!s.Config.MagicLinkRequired, s.Config.MagicLinkEnabled); emailErr != nil {
+					s.Logger.Ctx(ctx).Error("handlePasskeyRegisterBegin error sending lockout email", zap.Error(emailErr),
+						zap.String("session_user_id", sessionUserID))
+				}
+			}
+			s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, thunderdome.ErrMFAAttemptsExceeded.Error()))
+			return
+		case err != nil:
+			s.Logger.Ctx(ctx).Error("handlePasskeyRegisterBegin error", zap.Error(err),
+				zap.String("session_user_id", sessionUserID))
+			s.Failure(w, r, http.StatusInternalServerError, err)
 			return
 		}
 

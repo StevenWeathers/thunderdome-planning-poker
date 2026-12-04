@@ -42,6 +42,8 @@ type passkeyAuthStub struct {
 	nextID        int
 	noAccount     bool
 	endedSessions []string
+	reauthErr     error
+	mfa           bool
 }
 
 type passkeyStubChallenge struct {
@@ -67,6 +69,16 @@ func (s *passkeyAuthStub) ConsumePasskeyChallenge(_ context.Context, token strin
 
 func (s *passkeyAuthStub) DeleteUserSessionsExcept(_ context.Context, userID string, keep string) error {
 	s.endedSessions = append(s.endedSessions, userID+" except "+keep)
+	return nil
+}
+
+func (s *passkeyAuthStub) ReauthPasskeyRegistration(_ context.Context, _ string, password string, passcode string) error {
+	if s.reauthErr != nil {
+		return s.reauthErr
+	}
+	if password != "hunter2" || (s.mfa && passcode != "123456") {
+		return thunderdome.ErrPasskeyReauth
+	}
 	return nil
 }
 
@@ -299,7 +311,7 @@ func (h *passkeyHarness) call(handler http.HandlerFunc, method string, path stri
 
 func (h *passkeyHarness) begin(handler http.HandlerFunc) passkeyBeginResponse {
 	h.t.Helper()
-	code, data := h.call(handler, http.MethodPost, "/begin", nil)
+	code, data := h.call(handler, http.MethodPost, "/begin", map[string]any{"password": "hunter2"})
 	require.Equal(h.t, http.StatusOK, code)
 	var res passkeyBeginResponse
 	require.NoError(h.t, json.Unmarshal(data, &res))
@@ -456,7 +468,7 @@ func TestPasskeyCeremonies(t *testing.T) {
 		h := newPasskeyHarness(t)
 		h.store.noAccount = true
 
-		code, _ := h.call(h.s.handlePasskeyRegisterBegin(), http.MethodPost, "/begin", nil)
+		code, _ := h.call(h.s.handlePasskeyRegisterBegin(), http.MethodPost, "/begin", map[string]any{"password": "hunter2"})
 		assert.Equal(t, http.StatusForbidden, code)
 		assert.Empty(t, h.store.challenges)
 	})
@@ -467,7 +479,7 @@ func TestPasskeyCeremonies(t *testing.T) {
 			h.store.passkeys = append(h.store.passkeys, &thunderdome.Passkey{Credential: []byte(`{}`)})
 		}
 
-		code, _ := h.call(h.s.handlePasskeyRegisterBegin(), http.MethodPost, "/begin", nil)
+		code, _ := h.call(h.s.handlePasskeyRegisterBegin(), http.MethodPost, "/begin", map[string]any{"password": "hunter2"})
 		assert.Equal(t, http.StatusBadRequest, code)
 	})
 
@@ -580,4 +592,68 @@ func TestPasskeyLoginBeginIsRateLimited(t *testing.T) {
 	assert.Equal(t, http.StatusOK, code)
 	code, _ = h.call(h.s.handlePasskeyLoginBegin(), http.MethodPost, "/begin", nil)
 	assert.Equal(t, http.StatusTooManyRequests, code)
+}
+
+func TestPasskeyRegistrationNeedsReauth(t *testing.T) {
+	begin := func(h *passkeyHarness, body any) (int, string) {
+		code, _ := h.call(h.s.handlePasskeyRegisterBegin(), http.MethodPost, "/begin", body)
+		return code, ""
+	}
+
+	t.Run("a wrong or missing password is refused and starts nothing", func(t *testing.T) {
+		h := newPasskeyHarness(t)
+
+		code, _ := begin(h, map[string]any{"password": "wrong"})
+		assert.Equal(t, http.StatusForbidden, code)
+		code, _ = begin(h, map[string]any{})
+		assert.Equal(t, http.StatusForbidden, code)
+		assert.Empty(t, h.store.challenges)
+	})
+
+	t.Run("2FA users also need their passcode", func(t *testing.T) {
+		h := newPasskeyHarness(t)
+		h.store.mfa = true
+
+		code, _ := begin(h, map[string]any{"password": "hunter2"})
+		assert.Equal(t, http.StatusForbidden, code)
+		code, _ = begin(h, map[string]any{"password": "hunter2", "passcode": "123456"})
+		assert.Equal(t, http.StatusOK, code)
+	})
+
+	t.Run("accounts without a password are told to set one", func(t *testing.T) {
+		h := newPasskeyHarness(t)
+		h.store.reauthErr = thunderdome.ErrPasskeyNeedsPassword
+
+		code, _ := begin(h, map[string]any{"password": ""})
+		assert.Equal(t, http.StatusForbidden, code)
+	})
+
+	t.Run("a lockout is a 429 and emails the user", func(t *testing.T) {
+		h := newPasskeyHarness(t)
+		h.store.reauthErr = &thunderdome.MFALockoutError{UserName: "Thor", Email: "thor@example.com", Minutes: 15}
+		h.s.Email = &passkeyLockoutEmailStub{passkeyEmailStub: h.email}
+
+		code, _ := begin(h, map[string]any{"password": "hunter2", "passcode": "000000"})
+		assert.Equal(t, http.StatusTooManyRequests, code)
+		assert.Equal(t, []string{"lockout thor@example.com"}, h.email.sent)
+	})
+
+	t.Run("guesses are limited", func(t *testing.T) {
+		h := newPasskeyHarness(t)
+		h.s.passkeyReauthLimiter = newIPLimiter(2, time.Minute)
+
+		for range 2 {
+			code, _ := begin(h, map[string]any{"password": "wrong"})
+			assert.Equal(t, http.StatusForbidden, code)
+		}
+		code, _ := begin(h, map[string]any{"password": "hunter2"})
+		assert.Equal(t, http.StatusTooManyRequests, code, "even the right one waits")
+	})
+}
+
+type passkeyLockoutEmailStub struct{ *passkeyEmailStub }
+
+func (s *passkeyLockoutEmailStub) SendMFALockout(_ string, email string, _ int, _ bool, _ bool) error {
+	s.sent = append(s.sent, "lockout "+email)
+	return nil
 }

@@ -1013,6 +1013,17 @@ definitions:
     type: object
   http.passkeyLoginFinishRequestBody:
     type: object
+  http.passkeyRegisterBeginRequestBody:
+    properties:
+      passcode:
+        description: Passcode is the authenticator code, needed when the user has
+          2FA
+        maxLength: 16
+        type: string
+      password:
+        maxLength: 256
+        type: string
+    type: object
   http.passkeyRegisterFinishRequestBody:
     type: object
   http.pendingUserInvitesResponse:
@@ -7841,8 +7852,15 @@ paths:
       - auth
   /auth/passkeys/register/begin:
     post:
-      description: Creates the options the authenticator uses to create a passkey
-        for the user
+      description: Checks the password, and the authenticator passcode with 2FA, then
+        creates the options the authenticator uses to create a passkey for the user
+      parameters:
+      - description: password and passcode
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/http.passkeyRegisterBeginRequestBody'
       produces:
       - application/json
       responses:
@@ -7852,6 +7870,14 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":

@@ -97,6 +97,10 @@ var (
 	ErrPasskeyExists = errors.New("PASSKEY_ALREADY_REGISTERED")
 	// ErrPasskeyBusy is returned when too many passkey ceremonies are waiting to finish
 	ErrPasskeyBusy = errors.New("PASSKEY_BUSY")
+	// ErrPasskeyReauth is returned when the password or authenticator code given to add a passkey is wrong
+	ErrPasskeyReauth = errors.New("PASSKEY_REAUTH_FAILED")
+	// ErrPasskeyNeedsPassword is returned when adding a passkey needs a password the account hasn't set
+	ErrPasskeyNeedsPassword = errors.New("PASSKEY_PASSWORD_NOT_SET")
 	// ErrPasskeyNotFound is returned when the user has no such passkey
 	ErrPasskeyNotFound = errors.New("PASSKEY_NOT_FOUND")
 )
