@@ -18,6 +18,7 @@
     watched: boolean;
     replies: boolean;
     roadmaps: boolean;
+    retros: boolean;
   };
 
   let { xfetch, notifications, userId }: Props = $props();
@@ -31,6 +32,7 @@
     { key: 'replies', label: () => $LL.itemEmailReplies() },
     { key: 'watched', label: () => $LL.itemEmailWatched() },
     { key: 'roadmaps', label: () => $LL.itemEmailRoadmaps() },
+    { key: 'retros', label: () => $LL.itemEmailRetros() },
   ] as const;
 
   function save(key: keyof Preferences, checked: boolean) {

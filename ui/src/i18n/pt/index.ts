@@ -1399,7 +1399,7 @@ const pt: Translation = {
   workItemWatchError: 'Falha ao carregar ou alterar o seguimento.',
   richTextMention: 'Mencionar uma pessoa',
   notificationItemAssigned: '{actor:string} atribuiu-lhe um item de trabalho',
-  itemEmailTitle: 'E-mails de itens de trabalho e roteiros',
+  itemEmailTitle: 'E-mails de itens de trabalho, roteiros e retrospectivas',
   itemEmailDescription:
     'Escolha quais notificações de itens de trabalho também são enviadas por e-mail. Apenas um endereço de e-mail verificado as recebe.',
   itemEmailAssigned: 'Quando um item de trabalho for atribuído a mim',
@@ -1407,6 +1407,7 @@ const pt: Translation = {
   itemEmailReplies: 'Quando alguém responder ao meu comentário',
   itemEmailWatched: 'Alterações nos itens de trabalho que acompanho, como estado, comentários e arquivamento',
   itemEmailRoadmaps: 'Atualizações de status dos roteiros que sigo ou administro',
+  itemEmailRetros: 'Quando uma retrospectiva da qual participei é concluída, com seus itens e ações',
   itemEmailLoadError: 'Erro ao obter as suas preferências de e-mail',
   itemEmailSaved: 'Preferências de e-mail guardadas',
   itemEmailSaveError: 'Erro ao guardar as suas preferências de e-mail',

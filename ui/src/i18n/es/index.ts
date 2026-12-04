@@ -1395,7 +1395,7 @@ const es: Translation = {
   workItemWatchError: 'No se pudo cargar o cambiar el seguimiento.',
   richTextMention: 'Mencionar a una persona',
   notificationItemAssigned: '{actor:string} le asignó un elemento de trabajo',
-  itemEmailTitle: 'Correos de elementos de trabajo y hojas de ruta',
+  itemEmailTitle: 'Correos de elementos de trabajo, hojas de ruta y retros',
   itemEmailDescription:
     'Elija qué notificaciones de elementos de trabajo también se le envían por correo. Solo una dirección de correo verificada las recibe.',
   itemEmailAssigned: 'Cuando me asignen un elemento de trabajo',
@@ -1403,6 +1403,7 @@ const es: Translation = {
   itemEmailReplies: 'Cuando alguien responda a mi comentario',
   itemEmailWatched: 'Cambios en los elementos de trabajo que sigo, como estado, comentarios y archivado',
   itemEmailRoadmaps: 'Actualizaciones de estado de las hojas de ruta que sigo o administro',
+  itemEmailRetros: 'Cuando se completa una retro en la que participé, con sus elementos y acciones',
   itemEmailLoadError: 'Error al recuperar sus preferencias de correo',
   itemEmailSaved: 'Preferencias de correo guardadas',
   itemEmailSaveError: 'Error al guardar sus preferencias de correo',

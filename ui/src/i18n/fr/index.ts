@@ -1404,7 +1404,7 @@ const fr: Translation = {
   workItemWatchError: 'Impossible de charger ou modifier le suivi.',
   richTextMention: 'Mentionner une personne',
   notificationItemAssigned: '{actor:string} vous a attribué un élément de travail',
-  itemEmailTitle: 'E-mails sur les éléments de travail et les feuilles de route',
+  itemEmailTitle: 'E-mails sur les éléments de travail, les feuilles de route et les rétros',
   itemEmailDescription:
     'Choisissez les notifications d’éléments de travail qui vous sont aussi envoyées par e-mail. Seule une adresse e-mail vérifiée les reçoit.',
   itemEmailAssigned: 'Quand un élément de travail m’est attribué',
@@ -1413,6 +1413,7 @@ const fr: Translation = {
   itemEmailWatched:
     'Modifications des éléments de travail que je suis, comme le statut, les commentaires et l’archivage',
   itemEmailRoadmaps: 'Mises à jour de statut des feuilles de route que je suis ou administre',
+  itemEmailRetros: 'Lorsqu’une rétro à laquelle j’ai participé est terminée, avec ses éléments et actions',
   itemEmailLoadError: 'Erreur lors de la récupération de vos préférences e-mail',
   itemEmailSaved: 'Préférences e-mail enregistrées',
   itemEmailSaveError: 'Erreur lors de l’enregistrement de vos préférences e-mail',

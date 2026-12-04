@@ -1390,7 +1390,7 @@ const en: BaseTranslation = {
   workItemWatchError: 'Failed to load or change watching.',
   richTextMention: 'Mention a person',
   notificationItemAssigned: '{actor:string} assigned you a work item',
-  itemEmailTitle: 'Work item and roadmap emails',
+  itemEmailTitle: 'Work item, roadmap and retro emails',
   itemEmailDescription:
     'Choose which work item notifications are also emailed to you. Only a verified email address receives them.',
   itemEmailAssigned: 'When I am assigned to a work item',
@@ -1398,6 +1398,7 @@ const en: BaseTranslation = {
   itemEmailReplies: 'When someone replies to my comment',
   itemEmailWatched: 'Changes to work items I watch, such as status, comments and archiving',
   itemEmailRoadmaps: 'Status updates on roadmaps I follow or administer',
+  itemEmailRetros: 'When a retro I joined is completed, with its items and actions',
   itemEmailLoadError: 'Error retrieving your email preferences',
   itemEmailSaved: 'Email preferences saved',
   itemEmailSaveError: 'Error saving your email preferences',

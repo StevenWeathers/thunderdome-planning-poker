@@ -5591,7 +5591,7 @@ type RootTranslation = {
 	 */
 	notificationItemAssigned: RequiredParams<'actor'>
 	/**
-	 * W​o​r​k​ ​i​t​e​m​ ​a​n​d​ ​r​o​a​d​m​a​p​ ​e​m​a​i​l​s
+	 * W​o​r​k​ ​i​t​e​m​,​ ​r​o​a​d​m​a​p​ ​a​n​d​ ​r​e​t​r​o​ ​e​m​a​i​l​s
 	 */
 	itemEmailTitle: string
 	/**
@@ -5618,6 +5618,10 @@ type RootTranslation = {
 	 * S​t​a​t​u​s​ ​u​p​d​a​t​e​s​ ​o​n​ ​r​o​a​d​m​a​p​s​ ​I​ ​f​o​l​l​o​w​ ​o​r​ ​a​d​m​i​n​i​s​t​e​r
 	 */
 	itemEmailRoadmaps: string
+	/**
+	 * W​h​e​n​ ​a​ ​r​e​t​r​o​ ​I​ ​j​o​i​n​e​d​ ​i​s​ ​c​o​m​p​l​e​t​e​d​,​ ​w​i​t​h​ ​i​t​s​ ​i​t​e​m​s​ ​a​n​d​ ​a​c​t​i​o​n​s
+	 */
+	itemEmailRetros: string
 	/**
 	 * E​r​r​o​r​ ​r​e​t​r​i​e​v​i​n​g​ ​y​o​u​r​ ​e​m​a​i​l​ ​p​r​e​f​e​r​e​n​c​e​s
 	 */
@@ -14541,7 +14545,7 @@ export type TranslationFunctions = {
 	 */
 	notificationItemAssigned: (arg: { actor: string }) => LocalizedString
 	/**
-	 * Work item and roadmap emails
+	 * Work item, roadmap and retro emails
 	 */
 	itemEmailTitle: () => LocalizedString
 	/**
@@ -14568,6 +14572,10 @@ export type TranslationFunctions = {
 	 * Status updates on roadmaps I follow or administer
 	 */
 	itemEmailRoadmaps: () => LocalizedString
+	/**
+	 * When a retro I joined is completed, with its items and actions
+	 */
+	itemEmailRetros: () => LocalizedString
 	/**
 	 * Error retrieving your email preferences
 	 */

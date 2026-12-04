@@ -47466,6 +47466,10 @@ const docTemplate = `{
                 "replies": {
                     "type": "boolean"
                 },
+                "retros": {
+                    "description": "Retros is the overview emailed when a retro the person joined is completed",
+                    "type": "boolean"
+                },
                 "roadmaps": {
                     "description": "Roadmaps is the status updates of the roadmaps a person follows or administers",
                     "type": "boolean"

@@ -1404,7 +1404,7 @@ const de: Translation = {
   workItemWatchError: 'Beobachtung konnte nicht geladen oder geändert werden.',
   richTextMention: 'Person erwähnen',
   notificationItemAssigned: '{actor:string} hat Ihnen ein Arbeitselement zugewiesen',
-  itemEmailTitle: 'E-Mails zu Arbeitselementen und Roadmaps',
+  itemEmailTitle: 'E-Mails zu Arbeitselementen, Roadmaps und Retros',
   itemEmailDescription:
     'Wählen Sie, welche Benachrichtigungen zu Arbeitselementen Ihnen auch per E-Mail gesendet werden. Nur eine verifizierte E-Mail-Adresse erhält sie.',
   itemEmailAssigned: 'Wenn mir ein Arbeitselement zugewiesen wird',
@@ -1412,6 +1412,7 @@ const de: Translation = {
   itemEmailReplies: 'Wenn jemand auf meinen Kommentar antwortet',
   itemEmailWatched: 'Änderungen an Arbeitselementen, die ich beobachte, wie Status, Kommentare und Archivierung',
   itemEmailRoadmaps: 'Status-Updates von Roadmaps, denen ich folge oder die ich verwalte',
+  itemEmailRetros: 'Wenn eine Retro, an der ich teilgenommen habe, abgeschlossen wird, mit Beiträgen und Aktionen',
   itemEmailLoadError: 'Fehler beim Abrufen Ihrer E-Mail-Einstellungen',
   itemEmailSaved: 'E-Mail-Einstellungen gespeichert',
   itemEmailSaveError: 'Fehler beim Speichern Ihrer E-Mail-Einstellungen',

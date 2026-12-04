@@ -1386,7 +1386,7 @@ const fa: Translation = {
   workItemWatchError: 'بارگیری یا تغییر دنبال کردن ناموفق بود.',
   richTextMention: 'اشاره به شخص',
   notificationItemAssigned: '{actor:string} یک مورد کاری به شما واگذار کرد',
-  itemEmailTitle: 'ایمیل‌های موارد کاری و نقشه‌های راه',
+  itemEmailTitle: 'ایمیل‌های موارد کاری، نقشه‌های راه و رترو‌ها',
   itemEmailDescription:
     'انتخاب کنید کدام اعلان‌های موارد کاری برای شما ایمیل هم شوند. فقط نشانی ایمیل تأییدشده آن‌ها را دریافت می‌کند.',
   itemEmailAssigned: 'وقتی یک مورد کاری به من واگذار می‌شود',
@@ -1394,6 +1394,7 @@ const fa: Translation = {
   itemEmailReplies: 'وقتی کسی به نظر من پاسخ می‌دهد',
   itemEmailWatched: 'تغییرات موارد کاری که دنبال می‌کنم، مانند وضعیت، نظرها و بایگانی',
   itemEmailRoadmaps: 'به‌روزرسانی‌های وضعیت نقشه‌های راهی که دنبال یا مدیریت می‌کنم',
+  itemEmailRetros: 'وقتی رتروی که در آن شرکت کردم کامل می‌شود، همراه با موارد و اقدامات آن',
   itemEmailLoadError: 'خطا در دریافت تنظیمات ایمیل شما',
   itemEmailSaved: 'تنظیمات ایمیل ذخیره شد',
   itemEmailSaveError: 'خطا در ذخیره تنظیمات ایمیل شما',

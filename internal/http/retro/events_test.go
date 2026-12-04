@@ -8,6 +8,8 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/uptrace/opentelemetry-go-extra/otelzap"
+	"go.uber.org/zap"
 )
 
 type extendPhaseStub struct {
@@ -82,4 +84,59 @@ func TestEditRetroDoesNotBroadcastFacilitatorCode(t *testing.T) {
 	assert.Equal(t, "top-secret", stub.facilitatorCode, "the code is still saved")
 	assert.NotContains(t, string(msg), "top-secret")
 	assert.Contains(t, string(msg), "join", "participants still receive the join code")
+}
+
+type completedEmailStub struct {
+	RetroDataSvc
+	users []*thunderdome.RetroUser
+}
+
+func (s *completedEmailStub) RetroGetCompletedEmailUsers(context.Context, string) ([]*thunderdome.RetroUser, error) {
+	return s.users, nil
+}
+
+type templateStub struct{}
+
+func (templateStub) GetTemplateByID(context.Context, string) (*thunderdome.RetroTemplate, error) {
+	return &thunderdome.RetroTemplate{}, nil
+}
+
+type overviewMailer struct {
+	sent []string
+}
+
+func (m *overviewMailer) SendRetroOverview(_ *thunderdome.Retro, _ *thunderdome.RetroTemplate, _ string, email string) error {
+	m.sent = append(m.sent, email)
+	return nil
+}
+
+func TestSendCompletedEmails(t *testing.T) {
+	tests := []struct {
+		name  string
+		users []*thunderdome.RetroUser
+		want  []string
+	}{
+		{
+			name:  "emails the attendees it is given",
+			users: []*thunderdome.RetroUser{{Name: "A", Email: "a@example.com"}, {Name: "B", Email: "b@example.com"}},
+			want:  []string{"a@example.com", "b@example.com"},
+		},
+		{name: "emails no one when everyone opted out", users: []*thunderdome.RetroUser{}, want: nil},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			mailer := &overviewMailer{}
+			s := &Service{
+				RetroService:    &completedEmailStub{users: tt.users},
+				TemplateService: templateStub{},
+				EmailService:    mailer,
+				logger:          otelzap.New(zap.NewNop()),
+			}
+
+			s.SendCompletedEmails(&thunderdome.Retro{ID: "retro"})
+
+			assert.Equal(t, tt.want, mailer.sent)
+		})
+	}
 }

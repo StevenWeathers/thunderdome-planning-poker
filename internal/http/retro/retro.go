@@ -43,6 +43,7 @@ type RetroDataSvc interface {
 	RetroGetByID(retroID string, userID string) (*thunderdome.Retro, error)
 	RetroConfirmFacilitator(retroID string, userID string) error
 	RetroGetUsers(retroID string) []*thunderdome.RetroUser
+	RetroGetCompletedEmailUsers(ctx context.Context, retroID string) ([]*thunderdome.RetroUser, error)
 	RetroAddUser(retroID string, userID string) ([]*thunderdome.RetroUser, error)
 	RetroFacilitatorAdd(retroID string, userID string) ([]string, error)
 	RetroFacilitatorRemove(retroID string, userID string) ([]string, error)

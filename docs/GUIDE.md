@@ -122,7 +122,7 @@ dismiss them.
 Work item notifications (assigned, mentioned, replies and changes to items you watch), and status updates on roadmaps you
 follow or administer, can also be emailed. An admin
 turns this on with `config.item_email_notifications` and SMTP, see [Configuration](CONFIGURATION.md). Then, on your
-[Profile](#profile), under **Work item and roadmap emails**, choose which of the five kinds you want by email. They are all on until
+[Profile](#profile), under **Work item, roadmap and retro emails**, choose which of the five work item and roadmap kinds you want by email. They are all on until
 you turn them off. Only a verified email address is emailed, each email links to the work item and to those choices,
 and one that couldn't be sent is tried again a few times.
 
@@ -488,6 +488,10 @@ Retrospectives happen in phases. The first phase is the Prime Directive. You may
    Export the Retro
 
 ![Retrospective](img/retrospective.png)
+
+When a retro is completed, an overview of its items and action items is emailed to the registered attendees with an
+email address (guests have none), if the instance has SMTP enabled. On your [Profile](#profile), under **Work item,
+roadmap and retro emails**, turn off the retro choice to stop receiving them. It is on until you turn it off.
 
 ### Create a Retro
 

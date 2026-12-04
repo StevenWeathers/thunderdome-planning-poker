@@ -1399,7 +1399,7 @@ const it: Translation = {
   workItemWatchError: 'Impossibile caricare o modificare il monitoraggio.',
   richTextMention: 'Menziona una persona',
   notificationItemAssigned: '{actor:string} ti ha assegnato un elemento di lavoro',
-  itemEmailTitle: 'E-mail su elementi di lavoro e roadmap',
+  itemEmailTitle: 'E-mail su elementi di lavoro, roadmap e retrospettive',
   itemEmailDescription:
     'Scegli quali notifiche degli elementi di lavoro ricevere anche via email. Solo un indirizzo email verificato le riceve.',
   itemEmailAssigned: 'Quando mi viene assegnato un elemento di lavoro',
@@ -1407,6 +1407,7 @@ const it: Translation = {
   itemEmailReplies: 'Quando qualcuno risponde al mio commento',
   itemEmailWatched: 'Modifiche agli elementi di lavoro che seguo, come stato, commenti e archiviazione',
   itemEmailRoadmaps: 'Aggiornamenti di stato delle roadmap che seguo o amministro',
+  itemEmailRetros: 'Quando una retrospettiva a cui ho partecipato viene completata, con elementi e azioni',
   itemEmailLoadError: 'Errore durante il recupero delle preferenze email',
   itemEmailSaved: 'Preferenze email salvate',
   itemEmailSaveError: 'Errore durante il salvataggio delle preferenze email',

@@ -44,6 +44,38 @@ func (d *Service) RetroGetUsers(retroID string) []*thunderdome.RetroUser {
 	return users
 }
 
+// RetroGetCompletedEmailUsers retrieves the users of a retro to be emailed its overview: those with an email address,
+// except who turned retro emails off
+func (d *Service) RetroGetCompletedEmailUsers(ctx context.Context, retroID string) ([]*thunderdome.RetroUser, error) {
+	users := make([]*thunderdome.RetroUser, 0)
+	rows, err := d.DB.QueryContext(ctx,
+		`SELECT u.id, u.name, u.email
+		FROM thunderdome.retro_user su
+		JOIN thunderdome.users u ON su.user_id = u.id
+		LEFT JOIN thunderdome.user_item_email_preference p ON p.user_id = u.id
+		WHERE su.retro_id = $1 AND COALESCE(u.email, '') <> '' AND COALESCE(p.retros, true)
+		ORDER BY u.name;`,
+		retroID,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("get retro completed email users error: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var ru thunderdome.RetroUser
+		if err := rows.Scan(&ru.ID, &ru.Name, &ru.Email); err != nil {
+			return nil, fmt.Errorf("get retro completed email users error: %w", err)
+		}
+		users = append(users, &ru)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("get retro completed email users error: %w", err)
+	}
+
+	return users, nil
+}
+
 // CanUserAccessRetro checks whether a user may change a retro's actions: they joined, facilitate or own it,
 // or belong to (or administer) its team. Returns sql.ErrNoRows when the retro does not exist.
 func (d *Service) CanUserAccessRetro(ctx context.Context, retroID string, userID string) (bool, error) {
