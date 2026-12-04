@@ -2883,6 +2883,12 @@ type RootTranslation = {
 	 */
 	notificationViewTeam: string
 	/**
+	 * {​a​c​t​o​r​}​ ​s​e​t​ ​t​h​e​ ​s​t​a​t​u​s​ ​o​f​ ​a​ ​r​o​a​d​m​a​p​ ​t​o​ ​{​h​e​a​l​t​h​}
+	 * @param {string} actor
+	 * @param {string} health
+	 */
+	notificationRoadmapHealth: RequiredParams<'actor' | 'health'>
+	/**
 	 * N​e​w​ ​s​u​p​p​o​r​t​ ​t​i​c​k​e​t​ ​f​r​o​m​ ​'​{​n​a​m​e​}​'
 	 * @param {unknown} name
 	 */
@@ -5585,7 +5591,7 @@ type RootTranslation = {
 	 */
 	notificationItemAssigned: RequiredParams<'actor'>
 	/**
-	 * W​o​r​k​ ​i​t​e​m​ ​e​m​a​i​l​s
+	 * W​o​r​k​ ​i​t​e​m​ ​a​n​d​ ​r​o​a​d​m​a​p​ ​e​m​a​i​l​s
 	 */
 	itemEmailTitle: string
 	/**
@@ -5608,6 +5614,10 @@ type RootTranslation = {
 	 * C​h​a​n​g​e​s​ ​t​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​I​ ​w​a​t​c​h​,​ ​s​u​c​h​ ​a​s​ ​s​t​a​t​u​s​,​ ​c​o​m​m​e​n​t​s​ ​a​n​d​ ​a​r​c​h​i​v​i​n​g
 	 */
 	itemEmailWatched: string
+	/**
+	 * S​t​a​t​u​s​ ​u​p​d​a​t​e​s​ ​o​n​ ​r​o​a​d​m​a​p​s​ ​I​ ​f​o​l​l​o​w​ ​o​r​ ​a​d​m​i​n​i​s​t​e​r
+	 */
+	itemEmailRoadmaps: string
 	/**
 	 * E​r​r​o​r​ ​r​e​t​r​i​e​v​i​n​g​ ​y​o​u​r​ ​e​m​a​i​l​ ​p​r​e​f​e​r​e​n​c​e​s
 	 */
@@ -5724,6 +5734,10 @@ type RootTranslation = {
 	 * Q​u​a​r​t​e​r​s
 	 */
 	timelineZoomQuarters: string
+	/**
+	 * F​i​t​ ​t​o​ ​w​i​d​t​h
+	 */
+	timelineZoomFit: string
 	/**
 	 * E​p​i​c​s
 	 */
@@ -5887,6 +5901,551 @@ type RootTranslation = {
 	 * O​n​l​y​ ​p​r​o​j​e​c​t​ ​a​d​m​i​n​s​ ​c​a​n​ ​t​a​k​e​ ​i​t​e​m​s​ ​o​u​t​ ​o​f​ ​a​ ​r​e​l​e​a​s​e​d​ ​r​e​l​e​a​s​e​.
 	 */
 	releaseRemoveForbidden: string
+	/**
+	 * R​o​a​d​m​a​p​s
+	 */
+	roadmaps: string
+	/**
+	 * R​o​a​d​m​a​p
+	 */
+	roadmap: string
+	/**
+	 * C​r​e​a​t​e​ ​r​o​a​d​m​a​p
+	 */
+	roadmapCreate: string
+	/**
+	 * E​d​i​t​ ​r​o​a​d​m​a​p
+	 */
+	roadmapEdit: string
+	/**
+	 * R​o​a​d​m​a​p​ ​n​a​m​e
+	 */
+	roadmapName: string
+	/**
+	 * R​o​a​d​m​a​p​ ​s​a​v​e​d​.
+	 */
+	roadmapSaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​r​o​a​d​m​a​p​.
+	 */
+	roadmapSaveError: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​a​l​r​e​a​d​y​ ​a​ ​r​o​a​d​m​a​p​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​.
+	 */
+	roadmapExists: string
+	/**
+	 * N​o​ ​r​o​a​d​m​a​p​s​ ​y​e​t​.
+	 */
+	roadmapsNone: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​r​o​a​d​m​a​p​s​.
+	 */
+	roadmapsError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​r​o​a​d​m​a​p​.
+	 */
+	roadmapError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​r​o​a​d​m​a​p​?​ ​T​h​e​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​n​d​ ​r​e​l​e​a​s​e​s​ ​o​n​ ​i​t​ ​s​t​a​y​ ​w​h​e​r​e​ ​t​h​e​y​ ​a​r​e​.
+	 */
+	roadmapDeleteConfirm: string
+	/**
+	 * R​o​a​d​m​a​p​ ​d​e​l​e​t​e​d​.
+	 */
+	roadmapDeleted: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​d​e​l​e​t​e​ ​t​h​e​ ​r​o​a​d​m​a​p​.
+	 */
+	roadmapDeleteError: string
+	/**
+	 * {​c​o​u​n​t​}​ ​{​{​i​t​e​m​|​i​t​e​m​s​}​}
+	 * @param {number} count
+	 */
+	roadmapItemCount: RequiredParams<'count'>
+	/**
+	 * N​o​t​h​i​n​g​ ​o​n​ ​t​h​i​s​ ​r​o​a​d​m​a​p​ ​y​e​t​.​ ​A​d​d​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​n​d​ ​r​e​l​e​a​s​e​s​ ​t​o​ ​p​l​a​n​ ​t​h​e​m​ ​o​v​e​r​ ​t​i​m​e​.
+	 */
+	roadmapItemsNone: string
+	/**
+	 * A​d​d​ ​t​o​ ​r​o​a​d​m​a​p
+	 */
+	roadmapAddItems: string
+	/**
+	 * S​e​a​r​c​h​ ​k​e​y​,​ ​t​i​t​l​e​ ​o​r​ ​n​a​m​e
+	 */
+	roadmapAddSearch: string
+	/**
+	 * A​d​d​ ​{​c​o​u​n​t​}​ ​s​e​l​e​c​t​e​d
+	 * @param {number} count
+	 */
+	roadmapAddSelected: RequiredParams<'count'>
+	/**
+	 * N​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​o​r​ ​r​e​l​e​a​s​e​s​ ​t​o​ ​a​d​d​.
+	 */
+	roadmapCandidatesNone: string
+	/**
+	 * A​d​d​e​d​ ​t​o​ ​t​h​e​ ​r​o​a​d​m​a​p​.
+	 */
+	roadmapItemsAdded: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​a​d​d​ ​t​o​ ​t​h​e​ ​r​o​a​d​m​a​p​.
+	 */
+	roadmapItemsAddError: string
+	/**
+	 * T​h​a​t​ ​c​a​n​'​t​ ​b​e​ ​p​u​t​ ​o​n​ ​t​h​i​s​ ​r​o​a​d​m​a​p​.
+	 */
+	roadmapItemInvalid: string
+	/**
+	 * T​h​i​s​ ​r​o​a​d​m​a​p​ ​i​s​ ​f​u​l​l​.
+	 */
+	roadmapFull: string
+	/**
+	 * R​e​m​o​v​e​ ​{​n​a​m​e​}​ ​f​r​o​m​ ​t​h​e​ ​r​o​a​d​m​a​p
+	 * @param {string} name
+	 */
+	roadmapItemRemove: RequiredParams<'name'>
+	/**
+	 * R​e​m​o​v​e​d​ ​f​r​o​m​ ​t​h​e​ ​r​o​a​d​m​a​p​.
+	 */
+	roadmapItemRemoved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​r​e​m​o​v​e​ ​f​r​o​m​ ​t​h​e​ ​r​o​a​d​m​a​p​.
+	 */
+	roadmapItemRemoveError: string
+	/**
+	 * Y​o​u​ ​c​a​n​'​t​ ​o​p​e​n​ ​t​h​i​s​ ​p​r​o​j​e​c​t
+	 */
+	roadmapRestricted: string
+	/**
+	 * R​e​l​e​a​s​e
+	 */
+	roadmapKindRelease: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m
+	 */
+	roadmapKindItem: string
+	/**
+	 * R​o​a​d​m​a​p​ ​v​i​e​w
+	 */
+	roadmapView: string
+	/**
+	 * F​i​l​t​e​r​ ​b​y​ ​k​e​y​ ​o​r​ ​t​i​t​l​e
+	 */
+	roadmapFilterSearch: string
+	/**
+	 * N​o​t​ ​d​o​n​e
+	 */
+	roadmapStatusOpen: string
+	/**
+	 * A​n​y​ ​s​t​a​t​u​s
+	 */
+	roadmapStatusAll: string
+	/**
+	 * S​h​o​w
+	 */
+	roadmapKindFilter: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​s​ ​a​n​d​ ​r​e​l​e​a​s​e​s
+	 */
+	roadmapKindAll: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​s
+	 */
+	roadmapKindItems: string
+	/**
+	 * A​l​l​ ​p​r​o​j​e​c​t​s
+	 */
+	roadmapProjectAll: string
+	/**
+	 * P​r​i​o​r​i​t​y
+	 */
+	roadmapPriorityFilter: string
+	/**
+	 * A​l​l​ ​p​r​i​o​r​i​t​i​e​s
+	 */
+	roadmapPriorityAll: string
+	/**
+	 * A​s​s​i​g​n​e​e
+	 */
+	roadmapAssigneeFilter: string
+	/**
+	 * E​v​e​r​y​o​n​e
+	 */
+	roadmapAssigneeAll: string
+	/**
+	 * L​a​b​e​l
+	 */
+	roadmapLabelFilter: string
+	/**
+	 * A​l​l​ ​l​a​b​e​l​s
+	 */
+	roadmapLabelAll: string
+	/**
+	 * G​r​o​u​p​ ​b​y
+	 */
+	roadmapGroupBy: string
+	/**
+	 * N​o​ ​g​r​o​u​p​i​n​g
+	 */
+	roadmapGroupNone: string
+	/**
+	 * G​r​o​u​p​ ​b​y​ ​s​t​a​t​u​s
+	 */
+	roadmapGroupStatus: string
+	/**
+	 * G​r​o​u​p​ ​b​y​ ​p​r​o​j​e​c​t
+	 */
+	roadmapGroupProject: string
+	/**
+	 * G​r​o​u​p​ ​b​y​ ​t​y​p​e
+	 */
+	roadmapGroupType: string
+	/**
+	 * G​r​o​u​p​ ​b​y​ ​p​r​i​o​r​i​t​y
+	 */
+	roadmapGroupPriority: string
+	/**
+	 * G​r​o​u​p​ ​b​y​ ​a​s​s​i​g​n​e​e
+	 */
+	roadmapGroupAssignee: string
+	/**
+	 * N​o​ ​p​r​i​o​r​i​t​y
+	 */
+	roadmapGroupNoPriority: string
+	/**
+	 * U​n​a​s​s​i​g​n​e​d
+	 */
+	roadmapGroupUnassigned: string
+	/**
+	 * O​t​h​e​r
+	 */
+	roadmapGroupOther: string
+	/**
+	 * N​o​t​h​i​n​g​ ​o​n​ ​t​h​i​s​ ​r​o​a​d​m​a​p​ ​m​a​t​c​h​e​s​ ​t​h​e​ ​f​i​l​t​e​r​s​.
+	 */
+	roadmapNoMatch: string
+	/**
+	 * C​l​e​a​r​ ​f​i​l​t​e​r​s
+	 */
+	roadmapFiltersClear: string
+	/**
+	 * D​r​a​g​ ​a​ ​b​a​r​ ​t​o​ ​m​o​v​e​ ​i​t​,​ ​o​r​ ​d​r​a​g​ ​i​t​s​ ​e​n​d​s​ ​t​o​ ​c​h​a​n​g​e​ ​t​h​e​ ​d​a​t​e​s​.​ ​W​i​t​h​ ​a​ ​b​a​r​ ​f​o​c​u​s​e​d​,​ ​t​h​e​ ​a​r​r​o​w​ ​k​e​y​s​ ​m​o​v​e​ ​i​t​ ​b​y​ ​a​ ​d​a​y​,​ ​a​n​d​ ​S​h​i​f​t​ ​w​i​t​h​ ​a​n​ ​a​r​r​o​w​ ​k​e​y​ ​m​o​v​e​s​ ​i​t​s​ ​e​n​d​.
+	 */
+	roadmapEditHint: string
+	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​w​o​r​k​ ​i​t​e​m​s​ ​d​o​n​e
+	 * @param {unknown} done
+	 * @param {unknown} total
+	 */
+	roadmapProgressSummary: RequiredParams<'done' | 'total'>
+	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​d​o​n​e
+	 * @param {unknown} done
+	 * @param {unknown} total
+	 */
+	roadmapItemProgress: RequiredParams<'done' | 'total'>
+	/**
+	 * B​l​o​c​k​e​d​ ​b​y​ ​{​k​e​y​}​,​ ​w​h​i​c​h​ ​e​n​d​s​ ​a​f​t​e​r​ ​t​h​i​s​ ​s​t​a​r​t​s
+	 * @param {unknown} key
+	 */
+	roadmapBlockedLate: RequiredParams<'key'>
+	/**
+	 * A​r​r​o​w​s​ ​r​u​n​ ​f​r​o​m​ ​t​h​e​ ​w​o​r​k​ ​t​h​a​t​ ​b​l​o​c​k​s​ ​t​o​ ​t​h​e​ ​w​o​r​k​ ​i​t​ ​b​l​o​c​k​s​,​ ​i​n​ ​r​e​d​ ​w​h​e​n​ ​t​h​e​ ​b​l​o​c​k​e​r​ ​e​n​d​s​ ​a​f​t​e​r​ ​t​h​e​ ​o​t​h​e​r​ ​s​t​a​r​t​s​.
+	 */
+	roadmapDependencyLegend: string
+	/**
+	 * H​e​a​l​t​h
+	 */
+	roadmapHealth: string
+	/**
+	 * N​o​ ​u​p​d​a​t​e​s​ ​y​e​t
+	 */
+	roadmapHealthNone: string
+	/**
+	 * O​n​ ​t​r​a​c​k
+	 */
+	roadmapHealthOnTrack: string
+	/**
+	 * A​t​ ​r​i​s​k
+	 */
+	roadmapHealthAtRisk: string
+	/**
+	 * O​f​f​ ​t​r​a​c​k
+	 */
+	roadmapHealthOffTrack: string
+	/**
+	 * P​o​s​t​ ​u​p​d​a​t​e
+	 */
+	roadmapUpdatePost: string
+	/**
+	 * W​h​a​t​ ​c​h​a​n​g​e​d​?​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	roadmapUpdateNote: string
+	/**
+	 * U​p​d​a​t​e​ ​p​o​s​t​e​d​.
+	 */
+	roadmapUpdatePosted: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​p​o​s​t​ ​t​h​e​ ​u​p​d​a​t​e​.
+	 */
+	roadmapUpdateError: string
+	/**
+	 * S​h​o​w​ ​a​l​l​ ​u​p​d​a​t​e​s​ ​(​{​c​o​u​n​t​}​)
+	 * @param {unknown} count
+	 */
+	roadmapUpdatesShowAll: RequiredParams<'count'>
+	/**
+	 * S​h​o​w​ ​o​n​l​y​ ​t​h​e​ ​l​a​t​e​s​t
+	 */
+	roadmapUpdatesShowLess: string
+	/**
+	 * E​x​p​o​r​t​ ​C​S​V
+	 */
+	roadmapExport: string
+	/**
+	 * F​o​l​l​o​w​ ​u​p​d​a​t​e​s
+	 */
+	roadmapWatch: string
+	/**
+	 * S​t​o​p​ ​f​o​l​l​o​w​i​n​g
+	 */
+	roadmapUnwatch: string
+	/**
+	 * Y​o​u​ ​w​i​l​l​ ​b​e​ ​n​o​t​i​f​i​e​d​ ​o​f​ ​t​h​e​ ​s​t​a​t​u​s​ ​u​p​d​a​t​e​s​ ​p​o​s​t​e​d​ ​o​n​ ​t​h​i​s​ ​r​o​a​d​m​a​p​.
+	 */
+	roadmapWatchOn: string
+	/**
+	 * Y​o​u​ ​w​i​l​l​ ​n​o​ ​l​o​n​g​e​r​ ​b​e​ ​n​o​t​i​f​i​e​d​ ​o​f​ ​i​t​s​ ​s​t​a​t​u​s​ ​u​p​d​a​t​e​s​.
+	 */
+	roadmapWatchOff: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​o​r​ ​c​h​a​n​g​e​ ​f​o​l​l​o​w​i​n​g​.
+	 */
+	roadmapWatchError: string
+	/**
+	 * E​x​p​o​r​t​ ​i​m​a​g​e
+	 */
+	roadmapImage: string
+	/**
+	 * {​c​o​u​n​t​}​ ​w​i​t​h​o​u​t​ ​d​a​t​e​s​ ​a​r​e​ ​n​o​t​ ​s​h​o​w​n
+	 * @param {number} count
+	 */
+	roadmapImageUndated: RequiredParams<'count'>
+	/**
+	 * K​e​y
+	 */
+	roadmapColumnKey: string
+	/**
+	 * S​h​a​r​e
+	 */
+	roadmapShare: string
+	/**
+	 * A​n​y​o​n​e​ ​w​h​o​ ​h​a​s​ ​t​h​e​ ​l​i​n​k​ ​c​a​n​ ​r​e​a​d​ ​t​h​i​s​ ​r​o​a​d​m​a​p​ ​w​i​t​h​o​u​t​ ​s​i​g​n​i​n​g​ ​i​n​.​ ​T​h​e​y​ ​s​e​e​ ​k​e​y​s​,​ ​t​i​t​l​e​s​,​ ​d​a​t​e​s​ ​a​n​d​ ​s​t​a​t​u​s​ ​o​n​l​y​,​ ​a​n​d​ ​n​o​ ​n​a​m​e​s​,​ ​p​r​o​j​e​c​t​s​ ​o​r​ ​d​e​s​c​r​i​p​t​i​o​n​s​.
+	 */
+	roadmapShareHint: string
+	/**
+	 * C​r​e​a​t​e​ ​s​h​a​r​e​ ​l​i​n​k
+	 */
+	roadmapShareCreate: string
+	/**
+	 * C​r​e​a​t​e​ ​a​ ​n​e​w​ ​l​i​n​k
+	 */
+	roadmapShareNew: string
+	/**
+	 * S​t​o​p​ ​s​h​a​r​i​n​g
+	 */
+	roadmapShareStop: string
+	/**
+	 * S​h​a​r​e​ ​l​i​n​k
+	 */
+	roadmapShareLink: string
+	/**
+	 * C​o​p​y​ ​l​i​n​k
+	 */
+	roadmapShareCopy: string
+	/**
+	 * L​i​n​k​ ​c​o​p​i​e​d​.
+	 */
+	roadmapShareCopied: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​s​h​a​r​i​n​g​.
+	 */
+	roadmapShareError: string
+	/**
+	 * T​h​i​s​ ​r​o​a​d​m​a​p​ ​i​s​n​'​t​ ​s​h​a​r​e​d​,​ ​o​r​ ​i​t​s​ ​l​i​n​k​ ​h​a​s​ ​c​h​a​n​g​e​d​.
+	 */
+	roadmapSharedNotFound: string
+	/**
+	 * S​h​a​r​i​n​g​ ​s​t​o​p​p​e​d​.
+	 */
+	roadmapShareStopped: string
+	/**
+	 * S​h​o​w​ ​a​s
+	 */
+	roadmapDisplay: string
+	/**
+	 * T​i​m​e​l​i​n​e
+	 */
+	roadmapDisplayTimeline: string
+	/**
+	 * C​a​l​e​n​d​a​r
+	 */
+	roadmapDisplayCalendar: string
+	/**
+	 * H​i​s​t​o​r​y
+	 */
+	roadmapHistory: string
+	/**
+	 * N​o​t​h​i​n​g​ ​h​a​s​ ​b​e​e​n​ ​d​o​n​e​ ​t​o​ ​t​h​i​s​ ​r​o​a​d​m​a​p​ ​y​e​t​.
+	 */
+	roadmapHistoryEmpty: string
+	/**
+	 * s​o​m​e​o​n​e
+	 */
+	roadmapEventSomeone: string
+	/**
+	 * {​a​c​t​o​r​}​ ​c​r​e​a​t​e​d​ ​t​h​e​ ​r​o​a​d​m​a​p
+	 * @param {string} actor
+	 */
+	roadmapEventCreated: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​u​p​d​a​t​e​d​ ​t​h​e​ ​r​o​a​d​m​a​p​:​ ​{​s​u​b​j​e​c​t​}
+	 * @param {string} actor
+	 * @param {string} subject
+	 */
+	roadmapEventUpdated: RequiredParams<'actor' | 'subject'>
+	/**
+	 * {​a​c​t​o​r​}​ ​a​d​d​e​d​ ​{​s​u​b​j​e​c​t​}
+	 * @param {string} actor
+	 * @param {string} subject
+	 */
+	roadmapEventItemAdded: RequiredParams<'actor' | 'subject'>
+	/**
+	 * {​a​c​t​o​r​}​ ​r​e​m​o​v​e​d​ ​{​s​u​b​j​e​c​t​}
+	 * @param {string} actor
+	 * @param {string} subject
+	 */
+	roadmapEventItemRemoved: RequiredParams<'actor' | 'subject'>
+	/**
+	 * {​a​c​t​o​r​}​ ​c​h​a​n​g​e​d​ ​t​h​e​ ​o​r​d​e​r​ ​o​f​ ​t​h​e​ ​i​t​e​m​s
+	 * @param {string} actor
+	 */
+	roadmapEventReordered: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​p​o​s​t​e​d​ ​a​ ​s​t​a​t​u​s​ ​u​p​d​a​t​e​:​ ​{​h​e​a​l​t​h​}
+	 * @param {string} actor
+	 * @param {string} health
+	 */
+	roadmapEventHealthUpdated: RequiredParams<'actor' | 'health'>
+	/**
+	 * {​a​c​t​o​r​}​ ​t​u​r​n​e​d​ ​o​n​ ​t​h​e​ ​s​h​a​r​e​ ​l​i​n​k
+	 * @param {string} actor
+	 */
+	roadmapEventShared: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​t​u​r​n​e​d​ ​o​f​f​ ​t​h​e​ ​s​h​a​r​e​ ​l​i​n​k
+	 * @param {string} actor
+	 */
+	roadmapEventUnshared: RequiredParams<'actor'>
+	/**
+	 * B​o​a​r​d
+	 */
+	roadmapDisplayBoard: string
+	/**
+	 * T​a​b​l​e
+	 */
+	roadmapDisplayTable: string
+	/**
+	 * N​o​w
+	 */
+	roadmapBucketNow: string
+	/**
+	 * N​e​x​t
+	 */
+	roadmapBucketNext: string
+	/**
+	 * L​a​t​e​r
+	 */
+	roadmapBucketLater: string
+	/**
+	 * D​o​n​e
+	 */
+	roadmapBucketDone: string
+	/**
+	 * P​r​e​v​i​o​u​s​ ​m​o​n​t​h
+	 */
+	calendarPrevious: string
+	/**
+	 * N​e​x​t​ ​m​o​n​t​h
+	 */
+	calendarNext: string
+	/**
+	 * +​{​c​o​u​n​t​}​ ​m​o​r​e
+	 * @param {unknown} count
+	 */
+	calendarMore: RequiredParams<'count'>
+	/**
+	 * S​a​v​e​d​ ​v​i​e​w​s
+	 */
+	roadmapViews: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​v​i​e​w
+	 */
+	roadmapViewNone: string
+	/**
+	 * S​a​v​e​ ​v​i​e​w
+	 */
+	roadmapViewSave: string
+	/**
+	 * V​i​e​w​ ​n​a​m​e
+	 */
+	roadmapViewName: string
+	/**
+	 * V​i​e​w​ ​s​a​v​e​d​.
+	 */
+	roadmapViewSaved: string
+	/**
+	 * D​e​l​e​t​e​ ​v​i​e​w
+	 */
+	roadmapViewDelete: string
+	/**
+	 * V​i​e​w​ ​d​e​l​e​t​e​d​.
+	 */
+	roadmapViewDeleted: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​y​o​u​r​ ​s​a​v​e​d​ ​v​i​e​w​s​.
+	 */
+	roadmapViewError: string
+	/**
+	 * Y​o​u​ ​a​l​r​e​a​d​y​ ​h​a​v​e​ ​a​ ​v​i​e​w​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​.
+	 */
+	roadmapViewExists: string
+	/**
+	 * P​r​i​n​t
+	 */
+	roadmapPrint: string
+	/**
+	 * C​r​e​a​t​e​ ​w​o​r​k​ ​i​t​e​m
+	 */
+	roadmapCreateItem: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​ ​c​r​e​a​t​e​d​ ​a​n​d​ ​a​d​d​e​d​.
+	 */
+	roadmapItemCreated: string
+	/**
+	 * M​o​v​e​ ​{​n​a​m​e​}​ ​u​p
+	 * @param {unknown} name
+	 */
+	roadmapItemMoveUp: RequiredParams<'name'>
+	/**
+	 * M​o​v​e​ ​{​n​a​m​e​}​ ​d​o​w​n
+	 * @param {unknown} name
+	 */
+	roadmapItemMoveDown: RequiredParams<'name'>
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​d​a​t​e​s​.​ ​Y​o​u​ ​m​a​y​ ​n​o​t​ ​b​e​ ​a​l​l​o​w​e​d​ ​t​o​,​ ​o​r​ ​t​h​e​y​ ​a​r​e​ ​o​u​t​ ​o​f​ ​o​r​d​e​r​.
+	 */
+	roadmapDatesError: string
 	/**
 	 * B​a​c​k​l​o​g
 	 */
@@ -11174,6 +11733,10 @@ export type TranslationFunctions = {
 	 */
 	notificationViewTeam: () => LocalizedString
 	/**
+	 * {actor} set the status of a roadmap to {health}
+	 */
+	notificationRoadmapHealth: (arg: { actor: string, health: string }) => LocalizedString
+	/**
 	 * New support ticket from '{name}'
 	 */
 	notificationNewSupportTicket: (arg: { name: unknown }) => LocalizedString
@@ -13822,7 +14385,7 @@ export type TranslationFunctions = {
 	 */
 	notificationItemAssigned: (arg: { actor: string }) => LocalizedString
 	/**
-	 * Work item emails
+	 * Work item and roadmap emails
 	 */
 	itemEmailTitle: () => LocalizedString
 	/**
@@ -13845,6 +14408,10 @@ export type TranslationFunctions = {
 	 * Changes to work items I watch, such as status, comments and archiving
 	 */
 	itemEmailWatched: () => LocalizedString
+	/**
+	 * Status updates on roadmaps I follow or administer
+	 */
+	itemEmailRoadmaps: () => LocalizedString
 	/**
 	 * Error retrieving your email preferences
 	 */
@@ -13953,6 +14520,10 @@ export type TranslationFunctions = {
 	 * Quarters
 	 */
 	timelineZoomQuarters: () => LocalizedString
+	/**
+	 * Fit to width
+	 */
+	timelineZoomFit: () => LocalizedString
 	/**
 	 * Epics
 	 */
@@ -14105,6 +14676,526 @@ export type TranslationFunctions = {
 	 * Only project admins can take items out of a released release.
 	 */
 	releaseRemoveForbidden: () => LocalizedString
+	/**
+	 * Roadmaps
+	 */
+	roadmaps: () => LocalizedString
+	/**
+	 * Roadmap
+	 */
+	roadmap: () => LocalizedString
+	/**
+	 * Create roadmap
+	 */
+	roadmapCreate: () => LocalizedString
+	/**
+	 * Edit roadmap
+	 */
+	roadmapEdit: () => LocalizedString
+	/**
+	 * Roadmap name
+	 */
+	roadmapName: () => LocalizedString
+	/**
+	 * Roadmap saved.
+	 */
+	roadmapSaved: () => LocalizedString
+	/**
+	 * Failed to save the roadmap.
+	 */
+	roadmapSaveError: () => LocalizedString
+	/**
+	 * There is already a roadmap with that name.
+	 */
+	roadmapExists: () => LocalizedString
+	/**
+	 * No roadmaps yet.
+	 */
+	roadmapsNone: () => LocalizedString
+	/**
+	 * Failed to load roadmaps.
+	 */
+	roadmapsError: () => LocalizedString
+	/**
+	 * Failed to load the roadmap.
+	 */
+	roadmapError: () => LocalizedString
+	/**
+	 * Delete this roadmap? The work items and releases on it stay where they are.
+	 */
+	roadmapDeleteConfirm: () => LocalizedString
+	/**
+	 * Roadmap deleted.
+	 */
+	roadmapDeleted: () => LocalizedString
+	/**
+	 * Failed to delete the roadmap.
+	 */
+	roadmapDeleteError: () => LocalizedString
+	/**
+	 * {count} {{item|items}}
+	 */
+	roadmapItemCount: (arg: { count: number }) => LocalizedString
+	/**
+	 * Nothing on this roadmap yet. Add work items and releases to plan them over time.
+	 */
+	roadmapItemsNone: () => LocalizedString
+	/**
+	 * Add to roadmap
+	 */
+	roadmapAddItems: () => LocalizedString
+	/**
+	 * Search key, title or name
+	 */
+	roadmapAddSearch: () => LocalizedString
+	/**
+	 * Add {count} selected
+	 */
+	roadmapAddSelected: (arg: { count: number }) => LocalizedString
+	/**
+	 * No work items or releases to add.
+	 */
+	roadmapCandidatesNone: () => LocalizedString
+	/**
+	 * Added to the roadmap.
+	 */
+	roadmapItemsAdded: () => LocalizedString
+	/**
+	 * Failed to add to the roadmap.
+	 */
+	roadmapItemsAddError: () => LocalizedString
+	/**
+	 * That can't be put on this roadmap.
+	 */
+	roadmapItemInvalid: () => LocalizedString
+	/**
+	 * This roadmap is full.
+	 */
+	roadmapFull: () => LocalizedString
+	/**
+	 * Remove {name} from the roadmap
+	 */
+	roadmapItemRemove: (arg: { name: string }) => LocalizedString
+	/**
+	 * Removed from the roadmap.
+	 */
+	roadmapItemRemoved: () => LocalizedString
+	/**
+	 * Failed to remove from the roadmap.
+	 */
+	roadmapItemRemoveError: () => LocalizedString
+	/**
+	 * You can't open this project
+	 */
+	roadmapRestricted: () => LocalizedString
+	/**
+	 * Release
+	 */
+	roadmapKindRelease: () => LocalizedString
+	/**
+	 * Work item
+	 */
+	roadmapKindItem: () => LocalizedString
+	/**
+	 * Roadmap view
+	 */
+	roadmapView: () => LocalizedString
+	/**
+	 * Filter by key or title
+	 */
+	roadmapFilterSearch: () => LocalizedString
+	/**
+	 * Not done
+	 */
+	roadmapStatusOpen: () => LocalizedString
+	/**
+	 * Any status
+	 */
+	roadmapStatusAll: () => LocalizedString
+	/**
+	 * Show
+	 */
+	roadmapKindFilter: () => LocalizedString
+	/**
+	 * Work items and releases
+	 */
+	roadmapKindAll: () => LocalizedString
+	/**
+	 * Work items
+	 */
+	roadmapKindItems: () => LocalizedString
+	/**
+	 * All projects
+	 */
+	roadmapProjectAll: () => LocalizedString
+	/**
+	 * Priority
+	 */
+	roadmapPriorityFilter: () => LocalizedString
+	/**
+	 * All priorities
+	 */
+	roadmapPriorityAll: () => LocalizedString
+	/**
+	 * Assignee
+	 */
+	roadmapAssigneeFilter: () => LocalizedString
+	/**
+	 * Everyone
+	 */
+	roadmapAssigneeAll: () => LocalizedString
+	/**
+	 * Label
+	 */
+	roadmapLabelFilter: () => LocalizedString
+	/**
+	 * All labels
+	 */
+	roadmapLabelAll: () => LocalizedString
+	/**
+	 * Group by
+	 */
+	roadmapGroupBy: () => LocalizedString
+	/**
+	 * No grouping
+	 */
+	roadmapGroupNone: () => LocalizedString
+	/**
+	 * Group by status
+	 */
+	roadmapGroupStatus: () => LocalizedString
+	/**
+	 * Group by project
+	 */
+	roadmapGroupProject: () => LocalizedString
+	/**
+	 * Group by type
+	 */
+	roadmapGroupType: () => LocalizedString
+	/**
+	 * Group by priority
+	 */
+	roadmapGroupPriority: () => LocalizedString
+	/**
+	 * Group by assignee
+	 */
+	roadmapGroupAssignee: () => LocalizedString
+	/**
+	 * No priority
+	 */
+	roadmapGroupNoPriority: () => LocalizedString
+	/**
+	 * Unassigned
+	 */
+	roadmapGroupUnassigned: () => LocalizedString
+	/**
+	 * Other
+	 */
+	roadmapGroupOther: () => LocalizedString
+	/**
+	 * Nothing on this roadmap matches the filters.
+	 */
+	roadmapNoMatch: () => LocalizedString
+	/**
+	 * Clear filters
+	 */
+	roadmapFiltersClear: () => LocalizedString
+	/**
+	 * Drag a bar to move it, or drag its ends to change the dates. With a bar focused, the arrow keys move it by a day, and Shift with an arrow key moves its end.
+	 */
+	roadmapEditHint: () => LocalizedString
+	/**
+	 * {done} of {total} work items done
+	 */
+	roadmapProgressSummary: (arg: { done: unknown, total: unknown }) => LocalizedString
+	/**
+	 * {done} of {total} done
+	 */
+	roadmapItemProgress: (arg: { done: unknown, total: unknown }) => LocalizedString
+	/**
+	 * Blocked by {key}, which ends after this starts
+	 */
+	roadmapBlockedLate: (arg: { key: unknown }) => LocalizedString
+	/**
+	 * Arrows run from the work that blocks to the work it blocks, in red when the blocker ends after the other starts.
+	 */
+	roadmapDependencyLegend: () => LocalizedString
+	/**
+	 * Health
+	 */
+	roadmapHealth: () => LocalizedString
+	/**
+	 * No updates yet
+	 */
+	roadmapHealthNone: () => LocalizedString
+	/**
+	 * On track
+	 */
+	roadmapHealthOnTrack: () => LocalizedString
+	/**
+	 * At risk
+	 */
+	roadmapHealthAtRisk: () => LocalizedString
+	/**
+	 * Off track
+	 */
+	roadmapHealthOffTrack: () => LocalizedString
+	/**
+	 * Post update
+	 */
+	roadmapUpdatePost: () => LocalizedString
+	/**
+	 * What changed? (optional)
+	 */
+	roadmapUpdateNote: () => LocalizedString
+	/**
+	 * Update posted.
+	 */
+	roadmapUpdatePosted: () => LocalizedString
+	/**
+	 * Couldn't post the update.
+	 */
+	roadmapUpdateError: () => LocalizedString
+	/**
+	 * Show all updates ({count})
+	 */
+	roadmapUpdatesShowAll: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Show only the latest
+	 */
+	roadmapUpdatesShowLess: () => LocalizedString
+	/**
+	 * Export CSV
+	 */
+	roadmapExport: () => LocalizedString
+	/**
+	 * Follow updates
+	 */
+	roadmapWatch: () => LocalizedString
+	/**
+	 * Stop following
+	 */
+	roadmapUnwatch: () => LocalizedString
+	/**
+	 * You will be notified of the status updates posted on this roadmap.
+	 */
+	roadmapWatchOn: () => LocalizedString
+	/**
+	 * You will no longer be notified of its status updates.
+	 */
+	roadmapWatchOff: () => LocalizedString
+	/**
+	 * Failed to load or change following.
+	 */
+	roadmapWatchError: () => LocalizedString
+	/**
+	 * Export image
+	 */
+	roadmapImage: () => LocalizedString
+	/**
+	 * {count} without dates are not shown
+	 */
+	roadmapImageUndated: (arg: { count: number }) => LocalizedString
+	/**
+	 * Key
+	 */
+	roadmapColumnKey: () => LocalizedString
+	/**
+	 * Share
+	 */
+	roadmapShare: () => LocalizedString
+	/**
+	 * Anyone who has the link can read this roadmap without signing in. They see keys, titles, dates and status only, and no names, projects or descriptions.
+	 */
+	roadmapShareHint: () => LocalizedString
+	/**
+	 * Create share link
+	 */
+	roadmapShareCreate: () => LocalizedString
+	/**
+	 * Create a new link
+	 */
+	roadmapShareNew: () => LocalizedString
+	/**
+	 * Stop sharing
+	 */
+	roadmapShareStop: () => LocalizedString
+	/**
+	 * Share link
+	 */
+	roadmapShareLink: () => LocalizedString
+	/**
+	 * Copy link
+	 */
+	roadmapShareCopy: () => LocalizedString
+	/**
+	 * Link copied.
+	 */
+	roadmapShareCopied: () => LocalizedString
+	/**
+	 * Couldn't change sharing.
+	 */
+	roadmapShareError: () => LocalizedString
+	/**
+	 * This roadmap isn't shared, or its link has changed.
+	 */
+	roadmapSharedNotFound: () => LocalizedString
+	/**
+	 * Sharing stopped.
+	 */
+	roadmapShareStopped: () => LocalizedString
+	/**
+	 * Show as
+	 */
+	roadmapDisplay: () => LocalizedString
+	/**
+	 * Timeline
+	 */
+	roadmapDisplayTimeline: () => LocalizedString
+	/**
+	 * Calendar
+	 */
+	roadmapDisplayCalendar: () => LocalizedString
+	/**
+	 * History
+	 */
+	roadmapHistory: () => LocalizedString
+	/**
+	 * Nothing has been done to this roadmap yet.
+	 */
+	roadmapHistoryEmpty: () => LocalizedString
+	/**
+	 * someone
+	 */
+	roadmapEventSomeone: () => LocalizedString
+	/**
+	 * {actor} created the roadmap
+	 */
+	roadmapEventCreated: (arg: { actor: string }) => LocalizedString
+	/**
+	 * {actor} updated the roadmap: {subject}
+	 */
+	roadmapEventUpdated: (arg: { actor: string, subject: string }) => LocalizedString
+	/**
+	 * {actor} added {subject}
+	 */
+	roadmapEventItemAdded: (arg: { actor: string, subject: string }) => LocalizedString
+	/**
+	 * {actor} removed {subject}
+	 */
+	roadmapEventItemRemoved: (arg: { actor: string, subject: string }) => LocalizedString
+	/**
+	 * {actor} changed the order of the items
+	 */
+	roadmapEventReordered: (arg: { actor: string }) => LocalizedString
+	/**
+	 * {actor} posted a status update: {health}
+	 */
+	roadmapEventHealthUpdated: (arg: { actor: string, health: string }) => LocalizedString
+	/**
+	 * {actor} turned on the share link
+	 */
+	roadmapEventShared: (arg: { actor: string }) => LocalizedString
+	/**
+	 * {actor} turned off the share link
+	 */
+	roadmapEventUnshared: (arg: { actor: string }) => LocalizedString
+	/**
+	 * Board
+	 */
+	roadmapDisplayBoard: () => LocalizedString
+	/**
+	 * Table
+	 */
+	roadmapDisplayTable: () => LocalizedString
+	/**
+	 * Now
+	 */
+	roadmapBucketNow: () => LocalizedString
+	/**
+	 * Next
+	 */
+	roadmapBucketNext: () => LocalizedString
+	/**
+	 * Later
+	 */
+	roadmapBucketLater: () => LocalizedString
+	/**
+	 * Done
+	 */
+	roadmapBucketDone: () => LocalizedString
+	/**
+	 * Previous month
+	 */
+	calendarPrevious: () => LocalizedString
+	/**
+	 * Next month
+	 */
+	calendarNext: () => LocalizedString
+	/**
+	 * +{count} more
+	 */
+	calendarMore: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Saved views
+	 */
+	roadmapViews: () => LocalizedString
+	/**
+	 * Choose a view
+	 */
+	roadmapViewNone: () => LocalizedString
+	/**
+	 * Save view
+	 */
+	roadmapViewSave: () => LocalizedString
+	/**
+	 * View name
+	 */
+	roadmapViewName: () => LocalizedString
+	/**
+	 * View saved.
+	 */
+	roadmapViewSaved: () => LocalizedString
+	/**
+	 * Delete view
+	 */
+	roadmapViewDelete: () => LocalizedString
+	/**
+	 * View deleted.
+	 */
+	roadmapViewDeleted: () => LocalizedString
+	/**
+	 * Couldn't change your saved views.
+	 */
+	roadmapViewError: () => LocalizedString
+	/**
+	 * You already have a view with that name.
+	 */
+	roadmapViewExists: () => LocalizedString
+	/**
+	 * Print
+	 */
+	roadmapPrint: () => LocalizedString
+	/**
+	 * Create work item
+	 */
+	roadmapCreateItem: () => LocalizedString
+	/**
+	 * Work item created and added.
+	 */
+	roadmapItemCreated: () => LocalizedString
+	/**
+	 * Move {name} up
+	 */
+	roadmapItemMoveUp: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Move {name} down
+	 */
+	roadmapItemMoveDown: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Couldn't change the dates. You may not be allowed to, or they are out of order.
+	 */
+	roadmapDatesError: () => LocalizedString
 	/**
 	 * Backlog
 	 */

@@ -14,7 +14,7 @@
 </script>
 
 <div
-  class="bg-gray-800 text-white min-h-screen {isCollapsed ? 'w-16' : 'w-64'} transition-all duration-300 ease-in-out"
+  class="bg-gray-800 text-white min-h-screen print:hidden {isCollapsed ? 'w-16' : 'w-64'} transition-all duration-300 ease-in-out"
 >
   <div class="flex justify-end p-4">
     <button onclick={() => (isCollapsed = !isCollapsed)} class="text-white">

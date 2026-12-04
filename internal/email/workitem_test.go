@@ -27,3 +27,26 @@ func TestItemEmailSummary(t *testing.T) {
 		})
 	}
 }
+
+func TestRoadmapPath(t *testing.T) {
+	tests := []struct {
+		name string
+		in   thunderdome.QueuedItemEmail
+		want string
+	}{
+		{"project", thunderdome.QueuedItemEmail{RoadmapID: "r", OwnerProjectID: "p"}, "projects/p/roadmaps/r"},
+		{"team of a department", thunderdome.QueuedItemEmail{RoadmapID: "r", OwnerTeamID: "t", OwnerDepartmentID: "d",
+			OwnerOrgID: "o"}, "organization/o/department/d/team/t/roadmaps/r"},
+		{"team of an organization", thunderdome.QueuedItemEmail{RoadmapID: "r", OwnerTeamID: "t", OwnerOrgID: "o"},
+			"organization/o/team/t/roadmaps/r"},
+		{"team", thunderdome.QueuedItemEmail{RoadmapID: "r", OwnerTeamID: "t"}, "team/t/roadmaps/r"},
+		{"department", thunderdome.QueuedItemEmail{RoadmapID: "r", OwnerDepartmentID: "d", OwnerOrgID: "o"},
+			"organization/o/department/d/roadmaps/r"},
+		{"organization", thunderdome.QueuedItemEmail{RoadmapID: "r", OwnerOrgID: "o"}, "organization/o/roadmaps/r"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, roadmapPath(tt.in))
+		})
+	}
+}

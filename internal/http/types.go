@@ -175,6 +175,7 @@ type Service struct {
 	NotificationDataSvc        NotificationDataSvc
 	InviteCodeDataSvc          InviteCodeDataSvc
 	WorkItemDataSvc            WorkItemDataSvc
+	RoadmapDataSvc             RoadmapDataSvc
 }
 
 // standardJsonResponse structure used for all restful APIs response body
@@ -966,6 +967,7 @@ type NotificationDataSvc interface {
 	NotifyAddedToTeam(ctx context.Context, teamID string, userID string) error
 	NotifyNewSupportTicket(ctx context.Context, ticketID string) error
 	NotifySupportTicketAssigned(ctx context.Context, ticketID string, userID string) error
+	NotifyRoadmapUpdate(ctx context.Context, roadmapID string, actorID string, health string, admins bool) error
 	GetItemEmailPreferences(ctx context.Context, userID string) (thunderdome.ItemEmailPreferences, error)
 	SetItemEmailPreferences(ctx context.Context, userID string, prefs thunderdome.ItemEmailPreferences) error
 }
@@ -982,4 +984,32 @@ type InviteCodeDataSvc interface {
 	InviteCodeIssue(ctx context.Context, kind string, inviteID string) (string, error)
 	InviteCodeResolve(ctx context.Context, kind string, code string) (string, error)
 	InviteCodeVerifyEmail(ctx context.Context, userID string, email string) error
+}
+
+// RoadmapDataSvc represents the interface for roadmaps and their items
+type RoadmapDataSvc interface {
+	ListRoadmaps(ctx context.Context, scope thunderdome.RoadmapScope) ([]*thunderdome.Roadmap, error)
+	GetRoadmap(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) (*thunderdome.Roadmap, error)
+	CreateRoadmap(ctx context.Context, scope thunderdome.RoadmapScope, userID string, input thunderdome.RoadmapInput) (*thunderdome.Roadmap, error)
+	UpdateRoadmap(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, input thunderdome.RoadmapInput) (*thunderdome.Roadmap, error)
+	DeleteRoadmap(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) error
+	ListRoadmapItems(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, viewer thunderdome.ItemViewer) ([]*thunderdome.RoadmapItem, error)
+	AddRoadmapItem(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, viewer thunderdome.ItemViewer, input thunderdome.RoadmapItemInput) (*thunderdome.RoadmapItem, error)
+	RemoveRoadmapItem(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, roadmapItemID string) error
+	ReorderRoadmapItems(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, ids []string) error
+	ListRoadmapProjectIDs(ctx context.Context, roadmapID string) ([]string, error)
+	ListRoadmapCandidates(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, viewer thunderdome.ItemViewer, text string, limit int) ([]*thunderdome.RoadmapItem, error)
+	RecordRoadmapEvent(ctx context.Context, roadmapID string, userID string, kind string, subject string) error
+	IsRoadmapWatched(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string) (bool, error)
+	SetRoadmapWatch(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, watching bool) error
+	ListRoadmapEvents(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) ([]*thunderdome.RoadmapEvent, error)
+	ListRoadmapUpdates(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) ([]*thunderdome.RoadmapUpdate, error)
+	CreateRoadmapUpdate(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, input thunderdome.RoadmapUpdateInput) (*thunderdome.RoadmapUpdate, error)
+	GetRoadmapShare(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) (string, error)
+	CreateRoadmapShare(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) (string, error)
+	DeleteRoadmapShare(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) error
+	GetSharedRoadmap(ctx context.Context, token string) (*thunderdome.SharedRoadmap, error)
+	ListRoadmapViews(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string) ([]*thunderdome.RoadmapSavedView, error)
+	CreateRoadmapView(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, input thunderdome.RoadmapSavedViewInput) (*thunderdome.RoadmapSavedView, error)
+	DeleteRoadmapView(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, viewID string) error
 }

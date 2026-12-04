@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
@@ -17,12 +18,12 @@ const itemEmailMaxAge = "24 hours"
 
 // GetItemEmailPreferences gets what the user wants emailed about work items, everything unless they chose otherwise
 func (s *Service) GetItemEmailPreferences(ctx context.Context, userID string) (thunderdome.ItemEmailPreferences, error) {
-	prefs := thunderdome.ItemEmailPreferences{Assigned: true, Mentioned: true, Watched: true, Replies: true}
+	prefs := thunderdome.ItemEmailPreferences{Assigned: true, Mentioned: true, Watched: true, Replies: true, Roadmaps: true}
 
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT assigned, mentioned, watched, replies FROM thunderdome.user_item_email_preference WHERE user_id = $1`,
+		`SELECT assigned, mentioned, watched, replies, roadmaps FROM thunderdome.user_item_email_preference WHERE user_id = $1`,
 		userID,
-	).Scan(&prefs.Assigned, &prefs.Mentioned, &prefs.Watched, &prefs.Replies)
+	).Scan(&prefs.Assigned, &prefs.Mentioned, &prefs.Watched, &prefs.Replies, &prefs.Roadmaps)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return prefs, fmt.Errorf("get item email preferences error: %w", err)
 	}
@@ -35,11 +36,11 @@ func (s *Service) SetItemEmailPreferences(
 	ctx context.Context, userID string, prefs thunderdome.ItemEmailPreferences,
 ) error {
 	if _, err := s.DB.ExecContext(ctx,
-		`INSERT INTO thunderdome.user_item_email_preference (user_id, assigned, mentioned, watched, replies)
-		VALUES ($1, $2, $3, $4, $5)
+		`INSERT INTO thunderdome.user_item_email_preference (user_id, assigned, mentioned, watched, replies, roadmaps)
+		VALUES ($1, $2, $3, $4, $5, $6)
 		ON CONFLICT (user_id) DO UPDATE SET assigned = EXCLUDED.assigned, mentioned = EXCLUDED.mentioned,
-			watched = EXCLUDED.watched, replies = EXCLUDED.replies, updated_date = NOW()`,
-		userID, prefs.Assigned, prefs.Mentioned, prefs.Watched, prefs.Replies,
+			watched = EXCLUDED.watched, replies = EXCLUDED.replies, roadmaps = EXCLUDED.roadmaps, updated_date = NOW()`,
+		userID, prefs.Assigned, prefs.Mentioned, prefs.Watched, prefs.Replies, prefs.Roadmaps,
 	); err != nil {
 		return fmt.Errorf("set item email preferences error: %w", err)
 	}
@@ -69,18 +70,25 @@ func (s *Service) ItemEmailClaim(
 			)
 			RETURNING n.id, n.user_id, n.type, n.reference_id, n.data
 		)
-		SELECT c.id, c.type, u.name, u.email, COALESCE(actor.name, ''), i.id, i.item_key, i.title, project.id,
-			project.name, COALESCE(c.data->>'status', '')
+		SELECT c.id, c.type, u.name, u.email, COALESCE(actor.name, ''), COALESCE(i.id::text, ''), COALESCE(i.item_key, ''),
+			COALESCE(i.title, ''), COALESCE(project.id::text, ''), COALESCE(project.name, ''),
+			COALESCE(c.data->>'status', ''), COALESCE(r.id::text, ''), COALESCE(r.name, ''), COALESCE(c.data->>'health', ''),
+			COALESCE(c.data->>'projectId', ''), COALESCE(c.data->>'teamId', ''), COALESCE(c.data->>'departmentId', ''),
+			COALESCE(c.data->>'organizationId', '')
 		FROM claimed c
 		JOIN thunderdome.users u ON u.id = c.user_id
-		JOIN thunderdome.project_item i ON i.id = c.reference_id
-		JOIN thunderdome.project ON project.id = i.project_id
+		LEFT JOIN thunderdome.project_item i ON i.id = c.reference_id AND c.type <> $6
+		LEFT JOIN thunderdome.project ON project.id = i.project_id
+		LEFT JOIN thunderdome.roadmap r ON r.id = c.reference_id AND c.type = $6
 		LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(c.data->>'actorId', '')::uuid
 		WHERE u.disabled IS NOT TRUE AND COALESCE(u.email, '') <> ''
-			AND (u.type = 'ADMIN' OR `+project.VisibleTo("c.user_id")+`)
+			AND ((i.id IS NOT NULL AND (u.type = 'ADMIN' OR `+project.VisibleTo("c.user_id")+`))
+				OR (r.id IS NOT NULL AND (u.type = 'ADMIN' OR c.user_id IN (`+roadmapAdmins+`)
+					OR `+roadmapReader("c.user_id")+`)))
 		ORDER BY c.id`,
 		maxAttempts, fmt.Sprintf("%d seconds", int(retryDelay.Seconds())), limit,
-		thunderdome.ItemNotificationTypes, itemEmailMaxAge,
+		append(slices.Clone(thunderdome.ItemNotificationTypes), thunderdome.NotificationTypeRoadmapHealth), itemEmailMaxAge,
+		thunderdome.NotificationTypeRoadmapHealth,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("item email claim query error: %w", err)
@@ -92,7 +100,8 @@ func (s *Service) ItemEmailClaim(
 		var q thunderdome.QueuedItemEmail
 		if err := rows.Scan(
 			&q.ID, &q.Type, &q.UserName, &q.UserEmail, &q.Actor, &q.ItemID, &q.ItemKey, &q.ItemTitle, &q.ProjectID,
-			&q.ProjectName, &q.Status,
+			&q.ProjectName, &q.Status, &q.RoadmapID, &q.RoadmapName, &q.Health, &q.OwnerProjectID, &q.OwnerTeamID,
+			&q.OwnerDepartmentID, &q.OwnerOrgID,
 		); err != nil {
 			return nil, fmt.Errorf("item email claim scan error: %w", err)
 		}

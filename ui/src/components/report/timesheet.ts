@@ -96,7 +96,7 @@ export function buildSections(timesheet: Timesheet): TimesheetSection[] {
 export const grandTotal = (sections: TimesheetSection[]) => sections.reduce((sum, section) => sum + section.total, 0);
 
 // a cell that starts as a formula would be run by a spreadsheet, so it is made text
-const csvCell = (value: string) => {
+export const csvCell = (value: string) => {
   const text = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
 
   return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;

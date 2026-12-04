@@ -2,7 +2,7 @@
   import SidenavPageLayout, { type PageItem } from '../SidenavPageLayout.svelte';
   import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
-  import { Building, User, Users, Package, Network, Settings } from '@lucide/svelte';
+  import { Building, User, Users, Package, Route, Network, Settings } from '@lucide/svelte';
 
   interface Props {
     activePage?: string;
@@ -51,6 +51,13 @@
             label: $LL.projects(),
             path: `${appRoutes.organization}/${organizationId}/projects`,
             icon: Package,
+            enabled: FeatureProject,
+          },
+          {
+            name: 'Roadmaps',
+            label: $LL.roadmaps(),
+            path: `${appRoutes.organization}/${organizationId}/roadmaps`,
+            icon: Route,
             enabled: FeatureProject,
           },
           {

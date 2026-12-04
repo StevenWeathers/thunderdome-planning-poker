@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -60,6 +61,13 @@ func (s *notificationStub) MarkNotificationsUnread(_ context.Context, userID str
 
 func (s *notificationStub) DismissNotifications(_ context.Context, userID string, ids []string) error {
 	s.action, s.userID, s.ids = "dismiss", userID, ids
+	return nil
+}
+
+func (s *notificationStub) NotifyRoadmapUpdate(_ context.Context, roadmapID string, actorID string, health string,
+	admins bool,
+) error {
+	s.action, s.userID, s.ids = "roadmap", actorID, []string{roadmapID, health, strconv.FormatBool(admins)}
 	return nil
 }
 
@@ -259,7 +267,19 @@ func TestHandleItemEmailPreferences(t *testing.T) {
 
 		assert.Equal(t, http.StatusOK, rec.Code)
 		assert.Equal(t, notificationUserID, stub.userID)
-		assert.Equal(t, thunderdome.ItemEmailPreferences{Mentioned: true, Replies: true}, stub.prefs)
+		assert.Equal(t, thunderdome.ItemEmailPreferences{Mentioned: true, Replies: true, Roadmaps: true}, stub.prefs,
+			"roadmaps stay on for a client that doesn't send them")
+	})
+
+	t.Run("saves turning roadmaps off", func(t *testing.T) {
+		stub := &notificationStub{}
+		rec := httptest.NewRecorder()
+
+		(&Service{NotificationDataSvc: stub}).handleSetItemEmailPreferences()(rec,
+			notificationRequest(http.MethodPut, `{"assigned":true,"roadmaps":false}`))
+
+		assert.Equal(t, http.StatusOK, rec.Code)
+		assert.Equal(t, thunderdome.ItemEmailPreferences{Assigned: true}, stub.prefs)
 	})
 
 	t.Run("refuses a body that isn't JSON", func(t *testing.T) {

@@ -15,10 +15,13 @@ const settleMs = 250;
 /**
  * Listens for changes made to the project, and calls onChange once for each burst of them. Your own are included, as
  * the server can't tell your tabs apart and another tab of yours needs them. Returns a function that stops listening.
+ * Pages that follow several projects, or aren't the project's own, pass track false so that they don't claim to be the
+ * project's page.
  */
 export function watchProject(
   projectId: string,
   onChange: (change: ProjectChange) => void = remoteItemsChanged,
+  track = true,
 ): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let pending: ProjectChange | null = null;
@@ -41,7 +44,9 @@ export function watchProject(
     }, settleMs);
   }
 
-  liveProjectId.set(projectId);
+  if (track) {
+    liveProjectId.set(projectId);
+  }
   const ws = new Sockette(`${getWebsocketAddress()}/api/projects/${projectId}/live`, {
     timeout: 2e3,
     maxAttempts: 15,
@@ -78,7 +83,9 @@ export function watchProject(
   });
 
   return () => {
-    liveProjectId.update(id => (id === projectId ? '' : id));
+    if (track) {
+      liveProjectId.update(id => (id === projectId ? '' : id));
+    }
     clearTimeout(timer);
     ws.close();
   };

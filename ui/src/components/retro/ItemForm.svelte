@@ -37,7 +37,7 @@
 
   const viewOnly = useViewOnly();
 
-  let textareaComponent: any;
+  let textareaComponent = $state<any>();
 
   const handleFormSubmit = (evt: Event) => {
     evt.preventDefault();

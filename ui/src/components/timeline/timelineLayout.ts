@@ -37,7 +37,7 @@ export function dayNumber(date: string): number {
 }
 
 /** an entry with one date is a single day, and one ending before it starts is a single day too */
-function span(entry: TimelineEntry): [number, number] | null {
+export function span(entry: TimelineEntry): [number, number] | null {
   const start = dayNumber(entry.start);
   const end = dayNumber(entry.end);
   if (Number.isNaN(start) && Number.isNaN(end)) {
@@ -94,4 +94,57 @@ export function layoutTimeline<T extends TimelineEntry>(
     months,
     today: todayDay >= origin && todayDay < finish ? todayDay - origin : null,
   };
+}
+
+/** a YYYY-MM-DD the number of days after (or before) the date */
+export function addDays(date: string, days: number): string {
+  return new Date((dayNumber(date) + days) * dayMs).toISOString().slice(0, 10);
+}
+
+/** what dragging does to a bar: moves it, or changes where it starts or where it ends */
+export type DragMode = 'move' | 'start' | 'end';
+
+/**
+ * where a bar is while it is dragged by whole days: it never ends before it starts, and keeps at least a day
+ */
+export function dragBar(
+  offset: number,
+  length: number,
+  mode: DragMode,
+  delta: number,
+): { offset: number; length: number } {
+  if (mode === 'move') {
+    return { offset: offset + delta, length };
+  }
+  if (mode === 'start') {
+    const moved = Math.min(delta, length - 1);
+
+    return { offset: offset + moved, length: length - moved };
+  }
+
+  return { offset, length: Math.max(1, length + delta) };
+}
+
+/**
+ * the dates of an entry dragged by whole days, or null when it has none. A move keeps the dates the entry has, one
+ * set stays one. Changing an end of an entry with one date gives it both.
+ */
+export function dragDates(entry: TimelineEntry, mode: DragMode, delta: number): { start: string; end: string } | null {
+  const range = span(entry);
+  if (!range) {
+    return null;
+  }
+  const hasStart = !Number.isNaN(dayNumber(entry.start));
+  const hasEnd = !Number.isNaN(dayNumber(entry.end));
+  const [first, last] = range;
+  const at = (day: number) => addDays('1970-01-01', day);
+
+  if (mode === 'move') {
+    return { start: hasStart ? at(first + delta) : '', end: hasEnd ? at(last + delta) : '' };
+  }
+  if (mode === 'start') {
+    return { start: at(Math.min(first + delta, last)), end: at(last) };
+  }
+
+  return { start: at(first), end: at(Math.max(last + delta, first)) };
 }

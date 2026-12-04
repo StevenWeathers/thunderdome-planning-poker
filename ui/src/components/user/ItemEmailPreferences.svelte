@@ -12,7 +12,13 @@
     userId: string;
   }
 
-  type Preferences = { assigned: boolean; mentioned: boolean; watched: boolean; replies: boolean };
+  type Preferences = {
+    assigned: boolean;
+    mentioned: boolean;
+    watched: boolean;
+    replies: boolean;
+    roadmaps: boolean;
+  };
 
   let { xfetch, notifications, userId }: Props = $props();
 
@@ -24,6 +30,7 @@
     { key: 'mentioned', label: () => $LL.itemEmailMentioned() },
     { key: 'replies', label: () => $LL.itemEmailReplies() },
     { key: 'watched', label: () => $LL.itemEmailWatched() },
+    { key: 'roadmaps', label: () => $LL.itemEmailRoadmaps() },
   ] as const;
 
   function save(key: keyof Preferences, checked: boolean) {

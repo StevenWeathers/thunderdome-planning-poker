@@ -7,7 +7,7 @@ import ItemEmailPreferences from './ItemEmailPreferences.svelte';
 const respond = (data: unknown) => Promise.resolve({ json: () => Promise.resolve({ data }) });
 
 describe('ItemEmailPreferences', () => {
-  const everything = { assigned: true, mentioned: true, watched: true, replies: true };
+  const everything = { assigned: true, mentioned: true, watched: true, replies: true, roadmaps: true };
 
   it('lists what can be emailed, as chosen', async () => {
     const xfetch = vi.fn(() => respond({ ...everything, mentioned: false }));
@@ -29,6 +29,22 @@ describe('ItemEmailPreferences', () => {
     expect(xfetch).toHaveBeenLastCalledWith('/api/users/u1/notifications/email-preferences', {
       method: 'PUT',
       body: { ...everything, replies: false },
+    });
+  });
+
+  it('lets roadmap updates be left out', async () => {
+    const xfetch = vi.fn(() => respond(everything));
+    const notifications = { success: vi.fn(), danger: vi.fn() };
+    render(ItemEmailPreferences, { xfetch, notifications, userId: 'u1' } as any);
+
+    const choice = page.getByLabelText('Status updates on roadmaps I follow or administer');
+    await expect.element(choice).toBeChecked();
+    await userEvent.click(choice);
+
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalled());
+    expect(xfetch).toHaveBeenLastCalledWith('/api/users/u1/notifications/email-preferences', {
+      method: 'PUT',
+      body: { ...everything, roadmaps: false },
     });
   });
 

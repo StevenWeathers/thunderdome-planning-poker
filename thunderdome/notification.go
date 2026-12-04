@@ -21,6 +21,7 @@ const (
 	NotificationTypeItemStatus            = "ITEM_STATUS"
 	NotificationTypeItemArchived          = "ITEM_ARCHIVED"
 	NotificationTypeItemRestored          = "ITEM_RESTORED"
+	NotificationTypeRoadmapHealth         = "ROADMAP_HEALTH"
 )
 
 // ItemNotificationTypes are the notifications about a work item, which their reference ID names
@@ -36,6 +37,7 @@ const (
 	ItemEmailMentioned = "mentioned"
 	ItemEmailWatched   = "watched"
 	ItemEmailReplies   = "replies"
+	ItemEmailRoadmaps  = "roadmaps"
 )
 
 // ItemEmailGroup is the preference that decides whether a work item notification of the type is emailed.
@@ -48,6 +50,8 @@ func ItemEmailGroup(notificationType string) string {
 		return ItemEmailMentioned
 	case NotificationTypeItemReply:
 		return ItemEmailReplies
+	case NotificationTypeRoadmapHealth:
+		return ItemEmailRoadmaps
 	default:
 		return ItemEmailWatched
 	}
@@ -59,6 +63,8 @@ type ItemEmailPreferences struct {
 	Mentioned bool `json:"mentioned"`
 	Watched   bool `json:"watched"`
 	Replies   bool `json:"replies"`
+	// Roadmaps is the status updates of the roadmaps a person follows or administers
+	Roadmaps bool `json:"roadmaps"`
 }
 
 // QueuedItemEmail is a work item notification waiting to be emailed, with what the email says
@@ -75,6 +81,10 @@ type QueuedItemEmail struct {
 	ProjectName string
 	// Status is the name of the status an item changed to, when that is what it is about
 	Status string
+	// RoadmapID, RoadmapName and Health are of a roadmap's status update, which has no item or project. The IDs of
+	// the roadmap's owner say where it is.
+	RoadmapID, RoadmapName, Health                             string
+	OwnerProjectID, OwnerTeamID, OwnerDepartmentID, OwnerOrgID string
 }
 
 // NotificationLimit is the most notifications returned to a user, and so the most that can be marked read at once

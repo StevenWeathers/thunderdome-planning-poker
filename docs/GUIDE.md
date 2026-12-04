@@ -111,12 +111,18 @@ sign in with LDAP or header authentication.
 Admins are also notified when a support ticket is submitted, and when another admin assigns a ticket to them, with a
 **View Ticket** button.
 
+Admins of a project, team, department or organization are also notified when someone else changes the health of one of
+its roadmaps, from **On track**, **At risk** or **Off track** to another. A first update saying **On track** is not news.
+Anyone who can see a roadmap can **Follow updates** on it, to be notified of every status update posted, whether the
+health changed or not. The notification names the roadmap and leads to it, and lasts while you can still see the roadmap.
+
 A notification stays unread until you open it or mark it read. Select one or more to mark them read or unread, or to
 dismiss them.
 
-Work item notifications (assigned, mentioned, replies and changes to items you watch) can also be emailed. An admin
+Work item notifications (assigned, mentioned, replies and changes to items you watch), and status updates on roadmaps you
+follow or administer, can also be emailed. An admin
 turns this on with `config.item_email_notifications` and SMTP, see [Configuration](CONFIGURATION.md). Then, on your
-[Profile](#profile), under **Work item emails**, choose which of the four kinds you want by email. They are all on until
+[Profile](#profile), under **Work item and roadmap emails**, choose which of the five kinds you want by email. They are all on until
 you turn them off. Only a verified email address is emailed, each email links to the work item and to those choices,
 and one that couldn't be sent is tried again a few times.
 
@@ -1019,6 +1025,84 @@ and delete releases. Everyone who can open the project can put items in upcoming
 - A released release takes no new items until an admin chooses **Reopen**. Only project admins can take items out of it,
   including by moving them to another release.
 - Deleting a release keeps its work items, which are then in no release.
+
+### Roadmaps
+
+A **Roadmap** plans work items and releases over time on a timeline. Roadmaps belong to a project, team, department or
+organization, and are under **Roadmaps** in their navigation (for a department, on its page). A roadmap of a team,
+department or organization brings together work from several projects. Roadmaps are free.
+
+- Everyone who can see the project, team, department or organization can read its roadmaps. Its admins create, rename
+  and delete them, and add and remove what is on them.
+- A roadmap holds work items and releases. It refers to them rather than copying them, so their dates, status and title
+  are always those of the project. Dates are changed on the work item or release, and show on the timeline. Items
+  without dates are listed under **Without dates**. Taking something off a roadmap, or deleting the roadmap, doesn't
+  change the work item or release.
+- **Add to roadmap** lists the work items and releases of the owner's projects that you can open, which can be searched
+  by key, title or name. A project's roadmap holds that project's work only. A team's holds the projects it owns or takes
+  part in, a department's those of the department and its teams, and an organization's everything below it. A roadmap
+  holds up to 500 items.
+- If you can't open a project, you still see its work on a roadmap, but only as the key, title, dates and status
+  colour. There is no link, and the project, description and people aren't shown.
+- A roadmap name is unique for its project, team, department or organization, ignoring case.
+- Drag a bar to move a work item or release, or drag either end of the bar to change its start or end date. With a bar
+  focused, the left and right arrow keys move it a day, and Shift with an arrow key moves its end. This saves the dates on
+  the work item or release itself, as editing it there would, so it needs the same permission. If the change isn't
+  allowed, the bar goes back and you are told. Bars you may not change have no handles: a release needs project admin,
+  a work item any role but viewer. Work in a project you can't open can't be changed.
+- Filter a roadmap by text in the key or title, status (or **Not done**, which also drops released releases), work items
+  or releases, project, priority, assignee and label, and group the timeline by status, project, type, priority or assignee (a
+  work item with several assignees is under the first by name). The filters and grouping are kept in the page's
+  address, so a link shares the view.
+- **Show as** switches the roadmap between the timeline and a **Calendar** of months. The calendar shows each item over
+  the days it covers, week by week, with **Today** and the arrows to move between months. It uses the same filters. Dates
+  are changed on the timeline, and items without dates are listed under the calendar. The choice is kept in the page's
+  address.
+- **Board** is a third choice in **Show as**: **Now**, **Next**, **Later** and **Done** columns. Work is placed by its
+  status and dates: done or released is Done; under way, started or past its end is Now; starting within 60 days is
+  Next; the rest, undated included, is Later.
+- **Table** is a fourth choice in **Show as**: a row for each item with its key, title, type, project, status, priority,
+  assignees, labels, dates and progress. It shows what the filters leave, in the roadmap's order.
+- **Zoom** sets how wide a day is on the timeline: weeks, months or quarters, or **Fit to width**, which makes the whole
+  timeline as wide as the page so nothing needs scrolling sideways.
+- **History** lists the latest 50 things done to the roadmap, newest first: who created or edited it, added or removed an
+  item, changed the order, posted a status update, or turned the share link on or off. It is under the status and is read
+  when opened. What is done to the work items themselves is in their own history.
+- **Saved views.** Once a filter, grouping or layout is set, **Save view** names it, and **Saved views** brings it back
+  later. A view is yours alone, per roadmap, and you can keep 50. Choosing a view sets the filters, grouping and layout
+  in the page's address, and **Delete view** removes the one you are looking at.
+- **Print** opens the browser's print dialog with the roadmap alone: the menus, filters and buttons are left out, and
+  the timeline is shown at the quarter zoom so that more fits a page. Choose **Save as PDF** in the dialog to keep a
+  copy. A shared roadmap can be printed the same way.
+- **Reordering.** Admins move an item up or down in the list with the arrows beside it. The order is the order of the
+  rows on the timeline, and is the same for everyone. With a filter set, an item moves past the next one that is shown.
+- **Create work item** (admins) makes a work item in one of the projects the roadmap covers, with a type, title and
+  dates, and puts it on the roadmap in one step. A project's own roadmap makes it in that project. The type starts as
+  the epic when the project has one. You need to be able to create work items in that project.
+- **Live changes.** A roadmap follows the projects whose work is on it, and reads itself again when someone changes that
+  work or the roadmap, so dates, status, progress and health stay current without reloading. A roadmap follows up to 10
+  projects, and only those you are a member of, so work in projects you can't open does not update on its own.
+- **Progress.** An epic, or any work item with items under it, and a release, show how many of the work under it is done,
+  as a fill in its bar and in the list. The top of a roadmap says how many of its work items are done.
+- **Dependencies.** Where one work item on the roadmap **blocks** another, an arrow runs from the end of the blocker to
+  the start of the blocked item. It is red, with a warning in the list, when the blocker is not done and ends after the
+  other starts. Only links between work you can open are drawn. Links themselves are added on the work item.
+- **Health.** An admin can post a status update on a roadmap: **On track**, **At risk** or **Off track**, with a note.
+  The latest update is the roadmap's health, shown on the roadmap and in the list of roadmaps. The roadmap shows the
+  latest update, and **Show all updates** lists the earlier ones, newest first.
+- **Follow updates** (anyone who can see the roadmap) notifies you of every status update posted, in the app and, if you
+  chose that on your Profile, by email. **Stop following** ends it. Admins of the owner are told of each change of health
+  without following. Viewers of a team can't follow its roadmaps, as the team's viewers can only read.
+- **Export CSV** downloads what the roadmap shows with its current filters: key, title, type, project, status, dates,
+  progress and what blocks each item. Work in a project you can't open has only the key, title, dates and status.
+- **Export image** downloads a PNG of the timeline of what the roadmap shows with its current filters and grouping: the
+  months, a bar for each item with how far its work is done, and today. Items without dates are counted at the bottom.
+  It leaves out the dependency arrows.
+- **Share** (admins) creates a link that anyone who has it can open to read the roadmap, without signing in. They see
+  the name, description, health and latest update, and each item as its key, title, dates and status, with its progress
+  and what blocks it. No names, projects, links or descriptions are shown, and nothing can be changed. **Create a new
+  link** replaces the old one, and **Stop sharing** makes the link stop working. Sharing is off until an admin turns it
+  on, and is per roadmap.
 
 ### Watching and Notifications
 

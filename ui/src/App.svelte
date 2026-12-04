@@ -475,6 +475,26 @@
     router.on(`${appRoutes.projects}/:projectId/releases/:releaseId`, params => {
       showPage(() => import('./pages/project/ProjectRelease.svelte'), params, 'project-release');
     });
+    // a roadmap shared by link, which anyone with the link can read
+    router.on(`${appRoutes.sharedRoadmap}/:token`, params => {
+      showPage(() => import('./pages/roadmap/SharedRoadmap.svelte'), params, 'shared-roadmap');
+    });
+    // roadmaps of a project, a team (on each of its paths), a department and an organization, the list and one roadmap
+    for (const owner of [
+      `${appRoutes.projects}/:projectId`,
+      `${appRoutes.team}/:teamId`,
+      `${appRoutes.organization}/:organizationId/team/:teamId`,
+      `${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId`,
+      `${appRoutes.organization}/:organizationId/department/:departmentId`,
+      `${appRoutes.organization}/:organizationId`,
+    ]) {
+      router.on(`${owner}/roadmaps`, params => {
+        showPage(() => import('./pages/roadmap/Roadmaps.svelte'), params, 'roadmaps');
+      });
+      router.on(`${owner}/roadmaps/:roadmapId`, params => {
+        showPage(() => import('./pages/roadmap/Roadmaps.svelte'), params, 'roadmap');
+      });
+    }
     router.on(`${appRoutes.projects}/:projectId/settings`, params => {
       showPage(() => import('./pages/project/ProjectSettings.svelte'), params, 'project-settings');
     });
@@ -564,7 +584,7 @@
 {#if localeReady}
   <Notifications bind:this={notifications} />
 
-  <header class="w-full">
+  <header class="w-full print:hidden">
     <NewVersionBanner />
 
     <GlobalAlerts registered={!!activeWarrior?.name || false} />
