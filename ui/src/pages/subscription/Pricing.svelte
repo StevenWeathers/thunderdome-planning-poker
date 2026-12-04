@@ -14,6 +14,7 @@
     Package,
     RefreshCw,
     GiftIcon,
+    CircleUser,
     HeartPulse,
     Tags,
     SwatchBook,
@@ -96,6 +97,22 @@
             <span class="text-gray-700 dark:text-gray-300 font-medium">Sprint Retrospectives</span>
           </li>
           <li
+            class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
+          >
+            <div
+              class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
+            >
+              <Check class="w-4 h-4 text-purple-600 dark:text-purple-300" />
+            </div>
+            <span class="text-gray-700 dark:text-gray-300 font-medium"
+              >Review open action items from previous retrospectives</span
+            >
+            <span
+              class="ml-2 shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-green-700 dark:bg-green-900/40 dark:text-green-300"
+              >Now free</span
+            >
+          </li>
+          <li
             class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200"
           >
             <div
@@ -114,6 +131,70 @@
               <Calendar class="w-4 h-4 text-purple-600 dark:text-purple-300" />
             </div>
             <span class="text-gray-700 dark:text-gray-300 font-medium">Async Daily Stand-ups</span>
+          </li>
+          <li
+            class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
+          >
+            <div
+              class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
+            >
+              <Check class="w-4 h-4 text-purple-600 dark:text-purple-300" />
+            </div>
+            <span class="text-gray-700 dark:text-gray-300 font-medium"
+              >Import stories from other sessions or even Storyboards</span
+            >
+            <span
+              class="ml-2 shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-green-700 dark:bg-green-900/40 dark:text-green-300"
+              >Now free</span
+            >
+          </li>
+          <li
+            class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
+          >
+            <div
+              class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
+            >
+              <Calendar class="w-4 h-4 text-purple-600 dark:text-purple-300" />
+            </div>
+            <span class="text-gray-700 dark:text-gray-300 font-medium"
+              >Submit check-ins for past and upcoming days—not just today</span
+            >
+            <span
+              class="ml-2 shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-green-700 dark:bg-green-900/40 dark:text-green-300"
+              >Now free</span
+            >
+          </li>
+          <li
+            class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
+          >
+            <div
+              class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
+            >
+              <Check class="w-4 h-4 text-purple-600 dark:text-purple-300" />
+            </div>
+            <span class="text-gray-700 dark:text-gray-300 font-medium"
+              >See previous check-in during today's stand-up</span
+            >
+            <span
+              class="ml-2 shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-green-700 dark:bg-green-900/40 dark:text-green-300"
+              >Now free</span
+            >
+          </li>
+          <li
+            class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
+          >
+            <div
+              class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
+            >
+              <GiftIcon class="w-4 h-4 text-purple-600 dark:text-purple-300" />
+            </div>
+            <span class="text-gray-700 dark:text-gray-300 font-medium"
+              >Recognize teammates during daily check-ins with shared kudos</span
+            >
+            <span
+              class="ml-2 shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-green-700 dark:bg-green-900/40 dark:text-green-300"
+              >Now free</span
+            >
           </li>
           <li
             class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200"
@@ -182,30 +263,18 @@
               </div>
               <span class="text-gray-700 dark:text-gray-300 font-medium">Import stories from Jira and GitHub</span>
             </li>
-            <li
-              class="group flex items-center p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/50 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-all duration-200"
-            >
-              <div
-                class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-blue-100 dark:bg-blue-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
+            {#if AppConfig.FeatureUserAvatarUploads}
+              <li
+                class="group flex items-center p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/50 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-all duration-200"
               >
-                <Check class="w-4 h-4 text-blue-600 dark:text-blue-300" />
-              </div>
-              <span class="text-gray-700 dark:text-gray-300 font-medium"
-                >Import stories from other sessions or even Storyboards</span
-              >
-            </li>
-            <li
-              class="group flex items-center p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/50 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-all duration-200"
-            >
-              <div
-                class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-blue-100 dark:bg-blue-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-              >
-                <Check class="w-4 h-4 text-blue-600 dark:text-blue-300" />
-              </div>
-              <span class="text-gray-700 dark:text-gray-300 font-medium"
-                >See previous check-in during today's stand-up</span
-              >
-            </li>
+                <div
+                  class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-blue-100 dark:bg-blue-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
+                >
+                  <CircleUser class="w-4 h-4 text-blue-600 dark:text-blue-300" />
+                </div>
+                <span class="text-gray-700 dark:text-gray-300 font-medium">Upload your own profile picture as your avatar</span>
+              </li>
+            {/if}
           </ul>
         </PlanBox>
       {/if}
@@ -271,30 +340,6 @@
               <div
                 class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
               >
-                <Calendar class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-              </div>
-              <span class="text-gray-700 dark:text-gray-300 font-medium"
-                >Submit check-ins for past and upcoming days—not just today</span
-              >
-            </li>
-            <li
-              class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
-            >
-              <div
-                class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-              >
-                <GiftIcon class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-              </div>
-              <span class="text-gray-700 dark:text-gray-300 font-medium"
-                >Recognize teammates during daily check-ins with shared kudos</span
-              >
-            </li>
-            <li
-              class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
-            >
-              <div
-                class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-              >
                 <RefreshCw class="w-4 h-4 text-purple-600 dark:text-purple-300" />
               </div>
               <span class="text-gray-700 dark:text-gray-300 font-medium">Custom Retrospective Templates</span>
@@ -331,18 +376,6 @@
                 <span class="text-gray-700 dark:text-gray-300 font-medium">Squad Health Checks with anonymous responses and custom templates</span>
               </li>
             {/if}
-            <li
-              class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
-            >
-              <div
-                class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-              >
-                <Check class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-              </div>
-              <span class="text-gray-700 dark:text-gray-300 font-medium"
-                >Review open action items from previous retrospectives</span
-              >
-            </li>
             {#if AppConfig.FeatureProject}
               <li
                 class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"

@@ -309,33 +309,6 @@ func (s *Service) handleCheckinCreate(tc *checkin.Service) http.HandlerFunc {
 			c.CheckinDate = time.Now().In(location).Format("2006-01-02")
 		}
 
-		if s.Config.SubscriptionsEnabled {
-			userType := ctx.Value(contextKeyUserType).(string)
-			if userType != thunderdome.AdminUserType {
-				location, _ := time.LoadLocation(c.TimeZone)
-				todayInLocation := time.Now().In(location).Format("2006-01-02")
-				targetDate := c.CheckinDate
-
-				if targetDate > todayInLocation {
-					orgID := r.PathValue("orgId")
-					if orgID != "" {
-						orgSubscribed, orgErr := s.OrganizationDataSvc.OrganizationIsSubscribed(ctx, orgID)
-						teamSubscribed, teamErr := s.TeamDataSvc.TeamIsSubscribed(ctx, teamID)
-						if (orgErr != nil || !orgSubscribed) && (teamErr != nil || !teamSubscribed) {
-							s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED"))
-							return
-						}
-					} else {
-						subscribed, err := s.TeamDataSvc.TeamIsSubscribed(ctx, teamID)
-						if err != nil || !subscribed {
-							s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "TEAM_SUBSCRIPTION_REQUIRED"))
-							return
-						}
-					}
-				}
-			}
-		}
-
 		normalizedBody, marshalErr := json.Marshal(c)
 		if marshalErr != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, marshalErr.Error()))
@@ -839,10 +812,6 @@ func (s *Service) handleTeamKudoCreate(tc *checkin.Service) http.HandlerFunc {
 
 		result, err := tc.APIEvent(ctx, teamID, sessionUserID, "kudo_create", string(normalizedBody))
 		if err != nil {
-			if err.Error() == "TEAM_SUBSCRIPTION_REQUIRED" {
-				s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, err.Error()))
-				return
-			}
 			if err.Error() == "REQUIRES_TEAM_USER" || err.Error() == "KUDO_ALREADY_EXISTS" {
 				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 				return
@@ -907,10 +876,6 @@ func (s *Service) handleTeamKudoUpdate(tc *checkin.Service) http.HandlerFunc {
 			if s.ownershipFailure(w, r, err) {
 				return
 			}
-			if err.Error() == "TEAM_SUBSCRIPTION_REQUIRED" {
-				s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, err.Error()))
-				return
-			}
 			if err.Error() == "NO_TEAM_KUDO" {
 				s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
 				return
@@ -956,10 +921,6 @@ func (s *Service) handleTeamKudoDelete(tc *checkin.Service) http.HandlerFunc {
 		_, err = tc.APIEvent(ctx, teamID, userID, "kudo_delete", string(body))
 		if err != nil {
 			if s.ownershipFailure(w, r, err) {
-				return
-			}
-			if err.Error() == "TEAM_SUBSCRIPTION_REQUIRED" {
-				s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, err.Error()))
 				return
 			}
 			if err.Error() == "NO_TEAM_KUDO" {

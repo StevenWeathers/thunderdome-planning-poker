@@ -33,7 +33,6 @@
   import JoinCodeForm from '../../components/global/JoinCodeForm.svelte';
   import FullpageLoader from '../../components/global/FullpageLoader.svelte';
   import RetroActionItemReview from '../../components/retro/RetroActionItemReview.svelte';
-  import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
   import { getWebsocketAddress } from '../../websocketUtil';
 
   import type { NotificationService } from '../../types/notifications';
@@ -846,7 +845,7 @@
           </div>
         {:else}
           <div class="m-auto w-full md:w-3/4 lg:w-2/3 dark:text-white">
-            {#if team && (!AppConfig.SubscriptionsEnabled || (AppConfig.SubscriptionsEnabled && team.subscribed))}
+            {#if team}
               <div class="text-center pt-10">
                 <HollowButton
                   color="purple"
@@ -856,8 +855,6 @@
                   >Review Open Action Items
                 </HollowButton>
               </div>
-            {:else if team && AppConfig.SubscriptionsEnabled && !team.subscribed}
-              <FeatureSubscribeBanner salesPitch="Review open action items from previous team retrospectives." />
             {/if}
             <h2 class="md:mt-14 lg:mt-20 text-3xl md:text-4xl lg:text-5xl font-rajdhani mb-2 tracking-wide">
               The Prime Directive

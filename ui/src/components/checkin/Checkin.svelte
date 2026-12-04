@@ -6,8 +6,6 @@
   import RichTextEditor from '../forms/RichTextEditor.svelte';
   import Toggle from '../forms/Toggle.svelte';
   import { AppConfig } from '../../config';
-  import { user } from '../../stores';
-  import FeatureSubscribeBanner from '../global/FeatureSubscribeBanner.svelte';
   import CheckinWorkItemPicker, { type ChosenItem } from './CheckinWorkItemPicker.svelte';
 
   import type { NotificationService } from '../../types/notifications';
@@ -73,7 +71,6 @@
     blockers: untrack(() => keptFor('blockers')),
   };
 
-  let userSubscribed = $state(false);
   let isSubmitting = $state(false);
   let lastCheckin = $state({
     id: '',
@@ -190,12 +187,7 @@
   }
 
   $effect(() => {
-    if (!AppConfig.SubscriptionsEnabled || (AppConfig.SubscriptionsEnabled && $user.subscribed)) {
-      userSubscribed = true;
-      getLastCheckin();
-    } else {
-      userSubscribed = false;
-    }
+    getLastCheckin();
   });
 </script>
 
@@ -222,7 +214,6 @@
   </div>
 
   <form onsubmit={onSubmit} name="teamCheckin" class="space-y-6">
-    {#if userSubscribed}
       {#if lastCheckin.id !== '' && lastCheckin.id !== checkinId}
         <!-- Last Check-in Card -->
         <div
@@ -320,11 +311,6 @@
           </div>
         </div>
       {/if}
-    {:else}
-      <FeatureSubscribeBanner
-        salesPitch="Build on yesterday's momentum - upgrade to view your last check-in and seamlessly continue your progress."
-      />
-    {/if}
 
     <!-- Main Form -->
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
