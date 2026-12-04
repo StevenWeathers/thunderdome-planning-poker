@@ -104,6 +104,11 @@ func (m *MockTeamDataSvc) TeamGetUserInvites(ctx context.Context, teamID string)
 	panic("implement me")
 }
 
+func (m *MockTeamDataSvc) TeamRenewUserInvite(ctx context.Context, teamID string, inviteID string) (thunderdome.TeamUserInvite, error) {
+	//TODO implement me
+	panic("implement me")
+}
+
 func (m *MockTeamDataSvc) TeamGetUserPendingInvites(ctx context.Context, email string) ([]thunderdome.TeamUserInvite, error) {
 	//TODO implement me
 	panic("implement me")
@@ -678,6 +683,11 @@ func (m *MockOrganizationDataService) OrganizationGetUserInvites(ctx context.Con
 	panic("implement me")
 }
 
+func (m *MockOrganizationDataService) OrganizationRenewUserInvite(ctx context.Context, orgID string, inviteID string) (thunderdome.OrganizationUserInvite, error) {
+	//TODO implement me
+	panic("implement me")
+}
+
 func (m *MockOrganizationDataService) OrganizationGetUserPendingInvites(ctx context.Context, email string) ([]thunderdome.OrganizationUserInvite, error) {
 	//TODO implement me
 	panic("implement me")
@@ -814,6 +824,11 @@ func (m *MockOrganizationDataService) DepartmentDeleteUserInvite(ctx context.Con
 }
 
 func (m *MockOrganizationDataService) DepartmentGetUserInvites(ctx context.Context, deptID string) ([]thunderdome.DepartmentUserInvite, error) {
+	//TODO implement me
+	panic("implement me")
+}
+
+func (m *MockOrganizationDataService) DepartmentRenewUserInvite(ctx context.Context, deptID string, inviteID string) (thunderdome.DepartmentUserInvite, error) {
 	//TODO implement me
 	panic("implement me")
 }

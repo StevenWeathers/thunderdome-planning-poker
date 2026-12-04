@@ -130,11 +130,12 @@ and one that couldn't be sent is tried again a few times.
 Selecting an invite, here, on the Dashboard or from the invite email, shows its details. You join only once you select
 **Accept Invite**. An invite stays listed until you accept or reject it, or it expires or is withdrawn. You can also
 dismiss a notification to stop listing it. That leaves the invite pending, so you can still accept it from the Dashboard
-or the invite email. Resending a project invite brings its notification back.
+or the invite email. Resending an invite brings its notification back.
 
 An invite lasts 30 days, but the link in its email lasts 24 hours. Whoever manages the team, organization, department
-or project can send the invite again from its **Invites** list with **Resend**, which replaces the earlier link. The
-invite itself can only be accepted from the emailed link, or by someone signed in with the invited email address.
+or project can send the invite again from its **Invites** list with **Resend**, which replaces the earlier link and
+gives the invite another 30 days. Expired invites stay in that list, marked expired, for 30 days so they can still be
+resent. Inviting the same address again replaces its earlier invite. The invite itself can only be accepted from the emailed link, or by someone signed in with the invited email address.
 Accepting through the emailed link also verifies your account's email, as it proves you own the address.
 
 Links in invite emails sent before invites worked this way no longer open anything. When Thunderdome is upgraded, the
@@ -744,7 +745,8 @@ A project's **Users** page lists the people added to it. Project admins can add 
 
 - Anyone already in the project's organization, or its team when it has no organization, is added right away and
   emailed.
-- Anyone else is emailed an invite that lasts 24 hours. Expired invites stay listed for 30 days and can be resent.
+- Anyone else is emailed an invite that lasts 30 days, through a link that lasts 24 hours. Expired invites stay listed
+  for 30 days and can be resent, which gives them another 30 days.
   With subscriptions enabled, inviting and resending to them needs a subscribed project.
 - If you were invited from outside the owning organization (or the team, for a team without one), **Leave project**
   removes you. Its own members can't leave, a project admin can remove their role.

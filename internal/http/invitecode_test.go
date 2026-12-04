@@ -2,7 +2,6 @@ package http
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -140,16 +139,17 @@ type resendTeamStub struct {
 	inviteTeamID string
 }
 
-func (t resendTeamStub) TeamUserGetInviteByID(_ context.Context, inviteID string) (thunderdome.TeamUserInvite, error) {
-	if inviteID != inviteCodeTestID {
-		return thunderdome.TeamUserInvite{}, sql.ErrNoRows
+// TeamRenewUserInvite finds the invite only within its own team, expired or not, as the data service does
+func (t resendTeamStub) TeamRenewUserInvite(
+	_ context.Context, teamID string, inviteID string,
+) (thunderdome.TeamUserInvite, error) {
+	if inviteID != inviteCodeTestID || teamID != t.inviteTeamID {
+		return thunderdome.TeamUserInvite{}, thunderdome.ErrInviteNotFound
 	}
 
-	return thunderdome.TeamUserInvite{InviteID: inviteID, TeamID: t.inviteTeamID, Email: "thor@example.com"}, nil
-}
-
-func (resendTeamStub) TeamGetByID(_ context.Context, _ string) (*thunderdome.Team, error) {
-	return &thunderdome.Team{Name: "Avengers"}, nil
+	return thunderdome.TeamUserInvite{
+		InviteID: inviteID, TeamID: teamID, TeamName: "Avengers", Email: "thor@example.com",
+	}, nil
 }
 
 type resendEmailStub struct {
@@ -157,8 +157,8 @@ type resendEmailStub struct {
 	sent []string
 }
 
-func (e *resendEmailStub) SendTeamInvite(_ string, email string, code string) error {
-	e.sent = append(e.sent, email+":"+code)
+func (e *resendEmailStub) SendTeamInvite(teamName string, email string, code string) error {
+	e.sent = append(e.sent, teamName+":"+email+":"+code)
 
 	return nil
 }
@@ -173,7 +173,7 @@ func TestHandleResendTeamUserInvite(t *testing.T) {
 		wantSent     []string
 	}{
 		{name: "sends a new code, not the invite id", inviteID: inviteCodeTestID, inviteTeamID: teamID,
-			wantStatus: http.StatusOK, wantSent: []string{"thor@example.com:" + inviteCodeTestCode}},
+			wantStatus: http.StatusOK, wantSent: []string{"Avengers:thor@example.com:" + inviteCodeTestCode}},
 		{name: "another team's invite", inviteID: inviteCodeTestID, inviteTeamID: "other",
 			wantStatus: http.StatusNotFound},
 		{name: "unknown invite", inviteID: "9b0e8a1c-0a4b-4d52-8f0e-2c7f1f1c9a33", inviteTeamID: teamID,
