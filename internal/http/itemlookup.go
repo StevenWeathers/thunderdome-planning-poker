@@ -67,6 +67,8 @@ var workItemErrors = []struct {
 	{thunderdome.ErrWebLinkInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrWebLinkExists, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrWebLinkLimitReached, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrCodeEventInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrCodeWebhookNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrWorklogNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrWorklogInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrWorklogForbidden, http.StatusForbidden, EUNAUTHORIZED},

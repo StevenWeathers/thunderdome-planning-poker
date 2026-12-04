@@ -8589,6 +8589,120 @@ type RootTranslation = {
 	 */
 	workItemHistoryWebLinkRemoved: string
 	/**
+	 * C​o​m​m​i​t​s​ ​a​n​d​ ​p​u​l​l​ ​r​e​q​u​e​s​t​s
+	 */
+	workItemCodeLinks: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​c​o​m​m​i​t​s​ ​a​n​d​ ​p​u​l​l​ ​r​e​q​u​e​s​t​s​.
+	 */
+	workItemCodeLinkLoadError: string
+	/**
+	 * C​o​m​m​i​t
+	 */
+	workItemCodeLinkCommit: string
+	/**
+	 * P​u​l​l​ ​r​e​q​u​e​s​t
+	 */
+	workItemCodeLinkPullRequest: string
+	/**
+	 * O​p​e​n
+	 */
+	workItemCodeLinkOpen: string
+	/**
+	 * M​e​r​g​e​d
+	 */
+	workItemCodeLinkMerged: string
+	/**
+	 * C​l​o​s​e​d
+	 */
+	workItemCodeLinkClosed: string
+	/**
+	 * L​i​n​k​e​d​ ​c​o​m​m​i​t​ ​o​r​ ​p​u​l​l​ ​r​e​q​u​e​s​t
+	 */
+	workItemHistoryCodeLinked: string
+	/**
+	 * C​o​d​e​ ​h​o​s​t
+	 */
+	workItemHistoryCodeHost: string
+	/**
+	 * C​o​m​m​i​t​s​ ​a​n​d​ ​p​u​l​l​ ​r​e​q​u​e​s​t​s
+	 */
+	projectCodeWebhookTitle: string
+	/**
+	 * L​i​n​k​ ​t​h​e​ ​c​o​m​m​i​t​s​ ​a​n​d​ ​p​u​l​l​ ​r​e​q​u​e​s​t​s​ ​o​f​ ​G​i​t​H​u​b​,​ ​G​i​t​L​a​b​,​ ​F​o​r​g​e​j​o​,​ ​G​i​t​e​a​,​ ​B​i​t​b​u​c​k​e​t​ ​o​r​ ​a​n​y​ ​o​t​h​e​r​ ​c​o​d​e​ ​h​o​s​t​ ​t​o​ ​w​o​r​k​ ​i​t​e​m​s​.​ ​A​d​d​ ​t​h​e​ ​a​d​d​r​e​s​s​ ​b​e​l​o​w​ ​t​o​ ​t​h​e​ ​h​o​s​t​'​s​ ​w​e​b​h​o​o​k​s​,​ ​s​e​n​d​ ​i​t​ ​p​u​s​h​ ​a​n​d​ ​p​u​l​l​ ​r​e​q​u​e​s​t​ ​e​v​e​n​t​s​,​ ​a​n​d​ ​n​a​m​e​ ​w​o​r​k​ ​i​t​e​m​s​ ​b​y​ ​t​h​e​i​r​ ​k​e​y​,​ ​s​u​c​h​ ​a​s​ ​{​e​x​a​m​p​l​e​}​,​ ​i​n​ ​c​o​m​m​i​t​ ​m​e​s​s​a​g​e​s​,​ ​p​u​l​l​ ​r​e​q​u​e​s​t​ ​t​i​t​l​e​s​ ​o​r​ ​b​r​a​n​c​h​ ​n​a​m​e​s​.
+	 * @param {string} example
+	 */
+	projectCodeWebhookDescription: RequiredParams<'example'>
+	/**
+	 * T​h​i​s​ ​p​r​o​j​e​c​t​ ​h​a​s​ ​n​o​ ​c​o​d​e​ ​w​e​b​h​o​o​k​.
+	 */
+	projectCodeWebhookNone: string
+	/**
+	 * C​r​e​a​t​e​ ​w​e​b​h​o​o​k
+	 */
+	projectCodeWebhookCreate: string
+	/**
+	 * C​r​e​a​t​e​ ​n​e​w​ ​s​e​c​r​e​t
+	 */
+	projectCodeWebhookRotate: string
+	/**
+	 * R​e​m​o​v​e​ ​w​e​b​h​o​o​k
+	 */
+	projectCodeWebhookRemove: string
+	/**
+	 * R​e​m​o​v​e​ ​t​h​i​s​ ​w​e​b​h​o​o​k​?​ ​C​o​d​e​ ​h​o​s​t​s​ ​c​a​n​ ​n​o​ ​l​o​n​g​e​r​ ​l​i​n​k​ ​c​o​m​m​i​t​s​ ​a​n​d​ ​p​u​l​l​ ​r​e​q​u​e​s​t​s​.​ ​L​i​n​k​s​ ​a​l​r​e​a​d​y​ ​m​a​d​e​ ​s​t​a​y​.
+	 */
+	projectCodeWebhookRemoveConfirm: string
+	/**
+	 * W​e​b​h​o​o​k​ ​a​d​d​r​e​s​s
+	 */
+	projectCodeWebhookAddress: string
+	/**
+	 * S​e​c​r​e​t
+	 */
+	projectCodeWebhookSecret: string
+	/**
+	 * A​d​d​r​e​s​s​ ​w​i​t​h​ ​t​h​e​ ​s​e​c​r​e​t​,​ ​f​o​r​ ​h​o​s​t​s​ ​w​i​t​h​o​u​t​ ​a​ ​s​e​c​r​e​t​ ​f​i​e​l​d
+	 */
+	projectCodeWebhookAddressWithToken: string
+	/**
+	 * C​o​p​y​ ​t​h​e​ ​s​e​c​r​e​t​ ​n​o​w​,​ ​i​t​ ​i​s​ ​n​o​t​ ​s​h​o​w​n​ ​a​g​a​i​n​.
+	 */
+	projectCodeWebhookSecretNotice: string
+	/**
+	 * A​ ​n​e​w​ ​s​e​c​r​e​t​ ​s​t​o​p​s​ ​t​h​e​ ​o​l​d​ ​o​n​e​ ​f​r​o​m​ ​w​o​r​k​i​n​g​,​ ​s​o​ ​u​p​d​a​t​e​ ​i​t​ ​i​n​ ​y​o​u​r​ ​c​o​d​e​ ​h​o​s​t​s​.
+	 */
+	projectCodeWebhookRotateNotice: string
+	/**
+	 * C​r​e​a​t​e​d​ ​{​d​a​t​e​}​.
+	 * @param {string} date
+	 */
+	projectCodeWebhookCreatedAt: RequiredParams<'date'>
+	/**
+	 * W​e​b​h​o​o​k​ ​c​r​e​a​t​e​d​.
+	 */
+	projectCodeWebhookCreated: string
+	/**
+	 * N​e​w​ ​s​e​c​r​e​t​ ​c​r​e​a​t​e​d​.
+	 */
+	projectCodeWebhookRotated: string
+	/**
+	 * W​e​b​h​o​o​k​ ​r​e​m​o​v​e​d​.
+	 */
+	projectCodeWebhookRemoved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​c​o​d​e​ ​w​e​b​h​o​o​k​.
+	 */
+	projectCodeWebhookLoadError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​r​e​a​t​e​ ​t​h​e​ ​c​o​d​e​ ​w​e​b​h​o​o​k​.
+	 */
+	projectCodeWebhookSaveError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​r​e​m​o​v​e​ ​t​h​e​ ​c​o​d​e​ ​w​e​b​h​o​o​k​.
+	 */
+	projectCodeWebhookRemoveError: string
+	/**
 	 * T​i​m​e​ ​t​r​a​c​k​i​n​g
 	 */
 	workItemWorklog: string
@@ -17484,6 +17598,118 @@ export type TranslationFunctions = {
 	 * Removed web link
 	 */
 	workItemHistoryWebLinkRemoved: () => LocalizedString
+	/**
+	 * Commits and pull requests
+	 */
+	workItemCodeLinks: () => LocalizedString
+	/**
+	 * Failed to load commits and pull requests.
+	 */
+	workItemCodeLinkLoadError: () => LocalizedString
+	/**
+	 * Commit
+	 */
+	workItemCodeLinkCommit: () => LocalizedString
+	/**
+	 * Pull request
+	 */
+	workItemCodeLinkPullRequest: () => LocalizedString
+	/**
+	 * Open
+	 */
+	workItemCodeLinkOpen: () => LocalizedString
+	/**
+	 * Merged
+	 */
+	workItemCodeLinkMerged: () => LocalizedString
+	/**
+	 * Closed
+	 */
+	workItemCodeLinkClosed: () => LocalizedString
+	/**
+	 * Linked commit or pull request
+	 */
+	workItemHistoryCodeLinked: () => LocalizedString
+	/**
+	 * Code host
+	 */
+	workItemHistoryCodeHost: () => LocalizedString
+	/**
+	 * Commits and pull requests
+	 */
+	projectCodeWebhookTitle: () => LocalizedString
+	/**
+	 * Link the commits and pull requests of GitHub, GitLab, Forgejo, Gitea, Bitbucket or any other code host to work items. Add the address below to the host's webhooks, send it push and pull request events, and name work items by their key, such as {example}, in commit messages, pull request titles or branch names.
+	 */
+	projectCodeWebhookDescription: (arg: { example: string }) => LocalizedString
+	/**
+	 * This project has no code webhook.
+	 */
+	projectCodeWebhookNone: () => LocalizedString
+	/**
+	 * Create webhook
+	 */
+	projectCodeWebhookCreate: () => LocalizedString
+	/**
+	 * Create new secret
+	 */
+	projectCodeWebhookRotate: () => LocalizedString
+	/**
+	 * Remove webhook
+	 */
+	projectCodeWebhookRemove: () => LocalizedString
+	/**
+	 * Remove this webhook? Code hosts can no longer link commits and pull requests. Links already made stay.
+	 */
+	projectCodeWebhookRemoveConfirm: () => LocalizedString
+	/**
+	 * Webhook address
+	 */
+	projectCodeWebhookAddress: () => LocalizedString
+	/**
+	 * Secret
+	 */
+	projectCodeWebhookSecret: () => LocalizedString
+	/**
+	 * Address with the secret, for hosts without a secret field
+	 */
+	projectCodeWebhookAddressWithToken: () => LocalizedString
+	/**
+	 * Copy the secret now, it is not shown again.
+	 */
+	projectCodeWebhookSecretNotice: () => LocalizedString
+	/**
+	 * A new secret stops the old one from working, so update it in your code hosts.
+	 */
+	projectCodeWebhookRotateNotice: () => LocalizedString
+	/**
+	 * Created {date}.
+	 */
+	projectCodeWebhookCreatedAt: (arg: { date: string }) => LocalizedString
+	/**
+	 * Webhook created.
+	 */
+	projectCodeWebhookCreated: () => LocalizedString
+	/**
+	 * New secret created.
+	 */
+	projectCodeWebhookRotated: () => LocalizedString
+	/**
+	 * Webhook removed.
+	 */
+	projectCodeWebhookRemoved: () => LocalizedString
+	/**
+	 * Failed to load the code webhook.
+	 */
+	projectCodeWebhookLoadError: () => LocalizedString
+	/**
+	 * Couldn't create the code webhook.
+	 */
+	projectCodeWebhookSaveError: () => LocalizedString
+	/**
+	 * Couldn't remove the code webhook.
+	 */
+	projectCodeWebhookRemoveError: () => LocalizedString
 	/**
 	 * Time tracking
 	 */

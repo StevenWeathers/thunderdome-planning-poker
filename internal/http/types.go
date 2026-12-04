@@ -866,6 +866,13 @@ type WorkItemDataSvc interface {
 	CreateItemWebLink(ctx context.Context, projectID string, itemID string, userID string, input thunderdome.ItemWebLinkInput) (*thunderdome.ItemWebLink, error)
 	DeleteItemWebLink(ctx context.Context, projectID string, itemID string, webLinkID string, userID string) error
 
+	ListItemCodeLinks(ctx context.Context, projectID string, itemID string) ([]*thunderdome.ItemCodeLink, error)
+	RecordCodeEvent(ctx context.Context, projectID string, event thunderdome.CodeEvent) ([]string, error)
+	GetCodeWebhook(ctx context.Context, projectID string) (*thunderdome.CodeWebhook, error)
+	RotateCodeWebhook(ctx context.Context, projectID string) (*thunderdome.CodeWebhook, error)
+	DeleteCodeWebhook(ctx context.Context, projectID string) error
+	GetCodeWebhookSecret(ctx context.Context, projectID string) (string, error)
+
 	ListItemComments(ctx context.Context, projectID string, itemID string) ([]*thunderdome.ItemComment, error)
 	CreateItemComment(ctx context.Context, projectID string, itemID string, userID string, parentID string, content string) (*thunderdome.ItemComment, error)
 	UpdateItemComment(ctx context.Context, projectID string, itemID string, commentID string, userID string, content string) (*thunderdome.ItemComment, error)

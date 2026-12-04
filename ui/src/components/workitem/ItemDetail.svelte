@@ -14,6 +14,7 @@
   import ItemFlagClear from './ItemFlagClear.svelte';
   import ItemFlagForm from './ItemFlagForm.svelte';
   import ItemWebLinks from './ItemWebLinks.svelte';
+  import ItemCodeLinks from './ItemCodeLinks.svelte';
   import ItemWorklog from './ItemWorklog.svelte';
   import ItemWorklogActivity from './ItemWorklogActivity.svelte';
   import Modal from '../global/Modal.svelte';
@@ -613,6 +614,8 @@
           readOnly={locked}
           onChange={changed}
         />
+
+        <ItemCodeLinks {xfetch} {notifications} {projectPrefix} itemId={item.id} version={item.updatedAt} />
 
         <ItemAttachments
           {xfetch}

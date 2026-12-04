@@ -35,7 +35,7 @@ func (s *Service) requestBodyLimit(h http.Handler, prefix string) http.Handler {
 		if !shouldLimitJSONRequestBody(r, prefix) || (isImageUpload(r, prefix) && s.Config.FeatureProjectImageUploads) ||
 			(isAttachmentUpload(r, prefix) && s.Config.FeatureProjectAttachments) ||
 			(isUserAvatarUpload(r, prefix) && s.Config.FeatureUserAvatarUploads) ||
-			isProjectImportFileUpload(r, prefix) {
+			isProjectImportFileUpload(r, prefix) || isCodeWebhook(r, prefix) {
 			h.ServeHTTP(w, r)
 			return
 		}

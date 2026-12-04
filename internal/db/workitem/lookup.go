@@ -25,6 +25,8 @@ type Service struct {
 	SubscriptionsEnabled bool
 	// Storage is where the bytes of images are kept, in the database when nil
 	Storage *storage.Store
+	// AESHashKey seals the secrets of code webhooks
+	AESHashKey string
 }
 
 type querier interface {

@@ -31,6 +31,8 @@ const (
 	ItemHistoryAttachments = "attachments"
 	// ItemHistoryWebLinks records a web link added or removed, with its title
 	ItemHistoryWebLinks = "webLinks"
+	// ItemHistoryCodeLinks records a commit or pull request linked by a code host's webhook, with its title
+	ItemHistoryCodeLinks = "codeLinks"
 	// ItemHistoryFlag records a flag set, changed or cleared, with its reason
 	ItemHistoryFlag = "flag"
 	// ItemHistoryFlagCleared records a flag cleared, with the reason it had as what it was and the reason it was

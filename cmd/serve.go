@@ -230,7 +230,7 @@ func serve(embedUseOS bool) {
 	inviteCodeDataSvc := &invitecode.Service{DB: d.DB, Logger: logger}
 	workItemDataSvc := &workitem.Service{
 		DB: d.DB, Logger: logger, HTMLSanitizerPolicy: richTextPolicy,
-		SubscriptionsEnabled: c.Config.SubscriptionsEnabled, Storage: blobs,
+		SubscriptionsEnabled: c.Config.SubscriptionsEnabled, Storage: blobs, AESHashKey: d.Config.AESHashkey,
 	}
 	roadmapDataSvc := &roadmap.Service{DB: d.DB, Logger: logger}
 	integrationSvc.ImportProjects = workItemDataSvc

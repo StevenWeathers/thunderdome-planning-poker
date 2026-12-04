@@ -81,6 +81,7 @@
     links: '',
     attachments: '',
     webLinks: '',
+    codeLinks: '',
     flag: '',
     flagCleared: '',
     archived: '',
@@ -146,7 +147,8 @@
     <ol class="mt-3 divide-y divide-gray-200 rounded-lg bg-white px-4 shadow dark:divide-gray-700 dark:bg-gray-800">
       {#each changes as change (change[0].id)}
         {@const first = change[0]}
-        {@const name = first.user?.name ?? $LL.commentDeletedUser()}
+        {@const name =
+          first.user?.name ?? (first.field === 'codeLinks' ? $LL.workItemHistoryCodeHost() : $LL.commentDeletedUser())}
         <li class="py-3" data-testid="history-change">
           <div class="flex flex-wrap items-center gap-2 text-sm">
             {#if first.user}
@@ -198,6 +200,9 @@
                 {:else if entry.field === 'webLinks'}
                   {entry.to.length ? $LL.workItemHistoryWebLinkAdded() : $LL.workItemHistoryWebLinkRemoved()}:
                   <bdi dir="auto">{(entry.to[0] ?? entry.from[0])?.name ?? ''}</bdi>
+                {:else if entry.field === 'codeLinks'}
+                  {$LL.workItemHistoryCodeLinked()}:
+                  <bdi dir="auto">{entry.to[0]?.name ?? ''}</bdi>
                 {:else if entry.field === 'flag'}
                   {@const reason = (entry.to[0] ?? entry.from[0])?.name ?? ''}
                   {entry.to.length
