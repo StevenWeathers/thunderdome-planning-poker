@@ -102,8 +102,8 @@ var (
 	ErrPasskeyLimit = errors.New("PASSKEY_LIMIT_REACHED")
 	// ErrPasskeyExists is returned when the authenticator's passkey is already registered
 	ErrPasskeyExists = errors.New("PASSKEY_ALREADY_REGISTERED")
-	// ErrPasskeyReauth is returned when the password or authenticator code given to add a passkey is wrong
-	ErrPasskeyReauth = errors.New("PASSKEY_REAUTH_FAILED")
+	// ErrReauthFailed is returned when the password or authenticator code given for a sensitive change is wrong
+	ErrReauthFailed = errors.New("REAUTH_FAILED")
 	// ErrPasskeyNeedsPassword is returned when adding a passkey needs a password the account hasn't set
 	ErrPasskeyNeedsPassword = errors.New("PASSKEY_PASSWORD_NOT_SET")
 	// ErrPasskeyNotFound is returned when the user has no such passkey

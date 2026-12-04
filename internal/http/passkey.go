@@ -357,33 +357,9 @@ func (s *Service) handlePasskeyRegisterBegin() http.HandlerFunc {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 			return
 		}
-		if s.passkeyReauthLimiter != nil && !s.passkeyReauthLimiter.allow(sessionUserID, time.Now()) {
-			s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, "RATE_LIMITED"))
+		if !s.confirmUser(w, r, sessionUserID, body.Password, body.Passcode) {
 			return
 		}
-		err = s.AuthDataSvc.ReauthPasskeyRegistration(ctx, sessionUserID, body.Password, body.Passcode)
-		var lockout *thunderdome.MFALockoutError
-		switch {
-		case errors.Is(err, thunderdome.ErrPasskeyReauth), errors.Is(err, thunderdome.ErrPasskeyNeedsPassword):
-			s.Failure(w, r, http.StatusForbidden, Errorf(EINVALID, err.Error()))
-			return
-		case errors.Is(err, thunderdome.ErrMFAAttemptsExceeded):
-			if errors.As(err, &lockout) {
-				if emailErr := s.Email.SendMFALockout(lockout.UserName, lockout.Email, lockout.Minutes,
-					!s.Config.MagicLinkRequired, s.Config.MagicLinkEnabled); emailErr != nil {
-					s.Logger.Ctx(ctx).Error("handlePasskeyRegisterBegin error sending lockout email", zap.Error(emailErr),
-						zap.String("session_user_id", sessionUserID))
-				}
-			}
-			s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, thunderdome.ErrMFAAttemptsExceeded.Error()))
-			return
-		case err != nil:
-			s.Logger.Ctx(ctx).Error("handlePasskeyRegisterBegin error", zap.Error(err),
-				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
-			return
-		}
-
 		user, err := s.UserDataSvc.GetUserByID(ctx, sessionUserID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handlePasskeyRegisterBegin error", zap.Error(err),

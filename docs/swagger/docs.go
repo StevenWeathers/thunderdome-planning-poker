@@ -3663,14 +3663,49 @@ const docTemplate = `{
                 }
             },
             "delete": {
-                "description": "Removes MFA requirement from user auth",
+                "description": "Removes MFA requirement from user auth after confirming the password and an authenticator passcode,\nso a stolen session alone can't turn it off. The user is emailed when it is removed.",
                 "tags": [
                     "auth"
                 ],
                 "summary": "Remove MFA",
+                "parameters": [
+                    {
+                        "description": "password and passcode",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.mfaRemoveRequestBody"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK"
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
                     }
                 }
             }
@@ -45466,6 +45501,19 @@ const docTemplate = `{
                 },
                 "sessionId": {
                     "type": "string"
+                }
+            }
+        },
+        "http.mfaRemoveRequestBody": {
+            "type": "object",
+            "properties": {
+                "passcode": {
+                    "type": "string",
+                    "maxLength": 16
+                },
+                "password": {
+                    "type": "string",
+                    "maxLength": 256
                 }
             }
         },

@@ -48,7 +48,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	var a = &apiService
 	a.outbound = newOutboundClient(a.Config)
 	a.passkeyLoginLimiter = newIPLimiter(30, time.Minute)
-	a.passkeyReauthLimiter = newIPLimiter(5, 15*time.Minute)
+	a.reauthLimiter = newIPLimiter(5, 15*time.Minute)
 	a.passwordChangeLimiter = newIPLimiter(5, 15*time.Minute)
 	authProviderConfigs := make([]thunderdome.AuthProviderConfig, 0)
 	connectSrcCsp := []string{
@@ -205,7 +205,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/auth/invite/organization/{inviteId}", a.inviteByCode(thunderdome.InviteKindOrganization, true, a.handleGetOrganizationInviteByID()))
 	}
 	router.Handle("POST "+prefix+"/api/auth/mfa", a.handleMFALogin())
-	router.Handle("DELETE "+prefix+"/api/auth/mfa", a.userOnly(a.registeredUserOnly(a.handleMFARemove())))
+	router.Handle("DELETE "+prefix+"/api/auth/mfa", a.userOnly(a.signedInOnly(a.registeredUserOnly(a.handleMFARemove()))))
 	router.Handle("POST "+prefix+"/api/auth/mfa/setup/generate", a.userOnly(a.registeredUserOnly(a.handleMFASetupGenerate())))
 	router.Handle("POST "+prefix+"/api/auth/mfa/setup/validate", a.userOnly(a.registeredUserOnly(a.handleMFASetupValidate())))
 	router.Handle("POST "+prefix+"/api/auth/guest", a.handleCreateGuestUser())

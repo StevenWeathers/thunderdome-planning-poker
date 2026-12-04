@@ -88,12 +88,12 @@ func (s *passkeyAuthStub) DeleteUserSessionsExcept(_ context.Context, userID str
 	return nil
 }
 
-func (s *passkeyAuthStub) ReauthPasskeyRegistration(_ context.Context, _ string, password string, passcode string) error {
+func (s *passkeyAuthStub) ReauthUser(_ context.Context, _ string, password string, passcode string) error {
 	if s.reauthErr != nil {
 		return s.reauthErr
 	}
 	if password != "hunter2" || (s.mfa && passcode != "123456") {
-		return thunderdome.ErrPasskeyReauth
+		return thunderdome.ErrReauthFailed
 	}
 	return nil
 }
@@ -782,7 +782,7 @@ func TestPasskeyRegistrationNeedsReauth(t *testing.T) {
 
 	t.Run("guesses are limited", func(t *testing.T) {
 		h := newPasskeyHarness(t)
-		h.s.passkeyReauthLimiter = newIPLimiter(2, time.Minute)
+		h.s.reauthLimiter = newIPLimiter(2, time.Minute)
 
 		for range 2 {
 			code, _ := begin(h, map[string]any{"password": "wrong"})

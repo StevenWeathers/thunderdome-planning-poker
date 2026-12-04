@@ -167,7 +167,7 @@ describe('PasskeyManager', () => {
   });
 
   it.each([
-    ['PASSKEY_REAUTH_FAILED', 'The password or authenticator code is incorrect'],
+    ['REAUTH_FAILED', 'The password or authenticator code is incorrect'],
     ['PASSKEY_PASSWORD_NOT_SET', 'Set a password with Forgot Password, or turn on 2FA, before adding a passkey'],
   ])('explains a refusal of %s', async (code, message) => {
     const xfetch = vi.fn((endpoint: string) =>

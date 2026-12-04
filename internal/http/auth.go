@@ -860,30 +860,6 @@ func (s *Service) handleMFASetupValidate() http.HandlerFunc {
 	}
 }
 
-// handleMFARemove removes MFA requirement from user auth
-//
-//	@Summary		Remove MFA
-//	@Description	Removes MFA requirement from user auth
-//	@Tags			auth
-//	@Success		200
-//	@Router			/auth/mfa [delete]
-func (s *Service) handleMFARemove() http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
-
-		err := s.AuthDataSvc.MFARemove(ctx, sessionUserID)
-		if err != nil {
-			s.Logger.Ctx(ctx).Error("handleMFARemove error", zap.Error(err),
-				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
-			return
-		}
-
-		s.Success(w, r, http.StatusOK, nil, nil)
-	}
-}
-
 // handleGetTeamInviteByID gets a team user invite details
 //
 //	@Summary		Get Team Invite

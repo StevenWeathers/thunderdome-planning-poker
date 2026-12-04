@@ -312,6 +312,8 @@ auth:
 - Starting a passkey login stores nothing: its state is signed with `http.cookie_hashkey` into the token the browser
   sends back, which lasts 5 minutes. A login is only recorded once a passkey has signed it, so that it can't be used
   twice. No one can block passkey logins by starting many of them.
+- Removing 2FA needs the user's password and a current authenticator code too, and emails them, as otherwise a stolen
+  session could turn it off and then add a passkey with the password alone. An API key can't remove it.
 - Passkeys can only be added, listed and removed by a signed in user, an API key is refused as it would be a way to
   create a login.
 - A user may register up to 20 passkeys and can remove them at any time. Removing a user removes their passkeys.

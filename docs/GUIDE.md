@@ -181,6 +181,10 @@ Select **Update Password**, enter your current password, then the new one twice.
 someone who only has your session, such as on a computer left signed in, from taking over the account. Five attempts are
 allowed every 15 minutes. You are emailed when your password changes.
 
+Changing your password does not remove passkeys or sign out your other sessions. If you think someone else has access to
+your account, use [Password Retrieval](#password-retrieval) (Forgot Password) instead, which removes all passkeys and ends
+every session.
+
 An account created from an emailed login link has no password yet, so there is no current password to give. Use
 [Password Retrieval](#password-retrieval) to set one.
 

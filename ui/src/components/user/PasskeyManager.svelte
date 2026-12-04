@@ -69,7 +69,7 @@
       } else {
         const code = await errorCode(error);
         notifications.danger(
-          code === 'PASSKEY_REAUTH_FAILED'
+          code === 'REAUTH_FAILED'
             ? $LL.passkeyReauthFailed()
             : code === 'PASSKEY_PASSWORD_NOT_SET'
               ? $LL.passkeyNeedsPassword()

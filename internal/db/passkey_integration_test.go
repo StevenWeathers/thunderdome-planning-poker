@@ -295,21 +295,21 @@ func TestPasskeyRegistrationReauth(t *testing.T) {
 	t.Run("the password is checked", func(t *testing.T) {
 		userID := withPassword(t, "reauth@example.com", "correct-Horse1")
 
-		assert.NoError(t, svc.ReauthPasskeyRegistration(ctx, userID, "correct-Horse1", ""))
-		assert.ErrorIs(t, svc.ReauthPasskeyRegistration(ctx, userID, "wrong", ""), thunderdome.ErrPasskeyReauth)
-		assert.ErrorIs(t, svc.ReauthPasskeyRegistration(ctx, userID, "", ""), thunderdome.ErrPasskeyReauth)
+		assert.NoError(t, svc.ReauthUser(ctx, userID, "correct-Horse1", ""))
+		assert.ErrorIs(t, svc.ReauthUser(ctx, userID, "wrong", ""), thunderdome.ErrReauthFailed)
+		assert.ErrorIs(t, svc.ReauthUser(ctx, userID, "", ""), thunderdome.ErrReauthFailed)
 	})
 
 	t.Run("2FA users also give a passcode, and wrong passwords don't use up attempts", func(t *testing.T) {
 		userID := withPassword(t, "reauth-mfa@example.com", "correct-Horse1")
 		require.NoError(t, svc.MFASetupValidate(ctx, userID, secret, code(t, secret)))
 
-		assert.NoError(t, svc.ReauthPasskeyRegistration(ctx, userID, "correct-Horse1", code(t, secret)))
-		assert.ErrorIs(t, svc.ReauthPasskeyRegistration(ctx, userID, "correct-Horse1", "000000"), thunderdome.ErrPasskeyReauth)
+		assert.NoError(t, svc.ReauthUser(ctx, userID, "correct-Horse1", code(t, secret)))
+		assert.ErrorIs(t, svc.ReauthUser(ctx, userID, "correct-Horse1", "000000"), thunderdome.ErrReauthFailed)
 		for range thunderdome.MFAMaxAttempts * 2 {
-			assert.ErrorIs(t, svc.ReauthPasskeyRegistration(ctx, userID, "wrong", "000000"), thunderdome.ErrPasskeyReauth)
+			assert.ErrorIs(t, svc.ReauthUser(ctx, userID, "wrong", "000000"), thunderdome.ErrReauthFailed)
 		}
-		assert.NoError(t, svc.ReauthPasskeyRegistration(ctx, userID, "correct-Horse1", code(t, secret)))
+		assert.NoError(t, svc.ReauthUser(ctx, userID, "correct-Horse1", code(t, secret)))
 	})
 
 	t.Run("passcode guesses lock the user out", func(t *testing.T) {
@@ -318,19 +318,19 @@ func TestPasskeyRegistrationReauth(t *testing.T) {
 
 		var err error
 		for range thunderdome.MFAMaxAttempts {
-			err = svc.ReauthPasskeyRegistration(ctx, userID, "correct-Horse1", "000000")
+			err = svc.ReauthUser(ctx, userID, "correct-Horse1", "000000")
 		}
 		assert.ErrorIs(t, err, thunderdome.ErrMFAAttemptsExceeded)
-		assert.ErrorIs(t, svc.ReauthPasskeyRegistration(ctx, userID, "correct-Horse1", code(t, secret)),
+		assert.ErrorIs(t, svc.ReauthUser(ctx, userID, "correct-Horse1", code(t, secret)),
 			thunderdome.ErrMFAAttemptsExceeded, "even a right code waits")
 	})
 
 	t.Run("an account without a password needs 2FA", func(t *testing.T) {
 		userID := withPassword(t, "reauth-nopass@example.com", "")
 
-		assert.ErrorIs(t, svc.ReauthPasskeyRegistration(ctx, userID, "", ""), thunderdome.ErrPasskeyNeedsPassword)
+		assert.ErrorIs(t, svc.ReauthUser(ctx, userID, "", ""), thunderdome.ErrPasskeyNeedsPassword)
 
 		require.NoError(t, svc.MFASetupValidate(ctx, userID, secret, code(t, secret)))
-		assert.NoError(t, svc.ReauthPasskeyRegistration(ctx, userID, "", code(t, secret)))
+		assert.NoError(t, svc.ReauthUser(ctx, userID, "", code(t, secret)))
 	})
 }

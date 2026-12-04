@@ -151,8 +151,8 @@ type Service struct {
 	outbound *http.Client
 	// passkeyLoginLimiter bounds the public requests that start a passkey login, set by New
 	passkeyLoginLimiter *ipLimiter
-	// passkeyReauthLimiter bounds password guesses made with a session to add a passkey, by user, set by New
-	passkeyReauthLimiter *ipLimiter
+	// reauthLimiter bounds password guesses made with a session to add a passkey or remove 2FA, by user, set by New
+	reauthLimiter *ipLimiter
 	// passwordChangeLimiter bounds guesses of the current password made with a session, by user, set by New
 	passwordChangeLimiter *ipLimiter
 
@@ -282,7 +282,7 @@ type AuthDataSvc interface {
 	UserRecoverPassword(ctx context.Context, userID string, password string) (name string, email string, err error)
 	GetUserPasskeys(ctx context.Context, userID string) ([]*thunderdome.Passkey, error)
 	HasPasskeyAccount(ctx context.Context, userID string) (bool, error)
-	ReauthPasskeyRegistration(ctx context.Context, userID string, password string, passcode string) error
+	ReauthUser(ctx context.Context, userID string, password string, passcode string) error
 	DeleteUserSessionsExcept(ctx context.Context, userID string, keepSessionID string) error
 	AddUserPasskey(ctx context.Context, userID string, name string, credentialID []byte, credential []byte) (*thunderdome.Passkey, error)
 	DeleteUserPasskey(ctx context.Context, userID string, passkeyID string) error
@@ -772,6 +772,7 @@ type EmailService interface {
 	SendMagicLinkNoAccount(userEmail string, allowRegistration bool) error
 	SendRegistrationLink(userName string, userEmail string, token string) error
 	SendMFALockout(userName string, userEmail string, minutes int, passwordLogin bool, magicLinkLogin bool) error
+	SendMFARemoved(userName string, userEmail string, when time.Time) error
 	SendDeleteConfirmation(userName string, userEmail string) error
 	SendTeamInvite(TeamName string, userEmail string, code string) error
 	SendProjectInvite(projectName string, userEmail string, code string) error
