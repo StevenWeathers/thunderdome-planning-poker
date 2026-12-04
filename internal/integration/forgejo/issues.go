@@ -311,11 +311,17 @@ func (c *client) Projects(ctx context.Context, query string) ([]thunderdome.Cont
 		return []thunderdome.Container{{Key: one.FullName, Name: one.FullName}}, nil
 	}
 
+	// without the person's ID the search gives every public repository, rather than those they own or contribute to
+	me, err := c.Verify(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	var found struct {
 		Data []repository `json:"data"`
 	}
 	if _, err := c.get(ctx, "/repos/search", url.Values{
-		"q": {query}, "limit": {strconv.Itoa(perPage)}, "sort": {"updated"}, "order": {"desc"},
+		"q": {query}, "uid": {me.ID}, "limit": {strconv.Itoa(perPage)}, "sort": {"updated"}, "order": {"desc"},
 	}, &found); err != nil {
 		return nil, err
 	}

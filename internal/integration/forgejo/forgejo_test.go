@@ -190,8 +190,10 @@ func TestGetFallsBackToTheMarkdown(t *testing.T) {
 
 func TestProjects(t *testing.T) {
 	c, _ := serve(t, map[string]http.HandlerFunc{
+		"/api/v1/user": reply(`{"id": 42, "login": "tea"}`),
 		"/api/v1/repos/search": func(w http.ResponseWriter, r *http.Request) {
 			assert.Equal(t, "wid", r.URL.Query().Get("q"))
+			assert.Equal(t, "42", r.URL.Query().Get("uid"), "only the repositories the person owns or contributes to")
 			reply(`{"ok": true, "data": [{"full_name": "acme/widgets", "has_issues": true}, {"full_name": "acme/off", "has_issues": false}]}`)(w, r)
 		},
 		"/api/v1/repos/acme/other": reply(`{"full_name": "acme/other", "has_issues": true}`),
