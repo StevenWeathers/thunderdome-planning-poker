@@ -252,7 +252,12 @@
             {$LL.updatePassword()}
           </div>
 
-          <UpdatePasswordForm handleUpdate={updateUserPassword} toggleForm={toggleUpdatePassword} {notifications} />
+          <UpdatePasswordForm
+            handleUpdate={updateUserPassword}
+            toggleForm={toggleUpdatePassword}
+            {notifications}
+            note={AppConfig.PasskeyEnabled ? $LL.passwordUpdatePasskeyNote() : ''}
+          />
         </div>
       {/if}
     </div>

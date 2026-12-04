@@ -13,9 +13,9 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// CreatePasskeyChallenge stores the state of a ceremony for 5 minutes and returns the token that identifies it.
-// userID is empty for a login, where the user isn't known yet.
-func (d *Service) CreatePasskeyChallenge(ctx context.Context, kind string, userID string, sessionData []byte) (string, error) {
+// CreatePasskeyChallenge stores the state of the user's passkey registration for thunderdome.PasskeyChallengeTTL and
+// returns the token that identifies it. It replaces any registration the user had waiting, so each user holds one.
+func (d *Service) CreatePasskeyChallenge(ctx context.Context, userID string, sessionData []byte) (string, error) {
 	token, err := db.RandomBase64String(32)
 	if err != nil {
 		return "", fmt.Errorf("create passkey challenge token error: %w", err)
@@ -28,32 +28,28 @@ func (d *Service) CreatePasskeyChallenge(ctx context.Context, kind string, userI
 		return "", fmt.Errorf("create passkey challenge cleanup error: %w", err)
 	}
 
-	// the endpoint that starts a login is public, so the challenges waiting are capped to bound what it can write
-	res, err := d.DB.ExecContext(ctx,
-		`INSERT INTO thunderdome.auth_passkey_challenge (token_hash, kind, user_id, session_data)
-			SELECT $1, $2, NULLIF($3, '')::uuid, $4
-			WHERE (SELECT COUNT(*) FROM thunderdome.auth_passkey_challenge) < $5`,
-		db.HashString(token), kind, userID, sessionData, thunderdome.MaxPendingPasskeyChallenges,
-	)
-	if err != nil {
+	if _, err := d.DB.ExecContext(ctx,
+		`INSERT INTO thunderdome.auth_passkey_challenge (token_hash, user_id, session_data, expire_date)
+			VALUES ($1, $2, $3, NOW() + make_interval(secs => $4))
+			ON CONFLICT (user_id) DO UPDATE SET token_hash = EXCLUDED.token_hash,
+				session_data = EXCLUDED.session_data, expire_date = EXCLUDED.expire_date`,
+		db.HashString(token), userID, sessionData, thunderdome.PasskeyChallengeTTL.Seconds(),
+	); err != nil {
 		return "", fmt.Errorf("create passkey challenge query error: %w", err)
-	}
-	if n, rowsErr := res.RowsAffected(); rowsErr == nil && n == 0 {
-		return "", thunderdome.ErrPasskeyBusy
 	}
 
 	return token, nil
 }
 
-// ConsumePasskeyChallenge returns the state stored for a ceremony, deleting it first so it can only be used once
-func (d *Service) ConsumePasskeyChallenge(ctx context.Context, token string, kind string, userID string) ([]byte, error) {
+// ConsumePasskeyChallenge returns the state stored for the user's registration, deleting it first so it can only be
+// used once
+func (d *Service) ConsumePasskeyChallenge(ctx context.Context, token string, userID string) ([]byte, error) {
 	var sessionData []byte
 	err := d.DB.QueryRowContext(ctx,
 		`DELETE FROM thunderdome.auth_passkey_challenge
-			WHERE token_hash = $1 AND kind = $2 AND user_id IS NOT DISTINCT FROM NULLIF($3, '')::uuid
-				AND expire_date > NOW()
+			WHERE token_hash = $1 AND user_id = $2 AND expire_date > NOW()
 			RETURNING session_data`,
-		db.HashString(token), kind, userID,
+		db.HashString(token), userID,
 	).Scan(&sessionData)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrPasskeyInvalid
@@ -62,6 +58,34 @@ func (d *Service) ConsumePasskeyChallenge(ctx context.Context, token string, kin
 	}
 
 	return sessionData, nil
+}
+
+// UsePasskeyLoginChallenge records that a login challenge a passkey signed has been used, until it would have
+// expired anyway, returning thunderdome.ErrPasskeyInvalid when it already was
+func (d *Service) UsePasskeyLoginChallenge(ctx context.Context, challenge string) error {
+	// used challenges are swept as new ones come in
+	if _, err := d.DB.ExecContext(ctx,
+		`DELETE FROM thunderdome.auth_passkey_login_used WHERE expire_date < NOW()`,
+	); err != nil {
+		return fmt.Errorf("use passkey login challenge cleanup error: %w", err)
+	}
+
+	res, err := d.DB.ExecContext(ctx,
+		`INSERT INTO thunderdome.auth_passkey_login_used (challenge_hash, expire_date)
+			VALUES ($1, NOW() + make_interval(secs => $2))
+			ON CONFLICT (challenge_hash) DO NOTHING`,
+		db.HashString(challenge), thunderdome.PasskeyChallengeTTL.Seconds(),
+	)
+	if err != nil {
+		return fmt.Errorf("use passkey login challenge query error: %w", err)
+	}
+	if n, err := res.RowsAffected(); err != nil {
+		return fmt.Errorf("use passkey login challenge rows error: %w", err)
+	} else if n == 0 {
+		return thunderdome.ErrPasskeyInvalid
+	}
+
+	return nil
 }
 
 // GetUserPasskeys gets the passkeys a user has registered, oldest first

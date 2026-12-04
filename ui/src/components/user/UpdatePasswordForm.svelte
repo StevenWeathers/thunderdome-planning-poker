@@ -11,9 +11,11 @@
     handleUpdate?: any;
     toggleForm?: any;
     notifications: NotificationService;
+    /** what else changing the password does, or doesn't, shown above the buttons */
+    note?: string;
   }
 
-  let { handleUpdate = () => {}, toggleForm = () => {}, notifications }: Props = $props();
+  let { handleUpdate = () => {}, toggleForm = () => {}, notifications, note = '' }: Props = $props();
 
   const { LdapEnabled, HeaderAuthEnabled } = AppConfig;
 
@@ -66,6 +68,10 @@
       required
     />
   </div>
+
+  {#if note}
+    <p class="mb-4 text-sm text-gray-600 dark:text-gray-400" data-testid="update-password-note">{note}</p>
+  {/if}
 
   <div class="text-right">
     <button

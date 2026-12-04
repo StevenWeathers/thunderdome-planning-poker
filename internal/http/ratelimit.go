@@ -1,8 +1,8 @@
 package http
 
 import (
-	"net"
 	"net/http"
+	"net/netip"
 	"strings"
 	"sync"
 	"time"
@@ -50,17 +50,46 @@ func (l *ipLimiter) allow(addr string, now time.Time) bool {
 	return w.count <= l.limit
 }
 
-// clientAddr is the address of the caller. Behind a proxy it is the last X-Forwarded-For entry, which the nearest
-// proxy added, as the entries before it can be written by the caller.
-func clientAddr(r *http.Request) string {
-	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-		parts := strings.Split(xff, ",")
-		return strings.TrimSpace(parts[len(parts)-1])
-	}
-	host, _, err := net.SplitHostPort(r.RemoteAddr)
+// clientAddr is the address a per-address limit counts the caller under. X-Forwarded-For is only believed as far as
+// trusted proxies wrote it: from the connection's peer, each trusted hop names the one before it, and the first
+// address that isn't a trusted proxy is the client. Anything the client wrote further left is ignored. IPv6 clients
+// are counted by their /64, as one is usually given a whole one.
+func clientAddr(r *http.Request, trusted []netip.Prefix) string {
+	addr, err := netip.ParseAddrPort(r.RemoteAddr)
 	if err != nil {
 		return r.RemoteAddr
 	}
+	client := addr.Addr().Unmap()
 
-	return host
+	hops := make([]string, 0)
+	for _, header := range r.Header.Values("X-Forwarded-For") {
+		hops = append(hops, strings.Split(header, ",")...)
+	}
+	for i := len(hops) - 1; i >= 0 && isTrustedProxy(client, trusted); i-- {
+		hop, err := netip.ParseAddr(strings.TrimSpace(hops[i]))
+		if err != nil {
+			// a trusted proxy wouldn't write this, so the last address it did name is as far as is known
+			break
+		}
+		client = hop.Unmap()
+	}
+
+	if client.Is6() {
+		if prefix, err := client.Prefix(64); err == nil {
+			return prefix.String()
+		}
+	}
+
+	return client.String()
+}
+
+// isTrustedProxy reports whether the address is one of the proxies whose X-Forwarded-For entries are believed
+func isTrustedProxy(addr netip.Addr, trusted []netip.Prefix) bool {
+	for _, prefix := range trusted {
+		if prefix.Contains(addr) {
+			return true
+		}
+	}
+
+	return false
 }

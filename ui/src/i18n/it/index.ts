@@ -370,6 +370,11 @@ const it: Translation = {
   passkeyCreatedOn: 'Aggiunta il {date}',
   passkeyLastUsedOn: 'Ultimo utilizzo il {date}',
   passkeyNeverUsed: 'Mai utilizzata',
+  adminPasswordUpdateNote: 'Come un ripristino della password, disconnette l’utente ovunque.',
+  adminPasswordUpdatePasskeyNote:
+    'Come un ripristino della password, disconnette l’utente ovunque e rimuove le sue passkey, così quelle aggiunte da altri smettono di funzionare.',
+  passwordUpdatePasskeyNote:
+    'Le tue passkey vengono mantenute. Rimuovi quelle che non riconosci in Passkey, oppure usa Hai Dimenticato la Password?, che le rimuove tutte.',
   mfaAuthError: 'Errore durante la convalida del token autenticatore',
   mfaTooManyAttempts: 'Troppi codici errati. L’accesso è temporaneamente bloccato, riprova più tardi.',
   mfaConfirmToken: 'Conferma Token',

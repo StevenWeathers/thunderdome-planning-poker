@@ -147,4 +147,27 @@ describe('UpdatePasswordForm component', () => {
     expect(handleUpdate).toHaveBeenCalledTimes(1);
     expect(notifications.danger).not.toHaveBeenCalled();
   });
+
+  it('shows what else changing the password does', async () => {
+    render(UpdatePasswordForm, {
+      handleUpdate: vi.fn(),
+      toggleForm: vi.fn(),
+      notifications: createNotifications(),
+      note: 'This also removes their passkeys.',
+    });
+
+    await expect
+      .element(page.getByTestId('update-password-note'))
+      .toHaveTextContent('This also removes their passkeys.');
+  });
+
+  it('shows no note unless given one', () => {
+    const { container } = render(UpdatePasswordForm, {
+      handleUpdate: vi.fn(),
+      toggleForm: vi.fn(),
+      notifications: createNotifications(),
+    });
+
+    expect(container.querySelector('[data-testid="update-password-note"]')).toBeNull();
+  });
 });

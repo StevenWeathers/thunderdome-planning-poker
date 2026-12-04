@@ -457,7 +457,12 @@
 
   {#if showUpdatePassword}
     <Modal closeModal={toggleUpdatePassword}>
-      <UpdatePasswordForm handleUpdate={updatePassword} toggleForm={toggleUpdatePassword} {notifications} />
+      <UpdatePasswordForm
+        handleUpdate={updatePassword}
+        toggleForm={toggleUpdatePassword}
+        {notifications}
+        note={AppConfig.PasskeyEnabled ? $LL.adminPasswordUpdatePasskeyNote() : $LL.adminPasswordUpdateNote()}
+      />
     </Modal>
   {/if}
 </AdminPageLayout>

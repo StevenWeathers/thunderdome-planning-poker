@@ -40,6 +40,8 @@ type Http struct {
 	WebsocketPingPeriodSec int    `mapstructure:"websocket_ping_period_sec"`
 	WebsocketPongWaitSec   int    `mapstructure:"websocket_pong_wait_sec"`
 	WebsocketSubdomain     string `mapstructure:"websocket_subdomain"`
+	// TrustedProxies are the addresses or CIDR ranges of proxies whose X-Forwarded-For entries name the client
+	TrustedProxies []string `mapstructure:"trusted_proxies"`
 }
 
 // Admin is the application admin configuration

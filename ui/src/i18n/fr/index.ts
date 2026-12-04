@@ -372,6 +372,11 @@ const fr: Translation = {
   passkeyCreatedOn: 'Ajoutée le {date}',
   passkeyLastUsedOn: 'Dernière utilisation le {date}',
   passkeyNeverUsed: 'Jamais utilisée',
+  adminPasswordUpdateNote: 'Comme une réinitialisation du mot de passe, cela déconnecte l’utilisateur partout.',
+  adminPasswordUpdatePasskeyNote:
+    'Comme une réinitialisation du mot de passe, cela déconnecte l’utilisateur partout et supprime ses clés d’accès, afin que celles ajoutées par quelqu’un d’autre ne fonctionnent plus.',
+  passwordUpdatePasskeyNote:
+    'Vos clés d’accès sont conservées. Supprimez celles que vous ne reconnaissez pas sous Clés d’accès, ou utilisez Mot de passe oublié, qui les supprime toutes.',
   mfaAuthError: "Erreur de validation du jeton d'authentification",
   mfaTooManyAttempts: 'Trop de codes incorrects. La connexion est temporairement bloquée, réessayez plus tard.',
   mfaConfirmToken: 'Confirmer le jeton',

@@ -370,6 +370,11 @@ const es: Translation = {
   passkeyCreatedOn: 'Añadida el {date}',
   passkeyLastUsedOn: 'Último uso el {date}',
   passkeyNeverUsed: 'Nunca usada',
+  adminPasswordUpdateNote: 'Como al restablecer la contraseña, se cierran todas las sesiones del usuario.',
+  adminPasswordUpdatePasskeyNote:
+    'Como al restablecer la contraseña, se cierran todas las sesiones del usuario y se eliminan sus claves de acceso, así las que haya añadido otra persona dejan de funcionar.',
+  passwordUpdatePasskeyNote:
+    'Tus claves de acceso se conservan. Elimina las que no reconozcas en Claves de acceso, o usa ¿Ha olvidado su contraseña?, que las elimina todas.',
   mfaAuthError: 'Error al validar el autentificador',
   mfaTooManyAttempts: 'Demasiados códigos incorrectos. El acceso está bloqueado temporalmente, inténtalo más tarde.',
   mfaConfirmToken: 'Confirmar Token',

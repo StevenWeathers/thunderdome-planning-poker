@@ -2772,7 +2772,7 @@ const docTemplate = `{
         },
         "/admin/users/{userId}/password": {
             "patch": {
-                "description": "Updates the user's password",
+                "description": "Sets the user's password. Like a password reset, it also ends all their sessions and removes their\npasskeys and login links, so an account thought compromised is recovered.",
                 "tags": [
                     "admin"
                 ],

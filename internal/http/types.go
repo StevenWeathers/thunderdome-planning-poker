@@ -3,6 +3,7 @@ package http
 import (
 	"context"
 	"net/http"
+	"net/netip"
 	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/poker"
@@ -80,6 +81,8 @@ type Config struct {
 	MagicLinkRequired bool
 	// Whether users can log in with a passkey, only with normal authentication
 	PasskeyEnabled bool
+	// TrustedProxies are the proxies whose X-Forwarded-For entries name the client, for per-address limits
+	TrustedProxies []netip.Prefix
 	// Feature flag for Poker Planning
 	FeaturePoker bool
 	// Feature flag for Retrospectives
@@ -153,6 +156,8 @@ type Service struct {
 
 	// WebAuthn verifies passkey ceremonies, nil when passkeys are off
 	WebAuthn *webauthn.WebAuthn
+	// PasskeyLoginSealer signs a passkey login's state into the token the browser holds, set with WebAuthn
+	PasskeyLoginSealer PasskeyLoginSealer
 
 	Config                     *Config
 	Cookie                     CookieManager
@@ -269,8 +274,10 @@ type AuthDataSvc interface {
 	HasGoogleAccount(ctx context.Context, email string) (bool, error)
 	CreateRegistrationMagicLink(ctx context.Context, userID string, email string) (string, error)
 	AuthUserMagicLink(ctx context.Context, token string) (*thunderdome.User, *thunderdome.Credential, string, error)
-	CreatePasskeyChallenge(ctx context.Context, kind string, userID string, sessionData []byte) (string, error)
-	ConsumePasskeyChallenge(ctx context.Context, token string, kind string, userID string) ([]byte, error)
+	CreatePasskeyChallenge(ctx context.Context, userID string, sessionData []byte) (string, error)
+	ConsumePasskeyChallenge(ctx context.Context, token string, userID string) ([]byte, error)
+	UsePasskeyLoginChallenge(ctx context.Context, challenge string) error
+	UserRecoverPassword(ctx context.Context, userID string, password string) (name string, email string, err error)
 	GetUserPasskeys(ctx context.Context, userID string) ([]*thunderdome.Passkey, error)
 	HasPasskeyAccount(ctx context.Context, userID string) (bool, error)
 	ReauthPasskeyRegistration(ctx context.Context, userID string, password string, passcode string) error
@@ -757,7 +764,7 @@ type EmailService interface {
 	SendForgotPassword(userName string, userEmail string, resetID string) error
 	SendPasswordReset(userName string, userEmail string) error
 	SendPasswordUpdate(userName string, userEmail string) error
-	SendPasskeyAdded(userName string, userEmail string, passkeyName string) error
+	SendPasskeyAdded(userName string, userEmail string, passkeyName string, addedAt time.Time) error
 	SendPasskeyCloneWarning(userName string, userEmail string, passkeyName string) error
 	SendMagicLink(userName string, userEmail string, token string) error
 	SendMagicLinkNoAccount(userEmail string, allowRegistration bool) error

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -18,40 +19,65 @@ func TestPasskeys(t *testing.T) {
 	ctx := context.Background()
 	svc := &auth.Service{DB: d.DB, Logger: d.Logger}
 
-	t.Run("challenge works once, for its own ceremony and user", func(t *testing.T) {
+	t.Run("a registration challenge works once, for its own user", func(t *testing.T) {
 		userID := insertAccount(t, d, "challenge@example.com")
 		otherID := insertAccount(t, d, "challenge-other@example.com")
 		data := []byte(`{"challenge":"abc"}`)
 
-		token, err := svc.CreatePasskeyChallenge(ctx, "register", userID, data)
+		token, err := svc.CreatePasskeyChallenge(ctx, userID, data)
 		require.NoError(t, err)
 
-		_, err = svc.ConsumePasskeyChallenge(ctx, token, "login", userID)
-		assert.ErrorIs(t, err, thunderdome.ErrPasskeyInvalid, "another ceremony")
-		_, err = svc.ConsumePasskeyChallenge(ctx, token, "register", "")
-		assert.ErrorIs(t, err, thunderdome.ErrPasskeyInvalid, "no user")
-
 		// a failed attempt must not use the challenge up for someone else's
-		_, err = svc.ConsumePasskeyChallenge(ctx, token, "register", otherID)
+		_, err = svc.ConsumePasskeyChallenge(ctx, token, otherID)
 		assert.ErrorIs(t, err, thunderdome.ErrPasskeyInvalid, "another user")
 
-		got, err := svc.ConsumePasskeyChallenge(ctx, token, "register", userID)
+		got, err := svc.ConsumePasskeyChallenge(ctx, token, userID)
 		require.NoError(t, err)
 		assert.JSONEq(t, string(data), string(got))
 
-		_, err = svc.ConsumePasskeyChallenge(ctx, token, "register", userID)
+		_, err = svc.ConsumePasskeyChallenge(ctx, token, userID)
 		assert.ErrorIs(t, err, thunderdome.ErrPasskeyInvalid, "used")
 	})
 
-	t.Run("login challenge has no user and expires", func(t *testing.T) {
-		token, err := svc.CreatePasskeyChallenge(ctx, "login", "", []byte(`{}`))
+	t.Run("a user has one registration waiting, which expires", func(t *testing.T) {
+		userID := insertAccount(t, d, "one-challenge@example.com")
+
+		first, err := svc.CreatePasskeyChallenge(ctx, userID, []byte(`{"challenge":"first"}`))
 		require.NoError(t, err)
-		_, err = d.DB.Exec(
-			`UPDATE thunderdome.auth_passkey_challenge SET expire_date = NOW() - INTERVAL '1 minute'`)
+		second, err := svc.CreatePasskeyChallenge(ctx, userID, []byte(`{"challenge":"second"}`))
 		require.NoError(t, err)
 
-		_, err = svc.ConsumePasskeyChallenge(ctx, token, "login", "")
-		assert.ErrorIs(t, err, thunderdome.ErrPasskeyInvalid)
+		var waiting int
+		require.NoError(t, d.DB.QueryRow(
+			`SELECT COUNT(*) FROM thunderdome.auth_passkey_challenge WHERE user_id = $1`, userID).Scan(&waiting))
+		assert.Equal(t, 1, waiting, "starting again replaces the earlier one")
+		_, err = svc.ConsumePasskeyChallenge(ctx, first, userID)
+		assert.ErrorIs(t, err, thunderdome.ErrPasskeyInvalid, "replaced")
+
+		_, err = d.DB.Exec(`UPDATE thunderdome.auth_passkey_challenge SET expire_date = NOW() - INTERVAL '1 minute'
+			WHERE user_id = $1`, userID)
+		require.NoError(t, err)
+		_, err = svc.ConsumePasskeyChallenge(ctx, second, userID)
+		assert.ErrorIs(t, err, thunderdome.ErrPasskeyInvalid, "expired")
+	})
+
+	t.Run("a login challenge is used once, and recorded only until it would expire", func(t *testing.T) {
+		require.NoError(t, svc.UsePasskeyLoginChallenge(ctx, "login-challenge"))
+		assert.ErrorIs(t, svc.UsePasskeyLoginChallenge(ctx, "login-challenge"), thunderdome.ErrPasskeyInvalid)
+		assert.NoError(t, svc.UsePasskeyLoginChallenge(ctx, "another-challenge"))
+
+		var expires time.Time
+		require.NoError(t, d.DB.QueryRow(`SELECT expire_date FROM thunderdome.auth_passkey_login_used
+			WHERE challenge_hash = $1`, db.HashString("login-challenge")).Scan(&expires))
+		assert.WithinDuration(t, time.Now().Add(thunderdome.PasskeyChallengeTTL), expires, time.Minute)
+
+		// expired records are swept by the next use
+		_, err := d.DB.Exec(`UPDATE thunderdome.auth_passkey_login_used SET expire_date = NOW() - INTERVAL '1 minute'`)
+		require.NoError(t, err)
+		require.NoError(t, svc.UsePasskeyLoginChallenge(ctx, "a-third-challenge"))
+		var left int
+		require.NoError(t, d.DB.QueryRow(`SELECT COUNT(*) FROM thunderdome.auth_passkey_login_used`).Scan(&left))
+		assert.Equal(t, 1, left)
 	})
 
 	t.Run("passkeys are added, listed and deleted by their owner", func(t *testing.T) {
@@ -162,6 +188,48 @@ func TestPasskeyAccountSafety(t *testing.T) {
 		assert.Empty(t, list)
 	})
 
+	t.Run("an admin setting the password recovers the account as a reset does", func(t *testing.T) {
+		userID := insertAccount(t, d, "admin-reset@example.com")
+		other := insertAccount(t, d, "admin-reset-other@example.com")
+		_, err := svc.AddUserPasskey(ctx, userID, "Attacker", []byte("admin-reset-cred"), []byte(`{}`))
+		require.NoError(t, err)
+		_, err = svc.AddUserPasskey(ctx, other, "Theirs", []byte("admin-reset-other-cred"), []byte(`{}`))
+		require.NoError(t, err)
+		session, err := svc.CreateSession(ctx, userID, true)
+		require.NoError(t, err)
+		othersSession, err := svc.CreateSession(ctx, other, true)
+		require.NoError(t, err)
+		_, err = svc.CreatePasskeyChallenge(ctx, userID, []byte(`{}`))
+		require.NoError(t, err)
+
+		name, email, err := svc.UserRecoverPassword(ctx, userID, "a-new-Password1")
+		require.NoError(t, err)
+		assert.Equal(t, "admin-reset@example.com", email)
+		assert.NotEmpty(t, name)
+
+		list, err := svc.GetUserPasskeys(ctx, userID)
+		require.NoError(t, err)
+		assert.Empty(t, list)
+		_, err = svc.GetSessionUserByID(ctx, session)
+		assert.Error(t, err, "their sessions end")
+		var waiting int
+		require.NoError(t, d.DB.QueryRow(
+			`SELECT COUNT(*) FROM thunderdome.auth_passkey_challenge WHERE user_id = $1`, userID).Scan(&waiting))
+		assert.Zero(t, waiting)
+		user, _, _, err := svc.AuthUser(ctx, "admin-reset@example.com", "a-new-Password1")
+		require.NoError(t, err, "the new password works")
+		assert.Equal(t, userID, user.ID)
+
+		list, err = svc.GetUserPasskeys(ctx, other)
+		require.NoError(t, err)
+		assert.Len(t, list, 1, "another user's passkeys stay")
+		_, err = svc.GetSessionUserByID(ctx, othersSession)
+		assert.NoError(t, err)
+
+		_, _, err = svc.UserRecoverPassword(ctx, "3b8e2a52-3a53-4d7e-bf5c-0f6c5f0e9a11", "a-new-Password1")
+		assert.Error(t, err, "unknown user")
+	})
+
 	t.Run("a user without an email account has no passkey access", func(t *testing.T) {
 		userID := insertID(t, d,
 			`INSERT INTO thunderdome.users (name, email, type) VALUES ('google', 'google-key@example.com', 'REGISTERED') RETURNING id`)
@@ -179,22 +247,6 @@ func TestPasskeyAccountSafety(t *testing.T) {
 		assert.True(t, has)
 	})
 
-	t.Run("only so many ceremonies can be waiting", func(t *testing.T) {
-		_, err := d.DB.Exec(`DELETE FROM thunderdome.auth_passkey_challenge`)
-		require.NoError(t, err)
-		_, err = d.DB.Exec(`INSERT INTO thunderdome.auth_passkey_challenge (token_hash, kind, session_data)
-			SELECT 'fill-' || g, 'login', '{}' FROM generate_series(1, $1) g`, thunderdome.MaxPendingPasskeyChallenges)
-		require.NoError(t, err)
-
-		_, err = svc.CreatePasskeyChallenge(ctx, "login", "", []byte(`{}`))
-		assert.ErrorIs(t, err, thunderdome.ErrPasskeyBusy)
-
-		// room is made as they expire
-		_, err = d.DB.Exec(`UPDATE thunderdome.auth_passkey_challenge SET expire_date = NOW() - INTERVAL '1 minute'`)
-		require.NoError(t, err)
-		_, err = svc.CreatePasskeyChallenge(ctx, "login", "", []byte(`{}`))
-		assert.NoError(t, err)
-	})
 }
 
 func TestDeleteUserSessionsExcept(t *testing.T) {

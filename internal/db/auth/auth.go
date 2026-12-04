@@ -252,6 +252,47 @@ func (d *Service) UserUpdatePassword(ctx context.Context, userID string, userPas
 	return userName.String, userEmail.String, nil
 }
 
+// UserRecoverPassword sets a user's password for them, as an admin does, and secures the account as a reset does:
+// their sessions, passkeys and login links are removed, so whoever had access without the password loses it
+func (d *Service) UserRecoverPassword(ctx context.Context, userID string, userPassword string) (name string, email string, err error) {
+	hashedPassword, err := db.HashSaltPassword(userPassword)
+	if err != nil {
+		return "", "", fmt.Errorf("hash password for password recovery error: %w", err)
+	}
+
+	tx, err := d.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return "", "", fmt.Errorf("password recovery begin transaction error: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	var userName, userEmail sql.NullString
+	if err := tx.QueryRowContext(ctx,
+		`UPDATE thunderdome.users SET last_active = NOW(), updated_date = NOW() WHERE id = $1 RETURNING name, email`,
+		userID,
+	).Scan(&userName, &userEmail); err != nil {
+		return "", "", fmt.Errorf("password recovery user query error: %w", err)
+	}
+
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE thunderdome.auth_credential SET password = $2, updated_date = NOW() WHERE user_id = $1`,
+		userID, hashedPassword,
+	); err != nil {
+		return "", "", fmt.Errorf("password recovery update query error: %w", err)
+	}
+	for _, table := range []string{"user_session", "auth_passkey", "auth_passkey_challenge", "auth_magic_link"} {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM thunderdome.`+table+` WHERE user_id = $1`, userID); err != nil {
+			return "", "", fmt.Errorf("password recovery delete from %s error: %w", table, err)
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		return "", "", fmt.Errorf("password recovery commit error: %w", err)
+	}
+
+	return userName.String, userEmail.String, nil
+}
+
 // UserVerifyRequest inserts a new user verify request
 func (d *Service) UserVerifyRequest(ctx context.Context, userID string) (*thunderdome.User, string, error) {
 	var verifyID string

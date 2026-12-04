@@ -368,6 +368,11 @@ const pt: Translation = {
   passkeyCreatedOn: 'Adicionada em {date}',
   passkeyLastUsedOn: 'Último uso em {date}',
   passkeyNeverUsed: 'Nunca usada',
+  adminPasswordUpdateNote: 'Assim como uma redefinição de senha, isso encerra todas as sessões do usuário.',
+  adminPasswordUpdatePasskeyNote:
+    'Assim como uma redefinição de senha, isso encerra todas as sessões do usuário e remove as chaves de acesso dele, para que as adicionadas por outra pessoa parem de funcionar.',
+  passwordUpdatePasskeyNote:
+    'Suas chaves de acesso são mantidas. Remova as que você não reconhece em Chaves de acesso, ou use Esqueceu a senha, que remove todas.',
   mfaAuthError: 'Erro ao validar o token do autenticador',
   mfaTooManyAttempts:
     'Demasiados códigos incorretos. O acesso está temporariamente bloqueado, tente novamente mais tarde.',

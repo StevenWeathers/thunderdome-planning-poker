@@ -13,6 +13,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"net/netip"
 	"strings"
 	"testing"
 	"time"
@@ -20,6 +21,7 @@ import (
 	"github.com/fxamacker/cbor/v2"
 	"github.com/go-playground/validator/v10"
 	"github.com/go-webauthn/webauthn/webauthn"
+	"github.com/gorilla/securecookie"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
@@ -37,34 +39,48 @@ const (
 // passkeyAuthStub keeps what the passkey endpoints store in memory
 type passkeyAuthStub struct {
 	AuthDataSvc
-	challenges    map[string]passkeyStubChallenge
-	passkeys      []*thunderdome.Passkey
-	nextID        int
-	noAccount     bool
-	endedSessions []string
-	reauthErr     error
-	mfa           bool
+	challenges     map[string]passkeyStubChallenge
+	usedChallenges map[string]bool
+	passkeys       []*thunderdome.Passkey
+	nextID         int
+	noAccount      bool
+	endedSessions  []string
+	reauthErr      error
+	mfa            bool
+	recovered      []string
 }
 
 type passkeyStubChallenge struct {
-	kind   string
 	userID string
 	data   []byte
 }
 
-func (s *passkeyAuthStub) CreatePasskeyChallenge(_ context.Context, kind string, userID string, data []byte) (string, error) {
+func (s *passkeyAuthStub) CreatePasskeyChallenge(_ context.Context, userID string, data []byte) (string, error) {
 	token := "challenge-" + string(rune('a'+len(s.challenges)))
-	s.challenges[token] = passkeyStubChallenge{kind: kind, userID: userID, data: data}
+	s.challenges[token] = passkeyStubChallenge{userID: userID, data: data}
 	return token, nil
 }
 
-func (s *passkeyAuthStub) ConsumePasskeyChallenge(_ context.Context, token string, kind string, userID string) ([]byte, error) {
+func (s *passkeyAuthStub) ConsumePasskeyChallenge(_ context.Context, token string, userID string) ([]byte, error) {
 	c, ok := s.challenges[token]
-	if !ok || c.kind != kind || c.userID != userID {
+	if !ok || c.userID != userID {
 		return nil, thunderdome.ErrPasskeyInvalid
 	}
 	delete(s.challenges, token)
 	return c.data, nil
+}
+
+func (s *passkeyAuthStub) UsePasskeyLoginChallenge(_ context.Context, challenge string) error {
+	if s.usedChallenges[challenge] {
+		return thunderdome.ErrPasskeyInvalid
+	}
+	s.usedChallenges[challenge] = true
+	return nil
+}
+
+func (s *passkeyAuthStub) UserRecoverPassword(_ context.Context, userID string, _ string) (string, string, error) {
+	s.recovered = append(s.recovered, userID)
+	return "Thor", "thor@example.com", nil
 }
 
 func (s *passkeyAuthStub) DeleteUserSessionsExcept(_ context.Context, userID string, keep string) error {
@@ -133,10 +149,20 @@ func (s *passkeyEmailStub) SendPasskeyCloneWarning(_ string, email string, name 
 	return nil
 }
 
-func (s *passkeyEmailStub) SendPasskeyAdded(_ string, email string, name string) error {
+func (s *passkeyEmailStub) SendPasskeyAdded(_ string, email string, name string, _ time.Time) error {
 	s.sent = append(s.sent, email+" "+name)
 	return nil
 }
+
+func (s *passkeyEmailStub) SendPasswordUpdate(_ string, email string) error {
+	s.sent = append(s.sent, "password "+email)
+	return nil
+}
+
+// socketStub records whose websockets were closed
+type socketStub struct{ disconnected []string }
+
+func (s *socketStub) DisconnectUser(userID string) { s.disconnected = append(s.disconnected, userID) }
 
 type passkeyUserStub struct {
 	UserDataSvc
@@ -253,11 +279,17 @@ func (a *softAuthenticator) assert(t *testing.T, options json.RawMessage, userHa
 }
 
 type passkeyHarness struct {
-	t      *testing.T
-	s      *Service
-	store  *passkeyAuthStub
-	cookie *magicLinkCookieStub
-	email  *passkeyEmailStub
+	t       *testing.T
+	s       *Service
+	store   *passkeyAuthStub
+	cookie  *magicLinkCookieStub
+	email   *passkeyEmailStub
+	sockets *socketStub
+}
+
+// newPasskeyLoginSealer signs logins as serve does, with a key of the test's own
+func newPasskeyLoginSealer(key string) PasskeyLoginSealer {
+	return securecookie.New([]byte(key), nil).MaxAge(int(thunderdome.PasskeyChallengeTTL.Seconds()))
 }
 
 func newPasskeyHarness(t *testing.T) *passkeyHarness {
@@ -267,13 +299,16 @@ func newPasskeyHarness(t *testing.T) *passkeyHarness {
 	wa, err := webauthn.New(&webauthn.Config{RPID: passkeyTestRPID, RPDisplayName: "Thunderdome", RPOrigins: []string{passkeyTestOrigin}})
 	require.NoError(t, err)
 
-	store := &passkeyAuthStub{challenges: map[string]passkeyStubChallenge{}}
+	store := &passkeyAuthStub{challenges: map[string]passkeyStubChallenge{}, usedChallenges: map[string]bool{}}
 	cookie := &magicLinkCookieStub{}
 	email := &passkeyEmailStub{}
+	sockets := &socketStub{}
 
-	return &passkeyHarness{t: t, store: store, cookie: cookie, email: email, s: &Service{
+	return &passkeyHarness{t: t, store: store, cookie: cookie, email: email, sockets: sockets, s: &Service{
 		Config:              &Config{},
+		userSockets:         []socketRevoker{sockets},
 		WebAuthn:            wa,
+		PasskeyLoginSealer:  newPasskeyLoginSealer("passkey-test-key"),
 		AuthDataSvc:         store,
 		UserDataSvc:         passkeyUserStub{},
 		Cookie:              cookie,
@@ -501,15 +536,58 @@ func TestPasskeyCeremonies(t *testing.T) {
 		h := newPasskeyHarness(t)
 		h.s.AuthDataSvc = &failingPasskeyAuthStub{passkeyAuthStub: h.store}
 
-		code, _ := h.call(h.s.handlePasskeyLoginBegin(), http.MethodPost, "/begin", nil)
+		code, _ := h.call(h.s.handlePasskeyRegisterBegin(), http.MethodPost, "/begin", map[string]any{"password": "hunter2"})
 		assert.Equal(t, http.StatusInternalServerError, code)
 	})
 }
 
 type failingPasskeyAuthStub struct{ *passkeyAuthStub }
 
-func (*failingPasskeyAuthStub) CreatePasskeyChallenge(context.Context, string, string, []byte) (string, error) {
+func (*failingPasskeyAuthStub) CreatePasskeyChallenge(context.Context, string, []byte) (string, error) {
 	return "", errors.New("db down")
+}
+
+func TestPasskeyLoginChallengeIsNotStored(t *testing.T) {
+	t.Run("starting a login writes nothing", func(t *testing.T) {
+		h := newPasskeyHarness(t)
+		// starting a login never reaches the data service, which fails if it does
+		h.s.AuthDataSvc = &failingPasskeyAuthStub{passkeyAuthStub: h.store}
+
+		for range 3 {
+			begun := h.begin(h.s.handlePasskeyLoginBegin())
+			assert.NotEmpty(t, begun.ChallengeID)
+		}
+		assert.Empty(t, h.store.challenges)
+		assert.Empty(t, h.store.usedChallenges)
+	})
+
+	t.Run("a token that was altered or signed with another key is refused", func(t *testing.T) {
+		h := newPasskeyHarness(t)
+		auth := newSoftAuthenticator(t)
+		require.Equal(t, http.StatusCreated, h.register(auth, "Laptop"))
+		userHandle := uuidBytes(t, passkeyTestUserID)
+
+		begun := h.begin(h.s.handlePasskeyLoginBegin())
+		credential := auth.assert(t, begun.Options, userHandle)
+		forged, err := newPasskeyLoginSealer("another-key").Encode(passkeyLoginSealName, map[string]any{
+			"challenge": challengeOf(t, begun.Options),
+		})
+		require.NoError(t, err)
+
+		for name, token := range map[string]string{"altered": begun.ChallengeID + "x", "another key": forged} {
+			code, _ := h.call(h.s.handlePasskeyLoginFinish(), http.MethodPost, "/finish", map[string]any{
+				"challengeId": token, "credential": credential,
+			})
+			assert.Equal(t, http.StatusUnauthorized, code, name)
+		}
+		assert.Empty(t, h.store.usedChallenges, "nothing is recorded without a valid token")
+	})
+
+	t.Run("a login no passkey signed records nothing", func(t *testing.T) {
+		h := newPasskeyHarness(t)
+		assert.Equal(t, http.StatusUnauthorized, h.login(newSoftAuthenticator(t)))
+		assert.Empty(t, h.store.usedChallenges)
+	})
 }
 
 func (s *magicLinkCookieStub) ValidateSessionCookie(http.ResponseWriter, *http.Request) (string, error) {
@@ -525,6 +603,29 @@ func TestPasskeyRemovalEndsOtherSessions(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, code)
 	assert.Equal(t, []string{passkeyTestUserID + " except current-session"}, h.store.endedSessions)
+	assert.Equal(t, []string{passkeyTestUserID}, h.sockets.disconnected, "the ended sessions' sockets close")
+}
+
+func TestAdminPasswordUpdateRecoversTheAccount(t *testing.T) {
+	h := newPasskeyHarness(t)
+	update := func(body any) int {
+		raw, err := json.Marshal(body)
+		require.NoError(t, err)
+		r := httptest.NewRequest(http.MethodPatch, "/", bytes.NewReader(raw))
+		r = r.WithContext(context.WithValue(r.Context(), contextKeyUserID, "admin-id"))
+		r.SetPathValue("userId", passkeyTestUserID)
+		w := httptest.NewRecorder()
+		h.s.handleAdminUpdateUserPassword()(w, r)
+		return w.Code
+	}
+
+	assert.Equal(t, http.StatusBadRequest, update(map[string]string{"password1": "new-password", "password2": "other"}))
+	assert.Empty(t, h.store.recovered)
+
+	assert.Equal(t, http.StatusOK, update(map[string]string{"password1": "new-password", "password2": "new-password"}))
+	assert.Equal(t, []string{passkeyTestUserID}, h.store.recovered, "sessions, passkeys and login links go")
+	assert.Equal(t, []string{passkeyTestUserID}, h.sockets.disconnected)
+	assert.Equal(t, []string{"password thor@example.com"}, h.email.sent)
 }
 
 func TestPasskeyCloneWarningEmailsTheOwner(t *testing.T) {
@@ -561,6 +662,7 @@ func TestAdminPasskeys(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, admin(h.s.handleAdminPasskeyDelete(), http.MethodDelete, passkeyTestUserID, id))
 	assert.Equal(t, []string{passkeyTestUserID + " except "}, h.store.endedSessions, "every session ends")
+	assert.Equal(t, []string{passkeyTestUserID}, h.sockets.disconnected)
 	assert.Equal(t, http.StatusNotFound, admin(h.s.handleAdminPasskeyDelete(), http.MethodDelete, passkeyTestUserID, id))
 }
 
@@ -576,12 +678,52 @@ func TestIPLimiter(t *testing.T) {
 }
 
 func TestClientAddr(t *testing.T) {
-	r := httptest.NewRequest(http.MethodGet, "/", nil)
-	r.RemoteAddr = "10.0.0.1:5555"
-	assert.Equal(t, "10.0.0.1", clientAddr(r))
+	private := []netip.Prefix{
+		netip.MustParsePrefix("10.0.0.0/8"), netip.MustParsePrefix("127.0.0.0/8"), netip.MustParsePrefix("fc00::/7"),
+	}
+	cdn := append([]netip.Prefix{netip.MustParsePrefix("198.51.100.0/24")}, private...)
 
-	r.Header.Set("X-Forwarded-For", "6.6.6.6, 203.0.113.9")
-	assert.Equal(t, "203.0.113.9", clientAddr(r), "the entry the nearest proxy added")
+	tests := []struct {
+		name    string
+		remote  string
+		xff     []string
+		trusted []netip.Prefix
+		want    string
+	}{
+		{name: "no proxy", remote: "203.0.113.9:5555", trusted: private, want: "203.0.113.9"},
+		{name: "a client can't name itself without a proxy", remote: "203.0.113.9:5555", xff: []string{"6.6.6.6"},
+			trusted: private, want: "203.0.113.9"},
+		{name: "nothing trusted", remote: "10.0.0.1:5555", xff: []string{"203.0.113.9"}, want: "10.0.0.1"},
+		{name: "one trusted proxy", remote: "10.0.0.1:5555", xff: []string{"203.0.113.9"}, trusted: private,
+			want: "203.0.113.9"},
+		{name: "entries the client wrote are ignored", remote: "10.0.0.1:5555", xff: []string{"6.6.6.6, 203.0.113.9"},
+			trusted: private, want: "203.0.113.9"},
+		{name: "an untrusted CDN is the client", remote: "10.0.0.1:5555", xff: []string{"203.0.113.9, 198.51.100.7"},
+			trusted: private, want: "198.51.100.7"},
+		{name: "a trusted CDN names the client", remote: "10.0.0.1:5555",
+			xff: []string{"6.6.6.6, 203.0.113.9", "198.51.100.7"}, trusted: cdn, want: "203.0.113.9"},
+		{name: "a client on the private network", remote: "10.0.0.1:5555", xff: []string{"10.0.0.8"}, trusted: private,
+			want: "10.0.0.8"},
+		{name: "a malformed entry stops at the last trusted hop", remote: "10.0.0.1:5555",
+			xff: []string{"203.0.113.9, nonsense"}, trusted: private, want: "10.0.0.1"},
+		{name: "IPv6 is counted by its /64", remote: "[2001:db8:1:2:aaaa::1]:5555", trusted: private,
+			want: "2001:db8:1:2::/64"},
+		{name: "IPv6 behind a proxy", remote: "[fd00::1]:5555", xff: []string{"2001:db8:1:2:bbbb::9"}, trusted: private,
+			want: "2001:db8:1:2::/64"},
+		{name: "IPv4 mapped into IPv6", remote: "[::ffff:203.0.113.9]:5555", want: "203.0.113.9"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := httptest.NewRequest(http.MethodGet, "/", nil)
+			r.RemoteAddr = tt.remote
+			for _, value := range tt.xff {
+				r.Header.Add("X-Forwarded-For", value)
+			}
+
+			assert.Equal(t, tt.want, clientAddr(r, tt.trusted))
+		})
+	}
 }
 
 func TestPasskeyLoginBeginIsRateLimited(t *testing.T) {

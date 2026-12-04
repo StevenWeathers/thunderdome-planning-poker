@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"net/netip"
 	"strings"
 	"time"
 
@@ -16,6 +17,12 @@ const (
 	defaultDBPass            = "odinson"
 	defaultAuthMethod        = "normal"
 )
+
+// defaultHTTPTrustedProxies are loopback and private addresses, where a reverse proxy on the same host or network
+// usually is. A client reaching the app directly from the internet can't come from one, so can't fake its address.
+var defaultHTTPTrustedProxies = []string{
+	"127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "::1/128", "fc00::/7",
+}
 
 type ValidationIssue struct {
 	Key     string
@@ -45,6 +52,9 @@ func (c Config) Validate() []ValidationIssue {
 	issues = appendIfInvalid(issues, "db.user", c.Db.User == defaultDBUser, "should not use the default value")
 	issues = appendIfInvalid(issues, "db.pass", c.Db.Pass == "", "must be configured")
 	issues = appendIfInvalid(issues, "db.pass", c.Db.Pass == defaultDBPass, "must not use the default value")
+	if _, err := c.TrustedProxyPrefixes(); err != nil {
+		issues = append(issues, ValidationIssue{Key: "http.trusted_proxies", Message: err.Error()})
+	}
 
 	switch strings.ToLower(strings.TrimSpace(c.Auth.Method)) {
 	case "", defaultAuthMethod:
@@ -128,6 +138,31 @@ func (c Config) CheckStartup() error {
 // without SMTP is only offered when required, so that requiring links never falls back to passwords.
 func (c Config) MagicLinkEnabled() bool {
 	return c.Auth.Method == defaultAuthMethod && c.Auth.MagicLink.Enabled && (c.Smtp.Enabled || c.Auth.MagicLink.Required)
+}
+
+// TrustedProxyPrefixes parses http.trusted_proxies, where a bare address is a range of one. It returns the entries
+// that parse, along with an error naming any that don't.
+func (c Config) TrustedProxyPrefixes() ([]netip.Prefix, error) {
+	prefixes := make([]netip.Prefix, 0, len(c.Http.TrustedProxies))
+	invalid := make([]string, 0)
+	for _, entry := range c.Http.TrustedProxies {
+		entry = strings.TrimSpace(entry)
+		if entry == "" {
+			continue
+		}
+		if prefix, err := netip.ParsePrefix(entry); err == nil {
+			prefixes = append(prefixes, prefix.Masked())
+		} else if addr, err := netip.ParseAddr(entry); err == nil {
+			prefixes = append(prefixes, netip.PrefixFrom(addr, addr.BitLen()))
+		} else {
+			invalid = append(invalid, entry)
+		}
+	}
+	if len(invalid) > 0 {
+		return prefixes, fmt.Errorf("not an address or CIDR range: %s", strings.Join(invalid, ", "))
+	}
+
+	return prefixes, nil
 }
 
 // PasskeyEnabled reports whether login with a passkey is offered. It needs normal authentication, and is off when

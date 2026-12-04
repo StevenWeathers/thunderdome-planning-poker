@@ -1468,6 +1468,18 @@ type RootTranslation = {
 	 */
 	passkeyNeverUsed: string
 	/**
+	 * L​i​k​e​ ​a​ ​p​a​s​s​w​o​r​d​ ​r​e​s​e​t​,​ ​t​h​i​s​ ​s​i​g​n​s​ ​t​h​e​ ​u​s​e​r​ ​o​u​t​ ​e​v​e​r​y​w​h​e​r​e​.
+	 */
+	adminPasswordUpdateNote: string
+	/**
+	 * L​i​k​e​ ​a​ ​p​a​s​s​w​o​r​d​ ​r​e​s​e​t​,​ ​t​h​i​s​ ​s​i​g​n​s​ ​t​h​e​ ​u​s​e​r​ ​o​u​t​ ​e​v​e​r​y​w​h​e​r​e​ ​a​n​d​ ​r​e​m​o​v​e​s​ ​t​h​e​i​r​ ​p​a​s​s​k​e​y​s​,​ ​s​o​ ​a​n​y​ ​a​d​d​e​d​ ​b​y​ ​s​o​m​e​o​n​e​ ​e​l​s​e​ ​s​t​o​p​ ​w​o​r​k​i​n​g​.
+	 */
+	adminPasswordUpdatePasskeyNote: string
+	/**
+	 * Y​o​u​r​ ​p​a​s​s​k​e​y​s​ ​a​r​e​ ​k​e​p​t​.​ ​R​e​m​o​v​e​ ​a​n​y​ ​y​o​u​ ​d​o​n​'​t​ ​r​e​c​o​g​n​i​z​e​ ​u​n​d​e​r​ ​P​a​s​s​k​e​y​s​,​ ​o​r​ ​u​s​e​ ​F​o​r​g​o​t​ ​P​a​s​s​w​o​r​d​,​ ​w​h​i​c​h​ ​r​e​m​o​v​e​s​ ​t​h​e​m​ ​a​l​l​.
+	 */
+	passwordUpdatePasskeyNote: string
+	/**
 	 * E​r​r​o​r​ ​v​a​l​i​d​a​t​i​n​g​ ​a​u​t​h​e​n​t​i​c​a​t​o​r​ ​t​o​k​e​n
 	 */
 	mfaAuthError: string
@@ -10800,6 +10812,18 @@ export type TranslationFunctions = {
 	 * Never used
 	 */
 	passkeyNeverUsed: () => LocalizedString
+	/**
+	 * Like a password reset, this signs the user out everywhere.
+	 */
+	adminPasswordUpdateNote: () => LocalizedString
+	/**
+	 * Like a password reset, this signs the user out everywhere and removes their passkeys, so any added by someone else stop working.
+	 */
+	adminPasswordUpdatePasskeyNote: () => LocalizedString
+	/**
+	 * Your passkeys are kept. Remove any you don't recognize under Passkeys, or use Forgot Password, which removes them all.
+	 */
+	passwordUpdatePasskeyNote: () => LocalizedString
 	/**
 	 * Error validating authenticator token
 	 */

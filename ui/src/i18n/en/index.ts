@@ -368,6 +368,11 @@ const en: BaseTranslation = {
   passkeyCreatedOn: 'Added {date}',
   passkeyLastUsedOn: 'Last used {date}',
   passkeyNeverUsed: 'Never used',
+  adminPasswordUpdateNote: 'Like a password reset, this signs the user out everywhere.',
+  adminPasswordUpdatePasskeyNote:
+    'Like a password reset, this signs the user out everywhere and removes their passkeys, so any added by someone else stop working.',
+  passwordUpdatePasskeyNote:
+    "Your passkeys are kept. Remove any you don't recognize under Passkeys, or use Forgot Password, which removes them all.",
   mfaAuthError: 'Error validating authenticator token',
   mfaTooManyAttempts: 'Too many incorrect codes. Logging in is temporarily blocked, try again later.',
   mfaConfirmToken: 'Confirm Token',

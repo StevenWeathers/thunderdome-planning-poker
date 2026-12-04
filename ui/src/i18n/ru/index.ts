@@ -367,6 +367,11 @@ const ru: Translation = {
   passkeyCreatedOn: 'Добавлен {date}',
   passkeyLastUsedOn: 'Последнее использование {date}',
   passkeyNeverUsed: 'Не использовался',
+  adminPasswordUpdateNote: 'Как и при сбросе пароля, пользователь выходит из всех сеансов.',
+  adminPasswordUpdatePasskeyNote:
+    'Как и при сбросе пароля, пользователь выходит из всех сеансов, а его passkey удаляются, поэтому добавленные кем-то другим перестают работать.',
+  passwordUpdatePasskeyNote:
+    'Ваши passkey сохраняются. Удалите незнакомые в разделе Passkey или воспользуйтесь восстановлением пароля, которое удаляет их все.',
   mfaAuthError: 'Error validating authenticator token',
   mfaTooManyAttempts: 'Слишком много неверных кодов. Вход временно заблокирован, попробуйте позже.',
   mfaConfirmToken: 'Confirm Token',

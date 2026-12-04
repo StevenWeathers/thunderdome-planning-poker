@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/go-webauthn/webauthn/webauthn"
+	"github.com/gorilla/securecookie"
 
 	integrationData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/integration"
 	jiraData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/jira"
@@ -284,9 +285,21 @@ func serve(embedUseOS bool) {
 	}, logger, subscriptionDataSvc, emailSvc, userService,
 	)
 
+	trustedProxies, proxiesErr := c.TrustedProxyPrefixes()
+	if proxiesErr != nil {
+		logger.Warn("http.trusted_proxies entries are ignored", zap.Error(proxiesErr))
+	}
+	// a passkey login's state is signed into the token the browser holds, and lasts as long as a challenge does
+	var passkeyLoginSealer http.PasskeyLoginSealer
+	if passkeyAuth != nil {
+		passkeyLoginSealer = securecookie.New([]byte(c.Http.CookieHashkey), nil).
+			MaxAge(int(thunderdome.PasskeyChallengeTTL.Seconds()))
+	}
+
 	uiHTTPFilesystem, uiFilesystem := ui.New(embedUseOS)
 	h := http.New(http.Service{
-		WebAuthn: passkeyAuth,
+		WebAuthn:           passkeyAuth,
+		PasskeyLoginSealer: passkeyLoginSealer,
 		Config: &http.Config{
 			IntegrationsBlockPrivateAddresses: c.Config.IntegrationsBlockPrivateAddresses,
 
@@ -307,6 +320,7 @@ func serve(embedUseOS bool) {
 			MagicLinkEnabled:           magicLinkEnabled,
 			MagicLinkRequired:          magicLinkRequired,
 			PasskeyEnabled:             passkeyEnabled,
+			TrustedProxies:             trustedProxies,
 			FeaturePoker:               c.Feature.Poker,
 			FeatureRetro:               c.Feature.Retro,
 			FeatureStoryboard:          c.Feature.Storyboard,

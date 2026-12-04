@@ -7170,7 +7170,9 @@ paths:
       - admin
   /admin/users/{userId}/password:
     patch:
-      description: Updates the user's password
+      description: |-
+        Sets the user's password. Like a password reset, it also ends all their sessions and removes their
+        passkeys and login links, so an account thought compromised is recovered.
       parameters:
       - description: the user ID to update password for
         in: path

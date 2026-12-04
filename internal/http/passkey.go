@@ -68,7 +68,8 @@ func (s *Service) handlePasskeyLoginBegin() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 
-		if s.passkeyLoginLimiter != nil && !s.passkeyLoginLimiter.allow(clientAddr(r), time.Now()) {
+		if s.passkeyLoginLimiter != nil &&
+			!s.passkeyLoginLimiter.allow(clientAddr(r, s.Config.TrustedProxies), time.Now()) {
 			s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, "RATE_LIMITED"))
 			return
 		}
@@ -77,24 +78,59 @@ func (s *Service) handlePasskeyLoginBegin() http.HandlerFunc {
 		options, session, err := s.WebAuthn.BeginDiscoverableLogin(
 			webauthn.WithUserVerification(protocol.VerificationRequired),
 		)
+		var optionsJSON []byte
+		if err == nil {
+			optionsJSON, err = json.Marshal(options)
+		}
+		// the state goes to the browser signed rather than being stored, so starting a login writes nothing
+		var token string
+		if err == nil {
+			token, err = s.sealPasskeyLogin(session)
+		}
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handlePasskeyLoginBegin error", zap.Error(err))
 			s.Failure(w, r, http.StatusInternalServerError, err)
 			return
 		}
 
-		s.respondPasskeyChallenge(w, r, PasskeyChallengeLogin, "", options, session)
+		s.Success(w, r, http.StatusOK, passkeyBeginResponse{ChallengeID: token, Options: optionsJSON}, nil)
 	}
 }
 
-// PasskeyChallengeLogin and PasskeyChallengeRegister name the ceremonies a stored challenge can belong to
-const (
-	PasskeyChallengeLogin    = "login"
-	PasskeyChallengeRegister = "register"
-)
+// PasskeyLoginSealer signs a value into a string that can't be altered and expires, and reads it back.
+// *securecookie.SecureCookie is one.
+type PasskeyLoginSealer interface {
+	Encode(name string, value any) (string, error)
+	Decode(name string, value string, dst any) error
+}
 
-// respondPasskeyChallenge stores the ceremony's state and sends the options along with the token that names it
-func (s *Service) respondPasskeyChallenge(w http.ResponseWriter, r *http.Request, kind string, userID string, options any, session *webauthn.SessionData) {
+// passkeyLoginSealName binds a sealed login to its purpose, so no other value signed with the same key passes for one
+const passkeyLoginSealName = "passkey_login"
+
+// sealPasskeyLogin signs the state of a passkey login into the token the browser sends back to finish it
+func (s *Service) sealPasskeyLogin(session *webauthn.SessionData) (string, error) {
+	if s.PasskeyLoginSealer == nil {
+		return "", errors.New("passkey login sealer not set")
+	}
+
+	return s.PasskeyLoginSealer.Encode(passkeyLoginSealName, session)
+}
+
+// openPasskeyLogin reads back the state of a passkey login, refusing a token that was altered or has expired
+func (s *Service) openPasskeyLogin(token string) (*webauthn.SessionData, error) {
+	var session webauthn.SessionData
+	if s.PasskeyLoginSealer == nil || s.PasskeyLoginSealer.Decode(passkeyLoginSealName, token, &session) != nil {
+		return nil, thunderdome.ErrPasskeyInvalid
+	}
+	// whatever the token says, a login always needs a verified user
+	session.UserVerification = protocol.VerificationRequired
+
+	return &session, nil
+}
+
+// respondPasskeyRegistration stores the state of the user's registration and sends the options along with the
+// token that names it
+func (s *Service) respondPasskeyRegistration(w http.ResponseWriter, r *http.Request, userID string, options any, session *webauthn.SessionData) {
 	ctx := r.Context()
 
 	sessionData, err := json.Marshal(session)
@@ -102,24 +138,20 @@ func (s *Service) respondPasskeyChallenge(w http.ResponseWriter, r *http.Request
 		var optionsJSON []byte
 		if optionsJSON, err = json.Marshal(options); err == nil {
 			var token string
-			if token, err = s.AuthDataSvc.CreatePasskeyChallenge(ctx, kind, userID, sessionData); err == nil {
+			if token, err = s.AuthDataSvc.CreatePasskeyChallenge(ctx, userID, sessionData); err == nil {
 				s.Success(w, r, http.StatusOK, passkeyBeginResponse{ChallengeID: token, Options: optionsJSON}, nil)
 				return
 			}
 		}
 	}
 
-	if errors.Is(err, thunderdome.ErrPasskeyBusy) {
-		s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, err.Error()))
-		return
-	}
-	s.Logger.Ctx(ctx).Error("respondPasskeyChallenge error", zap.Error(err), zap.String("kind", kind))
+	s.Logger.Ctx(ctx).Error("respondPasskeyRegistration error", zap.Error(err), zap.String("session_user_id", userID))
 	s.Failure(w, r, http.StatusInternalServerError, err)
 }
 
-// takePasskeyChallenge returns the state of a ceremony, used up by being read
-func (s *Service) takePasskeyChallenge(r *http.Request, token string, kind string, userID string) (*webauthn.SessionData, error) {
-	data, err := s.AuthDataSvc.ConsumePasskeyChallenge(r.Context(), token, kind, userID)
+// takePasskeyRegistration returns the state of the user's registration, used up by being read
+func (s *Service) takePasskeyRegistration(r *http.Request, token string, userID string) (*webauthn.SessionData, error) {
+	data, err := s.AuthDataSvc.ConsumePasskeyChallenge(r.Context(), token, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -133,7 +165,8 @@ func (s *Service) takePasskeyChallenge(r *http.Request, token string, kind strin
 }
 
 type passkeyLoginFinishRequestBody struct {
-	ChallengeID string          `json:"challengeId" validate:"required,max=128"`
+	// ChallengeID is the signed token from the login's start, which holds its state
+	ChallengeID string          `json:"challengeId" validate:"required,max=4096"`
 	Credential  json.RawMessage `json:"credential" validate:"required"`
 }
 
@@ -164,7 +197,7 @@ func (s *Service) handlePasskeyLoginFinish() http.HandlerFunc {
 			return
 		}
 
-		session, err := s.takePasskeyChallenge(r, body.ChallengeID, PasskeyChallengeLogin, "")
+		session, err := s.openPasskeyLogin(body.ChallengeID)
 		if err == nil {
 			var parsed *protocol.ParsedCredentialAssertionData
 			if parsed, err = protocol.ParseCredentialRequestResponseBytes(body.Credential); err == nil {
@@ -210,6 +243,12 @@ func (s *Service) finishPasskeyLogin(w http.ResponseWriter, r *http.Request, ses
 		s.Logger.Ctx(ctx).Warn("passkey login refused, possible cloned authenticator",
 			zap.String("user_id", uuid.UUID(user.WebAuthnID()).String()), zap.String("credential_id", base64.RawURLEncoding.EncodeToString(credential.ID)))
 		return thunderdome.ErrPasskeyInvalid
+	}
+
+	// only now that a passkey signed it is the challenge recorded, once, so a replayed login fails and no one without
+	// a passkey can make the server store anything
+	if err := s.AuthDataSvc.UsePasskeyLoginChallenge(ctx, session.Challenge); err != nil {
+		return err
 	}
 
 	updated, err := json.Marshal(credential)
@@ -393,7 +432,7 @@ func (s *Service) handlePasskeyRegisterBegin() http.HandlerFunc {
 			return
 		}
 
-		s.respondPasskeyChallenge(w, r, PasskeyChallengeRegister, sessionUserID, options, session)
+		s.respondPasskeyRegistration(w, r, sessionUserID, options, session)
 	}
 }
 
@@ -430,7 +469,7 @@ func (s *Service) handlePasskeyRegisterFinish() http.HandlerFunc {
 			return
 		}
 
-		session, err := s.takePasskeyChallenge(r, body.ChallengeID, PasskeyChallengeRegister, sessionUserID)
+		session, err := s.takePasskeyRegistration(r, body.ChallengeID, sessionUserID)
 		if err != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrPasskeyInvalid.Error()))
 			return
@@ -474,7 +513,7 @@ func (s *Service) handlePasskeyRegisterFinish() http.HandlerFunc {
 		if owner, ownerErr := s.UserDataSvc.GetUserByID(ctx, sessionUserID); ownerErr != nil {
 			s.Logger.Ctx(ctx).Error("handlePasskeyRegisterFinish error", zap.Error(ownerErr),
 				zap.String("session_user_id", sessionUserID))
-		} else if emailErr := s.Email.SendPasskeyAdded(owner.Name, owner.Email, passkey.Name); emailErr != nil {
+		} else if emailErr := s.Email.SendPasskeyAdded(owner.Name, owner.Email, passkey.Name, passkey.CreatedDate); emailErr != nil {
 			s.Logger.Ctx(ctx).Error("handlePasskeyRegisterFinish error sending email", zap.Error(emailErr),
 				zap.String("session_user_id", sessionUserID))
 		}
@@ -519,6 +558,8 @@ func (s *Service) handlePasskeyDelete() http.HandlerFunc {
 			return
 		}
 
+		// sockets aren't tied to a session, so all of the user's close; the ones of this session reconnect
+		s.disconnectUser(sessionUserID)
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }

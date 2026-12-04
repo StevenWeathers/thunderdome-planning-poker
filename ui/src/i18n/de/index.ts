@@ -372,6 +372,11 @@ const de: Translation = {
   passkeyCreatedOn: 'Hinzugefügt am {date}',
   passkeyLastUsedOn: 'Zuletzt verwendet am {date}',
   passkeyNeverUsed: 'Nie verwendet',
+  adminPasswordUpdateNote: 'Wie beim Zurücksetzen des Passworts wird der Benutzer überall abgemeldet.',
+  adminPasswordUpdatePasskeyNote:
+    'Wie beim Zurücksetzen des Passworts wird der Benutzer überall abgemeldet und seine Passkeys werden entfernt, sodass von anderen hinzugefügte nicht mehr funktionieren.',
+  passwordUpdatePasskeyNote:
+    'Ihre Passkeys bleiben erhalten. Entfernen Sie unbekannte unter Passkeys oder verwenden Sie „Passwort vergessen“, wodurch alle entfernt werden.',
   mfaAuthError: 'Fehler bei der Validierung des Authentifikator-Tokens',
   mfaTooManyAttempts: 'Zu viele falsche Codes. Die Anmeldung ist vorübergehend gesperrt, versuche es später erneut.',
   mfaConfirmToken: 'Token bestätigen',
