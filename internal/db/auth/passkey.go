@@ -161,11 +161,11 @@ func (d *Service) AuthUserPasskey(ctx context.Context, userID string, credential
 	var cred thunderdome.Credential
 
 	err := d.DB.QueryRowContext(ctx,
-		`SELECT u.id, u.name, COALESCE(c.email, u.email, ''), u.type, u.avatar, COALESCE(c.verified, false), u.verified, u.notifications_enabled,
-			COALESCE(u.locale, ''), u.disabled, COALESCE(c.mfa_enabled, false), u.theme, COALESCE(u.picture, '')
-			FROM thunderdome.users u
-			LEFT JOIN thunderdome.auth_credential c ON c.user_id = u.id
-			WHERE u.id = $1`,
+		`SELECT u.id, u.name, c.email, u.type, u.avatar, c.verified, u.verified, u.notifications_enabled,
+			COALESCE(u.locale, ''), u.disabled, c.mfa_enabled, u.theme, COALESCE(u.picture, '')
+			FROM thunderdome.auth_credential c
+			JOIN thunderdome.users u ON c.user_id = u.id
+			WHERE c.user_id = $1`,
 		userID,
 	).Scan(
 		&user.ID,
@@ -209,4 +209,17 @@ func (d *Service) AuthUserPasskey(ctx context.Context, userID string, credential
 	}
 
 	return &user, &cred, sessionID, nil
+}
+
+// HasPasskeyAccount checks whether a user has an email and password account, which passkeys belong to. Users who
+// only sign in with Google or another provider don't have one and can't use passkeys.
+func (d *Service) HasPasskeyAccount(ctx context.Context, userID string) (bool, error) {
+	var exists bool
+	if err := d.DB.QueryRowContext(ctx,
+		`SELECT EXISTS (SELECT 1 FROM thunderdome.auth_credential WHERE user_id = $1)`, userID,
+	).Scan(&exists); err != nil {
+		return false, fmt.Errorf("passkey account query error: %w", err)
+	}
+
+	return exists, nil
 }

@@ -161,16 +161,21 @@ func TestPasskeyAccountSafety(t *testing.T) {
 		assert.Empty(t, list)
 	})
 
-	t.Run("a user without a password record can log in with a passkey", func(t *testing.T) {
+	t.Run("a user without an email account has no passkey access", func(t *testing.T) {
 		userID := insertID(t, d,
 			`INSERT INTO thunderdome.users (name, email, type) VALUES ('google', 'google-key@example.com', 'REGISTERED') RETURNING id`)
 		_, err := svc.AddUserPasskey(ctx, userID, "Key", []byte("google-cred"), []byte(`{}`))
 		require.NoError(t, err)
 
-		user, cred, _, err := svc.AuthUserPasskey(ctx, userID, []byte("google-cred"), []byte(`{}`))
+		_, _, _, err = svc.AuthUserPasskey(ctx, userID, []byte("google-cred"), []byte(`{}`))
+		assert.ErrorIs(t, err, thunderdome.ErrPasskeyInvalid)
+
+		has, err := svc.HasPasskeyAccount(ctx, userID)
 		require.NoError(t, err)
-		assert.Equal(t, "google-key@example.com", user.Email)
-		assert.False(t, cred.MFAEnabled)
+		assert.False(t, has)
+		has, err = svc.HasPasskeyAccount(ctx, insertAccount(t, d, "has-account@example.com"))
+		require.NoError(t, err)
+		assert.True(t, has)
 	})
 
 	t.Run("only so many ceremonies can be waiting", func(t *testing.T) {

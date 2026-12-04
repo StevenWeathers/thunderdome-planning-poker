@@ -240,7 +240,7 @@
   {/if}
 
   <!-- passkeys belong to the person logged in, so an admin editing someone else doesn't get them -->
-  {#if profile.rank !== 'GUEST' && profile.id === $user.id && AppConfig.PasskeyEnabled && passkeysSupported()}
+  {#if profile.rank !== 'GUEST' && credential && profile.id === $user.id && AppConfig.PasskeyEnabled && passkeysSupported()}
     <PasskeyManager {xfetch} {notifications} />
   {/if}
 

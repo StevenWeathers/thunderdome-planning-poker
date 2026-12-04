@@ -300,14 +300,15 @@ auth:
 - Passkeys are an alternative to the password, magic link and Google login. They are turned off when
   `auth.magic_link.required` is on, as they would log in without the proof of the email address that mode asks for.
 - The user is emailed when a passkey is added, and a password reset (Forgot Password) removes all their passkeys, so
-  recovering an account also removes any a thief added. Users without a password, such as Google users, can use them too.
+  recovering an account also removes any a thief added.
 - Adding a passkey needs a signed in session but no password or authenticator code. At most 5000 logins and
   registrations may be waiting to finish at once, further requests get a 429 until they expire after 5 minutes.
 - Passkeys can only be added, listed and removed by a signed in user, an API key is refused as it would be a way to
   create a login.
 - A user may register up to 20 passkeys and can remove them at any time. Removing a user removes their passkeys.
 - A passkey whose signature counter goes backwards is refused, as it may have been copied.
-- Guests and users who sign in with LDAP, header or OpenID Connect can't use passkeys.
+- Guests, users who only sign in with Google (they have no email and password account), and users who sign in with
+  LDAP, header or OpenID Connect can't use passkeys.
 
 ### Two-factor authentication limits
 

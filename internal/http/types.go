@@ -268,6 +268,7 @@ type AuthDataSvc interface {
 	CreatePasskeyChallenge(ctx context.Context, kind string, userID string, sessionData []byte) (string, error)
 	ConsumePasskeyChallenge(ctx context.Context, token string, kind string, userID string) ([]byte, error)
 	GetUserPasskeys(ctx context.Context, userID string) ([]*thunderdome.Passkey, error)
+	HasPasskeyAccount(ctx context.Context, userID string) (bool, error)
 	AddUserPasskey(ctx context.Context, userID string, name string, credentialID []byte, credential []byte) (*thunderdome.Passkey, error)
 	DeleteUserPasskey(ctx context.Context, userID string, passkeyID string) error
 	AuthUserPasskey(ctx context.Context, userID string, credentialID []byte, credential []byte) (*thunderdome.User, *thunderdome.Credential, string, error)

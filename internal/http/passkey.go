@@ -279,6 +279,19 @@ func (s *Service) handlePasskeyRegisterBegin() http.HandlerFunc {
 		ctx := r.Context()
 		sessionUserID := ctx.Value(contextKeyUserID).(string)
 
+		// users who only sign in with Google or another provider have no account passkeys could belong to
+		hasAccount, err := s.AuthDataSvc.HasPasskeyAccount(ctx, sessionUserID)
+		if err != nil {
+			s.Logger.Ctx(ctx).Error("handlePasskeyRegisterBegin error", zap.Error(err),
+				zap.String("session_user_id", sessionUserID))
+			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+		if !hasAccount {
+			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "PASSKEYS_NOT_AVAILABLE"))
+			return
+		}
+
 		user, err := s.UserDataSvc.GetUserByID(ctx, sessionUserID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handlePasskeyRegisterBegin error", zap.Error(err),

@@ -39,6 +39,7 @@ type passkeyAuthStub struct {
 	challenges map[string]passkeyStubChallenge
 	passkeys   []*thunderdome.Passkey
 	nextID     int
+	noAccount  bool
 }
 
 type passkeyStubChallenge struct {
@@ -60,6 +61,10 @@ func (s *passkeyAuthStub) ConsumePasskeyChallenge(_ context.Context, token strin
 	}
 	delete(s.challenges, token)
 	return c.data, nil
+}
+
+func (s *passkeyAuthStub) HasPasskeyAccount(context.Context, string) (bool, error) {
+	return !s.noAccount, nil
 }
 
 func (s *passkeyAuthStub) GetUserPasskeys(_ context.Context, userID string) ([]*thunderdome.Passkey, error) {
@@ -433,6 +438,15 @@ func TestPasskeyCeremonies(t *testing.T) {
 		assert.Equal(t, b64(auth.credID), o.PublicKey.ExcludeCredentials[0].ID)
 		assert.Equal(t, "required", o.PublicKey.AuthenticatorSelection.ResidentKey)
 		assert.Equal(t, "required", o.PublicKey.AuthenticatorSelection.UserVerification)
+	})
+
+	t.Run("users without an email account can't register one", func(t *testing.T) {
+		h := newPasskeyHarness(t)
+		h.store.noAccount = true
+
+		code, _ := h.call(h.s.handlePasskeyRegisterBegin(), http.MethodPost, "/begin", nil)
+		assert.Equal(t, http.StatusForbidden, code)
+		assert.Empty(t, h.store.challenges)
 	})
 
 	t.Run("registration stops at the limit", func(t *testing.T) {
