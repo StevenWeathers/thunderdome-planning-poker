@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"time"
 
 	"go.uber.org/zap"
 
@@ -645,16 +646,31 @@ type updatePasswordRequestBody struct {
 	Password2 string `json:"password2" validate:"required,min=6,max=72,eqfield=Password1"`
 }
 
-// handleUpdatePassword attempts to update a user's password
+// binding marks currentPassword required in Swagger only: the handler refuses a missing one as incorrect, with 403
+
+type updateOwnPasswordRequestBody struct {
+	// CurrentPassword proves the change is the account owner's, not only someone holding their session
+	CurrentPassword string `json:"currentPassword" binding:"required" validate:"max=256"`
+	Password1       string `json:"password1" validate:"required,min=6,max=72"`
+	Password2       string `json:"password2" validate:"required,min=6,max=72,eqfield=Password1"`
+}
+
+// handleUpdatePassword changes the user's password once they give the current one
 //
 //	@Summary		Update Password
-//	@Description	Updates the user's password
+//	@Description	Changes the user's password. currentPassword is required, and password2 must match password1.
+//	@Description	400: the new password is missing, too short or long, or doesn't match.
+//	@Description	403 INVALID_CURRENT_PASSWORD: currentPassword is wrong or missing.
+//	@Description	403 PASSWORD_NOT_SET: the account has no password yet, Forgot Password sets one.
+//	@Description	429 RATE_LIMITED: more than 5 attempts by the user in 15 minutes.
 //	@Tags			auth
 //	@Produce		json
-//	@Param			passwords	body	updatePasswordRequestBody	false	"update password object"
+//	@Param			passwords	body	updateOwnPasswordRequestBody	true	"update password object"
 //	@Success		200			object	standardJsonResponse{}
-//	@Success		400			object	standardJsonResponse{}
-//	@Success		500			object	standardJsonResponse{}
+//	@Failure		400			object	standardJsonResponse{}
+//	@Failure		403			object	standardJsonResponse{}
+//	@Failure		429			object	standardJsonResponse{}
+//	@Failure		500			object	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/auth/update-password [patch]
 func (s *Service) handleUpdatePassword() http.HandlerFunc {
@@ -667,7 +683,7 @@ func (s *Service) handleUpdatePassword() http.HandlerFunc {
 			return
 		}
 
-		var u = updatePasswordRequestBody{}
+		var u = updateOwnPasswordRequestBody{}
 		jsonErr := json.Unmarshal(body, &u)
 		if jsonErr != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
@@ -680,12 +696,25 @@ func (s *Service) handleUpdatePassword() http.HandlerFunc {
 			return
 		}
 
-		userName, userEmail, updateErr := s.AuthDataSvc.UserUpdatePassword(ctx, sessionUserID, u.Password1)
-		if updateErr != nil {
-			s.Logger.Ctx(ctx).Error("handleResetPassword error", zap.Error(updateErr),
+		if s.passwordChangeLimiter != nil && !s.passwordChangeLimiter.allow(sessionUserID, time.Now()) {
+			s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, "RATE_LIMITED"))
+			return
+		}
+
+		userName, userEmail, updateErr := s.AuthDataSvc.UserUpdatePassword(ctx, sessionUserID, u.CurrentPassword, u.Password1)
+		if errors.Is(updateErr, thunderdome.ErrPasswordIncorrect) || errors.Is(updateErr, thunderdome.ErrPasswordNotSet) {
+			s.Failure(w, r, http.StatusForbidden, Errorf(EINVALID, updateErr.Error()))
+			return
+		} else if updateErr != nil {
+			s.Logger.Ctx(ctx).Error("handleUpdatePassword error", zap.Error(updateErr),
 				zap.String("session_user_id", sessionUserID))
 			s.Failure(w, r, http.StatusInternalServerError, updateErr)
 			return
+		}
+
+		// a right password isn't a guess, so it doesn't count against the limit
+		if s.passwordChangeLimiter != nil {
+			s.passwordChangeLimiter.reset(sessionUserID)
 		}
 
 		emailErr := s.Email.SendPasswordUpdate(userName, userEmail)
@@ -833,30 +862,6 @@ func (s *Service) handleMFASetupValidate() http.HandlerFunc {
 		}
 
 		s.Success(w, r, http.StatusOK, res, nil)
-	}
-}
-
-// handleMFARemove removes MFA requirement from user auth
-//
-//	@Summary		Remove MFA
-//	@Description	Removes MFA requirement from user auth
-//	@Tags			auth
-//	@Success		200
-//	@Router			/auth/mfa [delete]
-func (s *Service) handleMFARemove() http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		ctx := r.Context()
-		sessionUserID := ctx.Value(contextKeyUserID).(string)
-
-		err := s.AuthDataSvc.MFARemove(ctx, sessionUserID)
-		if err != nil {
-			s.Logger.Ctx(ctx).Error("handleMFARemove error", zap.Error(err),
-				zap.String("session_user_id", sessionUserID))
-			s.Failure(w, r, http.StatusInternalServerError, err)
-			return
-		}
-
-		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }
 

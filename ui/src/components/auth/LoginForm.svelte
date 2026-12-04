@@ -2,7 +2,7 @@
   import { AppConfig, appRoutes, PathPrefix } from '../../config';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
-  import { Lock, Mail, Shield } from '@lucide/svelte';
+  import { Fingerprint, Lock, Mail, Shield } from '@lucide/svelte';
   import PasswordInput from '../forms/PasswordInput.svelte';
   import Google from '../icons/Google.svelte';
   import TextInput from '../forms/TextInput.svelte';
@@ -12,6 +12,7 @@
   import ForgotPasswordForm from './ForgotPasswordForm.svelte';
   import MagicLinkForm from './MagicLinkForm.svelte';
   import { startSession, toSessionUser } from './session';
+  import { getPasskey, passkeyPromptDismissed, passkeysSupported } from './passkey';
 
   interface Props {
     registerLink?: string;
@@ -44,7 +45,9 @@
     OIDCProviderName,
     MagicLinkEnabled,
     MagicLinkRequired,
+    PasskeyEnabled,
   } = AppConfig;
+  const passkeyLoginOffered = !!PasskeyEnabled && !LdapEnabled && !HeaderAuthEnabled && passkeysSupported();
   const authEndpoint = LdapEnabled ? '/api/auth/ldap' : '/api/auth';
 
   let email = $state('');
@@ -92,6 +95,36 @@
       .catch(function () {
         notifications.danger($LL.authError());
       });
+  }
+
+  let passkeyBusy = $state(false);
+
+  async function passkeyLogin() {
+    if (passkeyBusy) {
+      return;
+    }
+    passkeyBusy = true;
+
+    try {
+      const begin = await xfetch('/api/auth/passkey/login/begin', { method: 'POST', skip401Redirect: true }).then(
+        (res: Response) => res.json(),
+      );
+      const credential = await getPasskey(begin.data.options);
+      const result = await xfetch('/api/auth/passkey/login/finish', {
+        body: { challengeId: begin.data.challengeId, credential },
+        skip401Redirect: true,
+      }).then((res: Response) => res.json());
+
+      // a passkey verifies the user itself, so there is no authenticator code to ask for
+      startSession(toSessionUser(result.data), result.data.user.theme);
+      router.route(targetPage, true);
+    } catch (error) {
+      if (!passkeyPromptDismissed(error)) {
+        notifications.danger($LL.passkeyLoginFailed());
+      }
+    } finally {
+      passkeyBusy = false;
+    }
   }
 
   function authMfa(token: string) {
@@ -218,6 +251,18 @@
         {$LL.magicLinkSend()}
       </button>
     {/if}
+  {/if}
+  {#if passkeyLoginOffered}
+    <button
+      type="button"
+      data-testid="use-passkey"
+      disabled={passkeyBusy}
+      class="w-full flex justify-center items-center gap-2 mt-4 py-3 px-4 rounded-lg border border-purple-500 font-medium text-purple-600 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-50 disabled:cursor-not-allowed"
+      onclick={passkeyLogin}
+    >
+      <Fingerprint class="h-5 w-5" aria-hidden="true" />
+      {$LL.passkeyLogin()}
+    </button>
   {/if}
   {#if GoogleAuthEnabled && !HeaderAuthEnabled && !LdapEnabled}
     <div class="w-full space-y-4 mt-4">

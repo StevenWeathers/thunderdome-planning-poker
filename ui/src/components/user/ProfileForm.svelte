@@ -8,7 +8,9 @@
   import UserAvatar from './UserAvatar.svelte';
   import AvatarUpload from './AvatarUpload.svelte';
   import SetupMFA from '../auth/SetupMFA.svelte';
-  import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
+  import RemoveMFA from '../auth/RemoveMFA.svelte';
+  import PasskeyManager from './PasskeyManager.svelte';
+  import { passkeysSupported } from '../auth/passkey';
   import { user } from '../../stores';
   import LocaleSwitcher from '../forms/LocaleInput.svelte';
   import type { Locales } from '../../i18n/i18n-types';
@@ -110,15 +112,8 @@
   }
 
   function handleMfaRemove() {
-    xfetch('/api/auth/mfa', { method: 'DELETE' })
-      .then(() => {
-        credential.mfa_enabled = false;
-        toggleMfaRemove();
-        notifications.success($LL.mfa2faRemoveSuccess());
-      })
-      .catch(() => {
-        notifications.danger($LL.mfa2faRemoveFailure());
-      });
+    credential.mfa_enabled = false;
+    toggleMfaRemove();
   }
 
   function requestVerifyEmail(e: Event) {
@@ -235,6 +230,11 @@
         <HollowButton color="red" onClick={toggleMfaRemove}>{$LL.mfa2faRemove()}</HollowButton>
       {/if}
     </div>
+  {/if}
+
+  <!-- passkeys belong to the person logged in, so an admin editing someone else doesn't get them -->
+  {#if profile.rank !== 'GUEST' && credential && profile.id === $user.id && AppConfig.PasskeyEnabled && passkeysSupported()}
+    <PasskeyManager {xfetch} {notifications} mfaEnabled={!!credential.mfa_enabled} />
   {/if}
 
   <div class="mb-4">
@@ -377,10 +377,5 @@
 {/if}
 
 {#if showMfaRemove}
-  <DeleteConfirmation
-    toggleDelete={toggleMfaRemove}
-    handleDelete={handleMfaRemove}
-    confirmText={$LL.mfa2faRemoveText()}
-    confirmBtnText={$LL.remove()}
-  />
+  <RemoveMFA toggleRemove={toggleMfaRemove} handleComplete={handleMfaRemove} {xfetch} {notifications} />
 {/if}

@@ -5,6 +5,9 @@ import (
 	_ "embed"
 	"time"
 
+	"github.com/go-webauthn/webauthn/webauthn"
+	"github.com/gorilla/securecookie"
+
 	integrationData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/integration"
 	jiraData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/jira"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
@@ -151,6 +154,22 @@ func serve(embedUseOS bool) {
 	oidcAuthEnabled := c.Auth.Method == "oidc"
 	magicLinkEnabled := c.MagicLinkEnabled()
 	magicLinkRequired := magicLinkEnabled && c.Auth.MagicLink.Required
+	passkeyEnabled := c.PasskeyEnabled()
+	var passkeyAuth *webauthn.WebAuthn
+	if passkeyEnabled {
+		var passkeyErr error
+		passkeyAuth, passkeyErr = webauthn.New(&webauthn.Config{
+			RPID:          c.PasskeyRPID(),
+			RPDisplayName: c.Auth.Passkey.RPName,
+			RPOrigins:     c.PasskeyOrigins(),
+		})
+		if passkeyErr != nil {
+			// a domain that can't hold passkeys, such as an IP address, only costs the feature and not the app
+			logger.Warn("passkeys are disabled, set auth.passkey.rp_id and auth.passkey.origins", zap.Error(passkeyErr))
+			passkeyEnabled = false
+			passkeyAuth = nil
+		}
+	}
 	googleAuthEnabled := c.Auth.Google.Enabled
 	if magicLinkRequired && googleAuthEnabled {
 		logger.Warn("auth.google.enabled is ignored because auth.magic_link.required is true, Google sign in is disabled")
@@ -266,8 +285,21 @@ func serve(embedUseOS bool) {
 	}, logger, subscriptionDataSvc, emailSvc, userService,
 	)
 
+	trustedProxies, proxiesErr := c.TrustedProxyPrefixes()
+	if proxiesErr != nil {
+		logger.Warn("http.trusted_proxies entries are ignored", zap.Error(proxiesErr))
+	}
+	// a passkey login's state is signed into the token the browser holds, and lasts as long as a challenge does
+	var passkeyLoginSealer http.PasskeyLoginSealer
+	if passkeyAuth != nil {
+		passkeyLoginSealer = securecookie.New([]byte(c.Http.CookieHashkey), nil).
+			MaxAge(int(thunderdome.PasskeyChallengeTTL.Seconds()))
+	}
+
 	uiHTTPFilesystem, uiFilesystem := ui.New(embedUseOS)
 	h := http.New(http.Service{
+		WebAuthn:           passkeyAuth,
+		PasskeyLoginSealer: passkeyLoginSealer,
 		Config: &http.Config{
 			IntegrationsBlockPrivateAddresses: c.Config.IntegrationsBlockPrivateAddresses,
 
@@ -287,6 +319,8 @@ func serve(embedUseOS bool) {
 			HeaderAuthEnabled:          headerAuthEnabled,
 			MagicLinkEnabled:           magicLinkEnabled,
 			MagicLinkRequired:          magicLinkRequired,
+			PasskeyEnabled:             passkeyEnabled,
+			TrustedProxies:             trustedProxies,
 			FeaturePoker:               c.Feature.Poker,
 			FeatureRetro:               c.Feature.Retro,
 			FeatureStoryboard:          c.Feature.Storyboard,
@@ -408,6 +442,7 @@ func serve(embedUseOS bool) {
 				HeaderAuthEnabled:           headerAuthEnabled,
 				MagicLinkEnabled:            magicLinkEnabled,
 				MagicLinkRequired:           magicLinkRequired,
+				PasskeyEnabled:              passkeyEnabled,
 				GoogleAuthEnabled:           googleAuthEnabled,
 				OIDCAuthEnabled:             oidcAuthEnabled,
 				OIDCProviderName:            c.Auth.OIDC.ProviderName,

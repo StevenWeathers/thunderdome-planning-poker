@@ -26,6 +26,7 @@ located in one of:
   - [Header auth Configuration](#header-auth-configuration)
   - [Google OAuth](#google-oauth)
   - [Email Magic Link Login](#email-magic-link-login)
+  - [Passkey Login](#passkey-login)
 - [HTTP Configuration](#http-configuration)
 - [Open Telemetry Tracing](#open-telemetry-tracing)
 - [File storage](#file-storage)
@@ -266,6 +267,65 @@ auth:
   for that email. If an email and password account has the same address, the link logs in to that one instead.
 - Turning `required` off again lets accounts created without a password set one through Forgot Password.
 
+### Passkey Login
+
+When `auth.method` is set to `normal`, users can log in with a passkey (WebAuthn), using their device's biometrics, PIN
+or a security key instead of a password. It's enabled by default and needs no extra services. Users register passkeys
+from their profile, and each passkey is stored separately from their password in the `auth_passkey` table.
+
+Passkeys only work on the domain they were created for, and browsers only offer them over HTTPS (or on `localhost`).
+A domain that can't hold passkeys, such as one starting with a dot or an IP address, turns passkeys off with a warning
+in the log, set `auth.passkey.rp_id` and `auth.passkey.origins` to use them.
+By default the domain is `http.domain` and the origin is `https://` and that domain, or with `http.secure_protocol`
+set to `false` (local development) `http://` and the domain with and without `http.port`. Set `auth.passkey.origins`
+when the app is reached some other way.
+
+| Option                 | Environment Variable | Description                                                                          | Default Value |
+|------------------------|----------------------|--------------------------------------------------------------------------------------|---------------|
+| `auth.passkey.enabled` | AUTH_PASSKEY_ENABLED | Offer login with a passkey, and registering them                                     | true          |
+| `auth.passkey.rp_id`   | AUTH_PASSKEY_RP_ID   | The domain passkeys are bound to, changing it stops registered passkeys from working | `http.domain` |
+| `auth.passkey.rp_name` | AUTH_PASSKEY_RP_NAME | The name shown to users when they create a passkey                                   | Thunderdome   |
+| `auth.passkey.origins` | AUTH_PASSKEY_ORIGINS | Addresses the app is served from, comma separated in the environment variable        | `http.domain` |
+
+```yaml
+auth:
+  method: normal
+  passkey:
+    enabled: true # set to false to hide passkeys
+    rp_id: ""
+    rp_name: Thunderdome
+    origins: [] # for example ["https://poker.example.com", "https://example.com"]
+```
+
+- A passkey must verify the user (biometrics or PIN), so logging in with one is already two factors and doesn't ask
+  for an authenticator code, even when the user has 2FA enabled.
+- Passkeys are an alternative to the password, magic link and Google login. They are turned off when
+  `auth.magic_link.required` is on, as they would log in without the proof of the email address that mode asks for.
+- The user is emailed when a passkey is added, with when it was added. A password reset (Forgot Password), or an admin
+  setting the user's password from their admin user page, removes all their passkeys and ends their sessions, so
+  recovering an account also removes any passkey a thief added. A user changing their own password from their
+  profile keeps their passkeys, as the profile says, and can remove any they don't recognize there.
+- Adding a passkey needs a signed in session and the user's password again, and their authenticator code when they
+  have 2FA, so a stolen session alone can't add one. Wrong codes count towards the 2FA lockout, and attempts are
+  limited to 5 per user every 15 minutes. Accounts with no password need 2FA to add a passkey. A user has one
+  registration waiting at a time, for 5 minutes.
+- Starting a passkey login stores nothing: its state is signed with `http.cookie_hashkey` into the token the browser
+  sends back, which lasts 5 minutes. A login is only recorded once a passkey has signed it, so that it can't be used
+  twice. No one can block passkey logins by starting many of them.
+- Removing 2FA needs the user's password and a current authenticator code too, and emails them, as otherwise a stolen
+  session could turn it off and then add a passkey with the password alone. An API key can't remove it.
+- Passkeys can only be added, listed and removed by a signed in user, an API key is refused as it would be a way to
+  create a login.
+- A user may register up to 20 passkeys and can remove them at any time. Removing a user removes their passkeys.
+- A passkey whose signature counter goes backwards is refused, as it may have been copied, and its owner is emailed.
+- Removing a passkey ends the user's other sessions, as the ones it created are not told apart. Admins can see a user's
+  passkeys on their admin user page and remove them, which ends all of that user's sessions.
+- Starting a passkey login is limited to 30 requests a minute for each client address, kept per instance, so with
+  several instances the limit is that many times higher. The address is found as described for
+  `http.trusted_proxies`, and IPv6 addresses are counted by their /64.
+- Guests, users who only sign in with Google (they have no email and password account), and users who sign in with
+  LDAP, header or OpenID Connect can't use passkeys.
+
 ### Two-factor authentication limits
 
 Users with 2FA have 5 minutes to enter their authenticator code after the first login step. After 5 wrong codes they
@@ -301,6 +361,21 @@ Configuring http settings allows for fine-tuning your self-hosted instance of Th
 | `http.websocket_write_wait_sec`  | HTTP_WEBSOCKET_WRITE_WAIT_SEC  | Time allowed to write a message to the peer for Websocket connections                                    | 10            |
 | `http.websocket_pong_wait_sec`   | HTTP_WEBSOCKET_PONG_WAIT_SEC   | Time allowed to read the next pong message from the peer for Websocket connections                       | 60            |
 | `http.websocket_ping_period_sec` | HTTP_WEBSOCKET_PING_PERIOD_SEC | Send pings to peer with this period for Websocket connections. Must be less than pongWait.               | 54            |
+| `http.trusted_proxies`           | HTTP_TRUSTED_PROXIES           | Addresses or CIDR ranges of the proxies in front of the app, comma separated in the environment variable | loopback and private ranges |
+
+`http.trusted_proxies` decides which `X-Forwarded-For` entries are believed when finding a client's address, which
+per-address limits such as the passkey login limit count by. A request's `X-Forwarded-For` is only read when it comes
+from a trusted proxy, and the client is the first address, reading from the right, that isn't a trusted proxy. Entries
+further left were written by the client and are ignored.
+
+- The default trusts `127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `::1/128` and `fc00::/7`, which
+  suits a reverse proxy on the same host or private network, such as Caddy or a Docker network. A client reaching the
+  app directly from the internet then can't set its own address.
+- Behind a CDN or load balancer with public addresses, add its ranges, or every user behind it shares one limit.
+- Clients on a private network that reach the app directly can set their own address with the default. Set the
+  proxies' own addresses instead where that matters.
+- Set it to `[]` in the config file to ignore `X-Forwarded-For` entirely (an empty environment variable counts as
+  unset).
 
 ## Open Telemetry Tracing
 

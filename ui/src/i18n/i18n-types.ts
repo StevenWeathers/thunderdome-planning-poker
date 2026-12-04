@@ -1372,6 +1372,118 @@ type RootTranslation = {
 	 */
 	mfa2faSetup: string
 	/**
+	 * S​i​g​n​ ​i​n​ ​w​i​t​h​ ​a​ ​p​a​s​s​k​e​y
+	 */
+	passkeyLogin: string
+	/**
+	 * U​n​a​b​l​e​ ​t​o​ ​s​i​g​n​ ​i​n​ ​w​i​t​h​ ​t​h​a​t​ ​p​a​s​s​k​e​y
+	 */
+	passkeyLoginFailed: string
+	/**
+	 * P​a​s​s​k​e​y​s
+	 */
+	passkeysLabel: string
+	/**
+	 * S​i​g​n​ ​i​n​ ​w​i​t​h​ ​y​o​u​r​ ​f​i​n​g​e​r​p​r​i​n​t​,​ ​f​a​c​e​,​ ​s​c​r​e​e​n​ ​l​o​c​k​ ​o​r​ ​a​ ​s​e​c​u​r​i​t​y​ ​k​e​y​ ​i​n​s​t​e​a​d​ ​o​f​ ​a​ ​p​a​s​s​w​o​r​d​.
+	 */
+	passkeysDescription: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​n​o​t​ ​a​d​d​e​d​ ​a​ ​p​a​s​s​k​e​y​ ​y​e​t
+	 */
+	passkeysEmpty: string
+	/**
+	 * P​a​s​s​k​e​y​ ​n​a​m​e
+	 */
+	passkeyNameLabel: string
+	/**
+	 * e​.​g​.​ ​W​o​r​k​ ​l​a​p​t​o​p
+	 */
+	passkeyNamePlaceholder: string
+	/**
+	 * A​d​d​ ​a​ ​p​a​s​s​k​e​y
+	 */
+	passkeyAdd: string
+	/**
+	 * T​o​ ​a​d​d​ ​a​ ​p​a​s​s​k​e​y​,​ ​c​o​n​f​i​r​m​ ​i​t​ ​i​s​ ​y​o​u​.
+	 */
+	passkeyConfirmIntro: string
+	/**
+	 * Y​o​u​r​ ​p​a​s​s​w​o​r​d
+	 */
+	passkeyPasswordLabel: string
+	/**
+	 * T​h​e​ ​p​a​s​s​w​o​r​d​ ​o​r​ ​a​u​t​h​e​n​t​i​c​a​t​o​r​ ​c​o​d​e​ ​i​s​ ​i​n​c​o​r​r​e​c​t
+	 */
+	passkeyReauthFailed: string
+	/**
+	 * T​o​o​ ​m​a​n​y​ ​a​t​t​e​m​p​t​s​.​ ​W​a​i​t​ ​a​ ​f​e​w​ ​m​i​n​u​t​e​s​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.
+	 */
+	reauthRateLimited: string
+	/**
+	 * S​e​t​ ​a​ ​p​a​s​s​w​o​r​d​ ​w​i​t​h​ ​F​o​r​g​o​t​ ​P​a​s​s​w​o​r​d​,​ ​o​r​ ​t​u​r​n​ ​o​n​ ​2​F​A​,​ ​b​e​f​o​r​e​ ​a​d​d​i​n​g​ ​a​ ​p​a​s​s​k​e​y
+	 */
+	passkeyNeedsPassword: string
+	/**
+	 * P​a​s​s​k​e​y​ ​a​d​d​e​d
+	 */
+	passkeyAdded: string
+	/**
+	 * U​n​a​b​l​e​ ​t​o​ ​a​d​d​ ​t​h​e​ ​p​a​s​s​k​e​y
+	 */
+	passkeyAddFailed: string
+	/**
+	 * T​h​i​s​ ​d​e​v​i​c​e​ ​a​l​r​e​a​d​y​ ​h​a​s​ ​a​ ​p​a​s​s​k​e​y​ ​f​o​r​ ​y​o​u​r​ ​a​c​c​o​u​n​t
+	 */
+	passkeyAlreadyRegistered: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​r​e​a​c​h​e​d​ ​t​h​e​ ​m​o​s​t​ ​p​a​s​s​k​e​y​s​ ​y​o​u​ ​c​a​n​ ​a​d​d
+	 */
+	passkeyLimitReached: string
+	/**
+	 * A​r​e​ ​y​o​u​ ​s​u​r​e​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​r​e​m​o​v​e​ ​t​h​e​ ​p​a​s​s​k​e​y​ ​{​n​a​m​e​}​?​ ​Y​o​u​ ​w​i​l​l​ ​n​o​ ​l​o​n​g​e​r​ ​b​e​ ​a​b​l​e​ ​t​o​ ​s​i​g​n​ ​i​n​ ​w​i​t​h​ ​i​t​.
+	 * @param {unknown} name
+	 */
+	passkeyRemoveText: RequiredParams<'name'>
+	/**
+	 * A​r​e​ ​y​o​u​ ​s​u​r​e​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​r​e​m​o​v​e​ ​t​h​e​ ​p​a​s​s​k​e​y​ ​{​n​a​m​e​}​?​ ​A​l​l​ ​o​f​ ​t​h​i​s​ ​u​s​e​r​'​s​ ​s​e​s​s​i​o​n​s​ ​w​i​l​l​ ​a​l​s​o​ ​e​n​d​.
+	 * @param {unknown} name
+	 */
+	passkeyAdminRemoveText: RequiredParams<'name'>
+	/**
+	 * P​a​s​s​k​e​y​ ​r​e​m​o​v​e​d
+	 */
+	passkeyRemoved: string
+	/**
+	 * U​n​a​b​l​e​ ​t​o​ ​r​e​m​o​v​e​ ​t​h​e​ ​p​a​s​s​k​e​y
+	 */
+	passkeyRemoveFailed: string
+	/**
+	 * A​d​d​e​d​ ​{​d​a​t​e​}
+	 * @param {unknown} date
+	 */
+	passkeyCreatedOn: RequiredParams<'date'>
+	/**
+	 * L​a​s​t​ ​u​s​e​d​ ​{​d​a​t​e​}
+	 * @param {unknown} date
+	 */
+	passkeyLastUsedOn: RequiredParams<'date'>
+	/**
+	 * N​e​v​e​r​ ​u​s​e​d
+	 */
+	passkeyNeverUsed: string
+	/**
+	 * L​i​k​e​ ​a​ ​p​a​s​s​w​o​r​d​ ​r​e​s​e​t​,​ ​t​h​i​s​ ​s​i​g​n​s​ ​t​h​e​ ​u​s​e​r​ ​o​u​t​ ​e​v​e​r​y​w​h​e​r​e​.
+	 */
+	adminPasswordUpdateNote: string
+	/**
+	 * L​i​k​e​ ​a​ ​p​a​s​s​w​o​r​d​ ​r​e​s​e​t​,​ ​t​h​i​s​ ​s​i​g​n​s​ ​t​h​e​ ​u​s​e​r​ ​o​u​t​ ​e​v​e​r​y​w​h​e​r​e​ ​a​n​d​ ​r​e​m​o​v​e​s​ ​t​h​e​i​r​ ​p​a​s​s​k​e​y​s​,​ ​s​o​ ​a​n​y​ ​a​d​d​e​d​ ​b​y​ ​s​o​m​e​o​n​e​ ​e​l​s​e​ ​s​t​o​p​ ​w​o​r​k​i​n​g​.
+	 */
+	adminPasswordUpdatePasskeyNote: string
+	/**
+	 * Y​o​u​r​ ​p​a​s​s​k​e​y​s​ ​a​r​e​ ​k​e​p​t​.​ ​R​e​m​o​v​e​ ​a​n​y​ ​y​o​u​ ​d​o​n​'​t​ ​r​e​c​o​g​n​i​z​e​ ​u​n​d​e​r​ ​P​a​s​s​k​e​y​s​,​ ​o​r​ ​u​s​e​ ​F​o​r​g​o​t​ ​P​a​s​s​w​o​r​d​,​ ​w​h​i​c​h​ ​r​e​m​o​v​e​s​ ​t​h​e​m​ ​a​l​l​.
+	 */
+	passwordUpdatePasskeyNote: string
+	/**
 	 * E​r​r​o​r​ ​v​a​l​i​d​a​t​i​n​g​ ​a​u​t​h​e​n​t​i​c​a​t​o​r​ ​t​o​k​e​n
 	 */
 	mfaAuthError: string
@@ -2398,6 +2510,26 @@ type RootTranslation = {
 	 * E​r​r​o​r​ ​e​n​c​o​u​n​t​e​r​e​d​ ​a​t​t​e​m​p​t​i​n​g​ ​t​o​ ​u​p​d​a​t​e​ ​p​a​s​s​w​o​r​d
 	 */
 	passwordUpdateError: string
+	/**
+	 * C​u​r​r​e​n​t​ ​p​a​s​s​w​o​r​d
+	 */
+	currentPassword: string
+	/**
+	 * E​n​t​e​r​ ​y​o​u​r​ ​c​u​r​r​e​n​t​ ​p​a​s​s​w​o​r​d
+	 */
+	currentPasswordPlaceholder: string
+	/**
+	 * Y​o​u​r​ ​c​u​r​r​e​n​t​ ​p​a​s​s​w​o​r​d​ ​i​s​ ​i​n​c​o​r​r​e​c​t​.
+	 */
+	currentPasswordIncorrect: string
+	/**
+	 * Y​o​u​r​ ​a​c​c​o​u​n​t​ ​h​a​s​ ​n​o​ ​p​a​s​s​w​o​r​d​ ​y​e​t​.​ ​U​s​e​ ​F​o​r​g​o​t​ ​P​a​s​s​w​o​r​d​ ​o​n​ ​t​h​e​ ​l​o​g​i​n​ ​p​a​g​e​ ​t​o​ ​s​e​t​ ​o​n​e​.
+	 */
+	passwordNotSet: string
+	/**
+	 * T​o​o​ ​m​a​n​y​ ​a​t​t​e​m​p​t​s​ ​t​o​ ​c​h​a​n​g​e​ ​y​o​u​r​ ​p​a​s​s​w​o​r​d​.​ ​T​r​y​ ​a​g​a​i​n​ ​l​a​t​e​r​.
+	 */
+	passwordChangeTooManyAttempts: string
 	/**
 	 * E​r​r​o​r​ ​e​n​c​o​u​n​t​e​r​e​d​ ​a​t​t​e​m​p​t​i​n​g​ ​t​o​ ​d​e​l​e​t​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t​.
 	 */
@@ -10613,6 +10745,114 @@ export type TranslationFunctions = {
 	 */
 	mfa2faSetup: () => LocalizedString
 	/**
+	 * Sign in with a passkey
+	 */
+	passkeyLogin: () => LocalizedString
+	/**
+	 * Unable to sign in with that passkey
+	 */
+	passkeyLoginFailed: () => LocalizedString
+	/**
+	 * Passkeys
+	 */
+	passkeysLabel: () => LocalizedString
+	/**
+	 * Sign in with your fingerprint, face, screen lock or a security key instead of a password.
+	 */
+	passkeysDescription: () => LocalizedString
+	/**
+	 * You have not added a passkey yet
+	 */
+	passkeysEmpty: () => LocalizedString
+	/**
+	 * Passkey name
+	 */
+	passkeyNameLabel: () => LocalizedString
+	/**
+	 * e.g. Work laptop
+	 */
+	passkeyNamePlaceholder: () => LocalizedString
+	/**
+	 * Add a passkey
+	 */
+	passkeyAdd: () => LocalizedString
+	/**
+	 * To add a passkey, confirm it is you.
+	 */
+	passkeyConfirmIntro: () => LocalizedString
+	/**
+	 * Your password
+	 */
+	passkeyPasswordLabel: () => LocalizedString
+	/**
+	 * The password or authenticator code is incorrect
+	 */
+	passkeyReauthFailed: () => LocalizedString
+	/**
+	 * Too many attempts. Wait a few minutes and try again.
+	 */
+	reauthRateLimited: () => LocalizedString
+	/**
+	 * Set a password with Forgot Password, or turn on 2FA, before adding a passkey
+	 */
+	passkeyNeedsPassword: () => LocalizedString
+	/**
+	 * Passkey added
+	 */
+	passkeyAdded: () => LocalizedString
+	/**
+	 * Unable to add the passkey
+	 */
+	passkeyAddFailed: () => LocalizedString
+	/**
+	 * This device already has a passkey for your account
+	 */
+	passkeyAlreadyRegistered: () => LocalizedString
+	/**
+	 * You have reached the most passkeys you can add
+	 */
+	passkeyLimitReached: () => LocalizedString
+	/**
+	 * Are you sure you want to remove the passkey {name}? You will no longer be able to sign in with it.
+	 */
+	passkeyRemoveText: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Are you sure you want to remove the passkey {name}? All of this user's sessions will also end.
+	 */
+	passkeyAdminRemoveText: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Passkey removed
+	 */
+	passkeyRemoved: () => LocalizedString
+	/**
+	 * Unable to remove the passkey
+	 */
+	passkeyRemoveFailed: () => LocalizedString
+	/**
+	 * Added {date}
+	 */
+	passkeyCreatedOn: (arg: { date: unknown }) => LocalizedString
+	/**
+	 * Last used {date}
+	 */
+	passkeyLastUsedOn: (arg: { date: unknown }) => LocalizedString
+	/**
+	 * Never used
+	 */
+	passkeyNeverUsed: () => LocalizedString
+	/**
+	 * Like a password reset, this signs the user out everywhere.
+	 */
+	adminPasswordUpdateNote: () => LocalizedString
+	/**
+	 * Like a password reset, this signs the user out everywhere and removes their passkeys, so any added by someone else stop working.
+	 */
+	adminPasswordUpdatePasskeyNote: () => LocalizedString
+	/**
+	 * Your passkeys are kept. Remove any you don't recognize under Passkeys, or use Forgot Password, which removes them all.
+	 */
+	passwordUpdatePasskeyNote: () => LocalizedString
+	/**
 	 * Error validating authenticator token
 	 */
 	mfaAuthError: () => LocalizedString
@@ -11630,6 +11870,26 @@ export type TranslationFunctions = {
 	 * Error encountered attempting to update password
 	 */
 	passwordUpdateError: () => LocalizedString
+	/**
+	 * Current password
+	 */
+	currentPassword: () => LocalizedString
+	/**
+	 * Enter your current password
+	 */
+	currentPasswordPlaceholder: () => LocalizedString
+	/**
+	 * Your current password is incorrect.
+	 */
+	currentPasswordIncorrect: () => LocalizedString
+	/**
+	 * Your account has no password yet. Use Forgot Password on the login page to set one.
+	 */
+	passwordNotSet: () => LocalizedString
+	/**
+	 * Too many attempts to change your password. Try again later.
+	 */
+	passwordChangeTooManyAttempts: () => LocalizedString
 	/**
 	 * Error encountered attempting to delete your account.
 	 */

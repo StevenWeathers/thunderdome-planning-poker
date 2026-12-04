@@ -47,6 +47,9 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 
 	var a = &apiService
 	a.outbound = newOutboundClient(a.Config)
+	a.passkeyLoginLimiter = newIPLimiter(30, time.Minute)
+	a.reauthLimiter = newIPLimiter(5, 15*time.Minute)
+	a.passwordChangeLimiter = newIPLimiter(5, 15*time.Minute)
 	authProviderConfigs := make([]thunderdome.AuthProviderConfig, 0)
 	connectSrcCsp := []string{
 		"'self'",
@@ -187,6 +190,14 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			router.Handle("POST "+prefix+"/api/auth/magic-link", a.handleMagicLinkRequest())
 			router.Handle("POST "+prefix+"/api/auth/magic-link/login", a.handleMagicLinkLogin())
 		}
+		if a.Config.PasskeyEnabled && a.WebAuthn != nil {
+			router.Handle("POST "+prefix+"/api/auth/passkey/login/begin", a.handlePasskeyLoginBegin())
+			router.Handle("POST "+prefix+"/api/auth/passkey/login/finish", a.handlePasskeyLoginFinish())
+			router.Handle("GET "+prefix+"/api/auth/passkeys", a.userOnly(a.signedInOnly(a.registeredUserOnly(a.handlePasskeyList()))))
+			router.Handle("POST "+prefix+"/api/auth/passkeys/register/begin", a.userOnly(a.signedInOnly(a.registeredUserOnly(a.handlePasskeyRegisterBegin()))))
+			router.Handle("POST "+prefix+"/api/auth/passkeys/register/finish", a.userOnly(a.signedInOnly(a.registeredUserOnly(a.handlePasskeyRegisterFinish()))))
+			router.Handle("DELETE "+prefix+"/api/auth/passkeys/{passkeyId}", a.userOnly(a.signedInOnly(a.registeredUserOnly(a.handlePasskeyDelete()))))
+		}
 		router.Handle("PATCH "+prefix+"/api/auth/verify", a.handleAccountVerification())
 		router.Handle("POST "+prefix+"/api/auth/register", a.handleUserRegistration())
 		router.Handle("GET "+prefix+"/api/auth/invite/team/{inviteId}", a.inviteByCode(thunderdome.InviteKindTeam, true, a.handleGetTeamInviteByID()))
@@ -194,7 +205,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/auth/invite/organization/{inviteId}", a.inviteByCode(thunderdome.InviteKindOrganization, true, a.handleGetOrganizationInviteByID()))
 	}
 	router.Handle("POST "+prefix+"/api/auth/mfa", a.handleMFALogin())
-	router.Handle("DELETE "+prefix+"/api/auth/mfa", a.userOnly(a.registeredUserOnly(a.handleMFARemove())))
+	router.Handle("DELETE "+prefix+"/api/auth/mfa", a.userOnly(a.signedInOnly(a.registeredUserOnly(a.handleMFARemove()))))
 	router.Handle("POST "+prefix+"/api/auth/mfa/setup/generate", a.userOnly(a.registeredUserOnly(a.handleMFASetupGenerate())))
 	router.Handle("POST "+prefix+"/api/auth/mfa/setup/validate", a.userOnly(a.registeredUserOnly(a.handleMFASetupValidate())))
 	router.Handle("POST "+prefix+"/api/auth/guest", a.handleCreateGuestUser())
@@ -459,6 +470,10 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/demote", a.userOnly(a.adminOnly(a.handleUserDemote())))
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/disable", a.userOnly(a.adminOnly(a.handleUserDisable())))
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/enable", a.userOnly(a.adminOnly(a.handleUserEnable())))
+	if a.Config.PasskeyEnabled && a.WebAuthn != nil {
+		router.Handle("GET "+prefix+"/api/admin/users/{userId}/passkeys", a.userOnly(a.adminOnly(a.handleAdminPasskeyList())))
+		router.Handle("DELETE "+prefix+"/api/admin/users/{userId}/passkeys/{passkeyId}", a.userOnly(a.adminOnly(a.handleAdminPasskeyDelete())))
+	}
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/password", a.userOnly(a.adminOnly(a.handleAdminUpdateUserPassword())))
 	router.Handle("GET "+prefix+"/api/admin/organizations", a.userOnly(a.adminOnly(a.handleGetOrganizations())))
 	router.Handle("GET "+prefix+"/api/admin/teams", a.userOnly(a.adminOnly(a.handleGetTeams())))

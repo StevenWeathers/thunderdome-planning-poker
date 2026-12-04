@@ -963,6 +963,15 @@ definitions:
     - passcode
     - sessionId
     type: object
+  http.mfaRemoveRequestBody:
+    properties:
+      passcode:
+        maxLength: 16
+        type: string
+      password:
+        maxLength: 256
+        type: string
+    type: object
   http.mfaSetupValidateRequestBody:
     properties:
       passcode:
@@ -1010,6 +1019,21 @@ definitions:
         type: integer
       offset:
         type: integer
+    type: object
+  http.passkeyLoginFinishRequestBody:
+    type: object
+  http.passkeyRegisterBeginRequestBody:
+    properties:
+      passcode:
+        description: Passcode is the authenticator code, needed when the user has
+          2FA
+        maxLength: 16
+        type: string
+      password:
+        maxLength: 256
+        type: string
+    type: object
+  http.passkeyRegisterFinishRequestBody:
     type: object
   http.pendingUserInvitesResponse:
     properties:
@@ -1787,6 +1811,26 @@ definitions:
         type: string
     required:
     - role
+    type: object
+  http.updateOwnPasswordRequestBody:
+    properties:
+      currentPassword:
+        description: CurrentPassword proves the change is the account owner's, not
+          only someone holding their session
+        maxLength: 256
+        type: string
+      password1:
+        maxLength: 72
+        minLength: 6
+        type: string
+      password2:
+        maxLength: 72
+        minLength: 6
+        type: string
+    required:
+    - currentPassword
+    - password1
+    - password2
     type: object
   http.updatePasswordRequestBody:
     properties:
@@ -3609,6 +3653,17 @@ definitions:
       id:
         type: string
       title:
+        type: string
+    type: object
+  thunderdome.Passkey:
+    properties:
+      createdDate:
+        type: string
+      id:
+        type: string
+      lastUsedDate:
+        type: string
+      name:
         type: string
     type: object
   thunderdome.PersonaTemplate:
@@ -7069,9 +7124,84 @@ paths:
       summary: Enable User
       tags:
       - admin
+  /admin/users/{userId}/passkeys:
+    get:
+      description: Gets the passkeys a user can log in with, for an admin to review
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Passkey'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get User Passkeys
+      tags:
+      - admin
+  /admin/users/{userId}/passkeys/{passkeyId}:
+    delete:
+      description: Removes a user's passkey and ends all their sessions, for when
+        one shouldn't be trusted
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the passkey ID
+        in: path
+        name: passkeyId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete User Passkey
+      tags:
+      - admin
   /admin/users/{userId}/password:
     patch:
-      description: Updates the user's password
+      description: |-
+        Sets the user's password. Like a password reset, it also ends all their sessions and removes their
+        passkeys and login links, so an account thought compromised is recovered.
       parameters:
       - description: the user ID to update password for
         in: path
@@ -7591,10 +7721,35 @@ paths:
       - auth
   /auth/mfa:
     delete:
-      description: Removes MFA requirement from user auth
+      description: |-
+        Removes MFA requirement from user auth after confirming the password and an authenticator passcode,
+        so a stolen session alone can't turn it off. The user is emailed when it is removed.
+      parameters:
+      - description: password and passcode
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/http.mfaRemoveRequestBody'
       responses:
         "200":
           description: OK
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
       summary: Remove MFA
       tags:
       - auth
@@ -7650,6 +7805,188 @@ paths:
         "200":
           description: OK
       summary: Validate MFA Setup passcode
+      tags:
+      - auth
+  /auth/passkey/login/begin:
+    post:
+      description: |-
+        Creates the challenge a passkey signs to log in. No user is named, the passkey identifies them.
+        *Endpoint only available when passkeys are enabled
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Begin Passkey Login
+      tags:
+      - auth
+  /auth/passkey/login/finish:
+    post:
+      description: |-
+        verifies the signed challenge and logs in the user the passkey belongs to
+        *Endpoint only available when passkeys are enabled
+      parameters:
+      - description: passkey assertion object
+        in: body
+        name: credentials
+        required: true
+        schema:
+          $ref: '#/definitions/http.passkeyLoginFinishRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.loginResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Finish Passkey Login
+      tags:
+      - auth
+  /auth/passkeys:
+    get:
+      description: Gets the passkeys the user can log in with
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Passkey'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Passkeys
+      tags:
+      - auth
+  /auth/passkeys/{passkeyId}:
+    delete:
+      description: Removes a passkey so it can no longer be used to log in
+      parameters:
+      - description: the passkey ID
+        in: path
+        name: passkeyId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Delete Passkey
+      tags:
+      - auth
+  /auth/passkeys/register/begin:
+    post:
+      description: Checks the password, and the authenticator passcode with 2FA, then
+        creates the options the authenticator uses to create a passkey for the user
+      parameters:
+      - description: password and passcode
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/http.passkeyRegisterBeginRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Begin Passkey Registration
+      tags:
+      - auth
+  /auth/passkeys/register/finish:
+    post:
+      description: verifies the authenticator's response and saves the passkey for
+        the user
+      parameters:
+      - description: passkey registration object
+        in: body
+        name: passkey
+        required: true
+        schema:
+          $ref: '#/definitions/http.passkeyRegisterFinishRequestBody'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Passkey'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Finish Passkey Registration
       tags:
       - auth
   /auth/register:
@@ -7716,13 +8053,19 @@ paths:
       - auth
   /auth/update-password:
     patch:
-      description: Updates the user's password
+      description: |-
+        Changes the user's password. currentPassword is required, and password2 must match password1.
+        400: the new password is missing, too short or long, or doesn't match.
+        403 INVALID_CURRENT_PASSWORD: currentPassword is wrong or missing.
+        403 PASSWORD_NOT_SET: the account has no password yet, Forgot Password sets one.
+        429 RATE_LIMITED: more than 5 attempts by the user in 15 minutes.
       parameters:
       - description: update password object
         in: body
         name: passwords
+        required: true
         schema:
-          $ref: '#/definitions/http.updatePasswordRequestBody'
+          $ref: '#/definitions/http.updateOwnPasswordRequestBody'
       produces:
       - application/json
       responses:
@@ -7732,6 +8075,14 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":

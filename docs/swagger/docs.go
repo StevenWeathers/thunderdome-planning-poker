@@ -2653,9 +2653,126 @@ const docTemplate = `{
                 ]
             }
         },
+        "/admin/users/{userId}/passkeys": {
+            "get": {
+                "description": "Gets the passkeys a user can log in with, for an admin to review",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Get User Passkeys",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.Passkey"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/users/{userId}/passkeys/{passkeyId}": {
+            "delete": {
+                "description": "Removes a user's passkey and ends all their sessions, for when one shouldn't be trusted",
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Delete User Passkey",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the passkey ID",
+                        "name": "passkeyId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/admin/users/{userId}/password": {
             "patch": {
-                "description": "Updates the user's password",
+                "description": "Sets the user's password. Like a password reset, it also ends all their sessions and removes their\npasskeys and login links, so an account thought compromised is recovered.",
                 "tags": [
                     "admin"
                 ],
@@ -3546,14 +3663,49 @@ const docTemplate = `{
                 }
             },
             "delete": {
-                "description": "Removes MFA requirement from user auth",
+                "description": "Removes MFA requirement from user auth after confirming the password and an authenticator passcode,\nso a stolen session alone can't turn it off. The user is emailed when it is removed.",
                 "tags": [
                     "auth"
                 ],
                 "summary": "Remove MFA",
+                "parameters": [
+                    {
+                        "description": "password and passcode",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.mfaRemoveRequestBody"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK"
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
                     }
                 }
             }
@@ -3592,6 +3744,288 @@ const docTemplate = `{
                 "responses": {
                     "200": {
                         "description": "OK"
+                    }
+                }
+            }
+        },
+        "/auth/passkey/login/begin": {
+            "post": {
+                "description": "Creates the challenge a passkey signs to log in. No user is named, the passkey identifies them.\n*Endpoint only available when passkeys are enabled",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Begin Passkey Login",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/passkey/login/finish": {
+            "post": {
+                "description": "verifies the signed challenge and logs in the user the passkey belongs to\n*Endpoint only available when passkeys are enabled",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Finish Passkey Login",
+                "parameters": [
+                    {
+                        "description": "passkey assertion object",
+                        "name": "credentials",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.passkeyLoginFinishRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.loginResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/passkeys": {
+            "get": {
+                "description": "Gets the passkeys the user can log in with",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Get Passkeys",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.Passkey"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/passkeys/register/begin": {
+            "post": {
+                "description": "Checks the password, and the authenticator passcode with 2FA, then creates the options the authenticator uses to create a passkey for the user",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Begin Passkey Registration",
+                "parameters": [
+                    {
+                        "description": "password and passcode",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.passkeyRegisterBeginRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/passkeys/register/finish": {
+            "post": {
+                "description": "verifies the authenticator's response and saves the passkey for the user",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Finish Passkey Registration",
+                "parameters": [
+                    {
+                        "description": "passkey registration object",
+                        "name": "passkey",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.passkeyRegisterFinishRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Passkey"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/passkeys/{passkeyId}": {
+            "delete": {
+                "description": "Removes a passkey so it can no longer be used to log in",
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Delete Passkey",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the passkey ID",
+                        "name": "passkeyId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
                     }
                 }
             }
@@ -3694,7 +4128,7 @@ const docTemplate = `{
         },
         "/auth/update-password": {
             "patch": {
-                "description": "Updates the user's password",
+                "description": "Changes the user's password. currentPassword is required, and password2 must match password1.\n400: the new password is missing, too short or long, or doesn't match.\n403 INVALID_CURRENT_PASSWORD: currentPassword is wrong or missing.\n403 PASSWORD_NOT_SET: the account has no password yet, Forgot Password sets one.\n429 RATE_LIMITED: more than 5 attempts by the user in 15 minutes.",
                 "produces": [
                     "application/json"
                 ],
@@ -3707,8 +4141,9 @@ const docTemplate = `{
                         "description": "update password object",
                         "name": "passwords",
                         "in": "body",
+                        "required": true,
                         "schema": {
-                            "$ref": "#/definitions/http.updatePasswordRequestBody"
+                            "$ref": "#/definitions/http.updateOwnPasswordRequestBody"
                         }
                     }
                 ],
@@ -3721,6 +4156,18 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -45057,6 +45504,19 @@ const docTemplate = `{
                 }
             }
         },
+        "http.mfaRemoveRequestBody": {
+            "type": "object",
+            "properties": {
+                "passcode": {
+                    "type": "string",
+                    "maxLength": 16
+                },
+                "password": {
+                    "type": "string",
+                    "maxLength": 256
+                }
+            }
+        },
         "http.mfaSetupValidateRequestBody": {
             "type": "object",
             "required": [
@@ -45129,6 +45589,26 @@ const docTemplate = `{
                     "type": "integer"
                 }
             }
+        },
+        "http.passkeyLoginFinishRequestBody": {
+            "type": "object"
+        },
+        "http.passkeyRegisterBeginRequestBody": {
+            "type": "object",
+            "properties": {
+                "passcode": {
+                    "description": "Passcode is the authenticator code, needed when the user has 2FA",
+                    "type": "string",
+                    "maxLength": 16
+                },
+                "password": {
+                    "type": "string",
+                    "maxLength": 256
+                }
+            }
+        },
+        "http.passkeyRegisterFinishRequestBody": {
+            "type": "object"
         },
         "http.pendingUserInvitesResponse": {
             "type": "object",
@@ -46243,6 +46723,31 @@ const docTemplate = `{
                     "description": "Title describes what the user does on the team, omit to leave unchanged",
                     "type": "string",
                     "maxLength": 128
+                }
+            }
+        },
+        "http.updateOwnPasswordRequestBody": {
+            "type": "object",
+            "required": [
+                "currentPassword",
+                "password1",
+                "password2"
+            ],
+            "properties": {
+                "currentPassword": {
+                    "description": "CurrentPassword proves the change is the account owner's, not only someone holding their session",
+                    "type": "string",
+                    "maxLength": 256
+                },
+                "password1": {
+                    "type": "string",
+                    "maxLength": 72,
+                    "minLength": 6
+                },
+                "password2": {
+                    "type": "string",
+                    "maxLength": 72,
+                    "minLength": 6
                 }
             }
         },
@@ -48879,6 +49384,23 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.Passkey": {
+            "type": "object",
+            "properties": {
+                "createdDate": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "lastUsedDate": {
+                    "type": "string"
+                },
+                "name": {
                     "type": "string"
                 }
             }

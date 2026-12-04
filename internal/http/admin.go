@@ -289,10 +289,11 @@ func (s *Service) handleUserEnable() http.HandlerFunc {
 	}
 }
 
-// handleAdminUpdateUserPassword attempts to update a user's password
+// handleAdminUpdateUserPassword sets a user's password and secures their account, as a password reset does
 //
 //	@Summary		Update Password
-//	@Description	Updates the user's password
+//	@Description	Sets the user's password. Like a password reset, it also ends all their sessions and removes their
+//	@Description	passkeys and login links, so an account thought compromised is recovered.
 //	@Tags			admin
 //	@Param			userId		path	string						true	"the user ID to update password for"
 //	@Param			passwords	body	updatePasswordRequestBody	false	"update password object"
@@ -331,13 +332,14 @@ func (s *Service) handleAdminUpdateUserPassword() http.HandlerFunc {
 			return
 		}
 
-		userName, userEmail, updateErr := s.AuthDataSvc.UserUpdatePassword(ctx, userID, u.Password1)
+		userName, userEmail, updateErr := s.AuthDataSvc.UserRecoverPassword(ctx, userID, u.Password1)
 		if updateErr != nil {
 			s.Logger.Ctx(ctx).Error("handleAdminUpdateUserPassword error", zap.Error(updateErr),
 				zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
 			s.Failure(w, r, http.StatusInternalServerError, updateErr)
 			return
 		}
+		s.disconnectUser(userID)
 
 		emailErr := s.Email.SendPasswordUpdate(userName, userEmail)
 		if emailErr != nil {

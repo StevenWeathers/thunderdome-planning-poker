@@ -2,6 +2,7 @@ package email
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/matcornic/hermes/v2"
 
@@ -47,4 +48,20 @@ func lockoutDuration(minutes int) string {
 	default:
 		return fmt.Sprintf("%d minutes", minutes)
 	}
+}
+
+// SendMFARemoved tells a user that two-factor authentication was turned off on their account
+func (s *Service) SendMFARemoved(userName string, userEmail string, when time.Time) error {
+	emailBody, err := s.generateBody(hermes.Body{
+		Name: userName,
+		Intros: []string{fmt.Sprintf(
+			"Two-factor authentication was turned off on your Thunderdome account on %s.", when.UTC().Format("2 Jan 2006 15:04 MST"),
+		)},
+		Outros: []string{"If this wasn't you, change your password now using Forgot Password on the login page, which also removes passkeys and ends other sessions."},
+	})
+	if err != nil {
+		return fmt.Errorf("error generating MFA removed email: %w", err)
+	}
+
+	return s.send(userName, userEmail, "Two-factor authentication was turned off", emailBody)
 }

@@ -3,12 +3,14 @@ package http
 import (
 	"context"
 	"net/http"
+	"net/netip"
 	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/poker"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/webhook/subscription"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/go-playground/validator/v10"
+	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 )
 
@@ -77,6 +79,10 @@ type Config struct {
 	MagicLinkEnabled bool
 	// Whether the emailed link replaces password login
 	MagicLinkRequired bool
+	// Whether users can log in with a passkey, only with normal authentication
+	PasskeyEnabled bool
+	// TrustedProxies are the proxies whose X-Forwarded-For entries name the client, for per-address limits
+	TrustedProxies []netip.Prefix
 	// Feature flag for Poker Planning
 	FeaturePoker bool
 	// Feature flag for Retrospectives
@@ -143,6 +149,17 @@ type Service struct {
 	projectLive projectBroadcaster
 	// outbound calls other tools, set by New
 	outbound *http.Client
+	// passkeyLoginLimiter bounds the public requests that start a passkey login, set by New
+	passkeyLoginLimiter *ipLimiter
+	// reauthLimiter bounds password guesses made with a session to add a passkey or remove 2FA, by user, set by New
+	reauthLimiter *ipLimiter
+	// passwordChangeLimiter bounds guesses of the current password made with a session, by user, set by New
+	passwordChangeLimiter *ipLimiter
+
+	// WebAuthn verifies passkey ceremonies, nil when passkeys are off
+	WebAuthn *webauthn.WebAuthn
+	// PasskeyLoginSealer signs a passkey login's state into the token the browser holds, set with WebAuthn
+	PasskeyLoginSealer PasskeyLoginSealer
 
 	Config                     *Config
 	Cookie                     CookieManager
@@ -244,7 +261,7 @@ type AuthDataSvc interface {
 	OauthUpsertUser(ctx context.Context, provider string, sub string, email string, emailVerified bool, name string, pictureUrl string, requireVerifiedEmail bool) (*thunderdome.User, string, error)
 	UserResetRequest(ctx context.Context, email string) (resetID string, userName string, resetErr error)
 	UserResetPassword(ctx context.Context, resetID string, password string) (userName string, email string, resetErr error)
-	UserUpdatePassword(ctx context.Context, userID string, password string) (name string, email string, resetErr error)
+	UserUpdatePassword(ctx context.Context, userID string, currentPassword string, password string) (name string, email string, err error)
 	UserVerifyRequest(ctx context.Context, userId string) (*thunderdome.User, string, error)
 	VerifyUserAccount(ctx context.Context, verifyID string) error
 	MFASetupGenerate(email string) (string, string, error)
@@ -259,6 +276,17 @@ type AuthDataSvc interface {
 	HasGoogleAccount(ctx context.Context, email string) (bool, error)
 	CreateRegistrationMagicLink(ctx context.Context, userID string, email string) (string, error)
 	AuthUserMagicLink(ctx context.Context, token string) (*thunderdome.User, *thunderdome.Credential, string, error)
+	CreatePasskeyChallenge(ctx context.Context, userID string, sessionData []byte) (string, error)
+	ConsumePasskeyChallenge(ctx context.Context, token string, userID string) ([]byte, error)
+	UsePasskeyLoginChallenge(ctx context.Context, challenge string) error
+	UserRecoverPassword(ctx context.Context, userID string, password string) (name string, email string, err error)
+	GetUserPasskeys(ctx context.Context, userID string) ([]*thunderdome.Passkey, error)
+	HasPasskeyAccount(ctx context.Context, userID string) (bool, error)
+	ReauthUser(ctx context.Context, userID string, password string, passcode string) error
+	DeleteUserSessionsExcept(ctx context.Context, userID string, keepSessionID string) error
+	AddUserPasskey(ctx context.Context, userID string, name string, credentialID []byte, credential []byte) (*thunderdome.Passkey, error)
+	DeleteUserPasskey(ctx context.Context, userID string, passkeyID string) error
+	AuthUserPasskey(ctx context.Context, userID string, credentialID []byte, credential []byte) (*thunderdome.User, *thunderdome.Credential, string, error)
 }
 
 type CheckinDataSvc interface {
@@ -738,10 +766,13 @@ type EmailService interface {
 	SendForgotPassword(userName string, userEmail string, resetID string) error
 	SendPasswordReset(userName string, userEmail string) error
 	SendPasswordUpdate(userName string, userEmail string) error
+	SendPasskeyAdded(userName string, userEmail string, passkeyName string, addedAt time.Time) error
+	SendPasskeyCloneWarning(userName string, userEmail string, passkeyName string) error
 	SendMagicLink(userName string, userEmail string, token string) error
 	SendMagicLinkNoAccount(userEmail string, allowRegistration bool) error
 	SendRegistrationLink(userName string, userEmail string, token string) error
 	SendMFALockout(userName string, userEmail string, minutes int, passwordLogin bool, magicLinkLogin bool) error
+	SendMFARemoved(userName string, userEmail string, when time.Time) error
 	SendDeleteConfirmation(userName string, userEmail string) error
 	SendTeamInvite(TeamName string, userEmail string, code string) error
 	SendProjectInvite(projectName string, userEmail string, code string) error

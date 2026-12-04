@@ -8,6 +8,13 @@ import (
 // ErrMagicLinkInvalid is returned for a login link that is unknown, expired, used or no longer matches an account
 var ErrMagicLinkInvalid = errors.New("INVALID_MAGIC_LINK")
 
+var (
+	// ErrPasswordIncorrect is returned when the current password given to change it is wrong
+	ErrPasswordIncorrect = errors.New("INVALID_CURRENT_PASSWORD")
+	// ErrPasswordNotSet is returned when changing a password the account doesn't have, which Forgot Password sets
+	ErrPasswordNotSet = errors.New("PASSWORD_NOT_SET")
+)
+
 const (
 	// MFAMaxAttempts is how many wrong passcodes, since the last correct one, lock a user out
 	MFAMaxAttempts = 5
@@ -78,3 +85,38 @@ type Identity struct {
 // ErrOauthEmailNotVerified is returned when a login would link to an existing account by an email address
 // the identity provider hasn't verified, while verification is required
 var ErrOauthEmailNotVerified = errors.New("OAUTH_EMAIL_NOT_VERIFIED")
+
+const (
+	// MaxUserPasskeys is how many passkeys a user may register
+	MaxUserPasskeys = 20
+	// MaxPasskeyNameLength is the longest name a user may give a passkey
+	MaxPasskeyNameLength = 64
+	// PasskeyChallengeTTL is how long a passkey login or registration has to finish once started
+	PasskeyChallengeTTL = 5 * time.Minute
+)
+
+var (
+	// ErrPasskeyInvalid is returned when a passkey ceremony is unknown, expired, used or fails verification
+	ErrPasskeyInvalid = errors.New("INVALID_PASSKEY")
+	// ErrPasskeyLimit is returned when a user already has the most passkeys they can register
+	ErrPasskeyLimit = errors.New("PASSKEY_LIMIT_REACHED")
+	// ErrPasskeyExists is returned when the authenticator's passkey is already registered
+	ErrPasskeyExists = errors.New("PASSKEY_ALREADY_REGISTERED")
+	// ErrReauthFailed is returned when the password or authenticator code given for a sensitive change is wrong
+	ErrReauthFailed = errors.New("REAUTH_FAILED")
+	// ErrReauthNeedsPassword is returned when a sensitive change needs a password the account hasn't set
+	ErrReauthNeedsPassword = errors.New("REAUTH_PASSWORD_NOT_SET")
+	// ErrPasskeyNotFound is returned when the user has no such passkey
+	ErrPasskeyNotFound = errors.New("PASSKEY_NOT_FOUND")
+)
+
+// Passkey is a WebAuthn credential a user logs in with in place of a password
+type Passkey struct {
+	ID           string     `json:"id"`
+	Name         string     `json:"name"`
+	CreatedDate  time.Time  `json:"createdDate"`
+	LastUsedDate *time.Time `json:"lastUsedDate"`
+	// CredentialID and Credential are the authenticator's id and the WebAuthn record of its public key, kept private
+	CredentialID []byte `json:"-"`
+	Credential   []byte `json:"-"`
+}

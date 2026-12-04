@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import UpdatePasswordForm from '../../../components/user/UpdatePasswordForm.svelte';
   import UserAvatar from '../../../components/user/UserAvatar.svelte';
+  import AdminPasskeys from '../../../components/user/AdminPasskeys.svelte';
   import CountryFlag from '../../../components/user/CountryFlag.svelte';
   import Modal from '../../../components/global/Modal.svelte';
   import { user } from '../../../stores';
@@ -276,6 +277,10 @@
     </TableContainer>
   </div>
 
+  {#if AppConfig.PasskeyEnabled}
+    <AdminPasskeys {userId} {xfetch} {notifications} />
+  {/if}
+
   {#if FeaturePoker}
     <div class="mb-6 lg:mb-8">
       <TableContainer>
@@ -452,7 +457,12 @@
 
   {#if showUpdatePassword}
     <Modal closeModal={toggleUpdatePassword}>
-      <UpdatePasswordForm handleUpdate={updatePassword} toggleForm={toggleUpdatePassword} {notifications} />
+      <UpdatePasswordForm
+        handleUpdate={updatePassword}
+        toggleForm={toggleUpdatePassword}
+        {notifications}
+        note={AppConfig.PasskeyEnabled ? $LL.adminPasswordUpdatePasskeyNote() : $LL.adminPasswordUpdateNote()}
+      />
     </Modal>
   {/if}
 </AdminPageLayout>

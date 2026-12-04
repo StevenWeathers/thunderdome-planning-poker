@@ -192,6 +192,11 @@ func (d *Service) UserResetPassword(ctx context.Context, resetID string, userPas
 		return "", "", fmt.Errorf("failed to delete from user_session: %w", err)
 	}
 
+	// passkeys log in without the password, so a reset that recovers an account must remove any an attacker added
+	if _, err = tx.Exec(`DELETE FROM thunderdome.auth_passkey WHERE user_id = $1`, matchedUserID); err != nil {
+		return "", "", fmt.Errorf("failed to delete from auth_passkey: %w", err)
+	}
+
 	if _, err = tx.Exec(`DELETE FROM thunderdome.auth_magic_link WHERE user_id = $1`, matchedUserID); err != nil {
 		return "", "", fmt.Errorf("failed to delete from auth_magic_link: %w", err)
 	}
@@ -204,44 +209,102 @@ func (d *Service) UserResetPassword(ctx context.Context, resetID string, userPas
 	return name.String, email.String, nil
 }
 
-// UserUpdatePassword updates a users password
-func (d *Service) UserUpdatePassword(ctx context.Context, userID string, userPassword string) (name string, email string, resetErr error) {
-	var userName sql.NullString
-	var userEmail sql.NullString
+// UserUpdatePassword changes a user's password once they confirm the current one, so a session alone can't take
+// over the account. It returns thunderdome.ErrPasswordIncorrect for a wrong current password, and
+// thunderdome.ErrPasswordNotSet for an account without one, which sets it with Forgot Password instead.
+func (d *Service) UserUpdatePassword(ctx context.Context, userID string, currentPassword string, userPassword string) (name string, email string, err error) {
+	hashedPassword, err := db.HashSaltPassword(userPassword)
+	if err != nil {
+		return "", "", fmt.Errorf("hash password for password update error: %w", err)
+	}
 
-	userErr := d.DB.QueryRowContext(ctx, `
-		SELECT
-			w.name, w.email
-		FROM thunderdome.users w
-		WHERE w.id = $1;
-		`,
+	tx, err := d.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return "", "", fmt.Errorf("password update begin transaction error: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	// the row is locked so two changes can't both pass the check against the same old password
+	var hash string
+	var userName, userEmail sql.NullString
+	err = tx.QueryRowContext(ctx,
+		`SELECT c.password, u.name, u.email
+			FROM thunderdome.auth_credential c
+			JOIN thunderdome.users u ON u.id = c.user_id
+			WHERE c.user_id = $1
+			FOR UPDATE OF c`,
 		userID,
-	).Scan(&userName, &userEmail)
-	if userErr != nil {
-		return "", "", fmt.Errorf("get user for password update query error: %v", userErr)
+	).Scan(&hash, &userName, &userEmail)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", "", thunderdome.ErrPasswordNotSet
+	} else if err != nil {
+		return "", "", fmt.Errorf("password update query error: %w", err)
+	}
+	// an account created without a password holds the hash of an empty one
+	if db.ComparePasswords(hash, "") {
+		return "", "", thunderdome.ErrPasswordNotSet
+	}
+	if !db.ComparePasswords(hash, currentPassword) {
+		return "", "", thunderdome.ErrPasswordIncorrect
 	}
 
-	hashedPassword, hashErr := db.HashSaltPassword(userPassword)
-	if hashErr != nil {
-		return "", "", fmt.Errorf("hash password for password update error: %v", hashErr)
-	}
-
-	if _, err := d.DB.ExecContext(ctx,
-		`UPDATE thunderdome.auth_credential SET password = $2, updated_date = NOW() WHERE user_id = $1;`,
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE thunderdome.auth_credential SET password = $2, updated_date = NOW() WHERE user_id = $1`,
 		userID, hashedPassword); err != nil {
-		return "", "", fmt.Errorf("update password query error: %v", err)
+		return "", "", fmt.Errorf("update password query error: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx,
+		`DELETE FROM thunderdome.auth_magic_link WHERE user_id = $1`, userID); err != nil {
+		return "", "", fmt.Errorf("delete magic links query error: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE thunderdome.users SET last_active = NOW() WHERE id = $1`, userID); err != nil {
+		return "", "", fmt.Errorf("update user last_active query error: %w", err)
 	}
 
-	if _, err := d.DB.ExecContext(ctx,
-		`DELETE FROM thunderdome.auth_magic_link WHERE user_id = $1;`,
-		userID); err != nil {
-		return "", "", fmt.Errorf("delete magic links query error: %v", err)
+	if err := tx.Commit(); err != nil {
+		return "", "", fmt.Errorf("password update commit error: %w", err)
 	}
 
-	if _, err := d.DB.ExecContext(ctx,
-		`UPDATE thunderdome.users SET last_active = NOW() WHERE id = $1;`,
-		userID); err != nil {
-		return "", "", fmt.Errorf("update user last_active query error: %v", err)
+	return userName.String, userEmail.String, nil
+}
+
+// UserRecoverPassword sets a user's password for them, as an admin does, and secures the account as a reset does:
+// their sessions, passkeys and login links are removed, so whoever had access without the password loses it
+func (d *Service) UserRecoverPassword(ctx context.Context, userID string, userPassword string) (name string, email string, err error) {
+	hashedPassword, err := db.HashSaltPassword(userPassword)
+	if err != nil {
+		return "", "", fmt.Errorf("hash password for password recovery error: %w", err)
+	}
+
+	tx, err := d.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return "", "", fmt.Errorf("password recovery begin transaction error: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	var userName, userEmail sql.NullString
+	if err := tx.QueryRowContext(ctx,
+		`UPDATE thunderdome.users SET last_active = NOW(), updated_date = NOW() WHERE id = $1 RETURNING name, email`,
+		userID,
+	).Scan(&userName, &userEmail); err != nil {
+		return "", "", fmt.Errorf("password recovery user query error: %w", err)
+	}
+
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE thunderdome.auth_credential SET password = $2, updated_date = NOW() WHERE user_id = $1`,
+		userID, hashedPassword,
+	); err != nil {
+		return "", "", fmt.Errorf("password recovery update query error: %w", err)
+	}
+	for _, table := range []string{"user_session", "auth_passkey", "auth_passkey_challenge", "auth_magic_link"} {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM thunderdome.`+table+` WHERE user_id = $1`, userID); err != nil {
+			return "", "", fmt.Errorf("password recovery delete from %s error: %w", table, err)
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		return "", "", fmt.Errorf("password recovery commit error: %w", err)
 	}
 
 	return userName.String, userEmail.String, nil
@@ -357,6 +420,19 @@ func (d *Service) MFATokenValidate(ctx context.Context, sessionID string, passco
 		return fmt.Errorf("find user mfa session query error: %w", err)
 	}
 
+	if err := d.CheckMFAPasscode(ctx, userID, passcode); err != nil {
+		return err
+	}
+
+	if err := d.EnableSession(ctx, sessionID); err != nil {
+		return fmt.Errorf("unable to enable user session: %v", err)
+	}
+
+	return nil
+}
+
+// CheckMFAPasscode checks a user's authenticator passcode, counting the attempt towards the lockout
+func (d *Service) CheckMFAPasscode(ctx context.Context, userID string, passcode string) error {
 	// the attempt is counted before the passcode is checked, so concurrent guesses can't exceed the limit.
 	// The attempt that reaches the limit locks the user out, longer each time, unless its passcode is correct.
 	// Counting by user rather than session means logging in again doesn't allow more guesses.
@@ -399,10 +475,6 @@ func (d *Service) MFATokenValidate(ctx context.Context, sessionID string, passco
 			WHERE user_id = $1`, userID,
 	); err != nil {
 		return fmt.Errorf("reset mfa attempts query error: %w", err)
-	}
-
-	if err := d.EnableSession(ctx, sessionID); err != nil {
-		return fmt.Errorf("unable to enable user session: %v", err)
 	}
 
 	return nil
