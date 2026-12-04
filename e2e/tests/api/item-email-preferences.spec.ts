@@ -13,6 +13,7 @@ test.describe("Work item email preferences API", { tag: ["@api", "@user", "@regi
       watched: true,
       replies: true,
       roadmaps: true,
+      retros: true,
     });
 
     const chosen = {
@@ -21,6 +22,7 @@ test.describe("Work item email preferences API", { tag: ["@api", "@user", "@regi
       watched: false,
       replies: true,
       roadmaps: false,
+      retros: false,
     };
     const saved = await context.put(endpoint, { data: chosen });
     expect(saved.status()).toBe(200);
@@ -28,15 +30,22 @@ test.describe("Work item email preferences API", { tag: ["@api", "@user", "@regi
     const after = await context.get(endpoint);
     expect((await after.json()).data).toEqual(chosen);
 
-    // a client that doesn't know the roadmaps choice leaves it on
+    // a client that doesn't know the roadmaps or retros choices leaves them on
     const older = await context.put(endpoint, {
       data: { assigned: true, mentioned: true, watched: true, replies: true },
     });
-    expect((await older.json()).data.roadmaps).toBe(true);
+    expect((await older.json()).data).toMatchObject({ roadmaps: true, retros: true });
 
     // leave the user as found, as the others share it
     await context.put(endpoint, {
-      data: { assigned: true, mentioned: true, watched: true, replies: true, roadmaps: true },
+      data: {
+        assigned: true,
+        mentioned: true,
+        watched: true,
+        replies: true,
+        roadmaps: true,
+        retros: true,
+      },
     });
   });
 
