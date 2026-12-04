@@ -976,6 +976,9 @@ definitions:
     properties:
       passcode:
         type: string
+      password:
+        maxLength: 256
+        type: string
       secret:
         type: string
     required:
@@ -7794,7 +7797,9 @@ paths:
       - auth
   /auth/mfa/setup/validate:
     post:
-      description: Validates the passcode for the MFA secret
+      description: |-
+        Validates the passcode for the MFA secret and turns 2FA on, after confirming the current password so a stolen
+        session or API key alone can't lock the owner out with an authenticator of its own
       parameters:
       - description: verify object
         in: body
@@ -7804,6 +7809,14 @@ paths:
       responses:
         "200":
           description: OK
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
       summary: Validate MFA Setup passcode
       tags:
       - auth

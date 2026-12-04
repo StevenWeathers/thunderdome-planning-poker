@@ -1416,6 +1416,18 @@ type RootTranslation = {
 	 */
 	passkeyReauthFailed: string
 	/**
+	 * T​o​ ​t​u​r​n​ ​o​n​ ​2​F​A​,​ ​c​o​n​f​i​r​m​ ​i​t​ ​i​s​ ​y​o​u​ ​w​i​t​h​ ​y​o​u​r​ ​p​a​s​s​w​o​r​d​.
+	 */
+	mfaSetupConfirmIntro: string
+	/**
+	 * S​e​t​ ​a​ ​p​a​s​s​w​o​r​d​ ​w​i​t​h​ ​F​o​r​g​o​t​ ​P​a​s​s​w​o​r​d​ ​b​e​f​o​r​e​ ​t​u​r​n​i​n​g​ ​o​n​ ​2​F​A
+	 */
+	mfaSetupNeedsPassword: string
+	/**
+	 * T​o​ ​t​u​r​n​ ​o​f​f​ ​2​F​A​,​ ​c​o​n​f​i​r​m​ ​i​t​ ​i​s​ ​y​o​u​ ​w​i​t​h​ ​y​o​u​r​ ​p​a​s​s​w​o​r​d​ ​a​n​d​ ​a​ ​c​o​d​e​.
+	 */
+	mfaRemoveConfirmIntro: string
+	/**
 	 * T​o​o​ ​m​a​n​y​ ​a​t​t​e​m​p​t​s​.​ ​W​a​i​t​ ​a​ ​f​e​w​ ​m​i​n​u​t​e​s​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.
 	 */
 	reauthRateLimited: string
@@ -10788,6 +10800,18 @@ export type TranslationFunctions = {
 	 * The password or authenticator code is incorrect
 	 */
 	passkeyReauthFailed: () => LocalizedString
+	/**
+	 * To turn on 2FA, confirm it is you with your password.
+	 */
+	mfaSetupConfirmIntro: () => LocalizedString
+	/**
+	 * Set a password with Forgot Password before turning on 2FA
+	 */
+	mfaSetupNeedsPassword: () => LocalizedString
+	/**
+	 * To turn off 2FA, confirm it is you with your password and a code.
+	 */
+	mfaRemoveConfirmIntro: () => LocalizedString
 	/**
 	 * Too many attempts. Wait a few minutes and try again.
 	 */

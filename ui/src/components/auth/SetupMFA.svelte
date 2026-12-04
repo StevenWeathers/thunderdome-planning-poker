@@ -21,6 +21,7 @@
 
   let qrCode = $state('');
   let secret = $state('');
+  let password = $state('');
   let passcode = $state('');
   let focusInput: any = $state();
 
@@ -38,9 +39,19 @@
     focusInput?.focus();
   });
 
+  /** The error code of a failed API response, which xfetch rejects with as [error, response] */
+  async function errorCode(error: any): Promise<string> {
+    try {
+      return (await error?.[1]?.json())?.error ?? '';
+    } catch {
+      return '';
+    }
+  }
+
   function onSubmit(e: Event) {
     e.preventDefault();
-    xfetch('/api/auth/mfa/setup/validate', { body: { secret, passcode } })
+    // a session alone can't turn 2FA on, the password confirms it is the user
+    xfetch('/api/auth/mfa/setup/validate', { body: { secret, passcode, password } })
       .then(res => res.json())
       .then(r => {
         if (r.data.result === 'SUCCESS') {
@@ -50,12 +61,23 @@
           notifications.danger(`${r.data.result}`);
         }
       })
-      .catch(() => {
-        notifications.danger($LL.mfaSetupFailed());
+      .catch(async error => {
+        const code = await errorCode(error);
+        notifications.danger(
+          code === 'REAUTH_FAILED'
+            ? $LL.passkeyReauthFailed()
+            : code === 'REAUTH_PASSWORD_NOT_SET'
+              ? $LL.mfaSetupNeedsPassword()
+              : code === 'RATE_LIMITED'
+                ? $LL.reauthRateLimited()
+                : $LL.mfaSetupFailed(),
+        );
+        password = '';
       });
   }
 
-  let submitDisabled = $derived(passcode === '');
+  let submitDisabled = $derived(passcode === '' || password === '');
+
 </script>
 
 <Modal
@@ -78,6 +100,20 @@
       {/if}
     </div>
     <form onsubmit={onSubmit} name="validateMFAPasscode" class="mt-8">
+      <p class="text-center text-sm text-gray-600 dark:text-gray-400 mb-4">{$LL.mfaSetupConfirmIntro()}</p>
+      <div class="mb-4">
+        <label class="block text-gray-700 dark:text-gray-400 font-bold mb-2" for="setupMfaPassword">
+          {$LL.passkeyPasswordLabel()}
+        </label>
+        <TextInput
+          id="setupMfaPassword"
+          name="setupMfaPassword"
+          type="password"
+          required
+          autocomplete="current-password"
+          bind:value={password}
+        />
+      </div>
       <div class="mb-4">
         <label class="block text-gray-700 dark:text-gray-400 font-bold mb-2" for="otp">
           {$LL.mfaTokenLabel()}

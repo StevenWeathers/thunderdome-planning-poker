@@ -65,7 +65,7 @@
     <p class="text-center text-gray-800 dark:text-gray-100 font-semibold text-lg mb-4">
       {$LL.mfa2faRemoveText()}
     </p>
-    <p class="text-center text-sm text-gray-600 dark:text-gray-400 mb-6">{$LL.passkeyConfirmIntro()}</p>
+    <p class="text-center text-sm text-gray-600 dark:text-gray-400 mb-6">{$LL.mfaRemoveConfirmIntro()}</p>
 
     <div class="mb-4">
       <label class="block text-gray-700 dark:text-gray-400 font-bold mb-2" for="removeMfaPassword">

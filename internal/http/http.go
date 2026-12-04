@@ -206,8 +206,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	}
 	router.Handle("POST "+prefix+"/api/auth/mfa", a.handleMFALogin())
 	router.Handle("DELETE "+prefix+"/api/auth/mfa", a.userOnly(a.signedInOnly(a.registeredUserOnly(a.handleMFARemove()))))
-	router.Handle("POST "+prefix+"/api/auth/mfa/setup/generate", a.userOnly(a.registeredUserOnly(a.handleMFASetupGenerate())))
-	router.Handle("POST "+prefix+"/api/auth/mfa/setup/validate", a.userOnly(a.registeredUserOnly(a.handleMFASetupValidate())))
+	router.Handle("POST "+prefix+"/api/auth/mfa/setup/generate", a.userOnly(a.signedInOnly(a.registeredUserOnly(a.handleMFASetupGenerate()))))
+	router.Handle("POST "+prefix+"/api/auth/mfa/setup/validate", a.userOnly(a.signedInOnly(a.registeredUserOnly(a.handleMFASetupValidate()))))
 	router.Handle("POST "+prefix+"/api/auth/guest", a.handleCreateGuestUser())
 	router.Handle("GET "+prefix+"/api/auth/user", a.userOnly(a.handleSessionUserProfile()))
 	router.Handle("DELETE "+prefix+"/api/auth/logout", a.handleLogout())
