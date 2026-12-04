@@ -31,6 +31,7 @@ func TestConfigPasskeyEnabled(t *testing.T) {
 		{name: "turned off", auth: Auth{Method: "normal"}},
 		{name: "sso", auth: Auth{Method: "oidc", Passkey: AuthPasskey{Enabled: true}}},
 		{name: "ldap", auth: Auth{Method: "ldap", Passkey: AuthPasskey{Enabled: true}}},
+		{name: "magic links required", auth: Auth{Method: "normal", MagicLink: AuthMagicLink{Enabled: true, Required: true}, Passkey: AuthPasskey{Enabled: true}}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

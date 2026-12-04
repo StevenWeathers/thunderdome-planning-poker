@@ -140,3 +140,53 @@ func TestPasskeys(t *testing.T) {
 		assert.Zero(t, count)
 	})
 }
+
+func TestPasskeyAccountSafety(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	svc := &auth.Service{DB: d.DB, Logger: d.Logger}
+
+	t.Run("a password reset removes the passkeys", func(t *testing.T) {
+		userID := insertAccount(t, d, "reset-keys@example.com")
+		_, err := svc.AddUserPasskey(ctx, userID, "Attacker", []byte("reset-cred"), []byte(`{}`))
+		require.NoError(t, err)
+
+		resetID, _, err := svc.UserResetRequest(ctx, "reset-keys@example.com")
+		require.NoError(t, err)
+		_, _, err = svc.UserResetPassword(ctx, resetID, "a-new-Password1")
+		require.NoError(t, err)
+
+		list, err := svc.GetUserPasskeys(ctx, userID)
+		require.NoError(t, err)
+		assert.Empty(t, list)
+	})
+
+	t.Run("a user without a password record can log in with a passkey", func(t *testing.T) {
+		userID := insertID(t, d,
+			`INSERT INTO thunderdome.users (name, email, type) VALUES ('google', 'google-key@example.com', 'REGISTERED') RETURNING id`)
+		_, err := svc.AddUserPasskey(ctx, userID, "Key", []byte("google-cred"), []byte(`{}`))
+		require.NoError(t, err)
+
+		user, cred, _, err := svc.AuthUserPasskey(ctx, userID, []byte("google-cred"), []byte(`{}`))
+		require.NoError(t, err)
+		assert.Equal(t, "google-key@example.com", user.Email)
+		assert.False(t, cred.MFAEnabled)
+	})
+
+	t.Run("only so many ceremonies can be waiting", func(t *testing.T) {
+		_, err := d.DB.Exec(`DELETE FROM thunderdome.auth_passkey_challenge`)
+		require.NoError(t, err)
+		_, err = d.DB.Exec(`INSERT INTO thunderdome.auth_passkey_challenge (token_hash, kind, session_data)
+			SELECT 'fill-' || g, 'login', '{}' FROM generate_series(1, $1) g`, thunderdome.MaxPendingPasskeyChallenges)
+		require.NoError(t, err)
+
+		_, err = svc.CreatePasskeyChallenge(ctx, "login", "", []byte(`{}`))
+		assert.ErrorIs(t, err, thunderdome.ErrPasskeyBusy)
+
+		// room is made as they expire
+		_, err = d.DB.Exec(`UPDATE thunderdome.auth_passkey_challenge SET expire_date = NOW() - INTERVAL '1 minute'`)
+		require.NoError(t, err)
+		_, err = svc.CreatePasskeyChallenge(ctx, "login", "", []byte(`{}`))
+		assert.NoError(t, err)
+	})
+}

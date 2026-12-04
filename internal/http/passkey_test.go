@@ -99,6 +99,16 @@ func (s *passkeyAuthStub) AuthUserPasskey(_ context.Context, userID string, cred
 	return nil, nil, "", thunderdome.ErrPasskeyInvalid
 }
 
+type passkeyEmailStub struct {
+	EmailService
+	sent []string
+}
+
+func (s *passkeyEmailStub) SendPasskeyAdded(_ string, email string, name string) error {
+	s.sent = append(s.sent, email+" "+name)
+	return nil
+}
+
 type passkeyUserStub struct {
 	UserDataSvc
 }
@@ -218,6 +228,7 @@ type passkeyHarness struct {
 	s      *Service
 	store  *passkeyAuthStub
 	cookie *magicLinkCookieStub
+	email  *passkeyEmailStub
 }
 
 func newPasskeyHarness(t *testing.T) *passkeyHarness {
@@ -229,13 +240,15 @@ func newPasskeyHarness(t *testing.T) *passkeyHarness {
 
 	store := &passkeyAuthStub{challenges: map[string]passkeyStubChallenge{}}
 	cookie := &magicLinkCookieStub{}
+	email := &passkeyEmailStub{}
 
-	return &passkeyHarness{t: t, store: store, cookie: cookie, s: &Service{
+	return &passkeyHarness{t: t, store: store, cookie: cookie, email: email, s: &Service{
 		Config:              &Config{},
 		WebAuthn:            wa,
 		AuthDataSvc:         store,
 		UserDataSvc:         passkeyUserStub{},
 		Cookie:              cookie,
+		Email:               email,
 		SubscriptionDataSvc: &magicLinkSubscriptionStub{},
 		Logger:              otelzap.New(zap.NewNop()),
 	}}
@@ -308,6 +321,7 @@ func TestPasskeyCeremonies(t *testing.T) {
 		auth := newSoftAuthenticator(t)
 
 		assert.Equal(t, http.StatusCreated, h.register(auth, "Laptop"))
+		assert.Equal(t, []string{"thor@example.com Laptop"}, h.email.sent, "the owner is told")
 
 		code, data := h.call(h.s.handlePasskeyList(), http.MethodGet, "/", nil)
 		require.Equal(t, http.StatusOK, code)

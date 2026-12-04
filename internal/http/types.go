@@ -747,6 +747,7 @@ type EmailService interface {
 	SendForgotPassword(userName string, userEmail string, resetID string) error
 	SendPasswordReset(userName string, userEmail string) error
 	SendPasswordUpdate(userName string, userEmail string) error
+	SendPasskeyAdded(userName string, userEmail string, passkeyName string) error
 	SendMagicLink(userName string, userEmail string, token string) error
 	SendMagicLinkNoAccount(userEmail string, allowRegistration bool) error
 	SendRegistrationLink(userName string, userEmail string, token string) error

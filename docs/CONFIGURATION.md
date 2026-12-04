@@ -297,8 +297,12 @@ auth:
 
 - A passkey must verify the user (biometrics or PIN), so logging in with one is already two factors and doesn't ask
   for an authenticator code, even when the user has 2FA enabled.
-- Passkeys are an alternative to the password, magic link and Google login. They don't replace them, and with
-  `auth.magic_link.required` they still work.
+- Passkeys are an alternative to the password, magic link and Google login. They are turned off when
+  `auth.magic_link.required` is on, as they would log in without the proof of the email address that mode asks for.
+- The user is emailed when a passkey is added, and a password reset (Forgot Password) removes all their passkeys, so
+  recovering an account also removes any a thief added. Users without a password, such as Google users, can use them too.
+- Adding a passkey needs a signed in session but no password or authenticator code. At most 5000 logins and
+  registrations may be waiting to finish at once, further requests get a 429 until they expire after 5 minutes.
 - Passkeys can only be added, listed and removed by a signed in user, an API key is refused as it would be a way to
   create a login.
 - A user may register up to 20 passkeys and can remove them at any time. Removing a user removes their passkeys.

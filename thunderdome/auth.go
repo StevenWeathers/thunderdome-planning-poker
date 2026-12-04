@@ -84,6 +84,8 @@ const (
 	MaxUserPasskeys = 20
 	// MaxPasskeyNameLength is the longest name a user may give a passkey
 	MaxPasskeyNameLength = 64
+	// MaxPendingPasskeyChallenges is how many registrations and logins may be waiting to finish at once
+	MaxPendingPasskeyChallenges = 5000
 )
 
 var (
@@ -93,6 +95,8 @@ var (
 	ErrPasskeyLimit = errors.New("PASSKEY_LIMIT_REACHED")
 	// ErrPasskeyExists is returned when the authenticator's passkey is already registered
 	ErrPasskeyExists = errors.New("PASSKEY_ALREADY_REGISTERED")
+	// ErrPasskeyBusy is returned when too many passkey ceremonies are waiting to finish
+	ErrPasskeyBusy = errors.New("PASSKEY_BUSY")
 	// ErrPasskeyNotFound is returned when the user has no such passkey
 	ErrPasskeyNotFound = errors.New("PASSKEY_NOT_FOUND")
 )

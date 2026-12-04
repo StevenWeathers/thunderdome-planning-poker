@@ -2,6 +2,7 @@ package http
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -102,6 +103,10 @@ func (s *Service) respondPasskeyChallenge(w http.ResponseWriter, r *http.Request
 		}
 	}
 
+	if errors.Is(err, thunderdome.ErrPasskeyBusy) {
+		s.Failure(w, r, http.StatusTooManyRequests, Errorf(EINVALID, err.Error()))
+		return
+	}
 	s.Logger.Ctx(ctx).Error("respondPasskeyChallenge error", zap.Error(err), zap.String("kind", kind))
 	s.Failure(w, r, http.StatusInternalServerError, err)
 }
@@ -195,7 +200,8 @@ func (s *Service) finishPasskeyLogin(w http.ResponseWriter, r *http.Request, ses
 	}
 	// a counter that went backwards means the passkey may have been copied
 	if credential.Authenticator.CloneWarning {
-		s.Logger.Ctx(ctx).Warn("passkey login refused, possible cloned authenticator")
+		s.Logger.Ctx(ctx).Warn("passkey login refused, possible cloned authenticator",
+			zap.String("user_id", uuid.UUID(user.WebAuthnID()).String()), zap.String("credential_id", base64.RawURLEncoding.EncodeToString(credential.ID)))
 		return thunderdome.ErrPasskeyInvalid
 	}
 
@@ -396,6 +402,15 @@ func (s *Service) handlePasskeyRegisterFinish() http.HandlerFunc {
 				zap.String("session_user_id", sessionUserID))
 			s.Failure(w, r, http.StatusInternalServerError, err)
 			return
+		}
+
+		// the account owner is told so they can react if it wasn't them, a failure only needs logging
+		if owner, ownerErr := s.UserDataSvc.GetUserByID(ctx, sessionUserID); ownerErr != nil {
+			s.Logger.Ctx(ctx).Error("handlePasskeyRegisterFinish error", zap.Error(ownerErr),
+				zap.String("session_user_id", sessionUserID))
+		} else if emailErr := s.Email.SendPasskeyAdded(owner.Name, owner.Email, passkey.Name); emailErr != nil {
+			s.Logger.Ctx(ctx).Error("handlePasskeyRegisterFinish error sending email", zap.Error(emailErr),
+				zap.String("session_user_id", sessionUserID))
 		}
 
 		s.Success(w, r, http.StatusCreated, passkey, nil)

@@ -130,9 +130,12 @@ func (c Config) MagicLinkEnabled() bool {
 	return c.Auth.Method == defaultAuthMethod && c.Auth.MagicLink.Enabled && (c.Smtp.Enabled || c.Auth.MagicLink.Required)
 }
 
-// PasskeyEnabled reports whether login with a passkey is offered, which needs normal authentication
+// PasskeyEnabled reports whether login with a passkey is offered. It needs normal authentication, and is off when
+// magic links are required, as a passkey would log in without the proof of the email address those exist to get.
 func (c Config) PasskeyEnabled() bool {
-	return c.Auth.Method == defaultAuthMethod && c.Auth.Passkey.Enabled
+	required := c.MagicLinkEnabled() && c.Auth.MagicLink.Required
+
+	return c.Auth.Method == defaultAuthMethod && c.Auth.Passkey.Enabled && !required
 }
 
 // PasskeyRPID is the domain passkeys are bound to

@@ -28,12 +28,18 @@ func (d *Service) CreatePasskeyChallenge(ctx context.Context, kind string, userI
 		return "", fmt.Errorf("create passkey challenge cleanup error: %w", err)
 	}
 
-	if _, err := d.DB.ExecContext(ctx,
+	// the endpoint that starts a login is public, so the challenges waiting are capped to bound what it can write
+	res, err := d.DB.ExecContext(ctx,
 		`INSERT INTO thunderdome.auth_passkey_challenge (token_hash, kind, user_id, session_data)
-			VALUES ($1, $2, NULLIF($3, '')::uuid, $4)`,
-		db.HashString(token), kind, userID, sessionData,
-	); err != nil {
+			SELECT $1, $2, NULLIF($3, '')::uuid, $4
+			WHERE (SELECT COUNT(*) FROM thunderdome.auth_passkey_challenge) < $5`,
+		db.HashString(token), kind, userID, sessionData, thunderdome.MaxPendingPasskeyChallenges,
+	)
+	if err != nil {
 		return "", fmt.Errorf("create passkey challenge query error: %w", err)
+	}
+	if n, rowsErr := res.RowsAffected(); rowsErr == nil && n == 0 {
+		return "", thunderdome.ErrPasskeyBusy
 	}
 
 	return token, nil
@@ -155,11 +161,11 @@ func (d *Service) AuthUserPasskey(ctx context.Context, userID string, credential
 	var cred thunderdome.Credential
 
 	err := d.DB.QueryRowContext(ctx,
-		`SELECT u.id, u.name, c.email, u.type, u.avatar, c.verified, u.verified, u.notifications_enabled,
-			COALESCE(u.locale, ''), u.disabled, c.mfa_enabled, u.theme, COALESCE(u.picture, '')
-			FROM thunderdome.auth_credential c
-			JOIN thunderdome.users u ON c.user_id = u.id
-			WHERE c.user_id = $1`,
+		`SELECT u.id, u.name, COALESCE(c.email, u.email, ''), u.type, u.avatar, COALESCE(c.verified, false), u.verified, u.notifications_enabled,
+			COALESCE(u.locale, ''), u.disabled, COALESCE(c.mfa_enabled, false), u.theme, COALESCE(u.picture, '')
+			FROM thunderdome.users u
+			LEFT JOIN thunderdome.auth_credential c ON c.user_id = u.id
+			WHERE u.id = $1`,
 		userID,
 	).Scan(
 		&user.ID,
