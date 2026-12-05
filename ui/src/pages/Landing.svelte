@@ -1,11 +1,25 @@
 <script lang="ts">
   import { AppConfig, appRoutes } from '../config';
   import { user } from '../stores';
-  import { Users, Zap } from '@lucide/svelte';
+  import {
+    CalendarCheck,
+    FolderKanban,
+    HeartPulse,
+    Map as MapIcon,
+    Plug,
+    RefreshCw,
+    Target,
+    Users,
+    Zap,
+  } from '@lucide/svelte';
   import LL from '../i18n/i18n-svelte';
   import Countries from '../components/user/Countries.svelte';
-  import BrowserMock from '../components/global/BrowserMock.svelte';
+  import HeroSection from '../components/landing/HeroSection.svelte';
+  import FeatureSection from '../components/landing/FeatureSection.svelte';
+  import IntegrationsSection from '../components/landing/IntegrationsSection.svelte';
+  import FinalCTA from '../components/landing/FinalCTA.svelte';
   import { onMount } from 'svelte';
+  import type { Component } from 'svelte';
   import type { ApiClient } from '../types/apiclient';
   import GithubIcon from '../components/icons/Github.svelte';
 
@@ -15,7 +29,7 @@
 
   let { xfetch }: Props = $props();
 
-  const { ShowActiveCountries, PathPrefix, RepoURL, FeatureHealthCheck, SubscriptionsEnabled } = AppConfig;
+  const { ShowActiveCountries, RepoURL, FeatureHealthCheck, FeatureProject, SubscriptionsEnabled } = AppConfig;
 
   const slogans = [
     'Empower Your Agile Teams',
@@ -30,8 +44,59 @@
 
   // self-hosted instances without subscriptions include everything
   const customNote = SubscriptionsEnabled ? ' (custom ones on Team and Organization plans)' : '';
+  const teamPlans = SubscriptionsEnabled ? 'Team and Organization plans' : undefined;
 
-  let randomSlogan = $derived(slogans[Math.floor(Math.random() * slogans.length)]);
+  const randomSlogan = slogans[Math.floor(Math.random() * slogans.length)];
+
+  interface Tool {
+    id: string;
+    icon: Component;
+    name: string;
+    summary: string;
+  }
+
+  const tools: Tool[] = [
+    { id: 'poker', icon: Target, name: 'Poker Planning', summary: 'Estimate together, live or on your own time.' },
+    {
+      id: 'retro',
+      icon: RefreshCw,
+      name: 'Retrospectives',
+      summary: 'Turn honest feedback into action items that get done.',
+    },
+    { id: 'storyboard', icon: MapIcon, name: 'Story Mapping', summary: 'Plan releases around the user journey.' },
+    {
+      id: 'checkins',
+      icon: CalendarCheck,
+      name: 'Team Check-ins',
+      summary: 'Asynchronous stand-ups that surface blockers fast.',
+    },
+    ...(FeatureHealthCheck
+      ? [
+          {
+            id: 'health',
+            icon: HeartPulse,
+            name: 'Squad Health Checks',
+            summary: 'Anonymous pulse checks on how the team is doing.',
+          },
+        ]
+      : []),
+    ...(FeatureProject
+      ? [
+          {
+            id: 'projects',
+            icon: FolderKanban,
+            name: 'Projects',
+            summary: 'Track the work itself with boards, sprints and reports.',
+          },
+        ]
+      : []),
+    {
+      id: 'integrations',
+      icon: Plug,
+      name: 'Integrations',
+      summary: 'Bring stories in from Jira, GitHub and more.',
+    },
+  ];
 
   onMount(() => window.scrollTo(0, 0));
 </script>
@@ -41,400 +106,201 @@
 </svelte:head>
 
 <main class="bg-gray-100 dark:bg-gray-900">
-  <header class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
-    <div class="container mx-auto px-4 py-16">
-      <div class="max-w-7xl mx-auto text-center">
-        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
-          <span class="block bg-clip-text text-transparent bg-gradient-to-r from-yellow-thunder to-orange-500">
-            Thunderdome
-          </span>
-          {randomSlogan}
-        </h1>
-        <p class="max-w-4xl mx-auto text-xl sm:text-2xl text-blue-100 mb-8">
-          Transform your agile ceremonies from time-wasters into team-builders. Get the tools that make planning poker,
-          retrospectives, and story mapping actually work for remote and in-person teams.
-        </p>
-        <div class="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-6">
-          {#if $user.id}
-            <a
-              href={appRoutes.games}
-              class="bg-white text-indigo-700 hover:bg-gray-100 font-semibold py-3 px-8 rounded-full transition duration-300 shadow-lg"
-            >
-              Start Planning
-            </a>
-          {:else}
-            <a
-              href={appRoutes.register}
-              class="bg-white text-indigo-700 hover:bg-gray-100 font-semibold py-3 px-8 rounded-full transition duration-300 shadow-lg"
-            >
-              Get Started Free
-            </a>
-          {/if}
-          <a
-            href="#features"
-            class="bg-transparent text-white hover:bg-white/10 border border-white font-semibold py-3 px-8 rounded-full transition duration-300"
-          >
-            Explore Features
-          </a>
-        </div>
-      </div>
-    </div>
-  </header>
+  <HeroSection
+    title={`<span class="block bg-clip-text text-transparent bg-gradient-to-r from-yellow-thunder to-orange-500">Thunderdome</span>${randomSlogan}`}
+    subtitle="Transform your agile ceremonies from time-wasters into team-builders. Get the tools that make planning poker, retrospectives, and story mapping actually work for remote and in-person teams."
+    primaryCta={$user.id ? 'Start Planning' : 'Get Started Free'}
+    primaryHref={$user.id ? appRoutes.games : appRoutes.register}
+    secondaryCta="Explore Features"
+    highlights={['Free with no user limits', 'Open source', 'Hosted for you or self-hosted']}
+    shot={{ name: 'poker_game', alt: $LL.appPreviewAlt() }}
+  />
 
-  <section id="features" class="bg-white dark:bg-gray-800 py-20">
-    <div class="container mx-auto px-4">
-      <div class="flex flex-col md:flex-row items-center justify-between">
-        <div class="md:w-1/2 md:pe-8 mb-8 md:mb-0">
-          <div class="title-line bg-yellow-thunder"></div>
-          <h2 class="text-4xl font-semibold font-rajdhani uppercase dark:text-white mb-6">
-            Planning Poker That Gets Consensus
-          </h2>
-          <p class="text-lg text-gray-600 dark:text-gray-400 mb-4">
-            Stop letting the loudest voice win your estimations. Get accurate story points from your whole team with
-            bias-free voting.
-          </p>
-          <ul class="space-y-3 text-gray-700 dark:text-gray-300 mb-8">
-            <li class="flex items-start">
-              <span class="text-indigo-500 dark:text-indigo-400 me-2">✓</span>
-              <span
-                ><strong>Live or asynchronous voting:</strong> Estimate together in real time, or let everyone vote at their
-                own pace and meet to discuss only where you disagree</span
-              >
-            </li>
-            <li class="flex items-start">
-              <span class="text-indigo-500 dark:text-indigo-400 me-2">✓</span>
-              <span><strong>Eliminate estimation bias:</strong> Anonymous voting prevents anchoring and groupthink</span
-              >
-            </li>
-            <li class="flex items-start">
-              <span class="text-indigo-500 dark:text-indigo-400 me-2">✓</span>
-              <span
-                ><strong>Flexible scales:</strong> Use Fibonacci, T-shirt sizes, or create custom ranges that fit your workflow{customNote}</span
-              >
-            </li>
-            <li class="flex items-start">
-              <span class="text-indigo-500 dark:text-indigo-400 me-2">✓</span>
-              <span
-                ><strong>Remote-first design:</strong> Equal participation whether you're in-person or distributed</span
-              >
-            </li>
-          </ul>
+  <section id="features" class="container mx-auto px-4 pt-24 pb-8 scroll-mt-8" aria-labelledby="features-title">
+    <div class="text-center mb-12">
+      <div class="title-line bg-yellow-thunder mx-auto"></div>
+      <h2 id="features-title" class="text-4xl font-semibold font-rajdhani uppercase dark:text-white mb-4">
+        Every Agile Ceremony, One Arena
+      </h2>
+      <p class="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
+        From refinement to retro, Thunderdome keeps your whole team in the same place, whether they're in the room or
+        across the world.
+      </p>
+    </div>
+    <ul class="grid grid-cols-1 sm:grid-cols-2 {tools.length > 6 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-4">
+      {#each tools as tool (tool.id)}
+        <li>
           <a
-            href={appRoutes.games}
-            class="group relative inline-flex items-center justify-center p-0.5 mb-2 me-2 overflow-hidden font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-purple-600 to-blue-500 group-hover:from-purple-600 group-hover:to-blue-500 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800"
+            href="#{tool.id}"
+            class="group flex h-full items-start gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md dark:border-gray-700 dark:bg-gray-800 dark:hover:border-indigo-500"
           >
             <span
-              class="relative px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0"
+              class="flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white"
             >
-              {$user.id ? $LL.battleCreate() : 'Try Planning Poker'}
+              <tool.icon class="w-5 h-5" />
+            </span>
+            <span>
+              <span class="block font-semibold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-300"
+                >{tool.name}</span
+              >
+              <span class="block text-gray-600 dark:text-gray-400">{tool.summary}</span>
             </span>
           </a>
-        </div>
-        <div class="md:w-1/2">
-          <BrowserMock>
-            <img
-              class="rounded-b-lg hidden dark:block"
-              src="{PathPrefix}/img/previews/planning_poker_20250812_dark.png"
-              alt={$LL.appPreviewAlt()}
-            />
-            <img
-              class="rounded-b-lg dark:hidden"
-              src="{PathPrefix}/img/previews/planning_poker_20250812_light.png"
-              alt={$LL.appPreviewAlt()}
-            />
-          </BrowserMock>
-        </div>
-      </div>
-    </div>
+        </li>
+      {/each}
+    </ul>
   </section>
 
-  <section class="bg-gray-100 dark:bg-gray-900 py-20">
-    <div class="container mx-auto px-4">
-      <div class="flex flex-col md:flex-row-reverse items-center justify-between">
-        <div class="md:w-1/2 md:ps-8 mb-8 md:mb-0">
-          <div class="title-line bg-yellow-thunder"></div>
-          <h2 class="text-4xl font-semibold font-rajdhani uppercase dark:text-white mb-6">
-            Retrospectives That Drive Change
-          </h2>
-          <p class="text-lg text-gray-600 dark:text-gray-400 mb-4">
-            Move beyond the same old "what went well" discussions. Create psychological safety where real improvements
-            happen.
-          </p>
-          <ul class="space-y-3 text-gray-700 dark:text-gray-300 mb-8">
-            <li class="flex items-start">
-              <span class="text-indigo-500 dark:text-indigo-400 me-2">✓</span>
-              <span
-                ><strong>Battle-tested formats:</strong> Start/Stop/Continue, 4Ls, Mad/Sad/Glad, plus custom templates{customNote}</span
-              >
-            </li>
-            <li class="flex items-start">
-              <span class="text-indigo-500 dark:text-indigo-400 me-2">✓</span>
-              <span
-                ><strong>Safe space for honesty:</strong> Anonymous feedback removes fear of judgment or retaliation</span
-              >
-            </li>
-            <li class="flex items-start">
-              <span class="text-indigo-500 dark:text-indigo-400 me-2">✓</span>
-              <span
-                ><strong>Accountability that works:</strong> Convert insights into trackable action items with follow-through</span
-              >
-            </li>
-          </ul>
-          <a
-            href={appRoutes.retros}
-            class="group relative inline-flex items-center justify-center p-0.5 mb-2 me-2 overflow-hidden font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-purple-600 to-blue-500 group-hover:from-purple-600 group-hover:to-blue-500 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800"
-          >
-            <span
-              class="relative px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0"
-            >
-              {$user.id ? 'Start a Retrospective' : 'Try Retrospectives'}
-            </span>
-          </a>
-        </div>
-        <div class="md:w-1/2">
-          <BrowserMock>
-            <img
-              class="rounded-b-lg hidden dark:block"
-              src="{PathPrefix}/img/previews/retro_20250812_dark.png"
-              alt="Sprint Retrospectives Preview"
-            />
-            <img
-              class="rounded-b-lg dark:hidden"
-              src="{PathPrefix}/img/previews/retro_20250812_light.png"
-              alt="Sprint Retrospectives Preview"
-            />
-          </BrowserMock>
-        </div>
-      </div>
+  <div class="container mx-auto px-4 py-16 space-y-28">
+    <div id="poker" class="scroll-mt-8">
+      <FeatureSection
+        title="Planning Poker That Gets Consensus"
+        description="Stop letting the loudest voice win your estimations. Get accurate story points from your whole team with bias-free voting."
+        features={[
+          '<strong>Live or asynchronous voting:</strong> Estimate together in real time, or let everyone vote at their own pace and meet to discuss only where you disagree',
+          '<strong>See where the team stands:</strong> Vote distribution, agreement and a nudge to talk when consensus is low',
+          `<strong>Flexible scales:</strong> Use Fibonacci, T-shirt sizes, or create custom ranges that fit your workflow${customNote}`,
+          '<strong>Bring your backlog:</strong> Import stories from another game or a story map, so refinement picks up where planning left off',
+        ]}
+        shot={{ name: 'poker_results', alt: 'Poker Planning results showing how the team voted' }}
+        cta={{ label: $user.id ? $LL.battleCreate() : 'Try Planning Poker', href: appRoutes.games }}
+      />
     </div>
-  </section>
+
+    <div id="retro" class="scroll-mt-8">
+      <FeatureSection
+        index={1}
+        title="Retrospectives That Drive Change"
+        description={'Move beyond the same old "what went well" discussions. Create psychological safety where real improvements happen.'}
+        features={[
+          `<strong>Battle-tested formats:</strong> Start/Stop/Continue, 4Ls, Mad/Sad/Glad, plus custom templates${customNote}`,
+          '<strong>Safe space for honesty:</strong> Keep feedback hidden while people write, so no one anchors on the first comment',
+          '<strong>Group, react and vote:</strong> Cluster related feedback into themes, then vote on what to discuss first',
+          '<strong>Accountability that works:</strong> Convert insights into action items and review open ones at the next retro',
+        ]}
+        shot={{ name: 'retro_vote', alt: 'Retrospective feedback grouped into themes with votes' }}
+        cta={{ label: $user.id ? 'Start a Retrospective' : 'Try Retrospectives', href: appRoutes.retros }}
+      />
+    </div>
+
+    <div id="storyboard" class="scroll-mt-8">
+      <FeatureSection
+        index={2}
+        title="Story Maps That Tell the Real Story"
+        description="Stop building features in isolation. Visualize the complete user journey and prioritize what actually matters to your users."
+        features={[
+          '<strong>Intuitive drag-and-drop:</strong> Reorganize stories as easily as moving sticky notes across your map',
+          "<strong>Flexible story organization:</strong> Structure work with goals, columns, personas, and a color legend that fit your team's workflow",
+          '<strong>Rich story details:</strong> Keep descriptions, acceptance criteria, points and comments together where the whole team can see them',
+        ]}
+        shot={{ name: 'storyboard', alt: 'Story map with release goals, user journey columns and personas' }}
+        cta={{ label: $user.id ? 'Create Story Map' : 'Try Story Mapping', href: appRoutes.storyboards }}
+      />
+    </div>
+
+    <div id="checkins" class="scroll-mt-8">
+      <FeatureSection
+        index={3}
+        title="Team Check-ins"
+        description="Skip the status updates everyone already knows. Focus your daily standups on blockers, dependencies, and what actually needs team discussion."
+        features={[
+          '<strong>Asynchronous stand-ups:</strong> Everyone checks in when their day starts, for today or any other day',
+          '<strong>Surface blockers fast:</strong> Participation, goals met and blockers at a glance, with a filter for what needs discussion',
+          '<strong>Comment and celebrate:</strong> Add context to a check-in, and recognize teammates with kudos',
+        ]}
+        shot={{ name: 'team_checkins', alt: 'Team check-ins with participation, goals met and blockers' }}
+        cta={{ label: $user.id ? 'Choose a Team' : 'Try Team Checkins', href: $user.id ? appRoutes.teams : appRoutes.register }}
+      />
+    </div>
+
+    {#if FeatureHealthCheck}
+      <div id="health" class="scroll-mt-8" data-testid="landing-health-checks">
+        <FeatureSection
+          index={4}
+          title="Squad Health Checks"
+          description="See what is working and what isn't, then decide together what to improve. A health check is there to support your team, not to grade it."
+          features={[
+            '<strong>Honest answers:</strong> Responses are anonymous, and results appear only after the deadline once at least three people reply',
+            '<strong>Built for conversation:</strong> Collect ratings and trends ahead of time, then spend your meeting discussing them',
+            "<strong>Make it yours:</strong> Start with areas based on Spotify's Squad Health Check model, or build templates for your team and organization",
+          ]}
+          badge={teamPlans}
+          badgeHref={teamPlans ? appRoutes.subscriptionPricing : undefined}
+          shot={{ name: 'health_check', alt: 'Squad Health Check results by area' }}
+          cta={{ label: $user.id ? 'Choose a Team' : 'Get Started', href: $user.id ? appRoutes.teams : appRoutes.register }}
+        />
+      </div>
+    {/if}
+
+    {#if FeatureProject}
+      <div id="projects" class="scroll-mt-8">
+        <FeatureSection
+          index={FeatureHealthCheck ? 5 : 4}
+          title="Projects That Keep Work Moving"
+          description="Track the work your ceremonies plan, from backlog to done, without leaving the arena."
+          features={[
+            '<strong>Boards and backlogs:</strong> Work items with types, statuses, priorities, points and assignees',
+            '<strong>Sprints, releases and roadmaps:</strong> Plan ahead, then follow progress on the timeline',
+            '<strong>Reports that matter:</strong> Velocity, cycle time and timesheets for the whole project',
+            '<strong>Connected ceremonies:</strong> Point work items in Poker Planning and link retros and story maps',
+          ]}
+          shot={{ name: 'project_board', alt: 'Project board with work items in to do, in progress and done' }}
+          cta={{ label: $user.id ? 'Open Projects' : 'Get Started', href: $user.id ? appRoutes.projects : appRoutes.register }}
+        />
+      </div>
+    {/if}
+
+    <div id="integrations" class="scroll-mt-8">
+      <IntegrationsSection
+        title="Works With the Tools You Already Use"
+        description="Connect your accounts once, then move stories and results between Thunderdome and the tools where your team tracks work."
+        tools={['Jira', 'GitHub', 'GitLab', 'Linear', 'Forgejo', 'Confluence']}
+        features={[
+          '<strong>Import issues</strong> into Poker Planning, and into Projects from Jira or GitHub',
+          '<strong>Write estimates back</strong> to Jira or Linear once the team agrees',
+          '<strong>Create Jira issues</strong> from retro action items and story map stories',
+          '<strong>Publish retrospectives</strong> to Confluence as a new page',
+        ]}
+        shot={{ name: 'poker_import', alt: 'Choosing where to import Poker Planning stories from' }}
+      />
+    </div>
+  </div>
 
   <section class="bg-white dark:bg-gray-800 py-20">
-    <div class="container mx-auto px-4">
-      <div class="flex flex-col md:flex-row items-center justify-between">
-        <div class="md:w-1/2 md:pe-8 mb-8 md:mb-0">
-          <div class="title-line bg-yellow-thunder"></div>
-          <h2 class="text-4xl font-semibold font-rajdhani uppercase dark:text-white mb-6">
-            Story Maps That Tell the Real Story
-          </h2>
-          <p class="text-lg text-gray-600 dark:text-gray-400 mb-4">
-            Stop building features in isolation. Visualize the complete user journey and prioritize what actually
-            matters to your users.
-          </p>
-          <ul class="space-y-3 text-gray-700 dark:text-gray-300 mb-8">
-            <li class="flex items-start">
-              <span class="text-indigo-500 dark:text-indigo-400 me-2">✓</span>
-              <span
-                ><strong>Intuitive drag-and-drop:</strong> Reorganize stories as easily as moving sticky notes across your
-                map.</span
-              >
-            </li>
-            <li class="flex items-start">
-              <span class="text-indigo-500 dark:text-indigo-400 me-2">✓</span>
-              <span
-                ><strong>Flexible story organization:</strong> Structure work with goals, columns, personas, and visual cues
-                that fit your team's workflow.</span
-              >
-            </li>
-            <li class="flex items-start">
-              <span class="text-indigo-500 dark:text-indigo-400 me-2">✓</span>
-              <span
-                ><strong>Rich story details:</strong> Keep descriptions, acceptance criteria, and estimates together where
-                the whole team can see them.</span
-              >
-            </li>
-          </ul>
-          <a
-            href={appRoutes.storyboards}
-            class="group relative inline-flex items-center justify-center p-0.5 mb-2 me-2 overflow-hidden font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-purple-600 to-blue-500 group-hover:from-purple-600 group-hover:to-blue-500 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800"
-          >
-            <span
-              class="relative px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0"
-            >
-              {$user.id ? 'Create Story Map' : 'Try Story Mapping'}
-            </span>
-          </a>
-        </div>
-        <div class="md:w-1/2">
-          <BrowserMock>
-            <img
-              class="rounded-b-lg hidden dark:block"
-              src="{PathPrefix}/img/previews/storyboard_20250812_dark.png"
-              alt="Story Mapping Preview"
-            />
-            <img
-              class="rounded-b-lg dark:hidden"
-              src="{PathPrefix}/img/previews/storyboard_20250812_light.png"
-              alt="Story Mapping Preview"
-            />
-          </BrowserMock>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="bg-gray-100 dark:bg-gray-900 py-20">
-    <div class="container mx-auto px-4">
-      <div class="flex flex-col md:flex-row-reverse items-center justify-between">
-        <div class="md:w-1/2 md:ps-8 mb-8 md:mb-0">
-          <div class="title-line bg-yellow-thunder"></div>
-          <h2 class="text-4xl font-semibold font-rajdhani uppercase dark:text-white mb-6">Team Checkins</h2>
-          <p class="text-lg text-gray-600 dark:text-gray-400 mb-8">
-            Skip the status updates everyone already knows. Focus your daily standups on blockers, dependencies, and
-            what actually needs team discussion.
-          </p>
-          <ul class="space-y-3 text-gray-700 dark:text-gray-300 mb-8">
-            <li class="flex items-start">
-              <span class="text-indigo-500 dark:text-indigo-400 me-2">✓</span>
-              <span
-                ><strong>Real-time team alignment:</strong> Live collaboration keeps distributed product teams in sync</span
-              >
-            </li>
-            <li class="flex items-start">
-              <span class="text-indigo-500 dark:text-indigo-400 me-2">✓</span>
-              <span
-                ><strong>Surface blockers fast:</strong> Highlight blockers and discussion items so the team can focus on
-                what actually needs attention</span
-              >
-            </li>
-            <li class="flex items-start">
-              <span class="text-indigo-500 dark:text-indigo-400 me-2">✓</span>
-              <span
-                ><strong>Comment directly on checkins:</strong> Team members can add context, questions, and follow-up notes
-                without derailing the standup</span
-              >
-            </li>
-          </ul>
-          <a
-            href={$user.id ? appRoutes.teams : appRoutes.register}
-            class="group relative inline-flex items-center justify-center p-0.5 mb-2 me-2 overflow-hidden font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-purple-600 to-blue-500 group-hover:from-purple-600 group-hover:to-blue-500 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800"
-          >
-            <span
-              class="relative px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0"
-            >
-              {$user.id ? 'Choose a Team' : 'Try Team Checkins'}
-            </span>
-          </a>
-        </div>
-        <div class="md:w-1/2">
-          <img
-            class="rounded-lg shadow-lg hidden dark:block max-w-lg mx-auto"
-            src="{PathPrefix}/img/previews/team_checkins_dark_2025_09_24.png"
-            alt="Team Checkins Preview"
-          />
-          <img
-            class="rounded-lg shadow-lg dark:hidden max-w-lg mx-auto"
-            src="{PathPrefix}/img/previews/team_checkins_light_2025_09_24.png"
-            alt="Team Checkins Preview"
-          />
-        </div>
-      </div>
-    </div>
-  </section>
-
-  {#if FeatureHealthCheck}
-    <section class="bg-white dark:bg-gray-800 py-20" data-testid="landing-health-checks">
-      <div class="container mx-auto px-4">
-        <div class="flex flex-col md:flex-row items-center justify-between">
-          <div class="md:w-1/2 md:pe-8 mb-8 md:mb-0">
-            <div class="title-line bg-yellow-thunder"></div>
-            <h2 class="text-4xl font-semibold font-rajdhani uppercase dark:text-white mb-6">Squad Health Checks</h2>
-            <p class="text-lg text-gray-600 dark:text-gray-400 mb-4">
-              See what is working and what isn't, then decide together what to improve. A health check is there to
-              support your team, not to grade it.
-            </p>
-            <ul class="space-y-3 text-gray-700 dark:text-gray-300 mb-8">
-              <li class="flex items-start">
-                <span class="text-indigo-500 dark:text-indigo-400 me-2">✓</span>
-                <span><strong>Honest answers:</strong> Responses are anonymous, and results appear only after the deadline once at least three people reply</span>
-              </li>
-              <li class="flex items-start">
-                <span class="text-indigo-500 dark:text-indigo-400 me-2">✓</span>
-                <span><strong>Built for conversation:</strong> Collect ratings and trends ahead of time, then spend your meeting discussing them</span>
-              </li>
-              <li class="flex items-start">
-                <span class="text-indigo-500 dark:text-indigo-400 me-2">✓</span>
-                <span><strong>Make it yours:</strong> Start with areas based on Spotify's Squad Health Check model, or build templates for your team and organization</span>
-              </li>
-            </ul>
-            {#if SubscriptionsEnabled}
-              <p class="text-gray-600 dark:text-gray-400 mb-8">
-                Included with
-                <a class="text-blue-600 dark:text-sky-400 underline" href={appRoutes.subscriptionPricing}
-                  >Team and Organization plans</a
-                >.
-              </p>
-            {/if}
-            <a
-              href={$user.id ? appRoutes.teams : appRoutes.register}
-              class="group relative inline-flex items-center justify-center p-0.5 mb-2 me-2 overflow-hidden font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-purple-600 to-blue-500 group-hover:from-purple-600 group-hover:to-blue-500 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800"
-            >
-              <span
-                class="relative px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0"
-              >
-                {$user.id ? 'Choose a Team' : 'Get Started'}
-              </span>
-            </a>
-          </div>
-          <div class="md:w-1/2">
-            <BrowserMock>
-              <img
-                class="rounded-b-lg hidden dark:block"
-                src="{PathPrefix}/img/previews/health_check_20261128_dark.png"
-                alt="Squad Health Check Results Preview"
-              />
-              <img
-                class="rounded-b-lg dark:hidden"
-                src="{PathPrefix}/img/previews/health_check_20261128_light.png"
-                alt="Squad Health Check Results Preview"
-              />
-            </BrowserMock>
-          </div>
-        </div>
-      </div>
-    </section>
-  {/if}
-
-  <section class="bg-indigo-600 text-white py-20">
     <div class="container mx-auto px-4 text-center">
-      <h2 class="text-4xl font-bold mb-6 font-rajdhani uppercase">Why Choose Thunderdome?</h2>
+      <div class="title-line bg-yellow-thunder mx-auto"></div>
+      <h2 class="text-4xl font-semibold mb-10 font-rajdhani uppercase dark:text-white">Why Choose Thunderdome?</h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg p-6 text-gray-800 dark:text-white">
-          <div class="text-indigo-500 text-4xl mb-4">
-            <Zap class="h-12 w-12 mx-auto" />
-          </div>
+        <div class="rounded-2xl p-8 bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
+          <Zap class="h-12 w-12 mx-auto mb-4 text-indigo-500" />
           <h3 class="text-xl font-semibold mb-2">Built for Remote Teams</h3>
-          <p>
+          <p class="text-gray-600 dark:text-gray-400">
             Every feature works seamlessly whether your team is in the same room or spread across continents. No more
             "remote-friendly" compromises.
           </p>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg p-6 text-gray-800 dark:text-white">
-          <div class="text-indigo-500 text-4xl mb-4">
-            <Users class="h-12 w-12 mx-auto" />
-          </div>
+        <div class="rounded-2xl p-8 bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
+          <Users class="h-12 w-12 mx-auto mb-4 text-indigo-500" />
           <h3 class="text-xl font-semibold mb-2">Psychological Safety First</h3>
-          <p>
+          <p class="text-gray-600 dark:text-gray-400">
             Anonymous options, inclusive facilitation, and bias reduction tools help every team member contribute their
             best thinking.
           </p>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg p-6 text-gray-800 dark:text-white">
-          <div class="text-indigo-500 text-4xl mb-4">
-            <GithubIcon class="h-12 w-12 mx-auto" />
-          </div>
+        <div class="rounded-2xl p-8 bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
+          <GithubIcon class="h-12 w-12 mx-auto mb-4 text-indigo-500" />
           <h3 class="text-xl font-semibold mb-2">Open Source</h3>
-          <p>
+          <p class="text-gray-600 dark:text-gray-400">
             <a
               href={appRoutes.subscriptionPricing}
-              class="text-indigo-400 dark:text-indigo-300 hover:text-yellow-thunder dark:hover:text-yellow-thunder font-bold"
+              class="text-indigo-500 dark:text-indigo-300 hover:text-yellow-thunder dark:hover:text-yellow-thunder font-bold"
               >Premium cloud-hosted</a
             >
             convenience or
             <a
               href="{RepoURL}/blob/main/docs/INSTALLATION.md"
               target="_blank"
-              class="text-indigo-400 dark:text-indigo-300 hover:text-yellow-thunder dark:hover:text-yellow-thunder font-bold"
+              class="text-indigo-500 dark:text-indigo-300 hover:text-yellow-thunder dark:hover:text-yellow-thunder font-bold"
               >self-hosted</a
             > sovereignty. The choice is entirely yours.
           </p>
@@ -449,5 +315,14 @@
         <Countries {xfetch} />
       </div>
     </section>
+  {/if}
+
+  {#if !$user.id}
+    <FinalCTA
+      title="Ready to Bring the Thunder?"
+      description="Create a free account in seconds. No credit card, no user limits, and every core tool included."
+      primaryCta="Get Started Free"
+      secondaryCta="Sign In"
+    />
   {/if}
 </main>

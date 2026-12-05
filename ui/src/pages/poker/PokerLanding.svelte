@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import { onMount } from 'svelte';
   import HeroSection from '../../components/landing/HeroSection.svelte';
   import ProblemSolutionSection from '../../components/landing/ProblemSolutionSection.svelte';
@@ -12,6 +12,7 @@
 
   // self-hosted instances without subscriptions include everything
   const planNote = AppConfig.SubscriptionsEnabled ? ' (Team and Organization plans)' : '';
+  const paidNote = AppConfig.SubscriptionsEnabled ? ' (paid plans)' : '';
 
   const heroData = {
     title: `Turn Estimation Chaos into Team Consensus with <span class="bg-clip-text text-transparent bg-gradient-to-r from-yellow-thunder to-orange-500">Thunderdome</span> Planning Poker`,
@@ -19,6 +20,8 @@
       'Transform wild guesses and estimation bias into data-driven story points. Build accurate backlogs that help your team plan realistic sprints.',
     primaryCta: 'Start Estimating Smart',
     secondaryCta: 'See How It Works',
+    highlights: ['Live or asynchronous voting', 'Real-time on every device', 'No user limits'],
+    shot: { name: 'poker_game', alt: 'A Poker Planning game with the team voting on a story' },
   };
 
   const problemSolutionData = {
@@ -53,22 +56,19 @@
         '<strong>Special situation cards:</strong> Handle unknowns with "?" cards, or call for a break with "☕️" in the default scale',
         '<strong>Switch scales easily:</strong> Use different approaches for different project types or team preferences',
       ],
-      imageDark: '/img/previews/estimation_scales_20250812_dark.png',
-      imageLight: '/img/previews/estimation_scales_20250812_light.png',
-      imageAlt: 'Customizable estimation scales including Fibonacci and custom options',
+      shot: { name: 'poker_create', alt: 'Creating a game with a choice of estimation scales' },
     },
     {
-      title: 'Estimate Together, Anywhere',
+      title: 'See Where Your Team Agrees',
       description:
-        'Whether your team is in the same room or spread across time zones, everyone participates equally in the estimation process.',
+        'Eliminate estimation bias and anchoring effects. Get the true wisdom of your team, not just the opinion of whoever speaks first.',
       features: [
-        "<strong>Real-time synchronization:</strong> See who's voted and when, with instant updates across all devices",
-        '<strong>Seamless remote participation:</strong> No difference between in-person and distributed team members',
-        '<strong>Multi-user sessions:</strong> Handle large teams without technical hiccups or coordination issues',
+        "<strong>Simultaneous reveals:</strong> Everyone thinks independently before seeing others' estimates",
+        '<strong>Anonymous voting options:</strong> Hide who voted what to remove personality and hierarchy bias',
+        '<strong>Results at a glance:</strong> Vote distribution, consensus, agreement and average for every story',
+        '<strong>Talk when it matters:</strong> Low consensus is flagged so outliers get heard before you point',
       ],
-      imageDark: '/img/previews/poker_players_20250812_dark.png',
-      imageLight: '/img/previews/poker_players_20250812_light.png',
-      imageAlt: 'Real-time collaborative planning poker session',
+      shot: { name: 'poker_results', alt: 'Voting results with distribution, agreement and a low consensus warning' },
     },
     {
       title: 'Or Vote on Your Own Schedule',
@@ -79,22 +79,19 @@
         '<strong>Optional deadline:</strong> Close the ballot at a set time while the facilitator follows progress',
         '<strong>Focused review:</strong> Stories where the team disagrees are flagged, ready to discuss, revote and point',
       ],
-      imageDark: '/img/previews/async_poker_20261128_dark.png',
-      imageLight: '/img/previews/async_poker_20261128_light.png',
-      imageAlt: 'Asynchronous poker planning results showing which stories need discussion',
+      shot: { name: 'poker_async', alt: 'Asynchronous voting results showing the one story that needs discussion' },
     },
     {
-      title: 'Unbiased Estimation Made Easy',
+      title: 'Bring Your Backlog With You',
       description:
-        'Eliminate estimation bias and anchoring effects. Get the true wisdom of your team, not just the opinion of whoever speaks first.',
+        'Skip the copy and paste. Pull stories in from wherever they live, then send the points back when the team agrees.',
       features: [
-        '<strong>Anonymous voting options:</strong> Remove personality and hierarchy bias from the estimation process',
-        "<strong>Simultaneous reveals:</strong> Everyone thinks independently before seeing others' estimates",
-        '<strong>Outlier identification:</strong> Quickly spot estimation differences that need discussion and alignment',
+        '<strong>From Thunderdome:</strong> Import stories from another game or a story map',
+        ...(AppConfig.FeatureProject ? ['<strong>From your projects:</strong> Point work items straight from a project'] : []),
+        `<strong>From connected tools:</strong> Import issues from Jira, GitHub, GitLab, Linear or Forgejo${paidNote}`,
+        `<strong>Write estimates back:</strong> Send agreed points to Jira or Linear${paidNote}`,
       ],
-      imageDark: '/img/previews/voting_anon.png',
-      imageLight: '/img/previews/voting_anon_light.png',
-      imageAlt: 'Anonymous voting interface showing unbiased estimation process',
+      shot: { name: 'poker_import', alt: 'Choosing where to import Poker Planning stories from' },
     },
   ];
 

@@ -13,6 +13,9 @@ npx playwright install --with-deps
 npm test
 ```
 
+The same Playwright setup also captures the product screenshots for the landing pages, see
+[e2e/screenshots](../e2e/screenshots/README.md).
+
 ## Frontend Unit Testing
 
 Frontend unit tests are run with [Vitest](https://vitest.dev/) and use

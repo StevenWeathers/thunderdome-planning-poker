@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import { onMount } from 'svelte';
   import HeroSection from '../../components/landing/HeroSection.svelte';
   import ProblemSolutionSection from '../../components/landing/ProblemSolutionSection.svelte';
@@ -12,6 +12,7 @@
 
   // self-hosted instances without subscriptions include everything
   const planNote = AppConfig.SubscriptionsEnabled ? ' (Team and Organization plans)' : '';
+  const paidNote = AppConfig.SubscriptionsEnabled ? ' (paid plans)' : '';
 
   const heroData = {
     title: `Turn Retrospectives into Real Progress with <span class="bg-clip-text text-transparent bg-gradient-to-r from-yellow-thunder to-orange-500">Thunderdome</span>`,
@@ -19,6 +20,8 @@
       'Stop going through the motions. Start building teams that learn, adapt, and continuously improve with every sprint.',
     primaryCta: 'Start Your First Retro',
     secondaryCta: 'See It In Action',
+    highlights: ['Proven formats', 'Guided phases', 'Action items that carry over'],
+    shot: { name: 'retro_brainstorm', alt: 'A retrospective brainstorm with feedback, reactions and comments' },
   };
 
   const problemSolutionData = {
@@ -53,23 +56,30 @@
         '<strong>Mix it up easily:</strong> Switch formats to keep retrospectives energizing and insightful',
         "<strong>Flexible structure:</strong> Adapt any template to your team's unique challenges and wins",
       ],
-      imageDark: '/img/previews/retro_template_20250812_dark.png',
-      imageLight: '/img/previews/retro_template_20250812_light.png',
-      imageAlt: 'Multiple retrospective formats and templates',
+      shot: { name: 'retro_create', alt: 'Creating a retrospective with a choice of templates' },
+    },
+    {
+      title: 'Find the Themes Together',
+      description:
+        'Feedback rarely arrives in tidy piles. Group related comments so the team talks about patterns, not one-off remarks.',
+      features: [
+        '<strong>Drag to group:</strong> Cluster related feedback and give each theme a name',
+        '<strong>React and comment:</strong> Add context to feedback without derailing the discussion',
+        '<strong>Remote-friendly participation:</strong> Everyone sees changes live, whether in the room or distributed',
+      ],
+      shot: { name: 'retro_group', alt: 'Retrospective feedback grouped into named themes' },
     },
     {
       title: "Everyone's Voice Gets Heard",
       description:
         'Create psychological safety where introverts contribute as much as extroverts, and honest feedback flows freely.',
       features: [
-        "<strong>Remote-friendly participation:</strong> Equal engagement whether you're in-person or distributed",
         '<strong>Anonymous feedback options:</strong> Share sensitive insights without fear of judgment',
-        '<strong>Democratic prioritization:</strong> Vote on what matters most to focus discussion time',
-        '<strong>Guided facilitation:</strong> Built-in tools to keep discussions productive and inclusive',
+        '<strong>Democratic prioritization:</strong> Vote on the themes that matter most to focus discussion time',
+        '<strong>Fair voting:</strong> Set how many votes each person gets, and hide totals until voting ends',
+        '<strong>Guided facilitation:</strong> Clear phases and an optional brainstorm timer keep the meeting moving',
       ],
-      imageDark: '/img/previews/retro_20250812_dark.png',
-      imageLight: '/img/previews/retro_20250812_light.png',
-      imageAlt: 'Real-time collaborative retrospective session',
+      shot: { name: 'retro_vote', alt: 'Team votes on the retrospective themes to discuss first' },
     },
     {
       title: 'Follow Through, Not Follow Up',
@@ -77,11 +87,12 @@
         'Turn insights into action with accountability that actually works. No more forgotten commitments or repeated discussions.',
       features: [
         '<strong>Seamless action creation:</strong> Convert discussion points into trackable commitments instantly',
+        '<strong>Owners and updates:</strong> Assign action items and comment on their progress',
         `<strong>Cross-sprint visibility:</strong> Review open action items from previous retrospectives`,
+        `<strong>Send it where work happens:</strong> Create Jira issues from action items, or publish the retro to Confluence${paidNote}`,
+        '<strong>Share the outcome:</strong> Print the results, or copy and download them as Markdown',,
       ],
-      imageDark: '/img/previews/action_items.png',
-      imageLight: '/img/previews/action_items_light.png',
-      imageAlt: 'Action item tracking and progress monitoring',
+      shot: { name: 'retro_actions', alt: 'Action items agreed at the end of a retrospective' },
     },
   ];
 
