@@ -2,6 +2,7 @@ package http
 
 import (
 	"net/http"
+	"slices"
 	"sort"
 	"testing"
 
@@ -81,6 +82,8 @@ func TestMCPCollaborationTools(t *testing.T) {
 			"/api/teams/" + teamID + "/checkins", "date=2026-03-04&tz=America%2FNew_York"},
 		{"health checks", "list_team_health_checks", map[string]any{"teamId": teamID},
 			"/api/teams/" + teamID + "/health-checks", "limit=20"},
+		{"a health check", "get_team_health_check", map[string]any{"teamId": teamID, "healthCheckId": gameID},
+			"/api/teams/" + teamID + "/health-checks/" + gameID, ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -124,15 +127,23 @@ func TestMCPToolsFollowFeatures(t *testing.T) {
 
 		return list
 	}
-	always := []string{
-		"create_work_item", "get_project_options", "get_team_checkins", "get_work_item", "list_departments",
-		"list_organizations", "list_projects", "list_teams", "list_work_items", "update_work_item",
+	always := []string{"get_team_checkins", "list_departments", "list_organizations", "list_teams"}
+	projects := []string{
+		"create_work_item", "get_project_options", "get_work_item", "list_projects", "list_work_items",
+		"update_work_item",
 	}
 
 	assert.Equal(t, always, names(&Config{}))
-	assert.Subset(t, names(&Config{FeaturePoker: true}), []string{"list_poker_games", "get_poker_game"})
-	assert.NotContains(t, names(&Config{FeaturePoker: true}), "list_retros")
-	assert.Subset(t, names(&Config{FeatureRetro: true}), []string{"list_retros", "get_retro"})
-	assert.Subset(t, names(&Config{FeatureStoryboard: true}), []string{"list_storyboards", "get_storyboard"})
-	assert.Contains(t, names(&Config{FeatureHealthCheck: true}), "list_team_health_checks")
+
+	withProjects := names(&Config{FeatureProject: true})
+	assert.ElementsMatch(t, append(slices.Clone(always), projects...), withProjects)
+
+	assert.ElementsMatch(t, append(slices.Clone(always), "list_poker_games", "get_poker_game"),
+		names(&Config{FeaturePoker: true}))
+	assert.ElementsMatch(t, append(slices.Clone(always), "list_retros", "get_retro"),
+		names(&Config{FeatureRetro: true}))
+	assert.ElementsMatch(t, append(slices.Clone(always), "list_storyboards", "get_storyboard"),
+		names(&Config{FeatureStoryboard: true}))
+	assert.ElementsMatch(t, append(slices.Clone(always), "list_team_health_checks", "get_team_health_check"),
+		names(&Config{FeatureHealthCheck: true}))
 }

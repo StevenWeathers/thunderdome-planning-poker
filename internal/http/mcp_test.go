@@ -271,8 +271,8 @@ func TestMCPEndpointAccess(t *testing.T) {
 			mcpTestKey, http.StatusForbidden},
 		{"is not served when the feature is off", Config{FeatureProject: true, ExternalAPIEnabled: true},
 			mcpRegistered, mcpTestKey, http.StatusNotFound},
-		{"is not served without projects", Config{FeatureMCP: true, ExternalAPIEnabled: true},
-			mcpRegistered, mcpTestKey, http.StatusNotFound},
+		{"is served without projects", Config{FeatureMCP: true, ExternalAPIEnabled: true},
+			mcpRegistered, mcpTestKey, http.StatusOK},
 		{"is not served without the external API", Config{FeatureProject: true, FeatureMCP: true},
 			mcpRegistered, mcpTestKey, http.StatusNotFound},
 	}
