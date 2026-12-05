@@ -10476,6 +10476,32 @@ paths:
       summary: Clean Old Storyboards
       tags:
       - maintenance
+  /mcp:
+    post:
+      consumes:
+      - application/json
+      description: Model Context Protocol endpoint (Streamable HTTP, stateless) with
+        tools for project work items. Only with feature.mcp and an API key.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: MCP Server
+      tags:
+      - mcp
   /organization/{orgId}/estimation-scales/{scaleId}:
     delete:
       description: Deletes an Organization Estimation Scale

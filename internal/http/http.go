@@ -866,6 +866,11 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	}
 
 	if a.Config.FeatureProject {
+		// MCP for AI agents, its tools call the routes below as the API key's user
+		if a.Config.FeatureMCP && a.Config.ExternalAPIEnabled {
+			router.Handle(prefix+"/api/mcp", a.userOnly(a.handleMCP(router)))
+		}
+
 		// Projects
 		// Organization projects
 		router.Handle("GET "+prefix+"/api/organizations/{orgId}/projects", a.userOnly(a.orgUserOnly(a.handleGetOrganizationProjects())))

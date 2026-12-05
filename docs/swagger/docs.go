@@ -5639,6 +5639,46 @@ const docTemplate = `{
                 ]
             }
         },
+        "/mcp": {
+            "post": {
+                "description": "Model Context Protocol endpoint (Streamable HTTP, stateless) with tools for project work items. Only with feature.mcp and an API key.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "mcp"
+                ],
+                "summary": "MCP Server",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organization/{orgId}/estimation-scales/{scaleId}": {
             "delete": {
                 "description": "Deletes an Organization Estimation Scale",

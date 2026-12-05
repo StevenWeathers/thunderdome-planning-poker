@@ -33,6 +33,7 @@ located in one of:
   - [Moving images](#moving-images)
 - [Optional configuration items](#optional-configuration-items)
   - [Outbound webhooks](#outbound-webhooks)
+  - [MCP server](#mcp-server)
   - [Uploaded avatars](#uploaded-avatars)
   - [Avatar Service configuration](#avatar-service-configuration)
 
@@ -560,6 +561,7 @@ needs.
 | `feature.project`                       | FEATURE_PROJECT                       | Enable or Disable the Projects feature (work in progress)                                                                                | false                                                     |
 | `feature.health_check`                  | FEATURE_HEALTH_CHECK                  | Enable or Disable Team Health Checks feature                                                                                             | true                                                      |
 | `feature.story_image_import`            | FEATURE_STORY_IMAGE_IMPORT            | Allow the images of Jira, GitHub, GitLab, Forgejo and Linear descriptions to be copied into Poker Planning stories when imported, when the person importing chooses to. They are kept where [file storage](#file-storage) says, up to 50 MB for each game, and shown to everyone who can open the game | false |
+| `feature.mcp`                           | FEATURE_MCP                           | Serve an [MCP](#mcp-server) endpoint at `/api/mcp` for AI agents to work on project work items. Needs `feature.project` and `config.allow_external_api` | false |
 | `feature.project_attachments`           | FEATURE_PROJECT_ATTACHMENTS           | Allow files to be attached to work items. Needs `feature.project` and a `filesystem` or `s3` [file storage](#file-storage), see [Attachments](#attachments) | false |
 | `feature.storyboard_attachments`      | FEATURE_STORYBOARD_ATTACHMENTS      | Allow files to be attached to storyboard stories. Needs a `filesystem` or `s3` [file storage](#file-storage), and a subscription of the user, the storyboard's owner or its team when subscriptions are on, see [Storyboard attachments](#storyboard-attachments) | false |
 | `feature.project_outbound_webhooks`     | FEATURE_PROJECT_OUTBOUND_WEBHOOKS     | Allow projects to tell addresses of what happens in them, such as work items created or moved. Needs `feature.project`. A paid feature when subscriptions are on. See [Outbound webhooks](#outbound-webhooks) | false |
@@ -587,6 +589,40 @@ there is a subscription again or dropped after 30 days.
 - Signing secrets are encrypted with `config.aes_hashkey`, so changing it ends the sending to every webhook until its
   secret is replaced.
 - Deliveries are kept for 30 days, and a project has up to 10 webhooks.
+
+### MCP server
+
+With `feature.mcp` on, Thunderdome serves a [Model Context Protocol](https://modelcontextprotocol.io) endpoint at
+`/api/mcp` (Streamable HTTP, stateless), so an AI agent can work on a person's project work items. It needs
+`feature.project` and `config.allow_external_api`, and is off by default.
+
+- Agents sign in with the person's [API key](GUIDE.md), sent in the `X-API-Key` header. Session cookies are refused.
+- Tools call the same routes as the REST API, so an agent can only do what its key's owner can in the project. The
+  endpoint itself also applies `config.external_api_verify_required` and refuses guests and global admins, whose keys
+  would otherwise open every project of the instance.
+- The key is the person's whole API key, not one for MCP alone, and keeps working on every project they can open. Keep it
+  out of shared files, and delete it from your profile when it is no longer in use.
+- Titles, descriptions and comments were written by other project members and reach the agent as they are stored. An
+  agent that follows instructions planted in them could read one project and write into another, so connect agents you
+  trust, and let them ask before they change things (`update_work_item` is marked as destructive for this).
+- A request carrying several calls at once (a JSON-RPC batch) is refused.
+- Tools: `list_projects`, `get_project_options` (the type, status and priority IDs), `list_work_items`,
+  `get_work_item`, `create_work_item` and `update_work_item`. There is nothing to delete work items, or for games,
+  retros, storyboards and check-ins.
+
+Example client configuration:
+
+```json
+{
+  "mcpServers": {
+    "thunderdome": {
+      "type": "http",
+      "url": "https://thunderdome.example.com/api/mcp",
+      "headers": { "X-API-Key": "<your API key>" }
+    }
+  }
+}
+```
 
 ### Uploaded avatars
 
