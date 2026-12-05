@@ -326,6 +326,7 @@ func serve(embedUseOS bool) {
 			FeatureStoryboard:          c.Feature.Storyboard,
 			FeatureProject:             c.Feature.Project,
 			FeatureHealthCheck:         c.Feature.HealthCheck,
+			FeatureMCP:                 c.Feature.MCP,
 			FeatureProjectImageUploads: c.Feature.ProjectImageUploads,
 			FeatureUserAvatarUploads:   c.Feature.UserAvatarUploads,
 			FeatureStoryImageImport:    c.Feature.StoryImageImport,

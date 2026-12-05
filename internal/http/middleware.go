@@ -86,6 +86,11 @@ func (s *Service) userOnly(h http.HandlerFunc) http.HandlerFunc {
 				s.Failure(w, r, http.StatusUnauthorized, Errorf(EINVALID, "INVALID_APIKEY"))
 				return
 			}
+			// checked on every use, as a key made while the rule was off would otherwise keep working once it is on
+			if s.Config.ExternalAPIVerifyRequired && !user.Verified {
+				s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "REQUIRES_VERIFIED_USER"))
+				return
+			}
 		} else {
 			sessionID, cookieErr := s.Cookie.ValidateSessionCookie(w, r)
 			if cookieErr != nil && cookieErr.Error() != "COOKIE_NOT_FOUND" {
