@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
@@ -16,14 +17,25 @@ import (
 
 type boardLimitStub struct {
 	WorkItemDataSvc
-	err    error
-	limits thunderdome.BoardLimits
-	called bool
+	err      error
+	limits   thunderdome.BoardLimits
+	settings thunderdome.BoardSettings
+	called   bool
 }
 
 func (s *boardLimitStub) GetBoardLimits(context.Context, string) (thunderdome.BoardLimits, error) {
 	s.called = true
 	return thunderdome.BoardLimits{"in_progress": 3}, s.err
+}
+
+func (s *boardLimitStub) GetBoardSettings(context.Context, string) (thunderdome.BoardSettings, error) {
+	s.called = true
+	return thunderdome.BoardSettings{ColumnMode: thunderdome.BoardColumnModeStatus}, s.err
+}
+
+func (s *boardLimitStub) SetBoardSettings(_ context.Context, _ string, settings thunderdome.BoardSettings) error {
+	s.called, s.settings = true, settings
+	return s.err
 }
 
 func (s *boardLimitStub) SetBoardLimits(_ context.Context, _ string, limits thunderdome.BoardLimits) error {
@@ -43,6 +55,14 @@ func TestBoardLimitHandlers(t *testing.T) {
 		{"get", (*Service).handleGetBoardLimits, "", nil, http.StatusOK, true},
 		{"set", (*Service).handleSetBoardLimits, `{"in_progress":3,"done":10}`, nil, http.StatusOK, true},
 		{"clear all", (*Service).handleSetBoardLimits, `{}`, nil, http.StatusOK, true},
+		{"a status column", (*Service).handleSetBoardLimits, `{"todo":2,"6f1c7e0a-0000-4000-8000-000000000001":4}`, nil, http.StatusOK, true},
+		{"a status the project does not offer", (*Service).handleSetBoardLimits, `{"6f1c7e0a-0000-4000-8000-000000000001":4}`, thunderdome.ErrBoardLimitInvalid, http.StatusBadRequest, true},
+		{"get settings", (*Service).handleGetBoardSettings, "", nil, http.StatusOK, true},
+		{"set settings by status", (*Service).handleSetBoardSettings, `{"columnMode":"status"}`, nil, http.StatusOK, true},
+		{"set settings by category", (*Service).handleSetBoardSettings, `{"columnMode":"category"}`, nil, http.StatusOK, true},
+		{"settings default to category", (*Service).handleSetBoardSettings, `{}`, nil, http.StatusOK, true},
+		{"unknown column mode", (*Service).handleSetBoardSettings, `{"columnMode":"swimlane"}`, nil, http.StatusBadRequest, false},
+		{"settings store fails", (*Service).handleSetBoardSettings, `{"columnMode":"status"}`, thunderdome.ErrProjectNotFound, http.StatusNotFound, true},
 		{"unknown column", (*Service).handleSetBoardLimits, `{"blocked":3}`, nil, http.StatusBadRequest, false},
 		{"zero", (*Service).handleSetBoardLimits, `{"todo":0}`, nil, http.StatusBadRequest, false},
 		{"too large", (*Service).handleSetBoardLimits, `{"todo":1000}`, nil, http.StatusBadRequest, false},
@@ -70,4 +90,25 @@ func TestBoardLimitsNormalize(t *testing.T) {
 	assert.NoError(t, thunderdome.BoardLimits{"todo": 1, "in_progress": 999}.Normalize())
 	assert.ErrorIs(t, thunderdome.BoardLimits{"later": 1}.Normalize(), thunderdome.ErrBoardLimitInvalid)
 	assert.ErrorIs(t, thunderdome.BoardLimits{"todo": -1}.Normalize(), thunderdome.ErrBoardLimitInvalid)
+}
+
+func TestBoardLimitsNormalizeStatusColumns(t *testing.T) {
+	status := "6f1c7e0a-0000-4000-8000-000000000001"
+	assert.NoError(t, thunderdome.BoardLimits{"todo": 2, status: 5}.Normalize())
+	assert.ErrorIs(t, thunderdome.BoardLimits{status: 0}.Normalize(), thunderdome.ErrBoardLimitInvalid)
+	assert.ErrorIs(t, thunderdome.BoardLimits{status: 1000}.Normalize(), thunderdome.ErrBoardLimitInvalid)
+	assert.ErrorIs(t, thunderdome.BoardLimits{"6f1c7e0a": 1}.Normalize(), thunderdome.ErrBoardLimitInvalid)
+}
+
+func TestBoardSettingsNormalize(t *testing.T) {
+	settings := thunderdome.BoardSettings{}
+	require.NoError(t, settings.Normalize())
+	assert.Equal(t, thunderdome.BoardColumnModeCategory, settings.ColumnMode)
+
+	settings = thunderdome.BoardSettings{ColumnMode: thunderdome.BoardColumnModeStatus}
+	require.NoError(t, settings.Normalize())
+	assert.Equal(t, thunderdome.BoardColumnModeStatus, settings.ColumnMode)
+
+	settings = thunderdome.BoardSettings{ColumnMode: "Status"}
+	assert.ErrorIs(t, settings.Normalize(), thunderdome.ErrBoardColumnModeInvalid)
 }

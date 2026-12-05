@@ -15,6 +15,7 @@
     type ItemFilterName,
   } from '../../components/workitem/itemFilters';
   import BoardLimitsForm from '../../components/workitem/BoardLimits.svelte';
+  import { boardColumns } from '../../components/workitem/boardColumns';
   import BoardQuickFilters from '../../components/workitem/BoardQuickFilters.svelte';
   import {
     boardViewFromAddress,
@@ -41,7 +42,9 @@
   import type { Release } from '../../types/release';
   import type { Sprint } from '../../types/sprint';
   import type {
+    BoardColumnMode,
     BoardLimits,
+    BoardSettings,
     BoardSwimlane,
     ItemAssignee,
     ItemLookups,
@@ -89,8 +92,12 @@
   let blocked = $state(new Set<string>());
   let limits = $state<BoardLimits>({});
   let editingLimits = $state(false);
+  // how the project says its board is laid out
+  let settings = $state<BoardSettings>({ columnMode: 'category' });
   // how the cards are shown, also kept in the address
   let boardView = $state<BoardView>(boardViewFromAddress(window.location.search));
+  // the columns this person chose, or else those of the project
+  const columnMode = $derived<BoardColumnMode>(boardView.columns || settings.columnMode);
   // the cards the board shows, those the quick filters the server doesn't have leave out are not
   const shownItems = $derived(
     items.filter(
@@ -183,6 +190,35 @@
       })
       .catch(() => {
         notifications.danger($LL.workItemBoardLimitsError());
+      });
+    xfetch(`${projectPrefix}/board-settings`)
+      .then(res => res.json())
+      .then(result => {
+        settings = result.data ?? { columnMode: 'category' };
+      })
+      .catch(() => {
+        notifications.danger($LL.workItemBoardColumnsError());
+      });
+  }
+
+  // a choice that is the project's own is not kept in the address
+  function handleColumnMode(event: Event) {
+    const chosen = (event.target as HTMLSelectElement).value as BoardColumnMode;
+    setBoardView({ ...boardView, columns: chosen === settings.columnMode ? '' : chosen });
+  }
+
+  // for everyone who opens the board, not only this person
+  function saveColumnMode() {
+    const chosen = columnMode;
+    xfetch(`${projectPrefix}/board-settings`, { method: 'PUT', body: { columnMode: chosen } })
+      .then(res => res.json())
+      .then(result => {
+        settings = result.data ?? { columnMode: chosen };
+        setBoardView({ ...boardView, columns: '' });
+        notifications.success($LL.workItemBoardColumnsSaved());
+      })
+      .catch(() => {
+        notifications.danger($LL.workItemBoardColumnsError());
       });
   }
 
@@ -348,6 +384,17 @@
               <option value="epic">{$LL.workItemBoardSwimlaneEpic()}</option>
             </SelectInput>
           </div>
+          <div class="min-w-40">
+            <SelectInput value={columnMode} aria-label={$LL.workItemBoardColumns()} onchange={handleColumnMode}>
+              <option value="category">{$LL.workItemBoardColumnsCategory()}</option>
+              <option value="status">{$LL.workItemBoardColumnsStatus()}</option>
+            </SelectInput>
+          </div>
+          {#if meta.canManage && columnMode !== settings.columnMode}
+            <HollowButton onClick={saveColumnMode} testid="board-columns-save">
+              {$LL.workItemBoardColumnsSave()}
+            </HollowButton>
+          {/if}
           {#if meta.canManage}
             <HollowButton onClick={() => (editingLimits = true)} testid="board-limits-edit">
               {$LL.workItemBoardLimitsEdit()}
@@ -401,6 +448,7 @@
         {blocked}
         {limits}
         swimlane={boardView.swimlane}
+        {columnMode}
         onMove={handleMove}
         onCreate={statusId => (createStatus = statusId)}
       />
@@ -423,7 +471,12 @@
       />
     {/if}
     {#if editingLimits}
-      <BoardLimitsForm {limits} toggleClose={() => (editingLimits = false)} onSave={saveLimits} />
+      <BoardLimitsForm
+        {limits}
+        columns={boardColumns(columnMode, lookups, items, $LL)}
+        toggleClose={() => (editingLimits = false)}
+        onSave={saveLimits}
+      />
     {/if}
     {#if completing && shown}
       <CompleteSprint

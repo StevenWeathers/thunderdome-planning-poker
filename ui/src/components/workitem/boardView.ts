@@ -1,4 +1,4 @@
-import type { BoardSwimlane } from '../../types/workitem';
+import type { BoardColumnMode, BoardSwimlane } from '../../types/workitem';
 
 /** how the board shows its cards, apart from the filters the server applies */
 export type BoardView = {
@@ -7,18 +7,23 @@ export type BoardView = {
   unassigned: boolean;
   /** only the cards something is blocking */
   blocked: boolean;
+  /** the columns this person chose, empty for what the project says */
+  columns: '' | BoardColumnMode;
 };
 
 export const swimlanes: BoardSwimlane[] = ['', 'assignee', 'epic'];
+export const columnModes: BoardColumnMode[] = ['category', 'status'];
 
 export function boardViewFromAddress(search: string): BoardView {
   const query = new URLSearchParams(search);
   const swimlane = query.get('swimlane') ?? '';
+  const columns = query.get('columns') ?? '';
 
   return {
     swimlane: swimlanes.includes(swimlane as BoardSwimlane) ? (swimlane as BoardSwimlane) : '',
     unassigned: query.get('unassigned') === 'true',
     blocked: query.get('blocked') === 'true',
+    columns: columnModes.includes(columns as BoardColumnMode) ? (columns as BoardColumnMode) : '',
   };
 }
 
@@ -29,6 +34,7 @@ export function writeBoardViewToAddress(view: BoardView) {
     swimlane: view.swimlane,
     unassigned: view.unassigned ? 'true' : '',
     blocked: view.blocked ? 'true' : '',
+    columns: view.columns,
   };
   for (const [name, value] of Object.entries(values)) {
     if (value === '') {

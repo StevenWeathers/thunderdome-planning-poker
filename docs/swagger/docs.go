@@ -20504,7 +20504,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/board-limits": {
             "get": {
-                "description": "get the most cards each column of the project's board should hold, by column: todo, in_progress and\ndone. A column without a limit is left out. Limits warn on the board and never stop a card moving.",
+                "description": "get the most cards each column of the project's board should hold, by column: todo, in_progress and\ndone, or the ID of a status when the board has a column for each. A column without a limit is left out.\nLimits warn on the board and never stop a card moving.",
                 "produces": [
                     "application/json"
                 ],
@@ -20554,7 +20554,7 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "replaces the limits of the project's board. Each is a whole number from 1 to 999 for the column todo,\nin_progress or done, and a column left out has no limit. Project admins only.",
+                "description": "replaces the limits of the project's board. Each is a whole number from 1 to 999 for the column todo,\nin_progress or done, or for a status the project offers by its ID, and a column left out has no limit.\nProject admins only.",
                 "consumes": [
                     "application/json"
                 ],
@@ -20604,6 +20604,138 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/board-settings": {
+            "get": {
+                "description": "get how the project's board is laid out: with a column for each category of status or for each status",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Get Board Settings",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.BoardSettings"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "sets how the project's board is laid out, with the columnMode category or status. Limits of the\ncolumns of the other mode are kept. Project admins only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Set Board Settings",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the settings",
+                        "name": "settings",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.BoardSettings"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.BoardSettings"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -47209,6 +47341,15 @@ const docTemplate = `{
             "type": "object",
             "additionalProperties": {
                 "type": "integer"
+            }
+        },
+        "thunderdome.BoardSettings": {
+            "type": "object",
+            "properties": {
+                "columnMode": {
+                    "description": "ColumnMode is BoardColumnModeCategory or BoardColumnModeStatus",
+                    "type": "string"
+                }
             }
         },
         "thunderdome.BurndownDay": {

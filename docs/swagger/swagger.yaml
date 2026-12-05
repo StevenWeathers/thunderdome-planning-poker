@@ -2140,6 +2140,12 @@ definitions:
     additionalProperties:
       type: integer
     type: object
+  thunderdome.BoardSettings:
+    properties:
+      columnMode:
+        description: ColumnMode is BoardColumnModeCategory or BoardColumnModeStatus
+        type: string
+    type: object
   thunderdome.BurndownDay:
     properties:
       date:
@@ -18274,7 +18280,8 @@ paths:
     get:
       description: |-
         get the most cards each column of the project's board should hold, by column: todo, in_progress and
-        done. A column without a limit is left out. Limits warn on the board and never stop a card moving.
+        done, or the ID of a status when the board has a column for each. A column without a limit is left out.
+        Limits warn on the board and never stop a card moving.
       parameters:
       - description: the project ID
         in: path
@@ -18307,7 +18314,8 @@ paths:
       - application/json
       description: |-
         replaces the limits of the project's board. Each is a whole number from 1 to 999 for the column todo,
-        in_progress or done, and a column left out has no limit. Project admins only.
+        in_progress or done, or for a status the project offers by its ID, and a column left out has no limit.
+        Project admins only.
       parameters:
       - description: the project ID
         in: path
@@ -18343,6 +18351,88 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Set Board Limits
+      tags:
+      - workItem
+  /projects/{projectId}/board-settings:
+    get:
+      description: 'get how the project''s board is laid out: with a column for each
+        category of status or for each status'
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.BoardSettings'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Board Settings
+      tags:
+      - workItem
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets how the project's board is laid out, with the columnMode category or status. Limits of the
+        columns of the other mode are kept. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the settings
+        in: body
+        name: settings
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.BoardSettings'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.BoardSettings'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Board Settings
       tags:
       - workItem
   /projects/{projectId}/code-webhook:
