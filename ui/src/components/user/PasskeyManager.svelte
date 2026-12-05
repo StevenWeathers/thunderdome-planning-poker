@@ -136,11 +136,12 @@
   }
 </script>
 
-<div class="mb-4" data-testid="passkeys">
-  <p class="block text-gray-700 dark:text-gray-400 font-bold mb-2">
+<div data-testid="passkeys">
+  <h3 class="flex items-center gap-2 text-lg font-semibold dark:text-white">
+    <Fingerprint class="h-5 w-5 text-gray-500 dark:text-gray-400" />
     {$LL.passkeysLabel()}
-  </p>
-  <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">{$LL.passkeysDescription()}</p>
+  </h3>
+  <p class="mt-1 text-sm text-gray-600 dark:text-gray-400 mb-3">{$LL.passkeysDescription()}</p>
 
   {#if passkeys.length === 0}
     <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">{$LL.passkeysEmpty()}</p>

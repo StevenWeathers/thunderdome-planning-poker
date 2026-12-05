@@ -72,6 +72,8 @@ test.describe("User avatar upload", { tag: ["@user"] }, () => {
     await signIn(page, person.email);
     const profile = new ProfilePage(page);
     await profile.goto();
+    // the picture is changed from the profile form, and is saved straight away
+    await profile.edit();
 
     const upload = page.getByTestId("avatar-upload-button");
     await expect(upload).toContainText("Upload a picture");
@@ -104,6 +106,7 @@ test.describe("User avatar upload", { tag: ["@user"] }, () => {
 
     // it is kept after a reload, and a new one replaces it
     await page.reload();
+    await profile.edit();
     await expect(upload).toContainText("Replace picture");
     const first = await avatarOf(pool, person.id);
     await page.getByTestId("avatar-file").setInputFiles({

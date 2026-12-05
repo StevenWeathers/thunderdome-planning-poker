@@ -1,6 +1,6 @@
 import { Locator, Page } from "@playwright/test";
 
-/** the Connections section of the profile page */
+/** the Connections section of the profile page's External Connections tab */
 export class ConnectionsPage {
   readonly page: Page;
   readonly addBtn: Locator;
@@ -23,7 +23,7 @@ export class ConnectionsPage {
   }
 
   async goto() {
-    await this.page.goto("/profile");
+    await this.page.goto("/profile?tab=connections");
   }
 
   row(name: string) {

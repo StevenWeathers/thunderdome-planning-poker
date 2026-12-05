@@ -152,9 +152,20 @@ on the Dashboard and in your email.
 
 User, it is all about you! Control your Thunderdome experience.
 
+The profile has three tabs:
+
+- **Profile:** your details, email preferences, subscriptions and deleting your account.
+- **External Connections:** [API keys](#api-access) and [connections](#connections-premium-only) to other tools.
+- **Security:** your [password](#change-password), 2FA and passkeys. Guests don't have this tab.
+
+The address keeps the tab, so `/profile?tab=connections` and `/profile?tab=security` open those tabs.
+
 ### Details
 
 ![Profile Details](img/profile-details.png)
+
+Your details are shown on the Profile tab. Select **Edit Profile** to change them, then **Update Profile** to save or
+**Cancel** to leave them as they were.
 
 - Name  
   This will be visible to others.
@@ -177,7 +188,7 @@ User, it is all about you! Control your Thunderdome experience.
 
 ### Change Password
 
-Select **Update Password**, enter your current password, then the new one twice. Asking for the current password stops
+On the Security tab, select **Update Password**, enter your current password, then the new one twice. Asking for the current password stops
 someone who only has your session, such as on a computer left signed in, from taking over the account. Five attempts are
 allowed every 15 minutes. You are emailed when your password changes.
 
@@ -194,7 +205,7 @@ too many attempts with `RATE_LIMITED`.
 
 ### API Access
 
-Create an API key to integrate Thunderdome with your tools.
+Create an API key on the External Connections tab to integrate Thunderdome with your tools.
 
 See API Documentation here [Thunderdome API Docs](https://thunderdome.dev/swagger/index.html)
 

@@ -652,6 +652,26 @@ const de: Translation = {
   updatePassword: 'Passwort \u00E4ndern',
   deleteAccount: 'Konto l\u00F6schen',
   deleteAccountWarningStatement: 'Konto wirklich l\u00F6schen? Dies kann nicht R\u00FCckg\u00E4ngig gemacht werden.',
+  deleteAccountDescription:
+    'L\u00F6sche dein Konto endg\u00FCltig. Das kann nicht r\u00FCckg\u00E4ngig gemacht werden.',
+  profileTabsLabel: 'Profilbereiche',
+  profileTabConnections: 'Externe Verbindungen',
+  profileTabSecurity: 'Sicherheit',
+  profileEdit: 'Profil bearbeiten',
+  profileNotSet: 'Nicht angegeben',
+  profileEmailNotVerified: 'Nicht best\u00E4tigt',
+  profileGameNotifications: 'Partiemeldungen',
+  profileOn: 'An',
+  profileOff: 'Aus',
+  themeAuto: 'Wie im System',
+  themeLight: 'Hell',
+  themeDark: 'Dunkel',
+  securityPasswordDescription:
+    '\u00C4ndere das Passwort, mit dem du dich anmeldest. Daf\u00FCr wird dein aktuelles Passwort abgefragt.',
+  securityMfaDescription: 'Bei der Anmeldung einen Code aus einer Authenticator-App abfragen.',
+  apiKeysDescription:
+    'Mit API-Schl\u00FCsseln k\u00F6nnen deine eigenen Skripte und Tools die Thunderdome-API in deinem Namen nutzen.',
+  apiKeysEmpty: 'Du hast noch keine API-Schl\u00FCssel.',
   deleteConfirmButton: 'L\u00F6schen best\u00E4tigen',
   apiKeyNameInvalid: 'Bitte einen Key Namen angeben',
   apiKeyCreateSuccess:
