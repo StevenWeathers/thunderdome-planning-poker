@@ -347,8 +347,17 @@ export type ItemWorkflow = {
   inherited: boolean;
 };
 
-/** the most cards a board column should hold by column, a column without a limit is left out */
-export type BoardLimits = Partial<Record<ItemCategory, number>>;
+/**
+ * the most cards a board column should hold, by the column: a category (todo, in_progress or done) or, on a board with
+ * a column for each status, the status's ID. A column without a limit is left out.
+ */
+export type BoardLimits = Record<string, number>;
+
+/** a board has a column for each category of status, or for each status */
+export type BoardColumnMode = 'category' | 'status';
+
+/** how a project's board is laid out */
+export type BoardSettings = { columnMode: BoardColumnMode };
 
 /** how the board's cards are grouped into rows, empty for none */
 export type BoardSwimlane = '' | 'assignee' | 'epic';

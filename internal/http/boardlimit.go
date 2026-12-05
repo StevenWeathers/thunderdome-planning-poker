@@ -10,7 +10,8 @@ import (
 //
 //	@Summary		Get Board Limits
 //	@Description	get the most cards each column of the project's board should hold, by column: todo, in_progress and
-//	@Description	done. A column without a limit is left out. Limits warn on the board and never stop a card moving.
+//	@Description	done, or the ID of a status when the board has a column for each. A column without a limit is left out.
+//	@Description	Limits warn on the board and never stop a card moving.
 //	@Tags			workItem
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
@@ -39,7 +40,8 @@ func (s *Service) handleGetBoardLimits() http.HandlerFunc {
 //
 //	@Summary		Set Board Limits
 //	@Description	replaces the limits of the project's board. Each is a whole number from 1 to 999 for the column todo,
-//	@Description	in_progress or done, and a column left out has no limit. Project admins only.
+//	@Description	in_progress or done, or for a status the project offers by its ID, and a column left out has no limit.
+//	@Description	Project admins only.
 //	@Tags			workItem
 //	@Accept			json
 //	@Produce		json
@@ -71,5 +73,74 @@ func (s *Service) handleSetBoardLimits() http.HandlerFunc {
 		}
 
 		s.Success(w, r, http.StatusOK, limits, nil)
+	}
+}
+
+// handleGetBoardSettings gets how a project's board is laid out
+//
+//	@Summary		Get Board Settings
+//	@Description	get how the project's board is laid out: with a column for each category of status or for each status
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.BoardSettings}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/board-settings [get]
+func (s *Service) handleGetBoardSettings() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+
+		settings, err := s.WorkItemDataSvc.GetBoardSettings(r.Context(), ids[0])
+		if err != nil {
+			s.workItemFailure(w, r, "get board settings", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, settings, nil)
+	}
+}
+
+// handleSetBoardSettings sets how a project's board is laid out
+//
+//	@Summary		Set Board Settings
+//	@Description	sets how the project's board is laid out, with the columnMode category or status. Limits of the
+//	@Description	columns of the other mode are kept. Project admins only.
+//	@Tags			workItem
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId	path		string						true	"the project ID"
+//	@Param			settings	body		thunderdome.BoardSettings	true	"the settings"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.BoardSettings}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/board-settings [put]
+func (s *Service) handleSetBoardSettings() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+		settings := thunderdome.BoardSettings{}
+		if !s.decodeBody(w, r, &settings) {
+			return
+		}
+		if err := settings.Normalize(); err != nil {
+			s.workItemFailure(w, r, "set board settings", err)
+			return
+		}
+
+		if err := s.WorkItemDataSvc.SetBoardSettings(r.Context(), ids[0], settings); err != nil {
+			s.workItemFailure(w, r, "set board settings", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, settings, nil)
 	}
 }

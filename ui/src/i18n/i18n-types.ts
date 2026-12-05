@@ -5405,6 +5405,30 @@ type RootTranslation = {
 	 */
 	workItemBoardLimitsError: string
 	/**
+	 * C​o​l​u​m​n​s
+	 */
+	workItemBoardColumns: string
+	/**
+	 * B​y​ ​c​a​t​e​g​o​r​y
+	 */
+	workItemBoardColumnsCategory: string
+	/**
+	 * B​y​ ​s​t​a​t​u​s
+	 */
+	workItemBoardColumnsStatus: string
+	/**
+	 * U​s​e​ ​f​o​r​ ​t​h​e​ ​w​h​o​l​e​ ​p​r​o​j​e​c​t
+	 */
+	workItemBoardColumnsSave: string
+	/**
+	 * T​h​e​ ​b​o​a​r​d​ ​w​i​l​l​ ​h​a​v​e​ ​t​h​e​s​e​ ​c​o​l​u​m​n​s​ ​f​o​r​ ​e​v​e​r​y​o​n​e​.
+	 */
+	workItemBoardColumnsSaved: string
+	/**
+	 * T​h​e​ ​b​o​a​r​d​'​s​ ​c​o​l​u​m​n​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​l​o​a​d​e​d​ ​o​r​ ​s​a​v​e​d​.
+	 */
+	workItemBoardColumnsError: string
+	/**
 	 * S​w​i​m​l​a​n​e​s
 	 */
 	workItemBoardSwimlanes: string
@@ -14902,6 +14926,30 @@ export type TranslationFunctions = {
 	 * The limits could not be saved.
 	 */
 	workItemBoardLimitsError: () => LocalizedString
+	/**
+	 * Columns
+	 */
+	workItemBoardColumns: () => LocalizedString
+	/**
+	 * By category
+	 */
+	workItemBoardColumnsCategory: () => LocalizedString
+	/**
+	 * By status
+	 */
+	workItemBoardColumnsStatus: () => LocalizedString
+	/**
+	 * Use for the whole project
+	 */
+	workItemBoardColumnsSave: () => LocalizedString
+	/**
+	 * The board will have these columns for everyone.
+	 */
+	workItemBoardColumnsSaved: () => LocalizedString
+	/**
+	 * The board's columns could not be loaded or saved.
+	 */
+	workItemBoardColumnsError: () => LocalizedString
 	/**
 	 * Swimlanes
 	 */

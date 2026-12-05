@@ -66,11 +66,12 @@ function setup({
   workflows = [] as any[],
   failure = '',
   limits = {} as Record<string, number>,
+  columnMode = 'category',
   canManage = false,
   rows = items as any[],
 } = {}) {
   const xfetch = vi.fn((url: string, config?: any) => {
-    if (config?.method === 'PUT' && url.endsWith('/board-limits')) {
+    if (config?.method === 'PUT' && (url.endsWith('/board-limits') || url.endsWith('/board-settings'))) {
       return Promise.resolve({ json: () => Promise.resolve({ data: config.body }) } as Response);
     }
     if (config?.method === 'PUT') {
@@ -87,6 +88,7 @@ function setup({
     const responses: Record<string, any> = {
       '/api/projects/p1': { data: { name: 'App' }, meta: { canManage } },
       '/api/projects/p1/board-limits': { data: limits },
+      '/api/projects/p1/board-settings': { data: { columnMode } },
       '/api/projects/p1/item-options': { data: lookups },
       '/api/projects/p1/item-workflow': { data: workflows },
       '/api/projects/p1/assignable-users': { data: [{ id: 'u1', name: 'Sam' }] },
@@ -112,7 +114,7 @@ describe('ProjectBoard', () => {
     user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
     // earlier tests leave their filters in the address
     writeFiltersToAddress(emptyItemFilters());
-    writeBoardViewToAddress({ swimlane: '', unassigned: false, blocked: false });
+    writeBoardViewToAddress({ swimlane: '', unassigned: false, blocked: false, columns: '' });
   });
 
   const sam = { id: 'u1', name: 'Sam' };
@@ -420,5 +422,112 @@ describe('ProjectBoard', () => {
     setup({ count: 1200 });
 
     await expect.element(page.getByText('Showing the first 3 work items. Filter to see others.')).toBeVisible();
+  });
+});
+
+describe('ProjectBoard columns by status', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+    writeFiltersToAddress(emptyItemFilters());
+    writeBoardViewToAddress({ swimlane: '', unassigned: false, blocked: false, columns: '' });
+  });
+
+  it('has a column for each status, in the order of the categories, with a hidden one a card still has', async () => {
+    const { column } = setup({ columnMode: 'status' });
+
+    // by category the statuses are in the three columns, by status each has its own
+    await expect.element(column('ready')).toBeVisible();
+    await expect.element(column('building')).toBeVisible();
+    await expect.element(column('dropped')).toBeVisible();
+    await expect.element(column('shipped')).toBeVisible();
+    expect(column('todo').query()).toBeNull();
+
+    await expect.element(column('ready').getByRole('link', { name: 'APP-1 Item 1' })).toBeVisible();
+    await expect.element(column('building').getByRole('link', { name: 'APP-2 Item 2' })).toBeVisible();
+    await expect.element(column('shipped').getByRole('link', { name: 'APP-3 Item 3' })).toBeVisible();
+    expect(column('dropped').getByRole('link').query()).toBeNull();
+
+    // in the order of the categories, then of the statuses within them
+    const headings = await page.getByTestId('board-scroll').getByRole('heading', { level: 2 }).elements();
+    expect(headings.map(heading => heading.textContent?.trim().split(' ')[0])).toEqual([
+      'Ready',
+      'Building',
+      'Dropped',
+      'Shipped',
+    ]);
+  });
+
+  it('leaves a hidden status out when no card has it', async () => {
+    const { column } = setup({ columnMode: 'status', rows: [item('1', 'ready')] });
+
+    await expect.element(column('ready')).toBeVisible();
+    expect(column('building').query()).toBeNull();
+  });
+
+  it('starts a new item in the status of the column', async () => {
+    setup({ columnMode: 'status' });
+
+    await userEvent.click(page.getByRole('button', { name: 'Create work item in Shipped' }));
+
+    await expect.element(page.getByRole('dialog').getByLabelText('Status', { exact: true })).toHaveValue('shipped');
+  });
+
+  it('lets each person choose the columns, keeping the choice in the address', async () => {
+    const { column } = setup();
+    await expect.element(column('todo')).toBeVisible();
+
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Columns' }), 'status');
+
+    await expect.element(column('ready')).toBeVisible();
+    expect(column('todo').query()).toBeNull();
+    expect(window.location.search).toContain('columns=status');
+    // a choice only this person made is not the project's, and those who don't manage it can't make it so
+    expect(page.getByTestId('board-columns-save').query()).toBeNull();
+
+    // the project's own choice needs no mention in the address
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Columns' }), 'category');
+    await expect.element(column('todo')).toBeVisible();
+    expect(window.location.search).not.toContain('columns=');
+  });
+
+  it('lets those who manage the project make the choice the project’s', async () => {
+    const { xfetch, notifications, column } = setup({ canManage: true });
+    await expect.element(column('todo')).toBeVisible();
+    expect(page.getByTestId('board-columns-save').query()).toBeNull();
+
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Columns' }), 'status');
+    await userEvent.click(page.getByTestId('board-columns-save'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/board-settings', {
+      method: 'PUT',
+      body: { columnMode: 'status' },
+    });
+    await vi.waitFor(() =>
+      expect(notifications.success).toHaveBeenCalledWith('The board will have these columns for everyone.'),
+    );
+    await expect.element(column('ready')).toBeVisible();
+    expect(page.getByTestId('board-columns-save').query()).toBeNull();
+    expect(window.location.search).not.toContain('columns=');
+  });
+
+  it('shows limits by status, and saves them beside those of the categories', async () => {
+    const { xfetch } = setup({ canManage: true, columnMode: 'status', limits: { todo: 4, ready: 1 } });
+    const rows = page.getByTestId('board-count-ready');
+    await expect.element(rows).toHaveTextContent('1/1');
+    await expect.element(rows).toHaveAttribute('data-limit-state', 'at');
+    await expect.element(page.getByTestId('board-count-shipped')).toHaveTextContent(/^\s*1\s*$/);
+
+    await userEvent.click(page.getByTestId('board-limits-edit'));
+    const dialog = page.getByRole('dialog');
+    await expect.element(dialog.getByLabelText('Ready')).toHaveValue('1');
+    await userEvent.fill(dialog.getByLabelText('Shipped'), '5');
+    await userEvent.fill(dialog.getByLabelText('Ready'), '');
+    await userEvent.click(page.getByTestId('board-limits-save'));
+
+    // the limit of the category is kept, so that going back to the board by category finds it
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/board-limits', {
+      method: 'PUT',
+      body: { todo: 4, shipped: 5 },
+    });
   });
 });

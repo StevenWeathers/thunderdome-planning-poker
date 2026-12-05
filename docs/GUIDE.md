@@ -1438,11 +1438,20 @@ A project's **Board** shows the active sprint's items, with its goal, days left 
 Choose a planned sprint or **All items** at the top. Without an active sprint it shows all items. Items created while a
 sprint is shown go into it.
 
-The items are shown in three columns: **To do**, **In progress** and **Done**. Each status
+By default the items are shown in three columns: **To do**, **In progress** and **Done**. Each status
 belongs to one of them, and every card shows its exact status.
 
+Choose **By status** in **Columns** for a column for each status instead, ordered by category and then as the statuses
+are ordered in it. Each column's heading has a dot in the color of its category. A hidden status only has a column
+while a card still has it, and the columns scroll across when they don't all fit. Your choice is kept in the address,
+so a shared link shows the same board. Project admins can choose **Use for the whole project** to set the columns for
+everyone who has not chosen their own, and through `GET` and `PUT /api/projects/{projectId}/board-settings` with
+`columnMode` as `category` or `status`.
+
 - Drag a card within a column to reorder it. The order is the same as on the **Work items** page.
-- Drag a card to another column to give it that column's first status, or pick any status on the card.
+- Drag a card to another column to give it that column's first status (by status, that column's status), or pick any
+  status on the card. A column the card's [workflow](#item-types-statuses-and-priorities) doesn't let it move to is
+  dimmed while you drag it.
 - Choose **Create work item**, or the **+** on a column to start the new item there. It goes to the end of the order.
 - Filter by type, assignee, reporter, parent, label, release or flagged. The board shows up to 1000 items.
 
@@ -1456,10 +1465,12 @@ can be dragged between columns within its row, not to another row, as that would
 Change the assignee or parent on the card's page.
 
 **WIP limits** are the most cards a column should hold. Project admins set them with **WIP limits**, for one or more
-of the three columns, from 1 to 999. A column shows its cards against its limit, such as `3/5`, in amber at the limit
-and in red over it. Limits are a warning only: cards can still be moved into a full column. The limit counts the cards
-the board shows, so a filter that hides cards also changes the count. The limits are for the whole project and are
-available through `GET` and `PUT /api/projects/{projectId}/board-limits`.
+of the columns the board shows, from 1 to 999. A column shows its cards against its limit, such as `3/5`, in amber at the
+limit and in red over it. Limits are a warning only: cards can still be moved into a full column. The limit counts the
+cards the board shows, so a filter that hides cards also changes the count. A board by category and a board by status
+each have their own limits, and changing the columns keeps the other's. The limit of a status goes when the status is
+deleted. The limits are for the whole project and are available through `GET` and `PUT
+/api/projects/{projectId}/board-limits`, by `todo`, `in_progress` or `done`, or by a status's ID.
 
 ### Item Types, Statuses and Priorities
 
