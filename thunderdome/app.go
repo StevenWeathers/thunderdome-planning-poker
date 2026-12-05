@@ -56,6 +56,7 @@ type AppConfig struct {
 	FeatureUserAvatarUploads    bool
 	FeatureStoryImageImport     bool
 	FeatureProjectAttachments   bool
+	FeatureProjectWebhooks      bool
 	AttachmentMaxBytes          int64
 	RequireTeams                bool
 	RepoURL                     string

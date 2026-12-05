@@ -1260,6 +1260,18 @@ definitions:
     required:
     - role
     type: object
+  http.projectWebhookRequestBody:
+    properties:
+      active:
+        description: Active turns the webhook on or off, it is on when left out
+        type: boolean
+      events:
+        items:
+          type: string
+        type: array
+      url:
+        type: string
+    type: object
   http.publishRetroPageBody:
     properties:
       actionItemsLabel:
@@ -3985,6 +3997,36 @@ definitions:
       role:
         type: string
     type: object
+  thunderdome.ProjectWebhook:
+    properties:
+      active:
+        type: boolean
+      createdAt:
+        type: string
+      disabledReason:
+        description: DisabledReason is why the sender turned it off, when it did
+        type: string
+      events:
+        items:
+          type: string
+        type: array
+      failingSince:
+        description: FailingSince is when its deliveries began failing without one
+          getting through
+        type: string
+      id:
+        type: string
+      projectId:
+        type: string
+      secret:
+        description: Secret signs what is sent, it is in the response to making or
+          rotating only
+        type: string
+      updatedAt:
+        type: string
+      url:
+        type: string
+    type: object
   thunderdome.PublishedPage:
     properties:
       id:
@@ -5256,6 +5298,31 @@ definitions:
       vote:
         type: string
       warriorId:
+        type: string
+    type: object
+  thunderdome.WebhookDelivery:
+    properties:
+      attempts:
+        type: integer
+      createdAt:
+        type: string
+      deliveredAt:
+        type: string
+      event:
+        type: string
+      failedAt:
+        type: string
+      id:
+        type: string
+      lastError:
+        type: string
+      lastStatus:
+        type: integer
+      nextAttemptAt:
+        description: NextAttemptAt is when a delivery that is still waiting is tried
+          next
+        type: string
+      webhookId:
         type: string
     type: object
 info:
@@ -21924,6 +21991,365 @@ paths:
       summary: Get Linkable Project Storyboards
       tags:
       - project
+  /projects/{projectId}/outbound-webhooks:
+    get:
+      description: gets the addresses a project tells of what happens in it, never
+        their secrets. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectWebhook'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Outbound Webhooks
+      tags:
+      - workItem
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds an address that a project tells of what happens in it, signing what it sends with a secret that is
+        in the response only and can't be read again. Events are item.created, item.updated,
+        item.status_changed, item.deleted, item.commented, sprint.started, sprint.completed and
+        release.released. A project has at most 10. Project admins only, and the project must be subscribed
+        when subscriptions are on.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the address and events
+        in: body
+        name: webhook
+        required: true
+        schema:
+          $ref: '#/definitions/http.projectWebhookRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Project Outbound Webhook
+      tags:
+      - workItem
+  /projects/{projectId}/outbound-webhooks/{webhookId}:
+    delete:
+      description: removes an outbound webhook and what was waiting to be sent to
+        it. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Project Outbound Webhook
+      tags:
+      - workItem
+    put:
+      consumes:
+      - application/json
+      description: |-
+        changes where an outbound webhook is sent, what, and whether it is on. Project admins only, and the
+        project must be subscribed when subscriptions are on to turn one on.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: the address, events and whether it is on
+        in: body
+        name: webhook
+        required: true
+        schema:
+          $ref: '#/definitions/http.projectWebhookRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Project Outbound Webhook
+      tags:
+      - workItem
+  /projects/{projectId}/outbound-webhooks/{webhookId}/deliveries:
+    get:
+      description: |-
+        gets the events sent to an outbound webhook and how each ended, newest first. They are kept for 30
+        days. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: Max number of results to return, at most 50
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WebhookDelivery'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Outbound Webhook Deliveries
+      tags:
+      - workItem
+  /projects/{projectId}/outbound-webhooks/{webhookId}/deliveries/{deliveryId}/redeliver:
+    post:
+      description: |-
+        queues what was sent in a delivery to be sent again, as a new delivery. Project admins only, and the
+        project must be subscribed when subscriptions are on.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: the delivery ID
+        in: path
+        name: deliveryId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Redeliver Project Outbound Webhook Delivery
+      tags:
+      - workItem
+  /projects/{projectId}/outbound-webhooks/{webhookId}/ping:
+    post:
+      description: |-
+        queues a ping event for an outbound webhook, to try its address and secret. Project admins only, and
+        the project must be subscribed when subscriptions are on.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Test Project Outbound Webhook
+      tags:
+      - workItem
+  /projects/{projectId}/outbound-webhooks/{webhookId}/secret:
+    post:
+      description: |-
+        replaces the secret an outbound webhook is signed with, so that the old one stops working. The new
+        secret is in the response only. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Rotate Project Outbound Webhook Secret
+      tags:
+      - workItem
   /projects/{projectId}/poker:
     get:
       description: Retrieve poker games for a specific project

@@ -59,6 +59,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Attachments](#attachments)
   - [Web links](#web-links)
   - [Commits and pull requests](#commits-and-pull-requests)
+  - [Outbound webhooks](#outbound-webhooks)
   - [Time tracking](#time-tracking)
     - [Timesheet](#timesheet)
   - [Board](#board)
@@ -741,6 +742,7 @@ owns the project, an individual subscription doesn't count. Without subscription
 | Projects, work items, board, backlog, sprints, releases and reports | Yes | Yes |
 | Description images per project | 100 MB | 200 MB |
 | [Attaching files](#attachments) | No | Yes |
+| [Outbound webhooks](#outbound-webhooks) | No | Yes |
 | [Custom item types, statuses and priorities](#item-types-statuses-and-priorities) | No | Yes |
 | [Custom fields](#custom-fields) | No | Organization only |
 | Inviting people from outside the owning organization or team | No | Yes |
@@ -1420,6 +1422,51 @@ chosen, and only project admins set them.
   Commits link work items but never move them.
 - **Copy branch name**, in an item's **Actions** menu and the command palette, copies a name such as
   `td-12-add-votes-to-polls`, which the host links back to the item.
+
+### Outbound webhooks
+
+A project can tell another tool when something happens in it, such as a chat bot, a build system or your own service.
+Each event is sent to an address you choose as a signed JSON request. Outbound webhooks need a subscription when
+subscriptions are on, and a server admin has to turn them on (see
+[Outbound webhooks](CONFIGURATION.md#outbound-webhooks)).
+
+**Set it up.** A project admin opens the project's **Settings** and, under **Outbound webhooks**, chooses **Add webhook**,
+enters the address (http or https) and ticks the events to send. The signing secret is shown once, so copy it then.
+**New secret** replaces it, which stops the old one signing. A project has up to 10 webhooks. **Send test** sends a
+`ping` event to check the address.
+
+| Event | Sent when |
+|---|---|
+| `item.created` | A work item is created, including a sub-item or a clone |
+| `item.updated` | A work item is saved with any change, which lists what changed |
+| `item.status_changed` | A work item's status changes. A webhook that chose both gets this one for such a save, and `item.updated` for the rest |
+| `item.deleted` | A work item is deleted |
+| `item.commented` | A comment or reply is added |
+| `sprint.started`, `sprint.completed` | A sprint starts or is completed |
+| `release.released` | A release is shipped |
+
+Importing work items sends nothing.
+
+**What is sent.** The body is JSON with the event, when it happened (`createdAt`), the `project`, the `actor` (null when
+it isn't known or no one did it) and, for work items, the `item` (its `key`, `title`, `type`, `status`,
+`statusCategory` and `priority`). `item.updated` and `item.status_changed` have `changes`, a list of `field`, `from`
+and `to`, where people are given by ID and a description change has no values. Sprint and release events have a `sprint`
+or `release`. Each request has these headers:
+
+- `X-Thunderdome-Event` is the event, and `X-Thunderdome-Delivery` is a unique ID for the delivery.
+- `X-Thunderdome-Timestamp` is when it was sent, in seconds since 1970.
+- `X-Thunderdome-Signature` is `sha256=` and the hex HMAC SHA-256 of the timestamp, a `.` and the raw body, made with
+  the secret. Check it, and that the timestamp is recent, before trusting a request.
+
+```js
+const expected = 'sha256=' + createHmac('sha256', secret).update(`${timestamp}.${rawBody}`).digest('hex');
+```
+
+**Delivery.** Answer with any 2xx status within 10 seconds. Anything else, or no answer, is tried again up to 8 times
+over about two hours, and redirects aren't followed. Events aren't guaranteed to arrive in order, and one can arrive
+more than once, so use the delivery ID to ignore repeats. **Deliveries** lists what was sent for 30 days, how each
+ended, and sends one again. An address that answers `410 Gone`, or that fails for 3 days, is turned off, and shows why
+until a project admin turns it on again.
 
 ### Time tracking
 

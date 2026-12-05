@@ -44,6 +44,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/invitesender"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/itememailsender"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/projectwebhooksender"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http"
@@ -330,6 +331,7 @@ func serve(embedUseOS bool) {
 			FeatureUserAvatarUploads:   c.Feature.UserAvatarUploads,
 			FeatureStoryImageImport:    c.Feature.StoryImageImport,
 			FeatureProjectAttachments:  attachmentsEnabled,
+			FeatureProjectWebhooks:     c.Feature.ProjectOutboundWebhooks,
 			AllowCsvImport:             c.Config.AllowCsvImport,
 			AllowJiraImport:            c.Config.AllowJiraImport,
 			AttachmentMaxBytes:         attachmentMaxBytes,
@@ -455,6 +457,7 @@ func serve(embedUseOS bool) {
 				FeatureUserAvatarUploads:    c.Feature.UserAvatarUploads,
 				FeatureStoryImageImport:     c.Feature.StoryImageImport,
 				FeatureProjectAttachments:   attachmentsEnabled,
+				FeatureProjectWebhooks:      c.Feature.ProjectOutboundWebhooks,
 				AttachmentMaxBytes:          attachmentMaxBytes,
 				RequireTeams:                c.Config.RequireTeams,
 				SubscriptionsEnabled:        c.Config.SubscriptionsEnabled,
@@ -492,6 +495,16 @@ func serve(embedUseOS bool) {
 			MaxAttempts: 5, RetryDelay: 5 * time.Minute, BatchSize: 20,
 		}
 		go itemEmailSender.Run(context.Background())
+	}
+
+	// tells the addresses projects set up of what happens in them, and keeps trying those that fail
+	if c.Feature.ProjectOutboundWebhooks {
+		webhookSender := &projectwebhooksender.Sender{
+			Queue: workItemDataSvc, Logger: logger,
+			Client:      projectwebhooksender.NewClient(c.Config.IntegrationsBlockPrivateAddresses),
+			MaxAttempts: 8, RetryDelay: time.Minute, BatchSize: 50, Keep: 30 * 24 * time.Hour,
+		}
+		go webhookSender.Run(context.Background())
 	}
 
 	// removes the files of images that are gone, from where files are kept outside the database

@@ -288,7 +288,7 @@ func (s *Service) StartSprint(ctx context.Context, projectID string, sprintID st
 			return fmt.Errorf("record sprint start error: %w", err)
 		}
 
-		return nil
+		return queueSprintWebhook(ctx, tx, projectID, sprintID, "", thunderdome.WebhookEventSprintStarted)
 	})
 }
 
@@ -355,7 +355,7 @@ func (s *Service) CompleteSprint(ctx context.Context, projectID string, sprintID
 			return fmt.Errorf("complete sprint error: %w", err)
 		}
 
-		return nil
+		return queueSprintWebhook(ctx, tx, projectID, sprintID, userID, thunderdome.WebhookEventSprintCompleted)
 	})
 }
 

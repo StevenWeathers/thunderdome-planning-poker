@@ -990,6 +990,10 @@ func (s *Service) DeleteItem(ctx context.Context, projectID string, itemID strin
 		if err := dropRelations(ctx, tx, projectID, itemID, userID); err != nil {
 			return err
 		}
+		// told of before the item is gone, what is queued doesn't depend on it
+		if err := queueItemWebhook(ctx, tx, itemID, userID, exactly(thunderdome.WebhookEventItemDeleted), nil, nil); err != nil {
+			return err
+		}
 
 		if _, err := tx.ExecContext(ctx,
 			`DELETE FROM thunderdome.project_item WHERE project_id = $1 AND id = $2`, projectID, itemID,

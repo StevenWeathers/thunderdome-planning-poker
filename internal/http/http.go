@@ -1043,6 +1043,17 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/code-webhook", projectAdmin(a.handleCodeWebhookDelete()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/code-webhook/status-rules", projectAdmin(a.handleGetCodeStatusRules()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/code-webhook/status-rules", projectAdmin(a.handleSetCodeStatusRules()))
+		if a.Config.FeatureProjectWebhooks {
+			webhooks := prefix + "/api/projects/{projectId}/outbound-webhooks"
+			router.Handle("GET "+webhooks, projectAdmin(a.handleGetProjectWebhooks()))
+			router.Handle("POST "+webhooks, projectAdmin(a.handleProjectWebhookCreate()))
+			router.Handle("PUT "+webhooks+"/{webhookId}", projectAdmin(a.handleProjectWebhookUpdate()))
+			router.Handle("DELETE "+webhooks+"/{webhookId}", projectAdmin(a.handleProjectWebhookDelete()))
+			router.Handle("POST "+webhooks+"/{webhookId}/secret", projectAdmin(a.handleProjectWebhookRotate()))
+			router.Handle("POST "+webhooks+"/{webhookId}/ping", projectAdmin(a.handleProjectWebhookPing()))
+			router.Handle("GET "+webhooks+"/{webhookId}/deliveries", projectAdmin(a.handleGetProjectWebhookDeliveries()))
+			router.Handle("POST "+webhooks+"/{webhookId}/deliveries/{deliveryId}/redeliver", projectAdmin(a.handleProjectWebhookRedeliver()))
+		}
 		// code hosts prove they know the project's secret instead of signing in
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/webhooks/code", a.handleCodeWebhook())
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/worklog", projectUser(a.handleGetItemWorklog()))
