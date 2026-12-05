@@ -159,7 +159,12 @@ func (s *Service) CreateItemComment(ctx context.Context, projectID string, itemI
 			return fmt.Errorf("create item comment error: %w", err)
 		}
 
-		return tellOfComment(ctx, tx, itemID, userID, id, content, "", true)
+		if err := tellOfComment(ctx, tx, itemID, userID, id, content, "", true); err != nil {
+			return err
+		}
+
+		return queueItemWebhook(ctx, tx, itemID, userID, exactly(thunderdome.WebhookEventItemCommented), nil,
+			map[string]any{"comment": map[string]any{"id": id, "content": content}})
 	})
 	if err != nil {
 		return nil, err

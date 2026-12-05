@@ -296,7 +296,7 @@ func (s *Service) ShipRelease(ctx context.Context, projectID string, releaseID s
 			return fmt.Errorf("release error: %w", err)
 		}
 
-		return nil
+		return queueReleaseWebhook(ctx, tx, projectID, releaseID, userID)
 	})
 }
 

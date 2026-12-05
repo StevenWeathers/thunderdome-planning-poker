@@ -9121,6 +9121,196 @@ type RootTranslation = {
 	 */
 	projectCodeWebhookRemoveConfirm: string
 	/**
+	 * O​u​t​b​o​u​n​d​ ​w​e​b​h​o​o​k​s
+	 */
+	projectWebhooksTitle: string
+	/**
+	 * T​e​l​l​ ​a​n​o​t​h​e​r​ ​t​o​o​l​ ​w​h​e​n​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​r​e​ ​c​r​e​a​t​e​d​,​ ​c​h​a​n​g​e​d​ ​o​r​ ​d​e​l​e​t​e​d​,​ ​o​r​ ​w​h​e​n​ ​a​ ​s​p​r​i​n​t​ ​o​r​ ​r​e​l​e​a​s​e​ ​s​t​a​r​t​s​ ​o​r​ ​e​n​d​s​.​ ​E​a​c​h​ ​e​v​e​n​t​ ​i​s​ ​s​e​n​t​ ​a​s​ ​a​ ​s​i​g​n​e​d​ ​J​S​O​N​ ​r​e​q​u​e​s​t​,​ ​a​n​d​ ​t​r​i​e​d​ ​a​g​a​i​n​ ​w​h​e​n​ ​i​t​ ​f​a​i​l​s​.
+	 */
+	projectWebhooksDescription: string
+	/**
+	 * O​u​t​b​o​u​n​d​ ​w​e​b​h​o​o​k​s​ ​a​r​e​ ​f​o​r​ ​s​u​b​s​c​r​i​b​e​d​ ​p​r​o​j​e​c​t​s​.
+	 */
+	projectWebhooksSubscribe: string
+	/**
+	 * T​h​i​s​ ​p​r​o​j​e​c​t​ ​h​a​s​ ​n​o​ ​o​u​t​b​o​u​n​d​ ​w​e​b​h​o​o​k​s​ ​y​e​t​.
+	 */
+	projectWebhooksNone: string
+	/**
+	 * A​d​d​ ​w​e​b​h​o​o​k
+	 */
+	projectWebhooksAdd: string
+	/**
+	 * E​d​i​t​ ​w​e​b​h​o​o​k
+	 */
+	projectWebhooksEdit: string
+	/**
+	 * P​a​y​l​o​a​d​ ​U​R​L
+	 */
+	projectWebhooksUrl: string
+	/**
+	 * E​v​e​n​t​s
+	 */
+	projectWebhooksEvents: string
+	/**
+	 * A​c​t​i​v​e
+	 */
+	projectWebhooksActive: string
+	/**
+	 * T​u​r​n​e​d​ ​o​f​f
+	 */
+	projectWebhooksOff: string
+	/**
+	 * T​u​r​n​e​d​ ​o​f​f​,​ ​t​h​e​ ​a​d​d​r​e​s​s​ ​a​n​s​w​e​r​e​d​ ​4​1​0​ ​G​o​n​e​.
+	 */
+	projectWebhooksDisabledGone: string
+	/**
+	 * T​u​r​n​e​d​ ​o​f​f​,​ ​d​e​l​i​v​e​r​i​e​s​ ​k​e​p​t​ ​f​a​i​l​i​n​g​ ​f​o​r​ ​3​ ​d​a​y​s​.
+	 */
+	projectWebhooksDisabledFailing: string
+	/**
+	 * D​e​l​i​v​e​r​i​e​s​ ​h​a​v​e​ ​b​e​e​n​ ​f​a​i​l​i​n​g​ ​s​i​n​c​e​ ​{​d​a​t​e​}​.
+	 * @param {unknown} date
+	 */
+	projectWebhooksFailingSince: RequiredParams<'date'>
+	/**
+	 * S​i​g​n​i​n​g​ ​s​e​c​r​e​t
+	 */
+	projectWebhooksSecret: string
+	/**
+	 * C​o​p​y​ ​t​h​e​ ​s​e​c​r​e​t​ ​n​o​w​,​ ​i​t​ ​c​a​n​'​t​ ​b​e​ ​s​h​o​w​n​ ​a​g​a​i​n​.​ ​C​h​e​c​k​ ​t​h​e​ ​X​-​T​h​u​n​d​e​r​d​o​m​e​-​S​i​g​n​a​t​u​r​e​ ​h​e​a​d​e​r​ ​o​f​ ​e​a​c​h​ ​r​e​q​u​e​s​t​ ​w​i​t​h​ ​i​t​.
+	 */
+	projectWebhooksSecretNotice: string
+	/**
+	 * N​e​w​ ​s​e​c​r​e​t
+	 */
+	projectWebhooksRotate: string
+	/**
+	 * A​ ​n​e​w​ ​s​e​c​r​e​t​ ​w​a​s​ ​m​a​d​e​,​ ​t​h​e​ ​o​l​d​ ​o​n​e​ ​n​o​ ​l​o​n​g​e​r​ ​w​o​r​k​s
+	 */
+	projectWebhooksRotated: string
+	/**
+	 * T​h​e​ ​s​e​c​r​e​t​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​r​e​p​l​a​c​e​d
+	 */
+	projectWebhooksRotateError: string
+	/**
+	 * S​e​n​d​ ​t​e​s​t
+	 */
+	projectWebhooksPing: string
+	/**
+	 * A​ ​t​e​s​t​ ​e​v​e​n​t​ ​w​a​s​ ​q​u​e​u​e​d
+	 */
+	projectWebhooksPinged: string
+	/**
+	 * T​h​e​ ​t​e​s​t​ ​e​v​e​n​t​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​q​u​e​u​e​d
+	 */
+	projectWebhooksPingError: string
+	/**
+	 * D​e​l​i​v​e​r​i​e​s
+	 */
+	projectWebhooksDeliveries: string
+	/**
+	 * N​o​t​h​i​n​g​ ​h​a​s​ ​b​e​e​n​ ​s​e​n​t​ ​t​o​ ​t​h​i​s​ ​a​d​d​r​e​s​s​ ​y​e​t​.
+	 */
+	projectWebhooksDeliveriesEmpty: string
+	/**
+	 * T​h​e​ ​d​e​l​i​v​e​r​i​e​s​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​l​o​a​d​e​d
+	 */
+	projectWebhooksDeliveriesError: string
+	/**
+	 * D​e​l​i​v​e​r​e​d
+	 */
+	projectWebhooksDelivered: string
+	/**
+	 * F​a​i​l​e​d
+	 */
+	projectWebhooksFailed: string
+	/**
+	 * W​a​i​t​i​n​g
+	 */
+	projectWebhooksPending: string
+	/**
+	 * T​r​y​i​n​g​ ​a​g​a​i​n​,​ ​{​a​t​t​e​m​p​t​s​}​ ​t​r​i​e​s​ ​s​o​ ​f​a​r
+	 * @param {unknown} attempts
+	 */
+	projectWebhooksRetrying: RequiredParams<'attempts'>
+	/**
+	 * S​e​n​d​ ​a​g​a​i​n
+	 */
+	projectWebhooksRedeliver: string
+	/**
+	 * T​h​e​ ​e​v​e​n​t​ ​w​a​s​ ​q​u​e​u​e​d​ ​t​o​ ​b​e​ ​s​e​n​t​ ​a​g​a​i​n
+	 */
+	projectWebhooksRedelivered: string
+	/**
+	 * T​h​e​ ​e​v​e​n​t​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​q​u​e​u​e​d​ ​a​g​a​i​n
+	 */
+	projectWebhooksRedeliverError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​w​e​b​h​o​o​k​,​ ​a​n​d​ ​w​h​a​t​ ​i​s​ ​w​a​i​t​i​n​g​ ​t​o​ ​b​e​ ​s​e​n​t​ ​t​o​ ​i​t​?
+	 */
+	projectWebhooksDeleteConfirm: string
+	/**
+	 * T​h​e​ ​w​e​b​h​o​o​k​ ​w​a​s​ ​d​e​l​e​t​e​d
+	 */
+	projectWebhooksDeleted: string
+	/**
+	 * T​h​e​ ​w​e​b​h​o​o​k​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​d​e​l​e​t​e​d
+	 */
+	projectWebhooksDeleteError: string
+	/**
+	 * T​h​e​ ​w​e​b​h​o​o​k​ ​w​a​s​ ​s​a​v​e​d
+	 */
+	projectWebhooksSaved: string
+	/**
+	 * T​h​e​ ​w​e​b​h​o​o​k​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​s​a​v​e​d
+	 */
+	projectWebhooksSaveError: string
+	/**
+	 * T​h​e​ ​w​e​b​h​o​o​k​s​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​l​o​a​d​e​d
+	 */
+	projectWebhooksLoadError: string
+	/**
+	 * E​n​t​e​r​ ​a​n​ ​h​t​t​p​ ​o​r​ ​h​t​t​p​s​ ​a​d​d​r​e​s​s​,​ ​a​n​d​ ​c​h​o​o​s​e​ ​a​t​ ​l​e​a​s​t​ ​o​n​e​ ​e​v​e​n​t​.
+	 */
+	projectWebhooksInvalid: string
+	/**
+	 * A​ ​p​r​o​j​e​c​t​ ​c​a​n​ ​h​a​v​e​ ​1​0​ ​w​e​b​h​o​o​k​s​.
+	 */
+	projectWebhooksLimit: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​ ​c​r​e​a​t​e​d
+	 */
+	projectWebhookEventItemCreated: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​ ​c​h​a​n​g​e​d
+	 */
+	projectWebhookEventItemUpdated: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​ ​s​t​a​t​u​s​ ​c​h​a​n​g​e​d
+	 */
+	projectWebhookEventItemStatusChanged: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​ ​d​e​l​e​t​e​d
+	 */
+	projectWebhookEventItemDeleted: string
+	/**
+	 * C​o​m​m​e​n​t​ ​a​d​d​e​d
+	 */
+	projectWebhookEventItemCommented: string
+	/**
+	 * S​p​r​i​n​t​ ​s​t​a​r​t​e​d
+	 */
+	projectWebhookEventSprintStarted: string
+	/**
+	 * S​p​r​i​n​t​ ​c​o​m​p​l​e​t​e​d
+	 */
+	projectWebhookEventSprintCompleted: string
+	/**
+	 * R​e​l​e​a​s​e​ ​s​h​i​p​p​e​d
+	 */
+	projectWebhookEventReleaseReleased: string
+	/**
 	 * W​e​b​h​o​o​k​ ​a​d​d​r​e​s​s
 	 */
 	projectCodeWebhookAddress: string
@@ -18589,6 +18779,194 @@ export type TranslationFunctions = {
 	 * Remove this webhook? Code hosts can no longer link commits and pull requests. Links already made stay.
 	 */
 	projectCodeWebhookRemoveConfirm: () => LocalizedString
+	/**
+	 * Outbound webhooks
+	 */
+	projectWebhooksTitle: () => LocalizedString
+	/**
+	 * Tell another tool when work items are created, changed or deleted, or when a sprint or release starts or ends. Each event is sent as a signed JSON request, and tried again when it fails.
+	 */
+	projectWebhooksDescription: () => LocalizedString
+	/**
+	 * Outbound webhooks are for subscribed projects.
+	 */
+	projectWebhooksSubscribe: () => LocalizedString
+	/**
+	 * This project has no outbound webhooks yet.
+	 */
+	projectWebhooksNone: () => LocalizedString
+	/**
+	 * Add webhook
+	 */
+	projectWebhooksAdd: () => LocalizedString
+	/**
+	 * Edit webhook
+	 */
+	projectWebhooksEdit: () => LocalizedString
+	/**
+	 * Payload URL
+	 */
+	projectWebhooksUrl: () => LocalizedString
+	/**
+	 * Events
+	 */
+	projectWebhooksEvents: () => LocalizedString
+	/**
+	 * Active
+	 */
+	projectWebhooksActive: () => LocalizedString
+	/**
+	 * Turned off
+	 */
+	projectWebhooksOff: () => LocalizedString
+	/**
+	 * Turned off, the address answered 410 Gone.
+	 */
+	projectWebhooksDisabledGone: () => LocalizedString
+	/**
+	 * Turned off, deliveries kept failing for 3 days.
+	 */
+	projectWebhooksDisabledFailing: () => LocalizedString
+	/**
+	 * Deliveries have been failing since {date}.
+	 */
+	projectWebhooksFailingSince: (arg: { date: unknown }) => LocalizedString
+	/**
+	 * Signing secret
+	 */
+	projectWebhooksSecret: () => LocalizedString
+	/**
+	 * Copy the secret now, it can't be shown again. Check the X-Thunderdome-Signature header of each request with it.
+	 */
+	projectWebhooksSecretNotice: () => LocalizedString
+	/**
+	 * New secret
+	 */
+	projectWebhooksRotate: () => LocalizedString
+	/**
+	 * A new secret was made, the old one no longer works
+	 */
+	projectWebhooksRotated: () => LocalizedString
+	/**
+	 * The secret couldn't be replaced
+	 */
+	projectWebhooksRotateError: () => LocalizedString
+	/**
+	 * Send test
+	 */
+	projectWebhooksPing: () => LocalizedString
+	/**
+	 * A test event was queued
+	 */
+	projectWebhooksPinged: () => LocalizedString
+	/**
+	 * The test event couldn't be queued
+	 */
+	projectWebhooksPingError: () => LocalizedString
+	/**
+	 * Deliveries
+	 */
+	projectWebhooksDeliveries: () => LocalizedString
+	/**
+	 * Nothing has been sent to this address yet.
+	 */
+	projectWebhooksDeliveriesEmpty: () => LocalizedString
+	/**
+	 * The deliveries couldn't be loaded
+	 */
+	projectWebhooksDeliveriesError: () => LocalizedString
+	/**
+	 * Delivered
+	 */
+	projectWebhooksDelivered: () => LocalizedString
+	/**
+	 * Failed
+	 */
+	projectWebhooksFailed: () => LocalizedString
+	/**
+	 * Waiting
+	 */
+	projectWebhooksPending: () => LocalizedString
+	/**
+	 * Trying again, {attempts} tries so far
+	 */
+	projectWebhooksRetrying: (arg: { attempts: unknown }) => LocalizedString
+	/**
+	 * Send again
+	 */
+	projectWebhooksRedeliver: () => LocalizedString
+	/**
+	 * The event was queued to be sent again
+	 */
+	projectWebhooksRedelivered: () => LocalizedString
+	/**
+	 * The event couldn't be queued again
+	 */
+	projectWebhooksRedeliverError: () => LocalizedString
+	/**
+	 * Delete this webhook, and what is waiting to be sent to it?
+	 */
+	projectWebhooksDeleteConfirm: () => LocalizedString
+	/**
+	 * The webhook was deleted
+	 */
+	projectWebhooksDeleted: () => LocalizedString
+	/**
+	 * The webhook couldn't be deleted
+	 */
+	projectWebhooksDeleteError: () => LocalizedString
+	/**
+	 * The webhook was saved
+	 */
+	projectWebhooksSaved: () => LocalizedString
+	/**
+	 * The webhook couldn't be saved
+	 */
+	projectWebhooksSaveError: () => LocalizedString
+	/**
+	 * The webhooks couldn't be loaded
+	 */
+	projectWebhooksLoadError: () => LocalizedString
+	/**
+	 * Enter an http or https address, and choose at least one event.
+	 */
+	projectWebhooksInvalid: () => LocalizedString
+	/**
+	 * A project can have 10 webhooks.
+	 */
+	projectWebhooksLimit: () => LocalizedString
+	/**
+	 * Work item created
+	 */
+	projectWebhookEventItemCreated: () => LocalizedString
+	/**
+	 * Work item changed
+	 */
+	projectWebhookEventItemUpdated: () => LocalizedString
+	/**
+	 * Work item status changed
+	 */
+	projectWebhookEventItemStatusChanged: () => LocalizedString
+	/**
+	 * Work item deleted
+	 */
+	projectWebhookEventItemDeleted: () => LocalizedString
+	/**
+	 * Comment added
+	 */
+	projectWebhookEventItemCommented: () => LocalizedString
+	/**
+	 * Sprint started
+	 */
+	projectWebhookEventSprintStarted: () => LocalizedString
+	/**
+	 * Sprint completed
+	 */
+	projectWebhookEventSprintCompleted: () => LocalizedString
+	/**
+	 * Release shipped
+	 */
+	projectWebhookEventReleaseReleased: () => LocalizedString
 	/**
 	 * Webhook address
 	 */

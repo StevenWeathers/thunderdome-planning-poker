@@ -32,6 +32,7 @@ located in one of:
 - [File storage](#file-storage)
   - [Moving images](#moving-images)
 - [Optional configuration items](#optional-configuration-items)
+  - [Outbound webhooks](#outbound-webhooks)
   - [Uploaded avatars](#uploaded-avatars)
   - [Avatar Service configuration](#avatar-service-configuration)
 
@@ -543,11 +544,31 @@ needs.
 | `feature.health_check`                  | FEATURE_HEALTH_CHECK                  | Enable or Disable Team Health Checks feature                                                                                             | true                                                      |
 | `feature.story_image_import`            | FEATURE_STORY_IMAGE_IMPORT            | Allow the images of Jira, GitHub, GitLab, Forgejo and Linear descriptions to be copied into Poker Planning stories when imported, when the person importing chooses to. They are kept where [file storage](#file-storage) says, up to 50 MB for each game, and shown to everyone who can open the game | false |
 | `feature.project_attachments`           | FEATURE_PROJECT_ATTACHMENTS           | Allow files to be attached to work items. Needs `feature.project` and a `filesystem` or `s3` [file storage](#file-storage), see [Attachments](#attachments) | false |
+| `feature.project_outbound_webhooks`     | FEATURE_PROJECT_OUTBOUND_WEBHOOKS     | Allow projects to tell addresses of what happens in them, such as work items created or moved. Needs `feature.project`. A paid feature when subscriptions are on. See [Outbound webhooks](#outbound-webhooks) | false |
 | `feature.project_image_uploads`         | FEATURE_PROJECT_IMAGE_UPLOADS         | Allow images to be uploaded into work item descriptions. They are kept where [file storage](#file-storage) says. Needs `feature.project`                        | false                                                      |
 | `feature.user_avatar_uploads`           | FEATURE_USER_AVATAR_UPLOADS           | Allow people to upload a picture to be their avatar, in place of Gravatar or the generated avatars. See [Uploaded avatars](#uploaded-avatars)                  | false                                                       |
 
 Only admins can list pending invites. With `ldap` or `header` authentication users can list and reject their own pending
 invites without a verified account, as the directory or proxy already vouches for their email address.
+
+### Outbound webhooks
+
+With `feature.project_outbound_webhooks` on, project admins can have a project tell addresses of what happens in it, see
+[Outbound webhooks](GUIDE.md#outbound-webhooks) in the guide. When subscriptions are enabled, a project needs a
+subscription to add webhooks, send tests or send deliveries again. Without one, what was queued waits, and is sent when
+there is a subscription again or dropped after 30 days.
+
+- Events are written in the same database transaction as the change that caused them, then sent by the server every ten
+  seconds, up to eight at once. Turning the feature off stops sending, and what is waiting is kept for 30 days.
+- Addresses are typed by project admins, so a webhook can be made to call a server on your internal network. **If
+  people you don't fully trust can admin projects, such as on a public server, set
+  `config.integrations_block_private_addresses` to `true`**. Private, loopback and link local addresses are then
+  refused, as they are for Jira and the other integrations. It is off by default so that self hosted tools on your own
+  network can be reached.
+- Webhooks don't follow redirects and give up on an address that takes more than 10 seconds to answer.
+- Signing secrets are encrypted with `config.aes_hashkey`, so changing it ends the sending to every webhook until its
+  secret is replaced.
+- Deliveries are kept for 30 days, and a project has up to 10 webhooks.
 
 ### Uploaded avatars
 

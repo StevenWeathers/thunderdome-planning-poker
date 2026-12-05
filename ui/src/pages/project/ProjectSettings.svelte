@@ -1,13 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { user } from '../../stores';
-  import { appRoutes } from '../../config';
+  import { appRoutes, AppConfig } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
   import LL from '../../i18n/i18n-svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import CreateProject from '../../components/project/CreateProject.svelte';
   import ProjectCodeWebhook from '../../components/project/ProjectCodeWebhook.svelte';
   import ProjectCodeStatusRules from '../../components/project/ProjectCodeStatusRules.svelte';
+  import ProjectWebhooks from '../../components/project/ProjectWebhooks.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
@@ -128,6 +129,10 @@
 
       <ProjectCodeWebhook {xfetch} {notifications} {projectId} projectKey={project.projectKey} />
       <ProjectCodeStatusRules {xfetch} {notifications} {projectId} projectKey={project.projectKey} />
+
+      {#if AppConfig.FeatureProjectWebhooks}
+        <ProjectWebhooks {xfetch} {notifications} {projectId} paid={meta.paid !== false} />
+      {/if}
 
       <div class="rounded-lg border border-red-300 dark:border-red-700 p-4 md:p-6">
         <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">{$LL.removeProject()}</h2>

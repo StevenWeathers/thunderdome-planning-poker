@@ -102,6 +102,9 @@ type Config struct {
 	AttachmentMaxBytes         int64
 	ProjectAttachmentsMaxBytes int64
 
+	// FeatureProjectWebhooks lets projects have outbound webhooks
+	FeatureProjectWebhooks bool
+
 	// Whether issues may be imported into a project from a CSV file, and from a Jira XML export
 	AllowCsvImport  bool
 	AllowJiraImport bool
@@ -910,6 +913,14 @@ type WorkItemDataSvc interface {
 	RotateCodeWebhook(ctx context.Context, projectID string) (*thunderdome.CodeWebhook, error)
 	DeleteCodeWebhook(ctx context.Context, projectID string) error
 	GetCodeWebhookSecret(ctx context.Context, projectID string) (string, error)
+	ListProjectWebhooks(ctx context.Context, projectID string) ([]*thunderdome.ProjectWebhook, error)
+	CreateProjectWebhook(ctx context.Context, projectID string, userID string, url string, events []string) (*thunderdome.ProjectWebhook, error)
+	UpdateProjectWebhook(ctx context.Context, projectID string, webhookID string, url string, events []string, active bool) (*thunderdome.ProjectWebhook, error)
+	DeleteProjectWebhook(ctx context.Context, projectID string, webhookID string) error
+	RotateProjectWebhookSecret(ctx context.Context, projectID string, webhookID string) (*thunderdome.ProjectWebhook, error)
+	PingProjectWebhook(ctx context.Context, projectID string, webhookID string) error
+	ListWebhookDeliveries(ctx context.Context, projectID string, webhookID string, limit int, offset int) ([]*thunderdome.WebhookDelivery, int, error)
+	RedeliverWebhook(ctx context.Context, projectID string, webhookID string, deliveryID string) error
 
 	ListItemComments(ctx context.Context, projectID string, itemID string) ([]*thunderdome.ItemComment, error)
 	CreateItemComment(ctx context.Context, projectID string, itemID string, userID string, parentID string, content string) (*thunderdome.ItemComment, error)

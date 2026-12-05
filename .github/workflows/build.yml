@@ -85,6 +85,7 @@ jobs:
           FEATURE_STORY_IMAGE_IMPORT: "true"
           FEATURE_PROJECT_IMAGE_UPLOADS: "true"
           FEATURE_PROJECT_ATTACHMENTS: "true"
+          FEATURE_PROJECT_OUTBOUND_WEBHOOKS: "true"
           FEATURE_USER_AVATAR_UPLOADS: "true"
           # files are attached to work items only where they are kept outside the database
           STORAGE_BACKEND: filesystem

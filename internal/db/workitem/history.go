@@ -167,7 +167,12 @@ func recordCreated(ctx context.Context, tx *sql.Tx, itemID string, userID string
 		return err
 	}
 
-	return addHistory(ctx, tx, itemID, userID, thunderdome.ItemHistoryCreated, nil, state[thunderdome.ItemHistoryStatus])
+	if err := addHistory(ctx, tx, itemID, userID, thunderdome.ItemHistoryCreated, nil,
+		state[thunderdome.ItemHistoryStatus]); err != nil {
+		return err
+	}
+
+	return queueItemWebhook(ctx, tx, itemID, userID, exactly(thunderdome.WebhookEventItemCreated), nil, nil)
 }
 
 // recordChanges records every field that differs from how the item was before
@@ -177,6 +182,7 @@ func recordChanges(ctx context.Context, tx *sql.Tx, itemID string, userID string
 		return err
 	}
 
+	var changes []webhookChange
 	for _, field := range historyFields {
 		from, to := before[field], after[field]
 		if sameValues(from, to) {
@@ -188,9 +194,18 @@ func recordChanges(ctx context.Context, tx *sql.Tx, itemID string, userID string
 		if err := addHistory(ctx, tx, itemID, userID, field, from, to); err != nil {
 			return err
 		}
+		changes = append(changes, webhookChange{Field: field, From: orEmpty(from), To: orEmpty(to)})
 	}
 
-	return nil
+	return queueItemChangeWebhook(ctx, tx, itemID, userID, changes)
+}
+
+func orEmpty(values []thunderdome.ItemHistoryValue) []thunderdome.ItemHistoryValue {
+	if values == nil {
+		return []thunderdome.ItemHistoryValue{}
+	}
+
+	return values
 }
 
 func isPeopleField(field string) bool {
