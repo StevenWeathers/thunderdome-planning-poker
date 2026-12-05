@@ -77,3 +77,42 @@ func TestCodeEventNormalize(t *testing.T) {
 		})
 	}
 }
+
+func TestClosingItemNumbers(t *testing.T) {
+	tests := []struct {
+		name  string
+		texts []string
+		want  []int
+	}{
+		{"fixes", []string{"Fixes TD-12"}, []int{12}},
+		{"every spelling", []string{"fix TD-1, fixed TD-2, closes TD-3, closed TD-4, resolve TD-5, resolves TD-6, resolved TD-7"},
+			[]int{1, 2, 3, 4, 5, 6, 7}},
+		{"any case, with a colon", []string{"CLOSES: td-9"}, []int{9}},
+		{"a list after the keyword", []string{"Resolves TD-1, TD-2 and TD-3 & TD-4"}, []int{1, 2, 3, 4}},
+		{"in any of the texts", []string{"Add votes", "this closes TD-5"}, []int{5}},
+		{"a mention alone finishes nothing", []string{"See TD-12", "feature/td-12"}, []int{}},
+		{"only the keyword's list", []string{"Fixes TD-1 but TD-2 is related"}, []int{1}},
+		{"another project's key", []string{"Fixes ABC-1"}, []int{}},
+		{"the keyword is a word of its own", []string{"prefix TD-1, disclose TD-2"}, []int{}},
+		{"the key is a whole key", []string{"Fixes TD-123456789012"}, []int{}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, ClosingItemNumbers("TD", tt.texts...))
+		})
+	}
+	assert.Nil(t, ClosingItemNumbers("", "Fixes TD-1"))
+}
+
+func TestCodeStatusRulesNormalize(t *testing.T) {
+	const status = "6f1c7e0a-0000-4000-8000-000000000001"
+
+	rules := CodeStatusRules{"merged": status, "opened": "", "closed": status}
+	assert.NoError(t, rules.Normalize())
+	assert.Equal(t, CodeStatusRules{"merged": status, "closed": status}, rules)
+
+	assert.ErrorIs(t, CodeStatusRules{"reviewed": status}.Normalize(), ErrCodeStatusRuleInvalid)
+	assert.ErrorIs(t, CodeStatusRules{"merged": "done"}.Normalize(), ErrCodeStatusRuleInvalid)
+	assert.NoError(t, CodeStatusRules{}.Normalize())
+}

@@ -903,7 +903,9 @@ type WorkItemDataSvc interface {
 	DeleteItemWebLink(ctx context.Context, projectID string, itemID string, webLinkID string, userID string) error
 
 	ListItemCodeLinks(ctx context.Context, projectID string, itemID string) ([]*thunderdome.ItemCodeLink, error)
-	RecordCodeEvent(ctx context.Context, projectID string, event thunderdome.CodeEvent) ([]string, error)
+	RecordCodeEvent(ctx context.Context, projectID string, event thunderdome.CodeEvent) (thunderdome.CodeEventResult, error)
+	GetCodeStatusRules(ctx context.Context, projectID string) (thunderdome.CodeStatusRules, error)
+	SetCodeStatusRules(ctx context.Context, projectID string, rules thunderdome.CodeStatusRules) error
 	GetCodeWebhook(ctx context.Context, projectID string) (*thunderdome.CodeWebhook, error)
 	RotateCodeWebhook(ctx context.Context, projectID string) (*thunderdome.CodeWebhook, error)
 	DeleteCodeWebhook(ctx context.Context, projectID string) error

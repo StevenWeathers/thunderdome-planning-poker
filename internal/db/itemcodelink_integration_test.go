@@ -39,9 +39,9 @@ func TestItemCodeLinks(t *testing.T) {
 	t.Run("an event links the items it names in its text, branch and keys", func(t *testing.T) {
 		event := pr("Add votes", "open", "Closes "+first.ItemKey)
 		event.ItemKeys = []string{second.ItemKey, "NOPE-1"}
-		keys, err := items.RecordCodeEvent(ctx, f.teamProject, event)
+		done, err := items.RecordCodeEvent(ctx, f.teamProject, event)
 		require.NoError(t, err)
-		assert.ElementsMatch(t, []string{first.ItemKey, second.ItemKey}, keys)
+		assert.ElementsMatch(t, []string{first.ItemKey, second.ItemKey}, done.Linked)
 
 		list, err := items.ListItemCodeLinks(ctx, f.teamProject, first.ID)
 		require.NoError(t, err)
@@ -74,9 +74,9 @@ func TestItemCodeLinks(t *testing.T) {
 	})
 
 	t.Run("an event naming no item of the project links nothing", func(t *testing.T) {
-		keys, err := items.RecordCodeEvent(ctx, f.teamProject, pr("nothing", "open", "no keys here"))
+		done, err := items.RecordCodeEvent(ctx, f.teamProject, pr("nothing", "open", "no keys here"))
 		require.NoError(t, err)
-		assert.Empty(t, keys)
+		assert.Empty(t, done.Linked)
 	})
 
 	t.Run("an invalid event is refused", func(t *testing.T) {

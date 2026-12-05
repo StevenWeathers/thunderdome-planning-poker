@@ -8977,6 +8977,60 @@ type RootTranslation = {
 	 */
 	workItemHistoryCodeHost: string
 	/**
+	 * M​o​v​e​ ​w​o​r​k​ ​i​t​e​m​s​ ​w​i​t​h​ ​p​u​l​l​ ​r​e​q​u​e​s​t​s
+	 */
+	projectCodeRulesTitle: string
+	/**
+	 * C​h​o​o​s​e​ ​t​h​e​ ​s​t​a​t​u​s​ ​w​o​r​k​ ​i​t​e​m​s​ ​m​o​v​e​ ​t​o​ ​w​h​e​n​ ​a​ ​p​u​l​l​ ​r​e​q​u​e​s​t​ ​t​h​a​t​ ​n​a​m​e​s​ ​t​h​e​m​ ​c​h​a​n​g​e​s​,​ ​a​s​ ​i​n​ ​"​{​e​x​a​m​p​l​e​}​"​.​ ​A​ ​m​e​r​g​e​d​ ​p​u​l​l​ ​r​e​q​u​e​s​t​ ​o​n​l​y​ ​m​o​v​e​s​ ​t​h​e​ ​w​o​r​k​ ​i​t​ ​f​i​n​i​s​h​e​s​,​ ​w​i​t​h​ ​"​F​i​x​e​s​ ​{​e​x​a​m​p​l​e​}​"​,​ ​o​r​ ​h​a​s​ ​i​n​ ​i​t​s​ ​b​r​a​n​c​h​ ​n​a​m​e​.​ ​A​ ​d​r​a​f​t​ ​w​a​i​t​s​ ​u​n​t​i​l​ ​i​t​ ​i​s​ ​r​e​a​d​y​ ​f​o​r​ ​r​e​v​i​e​w​,​ ​a​n​d​ ​f​i​n​i​s​h​e​d​ ​w​o​r​k​ ​i​s​ ​n​o​t​ ​m​o​v​e​d​ ​b​a​c​k​ ​b​y​ ​a​n​ ​o​p​e​n​e​d​ ​o​r​ ​c​l​o​s​e​d​ ​p​u​l​l​ ​r​e​q​u​e​s​t​.​ ​A​ ​w​o​r​k​ ​i​t​e​m​ ​w​h​o​s​e​ ​w​o​r​k​f​l​o​w​ ​d​o​e​s​ ​n​o​t​ ​a​l​l​o​w​ ​t​h​e​ ​m​o​v​e​ ​s​t​a​y​s​ ​w​h​e​r​e​ ​i​t​ ​i​s​,​ ​a​n​d​ ​s​a​y​s​ ​s​o​ ​i​n​ ​i​t​s​ ​h​i​s​t​o​r​y​.
+	 * @param {string} example
+	 */
+	projectCodeRulesDescription: RequiredParams<'example' | 'example'>
+	/**
+	 * W​h​e​n​ ​a​ ​p​u​l​l​ ​r​e​q​u​e​s​t​ ​i​s​ ​o​p​e​n​e​d
+	 */
+	projectCodeRulesOpened: string
+	/**
+	 * W​h​e​n​ ​a​ ​p​u​l​l​ ​r​e​q​u​e​s​t​ ​i​s​ ​m​e​r​g​e​d
+	 */
+	projectCodeRulesMerged: string
+	/**
+	 * W​h​e​n​ ​a​ ​p​u​l​l​ ​r​e​q​u​e​s​t​ ​i​s​ ​c​l​o​s​e​d​ ​w​i​t​h​o​u​t​ ​m​e​r​g​i​n​g
+	 */
+	projectCodeRulesClosed: string
+	/**
+	 * D​o​n​'​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​s​t​a​t​u​s
+	 */
+	projectCodeRulesNone: string
+	/**
+	 * S​t​a​t​u​s​ ​r​u​l​e​s​ ​s​a​v​e​d​.
+	 */
+	projectCodeRulesSaved: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​t​h​e​ ​s​t​a​t​u​s​ ​r​u​l​e​s​.
+	 */
+	projectCodeRulesSaveError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​s​t​a​t​u​s​ ​r​u​l​e​s​.
+	 */
+	projectCodeRulesLoadError: string
+	/**
+	 * A​u​t​o​m​a​t​i​o​n
+	 */
+	workItemHistoryAutomation: string
+	/**
+	 * A​ ​p​u​l​l​ ​r​e​q​u​e​s​t​ ​c​o​u​l​d​ ​n​o​t​ ​m​o​v​e​ ​t​h​e​ ​i​t​e​m​ ​t​o​ ​{​s​t​a​t​u​s​}​ ​b​e​c​a​u​s​e​ ​o​f​ ​i​t​s​ ​w​o​r​k​f​l​o​w
+	 * @param {string} status
+	 */
+	workItemHistoryStatusSkipped: RequiredParams<'status'>
+	/**
+	 * C​o​p​y​ ​b​r​a​n​c​h​ ​n​a​m​e
+	 */
+	workItemBranchCopy: string
+	/**
+	 * B​r​a​n​c​h​ ​n​a​m​e​ ​c​o​p​i​e​d​.
+	 */
+	workItemBranchCopied: string
+	/**
 	 * C​o​m​m​i​t​s​ ​a​n​d​ ​p​u​l​l​ ​r​e​q​u​e​s​t​s
 	 */
 	projectCodeWebhookTitle: string
@@ -18334,6 +18388,58 @@ export type TranslationFunctions = {
 	 * Code host
 	 */
 	workItemHistoryCodeHost: () => LocalizedString
+	/**
+	 * Move work items with pull requests
+	 */
+	projectCodeRulesTitle: () => LocalizedString
+	/**
+	 * Choose the status work items move to when a pull request that names them changes, as in "{example}". A merged pull request only moves the work it finishes, with "Fixes {example}", or has in its branch name. A draft waits until it is ready for review, and finished work is not moved back by an opened or closed pull request. A work item whose workflow does not allow the move stays where it is, and says so in its history.
+	 */
+	projectCodeRulesDescription: (arg: { example: string }) => LocalizedString
+	/**
+	 * When a pull request is opened
+	 */
+	projectCodeRulesOpened: () => LocalizedString
+	/**
+	 * When a pull request is merged
+	 */
+	projectCodeRulesMerged: () => LocalizedString
+	/**
+	 * When a pull request is closed without merging
+	 */
+	projectCodeRulesClosed: () => LocalizedString
+	/**
+	 * Don't change the status
+	 */
+	projectCodeRulesNone: () => LocalizedString
+	/**
+	 * Status rules saved.
+	 */
+	projectCodeRulesSaved: () => LocalizedString
+	/**
+	 * Couldn't save the status rules.
+	 */
+	projectCodeRulesSaveError: () => LocalizedString
+	/**
+	 * Couldn't load the status rules.
+	 */
+	projectCodeRulesLoadError: () => LocalizedString
+	/**
+	 * Automation
+	 */
+	workItemHistoryAutomation: () => LocalizedString
+	/**
+	 * A pull request could not move the item to {status} because of its workflow
+	 */
+	workItemHistoryStatusSkipped: (arg: { status: string }) => LocalizedString
+	/**
+	 * Copy branch name
+	 */
+	workItemBranchCopy: () => LocalizedString
+	/**
+	 * Branch name copied.
+	 */
+	workItemBranchCopied: () => LocalizedString
 	/**
 	 * Commits and pull requests
 	 */

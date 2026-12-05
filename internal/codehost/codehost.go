@@ -141,6 +141,7 @@ func parseGitHub(event string, body []byte) ([]thunderdome.CodeEvent, error) {
 			Body    string       `json:"body"`
 			State   string       `json:"state"`
 			Merged  bool         `json:"merged"`
+			Draft   bool         `json:"draft"`
 			User    gitHubPerson `json:"user"`
 			HeadRef struct {
 				Ref string `json:"ref"`
@@ -177,7 +178,7 @@ func parseGitHub(event string, body []byte) ([]thunderdome.CodeEvent, error) {
 		return []thunderdome.CodeEvent{{
 			Kind: thunderdome.CodeLinkPullRequest, Repository: payload.Repository.FullName,
 			Reference: strconv.Itoa(pr.Number), URL: pr.URL, Title: pr.Title, Text: pr.Body, Status: status,
-			Author: pr.User.display(), Branch: pr.HeadRef.Ref,
+			Author: pr.User.display(), Branch: pr.HeadRef.Ref, Draft: pr.Draft,
 		}}, nil
 	}
 
@@ -209,6 +210,7 @@ func parseGitLab(event string, body []byte) ([]thunderdome.CodeEvent, error) {
 			Description  string `json:"description"`
 			State        string `json:"state"`
 			SourceBranch string `json:"source_branch"`
+			Draft        bool   `json:"draft"`
 		} `json:"object_attributes"`
 	}
 	if err := json.Unmarshal(body, &payload); err != nil {
@@ -238,7 +240,7 @@ func parseGitLab(event string, body []byte) ([]thunderdome.CodeEvent, error) {
 		return []thunderdome.CodeEvent{{
 			Kind: thunderdome.CodeLinkPullRequest, Repository: payload.Project.Path, Reference: strconv.Itoa(a.IID),
 			URL: a.URL, Title: a.Title, Text: a.Description, Status: status, Author: payload.User.Username,
-			Branch: a.SourceBranch,
+			Branch: a.SourceBranch, Draft: a.Draft,
 		}}, nil
 	}
 

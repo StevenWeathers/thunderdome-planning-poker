@@ -2266,6 +2266,21 @@ const pt: Translation = {
   workItemCodeLinkClosed: 'Fechado',
   workItemHistoryCodeLinked: 'Vinculou um commit ou pull request',
   workItemHistoryCodeHost: 'Host de código',
+  projectCodeRulesTitle: 'Mover itens de trabalho com pull requests',
+  projectCodeRulesDescription:
+    'Escolha o status para o qual os itens de trabalho passam quando muda um pull request que os cita, como em "{example:string}". Um pull request mesclado só move o trabalho que conclui com "Fixes {example:string}" ou que está no nome da sua branch. Um rascunho espera até estar pronto para revisão, e o trabalho concluído não volta por um pull request aberto ou fechado. Um item cujo fluxo de trabalho não permite a mudança fica onde está e informa isso no histórico.',
+  projectCodeRulesOpened: 'Quando um pull request é aberto',
+  projectCodeRulesMerged: 'Quando um pull request é mesclado',
+  projectCodeRulesClosed: 'Quando um pull request é fechado sem mesclar',
+  projectCodeRulesNone: 'Não alterar o status',
+  projectCodeRulesSaved: 'Regras de status salvas.',
+  projectCodeRulesSaveError: 'Não foi possível salvar as regras de status.',
+  projectCodeRulesLoadError: 'Não foi possível carregar as regras de status.',
+  workItemHistoryAutomation: 'Automação',
+  workItemHistoryStatusSkipped:
+    'Um pull request não conseguiu mover o item para {status:string} por causa do seu fluxo de trabalho',
+  workItemBranchCopy: 'Copiar nome da branch',
+  workItemBranchCopied: 'Nome da branch copiado.',
   projectCodeWebhookTitle: 'Commits e pull requests',
   projectCodeWebhookDescription:
     'Vincule os commits e pull requests do GitHub, GitLab, Forgejo, Gitea, Bitbucket ou de qualquer outro host de código a itens de trabalho. Adicione o endereço abaixo aos webhooks do host, envie-lhe os eventos push e pull request e nomeie os itens de trabalho pela chave, como {example:string}, nas mensagens de commit, nos títulos de pull request ou nos nomes de branch.',

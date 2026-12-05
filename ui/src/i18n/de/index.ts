@@ -2282,6 +2282,21 @@ const de: Translation = {
   workItemCodeLinkClosed: 'Geschlossen',
   workItemHistoryCodeLinked: 'Commit oder Pull Request verknüpft',
   workItemHistoryCodeHost: 'Code-Host',
+  projectCodeRulesTitle: 'Arbeitselemente mit Pull Requests verschieben',
+  projectCodeRulesDescription:
+    'Wähle den Status, in den Arbeitselemente wechseln, wenn sich ein Pull Request ändert, der sie nennt, etwa "{example:string}". Ein gemergter Pull Request verschiebt nur Arbeit, die er mit "Fixes {example:string}" abschließt oder die im Branchnamen steht. Ein Entwurf wartet, bis er zur Prüfung bereit ist, und fertige Arbeit wird durch einen geöffneten oder geschlossenen Pull Request nicht zurückgesetzt. Ein Arbeitselement, dessen Workflow den Wechsel nicht erlaubt, bleibt, wo es ist, und vermerkt das in seinem Verlauf.',
+  projectCodeRulesOpened: 'Wenn ein Pull Request geöffnet wird',
+  projectCodeRulesMerged: 'Wenn ein Pull Request gemergt wird',
+  projectCodeRulesClosed: 'Wenn ein Pull Request ohne Merge geschlossen wird',
+  projectCodeRulesNone: 'Status nicht ändern',
+  projectCodeRulesSaved: 'Statusregeln gespeichert.',
+  projectCodeRulesSaveError: 'Die Statusregeln konnten nicht gespeichert werden.',
+  projectCodeRulesLoadError: 'Die Statusregeln konnten nicht geladen werden.',
+  workItemHistoryAutomation: 'Automatisierung',
+  workItemHistoryStatusSkipped:
+    'Ein Pull Request konnte das Element wegen seines Workflows nicht nach {status:string} verschieben',
+  workItemBranchCopy: 'Branchnamen kopieren',
+  workItemBranchCopied: 'Branchname kopiert.',
   projectCodeWebhookTitle: 'Commits und Pull Requests',
   projectCodeWebhookDescription:
     'Verknüpfe Commits und Pull Requests von GitHub, GitLab, Forgejo, Gitea, Bitbucket oder jedem anderen Code-Host mit Arbeitselementen. Füge die Adresse unten zu den Webhooks des Hosts hinzu, sende Push- und Pull-Request-Ereignisse und nenne Arbeitselemente mit ihrem Schlüssel, etwa {example:string}, in Commit-Nachrichten, Pull-Request-Titeln oder Branch-Namen.',

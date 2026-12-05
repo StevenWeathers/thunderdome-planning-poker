@@ -130,6 +130,30 @@ describe('ItemHistory', () => {
     await expect.element(changes()).not.toHaveTextContent('Deleted user');
   });
 
+  it('names what moved an item when it was not a person', async () => {
+    setup([
+      { ...entry(2, 'status', [status('to-do')], [status('done')], null, '11'), source: 'codeHost' },
+      { ...entry(1, 'status', [status('done')], [status('to-do')], null, '09'), source: 'automation' },
+    ]);
+
+    await expect.element(changes().nth(0)).toHaveTextContent('Code host');
+    await expect.element(changes().nth(1)).toHaveTextContent('Automation');
+    await expect.element(page.getByTestId('item-history')).not.toHaveTextContent('Deleted user');
+  });
+
+  it('says when a pull request could not move an item, with the status it wanted and the pull request', async () => {
+    setup([
+      {
+        ...entry(1, 'statusSkipped', [{ name: 'Add votes (TD-1)' }], [status('done')], null),
+        source: 'codeHost',
+      },
+    ]);
+
+    await expect.element(changes()).toHaveTextContent(/could not move the item to .* because of its workflow/);
+    await expect.element(changes()).toHaveTextContent('(Add votes (TD-1))');
+    await expect.element(changes()).toHaveTextContent('Code host');
+  });
+
   it('shows a flag with its reason, and one without a reason without a dangling colon', async () => {
     setup([
       entry(3, 'flag', [{ name: 'Waiting' }], [], user('u1', 'Sam'), '11'),

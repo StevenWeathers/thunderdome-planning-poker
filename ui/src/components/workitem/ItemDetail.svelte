@@ -1,6 +1,17 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { Archive, ArchiveRestore, ArrowRightLeft, Clock, Copy, Flag, Maximize2, Printer, Trash2 } from '@lucide/svelte';
+  import {
+    Archive,
+    ArchiveRestore,
+    ArrowRightLeft,
+    Clock,
+    Copy,
+    Flag,
+    GitBranch,
+    Maximize2,
+    Printer,
+    Trash2,
+  } from '@lucide/svelte';
   import ActionsMenu from '../global/ActionsMenu.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import HollowButton from '../global/HollowButton.svelte';
@@ -26,6 +37,7 @@
   import SubItems from './SubItems.svelte';
   import WatchButton from './WatchButton.svelte';
   import { childrenToMove } from './childrenToMove';
+  import { branchName } from './branchName';
   import { itemPageSize, loadItems } from './loadItems';
   import { emptyLookups, loadProjectItemContext, type ProjectItemContext } from './projectItems';
   import { apiErrorCode, workflowErrorMessage } from './itemLookups';
@@ -144,6 +156,14 @@
       testId: 'item-log-work-action',
       shortcut: locked ? undefined : 'Q',
     });
+    if (item) {
+      actions.push({
+        label: $LL.workItemBranchCopy(),
+        icon: GitBranch,
+        onclick: copyBranch,
+        testId: 'item-copy-branch',
+      });
+    }
     if (!locked) {
       actions.push({
         label: item?.flag ? $LL.workItemFlagEdit() : $LL.workItemFlagAdd(),
@@ -415,6 +435,12 @@
     copyText(text).then(copied => (copied ? notifications.success(done) : notifications.danger($LL.copyError())));
   }
 
+  function copyBranch() {
+    if (item) {
+      copy(branchName(item.itemKey, item.title), $LL.workItemBranchCopied());
+    }
+  }
+
   // the command palette offers these while the item is open
   $effect(() => {
     if (!item) {
@@ -426,6 +452,11 @@
         id: 'copy-item-link',
         label: $LL.commandCopyLink(),
         run: () => copy(`${window.location.origin}${itemPath({ projectId, itemId })}`, $LL.itemLinkCopied()),
+      }),
+      registerAction({
+        id: 'copy-item-branch',
+        label: $LL.workItemBranchCopy(),
+        run: copyBranch,
       }),
       registerAction({
         id: 'copy-item-key',

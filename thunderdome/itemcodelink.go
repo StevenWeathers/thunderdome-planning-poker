@@ -2,10 +2,14 @@ package thunderdome
 
 import (
 	"errors"
+	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/google/uuid"
 )
 
 const (
@@ -32,7 +36,19 @@ const (
 	CodeLinkClosed = "closed"
 )
 
+// The pull request events a project can move work items on
+const (
+	CodeEventOpened = "opened"
+	CodeEventMerged = "merged"
+	CodeEventClosed = "closed"
+)
+
+// CodeEvents are the events that can have a rule, in the order they are shown
+var CodeEvents = []string{CodeEventOpened, CodeEventMerged, CodeEventClosed}
+
 var (
+	// ErrCodeStatusRuleInvalid is returned when a rule is for an event that doesn't exist, or a status the project doesn't offer
+	ErrCodeStatusRuleInvalid = errors.New("CODE_STATUS_RULE_INVALID")
 	// ErrCodeEventInvalid is returned when a code event is missing what it needs or isn't one that is understood
 	ErrCodeEventInvalid = errors.New("CODE_EVENT_INVALID")
 	// ErrCodeWebhookNotFound is returned when the project has no code webhook secret
@@ -75,6 +91,18 @@ type CodeEvent struct {
 	Text string `json:"text"`
 	// ItemKeys are work items the sender names itself, along with those found in the text
 	ItemKeys []string `json:"itemKeys"`
+	// Draft is set for a pull request that isn't ready for review, which doesn't move work items until it is
+	Draft bool `json:"draft"`
+}
+
+// CodeEventResult is what a code event did to a project's work items
+type CodeEventResult struct {
+	// Linked are the keys of the work items the event was linked to
+	Linked []string `json:"linked"`
+	// Moved are the keys of the work items whose status the project's rules changed
+	Moved []string `json:"moved"`
+	// Skipped are the keys of the work items a rule couldn't move, because their workflow didn't allow it
+	Skipped []string `json:"skipped"`
 }
 
 // CodeWebhook is a project's code webhook, with its secret only when it was just made
@@ -165,6 +193,52 @@ func MentionedItemNumbers(projectKey string, texts ...string) []int {
 			if number > 0 && !seen[number] {
 				seen[number] = true
 				numbers = append(numbers, number)
+			}
+		}
+	}
+
+	return numbers
+}
+
+// CodeStatusRules are the statuses a project's work items move to when a pull request that names them is opened,
+// merged or closed without being merged, by event. An event without one moves nothing.
+type CodeStatusRules map[string]string
+
+// Normalize checks the events and drops those without a status
+func (r CodeStatusRules) Normalize() error {
+	for event, statusID := range r {
+		if !slices.Contains(CodeEvents, event) {
+			return ErrCodeStatusRuleInvalid
+		}
+		if statusID == "" {
+			delete(r, event)
+			continue
+		}
+		if _, err := uuid.Parse(statusID); err != nil {
+			return ErrCodeStatusRuleInvalid
+		}
+	}
+
+	return nil
+}
+
+const closingPattern = `(?i)\b(?:fix(?:e[sd])?|close[sd]?|resolve[sd]?)\b:?[ \t]+%[1]s-\d+(?:[ \t]*(?:,|and|&)[ \t]*%[1]s-\d+)*`
+
+// ClosingItemNumbers finds the work items of a project that the texts say they finish, with a keyword and the key,
+// as in "Fixes TD-12", "closed: td-12" or "resolves TD-1, TD-2 and TD-3". A key that only is mentioned isn't one.
+func ClosingItemNumbers(projectKey string, texts ...string) []int {
+	if projectKey == "" {
+		return nil
+	}
+	pattern := regexp.MustCompile(fmt.Sprintf(closingPattern, regexp.QuoteMeta(projectKey)))
+
+	numbers := make([]int, 0)
+	for _, text := range texts {
+		for _, phrase := range pattern.FindAllString(text, -1) {
+			for _, number := range MentionedItemNumbers(projectKey, phrase) {
+				if !slices.Contains(numbers, number) {
+					numbers = append(numbers, number)
+				}
 			}
 		}
 	}

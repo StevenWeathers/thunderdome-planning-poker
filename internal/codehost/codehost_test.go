@@ -4,6 +4,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
 	"net/http"
 	"net/url"
 	"testing"
@@ -163,4 +164,30 @@ func TestParse(t *testing.T) {
 		require.NoError(t, err)
 		assert.Len(t, events, MaxEvents)
 	})
+}
+
+func TestParseDraftPullRequests(t *testing.T) {
+	github := `{"repository":{"full_name":"o/r"},"pull_request":{"number":1,"html_url":"https://f.example/o/r/pulls/1",
+		"title":"t","state":"open","draft":%t}}`
+	gitlab := `{"project":{"path_with_namespace":"g/p"},"object_attributes":{"iid":4,"url":"https://gitlab.example/g/p/-/merge_requests/4",
+		"title":"t","state":"opened","draft":%t}}`
+
+	for _, draft := range []bool{true, false} {
+		for header, body := range map[string]string{
+			"X-Github-Event": github, "X-Forgejo-Event": github, "X-Gitea-Event": github,
+		} {
+			events, err := Parse(http.Header{header: {"pull_request"}}, []byte(fmt.Sprintf(body, draft)))
+			require.NoError(t, err)
+			require.Len(t, events, 1)
+			assert.Equal(t, draft, events[0].Draft, header)
+		}
+		events, err := Parse(http.Header{"X-Gitlab-Event": {"Merge Request Hook"}}, []byte(fmt.Sprintf(gitlab, draft)))
+		require.NoError(t, err)
+		require.Len(t, events, 1)
+		assert.Equal(t, draft, events[0].Draft, "gitlab")
+	}
+
+	events, err := Parse(http.Header{}, []byte(`{"kind":"pullRequest","reference":"1","url":"https://h.example/1","draft":true}`))
+	require.NoError(t, err)
+	assert.True(t, events[0].Draft)
 }

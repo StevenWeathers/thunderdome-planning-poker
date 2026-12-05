@@ -130,6 +130,13 @@ func sameValues(a []thunderdome.ItemHistoryValue, b []thunderdome.ItemHistoryVal
 func addHistory(ctx context.Context, tx *sql.Tx, itemID string, userID string, field string,
 	from []thunderdome.ItemHistoryValue, to []thunderdome.ItemHistoryValue,
 ) error {
+	return addHistorySource(ctx, tx, itemID, userID, "", field, from, to)
+}
+
+// addHistorySource is addHistory for a change that something other than a person made, with its source
+func addHistorySource(ctx context.Context, tx *sql.Tx, itemID string, userID string, source string, field string,
+	from []thunderdome.ItemHistoryValue, to []thunderdome.ItemHistoryValue,
+) error {
 	values := make([]string, 2)
 	for index, value := range [][]thunderdome.ItemHistoryValue{from, to} {
 		if value == nil {
@@ -143,9 +150,9 @@ func addHistory(ctx context.Context, tx *sql.Tx, itemID string, userID string, f
 	}
 
 	if _, err := tx.ExecContext(ctx,
-		`INSERT INTO thunderdome.project_item_history (item_id, user_id, field, old_value, new_value)
-		VALUES ($1, NULLIF($2, '')::uuid, $3, $4::jsonb, $5::jsonb)`,
-		itemID, userID, field, values[0], values[1],
+		`INSERT INTO thunderdome.project_item_history (item_id, user_id, field, old_value, new_value, source)
+		VALUES ($1, NULLIF($2, '')::uuid, $3, $4::jsonb, $5::jsonb, NULLIF($6, ''))`,
+		itemID, userID, field, values[0], values[1], source,
 	); err != nil {
 		return fmt.Errorf("add item history error: %w", err)
 	}
@@ -263,7 +270,7 @@ func (s *Service) ListItemHistory(ctx context.Context, projectID string, itemID 
 
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT h.id, h.field, h.old_value, h.new_value, h.created_at, u.id, COALESCE(u.name, ''),
-			COALESCE(u.email, ''), COALESCE(u.avatar, ''), COALESCE(u.picture, '')
+			COALESCE(u.email, ''), COALESCE(u.avatar, ''), COALESCE(u.picture, ''), COALESCE(h.source, '')
 		FROM thunderdome.project_item_history h
 		LEFT JOIN thunderdome.users u ON u.id = h.user_id
 		WHERE h.item_id = $1 ORDER BY h.id DESC LIMIT $2 OFFSET $3`,
@@ -282,7 +289,7 @@ func (s *Service) ListItemHistory(ctx context.Context, projectID string, itemID 
 		var user thunderdome.ItemAssignee
 		var email string
 		if err := rows.Scan(&entry.ID, &entry.Field, &from, &to, &entry.CreatedAt, &userID, &user.Name, &email,
-			&user.Avatar, &user.PictureURL); err != nil {
+			&user.Avatar, &user.PictureURL, &entry.Source); err != nil {
 			return nil, 0, fmt.Errorf("scan item history error: %w", err)
 		}
 		if err := errors.Join(json.Unmarshal(from, &entry.From), json.Unmarshal(to, &entry.To)); err != nil {
