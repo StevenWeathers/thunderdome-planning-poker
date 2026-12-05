@@ -138,6 +138,7 @@ func InitConfig(logger *otelzap.Logger) Config {
 	viper.SetDefault("feature.storyboard", true)
 	viper.SetDefault("feature.project", false) // work-in-progress
 	viper.SetDefault("feature.health_check", true)
+	viper.SetDefault("feature.mcp", false)
 	viper.SetDefault("feature.project_image_uploads", false)
 	viper.SetDefault("feature.project_attachments", false)
 	viper.SetDefault("feature.user_avatar_uploads", false)

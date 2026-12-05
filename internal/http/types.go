@@ -91,6 +91,8 @@ type Config struct {
 	FeatureStoryboard bool
 	// Enable or Disable Team Health Checks
 	FeatureHealthCheck bool
+	// Whether the MCP endpoint is served, it also needs FeatureProject and ExternalAPIEnabled
+	FeatureMCP bool
 	// Whether images can be uploaded to projects
 	FeatureProjectImageUploads bool
 	// Whether people can upload a picture to be their avatar

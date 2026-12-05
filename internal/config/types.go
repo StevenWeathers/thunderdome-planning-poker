@@ -137,6 +137,9 @@ type Feature struct {
 	Storyboard  bool
 	Project     bool
 	HealthCheck bool `mapstructure:"health_check"`
+	// MCP serves the Model Context Protocol endpoint, for AI agents to work on project work items with an API key.
+	// It needs Project and the external API.
+	MCP bool `mapstructure:"mcp"`
 	// ProjectImageUploads allows images to be uploaded into work item descriptions
 	ProjectImageUploads bool `mapstructure:"project_image_uploads"`
 	// UserAvatarUploads allows people to upload a picture to be their avatar
