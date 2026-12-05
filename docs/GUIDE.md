@@ -728,8 +728,8 @@ organization is deleted from the organization's **Teams** page, or from its depa
 
 ## Projects
 
-Projects gather the games, retrospectives and storyboards for a piece of work. They are still being built and are off
-unless the `feature.project` setting is enabled, see [Configuration](CONFIGURATION.md).
+Projects gather the games, retrospectives and storyboards for a piece of work, along with the work items they plan and
+track. They are off unless the `feature.project` setting is enabled, see [Configuration](CONFIGURATION.md).
 
 ### Free and Subscribed Projects
 
@@ -740,6 +740,7 @@ owns the project, an individual subscription doesn't count. Without subscription
 |---|---|---|
 | Projects, work items, board, backlog, sprints, releases and reports | Yes | Yes |
 | Description images per project | 100 MB | 200 MB |
+| [Attaching files](#attachments) | No | Yes |
 | [Custom item types, statuses and priorities](#item-types-statuses-and-priorities) | No | Yes |
 | [Custom fields](#custom-fields) | No | Organization only |
 | Inviting people from outside the owning organization or team | No | Yes |
@@ -1273,8 +1274,9 @@ department or organization brings together work from several projects. Roadmaps 
 
 ### Watching and Notifications
 
-Work item notices appear under the bell at the top of the page. No email is sent, and you are never told about your own
-changes.
+Work item notices appear under the bell at the top of the page. Where the server has turned on email for them (see
+`config.item_email_notifications` in [Configuration](CONFIGURATION.md)), they are also emailed, unless you turned that
+off on your profile. You are never told about your own changes.
 
 - You're told when you're assigned an item, when someone mentions you, and when someone replies to your comment.
 - Type **@** in a description or comment to mention someone with access to the project, then pick the name.
@@ -1342,6 +1344,9 @@ screenshots, documents and logs. Choose **Attach file** or drop files onto the s
 - PNG, JPG, GIF, WebP, TXT, MD, JSON, PDF, DOC and DOCX files can be attached, up to 10 MB each unless the server sets
   another limit. The file has to be what its name says. Files are not scanned for viruses, so open `doc` files with care.
 - The section shows how much of the project's room is used.
+- With subscriptions enabled, attaching needs a subscription of the team or organization that owns the project, see
+  [Free and Subscribed Projects](#free-and-subscribed-projects). Without one the section only lists the files already
+  attached, which can still be downloaded and removed.
 - Files are downloaded, not shown in the page. Everyone who can open the project can download them.
 - The person who attached a file and project admins can remove it. Adding and removing show in the item's history.
 - An archived item's files can be downloaded, not changed.
@@ -1439,7 +1444,7 @@ belongs to one of them, and every card shows its exact status.
 - Drag a card within a column to reorder it. The order is the same as on the **Work items** page.
 - Drag a card to another column to give it that column's first status, or pick any status on the card.
 - Choose **Create work item**, or the **+** on a column to start the new item there. It goes to the end of the order.
-- Filter by type or assignee. The board shows up to 1000 items.
+- Filter by type, assignee, reporter, parent, label, release or flagged. The board shows up to 1000 items.
 
 **Quick filters** above the filters keep one click away what people look for most: **My items**, **Flagged**,
 **Unassigned** and **Blocked**. They combine with the other filters, and are kept in the address, so a shared link

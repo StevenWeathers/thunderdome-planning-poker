@@ -1459,6 +1459,12 @@ const en: BaseTranslation = {
   workItemAttachmentTooLarge: "Files can't be larger than {size:string}.",
   workItemAttachmentInvalid: 'Only {types:string} files can be attached, and a file has to be what its name says.',
   workItemAttachmentQuota: "This project's attachment storage is full.",
+  workItemAttachmentSubscribe:
+    'Attach files to work items, such as screenshots, specs and notes, to keep everything about the work in one place.',
+  projectSessionDetach: 'Remove from project',
+  projectSessionDetachConfirm: 'Remove this from the project? It is kept and only taken off the project.',
+  projectSessionDetached: 'Removed from the project.',
+  projectSessionDetachError: "Couldn't remove it from the project.",
   workItemAttachmentForbidden: 'Only who attached it or a project admin can remove it.',
   workItemHistoryAttached: 'Attached',
   workItemHistoryDetached: 'Removed attachment',

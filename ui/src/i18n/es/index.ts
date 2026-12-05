@@ -1468,6 +1468,12 @@ const es: Translation = {
   workItemAttachmentInvalid:
     'Solo se pueden adjuntar archivos {types:string}, y un archivo debe ser lo que dice su nombre.',
   workItemAttachmentQuota: 'El almacenamiento de adjuntos de este proyecto está lleno.',
+  workItemAttachmentSubscribe:
+    'Adjunta archivos a los elementos de trabajo, como capturas de pantalla, especificaciones y notas, para tener todo sobre el trabajo en un solo lugar.',
+  projectSessionDetach: 'Quitar del proyecto',
+  projectSessionDetachConfirm: '¿Quitar esto del proyecto? Se conserva y solo se separa del proyecto.',
+  projectSessionDetached: 'Quitado del proyecto.',
+  projectSessionDetachError: 'No se pudo quitar del proyecto.',
   workItemAttachmentForbidden: 'Solo quien lo adjuntó o un administrador del proyecto puede quitarlo.',
   workItemHistoryAttached: 'Adjuntó',
   workItemHistoryDetached: 'Quitó el adjunto',

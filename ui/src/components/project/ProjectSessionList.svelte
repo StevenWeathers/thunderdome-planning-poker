@@ -57,10 +57,6 @@
       join: () => $LL.battleJoin(),
       route: appRoutes.game,
       itemType: 'battle',
-      remove: () => $LL.removeBattle(),
-      removeConfirm: () => $LL.removeBattleConfirmText(),
-      removed: () => $LL.battleRemoveSuccess(),
-      removeError: () => $LL.battleRemoveError(),
       loadError: () => $LL.teamGetBattlesError(),
     },
     retros: {
@@ -69,10 +65,6 @@
       join: () => $LL.joinRetro(),
       route: appRoutes.retro,
       itemType: 'retro',
-      remove: () => $LL.removeRetro(),
-      removeConfirm: () => $LL.removeRetroConfirmText(),
-      removed: () => $LL.retroRemoveSuccess(),
-      removeError: () => $LL.retroRemoveError(),
       loadError: () => $LL.teamGetRetrosError(),
     },
     storyboards: {
@@ -81,10 +73,6 @@
       join: () => $LL.joinStoryboard(),
       route: appRoutes.storyboard,
       itemType: 'storyboard',
-      remove: () => $LL.removeStoryboard(),
-      removeConfirm: () => $LL.removeStoryboardConfirmText(),
-      removed: () => $LL.storyboardRemoveSuccess(),
-      removeError: () => $LL.storyboardRemoveError(),
       loadError: () => $LL.teamGetStoryboardsError(),
     },
   };
@@ -130,11 +118,11 @@
     removeId = null;
     xfetch(`${projectPrefix}/${kind}/${id}`, { method: 'DELETE' })
       .then(() => {
-        notifications.success(text.removed());
+        notifications.success($LL.projectSessionDetached());
         reload();
       })
       .catch(() => {
-        notifications.danger(text.removeError());
+        notifications.danger($LL.projectSessionDetachError());
       });
   }
 
@@ -251,7 +239,7 @@
     toggleDelete={() => (removeId = null)}
     handleDelete={handleRemove}
     permanent={false}
-    confirmText={text.removeConfirm()}
-    confirmBtnText={text.remove()}
+    confirmText={$LL.projectSessionDetachConfirm()}
+    confirmBtnText={$LL.projectSessionDetach()}
   />
 {/if}

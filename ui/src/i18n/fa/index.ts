@@ -1455,6 +1455,12 @@ const fa: Translation = {
   workItemAttachmentInvalid:
     'فقط فایل‌های {types:string} را می‌توان پیوست کرد و فایل باید همان چیزی باشد که نامش می‌گوید.',
   workItemAttachmentQuota: 'فضای ذخیره‌سازی پیوست‌های این پروژه پر است.',
+  workItemAttachmentSubscribe:
+    'فایل‌هایی مانند تصویر صفحه، مشخصات و یادداشت‌ها را به آیتم‌های کاری پیوست کنید تا همه چیز درباره کار در یک جا بماند.',
+  projectSessionDetach: 'حذف از پروژه',
+  projectSessionDetachConfirm: 'این مورد از پروژه حذف شود؟ آن حفظ می‌شود و فقط از پروژه جدا می‌شود.',
+  projectSessionDetached: 'از پروژه حذف شد.',
+  projectSessionDetachError: 'حذف از پروژه انجام نشد.',
   workItemAttachmentForbidden: 'فقط پیوست‌کننده یا مدیر پروژه می‌تواند آن را حذف کند.',
   workItemHistoryAttached: 'پیوست شد',
   workItemHistoryDetached: 'پیوست حذف شد',

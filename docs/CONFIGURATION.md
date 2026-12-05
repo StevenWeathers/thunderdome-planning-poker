@@ -483,6 +483,9 @@ the upload route isn't there. Turn on a directory or a bucket first, as describe
 | `config.attachment_max_mb`          | CONFIG_ATTACHMENT_MAX_MB          | The largest file that can be attached, from 1 to 100 MB                            | 10      |
 | `config.project_attachments_max_mb` | CONFIG_PROJECT_ATTACHMENTS_MAX_MB | The most all the attachments of a project may take up, at least the size of a file | 500     |
 
+- **With `config.subscriptions_enabled`, attaching needs a subscription** of the team or organization that owns the
+  project. Without one, files already attached can still be listed, downloaded and removed. Without subscriptions
+  enabled, every project may attach files.
 - **Only these types are accepted:** `png`, `jpg`, `jpeg`, `gif`, `webp`, `txt`, `md`, `json`, `pdf`, `doc` and `docx`.
   The file has to be what its name says, so a renamed file is refused. SVG, HTML and video are not accepted.
 - **Files are not scanned for viruses.** `doc` and `docx` files can carry macros. If you need a scan, do it in front of

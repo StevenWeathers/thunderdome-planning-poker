@@ -256,7 +256,7 @@
         description="Connect your accounts once, then move stories and results between Thunderdome and the tools where your team tracks work."
         tools={['Jira', 'GitHub', 'GitLab', 'Linear', 'Forgejo', 'Confluence']}
         features={[
-          '<strong>Import issues</strong> into Poker Planning, and into Projects from Jira or GitHub',
+          '<strong>Import issues</strong> into Poker Planning, and into Projects from Jira, GitHub, GitLab, Forgejo or Linear, or a CSV or Jira XML file',
           '<strong>Write estimates back</strong> to Jira or Linear once the team agrees',
           '<strong>Create Jira issues</strong> from retro action items and story map stories',
           '<strong>Publish retrospectives</strong> to Confluence as a new page',

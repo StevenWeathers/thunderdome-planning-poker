@@ -24,6 +24,16 @@ func isAttachmentUpload(r *http.Request, prefix string) bool {
 	return len(parts) == 4 && parts[0] != "" && parts[1] == "items" && parts[2] != "" && parts[3] == "attachments"
 }
 
+// canAttachFiles reports whether the project may take new attachments, which needs a subscription when subscriptions
+// are on. Global admins always may, as confirmProjectSubscribed lets them.
+func (s *Service) canAttachFiles(r *http.Request, projectID string) (bool, error) {
+	if userType, _ := r.Context().Value(contextKeyUserType).(string); userType == thunderdome.AdminUserType {
+		return true, nil
+	}
+
+	return s.projectIsPaid(r.Context(), projectID)
+}
+
 // handleGetItemAttachments gets a work item's attachments
 //
 //	@Summary		Get Item Attachments
@@ -50,11 +60,18 @@ func (s *Service) handleGetItemAttachments() http.HandlerFunc {
 			return
 		}
 
+		canUpload, err := s.canAttachFiles(r, ids[0])
+		if err != nil {
+			s.workItemFailure(w, r, "list item attachments", err)
+			return
+		}
+
 		s.Success(w, r, http.StatusOK, thunderdome.ItemAttachmentList{
 			Attachments:  attachments,
 			UsedBytes:    used,
 			LimitBytes:   s.Config.ProjectAttachmentsMaxBytes,
 			MaxFileBytes: s.Config.AttachmentMaxBytes,
+			CanUpload:    canUpload,
 		}, nil)
 	}
 }
@@ -65,7 +82,8 @@ func (s *Service) handleGetItemAttachments() http.HandlerFunc {
 //	@Description	attaches the file sent as the request body, with its name in the name query parameter. Allowed are
 //	@Description	png, jpg, jpeg, gif, webp, txt, md, json, pdf, doc and docx files, whose content has to be of the type
 //	@Description	the name says. The body is sent as application/octet-stream. Files are not scanned for viruses.
-//	@Description	Only available when files are kept in a directory or a bucket.
+//	@Description	Only available when files are kept in a directory or a bucket, and when subscriptions are on, only
+//	@Description	for subscribed projects.
 //	@Tags			workItem
 //	@Accept			octet-stream
 //	@Produce		json
@@ -75,6 +93,7 @@ func (s *Service) handleGetItemAttachments() http.HandlerFunc {
 //	@Param			file		body		string	true	"the file"
 //	@Success		200			{object}	standardJsonResponse{data=thunderdome.ItemAttachment}
 //	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
 //	@Failure		404			{object}	standardJsonResponse{}
 //	@Failure		409			{object}	standardJsonResponse{}
 //	@Failure		413			{object}	standardJsonResponse{}
@@ -85,6 +104,10 @@ func (s *Service) handleItemAttachmentUpload() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ids, ok := s.pathIDs(w, r, "projectId", "itemId")
 		if !ok {
+			return
+		}
+		// before reading the body, which can be large
+		if !s.confirmProjectSubscribed(w, r, ids[0]) {
 			return
 		}
 

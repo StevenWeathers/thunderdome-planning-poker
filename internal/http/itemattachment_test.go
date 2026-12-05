@@ -49,20 +49,25 @@ func (s *attachmentStub) DeleteItemAttachment(_ context.Context, _ string, _ str
 }
 
 func attachmentHandler(member bool, stub *attachmentStub, enabled bool) http.Handler {
+	return attachmentRouter(member, stub, &Config{
+		FeatureProject: true, FeatureProjectAttachments: enabled,
+		AttachmentMaxBytes: 1 << 20, ProjectAttachmentsMaxBytes: 5 << 20,
+	}, nil)
+}
+
+func attachmentRouter(member bool, stub *attachmentStub, config *Config, subscriptions SubscriptionDataSvc) http.Handler {
 	return New(Service{
-		Config: &Config{
-			FeatureProject: true, FeatureProjectAttachments: enabled,
-			AttachmentMaxBytes: 1 << 20, ProjectAttachmentsMaxBytes: 5 << 20,
-		},
-		Logger:            otelzap.New(zap.NewNop()),
-		Cookie:            routeCookieStub{},
-		AuthDataSvc:       routeAuthStub{},
-		AlertDataSvc:      routeAlertStub{},
-		PokerDataSvc:      routePokerStub{},
-		RetroDataSvc:      routeRetroStub{},
-		StoryboardDataSvc: routeStoryboardStub{},
-		ProjectDataSvc:    routeProjectStub{member: member},
-		WorkItemDataSvc:   stub,
+		Config:              config,
+		SubscriptionDataSvc: subscriptions,
+		Logger:              otelzap.New(zap.NewNop()),
+		Cookie:              routeCookieStub{},
+		AuthDataSvc:         routeAuthStub{},
+		AlertDataSvc:        routeAlertStub{},
+		PokerDataSvc:        routePokerStub{},
+		RetroDataSvc:        routeRetroStub{},
+		StoryboardDataSvc:   routeStoryboardStub{},
+		ProjectDataSvc:      routeProjectStub{member: member},
+		WorkItemDataSvc:     stub,
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 
@@ -113,6 +118,56 @@ func TestItemAttachmentUpload(t *testing.T) {
 				assert.Equal(t, int64(5<<20), stub.maxTotal)
 				assert.Equal(t, "application/pdf", stub.saved.ContentType)
 			}
+		})
+	}
+}
+
+func TestItemAttachmentNeedsSubscription(t *testing.T) {
+	config := func(subscriptions bool) *Config {
+		return &Config{
+			FeatureProject: true, FeatureProjectAttachments: true, SubscriptionsEnabled: subscriptions,
+			AttachmentMaxBytes: 1 << 20, ProjectAttachmentsMaxBytes: 5 << 20,
+		}
+	}
+
+	tests := []struct {
+		name          string
+		subscriptions bool
+		subscribed    bool
+		uploadStatus  int
+		canUpload     string
+	}{
+		{"subscriptions are off", false, false, http.StatusOK, `"canUpload":true`},
+		{"a subscribed project", true, true, http.StatusOK, `"canUpload":true`},
+		{"a project without a subscription", true, false, http.StatusForbidden, `"canUpload":false`},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &attachmentStub{}
+			handler := attachmentRouter(true, stub, config(tt.subscriptions), imageSubscriptionStub{subscribed: tt.subscribed})
+
+			req := httptest.NewRequest(http.MethodPost, attachmentPath("?name=notes.txt"), strings.NewReader("notes"))
+			req.Header.Set("Content-Type", "application/octet-stream")
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, req)
+			assert.Equal(t, tt.uploadStatus, rec.Code, rec.Body.String())
+			if tt.uploadStatus == http.StatusForbidden {
+				assert.Contains(t, rec.Body.String(), "ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED")
+				assert.Empty(t, stub.saved.Name, "nothing is stored")
+			}
+
+			// what is attached stays listed and can be removed without a subscription
+			rec = httptest.NewRecorder()
+			handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, attachmentPath(""), nil))
+			require.Equal(t, http.StatusOK, rec.Code)
+			assert.Contains(t, rec.Body.String(), tt.canUpload)
+			assert.Contains(t, rec.Body.String(), `"notes.txt"`)
+
+			rec = httptest.NewRecorder()
+			handler.ServeHTTP(rec, httptest.NewRequest(http.MethodDelete, attachmentPath("/"+scopeItemID), nil))
+			assert.Equal(t, http.StatusOK, rec.Code)
+			assert.Equal(t, scopeItemID, stub.deleted)
 		})
 	}
 }

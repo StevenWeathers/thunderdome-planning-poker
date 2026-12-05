@@ -1480,6 +1480,12 @@ const de: Translation = {
   workItemAttachmentInvalid:
     'Nur {types:string}-Dateien können angehängt werden, und eine Datei muss dem entsprechen, was ihr Name sagt.',
   workItemAttachmentQuota: 'Der Anhangsspeicher dieses Projekts ist voll.',
+  workItemAttachmentSubscribe:
+    'Hängen Sie Dateien wie Screenshots, Spezifikationen und Notizen an Arbeitselemente an, damit alles zur Arbeit an einem Ort bleibt.',
+  projectSessionDetach: 'Aus Projekt entfernen',
+  projectSessionDetachConfirm: 'Dies aus dem Projekt entfernen? Es bleibt erhalten und wird nur vom Projekt gelöst.',
+  projectSessionDetached: 'Aus dem Projekt entfernt.',
+  projectSessionDetachError: 'Konnte nicht aus dem Projekt entfernt werden.',
   workItemAttachmentForbidden: 'Nur wer ihn angehängt hat oder ein Projektadmin kann ihn entfernen.',
   workItemHistoryAttached: 'Angehängt',
   workItemHistoryDetached: 'Anhang entfernt',

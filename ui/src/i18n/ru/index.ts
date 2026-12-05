@@ -1464,6 +1464,12 @@ const ru: Translation = {
   workItemAttachmentInvalid:
     'Можно прикреплять только файлы {types:string}, и файл должен соответствовать своему имени.',
   workItemAttachmentQuota: 'Хранилище вложений этого проекта заполнено.',
+  workItemAttachmentSubscribe:
+    'Прикрепляйте к рабочим элементам файлы, например снимки экрана, спецификации и заметки, чтобы всё о работе было в одном месте.',
+  projectSessionDetach: 'Убрать из проекта',
+  projectSessionDetachConfirm: 'Убрать это из проекта? Оно сохранится и будет лишь откреплено от проекта.',
+  projectSessionDetached: 'Убрано из проекта.',
+  projectSessionDetachError: 'Не удалось убрать из проекта.',
   workItemAttachmentForbidden: 'Удалить может только тот, кто прикрепил файл, или администратор проекта.',
   workItemHistoryAttached: 'Прикреплено',
   workItemHistoryDetached: 'Вложение удалено',

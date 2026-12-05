@@ -1469,6 +1469,12 @@ const pt: Translation = {
   workItemAttachmentInvalid:
     'Só é possível anexar arquivos {types:string}, e um arquivo deve ser o que o seu nome diz.',
   workItemAttachmentQuota: 'O armazenamento de anexos deste projeto está cheio.',
+  workItemAttachmentSubscribe:
+    'Anexe arquivos aos itens de trabalho, como capturas de tela, especificações e notas, para manter tudo sobre o trabalho em um só lugar.',
+  projectSessionDetach: 'Remover do projeto',
+  projectSessionDetachConfirm: 'Remover isto do projeto? Ele é mantido e apenas retirado do projeto.',
+  projectSessionDetached: 'Removido do projeto.',
+  projectSessionDetachError: 'Não foi possível removê-lo do projeto.',
   workItemAttachmentForbidden: 'Só quem o anexou ou um administrador do projeto pode removê-lo.',
   workItemHistoryAttached: 'Anexou',
   workItemHistoryDetached: 'Removeu o anexo',

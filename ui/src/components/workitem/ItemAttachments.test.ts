@@ -29,13 +29,19 @@ const files = [
   },
 ];
 
-function setup({ data = files, isAdmin = false, readOnly = false, failure = '' } = {}) {
+function setup({ data = files, isAdmin = false, readOnly = false, failure = '', canUpload = true } = {}) {
   const xfetch = vi.fn((_: string, config?: any) => {
     if (config?.method && failure) {
       return Promise.reject([new Error(), { status: 400, json: () => Promise.resolve({ error: failure }) }]);
     }
     const body = {
-      data: { attachments: data, usedBytes: 3 * 1024 * 1024, limitBytes: 500 * 1024 * 1024, maxFileBytes: 1024 },
+      data: {
+        attachments: data,
+        usedBytes: 3 * 1024 * 1024,
+        limitBytes: 500 * 1024 * 1024,
+        maxFileBytes: 1024,
+        canUpload,
+      },
     };
 
     return Promise.resolve({ json: () => Promise.resolve(body) } as Response);
@@ -142,6 +148,44 @@ describe('ItemAttachments', () => {
 
     await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalled());
     expect(notifications.danger.mock.calls[0][0]).toContain(message);
+  });
+
+  it('keeps the files of a project without a subscription, offering the subscription instead of attaching', async () => {
+    const { xfetch } = setup({ canUpload: false });
+
+    await expect.element(page.getByRole('link', { name: 'spec.pdf' })).toBeVisible();
+    await expect.element(page.getByTestId('item-attachments-subscribe')).toBeVisible();
+    expect(page.getByTestId('item-add-attachment').query()).toBeNull();
+    expect(page.getByText(/of 500 MB used/).query()).toBeNull();
+    // what was attached can still be removed
+    await expect.element(page.getByRole('button', { name: 'Remove spec.pdf' })).toBeVisible();
+
+    await userEvent.click(page.getByRole('button', { name: 'Remove spec.pdf' }));
+    expect(xfetch).toHaveBeenCalledWith(`${base}/a1`, { method: 'DELETE' });
+  });
+
+  it('does not take dropped files without a subscription', async () => {
+    const { xfetch } = setup({ canUpload: false, data: [] });
+    xfetch.mockClear();
+
+    await expect.element(page.getByTestId('item-attachments-subscribe')).toBeVisible();
+    const dropped = new DataTransfer();
+    dropped.items.add(new File(['hello'], 'notes.txt'));
+    page
+      .getByTestId('item-attachments')
+      .element()
+      .dispatchEvent(new DragEvent('drop', { dataTransfer: dropped, bubbles: true, cancelable: true }));
+
+    expect(xfetch.mock.calls.filter(([, config]) => config?.method === 'POST')).toHaveLength(0);
+  });
+
+  it('says a subscription is needed when the server refuses with that', async () => {
+    const { notifications } = setup({ data: [], failure: 'ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED' });
+
+    await userEvent.upload(page.getByTestId('item-attachment-input'), new File(['hello'], 'notes.txt'));
+
+    await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalled());
+    expect(notifications.danger.mock.calls[0][0]).toContain('Attach files to work items');
   });
 
   it('only lists the files of an archived item', async () => {

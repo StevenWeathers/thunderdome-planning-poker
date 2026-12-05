@@ -5842,6 +5842,26 @@ type RootTranslation = {
 	 */
 	workItemAttachmentQuota: string
 	/**
+	 * A​t​t​a​c​h​ ​f​i​l​e​s​ ​t​o​ ​w​o​r​k​ ​i​t​e​m​s​,​ ​s​u​c​h​ ​a​s​ ​s​c​r​e​e​n​s​h​o​t​s​,​ ​s​p​e​c​s​ ​a​n​d​ ​n​o​t​e​s​,​ ​t​o​ ​k​e​e​p​ ​e​v​e​r​y​t​h​i​n​g​ ​a​b​o​u​t​ ​t​h​e​ ​w​o​r​k​ ​i​n​ ​o​n​e​ ​p​l​a​c​e​.
+	 */
+	workItemAttachmentSubscribe: string
+	/**
+	 * R​e​m​o​v​e​ ​f​r​o​m​ ​p​r​o​j​e​c​t
+	 */
+	projectSessionDetach: string
+	/**
+	 * R​e​m​o​v​e​ ​t​h​i​s​ ​f​r​o​m​ ​t​h​e​ ​p​r​o​j​e​c​t​?​ ​I​t​ ​i​s​ ​k​e​p​t​ ​a​n​d​ ​o​n​l​y​ ​t​a​k​e​n​ ​o​f​f​ ​t​h​e​ ​p​r​o​j​e​c​t​.
+	 */
+	projectSessionDetachConfirm: string
+	/**
+	 * R​e​m​o​v​e​d​ ​f​r​o​m​ ​t​h​e​ ​p​r​o​j​e​c​t​.
+	 */
+	projectSessionDetached: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​r​e​m​o​v​e​ ​i​t​ ​f​r​o​m​ ​t​h​e​ ​p​r​o​j​e​c​t​.
+	 */
+	projectSessionDetachError: string
+	/**
 	 * O​n​l​y​ ​w​h​o​ ​a​t​t​a​c​h​e​d​ ​i​t​ ​o​r​ ​a​ ​p​r​o​j​e​c​t​ ​a​d​m​i​n​ ​c​a​n​ ​r​e​m​o​v​e​ ​i​t​.
 	 */
 	workItemAttachmentForbidden: string
@@ -15302,6 +15322,26 @@ export type TranslationFunctions = {
 	 * This project's attachment storage is full.
 	 */
 	workItemAttachmentQuota: () => LocalizedString
+	/**
+	 * Attach files to work items, such as screenshots, specs and notes, to keep everything about the work in one place.
+	 */
+	workItemAttachmentSubscribe: () => LocalizedString
+	/**
+	 * Remove from project
+	 */
+	projectSessionDetach: () => LocalizedString
+	/**
+	 * Remove this from the project? It is kept and only taken off the project.
+	 */
+	projectSessionDetachConfirm: () => LocalizedString
+	/**
+	 * Removed from the project.
+	 */
+	projectSessionDetached: () => LocalizedString
+	/**
+	 * Couldn't remove it from the project.
+	 */
+	projectSessionDetachError: () => LocalizedString
 	/**
 	 * Only who attached it or a project admin can remove it.
 	 */

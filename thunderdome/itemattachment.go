@@ -64,6 +64,8 @@ type ItemAttachmentList struct {
 	UsedBytes    int64 `json:"usedBytes"`
 	LimitBytes   int64 `json:"limitBytes"`
 	MaxFileBytes int64 `json:"maxFileBytes"`
+	// CanUpload is false where subscriptions are on and the project isn't subscribed; its files stay listed
+	CanUpload bool `json:"canUpload"`
 }
 
 // ItemAttachmentFile is an uploaded file that has been checked
