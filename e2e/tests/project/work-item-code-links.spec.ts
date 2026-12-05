@@ -141,4 +141,73 @@ test.describe("Project work item code links", { tag: ["@project"] }, () => {
     const gone = await page.request.post(`${hook}?token=${fresh}`, { data: push });
     expect(gone.status()).toBe(401);
   });
+
+  test("a pull request moves the work items it names by the project's rules", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `r${uniqueSuffix()}`;
+    const user = await seeder.createUser(`CR ${run}`, `coderule-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Code Rule Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('CRL', $1, $2) RETURNING id`,
+      [`Code rules ${run}`, team.id],
+    );
+    const projectId: string = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const items = new ProjectItemsPage(page);
+    await items.goto(projectId);
+    await items.create("Finish me", { status: "To do" });
+    await items.create("Only mentioned", { status: "To do" });
+
+    await page.goto(`/projects/${projectId}/settings`);
+    await page.getByTestId("code-webhook-create").click();
+    const secret = await page.getByTestId("code-webhook-secret").inputValue();
+    await page.getByTestId("code-rule-opened").selectOption({ label: "In progress" });
+    await expect(page.getByTestId("code-rule-opened")).not.toHaveValue("");
+    await page.getByTestId("code-rule-merged").selectOption({ label: "Done" });
+    await expect(page.getByTestId("code-rule-merged")).not.toHaveValue("");
+
+    // the rules are kept
+    await page.reload();
+    await expect(page.getByTestId("code-rule-opened")).not.toHaveValue("");
+
+    const hook = `/api/projects/${projectId}/webhooks/code?token=${secret}`;
+    const pull = (state: string, draft = false) => ({
+      kind: "pullRequest",
+      repository: "org/repo",
+      reference: "5",
+      url: "https://h.example/org/repo/pull/5",
+      title: "Votes",
+      text: "Fixes CRL-1, see CRL-2",
+      status: state,
+      draft,
+    });
+    const send = async (data: object) =>
+      (await (await page.request.post(hook, { data })).json()).data;
+
+    // a draft waits, then opening it for review moves the work
+    expect((await send(pull("open", true))).moved).toEqual([]);
+    expect((await send(pull("open"))).moved).toEqual(["CRL-1", "CRL-2"]);
+
+    // merging finishes only the work it says it fixes
+    const merged = await send(pull("merged"));
+    expect(merged.moved).toEqual(["CRL-1"]);
+    expect(merged.skipped).toEqual([]);
+
+    await items.goto(projectId);
+    await expect(items.row("Finish me")).toContainText("Done");
+    await expect(items.row("Only mentioned")).toContainText("In progress");
+
+    await items.openPage("Finish me");
+    await page.getByTestId("item-history-toggle").click();
+    await expect(page.getByTestId("history-change").first()).toContainText("Code host");
+  });
 });

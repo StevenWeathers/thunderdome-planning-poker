@@ -4,9 +4,11 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/codehost"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectlive"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -30,6 +32,10 @@ type codeWebhookResult struct {
 	Events int `json:"events"`
 	// Linked are the keys of the work items they were linked to
 	Linked []string `json:"linked"`
+	// Moved are the keys of the work items whose status the project's rules changed
+	Moved []string `json:"moved"`
+	// Skipped are the keys of the work items a rule couldn't move, because their workflow didn't allow it
+	Skipped []string `json:"skipped"`
 }
 
 // handleCodeWebhook takes the commits and pull requests a code host tells of and links them to the work items they name
@@ -41,7 +47,8 @@ type codeWebhookResult struct {
 //	@Description	from its event headers. The project's secret is given as a token query parameter, a bearer token, a
 //	@Description	GitLab token header, or the HMAC signature GitHub, Forgejo and Gitea make. The generic payload is an
 //	@Description	object, or a list of them, with kind (commit or pullRequest), repository, reference, url, title, status
-//	@Description	(open, merged or closed), author, branch, text and itemKeys.
+//	@Description	(open, merged or closed), author, branch, text, draft and itemKeys. Where the project has status rules,
+//	@Description	the response lists the keys of the work items that were moved, and those the workflow did not allow.
 //	@Tags			workItem
 //	@Accept			json
 //	@Produce		json
@@ -89,10 +96,18 @@ func (s *Service) handleCodeWebhook() http.HandlerFunc {
 			return
 		}
 
-		result := codeWebhookResult{Events: len(events), Linked: make([]string, 0)}
-		seen := map[string]bool{}
+		result := codeWebhookResult{
+			Events: len(events), Linked: make([]string, 0), Moved: make([]string, 0), Skipped: make([]string, 0),
+		}
+		add := func(into *[]string, keys []string) {
+			for _, key := range keys {
+				if !slices.Contains(*into, key) {
+					*into = append(*into, key)
+				}
+			}
+		}
 		for _, event := range events {
-			keys, err := s.WorkItemDataSvc.RecordCodeEvent(ctx, ids[0], event)
+			done, err := s.WorkItemDataSvc.RecordCodeEvent(ctx, ids[0], event)
 			if errors.Is(err, thunderdome.ErrCodeEventInvalid) {
 				// a host can't be told to send something else, one bad commit doesn't stop the rest
 				continue
@@ -101,12 +116,14 @@ func (s *Service) handleCodeWebhook() http.HandlerFunc {
 				s.workItemFailure(w, r, "record code event", err)
 				return
 			}
-			for _, key := range keys {
-				if !seen[key] {
-					seen[key] = true
-					result.Linked = append(result.Linked, key)
-				}
-			}
+			add(&result.Linked, done.Linked)
+			add(&result.Moved, done.Moved)
+			add(&result.Skipped, done.Skipped)
+		}
+
+		// the route is not announced like the others, as nobody is signed in, so those looking are told here
+		if len(result.Moved) > 0 && s.projectLive != nil {
+			s.projectLive.Publish(ids[0], "", projectlive.Change{Section: "items"})
 		}
 
 		s.Success(w, r, http.StatusOK, result, nil)
@@ -227,5 +244,78 @@ func (s *Service) handleGetItemCodeLinks() http.HandlerFunc {
 		}
 
 		s.Success(w, r, http.StatusOK, links, nil)
+	}
+}
+
+// handleGetCodeStatusRules gets the statuses a project's pull requests move work items to
+//
+//	@Summary		Get Code Status Rules
+//	@Description	gets the status work items move to when a pull request that names them is opened, merged or closed
+//	@Description	without being merged, by event. An event without one moves nothing. Project admins only.
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.CodeStatusRules}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/code-webhook/status-rules [get]
+func (s *Service) handleGetCodeStatusRules() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+
+		rules, err := s.WorkItemDataSvc.GetCodeStatusRules(r.Context(), ids[0])
+		if err != nil {
+			s.workItemFailure(w, r, "get code status rules", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, rules, nil)
+	}
+}
+
+// handleSetCodeStatusRules sets the statuses a project's pull requests move work items to
+//
+//	@Summary		Set Code Status Rules
+//	@Description	sets the status work items move to when a pull request that names them is opened (not as a draft),
+//	@Description	merged or closed without being merged, by event with the ID of a status the project offers. Events
+//	@Description	left out, or given an empty status, move nothing. A merged pull request only moves the work items it
+//	@Description	says it finishes, as in "Fixes TD-12", or has in its branch name. A move the work item's workflow does
+//	@Description	not allow is left undone and shown in its history. Project admins only.
+//	@Tags			workItem
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId	path		string						true	"the project ID"
+//	@Param			rules		body		thunderdome.CodeStatusRules	true	"the status ID by event: opened, merged or closed"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.CodeStatusRules}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/code-webhook/status-rules [put]
+func (s *Service) handleSetCodeStatusRules() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+		rules := thunderdome.CodeStatusRules{}
+		if !s.decodeBody(w, r, &rules) {
+			return
+		}
+		if err := rules.Normalize(); err != nil {
+			s.workItemFailure(w, r, "set code status rules", err)
+			return
+		}
+
+		if err := s.WorkItemDataSvc.SetCodeStatusRules(r.Context(), ids[0], rules); err != nil {
+			s.workItemFailure(w, r, "set code status rules", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, rules, nil)
 	}
 }

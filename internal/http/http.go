@@ -1041,6 +1041,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/code-webhook", projectAdmin(a.handleGetCodeWebhook()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/code-webhook", projectAdmin(a.handleCodeWebhookRotate()))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/code-webhook", projectAdmin(a.handleCodeWebhookDelete()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/code-webhook/status-rules", projectAdmin(a.handleGetCodeStatusRules()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/code-webhook/status-rules", projectAdmin(a.handleSetCodeStatusRules()))
 		// code hosts prove they know the project's secret instead of signing in
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/webhooks/code", a.handleCodeWebhook())
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/worklog", projectUser(a.handleGetItemWorklog()))

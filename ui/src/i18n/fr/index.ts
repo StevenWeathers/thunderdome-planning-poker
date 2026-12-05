@@ -2298,6 +2298,21 @@ const fr: Translation = {
   workItemCodeLinkClosed: 'Fermée',
   workItemHistoryCodeLinked: 'Commit ou pull request lié',
   workItemHistoryCodeHost: 'Hébergeur de code',
+  projectCodeRulesTitle: 'Déplacer les éléments avec les pull requests',
+  projectCodeRulesDescription:
+    "Choisissez le statut vers lequel les éléments passent quand une pull request qui les nomme change, comme dans \"{example:string}\". Une pull request fusionnée ne déplace que le travail qu'elle termine avec \"Fixes {example:string}\" ou qui figure dans le nom de sa branche. Un brouillon attend d'être prêt pour la relecture, et le travail terminé n'est pas ramené en arrière par une pull request ouverte ou fermée. Un élément dont le workflow n'autorise pas le déplacement reste où il est et l'indique dans son historique.",
+  projectCodeRulesOpened: 'Quand une pull request est ouverte',
+  projectCodeRulesMerged: 'Quand une pull request est fusionnée',
+  projectCodeRulesClosed: 'Quand une pull request est fermée sans être fusionnée',
+  projectCodeRulesNone: 'Ne pas changer le statut',
+  projectCodeRulesSaved: 'Règles de statut enregistrées.',
+  projectCodeRulesSaveError: "Impossible d'enregistrer les règles de statut.",
+  projectCodeRulesLoadError: 'Impossible de charger les règles de statut.',
+  workItemHistoryAutomation: 'Automatisation',
+  workItemHistoryStatusSkipped:
+    "Une pull request n'a pas pu déplacer l'élément vers {status:string} à cause de son workflow",
+  workItemBranchCopy: 'Copier le nom de la branche',
+  workItemBranchCopied: 'Nom de la branche copié.',
   projectCodeWebhookTitle: 'Commits et pull requests',
   projectCodeWebhookDescription:
     "Liez les commits et pull requests de GitHub, GitLab, Forgejo, Gitea, Bitbucket ou de tout autre hébergeur de code aux éléments de travail. Ajoutez l'adresse ci-dessous aux webhooks de l'hébergeur, envoyez-lui les événements push et pull request, et nommez les éléments de travail par leur clé, comme {example:string}, dans les messages de commit, les titres de pull request ou les noms de branche.",

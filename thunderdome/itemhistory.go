@@ -33,6 +33,9 @@ const (
 	ItemHistoryWebLinks = "webLinks"
 	// ItemHistoryCodeLinks records a commit or pull request linked by a code host's webhook, with its title
 	ItemHistoryCodeLinks = "codeLinks"
+	// ItemHistoryStatusSkipped records a status a rule would have given the item but its workflow didn't allow. The
+	// title of what asked for it is what it was, and the status wanted is what it became.
+	ItemHistoryStatusSkipped = "statusSkipped"
 	// ItemHistoryFlag records a flag set, changed or cleared, with its reason
 	ItemHistoryFlag = "flag"
 	// ItemHistoryFlagCleared records a flag cleared, with the reason it had as what it was and the reason it was
@@ -62,6 +65,14 @@ type ItemHistoryEntry struct {
 	From []ItemHistoryValue `json:"from"`
 	To   []ItemHistoryValue `json:"to"`
 	// User made the change, nil when their account is gone
-	User      *ItemAssignee `json:"user"`
-	CreatedAt time.Time     `json:"createdAt"`
+	User *ItemAssignee `json:"user"`
+	// Source is what made the change when it wasn't a person, ItemHistorySourceCodeHost or empty
+	Source    string    `json:"source,omitempty"`
+	CreatedAt time.Time `json:"createdAt"`
 }
+
+// What can make a change to an item without a person
+const (
+	ItemHistorySourceCodeHost   = "codeHost"
+	ItemHistorySourceAutomation = "automation"
+)

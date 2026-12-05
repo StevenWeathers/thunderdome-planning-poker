@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/integration"
@@ -45,16 +46,18 @@ func (s *Service) ListItemCodeLinks(ctx context.Context, projectID string, itemI
 }
 
 // RecordCodeEvent links a commit or pull request to the work items of a project that it names, in its text or its
-// item keys. One that is already linked is updated, as a pull request's title and state change. It returns the
-// keys of the work items that were linked. Work items that don't exist, and those that have as many links as they
-// may, are skipped, because a host can't be told to send something else.
-func (s *Service) RecordCodeEvent(ctx context.Context, projectID string, event thunderdome.CodeEvent) ([]string, error) {
+// item keys. One that is already linked is updated, as a pull request's title and state change. It says which work
+// items were linked, and which the project's status rules moved, or would have moved if their workflow had allowed it.
+// Work items that don't exist, and those that have as many links as they may, are skipped, because a host can't be
+// told to send something else.
+func (s *Service) RecordCodeEvent(ctx context.Context, projectID string, event thunderdome.CodeEvent,
+) (thunderdome.CodeEventResult, error) {
 	event, err := event.Normalize()
 	if err != nil {
-		return nil, err
+		return thunderdome.CodeEventResult{}, err
 	}
 
-	keys := make([]string, 0)
+	result := thunderdome.CodeEventResult{Linked: make([]string, 0), Moved: make([]string, 0), Skipped: make([]string, 0)}
 	err = s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
 		var projectKey string
 		if err := tx.QueryRowContext(ctx,
@@ -71,18 +74,30 @@ func (s *Service) RecordCodeEvent(ctx context.Context, projectID string, event t
 		if len(wanted) == 0 {
 			return nil
 		}
+		// a merged pull request only finishes the work it says it finishes, or is on a branch of
+		finishes := make(map[string]bool)
+		for _, number := range slices.Concat(
+			thunderdome.ClosingItemNumbers(projectKey, event.Title, event.Text),
+			thunderdome.MentionedItemNumbers(projectKey, slices.Concat([]string{event.Branch}, event.ItemKeys)...),
+		) {
+			finishes[projectKey+"-"+strconv.Itoa(number)] = true
+		}
 
 		rows, err := tx.QueryContext(ctx,
-			`SELECT id, item_key FROM thunderdome.project_item
-			WHERE project_id = $1 AND item_key = ANY($2::text[]) ORDER BY item_key`, projectID, wanted)
+			`SELECT i.id, i.item_key, i.archived_at IS NOT NULL, s.category
+			FROM thunderdome.project_item i JOIN thunderdome.item_status s ON s.id = i.status_id
+			WHERE i.project_id = $1 AND i.item_key = ANY($2::text[]) ORDER BY i.item_key`, projectID, wanted)
 		if err != nil {
 			return fmt.Errorf("find mentioned items error: %w", err)
 		}
-		type found struct{ id, key string }
+		type found struct {
+			id, key, category string
+			archived          bool
+		}
 		items := make([]found, 0, len(wanted))
 		for rows.Next() {
 			var f found
-			if err := rows.Scan(&f.id, &f.key); err != nil {
+			if err := rows.Scan(&f.id, &f.key, &f.archived, &f.category); err != nil {
 				_ = rows.Close()
 				return fmt.Errorf("scan mentioned item error: %w", err)
 			}
@@ -93,22 +108,44 @@ func (s *Service) RecordCodeEvent(ctx context.Context, projectID string, event t
 			return fmt.Errorf("find mentioned items error: %w", err)
 		}
 
+		var rules thunderdome.CodeStatusRules
+		if event.Kind == thunderdome.CodeLinkPullRequest {
+			if rules, err = codeStatusRules(ctx, tx, projectID); err != nil {
+				return err
+			}
+		}
+
 		for _, item := range items {
+			// what the pull request was when last told of, to see whether it changed
+			known, previous, wasDraft := false, "", false
+			if event.Kind == thunderdome.CodeLinkPullRequest {
+				err := tx.QueryRowContext(ctx,
+					`SELECT status, draft FROM thunderdome.project_item_code_link
+					WHERE item_id = $1 AND kind = $2 AND repository = $3 AND reference = $4`,
+					item.id, event.Kind, event.Repository, event.Reference,
+				).Scan(&previous, &wasDraft)
+				if err != nil && !errors.Is(err, sql.ErrNoRows) {
+					return fmt.Errorf("get code link error: %w", err)
+				}
+				known = err == nil
+			}
+
 			// the project lock keeps simultaneous events from passing the limit together
 			var created bool
 			err := tx.QueryRowContext(ctx,
 				`INSERT INTO thunderdome.project_item_code_link
-					(project_id, item_id, kind, repository, reference, url, title, status, author, branch)
-				SELECT $1::uuid, $2::uuid, $3::text, $4::text, $5::text, $6::text, $7::text, $8::text, $9::text, $10::text
+					(project_id, item_id, kind, repository, reference, url, title, status, author, branch, draft)
+				SELECT $1::uuid, $2::uuid, $3::text, $4::text, $5::text, $6::text, $7::text, $8::text, $9::text, $10::text,
+					$12::boolean
 				WHERE EXISTS (SELECT 1 FROM thunderdome.project_item_code_link
 						WHERE item_id = $2 AND kind = $3 AND repository = $4 AND reference = $5)
 					OR (SELECT COUNT(*) FROM thunderdome.project_item_code_link WHERE item_id = $2) < $11::int
 				ON CONFLICT (item_id, kind, repository, reference) DO UPDATE SET
 					url = EXCLUDED.url, title = EXCLUDED.title, status = EXCLUDED.status,
-					author = EXCLUDED.author, branch = EXCLUDED.branch, updated_at = NOW()
+					author = EXCLUDED.author, branch = EXCLUDED.branch, draft = EXCLUDED.draft, updated_at = NOW()
 				RETURNING xmax = 0`,
 				projectID, item.id, event.Kind, event.Repository, event.Reference, event.URL, event.Title,
-				event.Status, event.Author, event.Branch, thunderdome.CodeLinkMaxPerItem,
+				event.Status, event.Author, event.Branch, thunderdome.CodeLinkMaxPerItem, event.Draft,
 			).Scan(&created)
 			if errors.Is(err, sql.ErrNoRows) {
 				continue
@@ -116,7 +153,7 @@ func (s *Service) RecordCodeEvent(ctx context.Context, projectID string, event t
 			if err != nil {
 				return fmt.Errorf("record code link error: %w", err)
 			}
-			keys = append(keys, item.key)
+			result.Linked = append(result.Linked, item.key)
 
 			// only the first time is history, the state of a pull request changes often
 			if created {
@@ -124,20 +161,202 @@ func (s *Service) RecordCodeEvent(ctx context.Context, projectID string, event t
 					return err
 				}
 			}
+
+			fired := firedCodeRule(event, known, previous, wasDraft)
+			statusID := rules[fired]
+			switch {
+			case statusID == "" || item.archived:
+			case fired == thunderdome.CodeEventMerged && !finishes[item.key]:
+			// work that is done stays done when its pull request is opened again or abandoned
+			case fired != thunderdome.CodeEventMerged && item.category == "done":
+			default:
+				moved, err := s.moveByCodeRule(ctx, tx, projectID, item.id, statusID, event.Title)
+				if err != nil {
+					return err
+				}
+				switch moved {
+				case codeRuleMoved:
+					result.Moved = append(result.Moved, item.key)
+				case codeRuleSkipped:
+					result.Skipped = append(result.Skipped, item.key)
+				}
+			}
 		}
 
 		return nil
 	})
 	if err != nil {
-		return nil, err
+		return thunderdome.CodeEventResult{}, err
 	}
 
-	return keys, nil
+	return result, nil
+}
+
+// firedCodeRule says which of a project's rules a pull request sets off for an item, none when it isn't one or its
+// state is the same as when last told of. A draft hasn't been opened for review yet.
+func firedCodeRule(event thunderdome.CodeEvent, known bool, previous string, wasDraft bool) string {
+	if event.Kind != thunderdome.CodeLinkPullRequest {
+		return ""
+	}
+	switch event.Status {
+	case thunderdome.CodeLinkMerged:
+		if !known || previous != thunderdome.CodeLinkMerged {
+			return thunderdome.CodeEventMerged
+		}
+	case thunderdome.CodeLinkClosed:
+		if !known || previous != thunderdome.CodeLinkClosed {
+			return thunderdome.CodeEventClosed
+		}
+	case thunderdome.CodeLinkOpen:
+		if !event.Draft && (!known || previous != thunderdome.CodeLinkOpen || wasDraft) {
+			return thunderdome.CodeEventOpened
+		}
+	}
+
+	return ""
+}
+
+type codeRuleOutcome int
+
+const (
+	codeRuleUnchanged codeRuleOutcome = iota
+	codeRuleMoved
+	codeRuleSkipped
+)
+
+// moveByCodeRule gives an item the status a rule asks for, as nobody's doing. A move the item's workflow doesn't
+// allow is left undone, and shows in its history, as it is no reason to refuse the code event.
+func (s *Service) moveByCodeRule(ctx context.Context, tx *sql.Tx, projectID string, itemID string, statusID string,
+	title string,
+) (codeRuleOutcome, error) {
+	var current string
+	var lastHistory int64
+	if err := tx.QueryRowContext(ctx,
+		`SELECT status_id, (SELECT COALESCE(MAX(id), 0) FROM thunderdome.project_item_history WHERE item_id = $1)
+		FROM thunderdome.project_item WHERE id = $1`, itemID,
+	).Scan(&current, &lastHistory); err != nil {
+		return codeRuleUnchanged, fmt.Errorf("get item status error: %w", err)
+	}
+	if current == statusID {
+		return codeRuleUnchanged, nil
+	}
+
+	if _, err := tx.ExecContext(ctx, `SAVEPOINT code_status_rule`); err != nil {
+		return codeRuleUnchanged, fmt.Errorf("save code status rule point error: %w", err)
+	}
+	err := s.setStatus(ctx, tx, projectID, itemID, "", statusID)
+	if err == nil {
+		if _, err := tx.ExecContext(ctx, `RELEASE SAVEPOINT code_status_rule`); err != nil {
+			return codeRuleUnchanged, fmt.Errorf("release code status rule point error: %w", err)
+		}
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.project_item_history SET source = $3 WHERE item_id = $1 AND id > $2`,
+			itemID, lastHistory, thunderdome.ItemHistorySourceCodeHost,
+		); err != nil {
+			return codeRuleUnchanged, fmt.Errorf("mark item history source error: %w", err)
+		}
+
+		return codeRuleMoved, nil
+	}
+
+	if _, rollback := tx.ExecContext(ctx, `ROLLBACK TO SAVEPOINT code_status_rule`); rollback != nil {
+		return codeRuleUnchanged, fmt.Errorf("undo code status rule error: %w", rollback)
+	}
+	var missing *thunderdome.ItemFieldsRequiredError
+	if !errors.Is(err, thunderdome.ErrItemTransitionNotAllowed) && !errors.Is(err, thunderdome.ErrItemStatusUnavailable) &&
+		!errors.As(err, &missing) {
+		return codeRuleUnchanged, err
+	}
+
+	var wanted thunderdome.ItemHistoryValue
+	if err := tx.QueryRowContext(ctx,
+		`SELECT id, name, status_key, organization_id IS NULL AND team_id IS NULL
+		FROM thunderdome.item_status WHERE id = $1`, statusID,
+	).Scan(&wanted.ID, &wanted.Name, &wanted.Key, &wanted.IsGlobal); err != nil {
+		return codeRuleUnchanged, fmt.Errorf("get wanted status error: %w", err)
+	}
+	if err := addHistorySource(ctx, tx, itemID, "", thunderdome.ItemHistorySourceCodeHost,
+		thunderdome.ItemHistoryStatusSkipped, []thunderdome.ItemHistoryValue{{Name: title}},
+		[]thunderdome.ItemHistoryValue{wanted}); err != nil {
+		return codeRuleUnchanged, err
+	}
+
+	return codeRuleSkipped, nil
+}
+
+// codeStatusRules gets the statuses a project's pull request events move work items to, by event
+func codeStatusRules(ctx context.Context, q querier, projectID string) (thunderdome.CodeStatusRules, error) {
+	rows, err := q.QueryContext(ctx,
+		`SELECT pr_event, status_id FROM thunderdome.project_code_status_rule WHERE project_id = $1`, projectID)
+	if err != nil {
+		return nil, fmt.Errorf("get code status rules error: %w", err)
+	}
+	defer rows.Close()
+
+	rules := make(thunderdome.CodeStatusRules)
+	for rows.Next() {
+		var event, statusID string
+		if err := rows.Scan(&event, &statusID); err != nil {
+			return nil, fmt.Errorf("scan code status rule error: %w", err)
+		}
+		rules[event] = statusID
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("get code status rules error: %w", err)
+	}
+
+	return rules, nil
+}
+
+// GetCodeStatusRules gets the statuses a project's pull request events move work items to, by event
+func (s *Service) GetCodeStatusRules(ctx context.Context, projectID string) (thunderdome.CodeStatusRules, error) {
+	var exists bool
+	if err := s.DB.QueryRowContext(ctx,
+		`SELECT EXISTS (SELECT 1 FROM thunderdome.project WHERE id = $1)`, projectID).Scan(&exists); err != nil {
+		return nil, fmt.Errorf("get code status rules error: %w", err)
+	}
+	if !exists {
+		return nil, thunderdome.ErrProjectNotFound
+	}
+
+	return codeStatusRules(ctx, s.DB, projectID)
+}
+
+// SetCodeStatusRules replaces a project's rules, events left out move nothing. The rules must be normalized, and
+// their statuses ones the project offers.
+func (s *Service) SetCodeStatusRules(ctx context.Context, projectID string, rules thunderdome.CodeStatusRules) error {
+	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		if len(rules) > 0 {
+			lookups, err := s.projectLookups(ctx, tx, projectID)
+			if err != nil {
+				return err
+			}
+			for _, statusID := range rules {
+				if findEntry(lookups.Statuses, statusID) == nil {
+					return thunderdome.ErrCodeStatusRuleInvalid
+				}
+			}
+		}
+
+		if _, err := tx.ExecContext(ctx,
+			`DELETE FROM thunderdome.project_code_status_rule WHERE project_id = $1`, projectID); err != nil {
+			return fmt.Errorf("clear code status rules error: %w", err)
+		}
+		for event, statusID := range rules {
+			if _, err := tx.ExecContext(ctx,
+				`INSERT INTO thunderdome.project_code_status_rule (project_id, pr_event, status_id) VALUES ($1, $2, $3)`,
+				projectID, event, statusID); err != nil {
+				return fmt.Errorf("set code status rule error: %w", err)
+			}
+		}
+
+		return nil
+	})
 }
 
 // recordCodeLink adds a code link to an item's history, as nobody's doing, and marks the item changed
 func recordCodeLink(ctx context.Context, tx *sql.Tx, itemID string, title string) error {
-	if err := addHistory(ctx, tx, itemID, "", thunderdome.ItemHistoryCodeLinks, nil,
+	if err := addHistorySource(ctx, tx, itemID, "", thunderdome.ItemHistorySourceCodeHost, thunderdome.ItemHistoryCodeLinks, nil,
 		[]thunderdome.ItemHistoryValue{{Name: title}}); err != nil {
 		return err
 	}

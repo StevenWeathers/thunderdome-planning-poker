@@ -2286,6 +2286,21 @@ const it: Translation = {
   workItemCodeLinkClosed: 'Chiusa',
   workItemHistoryCodeLinked: 'Ha collegato un commit o una pull request',
   workItemHistoryCodeHost: 'Host del codice',
+  projectCodeRulesTitle: 'Sposta gli elementi con le pull request',
+  projectCodeRulesDescription:
+    'Scegli lo stato in cui passano gli elementi quando cambia una pull request che li nomina, come in "{example:string}". Una pull request unita sposta solo il lavoro che conclude con "Fixes {example:string}" o che è nel nome del suo branch. Una bozza attende di essere pronta per la revisione e il lavoro concluso non torna indietro per una pull request aperta o chiusa. Un elemento il cui flusso di lavoro non consente lo spostamento resta dov\'è e lo segnala nella cronologia.',
+  projectCodeRulesOpened: 'Quando una pull request viene aperta',
+  projectCodeRulesMerged: 'Quando una pull request viene unita',
+  projectCodeRulesClosed: 'Quando una pull request viene chiusa senza unirla',
+  projectCodeRulesNone: 'Non cambiare lo stato',
+  projectCodeRulesSaved: 'Regole di stato salvate.',
+  projectCodeRulesSaveError: 'Impossibile salvare le regole di stato.',
+  projectCodeRulesLoadError: 'Impossibile caricare le regole di stato.',
+  workItemHistoryAutomation: 'Automazione',
+  workItemHistoryStatusSkipped:
+    "Una pull request non ha potuto spostare l'elemento in {status:string} a causa del suo flusso di lavoro",
+  workItemBranchCopy: 'Copia nome del branch',
+  workItemBranchCopied: 'Nome del branch copiato.',
   projectCodeWebhookTitle: 'Commit e pull request',
   projectCodeWebhookDescription:
     "Collega i commit e le pull request di GitHub, GitLab, Forgejo, Gitea, Bitbucket o di qualsiasi altro host di codice agli elementi di lavoro. Aggiungi l'indirizzo qui sotto ai webhook dell'host, inviagli gli eventi push e pull request e indica gli elementi di lavoro con la loro chiave, come {example:string}, nei messaggi di commit, nei titoli delle pull request o nei nomi dei branch.",

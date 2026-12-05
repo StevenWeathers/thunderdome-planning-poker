@@ -2272,6 +2272,21 @@ const ru: Translation = {
   workItemCodeLinkClosed: 'Закрыт',
   workItemHistoryCodeLinked: 'Связан коммит или pull request',
   workItemHistoryCodeHost: 'Хостинг кода',
+  projectCodeRulesTitle: 'Перемещать рабочие элементы с pull request',
+  projectCodeRulesDescription:
+    'Выберите статус, в который переходят рабочие элементы, когда меняется pull request, упоминающий их, как в "{example:string}". Влитый pull request перемещает только работу, которую завершает словами "Fixes {example:string}" или которая указана в названии ветки. Черновик ждёт готовности к проверке, а завершённая работа не возвращается назад из-за открытого или закрытого pull request. Элемент, чей рабочий процесс не допускает перемещения, остаётся на месте и сообщает об этом в истории.',
+  projectCodeRulesOpened: 'Когда pull request открыт',
+  projectCodeRulesMerged: 'Когда pull request влит',
+  projectCodeRulesClosed: 'Когда pull request закрыт без слияния',
+  projectCodeRulesNone: 'Не менять статус',
+  projectCodeRulesSaved: 'Правила статусов сохранены.',
+  projectCodeRulesSaveError: 'Не удалось сохранить правила статусов.',
+  projectCodeRulesLoadError: 'Не удалось загрузить правила статусов.',
+  workItemHistoryAutomation: 'Автоматизация',
+  workItemHistoryStatusSkipped:
+    'Pull request не смог переместить элемент в {status:string} из-за его рабочего процесса',
+  workItemBranchCopy: 'Копировать имя ветки',
+  workItemBranchCopied: 'Имя ветки скопировано.',
   projectCodeWebhookTitle: 'Коммиты и pull request’ы',
   projectCodeWebhookDescription:
     'Связывайте коммиты и pull request’ы GitHub, GitLab, Forgejo, Gitea, Bitbucket или любого другого хостинга кода с рабочими элементами. Добавьте адрес ниже в вебхуки хостинга, отправляйте ему события push и pull request и указывайте рабочие элементы по их ключу, например {example:string}, в сообщениях коммитов, заголовках pull request’ов или названиях веток.',

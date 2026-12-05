@@ -82,6 +82,7 @@
     attachments: '',
     webLinks: '',
     codeLinks: '',
+    statusSkipped: '',
     flag: '',
     flagCleared: '',
     archived: '',
@@ -148,7 +149,12 @@
       {#each changes as change (change[0].id)}
         {@const first = change[0]}
         {@const name =
-          first.user?.name ?? (first.field === 'codeLinks' ? $LL.workItemHistoryCodeHost() : $LL.commentDeletedUser())}
+          first.user?.name ??
+          (first.field === 'codeLinks' || first.source === 'codeHost'
+            ? $LL.workItemHistoryCodeHost()
+            : first.source === 'automation'
+              ? $LL.workItemHistoryAutomation()
+              : $LL.commentDeletedUser())}
         <li class="py-3" data-testid="history-change">
           <div class="flex flex-wrap items-center gap-2 text-sm">
             {#if first.user}
@@ -203,6 +209,9 @@
                 {:else if entry.field === 'codeLinks'}
                   {$LL.workItemHistoryCodeLinked()}:
                   <bdi dir="auto">{entry.to[0]?.name ?? ''}</bdi>
+                {:else if entry.field === 'statusSkipped'}
+                  {$LL.workItemHistoryStatusSkipped({ status: describe('status', entry.to) })}
+                  {#if entry.from[0]?.name}<bdi dir="auto">({entry.from[0].name})</bdi>{/if}
                 {:else if entry.field === 'flag'}
                   {@const reason = (entry.to[0] ?? entry.from[0])?.name ?? ''}
                   {entry.to.length

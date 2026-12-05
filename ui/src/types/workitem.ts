@@ -74,6 +74,7 @@ export type ItemHistoryField =
   | 'attachments'
   | 'webLinks'
   | 'codeLinks'
+  | 'statusSkipped'
   | 'flag'
   | 'flagCleared'
   | 'created'
@@ -115,6 +116,8 @@ export type ItemHistoryEntry = {
   from: ItemHistoryValue[];
   to: ItemHistoryValue[];
   user: ItemAssignee | null;
+  /** what made the change when it wasn't a person */
+  source?: 'codeHost' | 'automation';
   createdAt: string;
 };
 
@@ -373,3 +376,8 @@ export interface CustomField {
   options: string[];
   sortOrder: number;
 }
+
+export type CodeStatusEvent = 'opened' | 'merged' | 'closed';
+
+/** the status an item moves to when a pull request that names it is opened, merged or closed, by event */
+export type CodeStatusRules = Partial<Record<CodeStatusEvent, string>>;

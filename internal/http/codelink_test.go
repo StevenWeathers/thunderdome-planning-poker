@@ -20,13 +20,17 @@ import (
 
 type codeLinkStub struct {
 	WorkItemDataSvc
-	secret     string
-	secretErr  error
-	recordErr  error
-	recorded   []thunderdome.CodeEvent
-	rotated    bool
-	deleted    bool
-	linkedKeys []string
+	secret      string
+	secretErr   error
+	recordErr   error
+	recorded    []thunderdome.CodeEvent
+	rotated     bool
+	deleted     bool
+	linkedKeys  []string
+	movedKeys   []string
+	skippedKeys []string
+	rules       thunderdome.CodeStatusRules
+	rulesErr    error
 }
 
 func (s *codeLinkStub) GetCodeWebhookSecret(context.Context, string) (string, error) {
@@ -36,9 +40,19 @@ func (s *codeLinkStub) GetCodeWebhookSecret(context.Context, string) (string, er
 	return s.secret, nil
 }
 
-func (s *codeLinkStub) RecordCodeEvent(_ context.Context, _ string, event thunderdome.CodeEvent) ([]string, error) {
+func (s *codeLinkStub) RecordCodeEvent(_ context.Context, _ string, event thunderdome.CodeEvent,
+) (thunderdome.CodeEventResult, error) {
 	s.recorded = append(s.recorded, event)
-	return s.linkedKeys, s.recordErr
+	return thunderdome.CodeEventResult{Linked: s.linkedKeys, Moved: s.movedKeys, Skipped: s.skippedKeys}, s.recordErr
+}
+
+func (s *codeLinkStub) GetCodeStatusRules(context.Context, string) (thunderdome.CodeStatusRules, error) {
+	return s.rules, nil
+}
+
+func (s *codeLinkStub) SetCodeStatusRules(_ context.Context, _ string, rules thunderdome.CodeStatusRules) error {
+	s.rules = rules
+	return s.rulesErr
 }
 
 func (s *codeLinkStub) ListItemCodeLinks(context.Context, string, string) ([]*thunderdome.ItemCodeLink, error) {
@@ -191,6 +205,61 @@ func TestCodeWebhookManagement(t *testing.T) {
 			}
 			if tt.status == http.StatusOK && tt.method == http.MethodDelete {
 				assert.True(t, stub.deleted)
+			}
+		})
+	}
+}
+
+func TestCodeWebhookReportsMoves(t *testing.T) {
+	stub := &codeLinkStub{secret: "s3cret", linkedKeys: []string{"TD-1", "TD-2"}, movedKeys: []string{"TD-1"},
+		skippedKeys: []string{"TD-2"}}
+	handler := codeLinkHandler("", stub)
+	body := `{"kind":"pullRequest","reference":"1","url":"https://h.example/p/1","title":"Fixes TD-1","status":"merged"}`
+	req := httptest.NewRequest(http.MethodPost, codeWebhookPath+"?token=s3cret", strings.NewReader(body))
+	rec := httptest.NewRecorder()
+
+	handler.ServeHTTP(rec, req)
+
+	assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	assert.Contains(t, rec.Body.String(), `"moved":["TD-1"]`)
+	assert.Contains(t, rec.Body.String(), `"skipped":["TD-2"]`)
+}
+
+func TestCodeStatusRules(t *testing.T) {
+	const status = "6f1c7e0a-0000-4000-8000-000000000001"
+	path := "/api/projects/" + scopeProjectID + "/code-webhook/status-rules"
+	tests := []struct {
+		name     string
+		method   string
+		role     string
+		body     string
+		rulesErr error
+		status   int
+		want     thunderdome.CodeStatusRules
+	}{
+		{"an admin reads the rules", http.MethodGet, "ADMIN", "", nil, http.StatusOK, nil},
+		{"a member can't read them", http.MethodGet, "MEMBER", "", nil, http.StatusForbidden, nil},
+		{"an admin sets them", http.MethodPut, "ADMIN", `{"merged":"` + status + `","opened":""}`, nil, http.StatusOK,
+			thunderdome.CodeStatusRules{"merged": status}},
+		{"a member can't set them", http.MethodPut, "MEMBER", `{"merged":"` + status + `"}`, nil, http.StatusForbidden, nil},
+		{"an event that doesn't exist", http.MethodPut, "ADMIN", `{"reviewed":"` + status + `"}`, nil,
+			http.StatusBadRequest, nil},
+		{"a status that is not an ID", http.MethodPut, "ADMIN", `{"merged":"done"}`, nil, http.StatusBadRequest, nil},
+		{"a status the project doesn't offer", http.MethodPut, "ADMIN", `{"merged":"` + status + `"}`,
+			thunderdome.ErrCodeStatusRuleInvalid, http.StatusBadRequest, nil},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &codeLinkStub{rulesErr: tt.rulesErr}
+			req := httptest.NewRequest(tt.method, path, strings.NewReader(tt.body))
+			rec := httptest.NewRecorder()
+
+			codeLinkHandler(tt.role, stub).ServeHTTP(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			if tt.want != nil {
+				assert.Equal(t, tt.want, stub.rules)
 			}
 		})
 	}

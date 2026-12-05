@@ -1389,7 +1389,8 @@ request** on GitLab) events:
 - **Any other host or a script:** `POST` JSON to the address, with the secret as `?token=`, as a bearer token or as an
   `X-Hub-Signature-256` signature. The body is an object, or a list of them, with `kind` (`commit` or `pullRequest`),
   `reference` (the commit hash or pull request number), `url`, and optionally `repository`, `title`, `status` (`open`,
-  `merged` or `closed`), `author`, `branch`, `text` and `itemKeys` (keys of the work items to link).
+  `merged` or `closed`), `author`, `branch`, `text`, `draft` (a pull request not ready for review) and `itemKeys` (keys of
+  the work items to link).
 
 **Linking.** A commit or pull request is linked to the work items of the project whose keys it names, such as `TD-12`, in
 its message, title, description or branch name, in any case (`feature/td-12-fix` links TD-12). Keys of other projects
@@ -1398,6 +1399,27 @@ are ignored. A pull request is updated as its title and state change, and shows 
 - Everyone who can see the item can see its commits and pull requests. Only the first link shows in the item's history.
 - An item keeps up to 200 commits and pull requests, and a push is read up to its first 100 commits.
 - Removing the webhook stops new links, those already made stay.
+
+**Moving work with pull requests.** Under the webhook, **Move work items with pull requests** gives each of three
+events a status, and a work item a pull request names moves to it when that happens. The rules are free, off until
+chosen, and only project admins set them.
+
+- **Opened** moves every work item the pull request names, once it is ready for review. A draft waits, and moves
+  them when it is made ready.
+- **Merged** moves only the work the pull request says it finishes, with a keyword before the key (`fix`, `fixes`,
+  `fixed`, `close`, `closes`, `closed`, `resolve`, `resolves`, `resolved`, as in `Fixes TD-12, TD-13`) in its title or
+  description, or that has its key in the pull request's branch name. Work that is only mentioned stays where it is.
+- **Closed** (without merging) moves every work item the pull request names, as when it was abandoned.
+- A rule fires when the pull request's state changes, not each time the host tells of it, so someone moving the work
+  by hand afterwards isn't overruled by a new title or a new commit. Reopening a closed pull request fires **opened**
+  again.
+- Finished work is not moved back by an opened or closed pull request, and archived work is never moved. A move the
+  work item's workflow doesn't allow, or whose required fields aren't filled, is not made, and the item's history says
+  so. The webhook's answer lists the keys that were `moved` and those `skipped`.
+- Moves show in the item's history as made by the code host, and its watchers are told of the status change.
+  Commits link work items but never move them.
+- **Copy branch name**, in an item's **Actions** menu and the command palette, copies a name such as
+  `td-12-add-votes-to-polls`, which the host links back to the item.
 
 ### Time tracking
 
