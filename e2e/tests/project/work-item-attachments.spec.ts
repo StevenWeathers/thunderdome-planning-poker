@@ -2,6 +2,7 @@ import { expect, test } from "@fixtures/test-setup";
 import type { Page } from "@playwright/test";
 import { LoginPage } from "@fixtures/pages/login-page";
 import { ProjectItemsPage } from "@fixtures/pages/project-items-page";
+import { uniqueSuffix } from "@fixtures/random";
 
 // users seeded by createUser have this password
 const password = "kentRules!";
@@ -21,7 +22,7 @@ test.describe("Project work item attachments", { tag: ["@project"] }, () => {
     testDatabase,
   }) => {
     const { seeder, pool } = testDatabase;
-    const run = `t${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `t${uniqueSuffix()}`;
     const first = await seeder.createUser(`AA ${run}`, `attach-a-${run}@thunderdome.dev`);
     const second = await seeder.createUser(`AB ${run}`, `attach-b-${run}@thunderdome.dev`);
     await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = ANY($1)", [

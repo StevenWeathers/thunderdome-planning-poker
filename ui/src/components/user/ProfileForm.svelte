@@ -7,10 +7,7 @@
   import LL, { locale, setLocale } from '../../i18n/i18n-svelte';
   import UserAvatar from './UserAvatar.svelte';
   import AvatarUpload from './AvatarUpload.svelte';
-  import SetupMFA from '../auth/SetupMFA.svelte';
-  import RemoveMFA from '../auth/RemoveMFA.svelte';
-  import PasskeyManager from './PasskeyManager.svelte';
-  import { passkeysSupported } from '../auth/passkey';
+  import EmailVerificationActions from './EmailVerificationActions.svelte';
   import { user } from '../../stores';
   import LocaleSwitcher from '../forms/LocaleInput.svelte';
   import type { Locales } from '../../i18n/i18n-types';
@@ -30,9 +27,9 @@
 
   interface Props {
     profile?: any;
-    credential: any;
     handleUpdate?: any;
-    toggleUpdatePassword: any;
+    /** shows a cancel button when given */
+    handleCancel?: () => void;
     notifications: NotificationService;
     xfetch: ApiClient;
   }
@@ -52,16 +49,19 @@
       verified: false,
       theme: 'auto',
     }),
-    credential = $bindable(),
     handleUpdate = () => {},
-    toggleUpdatePassword,
+    handleCancel,
     notifications,
     xfetch,
   }: Props = $props();
 
-  const { AvatarService, LdapEnabled, HeaderAuthEnabled, OIDCAuthEnabled, MagicLinkRequired } = AppConfig;
+  const { AvatarService, LdapEnabled, HeaderAuthEnabled, OIDCAuthEnabled } = AppConfig;
 
-  const themes = ['auto', 'light', 'dark'];
+  const themes = $derived([
+    { value: 'auto', label: $LL.themeAuto() },
+    { value: 'light', label: $LL.themeLight() },
+    { value: 'dark', label: $LL.themeDark() },
+  ]);
   const configurableAvatarServices = ['gravatar', 'robohash', 'govatar'];
   const isAvatarConfigurable = configurableAvatarServices.includes(AvatarService);
   const avatarOptions = {
@@ -92,50 +92,6 @@
     } else {
       handleUpdate(p);
     }
-  }
-
-  let showMFASetup = $state(false);
-
-  function toggleMfaSetup() {
-    showMFASetup = !showMFASetup;
-  }
-
-  function handleMfaSetupCompletion() {
-    credential.mfa_enabled = true;
-    toggleMfaSetup();
-  }
-
-  let showMfaRemove = $state(false);
-
-  function toggleMfaRemove() {
-    showMfaRemove = !showMfaRemove;
-  }
-
-  function handleMfaRemove() {
-    credential.mfa_enabled = false;
-    toggleMfaRemove();
-  }
-
-  function requestVerifyEmail(e: Event) {
-    e.preventDefault();
-    xfetch(`/api/users/${profile.id}/request-verify`, { method: 'POST' })
-      .then(function () {
-        notifications.success($LL.requestVerifyEmailSuccess());
-      })
-      .catch(function () {
-        notifications.danger($LL.requestVerifyEmailFailure());
-      });
-  }
-
-  function requestEmailChange(e: Event) {
-    e.preventDefault();
-    xfetch(`/api/users/${profile.id}/email-change`, { method: 'POST' })
-      .then(function () {
-        notifications.success($LL.requestEmailChangeSuccess(), 2500);
-      })
-      .catch(function () {
-        notifications.danger($LL.requestEmailChangeError());
-      });
   }
 
   // a picture that was uploaded stands in place of choosing an avatar, until it is removed
@@ -182,31 +138,7 @@
       </span>
 
       {#if profile.rank && profile.rank !== 'GUEST'}
-        {#if !profile.verified || (!LdapEnabled && !HeaderAuthEnabled && !OIDCAuthEnabled)}
-          <span class="inline-flex items-center gap-2">
-            {#if !profile.verified}
-              <button
-                class="inline-block align-baseline font-bold text-sm text-blue-500
-                                                hover:text-blue-800"
-                onclick={requestVerifyEmail}
-                data-testid="request-verify"
-                type="button"
-                >{$LL.requestVerifyEmail()}
-              </button>
-            {/if}
-
-            {#if !LdapEnabled && !HeaderAuthEnabled && !OIDCAuthEnabled}
-              <button
-                class="inline-block align-baseline font-bold text-sm text-blue-500
-                                                hover:text-blue-800"
-                onclick={requestEmailChange}
-                data-testid="request-email-change"
-                type="button"
-                >{$LL.changeEmail()}
-              </button>
-            {/if}
-          </span>
-        {/if}
+        <EmailVerificationActions userId={profile.id} verified={profile.verified} {xfetch} {notifications} />
       {/if}
     </label>
     <TextInput
@@ -218,24 +150,6 @@
       icon={Mail}
     />
   </div>
-
-  {#if profile.rank !== 'GUEST' && credential}
-    <div class="mb-4">
-      <p class="block text-gray-700 dark:text-gray-400 font-bold mb-2">
-        {$LL.mfa2faLabel()}
-      </p>
-      {#if !credential.mfa_enabled}
-        <HollowButton color="teal" onClick={toggleMfaSetup}>{$LL.mfa2faSetup()}</HollowButton>
-      {:else}
-        <HollowButton color="red" onClick={toggleMfaRemove}>{$LL.mfa2faRemove()}</HollowButton>
-      {/if}
-    </div>
-  {/if}
-
-  <!-- passkeys belong to the person logged in, so an admin editing someone else doesn't get them -->
-  {#if profile.rank !== 'GUEST' && credential && profile.id === $user.id && AppConfig.PasskeyEnabled && passkeysSupported()}
-    <PasskeyManager {xfetch} {notifications} mfaEnabled={!!credential.mfa_enabled} />
-  {/if}
 
   <div class="mb-4">
     <label class="block text-gray-700 dark:text-gray-400 font-bold mb-2" for="yourCountry">
@@ -287,13 +201,13 @@
   </div>
 
   <div class="mb-4">
-    <label class="block text-gray-700 dark:text-gray-400 font-bold mb-2" for="yourCountry">
+    <label class="block text-gray-700 dark:text-gray-400 font-bold mb-2" for="theme">
       {$LL.theme()}
     </label>
     <SelectInput bind:value={profile.theme} id="theme" name="theme">
       {#each themes as theme}
-        <option value={theme}>
-          {theme}
+        <option value={theme.value}>
+          {theme.label}
         </option>
       {/each}
     </SelectInput>
@@ -350,32 +264,14 @@
     </div>
   {/if}
 
-  <div>
-    <div class="text-right">
-      {#if profile.rank && profile.rank !== 'GUEST'}
-        {#if !LdapEnabled && !HeaderAuthEnabled && !OIDCAuthEnabled && !MagicLinkRequired && toggleUpdatePassword}
-          <button
-            type="button"
-            class="inline-block align-baseline font-bold
-                                    text-sm text-blue-500 hover:text-blue-800 me-4"
-            onclick={toggleUpdatePassword}
-            data-testid="toggle-updatepassword"
-          >
-            {$LL.updatePassword()}
-          </button>
-        {/if}
-      {/if}
-      <SolidButton type="submit" disabled={updateDisabled}>
-        {$LL.updateProfile()}
-      </SolidButton>
-    </div>
+  <div class="flex justify-end gap-2">
+    {#if handleCancel}
+      <HollowButton onClick={handleCancel} testid="profile-edit-cancel">
+        {$LL.cancel()}
+      </HollowButton>
+    {/if}
+    <SolidButton type="submit" disabled={updateDisabled}>
+      {$LL.updateProfile()}
+    </SolidButton>
   </div>
 </form>
-
-{#if showMFASetup}
-  <SetupMFA {notifications} {xfetch} toggleSetup={toggleMfaSetup} handleComplete={handleMfaSetupCompletion} />
-{/if}
-
-{#if showMfaRemove}
-  <RemoveMFA toggleRemove={toggleMfaRemove} handleComplete={handleMfaRemove} {xfetch} {notifications} />
-{/if}

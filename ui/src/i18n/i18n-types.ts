@@ -2567,6 +2567,78 @@ type RootTranslation = {
 	 */
 	deleteAccountWarningStatement: string
 	/**
+	 * P​e​r​m​a​n​e​n​t​l​y​ ​d​e​l​e​t​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t​.​ ​T​h​i​s​ ​c​a​n​n​o​t​ ​b​e​ ​u​n​d​o​n​e​.
+	 */
+	deleteAccountDescription: string
+	/**
+	 * P​r​o​f​i​l​e​ ​s​e​c​t​i​o​n​s
+	 */
+	profileTabsLabel: string
+	/**
+	 * E​x​t​e​r​n​a​l​ ​C​o​n​n​e​c​t​i​o​n​s
+	 */
+	profileTabConnections: string
+	/**
+	 * S​e​c​u​r​i​t​y
+	 */
+	profileTabSecurity: string
+	/**
+	 * N​o​t​i​f​i​c​a​t​i​o​n​s
+	 */
+	profileTabNotifications: string
+	/**
+	 * E​d​i​t​ ​P​r​o​f​i​l​e
+	 */
+	profileEdit: string
+	/**
+	 * N​o​t​ ​s​e​t
+	 */
+	profileNotSet: string
+	/**
+	 * N​o​t​ ​v​e​r​i​f​i​e​d
+	 */
+	profileEmailNotVerified: string
+	/**
+	 * G​a​m​e​ ​n​o​t​i​f​i​c​a​t​i​o​n​s
+	 */
+	profileGameNotifications: string
+	/**
+	 * O​n
+	 */
+	profileOn: string
+	/**
+	 * O​f​f
+	 */
+	profileOff: string
+	/**
+	 * M​a​t​c​h​ ​s​y​s​t​e​m
+	 */
+	themeAuto: string
+	/**
+	 * L​i​g​h​t
+	 */
+	themeLight: string
+	/**
+	 * D​a​r​k
+	 */
+	themeDark: string
+	/**
+	 * C​h​a​n​g​e​ ​t​h​e​ ​p​a​s​s​w​o​r​d​ ​y​o​u​ ​s​i​g​n​ ​i​n​ ​w​i​t​h​.​ ​Y​o​u​ ​w​i​l​l​ ​b​e​ ​a​s​k​e​d​ ​f​o​r​ ​y​o​u​r​ ​c​u​r​r​e​n​t​ ​p​a​s​s​w​o​r​d​.
+	 */
+	securityPasswordDescription: string
+	/**
+	 * A​s​k​ ​f​o​r​ ​a​ ​c​o​d​e​ ​f​r​o​m​ ​a​n​ ​a​u​t​h​e​n​t​i​c​a​t​o​r​ ​a​p​p​ ​w​h​e​n​ ​y​o​u​ ​s​i​g​n​ ​i​n​.
+	 */
+	securityMfaDescription: string
+	/**
+	 * A​P​I​ ​k​e​y​s​ ​l​e​t​ ​y​o​u​r​ ​o​w​n​ ​s​c​r​i​p​t​s​ ​a​n​d​ ​t​o​o​l​s​ ​u​s​e​ ​t​h​e​ ​T​h​u​n​d​e​r​d​o​m​e​ ​A​P​I​ ​a​s​ ​y​o​u​.
+	 */
+	apiKeysDescription: string
+	/**
+	 * Y​o​u​ ​d​o​n​'​t​ ​h​a​v​e​ ​a​n​y​ ​A​P​I​ ​k​e​y​s​ ​y​e​t​.
+	 */
+	apiKeysEmpty: string
+	/**
 	 * C​o​n​f​i​r​m​ ​D​e​l​e​t​e
 	 */
 	deleteConfirmButton: string
@@ -11938,6 +12010,78 @@ export type TranslationFunctions = {
 	 * Are you sure you want to delete your account?
 	 */
 	deleteAccountWarningStatement: () => LocalizedString
+	/**
+	 * Permanently delete your account. This cannot be undone.
+	 */
+	deleteAccountDescription: () => LocalizedString
+	/**
+	 * Profile sections
+	 */
+	profileTabsLabel: () => LocalizedString
+	/**
+	 * External Connections
+	 */
+	profileTabConnections: () => LocalizedString
+	/**
+	 * Security
+	 */
+	profileTabSecurity: () => LocalizedString
+	/**
+	 * Notifications
+	 */
+	profileTabNotifications: () => LocalizedString
+	/**
+	 * Edit Profile
+	 */
+	profileEdit: () => LocalizedString
+	/**
+	 * Not set
+	 */
+	profileNotSet: () => LocalizedString
+	/**
+	 * Not verified
+	 */
+	profileEmailNotVerified: () => LocalizedString
+	/**
+	 * Game notifications
+	 */
+	profileGameNotifications: () => LocalizedString
+	/**
+	 * On
+	 */
+	profileOn: () => LocalizedString
+	/**
+	 * Off
+	 */
+	profileOff: () => LocalizedString
+	/**
+	 * Match system
+	 */
+	themeAuto: () => LocalizedString
+	/**
+	 * Light
+	 */
+	themeLight: () => LocalizedString
+	/**
+	 * Dark
+	 */
+	themeDark: () => LocalizedString
+	/**
+	 * Change the password you sign in with. You will be asked for your current password.
+	 */
+	securityPasswordDescription: () => LocalizedString
+	/**
+	 * Ask for a code from an authenticator app when you sign in.
+	 */
+	securityMfaDescription: () => LocalizedString
+	/**
+	 * API keys let your own scripts and tools use the Thunderdome API as you.
+	 */
+	apiKeysDescription: () => LocalizedString
+	/**
+	 * You don't have any API keys yet.
+	 */
+	apiKeysEmpty: () => LocalizedString
 	/**
 	 * Confirm Delete
 	 */

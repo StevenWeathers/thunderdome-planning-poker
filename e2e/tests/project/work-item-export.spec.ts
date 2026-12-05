@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { expect, test } from "@fixtures/test-setup";
 import { LoginPage } from "@fixtures/pages/login-page";
 import { ProjectItemsPage } from "@fixtures/pages/project-items-page";
+import { uniqueSuffix } from "@fixtures/random";
 
 // users seeded by createUser have this password
 const password = "kentRules!";
@@ -9,7 +10,7 @@ const password = "kentRules!";
 test.describe("Project work item export", { tag: "@project" }, () => {
   test("downloads chosen work items and prints one alone", async ({ page, testDatabase }) => {
     const { seeder, pool } = testDatabase;
-    const run = `x${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `x${uniqueSuffix()}`;
     const member = await seeder.createUser(`XM ${run}`, `export-items-${run}@thunderdome.dev`);
     await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [member.id]);
     const org = await seeder.createOrganization(`Export Org ${run}`, member.id);

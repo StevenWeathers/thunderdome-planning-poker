@@ -1,6 +1,7 @@
 import { expect, test } from "@fixtures/test-setup";
 import { LoginPage } from "@fixtures/pages/login-page";
 import { ProjectItemsPage } from "@fixtures/pages/project-items-page";
+import { uniqueSuffix } from "@fixtures/random";
 
 // users seeded by createUser have this password
 const password = "kentRules!";
@@ -8,7 +9,7 @@ const password = "kentRules!";
 test.describe("Project work item clone", { tag: ["@project"] }, () => {
   test("an item is cloned and the clone opens", async ({ page, testDatabase }) => {
     const { seeder, pool } = testDatabase;
-    const run = `t${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `t${uniqueSuffix()}`;
     const user = await seeder.createUser(`CL ${run}`, `clone-${run}@thunderdome.dev`);
     await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
     const team = await seeder.createUserTeam(`Clone Team ${run}`, user.id);

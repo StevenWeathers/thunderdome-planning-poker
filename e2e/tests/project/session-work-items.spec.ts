@@ -1,6 +1,7 @@
 import { expect, test } from "@fixtures/test-setup";
 import { LoginPage } from "@fixtures/pages/login-page";
 import { RetroPage } from "@fixtures/pages/retro-page";
+import { uniqueSuffix } from "@fixtures/random";
 
 // users seeded by createUser have this password
 const password = "kentRules!";
@@ -11,7 +12,7 @@ test.describe("Work items made from retros", { tag: ["@project"] }, () => {
     testDatabase,
   }) => {
     const { seeder, pool } = testDatabase;
-    const run = `t${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `t${uniqueSuffix()}`;
     const user = await seeder.createUser(`SW ${run}`, `session-work-${run}@thunderdome.dev`);
     await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
     const team = await seeder.createUserTeam(`Session Team ${run}`, user.id);

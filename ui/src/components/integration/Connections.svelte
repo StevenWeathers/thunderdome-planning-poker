@@ -115,7 +115,7 @@
   });
 </script>
 
-<div class="ms-8">
+<div>
   <div class="flex w-full flex-wrap gap-2">
     <div class="flex-1">
       <h2 class="text-2xl md:text-3xl font-semibold font-rajdhani uppercase mb-2 dark:text-white">

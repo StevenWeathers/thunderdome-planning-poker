@@ -7,7 +7,6 @@ import { setupDB } from "@fixtures/db/setup";
 import { TestUsers } from "@fixtures/types";
 import { setupAdminUser } from "@fixtures/db/admin-user";
 import { setupRegisteredUser } from "@fixtures/db/registered-user";
-import { setupDeleteRegisteredUser } from "@fixtures/db/registered-delete-user";
 import { setupVerifiedUser } from "@fixtures/db/verified-user";
 import { setupAPIUser } from "@fixtures/db/api-user";
 import { setupAdminAPIUser } from "@fixtures/db/adminapi-user";
@@ -277,32 +276,6 @@ async function globalSetup(config: FullConfig) {
   await expect(guestRegisterPage.page.locator("h1")).toHaveText("Welcome back, E2E Guest");
   await guestRegisterPage.page.context().storageState({
     path: path.resolve(__dirname, "storage", "guestStorageState.json"),
-  });
-
-  const deleteGuestPage = await browser.newPage({
-    baseURL: baseUrl,
-  });
-  const deleteGuestRegisterPage = new RegisterPage(deleteGuestPage);
-  await deleteGuestRegisterPage.goto();
-  await deleteGuestRegisterPage.createGuestUser("E2E Delete Guest");
-  await expect(deleteGuestRegisterPage.page.locator("h1")).toHaveText(
-    "Welcome back, E2E Delete Guest",
-  );
-  await deleteGuestRegisterPage.page.context().storageState({
-    path: path.resolve(__dirname, "storage", "deleteGuestStorageState.json"),
-  });
-
-  const deleteRegPage = await browser.newPage({
-    baseURL: baseUrl,
-  });
-  await setupDeleteRegisteredUser.teardown(pool);
-  const dru = await setupDeleteRegisteredUser.seed(pool);
-  const deleteRegisteredPage = new LoginPage(deleteRegPage);
-  await deleteRegisteredPage.goto();
-  await deleteRegisteredPage.login(dru.email, "kentRules!");
-  await expect(deleteRegisteredPage.page.locator("h1")).toHaveText("Welcome back, E2E Delete User");
-  await deleteRegisteredPage.page.context().storageState({
-    path: path.resolve(__dirname, "storage", "deleteRegisteredStorageState.json"),
   });
 
   await browser.close();

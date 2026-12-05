@@ -21,6 +21,21 @@ describe('DeleteConfirmation component', () => {
     expect(stub).toHaveBeenCalled();
   });
 
+  it('does not submit a form it is shown inside', async () => {
+    const handleDelete = vi.fn();
+    const submitted = vi.fn((e: Event) => e.preventDefault());
+    const form = document.createElement('form');
+    form.addEventListener('submit', submitted);
+    document.body.appendChild(form);
+    render(DeleteConfirmation, { target: form, props: { handleDelete } } as any);
+
+    await page.getByRole('button', { name: 'Confirm Delete' }).click();
+
+    expect(handleDelete).toHaveBeenCalled();
+    expect(submitted).not.toHaveBeenCalled();
+    form.remove();
+  });
+
   it('should not fire handleDelete when cancel and instead fire toggleDelete', async () => {
     const handleDelete = vi.fn();
     const toggleDelete = vi.fn();

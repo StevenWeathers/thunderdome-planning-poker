@@ -8,6 +8,9 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
+// notificationSettingsPath opens the profile on the tab where people choose what they are emailed about
+const notificationSettingsPath = "profile?tab=notifications"
+
 // itemEmailSummary says what happened to the item, in the way the app's notifications do
 func itemEmailSummary(n thunderdome.QueuedItemEmail) string {
 	actor := n.Actor
@@ -97,7 +100,7 @@ func (s *Service) sendRoadmapNotification(n thunderdome.QueuedItemEmail) error {
 			},
 			Outros: []string{
 				"You get this email because of your Thunderdome notification settings. " +
-					"Choose what you are emailed about on your profile: " + s.Config.AppURL + "profile",
+					"Choose what you are emailed about on your profile: " + s.Config.AppURL + notificationSettingsPath,
 			},
 		},
 	)
@@ -132,7 +135,7 @@ func (s *Service) SendItemNotification(n thunderdome.QueuedItemEmail) error {
 			},
 			Outros: []string{
 				"You get this email because of your Thunderdome notification settings. " +
-					"Choose what you are emailed about on your profile: " + s.Config.AppURL + "profile",
+					"Choose what you are emailed about on your profile: " + s.Config.AppURL + notificationSettingsPath,
 			},
 		},
 	)

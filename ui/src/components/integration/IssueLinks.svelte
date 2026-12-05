@@ -201,7 +201,7 @@
         {#if loaded && connections.length === 0}
           <p class="text-sm dark:text-gray-300">
             {$LL.issueNoConnection()}
-            <a href={appRoutes.profile} target="_blank" class="text-blue-700 dark:text-sky-400 underline">
+            <a href="{appRoutes.profile}?tab=connections" target="_blank" class="text-blue-700 dark:text-sky-400 underline">
               {$LL.jiraImportProfileLink()}
             </a>
           </p>

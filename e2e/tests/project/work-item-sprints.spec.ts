@@ -2,6 +2,7 @@ import { expect, test } from "@fixtures/test-setup";
 import { LoginPage } from "@fixtures/pages/login-page";
 import { ProjectItemsPage } from "@fixtures/pages/project-items-page";
 import type { Locator, Page } from "@playwright/test";
+import { uniqueSuffix } from "@fixtures/random";
 
 // users seeded by createUser have this password
 const password = "kentRules!";
@@ -29,7 +30,7 @@ test.describe("Project sprints", { tag: ["@project"] }, () => {
     // tall enough that nothing scrolls while dragging
     await page.setViewportSize({ width: 1280, height: 1100 });
     const { seeder, pool } = testDatabase;
-    const run = `s${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `s${uniqueSuffix()}`;
     const member = await seeder.createUser(`SM ${run}`, `sprint-${run}@thunderdome.dev`);
     await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [member.id]);
     const org = await seeder.createOrganization(`Sprint Org ${run}`, member.id);

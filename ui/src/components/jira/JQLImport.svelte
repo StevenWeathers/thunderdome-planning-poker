@@ -168,7 +168,7 @@
         : github
           ? $LL.githubImportNoConnection()
           : $LL.jiraImportNoConnection()}
-    <a href={appRoutes.profile} class="info-banner-link" target="_blank">{$LL.jiraImportProfileLink()}</a>
+    <a href="{appRoutes.profile}?tab=connections" class="info-banner-link" target="_blank">{$LL.jiraImportProfileLink()}</a>
   </p>
 {:else if loaded}
   <div class="select-wrapper">

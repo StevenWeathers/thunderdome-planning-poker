@@ -334,8 +334,6 @@
         handleUpdate={handleUserEdit}
         {xfetch}
         {notifications}
-        credential={null}
-        toggleUpdatePassword={() => {}}
       />
     </Modal>
   {/if}

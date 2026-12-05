@@ -2,6 +2,7 @@ import { expect, test } from "@fixtures/test-setup";
 import { LoginPage } from "@fixtures/pages/login-page";
 import { ProjectItemsPage } from "@fixtures/pages/project-items-page";
 import { TeamCheckinPage } from "@fixtures/pages/checkin-page";
+import { uniqueSuffix } from "@fixtures/random";
 
 // users seeded by createUser have this password
 const password = "kentRules!";
@@ -13,7 +14,7 @@ test.describe("Work items in check-ins", { tag: ["@project", "@checkin"] }, () =
     testDatabase,
   }) => {
     const { seeder, pool } = testDatabase;
-    const run = `t${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `t${uniqueSuffix()}`;
     const author = await seeder.createUser(`CI ${run}`, `checkin-a-${run}@thunderdome.dev`);
     const teammate = await seeder.createUser(`CT ${run}`, `checkin-b-${run}@thunderdome.dev`);
     await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = ANY($1)", [
@@ -77,7 +78,7 @@ test.describe("Work items in check-ins", { tag: ["@project", "@checkin"] }, () =
     testDatabase,
   }) => {
     const { seeder, pool } = testDatabase;
-    const run = `t${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `t${uniqueSuffix()}`;
     const author = await seeder.createUser(`CA ${run}`, `checkin-api-${run}@thunderdome.dev`);
     await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [author.id]);
     const team = await seeder.createUserTeam(`Check-in API Team ${run}`, author.id);

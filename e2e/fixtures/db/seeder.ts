@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { randomNumber } from "@fixtures/random";
 
 export class ThunderdomeSeeder {
   constructor(pool) {
@@ -203,9 +204,7 @@ export class ThunderdomeSeeder {
   // Helper function to generate unique project keys with better uniqueness
   generateUniqueProjectKey(baseKey) {
     const timestamp = Date.now().toString();
-    const random = Math.floor(Math.random() * 10000)
-      .toString()
-      .padStart(4, "0");
+    const random = randomNumber(10000).toString().padStart(4, "0");
     const unique = `${timestamp.slice(-4)}${random}`.slice(0, 8); // 8 digit unique suffix
     const prefix = baseKey.substring(0, 2).toUpperCase(); // Take first 2 chars of base
     return `${prefix}${unique}`;
@@ -359,9 +358,7 @@ export class ThunderdomeSeeder {
         uniqueName = baseName; // Try original name first
       } else {
         const timestamp = Date.now().toString().slice(-4);
-        const random = Math.floor(Math.random() * 100)
-          .toString()
-          .padStart(2, "0");
+        const random = randomNumber(100).toString().padStart(2, "0");
         uniqueName = `${baseName} ${timestamp}${random}`;
       }
 

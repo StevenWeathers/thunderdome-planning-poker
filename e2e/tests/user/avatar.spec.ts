@@ -3,6 +3,7 @@ import { expect, test } from "@fixtures/test-setup";
 import type { Page } from "@playwright/test";
 import { LoginPage } from "@fixtures/pages/login-page";
 import { ProfilePage } from "@fixtures/pages/profile-page";
+import { uniqueSuffix } from "@fixtures/random";
 
 // users seeded by createUser have this password
 const password = "kentRules!";
@@ -65,13 +66,15 @@ test.describe("User avatar upload", { tag: ["@user"] }, () => {
 
   test("a picture is uploaded, served, replaced and removed", async ({ page, testDatabase }) => {
     const { seeder, pool } = testDatabase;
-    const run = `t${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `t${uniqueSuffix()}`;
     const person = await seeder.createUser(`Avatar ${run}`, `avatar-${run}@thunderdome.dev`);
     await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [person.id]);
 
     await signIn(page, person.email);
     const profile = new ProfilePage(page);
     await profile.goto();
+    // the picture is changed from the profile form, and is saved straight away
+    await profile.edit();
 
     const upload = page.getByTestId("avatar-upload-button");
     await expect(upload).toContainText("Upload a picture");
@@ -104,6 +107,7 @@ test.describe("User avatar upload", { tag: ["@user"] }, () => {
 
     // it is kept after a reload, and a new one replaces it
     await page.reload();
+    await profile.edit();
     await expect(upload).toContainText("Replace picture");
     const first = await avatarOf(pool, person.id);
     await page.getByTestId("avatar-file").setInputFiles({

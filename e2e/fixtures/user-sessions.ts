@@ -115,6 +115,15 @@ class UserPage {
     const res = await k.json();
     return res.data;
   }
+
+  /** removes the user's API keys with this name, so a test leaves the shared user as it found it */
+  public async deleteApikeysNamed(name: string) {
+    const k = await this.page.request.get(`/api/users/${this.user.id}/apikeys`);
+    const keys: { id: string; name: string }[] = (await k.json()).data ?? [];
+    for (const key of keys.filter((key) => key.name === name)) {
+      await this.page.request.delete(`/api/users/${this.user.id}/apikeys/${key.id}`);
+    }
+  }
 }
 
 type MyFixtures = {
@@ -122,8 +131,6 @@ type MyFixtures = {
   registeredPage: UserPage;
   verifiedPage: UserPage;
   guestPage: UserPage;
-  deleteGuestPage: UserPage;
-  deleteRegisteredPage: UserPage;
 };
 
 export const test = base.extend<MyFixtures>({
@@ -138,12 +145,6 @@ export const test = base.extend<MyFixtures>({
   },
   guestPage: async ({ browser }, use) => {
     await use(await UserPage.create(browser, "storage/guestStorageState.json"));
-  },
-  deleteGuestPage: async ({ browser }, use) => {
-    await use(await UserPage.create(browser, "storage/deleteGuestStorageState.json"));
-  },
-  deleteRegisteredPage: async ({ browser }, use) => {
-    await use(await UserPage.create(browser, "storage/deleteRegisteredStorageState.json"));
   },
 });
 

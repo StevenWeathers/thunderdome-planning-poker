@@ -1,33 +1,26 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
+  import { Bell, Plug, ShieldCheck, UserRound } from '@lucide/svelte';
 
   import PageLayout from '../../components/PageLayout.svelte';
-  import UpdatePasswordForm from '../../components/user/UpdatePasswordForm.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
-  import { user } from '../../stores';
+  import SolidButton from '../../components/global/SolidButton.svelte';
+  import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
+  import ProfileDetails from '../../components/user/ProfileDetails.svelte';
+  import ProfileForm from '../../components/user/ProfileForm.svelte';
+  import ApiKeys from '../../components/user/ApiKeys.svelte';
+  import SecuritySettings, { securityPasswordAvailable } from '../../components/user/SecuritySettings.svelte';
+  import ItemEmailPreferences from '../../components/user/ItemEmailPreferences.svelte';
+  import Connections from '../../components/integration/Connections.svelte';
+  import UserSubscriptionsList from '../../components/subscription/UserSubscriptionsList.svelte';
+  import { dir, user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
   import { AppConfig, appRoutes } from '../../config';
-  import ProfileForm from '../../components/user/ProfileForm.svelte';
-  import CreateApiKey from '../../components/user/CreateApiKey.svelte';
-  import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
-  import Connections from '../../components/integration/Connections.svelte';
-  import SolidButton from '../../components/global/SolidButton.svelte';
-  import UserSubscriptionsList from '../../components/subscription/UserSubscriptionsList.svelte';
-  import BooleanDisplay from '../../components/global/BooleanDisplay.svelte';
-  import ItemEmailPreferences from '../../components/user/ItemEmailPreferences.svelte';
-  import { apiErrorCode } from '../../components/workitem/itemLookups';
 
+  import type { Component } from 'svelte';
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
   import type { SessionUser } from '../../types/user';
-
-  interface ApiKey {
-    id: string;
-    name: string;
-    prefix: string;
-    active: boolean;
-    updatedDate: string;
-  }
 
   interface Props {
     xfetch: ApiClient;
@@ -37,26 +30,80 @@
 
   let { xfetch, router, notifications }: Props = $props();
 
+  type Tab = 'profile' | 'notifications' | 'connections' | 'security';
+
   let userProfile = $state<any>({});
-  let userCredential = $state(null);
-  let apiKeys = $state<ApiKey[]>([]);
-  let showApiKeyCreate = $state(false);
+  let userCredential = $state<{ mfa_enabled?: boolean } | null>(null);
+  let editing = $state(false);
+  // changes are made to a copy, so that cancelling leaves the profile as it was
+  let draft = $state<any>({});
   let showAccountDeletion = $state(false);
 
-  let updatePassword = $state(false);
+  const { ExternalAPIEnabled, LdapEnabled, HeaderAuthEnabled, SubscriptionsEnabled, Subscription, OIDCAuthEnabled } =
+    AppConfig;
 
-  const {
-    ExternalAPIEnabled,
-    LdapEnabled,
-    HeaderAuthEnabled,
-    SubscriptionsEnabled,
-    Subscription,
-    PathPrefix,
-    OIDCAuthEnabled,
-  } = AppConfig;
+  const isGuest = $derived($user.rank === 'GUEST');
+  const canDeleteAccount = !OIDCAuthEnabled && !LdapEnabled && !HeaderAuthEnabled;
+  const showEmailPreferences = $derived(AppConfig.ItemEmailNotifications && !isGuest);
+  // guests have no password, and with an identity provider there may be nothing to manage here
+  const securityAvailable = $derived(!isGuest && (securityPasswordAvailable() || userCredential !== null));
 
-  function toggleUpdatePassword() {
-    updatePassword = !updatePassword;
+  const tabs = $derived(
+    [
+      { id: 'profile' as Tab, label: $LL.profile(), icon: UserRound as Component, enabled: true },
+      {
+        id: 'notifications' as Tab,
+        label: $LL.profileTabNotifications(),
+        icon: Bell as Component,
+        enabled: showEmailPreferences,
+      },
+      { id: 'connections' as Tab, label: $LL.profileTabConnections(), icon: Plug as Component, enabled: true },
+      { id: 'security' as Tab, label: $LL.profileTabSecurity(), icon: ShieldCheck as Component, enabled: securityAvailable },
+    ].filter(entry => entry.enabled),
+  );
+
+  // the chosen tab is kept in the address, so a link opens it and a reload stays on it
+  function tabFromAddress() {
+    try {
+      return new URLSearchParams(window.location.search).get('tab') ?? '';
+    } catch {
+      return '';
+    }
+  }
+
+  let chosen = $state(tabFromAddress());
+  const activeTab = $derived(tabs.find(entry => entry.id === chosen)?.id ?? 'profile');
+
+  function chooseTab(id: Tab) {
+    chosen = id;
+    try {
+      const url = new URL(window.location.href);
+      if (id === 'profile') {
+        url.searchParams.delete('tab');
+      } else {
+        url.searchParams.set('tab', id);
+      }
+      window.history.replaceState(window.history.state, '', url);
+    } catch {
+      // the tab is still shown without an address to keep it in
+    }
+  }
+
+  async function handleTabKeydown(e: KeyboardEvent) {
+    const index = tabs.findIndex(entry => entry.id === activeTab);
+    const forward = $dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+    const back = $dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+    let next = -1;
+    if (e.key === forward) next = (index + 1) % tabs.length;
+    else if (e.key === back) next = (index - 1 + tabs.length) % tabs.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = tabs.length - 1;
+    if (next < 0) return;
+
+    e.preventDefault();
+    chooseTab(tabs[next].id);
+    await tick();
+    document.getElementById(`profile-tab-${tabs[next].id}`)?.focus();
   }
 
   function getProfile() {
@@ -81,14 +128,26 @@
       });
   }
 
-  function updateUserProfile(p: any) {
-    const body = {
-      ...p,
-    };
+  function startEditing() {
+    draft = { ...userProfile };
+    editing = true;
+  }
 
-    xfetch(`/api/users/${$user.id}`, { body, method: 'PUT' })
+  function cancelEditing() {
+    editing = false;
+    // an uploaded picture is saved straight away, so fetch the profile again to show it
+    if (draft.avatar !== userProfile.avatar) {
+      getProfile();
+    }
+  }
+
+  function updateUserProfile(p: any) {
+    xfetch(`/api/users/${$user.id}`, { body: { ...p }, method: 'PUT' })
       .then(res => res.json())
       .then(function () {
+        userProfile = { ...userProfile, ...p };
+        editing = false;
+
         user.update({
           ...$user,
           id: userProfile.id,
@@ -115,81 +174,6 @@
       });
   }
 
-  function updateUserPassword(password1: string, password2: string, currentPassword: string) {
-    const body = {
-      currentPassword,
-      password1,
-      password2,
-    };
-
-    xfetch('/api/auth/update-password', { body, method: 'PATCH' })
-      .then(function () {
-        notifications.success($LL.passwordUpdated(), 1500);
-        toggleUpdatePassword();
-      })
-      .catch(async function (error) {
-        const messages: Record<string, () => string> = {
-          INVALID_CURRENT_PASSWORD: $LL.currentPasswordIncorrect,
-          PASSWORD_NOT_SET: $LL.passwordNotSet,
-          RATE_LIMITED: $LL.passwordChangeTooManyAttempts,
-        };
-        const message = messages[await apiErrorCode(error)] ?? $LL.passwordUpdateError;
-        notifications.danger(message());
-      });
-  }
-
-  function getApiKeys() {
-    xfetch(`/api/users/${$user.id}/apikeys`)
-      .then(res => res.json())
-      .then(function (result) {
-        apiKeys = result.data;
-      })
-      .catch(function () {
-        notifications.danger($LL.apiKeysErrorRetrieving());
-      });
-  }
-
-  function deleteApiKey(apk: string) {
-    return function () {
-      xfetch(`/api/users/${$user.id}/apikeys/${apk}`, {
-        method: 'DELETE',
-      })
-        .then(res => res.json())
-        .then(function (result) {
-          notifications.success($LL.apiKeyDeleteSuccess());
-          apiKeys = result.data;
-        })
-        .catch(function () {
-          notifications.danger($LL.apiKeyDeleteFailed());
-        });
-    };
-  }
-
-  function toggleApiKeyActiveStatus(apk: string, active: boolean) {
-    return function () {
-      const body = {
-        active: !active,
-      };
-
-      xfetch(`/api/users/${$user.id}/apikeys/${apk}`, {
-        body,
-        method: 'PUT',
-      })
-        .then(res => res.json())
-        .then(function (result) {
-          notifications.success($LL.apiKeyUpdateSuccess());
-          apiKeys = result.data;
-        })
-        .catch(function () {
-          notifications.danger($LL.apiKeyUpdateFailed());
-        });
-    };
-  }
-
-  function toggleCreateApiKey() {
-    showApiKeyCreate = !showApiKeyCreate;
-  }
-
   function handleDeleteAccount() {
     xfetch(`/api/users/${$user.id}`, { method: 'DELETE' })
       .then(function () {
@@ -205,6 +189,13 @@
     showAccountDeletion = !showAccountDeletion;
   }
 
+  const tabClass = (selected: boolean) =>
+    `inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-t ${
+      selected
+        ? 'border-indigo-500 text-indigo-600 dark:text-indigo-300'
+        : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
+    }`;
+
   onMount(() => {
     if (!$user.id) {
       router.route(appRoutes.login);
@@ -215,12 +206,7 @@
 
     if ($user.rank !== 'GUEST') {
       getCredential();
-
-      if (ExternalAPIEnabled) {
-        getApiKeys();
-      }
     }
-
   });
 </script>
 
@@ -229,199 +215,122 @@
 </svelte:head>
 
 <PageLayout>
-  <h1
-    class="font-semibold font-rajdhani uppercase text-2xl md:text-3xl mb-2 md:mb-6
-                        md:leading-tight dark:text-white"
-  >
+  <h1 class="font-semibold font-rajdhani uppercase text-2xl md:text-3xl mb-4 md:leading-tight dark:text-white">
     {$LL.profileTitle()}
   </h1>
 
-  <div class="flex justify-center flex-wrap">
-    <div class="w-full md:w-1/2 lg:w-1/3">
-      {#if !updatePassword}
-        <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg p-4 md:p-6 mb-4">
-          <ProfileForm
-            credential={userCredential}
-            profile={userProfile}
-            handleUpdate={updateUserProfile}
-            {toggleUpdatePassword}
-            {xfetch}
-            {notifications}
-          />
-        </div>
-      {/if}
+  <div
+    class="flex overflow-x-auto border-b border-gray-200 dark:border-gray-700 mb-6"
+    role="tablist"
+    aria-label={$LL.profileTabsLabel()}
+    tabindex="-1"
+    onkeydown={handleTabKeydown}
+  >
+    {#each tabs as entry (entry.id)}
+      <button
+        type="button"
+        role="tab"
+        id="profile-tab-{entry.id}"
+        aria-selected={entry.id === activeTab}
+        aria-controls="profile-panel-{entry.id}"
+        tabindex={entry.id === activeTab ? 0 : -1}
+        class={tabClass(entry.id === activeTab)}
+        data-testid="profile-tab-{entry.id}"
+        onclick={() => chooseTab(entry.id)}
+      >
+        <entry.icon class="h-5 w-5" />
+        {entry.label}
+      </button>
+    {/each}
+  </div>
 
-      {#if updatePassword}
-        <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg p-6 mb-4">
-          <div
-            class="font-semibold font-rajdhani uppercase text-2xl md:text-3xl mb-2 md:mb-6
-        md:leading-tight text-center dark:text-white"
-          >
-            {$LL.updatePassword()}
-          </div>
-
-          <UpdatePasswordForm
-            handleUpdate={updateUserPassword}
-            toggleForm={toggleUpdatePassword}
-            {notifications}
-            requireCurrent
-            note={AppConfig.PasskeyEnabled ? $LL.passwordUpdatePasskeyNote() : ''}
-          />
-        </div>
-      {/if}
-    </div>
-
-    <div class="w-full md:w-1/2 lg:w-2/3">
-      {#if AppConfig.ItemEmailNotifications && $user.rank !== 'GUEST'}
-        <div class="ms-8 mb-8">
-          <ItemEmailPreferences {xfetch} {notifications} userId={$user.id} />
-        </div>
-      {/if}
-      {#if SubscriptionsEnabled}
-        <div class="ms-8 mb-8">
-          <div class="flex w-full">
-            <div class="flex-1">
-              <h2 class="text-2xl md:text-3xl font-semibold font-rajdhani uppercase mb-4 dark:text-white">
-                Active Subscriptions
+  <div role="tabpanel" id="profile-panel-{activeTab}" aria-labelledby="profile-tab-{activeTab}" tabindex="0">
+    {#if activeTab === 'profile'}
+      <div class="grid gap-6 lg:grid-cols-5">
+        <div class={SubscriptionsEnabled ? 'lg:col-span-3' : 'lg:col-span-5 max-w-3xl'}>
+          {#if editing}
+            <section class="bg-white dark:bg-gray-800 shadow-lg rounded-lg p-4 md:p-6" aria-labelledby="profile-edit-title">
+              <h2
+                id="profile-edit-title"
+                class="font-semibold font-rajdhani uppercase text-xl md:text-2xl mb-4 dark:text-white"
+              >
+                {$LL.profileEdit()}
               </h2>
-            </div>
-            <div class="flex-1">
-              <div class="text-right">
-                {#if $user.subscribed}
-                  <SolidButton color="green" href={Subscription.ManageLink} options={{ target: '_blank' }}
-                    >Manage subscriptions
-                  </SolidButton>
-                {/if}
-              </div>
-            </div>
-          </div>
-          {#if $user.subscribed}
-            <UserSubscriptionsList {xfetch} {notifications} />
+              <ProfileForm
+                bind:profile={draft}
+                handleUpdate={updateUserProfile}
+                handleCancel={cancelEditing}
+                {xfetch}
+                {notifications}
+              />
+            </section>
+          {:else if userProfile.id}
+            <ProfileDetails profile={userProfile} onEdit={startEditing} {xfetch} {notifications} />
           {:else}
-            <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg p-4">
-              <p class="bg-yellow-thunder text-gray-900 p-4 rounded font-bold">
-                See <a href={appRoutes.subscriptionPricing} class="underline">Pricing page</a> to subscribe today.
-              </p>
-            </div>
+            <div class="h-64 bg-white dark:bg-gray-800 shadow-lg rounded-lg animate-pulse" aria-hidden="true"></div>
           {/if}
         </div>
-      {/if}
-      {#if ExternalAPIEnabled}
-        <div class="ms-8 mb-8">
-          <div class="flex w-full">
-            <div class="flex-1">
-              <h2 class="text-2xl md:text-3xl font-semibold font-rajdhani uppercase mb-4 dark:text-white">
-                {$LL.apiKeys()}
-              </h2>
-            </div>
-            <div class="flex-1">
-              <div class="text-right">
-                <HollowButton href="{PathPrefix}/swagger/index.html" options={{ target: '_blank' }} color="blue">
-                  {$LL.apiDocumentation()}
-                </HollowButton>
-                <HollowButton onClick={toggleCreateApiKey} testid="apikey-create">
-                  {$LL.apiKeyCreateButton()}
-                </HollowButton>
-              </div>
-            </div>
-          </div>
 
-          <div class="flex flex-col">
-            <div class="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-              <div class="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
-                <div class="shadow overflow-hidden border-b border-gray-200 dark:border-gray-700 sm:rounded-lg">
-                  <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                    <thead class="bg-gray-50 dark:bg-gray-800">
-                      <tr>
-                        <th
-                          scope="col"
-                          class="px-6 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                        >
-                          {$LL.name()}
-                        </th>
-                        <th
-                          scope="col"
-                          class="px-6 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                        >
-                          {$LL.apiKeyPrefix()}
-                        </th>
-                        <th
-                          scope="col"
-                          class="px-6 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                        >
-                          {$LL.active()}
-                        </th>
-                        <th
-                          scope="col"
-                          class="px-6 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-                        >
-                          {$LL.lastUpdated()}
-                        </th>
-                        <th scope="col" class="relative px-6 py-3">
-                          <span class="sr-only">{$LL.actions()}</span>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody
-                      class="bg-white dark:bg-gray-700 divide-y divide-gray-200 dark:divide-gray-800 dark:text-white"
-                    >
-                      {#each apiKeys as apk, i}
-                        <tr
-                          class:bg-slate-100={i % 2 !== 0}
-                          class:dark:bg-gray-800={i % 2 !== 0}
-                          data-testid="apikey"
-                          data-apikeyid={apk.id}
-                        >
-                          <td class="px-6 py-4 whitespace-nowrap" data-testid="apikey-name">{apk.name}</td>
-                          <td class="px-6 py-4 whitespace-nowrap" data-testid="apikey-prefix">
-                            {apk.prefix}
-                          </td>
-                          <td class="px-6 py-4 whitespace-nowrap" data-testid="apikey-active" data-active={apk.active}>
-                            <BooleanDisplay boolValue={apk.active} />
-                          </td>
-                          <td class="px-6 py-4 whitespace-nowrap">
-                            {new Date(apk.updatedDate).toLocaleString()}
-                          </td>
-                          <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            <HollowButton
-                              onClick={toggleApiKeyActiveStatus(apk.id, apk.active)}
-                              testid="apikey-activetoggle"
-                            >
-                              {#if !apk.active}
-                                {$LL.activate()}
-                              {:else}
-                                {$LL.deactivate()}
-                              {/if}
-                            </HollowButton>
-                            <HollowButton color="red" onClick={deleteApiKey(apk.id)} testid="apikey-delete">
-                              {$LL.delete()}
-                            </HollowButton>
-                          </td>
-                        </tr>
-                      {/each}
-                    </tbody>
-                  </table>
+        {#if SubscriptionsEnabled}
+          <div class="lg:col-span-2">
+            <section>
+                <div class="flex flex-wrap items-start gap-2 mb-4">
+                  <h2 class="flex-1 text-xl md:text-2xl font-semibold font-rajdhani uppercase dark:text-white">
+                    Active Subscriptions
+                  </h2>
+                  {#if $user.subscribed}
+                    <SolidButton color="green" href={Subscription.ManageLink} options={{ target: '_blank' }}
+                      >Manage subscriptions
+                    </SolidButton>
+                  {/if}
                 </div>
-              </div>
-            </div>
+                {#if $user.subscribed}
+                  <UserSubscriptionsList {xfetch} {notifications} />
+                {:else}
+                  <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg p-4">
+                    <p class="bg-yellow-thunder text-gray-900 p-4 rounded font-bold">
+                      See <a href={appRoutes.subscriptionPricing} class="underline">Pricing page</a> to subscribe today.
+                    </p>
+                  </div>
+                {/if}
+            </section>
           </div>
-        </div>
+        {/if}
+      </div>
+
+      {#if canDeleteAccount}
+        <section
+          class="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-red-300 dark:border-red-800 bg-white dark:bg-gray-800 p-4 md:p-6"
+          aria-labelledby="profile-delete-title"
+        >
+          <div class="flex-1 min-w-[12rem]">
+            <h2 id="profile-delete-title" class="text-lg font-semibold text-red-700 dark:text-red-400">
+              {$LL.deleteAccount()}
+            </h2>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.deleteAccountDescription()}</p>
+          </div>
+          <HollowButton onClick={toggleDeleteAccount} color="red" testid="delete-account">
+            {$LL.deleteAccount()}
+          </HollowButton>
+        </section>
       {/if}
-
-      <Connections {xfetch} {notifications} />
-    </div>
-
-    {#if !OIDCAuthEnabled && !LdapEnabled && !HeaderAuthEnabled}
-      <div class="w-full text-center mt-8">
-        <HollowButton onClick={toggleDeleteAccount} color="red">
-          {$LL.deleteAccount()}
-        </HollowButton>
+    {:else if activeTab === 'notifications'}
+      <div class="max-w-3xl">
+        <ItemEmailPreferences {xfetch} {notifications} userId={$user.id} />
+      </div>
+    {:else if activeTab === 'connections'}
+      <div class="space-y-10">
+        {#if ExternalAPIEnabled}
+          <ApiKeys {xfetch} {notifications} />
+        {/if}
+        <Connections {xfetch} {notifications} />
+      </div>
+    {:else if activeTab === 'security'}
+      <div class="max-w-3xl">
+        <SecuritySettings bind:credential={userCredential} {xfetch} {notifications} />
       </div>
     {/if}
   </div>
-  {#if showApiKeyCreate}
-    <CreateApiKey {toggleCreateApiKey} handleApiKeyCreate={getApiKeys} {notifications} {xfetch} />
-  {/if}
 
   {#if showAccountDeletion}
     <DeleteConfirmation

@@ -1,6 +1,7 @@
 import { expect, test } from "@fixtures/test-setup";
 import { LoginPage } from "@fixtures/pages/login-page";
 import { ProjectItemsPage } from "@fixtures/pages/project-items-page";
+import { uniqueSuffix } from "@fixtures/random";
 
 // users seeded by createUser have this password
 const password = "kentRules!";
@@ -8,7 +9,7 @@ const password = "kentRules!";
 test.describe("Project work item basics", { tag: ["@project"] }, () => {
   test("sub-items, labels and a reporter from the organization", async ({ page, testDatabase }) => {
     const { seeder, pool } = testDatabase;
-    const run = `s${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `s${uniqueSuffix()}`;
     const member = await seeder.createUser(`SM ${run}`, `basics-${run}@thunderdome.dev`);
     // in the organization, without access to the team's project
     const colleague = await seeder.createUser(

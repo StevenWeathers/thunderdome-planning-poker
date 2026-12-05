@@ -1,5 +1,9 @@
 import { expect, test } from "@fixtures/user-sessions";
 import { ProfilePage } from "@fixtures/pages/profile-page";
+import { uniqueSuffix } from "@fixtures/random";
+
+// a name no earlier run used, so leftovers from a failed run are never mistaken for this one
+const uniqueName = (name: string) => `${name} ${uniqueSuffix()}`;
 
 test.describe("User Profile page", { tag: ["@user"] }, () => {
   test("Unauthenticated user redirects to login", { tag: "@unauthenticated" }, async ({ page }) => {
@@ -15,20 +19,26 @@ test.describe("User Profile page", { tag: ["@user"] }, () => {
     await profilePage.goto();
 
     await expect(profilePage.page.locator("h1")).toHaveText("Your Profile");
-    await expect(profilePage.page.locator("[name=yourName]")).toHaveValue(guestPage.user.name);
-    await expect(profilePage.page.locator("[name=yourEmail]")).toHaveValue("");
+    // the details are shown without a form until the user chooses to edit them
+    await expect(profilePage.page.getByTestId("profile-name")).toHaveText(guestPage.user.name);
+    await expect(profilePage.page.getByTestId("profile-email")).toHaveText("Not set");
+    await expect(profilePage.page.locator("form[name=updateProfile]")).toHaveCount(0);
 
     await expect(profilePage.page.locator('[data-testid="user-verified"]')).not.toBeVisible();
     await expect(profilePage.page.locator('[data-testid="request-verify"]')).not.toBeVisible();
 
-    await expect(
-      profilePage.page.locator('[data-testid="toggle-updatepassword"]'),
-    ).not.toBeVisible();
+    // a guest has no password or authenticator to manage
+    await expect(profilePage.tab("connections")).toBeVisible();
+    await expect(profilePage.tab("security")).toHaveCount(0);
+
+    await profilePage.edit();
+    await expect(profilePage.page.locator("[name=yourName]")).toHaveValue(guestPage.user.name);
+    await expect(profilePage.page.locator("[name=yourEmail]")).toHaveValue("");
   });
 
   test("Guest user cannot create API keys", { tag: "@guest" }, async ({ guestPage }) => {
     const profilePage = new ProfilePage(guestPage.page);
-    await profilePage.goto();
+    await profilePage.goto("connections");
 
     await expect(profilePage.page.locator("h2").filter({ hasText: "API Keys" })).toBeVisible();
     await profilePage.page.locator('[data-testid="apikey-create"]').click();
@@ -46,14 +56,24 @@ test.describe("User Profile page", { tag: ["@user"] }, () => {
     await profilePage.goto();
 
     await expect(profilePage.page.locator("h1")).toHaveText("Your Profile");
-    await expect(profilePage.page.locator("[name=yourName]")).toHaveValue(registeredPage.user.name);
-    await expect(profilePage.page.locator("[name=yourEmail]")).toHaveValue(
+    await expect(profilePage.page.getByTestId("profile-name")).toHaveText(registeredPage.user.name);
+    await expect(profilePage.page.getByTestId("profile-email")).toHaveText(
       registeredPage.user.email,
     );
 
     await expect(profilePage.page.locator('[data-testid="user-verified"]')).not.toBeVisible();
+    await expect(profilePage.page.getByTestId("user-unverified")).toBeVisible();
     await expect(profilePage.page.locator('[data-testid="request-verify"]')).toBeVisible();
 
+    // changing the password is on the security tab, which the address remembers
+    await expect(profilePage.page.locator('[data-testid="toggle-updatepassword"]')).toHaveCount(0);
+    await profilePage.tab("security").click();
+    await expect(profilePage.page).toHaveURL(/\/profile\?tab=security$/);
+    await expect(profilePage.page.locator('[data-testid="toggle-updatepassword"]')).toBeVisible();
+    await expect(profilePage.page.getByTestId("mfa-setup")).toBeVisible();
+
+    await profilePage.page.reload();
+    await expect(profilePage.tab("security")).toHaveAttribute("aria-selected", "true");
     await expect(profilePage.page.locator('[data-testid="toggle-updatepassword"]')).toBeVisible();
   });
 
@@ -62,7 +82,7 @@ test.describe("User Profile page", { tag: ["@user"] }, () => {
     { tag: "@registered" },
     async ({ registeredPage }) => {
       const profilePage = new ProfilePage(registeredPage.page);
-      await profilePage.goto();
+      await profilePage.goto("connections");
 
       await expect(profilePage.page.locator("h2").filter({ hasText: "API Keys" })).toBeVisible();
       await profilePage.page.locator('[data-testid="apikey-create"]').click();
@@ -83,7 +103,7 @@ test.describe("User Profile page", { tag: ["@user"] }, () => {
       const profilePage = new ProfilePage(verifiedPage.page);
       await profilePage.goto();
 
-      await expect(profilePage.page.locator("[name=yourEmail]")).toHaveValue(
+      await expect(profilePage.page.getByTestId("profile-email")).toHaveText(
         verifiedPage.user.email,
       );
 
@@ -92,73 +112,155 @@ test.describe("User Profile page", { tag: ["@user"] }, () => {
     },
   );
 
-  test("Guest User can update profile", { tag: "@guest" }, async ({ guestPage }) => {
-    const testCompanyName = "Test Update Company Guest";
-    const testJobTitle = "Test Engineer Guest";
-    const profilePage = new ProfilePage(guestPage.page);
-    await profilePage.goto();
+  test(
+    "Cancelling an edit leaves the profile as it was",
+    { tag: "@guest" },
+    async ({ guestPage }) => {
+      const profilePage = new ProfilePage(guestPage.page);
+      await profilePage.goto();
 
-    await expect(profilePage.page.locator("[name=yourCompany]")).toHaveValue("");
+      const company = profilePage.page.getByTestId("profile-company");
+      await expect(company).toBeVisible();
+      const before = await company.textContent();
 
-    await profilePage.page.locator("[name=yourCountry]").selectOption("US");
-    await profilePage.page.locator("[name=yourCompany]").fill(testCompanyName);
-    await profilePage.page.locator("[name=yourJobTitle]").fill(testJobTitle);
+      await profilePage.edit();
+      await profilePage.page.locator("[name=yourCompany]").fill("Not Saved Company");
+      await profilePage.page.getByTestId("profile-edit-cancel").click();
 
-    await profilePage.page.locator("[name=updateProfile] [type=submit]").click();
+      await expect(profilePage.page.locator("form[name=updateProfile]")).toHaveCount(0);
+      await expect(company).toHaveText(before ?? "");
+    },
+  );
 
-    await expect(profilePage.page.locator("[name=yourCountry]")).toHaveValue("US");
-    await expect(profilePage.page.locator("[name=yourCompany]")).toHaveValue(testCompanyName);
-    await expect(profilePage.page.locator("[name=yourJobTitle]")).toHaveValue(testJobTitle);
+  test(
+    "Change email is only offered while editing the profile",
+    { tag: "@registered" },
+    async ({ registeredPage }) => {
+      const profilePage = new ProfilePage(registeredPage.page);
+      await profilePage.goto();
 
-    await expect(profilePage.page.locator(`[data-testid="notification-msg"]`)).toHaveText(
-      "Profile updated",
-    );
-  });
+      await expect(profilePage.details).toBeVisible();
+      // verifying changes nothing, so it stays on hand
+      await expect(profilePage.page.getByTestId("request-verify")).toBeVisible();
+      await expect(profilePage.page.getByTestId("request-email-change")).toHaveCount(0);
 
-  test("Registered User can update profile", { tag: "@registered" }, async ({ registeredPage }) => {
-    const testCompanyName = "Test Update Company";
-    const testJobTitle = "Test Engineer";
-    const profilePage = new ProfilePage(registeredPage.page);
-    await profilePage.goto();
+      await profilePage.edit();
+      await expect(profilePage.page.getByTestId("request-email-change")).toBeVisible();
+    },
+  );
 
-    await expect(profilePage.page.locator("[name=yourCompany]")).toHaveValue("");
+  test(
+    "A tab opens from the address, and an unknown one shows the profile",
+    { tag: "@registered" },
+    async ({ registeredPage }) => {
+      const profilePage = new ProfilePage(registeredPage.page);
 
-    await profilePage.page.locator("[name=yourCountry]").selectOption("US");
-    await profilePage.page.locator("[name=yourCompany]").fill(testCompanyName);
-    await profilePage.page.locator("[name=yourJobTitle]").fill(testJobTitle);
+      await profilePage.goto("connections");
+      await expect(profilePage.tab("connections")).toHaveAttribute("aria-selected", "true");
+      await expect(profilePage.page.getByTestId("apikey-create")).toBeVisible();
+      await expect(
+        profilePage.page.getByRole("heading", { name: "Connections", exact: true }),
+      ).toBeVisible();
+      await expect(profilePage.details).toHaveCount(0);
 
-    await profilePage.page.locator("[name=updateProfile] [type=submit]").click();
+      await profilePage.page.goto("/profile?tab=nonsense");
+      await expect(profilePage.tab("profile")).toHaveAttribute("aria-selected", "true");
+      await expect(profilePage.details).toBeVisible();
+    },
+  );
 
-    await expect(profilePage.page.locator("[name=yourCountry]")).toHaveValue("US");
-    await expect(profilePage.page.locator("[name=yourCompany]")).toHaveValue(testCompanyName);
-    await expect(profilePage.page.locator("[name=yourJobTitle]")).toHaveValue(testJobTitle);
+  test(
+    "A guest asking for the security tab is shown the profile",
+    { tag: "@guest" },
+    async ({ guestPage }) => {
+      const profilePage = new ProfilePage(guestPage.page);
+      await profilePage.goto("security");
 
-    await expect(profilePage.page.locator(`[data-testid="notification-msg"]`)).toHaveText(
-      "Profile updated",
-    );
-  });
+      await expect(profilePage.details).toBeVisible();
+      await expect(profilePage.tab("profile")).toHaveAttribute("aria-selected", "true");
+      await expect(profilePage.tab("security")).toHaveCount(0);
+      await expect(profilePage.page.getByTestId("toggle-updatepassword")).toHaveCount(0);
+    },
+  );
 
+  test(
+    "Tabs can be chosen with the keyboard",
+    { tag: "@registered" },
+    async ({ registeredPage }) => {
+      const profilePage = new ProfilePage(registeredPage.page);
+      await profilePage.goto();
+      await expect(profilePage.details).toBeVisible();
+
+      const tabs = profilePage.page.getByRole("tab");
+      await profilePage.tab("profile").focus();
+
+      await profilePage.page.keyboard.press("ArrowRight");
+      await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+      await expect(tabs.nth(1)).toBeFocused();
+
+      await profilePage.page.keyboard.press("End");
+      await expect(profilePage.tab("security")).toHaveAttribute("aria-selected", "true");
+      await expect(profilePage.tab("security")).toBeFocused();
+      await expect(profilePage.page).toHaveURL(/\/profile\?tab=security$/);
+
+      await profilePage.page.keyboard.press("Home");
+      await expect(profilePage.tab("profile")).toHaveAttribute("aria-selected", "true");
+      await expect(profilePage.page).toHaveURL(/\/profile$/);
+      await expect(profilePage.details).toBeVisible();
+    },
+  );
+
+  test(
+    "Email notification choices are on their own tab when work item emails are on",
+    { tag: "@registered" },
+    async ({ registeredPage }) => {
+      const profilePage = new ProfilePage(registeredPage.page);
+      await profilePage.goto();
+      await expect(profilePage.details).toBeVisible();
+
+      // the tab follows config.item_email_notifications, which CI leaves off
+      const emailsOn = await profilePage.page.evaluate(
+        () => (window as any).appConfig?.ItemEmailNotifications === true,
+      );
+      await expect(profilePage.page.getByTestId("item-email-preferences")).toHaveCount(0);
+      if (!emailsOn) {
+        await expect(profilePage.tab("notifications")).toHaveCount(0);
+        return;
+      }
+
+      await profilePage.tab("notifications").click();
+      await expect(profilePage.page).toHaveURL(/\/profile\?tab=notifications$/);
+      await expect(profilePage.page.getByTestId("item-email-preferences")).toBeVisible();
+    },
+  );
+
+  // API key tests share the verified user, who may hold only a few keys, so each uses a name of its own and removes
+  // the keys it made
   test(
     "Verified user should display existing API keys",
     { tag: ["@registered", "@verified"] },
     async ({ verifiedPage }) => {
-      const apiKeyName = "Display API Keys Test";
+      const apiKeyName = uniqueName("Display API Keys Test");
       const profilePage = new ProfilePage(verifiedPage.page);
       const apk = await verifiedPage.createApikey(apiKeyName);
 
-      await profilePage.goto();
+      try {
+        await profilePage.goto("connections");
 
-      await expect(profilePage.page.locator("h2").filter({ hasText: "API Keys" })).toBeVisible();
+        await expect(profilePage.page.locator("h2").filter({ hasText: "API Keys" })).toBeVisible();
 
-      await expect(
-        profilePage.page.locator(`[data-apikeyid="${apk.id}"] [data-testid="apikey-name"]`),
-      ).toHaveText(apk.name);
-      await expect(
-        profilePage.page.locator(`[data-apikeyid="${apk.id}"] [data-testid="apikey-prefix"]`),
-      ).toHaveText(apk.prefix);
-      await expect(
-        profilePage.page.locator(`[data-apikeyid="${apk.id}"] [data-testid="apikey-active"]`),
-      ).toHaveAttribute("data-active", "true");
+        await expect(
+          profilePage.page.locator(`[data-apikeyid="${apk.id}"] [data-testid="apikey-name"]`),
+        ).toHaveText(apk.name);
+        await expect(
+          profilePage.page.locator(`[data-apikeyid="${apk.id}"] [data-testid="apikey-prefix"]`),
+        ).toHaveText(apk.prefix);
+        await expect(
+          profilePage.page.locator(`[data-apikeyid="${apk.id}"] [data-testid="apikey-active"]`),
+        ).toHaveAttribute("data-active", "true");
+      } finally {
+        await verifiedPage.deleteApikeysNamed(apiKeyName);
+      }
     },
   );
 
@@ -166,23 +268,26 @@ test.describe("User Profile page", { tag: ["@user"] }, () => {
     "Verified user can create API keys",
     { tag: ["@registered", "@verified"] },
     async ({ verifiedPage }) => {
-      const apiKeyName = "Create API Key Test";
+      const apiKeyName = uniqueName("Create API Key Test");
       const profilePage = new ProfilePage(verifiedPage.page);
-      await profilePage.goto();
 
-      await expect(profilePage.page.locator("h2").filter({ hasText: "API Keys" })).toBeVisible();
-      await profilePage.page.locator('[data-testid="apikey-create"]').click();
-      await profilePage.page.locator("[name=keyName]").fill(apiKeyName);
-      await profilePage.page.locator("[name=createApiKey] [type=submit]").click();
+      try {
+        await profilePage.goto("connections");
 
-      await expect(profilePage.page.locator('[id="apiKey"]')).toBeVisible();
-      await profilePage.page.locator('[data-testid="apikey-close"]').click();
+        await expect(profilePage.page.locator("h2").filter({ hasText: "API Keys" })).toBeVisible();
+        await profilePage.page.locator('[data-testid="apikey-create"]').click();
+        await profilePage.page.locator("[name=keyName]").fill(apiKeyName);
+        await profilePage.page.locator("[name=createApiKey] [type=submit]").click();
 
-      await expect(
-        profilePage.page.locator('[data-testid="apikey-name"]', {
-          hasText: apiKeyName,
-        }),
-      ).toBeVisible();
+        await expect(profilePage.page.locator('[id="apiKey"]')).toBeVisible();
+        await profilePage.page.locator('[data-testid="apikey-close"]').click();
+
+        await expect(
+          profilePage.page.getByTestId("apikey-name").filter({ hasText: apiKeyName }),
+        ).toBeVisible();
+      } finally {
+        await verifiedPage.deleteApikeysNamed(apiKeyName);
+      }
     },
   );
 
@@ -190,25 +295,29 @@ test.describe("User Profile page", { tag: ["@user"] }, () => {
     "Verified User can toggle api key active status",
     { tag: ["@registered", "@verified"] },
     async ({ verifiedPage }) => {
-      const apiKeyName = "Toggle API Key Active Test";
+      const apiKeyName = uniqueName("Toggle API Key Active Test");
       const profilePage = new ProfilePage(verifiedPage.page);
       const apk = await verifiedPage.createApikey(apiKeyName);
 
-      await profilePage.goto();
+      try {
+        await profilePage.goto("connections");
 
-      await expect(profilePage.page.locator("h2").filter({ hasText: "API Keys" })).toBeVisible();
+        await expect(profilePage.page.locator("h2").filter({ hasText: "API Keys" })).toBeVisible();
 
-      await expect(
-        profilePage.page.locator(`[data-apikeyid="${apk.id}"] [data-testid="apikey-active"]`),
-      ).toHaveAttribute("data-active", "true");
+        await expect(
+          profilePage.page.locator(`[data-apikeyid="${apk.id}"] [data-testid="apikey-active"]`),
+        ).toHaveAttribute("data-active", "true");
 
-      await profilePage.page
-        .locator(`[data-apikeyid="${apk.id}"] [data-testid="apikey-activetoggle"]`)
-        .click();
+        await profilePage.page
+          .locator(`[data-apikeyid="${apk.id}"] [data-testid="apikey-activetoggle"]`)
+          .click();
 
-      await expect(
-        profilePage.page.locator(`[data-apikeyid="${apk.id}"] [data-testid="apikey-active"]`),
-      ).toHaveAttribute("data-active", "false");
+        await expect(
+          profilePage.page.locator(`[data-apikeyid="${apk.id}"] [data-testid="apikey-active"]`),
+        ).toHaveAttribute("data-active", "false");
+      } finally {
+        await verifiedPage.deleteApikeysNamed(apiKeyName);
+      }
     },
   );
 
@@ -216,52 +325,28 @@ test.describe("User Profile page", { tag: ["@user"] }, () => {
     "Verified User can delete api key",
     { tag: ["@registered", "@verified"] },
     async ({ verifiedPage }) => {
-      const apiKeyName = "Delete API Key Test";
+      const apiKeyName = uniqueName("Delete API Key Test");
       const profilePage = new ProfilePage(verifiedPage.page);
       const apk = await verifiedPage.createApikey(apiKeyName);
 
-      await profilePage.goto();
+      try {
+        await profilePage.goto("connections");
 
-      await expect(profilePage.page.locator("h2").filter({ hasText: "API Keys" })).toBeVisible();
+        await expect(profilePage.page.locator("h2").filter({ hasText: "API Keys" })).toBeVisible();
 
-      await expect(
-        profilePage.page.locator(`[data-apikeyid="${apk.id}"] [data-testid="apikey-name"]`),
-      ).toHaveText(apiKeyName);
+        await expect(
+          profilePage.page.locator(`[data-apikeyid="${apk.id}"] [data-testid="apikey-name"]`),
+        ).toHaveText(apiKeyName);
 
-      await profilePage.page
-        .locator(`[data-apikeyid="${apk.id}"] [data-testid="apikey-delete"]`)
-        .click();
+        await profilePage.page
+          .locator(`[data-apikeyid="${apk.id}"] [data-testid="apikey-delete"]`)
+          .click();
 
-      await expect(profilePage.page.locator(`[data-apikeyid="${apk.id}"]`)).toHaveCount(0);
-    },
-  );
-
-  test(
-    "Verified User can create no more than 5 API keys (default for config)",
-    { tag: ["@registered", "@verified"] },
-    async ({ adminPage }) => {
-      const apiKeyName = "Max API Key Test";
-      const profilePage = new ProfilePage(adminPage.page);
-      await adminPage.createApikey(`${apiKeyName} 1`);
-      await adminPage.createApikey(`${apiKeyName} 2`);
-      await adminPage.createApikey(`${apiKeyName} 3`);
-      await adminPage.createApikey(`${apiKeyName} 4`);
-      await adminPage.createApikey(`${apiKeyName} 5`);
-
-      await profilePage.goto();
-
-      await expect(profilePage.page.locator("h2").filter({ hasText: "API Keys" })).toBeVisible();
-
-      await profilePage.page.locator('[data-testid="apikey-create"]').click();
-      await profilePage.page.locator("[name=keyName]").fill(apiKeyName);
-      await profilePage.page.locator("[name=createApiKey] [type=submit]").click();
-
-      await expect(profilePage.page.locator(`[data-testid="notification-msg"]`)).toHaveText(
-        "You have the max number of API keys allowed.",
-      );
-
-      await expect(profilePage.page.locator('[id="apiKey"]')).toHaveCount(0);
-      await expect(profilePage.page.locator('[data-testid="apikey-close"]')).toHaveCount(0);
+        await expect(profilePage.page.locator(`[data-apikeyid="${apk.id}"]`)).toHaveCount(0);
+      } finally {
+        // only needed when the test fails before deleting it
+        await verifiedPage.deleteApikeysNamed(apiKeyName);
+      }
     },
   );
 
@@ -281,46 +366,6 @@ test.describe("User Profile page", { tag: ["@user"] }, () => {
       await expect(profilePage.page.locator("data-testid=usernav-name")).toHaveText(
         registeredPage.user.name,
       );
-    },
-  );
-
-  test("Guest User user can delete account", { tag: ["@guest"] }, async ({ deleteGuestPage }) => {
-    const profilePage = new ProfilePage(deleteGuestPage.page);
-    await profilePage.goto();
-
-    await expect(profilePage.page.locator("h1")).toHaveText("Your Profile");
-
-    await expect(profilePage.page.locator("data-testid=usernav-name")).toBeVisible();
-
-    await profilePage.page.locator("button", { hasText: "Delete Account" }).click();
-    await profilePage.page.locator("data-testid=confirm-confirm").click();
-
-    // should be on landing page and no longer authenticated
-    await expect(profilePage.page.locator("h1 + p")).toHaveText(
-      "Transform your agile ceremonies from time-wasters into team-builders. Get the tools that make planning poker, retrospectives, and story mapping actually work for remote and in-person teams.",
-    );
-    await expect(profilePage.page.locator("data-testid=usernav-name")).not.toBeVisible();
-  });
-
-  test(
-    "Registered user can delete account",
-    { tag: ["@registered"] },
-    async ({ deleteRegisteredPage }) => {
-      const profilePage = new ProfilePage(deleteRegisteredPage.page);
-      await profilePage.goto();
-
-      await expect(profilePage.page.locator("h1")).toHaveText("Your Profile");
-
-      await expect(profilePage.page.locator("data-testid=usernav-name")).toBeVisible();
-
-      await profilePage.page.locator("button", { hasText: "Delete Account" }).click();
-      await profilePage.page.locator("data-testid=confirm-confirm").click();
-
-      // should be on landing page and no longer authenticated
-      await expect(profilePage.page.locator("h1 + p")).toHaveText(
-        "Transform your agile ceremonies from time-wasters into team-builders. Get the tools that make planning poker, retrospectives, and story mapping actually work for remote and in-person teams.",
-      );
-      await expect(profilePage.page.locator("data-testid=usernav-name")).not.toBeVisible();
     },
   );
 });

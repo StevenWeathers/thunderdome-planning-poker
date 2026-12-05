@@ -35,7 +35,7 @@ test.describe("Passkeys", { tag: ["@user", "@passkey"] }, () => {
       await expect(page.locator("h1")).toContainText("Welcome back");
 
       const profilePage = new ProfilePage(page);
-      await profilePage.goto();
+      await profilePage.goto("security");
       const passkeys = page.getByTestId("passkeys");
       // the form is behind a button, in a dialog
       await passkeys.getByRole("button", { name: "Add a passkey" }).click();
@@ -65,7 +65,7 @@ test.describe("Passkeys", { tag: ["@user", "@passkey"] }, () => {
       await page.getByTestId("use-passkey").click();
       await expect(page.locator("h1")).toContainText("Welcome back");
 
-      await profilePage.goto();
+      await profilePage.goto("security");
       await expect(
         passkeys.getByTestId("passkey").filter({ hasText: "E2E virtual key" }),
       ).toContainText("Last used");
@@ -74,7 +74,7 @@ test.describe("Passkeys", { tag: ["@user", "@passkey"] }, () => {
       await expect(
         page.getByTestId("notification-msg").filter({ hasText: "Passkey removed" }),
       ).toBeVisible();
-      // removing a passkey must not save the profile form it sits in
+      // removing a passkey must not save the profile
       await expect(
         page.getByTestId("notification-msg").filter({ hasText: "Profile updated" }),
       ).toHaveCount(0);

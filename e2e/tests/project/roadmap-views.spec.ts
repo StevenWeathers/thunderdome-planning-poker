@@ -1,10 +1,11 @@
 import { expect, test } from "@fixtures/test-setup";
 import { LoginPage } from "@fixtures/pages/login-page";
+import { uniqueSuffix } from "@fixtures/random";
 
 // users seeded by createUser have this password
 const password = "kentRules!";
 
-const unique = () => `r${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+const unique = () => `r${uniqueSuffix()}`;
 
 test.describe("Roadmap views, history and following", { tag: ["@project"] }, () => {
   test("a roadmap is shown as a board and a table, filtered, and saved as an image", async ({

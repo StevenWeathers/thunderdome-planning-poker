@@ -1,6 +1,7 @@
 import { expect, test } from "@fixtures/integration-setup";
 import { ProjectImportPage } from "@fixtures/pages/project-import-page";
 import { ProjectItemsPage } from "@fixtures/pages/project-items-page";
+import { uniqueSuffix } from "@fixtures/random";
 
 test.describe(
   "Importing a Jira project into a project",
@@ -14,7 +15,7 @@ test.describe(
       testDatabase,
     }) => {
       const { seeder, pool } = testDatabase;
-      const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+      const run = uniqueSuffix();
       // email matches people only when verified
       await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [member.id]);
       const org = await seeder.createOrganization(`Import Org ${run}`, member.id);
@@ -125,7 +126,7 @@ test.describe(
       testDatabase,
     }) => {
       const { seeder, pool } = testDatabase;
-      const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+      const run = uniqueSuffix();
       const org = await seeder.createOrganization(`Make Org ${run}`, member.id);
       const team = await seeder.createOrgTeam(`Make Team ${run}`, org.id);
       await seeder.addUserToTeam(member.id, team.id);
@@ -201,7 +202,7 @@ test.describe(
       testDatabase,
     }) => {
       const { seeder, pool } = testDatabase;
-      const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+      const run = uniqueSuffix();
       // an admin of the team, who isn't one of the organization it is in
       const owner = await seeder.createUser(`Owner ${run}`, `new-owner-${run}@thunderdome.dev`);
       const org = await seeder.createOrganization(`New Org ${run}`, owner.id);
@@ -242,7 +243,7 @@ test.describe(
       testDatabase,
     }) => {
       const { seeder, pool } = testDatabase;
-      const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+      const run = uniqueSuffix();
       await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [member.id]);
       const org = await seeder.createOrganization(`Talk Org ${run}`, member.id);
       const team = await seeder.createOrgTeam(`Talk Team ${run}`, org.id);
@@ -327,7 +328,7 @@ test.describe(
       testDatabase,
     }) => {
       const { seeder, pool } = testDatabase;
-      const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+      const run = uniqueSuffix();
       const org = await seeder.createOrganization(`Sprint Org ${run}`, member.id);
       const team = await seeder.createOrgTeam(`Sprint Team ${run}`, org.id);
       await seeder.addUserToTeam(member.id, team.id);
@@ -432,7 +433,7 @@ test.describe(
       testDatabase,
     }) => {
       const { seeder, pool } = testDatabase;
-      const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+      const run = uniqueSuffix();
       await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [member.id]);
       const org = await seeder.createOrganization(`Files Org ${run}`, member.id);
       const team = await seeder.createOrgTeam(`Files Team ${run}`, org.id);
@@ -525,7 +526,7 @@ test.describe(
       testDatabase,
     }) => {
       const { seeder, pool } = testDatabase;
-      const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+      const run = uniqueSuffix();
       const org = await seeder.createOrganization(`NoFiles Org ${run}`, member.id);
       const team = await seeder.createOrgTeam(`NoFiles Team ${run}`, org.id);
       await seeder.addUserToTeam(member.id, team.id);
@@ -563,7 +564,7 @@ test.describe(
       testDatabase,
     }) => {
       const { seeder, pool } = testDatabase;
-      const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+      const run = uniqueSuffix();
       const org = await seeder.createOrganization(`Pic Org ${run}`, member.id);
       const team = await seeder.createOrgTeam(`Pic Team ${run}`, org.id);
       await seeder.addUserToTeam(member.id, team.id);
@@ -638,7 +639,7 @@ test.describe(
       testDatabase,
     }) => {
       const { seeder, pool } = testDatabase;
-      const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+      const run = uniqueSuffix();
       const org = await seeder.createOrganization(`Rank Org ${run}`, member.id);
       const team = await seeder.createOrgTeam(`Rank Team ${run}`, org.id);
       await seeder.addUserToTeam(member.id, team.id);
@@ -687,7 +688,7 @@ test.describe(
 
     test("is for those who administer the project", async ({ page, member, testDatabase }) => {
       const { seeder, pool } = testDatabase;
-      const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+      const run = uniqueSuffix();
       const owner = await seeder.createUser(`Owner ${run}`, `owner-${run}@thunderdome.dev`);
       const org = await seeder.createOrganization(`Other Org ${run}`, owner.id);
       const team = await seeder.createOrgTeam(`Other Team ${run}`, org.id);

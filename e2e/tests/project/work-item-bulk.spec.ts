@@ -1,13 +1,13 @@
 import { expect, test } from "@fixtures/test-setup";
 import { LoginPage } from "@fixtures/pages/login-page";
 import { ProjectItemsPage } from "@fixtures/pages/project-items-page";
+import { uniqueSuffix } from "@fixtures/random";
 
 // users seeded by createUser have this password
 const password = "kentRules!";
 
 // copies of a test can start in the same millisecond, so the time alone is not unique
-const uniqueRun = (prefix: string) =>
-  `${prefix}${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+const uniqueRun = (prefix: string) => `${prefix}${uniqueSuffix()}`;
 
 test.describe("Project work item bulk changes", { tag: ["@project"] }, () => {
   test("a team changes and archives several items, and sees them on the overview", async ({

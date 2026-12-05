@@ -1,6 +1,7 @@
 import { expect, test } from "@fixtures/test-setup";
 import { LoginPage } from "@fixtures/pages/login-page";
 import { ProjectItemsPage } from "@fixtures/pages/project-items-page";
+import { uniqueSuffix } from "@fixtures/random";
 
 // users seeded by createUser have this password
 const password = "kentRules!";
@@ -11,7 +12,7 @@ test.describe("My work and search", { tag: ["@project"] }, () => {
     testDatabase,
   }) => {
     const { seeder, pool } = testDatabase;
-    const run = `w${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `w${uniqueSuffix()}`;
     const member = await seeder.createUser(`MW ${run}`, `mywork-${run}@thunderdome.dev`);
     await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [member.id]);
     const org = await seeder.createOrganization(`Work Org ${run}`, member.id);
