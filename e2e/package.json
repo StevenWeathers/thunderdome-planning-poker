@@ -11,7 +11,8 @@
     "prettier:fix": "oxfmt --write \"**/*.ts\"",
     "format": "npm run prettier:fix",
     "test:api": "npx playwright test --grep \"@api\"",
-    "test:ui": "npx playwright test --grep-invert \"@api\""
+    "test:ui": "npx playwright test --grep-invert \"@api\"",
+    "screenshots": "npx playwright test -c playwright.screenshots.config.ts"
   },
   "devDependencies": {
     "@estruyf/github-actions-reporter": "^1.14.1",

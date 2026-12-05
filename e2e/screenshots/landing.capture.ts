@@ -1,0 +1,752 @@
+import { expect, test } from "@playwright/test";
+import { setupDB } from "../fixtures/db/setup";
+import { api, capture, people, Person, PersonKey, seedPeople, sendEvents, signIn } from "./demo";
+
+const crew: Record<string, Person> = {};
+let teamId = "";
+const p = (key: PersonKey) => crew[key];
+
+test.describe.configure({ mode: "serial" });
+
+test.beforeAll(async ({ browser, baseURL }) => {
+  const pool = setupDB();
+  const { seeded, team } = await seedPeople(pool);
+  await pool.end();
+  teamId = team.id;
+  for (const person of people) {
+    crew[person.key] = await signIn(browser, baseURL!, seeded[person.key], person.key);
+  }
+});
+
+test.afterAll(async () => {
+  for (const person of Object.values(crew)) {
+    await person.context.close();
+  }
+});
+
+const pokerStories = [
+  {
+    name: "Checkout: save card for faster repeat purchases",
+    type: "Story",
+    referenceId: "PAY-142",
+  },
+  { name: "Show delivery estimate on the product page", type: "Story", referenceId: "PAY-139" },
+  { name: "Order history export to CSV", type: "Story", referenceId: "PAY-151" },
+  { name: "Payment fails silently when the session expires", type: "Bug", referenceId: "PAY-148" },
+  { name: "Upgrade the payment provider SDK", type: "Task", referenceId: "PAY-150" },
+  { name: "Apply promo codes to subscriptions", type: "Story", referenceId: "PAY-155" },
+];
+
+test("poker planning", async () => {
+  const facilitator = p("avery");
+  const game = await api(
+    facilitator,
+    "POST",
+    `/api/teams/${teamId}/users/${facilitator.id}/battles`,
+    {
+      name: "Sprint 24 Refinement",
+      pointValuesAllowed: ["1", "2", "3", "5", "8", "13", "21", "?", "☕️"],
+      pointAverageRounding: "ceil",
+      autoFinishVoting: false,
+      plans: pokerStories,
+    },
+  );
+
+  for (const person of Object.values(crew)) {
+    await person.page.goto(`/game/${game.id}`);
+  }
+  const fp = facilitator.page;
+  await fp.getByTestId("plan-activate").first().click();
+
+  const vote = async (key: PersonKey, value: string) => {
+    await p(key).page.getByRole("button", { name: value, exact: true }).first().click();
+  };
+
+  // most of the team has voted, a couple are still thinking
+  for (const [key, value] of [
+    ["avery", "5"],
+    ["jordan", "5"],
+    ["sam", "8"],
+    ["taylor", "5"],
+  ] as const) {
+    await vote(key, value);
+  }
+  await fp.waitForTimeout(1000);
+  await capture(fp, "poker_game", { height: 980 });
+
+  await vote("morgan", "3");
+  await vote("riley", "5");
+  await fp.getByTestId("voting-finish").click();
+  await fp.waitForTimeout(1000);
+  await capture(fp, "poker_results", { height: 980 });
+
+  await fp.getByRole("button", { name: "Import Stories" }).click();
+  const importDialog = fp.getByRole("dialog");
+  await expect(importDialog).toBeVisible();
+  await capture(fp, "poker_import", { target: importDialog });
+  await fp.keyboard.press("Escape");
+});
+
+test("poker planning setup", async () => {
+  const page = p("avery").page;
+  await page.goto("/games");
+  const form = page.locator('div.p-6:has(form[name="createBattle"])');
+  await expect(form).toBeVisible();
+  await page.waitForTimeout(500);
+  await capture(page, "poker_create", { target: form, height: 760 });
+});
+
+test("asynchronous poker planning", async () => {
+  const facilitator = p("avery");
+  const stories = pokerStories.slice(0, 4);
+  const game = await api(
+    facilitator,
+    "POST",
+    `/api/teams/${teamId}/users/${facilitator.id}/battles`,
+    {
+      name: "Sprint 25 Async Refinement",
+      pointValuesAllowed: ["1", "2", "3", "5", "8", "13", "21", "?"],
+      pointAverageRounding: "ceil",
+      votingMode: "async",
+      plans: stories,
+    },
+  );
+
+  for (const person of Object.values(crew)) {
+    await person.page.goto(`/game/${game.id}`);
+  }
+  const fp = facilitator.page;
+  await fp.getByTestId("async-open").click();
+
+  // most stories land on a shared estimate, one splits the team and needs a conversation
+  const ballots: [PersonKey, string[]][] = [
+    ["avery", ["5", "3", "8", "2"]],
+    ["jordan", ["5", "3", "13", "2"]],
+    ["sam", ["5", "3", "3", "2"]],
+    ["taylor", ["5", "3", "8", "2"]],
+    ["morgan", ["5", "3", "21", "2"]],
+    ["riley", ["5", "3", "5", "2"]],
+  ];
+  // each point is clicked once: clicking a chosen point again takes the vote back
+  for (const [key, points] of ballots) {
+    const page = p(key).page;
+    for (const [i, story] of stories.entries()) {
+      await page
+        .getByTestId("async-story")
+        .filter({ hasText: story.name })
+        .locator(`[data-point="${points[i]}"]`)
+        .click();
+    }
+  }
+  await fp.getByTestId("async-close").click();
+  await expect(fp.getByTestId("async-summary")).toBeVisible();
+  for (const story of [stories[0], stories[1], stories[3]]) {
+    await fp
+      .getByTestId("async-story")
+      .filter({ hasText: story.name })
+      .getByTestId("async-save-points")
+      .click();
+  }
+  await fp.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await fp.waitForTimeout(1000);
+  await capture(fp, "poker_async", { height: 980 });
+});
+
+const retroFeedback: [PersonKey, "worked" | "improve" | "question", string][] = [
+  ["jordan", "worked", "Pairing on the checkout flow caught bugs before review"],
+  ["sam", "worked", "Release went out with zero rollbacks"],
+  ["taylor", "worked", "Design review before building saved us a week of rework"],
+  ["morgan", "worked", "Pairing sessions got Riley up to speed quickly"],
+  ["riley", "worked", "Check-ins kept blockers visible every day"],
+  ["sam", "improve", "Too many meetings in the middle of the sprint"],
+  ["avery", "improve", "Flaky end-to-end tests held up merges"],
+  ["jordan", "improve", "Stories reached refinement without acceptance criteria"],
+  ["taylor", "improve", "The CI pipeline takes over 20 minutes"],
+  ["riley", "improve", "Unplanned support work broke up focus time"],
+  ["morgan", "question", "Could we try a no-meeting Wednesday?"],
+  ["taylor", "question", "Should QA join refinement sessions?"],
+];
+
+const retroGroups = [
+  { name: "Pairing", items: [0, 3] },
+  { name: "Testing and CI", items: [6, 8] },
+  { name: "Focus time", items: [5, 9, 10] },
+  { name: "Refinement", items: [7, 11] },
+];
+
+test("retrospectives", async () => {
+  const facilitator = p("avery");
+  const retro = await api(
+    facilitator,
+    "POST",
+    `/api/teams/${teamId}/users/${facilitator.id}/retros`,
+    {
+      retroName: "Sprint 24 Retrospective",
+      maxVotes: 3,
+      brainstormVisibility: "visible",
+      skipPrimeDirective: true,
+    },
+  );
+  const socket = `/api/retro/${retro.id}`;
+
+  for (const person of Object.values(crew)) {
+    await person.page.goto(`/retro/${retro.id}`);
+  }
+  const fp = facilitator.page;
+  const placeholders = {
+    worked: "What worked well...",
+    improve: "What needs improvement...",
+    question: "I want to ask...",
+  };
+  const firstInput = fp.getByPlaceholder(placeholders.worked);
+  if (!(await firstInput.isVisible())) {
+    await fp.getByRole("button", { name: "Next Phase" }).click();
+  }
+  for (const [key, type, content] of retroFeedback) {
+    const input = p(key).page.getByPlaceholder(placeholders[type]);
+    await input.fill(content);
+    await input.press("Enter");
+  }
+
+  // items are saved over the socket, so wait for them all before looking them up
+  let current;
+  await expect
+    .poll(async () => {
+      current = await api(facilitator, "GET", `/api/retros/${retro.id}`);
+      return current.items.length;
+    })
+    .toBe(retroFeedback.length);
+  const itemId = (content: string) => current.items.find((i) => i.content === content).id;
+  const item = (n: number) => current.items.find((i) => i.content === retroFeedback[n][2]);
+
+  // a few reactions and a comment, as a team would leave them while reading the board
+  for (const [key, n, reaction] of [
+    ["sam", 1, "🎉"],
+    ["avery", 1, "🚀"],
+    ["riley", 1, "🎉"],
+    ["jordan", 6, "👍"],
+    ["morgan", 6, "👍"],
+    ["avery", 10, "❤️"],
+  ] as const) {
+    await sendEvents(p(key), socket, [
+      { type: "item_reaction_add", value: { item_id: item(n).id, reaction } },
+    ]);
+  }
+  await sendEvents(p("taylor"), socket, [
+    {
+      type: "item_comment_add",
+      value: {
+        item_id: itemId(retroFeedback[6][2]),
+        comment: "Mostly the payment tests, they time out on CI",
+      },
+    },
+  ]);
+  await fp.waitForTimeout(1000);
+  await capture(fp, "retro_brainstorm", { height: 860 });
+
+  await fp.getByRole("button", { name: "Next Phase" }).click();
+  for (const group of retroGroups) {
+    const groupId = item(group.items[0]).groupId;
+    await sendEvents(facilitator, socket, [
+      ...group.items
+        .slice(1)
+        .map((n) => ({ type: "group_item", value: { itemId: item(n).id, groupId } })),
+      { type: "group_name_change", value: { groupId, name: group.name } },
+    ]);
+  }
+  await fp.waitForTimeout(1000);
+  await capture(fp, "retro_group", { height: 860 });
+
+  await fp.getByRole("button", { name: "Next Phase" }).click();
+  const groupOf = (n: number) => item(n).groupId;
+  const votes: [PersonKey, number[]][] = [
+    ["avery", [6, 5, 7]],
+    ["jordan", [6, 7, 5]],
+    ["sam", [5, 6, 0]],
+    ["taylor", [6, 7, 0]],
+    ["morgan", [5, 6, 0]],
+    ["riley", [5, 6, 2]],
+  ];
+  for (const [key, items] of votes) {
+    await sendEvents(
+      p(key),
+      socket,
+      items.map((n) => ({ type: "group_vote", value: { groupId: groupOf(n) } })),
+    );
+  }
+  await fp.waitForTimeout(1000);
+  await capture(fp, "retro_vote", { height: 860 });
+
+  await fp.getByRole("button", { name: "Next Phase" }).click();
+  const actionInput = fp.getByPlaceholder("Action item...");
+  for (const action of [
+    "Quarantine the flaky payment tests and fix the five worst",
+    "Trial a no-meeting Wednesday for the next two sprints",
+    "Add acceptance criteria to the refinement checklist",
+  ]) {
+    await actionInput.fill(action);
+    await actionInput.press("Enter");
+  }
+  await fp.waitForTimeout(1000);
+  await capture(fp, "retro_actions", { height: 860 });
+});
+
+type MapStory = [name: string, color: string, points?: string];
+
+const storyMap: {
+  goal: string;
+  columns: { name: string; stories: MapStory[]; personas?: string[] }[];
+}[] = [
+  {
+    goal: "Release 1: A faster checkout",
+    columns: [
+      {
+        name: "Find a product",
+        personas: ["Busy Parent"],
+        stories: [
+          ["Search with typo tolerance", "green", "5"],
+          ["Filter by delivery date", "blue", "3"],
+          ["Recently viewed products", "yellow", "2"],
+        ],
+      },
+      {
+        name: "Build the cart",
+        stories: [
+          ["Edit quantities in the cart", "green", "2"],
+          ["Save the cart across devices", "blue", "8"],
+        ],
+      },
+      {
+        name: "Pay",
+        personas: ["Busy Parent", "Small Business Buyer"],
+        stories: [
+          ["Save card for repeat purchases", "green", "5"],
+          ["Apple Pay and Google Pay", "green", "8"],
+          ["Payment fails when the session expires", "red", "3"],
+          ["Pay by invoice for business accounts", "purple", "13"],
+        ],
+      },
+      {
+        name: "Track the order",
+        stories: [
+          ["Delivery estimate on the order page", "green", "3"],
+          ["Text message when the order ships", "yellow", "5"],
+        ],
+      },
+      {
+        name: "Get help",
+        stories: [
+          ["Chat with support from the order", "blue", "8"],
+          ["Interview customers about support", "purple"],
+        ],
+      },
+      {
+        name: "Return an item",
+        personas: ["Busy Parent"],
+        stories: [
+          ["Start a return in two taps", "green", "5"],
+          ["Refund status updates", "yellow", "3"],
+        ],
+      },
+    ],
+  },
+  {
+    goal: "Release 2: Come back for more",
+    columns: [
+      {
+        name: "Save favourites",
+        stories: [
+          ["Wishlist with price drop alerts", "blue", "8"],
+          ["Share a wishlist", "yellow", "3"],
+        ],
+      },
+      {
+        name: "Earn rewards",
+        personas: ["Small Business Buyer"],
+        stories: [
+          ["Points on every order", "blue", "13"],
+          ["Interview customers about rewards", "purple"],
+        ],
+      },
+      {
+        name: "Reorder",
+        stories: [["One click reorder from history", "green", "5"]],
+      },
+    ],
+  },
+];
+
+test("story mapping", async () => {
+  const facilitator = p("avery");
+  const board = await api(
+    facilitator,
+    "POST",
+    `/api/teams/${teamId}/users/${facilitator.id}/storyboards`,
+    {
+      storyboardName: "Checkout Experience",
+      colorLegend: [
+        { color: "green", legend: "Must have" },
+        { color: "blue", legend: "Should have" },
+        { color: "yellow", legend: "Could have" },
+        { color: "red", legend: "Bug" },
+        { color: "purple", legend: "Research" },
+      ],
+    },
+  );
+  const base = `/api/storyboards/${board.id}`;
+  const columnIds: Record<string, string> = {};
+  const storyIds: Record<string, string> = {};
+
+  for (const goal of storyMap) {
+    const { id: goalId } = await api(facilitator, "POST", `${base}/goals`, { name: goal.goal });
+    for (const column of goal.columns) {
+      const { id: columnId } = await api(facilitator, "POST", `${base}/columns`, {
+        goalId,
+        name: column.name,
+      });
+      columnIds[column.name] = columnId;
+      for (const [name, color, points] of column.stories) {
+        const story = await api(facilitator, "POST", `${base}/stories`, {
+          goalId,
+          columnId,
+          color,
+        });
+        await api(facilitator, "PUT", `${base}/stories/${story.id}/name`, { name });
+        storyIds[name] = story.id;
+        if (points) {
+          await api(facilitator, "PUT", `${base}/stories/${story.id}/points`, { points });
+        }
+      }
+    }
+  }
+
+  for (const person of Object.values(crew)) {
+    await person.page.goto(`/storyboard/${board.id}`);
+  }
+  const fp = facilitator.page;
+  const socket = `/api/storyboard/${board.id}`;
+  await sendEvents(facilitator, socket, [
+    {
+      type: "add_persona",
+      value: {
+        name: "Busy Parent",
+        role: "Shops on a phone",
+        description: "Wants to finish a purchase in under a minute.",
+      },
+    },
+    {
+      type: "add_persona",
+      value: {
+        name: "Small Business Buyer",
+        role: "Buys for an office",
+        description: "Needs invoices and repeat orders.",
+      },
+    },
+  ]);
+
+  let personas: { id: string; name: string }[] = [];
+  await expect
+    .poll(async () => {
+      personas = (await api(facilitator, "GET", base)).personas ?? [];
+      return personas.length;
+    })
+    .toBe(2);
+  const personaId = (name: string) => personas.find((x) => x.name === name)!.id;
+  for (const column of storyMap.flatMap((g) => g.columns)) {
+    for (const persona of column.personas ?? []) {
+      await sendEvents(facilitator, socket, [
+        {
+          type: "column_persona_add",
+          value: { column_id: columnIds[column.name], persona_id: personaId(persona) },
+        },
+      ]);
+    }
+  }
+  await fp.waitForTimeout(1000);
+  await capture(fp, "storyboard", { height: 900 });
+
+  // both releases at once, the board opens at its smallest zoom so the picture is taller
+  await capture(fp, "storyboard_overview", { height: 1500 });
+
+  await fp.getByTestId("users-toggle").click();
+  await fp.waitForTimeout(500);
+  await capture(fp, "storyboard_users", { height: 800 });
+  await fp.getByTestId("users-toggle").click();
+
+  const detailed = "Save card for repeat purchases";
+  await api(facilitator, "PUT", `${base}/stories/${storyIds[detailed]}/content`, {
+    content:
+      "<p>As a returning customer I want my card remembered so that I can pay without typing it again.</p>" +
+      "<p><strong>Acceptance criteria</strong></p>" +
+      "<ul><li>Saving the card is opt in at checkout</li><li>Only the last four digits are shown</li>" +
+      "<li>A saved card can be removed from the account page</li></ul>",
+  });
+  await sendEvents(p("jordan"), socket, [
+    {
+      type: "add_story_comment",
+      value: {
+        storyId: storyIds[detailed],
+        comment: "The payment provider can store the card, so we never hold it.",
+      },
+    },
+  ]);
+  await sendEvents(p("sam"), socket, [
+    {
+      type: "add_story_comment",
+      value: {
+        storyId: storyIds[detailed],
+        comment: "Let's pair on this one, it touches the session bug too.",
+      },
+    },
+  ]);
+  await fp.reload();
+  await fp.getByText(detailed).click();
+  const dialog = fp.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await fp.waitForTimeout(500);
+  await capture(fp, "storyboard_story", { target: dialog });
+});
+
+const checkins: [
+  PersonKey,
+  { yesterday: string; today: string; blockers?: string; discuss?: string; goalsMet: boolean },
+][] = [
+  [
+    "jordan",
+    {
+      yesterday: "Finished the saved card form and its validation",
+      today: "Wire the form to the payment provider's card vault",
+      goalsMet: true,
+    },
+  ],
+  [
+    "sam",
+    {
+      yesterday: "Reproduced the expired session payment bug",
+      today: "Pair with Jordan on the session refresh fix",
+      blockers: "Need a sandbox account with the payment provider",
+      goalsMet: false,
+    },
+  ],
+  [
+    "taylor",
+    {
+      yesterday: "Designs for the delivery estimate on mobile",
+      today: "Usability check with two customers",
+      discuss: "Should the estimate show a range or a single date?",
+      goalsMet: true,
+    },
+  ],
+  [
+    "morgan",
+    {
+      yesterday: "Quarantined three flaky payment tests",
+      today: "Cut CI time by running test shards in parallel",
+      goalsMet: true,
+    },
+  ],
+  [
+    "riley",
+    {
+      yesterday: "Paired with Morgan on the test pipeline",
+      today: "Order history CSV export",
+      goalsMet: true,
+    },
+  ],
+];
+
+const today = new Date().toLocaleDateString("en-CA");
+const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const html = (text?: string) => (text ? `<p>${text}</p>` : "");
+
+test("team check-ins", async () => {
+  for (const [key, c] of checkins) {
+    await api(p(key), "POST", `/api/teams/${teamId}/checkins`, {
+      checkinDate: today,
+      timeZone,
+      yesterday: html(c.yesterday),
+      today: html(c.today),
+      blockers: html(c.blockers),
+      discuss: html(c.discuss),
+      goalsMet: c.goalsMet,
+    });
+  }
+  await api(p("sam"), "POST", `/api/teams/${teamId}/checkins/kudos`, {
+    targetUserId: p("morgan").id,
+    kudosDate: today,
+    timeZone,
+    comment: "Thanks for taming the flaky tests, merges are fast again!",
+  });
+
+  const page = p("avery").page;
+  await page.goto(`/team/${teamId}/checkin`);
+  await expect(page.getByText(checkins[0][1].today)).toBeVisible();
+  await page.waitForTimeout(500);
+  await capture(page, "team_checkins", { height: 900 });
+});
+
+test("squad health checks", async () => {
+  const facilitator = p("avery");
+  const templates = await api(
+    facilitator,
+    "GET",
+    `/api/teams/${teamId}/health-check-templates/available`,
+  );
+  const template = templates.find((t) => t.isPublic) ?? templates[0];
+  const healthCheck = await api(facilitator, "POST", `/api/teams/${teamId}/health-checks`, {
+    name: "Sprint 24 Health Check",
+    templateId: template.id,
+    deadline: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
+  });
+
+  // a mostly healthy team with a couple of areas to talk about: one row per area, one letter per person
+  const ratingRows = [
+    "gggggy",
+    "ggggyg",
+    "gyyryg",
+    "gggggr",
+    "yyrrgy",
+    "ggyggg",
+    "gggygg",
+    "yyyggr",
+    "gggggy",
+    "ggrygg",
+  ];
+  const ratingNames = { g: "green", y: "yellow", r: "red" };
+  const trendRows = ["iisssi", "sssiss", "dsddss", "ssisss", "ddsdds", "iissis"];
+  const trendNames = { i: "improving", s: "stable", d: "declining" };
+  for (const [i, person] of Object.values(crew).entries()) {
+    const answers = template.areas.map((area, a) => ({
+      area: area.name,
+      rating: ratingNames[ratingRows[a % ratingRows.length][i]],
+      trend: trendNames[trendRows[a % trendRows.length][i]],
+      comment: "",
+    }));
+    await api(person, "PUT", `/api/teams/${teamId}/health-checks/${healthCheck.id}/response`, {
+      answers,
+    });
+  }
+  await api(facilitator, "POST", `/api/teams/${teamId}/health-checks/${healthCheck.id}/close`);
+
+  const page = facilitator.page;
+  await page.goto(`/team/${teamId}/health-checks/${healthCheck.id}`);
+  await page.waitForTimeout(1000);
+  await capture(page, "health_check", { height: 900 });
+});
+
+const workItems: {
+  title: string;
+  type: string;
+  status: "todo" | "in_progress" | "done";
+  points?: string;
+  who?: PersonKey;
+  labels?: string[];
+}[] = [
+  {
+    title: "Save card for repeat purchases",
+    type: "story",
+    status: "in_progress",
+    points: "5",
+    who: "jordan",
+    labels: ["checkout"],
+  },
+  {
+    title: "Payment fails when the session expires",
+    type: "bug",
+    status: "in_progress",
+    points: "3",
+    who: "sam",
+  },
+  {
+    title: "Delivery estimate on the product page",
+    type: "story",
+    status: "todo",
+    points: "3",
+    who: "taylor",
+  },
+  {
+    title: "Run payment tests in parallel shards",
+    type: "task",
+    status: "in_progress",
+    points: "2",
+    who: "morgan",
+    labels: ["ci"],
+  },
+  {
+    title: "Order history export to CSV",
+    type: "story",
+    status: "todo",
+    points: "3",
+    who: "riley",
+  },
+  {
+    title: "Apple Pay and Google Pay",
+    type: "story",
+    status: "todo",
+    points: "8",
+    labels: ["checkout"],
+  },
+  { title: "Upgrade the payment provider SDK", type: "task", status: "todo", points: "2" },
+  {
+    title: "Edit quantities in the cart",
+    type: "story",
+    status: "done",
+    points: "2",
+    who: "jordan",
+  },
+  {
+    title: "Quarantine flaky end-to-end tests",
+    type: "task",
+    status: "done",
+    points: "1",
+    who: "morgan",
+    labels: ["ci"],
+  },
+  { title: "Search with typo tolerance", type: "story", status: "done", points: "5", who: "sam" },
+];
+
+test("projects", async () => {
+  const facilitator = p("avery");
+  const project = await api(facilitator, "POST", `/api/teams/${teamId}/projects`, {
+    projectKey: "SHOP",
+    name: "Storefront",
+    description: "The customer facing shop: browsing, checkout and orders.",
+  });
+  const base = `/api/projects/${project.id}`;
+  const options = await api(facilitator, "GET", `${base}/item-options`);
+  // the first status of each category, past the backlog, which shares the to do column
+  const statuses = [...options.statuses].sort((a, b) => a.sortOrder - b.sortOrder);
+  const statusId = (category: string) =>
+    (statuses.find((s) => s.category === category && s.key !== "backlog" && s.name !== "Backlog") ??
+      statuses.find((s) => s.category === category))!.id;
+  const typeId = (key: string) =>
+    (options.types.find((t) => t.key === key || t.name.toLowerCase() === key) ?? options.types[0])
+      .id;
+
+  for (const item of workItems) {
+    await api(facilitator, "POST", `${base}/items`, {
+      title: item.title,
+      typeId: typeId(item.type),
+      statusId: statusId(item.status),
+      storyPoints: item.points ?? "",
+      assigneeIds: item.who ? [p(item.who).id] : [],
+      labels: item.labels ?? [],
+    });
+  }
+
+  const page = facilitator.page;
+  await page.goto(`/projects/${project.id}/board`);
+  await expect(page.getByText(workItems[0].title)).toBeVisible();
+  await page.waitForTimeout(1000);
+  await capture(page, "project_board", { height: 860 });
+});
+
+test("retrospective setup", async () => {
+  const page = p("avery").page;
+  await page.goto("/retros");
+  const form = page.locator('div.p-6:has(form[name="createRetro"])');
+  await expect(form).toBeVisible();
+  await form.getByPlaceholder(/retro name/i).fill("Sprint 25 Retrospective");
+  await page.waitForTimeout(500);
+  await capture(page, "retro_create", { target: form, height: 690 });
+});

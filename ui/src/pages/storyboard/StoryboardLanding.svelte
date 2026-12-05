@@ -1,13 +1,17 @@
-<script>
+<script lang="ts">
   import { onMount } from 'svelte';
   import HeroSection from '../../components/landing/HeroSection.svelte';
   import ProblemSolutionSection from '../../components/landing/ProblemSolutionSection.svelte';
   import FeatureSection from '../../components/landing/FeatureSection.svelte';
   import BenefitsSection from '../../components/landing/BenefitsSection.svelte';
   import FinalCTA from '../../components/landing/FinalCTA.svelte';
+  import { AppConfig } from '../../config';
   import LL from '../../i18n/i18n-svelte';
 
   onMount(() => window.scrollTo(0, 0));
+
+  // self-hosted instances without subscriptions include everything
+  const paidNote = AppConfig.SubscriptionsEnabled ? ' (paid plans)' : '';
 
   const heroData = {
     title: `Transform Ideas into Impact with <span class="bg-clip-text text-transparent bg-gradient-to-r from-yellow-thunder to-orange-500">Thunderdome</span> Story Mapping`,
@@ -15,6 +19,8 @@
       'Turn complex product visions into clear, actionable user journeys that your entire team can rally behind.',
     primaryCta: 'Start Mapping for Free',
     secondaryCta: 'See How It Works',
+    highlights: ['Goals, steps and stories', 'Personas and color legends', 'Real-time collaboration'],
+    shot: { name: 'storyboard', alt: 'A story map with goals, journey steps and color-coded stories' },
   };
 
   const problemSolutionData = {
@@ -47,10 +53,9 @@
         '<strong>Intuitive drag-and-drop:</strong> Reorganize stories as easily as moving sticky notes',
         "<strong>Smart organization:</strong> Goals, columns and personas that adapt to your team's workflow",
         '<strong>Visual clarity:</strong> Color-coded stories and legends that make complex backlogs easier to understand',
+        '<strong>Size each release:</strong> Point stories on your estimation scale and see the total for every goal',
       ],
-      imageDark: '/img/previews/storyboard_20250812_dark.png',
-      imageLight: '/img/previews/storyboard_20250812_light.png',
-      imageAlt: 'Visual story mapping interface showing drag-and-drop functionality',
+      shot: { name: 'storyboard_overview', alt: 'A full story map with two releases of pointed stories' },
     },
     {
       title: 'Map Together, Ship Faster',
@@ -58,12 +63,10 @@
         'Whether your team is across the hall or across the globe, everyone stays in sync with real-time collaboration.',
       features: [
         '<strong>Live collaboration:</strong> See changes as they happen, no refresh needed',
-        '<strong>Seamless multi-user editing:</strong> Multiple people, zero conflicts',
-        '<strong>Contextual discussions:</strong> Have conversations right where the work happens',
+        '<strong>Know who you build for:</strong> Add personas, start from templates, and tag the steps they take',
+        "<strong>See who's here:</strong> The people in the session are listed as you map together",
       ],
-      imageDark: '/img/previews/storyboard_users_20250812_dark.png',
-      imageLight: '/img/previews/storyboard_users_20250812_light.png',
-      imageAlt: 'Team collaboration in real-time on story maps',
+      shot: { name: 'storyboard_users', alt: 'Personas and the people currently working on a story map' },
     },
     {
       title: 'Stories That Actually Tell a Story',
@@ -71,11 +74,11 @@
         'Transform vague requirements into crystal-clear user stories with all the context your team needs to build with confidence.',
       features: [
         '<strong>Rich story details:</strong> Descriptions, acceptance criteria, and estimates all in one place',
-        '<strong>Priority-driven organization:</strong> Focus on what matters most to your users',
+        '<strong>Contextual discussions:</strong> Comment on a story right where the work happens',
+        `<strong>Hand off to your tracker:</strong> Create a Jira issue from a story${paidNote}, or link it to an issue in any tool`,
+        '<strong>Take it with you:</strong> Export the whole map as JSON or CSV',
       ],
-      imageDark: '/img/previews/storyboard_story_20250812_dark.png',
-      imageLight: '/img/previews/storyboard_story_20250812_light.png',
-      imageAlt: 'Detailed story management with descriptions and acceptance criteria',
+      shot: { name: 'storyboard_story', alt: 'A story with its description, points and comments' },
     },
   ];
 

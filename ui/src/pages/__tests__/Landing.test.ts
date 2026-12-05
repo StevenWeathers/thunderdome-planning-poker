@@ -18,4 +18,20 @@ describe('Landing Page', () => {
 
     await expect.element(page.getByText('Live or asynchronous voting:')).toBeInTheDocument();
   });
+
+  it('links each tool in the overview to its section', async () => {
+    render(Landing, {
+      xfetch: () => Promise.resolve(new Response()),
+    });
+
+    const overview = page.getByRole('region', { name: 'Every Agile Ceremony, One Arena' });
+    const targets = overview
+      .getByRole('link')
+      .elements()
+      .map(link => link.getAttribute('href'));
+    expect(targets).toEqual(expect.arrayContaining(['#poker', '#retro', '#storyboard', '#checkins', '#integrations']));
+    for (const target of targets) {
+      expect(document.getElementById(target!.slice(1)), target!).not.toBeNull();
+    }
+  });
 });
