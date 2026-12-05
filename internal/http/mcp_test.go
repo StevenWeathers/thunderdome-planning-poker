@@ -135,7 +135,7 @@ func TestMCPTools(t *testing.T) {
 	}, true, mcpRegistered, items)
 	session := mcpConnect(t, handler, mcpTestKey)
 
-	t.Run("lists the tools", func(t *testing.T) {
+	t.Run("lists the tools the enabled features have", func(t *testing.T) {
 		tools, err := session.ListTools(t.Context(), nil)
 		require.NoError(t, err)
 		names := make([]string, 0, len(tools.Tools))
@@ -144,7 +144,7 @@ func TestMCPTools(t *testing.T) {
 		}
 		assert.ElementsMatch(t, []string{
 			"list_projects", "get_project_options", "list_work_items", "get_work_item", "create_work_item",
-			"update_work_item",
+			"update_work_item", "list_organizations", "list_departments", "list_teams", "get_team_checkins",
 		}, names)
 	})
 
