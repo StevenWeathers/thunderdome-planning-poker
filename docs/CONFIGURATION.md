@@ -607,9 +607,15 @@ With `feature.mcp` on, Thunderdome serves a [Model Context Protocol](https://mod
   trust, and let them ask before they change things (`create_work_item` and `update_work_item` are marked as
   destructive for this).
 - A request carrying several calls at once (a JSON-RPC batch) is refused.
-- Tools: `list_projects`, `get_project_options` (the type, status and priority IDs), `list_work_items`,
-  `get_work_item`, `create_work_item` and `update_work_item`. There is nothing to delete work items, or for games,
-  retros, storyboards and check-ins.
+- Tools to work on work items: `list_projects`, `get_project_options` (the type, status and priority IDs),
+  `list_work_items`, `get_work_item`, `create_work_item` and `update_work_item`. Work items can't be deleted.
+- Tools that only read, so agents can look at what teams are doing but not take part: `list_organizations`,
+  `list_departments`, `list_teams` (the person's, or those of an organization or department), `get_team_checkins` (a
+  day, today when none is given), and with the feature on `list_poker_games` and `get_poker_game` (`feature.poker`),
+  `list_retros` and `get_retro` (`feature.retro`), `list_storyboards` and `get_storyboard` (`feature.storyboard`) and
+  `list_team_health_checks` (`feature.health_check`). The list tools take a `teamId` to show only one team's.
+- What these tools return, such as retro items and check-ins, goes to the AI service the agent uses, so only connect
+  agents that the people who wrote it would be fine with seeing it.
 
 Example client configuration:
 

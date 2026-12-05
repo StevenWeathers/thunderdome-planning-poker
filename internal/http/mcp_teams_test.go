@@ -1,0 +1,138 @@
+package http
+
+import (
+	"net/http"
+	"sort"
+	"testing"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+// mcpRecorder answers every REST call with an empty list and keeps what was asked
+type mcpRecorder struct {
+	method string
+	path   string
+	query  string
+	key    string
+}
+
+func (m *mcpRecorder) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	m.method, m.path, m.query, m.key = r.Method, r.URL.Path, r.URL.RawQuery, r.Header.Get(apiKeyHeaderName)
+	w.Header().Set("Content-Type", "application/json")
+	_, _ = w.Write([]byte(`{"success":true,"data":[],"meta":{}}`))
+}
+
+func mcpDirectSession(t *testing.T, config *Config, router http.Handler) *mcp.ClientSession {
+	t.Helper()
+	caller := &mcpCaller{router: router, prefix: "", apiKey: mcpTestKey, userID: ownerUserID, config: config}
+	serverTransport, clientTransport := mcp.NewInMemoryTransports()
+	serverSession, err := caller.mcpServer().Connect(t.Context(), serverTransport, nil)
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = serverSession.Close() })
+	session, err := mcp.NewClient(&mcp.Implementation{Name: "test"}, nil).Connect(t.Context(), clientTransport, nil)
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = session.Close() })
+
+	return session
+}
+
+func TestMCPCollaborationTools(t *testing.T) {
+	const (
+		teamID = "11111111-1111-4111-8111-111111111111"
+		orgID  = "22222222-2222-4222-8222-222222222222"
+		deptID = "33333333-3333-4333-8333-333333333333"
+		gameID = "44444444-4444-4444-8444-444444444444"
+	)
+	all := &Config{FeaturePoker: true, FeatureRetro: true, FeatureStoryboard: true, FeatureHealthCheck: true}
+	tests := []struct {
+		name  string
+		tool  string
+		args  map[string]any
+		path  string
+		query string
+	}{
+		{"user's poker games", "list_poker_games", map[string]any{}, "/api/users/" + ownerUserID + "/battles", "limit=20"},
+		{"team's poker games", "list_poker_games", map[string]any{"teamId": teamID, "limit": 5, "offset": 10},
+			"/api/teams/" + teamID + "/battles", "limit=5&offset=10"},
+		{"a poker game", "get_poker_game", map[string]any{"gameId": gameID}, "/api/battles/" + gameID, ""},
+		{"user's retros", "list_retros", map[string]any{}, "/api/users/" + ownerUserID + "/retros", "limit=20"},
+		{"team's retros", "list_retros", map[string]any{"teamId": teamID}, "/api/teams/" + teamID + "/retros", "limit=20"},
+		{"a retro", "get_retro", map[string]any{"retroId": gameID}, "/api/retros/" + gameID, ""},
+		{"user's storyboards", "list_storyboards", map[string]any{}, "/api/users/" + ownerUserID + "/storyboards",
+			"limit=20"},
+		{"team's storyboards", "list_storyboards", map[string]any{"teamId": teamID},
+			"/api/teams/" + teamID + "/storyboards", "limit=20"},
+		{"a storyboard", "get_storyboard", map[string]any{"storyboardId": gameID}, "/api/storyboards/" + gameID, ""},
+		{"organizations", "list_organizations", map[string]any{}, "/api/users/" + ownerUserID + "/organizations",
+			"limit=20"},
+		{"departments", "list_departments", map[string]any{"organizationId": orgID},
+			"/api/organizations/" + orgID + "/departments", ""},
+		{"user's teams", "list_teams", map[string]any{}, "/api/users/" + ownerUserID + "/teams", "limit=20"},
+		{"organization teams", "list_teams", map[string]any{"organizationId": orgID},
+			"/api/organizations/" + orgID + "/teams", "limit=20"},
+		{"department teams", "list_teams", map[string]any{"organizationId": orgID, "departmentId": deptID},
+			"/api/organizations/" + orgID + "/departments/" + deptID + "/teams", "limit=20"},
+		{"today's checkins", "get_team_checkins", map[string]any{"teamId": teamID},
+			"/api/teams/" + teamID + "/checkins", ""},
+		{"checkins by date", "get_team_checkins",
+			map[string]any{"teamId": teamID, "date": "2026-03-04", "timezone": "America/New_York"},
+			"/api/teams/" + teamID + "/checkins", "date=2026-03-04&tz=America%2FNew_York"},
+		{"health checks", "list_team_health_checks", map[string]any{"teamId": teamID},
+			"/api/teams/" + teamID + "/health-checks", "limit=20"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rec := &mcpRecorder{}
+			session := mcpDirectSession(t, all, rec)
+
+			result, err := session.CallTool(t.Context(), &mcp.CallToolParams{Name: tt.tool, Arguments: tt.args})
+
+			require.NoError(t, err)
+			assert.False(t, result.IsError, mcpText0(t, result))
+			assert.Equal(t, http.MethodGet, rec.method)
+			assert.Equal(t, tt.path, rec.path)
+			assert.Equal(t, tt.query, rec.query)
+			assert.Equal(t, mcpTestKey, rec.key)
+		})
+	}
+
+	t.Run("a department needs its organization", func(t *testing.T) {
+		rec := &mcpRecorder{}
+		session := mcpDirectSession(t, all, rec)
+
+		result, err := session.CallTool(t.Context(), &mcp.CallToolParams{
+			Name: "list_teams", Arguments: map[string]any{"departmentId": deptID},
+		})
+
+		require.NoError(t, err)
+		assert.True(t, result.IsError)
+		assert.Empty(t, rec.path)
+	})
+}
+
+func TestMCPToolsFollowFeatures(t *testing.T) {
+	names := func(config *Config) []string {
+		tools, err := mcpDirectSession(t, config, &mcpRecorder{}).ListTools(t.Context(), nil)
+		require.NoError(t, err)
+		list := make([]string, 0, len(tools.Tools))
+		for _, tool := range tools.Tools {
+			list = append(list, tool.Name)
+		}
+		sort.Strings(list)
+
+		return list
+	}
+	always := []string{
+		"create_work_item", "get_project_options", "get_team_checkins", "get_work_item", "list_departments",
+		"list_organizations", "list_projects", "list_teams", "list_work_items", "update_work_item",
+	}
+
+	assert.Equal(t, always, names(&Config{}))
+	assert.Subset(t, names(&Config{FeaturePoker: true}), []string{"list_poker_games", "get_poker_game"})
+	assert.NotContains(t, names(&Config{FeaturePoker: true}), "list_retros")
+	assert.Subset(t, names(&Config{FeatureRetro: true}), []string{"list_retros", "get_retro"})
+	assert.Subset(t, names(&Config{FeatureStoryboard: true}), []string{"list_storyboards", "get_storyboard"})
+	assert.Contains(t, names(&Config{FeatureHealthCheck: true}), "list_team_health_checks")
+}
