@@ -7,6 +7,7 @@
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import { filtersOfView, sameFilters, setFilters, type ItemFilterName, type ItemFilterValues } from './itemFilters';
   import { apiErrorCode } from './itemLookups';
+  import { layoutFromView, layoutValues, sameLayout, type ItemLayout } from './itemTable';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -21,9 +22,13 @@
     onApply: (filters: ItemFilterValues) => void;
     /** which filters the page has, all of them when left out */
     fields?: ItemFilterName[];
+    /** how the items are shown, which is saved with the filters when given */
+    layout?: ItemLayout;
+    /** a chosen view brings its layout, before the filters are applied */
+    onApplyLayout?: (layout: ItemLayout) => void;
   }
 
-  let { filters, projectPrefix, xfetch, notifications, onApply, fields }: Props = $props();
+  let { filters, projectPrefix, xfetch, notifications, onApply, fields, layout, onApplyLayout }: Props = $props();
 
   const maxName = 60;
 
@@ -37,10 +42,14 @@
 
   const url = $derived(`${projectPrefix}/item-views`);
   const current = $derived(views.find(view => view.id === currentId));
-  const filtered = $derived(Object.keys(setFilters(filters, fields)).length > 0);
+  // what a view keeps: the filters that are set, and the layout when it isn't the list
+  const saveable = $derived({ ...setFilters(filters, fields), ...(layout ? layoutValues(layout) : {}) });
+  const filtered = $derived(Object.keys(saveable).length > 0);
+  const matches = (view: ItemView) =>
+    sameFilters(view.filters, filters, fields) && (!layout || sameLayout(layoutFromView(view.filters), layout));
   // the select shows the view whose filters are set, whichever way they got set
-  const shown = $derived(views.find(view => sameFilters(view.filters, filters, fields)));
-  const changed = $derived(current !== undefined && !sameFilters(current.filters, filters, fields));
+  const shown = $derived(views.find(matches));
+  const changed = $derived(current !== undefined && !matches(current));
 
   function getViews() {
     xfetch(url)
@@ -58,6 +67,7 @@
     const view = views.find(other => other.id === id);
     currentId = id;
     if (view) {
+      onApplyLayout?.(layoutFromView(view.filters));
       onApply(filtersOfView(view.filters, fields));
     }
   }
@@ -86,7 +96,7 @@
     }
     saving = true;
 
-    xfetch(url, { method: 'POST', body: { name: trimmed, filters: setFilters(filters, fields) } })
+    xfetch(url, { method: 'POST', body: { name: trimmed, filters: saveable } })
       .then(res => res.json())
       .then(result => {
         naming = false;
@@ -104,7 +114,7 @@
     }
     saving = true;
 
-    xfetch(`${url}/${current.id}`, { method: 'PUT', body: { name: current.name, filters: setFilters(filters, fields) } })
+    xfetch(`${url}/${current.id}`, { method: 'PUT', body: { name: current.name, filters: saveable } })
       .then(() => {
         notifications.success($LL.workItemViewUpdated());
         getViews();

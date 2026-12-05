@@ -7,6 +7,7 @@ import { user } from '../../stores';
 import { pageActions } from '../../components/work/shortcuts';
 import { AppConfig } from '../../config';
 import { emptyItemFilters, writeFiltersToAddress } from '../../components/workitem/itemFilters';
+import { defaultLayout, writeLayoutToAddress } from '../../components/workitem/itemTable';
 import type { ItemLookup } from '../../types/workitem';
 
 function entry(overrides: Partial<ItemLookup>): ItemLookup {
@@ -83,6 +84,7 @@ describe('ProjectItems', () => {
     user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
     // earlier tests leave their filters in the address
     writeFiltersToAddress(emptyItemFilters());
+    writeLayoutToAddress(defaultLayout());
   });
 
   it('keeps the filters in the address, and starts from those it is given', async () => {
@@ -259,5 +261,60 @@ describe('ProjectItems', () => {
         'Some chosen items no longer exist. Clear the selection and choose again.',
       ),
     );
+  });
+
+  it('shows a table that is sorted and grouped by the server, and keeps that in the address', async () => {
+    const { xfetch } = setup();
+    await expect.element(page.getByTestId('item-row')).toBeVisible();
+
+    await userEvent.click(page.getByTestId('layout-table'));
+    await expect.element(page.getByTestId('item-table')).toBeVisible();
+    expect(new URLSearchParams(window.location.search).get('layout')).toBe('table');
+
+    await userEvent.click(page.getByTestId('sort-title'));
+    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=50&offset=0&sort=title&order=asc');
+    await expect.element(page.getByRole('columnheader', { name: /Title/ })).toHaveAttribute('aria-sort', 'ascending');
+
+    await userEvent.click(page.getByTestId('sort-title'));
+    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=50&offset=0&sort=title&order=desc');
+
+    await userEvent.selectOptions(page.getByTestId('table-group-by'), 'status');
+    expect(xfetch).toHaveBeenLastCalledWith(
+      '/api/projects/p1/items?limit=50&offset=0&sort=title&order=desc&groupBy=status',
+    );
+    expect(new URLSearchParams(window.location.search).get('groupBy')).toBe('status');
+
+    await userEvent.click(page.getByTestId('sort-title'));
+    expect(new URLSearchParams(window.location.search).has('sort')).toBe(false);
+  });
+
+  it('opens as a table when the address says so, and goes back to the ranked list', async () => {
+    window.history.replaceState(null, '', `${window.location.pathname}?layout=table&sort=points&order=desc`);
+    const { xfetch } = setup();
+
+    await expect.element(page.getByTestId('item-table')).toBeVisible();
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items?limit=50&offset=0&sort=points&order=desc'),
+    );
+
+    await userEvent.click(page.getByTestId('layout-list'));
+    await expect.element(page.getByTestId('item-list')).toBeVisible();
+    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=50&offset=0');
+    expect(new URLSearchParams(window.location.search).has('layout')).toBe(false);
+  });
+
+  it('chooses the columns of the table', async () => {
+    setup();
+    await userEvent.click(page.getByTestId('layout-table'));
+    await expect.element(page.getByRole('columnheader', { name: /Priority/ })).toBeVisible();
+
+    await userEvent.click(page.getByTestId('table-columns'));
+    await userEvent.click(page.getByTestId('table-column-priority'));
+    await userEvent.click(page.getByTestId('table-column-reporter'));
+    await userEvent.click(page.getByTestId('table-columns-save'));
+
+    expect(page.getByRole('columnheader', { name: /Priority/ }).query()).toBeNull();
+    await expect.element(page.getByRole('columnheader', { name: /Reporter/ })).toBeVisible();
+    expect(new URLSearchParams(window.location.search).get('columns')).toContain('reporter');
   });
 });

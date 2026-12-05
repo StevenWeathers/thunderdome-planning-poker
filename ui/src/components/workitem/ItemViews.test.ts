@@ -3,13 +3,19 @@ import { page, userEvent } from 'vitest/browser';
 import { describe, expect, it, vi } from 'vitest';
 import ItemViews from './ItemViews.svelte';
 import { emptyItemFilters } from './itemFilters';
+import { defaultLayout, type ItemLayout } from './itemTable';
 
 const saved = [
   { id: 'v1', projectId: 'p1', name: 'My bugs', filters: { assigneeId: 'u1', typeId: 'bug' } },
   { id: 'v2', projectId: 'p1', name: 'Flagged', filters: { flagged: 'true' } },
 ];
 
-function setup({ filters = emptyItemFilters(), views = saved, failure = '' } = {}) {
+function setup({
+  filters = emptyItemFilters(),
+  views = saved as any[],
+  failure = '',
+  layout = undefined as ItemLayout | undefined,
+} = {}) {
   const rejection = (code: string) =>
     Promise.reject([new Error(), { status: 409, json: () => Promise.resolve({ error: code }) }]);
   const xfetch = vi.fn((url: string, config?: any) => {
@@ -25,15 +31,18 @@ function setup({ filters = emptyItemFilters(), views = saved, failure = '' } = {
   });
   const notifications = { success: vi.fn(), danger: vi.fn() } as any;
   const onApply = vi.fn();
+  const onApplyLayout = vi.fn();
   const screen = render(ItemViews, {
     filters,
+    layout,
+    onApplyLayout,
     projectPrefix: '/api/projects/p1',
     xfetch: xfetch as any,
     notifications,
     onApply,
   });
 
-  return { xfetch, notifications, onApply, rerender: screen.rerender };
+  return { xfetch, notifications, onApply, onApplyLayout, rerender: screen.rerender };
 }
 
 describe('saved views', () => {
@@ -117,5 +126,69 @@ describe('saved views', () => {
 
     await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-views/v2', { method: 'DELETE' }));
     await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('View deleted.'));
+  });
+});
+
+describe('saved views with a layout', () => {
+  const table: ItemLayout = {
+    layout: 'table',
+    sort: 'points',
+    order: 'desc',
+    groupBy: 'status',
+    columns: ['key', 'title'],
+  };
+  const tableView = {
+    id: 'v9',
+    projectId: 'p1',
+    name: 'Big first',
+    filters: { typeId: 'bug', layout: 'table', sort: 'points', order: 'desc', groupBy: 'status', columns: 'key,title' },
+  };
+
+  it('keep the table, its sort, grouping and columns with the filters', async () => {
+    const { xfetch } = setup({ filters: { ...emptyItemFilters(), typeId: 'bug' }, layout: table });
+
+    await userEvent.click(page.getByTestId('item-view-new'));
+    await userEvent.fill(page.getByTestId('item-view-name'), 'Big first');
+    await userEvent.click(page.getByTestId('item-view-save'));
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-views', {
+        method: 'POST',
+        body: { name: 'Big first', filters: tableView.filters },
+      }),
+    );
+  });
+
+  it('can be saved with no filters at all, as a table', async () => {
+    setup({ layout: { ...defaultLayout(), layout: 'table' } });
+
+    await expect.element(page.getByTestId('item-view-new')).toBeVisible();
+  });
+
+  it('bring their layout when chosen, then their filters', async () => {
+    const { onApply, onApplyLayout } = setup({ views: [tableView] });
+
+    await userEvent.selectOptions(page.getByTestId('item-views-select'), 'v9');
+
+    expect(onApplyLayout).toHaveBeenCalledWith(table);
+    expect(onApply).toHaveBeenCalledWith({ ...emptyItemFilters(), typeId: 'bug' });
+    expect(onApplyLayout.mock.invocationCallOrder[0]).toBeLessThan(onApply.mock.invocationCallOrder[0]);
+  });
+
+  it('are the view shown only when the layout is the same too', async () => {
+    const filters = { ...emptyItemFilters(), typeId: 'bug' };
+    setup({ filters, views: [tableView], layout: table });
+    await expect.element(page.getByTestId('item-views-select')).toHaveValue('v9');
+  });
+
+  it('can be updated when only the layout changed', async () => {
+    setup({
+      filters: { ...emptyItemFilters(), typeId: 'bug' },
+      views: [tableView],
+      layout: { ...table, sort: 'title' },
+    });
+    await userEvent.selectOptions(page.getByTestId('item-views-select'), 'v9');
+    // the chosen view is now the current one, and the page's layout differs from it
+    await expect.element(page.getByTestId('item-view-update')).toBeVisible();
   });
 });

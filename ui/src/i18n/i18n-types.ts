@@ -7367,6 +7367,67 @@ type RootTranslation = {
 	 */
 	workItemsSelectPage: string
 	/**
+	 * L​a​y​o​u​t
+	 */
+	workItemLayout: string
+	/**
+	 * L​i​s​t
+	 */
+	workItemLayoutList: string
+	/**
+	 * T​a​b​l​e
+	 */
+	workItemLayoutTable: string
+	/**
+	 * K​e​y
+	 */
+	workItemTableKey: string
+	/**
+	 * C​r​e​a​t​e​d
+	 */
+	workItemTableCreated: string
+	/**
+	 * U​p​d​a​t​e​d
+	 */
+	workItemTableUpdated: string
+	/**
+	 * C​o​l​u​m​n​s
+	 */
+	workItemTableColumns: string
+	/**
+	 * U​s​e​ ​t​h​e​ ​d​e​f​a​u​l​t​ ​c​o​l​u​m​n​s
+	 */
+	workItemTableColumnsReset: string
+	/**
+	 * G​r​o​u​p​ ​b​y
+	 */
+	workItemTableGroupBy: string
+	/**
+	 * N​o​ ​g​r​o​u​p​i​n​g
+	 */
+	workItemTableGroupNone: string
+	/**
+	 * N​o​ ​p​r​i​o​r​i​t​y
+	 */
+	workItemTableNoPriority: string
+	/**
+	 * N​o​ ​s​p​r​i​n​t
+	 */
+	workItemTableNoSprint: string
+	/**
+	 * N​o​ ​r​e​l​e​a​s​e
+	 */
+	workItemTableNoRelease: string
+	/**
+	 * N​o​ ​p​a​r​e​n​t
+	 */
+	workItemTableNoParent: string
+	/**
+	 * S​o​r​t​ ​b​y​ ​{​c​o​l​u​m​n​}
+	 * @param {string} column
+	 */
+	workItemTableSortBy: RequiredParams<'column'>
+	/**
 	 * E​x​p​o​r​t
 	 */
 	workItemsExport: string
@@ -16794,6 +16855,66 @@ export type TranslationFunctions = {
 	 * Select all on this page
 	 */
 	workItemsSelectPage: () => LocalizedString
+	/**
+	 * Layout
+	 */
+	workItemLayout: () => LocalizedString
+	/**
+	 * List
+	 */
+	workItemLayoutList: () => LocalizedString
+	/**
+	 * Table
+	 */
+	workItemLayoutTable: () => LocalizedString
+	/**
+	 * Key
+	 */
+	workItemTableKey: () => LocalizedString
+	/**
+	 * Created
+	 */
+	workItemTableCreated: () => LocalizedString
+	/**
+	 * Updated
+	 */
+	workItemTableUpdated: () => LocalizedString
+	/**
+	 * Columns
+	 */
+	workItemTableColumns: () => LocalizedString
+	/**
+	 * Use the default columns
+	 */
+	workItemTableColumnsReset: () => LocalizedString
+	/**
+	 * Group by
+	 */
+	workItemTableGroupBy: () => LocalizedString
+	/**
+	 * No grouping
+	 */
+	workItemTableGroupNone: () => LocalizedString
+	/**
+	 * No priority
+	 */
+	workItemTableNoPriority: () => LocalizedString
+	/**
+	 * No sprint
+	 */
+	workItemTableNoSprint: () => LocalizedString
+	/**
+	 * No release
+	 */
+	workItemTableNoRelease: () => LocalizedString
+	/**
+	 * No parent
+	 */
+	workItemTableNoParent: () => LocalizedString
+	/**
+	 * Sort by {column}
+	 */
+	workItemTableSortBy: (arg: { column: string }) => LocalizedString
 	/**
 	 * Export
 	 */

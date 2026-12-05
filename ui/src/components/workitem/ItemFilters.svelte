@@ -10,6 +10,7 @@
   import ItemViews from './ItemViews.svelte';
   import ParentSelect, { type ParentChoice } from './ParentSelect.svelte';
   import { emptyItemFilters, type ItemFilterValues } from './itemFilters';
+  import type { ItemLayout } from './itemTable';
   import LL from '../../i18n/i18n-svelte';
   import { itemLookupName } from './itemLookups';
   import type { ApiClient } from '../../types/apiclient';
@@ -31,6 +32,9 @@
     fields?: (keyof ItemFilterValues)[];
     /** with these the parent can be searched for, and views are saved and chosen */
     projectPrefix?: string;
+    /** how the items are shown, saved and chosen along with the views */
+    layout?: ItemLayout;
+    onApplyLayout?: (layout: ItemLayout) => void;
     xfetch?: ApiClient;
     notifications?: NotificationService;
   }
@@ -47,6 +51,8 @@
     projectPrefix,
     xfetch,
     notifications,
+    layout,
+    onApplyLayout,
   }: Props = $props();
 
   const offers = (field: keyof ItemFilterValues) => !fields || fields.includes(field);
@@ -247,6 +253,8 @@
     {xfetch}
     {notifications}
     {fields}
+    {layout}
+    {onApplyLayout}
     onApply={values => {
       search = values.search;
       onChange(values);

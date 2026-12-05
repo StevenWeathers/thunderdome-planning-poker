@@ -5,6 +5,8 @@
   import TableNav from '../../components/table/TableNav.svelte';
   import TableFooter from '../../components/table/TableFooter.svelte';
   import ItemList from '../../components/workitem/ItemList.svelte';
+  import ItemTable from '../../components/workitem/ItemTable.svelte';
+  import ItemTableColumns from '../../components/workitem/ItemTableColumns.svelte';
   import ItemFilters, { type ItemFilterValues } from '../../components/workitem/ItemFilters.svelte';
   import ItemForm from '../../components/workitem/ItemForm.svelte';
   import CreateGameFromItems from '../../components/workitem/CreateGameFromItems.svelte';
@@ -13,6 +15,17 @@
   import BulkEditItems from '../../components/workitem/BulkEditItems.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import { exportMaxItems } from '../../components/workitem/exportItems';
+  import {
+    defaultLayout,
+    groupings,
+    layoutFromAddress,
+    layoutQuery,
+    nextSort,
+    writeLayoutToAddress,
+    type ItemLayout,
+    type ItemTableColumn,
+  } from '../../components/workitem/itemTable';
+  import SelectInput from '../../components/forms/SelectInput.svelte';
   import { filtersFromAddress, writeFiltersToAddress } from '../../components/workitem/itemFilters';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
@@ -62,6 +75,9 @@
   let currentPage = $state(1);
   // the filters are in the address, so the list can be shared and reloaded as it is
   let filters = $state<ItemFilterValues>(filtersFromAddress(window.location.search));
+  // how the items are shown is in the address too
+  let layout = $state<ItemLayout>(layoutFromAddress(window.location.search));
+  let showColumns = $state(false);
   let blocked = $state(new Set<string>());
   let ready = $state(false);
   let showCreate = $state(false);
@@ -75,6 +91,17 @@
   // archived items can be exported, but not estimated or changed
   const activeChosen = $derived(chosen.filter(item => !item.archivedAt));
   const pageChosen = $derived(items.length > 0 && items.every(item => chosenIds.includes(item.id)));
+
+  const groupingLabel = (grouping: (typeof groupings)[number]) =>
+    ({
+      type: $LL.workItemType(),
+      status: $LL.workItemStatus(),
+      priority: $LL.workItemPriority(),
+      assignee: $LL.workItemAssignees(),
+      sprint: $LL.workItemSprint(),
+      release: $LL.workItemRelease(),
+      parent: $LL.workItemParent(),
+    })[grouping];
 
   const filtered = $derived(Object.values(filters).some(value => value !== ''));
 
@@ -103,7 +130,7 @@
       limit: String(pageLimit),
       offset: String((currentPage - 1) * pageLimit),
     });
-    for (const [key, value] of Object.entries(filters)) {
+    for (const [key, value] of Object.entries({ ...filters, ...layoutQuery(layout) })) {
       if (value !== '') {
         query.set(key, value);
       }
@@ -147,6 +174,34 @@
     writeFiltersToAddress(values);
     currentPage = 1;
     getItems();
+  }
+
+  // the items are asked for again in the new layout, from the first page
+  function changeLayout(next: ItemLayout) {
+    layout = next;
+    writeLayoutToAddress(next);
+    currentPage = 1;
+    getItems();
+  }
+
+  // a view brings its layout, and its filters then ask for the items
+  function applyLayout(next: ItemLayout) {
+    layout = next;
+    writeLayoutToAddress(next);
+  }
+
+  function showLayout(name: 'list' | 'table') {
+    if (layout.layout === name) {
+      return;
+    }
+    // the list is in rank order, so that items can be dragged
+    changeLayout(name === 'list' ? { ...defaultLayout(), columns: layout.columns } : { ...layout, layout: 'table' });
+  }
+
+  function saveColumns(columns: ItemTableColumn[]) {
+    showColumns = false;
+    layout = { ...layout, columns };
+    writeLayoutToAddress(layout);
   }
 
   function handleReorder(itemId: string, afterId: string, beforeId: string) {
@@ -264,8 +319,46 @@
         {projectPrefix}
         {xfetch}
         {notifications}
+        {layout}
+        onApplyLayout={applyLayout}
         onChange={handleFilter}
       />
+
+      <div class="flex flex-wrap items-center gap-3 px-4 pb-3" data-testid="item-layout">
+        <div role="group" aria-label={$LL.workItemLayout()} class="inline-flex overflow-hidden rounded-md border border-gray-300 dark:border-gray-600">
+          {#each ['list', 'table'] as const as name (name)}
+            <button
+              type="button"
+              class="px-3 py-1.5 text-sm {layout.layout === name
+                ? 'bg-blue-600 text-white'
+                : 'bg-white text-gray-800 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700'}"
+              aria-pressed={layout.layout === name}
+              onclick={() => showLayout(name)}
+              data-testid="layout-{name}"
+            >
+              {name === 'list' ? $LL.workItemLayoutList() : $LL.workItemLayoutTable()}
+            </button>
+          {/each}
+        </div>
+        {#if layout.layout === 'table'}
+          <div class="min-w-44">
+            <SelectInput
+              value={layout.groupBy}
+              aria-label={$LL.workItemTableGroupBy()}
+              onchange={event => changeLayout({ ...layout, groupBy: event.currentTarget.value })}
+              data-testid="table-group-by"
+            >
+              <option value="">{$LL.workItemTableGroupNone()}</option>
+              {#each groupings as grouping (grouping)}
+                <option value={grouping}>{$LL.workItemTableGroupBy()}: {groupingLabel(grouping)}</option>
+              {/each}
+            </SelectInput>
+          </div>
+          <HollowButton onClick={() => (showColumns = true)} testid="table-columns">
+            {$LL.workItemTableColumns()}
+          </HollowButton>
+        {/if}
+      </div>
 
       {#if chosen.length}
         <div class="flex flex-wrap items-center gap-3 px-4 py-2 text-gray-800 dark:text-gray-200">
@@ -309,18 +402,32 @@
           {filtered ? $LL.workItemsNoneMatch() : $LL.workItemsNone()}
         </p>
       {:else}
-        <!-- a filtered list has gaps, so it can't say where an item should go -->
-        <ItemList
-          {items}
-          {lookups}
-          {projectId}
-          {blocked}
-          sortable={!filtered}
-          onReorder={handleReorder}
-          selected={chosenIds}
-          maxSelected={exportMaxItems}
-          onSelect={handleSelect}
-        />
+        {#if layout.layout === 'table'}
+          <ItemTable
+            {items}
+            {lookups}
+            {projectId}
+            {layout}
+            {blocked}
+            selected={chosenIds}
+            maxSelected={exportMaxItems}
+            onSelect={handleSelect}
+            onSort={sort => changeLayout({ ...layout, ...nextSort(layout, sort) })}
+          />
+        {:else}
+          <!-- a filtered list has gaps, so it can't say where an item should go -->
+          <ItemList
+            {items}
+            {lookups}
+            {projectId}
+            {blocked}
+            sortable={!filtered}
+            onReorder={handleReorder}
+            selected={chosenIds}
+            maxSelected={exportMaxItems}
+            onSelect={handleSelect}
+          />
+        {/if}
       {/if}
 
       {#if itemCount > pageLimit}
@@ -328,6 +435,9 @@
       {/if}
     </TableContainer>
 
+    {#if showColumns}
+      <ItemTableColumns columns={layout.columns} toggleClose={() => (showColumns = false)} onSave={saveColumns} />
+    {/if}
     {#if showBulkEdit}
       <BulkEditItems
         items={activeChosen}

@@ -836,6 +836,16 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   applies one again, in any project page that has the filters. **Update view** replaces a saved view with the filters
   set now, and **Delete view** removes it. Saved views are your own, up to 50 in each project, and viewers of a
   project have theirs too.
+- The work item list has two layouts, **List** and **Table**. The list is in rank order, and dragging an item
+  changes its place. The table shows one row per item and a choice of columns: key, title, type, status, priority,
+  story points, assignees, reporter, sprint, release, parent, labels, dates, created and updated. **Columns** picks
+  them. Pressing a header sorts all of the project's items by that column, not only those on the page, first
+  ascending, then descending, then back to the rank. Items without a value (no priority, no sprint, no dates) come last
+  either way, and story points sort as numbers. Status sorts by its category, then the order of the statuses. **Group
+  by** puts the items under headings by type, status, priority, first assignee, sprint, release or parent, with the
+  sort applied inside each group. Groups are cut at the page, so a group continues on the next page. The layout,
+  sort, grouping and columns are in the address too, and **Save view** keeps them with the filters, so a saved view
+  can be a table.
 - Project pages are live. While a project's work item list, board, backlog, sprint, release or an open item is shown,
   changes appear without reloading, over a websocket at `/api/projects/{projectId}/live`. The
   socket only says what changed, pages read it through the API as they always do, so it needs no setup beyond what

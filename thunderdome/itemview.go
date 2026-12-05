@@ -34,6 +34,42 @@ var ItemViewFilters = []string{
 	"sprintId", "archived", "flagged",
 }
 
+// ItemViewLayout are how the list is shown, kept in a view beside its filters under these names. The values are
+// layout list or table, sort, order asc or desc, groupBy, and columns, a comma separated list of ItemTableColumns.
+var ItemViewLayout = []string{"layout", "sort", "order", "groupBy", "columns"}
+
+// ItemTableColumns are the columns a table of work items can show, in the order they are shown
+var ItemTableColumns = []string{
+	"key", "title", "type", "status", "priority", "points", "assignee", "reporter", "sprint", "release", "parent",
+	"labels", "startDate", "endDate", "created", "updated",
+}
+
+// validItemViewLayout says whether a view's layout name has a value that makes sense
+func validItemViewLayout(name string, value string) bool {
+	switch name {
+	case "layout":
+		return value == "list" || value == "table"
+	case "sort":
+		return slices.Contains(ItemSorts, value)
+	case "order":
+		return value == "asc" || value == "desc"
+	case "groupBy":
+		return slices.Contains(ItemGroups, value)
+	case "columns":
+		columns := strings.Split(value, ",")
+		seen := make(map[string]bool, len(columns))
+		for _, column := range columns {
+			if !slices.Contains(ItemTableColumns, column) || seen[column] {
+				return false
+			}
+			seen[column] = true
+		}
+		return true
+	}
+
+	return false
+}
+
 // ItemView is a person's named set of filters for a project's work items. Only they see it.
 type ItemView struct {
 	ID        string `json:"id"`
@@ -60,10 +96,14 @@ func (i *ItemViewInput) Normalize() error {
 
 	filters := make(map[string]string, len(i.Filters))
 	for name, value := range i.Filters {
-		if !slices.Contains(ItemViewFilters, name) {
+		layout := slices.Contains(ItemViewLayout, name)
+		if !layout && !slices.Contains(ItemViewFilters, name) {
 			return ErrItemViewInvalid
 		}
 		value = strings.TrimSpace(value)
+		if layout && value != "" && !validItemViewLayout(name, value) {
+			return ErrItemViewInvalid
+		}
 		if utf8.RuneCountInString(value) > ItemViewValueMaxLength {
 			return ErrItemViewInvalid
 		}
