@@ -41,6 +41,9 @@ function show({
     if (url === '/api/users/u1/apikeys') return json([]);
     if (url === '/api/integration-providers') return json([]);
     if (url === '/api/users/u1/connections') return json([]);
+    if (url === '/api/users/u1/notifications/email-preferences') {
+      return json({ assigned: true, mentioned: true, watched: true, replies: true, roadmaps: true, retros: true });
+    }
     return json({});
   });
   const notes = notifications();
@@ -80,6 +83,18 @@ describe('UserProfile page', () => {
     await expect.element(page.getByTestId('profile-theme')).toHaveTextContent('Dark');
     await expect.element(page.getByTestId('user-verified')).toBeVisible();
     expect(page.getByRole('textbox').query()).toBeNull();
+  });
+
+  it('offers to change the email only once the profile is being edited', async () => {
+    show({ me: profile({ verified: false }) });
+
+    // verifying stays on hand, as it doesn't change anything
+    await expect.element(page.getByTestId('request-verify')).toBeVisible();
+    expect(page.getByTestId('request-email-change').query()).toBeNull();
+
+    await userEvent.click(page.getByTestId('profile-edit'));
+
+    await expect.element(page.getByTestId('request-email-change')).toBeVisible();
   });
 
   it('says when a detail is not set', async () => {
@@ -190,5 +205,42 @@ describe('UserProfile page', () => {
 
     await expect.element(page.getByTestId('profile-name')).toBeVisible();
     expect(page.getByRole('tab', { name: 'Security' }).query()).toBeNull();
+  });
+
+  it('keeps the email notification choices on their own tab', async () => {
+    (AppConfig as any).ItemEmailNotifications = true;
+    show();
+
+    await expect.element(page.getByTestId('profile-name')).toBeVisible();
+    expect(page.getByTestId('item-email-preferences').query()).toBeNull();
+
+    await userEvent.click(page.getByRole('tab', { name: 'Notifications' }));
+
+    await expect.element(page.getByTestId('item-email-preferences')).toBeVisible();
+    await expect.element(page.getByLabelText('When I am mentioned')).toBeChecked();
+    expect(window.location.search).toBe('?tab=notifications');
+  });
+
+  it('opens the notifications tab from the link in a notification email', async () => {
+    (AppConfig as any).ItemEmailNotifications = true;
+    window.history.replaceState(null, '', '?tab=notifications');
+    show();
+
+    await expect.element(page.getByRole('tab', { name: 'Notifications' })).toHaveAttribute('aria-selected', 'true');
+    await expect.element(page.getByTestId('item-email-preferences')).toBeVisible();
+  });
+
+  it('has no notifications tab when work item emails are off', async () => {
+    show();
+    await expect.element(page.getByTestId('profile-name')).toBeVisible();
+    expect(page.getByRole('tab', { name: 'Notifications' }).query()).toBeNull();
+  });
+
+  it('has no notifications tab for a guest', async () => {
+    (AppConfig as any).ItemEmailNotifications = true;
+    show({ rank: 'GUEST', credential: null });
+
+    await expect.element(page.getByTestId('profile-name')).toBeVisible();
+    expect(page.getByRole('tab', { name: 'Notifications' }).query()).toBeNull();
   });
 });

@@ -648,6 +648,7 @@ const fa: Translation = {
   profileTabsLabel: 'بخش‌های پروفایل',
   profileTabConnections: 'اتصال‌های خارجی',
   profileTabSecurity: 'امنیت',
+  profileTabNotifications: 'اعلان‌ها',
   profileEdit: 'ویرایش پروفایل',
   profileNotSet: 'تعیین نشده',
   profileEmailNotVerified: 'تأیید نشده',

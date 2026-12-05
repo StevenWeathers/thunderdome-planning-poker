@@ -8,15 +8,17 @@
   interface Props {
     userId: string;
     verified: boolean;
+    /** offer to change the email, which only the profile form does */
+    allowChange?: boolean;
     notifications: NotificationService;
     xfetch: ApiClient;
   }
 
-  let { userId, verified, notifications, xfetch }: Props = $props();
+  let { userId, verified, allowChange = true, notifications, xfetch }: Props = $props();
 
   const { LdapEnabled, HeaderAuthEnabled, OIDCAuthEnabled } = AppConfig;
   // the identity provider owns the email address when one is used
-  const canChangeEmail = !LdapEnabled && !HeaderAuthEnabled && !OIDCAuthEnabled;
+  const canChangeEmail = $derived(allowChange && !LdapEnabled && !HeaderAuthEnabled && !OIDCAuthEnabled);
 
   function requestVerifyEmail(e: Event) {
     e.preventDefault();

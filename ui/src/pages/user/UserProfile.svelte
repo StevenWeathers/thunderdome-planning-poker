@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { Plug, ShieldCheck, UserRound } from '@lucide/svelte';
+  import { Bell, Plug, ShieldCheck, UserRound } from '@lucide/svelte';
 
   import PageLayout from '../../components/PageLayout.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
@@ -30,7 +30,7 @@
 
   let { xfetch, router, notifications }: Props = $props();
 
-  type Tab = 'profile' | 'connections' | 'security';
+  type Tab = 'profile' | 'notifications' | 'connections' | 'security';
 
   let userProfile = $state<any>({});
   let userCredential = $state<{ mfa_enabled?: boolean } | null>(null);
@@ -45,13 +45,18 @@
   const isGuest = $derived($user.rank === 'GUEST');
   const canDeleteAccount = !OIDCAuthEnabled && !LdapEnabled && !HeaderAuthEnabled;
   const showEmailPreferences = $derived(AppConfig.ItemEmailNotifications && !isGuest);
-  const hasSideContent = $derived(showEmailPreferences || SubscriptionsEnabled);
   // guests have no password, and with an identity provider there may be nothing to manage here
   const securityAvailable = $derived(!isGuest && (securityPasswordAvailable() || userCredential !== null));
 
   const tabs = $derived(
     [
       { id: 'profile' as Tab, label: $LL.profile(), icon: UserRound as Component, enabled: true },
+      {
+        id: 'notifications' as Tab,
+        label: $LL.profileTabNotifications(),
+        icon: Bell as Component,
+        enabled: showEmailPreferences,
+      },
       { id: 'connections' as Tab, label: $LL.profileTabConnections(), icon: Plug as Component, enabled: true },
       { id: 'security' as Tab, label: $LL.profileTabSecurity(), icon: ShieldCheck as Component, enabled: securityAvailable },
     ].filter(entry => entry.enabled),
@@ -242,7 +247,7 @@
   <div role="tabpanel" id="profile-panel-{activeTab}" aria-labelledby="profile-tab-{activeTab}" tabindex="0">
     {#if activeTab === 'profile'}
       <div class="grid gap-6 lg:grid-cols-5">
-        <div class={hasSideContent ? 'lg:col-span-3' : 'lg:col-span-5 max-w-3xl'}>
+        <div class={SubscriptionsEnabled ? 'lg:col-span-3' : 'lg:col-span-5 max-w-3xl'}>
           {#if editing}
             <section class="bg-white dark:bg-gray-800 shadow-lg rounded-lg p-4 md:p-6" aria-labelledby="profile-edit-title">
               <h2
@@ -266,13 +271,9 @@
           {/if}
         </div>
 
-        {#if hasSideContent}
-          <div class="lg:col-span-2 space-y-6">
-            {#if showEmailPreferences}
-              <ItemEmailPreferences {xfetch} {notifications} userId={$user.id} />
-            {/if}
-            {#if SubscriptionsEnabled}
-              <section>
+        {#if SubscriptionsEnabled}
+          <div class="lg:col-span-2">
+            <section>
                 <div class="flex flex-wrap items-start gap-2 mb-4">
                   <h2 class="flex-1 text-xl md:text-2xl font-semibold font-rajdhani uppercase dark:text-white">
                     Active Subscriptions
@@ -292,8 +293,7 @@
                     </p>
                   </div>
                 {/if}
-              </section>
-            {/if}
+            </section>
           </div>
         {/if}
       </div>
@@ -314,6 +314,10 @@
           </HollowButton>
         </section>
       {/if}
+    {:else if activeTab === 'notifications'}
+      <div class="max-w-3xl">
+        <ItemEmailPreferences {xfetch} {notifications} userId={$user.id} />
+      </div>
     {:else if activeTab === 'connections'}
       <div class="space-y-10">
         {#if ExternalAPIEnabled}

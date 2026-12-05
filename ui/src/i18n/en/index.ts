@@ -651,6 +651,7 @@ const en: BaseTranslation = {
   profileTabsLabel: 'Profile sections',
   profileTabConnections: 'External Connections',
   profileTabSecurity: 'Security',
+  profileTabNotifications: 'Notifications',
   profileEdit: 'Edit Profile',
   profileNotSet: 'Not set',
   profileEmailNotVerified: 'Not verified',

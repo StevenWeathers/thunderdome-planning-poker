@@ -122,11 +122,11 @@ A notification stays unread until you open it or mark it read. Select one or mor
 dismiss them.
 
 Work item notifications (assigned, mentioned, replies and changes to items you watch), and status updates on roadmaps you
-follow or administer, can also be emailed. An admin
-turns this on with `config.item_email_notifications` and SMTP, see [Configuration](CONFIGURATION.md). Then, on your
-[Profile](#profile), under **Work item, roadmap and retro emails**, choose which of the five work item and roadmap kinds you want by email. They are all on until
-you turn them off. Only a verified email address is emailed, each email links to the work item and to those choices,
-and one that couldn't be sent is tried again a few times.
+follow or administer, can also be emailed. An admin turns this on with `config.item_email_notifications` and SMTP, see
+[Configuration](CONFIGURATION.md). Then, on the **Notifications** tab of your [Profile](#profile), choose which of the
+five work item and roadmap kinds you want by email. They are all on until you turn them off. Only a verified email
+address is emailed, each email links to the work item and to those choices, and one that couldn't be sent is tried again
+a few times.
 
 Selecting an invite, here, on the Dashboard or from the invite email, shows its details. You join only once you select
 **Accept Invite**. An invite stays listed until you accept or reject it, or it expires or is withdrawn. You can also
@@ -152,13 +152,16 @@ on the Dashboard and in your email.
 
 User, it is all about you! Control your Thunderdome experience.
 
-The profile has three tabs:
+The profile has up to four tabs:
 
-- **Profile:** your details, email preferences, subscriptions and deleting your account.
+- **Profile:** your details, subscriptions and deleting your account.
+- **Notifications:** what you are emailed about, when an admin has turned work item emails on. Guests don't have this
+  tab.
 - **External Connections:** [API keys](#api-access) and [connections](#connections-premium-only) to other tools.
 - **Security:** your [password](#change-password), 2FA and passkeys. Guests don't have this tab.
 
-The address keeps the tab, so `/profile?tab=connections` and `/profile?tab=security` open those tabs.
+The address keeps the tab, so `/profile?tab=notifications`, `/profile?tab=connections` and `/profile?tab=security` open
+those tabs.
 
 ### Details
 
@@ -527,8 +530,8 @@ Retrospectives happen in phases. The first phase is the Prime Directive. You may
 ![Retrospective](img/retrospective.png)
 
 When a retro is completed, an overview of its items and action items is emailed to the registered attendees with an
-email address (guests have none), if the instance has SMTP enabled. On your [Profile](#profile), under **Work item,
-roadmap and retro emails**, turn off the retro choice to stop receiving them. It is on until you turn it off.
+email address (guests have none), if the instance has SMTP enabled. On the **Notifications** tab of your
+[Profile](#profile), turn off the retro choice to stop receiving them. It is on until you turn it off.
 
 #### Publish a Retro to Confluence (premium only)
 
@@ -1249,8 +1252,8 @@ department or organization brings together work from several projects. Roadmaps 
   The latest update is the roadmap's health, shown on the roadmap and in the list of roadmaps. The roadmap shows the
   latest update, and **Show all updates** lists the earlier ones, newest first.
 - **Follow updates** (anyone who can see the roadmap) notifies you of every status update posted, in the app and, if you
-  chose that on your Profile, by email. **Stop following** ends it. Admins of the owner are told of each change of health
-  without following. Viewers of a team can't follow its roadmaps, as the team's viewers can only read.
+  chose that on the Notifications tab of your Profile, by email. **Stop following** ends it. Admins of the owner are
+  told of each change of health without following. Viewers of a team can't follow its roadmaps, as the team's viewers can only read.
 - **Export CSV** downloads what the roadmap shows with its current filters: key, title, type, project, status, dates,
   progress and what blocks each item. Work in a project you can't open has only the key, title, dates and status.
 - **Export image** downloads a PNG of the timeline of what the roadmap shows with its current filters and grouping: the

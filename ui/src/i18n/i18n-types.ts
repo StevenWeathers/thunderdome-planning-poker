@@ -2583,6 +2583,10 @@ type RootTranslation = {
 	 */
 	profileTabSecurity: string
 	/**
+	 * N​o​t​i​f​i​c​a​t​i​o​n​s
+	 */
+	profileTabNotifications: string
+	/**
 	 * E​d​i​t​ ​P​r​o​f​i​l​e
 	 */
 	profileEdit: string
@@ -12022,6 +12026,10 @@ export type TranslationFunctions = {
 	 * Security
 	 */
 	profileTabSecurity: () => LocalizedString
+	/**
+	 * Notifications
+	 */
+	profileTabNotifications: () => LocalizedString
 	/**
 	 * Edit Profile
 	 */

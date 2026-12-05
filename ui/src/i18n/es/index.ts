@@ -653,6 +653,7 @@ const es: Translation = {
   profileTabsLabel: 'Secciones del perfil',
   profileTabConnections: 'Conexiones externas',
   profileTabSecurity: 'Seguridad',
+  profileTabNotifications: 'Notificaciones',
   profileEdit: 'Editar perfil',
   profileNotSet: 'Sin indicar',
   profileEmailNotVerified: 'Sin verificar',

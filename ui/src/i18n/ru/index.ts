@@ -649,6 +649,7 @@ const ru: Translation = {
   profileTabsLabel: 'Разделы профиля',
   profileTabConnections: 'Внешние подключения',
   profileTabSecurity: 'Безопасность',
+  profileTabNotifications: 'Уведомления',
   profileEdit: 'Редактировать профиль',
   profileNotSet: 'Не указано',
   profileEmailNotVerified: 'Не подтверждён',

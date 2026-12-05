@@ -76,7 +76,13 @@
               {$LL.profileEmailNotVerified()}
             </span>
           {/if}
-          <EmailVerificationActions userId={profile.id} verified={profile.verified} {xfetch} {notifications} />
+          <EmailVerificationActions
+            userId={profile.id}
+            verified={profile.verified}
+            allowChange={false}
+            {xfetch}
+            {notifications}
+          />
         {/if}
       </dd>
     </div>
