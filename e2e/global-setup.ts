@@ -31,7 +31,12 @@ async function globalSetup(config: FullConfig) {
   const orgOwnerUserName = "E2EOrgOwner";
   await seeder.deleteUserByName(orgOwnerUserName);
   const orgOwnerUserEmail = seeder.generateEmail(orgOwnerUserName);
-  const orgOwnerUser = await seeder.createUser(orgOwnerUserName, orgOwnerUserEmail);
+  const orgOwnerUser = await seeder.createUser(
+    orgOwnerUserName,
+    orgOwnerUserEmail,
+    "REGISTERED",
+    true,
+  );
   await seeder.addUserAPIKey(
     orgOwnerUser.id,
     "fi5gnBQt.a8c02d29f3984bd33b2a80bb88257e92d56886b840d51897211fc5159e75c668",
@@ -60,7 +65,12 @@ async function globalSetup(config: FullConfig) {
   const orgTeamUserName = "E2EOrgTeamUser1";
   await seeder.deleteUserByName(orgTeamUserName);
   const orgTeamUserEmail = seeder.generateEmail(orgTeamUserName);
-  const orgTeamUser = await seeder.createUser(orgTeamUserName, orgTeamUserEmail);
+  const orgTeamUser = await seeder.createUser(
+    orgTeamUserName,
+    orgTeamUserEmail,
+    "REGISTERED",
+    true,
+  );
   await seeder.addUserAPIKey(
     orgTeamUser.id,
     "0DIvRK3H.54e51a06bac4e9b3dcf815282b7955f6e8e2a2cfef7b191ef6d596ea88eb6e0a",
@@ -84,7 +94,12 @@ async function globalSetup(config: FullConfig) {
   const deptTeamUserName = "E2EOrgDeptTeamUser1";
   await seeder.deleteUserByName(deptTeamUserName);
   const deptTeamUserEmail = seeder.generateEmail(deptTeamUserName);
-  const deptTeamUser = await seeder.createUser(deptTeamUserName, deptTeamUserEmail);
+  const deptTeamUser = await seeder.createUser(
+    deptTeamUserName,
+    deptTeamUserEmail,
+    "REGISTERED",
+    true,
+  );
   await seeder.addUserAPIKey(
     deptTeamUser.id,
     "rSFqCQ_6.24bf955b6f66556171e111a8ce492a0b24aa7dbfbeb6c3fa0ec9a7e66f048763",
@@ -108,7 +123,12 @@ async function globalSetup(config: FullConfig) {
   const orgAdminUserName = "E2EOrgAdmin1";
   await seeder.deleteUserByName(orgAdminUserName);
   const orgAdminUserEmail = seeder.generateEmail(orgAdminUserName);
-  const orgAdminUser = await seeder.createUser(orgAdminUserName, orgAdminUserEmail);
+  const orgAdminUser = await seeder.createUser(
+    orgAdminUserName,
+    orgAdminUserEmail,
+    "REGISTERED",
+    true,
+  );
   await seeder.addUserAPIKey(
     orgAdminUser.id,
     "Kgc_ujA_.19b8ddc3dcf9af62b91ec00e0f170b2b99ae01392aad9c2fc5140553463219f4",
@@ -130,7 +150,12 @@ async function globalSetup(config: FullConfig) {
   const deptAdminUserName = "E2EOrgDeptAdmin1";
   await seeder.deleteUserByName(deptAdminUserName);
   const deptAdminUserEmail = seeder.generateEmail(deptAdminUserName);
-  const deptAdminUser = await seeder.createUser(deptAdminUserName, deptAdminUserEmail);
+  const deptAdminUser = await seeder.createUser(
+    deptAdminUserName,
+    deptAdminUserEmail,
+    "REGISTERED",
+    true,
+  );
   await seeder.addUserAPIKey(
     deptAdminUser.id,
     "+JEDJS1o.b787661dff2eb536eaa99b217ebf6747e4c511a0a5a97def388a67d449f68c65",
@@ -153,7 +178,12 @@ async function globalSetup(config: FullConfig) {
   const teamAdminUserName = "E2ETeamAdmin1";
   await seeder.deleteUserByName(teamAdminUserName);
   const teamAdminUserEmail = seeder.generateEmail(teamAdminUserName);
-  const teamAdminUser = await seeder.createUser(teamAdminUserName, teamAdminUserEmail);
+  const teamAdminUser = await seeder.createUser(
+    teamAdminUserName,
+    teamAdminUserEmail,
+    "REGISTERED",
+    true,
+  );
   await seeder.addUserAPIKey(
     teamAdminUser.id,
     "WSpBNDzh.19a1813c398a2f56da96ad0567341e779b37d36b85ccc508511331eaee9d9a3c",
@@ -175,7 +205,12 @@ async function globalSetup(config: FullConfig) {
   const orgTeamAdminName = "E2EOrgTeamAdmin1";
   await seeder.deleteUserByName(orgTeamAdminName);
   const orgTeamAdminEmail = seeder.generateEmail(orgTeamAdminName);
-  const orgTeamAdmin = await seeder.createUser(orgTeamAdminName, orgTeamAdminEmail);
+  const orgTeamAdmin = await seeder.createUser(
+    orgTeamAdminName,
+    orgTeamAdminEmail,
+    "REGISTERED",
+    true,
+  );
   await seeder.addUserAPIKey(
     orgTeamAdmin.id,
     "Q+PSuFMl.74f05388d298e72ad4b20b6c581303e3c3230cb0242376a07e025a8d3bbb4039",
@@ -197,7 +232,12 @@ async function globalSetup(config: FullConfig) {
   const deptTeamAdminUserName = "E2EOrgDeptTeamAdmin1";
   await seeder.deleteUserByName(deptTeamAdminUserName);
   const deptTeamAdminUserEmail = seeder.generateEmail(deptTeamAdminUserName);
-  const deptTeamAdminUser = await seeder.createUser(deptTeamAdminUserName, deptTeamAdminUserEmail);
+  const deptTeamAdminUser = await seeder.createUser(
+    deptTeamAdminUserName,
+    deptTeamAdminUserEmail,
+    "REGISTERED",
+    true,
+  );
   await seeder.addUserAPIKey(
     deptTeamAdminUser.id,
     "s8GQVacj.566b998dd2b0966bef4092fdda4a5d40b68ddcca46860ed512ce34d2a0acef59",
