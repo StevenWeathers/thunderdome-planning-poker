@@ -25,9 +25,10 @@ export class PokerGitHubPage {
     this.issues = page.getByTestId("github-issue");
   }
 
-  /** opens the import dialog and chooses the connection, which lists its repositories */
+  /** opens the import dialog at GitHub and chooses the connection, which lists its repositories */
   async open(connectionId: string) {
     await this.importBtn.click();
+    await this.page.getByTestId("import-from-github").click();
     await this.connectionSelect.selectOption(connectionId);
     await this.repositorySelect
       .getByRole("option", { name: fakeRepository })

@@ -37,7 +37,6 @@
 
   function getStoryboardStories() {
     if (selectedStoryboardIdx === '') {
-      notifications.danger('Storyboard not selected');
       return;
     }
     const storyboardId = storyboards[selectedStoryboardIdx].id;
@@ -71,8 +70,13 @@
 </script>
 
 <div class="mb-4">
-  <SelectInput id="selectedStoryboard" bind:value={selectedStoryboardIdx} onchange={getStoryboardStories}>
-    <option value="" disabled>Select storyboard to import from</option>
+  <SelectInput
+    id="selectedStoryboard"
+    aria-label={$LL.importSelectStoryboard()}
+    bind:value={selectedStoryboardIdx}
+    onchange={getStoryboardStories}
+  >
+    <option value="" disabled>{$LL.importSelectStoryboard()}</option>
     {#each storyboards as storyboard, idx}
       <option value={idx}>{storyboard.name}</option>
     {/each}
@@ -82,11 +86,12 @@
 <div class="mb-4">
   <SelectInput
     id="selectedGoal"
+    aria-label={$LL.importSelectGoal()}
     bind:value={selectedGoalIdx}
     onchange={getStoryboardStories}
     disabled={selectedStoryboardIdx === ''}
   >
-    <option value="" disabled>Select goal to import from</option>
+    <option value="" disabled>{$LL.importSelectGoal()}</option>
     {#if selectedStoryboardIdx !== ''}
       {#each storyboard.goals as goal, idx}
         <option value={idx}>{goal.name}</option>
@@ -107,7 +112,7 @@
               {story.name}
             </div>
             <div>
-              <SolidButton onClick={importStory(cIdx, sIdx)}>Import</SolidButton>
+              <SolidButton onClick={importStory(cIdx, sIdx)}>{$LL.jiraImportOne()}</SolidButton>
             </div>
           </div>
         {/if}

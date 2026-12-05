@@ -1,22 +1,26 @@
 <script lang="ts">
+  import { onMount, tick } from 'svelte';
+  import { ArrowLeft, ChevronRight, FileCode, FileSpreadsheet, ListTodo, Map as MapIcon, Plug, Spade } from '@lucide/svelte';
+
   import Modal from '../global/Modal.svelte';
-  import LL from '../../i18n/i18n-svelte';
+  import FeatureSubscribeBanner from '../global/FeatureSubscribeBanner.svelte';
   import CsvImport from './CsvImport.svelte';
   import JiraImport from './JiraImport.svelte';
   import JQLImport from '../jira/JQLImport.svelte';
-  import { importIssues } from '../integration/importIssues';
   import StoryFromGameImport from './StoryFromGameImport.svelte';
-  import { AppConfig } from '../../config';
-  import { user } from '../../stores';
   import StoryFromStoryboardImport from './StoryFromStoryboardImport.svelte';
   import ImportFromWorkItems from './ImportFromWorkItems.svelte';
+  import { importIssues } from '../integration/importIssues';
+  import { connectionErrorMessage } from '../integration/connectionErrors';
+  import { AppConfig, appRoutes } from '../../config';
+  import { user } from '../../stores';
   import { validateUserIsRegistered } from '../../validationUtils';
-  import { DownloadCloud, FileText, FilePlus, FileCode, FileSpreadsheet, GitBranch } from '@lucide/svelte';
+  import LL from '../../i18n/i18n-svelte';
 
+  import type { Component } from 'svelte';
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
-  import HollowButton from '../global/HollowButton.svelte';
-  import type { ExternalIssue } from '../../types/integration';
+  import type { Connection, ExternalIssue } from '../../types/integration';
 
   interface Props {
     notifications: NotificationService;
@@ -34,11 +38,104 @@
     notifications,
     xfetch,
     toggleImport = () => {},
-    handlePlanAdd = handleAdd => {},
+    handlePlanAdd = () => {},
     gameId = '',
     handleWorkItems,
     handleIssues,
   }: Props = $props();
+
+  type Tool = 'jira' | 'github' | 'gitlab' | 'linear' | 'forgejo';
+  type Source = 'workItems' | 'game' | 'storyboard' | Tool | 'csv' | 'jiraXml';
+
+  interface Choice {
+    id: Source;
+    label: string;
+    hint?: string;
+    icon: Component<any>;
+  }
+
+  const tools: Tool[] = ['jira', 'github', 'gitlab', 'linear', 'forgejo'];
+  // product names, which stay the same in every language
+  const toolNames: Record<Tool, string> = {
+    jira: 'Jira',
+    github: 'GitHub',
+    gitlab: 'GitLab',
+    linear: 'Linear',
+    forgejo: 'Forgejo / Gitea',
+  };
+
+  let source = $state<Source | null>(null);
+  let connectedTools = $state<Tool[]>([]);
+  let toolsLoaded = $state(false);
+  let backButton = $state<HTMLButtonElement>();
+  const choiceButtons: Partial<Record<Source, HTMLButtonElement>> = {};
+
+  const isGuest = $derived($user.rank === 'GUEST');
+  const canUseTools = $derived(!isGuest && (!AppConfig.SubscriptionsEnabled || Boolean($user.subscribed)));
+
+  const appChoices: Choice[] = $derived(
+    [
+      handleWorkItems && AppConfig.FeatureProject && validateUserIsRegistered($user)
+        ? { id: 'workItems', label: $LL.importSourceWorkItems(), hint: $LL.importSourceWorkItemsHint(), icon: ListTodo }
+        : null,
+      { id: 'game', label: $LL.importSourceGame(), hint: $LL.importSourceGameHint(), icon: Spade },
+      AppConfig.FeatureStoryboard
+        ? { id: 'storyboard', label: $LL.importSourceStoryboard(), hint: $LL.importSourceStoryboardHint(), icon: MapIcon }
+        : null,
+    ].filter(choice => choice !== null) as Choice[],
+  );
+  const toolChoices: Choice[] = $derived(connectedTools.map(tool => ({ id: tool, label: toolNames[tool], icon: Plug })));
+  const fileChoices: Choice[] = $derived(
+    [
+      AppConfig.AllowCsvImport
+        ? { id: 'csv', label: $LL.importSourceCsv(), hint: $LL.importSourceCsvHint(), icon: FileSpreadsheet }
+        : null,
+      AppConfig.AllowJiraImport
+        ? { id: 'jiraXml', label: $LL.importSourceJiraXml(), hint: $LL.importSourceJiraXmlHint(), icon: FileCode }
+        : null,
+    ].filter(choice => choice !== null) as Choice[],
+  );
+
+  const titles = $derived<Record<Source, string>>({
+    workItems: $LL.importFromWorkItems(),
+    game: $LL.importFromGame(),
+    storyboard: $LL.importFromStoryboard(),
+    jira: $LL.jiraImportTitle(),
+    github: $LL.githubImportTitle(),
+    gitlab: $LL.gitlabImportTitle(),
+    linear: $LL.linearImportTitle(),
+    forgejo: $LL.forgejoImportTitle(),
+    csv: $LL.importCsv(),
+    jiraXml: $LL.importJiraXML(),
+  });
+
+  const isTool = (id: Source | null): id is Tool => tools.includes(id as Tool);
+
+  function loadTools() {
+    xfetch(`/api/users/${$user.id}/connections`)
+      .then(res => res.json())
+      .then(result => {
+        const providers = (result.data as Connection[]).map(c => (c.provider.startsWith('jira_') ? 'jira' : c.provider));
+        connectedTools = tools.filter(tool => providers.includes(tool));
+        toolsLoaded = true;
+      })
+      .catch(async error => notifications.danger(await connectionErrorMessage(error, $LL)));
+  }
+
+  async function choose(id: Source) {
+    source = id;
+    await tick();
+    backButton?.focus();
+  }
+
+  async function showChoices() {
+    const from = source;
+    source = null;
+    await tick();
+    if (from) {
+      choiceButtons[from]?.focus();
+    }
+  }
 
   const takeIssues = (connectionId: string, issues: ExternalIssue[], includeImages: boolean) =>
     handleIssues
@@ -51,27 +148,19 @@
           includeImages,
         );
 
-  let showJiraCloudSearch = $state(false);
-  let showGameImport = $state(false);
-  let showStoryboardImport = $state(false);
-  let showWorkItemImport = $state(false);
-
   const importWorkItems = (itemIds: string[]) => {
     handleWorkItems?.(itemIds);
     toggleImport();
   };
 
-  const toggleGameImport = () => {
-    showGameImport = !showGameImport;
-  };
-
-  const toggleStoryboardImport = () => {
-    showStoryboardImport = !showStoryboardImport;
-  };
-
-  const handleAdd = newPlan => {
+  // a file adds a story per row, and the dialog closes once they are all in
+  let closing = false;
+  const handleFileStory = (newPlan: any) => {
     handlePlanAdd(newPlan);
-    toggleImport();
+    if (!closing) {
+      closing = true;
+      queueMicrotask(toggleImport);
+    }
   };
 
   function importStory(story) {
@@ -84,279 +173,143 @@
       priority: story.priority || 99,
     });
   }
+
+  onMount(() => {
+    if (canUseTools) {
+      loadTools();
+    }
+  });
 </script>
+
+{#snippet choiceList(choices: Choice[])}
+  <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    {#each choices as choice (choice.id)}
+      <li>
+        <button
+          type="button"
+          bind:this={choiceButtons[choice.id]}
+          onclick={() => choose(choice.id)}
+          data-testid="import-from-{choice.id.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)}"
+          aria-labelledby="import-{choice.id}-label"
+          aria-describedby={choice.hint ? `import-${choice.id}-hint` : undefined}
+          class="flex w-full h-full items-center gap-3 p-3 text-start rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-indigo-400 hover:bg-indigo-50 dark:hover:border-indigo-500 dark:hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        >
+          <span
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300"
+          >
+            <choice.icon class="h-5 w-5" aria-hidden="true" />
+          </span>
+          <span class="min-w-0 flex-1">
+            <span id="import-{choice.id}-label" class="block font-semibold text-gray-900 dark:text-white">
+              {choice.label}
+            </span>
+            {#if choice.hint}
+              <span id="import-{choice.id}-hint" class="block text-sm text-gray-600 dark:text-gray-400">
+                {choice.hint}
+              </span>
+            {/if}
+          </span>
+          <ChevronRight class="h-5 w-5 shrink-0 text-gray-400 rtl:-scale-x-100" aria-hidden="true" />
+        </button>
+      </li>
+    {/each}
+  </ul>
+{/snippet}
+
+{#snippet group(id: string, heading: string, body: import('svelte').Snippet)}
+  <section class="mb-6 last:mb-0" aria-labelledby="import-group-{id}">
+    <h3
+      id="import-group-{id}"
+      class="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400"
+    >
+      {heading}
+    </h3>
+    {@render body()}
+  </section>
+{/snippet}
+
+{#snippet appBody()}
+  {@render choiceList(appChoices)}
+{/snippet}
+
+{#snippet toolBody()}
+  {#if isGuest}
+    <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.connectionsLoginRequired()}</p>
+  {:else if !canUseTools}
+    <FeatureSubscribeBanner salesPitch={$LL.connectionsSubscribePitch()} />
+  {:else if connectedTools.length === 0}
+    <p class="text-sm text-gray-600 dark:text-gray-400" data-testid="import-tools-none">
+      {$LL.importToolsNone()}
+      <a
+        href="{appRoutes.profile}?tab=connections"
+        class="font-semibold text-blue-600 dark:text-sky-400 underline"
+        target="_blank">{$LL.jiraImportProfileLink()}</a
+      >
+    </p>
+  {:else}
+    {@render choiceList(toolChoices)}
+  {/if}
+{/snippet}
+
+{#snippet fileBody()}
+  {@render choiceList(fileChoices)}
+{/snippet}
 
 <Modal
   closeModal={toggleImport}
   widthClasses="md:w-full md:mx-4 lg:w-4/5 xl:w-3/5"
   ariaLabel={$LL.modalImportPokerStories()}
 >
-  <div>
-    <!-- Header -->
-    <div class="mb-8">
-      <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">Import Stories</h2>
-      <p class="text-gray-600 dark:text-gray-400 text-sm sm:text-base">
-        Choose your preferred method to import poker planning stories
-      </p>
+  {#if source === null}
+    <div class="mb-6">
+      <h2 class="text-2xl font-bold text-gray-900 dark:text-white">{$LL.importPlans()}</h2>
+      <p class="mt-1 text-gray-600 dark:text-gray-400">{$LL.importStoriesIntro()}</p>
     </div>
 
-    <!-- Internal Import Section -->
-    {#if !showJiraCloudSearch}
-      <div class="mb-8">
-        <div
-          class="bg-gradient-to-r from-indigo-50 to-blue-50 dark:from-indigo-950/20 dark:to-blue-950/20 rounded-xl p-6 border border-indigo-100 dark:border-indigo-800/30"
-        >
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center">
-              <DownloadCloud class="w-4 h-4 text-white" />
-            </div>
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Internal Import</h3>
-          </div>
-
-          {#if !showGameImport && !showStoryboardImport && !showWorkItemImport}
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {#if handleWorkItems && AppConfig.FeatureProject && validateUserIsRegistered($user)}
-                <HollowButton
-                  fullWidth={true}
-                  size="large"
-                  color="green"
-                  onClick={() => (showWorkItemImport = true)}
-                  testid="import-from-work-items"
-                >
-                  {$LL.importFromWorkItems()}
-                </HollowButton>
-              {/if}
-                <HollowButton fullWidth={true} size="large" color="blue" onClick={toggleGameImport}>
-                  Import from Game
-                </HollowButton>
-                <HollowButton fullWidth={true} size="large" color="purple" onClick={toggleStoryboardImport}>
-                  Import from Storyboard
-                </HollowButton>
-            </div>
-          {/if}
-        </div>
-
-        {#if showWorkItemImport}
-          <div
-            class="mt-6 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm"
-          >
-            <ImportFromWorkItems {notifications} {xfetch} handleImport={importWorkItems} />
-          </div>
-        {/if}
-
-        {#if showGameImport}
-          <div
-            class="mt-6 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm"
-          >
-            <StoryFromGameImport {notifications} {xfetch} handleImport={importStory} {gameId} />
-          </div>
-        {/if}
-
-        {#if showStoryboardImport}
-          <div
-            class="mt-6 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm"
-          >
-            <StoryFromStoryboardImport {notifications} {xfetch} handleImport={importStory} />
-          </div>
-        {/if}
-      </div>
+    {@render group('app', $LL.importGroupThunderdome(), appBody)}
+    {#if !canUseTools || toolsLoaded}
+      {@render group('tools', $LL.importGroupTools(), toolBody)}
     {/if}
-
-    <!-- External Import Sections -->
-    {#if !showGameImport && !showStoryboardImport && !showWorkItemImport}
-      <!-- Jira Section -->
-      <div class="mb-8">
-        <div
-          class="bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-950/20 dark:to-cyan-950/20 rounded-xl p-6 border border-blue-100 dark:border-blue-800/30"
-        >
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
-              <FileText class="w-4 h-4 text-white" />
-            </div>
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">{$LL.jiraImportTitle()}</h3>
-          </div>
-
-          <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-            <JQLImport
-              {notifications}
-              {xfetch}
-              handleImport={takeIssues}
-              onConnectionSelected={() => {
-                showJiraCloudSearch = true;
-              }}
-            />
-          </div>
-        </div>
-      </div>
-
-      <!-- GitHub Section -->
-      <div class="mb-8">
-        <div
-          class="bg-gradient-to-r from-slate-50 to-gray-100 dark:from-slate-950/20 dark:to-gray-900/20 rounded-xl p-6 border border-slate-200 dark:border-slate-700/30"
-        >
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-8 h-8 bg-slate-700 rounded-lg flex items-center justify-center">
-              <GitBranch class="w-4 h-4 text-white" />
-            </div>
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">{$LL.githubImportTitle()}</h3>
-          </div>
-
-          <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-            <JQLImport
-              provider="github"
-              {notifications}
-              {xfetch}
-              handleImport={takeIssues}
-              onConnectionSelected={() => {
-                showJiraCloudSearch = true;
-              }}
-            />
-          </div>
-        </div>
-      </div>
-
-      <!-- GitLab Section -->
-      <div class="mb-8">
-        <div
-          class="bg-gradient-to-r from-orange-50 to-amber-50 dark:from-orange-950/20 dark:to-amber-950/20 rounded-xl p-6 border border-orange-200 dark:border-orange-700/30"
-        >
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center">
-              <GitBranch class="w-4 h-4 text-white" />
-            </div>
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">{$LL.gitlabImportTitle()}</h3>
-          </div>
-
-          <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-            <JQLImport
-              provider="gitlab"
-              {notifications}
-              {xfetch}
-              handleImport={takeIssues}
-              onConnectionSelected={() => {
-                showJiraCloudSearch = true;
-              }}
-            />
-          </div>
-        </div>
-      </div>
-
-      <!-- Linear Section -->
-      <div class="mb-8">
-        <div
-          class="bg-gradient-to-r from-indigo-50 to-violet-50 dark:from-indigo-950/20 dark:to-violet-950/20 rounded-xl p-6 border border-indigo-200 dark:border-indigo-700/30"
-        >
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
-              <GitBranch class="w-4 h-4 text-white" />
-            </div>
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">{$LL.linearImportTitle()}</h3>
-          </div>
-
-          <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-            <JQLImport
-              provider="linear"
-              {notifications}
-              {xfetch}
-              handleImport={takeIssues}
-              onConnectionSelected={() => {
-                showJiraCloudSearch = true;
-              }}
-            />
-          </div>
-        </div>
-      </div>
-
-      <!-- Forgejo Section -->
-      <div class="mb-8">
-        <div
-          class="bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-950/20 dark:to-teal-950/20 rounded-xl p-6 border border-emerald-200 dark:border-emerald-700/30"
-        >
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-8 h-8 bg-emerald-600 rounded-lg flex items-center justify-center">
-              <GitBranch class="w-4 h-4 text-white" />
-            </div>
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">{$LL.forgejoImportTitle()}</h3>
-          </div>
-
-          <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-            <JQLImport
-              provider="forgejo"
-              {notifications}
-              {xfetch}
-              handleImport={takeIssues}
-              onConnectionSelected={() => {
-                showJiraCloudSearch = true;
-              }}
-            />
-          </div>
-        </div>
-      </div>
-
-      {#if !showJiraCloudSearch}
-        <!-- File Import Section -->
-        <div class="space-y-6">
-          <div
-            class="bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/20 dark:to-orange-950/20 rounded-xl p-6 border border-amber-100 dark:border-amber-800/30"
-          >
-            <div class="flex items-center gap-3 mb-6">
-              <div class="w-8 h-8 bg-amber-500 rounded-lg flex items-center justify-center">
-                <FilePlus class="w-4 h-4 text-white" />
-              </div>
-              <h3 class="text-xl font-semibold text-gray-900 dark:text-white">File Import</h3>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <!-- Jira XML Import -->
-              <div
-                class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 h-full flex flex-col"
-              >
-                <div class="flex items-center gap-2 mb-4">
-                  <div class="w-6 h-6 bg-blue-100 dark:bg-blue-900/30 rounded-md flex items-center justify-center">
-                    <FileCode class="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  </div>
-                  <h4 class="text-lg font-medium text-gray-900 dark:text-white">
-                    {$LL.importJiraXML()}
-                  </h4>
-                </div>
-                <p class="text-gray-600 dark:text-gray-400 mb-4 flex-grow">Import stories from Jira XML export files</p>
-                <div class="mt-auto">
-                  <JiraImport handlePlanAdd={handleAdd} {notifications} />
-                </div>
-              </div>
-
-              <!-- CSV Import -->
-              <div
-                class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 h-full flex flex-col"
-              >
-                <div class="flex items-center gap-2 mb-4">
-                  <div class="w-6 h-6 bg-green-100 dark:bg-green-900/30 rounded-md flex items-center justify-center">
-                    <FileSpreadsheet class="w-4 h-4 text-green-600 dark:text-green-400" />
-                  </div>
-                  <h4 class="text-lg font-medium text-gray-900 dark:text-white">
-                    {$LL.importCsv()}
-                  </h4>
-                </div>
-
-                <div class="mb-4 flex-grow">
-                  <p class="text-gray-600 dark:text-gray-400 mb-3">
-                    CSV file must include these fields (header row optional):
-                  </p>
-                  <div class="bg-gray-50 dark:bg-gray-900 rounded-md p-3 border border-gray-200 dark:border-gray-700">
-                    <code class="text-gray-700 dark:text-gray-300 break-all">
-                      Type,Title,ReferenceId,Link,Description,AcceptanceCriteria
-                    </code>
-                  </div>
-                </div>
-
-                <div class="mt-auto">
-                  <CsvImport handlePlanAdd={handleAdd} {notifications} />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      {/if}
+    {#if fileChoices.length > 0}
+      {@render group('files', $LL.importGroupFiles(), fileBody)}
     {/if}
-  </div>
+  {:else}
+    <div class="mb-6">
+      <button
+        type="button"
+        bind:this={backButton}
+        onclick={showChoices}
+        class="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-300"
+        data-testid="import-back"
+      >
+        <ArrowLeft class="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
+        {$LL.importBackToSources()}
+      </button>
+      <h2 class="mt-2 text-2xl font-bold text-gray-900 dark:text-white">{titles[source]}</h2>
+    </div>
+
+    {#if source === 'workItems'}
+      <ImportFromWorkItems {notifications} {xfetch} handleImport={importWorkItems} />
+    {:else if source === 'game'}
+      <StoryFromGameImport {notifications} {xfetch} handleImport={importStory} {gameId} />
+    {:else if source === 'storyboard'}
+      <StoryFromStoryboardImport {notifications} {xfetch} handleImport={importStory} />
+    {:else if source === 'csv'}
+      <p class="mb-2 text-gray-600 dark:text-gray-400">{$LL.importCsvFields()}</p>
+      <code
+        class="block mb-4 p-3 rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-700 dark:text-gray-300 break-all"
+        dir="ltr">Type,Title,ReferenceId,Link,Description,AcceptanceCriteria</code
+      >
+      <div class="sm:max-w-xs">
+        <CsvImport handlePlanAdd={handleFileStory} {notifications} />
+      </div>
+    {:else if source === 'jiraXml'}
+      <p class="mb-4 text-gray-600 dark:text-gray-400">{$LL.importJiraXmlHint()}</p>
+      <div class="sm:max-w-xs">
+        <JiraImport handlePlanAdd={handleFileStory} {notifications} />
+      </div>
+    {:else if isTool(source)}
+      <JQLImport provider={source} {notifications} {xfetch} handleImport={takeIssues} />
+    {/if}
+  {/if}
 </Modal>

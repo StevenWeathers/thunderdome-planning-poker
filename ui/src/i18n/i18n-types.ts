@@ -7417,6 +7417,98 @@ type RootTranslation = {
 	 */
 	importFromWorkItems: string
 	/**
+	 * C​h​o​o​s​e​ ​w​h​e​r​e​ ​t​h​e​ ​s​t​o​r​i​e​s​ ​c​o​m​e​ ​f​r​o​m​.
+	 */
+	importStoriesIntro: string
+	/**
+	 * F​r​o​m​ ​T​h​u​n​d​e​r​d​o​m​e
+	 */
+	importGroupThunderdome: string
+	/**
+	 * F​r​o​m​ ​a​ ​c​o​n​n​e​c​t​e​d​ ​t​o​o​l
+	 */
+	importGroupTools: string
+	/**
+	 * F​r​o​m​ ​a​ ​f​i​l​e
+	 */
+	importGroupFiles: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​s
+	 */
+	importSourceWorkItems: string
+	/**
+	 * I​t​e​m​s​ ​f​r​o​m​ ​o​n​e​ ​o​f​ ​y​o​u​r​ ​p​r​o​j​e​c​t​s
+	 */
+	importSourceWorkItemsHint: string
+	/**
+	 * A​n​o​t​h​e​r​ ​g​a​m​e
+	 */
+	importSourceGame: string
+	/**
+	 * S​t​o​r​i​e​s​ ​f​r​o​m​ ​o​n​e​ ​o​f​ ​y​o​u​r​ ​g​a​m​e​s
+	 */
+	importSourceGameHint: string
+	/**
+	 * S​t​o​r​y​b​o​a​r​d
+	 */
+	importSourceStoryboard: string
+	/**
+	 * S​t​o​r​i​e​s​ ​f​r​o​m​ ​a​ ​s​t​o​r​y​b​o​a​r​d​ ​g​o​a​l
+	 */
+	importSourceStoryboardHint: string
+	/**
+	 * C​S​V​ ​f​i​l​e
+	 */
+	importSourceCsv: string
+	/**
+	 * A​ ​s​p​r​e​a​d​s​h​e​e​t​ ​o​f​ ​s​t​o​r​i​e​s
+	 */
+	importSourceCsvHint: string
+	/**
+	 * J​i​r​a​ ​X​M​L
+	 */
+	importSourceJiraXml: string
+	/**
+	 * I​s​s​u​e​s​ ​e​x​p​o​r​t​e​d​ ​f​r​o​m​ ​J​i​r​a
+	 */
+	importSourceJiraXmlHint: string
+	/**
+	 * C​o​n​n​e​c​t​ ​J​i​r​a​,​ ​G​i​t​H​u​b​,​ ​G​i​t​L​a​b​,​ ​L​i​n​e​a​r​ ​o​r​ ​F​o​r​g​e​j​o​ ​t​o​ ​i​m​p​o​r​t​ ​t​h​e​i​r​ ​i​s​s​u​e​s​ ​h​e​r​e​.
+	 */
+	importToolsNone: string
+	/**
+	 * A​l​l​ ​i​m​p​o​r​t​ ​o​p​t​i​o​n​s
+	 */
+	importBackToSources: string
+	/**
+	 * I​m​p​o​r​t​ ​f​r​o​m​ ​G​a​m​e
+	 */
+	importFromGame: string
+	/**
+	 * I​m​p​o​r​t​ ​f​r​o​m​ ​S​t​o​r​y​b​o​a​r​d
+	 */
+	importFromStoryboard: string
+	/**
+	 * T​h​e​ ​f​i​l​e​ ​n​e​e​d​s​ ​t​h​e​s​e​ ​f​i​e​l​d​s​,​ ​i​n​ ​t​h​i​s​ ​o​r​d​e​r​.​ ​A​ ​h​e​a​d​e​r​ ​r​o​w​ ​i​s​ ​o​p​t​i​o​n​a​l​.
+	 */
+	importCsvFields: string
+	/**
+	 * E​x​p​o​r​t​ ​i​s​s​u​e​s​ ​f​r​o​m​ ​a​ ​J​i​r​a​ ​s​e​a​r​c​h​ ​a​s​ ​X​M​L​,​ ​t​h​e​n​ ​c​h​o​o​s​e​ ​t​h​e​ ​f​i​l​e​.
+	 */
+	importJiraXmlHint: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​g​a​m​e​ ​t​o​ ​i​m​p​o​r​t​ ​f​r​o​m
+	 */
+	importSelectGame: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​s​t​o​r​y​b​o​a​r​d​ ​t​o​ ​i​m​p​o​r​t​ ​f​r​o​m
+	 */
+	importSelectStoryboard: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​g​o​a​l​ ​t​o​ ​i​m​p​o​r​t​ ​f​r​o​m
+	 */
+	importSelectGoal: string
+	/**
 	 * I​m​p​o​r​t​ ​{​c​o​u​n​t​}​ ​s​e​l​e​c​t​e​d
 	 * @param {number} count
 	 */
@@ -16706,6 +16798,98 @@ export type TranslationFunctions = {
 	 * Import from Work Items
 	 */
 	importFromWorkItems: () => LocalizedString
+	/**
+	 * Choose where the stories come from.
+	 */
+	importStoriesIntro: () => LocalizedString
+	/**
+	 * From Thunderdome
+	 */
+	importGroupThunderdome: () => LocalizedString
+	/**
+	 * From a connected tool
+	 */
+	importGroupTools: () => LocalizedString
+	/**
+	 * From a file
+	 */
+	importGroupFiles: () => LocalizedString
+	/**
+	 * Work items
+	 */
+	importSourceWorkItems: () => LocalizedString
+	/**
+	 * Items from one of your projects
+	 */
+	importSourceWorkItemsHint: () => LocalizedString
+	/**
+	 * Another game
+	 */
+	importSourceGame: () => LocalizedString
+	/**
+	 * Stories from one of your games
+	 */
+	importSourceGameHint: () => LocalizedString
+	/**
+	 * Storyboard
+	 */
+	importSourceStoryboard: () => LocalizedString
+	/**
+	 * Stories from a storyboard goal
+	 */
+	importSourceStoryboardHint: () => LocalizedString
+	/**
+	 * CSV file
+	 */
+	importSourceCsv: () => LocalizedString
+	/**
+	 * A spreadsheet of stories
+	 */
+	importSourceCsvHint: () => LocalizedString
+	/**
+	 * Jira XML
+	 */
+	importSourceJiraXml: () => LocalizedString
+	/**
+	 * Issues exported from Jira
+	 */
+	importSourceJiraXmlHint: () => LocalizedString
+	/**
+	 * Connect Jira, GitHub, GitLab, Linear or Forgejo to import their issues here.
+	 */
+	importToolsNone: () => LocalizedString
+	/**
+	 * All import options
+	 */
+	importBackToSources: () => LocalizedString
+	/**
+	 * Import from Game
+	 */
+	importFromGame: () => LocalizedString
+	/**
+	 * Import from Storyboard
+	 */
+	importFromStoryboard: () => LocalizedString
+	/**
+	 * The file needs these fields, in this order. A header row is optional.
+	 */
+	importCsvFields: () => LocalizedString
+	/**
+	 * Export issues from a Jira search as XML, then choose the file.
+	 */
+	importJiraXmlHint: () => LocalizedString
+	/**
+	 * Choose a game to import from
+	 */
+	importSelectGame: () => LocalizedString
+	/**
+	 * Choose a storyboard to import from
+	 */
+	importSelectStoryboard: () => LocalizedString
+	/**
+	 * Choose a goal to import from
+	 */
+	importSelectGoal: () => LocalizedString
 	/**
 	 * Import {count} selected
 	 */
