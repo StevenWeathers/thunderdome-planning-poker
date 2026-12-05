@@ -1,6 +1,7 @@
 import { expect, test } from "@fixtures/test-setup";
 import { LoginPage } from "@fixtures/pages/login-page";
 import { ProjectItemsPage } from "@fixtures/pages/project-items-page";
+import { uniqueSuffix } from "@fixtures/random";
 
 // users seeded by createUser have this password
 const password = "kentRules!";
@@ -12,7 +13,7 @@ test.describe("Project work item links", { tag: ["@project"] }, () => {
     testDatabase,
   }) => {
     const { seeder, pool } = testDatabase;
-    const run = `l${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `l${uniqueSuffix()}`;
     // one works in both teams, the other only in the first
     const both = await seeder.createUser(`LB ${run}`, `links-both-${run}@thunderdome.dev`);
     const one = await seeder.createUser(`LO ${run}`, `links-one-${run}@thunderdome.dev`);

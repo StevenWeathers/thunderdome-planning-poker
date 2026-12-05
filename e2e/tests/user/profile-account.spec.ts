@@ -4,6 +4,7 @@ import { LoginPage } from "@fixtures/pages/login-page";
 import { RegisterPage } from "@fixtures/pages/register-page";
 import { ProfilePage } from "@fixtures/pages/profile-page";
 import { totpCode } from "@fixtures/totp";
+import { uniqueSuffix } from "@fixtures/random";
 
 // users seeded by createUser have this password
 const password = "kentRules!";
@@ -77,7 +78,7 @@ test.describe("Profile account settings", { tag: ["@user"] }, () => {
   let person: { id: string; name: string; email: string };
 
   test.beforeEach(async ({ page, testDatabase }) => {
-    const run = `t${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `t${uniqueSuffix()}`;
     person = await testDatabase.seeder.createUser(
       `Profile ${run}`,
       testDatabase.seeder.generateEmail(`profile${run}`),
@@ -242,7 +243,7 @@ test.describe("Guest profile", { tag: ["@user", "@guest"] }, () => {
   let guestId: string;
 
   test.beforeEach(async ({ page }) => {
-    const name = `Guest ${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
+    const name = `Guest ${uniqueSuffix()}`;
     const register = new RegisterPage(page);
     await register.goto();
     await register.createGuestUser(name);

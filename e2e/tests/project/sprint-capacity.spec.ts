@@ -1,5 +1,6 @@
 import { expect, test } from "@fixtures/test-setup";
 import { LoginPage } from "@fixtures/pages/login-page";
+import { uniqueSuffix } from "@fixtures/random";
 
 // users seeded by createUser have this password
 const password = "kentRules!";
@@ -11,7 +12,7 @@ test.describe("Sprint capacity", { tag: ["@project"] }, () => {
     testDatabase,
   }) => {
     const { seeder, pool } = testDatabase;
-    const run = `c${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `c${uniqueSuffix()}`;
     const adminName = `Admin ${run}`;
     const memberName = `Member ${run}`;
     const admin = await seeder.createUser(adminName, `cap-admin-${run}@thunderdome.dev`);

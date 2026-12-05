@@ -3,6 +3,7 @@ import { expect, test } from "@fixtures/test-setup";
 import type { Page } from "@playwright/test";
 import { LoginPage } from "@fixtures/pages/login-page";
 import { ProfilePage } from "@fixtures/pages/profile-page";
+import { uniqueSuffix } from "@fixtures/random";
 
 // users seeded by createUser have this password
 const password = "kentRules!";
@@ -65,7 +66,7 @@ test.describe("User avatar upload", { tag: ["@user"] }, () => {
 
   test("a picture is uploaded, served, replaced and removed", async ({ page, testDatabase }) => {
     const { seeder, pool } = testDatabase;
-    const run = `t${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `t${uniqueSuffix()}`;
     const person = await seeder.createUser(`Avatar ${run}`, `avatar-${run}@thunderdome.dev`);
     await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [person.id]);
 

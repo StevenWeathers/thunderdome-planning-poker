@@ -1,9 +1,9 @@
 import { expect, test } from "@fixtures/user-sessions";
 import { ProfilePage } from "@fixtures/pages/profile-page";
+import { uniqueSuffix } from "@fixtures/random";
 
 // a name no earlier run used, so leftovers from a failed run are never mistaken for this one
-const uniqueName = (name: string) =>
-  `${name} ${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
+const uniqueName = (name: string) => `${name} ${uniqueSuffix()}`;
 
 test.describe("User Profile page", { tag: ["@user"] }, () => {
   test("Unauthenticated user redirects to login", { tag: "@unauthenticated" }, async ({ page }) => {

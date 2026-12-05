@@ -4,6 +4,7 @@ import { FakeJira } from "@fixtures/fake-jira";
 import { FakeGitHub } from "@fixtures/fake-github";
 import { LoginPage } from "@fixtures/pages/login-page";
 import { ConnectionsPage } from "@fixtures/pages/connections-page";
+import { uniqueSuffix } from "@fixtures/random";
 
 // users seeded by createUser have this password
 const password = "kentRules!";
@@ -28,7 +29,7 @@ export async function signInNewUser(
   },
   label: string,
 ): Promise<Member> {
-  const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+  const run = uniqueSuffix();
   const user = await seeder.createUser(
     `${label} ${run}`,
     `${label.toLowerCase()}-${run}@thunderdome.dev`,

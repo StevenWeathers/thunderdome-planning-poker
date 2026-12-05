@@ -1,6 +1,7 @@
 import { expect, test } from "@fixtures/test-setup";
 import { LoginPage } from "@fixtures/pages/login-page";
 import { ProjectItemsPage } from "@fixtures/pages/project-items-page";
+import { uniqueSuffix } from "@fixtures/random";
 
 // users seeded by createUser have this password
 const password = "kentRules!";
@@ -8,7 +9,7 @@ const password = "kentRules!";
 test.describe("Project work item history", { tag: ["@project"] }, () => {
   test("records edits and shows who made them", async ({ page, testDatabase }) => {
     const { seeder, pool } = testDatabase;
-    const run = `h${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `h${uniqueSuffix()}`;
     const member = await seeder.createUser(`HM ${run}`, `history-${run}@thunderdome.dev`);
     await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [member.id]);
     const org = await seeder.createOrganization(`History Org ${run}`, member.id);

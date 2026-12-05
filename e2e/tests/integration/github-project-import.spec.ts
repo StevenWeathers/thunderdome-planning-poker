@@ -2,6 +2,7 @@ import { expect, test } from "@fixtures/integration-setup";
 import { fakeRepository } from "@fixtures/fake-github";
 import { ProjectImportPage } from "@fixtures/pages/project-import-page";
 import { ProjectItemsPage } from "@fixtures/pages/project-items-page";
+import { uniqueSuffix } from "@fixtures/random";
 
 test.describe(
   "Importing a GitHub repository into a project",
@@ -15,7 +16,7 @@ test.describe(
       testDatabase,
     }) => {
       const { seeder, pool } = testDatabase;
-      const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+      const run = uniqueSuffix();
       const org = await seeder.createOrganization(`Hub Org ${run}`, member.id);
       const team = await seeder.createOrgTeam(`Hub Team ${run}`, org.id);
       await seeder.addUserToTeam(member.id, team.id);
@@ -100,7 +101,7 @@ test.describe(
       testDatabase,
     }) => {
       const { seeder, pool } = testDatabase;
-      const run = `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+      const run = uniqueSuffix();
       const org = await seeder.createOrganization(`Hub Bad Org ${run}`, member.id);
       const team = await seeder.createOrgTeam(`Hub Bad Team ${run}`, org.id);
       await seeder.addUserToTeam(member.id, team.id);

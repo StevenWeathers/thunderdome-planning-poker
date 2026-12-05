@@ -1,5 +1,6 @@
 import { expect, test } from "@fixtures/test-setup";
 import { LoginPage } from "@fixtures/pages/login-page";
+import { uniqueSuffix } from "@fixtures/random";
 
 // users seeded by createUser have this password
 const password = "kentRules!";
@@ -11,7 +12,7 @@ test.describe("Project roadmaps", { tag: ["@project"] }, () => {
     testDatabase,
   }) => {
     const { seeder, pool } = testDatabase;
-    const run = `r${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `r${uniqueSuffix()}`;
     const admin = await seeder.createUser(`RMA ${run}`, `roadmap-a-${run}@thunderdome.dev`);
     const member = await seeder.createUser(`RMM ${run}`, `roadmap-m-${run}@thunderdome.dev`);
     await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = ANY($1)", [
@@ -79,7 +80,7 @@ test.describe("Project roadmaps", { tag: ["@project"] }, () => {
 
   test("a project and a team each have their own roadmaps", async ({ page, testDatabase }) => {
     const { seeder, pool } = testDatabase;
-    const run = `r${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `r${uniqueSuffix()}`;
     const admin = await seeder.createUser(`RPA ${run}`, `roadmap-p-${run}@thunderdome.dev`);
     await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [admin.id]);
     const org = await seeder.createOrganization(`Roadmap Org ${run}`, admin.id);
@@ -131,7 +132,7 @@ test.describe("Project roadmaps", { tag: ["@project"] }, () => {
     testDatabase,
   }) => {
     const { seeder, pool } = testDatabase;
-    const run = `r${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `r${uniqueSuffix()}`;
     const admin = await seeder.createUser(`RDA ${run}`, `roadmap-d-${run}@thunderdome.dev`);
     await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [admin.id]);
     const org = await seeder.createOrganization(`Roadmap Org ${run}`, admin.id);
@@ -230,7 +231,7 @@ test.describe("Project roadmaps", { tag: ["@project"] }, () => {
     testDatabase,
   }) => {
     const { seeder, pool } = testDatabase;
-    const run = `r${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `r${uniqueSuffix()}`;
     const admin = await seeder.createUser(`RHA ${run}`, `roadmap-h-${run}@thunderdome.dev`);
     const member = await seeder.createUser(`RHM ${run}`, `roadmap-hm-${run}@thunderdome.dev`);
     await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = ANY($1)", [
@@ -294,7 +295,7 @@ test.describe("Project roadmaps", { tag: ["@project"] }, () => {
     testDatabase,
   }) => {
     const { seeder, pool } = testDatabase;
-    const run = `r${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `r${uniqueSuffix()}`;
     const admin = await seeder.createUser(`RSA ${run}`, `roadmap-s-${run}@thunderdome.dev`);
     await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [admin.id]);
     const org = await seeder.createOrganization(`Roadmap Org ${run}`, admin.id);
@@ -350,7 +351,7 @@ test.describe("Project roadmaps", { tag: ["@project"] }, () => {
     testDatabase,
   }) => {
     const { seeder, pool } = testDatabase;
-    const run = `r${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `r${uniqueSuffix()}`;
     const admin = await seeder.createUser(`RVA ${run}`, `roadmap-v-${run}@thunderdome.dev`);
     await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [admin.id]);
     const org = await seeder.createOrganization(`Roadmap Org ${run}`, admin.id);
@@ -405,7 +406,7 @@ test.describe("Project roadmaps", { tag: ["@project"] }, () => {
     testDatabase,
   }) => {
     const { seeder, pool } = testDatabase;
-    const run = `r${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `r${uniqueSuffix()}`;
     const admin = await seeder.createUser(`ROA ${run}`, `roadmap-o-${run}@thunderdome.dev`);
     await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [admin.id]);
     const org = await seeder.createOrganization(`Roadmap Org ${run}`, admin.id);
@@ -470,7 +471,7 @@ test.describe("Project roadmaps", { tag: ["@project"] }, () => {
     testDatabase,
   }) => {
     const { seeder, pool } = testDatabase;
-    const run = `r${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 10000)}`;
+    const run = `r${uniqueSuffix()}`;
     const watcher = await seeder.createUser(`RLW ${run}`, `roadmap-lw-${run}@thunderdome.dev`);
     const author = await seeder.createUser(`RLA ${run}`, `roadmap-la-${run}@thunderdome.dev`);
     await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = ANY($1)", [
