@@ -23244,7 +23244,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "attaches the file sent as the request body, with its name in the name query parameter. Allowed are\npng, jpg, jpeg, gif, webp, txt, md, json, pdf, doc and docx files, whose content has to be of the type\nthe name says. The body is sent as application/octet-stream. Files are not scanned for viruses.\nOnly available when files are kept in a directory or a bucket.",
+                "description": "attaches the file sent as the request body, with its name in the name query parameter. Allowed are\npng, jpg, jpeg, gif, webp, txt, md, json, pdf, doc and docx files, whose content has to be of the type\nthe name says. The body is sent as application/octet-stream. Files are not scanned for viruses.\nOnly available when files are kept in a directory or a bucket, and when subscriptions are on, only\nfor subscribed projects.",
                 "consumes": [
                     "application/octet-stream"
                 ],
@@ -23308,6 +23308,12 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -48498,6 +48504,10 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/thunderdome.ItemAttachment"
                     }
+                },
+                "canUpload": {
+                    "description": "CanUpload is false where subscriptions are on and the project isn't subscribed; its files stay listed",
+                    "type": "boolean"
                 },
                 "limitBytes": {
                     "type": "integer"

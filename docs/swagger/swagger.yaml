@@ -3027,6 +3027,10 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.ItemAttachment'
         type: array
+      canUpload:
+        description: CanUpload is false where subscriptions are on and the project
+          isn't subscribed; its files stay listed
+        type: boolean
       limitBytes:
         type: integer
       maxFileBytes:
@@ -20039,7 +20043,8 @@ paths:
         attaches the file sent as the request body, with its name in the name query parameter. Allowed are
         png, jpg, jpeg, gif, webp, txt, md, json, pdf, doc and docx files, whose content has to be of the type
         the name says. The body is sent as application/octet-stream. Files are not scanned for viruses.
-        Only available when files are kept in a directory or a bucket.
+        Only available when files are kept in a directory or a bucket, and when subscriptions are on, only
+        for subscribed projects.
       parameters:
       - description: the project ID
         in: path
@@ -20076,6 +20081,10 @@ paths:
               type: object
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "404":

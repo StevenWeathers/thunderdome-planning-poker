@@ -68,6 +68,14 @@ export class ProjectImportPage {
     await this.mapping.waitFor();
   }
 
+  /** chooses a file as the source, such as "CSV file", and has its issues read */
+  async readFile(source: string, file: { name: string; mimeType: string; buffer: Buffer }) {
+    await this.page.getByTestId("import-sources").getByLabel(source, { exact: true }).check();
+    await this.page.getByTestId("import-file-input").setInputFiles(file);
+    await this.page.getByTestId("import-file-read").click();
+    await this.mapping.waitFor();
+  }
+
   /** saves the suggested match and has it previewed, then runs the import */
   async run() {
     await this.previewButton.click();

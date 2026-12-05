@@ -1470,6 +1470,12 @@ const it: Translation = {
   workItemAttachmentInvalid:
     'Si possono allegare solo file {types:string}, e un file deve essere ciò che dice il suo nome.',
   workItemAttachmentQuota: 'Lo spazio per gli allegati di questo progetto è esaurito.',
+  workItemAttachmentSubscribe:
+    'Allega file agli elementi di lavoro, come schermate, specifiche e note, per avere tutto sul lavoro in un unico posto.',
+  projectSessionDetach: 'Rimuovi dal progetto',
+  projectSessionDetachConfirm: 'Rimuovere questo dal progetto? Viene conservato e solo scollegato dal progetto.',
+  projectSessionDetached: 'Rimosso dal progetto.',
+  projectSessionDetachError: 'Impossibile rimuoverlo dal progetto.',
   workItemAttachmentForbidden: "Solo chi l'ha allegato o un amministratore del progetto può rimuoverlo.",
   workItemHistoryAttached: 'Allegato',
   workItemHistoryDetached: 'Allegato rimosso',

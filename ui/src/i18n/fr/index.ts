@@ -1479,6 +1479,12 @@ const fr: Translation = {
   workItemAttachmentInvalid:
     'Seuls les fichiers {types:string} peuvent être joints, et un fichier doit être ce que son nom indique.',
   workItemAttachmentQuota: 'Le stockage des pièces jointes de ce projet est plein.',
+  workItemAttachmentSubscribe:
+    'Joignez des fichiers aux éléments de travail, comme des captures d’écran, des spécifications et des notes, pour garder tout ce qui concerne le travail au même endroit.',
+  projectSessionDetach: 'Retirer du projet',
+  projectSessionDetachConfirm: 'Retirer ceci du projet ? Il est conservé et seulement détaché du projet.',
+  projectSessionDetached: 'Retiré du projet.',
+  projectSessionDetachError: 'Impossible de le retirer du projet.',
   workItemAttachmentForbidden: "Seul l'auteur de l'ajout ou un administrateur du projet peut la retirer.",
   workItemHistoryAttached: 'Pièce jointe ajoutée',
   workItemHistoryDetached: 'Pièce jointe retirée',

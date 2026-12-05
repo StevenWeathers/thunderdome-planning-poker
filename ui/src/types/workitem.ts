@@ -277,6 +277,8 @@ export type ItemAttachmentList = {
   usedBytes: number;
   limitBytes: number;
   maxFileBytes: number;
+  /** false where subscriptions are on and the project isn't subscribed, whose files stay listed */
+  canUpload: boolean;
 };
 
 /** a work item made from a record of a retro or storyboard: an action item or a story */

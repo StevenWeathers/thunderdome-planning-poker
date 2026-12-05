@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import { Paperclip, X } from '@lucide/svelte';
   import HollowButton from '../global/HollowButton.svelte';
+  import FeatureSubscribeBanner from '../global/FeatureSubscribeBanner.svelte';
   import { apiErrorCode } from './itemLookups';
   import { attachmentTypeNames, formatFileSize, hasAttachmentExtension } from './fileSize';
   import { formatAge } from '../../dateUtils';
@@ -50,6 +51,8 @@
   let latest = 0;
 
   const attachments = $derived(list?.attachments ?? []);
+  // what is attached stays, but new files need a subscribed project where subscriptions are on
+  const canAttach = $derived(!readOnly && !!list?.canUpload);
   const maxFileBytes = $derived(list?.maxFileBytes ?? AppConfig.AttachmentMaxBytes ?? 0);
   const base = $derived(`${projectPrefix}/items/${itemId}/attachments`);
 
@@ -81,10 +84,11 @@
     ATTACHMENT_QUOTA_REACHED: () => $LL.workItemAttachmentQuota(),
     ATTACHMENT_FORBIDDEN: () => $LL.workItemAttachmentForbidden(),
     ITEM_ARCHIVED: () => $LL.workItemArchivedNotice(),
+    ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED: () => $LL.workItemAttachmentSubscribe(),
   };
 
   async function attach(files: File[]) {
-    if (uploading || readOnly) {
+    if (uploading || !canAttach) {
       return;
     }
     uploading = true;
@@ -130,9 +134,7 @@
   function drop(event: DragEvent) {
     event.preventDefault();
     dragging = false;
-    if (!readOnly) {
-      attach(Array.from(event.dataTransfer?.files ?? []));
-    }
+    attach(Array.from(event.dataTransfer?.files ?? []));
   }
 
   function remove(attachment: ItemAttachment) {
@@ -160,7 +162,7 @@
     aria-labelledby="item-attachments"
     data-testid="item-attachments"
     ondragover={event => {
-      if (!readOnly) {
+      if (canAttach) {
         event.preventDefault();
         dragging = true;
       }
@@ -172,7 +174,7 @@
       <h2 id="item-attachments" class="text-2xl font-semibold font-rajdhani uppercase dark:text-white">
         {$LL.workItemAttachments()}
       </h2>
-      {#if !readOnly}
+      {#if canAttach}
         <input
           bind:this={input}
           type="file"
@@ -232,13 +234,17 @@
           </li>
         {/each}
       </ul>
-    {:else if !readOnly}
+    {:else if canAttach}
       <p class="rounded-lg border border-dashed border-gray-300 px-4 py-3 text-gray-600 dark:border-gray-600 dark:text-gray-400">
         {$LL.workItemAttachmentDrop()}
       </p>
     {/if}
 
-    {#if !readOnly}
+    {#if !readOnly && !list.canUpload}
+      <div data-testid="item-attachments-subscribe">
+        <FeatureSubscribeBanner salesPitch={$LL.workItemAttachmentSubscribe()} />
+      </div>
+    {:else if !readOnly}
       <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
         {$LL.workItemAttachmentTypes({ types: attachmentTypeNames, size: formatFileSize(maxFileBytes, $locale) })}
         <span dir="auto">
