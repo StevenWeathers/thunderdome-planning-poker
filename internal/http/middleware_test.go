@@ -2540,3 +2540,51 @@ func (m *MockTeamDataSvc) ViewerSessionScope(context.Context, thunderdome.Sessio
 	string) (*thunderdome.SessionScope, error) {
 	return nil, nil
 }
+
+type userOnlyKeyStub struct {
+	APIKeyDataSvc
+	verified bool
+}
+
+func (s userOnlyKeyStub) GetAPIKeyUser(context.Context, string) (*thunderdome.User, error) {
+	return &thunderdome.User{ID: ownerUserID, Type: thunderdome.RegisteredUserType, Verified: s.verified}, nil
+}
+
+func TestUserOnlyAPIKeyVerification(t *testing.T) {
+	tests := []struct {
+		name           string
+		verifyRequired bool
+		verified       bool
+		apiKey         string
+		expectedStatus int
+	}{
+		{"refuses an unverified user's key when verification is required", true, false, "key", http.StatusForbidden},
+		{"accepts a verified user's key when verification is required", true, true, "key", http.StatusOK},
+		{"accepts an unverified user's key when verification is not required", false, false, "key", http.StatusOK},
+		// the rule is about the API, an unverified person still signs in to the app
+		{"leaves an unverified user's session alone", true, false, "", http.StatusOK},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := &Service{
+				Config:        &Config{ExternalAPIEnabled: true, ExternalAPIVerifyRequired: tt.verifyRequired},
+				Logger:        otelzap.New(zap.NewNop()),
+				Cookie:        routeCookieStub{},
+				AuthDataSvc:   routeAuthStub{},
+				ApiKeyDataSvc: userOnlyKeyStub{verified: tt.verified},
+			}
+			req := httptest.NewRequest(http.MethodGet, "/api/users/"+ownerUserID+"/projects", nil)
+			if tt.apiKey != "" {
+				req.Header.Set(apiKeyHeaderName, tt.apiKey)
+			}
+			rec := httptest.NewRecorder()
+
+			s.userOnly(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })(rec, req)
+
+			assert.Equal(t, tt.expectedStatus, rec.Code, rec.Body.String())
+			if tt.expectedStatus == http.StatusForbidden {
+				assert.Contains(t, rec.Body.String(), "REQUIRES_VERIFIED_USER")
+			}
+		})
+	}
+}

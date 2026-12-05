@@ -525,7 +525,7 @@ needs.
 | `config.invite_resend_batch_size` | CONFIG_INVITE_RESEND_BATCH_SIZE | How many of those invites are emailed each minute, from 1 to 500. Lower it if your mail server limits how fast you can send | 10 |
 | `config.item_email_notifications` | CONFIG_ITEM_EMAIL_NOTIFICATIONS | Whether to email work item notifications (assigned, mentioned, replies and changes to watched items) and roadmap status updates to people who have not turned them off on their profile. Needs `smtp.enabled`. Only registered users with a verified email are emailed, and only about notifications from the last 24 hours | false |
 | `config.allow_external_api`             | CONFIG_ALLOW_EXTERNAL_API             | Whether or not to allow External API access                                                                                              | true                                                      |
-| `config.external_api_verify_required`   | CONFIG_EXTERNAL_API_VERIFY_REQUIRED   | Whether External API access requires user to be email verified                                                                           | true                                                      |
+| `config.external_api_verify_required`   | CONFIG_EXTERNAL_API_VERIFY_REQUIRED   | Whether External API access requires user to be email verified, both to create an API key and each time one is used                     | true                                                      |
 | `config.user_apikey_limit`              | CONFIG_USER_APIKEY_LIMIT              | Limit users number of API keys                                                                                                           | 5                                                         |
 | `config.show_active_countries`          | CONFIG_SHOW_ACTIVE_COUNTRIES          | Whether or not to show active countries on landing page                                                                                  | false                                                     |
 | `config.cleanup_battles_days_old`       | CONFIG_CLEANUP_BATTLES_DAYS_OLD       | How many days back to clean up old games, e.g. games older than 180 days. Triggered manually by Admins .                                 | 180                                                       |
@@ -555,14 +555,15 @@ With `feature.mcp` on, Thunderdome serves a [Model Context Protocol](https://mod
 `feature.project` and `config.allow_external_api`, and is off by default.
 
 - Agents sign in with the person's [API key](GUIDE.md), sent in the `X-API-Key` header. Session cookies are refused.
-- Tools call the same routes as the REST API, so an agent can only do what its key's owner can in the project. The
-  endpoint itself also applies `config.external_api_verify_required` and refuses guests and global admins, whose keys
-  would otherwise open every project of the instance.
+- Tools call the same routes as the REST API, so an agent can only do what its key's owner can in the project, including
+  the `config.external_api_verify_required` rule. The endpoint also refuses guests and global admins, whose keys would
+  otherwise open every project of the instance.
 - The key is the person's whole API key, not one for MCP alone, and keeps working on every project they can open. Keep it
   out of shared files, and delete it from your profile when it is no longer in use.
 - Titles, descriptions and comments were written by other project members and reach the agent as they are stored. An
   agent that follows instructions planted in them could read one project and write into another, so connect agents you
-  trust, and let them ask before they change things (`update_work_item` is marked as destructive for this).
+  trust, and let them ask before they change things (`create_work_item` and `update_work_item` are marked as
+  destructive for this).
 - A request carrying several calls at once (a JSON-RPC batch) is refused.
 - Tools: `list_projects`, `get_project_options` (the type, status and priority IDs), `list_work_items`,
   `get_work_item`, `create_work_item` and `update_work_item`. There is nothing to delete work items, or for games,
