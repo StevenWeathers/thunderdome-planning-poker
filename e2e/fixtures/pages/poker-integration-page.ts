@@ -24,9 +24,10 @@ export class PokerIntegrationPage {
     this.estimatePanel = page.getByTestId("estimate-sync");
   }
 
-  /** opens the import dialog and chooses the connection, which lists its projects */
+  /** opens the import dialog at Jira and chooses the connection, which lists its projects */
   async open(connectionId: string) {
     await this.importBtn.click();
+    await this.page.getByTestId("import-from-jira").click();
     await this.connectionSelect.selectOption(connectionId);
     await this.page.getByRole("option", { name: "Apples (ABC)" }).waitFor({ state: "attached" });
   }

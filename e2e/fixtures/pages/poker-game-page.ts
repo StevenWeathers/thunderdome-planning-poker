@@ -26,6 +26,8 @@ export class PokerGamePage {
   readonly openVotingBtn: Locator;
   readonly closeVotingBtn: Locator;
   readonly savePointsBtn: Locator;
+  readonly importStoriesBtn: Locator;
+  readonly importDialog: Locator;
 
   constructor(page: Page) {
     this.pageTitle = page.locator("h2");
@@ -53,12 +55,20 @@ export class PokerGamePage {
     this.openVotingBtn = page.getByTestId("async-open");
     this.closeVotingBtn = page.getByTestId("async-close");
     this.savePointsBtn = page.getByTestId("async-save-points");
+    this.importStoriesBtn = page.getByRole("button", { name: "Import Stories" });
+    this.importDialog = page.getByRole("dialog");
 
     this.page = page;
   }
 
   async goto(id) {
     await this.page.goto(`/game/${id}`);
+  }
+
+  /** opens the import dialog at one of its sources, such as "game" or "csv" */
+  async openImport(source: string) {
+    await this.importStoriesBtn.click();
+    await this.importDialog.getByTestId(`import-from-${source}`).click();
   }
 
   async addPlan(name) {

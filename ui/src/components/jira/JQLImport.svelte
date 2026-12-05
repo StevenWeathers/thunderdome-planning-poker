@@ -21,14 +21,13 @@
   interface Props {
     /** takes the chosen issues, resolving once they have been accepted */
     handleImport: (connectionId: string, issues: ExternalIssue[], includeImages: boolean) => Promise<void>;
-    onConnectionSelected?: () => void;
     /** the tool whose issues are searched, with the connections to it */
     provider?: 'jira' | 'github' | 'gitlab' | 'forgejo' | 'linear';
     notifications: NotificationService;
     xfetch: ApiClient;
   }
 
-  let { handleImport, onConnectionSelected = () => {}, provider = 'jira', notifications, xfetch }: Props = $props();
+  let { handleImport, provider = 'jira', notifications, xfetch }: Props = $props();
 
   const github = $derived(provider === 'github');
   const gitlab = $derived(provider === 'gitlab');
@@ -176,10 +175,7 @@
       id="{provider}-connection"
       aria-label={selectLabel}
       bind:value={selected}
-      onchange={() => {
-        resetResults();
-        onConnectionSelected();
-      }}
+      onchange={resetResults}
     >
       <option value="" disabled>{selectLabel}</option>
       {#each connections as connection (connection.id)}

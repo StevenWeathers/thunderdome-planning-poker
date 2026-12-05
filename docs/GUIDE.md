@@ -326,6 +326,10 @@ A game that is ended before review can only be cancelled, and its votes stay hid
 
 This can be a list of Stories, Bugs, Tasks, etc. and serves as a queue for team voting.
 
+**Import Stories** first asks where the stories come from: Thunderdome (work items, another game or a storyboard), a
+connected tool, or a file. Only the tools you have a [connection](#connections-premium-only) to are listed. Choose one to
+open its import, and **All import options** to go back.
+
 #### Import stories from Jira
 
 Premium feature. Add a [connection](#connections-premium-only) to Jira Cloud or Jira Data Center first.
@@ -441,13 +445,15 @@ points and fractions aren't sent either.
 
 #### Import stories from Jira XML
 
-Upload.
+Export issues from a Jira search as XML, then choose the file. A server can turn this off with `config.allow_jira_import`.
 
 #### Import stories from a CSV file
 
-The CSV file must include all the following fields with no header row:
+The CSV file must include the following fields, in this order. A header row is optional.
 
 _Type,Title,ReferenceId,Link,Description,AcceptanceCriteria_
+
+A server can turn this off with `config.allow_csv_import`.
 
 #### Import stories from Work Items
 
