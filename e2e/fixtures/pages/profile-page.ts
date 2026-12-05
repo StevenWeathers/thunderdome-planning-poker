@@ -1,6 +1,6 @@
 import { Locator, Page } from "@playwright/test";
 
-type ProfileTab = "profile" | "connections" | "security";
+type ProfileTab = "profile" | "notifications" | "connections" | "security";
 
 export class ProfilePage {
   readonly page: Page;

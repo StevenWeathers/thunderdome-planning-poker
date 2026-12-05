@@ -56,32 +56,6 @@ async function globalTeardown(config: FullConfig) {
     console.error("Error deleting guest user");
   }
 
-  try {
-    const deleteGuestContext = await browser.newContext({
-      storageState: "storage/deleteGuestStorageState.json",
-      baseURL: baseUrl,
-    });
-    const deleteGuestPage = await deleteGuestContext.newPage();
-    const dgu = await deleteGuestPage.request.get(`/api/auth/user`);
-    const deleteGuestUser = await dgu.json();
-    await deleteGuestPage.request.delete(`/api/users/${deleteGuestUser.data.id}`);
-  } catch (error) {
-    console.error("Error deleting delete-guest user");
-  }
-
-  try {
-    const deleteRegisteredContext = await browser.newContext({
-      storageState: "storage/deleteRegisteredStorageState.json",
-      baseURL: baseUrl,
-    });
-    const deleteRegisteredPage = await deleteRegisteredContext.newPage();
-    const dru = await deleteRegisteredPage.request.get(`/api/auth/user`);
-    const deleteRegisteredUser = await dru.json();
-    await deleteRegisteredPage.request.delete(`/api/users/${deleteRegisteredUser.data.id}`);
-  } catch (error) {
-    console.error("Error deleting delete-registered user");
-  }
-
   await browser.close();
 }
 
