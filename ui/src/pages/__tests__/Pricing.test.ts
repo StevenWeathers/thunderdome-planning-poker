@@ -1,24 +1,36 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 
 import Pricing from '../subscription/Pricing.svelte';
 
+const subscription = vi.hoisted(() => {
+  const plan = () => ({ Enabled: true, MonthPrice: '1', YearPrice: '10', MonthCheckoutLink: '', YearCheckoutLink: '' });
+  return { Individual: plan(), Team: plan(), Organization: plan() };
+});
+
 vi.mock('../../config', async importOriginal => {
   const config = await importOriginal<typeof import('../../config')>();
-  const plan = { Enabled: true, MonthPrice: '1', YearPrice: '10', MonthCheckoutLink: '', YearCheckoutLink: '' };
 
   return {
     ...config,
     AppConfig: {
       ...config.AppConfig,
       FeatureHealthCheck: true,
-      Subscription: { Individual: plan, Team: plan, Organization: plan },
+      Subscription: subscription,
     },
   };
 });
 
+const premiumItem = (text: string) => page.getByRole('listitem').filter({ hasText: text });
+
 describe('Pricing page', () => {
+  afterEach(() => {
+    subscription.Individual.Enabled = true;
+    subscription.Team.Enabled = true;
+    subscription.Organization.Enabled = true;
+  });
+
   it('offers both voting modes for free', async () => {
     render(Pricing);
 
@@ -37,5 +49,48 @@ describe('Pricing page', () => {
     ]) {
       await expect.element(page.getByText(feature)).toBeInTheDocument();
     }
+  });
+
+  it('breaks down each major feature', async () => {
+    render(Pricing);
+
+    for (const tool of [
+      'Poker Planning',
+      'Sprint Retrospectives',
+      'Story Mapping',
+      'Check-ins and Health Checks',
+      'Teams and Organizations',
+    ]) {
+      await expect.element(page.getByRole('heading', { name: tool, level: 3 })).toBeInTheDocument();
+    }
+  });
+
+  it('tags each premium feature with the plan that includes it', async () => {
+    render(Pricing);
+
+    await expect
+      .element(premiumItem('Write estimated story points back to Jira or Linear'))
+      .toHaveTextContent('Individual');
+    await expect.element(premiumItem('Custom Retrospective Templates')).toHaveTextContent('Team');
+    await expect
+      .element(premiumItem('Share custom templates, tags and estimation scales across all your teams'))
+      .toHaveTextContent('Organization');
+  });
+
+  it('tags a feature with the next plan up when its own plan is not offered', async () => {
+    subscription.Individual.Enabled = false;
+    render(Pricing);
+
+    const item = premiumItem('Write estimated story points back to Jira or Linear');
+    await expect.element(item).toHaveTextContent('Team');
+    await expect.element(item).not.toHaveTextContent('Individual');
+  });
+
+  it('keeps self-hosting apart from the paid plans', async () => {
+    render(Pricing);
+
+    await expect.element(page.getByRole('separator', { name: 'Prefer to run it yourself?' })).toBeInTheDocument();
+    await expect.element(page.getByRole('heading', { name: 'Self-Hosted Thunderdome' })).toBeInTheDocument();
+    await expect.element(page.getByText('Every premium feature included, free')).toBeInTheDocument();
   });
 });
