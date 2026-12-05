@@ -9121,6 +9121,96 @@ type RootTranslation = {
 	 */
 	projectCodeWebhookRemoveConfirm: string
 	/**
+	 * T​e​m​p​l​a​t​e
+	 */
+	workItemTemplate: string
+	/**
+	 * N​o​ ​t​e​m​p​l​a​t​e
+	 */
+	workItemTemplateNone: string
+	/**
+	 * A​d​d​s​ ​{​c​o​u​n​t​}​ ​s​u​b​-​i​t​e​m​s
+	 * @param {unknown} count
+	 */
+	workItemTemplateSubItems: RequiredParams<'count'>
+	/**
+	 * I​t​e​m​ ​t​e​m​p​l​a​t​e​s
+	 */
+	itemTemplatesTitle: string
+	/**
+	 * T​e​m​p​l​a​t​e​s​ ​g​i​v​e​ ​n​e​w​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​ ​s​t​a​r​t​:​ ​a​ ​t​i​t​l​e​ ​p​r​e​f​i​x​,​ ​t​y​p​e​,​ ​p​r​i​o​r​i​t​y​,​ ​d​e​s​c​r​i​p​t​i​o​n​,​ ​l​a​b​e​l​s​,​ ​s​t​o​r​y​ ​p​o​i​n​t​s​ ​a​n​d​ ​s​u​b​-​i​t​e​m​s​.​ ​P​e​o​p​l​e​ ​c​h​o​o​s​e​ ​o​n​e​ ​w​h​e​n​ ​t​h​e​y​ ​c​r​e​a​t​e​ ​a​ ​w​o​r​k​ ​i​t​e​m​.
+	 */
+	itemTemplatesDescription: string
+	/**
+	 * I​t​e​m​ ​t​e​m​p​l​a​t​e​s​ ​a​r​e​ ​f​o​r​ ​s​u​b​s​c​r​i​b​e​d​ ​p​r​o​j​e​c​t​s​.
+	 */
+	itemTemplatesSubscribe: string
+	/**
+	 * T​h​i​s​ ​p​r​o​j​e​c​t​ ​h​a​s​ ​n​o​ ​i​t​e​m​ ​t​e​m​p​l​a​t​e​s​ ​y​e​t​.
+	 */
+	itemTemplatesNone: string
+	/**
+	 * A​d​d​ ​t​e​m​p​l​a​t​e
+	 */
+	itemTemplateAdd: string
+	/**
+	 * E​d​i​t​ ​t​e​m​p​l​a​t​e
+	 */
+	itemTemplateEdit: string
+	/**
+	 * T​e​m​p​l​a​t​e​ ​n​a​m​e
+	 */
+	itemTemplateName: string
+	/**
+	 * T​i​t​l​e​ ​p​r​e​f​i​x
+	 */
+	itemTemplateTitlePrefix: string
+	/**
+	 * S​u​b​-​i​t​e​m​s
+	 */
+	itemTemplateSubItems: string
+	/**
+	 * O​n​e​ ​t​i​t​l​e​ ​t​o​ ​a​ ​l​i​n​e​,​ ​u​p​ ​t​o​ ​2​0​.​ ​E​a​c​h​ ​i​s​ ​a​d​d​e​d​ ​u​n​d​e​r​ ​t​h​e​ ​n​e​w​ ​i​t​e​m​,​ ​a​s​ ​t​h​e​ ​f​i​r​s​t​ ​t​y​p​e​ ​o​f​f​e​r​e​d​ ​o​n​e​ ​l​e​v​e​l​ ​b​e​l​o​w​ ​i​t​.
+	 */
+	itemTemplateSubItemsHint: string
+	/**
+	 * T​h​e​ ​t​e​m​p​l​a​t​e​ ​w​a​s​ ​s​a​v​e​d
+	 */
+	itemTemplateSaved: string
+	/**
+	 * T​h​e​ ​t​e​m​p​l​a​t​e​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​s​a​v​e​d
+	 */
+	itemTemplateSaveError: string
+	/**
+	 * T​h​e​ ​t​e​m​p​l​a​t​e​s​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​l​o​a​d​e​d
+	 */
+	itemTemplateLoadError: string
+	/**
+	 * T​h​e​ ​t​e​m​p​l​a​t​e​ ​w​a​s​ ​d​e​l​e​t​e​d
+	 */
+	itemTemplateDeleted: string
+	/**
+	 * T​h​e​ ​t​e​m​p​l​a​t​e​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​d​e​l​e​t​e​d
+	 */
+	itemTemplateDeleteError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​e​ ​t​e​m​p​l​a​t​e​ ​{​n​a​m​e​}​?​ ​W​o​r​k​ ​i​t​e​m​s​ ​m​a​d​e​ ​f​r​o​m​ ​i​t​ ​s​t​a​y​ ​a​s​ ​t​h​e​y​ ​a​r​e​.
+	 * @param {unknown} name
+	 */
+	itemTemplateDeleteConfirm: RequiredParams<'name'>
+	/**
+	 * A​ ​t​e​m​p​l​a​t​e​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​ ​e​x​i​s​t​s
+	 */
+	itemTemplateExists: string
+	/**
+	 * A​ ​p​r​o​j​e​c​t​ ​c​a​n​ ​h​a​v​e​ ​5​0​ ​t​e​m​p​l​a​t​e​s​.
+	 */
+	itemTemplateLimit: string
+	/**
+	 * C​h​e​c​k​ ​t​h​e​ ​n​a​m​e​,​ ​l​a​b​e​l​s​ ​a​n​d​ ​s​u​b​-​i​t​e​m​s​,​ ​o​n​e​ ​o​f​ ​t​h​e​m​ ​i​s​ ​t​o​o​ ​l​o​n​g​ ​o​r​ ​t​h​e​r​e​ ​a​r​e​ ​t​o​o​ ​m​a​n​y​.
+	 */
+	itemTemplateInvalid: string
+	/**
 	 * O​u​t​b​o​u​n​d​ ​w​e​b​h​o​o​k​s
 	 */
 	projectWebhooksTitle: string
@@ -18779,6 +18869,94 @@ export type TranslationFunctions = {
 	 * Remove this webhook? Code hosts can no longer link commits and pull requests. Links already made stay.
 	 */
 	projectCodeWebhookRemoveConfirm: () => LocalizedString
+	/**
+	 * Template
+	 */
+	workItemTemplate: () => LocalizedString
+	/**
+	 * No template
+	 */
+	workItemTemplateNone: () => LocalizedString
+	/**
+	 * Adds {count} sub-items
+	 */
+	workItemTemplateSubItems: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Item templates
+	 */
+	itemTemplatesTitle: () => LocalizedString
+	/**
+	 * Templates give new work items a start: a title prefix, type, priority, description, labels, story points and sub-items. People choose one when they create a work item.
+	 */
+	itemTemplatesDescription: () => LocalizedString
+	/**
+	 * Item templates are for subscribed projects.
+	 */
+	itemTemplatesSubscribe: () => LocalizedString
+	/**
+	 * This project has no item templates yet.
+	 */
+	itemTemplatesNone: () => LocalizedString
+	/**
+	 * Add template
+	 */
+	itemTemplateAdd: () => LocalizedString
+	/**
+	 * Edit template
+	 */
+	itemTemplateEdit: () => LocalizedString
+	/**
+	 * Template name
+	 */
+	itemTemplateName: () => LocalizedString
+	/**
+	 * Title prefix
+	 */
+	itemTemplateTitlePrefix: () => LocalizedString
+	/**
+	 * Sub-items
+	 */
+	itemTemplateSubItems: () => LocalizedString
+	/**
+	 * One title to a line, up to 20. Each is added under the new item, as the first type offered one level below it.
+	 */
+	itemTemplateSubItemsHint: () => LocalizedString
+	/**
+	 * The template was saved
+	 */
+	itemTemplateSaved: () => LocalizedString
+	/**
+	 * The template couldn't be saved
+	 */
+	itemTemplateSaveError: () => LocalizedString
+	/**
+	 * The templates couldn't be loaded
+	 */
+	itemTemplateLoadError: () => LocalizedString
+	/**
+	 * The template was deleted
+	 */
+	itemTemplateDeleted: () => LocalizedString
+	/**
+	 * The template couldn't be deleted
+	 */
+	itemTemplateDeleteError: () => LocalizedString
+	/**
+	 * Delete the template {name}? Work items made from it stay as they are.
+	 */
+	itemTemplateDeleteConfirm: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * A template with that name exists
+	 */
+	itemTemplateExists: () => LocalizedString
+	/**
+	 * A project can have 50 templates.
+	 */
+	itemTemplateLimit: () => LocalizedString
+	/**
+	 * Check the name, labels and sub-items, one of them is too long or there are too many.
+	 */
+	itemTemplateInvalid: () => LocalizedString
 	/**
 	 * Outbound webhooks
 	 */

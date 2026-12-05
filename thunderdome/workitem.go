@@ -249,6 +249,8 @@ type ItemInput struct {
 	ActorIsAdmin bool
 	// ActorIsProjectAdmin is set for project and global admins, who may take an item out of a released release
 	ActorIsProjectAdmin bool
+	// TemplateID is the item template a new item is made from, which adds its sub-items. Only creating reads it.
+	TemplateID string
 }
 
 // ItemPatch changes some of a work item's fields, the nil ones stay as they are

@@ -1,0 +1,178 @@
+<script lang="ts">
+  import Modal from '../global/Modal.svelte';
+  import SolidButton from '../global/SolidButton.svelte';
+  import HollowButton from '../global/HollowButton.svelte';
+  import TextInput from '../forms/TextInput.svelte';
+  import SelectInput from '../forms/SelectInput.svelte';
+  import LabelInput from '../workitem/LabelInput.svelte';
+  import { apiErrorCode, itemLookupName } from '../workitem/itemLookups';
+  import LL from '../../i18n/i18n-svelte';
+
+  import type { ApiClient } from '../../types/apiclient';
+  import type { NotificationService } from '../../types/notifications';
+  import type { ItemLookup, ItemTemplate } from '../../types/workitem';
+
+  interface Props {
+    xfetch: ApiClient;
+    notifications: NotificationService;
+    projectId: string;
+    /** the template being changed, a new one is made when left out */
+    template?: ItemTemplate;
+    types: ItemLookup[];
+    priorities: ItemLookup[];
+    onSaved: () => void;
+    onClose: () => void;
+  }
+
+  let { xfetch, notifications, projectId, template, types, priorities, onSaved, onClose }: Props = $props();
+
+  const editorModule = import('../forms/RichTextEditor.svelte');
+
+  // the form starts from the template it was opened for
+  // svelte-ignore state_referenced_locally
+  let name = $state(template?.name ?? '');
+  // svelte-ignore state_referenced_locally
+  let typeId = $state(template?.typeId ?? '');
+  // svelte-ignore state_referenced_locally
+  let priorityId = $state(template?.priorityId ?? '');
+  // svelte-ignore state_referenced_locally
+  let titlePrefix = $state(template?.titlePrefix ?? '');
+  // svelte-ignore state_referenced_locally
+  let description = $state(template?.description ?? '');
+  // svelte-ignore state_referenced_locally
+  let storyPoints = $state(template?.storyPoints ?? '');
+  // svelte-ignore state_referenced_locally
+  let labels = $state<string[]>(template?.labels ?? []);
+  // one sub-item to a line
+  // svelte-ignore state_referenced_locally
+  let subItems = $state((template?.subItems ?? []).join('\n'));
+  let saving = $state(false);
+
+  const url = $derived(`/api/projects/${projectId}/item-templates`);
+  const labelClass = 'block text-gray-700 font-bold mb-2 dark:text-gray-400';
+  // hidden entries are only for what already uses them
+  const offered = (entries: ItemLookup[], kept: string) => entries.filter(entry => !entry.hidden || entry.id === kept);
+
+  async function failed(error: unknown) {
+    const code = await apiErrorCode(error);
+    notifications.danger(
+      code === 'ITEM_TEMPLATE_EXISTS'
+        ? $LL.itemTemplateExists()
+        : code === 'ITEM_TEMPLATE_LIMIT_REACHED'
+          ? $LL.itemTemplateLimit()
+          : code === 'ITEM_TEMPLATE_INVALID' || code === 'ITEM_LABEL_INVALID'
+            ? $LL.itemTemplateInvalid()
+            : $LL.itemTemplateSaveError(),
+    );
+  }
+
+  function save(event: SubmitEvent) {
+    event.preventDefault();
+    if (saving) {
+      return;
+    }
+    saving = true;
+
+    const body = {
+      name: name.trim(),
+      typeId,
+      priorityId,
+      titlePrefix,
+      description,
+      storyPoints,
+      labels: $state.snapshot(labels),
+      subItems: subItems.split('\n'),
+    };
+    xfetch(template ? `${url}/${template.id}` : url, { method: template ? 'PUT' : 'POST', body })
+      .then(() => {
+        notifications.success($LL.itemTemplateSaved());
+        onSaved();
+      })
+      .catch(failed)
+      .finally(() => (saving = false));
+  }
+</script>
+
+<Modal
+  closeModal={onClose}
+  widthClasses="md:w-3/4 lg:w-2/3"
+  ariaLabel={template ? $LL.itemTemplateEdit() : $LL.itemTemplateAdd()}
+>
+  <form onsubmit={save} data-testid="item-template-form" class="space-y-4">
+    <h3 class="text-2xl font-semibold font-rajdhani uppercase dark:text-white">
+      {template ? $LL.itemTemplateEdit() : $LL.itemTemplateAdd()}
+    </h3>
+
+    <div>
+      <label class={labelClass} for="templateName">{$LL.itemTemplateName()}</label>
+      <TextInput bind:value={name} id="templateName" maxlength={60} required data-testid="template-name" />
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class={labelClass} for="templateType">{$LL.workItemType()}</label>
+        <SelectInput bind:value={typeId} id="templateType" data-testid="template-type">
+          <option value="">{$LL.workItemNone()}</option>
+          {#each offered(types, typeId) as entry (entry.id)}
+            <option value={entry.id}>{itemLookupName(entry, 'types', $LL)}</option>
+          {/each}
+        </SelectInput>
+      </div>
+      <div>
+        <label class={labelClass} for="templatePriority">{$LL.workItemPriority()}</label>
+        <SelectInput bind:value={priorityId} id="templatePriority" data-testid="template-priority">
+          <option value="">{$LL.workItemNone()}</option>
+          {#each offered(priorities, priorityId) as entry (entry.id)}
+            <option value={entry.id}>{itemLookupName(entry, 'priorities', $LL)}</option>
+          {/each}
+        </SelectInput>
+      </div>
+      <div>
+        <label class={labelClass} for="templatePrefix">{$LL.itemTemplateTitlePrefix()}</label>
+        <TextInput bind:value={titlePrefix} id="templatePrefix" maxlength={50} placeholder="Bug: " data-testid="template-prefix" />
+      </div>
+      <div>
+        <label class={labelClass} for="templatePoints">{$LL.workItemStoryPoints()}</label>
+        <TextInput bind:value={storyPoints} id="templatePoints" maxlength={8} data-testid="template-points" />
+      </div>
+    </div>
+
+    <div>
+      <label class={labelClass} for="templateLabels">{$LL.workItemLabels()}</label>
+      <LabelInput id="templateLabels" {labels} suggestions={[]} onChange={value => (labels = value)} />
+    </div>
+
+    <div>
+      <div class={labelClass}>{$LL.description()}</div>
+      {#await editorModule}
+        <div class="min-h-40"></div>
+      {:then { default: RichTextEditor }}
+        <RichTextEditor
+          content={description}
+          label={$LL.description()}
+          id="templateDescription"
+          onChange={(html: string) => (description = html)}
+        />
+      {/await}
+    </div>
+
+    <div>
+      <label class={labelClass} for="templateSubItems">{$LL.itemTemplateSubItems()}</label>
+      <textarea
+        id="templateSubItems"
+        bind:value={subItems}
+        rows="4"
+        class="w-full rounded border-2 border-gray-300 bg-gray-100 p-2 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+        data-testid="template-sub-items"
+      ></textarea>
+      <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.itemTemplateSubItemsHint()}</p>
+    </div>
+
+    <div class="flex justify-end gap-3">
+      <HollowButton onClick={onClose} testid="template-cancel">{$LL.cancel()}</HollowButton>
+      <SolidButton type="submit" disabled={saving || name.trim() === ''} testid="template-save">
+        {$LL.save()}
+      </SolidButton>
+    </div>
+  </form>
+</Modal>

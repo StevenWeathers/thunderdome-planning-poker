@@ -9,6 +9,7 @@
   import ProjectCodeWebhook from '../../components/project/ProjectCodeWebhook.svelte';
   import ProjectCodeStatusRules from '../../components/project/ProjectCodeStatusRules.svelte';
   import ProjectWebhooks from '../../components/project/ProjectWebhooks.svelte';
+  import ItemTemplateSettings from '../../components/project/ItemTemplateSettings.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
@@ -129,6 +130,8 @@
 
       <ProjectCodeWebhook {xfetch} {notifications} {projectId} projectKey={project.projectKey} />
       <ProjectCodeStatusRules {xfetch} {notifications} {projectId} projectKey={project.projectKey} />
+
+      <ItemTemplateSettings {xfetch} {notifications} {projectId} paid={meta.paid !== false} />
 
       {#if AppConfig.FeatureProjectWebhooks}
         <ProjectWebhooks {xfetch} {notifications} {projectId} paid={meta.paid !== false} />

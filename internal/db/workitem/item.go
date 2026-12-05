@@ -666,102 +666,118 @@ func newItemSprint(ctx context.Context, tx *sql.Tx, projectID string, input thun
 	return sprintID, nil
 }
 
-// CreateItem adds an item to the end of a project, numbering it. The input must be normalized.
+// CreateItem adds an item to the end of a project, numbering it, and with the sub-items of the template it is made
+// from. The input must be normalized.
 func (s *Service) CreateItem(ctx context.Context, projectID string, userID string,
 	input thunderdome.ItemInput,
 ) (*thunderdome.Item, error) {
 	var itemID string
 
 	err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
-		values, err := s.checkLookups(ctx, tx, projectID, input, current{})
-		if err != nil {
-			return err
-		}
-		if err := s.checkWorkflow(ctx, tx, projectID, "", values.statusID, input); err != nil {
-			return err
-		}
-		if err := checkParent(ctx, tx, projectID, "", input.ParentID, values.level); err != nil {
-			return err
-		}
-
-		// whoever creates the item is the one choosing
-		input.ActorID = userID
-		reporterID := input.ReporterID
-		if reporterID == "" {
-			reporterID = userID
-		}
-		if err := checkReporter(ctx, tx, projectID, reporterID, input); err != nil {
-			return err
-		}
-		labels, err := projectCasing(ctx, tx, projectID, "", input.Labels)
+		var err error
+		itemID, err = s.createItem(ctx, tx, projectID, userID, input)
 		if err != nil {
 			return err
 		}
 
-		releaseID, err := newItemRelease(ctx, tx, projectID, input)
-		if err != nil {
-			return err
-		}
-
-		sprintID, err := newItemSprint(ctx, tx, projectID, input)
-		if err != nil {
-			return err
-		}
-
-		var key string
-		var number int
-		if err := tx.QueryRowContext(ctx,
-			`UPDATE thunderdome.project SET last_item_number = last_item_number + 1 WHERE id = $1
-			RETURNING project_key, last_item_number`,
-			projectID,
-		).Scan(&key, &number); err != nil {
-			return fmt.Errorf("number item error: %w", err)
-		}
-
-		var last string
-		if err := tx.QueryRowContext(ctx,
-			`SELECT COALESCE(MAX(rank), '') FROM thunderdome.project_item WHERE project_id = $1`, projectID,
-		).Scan(&last); err != nil {
-			return fmt.Errorf("get last item rank error: %w", err)
-		}
-		rank, err := fracdex.KeyBetween(last, "")
-		if err != nil {
-			return fmt.Errorf("rank item error: %w", err)
-		}
-
-		if err := tx.QueryRowContext(ctx,
-			`INSERT INTO thunderdome.project_item (project_id, parent_id, item_key, title, description, type_id,
-				status_id, priority_id, story_points, rank, start_date, end_date, created_by, external_reference_id,
-				external_reference_link, reporter_id, labels, release_id, sprint_id)
-			VALUES ($1, NULLIF($2, '')::uuid, $3, $4, $5, $6, $7, NULLIF($8, '')::uuid, $9, $10,
-				NULLIF($11, '')::date, NULLIF($12, '')::date, $13, $14, $15, $16, $17::text[], NULLIF($18, '')::uuid, NULLIF($19, '')::uuid)
-			RETURNING id`,
-			projectID, input.ParentID, fmt.Sprintf("%s-%d", key, number), input.Title, s.sanitize(input.Description),
-			input.TypeID, values.statusID, input.PriorityID, input.StoryPoints, rank, input.StartDate, input.EndDate,
-			userID, input.ExternalReferenceID, input.ExternalReferenceLink, reporterID, labels, releaseID,
-			sprintID,
-		).Scan(&itemID); err != nil {
-			return fmt.Errorf("create item error: %w", err)
-		}
-
-		if err := setAssignees(ctx, tx, projectID, itemID, input.AssigneeIDs); err != nil {
-			return err
-		}
-
-		if err := watch(ctx, tx, itemID, []string{userID}, false); err != nil {
-			return err
-		}
-		if err := tellOfSave(ctx, tx, itemID, userID, nil, ""); err != nil {
-			return err
-		}
-
-		return recordCreated(ctx, tx, itemID, userID)
+		return s.createTemplateSubItems(ctx, tx, projectID, userID, itemID, input.TemplateID)
 	})
 	if err != nil {
 		return nil, err
 	}
 
 	return s.GetItem(ctx, projectID, itemID)
+}
+
+// createItem adds an item in a transaction that holds the project's lock, and gives its ID
+func (s *Service) createItem(ctx context.Context, tx *sql.Tx, projectID string, userID string,
+	input thunderdome.ItemInput,
+) (string, error) {
+	var itemID string
+
+	values, err := s.checkLookups(ctx, tx, projectID, input, current{})
+	if err != nil {
+		return "", err
+	}
+	if err := s.checkWorkflow(ctx, tx, projectID, "", values.statusID, input); err != nil {
+		return "", err
+	}
+	if err := checkParent(ctx, tx, projectID, "", input.ParentID, values.level); err != nil {
+		return "", err
+	}
+
+	// whoever creates the item is the one choosing
+	input.ActorID = userID
+	reporterID := input.ReporterID
+	if reporterID == "" {
+		reporterID = userID
+	}
+	if err := checkReporter(ctx, tx, projectID, reporterID, input); err != nil {
+		return "", err
+	}
+	labels, err := projectCasing(ctx, tx, projectID, "", input.Labels)
+	if err != nil {
+		return "", err
+	}
+
+	releaseID, err := newItemRelease(ctx, tx, projectID, input)
+	if err != nil {
+		return "", err
+	}
+
+	sprintID, err := newItemSprint(ctx, tx, projectID, input)
+	if err != nil {
+		return "", err
+	}
+
+	var key string
+	var number int
+	if err := tx.QueryRowContext(ctx,
+		`UPDATE thunderdome.project SET last_item_number = last_item_number + 1 WHERE id = $1
+		RETURNING project_key, last_item_number`,
+		projectID,
+	).Scan(&key, &number); err != nil {
+		return "", fmt.Errorf("number item error: %w", err)
+	}
+
+	var last string
+	if err := tx.QueryRowContext(ctx,
+		`SELECT COALESCE(MAX(rank), '') FROM thunderdome.project_item WHERE project_id = $1`, projectID,
+	).Scan(&last); err != nil {
+		return "", fmt.Errorf("get last item rank error: %w", err)
+	}
+	rank, err := fracdex.KeyBetween(last, "")
+	if err != nil {
+		return "", fmt.Errorf("rank item error: %w", err)
+	}
+
+	if err := tx.QueryRowContext(ctx,
+		`INSERT INTO thunderdome.project_item (project_id, parent_id, item_key, title, description, type_id,
+			status_id, priority_id, story_points, rank, start_date, end_date, created_by, external_reference_id,
+			external_reference_link, reporter_id, labels, release_id, sprint_id)
+		VALUES ($1, NULLIF($2, '')::uuid, $3, $4, $5, $6, $7, NULLIF($8, '')::uuid, $9, $10,
+			NULLIF($11, '')::date, NULLIF($12, '')::date, $13, $14, $15, $16, $17::text[], NULLIF($18, '')::uuid, NULLIF($19, '')::uuid)
+		RETURNING id`,
+		projectID, input.ParentID, fmt.Sprintf("%s-%d", key, number), input.Title, s.sanitize(input.Description),
+		input.TypeID, values.statusID, input.PriorityID, input.StoryPoints, rank, input.StartDate, input.EndDate,
+		userID, input.ExternalReferenceID, input.ExternalReferenceLink, reporterID, labels, releaseID,
+		sprintID,
+	).Scan(&itemID); err != nil {
+		return "", fmt.Errorf("create item error: %w", err)
+	}
+
+	if err := setAssignees(ctx, tx, projectID, itemID, input.AssigneeIDs); err != nil {
+		return "", err
+	}
+
+	if err := watch(ctx, tx, itemID, []string{userID}, false); err != nil {
+		return "", err
+	}
+	if err := tellOfSave(ctx, tx, itemID, userID, nil, ""); err != nil {
+		return "", err
+	}
+
+	return itemID, recordCreated(ctx, tx, itemID, userID)
 }
 
 // UpdateItem replaces the values of an item. The input must be normalized.

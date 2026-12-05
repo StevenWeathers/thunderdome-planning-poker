@@ -40,6 +40,8 @@ type itemRequestBody struct {
 	ReleaseID *string `json:"releaseId"`
 	// SprintID is kept, inherited or cleared as ReleaseID is
 	SprintID *string `json:"sprintId"`
+	// TemplateID is the item template a new item is made from, which adds its sub-items. Updating ignores it.
+	TemplateID string `json:"templateId" validate:"omitempty,uuid"`
 }
 
 // itemPatchRequestBody holds the fields of a work item to change, those left out stay as they are
@@ -204,7 +206,7 @@ func (s *Service) itemInput(w http.ResponseWriter, r *http.Request) (thunderdome
 		StartDate: body.StartDate, EndDate: body.EndDate, ExternalReferenceID: body.ExternalReferenceID,
 		ExternalReferenceLink: body.ExternalReferenceLink, AssigneeIDs: body.AssigneeIDs,
 		ReporterID: body.ReporterID, Labels: body.Labels, ReleaseID: body.ReleaseID,
-		SprintID: body.SprintID,
+		SprintID: body.SprintID, TemplateID: body.TemplateID,
 	}
 	input.ActorID, _ = r.Context().Value(contextKeyUserID).(string)
 	userType, _ := r.Context().Value(contextKeyUserType).(string)
