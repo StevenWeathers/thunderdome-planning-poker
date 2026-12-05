@@ -19701,9 +19701,20 @@ paths:
         in: query
         name: flagged
         type: boolean
-      - description: updated for the most recently changed first
+      - description: rank, key, title, type, status, priority, points, assignee, sprint,
+          release, startDate, endDate, created or updated, which alone lists the most
+          recently changed first
         in: query
         name: sort
+        type: string
+      - description: asc or desc, for the sort
+        in: query
+        name: order
+        type: string
+      - description: type, status, priority, assignee, sprint, release or parent,
+          listed first
+        in: query
+        name: groupBy
         type: string
       produces:
       - application/json

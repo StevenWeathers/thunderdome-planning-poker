@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -409,7 +410,9 @@ func (s *Service) handleGetProjectAssignableUsers() http.HandlerFunc {
 //	@Param			archived	query		bool	false	"the archived items instead of the active ones"
 //	@Param			open		query		bool	false	"only unfinished items"
 //	@Param			flagged		query		bool	false	"only flagged items"
-//	@Param			sort		query		string	false	"updated for the most recently changed first"
+//	@Param			sort		query		string	false	"rank, key, title, type, status, priority, points, assignee, sprint, release, startDate, endDate, created or updated, which alone lists the most recently changed first"
+//	@Param			order		query		string	false	"asc or desc, for the sort"
+//	@Param			groupBy		query		string	false	"type, status, priority, assignee, sprint, release or parent, listed first"
 //	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.Item}
 //	@Failure		400			{object}	standardJsonResponse{}
 //	@Failure		500			{object}	standardJsonResponse{}
@@ -432,12 +435,18 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 			Archived: query.Get("archived") == "true", ReleaseID: query.Get("releaseId"),
 			SprintID: query.Get("sprintId"), Backlog: query.Get("backlog") == "true",
 			Level: query.Get("level"), Open: query.Get("open") == "true",
-			RecentFirst: query.Get("sort") == "updated",
-			Flagged:     query.Get("flagged") == "true",
+			Flagged: query.Get("flagged") == "true", Sort: query.Get("sort"), GroupBy: query.Get("groupBy"),
+			Descending: query.Get("order") == "desc",
 		}
-		if err := validate.Var(query.Get("sort"), "omitempty,oneof=updated"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		if !slices.Contains([]string{"", "asc", "desc"}, query.Get("order")) ||
+			(filter.Sort != "" && !slices.Contains(thunderdome.ItemSorts, filter.Sort)) ||
+			(filter.GroupBy != "" && !slices.Contains(thunderdome.ItemGroups, filter.GroupBy)) {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid sort, order or groupBy"))
 			return
+		}
+		// updated alone has always meant the newest first
+		if filter.Sort == "updated" && query.Get("order") == "" {
+			filter.Sort, filter.RecentFirst = "", true
 		}
 		if err := validate.Var(filter.Level, "omitempty,oneof=0 1 2"); err != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))

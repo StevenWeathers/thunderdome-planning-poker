@@ -33,6 +33,17 @@ func TestItemViewInputNormalize(t *testing.T) {
 			ItemViewInput{}, ErrItemViewInvalid},
 		{"nothing filtered", ItemViewInput{Name: "a", Filters: map[string]string{"label": " "}}, ItemViewInput{}, ErrItemViewInvalid},
 		{"no filters", ItemViewInput{Name: "a"}, ItemViewInput{}, ErrItemViewInvalid},
+		{"a table with its sort, grouping and columns",
+			ItemViewInput{Name: "t", Filters: map[string]string{"layout": "table", "sort": "points", "order": "desc", "groupBy": "status", "columns": "key,title,status"}},
+			ItemViewInput{Name: "t", Filters: map[string]string{"layout": "table", "sort": "points", "order": "desc", "groupBy": "status", "columns": "key,title,status"}}, nil},
+		{"a layout alone is a view", ItemViewInput{Name: "t", Filters: map[string]string{"layout": "table"}},
+			ItemViewInput{Name: "t", Filters: map[string]string{"layout": "table"}}, nil},
+		{"a layout that doesn't exist", ItemViewInput{Name: "t", Filters: map[string]string{"layout": "grid"}}, ItemViewInput{}, ErrItemViewInvalid},
+		{"a sort that doesn't exist", ItemViewInput{Name: "t", Filters: map[string]string{"sort": "id; DROP"}}, ItemViewInput{}, ErrItemViewInvalid},
+		{"an order that doesn't exist", ItemViewInput{Name: "t", Filters: map[string]string{"order": "up"}}, ItemViewInput{}, ErrItemViewInvalid},
+		{"a grouping that doesn't exist", ItemViewInput{Name: "t", Filters: map[string]string{"groupBy": "title"}}, ItemViewInput{}, ErrItemViewInvalid},
+		{"a column that doesn't exist", ItemViewInput{Name: "t", Filters: map[string]string{"columns": "key,nope"}}, ItemViewInput{}, ErrItemViewInvalid},
+		{"a column twice", ItemViewInput{Name: "t", Filters: map[string]string{"columns": "key,key"}}, ItemViewInput{}, ErrItemViewInvalid},
 	}
 
 	for _, tt := range tests {

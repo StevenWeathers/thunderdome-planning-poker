@@ -193,6 +193,68 @@ func (s *Service) addAssignees(ctx context.Context, items []*thunderdome.Item) e
 // unfinished is the condition for an item not having a status that finishes it
 const unfinished = `NOT EXISTS (SELECT 1 FROM thunderdome.item_status s WHERE s.id = i.status_id AND s.category = 'done')`
 
+// itemOrderTerms are the ORDER BY expressions of each sort, fixed here so that a request never builds SQL. Terms
+// that are empty for some items put those last.
+var itemOrderTerms = map[string][]string{
+	"rank":  {"i.rank"},
+	"key":   {"substring(i.item_key from '[0-9]+$')::int"},
+	"title": {"lower(i.title)"},
+	"type":  {"(SELECT lower(t.name) FROM thunderdome.item_type t WHERE t.id = i.type_id)"},
+	"status": {
+		"(SELECT CASE s.category WHEN 'todo' THEN 0 WHEN 'in_progress' THEN 1 ELSE 2 END FROM thunderdome.item_status s WHERE s.id = i.status_id)",
+		"(SELECT s.sort_order FROM thunderdome.item_status s WHERE s.id = i.status_id)",
+		"(SELECT lower(s.name) FROM thunderdome.item_status s WHERE s.id = i.status_id)",
+	},
+	"priority": {"(SELECT p.priority_level FROM thunderdome.item_priority p WHERE p.id = i.priority_id)"},
+	"points": {
+		"CASE WHEN i.story_points ~ '" + pointsText + "' THEN i.story_points::numeric END",
+		"NULLIF(lower(i.story_points), '')",
+	},
+	"assignee": {`(SELECT min(lower(u.name)) FROM thunderdome.project_item_assignee a
+		JOIN thunderdome.users u ON u.id = a.user_id WHERE a.item_id = i.id)`},
+	"sprint":    {"lower(sprint.name)"},
+	"release":   {"lower(rel.name)"},
+	"startDate": {"i.start_date"},
+	"endDate":   {"i.end_date"},
+	"created":   {"i.created_at"},
+	"updated":   {"i.updated_at"},
+}
+
+// itemGroupTerms are the expressions a group is ordered by
+var itemGroupTerms = map[string][]string{
+	"type":     itemOrderTerms["type"],
+	"status":   itemOrderTerms["status"],
+	"priority": itemOrderTerms["priority"],
+	"assignee": itemOrderTerms["assignee"],
+	"sprint":   itemOrderTerms["sprint"],
+	"release":  itemOrderTerms["release"],
+	"parent":   {"substring(parent.item_key from '[0-9]+$')::int"},
+}
+
+// itemOrder is the ORDER BY of a list, the group first, then the sort, then the rank so that pages are stable
+func itemOrder(filter thunderdome.ItemFilter) string {
+	direction := "ASC"
+	if filter.Descending {
+		direction = "DESC"
+	}
+	var terms []string
+	for _, expression := range itemGroupTerms[filter.GroupBy] {
+		terms = append(terms, expression+" ASC NULLS LAST")
+	}
+	switch {
+	case filter.Sort != "" && filter.Sort != "rank":
+		for _, expression := range itemOrderTerms[filter.Sort] {
+			terms = append(terms, expression+" "+direction+" NULLS LAST")
+		}
+	case filter.Sort == "rank" && filter.Descending:
+		terms = append(terms, "i.rank DESC")
+	case filter.RecentFirst:
+		terms = append(terms, "i.updated_at DESC")
+	}
+
+	return strings.Join(append(terms, "i.rank", "i.id"), ", ")
+}
+
 // ListItems gets a page of a project's items in rank order unless the filter asks otherwise, without their
 // descriptions, along with the total count
 func (s *Service) ListItems(ctx context.Context, projectID string, filter thunderdome.ItemFilter, limit int,
@@ -257,10 +319,7 @@ func (s *Service) ListItems(ctx context.Context, projectID string, filter thunde
 		return nil, 0, fmt.Errorf("count items error: %w", err)
 	}
 
-	order := "i.rank, i.id"
-	if filter.RecentFirst {
-		order = "i.updated_at DESC, i.id"
-	}
+	order := itemOrder(filter)
 
 	rows, err := s.DB.QueryContext(ctx,
 		fmt.Sprintf(`SELECT %s %s %s ORDER BY %s LIMIT $%d OFFSET $%d`,

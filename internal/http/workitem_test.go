@@ -210,9 +210,29 @@ func TestWorkItemHandlers(t *testing.T) {
 				assert.True(t, s.filter.RecentFirst)
 				assert.Equal(t, "1", s.filter.Level)
 			}},
-		{name: "unknown sort", handler: (*Service).handleGetProjectItems, query: "sort=title",
+		{name: "unknown sort", handler: (*Service).handleGetProjectItems, query: "sort=nope",
 			status: http.StatusBadRequest},
 		{name: "unknown level", handler: (*Service).handleGetProjectItems, query: "level=3",
+			status: http.StatusBadRequest},
+		{name: "sorts and groups", handler: (*Service).handleGetProjectItems,
+			query: "sort=points&order=desc&groupBy=status", status: http.StatusOK,
+			check: func(t *testing.T, s *workItemStub) {
+				assert.Equal(t, "points", s.filter.Sort)
+				assert.True(t, s.filter.Descending)
+				assert.Equal(t, "status", s.filter.GroupBy)
+				assert.False(t, s.filter.RecentFirst)
+			}},
+		{name: "updated with an order is a plain sort", handler: (*Service).handleGetProjectItems,
+			query: "sort=updated&order=asc", status: http.StatusOK,
+			check: func(t *testing.T, s *workItemStub) {
+				assert.Equal(t, "updated", s.filter.Sort)
+				assert.False(t, s.filter.RecentFirst)
+			}},
+		{name: "unknown order", handler: (*Service).handleGetProjectItems, query: "sort=title&order=up",
+			status: http.StatusBadRequest},
+		{name: "unknown group", handler: (*Service).handleGetProjectItems, query: "groupBy=title",
+			status: http.StatusBadRequest},
+		{name: "sort is not SQL", handler: (*Service).handleGetProjectItems, query: "sort=title%3B+DROP",
 			status: http.StatusBadRequest},
 		{name: "caps the page size", handler: (*Service).handleGetProjectItems, query: "limit=5000&search=%20x%20",
 			status: http.StatusOK,

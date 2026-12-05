@@ -22715,8 +22715,20 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "updated for the most recently changed first",
+                        "description": "rank, key, title, type, status, priority, points, assignee, sprint, release, startDate, endDate, created or updated, which alone lists the most recently changed first",
                         "name": "sort",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "asc or desc, for the sort",
+                        "name": "order",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "type, status, priority, assignee, sprint, release or parent, listed first",
+                        "name": "groupBy",
                         "in": "query"
                     }
                 ],

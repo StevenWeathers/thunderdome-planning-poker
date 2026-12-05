@@ -351,7 +351,22 @@ type ItemFilter struct {
 	Flagged bool
 	// RecentFirst orders by when the items last changed, newest first, instead of by rank
 	RecentFirst bool
+	// Sort is one of ItemSorts, empty for rank order
+	Sort string
+	// Descending reverses Sort
+	Descending bool
+	// GroupBy is one of ItemGroups. The items are put in order by group first, then by Sort.
+	GroupBy string
 }
+
+// ItemSorts are the orders a list of items can be asked for
+var ItemSorts = []string{
+	"rank", "key", "title", "type", "status", "priority", "points", "assignee", "sprint", "release", "startDate",
+	"endDate", "created", "updated",
+}
+
+// ItemGroups are what a list of items can be grouped by
+var ItemGroups = []string{"type", "status", "priority", "assignee", "sprint", "release", "parent"}
 
 // NormalizeItemLookup tidies and validates the name, color and category of a type, status or priority, deriving its key
 func NormalizeItemLookup(entry *ItemLookup) error {
