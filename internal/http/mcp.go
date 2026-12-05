@@ -241,7 +241,9 @@ func (c *mcpCaller) mcpServer() *mcp.Server {
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "create_work_item", Description: "Create a work item at the end of a project's order",
-		Annotations: &mcp.ToolAnnotations{DestructiveHint: new(false)},
+		// it only adds, but marked destructive so clients ask first: an agent misled by text in one project could
+		// otherwise copy what it read into another project without the person seeing it
+		Annotations: &mcp.ToolAnnotations{DestructiveHint: new(true)},
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpCreateItemInput) (*mcp.CallToolResult, any, error) {
 		body := itemRequestBody{
 			ParentID: in.ParentID, Title: strings.TrimSpace(in.Title), Description: in.Description, TypeID: in.TypeID,
@@ -318,10 +320,6 @@ func (s *Service) handleMCP(routes http.Handler) http.HandlerFunc {
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleMCP get user error", zap.Error(err), zap.String("session_user_id", userID))
 			s.Failure(w, r, http.StatusInternalServerError, err)
-			return
-		}
-		if s.Config.ExternalAPIVerifyRequired && !user.Verified {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "REQUIRES_VERIFIED_USER"))
 			return
 		}
 		if user.Type == thunderdome.GuestUserType {

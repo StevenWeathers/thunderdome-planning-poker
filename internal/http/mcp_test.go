@@ -20,14 +20,17 @@ import (
 
 const mcpTestKey = "test-api-key"
 
-type mcpAPIKeyStub struct{ APIKeyDataSvc }
+type mcpAPIKeyStub struct {
+	APIKeyDataSvc
+	user thunderdome.User
+}
 
-func (mcpAPIKeyStub) GetAPIKeyUser(_ context.Context, apiKey string) (*thunderdome.User, error) {
+func (s mcpAPIKeyStub) GetAPIKeyUser(_ context.Context, apiKey string) (*thunderdome.User, error) {
 	if apiKey != mcpTestKey {
 		return nil, errors.New("INVALID_APIKEY")
 	}
 
-	return &thunderdome.User{ID: ownerUserID, Type: thunderdome.RegisteredUserType}, nil
+	return &s.user, nil
 }
 
 type mcpUserStub struct {
@@ -81,7 +84,7 @@ func mcpTestHandler(config Config, member bool, user thunderdome.User, items *mc
 		PokerDataSvc:      routePokerStub{},
 		RetroDataSvc:      routeRetroStub{},
 		StoryboardDataSvc: routeStoryboardStub{},
-		ApiKeyDataSvc:     mcpAPIKeyStub{},
+		ApiKeyDataSvc:     mcpAPIKeyStub{user: user},
 		UserDataSvc:       mcpUserStub{user: user},
 		ProjectDataSvc:    routeProjectStub{member: member},
 		WorkItemDataSvc:   items,
@@ -325,9 +328,11 @@ func TestMCPToolAnnotations(t *testing.T) {
 			assert.True(t, *tool.Annotations.DestructiveHint)
 			assert.True(t, tool.Annotations.IdempotentHint)
 		case "create_work_item":
+			// clients ask before writes, so what an agent read can't be copied into another project unseen
 			require.NotNil(t, tool.Annotations)
 			require.NotNil(t, tool.Annotations.DestructiveHint)
-			assert.False(t, *tool.Annotations.DestructiveHint)
+			assert.True(t, *tool.Annotations.DestructiveHint)
+			assert.False(t, tool.Annotations.IdempotentHint)
 		default:
 			require.NotNil(t, tool.Annotations, tool.Name)
 			assert.True(t, tool.Annotations.ReadOnlyHint, tool.Name)
