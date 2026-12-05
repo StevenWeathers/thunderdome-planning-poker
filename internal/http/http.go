@@ -800,12 +800,12 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle(""+prefix+"/api/storyboard/{storyboardId}", storyboardSvc.ServeWs())
 	}
 
-	if a.Config.FeatureProject {
-		// MCP for AI agents, its tools call the routes below as the API key's user
-		if a.Config.FeatureMCP && a.Config.ExternalAPIEnabled {
-			router.Handle(prefix+"/api/mcp", a.userOnly(a.handleMCP(router)))
-		}
+	// MCP for AI agents, its tools call the routes of the features that are on, as the API key's user
+	if a.Config.FeatureMCP && a.Config.ExternalAPIEnabled {
+		router.Handle(prefix+"/api/mcp", a.userOnly(a.handleMCP(router)))
+	}
 
+	if a.Config.FeatureProject {
 		// Projects
 		// Organization projects
 		router.Handle("GET "+prefix+"/api/organizations/{orgId}/projects", a.userOnly(a.orgUserOnly(a.handleGetOrganizationProjects())))

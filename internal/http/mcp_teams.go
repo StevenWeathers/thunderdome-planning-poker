@@ -47,6 +47,11 @@ type mcpCheckinsInput struct {
 	Timezone string `json:"timezone,omitempty" jsonschema:"timezone name such as America/New_York, the team's check-in timezone when left out"`
 }
 
+type mcpHealthCheckInput struct {
+	TeamID        string `json:"teamId" jsonschema:"the team ID"`
+	HealthCheckID string `json:"healthCheckId" jsonschema:"the health check ID"`
+}
+
 type mcpHealthChecksInput struct {
 	TeamID string `json:"teamId" jsonschema:"the team ID"`
 	Limit  int    `json:"limit,omitempty" jsonschema:"most health checks to return, newest first, defaults to 20"`
@@ -178,6 +183,15 @@ func (c *mcpCaller) addCollaborationTools(server *mcp.Server) {
 		}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpHealthChecksInput) (*mcp.CallToolResult, any, error) {
 			return mcpText(c.call(ctx, http.MethodGet, "/teams/"+url.PathEscape(in.TeamID)+"/health-checks",
 				pageQuery(in.Limit, in.Offset), nil))
+		})
+		mcp.AddTool(server, &mcp.Tool{
+			Name: "get_team_health_check",
+			Description: "Get a team's health check, with the person's own answers and, once it is closed with enough " +
+				"responses, the anonymous results",
+			Annotations: readOnly,
+		}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpHealthCheckInput) (*mcp.CallToolResult, any, error) {
+			return mcpText(c.call(ctx, http.MethodGet,
+				"/teams/"+url.PathEscape(in.TeamID)+"/health-checks/"+url.PathEscape(in.HealthCheckID), nil, nil))
 		})
 	}
 }
