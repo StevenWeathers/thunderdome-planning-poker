@@ -242,11 +242,7 @@
 {#if removing}
   <DeleteConfirmation
     toggleDelete={() => (removing = null)}
-    handleDelete={(e: Event) => {
-      // this sits inside the profile form, which the confirm button would otherwise submit
-      e.preventDefault();
-      removePasskey();
-    }}
+    handleDelete={() => removePasskey()}
     confirmText={$LL.passkeyRemoveText({ name: removing.name })}
     confirmBtnText={$LL.remove()}
   />
