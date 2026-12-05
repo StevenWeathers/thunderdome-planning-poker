@@ -2,42 +2,253 @@
   import SubscribeButton from '../../components/pricing/SubscribeButton.svelte';
   import { AppConfig } from '../../config';
   import {
+    ArrowDown,
+    Building,
+    CalendarCheck,
     Check,
-    ShieldCheck,
-    Zap,
-    Users,
-    Target,
-    Calendar,
-    Globe,
-    Settings,
-    BarChart3,
-    Package,
-    RefreshCw,
-    GiftIcon,
     CircleUser,
+    FolderKanban,
     HeartPulse,
-    Tags,
+    Map as MapIcon,
+    Plug,
+    RefreshCw,
+    Settings,
+    ShieldCheck,
+    Sparkles,
     SwatchBook,
-    Share2,
+    Target,
+    Users,
+    Zap,
   } from '@lucide/svelte';
   import PayPeriodToggle from '../../components/pricing/PayPeriodToggle.svelte';
   import { onMount } from 'svelte';
+  import type { Component } from 'svelte';
   import { user } from '../../stores';
   import { appRoutes } from '../../config';
   import PlanBoxRecommended from '../../components/pricing/PlanBoxRecommended.svelte';
   import PlanBox from '../../components/pricing/PlanBox.svelte';
   import GithubIcon from '../../components/icons/Github.svelte';
 
-  const { RepoURL, FeatureHealthCheck } = AppConfig;
+  const { RepoURL, FeatureHealthCheck, FeatureProject, FeatureUserAvatarUploads, Subscription } = AppConfig;
+
+  type Tier = 'individual' | 'team' | 'organization';
+
+  interface FreeItem {
+    text: string;
+    nowFree?: boolean;
+  }
+
+  interface PremiumItem {
+    text: string;
+    tier: Tier;
+  }
+
+  interface ToolBreakdown {
+    id: string;
+    icon: Component;
+    name: string;
+    summary: string;
+    free: FreeItem[];
+    premium: PremiumItem[];
+    why: string;
+  }
+
+  // a higher plan includes everything below it, so a feature is tagged with the cheapest plan offered that has it
+  const tierOrder: Tier[] = ['individual', 'team', 'organization'];
+  const plans: Record<Tier, { name: string; enabled: boolean; badge: string }> = {
+    individual: {
+      name: 'Individual',
+      enabled: Boolean(Subscription.Individual?.Enabled),
+      badge: 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300',
+    },
+    team: {
+      name: 'Team',
+      enabled: Boolean(Subscription.Team?.Enabled),
+      badge: 'bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300',
+    },
+    organization: {
+      name: 'Organization',
+      enabled: Boolean(Subscription.Organization?.Enabled),
+      badge: 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300',
+    },
+  };
+
+  function planFor(tier: Tier) {
+    return tierOrder
+      .slice(tierOrder.indexOf(tier))
+      .map(t => plans[t])
+      .find(p => p.enabled);
+  }
+
+  const tools: ToolBreakdown[] = [
+    {
+      id: 'poker',
+      icon: Target,
+      name: 'Poker Planning',
+      summary: 'Estimate stories together, live in a session or asynchronously on your own time.',
+      free: [
+        { text: 'Poker Planning with live and asynchronous voting' },
+        { text: 'Built-in scales such as Fibonacci and T-shirt sizes' },
+        { text: 'Import stories from other sessions or even Storyboards', nowFree: true },
+        { text: 'No User Limits' },
+      ],
+      premium: [
+        { text: 'Import issues from Jira, GitHub, GitLab, Linear, or Forgejo', tier: 'individual' },
+        { text: 'Write estimated story points back to Jira or Linear', tier: 'individual' },
+        { text: 'Custom estimation scales for Planning Poker and Story Mapping', tier: 'team' },
+        { text: 'Team default settings for new Poker Planning sessions', tier: 'team' },
+      ],
+      why: 'Skip the copy and paste: pull the backlog in, estimate it, then send the points back to where your team tracks the work.',
+    },
+    {
+      id: 'retro',
+      icon: RefreshCw,
+      name: 'Sprint Retrospectives',
+      summary: 'Brainstorm, group, vote and agree on action items with built-in formats.',
+      free: [
+        { text: 'Sprint Retrospectives with built-in templates' },
+        { text: 'Review open action items from previous retrospectives', nowFree: true },
+        { text: 'Download the results as Markdown' },
+      ],
+      premium: [
+        { text: 'Publish the results to Confluence as a new page', tier: 'individual' },
+        { text: 'Create Jira issues from action items', tier: 'individual' },
+        { text: 'Custom Retrospective Templates', tier: 'team' },
+        { text: 'Custom tags for retrospective brainstorm items', tier: 'team' },
+        { text: 'Team default settings for new Retrospectives', tier: 'team' },
+      ],
+      why: "Run retros in your team's own format, and get the action items into the tools where they actually get done.",
+    },
+    {
+      id: 'storyboard',
+      icon: MapIcon,
+      name: 'Story Mapping',
+      summary: 'Lay out goals, columns and stories to plan releases with the whole team.',
+      free: [{ text: 'Story Mapping with goals, columns and stories' }, { text: 'Personas and a color legend on every map' }],
+      premium: [
+        { text: 'Create Jira issues from stories', tier: 'individual' },
+        { text: 'Custom story map persona and color legend templates', tier: 'team' },
+      ],
+      why: "Start every map with your team's personas and legend already in place, and turn stories into Jira issues once they're ready.",
+    },
+    {
+      id: 'checkin',
+      icon: CalendarCheck,
+      name: FeatureHealthCheck ? 'Check-ins and Health Checks' : 'Team Check-ins',
+      summary: 'Keep a distributed team in sync without another meeting.',
+      free: [
+        { text: 'Async Daily Stand-ups' },
+        { text: 'Submit check-ins for past and upcoming days—not just today', nowFree: true },
+        { text: "See previous check-in during today's stand-up", nowFree: true },
+        { text: 'Recognize teammates during daily check-ins with shared kudos', nowFree: true },
+      ],
+      premium: FeatureHealthCheck
+        ? [
+            { text: 'Squad Health Checks with anonymous responses and custom templates', tier: 'team' },
+            { text: 'Share health check templates across all your teams', tier: 'organization' },
+          ]
+        : [],
+      why: FeatureHealthCheck
+        ? 'Check-ins show what the team is working on. Health checks show how the team feels about it, anonymously, so people answer honestly.'
+        : 'Everything in Team Check-ins is free.',
+    },
+    ...(FeatureProject
+      ? [
+          {
+            id: 'project',
+            icon: FolderKanban,
+            name: 'Projects',
+            summary: 'Track the work itself, from backlog to done, alongside your agile sessions.',
+            free: [
+              { text: 'Projects with work items, boards, sprints and reports' },
+              { text: '100 MB of images per project' },
+            ],
+            premium: [
+              { text: 'Import issues from Jira, GitHub, a Jira XML export or a CSV file', tier: 'team' as Tier },
+              { text: 'Custom work item types, statuses and priorities in Projects', tier: 'team' as Tier },
+              { text: 'Collaborate with clients, vendors, and stakeholders in shared projects', tier: 'team' as Tier },
+              { text: '200 MB of images per project, twice the free amount', tier: 'team' as Tier },
+            ],
+            why: 'Bring an existing backlog over without starting again, model your own workflow, and invite the people outside your organization who need to see it.',
+          },
+        ]
+      : []),
+    {
+      id: 'organization',
+      icon: Building,
+      name: 'Teams and Organizations',
+      summary: 'Group people into teams, departments and organizations with their own roles.',
+      free: [{ text: 'Teams, departments and organizations with member roles' }],
+      premium: [
+        {
+          text: 'Configure Organization default settings for creating Team Retrospectives and Planning Poker sessions',
+          tier: 'organization',
+        },
+        { text: 'Share custom templates, tags and estimation scales across all your teams', tier: 'organization' },
+      ],
+      why: 'Set things up once and every team starts from the same templates, scales and defaults.',
+    },
+  ];
+
+  const reasons = [
+    {
+      icon: Plug,
+      title: 'Bring your backlog with you',
+      text: 'Connect Jira, GitHub, GitLab, Linear, Forgejo and Confluence to import stories, write estimates back and publish results.',
+    },
+    {
+      icon: SwatchBook,
+      title: 'Make every session your own',
+      text: 'Custom estimation scales, retro templates and tags, story map personas and default settings for your team.',
+    },
+    ...(FeatureHealthCheck
+      ? [
+          {
+            icon: HeartPulse,
+            title: 'Know how your team is really doing',
+            text: 'Squad Health Checks collect anonymous responses so you can spot trouble before it shows up in a retro.',
+          },
+        ]
+      : []),
+    {
+      icon: Users,
+      title: 'One subscription covers everyone',
+      text: 'A Team subscription gives every member the Individual features. An Organization subscription covers every team in it.',
+    },
+  ];
 
   let selectedPaymentPeriod = $state('month');
+
+  const priceKey = $derived(selectedPaymentPeriod === 'month' ? 'MonthPrice' : 'YearPrice');
+  const periodLabel = $derived(selectedPaymentPeriod === 'month' ? 'mo' : 'yr');
 
   function togglePaymentPeriod() {
     selectedPaymentPeriod = selectedPaymentPeriod === 'month' ? 'year' : 'month';
   }
 
+  function checkoutLink(plan: { MonthCheckoutLink: string; YearCheckoutLink: string }) {
+    const link = selectedPaymentPeriod === 'month' ? plan.MonthCheckoutLink : plan.YearCheckoutLink;
+    return `${link}?prefilled_email=${$user.email}&client_reference_id=${$user.id}`;
+  }
+
   onMount(() => window.scrollTo(0, 0));
 </script>
+
+{#snippet planItem(Icon: Component, text: string, color: string, bold = false)}
+  <li class="flex items-start gap-3">
+    <span class="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-full {color}">
+      <Icon class="w-4 h-4" />
+    </span>
+    <span class="pt-0.5 text-gray-700 dark:text-gray-300 {bold ? 'font-bold' : 'font-medium'}">{text}</span>
+  </li>
+{/snippet}
+
+{#snippet nowFreeBadge()}
+  <span
+    class="ms-2 inline-block whitespace-nowrap rounded-full bg-green-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-green-700 dark:bg-green-900/40 dark:text-green-300"
+    >Now free</span
+  >
+{/snippet}
 
 <div
   class="bg-gradient-to-br from-white to-slate-200 dark:from-gray-900 dark:to-gray-800 min-h-screen text-gray-900 dark:text-white font-sans transition-colors duration-300"
@@ -50,8 +261,9 @@
         Elevate Your Agile Workflow
       </span>
     </h1>
-    <p class="text-xl text-center mb-12 text-gray-600 dark:text-gray-300">
-      Choose the plan that fits your team's ambitions. Unlock premium features to streamline your agile process.
+    <p class="text-xl text-center mb-12 max-w-3xl mx-auto text-gray-600 dark:text-gray-300">
+      Every core tool is free with no user limits. Subscribe to connect the tools your team already uses, shape each
+      session around how you work, and roll it out across every team.
     </p>
 
     <PayPeriodToggle {selectedPaymentPeriod} {togglePaymentPeriod} />
@@ -74,431 +286,250 @@
           </a>
         {/if}
         <ul class="space-y-4">
-          <li
-            class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200"
-          >
-            <div
-              class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-            >
-              <Target class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-            </div>
-            <span class="text-gray-700 dark:text-gray-300 font-medium"
-              >Poker Planning with live and asynchronous voting</span
-            >
-          </li>
-          <li
-            class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200"
-          >
-            <div
-              class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-            >
-              <RefreshCw class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-            </div>
-            <span class="text-gray-700 dark:text-gray-300 font-medium">Sprint Retrospectives</span>
-          </li>
-          <li
-            class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
-          >
-            <div
-              class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-            >
-              <Check class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-            </div>
-            <span class="text-gray-700 dark:text-gray-300 font-medium"
-              >Review open action items from previous retrospectives</span
-            >
-            <span
-              class="ml-2 shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-green-700 dark:bg-green-900/40 dark:text-green-300"
-              >Now free</span
-            >
-          </li>
-          <li
-            class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200"
-          >
-            <div
-              class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-            >
-              <Globe class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-            </div>
-            <span class="text-gray-700 dark:text-gray-300 font-medium">Story Mapping</span>
-          </li>
-          <li
-            class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200"
-          >
-            <div
-              class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-            >
-              <Calendar class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-            </div>
-            <span class="text-gray-700 dark:text-gray-300 font-medium">Async Daily Stand-ups</span>
-          </li>
-          <li
-            class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
-          >
-            <div
-              class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-            >
-              <Check class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-            </div>
-            <span class="text-gray-700 dark:text-gray-300 font-medium"
-              >Import stories from other sessions or even Storyboards</span
-            >
-            <span
-              class="ml-2 shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-green-700 dark:bg-green-900/40 dark:text-green-300"
-              >Now free</span
-            >
-          </li>
-          <li
-            class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
-          >
-            <div
-              class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-            >
-              <Calendar class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-            </div>
-            <span class="text-gray-700 dark:text-gray-300 font-medium"
-              >Submit check-ins for past and upcoming days—not just today</span
-            >
-            <span
-              class="ml-2 shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-green-700 dark:bg-green-900/40 dark:text-green-300"
-              >Now free</span
-            >
-          </li>
-          <li
-            class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
-          >
-            <div
-              class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-            >
-              <Check class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-            </div>
-            <span class="text-gray-700 dark:text-gray-300 font-medium"
-              >See previous check-in during today's stand-up</span
-            >
-            <span
-              class="ml-2 shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-green-700 dark:bg-green-900/40 dark:text-green-300"
-              >Now free</span
-            >
-          </li>
-          <li
-            class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
-          >
-            <div
-              class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-            >
-              <GiftIcon class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-            </div>
-            <span class="text-gray-700 dark:text-gray-300 font-medium"
-              >Recognize teammates during daily check-ins with shared kudos</span
-            >
-            <span
-              class="ml-2 shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-green-700 dark:bg-green-900/40 dark:text-green-300"
-              >Now free</span
-            >
-          </li>
-          <li
-            class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200"
-          >
-            <div
-              class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-            >
-              <Users class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-            </div>
-            <span class="text-gray-700 dark:text-gray-300 font-medium">No User Limits</span>
-          </li>
-          {#if AppConfig.FeatureProject}
-            <li
-              class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200"
-            >
-              <div
-                class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-              >
-                <Users class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-              </div>
-              <span class="text-gray-700 dark:text-gray-300 font-medium">Projects with work items, boards, sprints and reports</span>
-            </li>
+          {@render planItem(Target, 'Poker Planning', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
+          {@render planItem(RefreshCw, 'Sprint Retrospectives', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
+          {@render planItem(MapIcon, 'Story Mapping', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
+          {@render planItem(CalendarCheck, 'Async Daily Stand-ups', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
+          {#if FeatureProject}
+            {@render planItem(FolderKanban, 'Projects', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
           {/if}
+          {@render planItem(Users, 'No User Limits', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
         </ul>
       </PlanBox>
 
       <!-- Individual Plan -->
-      {#if AppConfig.Subscription.Individual.Enabled}
+      {#if plans.individual.enabled}
         <PlanBox>
           <h2 class="text-2xl font-bold mb-4 text-blue-600 dark:text-blue-300">Individual</h2>
           <p class="text-5xl font-bold mb-4">
-            ${AppConfig.Subscription.Individual[`${selectedPaymentPeriod === 'month' ? 'MonthPrice' : 'YearPrice'}`]}
-            &nbsp;<span class="text-2xl">/{selectedPaymentPeriod === 'month' ? 'mo' : 'yr'}</span>
+            ${Subscription.Individual[priceKey]}
+            &nbsp;<span class="text-2xl">/{periodLabel}</span>
           </p>
-          <p class="mb-6 text-gray-600 dark:text-gray-400">Ideal for growing teams and professionals</p>
+          <p class="mb-6 text-gray-600 dark:text-gray-400">For the person who runs the sessions</p>
           <SubscribeButton>
             <a
               class="w-full inline-block text-center bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold py-3 px-6 rounded-full mb-8 hover:from-blue-600 hover:to-purple-700 transition duration-300"
-              href="{selectedPaymentPeriod === 'month'
-                ? AppConfig.Subscription.Individual.MonthCheckoutLink
-                : AppConfig.Subscription.Individual
-                    .YearCheckoutLink}?prefilled_email={$user.email}&client_reference_id={$user.id}"
+              href={checkoutLink(Subscription.Individual)}
               target="_blank"
             >
               Subscribe Now
             </a>
           </SubscribeButton>
           <ul class="space-y-4">
-            <li
-              class="group flex items-center p-3 rounded-lg bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 border border-blue-200 dark:border-blue-800/50 hover:from-blue-100 hover:to-purple-100 dark:hover:from-blue-900/30 dark:hover:to-purple-900/30 transition-all duration-200"
-            >
-              <div
-                class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-gradient-to-r from-blue-100 to-purple-100 dark:from-blue-800 dark:to-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-              >
-                <Zap class="w-4 h-4 text-blue-600 dark:text-blue-300" />
-              </div>
-              <span class="text-gray-700 dark:text-gray-300 font-bold">All Starter Features plus</span>
-            </li>
-            <li
-              class="group flex items-center p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/50 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-all duration-200"
-            >
-              <div
-                class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-blue-100 dark:bg-blue-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-              >
-                <Check class="w-4 h-4 text-blue-600 dark:text-blue-300" />
-              </div>
-              <span class="text-gray-700 dark:text-gray-300 font-medium">Import issues from Jira, GitHub, Gitlab, Linear, or Forgejo</span>
-            </li>
-            <li
-              class="group flex items-center p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/50 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-all duration-200"
-            >
-              <div
-                class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-blue-100 dark:bg-blue-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-              >
-                <Check class="w-4 h-4 text-blue-600 dark:text-blue-300" />
-              </div>
-              <span class="text-gray-700 dark:text-gray-300 font-medium">Write estimated story points back to Jira or Linear</span>
-            </li>
-            {#if AppConfig.FeatureUserAvatarUploads}
-              <li
-                class="group flex items-center p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/50 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-all duration-200"
-              >
-                <div
-                  class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-blue-100 dark:bg-blue-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-                >
-                  <CircleUser class="w-4 h-4 text-blue-600 dark:text-blue-300" />
-                </div>
-                <span class="text-gray-700 dark:text-gray-300 font-medium">Upload your own profile picture as your avatar</span>
-              </li>
+            {@render planItem(Zap, 'All Starter Features plus', 'bg-blue-100 text-blue-600 dark:bg-blue-800 dark:text-blue-300', true)}
+            {@render planItem(Plug, 'Connect Jira, GitHub, GitLab, Linear, Forgejo and Confluence', 'bg-blue-100 text-blue-600 dark:bg-blue-800 dark:text-blue-300')}
+            {@render planItem(Target, 'Import stories and write estimates back', 'bg-blue-100 text-blue-600 dark:bg-blue-800 dark:text-blue-300')}
+            {@render planItem(RefreshCw, 'Publish retros and create Jira issues', 'bg-blue-100 text-blue-600 dark:bg-blue-800 dark:text-blue-300')}
+            {#if FeatureUserAvatarUploads}
+              {@render planItem(CircleUser, 'Upload your own profile picture as your avatar', 'bg-blue-100 text-blue-600 dark:bg-blue-800 dark:text-blue-300')}
             {/if}
           </ul>
         </PlanBox>
       {/if}
 
       <!-- Team Plan -->
-      {#if AppConfig.Subscription.Team.Enabled}
+      {#if plans.team.enabled}
         <PlanBoxRecommended>
           <h2 class="text-2xl font-bold mb-4 text-purple-600 dark:text-purple-300">TEAM</h2>
           <p class="text-5xl font-bold mb-4">
-            ${AppConfig.Subscription.Team[`${selectedPaymentPeriod === 'month' ? 'MonthPrice' : 'YearPrice'}`]}
-            &nbsp;<span class="text-2xl">/{selectedPaymentPeriod === 'month' ? 'mo' : 'yr'}</span>
+            ${Subscription.Team[priceKey]}
+            &nbsp;<span class="text-2xl">/{periodLabel}</span>
           </p>
           <p class="mb-6 text-gray-700 dark:text-gray-300">Empower your entire team with premium features</p>
           <SubscribeButton>
             <a
               class="w-full inline-block text-center bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold py-3 px-6 rounded-full mb-8 hover:from-purple-600 hover:to-pink-600 transition duration-300 transform hover:-translate-y-1"
-              href="{selectedPaymentPeriod === 'month'
-                ? AppConfig.Subscription.Team.MonthCheckoutLink
-                : AppConfig.Subscription.Team
-                    .YearCheckoutLink}?prefilled_email={$user.email}&client_reference_id={$user.id}"
+              href={checkoutLink(Subscription.Team)}
               target="_blank"
             >
               Subscribe Now
             </a>
           </SubscribeButton>
           <ul class="space-y-4">
-            <li
-              class="group flex items-center p-3 rounded-lg bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 border border-purple-200 dark:border-purple-800/50 hover:from-purple-100 hover:to-pink-100 dark:hover:from-purple-900/30 dark:hover:to-pink-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
-            >
-              <div
-                class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-gradient-to-r from-purple-100 to-pink-100 dark:from-purple-800 dark:to-pink-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-              >
-                <Zap class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-              </div>
-              <span class="text-gray-700 dark:text-gray-300 font-bold">All Individual Features plus</span>
-            </li>
-            <li
-              class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
-            >
-              <div
-                class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-              >
-                <Settings class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-              </div>
-              <span class="text-gray-700 dark:text-gray-300 font-medium"
-                >Configure Team default settings for creating Retrospectives and Planning Poker sessions</span
-              >
-            </li>
-            <li
-              class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
-            >
-              <div
-                class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-              >
-                <BarChart3 class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-              </div>
-              <span class="text-gray-700 dark:text-gray-300 font-medium">Custom estimation scales for Planning Poker and Story Mapping</span
-              >
-            </li>
-            <li
-              class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
-            >
-              <div
-                class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-              >
-                <RefreshCw class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-              </div>
-              <span class="text-gray-700 dark:text-gray-300 font-medium">Custom Retrospective Templates</span>
-            </li>
-            <li
-              class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
-            >
-              <div
-                class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-              >
-                <Tags class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-              </div>
-              <span class="text-gray-700 dark:text-gray-300 font-medium">Custom tags for retrospective brainstorm items</span>
-            </li>
-            <li
-              class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
-            >
-              <div
-                class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-              >
-                <SwatchBook class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-              </div>
-              <span class="text-gray-700 dark:text-gray-300 font-medium">Custom story map persona and color legend templates</span>
-            </li>
+            {@render planItem(Zap, 'Individual features for every team member, plus', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300', true)}
+            {@render planItem(SwatchBook, 'Custom scales, retro templates, tags and story map templates', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
+            {@render planItem(Settings, 'Team default settings for new sessions', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
             {#if FeatureHealthCheck}
-              <li
-                class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
-              >
-                <div
-                  class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-                >
-                  <HeartPulse class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-                </div>
-                <span class="text-gray-700 dark:text-gray-300 font-medium">Squad Health Checks with anonymous responses and custom templates</span>
-              </li>
+              {@render planItem(HeartPulse, 'Squad Health Checks', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
             {/if}
-            {#if AppConfig.FeatureProject}
-              <li
-                class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
-              >
-                <div
-                  class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-                >
-                  <Package class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-                </div>
-                <span class="text-gray-700 dark:text-gray-300 font-medium">Custom work item types, statuses and priorities in Projects</span>
-              </li>
-              <li
-                class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
-              >
-                <div
-                  class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-                >
-                  <Package class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-                </div>
-                <span class="text-gray-700 dark:text-gray-300 font-medium">Collaborate with clients, vendors, and stakeholders in shared projects</span>
-              </li>
-              <li
-                class="group flex items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-all duration-200 shadow-sm hover:shadow-md"
-              >
-                <div
-                  class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-purple-100 dark:bg-purple-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-                >
-                  <Package class="w-4 h-4 text-purple-600 dark:text-purple-300" />
-                </div>
-                <span class="text-gray-700 dark:text-gray-300 font-medium">200 MB of images per project, twice the free amount</span>
-              </li>
+            {#if FeatureProject}
+              {@render planItem(FolderKanban, 'Project imports, custom workflows and outside collaborators', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
             {/if}
           </ul>
         </PlanBoxRecommended>
       {/if}
 
       <!-- Organization Plan -->
-      {#if AppConfig.Subscription.Organization.Enabled}
+      {#if plans.organization.enabled}
         <PlanBox>
           <h2 class="text-2xl font-bold mb-4 text-green-600 dark:text-green-300">Organization</h2>
           <p class="text-5xl font-bold mb-4">
-            ${AppConfig.Subscription.Organization[`${selectedPaymentPeriod === 'month' ? 'MonthPrice' : 'YearPrice'}`]}
-            &nbsp;<span class="text-2xl">/{selectedPaymentPeriod === 'month' ? 'mo' : 'yr'}</span>
+            ${Subscription.Organization[priceKey]}
+            &nbsp;<span class="text-2xl">/{periodLabel}</span>
           </p>
           <p class="mb-6 text-gray-600 dark:text-gray-400">Cost savings for companies with multiple teams</p>
           <SubscribeButton>
             <a
               class="w-full inline-block text-center bg-gradient-to-r from-green-500 to-blue-500 text-white font-bold py-3 px-6 rounded-full mb-8 hover:from-green-600 hover:to-blue-600 transition duration-300"
-              href="{selectedPaymentPeriod === 'month'
-                ? AppConfig.Subscription.Organization.MonthCheckoutLink
-                : AppConfig.Subscription.Organization
-                    .YearCheckoutLink}?prefilled_email={$user.email}&client_reference_id={$user.id}"
+              href={checkoutLink(Subscription.Organization)}
               target="_blank"
             >
               Subscribe Now
             </a>
           </SubscribeButton>
           <ul class="space-y-4">
-            <li
-              class="group flex items-center p-3 rounded-lg bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 border border-green-200 dark:border-green-800/50 hover:from-green-100 hover:to-blue-100 dark:hover:from-green-900/30 dark:hover:to-blue-900/30 transition-all duration-200"
-            >
-              <div
-                class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-gradient-to-r from-green-100 to-blue-100 dark:from-green-800 dark:to-blue-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-              >
-                <Zap class="w-4 h-4 text-green-600 dark:text-green-300" />
-              </div>
-              <span class="text-gray-700 dark:text-gray-300 font-bold">All Team Features plus</span>
-            </li>
-            <li
-              class="group flex items-center p-3 rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800/50 hover:bg-green-100 dark:hover:bg-green-900/30 transition-all duration-200"
-            >
-              <div
-                class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-green-100 dark:bg-green-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-              >
-                <Users class="w-4 h-4 text-green-600 dark:text-green-300" />
-              </div>
-              <span class="text-gray-700 dark:text-gray-300 font-medium">Organization User Management and Roles</span>
-            </li>
-            <li
-              class="group flex items-center p-3 rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800/50 hover:bg-green-100 dark:hover:bg-green-900/30 transition-all duration-200"
-            >
-              <div
-                class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-green-100 dark:bg-green-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-              >
-                <Settings class="w-4 h-4 text-green-600 dark:text-green-300" />
-              </div>
-              <span class="text-gray-700 dark:text-gray-300 font-medium"
-                >Configure Organization default settings for creating Team Retrospectives and Planning Poker sessions</span
-              >
-            </li>
-            <li
-              class="group flex items-center p-3 rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800/50 hover:bg-green-100 dark:hover:bg-green-900/30 transition-all duration-200"
-            >
-              <div
-                class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-green-100 dark:bg-green-800 rounded-full mr-3 group-hover:scale-110 transition-transform duration-200"
-              >
-                <Share2 class="w-4 h-4 text-green-600 dark:text-green-300" />
-              </div>
-              <span class="text-gray-700 dark:text-gray-300 font-medium">Share custom templates, tags and estimation scales across all your teams</span>
-            </li>
+            {@render planItem(Zap, 'Team features for every team in the organization, plus', 'bg-green-100 text-green-600 dark:bg-green-800 dark:text-green-300', true)}
+            {@render planItem(Settings, 'Organization default settings', 'bg-green-100 text-green-600 dark:bg-green-800 dark:text-green-300')}
+            {@render planItem(SwatchBook, 'Templates, tags and scales shared across all your teams', 'bg-green-100 text-green-600 dark:bg-green-800 dark:text-green-300')}
           </ul>
         </PlanBox>
       {/if}
     </div>
 
-    <div class="mt-24 mb-16">
+    <div class="mt-10 text-center">
+      <a
+        href="#feature-breakdown"
+        class="inline-flex items-center gap-2 font-semibold text-purple-600 dark:text-purple-300 hover:underline"
+      >
+        Compare every feature
+        <ArrowDown class="w-4 h-4" />
+      </a>
+    </div>
+
+    <!-- Why subscribe -->
+    <section class="mt-24" aria-labelledby="why-subscribe">
+      <h2 id="why-subscribe" class="text-3xl sm:text-4xl font-bold text-center mb-4">Why teams subscribe</h2>
+      <p class="text-lg text-center mb-12 max-w-2xl mx-auto text-gray-600 dark:text-gray-300">
+        Free gets your team collaborating. Premium connects Thunderdome to the rest of your workflow and makes it yours.
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 {reasons.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-6">
+        {#each reasons as reason (reason.title)}
+          <div
+            class="rounded-2xl p-6 bg-white/70 dark:bg-gray-800/70 border border-gray-200 dark:border-gray-700 shadow-sm"
+          >
+            <div
+              class="w-12 h-12 mb-4 flex items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 text-white"
+            >
+              <reason.icon class="w-6 h-6" />
+            </div>
+            <h3 class="text-lg font-bold mb-2">{reason.title}</h3>
+            <p class="text-gray-600 dark:text-gray-400">{reason.text}</p>
+          </div>
+        {/each}
+      </div>
+    </section>
+
+    <!-- Feature breakdown -->
+    <section id="feature-breakdown" class="mt-24 scroll-mt-8" aria-labelledby="feature-breakdown-title">
+      <h2 id="feature-breakdown-title" class="text-3xl sm:text-4xl font-bold text-center mb-4">Feature by feature</h2>
+      <p class="text-lg text-center mb-6 max-w-2xl mx-auto text-gray-600 dark:text-gray-300">
+        What every tool includes for free, and what a subscription adds.
+      </p>
+      <p class="text-sm text-center mb-12 text-gray-500 dark:text-gray-400">
+        Each premium feature names the first plan that includes it. Every plan includes the ones before it.
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {#each tools as tool (tool.id)}
+          <article
+            class="flex flex-col rounded-2xl overflow-hidden bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm"
+            aria-labelledby="tool-{tool.id}"
+          >
+            <header class="flex items-start gap-4 p-6 border-b border-gray-200 dark:border-gray-700">
+              <span
+                class="flex-shrink-0 w-12 h-12 flex items-center justify-center rounded-xl bg-purple-100 text-purple-600 dark:bg-purple-900/60 dark:text-purple-300"
+              >
+                <tool.icon class="w-6 h-6" />
+              </span>
+              <div>
+                <h3 id="tool-{tool.id}" class="text-xl font-bold">{tool.name}</h3>
+                <p class="text-gray-600 dark:text-gray-400">{tool.summary}</p>
+              </div>
+            </header>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 flex-1">
+              <div class="p-6">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-4">Free</h4>
+                <ul class="space-y-3">
+                  {#each tool.free as item (item.text)}
+                    <li class="flex items-start gap-2">
+                      <Check class="w-5 h-5 mt-0.5 flex-shrink-0 text-green-600 dark:text-green-400" />
+                      <span class="text-gray-700 dark:text-gray-300">
+                        {item.text}{#if item.nowFree}{@render nowFreeBadge()}{/if}
+                      </span>
+                    </li>
+                  {/each}
+                </ul>
+              </div>
+
+              <div
+                class="p-6 bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/10 border-t sm:border-t-0 sm:border-s border-gray-200 dark:border-gray-700"
+              >
+                <h4
+                  class="flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-300 mb-4"
+                >
+                  <Sparkles class="w-4 h-4" />
+                  Premium
+                </h4>
+                {#if tool.premium.length}
+                  <ul class="space-y-3">
+                    {#each tool.premium as item (item.text)}
+                      {@const plan = planFor(item.tier)}
+                      <li class="flex items-start gap-2">
+                        <Sparkles class="w-5 h-5 mt-0.5 flex-shrink-0 text-purple-500 dark:text-purple-400" />
+                        <span class="text-gray-700 dark:text-gray-300">
+                          {item.text}
+                          {#if plan}
+                            <span
+                              class="ms-1 inline-block rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap {plan.badge}"
+                              >{plan.name}</span
+                            >
+                          {/if}
+                        </span>
+                      </li>
+                    {/each}
+                  </ul>
+                {:else}
+                  <p class="text-gray-600 dark:text-gray-400">Nothing extra to buy: it's all included for free.</p>
+                {/if}
+              </div>
+            </div>
+
+            <p
+              class="px-6 py-4 text-sm font-medium text-purple-900 bg-purple-100/70 dark:text-purple-100 dark:bg-purple-900/40"
+            >
+              {tool.why}
+            </p>
+          </article>
+        {/each}
+      </div>
+    </section>
+
+    <!-- Divider between the hosted plans and self-hosting -->
+    <div class="mt-24 flex items-center gap-4" role="separator" aria-labelledby="self-hosted-divider">
+      <div class="flex-1 border-t-2 border-dashed border-gray-300 dark:border-gray-600"></div>
+      <span
+        id="self-hosted-divider"
+        class="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 text-center"
+        >Prefer to run it yourself?</span
+      >
+      <div class="flex-1 border-t-2 border-dashed border-gray-300 dark:border-gray-600"></div>
+    </div>
+
+    <div class="mt-12 mb-16">
       <div
         class="bg-gradient-to-r from-indigo-500 to-purple-600 dark:from-indigo-700 dark:to-purple-800 rounded-3xl overflow-hidden shadow-2xl"
       >
         <div class="md:flex">
           <div class="md:w-1/2 p-12">
+            <p
+              class="inline-flex items-center gap-2 mb-4 rounded-full bg-white/20 px-4 py-1 text-sm font-bold text-white"
+            >
+              <Sparkles class="w-4 h-4" />
+              Every premium feature included, free
+            </p>
             <h2 class="text-4xl font-bold text-white mb-6">
-              <ShieldCheck class="w-8 h-8 inline mr-3" />
+              <ShieldCheck class="w-8 h-8 inline me-3" />
               Self-Hosted Thunderdome
             </h2>
             <p class="text-xl text-indigo-100 mb-8">
@@ -508,29 +539,29 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
               <ul class="space-y-3">
                 <li class="flex items-start text-white">
-                  <Check class="w-5 h-5 mr-3 mt-1 flex-shrink-0 text-green-300" />
+                  <Check class="w-5 h-5 me-3 mt-1 flex-shrink-0 text-green-300" />
                   <span>Complete data sovereignty and privacy control</span>
                 </li>
                 <li class="flex items-start text-white">
-                  <Check class="w-5 h-5 mr-3 mt-1 flex-shrink-0 text-green-300" />
+                  <Check class="w-5 h-5 me-3 mt-1 flex-shrink-0 text-green-300" />
                   <span>Integration with existing SSO and LDAP systems</span>
                 </li>
                 <li class="flex items-start text-white">
-                  <Check class="w-5 h-5 mr-3 mt-1 flex-shrink-0 text-green-300" />
+                  <Check class="w-5 h-5 me-3 mt-1 flex-shrink-0 text-green-300" />
                   <span>No subscription fees or user limits</span>
                 </li>
               </ul>
               <ul class="space-y-3">
                 <li class="flex items-start text-white">
-                  <Check class="w-5 h-5 mr-3 mt-1 flex-shrink-0 text-green-300" />
+                  <Check class="w-5 h-5 me-3 mt-1 flex-shrink-0 text-green-300" />
                   <span>Single binary or containerized deployment</span>
                 </li>
                 <li class="flex items-start text-white">
-                  <Check class="w-5 h-5 mr-3 mt-1 flex-shrink-0 text-green-300" />
+                  <Check class="w-5 h-5 me-3 mt-1 flex-shrink-0 text-green-300" />
                   <span>Open source with Apache 2.0 license</span>
                 </li>
                 <li class="flex items-start text-white">
-                  <Check class="w-5 h-5 mr-3 mt-1 flex-shrink-0 text-green-300" />
+                  <Check class="w-5 h-5 me-3 mt-1 flex-shrink-0 text-green-300" />
                   <span>Consider donating to support ongoing development ❤️</span>
                 </li>
               </ul>
