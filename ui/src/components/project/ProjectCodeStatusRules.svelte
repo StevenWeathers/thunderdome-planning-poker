@@ -40,7 +40,7 @@
     Promise.all([xfetch(url).then(res => res.json()), xfetch(`/api/projects/${projectId}/item-options`).then(res => res.json())])
       .then(([ruleResult, options]) => {
         rules = ruleResult.data ?? {};
-        statuses = options.data.statuses;
+        statuses = options.data?.statuses ?? [];
         loaded = true;
       })
       .catch(() => notifications.danger($LL.projectCodeRulesLoadError()));
