@@ -32,6 +32,7 @@ located in one of:
 - [File storage](#file-storage)
   - [Moving images](#moving-images)
 - [Optional configuration items](#optional-configuration-items)
+  - [MCP server](#mcp-server)
   - [Uploaded avatars](#uploaded-avatars)
   - [Avatar Service configuration](#avatar-service-configuration)
 
@@ -539,12 +540,40 @@ needs.
 | `feature.project`                       | FEATURE_PROJECT                       | Enable or Disable the Projects feature (work in progress)                                                                                | false                                                     |
 | `feature.health_check`                  | FEATURE_HEALTH_CHECK                  | Enable or Disable Team Health Checks feature                                                                                             | true                                                      |
 | `feature.story_image_import`            | FEATURE_STORY_IMAGE_IMPORT            | Allow the images of Jira, GitHub, GitLab, Forgejo and Linear descriptions to be copied into Poker Planning stories when imported, when the person importing chooses to. They are kept where [file storage](#file-storage) says, up to 50 MB for each game, and shown to everyone who can open the game | false |
+| `feature.mcp`                           | FEATURE_MCP                           | Serve an [MCP](#mcp-server) endpoint at `/api/mcp` for AI agents to work on project work items. Needs `feature.project` and `config.allow_external_api` | false |
 | `feature.project_attachments`           | FEATURE_PROJECT_ATTACHMENTS           | Allow files to be attached to work items. Needs `feature.project` and a `filesystem` or `s3` [file storage](#file-storage), see [Attachments](#attachments) | false |
 | `feature.project_image_uploads`         | FEATURE_PROJECT_IMAGE_UPLOADS         | Allow images to be uploaded into work item descriptions. They are kept where [file storage](#file-storage) says. Needs `feature.project`                        | false                                                      |
 | `feature.user_avatar_uploads`           | FEATURE_USER_AVATAR_UPLOADS           | Allow people to upload a picture to be their avatar, in place of Gravatar or the generated avatars. See [Uploaded avatars](#uploaded-avatars)                  | false                                                       |
 
 Only admins can list pending invites. With `ldap` or `header` authentication users can list and reject their own pending
 invites without a verified account, as the directory or proxy already vouches for their email address.
+
+### MCP server
+
+With `feature.mcp` on, Thunderdome serves a [Model Context Protocol](https://modelcontextprotocol.io) endpoint at
+`/api/mcp` (Streamable HTTP, stateless), so an AI agent can work on a person's project work items. It needs
+`feature.project` and `config.allow_external_api`, and is off by default.
+
+- Agents sign in with the person's [API key](GUIDE.md), sent in the `X-API-Key` header. Session cookies are refused.
+- Tools call the same code as the REST API, so an agent can only do what its key's owner can in the project, including
+  the `config.external_api_verify_required` rule.
+- Tools: `list_projects`, `get_project_options` (the type, status and priority IDs), `list_work_items`,
+  `get_work_item`, `create_work_item` and `update_work_item`. There is nothing to delete work items, or for games,
+  retros, storyboards and check-ins.
+
+Example client configuration:
+
+```json
+{
+  "mcpServers": {
+    "thunderdome": {
+      "type": "http",
+      "url": "https://thunderdome.example.com/api/mcp",
+      "headers": { "X-API-Key": "<your API key>" }
+    }
+  }
+}
+```
 
 ### Uploaded avatars
 
