@@ -18,7 +18,10 @@
 
   let { goals, story, goalId, columnId, sendSocketEvent, closeModal }: Props = $props();
 
+  // the dialog is opened for one story, so it starts from where that story is
+  // svelte-ignore state_referenced_locally
   let targetGoalId = $state(goalId);
+  // svelte-ignore state_referenced_locally
   let targetColumnId = $state(columnId);
   let position: 'top' | 'bottom' = $state('bottom');
 

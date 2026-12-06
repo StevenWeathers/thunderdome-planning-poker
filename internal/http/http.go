@@ -800,6 +800,13 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/link", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryLinkUpdate(storyboardSvc))))
 		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/move", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryMove(storyboardSvc))))
 		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/release", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryReleaseUpdate(storyboardSvc))))
+		// files attached to stories stay readable and removable when the feature is turned off
+		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/attachments", a.userOnly(a.storyboardUserOnly(a.handleGetStoryboardStoryAttachments())))
+		if a.Config.FeatureStoryboardAttachments {
+			router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/attachments", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryAttachmentUpload(storyboardSvc))))
+		}
+		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/attachments/{attachmentId}", a.userOnly(a.storyboardUserOnly(a.handleGetStoryboardStoryAttachment())))
+		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/attachments/{attachmentId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryAttachmentDelete(storyboardSvc))))
 		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryDelete(storyboardSvc))))
 		// Storyboard websocket
 		router.Handle(""+prefix+"/api/storyboard/{storyboardId}", storyboardSvc.ServeWs())

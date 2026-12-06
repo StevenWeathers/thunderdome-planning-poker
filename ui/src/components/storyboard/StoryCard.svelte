@@ -3,6 +3,8 @@
   import { SHADOW_ITEM_MARKER_PROPERTY_NAME } from 'svelte-dnd-action';
   import LL from '../../i18n/i18n-svelte';
   import { hasStoryboardPoints } from './storyPoints';
+  import StoryBadges from './StoryBadges.svelte';
+  import { hasBadges, useStoryData } from './storyData';
   import SessionWorkItemBadge from '../integration/SessionWorkItemBadge.svelte';
   import { useBoardView } from './boardView.svelte';
   import { highlightParts, matchesSearch } from './filters';
@@ -69,6 +71,11 @@
 
   const searchHit = $derived(view.search.trim() !== '' && matchesSearch(story, view.search));
   const activeHit = $derived(view.activeHit === story.id);
+
+  // the stories this one waits on, or that wait on it, are marked while it is hovered or focused
+  const storyData = useStoryData();
+  const relation = $derived(view.hovered ? storyData.relation(view.hovered, story.id) : null);
+  const related = $derived(relation === 'waits-on' || relation === 'blocks');
 
   // Calculate content height based on scale (h-20 = 5rem for scale 1), less for compact cards
   const contentHeight = $derived(`${(view.compact ? 2.5 : 5) * scale}rem`);
@@ -148,8 +155,10 @@
   style="list-style: none;"
   class:cursor-pointer={!columnOrderEditMode}
   class:cursor-not-allowed={columnOrderEditMode}
-  class:ring-2={isSelected || searchHit || activeHit}
+  class:ring-2={isSelected || searchHit || activeHit || related}
   class:ring-red-500={isSelected}
+  class:ring-orange-500={relation === 'waits-on' && !isSelected && !activeHit}
+  class:ring-purple-500={relation === 'blocks' && !isSelected && !activeHit}
   class:ring-yellow-400={searchHit && !isSelected && !activeHit}
   class:ring-indigo-600={activeHit && !isSelected}
   class:ring-4={activeHit}
@@ -161,12 +170,17 @@
   data-columnid={goalColumn.id}
   data-storyid={story.id}
   data-testid="column-story"
+  data-relation={relation ?? undefined}
   data-hit={searchHit ? 'true' : undefined}
   data-activehit={activeHit ? 'true' : undefined}
   bind:this={card}
   onclick={handleCardClick}
   onkeypress={handleCardKeypress}
   onkeydown={handleCardKeydown}
+  onmouseenter={() => (view.hovered = story.id)}
+  onmouseleave={() => (view.hovered = null)}
+  onfocus={() => (view.hovered = story.id)}
+  onblur={() => (view.hovered = null)}
 >
   {#if selecting}
     <div class="absolute top-1 end-1 z-5 bg-white dark:bg-gray-700 rounded" data-testid="story-select-indicator">
@@ -180,13 +194,17 @@
   <!-- inert while selecting so a click on a link or button inside the card selects the story instead -->
   <div inert={selecting}>
     <div>
-      <div
-        class="p-2 text-sm overflow-hidden {story.closed ? 'line-through' : ''}"
-        style="height: {contentHeight}"
-        title={story.name}
-        data-testid="story-name"
-      >
-        {#each highlightParts(story.name, view.search) as part}{#if part.match}<mark class="bg-yellow-300 text-gray-900 rounded-sm">{part.text}</mark>{:else}{part.text}{/if}{/each}
+      <div class="flex flex-col p-2 text-sm overflow-hidden" style="height: {contentHeight}">
+        <div
+          class="min-h-0 flex-1 overflow-hidden {story.closed ? 'line-through' : ''}"
+          title={story.name}
+          data-testid="story-name"
+        >
+          {#each highlightParts(story.name, view.search) as part}{#if part.match}<mark class="bg-yellow-300 text-gray-900 rounded-sm">{part.text}</mark>{:else}{part.text}{/if}{/each}
+        </div>
+        {#if !view.compact && hasBadges(story)}
+          <StoryBadges {story} />
+        {/if}
       </div>
       <div class={view.compact ? 'h-8' : 'h-10'}>
         <div class="flex items-center {view.compact ? 'px-2 py-1' : 'p-2'} text-sm">

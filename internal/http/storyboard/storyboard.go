@@ -85,6 +85,21 @@ type StoryboardDataSvc interface {
 	DeleteStoryboardStory(storyboardID string, userID string, storyID string) ([]*thunderdome.StoryboardGoal, error)
 	DeleteStoryboardStories(storyboardID string, userID string, storyIDs []string) ([]*thunderdome.StoryboardGoal, error)
 	BulkReviseStories(ctx context.Context, storyboardID string, userID string, update thunderdome.StoryboardStoryBulkUpdate) ([]*thunderdome.StoryboardGoal, error)
+	ReviseStoryAssignee(ctx context.Context, storyboardID string, userID string, storyID string, assigneeID string) ([]*thunderdome.StoryboardGoal, error)
+	ReviseStoryDueDate(ctx context.Context, storyboardID string, userID string, storyID string, dueDate string) ([]*thunderdome.StoryboardGoal, error)
+	ReviseStoryLabels(ctx context.Context, storyboardID string, userID string, storyID string, labelIDs []string) ([]*thunderdome.StoryboardGoal, error)
+	GetStoryboardLabels(ctx context.Context, storyboardID string) ([]*thunderdome.StoryboardLabel, error)
+	CreateStoryboardLabel(ctx context.Context, storyboardID string, userID string, name string, color string) ([]*thunderdome.StoryboardLabel, error)
+	ReviseStoryboardLabel(ctx context.Context, storyboardID string, userID string, labelID string, name string, color string) ([]*thunderdome.StoryboardLabel, error)
+	DeleteStoryboardLabel(ctx context.Context, storyboardID string, userID string, labelID string) ([]*thunderdome.StoryboardLabel, []*thunderdome.StoryboardGoal, error)
+	AddStoryNote(ctx context.Context, storyboardID string, userID string, storyID string, kind string, text string) ([]*thunderdome.StoryboardGoal, error)
+	DeleteStoryNote(ctx context.Context, storyboardID string, userID string, noteID string) ([]*thunderdome.StoryboardGoal, error)
+	AddStoryCriterion(ctx context.Context, storyboardID string, userID string, storyID string, text string) ([]*thunderdome.StoryboardGoal, error)
+	ReviseStoryCriterionText(ctx context.Context, storyboardID string, userID string, criterionID string, text string) ([]*thunderdome.StoryboardGoal, error)
+	ReviseStoryCriterionDone(ctx context.Context, storyboardID string, userID string, criterionID string, done bool) ([]*thunderdome.StoryboardGoal, error)
+	DeleteStoryCriterion(ctx context.Context, storyboardID string, userID string, criterionID string) ([]*thunderdome.StoryboardGoal, error)
+	AddStoryDependency(ctx context.Context, storyboardID string, userID string, storyID string, dependsOnID string) ([]*thunderdome.StoryboardGoal, error)
+	DeleteStoryDependency(ctx context.Context, storyboardID string, userID string, storyID string, dependsOnID string) ([]*thunderdome.StoryboardGoal, error)
 	AddStoryComment(storyboardID string, userID string, storyID string, comment string) ([]*thunderdome.StoryboardGoal, error)
 	EditStoryComment(storyboardID string, userID string, commentID string, comment string) ([]*thunderdome.StoryboardGoal, error)
 	DeleteStoryComment(storyboardID string, userID string, commentID string) ([]*thunderdome.StoryboardGoal, error)
@@ -135,48 +150,63 @@ func New(
 		PongWaitSec:        config.PongWaitSec,
 		PingPeriodSec:      config.PingPeriodSec,
 	}, map[string]func(context.Context, string, string, string) (any, []byte, error, bool){
-		"add_goal":              sb.AddGoal,
-		"revise_goal":           sb.ReviseGoal,
-		"delete_goal":           sb.DeleteGoal,
-		"move_goal":             sb.MoveGoal,
-		"add_column":            sb.AddColumn,
-		"revise_column":         sb.ReviseColumn,
-		"delete_column":         sb.DeleteColumn,
-		"delete_columns":        sb.DeleteColumns,
-		"move_column":           sb.MoveColumn,
-		"column_persona_add":    sb.ColumnPersonaAdd,
-		"column_persona_remove": sb.ColumnPersonaRemove,
-		"add_story":             sb.AddStory,
-		"update_story_name":     sb.UpdateStoryName,
-		"update_story_content":  sb.UpdateStoryContent,
-		"update_story_color":    sb.UpdateStoryColor,
-		"update_story_points":   sb.UpdateStoryPoints,
-		"update_story_closed":   sb.UpdateStoryClosed,
-		"update_story_status":   sb.UpdateStoryStatus,
-		"update_story_link":     sb.UpdateStoryLink,
-		"move_story":            sb.MoveStory,
-		"add_story_comment":     sb.AddStoryComment,
-		"edit_story_comment":    sb.EditStoryComment,
-		"delete_story_comment":  sb.DeleteStoryComment,
-		"delete_story":          sb.DeleteStory,
-		"delete_stories":        sb.DeleteStories,
-		"bulk_update_stories":   sb.BulkUpdateStories,
-		"add_release":           sb.AddRelease,
-		"revise_release":        sb.ReviseRelease,
-		"delete_release":        sb.DeleteRelease,
-		"move_release":          sb.MoveRelease,
-		"assign_story_release":  sb.AssignStoryRelease,
-		"add_persona":           sb.AddPersona,
-		"update_persona":        sb.UpdatePersona,
-		"delete_persona":        sb.DeletePersona,
-		"load_persona_template": sb.LoadPersonaTemplate,
-		"facilitator_add":       sb.FacilitatorAdd,
-		"facilitator_remove":    sb.FacilitatorRemove,
-		"facilitator_self":      sb.FacilitatorSelf,
-		"revise_color_legend":   sb.ReviseColorLegend,
-		"edit_storyboard":       sb.EditStoryboard,
-		"concede_storyboard":    sb.Delete,
-		"abandon_storyboard":    sb.Abandon,
+		"add_goal":                sb.AddGoal,
+		"revise_goal":             sb.ReviseGoal,
+		"delete_goal":             sb.DeleteGoal,
+		"move_goal":               sb.MoveGoal,
+		"add_column":              sb.AddColumn,
+		"revise_column":           sb.ReviseColumn,
+		"delete_column":           sb.DeleteColumn,
+		"delete_columns":          sb.DeleteColumns,
+		"move_column":             sb.MoveColumn,
+		"column_persona_add":      sb.ColumnPersonaAdd,
+		"column_persona_remove":   sb.ColumnPersonaRemove,
+		"add_story":               sb.AddStory,
+		"update_story_name":       sb.UpdateStoryName,
+		"update_story_content":    sb.UpdateStoryContent,
+		"update_story_color":      sb.UpdateStoryColor,
+		"update_story_points":     sb.UpdateStoryPoints,
+		"update_story_closed":     sb.UpdateStoryClosed,
+		"update_story_status":     sb.UpdateStoryStatus,
+		"update_story_link":       sb.UpdateStoryLink,
+		"move_story":              sb.MoveStory,
+		"add_story_comment":       sb.AddStoryComment,
+		"edit_story_comment":      sb.EditStoryComment,
+		"delete_story_comment":    sb.DeleteStoryComment,
+		"delete_story":            sb.DeleteStory,
+		"delete_stories":          sb.DeleteStories,
+		"bulk_update_stories":     sb.BulkUpdateStories,
+		"add_release":             sb.AddRelease,
+		"revise_release":          sb.ReviseRelease,
+		"delete_release":          sb.DeleteRelease,
+		"move_release":            sb.MoveRelease,
+		"assign_story_release":    sb.AssignStoryRelease,
+		"update_story_assignee":   sb.UpdateStoryAssignee,
+		"update_story_due_date":   sb.UpdateStoryDueDate,
+		"update_story_labels":     sb.UpdateStoryLabels,
+		"add_label":               sb.AddLabel,
+		"revise_label":            sb.ReviseLabel,
+		"delete_label":            sb.DeleteLabel,
+		"add_story_note":          sb.AddStoryNote,
+		"delete_story_note":       sb.DeleteStoryNote,
+		"add_story_criterion":     sb.AddStoryCriterion,
+		"edit_story_criterion":    sb.EditStoryCriterion,
+		"toggle_story_criterion":  sb.ToggleStoryCriterion,
+		"delete_story_criterion":  sb.DeleteStoryCriterion,
+		"add_story_dependency":    sb.AddStoryDependency,
+		"delete_story_dependency": sb.DeleteStoryDependency,
+		"refresh_stories":         sb.RefreshStories,
+		"add_persona":             sb.AddPersona,
+		"update_persona":          sb.UpdatePersona,
+		"delete_persona":          sb.DeletePersona,
+		"load_persona_template":   sb.LoadPersonaTemplate,
+		"facilitator_add":         sb.FacilitatorAdd,
+		"facilitator_remove":      sb.FacilitatorRemove,
+		"facilitator_self":        sb.FacilitatorSelf,
+		"revise_color_legend":     sb.ReviseColorLegend,
+		"edit_storyboard":         sb.EditStoryboard,
+		"concede_storyboard":      sb.Delete,
+		"abandon_storyboard":      sb.Abandon,
 	},
 		map[string]struct{}{
 			"facilitator_add":       {},

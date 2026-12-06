@@ -143,6 +143,9 @@ type Feature struct {
 	UserAvatarUploads bool `mapstructure:"user_avatar_uploads"`
 	// ProjectAttachments allows files to be attached to work items, which also needs files kept outside the database
 	ProjectAttachments bool `mapstructure:"project_attachments"`
+	// StoryboardAttachments allows files to be attached to storyboard stories, which also needs files kept outside the
+	// database. Where subscriptions are on it needs a subscribed user, owner or team.
+	StoryboardAttachments bool `mapstructure:"storyboard_attachments"`
 	// ProjectOutboundWebhooks allows projects to tell addresses of what happens in them
 	ProjectOutboundWebhooks bool `mapstructure:"project_outbound_webhooks"`
 	// StoryImageImport allows the images of Jira descriptions to be copied into Poker Planning stories

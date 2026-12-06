@@ -22,6 +22,22 @@ export type Storyboard = {
   /** the project the storyboard belongs to, only when it belongs to exactly one */
   projectId?: string;
   releases?: StoryboardRelease[];
+  /** the palette of labels stories are given */
+  labels?: StoryboardLabel[];
+  /** the members of the storyboard's project, who a story can be assigned to as well as its users */
+  projectUsers?: StoryboardUser[];
+};
+
+export type StoryboardLabel = {
+  id: string;
+  name: string;
+  color: string;
+};
+
+export type StoryboardCriterion = {
+  id: string;
+  text: string;
+  done: boolean;
 };
 
 export type StoryboardEstimationScale = {
@@ -100,6 +116,15 @@ export type StoryboardStory = {
   status_id?: string | null;
   /** the release the story is scheduled into, null while it is unscheduled */
   release_id?: string | null;
+  /** the user the story is assigned to */
+  assignee_id?: string | null;
+  /** a YYYY-MM-DD date */
+  due_date?: string | null;
+  label_ids?: string[];
+  criteria?: StoryboardCriterion[];
+  /** the stories that have to be done before this one */
+  depends_on?: string[];
+  attachment_count?: number;
 };
 
 export type StoryboardUser = {
@@ -109,6 +134,7 @@ export type StoryboardUser = {
   gravatarHash: string;
   id: string;
   name: string;
+  pictureUrl?: string;
 };
 
 export type ColorLegend = {

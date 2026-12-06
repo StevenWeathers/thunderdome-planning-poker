@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/microcosm-cc/bluemonday"
@@ -23,6 +24,8 @@ type Service struct {
 	HTMLSanitizerPolicy *bluemonday.Policy
 	// ProjectLookups offers the statuses of the project a storyboard belongs to, left unset if there are none
 	ProjectLookups ProjectLookups
+	// Storage keeps the files attached to stories, left unset where there are none
+	Storage *storage.Store
 }
 
 // ProjectLookups gets the types, statuses and priorities of a project
@@ -183,14 +186,16 @@ func (d *Service) GetStoryboardByID(storyboardID string, userID string) (*thunde
 	var facilitators string
 	var facilitatorCode string
 	var b = &thunderdome.Storyboard{
-		ID:          storyboardID,
-		OwnerID:     "",
-		Name:        "",
-		Users:       make([]*thunderdome.StoryboardUser, 0),
-		Goals:       make([]*thunderdome.StoryboardGoal, 0),
-		ColorLegend: make([]*thunderdome.Color, 0),
-		Personas:    make([]*thunderdome.StoryboardPersona, 0),
-		Releases:    make([]*thunderdome.StoryboardRelease, 0),
+		ID:           storyboardID,
+		OwnerID:      "",
+		Name:         "",
+		Users:        make([]*thunderdome.StoryboardUser, 0),
+		Goals:        make([]*thunderdome.StoryboardGoal, 0),
+		ColorLegend:  make([]*thunderdome.Color, 0),
+		Personas:     make([]*thunderdome.StoryboardPersona, 0),
+		Releases:     make([]*thunderdome.StoryboardRelease, 0),
+		Labels:       make([]*thunderdome.StoryboardLabel, 0),
+		ProjectUsers: make([]*thunderdome.StoryboardUser, 0),
 	}
 
 	// get storyboard
@@ -255,6 +260,18 @@ func (d *Service) GetStoryboardByID(storyboardID string, userID string) (*thunde
 		return nil, releasesErr
 	}
 	b.Releases = releases
+
+	labels, labelsErr := d.GetStoryboardLabels(context.Background(), storyboardID)
+	if labelsErr != nil {
+		return nil, labelsErr
+	}
+	b.Labels = labels
+
+	projectUsers, projectUsersErr := d.GetStoryboardProjectUsers(context.Background(), storyboardID)
+	if projectUsersErr != nil {
+		return nil, projectUsersErr
+	}
+	b.ProjectUsers = projectUsers
 
 	if joinCode != "" {
 		decryptedCode, codeErr := db.Decrypt(joinCode, d.AESHashKey)

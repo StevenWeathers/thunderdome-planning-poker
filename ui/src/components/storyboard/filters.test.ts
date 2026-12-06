@@ -7,6 +7,7 @@ import {
   highlightParts,
   isFiltering,
   matchesFilter,
+  UNASSIGNED,
   matchesSearch,
   parseFilterQuery,
   searchHits,
@@ -40,6 +41,17 @@ const passes = (s: StoryboardStory, filter: Partial<ReturnType<typeof emptyFilte
   matchesFilter(s, g, g.columns[0], { ...emptyFilter(), ...filter }, releases);
 
 describe('matchesFilter', () => {
+  it('filters by assignee, including no assignee, and by label', () => {
+    expect(passes(story({ assignee_id: 'u1' }), { assignee: 'u1' })).toBe(true);
+    expect(passes(story({ assignee_id: 'u2' }), { assignee: 'u1' })).toBe(false);
+    expect(passes(story(), { assignee: 'u1' })).toBe(false);
+    expect(passes(story(), { assignee: UNASSIGNED })).toBe(true);
+    expect(passes(story({ assignee_id: 'u1' }), { assignee: UNASSIGNED })).toBe(false);
+    expect(passes(story({ label_ids: ['t1', 't2'] }), { label: 't2' })).toBe(true);
+    expect(passes(story({ label_ids: ['t1'] }), { label: 't2' })).toBe(false);
+    expect(passes(story(), { label: 't2' })).toBe(false);
+  });
+
   it('lets every story through when nothing is filtered', () => {
     expect(passes(story(), {})).toBe(true);
   });
@@ -102,6 +114,8 @@ describe('filter query', () => {
       points: 'set' as const,
       link: 'unlinked' as const,
       release: 'unscheduled',
+      assignee: 'u1',
+      label: 't1',
       closed: 'open' as const,
     };
 

@@ -33610,6 +33610,289 @@ const docTemplate = `{
                 ]
             }
         },
+        "/storyboards/{storyboardId}/stories/{storyId}/attachments": {
+            "get": {
+                "description": "get the files attached to a storyboard story, oldest first, with how much of the storyboard's room is used",
+                "produces": [
+                    "application/json"
+                ],
+                "summary": "Get Storyboard Story Attachments",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the story ID",
+                        "name": "storyId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ItemAttachmentList"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "attaches the file sent as the request body, with its name in the name query parameter. Allowed are\npng, jpg, jpeg, gif, webp, txt, md, json, pdf, doc and docx files, whose content has to be of the type\nthe name says. The body is sent as application/octet-stream. Files are not scanned for viruses.\nOnly available when feature.storyboard_attachments is on and files are kept in a directory or a bucket,\nand when subscriptions are on, only for subscribed users, owners and teams.",
+                "consumes": [
+                    "application/octet-stream"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "summary": "Attach File To Storyboard Story",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the story ID",
+                        "name": "storyId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the file name",
+                        "name": "name",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "description": "the file",
+                        "name": "file",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ItemAttachment"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "413": {
+                        "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/storyboards/{storyboardId}/stories/{storyId}/attachments/{attachmentId}": {
+            "get": {
+                "description": "downloads a file attached to a storyboard story. It is always sent as a download, never to be shown in a page.",
+                "produces": [
+                    "application/octet-stream"
+                ],
+                "summary": "Download Storyboard Story Attachment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the story ID",
+                        "name": "storyId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the attachment ID",
+                        "name": "attachmentId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes a file from a storyboard story, only for who attached it and facilitators",
+                "produces": [
+                    "application/json"
+                ],
+                "summary": "Remove Storyboard Story Attachment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the story ID",
+                        "name": "storyId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the attachment ID",
+                        "name": "attachmentId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/storyboards/{storyboardId}/stories/{storyId}/closed": {
             "put": {
                 "description": "Updates a story closed in a storyboard, done by setting the status to done or back to todo. Use the story status instead",
@@ -52969,6 +53252,13 @@ const docTemplate = `{
                 "joinCode": {
                     "type": "string"
                 },
+                "labels": {
+                    "description": "Labels is the palette of labels stories are given",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.StoryboardLabel"
+                    }
+                },
                 "name": {
                     "type": "string"
                 },
@@ -52984,6 +53274,13 @@ const docTemplate = `{
                 "projectId": {
                     "description": "ProjectID is the project the storyboard belongs to, empty unless it belongs to exactly one",
                     "type": "string"
+                },
+                "projectUsers": {
+                    "description": "ProjectUsers are the members of the storyboard's project, who a story can be assigned to as well as the\nstoryboard's own users",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.StoryboardUser"
+                    }
                 },
                 "releases": {
                     "type": "array",
@@ -53037,6 +53334,20 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.StoryboardCriterion": {
+            "type": "object",
+            "properties": {
+                "done": {
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "text": {
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.StoryboardGoal": {
             "type": "object",
             "properties": {
@@ -53062,6 +53373,20 @@ const docTemplate = `{
                     }
                 },
                 "sort_order": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.StoryboardLabel": {
+            "type": "object",
+            "properties": {
+                "color": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
                     "type": "string"
                 }
             }
@@ -53108,6 +53433,14 @@ const docTemplate = `{
         "thunderdome.StoryboardStory": {
             "type": "object",
             "properties": {
+                "assignee_id": {
+                    "description": "AssigneeID is the user the story is assigned to, nil while it has none",
+                    "type": "string"
+                },
+                "attachment_count": {
+                    "description": "AttachmentCount is how many files are attached to the story",
+                    "type": "integer"
+                },
                 "closed": {
                     "description": "Closed is derived from Status, it is true when the story is done",
                     "type": "boolean"
@@ -53124,8 +53457,33 @@ const docTemplate = `{
                 "content": {
                     "type": "string"
                 },
+                "criteria": {
+                    "description": "Criteria are the acceptance criteria of the story, done or not",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.StoryboardCriterion"
+                    }
+                },
+                "depends_on": {
+                    "description": "DependsOn are the stories that have to be done before this one",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "due_date": {
+                    "description": "DueDate is a YYYY-MM-DD date, nil while the story has none",
+                    "type": "string"
+                },
                 "id": {
                     "type": "string"
+                },
+                "label_ids": {
+                    "description": "LabelIDs are the labels of the storyboard the story is given",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
                 "link": {
                     "type": "string"

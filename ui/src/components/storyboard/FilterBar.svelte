@@ -4,7 +4,8 @@
   import { useBoardView } from './boardView.svelte';
   import { STORY_STATUSES } from './filters';
   import { UNSCHEDULED } from './releases';
-  import { countFilters } from './filters';
+  import { useStoryData } from './storyData';
+  import { UNASSIGNED, countFilters } from './filters';
   import type { ColorLegend, StoryboardPersona, StoryboardRelease, StoryboardStoryStatus } from '../../types/storyboard';
   import type { ClosedFilter, LinkFilter, PointsFilter } from './filters';
 
@@ -22,6 +23,7 @@
   let { colorLegend, personas, releases, hits, onJump, filtersOpen, onToggleFilters }: Props = $props();
 
   const view = useBoardView();
+  const data = useStoryData();
 
   let searchInput: HTMLInputElement | undefined = $state();
 
@@ -282,6 +284,45 @@
         <option value="closed">{$LL.storyboardFilterClosed()}</option>
       </select>
     </div>
+
+    {#if data.assignees().length > 0}
+      <div class="flex flex-col gap-1">
+        <label for="filter-assignee" class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+          {$LL.storyboardAssignee()}
+        </label>
+        <select
+          id="filter-assignee"
+          class={selectClasses}
+          value={view.filter.assignee}
+          onchange={e => view.setFilter({ ...view.filter, assignee: e.currentTarget.value })}
+        >
+          <option value="">{$LL.storyboardFilterAny()}</option>
+          <option value={UNASSIGNED}>{$LL.storyboardUnassigned()}</option>
+          {#each data.assignees() as person (person.id)}
+            <option value={person.id}>{person.name}</option>
+          {/each}
+        </select>
+      </div>
+    {/if}
+
+    {#if data.labels().length > 0}
+      <div class="flex flex-col gap-1">
+        <label for="filter-label" class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+          {$LL.storyboardLabels()}
+        </label>
+        <select
+          id="filter-label"
+          class={selectClasses}
+          value={view.filter.label}
+          onchange={e => view.setFilter({ ...view.filter, label: e.currentTarget.value })}
+        >
+          <option value="">{$LL.storyboardFilterAny()}</option>
+          {#each data.labels() as label (label.id)}
+            <option value={label.id}>{label.name}</option>
+          {/each}
+        </select>
+      </div>
+    {/if}
 
     {#if releases.length > 0}
       <div class="flex flex-col gap-1">

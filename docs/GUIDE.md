@@ -591,8 +591,37 @@ storyboard belongs to. A story that is done is closed.
 - Color
 - Status
 - Release (once the storyboard has releases)
+- Assignee, due date and labels
+- Acceptance criteria, notes and dependencies
 - Content
 - Discussion
+
+#### Story details
+
+A story can carry more than a name and a description. These are all set in the story, and the cards show them as small
+badges. Everyone on the storyboard sees the changes as they are made.
+
+- **Assignee** is anyone on the storyboard, or, when the storyboard belongs to a project, anyone who is a member of the
+  project. A story assigned to someone who has since left shows as **Former member**.
+- **Due date** shows on the card in red once it has passed and in yellow when it is within two days. A story that is done
+  is never late.
+- **Labels** are labels from a palette that belongs to the storyboard, with a name and a color each. Add one while giving
+  a story its labels, or choose **Manage labels** in **Storyboard Settings** to rename, recolor and delete them. Deleting a
+  label takes it off every story. A story has up to 10 labels, and a storyboard up to 50.
+- **Acceptance criteria** are a checklist. The card shows how many are done.
+- **Notes** record a risk, question, dependency or assumption about the story. The card counts each kind. Whoever wrote
+  a note, and the facilitators, can remove it.
+- **Dependencies** list the stories that have to be done first. The card shows a lock with the number of those that
+  aren't done yet, and hovering a card outlines the stories it waits on and the ones that wait on it. A story that is
+  scheduled into a release before one it waits on, or that is in a release while that one isn't scheduled, is marked
+  with a warning, in the card and the story. A dependency can't be made on the story itself, on a story of another
+  storyboard, or in a loop.
+- **Attachments** are files kept with the story. They are off unless the server enables them, and then only for people
+  with a subscription of their own or through their team or organization, when subscriptions are on. See
+  [Storyboard attachments](CONFIGURATION.md#storyboard-attachments).
+
+The **Filters** can also show only the stories of one assignee, or of none, or with one label, and the JSON, CSV and XML
+exports include the assignee, due date, labels and criteria.
 
 ### Releases
 

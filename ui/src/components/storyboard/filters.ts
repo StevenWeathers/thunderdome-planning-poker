@@ -21,8 +21,15 @@ export type StoryFilter = {
   link: LinkFilter;
   /** a release id, or UNSCHEDULED, empty for any */
   release: string;
+  /** a user id, or UNASSIGNED, empty for anyone */
+  assignee: string;
+  /** a label id, empty for any */
+  label: string;
   closed: ClosedFilter;
 };
+
+/** the filter value for the stories nobody is assigned to */
+export const UNASSIGNED = 'none';
 
 export const STORY_STATUSES: StoryboardStoryStatus[] = ['todo', 'in_progress', 'done'];
 
@@ -33,6 +40,8 @@ export const emptyFilter = (): StoryFilter => ({
   points: 'any',
   link: 'any',
   release: '',
+  assignee: '',
+  label: '',
   closed: 'all',
 });
 
@@ -49,6 +58,8 @@ export function countFilters(filter: StoryFilter): number {
     filter.points !== 'any',
     filter.link !== 'any',
     filter.release !== '',
+    filter.assignee !== '',
+    filter.label !== '',
     filter.closed !== 'all',
   ].filter(Boolean).length;
 }
@@ -72,6 +83,8 @@ export function parseFilterQuery(query: string): { filter: StoryFilter; search: 
       points: oneOf(params.get('points'), ['any', 'set', 'none'], 'any'),
       link: oneOf(params.get('link'), ['any', 'linked', 'unlinked'], 'any'),
       release: params.get('release') ?? '',
+      assignee: params.get('assignee') ?? '',
+      label: params.get('label') ?? '',
       closed: oneOf(params.get('closed'), ['all', 'open', 'closed'], 'all'),
     },
     search: params.get('q') ?? '',
@@ -89,6 +102,8 @@ export function filterQuery(filter: StoryFilter, search: string, current = ''): 
   set('points', filter.points === 'any' ? '' : filter.points);
   set('link', filter.link === 'any' ? '' : filter.link);
   set('release', filter.release);
+  set('assignee', filter.assignee);
+  set('label', filter.label);
   set('closed', filter.closed === 'all' ? '' : filter.closed);
   set('q', search.trim());
 
@@ -131,6 +146,15 @@ export function matchesFilter(
     return false;
   }
   if (filter.closed === 'closed' && !story.closed) {
+    return false;
+  }
+  if (filter.assignee === UNASSIGNED && story.assignee_id) {
+    return false;
+  }
+  if (filter.assignee !== '' && filter.assignee !== UNASSIGNED && story.assignee_id !== filter.assignee) {
+    return false;
+  }
+  if (filter.label !== '' && !(story.label_ids ?? []).includes(filter.label)) {
     return false;
   }
   if (filter.release !== '') {

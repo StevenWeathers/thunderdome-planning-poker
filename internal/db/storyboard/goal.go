@@ -244,7 +244,15 @@ func (d *Service) GetStoryboardGoals(storyboardID string) []*thunderdome.Storybo
                         json_agg(stcm ORDER BY stcm.created_date) FILTER (WHERE stcm.id IS NOT NULL), '[]'
                     ) AS comments,
                     (SELECT COALESCE(json_agg(to_jsonb(sn) - 'storyboard_id' ORDER BY sn.created_date), '[]')
-                        FROM thunderdome.storyboard_story_note sn WHERE sn.story_id = ss.id) AS notes
+                        FROM thunderdome.storyboard_story_note sn WHERE sn.story_id = ss.id) AS notes,
+                    (SELECT COALESCE(json_agg(stg.label_id ORDER BY stg.label_id), '[]')
+                        FROM thunderdome.storyboard_story_label stg WHERE stg.story_id = ss.id) AS label_ids,
+                    (SELECT COALESCE(json_agg(json_build_object('id', sc2.id, 'text', sc2.text, 'done', sc2.done)
+                        ORDER BY sc2.created_date, sc2.id), '[]')
+                        FROM thunderdome.storyboard_story_criterion sc2 WHERE sc2.story_id = ss.id) AS criteria,
+                    (SELECT COALESCE(json_agg(sd.depends_on_id ORDER BY sd.depends_on_id), '[]')
+                        FROM thunderdome.storyboard_story_dependency sd WHERE sd.story_id = ss.id) AS depends_on,
+                    (SELECT count(*) FROM thunderdome.storyboard_story_attachment sa WHERE sa.story_id = ss.id) AS attachment_count
                 FROM thunderdome.storyboard_story ss
                 LEFT JOIN thunderdome.storyboard_story_comment stcm ON stcm.story_id = ss.id
                 GROUP BY ss.id

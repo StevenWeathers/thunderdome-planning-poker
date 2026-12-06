@@ -3426,6 +3426,204 @@ type RootTranslation = {
 	 */
 	storyboardStoryRelease: string
 	/**
+	 * A​s​s​i​g​n​e​e
+	 */
+	storyboardAssignee: string
+	/**
+	 * A​s​s​i​g​n​e​d​ ​t​o​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	storyboardAssignedTo: RequiredParams<'name'>
+	/**
+	 * F​o​r​m​e​r​ ​m​e​m​b​e​r
+	 */
+	storyboardAssigneeUnknown: string
+	/**
+	 * U​n​a​s​s​i​g​n​e​d
+	 */
+	storyboardUnassigned: string
+	/**
+	 * D​u​e​ ​d​a​t​e
+	 */
+	storyboardDueDate: string
+	/**
+	 * D​u​e​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 */
+	storyboardDue: RequiredParams<'date'>
+	/**
+	 * C​l​e​a​r​ ​d​u​e​ ​d​a​t​e
+	 */
+	storyboardDueDateClear: string
+	/**
+	 * L​a​b​e​l​s
+	 */
+	storyboardLabels: string
+	/**
+	 * N​o​ ​l​a​b​e​l​s​ ​y​e​t​.​ ​A​d​d​ ​o​n​e​ ​b​e​l​o​w​.
+	 */
+	storyboardLabelsEmpty: string
+	/**
+	 * N​e​w​ ​l​a​b​e​l
+	 */
+	storyboardLabelNew: string
+	/**
+	 * A​d​d​ ​l​a​b​e​l
+	 */
+	storyboardLabelAdd: string
+	/**
+	 * A​d​d​ ​a​ ​l​a​b​e​l
+	 */
+	storyboardLabelAddHeading: string
+	/**
+	 * L​a​b​e​l​ ​n​a​m​e
+	 */
+	storyboardLabelName: string
+	/**
+	 * L​a​b​e​l​ ​c​o​l​o​r
+	 */
+	storyboardLabelColor: string
+	/**
+	 * G​r​a​y
+	 */
+	storyboardLabelColorGray: string
+	/**
+	 * D​e​l​e​t​e​ ​l​a​b​e​l​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	storyboardLabelDelete: RequiredParams<'name'>
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​l​a​b​e​l​?​ ​I​t​ ​i​s​ ​r​e​m​o​v​e​d​ ​f​r​o​m​ ​e​v​e​r​y​ ​s​t​o​r​y​ ​t​h​a​t​ ​h​a​s​ ​i​t​.
+	 */
+	storyboardLabelDeleteConfirm: string
+	/**
+	 * M​a​n​a​g​e​ ​L​a​b​e​l​s
+	 */
+	storyboardManageLabels: string
+	/**
+	 * A​c​c​e​p​t​a​n​c​e​ ​C​r​i​t​e​r​i​a
+	 */
+	storyboardCriteria: string
+	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​d​o​n​e
+	 * @param {number} done
+	 * @param {number} total
+	 */
+	storyboardCriteriaProgress: RequiredParams<'done' | 'total'>
+	/**
+	 * C​r​i​t​e​r​i​o​n​ ​t​e​x​t
+	 */
+	storyboardCriterionText: string
+	/**
+	 * A​d​d​ ​a​ ​c​r​i​t​e​r​i​o​n
+	 */
+	storyboardCriterionPlaceholder: string
+	/**
+	 * A​d​d​ ​c​r​i​t​e​r​i​o​n
+	 */
+	storyboardCriterionAdd: string
+	/**
+	 * R​e​m​o​v​e​ ​c​r​i​t​e​r​i​o​n​ ​{​t​e​x​t​}
+	 * @param {string} text
+	 */
+	storyboardCriterionRemove: RequiredParams<'text'>
+	/**
+	 * N​o​t​e​s
+	 */
+	storyboardNotes: string
+	/**
+	 * N​o​ ​n​o​t​e​s​ ​y​e​t​.
+	 */
+	storyboardNotesEmpty: string
+	/**
+	 * K​i​n​d​ ​o​f​ ​n​o​t​e
+	 */
+	storyboardNoteKind: string
+	/**
+	 * A​d​d​ ​a​ ​n​o​t​e
+	 */
+	storyboardNotePlaceholder: string
+	/**
+	 * A​d​d​ ​n​o​t​e
+	 */
+	storyboardNoteAdd: string
+	/**
+	 * R​e​m​o​v​e​ ​n​o​t​e​ ​{​t​e​x​t​}
+	 * @param {string} text
+	 */
+	storyboardNoteRemove: RequiredParams<'text'>
+	/**
+	 * R​i​s​k
+	 */
+	storyboardNoteRisk: string
+	/**
+	 * Q​u​e​s​t​i​o​n
+	 */
+	storyboardNoteQuestion: string
+	/**
+	 * D​e​p​e​n​d​e​n​c​y
+	 */
+	storyboardNoteDependency: string
+	/**
+	 * A​s​s​u​m​p​t​i​o​n
+	 */
+	storyboardNoteAssumption: string
+	/**
+	 * {​c​o​u​n​t​}​ ​{​k​i​n​d​}
+	 * @param {number} count
+	 * @param {string} kind
+	 */
+	storyboardNoteKindCount: RequiredParams<'count' | 'kind'>
+	/**
+	 * D​e​p​e​n​d​e​n​c​i​e​s
+	 */
+	storyboardDependencies: string
+	/**
+	 * W​a​i​t​s​ ​o​n
+	 */
+	storyboardDependsOn: string
+	/**
+	 * H​o​l​d​s​ ​u​p
+	 */
+	storyboardBlocks: string
+	/**
+	 * D​o​e​s​ ​n​o​t​ ​w​a​i​t​ ​o​n​ ​a​n​y​ ​s​t​o​r​y​.
+	 */
+	storyboardDependencyNone: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​s​t​o​r​y
+	 */
+	storyboardDependencyPick: string
+	/**
+	 * A​d​d​ ​d​e​p​e​n​d​e​n​c​y
+	 */
+	storyboardDependencyAdd: string
+	/**
+	 * R​e​m​o​v​e​ ​d​e​p​e​n​d​e​n​c​y​ ​o​n​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	storyboardDependencyRemove: RequiredParams<'name'>
+	/**
+	 * U​n​t​i​t​l​e​d​ ​s​t​o​r​y
+	 */
+	storyboardDependencyUnnamed: string
+	/**
+	 * W​a​i​t​i​n​g​ ​o​n​ ​{​c​o​u​n​t​}​ ​u​n​f​i​n​i​s​h​e​d​:​ ​{​n​a​m​e​s​}
+	 * @param {number} count
+	 * @param {string} names
+	 */
+	storyboardDependencyBlocked: RequiredParams<'count' | 'names'>
+	/**
+	 * S​c​h​e​d​u​l​e​d​ ​b​e​f​o​r​e​ ​a​ ​s​t​o​r​y​ ​i​t​ ​d​e​p​e​n​d​s​ ​o​n​:​ ​{​n​a​m​e​s​}
+	 * @param {string} names
+	 */
+	storyboardDependencyConflict: RequiredParams<'names'>
+	/**
+	 * {​c​o​u​n​t​}​ ​a​t​t​a​c​h​e​d​ ​f​i​l​e​s
+	 * @param {number} count
+	 */
+	storyboardAttachmentCount: RequiredParams<'count'>
+	/**
 	 * {​p​o​i​n​t​s​}​ ​p​t​s
 	 * @param {number} points
 	 */
@@ -13766,6 +13964,190 @@ export type TranslationFunctions = {
 	 * Release
 	 */
 	storyboardStoryRelease: () => LocalizedString
+	/**
+	 * Assignee
+	 */
+	storyboardAssignee: () => LocalizedString
+	/**
+	 * Assigned to {name}
+	 */
+	storyboardAssignedTo: (arg: { name: string }) => LocalizedString
+	/**
+	 * Former member
+	 */
+	storyboardAssigneeUnknown: () => LocalizedString
+	/**
+	 * Unassigned
+	 */
+	storyboardUnassigned: () => LocalizedString
+	/**
+	 * Due date
+	 */
+	storyboardDueDate: () => LocalizedString
+	/**
+	 * Due {date}
+	 */
+	storyboardDue: (arg: { date: string }) => LocalizedString
+	/**
+	 * Clear due date
+	 */
+	storyboardDueDateClear: () => LocalizedString
+	/**
+	 * Labels
+	 */
+	storyboardLabels: () => LocalizedString
+	/**
+	 * No labels yet. Add one below.
+	 */
+	storyboardLabelsEmpty: () => LocalizedString
+	/**
+	 * New label
+	 */
+	storyboardLabelNew: () => LocalizedString
+	/**
+	 * Add label
+	 */
+	storyboardLabelAdd: () => LocalizedString
+	/**
+	 * Add a label
+	 */
+	storyboardLabelAddHeading: () => LocalizedString
+	/**
+	 * Label name
+	 */
+	storyboardLabelName: () => LocalizedString
+	/**
+	 * Label color
+	 */
+	storyboardLabelColor: () => LocalizedString
+	/**
+	 * Gray
+	 */
+	storyboardLabelColorGray: () => LocalizedString
+	/**
+	 * Delete label {name}
+	 */
+	storyboardLabelDelete: (arg: { name: string }) => LocalizedString
+	/**
+	 * Delete this label? It is removed from every story that has it.
+	 */
+	storyboardLabelDeleteConfirm: () => LocalizedString
+	/**
+	 * Manage Labels
+	 */
+	storyboardManageLabels: () => LocalizedString
+	/**
+	 * Acceptance Criteria
+	 */
+	storyboardCriteria: () => LocalizedString
+	/**
+	 * {done} of {total} done
+	 */
+	storyboardCriteriaProgress: (arg: { done: number, total: number }) => LocalizedString
+	/**
+	 * Criterion text
+	 */
+	storyboardCriterionText: () => LocalizedString
+	/**
+	 * Add a criterion
+	 */
+	storyboardCriterionPlaceholder: () => LocalizedString
+	/**
+	 * Add criterion
+	 */
+	storyboardCriterionAdd: () => LocalizedString
+	/**
+	 * Remove criterion {text}
+	 */
+	storyboardCriterionRemove: (arg: { text: string }) => LocalizedString
+	/**
+	 * Notes
+	 */
+	storyboardNotes: () => LocalizedString
+	/**
+	 * No notes yet.
+	 */
+	storyboardNotesEmpty: () => LocalizedString
+	/**
+	 * Kind of note
+	 */
+	storyboardNoteKind: () => LocalizedString
+	/**
+	 * Add a note
+	 */
+	storyboardNotePlaceholder: () => LocalizedString
+	/**
+	 * Add note
+	 */
+	storyboardNoteAdd: () => LocalizedString
+	/**
+	 * Remove note {text}
+	 */
+	storyboardNoteRemove: (arg: { text: string }) => LocalizedString
+	/**
+	 * Risk
+	 */
+	storyboardNoteRisk: () => LocalizedString
+	/**
+	 * Question
+	 */
+	storyboardNoteQuestion: () => LocalizedString
+	/**
+	 * Dependency
+	 */
+	storyboardNoteDependency: () => LocalizedString
+	/**
+	 * Assumption
+	 */
+	storyboardNoteAssumption: () => LocalizedString
+	/**
+	 * {count} {kind}
+	 */
+	storyboardNoteKindCount: (arg: { count: number, kind: string }) => LocalizedString
+	/**
+	 * Dependencies
+	 */
+	storyboardDependencies: () => LocalizedString
+	/**
+	 * Waits on
+	 */
+	storyboardDependsOn: () => LocalizedString
+	/**
+	 * Holds up
+	 */
+	storyboardBlocks: () => LocalizedString
+	/**
+	 * Does not wait on any story.
+	 */
+	storyboardDependencyNone: () => LocalizedString
+	/**
+	 * Choose a story
+	 */
+	storyboardDependencyPick: () => LocalizedString
+	/**
+	 * Add dependency
+	 */
+	storyboardDependencyAdd: () => LocalizedString
+	/**
+	 * Remove dependency on {name}
+	 */
+	storyboardDependencyRemove: (arg: { name: string }) => LocalizedString
+	/**
+	 * Untitled story
+	 */
+	storyboardDependencyUnnamed: () => LocalizedString
+	/**
+	 * Waiting on {count} unfinished: {names}
+	 */
+	storyboardDependencyBlocked: (arg: { count: number, names: string }) => LocalizedString
+	/**
+	 * Scheduled before a story it depends on: {names}
+	 */
+	storyboardDependencyConflict: (arg: { names: string }) => LocalizedString
+	/**
+	 * {count} attached files
+	 */
+	storyboardAttachmentCount: (arg: { count: number }) => LocalizedString
 	/**
 	 * {points} pts
 	 */
