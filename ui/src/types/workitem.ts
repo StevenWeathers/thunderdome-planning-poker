@@ -430,3 +430,13 @@ export interface ItemFormSubmission {
   labels?: string[];
   storyPoints?: string;
 }
+
+/** what a project does on its own, each thing off until it is set */
+export interface ProjectAutomation {
+  /** done work is archived after this many days, null for off */
+  archiveDoneAfterDays: number | null;
+  /** a parent gets a done status once everything under it is done */
+  closeParentWhenDone: boolean;
+  /** who new work is assigned to when nobody is named, empty for nobody */
+  defaultAssigneeId: string;
+}

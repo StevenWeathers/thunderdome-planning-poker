@@ -249,6 +249,8 @@ type ItemInput struct {
 	ActorIsAdmin bool
 	// ActorIsProjectAdmin is set for project and global admins, who may take an item out of a released release
 	ActorIsProjectAdmin bool
+	// SkipDefaultAssignee keeps a new item from being given the project's default assignee, for a copy of an item
+	SkipDefaultAssignee bool
 	// TemplateID is the item template a new item is made from, which adds its sub-items. Only creating reads it.
 	TemplateID string
 }

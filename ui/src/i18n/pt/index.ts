@@ -2342,6 +2342,26 @@ const pt: Translation = {
   itemFormRateLimited: 'Você enviou muitos formulários para este projeto. Tente novamente mais tarde.',
   itemFormSubscribe: 'Os formulários de pedido são para projetos com assinatura.',
   itemFormTypeRequired: 'Um formulário de pedido precisa de um tipo.',
+  automationTitle: 'Automação',
+  automationDescription:
+    'Deixe o projeto cuidar sozinho de algumas coisas. O que ele altera aparece no histórico do item de trabalho como automação.',
+  automationArchive: 'Arquivar o trabalho concluído há algum tempo',
+  automationArchiveHint:
+    'O trabalho é arquivado, com o que está abaixo dele, quando ele e tudo abaixo estão concluídos e nenhum mudou de estado nos dias definidos. O trabalho arquivado pode ser restaurado.',
+  automationArchiveDays: 'Dias',
+  automationCloseParent: 'Fechar um item pai quando tudo abaixo dele estiver concluído',
+  automationCloseParentHint:
+    'O pai recebe o primeiro estado de concluído que o seu fluxo de trabalho permite. Se não permitir nenhum, ele fica como está e o histórico registra isso.',
+  automationDefaultAssignee: 'Responsável padrão',
+  automationDefaultAssigneeHint:
+    'O trabalho novo vai para esta pessoa quando ninguém é indicado. Cópias de itens de trabalho e importações ficam como estão.',
+  automationNoAssignee: 'Ninguém',
+  automationSaved: 'A automação foi salva',
+  automationSaveError: 'Não foi possível salvar a automação',
+  automationInvalid: 'Essa pessoa não pode ser atribuída ao trabalho deste projeto',
+  automationLoadError: 'Não foi possível carregar a automação',
+  workItemHistoryStatusSkippedAutomation:
+    'A automação não conseguiu mover o item para {status:string} por causa do seu fluxo de trabalho',
   itemTemplateDeleted: 'O modelo foi excluído',
   itemTemplateDeleteError: 'Não foi possível excluir o modelo',
   itemTemplateDeleteConfirm: 'Excluir o modelo {name}? Os itens de trabalho criados com ele permanecem como estão.',

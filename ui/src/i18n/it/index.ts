@@ -2347,6 +2347,26 @@ const it: Translation = {
   itemFormRateLimited: 'Hai inviato molti moduli a questo progetto. Riprova più tardi.',
   itemFormSubscribe: 'I moduli di richiesta sono per i progetti con abbonamento.',
   itemFormTypeRequired: 'Un modulo di richiesta ha bisogno di un tipo.',
+  automationTitle: 'Automazione',
+  automationDescription:
+    "Lascia che il progetto si occupi da solo di alcune cose. Ciò che modifica compare nella cronologia dell'elemento di lavoro come automazione.",
+  automationArchive: 'Archivia il lavoro completato da tempo',
+  automationArchiveHint:
+    'Il lavoro viene archiviato, con ciò che contiene, quando esso e tutto ciò che ha sotto sono completati e nessuno ha cambiato stato per i giorni indicati. Il lavoro archiviato può essere ripristinato.',
+  automationArchiveDays: 'Giorni',
+  automationCloseParent: 'Chiudi un elemento padre quando tutto ciò che ha sotto è completato',
+  automationCloseParentHint:
+    "Il padre riceve il primo stato di completamento che il suo flusso di lavoro consente. Se non ne consente nessuno, resta com'è e la cronologia lo indica.",
+  automationDefaultAssignee: 'Assegnatario predefinito',
+  automationDefaultAssigneeHint:
+    'Il nuovo lavoro va a questa persona quando nessuno è indicato. Le copie di elementi di lavoro e le importazioni restano come sono.',
+  automationNoAssignee: 'Nessuno',
+  automationSaved: "L'automazione è stata salvata",
+  automationSaveError: "Impossibile salvare l'automazione",
+  automationInvalid: 'Questa persona non può essere assegnata al lavoro di questo progetto',
+  automationLoadError: "Impossibile caricare l'automazione",
+  workItemHistoryStatusSkippedAutomation:
+    "L'automazione non ha potuto spostare l'elemento in {status:string} a causa del suo flusso di lavoro",
   itemTemplateDeleted: 'Il modello è stato eliminato',
   itemTemplateDeleteError: 'Impossibile eliminare il modello',
   itemTemplateDeleteConfirm: 'Eliminare il modello {name}? Gli elementi di lavoro creati con esso restano invariati.',

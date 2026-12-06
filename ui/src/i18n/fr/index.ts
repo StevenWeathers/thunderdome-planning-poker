@@ -2359,6 +2359,26 @@ const fr: Translation = {
   itemFormRateLimited: 'Vous avez envoyé beaucoup de formulaires à ce projet. Réessayez plus tard.',
   itemFormSubscribe: 'Les formulaires de demande sont réservés aux projets abonnés.',
   itemFormTypeRequired: 'Un formulaire de demande a besoin d’un type.',
+  automationTitle: 'Automatisation',
+  automationDescription:
+    "Laissez le projet s'occuper de certaines choses seul. Ce qu'il modifie apparaît dans l'historique de l'élément de travail comme automatisation.",
+  automationArchive: 'Archiver le travail terminé depuis un moment',
+  automationArchiveHint:
+    "Le travail est archivé, avec ce qu'il contient, quand lui et tout ce qui est dessous sont terminés et qu'aucun n'a changé de statut pendant le nombre de jours indiqué. Le travail archivé peut être restauré.",
+  automationArchiveDays: 'Jours',
+  automationCloseParent: 'Fermer un parent quand tout ce qui est dessous est terminé',
+  automationCloseParentHint:
+    "Le parent reçoit le premier statut terminé que son flux de travail autorise. Si celui-ci n'en autorise aucun, il reste tel quel et l'historique l'indique.",
+  automationDefaultAssignee: 'Responsable par défaut',
+  automationDefaultAssigneeHint:
+    "Le nouveau travail va à cette personne quand personne n'est désigné. Les copies d'éléments de travail et les imports restent tels quels.",
+  automationNoAssignee: 'Personne',
+  automationSaved: "L'automatisation a été enregistrée",
+  automationSaveError: "L'automatisation n'a pas pu être enregistrée",
+  automationInvalid: 'Cette personne ne peut pas être affectée au travail de ce projet',
+  automationLoadError: "L'automatisation n'a pas pu être chargée",
+  workItemHistoryStatusSkippedAutomation:
+    "L'automatisation n'a pas pu déplacer l'élément vers {status:string} à cause de son flux de travail",
   itemTemplateDeleted: 'Le modèle a été supprimé',
   itemTemplateDeleteError: "Le modèle n'a pas pu être supprimé",
   itemTemplateDeleteConfirm: 'Supprimer le modèle {name} ? Les éléments de travail créés avec restent tels quels.',

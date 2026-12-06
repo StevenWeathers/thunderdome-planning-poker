@@ -9259,6 +9259,67 @@ type RootTranslation = {
 	 */
 	itemFormTypeRequired: string
 	/**
+	 * A​u​t​o​m​a​t​i​o​n
+	 */
+	automationTitle: string
+	/**
+	 * L​e​t​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​t​a​k​e​ ​c​a​r​e​ ​o​f​ ​s​o​m​e​ ​t​h​i​n​g​s​ ​o​n​ ​i​t​s​ ​o​w​n​.​ ​W​h​a​t​ ​i​t​ ​c​h​a​n​g​e​s​ ​i​s​ ​s​h​o​w​n​ ​i​n​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​ ​h​i​s​t​o​r​y​ ​a​s​ ​a​u​t​o​m​a​t​i​o​n​.
+	 */
+	automationDescription: string
+	/**
+	 * A​r​c​h​i​v​e​ ​w​o​r​k​ ​t​h​a​t​ ​h​a​s​ ​b​e​e​n​ ​d​o​n​e​ ​f​o​r​ ​a​ ​w​h​i​l​e
+	 */
+	automationArchive: string
+	/**
+	 * W​o​r​k​ ​i​s​ ​a​r​c​h​i​v​e​d​,​ ​w​i​t​h​ ​w​h​a​t​ ​i​s​ ​u​n​d​e​r​ ​i​t​,​ ​o​n​c​e​ ​i​t​ ​a​n​d​ ​e​v​e​r​y​t​h​i​n​g​ ​u​n​d​e​r​ ​i​t​ ​a​r​e​ ​d​o​n​e​ ​a​n​d​ ​n​o​n​e​ ​h​a​s​ ​c​h​a​n​g​e​d​ ​s​t​a​t​u​s​ ​f​o​r​ ​t​h​e​ ​d​a​y​s​ ​s​e​t​.​ ​A​r​c​h​i​v​e​d​ ​w​o​r​k​ ​c​a​n​ ​b​e​ ​r​e​s​t​o​r​e​d​.
+	 */
+	automationArchiveHint: string
+	/**
+	 * D​a​y​s
+	 */
+	automationArchiveDays: string
+	/**
+	 * C​l​o​s​e​ ​a​ ​p​a​r​e​n​t​ ​w​h​e​n​ ​e​v​e​r​y​t​h​i​n​g​ ​u​n​d​e​r​ ​i​t​ ​i​s​ ​d​o​n​e
+	 */
+	automationCloseParent: string
+	/**
+	 * T​h​e​ ​p​a​r​e​n​t​ ​g​e​t​s​ ​t​h​e​ ​f​i​r​s​t​ ​d​o​n​e​ ​s​t​a​t​u​s​ ​i​t​s​ ​w​o​r​k​f​l​o​w​ ​a​l​l​o​w​s​.​ ​I​f​ ​i​t​s​ ​w​o​r​k​f​l​o​w​ ​a​l​l​o​w​s​ ​n​o​n​e​,​ ​i​t​ ​s​t​a​y​s​ ​a​s​ ​i​t​ ​i​s​ ​a​n​d​ ​t​h​e​ ​h​i​s​t​o​r​y​ ​s​a​y​s​ ​s​o​.
+	 */
+	automationCloseParentHint: string
+	/**
+	 * D​e​f​a​u​l​t​ ​a​s​s​i​g​n​e​e
+	 */
+	automationDefaultAssignee: string
+	/**
+	 * N​e​w​ ​w​o​r​k​ ​g​o​e​s​ ​t​o​ ​t​h​i​s​ ​p​e​r​s​o​n​ ​w​h​e​n​ ​n​o​b​o​d​y​ ​i​s​ ​n​a​m​e​d​.​ ​C​o​p​i​e​s​ ​o​f​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​n​d​ ​i​m​p​o​r​t​s​ ​a​r​e​ ​l​e​f​t​ ​a​s​ ​t​h​e​y​ ​a​r​e​.
+	 */
+	automationDefaultAssigneeHint: string
+	/**
+	 * N​o​ ​o​n​e
+	 */
+	automationNoAssignee: string
+	/**
+	 * T​h​e​ ​a​u​t​o​m​a​t​i​o​n​ ​w​a​s​ ​s​a​v​e​d
+	 */
+	automationSaved: string
+	/**
+	 * T​h​e​ ​a​u​t​o​m​a​t​i​o​n​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​s​a​v​e​d
+	 */
+	automationSaveError: string
+	/**
+	 * T​h​a​t​ ​p​e​r​s​o​n​ ​c​a​n​'​t​ ​b​e​ ​a​s​s​i​g​n​e​d​ ​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t​'​s​ ​w​o​r​k
+	 */
+	automationInvalid: string
+	/**
+	 * T​h​e​ ​a​u​t​o​m​a​t​i​o​n​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​l​o​a​d​e​d
+	 */
+	automationLoadError: string
+	/**
+	 * A​u​t​o​m​a​t​i​o​n​ ​c​o​u​l​d​ ​n​o​t​ ​m​o​v​e​ ​t​h​e​ ​i​t​e​m​ ​t​o​ ​{​s​t​a​t​u​s​}​ ​b​e​c​a​u​s​e​ ​o​f​ ​i​t​s​ ​w​o​r​k​f​l​o​w
+	 * @param {string} status
+	 */
+	workItemHistoryStatusSkippedAutomation: RequiredParams<'status'>
+	/**
 	 * T​h​e​ ​t​e​m​p​l​a​t​e​ ​w​a​s​ ​d​e​l​e​t​e​d
 	 */
 	itemTemplateDeleted: string
@@ -19078,6 +19139,66 @@ export type TranslationFunctions = {
 	 * An intake form needs a type.
 	 */
 	itemFormTypeRequired: () => LocalizedString
+	/**
+	 * Automation
+	 */
+	automationTitle: () => LocalizedString
+	/**
+	 * Let the project take care of some things on its own. What it changes is shown in the work item history as automation.
+	 */
+	automationDescription: () => LocalizedString
+	/**
+	 * Archive work that has been done for a while
+	 */
+	automationArchive: () => LocalizedString
+	/**
+	 * Work is archived, with what is under it, once it and everything under it are done and none has changed status for the days set. Archived work can be restored.
+	 */
+	automationArchiveHint: () => LocalizedString
+	/**
+	 * Days
+	 */
+	automationArchiveDays: () => LocalizedString
+	/**
+	 * Close a parent when everything under it is done
+	 */
+	automationCloseParent: () => LocalizedString
+	/**
+	 * The parent gets the first done status its workflow allows. If its workflow allows none, it stays as it is and the history says so.
+	 */
+	automationCloseParentHint: () => LocalizedString
+	/**
+	 * Default assignee
+	 */
+	automationDefaultAssignee: () => LocalizedString
+	/**
+	 * New work goes to this person when nobody is named. Copies of work items and imports are left as they are.
+	 */
+	automationDefaultAssigneeHint: () => LocalizedString
+	/**
+	 * No one
+	 */
+	automationNoAssignee: () => LocalizedString
+	/**
+	 * The automation was saved
+	 */
+	automationSaved: () => LocalizedString
+	/**
+	 * The automation couldn't be saved
+	 */
+	automationSaveError: () => LocalizedString
+	/**
+	 * That person can't be assigned to this project's work
+	 */
+	automationInvalid: () => LocalizedString
+	/**
+	 * The automation couldn't be loaded
+	 */
+	automationLoadError: () => LocalizedString
+	/**
+	 * Automation could not move the item to {status} because of its workflow
+	 */
+	workItemHistoryStatusSkippedAutomation: (arg: { status: string }) => LocalizedString
 	/**
 	 * The template was deleted
 	 */

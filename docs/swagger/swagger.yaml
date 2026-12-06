@@ -4011,6 +4011,21 @@ definitions:
       updatedAt:
         type: string
     type: object
+  thunderdome.ProjectAutomation:
+    properties:
+      archiveDoneAfterDays:
+        description: ArchiveDoneAfterDays archives work that has been done this many
+          days, with the work under it. Nil is off.
+        type: integer
+      closeParentWhenDone:
+        description: CloseParentWhenDone gives an item the first done status its workflow
+          allows once everything under it is done
+        type: boolean
+      defaultAssigneeId:
+        description: DefaultAssigneeID is who a new work item is assigned to when
+          nobody is named, empty for nobody
+        type: string
+    type: object
   thunderdome.ProjectImport:
     properties:
       baseUrl:
@@ -18380,6 +18395,91 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Project Assignable Users
+      tags:
+      - workItem
+  /projects/{projectId}/automation:
+    get:
+      description: |-
+        gets what the project does on its own: archiving work that has been done for a number of days,
+        closing a parent once everything under it is done, and assigning new work to a default person
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectAutomation'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Automation
+      tags:
+      - workItem
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets what the project does on its own. archiveDoneAfterDays is 1 to 365 or null for off, and
+        defaultAssigneeId is a person who can be assigned to the project's work or empty for nobody. What the
+        automation changes is put in the history of the work items with the source automation. Project admins
+        only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the automation
+        in: body
+        name: automation
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.ProjectAutomation'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectAutomation'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Project Automation
       tags:
       - workItem
   /projects/{projectId}/available-teams:
