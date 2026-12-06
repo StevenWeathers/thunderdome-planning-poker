@@ -483,7 +483,7 @@ func (s *Service) handleCheckinDelete(tc *checkin.Service) http.HandlerFunc {
 // ownershipFailure writes the response when a write was refused or matched nothing, reporting whether it did
 func (s *Service) ownershipFailure(w http.ResponseWriter, r *http.Request, err error) bool {
 	switch err.Error() {
-	case "REQUIRES_COMMENT_OWNER", "REQUIRES_CHECKIN_OWNER", "REQUIRES_KUDO_OWNER":
+	case "REQUIRES_COMMENT_OWNER", "REQUIRES_CHECKIN_OWNER", "REQUIRES_KUDO_OWNER", "REACTION_CHANGE_NOT_ALLOWED":
 		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, err.Error()))
 	case "CHECKIN_COMMENT_NOT_FOUND", "CHECKIN_NOT_FOUND", "RETRO_ACTION_COMMENT_NOT_FOUND":
 		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))

@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"go.uber.org/zap"
 
@@ -786,6 +787,146 @@ func (s *Service) handleRetroActionCommentDelete() http.HandlerFunc {
 		}
 
 		s.Success(w, r, http.StatusOK, action, nil)
+	}
+}
+
+type actionCommentReactionRequestBody struct {
+	Reaction string `json:"reaction" validate:"required,max=32"`
+}
+
+// handleRetroActionCommentReactionAdd handles adding the user's reaction to a retro action item comment
+//
+//	@Summary		Retro Action Item Comment Reaction
+//	@Description	Add a reaction to a retro action item comment
+//	@Param			retroId		path	string								true	"the retro ID"
+//	@Param			actionId	path	string								true	"the action ID"
+//	@Param			commentId	path	string								true	"the comment ID"
+//	@Param			reaction	body	actionCommentReactionRequestBody	true	"comment reaction"
+//	@Tags			retro
+//	@Produce		json
+//	@Success		200	object	standardJsonResponse{}
+//	@Success		404	object	standardJsonResponse{}
+//	@Success		500	object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/retros/{retroId}/actions/{actionId}/comments/{commentId}/reactions [post]
+func (s *Service) handleRetroActionCommentReactionAdd() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var rb = actionCommentReactionRequestBody{}
+		ctx := r.Context()
+		sessionUserID := ctx.Value(contextKeyUserID).(string)
+
+		retroID := r.PathValue("retroId")
+		idErr := validate.Var(retroID, "required,uuid")
+		if idErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			return
+		}
+		actionID := r.PathValue("actionId")
+		idErr = validate.Var(actionID, "required,uuid")
+		if idErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			return
+		}
+		commentID := r.PathValue("commentId")
+		idErr = validate.Var(commentID, "required,uuid")
+		if idErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			return
+		}
+
+		body, bodyErr := io.ReadAll(r.Body)
+		if bodyErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			return
+		}
+		jsonErr := json.Unmarshal(body, &rb)
+		if jsonErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			return
+		}
+		rb.Reaction = strings.TrimSpace(rb.Reaction)
+
+		inputErr := validate.Struct(rb)
+		if inputErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			return
+		}
+
+		actions, err := s.RetroDataSvc.RetroActionCommentReactionAdd(retroID, actionID, commentID, sessionUserID, rb.Reaction)
+		if err != nil {
+			if s.ownershipFailure(w, r, err) {
+				return
+			}
+			s.Logger.Ctx(ctx).Error("handleRetroActionCommentReactionAdd error", zap.Error(err),
+				zap.String("retro_id", retroID), zap.String("action_id", actionID),
+				zap.String("comment_id", commentID), zap.String("session_user_id", sessionUserID))
+			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, actions, nil)
+	}
+}
+
+// handleRetroActionCommentReactionDelete handles removing the user's reaction from a retro action item comment
+//
+//	@Summary		Retro Action Item Comment Reaction Delete
+//	@Description	Remove the user's reaction from a retro action item comment
+//	@Param			retroId		path	string	true	"the retro ID"
+//	@Param			actionId	path	string	true	"the action ID"
+//	@Param			commentId	path	string	true	"the comment ID"
+//	@Param			reactionId	path	string	true	"the reaction ID"
+//	@Tags			retro
+//	@Produce		json
+//	@Success		200	object	standardJsonResponse{}
+//	@Success		403	object	standardJsonResponse{}
+//	@Success		500	object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/retros/{retroId}/actions/{actionId}/comments/{commentId}/reactions/{reactionId} [delete]
+func (s *Service) handleRetroActionCommentReactionDelete() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+		sessionUserID := ctx.Value(contextKeyUserID).(string)
+
+		retroID := r.PathValue("retroId")
+		idErr := validate.Var(retroID, "required,uuid")
+		if idErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			return
+		}
+		actionID := r.PathValue("actionId")
+		idErr = validate.Var(actionID, "required,uuid")
+		if idErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			return
+		}
+		commentID := r.PathValue("commentId")
+		idErr = validate.Var(commentID, "required,uuid")
+		if idErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			return
+		}
+		reactionID := r.PathValue("reactionId")
+		idErr = validate.Var(reactionID, "required,uuid")
+		if idErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			return
+		}
+
+		actions, err := s.RetroDataSvc.RetroActionCommentReactionDelete(retroID, actionID, commentID, reactionID, sessionUserID)
+		if err != nil {
+			if s.ownershipFailure(w, r, err) {
+				return
+			}
+			s.Logger.Ctx(ctx).Error("handleRetroActionCommentReactionDelete error", zap.Error(err),
+				zap.String("retro_id", retroID), zap.String("action_id", actionID),
+				zap.String("comment_id", commentID), zap.String("reaction_id", reactionID),
+				zap.String("session_user_id", sessionUserID))
+			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, actions, nil)
 	}
 }
 

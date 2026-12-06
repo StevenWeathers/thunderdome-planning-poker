@@ -18,6 +18,12 @@ var indentStyle = regexp.MustCompile(`^(40|80|120|160|200|240|280|320)px$`)
 var mentionID = regexp.MustCompile(
 	`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 
+var (
+	checklistRole     = regexp.MustCompile(`^checkbox$`)
+	checklistState    = regexp.MustCompile(`^(true|false)$`)
+	checklistTabindex = regexp.MustCompile(`^-1$`)
+)
+
 // RichTextPolicy is the user generated content policy, plus the formatting
 // produced by the UI's rich text editor that the base policy would strip
 func RichTextPolicy() *bluemonday.Policy {
@@ -35,6 +41,10 @@ func RichTextPolicy() *bluemonday.Policy {
 	p.AllowStyles("white-space").MatchingEnum("pre-wrap").OnElements("span", "strong", "em", "code")
 	// who a work item's description or comment mentions
 	p.AllowAttrs("data-mention").Matching(mentionID).OnElements("span")
+	// checklist items, which is how the editor stores whether one is ticked
+	p.AllowAttrs("role").Matching(checklistRole).OnElements("li")
+	p.AllowAttrs("aria-checked").Matching(checklistState).OnElements("li")
+	p.AllowAttrs("tabindex").Matching(checklistTabindex).OnElements("li")
 	// images pasted into the editor are stored inline
 	p.AllowDataURIImages()
 

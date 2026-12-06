@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
 
@@ -89,6 +90,54 @@ func (s *Service) ItemCommentDelete(ctx context.Context, RetroID string, UserID 
 	}
 
 	items, err := s.RetroService.ItemCommentDelete(RetroID, UserID, rs.CommentID)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	updatedItems, _ := json.Marshal(items)
+	msg := wshub.CreateSocketEvent("items_updated", string(updatedItems), "")
+
+	return nil, msg, nil, false
+}
+
+// ItemCommentReactionAdd creates a retro item comment reaction
+func (s *Service) ItemCommentReactionAdd(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
+	var rs struct {
+		CommentID string `json:"comment_id"`
+		Reaction  string `json:"reaction"`
+	}
+	err := json.Unmarshal([]byte(EventValue), &rs)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	reaction := strings.TrimSpace(rs.Reaction)
+	if reaction == "" || len(reaction) > 32 {
+		return nil, nil, errors.New("INVALID_REACTION"), false
+	}
+
+	items, err := s.RetroService.ItemCommentReactionAdd(RetroID, rs.CommentID, UserID, reaction)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	updatedItems, _ := json.Marshal(items)
+	msg := wshub.CreateSocketEvent("items_updated", string(updatedItems), "")
+
+	return nil, msg, nil, false
+}
+
+// ItemCommentReactionDelete deletes the user's own retro item comment reaction
+func (s *Service) ItemCommentReactionDelete(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
+	var rs struct {
+		ReactionID string `json:"reaction_id"`
+	}
+	err := json.Unmarshal([]byte(EventValue), &rs)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	items, err := s.RetroService.ItemCommentReactionDelete(RetroID, UserID, rs.ReactionID)
 	if err != nil {
 		return nil, nil, err, false
 	}

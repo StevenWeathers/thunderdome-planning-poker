@@ -163,6 +163,26 @@ func TestWritesAreScopedToParent(t *testing.T) {
 		itemCommentID := insertID(t, d, `SELECT id FROM thunderdome.retro_item_comment WHERE item_id = $1`, itemID)
 		step("item comment edit", `SELECT count(*) FROM thunderdome.retro_item_comment WHERE id = $1 AND comment = 'edited'`,
 			itemCommentID, 1, func(r string) { _, _ = svc.ItemCommentEdit(r, userID, itemCommentID, "edited") })
+		itemCommentReactions := `SELECT count(*) FROM thunderdome.retro_item_comment_reaction WHERE comment_id = $1`
+		step("item comment reaction add", itemCommentReactions, itemCommentID, 1,
+			func(r string) { _, _ = svc.ItemCommentReactionAdd(r, itemCommentID, userID, "👍") })
+		// reacting the same way twice keeps the one reaction
+		_, err = svc.ItemCommentReactionAdd(retroID, itemCommentID, userID, "👍")
+		require.NoError(t, err)
+		assert.Equal(t, 1, count(t, d, itemCommentReactions, itemCommentID))
+		// the reaction comes back with the comment it belongs to
+		listedItems := svc.GetRetroItems(retroID)
+		require.Len(t, listedItems, 1)
+		require.Len(t, listedItems[0].Comments, 1)
+		require.Len(t, listedItems[0].Comments[0].Reactions, 1)
+		assert.Equal(t, "👍", listedItems[0].Comments[0].Reactions[0].Reaction)
+		itemCommentReactionID := insertID(t, d, `SELECT id FROM thunderdome.retro_item_comment_reaction WHERE comment_id = $1`, itemCommentID)
+		// only the user who reacted can take the reaction back
+		_, err = svc.ItemCommentReactionDelete(retroID, insertUser(t, d), itemCommentReactionID)
+		assert.Error(t, err)
+		assert.Equal(t, 1, count(t, d, itemCommentReactions, itemCommentID))
+		step("item comment reaction delete", itemCommentReactions, itemCommentID, 0,
+			func(r string) { _, _ = svc.ItemCommentReactionDelete(r, userID, itemCommentReactionID) })
 		step("item comment delete", itemComments, itemID, 0, func(r string) { _, _ = svc.ItemCommentDelete(r, userID, itemCommentID) })
 
 		reactions := `SELECT count(*) FROM thunderdome.retro_item_reaction WHERE item_id = $1`
@@ -181,6 +201,36 @@ func TestWritesAreScopedToParent(t *testing.T) {
 		commentID := insertID(t, d, `SELECT id FROM thunderdome.retro_action_comment WHERE action_id = $1`, actionID)
 		step("action comment edit", `SELECT count(*) FROM thunderdome.retro_action_comment WHERE id = $1 AND comment = 'edited'`,
 			commentID, 1, func(r string) { _, _ = svc.RetroActionCommentEdit(r, actionID, commentID, userID, "edited") })
+		commentReactions := `SELECT count(*) FROM thunderdome.retro_action_comment_reaction WHERE comment_id = $1`
+		step("action comment reaction add", commentReactions, commentID, 1,
+			func(r string) { _, _ = svc.RetroActionCommentReactionAdd(r, actionID, commentID, userID, "👍") })
+		// reacting the same way twice keeps the one reaction
+		_, err = svc.RetroActionCommentReactionAdd(retroID, actionID, commentID, userID, "👍")
+		require.NoError(t, err)
+		assert.Equal(t, 1, count(t, d, commentReactions, commentID))
+		// the reaction comes back with the comment it belongs to
+		_, err = d.DB.Exec(`UPDATE thunderdome.retro SET team_id = $1 WHERE id = $2`, teamID, retroID)
+		require.NoError(t, err)
+		listed, _, err := svc.GetTeamRetroActions(teamID, 10, 0, true)
+		require.NoError(t, err)
+		require.Len(t, listed, 1)
+		require.Len(t, listed[0].Comments, 1)
+		require.Len(t, listed[0].Comments[0].Reactions, 1)
+		assert.Equal(t, "👍", listed[0].Comments[0].Reactions[0].Reaction)
+		commentReactionID := insertID(t, d, `SELECT id FROM thunderdome.retro_action_comment_reaction WHERE comment_id = $1`, commentID)
+		step("action comment reaction delete", commentReactions, commentID, 0, func(r string) {
+			_, _ = svc.RetroActionCommentReactionDelete(r, actionID, commentID, commentReactionID, userID)
+		})
+		// comments are written in the rich text editor, so the HTML is cleaned as it is saved
+		_, err = svc.RetroActionCommentAdd(retroID, actionID, userID, `<p>hi</p><script>x</script>`)
+		require.NoError(t, err)
+		var saved string
+		require.NoError(t, d.DB.QueryRow(
+			`SELECT comment FROM thunderdome.retro_action_comment WHERE action_id = $1 AND comment LIKE '<p>hi%'`,
+			actionID).Scan(&saved))
+		assert.Equal(t, `<p>hi</p>`, saved)
+		_, err = d.DB.Exec(`DELETE FROM thunderdome.retro_action_comment WHERE comment = $1`, saved)
+		require.NoError(t, err)
 		step("action comment delete", comments, actionID, 0, func(r string) { _, _ = svc.RetroActionCommentDelete(r, actionID, commentID, userID) })
 
 		step("action delete", `SELECT count(*) FROM thunderdome.retro_action WHERE id = $1`,

@@ -6,6 +6,14 @@ definitions:
     required:
     - user_id
     type: object
+  http.actionCommentReactionRequestBody:
+    properties:
+      reaction:
+        maxLength: 32
+        type: string
+    required:
+    - reaction
+    type: object
   http.actionCommentRequestBody:
     properties:
       comment:
@@ -4374,6 +4382,25 @@ definitions:
         type: string
       id:
         type: string
+      reactions:
+        items:
+          $ref: '#/definitions/thunderdome.RetroActionCommentReaction'
+        type: array
+      updated_date:
+        type: string
+      user_id:
+        type: string
+    type: object
+  thunderdome.RetroActionCommentReaction:
+    properties:
+      comment_id:
+        type: string
+      created_date:
+        type: string
+      id:
+        type: string
+      reaction:
+        type: string
       updated_date:
         type: string
       user_id:
@@ -4420,6 +4447,25 @@ definitions:
       id:
         type: string
       item_id:
+        type: string
+      reactions:
+        items:
+          $ref: '#/definitions/thunderdome.RetroItemCommentReaction'
+        type: array
+      updated_date:
+        type: string
+      user_id:
+        type: string
+    type: object
+  thunderdome.RetroItemCommentReaction:
+    properties:
+      comment_id:
+        type: string
+      created_date:
+        type: string
+      id:
+        type: string
+      reaction:
         type: string
       updated_date:
         type: string
@@ -26819,6 +26865,95 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Retro Action Item Comment Edit
+      tags:
+      - retro
+  /retros/{retroId}/actions/{actionId}/comments/{commentId}/reactions:
+    post:
+      description: Add a reaction to a retro action item comment
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      - description: the action ID
+        in: path
+        name: actionId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: comment reaction
+        in: body
+        name: reaction
+        required: true
+        schema:
+          $ref: '#/definitions/http.actionCommentReactionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Retro Action Item Comment Reaction
+      tags:
+      - retro
+  /retros/{retroId}/actions/{actionId}/comments/{commentId}/reactions/{reactionId}:
+    delete:
+      description: Remove the user's reaction from a retro action item comment
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      - description: the action ID
+        in: path
+        name: actionId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction ID
+        in: path
+        name: reactionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Retro Action Item Comment Reaction Delete
       tags:
       - retro
   /retros/{retroId}/actions/{actionId}/issues:

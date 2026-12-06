@@ -7,6 +7,7 @@
   import Comment from '../comments/Comment.svelte';
   import CommentEmptyState from '../comments/CommentEmptyState.svelte';
   import CommentForm from '../comments/CommentForm.svelte';
+  import type { EmojiPickerItem } from '../global/emoji-picker';
 
   interface Props {
     toggleComments?: any;
@@ -68,6 +69,27 @@
       }),
     );
   };
+
+  const handleReactionToggle = (commentId: string, reaction: EmojiPickerItem & { currentUserReactionId?: string }) => {
+    if (reaction.currentUserReactionId) {
+      sendSocketEvent(
+        'item_comment_reaction_delete',
+        JSON.stringify({
+          reaction_id: reaction.currentUserReactionId,
+        }),
+      );
+
+      return;
+    }
+
+    sendSocketEvent(
+      'item_comment_reaction_add',
+      JSON.stringify({
+        comment_id: commentId,
+        reaction: reaction.value,
+      }),
+    );
+  };
 </script>
 
 <Modal closeModal={toggleComments} widthClasses="md:w-2/3 lg:w-3/5 xl:w-1/2" ariaLabel={$LL.modalRetroItemComments()}>
@@ -77,13 +99,20 @@
     <CommentsHeader commentsCount={item.comments.length} />
     <div class="flex flex-col gap-3">
       {#each item.comments as comment}
-        <Comment {comment} {userMap} handleEdit={handleCommentEdit} handleDelete={handleCommentDelete} />
+        <Comment
+          rich
+          {comment}
+          {userMap}
+          handleEdit={handleCommentEdit}
+          handleDelete={handleCommentDelete}
+          onReactionToggle={handleReactionToggle}
+        />
       {/each}
     </div>
     {#if item.comments.length === 0}
       <CommentEmptyState description="Be the first to share your thoughts on this retro feedback item." />
     {/if}
 
-    <CommentForm onSubmit={handleSubmitComment} />
+    <CommentForm rich onSubmit={handleSubmitComment} />
   </div>
 </Modal>

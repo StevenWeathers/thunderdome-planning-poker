@@ -7,6 +7,10 @@
   import type { UserDisplay } from '../../types/user';
   import UserAvatar from '../user/UserAvatar.svelte';
   import { useViewOnly } from '../global/viewOnly';
+  import EmojiPicker from '../global/EmojiPicker.svelte';
+  import RichText from '../workitem/RichText.svelte';
+  import CommentEditor from '../workitem/CommentEditor.svelte';
+  import { DEVELOPER_REACTION_OPTIONS, type EmojiPickerItem } from '../global/emoji-picker';
 
   interface Comment {
     comment: string;
@@ -14,22 +18,31 @@
     id: string;
     updated_date: string;
     user_id: string;
+    reactions?: { id: string; reaction: string; user_id: string }[];
   }
+
+  type ReactionToggle = EmojiPickerItem & { currentUserReactionId?: string };
 
   interface Props {
     comment?: Comment;
     userMap?: Map<string, UserDisplay>;
     isAdmin?: boolean;
+    /** the comment is sanitized HTML written in the rich text editor, rather than plain text */
+    rich?: boolean;
     handleEdit?: (commentId: string, data: { userId: string; comment: string }) => void;
     handleDelete?: (commentId: string) => void;
+    /** reactions are offered only when given, it adds the emoji or removes the reaction the user already made */
+    onReactionToggle?: (commentId: string, reaction: ReactionToggle) => void;
   }
 
   let {
     comment = {} as Comment,
     userMap = new Map<string, UserDisplay>(),
     isAdmin = false,
+    rich = false,
     handleEdit = () => {},
     handleDelete = () => {},
+    onReactionToggle = undefined,
   }: Props = $props();
 
   const viewOnly = useViewOnly();
@@ -73,6 +86,21 @@
     if (days < 7) return `${days}d ago`;
     return date.toLocaleDateString();
   }
+
+  const reactionSummary = $derived(
+    DEVELOPER_REACTION_OPTIONS.map(option => {
+      const matching = (comment.reactions ?? []).filter(reaction => reaction.reaction === option.value);
+      const own = matching.find(reaction => reaction.user_id === $user.id);
+
+      return {
+        ...option,
+        count: matching.length,
+        currentUserReactionId: own?.id,
+        selected: own !== undefined,
+        pickerDisabled: own !== undefined,
+      };
+    }),
+  );
 
   let canEdit = $derived(!viewOnly() && (comment.user_id === $user.id || isAdmin));
 
@@ -143,7 +171,20 @@
 
   <!-- Comment Content -->
   <div class="space-y-3">
-    {#if showEdit}
+    {#if showEdit && rich}
+      <CommentEditor
+        content={comment.comment}
+        label={$LL.updateComment()}
+        submitLabel={$LL.updateComment()}
+        onSubmit={html => {
+          handleEdit(comment.id, { userId: $user.id, comment: html });
+          showEdit = false;
+
+          return Promise.resolve();
+        }}
+        onCancel={toggleEdit}
+      />
+    {:else if showEdit}
       <!-- Edit Mode -->
       <form onsubmit={onSubmit} name="editComment" class="space-y-4">
         <div>
@@ -178,6 +219,8 @@
           </button>
         </div>
       </form>
+    {:else if rich}
+      <RichText html={comment.comment} class="prose prose-sm max-w-none text-gray-800 dark:text-gray-200" />
     {:else}
       <!-- View Mode -->
       <div class="prose prose-sm max-w-none text-gray-800 dark:text-gray-200 leading-relaxed">
@@ -187,6 +230,19 @@
       </div>
     {/if}
   </div>
+
+  {#if onReactionToggle}
+    <div class="mt-3 flex flex-wrap items-center gap-2" data-testid="comment-reactions">
+      <EmojiPicker
+        options={reactionSummary}
+        disabled={viewOnly()}
+        onToggle={option => onReactionToggle(comment.id, option as ReactionToggle)}
+        toggleAriaLabel={$LL.commentReactionPicker()}
+        toggleTestId="comment-reaction-picker-toggle"
+        popoverTestId="comment-reaction-picker-popover"
+      />
+    </div>
+  {/if}
 
   <!-- Updated Indicator -->
   {#if comment.updated_date && comment.updated_date !== comment.created_date}

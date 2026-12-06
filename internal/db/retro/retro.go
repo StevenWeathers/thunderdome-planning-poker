@@ -9,8 +9,10 @@ import (
 	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+	"github.com/microcosm-cc/bluemonday"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
 	"go.uber.org/zap"
@@ -21,6 +23,19 @@ type Service struct {
 	DB         *sql.DB
 	Logger     *otelzap.Logger
 	AESHashKey string
+	// cleans the HTML of comments, the rich text policy when left out
+	HTMLSanitizerPolicy *bluemonday.Policy
+}
+
+var defaultCommentPolicy = sanitize.RichTextPolicy()
+
+// sanitizeComment cleans a comment written in the rich text editor
+func (d *Service) sanitizeComment(comment string) string {
+	if d.HTMLSanitizerPolicy != nil {
+		return d.HTMLSanitizerPolicy.Sanitize(comment)
+	}
+
+	return defaultCommentPolicy.Sanitize(comment)
 }
 
 func (d *Service) CreateRetro(

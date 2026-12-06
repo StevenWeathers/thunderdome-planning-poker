@@ -131,20 +131,17 @@ describe('ItemComments component', () => {
     const sendSocketEvent = vi.fn();
     setup({ sendSocketEvent });
 
-    const textarea = page.getByRole('textbox');
-    const submitButton = page.getByRole('button', { name: 'Post Comment' });
+    await userEvent.click(page.getByRole('textbox', { name: 'Write a comment...' }));
+    await userEvent.keyboard('New retro comment');
+    await page.getByRole('button', { name: 'Post Comment' }).click();
 
-    await userEvent.fill(textarea, 'New retro comment');
-    await submitButton.click();
-
-    expect(sendSocketEvent).toHaveBeenCalledWith(
-      'item_comment_add',
-      JSON.stringify({
-        item_id: 'item-1',
-        comment: 'New retro comment',
-      }),
-    );
     expect(sendSocketEvent).toHaveBeenCalledTimes(1);
+    const [event, value] = sendSocketEvent.mock.calls[0];
+    expect(event).toBe('item_comment_add');
+    const sent = JSON.parse(value);
+    expect(sent.item_id).toBe('item-1');
+    expect(sent.comment).toContain('New retro comment');
+    expect(sent.comment).toMatch(/^<p>/);
   });
 
   it("should only offer actions on the current user's own comments", () => {
@@ -164,18 +161,67 @@ describe('ItemComments component', () => {
     const editButton = page.getByRole('button', { name: /edit/i });
     await editButton.click();
 
-    const textarea = page.getByLabelText(/edit comment/i);
-    await userEvent.clear(textarea);
-    await userEvent.fill(textarea, 'Updated comment');
+    await userEvent.click(page.getByRole('textbox', { name: 'Update Comment' }));
+    await userEvent.keyboard('{Control>}a{/Control}Updated comment');
+    await page.getByRole('button', { name: 'Update Comment' }).click();
 
-    const updateButton = page.getByRole('button', { name: /update comment/i });
-    await updateButton.click();
+    expect(sendSocketEvent).toHaveBeenCalledTimes(1);
+    const sent = JSON.parse(sendSocketEvent.mock.calls[0][1]);
+    expect(sendSocketEvent.mock.calls[0][0]).toBe('item_comment_edit');
+    expect(sent.comment_id).toBe('comment-1');
+    expect(sent.comment).toContain('Updated comment');
+    expect(sent.comment).not.toContain('First comment');
+  });
+
+  it('should send add reaction socket event for a new reaction', async () => {
+    const sendSocketEvent = vi.fn();
+    setup({ sendSocketEvent });
+
+    await userEvent.click(page.getByTestId('comment-reaction-picker-toggle').first());
+    await userEvent.click(page.getByTestId('reaction-picker-option-thumbsdown').first());
 
     expect(sendSocketEvent).toHaveBeenCalledWith(
-      'item_comment_edit',
+      'item_comment_reaction_add',
       JSON.stringify({
         comment_id: 'comment-1',
-        comment: 'Updated comment',
+        reaction: '👎',
+      }),
+    );
+  });
+
+  it('should show reaction counts and send delete socket event for the current user reaction', async () => {
+    const sendSocketEvent = vi.fn();
+    const reaction = (id: string, userId: string) => ({
+      id,
+      comment_id: 'comment-1',
+      user_id: userId,
+      reaction: '🚀',
+      created_date: '2024-01-01T00:00:00.000Z',
+      updated_date: '2024-01-01T00:00:00.000Z',
+    });
+    setup({
+      sendSocketEvent,
+      item: {
+        id: 'item-1',
+        comments: [
+          { ...baseComments[0], reactions: [reaction('reaction-1', 'user-2'), reaction('reaction-2', 'user-1')] },
+        ],
+        completed: false,
+        content: 'Test Action Item',
+        assignees: baseUsers,
+        retroId: 'retro-1',
+      },
+    });
+
+    const rocketReaction = page.getByTestId('reaction-rocket');
+    expect(rocketReaction).toHaveTextContent('🚀 2');
+
+    await userEvent.click(rocketReaction);
+
+    expect(sendSocketEvent).toHaveBeenCalledWith(
+      'item_comment_reaction_delete',
+      JSON.stringify({
+        reaction_id: 'reaction-2',
       }),
     );
   });

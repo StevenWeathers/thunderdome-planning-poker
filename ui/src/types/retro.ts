@@ -29,11 +29,30 @@ export type RetroAction = {
   teamName?: string;
 };
 
+export type RetroActionCommentReaction = {
+  comment_id: string;
+  created_date: string;
+  id: string;
+  reaction: string;
+  updated_date: string;
+  user_id: string;
+};
+
 export type RetroActionComment = {
   comment: string;
   created_date: string;
   id: string;
+  reactions?: Array<RetroActionCommentReaction>;
   retro_id: string;
+  updated_date: string;
+  user_id: string;
+};
+
+export type RetroItemCommentReaction = {
+  comment_id: string;
+  created_date: string;
+  id: string;
+  reaction: string;
   updated_date: string;
   user_id: string;
 };
@@ -43,6 +62,7 @@ export type RetroItemComment = {
   created_date: string;
   id: string;
   item_id: string;
+  reactions?: Array<RetroItemCommentReaction>;
   updated_date: string;
   user_id: string;
 };
