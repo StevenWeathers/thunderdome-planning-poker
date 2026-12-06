@@ -93,6 +93,7 @@ func InitConfig(logger *otelzap.Logger) Config {
 	viper.SetDefault("config.cleanup_guests_days_old", 180)
 	viper.SetDefault("config.cleanup_retros_days_old", 180)
 	viper.SetDefault("config.cleanup_storyboards_days_old", 180)
+	viper.SetDefault("config.storyboard_history_days", 30)
 	viper.SetDefault("config.organizations_enabled", true)
 	viper.SetDefault("config.require_teams", false)
 	viper.SetDefault("config.subscriptions_enabled", false)

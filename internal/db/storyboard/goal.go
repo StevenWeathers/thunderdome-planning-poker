@@ -257,6 +257,7 @@ func (d *Service) GetStoryboardGoals(storyboardID string) []*thunderdome.Storybo
                         WHERE m.storyboard_story_id = ss.id ORDER BY m.created_date DESC LIMIT 1) AS poker_game_id
                 FROM thunderdome.storyboard_story ss
                 LEFT JOIN thunderdome.storyboard_story_comment stcm ON stcm.story_id = ss.id
+                WHERE ss.archived_at IS NULL
                 GROUP BY ss.id
             ) stss ON stss.column_id = sc.id
             GROUP BY sc.id

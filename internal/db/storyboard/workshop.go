@@ -29,7 +29,7 @@ func (d *Service) GetStoryboardWorkshop(ctx context.Context, storyboardID string
 	}
 
 	if err := d.DB.QueryRowContext(ctx,
-		`SELECT count(*) FROM thunderdome.storyboard_story WHERE storyboard_id = $1 AND hidden`, storyboardID,
+		`SELECT count(*) FROM thunderdome.storyboard_story WHERE storyboard_id = $1 AND hidden AND archived_at IS NULL`, storyboardID,
 	).Scan(&w.HiddenCount); err != nil {
 		return nil, fmt.Errorf("get storyboard workshop hidden count error: %w", err)
 	}

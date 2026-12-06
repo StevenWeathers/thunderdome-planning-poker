@@ -28,6 +28,9 @@ type Config struct {
 
 	// Whether team and organization persona templates and estimation scales require a subscription
 	SubscriptionsEnabled bool
+
+	// How many days the events of a storyboard are kept, none are kept when it is zero or less
+	HistoryDays int
 }
 
 type AuthDataSvc interface {
@@ -106,6 +109,11 @@ type StoryboardDataSvc interface {
 
 	GetStoryboardWorkshop(ctx context.Context, storyboardID string, viewerID string) (*thunderdome.StoryboardWorkshop, error)
 	GetStoryboardJourney(ctx context.Context, storyboardID string) (*thunderdome.StoryboardJourney, error)
+	RecordStoryboardEvent(ctx context.Context, storyboardID string, userID string, eventType string, storyID string, subject string, detail string) error
+	PruneStoryboardEvents(ctx context.Context, storyboardID string, days int) error
+	StoryboardStoryName(ctx context.Context, storyboardID string, storyID string) string
+	ArchiveStoryboardStories(ctx context.Context, storyboardID string, userID string, storyIDs []string) ([]*thunderdome.StoryboardGoal, error)
+	RestoreStoryboardStories(ctx context.Context, storyboardID string, storyIDs []string) ([]*thunderdome.StoryboardGoal, error)
 	SetStoryboardJourneyEnabled(ctx context.Context, storyboardID string, enabled bool) error
 	SetStoryboardStoryTemplate(ctx context.Context, storyboardID string, enabled bool) error
 	ReviseStoryboardJourneyCell(ctx context.Context, storyboardID string, cell thunderdome.StoryboardJourneyCell) error
@@ -139,6 +147,7 @@ type Service struct {
 	StoryboardService     StoryboardDataSvc
 	hub                   *wshub.Hub
 	states                *roomStates
+	pruning               pruned
 }
 
 // New returns a new storyboard with websocket hub/client and event handlers
@@ -161,13 +170,7 @@ func New(
 		states:                newRoomStates(),
 	}
 
-	sb.hub = wshub.NewHub(logger, wshub.Config{
-		AppDomain:          config.AppDomain,
-		WebsocketSubdomain: config.WebsocketSubdomain,
-		WriteWaitSec:       config.WriteWaitSec,
-		PongWaitSec:        config.PongWaitSec,
-		PingPeriodSec:      config.PingPeriodSec,
-	}, map[string]func(context.Context, string, string, string) (any, []byte, error, bool){
+	handlers := map[string]eventHandler{
 		"add_goal":                sb.AddGoal,
 		"revise_goal":             sb.ReviseGoal,
 		"delete_goal":             sb.DeleteGoal,
@@ -221,6 +224,8 @@ func New(
 		"set_journey_enabled":     sb.SetJourneyEnabled,
 		"update_journey_cell":     sb.UpdateJourneyCell,
 		"set_story_template":      sb.SetStoryTemplate,
+		"archive_stories":         sb.ArchiveStories,
+		"restore_stories":         sb.RestoreStories,
 		"reveal_stories":          sb.RevealStories,
 		"start_dot_voting":        sb.StartDotVoting,
 		"reveal_dots":             sb.RevealDots,
@@ -240,7 +245,18 @@ func New(
 		"edit_storyboard":         sb.EditStoryboard,
 		"concede_storyboard":      sb.Delete,
 		"abandon_storyboard":      sb.Abandon,
-	},
+	}
+	for eventType, handler := range handlers {
+		handlers[eventType] = sb.withHistory(eventType, handler)
+	}
+
+	sb.hub = wshub.NewHub(logger, wshub.Config{
+		AppDomain:          config.AppDomain,
+		WebsocketSubdomain: config.WebsocketSubdomain,
+		WriteWaitSec:       config.WriteWaitSec,
+		PongWaitSec:        config.PongWaitSec,
+		PingPeriodSec:      config.PingPeriodSec,
+	}, handlers,
 		map[string]struct{}{
 			"facilitator_add":       {},
 			"facilitator_remove":    {},

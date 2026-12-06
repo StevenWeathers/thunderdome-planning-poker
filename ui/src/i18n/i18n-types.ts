@@ -3586,6 +3586,244 @@ type RootTranslation = {
 	 */
 	storyboardWorkshop: string
 	/**
+	 * H​i​s​t​o​r​y
+	 */
+	storyboardHistory: string
+	/**
+	 * T​h​e​ ​h​i​s​t​o​r​y​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​l​o​a​d​e​d​.
+	 */
+	storyboardHistoryFailed: string
+	/**
+	 * A​c​t​i​v​i​t​y
+	 */
+	storyboardActivity: string
+	/**
+	 * W​h​a​t​ ​h​a​s​ ​b​e​e​n​ ​d​o​n​e​ ​o​n​ ​t​h​i​s​ ​s​t​o​r​y​b​o​a​r​d​ ​r​e​c​e​n​t​l​y​.​ ​E​v​e​r​y​o​n​e​ ​o​n​ ​t​h​e​ ​b​o​a​r​d​ ​c​a​n​ ​s​e​e​ ​i​t​.
+	 */
+	storyboardActivityHelp: string
+	/**
+	 * N​o​t​h​i​n​g​ ​h​a​s​ ​b​e​e​n​ ​d​o​n​e​ ​y​e​t​.
+	 */
+	storyboardActivityEmpty: string
+	/**
+	 * S​h​o​w​ ​m​o​r​e
+	 */
+	storyboardActivityMore: string
+	/**
+	 * S​n​a​p​s​h​o​t​s
+	 */
+	storyboardSnapshots: string
+	/**
+	 * A​ ​s​n​a​p​s​h​o​t​ ​s​a​v​e​s​ ​t​h​e​ ​g​o​a​l​s​,​ ​c​o​l​u​m​n​s​ ​a​n​d​ ​s​t​o​r​i​e​s​ ​a​s​ ​t​h​e​y​ ​a​r​e​ ​n​o​w​,​ ​s​o​ ​t​h​e​ ​b​o​a​r​d​ ​c​a​n​ ​b​e​ ​p​u​t​ ​b​a​c​k​ ​t​o​ ​i​t​ ​l​a​t​e​r​.​ ​U​p​ ​t​o​ ​{​m​a​x​}​ ​s​n​a​p​s​h​o​t​s​ ​a​r​e​ ​k​e​p​t​.​ ​R​e​s​t​o​r​i​n​g​ ​o​n​e​ ​r​e​p​l​a​c​e​s​ ​w​h​a​t​ ​i​s​ ​o​n​ ​t​h​e​ ​b​o​a​r​d​,​ ​a​n​d​ ​s​t​o​r​i​e​s​ ​a​d​d​e​d​ ​s​i​n​c​e​ ​a​r​e​ ​r​e​m​o​v​e​d​.
+	 * @param {number} max
+	 */
+	storyboardSnapshotsHelp: RequiredParams<'max'>
+	/**
+	 * S​n​a​p​s​h​o​t​ ​n​a​m​e
+	 */
+	storyboardSnapshotName: string
+	/**
+	 * B​e​f​o​r​e​ ​t​h​e​ ​p​l​a​n​n​i​n​g​ ​s​e​s​s​i​o​n
+	 */
+	storyboardSnapshotNamePlaceholder: string
+	/**
+	 * S​a​v​e​ ​s​n​a​p​s​h​o​t
+	 */
+	storyboardSnapshotSave: string
+	/**
+	 * S​n​a​p​s​h​o​t​ ​s​a​v​e​d​.
+	 */
+	storyboardSnapshotSaved: string
+	/**
+	 * T​h​e​ ​s​n​a​p​s​h​o​t​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​s​a​v​e​d​.
+	 */
+	storyboardSnapshotSaveFailed: string
+	/**
+	 * T​h​e​ ​m​o​s​t​ ​s​n​a​p​s​h​o​t​s​ ​a​r​e​ ​s​a​v​e​d​.​ ​D​e​l​e​t​e​ ​o​n​e​ ​t​o​ ​s​a​v​e​ ​a​n​o​t​h​e​r​.
+	 */
+	storyboardSnapshotLimitReached: string
+	/**
+	 * T​h​e​ ​s​n​a​p​s​h​o​t​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​d​e​l​e​t​e​d​.
+	 */
+	storyboardSnapshotDeleteFailed: string
+	/**
+	 * R​e​s​t​o​r​e
+	 */
+	storyboardSnapshotRestore: string
+	/**
+	 * T​h​e​ ​s​t​o​r​y​b​o​a​r​d​ ​w​a​s​ ​p​u​t​ ​b​a​c​k​ ​t​o​ ​{​n​a​m​e​}​.
+	 * @param {unknown} name
+	 */
+	storyboardSnapshotRestored: RequiredParams<'name'>
+	/**
+	 * T​h​e​ ​s​n​a​p​s​h​o​t​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​r​e​s​t​o​r​e​d​.
+	 */
+	storyboardSnapshotRestoreFailed: string
+	/**
+	 * P​u​t​ ​t​h​e​ ​s​t​o​r​y​b​o​a​r​d​ ​b​a​c​k​ ​t​o​ ​t​h​e​ ​s​n​a​p​s​h​o​t​ ​{​n​a​m​e​}​?​ ​C​h​a​n​g​e​s​ ​s​i​n​c​e​ ​t​h​e​n​ ​a​r​e​ ​l​o​s​t​,​ ​a​n​d​ ​s​t​o​r​i​e​s​ ​a​d​d​e​d​ ​s​i​n​c​e​ ​a​r​e​ ​r​e​m​o​v​e​d​.
+	 * @param {unknown} name
+	 */
+	storyboardSnapshotRestoreConfirm: RequiredParams<'name'>
+	/**
+	 * N​o​ ​s​n​a​p​s​h​o​t​s​ ​y​e​t​.
+	 */
+	storyboardSnapshotsEmpty: string
+	/**
+	 * {​g​o​a​l​s​}​ ​g​o​a​l​s​,​ ​{​s​t​o​r​i​e​s​}​ ​s​t​o​r​i​e​s
+	 * @param {number} goals
+	 * @param {number} stories
+	 */
+	storyboardSnapshotSize: RequiredParams<'goals' | 'stories'>
+	/**
+	 * A​r​c​h​i​v​e
+	 */
+	storyboardArchive: string
+	/**
+	 * A​r​c​h​i​v​e​d​ ​s​t​o​r​i​e​s​ ​a​r​e​ ​o​f​f​ ​t​h​e​ ​b​o​a​r​d​ ​a​n​d​ ​o​u​t​ ​o​f​ ​P​o​k​e​r​ ​P​l​a​n​n​i​n​g​,​ ​a​n​d​ ​c​a​n​ ​b​e​ ​r​e​s​t​o​r​e​d​ ​t​o​ ​w​h​e​r​e​ ​t​h​e​y​ ​w​e​r​e​.
+	 */
+	storyboardArchiveHelp: string
+	/**
+	 * N​o​ ​a​r​c​h​i​v​e​d​ ​s​t​o​r​i​e​s​.
+	 */
+	storyboardArchiveEmpty: string
+	/**
+	 * R​e​s​t​o​r​e
+	 */
+	storyboardRestoreStory: string
+	/**
+	 * D​e​l​e​t​e​ ​f​o​r​e​v​e​r
+	 */
+	storyboardDeleteForever: string
+	/**
+	 * D​e​l​e​t​e​ ​{​n​a​m​e​}​ ​f​o​r​ ​g​o​o​d​?
+	 * @param {unknown} name
+	 */
+	storyboardDeleteForeverConfirm: RequiredParams<'name'>
+	/**
+	 * A​r​c​h​i​v​e​ ​s​t​o​r​y
+	 */
+	storyboardArchiveStory: string
+	/**
+	 * A​r​c​h​i​v​e
+	 */
+	storyboardArchiveSelected: string
+	/**
+	 * U​n​t​i​t​l​e​d​ ​s​t​o​r​y
+	 */
+	storyboardEventUntitled: string
+	/**
+	 * {​c​o​u​n​t​}​ ​s​t​o​r​i​e​s
+	 * @param {number} count
+	 */
+	storyboardEventStories: RequiredParams<'count'>
+	/**
+	 * S​o​m​e​o​n​e
+	 */
+	storyboardEventSomeone: string
+	/**
+	 * a​d​d​e​d​ ​t​h​e​ ​g​o​a​l​ ​{​s​u​b​j​e​c​t​}
+	 * @param {unknown} subject
+	 */
+	storyboardEventGoalAdded: RequiredParams<'subject'>
+	/**
+	 * c​h​a​n​g​e​d​ ​t​h​e​ ​g​o​a​l​ ​{​s​u​b​j​e​c​t​}
+	 * @param {unknown} subject
+	 */
+	storyboardEventGoalChanged: RequiredParams<'subject'>
+	/**
+	 * d​e​l​e​t​e​d​ ​t​h​e​ ​g​o​a​l​ ​{​s​u​b​j​e​c​t​}
+	 * @param {unknown} subject
+	 */
+	storyboardEventGoalDeleted: RequiredParams<'subject'>
+	/**
+	 * a​d​d​e​d​ ​a​ ​c​o​l​u​m​n
+	 */
+	storyboardEventColumnAdded: string
+	/**
+	 * c​h​a​n​g​e​d​ ​a​ ​c​o​l​u​m​n
+	 */
+	storyboardEventColumnChanged: string
+	/**
+	 * d​e​l​e​t​e​d​ ​a​ ​c​o​l​u​m​n
+	 */
+	storyboardEventColumnDeleted: string
+	/**
+	 * a​d​d​e​d​ ​{​s​u​b​j​e​c​t​}
+	 * @param {unknown} subject
+	 */
+	storyboardEventStoryAdded: RequiredParams<'subject'>
+	/**
+	 * m​o​v​e​d​ ​{​s​u​b​j​e​c​t​}
+	 * @param {unknown} subject
+	 */
+	storyboardEventStoryMoved: RequiredParams<'subject'>
+	/**
+	 * d​e​l​e​t​e​d​ ​{​s​u​b​j​e​c​t​}
+	 * @param {unknown} subject
+	 */
+	storyboardEventStoryDeleted: RequiredParams<'subject'>
+	/**
+	 * a​r​c​h​i​v​e​d​ ​{​s​u​b​j​e​c​t​}
+	 * @param {unknown} subject
+	 */
+	storyboardEventStoryArchived: RequiredParams<'subject'>
+	/**
+	 * r​e​s​t​o​r​e​d​ ​{​s​u​b​j​e​c​t​}
+	 * @param {unknown} subject
+	 */
+	storyboardEventStoryRestored: RequiredParams<'subject'>
+	/**
+	 * c​h​a​n​g​e​d​ ​{​s​u​b​j​e​c​t​}
+	 * @param {unknown} subject
+	 */
+	storyboardEventStoryChanged: RequiredParams<'subject'>
+	/**
+	 * s​a​v​e​d​ ​t​h​e​ ​s​n​a​p​s​h​o​t​ ​{​s​u​b​j​e​c​t​}
+	 * @param {unknown} subject
+	 */
+	storyboardEventSnapshotCreated: RequiredParams<'subject'>
+	/**
+	 * r​e​s​t​o​r​e​d​ ​t​h​e​ ​s​n​a​p​s​h​o​t​ ​{​s​u​b​j​e​c​t​}
+	 * @param {unknown} subject
+	 */
+	storyboardEventSnapshotRestored: RequiredParams<'subject'>
+	/**
+	 * c​h​a​n​g​e​d​ ​t​h​e​ ​r​e​l​e​a​s​e​s
+	 */
+	storyboardEventReleasesChanged: string
+	/**
+	 * c​h​a​n​g​e​d​ ​t​h​e​ ​b​o​a​r​d​ ​s​e​t​u​p
+	 */
+	storyboardEventSetupChanged: string
+	/**
+	 * U​n​d​o
+	 */
+	storyboardUndo: string
+	/**
+	 * R​e​d​o
+	 */
+	storyboardRedo: string
+	/**
+	 * M​o​v​e
+	 */
+	storyboardUndoMove: string
+	/**
+	 * A​r​c​h​i​v​e
+	 */
+	storyboardUndoArchive: string
+	/**
+	 * E​d​i​t
+	 */
+	storyboardUndoEdit: string
+	/**
+	 * U​n​d​o​ ​y​o​u​r​ ​l​a​s​t​ ​m​o​v​e​,​ ​a​r​c​h​i​v​e​ ​o​r​ ​e​d​i​t
+	 */
+	storyboardShortcutUndo: string
+	/**
+	 * R​e​d​o​ ​w​h​a​t​ ​w​a​s​ ​u​n​d​o​n​e
+	 */
+	storyboardShortcutRedo: string
+	/**
 	 * N​o​ ​p​e​r​s​o​n​a
 	 */
 	storyboardNoPersona: string
@@ -14545,6 +14783,226 @@ export type TranslationFunctions = {
 	 * Workshop
 	 */
 	storyboardWorkshop: () => LocalizedString
+	/**
+	 * History
+	 */
+	storyboardHistory: () => LocalizedString
+	/**
+	 * The history could not be loaded.
+	 */
+	storyboardHistoryFailed: () => LocalizedString
+	/**
+	 * Activity
+	 */
+	storyboardActivity: () => LocalizedString
+	/**
+	 * What has been done on this storyboard recently. Everyone on the board can see it.
+	 */
+	storyboardActivityHelp: () => LocalizedString
+	/**
+	 * Nothing has been done yet.
+	 */
+	storyboardActivityEmpty: () => LocalizedString
+	/**
+	 * Show more
+	 */
+	storyboardActivityMore: () => LocalizedString
+	/**
+	 * Snapshots
+	 */
+	storyboardSnapshots: () => LocalizedString
+	/**
+	 * A snapshot saves the goals, columns and stories as they are now, so the board can be put back to it later. Up to {max} snapshots are kept. Restoring one replaces what is on the board, and stories added since are removed.
+	 */
+	storyboardSnapshotsHelp: (arg: { max: number }) => LocalizedString
+	/**
+	 * Snapshot name
+	 */
+	storyboardSnapshotName: () => LocalizedString
+	/**
+	 * Before the planning session
+	 */
+	storyboardSnapshotNamePlaceholder: () => LocalizedString
+	/**
+	 * Save snapshot
+	 */
+	storyboardSnapshotSave: () => LocalizedString
+	/**
+	 * Snapshot saved.
+	 */
+	storyboardSnapshotSaved: () => LocalizedString
+	/**
+	 * The snapshot could not be saved.
+	 */
+	storyboardSnapshotSaveFailed: () => LocalizedString
+	/**
+	 * The most snapshots are saved. Delete one to save another.
+	 */
+	storyboardSnapshotLimitReached: () => LocalizedString
+	/**
+	 * The snapshot could not be deleted.
+	 */
+	storyboardSnapshotDeleteFailed: () => LocalizedString
+	/**
+	 * Restore
+	 */
+	storyboardSnapshotRestore: () => LocalizedString
+	/**
+	 * The storyboard was put back to {name}.
+	 */
+	storyboardSnapshotRestored: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * The snapshot could not be restored.
+	 */
+	storyboardSnapshotRestoreFailed: () => LocalizedString
+	/**
+	 * Put the storyboard back to the snapshot {name}? Changes since then are lost, and stories added since are removed.
+	 */
+	storyboardSnapshotRestoreConfirm: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * No snapshots yet.
+	 */
+	storyboardSnapshotsEmpty: () => LocalizedString
+	/**
+	 * {goals} goals, {stories} stories
+	 */
+	storyboardSnapshotSize: (arg: { goals: number, stories: number }) => LocalizedString
+	/**
+	 * Archive
+	 */
+	storyboardArchive: () => LocalizedString
+	/**
+	 * Archived stories are off the board and out of Poker Planning, and can be restored to where they were.
+	 */
+	storyboardArchiveHelp: () => LocalizedString
+	/**
+	 * No archived stories.
+	 */
+	storyboardArchiveEmpty: () => LocalizedString
+	/**
+	 * Restore
+	 */
+	storyboardRestoreStory: () => LocalizedString
+	/**
+	 * Delete forever
+	 */
+	storyboardDeleteForever: () => LocalizedString
+	/**
+	 * Delete {name} for good?
+	 */
+	storyboardDeleteForeverConfirm: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Archive story
+	 */
+	storyboardArchiveStory: () => LocalizedString
+	/**
+	 * Archive
+	 */
+	storyboardArchiveSelected: () => LocalizedString
+	/**
+	 * Untitled story
+	 */
+	storyboardEventUntitled: () => LocalizedString
+	/**
+	 * {count} stories
+	 */
+	storyboardEventStories: (arg: { count: number }) => LocalizedString
+	/**
+	 * Someone
+	 */
+	storyboardEventSomeone: () => LocalizedString
+	/**
+	 * added the goal {subject}
+	 */
+	storyboardEventGoalAdded: (arg: { subject: unknown }) => LocalizedString
+	/**
+	 * changed the goal {subject}
+	 */
+	storyboardEventGoalChanged: (arg: { subject: unknown }) => LocalizedString
+	/**
+	 * deleted the goal {subject}
+	 */
+	storyboardEventGoalDeleted: (arg: { subject: unknown }) => LocalizedString
+	/**
+	 * added a column
+	 */
+	storyboardEventColumnAdded: () => LocalizedString
+	/**
+	 * changed a column
+	 */
+	storyboardEventColumnChanged: () => LocalizedString
+	/**
+	 * deleted a column
+	 */
+	storyboardEventColumnDeleted: () => LocalizedString
+	/**
+	 * added {subject}
+	 */
+	storyboardEventStoryAdded: (arg: { subject: unknown }) => LocalizedString
+	/**
+	 * moved {subject}
+	 */
+	storyboardEventStoryMoved: (arg: { subject: unknown }) => LocalizedString
+	/**
+	 * deleted {subject}
+	 */
+	storyboardEventStoryDeleted: (arg: { subject: unknown }) => LocalizedString
+	/**
+	 * archived {subject}
+	 */
+	storyboardEventStoryArchived: (arg: { subject: unknown }) => LocalizedString
+	/**
+	 * restored {subject}
+	 */
+	storyboardEventStoryRestored: (arg: { subject: unknown }) => LocalizedString
+	/**
+	 * changed {subject}
+	 */
+	storyboardEventStoryChanged: (arg: { subject: unknown }) => LocalizedString
+	/**
+	 * saved the snapshot {subject}
+	 */
+	storyboardEventSnapshotCreated: (arg: { subject: unknown }) => LocalizedString
+	/**
+	 * restored the snapshot {subject}
+	 */
+	storyboardEventSnapshotRestored: (arg: { subject: unknown }) => LocalizedString
+	/**
+	 * changed the releases
+	 */
+	storyboardEventReleasesChanged: () => LocalizedString
+	/**
+	 * changed the board setup
+	 */
+	storyboardEventSetupChanged: () => LocalizedString
+	/**
+	 * Undo
+	 */
+	storyboardUndo: () => LocalizedString
+	/**
+	 * Redo
+	 */
+	storyboardRedo: () => LocalizedString
+	/**
+	 * Move
+	 */
+	storyboardUndoMove: () => LocalizedString
+	/**
+	 * Archive
+	 */
+	storyboardUndoArchive: () => LocalizedString
+	/**
+	 * Edit
+	 */
+	storyboardUndoEdit: () => LocalizedString
+	/**
+	 * Undo your last move, archive or edit
+	 */
+	storyboardShortcutUndo: () => LocalizedString
+	/**
+	 * Redo what was undone
+	 */
+	storyboardShortcutRedo: () => LocalizedString
 	/**
 	 * No persona
 	 */

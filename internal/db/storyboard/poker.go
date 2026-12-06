@@ -56,7 +56,7 @@ func (d *Service) AddStoriesToGame(ctx context.Context, storyboardID string, pok
 		FROM thunderdome.storyboard_story ss
 		JOIN thunderdome.storyboard_goal g ON g.id = ss.goal_id
 		JOIN thunderdome.storyboard_column c ON c.id = ss.column_id
-		WHERE ss.storyboard_id = $1 AND ss.id = ANY($2::text[]::uuid[]) AND NOT ss.hidden
+		WHERE ss.storyboard_id = $1 AND ss.id = ANY($2::text[]::uuid[]) AND NOT ss.hidden AND ss.archived_at IS NULL
 		ORDER BY g.display_order, c.display_order, ss.display_order`,
 		storyboardID, ids,
 	)

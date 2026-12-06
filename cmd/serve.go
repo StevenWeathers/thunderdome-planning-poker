@@ -349,6 +349,7 @@ func serve(embedUseOS bool) {
 			CleanupBattlesDaysOld:        c.Config.CleanupBattlesDaysOld,
 			CleanupRetrosDaysOld:         c.Config.CleanupRetrosDaysOld,
 			CleanupStoryboardsDaysOld:    c.Config.CleanupStoryboardsDaysOld,
+			StoryboardHistoryDays:        c.Config.StoryboardHistoryDays,
 			CleanupGuestsDaysOld:         c.Config.CleanupGuestsDaysOld,
 			RequireTeams:                 c.Config.RequireTeams,
 			RetroDefaultTemplateID:       c.Config.RetroDefaultTemplateID,
