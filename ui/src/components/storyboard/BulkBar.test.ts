@@ -40,6 +40,16 @@ describe('BulkBar', () => {
     await expect.element(page.getByTestId('bulk-color')).toBeDisabled();
     await expect.element(page.getByTestId('bulk-close')).toBeDisabled();
     await expect.element(page.getByTestId('bulk-delete')).toBeDisabled();
+    await expect.element(page.getByTestId('bulk-archive')).toBeDisabled();
+  });
+
+  it('archives the selected stories and leaves selecting', async () => {
+    const { view, sendSocketEvent } = renderBar();
+
+    await userEvent.click(page.getByTestId('bulk-archive'));
+
+    expect(sendSocketEvent).toHaveBeenCalledWith('archive_stories', JSON.stringify({ storyIds: ['s1', 's2'] }));
+    expect(view.selecting).toBe(false);
   });
 
   it('sets the color of the selected stories', async () => {

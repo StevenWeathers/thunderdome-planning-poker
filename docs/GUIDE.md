@@ -777,6 +777,28 @@ Facilitators can also turn on **New stories start from the story template** in *
 templates**, which fills it in for every story that is opened while it is empty. The description stays rich text, and the
 setting is off by default.
 
+### History, snapshots and the archive
+
+**Storyboard Settings → History** has three tabs.
+
+- **Activity** lists what people did on the storyboard, the latest first, for everyone on the board: who added, moved,
+  changed, archived or deleted what. It shows names and short values such as a color or points, never the text of a
+  description or a comment, and the names of stories a brainstorm still hides stay blank until they are revealed.
+  Repeated edits of one story by one person within a minute are one entry. The log is kept for 30 days, which
+  `config.storyboard_history_days` changes (a value of `0` turns the log off).
+- **Snapshots** (facilitators) saves the goals, columns and stories as they are, under a name, up to 20 per storyboard.
+  **Restore** puts the storyboard back to a snapshot for everyone on it: stories that still exist keep their comments
+  and attachments and go back to where and what they were, stories deleted since come back, and stories, goals and
+  columns added since are removed with what was on them. A person who has since been deleted is left off what they
+  were assigned to. Save a snapshot first if you may want to return to how the board is now.
+- **Archive** lists the stories that were archived. **Archive** (in a story's menu, or on the bar when you select
+  stories) takes a story off the board and out of Poker Planning without deleting it, **Restore** puts it back where it
+  was, and **Delete forever** removes it for good. **Delete** on a story stays permanent.
+
+**Undo** and **redo** (the arrows in the toolbar, `Ctrl`/`Cmd` + `Z` and `Ctrl`/`Cmd` + `Shift` + `Z`) take back your
+own moves of stories, archiving, and changes of a story's color, points and status. They belong to the page you have
+open and start empty when you open the board, and they don't touch what other people did.
+
 ### Persona fields
 
 - Name

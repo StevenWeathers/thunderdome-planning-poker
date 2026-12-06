@@ -6,7 +6,7 @@
   import TextInput from '../forms/TextInput.svelte';
   import RichTextEditor from '../forms/RichTextEditor.svelte';
   import StoryColorSelector from './StoryColorSelector.svelte';
-  import { Link, Trash2 } from '@lucide/svelte';
+  import { Archive, Link, Trash2 } from '@lucide/svelte';
   import { onMount, untrack } from 'svelte';
   import Comment from '../comments/Comment.svelte';
   import CommentForm from '../comments/CommentForm.svelte';
@@ -147,7 +147,18 @@
     toggleStoryForm();
   }
 
+  function handleStoryArchive() {
+    sendSocketEvent('archive_stories', JSON.stringify({ storyIds: [story.id] }));
+    toggleStoryForm();
+  }
+
   const menuActions = $derived([
+    {
+      label: $LL.storyboardArchiveStory(),
+      icon: Archive,
+      onclick: handleStoryArchive,
+      testId: 'story-archive',
+    },
     {
       label: $LL.storyboardStoryDelete(),
       icon: Trash2,

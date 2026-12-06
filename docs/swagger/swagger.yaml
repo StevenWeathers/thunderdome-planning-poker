@@ -1741,6 +1741,14 @@ definitions:
     required:
     - name
     type: object
+  http.storyboardSnapshotRequestBody:
+    properties:
+      name:
+        maxLength: 255
+        type: string
+    required:
+    - name
+    type: object
   http.storyboardStoryAddRequestBody:
     properties:
       color:
@@ -5041,6 +5049,23 @@ definitions:
         - $ref: '#/definitions/thunderdome.StoryboardWorkshop'
         description: Workshop is the state of the workshop the facilitator runs
     type: object
+  thunderdome.StoryboardArchivedStory:
+    properties:
+      archivedAt:
+        type: string
+      archivedBy:
+        type: string
+      archivedByName:
+        type: string
+      columnName:
+        type: string
+      goalName:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
   thunderdome.StoryboardColumn:
     properties:
       default_story_color:
@@ -5067,6 +5092,28 @@ definitions:
       id:
         type: string
       text:
+        type: string
+    type: object
+  thunderdome.StoryboardEvent:
+    properties:
+      createdAt:
+        type: string
+      detail:
+        description: Detail is what it was changed to, for the changes that have a
+          short value
+        type: string
+      id:
+        type: integer
+      storyId:
+        type: string
+      subject:
+        description: Subject is what it was done to, a name
+        type: string
+      type:
+        type: string
+      userId:
+        type: string
+      userName:
         type: string
     type: object
   thunderdome.StoryboardGoal:
@@ -5156,6 +5203,23 @@ definitions:
       targetDate:
         description: TargetDate is a YYYY-MM-DD date, empty when the release has none
         type: string
+    type: object
+  thunderdome.StoryboardSnapshot:
+    properties:
+      createdAt:
+        type: string
+      createdBy:
+        type: string
+      createdByName:
+        type: string
+      goals:
+        type: integer
+      id:
+        type: string
+      name:
+        type: string
+      stories:
+        type: integer
     type: object
   thunderdome.StoryboardStory:
     properties:
@@ -27196,6 +27260,42 @@ paths:
       summary: Get Storyboard
       tags:
       - storyboard
+  /storyboards/{storyboardId}/archive:
+    get:
+      description: Gets the stories that were taken off the board
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.StoryboardArchivedStory'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Storyboard Archive
+      tags:
+      - storyboard
   /storyboards/{storyboardId}/columns:
     post:
       description: Add a column to a storyboard goal
@@ -27457,6 +27557,51 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Storyboard Goal Update
+      tags:
+      - storyboard
+  /storyboards/{storyboardId}/history:
+    get:
+      description: Gets the activity log of the storyboard, which is kept for the
+        configured number of days
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      - description: Max number of events
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point for events
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.StoryboardEvent'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Storyboard History
       tags:
       - storyboard
   /storyboards/{storyboardId}/issue-links:
@@ -27726,6 +27871,162 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Storyboard Release Update
+      tags:
+      - storyboard
+  /storyboards/{storyboardId}/snapshots:
+    get:
+      description: Gets the named snapshots of the storyboard, for its facilitators
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.StoryboardSnapshot'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Storyboard Snapshots
+      tags:
+      - storyboard
+    post:
+      consumes:
+      - application/json
+      description: Saves the structure and stories of the storyboard under a name,
+        up to a limit per storyboard
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      - description: the name
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.storyboardSnapshotRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.StoryboardSnapshot'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Storyboard Snapshot
+      tags:
+      - storyboard
+  /storyboards/{storyboardId}/snapshots/{snapshotId}:
+    delete:
+      description: Deletes a snapshot of the storyboard, which leaves the storyboard
+        as it is
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      - description: the snapshot ID
+        in: path
+        name: snapshotId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Storyboard Snapshot
+      tags:
+      - storyboard
+  /storyboards/{storyboardId}/snapshots/{snapshotId}/restore:
+    post:
+      description: Replaces the structure and stories of the storyboard with the snapshot's.
+        Everyone on the board is given the result.
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      - description: the snapshot ID
+        in: path
+        name: snapshotId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Restore Storyboard Snapshot
       tags:
       - storyboard
   /storyboards/{storyboardId}/stories:

@@ -263,3 +263,37 @@ export type StoryboardTemplate = {
   createdAt: string;
   updatedAt: string;
 };
+
+/** something someone did on the storyboard, from its activity log */
+export type StoryboardEvent = {
+  id: number;
+  userId: string;
+  userName: string;
+  type: string;
+  storyId?: string;
+  subject: string;
+  detail: string;
+  createdAt: string;
+};
+
+/** a named copy of the storyboard that it can be put back to */
+export type StoryboardSnapshot = {
+  id: string;
+  name: string;
+  createdBy: string;
+  createdByName: string;
+  createdAt: string;
+  goals: number;
+  stories: number;
+};
+
+/** a story that was taken off the board and can be restored */
+export type StoryboardArchivedStory = {
+  id: string;
+  name: string;
+  goalName: string;
+  columnName: string;
+  archivedBy: string;
+  archivedByName: string;
+  archivedAt: string;
+};

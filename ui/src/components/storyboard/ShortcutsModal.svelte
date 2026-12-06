@@ -17,6 +17,8 @@
     { keys: ['m'], description: $LL.storyboardShortcutMove() },
     { keys: ['Alt', '↑ ↓'], description: $LL.storyboardShortcutReorder() },
     { keys: ['Alt', '← →'], description: $LL.storyboardShortcutAcross() },
+    { keys: ['Ctrl', 'Z'], description: $LL.storyboardShortcutUndo() },
+    { keys: ['Ctrl', 'Shift', 'Z'], description: $LL.storyboardShortcutRedo() },
     { keys: ['k'], description: $LL.storyboardShortcutHelp() },
   ]);
 </script>

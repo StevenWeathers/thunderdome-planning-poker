@@ -104,6 +104,7 @@ type AppConfig struct {
 	CleanupGuestsDaysOld        int      `mapstructure:"cleanup_guests_days_old"`
 	CleanupRetrosDaysOld        int      `mapstructure:"cleanup_retros_days_old"`
 	CleanupStoryboardsDaysOld   int      `mapstructure:"cleanup_storyboards_days_old"`
+	StoryboardHistoryDays       int      `mapstructure:"storyboard_history_days"`
 	OrganizationsEnabled        bool     `mapstructure:"organizations_enabled"`
 	RequireTeams                bool     `mapstructure:"require_teams"`
 	SubscriptionsEnabled        bool     `mapstructure:"subscriptions_enabled"`

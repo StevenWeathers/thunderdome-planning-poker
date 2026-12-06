@@ -24,6 +24,9 @@
     Keyboard,
     ListChecks,
     Rows3,
+    History,
+    Redo2,
+    Undo2,
     LayoutDashboardIcon,
     LogOut,
     MinusIcon,
@@ -43,6 +46,8 @@
   import { getWebsocketAddress } from '../../websocketUtil';
   import SubMenu from '../../components/global/SubMenu.svelte';
   import SubMenuItem from '../../components/global/SubMenuItem.svelte';
+  import HistoryModal from '../../components/storyboard/HistoryModal.svelte';
+  import { UndoStack } from '../../components/storyboard/undo.svelte';
   import Personas from '../../components/storyboard/Personas.svelte';
   import GoalSection from '../../components/storyboard/GoalSection.svelte';
   import GoalOrder from '../../components/storyboard/GoalOrder.svelte';
@@ -202,6 +207,12 @@
   let showLabels = $state(false);
   let showWorkshop = $state(false);
   let showBoardSetup = $state(false);
+  let showHistory = $state(false);
+  // changes when stories are archived, restored or deleted, which the history shows
+  let archiveVersion = $state(0);
+  const undoStack = new UndoStack();
+  // where each story is on the board as the server has it, for taking a move back
+  const positions = new Map<string, { goalId: string; columnId: string; nextId: string }>();
 
   let ws: any;
 
@@ -277,6 +288,8 @@
         break;
       case 'storyboard_updated': {
         const updated = JSON.parse(parsedEvent.value);
+        // the board may have been put back, so what was done is no longer where it was
+        undoStack.clear();
         storyboard = updated;
         workshop.apply(updated.workshop);
         break;
@@ -323,6 +336,12 @@
         break;
       case 'story_deleted':
         storyboard.goals = JSON.parse(parsedEvent.value);
+        archiveVersion++;
+        break;
+      case 'stories_archived':
+      case 'stories_restored':
+        storyboard.goals = JSON.parse(parsedEvent.value);
+        archiveVersion++;
         break;
       case 'releases_updated':
         storyboard.releases = JSON.parse(parsedEvent.value);
@@ -371,9 +390,10 @@
       default:
         break;
     }
+    rememberPositions();
   };
 
-  const sendSocketEvent = (type: string, value: any) => {
+  const send = (type: string, value: any) => {
     ws.send(
       JSON.stringify({
         type,
@@ -381,6 +401,105 @@
       }),
     );
   };
+
+  function rememberPositions() {
+    positions.clear();
+    for (const goal of storyboard.goals ?? []) {
+      for (const column of goal.columns) {
+        column.stories.forEach((story, index) => {
+          positions.set(story.id, { goalId: goal.id, columnId: column.id, nextId: column.stories[index + 1]?.id ?? '' });
+        });
+      }
+    }
+  }
+
+  // the story edits that can be taken back by writing what they changed back
+  const undoableEdits: Record<string, 'color' | 'points' | 'status'> = {
+    update_story_color: 'color',
+    update_story_points: 'points',
+    update_story_status: 'status',
+  };
+
+  // notes what the person did so it can be taken back, from the board as it is before the change
+  function trackUndo(type: string, value: any) {
+    if (viewOnly || typeof value !== 'string') {
+      return;
+    }
+    let payload: any;
+    try {
+      payload = JSON.parse(value);
+    } catch {
+      return;
+    }
+
+    if (type === 'move_story') {
+      const before = positions.get(payload.storyId);
+      if (!before) {
+        return;
+      }
+      undoStack.push({
+        label: $LL.storyboardUndoMove(),
+        undo: () => {
+          if (!storyMap.has(payload.storyId)) {
+            return;
+          }
+          // in front of the story it was before, when that one is still in the column
+          const next = positions.get(before.nextId);
+          const placeBefore = next && next.columnId === before.columnId ? before.nextId : '';
+          send(
+            'move_story',
+            JSON.stringify({ storyId: payload.storyId, goalId: before.goalId, columnId: before.columnId, placeBefore }),
+          );
+        },
+        redo: () => storyMap.has(payload.storyId) && send(type, value),
+      });
+    } else if (type === 'archive_stories') {
+      undoStack.push({
+        label: $LL.storyboardUndoArchive(),
+        undo: () => send('restore_stories', value),
+        redo: () => send('archive_stories', value),
+      });
+    } else if (undoableEdits[type]) {
+      const field = undoableEdits[type];
+      const story = storyMap.get(payload.storyId);
+      if (!story) {
+        return;
+      }
+      // a story that uses the statuses of a project is put back to the one it had
+      const previous =
+        field === 'status' && payload.statusId !== undefined
+          ? { storyId: payload.storyId, statusId: story.status_id ?? '' }
+          : { storyId: payload.storyId, [field]: story[field] };
+      if (field === 'status' && payload.statusId !== undefined && !story.status_id) {
+        return;
+      }
+      undoStack.push({
+        label: $LL.storyboardUndoEdit(),
+        undo: () => storyMap.has(payload.storyId) && send(type, JSON.stringify(previous)),
+        redo: () => storyMap.has(payload.storyId) && send(type, value),
+      });
+    }
+  }
+
+  const sendSocketEvent = (type: string, value: any) => {
+    trackUndo(type, value);
+    send(type, value);
+  };
+
+  function handleUndo() {
+    undoStack.undo();
+  }
+
+  function handleRedo() {
+    undoStack.redo();
+  }
+
+  function toggleHistory(toggleSubmenu?: () => void) {
+    return () => {
+      showHistory = !showHistory;
+      toggleSubmenu?.();
+    };
+  }
 
   function authStoryboard(joinPasscode: string) {
     sendSocketEvent('auth_storyboard', joinPasscode);
@@ -820,6 +939,20 @@
   // single keys for what is done often, left alone while typing, with a dialog open, or with a modifier held.
   // Where the app's own handler has run one already it has prevented the default, and this leaves it be.
   function handleShortcut(e: KeyboardEvent) {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.isComposing && !e.defaultPrevented) {
+      const key = e.key.toLowerCase();
+      const redo = (key === 'z' && e.shiftKey) || (key === 'y' && !e.shiftKey);
+      if ((key === 'z' || redo) && !viewOnly && !isTyping(e.target) && !dialogOpen()) {
+        e.preventDefault();
+        if (redo) {
+          handleRedo();
+        } else {
+          handleUndo();
+        }
+      }
+
+      return;
+    }
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) {
       return;
     }
@@ -974,6 +1107,34 @@
             <LayoutDashboardIcon class="w-6 h-6" />
           </div>
         </div>
+        {#if !viewOnly}
+          <div
+            class="flex items-center gap-1 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg p-1 shadow-sm"
+          >
+            <button
+              type="button"
+              onclick={handleUndo}
+              disabled={!undoStack.canUndo}
+              title={undoStack.canUndo ? `${$LL.storyboardUndo()}: ${undoStack.undoLabel}` : $LL.storyboardUndo()}
+              aria-label={$LL.storyboardUndo()}
+              class="p-2 rounded-md transition-colors hover:bg-gray-100 dark:hover:bg-gray-600 disabled:cursor-not-allowed disabled:hover:bg-transparent dark:disabled:hover:bg-transparent text-gray-800 dark:text-gray-100 disabled:text-gray-500 dark:disabled:text-gray-400"
+              data-testid="undo"
+            >
+              <Undo2 class="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onclick={handleRedo}
+              disabled={!undoStack.canRedo}
+              title={undoStack.canRedo ? `${$LL.storyboardRedo()}: ${undoStack.redoLabel}` : $LL.storyboardRedo()}
+              aria-label={$LL.storyboardRedo()}
+              class="p-2 rounded-md transition-colors hover:bg-gray-100 dark:hover:bg-gray-600 disabled:cursor-not-allowed disabled:hover:bg-transparent dark:disabled:hover:bg-transparent text-gray-800 dark:text-gray-100 disabled:text-gray-500 dark:disabled:text-gray-400"
+              data-testid="redo"
+            >
+              <Redo2 class="w-4 h-4" />
+            </button>
+          </div>
+        {/if}
         <div
           class="flex items-center gap-1 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg p-1 shadow-sm"
         >
@@ -1056,6 +1217,12 @@
               label={$LL.colorLegend()}
             />
             {/if}
+            <SubMenuItem
+              onClickHandler={toggleHistory(toggleSubmenu)}
+              testId="history-open"
+              icon={History}
+              label={$LL.storyboardHistory()}
+            />
             <SubMenuItem
               onClickHandler={toggleShortcuts(toggleSubmenu)}
               testId="shortcuts-open"
@@ -1261,6 +1428,18 @@
 
 {#if showWorkshop}
   <WorkshopModal {sendSocketEvent} closeModal={toggleWorkshop()} />
+{/if}
+
+{#if showHistory}
+  <HistoryModal
+    {storyboardId}
+    {isFacilitator}
+    {archiveVersion}
+    {xfetch}
+    {notifications}
+    {sendSocketEvent}
+    closeModal={toggleHistory()}
+  />
 {/if}
 
 {#if showBoardSetup}

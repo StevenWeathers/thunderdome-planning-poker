@@ -125,6 +125,7 @@ type Config struct {
 	CleanupBattlesDaysOld     int
 	CleanupRetrosDaysOld      int
 	CleanupStoryboardsDaysOld int
+	StoryboardHistoryDays     int
 	CleanupGuestsDaysOld      int
 	RequireTeams              bool
 	AuthLdapUrl               string
@@ -797,6 +798,17 @@ type StoryboardDataSvc interface {
 
 	GetStoryboardWorkshop(ctx context.Context, storyboardID string, viewerID string) (*thunderdome.StoryboardWorkshop, error)
 	GetStoryboardJourney(ctx context.Context, storyboardID string) (*thunderdome.StoryboardJourney, error)
+	RecordStoryboardEvent(ctx context.Context, storyboardID string, userID string, eventType string, storyID string, subject string, detail string) error
+	PruneStoryboardEvents(ctx context.Context, storyboardID string, days int) error
+	StoryboardStoryName(ctx context.Context, storyboardID string, storyID string) string
+	ArchiveStoryboardStories(ctx context.Context, storyboardID string, userID string, storyIDs []string) ([]*thunderdome.StoryboardGoal, error)
+	RestoreStoryboardStories(ctx context.Context, storyboardID string, storyIDs []string) ([]*thunderdome.StoryboardGoal, error)
+	GetStoryboardEvents(ctx context.Context, storyboardID string, viewerID string, limit int, offset int) ([]*thunderdome.StoryboardEvent, error)
+	GetStoryboardArchive(ctx context.Context, storyboardID string, viewerID string) ([]*thunderdome.StoryboardArchivedStory, error)
+	CreateStoryboardSnapshot(ctx context.Context, storyboardID string, userID string, name string) (*thunderdome.StoryboardSnapshot, error)
+	GetStoryboardSnapshots(ctx context.Context, storyboardID string) ([]*thunderdome.StoryboardSnapshot, error)
+	DeleteStoryboardSnapshot(ctx context.Context, storyboardID string, snapshotID string) error
+	RestoreStoryboardSnapshot(ctx context.Context, storyboardID string, snapshotID string) (string, error)
 	SetStoryboardJourneyEnabled(ctx context.Context, storyboardID string, enabled bool) error
 	SetStoryboardStoryTemplate(ctx context.Context, storyboardID string, enabled bool) error
 	ReviseStoryboardJourneyCell(ctx context.Context, storyboardID string, cell thunderdome.StoryboardJourneyCell) error

@@ -107,6 +107,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		a.RetroDataSvc, a.RetroTemplateDataSvc, a.Email)
 	storyboardSvc := storyboard.New(storyboard.Config{
 		SubscriptionsEnabled: a.Config.SubscriptionsEnabled,
+		HistoryDays:          a.Config.StoryboardHistoryDays,
 		WriteWaitSec:         a.Config.WebsocketConfig.WriteWaitSec,
 		PongWaitSec:          a.Config.WebsocketConfig.PongWaitSec,
 		PingPeriodSec:        a.Config.WebsocketConfig.PingPeriodSec,
@@ -830,6 +831,12 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/attachments/{attachmentId}", a.userOnly(a.storyboardUserOnly(a.handleGetStoryboardStoryAttachment())))
 		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/attachments/{attachmentId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryAttachmentDelete(storyboardSvc))))
 		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryDelete(storyboardSvc))))
+		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}/history", a.userOnly(a.storyboardUserOnly(a.handleStoryboardHistory())))
+		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}/archive", a.userOnly(a.storyboardUserOnly(a.handleStoryboardArchive())))
+		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}/snapshots", a.userOnly(a.storyboardUserOnly(a.handleStoryboardSnapshots())))
+		router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/snapshots", a.userOnly(a.storyboardUserOnly(a.handleStoryboardSnapshotCreate(storyboardSvc))))
+		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/snapshots/{snapshotId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardSnapshotDelete())))
+		router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/snapshots/{snapshotId}/restore", a.userOnly(a.storyboardUserOnly(a.handleStoryboardSnapshotRestore(storyboardSvc))))
 		if a.Config.FeaturePoker {
 			router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/poker", a.userOnly(a.storyboardUserOnly(a.handleStoryboardPokerSend(pokerSvc, storyboardSvc))))
 		}

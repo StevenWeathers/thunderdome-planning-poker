@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { CircleCheck, CircleDashed, Trash, Vote, X } from '@lucide/svelte';
+  import { Archive, CircleCheck, CircleDashed, Trash, Vote, X } from '@lucide/svelte';
   import LL from '../../i18n/i18n-svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import { useBoardView } from './boardView.svelte';
@@ -39,6 +39,11 @@
       apply(change(select.value));
     }
     select.value = '';
+  };
+
+  const handleArchive = () => {
+    sendSocketEvent('archive_stories', JSON.stringify({ storyIds: selectedIds }));
+    view.stopSelecting();
   };
 
   const handleDelete = () => {
@@ -165,6 +170,15 @@
     data-testid="bulk-reopen"
   >
     <CircleDashed class="w-4 h-4" />{$LL.storyboardBulkReopen()}
+  </button>
+  <button
+    type="button"
+    class={buttonClasses}
+    disabled={none}
+    onclick={handleArchive}
+    data-testid="bulk-archive"
+  >
+    <Archive class="w-4 h-4" />{$LL.storyboardArchiveSelected()}
   </button>
   <button
     type="button"
