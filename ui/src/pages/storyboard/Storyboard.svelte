@@ -17,6 +17,7 @@
     ChevronDown,
     Crown,
     Download,
+    CalendarRange,
     GoalIcon,
     KanbanIcon,
     LayoutDashboardIcon,
@@ -39,6 +40,9 @@
   import Personas from '../../components/storyboard/Personas.svelte';
   import GoalSection from '../../components/storyboard/GoalSection.svelte';
   import GoalOrder from '../../components/storyboard/GoalOrder.svelte';
+  import ReleaseLanes from '../../components/storyboard/ReleaseLanes.svelte';
+  import ReleasesModal from '../../components/storyboard/ReleasesModal.svelte';
+  import { provideReleases } from '../../components/storyboard/releases';
   import type {
     StoryboardPersona,
     PersonaTemplate,
@@ -49,6 +53,7 @@
     StoryboardColumn,
     StoryboardStory,
     StoryboardEstimationScale,
+    StoryboardRelease,
   } from '../../types/storyboard';
   import ActiveUsers from '../../components/storyboard/ActiveUsers.svelte';
   import type { NotificationService } from '../../types/notifications';
@@ -86,6 +91,7 @@
     users: [] as StoryboardUser[],
     color_legend: [] as ColorLegend[],
     personas: [] as StoryboardPersona[],
+    releases: [] as StoryboardRelease[],
     facilitators: [] as string[],
     facilitatorCode: '',
     joinCode: '',
@@ -95,6 +101,7 @@
   let viewOnly = $state(false);
   let watchers: Watcher[] = $state([]);
   provideViewOnly(() => viewOnly);
+  provideReleases(() => storyboard.releases ?? []);
   // xfetch and the others are the same for the life of the page
   const issueLinks = provideIssueLinks(
     () => `/api/storyboards/${storyboardId}`,
@@ -115,6 +122,9 @@
   let columnOrderEditMode = $state(false);
   let goalOrderEditMode = $state(false);
   let scale = $state(1);
+  // the goals the stories are mapped in, or the releases they are scheduled into
+  let boardView: 'goals' | 'releases' = $state('goals');
+  let showReleases = $state(false);
 
   const ZOOM_MIN = 1;
   const ZOOM_MAX = 1.5;
@@ -212,6 +222,16 @@
       case 'story_deleted':
         storyboard.goals = JSON.parse(parsedEvent.value);
         break;
+      case 'releases_updated':
+        storyboard.releases = JSON.parse(parsedEvent.value);
+        break;
+      case 'release_deleted': {
+        // the stories of the release are unscheduled with it
+        const deleted = JSON.parse(parsedEvent.value);
+        storyboard.releases = deleted.releases;
+        storyboard.goals = deleted.goals;
+        break;
+      }
       case 'personas_updated':
         storyboard.personas = JSON.parse(parsedEvent.value);
         break;
@@ -446,6 +466,13 @@
     goalOrderEditMode = !goalOrderEditMode;
   };
 
+  function toggleReleases(toggleSubmenu?: () => void) {
+    return () => {
+      showReleases = !showReleases;
+      toggleSubmenu?.();
+    };
+  }
+
   let showBecomeFacilitator = $state(false);
 
   function becomeFacilitator(facilitatorCode: string) {
@@ -553,6 +580,35 @@
       {:else if !columnOrderEditMode}
         <div
           class="flex items-center gap-1 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg p-1 shadow-sm"
+          role="group"
+          aria-label={$LL.storyboardView()}
+        >
+          <button
+            type="button"
+            onclick={() => (boardView = 'goals')}
+            aria-pressed={boardView === 'goals'}
+            class="px-3 py-1.5 rounded-md text-sm font-semibold transition-colors {boardView === 'goals'
+              ? 'bg-indigo-600 text-white dark:bg-yellow-400 dark:text-gray-900'
+              : 'text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-600'}"
+            data-testid="view-goals"
+          >
+            {$LL.storyboardViewGoals()}
+          </button>
+          <button
+            type="button"
+            onclick={() => (boardView = 'releases')}
+            aria-pressed={boardView === 'releases'}
+            class="px-3 py-1.5 rounded-md text-sm font-semibold transition-colors {boardView === 'releases'
+              ? 'bg-indigo-600 text-white dark:bg-yellow-400 dark:text-gray-900'
+              : 'text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-600'}"
+            data-testid="view-releases"
+          >
+            {$LL.releases()}
+          </button>
+        </div>
+        <div class="w-px h-8 bg-gray-300 dark:bg-gray-600 self-center"></div>
+        <div
+          class="flex items-center gap-1 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg p-1 shadow-sm"
         >
           <button
             onclick={decreaseScale}
@@ -577,7 +633,7 @@
           </div>
         </div>
         <div class="w-px h-8 bg-gray-300 dark:bg-gray-600 self-center"></div>
-        {#if !viewOnly}
+        {#if !viewOnly && boardView === 'goals'}
         <SolidButton color="green" onClick={() => toggleAddGoal(undefined)()} testid="goal-add">
           <Plus class="inline-block w-4 h-4" />&nbsp;{$LL.storyboardAddGoal()}
         </SolidButton>
@@ -591,6 +647,12 @@
               label={$LL.personas()}
             />
             {#if !viewOnly}
+            <SubMenuItem
+              onClickHandler={toggleReleases(toggleSubmenu)}
+              testId="releases-manage"
+              icon={CalendarRange}
+              label={$LL.storyboardManageReleases()}
+            />
             <SubMenuItem
               onClickHandler={toggleEditLegend(toggleSubmenu)}
               testId="colorlegend"
@@ -661,6 +723,20 @@
       onRemoveFacilitator={handleRemoveFacilitator}
     />
   {/if}
+  {#if boardView === 'releases' && !showGoalOrder}
+    <ReleaseLanes
+      goals={storyboard.goals}
+      releases={storyboard.releases ?? []}
+      {scale}
+      {sendSocketEvent}
+      {notifications}
+      colorLegend={storyboard.color_legend}
+      users={storyboard.users}
+      pointValues={storyboard.estimationScale?.values}
+      projectId={storyboard.projectId}
+      manageReleases={toggleReleases()}
+    />
+  {:else}
   {#if storyboard.goals && storyboard.goals.length === 0}
     <div
       class="m-6 p-6 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg text-center text-gray-500 dark:text-gray-400"
@@ -746,7 +822,12 @@
       {/snippet}
     </GoalSection>
   {/each}
+  {/if}
 </div>
+
+{#if showReleases}
+  <ReleasesModal releases={storyboard.releases ?? []} {sendSocketEvent} closeModal={toggleReleases()} />
+{/if}
 
 {#if showAddGoal}
   <AddGoal

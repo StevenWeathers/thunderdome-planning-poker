@@ -782,6 +782,9 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/goals", a.userOnly(a.storyboardUserOnly(a.handleStoryboardGoalAdd(storyboardSvc))))
 		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/goals/{goalId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardGoalUpdate(storyboardSvc))))
 		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/goals/{goalId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardGoalDelete(storyboardSvc))))
+		router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/releases", a.userOnly(a.storyboardUserOnly(a.handleStoryboardReleaseAdd(storyboardSvc))))
+		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/releases/{releaseId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardReleaseUpdate(storyboardSvc))))
+		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/releases/{releaseId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardReleaseDelete(storyboardSvc))))
 		// Storyboard column operations
 		router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/columns", a.userOnly(a.storyboardUserOnly(a.handleStoryboardColumnAdd(storyboardSvc))))
 		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/columns/{columnId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardColumnUpdate(storyboardSvc))))
@@ -796,6 +799,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/status", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryStatusUpdate(storyboardSvc))))
 		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/link", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryLinkUpdate(storyboardSvc))))
 		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/move", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryMove(storyboardSvc))))
+		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/release", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryReleaseUpdate(storyboardSvc))))
 		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryDelete(storyboardSvc))))
 		// Storyboard websocket
 		router.Handle(""+prefix+"/api/storyboard/{storyboardId}", storyboardSvc.ServeWs())

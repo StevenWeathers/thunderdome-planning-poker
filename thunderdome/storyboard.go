@@ -78,7 +78,8 @@ type Storyboard struct {
 	EstimationScaleID string           `json:"estimationScaleId,omitempty" db:"estimation_scale_id"`
 	EstimationScale   *EstimationScale `json:"estimationScale,omitempty"`
 	// ProjectID is the project the storyboard belongs to, empty unless it belongs to exactly one
-	ProjectID string `json:"projectId,omitempty"`
+	ProjectID string               `json:"projectId,omitempty"`
+	Releases  []*StoryboardRelease `json:"releases"`
 }
 
 // StoryboardGoal A row in a story mapping board
@@ -112,6 +113,8 @@ type StoryboardStory struct {
 	Status string `json:"status"`
 	// StatusID is the project status the story was given, empty for the default statuses
 	StatusID *string `json:"status_id"`
+	// ReleaseID is the release the story is scheduled into, nil while it is unscheduled
+	ReleaseID *string `json:"release_id"`
 	// Closed is derived from Status, it is true when the story is done
 	Closed    bool                   `json:"closed"`
 	Link      string                 `json:"link"`

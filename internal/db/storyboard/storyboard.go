@@ -190,6 +190,7 @@ func (d *Service) GetStoryboardByID(storyboardID string, userID string) (*thunde
 		Goals:       make([]*thunderdome.StoryboardGoal, 0),
 		ColorLegend: make([]*thunderdome.Color, 0),
 		Personas:    make([]*thunderdome.StoryboardPersona, 0),
+		Releases:    make([]*thunderdome.StoryboardRelease, 0),
 	}
 
 	// get storyboard
@@ -248,6 +249,12 @@ func (d *Service) GetStoryboardByID(storyboardID string, userID string) (*thunde
 		return nil, projectErr
 	}
 	b.ProjectID = projectID
+
+	releases, releasesErr := d.GetStoryboardReleases(context.Background(), storyboardID)
+	if releasesErr != nil {
+		return nil, releasesErr
+	}
+	b.Releases = releases
 
 	if joinCode != "" {
 		decryptedCode, codeErr := db.Decrypt(joinCode, d.AESHashKey)

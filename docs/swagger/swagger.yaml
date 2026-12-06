@@ -1702,6 +1702,22 @@ definitions:
     required:
     - name
     type: object
+  http.storyboardReleaseRequestBody:
+    properties:
+      description:
+        description: Description is what the release is meant to achieve
+        maxLength: 500
+        type: string
+      name:
+        maxLength: 128
+        minLength: 1
+        type: string
+      targetDate:
+        description: TargetDate is a YYYY-MM-DD date
+        type: string
+    required:
+    - name
+    type: object
   http.storyboardStoryAddRequestBody:
     properties:
       color:
@@ -1737,6 +1753,13 @@ definitions:
     properties:
       points:
         maxLength: 8
+        type: string
+    type: object
+  http.storyboardStoryReleaseRequestBody:
+    properties:
+      releaseId:
+        description: ReleaseID is the release to schedule the story into, empty to
+          unschedule it
         type: string
     type: object
   http.storyboardStoryStatusRequestBody:
@@ -4941,6 +4964,10 @@ definitions:
         description: ProjectID is the project the storyboard belongs to, empty unless
           it belongs to exactly one
         type: string
+      releases:
+        items:
+          $ref: '#/definitions/thunderdome.StoryboardRelease'
+        type: array
       teamId:
         type: string
       teamName:
@@ -5001,6 +5028,21 @@ definitions:
       role:
         type: string
     type: object
+  thunderdome.StoryboardRelease:
+    properties:
+      description:
+        description: Description is what the release is meant to achieve
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      sortOrder:
+        type: string
+      targetDate:
+        description: TargetDate is a YYYY-MM-DD date, empty when the release has none
+        type: string
+    type: object
   thunderdome.StoryboardStory:
     properties:
       closed:
@@ -5025,6 +5067,10 @@ definitions:
           $ref: '#/definitions/thunderdome.StoryboardStoryNote'
         type: array
       points:
+        type: string
+      release_id:
+        description: ReleaseID is the release the story is scheduled into, nil while
+          it is unscheduled
         type: string
       sort_order:
         type: string
@@ -26701,6 +26747,137 @@ paths:
       summary: Get Storyboard Persona Templates
       tags:
       - personaTemplate
+  /storyboards/{storyboardId}/releases:
+    post:
+      description: Add a release to a storyboard, stories are scheduled into it from
+        across all its goals
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      - description: the release to add
+        in: body
+        name: release
+        required: true
+        schema:
+          $ref: '#/definitions/http.storyboardReleaseRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.StoryboardRelease'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Storyboard Release Add
+      tags:
+      - storyboard
+  /storyboards/{storyboardId}/releases/{releaseId}:
+    delete:
+      description: Delete a release from a storyboard, its stories return to unscheduled
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      - description: the release ID
+        in: path
+        name: releaseId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Storyboard Release Delete
+      tags:
+      - storyboard
+    put:
+      description: Update the name, description and target date of a release of a
+        storyboard
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      - description: the release ID
+        in: path
+        name: releaseId
+        required: true
+        type: string
+      - description: the release's new details
+        in: body
+        name: release
+        required: true
+        schema:
+          $ref: '#/definitions/http.storyboardReleaseRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Storyboard Release Update
+      tags:
+      - storyboard
   /storyboards/{storyboardId}/stories:
     post:
       description: Add a story to a storyboard goal column
@@ -27086,6 +27263,55 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Storyboard Story Points Update
+      tags:
+      - storyboard
+  /storyboards/{storyboardId}/stories/{storyId}/release:
+    put:
+      description: Schedule a story into a release of the storyboard, or unschedule
+        it with an empty release
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      - description: the story ID
+        in: path
+        name: storyId
+        required: true
+        type: string
+      - description: the release, empty to unschedule
+        in: body
+        name: release
+        required: true
+        schema:
+          $ref: '#/definitions/http.storyboardStoryReleaseRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Storyboard Story Release Update
       tags:
       - storyboard
   /storyboards/{storyboardId}/stories/{storyId}/status:

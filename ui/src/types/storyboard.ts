@@ -21,6 +21,7 @@ export type Storyboard = {
   estimationScale?: StoryboardEstimationScale | null;
   /** the project the storyboard belongs to, only when it belongs to exactly one */
   projectId?: string;
+  releases?: StoryboardRelease[];
 };
 
 export type StoryboardEstimationScale = {
@@ -97,6 +98,8 @@ export type StoryboardStory = {
   status: StoryboardStoryStatus;
   /** the project status the story was given, null for the default statuses */
   status_id?: string | null;
+  /** the release the story is scheduled into, null while it is unscheduled */
+  release_id?: string | null;
 };
 
 export type StoryboardUser = {
@@ -154,3 +157,12 @@ export const storyboardTemplateColors = [
 export function buildDefaultColorLegendTemplate(): Array<ColorLegend> {
   return storyboardTemplateColors.map(color => ({ color, legend: '' }));
 }
+
+export type StoryboardRelease = {
+  id: string;
+  name: string;
+  description: string;
+  /** YYYY-MM-DD, empty when the release has no target date */
+  targetDate: string;
+  sortOrder: string;
+};

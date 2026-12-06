@@ -24,6 +24,7 @@
   import SessionWorkItemForm from '../integration/SessionWorkItemForm.svelte';
   import { htmlToText } from '../integration/htmlToText';
   import { useIssueLinks } from '../integration/issueLinks';
+  import { useReleases } from './releases';
   import { itemLookupName } from '../workitem/itemLookups';
   import { AppConfig } from '../../config';
   import type { ItemLookup } from '../../types/workitem';
@@ -138,6 +139,15 @@
       JSON.stringify(
         usesProjectStatuses ? { storyId: story.id, statusId: value } : { storyId: story.id, status: value },
       ),
+    );
+  };
+
+  const releases = useReleases();
+
+  const updateRelease = (evt: Event) => {
+    sendSocketEvent(
+      'assign_story_release',
+      JSON.stringify({ storyId: story.id, releaseId: (evt.target as HTMLSelectElement).value }),
     );
   };
 
@@ -316,6 +326,20 @@
               {/each}
             </SelectInput>
           </div>
+
+          {#if releases().length > 0}
+            <div>
+              <label for="storyRelease" class="block text-gray-700 dark:text-gray-300 mb-2 text-lg">
+                {$LL.storyboardStoryRelease()}
+              </label>
+              <SelectInput id="storyRelease" name="storyRelease" value={story.release_id ?? ''} onchange={updateRelease}>
+                <option value="">{$LL.storyboardReleaseUnscheduled()}</option>
+                {#each releases() as release (release.id)}
+                  <option value={release.id}>{release.name}</option>
+                {/each}
+              </SelectInput>
+            </div>
+          {/if}
 
           <div>
             <label for="storyPoints" class="block text-gray-700 dark:text-gray-300 mb-2 text-lg">

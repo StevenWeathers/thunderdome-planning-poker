@@ -12,6 +12,8 @@
     Trash,
   } from '@lucide/svelte';
   import GoalEstimate from '../../components/storyboard/GoalEstimate.svelte';
+  import StoryRollup from './StoryRollup.svelte';
+  import { goalStories } from './releases';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import SubMenu from '../../components/global/SubMenu.svelte';
   import SubMenuItem from '../../components/global/SubMenuItem.svelte';
@@ -175,6 +177,7 @@
         <button onclick={toggleCollapse} class="inline-flex items-center gap-3 group">
           <span>{goal.name}</span>
           <GoalEstimate columns={goal.columns} />
+          <span class="text-base font-normal"><StoryRollup stories={goalStories(goal)} showPoints={false} /></span>
         </button>
       </h2>
     </div>

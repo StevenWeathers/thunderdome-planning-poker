@@ -297,3 +297,69 @@ describe('StoryForm project statuses', () => {
     expect(xfetch).not.toHaveBeenCalledWith(expect.stringContaining('item-options'));
   });
 });
+
+describe('StoryForm release', () => {
+  const notifications = { success: vi.fn(), danger: vi.fn(), warning: vi.fn(), info: vi.fn() } as any;
+  const story = {
+    id: 'story-1',
+    name: 'Story',
+    content: '',
+    color: 'gray',
+    points: '',
+    closed: false,
+    link: '',
+    status: 'todo',
+    notes: [],
+    release_id: null,
+    sort_order: 'a',
+    comments: [],
+  };
+  const releases = [
+    { id: 'r1', name: 'MVP', description: '', targetDate: '', sortOrder: 'a0' },
+    { id: 'r2', name: 'Later', description: '', targetDate: '', sortOrder: 'a1' },
+  ];
+  const xfetch = vi.fn((_path: string) => Promise.resolve({ json: () => Promise.resolve({ data: [] }) }));
+  const optionLabels = (field: ReturnType<typeof page.getByLabelText>) =>
+    Array.from((field.element() as HTMLSelectElement).options).map(option => option.text);
+
+  const renderForm = (over: object = {}) => {
+    const sendSocketEvent = vi.fn();
+    render(StoryFormHarness, { notifications, sendSocketEvent, xfetch, story, releases, projectId: '', ...over });
+    return { sendSocketEvent };
+  };
+
+  it('schedules the story into a release', async () => {
+    const { sendSocketEvent } = renderForm();
+    const field = page.getByLabelText('Release');
+
+    expect(optionLabels(field)).toEqual(['Unscheduled', 'MVP', 'Later']);
+    await expect.element(field).toHaveValue('');
+
+    await userEvent.selectOptions(field, 'Later');
+
+    expect(sendSocketEvent).toHaveBeenCalledWith(
+      'assign_story_release',
+      JSON.stringify({ storyId: 'story-1', releaseId: 'r2' }),
+    );
+  });
+
+  it('shows the release the story is in, and unschedules it', async () => {
+    const { sendSocketEvent } = renderForm({ story: { ...story, release_id: 'r1' } });
+    const field = page.getByLabelText('Release');
+
+    await expect.element(field).toHaveValue('r1');
+    await userEvent.selectOptions(field, 'Unscheduled');
+
+    expect(sendSocketEvent).toHaveBeenCalledWith(
+      'assign_story_release',
+      JSON.stringify({ storyId: 'story-1', releaseId: '' }),
+    );
+  });
+
+  it('offers no release when the storyboard has none', async () => {
+    renderForm({ releases: [] });
+
+    await expect.element(page.getByLabelText('Story Status')).toBeVisible();
+    expect(page.getByLabelText('Release').query()).toBeNull();
+  });
+});
