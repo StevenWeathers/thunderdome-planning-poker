@@ -74,6 +74,7 @@ var workItemErrors = []struct {
 	{thunderdome.ErrItemTemplateExists, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrItemTemplateLimitReached, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrItemFormRateLimited, http.StatusTooManyRequests, EINVALID},
+	{thunderdome.ErrAutomationInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrWebhookNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrWebhookDeliveryNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrWebhookInvalid, http.StatusBadRequest, EINVALID},

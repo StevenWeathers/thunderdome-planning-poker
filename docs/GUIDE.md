@@ -67,6 +67,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Board](#board)
   - [Item Types, Statuses and Priorities](#item-types-statuses-and-priorities)
   - [Workflow Rules](#workflow-rules)
+  - [Automation](#automation)
   - [Custom Fields](#custom-fields)
 - [Languages](#languages)
 - [Contributions](#contributions)
@@ -743,6 +744,7 @@ owns the project, an individual subscription doesn't count. Without subscription
 |---|---|---|
 | Projects, work items, board, backlog, sprints, releases and reports | Yes | Yes |
 | Description images per project | 100 MB | 200 MB |
+| [Automation](#automation) | Yes | Yes |
 | [Attaching files](#attachments) | No | Yes |
 | [Outbound webhooks](#outbound-webhooks) | No | Yes |
 | [Item templates](#item-templates) | No | Yes |
@@ -1624,6 +1626,28 @@ item type. The saved rules are shown as a summary, and **Edit** opens the checkb
 - The item page and the board only offer the statuses an item can move to.
 - With subscriptions enabled, this needs a team or organization subscription. Without one the rules are kept but
   aren't applied.
+
+### Automation
+
+A project can take care of three things on its own. Each is off until a project admin turns it on in the project's
+**Settings**, under **Automation**, and automation is free. What it changes is shown in a work item's history as
+**Automation**, with no person named.
+
+**Close a parent when everything under it is done.** When the last open item under a parent is given a done status,
+the parent gets the first done status its [workflow](#workflow-rules) allows, and the parent above it is closed in
+turn. Archived items under the parent aren't waited for. If the workflow allows no done status for the parent, it stays
+as it is and its history says that automation couldn't move it. This happens however the last item was finished: on the
+board, in the edit form, in bulk, or by a pull request.
+
+**Archive work that has been done for a while.** Once an item and everything under it are done, and none has changed
+status for the number of days you set (1 to 365), the item is archived along with what is under it. It is checked every
+hour, and at most 500 items are taken in a project each time, each with what is under it. Archived work can be restored, and it is archived
+again only after it has been done for that many days again.
+
+**Default assignee.** A new work item with nobody named is assigned to the person you choose, who has to be someone who
+can be assigned to the project's work. It applies to items made in the form, from an [intake form](#intake-forms), or
+from a game, retro or storyboard. Copies of a work item and imports are left as they are. If the person later loses
+access to the project, new work simply goes unassigned.
 
 ### Custom Fields
 

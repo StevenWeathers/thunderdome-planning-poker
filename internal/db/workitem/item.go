@@ -715,6 +715,17 @@ func (s *Service) createItem(ctx context.Context, tx *sql.Tx, projectID string, 
 	if err := checkReporter(ctx, tx, projectID, reporterID, input); err != nil {
 		return "", err
 	}
+
+	// a project can have new work go to someone when nobody is named
+	if len(input.AssigneeIDs) == 0 && !input.SkipDefaultAssignee {
+		assignee, err := defaultAssignee(ctx, tx, projectID)
+		if err != nil {
+			return "", err
+		}
+		if assignee != "" {
+			input.AssigneeIDs = []string{assignee}
+		}
+	}
 	labels, err := projectCasing(ctx, tx, projectID, "", input.Labels)
 	if err != nil {
 		return "", err
@@ -979,7 +990,14 @@ func (s *Service) updateItem(ctx context.Context, tx *sql.Tx, projectID string, 
 		return err
 	}
 
-	return recordChanges(ctx, tx, itemID, input.ActorID, before)
+	if err := recordChanges(ctx, tx, itemID, input.ActorID, before); err != nil {
+		return err
+	}
+	if values.statusID == stored.statusID {
+		return nil
+	}
+
+	return s.closeParentIfDone(ctx, tx, projectID, itemID)
 }
 
 // DeleteItem removes an item, its children stay without a parent. Only project admins and the creator may.
@@ -1204,7 +1222,11 @@ func (s *Service) setStatus(ctx context.Context, tx *sql.Tx, projectID string, i
 		return err
 	}
 
-	return recordChanges(ctx, tx, itemID, userID, before)
+	if err := recordChanges(ctx, tx, itemID, userID, before); err != nil {
+		return err
+	}
+
+	return s.closeParentIfDone(ctx, tx, projectID, itemID)
 }
 
 // assignableFrom is what the people who can be assigned to a project are selected from, as `u`. The project is $1.

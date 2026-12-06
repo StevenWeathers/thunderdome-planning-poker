@@ -20343,6 +20343,138 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/automation": {
+            "get": {
+                "description": "gets what the project does on its own: archiving work that has been done for a number of days,\nclosing a parent once everything under it is done, and assigning new work to a default person",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Get Project Automation",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ProjectAutomation"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "sets what the project does on its own. archiveDoneAfterDays is 1 to 365 or null for off, and\ndefaultAssigneeId is a person who can be assigned to the project's work or empty for nobody. What the\nautomation changes is put in the history of the work items with the source automation. Project admins\nonly.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Set Project Automation",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the automation",
+                        "name": "automation",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.ProjectAutomation"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ProjectAutomation"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/available-teams": {
             "get": {
                 "description": "get the teams of the project's organization or department that aren't on the project",
@@ -51111,6 +51243,23 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.ProjectAutomation": {
+            "type": "object",
+            "properties": {
+                "archiveDoneAfterDays": {
+                    "description": "ArchiveDoneAfterDays archives work that has been done this many days, with the work under it. Nil is off.",
+                    "type": "integer"
+                },
+                "closeParentWhenDone": {
+                    "description": "CloseParentWhenDone gives an item the first done status its workflow allows once everything under it is done",
+                    "type": "boolean"
+                },
+                "defaultAssigneeId": {
+                    "description": "DefaultAssigneeID is who a new work item is assigned to when nobody is named, empty for nobody",
                     "type": "string"
                 }
             }

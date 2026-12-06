@@ -944,6 +944,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/board-limits", projectAdmin(a.handleSetBoardLimits()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/board-settings", projectUser(a.handleGetBoardSettings()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/board-settings", projectAdmin(a.handleSetBoardSettings()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/automation", projectUser(a.handleGetProjectAutomation()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/automation", projectAdmin(a.handleSetProjectAutomation()))
 		// saved views are the person's own, so viewers keep theirs as they follow items
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-views", a.userOnly(a.projectReaderOnly(a.handleGetItemViews())))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/item-views", a.userOnly(a.projectReaderOnly(a.handleItemViewCreate())))

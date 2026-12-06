@@ -43,6 +43,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/user"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/invitesender"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/itemautomation"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/itememailsender"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/projectwebhooksender"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
@@ -506,6 +507,9 @@ func serve(embedUseOS bool) {
 		}
 		go webhookSender.Run(context.Background())
 	}
+
+	// archives the work of projects that asked for it once it has been done for a while
+	go (&itemautomation.Runner{Store: workItemDataSvc, Logger: logger}).Run(context.Background())
 
 	// removes the files of images that are gone, from where files are kept outside the database
 	if len(blobs.Backends()) > 0 {

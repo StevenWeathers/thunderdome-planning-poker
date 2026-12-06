@@ -2317,6 +2317,25 @@ const fa: Translation = {
   itemFormRateLimited: 'شما فرم‌های زیادی به این پروژه فرستاده‌اید. کمی بعد دوباره تلاش کنید.',
   itemFormSubscribe: 'فرم‌های درخواست برای پروژه‌های دارای اشتراک است.',
   itemFormTypeRequired: 'فرم درخواست به یک نوع نیاز دارد.',
+  automationTitle: 'خودکارسازی',
+  automationDescription:
+    'بگذارید پروژه برخی کارها را خودش انجام دهد. آنچه تغییر می‌دهد در تاریخچه مورد کاری به‌عنوان خودکارسازی نشان داده می‌شود.',
+  automationArchive: 'بایگانی کارهایی که مدتی است انجام شده‌اند',
+  automationArchiveHint:
+    'کار همراه با زیرمجموعه‌اش بایگانی می‌شود، وقتی خودش و همه زیرمجموعه‌هایش انجام شده باشند و در روزهای تعیین‌شده وضعیت هیچ‌کدام تغییر نکرده باشد. کار بایگانی‌شده را می‌توان بازیابی کرد.',
+  automationArchiveDays: 'روز',
+  automationCloseParent: 'بستن مورد بالادستی وقتی همه زیرمجموعه‌هایش انجام شده‌اند',
+  automationCloseParentHint:
+    'مورد بالادستی نخستین وضعیت انجام‌شده‌ای را می‌گیرد که گردش کارش اجازه می‌دهد. اگر گردش کار هیچ‌کدام را نپذیرد، همان‌طور می‌ماند و تاریخچه آن را نشان می‌دهد.',
+  automationDefaultAssignee: 'مسئول پیش‌فرض',
+  automationDefaultAssigneeHint:
+    'کار تازه وقتی کسی تعیین نشده باشد به این شخص می‌رسد. رونوشت مورد کاری و درون‌ریزی‌ها تغییری نمی‌کنند.',
+  automationNoAssignee: 'هیچ‌کس',
+  automationSaved: 'خودکارسازی ذخیره شد',
+  automationSaveError: 'ذخیره خودکارسازی ممکن نشد',
+  automationInvalid: 'این شخص را نمی‌توان به کارهای این پروژه سپرد',
+  automationLoadError: 'بارگذاری خودکارسازی ممکن نشد',
+  workItemHistoryStatusSkippedAutomation: 'خودکارسازی به‌دلیل گردش کار نتوانست مورد را به {status:string} ببرد',
   itemTemplateDeleted: 'قالب حذف شد',
   itemTemplateDeleteError: 'حذف قالب ممکن نشد',
   itemTemplateDeleteConfirm: 'قالب {name} حذف شود؟ آیتم‌های کاری ساخته‌شده با آن بدون تغییر می‌مانند.',

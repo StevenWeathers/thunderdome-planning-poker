@@ -30,7 +30,7 @@ func (s *Service) CloneItem(ctx context.Context, projectID string, itemID string
 	input := thunderdome.ItemInput{
 		Title: title, Description: source.Description, TypeID: source.TypeID, StoryPoints: source.StoryPoints,
 		Labels: source.Labels, AssigneeIDs: make([]string, 0, len(source.Assignees)),
-		ActorID: userID,
+		ActorID: userID, SkipDefaultAssignee: true,
 	}
 	if source.ParentID != nil {
 		input.ParentID = *source.ParentID

@@ -210,7 +210,9 @@
                   {$LL.workItemHistoryCodeLinked()}:
                   <bdi dir="auto">{entry.to[0]?.name ?? ''}</bdi>
                 {:else if entry.field === 'statusSkipped'}
-                  {$LL.workItemHistoryStatusSkipped({ status: describe('status', entry.to) })}
+                  {entry.source === 'automation'
+                    ? $LL.workItemHistoryStatusSkippedAutomation({ status: describe('status', entry.to) })
+                    : $LL.workItemHistoryStatusSkipped({ status: describe('status', entry.to) })}
                   {#if entry.from[0]?.name}<bdi dir="auto">({entry.from[0].name})</bdi>{/if}
                 {:else if entry.field === 'flag'}
                   {@const reason = (entry.to[0] ?? entry.from[0])?.name ?? ''}

@@ -2341,6 +2341,26 @@ const es: Translation = {
   itemFormRateLimited: 'Has enviado muchos formularios a este proyecto. Inténtalo de nuevo más tarde.',
   itemFormSubscribe: 'Los formularios de solicitud son para proyectos con suscripción.',
   itemFormTypeRequired: 'Un formulario de solicitud necesita un tipo.',
+  automationTitle: 'Automatización',
+  automationDescription:
+    'Deja que el proyecto se ocupe de algunas cosas por sí solo. Lo que cambia aparece en el historial del elemento de trabajo como automatización.',
+  automationArchive: 'Archivar el trabajo terminado hace tiempo',
+  automationArchiveHint:
+    'El trabajo se archiva, con lo que tiene debajo, cuando él y todo lo que hay debajo están terminados y ninguno cambió de estado en los días indicados. El trabajo archivado se puede restaurar.',
+  automationArchiveDays: 'Días',
+  automationCloseParent: 'Cerrar un elemento padre cuando todo lo que tiene debajo esté terminado',
+  automationCloseParentHint:
+    'El padre recibe el primer estado de terminado que permita su flujo de trabajo. Si no permite ninguno, queda como está y el historial lo indica.',
+  automationDefaultAssignee: 'Responsable predeterminado',
+  automationDefaultAssigneeHint:
+    'El trabajo nuevo va a esta persona cuando no se indica a nadie. Las copias de elementos de trabajo y las importaciones no cambian.',
+  automationNoAssignee: 'Nadie',
+  automationSaved: 'Se guardó la automatización',
+  automationSaveError: 'No se pudo guardar la automatización',
+  automationInvalid: 'Esa persona no puede asignarse al trabajo de este proyecto',
+  automationLoadError: 'No se pudo cargar la automatización',
+  workItemHistoryStatusSkippedAutomation:
+    'La automatización no pudo mover el elemento a {status:string} por su flujo de trabajo',
   itemTemplateDeleted: 'La plantilla se eliminó',
   itemTemplateDeleteError: 'No se pudo eliminar la plantilla',
   itemTemplateDeleteConfirm: '¿Eliminar la plantilla {name}? Los elementos de trabajo creados con ella no cambian.',

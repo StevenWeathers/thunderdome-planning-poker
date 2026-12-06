@@ -2322,6 +2322,26 @@ const en: BaseTranslation = {
   itemFormRateLimited: 'You have sent a lot of forms to this project. Try again in a while.',
   itemFormSubscribe: 'Intake forms are for subscribed projects.',
   itemFormTypeRequired: 'An intake form needs a type.',
+  automationTitle: 'Automation',
+  automationDescription:
+    'Let the project take care of some things on its own. What it changes is shown in the work item history as automation.',
+  automationArchive: 'Archive work that has been done for a while',
+  automationArchiveHint:
+    'Work is archived, with what is under it, once it and everything under it are done and none has changed status for the days set. Archived work can be restored.',
+  automationArchiveDays: 'Days',
+  automationCloseParent: 'Close a parent when everything under it is done',
+  automationCloseParentHint:
+    'The parent gets the first done status its workflow allows. If its workflow allows none, it stays as it is and the history says so.',
+  automationDefaultAssignee: 'Default assignee',
+  automationDefaultAssigneeHint:
+    'New work goes to this person when nobody is named. Copies of work items and imports are left as they are.',
+  automationNoAssignee: 'No one',
+  automationSaved: 'The automation was saved',
+  automationSaveError: "The automation couldn't be saved",
+  automationInvalid: "That person can't be assigned to this project's work",
+  automationLoadError: "The automation couldn't be loaded",
+  workItemHistoryStatusSkippedAutomation:
+    'Automation could not move the item to {status:string} because of its workflow',
   itemTemplateDeleted: 'The template was deleted',
   itemTemplateDeleteError: "The template couldn't be deleted",
   itemTemplateDeleteConfirm: 'Delete the template {name}? Work items made from it stay as they are.',

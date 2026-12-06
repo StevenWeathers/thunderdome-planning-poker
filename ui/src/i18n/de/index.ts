@@ -2358,6 +2358,26 @@ const de: Translation = {
   itemFormRateLimited: 'Du hast viele Formulare an dieses Projekt gesendet. Versuche es später erneut.',
   itemFormSubscribe: 'Eingabeformulare sind für Projekte mit Abonnement.',
   itemFormTypeRequired: 'Ein Eingabeformular braucht einen Typ.',
+  automationTitle: 'Automatisierung',
+  automationDescription:
+    'Lass das Projekt einiges selbst erledigen. Was es ändert, erscheint im Verlauf des Arbeitselements als Automatisierung.',
+  automationArchive: 'Erledigte Arbeit nach einiger Zeit archivieren',
+  automationArchiveHint:
+    'Arbeit wird mit allem darunter archiviert, sobald sie und alles darunter erledigt sind und sich der Status so viele Tage nicht geändert hat. Archivierte Arbeit lässt sich wiederherstellen.',
+  automationArchiveDays: 'Tage',
+  automationCloseParent: 'Übergeordnetes Element schließen, wenn alles darunter erledigt ist',
+  automationCloseParentHint:
+    'Das übergeordnete Element erhält den ersten Erledigt-Status, den sein Workflow erlaubt. Erlaubt der Workflow keinen, bleibt es unverändert und der Verlauf vermerkt das.',
+  automationDefaultAssignee: 'Standardzuständiger',
+  automationDefaultAssigneeHint:
+    'Neue Arbeit geht an diese Person, wenn niemand angegeben ist. Kopien von Arbeitselementen und Importe bleiben unverändert.',
+  automationNoAssignee: 'Niemand',
+  automationSaved: 'Die Automatisierung wurde gespeichert',
+  automationSaveError: 'Die Automatisierung konnte nicht gespeichert werden',
+  automationInvalid: 'Diese Person kann den Arbeiten dieses Projekts nicht zugewiesen werden',
+  automationLoadError: 'Die Automatisierung konnte nicht geladen werden',
+  workItemHistoryStatusSkippedAutomation:
+    'Die Automatisierung konnte das Element wegen seines Workflows nicht auf {status:string} setzen',
   itemTemplateDeleted: 'Die Vorlage wurde gelöscht',
   itemTemplateDeleteError: 'Die Vorlage konnte nicht gelöscht werden',
   itemTemplateDeleteConfirm: 'Die Vorlage {name} löschen? Daraus erstellte Arbeitselemente bleiben unverändert.',

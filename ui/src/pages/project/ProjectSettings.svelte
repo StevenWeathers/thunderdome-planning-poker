@@ -8,6 +8,7 @@
   import CreateProject from '../../components/project/CreateProject.svelte';
   import ProjectCodeWebhook from '../../components/project/ProjectCodeWebhook.svelte';
   import ProjectCodeStatusRules from '../../components/project/ProjectCodeStatusRules.svelte';
+  import ProjectAutomation from '../../components/project/ProjectAutomation.svelte';
   import ProjectWebhooks from '../../components/project/ProjectWebhooks.svelte';
   import ItemTemplateSettings from '../../components/project/ItemTemplateSettings.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
@@ -130,6 +131,7 @@
 
       <ProjectCodeWebhook {xfetch} {notifications} {projectId} projectKey={project.projectKey} />
       <ProjectCodeStatusRules {xfetch} {notifications} {projectId} projectKey={project.projectKey} />
+      <ProjectAutomation {xfetch} {notifications} {projectId} />
 
       <ItemTemplateSettings {xfetch} {notifications} {projectId} paid={meta.paid !== false} />
 

@@ -154,6 +154,21 @@ describe('ItemHistory', () => {
     await expect.element(changes()).toHaveTextContent('Code host');
   });
 
+  it('says when automation could not close a parent, with the item that was done', async () => {
+    setup([
+      {
+        ...entry(1, 'statusSkipped', [{ name: 'TD-2' }], [status('done')], null),
+        source: 'automation',
+      },
+    ]);
+
+    await expect
+      .element(changes())
+      .toHaveTextContent(/Automation could not move the item to .* because of its workflow/);
+    await expect.element(changes()).toHaveTextContent('(TD-2)');
+    expect(changes().element().textContent).not.toContain('pull request');
+  });
+
   it('shows a flag with its reason, and one without a reason without a dangling colon', async () => {
     setup([
       entry(3, 'flag', [{ name: 'Waiting' }], [], user('u1', 'Sam'), '11'),
