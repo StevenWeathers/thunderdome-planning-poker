@@ -1,8 +1,10 @@
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 
 import StoryCard from './StoryCard.svelte';
+import BoardViewHarness from './BoardViewHarness.test.svelte';
+import { BoardView } from './boardView.svelte';
 
 describe('StoryCard', () => {
   const story = {
@@ -78,5 +80,129 @@ describe('StoryCard', () => {
     await userEvent.keyboard(key);
 
     expect(toggleStoryForm).toHaveBeenCalledExactlyOnceWith(story, { showDiscussion: true });
+  });
+});
+
+describe('StoryCard board view', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
+  const story = {
+    id: 'story-1',
+    name: 'Reset password',
+    content: '<p>Send an email</p>',
+    color: 'gray',
+    points: '',
+    closed: false,
+    link: '',
+    status: 'todo',
+    notes: [],
+    sort_order: 'a',
+    comments: [],
+  };
+
+  const renderCard = (view: BoardView, over: object = {}) => {
+    const onMoveKey = vi.fn();
+    const toggleStoryForm = vi.fn(() => vi.fn());
+    render(BoardViewHarness, {
+      view,
+      component: StoryCard,
+      componentProps: { story, scale: 1, toggleStoryForm, onMoveKey, ...over },
+    });
+    return { onMoveKey, toggleStoryForm };
+  };
+
+  it('highlights what the search found in the name, and marks the card', async () => {
+    const view = new BoardView();
+    view.setSearch('pass');
+    renderCard(view);
+
+    await expect.element(page.getByTestId('story-name').getByRole('mark')).toHaveTextContent('pass');
+    await expect.element(page.getByTestId('story-name')).toHaveTextContent('Reset password');
+    await expect.element(page.getByTestId('column-story')).toHaveAttribute('data-hit', 'true');
+  });
+
+  it('marks a card whose content has the search, though its name does not', async () => {
+    const view = new BoardView();
+    view.setSearch('email');
+    renderCard(view);
+
+    expect(page.getByTestId('story-name').getByRole('mark').query()).toBeNull();
+    await expect.element(page.getByTestId('column-story')).toHaveAttribute('data-hit', 'true');
+  });
+
+  it('marks the card the search jumped to', async () => {
+    const view = new BoardView();
+    view.setSearch('pass');
+    view.activeHit = 'story-1';
+    renderCard(view);
+
+    await expect.element(page.getByTestId('column-story')).toHaveAttribute('data-activehit', 'true');
+  });
+
+  it('shows less of a card when the cards are compact', async () => {
+    const view = new BoardView();
+    renderCard(view);
+    const full = (page.getByTestId('story-name').element() as HTMLElement).getBoundingClientRect().height;
+
+    view.toggleCompact();
+
+    await expect
+      .poll(() => (page.getByTestId('story-name').element() as HTMLElement).getBoundingClientRect().height)
+      .toBeLessThan(full);
+  });
+
+  it('is selected with the board, not opened', async () => {
+    const view = new BoardView();
+    view.startSelecting();
+    const { toggleStoryForm } = renderCard(view);
+
+    await userEvent.click(page.getByTestId('column-story'));
+
+    expect(view.selected).toEqual(['story-1']);
+    expect(toggleStoryForm).not.toHaveBeenCalled();
+    await expect.element(page.getByTestId('column-story')).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(page.getByTestId('column-story'));
+    expect(view.selected).toEqual([]);
+  });
+
+  it('only opens from Enter or Space, so that the shortcuts are left to the board', async () => {
+    const { toggleStoryForm } = renderCard(new BoardView());
+    (page.getByTestId('column-story').element() as HTMLElement).focus();
+
+    await userEvent.keyboard('m');
+    await userEvent.keyboard('n');
+    expect(toggleStoryForm).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{Enter}');
+    expect(toggleStoryForm).toHaveBeenCalledOnce();
+  });
+
+  it('moves with Alt and the arrow keys, and asks where with m', async () => {
+    const { onMoveKey } = renderCard(new BoardView());
+    (page.getByTestId('column-story').element() as HTMLElement).focus();
+
+    for (const [keys, move] of [
+      ['{Alt>}{ArrowUp}{/Alt}', 'up'],
+      ['{Alt>}{ArrowDown}{/Alt}', 'down'],
+      ['{Alt>}{ArrowLeft}{/Alt}', 'left'],
+      ['{Alt>}{ArrowRight}{/Alt}', 'right'],
+      ['m', 'dialog'],
+    ] as const) {
+      await userEvent.keyboard(keys);
+      expect(onMoveKey).toHaveBeenLastCalledWith(story, move);
+    }
+  });
+
+  it('does not move while selecting', async () => {
+    const view = new BoardView();
+    view.startSelecting();
+    const { onMoveKey } = renderCard(view);
+    (page.getByTestId('column-story').element() as HTMLElement).focus();
+
+    await userEvent.keyboard('m');
+
+    expect(onMoveKey).not.toHaveBeenCalled();
   });
 });

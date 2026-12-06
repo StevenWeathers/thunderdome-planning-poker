@@ -14,6 +14,7 @@
   import GoalEstimate from '../../components/storyboard/GoalEstimate.svelte';
   import StoryRollup from './StoryRollup.svelte';
   import { goalStories } from './releases';
+  import { useBoardView } from './boardView.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import SubMenu from '../../components/global/SubMenu.svelte';
   import SubMenuItem from '../../components/global/SubMenuItem.svelte';
@@ -49,7 +50,9 @@
     sendSocketEvent,
   }: Props = $props();
 
-  let collapsed = $state(false);
+  const view = useBoardView();
+  // kept for the person on this device, so that a goal stays as it was left
+  const collapsed = $derived(view.isGoalCollapsed(goal.id));
   let showDeleteConfirmation = $state(false);
 
   // bulk column delete
@@ -67,7 +70,9 @@
   );
 
   const startColumnSelection = (toggleSubmenu?: () => void) => () => {
-    collapsed = false;
+    if (collapsed) {
+      view.toggleGoal(goal.id);
+    }
     checkedColumnIds = [];
     selectingColumns = true;
     toggleSubmenu?.();
@@ -113,7 +118,7 @@
   });
 
   const toggleCollapse = () => {
-    collapsed = !collapsed;
+    view.toggleGoal(goal.id);
   };
 
   const toggleDeleteConfirmation = (toggleSubmenu?: () => void) => () => {

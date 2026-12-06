@@ -10,6 +10,8 @@
   import { useViewOnly } from '../global/viewOnly';
   import LL from '../../i18n/i18n-svelte';
   import { formatReleaseDate, goalStories, UNSCHEDULED } from './releases';
+  import { useBoardView } from './boardView.svelte';
+  import { matchesFilter } from './filters';
   import type {
     ColorLegend,
     StoryboardColumn,
@@ -46,6 +48,7 @@
   }: Props = $props();
 
   const viewOnly = useViewOnly();
+  const view = useBoardView();
 
   // a story with its goal and column, which a lane shows as it is taken out of them
   type LaneItem = { id: string; story: StoryboardStory; goal: StoryboardGoal; column: StoryboardColumn };
@@ -60,6 +63,9 @@
     for (const goal of goals) {
       for (const column of goal.columns) {
         for (const story of column.stories) {
+          if (view.filtering && !matchesFilter(story, goal, column, view.filter, releases)) {
+            continue;
+          }
           // a story of a release that isn't known is shown as unscheduled
           const lane = story.release_id && lanes[story.release_id] ? story.release_id : UNSCHEDULED;
           lanes[lane].push({ id: story.id, story, goal, column });
@@ -220,7 +226,7 @@
           type: 'release-story',
           dropTargetStyle: {},
           dropTargetClasses: ['outline', 'outline-2', 'outline-indigo-500', 'dark:outline-yellow-400'],
-          dragDisabled: viewOnly(),
+          dragDisabled: viewOnly() || view.filtering || view.selecting,
           // the lane keeps the order of the board, so cards aren't reordered within it
           morphDisabled: true,
         }}

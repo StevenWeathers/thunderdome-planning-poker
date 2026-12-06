@@ -1,0 +1,154 @@
+import { describe, expect, it, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
+import { render } from 'vitest-browser-svelte';
+
+import BulkBar from './BulkBar.svelte';
+import BoardViewHarness from './BoardViewHarness.test.svelte';
+import { BoardView } from './boardView.svelte';
+
+const colorLegend = [
+  { color: 'red', legend: 'Risky' },
+  { color: 'blue', legend: '' },
+];
+const releases = [{ id: 'r1', name: 'MVP', description: '', targetDate: '', sortOrder: 'a' }];
+
+function renderBar(selected: string[] = ['s1', 's2'], over: object = {}) {
+  const view = new BoardView();
+  view.startSelecting();
+  view.selectStories(selected);
+  const sendSocketEvent = vi.fn();
+  render(BoardViewHarness, {
+    view,
+    component: BulkBar,
+    componentProps: { colorLegend, releases, visibleIds: ['s1', 's2', 's3'], sendSocketEvent, ...over },
+  });
+  return { view, sendSocketEvent };
+}
+
+describe('BulkBar', () => {
+  it('counts the selected stories', async () => {
+    renderBar();
+
+    await expect.element(page.getByTestId('bulk-count')).toHaveTextContent('2 selected');
+  });
+
+  it('has nothing to change until stories are selected', async () => {
+    renderBar([]);
+
+    await expect.element(page.getByText('Select stories to change them together.')).toBeVisible();
+    await expect.element(page.getByTestId('bulk-color')).toBeDisabled();
+    await expect.element(page.getByTestId('bulk-close')).toBeDisabled();
+    await expect.element(page.getByTestId('bulk-delete')).toBeDisabled();
+  });
+
+  it('sets the color of the selected stories', async () => {
+    const { sendSocketEvent } = renderBar();
+
+    await userEvent.selectOptions(page.getByTestId('bulk-color'), 'red');
+
+    expect(sendSocketEvent).toHaveBeenCalledWith(
+      'bulk_update_stories',
+      JSON.stringify({ storyIds: ['s1', 's2'], color: 'red' }),
+    );
+    // ready for another change
+    await expect.element(page.getByTestId('bulk-color')).toHaveValue('');
+  });
+
+  it('sets the status of the selected stories', async () => {
+    const { sendSocketEvent } = renderBar();
+
+    await userEvent.selectOptions(page.getByTestId('bulk-status'), 'in_progress');
+
+    expect(sendSocketEvent).toHaveBeenCalledWith(
+      'bulk_update_stories',
+      JSON.stringify({ storyIds: ['s1', 's2'], status: 'in_progress' }),
+    );
+  });
+
+  it('schedules the selected stories into a release, or back to unscheduled', async () => {
+    const { sendSocketEvent } = renderBar();
+
+    await userEvent.selectOptions(page.getByTestId('bulk-release'), 'r1');
+    expect(sendSocketEvent).toHaveBeenLastCalledWith(
+      'bulk_update_stories',
+      JSON.stringify({ storyIds: ['s1', 's2'], releaseId: 'r1' }),
+    );
+
+    await userEvent.selectOptions(page.getByTestId('bulk-release'), 'unscheduled');
+    expect(sendSocketEvent).toHaveBeenLastCalledWith(
+      'bulk_update_stories',
+      JSON.stringify({ storyIds: ['s1', 's2'], releaseId: '' }),
+    );
+  });
+
+  it('has no release to choose when there are none', async () => {
+    renderBar(['s1'], { releases: [] });
+
+    expect(page.getByTestId('bulk-release').query()).toBeNull();
+  });
+
+  it('closes and reopens the selected stories', async () => {
+    const { sendSocketEvent } = renderBar();
+
+    await userEvent.click(page.getByTestId('bulk-close'));
+    expect(sendSocketEvent).toHaveBeenLastCalledWith(
+      'bulk_update_stories',
+      JSON.stringify({ storyIds: ['s1', 's2'], status: 'done' }),
+    );
+    await userEvent.click(page.getByTestId('bulk-reopen'));
+    expect(sendSocketEvent).toHaveBeenLastCalledWith(
+      'bulk_update_stories',
+      JSON.stringify({ storyIds: ['s1', 's2'], status: 'todo' }),
+    );
+  });
+
+  it('leaves out selected stories that are no longer there', async () => {
+    const { sendSocketEvent } = renderBar(['s1', 'gone']);
+
+    await expect.element(page.getByTestId('bulk-count')).toHaveTextContent('1 selected');
+    await userEvent.click(page.getByTestId('bulk-close'));
+
+    expect(sendSocketEvent).toHaveBeenCalledWith(
+      'bulk_update_stories',
+      JSON.stringify({ storyIds: ['s1'], status: 'done' }),
+    );
+  });
+
+  it('selects all the stories that can be selected', async () => {
+    const { view } = renderBar([]);
+
+    await userEvent.click(page.getByTestId('bulk-select-all'));
+
+    expect(view.selected).toEqual(['s1', 's2', 's3']);
+  });
+
+  it('deletes the selected stories only after confirmation', async () => {
+    const { sendSocketEvent, view } = renderBar();
+
+    await userEvent.click(page.getByTestId('bulk-delete'));
+    expect(sendSocketEvent).not.toHaveBeenCalled();
+    await userEvent.click(page.getByTestId('confirm-confirm'));
+
+    expect(sendSocketEvent).toHaveBeenCalledWith('delete_stories', JSON.stringify({ storyIds: ['s1', 's2'] }));
+    expect(view.selecting).toBe(false);
+  });
+
+  it('keeps the stories when the deletion is cancelled', async () => {
+    const { sendSocketEvent, view } = renderBar();
+
+    await userEvent.click(page.getByTestId('bulk-delete'));
+    await userEvent.click(page.getByTestId('confirm-cancel'));
+
+    expect(sendSocketEvent).not.toHaveBeenCalled();
+    expect(view.selecting).toBe(true);
+  });
+
+  it('stops selecting', async () => {
+    const { view } = renderBar();
+
+    await userEvent.click(page.getByTestId('bulk-done'));
+
+    expect(view.selecting).toBe(false);
+    expect(view.selected).toEqual([]);
+  });
+});

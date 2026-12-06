@@ -1,42 +1,6 @@
 import { expect, test } from "@fixtures/user-sessions";
 import { StoryboardPage } from "@fixtures/pages/storyboard-page";
-
-// a storyboard of one goal and column with the given stories, and the given releases, set up through the API
-async function seedStoryboard(
-  user: { createStoryboard: (data: object) => Promise<{ id: string }>; page: any },
-  name: string,
-  stories: string[],
-  releases: string[],
-) {
-  const { id } = await user.createStoryboard({ storyboardName: name });
-  const post = async (path: string, data: object) => {
-    const res = await user.page.request.post(path, { data });
-    expect(res.ok()).toBeTruthy();
-    return (await res.json()).data;
-  };
-
-  const goal = await post(`/api/storyboards/${id}/goals`, { name: "Sign up" });
-  const column = await post(`/api/storyboards/${id}/columns`, { goalId: goal.id, name: "Start" });
-  const storyIds: string[] = [];
-  for (const storyName of stories) {
-    const story = await post(`/api/storyboards/${id}/stories`, {
-      goalId: goal.id,
-      columnId: column.id,
-    });
-    const named = await user.page.request.put(`/api/storyboards/${id}/stories/${story.id}/name`, {
-      data: { name: storyName },
-    });
-    expect(named.ok()).toBeTruthy();
-    storyIds.push(story.id);
-  }
-  const releaseIds: string[] = [];
-  for (const releaseName of releases) {
-    const release = await post(`/api/storyboards/${id}/releases`, { name: releaseName });
-    releaseIds.push(release.id);
-  }
-
-  return { id, storyIds, releaseIds };
-}
+import { seedStoryboard } from "@fixtures/storyboard-seed";
 
 test.describe("Storyboard releases", { tag: ["@storyboard"] }, () => {
   test("a story is dragged between releases and back to unscheduled", async ({
@@ -71,7 +35,8 @@ test.describe("Storyboard releases", { tag: ["@storyboard"] }, () => {
           steps: 20,
         },
       );
-      await bp.page.waitForTimeout(250);
+      // the lane makes room for the card once it is over it, which is when it can be dropped
+      await expect(to.getByTestId("column-story-shadowitem")).toBeVisible();
       await bp.page.mouse.up();
     };
 

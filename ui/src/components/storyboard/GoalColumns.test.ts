@@ -1,8 +1,10 @@
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 
 import GoalColumns from './GoalColumns.svelte';
+import BoardViewHarness from './BoardViewHarness.test.svelte';
+import { BoardView } from './boardView.svelte';
 
 const story = (id: string, name: string) => ({
   id,
@@ -168,5 +170,160 @@ describe('GoalColumns bulk story delete', () => {
     await expect.element(page.getByTestId('story-add')).toBeVisible();
     expect(page.getByTestId('story-select-indicator').elements()).toHaveLength(0);
     expect(sendSocketEvent).not.toHaveBeenCalled();
+  });
+});
+
+describe('GoalColumns board view', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', window.location.pathname);
+    window.localStorage.clear();
+  });
+
+  function renderWithView(view: BoardView, testGoal = goal()) {
+    const sendSocketEvent = vi.fn();
+    render(BoardViewHarness, {
+      view,
+      component: GoalColumns,
+      componentProps: {
+        goals: [testGoal],
+        goal: testGoal,
+        goalIndex: 0,
+        columnOrderEditMode: false,
+        scale: 1,
+        toggleColumnEdit: () => () => {},
+        addStory: () => () => {},
+        sendSocketEvent,
+        notifications: {} as any,
+        colorLegend: [],
+        users: [],
+        personas: [],
+      },
+    });
+    return { sendSocketEvent };
+  }
+
+  it('shows only the stories the filter lets through', async () => {
+    const testGoal = goal();
+    testGoal.columns[0].stories[1].color = 'red';
+    const view = new BoardView();
+    view.setFilter({ ...view.filter, colors: ['red'] });
+    renderWithView(view, testGoal);
+
+    await expect.element(card('Payment')).toBeVisible();
+    expect(card('Cart').query()).toBeNull();
+    expect(card('Receipt').query()).toBeNull();
+  });
+
+  it('shows the closed stories again when they are no longer hidden', async () => {
+    const testGoal = goal();
+    testGoal.columns[0].stories[0].closed = true;
+    const view = new BoardView();
+    view.toggleHideClosed();
+    renderWithView(view, testGoal);
+    expect(card('Cart').query()).toBeNull();
+
+    view.toggleHideClosed();
+
+    await expect.element(card('Cart')).toBeVisible();
+  });
+
+  it('collapses a column to a strip with its name, and expands it again', async () => {
+    renderWithView(new BoardView());
+
+    await userEvent.click(page.getByTestId('column-collapse'));
+
+    await expect.element(page.getByTestId('column-expand')).toBeVisible();
+    expect(card('Cart').query()).toBeNull();
+    expect(page.getByTestId('story-add').query()).toBeNull();
+
+    await userEvent.click(page.getByTestId('column-expand'));
+
+    await expect.element(card('Cart')).toBeVisible();
+  });
+
+  it('keeps a column collapsed from one visit to the next', async () => {
+    window.localStorage.clear();
+    renderWithView(new BoardView('board-1'));
+    await userEvent.click(page.getByTestId('column-collapse'));
+
+    const again = new BoardView('board-1');
+
+    expect(again.isColumnCollapsed('column-1')).toBe(true);
+  });
+
+  it('moves a story down its column with the keyboard', async () => {
+    const { sendSocketEvent } = renderWithView(new BoardView());
+    (card('Cart').element() as HTMLElement).focus();
+
+    await userEvent.keyboard('{Alt>}{ArrowDown}{/Alt}');
+
+    expect(sendSocketEvent).toHaveBeenCalledWith(
+      'move_story',
+      JSON.stringify({ storyId: 'story-1', goalId: 'goal-1', columnId: 'column-1', placeBefore: 'story-3' }),
+    );
+  });
+
+  it('moves the last story to the end, and the first to the top, as far as they go', async () => {
+    const { sendSocketEvent } = renderWithView(new BoardView());
+
+    (card('Receipt').element() as HTMLElement).focus();
+    await userEvent.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    (card('Cart').element() as HTMLElement).focus();
+    await userEvent.keyboard('{Alt>}{ArrowUp}{/Alt}');
+    await userEvent.keyboard('{Alt>}{ArrowLeft}{/Alt}');
+
+    expect(sendSocketEvent).not.toHaveBeenCalled();
+  });
+
+  it('moves a story up its column, in front of the one above it', async () => {
+    const { sendSocketEvent } = renderWithView(new BoardView());
+    (card('Receipt').element() as HTMLElement).focus();
+
+    await userEvent.keyboard('{Alt>}{ArrowUp}{/Alt}');
+
+    expect(sendSocketEvent).toHaveBeenCalledWith(
+      'move_story',
+      JSON.stringify({ storyId: 'story-3', goalId: 'goal-1', columnId: 'column-1', placeBefore: 'story-2' }),
+    );
+  });
+
+  it('moves a story to the next column with the keyboard', async () => {
+    const testGoal = goal();
+    testGoal.columns.push({ ...testGoal.columns[0], id: 'column-2', name: 'Doing', stories: [] });
+    const { sendSocketEvent } = renderWithView(new BoardView(), testGoal);
+    (card('Cart').element() as HTMLElement).focus();
+
+    await userEvent.keyboard('{Alt>}{ArrowRight}{/Alt}');
+
+    expect(sendSocketEvent).toHaveBeenCalledWith(
+      'move_story',
+      JSON.stringify({ storyId: 'story-1', goalId: 'goal-1', columnId: 'column-2', placeBefore: '' }),
+    );
+  });
+
+  it('steps over the stories the filter hides when moving up or down', async () => {
+    const testGoal = goal();
+    testGoal.columns[0].stories[1].color = 'red';
+    const view = new BoardView();
+    view.setFilter({ ...view.filter, colors: ['gray'] });
+    const { sendSocketEvent } = renderWithView(view, testGoal);
+    (card('Cart').element() as HTMLElement).focus();
+
+    // Cart and Receipt are shown, Payment between them is not: Cart goes after Receipt
+    await userEvent.keyboard('{Alt>}{ArrowDown}{/Alt}');
+
+    expect(sendSocketEvent).toHaveBeenCalledWith(
+      'move_story',
+      JSON.stringify({ storyId: 'story-1', goalId: 'goal-1', columnId: 'column-1', placeBefore: '' }),
+    );
+  });
+
+  it('opens the choice of a place for a story with m', async () => {
+    renderWithView(new BoardView());
+    (card('Cart').element() as HTMLElement).focus();
+
+    await userEvent.keyboard('m');
+
+    await expect.element(page.getByTestId('move-story-form')).toBeVisible();
   });
 });

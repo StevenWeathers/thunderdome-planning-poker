@@ -33,6 +33,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Columns](#columns)
   - [Add Story](#add-story)
   - [Releases](#releases)
+  - [Finding your way around a large storyboard](#finding-your-way-around-a-large-storyboard)
   - [Personas](#personas)
   - [Add Persona](#add-persona)
   - [Color Legend](#color-legend)
@@ -608,6 +609,45 @@ closed stories of each release, and of each goal within it. Switch back to **Goa
 
 Open **Storyboard Settings** and choose **Manage releases** to add, edit, reorder and delete releases. Deleting a
 release returns its stories to Unscheduled. Releases are included in the JSON, CSV and XML exports.
+
+### Finding your way around a large storyboard
+
+The bar under the title helps you keep to the part of a big storyboard that matters to you. Everything here is for you
+alone, and other people on the storyboard see the board as they had it.
+
+- **Search** finds stories by their name and content, and marks the matches on the cards. Press **Enter**, or the arrow
+  buttons, to jump to the next or previous match. The goal and column it is in are opened if they were collapsed.
+- **Filters** show only the stories that have a color, status or persona (of the goal or column) you choose, that have
+  points or none, a link or none, are open or closed, or are in a release or unscheduled. **Hide closed** is the quick
+  way to leave the finished stories out. The search and filters are kept in the address of the page, so a link to it
+  shows the same, and they are still there after a reload. While filters are on, stories can't be dragged, as only some
+  of a column is shown. Clear the filters to rearrange them.
+- **Collapse** a goal with its arrow, or a column with the arrows in its header, to leave only its name. They stay
+  collapsed on that device the next time you open the storyboard.
+- **Zoom** the storyboard in and out, and turn on **Compact cards** to fit more of them on the screen. These are
+  remembered too.
+- **Select stories** (or press `s`) to pick stories from any goal and change them together: set their color or status,
+  schedule them into a release, close or reopen them, or delete them. **Select all** takes every story that is shown.
+  Everyone on the storyboard sees the changes.
+
+#### Keyboard
+
+Single keys work when you aren't typing in a field and no dialog is open. **Storyboard Settings** has **Keyboard
+shortcuts**, which lists them.
+
+| Key | Does |
+| --- | --- |
+| `f` | Search the stories |
+| `l` | Show or hide the filters |
+| `h` | Hide or show the closed stories |
+| `s` | Start or stop selecting stories |
+| `n` | Add a story to the column of the story that has the focus |
+| `m` | Choose where to move the story that has the focus |
+| `Alt` + `↑` `↓` | Move the story that has the focus up or down its column |
+| `Alt` + `←` `→` | Move the story that has the focus to the previous or next column |
+| `k` | Show the keyboard shortcuts |
+
+These are the alternatives to dragging. The page also adds them to the command palette (`Ctrl` + `K`) where it has one.
 
 ### Personas
 

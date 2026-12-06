@@ -1,0 +1,41 @@
+<script lang="ts">
+  import Modal from '../global/Modal.svelte';
+  import LL from '../../i18n/i18n-svelte';
+
+  interface Props {
+    closeModal: () => void;
+  }
+
+  let { closeModal }: Props = $props();
+
+  const shortcuts = $derived([
+    { keys: ['f'], description: $LL.storyboardShortcutSearch() },
+    { keys: ['l'], description: $LL.storyboardShortcutFilters() },
+    { keys: ['h'], description: $LL.storyboardShortcutHideClosed() },
+    { keys: ['s'], description: $LL.storyboardShortcutSelect() },
+    { keys: ['n'], description: $LL.storyboardShortcutNewStory() },
+    { keys: ['m'], description: $LL.storyboardShortcutMove() },
+    { keys: ['Alt', '↑ ↓'], description: $LL.storyboardShortcutReorder() },
+    { keys: ['Alt', '← →'], description: $LL.storyboardShortcutAcross() },
+    { keys: ['k'], description: $LL.storyboardShortcutHelp() },
+  ]);
+</script>
+
+<Modal {closeModal} ariaLabel={$LL.storyboardShortcuts()}>
+  <h2 class="mb-4 text-2xl font-semibold leading-tight text-gray-900 dark:text-gray-200">
+    {$LL.storyboardShortcuts()}
+  </h2>
+  <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2" data-testid="shortcuts-list">
+    {#each shortcuts as shortcut (shortcut.description)}
+      <dt class="flex gap-1 justify-end">
+        {#each shortcut.keys as key (key)}
+          <kbd
+            class="px-2 py-0.5 rounded border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 text-sm font-mono text-gray-900 dark:text-gray-100"
+            >{key}</kbd
+          >
+        {/each}
+      </dt>
+      <dd class="text-gray-700 dark:text-gray-300">{shortcut.description}</dd>
+    {/each}
+  </dl>
+</Modal>
