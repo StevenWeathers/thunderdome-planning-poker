@@ -2304,6 +2304,31 @@ const es: Translation = {
   projectCodeWebhookRemove: 'Quitar webhook',
   projectCodeWebhookRemoveConfirm:
     '¿Quitar este webhook? Los hosts de código ya no podrán vincular commits ni pull requests. Los vínculos ya creados se conservan.',
+  workItemTemplate: 'Plantilla',
+  workItemTemplateNone: 'Sin plantilla',
+  workItemTemplateSubItems: 'Añade {count} subelementos',
+  itemTemplatesTitle: 'Plantillas de elementos',
+  itemTemplatesDescription:
+    'Las plantillas dan un punto de partida a los nuevos elementos de trabajo: prefijo del título, tipo, prioridad, descripción, etiquetas, puntos de historia y subelementos. Se elige una al crear un elemento de trabajo.',
+  itemTemplatesSubscribe: 'Las plantillas de elementos son para proyectos con suscripción.',
+  itemTemplatesNone: 'Este proyecto aún no tiene plantillas de elementos.',
+  itemTemplateAdd: 'Añadir plantilla',
+  itemTemplateEdit: 'Editar plantilla',
+  itemTemplateName: 'Nombre de la plantilla',
+  itemTemplateTitlePrefix: 'Prefijo del título',
+  itemTemplateSubItems: 'Subelementos',
+  itemTemplateSubItemsHint:
+    'Un título por línea, hasta 20. Cada uno se añade bajo el nuevo elemento, con el primer tipo ofrecido un nivel por debajo.',
+  itemTemplateSaved: 'La plantilla se guardó',
+  itemTemplateSaveError: 'No se pudo guardar la plantilla',
+  itemTemplateLoadError: 'No se pudieron cargar las plantillas',
+  itemTemplateDeleted: 'La plantilla se eliminó',
+  itemTemplateDeleteError: 'No se pudo eliminar la plantilla',
+  itemTemplateDeleteConfirm: '¿Eliminar la plantilla {name}? Los elementos de trabajo creados con ella no cambian.',
+  itemTemplateExists: 'Ya existe una plantilla con ese nombre',
+  itemTemplateLimit: 'Un proyecto puede tener 50 plantillas.',
+  itemTemplateInvalid:
+    'Revisa el nombre, las etiquetas y los subelementos: alguno es demasiado largo o hay demasiados.',
   projectWebhooksTitle: 'Webhooks salientes',
   projectWebhooksDescription:
     'Avisa a otra herramienta cuando se crean, cambian o eliminan elementos de trabajo, o cuando un sprint o una versión empieza o termina. Cada evento se envía como una solicitud JSON firmada y se reintenta si falla.',

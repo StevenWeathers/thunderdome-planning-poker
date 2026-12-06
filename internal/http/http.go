@@ -949,6 +949,10 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/item-views", a.userOnly(a.projectReaderOnly(a.handleItemViewCreate())))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/item-views/{viewId}", a.userOnly(a.projectReaderOnly(a.handleItemViewUpdate())))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/item-views/{viewId}", a.userOnly(a.projectReaderOnly(a.handleItemViewDelete())))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-templates", projectUser(a.handleGetItemTemplates()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/item-templates", projectAdmin(a.handleItemTemplateCreate()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/item-templates/{templateId}", projectAdmin(a.handleItemTemplateUpdate()))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/item-templates/{templateId}", projectAdmin(a.handleItemTemplateDelete()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/reporter-candidates", projectUser(a.handleGetProjectReporterCandidates()))
 		// importing holds the person's token for a while, so API keys can't start one
 		projectImport := func(h http.HandlerFunc) http.HandlerFunc {

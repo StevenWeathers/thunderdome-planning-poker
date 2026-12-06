@@ -1,0 +1,134 @@
+import { render } from 'vitest-browser-svelte';
+import { page, userEvent } from 'vitest/browser';
+import { describe, expect, it, vi } from 'vitest';
+import ItemTemplateSettings from './ItemTemplateSettings.svelte';
+
+const base = '/api/projects/p1/item-templates';
+
+const template = {
+  id: 't1',
+  projectId: 'p1',
+  name: 'Bug report',
+  typeId: '',
+  priorityId: '',
+  titlePrefix: 'Bug: ',
+  description: '',
+  labels: [],
+  storyPoints: '',
+  subItems: ['Reproduce'],
+  createdAt: '',
+  updatedAt: '',
+};
+
+const lookup = { id: 'bug', name: 'Defect', key: 'bug', hidden: false, hierarchyLevel: 1, isGlobal: false };
+
+function setup(options: { templates?: object[]; paid?: boolean; failWith?: string } = {}) {
+  const xfetch = vi.fn((url: string, init?: { method?: string; body?: any }) => {
+    const reply = (data: unknown) => Promise.resolve({ json: () => Promise.resolve({ data }) } as Response);
+    if (options.failWith && init?.method) {
+      return Promise.reject([new Error(), { status: 409, json: () => Promise.resolve({ error: options.failWith }) }]);
+    }
+    if (url === base && !init?.method) {
+      return reply(options.templates ?? []);
+    }
+    if (url.endsWith('/item-options')) {
+      return reply({ types: [lookup], priorities: [], statuses: [] });
+    }
+
+    return reply(template);
+  });
+  const notifications = { success: vi.fn(), danger: vi.fn() } as any;
+  render(ItemTemplateSettings, { xfetch, notifications, projectId: 'p1', paid: options.paid ?? true });
+
+  return { xfetch, notifications };
+}
+
+describe('ItemTemplateSettings', () => {
+  it('says there are none and offers to add one', async () => {
+    setup();
+
+    await expect.element(page.getByText('This project has no item templates yet.')).toBeVisible();
+    await expect.element(page.getByTestId('item-template-add')).toBeVisible();
+  });
+
+  it('adds a template with sub-items one to a line', async () => {
+    const { xfetch, notifications } = setup();
+
+    await page.getByTestId('item-template-add').click();
+    await page.getByTestId('template-name').fill('  Bug report ');
+    await page.getByTestId('template-prefix').fill('Bug: ');
+    await userEvent.selectOptions(page.getByTestId('template-type'), 'bug');
+    await page.getByTestId('template-sub-items').fill('Reproduce\nFix');
+    await page.getByTestId('template-save').click();
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith(
+        base,
+        expect.objectContaining({
+          method: 'POST',
+          body: expect.objectContaining({
+            name: 'Bug report',
+            titlePrefix: 'Bug: ',
+            typeId: 'bug',
+            subItems: ['Reproduce', 'Fix'],
+          }),
+        }),
+      ),
+    );
+    expect(notifications.success).toHaveBeenCalledWith('The template was saved');
+  });
+
+  it('keeps the form from saving without a name', async () => {
+    setup();
+
+    await page.getByTestId('item-template-add').click();
+    await expect.element(page.getByTestId('template-save')).toBeDisabled();
+  });
+
+  it('tells when the name is taken', async () => {
+    const { notifications } = setup({ failWith: 'ITEM_TEMPLATE_EXISTS' });
+
+    await page.getByTestId('item-template-add').click();
+    await page.getByTestId('template-name').fill('Bug report');
+    await page.getByTestId('template-save').click();
+
+    await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith('A template with that name exists'));
+  });
+
+  it('lists templates and changes one', async () => {
+    const { xfetch } = setup({ templates: [template] });
+
+    await expect.element(page.getByTestId('item-template-name')).toHaveTextContent('Bug report');
+    await page.getByTestId('item-template-edit').click();
+    await expect.element(page.getByTestId('template-name')).toHaveValue('Bug report');
+    await expect.element(page.getByTestId('template-sub-items')).toHaveValue('Reproduce');
+    await page.getByTestId('template-name').fill('Defect report');
+    await page.getByTestId('template-save').click();
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith(
+        `${base}/t1`,
+        expect.objectContaining({ method: 'PUT', body: expect.objectContaining({ name: 'Defect report' }) }),
+      ),
+    );
+  });
+
+  it('deletes a template after it is confirmed', async () => {
+    const { xfetch } = setup({ templates: [template] });
+
+    await page.getByTestId('item-template-delete').click();
+    expect(xfetch).not.toHaveBeenCalledWith(`${base}/t1`, { method: 'DELETE' });
+    await page.getByRole('button', { name: 'Delete' }).last().click();
+
+    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith(`${base}/t1`, { method: 'DELETE' }));
+  });
+
+  it('asks a project without a subscription to subscribe, but lets it remove what it has', async () => {
+    setup({ templates: [template], paid: false });
+
+    await expect.element(page.getByText('Item templates are for subscribed projects.')).toBeVisible();
+    await expect.element(page.getByTestId('item-template-delete')).toBeVisible();
+    expect(page.getByTestId('item-template-add').query()).toBeNull();
+    expect(page.getByTestId('item-template-edit').query()).toBeNull();
+  });
+});

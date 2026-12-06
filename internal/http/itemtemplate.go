@@ -1,0 +1,164 @@
+package http
+
+import (
+	"net/http"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// itemTemplateInput reads and validates a template from a request
+func (s *Service) itemTemplateInput(w http.ResponseWriter, r *http.Request) (thunderdome.ItemTemplateInput, bool) {
+	var input thunderdome.ItemTemplateInput
+	if !s.decodeBody(w, r, &input) {
+		return input, false
+	}
+	for _, id := range []string{input.TypeID, input.PriorityID} {
+		if err := validate.Var(id, "omitempty,uuid"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return input, false
+		}
+	}
+	if err := input.Normalize(); err != nil {
+		s.workItemFailure(w, r, "validate item template", err)
+		return input, false
+	}
+
+	return input, true
+}
+
+// handleGetItemTemplates gets the item templates of a project
+//
+//	@Summary		Get Item Templates
+//	@Description	gets what the project's new work items can start with, by name
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.ItemTemplate}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/item-templates [get]
+func (s *Service) handleGetItemTemplates() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+
+		templates, err := s.WorkItemDataSvc.ListItemTemplates(r.Context(), ids[0])
+		if err != nil {
+			s.workItemFailure(w, r, "list item templates", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, templates, nil)
+	}
+}
+
+// handleItemTemplateCreate adds an item template to a project
+//
+//	@Summary		Create Item Template
+//	@Description	adds a template that new work items of the project can start from, with a title prefix, type,
+//	@Description	priority, description, labels, story points and sub-items. A project has at most 50. Project admins
+//	@Description	only, and the project must be subscribed when subscriptions are on.
+//	@Tags			workItem
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId	path		string							true	"the project ID"
+//	@Param			template	body		thunderdome.ItemTemplateInput	true	"the template"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.ItemTemplate}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/item-templates [post]
+func (s *Service) handleItemTemplateCreate() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+		input, ok := s.itemTemplateInput(w, r)
+		if !ok || !s.confirmProjectSubscribed(w, r, ids[0]) {
+			return
+		}
+
+		template, err := s.WorkItemDataSvc.CreateItemTemplate(r.Context(), ids[0], input)
+		if err != nil {
+			s.workItemFailure(w, r, "create item template", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, template, nil)
+	}
+}
+
+// handleItemTemplateUpdate replaces an item template
+//
+//	@Summary		Update Item Template
+//	@Description	replaces the values of an item template. Project admins only, and the project must be subscribed when
+//	@Description	subscriptions are on.
+//	@Tags			workItem
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId	path		string							true	"the project ID"
+//	@Param			templateId	path		string							true	"the template ID"
+//	@Param			template	body		thunderdome.ItemTemplateInput	true	"the template"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.ItemTemplate}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/item-templates/{templateId} [put]
+func (s *Service) handleItemTemplateUpdate() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "templateId")
+		if !ok {
+			return
+		}
+		input, ok := s.itemTemplateInput(w, r)
+		if !ok || !s.confirmProjectSubscribed(w, r, ids[0]) {
+			return
+		}
+
+		template, err := s.WorkItemDataSvc.UpdateItemTemplate(r.Context(), ids[0], ids[1], input)
+		if err != nil {
+			s.workItemFailure(w, r, "update item template", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, template, nil)
+	}
+}
+
+// handleItemTemplateDelete removes an item template
+//
+//	@Summary		Delete Item Template
+//	@Description	removes an item template, work items made from it stay as they are. Project admins only.
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			templateId	path		string	true	"the template ID"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/item-templates/{templateId} [delete]
+func (s *Service) handleItemTemplateDelete() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "templateId")
+		if !ok {
+			return
+		}
+
+		if err := s.WorkItemDataSvc.DeleteItemTemplate(r.Context(), ids[0], ids[1]); err != nil {
+			s.workItemFailure(w, r, "delete item template", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}

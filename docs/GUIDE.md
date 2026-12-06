@@ -60,6 +60,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Web links](#web-links)
   - [Commits and pull requests](#commits-and-pull-requests)
   - [Outbound webhooks](#outbound-webhooks)
+  - [Item templates](#item-templates)
   - [Time tracking](#time-tracking)
     - [Timesheet](#timesheet)
   - [Board](#board)
@@ -743,6 +744,7 @@ owns the project, an individual subscription doesn't count. Without subscription
 | Description images per project | 100 MB | 200 MB |
 | [Attaching files](#attachments) | No | Yes |
 | [Outbound webhooks](#outbound-webhooks) | No | Yes |
+| [Item templates](#item-templates) | No | Yes |
 | [Custom item types, statuses and priorities](#item-types-statuses-and-priorities) | No | Yes |
 | [Custom fields](#custom-fields) | No | Organization only |
 | Inviting people from outside the owning organization or team | No | Yes |
@@ -1467,6 +1469,23 @@ over about two hours, and redirects aren't followed. Events aren't guaranteed to
 more than once, so use the delivery ID to ignore repeats. **Deliveries** lists what was sent for 30 days, how each
 ended, and sends one again. An address that answers `410 Gone`, or that fails for 3 days, is turned off, and shows why
 until a project admin turns it on again.
+
+### Item templates
+
+A template gives a new work item a start: a title prefix, type, priority, description, labels, story points and
+sub-items. Item templates need a subscription to create or change; anyone who can open the project can use them.
+
+**Set it up.** A project admin opens the project's **Settings** and, under **Item templates**, chooses **Add
+template**. Only the name is required. A project can hold 50 templates, and names are unique ignoring case. If a type or
+priority is later deleted, the template keeps working without it.
+
+**Use it.** When a project has templates, **Create** offers a **Template** list. Choosing one fills the form, which you
+can still change. The title prefix goes in front of the title, its description replaces the one in the form, and its labels are added
+to yours.
+
+**Sub-items.** Write one title to a line, up to 20. Saving the new item also adds each as a child, as the first type
+offered one level below the item's type, in the same step. If there is no such type, the item is created without them.
+Sub-items copy nothing else from the template.
 
 ### Time tracking
 

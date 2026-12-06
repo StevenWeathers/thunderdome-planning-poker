@@ -381,3 +381,26 @@ export type CodeStatusEvent = 'opened' | 'merged' | 'closed';
 
 /** the status an item moves to when a pull request that names it is opened, merged or closed, by event */
 export type CodeStatusRules = Partial<Record<CodeStatusEvent, string>>;
+
+/** what a new work item of a project can start with */
+export interface ItemTemplate {
+  id: string;
+  projectId: string;
+  name: string;
+  /** empty for none */
+  typeId: string;
+  priorityId: string;
+  titlePrefix: string;
+  description: string;
+  labels: string[];
+  storyPoints: string;
+  /** the titles of the sub-items added with the item */
+  subItems: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ItemTemplateInput = Pick<
+  ItemTemplate,
+  'name' | 'typeId' | 'priorityId' | 'titlePrefix' | 'description' | 'labels' | 'storyPoints' | 'subItems'
+>;

@@ -913,6 +913,10 @@ type WorkItemDataSvc interface {
 	RotateCodeWebhook(ctx context.Context, projectID string) (*thunderdome.CodeWebhook, error)
 	DeleteCodeWebhook(ctx context.Context, projectID string) error
 	GetCodeWebhookSecret(ctx context.Context, projectID string) (string, error)
+	ListItemTemplates(ctx context.Context, projectID string) ([]*thunderdome.ItemTemplate, error)
+	CreateItemTemplate(ctx context.Context, projectID string, input thunderdome.ItemTemplateInput) (*thunderdome.ItemTemplate, error)
+	UpdateItemTemplate(ctx context.Context, projectID string, templateID string, input thunderdome.ItemTemplateInput) (*thunderdome.ItemTemplate, error)
+	DeleteItemTemplate(ctx context.Context, projectID string, templateID string) error
 	ListProjectWebhooks(ctx context.Context, projectID string) ([]*thunderdome.ProjectWebhook, error)
 	CreateProjectWebhook(ctx context.Context, projectID string, userID string, url string, events []string) (*thunderdome.ProjectWebhook, error)
 	UpdateProjectWebhook(ctx context.Context, projectID string, webhookID string, url string, events []string, active bool) (*thunderdome.ProjectWebhook, error)

@@ -836,6 +836,10 @@ definitions:
         type: string
       storyPoints:
         type: string
+      templateId:
+        description: TemplateID is the item template a new item is made from, which
+          adds its sub-items. Updating ignores it.
+        type: string
       title:
         type: string
       typeId:
@@ -3429,6 +3433,70 @@ definitions:
       type:
         $ref: '#/definitions/thunderdome.LookupSummary'
       updatedAt:
+        type: string
+    type: object
+  thunderdome.ItemTemplate:
+    properties:
+      createdAt:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      labels:
+        items:
+          type: string
+        type: array
+      name:
+        type: string
+      priorityId:
+        type: string
+      projectId:
+        type: string
+      storyPoints:
+        type: string
+      subItems:
+        description: SubItems are the titles of the sub-items that are added, each
+          of the first type one level below the item
+        items:
+          type: string
+        type: array
+      titlePrefix:
+        description: 'TitlePrefix starts the title of the new item, such as "Bug:
+          "'
+        type: string
+      typeId:
+        description: TypeID and PriorityID are empty for none
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  thunderdome.ItemTemplateInput:
+    properties:
+      description:
+        type: string
+      labels:
+        items:
+          type: string
+        type: array
+      name:
+        type: string
+      priorityId:
+        type: string
+      storyPoints:
+        type: string
+      subItems:
+        description: SubItems are the titles of the sub-items that are added, each
+          of the first type one level below the item
+        items:
+          type: string
+        type: array
+      titlePrefix:
+        description: 'TitlePrefix starts the title of the new item, such as "Bug:
+          "'
+        type: string
+      typeId:
+        description: TypeID and PriorityID are empty for none
         type: string
     type: object
   thunderdome.ItemView:
@@ -19694,6 +19762,189 @@ paths:
       summary: Set Project Item Sprint
       tags:
       - sprint
+  /projects/{projectId}/item-templates:
+    get:
+      description: gets what the project's new work items can start with, by name
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ItemTemplate'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Item Templates
+      tags:
+      - workItem
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a template that new work items of the project can start from, with a title prefix, type,
+        priority, description, labels, story points and sub-items. A project has at most 50. Project admins
+        only, and the project must be subscribed when subscriptions are on.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the template
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.ItemTemplateInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Item Template
+      tags:
+      - workItem
+  /projects/{projectId}/item-templates/{templateId}:
+    delete:
+      description: removes an item template, work items made from it stay as they
+        are. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Item Template
+      tags:
+      - workItem
+    put:
+      consumes:
+      - application/json
+      description: |-
+        replaces the values of an item template. Project admins only, and the project must be subscribed when
+        subscriptions are on.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      - description: the template
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.ItemTemplateInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Item Template
+      tags:
+      - workItem
   /projects/{projectId}/item-views:
     get:
       description: |-

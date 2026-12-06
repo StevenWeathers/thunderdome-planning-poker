@@ -19,7 +19,7 @@
   import { offeredReleases } from '../release/releases';
   import type { Release } from '../../types/release';
   import type { Sprint } from '../../types/sprint';
-  import type { ItemAssignee, ItemLookupKind, ItemLookups, WorkItem } from '../../types/workitem';
+  import type { ItemAssignee, ItemLookupKind, ItemLookups, ItemTemplate, WorkItem } from '../../types/workitem';
 
   interface Props {
     /** the status a new item starts with, the first one offered when empty */
@@ -108,6 +108,13 @@
 
   let focusInput: any;
 
+  // what a new item can start from, listed when there are any
+  let templates = $state<ItemTemplate[]>([]);
+  let templateId = $state('');
+  // the editor starts again with the description a template gives
+  let startingDescription = $state('');
+  const template = $derived(templates.find(entry => entry.id === templateId));
+
   const levelOf = (id: string) => lookups.types.find(entry => entry.id === id)?.hierarchyLevel ?? 1;
   const level = $derived(levelOf(typeId));
 
@@ -129,9 +136,54 @@
       });
   }
 
+  function getTemplates() {
+    xfetch(`${projectPrefix}/item-templates`)
+      .then(res => res.json())
+      .then(result => {
+        templates = Array.isArray(result.data) ? result.data : [];
+      })
+      .catch(() => {
+        // an item can be made without one
+      });
+  }
+
   // a parent only fits the level it was chosen for
   function handleTypeChange() {
     parent = null;
+  }
+
+  // fills in what the template holds, leaving the fields it says nothing of as they are
+  function applyTemplate(id: string) {
+    const previous = template;
+    templateId = id;
+    const chosen = templates.find(entry => entry.id === id);
+    if (!chosen) {
+      return;
+    }
+
+    // a prefix of the template chosen before gives way to this one
+    const typed = previous && title.startsWith(previous.titlePrefix) ? title.slice(previous.titlePrefix.length) : title;
+    title = chosen.titlePrefix + typed;
+    if (chosen.typeId && types.some(entry => entry.id === chosen.typeId) && chosen.typeId !== typeId) {
+      typeId = chosen.typeId;
+      handleTypeChange();
+    }
+    if (chosen.priorityId && priorities.some(entry => entry.id === chosen.priorityId)) {
+      priorityId = chosen.priorityId;
+    }
+    if (chosen.storyPoints) {
+      storyPoints = chosen.storyPoints;
+    }
+    if (chosen.labels.length) {
+      const known = new Set(labels.map(label => label.toLowerCase()));
+      labels = [...labels, ...chosen.labels.filter(label => !known.has(label.toLowerCase()))];
+    }
+    if (chosen.description) {
+      description = chosen.description;
+      startingDescription = chosen.description;
+      created++;
+    }
+    focusInput?.focus();
   }
 
   const errors: Record<string, () => string> = {
@@ -151,6 +203,8 @@
   function startAnother() {
     title = '';
     description = '';
+    startingDescription = '';
+    templateId = '';
     storyPoints = '';
     startDate = '';
     endDate = '';
@@ -180,6 +234,7 @@
       assigneeIds: $state.snapshot(assigneeIds),
       labels: $state.snapshot(labels),
       reporterId: reporter?.id ?? '',
+      ...(templateId ? { templateId } : {}),
       // left out, the server keeps or inherits it
       ...(chosenRelease === null ? {} : { releaseId: chosenRelease }),
       ...(chosenSprint === null ? {} : { sprintId: chosenSprint }),
@@ -208,6 +263,7 @@
 
   onMount(() => {
     getLabels();
+    getTemplates();
     focusInput?.focus();
   });
 </script>
@@ -218,6 +274,28 @@
     <!-- as on an item's own page: what takes room on the left, the short fields on the right -->
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div class="min-w-0 space-y-4">
+    {#if templates.length}
+      <div>
+        <label class={labelClass} for="itemTemplate">{$LL.workItemTemplate()}</label>
+        <SelectInput
+          value={templateId}
+          id="itemTemplate"
+          onchange={(event: Event) => applyTemplate((event.target as HTMLSelectElement).value)}
+          data-testid="item-template"
+        >
+          <option value="">{$LL.workItemTemplateNone()}</option>
+          {#each templates as entry (entry.id)}
+            <option value={entry.id}>{entry.name}</option>
+          {/each}
+        </SelectInput>
+        {#if template?.subItems.length}
+          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400" data-testid="item-template-sub-items">
+            {$LL.workItemTemplateSubItems({ count: template.subItems.length })}
+          </p>
+        {/if}
+      </div>
+    {/if}
+
     <div>
       <label class={labelClass} for="itemTitle">{$LL.workItemTitle()}</label>
       <TextInput bind:value={title} bind:this={focusInput} id="itemTitle" maxlength={255} required />
@@ -233,7 +311,7 @@
         {#key created}
           <RichTextEditor
             people={users.filter(person => person.id !== $user.id)}
-            content=""
+            content={startingDescription}
             label={$LL.description()}
             id="itemDescription"
             onChange={(html: string) => (description = html)}
