@@ -9,15 +9,16 @@ import (
 func TestRichTextPolicyStripsScript(t *testing.T) {
 	p := RichTextPolicy()
 	tests := map[string]string{
-		`<p>ok</p><script>alert(1)</script>`:               `<p>ok</p>`,
-		`<img src="x" onerror="alert(1)">`:                 `<img src="x">`,
-		`<a href="javascript:alert(1)">x</a>`:              `x`,
-		`<p class="fixed inset-0">x</p>`:                   `<p>x</p>`,
-		`<span style="position: fixed">x</span>`:           `<span>x</span>`,
-		`<span style="color: url(javascript:x)">x</span>`:  `<span>x</span>`,
-		`<iframe src="https://example.com"></iframe>ok`:    `ok`,
-		`<span data-mention="everyone">x</span>`:           `<span>x</span>`,
-		`<img src="data:text/html;base64,PHNjcmlwdD4=">ok`: `ok`,
+		`<p>ok</p><script>alert(1)</script>`:                       `<p>ok</p>`,
+		`<img src="x" onerror="alert(1)">`:                         `<img src="x">`,
+		`<a href="javascript:alert(1)">x</a>`:                      `x`,
+		`<p class="fixed inset-0">x</p>`:                           `<p>x</p>`,
+		`<span style="position: fixed">x</span>`:                   `<span>x</span>`,
+		`<span style="color: url(javascript:x)">x</span>`:          `<span>x</span>`,
+		`<iframe src="https://example.com"></iframe>ok`:            `ok`,
+		`<span data-mention="everyone">x</span>`:                   `<span>x</span>`,
+		`<li role="button" aria-checked="yes" tabindex="3">x</li>`: `<li>x</li>`,
+		`<img src="data:text/html;base64,PHNjcmlwdD4=">ok`:         `ok`,
 	}
 
 	for input, want := range tests {
@@ -43,6 +44,7 @@ func TestRichTextPolicyKeepsEditorFormatting(t *testing.T) {
 		`<p><span style="white-space: pre-wrap">a  b</span><code style="white-space: pre-wrap">c</code></p>`,
 		`<p dir="rtl"><b><strong style="white-space: pre-wrap">x</strong></b></p>`,
 		`<ul><li value="1">one<ul><li value="1">nested</li></ul></li></ul>`,
+		`<ul><li role="checkbox" tabindex="-1" aria-checked="true" value="1">done</li><li role="checkbox" tabindex="-1" aria-checked="false" value="2">todo</li></ul>`,
 		`<pre>line 1<br>  line 2</pre>`,
 		`<p><span data-mention="0f8fad5b-d9cb-469f-a165-70867728950e">@Sam</span></p>`,
 		`<img src="/api/projects/0f8fad5b-d9cb-469f-a165-70867728950e/images/7c9e6679-7425-40de-944b-e07fc1f90ae7" alt="Login screen">`,

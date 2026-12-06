@@ -77,13 +77,13 @@
     <CommentsHeader commentsCount={item.comments.length} />
     <div class="flex flex-col gap-3">
       {#each item.comments as comment}
-        <Comment {comment} {userMap} handleEdit={handleCommentEdit} handleDelete={handleCommentDelete} />
+        <Comment rich {comment} {userMap} handleEdit={handleCommentEdit} handleDelete={handleCommentDelete} />
       {/each}
     </div>
     {#if item.comments.length === 0}
       <CommentEmptyState description="Be the first to share your thoughts on this retro feedback item." />
     {/if}
 
-    <CommentForm onSubmit={handleSubmitComment} />
+    <CommentForm rich onSubmit={handleSubmitComment} />
   </div>
 </Modal>

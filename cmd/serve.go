@@ -219,7 +219,9 @@ func serve(embedUseOS bool) {
 		HTMLSanitizerPolicy: richTextPolicy, Storage: blobs,
 	}
 	checkinService := &team.CheckinService{DB: d.DB, Logger: logger, HTMLSanitizerPolicy: d.HTMLSanitizerPolicy}
-	retroService := &retro.Service{DB: d.DB, Logger: logger, AESHashKey: d.Config.AESHashkey}
+	retroService := &retro.Service{
+		DB: d.DB, Logger: logger, AESHashKey: d.Config.AESHashkey, HTMLSanitizerPolicy: richTextPolicy,
+	}
 	storyboardService := &storyboard.Service{
 		DB: d.DB, Logger: logger, AESHashKey: d.Config.AESHashkey,
 		HTMLSanitizerPolicy: richTextPolicy, Storage: blobs,

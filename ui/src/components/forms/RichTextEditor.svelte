@@ -8,6 +8,7 @@
     Italic,
     Link,
     List,
+    ListChecks,
     ListOrdered,
     Redo2,
     Strikethrough,
@@ -247,6 +248,13 @@
       icon: ListOrdered,
       pressed: current.blockType === 'number',
       click: () => toggleList('number'),
+    },
+    {
+      name: 'check',
+      label: $LL.richTextChecklist(),
+      icon: ListChecks,
+      pressed: current.blockType === 'check',
+      click: () => toggleList('check'),
     },
     { name: 'link', label: $LL.richTextLink(), icon: Link, pressed: current.inLink, click: toggleLink },
   ]);

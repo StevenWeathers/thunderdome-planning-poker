@@ -120,7 +120,14 @@ func (d *Service) GetTeamRetroActions(teamID string, limit int, offset int, comp
 	actionRows, err := d.DB.Query(
 		`SELECT ra.id, ra.content, ra.completed, ra.retro_id,
 				(SELECT COALESCE(
-					json_agg(rac ORDER BY rac.created_date) FILTER (WHERE rac.id IS NOT NULL), '[]'
+					json_agg(
+						to_jsonb(rac) || jsonb_build_object('reactions', COALESCE((
+							SELECT json_agg(rr ORDER BY rr.created_date)
+							FROM thunderdome.retro_action_comment_reaction rr
+							WHERE rr.comment_id = rac.id
+						), '[]'::json))
+						ORDER BY rac.created_date
+					) FILTER (WHERE rac.id IS NOT NULL), '[]'
 				) AS comments
 				FROM thunderdome.retro_action_comment rac
 				WHERE rac.action_id = ra.id) AS comments,
@@ -222,7 +229,14 @@ func (d *Service) GetUserRetroActions(userID string, teamID string, limit int, o
 			)
 			SELECT ra.id, ra.content, ra.completed, ra.retro_id, r.team_id, ft.name,
 				(SELECT COALESCE(
-					json_agg(rac ORDER BY rac.created_date) FILTER (WHERE rac.id IS NOT NULL), '[]'
+					json_agg(
+						to_jsonb(rac) || jsonb_build_object('reactions', COALESCE((
+							SELECT json_agg(rr ORDER BY rr.created_date)
+							FROM thunderdome.retro_action_comment_reaction rr
+							WHERE rr.comment_id = rac.id
+						), '[]'::json))
+						ORDER BY rac.created_date
+					) FILTER (WHERE rac.id IS NOT NULL), '[]'
 				) AS comments
 				FROM thunderdome.retro_action_comment rac
 				WHERE rac.action_id = ra.id) AS comments,
@@ -283,6 +297,7 @@ func (d *Service) GetUserRetroActions(userID string, teamID string, limit int, o
 
 // RetroActionCommentAdd adds a comment to a retro action
 func (d *Service) RetroActionCommentAdd(retroID string, actionID string, userID string, comment string) ([]*thunderdome.RetroAction, error) {
+	comment = d.sanitizeComment(comment)
 	if _, err := d.DB.Exec(
 		`INSERT INTO thunderdome.retro_action_comment (action_id, user_id, comment)
 		SELECT id, $2::uuid, $3 FROM thunderdome.retro_action WHERE id = $1 AND retro_id = $4;`,
@@ -301,6 +316,7 @@ func (d *Service) RetroActionCommentAdd(retroID string, actionID string, userID 
 
 // RetroActionCommentEdit edits a retro action comment on behalf of its author or a team admin
 func (d *Service) RetroActionCommentEdit(retroID string, actionID string, commentID string, userID string, comment string) ([]*thunderdome.RetroAction, error) {
+	comment = d.sanitizeComment(comment)
 	result, err := d.DB.Exec(
 		`UPDATE thunderdome.retro_action_comment c SET comment = $5
 		FROM thunderdome.retro_action a
@@ -375,6 +391,69 @@ func (d *Service) requireActionCommentWrite(result sql.Result, retroID string, a
 	}
 
 	return errors.New("RETRO_ACTION_COMMENT_NOT_FOUND")
+}
+
+// RetroActionCommentReactionAdd adds the user's reaction to a retro action comment
+func (d *Service) RetroActionCommentReactionAdd(retroID string, actionID string, commentID string, userID string, reaction string) ([]*thunderdome.RetroAction, error) {
+	result, err := d.DB.Exec(
+		`INSERT INTO thunderdome.retro_action_comment_reaction (comment_id, user_id, reaction)
+		SELECT c.id, $4::uuid, $5
+		FROM thunderdome.retro_action_comment c
+		JOIN thunderdome.retro_action a ON a.id = c.action_id
+		WHERE c.id = $1 AND a.id = $2 AND a.retro_id = $3
+		ON CONFLICT (user_id, comment_id, reaction) DO NOTHING;`,
+		commentID,
+		actionID,
+		retroID,
+		userID,
+		reaction,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("retro action comment reaction add query error: %v", err)
+	}
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return nil, fmt.Errorf("retro action comment reaction add rows affected error: %v", err)
+	}
+	if rows == 0 {
+		// nothing was added, either because the user already reacted that way or the comment is not there
+		var exists bool
+		if err := d.DB.QueryRow(
+			`SELECT EXISTS (
+				SELECT 1 FROM thunderdome.retro_action_comment c
+				JOIN thunderdome.retro_action a ON a.id = c.action_id
+				WHERE c.id = $1 AND a.id = $2 AND a.retro_id = $3
+			);`,
+			commentID, actionID, retroID,
+		).Scan(&exists); err != nil {
+			return nil, fmt.Errorf("retro action comment lookup query error: %v", err)
+		}
+		if !exists {
+			return nil, errors.New("RETRO_ACTION_COMMENT_NOT_FOUND")
+		}
+	}
+
+	return d.GetRetroActions(retroID), nil
+}
+
+// RetroActionCommentReactionDelete removes the user's own reaction from a retro action comment
+func (d *Service) RetroActionCommentReactionDelete(retroID string, actionID string, commentID string, reactionID string, userID string) ([]*thunderdome.RetroAction, error) {
+	result, err := d.DB.Exec(
+		`DELETE FROM thunderdome.retro_action_comment_reaction rr
+		USING thunderdome.retro_action_comment c, thunderdome.retro_action a
+		WHERE rr.id = $1 AND c.id = rr.comment_id AND c.id = $2 AND a.id = c.action_id AND a.id = $3
+			AND a.retro_id = $4 AND rr.user_id = $5;`,
+		reactionID,
+		commentID,
+		actionID,
+		retroID,
+		userID,
+	)
+	if err := requireChange(result, err, "REACTION_CHANGE_NOT_ALLOWED"); err != nil {
+		return nil, err
+	}
+
+	return d.GetRetroActions(retroID), nil
 }
 
 // RetroActionAssigneeAdd adds an assignee to a retro action

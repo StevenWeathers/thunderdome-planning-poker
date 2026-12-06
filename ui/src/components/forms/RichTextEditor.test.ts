@@ -361,4 +361,94 @@ describe('RichTextEditor', () => {
     expect(frame('Flush')?.classList.contains('border')).toBe(false);
     expect(frame('Flush')?.classList.contains('rounded-lg')).toBe(false);
   });
+
+  describe('Markdown shortcuts', () => {
+    const typed = async (text: string) => {
+      const { onChange, textbox } = setup();
+      await userEvent.click(textbox);
+      await userEvent.keyboard(text);
+
+      return onChange;
+    };
+
+    it.each([
+      ['## Plan', 'h2', 'Plan'],
+      ['# Plan', 'h2', 'Plan'],
+      ['### Notes', 'h3', 'Notes'],
+      ['- one', 'ul > li', 'one'],
+      ['1. one', 'ol > li', 'one'],
+      ['> said', 'blockquote', 'said'],
+    ])('turns %s into its block', async (text, selector, content) => {
+      const onChange = await typed(text);
+
+      await vi.waitFor(() => expect(latest(onChange).container.querySelector(selector)?.textContent).toBe(content));
+    });
+
+    it('keeps adding items to a list', async () => {
+      const onChange = await typed('- one{Enter}two');
+
+      await vi.waitFor(() => expect(latest(onChange).container.querySelectorAll('ul > li')).toHaveLength(2));
+    });
+
+    it('formats text between markers', async () => {
+      const onChange = await typed('a **bold** and *italic* and ~~gone~~ and `code` ');
+
+      await vi.waitFor(() => {
+        const { container } = latest(onChange);
+        expect(container.querySelector('strong')?.textContent).toBe('bold');
+        expect(container.querySelector('em')?.textContent).toBe('italic');
+        expect(container.querySelector('s')?.textContent).toBe('gone');
+        expect(container.querySelector('code')?.textContent).toBe('code');
+      });
+    });
+
+    it('starts a checklist with - [ ]', async () => {
+      const onChange = await typed('- [[ ] first{Enter}second');
+
+      await vi.waitFor(() => {
+        const items = [...latest(onChange).container.querySelectorAll('li[role="checkbox"]')];
+        expect(items.map(item => item.getAttribute('aria-checked'))).toEqual(['false', 'false']);
+      });
+    });
+
+    it('makes only the item typed as a checkbox one, below bullets', async () => {
+      const onChange = await typed('- plain{Enter}[[x] done');
+
+      await vi.waitFor(() => {
+        const { container } = latest(onChange);
+        expect(container.querySelectorAll('ul > li:not([role])')).toHaveLength(1);
+        expect(container.querySelector('li[role="checkbox"]')?.getAttribute('aria-checked')).toBe('true');
+      });
+    });
+
+    it('keeps which checklist items are ticked through an edit', async () => {
+      const onChange = vi.fn();
+      render(RichTextEditor, {
+        content:
+          '<ul><li role="checkbox" aria-checked="true">done</li><li role="checkbox" aria-checked="false">todo</li></ul>',
+        label: 'Saved',
+        onChange,
+      });
+      await userEvent.click(page.getByRole('textbox', { name: 'Saved' }));
+      await userEvent.keyboard('!');
+
+      await vi.waitFor(() => {
+        const items = [...latest(onChange).container.querySelectorAll('li[role="checkbox"]')];
+        expect(items.map(item => item.getAttribute('aria-checked'))).toEqual(['true', 'false']);
+      });
+    });
+
+    it('starts a checklist from the toolbar', async () => {
+      const { onChange, textbox } = setup();
+
+      await userEvent.click(textbox);
+      await userEvent.click(page.getByRole('button', { name: 'Checklist' }));
+      await userEvent.click(textbox);
+      await userEvent.keyboard('ship it');
+
+      await vi.waitFor(() =>
+        expect(latest(onChange).container.querySelector('li[role="checkbox"]')?.textContent).toBe('ship it'),
+      );
+    });
+  });
 });

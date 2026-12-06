@@ -2,16 +2,21 @@
   import LL from '../../i18n/i18n-svelte';
   import { Send } from '@lucide/svelte';
   import { useViewOnly } from '../global/viewOnly';
+  import CommentEditor from '../workitem/CommentEditor.svelte';
 
   interface Props {
     onSubmit: (comment: string) => void;
+    /** writes the comment in the rich text editor and submits HTML */
+    rich?: boolean;
   }
 
-  let { onSubmit = () => {} }: Props = $props();
+  let { onSubmit = () => {}, rich = false }: Props = $props();
 
   const viewOnly = useViewOnly();
 
   let comment = $state('');
+  // a new editor starts the next comment empty
+  let editorRound = $state(0);
   function handleSubmit(e: Event) {
     e.preventDefault();
     if (comment.trim()) {
@@ -34,6 +39,21 @@
   </div>
 </div>
 
+{#if rich}
+  {#key editorRound}
+    <CommentEditor
+      label={$LL.writeCommentPlaceholder()}
+      submitLabel={$LL.postComment()}
+      onSubmit={html => {
+        onSubmit(html);
+        editorRound++;
+
+        return Promise.resolve();
+      }}
+      onCancel={() => editorRound++}
+    />
+  {/key}
+{:else}
 <form onsubmit={handleSubmit} name="checkinComment" class="space-y-4">
   <div class="relative">
     <label for="comment-input" class="sr-only">
@@ -76,4 +96,5 @@
     </button>
   </div>
 </form>
+{/if}
 {/if}

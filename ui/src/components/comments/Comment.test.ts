@@ -146,4 +146,80 @@ describe('Comment component', () => {
     expect(handleDelete).toHaveBeenCalledWith('comment-1');
     expect(handleDelete).toHaveBeenCalledTimes(1);
   });
+
+  describe('reactions', () => {
+    const withReactions = (onReactionToggle?: (commentId: string, reaction: unknown) => void) => {
+      user.create({ ...baseUser, id: 'user-1' });
+      render(Comment, {
+        comment: {
+          ...baseComment,
+          reactions: [
+            { id: 'r-1', reaction: '👍', user_id: 'user-1' },
+            { id: 'r-2', reaction: '👍', user_id: 'user-2' },
+          ],
+        },
+        userMap: baseUserMap,
+        onReactionToggle,
+      });
+    };
+
+    it('offers none unless asked to', async () => {
+      setup();
+
+      expect(page.getByTestId('comment-reactions').query()).toBeNull();
+    });
+
+    it('counts reactions and removes the one the user made', async () => {
+      const onReactionToggle = vi.fn();
+      withReactions(onReactionToggle);
+
+      await expect.element(page.getByTestId('reaction-thumbsup')).toHaveTextContent('2');
+      await userEvent.click(page.getByTestId('reaction-thumbsup'));
+
+      expect(onReactionToggle).toHaveBeenCalledWith(
+        'comment-1',
+        expect.objectContaining({ value: '👍', currentUserReactionId: 'r-1' }),
+      );
+    });
+
+    it('adds a reaction chosen from the picker', async () => {
+      const onReactionToggle = vi.fn();
+      withReactions(onReactionToggle);
+
+      await userEvent.click(page.getByTestId('comment-reaction-picker-toggle'));
+      await userEvent.click(page.getByTestId('reaction-picker-option-rocket'));
+
+      expect(onReactionToggle).toHaveBeenCalledWith('comment-1', expect.objectContaining({ value: '🚀' }));
+      expect(onReactionToggle.mock.calls[0][1].currentUserReactionId).toBeUndefined();
+    });
+  });
+
+  describe('rich', () => {
+    const richComment = { ...baseComment, comment: '<p>Ship <strong>it</strong></p><ul><li>one</li></ul>' };
+
+    it('shows the comment as formatted text', () => {
+      user.create({ ...baseUser, id: 'user-2' });
+      render(Comment, { comment: richComment, userMap: baseUserMap, rich: true });
+
+      expect(page.getByText('Ship').element().querySelector('strong')?.textContent).toBe('it');
+      expect(page.getByText('<p>').query()).toBeNull();
+    });
+
+    it('edits the comment in the rich text editor', async () => {
+      const handleEdit = vi.fn();
+      user.create({ ...baseUser, id: 'user-1' });
+      render(Comment, { comment: richComment, userMap: baseUserMap, rich: true, handleEdit });
+
+      await userEvent.click(page.getByRole('button', { name: 'Comment actions' }));
+      await userEvent.click(page.getByRole('button', { name: /edit/i }));
+      await userEvent.click(page.getByRole('textbox', { name: 'Update Comment' }));
+      await userEvent.keyboard('{Control>}a{/Control}Changed');
+      await page.getByRole('button', { name: 'Update Comment' }).click();
+
+      expect(handleEdit).toHaveBeenCalledTimes(1);
+      expect(handleEdit.mock.calls[0][0]).toBe('comment-1');
+      expect(handleEdit.mock.calls[0][1].comment).toContain('Changed');
+      expect(handleEdit.mock.calls[0][1].comment).not.toContain('Ship');
+    });
+  });
 });

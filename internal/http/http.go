@@ -647,6 +647,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("POST "+prefix+"/api/retros/{retroId}/actions/{actionId}/comments", a.userOnly(a.retroUserOnly(a.handleRetroActionCommentAdd())))
 		router.Handle("PUT "+prefix+"/api/retros/{retroId}/actions/{actionId}/comments/{commentId}", a.userOnly(a.retroUserOnly(a.handleRetroActionCommentEdit())))
 		router.Handle("DELETE "+prefix+"/api/retros/{retroId}/actions/{actionId}/comments/{commentId}", a.userOnly(a.retroUserOnly(a.handleRetroActionCommentDelete())))
+		router.Handle("POST "+prefix+"/api/retros/{retroId}/actions/{actionId}/comments/{commentId}/reactions", a.userOnly(a.retroUserOnly(a.handleRetroActionCommentReactionAdd())))
+		router.Handle("DELETE "+prefix+"/api/retros/{retroId}/actions/{actionId}/comments/{commentId}/reactions/{reactionId}", a.userOnly(a.retroUserOnly(a.handleRetroActionCommentReactionDelete())))
 
 		// Retro Templates
 		router.Handle("GET "+prefix+"/api/retro-templates/public", a.userOnly(a.handleGetPublicRetroTemplates()))
