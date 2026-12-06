@@ -48,26 +48,29 @@ describe('PublishPage', () => {
     user.delete();
   });
 
-  it('only offers Confluence connections that can make pages', async () => {
+  it('only offers wiki connections that can make pages', async () => {
     const xfetch = answers([
       connection({ id: 'c1', name: 'Acme wiki' }),
       connection({ id: 'c2', name: 'Read only wiki', access: 'read' }),
       connection({ id: 'c3', name: 'Jira', provider: 'jira_cloud' }),
       connection({ id: 'c4', name: 'Broken wiki', status: 'reconnect' }),
       connection({ id: 'c5', name: 'Other wiki', provider: 'confluence_data_center' }),
+      connection({ id: 'c6', name: 'Project wiki', provider: 'gitlab' }),
     ]);
     setup(xfetch);
 
-    const select = page.getByLabelText('Select a Confluence connection');
+    const select = page.getByLabelText('Select a Confluence/GitLab Wiki connection');
     await expect.element(select).toBeInTheDocument();
     const options = Array.from(select.element().querySelectorAll('option')).map(o => o.textContent?.trim());
-    expect(options).toEqual(['Select a Confluence connection', 'Acme wiki', 'Other wiki']);
+    expect(options).toEqual(['Select a Confluence/GitLab Wiki connection', 'Acme wiki', 'Other wiki', 'Project wiki']);
   });
 
   it('says when there is nothing to publish with', async () => {
     setup(answers([connection({ access: 'read' })]));
 
-    await expect.element(page.getByText('You have no Confluence connection that can make pages.')).toBeVisible();
+    await expect
+      .element(page.getByText('You have no Confluence/GitLab Wiki connection that can make pages.'))
+      .toBeVisible();
     await expect.element(page.getByRole('button', { name: 'Publish' })).toBeDisabled();
   });
 
@@ -95,7 +98,7 @@ describe('PublishPage', () => {
         actionItemsLabel: 'Action Items',
       },
     });
-    expect(notifications.success).toHaveBeenCalledWith('Published to Confluence');
+    expect(notifications.success).toHaveBeenCalledWith('Published to Confluence/GitLab Wiki');
   });
 
   it('shows why Confluence turned a page down', async () => {

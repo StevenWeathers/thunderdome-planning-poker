@@ -14,7 +14,7 @@ type publishRetroPageBody struct {
 	ConnectionID string `json:"connectionId" validate:"required,uuid"`
 	SpaceKey     string `json:"spaceKey" validate:"required,max=255"`
 	// ParentID is the page to go under, empty for the top of the space
-	ParentID string `json:"parentId" validate:"max=20"`
+	ParentID string `json:"parentId" validate:"max=255"`
 	Title    string `json:"title" validate:"required,max=255"`
 	// ActionItemsLabel is what the action items are headed with, in the language the person reads
 	ActionItemsLabel string `json:"actionItemsLabel" validate:"required,max=100"`
