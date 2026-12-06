@@ -363,3 +363,45 @@ describe('StoryForm release', () => {
     expect(page.getByLabelText('Release').query()).toBeNull();
   });
 });
+
+describe('StoryForm story data', () => {
+  const notifications = { success: vi.fn(), danger: vi.fn(), warning: vi.fn(), info: vi.fn() } as any;
+  const story = {
+    id: 'story-1',
+    name: 'Story',
+    content: '',
+    color: 'gray',
+    points: '',
+    closed: false,
+    link: '',
+    status: 'todo',
+    notes: [],
+    sort_order: 'a',
+    comments: [],
+  };
+  const xfetch = vi.fn((_path: string) => Promise.resolve({ json: () => Promise.resolve({ data: [] }) }));
+
+  it('has a place for the people, labels, criteria, dependencies and notes of a story', async () => {
+    const sendSocketEvent = vi.fn();
+    render(StoryFormHarness, { notifications, sendSocketEvent, xfetch, story, projectId: '' });
+
+    await expect.element(page.getByLabelText('Assignee')).toBeInTheDocument();
+    await expect.element(page.getByLabelText('Due date')).toBeInTheDocument();
+    await expect.element(page.getByTestId('story-labels')).toBeInTheDocument();
+    await expect.element(page.getByTestId('story-criteria-section')).toBeInTheDocument();
+    await expect.element(page.getByTestId('story-dependencies-section')).toBeInTheDocument();
+    await expect.element(page.getByTestId('story-notes-section')).toBeInTheDocument();
+  });
+
+  it('asks the server for the files of the story when attachments are on', async () => {
+    (AppConfig as any).FeatureStoryboardAttachments = true;
+    const sendSocketEvent = vi.fn();
+    try {
+      render(StoryFormHarness, { notifications, sendSocketEvent, xfetch, story, projectId: '' });
+
+      await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/storyboards/sb1/stories/story-1/attachments'));
+    } finally {
+      (AppConfig as any).FeatureStoryboardAttachments = false;
+    }
+  });
+});

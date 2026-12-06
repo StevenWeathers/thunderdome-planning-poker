@@ -25,6 +25,13 @@
   import { htmlToText } from '../integration/htmlToText';
   import { useIssueLinks } from '../integration/issueLinks';
   import { useReleases } from './releases';
+  import { useStoryData } from './storyData';
+  import StoryPeople from './StoryPeople.svelte';
+  import StoryLabels from './StoryLabels.svelte';
+  import StoryCriteria from './StoryCriteria.svelte';
+  import StoryNotes from './StoryNotes.svelte';
+  import StoryDependencies from './StoryDependencies.svelte';
+  import ItemAttachments from '../workitem/ItemAttachments.svelte';
   import { itemLookupName } from '../workitem/itemLookups';
   import { AppConfig } from '../../config';
   import type { ItemLookup } from '../../types/workitem';
@@ -152,6 +159,8 @@
   };
 
   const issueLinks = useIssueLinks();
+  const storyData = useStoryData();
+  const attachmentsAvailable = AppConfig.FeatureStoryboardAttachments === true;
 
   onMount(() => {
     if (!projectId || !AppConfig.FeatureProject || !issueLinks) {
@@ -389,6 +398,8 @@
             />
           </div>
 
+          <StoryPeople {story} {sendSocketEvent} />
+          <StoryLabels {story} {sendSocketEvent} />
           </fieldset>
 
           <IssueLinks
@@ -417,6 +428,25 @@
           {/if}
 
           <CommentForm onSubmit={handleCommentSubmit} />
+        </div>
+
+        <div class="flex flex-col gap-6 lg:col-start-1">
+          <fieldset class="contents" disabled={viewOnly()}>
+            <StoryCriteria {story} {sendSocketEvent} />
+            <StoryDependencies {story} {sendSocketEvent} />
+            <StoryNotes {story} {sendSocketEvent} />
+          </fieldset>
+          {#if attachmentsAvailable && issueLinks && story.id}
+            <ItemAttachments
+              xfetch={issueLinks.xfetch}
+              {notifications}
+              basePath="/api/storyboards/{storyData.storyboardId}/stories/{story.id}/attachments"
+              available={attachmentsAvailable}
+              version={String(story.attachment_count ?? 0)}
+              isAdmin={storyData.isFacilitator()}
+              readOnly={viewOnly()}
+            />
+          {/if}
         </div>
       </div>
     </div>

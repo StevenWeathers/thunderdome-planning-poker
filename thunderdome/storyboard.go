@@ -80,6 +80,11 @@ type Storyboard struct {
 	// ProjectID is the project the storyboard belongs to, empty unless it belongs to exactly one
 	ProjectID string               `json:"projectId,omitempty"`
 	Releases  []*StoryboardRelease `json:"releases"`
+	// Labels is the palette of labels stories are given
+	Labels []*StoryboardLabel `json:"labels"`
+	// ProjectUsers are the members of the storyboard's project, who a story can be assigned to as well as the
+	// storyboard's own users
+	ProjectUsers []*StoryboardUser `json:"projectUsers"`
 }
 
 // StoryboardGoal A row in a story mapping board
@@ -121,6 +126,18 @@ type StoryboardStory struct {
 	SortOrder string                 `json:"sort_order"`
 	Comments  []*StoryComment        `json:"comments"`
 	Notes     []*StoryboardStoryNote `json:"notes"`
+	// AssigneeID is the user the story is assigned to, nil while it has none
+	AssigneeID *string `json:"assignee_id"`
+	// DueDate is a YYYY-MM-DD date, nil while the story has none
+	DueDate *string `json:"due_date"`
+	// LabelIDs are the labels of the storyboard the story is given
+	LabelIDs []string `json:"label_ids"`
+	// Criteria are the acceptance criteria of the story, done or not
+	Criteria []*StoryboardCriterion `json:"criteria"`
+	// DependsOn are the stories that have to be done before this one
+	DependsOn []string `json:"depends_on"`
+	// AttachmentCount is how many files are attached to the story
+	AttachmentCount int `json:"attachment_count"`
 }
 
 // StoryboardStoryNote A risk, question, dependency or assumption noted on a story

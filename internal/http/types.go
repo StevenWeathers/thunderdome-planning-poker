@@ -98,9 +98,12 @@ type Config struct {
 	FeatureStoryImageImport  bool
 	// Whether files can be attached to work items, which needs them kept outside the database, and the most a file and
 	// a project's files may be, in bytes
-	FeatureProjectAttachments  bool
-	AttachmentMaxBytes         int64
-	ProjectAttachmentsMaxBytes int64
+	FeatureProjectAttachments bool
+	// FeatureStoryboardAttachments is whether files can be attached to storyboard stories, which also needs them kept
+	// outside the database
+	FeatureStoryboardAttachments bool
+	AttachmentMaxBytes           int64
+	ProjectAttachmentsMaxBytes   int64
 
 	// FeatureProjectWebhooks lets projects have outbound webhooks
 	FeatureProjectWebhooks bool
@@ -761,6 +764,21 @@ type StoryboardDataSvc interface {
 	DeleteStoryboardStory(storyboardID string, userID string, storyID string) ([]*thunderdome.StoryboardGoal, error)
 	DeleteStoryboardStories(storyboardID string, userID string, storyIDs []string) ([]*thunderdome.StoryboardGoal, error)
 	BulkReviseStories(ctx context.Context, storyboardID string, userID string, update thunderdome.StoryboardStoryBulkUpdate) ([]*thunderdome.StoryboardGoal, error)
+	ReviseStoryAssignee(ctx context.Context, storyboardID string, userID string, storyID string, assigneeID string) ([]*thunderdome.StoryboardGoal, error)
+	ReviseStoryDueDate(ctx context.Context, storyboardID string, userID string, storyID string, dueDate string) ([]*thunderdome.StoryboardGoal, error)
+	ReviseStoryLabels(ctx context.Context, storyboardID string, userID string, storyID string, labelIDs []string) ([]*thunderdome.StoryboardGoal, error)
+	GetStoryboardLabels(ctx context.Context, storyboardID string) ([]*thunderdome.StoryboardLabel, error)
+	CreateStoryboardLabel(ctx context.Context, storyboardID string, userID string, name string, color string) ([]*thunderdome.StoryboardLabel, error)
+	ReviseStoryboardLabel(ctx context.Context, storyboardID string, userID string, labelID string, name string, color string) ([]*thunderdome.StoryboardLabel, error)
+	DeleteStoryboardLabel(ctx context.Context, storyboardID string, userID string, labelID string) ([]*thunderdome.StoryboardLabel, []*thunderdome.StoryboardGoal, error)
+	AddStoryNote(ctx context.Context, storyboardID string, userID string, storyID string, kind string, text string) ([]*thunderdome.StoryboardGoal, error)
+	DeleteStoryNote(ctx context.Context, storyboardID string, userID string, noteID string) ([]*thunderdome.StoryboardGoal, error)
+	AddStoryCriterion(ctx context.Context, storyboardID string, userID string, storyID string, text string) ([]*thunderdome.StoryboardGoal, error)
+	ReviseStoryCriterionText(ctx context.Context, storyboardID string, userID string, criterionID string, text string) ([]*thunderdome.StoryboardGoal, error)
+	ReviseStoryCriterionDone(ctx context.Context, storyboardID string, userID string, criterionID string, done bool) ([]*thunderdome.StoryboardGoal, error)
+	DeleteStoryCriterion(ctx context.Context, storyboardID string, userID string, criterionID string) ([]*thunderdome.StoryboardGoal, error)
+	AddStoryDependency(ctx context.Context, storyboardID string, userID string, storyID string, dependsOnID string) ([]*thunderdome.StoryboardGoal, error)
+	DeleteStoryDependency(ctx context.Context, storyboardID string, userID string, storyID string, dependsOnID string) ([]*thunderdome.StoryboardGoal, error)
 	AddStoryComment(storyboardID string, userID string, storyID string, comment string) ([]*thunderdome.StoryboardGoal, error)
 	EditStoryComment(storyboardID string, userID string, commentID string, comment string) ([]*thunderdome.StoryboardGoal, error)
 	DeleteStoryComment(storyboardID string, userID string, commentID string) ([]*thunderdome.StoryboardGoal, error)
@@ -771,6 +789,12 @@ type StoryboardDataSvc interface {
 	DeleteStoryboardRelease(ctx context.Context, storyboardID string, userID string, releaseID string) ([]*thunderdome.StoryboardRelease, []*thunderdome.StoryboardGoal, error)
 	MoveStoryboardRelease(ctx context.Context, storyboardID string, userID string, releaseID string, placeBeforeID string) ([]*thunderdome.StoryboardRelease, error)
 	AssignStoryRelease(ctx context.Context, storyboardID string, userID string, storyID string, releaseID string) ([]*thunderdome.StoryboardGoal, error)
+	GetStoryboardOwnership(ctx context.Context, storyboardID string) (string, string, error)
+	AttachmentsAvailable() bool
+	ListStoryAttachments(ctx context.Context, storyboardID string, storyID string) ([]*thunderdome.ItemAttachment, int64, error)
+	CreateStoryAttachment(ctx context.Context, storyboardID string, storyID string, userID string, file thunderdome.ItemAttachmentFile, maxTotalBytes int64) (*thunderdome.ItemAttachment, error)
+	GetStoryAttachment(ctx context.Context, storyboardID string, storyID string, attachmentID string) (*thunderdome.ItemAttachment, []byte, error)
+	DeleteStoryAttachment(ctx context.Context, storyboardID string, storyID string, attachmentID string, userID string, isFacilitator bool) error
 }
 
 type EmailService interface {

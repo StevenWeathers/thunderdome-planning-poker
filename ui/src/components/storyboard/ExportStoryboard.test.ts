@@ -95,9 +95,9 @@ describe('ExportStoryboard releases', () => {
   it('adds the release of each story to the CSV, after the columns it had', async () => {
     const lines = (await exported('text/csv')).replace('﻿', '').split('\n');
 
-    expect(lines[0]).toBe('Goal,Column,Story,Points,Closed,Color,Link,Release');
-    expect(lines[1]).toBe('"Sign up","Start","Scheduled","3",false,"gray","","MVP, ""first"""');
-    expect(lines[2]).toBe('"Sign up","Start","Open","",false,"gray","",""');
+    expect(lines[0]).toBe('Goal,Column,Story,Points,Closed,Color,Link,Release,Assignee,Due,Labels,Criteria');
+    expect(lines[1]).toBe('"Sign up","Start","Scheduled","3",false,"gray","","MVP, ""first""","","","",""');
+    expect(lines[2]).toBe('"Sign up","Start","Open","",false,"gray","","","","","",""');
   });
 
   it('lists the releases in the XML and points each story at its own', async () => {

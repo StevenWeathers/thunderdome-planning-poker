@@ -73,14 +73,16 @@
     if (!storyboard) return;
     const rows: string[] = [];
     // a release is last, so that the columns of earlier exports stay where they were
-    rows.push('Goal,Column,Story,Points,Closed,Color,Link,Release');
+    rows.push('Goal,Column,Story,Points,Closed,Color,Link,Release,Assignee,Due,Labels,Criteria');
+    const people = new Map([...(storyboard.users ?? []), ...(storyboard.projectUsers ?? [])].map(u => [u.id, u.name]));
+    const tagNames = new Map((storyboard.labels ?? []).map(label => [label.id, label.name]));
     const releaseNames = new Map((storyboard.releases ?? []).map(release => [release.id, release.name]));
     storyboard.goals.forEach(g => {
       g.columns.forEach(c => {
         c.stories.forEach(s => {
           const safe = (val: string | number | boolean) => `"${String(val).replace(/"/g, '""')}"`;
           rows.push(
-            [safe(g.name), safe(c.name), safe(s.name), safe(s.points ?? ''), s.closed, safe(s.color), safe(s.link || ''), safe(releaseNames.get(s.release_id ?? '') ?? '')].join(
+            [safe(g.name), safe(c.name), safe(s.name), safe(s.points ?? ''), s.closed, safe(s.color), safe(s.link || ''), safe(releaseNames.get(s.release_id ?? '') ?? ''), safe(people.get(s.assignee_id ?? '') ?? ''), safe(s.due_date ?? ''), safe((s.label_ids ?? []).map(id => tagNames.get(id)).filter(Boolean).join('; ')), safe((s.criteria ?? []).map(c => `${c.done ? '[x]' : '[ ]'} ${c.text}`).join('; '))].join(
               ',',
             ),
           );
@@ -102,6 +104,8 @@
     let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
     xml += `<storyboard id="${esc(storyboard.id)}" name="${esc(storyboard.name)}">`;
     const releases = storyboard.releases ?? [];
+    const people = new Map([...(storyboard.users ?? []), ...(storyboard.projectUsers ?? [])].map(u => [u.id, u.name]));
+    const tagNames = new Map((storyboard.labels ?? []).map(label => [label.id, label.name]));
     if (releases.length) {
       xml += '\n  <releases>';
       releases.forEach(r => {
@@ -116,8 +120,19 @@
       g.columns.forEach(c => {
         xml += `\n    <column id="${esc(c.id)}" name="${esc(c.name)}">`;
         c.stories.forEach(s => {
-          xml += `\n      <story id="${esc(s.id)}" name="${esc(s.name)}" points="${esc(s.points ?? '')}" closed="${s.closed}" color="${esc(s.color)}"${s.release_id ? ` release="${esc(s.release_id)}"` : ''}>`;
+          xml += `\n      <story id="${esc(s.id)}" name="${esc(s.name)}" points="${esc(s.points ?? '')}" closed="${s.closed}" color="${esc(s.color)}"${s.release_id ? ` release="${esc(s.release_id)}"` : ''}${s.assignee_id ? ` assignee="${esc(people.get(s.assignee_id) ?? '')}"` : ''}${s.due_date ? ` due="${esc(s.due_date)}"` : ''}>`;
           if (s.link) xml += `\n        <link>${esc(s.link)}</link>`;
+          const names = (s.label_ids ?? []).map(id => tagNames.get(id)).filter((n): n is string => !!n);
+          if (names.length) {
+            xml += '\n        <labels>';
+            names.forEach(n => (xml += `\n          <label>${esc(n)}</label>`));
+            xml += '\n        </labels>';
+          }
+          if (s.criteria && s.criteria.length) {
+            xml += '\n        <criteria>';
+            s.criteria.forEach(c => (xml += `\n          <criterion done="${c.done}">${esc(c.text)}</criterion>`));
+            xml += '\n        </criteria>';
+          }
           if (s.comments && s.comments.length) {
             xml += '\n        <comments>';
             s.comments.forEach(cm => {

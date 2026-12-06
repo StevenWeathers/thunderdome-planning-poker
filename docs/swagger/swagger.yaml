@@ -4952,6 +4952,11 @@ definitions:
         type: string
       joinCode:
         type: string
+      labels:
+        description: Labels is the palette of labels stories are given
+        items:
+          $ref: '#/definitions/thunderdome.StoryboardLabel'
+        type: array
       name:
         type: string
       owner_id:
@@ -4964,6 +4969,13 @@ definitions:
         description: ProjectID is the project the storyboard belongs to, empty unless
           it belongs to exactly one
         type: string
+      projectUsers:
+        description: |-
+          ProjectUsers are the members of the storyboard's project, who a story can be assigned to as well as the
+          storyboard's own users
+        items:
+          $ref: '#/definitions/thunderdome.StoryboardUser'
+        type: array
       releases:
         items:
           $ref: '#/definitions/thunderdome.StoryboardRelease'
@@ -4998,6 +5010,15 @@ definitions:
           $ref: '#/definitions/thunderdome.StoryboardStory'
         type: array
     type: object
+  thunderdome.StoryboardCriterion:
+    properties:
+      done:
+        type: boolean
+      id:
+        type: string
+      text:
+        type: string
+    type: object
   thunderdome.StoryboardGoal:
     properties:
       columns:
@@ -5015,6 +5036,15 @@ definitions:
           $ref: '#/definitions/thunderdome.StoryboardPersona'
         type: array
       sort_order:
+        type: string
+    type: object
+  thunderdome.StoryboardLabel:
+    properties:
+      color:
+        type: string
+      id:
+        type: string
+      name:
         type: string
     type: object
   thunderdome.StoryboardPersona:
@@ -5045,6 +5075,13 @@ definitions:
     type: object
   thunderdome.StoryboardStory:
     properties:
+      assignee_id:
+        description: AssigneeID is the user the story is assigned to, nil while it
+          has none
+        type: string
+      attachment_count:
+        description: AttachmentCount is how many files are attached to the story
+        type: integer
       closed:
         description: Closed is derived from Status, it is true when the story is done
         type: boolean
@@ -5056,8 +5093,26 @@ definitions:
         type: array
       content:
         type: string
+      criteria:
+        description: Criteria are the acceptance criteria of the story, done or not
+        items:
+          $ref: '#/definitions/thunderdome.StoryboardCriterion'
+        type: array
+      depends_on:
+        description: DependsOn are the stories that have to be done before this one
+        items:
+          type: string
+        type: array
+      due_date:
+        description: DueDate is a YYYY-MM-DD date, nil while the story has none
+        type: string
       id:
         type: string
+      label_ids:
+        description: LabelIDs are the labels of the storyboard the story is given
+        items:
+          type: string
+        type: array
       link:
         type: string
       name:
@@ -26951,6 +27006,193 @@ paths:
       summary: Storyboard Story delete
       tags:
       - storyboard
+  /storyboards/{storyboardId}/stories/{storyId}/attachments:
+    get:
+      description: get the files attached to a storyboard story, oldest first, with
+        how much of the storyboard's room is used
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      - description: the story ID
+        in: path
+        name: storyId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemAttachmentList'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Storyboard Story Attachments
+    post:
+      consumes:
+      - application/octet-stream
+      description: |-
+        attaches the file sent as the request body, with its name in the name query parameter. Allowed are
+        png, jpg, jpeg, gif, webp, txt, md, json, pdf, doc and docx files, whose content has to be of the type
+        the name says. The body is sent as application/octet-stream. Files are not scanned for viruses.
+        Only available when feature.storyboard_attachments is on and files are kept in a directory or a bucket,
+        and when subscriptions are on, only for subscribed users, owners and teams.
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      - description: the story ID
+        in: path
+        name: storyId
+        required: true
+        type: string
+      - description: the file name
+        in: query
+        name: name
+        required: true
+        type: string
+      - description: the file
+        in: body
+        name: file
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemAttachment'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Attach File To Storyboard Story
+  /storyboards/{storyboardId}/stories/{storyId}/attachments/{attachmentId}:
+    delete:
+      description: removes a file from a storyboard story, only for who attached it
+        and facilitators
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      - description: the story ID
+        in: path
+        name: storyId
+        required: true
+        type: string
+      - description: the attachment ID
+        in: path
+        name: attachmentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Storyboard Story Attachment
+    get:
+      description: downloads a file attached to a storyboard story. It is always sent
+        as a download, never to be shown in a page.
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      - description: the story ID
+        in: path
+        name: storyId
+        required: true
+        type: string
+      - description: the attachment ID
+        in: path
+        name: attachmentId
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Download Storyboard Story Attachment
   /storyboards/{storyboardId}/stories/{storyId}/closed:
     put:
       deprecated: true

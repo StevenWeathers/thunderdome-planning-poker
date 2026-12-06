@@ -35,6 +35,8 @@ export class BoardView {
   selected: string[] = $state([]);
   /** the story the search jumped to */
   activeHit: string | null = $state(null);
+  /** the story the pointer or the focus is on, whose dependencies the others show */
+  hovered: string | null = $state(null);
 
   private storyboardId: string;
   private releases: () => StoryboardRelease[];

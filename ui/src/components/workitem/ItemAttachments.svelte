@@ -17,8 +17,12 @@
   interface Props {
     xfetch: ApiClient;
     notifications: NotificationService;
-    projectPrefix: string;
-    itemId: string;
+    projectPrefix?: string;
+    itemId?: string;
+    /** the API path of the files where they are not an item's, such as a storyboard story's */
+    basePath?: string;
+    /** whether files can be attached here, the Projects setting unless given */
+    available?: boolean;
     /** changes when the item does, which reads the files again */
     version?: string;
     /** project admins may remove files that others attached */
@@ -32,8 +36,10 @@
   let {
     xfetch,
     notifications,
-    projectPrefix,
-    itemId,
+    projectPrefix = '',
+    itemId = '',
+    basePath = '',
+    available,
     version = '',
     isAdmin = false,
     readOnly = false,
@@ -41,7 +47,7 @@
   }: Props = $props();
 
   // files can only be attached where the server keeps them outside the database
-  const enabled = AppConfig.FeatureProjectAttachments;
+  const enabled = $derived(available ?? AppConfig.FeatureProjectAttachments);
 
   let list = $state<ItemAttachmentList | null>(null);
   let uploading = $state(false);
@@ -54,7 +60,7 @@
   // what is attached stays, but new files need a subscribed project where subscriptions are on
   const canAttach = $derived(!readOnly && !!list?.canUpload);
   const maxFileBytes = $derived(list?.maxFileBytes ?? AppConfig.AttachmentMaxBytes ?? 0);
-  const base = $derived(`${projectPrefix}/items/${itemId}/attachments`);
+  const base = $derived(basePath || `${projectPrefix}/items/${itemId}/attachments`);
 
   function load() {
     const request = ++latest;

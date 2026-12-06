@@ -18,6 +18,7 @@
     Crown,
     Download,
     CalendarRange,
+    Tag,
     GoalIcon,
     KanbanIcon,
     Keyboard,
@@ -46,6 +47,14 @@
   import ReleaseLanes from '../../components/storyboard/ReleaseLanes.svelte';
   import ReleasesModal from '../../components/storyboard/ReleasesModal.svelte';
   import { provideReleases } from '../../components/storyboard/releases';
+  import LabelsModal from '../../components/storyboard/LabelsModal.svelte';
+  import {
+    mergeAssignees,
+    provideStoryData,
+    relationOf,
+    storiesById,
+    storyRefs,
+  } from '../../components/storyboard/storyData';
   import BulkBar from '../../components/storyboard/BulkBar.svelte';
   import FilterBar from '../../components/storyboard/FilterBar.svelte';
   import ShortcutsModal from '../../components/storyboard/ShortcutsModal.svelte';
@@ -117,6 +126,22 @@
     () => storyboard.releases ?? [],
   );
   provideBoardView(view);
+  const storyMap = $derived(storiesById(storyboard.goals ?? []));
+  provideStoryData({
+    get storyboardId() {
+      return storyboardId;
+    },
+    labels: () => storyboard.labels ?? [],
+    assignees: () => mergeAssignees(storyboard.users ?? [], storyboard.projectUsers ?? []),
+    stories: () => storyRefs(storyboard.goals ?? []),
+    storyMap: () => storyMap,
+    releases: () => storyboard.releases ?? [],
+    isFacilitator: () => isFacilitator,
+    relation: (hovered, id) => {
+      const story = storyMap.get(id);
+      return story ? relationOf(storyMap.get(hovered), story) : null;
+    },
+  });
   // xfetch and the others are the same for the life of the page
   const issueLinks = provideIssueLinks(
     () => `/api/storyboards/${storyboardId}`,
@@ -143,6 +168,7 @@
   // the goals the stories are mapped in, or the releases they are scheduled into
   let boardView: 'goals' | 'releases' = $state('goals');
   let showReleases = $state(false);
+  let showLabels = $state(false);
 
   let ws: any;
 
@@ -244,6 +270,16 @@
         // the stories of the release are unscheduled with it
         const deleted = JSON.parse(parsedEvent.value);
         storyboard.releases = deleted.releases;
+        storyboard.goals = deleted.goals;
+        break;
+      }
+      case 'labels_updated':
+        storyboard.labels = JSON.parse(parsedEvent.value);
+        break;
+      case 'label_deleted': {
+        // the stories lose the label with it
+        const deleted = JSON.parse(parsedEvent.value);
+        storyboard.labels = deleted.labels;
         storyboard.goals = deleted.goals;
         break;
       }
@@ -480,6 +516,13 @@
   const toggleGoalOrderEdit = () => {
     goalOrderEditMode = !goalOrderEditMode;
   };
+
+  function toggleLabels(toggleSubmenu?: () => void) {
+    return () => {
+      showLabels = !showLabels;
+      toggleSubmenu?.();
+    };
+  }
 
   function toggleReleases(toggleSubmenu?: () => void) {
     return () => {
@@ -795,6 +838,12 @@
               label={$LL.storyboardManageReleases()}
             />
             <SubMenuItem
+              onClickHandler={toggleLabels(toggleSubmenu)}
+              testId="labels-manage"
+              icon={Tag}
+              label={$LL.storyboardManageLabels()}
+            />
+            <SubMenuItem
               onClickHandler={toggleEditLegend(toggleSubmenu)}
               testId="colorlegend"
               icon={SwatchBook}
@@ -1000,6 +1049,10 @@
 
 {#if showShortcuts}
   <ShortcutsModal closeModal={toggleShortcuts()} />
+{/if}
+
+{#if showLabels}
+  <LabelsModal labels={storyboard.labels ?? []} {sendSocketEvent} closeModal={toggleLabels()} />
 {/if}
 
 {#if showReleases}

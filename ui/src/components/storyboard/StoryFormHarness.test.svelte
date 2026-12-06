@@ -4,6 +4,7 @@
   import StoryForm from './StoryForm.svelte';
   import { provideIssueLinks } from '../integration/issueLinks';
   import { provideReleases } from './releases';
+  import { provideStoryData } from './storyData';
 
   let { xfetch, notifications, sendSocketEvent, story, projectId, releases = [] }: any = $props();
 
@@ -14,6 +15,16 @@
     untrack(() => notifications),
   );
   provideReleases(() => releases);
+  provideStoryData({
+    storyboardId: 'sb1',
+    labels: () => [],
+    assignees: () => [],
+    stories: () => [],
+    storyMap: () => new Map(),
+    releases: () => releases,
+    isFacilitator: () => false,
+    relation: () => null,
+  });
 </script>
 
 <StoryForm {notifications} {sendSocketEvent} {story} {projectId} />

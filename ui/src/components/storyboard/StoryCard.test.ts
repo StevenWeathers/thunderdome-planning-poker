@@ -144,12 +144,14 @@ describe('StoryCard board view', () => {
   it('shows less of a card when the cards are compact', async () => {
     const view = new BoardView();
     renderCard(view);
-    const full = (page.getByTestId('story-name').element() as HTMLElement).getBoundingClientRect().height;
+    const full = (page.getByTestId('story-name').element().parentElement as HTMLElement).getBoundingClientRect().height;
 
     view.toggleCompact();
 
     await expect
-      .poll(() => (page.getByTestId('story-name').element() as HTMLElement).getBoundingClientRect().height)
+      .poll(
+        () => (page.getByTestId('story-name').element().parentElement as HTMLElement).getBoundingClientRect().height,
+      )
       .toBeLessThan(full);
   });
 
@@ -204,5 +206,25 @@ describe('StoryCard board view', () => {
     await userEvent.keyboard('m');
 
     expect(onMoveKey).not.toHaveBeenCalled();
+  });
+
+  it('tells the board which card is hovered', async () => {
+    const view = new BoardView();
+    renderCard(view, { story: { ...story, depends_on: ['story-2'] } });
+
+    await userEvent.hover(page.getByTestId('column-story'));
+
+    expect(view.hovered).toBe('story-1');
+    await userEvent.unhover(page.getByTestId('column-story'));
+    expect(view.hovered).toBeNull();
+  });
+
+  it('shows the badges of a story with details, but not on compact cards', async () => {
+    const view = new BoardView();
+    renderCard(view, { story: { ...story, due_date: '2999-01-01' } });
+
+    await expect.element(page.getByTestId('story-due')).toBeInTheDocument();
+    view.toggleCompact();
+    await expect.poll(() => page.getByTestId('story-badges').elements().length).toBe(0);
   });
 });

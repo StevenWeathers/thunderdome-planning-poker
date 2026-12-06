@@ -502,6 +502,22 @@ the upload route isn't there. Turn on a directory or a bucket first, as describe
   server downloads them with that person's Jira connection, so they count against the same limits.
 - Back up the files with the database, as for images. A file that is missing can't be downloaded.
 
+#### Storyboard attachments
+
+Files can also be attached to storyboard stories, with the same types, checks and limits, **only while
+`feature.storyboard_attachments` is `true` (it is `false` by default) and `storage.backend` is `filesystem` or `s3`**.
+It doesn't need `feature.project`.
+
+- **`config.attachment_max_mb` is the largest file, and `config.project_attachments_max_mb` the most all the files of
+  one storyboard may take up together**, so a storyboard has the same room as a project.
+- **With `config.subscriptions_enabled`, attaching needs a subscription:** of the person attaching, of the owner of the
+  storyboard, or of the team the storyboard belongs to (an organization's subscription covers its teams). Without one,
+  files already attached can still be listed, downloaded and removed. Without subscriptions enabled, every storyboard
+  may attach files.
+- **Only who attached a file, or a facilitator of the storyboard, can remove it.** Removing a story or a storyboard
+  removes its files in the background, about an hour later.
+- **`migrate-images` moves them too,** between a directory and a bucket.
+
 ## Optional configuration items
 
 The following configuration items have sane defaults however aid in fine tuning your self-hosted instance to fit your
@@ -544,6 +560,7 @@ needs.
 | `feature.health_check`                  | FEATURE_HEALTH_CHECK                  | Enable or Disable Team Health Checks feature                                                                                             | true                                                      |
 | `feature.story_image_import`            | FEATURE_STORY_IMAGE_IMPORT            | Allow the images of Jira, GitHub, GitLab, Forgejo and Linear descriptions to be copied into Poker Planning stories when imported, when the person importing chooses to. They are kept where [file storage](#file-storage) says, up to 50 MB for each game, and shown to everyone who can open the game | false |
 | `feature.project_attachments`           | FEATURE_PROJECT_ATTACHMENTS           | Allow files to be attached to work items. Needs `feature.project` and a `filesystem` or `s3` [file storage](#file-storage), see [Attachments](#attachments) | false |
+| `feature.storyboard_attachments`      | FEATURE_STORYBOARD_ATTACHMENTS      | Allow files to be attached to storyboard stories. Needs a `filesystem` or `s3` [file storage](#file-storage), and a subscription of the user, the storyboard's owner or its team when subscriptions are on, see [Storyboard attachments](#storyboard-attachments) | false |
 | `feature.project_outbound_webhooks`     | FEATURE_PROJECT_OUTBOUND_WEBHOOKS     | Allow projects to tell addresses of what happens in them, such as work items created or moved. Needs `feature.project`. A paid feature when subscriptions are on. See [Outbound webhooks](#outbound-webhooks) | false |
 | `feature.project_image_uploads`         | FEATURE_PROJECT_IMAGE_UPLOADS         | Allow images to be uploaded into work item descriptions. They are kept where [file storage](#file-storage) says. Needs `feature.project`                        | false                                                      |
 | `feature.user_avatar_uploads`           | FEATURE_USER_AVATAR_UPLOADS           | Allow people to upload a picture to be their avatar, in place of Gravatar or the generated avatars. See [Uploaded avatars](#uploaded-avatars)                  | false                                                       |
