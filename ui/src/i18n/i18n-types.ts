@@ -3501,6 +3501,87 @@ type RootTranslation = {
 	 */
 	storyboardManageLabels: string
 	/**
+	 * S​e​n​d​ ​t​o​ ​P​o​k​e​r​ ​P​l​a​n​n​i​n​g
+	 */
+	storyboardSendToPoker: string
+	/**
+	 * {​c​o​u​n​t​}​ ​s​t​o​r​i​e​s​ ​f​r​o​m​ ​{​l​a​b​e​l​}
+	 * @param {number} count
+	 * @param {string} label
+	 */
+	storyboardSendToPokerSummary: RequiredParams<'count' | 'label'>
+	/**
+	 * {​c​o​u​n​t​}​ ​s​t​o​r​i​e​s​ ​a​d​d​e​d​ ​t​o​ ​{​n​a​m​e​}
+	 * @param {number} count
+	 * @param {string} name
+	 */
+	storyboardSendToPokerSent: RequiredParams<'count' | 'name'>
+	/**
+	 * T​h​e​ ​s​t​o​r​i​e​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​s​e​n​t​ ​t​o​ ​P​o​k​e​r​ ​P​l​a​n​n​i​n​g
+	 */
+	storyboardSendToPokerError: string
+	/**
+	 * O​p​e​n​ ​t​h​e​ ​g​a​m​e
+	 */
+	storyboardSendToPokerOpen: string
+	/**
+	 * A​t​ ​m​o​s​t​ ​{​m​a​x​}​ ​s​t​o​r​i​e​s​ ​c​a​n​ ​b​e​ ​s​e​n​t​ ​a​t​ ​o​n​c​e​.​ ​C​h​o​o​s​e​ ​f​e​w​e​r​.
+	 * @param {number} max
+	 */
+	storyboardSendToPokerTooMany: RequiredParams<'max'>
+	/**
+	 * W​h​e​r​e​ ​t​o​ ​s​e​n​d​ ​t​h​e​ ​s​t​o​r​i​e​s
+	 */
+	storyboardSendToPokerTarget: string
+	/**
+	 * A​ ​n​e​w​ ​g​a​m​e
+	 */
+	storyboardSendToPokerNewGame: string
+	/**
+	 * G​a​m​e​ ​n​a​m​e
+	 */
+	storyboardSendToPokerGameName: string
+	/**
+	 * A​ ​g​a​m​e​ ​I​ ​f​a​c​i​l​i​t​a​t​e
+	 */
+	storyboardSendToPokerExistingGame: string
+	/**
+	 * Y​o​u​ ​d​o​ ​n​o​t​ ​f​a​c​i​l​i​t​a​t​e​ ​a​n​y​ ​g​a​m​e​s​ ​y​e​t​.
+	 */
+	storyboardSendToPokerNoGames: string
+	/**
+	 * G​a​m​e
+	 */
+	storyboardSendToPokerGame: string
+	/**
+	 * T​h​e​ ​p​o​i​n​t​s​ ​e​a​c​h​ ​s​t​o​r​y​ ​i​s​ ​f​i​n​a​l​i​z​e​d​ ​w​i​t​h​ ​i​n​ ​t​h​e​ ​g​a​m​e​ ​a​r​e​ ​w​r​i​t​t​e​n​ ​b​a​c​k​ ​t​o​ ​i​t​s​ ​c​a​r​d​.
+	 */
+	storyboardSendToPokerHelp: string
+	/**
+	 * S​e​l​e​c​t​e​d​ ​s​t​o​r​i​e​s
+	 */
+	storyboardSendToPokerSelected: string
+	/**
+	 * S​e​n​t​ ​t​o​ ​P​o​k​e​r​ ​P​l​a​n​n​i​n​g
+	 */
+	storyboardSentToPoker: string
+	/**
+	 * P​r​o​g​r​e​s​s
+	 */
+	storyboardProgress: string
+	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​p​o​i​n​t​s​ ​c​l​o​s​e​d
+	 * @param {number} done
+	 * @param {number} total
+	 */
+	storyboardProgressPoints: RequiredParams<'done' | 'total'>
+	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​s​t​o​r​i​e​s​ ​c​l​o​s​e​d
+	 * @param {number} done
+	 * @param {number} total
+	 */
+	storyboardProgressStories: RequiredParams<'done' | 'total'>
+	/**
 	 * W​o​r​k​s​h​o​p
 	 */
 	storyboardWorkshop: string
@@ -14197,6 +14278,78 @@ export type TranslationFunctions = {
 	 * Manage Labels
 	 */
 	storyboardManageLabels: () => LocalizedString
+	/**
+	 * Send to Poker Planning
+	 */
+	storyboardSendToPoker: () => LocalizedString
+	/**
+	 * {count} stories from {label}
+	 */
+	storyboardSendToPokerSummary: (arg: { count: number, label: string }) => LocalizedString
+	/**
+	 * {count} stories added to {name}
+	 */
+	storyboardSendToPokerSent: (arg: { count: number, name: string }) => LocalizedString
+	/**
+	 * The stories could not be sent to Poker Planning
+	 */
+	storyboardSendToPokerError: () => LocalizedString
+	/**
+	 * Open the game
+	 */
+	storyboardSendToPokerOpen: () => LocalizedString
+	/**
+	 * At most {max} stories can be sent at once. Choose fewer.
+	 */
+	storyboardSendToPokerTooMany: (arg: { max: number }) => LocalizedString
+	/**
+	 * Where to send the stories
+	 */
+	storyboardSendToPokerTarget: () => LocalizedString
+	/**
+	 * A new game
+	 */
+	storyboardSendToPokerNewGame: () => LocalizedString
+	/**
+	 * Game name
+	 */
+	storyboardSendToPokerGameName: () => LocalizedString
+	/**
+	 * A game I facilitate
+	 */
+	storyboardSendToPokerExistingGame: () => LocalizedString
+	/**
+	 * You do not facilitate any games yet.
+	 */
+	storyboardSendToPokerNoGames: () => LocalizedString
+	/**
+	 * Game
+	 */
+	storyboardSendToPokerGame: () => LocalizedString
+	/**
+	 * The points each story is finalized with in the game are written back to its card.
+	 */
+	storyboardSendToPokerHelp: () => LocalizedString
+	/**
+	 * Selected stories
+	 */
+	storyboardSendToPokerSelected: () => LocalizedString
+	/**
+	 * Sent to Poker Planning
+	 */
+	storyboardSentToPoker: () => LocalizedString
+	/**
+	 * Progress
+	 */
+	storyboardProgress: () => LocalizedString
+	/**
+	 * {done} of {total} points closed
+	 */
+	storyboardProgressPoints: (arg: { done: number, total: number }) => LocalizedString
+	/**
+	 * {done} of {total} stories closed
+	 */
+	storyboardProgressStories: (arg: { done: number, total: number }) => LocalizedString
 	/**
 	 * Workshop
 	 */

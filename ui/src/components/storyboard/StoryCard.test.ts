@@ -228,3 +228,33 @@ describe('StoryCard board view', () => {
     await expect.poll(() => page.getByTestId('story-badges').elements().length).toBe(0);
   });
 });
+
+describe('StoryCard sent to Poker Planning', () => {
+  const sent = {
+    id: 'story-1',
+    name: 'Story',
+    content: '',
+    color: 'gray',
+    points: '3',
+    closed: false,
+    link: '',
+    status: 'todo',
+    notes: [],
+    sort_order: 'a',
+    comments: [],
+  };
+
+  it('links to the game the story was sent to', async () => {
+    render(StoryCard, { story: { ...sent, poker_game_id: 'game-1' }, scale: 1 });
+
+    await expect
+      .element(page.getByTestId('story-poker-link'))
+      .toHaveAttribute('href', expect.stringContaining('/game/game-1'));
+  });
+
+  it('has no link for a story that was never sent', async () => {
+    render(StoryCard, { story: { ...sent, poker_game_id: null }, scale: 1 });
+
+    expect(page.getByTestId('story-poker-link').query()).toBeNull();
+  });
+});

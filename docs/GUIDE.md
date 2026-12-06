@@ -678,6 +678,30 @@ shortcuts**, which lists them.
 
 These are the alternatives to dragging. The page also adds them to the command palette (`Ctrl` + `K`) where it has one.
 
+### Sending stories to Poker Planning
+
+Facilitators can take the stories of a storyboard into a Poker Planning game to estimate them. Choose **Send to Poker
+Planning** from the menu of a goal or a column, from the icon on a release lane (or the **Unscheduled** lane), or from
+the bar that appears while you **Select stories**. The dialog offers a new game, named after what you are sending, or
+a game you already facilitate.
+
+- A new game uses the point scale of the storyboard, or the default scale when it has none, and allows every point of
+  the scale. It belongs to the storyboard's team when you are a member of it, and to the storyboard's project when it has one. Change its settings in the game.
+- The stories are added in the order of the storyboard, with their name and content, and their acceptance criteria as
+  the story's criteria. A story the game already has from the storyboard isn't added twice. At most 100 stories are sent
+  at once, and stories that a brainstorm still hides can't be sent.
+- Cards that were sent show a link to the game. When a story is finalized in the game, its points are written to the
+  card, and everyone on the storyboard sees them. If someone changed the card's points since it was sent, the final
+  points replace them. Points that say nothing about size (`?`, a coffee) and points longer than a card holds are left
+  out.
+
+Each goal and release also shows a progress bar: the points of its closed stories over all of its points. Stories
+without numeric points are left out, and where none of the stories have points the bar counts closed stories over all
+stories. The work item a story is linked to shows its key and status on the card.
+
+Sending is also available as `POST /api/storyboards/{storyboardId}/poker` with the story IDs and either a `gameId` or
+the `name` of a new game. It needs the Poker Planning feature to be on.
+
 ### Running a workshop
 
 Facilitators open **Storyboard Settings** and choose **Workshop** to run a session with the people on the storyboard.

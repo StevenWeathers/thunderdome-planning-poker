@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { EyeOff, Link, Minus, MessageSquareMore, Pencil, Plus, SquareCheckIcon, SquareIcon } from '@lucide/svelte';
+  import { EyeOff, Link, Minus, MessageSquareMore, Pencil, Plus, SquareCheckIcon, SquareIcon, Vote } from '@lucide/svelte';
   import { SHADOW_ITEM_MARKER_PROPERTY_NAME } from 'svelte-dnd-action';
   import LL from '../../i18n/i18n-svelte';
   import { hasStoryboardPoints } from './storyPoints';
@@ -12,6 +12,7 @@
   import type { StoryMove } from './focusStory';
   import { useViewOnly } from '../global/viewOnly';
   import { user } from '../../stores';
+  import { appRoutes } from '../../config';
   import { useWorkshop } from './workshop.svelte';
   import type { StoryboardStory, StoryboardColumn, StoryboardGoal } from '../../types/storyboard';
 
@@ -255,6 +256,21 @@
               </button>
             {/if}
             <span class="shrink-0"><SessionWorkItemBadge recordId={story.id} compact /></span>
+            {#if story.poker_game_id && !masked}
+              <!-- a new tab, so that the storyboard stays where it is -->
+              <a
+                class="shrink-0 inline-flex items-center hover:text-blue-600 dark:hover:text-cyan-400"
+                href="{appRoutes.game}/{story.poker_game_id}"
+                target="_blank"
+                rel="noopener"
+                title={$LL.storyboardSentToPoker()}
+                aria-label={$LL.storyboardSentToPoker()}
+                onclick={event => event.stopPropagation()}
+                data-testid="story-poker-link"
+              >
+                <Vote class="h-4 w-4" aria-hidden="true" />
+              </a>
+            {/if}
             {#if editors.length > 0}
               <span
                 class="shrink-0 inline-flex items-center text-indigo-700 dark:text-yellow-300"

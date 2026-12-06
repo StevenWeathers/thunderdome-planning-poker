@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { CircleCheck, CircleDashed, Trash, X } from '@lucide/svelte';
+  import { CircleCheck, CircleDashed, Trash, Vote, X } from '@lucide/svelte';
   import LL from '../../i18n/i18n-svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import { useBoardView } from './boardView.svelte';
   import { UNSCHEDULED } from './releases';
+  import { useSendToPoker } from './sendToPoker';
   import type { ColorLegend, StoryboardRelease } from '../../types/storyboard';
 
   interface Props {
@@ -17,6 +18,7 @@
   let { colorLegend, releases, visibleIds, sendSocketEvent }: Props = $props();
 
   const view = useBoardView();
+  const sendToPoker = useSendToPoker();
 
   let confirmDelete = $state(false);
 
@@ -131,6 +133,19 @@
         {/each}
       </select>
     </label>
+  {/if}
+
+  {#if sendToPoker()}
+    <button
+      type="button"
+      class={buttonClasses}
+      disabled={none}
+      onclick={() => sendToPoker()?.($LL.storyboardSendToPokerSelected(), selectedIds)}
+      data-testid="bulk-send-to-poker"
+    >
+      <Vote class="h-4 w-4" aria-hidden="true" />
+      {$LL.storyboardSendToPoker()}
+    </button>
   {/if}
 
   <button

@@ -742,6 +742,8 @@ type StoryboardDataSvc interface {
 	DeleteStoryboardGoal(storyboardID string, userID string, goalID string) ([]*thunderdome.StoryboardGoal, error)
 	MoveStoryboardGoal(storyboardID string, userID string, goalID string, placeBeforeID string) error
 	GetStoryboardGoals(storyboardID string) []*thunderdome.StoryboardGoal
+	AddStoriesToGame(ctx context.Context, storyboardID string, pokerID string, storyIDs []string, link string) (int, error)
+	ApplyPokerEstimate(ctx context.Context, pokerStoryID string, points string) (string, error)
 
 	CreateStoryboardColumn(storyboardID string, goalID string, userID string, columnName string, defaultStoryColor *string) (*thunderdome.StoryboardColumn, error)
 	ReviseStoryboardColumn(storyboardID string, userID string, columnID string, columnName string, defaultStoryColor *string) ([]*thunderdome.StoryboardGoal, error)

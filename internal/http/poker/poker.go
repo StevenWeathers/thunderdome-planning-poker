@@ -109,6 +109,7 @@ type Service struct {
 	PokerService          PokerDataSvc
 	hub                   *wshub.Hub
 	items                 workItems
+	storyboards           storyboardEstimates
 	// estimates is set by EnableEstimatePush
 	estimates EstimateQueue
 }

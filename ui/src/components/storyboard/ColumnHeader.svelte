@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ChevronsLeft, ListChecksIcon, PencilIcon, SettingsIcon, TrashIcon, UserIcon } from '@lucide/svelte';
+  import { ChevronsLeft, ListChecksIcon, PencilIcon, SettingsIcon, TrashIcon, UserIcon, VoteIcon } from '@lucide/svelte';
   import { LL } from '../../i18n/i18n-svelte';
   import type { StoryboardGoal, StoryboardColumn } from '../../types/storyboard';
   import ActionsMenu from '../global/ActionsMenu.svelte';
@@ -7,6 +7,7 @@
   import ColumnPersonasModal from './ColumnPersonasModal.svelte';
   import { useViewOnly } from '../global/viewOnly';
   import { useBoardView } from './boardView.svelte';
+  import { useSendToPoker } from './sendToPoker';
 
   interface Props {
     goal: StoryboardGoal;
@@ -46,6 +47,9 @@
 
   const viewOnly = useViewOnly();
   const view = useBoardView();
+  const sendToPoker = useSendToPoker();
+  // stories a brainstorm still hides from some can't be sent
+  const sendableIds = $derived(goalColumn.stories.filter(story => !story.hidden).map(story => story.id));
 
   let showColumnDeleteConfirmation = $state(false);
   let showPersonaManagement = $state(false);
@@ -129,6 +133,16 @@
           onclick: togglePersonaManagement,
           testId: 'personas-column-action',
         },
+        ...(sendToPoker() && sendableIds.length > 0
+          ? [
+              {
+                label: $LL.storyboardSendToPoker(),
+                icon: VoteIcon,
+                onclick: () => sendToPoker()?.(columnName, sendableIds),
+                testId: 'send-column-to-poker-action',
+              },
+            ]
+          : []),
         {
           label: $LL.storyboardDeleteStories(),
           icon: ListChecksIcon,

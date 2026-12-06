@@ -1,11 +1,13 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { dndzone, SHADOW_ITEM_MARKER_PROPERTY_NAME, TRIGGERS } from 'svelte-dnd-action';
-  import { CalendarDays, Settings2 } from '@lucide/svelte';
+  import { CalendarDays, Settings2, Vote } from '@lucide/svelte';
 
   import StoryCard from './StoryCard.svelte';
   import StoryForm from './StoryForm.svelte';
   import StoryRollup from './StoryRollup.svelte';
+  import StoryProgress from './StoryProgress.svelte';
+  import { useSendToPoker } from './sendToPoker';
   import SolidButton from '../global/SolidButton.svelte';
   import { useViewOnly } from '../global/viewOnly';
   import LL from '../../i18n/i18n-svelte';
@@ -48,6 +50,7 @@
   }: Props = $props();
 
   const viewOnly = useViewOnly();
+  const sendToPoker = useSendToPoker();
   const view = useBoardView();
 
   // a story with its goal and column, which a lane shows as it is taken out of them
@@ -186,10 +189,27 @@
         </div>
         <div class="flex flex-col items-end gap-1">
           <StoryRollup {stories} />
+          <StoryProgress {stories} />
           <span class="text-xs text-gray-600 dark:text-gray-400" data-testid="release-lane-count">
             {$LL.storyboardReleaseStoryCount({ count: stories.length })}
           </span>
         </div>
+        {#if sendToPoker() && stories.some(story => !story.hidden)}
+          <button
+            type="button"
+            class="p-1.5 rounded text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
+            onclick={() =>
+              sendToPoker()?.(
+                lane.release?.name ?? $LL.storyboardReleaseUnscheduled(),
+                stories.filter(story => !story.hidden).map(story => story.id),
+              )}
+            aria-label={$LL.storyboardSendToPoker()}
+            title={$LL.storyboardSendToPoker()}
+            data-testid="release-send-to-poker"
+          >
+            <Vote class="w-5 h-5" />
+          </button>
+        {/if}
         {#if lane.release && !viewOnly()}
           <button
             type="button"
@@ -212,6 +232,7 @@
             <li class="inline-flex items-center gap-1.5 rounded-full bg-gray-100 dark:bg-gray-700 px-2 py-0.5">
               <span class="font-semibold">{entry.goal.name}</span>
               <StoryRollup stories={entry.stories} />
+              <StoryProgress stories={entry.stories} compact />
             </li>
           {/each}
         </ul>

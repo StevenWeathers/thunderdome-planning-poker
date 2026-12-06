@@ -146,6 +146,8 @@ type StoryboardStory struct {
 	AuthorID *string `json:"author_id"`
 	// Masked is set on a hidden story the viewer may not read, whose details are blank
 	Masked bool `json:"masked,omitempty"`
+	// PokerGameID is the Poker Planning game the story was last sent to, nil while it never was
+	PokerGameID *string `json:"poker_game_id"`
 }
 
 // StoryboardStoryNote A risk, question, dependency or assumption noted on a story

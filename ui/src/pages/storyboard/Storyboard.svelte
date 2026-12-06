@@ -59,6 +59,8 @@
   import BulkBar from '../../components/storyboard/BulkBar.svelte';
   import FilterBar from '../../components/storyboard/FilterBar.svelte';
   import ShortcutsModal from '../../components/storyboard/ShortcutsModal.svelte';
+  import SendToPokerModal from '../../components/storyboard/SendToPokerModal.svelte';
+  import { provideSendToPoker } from '../../components/storyboard/sendToPoker';
   import WorkshopBanner from '../../components/storyboard/WorkshopBanner.svelte';
   import WorkshopModal from '../../components/storyboard/WorkshopModal.svelte';
   import { provideWorkshop, WorkshopState } from '../../components/storyboard/workshop.svelte';
@@ -135,6 +137,20 @@
   );
   provideBoardView(view);
   const storyMap = $derived(storiesById(storyboard.goals ?? []));
+  // the stories to send to a Poker Planning game, and what they are from
+  let pokerSend: { label: string; storyIds: string[] } | null = $state(null);
+  // facilitators send stories, where there are games to send them to
+  provideSendToPoker(() =>
+    AppConfig.FeaturePoker && isFacilitator
+      ? (label, storyIds) => {
+          // stories a brainstorm still hides are for their authors alone
+          const sendable = storyIds.filter(id => !storyMap.get(id)?.hidden);
+          if (sendable.length > 0) {
+            pokerSend = { label, storyIds: sendable };
+          }
+        }
+      : null,
+  );
   provideStoryData({
     get storyboardId() {
       return storyboardId;
@@ -1215,6 +1231,17 @@
 
 {#if showWorkshop}
   <WorkshopModal {sendSocketEvent} closeModal={toggleWorkshop()} />
+{/if}
+
+{#if pokerSend}
+  <SendToPokerModal
+    {storyboardId}
+    label={pokerSend.label}
+    storyIds={pokerSend.storyIds}
+    {xfetch}
+    {notifications}
+    closeModal={() => (pokerSend = null)}
+  />
 {/if}
 
 {#if showLabels}

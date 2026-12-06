@@ -33287,6 +33287,82 @@ const docTemplate = `{
                 ]
             }
         },
+        "/storyboards/{storyboardId}/poker": {
+            "post": {
+                "description": "Adds the stories to a Poker Planning game the facilitator runs, or to a new one. The points a story is finalized with are written back to it.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "storyboard"
+                ],
+                "summary": "Send Storyboard Stories to Poker",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the stories and the game",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.storyboardPokerRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.StoryboardPokerResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/storyboards/{storyboardId}/releases": {
             "post": {
                 "description": "Add a release to a storyboard, stories are scheduled into it from across all its goals",
@@ -48547,6 +48623,31 @@ const docTemplate = `{
                 }
             }
         },
+        "http.storyboardPokerRequestBody": {
+            "type": "object",
+            "required": [
+                "storyIds"
+            ],
+            "properties": {
+                "gameId": {
+                    "description": "GameID is a game the person facilitates, left empty to make a new game",
+                    "type": "string"
+                },
+                "name": {
+                    "description": "Name is the name of the new game",
+                    "type": "string",
+                    "maxLength": 256
+                },
+                "storyIds": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
         "http.storyboardReleaseRequestBody": {
             "type": "object",
             "required": [
@@ -53416,6 +53517,21 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.StoryboardPokerResult": {
+            "type": "object",
+            "properties": {
+                "added": {
+                    "description": "Added is how many stories the game gained, those it already had from the storyboard are not added again",
+                    "type": "integer"
+                },
+                "gameId": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.StoryboardRelease": {
             "type": "object",
             "properties": {
@@ -53518,6 +53634,10 @@ const docTemplate = `{
                     }
                 },
                 "points": {
+                    "type": "string"
+                },
+                "poker_game_id": {
+                    "description": "PokerGameID is the Poker Planning game the story was last sent to, nil while it never was",
                     "type": "string"
                 },
                 "release_id": {
