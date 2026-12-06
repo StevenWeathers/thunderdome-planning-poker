@@ -32,6 +32,13 @@ const workItem = (message: (LL: TranslationFunctions, actor: string, data: Recor
   href: ({ referenceId, data }: UserNotification) => `${appRoutes.projects}/${data.projectId}/items/${referenceId}`,
 });
 
+// about a comment on a storyboard story
+const storyboardComment = (message: (LL: TranslationFunctions, actor: string) => string) => ({
+  message: (LL: TranslationFunctions, _: string, data: Record<string, string>) =>
+    message(LL, data.actor || LL.commentDeletedUser()),
+  href: ({ referenceId }: UserNotification) => `${appRoutes.storyboard}/${referenceId}`,
+});
+
 const statusName = (LL: TranslationFunctions, data: Record<string, string>) =>
   itemLookupName(
     { name: data.status, key: data.statusKey, isGlobal: data.statusGlobal === 'true' } as any,
@@ -62,6 +69,9 @@ export const notificationTypes: Record<string, NotificationType> = {
   ITEM_STATUS: workItem((LL, actor, data) => LL.notificationItemStatus({ actor, status: statusName(LL, data) })),
   ITEM_ARCHIVED: workItem((LL, actor) => LL.notificationItemArchived({ actor })),
   ITEM_RESTORED: workItem((LL, actor) => LL.notificationItemRestored({ actor })),
+  // about a comment on a storyboard story, whose name is shown below the message
+  STORYBOARD_MENTIONED: storyboardComment((LL, actor) => LL.notificationItemMentioned({ actor })),
+  STORYBOARD_REPLY: storyboardComment((LL, actor) => LL.notificationItemReply({ actor })),
   // the roadmap's name is shown below the message
   ROADMAP_HEALTH: {
     message: (LL, _, data) => {

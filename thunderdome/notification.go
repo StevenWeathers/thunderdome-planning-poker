@@ -21,6 +21,8 @@ const (
 	NotificationTypeItemStatus            = "ITEM_STATUS"
 	NotificationTypeItemArchived          = "ITEM_ARCHIVED"
 	NotificationTypeItemRestored          = "ITEM_RESTORED"
+	NotificationTypeStoryboardMentioned   = "STORYBOARD_MENTIONED"
+	NotificationTypeStoryboardReply       = "STORYBOARD_REPLY"
 	NotificationTypeRoadmapHealth         = "ROADMAP_HEALTH"
 )
 
@@ -30,6 +32,10 @@ var ItemNotificationTypes = []string{
 	NotificationTypeItemComment, NotificationTypeItemStatus, NotificationTypeItemArchived,
 	NotificationTypeItemRestored,
 }
+
+// StoryboardNotificationTypes are the notifications about a storyboard story comment, which their reference ID
+// names the storyboard of
+var StoryboardNotificationTypes = []string{NotificationTypeStoryboardMentioned, NotificationTypeStoryboardReply}
 
 // Item email preference groups, what a person chooses to be emailed about work items
 const (
@@ -46,9 +52,9 @@ func ItemEmailGroup(notificationType string) string {
 	switch notificationType {
 	case NotificationTypeItemAssigned:
 		return ItemEmailAssigned
-	case NotificationTypeItemMentioned:
+	case NotificationTypeItemMentioned, NotificationTypeStoryboardMentioned:
 		return ItemEmailMentioned
-	case NotificationTypeItemReply:
+	case NotificationTypeItemReply, NotificationTypeStoryboardReply:
 		return ItemEmailReplies
 	case NotificationTypeRoadmapHealth:
 		return ItemEmailRoadmaps
@@ -87,6 +93,8 @@ type QueuedItemEmail struct {
 	// the roadmap's owner say where it is.
 	RoadmapID, RoadmapName, Health                             string
 	OwnerProjectID, OwnerTeamID, OwnerDepartmentID, OwnerOrgID string
+	// StoryboardID, StoryboardName, StoryID and StoryName are of a storyboard story comment, which has no item or project
+	StoryboardID, StoryboardName, StoryID, StoryName string
 }
 
 // NotificationLimit is the most notifications returned to a user, and so the most that can be marked read at once

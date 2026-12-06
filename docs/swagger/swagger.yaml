@@ -4987,9 +4987,30 @@ definitions:
         type: string
       id:
         type: string
+      parent_id:
+        description: ParentID is the comment this replies to, empty for one that starts
+          a thread
+        type: string
+      reactions:
+        items:
+          $ref: '#/definitions/thunderdome.StoryCommentReaction'
+        type: array
       story_id:
         type: string
       updated_date:
+        type: string
+      user_id:
+        type: string
+    type: object
+  thunderdome.StoryCommentReaction:
+    properties:
+      comment_id:
+        type: string
+      created_date:
+        type: string
+      id:
+        type: string
+      reaction:
         type: string
       user_id:
         type: string
@@ -5208,6 +5229,13 @@ definitions:
     properties:
       color:
         type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  thunderdome.StoryboardMentionable:
+    properties:
       id:
         type: string
       name:
@@ -27788,6 +27816,44 @@ paths:
       summary: Dismiss Issue Link
       tags:
       - integration
+  /storyboards/{storyboardId}/mentionable:
+    get:
+      description: 'Gets the people who can be mentioned in a story comment: those
+        who joined the storyboard and, when it has no join code, its team and project
+        members'
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.StoryboardMentionable'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Storyboard Mentionable People
+      tags:
+      - storyboard
   /storyboards/{storyboardId}/persona-templates:
     get:
       description: get the persona templates that can be loaded into a storyboard

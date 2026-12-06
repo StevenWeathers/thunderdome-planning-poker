@@ -65,6 +65,27 @@ describe('header notifications', () => {
       .toHaveAttribute('href', '/projects/p1/items/item-1');
   });
 
+  it('shows a mention or reply on a storyboard story and leads to the storyboard', async () => {
+    setup([
+      { ...invite, type: 'STORYBOARD_MENTIONED', referenceId: 'sb-1', data: { name: 'Checkout flow', actor: 'Sam' } },
+      {
+        ...invite,
+        id: 'n2',
+        type: 'STORYBOARD_REPLY',
+        referenceId: 'sb-1',
+        data: { name: 'Checkout flow', actor: 'Kim' },
+      },
+    ]);
+    await page.getByTestId('user-notifications').click();
+
+    const dialog = page.getByRole('dialog', { name: 'Notifications' });
+    await expect.element(dialog.getByText('Sam mentioned you')).toBeVisible();
+    await expect.element(dialog.getByText('Kim replied to your comment')).toBeVisible();
+    await expect
+      .element(dialog.getByRole('link', { name: /Checkout flow/ }).first())
+      .toHaveAttribute('href', '/storyboard/sb-1');
+  });
+
   it.each([
     [{ teamId: 't1', organizationId: 'o1' }, '/organization/o1/team/t1/roadmaps/r1'],
     [{ projectId: 'p1' }, '/projects/p1/roadmaps/r1'],

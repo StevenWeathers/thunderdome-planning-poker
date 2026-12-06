@@ -127,7 +127,7 @@ health changed or not. The notification names the roadmap and leads to it, and l
 A notification stays unread until you open it or mark it read. Select one or more to mark them read or unread, or to
 dismiss them.
 
-Work item notifications (assigned, mentioned, replies and changes to items you watch), and status updates on roadmaps you
+Work item notifications (assigned, mentioned, replies and changes to items you watch), mentions and replies in storyboard story comments, and status updates on roadmaps you
 follow or administer, can also be emailed. An admin turns this on with `config.item_email_notifications` and SMTP, see
 [Configuration](CONFIGURATION.md). Then, on the **Notifications** tab of your [Profile](#profile), choose which of the
 five work item and roadmap kinds you want by email. They are all on until you turn them off. Only a verified email
@@ -780,6 +780,20 @@ story template** puts it in the editor, with the persona filled in when the stor
 Facilitators can also turn on **New stories start from the story template** in **Storyboard Settings → Journey and
 templates**, which fills it in for every story that is opened while it is empty. The description stays rich text, and the
 setting is off by default.
+
+### Story comments
+
+Each story has a discussion, written in the same rich text editor as work items.
+
+- **Reply** under a comment to answer it in a thread. Threads go one level deep: a reply can't be replied to. Deleting
+  the comment that started a thread deletes its replies too.
+- **React** to a comment with an emoji. Select the emoji again to take your reaction back.
+- Type **@** to mention someone. You can pick people who joined the storyboard and, when it has no join code, the
+  members of its team and project. They are notified, and so is the author of a comment you reply to.
+  A mention or reply shows in the person's [notifications](#notifications-and-invites) and, when an admin has turned on
+  emails, is emailed under the person's **When I am mentioned** and **When someone replies to my comment** choices.
+  Only people who can open the storyboard are notified, and never yourself.
+- A facilitator can edit or delete what others wrote. Comments from before this feature are kept as they were.
 
 ### History, snapshots and the archive
 

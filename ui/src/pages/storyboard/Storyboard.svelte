@@ -149,6 +149,8 @@
   );
   provideBoardView(view);
   const storyMap = $derived(storiesById(storyboard.goals ?? []));
+  // the people a comment can mention, from the server as who can open the board is for it to say
+  let mentionable: { id: string; name: string }[] = $state([]);
   // the stories to send to a Poker Planning game, and what they are from
   let pokerSend: { label: string; storyIds: string[] } | null = $state(null);
   // facilitators send stories, where there are games to send them to
@@ -173,6 +175,7 @@
     storyMap: () => storyMap,
     releases: () => storyboard.releases ?? [],
     isFacilitator: () => isFacilitator,
+    mentionable: () => mentionable,
     relation: (hovered, id) => {
       const story = storyMap.get(id);
       return story ? relationOf(storyMap.get(hovered), story) : null;
@@ -271,6 +274,8 @@
       case 'user_joined':
         workshop.joined++;
         storyboard.users = JSON.parse(parsedEvent.value);
+        // someone new can now be mentioned
+        loadMentionable();
         updateActiveUserCount();
         const joinedUser = storyboard.users.find(w => w.id === parsedEvent.userId);
         if (joinedUser) {
@@ -974,6 +979,16 @@
     }
   }
 
+  function loadMentionable() {
+    xfetch(`/api/storyboards/${storyboardId}/mentionable`)
+      .then(res => res.json())
+      .then(result => {
+        mentionable = result.data ?? [];
+      })
+      // comments can still be written, there is only no one to pick to mention
+      .catch(() => {});
+  }
+
   onMount(() => {
     if (!$user.id) {
       router.route(`${loginOrRegister}/storyboard/${storyboardId}`);
@@ -981,6 +996,7 @@
     }
 
     issueLinks.loadWorkItems();
+    loadMentionable();
 
     ws = new Sockette(`${getWebsocketAddress()}/api/storyboard/${storyboardId}`, {
       timeout: 2e3,

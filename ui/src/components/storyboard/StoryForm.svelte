@@ -8,15 +8,11 @@
   import StoryColorSelector from './StoryColorSelector.svelte';
   import { Archive, Link, Trash2 } from '@lucide/svelte';
   import { onMount, untrack } from 'svelte';
-  import Comment from '../comments/Comment.svelte';
-  import CommentForm from '../comments/CommentForm.svelte';
   import { sanitizeStoryboardPoints, storyboardPointsMaxLength } from './storyPoints';
 
   import type { NotificationService } from '../../types/notifications';
   import type { UserDisplay } from '../../types/user';
   import type { StoryboardStory, StoryboardUser } from '../../types/storyboard';
-  import CommentsHeader from '../comments/CommentsHeader.svelte';
-  import CommentEmptyState from '../comments/CommentEmptyState.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import { useViewOnly } from '../global/viewOnly';
@@ -26,6 +22,7 @@
   import { useIssueLinks } from '../integration/issueLinks';
   import { useReleases } from './releases';
   import { useStoryData } from './storyData';
+  import StoryComments from './StoryComments.svelte';
   import { useWorkshop } from './workshop.svelte';
   import { storyTemplateHtml, useStoryTemplate } from './storyTemplate';
   import StoryPeople from './StoryPeople.svelte';
@@ -296,26 +293,6 @@
     );
   };
 
-  const handleCommentSubmit = (commentText: string) => {
-    if (commentText.trim() !== '') {
-      sendSocketEvent('add_story_comment', JSON.stringify({ storyId: story.id, comment: commentText }));
-    }
-  };
-
-  const handleCommentEdit = (commentId: string, data: { userId: string; comment: string }) => {
-    sendSocketEvent(
-      'edit_story_comment',
-      JSON.stringify({
-        commentId,
-        comment: data.comment,
-      }),
-    );
-  };
-
-  const handleCommentDelete = (commentId: String) => {
-    sendSocketEvent('delete_story_comment', JSON.stringify({ commentId }));
-  };
-
   onMount(() => {
     focusInput?.focus();
     if (showDiscussion) {
@@ -480,24 +457,14 @@
           <SessionWorkItemForm records="stories" recordId={story.id} />
         </aside>
 
-        <div
-          bind:this={discussionElement}
-          class="flex flex-col gap-3 self-start rounded-xl p-4 bg-gray-50 dark:bg-gray-700/30 border border-gray-200/50 dark:border-gray-600/30 lg:col-start-1"
-          data-testid="story-discussion"
-        >
-          <CommentsHeader commentsCount={story.comments ? story.comments.length : 0} />
-
-          {#if story.comments && story.comments.length > 0}
-            <div class="flex flex-col gap-3">
-              {#each story.comments as comment}
-                <Comment {comment} {userMap} handleEdit={handleCommentEdit} handleDelete={handleCommentDelete} />
-              {/each}
-            </div>
-          {:else}
-            <CommentEmptyState description={$LL.storyboardStoryNoComments()} />
-          {/if}
-
-          <CommentForm onSubmit={handleCommentSubmit} />
+        <div bind:this={discussionElement} class="self-start lg:col-start-1" data-testid="story-discussion">
+          <StoryComments
+            {story}
+            {userMap}
+            people={storyData.mentionable()}
+            isAdmin={storyData.isFacilitator()}
+            {sendSocketEvent}
+          />
         </div>
 
         <div class="flex flex-col gap-6 lg:col-start-1">

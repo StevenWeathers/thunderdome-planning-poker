@@ -3,6 +3,7 @@
   import LL from '../../i18n/i18n-svelte';
   import { formatTimestamp } from '../../dateUtils';
   import UserAvatar from '../user/UserAvatar.svelte';
+  import { htmlToText } from '../integration/htmlToText';
   import type { StoryboardStory } from '../../types/storyboard';
 
   interface Props {
@@ -109,7 +110,7 @@
       </time>
     </div>
   </div>
-  <p class="whitespace-pre-wrap break-words line-clamp-6" data-testid="story-comment-preview-text">{comment.comment}</p>
+  <p class="whitespace-pre-wrap break-words line-clamp-6" data-testid="story-comment-preview-text">{htmlToText(comment.comment)}</p>
   <button
     bind:this={openButton}
     type="button"

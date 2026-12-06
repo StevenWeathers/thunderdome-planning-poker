@@ -89,6 +89,9 @@ export type StoryComment = {
   story_id: string;
   updated_date: string;
   user_id: string;
+  /** the comment this replies to, null for one that starts a thread */
+  parent_id?: string | null;
+  reactions?: Array<{ id: string; comment_id: string; user_id: string; reaction: string; created_date: string }>;
 };
 
 export type StoryboardStoryStatus = 'todo' | 'in_progress' | 'done';

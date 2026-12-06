@@ -147,6 +147,24 @@ describe('Comment component', () => {
     expect(handleDelete).toHaveBeenCalledTimes(1);
   });
 
+  describe('replies', () => {
+    it('offers replying only when asked to, and tells which comment', async () => {
+      const onReply = vi.fn();
+      user.create({ ...baseUser, id: 'user-1' });
+      render(Comment, { comment: baseComment, userMap: baseUserMap, onReply });
+
+      await userEvent.click(page.getByTestId('comment-reply'));
+
+      expect(onReply).toHaveBeenCalledWith('comment-1');
+    });
+
+    it('does not offer replying by default', async () => {
+      setup();
+
+      expect(page.getByTestId('comment-reply').query()).toBeNull();
+    });
+  });
+
   describe('reactions', () => {
     const withReactions = (onReactionToggle?: (commentId: string, reaction: unknown) => void) => {
       user.create({ ...baseUser, id: 'user-1' });

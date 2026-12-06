@@ -834,6 +834,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/attachments/{attachmentId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryAttachmentDelete(storyboardSvc))))
 		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryDelete(storyboardSvc))))
 		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}/history", a.userOnly(a.storyboardUserOnly(a.handleStoryboardHistory())))
+		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}/mentionable", a.userOnly(a.storyboardUserOnly(a.handleStoryboardMentionable())))
 		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}/archive", a.userOnly(a.storyboardUserOnly(a.handleStoryboardArchive())))
 		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}/snapshots", a.userOnly(a.storyboardUserOnly(a.handleStoryboardSnapshots())))
 		router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/snapshots", a.userOnly(a.storyboardUserOnly(a.handleStoryboardSnapshotCreate(storyboardSvc))))

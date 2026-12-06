@@ -33,6 +33,10 @@
     handleDelete?: (commentId: string) => void;
     /** reactions are offered only when given, it adds the emoji or removes the reaction the user already made */
     onReactionToggle?: (commentId: string, reaction: ReactionToggle) => void;
+    /** replying is offered only when given */
+    onReply?: (commentId: string) => void;
+    /** who can be mentioned when editing a rich comment */
+    people?: { id: string; name: string }[];
   }
 
   let {
@@ -43,6 +47,8 @@
     handleEdit = () => {},
     handleDelete = () => {},
     onReactionToggle = undefined,
+    onReply = undefined,
+    people = [],
   }: Props = $props();
 
   const viewOnly = useViewOnly();
@@ -176,6 +182,7 @@
         content={comment.comment}
         label={$LL.updateComment()}
         submitLabel={$LL.updateComment()}
+        {people}
         onSubmit={html => {
           handleEdit(comment.id, { userId: $user.id, comment: html });
           showEdit = false;
@@ -231,8 +238,10 @@
     {/if}
   </div>
 
+  {#if onReactionToggle || onReply}
+  <div class="mt-3 flex flex-wrap items-center gap-3">
   {#if onReactionToggle}
-    <div class="mt-3 flex flex-wrap items-center gap-2" data-testid="comment-reactions">
+    <div class="flex flex-wrap items-center gap-2" data-testid="comment-reactions">
       <EmojiPicker
         options={reactionSummary}
         disabled={viewOnly()}
@@ -242,6 +251,18 @@
         popoverTestId="comment-reaction-picker-popover"
       />
     </div>
+  {/if}
+  {#if onReply && !viewOnly()}
+    <button
+      type="button"
+      class="text-sm font-medium text-blue-600 hover:underline dark:text-sky-400"
+      data-testid="comment-reply"
+      onclick={() => onReply(comment.id)}
+    >
+      {$LL.commentReply()}
+    </button>
+  {/if}
+  </div>
   {/if}
 
   <!-- Updated Indicator -->

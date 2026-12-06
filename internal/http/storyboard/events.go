@@ -441,15 +441,16 @@ func (s *Service) DeleteStories(ctx context.Context, storyboardID string, userID
 // AddStoryComment handles adding a storyboard story comment
 func (s *Service) AddStoryComment(ctx context.Context, storyboardID string, userID string, eventValue string) (any, []byte, error, bool) {
 	var rs struct {
-		StoryID string `json:"storyId"`
-		Comment string `json:"comment"`
+		StoryID  string `json:"storyId"`
+		Comment  string `json:"comment"`
+		ParentID string `json:"parentId"`
 	}
 	err := json.Unmarshal([]byte(eventValue), &rs)
 	if err != nil {
 		return nil, nil, err, false
 	}
 
-	goals, err := s.StoryboardService.AddStoryComment(storyboardID, userID, rs.StoryID, rs.Comment)
+	goals, err := s.StoryboardService.AddStoryComment(storyboardID, userID, rs.StoryID, rs.Comment, rs.ParentID)
 	if err != nil {
 		return nil, nil, err, false
 	}
@@ -847,6 +848,47 @@ func (s *Service) BulkUpdateStories(ctx context.Context, storyboardID string, us
 	}
 
 	goals, err := s.StoryboardService.BulkReviseStories(ctx, storyboardID, userID, update)
+	if err != nil {
+		return nil, nil, err, false
+	}
+	updatedGoals, _ := json.Marshal(goals)
+	msg := wshub.CreateSocketEvent("story_updated", string(updatedGoals), "")
+
+	return nil, msg, nil, false
+}
+
+// StoryCommentReactionAdd handles adding the user's reaction to a storyboard story comment
+func (s *Service) StoryCommentReactionAdd(ctx context.Context, storyboardID string, userID string, eventValue string) (any, []byte, error, bool) {
+	var rs struct {
+		CommentID string `json:"commentId"`
+		Reaction  string `json:"reaction"`
+	}
+	err := json.Unmarshal([]byte(eventValue), &rs)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	goals, err := s.StoryboardService.StoryCommentReactionAdd(storyboardID, rs.CommentID, userID, rs.Reaction)
+	if err != nil {
+		return nil, nil, err, false
+	}
+	updatedGoals, _ := json.Marshal(goals)
+	msg := wshub.CreateSocketEvent("story_updated", string(updatedGoals), "")
+
+	return nil, msg, nil, false
+}
+
+// StoryCommentReactionDelete handles removing the user's own reaction from a storyboard story comment
+func (s *Service) StoryCommentReactionDelete(ctx context.Context, storyboardID string, userID string, eventValue string) (any, []byte, error, bool) {
+	var rs struct {
+		ReactionID string `json:"reactionId"`
+	}
+	err := json.Unmarshal([]byte(eventValue), &rs)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	goals, err := s.StoryboardService.StoryCommentReactionDelete(storyboardID, userID, rs.ReactionID)
 	if err != nil {
 		return nil, nil, err, false
 	}

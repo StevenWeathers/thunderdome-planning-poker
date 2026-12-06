@@ -23,6 +23,7 @@
     storyMap: () => new Map(),
     releases: () => releases,
     isFacilitator: () => false,
+    mentionable: () => [],
     relation: () => null,
   });
 </script>
