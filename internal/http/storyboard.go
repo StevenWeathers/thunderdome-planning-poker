@@ -21,6 +21,8 @@ type storyboardCreateRequestBody struct {
 	ColorLegend     []storyboardColorRequestBody `json:"colorLegend" validate:"omitempty,max=32,dive"`
 	// EstimationScaleID is the point scale for story points, empty for free text
 	EstimationScaleID string `json:"estimationScaleId" validate:"omitempty,uuid"`
+	// TemplateID is a storyboard template to start the storyboard from, empty for a blank storyboard
+	TemplateID string `json:"templateId" validate:"omitempty,uuid"`
 }
 
 type storyboardColorRequestBody struct {
@@ -164,6 +166,10 @@ func (s *Service) handleStoryboardCreate() http.HandlerFunc {
 			return
 		}
 
+		if sb.TemplateID != "" && !s.confirmStoryboardTemplate(w, r, teamID, sb.TemplateID) {
+			return
+		}
+
 		var newStoryboard *thunderdome.Storyboard
 		var err error
 		colorLegend := storyboardBuildLegendFromRequest(sb.ColorLegend)
@@ -198,6 +204,10 @@ func (s *Service) handleStoryboardCreate() http.HandlerFunc {
 				s.Failure(w, r, http.StatusInternalServerError, err)
 				return
 			}
+		}
+
+		if !s.applyStoryboardTemplateOnCreate(w, r, newStoryboard.ID, teamID, sb.TemplateID, len(colorLegend) == 0) {
+			return
 		}
 
 		// Associate the storyboard with projects if provided

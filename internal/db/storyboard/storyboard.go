@@ -197,6 +197,7 @@ func (d *Service) GetStoryboardByID(storyboardID string, userID string) (*thunde
 		Labels:       make([]*thunderdome.StoryboardLabel, 0),
 		ProjectUsers: make([]*thunderdome.StoryboardUser, 0),
 		Workshop:     thunderdome.NewStoryboardWorkshop(),
+		Journey:      thunderdome.NewStoryboardJourney(),
 	}
 
 	// get storyboard
@@ -279,6 +280,17 @@ func (d *Service) GetStoryboardByID(storyboardID string, userID string) (*thunde
 		return nil, workshopErr
 	}
 	b.Workshop = workshop
+
+	journey, journeyErr := d.GetStoryboardJourney(context.Background(), storyboardID)
+	if journeyErr != nil {
+		return nil, journeyErr
+	}
+	b.Journey = journey
+	if err := d.DB.QueryRowContext(context.Background(),
+		`SELECT story_template FROM thunderdome.storyboard WHERE id = $1`, storyboardID,
+	).Scan(&b.StoryTemplate); err != nil {
+		return nil, fmt.Errorf("get storyboard story template error: %v", err)
+	}
 	// stories a brainstorm hides are blank for everyone but their author. With no viewer the storyboard is for
 	// sending to a room, which hides them from each person as it goes.
 	if userID != "" {

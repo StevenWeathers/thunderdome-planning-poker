@@ -9,6 +9,7 @@
   import CustomFieldSettings from '../workitem/CustomFieldSettings.svelte';
   import RetroTagsList from '../retrotag/RetroTagsList.svelte';
   import PersonaTemplatesList from '../personatemplate/PersonaTemplatesList.svelte';
+  import StoryboardTemplatesList from '../storyboardtemplate/StoryboardTemplatesList.svelte';
   import HealthCheckTemplatesList from '../healthcheck/HealthCheckTemplatesList.svelte';
   import ColorLegendTemplatesList from '../colorlegendtemplate/ColorLegendTemplatesList.svelte';
 
@@ -303,6 +304,16 @@
       {:else}
         <FeatureSubscribeBanner
           salesPitch="Create reusable story mapping persona templates for your {owner}."
+        />
+      {/if}
+    </div>
+
+    <div class="mt-8">
+      {#if open}
+        <StoryboardTemplatesList {xfetch} {notifications} isEntityAdmin={isAdmin} {apiPrefix} />
+      {:else}
+        <FeatureSubscribeBanner
+          salesPitch="Create reusable storyboard templates for your {owner}."
         />
       {/if}
     </div>

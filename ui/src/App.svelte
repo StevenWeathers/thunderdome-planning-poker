@@ -376,6 +376,9 @@
     router.on(`${appRoutes.adminPersonaTemplates}`, () => {
       showPage(() => import('./pages/admin/storyboard/PersonaTemplates.svelte'), {}, 'admin-persona-templates');
     });
+    router.on(`${appRoutes.adminStoryboardTemplates}`, () => {
+      showPage(() => import('./pages/admin/storyboard/StoryboardTemplates.svelte'), {}, 'admin-storyboard-templates');
+    });
     router.on(`${appRoutes.adminRetroTags}`, () => {
       showPage(() => import('./pages/admin/retro/RetroTags.svelte'), {}, 'admin-retro-tags');
     });

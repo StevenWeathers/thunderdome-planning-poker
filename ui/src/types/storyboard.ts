@@ -27,6 +27,10 @@ export type Storyboard = {
   /** the members of the storyboard's project, who a story can be assigned to as well as its users */
   projectUsers?: StoryboardUser[];
   workshop?: StoryboardWorkshop;
+  /** the journey rows shown above the stories when turned on */
+  journey?: StoryboardJourney;
+  /** new stories start from the "As a, I want, so that" template */
+  storyTemplate?: boolean;
 };
 
 export type StoryboardLabel = {
@@ -219,4 +223,43 @@ export type StoryboardWorkshop = {
   myDots: Record<string, number>;
   /** the dots each story got, once they are revealed */
   counts: Record<string, number>;
+};
+
+export type StoryboardJourneyRow = 'activity' | 'step' | 'emotion' | 'pain_point' | 'opportunity';
+
+/** what is written about a column in one row of the journey */
+export type StoryboardJourneyCell = {
+  columnId: string;
+  row: StoryboardJourneyRow;
+  text: string;
+  /** 1 (unhappy) to 5 (happy), 0 when none is set */
+  emotion: number;
+  personaId?: string;
+};
+
+export type StoryboardJourney = {
+  enabled: boolean;
+  cells: Array<StoryboardJourneyCell>;
+};
+
+export type StoryboardTemplate = {
+  id: string;
+  name: string;
+  description: string;
+  data: {
+    journeyEnabled: boolean;
+    colorLegend: Array<StoryboardColor>;
+    personas: Array<{ name: string; role: string; description: string }>;
+    goals: Array<{
+      name: string;
+      defaultStoryColor: string | null;
+      columns: Array<{ name: string; defaultStoryColor: string | null }>;
+    }>;
+  };
+  isPublic: boolean;
+  createdBy: string;
+  organizationId: string | null;
+  teamId: string | null;
+  createdAt: string;
+  updatedAt: string;
 };

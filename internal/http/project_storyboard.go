@@ -98,6 +98,10 @@ func (s *Service) handleCreateProjectStoryboard() http.HandlerFunc {
 			return
 		}
 
+		if sb.TemplateID != "" && !s.confirmStoryboardTemplate(w, r, scope.TeamID, sb.TemplateID) {
+			return
+		}
+
 		legend := storyboardBuildLegendFromRequest(sb.ColorLegend)
 		var newStoryboard *thunderdome.Storyboard
 		var err error
@@ -114,6 +118,10 @@ func (s *Service) handleCreateProjectStoryboard() http.HandlerFunc {
 				zap.String("entity_user_id", sessionUserID), zap.String("session_user_id", sessionUserID),
 				zap.String("storyboard_name", sb.StoryboardName))
 			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+
+		if !s.applyStoryboardTemplateOnCreate(w, r, newStoryboard.ID, scope.TeamID, sb.TemplateID, len(legend) == 0) {
 			return
 		}
 

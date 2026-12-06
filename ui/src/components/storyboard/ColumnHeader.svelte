@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { ChevronsLeft, ListChecksIcon, PencilIcon, SettingsIcon, TrashIcon, UserIcon, VoteIcon } from '@lucide/svelte';
+  import { ChevronsLeft, TriangleAlertIcon, ListChecksIcon, PencilIcon, SettingsIcon, TrashIcon, UserIcon, VoteIcon } from '@lucide/svelte';
   import { LL } from '../../i18n/i18n-svelte';
   import type { StoryboardGoal, StoryboardColumn } from '../../types/storyboard';
   import ActionsMenu from '../global/ActionsMenu.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
+  import { hasNoPersona } from './filters';
   import ColumnPersonasModal from './ColumnPersonasModal.svelte';
   import { useViewOnly } from '../global/viewOnly';
   import { useBoardView } from './boardView.svelte';
@@ -107,6 +108,17 @@
     >
       {columnName}
     </span>
+    {#if personas.length > 0 && hasNoPersona(goal, goalColumn)}
+      <span
+        class="text-amber-500 dark:text-amber-400"
+        title={$LL.storyboardNoPersonaWarning()}
+        role="img"
+        aria-label={$LL.storyboardNoPersonaWarning()}
+        data-testid="column-no-persona"
+      >
+        <TriangleAlertIcon class="w-4 h-4" />
+      </span>
+    {/if}
     <button
       type="button"
       class="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-cyan-400 disabled:opacity-50"

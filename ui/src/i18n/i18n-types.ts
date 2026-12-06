@@ -3586,6 +3586,197 @@ type RootTranslation = {
 	 */
 	storyboardWorkshop: string
 	/**
+	 * N​o​ ​p​e​r​s​o​n​a
+	 */
+	storyboardNoPersona: string
+	/**
+	 * T​h​i​s​ ​c​o​l​u​m​n​ ​a​n​d​ ​i​t​s​ ​g​o​a​l​ ​h​a​v​e​ ​n​o​ ​p​e​r​s​o​n​a
+	 */
+	storyboardNoPersonaWarning: string
+	/**
+	 * A​s​ ​a​ ​[​p​e​r​s​o​n​a​]​,
+	 */
+	storyboardTemplateAsA: string
+	/**
+	 * I​ ​w​a​n​t​ ​[​w​h​a​t​ ​y​o​u​ ​n​e​e​d​]​,
+	 */
+	storyboardTemplateIWant: string
+	/**
+	 * s​o​ ​t​h​a​t​ ​[​t​h​e​ ​b​e​n​e​f​i​t​]​.
+	 */
+	storyboardTemplateSoThat: string
+	/**
+	 * S​t​a​r​t​ ​f​r​o​m​ ​t​h​e​ ​s​t​o​r​y​ ​t​e​m​p​l​a​t​e
+	 */
+	storyboardTemplateUse: string
+	/**
+	 * A​c​t​i​v​i​t​y
+	 */
+	storyboardJourneyActivity: string
+	/**
+	 * S​t​e​p
+	 */
+	storyboardJourneyStep: string
+	/**
+	 * E​m​o​t​i​o​n
+	 */
+	storyboardJourneyEmotion: string
+	/**
+	 * P​a​i​n​ ​p​o​i​n​t
+	 */
+	storyboardJourneyPainPoint: string
+	/**
+	 * O​p​p​o​r​t​u​n​i​t​y
+	 */
+	storyboardJourneyOpportunity: string
+	/**
+	 * E​m​o​t​i​o​n​,​ ​f​r​o​m​ ​1​ ​(​u​n​h​a​p​p​y​)​ ​t​o​ ​5​ ​(​h​a​p​p​y​)
+	 */
+	storyboardJourneyEmotionLevel: string
+	/**
+	 * U​n​h​a​p​p​y
+	 */
+	storyboardJourneyUnhappy: string
+	/**
+	 * H​a​p​p​y
+	 */
+	storyboardJourneyHappy: string
+	/**
+	 * P​e​r​s​o​n​a
+	 */
+	storyboardJourneyPersona: string
+	/**
+	 * A​n​y​ ​p​e​r​s​o​n​a
+	 */
+	storyboardJourneyAnyPersona: string
+	/**
+	 * J​o​u​r​n​e​y​ ​a​n​d​ ​t​e​m​p​l​a​t​e​s
+	 */
+	storyboardBoardSetup: string
+	/**
+	 * J​o​u​r​n​e​y
+	 */
+	storyboardJourney: string
+	/**
+	 * R​o​w​s​ ​f​o​r​ ​w​h​a​t​ ​p​e​o​p​l​e​ ​d​o​ ​i​n​ ​e​a​c​h​ ​c​o​l​u​m​n​:​ ​t​h​e​i​r​ ​a​c​t​i​v​i​t​y​,​ ​s​t​e​p​,​ ​e​m​o​t​i​o​n​,​ ​p​a​i​n​ ​p​o​i​n​t​ ​a​n​d​ ​t​h​e​ ​o​p​p​o​r​t​u​n​i​t​y​ ​i​t​ ​g​i​v​e​s​.
+	 */
+	storyboardJourneyHelp: string
+	/**
+	 * S​h​o​w​ ​t​h​e​ ​j​o​u​r​n​e​y​ ​r​o​w​s
+	 */
+	storyboardJourneyShow: string
+	/**
+	 * S​t​o​r​y​ ​t​e​m​p​l​a​t​e
+	 */
+	storyboardStoryTemplate: string
+	/**
+	 * G​i​v​e​s​ ​a​ ​s​t​o​r​y​ ​t​h​e​ ​"​A​s​ ​a​,​ ​I​ ​w​a​n​t​,​ ​s​o​ ​t​h​a​t​"​ ​s​h​a​p​e​.
+	 */
+	storyboardStoryTemplateHelp: string
+	/**
+	 * N​e​w​ ​s​t​o​r​i​e​s​ ​s​t​a​r​t​ ​f​r​o​m​ ​t​h​e​ ​s​t​o​r​y​ ​t​e​m​p​l​a​t​e
+	 */
+	storyboardStoryTemplateDefault: string
+	/**
+	 * S​a​v​e​ ​a​s​ ​t​e​m​p​l​a​t​e
+	 */
+	storyboardSaveAsTemplate: string
+	/**
+	 * K​e​e​p​s​ ​t​h​e​ ​g​o​a​l​s​,​ ​c​o​l​u​m​n​s​,​ ​c​o​l​o​r​ ​l​e​g​e​n​d​ ​a​n​d​ ​p​e​r​s​o​n​a​s​ ​o​f​ ​t​h​i​s​ ​s​t​o​r​y​b​o​a​r​d​,​ ​w​i​t​h​o​u​t​ ​i​t​s​ ​s​t​o​r​i​e​s​,​ ​f​o​r​ ​s​t​a​r​t​i​n​g​ ​n​e​w​ ​s​t​o​r​y​b​o​a​r​d​s​.
+	 */
+	storyboardSaveAsTemplateHelp: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​n​o​ ​t​e​a​m​ ​o​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​y​o​u​ ​c​a​n​ ​s​a​v​e​ ​a​ ​t​e​m​p​l​a​t​e​ ​f​o​r​.
+	 */
+	storyboardTemplateNoScope: string
+	/**
+	 * T​e​m​p​l​a​t​e​ ​n​a​m​e
+	 */
+	storyboardTemplateName: string
+	/**
+	 * D​e​s​c​r​i​p​t​i​o​n
+	 */
+	storyboardTemplateDescription: string
+	/**
+	 * S​a​v​e​ ​i​t​ ​f​o​r
+	 */
+	storyboardTemplateScope: string
+	/**
+	 * T​e​a​m
+	 */
+	storyboardTemplateScopeTeam: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n
+	 */
+	storyboardTemplateScopeOrganization: string
+	/**
+	 * E​v​e​r​y​o​n​e​ ​(​a​d​m​i​n​)
+	 */
+	storyboardTemplateScopeGlobal: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​g​e​t​ ​w​h​e​r​e​ ​t​h​e​ ​t​e​m​p​l​a​t​e​ ​c​a​n​ ​b​e​ ​s​a​v​e​d
+	 */
+	storyboardTemplateScopesFailed: string
+	/**
+	 * T​e​m​p​l​a​t​e​ ​s​a​v​e​d
+	 */
+	storyboardTemplateSaved: string
+	/**
+	 * O​n​l​y​ ​a​ ​t​e​a​m​ ​o​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​a​d​m​i​n​ ​c​a​n​ ​s​a​v​e​ ​a​ ​t​e​m​p​l​a​t​e​ ​f​o​r​ ​i​t
+	 */
+	storyboardTemplateSaveForbidden: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​t​e​m​p​l​a​t​e
+	 */
+	storyboardTemplateSaveFailed: string
+	/**
+	 * S​t​a​r​t​ ​f​r​o​m
+	 */
+	storyboardTemplateStartFrom: string
+	/**
+	 * B​l​a​n​k​ ​s​t​o​r​y​b​o​a​r​d
+	 */
+	storyboardTemplateBlank: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​g​e​t​ ​s​t​o​r​y​b​o​a​r​d​ ​t​e​m​p​l​a​t​e​s
+	 */
+	storyboardTemplatesError: string
+	/**
+	 * S​t​o​r​y​b​o​a​r​d​ ​T​e​m​p​l​a​t​e​s
+	 */
+	storyboardTemplates: string
+	/**
+	 * S​a​v​e​ ​a​ ​s​t​o​r​y​b​o​a​r​d​ ​a​s​ ​a​ ​t​e​m​p​l​a​t​e​ ​f​r​o​m​ ​i​t​s​ ​J​o​u​r​n​e​y​ ​a​n​d​ ​t​e​m​p​l​a​t​e​s​ ​s​e​t​t​i​n​g​s​.
+	 */
+	storyboardTemplatesHelp: string
+	/**
+	 * {​g​o​a​l​s​}​ ​g​o​a​l​s​,​ ​{​c​o​l​u​m​n​s​}​ ​c​o​l​u​m​n​s​,​ ​{​p​e​r​s​o​n​a​s​}​ ​p​e​r​s​o​n​a​s
+	 * @param {number} columns
+	 * @param {number} goals
+	 * @param {number} personas
+	 */
+	storyboardTemplateSummary: RequiredParams<'columns' | 'goals' | 'personas'>
+	/**
+	 * C​o​n​t​e​n​t​s
+	 */
+	storyboardTemplateContents: string
+	/**
+	 * S​t​o​r​y​b​o​a​r​d​ ​t​e​m​p​l​a​t​e​ ​s​u​c​c​e​s​s​f​u​l​l​y​ ​r​e​m​o​v​e​d
+	 */
+	storyboardTemplateRemoved: string
+	/**
+	 * E​r​r​o​r​ ​r​e​m​o​v​i​n​g​ ​s​t​o​r​y​b​o​a​r​d​ ​t​e​m​p​l​a​t​e
+	 */
+	storyboardTemplateRemoveFailed: string
+	/**
+	 * A​r​e​ ​y​o​u​ ​s​u​r​e​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​r​e​m​o​v​e​ ​t​h​i​s​ ​s​t​o​r​y​b​o​a​r​d​ ​t​e​m​p​l​a​t​e​?​ ​S​t​o​r​y​b​o​a​r​d​s​ ​m​a​d​e​ ​f​r​o​m​ ​i​t​ ​a​r​e​ ​k​e​p​t​.
+	 */
+	storyboardTemplateRemoveConfirm: string
+	/**
+	 * R​e​m​o​v​e​ ​S​t​o​r​y​b​o​a​r​d​ ​T​e​m​p​l​a​t​e
+	 */
+	storyboardTemplateRemove: string
+	/**
 	 * {​t​i​m​e​}​ ​l​e​f​t
 	 * @param {string} time
 	 */
@@ -14354,6 +14545,194 @@ export type TranslationFunctions = {
 	 * Workshop
 	 */
 	storyboardWorkshop: () => LocalizedString
+	/**
+	 * No persona
+	 */
+	storyboardNoPersona: () => LocalizedString
+	/**
+	 * This column and its goal have no persona
+	 */
+	storyboardNoPersonaWarning: () => LocalizedString
+	/**
+	 * As a [persona],
+	 */
+	storyboardTemplateAsA: () => LocalizedString
+	/**
+	 * I want [what you need],
+	 */
+	storyboardTemplateIWant: () => LocalizedString
+	/**
+	 * so that [the benefit].
+	 */
+	storyboardTemplateSoThat: () => LocalizedString
+	/**
+	 * Start from the story template
+	 */
+	storyboardTemplateUse: () => LocalizedString
+	/**
+	 * Activity
+	 */
+	storyboardJourneyActivity: () => LocalizedString
+	/**
+	 * Step
+	 */
+	storyboardJourneyStep: () => LocalizedString
+	/**
+	 * Emotion
+	 */
+	storyboardJourneyEmotion: () => LocalizedString
+	/**
+	 * Pain point
+	 */
+	storyboardJourneyPainPoint: () => LocalizedString
+	/**
+	 * Opportunity
+	 */
+	storyboardJourneyOpportunity: () => LocalizedString
+	/**
+	 * Emotion, from 1 (unhappy) to 5 (happy)
+	 */
+	storyboardJourneyEmotionLevel: () => LocalizedString
+	/**
+	 * Unhappy
+	 */
+	storyboardJourneyUnhappy: () => LocalizedString
+	/**
+	 * Happy
+	 */
+	storyboardJourneyHappy: () => LocalizedString
+	/**
+	 * Persona
+	 */
+	storyboardJourneyPersona: () => LocalizedString
+	/**
+	 * Any persona
+	 */
+	storyboardJourneyAnyPersona: () => LocalizedString
+	/**
+	 * Journey and templates
+	 */
+	storyboardBoardSetup: () => LocalizedString
+	/**
+	 * Journey
+	 */
+	storyboardJourney: () => LocalizedString
+	/**
+	 * Rows for what people do in each column: their activity, step, emotion, pain point and the opportunity it gives.
+	 */
+	storyboardJourneyHelp: () => LocalizedString
+	/**
+	 * Show the journey rows
+	 */
+	storyboardJourneyShow: () => LocalizedString
+	/**
+	 * Story template
+	 */
+	storyboardStoryTemplate: () => LocalizedString
+	/**
+	 * Gives a story the "As a, I want, so that" shape.
+	 */
+	storyboardStoryTemplateHelp: () => LocalizedString
+	/**
+	 * New stories start from the story template
+	 */
+	storyboardStoryTemplateDefault: () => LocalizedString
+	/**
+	 * Save as template
+	 */
+	storyboardSaveAsTemplate: () => LocalizedString
+	/**
+	 * Keeps the goals, columns, color legend and personas of this storyboard, without its stories, for starting new storyboards.
+	 */
+	storyboardSaveAsTemplateHelp: () => LocalizedString
+	/**
+	 * There is no team or organization you can save a template for.
+	 */
+	storyboardTemplateNoScope: () => LocalizedString
+	/**
+	 * Template name
+	 */
+	storyboardTemplateName: () => LocalizedString
+	/**
+	 * Description
+	 */
+	storyboardTemplateDescription: () => LocalizedString
+	/**
+	 * Save it for
+	 */
+	storyboardTemplateScope: () => LocalizedString
+	/**
+	 * Team
+	 */
+	storyboardTemplateScopeTeam: () => LocalizedString
+	/**
+	 * Organization
+	 */
+	storyboardTemplateScopeOrganization: () => LocalizedString
+	/**
+	 * Everyone (admin)
+	 */
+	storyboardTemplateScopeGlobal: () => LocalizedString
+	/**
+	 * Failed to get where the template can be saved
+	 */
+	storyboardTemplateScopesFailed: () => LocalizedString
+	/**
+	 * Template saved
+	 */
+	storyboardTemplateSaved: () => LocalizedString
+	/**
+	 * Only a team or organization admin can save a template for it
+	 */
+	storyboardTemplateSaveForbidden: () => LocalizedString
+	/**
+	 * Failed to save the template
+	 */
+	storyboardTemplateSaveFailed: () => LocalizedString
+	/**
+	 * Start from
+	 */
+	storyboardTemplateStartFrom: () => LocalizedString
+	/**
+	 * Blank storyboard
+	 */
+	storyboardTemplateBlank: () => LocalizedString
+	/**
+	 * Failed to get storyboard templates
+	 */
+	storyboardTemplatesError: () => LocalizedString
+	/**
+	 * Storyboard Templates
+	 */
+	storyboardTemplates: () => LocalizedString
+	/**
+	 * Save a storyboard as a template from its Journey and templates settings.
+	 */
+	storyboardTemplatesHelp: () => LocalizedString
+	/**
+	 * {goals} goals, {columns} columns, {personas} personas
+	 */
+	storyboardTemplateSummary: (arg: { columns: number, goals: number, personas: number }) => LocalizedString
+	/**
+	 * Contents
+	 */
+	storyboardTemplateContents: () => LocalizedString
+	/**
+	 * Storyboard template successfully removed
+	 */
+	storyboardTemplateRemoved: () => LocalizedString
+	/**
+	 * Error removing storyboard template
+	 */
+	storyboardTemplateRemoveFailed: () => LocalizedString
+	/**
+	 * Are you sure you want to remove this storyboard template? Storyboards made from it are kept.
+	 */
+	storyboardTemplateRemoveConfirm: () => LocalizedString
+	/**
+	 * Remove Storyboard Template
+	 */
+	storyboardTemplateRemove: () => LocalizedString
 	/**
 	 * {time} left
 	 */

@@ -16,6 +16,7 @@
     Tag,
     User,
     Users,
+    Route,
     UserRound,
     Package,
     InboxIcon,
@@ -153,6 +154,13 @@
             label: 'Persona Templates',
             path: appRoutes.adminPersonaTemplates,
             icon: UserRound,
+            enabled: FeatureStoryboard,
+          },
+          {
+            name: 'Storyboard Templates',
+            label: $LL.storyboardTemplates(),
+            path: appRoutes.adminStoryboardTemplates,
+            icon: Route,
             enabled: FeatureStoryboard,
           },
           {

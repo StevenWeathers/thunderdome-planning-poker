@@ -327,3 +327,51 @@ describe('GoalColumns board view', () => {
     await expect.element(page.getByTestId('move-story-form')).toBeVisible();
   });
 });
+
+describe('GoalColumns journey and personas', () => {
+  function renderWith(props: object) {
+    const testGoal = goal();
+    render(GoalColumns, {
+      goals: [testGoal],
+      goal: testGoal,
+      goalIndex: 0,
+      columnOrderEditMode: false,
+      scale: 1,
+      toggleColumnEdit: () => () => {},
+      addStory: () => () => {},
+      sendSocketEvent: vi.fn(),
+      notifications: {} as any,
+      colorLegend: [],
+      users: [],
+      personas: [],
+      ...props,
+    });
+  }
+
+  it('shows no journey rows until the journey is turned on', async () => {
+    renderWith({ journey: { enabled: false, cells: [] } });
+
+    await expect.element(page.getByTestId('column-name')).toBeVisible();
+    expect(page.getByTestId('journey-rows').query()).toBeNull();
+  });
+
+  it('shows the journey rows under the column headers when it is on', async () => {
+    renderWith({ journey: { enabled: true, cells: [] } });
+
+    await expect.element(page.getByTestId('journey-rows')).toBeVisible();
+    expect(page.getByTestId('journey-cell').elements()).toHaveLength(5);
+  });
+
+  it('flags a column with no persona once the board has some', async () => {
+    renderWith({ personas: [{ id: 'p1', name: 'Shopper', role: '', description: '' }] });
+
+    await expect.element(page.getByTestId('column-no-persona')).toBeVisible();
+  });
+
+  it('does not flag columns when the board has no personas', async () => {
+    renderWith({});
+
+    await expect.element(page.getByTestId('column-name')).toBeVisible();
+    expect(page.getByTestId('column-no-persona').query()).toBeNull();
+  });
+});

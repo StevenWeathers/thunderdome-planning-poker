@@ -5,7 +5,7 @@
   import { STORY_STATUSES } from './filters';
   import { UNSCHEDULED } from './releases';
   import { useStoryData } from './storyData';
-  import { UNASSIGNED, countFilters } from './filters';
+  import { NO_PERSONA, UNASSIGNED, countFilters } from './filters';
   import type { ColorLegend, StoryboardPersona, StoryboardRelease, StoryboardStoryStatus } from '../../types/storyboard';
   import type { ClosedFilter, LinkFilter, PointsFilter } from './filters';
 
@@ -233,6 +233,15 @@
               {persona.name}
             </button>
           {/each}
+          <button
+            type="button"
+            class={chipClasses(view.filter.personas.includes(NO_PERSONA))}
+            aria-pressed={view.filter.personas.includes(NO_PERSONA)}
+            onclick={() => view.setFilter({ ...view.filter, personas: toggle(view.filter.personas, NO_PERSONA) })}
+            data-testid="filter-persona-none"
+          >
+            {$LL.storyboardNoPersona()}
+          </button>
         </div>
       </fieldset>
     {/if}

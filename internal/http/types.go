@@ -192,6 +192,7 @@ type Service struct {
 	UserTitleDataSvc           UserTitleDataSvc
 	ColorLegendTemplateDataSvc ColorLegendTemplateDataSvc
 	PersonaTemplateDataSvc     PersonaTemplateDataSvc
+	StoryboardTemplateDataSvc  StoryboardTemplateDataSvc
 	SubscriptionSvc            *subscription.Service
 	ProjectDataSvc             ProjectDataSvc
 	HealthCheckDataSvc         HealthCheckDataSvc
@@ -689,6 +690,15 @@ type RetroTagDataSvc interface {
 	DeleteRetroTag(ctx context.Context, organizationID string, teamID string, tagID string) error
 }
 
+// StoryboardTemplateDataSvc is the storyboard templates people start storyboards from
+type StoryboardTemplateDataSvc interface {
+	GetStoryboardTemplates(ctx context.Context, organizationID string, teamID string) ([]*thunderdome.StoryboardTemplate, error)
+	GetAvailableStoryboardTemplates(ctx context.Context, teamID string, subscriptionsEnabled bool) ([]*thunderdome.StoryboardTemplate, error)
+	CreateStoryboardTemplateFromStoryboard(ctx context.Context, storyboardID string, template *thunderdome.StoryboardTemplate) error
+	DeleteStoryboardTemplate(ctx context.Context, organizationID string, teamID string, templateID string) error
+	ApplyStoryboardTemplate(ctx context.Context, storyboardID string, teamID string, templateID string, subscriptionsEnabled bool, useLegend bool) error
+}
+
 type PersonaTemplateDataSvc interface {
 	GetPersonaTemplates(ctx context.Context, organizationID string, teamID string) ([]*thunderdome.PersonaTemplate, error)
 	GetStoryboardPersonaTemplates(ctx context.Context, storyboardID string, subscriptionsEnabled bool) ([]*thunderdome.PersonaTemplate, error)
@@ -786,6 +796,10 @@ type StoryboardDataSvc interface {
 	DeleteStoryComment(storyboardID string, userID string, commentID string) ([]*thunderdome.StoryboardGoal, error)
 
 	GetStoryboardWorkshop(ctx context.Context, storyboardID string, viewerID string) (*thunderdome.StoryboardWorkshop, error)
+	GetStoryboardJourney(ctx context.Context, storyboardID string) (*thunderdome.StoryboardJourney, error)
+	SetStoryboardJourneyEnabled(ctx context.Context, storyboardID string, enabled bool) error
+	SetStoryboardStoryTemplate(ctx context.Context, storyboardID string, enabled bool) error
+	ReviseStoryboardJourneyCell(ctx context.Context, storyboardID string, cell thunderdome.StoryboardJourneyCell) error
 	StartStoryboardTimer(ctx context.Context, storyboardID string, seconds int) error
 	StopStoryboardTimer(ctx context.Context, storyboardID string) error
 	SetStoryboardEditingPaused(ctx context.Context, storyboardID string, paused bool) error
