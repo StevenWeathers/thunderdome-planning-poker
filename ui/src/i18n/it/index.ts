@@ -846,8 +846,6 @@ const it: Translation = {
   storyboardStoryLink: 'Link della storia',
   storyboardStoryLinkAbsoluteError: 'Il link deve essere un URL assoluto',
   storyboardStoryStatus: 'Stato della storia',
-  storyboardStoryMarkClosed: 'Segna come chiusa',
-  storyboardStoryReopen: 'Riapri storia',
   storyboardStoryDangerZone: 'Zona pericolosa',
   storyboardStoryDelete: 'Elimina storia',
   storyboardStoryDeleteConfirm: 'Vuoi davvero eliminare questa storia?',

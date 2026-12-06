@@ -1,8 +1,10 @@
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 
 import StoryForm from './StoryForm.svelte';
+import StoryFormHarness from './StoryFormHarness.test.svelte';
+import { AppConfig } from '../../config';
 
 describe('StoryForm story points', () => {
   const notifications = { success: vi.fn(), danger: vi.fn(), warning: vi.fn(), info: vi.fn() } as any;
@@ -14,7 +16,8 @@ describe('StoryForm story points', () => {
     points: '',
     closed: false,
     link: '',
-    annotations: [],
+    status: 'todo',
+    notes: [],
     sort_order: 'a',
     comments: [],
   };
@@ -71,7 +74,8 @@ describe('StoryForm layout', () => {
     points: '',
     closed: false,
     link: '',
-    annotations: [],
+    status: 'todo',
+    notes: [],
     sort_order: 'a',
     comments: [],
   };
@@ -92,15 +96,16 @@ describe('StoryForm layout', () => {
     await expect.element(page.getByTestId('story-discussion')).toBeVisible();
   });
 
-  it('closes the story from the actions menu', async () => {
+  it('sets the story status from the status field', async () => {
     const { sendSocketEvent } = renderForm();
+    const field = page.getByLabelText('Story Status');
 
-    await userEvent.click(page.getByTestId('story-actions'));
-    await userEvent.click(page.getByRole('button', { name: 'Mark as Closed' }));
+    await expect.element(field).toHaveValue('todo');
+    await userEvent.selectOptions(field, 'In progress');
 
     expect(sendSocketEvent).toHaveBeenCalledWith(
-      'update_story_closed',
-      JSON.stringify({ storyId: 'story-1', closed: true }),
+      'update_story_status',
+      JSON.stringify({ storyId: 'story-1', status: 'in_progress' }),
     );
   });
 
@@ -133,7 +138,8 @@ describe('StoryForm description editor', () => {
     points: '',
     closed: false,
     link: '',
-    annotations: [],
+    status: 'todo',
+    notes: [],
     sort_order: 'a',
     comments: [],
   };
@@ -172,5 +178,122 @@ describe('StoryForm description editor', () => {
     const saved = lastContent(sendSocketEvent);
     expect(saved.querySelector<HTMLElement>('p')?.style.textAlign).toBe('right');
     expect(saved.querySelector('ol ol li')?.textContent).toBe('b');
+  });
+});
+
+describe('StoryForm project statuses', () => {
+  const notifications = { success: vi.fn(), danger: vi.fn(), warning: vi.fn(), info: vi.fn() } as any;
+  const story = {
+    id: 'story-1',
+    name: 'Story',
+    content: '',
+    color: 'gray',
+    points: '',
+    closed: false,
+    link: '',
+    status: 'todo',
+    status_id: null,
+    notes: [],
+    sort_order: 'a',
+    comments: [],
+  };
+  const status = (id: string, name: string, category: string, over: object = {}) => ({
+    id,
+    name,
+    key: id,
+    isGlobal: false,
+    color: 'blue',
+    sortOrder: 0,
+    category,
+    hidden: false,
+    ...over,
+  });
+  const options = {
+    statuses: [
+      status('s-done', 'Shipped', 'done', { sortOrder: 3 }),
+      status('s-review', 'In QA', 'in_progress', { sortOrder: 2 }),
+      status('s-old', 'Retired', 'todo', { sortOrder: 1, hidden: true }),
+      status('s-new', 'Triage', 'todo', { sortOrder: 0 }),
+    ],
+  };
+  const optionLabels = (field: ReturnType<typeof page.getByLabelText>) =>
+    Array.from((field.element() as HTMLSelectElement).options).map(option => option.text);
+
+  // the issue links below the form read the session too, so only the project's options are answered specially
+  const answering = (projectOptions?: object) =>
+    vi.fn((path: string) => {
+      if (!path.includes('item-options')) {
+        return Promise.resolve({ json: () => Promise.resolve({ data: [] }) });
+      }
+      return projectOptions
+        ? Promise.resolve({ json: () => Promise.resolve({ data: projectOptions }) })
+        : Promise.reject([new Error(), { status: 403 }]);
+    });
+
+  const renderForm = (xfetch: any, over: object = {}) => {
+    const sendSocketEvent = vi.fn();
+    render(StoryFormHarness, { notifications, sendSocketEvent, xfetch, story, projectId: 'project-1', ...over });
+    return { sendSocketEvent };
+  };
+
+  beforeEach(() => {
+    (AppConfig as any).FeatureProject = true;
+  });
+
+  it("offers the statuses of the storyboard's project in their order", async () => {
+    const xfetch = answering(options);
+    const { sendSocketEvent } = renderForm(xfetch);
+    const field = page.getByLabelText('Story Status');
+
+    await vi.waitFor(() => expect(optionLabels(field)).toEqual(['To do', 'Triage', 'In QA', 'Shipped']));
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/project-1/item-options');
+
+    await userEvent.selectOptions(field, 'In QA');
+
+    expect(sendSocketEvent).toHaveBeenCalledWith(
+      'update_story_status',
+      JSON.stringify({ storyId: 'story-1', statusId: 's-review' }),
+    );
+  });
+
+  it('shows the project status the story was given', async () => {
+    const xfetch = answering(options);
+    renderForm(xfetch, { story: { ...story, status: 'done', status_id: 's-done' } });
+
+    await expect.element(page.getByLabelText('Story Status')).toHaveValue('s-done');
+  });
+
+  it('keeps a status the project has hidden since', async () => {
+    const xfetch = answering(options);
+    renderForm(xfetch, { story: { ...story, status: 'todo', status_id: 's-old' } });
+    const field = page.getByLabelText('Story Status');
+
+    await vi.waitFor(() => expect(optionLabels(field)).toContain('Triage'));
+    await expect.element(field).toHaveValue('s-old');
+    expect(optionLabels(field)[0]).toBe('To do');
+  });
+
+  it('offers the default statuses when the project can not be read', async () => {
+    const xfetch = answering(undefined);
+    const { sendSocketEvent } = renderForm(xfetch);
+    const field = page.getByLabelText('Story Status');
+
+    await vi.waitFor(() => expect(xfetch).toHaveBeenCalled());
+    expect(optionLabels(field)).toEqual(['To do', 'In progress', 'Done']);
+
+    await userEvent.selectOptions(field, 'Done');
+
+    expect(sendSocketEvent).toHaveBeenCalledWith(
+      'update_story_status',
+      JSON.stringify({ storyId: 'story-1', status: 'done' }),
+    );
+  });
+
+  it('offers the default statuses without a project', async () => {
+    const xfetch = answering(options);
+    renderForm(xfetch, { projectId: '' });
+
+    expect(optionLabels(page.getByLabelText('Story Status'))).toEqual(['To do', 'In progress', 'Done']);
+    expect(xfetch).not.toHaveBeenCalledWith(expect.stringContaining('item-options'));
   });
 });

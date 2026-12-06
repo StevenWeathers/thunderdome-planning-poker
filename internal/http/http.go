@@ -793,6 +793,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/color", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryColorUpdate(storyboardSvc))))
 		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/points", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryPointsUpdate(storyboardSvc))))
 		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/closed", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryClosedUpdate(storyboardSvc))))
+		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/status", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryStatusUpdate(storyboardSvc))))
 		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/link", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryLinkUpdate(storyboardSvc))))
 		router.Handle("PUT "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/move", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryMove(storyboardSvc))))
 		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryDelete(storyboardSvc))))

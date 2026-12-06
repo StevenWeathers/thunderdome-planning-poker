@@ -55,9 +55,10 @@ func (d *Service) CreateStoryboardStory(storyboardID string, goalID string, colu
 	}
 
 	story := thunderdome.StoryboardStory{
-		Annotations: make([]string, 0),
-		Comments:    make([]*thunderdome.StoryComment, 0),
-		SortOrder:   displayOrder,
+		Status:    thunderdome.StoryboardStoryStatusToDo,
+		Comments:  make([]*thunderdome.StoryComment, 0),
+		Notes:     make([]*thunderdome.StoryboardStoryNote, 0),
+		SortOrder: displayOrder,
 	}
 
 	if err := tx.QueryRow(
@@ -163,15 +164,47 @@ func (d *Service) ReviseStoryPoints(storyboardID string, userID string, storyID 
 	return goals, nil
 }
 
-// ReviseStoryClosed updates the story closed status by ID
+// ReviseStoryClosed marks the story done or, when reopening a done story, to do
 func (d *Service) ReviseStoryClosed(storyboardID string, userID string, storyID string, closed bool) ([]*thunderdome.StoryboardGoal, error) {
 	if _, err := d.DB.Exec(
-		`UPDATE thunderdome.storyboard_story SET closed = $2, updated_date = NOW() WHERE id = $1 AND storyboard_id = $3;`,
+		`UPDATE thunderdome.storyboard_story
+		SET status = CASE
+			WHEN $2::boolean THEN 'done'
+			WHEN status = 'done' THEN 'todo'
+			ELSE status
+		END,
+		status_id = CASE
+			WHEN $2::boolean AND status <> 'done' THEN NULL
+			WHEN NOT $2::boolean AND status = 'done' THEN NULL
+			ELSE status_id
+		END, updated_date = NOW()
+		WHERE id = $1 AND storyboard_id = $3;`,
 		storyID,
 		closed,
 		storyboardID,
 	); err != nil {
-		d.Logger.Error("CALL thunderdome.update_story_closed error", zap.Error(err))
+		d.Logger.Error("update story closed error", zap.Error(err))
+	}
+
+	goals := d.GetStoryboardGoals(storyboardID)
+
+	return goals, nil
+}
+
+// ReviseStoryStatus updates the story to one of the default statuses by ID, which also sets whether the story is closed
+func (d *Service) ReviseStoryStatus(storyboardID string, userID string, storyID string, status string) ([]*thunderdome.StoryboardGoal, error) {
+	if !thunderdome.IsStoryboardStoryStatus(status) {
+		return nil, thunderdome.ErrStoryboardStoryStatusInvalid
+	}
+
+	if _, err := d.DB.Exec(
+		`UPDATE thunderdome.storyboard_story SET status = $2, status_id = NULL, updated_date = NOW()
+		WHERE id = $1 AND storyboard_id = $3;`,
+		storyID,
+		status,
+		storyboardID,
+	); err != nil {
+		d.Logger.Error("update story status error", zap.Error(err))
 	}
 
 	goals := d.GetStoryboardGoals(storyboardID)
@@ -411,4 +444,55 @@ func (d *Service) DeleteStoryComment(storyboardID string, userID string, comment
 	goals := d.GetStoryboardGoals(storyboardID)
 
 	return goals, nil
+}
+
+// ReviseStoryProjectStatus gives the story a status of the project its storyboard belongs to, keeping the category of
+// the status as the story's status
+func (d *Service) ReviseStoryProjectStatus(ctx context.Context, storyboardID string, userID string, storyID string, statusID string) ([]*thunderdome.StoryboardGoal, error) {
+	projectID, err := d.linkedProjectID(ctx, storyboardID)
+	if err != nil {
+		return nil, err
+	}
+	if projectID == "" || d.ProjectLookups == nil {
+		return nil, thunderdome.ErrStoryboardStoryStatusInvalid
+	}
+
+	lookups, err := d.ProjectLookups.GetProjectItemLookups(ctx, projectID)
+	if err != nil {
+		return nil, fmt.Errorf("get storyboard project statuses error: %w", err)
+	}
+	var category string
+	for _, entry := range lookups.Statuses {
+		if entry.ID == statusID && !entry.Hidden {
+			category = entry.Category
+			break
+		}
+	}
+	if !thunderdome.IsStoryboardStoryStatus(category) {
+		return nil, thunderdome.ErrStoryboardStoryStatusInvalid
+	}
+
+	if _, err := d.DB.ExecContext(ctx,
+		`UPDATE thunderdome.storyboard_story SET status = $2, status_id = $3, updated_date = NOW()
+		WHERE id = $1 AND storyboard_id = $4;`,
+		storyID, category, statusID, storyboardID,
+	); err != nil {
+		d.Logger.Error("update story project status error", zap.Error(err))
+	}
+
+	return d.GetStoryboardGoals(storyboardID), nil
+}
+
+// linkedProjectID gets the project a storyboard belongs to, empty unless it belongs to exactly one
+func (d *Service) linkedProjectID(ctx context.Context, storyboardID string) (string, error) {
+	var projectID string
+	if err := d.DB.QueryRowContext(ctx,
+		`SELECT COALESCE(
+			(SELECT min(project_id::text) FROM thunderdome.project_storyboard WHERE storyboard_id = $1
+			HAVING count(*) = 1), '')`, storyboardID,
+	).Scan(&projectID); err != nil {
+		return "", fmt.Errorf("get storyboard project error: %w", err)
+	}
+
+	return projectID, nil
 }

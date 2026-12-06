@@ -842,8 +842,6 @@ const en: BaseTranslation = {
   storyboardStoryLink: 'Story Link',
   storyboardStoryLinkAbsoluteError: 'Link must be an absolute URL',
   storyboardStoryStatus: 'Story Status',
-  storyboardStoryMarkClosed: 'Mark as Closed',
-  storyboardStoryReopen: 'Reopen story',
   storyboardStoryDangerZone: 'Danger Zone',
   storyboardStoryDelete: 'Delete Story',
   storyboardStoryDeleteConfirm: 'Are you sure you want to delete this story?',

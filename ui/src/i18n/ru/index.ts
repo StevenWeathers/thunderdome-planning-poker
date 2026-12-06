@@ -841,8 +841,6 @@ const ru: Translation = {
   storyboardStoryLink: 'Ссылка на историю',
   storyboardStoryLinkAbsoluteError: 'Ссылка должна быть абсолютным URL',
   storyboardStoryStatus: 'Статус истории',
-  storyboardStoryMarkClosed: 'Отметить как закрытую',
-  storyboardStoryReopen: 'Открыть историю заново',
   storyboardStoryDangerZone: 'Опасная зона',
   storyboardStoryDelete: 'Удалить историю',
   storyboardStoryDeleteConfirm: 'Вы уверены, что хотите удалить эту историю?',

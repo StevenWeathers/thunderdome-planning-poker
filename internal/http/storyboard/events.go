@@ -712,3 +712,30 @@ func (s *Service) Abandon(ctx context.Context, storyboardID string, userID strin
 
 	return nil, nil, errors.New("ABANDONED_STORYBOARD"), true
 }
+
+// UpdateStoryStatus handles revising a storyboard story status
+func (s *Service) UpdateStoryStatus(ctx context.Context, storyboardID string, userID string, eventValue string) (any, []byte, error, bool) {
+	var rs struct {
+		StoryID  string `json:"storyId"`
+		Status   string `json:"status"`
+		StatusID string `json:"statusId"`
+	}
+	err := json.Unmarshal([]byte(eventValue), &rs)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	var goals []*thunderdome.StoryboardGoal
+	if rs.StatusID != "" {
+		goals, err = s.StoryboardService.ReviseStoryProjectStatus(ctx, storyboardID, userID, rs.StoryID, rs.StatusID)
+	} else {
+		goals, err = s.StoryboardService.ReviseStoryStatus(storyboardID, userID, rs.StoryID, rs.Status)
+	}
+	if err != nil {
+		return nil, nil, err, false
+	}
+	updatedGoals, _ := json.Marshal(goals)
+	msg := wshub.CreateSocketEvent("story_updated", string(updatedGoals), "")
+
+	return nil, msg, nil, false
+}

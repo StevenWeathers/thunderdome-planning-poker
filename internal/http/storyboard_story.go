@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"strings"
 
 	"go.uber.org/zap"
 
@@ -423,17 +424,18 @@ type storyboardStoryClosedRequestBody struct {
 // handleStoryboardStoryClosedUpdate handles updating a story closed in a storyboard
 //
 //	@Summary		Storyboard Story Closed Update
-//	@Description	Updates a story closed in a storyboard
-//	@Param			storyboardId	path	string							true	"the storyboard ID"
-//	@Param			storyId			path	string							true	"the story ID"
-//	@Param			storyboard		body	storyboardStoryMoveRequestBody	false	"new story closed"
-//	@Tags			storyboard
-//	@Produce		json
-//	@Success		200	object	standardJsonResponse{}
-//	@Success		403	object	standardJsonResponse{}
-//	@Success		500	object	standardJsonResponse{}
-//	@Security		ApiKeyAuth
-//	@Router			/storyboards/{storyboardId}/stories/{storyId}/closed [put]
+//	@Description	Updates a story closed in a storyboard, done by setting the status to done or back to todo. Use the story status instead
+//	@Deprecated
+//	@Param		storyboardId	path	string							true	"the storyboard ID"
+//	@Param		storyId			path	string							true	"the story ID"
+//	@Param		storyboard		body	storyboardStoryMoveRequestBody	false	"new story closed"
+//	@Tags		storyboard
+//	@Produce	json
+//	@Success	200	object	standardJsonResponse{}
+//	@Success	403	object	standardJsonResponse{}
+//	@Success	500	object	standardJsonResponse{}
+//	@Security	ApiKeyAuth
+//	@Router		/storyboards/{storyboardId}/stories/{storyId}/closed [put]
 func (s *Service) handleStoryboardStoryClosedUpdate(sb *storyboard.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
@@ -708,6 +710,87 @@ func (s *Service) handleStoryboardStoryDelete(sb *storyboard.Service) http.Handl
 		_, err := sb.APIEvent(ctx, storyboardID, sessionUserID, "delete_story", storyID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handle storyboard story delete error",
+				zap.Error(err),
+				zap.String("storyboard_id", storyboardID),
+				zap.String("story_id", storyID),
+				zap.String("session_user_id", sessionUserID))
+			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+type storyboardStoryStatusRequestBody struct {
+	// Status is a default status, StatusID a status of the project the storyboard belongs to
+	Status   string `json:"status" validate:"required_without=StatusID,omitempty,oneof=todo in_progress done"`
+	StatusID string `json:"statusId" validate:"required_without=Status,omitempty,uuid"`
+}
+
+// handleStoryboardStoryStatusUpdate handles updating a story status in a storyboard
+//
+//	@Summary		Storyboard Story Status Update
+//	@Description	Updates a story status in a storyboard, either a default status or one of its project's, a done story is also closed
+//	@Param			storyboardId	path	string								true	"the storyboard ID"
+//	@Param			storyId			path	string								true	"the story ID"
+//	@Param			storyboard		body	storyboardStoryStatusRequestBody	true	"new story status: todo, in_progress or done, or the ID of a status of the storyboard's project"
+//	@Tags			storyboard
+//	@Produce		json
+//	@Success		200	object	standardJsonResponse{}
+//	@Success		400	object	standardJsonResponse{}
+//	@Success		403	object	standardJsonResponse{}
+//	@Success		500	object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/storyboards/{storyboardId}/stories/{storyId}/status [put]
+func (s *Service) handleStoryboardStoryStatusUpdate(sb *storyboard.Service) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+
+		storyboardID := r.PathValue("storyboardId")
+		idErr := validate.Var(storyboardID, "required,uuid")
+		if idErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			return
+		}
+		storyID := r.PathValue("storyId")
+		idErr = validate.Var(storyID, "required,uuid")
+		if idErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			return
+		}
+		sessionUserID := r.Context().Value(contextKeyUserID).(string)
+
+		body, bodyErr := io.ReadAll(r.Body)
+		if bodyErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, bodyErr.Error()))
+			return
+		}
+
+		var ub = storyboardStoryStatusRequestBody{}
+		jsonErr := json.Unmarshal(body, &ub)
+		if jsonErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			return
+		}
+		ub.Status = strings.TrimSpace(ub.Status)
+		ub.StatusID = strings.TrimSpace(ub.StatusID)
+
+		inputErr := validate.Struct(ub)
+		if inputErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			return
+		}
+
+		updateEventJSON, updateEventErr := json.Marshal(map[string]string{"storyId": storyID, "status": ub.Status, "statusId": ub.StatusID})
+		if updateEventErr != nil {
+			s.Failure(w, r, http.StatusInternalServerError, Errorf(EINVALID, updateEventErr.Error()))
+			return
+		}
+
+		_, err := sb.APIEvent(ctx, storyboardID, sessionUserID, "update_story_status", string(updateEventJSON))
+		if err != nil {
+			s.Logger.Ctx(ctx).Error("handle storyboard story status update error",
 				zap.Error(err),
 				zap.String("storyboard_id", storyboardID),
 				zap.String("story_id", storyID),

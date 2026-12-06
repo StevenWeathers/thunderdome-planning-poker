@@ -192,3 +192,74 @@ func TestDeleteColumns(t *testing.T) {
 		})
 	}
 }
+
+type storyStatusStub struct {
+	StoryboardDataSvc
+	statusErr error
+	revised   []string
+}
+
+func (s *storyStatusStub) ReviseStoryStatus(storyboardID string, userID string, storyID string, status string) ([]*thunderdome.StoryboardGoal, error) {
+	s.revised = []string{storyboardID, userID, storyID, status}
+	return []*thunderdome.StoryboardGoal{{ID: "goal-1"}}, s.statusErr
+}
+
+func TestUpdateStoryStatus(t *testing.T) {
+	revised := []string{"board", "user", "story-1", "in_progress"}
+
+	tests := []struct {
+		name        string
+		input       string
+		statusErr   error
+		wantRevised []string
+		wantErr     bool
+	}{
+		{name: "revises the status", input: `{"storyId":"story-1","status":"in_progress"}`, wantRevised: revised},
+		{name: "invalid input", input: "nope", wantErr: true},
+		{
+			name: "data service error", input: `{"storyId":"story-1","status":"in_progress"}`,
+			statusErr: thunderdome.ErrStoryboardStoryStatusInvalid, wantRevised: revised, wantErr: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &storyStatusStub{statusErr: tt.statusErr}
+			s := &Service{StoryboardService: stub}
+
+			_, msg, err, _ := s.UpdateStoryStatus(context.Background(), "board", "user", tt.input)
+
+			assert.Equal(t, tt.wantRevised, stub.revised)
+			if tt.wantErr {
+				assert.Error(t, err)
+				assert.Nil(t, msg)
+				return
+			}
+			require.NoError(t, err)
+			goals, err := json.Marshal([]*thunderdome.StoryboardGoal{{ID: "goal-1"}})
+			require.NoError(t, err)
+			assert.Equal(t, wshub.CreateSocketEvent("story_updated", string(goals), ""), msg)
+		})
+	}
+}
+
+type projectStatusStub struct {
+	StoryboardDataSvc
+	revised []string
+}
+
+func (s *projectStatusStub) ReviseStoryProjectStatus(_ context.Context, storyboardID string, userID string, storyID string, statusID string) ([]*thunderdome.StoryboardGoal, error) {
+	s.revised = []string{storyboardID, userID, storyID, statusID}
+	return []*thunderdome.StoryboardGoal{{ID: "goal-1"}}, nil
+}
+
+func TestUpdateStoryStatusProjectStatus(t *testing.T) {
+	stub := &projectStatusStub{}
+	s := &Service{StoryboardService: stub}
+
+	_, msg, err, _ := s.UpdateStoryStatus(context.Background(), "board", "user", `{"storyId":"story-1","statusId":"status-1"}`)
+
+	require.NoError(t, err)
+	assert.Equal(t, []string{"board", "user", "story-1", "status-1"}, stub.revised)
+	assert.NotNil(t, msg)
+}

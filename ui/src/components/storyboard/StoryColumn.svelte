@@ -22,6 +22,7 @@
     colorLegend: ColorLegend[];
     users: any[];
     pointValues?: string[];
+    projectId?: string;
     selectionMode?: boolean;
     selectedStoryIds?: string[];
     toggleStorySelection?: (storyId: string) => void;
@@ -41,6 +42,7 @@
     colorLegend,
     users,
     pointValues = [],
+    projectId = '',
     selectionMode = false,
     selectedStoryIds = [],
     toggleStorySelection = () => {},
@@ -200,6 +202,7 @@
     {colorLegend}
     {users}
     {pointValues}
+    {projectId}
     showDiscussion={showStoryDiscussion}
   />
 {/if}

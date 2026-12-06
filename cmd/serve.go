@@ -254,6 +254,7 @@ func serve(embedUseOS bool) {
 		SubscriptionsEnabled: c.Config.SubscriptionsEnabled, Storage: blobs, AESHashKey: d.Config.AESHashkey,
 	}
 	roadmapDataSvc := &roadmap.Service{DB: d.DB, Logger: logger}
+	storyboardService.ProjectLookups = workItemDataSvc
 	integrationSvc.ImportProjects = workItemDataSvc
 	integrationSvc.Writer = workItemDataSvc
 

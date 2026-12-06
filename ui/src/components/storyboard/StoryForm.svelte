@@ -6,7 +6,7 @@
   import TextInput from '../forms/TextInput.svelte';
   import RichTextEditor from '../forms/RichTextEditor.svelte';
   import StoryColorSelector from './StoryColorSelector.svelte';
-  import { Check, Link, RotateCcw, Trash2 } from '@lucide/svelte';
+  import { Link, Trash2 } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import Comment from '../comments/Comment.svelte';
   import CommentForm from '../comments/CommentForm.svelte';
@@ -23,6 +23,10 @@
   import IssueLinks from '../integration/IssueLinks.svelte';
   import SessionWorkItemForm from '../integration/SessionWorkItemForm.svelte';
   import { htmlToText } from '../integration/htmlToText';
+  import { useIssueLinks } from '../integration/issueLinks';
+  import { itemLookupName } from '../workitem/itemLookups';
+  import { AppConfig } from '../../config';
+  import type { ItemLookup } from '../../types/workitem';
 
   interface Props {
     toggleStoryForm?: any;
@@ -33,6 +37,8 @@
     users?: StoryboardUser[];
     /** values of the storyboard's point scale, empty for free text points */
     pointValues?: string[];
+    /** the project the storyboard belongs to, whose statuses are offered instead of the defaults */
+    projectId?: string;
     /** scroll to the discussion when the form opens */
     showDiscussion?: boolean;
   }
@@ -45,6 +51,7 @@
     colorLegend = [],
     users = [],
     pointValues = [],
+    projectId = '',
     showDiscussion = false,
   }: Props = $props();
 
@@ -86,9 +93,6 @@
   }
 
   const menuActions = $derived([
-    story.closed
-      ? { label: $LL.storyboardStoryReopen(), icon: RotateCcw, onclick: markOpen, testId: 'story-reopen' }
-      : { label: $LL.storyboardStoryMarkClosed(), icon: Check, onclick: markClosed, testId: 'story-close' },
     {
       label: $LL.storyboardStoryDelete(),
       icon: Trash2,
@@ -98,25 +102,62 @@
     },
   ]);
 
-  function markClosed() {
-    sendSocketEvent(
-      'update_story_closed',
-      JSON.stringify({
-        storyId: story.id,
-        closed: true,
-      }),
-    );
-  }
+  // the statuses of the project the storyboard belongs to, none when it has no single project or it can't be read
+  let projectStatuses: ItemLookup[] = $state([]);
 
-  function markOpen() {
+  const defaultStatusOptions = $derived([
+    { value: 'todo', label: $LL.workItemStatusToDo() },
+    { value: 'in_progress', label: $LL.workItemStatusInProgress() },
+    { value: 'done', label: $LL.workItemStatusDone() },
+  ]);
+
+  const usesProjectStatuses = $derived(projectStatuses.length > 0);
+  const defaultStatusLabel = $derived(
+    defaultStatusOptions.find(option => option.value === story.status)?.label ?? defaultStatusOptions[0].label,
+  );
+  // the project status is the value, or '' while the story has one of the defaults
+  const selectedStatus = $derived(usesProjectStatuses ? (story.status_id ?? '') : (story.status ?? 'todo'));
+  const statusOptions = $derived.by(() => {
+    if (!usesProjectStatuses) {
+      return defaultStatusOptions;
+    }
+    const options = projectStatuses.map(entry => ({
+      value: entry.id,
+      label: itemLookupName(entry, 'statuses', $LL),
+    }));
+    // keeps the status the story has selectable when the project no longer offers it
+    return options.some(option => option.value === selectedStatus)
+      ? options
+      : [{ value: selectedStatus, label: defaultStatusLabel }, ...options];
+  });
+
+  const updateStatus = (evt: Event) => {
+    const value = (evt.target as HTMLSelectElement).value;
     sendSocketEvent(
-      'update_story_closed',
-      JSON.stringify({
-        storyId: story.id,
-        closed: false,
-      }),
+      'update_story_status',
+      JSON.stringify(
+        usesProjectStatuses ? { storyId: story.id, statusId: value } : { storyId: story.id, status: value },
+      ),
     );
-  }
+  };
+
+  const issueLinks = useIssueLinks();
+
+  onMount(() => {
+    if (!projectId || !AppConfig.FeatureProject || !issueLinks) {
+      return;
+    }
+    issueLinks
+      .xfetch(`/api/projects/${projectId}/item-options`)
+      .then(res => res.json())
+      .then(result => {
+        projectStatuses = ((result.data?.statuses ?? []) as ItemLookup[])
+          .filter(entry => !entry.hidden)
+          .sort((a, b) => a.sortOrder - b.sortOrder);
+      })
+      // the default statuses are still there to choose from, as not everyone on a storyboard can open its project
+      .catch(() => {});
+  });
 
   const changeColor = (color: string) => () => {
     sendSocketEvent(
@@ -265,6 +306,17 @@
             </div>
           {/if}
           <fieldset class="flex min-w-0 flex-col gap-5" disabled={viewOnly()}>
+          <div>
+            <label for="storyStatus" class="block text-gray-700 dark:text-gray-300 mb-2 text-lg">
+              {$LL.storyboardStoryStatus()}
+            </label>
+            <SelectInput id="storyStatus" name="storyStatus" value={selectedStatus} onchange={updateStatus}>
+              {#each statusOptions as option (option.value)}
+                <option value={option.value}>{option.label}</option>
+              {/each}
+            </SelectInput>
+          </div>
+
           <div>
             <label for="storyPoints" class="block text-gray-700 dark:text-gray-300 mb-2 text-lg">
               {$LL.storyboardStoryPoints()}
