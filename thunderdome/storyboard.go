@@ -85,6 +85,8 @@ type Storyboard struct {
 	// ProjectUsers are the members of the storyboard's project, who a story can be assigned to as well as the
 	// storyboard's own users
 	ProjectUsers []*StoryboardUser `json:"projectUsers"`
+	// Workshop is the state of the workshop the facilitator runs
+	Workshop *StoryboardWorkshop `json:"workshop"`
 }
 
 // StoryboardGoal A row in a story mapping board
@@ -138,6 +140,12 @@ type StoryboardStory struct {
 	DependsOn []string `json:"depends_on"`
 	// AttachmentCount is how many files are attached to the story
 	AttachmentCount int `json:"attachment_count"`
+	// Hidden is set on stories added during a brainstorm, until the facilitator reveals them
+	Hidden bool `json:"hidden"`
+	// AuthorID is who added the story, nil for stories from before it was kept or whose author is gone
+	AuthorID *string `json:"author_id"`
+	// Masked is set on a hidden story the viewer may not read, whose details are blank
+	Masked bool `json:"masked,omitempty"`
 }
 
 // StoryboardStoryNote A risk, question, dependency or assumption noted on a story

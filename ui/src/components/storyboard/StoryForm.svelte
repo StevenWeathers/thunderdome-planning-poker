@@ -7,7 +7,7 @@
   import RichTextEditor from '../forms/RichTextEditor.svelte';
   import StoryColorSelector from './StoryColorSelector.svelte';
   import { Link, Trash2 } from '@lucide/svelte';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import Comment from '../comments/Comment.svelte';
   import CommentForm from '../comments/CommentForm.svelte';
   import { sanitizeStoryboardPoints, storyboardPointsMaxLength } from './storyPoints';
@@ -26,6 +26,7 @@
   import { useIssueLinks } from '../integration/issueLinks';
   import { useReleases } from './releases';
   import { useStoryData } from './storyData';
+  import { useWorkshop } from './workshop.svelte';
   import StoryPeople from './StoryPeople.svelte';
   import StoryLabels from './StoryLabels.svelte';
   import StoryCriteria from './StoryCriteria.svelte';
@@ -64,6 +65,27 @@
   }: Props = $props();
 
   const viewOnly = useViewOnly();
+  const workshop = useWorkshop();
+
+  // lets the others see that the story is open here, which they are told again when someone joins
+  const announceEditing = (editing: boolean) => {
+    if (story.id) {
+      sendSocketEvent('editing_story', JSON.stringify({ storyId: story.id, editing }));
+    }
+  };
+  onMount(() => {
+    announceEditing(true);
+
+    return () => announceEditing(false);
+  });
+  let seenJoins = untrack(() => workshop.joined);
+  $effect(() => {
+    const joins = workshop.joined;
+    if (joins !== seenJoins) {
+      seenJoins = joins;
+      untrack(() => announceEditing(true));
+    }
+  });
 
   const isAbsolute = new RegExp('^([a-z]+://|//)', 'i');
 

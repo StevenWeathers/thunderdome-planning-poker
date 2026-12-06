@@ -132,6 +132,9 @@ func (s *Subscription) ReadPump(
 		if known && !badEvent && hub.ConfirmParticipant(ctx, s.RoomID, s.UserID) != nil {
 			badEvent = true
 		}
+		if known && !badEvent && hub.eventGuard != nil && hub.eventGuard(ctx, s.RoomID, s.UserID, eventType) != nil {
+			badEvent = true
+		}
 		if known && !badEvent {
 			_, msg, eventErr, forceClosed = handler(ctx, s.RoomID, s.UserID, eventValue)
 			if eventErr != nil {

@@ -27,6 +27,7 @@ const (
 type storyboardAttachmentStub struct {
 	StoryboardDataSvc
 	err         error
+	hidden      bool
 	saved       thunderdome.ItemAttachmentFile
 	maxTotal    int64
 	deleted     string
@@ -37,6 +38,14 @@ type storyboardAttachmentStub struct {
 
 func (s *storyboardAttachmentStub) CanUserAccessStoryboard(context.Context, string, string) (bool, error) {
 	return true, nil
+}
+
+func (s *storyboardAttachmentStub) StoryHiddenFrom(context.Context, string, string, string) (bool, error) {
+	return s.hidden, nil
+}
+
+func (s *storyboardAttachmentStub) GetStoryboardWorkshop(context.Context, string, string) (*thunderdome.StoryboardWorkshop, error) {
+	return thunderdome.NewStoryboardWorkshop(), nil
 }
 
 func (s *storyboardAttachmentStub) GetStoryboardOwnership(context.Context, string) (string, string, error) {
@@ -287,4 +296,24 @@ func TestStoryboardAttachmentListAndDelete(t *testing.T) {
 
 		assert.Equal(t, http.StatusForbidden, rec.Code)
 	})
+}
+
+func TestStoryboardAttachmentsOfAHiddenStory(t *testing.T) {
+	// a story a brainstorm hides is not there for anyone but its author, whatever they ask of it
+	for _, method := range []string{http.MethodGet, http.MethodPost, http.MethodDelete} {
+		t.Run(method, func(t *testing.T) {
+			stub := &storyboardAttachmentStub{hidden: true}
+			rec := httptest.NewRecorder()
+			path := storyboardAttachmentPath("")
+			if method == http.MethodDelete {
+				path = storyboardAttachmentPath("/" + attachmentStoryID)
+			}
+			storyboardAttachmentRouter(stub, storyboardAttachmentConfig(true, false), nil, attachmentTeamStub{}).
+				ServeHTTP(rec, httptest.NewRequest(method, path, strings.NewReader("data")))
+
+			assert.Equal(t, http.StatusNotFound, rec.Code)
+			assert.Empty(t, stub.deleted)
+			assert.Empty(t, stub.saved.Name)
+		})
+	}
 }

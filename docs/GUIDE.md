@@ -678,6 +678,32 @@ shortcuts**, which lists them.
 
 These are the alternatives to dragging. The page also adds them to the command palette (`Ctrl` + `K`) where it has one.
 
+### Running a workshop
+
+Facilitators open **Storyboard Settings** and choose **Workshop** to run a session with the people on the storyboard.
+A bar under the title shows what is going on to everyone. The workshop controls are only for facilitators, and they are
+only available through the page, not the REST API.
+
+- **Countdown timer.** Start a timer of 1, 3, 5, 10 or 15 minutes, or of a length of your own (10 seconds to 4 hours).
+  Everyone sees the time left, even if they join late, and is told when the time is up. The timer is kept with the
+  storyboard, so a reload doesn't lose it.
+- **Pause editing.** While editing is paused only facilitators can change the storyboard. Everyone else sees why, and
+  can still look around and zoom. Resume editing from the bar or from the workshop.
+- **Brainstorm mode.** Stories added while it is on are hidden: their author sees them, everyone else (the facilitator
+  too) only sees a placeholder, and the details are not sent to their browsers. The bar counts the hidden stories, and
+  **Reveal** shows them all at once. Turning the mode off doesn't reveal them.
+- **Dot voting.** Start a round with up to 20 dots for each person (5 by default). People put dots on the stories that
+  matter most, several on one story if they like, and take them back while the round is open. The counts, and which
+  stories have them, stay hidden until the facilitator reveals them. Once revealed, anyone can **Sort by votes** for
+  themselves, and the facilitator ends the round, which clears the dots.
+- **Share my view.** A facilitator who turns this on takes everyone who has **Follow the facilitator** on to where they
+  are scrolled and zoomed to. People can turn following off for themselves.
+- **Who is editing.** A pencil on a card shows that someone else has the story open. This, and the shared view, are only
+  passed on between the people who are there, and are not kept.
+
+The timer, the pause, the brainstorm and the dots are kept in the database with the storyboard, and need no
+configuration.
+
 ### Personas
 
 _Coming Soon_

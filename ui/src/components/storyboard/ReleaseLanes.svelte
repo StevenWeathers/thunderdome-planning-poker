@@ -226,7 +226,7 @@
           type: 'release-story',
           dropTargetStyle: {},
           dropTargetClasses: ['outline', 'outline-2', 'outline-indigo-500', 'dark:outline-yellow-400'],
-          dragDisabled: viewOnly() || view.filtering || view.selecting,
+          dragDisabled: viewOnly() || view.filtering || view.selecting || view.sortVotes !== null,
           // the lane keeps the order of the board, so cards aren't reordered within it
           morphDisabled: true,
         }}

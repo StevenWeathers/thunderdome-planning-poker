@@ -783,6 +783,17 @@ type StoryboardDataSvc interface {
 	EditStoryComment(storyboardID string, userID string, commentID string, comment string) ([]*thunderdome.StoryboardGoal, error)
 	DeleteStoryComment(storyboardID string, userID string, commentID string) ([]*thunderdome.StoryboardGoal, error)
 
+	GetStoryboardWorkshop(ctx context.Context, storyboardID string, viewerID string) (*thunderdome.StoryboardWorkshop, error)
+	StartStoryboardTimer(ctx context.Context, storyboardID string, seconds int) error
+	StopStoryboardTimer(ctx context.Context, storyboardID string) error
+	SetStoryboardEditingPaused(ctx context.Context, storyboardID string, paused bool) error
+	SetStoryboardBrainstorm(ctx context.Context, storyboardID string, brainstorm bool) error
+	RevealStoryboardStories(ctx context.Context, storyboardID string) ([]*thunderdome.StoryboardGoal, error)
+	StartStoryboardDotVoting(ctx context.Context, storyboardID string, dots int) error
+	RevealStoryboardDots(ctx context.Context, storyboardID string) error
+	EndStoryboardDotVoting(ctx context.Context, storyboardID string) error
+	ChangeStoryboardDot(ctx context.Context, storyboardID string, userID string, storyID string, add bool) (map[string]int, error)
+	StoryHiddenFrom(ctx context.Context, storyboardID string, storyID string, userID string) (bool, error)
 	GetStoryboardReleases(ctx context.Context, storyboardID string) ([]*thunderdome.StoryboardRelease, error)
 	CreateStoryboardRelease(ctx context.Context, storyboardID string, userID string, name string, description string, targetDate string) (*thunderdome.StoryboardRelease, error)
 	ReviseStoryboardRelease(ctx context.Context, storyboardID string, userID string, releaseID string, name string, description string, targetDate string) ([]*thunderdome.StoryboardRelease, error)

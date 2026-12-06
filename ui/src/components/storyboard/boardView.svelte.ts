@@ -35,6 +35,8 @@ export class BoardView {
   selected: string[] = $state([]);
   /** the story the search jumped to */
   activeHit: string | null = $state(null);
+  /** the dots each story got, while the columns are shown by them instead of by the order they were saved in */
+  sortVotes: Record<string, number> | null = $state(null);
   /** the story the pointer or the focus is on, whose dependencies the others show */
   hovered: string | null = $state(null);
 
@@ -161,13 +163,18 @@ export class BoardView {
     this.save();
   }
 
-  /** the stories of a column the filter lets through, the column's own list when nothing is filtered */
+  /** the stories of a column the filter lets through, the column's own list when nothing is filtered or sorted */
   visibleStories(goal: StoryboardGoal, column: StoryboardColumn): StoryboardStory[] {
-    if (!this.filtering) {
-      return column.stories;
+    const shown = this.filtering
+      ? column.stories.filter(story => matchesFilter(story, goal, column, this.filter, this.releases()))
+      : column.stories;
+    const votes = this.sortVotes;
+    if (!votes) {
+      return shown;
     }
 
-    return column.stories.filter(story => matchesFilter(story, goal, column, this.filter, this.releases()));
+    // the most dots first, and the saved order among those with as many
+    return [...shown].sort((a, b) => (votes[b.id] ?? 0) - (votes[a.id] ?? 0));
   }
 
   startSelecting() {

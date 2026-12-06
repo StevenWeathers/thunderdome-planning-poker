@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Link, MessageSquareMore, SquareCheckIcon, SquareIcon } from '@lucide/svelte';
+  import { EyeOff, Link, Minus, MessageSquareMore, Pencil, Plus, SquareCheckIcon, SquareIcon } from '@lucide/svelte';
   import { SHADOW_ITEM_MARKER_PROPERTY_NAME } from 'svelte-dnd-action';
   import LL from '../../i18n/i18n-svelte';
   import { hasStoryboardPoints } from './storyPoints';
@@ -11,6 +11,8 @@
   import { takeStoryFocus } from './focusStory';
   import type { StoryMove } from './focusStory';
   import { useViewOnly } from '../global/viewOnly';
+  import { user } from '../../stores';
+  import { useWorkshop } from './workshop.svelte';
   import type { StoryboardStory, StoryboardColumn, StoryboardGoal } from '../../types/storyboard';
 
   interface Props {
@@ -61,6 +63,7 @@
 
   const view = useBoardView();
   const viewOnly = useViewOnly();
+  const workshop = useWorkshop();
 
   let card: HTMLElement | undefined = $state();
 
@@ -77,6 +80,19 @@
   const relation = $derived(view.hovered ? storyData.relation(view.hovered, story.id) : null);
   const related = $derived(relation === 'waits-on' || relation === 'blocks');
 
+  // the story is a card that someone else has hidden, which is not theirs to open
+  const masked = $derived(story.masked === true);
+  const myDots = $derived(workshop.myDots[story.id] ?? 0);
+  const votes = $derived(workshop.votesFor(story.id));
+  const editors = $derived(workshop.editorsOf(story.id, $user.id));
+  const editorNames = $derived(
+    editors.map(id => storyData.assignees().find(person => person.id === id)?.name ?? $LL.storyboardAssigneeUnknown()),
+  );
+  const castDot = (event: Event, add: boolean) => {
+    event.stopPropagation();
+    workshop.send(add ? 'add_dot' : 'remove_dot', story.id);
+  };
+
   // Calculate content height based on scale (h-20 = 5rem for scale 1), less for compact cards
   const contentHeight = $derived(`${(view.compact ? 2.5 : 5) * scale}rem`);
 
@@ -90,6 +106,9 @@
   });
 
   function handleCardClick() {
+    if (masked) {
+      return;
+    }
     if (selecting) {
       select();
       return;
@@ -98,6 +117,9 @@
   }
 
   function handleCardKeypress(e: KeyboardEvent) {
+    if (masked) {
+      return;
+    }
     // keys pressed on a link or button inside the card belong to that control
     if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) {
       return;
@@ -195,6 +217,12 @@
   <div inert={selecting}>
     <div>
       <div class="flex flex-col p-2 text-sm overflow-hidden" style="height: {contentHeight}">
+        {#if masked}
+          <div class="flex min-h-0 flex-1 items-center gap-1.5 italic text-gray-500 dark:text-gray-300" data-testid="story-masked">
+            <EyeOff class="h-4 w-4 shrink-0" aria-hidden="true" />
+            {$LL.storyboardStoryHidden()}
+          </div>
+        {:else}
         <div
           class="min-h-0 flex-1 overflow-hidden {story.closed ? 'line-through' : ''}"
           title={story.name}
@@ -204,6 +232,7 @@
         </div>
         {#if !view.compact && hasBadges(story)}
           <StoryBadges {story} />
+        {/if}
         {/if}
       </div>
       <div class={view.compact ? 'h-8' : 'h-10'}>
@@ -226,8 +255,53 @@
               </button>
             {/if}
             <span class="shrink-0"><SessionWorkItemBadge recordId={story.id} compact /></span>
+            {#if editors.length > 0}
+              <span
+                class="shrink-0 inline-flex items-center text-indigo-700 dark:text-yellow-300"
+                title={$LL.storyboardEditingBy({ names: editorNames.join(', ') })}
+                aria-label={$LL.storyboardEditingBy({ names: editorNames.join(', ') })}
+                data-testid="story-editing"
+              >
+                <Pencil class="h-4 w-4" aria-hidden="true" />
+              </span>
+            {/if}
           </div>
           <div class="shrink-0 flex items-center gap-2 justify-end">
+            {#if workshop.dotVoting && workshop.participant && !masked}
+              <span class="inline-flex items-center gap-0.5" data-testid="story-dots">
+                <button
+                  type="button"
+                  class="rounded p-0.5 hover:bg-gray-300 disabled:opacity-40 dark:hover:bg-gray-500"
+                  disabled={myDots === 0}
+                  aria-label={$LL.storyboardDotRemove()}
+                  title={$LL.storyboardDotRemove()}
+                  data-testid="story-dot-remove"
+                  onclick={event => castDot(event, false)}
+                >
+                  <Minus class="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+                <span class="min-w-4 text-center tabular-nums" title={$LL.storyboardDotsOnStory({ count: myDots })} data-testid="story-dot-mine">{myDots}</span>
+                <button
+                  type="button"
+                  class="rounded p-0.5 hover:bg-gray-300 disabled:opacity-40 dark:hover:bg-gray-500"
+                  disabled={workshop.dotsLeft === 0}
+                  aria-label={$LL.storyboardDotAdd()}
+                  title={$LL.storyboardDotAdd()}
+                  data-testid="story-dot-add"
+                  onclick={event => castDot(event, true)}
+                >
+                  <Plus class="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </span>
+            {:else if workshop.dotState === 'revealed' && votes > 0}
+              <span
+                class="rounded-full bg-green-200 px-2 text-green-900 dark:bg-green-800 dark:text-green-100"
+                title={$LL.storyboardDotCount({ count: votes })}
+                data-testid="story-dot-count"
+              >
+                {votes} ●
+              </span>
+            {/if}
             {#if story.link !== ''}
               <a
                 href={story.link}

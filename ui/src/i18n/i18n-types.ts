@@ -3501,6 +3501,167 @@ type RootTranslation = {
 	 */
 	storyboardManageLabels: string
 	/**
+	 * W​o​r​k​s​h​o​p
+	 */
+	storyboardWorkshop: string
+	/**
+	 * {​t​i​m​e​}​ ​l​e​f​t
+	 * @param {string} time
+	 */
+	storyboardTimerRemaining: RequiredParams<'time'>
+	/**
+	 * T​i​m​e​ ​i​s​ ​u​p
+	 */
+	storyboardTimerEnded: string
+	/**
+	 * S​t​o​p​ ​t​i​m​e​r
+	 */
+	storyboardTimerStop: string
+	/**
+	 * S​t​a​r​t​ ​t​i​m​e​r
+	 */
+	storyboardTimerStart: string
+	/**
+	 * M​i​n​u​t​e​s
+	 */
+	storyboardTimerMinutes: string
+	/**
+	 * {​m​i​n​u​t​e​s​}​ ​m​i​n
+	 * @param {number} minutes
+	 */
+	storyboardTimerPreset: RequiredParams<'minutes'>
+	/**
+	 * C​o​u​n​t​d​o​w​n​ ​t​i​m​e​r
+	 */
+	storyboardWorkshopTimerHeading: string
+	/**
+	 * E​d​i​t​i​n​g​ ​i​s​ ​p​a​u​s​e​d​ ​b​y​ ​t​h​e​ ​f​a​c​i​l​i​t​a​t​o​r
+	 */
+	storyboardEditingPaused: string
+	/**
+	 * E​d​i​t​i​n​g​ ​i​s​ ​p​a​u​s​e​d​ ​f​o​r​ ​e​v​e​r​y​o​n​e​ ​e​l​s​e
+	 */
+	storyboardEditingPausedFacilitator: string
+	/**
+	 * R​e​s​u​m​e​ ​e​d​i​t​i​n​g
+	 */
+	storyboardResumeEditing: string
+	/**
+	 * B​r​a​i​n​s​t​o​r​m​:​ ​n​e​w​ ​s​t​o​r​i​e​s​ ​s​t​a​y​ ​h​i​d​d​e​n
+	 */
+	storyboardBrainstormActive: string
+	/**
+	 * {​c​o​u​n​t​}​ ​h​i​d​d​e​n
+	 * @param {number} count
+	 */
+	storyboardBrainstormHidden: RequiredParams<'count'>
+	/**
+	 * R​e​v​e​a​l​ ​{​c​o​u​n​t​}​ ​s​t​o​r​i​e​s
+	 * @param {number} count
+	 */
+	storyboardRevealStories: RequiredParams<'count'>
+	/**
+	 * {​l​e​f​t​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​d​o​t​s​ ​l​e​f​t
+	 * @param {number} left
+	 * @param {number} total
+	 */
+	storyboardDotsLeft: RequiredParams<'left' | 'total'>
+	/**
+	 * D​o​t​ ​v​o​t​i​n​g​ ​r​e​s​u​l​t​s
+	 */
+	storyboardDotVotingRevealed: string
+	/**
+	 * S​o​r​t​ ​b​y​ ​v​o​t​e​s
+	 */
+	storyboardSortByVotes: string
+	/**
+	 * E​n​d​ ​v​o​t​i​n​g
+	 */
+	storyboardDotVotingEndShort: string
+	/**
+	 * R​e​v​e​a​l​ ​v​o​t​e​s
+	 */
+	storyboardDotVotingReveal: string
+	/**
+	 * F​o​l​l​o​w​ ​t​h​e​ ​f​a​c​i​l​i​t​a​t​o​r
+	 */
+	storyboardFollowFacilitator: string
+	/**
+	 * P​a​u​s​e​ ​e​d​i​t​i​n​g
+	 */
+	storyboardPauseEditing: string
+	/**
+	 * W​h​i​l​e​ ​p​a​u​s​e​d​,​ ​o​n​l​y​ ​f​a​c​i​l​i​t​a​t​o​r​s​ ​c​a​n​ ​c​h​a​n​g​e​ ​t​h​e​ ​s​t​o​r​y​b​o​a​r​d​.
+	 */
+	storyboardPauseEditingHelp: string
+	/**
+	 * B​r​a​i​n​s​t​o​r​m​ ​m​o​d​e
+	 */
+	storyboardBrainstormMode: string
+	/**
+	 * N​e​w​ ​s​t​o​r​i​e​s​ ​a​r​e​ ​h​i​d​d​e​n​ ​f​r​o​m​ ​e​v​e​r​y​o​n​e​ ​b​u​t​ ​t​h​e​i​r​ ​a​u​t​h​o​r​ ​u​n​t​i​l​ ​y​o​u​ ​r​e​v​e​a​l​ ​t​h​e​m​.
+	 */
+	storyboardBrainstormHelp: string
+	/**
+	 * D​o​t​ ​v​o​t​i​n​g
+	 */
+	storyboardDotVotingHeading: string
+	/**
+	 * E​v​e​r​y​o​n​e​ ​p​u​t​s​ ​t​h​e​i​r​ ​d​o​t​s​ ​o​n​ ​t​h​e​ ​s​t​o​r​i​e​s​ ​t​h​a​t​ ​m​a​t​t​e​r​ ​m​o​s​t​.​ ​C​o​u​n​t​s​ ​s​t​a​y​ ​h​i​d​d​e​n​ ​u​n​t​i​l​ ​y​o​u​ ​r​e​v​e​a​l​ ​t​h​e​m​.
+	 */
+	storyboardDotVotingHelp: string
+	/**
+	 * D​o​t​s​ ​p​e​r​ ​p​e​r​s​o​n
+	 */
+	storyboardDotsPerPerson: string
+	/**
+	 * S​t​a​r​t​ ​d​o​t​ ​v​o​t​i​n​g
+	 */
+	storyboardDotVotingStart: string
+	/**
+	 * S​t​a​r​t​ ​a​ ​n​e​w​ ​r​o​u​n​d
+	 */
+	storyboardDotVotingRestart: string
+	/**
+	 * E​n​d​ ​a​n​d​ ​c​l​e​a​r​ ​t​h​e​ ​d​o​t​s
+	 */
+	storyboardDotVotingEnd: string
+	/**
+	 * S​h​a​r​e​ ​m​y​ ​v​i​e​w
+	 */
+	storyboardShareView: string
+	/**
+	 * O​t​h​e​r​s​ ​w​h​o​ ​f​o​l​l​o​w​ ​t​h​e​ ​f​a​c​i​l​i​t​a​t​o​r​ ​s​c​r​o​l​l​ ​a​n​d​ ​z​o​o​m​ ​t​o​ ​w​h​e​r​e​ ​y​o​u​ ​a​r​e​ ​l​o​o​k​i​n​g​.
+	 */
+	storyboardShareViewHelp: string
+	/**
+	 * H​i​d​d​e​n​ ​u​n​t​i​l​ ​t​h​e​ ​f​a​c​i​l​i​t​a​t​o​r​ ​r​e​v​e​a​l​s​ ​i​t
+	 */
+	storyboardStoryHidden: string
+	/**
+	 * A​d​d​ ​a​ ​d​o​t
+	 */
+	storyboardDotAdd: string
+	/**
+	 * R​e​m​o​v​e​ ​a​ ​d​o​t
+	 */
+	storyboardDotRemove: string
+	/**
+	 * {​c​o​u​n​t​}​ ​o​f​ ​y​o​u​r​ ​d​o​t​s​ ​o​n​ ​t​h​i​s​ ​s​t​o​r​y
+	 * @param {number} count
+	 */
+	storyboardDotsOnStory: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​v​o​t​e​s
+	 * @param {number} count
+	 */
+	storyboardDotCount: RequiredParams<'count'>
+	/**
+	 * {​n​a​m​e​s​}​ ​e​d​i​t​i​n​g
+	 * @param {string} names
+	 */
+	storyboardEditingBy: RequiredParams<'names'>
+	/**
 	 * A​c​c​e​p​t​a​n​c​e​ ​C​r​i​t​e​r​i​a
 	 */
 	storyboardCriteria: string
@@ -14036,6 +14197,158 @@ export type TranslationFunctions = {
 	 * Manage Labels
 	 */
 	storyboardManageLabels: () => LocalizedString
+	/**
+	 * Workshop
+	 */
+	storyboardWorkshop: () => LocalizedString
+	/**
+	 * {time} left
+	 */
+	storyboardTimerRemaining: (arg: { time: string }) => LocalizedString
+	/**
+	 * Time is up
+	 */
+	storyboardTimerEnded: () => LocalizedString
+	/**
+	 * Stop timer
+	 */
+	storyboardTimerStop: () => LocalizedString
+	/**
+	 * Start timer
+	 */
+	storyboardTimerStart: () => LocalizedString
+	/**
+	 * Minutes
+	 */
+	storyboardTimerMinutes: () => LocalizedString
+	/**
+	 * {minutes} min
+	 */
+	storyboardTimerPreset: (arg: { minutes: number }) => LocalizedString
+	/**
+	 * Countdown timer
+	 */
+	storyboardWorkshopTimerHeading: () => LocalizedString
+	/**
+	 * Editing is paused by the facilitator
+	 */
+	storyboardEditingPaused: () => LocalizedString
+	/**
+	 * Editing is paused for everyone else
+	 */
+	storyboardEditingPausedFacilitator: () => LocalizedString
+	/**
+	 * Resume editing
+	 */
+	storyboardResumeEditing: () => LocalizedString
+	/**
+	 * Brainstorm: new stories stay hidden
+	 */
+	storyboardBrainstormActive: () => LocalizedString
+	/**
+	 * {count} hidden
+	 */
+	storyboardBrainstormHidden: (arg: { count: number }) => LocalizedString
+	/**
+	 * Reveal {count} stories
+	 */
+	storyboardRevealStories: (arg: { count: number }) => LocalizedString
+	/**
+	 * {left} of {total} dots left
+	 */
+	storyboardDotsLeft: (arg: { left: number, total: number }) => LocalizedString
+	/**
+	 * Dot voting results
+	 */
+	storyboardDotVotingRevealed: () => LocalizedString
+	/**
+	 * Sort by votes
+	 */
+	storyboardSortByVotes: () => LocalizedString
+	/**
+	 * End voting
+	 */
+	storyboardDotVotingEndShort: () => LocalizedString
+	/**
+	 * Reveal votes
+	 */
+	storyboardDotVotingReveal: () => LocalizedString
+	/**
+	 * Follow the facilitator
+	 */
+	storyboardFollowFacilitator: () => LocalizedString
+	/**
+	 * Pause editing
+	 */
+	storyboardPauseEditing: () => LocalizedString
+	/**
+	 * While paused, only facilitators can change the storyboard.
+	 */
+	storyboardPauseEditingHelp: () => LocalizedString
+	/**
+	 * Brainstorm mode
+	 */
+	storyboardBrainstormMode: () => LocalizedString
+	/**
+	 * New stories are hidden from everyone but their author until you reveal them.
+	 */
+	storyboardBrainstormHelp: () => LocalizedString
+	/**
+	 * Dot voting
+	 */
+	storyboardDotVotingHeading: () => LocalizedString
+	/**
+	 * Everyone puts their dots on the stories that matter most. Counts stay hidden until you reveal them.
+	 */
+	storyboardDotVotingHelp: () => LocalizedString
+	/**
+	 * Dots per person
+	 */
+	storyboardDotsPerPerson: () => LocalizedString
+	/**
+	 * Start dot voting
+	 */
+	storyboardDotVotingStart: () => LocalizedString
+	/**
+	 * Start a new round
+	 */
+	storyboardDotVotingRestart: () => LocalizedString
+	/**
+	 * End and clear the dots
+	 */
+	storyboardDotVotingEnd: () => LocalizedString
+	/**
+	 * Share my view
+	 */
+	storyboardShareView: () => LocalizedString
+	/**
+	 * Others who follow the facilitator scroll and zoom to where you are looking.
+	 */
+	storyboardShareViewHelp: () => LocalizedString
+	/**
+	 * Hidden until the facilitator reveals it
+	 */
+	storyboardStoryHidden: () => LocalizedString
+	/**
+	 * Add a dot
+	 */
+	storyboardDotAdd: () => LocalizedString
+	/**
+	 * Remove a dot
+	 */
+	storyboardDotRemove: () => LocalizedString
+	/**
+	 * {count} of your dots on this story
+	 */
+	storyboardDotsOnStory: (arg: { count: number }) => LocalizedString
+	/**
+	 * {count} votes
+	 */
+	storyboardDotCount: (arg: { count: number }) => LocalizedString
+	/**
+	 * {names} editing
+	 */
+	storyboardEditingBy: (arg: { names: string }) => LocalizedString
 	/**
 	 * Acceptance Criteria
 	 */
