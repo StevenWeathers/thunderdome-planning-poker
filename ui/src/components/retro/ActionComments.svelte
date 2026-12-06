@@ -11,6 +11,7 @@
   import type { TeamUser } from '../../types/team';
   import CommentEmptyState from '../comments/CommentEmptyState.svelte';
   import CommentForm from '../comments/CommentForm.svelte';
+  import type { EmojiPickerItem } from '../global/emoji-picker';
 
   interface Props {
     xfetch: ApiClient;
@@ -128,6 +129,22 @@
         notifications.danger($LL.retroActionCommentAddError());
       });
   };
+
+  const handleReactionToggle = (commentId: string, reaction: EmojiPickerItem & { currentUserReactionId?: string }) => {
+    const base = `/api/retros/${selectedAction?.retroId}/actions/${selectedAction?.id}/comments/${commentId}/reactions`;
+    const request = reaction.currentUserReactionId
+      ? xfetch(`${base}/${reaction.currentUserReactionId}`, { method: 'DELETE' })
+      : xfetch(base, { body: { reaction: reaction.value } });
+
+    request
+      .then(res => res.json())
+      .then(function () {
+        getRetrosActions();
+      })
+      .catch(function () {
+        notifications.danger($LL.retroActionCommentReactionError());
+      });
+  };
 </script>
 
 <Modal closeModal={toggleComments} widthClasses="md:w-2/3 lg:w-3/5 xl:w-1/2" ariaLabel={$LL.modalRetroActionComments()}>
@@ -137,13 +154,16 @@
     <CommentsHeader commentsCount={selectedAction?.comments?.length || 0} title={$LL.actionComments()} />
     <div class="flex flex-col gap-3">
       {#each selectedAction?.comments as comment}
-        <Comment {comment} {userMap} {isAdmin} handleEdit={handleCommentEdit} handleDelete={handleCommentDelete} />
+        <Comment rich {comment} {userMap} {isAdmin} handleEdit={handleCommentEdit}
+          handleDelete={handleCommentDelete}
+          onReactionToggle={handleReactionToggle}
+        />
       {/each}
     </div>
     {#if selectedAction?.comments?.length === 0}
       <CommentEmptyState description="Be the first to share your thoughts on this retro action item." />
     {/if}
 
-    <CommentForm onSubmit={handleSubmitComment} />
+    <CommentForm rich onSubmit={handleSubmitComment} />
   </div>
 </Modal>

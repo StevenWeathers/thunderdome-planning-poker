@@ -2,7 +2,9 @@
 import {
   $createParagraphNode,
   $createTextNode,
+  $getNodeByKey,
   $getRoot,
+  $isRootNode,
   $getSelection,
   $insertNodes,
   $isElementNode,
@@ -24,12 +26,14 @@ import {
   configExtension,
   defineExtension,
   type LexicalNode,
+  type TextNode,
 } from 'lexical';
 import { buildEditorFromExtensions } from '@lexical/extension';
 import {
   $createHeadingNode,
   $createQuoteNode,
   $isHeadingNode,
+  HeadingNode,
   $isQuoteNode,
   DRAG_DROP_PASTE,
   RichTextExtension,
@@ -39,12 +43,28 @@ import { QuillBlockImportRule, QuillListImportRule } from './quillImport';
 import { $createMentionNode, $isMentionNode, MentionImportRule, MentionNode } from './mentionNode';
 import { HistoryExtension } from '@lexical/history';
 import {
+  $createListNode,
+  $isListItemNode,
   $isListNode,
+  CheckListExtension,
+  INSERT_CHECK_LIST_COMMAND,
   INSERT_ORDERED_LIST_COMMAND,
   INSERT_UNORDERED_LIST_COMMAND,
   ListExtension,
   REMOVE_LIST_COMMAND,
 } from '@lexical/list';
+import {
+  CHECK_LIST,
+  ELEMENT_TRANSFORMERS,
+  HEADING,
+  LINK,
+  MULTILINE_ELEMENT_TRANSFORMERS,
+  TEXT_FORMAT_TRANSFORMERS,
+  HIGHLIGHT,
+  registerMarkdownShortcuts,
+  type ElementTransformer,
+  type Transformer,
+} from '@lexical/markdown';
 import { $isLinkNode, LinkExtension, TOGGLE_LINK_COMMAND } from '@lexical/link';
 import { $createCodeNode, $isCodeNode, CodeExtension } from '@lexical/code-core';
 import { ClipboardDOMImportExtension } from '@lexical/clipboard';
@@ -68,7 +88,7 @@ import {
 import { $getSelectionStyleValueForProperty, $patchStyleText, $setBlocksType } from '@lexical/selection';
 
 export type TextStyle = 'bold' | 'italic' | 'underline' | 'strikethrough' | 'subscript' | 'superscript';
-export type ListType = 'bullet' | 'number';
+export type ListType = 'bullet' | 'number' | 'check';
 export type BlockType = 'paragraph' | 'h2' | 'h3' | 'quote' | 'code';
 export type TableChange = 'insertRow' | 'insertColumn' | 'deleteRow' | 'deleteColumn' | 'deleteTable';
 
@@ -142,6 +162,63 @@ function $mentionAtCursor() {
   return { node, start: match.index + match[1].length, end, query: match[2] };
 }
 
+const LIST_COMMANDS = {
+  bullet: INSERT_UNORDERED_LIST_COMMAND,
+  number: INSERT_ORDERED_LIST_COMMAND,
+  check: INSERT_CHECK_LIST_COMMAND,
+};
+
+// the editor only offers two heading sizes, so # and ## make the larger one
+const HEADING_SHORTCUT: ElementTransformer = {
+  dependencies: [HeadingNode],
+  export: () => null,
+  regExp: /^(#{1,3})\s/,
+  replace: (parent, children, match) => {
+    const heading = $createHeadingNode(match[1].length === 3 ? 'h3' : 'h2');
+    heading.append(...children);
+    parent.replace(heading);
+    heading.select(0, 0);
+  },
+  type: 'element',
+};
+
+// typing Markdown formats the text, which is never read back as Markdown. The checklist goes first so that
+// '- [ ] ' is not taken for a bullet, and highlight is left out as the sanitizer would drop its element.
+const MARKDOWN_SHORTCUTS: Transformer[] = [
+  HEADING_SHORTCUT,
+  CHECK_LIST,
+  ...ELEMENT_TRANSFORMERS.filter(transformer => transformer !== HEADING),
+  ...MULTILINE_ELEMENT_TRANSFORMERS,
+  ...TEXT_FORMAT_TRANSFORMERS.filter(transformer => transformer !== HIGHLIGHT),
+  LINK,
+];
+
+// '- ' has already made a bullet by the time '[ ] ' is typed, which the Markdown shortcuts only read at the start of a block
+const CHECKBOX_PREFIX = /^\[( |x)?\]\s/i;
+
+function $bulletToCheckItem(node: TextNode) {
+  const match = CHECKBOX_PREFIX.exec(node.getTextContent());
+  const item = node.getParent();
+  if (!match || !$isListItemNode(item) || item.getFirstChild() !== node) {
+    return;
+  }
+  const list = item.getParent();
+  if (!$isListNode(list) || list.getListType() !== 'bullet' || !$isRootNode(list.getParent())) {
+    return;
+  }
+
+  node.spliceText(0, match[0].length, '', true);
+  if (item.getPreviousSibling() === null) {
+    list.setListType('check');
+  } else {
+    // the items above stay bullets
+    const checks = $createListNode('check');
+    checks.append(item, ...item.getNextSiblings());
+    list.insertAfter(checks);
+  }
+  item.setChecked(match[1]?.toLowerCase() === 'x');
+}
+
 function $importContent(html: string) {
   if (html === '') {
     $getRoot().append($createParagraphNode());
@@ -198,7 +275,8 @@ function $readSelection(): Omit<RichTextState, 'empty'> {
   const list = lineage.find($isListNode);
   const heading = lineage.find($isHeadingNode);
   if (list) {
-    state.blockType = list.getListType() === 'number' ? 'number' : 'bullet';
+    const listType = list.getListType();
+    state.blockType = listType === 'number' || listType === 'check' ? listType : 'bullet';
   } else if (heading) {
     const tag = heading.getTag();
     state.blockType = tag === 'h2' || tag === 'h3' ? tag : 'other';
@@ -262,6 +340,7 @@ export function createRichTextEditor(
         RichTextExtension,
         HistoryExtension,
         ListExtension,
+        CheckListExtension,
         CodeExtension,
         // cell colors are dropped by the server
         configExtension(TableExtension, { hasCellBackgroundColor: false }),
@@ -289,7 +368,20 @@ export function createRichTextEditor(
       },
       { editor },
     );
+    // a node transform would rewrite every saved entry as it opens, so only what was just typed is looked at
+    if (dirtyLeaves.size > 0) {
+      editor.update(() => {
+        dirtyLeaves.forEach(key => {
+          const node = $getNodeByKey(key);
+          if ($isTextNode(node)) {
+            $bulletToCheckItem(node);
+          }
+        });
+      });
+    }
   });
+
+  const unregisterShortcuts = registerMarkdownShortcuts(editor, MARKDOWN_SHORTCUTS);
 
   const unregisterFiles = editor.registerCommand(
     DRAG_DROP_PASTE,
@@ -413,17 +505,14 @@ export function createRichTextEditor(
       });
       editor.focus();
     },
-    insertList: (type: ListType) =>
-      editor.dispatchCommand(
-        type === 'number' ? INSERT_ORDERED_LIST_COMMAND : INSERT_UNORDERED_LIST_COMMAND,
-        undefined,
-      ),
+    insertList: (type: ListType) => editor.dispatchCommand(LIST_COMMANDS[type], undefined),
     removeList: () => editor.dispatchCommand(REMOVE_LIST_COMMAND, undefined),
     /** links the selection, or removes its link when the URL is null */
     setLink: (url: string | null) => editor.dispatchCommand(TOGGLE_LINK_COMMAND, url),
     focus: () => editor.focus(),
     destroy() {
       unregister();
+      unregisterShortcuts();
       unregisterFiles();
       unregisterKeys.forEach(remove => remove());
       editor.dispose();

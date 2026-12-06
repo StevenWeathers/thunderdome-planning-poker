@@ -213,6 +213,7 @@ func (d *Service) ItemTagRemove(retroID string, itemID string, tag string) ([]*t
 
 // ItemCommentAdd adds a comment to a retro item
 func (d *Service) ItemCommentAdd(retroID string, itemID string, userID string, comment string) ([]*thunderdome.RetroItem, error) {
+	comment = d.sanitizeComment(comment)
 	if _, err := d.DB.Exec(
 		`INSERT INTO thunderdome.retro_item_comment (item_id, user_id, comment)
 		SELECT id, $2::uuid, $3 FROM thunderdome.retro_item WHERE id = $1 AND retro_id = $4;`,
@@ -231,6 +232,7 @@ func (d *Service) ItemCommentAdd(retroID string, itemID string, userID string, c
 
 // ItemCommentEdit edits the user's own retro item comment
 func (d *Service) ItemCommentEdit(retroID string, userID string, commentID string, comment string) ([]*thunderdome.RetroItem, error) {
+	comment = d.sanitizeComment(comment)
 	result, err := d.DB.Exec(
 		`UPDATE thunderdome.retro_item_comment c SET comment = $4
 		FROM thunderdome.retro_item i

@@ -6384,6 +6384,18 @@ type RootTranslation = {
 	 */
 	richTextNumberedList: string
 	/**
+	 * O​p​e​n​ ​r​e​a​c​t​i​o​n​ ​p​i​c​k​e​r
+	 */
+	commentReactionPicker: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​r​e​a​c​t​i​o​n​.
+	 */
+	retroActionCommentReactionError: string
+	/**
+	 * C​h​e​c​k​l​i​s​t
+	 */
+	richTextChecklist: string
+	/**
 	 * L​i​n​k
 	 */
 	richTextLink: string
@@ -17507,6 +17519,18 @@ export type TranslationFunctions = {
 	 * Numbered list
 	 */
 	richTextNumberedList: () => LocalizedString
+	/**
+	 * Open reaction picker
+	 */
+	commentReactionPicker: () => LocalizedString
+	/**
+	 * Failed to save the reaction.
+	 */
+	retroActionCommentReactionError: () => LocalizedString
+	/**
+	 * Checklist
+	 */
+	richTextChecklist: () => LocalizedString
 	/**
 	 * Link
 	 */

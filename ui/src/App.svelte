@@ -2,6 +2,7 @@
   import './app.css';
   import './tailwind.css';
   import './unreset.css';
+  import './checklist.css';
   import Navaid from './lib/navaid';
   import { onDestroy } from 'svelte';
   import { get } from 'svelte/store';
