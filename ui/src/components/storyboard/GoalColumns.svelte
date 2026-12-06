@@ -2,7 +2,8 @@
   import { dndzone } from 'svelte-dnd-action';
   import { ChevronsRight, Grip, SquareCheckIcon, SquareIcon, User } from '@lucide/svelte';
   import StoryColumn from './StoryColumn.svelte';
-  import type { StoryboardGoal, StoryboardColumn } from '../../types/storyboard';
+  import type { StoryboardGoal, StoryboardColumn, StoryboardJourney } from '../../types/storyboard';
+  import JourneyRows from './JourneyRows.svelte';
   import type { NotificationService } from '../../types/notifications';
   import type { ColorLegend } from '../../types/storyboard';
   import ColumnHeader from './ColumnHeader.svelte';
@@ -27,6 +28,8 @@
     columnSelectionMode?: boolean;
     selectedColumnIds?: string[];
     toggleColumnSelection?: (columnId: string) => void;
+    /** the journey rows shown under the column headers, none when it is off */
+    journey?: StoryboardJourney;
   }
 
   let {
@@ -47,6 +50,7 @@
     columnSelectionMode = false,
     selectedColumnIds = [],
     toggleColumnSelection = () => {},
+    journey = undefined,
   }: Props = $props();
 
   // Calculate column width based on scale (w-40 = 10rem for scale 1)
@@ -193,6 +197,16 @@
       </div>
     {/each}
   </div>
+  {#if journey?.enabled}
+    <JourneyRows
+      {goal}
+      {journey}
+      {personas}
+      {widthOf}
+      collapsed={columnId => view.isColumnCollapsed(columnId)}
+      {sendSocketEvent}
+    />
+  {/if}
   <div class="relative">
     <!-- a sibling of the drop zone, as every child of the zone is treated as a draggable item -->
     {#if columnOrderEditMode && goal.columns.length === 0}

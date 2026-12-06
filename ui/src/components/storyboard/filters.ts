@@ -110,6 +110,14 @@ export function filterQuery(filter: StoryFilter, search: string, current = ''): 
   return params.toString();
 }
 
+/** a persona filter value that picks stories whose column and goal have no persona */
+export const NO_PERSONA = 'none';
+
+/** whether a column and its goal have no persona, so none of their stories speak for anyone */
+export function hasNoPersona(goal: StoryboardGoal, column: StoryboardColumn): boolean {
+  return (goal.personas ?? []).length === 0 && (column.personas ?? []).length === 0;
+}
+
 /** the stories of a column belong to the personas of the column and of its goal */
 export function matchesFilter(
   story: StoryboardStory,
@@ -126,7 +134,8 @@ export function matchesFilter(
   }
   if (filter.personas.length > 0) {
     const ids = [...(goal.personas ?? []), ...(column.personas ?? [])].map(persona => persona.id);
-    if (!filter.personas.some(id => ids.includes(id))) {
+    const noPersona = ids.length === 0 && filter.personas.includes(NO_PERSONA);
+    if (!noPersona && !filter.personas.some(id => ids.includes(id))) {
       return false;
     }
   }

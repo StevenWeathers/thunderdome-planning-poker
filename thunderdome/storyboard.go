@@ -87,6 +87,10 @@ type Storyboard struct {
 	ProjectUsers []*StoryboardUser `json:"projectUsers"`
 	// Workshop is the state of the workshop the facilitator runs
 	Workshop *StoryboardWorkshop `json:"workshop"`
+	// Journey is the journey rows shown above the stories when turned on
+	Journey *StoryboardJourney `json:"journey"`
+	// StoryTemplate makes new stories start from the "As a, I want, so that" template
+	StoryTemplate bool `json:"storyTemplate"`
 }
 
 // StoryboardGoal A row in a story mapping board

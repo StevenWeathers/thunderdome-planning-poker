@@ -35,6 +35,7 @@
     SwatchBook,
     Timer,
     Trash,
+    Route,
     Users,
   } from '@lucide/svelte';
   import JoinCodeForm from '../../components/global/JoinCodeForm.svelte';
@@ -48,6 +49,8 @@
   import ReleaseLanes from '../../components/storyboard/ReleaseLanes.svelte';
   import ReleasesModal from '../../components/storyboard/ReleasesModal.svelte';
   import { provideReleases } from '../../components/storyboard/releases';
+  import BoardSetupModal from '../../components/storyboard/BoardSetupModal.svelte';
+  import { provideStoryTemplate, singlePersonaFor } from '../../components/storyboard/storyTemplate';
   import LabelsModal from '../../components/storyboard/LabelsModal.svelte';
   import {
     mergeAssignees,
@@ -130,6 +133,10 @@
   // editing is paused for everyone but the facilitators while the facilitator has it so
   provideViewOnly(() => viewOnly || (workshop.editingPaused && !isFacilitator));
   provideReleases(() => storyboard.releases ?? []);
+  provideStoryTemplate({
+    enabled: () => storyboard.storyTemplate ?? false,
+    personaFor: storyId => singlePersonaFor(storyboard.goals ?? [], storyId),
+  });
   // the filter, search, zoom and collapsed goals and columns, which are the view of this person only
   const view = new BoardView(
     untrack(() => storyboardId),
@@ -194,6 +201,7 @@
   let showReleases = $state(false);
   let showLabels = $state(false);
   let showWorkshop = $state(false);
+  let showBoardSetup = $state(false);
 
   let ws: any;
 
@@ -326,6 +334,12 @@
         storyboard.goals = deleted.goals;
         break;
       }
+      case 'journey_updated':
+        storyboard.journey = JSON.parse(parsedEvent.value);
+        break;
+      case 'story_template_updated':
+        storyboard.storyTemplate = JSON.parse(parsedEvent.value).enabled;
+        break;
       case 'labels_updated':
         storyboard.labels = JSON.parse(parsedEvent.value);
         break;
@@ -569,6 +583,13 @@
   const toggleGoalOrderEdit = () => {
     goalOrderEditMode = !goalOrderEditMode;
   };
+
+  function toggleBoardSetup(toggleSubmenu?: () => void) {
+    return () => {
+      showBoardSetup = !showBoardSetup;
+      toggleSubmenu?.();
+    };
+  }
 
   function toggleWorkshop(toggleSubmenu?: () => void) {
     return () => {
@@ -991,7 +1012,7 @@
           <Plus class="inline-block w-4 h-4" />&nbsp;{$LL.storyboardAddGoal()}
         </SolidButton>
         {/if}
-        <SubMenu label="Storyboard Settings" icon={Settings} testId="storyboard-settings">
+        <SubMenu label="Storyboard Settings" icon={Settings} testId="storyboard-settings" class="w-72">
           {#snippet children({ toggleSubmenu })}
             <SubMenuItem
               onClickHandler={togglePersonas(toggleSubmenu)}
@@ -1012,6 +1033,14 @@
               icon={Tag}
               label={$LL.storyboardManageLabels()}
             />
+            {#if isFacilitator}
+              <SubMenuItem
+                onClickHandler={toggleBoardSetup(toggleSubmenu)}
+                testId="board-setup"
+                icon={Route}
+                label={$LL.storyboardBoardSetup()}
+              />
+            {/if}
             {#if isFacilitator}
               <SubMenuItem
                 onClickHandler={toggleWorkshop(toggleSubmenu)}
@@ -1208,6 +1237,7 @@
             {columnSelectionMode}
             {selectedColumnIds}
             {toggleColumnSelection}
+            journey={storyboard.journey}
           />
         {/if}
       {/snippet}
@@ -1231,6 +1261,19 @@
 
 {#if showWorkshop}
   <WorkshopModal {sendSocketEvent} closeModal={toggleWorkshop()} />
+{/if}
+
+{#if showBoardSetup}
+  <BoardSetupModal
+    {storyboardId}
+    teamId={storyboard.teamId}
+    journeyEnabled={storyboard.journey?.enabled ?? false}
+    storyTemplate={storyboard.storyTemplate ?? false}
+    {sendSocketEvent}
+    {xfetch}
+    {notifications}
+    closeModal={toggleBoardSetup()}
+  />
 {/if}
 
 {#if pokerSend}

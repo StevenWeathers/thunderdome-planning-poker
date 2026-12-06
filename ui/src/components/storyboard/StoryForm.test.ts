@@ -96,6 +96,20 @@ describe('StoryForm layout', () => {
     await expect.element(page.getByTestId('story-discussion')).toBeVisible();
   });
 
+  it('starts the description from the story template on request', async () => {
+    const { sendSocketEvent } = renderForm();
+
+    await userEvent.click(page.getByTestId('story-template-use'));
+
+    expect(sendSocketEvent).toHaveBeenCalledWith(
+      'update_story_content',
+      JSON.stringify({
+        storyId: 'story-1',
+        content: '<p>As a [persona],</p><p>I want [what you need],</p><p>so that [the benefit].</p>',
+      }),
+    );
+  });
+
   it('sets the story status from the status field', async () => {
     const { sendSocketEvent } = renderForm();
     const field = page.getByLabelText('Story Status');

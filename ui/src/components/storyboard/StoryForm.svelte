@@ -27,6 +27,7 @@
   import { useReleases } from './releases';
   import { useStoryData } from './storyData';
   import { useWorkshop } from './workshop.svelte';
+  import { storyTemplateHtml, useStoryTemplate } from './storyTemplate';
   import StoryPeople from './StoryPeople.svelte';
   import StoryLabels from './StoryLabels.svelte';
   import StoryCriteria from './StoryCriteria.svelte';
@@ -66,6 +67,7 @@
 
   const viewOnly = useViewOnly();
   const workshop = useWorkshop();
+  const storyTemplate = useStoryTemplate();
 
   // lets the others see that the story is open here, which they are told again when someone joins
   const announceEditing = (editing: boolean) => {
@@ -84,6 +86,29 @@
     if (joins !== seenJoins) {
       seenJoins = joins;
       untrack(() => announceEditing(true));
+    }
+  });
+
+  // the editor only reads its content when it starts, so the template restarts it
+  let editorContent = $state(untrack(() => story.content));
+  let editorVersion = $state(0);
+  const isBlank = $derived(htmlToText(story.content ?? '').trim() === '' && !(story.content ?? '').includes('<img'));
+
+  const applyStoryTemplate = () => {
+    const html = storyTemplateHtml(
+      $LL.storyboardTemplateAsA(),
+      $LL.storyboardTemplateIWant(),
+      $LL.storyboardTemplateSoThat(),
+      storyTemplate.personaFor(story.id),
+    );
+    editorContent = html;
+    editorVersion++;
+    updateContent(html);
+  };
+  // a board can have new stories start from the template
+  onMount(() => {
+    if (storyTemplate.enabled() && story.id && isBlank && !viewOnly()) {
+      applyStoryTemplate();
     }
   });
 
@@ -325,14 +350,26 @@
               </div>
             </div>
           {:else}
-            <RichTextEditor
-              content={story.content}
-              label={$LL.storyboardStoryDescriptionPlaceholder()}
-              id="storyDescription"
-              onChange={(c: string) => {
-                updateContent(c);
-              }}
-            />
+            {#if isBlank}
+              <button
+                type="button"
+                class="mb-2 text-sm text-blue-600 dark:text-cyan-400 hover:underline"
+                onclick={applyStoryTemplate}
+                data-testid="story-template-use"
+              >
+                {$LL.storyboardTemplateUse()}
+              </button>
+            {/if}
+            {#key editorVersion}
+              <RichTextEditor
+                content={editorContent}
+                label={$LL.storyboardStoryDescriptionPlaceholder()}
+                id="storyDescription"
+                onChange={(c: string) => {
+                  updateContent(c);
+                }}
+              />
+            {/key}
           {/if}
         </div>
 

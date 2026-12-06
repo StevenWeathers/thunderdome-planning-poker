@@ -415,6 +415,7 @@ func serve(embedUseOS bool) {
 		RetroTemplateDataSvc:       retroTemplateDataSvc,
 		ColorLegendTemplateDataSvc: storyboardService,
 		PersonaTemplateDataSvc:     storyboardService,
+		StoryboardTemplateDataSvc:  storyboardService,
 		RetroTagDataSvc:            retroService,
 		UserTitleDataSvc:           organizationService,
 		SubscriptionSvc:            subscriptionService,

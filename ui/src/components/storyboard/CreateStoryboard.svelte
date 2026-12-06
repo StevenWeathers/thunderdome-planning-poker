@@ -17,7 +17,7 @@
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
-  import type { ColorLegend, ColorLegendTemplate, StoryboardEstimationScale } from '../../types/storyboard';
+  import type { ColorLegend, ColorLegendTemplate, StoryboardEstimationScale, StoryboardTemplate } from '../../types/storyboard';
 
   interface Props {
     xfetch: ApiClient;
@@ -77,6 +77,16 @@
   let publicScales: Array<StoryboardEstimationScale> = $state([]);
   let privateScales: Array<StoryboardEstimationScale> = $state([]);
   let selectedScaleId = $state('');
+  // the structures a new storyboard can start from, blank when none is picked
+  let boardTemplates: Array<StoryboardTemplate> = $state([]);
+  let selectedBoardTemplateId = $state('');
+  const selectedBoardTemplate = $derived(boardTemplates.find(template => template.id === selectedBoardTemplateId));
+
+  const boardTemplateLabel = (template: StoryboardTemplate) => {
+    if (template.teamId) return `${$LL.storyboardTemplateScopeTeam()}: ${template.name}`;
+    if (template.organizationId) return `${$LL.storyboardTemplateScopeOrganization()}: ${template.name}`;
+    return template.name;
+  };
   // the most specific scales are listed first
   const estimationScales = $derived([...privateScales, ...publicScales]);
 
@@ -275,6 +285,41 @@
     };
   });
 
+  // a person outside the team can only start from the built in templates
+  $effect(() => {
+    const scopeTeamId = templateScopeTeamId;
+    if (!templateAccessLoaded) {
+      return;
+    }
+    let outdated = false;
+    untrack(() => {
+      boardTemplates = [];
+      selectedBoardTemplateId = '';
+    });
+    const list = (endpoint: string) =>
+      xfetch(endpoint)
+        .then(res => res.json())
+        .then(result => result.data as Array<StoryboardTemplate>);
+    const request = scopeTeamId
+      ? list(`/api/teams/${scopeTeamId}/storyboard-templates/available`).catch(() => list('/api/storyboard-templates'))
+      : list('/api/storyboard-templates');
+    request
+      .then(templates => {
+        if (!outdated) {
+          boardTemplates = templates;
+        }
+      })
+      .catch(() => {
+        if (!outdated) {
+          notifications.danger($LL.storyboardTemplatesError());
+        }
+      });
+
+    return () => {
+      outdated = true;
+    };
+  });
+
   function createStoryboard(e: SubmitEvent) {
     e.preventDefault();
     let endpoint = scope === 'project' ? `${apiPrefix}/storyboards${projectTeamQuery()}` : `${apiPrefix}/users/${$user.id}/storyboards`;
@@ -284,6 +329,7 @@
       facilitatorCode,
       ...(selectedColorLegend.length > 0 ? { colorLegend: selectedColorLegend } : {}),
       ...(selectedScaleId ? { estimationScaleId: selectedScaleId } : {}),
+      ...(selectedBoardTemplateId ? { templateId: selectedBoardTemplateId } : {}),
     };
 
     if (scope !== 'project' && selectedTeam !== '') {
@@ -409,6 +455,23 @@
       {/if}
     </div>
   {/if}
+
+  <div class="mb-4">
+    <label class="block text-gray-700 dark:text-gray-400 text-sm font-bold mb-2" for="boardTemplate">
+      {$LL.storyboardTemplateStartFrom()}
+    </label>
+    <SelectInput bind:value={selectedBoardTemplateId} id="boardTemplate" name="boardTemplate" data-testid="board-template-select">
+      <option value="">{$LL.storyboardTemplateBlank()}</option>
+      {#each boardTemplates as template (template.id)}
+        <option value={template.id}>{boardTemplateLabel(template)}</option>
+      {/each}
+    </SelectInput>
+    {#if selectedBoardTemplate?.description}
+      <p class="mt-1 text-sm text-gray-600 dark:text-gray-400" data-testid="board-template-description">
+        {selectedBoardTemplate.description}
+      </p>
+    {/if}
+  </div>
 
   <div class="mb-4">
     <EstimationScaleSelect bind:value={selectedScaleId} scales={estimationScales} />

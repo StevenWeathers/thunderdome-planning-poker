@@ -728,11 +728,56 @@ only available through the page, not the REST API.
 The timer, the pause, the brainstorm and the dots are kept in the database with the storyboard, and need no
 configuration.
 
-### Personas
+### Personas and journeys
 
-_Coming Soon_
+Personas are added to a storyboard from **Storyboard Settings → Personas**, and to a goal or a column from its menu. Add
+a set at once from a **persona template**.
 
-### Add Persona
+- **Filter by persona.** The filter bar lists the personas of the storyboard. A story belongs to the personas of its
+  column and of its goal. Choose **No persona** to see the stories whose column and goal have none, alone or together
+  with personas. The choice is kept in the address like the other filters (`persona=none`).
+- **Columns with no persona.** Once a storyboard has personas, a warning icon marks the column headers that have none,
+  neither on the column nor on its goal. It is only a hint, and it is only shown to you.
+- **Journey rows.** Facilitators open **Storyboard Settings → Journey and templates** and turn on **Show the journey
+  rows**. Under the headers of every column appear five rows: **Activity**, **Step**, **Emotion** (from 1, unhappy, to
+  5, happy), **Pain point** and **Opportunity**. Each is a short text of up to 500 characters, and emotion and pain
+  point can say which persona they are about. Everyone on the storyboard can write in them, and they follow the editing
+  pause of a workshop. Turning the rows off hides them without losing what was written, and deleting a column deletes
+  its cells. The rows are off by default.
+
+### Storyboard templates
+
+A **storyboard template** keeps the structure of a storyboard without its stories: its goals and columns, their default
+colors, the color legend, the personas, and whether the journey rows are shown.
+
+- **Start from a template.** **Create Storyboard** offers a **Start from** list. Three templates are built in and free
+  for everyone: **Story map**, **User journey** (with a Customer persona and the journey rows on) and **Impact map**.
+  Storyboards of a team also see the team's templates and those of its organization. A color legend picked in the form
+  is kept; otherwise the template's is used. The same field, `templateId`, is accepted by the REST calls that create a
+  storyboard.
+- **Save as a template.** A facilitator opens **Storyboard Settings → Journey and templates → Save as template** and
+  chooses where to keep it: the storyboard's **team**, its **organization** (when the team belongs to one), or
+  **everyone** (instance admins only). Saving for a team or organization needs its admin.
+- **Manage templates.** Team and organization admins list and delete their templates under **Settings → Storyboard** of
+  the team or organization, and instance admins under **Admin → Storyboard Templates**. Deleting a template doesn't
+  change storyboards that were made from it. A team's departments use the team's own scope, as persona templates do.
+- When subscriptions are enabled, team and organization templates are a subscription feature, as persona templates are.
+  The built in templates and the ones admins keep for everyone are always free.
+
+Over REST: `GET /api/storyboard-templates` (built in), `GET /api/teams/{teamId}/storyboard-templates/available`
+(everything a team's new storyboard can use), and `GET`, `POST` and `DELETE` on `.../storyboard-templates` for the
+`/api/admin`, `/api/organizations/{orgId}` and `/api/teams/{teamId}` scopes. A `POST` takes the `storyboardId` to
+save, a `name` and a `description`.
+
+### The story template
+
+A story can follow the "As a …, I want …, so that …" shape. In a story whose description is empty, **Start from the
+story template** puts it in the editor, with the persona filled in when the story's column and goal have exactly one.
+Facilitators can also turn on **New stories start from the story template** in **Storyboard Settings → Journey and
+templates**, which fills it in for every story that is opened while it is empty. The description stays rich text, and the
+setting is off by default.
+
+### Persona fields
 
 - Name
 - Role

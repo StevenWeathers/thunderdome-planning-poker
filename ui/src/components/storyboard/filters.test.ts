@@ -4,9 +4,11 @@ import {
   countFilters,
   emptyFilter,
   filterQuery,
+  hasNoPersona,
   highlightParts,
   isFiltering,
   matchesFilter,
+  NO_PERSONA,
   UNASSIGNED,
   matchesSearch,
   parseFilterQuery,
@@ -68,6 +70,30 @@ describe('matchesFilter', () => {
     expect(passes(s, { personas: ['p1'] }, goal([column([s], ['p1'])]))).toBe(true);
     expect(passes(s, { personas: ['p1'] }, goal([column([s])], ['p1']))).toBe(true);
     expect(passes(s, { personas: ['p1'] }, goal([column([s], ['p2'])]))).toBe(false);
+  });
+
+  it('picks the stories with no persona, with or without others', () => {
+    const s = story();
+    const bare = goal([column([s])]);
+    const spoken = goal([column([s], ['p1'])]);
+    expect(passes(s, { personas: [NO_PERSONA] }, bare)).toBe(true);
+    expect(passes(s, { personas: [NO_PERSONA] }, spoken)).toBe(false);
+    expect(passes(s, { personas: [NO_PERSONA, 'p1'] }, bare)).toBe(true);
+    expect(passes(s, { personas: [NO_PERSONA, 'p1'] }, spoken)).toBe(true);
+    expect(passes(s, { personas: ['p1'] }, bare)).toBe(false);
+  });
+
+  it('tells a column and goal with no persona', () => {
+    expect(hasNoPersona(goal([column([])]), column([]))).toBe(true);
+    expect(hasNoPersona(goal([column([])], ['p1']), column([]))).toBe(false);
+    expect(hasNoPersona(goal([column([])]), column([], ['p1']))).toBe(false);
+  });
+
+  it('keeps the no persona choice in the address', () => {
+    const filter = { ...emptyFilter(), personas: [NO_PERSONA] };
+    const query = filterQuery(filter, '');
+    expect(query).toBe('persona=none');
+    expect(parseFilterQuery(query).filter.personas).toEqual([NO_PERSONA]);
   });
 
   it('filters by whether the story has points and a link', () => {

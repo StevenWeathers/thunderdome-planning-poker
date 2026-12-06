@@ -46,6 +46,14 @@ describe('FilterBar', () => {
     await expect.element(page.getByTestId('filters-count')).toHaveTextContent('3');
   });
 
+  it('filters to the stories with no persona', async () => {
+    const { view } = renderBar();
+
+    await userEvent.click(page.getByTestId('filter-persona-none'));
+
+    expect(view.filter.personas).toEqual(['none']);
+  });
+
   it('takes a color, status or persona back out of the filter', async () => {
     const { view } = renderBar();
 

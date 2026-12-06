@@ -105,6 +105,10 @@ type StoryboardDataSvc interface {
 	DeleteStoryComment(storyboardID string, userID string, commentID string) ([]*thunderdome.StoryboardGoal, error)
 
 	GetStoryboardWorkshop(ctx context.Context, storyboardID string, viewerID string) (*thunderdome.StoryboardWorkshop, error)
+	GetStoryboardJourney(ctx context.Context, storyboardID string) (*thunderdome.StoryboardJourney, error)
+	SetStoryboardJourneyEnabled(ctx context.Context, storyboardID string, enabled bool) error
+	SetStoryboardStoryTemplate(ctx context.Context, storyboardID string, enabled bool) error
+	ReviseStoryboardJourneyCell(ctx context.Context, storyboardID string, cell thunderdome.StoryboardJourneyCell) error
 	StartStoryboardTimer(ctx context.Context, storyboardID string, seconds int) error
 	StopStoryboardTimer(ctx context.Context, storyboardID string) error
 	SetStoryboardEditingPaused(ctx context.Context, storyboardID string, paused bool) error
@@ -214,6 +218,9 @@ func New(
 		"stop_timer":              sb.StopTimer,
 		"set_editing_paused":      sb.SetEditingPaused,
 		"set_brainstorm":          sb.SetBrainstorm,
+		"set_journey_enabled":     sb.SetJourneyEnabled,
+		"update_journey_cell":     sb.UpdateJourneyCell,
+		"set_story_template":      sb.SetStoryTemplate,
 		"reveal_stories":          sb.RevealStories,
 		"start_dot_voting":        sb.StartDotVoting,
 		"reveal_dots":             sb.RevealDots,
@@ -245,6 +252,8 @@ func New(
 			"stop_timer":            {},
 			"set_editing_paused":    {},
 			"set_brainstorm":        {},
+			"set_journey_enabled":   {},
+			"set_story_template":    {},
 			"reveal_stories":        {},
 			"start_dot_voting":      {},
 			"reveal_dots":           {},

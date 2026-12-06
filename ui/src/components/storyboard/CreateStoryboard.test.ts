@@ -83,6 +83,25 @@ describe('CreateStoryboard component', () => {
         } as Response);
       }
 
+      if (endpoint === '/api/storyboard-templates') {
+        return Promise.resolve({
+          json: () =>
+            Promise.resolve({ data: [{ id: 'built-in', name: 'Story map', description: 'Activities and stories' }] }),
+        } as Response);
+      }
+
+      if (endpoint === '/api/teams/team-1/storyboard-templates/available') {
+        return Promise.resolve({
+          json: () =>
+            Promise.resolve({
+              data: [
+                { id: 'built-in', name: 'Story map', description: 'Activities and stories' },
+                { id: 'team-board', name: 'Sprint', description: '', teamId: 'team-1' },
+              ],
+            }),
+        } as Response);
+      }
+
       if (endpoint === '/api/estimation-scales/public') {
         return Promise.resolve({
           json: () => Promise.resolve({ data: [{ id: 'public-scale', name: 'Fibonacci', values: ['1', '2'] }] }),
@@ -150,6 +169,30 @@ describe('CreateStoryboard component', () => {
       },
     });
     expect(router.route).toHaveBeenCalledWith('/storyboard/storyboard-1');
+  });
+
+  it('starts the storyboard from the template that is picked', async () => {
+    const xfetch = buildXfetch();
+    const { container } = render(CreateStoryboard, { xfetch, notifications, router });
+    const templateSelect = () => container.querySelector('select[name="boardTemplate"]') as HTMLSelectElement;
+    const optionValues = () => Array.from(templateSelect().options).map(option => option.value);
+
+    await vi.waitFor(() => expect(optionValues()).toEqual(['', 'built-in']));
+    await vi.waitFor(() => expect(container.querySelector('option[value="team-1"]')).toBeTruthy());
+    await userEvent.fill(container.querySelector('input[name="storyboardName"]') as HTMLInputElement, 'Mapped');
+    await userEvent.selectOptions(
+      container.querySelector('select[name="selectedTeam"]') as HTMLSelectElement,
+      'team-1',
+    );
+    // the team's own templates are offered too
+    await vi.waitFor(() => expect(optionValues()).toEqual(['', 'built-in', 'team-board']));
+    await userEvent.selectOptions(templateSelect(), 'team-board');
+
+    await userEvent.click(page.getByRole('button', { name: /create storyboard/i }));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/team-1/users/user-1/storyboards', {
+      body: expect.objectContaining({ storyboardName: 'Mapped', templateId: 'team-board' }),
+    });
   });
 
   it('submits generated join and facilitator codes', async () => {
