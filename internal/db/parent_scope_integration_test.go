@@ -163,6 +163,26 @@ func TestWritesAreScopedToParent(t *testing.T) {
 		itemCommentID := insertID(t, d, `SELECT id FROM thunderdome.retro_item_comment WHERE item_id = $1`, itemID)
 		step("item comment edit", `SELECT count(*) FROM thunderdome.retro_item_comment WHERE id = $1 AND comment = 'edited'`,
 			itemCommentID, 1, func(r string) { _, _ = svc.ItemCommentEdit(r, userID, itemCommentID, "edited") })
+		itemCommentReactions := `SELECT count(*) FROM thunderdome.retro_item_comment_reaction WHERE comment_id = $1`
+		step("item comment reaction add", itemCommentReactions, itemCommentID, 1,
+			func(r string) { _, _ = svc.ItemCommentReactionAdd(r, itemCommentID, userID, "👍") })
+		// reacting the same way twice keeps the one reaction
+		_, err = svc.ItemCommentReactionAdd(retroID, itemCommentID, userID, "👍")
+		require.NoError(t, err)
+		assert.Equal(t, 1, count(t, d, itemCommentReactions, itemCommentID))
+		// the reaction comes back with the comment it belongs to
+		listedItems := svc.GetRetroItems(retroID)
+		require.Len(t, listedItems, 1)
+		require.Len(t, listedItems[0].Comments, 1)
+		require.Len(t, listedItems[0].Comments[0].Reactions, 1)
+		assert.Equal(t, "👍", listedItems[0].Comments[0].Reactions[0].Reaction)
+		itemCommentReactionID := insertID(t, d, `SELECT id FROM thunderdome.retro_item_comment_reaction WHERE comment_id = $1`, itemCommentID)
+		// only the user who reacted can take the reaction back
+		_, err = svc.ItemCommentReactionDelete(retroID, insertUser(t, d), itemCommentReactionID)
+		assert.Error(t, err)
+		assert.Equal(t, 1, count(t, d, itemCommentReactions, itemCommentID))
+		step("item comment reaction delete", itemCommentReactions, itemCommentID, 0,
+			func(r string) { _, _ = svc.ItemCommentReactionDelete(r, userID, itemCommentReactionID) })
 		step("item comment delete", itemComments, itemID, 0, func(r string) { _, _ = svc.ItemCommentDelete(r, userID, itemCommentID) })
 
 		reactions := `SELECT count(*) FROM thunderdome.retro_item_reaction WHERE item_id = $1`

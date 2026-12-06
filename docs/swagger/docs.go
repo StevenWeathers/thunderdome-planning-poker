@@ -54264,6 +54264,35 @@ const docTemplate = `{
                 "item_id": {
                     "type": "string"
                 },
+                "reactions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.RetroItemCommentReaction"
+                    }
+                },
+                "updated_date": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.RetroItemCommentReaction": {
+            "type": "object",
+            "properties": {
+                "comment_id": {
+                    "type": "string"
+                },
+                "created_date": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "reaction": {
+                    "type": "string"
+                },
                 "updated_date": {
                     "type": "string"
                 },

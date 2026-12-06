@@ -80,7 +80,14 @@ func (d *Service) GetRetroItems(retroID string) []*thunderdome.RetroItem {
 				ri.id, ri.user_id, ri.group_id, ri.content, ri.type, array_to_json(ri.tags) AS tags,
 				COALESCE(
 					(
-						SELECT json_agg(rc ORDER BY rc.created_date)
+						SELECT json_agg(
+								to_jsonb(rc) || jsonb_build_object('reactions', COALESCE((
+									SELECT json_agg(rcr ORDER BY rcr.created_date)
+									FROM thunderdome.retro_item_comment_reaction rcr
+									WHERE rcr.comment_id = rc.id
+								), '[]'::json))
+								ORDER BY rc.created_date
+							)
 						FROM thunderdome.retro_item_comment rc
 						WHERE rc.item_id = ri.id
 					),
@@ -268,6 +275,65 @@ func (d *Service) ItemCommentDelete(retroID string, userID string, commentID str
 	items := d.GetRetroItems(retroID)
 
 	return items, nil
+}
+
+// ItemCommentReactionAdd adds the user's reaction to a retro item comment, ignoring one they already made
+func (d *Service) ItemCommentReactionAdd(retroID string, commentID string, userID string, reaction string) ([]*thunderdome.RetroItem, error) {
+	result, err := d.DB.Exec(
+		`INSERT INTO thunderdome.retro_item_comment_reaction (comment_id, user_id, reaction)
+		SELECT c.id, $3::uuid, $4
+		FROM thunderdome.retro_item_comment c
+		JOIN thunderdome.retro_item i ON i.id = c.item_id
+		WHERE c.id = $1 AND i.retro_id = $2
+		ON CONFLICT (user_id, comment_id, reaction) DO NOTHING;`,
+		commentID,
+		retroID,
+		userID,
+		reaction,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("retro item comment reaction add query error: %v", err)
+	}
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return nil, fmt.Errorf("retro item comment reaction add rows affected error: %v", err)
+	}
+	if rows == 0 {
+		// nothing was added, either because the user already reacted that way or the comment is not there
+		var exists bool
+		if err := d.DB.QueryRow(
+			`SELECT EXISTS (
+				SELECT 1 FROM thunderdome.retro_item_comment c
+				JOIN thunderdome.retro_item i ON i.id = c.item_id
+				WHERE c.id = $1 AND i.retro_id = $2
+			);`,
+			commentID, retroID,
+		).Scan(&exists); err != nil {
+			return nil, fmt.Errorf("retro item comment lookup query error: %v", err)
+		}
+		if !exists {
+			return nil, errors.New("RETRO_ITEM_COMMENT_NOT_FOUND")
+		}
+	}
+
+	return d.GetRetroItems(retroID), nil
+}
+
+// ItemCommentReactionDelete removes the user's own reaction from a retro item comment
+func (d *Service) ItemCommentReactionDelete(retroID string, userID string, reactionID string) ([]*thunderdome.RetroItem, error) {
+	result, err := d.DB.Exec(
+		`DELETE FROM thunderdome.retro_item_comment_reaction rr
+		USING thunderdome.retro_item_comment c, thunderdome.retro_item i
+		WHERE rr.id = $1 AND c.id = rr.comment_id AND i.id = c.item_id AND i.retro_id = $2 AND rr.user_id = $3;`,
+		reactionID,
+		retroID,
+		userID,
+	)
+	if err := requireChange(result, err, "REACTION_CHANGE_NOT_ALLOWED"); err != nil {
+		return nil, err
+	}
+
+	return d.GetRetroItems(retroID), nil
 }
 
 // ItemReactionAdd adds a reaction to a retro item

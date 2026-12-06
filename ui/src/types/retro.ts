@@ -48,11 +48,21 @@ export type RetroActionComment = {
   user_id: string;
 };
 
+export type RetroItemCommentReaction = {
+  comment_id: string;
+  created_date: string;
+  id: string;
+  reaction: string;
+  updated_date: string;
+  user_id: string;
+};
+
 export type RetroItemComment = {
   comment: string;
   created_date: string;
   id: string;
   item_id: string;
+  reactions?: Array<RetroItemCommentReaction>;
   updated_date: string;
   user_id: string;
 };

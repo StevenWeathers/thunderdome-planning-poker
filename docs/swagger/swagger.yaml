@@ -4448,6 +4448,25 @@ definitions:
         type: string
       item_id:
         type: string
+      reactions:
+        items:
+          $ref: '#/definitions/thunderdome.RetroItemCommentReaction'
+        type: array
+      updated_date:
+        type: string
+      user_id:
+        type: string
+    type: object
+  thunderdome.RetroItemCommentReaction:
+    properties:
+      comment_id:
+        type: string
+      created_date:
+        type: string
+      id:
+        type: string
+      reaction:
+        type: string
       updated_date:
         type: string
       user_id:

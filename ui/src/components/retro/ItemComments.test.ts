@@ -173,6 +173,59 @@ describe('ItemComments component', () => {
     expect(sent.comment).not.toContain('First comment');
   });
 
+  it('should send add reaction socket event for a new reaction', async () => {
+    const sendSocketEvent = vi.fn();
+    setup({ sendSocketEvent });
+
+    await userEvent.click(page.getByTestId('comment-reaction-picker-toggle').first());
+    await userEvent.click(page.getByTestId('reaction-picker-option-thumbsdown').first());
+
+    expect(sendSocketEvent).toHaveBeenCalledWith(
+      'item_comment_reaction_add',
+      JSON.stringify({
+        comment_id: 'comment-1',
+        reaction: '👎',
+      }),
+    );
+  });
+
+  it('should show reaction counts and send delete socket event for the current user reaction', async () => {
+    const sendSocketEvent = vi.fn();
+    const reaction = (id: string, userId: string) => ({
+      id,
+      comment_id: 'comment-1',
+      user_id: userId,
+      reaction: '🚀',
+      created_date: '2024-01-01T00:00:00.000Z',
+      updated_date: '2024-01-01T00:00:00.000Z',
+    });
+    setup({
+      sendSocketEvent,
+      item: {
+        id: 'item-1',
+        comments: [
+          { ...baseComments[0], reactions: [reaction('reaction-1', 'user-2'), reaction('reaction-2', 'user-1')] },
+        ],
+        completed: false,
+        content: 'Test Action Item',
+        assignees: baseUsers,
+        retroId: 'retro-1',
+      },
+    });
+
+    const rocketReaction = page.getByTestId('reaction-rocket');
+    expect(rocketReaction).toHaveTextContent('🚀 2');
+
+    await userEvent.click(rocketReaction);
+
+    expect(sendSocketEvent).toHaveBeenCalledWith(
+      'item_comment_reaction_delete',
+      JSON.stringify({
+        reaction_id: 'reaction-2',
+      }),
+    );
+  });
+
   it('should send delete socket event from comment actions', async () => {
     const sendSocketEvent = vi.fn();
     const { container } = setup({ sendSocketEvent });

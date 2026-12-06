@@ -116,10 +116,21 @@ type RetroActionCommentReaction struct {
 
 // RetroItemComment A retro item comment by a user
 type RetroItemComment struct {
+	ID          string                      `json:"id"`
+	ItemID      string                      `json:"item_id"`
+	UserID      string                      `json:"user_id"`
+	Comment     string                      `json:"comment"`
+	CreateDate  string                      `json:"created_date"`
+	UpdatedDate string                      `json:"updated_date"`
+	Reactions   []*RetroItemCommentReaction `json:"reactions"`
+}
+
+// RetroItemCommentReaction A user's emoji reaction to a retro item comment
+type RetroItemCommentReaction struct {
 	ID          string `json:"id"`
-	ItemID      string `json:"item_id"`
+	CommentID   string `json:"comment_id"`
 	UserID      string `json:"user_id"`
-	Comment     string `json:"comment"`
+	Reaction    string `json:"reaction"`
 	CreateDate  string `json:"created_date"`
 	UpdatedDate string `json:"updated_date"`
 }
