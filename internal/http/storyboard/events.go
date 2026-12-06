@@ -739,3 +739,102 @@ func (s *Service) UpdateStoryStatus(ctx context.Context, storyboardID string, us
 
 	return nil, msg, nil, false
 }
+
+// releasesUpdated is the message that gives everyone a storyboard's releases
+func releasesUpdated(releases []*thunderdome.StoryboardRelease) []byte {
+	updatedReleases, _ := json.Marshal(releases)
+
+	return wshub.CreateSocketEvent("releases_updated", string(updatedReleases), "")
+}
+
+// AddRelease handles adding a release to a storyboard
+func (s *Service) AddRelease(ctx context.Context, storyboardID string, userID string, eventValue string) (any, []byte, error, bool) {
+	var input struct {
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		TargetDate  string `json:"targetDate"`
+	}
+	if err := json.Unmarshal([]byte(eventValue), &input); err != nil {
+		return nil, nil, err, false
+	}
+
+	release, err := s.StoryboardService.CreateStoryboardRelease(ctx, storyboardID, userID, input.Name, input.Description, input.TargetDate)
+	if err != nil {
+		return nil, nil, err, false
+	}
+	releases, err := s.StoryboardService.GetStoryboardReleases(ctx, storyboardID)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	return release, releasesUpdated(releases), nil, false
+}
+
+// ReviseRelease handles revising a storyboard release
+func (s *Service) ReviseRelease(ctx context.Context, storyboardID string, userID string, eventValue string) (any, []byte, error, bool) {
+	var input struct {
+		ReleaseID   string `json:"releaseId"`
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		TargetDate  string `json:"targetDate"`
+	}
+	if err := json.Unmarshal([]byte(eventValue), &input); err != nil {
+		return nil, nil, err, false
+	}
+
+	releases, err := s.StoryboardService.ReviseStoryboardRelease(ctx, storyboardID, userID, input.ReleaseID, input.Name, input.Description, input.TargetDate)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	return nil, releasesUpdated(releases), nil, false
+}
+
+// DeleteRelease handles deleting a storyboard release, whose stories are returned to unscheduled
+func (s *Service) DeleteRelease(ctx context.Context, storyboardID string, userID string, eventValue string) (any, []byte, error, bool) {
+	releases, goals, err := s.StoryboardService.DeleteStoryboardRelease(ctx, storyboardID, userID, eventValue)
+	if err != nil {
+		return nil, nil, err, false
+	}
+	// the stories of the release changed with it
+	updated, _ := json.Marshal(map[string]any{"releases": releases, "goals": goals})
+
+	return nil, wshub.CreateSocketEvent("release_deleted", string(updated), ""), nil, false
+}
+
+// MoveRelease handles reordering a storyboard release
+func (s *Service) MoveRelease(ctx context.Context, storyboardID string, userID string, eventValue string) (any, []byte, error, bool) {
+	var input struct {
+		ReleaseID   string `json:"releaseId"`
+		PlaceBefore string `json:"placeBefore"`
+	}
+	if err := json.Unmarshal([]byte(eventValue), &input); err != nil {
+		return nil, nil, err, false
+	}
+
+	releases, err := s.StoryboardService.MoveStoryboardRelease(ctx, storyboardID, userID, input.ReleaseID, input.PlaceBefore)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	return nil, releasesUpdated(releases), nil, false
+}
+
+// AssignStoryRelease handles scheduling a story into a release, or back to unscheduled with an empty release
+func (s *Service) AssignStoryRelease(ctx context.Context, storyboardID string, userID string, eventValue string) (any, []byte, error, bool) {
+	var input struct {
+		StoryID   string `json:"storyId"`
+		ReleaseID string `json:"releaseId"`
+	}
+	if err := json.Unmarshal([]byte(eventValue), &input); err != nil {
+		return nil, nil, err, false
+	}
+
+	goals, err := s.StoryboardService.AssignStoryRelease(ctx, storyboardID, userID, input.StoryID, input.ReleaseID)
+	if err != nil {
+		return nil, nil, err, false
+	}
+	updatedGoals, _ := json.Marshal(goals)
+
+	return nil, wshub.CreateSocketEvent("story_updated", string(updatedGoals), ""), nil, false
+}

@@ -3,8 +3,9 @@
   import { untrack } from 'svelte';
   import StoryForm from './StoryForm.svelte';
   import { provideIssueLinks } from '../integration/issueLinks';
+  import { provideReleases } from './releases';
 
-  let { xfetch, notifications, sendSocketEvent, story, projectId }: any = $props();
+  let { xfetch, notifications, sendSocketEvent, story, projectId, releases = [] }: any = $props();
 
   provideIssueLinks(
     () => '/api/storyboards/sb1',
@@ -12,6 +13,7 @@
     untrack(() => xfetch),
     untrack(() => notifications),
   );
+  provideReleases(() => releases);
 </script>
 
 <StoryForm {notifications} {sendSocketEvent} {story} {projectId} />

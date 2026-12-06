@@ -32,6 +32,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Goals](#goals)
   - [Columns](#columns)
   - [Add Story](#add-story)
+  - [Releases](#releases)
   - [Personas](#personas)
   - [Add Persona](#add-persona)
   - [Color Legend](#color-legend)
@@ -580,14 +581,33 @@ A column is customizable and serves as a way to track stories throughout the goa
 
 #### Add Story
 
-A story is a unit of work. It can be in an open or closed state.
+A story is a unit of work. Its status is To do, In progress or Done, or one of the statuses of the project the
+storyboard belongs to. A story that is done is closed.
 
 - Name
 - Link
 - Points
 - Color
+- Status
+- Release (once the storyboard has releases)
 - Content
 - Discussion
+
+### Releases
+
+A release is a milestone that stories are scheduled into, across all the goals of a storyboard.
+
+- Name
+- Description (optional)
+- Target date (optional)
+
+Choose **Releases** next to the view switch to see the storyboard as one lane for each release, with the stories that
+aren't scheduled in an **Unscheduled** lane. Drag a story from one lane into another to schedule it, or choose its
+release in the story. The story's goal and column are shown above it, and the lanes show the points and the open and
+closed stories of each release, and of each goal within it. Switch back to **Goals** to see the board as it was.
+
+Open **Storyboard Settings** and choose **Manage releases** to add, edit, reorder and delete releases. Deleting a
+release returns its stories to Unscheduled. Releases are included in the JSON, CSV and XML exports.
 
 ### Personas
 

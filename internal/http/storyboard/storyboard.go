@@ -87,6 +87,13 @@ type StoryboardDataSvc interface {
 	AddStoryComment(storyboardID string, userID string, storyID string, comment string) ([]*thunderdome.StoryboardGoal, error)
 	EditStoryComment(storyboardID string, userID string, commentID string, comment string) ([]*thunderdome.StoryboardGoal, error)
 	DeleteStoryComment(storyboardID string, userID string, commentID string) ([]*thunderdome.StoryboardGoal, error)
+
+	GetStoryboardReleases(ctx context.Context, storyboardID string) ([]*thunderdome.StoryboardRelease, error)
+	CreateStoryboardRelease(ctx context.Context, storyboardID string, userID string, name string, description string, targetDate string) (*thunderdome.StoryboardRelease, error)
+	ReviseStoryboardRelease(ctx context.Context, storyboardID string, userID string, releaseID string, name string, description string, targetDate string) ([]*thunderdome.StoryboardRelease, error)
+	DeleteStoryboardRelease(ctx context.Context, storyboardID string, userID string, releaseID string) ([]*thunderdome.StoryboardRelease, []*thunderdome.StoryboardGoal, error)
+	MoveStoryboardRelease(ctx context.Context, storyboardID string, userID string, releaseID string, placeBeforeID string) ([]*thunderdome.StoryboardRelease, error)
+	AssignStoryRelease(ctx context.Context, storyboardID string, userID string, storyID string, releaseID string) ([]*thunderdome.StoryboardGoal, error)
 }
 
 // Service provides storyboard service
@@ -152,6 +159,11 @@ func New(
 		"delete_story_comment":  sb.DeleteStoryComment,
 		"delete_story":          sb.DeleteStory,
 		"delete_stories":        sb.DeleteStories,
+		"add_release":           sb.AddRelease,
+		"revise_release":        sb.ReviseRelease,
+		"delete_release":        sb.DeleteRelease,
+		"move_release":          sb.MoveRelease,
+		"assign_story_release":  sb.AssignStoryRelease,
 		"add_persona":           sb.AddPersona,
 		"update_persona":        sb.UpdatePersona,
 		"delete_persona":        sb.DeletePersona,

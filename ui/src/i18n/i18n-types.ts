@@ -3361,6 +3361,86 @@ type RootTranslation = {
 	 */
 	storyboardStoryStatus: string
 	/**
+	 * S​t​o​r​y​b​o​a​r​d​ ​v​i​e​w
+	 */
+	storyboardView: string
+	/**
+	 * G​o​a​l​s
+	 */
+	storyboardViewGoals: string
+	/**
+	 * M​a​n​a​g​e​ ​r​e​l​e​a​s​e​s
+	 */
+	storyboardManageReleases: string
+	/**
+	 * A​d​d​ ​r​e​l​e​a​s​e
+	 */
+	storyboardReleaseAdd: string
+	/**
+	 * E​d​i​t​ ​r​e​l​e​a​s​e
+	 */
+	storyboardReleaseEdit: string
+	/**
+	 * e​.​g​.​ ​M​V​P
+	 */
+	storyboardReleaseNamePlaceholder: string
+	/**
+	 * W​h​a​t​ ​s​h​o​u​l​d​ ​t​h​i​s​ ​r​e​l​e​a​s​e​ ​a​c​h​i​e​v​e​?
+	 */
+	storyboardReleaseDescriptionPlaceholder: string
+	/**
+	 * U​n​s​c​h​e​d​u​l​e​d
+	 */
+	storyboardReleaseUnscheduled: string
+	/**
+	 * D​e​l​e​t​e​ ​r​e​l​e​a​s​e
+	 */
+	storyboardReleaseDelete: string
+	/**
+	 * A​r​e​ ​y​o​u​ ​s​u​r​e​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​d​e​l​e​t​e​ ​t​h​i​s​ ​r​e​l​e​a​s​e​?​ ​I​t​s​ ​s​t​o​r​i​e​s​ ​r​e​t​u​r​n​ ​t​o​ ​U​n​s​c​h​e​d​u​l​e​d​.
+	 */
+	storyboardReleaseDeleteConfirm: string
+	/**
+	 * M​o​v​e​ ​r​e​l​e​a​s​e​ ​u​p
+	 */
+	storyboardReleaseMoveUp: string
+	/**
+	 * M​o​v​e​ ​r​e​l​e​a​s​e​ ​d​o​w​n
+	 */
+	storyboardReleaseMoveDown: string
+	/**
+	 * N​o​ ​r​e​l​e​a​s​e​s​ ​y​e​t​.​ ​A​d​d​ ​a​ ​r​e​l​e​a​s​e​ ​t​o​ ​s​c​h​e​d​u​l​e​ ​s​t​o​r​i​e​s​ ​a​c​r​o​s​s​ ​y​o​u​r​ ​g​o​a​l​s​.
+	 */
+	storyboardReleaseNone: string
+	/**
+	 * D​r​o​p​ ​s​t​o​r​i​e​s​ ​h​e​r​e
+	 */
+	storyboardReleaseEmptyLane: string
+	/**
+	 * {​c​o​u​n​t​}​ ​{​{​s​t​o​r​y​|​s​t​o​r​i​e​s​}​}
+	 * @param {number} count
+	 */
+	storyboardReleaseStoryCount: RequiredParams<'count'>
+	/**
+	 * R​e​l​e​a​s​e
+	 */
+	storyboardStoryRelease: string
+	/**
+	 * {​p​o​i​n​t​s​}​ ​p​t​s
+	 * @param {number} points
+	 */
+	storyboardRollupPoints: RequiredParams<'points'>
+	/**
+	 * {​c​o​u​n​t​}​ ​o​p​e​n
+	 * @param {number} count
+	 */
+	storyboardRollupOpen: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​c​l​o​s​e​d
+	 * @param {number} count
+	 */
+	storyboardRollupClosed: RequiredParams<'count'>
+	/**
 	 * D​a​n​g​e​r​ ​Z​o​n​e
 	 */
 	storyboardStoryDangerZone: string
@@ -13435,6 +13515,82 @@ export type TranslationFunctions = {
 	 * Story Status
 	 */
 	storyboardStoryStatus: () => LocalizedString
+	/**
+	 * Storyboard view
+	 */
+	storyboardView: () => LocalizedString
+	/**
+	 * Goals
+	 */
+	storyboardViewGoals: () => LocalizedString
+	/**
+	 * Manage releases
+	 */
+	storyboardManageReleases: () => LocalizedString
+	/**
+	 * Add release
+	 */
+	storyboardReleaseAdd: () => LocalizedString
+	/**
+	 * Edit release
+	 */
+	storyboardReleaseEdit: () => LocalizedString
+	/**
+	 * e.g. MVP
+	 */
+	storyboardReleaseNamePlaceholder: () => LocalizedString
+	/**
+	 * What should this release achieve?
+	 */
+	storyboardReleaseDescriptionPlaceholder: () => LocalizedString
+	/**
+	 * Unscheduled
+	 */
+	storyboardReleaseUnscheduled: () => LocalizedString
+	/**
+	 * Delete release
+	 */
+	storyboardReleaseDelete: () => LocalizedString
+	/**
+	 * Are you sure you want to delete this release? Its stories return to Unscheduled.
+	 */
+	storyboardReleaseDeleteConfirm: () => LocalizedString
+	/**
+	 * Move release up
+	 */
+	storyboardReleaseMoveUp: () => LocalizedString
+	/**
+	 * Move release down
+	 */
+	storyboardReleaseMoveDown: () => LocalizedString
+	/**
+	 * No releases yet. Add a release to schedule stories across your goals.
+	 */
+	storyboardReleaseNone: () => LocalizedString
+	/**
+	 * Drop stories here
+	 */
+	storyboardReleaseEmptyLane: () => LocalizedString
+	/**
+	 * {count} {{story|stories}}
+	 */
+	storyboardReleaseStoryCount: (arg: { count: number }) => LocalizedString
+	/**
+	 * Release
+	 */
+	storyboardStoryRelease: () => LocalizedString
+	/**
+	 * {points} pts
+	 */
+	storyboardRollupPoints: (arg: { points: number }) => LocalizedString
+	/**
+	 * {count} open
+	 */
+	storyboardRollupOpen: (arg: { count: number }) => LocalizedString
+	/**
+	 * {count} closed
+	 */
+	storyboardRollupClosed: (arg: { count: number }) => LocalizedString
 	/**
 	 * Danger Zone
 	 */

@@ -263,3 +263,78 @@ func TestUpdateStoryStatusProjectStatus(t *testing.T) {
 	assert.Equal(t, []string{"board", "user", "story-1", "status-1"}, stub.revised)
 	assert.NotNil(t, msg)
 }
+
+type releaseStub struct {
+	StoryboardDataSvc
+	revised []string
+	deleted string
+	err     error
+}
+
+func (s *releaseStub) CreateStoryboardRelease(_ context.Context, _ string, _ string, name string, description string, targetDate string) (*thunderdome.StoryboardRelease, error) {
+	return &thunderdome.StoryboardRelease{ID: "release-1", Name: name, Description: description, TargetDate: targetDate}, s.err
+}
+
+func (s *releaseStub) GetStoryboardReleases(context.Context, string) ([]*thunderdome.StoryboardRelease, error) {
+	return []*thunderdome.StoryboardRelease{{ID: "release-1", Name: "MVP"}}, nil
+}
+
+func (s *releaseStub) ReviseStoryboardRelease(_ context.Context, _ string, _ string, releaseID string, name string, description string, targetDate string) ([]*thunderdome.StoryboardRelease, error) {
+	s.revised = []string{releaseID, name, description, targetDate}
+	return s.GetStoryboardReleases(context.Background(), "")
+}
+
+func (s *releaseStub) DeleteStoryboardRelease(_ context.Context, _ string, _ string, releaseID string) ([]*thunderdome.StoryboardRelease, []*thunderdome.StoryboardGoal, error) {
+	s.deleted = releaseID
+	return []*thunderdome.StoryboardRelease{}, []*thunderdome.StoryboardGoal{{ID: "goal-1"}}, s.err
+}
+
+func TestReleaseEvents(t *testing.T) {
+	releases, _ := json.Marshal([]*thunderdome.StoryboardRelease{{ID: "release-1", Name: "MVP"}})
+
+	t.Run("adding gives everyone the releases and the requester the new one", func(t *testing.T) {
+		s := &Service{StoryboardService: &releaseStub{}}
+
+		release, msg, err, _ := s.AddRelease(context.Background(), "board", "user", `{"name":"MVP","description":"g","targetDate":"2027-03-01"}`)
+
+		require.NoError(t, err)
+		assert.Equal(t, &thunderdome.StoryboardRelease{ID: "release-1", Name: "MVP", Description: "g", TargetDate: "2027-03-01"}, release)
+		assert.Equal(t, wshub.CreateSocketEvent("releases_updated", string(releases), ""), msg)
+	})
+
+	t.Run("revising passes the details on", func(t *testing.T) {
+		stub := &releaseStub{}
+		s := &Service{StoryboardService: stub}
+
+		_, msg, err, _ := s.ReviseRelease(context.Background(), "board", "user", `{"releaseId":"release-1","name":"MVP","description":"g","targetDate":"2027-03-01"}`)
+
+		require.NoError(t, err)
+		assert.Equal(t, []string{"release-1", "MVP", "g", "2027-03-01"}, stub.revised)
+		assert.Equal(t, wshub.CreateSocketEvent("releases_updated", string(releases), ""), msg)
+	})
+
+	t.Run("deleting gives everyone the stories that returned to unscheduled", func(t *testing.T) {
+		stub := &releaseStub{}
+		s := &Service{StoryboardService: stub}
+
+		_, msg, err, _ := s.DeleteRelease(context.Background(), "board", "user", "release-1")
+
+		require.NoError(t, err)
+		assert.Equal(t, "release-1", stub.deleted)
+		var event struct{ Value string }
+		require.NoError(t, json.Unmarshal(msg, &event))
+		assert.JSONEq(t, `{"releases":[],"goals":[{"id":"goal-1","name":"","default_story_color":null,"personas":null,"columns":null,"sort_order":""}]}`, event.Value)
+	})
+
+	t.Run("errors and bad input are returned without a message", func(t *testing.T) {
+		s := &Service{StoryboardService: &releaseStub{err: thunderdome.ErrStoryboardReleaseInvalid}}
+
+		_, msg, err, _ := s.AddRelease(context.Background(), "board", "user", `{"name":""}`)
+		assert.ErrorIs(t, err, thunderdome.ErrStoryboardReleaseInvalid)
+		assert.Nil(t, msg)
+
+		_, msg, err, _ = s.AddRelease(context.Background(), "board", "user", "nope")
+		assert.Error(t, err)
+		assert.Nil(t, msg)
+	})
+}

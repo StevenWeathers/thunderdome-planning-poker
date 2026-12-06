@@ -72,13 +72,15 @@
   function generateCSV() {
     if (!storyboard) return;
     const rows: string[] = [];
-    rows.push('Goal,Column,Story,Points,Closed,Color,Link');
+    // a release is last, so that the columns of earlier exports stay where they were
+    rows.push('Goal,Column,Story,Points,Closed,Color,Link,Release');
+    const releaseNames = new Map((storyboard.releases ?? []).map(release => [release.id, release.name]));
     storyboard.goals.forEach(g => {
       g.columns.forEach(c => {
         c.stories.forEach(s => {
           const safe = (val: string | number | boolean) => `"${String(val).replace(/"/g, '""')}"`;
           rows.push(
-            [safe(g.name), safe(c.name), safe(s.name), safe(s.points ?? ''), s.closed, safe(s.color), safe(s.link || '')].join(
+            [safe(g.name), safe(c.name), safe(s.name), safe(s.points ?? ''), s.closed, safe(s.color), safe(s.link || ''), safe(releaseNames.get(s.release_id ?? '') ?? '')].join(
               ',',
             ),
           );
@@ -99,12 +101,22 @@
       v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
     xml += `<storyboard id="${esc(storyboard.id)}" name="${esc(storyboard.name)}">`;
+    const releases = storyboard.releases ?? [];
+    if (releases.length) {
+      xml += '\n  <releases>';
+      releases.forEach(r => {
+        xml += `\n    <release id="${esc(r.id)}" name="${esc(r.name)}" targetDate="${esc(r.targetDate)}">`;
+        if (r.description) xml += `\n      <description>${esc(r.description)}</description>`;
+        xml += '\n    </release>';
+      });
+      xml += '\n  </releases>';
+    }
     storyboard.goals.forEach(g => {
       xml += `\n  <goal id="${esc(g.id)}" name="${esc(g.name)}">`;
       g.columns.forEach(c => {
         xml += `\n    <column id="${esc(c.id)}" name="${esc(c.name)}">`;
         c.stories.forEach(s => {
-          xml += `\n      <story id="${esc(s.id)}" name="${esc(s.name)}" points="${esc(s.points ?? '')}" closed="${s.closed}" color="${esc(s.color)}">`;
+          xml += `\n      <story id="${esc(s.id)}" name="${esc(s.name)}" points="${esc(s.points ?? '')}" closed="${s.closed}" color="${esc(s.color)}"${s.release_id ? ` release="${esc(s.release_id)}"` : ''}>`;
           if (s.link) xml += `\n        <link>${esc(s.link)}</link>`;
           if (s.comments && s.comments.length) {
             xml += '\n        <comments>';
