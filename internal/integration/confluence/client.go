@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -31,6 +32,9 @@ const (
 	// maxMessageRunes is the most of Confluence's explanation of a refusal that is passed on
 	maxMessageRunes = 500
 )
+
+// pageIDPattern is the ID of a Confluence page, which is a number
+var pageIDPattern = regexp.MustCompile(`^[0-9]{1,20}$`)
 
 type client struct {
 	// api is where calls go, and web is where the pages that people open are, neither with a trailing slash
@@ -242,6 +246,9 @@ func (c *client) Pages(ctx context.Context, spaceKey string, query string) ([]th
 
 // CreatePage makes the page, under the parent when there is one
 func (c *client) CreatePage(ctx context.Context, page thunderdome.NewPage) (thunderdome.PublishedPage, error) {
+	if page.ParentID != "" && !pageIDPattern.MatchString(page.ParentID) {
+		return thunderdome.PublishedPage{}, thunderdome.ErrPageInvalid
+	}
 	body := map[string]any{
 		"type":  "page",
 		"title": page.Title,
