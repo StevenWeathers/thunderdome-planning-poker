@@ -130,6 +130,13 @@ describe('search', () => {
     expect(matchesSearch(story({ name: 'Reset' }), '  ')).toBe(false);
   });
 
+  it('decodes entities once, so escaped markup stays text', () => {
+    const escaped = story({ content: '<p>a &amp;lt;b&amp;gt; &amp; c&nbsp;d</p>' });
+    expect(matchesSearch(escaped, '&lt;b&gt;')).toBe(true);
+    expect(matchesSearch(escaped, '<b>')).toBe(false);
+    expect(matchesSearch(escaped, '& c d')).toBe(true);
+  });
+
   it('lists the hits in board order, leaving out what the filter hides', () => {
     const a = story({ id: 'a', name: 'login a' });
     const b = story({ id: 'b', name: 'login b', color: 'red' });

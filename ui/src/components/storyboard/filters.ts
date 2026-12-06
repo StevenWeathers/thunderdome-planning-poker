@@ -144,16 +144,9 @@ export function matchesFilter(
   return true;
 }
 
+// DOMParser decodes entities in a single pass and never runs scripts, unlike chained replaces that double unescape
 const textOf = (html: string): string =>
-  html
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/\s+/g, ' ');
+  (new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '').replace(/\s+/g, ' ');
 
 /** whether the name or content of a story has the search, which is not case sensitive */
 export function matchesSearch(story: StoryboardStory, search: string): boolean {
