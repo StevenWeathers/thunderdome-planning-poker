@@ -2211,7 +2211,8 @@ const fa: Translation = {
   connectionAddressHintGitLab: 'https://gitlab.com یا نشانی GitLab خودمیزبان شما',
   connectionTokenHintGitLab:
     'یک توکن دسترسی شخصی، پروژه یا گروه با دامنه read_api. به‌صورت رمزگذاری‌شده ذخیره می‌شود و دیگر نمایش داده نمی‌شود',
-  connectionTokenHintGitLabWiki: 'برای انتشار رتروها در ویکی پروژه، توکن به جای read_api به دامنه api نیاز دارد.',
+  connectionTokenHintGitLabWiki:
+    'برای انتشار رتروها در ویکی پروژه، توکن به جای read_api به دامنه api نیاز دارد و کاربر آن باید در پروژه حداقل نقش Developer را داشته باشد.',
   gitlabImportTitle: 'درون‌ریزی از GitLab',
   gitlabImportSelect: 'یک اتصال GitLab انتخاب کنید',
   gitlabImportNoConnection: 'برای درون‌ریزی داستان‌ها یک اتصال GitLab اضافه کنید.',

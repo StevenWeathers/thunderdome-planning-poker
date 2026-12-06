@@ -152,6 +152,10 @@
           : isGitHub || connection?.provider === 'github'
             ? $LL.connectionTokenHintGitHub()
             : $LL.connectionTokenHint()}
+        <!-- adding one shows this beside the write option -->
+        {#if connection?.provider === 'gitlab' && connection.access === 'write'}
+          {$LL.connectionTokenHintGitLabWiki()}
+        {/if}
       </span>
     </div>
     <div class="mb-4">

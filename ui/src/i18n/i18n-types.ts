@@ -8938,7 +8938,7 @@ type RootTranslation = {
 	 */
 	connectionTokenHintGitLab: string
 	/**
-	 * T​o​ ​p​u​b​l​i​s​h​ ​r​e​t​r​o​s​ ​t​o​ ​a​ ​p​r​o​j​e​c​t​ ​w​i​k​i​,​ ​t​h​e​ ​t​o​k​e​n​ ​n​e​e​d​s​ ​t​h​e​ ​a​p​i​ ​s​c​o​p​e​ ​i​n​s​t​e​a​d​ ​o​f​ ​r​e​a​d​_​a​p​i​.
+	 * T​o​ ​p​u​b​l​i​s​h​ ​r​e​t​r​o​s​ ​t​o​ ​a​ ​p​r​o​j​e​c​t​ ​w​i​k​i​,​ ​t​h​e​ ​t​o​k​e​n​ ​n​e​e​d​s​ ​t​h​e​ ​a​p​i​ ​s​c​o​p​e​ ​i​n​s​t​e​a​d​ ​o​f​ ​r​e​a​d​_​a​p​i​,​ ​a​n​d​ ​i​t​s​ ​u​s​e​r​ ​n​e​e​d​s​ ​t​h​e​ ​D​e​v​e​l​o​p​e​r​ ​r​o​l​e​ ​o​r​ ​h​i​g​h​e​r​ ​i​n​ ​t​h​e​ ​p​r​o​j​e​c​t​.
 	 */
 	connectionTokenHintGitLabWiki: string
 	/**
@@ -19980,7 +19980,7 @@ export type TranslationFunctions = {
 	 */
 	connectionTokenHintGitLab: () => LocalizedString
 	/**
-	 * To publish retros to a project wiki, the token needs the api scope instead of read_api.
+	 * To publish retros to a project wiki, the token needs the api scope instead of read_api, and its user needs the Developer role or higher in the project.
 	 */
 	connectionTokenHintGitLabWiki: () => LocalizedString
 	/**

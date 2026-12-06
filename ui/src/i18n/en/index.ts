@@ -2215,7 +2215,7 @@ const en: BaseTranslation = {
   connectionTokenHintGitLab:
     'A personal, project or group access token with the read_api scope. Stored encrypted and never shown again',
   connectionTokenHintGitLabWiki:
-    'To publish retros to a project wiki, the token needs the api scope instead of read_api.',
+    'To publish retros to a project wiki, the token needs the api scope instead of read_api, and its user needs the Developer role or higher in the project.',
   gitlabImportTitle: 'Import from GitLab',
   gitlabImportSelect: 'Select a GitLab connection',
   gitlabImportNoConnection: 'Add a GitLab connection to import stories.',

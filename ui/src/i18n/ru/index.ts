@@ -2220,7 +2220,8 @@ const ru: Translation = {
   connectionAddressHintGitLab: 'https://gitlab.com или адрес вашего собственного GitLab',
   connectionTokenHintGitLab:
     'Персональный токен доступа, токен проекта или группы с областью read_api. Хранится в зашифрованном виде и больше не показывается',
-  connectionTokenHintGitLabWiki: 'Чтобы публиковать ретро в вики проекта, токену нужен scope api вместо read_api.',
+  connectionTokenHintGitLabWiki:
+    'Чтобы публиковать ретро в вики проекта, токену нужен scope api вместо read_api, а его пользователю — роль Developer или выше в проекте.',
   gitlabImportTitle: 'Импорт из GitLab',
   gitlabImportSelect: 'Выберите подключение к GitLab',
   gitlabImportNoConnection: 'Добавьте подключение к GitLab, чтобы импортировать истории.',
