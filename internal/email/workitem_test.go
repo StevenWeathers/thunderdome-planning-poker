@@ -50,3 +50,13 @@ func TestRoadmapPath(t *testing.T) {
 		})
 	}
 }
+
+func TestStoryboardEmail(t *testing.T) {
+	mention := thunderdome.QueuedItemEmail{Type: thunderdome.NotificationTypeStoryboardMentioned, Actor: "Thor"}
+	reply := thunderdome.QueuedItemEmail{Type: thunderdome.NotificationTypeStoryboardReply}
+
+	assert.Equal(t, "Thor mentioned you in a storyboard story comment.", storyboardEmailSummary(mention))
+	assert.Equal(t, "Someone replied to your comment on a storyboard story.", storyboardEmailSummary(reply))
+
+	assert.Equal(t, "storyboard/b", storyboardPath(thunderdome.QueuedItemEmail{StoryboardID: "b"}))
+}

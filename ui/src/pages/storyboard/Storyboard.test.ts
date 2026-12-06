@@ -46,7 +46,7 @@ const setup = () => {
     storyboardId: 'storyboard-1',
     notifications: { success: vi.fn(), danger: vi.fn(), warning: vi.fn() } as any,
     router: { route: vi.fn() },
-    xfetch: vi.fn() as any,
+    xfetch: vi.fn(() => Promise.resolve({ json: () => Promise.resolve({ data: [] }) })) as any,
   });
   receive('init', {
     id: 'storyboard-1',

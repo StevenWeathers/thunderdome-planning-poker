@@ -288,3 +288,36 @@ func (s *Service) handleStoryboardSnapshotRestore(sb *storyboard.Service) http.H
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }
+
+// handleStoryboardMentionable handles getting the people who can be mentioned in the comments of a storyboard
+//
+//	@Summary		Get Storyboard Mentionable People
+//	@Description	Gets the people who can be mentioned in a story comment: those who joined the storyboard and, when it has no join code, its team and project members
+//	@Tags			storyboard
+//	@Produce		json
+//	@Param			storyboardId	path	string	true	"the storyboard ID"
+//	@Success		200				object	standardJsonResponse{data=[]thunderdome.StoryboardMentionable}
+//	@Failure		400				object	standardJsonResponse{}
+//	@Failure		403				object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/storyboards/{storyboardId}/mentionable [get]
+func (s *Service) handleStoryboardMentionable() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+		storyboardID := r.PathValue("storyboardId")
+		if err := validate.Var(storyboardID, "required,uuid"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
+		people, err := s.StoryboardDataSvc.GetStoryboardMentionable(ctx, storyboardID)
+		if err != nil {
+			s.Logger.Ctx(ctx).Error("handleStoryboardMentionable error", zap.Error(err),
+				zap.String("storyboard_id", storyboardID))
+			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, people, nil)
+	}
+}

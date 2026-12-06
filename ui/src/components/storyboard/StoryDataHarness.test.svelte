@@ -14,6 +14,7 @@
     storyMap: () => stories,
     releases: () => data.releases ?? [],
     isFacilitator: () => data.facilitator ?? false,
+    mentionable: () => [],
     relation: (hovered, id) => {
       const story = stories.get(id);
       return story ? relationOf(stories.get(hovered), story) : null;

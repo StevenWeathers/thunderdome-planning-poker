@@ -199,3 +199,14 @@ func TestStoryboardHistoryRoutes(t *testing.T) {
 		assert.Equal(t, http.StatusBadRequest, historyRequest(router, http.MethodDelete, "/snapshots/nope", "").Code)
 	})
 }
+
+func (s *storyboardHistoryStub) GetStoryboardMentionable(context.Context, string) ([]*thunderdome.StoryboardMentionable, error) {
+	return []*thunderdome.StoryboardMentionable{{ID: pokerStoryID, Name: "Thor"}}, nil
+}
+
+func TestStoryboardMentionableRoute(t *testing.T) {
+	rec := historyRequest(storyboardHistoryRouter(&storyboardHistoryStub{}), http.MethodGet, "/mentionable", "")
+
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	assert.Contains(t, rec.Body.String(), "Thor")
+}

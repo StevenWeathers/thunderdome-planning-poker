@@ -2,6 +2,7 @@ package email
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/matcornic/hermes/v2"
 
@@ -117,6 +118,9 @@ func (s *Service) SendItemNotification(n thunderdome.QueuedItemEmail) error {
 	if n.Type == thunderdome.NotificationTypeRoadmapHealth {
 		return s.sendRoadmapNotification(n)
 	}
+	if slices.Contains(thunderdome.StoryboardNotificationTypes, n.Type) {
+		return s.sendStoryboardNotification(n)
+	}
 
 	summary := itemEmailSummary(n)
 	emailBody, err := s.generateBody(
@@ -144,4 +148,58 @@ func (s *Service) SendItemNotification(n thunderdome.QueuedItemEmail) error {
 	}
 
 	return s.send(n.UserName, n.UserEmail, n.ItemKey+" "+n.ItemTitle, emailBody)
+}
+
+// storyboardEmailSummary says what happened on the storyboard, in the way the app's notifications do
+func storyboardEmailSummary(n thunderdome.QueuedItemEmail) string {
+	actor := n.Actor
+	if actor == "" {
+		actor = "Someone"
+	}
+
+	if n.Type == thunderdome.NotificationTypeStoryboardReply {
+		return actor + " replied to your comment on a storyboard story."
+	}
+
+	return actor + " mentioned you in a storyboard story comment."
+}
+
+// storyboardPath is where the storyboard is in the app, relative to its address
+func storyboardPath(n thunderdome.QueuedItemEmail) string {
+	return "storyboard/" + n.StoryboardID
+}
+
+// sendStoryboardNotification emails a person about a comment on a storyboard story
+func (s *Service) sendStoryboardNotification(n thunderdome.QueuedItemEmail) error {
+	intros := []string{storyboardEmailSummary(n)}
+	if n.StoryName != "" {
+		intros = append(intros, fmt.Sprintf("%s, on the storyboard %s.", n.StoryName, n.StoryboardName))
+	} else {
+		intros = append(intros, fmt.Sprintf("On the storyboard %s.", n.StoryboardName))
+	}
+	emailBody, err := s.generateBody(
+		hermes.Body{
+			Name:   n.UserName,
+			Intros: intros,
+			Actions: []hermes.Action{
+				{
+					Instructions: "Open the storyboard to read the comment.",
+					Button: hermes.Button{
+						Color: "#22BC66",
+						Text:  "View Storyboard",
+						Link:  s.Config.AppURL + storyboardPath(n),
+					},
+				},
+			},
+			Outros: []string{
+				"You get this email because of your Thunderdome notification settings. " +
+					"Choose what you are emailed about on your profile: " + s.Config.AppURL + notificationSettingsPath,
+			},
+		},
+	)
+	if err != nil {
+		return fmt.Errorf("generate storyboard email error: %w", err)
+	}
+
+	return s.send(n.UserName, n.UserEmail, n.StoryboardName, emailBody)
 }

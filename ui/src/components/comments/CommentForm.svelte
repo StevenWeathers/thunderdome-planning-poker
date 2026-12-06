@@ -8,9 +8,11 @@
     onSubmit: (comment: string) => void;
     /** writes the comment in the rich text editor and submits HTML */
     rich?: boolean;
+    /** who can be mentioned by typing @, for a rich comment */
+    people?: { id: string; name: string }[];
   }
 
-  let { onSubmit = () => {}, rich = false }: Props = $props();
+  let { onSubmit = () => {}, rich = false, people = [] }: Props = $props();
 
   const viewOnly = useViewOnly();
 
@@ -44,6 +46,7 @@
     <CommentEditor
       label={$LL.writeCommentPlaceholder()}
       submitLabel={$LL.postComment()}
+      {people}
       onSubmit={html => {
         onSubmit(html);
         editorRound++;

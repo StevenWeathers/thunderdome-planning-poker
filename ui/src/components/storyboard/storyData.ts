@@ -28,6 +28,8 @@ export type StoryData = {
   releases: () => StoryboardRelease[];
   /** the user knows the board's facilitators, who may remove what others added */
   isFacilitator: () => boolean;
+  /** the people who can be mentioned in a comment */
+  mentionable: () => { id: string; name: string }[];
   /** the stories that wait on a story, and the ones it waits on */
   relation: (hovered: string, id: string) => 'self' | 'waits-on' | 'blocks' | null;
 };
@@ -42,6 +44,7 @@ const empty: StoryData = {
   storyMap: () => new Map(),
   releases: () => [],
   isFacilitator: () => false,
+  mentionable: () => [],
   relation: () => null,
 };
 

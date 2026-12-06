@@ -89,7 +89,7 @@ func TestLiveCommentOwnership(t *testing.T) {
 			_, err = retros.ItemCommentDelete(r.ID, tt.userID, itemCommentID)
 			check(isAuthor, err, "COMMENT_CHANGE_NOT_ALLOWED")
 
-			_, err = storyboards.AddStoryComment(boardID, author, storyID, "original")
+			_, err = storyboards.AddStoryComment(boardID, author, storyID, "original", "")
 			require.NoError(t, err)
 			storyCommentID := insertID(t, d, `SELECT id FROM thunderdome.storyboard_story_comment
 				WHERE story_id = $1 ORDER BY created_date DESC LIMIT 1`, storyID)

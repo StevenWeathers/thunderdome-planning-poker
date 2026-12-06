@@ -368,26 +368,6 @@ func (d *Service) DeleteStoryboardStories(storyboardID string, userID string, st
 	return goals, nil
 }
 
-// AddStoryComment adds a comment to a story
-func (d *Service) AddStoryComment(storyboardID string, userID string, storyID string, comment string) ([]*thunderdome.StoryboardGoal, error) {
-	if _, err := d.DB.Exec(
-		`INSERT INTO thunderdome.storyboard_story_comment (storyboard_id, story_id, user_id, comment)
-		SELECT s.storyboard_id, s.id, $3::uuid, $4::text
-		FROM thunderdome.storyboard_story s
-		WHERE s.storyboard_id = $1 AND s.id = $2;`,
-		storyboardID,
-		storyID,
-		userID,
-		comment,
-	); err != nil {
-		d.Logger.Error("CALL thunderdome.story_comment_add error", zap.Error(err))
-	}
-
-	goals := d.GetStoryboardGoals(storyboardID)
-
-	return goals, nil
-}
-
 // canModerateStoryComment matches when user $3 wrote the comment (c), facilitates its storyboard (s) or admins its team
 var canModerateStoryComment = `(c.user_id = $3
 	OR EXISTS (SELECT 1 FROM thunderdome.storyboard_facilitator sf WHERE sf.storyboard_id = s.id AND sf.user_id = $3)
@@ -407,26 +387,6 @@ func requireCommentChange(result sql.Result, execErr error) error {
 	}
 
 	return nil
-}
-
-// EditStoryComment edits a story comment
-func (d *Service) EditStoryComment(storyboardID string, userID string, commentID string, comment string) ([]*thunderdome.StoryboardGoal, error) {
-	result, err := d.DB.Exec(
-		`UPDATE thunderdome.storyboard_story_comment c SET comment = $4
-		FROM thunderdome.storyboard s
-		WHERE c.id = $1 AND c.storyboard_id = $2 AND s.id = c.storyboard_id AND `+canModerateStoryComment+`;`,
-		commentID,
-		storyboardID,
-		userID,
-		comment,
-	)
-	if err := requireCommentChange(result, err); err != nil {
-		return nil, err
-	}
-
-	goals := d.GetStoryboardGoals(storyboardID)
-
-	return goals, nil
 }
 
 // DeleteStoryComment deletes a story comment

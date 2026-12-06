@@ -2,6 +2,7 @@
   import Modal from '../global/Modal.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import { FileJson, FileSpreadsheet, FileCode, Download, Copy, Check } from '@lucide/svelte';
+  import { htmlToText } from '../integration/htmlToText';
   import type { Storyboard } from '../../types/storyboard';
 
   interface Props {
@@ -136,7 +137,8 @@
           if (s.comments && s.comments.length) {
             xml += '\n        <comments>';
             s.comments.forEach(cm => {
-              xml += `\n          <comment id="${esc(cm.id)}">${esc(cm.comment)}</comment>`;
+              const parent = cm.parent_id ? ` parent="${esc(cm.parent_id)}"` : '';
+              xml += `\n          <comment id="${esc(cm.id)}"${parent}>${esc(htmlToText(cm.comment))}</comment>`;
             });
             xml += '\n        </comments>';
           }

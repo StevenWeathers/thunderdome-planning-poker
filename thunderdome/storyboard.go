@@ -172,6 +172,9 @@ type StoryComment struct {
 	Comment     string `json:"comment"`
 	CreateDate  string `json:"created_date"`
 	UpdatedDate string `json:"updated_date"`
+	// ParentID is the comment this replies to, empty for one that starts a thread
+	ParentID  *string                 `json:"parent_id"`
+	Reactions []*StoryCommentReaction `json:"reactions"`
 }
 
 // StoryboardPersona A storyboards personas
