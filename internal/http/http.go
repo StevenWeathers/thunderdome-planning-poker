@@ -137,6 +137,9 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	}
 	retroSvc.RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypeRetro))
 	storyboardSvc.RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypeStoryboard))
+	if a.Config.FeatureStoryboard {
+		pokerSvc.EnableStoryboardEstimates(a.StoryboardDataSvc, storyboardSvc.StoryPointsChanged)
+	}
 
 	a.userSockets = []socketRevoker{pokerSvc, retroSvc, storyboardSvc, checkinSvc, projectLiveSvc}
 	a.teamSockets = []membershipRevoker{checkinSvc, projectLiveSvc}
@@ -808,6 +811,9 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/attachments/{attachmentId}", a.userOnly(a.storyboardUserOnly(a.handleGetStoryboardStoryAttachment())))
 		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}/attachments/{attachmentId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryAttachmentDelete(storyboardSvc))))
 		router.Handle("DELETE "+prefix+"/api/storyboards/{storyboardId}/stories/{storyId}", a.userOnly(a.storyboardUserOnly(a.handleStoryboardStoryDelete(storyboardSvc))))
+		if a.Config.FeaturePoker {
+			router.Handle("POST "+prefix+"/api/storyboards/{storyboardId}/poker", a.userOnly(a.storyboardUserOnly(a.handleStoryboardPokerSend(pokerSvc, storyboardSvc))))
+		}
 		// Storyboard websocket
 		router.Handle(""+prefix+"/api/storyboard/{storyboardId}", storyboardSvc.ServeWs())
 	}

@@ -20,16 +20,21 @@ export function useReleases(): () => StoryboardRelease[] {
 export type StoryRollup = {
   /** the numeric story points added up, as a goal's estimate is */
   points: number;
+  /** the points of the stories that are closed, which the progress is measured by */
+  closedPoints: number;
   open: number;
   closed: number;
 };
 
 export function rollupStories(stories: StoryboardStory[]): StoryRollup {
-  const rollup: StoryRollup = { points: 0, open: 0, closed: 0 };
+  const rollup: StoryRollup = { points: 0, closedPoints: 0, open: 0, closed: 0 };
   for (const story of stories) {
     const points = parseStoryboardPoints(story.points);
     if (points !== null) {
       rollup.points += points;
+      if (story.closed) {
+        rollup.closedPoints += points;
+      }
     }
     if (story.closed) {
       rollup.closed += 1;

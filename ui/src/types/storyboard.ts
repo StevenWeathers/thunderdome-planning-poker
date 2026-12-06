@@ -131,6 +131,8 @@ export type StoryboardStory = {
   author_id?: string | null;
   /** hidden from the person, so everything but its color is blank */
   masked?: boolean;
+  /** the Poker Planning game the story was last sent to */
+  poker_game_id?: string | null;
 };
 
 export type StoryboardUser = {

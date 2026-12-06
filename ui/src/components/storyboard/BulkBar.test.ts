@@ -4,6 +4,7 @@ import { render } from 'vitest-browser-svelte';
 
 import BulkBar from './BulkBar.svelte';
 import BoardViewHarness from './BoardViewHarness.test.svelte';
+import SendToPokerHarness from './SendToPokerHarness.test.svelte';
 import { BoardView } from './boardView.svelte';
 
 const colorLegend = [
@@ -150,5 +151,40 @@ describe('BulkBar', () => {
 
     expect(view.selecting).toBe(false);
     expect(view.selected).toEqual([]);
+  });
+});
+
+describe('BulkBar sending to Poker Planning', () => {
+  const renderWithSend = (selected: string[], send: ReturnType<typeof vi.fn> | null) => {
+    const view = new BoardView();
+    view.startSelecting();
+    view.selectStories(selected);
+    render(SendToPokerHarness, {
+      send,
+      view,
+      component: BulkBar,
+      componentProps: { colorLegend, releases, visibleIds: ['s1', 's2', 's3'], sendSocketEvent: vi.fn() },
+    });
+  };
+
+  it('sends the selected stories', async () => {
+    const send = vi.fn();
+    renderWithSend(['s1', 's2'], send);
+
+    await userEvent.click(page.getByTestId('bulk-send-to-poker'));
+
+    expect(send).toHaveBeenCalledWith('Selected stories', ['s1', 's2']);
+  });
+
+  it('has nothing to send until stories are selected', async () => {
+    renderWithSend([], vi.fn());
+
+    await expect.element(page.getByTestId('bulk-send-to-poker')).toBeDisabled();
+  });
+
+  it('offers nothing where stories can not be sent', async () => {
+    renderWithSend(['s1'], null);
+
+    expect(page.getByTestId('bulk-send-to-poker').query()).toBeNull();
   });
 });

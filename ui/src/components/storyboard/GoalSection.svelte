@@ -10,9 +10,12 @@
     SendToBack,
     Settings,
     Trash,
+    Vote,
   } from '@lucide/svelte';
   import GoalEstimate from '../../components/storyboard/GoalEstimate.svelte';
   import StoryRollup from './StoryRollup.svelte';
+  import StoryProgress from './StoryProgress.svelte';
+  import { useSendToPoker } from './sendToPoker';
   import { goalStories } from './releases';
   import { useBoardView } from './boardView.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
@@ -51,6 +54,13 @@
   }: Props = $props();
 
   const view = useBoardView();
+  const sendToPoker = useSendToPoker();
+  // stories a brainstorm still hides from some can't be sent
+  const sendableIds = $derived(goalStories(goal).filter(story => !story.hidden).map(story => story.id));
+  const sendGoalToPoker = (toggleSubmenu?: () => void) => () => {
+    sendToPoker()?.(goal.name, sendableIds);
+    toggleSubmenu?.();
+  };
   // kept for the person on this device, so that a goal stays as it was left
   const collapsed = $derived(view.isGoalCollapsed(goal.id));
   let showDeleteConfirmation = $state(false);
@@ -182,7 +192,10 @@
         <button onclick={toggleCollapse} class="inline-flex items-center gap-3 group">
           <span>{goal.name}</span>
           <GoalEstimate columns={goal.columns} />
-          <span class="text-base font-normal"><StoryRollup stories={goalStories(goal)} showPoints={false} /></span>
+          <span class="inline-flex flex-wrap items-center gap-x-3 text-base font-normal">
+            <StoryRollup stories={goalStories(goal)} showPoints={false} />
+            <StoryProgress stories={goalStories(goal)} />
+          </span>
         </button>
       </h2>
     </div>
@@ -234,6 +247,14 @@
                 icon={ArrowUpDown}
                 label={$LL.storyboardEditGoalsOrder()}
               />
+              {#if sendToPoker() && sendableIds.length > 0}
+                <SubMenuItem
+                  onClickHandler={sendGoalToPoker(toggleSubmenu)}
+                  testId="goal-send-to-poker"
+                  icon={Vote}
+                  label={$LL.storyboardSendToPoker()}
+                />
+              {/if}
               {#if goal.columns.length > 0}
                 <SubMenuItem
                   onClickHandler={startColumnSelection(toggleSubmenu)}

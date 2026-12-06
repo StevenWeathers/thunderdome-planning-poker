@@ -252,7 +252,9 @@ func (d *Service) GetStoryboardGoals(storyboardID string) []*thunderdome.Storybo
                         FROM thunderdome.storyboard_story_criterion sc2 WHERE sc2.story_id = ss.id) AS criteria,
                     (SELECT COALESCE(json_agg(sd.depends_on_id ORDER BY sd.depends_on_id), '[]')
                         FROM thunderdome.storyboard_story_dependency sd WHERE sd.story_id = ss.id) AS depends_on,
-                    (SELECT count(*) FROM thunderdome.storyboard_story_attachment sa WHERE sa.story_id = ss.id) AS attachment_count
+                    (SELECT count(*) FROM thunderdome.storyboard_story_attachment sa WHERE sa.story_id = ss.id) AS attachment_count,
+                    (SELECT m.poker_id FROM thunderdome.poker_story_storyboard m
+                        WHERE m.storyboard_story_id = ss.id ORDER BY m.created_date DESC LIMIT 1) AS poker_game_id
                 FROM thunderdome.storyboard_story ss
                 LEFT JOIN thunderdome.storyboard_story_comment stcm ON stcm.story_id = ss.id
                 GROUP BY ss.id

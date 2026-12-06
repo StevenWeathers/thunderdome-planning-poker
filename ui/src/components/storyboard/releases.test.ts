@@ -26,19 +26,20 @@ describe('rollupStories', () => {
       story({ points: '5', closed: true, status: 'done' }),
     ]);
 
-    expect(rollup).toEqual({ points: 8.5, open: 1, closed: 2 });
+    expect(rollup).toEqual({ points: 8.5, closedPoints: 5.5, open: 1, closed: 2 });
   });
 
   it('leaves out points that are not numbers, as a goal does', () => {
     expect(rollupStories([story({ points: 'M' }), story({ points: '' }), story({ points: '2' })])).toEqual({
       points: 2,
+      closedPoints: 0,
       open: 3,
       closed: 0,
     });
   });
 
   it('has nothing to count without stories', () => {
-    expect(rollupStories([])).toEqual({ points: 0, open: 0, closed: 0 });
+    expect(rollupStories([])).toEqual({ points: 0, closedPoints: 0, open: 0, closed: 0 });
   });
 });
 
