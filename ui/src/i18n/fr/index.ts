@@ -166,24 +166,27 @@ const fr: Translation = {
   exportCopyMarkdown: 'Copier le Markdown',
   exportPdf: 'Exporter en PDF',
   retroBoard: 'Tableau de la rétro',
-  retroPublishConfluence: 'Publier dans Confluence',
-  retroPublishTitle: 'Publier dans Confluence',
+  retroPublishConfluence: 'Publier dans Confluence/GitLab Wiki',
+  retroPublishTitle: 'Publier dans Confluence/GitLab Wiki',
   retroPublishNoConnection:
-    'Vous n’avez aucune connexion Confluence pouvant créer des pages. Connectez-en une, avec les modifications autorisées, dans votre profil.',
-  retroPublishConnection: 'Choisir une connexion Confluence',
+    'Vous n’avez aucune connexion Confluence/GitLab Wiki pouvant créer des pages. Connectez-en une, avec les modifications autorisées, dans votre profil.',
+  retroPublishConnection: 'Choisir une connexion Confluence/GitLab Wiki',
   retroPublishSpaceSearch: 'Rechercher des espaces',
   retroPublishSpace: 'Espace',
+  retroPublishNoSpaces: 'Aucun espace trouvé.',
+  retroPublishNoSpacesGitLab:
+    'Aucun projet trouvé. Le jeton nécessite le scope api, et son utilisateur doit avoir au moins le rôle Developer dans un projet pour publier dans son wiki.',
   retroPublishParentSearch: 'Rechercher des pages parentes',
   retroPublishParent: 'Page parente',
   retroPublishTopOfSpace: 'Racine de l’espace (sans page parente)',
   retroPublishPageTitle: 'Titre de la page',
   retroPublishNotice:
-    'Les retours et les actions de cette rétro sont envoyés à Confluence sous forme de nouvelle page.',
+    'Les retours et les actions de cette rétro sont envoyés à Confluence/GitLab Wiki sous forme de nouvelle page.',
   retroPublishSubmit: 'Publier',
-  retroPublished: 'Publié dans Confluence',
+  retroPublished: 'Publié dans Confluence/GitLab Wiki',
   retroPublishErrorInvalid: 'Cette page ne peut pas être publiée. Vérifiez l’espace, la page parente et le titre.',
   retroPublishErrorUnknown:
-    'Confluence n’a pas répondu, la page a donc peut-être été créée. Vérifiez l’espace avant de réessayer.',
+    'Confluence/GitLab Wiki n’a pas répondu, la page a donc peut-être été créée. Vérifiez l’espace avant de réessayer.',
   connectionAddressHintConfluence: 'https://votreequipe.atlassian.net, ou l’adresse de votre Confluence Data Center',
   connectionTokenHintConfluence:
     'Un jeton d’API (Cloud) ou un jeton d’accès personnel (Data Center) pouvant créer des pages. Stocké chiffré et jamais réaffiché',
@@ -2246,6 +2249,8 @@ const fr: Translation = {
   connectionAddressHintGitLab: 'https://gitlab.com, ou l’adresse de votre GitLab auto-hébergé',
   connectionTokenHintGitLab:
     'Un jeton d’accès personnel, de projet ou de groupe avec la portée read_api. Stocké chiffré et jamais réaffiché',
+  connectionTokenHintGitLabWiki:
+    'Pour publier des rétros dans le wiki d’un projet, le jeton a besoin du scope api au lieu de read_api, et son utilisateur doit avoir au moins le rôle Developer dans le projet.',
   gitlabImportTitle: 'Importer depuis GitLab',
   gitlabImportSelect: 'Sélectionnez une connexion GitLab',
   gitlabImportNoConnection: 'Ajoutez une connexion GitLab pour importer des stories.',

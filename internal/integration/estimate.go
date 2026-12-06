@@ -254,6 +254,8 @@ func (s *Service) writeError(ctx context.Context, conn thunderdome.Connection, e
 		return thunderdome.ErrConnectionAddressNotAllowed
 	case errors.As(err, &refused):
 		return refused
+	case errors.Is(err, thunderdome.ErrPageInvalid):
+		return thunderdome.ErrPageInvalid
 	default:
 		s.Logger.Ctx(ctx).Warn("connection write failed", zap.Error(err), zap.String("connection_id", conn.ID))
 		return thunderdome.ErrConnectionFailed

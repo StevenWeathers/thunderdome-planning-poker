@@ -11,9 +11,11 @@ import (
 )
 
 var (
-	// a space key, which a personal space starts with ~ and may hold the account's ID
-	spaceKeyPattern = regexp.MustCompile(`^[~A-Za-z0-9_.:-]{1,255}$`)
-	pageIDPattern   = regexp.MustCompile(`^[0-9]{1,20}$`)
+	// a space key, which a personal space starts with ~ and may hold the account's ID, and a GitLab project's is its
+	// path, with slashes
+	spaceKeyPattern = regexp.MustCompile(`^[~A-Za-z0-9_.:/-]{1,255}$`)
+	// a page's ID, a number for Confluence and a path for a GitLab wiki. Each tool checks what it is given further.
+	pageIDPattern = regexp.MustCompile(`^[^\s]{1,255}$`)
 )
 
 // Spaces lists the spaces of a wiki the actor could make a page in

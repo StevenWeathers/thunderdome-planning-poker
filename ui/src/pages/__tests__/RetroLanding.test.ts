@@ -33,9 +33,11 @@ describe('Retro Landing page', () => {
       .toBeInTheDocument();
   });
 
-  it('says which plans include publishing to Confluence', async () => {
+  it('says which plans include publishing to Confluence or GitLab Wiki', async () => {
     render(RetroLanding);
 
-    await expect.element(page.getByText(/publish the retro to Confluence \(paid plans\)/)).toBeInTheDocument();
+    await expect
+      .element(page.getByText(/publish the retro to Confluence or GitLab Wiki \(paid plans\)/))
+      .toBeInTheDocument();
   });
 });

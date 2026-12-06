@@ -241,8 +241,9 @@ still delete your connections after a subscription ends.
   import from. A classic token needs `repo`, or `public_repo` where the repositories are public. If your organization
   uses SAML single sign-on, authorize the token for it on GitHub. GitHub connections only read.
 - **GitLab:** `https://gitlab.com`, which is filled in, or the address of your self-managed GitLab (such as
-  `https://gitlab.example.com`), and a personal, project or group access token with the `read_api` scope. GitLab
-  connections only read.
+  `https://gitlab.example.com`), and a personal, project or group access token with the `read_api` scope. Issues are
+  only read. To publish retros to a project's wiki, the token needs the `api` scope and at least the Developer role in
+  the project, and **Allow Thunderdome to create or update pages** ticked.
 - **Forgejo / Gitea:** the address of your instance, such as `https://codeberg.org` or `https://git.example.com`, and an
   access token (in the instance's settings under Applications) that can read issues and repositories. Forgejo and Gitea
   are supported, and Gogs may work for what is read but isn't tested. Connections only read.
@@ -255,8 +256,8 @@ still delete your connections after a subscription ends.
   access token that can create pages in the spaces you publish to. It also needs updates allowed.
 
 A new connection only reads. Tick **Allow Thunderdome to update issues**, or choose **Allow updates** later, to let
-a Jira or Linear connection send estimates, or a Confluence connection publish pages. Estimates can be sent to Jira and
-Linear, and not to GitHub, GitLab or Forgejo.
+a Jira or Linear connection send estimates, or a Confluence or GitLab connection publish pages. Estimates can be sent
+to Jira and Linear, and not to GitHub, GitLab or Forgejo.
 
 A connection is yours alone: other people can't use it. A global admin can see that it exists and delete it. The token
 is stored encrypted and is never shown again, and API keys can't be used to manage connections.
@@ -537,7 +538,7 @@ Retrospectives happen in phases. The first phase is the Prime Directive. You may
 5. Action Items  
    Add Action Items, the grouping and voting phases become locked.
 6. Done  
-   The results are listed by category, ready to export or publish to Confluence. **Retro Board** shows the board the retro was run on.
+   The results are listed by category, ready to export or publish to Confluence or a GitLab wiki. **Retro Board** shows the board the retro was run on.
 
 ![Retrospective](img/retrospective.png)
 
@@ -545,14 +546,17 @@ When a retro is completed, an overview of its items and action items is emailed 
 email address (guests have none), if the instance has SMTP enabled. On the **Notifications** tab of your
 [Profile](#profile), turn off the retro choice to stop receiving them. It is on until you turn it off.
 
-#### Publish a Retro to Confluence (premium only)
+#### Publish a Retro to Confluence or GitLab Wiki (premium only)
 
-Add a [connection](#connections-premium-only) to your Confluence first, with updates allowed. When a retro is Done, the
-facilitator sees **Publish to Confluence** beside the export buttons. Choose the connection, the space and, if the page
-should go under another, its parent page (search by title), then check the page title, which starts as the retro's name.
+Add a [connection](#connections-premium-only) to your Confluence or GitLab first, with updates allowed. When a retro is
+Done, the facilitator sees **Publish to Confluence/GitLab Wiki** beside the export buttons. Choose the connection, the
+space (for GitLab, the project whose wiki gets the page) and, if the page should go under another, its parent page
+(search by title), then check the page title, which starts as the retro's name.
 **Publish** makes a new page with the feedback of each column, and the action items as tasks with who they are for and
 whether they are done, and links to it. The page is made from the retro as it is stored, and what you type is only its
-title and place. Confluence refuses a title the space already has, in which case change the title and publish again.
+title and place. For GitLab, only projects where the connection's token user has at least the Developer role are listed,
+and the token needs the `api` scope (`read_api` can't write). If no projects are listed, check both, and that the
+project's wiki is enabled. Confluence and GitLab refuse a title the space already has, in which case change the title and publish again.
 
 ### Create a Retro
 

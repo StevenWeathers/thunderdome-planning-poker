@@ -166,23 +166,26 @@ const fa: Translation = {
   exportCopyMarkdown: 'کپی Markdown',
   exportPdf: 'خروجی PDF',
   retroBoard: 'برد رترو',
-  retroPublishConfluence: 'انتشار در Confluence',
-  retroPublishTitle: 'انتشار در Confluence',
+  retroPublishConfluence: 'انتشار در Confluence/GitLab Wiki',
+  retroPublishTitle: 'انتشار در Confluence/GitLab Wiki',
   retroPublishNoConnection:
-    'شما اتصال Confluence ای که بتواند صفحه بسازد ندارید. در نمایه خود یکی را با اجازه تغییرات متصل کنید.',
-  retroPublishConnection: 'یک اتصال Confluence انتخاب کنید',
+    'شما اتصال Confluence/GitLab Wiki ای که بتواند صفحه بسازد ندارید. در نمایه خود یکی را با اجازه تغییرات متصل کنید.',
+  retroPublishConnection: 'یک اتصال Confluence/GitLab Wiki انتخاب کنید',
   retroPublishSpaceSearch: 'جستجوی فضاها',
   retroPublishSpace: 'فضا',
+  retroPublishNoSpaces: 'فضایی پیدا نشد.',
+  retroPublishNoSpacesGitLab:
+    'پروژه‌ای پیدا نشد. توکن به دامنه api نیاز دارد و کاربر آن باید در یک پروژه حداقل نقش Developer را داشته باشد تا بتواند در ویکی آن منتشر کند.',
   retroPublishParentSearch: 'جستجوی صفحه‌های والد',
   retroPublishParent: 'صفحه والد',
   retroPublishTopOfSpace: 'بالاترین سطح فضا (بدون صفحه والد)',
   retroPublishPageTitle: 'عنوان صفحه',
-  retroPublishNotice: 'بازخوردها و اقدامات این رترو به‌صورت یک صفحه جدید به Confluence فرستاده می‌شود.',
+  retroPublishNotice: 'بازخوردها و اقدامات این رترو به‌صورت یک صفحه جدید به Confluence/GitLab Wiki فرستاده می‌شود.',
   retroPublishSubmit: 'انتشار',
-  retroPublished: 'در Confluence منتشر شد',
+  retroPublished: 'در Confluence/GitLab Wiki منتشر شد',
   retroPublishErrorInvalid: 'این صفحه را نمی‌توان منتشر کرد. فضا، صفحه والد و عنوان را بررسی کنید.',
   retroPublishErrorUnknown:
-    'Confluence پاسخ نداد، پس ممکن است صفحه ساخته شده باشد. پیش از تلاش دوباره فضا را بررسی کنید.',
+    'Confluence/GitLab Wiki پاسخ نداد، پس ممکن است صفحه ساخته شده باشد. پیش از تلاش دوباره فضا را بررسی کنید.',
   connectionAddressHintConfluence: 'https://yourteam.atlassian.net یا نشانی Confluence Data Center شما',
   connectionTokenHintConfluence:
     'یک توکن API (Cloud) یا توکن دسترسی شخصی (Data Center) که بتواند صفحه بسازد. رمزگذاری‌شده ذخیره می‌شود و دیگر نمایش داده نمی‌شود',
@@ -2208,6 +2211,8 @@ const fa: Translation = {
   connectionAddressHintGitLab: 'https://gitlab.com یا نشانی GitLab خودمیزبان شما',
   connectionTokenHintGitLab:
     'یک توکن دسترسی شخصی، پروژه یا گروه با دامنه read_api. به‌صورت رمزگذاری‌شده ذخیره می‌شود و دیگر نمایش داده نمی‌شود',
+  connectionTokenHintGitLabWiki:
+    'برای انتشار رتروها در ویکی پروژه، توکن به جای read_api به دامنه api نیاز دارد و کاربر آن باید در پروژه حداقل نقش Developer را داشته باشد.',
   gitlabImportTitle: 'درون‌ریزی از GitLab',
   gitlabImportSelect: 'یک اتصال GitLab انتخاب کنید',
   gitlabImportNoConnection: 'برای درون‌ریزی داستان‌ها یک اتصال GitLab اضافه کنید.',

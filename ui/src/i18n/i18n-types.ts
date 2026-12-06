@@ -684,19 +684,19 @@ type RootTranslation = {
 	 */
 	retroBoard: string
 	/**
-	 * P​u​b​l​i​s​h​ ​t​o​ ​C​o​n​f​l​u​e​n​c​e
+	 * P​u​b​l​i​s​h​ ​t​o​ ​C​o​n​f​l​u​e​n​c​e​/​G​i​t​L​a​b​ ​W​i​k​i
 	 */
 	retroPublishConfluence: string
 	/**
-	 * P​u​b​l​i​s​h​ ​t​o​ ​C​o​n​f​l​u​e​n​c​e
+	 * P​u​b​l​i​s​h​ ​t​o​ ​C​o​n​f​l​u​e​n​c​e​/​G​i​t​L​a​b​ ​W​i​k​i
 	 */
 	retroPublishTitle: string
 	/**
-	 * Y​o​u​ ​h​a​v​e​ ​n​o​ ​C​o​n​f​l​u​e​n​c​e​ ​c​o​n​n​e​c​t​i​o​n​ ​t​h​a​t​ ​c​a​n​ ​m​a​k​e​ ​p​a​g​e​s​.​ ​C​o​n​n​e​c​t​ ​o​n​e​,​ ​a​l​l​o​w​i​n​g​ ​u​p​d​a​t​e​s​,​ ​o​n​ ​y​o​u​r​ ​p​r​o​f​i​l​e​.
+	 * Y​o​u​ ​h​a​v​e​ ​n​o​ ​C​o​n​f​l​u​e​n​c​e​/​G​i​t​L​a​b​ ​W​i​k​i​ ​c​o​n​n​e​c​t​i​o​n​ ​t​h​a​t​ ​c​a​n​ ​m​a​k​e​ ​p​a​g​e​s​.​ ​C​o​n​n​e​c​t​ ​o​n​e​,​ ​a​l​l​o​w​i​n​g​ ​u​p​d​a​t​e​s​,​ ​o​n​ ​y​o​u​r​ ​p​r​o​f​i​l​e​.
 	 */
 	retroPublishNoConnection: string
 	/**
-	 * S​e​l​e​c​t​ ​a​ ​C​o​n​f​l​u​e​n​c​e​ ​c​o​n​n​e​c​t​i​o​n
+	 * S​e​l​e​c​t​ ​a​ ​C​o​n​f​l​u​e​n​c​e​/​G​i​t​L​a​b​ ​W​i​k​i​ ​c​o​n​n​e​c​t​i​o​n
 	 */
 	retroPublishConnection: string
 	/**
@@ -707,6 +707,14 @@ type RootTranslation = {
 	 * S​p​a​c​e
 	 */
 	retroPublishSpace: string
+	/**
+	 * N​o​ ​s​p​a​c​e​s​ ​f​o​u​n​d​.
+	 */
+	retroPublishNoSpaces: string
+	/**
+	 * N​o​ ​p​r​o​j​e​c​t​s​ ​f​o​u​n​d​.​ ​T​h​e​ ​t​o​k​e​n​ ​n​e​e​d​s​ ​t​h​e​ ​a​p​i​ ​s​c​o​p​e​,​ ​a​n​d​ ​i​t​s​ ​u​s​e​r​ ​n​e​e​d​s​ ​t​h​e​ ​D​e​v​e​l​o​p​e​r​ ​r​o​l​e​ ​o​r​ ​h​i​g​h​e​r​ ​i​n​ ​a​ ​p​r​o​j​e​c​t​ ​t​o​ ​p​u​b​l​i​s​h​ ​t​o​ ​i​t​s​ ​w​i​k​i​.
+	 */
+	retroPublishNoSpacesGitLab: string
 	/**
 	 * S​e​a​r​c​h​ ​p​a​r​e​n​t​ ​p​a​g​e​s
 	 */
@@ -724,7 +732,7 @@ type RootTranslation = {
 	 */
 	retroPublishPageTitle: string
 	/**
-	 * T​h​e​ ​f​e​e​d​b​a​c​k​ ​a​n​d​ ​a​c​t​i​o​n​ ​i​t​e​m​s​ ​o​f​ ​t​h​i​s​ ​r​e​t​r​o​ ​a​r​e​ ​s​e​n​t​ ​t​o​ ​C​o​n​f​l​u​e​n​c​e​ ​a​s​ ​a​ ​n​e​w​ ​p​a​g​e​.
+	 * T​h​e​ ​f​e​e​d​b​a​c​k​ ​a​n​d​ ​a​c​t​i​o​n​ ​i​t​e​m​s​ ​o​f​ ​t​h​i​s​ ​r​e​t​r​o​ ​a​r​e​ ​s​e​n​t​ ​t​o​ ​C​o​n​f​l​u​e​n​c​e​/​G​i​t​L​a​b​ ​W​i​k​i​ ​a​s​ ​a​ ​n​e​w​ ​p​a​g​e​.
 	 */
 	retroPublishNotice: string
 	/**
@@ -732,7 +740,7 @@ type RootTranslation = {
 	 */
 	retroPublishSubmit: string
 	/**
-	 * P​u​b​l​i​s​h​e​d​ ​t​o​ ​C​o​n​f​l​u​e​n​c​e
+	 * P​u​b​l​i​s​h​e​d​ ​t​o​ ​C​o​n​f​l​u​e​n​c​e​/​G​i​t​L​a​b​ ​W​i​k​i
 	 */
 	retroPublished: string
 	/**
@@ -740,7 +748,7 @@ type RootTranslation = {
 	 */
 	retroPublishErrorInvalid: string
 	/**
-	 * C​o​n​f​l​u​e​n​c​e​ ​d​i​d​ ​n​o​t​ ​a​n​s​w​e​r​,​ ​s​o​ ​t​h​e​ ​p​a​g​e​ ​m​a​y​ ​h​a​v​e​ ​b​e​e​n​ ​m​a​d​e​.​ ​C​h​e​c​k​ ​t​h​e​ ​s​p​a​c​e​ ​b​e​f​o​r​e​ ​t​r​y​i​n​g​ ​a​g​a​i​n​.
+	 * C​o​n​f​l​u​e​n​c​e​/​G​i​t​L​a​b​ ​W​i​k​i​ ​d​i​d​ ​n​o​t​ ​a​n​s​w​e​r​,​ ​s​o​ ​t​h​e​ ​p​a​g​e​ ​m​a​y​ ​h​a​v​e​ ​b​e​e​n​ ​m​a​d​e​.​ ​C​h​e​c​k​ ​t​h​e​ ​s​p​a​c​e​ ​b​e​f​o​r​e​ ​t​r​y​i​n​g​ ​a​g​a​i​n​.
 	 */
 	retroPublishErrorUnknown: string
 	/**
@@ -8930,6 +8938,10 @@ type RootTranslation = {
 	 */
 	connectionTokenHintGitLab: string
 	/**
+	 * T​o​ ​p​u​b​l​i​s​h​ ​r​e​t​r​o​s​ ​t​o​ ​a​ ​p​r​o​j​e​c​t​ ​w​i​k​i​,​ ​t​h​e​ ​t​o​k​e​n​ ​n​e​e​d​s​ ​t​h​e​ ​a​p​i​ ​s​c​o​p​e​ ​i​n​s​t​e​a​d​ ​o​f​ ​r​e​a​d​_​a​p​i​,​ ​a​n​d​ ​i​t​s​ ​u​s​e​r​ ​n​e​e​d​s​ ​t​h​e​ ​D​e​v​e​l​o​p​e​r​ ​r​o​l​e​ ​o​r​ ​h​i​g​h​e​r​ ​i​n​ ​t​h​e​ ​p​r​o​j​e​c​t​.
+	 */
+	connectionTokenHintGitLabWiki: string
+	/**
 	 * I​m​p​o​r​t​ ​f​r​o​m​ ​G​i​t​L​a​b
 	 */
 	gitlabImportTitle: string
@@ -11962,19 +11974,19 @@ export type TranslationFunctions = {
 	 */
 	retroBoard: () => LocalizedString
 	/**
-	 * Publish to Confluence
+	 * Publish to Confluence/GitLab Wiki
 	 */
 	retroPublishConfluence: () => LocalizedString
 	/**
-	 * Publish to Confluence
+	 * Publish to Confluence/GitLab Wiki
 	 */
 	retroPublishTitle: () => LocalizedString
 	/**
-	 * You have no Confluence connection that can make pages. Connect one, allowing updates, on your profile.
+	 * You have no Confluence/GitLab Wiki connection that can make pages. Connect one, allowing updates, on your profile.
 	 */
 	retroPublishNoConnection: () => LocalizedString
 	/**
-	 * Select a Confluence connection
+	 * Select a Confluence/GitLab Wiki connection
 	 */
 	retroPublishConnection: () => LocalizedString
 	/**
@@ -11985,6 +11997,14 @@ export type TranslationFunctions = {
 	 * Space
 	 */
 	retroPublishSpace: () => LocalizedString
+	/**
+	 * No spaces found.
+	 */
+	retroPublishNoSpaces: () => LocalizedString
+	/**
+	 * No projects found. The token needs the api scope, and its user needs the Developer role or higher in a project to publish to its wiki.
+	 */
+	retroPublishNoSpacesGitLab: () => LocalizedString
 	/**
 	 * Search parent pages
 	 */
@@ -12002,7 +12022,7 @@ export type TranslationFunctions = {
 	 */
 	retroPublishPageTitle: () => LocalizedString
 	/**
-	 * The feedback and action items of this retro are sent to Confluence as a new page.
+	 * The feedback and action items of this retro are sent to Confluence/GitLab Wiki as a new page.
 	 */
 	retroPublishNotice: () => LocalizedString
 	/**
@@ -12010,7 +12030,7 @@ export type TranslationFunctions = {
 	 */
 	retroPublishSubmit: () => LocalizedString
 	/**
-	 * Published to Confluence
+	 * Published to Confluence/GitLab Wiki
 	 */
 	retroPublished: () => LocalizedString
 	/**
@@ -12018,7 +12038,7 @@ export type TranslationFunctions = {
 	 */
 	retroPublishErrorInvalid: () => LocalizedString
 	/**
-	 * Confluence did not answer, so the page may have been made. Check the space before trying again.
+	 * Confluence/GitLab Wiki did not answer, so the page may have been made. Check the space before trying again.
 	 */
 	retroPublishErrorUnknown: () => LocalizedString
 	/**
@@ -19959,6 +19979,10 @@ export type TranslationFunctions = {
 	 * A personal, project or group access token with the read_api scope. Stored encrypted and never shown again
 	 */
 	connectionTokenHintGitLab: () => LocalizedString
+	/**
+	 * To publish retros to a project wiki, the token needs the api scope instead of read_api, and its user needs the Developer role or higher in the project.
+	 */
+	connectionTokenHintGitLabWiki: () => LocalizedString
 	/**
 	 * Import from GitLab
 	 */

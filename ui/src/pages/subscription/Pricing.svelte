@@ -111,7 +111,7 @@
         { text: 'Download the results as Markdown' },
       ],
       premium: [
-        { text: 'Publish the results to Confluence as a new page', tier: 'individual' },
+        { text: 'Publish the results to Confluence or GitLab Wiki as a new page', tier: 'individual' },
         { text: 'Create Jira issues from action items', tier: 'individual' },
         { text: 'Custom Retrospective Templates', tier: 'team' },
         { text: 'Custom tags for retrospective brainstorm items', tier: 'team' },

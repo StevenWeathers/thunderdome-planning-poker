@@ -259,7 +259,7 @@
           '<strong>Import issues</strong> into Poker Planning, and into Projects from Jira, GitHub, GitLab, Forgejo or Linear, or a CSV or Jira XML file',
           '<strong>Write estimates back</strong> to Jira or Linear once the team agrees',
           '<strong>Create Jira issues</strong> from retro action items and story map stories',
-          '<strong>Publish retrospectives</strong> to Confluence as a new page',
+          '<strong>Publish retrospectives</strong> to Confluence or GitLab Wiki as a new page',
         ]}
         shot={{ name: 'poker_import', alt: 'Choosing where to import Poker Planning stories from' }}
       />

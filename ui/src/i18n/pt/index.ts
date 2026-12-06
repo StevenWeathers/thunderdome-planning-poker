@@ -166,23 +166,27 @@ const pt: Translation = {
   exportCopyMarkdown: 'Copiar Markdown',
   exportPdf: 'Exportar PDF',
   retroBoard: 'Quadro da retrospectiva',
-  retroPublishConfluence: 'Publicar no Confluence',
-  retroPublishTitle: 'Publicar no Confluence',
+  retroPublishConfluence: 'Publicar no Confluence/GitLab Wiki',
+  retroPublishTitle: 'Publicar no Confluence/GitLab Wiki',
   retroPublishNoConnection:
-    'Você não tem nenhuma conexão do Confluence que possa criar páginas. Conecte uma, permitindo alterações, no seu perfil.',
-  retroPublishConnection: 'Selecione uma conexão do Confluence',
+    'Você não tem nenhuma conexão do Confluence/GitLab Wiki que possa criar páginas. Conecte uma, permitindo alterações, no seu perfil.',
+  retroPublishConnection: 'Selecione uma conexão do Confluence/GitLab Wiki',
   retroPublishSpaceSearch: 'Pesquisar espaços',
   retroPublishSpace: 'Espaço',
+  retroPublishNoSpaces: 'Nenhum espaço encontrado.',
+  retroPublishNoSpacesGitLab:
+    'Nenhum projeto encontrado. O token precisa do escopo api, e o seu utilizador precisa da função Developer ou superior num projeto para publicar na wiki dele.',
   retroPublishParentSearch: 'Pesquisar páginas pai',
   retroPublishParent: 'Página pai',
   retroPublishTopOfSpace: 'Raiz do espaço (sem página pai)',
   retroPublishPageTitle: 'Título da página',
-  retroPublishNotice: 'Os comentários e as ações desta retrospectiva são enviados ao Confluence como uma nova página.',
+  retroPublishNotice:
+    'Os comentários e as ações desta retrospectiva são enviados ao Confluence/GitLab Wiki como uma nova página.',
   retroPublishSubmit: 'Publicar',
-  retroPublished: 'Publicado no Confluence',
+  retroPublished: 'Publicado no Confluence/GitLab Wiki',
   retroPublishErrorInvalid: 'Essa página não pode ser publicada. Confira o espaço, a página pai e o título.',
   retroPublishErrorUnknown:
-    'O Confluence não respondeu, então a página pode ter sido criada. Confira o espaço antes de tentar de novo.',
+    'O Confluence/GitLab Wiki não respondeu, então a página pode ter sido criada. Confira o espaço antes de tentar de novo.',
   connectionAddressHintConfluence: 'https://suaequipe.atlassian.net, ou o endereço do seu Confluence Data Center',
   connectionTokenHintConfluence:
     'Um token de API (Cloud) ou token de acesso pessoal (Data Center) que possa criar páginas. Armazenado criptografado e nunca mais exibido',
@@ -2227,6 +2231,8 @@ const pt: Translation = {
   connectionAddressHintGitLab: 'https://gitlab.com, ou o endereço do seu GitLab auto-hospedado',
   connectionTokenHintGitLab:
     'Um token de acesso pessoal, de projeto ou de grupo com o escopo read_api. Armazenado criptografado e nunca mais exibido',
+  connectionTokenHintGitLabWiki:
+    'Para publicar retros na wiki de um projeto, o token precisa do escopo api em vez de read_api, e o seu utilizador precisa da função Developer ou superior no projeto.',
   gitlabImportTitle: 'Importar do GitLab',
   gitlabImportSelect: 'Selecione uma conexão do GitLab',
   gitlabImportNoConnection: 'Adicione uma conexão do GitLab para importar histórias.',
