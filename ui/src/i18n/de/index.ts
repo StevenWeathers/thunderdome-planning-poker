@@ -173,6 +173,9 @@ const de: Translation = {
   retroPublishConnection: 'Confluence/GitLab Wiki-Verbindung auswählen',
   retroPublishSpaceSearch: 'Spaces suchen',
   retroPublishSpace: 'Space',
+  retroPublishNoSpaces: 'Keine Spaces gefunden.',
+  retroPublishNoSpacesGitLab:
+    'Keine Projekte gefunden. Das Token benötigt den Scope api, und sein Benutzer muss in einem Projekt mindestens die Rolle Developer haben, um im Wiki zu veröffentlichen.',
   retroPublishParentSearch: 'Übergeordnete Seiten suchen',
   retroPublishParent: 'Übergeordnete Seite',
   retroPublishTopOfSpace: 'Oberste Ebene des Spaces (keine übergeordnete Seite)',

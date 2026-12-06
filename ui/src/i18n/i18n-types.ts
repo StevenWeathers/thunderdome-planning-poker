@@ -708,6 +708,14 @@ type RootTranslation = {
 	 */
 	retroPublishSpace: string
 	/**
+	 * N​o​ ​s​p​a​c​e​s​ ​f​o​u​n​d​.
+	 */
+	retroPublishNoSpaces: string
+	/**
+	 * N​o​ ​p​r​o​j​e​c​t​s​ ​f​o​u​n​d​.​ ​T​h​e​ ​t​o​k​e​n​ ​n​e​e​d​s​ ​t​h​e​ ​a​p​i​ ​s​c​o​p​e​,​ ​a​n​d​ ​i​t​s​ ​u​s​e​r​ ​n​e​e​d​s​ ​t​h​e​ ​D​e​v​e​l​o​p​e​r​ ​r​o​l​e​ ​o​r​ ​h​i​g​h​e​r​ ​i​n​ ​a​ ​p​r​o​j​e​c​t​ ​t​o​ ​p​u​b​l​i​s​h​ ​t​o​ ​i​t​s​ ​w​i​k​i​.
+	 */
+	retroPublishNoSpacesGitLab: string
+	/**
 	 * S​e​a​r​c​h​ ​p​a​r​e​n​t​ ​p​a​g​e​s
 	 */
 	retroPublishParentSearch: string
@@ -11989,6 +11997,14 @@ export type TranslationFunctions = {
 	 * Space
 	 */
 	retroPublishSpace: () => LocalizedString
+	/**
+	 * No spaces found.
+	 */
+	retroPublishNoSpaces: () => LocalizedString
+	/**
+	 * No projects found. The token needs the api scope, and its user needs the Developer role or higher in a project to publish to its wiki.
+	 */
+	retroPublishNoSpacesGitLab: () => LocalizedString
 	/**
 	 * Search parent pages
 	 */

@@ -173,6 +173,9 @@ const ru: Translation = {
   retroPublishConnection: 'Выберите подключение к Confluence/GitLab Wiki',
   retroPublishSpaceSearch: 'Поиск пространств',
   retroPublishSpace: 'Пространство',
+  retroPublishNoSpaces: 'Пространства не найдены.',
+  retroPublishNoSpacesGitLab:
+    'Проекты не найдены. Токену нужен scope api, а его пользователю — роль Developer или выше в проекте, чтобы публиковать в его вики.',
   retroPublishParentSearch: 'Поиск родительских страниц',
   retroPublishParent: 'Родительская страница',
   retroPublishTopOfSpace: 'Корень пространства (без родительской страницы)',

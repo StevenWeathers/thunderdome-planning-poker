@@ -173,6 +173,9 @@ const fa: Translation = {
   retroPublishConnection: 'یک اتصال Confluence/GitLab Wiki انتخاب کنید',
   retroPublishSpaceSearch: 'جستجوی فضاها',
   retroPublishSpace: 'فضا',
+  retroPublishNoSpaces: 'فضایی پیدا نشد.',
+  retroPublishNoSpacesGitLab:
+    'پروژه‌ای پیدا نشد. توکن به دامنه api نیاز دارد و کاربر آن باید در یک پروژه حداقل نقش Developer را داشته باشد تا بتواند در ویکی آن منتشر کند.',
   retroPublishParentSearch: 'جستجوی صفحه‌های والد',
   retroPublishParent: 'صفحه والد',
   retroPublishTopOfSpace: 'بالاترین سطح فضا (بدون صفحه والد)',

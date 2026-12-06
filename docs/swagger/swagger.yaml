@@ -1295,7 +1295,7 @@ definitions:
         type: string
       parentId:
         description: ParentID is the page to go under, empty for the top of the space
-        maxLength: 20
+        maxLength: 255
         type: string
       spaceKey:
         maxLength: 255

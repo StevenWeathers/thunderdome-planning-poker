@@ -74,6 +74,18 @@ describe('PublishPage', () => {
     await expect.element(page.getByRole('button', { name: 'Publish' })).toBeDisabled();
   });
 
+  it.each([
+    ['gitlab', 'No projects found. The token needs the api scope'],
+    ['confluence_cloud', 'No spaces found.'],
+  ])('says why no spaces are listed for %s', async (provider, message) => {
+    const xfetch = vi.fn((url: string) =>
+      url === '/api/users/u1/connections' ? respond([connection({ provider })]) : respond([]),
+    );
+    setup(xfetch as ReturnType<typeof answers>);
+
+    await expect.element(page.getByTestId('retro-publish-no-spaces')).toHaveTextContent(message);
+  });
+
   it('publishes under the chosen space and parent page', async () => {
     const xfetch = answers([connection()], () => respond({ id: '99', title: 'Sprint 4', url: 'https://wiki/99' }));
     const notifications = setup(xfetch);

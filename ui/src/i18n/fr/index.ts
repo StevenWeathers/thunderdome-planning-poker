@@ -173,6 +173,9 @@ const fr: Translation = {
   retroPublishConnection: 'Choisir une connexion Confluence/GitLab Wiki',
   retroPublishSpaceSearch: 'Rechercher des espaces',
   retroPublishSpace: 'Espace',
+  retroPublishNoSpaces: 'Aucun espace trouvé.',
+  retroPublishNoSpacesGitLab:
+    'Aucun projet trouvé. Le jeton nécessite le scope api, et son utilisateur doit avoir au moins le rôle Developer dans un projet pour publier dans son wiki.',
   retroPublishParentSearch: 'Rechercher des pages parentes',
   retroPublishParent: 'Page parente',
   retroPublishTopOfSpace: 'Racine de l’espace (sans page parente)',

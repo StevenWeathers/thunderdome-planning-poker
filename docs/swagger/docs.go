@@ -49724,7 +49724,7 @@ const docTemplate = `{
                 "parentId": {
                     "description": "ParentID is the page to go under, empty for the top of the space",
                     "type": "string",
-                    "maxLength": 20
+                    "maxLength": 255
                 },
                 "spaceKey": {
                     "type": "string",

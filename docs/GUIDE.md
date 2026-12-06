@@ -554,7 +554,9 @@ space (for GitLab, the project whose wiki gets the page) and, if the page should
 (search by title), then check the page title, which starts as the retro's name.
 **Publish** makes a new page with the feedback of each column, and the action items as tasks with who they are for and
 whether they are done, and links to it. The page is made from the retro as it is stored, and what you type is only its
-title and place. Confluence and GitLab refuse a title the space already has, in which case change the title and publish again.
+title and place. For GitLab, only projects where the connection's token user has at least the Developer role are listed,
+and the token needs the `api` scope (`read_api` can't write). If no projects are listed, check both, and that the
+project's wiki is enabled. Confluence and GitLab refuse a title the space already has, in which case change the title and publish again.
 
 ### Create a Retro
 

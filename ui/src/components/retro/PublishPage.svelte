@@ -32,6 +32,7 @@
   let spaceQuery = $state('');
   let spaces = $state<IssueContainer[]>([]);
   let spaceKey = $state('');
+  let spacesLoaded = $state(false);
   let pageQuery = $state('');
   let pages = $state<PageParent[]>([]);
   let parentId = $state('');
@@ -44,6 +45,7 @@
   let pageRequest = 0;
 
   const ready = $derived(connectionId !== '' && spaceKey !== '' && title.trim() !== '');
+  const isGitLab = $derived(connections.find(c => c.id === connectionId)?.provider === 'gitlab');
   const path = () => `/api/users/${$user.id}/connections`;
   const fail = async (err: unknown) => {
     error = await connectionErrorMessage(err, $LL);
@@ -53,12 +55,14 @@
     const current = ++spaceRequest;
     error = '';
     spaceKey = '';
+    spacesLoaded = false;
     resetPages();
     xfetch(`${path()}/${connectionId}/spaces?query=${encodeURIComponent(spaceQuery)}`)
       .then(res => res.json())
       .then(result => {
         if (current === spaceRequest) {
           spaces = result.data;
+          spacesLoaded = true;
         }
       })
       .catch(fail);
@@ -191,6 +195,11 @@
               <option value={space.key}>{space.name} ({space.key})</option>
             {/each}
           </SelectInput>
+          {#if spacesLoaded && spaces.length === 0}
+            <p class="text-sm text-gray-600 dark:text-gray-400" data-testid="retro-publish-no-spaces">
+              {isGitLab ? $LL.retroPublishNoSpacesGitLab() : $LL.retroPublishNoSpaces()}
+            </p>
+          {/if}
         {/if}
 
         {#if spaceKey !== ''}
