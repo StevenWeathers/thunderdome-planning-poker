@@ -16,6 +16,9 @@ const template = {
   labels: [],
   storyPoints: '',
   subItems: ['Reproduce'],
+  isForm: false,
+  formIntro: '',
+  formFields: [],
   createdAt: '',
   updatedAt: '',
 };
@@ -111,6 +114,45 @@ describe('ItemTemplateSettings', () => {
         expect.objectContaining({ method: 'PUT', body: expect.objectContaining({ name: 'Defect report' }) }),
       ),
     );
+  });
+
+  it('saves a template as an intake form with what it asks for', async () => {
+    const { xfetch } = setup();
+
+    await page.getByTestId('item-template-add').click();
+    await page.getByTestId('template-name').fill('Report a bug');
+    await page.getByTestId('template-is-form').click();
+    // a form needs a type, which keeps it from being saved
+    await expect.element(page.getByTestId('template-form-type-required')).toBeVisible();
+    await expect.element(page.getByTestId('template-save')).toBeDisabled();
+    await userEvent.selectOptions(page.getByTestId('template-type'), 'bug');
+    await page.getByTestId('template-form-intro').fill('Tell us what broke');
+    await page.getByTestId('template-field-storyPoints').click();
+    await page.getByTestId('template-field-description').click();
+    await page.getByTestId('template-save').click();
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith(
+        base,
+        expect.objectContaining({
+          method: 'POST',
+          body: expect.objectContaining({
+            isForm: true,
+            formIntro: 'Tell us what broke',
+            formFields: expect.arrayContaining(['description', 'storyPoints']),
+          }),
+        }),
+      ),
+    );
+  });
+
+  it('shows a form with a link to it', async () => {
+    setup({ templates: [{ ...template, isForm: true, formFields: ['labels'] }] });
+
+    await expect.element(page.getByTestId('item-template-form-badge')).toBeVisible();
+    await expect
+      .element(page.getByTestId('item-template-form-link'))
+      .toHaveAttribute('href', expect.stringMatching(/\/projects\/p1\/forms\/t1$/));
   });
 
   it('deletes a template after it is confirmed', async () => {

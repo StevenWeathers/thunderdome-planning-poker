@@ -396,11 +396,37 @@ export interface ItemTemplate {
   storyPoints: string;
   /** the titles of the sub-items added with the item */
   subItems: string[];
+  /** offered as an intake form, which any member of the project can fill in */
+  isForm: boolean;
+  formIntro: string;
+  /** what the form asks for besides the title */
+  formFields: ItemFormField[];
   createdAt: string;
   updatedAt: string;
 }
 
 export type ItemTemplateInput = Pick<
   ItemTemplate,
-  'name' | 'typeId' | 'priorityId' | 'titlePrefix' | 'description' | 'labels' | 'storyPoints' | 'subItems'
+  | 'name'
+  | 'typeId'
+  | 'priorityId'
+  | 'titlePrefix'
+  | 'description'
+  | 'labels'
+  | 'storyPoints'
+  | 'subItems'
+  | 'isForm'
+  | 'formIntro'
+  | 'formFields'
 >;
+
+export type ItemFormField = 'description' | 'priority' | 'labels' | 'storyPoints';
+
+/** what a person fills in on an intake form */
+export interface ItemFormSubmission {
+  title: string;
+  description?: string;
+  priorityId?: string;
+  labels?: string[];
+  storyPoints?: string;
+}

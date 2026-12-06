@@ -162,3 +162,53 @@ func (s *Service) handleItemTemplateDelete() http.HandlerFunc {
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }
+
+// handleItemFormSubmit makes a work item from an intake form
+//
+//	@Summary		Submit Item Form
+//	@Description	makes a work item from what the person filled in on an intake form: the template gives the type, title
+//	@Description	prefix and any field the form doesn't ask for, the person becomes its reporter, and it takes the first
+//	@Description	status the project offers. Any member of the project may send a form, viewers included, up to 20 an
+//	@Description	hour for each project. The project must be subscribed when subscriptions are on.
+//	@Tags			workItem
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId	path		string							true	"the project ID"
+//	@Param			templateId	path		string							true	"the form's template ID"
+//	@Param			form		body		thunderdome.ItemFormSubmission	true	"what the form asked for"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.Item}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		429			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/item-forms/{templateId} [post]
+func (s *Service) handleItemFormSubmit() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "templateId")
+		if !ok {
+			return
+		}
+		var submission thunderdome.ItemFormSubmission
+		if !s.decodeBody(w, r, &submission) {
+			return
+		}
+		if err := validate.Var(submission.PriorityID, "omitempty,uuid"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+		if !s.confirmProjectSubscribed(w, r, ids[0]) {
+			return
+		}
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+
+		item, err := s.WorkItemDataSvc.SubmitItemForm(r.Context(), ids[0], ids[1], userID, submission)
+		if err != nil {
+			s.workItemFailure(w, r, "submit item form", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, item, nil)
+	}
+}

@@ -135,3 +135,92 @@ func TestItemTemplateCreate(t *testing.T) {
 		}
 	})
 }
+
+type itemFormStub struct {
+	WorkItemDataSvc
+	err        error
+	submitted  []thunderdome.ItemFormSubmission
+	submitters []string
+}
+
+func (s *itemFormStub) SubmitItemForm(_ context.Context, _ string, _ string, userID string,
+	submission thunderdome.ItemFormSubmission,
+) (*thunderdome.Item, error) {
+	s.submitted = append(s.submitted, submission)
+	s.submitters = append(s.submitters, userID)
+	return &thunderdome.Item{}, s.err
+}
+
+func itemFormHandler(role string, subscriptions bool, subscribed bool, stub *itemFormStub) http.Handler {
+	return New(Service{
+		Config:              &Config{FeatureProject: true, SubscriptionsEnabled: subscriptions},
+		SubscriptionDataSvc: imageSubscriptionStub{subscribed: subscribed},
+		Logger:              otelzap.New(zap.NewNop()),
+		Cookie:              routeCookieStub{},
+		AuthDataSvc:         routeAuthStub{},
+		AlertDataSvc:        routeAlertStub{},
+		PokerDataSvc:        routePokerStub{},
+		RetroDataSvc:        routeRetroStub{},
+		StoryboardDataSvc:   routeStoryboardStub{},
+		ProjectDataSvc:      codeLinkProjectStub{role: role},
+		WorkItemDataSvc:     stub,
+	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
+}
+
+func TestItemFormSubmit(t *testing.T) {
+	path := "/api/projects/" + scopeProjectID + "/item-forms/" + scopeLookupID
+	body := `{"title":"Crash","description":"<p>x</p>"}`
+
+	tests := []struct {
+		name          string
+		path          string
+		body          string
+		role          string
+		subscriptions bool
+		subscribed    bool
+		err           error
+		status        int
+		submitted     int
+	}{
+		{"a member sends", path, body, "MEMBER", false, false, nil, http.StatusOK, 1},
+		{"a viewer sends", path, body, "VIEWER", false, false, nil, http.StatusOK, 1},
+		{"an admin sends", path, body, "ADMIN", false, false, nil, http.StatusOK, 1},
+		{"an outsider doesn't", path, body, "", false, false, nil, http.StatusForbidden, 0},
+		{"a project without a subscription", path, body, "MEMBER", true, false, nil, http.StatusForbidden, 0},
+		{"a subscribed project", path, body, "VIEWER", true, true, nil, http.StatusOK, 1},
+		{"a priority that isn't an ID", path, `{"title":"a","priorityId":"x"}`, "MEMBER", false, false, nil,
+			http.StatusBadRequest, 0},
+		{"bad JSON", path, "{", "MEMBER", false, false, nil, http.StatusBadRequest, 0},
+		{"a template that isn't a form", path, body, "MEMBER", false, false, thunderdome.ErrItemTemplateNotFound,
+			http.StatusNotFound, 1},
+		{"no title", path, `{"title":" "}`, "MEMBER", false, false, thunderdome.ErrItemInvalid,
+			http.StatusBadRequest, 1},
+		{"too many forms", path, body, "MEMBER", false, false, thunderdome.ErrItemFormRateLimited,
+			http.StatusTooManyRequests, 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &itemFormStub{err: tt.err}
+			req := httptest.NewRequest(http.MethodPost, tt.path, strings.NewReader(tt.body))
+			rec := httptest.NewRecorder()
+			itemFormHandler(tt.role, tt.subscriptions, tt.subscribed, stub).ServeHTTP(rec, req)
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			assert.Len(t, stub.submitted, tt.submitted)
+			if tt.err != nil {
+				assert.Contains(t, rec.Body.String(), tt.err.Error())
+			}
+		})
+	}
+
+	t.Run("what is sent reaches the data layer", func(t *testing.T) {
+		stub := &itemFormStub{}
+		req := httptest.NewRequest(http.MethodPost, path, strings.NewReader(
+			`{"title":"Crash","description":"<p>x</p>","labels":["ui"],"storyPoints":"3"}`))
+		itemFormHandler("VIEWER", false, false, stub).ServeHTTP(httptest.NewRecorder(), req)
+
+		assert.Equal(t, "Crash", stub.submitted[0].Title)
+		assert.Equal(t, []string{"ui"}, stub.submitted[0].Labels)
+		assert.Equal(t, "3", stub.submitted[0].StoryPoints)
+		assert.NotEmpty(t, stub.submitters[0])
+	})
+}

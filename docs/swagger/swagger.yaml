@@ -3187,6 +3187,21 @@ definitions:
       reason:
         type: string
     type: object
+  thunderdome.ItemFormSubmission:
+    properties:
+      description:
+        type: string
+      labels:
+        items:
+          type: string
+        type: array
+      priorityId:
+        type: string
+      storyPoints:
+        type: string
+      title:
+        type: string
+    type: object
   thunderdome.ItemHistoryEntry:
     properties:
       createdAt:
@@ -3441,8 +3456,22 @@ definitions:
         type: string
       description:
         type: string
+      formFields:
+        description: FormFields are the fields besides the title that the form asks
+          for, the rest keep the template's values
+        items:
+          type: string
+        type: array
+      formIntro:
+        description: FormIntro is the plain text shown above the form
+        type: string
       id:
         type: string
+      isForm:
+        description: |-
+          IsForm offers the template as an intake form, which any member of the project can fill in, viewers included. A form
+          needs a type.
+        type: boolean
       labels:
         items:
           type: string
@@ -3475,6 +3504,20 @@ definitions:
     properties:
       description:
         type: string
+      formFields:
+        description: FormFields are the fields besides the title that the form asks
+          for, the rest keep the template's values
+        items:
+          type: string
+        type: array
+      formIntro:
+        description: FormIntro is the plain text shown above the form
+        type: string
+      isForm:
+        description: |-
+          IsForm offers the template as an intake form, which any member of the project can fill in, viewers included. A form
+          needs a type.
+        type: boolean
       labels:
         items:
           type: string
@@ -19559,6 +19602,69 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Export Project Items
+      tags:
+      - workItem
+  /projects/{projectId}/item-forms/{templateId}:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a work item from what the person filled in on an intake form: the template gives the type, title
+        prefix and any field the form doesn't ask for, the person becomes its reporter, and it takes the first
+        status the project offers. Any member of the project may send a form, viewers included, up to 20 an
+        hour for each project. The project must be subscribed when subscriptions are on.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the form's template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      - description: what the form asked for
+        in: body
+        name: form
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.ItemFormSubmission'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Item'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Submit Item Form
       tags:
       - workItem
   /projects/{projectId}/item-keys/{itemKey}:

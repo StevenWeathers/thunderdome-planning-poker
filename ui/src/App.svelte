@@ -498,6 +498,9 @@
     router.on(`${appRoutes.projects}/:projectId/settings`, params => {
       showPage(() => import('./pages/project/ProjectSettings.svelte'), params, 'project-settings');
     });
+    router.on(`${appRoutes.projects}/:projectId/forms/:templateId`, params => {
+      showPage(() => import('./pages/project/ProjectIntakeForm.svelte'), params, 'project-intake-form');
+    });
     router.on(`${appRoutes.projects}/:projectId/import`, params => {
       showPage(() => import('./pages/project/ProjectImport.svelte'), params, 'project-import');
     });

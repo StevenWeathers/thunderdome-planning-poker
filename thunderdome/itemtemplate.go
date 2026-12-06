@@ -2,6 +2,7 @@ package thunderdome
 
 import (
 	"errors"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -18,6 +19,10 @@ const (
 	ItemTemplateMaxSubItems = 20
 	// ItemTemplateMaxPerProject is the most item templates a project has
 	ItemTemplateMaxPerProject = 50
+	// ItemFormIntroMaxLength is the longest introduction of an intake form, in characters
+	ItemFormIntroMaxLength = 1000
+	// ItemFormSubmissionsPerHour is the most work items one person makes through a project's intake forms in an hour
+	ItemFormSubmissionsPerHour = 20
 )
 
 var (
@@ -30,6 +35,8 @@ var (
 	ErrItemTemplateExists = errors.New("ITEM_TEMPLATE_EXISTS")
 	// ErrItemTemplateLimitReached is returned when the project has as many templates as it may
 	ErrItemTemplateLimitReached = errors.New("ITEM_TEMPLATE_LIMIT_REACHED")
+	// ErrItemFormRateLimited is returned when a person has sent as many forms to a project as they may this hour
+	ErrItemFormRateLimited = errors.New("ITEM_FORM_RATE_LIMITED")
 )
 
 // ItemTemplate holds what a new work item starts with. A new item is made from it by filling in the form with its
@@ -55,6 +62,13 @@ type ItemTemplateInput struct {
 	StoryPoints string   `json:"storyPoints"`
 	// SubItems are the titles of the sub-items that are added, each of the first type one level below the item
 	SubItems []string `json:"subItems"`
+	// IsForm offers the template as an intake form, which any member of the project can fill in, viewers included. A form
+	// needs a type.
+	IsForm bool `json:"isForm"`
+	// FormIntro is the plain text shown above the form
+	FormIntro string `json:"formIntro"`
+	// FormFields are the fields besides the title that the form asks for, the rest keep the template's values
+	FormFields []string `json:"formFields"`
 }
 
 // Normalize trims and validates the values that don't depend on the database
@@ -78,6 +92,10 @@ func (i *ItemTemplateInput) Normalize() error {
 	}
 	i.Labels = labels
 
+	if err := i.normalizeForm(); err != nil {
+		return err
+	}
+
 	subItems := make([]string, 0, len(i.SubItems))
 	for _, title := range i.SubItems {
 		title = strings.TrimSpace(strings.ToValidUTF8(title, ""))
@@ -95,4 +113,93 @@ func (i *ItemTemplateInput) Normalize() error {
 	i.SubItems = subItems
 
 	return nil
+}
+
+// the fields besides the title that an intake form can ask for
+const (
+	ItemFormFieldDescription = "description"
+	ItemFormFieldPriority    = "priority"
+	ItemFormFieldLabels      = "labels"
+	ItemFormFieldStoryPoints = "storyPoints"
+)
+
+// ItemFormFields are the fields an intake form can ask for, in the order the form shows them
+var ItemFormFields = []string{
+	ItemFormFieldDescription, ItemFormFieldPriority, ItemFormFieldLabels, ItemFormFieldStoryPoints,
+}
+
+// normalizeForm tidies the intake form values, which a template that isn't a form doesn't keep
+func (i *ItemTemplateInput) normalizeForm() error {
+	i.FormIntro = strings.TrimSpace(strings.ToValidUTF8(i.FormIntro, ""))
+	if !i.IsForm {
+		i.FormIntro = ""
+		i.FormFields = []string{}
+		return nil
+	}
+
+	// the item has to have a type, and only the template can give it one
+	if i.TypeID == "" || utf8.RuneCountInString(i.FormIntro) > ItemFormIntroMaxLength {
+		return ErrItemTemplateInvalid
+	}
+	for _, field := range i.FormFields {
+		if !slices.Contains(ItemFormFields, field) {
+			return ErrItemTemplateInvalid
+		}
+	}
+	i.FormFields = slices.DeleteFunc(slices.Clone(ItemFormFields), func(field string) bool {
+		return !slices.Contains(i.FormFields, field)
+	})
+
+	return nil
+}
+
+// Asks tells whether the form asks for a field
+func (t *ItemTemplate) Asks(field string) bool {
+	return t.IsForm && slices.Contains(t.FormFields, field)
+}
+
+// ItemFormSubmission is what a person fills in on an intake form. Fields the form doesn't ask for are ignored.
+type ItemFormSubmission struct {
+	Title       string   `json:"title"`
+	Description string   `json:"description"`
+	PriorityID  string   `json:"priorityId"`
+	Labels      []string `json:"labels"`
+	StoryPoints string   `json:"storyPoints"`
+}
+
+// ItemInput makes the work item a submission asks for: the template gives the type, the title prefix and what the form
+// doesn't ask for, and the sub-items are added when the item is created. The input still has to be normalized.
+func (t *ItemTemplate) ItemInput(submission ItemFormSubmission) (ItemInput, error) {
+	// the prefix alone isn't a title
+	title := strings.TrimSpace(submission.Title)
+	if title == "" {
+		return ItemInput{}, ErrItemInvalid
+	}
+
+	input := ItemInput{
+		Title:       t.TitlePrefix + title,
+		TypeID:      t.TypeID,
+		PriorityID:  t.PriorityID,
+		Description: t.Description,
+		Labels:      slices.Clone(t.Labels),
+		StoryPoints: t.StoryPoints,
+		TemplateID:  t.ID,
+	}
+	if t.Asks(ItemFormFieldDescription) {
+		if utf8.RuneCountInString(submission.Description) > ItemTemplateDescriptionMaxLength {
+			return input, ErrItemInvalid
+		}
+		input.Description = submission.Description
+	}
+	if t.Asks(ItemFormFieldPriority) && submission.PriorityID != "" {
+		input.PriorityID = submission.PriorityID
+	}
+	if t.Asks(ItemFormFieldLabels) {
+		input.Labels = append(input.Labels, submission.Labels...)
+	}
+	if t.Asks(ItemFormFieldStoryPoints) && strings.TrimSpace(submission.StoryPoints) != "" {
+		input.StoryPoints = submission.StoryPoints
+	}
+
+	return input, input.Normalize()
 }

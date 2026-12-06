@@ -58,3 +58,98 @@ func TestItemTemplateInputNormalize(t *testing.T) {
 		})
 	}
 }
+
+func TestItemTemplateInputNormalizeForm(t *testing.T) {
+	tests := []struct {
+		name  string
+		input ItemTemplateInput
+		want  error
+		check func(t *testing.T, i ItemTemplateInput)
+	}{
+		{"a template that isn't a form keeps no form values",
+			ItemTemplateInput{Name: "a", FormIntro: "hello", FormFields: []string{"labels"}}, nil,
+			func(t *testing.T, i ItemTemplateInput) {
+				assert.Empty(t, i.FormIntro)
+				assert.Equal(t, []string{}, i.FormFields)
+			}},
+		{"a form needs a type", ItemTemplateInput{Name: "a", IsForm: true}, ErrItemTemplateInvalid, nil},
+		{"a field the form can't ask for",
+			ItemTemplateInput{Name: "a", IsForm: true, TypeID: "t", FormFields: []string{"assignee"}},
+			ErrItemTemplateInvalid, nil},
+		{"an introduction that is too long",
+			ItemTemplateInput{Name: "a", IsForm: true, TypeID: "t", FormIntro: strings.Repeat("a", ItemFormIntroMaxLength+1)},
+			ErrItemTemplateInvalid, nil},
+		{"the fields are ordered and kept once",
+			ItemTemplateInput{Name: "a", IsForm: true, TypeID: "t", FormIntro: "  Tell us  ",
+				FormFields: []string{"storyPoints", "description", "storyPoints"}}, nil,
+			func(t *testing.T, i ItemTemplateInput) {
+				assert.Equal(t, "Tell us", i.FormIntro)
+				assert.Equal(t, []string{"description", "storyPoints"}, i.FormFields)
+			}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			input := tt.input
+			err := input.Normalize()
+			assert.ErrorIs(t, err, tt.want)
+			if err == nil && tt.check != nil {
+				tt.check(t, input)
+			}
+		})
+	}
+}
+
+func TestItemTemplateItemInput(t *testing.T) {
+	form := ItemTemplate{ID: "tpl", ItemTemplateInput: ItemTemplateInput{
+		Name: "Bug", TypeID: "type", PriorityID: "low", TitlePrefix: "Bug: ", Description: "<p>Steps</p>",
+		Labels: []string{"bug"}, StoryPoints: "1", IsForm: true,
+		FormFields: []string{ItemFormFieldDescription, ItemFormFieldPriority, ItemFormFieldLabels},
+	}}
+	submission := ItemFormSubmission{
+		Title: "  Crash  ", Description: "<p>It broke</p>", PriorityID: "high", Labels: []string{"Bug", "ui"},
+		StoryPoints: "13",
+	}
+
+	t.Run("what the form asks for is taken, the rest comes from the template", func(t *testing.T) {
+		input, err := form.ItemInput(submission)
+		assert.NoError(t, err)
+		assert.Equal(t, "Bug: Crash", input.Title)
+		assert.Equal(t, "type", input.TypeID)
+		assert.Equal(t, "tpl", input.TemplateID)
+		assert.Equal(t, "<p>It broke</p>", input.Description)
+		assert.Equal(t, "high", input.PriorityID)
+		assert.Equal(t, []string{"bug", "ui"}, input.Labels)
+		// story points weren't asked for
+		assert.Equal(t, "1", input.StoryPoints)
+		assert.Empty(t, input.AssigneeIDs)
+		assert.Empty(t, input.ReporterID)
+	})
+
+	t.Run("a form that asks for nothing ignores everything but the title", func(t *testing.T) {
+		bare := form
+		bare.FormFields = []string{}
+		input, err := bare.ItemInput(submission)
+		assert.NoError(t, err)
+		assert.Equal(t, "<p>Steps</p>", input.Description)
+		assert.Equal(t, "low", input.PriorityID)
+		assert.Equal(t, []string{"bug"}, input.Labels)
+	})
+
+	t.Run("a priority left blank keeps the template's", func(t *testing.T) {
+		blank := submission
+		blank.PriorityID = ""
+		input, err := form.ItemInput(blank)
+		assert.NoError(t, err)
+		assert.Equal(t, "low", input.PriorityID)
+	})
+
+	t.Run("a title is needed, whatever the prefix", func(t *testing.T) {
+		_, err := form.ItemInput(ItemFormSubmission{Title: "  "})
+		assert.ErrorIs(t, err, ErrItemInvalid)
+	})
+
+	t.Run("a description that is too long", func(t *testing.T) {
+		_, err := form.ItemInput(ItemFormSubmission{Title: "a", Description: strings.Repeat("a", ItemTemplateDescriptionMaxLength+1)})
+		assert.ErrorIs(t, err, ErrItemInvalid)
+	})
+}

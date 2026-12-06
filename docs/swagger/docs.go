@@ -22233,6 +22233,101 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/item-forms/{templateId}": {
+            "post": {
+                "description": "makes a work item from what the person filled in on an intake form: the template gives the type, title\nprefix and any field the form doesn't ask for, the person becomes its reporter, and it takes the first\nstatus the project offers. Any member of the project may send a form, viewers included, up to 20 an\nhour for each project. The project must be subscribed when subscriptions are on.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Submit Item Form",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the form's template ID",
+                        "name": "templateId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what the form asked for",
+                        "name": "form",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.ItemFormSubmission"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Item"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/item-keys/{itemKey}": {
             "get": {
                 "description": "finds the work item a project's key names, whether it is the item's key now or one it had before it was\nmoved to another project. Only for items in projects the user can open.",
@@ -49839,6 +49934,29 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.ItemFormSubmission": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "labels": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "priorityId": {
+                    "type": "string"
+                },
+                "storyPoints": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.ItemHistoryEntry": {
             "type": "object",
             "properties": {
@@ -50191,8 +50309,23 @@ const docTemplate = `{
                 "description": {
                     "type": "string"
                 },
+                "formFields": {
+                    "description": "FormFields are the fields besides the title that the form asks for, the rest keep the template's values",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "formIntro": {
+                    "description": "FormIntro is the plain text shown above the form",
+                    "type": "string"
+                },
                 "id": {
                     "type": "string"
+                },
+                "isForm": {
+                    "description": "IsForm offers the template as an intake form, which any member of the project can fill in, viewers included. A form\nneeds a type.",
+                    "type": "boolean"
                 },
                 "labels": {
                     "type": "array",
@@ -50237,6 +50370,21 @@ const docTemplate = `{
             "properties": {
                 "description": {
                     "type": "string"
+                },
+                "formFields": {
+                    "description": "FormFields are the fields besides the title that the form asks for, the rest keep the template's values",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "formIntro": {
+                    "description": "FormIntro is the plain text shown above the form",
+                    "type": "string"
+                },
+                "isForm": {
+                    "description": "IsForm offers the template as an intake form, which any member of the project can fill in, viewers included. A form\nneeds a type.",
+                    "type": "boolean"
                 },
                 "labels": {
                     "type": "array",

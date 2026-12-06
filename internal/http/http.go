@@ -953,6 +953,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/item-templates", projectAdmin(a.handleItemTemplateCreate()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/item-templates/{templateId}", projectAdmin(a.handleItemTemplateUpdate()))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/item-templates/{templateId}", projectAdmin(a.handleItemTemplateDelete()))
+		// viewers and members of participating teams may send a form too, which only makes the work item it describes
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/item-forms/{templateId}", a.userOnly(a.projectReaderOnly(a.announceChange(a.handleItemFormSubmit()))))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/reporter-candidates", projectUser(a.handleGetProjectReporterCandidates()))
 		// importing holds the person's token for a while, so API keys can't start one
 		projectImport := func(h http.HandlerFunc) http.HandlerFunc {

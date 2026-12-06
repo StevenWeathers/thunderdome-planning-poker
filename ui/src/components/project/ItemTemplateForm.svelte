@@ -10,7 +10,7 @@
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { ItemLookup, ItemTemplate } from '../../types/workitem';
+  import type { ItemFormField, ItemLookup, ItemTemplate } from '../../types/workitem';
 
   interface Props {
     xfetch: ApiClient;
@@ -46,10 +46,22 @@
   // one sub-item to a line
   // svelte-ignore state_referenced_locally
   let subItems = $state((template?.subItems ?? []).join('\n'));
+  // svelte-ignore state_referenced_locally
+  let isForm = $state(template?.isForm ?? false);
+  // svelte-ignore state_referenced_locally
+  let formIntro = $state(template?.formIntro ?? '');
+  // svelte-ignore state_referenced_locally
+  let formFields = $state<ItemFormField[]>(template?.formFields ?? []);
   let saving = $state(false);
 
   const url = $derived(`/api/projects/${projectId}/item-templates`);
   const labelClass = 'block text-gray-700 font-bold mb-2 dark:text-gray-400';
+  const formFieldChoices: { field: ItemFormField; label: () => string }[] = [
+    { field: 'description', label: () => $LL.description() },
+    { field: 'priority', label: () => $LL.workItemPriority() },
+    { field: 'labels', label: () => $LL.workItemLabels() },
+    { field: 'storyPoints', label: () => $LL.workItemStoryPoints() },
+  ];
   // hidden entries are only for what already uses them
   const offered = (entries: ItemLookup[], kept: string) => entries.filter(entry => !entry.hidden || entry.id === kept);
 
@@ -82,6 +94,9 @@
       storyPoints,
       labels: $state.snapshot(labels),
       subItems: subItems.split('\n'),
+      isForm,
+      formIntro,
+      formFields: $state.snapshot(formFields),
     };
     xfetch(template ? `${url}/${template.id}` : url, { method: template ? 'PUT' : 'POST', body })
       .then(() => {
@@ -111,7 +126,7 @@
     <div class="grid gap-4 sm:grid-cols-2">
       <div>
         <label class={labelClass} for="templateType">{$LL.workItemType()}</label>
-        <SelectInput bind:value={typeId} id="templateType" data-testid="template-type">
+        <SelectInput bind:value={typeId} id="templateType" required={isForm} data-testid="template-type">
           <option value="">{$LL.workItemNone()}</option>
           {#each offered(types, typeId) as entry (entry.id)}
             <option value={entry.id}>{itemLookupName(entry, 'types', $LL)}</option>
@@ -168,9 +183,51 @@
       <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.itemTemplateSubItemsHint()}</p>
     </div>
 
+    <div class="space-y-3 rounded border border-gray-300 p-3 dark:border-gray-600">
+      <label class="flex items-center gap-2 font-bold text-gray-700 dark:text-gray-400">
+        <input type="checkbox" bind:checked={isForm} data-testid="template-is-form" />
+        {$LL.itemTemplateIsForm()}
+      </label>
+      {#if isForm}
+        <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.itemTemplateIsFormHint()}</p>
+        {#if !typeId}
+          <p class="text-sm text-red-600 dark:text-red-400" data-testid="template-form-type-required">
+            {$LL.itemFormTypeRequired()}
+          </p>
+        {/if}
+        <div>
+          <label class={labelClass} for="templateFormIntro">{$LL.itemTemplateFormIntro()}</label>
+          <textarea
+            id="templateFormIntro"
+            bind:value={formIntro}
+            rows="3"
+            maxlength={1000}
+            class="w-full rounded border-2 border-gray-300 bg-gray-100 p-2 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+            data-testid="template-form-intro"
+          ></textarea>
+        </div>
+        <fieldset>
+          <legend class={labelClass}>{$LL.itemTemplateFormFields()}</legend>
+          <div class="flex flex-wrap gap-x-6 gap-y-2">
+            {#each formFieldChoices as choice (choice.field)}
+              <label class="flex items-center gap-2 dark:text-gray-300">
+                <input
+                  type="checkbox"
+                  value={choice.field}
+                  bind:group={formFields}
+                  data-testid="template-field-{choice.field}"
+                />
+                {choice.label()}
+              </label>
+            {/each}
+          </div>
+        </fieldset>
+      {/if}
+    </div>
+
     <div class="flex justify-end gap-3">
       <HollowButton onClick={onClose} testid="template-cancel">{$LL.cancel()}</HollowButton>
-      <SolidButton type="submit" disabled={saving || name.trim() === ''} testid="template-save">
+      <SolidButton type="submit" disabled={saving || name.trim() === '' || (isForm && !typeId)} testid="template-save">
         {$LL.save()}
       </SolidButton>
     </div>
