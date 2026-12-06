@@ -3441,6 +3441,193 @@ type RootTranslation = {
 	 */
 	storyboardRollupClosed: RequiredParams<'count'>
 	/**
+	 * F​i​l​t​e​r​s
+	 */
+	storyboardFilters: string
+	/**
+	 * C​l​e​a​r​ ​f​i​l​t​e​r​s
+	 */
+	storyboardFilterClear: string
+	/**
+	 * A​n​y
+	 */
+	storyboardFilterAny: string
+	/**
+	 * H​a​s​ ​p​o​i​n​t​s
+	 */
+	storyboardFilterWithPoints: string
+	/**
+	 * H​a​s​ ​a​ ​l​i​n​k
+	 */
+	storyboardFilterLinked: string
+	/**
+	 * N​o​ ​l​i​n​k
+	 */
+	storyboardFilterUnlinked: string
+	/**
+	 * O​p​e​n
+	 */
+	storyboardFilterOpen: string
+	/**
+	 * C​l​o​s​e​d
+	 */
+	storyboardFilterClosed: string
+	/**
+	 * O​p​e​n​ ​o​r​ ​c​l​o​s​e​d
+	 */
+	storyboardFilterState: string
+	/**
+	 * N​o​ ​s​t​o​r​i​e​s​ ​m​a​t​c​h​ ​t​h​e​ ​f​i​l​t​e​r​s​.
+	 */
+	storyboardFilterNoMatches: string
+	/**
+	 * S​t​o​r​i​e​s​ ​c​a​n​'​t​ ​b​e​ ​d​r​a​g​g​e​d​ ​w​h​i​l​e​ ​f​i​l​t​e​r​s​ ​a​r​e​ ​o​n​.
+	 */
+	storyboardFilterDragOff: string
+	/**
+	 * H​i​d​e​ ​c​l​o​s​e​d
+	 */
+	storyboardHideClosed: string
+	/**
+	 * S​e​a​r​c​h​ ​s​t​o​r​i​e​s
+	 */
+	storyboardSearchPlaceholder: string
+	/**
+	 * N​e​x​t​ ​m​a​t​c​h
+	 */
+	storyboardSearchNext: string
+	/**
+	 * P​r​e​v​i​o​u​s​ ​m​a​t​c​h
+	 */
+	storyboardSearchPrevious: string
+	/**
+	 * {​c​u​r​r​e​n​t​}​ ​o​f​ ​{​t​o​t​a​l​}
+	 * @param {number} current
+	 * @param {number} total
+	 */
+	storyboardSearchCount: RequiredParams<'current' | 'total'>
+	/**
+	 * N​o​ ​m​a​t​c​h​e​s
+	 */
+	storyboardSearchNone: string
+	/**
+	 * C​o​l​l​a​p​s​e​ ​c​o​l​u​m​n
+	 */
+	storyboardCollapseColumn: string
+	/**
+	 * E​x​p​a​n​d​ ​c​o​l​u​m​n
+	 */
+	storyboardExpandColumn: string
+	/**
+	 * C​o​m​p​a​c​t​ ​c​a​r​d​s
+	 */
+	storyboardCompactCards: string
+	/**
+	 * Z​o​o​m​ ​s​t​o​r​y​b​o​a​r​d​ ​i​n
+	 */
+	storyboardZoomIn: string
+	/**
+	 * Z​o​o​m​ ​s​t​o​r​y​b​o​a​r​d​ ​o​u​t
+	 */
+	storyboardZoomOut: string
+	/**
+	 * S​e​l​e​c​t​ ​s​t​o​r​i​e​s
+	 */
+	storyboardSelect: string
+	/**
+	 * {​c​o​u​n​t​}​ ​s​e​l​e​c​t​e​d
+	 * @param {number} count
+	 */
+	storyboardSelectedCount: RequiredParams<'count'>
+	/**
+	 * C​h​a​n​g​e​ ​s​e​l​e​c​t​e​d​ ​s​t​o​r​i​e​s
+	 */
+	storyboardBulkActions: string
+	/**
+	 * C​h​o​o​s​e​…
+	 */
+	storyboardBulkChoose: string
+	/**
+	 * C​l​o​s​e​ ​s​t​o​r​i​e​s
+	 */
+	storyboardBulkClose: string
+	/**
+	 * R​e​o​p​e​n​ ​s​t​o​r​i​e​s
+	 */
+	storyboardBulkReopen: string
+	/**
+	 * S​e​l​e​c​t​ ​s​t​o​r​i​e​s​ ​t​o​ ​c​h​a​n​g​e​ ​t​h​e​m​ ​t​o​g​e​t​h​e​r​.
+	 */
+	storyboardBulkHint: string
+	/**
+	 * M​o​v​e​ ​s​t​o​r​y
+	 */
+	storyboardMoveStory: string
+	/**
+	 * G​o​a​l
+	 */
+	storyboardMoveGoal: string
+	/**
+	 * C​o​l​u​m​n
+	 */
+	storyboardMoveColumn: string
+	/**
+	 * P​o​s​i​t​i​o​n
+	 */
+	storyboardMovePosition: string
+	/**
+	 * T​o​p​ ​o​f​ ​t​h​e​ ​c​o​l​u​m​n
+	 */
+	storyboardMoveTop: string
+	/**
+	 * B​o​t​t​o​m​ ​o​f​ ​t​h​e​ ​c​o​l​u​m​n
+	 */
+	storyboardMoveBottom: string
+	/**
+	 * M​o​v​e
+	 */
+	storyboardMove: string
+	/**
+	 * K​e​y​b​o​a​r​d​ ​s​h​o​r​t​c​u​t​s
+	 */
+	storyboardShortcuts: string
+	/**
+	 * S​e​a​r​c​h​ ​t​h​e​ ​s​t​o​r​i​e​s
+	 */
+	storyboardShortcutSearch: string
+	/**
+	 * S​h​o​w​ ​o​r​ ​h​i​d​e​ ​t​h​e​ ​f​i​l​t​e​r​s
+	 */
+	storyboardShortcutFilters: string
+	/**
+	 * H​i​d​e​ ​o​r​ ​s​h​o​w​ ​t​h​e​ ​c​l​o​s​e​d​ ​s​t​o​r​i​e​s
+	 */
+	storyboardShortcutHideClosed: string
+	/**
+	 * S​t​a​r​t​ ​o​r​ ​s​t​o​p​ ​s​e​l​e​c​t​i​n​g​ ​s​t​o​r​i​e​s
+	 */
+	storyboardShortcutSelect: string
+	/**
+	 * A​d​d​ ​a​ ​s​t​o​r​y​ ​t​o​ ​t​h​e​ ​c​o​l​u​m​n​ ​o​f​ ​t​h​e​ ​f​o​c​u​s​e​d​ ​s​t​o​r​y
+	 */
+	storyboardShortcutNewStory: string
+	/**
+	 * M​o​v​e​ ​t​h​e​ ​f​o​c​u​s​e​d​ ​s​t​o​r​y​ ​t​o​ ​a​n​o​t​h​e​r​ ​g​o​a​l​ ​o​r​ ​c​o​l​u​m​n
+	 */
+	storyboardShortcutMove: string
+	/**
+	 * M​o​v​e​ ​t​h​e​ ​f​o​c​u​s​e​d​ ​s​t​o​r​y​ ​u​p​ ​o​r​ ​d​o​w​n​ ​i​t​s​ ​c​o​l​u​m​n
+	 */
+	storyboardShortcutReorder: string
+	/**
+	 * M​o​v​e​ ​t​h​e​ ​f​o​c​u​s​e​d​ ​s​t​o​r​y​ ​t​o​ ​t​h​e​ ​p​r​e​v​i​o​u​s​ ​o​r​ ​n​e​x​t​ ​c​o​l​u​m​n
+	 */
+	storyboardShortcutAcross: string
+	/**
+	 * S​h​o​w​ ​t​h​e​ ​k​e​y​b​o​a​r​d​ ​s​h​o​r​t​c​u​t​s
+	 */
+	storyboardShortcutHelp: string
+	/**
 	 * D​a​n​g​e​r​ ​Z​o​n​e
 	 */
 	storyboardStoryDangerZone: string
@@ -13591,6 +13778,190 @@ export type TranslationFunctions = {
 	 * {count} closed
 	 */
 	storyboardRollupClosed: (arg: { count: number }) => LocalizedString
+	/**
+	 * Filters
+	 */
+	storyboardFilters: () => LocalizedString
+	/**
+	 * Clear filters
+	 */
+	storyboardFilterClear: () => LocalizedString
+	/**
+	 * Any
+	 */
+	storyboardFilterAny: () => LocalizedString
+	/**
+	 * Has points
+	 */
+	storyboardFilterWithPoints: () => LocalizedString
+	/**
+	 * Has a link
+	 */
+	storyboardFilterLinked: () => LocalizedString
+	/**
+	 * No link
+	 */
+	storyboardFilterUnlinked: () => LocalizedString
+	/**
+	 * Open
+	 */
+	storyboardFilterOpen: () => LocalizedString
+	/**
+	 * Closed
+	 */
+	storyboardFilterClosed: () => LocalizedString
+	/**
+	 * Open or closed
+	 */
+	storyboardFilterState: () => LocalizedString
+	/**
+	 * No stories match the filters.
+	 */
+	storyboardFilterNoMatches: () => LocalizedString
+	/**
+	 * Stories can't be dragged while filters are on.
+	 */
+	storyboardFilterDragOff: () => LocalizedString
+	/**
+	 * Hide closed
+	 */
+	storyboardHideClosed: () => LocalizedString
+	/**
+	 * Search stories
+	 */
+	storyboardSearchPlaceholder: () => LocalizedString
+	/**
+	 * Next match
+	 */
+	storyboardSearchNext: () => LocalizedString
+	/**
+	 * Previous match
+	 */
+	storyboardSearchPrevious: () => LocalizedString
+	/**
+	 * {current} of {total}
+	 */
+	storyboardSearchCount: (arg: { current: number, total: number }) => LocalizedString
+	/**
+	 * No matches
+	 */
+	storyboardSearchNone: () => LocalizedString
+	/**
+	 * Collapse column
+	 */
+	storyboardCollapseColumn: () => LocalizedString
+	/**
+	 * Expand column
+	 */
+	storyboardExpandColumn: () => LocalizedString
+	/**
+	 * Compact cards
+	 */
+	storyboardCompactCards: () => LocalizedString
+	/**
+	 * Zoom storyboard in
+	 */
+	storyboardZoomIn: () => LocalizedString
+	/**
+	 * Zoom storyboard out
+	 */
+	storyboardZoomOut: () => LocalizedString
+	/**
+	 * Select stories
+	 */
+	storyboardSelect: () => LocalizedString
+	/**
+	 * {count} selected
+	 */
+	storyboardSelectedCount: (arg: { count: number }) => LocalizedString
+	/**
+	 * Change selected stories
+	 */
+	storyboardBulkActions: () => LocalizedString
+	/**
+	 * Choose…
+	 */
+	storyboardBulkChoose: () => LocalizedString
+	/**
+	 * Close stories
+	 */
+	storyboardBulkClose: () => LocalizedString
+	/**
+	 * Reopen stories
+	 */
+	storyboardBulkReopen: () => LocalizedString
+	/**
+	 * Select stories to change them together.
+	 */
+	storyboardBulkHint: () => LocalizedString
+	/**
+	 * Move story
+	 */
+	storyboardMoveStory: () => LocalizedString
+	/**
+	 * Goal
+	 */
+	storyboardMoveGoal: () => LocalizedString
+	/**
+	 * Column
+	 */
+	storyboardMoveColumn: () => LocalizedString
+	/**
+	 * Position
+	 */
+	storyboardMovePosition: () => LocalizedString
+	/**
+	 * Top of the column
+	 */
+	storyboardMoveTop: () => LocalizedString
+	/**
+	 * Bottom of the column
+	 */
+	storyboardMoveBottom: () => LocalizedString
+	/**
+	 * Move
+	 */
+	storyboardMove: () => LocalizedString
+	/**
+	 * Keyboard shortcuts
+	 */
+	storyboardShortcuts: () => LocalizedString
+	/**
+	 * Search the stories
+	 */
+	storyboardShortcutSearch: () => LocalizedString
+	/**
+	 * Show or hide the filters
+	 */
+	storyboardShortcutFilters: () => LocalizedString
+	/**
+	 * Hide or show the closed stories
+	 */
+	storyboardShortcutHideClosed: () => LocalizedString
+	/**
+	 * Start or stop selecting stories
+	 */
+	storyboardShortcutSelect: () => LocalizedString
+	/**
+	 * Add a story to the column of the focused story
+	 */
+	storyboardShortcutNewStory: () => LocalizedString
+	/**
+	 * Move the focused story to another goal or column
+	 */
+	storyboardShortcutMove: () => LocalizedString
+	/**
+	 * Move the focused story up or down its column
+	 */
+	storyboardShortcutReorder: () => LocalizedString
+	/**
+	 * Move the focused story to the previous or next column
+	 */
+	storyboardShortcutAcross: () => LocalizedString
+	/**
+	 * Show the keyboard shortcuts
+	 */
+	storyboardShortcutHelp: () => LocalizedString
 	/**
 	 * Danger Zone
 	 */

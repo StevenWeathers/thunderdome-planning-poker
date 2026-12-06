@@ -3,6 +3,10 @@
   import StoryCard from './StoryCard.svelte';
   import StoryCommentPreview from './StoryCommentPreview.svelte';
   import StoryForm from './StoryForm.svelte';
+  import MoveStoryModal from './MoveStoryModal.svelte';
+  import { useBoardView } from './boardView.svelte';
+  import { requestStoryFocus } from './focusStory';
+  import type { StoryMove } from './focusStory';
   import { useViewOnly } from '../global/viewOnly';
   import type { StoryboardGoal, StoryboardColumn, StoryboardStory } from '../../types/storyboard';
   import type { ColorLegend } from '../../types/storyboard';
@@ -49,6 +53,11 @@
   }: Props = $props();
 
   const viewOnly = useViewOnly();
+  const view = useBoardView();
+
+  // the stories the filter lets through, which can not be dragged as they are only some of the column
+  const stories = $derived(view.visibleStories(goal, goalColumn));
+  let moveDialogStory: StoryboardStory | null = $state(null);
 
   let activeStoryId: string | null = $state(null);
   let showStoryDiscussion = $state(false);
@@ -97,6 +106,39 @@
     if (story) {
       toggleStoryForm(story, { showDiscussion: true })();
     }
+  }
+
+  // moves a story a step, or opens the choice of a place, as the alternative to dragging
+  function moveStory(story: StoryboardStory, move: StoryMove) {
+    if (move === 'dialog') {
+      moveDialogStory = story;
+      return;
+    }
+
+    let targetColumnId = goalColumn.id;
+    let placeBefore = '';
+    if (move === 'up' || move === 'down') {
+      // among the stories that are shown, in the order of the column
+      const at = stories.findIndex(other => other.id === story.id);
+      const neighbour = stories[move === 'up' ? at - 1 : at + 1];
+      if (!neighbour) {
+        return;
+      }
+      const full = goalColumn.stories;
+      placeBefore = move === 'up' ? neighbour.id : (full[full.findIndex(other => other.id === neighbour.id) + 1]?.id ?? '');
+    } else {
+      const target = goal.columns[columnIndex + (move === 'left' ? -1 : 1)];
+      if (!target) {
+        return;
+      }
+      targetColumnId = target.id;
+    }
+
+    requestStoryFocus(story.id);
+    sendSocketEvent(
+      'move_story',
+      JSON.stringify({ storyId: story.id, goalId: goal.id, columnId: targetColumnId, placeBefore }),
+    );
   }
 
   function handleDndConsider(e: CustomEvent) {
@@ -153,16 +195,16 @@
     data-goalIndex={goalIndex}
     data-columnindex={columnIndex}
     use:dndzone={{
-      items: goalColumn.stories,
+      items: stories,
       type: 'story' as const,
       dropTargetStyle: {},
       dropTargetClasses: ['outline', 'outline-2', 'outline-indigo-500', 'dark:outline-yellow-400'],
-      dragDisabled: viewOnly() || columnOrderEditMode || selectionMode,
+      dragDisabled: viewOnly() || columnOrderEditMode || selectionMode || view.filtering || view.selecting,
     }}
     onconsider={handleDndConsider}
     onfinalize={handleDndFinalize}
   >
-    {#each goalColumn.stories as story (story.id)}
+    {#each stories as story (story.id)}
       <StoryCard
         {story}
         {goalColumn}
@@ -175,6 +217,7 @@
         {toggleStorySelection}
         {toggleCommentPreview}
         commentPreviewOpen={commentPreview?.storyId === story.id}
+        onMoveKey={moveStory}
       />
     {/each}
   </div>
@@ -191,6 +234,17 @@
       onOpenDiscussion={openPreviewDiscussion}
     />
   {/key}
+{/if}
+
+{#if moveDialogStory}
+  <MoveStoryModal
+    {goals}
+    story={moveDialogStory}
+    goalId={goal.id}
+    columnId={goalColumn.id}
+    {sendSocketEvent}
+    closeModal={() => (moveDialogStory = null)}
+  />
 {/if}
 
 {#if activeStory}

@@ -1,12 +1,13 @@
 <script lang="ts">
   import { dndzone } from 'svelte-dnd-action';
-  import { Grip, SquareCheckIcon, SquareIcon, User } from '@lucide/svelte';
+  import { ChevronsRight, Grip, SquareCheckIcon, SquareIcon, User } from '@lucide/svelte';
   import StoryColumn from './StoryColumn.svelte';
   import type { StoryboardGoal, StoryboardColumn } from '../../types/storyboard';
   import type { NotificationService } from '../../types/notifications';
   import type { ColorLegend } from '../../types/storyboard';
   import ColumnHeader from './ColumnHeader.svelte';
   import { LL } from '../../i18n/i18n-svelte';
+  import { useBoardView } from './boardView.svelte';
 
   interface Props {
     goals: StoryboardGoal[];
@@ -50,6 +51,11 @@
 
   // Calculate column width based on scale (w-40 = 10rem for scale 1)
   const columnWidth = $derived(`${10 * scale}rem`);
+
+  const view = useBoardView();
+  // a collapsed column is a strip with its name
+  const collapsedWidth = '3rem';
+  const widthOf = (columnId: string) => (view.isColumnCollapsed(columnId) ? collapsedWidth : columnWidth);
 
   // bulk story delete: one column per goal can be in selection mode at a time
   let selectionColumnId: string | null = $state(null);
@@ -129,7 +135,7 @@
   <!-- Column Associated Personas -->
   <div class="flex gap-4 items-stretch">
     {#each goal.columns as goalColumn, _columnIndex (goalColumn.id)}
-      <div class="flex flex-shrink-0" style="width: {columnWidth}" data-testid="goal-personas">
+      <div class="flex flex-shrink-0" style="width: {widthOf(goalColumn.id)}" data-testid="goal-personas">
         <div class="w-full flex flex-col justify-end gap-2">
           {#each goalColumn.personas as persona}
             <div class="dark:text-gray-300 text-right" data-testid="goal-persona">
@@ -149,7 +155,23 @@
   <!-- Column Headers -->
   <div class="flex gap-4 items-stretch">
     {#each goal.columns as goalColumn, columnIndex (goalColumn.id)}
-      <div class="flex" style="width: {columnWidth}">
+      <div class="flex" style="width: {widthOf(goalColumn.id)}">
+        {#if view.isColumnCollapsed(goalColumn.id)}
+          <button
+            type="button"
+            class="w-full flex flex-col items-center gap-2 py-2 rounded border border-dashed border-gray-400 dark:border-gray-500 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+            onclick={() => view.toggleColumn(goalColumn.id)}
+            aria-label="{$LL.storyboardExpandColumn()}: {goalColumn.name || `Column ${columnIndex + 1}`}"
+            title={$LL.storyboardExpandColumn()}
+            data-testid="column-expand"
+          >
+            <ChevronsRight class="w-4 h-4" />
+            <span class="font-bold text-sm [writing-mode:vertical-rl]" data-testid="column-name">
+              {goalColumn.name || `Column ${columnIndex + 1}`}
+            </span>
+            <span class="text-xs">{goalColumn.stories.length}</span>
+          </button>
+        {:else}
         <ColumnHeader
           {goal}
           {goalColumn}
@@ -167,6 +189,7 @@
           selectAllStories={() => (checkedStoryIds = goalColumn.stories.map(story => story.id))}
           {cancelSelection}
         />
+        {/if}
       </div>
     {/each}
   </div>
@@ -201,6 +224,9 @@
           class:relative={columnOrderEditMode || columnSelectionMode}
           class:cursor-move={columnOrderEditMode}
         >
+          {#if view.isColumnCollapsed(goalColumn.id)}
+            <div class="h-full min-h-40" style="width: {collapsedWidth}" data-testid="column-collapsed"></div>
+          {:else}
           <!-- inert while selecting columns so the stories underneath can't be focused or opened -->
           <div class="h-full" inert={columnSelectionMode}>
             <StoryColumn
@@ -223,6 +249,7 @@
               {toggleStorySelection}
             />
           </div>
+          {/if}
 
           {#if columnSelectionMode}
             {@const selected = selectedColumnIds.includes(goalColumn.id)}

@@ -338,3 +338,46 @@ func TestReleaseEvents(t *testing.T) {
 		assert.Nil(t, msg)
 	})
 }
+
+type bulkStub struct {
+	StoryboardDataSvc
+	got thunderdome.StoryboardStoryBulkUpdate
+	err error
+}
+
+func (s *bulkStub) BulkReviseStories(_ context.Context, _ string, _ string, update thunderdome.StoryboardStoryBulkUpdate) ([]*thunderdome.StoryboardGoal, error) {
+	s.got = update
+	return []*thunderdome.StoryboardGoal{{ID: "goal-1"}}, s.err
+}
+
+func TestBulkUpdateStories(t *testing.T) {
+	t.Run("passes only the fields given and tells everyone the stories changed", func(t *testing.T) {
+		stub := &bulkStub{}
+		s := &Service{StoryboardService: stub}
+
+		_, msg, err, _ := s.BulkUpdateStories(context.Background(), "board", "user", `{"storyIds":["a","b"],"status":"done","releaseId":""}`)
+
+		require.NoError(t, err)
+		assert.Equal(t, []string{"a", "b"}, stub.got.StoryIDs)
+		assert.Nil(t, stub.got.Color)
+		require.NotNil(t, stub.got.Status)
+		assert.Equal(t, "done", *stub.got.Status)
+		require.NotNil(t, stub.got.ReleaseID)
+		assert.Equal(t, "", *stub.got.ReleaseID)
+		var event struct{ Type string }
+		require.NoError(t, json.Unmarshal(msg, &event))
+		assert.Equal(t, "story_updated", event.Type)
+	})
+
+	t.Run("errors and bad input are returned without a message", func(t *testing.T) {
+		s := &Service{StoryboardService: &bulkStub{err: thunderdome.ErrStoryboardBulkUpdateInvalid}}
+
+		_, msg, err, _ := s.BulkUpdateStories(context.Background(), "board", "user", `{"storyIds":[]}`)
+		assert.ErrorIs(t, err, thunderdome.ErrStoryboardBulkUpdateInvalid)
+		assert.Nil(t, msg)
+
+		_, msg, err, _ = s.BulkUpdateStories(context.Background(), "board", "user", `not json`)
+		assert.Error(t, err)
+		assert.Nil(t, msg)
+	})
+}

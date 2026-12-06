@@ -496,3 +496,65 @@ func (d *Service) linkedProjectID(ctx context.Context, storyboardID string) (str
 
 	return projectID, nil
 }
+
+// BulkReviseStories applies the color, status and release of the update to all of its stories in one transaction
+func (d *Service) BulkReviseStories(ctx context.Context, storyboardID string, userID string, update thunderdome.StoryboardStoryBulkUpdate) ([]*thunderdome.StoryboardGoal, error) {
+	if len(update.StoryIDs) == 0 || len(update.StoryIDs) > thunderdome.StoryboardStoryBulkMaxStories ||
+		(update.Color == nil && update.Status == nil && update.ReleaseID == nil) {
+		return nil, thunderdome.ErrStoryboardBulkUpdateInvalid
+	}
+	if update.Color != nil && (strings.TrimSpace(*update.Color) == "" || len(*update.Color) > 32) {
+		return nil, thunderdome.ErrStoryboardBulkUpdateInvalid
+	}
+	if update.Status != nil && !thunderdome.IsStoryboardStoryStatus(*update.Status) {
+		return nil, thunderdome.ErrStoryboardStoryStatusInvalid
+	}
+
+	tx, err := d.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, fmt.Errorf("bulk update storyboard stories begin error: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	if update.ReleaseID != nil && *update.ReleaseID != "" {
+		var found bool
+		if err := tx.QueryRowContext(ctx,
+			`SELECT EXISTS (SELECT 1 FROM thunderdome.storyboard_release WHERE id = $1 AND storyboard_id = $2);`,
+			*update.ReleaseID, storyboardID,
+		).Scan(&found); err != nil {
+			return nil, fmt.Errorf("get storyboard release error: %w", err)
+		}
+		if !found {
+			return nil, thunderdome.ErrStoryboardReleaseNotFound
+		}
+	}
+
+	// each change applies only when given, a new status category drops the project status that no longer fits
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE thunderdome.storyboard_story SET
+			color = COALESCE($3, color),
+			status_id = CASE WHEN $4::text IS NOT NULL AND $4::text <> status THEN NULL ELSE status_id END,
+			status = COALESCE($4, status),
+			release_id = CASE WHEN $5::boolean THEN $6::uuid ELSE release_id END,
+			updated_date = NOW()
+		WHERE storyboard_id = $1 AND id = ANY($2);`,
+		storyboardID, update.StoryIDs, update.Color, update.Status,
+		update.ReleaseID != nil, nullIfEmpty(derefString(update.ReleaseID)),
+	); err != nil {
+		return nil, fmt.Errorf("bulk update storyboard stories error: %w", err)
+	}
+
+	if err := tx.Commit(); err != nil {
+		return nil, fmt.Errorf("bulk update storyboard stories commit error: %w", err)
+	}
+
+	return d.GetStoryboardGoals(storyboardID), nil
+}
+
+func derefString(s *string) string {
+	if s == nil {
+		return ""
+	}
+
+	return *s
+}

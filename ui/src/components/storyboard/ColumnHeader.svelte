@@ -1,11 +1,12 @@
 <script lang="ts">
-  import { ListChecksIcon, PencilIcon, SettingsIcon, TrashIcon, UserIcon } from '@lucide/svelte';
+  import { ChevronsLeft, ListChecksIcon, PencilIcon, SettingsIcon, TrashIcon, UserIcon } from '@lucide/svelte';
   import { LL } from '../../i18n/i18n-svelte';
   import type { StoryboardGoal, StoryboardColumn } from '../../types/storyboard';
   import ActionsMenu from '../global/ActionsMenu.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import ColumnPersonasModal from './ColumnPersonasModal.svelte';
   import { useViewOnly } from '../global/viewOnly';
+  import { useBoardView } from './boardView.svelte';
 
   interface Props {
     goal: StoryboardGoal;
@@ -44,6 +45,7 @@
   }: Props = $props();
 
   const viewOnly = useViewOnly();
+  const view = useBoardView();
 
   let showColumnDeleteConfirmation = $state(false);
   let showPersonaManagement = $state(false);
@@ -101,6 +103,17 @@
     >
       {columnName}
     </span>
+    <button
+      type="button"
+      class="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-cyan-400 disabled:opacity-50"
+      onclick={() => view.toggleColumn(goalColumn.id)}
+      disabled={columnOrderEditMode || columnSelectionMode}
+      title={$LL.storyboardCollapseColumn()}
+      aria-label="{$LL.storyboardCollapseColumn()}: {columnName}"
+      data-testid="column-collapse"
+    >
+      <ChevronsLeft class="w-4 h-4" />
+    </button>
     {#if !viewOnly()}
     <ActionsMenu
       actions={[

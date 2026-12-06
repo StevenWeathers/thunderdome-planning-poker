@@ -838,3 +838,20 @@ func (s *Service) AssignStoryRelease(ctx context.Context, storyboardID string, u
 
 	return nil, wshub.CreateSocketEvent("story_updated", string(updatedGoals), ""), nil, false
 }
+
+// BulkUpdateStories handles changing the color, status or release of many storyboard stories at once
+func (s *Service) BulkUpdateStories(ctx context.Context, storyboardID string, userID string, eventValue string) (any, []byte, error, bool) {
+	var update thunderdome.StoryboardStoryBulkUpdate
+	if err := json.Unmarshal([]byte(eventValue), &update); err != nil {
+		return nil, nil, err, false
+	}
+
+	goals, err := s.StoryboardService.BulkReviseStories(ctx, storyboardID, userID, update)
+	if err != nil {
+		return nil, nil, err, false
+	}
+	updatedGoals, _ := json.Marshal(goals)
+	msg := wshub.CreateSocketEvent("story_updated", string(updatedGoals), "")
+
+	return nil, msg, nil, false
+}

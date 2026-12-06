@@ -1,6 +1,6 @@
 <script lang="ts">
   import Sockette from '../../lib/sockette';
-  import { untrack, onDestroy, onMount } from 'svelte';
+  import { tick, untrack, onDestroy, onMount } from 'svelte';
 
   import AddGoal from '../../components/storyboard/AddGoal.svelte';
   import ColumnForm from '../../components/storyboard/ColumnForm.svelte';
@@ -20,6 +20,9 @@
     CalendarRange,
     GoalIcon,
     KanbanIcon,
+    Keyboard,
+    ListChecks,
+    Rows3,
     LayoutDashboardIcon,
     LogOut,
     MinusIcon,
@@ -43,6 +46,12 @@
   import ReleaseLanes from '../../components/storyboard/ReleaseLanes.svelte';
   import ReleasesModal from '../../components/storyboard/ReleasesModal.svelte';
   import { provideReleases } from '../../components/storyboard/releases';
+  import BulkBar from '../../components/storyboard/BulkBar.svelte';
+  import FilterBar from '../../components/storyboard/FilterBar.svelte';
+  import ShortcutsModal from '../../components/storyboard/ShortcutsModal.svelte';
+  import { BoardView, provideBoardView, ZOOM_MAX, ZOOM_MIN } from '../../components/storyboard/boardView.svelte';
+  import { searchHits } from '../../components/storyboard/filters';
+  import { dialogOpen, isTyping, registerAction } from '../../components/work/shortcuts';
   import type {
     StoryboardPersona,
     PersonaTemplate,
@@ -102,6 +111,12 @@
   let watchers: Watcher[] = $state([]);
   provideViewOnly(() => viewOnly);
   provideReleases(() => storyboard.releases ?? []);
+  // the filter, search, zoom and collapsed goals and columns, which are the view of this person only
+  const view = new BoardView(
+    untrack(() => storyboardId),
+    () => storyboard.releases ?? [],
+  );
+  provideBoardView(view);
   // xfetch and the others are the same for the life of the page
   const issueLinks = provideIssueLinks(
     () => `/api/storyboards/${storyboardId}`,
@@ -121,13 +136,13 @@
   let activeUserCount = $state(0);
   let columnOrderEditMode = $state(false);
   let goalOrderEditMode = $state(false);
-  let scale = $state(1);
+  const scale = $derived(view.scale);
+  let filtersOpen = $state(false);
+  let showShortcuts = $state(false);
+  let filterBar: FilterBar | undefined = $state();
   // the goals the stories are mapped in, or the releases they are scheduled into
   let boardView: 'goals' | 'releases' = $state('goals');
   let showReleases = $state(false);
-
-  const ZOOM_MIN = 1;
-  const ZOOM_MAX = 1.5;
 
   let ws: any;
 
@@ -491,17 +506,107 @@
     activeUserCount = storyboard.users.filter((u: StoryboardUser) => u.active).length;
   }
 
-  function increaseScale() {
-    scale = Math.min(scale + 0.1, ZOOM_MAX);
-  }
-  function decreaseScale() {
-    scale = Math.max(scale - 0.1, ZOOM_MIN);
-  }
+  const increaseScale = () => view.zoomIn();
+  const decreaseScale = () => view.zoomOut();
 
   let isFacilitator = $derived(!viewOnly && storyboard.facilitators.includes($user.id));
 
   // falls back to the board if the user stops being a facilitator while reordering
   let showGoalOrder = $derived(goalOrderEditMode && isFacilitator);
+
+  // the stories with the search, and those a bulk change can reach
+  const hits = $derived(searchHits(storyboard.goals ?? [], view.search, view.filter, storyboard.releases ?? []));
+  const visibleStoryIds = $derived(
+    (storyboard.goals ?? []).flatMap(goal =>
+      // goals and columns that are collapsed hide their stories, which must not be changed unseen
+      boardView === 'goals' && view.isGoalCollapsed(goal.id)
+        ? []
+        : goal.columns.flatMap(column =>
+            boardView === 'goals' && view.isColumnCollapsed(column.id)
+              ? []
+              : view.visibleStories(goal, column).map(story => story.id),
+          ),
+    ),
+  );
+  const noStoriesMatch = $derived(
+    view.filtering &&
+      (storyboard.goals ?? []).length > 0 &&
+      (storyboard.goals ?? []).every(goal => goal.columns.every(column => view.visibleStories(goal, column).length === 0)),
+  );
+
+  // a selection is for changing stories, which the modes that rearrange the board and watching leave out
+  $effect(() => {
+    if (view.selecting && (viewOnly || columnOrderEditMode || showGoalOrder)) {
+      view.stopSelecting();
+    }
+  });
+
+  async function jumpToHit(direction: 1 | -1) {
+    const storyId = view.stepHit(hits, direction);
+    if (!storyId) {
+      return;
+    }
+    view.reveal(storyboard.goals, storyId);
+    // once the goal and column are open
+    await tick();
+    document
+      .querySelector(`[data-storyid="${CSS.escape(storyId)}"]`)
+      ?.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
+  }
+
+  function toggleSelecting() {
+    if (view.selecting) {
+      view.stopSelecting();
+    } else if (!viewOnly) {
+      view.startSelecting();
+    }
+  }
+
+  function toggleShortcuts(toggleSubmenu?: () => void) {
+    return () => {
+      showShortcuts = !showShortcuts;
+      toggleSubmenu?.();
+    };
+  }
+
+  // what the keyboard does on this page, which the command palette lists too
+  const pageShortcuts = $derived([
+    { id: 'storyboard-find', key: 'f', label: $LL.storyboardShortcutSearch(), run: () => filterBar?.focusSearch() },
+    { id: 'storyboard-filters', key: 'l', label: $LL.storyboardShortcutFilters(), run: () => (filtersOpen = !filtersOpen) },
+    { id: 'storyboard-hide-closed', key: 'h', label: $LL.storyboardShortcutHideClosed(), run: () => view.toggleHideClosed() },
+    { id: 'storyboard-select', key: 's', label: $LL.storyboardShortcutSelect(), run: toggleSelecting },
+    { id: 'storyboard-help', key: 'k', label: $LL.storyboardShortcutHelp(), run: () => (showShortcuts = !showShortcuts) },
+  ]);
+
+  $effect(() => {
+    const removers = pageShortcuts.map(shortcut => registerAction(shortcut));
+
+    return () => removers.forEach(remove => remove());
+  });
+
+  // single keys for what is done often, left alone while typing, with a dialog open, or with a modifier held.
+  // Where the app's own handler has run one already it has prevented the default, and this leaves it be.
+  function handleShortcut(e: KeyboardEvent) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) {
+      return;
+    }
+    if (isTyping(e.target) || dialogOpen()) {
+      return;
+    }
+
+    const shortcut = pageShortcuts.find(entry => entry.key === e.key);
+    if (shortcut) {
+      e.preventDefault();
+      shortcut.run();
+    } else if (e.key === 'n') {
+      // the column of the story that has the focus
+      const holder = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-columnid]');
+      if (!viewOnly && holder?.dataset.goalid && holder.dataset.columnid) {
+        e.preventDefault();
+        addStory(holder.dataset.goalid, holder.dataset.columnid)();
+      }
+    }
+  }
 
   onMount(() => {
     if (!$user.id) {
@@ -555,7 +660,9 @@
   <title>{$LL.storyboard()} {storyboard.name} | {$LL.appName()}</title>
 </svelte:head>
 
-<div class="w-full">
+<svelte:window onkeydown={handleShortcut} />
+
+<div class={view.selecting ? 'w-full pb-24' : 'w-full'}>
   <div
     class="px-6 py-2 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-900 border-b border-t border-blue-200 dark:border-gray-700 flex
         flex-wrap gap-y-2 shadow-sm"
@@ -614,7 +721,8 @@
             onclick={decreaseScale}
             disabled={scale <= ZOOM_MIN}
             class="p-2 rounded-md transition-colors hover:bg-gray-100 dark:hover:bg-gray-600 disabled:cursor-not-allowed disabled:hover:bg-transparent dark:disabled:hover:bg-transparent text-gray-800 dark:text-gray-100 disabled:text-gray-500 dark:disabled:text-gray-400"
-            title="Zoom Storyboard out"
+            title={$LL.storyboardZoomOut()}
+            aria-label={$LL.storyboardZoomOut()}
           >
             <MinusIcon class="w-4 h-4" />
           </button>
@@ -622,7 +730,8 @@
             onclick={increaseScale}
             disabled={scale >= ZOOM_MAX}
             class="p-2 rounded-md transition-colors hover:bg-gray-100 dark:hover:bg-gray-600 disabled:cursor-not-allowed disabled:hover:bg-transparent dark:disabled:hover:bg-transparent text-gray-800 dark:text-gray-100 disabled:text-gray-500 dark:disabled:text-gray-400"
-            title="Zoom Storyboard in"
+            title={$LL.storyboardZoomIn()}
+            aria-label={$LL.storyboardZoomIn()}
           >
             <PlusIcon class="w-4 h-4" />
           </button>
@@ -631,6 +740,38 @@
           <div class="px-1 flex items-center text-gray-600 dark:text-gray-400">
             <LayoutDashboardIcon class="w-6 h-6" />
           </div>
+        </div>
+        <div
+          class="flex items-center gap-1 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg p-1 shadow-sm"
+        >
+          <button
+            type="button"
+            onclick={() => view.toggleCompact()}
+            aria-pressed={view.compact}
+            title={$LL.storyboardCompactCards()}
+            aria-label={$LL.storyboardCompactCards()}
+            class="p-2 rounded-md transition-colors {view.compact
+              ? 'bg-indigo-600 text-white dark:bg-yellow-400 dark:text-gray-900'
+              : 'text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-600'}"
+            data-testid="compact-toggle"
+          >
+            <Rows3 class="w-4 h-4" />
+          </button>
+          {#if !viewOnly}
+            <button
+              type="button"
+              onclick={toggleSelecting}
+              aria-pressed={view.selecting}
+              title={$LL.storyboardSelect()}
+              aria-label={$LL.storyboardSelect()}
+              class="p-2 rounded-md transition-colors {view.selecting
+                ? 'bg-indigo-600 text-white dark:bg-yellow-400 dark:text-gray-900'
+                : 'text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-600'}"
+              data-testid="select-toggle"
+            >
+              <ListChecks class="w-4 h-4" />
+            </button>
+          {/if}
         </div>
         <div class="w-px h-8 bg-gray-300 dark:bg-gray-600 self-center"></div>
         {#if !viewOnly && boardView === 'goals'}
@@ -660,6 +801,12 @@
               label={$LL.colorLegend()}
             />
             {/if}
+            <SubMenuItem
+              onClickHandler={toggleShortcuts(toggleSubmenu)}
+              testId="shortcuts-open"
+              icon={Keyboard}
+              label={$LL.storyboardShortcuts()}
+            />
             <SubMenuItem
               onClickHandler={toggleExportStoryboard(toggleSubmenu)}
               testId="storyboard-export"
@@ -713,6 +860,23 @@
     </div>
   {/if}
   <Watchers {watchers} class="px-6 py-2 border-b border-gray-200 dark:border-gray-700" />
+  {#if !showGoalOrder && !columnOrderEditMode}
+    <FilterBar
+      bind:this={filterBar}
+      colorLegend={storyboard.color_legend}
+      personas={storyboard.personas}
+      releases={storyboard.releases ?? []}
+      {hits}
+      onJump={jumpToHit}
+      {filtersOpen}
+      onToggleFilters={() => (filtersOpen = !filtersOpen)}
+    />
+  {/if}
+  {#if noStoriesMatch}
+    <p class="mx-6 my-4 text-gray-700 dark:text-gray-300" data-testid="filter-no-matches">
+      {$LL.storyboardFilterNoMatches()}
+    </p>
+  {/if}
   {#if showUsers}
     <ActiveUsers
       users={storyboard.users}
@@ -824,6 +988,19 @@
   {/each}
   {/if}
 </div>
+
+{#if view.selecting}
+  <BulkBar
+    colorLegend={storyboard.color_legend}
+    releases={storyboard.releases ?? []}
+    visibleIds={visibleStoryIds}
+    {sendSocketEvent}
+  />
+{/if}
+
+{#if showShortcuts}
+  <ShortcutsModal closeModal={toggleShortcuts()} />
+{/if}
 
 {#if showReleases}
   <ReleasesModal releases={storyboard.releases ?? []} {sendSocketEvent} closeModal={toggleReleases()} />

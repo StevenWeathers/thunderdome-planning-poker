@@ -4,6 +4,11 @@
   import LL from '../../i18n/i18n-svelte';
   import { hasStoryboardPoints } from './storyPoints';
   import SessionWorkItemBadge from '../integration/SessionWorkItemBadge.svelte';
+  import { useBoardView } from './boardView.svelte';
+  import { highlightParts, matchesSearch } from './filters';
+  import { takeStoryFocus } from './focusStory';
+  import type { StoryMove } from './focusStory';
+  import { useViewOnly } from '../global/viewOnly';
   import type { StoryboardStory, StoryboardColumn, StoryboardGoal } from '../../types/storyboard';
 
   interface Props {
@@ -21,6 +26,8 @@
     toggleStorySelection?: (storyId: string) => void;
     toggleCommentPreview?: (story: StoryboardStory, anchor: HTMLElement) => void;
     commentPreviewOpen?: boolean;
+    /** a key that moves the story, which the column carries out */
+    onMoveKey?: (story: StoryboardStory, move: StoryMove) => void;
   }
 
   let {
@@ -47,14 +54,37 @@
     toggleStorySelection = () => {},
     toggleCommentPreview = () => {},
     commentPreviewOpen = false,
+    onMoveKey,
   }: Props = $props();
 
-  // Calculate content height based on scale (h-20 = 5rem for scale 1)
-  const contentHeight = $derived(`${5 * scale}rem`);
+  const view = useBoardView();
+  const viewOnly = useViewOnly();
+
+  let card: HTMLElement | undefined = $state();
+
+  // a selection of the whole board, or of the column that is being deleted from
+  const selecting = $derived(selectionMode || view.selecting);
+  const isSelected = $derived(selected || (view.selecting && view.selected.includes(story.id)));
+  const select = () => (view.selecting ? view.toggleSelected(story.id) : toggleStorySelection(story.id));
+
+  const searchHit = $derived(view.search.trim() !== '' && matchesSearch(story, view.search));
+  const activeHit = $derived(view.activeHit === story.id);
+
+  // Calculate content height based on scale (h-20 = 5rem for scale 1), less for compact cards
+  const contentHeight = $derived(`${(view.compact ? 2.5 : 5) * scale}rem`);
+
+  // gives the focus back to a story that was moved with the keyboard, in its new place
+  $effect(() => {
+    story.sort_order;
+    goalColumn.id;
+    if (card && takeStoryFocus(story.id)) {
+      card.focus();
+    }
+  });
 
   function handleCardClick() {
-    if (selectionMode) {
-      toggleStorySelection(story.id);
+    if (selecting) {
+      select();
       return;
     }
     toggleStoryForm(story)();
@@ -62,17 +92,39 @@
 
   function handleCardKeypress(e: KeyboardEvent) {
     // keys pressed on a link or button inside the card belong to that control
-    if (e.target !== e.currentTarget) {
+    if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) {
       return;
     }
-    if (selectionMode) {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        toggleStorySelection(story.id);
-      }
+    if (e.key === ' ') {
+      // not a scroll of the page
+      e.preventDefault();
+    }
+    if (selecting) {
+      select();
       return;
     }
     toggleStoryForm(story)();
+  }
+
+  const arrowMoves: Record<string, StoryMove> = {
+    ArrowUp: 'up',
+    ArrowDown: 'down',
+    ArrowLeft: 'left',
+    ArrowRight: 'right',
+  };
+
+  // moves without dragging: Alt and an arrow step the story, m asks where to put it
+  function handleCardKeydown(e: KeyboardEvent) {
+    if (e.target !== e.currentTarget || !onMoveKey || viewOnly() || selecting || columnOrderEditMode) {
+      return;
+    }
+    if (e.altKey && !e.ctrlKey && !e.metaKey && arrowMoves[e.key]) {
+      e.preventDefault();
+      onMoveKey(story, arrowMoves[e.key]);
+    } else if (e.key === 'm' && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      onMoveKey(story, 'dialog');
+    }
   }
 
   // Handle click on external link to prevent triggering story form
@@ -96,22 +148,29 @@
   style="list-style: none;"
   class:cursor-pointer={!columnOrderEditMode}
   class:cursor-not-allowed={columnOrderEditMode}
-  class:ring-2={selected}
-  class:ring-red-500={selected}
-  aria-pressed={selectionMode ? selected : undefined}
-  title={selectionMode ? story.name : undefined}
+  class:ring-2={isSelected || searchHit || activeHit}
+  class:ring-red-500={isSelected}
+  class:ring-yellow-400={searchHit && !isSelected && !activeHit}
+  class:ring-indigo-600={activeHit && !isSelected}
+  class:ring-4={activeHit}
+  aria-pressed={selecting ? isSelected : undefined}
+  title={selecting ? story.name : undefined}
   role="button"
   tabindex="0"
   data-goalid={goal.id}
   data-columnid={goalColumn.id}
   data-storyid={story.id}
   data-testid="column-story"
+  data-hit={searchHit ? 'true' : undefined}
+  data-activehit={activeHit ? 'true' : undefined}
+  bind:this={card}
   onclick={handleCardClick}
   onkeypress={handleCardKeypress}
+  onkeydown={handleCardKeydown}
 >
-  {#if selectionMode}
+  {#if selecting}
     <div class="absolute top-1 end-1 z-5 bg-white dark:bg-gray-700 rounded" data-testid="story-select-indicator">
-      {#if selected}
+      {#if isSelected}
         <SquareCheckIcon class="w-5 h-5 text-red-600 dark:text-red-400" />
       {:else}
         <SquareIcon class="w-5 h-5 text-gray-400" />
@@ -119,7 +178,7 @@
     </div>
   {/if}
   <!-- inert while selecting so a click on a link or button inside the card selects the story instead -->
-  <div inert={selectionMode}>
+  <div inert={selecting}>
     <div>
       <div
         class="p-2 text-sm overflow-hidden {story.closed ? 'line-through' : ''}"
@@ -127,15 +186,16 @@
         title={story.name}
         data-testid="story-name"
       >
-        {story.name}
+        {#each highlightParts(story.name, view.search) as part}{#if part.match}<mark class="bg-yellow-300 text-gray-900 rounded-sm">{part.text}</mark>{:else}{part.text}{/if}{/each}
       </div>
-      <div class="h-10">
-        <div class="flex content-center p-2 text-sm">
-          <div class="w-1/2 text-gray-600 dark:text-gray-300">
+      <div class={view.compact ? 'h-8' : 'h-10'}>
+        <div class="flex items-center {view.compact ? 'px-2 py-1' : 'p-2'} text-sm">
+          <!-- one line, so the move button never pushes the other icons out of the card footer -->
+          <div class="flex flex-1 min-w-0 items-center gap-2 flex-nowrap text-gray-600 dark:text-gray-300">
             <!-- blank cards stay uncluttered, but comments must be reachable even without a name -->
             {#if story.name.length > 0 || story.comments.length > 0}
               <button
-                class="inline-block align-middle hover:text-blue-600 dark:hover:text-cyan-400 transition-all duration-200"
+                class="shrink-0 whitespace-nowrap hover:text-blue-600 dark:hover:text-cyan-400 transition-all duration-200"
                 data-testid="story-comments"
                 title={$LL.storyboardStoryCommentCount({ count: story.comments.length })}
                 aria-label={$LL.storyboardStoryCommentCount({ count: story.comments.length })}
@@ -147,9 +207,9 @@
                 <MessageSquareMore class="inline-block" />
               </button>
             {/if}
-            <span class="ms-2 inline-block align-middle"><SessionWorkItemBadge recordId={story.id} compact /></span>
+            <span class="shrink-0"><SessionWorkItemBadge recordId={story.id} compact /></span>
           </div>
-          <div class="w-1/2 flex space-x-2 justify-end">
+          <div class="shrink-0 flex items-center gap-2 justify-end">
             {#if story.link !== ''}
               <a
                 href={story.link}
@@ -163,7 +223,7 @@
             {/if}
             {#if hasStoryboardPoints(story.points)}
               <button
-                class="px-2 bg-gray-300 dark:bg-gray-500 inline-block align-middle rounded-full hover:bg-green-400 dark:hover:bg-lime-400 dark:hover:text-gray-800 transition-all duration-200"
+                class="px-2 bg-gray-300 dark:bg-gray-500 rounded-full hover:bg-green-400 dark:hover:bg-lime-400 dark:hover:text-gray-800 transition-all duration-200"
                 data-testid="story-points"
                 title="Story points"
               >

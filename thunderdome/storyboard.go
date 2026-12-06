@@ -150,3 +150,18 @@ type StoryboardPersona struct {
 	Role        string `json:"role"`
 	Description string `json:"description"`
 }
+
+// StoryboardStoryBulkUpdate holds the changes to apply to many stories at once, nil leaves a field as it is
+type StoryboardStoryBulkUpdate struct {
+	StoryIDs []string `json:"storyIds"`
+	Color    *string  `json:"color"`
+	Status   *string  `json:"status"`
+	// ReleaseID schedules the stories into a release, an empty ID returns them to unscheduled
+	ReleaseID *string `json:"releaseId"`
+}
+
+// StoryboardStoryBulkMaxStories limits how many stories one bulk update can change
+const StoryboardStoryBulkMaxStories = 500
+
+// ErrStoryboardBulkUpdateInvalid is returned when a bulk update has no stories or nothing to change
+var ErrStoryboardBulkUpdateInvalid = errors.New("STORYBOARD_BULK_UPDATE_INVALID")
