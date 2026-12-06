@@ -104,6 +104,18 @@ type StoryboardDataSvc interface {
 	EditStoryComment(storyboardID string, userID string, commentID string, comment string) ([]*thunderdome.StoryboardGoal, error)
 	DeleteStoryComment(storyboardID string, userID string, commentID string) ([]*thunderdome.StoryboardGoal, error)
 
+	GetStoryboardWorkshop(ctx context.Context, storyboardID string, viewerID string) (*thunderdome.StoryboardWorkshop, error)
+	StartStoryboardTimer(ctx context.Context, storyboardID string, seconds int) error
+	StopStoryboardTimer(ctx context.Context, storyboardID string) error
+	SetStoryboardEditingPaused(ctx context.Context, storyboardID string, paused bool) error
+	SetStoryboardBrainstorm(ctx context.Context, storyboardID string, brainstorm bool) error
+	RevealStoryboardStories(ctx context.Context, storyboardID string) ([]*thunderdome.StoryboardGoal, error)
+	StartStoryboardDotVoting(ctx context.Context, storyboardID string, dots int) error
+	RevealStoryboardDots(ctx context.Context, storyboardID string) error
+	EndStoryboardDotVoting(ctx context.Context, storyboardID string) error
+	ChangeStoryboardDot(ctx context.Context, storyboardID string, userID string, storyID string, add bool) (map[string]int, error)
+	StoryHiddenFrom(ctx context.Context, storyboardID string, storyID string, userID string) (bool, error)
+
 	GetStoryboardReleases(ctx context.Context, storyboardID string) ([]*thunderdome.StoryboardRelease, error)
 	CreateStoryboardRelease(ctx context.Context, storyboardID string, userID string, name string, description string, targetDate string) (*thunderdome.StoryboardRelease, error)
 	ReviseStoryboardRelease(ctx context.Context, storyboardID string, userID string, releaseID string, name string, description string, targetDate string) ([]*thunderdome.StoryboardRelease, error)
@@ -122,6 +134,7 @@ type Service struct {
 	AuthService           AuthDataSvc
 	StoryboardService     StoryboardDataSvc
 	hub                   *wshub.Hub
+	states                *roomStates
 }
 
 // New returns a new storyboard with websocket hub/client and event handlers
@@ -141,6 +154,7 @@ func New(
 		UserService:           userService,
 		AuthService:           authService,
 		StoryboardService:     storyboardService,
+		states:                newRoomStates(),
 	}
 
 	sb.hub = wshub.NewHub(logger, wshub.Config{
@@ -196,6 +210,18 @@ func New(
 		"add_story_dependency":    sb.AddStoryDependency,
 		"delete_story_dependency": sb.DeleteStoryDependency,
 		"refresh_stories":         sb.RefreshStories,
+		"start_timer":             sb.StartTimer,
+		"stop_timer":              sb.StopTimer,
+		"set_editing_paused":      sb.SetEditingPaused,
+		"set_brainstorm":          sb.SetBrainstorm,
+		"reveal_stories":          sb.RevealStories,
+		"start_dot_voting":        sb.StartDotVoting,
+		"reveal_dots":             sb.RevealDots,
+		"end_dot_voting":          sb.EndDotVoting,
+		"add_dot":                 sb.AddDot,
+		"remove_dot":              sb.RemoveDot,
+		"share_view":              sb.ShareView,
+		"editing_story":           sb.EditingStory,
 		"add_persona":             sb.AddPersona,
 		"update_persona":          sb.UpdatePersona,
 		"delete_persona":          sb.DeletePersona,
@@ -215,10 +241,22 @@ func New(
 			"concede_storyboard":    {},
 			"load_persona_template": {},
 			"revise_color_legend":   {},
+			"start_timer":           {},
+			"stop_timer":            {},
+			"set_editing_paused":    {},
+			"set_brainstorm":        {},
+			"reveal_stories":        {},
+			"start_dot_voting":      {},
+			"reveal_dots":           {},
+			"end_dot_voting":        {},
+			"share_view":            {},
 		},
 		sb.StoryboardService.ConfirmStoryboardFacilitator,
 		sb.RetreatUser,
 	)
+
+	sb.hub.SetRedactor(sb.redact)
+	sb.hub.SetEventGuard(sb.guardEvent)
 
 	go sb.hub.Run()
 

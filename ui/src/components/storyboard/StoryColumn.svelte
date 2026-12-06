@@ -199,7 +199,8 @@
       type: 'story' as const,
       dropTargetStyle: {},
       dropTargetClasses: ['outline', 'outline-2', 'outline-indigo-500', 'dark:outline-yellow-400'],
-      dragDisabled: viewOnly() || columnOrderEditMode || selectionMode || view.filtering || view.selecting,
+      dragDisabled:
+        viewOnly() || columnOrderEditMode || selectionMode || view.filtering || view.selecting || view.sortVotes !== null,
     }}
     onconsider={handleDndConsider}
     onfinalize={handleDndFinalize}

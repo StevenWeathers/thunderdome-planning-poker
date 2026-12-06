@@ -87,6 +87,12 @@ func (h *Hub) ProcessAPIEventHandler(ctx context.Context, userID, roomID, eventT
 			return nil, err
 		}
 
+		if h.eventGuard != nil {
+			if err := h.eventGuard(ctx, roomID, userID, eventType); err != nil {
+				return nil, err
+			}
+		}
+
 		result, msg, eventErr, _ := h.eventHandlers[eventType](ctx, roomID, userID, eventValue)
 		if eventErr != nil {
 			return nil, eventErr

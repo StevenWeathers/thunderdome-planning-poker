@@ -196,6 +196,7 @@ func (d *Service) GetStoryboardByID(storyboardID string, userID string) (*thunde
 		Releases:     make([]*thunderdome.StoryboardRelease, 0),
 		Labels:       make([]*thunderdome.StoryboardLabel, 0),
 		ProjectUsers: make([]*thunderdome.StoryboardUser, 0),
+		Workshop:     thunderdome.NewStoryboardWorkshop(),
 	}
 
 	// get storyboard
@@ -272,6 +273,17 @@ func (d *Service) GetStoryboardByID(storyboardID string, userID string) (*thunde
 		return nil, projectUsersErr
 	}
 	b.ProjectUsers = projectUsers
+
+	workshop, workshopErr := d.GetStoryboardWorkshop(context.Background(), storyboardID, userID)
+	if workshopErr != nil {
+		return nil, workshopErr
+	}
+	b.Workshop = workshop
+	// stories a brainstorm hides are blank for everyone but their author. With no viewer the storyboard is for
+	// sending to a room, which hides them from each person as it goes.
+	if userID != "" {
+		b.MaskHiddenStories(userID)
+	}
 
 	if joinCode != "" {
 		decryptedCode, codeErr := db.Decrypt(joinCode, d.AESHashKey)

@@ -48,12 +48,26 @@ type Hub struct {
 	confirmFacilitator        func(roomId string, userId string) error
 	retreatUser               func(roomId string, userId string) string
 	confirmParticipant        func(ctx context.Context, roomID string, userID string) error
+	redactor                  func(roomID string, userID string, data []byte) []byte
+	eventGuard                func(ctx context.Context, roomID string, userID string, eventType string) error
 }
 
 // RequireParticipant makes every event, from a socket or the API, depend on the user being allowed to take part in
 // the room and not just watch it. Call it before connections are accepted.
 func (h *Hub) RequireParticipant(confirm func(ctx context.Context, roomID string, userID string) error) {
 	h.confirmParticipant = confirm
+}
+
+// SetRedactor sets what is done to each message before it is queued for a person in a room: it returns what that
+// person may see of it, or nothing to leave it out. Call it before connections are accepted.
+func (h *Hub) SetRedactor(redactor func(roomID string, userID string, data []byte) []byte) {
+	h.redactor = redactor
+}
+
+// SetEventGuard makes every event, from a socket or the API, depend on the guard allowing it. Call it before
+// connections are accepted.
+func (h *Hub) SetEventGuard(guard func(ctx context.Context, roomID string, userID string, eventType string) error) {
+	h.eventGuard = guard
 }
 
 // ConfirmParticipant returns an error unless the user may take part in the room
@@ -165,9 +179,16 @@ func (h *Hub) send(roomID string, data []byte) {
 	if !ok {
 		return
 	}
-	for conn := range connections {
+	for conn, userID := range connections {
+		out := data
+		if h.redactor != nil {
+			out = h.redactor(roomID, userID, data)
+			if out == nil {
+				continue
+			}
+		}
 		select {
-		case conn.Send() <- data:
+		case conn.Send() <- out:
 		default:
 			close(conn.Send())
 			delete(connections, conn)

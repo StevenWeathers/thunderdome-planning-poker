@@ -86,7 +86,7 @@ func (s *Service) canAttachToStoryboard(r *http.Request, storyboardID string) (b
 //	@Router			/storyboards/{storyboardId}/stories/{storyId}/attachments [get]
 func (s *Service) handleGetStoryboardStoryAttachments() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "storyboardId", "storyId")
+		ids, ok := s.storyboardStoryPathIDs(w, r, "storyboardId", "storyId")
 		if !ok {
 			return
 		}
@@ -138,7 +138,7 @@ func (s *Service) handleGetStoryboardStoryAttachments() http.HandlerFunc {
 //	@Router			/storyboards/{storyboardId}/stories/{storyId}/attachments [post]
 func (s *Service) handleStoryboardStoryAttachmentUpload(sb *storyboard.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "storyboardId", "storyId")
+		ids, ok := s.storyboardStoryPathIDs(w, r, "storyboardId", "storyId")
 		if !ok {
 			return
 		}
@@ -220,7 +220,7 @@ func (s *Service) refreshStoryboardStories(r *http.Request, sb *storyboard.Servi
 //	@Router			/storyboards/{storyboardId}/stories/{storyId}/attachments/{attachmentId} [get]
 func (s *Service) handleGetStoryboardStoryAttachment() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "storyboardId", "storyId", "attachmentId")
+		ids, ok := s.storyboardStoryPathIDs(w, r, "storyboardId", "storyId", "attachmentId")
 		if !ok {
 			return
 		}
@@ -263,7 +263,7 @@ func (s *Service) handleGetStoryboardStoryAttachment() http.HandlerFunc {
 //	@Router			/storyboards/{storyboardId}/stories/{storyId}/attachments/{attachmentId} [delete]
 func (s *Service) handleStoryboardStoryAttachmentDelete(sb *storyboard.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "storyboardId", "storyId", "attachmentId")
+		ids, ok := s.storyboardStoryPathIDs(w, r, "storyboardId", "storyId", "attachmentId")
 		if !ok {
 			return
 		}
@@ -281,4 +281,26 @@ func (s *Service) handleStoryboardStoryAttachmentDelete(sb *storyboard.Service) 
 
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
+}
+
+// storyboardStoryPathIDs reads the IDs of a storyboard's story from the path, and refuses the request for a story
+// that a brainstorm is hiding from the user
+func (s *Service) storyboardStoryPathIDs(w http.ResponseWriter, r *http.Request, names ...string) ([]string, bool) {
+	ids, ok := s.pathIDs(w, r, names...)
+	if !ok {
+		return nil, false
+	}
+
+	userID, _ := r.Context().Value(contextKeyUserID).(string)
+	hidden, err := s.StoryboardDataSvc.StoryHiddenFrom(r.Context(), ids[0], ids[1], userID)
+	if err != nil {
+		s.storyboardAttachmentFailure(w, r, "check storyboard story is visible", err)
+		return nil, false
+	}
+	if hidden {
+		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrStoryboardStoryNotFound.Error()))
+		return nil, false
+	}
+
+	return ids, true
 }

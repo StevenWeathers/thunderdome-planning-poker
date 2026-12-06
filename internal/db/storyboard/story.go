@@ -62,7 +62,7 @@ func (d *Service) CreateStoryboardStory(storyboardID string, goalID string, colu
 	}
 
 	if err := tx.QueryRow(
-		`INSERT INTO thunderdome.storyboard_story (storyboard_id, goal_id, column_id, display_order, color)
+		`INSERT INTO thunderdome.storyboard_story (storyboard_id, goal_id, column_id, display_order, color, hidden, author_id)
 		SELECT
 			c.storyboard_id,
 			c.goal_id,
@@ -73,11 +73,13 @@ func (d *Service) CreateStoryboardStory(storyboardID string, goalID string, colu
 				c.default_story_color,
 				(SELECT default_story_color FROM thunderdome.storyboard_goal WHERE id = c.goal_id),
 				'gray'
-			)
+			),
+			COALESCE((SELECT w.brainstorm FROM thunderdome.storyboard_workshop w WHERE w.storyboard_id = c.storyboard_id), false),
+			$6::uuid
 		FROM thunderdome.storyboard_column c
 		WHERE c.id = $3 AND c.goal_id = $2 AND c.storyboard_id = $1
 		RETURNING id, color;`,
-		storyboardID, goalID, columnID, displayOrder, storyColor,
+		storyboardID, goalID, columnID, displayOrder, storyColor, userID,
 	).Scan(&story.ID, &story.Color); err != nil {
 		logger.Error(
 			"create story error",

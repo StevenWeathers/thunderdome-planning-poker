@@ -53302,6 +53302,14 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/thunderdome.StoryboardUser"
                     }
+                },
+                "workshop": {
+                    "description": "Workshop is the state of the workshop the facilitator runs",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.StoryboardWorkshop"
+                        }
+                    ]
                 }
             }
         },
@@ -53441,6 +53449,10 @@ const docTemplate = `{
                     "description": "AttachmentCount is how many files are attached to the story",
                     "type": "integer"
                 },
+                "author_id": {
+                    "description": "AuthorID is who added the story, nil for stories from before it was kept or whose author is gone",
+                    "type": "string"
+                },
                 "closed": {
                     "description": "Closed is derived from Status, it is true when the story is done",
                     "type": "boolean"
@@ -53475,6 +53487,10 @@ const docTemplate = `{
                     "description": "DueDate is a YYYY-MM-DD date, nil while the story has none",
                     "type": "string"
                 },
+                "hidden": {
+                    "description": "Hidden is set on stories added during a brainstorm, until the facilitator reveals them",
+                    "type": "boolean"
+                },
                 "id": {
                     "type": "string"
                 },
@@ -53487,6 +53503,10 @@ const docTemplate = `{
                 },
                 "link": {
                     "type": "string"
+                },
+                "masked": {
+                    "description": "Masked is set on a hidden story the viewer may not read, whose details are blank",
+                    "type": "boolean"
                 },
                 "name": {
                     "type": "string"
@@ -53563,6 +53583,56 @@ const docTemplate = `{
                 },
                 "pictureUrl": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.StoryboardWorkshop": {
+            "type": "object",
+            "properties": {
+                "brainstorm": {
+                    "description": "Brainstorm hides the stories people add from everyone else until they are revealed",
+                    "type": "boolean"
+                },
+                "counts": {
+                    "description": "Counts is how many dots each story got, only once they are revealed",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "integer"
+                    }
+                },
+                "dotState": {
+                    "description": "DotState is off, voting or revealed",
+                    "type": "string"
+                },
+                "dotsPerUser": {
+                    "type": "integer"
+                },
+                "editingPaused": {
+                    "description": "EditingPaused stops everyone but the facilitators changing the board",
+                    "type": "boolean"
+                },
+                "hiddenCount": {
+                    "description": "HiddenCount is how many stories are still hidden",
+                    "type": "integer"
+                },
+                "myDots": {
+                    "description": "MyDots is how many dots the viewer has put on each story",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "integer"
+                    }
+                },
+                "serverTime": {
+                    "description": "ServerTime lets a browser with a wrong clock count down to the same moment",
+                    "type": "string"
+                },
+                "timerEndsAt": {
+                    "description": "TimerEndsAt is when the countdown ends, nil while there is none",
+                    "type": "string"
+                },
+                "timerSeconds": {
+                    "description": "TimerSeconds is how long the countdown was set for",
+                    "type": "integer"
                 }
             }
         },

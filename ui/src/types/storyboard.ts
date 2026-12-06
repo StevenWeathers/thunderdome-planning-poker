@@ -26,6 +26,7 @@ export type Storyboard = {
   labels?: StoryboardLabel[];
   /** the members of the storyboard's project, who a story can be assigned to as well as its users */
   projectUsers?: StoryboardUser[];
+  workshop?: StoryboardWorkshop;
 };
 
 export type StoryboardLabel = {
@@ -125,6 +126,11 @@ export type StoryboardStory = {
   /** the stories that have to be done before this one */
   depends_on?: string[];
   attachment_count?: number;
+  /** added during a brainstorm, hidden from everyone but its author until the facilitator reveals it */
+  hidden?: boolean;
+  author_id?: string | null;
+  /** hidden from the person, so everything but its color is blank */
+  masked?: boolean;
 };
 
 export type StoryboardUser = {
@@ -191,4 +197,24 @@ export type StoryboardRelease = {
   /** YYYY-MM-DD, empty when the release has no target date */
   targetDate: string;
   sortOrder: string;
+};
+
+export type StoryboardDotState = 'off' | 'voting' | 'revealed';
+
+/** what the facilitator has set up for a workshop, as everyone is told it */
+export type StoryboardWorkshop = {
+  /** an ISO time, null while there is no countdown */
+  timerEndsAt: string | null;
+  timerSeconds: number;
+  /** the server's time when this was sent, so a clock that is wrong still counts down to the same moment */
+  serverTime: string;
+  editingPaused: boolean;
+  brainstorm: boolean;
+  hiddenCount: number;
+  dotState: StoryboardDotState;
+  dotsPerUser: number;
+  /** the dots the person has put on each story */
+  myDots: Record<string, number>;
+  /** the dots each story got, once they are revealed */
+  counts: Record<string, number>;
 };

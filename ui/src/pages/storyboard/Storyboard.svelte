@@ -33,6 +33,7 @@
     SendToBack,
     Settings,
     SwatchBook,
+    Timer,
     Trash,
     Users,
   } from '@lucide/svelte';
@@ -58,8 +59,11 @@
   import BulkBar from '../../components/storyboard/BulkBar.svelte';
   import FilterBar from '../../components/storyboard/FilterBar.svelte';
   import ShortcutsModal from '../../components/storyboard/ShortcutsModal.svelte';
+  import WorkshopBanner from '../../components/storyboard/WorkshopBanner.svelte';
+  import WorkshopModal from '../../components/storyboard/WorkshopModal.svelte';
+  import { provideWorkshop, WorkshopState } from '../../components/storyboard/workshop.svelte';
   import { BoardView, provideBoardView, ZOOM_MAX, ZOOM_MIN } from '../../components/storyboard/boardView.svelte';
-  import { searchHits } from '../../components/storyboard/filters';
+  import { filterQuery, parseFilterQuery, searchHits } from '../../components/storyboard/filters';
   import { dialogOpen, isTyping, registerAction } from '../../components/work/shortcuts';
   import type {
     StoryboardPersona,
@@ -118,7 +122,11 @@
   // viewers watch without taking part
   let viewOnly = $state(false);
   let watchers: Watcher[] = $state([]);
-  provideViewOnly(() => viewOnly);
+  // the workshop the facilitator runs: the timer, brainstorm, dot voting and who is editing what
+  const workshop = new WorkshopState();
+  provideWorkshop(workshop);
+  // editing is paused for everyone but the facilitators while the facilitator has it so
+  provideViewOnly(() => viewOnly || (workshop.editingPaused && !isFacilitator));
   provideReleases(() => storyboard.releases ?? []);
   // the filter, search, zoom and collapsed goals and columns, which are the view of this person only
   const view = new BoardView(
@@ -169,6 +177,7 @@
   let boardView: 'goals' | 'releases' = $state('goals');
   let showReleases = $state(false);
   let showLabels = $state(false);
+  let showWorkshop = $state(false);
 
   let ws: any;
 
@@ -200,8 +209,32 @@
         watchers = [];
         JoinPassRequired = false;
         storyboard = JSON.parse(parsedEvent.value);
+        workshop.apply(storyboard.workshop, true);
         break;
+      case 'workshop_updated':
+        workshop.apply(JSON.parse(parsedEvent.value));
+        break;
+      case 'stories_revealed': {
+        const revealed = JSON.parse(parsedEvent.value);
+        storyboard.goals = revealed.goals;
+        workshop.apply(revealed.workshop);
+        break;
+      }
+      case 'my_dots_updated':
+        workshop.setMyDots(JSON.parse(parsedEvent.value).myDots);
+        break;
+      case 'view_shared':
+        if (parsedEvent.userId !== $user.id) {
+          workshop.receiveView(JSON.parse(parsedEvent.value));
+        }
+        break;
+      case 'story_editing': {
+        const editing = JSON.parse(parsedEvent.value);
+        workshop.setEditing(parsedEvent.userId, editing.storyId, editing.editing);
+        break;
+      }
       case 'user_joined':
+        workshop.joined++;
         storyboard.users = JSON.parse(parsedEvent.value);
         updateActiveUserCount();
         const joinedUser = storyboard.users.find(w => w.id === parsedEvent.userId);
@@ -211,15 +244,19 @@
         break;
       case 'user_left':
         const leftUser = storyboard.users.find(w => w.id === parsedEvent.userId);
+        workshop.dropUser(parsedEvent.userId);
         storyboard.users = JSON.parse(parsedEvent.value);
         updateActiveUserCount();
         if (leftUser) {
           notifications.danger(`${leftUser.name} left.`);
         }
         break;
-      case 'storyboard_updated':
-        storyboard = JSON.parse(parsedEvent.value);
+      case 'storyboard_updated': {
+        const updated = JSON.parse(parsedEvent.value);
+        storyboard = updated;
+        workshop.apply(updated.workshop);
         break;
+      }
       case 'goal_added':
         storyboard.goals = JSON.parse(parsedEvent.value);
         break;
@@ -517,6 +554,13 @@
     goalOrderEditMode = !goalOrderEditMode;
   };
 
+  function toggleWorkshop(toggleSubmenu?: () => void) {
+    return () => {
+      showWorkshop = !showWorkshop;
+      toggleSubmenu?.();
+    };
+  }
+
   function toggleLabels(toggleSubmenu?: () => void) {
     return () => {
       showLabels = !showLabels;
@@ -553,6 +597,115 @@
   const decreaseScale = () => view.zoomOut();
 
   let isFacilitator = $derived(!viewOnly && storyboard.facilitators.includes($user.id));
+
+  workshop.send = (type, value) => sendSocketEvent(type, value);
+  $effect(() => {
+    workshop.participant = !viewOnly;
+    workshop.isFacilitator = isFacilitator;
+  });
+  // stories added during a brainstorm are counted as they come, which the workshop is not told of
+  $effect(() => {
+    workshop.hiddenCount = (storyboard.goals ?? []).reduce(
+      (total, goal) =>
+        total + goal.columns.reduce((inGoal, column) => inGoal + column.stories.filter(story => story.hidden).length, 0),
+      0,
+    );
+  });
+  $effect(() => {
+    view.sortVotes = workshop.sortByVotes && workshop.dotState === 'revealed' ? workshop.counts : null;
+  });
+  // keeps the countdown and the age of a shared view current
+  $effect(() => {
+    if (workshop.timerEndsAt === null && !workshop.sharing && workshop.sharedAt === 0) {
+      return;
+    }
+    const tick = setInterval(() => (workshop.now = Date.now()), 500);
+
+    return () => clearInterval(tick);
+  });
+
+  const goalScrollers = () => Array.from(document.querySelectorAll<HTMLElement>('[data-goal-scroller]'));
+
+  // what a facilitator who is sharing sends: where the page is scrolled to, as a share of what there is to scroll
+  function shareView() {
+    const page = document.documentElement;
+    const scroller = goalScrollers()[0];
+    const share = (at: number, room: number) => (room > 0 ? Math.min(1, Math.max(0, at / room)) : 0);
+    workshop.send(
+      'share_view',
+      JSON.stringify({
+        x: scroller ? share(scroller.scrollLeft, scroller.scrollWidth - scroller.clientWidth) : 0,
+        y: share(window.scrollY, page.scrollHeight - window.innerHeight),
+        scale: view.scale,
+        board: boardView,
+        filter: filterQuery(view.filter, view.search),
+      }),
+    );
+  }
+
+  $effect(() => {
+    if (!isFacilitator || !workshop.sharing) {
+      return;
+    }
+    let pending: ReturnType<typeof setTimeout> | null = null;
+    // at most a few times a second, with the last position always sent
+    const onScroll = () => {
+      if (pending === null) {
+        pending = setTimeout(() => {
+          pending = null;
+          shareView();
+        }, 150);
+      }
+    };
+    // scrolling of the goals doesn't bubble, so it is caught on the way down
+    window.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    shareView();
+
+    return () => {
+      window.removeEventListener('scroll', onScroll, { capture: true });
+      if (pending !== null) {
+        clearTimeout(pending);
+      }
+    };
+  });
+  $effect(() => {
+    // zoom changes what there is to scroll, so it is shared when it changes
+    void view.scale;
+    void boardView;
+    void view.filter;
+    void view.search;
+    if (isFacilitator && workshop.sharing) {
+      untrack(() => setTimeout(shareView, 0));
+    }
+  });
+
+  // goes where the facilitator who is sharing is looking
+  $effect(() => {
+    const shared = workshop.sharedView;
+    if (!shared || !workshop.following) {
+      return;
+    }
+    untrack(async () => {
+      if (shared.board === 'goals' || shared.board === 'releases') {
+        boardView = shared.board;
+        await tick();
+      }
+      if (typeof shared.filter === 'string' && shared.filter !== filterQuery(view.filter, view.search)) {
+        const { filter, search } = parseFilterQuery(shared.filter);
+        view.setFilter(filter);
+        view.setSearch(search);
+      }
+      if (Math.abs(shared.scale - view.scale) > 0.001) {
+        view.scale = Math.min(Math.max(shared.scale, ZOOM_MIN), ZOOM_MAX);
+        await tick();
+      }
+      const page = document.documentElement;
+      window.scrollTo({ top: shared.y * Math.max(0, page.scrollHeight - window.innerHeight) });
+      for (const scroller of goalScrollers()) {
+        scroller.scrollLeft = shared.x * Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+      }
+    });
+  });
 
   // falls back to the board if the user stops being a facilitator while reordering
   let showGoalOrder = $derived(goalOrderEditMode && isFacilitator);
@@ -843,6 +996,14 @@
               icon={Tag}
               label={$LL.storyboardManageLabels()}
             />
+            {#if isFacilitator}
+              <SubMenuItem
+                onClickHandler={toggleWorkshop(toggleSubmenu)}
+                testId="workshop-manage"
+                icon={Timer}
+                label={$LL.storyboardWorkshop()}
+              />
+            {/if}
             <SubMenuItem
               onClickHandler={toggleEditLegend(toggleSubmenu)}
               testId="colorlegend"
@@ -909,6 +1070,7 @@
     </div>
   {/if}
   <Watchers {watchers} class="px-6 py-2 border-b border-gray-200 dark:border-gray-700" />
+  <WorkshopBanner {sendSocketEvent} {notifications} />
   {#if !showGoalOrder && !columnOrderEditMode}
     <FilterBar
       bind:this={filterBar}
@@ -1049,6 +1211,10 @@
 
 {#if showShortcuts}
   <ShortcutsModal closeModal={toggleShortcuts()} />
+{/if}
+
+{#if showWorkshop}
+  <WorkshopModal {sendSocketEvent} closeModal={toggleWorkshop()} />
 {/if}
 
 {#if showLabels}

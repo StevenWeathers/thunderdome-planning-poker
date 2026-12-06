@@ -255,7 +255,7 @@
     </div>
   </div>
   {#if !collapsed}
-    <section class="p-4" style="overflow-x: scroll">
+    <section class="p-4" style="overflow-x: scroll" data-goal-scroller>
       {@render children?.({ columnSelectionMode, selectedColumnIds, toggleColumnSelection })}
     </section>
   {/if}

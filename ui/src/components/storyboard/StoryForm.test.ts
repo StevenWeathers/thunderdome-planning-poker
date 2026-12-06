@@ -111,6 +111,7 @@ describe('StoryForm layout', () => {
 
   it('deletes the story only after confirmation', async () => {
     const { sendSocketEvent, toggleStoryForm } = renderForm();
+    sendSocketEvent.mockClear();
 
     await userEvent.click(page.getByTestId('story-actions'));
     await userEvent.click(page.getByRole('button', { name: 'Delete Story' }));
@@ -403,5 +404,39 @@ describe('StoryForm story data', () => {
     } finally {
       (AppConfig as any).FeatureStoryboardAttachments = false;
     }
+  });
+});
+
+describe('StoryForm in a workshop', () => {
+  const notifications = { success: vi.fn(), danger: vi.fn(), warning: vi.fn(), info: vi.fn() } as any;
+  const story = {
+    id: 'story-1',
+    name: 'Story',
+    content: '',
+    color: 'gray',
+    points: '',
+    closed: false,
+    link: '',
+    status: 'todo',
+    notes: [],
+    sort_order: 'a',
+    comments: [],
+  };
+
+  it('lets the others see that the story is open while it is, and not once it is closed', async () => {
+    const sendSocketEvent = vi.fn();
+    const { unmount } = render(StoryForm, { notifications, sendSocketEvent, story });
+
+    expect(sendSocketEvent).toHaveBeenCalledWith(
+      'editing_story',
+      JSON.stringify({ storyId: 'story-1', editing: true }),
+    );
+
+    unmount();
+
+    expect(sendSocketEvent).toHaveBeenLastCalledWith(
+      'editing_story',
+      JSON.stringify({ storyId: 'story-1', editing: false }),
+    );
   });
 });

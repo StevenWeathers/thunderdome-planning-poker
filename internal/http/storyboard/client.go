@@ -143,6 +143,8 @@ func (s *Service) ServeWs() http.HandlerFunc {
 				updatedUsers, _ = json.Marshal(users)
 			}
 
+			s.remember(roomID, storyboard.Workshop)
+
 			Storyboard, _ := json.Marshal(storyboard)
 			initEvent := wshub.CreateSocketEvent("init", string(Storyboard), user.ID)
 			_ = sub.Conn.Write(websocket.TextMessage, initEvent)
