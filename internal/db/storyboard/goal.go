@@ -242,7 +242,9 @@ func (d *Service) GetStoryboardGoals(storyboardID string) []*thunderdome.Storybo
                     ss.*,
                     COALESCE(
                         json_agg(stcm ORDER BY stcm.created_date) FILTER (WHERE stcm.id IS NOT NULL), '[]'
-                    ) AS comments
+                    ) AS comments,
+                    (SELECT COALESCE(json_agg(to_jsonb(sn) - 'storyboard_id' ORDER BY sn.created_date), '[]')
+                        FROM thunderdome.storyboard_story_note sn WHERE sn.story_id = ss.id) AS notes
                 FROM thunderdome.storyboard_story ss
                 LEFT JOIN thunderdome.storyboard_story_comment stcm ON stcm.story_id = ss.id
                 GROUP BY ss.id

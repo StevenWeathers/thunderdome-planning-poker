@@ -14,7 +14,8 @@ const story = (id: string, name: string) => ({
   closed: false,
   sort_order: id,
   content: '',
-  annotations: [],
+  status: 'todo',
+  notes: [],
 });
 
 const goal = () => ({

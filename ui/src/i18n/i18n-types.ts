@@ -3361,14 +3361,6 @@ type RootTranslation = {
 	 */
 	storyboardStoryStatus: string
 	/**
-	 * M​a​r​k​ ​a​s​ ​C​l​o​s​e​d
-	 */
-	storyboardStoryMarkClosed: string
-	/**
-	 * R​e​o​p​e​n​ ​s​t​o​r​y
-	 */
-	storyboardStoryReopen: string
-	/**
 	 * D​a​n​g​e​r​ ​Z​o​n​e
 	 */
 	storyboardStoryDangerZone: string
@@ -13443,14 +13435,6 @@ export type TranslationFunctions = {
 	 * Story Status
 	 */
 	storyboardStoryStatus: () => LocalizedString
-	/**
-	 * Mark as Closed
-	 */
-	storyboardStoryMarkClosed: () => LocalizedString
-	/**
-	 * Reopen story
-	 */
-	storyboardStoryReopen: () => LocalizedString
 	/**
 	 * Danger Zone
 	 */

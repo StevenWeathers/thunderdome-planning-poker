@@ -21,6 +21,13 @@ type Service struct {
 	Logger              *otelzap.Logger
 	AESHashKey          string
 	HTMLSanitizerPolicy *bluemonday.Policy
+	// ProjectLookups offers the statuses of the project a storyboard belongs to, left unset if there are none
+	ProjectLookups ProjectLookups
+}
+
+// ProjectLookups gets the types, statuses and priorities of a project
+type ProjectLookups interface {
+	GetProjectItemLookups(ctx context.Context, projectID string) (*thunderdome.ItemLookups, error)
 }
 
 func buildStoryboardColorLegendJSON(colorLegend []*thunderdome.Color) ([]byte, error) {
@@ -235,6 +242,12 @@ func (d *Service) GetStoryboardByID(storyboardID string, userID string) (*thunde
 		}
 		b.EstimationScale = scale
 	}
+
+	projectID, projectErr := d.linkedProjectID(context.Background(), storyboardID)
+	if projectErr != nil {
+		return nil, projectErr
+	}
+	b.ProjectID = projectID
 
 	if joinCode != "" {
 		decryptedCode, codeErr := db.Decrypt(joinCode, d.AESHashKey)

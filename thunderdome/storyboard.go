@@ -1,9 +1,48 @@
 package thunderdome
 
-import "errors"
+import (
+	"errors"
+	"slices"
+)
 
 // StoryboardStoryPointsMaxLength is the number of characters a storyboard story's points can hold
 const StoryboardStoryPointsMaxLength = 8
+
+// The statuses of a storyboard story, matching the categories of project work item statuses
+const (
+	StoryboardStoryStatusToDo       = ItemCategoryToDo
+	StoryboardStoryStatusInProgress = ItemCategoryInProgress
+	StoryboardStoryStatusDone       = ItemCategoryDone
+)
+
+// The kinds of storyboard story note
+const (
+	StoryboardStoryNoteKindRisk       = "risk"
+	StoryboardStoryNoteKindQuestion   = "question"
+	StoryboardStoryNoteKindDependency = "dependency"
+	StoryboardStoryNoteKindAssumption = "assumption"
+)
+
+var (
+	storyboardStoryStatuses  = []string{StoryboardStoryStatusToDo, StoryboardStoryStatusInProgress, StoryboardStoryStatusDone}
+	storyboardStoryNoteKinds = []string{
+		StoryboardStoryNoteKindRisk, StoryboardStoryNoteKindQuestion, StoryboardStoryNoteKindDependency,
+		StoryboardStoryNoteKindAssumption,
+	}
+)
+
+// ErrStoryboardStoryStatusInvalid is returned when a story status isn't one of the known statuses
+var ErrStoryboardStoryStatusInvalid = errors.New("STORYBOARD_STORY_STATUS_INVALID")
+
+// IsStoryboardStoryStatus reports whether status is a known story status
+func IsStoryboardStoryStatus(status string) bool {
+	return slices.Contains(storyboardStoryStatuses, status)
+}
+
+// IsStoryboardStoryNoteKind reports whether kind is a known story note kind
+func IsStoryboardStoryNoteKind(kind string) bool {
+	return slices.Contains(storyboardStoryNoteKinds, kind)
+}
 
 // ErrStoryboardEstimationScaleNotFound is returned when an estimation scale doesn't exist or isn't available to a storyboard
 var ErrStoryboardEstimationScaleNotFound = errors.New("ESTIMATION_SCALE_NOT_FOUND")
@@ -38,6 +77,8 @@ type Storyboard struct {
 	// EstimationScaleID is empty when story points are free text
 	EstimationScaleID string           `json:"estimationScaleId,omitempty" db:"estimation_scale_id"`
 	EstimationScale   *EstimationScale `json:"estimationScale,omitempty"`
+	// ProjectID is the project the storyboard belongs to, empty unless it belongs to exactly one
+	ProjectID string `json:"projectId,omitempty"`
 }
 
 // StoryboardGoal A row in a story mapping board
@@ -62,16 +103,31 @@ type StoryboardColumn struct {
 
 // StoryboardStory A story in a storyboard goal column
 type StoryboardStory struct {
-	ID          string          `json:"id"`
-	Name        string          `json:"name"`
-	Content     string          `json:"content"`
-	Color       string          `json:"color"`
-	Points      string          `json:"points"`
-	Closed      bool            `json:"closed"`
-	Link        string          `json:"link"`
-	Annotations []string        `json:"annotations"`
-	SortOrder   string          `json:"sort_order"`
-	Comments    []*StoryComment `json:"comments"`
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Content string `json:"content"`
+	Color   string `json:"color"`
+	Points  string `json:"points"`
+	// Status is todo, in_progress or done
+	Status string `json:"status"`
+	// StatusID is the project status the story was given, empty for the default statuses
+	StatusID *string `json:"status_id"`
+	// Closed is derived from Status, it is true when the story is done
+	Closed    bool                   `json:"closed"`
+	Link      string                 `json:"link"`
+	SortOrder string                 `json:"sort_order"`
+	Comments  []*StoryComment        `json:"comments"`
+	Notes     []*StoryboardStoryNote `json:"notes"`
+}
+
+// StoryboardStoryNote A risk, question, dependency or assumption noted on a story
+type StoryboardStoryNote struct {
+	ID          string `json:"id"`
+	StoryID     string `json:"story_id"`
+	Kind        string `json:"kind"`
+	Text        string `json:"text"`
+	UserID      string `json:"user_id"`
+	CreatedDate string `json:"created_date"`
 }
 
 // StoryComment A story comment by a user

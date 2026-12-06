@@ -1739,6 +1739,19 @@ definitions:
         maxLength: 8
         type: string
     type: object
+  http.storyboardStoryStatusRequestBody:
+    properties:
+      status:
+        description: Status is a default status, StatusID a status of the project
+          the storyboard belongs to
+        enum:
+        - todo
+        - in_progress
+        - done
+        type: string
+      statusId:
+        type: string
+    type: object
   http.subscriptionAssociateRequestBody:
     properties:
       organization_id:
@@ -4924,6 +4937,10 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.StoryboardPersona'
         type: array
+      projectId:
+        description: ProjectID is the project the storyboard belongs to, empty unless
+          it belongs to exactly one
+        type: string
       teamId:
         type: string
       teamName:
@@ -4986,11 +5003,8 @@ definitions:
     type: object
   thunderdome.StoryboardStory:
     properties:
-      annotations:
-        items:
-          type: string
-        type: array
       closed:
+        description: Closed is derived from Status, it is true when the story is done
         type: boolean
       color:
         type: string
@@ -5006,9 +5020,35 @@ definitions:
         type: string
       name:
         type: string
+      notes:
+        items:
+          $ref: '#/definitions/thunderdome.StoryboardStoryNote'
+        type: array
       points:
         type: string
       sort_order:
+        type: string
+      status:
+        description: Status is todo, in_progress or done
+        type: string
+      status_id:
+        description: StatusID is the project status the story was given, empty for
+          the default statuses
+        type: string
+    type: object
+  thunderdome.StoryboardStoryNote:
+    properties:
+      created_date:
+        type: string
+      id:
+        type: string
+      kind:
+        type: string
+      story_id:
+        type: string
+      text:
+        type: string
+      user_id:
         type: string
     type: object
   thunderdome.StoryboardUser:
@@ -26736,7 +26776,9 @@ paths:
       - storyboard
   /storyboards/{storyboardId}/stories/{storyId}/closed:
     put:
-      description: Updates a story closed in a storyboard
+      deprecated: true
+      description: Updates a story closed in a storyboard, done by setting the status
+        to done or back to todo. Use the story status instead
       parameters:
       - description: the storyboard ID
         in: path
@@ -27044,6 +27086,52 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Storyboard Story Points Update
+      tags:
+      - storyboard
+  /storyboards/{storyboardId}/stories/{storyId}/status:
+    put:
+      description: Updates a story status in a storyboard, either a default status
+        or one of its project's, a done story is also closed
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      - description: the story ID
+        in: path
+        name: storyId
+        required: true
+        type: string
+      - description: 'new story status: todo, in_progress or done, or the ID of a
+          status of the storyboard''s project'
+        in: body
+        name: storyboard
+        required: true
+        schema:
+          $ref: '#/definitions/http.storyboardStoryStatusRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Storyboard Story Status Update
       tags:
       - storyboard
   /storyboards/{storyboardId}/stories/{storyId}/work-item:

@@ -839,8 +839,6 @@ const fa: Translation = {
   storyboardStoryLink: 'پیوند داستان',
   storyboardStoryLinkAbsoluteError: 'پیوند باید یک نشانی کامل (URL مطلق) باشد',
   storyboardStoryStatus: 'وضعیت داستان',
-  storyboardStoryMarkClosed: 'علامت‌گذاری به عنوان بسته‌شده',
-  storyboardStoryReopen: 'بازگشایی داستان',
   storyboardStoryDangerZone: 'منطقه خطر',
   storyboardStoryDelete: 'حذف داستان',
   storyboardStoryDeleteConfirm: 'آیا از حذف این داستان مطمئن هستید؟',

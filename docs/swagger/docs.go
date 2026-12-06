@@ -33408,7 +33408,7 @@ const docTemplate = `{
         },
         "/storyboards/{storyboardId}/stories/{storyId}/closed": {
             "put": {
-                "description": "Updates a story closed in a storyboard",
+                "description": "Updates a story closed in a storyboard, done by setting the status to done or back to todo. Use the story status instead",
                 "produces": [
                     "application/json"
                 ],
@@ -33416,6 +33416,7 @@ const docTemplate = `{
                     "storyboard"
                 ],
                 "summary": "Storyboard Story Closed Update",
+                "deprecated": true,
                 "parameters": [
                     {
                         "type": "string",
@@ -33870,6 +33871,74 @@ const docTemplate = `{
                 "responses": {
                     "200": {
                         "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/storyboards/{storyboardId}/stories/{storyId}/status": {
+            "put": {
+                "description": "Updates a story status in a storyboard, either a default status or one of its project's, a done story is also closed",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "storyboard"
+                ],
+                "summary": "Storyboard Story Status Update",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the story ID",
+                        "name": "storyId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "new story status: todo, in_progress or done, or the ID of a status of the storyboard's project",
+                        "name": "storyboard",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.storyboardStoryStatusRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -47973,6 +48042,23 @@ const docTemplate = `{
                 }
             }
         },
+        "http.storyboardStoryStatusRequestBody": {
+            "type": "object",
+            "properties": {
+                "status": {
+                    "description": "Status is a default status, StatusID a status of the project the storyboard belongs to",
+                    "type": "string",
+                    "enum": [
+                        "todo",
+                        "in_progress",
+                        "done"
+                    ]
+                },
+                "statusId": {
+                    "type": "string"
+                }
+            }
+        },
         "http.subscriptionAssociateRequestBody": {
             "type": "object",
             "properties": {
@@ -52586,6 +52672,10 @@ const docTemplate = `{
                         "$ref": "#/definitions/thunderdome.StoryboardPersona"
                     }
                 },
+                "projectId": {
+                    "description": "ProjectID is the project the storyboard belongs to, empty unless it belongs to exactly one",
+                    "type": "string"
+                },
                 "teamId": {
                     "type": "string"
                 },
@@ -52681,13 +52771,8 @@ const docTemplate = `{
         "thunderdome.StoryboardStory": {
             "type": "object",
             "properties": {
-                "annotations": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
                 "closed": {
+                    "description": "Closed is derived from Status, it is true when the story is done",
                     "type": "boolean"
                 },
                 "color": {
@@ -52711,10 +52796,47 @@ const docTemplate = `{
                 "name": {
                     "type": "string"
                 },
+                "notes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.StoryboardStoryNote"
+                    }
+                },
                 "points": {
                     "type": "string"
                 },
                 "sort_order": {
+                    "type": "string"
+                },
+                "status": {
+                    "description": "Status is todo, in_progress or done",
+                    "type": "string"
+                },
+                "status_id": {
+                    "description": "StatusID is the project status the story was given, empty for the default statuses",
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.StoryboardStoryNote": {
+            "type": "object",
+            "properties": {
+                "created_date": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string"
+                },
+                "story_id": {
+                    "type": "string"
+                },
+                "text": {
+                    "type": "string"
+                },
+                "user_id": {
                     "type": "string"
                 }
             }

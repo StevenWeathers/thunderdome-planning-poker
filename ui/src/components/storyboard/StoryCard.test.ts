@@ -13,7 +13,8 @@ describe('StoryCard', () => {
     points: '3',
     closed: false,
     link: '',
-    annotations: [],
+    status: 'todo',
+    notes: [],
     sort_order: 'a',
     comments: [],
   };
@@ -24,6 +25,19 @@ describe('StoryCard', () => {
     render(StoryCard, { story, scale: 1, toggleStoryForm });
     return { open, toggleStoryForm };
   };
+
+  it('strikes through the name of a story with a done status, whichever project status it has', async () => {
+    const done = { ...story, status: 'done', status_id: 'project-done', closed: true };
+
+    render(StoryCard, { story: done, scale: 1 });
+    await expect.element(page.getByTestId('story-name')).toHaveClass('line-through');
+  });
+
+  it('does not strike through the name of a story that is not done', async () => {
+    render(StoryCard, { story: { ...story, status: 'in_progress', status_id: 'project-review' }, scale: 1 });
+
+    await expect.element(page.getByTestId('story-name')).not.toHaveClass('line-through');
+  });
 
   it('opens the story form once from the points badge', async () => {
     const { open, toggleStoryForm } = renderCard();

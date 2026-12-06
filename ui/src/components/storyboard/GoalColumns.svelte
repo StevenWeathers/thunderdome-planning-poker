@@ -22,6 +22,7 @@
     users: any[];
     personas: any[];
     pointValues?: string[];
+    projectId?: string;
     columnSelectionMode?: boolean;
     selectedColumnIds?: string[];
     toggleColumnSelection?: (columnId: string) => void;
@@ -41,6 +42,7 @@
     users,
     personas,
     pointValues = [],
+    projectId = '',
     columnSelectionMode = false,
     selectedColumnIds = [],
     toggleColumnSelection = () => {},
@@ -215,6 +217,7 @@
               {colorLegend}
               {users}
               {pointValues}
+              {projectId}
               selectionMode={selectionColumnId === goalColumn.id}
               {selectedStoryIds}
               {toggleStorySelection}

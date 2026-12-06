@@ -78,6 +78,8 @@ type StoryboardDataSvc interface {
 	ReviseStoryColor(storyboardID string, userID string, storyID string, storyColor string) ([]*thunderdome.StoryboardGoal, error)
 	ReviseStoryPoints(storyboardID string, userID string, storyID string, points string) ([]*thunderdome.StoryboardGoal, error)
 	ReviseStoryClosed(storyboardID string, userID string, storyID string, closed bool) ([]*thunderdome.StoryboardGoal, error)
+	ReviseStoryStatus(storyboardID string, userID string, storyID string, status string) ([]*thunderdome.StoryboardGoal, error)
+	ReviseStoryProjectStatus(ctx context.Context, storyboardID string, userID string, storyID string, statusID string) ([]*thunderdome.StoryboardGoal, error)
 	ReviseStoryLink(storyboardID string, userID string, storyID string, link string) ([]*thunderdome.StoryboardGoal, error)
 	MoveStoryboardStory(storyboardID string, userID string, storyID string, goalID string, columnID string, placeBefore string) ([]*thunderdome.StoryboardGoal, error)
 	DeleteStoryboardStory(storyboardID string, userID string, storyID string) ([]*thunderdome.StoryboardGoal, error)
@@ -142,6 +144,7 @@ func New(
 		"update_story_color":    sb.UpdateStoryColor,
 		"update_story_points":   sb.UpdateStoryPoints,
 		"update_story_closed":   sb.UpdateStoryClosed,
+		"update_story_status":   sb.UpdateStoryStatus,
 		"update_story_link":     sb.UpdateStoryLink,
 		"move_story":            sb.MoveStory,
 		"add_story_comment":     sb.AddStoryComment,

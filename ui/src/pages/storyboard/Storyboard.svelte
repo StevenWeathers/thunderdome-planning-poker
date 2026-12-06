@@ -737,6 +737,7 @@
             {scale}
             personas={storyboard.personas}
             pointValues={storyboard.estimationScale?.values}
+            projectId={storyboard.projectId}
             {columnSelectionMode}
             {selectedColumnIds}
             {toggleColumnSelection}

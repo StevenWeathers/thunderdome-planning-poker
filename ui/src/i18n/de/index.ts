@@ -852,8 +852,6 @@ const de: Translation = {
   storyboardStoryLink: 'Story-Link',
   storyboardStoryLinkAbsoluteError: 'Der Link muss eine absolute URL sein',
   storyboardStoryStatus: 'Story-Status',
-  storyboardStoryMarkClosed: 'Als abgeschlossen markieren',
-  storyboardStoryReopen: 'Story wieder öffnen',
   storyboardStoryDangerZone: 'Gefahrenzone',
   storyboardStoryDelete: 'Story löschen',
   storyboardStoryDeleteConfirm: 'Möchten Sie diese Story wirklich löschen?',

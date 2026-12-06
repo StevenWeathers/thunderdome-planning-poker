@@ -19,6 +19,8 @@ export type Storyboard = {
   teamName?: string;
   estimationScaleId?: string;
   estimationScale?: StoryboardEstimationScale | null;
+  /** the project the storyboard belongs to, only when it belongs to exactly one */
+  projectId?: string;
 };
 
 export type StoryboardEstimationScale = {
@@ -67,8 +69,21 @@ export type StoryComment = {
   user_id: string;
 };
 
+export type StoryboardStoryStatus = 'todo' | 'in_progress' | 'done';
+
+export type StoryboardStoryNoteKind = 'risk' | 'question' | 'dependency' | 'assumption';
+
+export type StoryboardStoryNote = {
+  created_date: string;
+  id: string;
+  kind: StoryboardStoryNoteKind;
+  story_id: string;
+  text: string;
+  user_id: string;
+};
+
 export type StoryboardStory = {
-  annotations: Array<string>;
+  // derived from status, true when the story is done
   closed: boolean;
   color: string;
   comments: Array<StoryComment>;
@@ -76,8 +91,12 @@ export type StoryboardStory = {
   id: string;
   link: string;
   name: string;
+  notes: Array<StoryboardStoryNote>;
   points: string;
   sort_order: string;
+  status: StoryboardStoryStatus;
+  /** the project status the story was given, null for the default statuses */
+  status_id?: string | null;
 };
 
 export type StoryboardUser = {
