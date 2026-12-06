@@ -917,6 +917,7 @@ type WorkItemDataSvc interface {
 	CreateItemTemplate(ctx context.Context, projectID string, input thunderdome.ItemTemplateInput) (*thunderdome.ItemTemplate, error)
 	UpdateItemTemplate(ctx context.Context, projectID string, templateID string, input thunderdome.ItemTemplateInput) (*thunderdome.ItemTemplate, error)
 	DeleteItemTemplate(ctx context.Context, projectID string, templateID string) error
+	SubmitItemForm(ctx context.Context, projectID string, templateID string, userID string, submission thunderdome.ItemFormSubmission) (*thunderdome.Item, error)
 	ListProjectWebhooks(ctx context.Context, projectID string) ([]*thunderdome.ProjectWebhook, error)
 	CreateProjectWebhook(ctx context.Context, projectID string, userID string, url string, events []string) (*thunderdome.ProjectWebhook, error)
 	UpdateProjectWebhook(ctx context.Context, projectID string, webhookID string, url string, events []string, active bool) (*thunderdome.ProjectWebhook, error)

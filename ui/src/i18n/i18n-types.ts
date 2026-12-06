@@ -9186,6 +9186,79 @@ type RootTranslation = {
 	 */
 	itemTemplateLoadError: string
 	/**
+	 * O​f​f​e​r​ ​a​s​ ​a​n​ ​i​n​t​a​k​e​ ​f​o​r​m
+	 */
+	itemTemplateIsForm: string
+	/**
+	 * A​n​y​o​n​e​ ​w​h​o​ ​c​a​n​ ​o​p​e​n​ ​t​h​e​ ​p​r​o​j​e​c​t​,​ ​v​i​e​w​e​r​s​ ​t​o​o​,​ ​c​a​n​ ​f​i​l​l​ ​i​n​ ​t​h​e​ ​f​o​r​m​ ​t​o​ ​a​d​d​ ​a​ ​w​o​r​k​ ​i​t​e​m​.​ ​T​h​e​ ​i​t​e​m​ ​t​a​k​e​s​ ​t​h​i​s​ ​t​e​m​p​l​a​t​e​'​s​ ​t​y​p​e​ ​a​n​d​ ​t​h​e​ ​p​r​o​j​e​c​t​'​s​ ​f​i​r​s​t​ ​s​t​a​t​u​s​,​ ​a​n​d​ ​t​h​e​y​ ​b​e​c​o​m​e​ ​i​t​s​ ​r​e​p​o​r​t​e​r​.
+	 */
+	itemTemplateIsFormHint: string
+	/**
+	 * I​n​t​r​o​d​u​c​t​i​o​n
+	 */
+	itemTemplateFormIntro: string
+	/**
+	 * T​h​e​ ​f​o​r​m​ ​a​l​s​o​ ​a​s​k​s​ ​f​o​r
+	 */
+	itemTemplateFormFields: string
+	/**
+	 * I​n​t​a​k​e​ ​f​o​r​m
+	 */
+	itemTemplateFormBadge: string
+	/**
+	 * O​p​e​n​ ​f​o​r​m
+	 */
+	itemFormOpen: string
+	/**
+	 * I​n​t​a​k​e​ ​f​o​r​m​s
+	 */
+	itemFormsTitle: string
+	/**
+	 * A​s​k​ ​f​o​r​ ​a​ ​n​e​w​ ​w​o​r​k​ ​i​t​e​m​ ​h​e​r​e​,​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​t​e​a​m​ ​s​o​r​t​s​ ​o​u​t​ ​t​h​e​ ​r​e​s​t​.
+	 */
+	itemFormsDescription: string
+	/**
+	 * S​e​n​d
+	 */
+	itemFormSubmit: string
+	/**
+	 * T​h​a​n​k​ ​y​o​u​,​ ​i​t​ ​w​a​s​ ​a​d​d​e​d​ ​a​s​ ​{​k​e​y​}​.
+	 * @param {unknown} key
+	 */
+	itemFormSent: RequiredParams<'key'>
+	/**
+	 * S​e​n​d​ ​a​n​o​t​h​e​r
+	 */
+	itemFormSendAnother: string
+	/**
+	 * V​i​e​w​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m
+	 */
+	itemFormViewItem: string
+	/**
+	 * T​h​e​ ​f​o​r​m​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​l​o​a​d​e​d
+	 */
+	itemFormLoadError: string
+	/**
+	 * T​h​i​s​ ​f​o​r​m​ ​i​s​ ​n​o​t​ ​a​v​a​i​l​a​b​l​e​.
+	 */
+	itemFormUnavailable: string
+	/**
+	 * T​h​e​ ​f​o​r​m​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​s​e​n​t
+	 */
+	itemFormSendError: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​s​e​n​t​ ​a​ ​l​o​t​ ​o​f​ ​f​o​r​m​s​ ​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t​.​ ​T​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​w​h​i​l​e​.
+	 */
+	itemFormRateLimited: string
+	/**
+	 * I​n​t​a​k​e​ ​f​o​r​m​s​ ​a​r​e​ ​f​o​r​ ​s​u​b​s​c​r​i​b​e​d​ ​p​r​o​j​e​c​t​s​.
+	 */
+	itemFormSubscribe: string
+	/**
+	 * A​n​ ​i​n​t​a​k​e​ ​f​o​r​m​ ​n​e​e​d​s​ ​a​ ​t​y​p​e​.
+	 */
+	itemFormTypeRequired: string
+	/**
 	 * T​h​e​ ​t​e​m​p​l​a​t​e​ ​w​a​s​ ​d​e​l​e​t​e​d
 	 */
 	itemTemplateDeleted: string
@@ -18933,6 +19006,78 @@ export type TranslationFunctions = {
 	 * The templates couldn't be loaded
 	 */
 	itemTemplateLoadError: () => LocalizedString
+	/**
+	 * Offer as an intake form
+	 */
+	itemTemplateIsForm: () => LocalizedString
+	/**
+	 * Anyone who can open the project, viewers too, can fill in the form to add a work item. The item takes this template's type and the project's first status, and they become its reporter.
+	 */
+	itemTemplateIsFormHint: () => LocalizedString
+	/**
+	 * Introduction
+	 */
+	itemTemplateFormIntro: () => LocalizedString
+	/**
+	 * The form also asks for
+	 */
+	itemTemplateFormFields: () => LocalizedString
+	/**
+	 * Intake form
+	 */
+	itemTemplateFormBadge: () => LocalizedString
+	/**
+	 * Open form
+	 */
+	itemFormOpen: () => LocalizedString
+	/**
+	 * Intake forms
+	 */
+	itemFormsTitle: () => LocalizedString
+	/**
+	 * Ask for a new work item here, the project team sorts out the rest.
+	 */
+	itemFormsDescription: () => LocalizedString
+	/**
+	 * Send
+	 */
+	itemFormSubmit: () => LocalizedString
+	/**
+	 * Thank you, it was added as {key}.
+	 */
+	itemFormSent: (arg: { key: unknown }) => LocalizedString
+	/**
+	 * Send another
+	 */
+	itemFormSendAnother: () => LocalizedString
+	/**
+	 * View the work item
+	 */
+	itemFormViewItem: () => LocalizedString
+	/**
+	 * The form couldn't be loaded
+	 */
+	itemFormLoadError: () => LocalizedString
+	/**
+	 * This form is not available.
+	 */
+	itemFormUnavailable: () => LocalizedString
+	/**
+	 * The form couldn't be sent
+	 */
+	itemFormSendError: () => LocalizedString
+	/**
+	 * You have sent a lot of forms to this project. Try again in a while.
+	 */
+	itemFormRateLimited: () => LocalizedString
+	/**
+	 * Intake forms are for subscribed projects.
+	 */
+	itemFormSubscribe: () => LocalizedString
+	/**
+	 * An intake form needs a type.
+	 */
+	itemFormTypeRequired: () => LocalizedString
 	/**
 	 * The template was deleted
 	 */

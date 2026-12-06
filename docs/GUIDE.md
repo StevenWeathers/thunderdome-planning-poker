@@ -61,6 +61,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Commits and pull requests](#commits-and-pull-requests)
   - [Outbound webhooks](#outbound-webhooks)
   - [Item templates](#item-templates)
+  - [Intake forms](#intake-forms)
   - [Time tracking](#time-tracking)
     - [Timesheet](#timesheet)
   - [Board](#board)
@@ -745,6 +746,7 @@ owns the project, an individual subscription doesn't count. Without subscription
 | [Attaching files](#attachments) | No | Yes |
 | [Outbound webhooks](#outbound-webhooks) | No | Yes |
 | [Item templates](#item-templates) | No | Yes |
+| [Intake forms](#intake-forms) | No | Yes |
 | [Custom item types, statuses and priorities](#item-types-statuses-and-priorities) | No | Yes |
 | [Custom fields](#custom-fields) | No | Organization only |
 | Inviting people from outside the owning organization or team | No | Yes |
@@ -1486,6 +1488,27 @@ to yours.
 **Sub-items.** Write one title to a line, up to 20. Saving the new item also adds each as a child, as the first type
 offered one level below the item's type, in the same step. If there is no such type, the item is created without them.
 Sub-items copy nothing else from the template.
+
+### Intake forms
+
+An intake form lets anyone on a project ask for a work item without knowing how the project is set up. It is an [item
+template](#item-templates) that is offered as a form. Intake forms need a subscription to create, change or send, and
+they are for people signed in to Thunderdome: there are no public or anonymous links.
+
+**Set it up.** A project admin opens an item template in **Settings**, chooses **Offer as an intake form**, and picks a
+type, which every form needs. Write an introduction to show above the form, and choose which of **Description**,
+**Priority**, **Labels** and **Story points** it asks for besides the title. The title is always asked for.
+
+**Send it.** Forms are listed under **Intake forms** on the project's overview, and each has its own address, which
+the template in **Settings** links to. Anyone who can open the project can send one, viewers and members of
+participating teams included, though they can't add work items any other way.
+
+**What it makes.** A work item with the template's type, the title prefix in front of the title, the template's
+sub-items, and the template's own values for every field the form doesn't ask for. Whatever else a request sends is
+ignored. The person who sent the form is the reporter. The item takes the first status the project offers.
+
+**Limits.** A person can send 20 forms to a project in an hour, after which they are asked to try again later. Turning
+a template back into an ordinary one removes its form, and the work items it made stay.
 
 ### Time tracking
 

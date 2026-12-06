@@ -15,7 +15,7 @@ type projectBroadcaster interface {
 // liveSections are the parts of a project, by the first part of their address under it, whose changes are announced
 var liveSections = map[string]bool{
 	"items": true, "item-bulk": true, "item-release": true, "item-sprint": true, "sprints": true, "releases": true,
-	"board-limits": true, "board-settings": true, "item-templates": true,
+	"board-limits": true, "board-settings": true, "item-templates": true, "item-forms": true,
 }
 
 // statusRecorder notes the status a handler answers with
@@ -59,9 +59,14 @@ func (s *Service) announceChange(h http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 
+		section := parts[1]
+		if section == "item-forms" {
+			// a form makes a work item
+			section = "items"
+		}
 		actorID, _ := r.Context().Value(contextKeyUserID).(string)
 		s.projectLive.Publish(r.PathValue("projectId"), actorID, projectlive.Change{
-			Section: parts[1], ItemID: r.PathValue("itemId"),
+			Section: section, ItemID: r.PathValue("itemId"),
 		})
 	}
 }

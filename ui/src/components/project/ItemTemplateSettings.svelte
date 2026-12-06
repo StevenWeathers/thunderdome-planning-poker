@@ -5,6 +5,7 @@
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import FeatureSubscribeBanner from '../global/FeatureSubscribeBanner.svelte';
   import ItemTemplateForm from './ItemTemplateForm.svelte';
+  import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -94,6 +95,16 @@
         <li class="flex flex-wrap items-center justify-between gap-3 py-3" data-testid="item-template-row">
           <div class="min-w-0">
             <div class="font-semibold dark:text-white" data-testid="item-template-name">{template.name}</div>
+            {#if template.isForm}
+              <div class="text-sm text-gray-600 dark:text-gray-400" data-testid="item-template-form-badge">
+                {$LL.itemTemplateFormBadge()} ·
+                <a
+                  class="font-semibold text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
+                  href="{appRoutes.projects}/{projectId}/forms/{template.id}"
+                  data-testid="item-template-form-link">{$LL.itemFormOpen()}</a
+                >
+              </div>
+            {/if}
             {#if template.subItems.length}
               <div class="text-sm text-gray-600 dark:text-gray-400">
                 {$LL.workItemTemplateSubItems({ count: template.subItems.length })}
