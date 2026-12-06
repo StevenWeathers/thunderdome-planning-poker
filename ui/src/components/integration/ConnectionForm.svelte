@@ -165,10 +165,11 @@
           bind:checked={allowWrite}
           id="connection-allow-write"
           name="connection-allow-write"
-          label={isConfluence ? $LL.connectionAllowWriteConfluence() : $LL.connectionAllowWrite()}
+          label={isConfluence || isGitLab ? $LL.connectionAllowWriteConfluence() : $LL.connectionAllowWrite()}
         />
         <span class="text-sm dark:text-gray-400">
-          {isConfluence ? $LL.connectionAllowWriteHintConfluence() : $LL.connectionAllowWriteHint()}
+          {isConfluence || isGitLab ? $LL.connectionAllowWriteHintConfluence() : $LL.connectionAllowWriteHint()}
+          {#if isGitLab}{$LL.connectionTokenHintGitLabWiki()}{/if}
         </span>
       </div>
     {/if}

@@ -127,7 +127,8 @@
       .then(res => res.json())
       .then(result => {
         connections = (result.data as Connection[]).filter(
-          c => c.provider.startsWith('confluence_') && c.access === 'write' && c.status === 'ok',
+          c =>
+            (c.provider.startsWith('confluence_') || c.provider === 'gitlab') && c.access === 'write' && c.status === 'ok',
         );
         loaded = true;
         if (connections.length === 1) {

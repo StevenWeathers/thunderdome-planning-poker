@@ -89,7 +89,7 @@
         '<strong>Seamless action creation:</strong> Convert discussion points into trackable commitments instantly',
         '<strong>Owners and updates:</strong> Assign action items and comment on their progress',
         `<strong>Cross-sprint visibility:</strong> Review open action items from previous retrospectives`,
-        `<strong>Send it where work happens:</strong> Create Jira issues from action items, or publish the retro to Confluence${paidNote}`,
+        `<strong>Send it where work happens:</strong> Create Jira issues from action items, or publish the retro to Confluence or GitLab Wiki${paidNote}`,
         '<strong>Share the outcome:</strong> Print the results, or copy and download them as Markdown',,
       ],
       shot: { name: 'retro_actions', alt: 'Action items agreed at the end of a retrospective' },

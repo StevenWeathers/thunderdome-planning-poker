@@ -166,23 +166,24 @@ const it: Translation = {
   exportCopyMarkdown: 'Copia Markdown',
   exportPdf: 'Esporta PDF',
   retroBoard: 'Bacheca della retrospettiva',
-  retroPublishConfluence: 'Pubblica su Confluence',
-  retroPublishTitle: 'Pubblica su Confluence',
+  retroPublishConfluence: 'Pubblica su Confluence/GitLab Wiki',
+  retroPublishTitle: 'Pubblica su Confluence/GitLab Wiki',
   retroPublishNoConnection:
-    'Non hai alcuna connessione Confluence che possa creare pagine. Collegane una, con le modifiche consentite, nel tuo profilo.',
-  retroPublishConnection: 'Seleziona una connessione Confluence',
+    'Non hai alcuna connessione Confluence/GitLab Wiki che possa creare pagine. Collegane una, con le modifiche consentite, nel tuo profilo.',
+  retroPublishConnection: 'Seleziona una connessione Confluence/GitLab Wiki',
   retroPublishSpaceSearch: 'Cerca spazi',
   retroPublishSpace: 'Spazio',
   retroPublishParentSearch: 'Cerca pagine padre',
   retroPublishParent: 'Pagina padre',
   retroPublishTopOfSpace: 'Radice dello spazio (nessuna pagina padre)',
   retroPublishPageTitle: 'Titolo della pagina',
-  retroPublishNotice: 'I feedback e le azioni di questa retrospettiva vengono inviati a Confluence come nuova pagina.',
+  retroPublishNotice:
+    'I feedback e le azioni di questa retrospettiva vengono inviati a Confluence/GitLab Wiki come nuova pagina.',
   retroPublishSubmit: 'Pubblica',
-  retroPublished: 'Pubblicato su Confluence',
+  retroPublished: 'Pubblicato su Confluence/GitLab Wiki',
   retroPublishErrorInvalid: 'Questa pagina non può essere pubblicata. Controlla spazio, pagina padre e titolo.',
   retroPublishErrorUnknown:
-    'Confluence non ha risposto, quindi la pagina potrebbe essere stata creata. Controlla lo spazio prima di riprovare.',
+    'Confluence/GitLab Wiki non ha risposto, quindi la pagina potrebbe essere stata creata. Controlla lo spazio prima di riprovare.',
   connectionAddressHintConfluence: 'https://iltuoteam.atlassian.net, oppure l’indirizzo del tuo Confluence Data Center',
   connectionTokenHintConfluence:
     'Un token API (Cloud) o un token di accesso personale (Data Center) che possa creare pagine. Salvato cifrato e mai più mostrato',
@@ -2118,6 +2119,8 @@ const it: Translation = {
   connectionAddressHintGitLab: 'https://gitlab.com, oppure l’indirizzo del tuo GitLab self-managed',
   connectionTokenHintGitLab:
     'Un token di accesso personale, di progetto o di gruppo con ambito read_api. Archiviato cifrato e mai più mostrato',
+  connectionTokenHintGitLabWiki:
+    'Per pubblicare le retro nel wiki di un progetto, il token richiede lo scope api invece di read_api.',
   gitlabImportTitle: 'Importa da GitLab',
   gitlabImportSelect: 'Seleziona una connessione GitLab',
   gitlabImportNoConnection: 'Aggiungi una connessione GitLab per importare le storie.',

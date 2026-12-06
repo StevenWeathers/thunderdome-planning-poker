@@ -31,6 +31,9 @@ func gitlabServer(t *testing.T) *httptest.Server {
 		case "/api/v4/projects/acme%2Fteam%2Fwidgets/issues/7":
 			_, _ = w.Write([]byte(`{"id": 70, "iid": 7, "title": "Crash", "state": "opened", "description": "Crashes",
 				"web_url": "http://h/acme/team/widgets/-/issues/7", "references": {"full": "acme/team/widgets#7"}}`))
+		case "/api/v4/projects/acme%2Fteam%2Fwidgets/wikis":
+			w.WriteHeader(http.StatusCreated)
+			_, _ = w.Write([]byte(`{"slug": "Sprint-4", "title": "Sprint 4"}`))
 		case "/api/v4/markdown":
 			_, _ = w.Write([]byte(`{"html": "<p>Crashes</p>"}`))
 		default:
@@ -79,11 +82,12 @@ func TestGitLabThroughTheService(t *testing.T) {
 		assert.ErrorIs(t, err, thunderdome.ErrConnectionSubscriptionNeeded)
 	})
 
-	t.Run("it is only read from, so updates can't be allowed", func(t *testing.T) {
-		_, err := gitlabService(&store{}, true).Create(ctx, actor, owner, integration.NewConnection{
+	t.Run("a person can allow it to make wiki pages", func(t *testing.T) {
+		conn, err := gitlabService(&store{}, true).Create(ctx, actor, owner, integration.NewConnection{
 			Provider: thunderdome.ProviderGitLab, Address: server.URL, Token: "glpat-token", AllowWrite: true,
 		})
-		assert.ErrorIs(t, err, thunderdome.ErrConnectionUnsupported)
+		require.NoError(t, err)
+		assert.Equal(t, thunderdome.ConnectionAccessWrite, conn.Access)
 	})
 
 	conn := thunderdome.Connection{ID: "c1", UserID: owner, Provider: thunderdome.ProviderGitLab, BaseURL: server.URL, APIURL: server.URL}

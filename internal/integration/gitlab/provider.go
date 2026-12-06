@@ -21,10 +21,10 @@ var (
 // Provider provides GitLab
 type Provider struct{}
 
-// Descriptor describes GitLab, which is only read from for now. HTTPS isn't required because a self-managed instance may
+// Descriptor describes GitLab, whose issues are only read from while wiki pages can be made. HTTPS isn't required because a self-managed instance may
 // be served over HTTP inside a private network, but gitlab.com is always called over HTTPS.
 func (Provider) Descriptor() integration.Descriptor {
-	return integration.Descriptor{ID: thunderdome.ProviderGitLab, Name: "GitLab", ReadOnly: true}
+	return integration.Descriptor{ID: thunderdome.ProviderGitLab, Name: "GitLab"}
 }
 
 // Open returns a client for the connection

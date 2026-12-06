@@ -206,6 +206,7 @@ func certainlyNotMade(err error) bool {
 	return errors.Is(err, thunderdome.ErrConnectionUnauthorized) ||
 		errors.Is(err, httpx.ErrAddressNotAllowed) ||
 		errors.Is(err, httpx.ErrRedirectNotAllowed) ||
+		errors.Is(err, thunderdome.ErrPageInvalid) ||
 		errors.As(err, &refused) ||
 		errors.As(err, &limited) ||
 		(errors.As(err, &network) && network.Op == "dial")

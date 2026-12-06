@@ -13,7 +13,7 @@ const providers = [
   { id: 'jira_cloud', name: 'Jira Cloud', requiresHttps: true, accountRequired: true },
   { id: 'jira_data_center', name: 'Jira Data Center', requiresHttps: false, accountRequired: false },
   { id: 'github', name: 'GitHub', requiresHttps: false, accountRequired: false, readOnly: true },
-  { id: 'gitlab', name: 'GitLab', requiresHttps: false, accountRequired: false, readOnly: true },
+  { id: 'gitlab', name: 'GitLab', requiresHttps: false, accountRequired: false },
   { id: 'forgejo', name: 'Forgejo / Gitea', requiresHttps: false, accountRequired: false, readOnly: true },
   { id: 'linear', name: 'Linear', requiresHttps: true, accountRequired: false },
   { id: 'confluence_data_center', name: 'Confluence Data Center', requiresHttps: false, accountRequired: false },
@@ -120,7 +120,9 @@ describe('Connections component', () => {
     await expect.element(page.getByText(/self-managed GitLab/)).toBeInTheDocument();
     expect(page.getByLabelText('Account email').query()).toBeNull();
     expect(page.getByLabelText('Allow Thunderdome to update issues').query()).toBeNull();
+    await expect.element(page.getByText(/token needs the api scope instead of read_api/)).toBeInTheDocument();
     await userEvent.fill(page.getByLabelText('Access token'), 'glpat_secret');
+    await userEvent.click(page.getByLabelText('Allow Thunderdome to create or update pages'));
     await userEvent.click(page.getByTestId('connection-save'));
 
     await vi.waitFor(() => expect(notifications.success).toHaveBeenCalled());
@@ -129,6 +131,7 @@ describe('Connections component', () => {
       address: 'https://gitlab.com',
       account: '',
       token: 'glpat_secret',
+      allowWrite: true,
     });
   });
 

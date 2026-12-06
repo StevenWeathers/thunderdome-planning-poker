@@ -95,7 +95,7 @@ describe('Retro export publishing', () => {
   it('lets a facilitator publish to Confluence', async () => {
     publishable();
 
-    await page.getByRole('button', { name: 'Publish to Confluence' }).click();
+    await page.getByRole('button', { name: 'Publish to Confluence/GitLab Wiki' }).click();
 
     await expect.element(page.getByTestId('retro-publish')).toBeInTheDocument();
   });
@@ -104,7 +104,7 @@ describe('Retro export publishing', () => {
     publishable({ isFacilitator: false });
 
     await expect.element(page.getByRole('button', { name: 'Export PDF' })).toBeInTheDocument();
-    expect(page.getByRole('button', { name: 'Publish to Confluence' }).query()).toBeNull();
+    expect(page.getByRole('button', { name: 'Publish to Confluence/GitLab Wiki' }).query()).toBeNull();
   });
 
   it('offers publishing to no guest', async () => {
@@ -112,6 +112,6 @@ describe('Retro export publishing', () => {
     publishable();
 
     await expect.element(page.getByRole('button', { name: 'Export PDF' })).toBeInTheDocument();
-    expect(page.getByRole('button', { name: 'Publish to Confluence' }).query()).toBeNull();
+    expect(page.getByRole('button', { name: 'Publish to Confluence/GitLab Wiki' }).query()).toBeNull();
   });
 });
