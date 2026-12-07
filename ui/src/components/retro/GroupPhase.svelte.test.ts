@@ -3,6 +3,7 @@ import { render } from 'vitest-browser-svelte';
 
 import { user } from '../../stores';
 import GroupPhase from './GroupPhase.svelte';
+import { CLAIM_HEARTBEAT_MS } from './claims';
 
 const item = (id: string, groupId: string) => ({
   id,
@@ -20,13 +21,13 @@ const group = (id: string, itemIds: string[] = [], name = '') => ({
   items: itemIds.map(itemId => item(itemId, id)),
 });
 
-const setup = (initialGroups: ReturnType<typeof group>[]) => {
+const setup = (initialGroups: ReturnType<typeof group>[], extraProps: Record<string, unknown> = {}) => {
   // deeply reactive, as it is when passed in by the retro page
   const groups = $state(initialGroups);
   user.create({ id: 'user-1', name: 'Alex Doe', rank: 'warrior', locale: 'en' } as any);
 
   const handleItemChange = vi.fn();
-  const { container } = render(GroupPhase, { groups, handleItemChange });
+  const { container } = render(GroupPhase, { groups, handleItemChange, ...extraProps });
 
   const shownIds = () =>
     Array.from(container.querySelectorAll<HTMLElement>('[data-testid="retro-group"] [data-groupid]')).map(
@@ -54,7 +55,7 @@ const setup = (initialGroups: ReturnType<typeof group>[]) => {
       .querySelector(`[data-groupid="${groupId}"]`)!
       .dispatchEvent(new CustomEvent(type, { detail: { items, info: { id: itemId, trigger, source } } }));
 
-  return { handleItemChange, shownIds, newGroup, dispatch };
+  return { container, handleItemChange, shownIds, newGroup, dispatch };
 };
 
 describe('GroupPhase', () => {
@@ -108,5 +109,97 @@ describe('GroupPhase', () => {
 
     dispatch('consider', 'b', [item('3', 'b'), item('1', 'b')], '1', 'dragStopped', 'keyboard');
     await expect.poll(() => newGroup()?.visible).toBe(false);
+  });
+});
+
+describe('GroupPhase claims', () => {
+  const people = [
+    { id: 'user-1', name: 'Alex Doe' },
+    { id: 'user-2', name: 'Sam Roe' },
+  ];
+
+  const sentEvents = (sendSocketEvent: ReturnType<typeof vi.fn>, type: string) =>
+    sendSocketEvent.mock.calls.filter(([event]) => event === type).map(([, value]) => JSON.parse(value));
+
+  it('claims a card while it is dragged and lets go when dropped', async () => {
+    const sendSocketEvent = vi.fn();
+    const { dispatch } = setup([group('a', ['1', '2']), group('b')], { sendSocketEvent, users: people });
+
+    dispatch('consider', 'a', [item('2', 'a')], '1');
+
+    await expect.poll(() => sentEvents(sendSocketEvent, 'item_drag_start')).toEqual([{ itemId: '1' }]);
+
+    dispatch('finalize', 'b', [item('1', 'b')], '1');
+
+    await expect.poll(() => sentEvents(sendSocketEvent, 'item_drag_end')).toEqual([{ itemId: '1' }]);
+  });
+
+  it('renews the claim while the card is held', async () => {
+    vi.useFakeTimers();
+    try {
+      const sendSocketEvent = vi.fn();
+      const { dispatch } = setup([group('a', ['1', '2']), group('b')], { sendSocketEvent, users: people });
+
+      dispatch('consider', 'a', [item('2', 'a')], '1');
+      await vi.advanceTimersByTimeAsync(CLAIM_HEARTBEAT_MS * 2 + 100);
+
+      expect(sentEvents(sendSocketEvent, 'item_drag_start').length).toBeGreaterThanOrEqual(3);
+      expect(sentEvents(sendSocketEvent, 'item_drag_end')).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows who has a card, and keeps everyone else from picking it up', () => {
+    const { container } = setup([group('a', ['1', '2'])], { users: people, claims: { 'item:1': 'user-2' } });
+
+    const claimed = container.querySelector<HTMLElement>('[data-itemid="1"]')!;
+    expect(claimed.dataset.claimed).toBe('true');
+    expect(claimed.hasAttribute('inert')).toBe(true);
+    expect(claimed.querySelector('[data-testid="retro-item-claimed"]')?.textContent).toContain(
+      'Sam Roe is moving this card',
+    );
+
+    const free = container.querySelector<HTMLElement>('[data-itemid="2"]')!;
+    expect(free.dataset.claimed).toBeUndefined();
+    expect(free.hasAttribute('inert')).toBe(false);
+    expect(free.querySelector('[data-testid="retro-item-claimed"]')).toBeNull();
+  });
+
+  it('names someone it does not know as someone', () => {
+    const { container } = setup([group('a', ['1'])], { users: people, claims: { 'item:1': 'stranger' } });
+
+    expect(container.querySelector('[data-testid="retro-item-claimed"]')?.textContent).toContain(
+      'Someone is moving this card',
+    );
+  });
+
+  it('shows who is renaming a group, and locks its name', () => {
+    const { container } = setup([group('a', ['1'], 'Tooling')], { users: people, claims: { 'group:a': 'user-2' } });
+
+    expect(container.querySelector('[data-testid="retro-group-claimed"]')?.textContent).toContain(
+      'Sam Roe is renaming this group',
+    );
+    expect(container.querySelector<HTMLInputElement>('#groupName_a')!.disabled).toBe(true);
+  });
+
+  it('claims the group name while it has focus', async () => {
+    const sendSocketEvent = vi.fn();
+    const { container } = setup([group('a', ['1'], 'Tooling')], { sendSocketEvent, users: people });
+    const input = container.querySelector<HTMLInputElement>('#groupName_a')!;
+
+    input.focus();
+    await expect.poll(() => sentEvents(sendSocketEvent, 'group_edit_start')).toEqual([{ groupId: 'a' }]);
+
+    input.blur();
+    await expect.poll(() => sentEvents(sendSocketEvent, 'group_edit_end')).toEqual([{ groupId: 'a' }]);
+  });
+
+  it('shows nothing when no one is moving anything', () => {
+    const { container } = setup([group('a', ['1'], 'Tooling')], { users: people });
+
+    expect(container.querySelector('[data-claimed]')).toBeNull();
+    expect(container.querySelector('[data-testid="retro-group-claimed"]')).toBeNull();
+    expect(container.querySelector<HTMLInputElement>('#groupName_a')!.disabled).toBe(false);
   });
 });

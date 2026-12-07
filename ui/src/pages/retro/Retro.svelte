@@ -41,6 +41,7 @@
   import SubMenuItem from '../../components/global/SubMenuItem.svelte';
   import type { RetroAction } from '../../types/retro';
   import { buildTagSuggestions, setTagSuggestions } from '../../components/retro/retroTags';
+  import { CLAIM_TTL_MS, claimKey } from '../../components/retro/claims';
 
   interface Props {
     retroId: any;
@@ -173,14 +174,54 @@
     return result;
   }
 
+  // who is moving which card or renaming which group, by claimKey. Anything not renewed in time is dropped, so a
+  // closed tab can't leave a card claimed.
+  let claims = $state<Record<string, string>>({});
+  const claimTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
+  function clearClaim(key: string) {
+    clearTimeout(claimTimers.get(key));
+    claimTimers.delete(key);
+    delete claims[key];
+  }
+
+  function setClaim(key: string, userId: string) {
+    // our own claim is only for the others to see
+    if (userId === $user.id) {
+      return;
+    }
+    clearTimeout(claimTimers.get(key));
+    claims[key] = userId;
+    claimTimers.set(
+      key,
+      setTimeout(() => clearClaim(key), CLAIM_TTL_MS),
+    );
+  }
+
+  function clearClaimsOf(userId: string) {
+    Object.keys(claims)
+      .filter(key => claims[key] === userId)
+      .forEach(clearClaim);
+  }
+
+  function clearAllClaims() {
+    Object.keys(claims).forEach(clearClaim);
+  }
+
   // the server only tells the sender, and only with a code, why it refused an event
   function handleEventError({ event, code }: { event: string; code: string }) {
-    if (event === 'group_item') {
+    if (event === 'group_item' || event === 'item_drag_start') {
       // the move was refused, so put the card back where the server has it
       groupedItems = organizeItemsByGroup();
     }
 
     switch (code) {
+      case 'RETRO_ITEM_LOCKED':
+        notifications.warning($LL.retroItemInUse());
+        break;
+      case 'RETRO_GROUP_LOCKED':
+        notifications.warning($LL.retroGroupInUse());
+        break;
       case 'RETRO_PHASE_ALREADY_CHANGED':
         // another facilitator's browser advanced the phase first, nothing for this user to act on
         break;
@@ -228,6 +269,7 @@
         viewOnly = true;
         break;
       case 'init':
+        clearAllClaims();
         viewOnly = false;
         watchers = [];
         JoinPassRequired = false;
@@ -256,6 +298,7 @@
         const leftUser = retro.users.find(w => w.id === parsedEvent.userId);
         retro.users = JSON.parse(parsedEvent.value);
         handleDeparture(parsedEvent.userId);
+        clearClaimsOf(parsedEvent.userId);
 
         if (leftUser) {
           notifications.danger(`${leftUser.name} left.`);
@@ -263,6 +306,7 @@
         break;
       }
       case 'phase_updated':
+        clearAllClaims();
         let r = JSON.parse(parsedEvent.value);
         retro.items = r.items;
         retro.groups = r.groups;
@@ -311,6 +355,7 @@
         const idx = updatedItems.findIndex(item => {
           return item.id === parsedValue.id;
         });
+        clearClaim(claimKey('item', parsedValue.id));
         // the item may have been deleted by its author while the move was in flight
         if (idx !== -1) {
           updatedItems[idx].groupId = parsedValue.groupId;
@@ -325,6 +370,7 @@
         const idx = updatedGroups.findIndex(group => {
           return group.id === parsedValue.id;
         });
+        clearClaim(claimKey('group', parsedValue.id));
         if (idx !== -1) {
           updatedGroups[idx].name = parsedValue.name;
           retro.groups = updatedGroups;
@@ -368,6 +414,18 @@
       case 'phase_time_updated':
         retro.phase_time_start = new Date(JSON.parse(parsedEvent.value));
         phaseTimeStart = retro.phase_time_start;
+        break;
+      case 'item_drag_started':
+        setClaim(claimKey('item', JSON.parse(parsedEvent.value).itemId), parsedEvent.userId);
+        break;
+      case 'item_drag_ended':
+        clearClaim(claimKey('item', JSON.parse(parsedEvent.value).itemId));
+        break;
+      case 'group_edit_started':
+        setClaim(claimKey('group', JSON.parse(parsedEvent.value).groupId), parsedEvent.userId);
+        break;
+      case 'group_edit_ended':
+        clearClaim(claimKey('group', JSON.parse(parsedEvent.value).groupId));
         break;
       case 'event_error':
         handleEventError(JSON.parse(parsedEvent.value));
@@ -429,6 +487,7 @@
 
   onDestroy(() => {
     departingUsers.forEach(timeout => clearTimeout(timeout));
+    claimTimers.forEach(timeout => clearTimeout(timeout));
     if (ws) {
       ws.close();
     }
@@ -957,6 +1016,7 @@
               handleItemChange={handleItemGroupChange}
               {handleGroupNameChange}
               users={retro.users}
+              {claims}
               {sendSocketEvent}
               {isFacilitator}
               {columnColors}

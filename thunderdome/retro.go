@@ -18,6 +18,10 @@ var (
 	ErrRetroInvalidPhase = errors.New("INVALID_RETRO_PHASE")
 	// ErrRetroPhaseAlreadyChanged is returned when an automatic advance finds the retro already moved on
 	ErrRetroPhaseAlreadyChanged = errors.New("RETRO_PHASE_ALREADY_CHANGED")
+	// ErrRetroItemLocked is returned when someone else is in the middle of moving the item
+	ErrRetroItemLocked = errors.New("RETRO_ITEM_LOCKED")
+	// ErrRetroGroupLocked is returned when someone else is in the middle of renaming the group
+	ErrRetroGroupLocked = errors.New("RETRO_GROUP_LOCKED")
 	// ErrRetroVoteLimitExceeded is returned when a vote would go over the retro's vote limit
 	ErrRetroVoteLimitExceeded = errors.New("RETRO_VOTE_LIMIT_EXCEEDED")
 	// ErrRetroVoteAlreadyCast is returned when voting twice for a group without cumulative voting

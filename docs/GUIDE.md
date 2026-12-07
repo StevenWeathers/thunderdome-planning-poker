@@ -532,7 +532,8 @@ Retrospectives happen in phases. The first phase is the Prime Directive. You may
 2. Brainstorm  
    Add comments. What went well? What needs improvement? I want to ask...
 3. Group  
-   Organize comments into topics. Drag and drop to sort.
+   Organize comments into topics. Drag and drop to sort. A card someone is holding is marked with their name and can't be
+   picked up by anyone else until they drop it, and a group someone is renaming can't be renamed by anyone else.
 4. Vote  
    Vote for groups to discuss first.
 5. Action Items  
