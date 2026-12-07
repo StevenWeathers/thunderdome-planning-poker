@@ -66,10 +66,12 @@ func TestPhaseTimeExtend(t *testing.T) {
 type editRetroStub struct {
 	RetroDataSvc
 	facilitatorCode string
+	limits          thunderdome.RetroPhaseLimits
 }
 
-func (s *editRetroStub) EditRetro(_ string, _ string, _ string, facilitatorCode string, _ int, _ string, _ bool, _ bool, _ int) error {
+func (s *editRetroStub) EditRetro(_ string, _ string, _ string, facilitatorCode string, _ int, _ string, _ bool, _ bool, flow thunderdome.RetroFlowSettings) error {
 	s.facilitatorCode = facilitatorCode
+	s.limits = flow.PhaseLimits
 	return nil
 }
 

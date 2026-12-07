@@ -3,6 +3,7 @@
   import type { RetroGroup } from '../../types/retro';
   import RetroFeedbackGroup from './RetroFeedbackGroup.svelte';
   import { useViewOnly } from '../global/viewOnly';
+  import LL from '../../i18n/i18n-svelte';
 
   interface Props {
     phase?: string;
@@ -45,6 +46,8 @@
   );
 
   const votesRemaining = $derived(Math.max(voteLimit - userVotesUsed, 0));
+  // lowering the vote limit mid vote leaves votes cast under the old one in place
+  const votesOver = $derived(Math.max(userVotesUsed - voteLimit, 0));
 
   // Get user votes for a specific group
   const getUserVotesOnGroup = (group: RetroGroup) => {
@@ -60,7 +63,9 @@
 >
   <p class="font-bold">{votesRemaining} of {voteLimit} votes remaining</p>
   <p class="text-sm">
-    {#if votesRemaining === 0}
+    {#if votesOver > 0}
+      <span data-testid="vote-over-limit">{$LL.retroVotesOverLimit({ count: votesOver })}</span>
+    {:else if votesRemaining === 0}
       To move a vote, remove it from one group first.
     {:else if allowCumulativeVoting}
       Use + to add a vote to a group and − to take one back.

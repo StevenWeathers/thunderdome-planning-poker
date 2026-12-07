@@ -47,4 +47,50 @@ describe('CreateRetro component', () => {
       body: expect.objectContaining({ joinCode, facilitatorCode }),
     });
   });
+
+  it('sends the per phase time limits', async () => {
+    const xfetch = vi.fn((endpoint: string) => {
+      const data =
+        endpoint === '/api/retro-templates/public'
+          ? [{ id: 'template-1', name: 'Default', defaultTemplate: true }]
+          : endpoint === '/api/users/user-1/retros'
+            ? { id: 'retro-1' }
+            : [];
+      return Promise.resolve({ json: () => Promise.resolve({ data }) } as Response);
+    });
+    const { container } = render(CreateRetro, { xfetch, notifications, router });
+    const input = (name: string) => container.querySelector(`input[name="${name}"]`) as HTMLInputElement;
+
+    await userEvent.fill(input('retroName'), 'Sprint Retro');
+    await userEvent.fill(input('phaseTimeLimitMin'), '5');
+    await userEvent.fill(input('groupTimeLimitMin'), '6');
+    await userEvent.fill(input('voteTimeLimitMin'), '7');
+    await userEvent.fill(input('actionTimeLimitMin'), '8');
+
+    await userEvent.click(page.getByRole('button', { name: /create retro/i }));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/users/user-1/retros', {
+      body: expect.objectContaining({
+        phaseTimeLimits: { brainstorm: 5, group: 6, vote: 7, action: 8 },
+      }),
+    });
+  });
+
+  it('refuses a phase time limit over 59 minutes', async () => {
+    const xfetch = vi.fn(() =>
+      Promise.resolve({
+        json: () => Promise.resolve({ data: [{ id: 'template-1', defaultTemplate: true }] }),
+      } as Response),
+    );
+    const { container } = render(CreateRetro, { xfetch, notifications, router });
+    const input = (name: string) => container.querySelector(`input[name="${name}"]`) as HTMLInputElement;
+
+    await userEvent.fill(input('retroName'), 'Sprint Retro');
+    input('voteTimeLimitMin').removeAttribute('max');
+    await userEvent.fill(input('voteTimeLimitMin'), '60');
+    await userEvent.click(page.getByRole('button', { name: /create retro/i }));
+
+    expect(notifications.danger).toHaveBeenCalledWith('Phase Time Limit minutes must be between 0-59');
+    expect(xfetch).not.toHaveBeenCalledWith('/api/users/user-1/retros', expect.anything());
+  });
 });

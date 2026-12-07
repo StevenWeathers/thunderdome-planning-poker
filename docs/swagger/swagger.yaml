@@ -1427,6 +1427,11 @@ definitions:
         maximum: 59
         minimum: 0
         type: integer
+      phaseTimeLimits:
+        allOf:
+        - $ref: '#/definitions/thunderdome.RetroPhaseLimits'
+        description: PhaseTimeLimits sets every phase, the older PhaseTimeLimitMin
+          only the brainstorm and is used when it is left out
       projectIds:
         items:
           type: string
@@ -1469,6 +1474,11 @@ definitions:
         maximum: 59
         minimum: 0
         type: integer
+      phaseTimeLimits:
+        allOf:
+        - $ref: '#/definitions/thunderdome.RetroPhaseLimits'
+        description: PhaseTimeLimits sets every phase, the older PhaseTimeLimit only
+          the brainstorm and is used when it is left out
       skipPrimeDirective:
         type: boolean
       templateId:
@@ -4437,9 +4447,13 @@ definitions:
       phase_auto_advance:
         type: boolean
       phase_time_limit_min:
+        description: PhaseTimeLimitMin is the brainstorm limit, kept for integrations
+          that read it before PhaseTimeLimits existed
         type: integer
       phase_time_start:
         type: string
+      phaseTimeLimits:
+        $ref: '#/definitions/thunderdome.RetroPhaseLimits'
       readyUsers:
         items:
           type: string
@@ -4605,6 +4619,25 @@ definitions:
       user_id:
         type: string
     type: object
+  thunderdome.RetroPhaseLimits:
+    properties:
+      action:
+        maximum: 59
+        minimum: 0
+        type: integer
+      brainstorm:
+        maximum: 59
+        minimum: 0
+        type: integer
+      group:
+        maximum: 59
+        minimum: 0
+        type: integer
+      vote:
+        maximum: 59
+        minimum: 0
+        type: integer
+    type: object
   thunderdome.RetroSettings:
     properties:
       allowCumulativeVoting:
@@ -4630,7 +4663,11 @@ definitions:
       phaseAutoAdvance:
         type: boolean
       phaseTimeLimit:
+        description: PhaseTimeLimit is the brainstorm limit, kept for integrations
+          that read it before PhaseTimeLimits existed
         type: integer
+      phaseTimeLimits:
+        $ref: '#/definitions/thunderdome.RetroPhaseLimits'
       skipPrimeDirective:
         type: boolean
       teamId:

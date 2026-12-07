@@ -6,8 +6,10 @@
   import GenerateCodeButton from '../forms/GenerateCodeButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import Checkbox from '../forms/Checkbox.svelte';
+  import PhaseFlowSettings from './PhaseFlowSettings.svelte';
+  import type { RetroPhaseLimits } from '../../types/retro';
   import { Crown, Lock } from '@lucide/svelte';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
 
   interface Props {
     toggleEditRetro?: any;
@@ -18,7 +20,8 @@
     maxVotes?: string;
     brainstormVisibility?: string;
     phaseAutoAdvance?: boolean;
-    phaseTimeLimitMin?: string;
+    phaseTimeLimits?: RetroPhaseLimits;
+    allowCumulativeVoting?: boolean;
     hideVotesDuringVoting?: boolean;
   }
 
@@ -32,8 +35,12 @@
     brainstormVisibility = $bindable('visible'),
     phaseAutoAdvance = $bindable(true),
     hideVotesDuringVoting = $bindable(false),
-    phaseTimeLimitMin = $bindable('0'),
+    phaseTimeLimits = { brainstorm: 0, group: 0, vote: 0, action: 0 },
+    allowCumulativeVoting = $bindable(false),
   }: Props = $props();
+
+  // edited on a copy so closing the form leaves the retro as it was
+  let limits = $state(untrack(() => ({ ...phaseTimeLimits })));
 
   const brainstormVisibilityOptions = [
     {
@@ -61,7 +68,13 @@
       brainstormVisibility,
       phase_auto_advance: phaseAutoAdvance,
       hideVotesDuringVoting,
-      phaseTimeLimitMin: parseInt(phaseTimeLimitMin, 10),
+      phaseTimeLimits: {
+        brainstorm: parseInt(`${limits.brainstorm}`, 10) || 0,
+        group: parseInt(`${limits.group}`, 10) || 0,
+        vote: parseInt(`${limits.vote}`, 10) || 0,
+        action: parseInt(`${limits.action}`, 10) || 0,
+      },
+      allowCumulativeVoting,
     };
 
     handleRetroEdit(retro);
@@ -131,22 +144,8 @@
         <TextInput name="retroName" bind:value={maxVotes} id="maxVotes" type="number" min="1" max="10" required />
       </div>
     </div>
-
-    <div class="mb-4">
-      <label class="block text-gray-700 dark:text-gray-400 text-sm font-bold mb-2" for="phaseTimeLimitMin">
-        {$LL.retroPhaseTimeLimitMinLabel()}
-      </label>
-      <div class="control">
-        <TextInput
-          name="phaseTimeLimitMin"
-          bind:value={phaseTimeLimitMin}
-          id="phaseTimeLimitMin"
-          type="number"
-          min="0"
-          max="59"
-        />
-      </div>
-    </div>
+    <PhaseFlowSettings bind:phaseTimeLimits={limits} />
+    />
 
     <div class="mb-4">
       <label class="text-gray-700 dark:text-gray-400 text-sm font-bold mb-2" for="brainstormVisibility">
@@ -169,6 +168,15 @@
         label={$LL.phaseAutoAdvanceLabel()}
       />
       <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.phaseAutoAdvanceHelp()}</p>
+    </div>
+
+    <div class="mb-4">
+      <Checkbox
+        bind:checked={allowCumulativeVoting}
+        id="allowCumulativeVoting"
+        name="allowCumulativeVoting"
+        label={$LL.allowCumulativeVotingLabel()}
+      />
     </div>
 
     <div class="mb-4">

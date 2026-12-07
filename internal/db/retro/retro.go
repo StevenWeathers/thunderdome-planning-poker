@@ -41,8 +41,9 @@ func (d *Service) sanitizeComment(comment string) string {
 
 func (d *Service) CreateRetro(
 	ctx context.Context, ownerID, teamID string, retroName, joinCode,
-	facilitatorCode string, maxVotes int, brainstormVisibility string, phaseTimeLimitMin int,
-	phaseAutoAdvance bool, allowCumulativeVoting bool, hideVotesDuringVoting bool, skipPrimeDirective bool, templateID string) (*thunderdome.Retro, error) {
+	facilitatorCode string, maxVotes int, brainstormVisibility string,
+	phaseAutoAdvance bool, allowCumulativeVoting bool, hideVotesDuringVoting bool, skipPrimeDirective bool, templateID string,
+	flow thunderdome.RetroFlowSettings) (*thunderdome.Retro, error) {
 	var encryptedFacilitatorCode string
 	var encryptedJoinCode string
 	phase := "intro"
@@ -54,7 +55,8 @@ func (d *Service) CreateRetro(
 		TeamID:                teamID,
 		Name:                  retroName,
 		Phase:                 phase,
-		PhaseTimeLimitMin:     phaseTimeLimitMin,
+		PhaseTimeLimitMin:     flow.PhaseLimits.Brainstorm,
+		PhaseTimeLimits:       flow.PhaseLimits,
 		PhaseAutoAdvance:      phaseAutoAdvance,
 		Users:                 make([]*thunderdome.RetroUser, 0),
 		Items:                 make([]*thunderdome.RetroItem, 0),
@@ -92,13 +94,14 @@ func (d *Service) CreateRetro(
 	err = tx.QueryRowContext(ctx, `
 		INSERT INTO thunderdome.retro (
 			owner_id, team_id, name, phase, join_code, facilitator_code,
-			max_votes, brainstorm_visibility, phase_time_limit_min, phase_auto_advance,
+			max_votes, brainstorm_visibility, phase_time_limits, phase_auto_advance,
 			allow_cumulative_voting, hide_votes_during_voting, template_id
 		)
 		VALUES ($1, NULLIF($2::text, '')::uuid, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
 		RETURNING id, created_date, updated_date;
 	`, ownerID, teamID, retroName, phase, encryptedJoinCode, encryptedFacilitatorCode, maxVotes, brainstormVisibility,
-		phaseTimeLimitMin, phaseAutoAdvance, allowCumulativeVoting, hideVotesDuringVoting, templateID).Scan(
+		flow.PhaseLimits, phaseAutoAdvance, allowCumulativeVoting, hideVotesDuringVoting, templateID,
+	).Scan(
 		&retro.ID, &retro.CreatedDate, &retro.UpdatedDate,
 	)
 
@@ -139,7 +142,8 @@ func (d *Service) CreateRetro(
 // EditRetro updates the retro by ID
 func (d *Service) EditRetro(
 	retroID string, retroName string, joinCode string, facilitatorCode string,
-	maxVotes int, brainstormVisibility string, phaseAutoAdvance bool, hideVotesDuringVoting bool, phaseTimeLimitMin int) error {
+	maxVotes int, brainstormVisibility string, phaseAutoAdvance bool, hideVotesDuringVoting bool,
+	flow thunderdome.RetroFlowSettings) error {
 	var encryptedJoinCode string
 	var encryptedFacilitatorCode string
 
@@ -161,10 +165,12 @@ func (d *Service) EditRetro(
 
 	if _, err := d.DB.Exec(`UPDATE thunderdome.retro
     SET name = $2, join_code = $3, facilitator_code = $4, max_votes = $5,
-        brainstorm_visibility = $6, phase_auto_advance = $7, hide_votes_during_voting = $8, phase_time_limit_min = $9, updated_date = NOW()
+        brainstorm_visibility = $6, phase_auto_advance = $7, hide_votes_during_voting = $8, phase_time_limits = $9,
+        allow_cumulative_voting = COALESCE($10, allow_cumulative_voting), updated_date = NOW()
     WHERE id = $1;`,
 		retroID, retroName, encryptedJoinCode, encryptedFacilitatorCode,
-		maxVotes, brainstormVisibility, phaseAutoAdvance, hideVotesDuringVoting, phaseTimeLimitMin,
+		maxVotes, brainstormVisibility, phaseAutoAdvance, hideVotesDuringVoting,
+		flow.PhaseLimits, flow.AllowCumulativeVoting,
 	); err != nil {
 		return fmt.Errorf("edit retro query error: %v", err)
 	}
@@ -193,7 +199,8 @@ func (d *Service) RetroGetByID(retroID string, userID string) (*thunderdome.Retr
 	var template string
 	err := d.DB.QueryRow(
 		`SELECT
-			r.id, r.name, r.owner_id, COALESCE(r.team_id::TEXT, ''), r.phase, r.phase_time_limit_min, r.phase_time_start, r.phase_auto_advance,
+			r.id, r.name, r.owner_id, COALESCE(r.team_id::TEXT, ''), r.phase, r.phase_time_start, r.phase_auto_advance,
+			r.phase_time_limits,
 			 COALESCE(r.join_code, ''), COALESCE(r.facilitator_code, ''), r.allow_cumulative_voting,
 			r.max_votes, r.brainstorm_visibility, r.ready_users, r.created_date, r.updated_date, r.template_id,
 			CASE WHEN COUNT(rf) = 0 THEN '[]'::json ELSE array_to_json(array_agg(rf.user_id)) END AS facilitators,
@@ -210,9 +217,9 @@ func (d *Service) RetroGetByID(retroID string, userID string) (*thunderdome.Retr
 		&b.OwnerID,
 		&b.TeamID,
 		&b.Phase,
-		&b.PhaseTimeLimitMin,
 		&b.PhaseTimeStart,
 		&b.PhaseAutoAdvance,
+		b.LimitsDest(),
 		&joinCode,
 		&facilitatorCode,
 		&b.AllowCumulativeVoting,
@@ -318,7 +325,7 @@ func (d *Service) RetroGetByUser(userID string, limit int, offset int) ([]*thund
 		retros AS (
 			SELECT id from user_retros UNION SELECT id FROM team_retros
 		)
-		SELECT r.id, r.name, r.owner_id, COALESCE(r.team_id::TEXT, ''), r.phase, r.phase_time_limit_min, r.phase_auto_advance, r.template_id,
+		SELECT r.id, r.name, r.owner_id, COALESCE(r.team_id::TEXT, ''), r.phase, COALESCE((r.phase_time_limits->>'brainstorm')::int, 0), r.phase_auto_advance, r.template_id,
 		 r.allow_cumulative_voting, r.created_date, r.updated_date,
 		  MIN(COALESCE(t.name, '')) as teamName,
 		  hide_votes_during_voting,
@@ -453,19 +460,28 @@ func (d *Service) advancePhase(retroID string, phase string, requireFrom string)
 	return &b, nil
 }
 
-// RetroExtendPhaseTime gives the brainstorm phase more time and returns its new phase_time_start
+// RetroExtendPhaseTime gives the current timed phase more time and returns its new phase_time_start
 func (d *Service) RetroExtendPhaseTime(ctx context.Context, retroID string, minutes int) (time.Time, error) {
 	var phaseTimeStart time.Time
 
 	// clients count down from phase_time_start, so moving it moves the end of the phase.
 	// GREATEST keeps time that already ran out from being deducted from the extension.
 	err := d.DB.QueryRowContext(ctx, `
-		UPDATE thunderdome.retro
+		UPDATE thunderdome.retro r
 		SET updated_date = NOW(),
-			phase_time_start = GREATEST(phase_time_start, NOW() - make_interval(mins => phase_time_limit_min))
+			phase_time_start = GREATEST(r.phase_time_start, NOW() - make_interval(mins => l.limit_min))
 				+ make_interval(mins => $2)
-		WHERE id = $1 AND phase = 'brainstorm' AND phase_time_limit_min > 0
-		RETURNING phase_time_start;`,
+		FROM (
+			SELECT id, CASE phase
+				WHEN 'brainstorm' THEN COALESCE((phase_time_limits->>'brainstorm')::int, 0)
+				WHEN 'group' THEN COALESCE((phase_time_limits->>'group')::int, 0)
+				WHEN 'vote' THEN COALESCE((phase_time_limits->>'vote')::int, 0)
+				WHEN 'action' THEN COALESCE((phase_time_limits->>'action')::int, 0)
+				ELSE 0 END AS limit_min
+			FROM thunderdome.retro WHERE id = $1
+		) l
+		WHERE r.id = l.id AND l.limit_min > 0
+		RETURNING r.phase_time_start;`,
 		retroID, minutes,
 	).Scan(&phaseTimeStart)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -476,6 +492,23 @@ func (d *Service) RetroExtendPhaseTime(ctx context.Context, retroID string, minu
 	}
 
 	return phaseTimeStart, nil
+}
+
+// GetRetroPhaseGuard reads the retro's phase and whether the user is a facilitator
+func (d *Service) GetRetroPhaseGuard(ctx context.Context, retroID string, userID string) (thunderdome.RetroPhaseGuard, error) {
+	var g thunderdome.RetroPhaseGuard
+
+	err := d.DB.QueryRowContext(ctx, `
+		SELECT r.phase,
+			EXISTS (SELECT 1 FROM thunderdome.retro_facilitator f WHERE f.retro_id = r.id AND f.user_id = $2)
+		FROM thunderdome.retro r WHERE r.id = $1;`,
+		retroID, userID,
+	).Scan(&g.Phase, &g.IsFacilitator)
+	if err != nil {
+		return g, fmt.Errorf("get retro phase guard query error: %w", err)
+	}
+
+	return g, nil
 }
 
 // RetroDelete removes all retro associations and the retro itself from DB by Id
@@ -503,7 +536,7 @@ func (d *Service) GetRetros(limit int, offset int) ([]*thunderdome.Retro, int, e
 	}
 
 	rows, retrosErr := d.DB.Query(`
-		SELECT r.id, COALESCE(r.team_id::TEXT, ''), r.name, r.phase, r.phase_time_limit_min, r.phase_auto_advance, r.allow_cumulative_voting,
+		SELECT r.id, COALESCE(r.team_id::TEXT, ''), r.name, r.phase, COALESCE((r.phase_time_limits->>'brainstorm')::int, 0), r.phase_auto_advance, r.allow_cumulative_voting,
 		 r.created_date, r.updated_date, r.hide_votes_during_voting, r.template_id,
 		 (SELECT row_to_json(t.*) as template FROM thunderdome.retro_template t WHERE t.id = r.template_id) AS template
 		FROM thunderdome.retro r
@@ -564,7 +597,7 @@ func (d *Service) GetActiveRetros(limit int, offset int) ([]*thunderdome.Retro, 
 	}
 
 	rows, retrosErr := d.DB.Query(`
-		SELECT r.id, COALESCE(r.team_id::TEXT, ''), r.name, r.phase, r.phase_time_limit_min, r.phase_auto_advance,
+		SELECT r.id, COALESCE(r.team_id::TEXT, ''), r.name, r.phase, COALESCE((r.phase_time_limits->>'brainstorm')::int, 0), r.phase_auto_advance,
 		 r.allow_cumulative_voting, r.hide_votes_during_voting,
 		r.created_date, r.updated_date,
 		r.template_id, (SELECT row_to_json(t.*) as template FROM thunderdome.retro_template t WHERE t.id = r.template_id) AS template

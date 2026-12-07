@@ -22,4 +22,23 @@ describe('EditRetro component', () => {
 
     expect(handleRetroEdit).toHaveBeenCalledWith(expect.objectContaining({ joinCode, facilitatorCode }));
   });
+
+  it('saves the per phase time limits and cumulative voting', async () => {
+    const handleRetroEdit = vi.fn();
+    render(EditRetro, {
+      handleRetroEdit,
+      retroName: 'Retro',
+      phaseTimeLimits: { brainstorm: 5, group: 6, vote: 7, action: 8 },
+      allowCumulativeVoting: true,
+    });
+
+    await page.getByRole('button', { name: 'Save' }).click();
+
+    expect(handleRetroEdit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        phaseTimeLimits: { brainstorm: 5, group: 6, vote: 7, action: 8 },
+        allowCumulativeVoting: true,
+      }),
+    );
+  });
 });

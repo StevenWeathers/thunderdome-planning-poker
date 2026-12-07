@@ -1945,6 +1945,64 @@ type RootTranslation = {
 	 */
 	retroSomeone: string
 	/**
+	 * A​c​t​i​o​n​ ​P​h​a​s​e​ ​t​i​m​e​ ​l​i​m​i​t​ ​i​n​ ​m​i​n​u​t​e​s
+	 */
+	retroActionTimeLimitMinLabel: string
+	/**
+	 * E​d​i​t​ ​f​e​e​d​b​a​c​k
+	 */
+	retroEditFeedback: string
+	/**
+	 * T​h​e​ ​f​a​c​i​l​i​t​a​t​o​r​ ​m​o​v​e​s​ ​t​h​e​ ​r​e​t​r​o​ ​o​n​ ​t​o​ ​t​h​e​ ​n​e​x​t​ ​p​h​a​s​e​.
+	 */
+	retroFacilitatorMovesOn: string
+	/**
+	 * O​n​l​y​ ​a​ ​f​a​c​i​l​i​t​a​t​o​r​ ​c​a​n​ ​c​h​a​n​g​e​ ​t​h​e​ ​p​h​a​s​e​.
+	 */
+	retroFacilitatorOnlyPhase: string
+	/**
+	 * F​e​e​d​b​a​c​k
+	 */
+	retroFeedbackContentLabel: string
+	/**
+	 * G​r​o​u​p​ ​P​h​a​s​e​ ​t​i​m​e​ ​l​i​m​i​t​ ​i​n​ ​m​i​n​u​t​e​s
+	 */
+	retroGroupTimeLimitMinLabel: string
+	/**
+	 * O​n​l​y​ ​a​ ​f​a​c​i​l​i​t​a​t​o​r​ ​c​a​n​ ​c​h​a​n​g​e​ ​f​e​e​d​b​a​c​k​ ​a​f​t​e​r​ ​B​r​a​i​n​s​t​o​r​m​.
+	 */
+	retroItemNotAllowed: string
+	/**
+	 * G​o​ ​b​a​c​k​ ​t​o​ ​{​p​h​a​s​e​}​?​ ​T​h​e​ ​p​h​a​s​e​ ​t​i​m​e​r​ ​s​t​a​r​t​s​ ​o​v​e​r​,​ ​a​n​d​ ​m​o​v​i​n​g​ ​f​r​o​m​ ​G​r​o​u​p​ ​t​o​ ​V​o​t​e​ ​a​g​a​i​n​ ​c​l​e​a​r​s​ ​e​v​e​r​y​ ​v​o​t​e​.
+	 * @param {unknown} phase
+	 */
+	retroPhaseBackConfirm: RequiredParams<'phase'>
+	/**
+	 * G​o​ ​B​a​c​k
+	 */
+	retroPhaseBackConfirmBtn: string
+	/**
+	 * C​o​n​f​i​r​m​ ​g​o​i​n​g​ ​b​a​c​k​ ​a​ ​p​h​a​s​e
+	 */
+	retroPhaseBackConfirmLabel: string
+	/**
+	 * T​h​a​t​ ​i​s​ ​n​o​t​ ​a​v​a​i​l​a​b​l​e​ ​d​u​r​i​n​g​ ​t​h​i​s​ ​p​h​a​s​e​.
+	 */
+	retroPhaseLocked: string
+	/**
+	 * R​e​t​r​o​ ​p​h​a​s​e​s
+	 */
+	retroPhaseNavLabel: string
+	/**
+	 * V​o​t​e​ ​P​h​a​s​e​ ​t​i​m​e​ ​l​i​m​i​t​ ​i​n​ ​m​i​n​u​t​e​s
+	 */
+	retroVoteTimeLimitMinLabel: string
+	/**
+	 * Y​o​u​ ​a​r​e​ ​{​c​o​u​n​t​}​ ​o​v​e​r​ ​t​h​e​ ​v​o​t​e​ ​l​i​m​i​t​.​ ​R​e​m​o​v​e​ ​v​o​t​e​s​ ​t​o​ ​v​o​t​e​ ​a​g​a​i​n​.
+	 * @param {unknown} count
+	 */
+	retroVotesOverLimit: RequiredParams<'count'>
+	/**
 	 * {​n​a​m​e​}​ ​i​s​ ​m​o​v​i​n​g​ ​t​h​i​s​ ​c​a​r​d
 	 * @param {unknown} name
 	 */
@@ -4982,7 +5040,7 @@ type RootTranslation = {
 	 */
 	phaseAutoAdvanceLabel: string
 	/**
-	 * W​h​e​n​ ​o​f​f​,​ ​t​h​e​ ​B​r​a​i​n​s​t​o​r​m​ ​t​i​m​e​r​ ​o​n​l​y​ ​w​a​r​n​s​ ​a​n​d​ ​t​h​e​ ​f​a​c​i​l​i​t​a​t​o​r​ ​d​e​c​i​d​e​s​ ​w​h​e​n​ ​t​o​ ​m​o​v​e​ ​o​n​.
+	 * W​h​e​n​ ​o​f​f​,​ ​p​h​a​s​e​ ​t​i​m​e​r​s​ ​o​n​l​y​ ​w​a​r​n​ ​a​n​d​ ​t​h​e​ ​f​a​c​i​l​i​t​a​t​o​r​ ​d​e​c​i​d​e​s​ ​w​h​e​n​ ​t​o​ ​m​o​v​e​ ​o​n​.
 	 */
 	phaseAutoAdvanceHelp: string
 	/**
@@ -13780,6 +13838,62 @@ export type TranslationFunctions = {
 	 */
 	retroSomeone: () => LocalizedString
 	/**
+	 * Action Phase time limit in minutes
+	 */
+	retroActionTimeLimitMinLabel: () => LocalizedString
+	/**
+	 * Edit feedback
+	 */
+	retroEditFeedback: () => LocalizedString
+	/**
+	 * The facilitator moves the retro on to the next phase.
+	 */
+	retroFacilitatorMovesOn: () => LocalizedString
+	/**
+	 * Only a facilitator can change the phase.
+	 */
+	retroFacilitatorOnlyPhase: () => LocalizedString
+	/**
+	 * Feedback
+	 */
+	retroFeedbackContentLabel: () => LocalizedString
+	/**
+	 * Group Phase time limit in minutes
+	 */
+	retroGroupTimeLimitMinLabel: () => LocalizedString
+	/**
+	 * Only a facilitator can change feedback after Brainstorm.
+	 */
+	retroItemNotAllowed: () => LocalizedString
+	/**
+	 * Go back to {phase}? The phase timer starts over, and moving from Group to Vote again clears every vote.
+	 */
+	retroPhaseBackConfirm: (arg: { phase: unknown }) => LocalizedString
+	/**
+	 * Go Back
+	 */
+	retroPhaseBackConfirmBtn: () => LocalizedString
+	/**
+	 * Confirm going back a phase
+	 */
+	retroPhaseBackConfirmLabel: () => LocalizedString
+	/**
+	 * That is not available during this phase.
+	 */
+	retroPhaseLocked: () => LocalizedString
+	/**
+	 * Retro phases
+	 */
+	retroPhaseNavLabel: () => LocalizedString
+	/**
+	 * Vote Phase time limit in minutes
+	 */
+	retroVoteTimeLimitMinLabel: () => LocalizedString
+	/**
+	 * You are {count} over the vote limit. Remove votes to vote again.
+	 */
+	retroVotesOverLimit: (arg: { count: unknown }) => LocalizedString
+	/**
 	 * {name} is moving this card
 	 */
 	retroItemBeingMoved: (arg: { name: unknown }) => LocalizedString
@@ -16694,7 +16808,7 @@ export type TranslationFunctions = {
 	 */
 	phaseAutoAdvanceLabel: () => LocalizedString
 	/**
-	 * When off, the Brainstorm timer only warns and the facilitator decides when to move on.
+	 * When off, phase timers only warn and the facilitator decides when to move on.
 	 */
 	phaseAutoAdvanceHelp: () => LocalizedString
 	/**

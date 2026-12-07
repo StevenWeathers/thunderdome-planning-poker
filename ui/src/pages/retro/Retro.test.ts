@@ -36,7 +36,7 @@ const retro = (overrides = {}) => ({
   name: 'Retro',
   phase: 'vote',
   phase_auto_advance: true,
-  phase_time_limit_min: 0,
+  phaseTimeLimits: { brainstorm: 0, group: 0, vote: 0, action: 0 },
   phase_time_start: new Date().toISOString(),
   users: users(),
   facilitators: ['facilitator'],
@@ -72,7 +72,7 @@ describe('Retro phase timer', () => {
   const start = new Date('2026-05-09T12:00:00.000Z');
   const timed = (overrides = {}) => ({
     phase: 'brainstorm',
-    phase_time_limit_min: 5,
+    phaseTimeLimits: { brainstorm: 5, group: 0, vote: 0, action: 0 },
     phase_time_start: start.toISOString(),
     phase_auto_advance: false,
     ...overrides,
@@ -144,7 +144,11 @@ describe('Retro phase timer', () => {
   it('keeps the countdown running when the retro is edited', async () => {
     const { container } = setup(timed());
 
-    receive('retro_edited', { retroName: 'Renamed', phaseTimeLimitMin: 10, phase_auto_advance: false });
+    receive('retro_edited', {
+      retroName: 'Renamed',
+      phaseTimeLimits: { brainstorm: 10, group: 0, vote: 0, action: 0 },
+      phase_auto_advance: false,
+    });
     await advance(1);
 
     expect(timerText(container)).toContain('09m59s');
@@ -325,6 +329,8 @@ describe('Retro socket errors', () => {
     ['RETRO_VOTE_PHASE_NOT_ACTIVE', 'warning', 'Voting is not open right now.'],
     ['ONLY_FACILITATOR', 'danger', "Can't remove the only facilitator"],
     ['INCORRECT_FACILITATOR_CODE', 'danger', 'Incorrect facilitator code.'],
+    ['RETRO_PHASE_LOCKED', 'warning', 'That is not available during this phase.'],
+    ['RETRO_ITEM_NOT_ALLOWED', 'warning', 'Only a facilitator can change feedback after Brainstorm.'],
     ['INTERNAL_ERROR', 'danger', 'That action could not be completed. Please try again.'],
   ])('tells the user why %s was refused', (code, level, message) => {
     const { notifications } = setup();
@@ -519,5 +525,224 @@ describe('Retro claims', () => {
     receive('event_error', { event: 'group_item', code });
 
     expect(notifications.warning).toHaveBeenCalledWith(message);
+  });
+});
+
+describe('Retro facilitator controls', () => {
+  const start = new Date('2026-05-09T12:00:00.000Z');
+  const timer = (container: HTMLElement) => container.querySelector('[data-testid="phase-timer"]');
+  const step = (container: HTMLElement, phase: string) =>
+    container.querySelector(`[data-testid="retro-phase-${phase}"]`) as HTMLButtonElement;
+  const advance = async (seconds: number) => {
+    await vi.advanceTimersByTimeAsync(seconds * 1000);
+    flushSync();
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(start);
+    socket.send.mockReset();
+    user.create({ id: 'facilitator', name: 'facilitator', rank: 'REGISTERED', locale: 'en' } as any);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    user.delete();
+  });
+
+  describe('phase timers', () => {
+    const timed = (overrides = {}) => ({
+      phase: 'group',
+      phaseTimeLimits: { brainstorm: 0, group: 3, vote: 0, action: 0 },
+      phase_time_start: start.toISOString(),
+      phase_auto_advance: true,
+      ...overrides,
+    });
+
+    it.each([['brainstorm'], ['group'], ['vote'], ['action']])('times the %s phase from its own limit', phase => {
+      const { container } = setup({ phase, phaseTimeLimits: { ...retro().phaseTimeLimits, [phase]: 5 } });
+
+      expect(timer(container)?.textContent?.replace(/\s+/g, '')).toContain('05m00s');
+    });
+
+    it('does not time a phase that has no limit of its own', () => {
+      const { container } = setup(
+        timed({ phase: 'vote', phaseTimeLimits: { brainstorm: 5, group: 0, vote: 0, action: 0 } }),
+      );
+
+      expect(timer(container)).toBeNull();
+    });
+
+    it('does not time the intro or the completed retro', () => {
+      for (const phase of ['intro', 'completed']) {
+        const { container } = setup(timed({ phase, phaseTimeLimits: { brainstorm: 5, group: 0, vote: 5, action: 0 } }));
+        expect(timer(container)).toBeNull();
+      }
+    });
+
+    it.each([
+      ['brainstorm', 'group'],
+      ['group', 'vote'],
+      ['vote', 'action'],
+    ])('moves on from %s to %s when time runs out', async (phase, next) => {
+      setup(timed({ phase, phaseTimeLimits: { brainstorm: 3, group: 3, vote: 3, action: 0 } }));
+
+      await advance(180);
+
+      expect(sent('phase_time_ran_out')).toEqual([
+        { type: 'phase_time_ran_out', value: JSON.stringify({ phase: next }) },
+      ]);
+    });
+
+    it('never completes the retro when the action phase time runs out', async () => {
+      const { notifications } = setup(
+        timed({ phase: 'action', phaseTimeLimits: { brainstorm: 0, group: 0, vote: 0, action: 3 } }),
+      );
+
+      await advance(180);
+
+      expect(notifications.warning).toHaveBeenCalledWith("Time's up", 5000);
+      expect(sent('phase_time_ran_out')).toHaveLength(0);
+    });
+
+    it('shows a timer once a limit is added to the current phase', () => {
+      const { container } = setup(timed({ phaseTimeLimits: { brainstorm: 0, group: 0, vote: 0, action: 0 } }));
+      expect(timer(container)).toBeNull();
+
+      receive('retro_edited', {
+        retroName: 'Retro',
+        phaseTimeLimits: { brainstorm: 0, group: 2, vote: 0, action: 0 },
+      });
+
+      expect(timer(container)).not.toBeNull();
+    });
+
+    it('starts the next phase with its own countdown', () => {
+      const { container } = setup(
+        timed({ phase: 'brainstorm', phaseTimeLimits: { brainstorm: 1, group: 7, vote: 0, action: 0 } }),
+      );
+      expect(timer(container)?.textContent?.replace(/\s+/g, '')).toContain('01m00s');
+
+      receive('phase_updated', { ...retro({ phase: 'group', phase_time_start: start.toISOString() }) });
+
+      expect(timer(container)?.textContent?.replace(/\s+/g, '')).toContain('07m00s');
+    });
+  });
+
+  describe('phase navigation', () => {
+    it('lets a facilitator jump to a phase', () => {
+      const { container } = setup({ phase: 'brainstorm' });
+
+      step(container, 'group').click();
+
+      expect(sent('advance_phase')).toEqual([{ type: 'advance_phase', value: '{"phase":"group"}' }]);
+    });
+
+    it('marks the current phase for assistive technology', () => {
+      const { container } = setup({ phase: 'group' });
+
+      expect(container.querySelector('nav[data-testid="retro-phase-nav"]')?.getAttribute('aria-label')).toBe(
+        'Retro phases',
+      );
+      expect(step(container, 'group').getAttribute('aria-current')).toBe('step');
+      expect(step(container, 'vote').getAttribute('aria-current')).toBeNull();
+    });
+
+    it('does not let participants change the phase and explains why', () => {
+      user.create({ id: 'voter', name: 'voter', rank: 'REGISTERED', locale: 'en' } as any);
+      const { container } = setup({ phase: 'brainstorm' });
+
+      expect(step(container, 'group').disabled).toBe(true);
+      expect(step(container, 'group').title).toBe('Only a facilitator can change the phase.');
+      step(container, 'group').click();
+      expect(sent('advance_phase')).toHaveLength(0);
+    });
+
+    it('tells participants the facilitator moves the retro on', () => {
+      user.create({ id: 'voter', name: 'voter', rank: 'REGISTERED', locale: 'en' } as any);
+      const { container } = setup({ phase: 'group' });
+
+      expect(container.querySelector('[data-testid="retro-phase-guidance"]')?.textContent).toContain(
+        'The facilitator moves the retro on to the next phase.',
+      );
+    });
+
+    it('does not show facilitators the participant guidance', () => {
+      const { container } = setup({ phase: 'group' });
+
+      expect(container.querySelector('[data-testid="retro-phase-guidance"]')).toBeNull();
+    });
+
+    it.each([
+      ['vote', 'group'],
+      ['vote', 'brainstorm'],
+      ['action', 'group'],
+      ['completed', 'intro'],
+    ])('asks before going back from %s to %s', (from, to) => {
+      const { container } = setup({ phase: from });
+
+      step(container, to).click();
+      flushSync();
+
+      expect(sent('advance_phase')).toHaveLength(0);
+      expect(document.querySelector('[data-testid="confirm-confirm"]')).not.toBeNull();
+    });
+
+    it('goes back once the facilitator confirms', () => {
+      const { container } = setup({ phase: 'vote' });
+
+      step(container, 'group').click();
+      flushSync();
+      (document.querySelector('[data-testid="confirm-confirm"]') as HTMLButtonElement).click();
+      flushSync();
+
+      expect(sent('advance_phase')).toEqual([{ type: 'advance_phase', value: '{"phase":"group"}' }]);
+      expect(document.querySelector('[data-testid="confirm-confirm"]')).toBeNull();
+    });
+
+    it('stays put when the facilitator cancels going back', () => {
+      const { container } = setup({ phase: 'vote' });
+
+      step(container, 'group').click();
+      flushSync();
+      (document.querySelector('[data-testid="confirm-cancel"]') as HTMLButtonElement).click();
+      flushSync();
+
+      expect(sent('advance_phase')).toHaveLength(0);
+      expect(document.querySelector('[data-testid="confirm-confirm"]')).toBeNull();
+    });
+
+    it.each([
+      ['group', 'brainstorm'],
+      ['vote', 'action'],
+      ['action', 'vote'],
+      ['brainstorm', 'intro'],
+    ])('does not ask for %s to %s', (from, to) => {
+      const { container } = setup({ phase: from });
+
+      step(container, to).click();
+      flushSync();
+
+      expect(sent('advance_phase')).toEqual([{ type: 'advance_phase', value: JSON.stringify({ phase: to }) }]);
+      expect(document.querySelector('[data-testid="confirm-confirm"]')).toBeNull();
+    });
+  });
+
+  describe('voting after the limit is lowered', () => {
+    it('shows how far over the limit a participant is', () => {
+      const { container } = setup({
+        phase: 'vote',
+        maxVotes: 3,
+        allowCumulativeVoting: true,
+        votes: [{ userId: 'facilitator', groupId: 'group-1', count: 3 }],
+      });
+      expect(container.querySelector('[data-testid="vote-over-limit"]')).toBeNull();
+
+      receive('retro_edited', { retroName: 'Retro', maxVotes: 1 });
+
+      expect(container.querySelector('[data-testid="vote-over-limit"]')?.textContent).toBe(
+        'You are 2 over the vote limit. Remove votes to vote again.',
+      );
+    });
   });
 });

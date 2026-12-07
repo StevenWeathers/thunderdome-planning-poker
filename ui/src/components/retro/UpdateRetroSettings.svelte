@@ -3,6 +3,7 @@
   import SelectInput from '../forms/SelectInput.svelte';
   import LL from '../../i18n/i18n-svelte';
   import Checkbox from '../forms/Checkbox.svelte';
+  import PhaseFlowSettings from './PhaseFlowSettings.svelte';
   import { Crown, Lock } from '@lucide/svelte';
   import TextInput from '../forms/TextInput.svelte';
   import GenerateCodeButton from '../forms/GenerateCodeButton.svelte';
@@ -38,7 +39,7 @@
       maxVotes: 3,
       allowMultipleVotes: false,
       brainstormVisibility: 'visible',
-      phaseTimeLimit: 0,
+      phaseTimeLimits: { brainstorm: 0, group: 0, vote: 0, action: 0 },
       phaseAutoAdvance: true,
       allowCumulativeVoting: false,
       skipPrimeDirective: false,
@@ -71,9 +72,14 @@
 
     // hack because of svelte bug where binding to dynamic number input doesn't keep type
     retroSettings.maxVotes = parseInt(`${retroSettings.maxVotes}`, 10);
-    retroSettings.phaseTimeLimit = parseInt(`${retroSettings.phaseTimeLimit}`, 10);
-
-    if (retroSettings.phaseTimeLimit > maxPhaseTimeLimitMin || retroSettings.phaseTimeLimit < 0) {
+    const phaseTimeLimits = {
+      brainstorm: parseInt(`${retroSettings.phaseTimeLimits.brainstorm}`, 10) || 0,
+      group: parseInt(`${retroSettings.phaseTimeLimits.group}`, 10) || 0,
+      vote: parseInt(`${retroSettings.phaseTimeLimits.vote}`, 10) || 0,
+      action: parseInt(`${retroSettings.phaseTimeLimits.action}`, 10) || 0,
+    };
+    retroSettings.phaseTimeLimits = phaseTimeLimits;
+    if (Object.values(phaseTimeLimits).some(limit => limit > maxPhaseTimeLimitMin || limit < 0)) {
       notifications.danger('Phase Time Limit minutes must be between 0-59');
       return;
     }
@@ -145,22 +151,9 @@
       </SelectInput>
     </div>
 
-    <div>
-      <label class="block text-gray-700 dark:text-gray-400 text-sm font-bold mb-2" for="phaseTimeLimitMin">
-        {$LL.retroPhaseTimeLimitMinLabel()}
-      </label>
-      <div class="control">
-        <TextInput
-          name="phaseTimeLimitMin"
-          bind:value={retroSettings.phaseTimeLimit}
-          id="phaseTimeLimitMin"
-          type="number"
-          min="0"
-          max={maxPhaseTimeLimitMin}
-          required
-        />
-      </div>
-    </div>
+    <PhaseFlowSettings
+      bind:phaseTimeLimits={retroSettings.phaseTimeLimits}
+    />
 
     <div>
       <Checkbox

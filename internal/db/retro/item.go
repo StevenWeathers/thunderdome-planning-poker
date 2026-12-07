@@ -82,6 +82,31 @@ func (d *Service) DeleteRetroItem(retroID string, userID string, itemType string
 	return items, nil
 }
 
+// DeleteRetroItemAsFacilitator removes any item from the retro
+func (d *Service) DeleteRetroItemAsFacilitator(retroID string, itemID string) ([]*thunderdome.RetroItem, error) {
+	result, err := d.DB.Exec(
+		`DELETE FROM thunderdome.retro_item WHERE id = $1 AND retro_id = $2;`,
+		itemID, retroID)
+	if err := requireChangeOr(result, err, thunderdome.ErrRetroItemNotAllowed); err != nil {
+		return nil, err
+	}
+
+	return d.GetRetroItems(retroID), nil
+}
+
+// UpdateRetroItem changes the content of the user's own item, or of any item when anyAuthor is set
+func (d *Service) UpdateRetroItem(retroID string, itemID string, userID string, anyAuthor bool, content string) ([]*thunderdome.RetroItem, error) {
+	result, err := d.DB.Exec(
+		`UPDATE thunderdome.retro_item SET content = $4
+			WHERE id = $1 AND retro_id = $2 AND ($5 OR user_id = $3);`,
+		itemID, retroID, userID, content, anyAuthor)
+	if err := requireChangeOr(result, err, thunderdome.ErrRetroItemNotAllowed); err != nil {
+		return nil, err
+	}
+
+	return d.GetRetroItems(retroID), nil
+}
+
 // GetRetroItems retrieves retro items
 func (d *Service) GetRetroItems(retroID string) []*thunderdome.RetroItem {
 	var items = make([]*thunderdome.RetroItem, 0)
@@ -398,4 +423,16 @@ func (d *Service) ItemReactionDelete(retroID string, userID string, reactionID s
 	items := d.GetRetroItems(retroID)
 
 	return items, nil
+}
+
+// requireChangeOr is requireChange for a sentinel error callers can match
+func requireChangeOr(result sql.Result, execErr error, refused error) error {
+	if err := requireChange(result, execErr, refused.Error()); err != nil {
+		if execErr == nil && err.Error() == refused.Error() {
+			return refused
+		}
+		return err
+	}
+
+	return nil
 }

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
 
   import Modal from '../global/Modal.svelte';
   import HollowButton from '../global/HollowButton.svelte';
@@ -36,7 +36,7 @@
   let pageQuery = $state('');
   let pages = $state<PageParent[]>([]);
   let parentId = $state('');
-  let title = $state(retroName.slice(0, 255));
+  let title = $state(untrack(() => retroName.slice(0, 255)));
   let publishing = $state(false);
   let published = $state<PublishedPage | null>(null);
   let error = $state('');

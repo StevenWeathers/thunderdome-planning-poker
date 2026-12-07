@@ -1,13 +1,20 @@
 package thunderdome
 
 import (
+	"database/sql"
+	"database/sql/driver"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"slices"
 	"time"
 )
 
 // RetroMaxPhaseExtensionMin is the most time a facilitator can add to a retro phase at once
 const RetroMaxPhaseExtensionMin = 59
+
+// RetroMaxPhaseTimeLimitMin is the longest a retro phase can be timed for
+const RetroMaxPhaseTimeLimitMin = 59
 
 var (
 	// ErrRetroPhaseNotTimed is returned when adding time to a phase without a running time limit
@@ -22,6 +29,14 @@ var (
 	ErrRetroItemLocked = errors.New("RETRO_ITEM_LOCKED")
 	// ErrRetroGroupLocked is returned when someone else is in the middle of renaming the group
 	ErrRetroGroupLocked = errors.New("RETRO_GROUP_LOCKED")
+	// ErrRetroItemNotAllowed is returned when the user may not edit or delete the retro item in the current phase
+	ErrRetroItemNotAllowed = errors.New("RETRO_ITEM_NOT_ALLOWED")
+	// ErrRetroPhaseLocked is returned when an action is refused because the retro is not in the phase it belongs to
+	ErrRetroPhaseLocked = errors.New("RETRO_PHASE_LOCKED")
+	// ErrRetroItemInvalid is returned when a retro item has no content
+	ErrRetroItemInvalid = errors.New("RETRO_ITEM_INVALID")
+	// ErrRetroInvalidPhaseTimeLimit is returned when a phase time limit is out of range
+	ErrRetroInvalidPhaseTimeLimit = errors.New("INVALID_RETRO_PHASE_TIME_LIMIT")
 	// ErrRetroVoteLimitExceeded is returned when a vote would go over the retro's vote limit
 	ErrRetroVoteLimitExceeded = errors.New("RETRO_VOTE_LIMIT_EXCEEDED")
 	// ErrRetroVoteAlreadyCast is returned when voting twice for a group without cumulative voting
@@ -59,33 +74,35 @@ type RetroUser struct {
 
 // Retro A story mapping board
 type Retro struct {
-	ID                    string         `json:"id" db:"id"`
-	OwnerID               string         `json:"ownerId" db:"owner_id"`
-	Name                  string         `json:"name" db:"name"`
-	TemplateID            string         `json:"template_id" db:"template_id"`
-	Users                 []*RetroUser   `json:"users"`
-	Groups                []*RetroGroup  `json:"groups"`
-	Items                 []*RetroItem   `json:"items"`
-	ActionItems           []*RetroAction `json:"actionItems"`
-	Votes                 []*RetroVote   `json:"votes"`
-	TagOptions            []string       `json:"tagOptions"`
-	ReadyUsers            []string       `json:"readyUsers"`
-	Facilitators          []string       `json:"facilitators"`
-	Phase                 string         `json:"phase" db:"phase"`
-	PhaseTimeLimitMin     int            `json:"phase_time_limit_min" db:"phase_time_limit_min"`
-	PhaseTimeStart        time.Time      `json:"phase_time_start" db:"phase_time_start"`
-	PhaseAutoAdvance      bool           `json:"phase_auto_advance" db:"phase_auto_advance"`
-	JoinCode              string         `json:"joinCode" db:"join_code"`
-	FacilitatorCode       string         `json:"facilitatorCode" db:"facilitator_code"`
-	MaxVotes              int            `json:"maxVotes" db:"max_votes"`
-	BrainstormVisibility  string         `json:"brainstormVisibility" db:"brainstorm_visibility"`
-	AllowCumulativeVoting bool           `json:"allowCumulativeVoting" db:"allow_cumulative_voting"`
-	HideVotesDuringVoting bool           `json:"hideVotesDuringVoting" db:"hide_votes_during_voting"`
-	Template              RetroTemplate  `json:"template"`
-	TeamID                string         `json:"teamId" db:"team_id"`
-	TeamName              string         `json:"teamName"`
-	CreatedDate           string         `json:"createdDate" db:"created_date"`
-	UpdatedDate           string         `json:"updatedDate" db:"updated_date"`
+	ID           string         `json:"id" db:"id"`
+	OwnerID      string         `json:"ownerId" db:"owner_id"`
+	Name         string         `json:"name" db:"name"`
+	TemplateID   string         `json:"template_id" db:"template_id"`
+	Users        []*RetroUser   `json:"users"`
+	Groups       []*RetroGroup  `json:"groups"`
+	Items        []*RetroItem   `json:"items"`
+	ActionItems  []*RetroAction `json:"actionItems"`
+	Votes        []*RetroVote   `json:"votes"`
+	TagOptions   []string       `json:"tagOptions"`
+	ReadyUsers   []string       `json:"readyUsers"`
+	Facilitators []string       `json:"facilitators"`
+	Phase        string         `json:"phase" db:"phase"`
+	// PhaseTimeLimitMin is the brainstorm limit, kept for integrations that read it before PhaseTimeLimits existed
+	PhaseTimeLimitMin     int              `json:"phase_time_limit_min"`
+	PhaseTimeLimits       RetroPhaseLimits `json:"phaseTimeLimits"`
+	PhaseTimeStart        time.Time        `json:"phase_time_start" db:"phase_time_start"`
+	PhaseAutoAdvance      bool             `json:"phase_auto_advance" db:"phase_auto_advance"`
+	JoinCode              string           `json:"joinCode" db:"join_code"`
+	FacilitatorCode       string           `json:"facilitatorCode" db:"facilitator_code"`
+	MaxVotes              int              `json:"maxVotes" db:"max_votes"`
+	BrainstormVisibility  string           `json:"brainstormVisibility" db:"brainstorm_visibility"`
+	AllowCumulativeVoting bool             `json:"allowCumulativeVoting" db:"allow_cumulative_voting"`
+	HideVotesDuringVoting bool             `json:"hideVotesDuringVoting" db:"hide_votes_during_voting"`
+	Template              RetroTemplate    `json:"template"`
+	TeamID                string           `json:"teamId" db:"team_id"`
+	TeamName              string           `json:"teamName"`
+	CreatedDate           string           `json:"createdDate" db:"created_date"`
+	UpdatedDate           string           `json:"updatedDate" db:"updated_date"`
 }
 
 // RetroItem can be a pro (went well/worked), con (needs improvement), or a question
@@ -178,20 +195,140 @@ type RetroVote struct {
 
 // RetroSettings represents the settings for a retro session
 type RetroSettings struct {
-	ID                    string    `json:"id"`
-	OrganizationID        *string   `json:"organizationId"`
-	DepartmentID          *string   `json:"departmentId"`
-	TeamID                *string   `json:"teamId"`
-	MaxVotes              int16     `json:"maxVotes"`
-	AllowMultipleVotes    bool      `json:"allowMultipleVotes"`
-	BrainstormVisibility  string    `json:"brainstormVisibility"`
-	PhaseTimeLimit        int16     `json:"phaseTimeLimit"`
-	PhaseAutoAdvance      bool      `json:"phaseAutoAdvance"`
-	AllowCumulativeVoting bool      `json:"allowCumulativeVoting"`
-	SkipPrimeDirective    bool      `json:"skipPrimeDirective"`
-	TemplateID            *string   `json:"templateId"`
-	JoinCode              string    `json:"joinCode"`
-	FacilitatorCode       string    `json:"facilitatorCode"`
-	CreatedAt             time.Time `json:"createdAt"`
-	UpdatedAt             time.Time `json:"updatedAt"`
+	ID                   string  `json:"id"`
+	OrganizationID       *string `json:"organizationId"`
+	DepartmentID         *string `json:"departmentId"`
+	TeamID               *string `json:"teamId"`
+	MaxVotes             int16   `json:"maxVotes"`
+	AllowMultipleVotes   bool    `json:"allowMultipleVotes"`
+	BrainstormVisibility string  `json:"brainstormVisibility"`
+	// PhaseTimeLimit is the brainstorm limit, kept for integrations that read it before PhaseTimeLimits existed
+	PhaseTimeLimit        int16            `json:"phaseTimeLimit"`
+	PhaseTimeLimits       RetroPhaseLimits `json:"phaseTimeLimits"`
+	PhaseAutoAdvance      bool             `json:"phaseAutoAdvance"`
+	AllowCumulativeVoting bool             `json:"allowCumulativeVoting"`
+	SkipPrimeDirective    bool             `json:"skipPrimeDirective"`
+	TemplateID            *string          `json:"templateId"`
+	JoinCode              string           `json:"joinCode"`
+	FacilitatorCode       string           `json:"facilitatorCode"`
+	CreatedAt             time.Time        `json:"createdAt"`
+	UpdatedAt             time.Time        `json:"updatedAt"`
+}
+
+// RetroFlowSettings are the per phase time limits and cumulative voting, set when a retro is created or edited
+type RetroFlowSettings struct {
+	PhaseLimits RetroPhaseLimits
+	// AllowCumulativeVoting only applies when editing a retro and is left as is when nil
+	AllowCumulativeVoting *bool
+}
+
+// RetroPhaseLimits is the minutes each timed phase may take, 0 is untimed. It is stored as one JSON column.
+type RetroPhaseLimits struct {
+	Brainstorm int `json:"brainstorm" validate:"min=0,max=59"`
+	Group      int `json:"group" validate:"min=0,max=59"`
+	Vote       int `json:"vote" validate:"min=0,max=59"`
+	Action     int `json:"action" validate:"min=0,max=59"`
+}
+
+// ForPhase is the minutes the phase may take, 0 when it is untimed
+func (l RetroPhaseLimits) ForPhase(phase string) int {
+	switch phase {
+	case "brainstorm":
+		return l.Brainstorm
+	case "group":
+		return l.Group
+	case "vote":
+		return l.Vote
+	case "action":
+		return l.Action
+	}
+
+	return 0
+}
+
+// Valid reports whether every limit is within what a phase can be timed for
+func (l RetroPhaseLimits) Valid() bool {
+	for _, limit := range []int{l.Brainstorm, l.Group, l.Vote, l.Action} {
+		if limit < 0 || limit > RetroMaxPhaseTimeLimitMin {
+			return false
+		}
+	}
+
+	return true
+}
+
+// Value stores the limits as JSON
+func (l RetroPhaseLimits) Value() (driver.Value, error) {
+	b, err := json.Marshal(l)
+	if err != nil {
+		return nil, err
+	}
+
+	return string(b), nil
+}
+
+// Scan reads the limits from JSON, a missing column leaves every phase untimed
+func (l *RetroPhaseLimits) Scan(src any) error {
+	*l = RetroPhaseLimits{}
+	switch v := src.(type) {
+	case nil:
+		return nil
+	case []byte:
+		return json.Unmarshal(v, l)
+	case string:
+		return json.Unmarshal([]byte(v), l)
+	}
+
+	return fmt.Errorf("retro phase limits: unsupported type %T", src)
+}
+
+// LimitsOrLegacy picks the limits a request sent. Integrations written before the limits were an object only know
+// the brainstorm minutes, so when the object is left out those become the brainstorm limit.
+func LimitsOrLegacy(limits *RetroPhaseLimits, legacyBrainstormMin int) RetroPhaseLimits {
+	if limits != nil {
+		return *limits
+	}
+
+	return RetroPhaseLimits{Brainstorm: legacyBrainstormMin}
+}
+
+// limitsScanner hands the scanned limits to whichever struct holds them
+type limitsScanner func(RetroPhaseLimits)
+
+// Scan implements sql.Scanner
+func (f limitsScanner) Scan(src any) error {
+	var l RetroPhaseLimits
+	if err := l.Scan(src); err != nil {
+		return err
+	}
+	f(l)
+
+	return nil
+}
+
+// LimitsDest is where a query scans the phase_time_limits column of the settings
+func (s *RetroSettings) LimitsDest() sql.Scanner {
+	return limitsScanner(func(l RetroPhaseLimits) {
+		s.PhaseTimeLimits = l
+		s.PhaseTimeLimit = int16(l.Brainstorm)
+	})
+}
+
+// LimitsDest is where a query scans the phase_time_limits column of the retro
+func (r *Retro) LimitsDest() sql.Scanner {
+	return limitsScanner(func(l RetroPhaseLimits) {
+		r.PhaseTimeLimits = l
+		r.PhaseTimeLimitMin = l.Brainstorm
+	})
+}
+
+// PhaseTimeLimit is the minutes the current phase may take, 0 when untimed
+func (r *Retro) PhaseTimeLimit() int {
+	return r.PhaseTimeLimits.ForPhase(r.Phase)
+}
+
+// RetroPhaseGuard is what the server needs to know to allow a retro action
+type RetroPhaseGuard struct {
+	Phase         string
+	IsFacilitator bool
 }

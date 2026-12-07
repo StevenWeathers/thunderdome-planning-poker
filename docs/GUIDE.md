@@ -531,6 +531,8 @@ Retrospectives happen in phases. The first phase is the Prime Directive. You may
 1. Prime Directive
 2. Brainstorm  
    Add comments. What went well? What needs improvement? I want to ask...
+   You can edit or delete your own comments until the facilitator moves on. After that only a facilitator can edit or
+   delete any comment.
 3. Group  
    Organize comments into topics. Drag and drop to sort. A card someone is holding is marked with their name and can't be
    picked up by anyone else until they drop it, and a group someone is renaming can't be renamed by anyone else.
@@ -568,6 +570,18 @@ project's wiki is enabled. Confluence and GitLab refuse a title the space alread
 - Max Group Votes per User, default: 3
 - Brainstorm Phase Feedback Visibility, default: Feedback Visible  
   Other options include concealed and hidden. Determines if team members can see each other's suggestions.
+- Time limit for the Brainstorm, Group, Vote and Action Items phases, in minutes (0 to 59), default: none  
+  A phase with a limit shows a countdown to everyone, warns when time is almost up and can be given more time by a
+  facilitator. With auto advance on, the retro moves on by itself when the time is up. The Action Items phase never
+  completes the retro on its own.
+
+Comments can only be added during Brainstorm and cards can only be moved during Group. The server refuses them in
+any other phase.
+
+A facilitator can change these, and whether voters can add more than one vote to a group, with **Edit Retro** at any
+time. Lowering the votes per user while voting leaves the votes already cast in place. Anyone over the new limit is told
+and can remove votes. Only a facilitator can move the retro to another phase, and going back from Vote or later to
+Group or earlier asks for confirmation first, since moving on from Group to Vote clears every vote.
 
 ## Storyboards
 

@@ -18,12 +18,12 @@ func (d *Service) GetSettingsByOrganization(ctx context.Context, orgID string) (
 
 	err := d.DB.QueryRowContext(ctx, `
 		SELECT id, organization_id, max_votes, allow_multiple_votes, brainstorm_visibility,
-		       phase_time_limit_min, phase_auto_advance, allow_cumulative_voting, skip_prime_directive, template_id,
+		       phase_time_limits, phase_auto_advance, allow_cumulative_voting, skip_prime_directive, template_id,
 		       join_code, facilitator_code, created_at, updated_at
 		FROM thunderdome.retro_settings
 		WHERE organization_id = $1`, orgID).Scan(
 		&settings.ID, &settings.OrganizationID, &settings.MaxVotes, &settings.AllowMultipleVotes,
-		&settings.BrainstormVisibility, &settings.PhaseTimeLimit, &settings.PhaseAutoAdvance,
+		&settings.BrainstormVisibility, settings.LimitsDest(), &settings.PhaseAutoAdvance,
 		&settings.AllowCumulativeVoting, &settings.SkipPrimeDirective, &settings.TemplateID, &joinCode,
 		&facilitatorCode, &settings.CreatedAt, &settings.UpdatedAt)
 
@@ -61,12 +61,12 @@ func (d *Service) GetSettingsByDepartment(ctx context.Context, deptID string) (*
 
 	err := d.DB.QueryRowContext(ctx, `
 		SELECT id, department_id, max_votes, allow_multiple_votes, brainstorm_visibility,
-		       phase_time_limit_min, phase_auto_advance, allow_cumulative_voting, skip_prime_directive, template_id,
+		       phase_time_limits, phase_auto_advance, allow_cumulative_voting, skip_prime_directive, template_id,
 		       join_code, facilitator_code, created_at, updated_at
 		FROM thunderdome.retro_settings
 		WHERE department_id = $1`, deptID).Scan(
 		&settings.ID, &settings.DepartmentID, &settings.MaxVotes, &settings.AllowMultipleVotes,
-		&settings.BrainstormVisibility, &settings.PhaseTimeLimit, &settings.PhaseAutoAdvance,
+		&settings.BrainstormVisibility, settings.LimitsDest(), &settings.PhaseAutoAdvance,
 		&settings.AllowCumulativeVoting, &settings.SkipPrimeDirective, &settings.TemplateID, &joinCode,
 		&facilitatorCode, &settings.CreatedAt, &settings.UpdatedAt)
 
@@ -104,12 +104,12 @@ func (d *Service) GetSettingsByTeam(ctx context.Context, teamID string) (*thunde
 
 	err := d.DB.QueryRowContext(ctx, `
 		SELECT id, team_id, max_votes, allow_multiple_votes, brainstorm_visibility,
-		       phase_time_limit_min, phase_auto_advance, allow_cumulative_voting, skip_prime_directive, template_id,
+		       phase_time_limits, phase_auto_advance, allow_cumulative_voting, skip_prime_directive, template_id,
 		       join_code, facilitator_code, created_at, updated_at
 		FROM thunderdome.retro_settings
 		WHERE team_id = $1`, teamID).Scan(
 		&settings.ID, &settings.TeamID, &settings.MaxVotes, &settings.AllowMultipleVotes,
-		&settings.BrainstormVisibility, &settings.PhaseTimeLimit, &settings.PhaseAutoAdvance,
+		&settings.BrainstormVisibility, settings.LimitsDest(), &settings.PhaseAutoAdvance,
 		&settings.AllowCumulativeVoting, &settings.SkipPrimeDirective, &settings.TemplateID, &joinCode,
 		&facilitatorCode, &settings.CreatedAt, &settings.UpdatedAt)
 
@@ -163,13 +163,14 @@ func (d *Service) CreateSettings(ctx context.Context, settings *thunderdome.Retr
 	err := d.DB.QueryRowContext(ctx, `
 		INSERT INTO thunderdome.retro_settings (
 			organization_id, department_id, team_id, max_votes, allow_multiple_votes,
-			brainstorm_visibility, phase_time_limit_min, phase_auto_advance,
+			brainstorm_visibility, phase_time_limits, phase_auto_advance,
 			allow_cumulative_voting, skip_prime_directive, template_id, join_code, facilitator_code
 		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING id, created_at, updated_at`,
 		settings.OrganizationID, settings.DepartmentID, settings.TeamID, settings.MaxVotes,
-		settings.AllowMultipleVotes, settings.BrainstormVisibility, settings.PhaseTimeLimit,
+		settings.AllowMultipleVotes, settings.BrainstormVisibility, settings.PhaseTimeLimits,
 		settings.PhaseAutoAdvance, settings.AllowCumulativeVoting, settings.SkipPrimeDirective,
-		settings.TemplateID, encryptedJoinCode, encryptedFacilitatorCode).Scan(
+		settings.TemplateID, encryptedJoinCode, encryptedFacilitatorCode,
+	).Scan(
 		&settings.ID, &settings.CreatedAt, &settings.UpdatedAt,
 	)
 	if err != nil {
@@ -203,11 +204,11 @@ func (d *Service) UpdateSettings(ctx context.Context, settings *thunderdome.Retr
 	err := d.DB.QueryRowContext(ctx, `
 		UPDATE thunderdome.retro_settings
 		SET max_votes = $1, allow_multiple_votes = $2, brainstorm_visibility = $3,
-		    phase_time_limit_min = $4, phase_auto_advance = $5, allow_cumulative_voting = $6,
+		    phase_time_limits = $4, phase_auto_advance = $5, allow_cumulative_voting = $6,
 		    skip_prime_directive = $7, template_id = $8, join_code = $9, facilitator_code = $10, updated_at = CURRENT_TIMESTAMP
 		WHERE id = $11 RETURNING created_at, updated_at, organization_id, department_id, team_id`,
 		settings.MaxVotes, settings.AllowMultipleVotes, settings.BrainstormVisibility,
-		settings.PhaseTimeLimit, settings.PhaseAutoAdvance, settings.AllowCumulativeVoting,
+		settings.PhaseTimeLimits, settings.PhaseAutoAdvance, settings.AllowCumulativeVoting,
 		settings.SkipPrimeDirective, settings.TemplateID, encryptedJoinCode, encryptedFacilitatorCode, settings.ID).Scan(
 		&settings.CreatedAt, &settings.UpdatedAt, &settings.OrganizationID, &settings.DepartmentID, &settings.TeamID,
 	)
@@ -242,11 +243,11 @@ func (d *Service) UpdateOrganizationSettings(ctx context.Context, settings *thun
 	err := d.DB.QueryRowContext(ctx, `
 		UPDATE thunderdome.retro_settings
 		SET max_votes = $1, allow_multiple_votes = $2, brainstorm_visibility = $3,
-		    phase_time_limit_min = $4, phase_auto_advance = $5, allow_cumulative_voting = $6,
+		    phase_time_limits = $4, phase_auto_advance = $5, allow_cumulative_voting = $6,
 		    skip_prime_directive = $7, template_id = $8, join_code = $9, facilitator_code = $10, updated_at = CURRENT_TIMESTAMP
 		WHERE organization_id = $11 RETURNING id, created_at, updated_at`,
 		settings.MaxVotes, settings.AllowMultipleVotes, settings.BrainstormVisibility,
-		settings.PhaseTimeLimit, settings.PhaseAutoAdvance, settings.AllowCumulativeVoting,
+		settings.PhaseTimeLimits, settings.PhaseAutoAdvance, settings.AllowCumulativeVoting,
 		settings.SkipPrimeDirective, settings.TemplateID, encryptedJoinCode, encryptedFacilitatorCode, settings.OrganizationID).Scan(
 		&settings.ID, &settings.CreatedAt, &settings.UpdatedAt,
 	)
@@ -281,11 +282,11 @@ func (d *Service) UpdateDepartmentSettings(ctx context.Context, settings *thunde
 	err := d.DB.QueryRowContext(ctx, `
 		UPDATE thunderdome.retro_settings
 		SET max_votes = $1, allow_multiple_votes = $2, brainstorm_visibility = $3,
-		    phase_time_limit_min = $4, phase_auto_advance = $5, allow_cumulative_voting = $6,
+		    phase_time_limits = $4, phase_auto_advance = $5, allow_cumulative_voting = $6,
 		    skip_prime_directive = $7, template_id = $8, join_code = $9, facilitator_code = $10, updated_at = CURRENT_TIMESTAMP
 		WHERE department_id = $11 RETURNING id, created_at, updated_at`,
 		settings.MaxVotes, settings.AllowMultipleVotes, settings.BrainstormVisibility,
-		settings.PhaseTimeLimit, settings.PhaseAutoAdvance, settings.AllowCumulativeVoting,
+		settings.PhaseTimeLimits, settings.PhaseAutoAdvance, settings.AllowCumulativeVoting,
 		settings.SkipPrimeDirective, settings.TemplateID, encryptedJoinCode, encryptedFacilitatorCode, settings.DepartmentID).Scan(
 		&settings.ID, &settings.CreatedAt, &settings.UpdatedAt,
 	)
@@ -320,11 +321,11 @@ func (d *Service) UpdateTeamSettings(ctx context.Context, settings *thunderdome.
 	err := d.DB.QueryRowContext(ctx, `
 		UPDATE thunderdome.retro_settings
 		SET max_votes = $1, allow_multiple_votes = $2, brainstorm_visibility = $3,
-		    phase_time_limit_min = $4, phase_auto_advance = $5, allow_cumulative_voting = $6,
+		    phase_time_limits = $4, phase_auto_advance = $5, allow_cumulative_voting = $6,
 		    skip_prime_directive = $7, template_id = $8, join_code = $9, facilitator_code = $10, updated_at = CURRENT_TIMESTAMP
 		WHERE team_id = $11 RETURNING id, created_at, updated_at`,
 		settings.MaxVotes, settings.AllowMultipleVotes, settings.BrainstormVisibility,
-		settings.PhaseTimeLimit, settings.PhaseAutoAdvance, settings.AllowCumulativeVoting,
+		settings.PhaseTimeLimits, settings.PhaseAutoAdvance, settings.AllowCumulativeVoting,
 		settings.SkipPrimeDirective, settings.TemplateID, encryptedJoinCode, encryptedFacilitatorCode, settings.TeamID).Scan(
 		&settings.ID, &settings.CreatedAt, &settings.UpdatedAt,
 	)
@@ -349,14 +350,14 @@ func (d *Service) GetSettingsByID(ctx context.Context, id string) (*thunderdome.
 
 	err := d.DB.QueryRowContext(ctx, `
 		SELECT id, organization_id, department_id, team_id, max_votes, allow_multiple_votes,
-		       brainstorm_visibility, phase_time_limit_min, phase_auto_advance,
+		       brainstorm_visibility, phase_time_limits, phase_auto_advance,
 		       allow_cumulative_voting, skip_prime_directive, template_id, join_code, facilitator_code,
 		       created_at, updated_at
 		FROM thunderdome.retro_settings
 		WHERE id = $1`, id).Scan(
 		&settings.ID, &settings.OrganizationID, &settings.DepartmentID, &settings.TeamID,
 		&settings.MaxVotes, &settings.AllowMultipleVotes, &settings.BrainstormVisibility,
-		&settings.PhaseTimeLimit, &settings.PhaseAutoAdvance, &settings.AllowCumulativeVoting,
+		settings.LimitsDest(), &settings.PhaseAutoAdvance, &settings.AllowCumulativeVoting,
 		&settings.SkipPrimeDirective, &settings.TemplateID, &joinCode, &facilitatorCode,
 		&settings.CreatedAt, &settings.UpdatedAt)
 

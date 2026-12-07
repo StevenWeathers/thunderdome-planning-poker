@@ -135,7 +135,7 @@ func TestWritesAreScopedToParent(t *testing.T) {
 		templateID := insertID(t, d, `SELECT id FROM thunderdome.retro_template LIMIT 1`)
 		newRetro := func() string {
 			r, err := svc.CreateRetro(ctx, userID, "", "integration", "", "", 3, "visible",
-				0, false, false, false, false, templateID)
+				false, false, false, false, templateID, thunderdome.RetroFlowSettings{})
 			require.NoError(t, err)
 			return r.ID
 		}

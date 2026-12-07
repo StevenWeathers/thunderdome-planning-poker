@@ -65,7 +65,7 @@
     ownerId: '',
     teamId: '',
     phase: 'intro',
-    phase_time_limit_min: 0,
+    phaseTimeLimits: { brainstorm: 0, group: 0, vote: 0, action: 0 },
     phase_time_start: new Date(),
     phase_auto_advance: false,
     users: [],
@@ -111,7 +111,17 @@
   let JoinPassRequired = $state(false);
   let showEditRetro = $state(false);
   let phaseTimeStart = $state(new Date());
-  let phaseTimeLimitMin = $state(0);
+  // phases that can be timed, and where the facilitator moves on to from each
+  const timedPhases = ['brainstorm', 'group', 'vote', 'action'];
+  const nextPhaseOf: Record<string, string> = {
+    intro: 'brainstorm',
+    brainstorm: 'group',
+    group: 'vote',
+    vote: 'action',
+    action: 'completed',
+  };
+  // timed phases name their own limit in phaseTimeLimits, the rest have none
+  const phaseTimeLimitMin = $derived(retro.phaseTimeLimits?.[retro.phase as keyof typeof retro.phaseTimeLimits] ?? 0);
   let team = $state(null);
   let columnColors = $state({});
   // a page refresh looks like leaving, so give users this long to return before moving on without them
@@ -234,6 +244,13 @@
       case 'RETRO_VOTE_PHASE_NOT_ACTIVE':
         notifications.warning($LL.retroVotePhaseNotActive());
         break;
+      case 'RETRO_PHASE_LOCKED':
+        notifications.warning($LL.retroPhaseLocked());
+        break;
+      case 'RETRO_ITEM_NOT_ALLOWED':
+      case 'ITEM_CHANGE_NOT_ALLOWED':
+        notifications.warning($LL.retroItemNotAllowed());
+        break;
       case 'ONLY_FACILITATOR':
         notifications.danger($LL.removeOnlyFacilitatorError());
         break;
@@ -282,7 +299,6 @@
           groupedItems = organizeItemsByGroup();
         }
         phaseTimeStart = new Date(retro.phase_time_start);
-        phaseTimeLimitMin = retro.phase_time_limit_min;
         getAssociatedTeam();
         break;
       case 'user_joined': {
@@ -408,8 +424,10 @@
         retro.maxVotes = revisedRetro.maxVotes;
         retro.phase_auto_advance = revisedRetro.phase_auto_advance;
         retro.hideVotesDuringVoting = revisedRetro.hideVotesDuringVoting;
-        retro.phase_time_limit_min = revisedRetro.phaseTimeLimitMin;
-        phaseTimeLimitMin = revisedRetro.phaseTimeLimitMin;
+        retro.phaseTimeLimits = revisedRetro.phaseTimeLimits ?? { brainstorm: 0, group: 0, vote: 0, action: 0 };
+        if (typeof revisedRetro.allowCumulativeVoting === 'boolean') {
+          retro.allowCumulativeVoting = revisedRetro.allowCumulativeVoting;
+        }
         break;
       case 'phase_time_updated':
         retro.phase_time_start = new Date(JSON.parse(parsedEvent.value));
@@ -630,21 +648,57 @@
     if (!isFacilitator) {
       return;
     }
-    const nextPhase = {
-      intro: 'brainstorm',
-      brainstorm: 'group',
-      group: 'vote',
-      vote: 'action',
-      action: 'completed',
-    };
-
     sendSocketEvent(
       'advance_phase',
       JSON.stringify({
-        phase: phase || nextPhase[retro.phase],
+        phase: phase || nextPhaseOf[retro.phase],
       }),
     );
   };
+
+  // going back from voting restarts the phase timer, and moving on again clears the votes
+  const phaseOrder = ['intro', 'brainstorm', 'group', 'vote', 'action', 'completed'];
+  let confirmBackPhase = $state<string | null>(null);
+
+  const requestPhase = (phase: string) => () => {
+    if (!isFacilitator || phase === retro.phase) {
+      return;
+    }
+    const goingBack = phaseOrder.indexOf(phase) < phaseOrder.indexOf(retro.phase);
+    if (goingBack && phaseOrder.indexOf(retro.phase) >= phaseOrder.indexOf('vote') && phaseOrder.indexOf(phase) < phaseOrder.indexOf('vote')) {
+      confirmBackPhase = phase;
+      return;
+    }
+    setPhase(phase)();
+  };
+
+  const confirmGoBack = () => {
+    const phase = confirmBackPhase;
+    confirmBackPhase = null;
+    if (phase) {
+      setPhase(phase)();
+    }
+  };
+
+  const phaseSteps = $derived([
+    { phase: 'intro', label: $LL.primeDirective() },
+    { phase: 'brainstorm', label: $LL.brainstorm() },
+    { phase: 'group', label: $LL.group() },
+    { phase: 'vote', label: $LL.vote() },
+    { phase: 'action', label: $LL.actionItems() },
+    { phase: 'completed', label: $LL.done() },
+  ]);
+
+  const phaseDescription = $derived(
+    (
+      {
+        brainstorm: $LL.brainstormPhaseDescription(),
+        group: $LL.groupPhaseDescription(),
+        vote: $LL.votePhaseDescription(),
+        action: $LL.actionPhaseDescription(),
+      } as Record<string, string>
+    )[retro.phase] ?? '',
+  );
 
   const handleVote = (groupId: string) => {
     sendSocketEvent(
@@ -721,11 +775,13 @@
   function phaseTimeRanOut() {
     notifications.warning($LL.phaseTimerUp(), timerToastMs);
 
-    if (isFacilitator && retro.phase_auto_advance) {
+    // finishing the retro is always the facilitator's call, so the action phase never moves on by itself
+    const next = nextPhaseOf[retro.phase];
+    if (isFacilitator && retro.phase_auto_advance && next && next !== 'completed') {
       sendSocketEvent(
         'phase_time_ran_out',
         JSON.stringify({
-          phase: 'group',
+          phase: next,
         }),
       );
     }
@@ -817,15 +873,18 @@
             {/if}
           </SolidButton>
         {/if}
-        {#if retro.phase === 'brainstorm' && phaseTimeLimitMin > 0}
-          <PhaseTimer
-            retroId={retro.id}
-            timeLimitMin={phaseTimeLimitMin}
-            timeStart={phaseTimeStart}
-            onWarning={phaseTimeAlmostUp}
-            onEnded={phaseTimeRanOut}
-            onExtend={isFacilitator ? extendPhaseTime : undefined}
-          />
+        {#if timedPhases.includes(retro.phase) && phaseTimeLimitMin > 0}
+          <!-- keyed so each phase starts its own warning and ended notices -->
+          {#key retro.phase}
+            <PhaseTimer
+              retroId={retro.id}
+              timeLimitMin={phaseTimeLimitMin}
+              timeStart={phaseTimeStart}
+              onWarning={phaseTimeAlmostUp}
+              onEnded={phaseTimeRanOut}
+              onExtend={isFacilitator ? extendPhaseTime : undefined}
+            />
+          {/key}
         {/if}
 
         {#if isFacilitator}
@@ -874,73 +933,45 @@
   <div
     class="px-6 py-2 bg-gray-100 dark:bg-gray-800 border-b border-gray-400 dark:border-gray-700 flex flex-wrap gap-y-2 print:hidden"
   >
-    <div class="grow">
-      <div class="flex items-center text-gray-500 dark:text-gray-300">
-        <div
-          class="flex-initial px-1 {retro.phase === 'intro' &&
-            'border-b-2 border-blue-500 dark:border-yellow-400 text-gray-800 dark:text-gray-200'}"
-        >
-          <button onclick={setPhase('intro')}>{$LL.primeDirective()}</button>
-        </div>
-        <div class="flex-initial px-1">
-          <ChevronRight class="inline-block" />
-        </div>
-        <div
-          class="flex-initial px-1 {retro.phase === 'brainstorm' &&
-            'border-b-2 border-blue-500 dark:border-yellow-400 text-gray-800 dark:text-gray-200'}"
-        >
-          <button onclick={setPhase('brainstorm')}>{$LL.brainstorm()}</button>
-        </div>
-        <div class="flex-initial px-1">
-          <ChevronRight class="inline-block" />
-        </div>
-        <div
-          class="flex-initial px-1 {retro.phase === 'group' &&
-            'border-b-2 border-blue-500 dark:border-yellow-400 text-gray-800 dark:text-gray-200'}"
-        >
-          <button onclick={setPhase('group')}>{$LL.group()}</button>
-        </div>
-        <div class="flex-initial px-1">
-          <ChevronRight class="inline-block" />
-        </div>
-        <div
-          class="flex-initial px-1 {retro.phase === 'vote' &&
-            'border-b-2 border-blue-500 dark:border-yellow-400 text-gray-800 dark:text-gray-200'}"
-        >
-          <button onclick={setPhase('vote')}>{$LL.vote()}</button>
-        </div>
-        <div class="flex-initial px-1">
-          <ChevronRight class="inline-block" />
-        </div>
-        <div
-          class="flex-initial px-1 {retro.phase === 'action' &&
-            'border-b-2 border-blue-500 dark:border-yellow-400 text-gray-800 dark:text-gray-200'}"
-        >
-          <button onclick={setPhase('action')}>{$LL.actionItems()}</button>
-        </div>
-        <div class="flex-initial px-1">
-          <ChevronRight class="inline-block" />
-        </div>
-        <div
-          class="flex-initial px-1 {retro.phase === 'completed' &&
-            'border-b-2 border-blue-500 dark:border-yellow-400 text-gray-800 dark:text-gray-200'}"
-        >
-          <button onclick={setPhase('completed')}>{$LL.done()}</button>
-        </div>
-      </div>
-    </div>
-    <div class="flex justify-end text-gray-600 dark:text-gray-400">
-      {#if retro.phase === 'brainstorm'}
-        {$LL.brainstormPhaseDescription()}
-      {:else if retro.phase === 'group'}
-        {$LL.groupPhaseDescription()}
-      {:else if retro.phase === 'vote'}
-        {$LL.votePhaseDescription()}
-      {:else if retro.phase === 'action'}
-        {$LL.actionPhaseDescription()}
-      {/if}
+    <nav class="grow" aria-label={$LL.retroPhaseNavLabel()} data-testid="retro-phase-nav">
+      <ol class="flex flex-wrap items-center text-gray-500 dark:text-gray-300">
+        {#each phaseSteps as step, i (step.phase)}
+          {#if i > 0}
+            <li class="flex-initial px-1" aria-hidden="true">
+              <ChevronRight class="inline-block rtl:rotate-180" />
+            </li>
+          {/if}
+          <li
+            class="flex-initial px-1 {retro.phase === step.phase &&
+              'border-b-2 border-blue-500 dark:border-yellow-400 text-gray-800 dark:text-gray-200'}"
+          >
+            <button
+              onclick={requestPhase(step.phase)}
+              aria-current={retro.phase === step.phase ? 'step' : undefined}
+              disabled={!isFacilitator && retro.phase !== step.phase}
+              title={!isFacilitator ? $LL.retroFacilitatorOnlyPhase() : undefined}
+              class="disabled:cursor-not-allowed"
+              data-testid="retro-phase-{step.phase}"
+            >
+              {step.label}
+            </button>
+          </li>
+        {/each}
+      </ol>
+    </nav>
+    <div class="flex justify-end text-gray-600 dark:text-gray-400" data-testid="retro-phase-description">
+      {phaseDescription}
     </div>
   </div>
+  {#if !isFacilitator && phaseDescription}
+    <p
+      class="px-6 py-1 text-sm text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-900 border-b border-gray-300 dark:border-gray-700 print:hidden"
+      role="status"
+      data-testid="retro-phase-guidance"
+    >
+      {$LL.retroFacilitatorMovesOn()}
+    </p>
+  {/if}
   {#if showExport}
     <Export {retro} {notifications} {retroId} {xfetch} {isFacilitator} />
   {/if}
@@ -1171,7 +1202,19 @@
     brainstormVisibility={retro.brainstormVisibility}
     phaseAutoAdvance={retro.phase_auto_advance}
     hideVotesDuringVoting={retro.hideVotesDuringVoting}
-    phaseTimeLimitMin={`${retro.phase_time_limit_min}`}
+    phaseTimeLimits={retro.phaseTimeLimits}
+    allowCumulativeVoting={retro.allowCumulativeVoting}
+  />
+{/if}
+
+{#if confirmBackPhase}
+  <DeleteConfirmation
+    toggleDelete={() => (confirmBackPhase = null)}
+    handleDelete={confirmGoBack}
+    confirmText={$LL.retroPhaseBackConfirm({ phase: phaseSteps.find(s => s.phase === confirmBackPhase)?.label ?? '' })}
+    confirmBtnText={$LL.retroPhaseBackConfirmBtn()}
+    permanent={false}
+    ariaLabel={$LL.retroPhaseBackConfirmLabel()}
   />
 {/if}
 

@@ -50586,6 +50586,14 @@ const docTemplate = `{
                     "minimum": 0,
                     "example": 10
                 },
+                "phaseTimeLimits": {
+                    "description": "PhaseTimeLimits sets every phase, the older PhaseTimeLimitMin only the brainstorm and is used when it is left out",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.RetroPhaseLimits"
+                        }
+                    ]
+                },
                 "projectIds": {
                     "type": "array",
                     "items": {
@@ -50639,6 +50647,14 @@ const docTemplate = `{
                     "type": "integer",
                     "maximum": 59,
                     "minimum": 0
+                },
+                "phaseTimeLimits": {
+                    "description": "PhaseTimeLimits sets every phase, the older PhaseTimeLimit only the brainstorm and is used when it is left out",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.RetroPhaseLimits"
+                        }
+                    ]
                 },
                 "skipPrimeDirective": {
                     "type": "boolean"
@@ -54906,10 +54922,14 @@ const docTemplate = `{
                 "phase": {
                     "type": "string"
                 },
+                "phaseTimeLimits": {
+                    "$ref": "#/definitions/thunderdome.RetroPhaseLimits"
+                },
                 "phase_auto_advance": {
                     "type": "boolean"
                 },
                 "phase_time_limit_min": {
+                    "description": "PhaseTimeLimitMin is the brainstorm limit, kept for integrations that read it before PhaseTimeLimits existed",
                     "type": "integer"
                 },
                 "phase_time_start": {
@@ -55167,6 +55187,31 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.RetroPhaseLimits": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "integer",
+                    "maximum": 59,
+                    "minimum": 0
+                },
+                "brainstorm": {
+                    "type": "integer",
+                    "maximum": 59,
+                    "minimum": 0
+                },
+                "group": {
+                    "type": "integer",
+                    "maximum": 59,
+                    "minimum": 0
+                },
+                "vote": {
+                    "type": "integer",
+                    "maximum": 59,
+                    "minimum": 0
+                }
+            }
+        },
         "thunderdome.RetroSettings": {
             "type": "object",
             "properties": {
@@ -55204,7 +55249,11 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "phaseTimeLimit": {
+                    "description": "PhaseTimeLimit is the brainstorm limit, kept for integrations that read it before PhaseTimeLimits existed",
                     "type": "integer"
+                },
+                "phaseTimeLimits": {
+                    "$ref": "#/definitions/thunderdome.RetroPhaseLimits"
                 },
                 "skipPrimeDirective": {
                     "type": "boolean"
