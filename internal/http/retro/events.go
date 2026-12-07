@@ -494,7 +494,15 @@ func (s *Service) AdvancePhase(ctx context.Context, RetroID string, UserID strin
 		return nil, nil, err, false
 	}
 
-	retro, err := s.RetroService.RetroAdvancePhase(RetroID, rs.Phase)
+	return s.advancePhase(RetroID, rs.Phase, s.RetroService.RetroAdvancePhase)
+}
+
+// advancePhase moves the retro to the phase and builds the event telling everyone, shared by the manual, timeout and
+// all-ready advances so each of them sends the completion email
+func (s *Service) advancePhase(
+	RetroID string, phase string, advance func(retroID string, phase string) (*thunderdome.Retro, error),
+) (any, []byte, error, bool) {
+	retro, err := advance(RetroID, phase)
 	if err != nil {
 		return nil, nil, err, false
 	}
@@ -503,7 +511,7 @@ func (s *Service) AdvancePhase(ctx context.Context, RetroID string, UserID strin
 	msg := wshub.CreateSocketEvent("phase_updated", string(updatedItems), "")
 
 	// if retro is completed send retro email to attendees
-	if rs.Phase == "completed" {
+	if phase == "completed" {
 		go s.SendCompletedEmails(retro)
 	}
 
@@ -520,15 +528,7 @@ func (s *Service) PhaseTimeout(ctx context.Context, RetroID string, UserID strin
 		return nil, nil, err, false
 	}
 
-	retro, err := s.RetroService.RetroAdvancePhase(RetroID, rs.Phase)
-	if err != nil {
-		return nil, nil, err, false
-	}
-
-	updatedItems, _ := json.Marshal(retro)
-	msg := wshub.CreateSocketEvent("phase_updated", string(updatedItems), "")
-
-	return nil, msg, nil, false
+	return s.advancePhase(RetroID, rs.Phase, s.RetroService.RetroAutoAdvancePhase)
 }
 
 // PhaseTimeExtend gives the current retro phase more time
@@ -565,15 +565,7 @@ func (s *Service) PhaseAllReady(ctx context.Context, RetroID string, UserID stri
 		return nil, nil, err, false
 	}
 
-	retro, err := s.RetroService.RetroAdvancePhase(RetroID, rs.Phase)
-	if err != nil {
-		return nil, nil, err, false
-	}
-
-	updatedItems, _ := json.Marshal(retro)
-	msg := wshub.CreateSocketEvent("phase_updated", string(updatedItems), "")
-
-	return nil, msg, nil, false
+	return s.advancePhase(RetroID, rs.Phase, s.RetroService.RetroAutoAdvancePhase)
 }
 
 // FacilitatorAdd adds a user as facilitator of the retro

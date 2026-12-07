@@ -13,7 +13,13 @@ import (
 // CreateRetroItem adds a feedback item to the retro
 func (d *Service) CreateRetroItem(retroID string, userID string, itemType string, content string) ([]*thunderdome.RetroItem, error) {
 	var groupID string
-	err := d.DB.QueryRow(
+	tx, err := d.DB.Begin()
+	if err != nil {
+		return nil, fmt.Errorf("create retro item begin error: %v", err)
+	}
+	defer tx.Rollback() // no-op once committed
+
+	err = tx.QueryRow(
 		`INSERT INTO thunderdome.retro_group
 		(retro_id)
 		VALUES ($1) RETURNING id;`,
@@ -23,13 +29,18 @@ func (d *Service) CreateRetroItem(retroID string, userID string, itemType string
 		return nil, fmt.Errorf("insert retro group error: %v", err)
 	}
 
-	if _, err := d.DB.Exec(
+	// the group is rolled back with a failed item so no empty group is left behind
+	if _, err := tx.Exec(
 		`INSERT INTO thunderdome.retro_item
 		(retro_id, group_id, type, content, user_id)
 		VALUES ($1, $2, $3, $4, $5);`,
 		retroID, groupID, itemType, content, userID,
 	); err != nil {
-		d.Logger.Error("insert retro item error", zap.Error(err))
+		return nil, fmt.Errorf("insert retro item error: %v", err)
+	}
+
+	if err := tx.Commit(); err != nil {
+		return nil, fmt.Errorf("create retro item commit error: %v", err)
 	}
 
 	items := d.GetRetroItems(retroID)

@@ -173,6 +173,37 @@
     return result;
   }
 
+  // the server only tells the sender, and only with a code, why it refused an event
+  function handleEventError({ event, code }: { event: string; code: string }) {
+    if (event === 'group_item') {
+      // the move was refused, so put the card back where the server has it
+      groupedItems = organizeItemsByGroup();
+    }
+
+    switch (code) {
+      case 'RETRO_PHASE_ALREADY_CHANGED':
+        // another facilitator's browser advanced the phase first, nothing for this user to act on
+        break;
+      case 'RETRO_VOTE_LIMIT_EXCEEDED':
+        notifications.warning($LL.retroVoteLimitReached());
+        break;
+      case 'RETRO_VOTE_ALREADY_CAST':
+        notifications.warning($LL.retroVoteAlreadyCast());
+        break;
+      case 'RETRO_VOTE_PHASE_NOT_ACTIVE':
+        notifications.warning($LL.retroVotePhaseNotActive());
+        break;
+      case 'ONLY_FACILITATOR':
+        notifications.danger($LL.removeOnlyFacilitatorError());
+        break;
+      case 'INCORRECT_FACILITATOR_CODE':
+        notifications.danger($LL.retroIncorrectFacilitatorCode());
+        break;
+      default:
+        notifications.danger($LL.retroEventError());
+    }
+  }
+
   const onSocketMessage = function (evt) {
     isLoading = false;
     const parsedEvent = JSON.parse(evt.data);
@@ -216,7 +247,9 @@
         retro.users = JSON.parse(parsedEvent.value) || [];
         cancelDeparture(parsedEvent.userId);
         const joinedUser = retro.users.find(u => u.id === parsedEvent.userId);
-        notifications.success(`${joinedUser.name} joined.`);
+        if (joinedUser) {
+          notifications.success(`${joinedUser.name} joined.`);
+        }
         break;
       }
       case 'user_left': {
@@ -224,7 +257,9 @@
         retro.users = JSON.parse(parsedEvent.value);
         handleDeparture(parsedEvent.userId);
 
-        notifications.danger(`${leftUser.name} left.`);
+        if (leftUser) {
+          notifications.danger(`${leftUser.name} left.`);
+        }
         break;
       }
       case 'phase_updated':
@@ -256,14 +291,18 @@
         const readyUser = retro.users.find(w => w.id === parsedEvent.userId);
         retro.readyUsers = JSON.parse(parsedEvent.value);
         phaseReadyCheck();
-        notifications.success(`${readyUser.name} is done brainstorming.`);
+        if (readyUser) {
+          notifications.success(`${readyUser.name} is done brainstorming.`);
+        }
         break;
       }
       case 'user_marked_unready': {
         const unreadyUser = retro.users.find(w => w.id === parsedEvent.userId);
         retro.readyUsers = JSON.parse(parsedEvent.value);
 
-        notifications.warning(`${unreadyUser.name} is no longer done brainstorming.`);
+        if (unreadyUser) {
+          notifications.warning(`${unreadyUser.name} is no longer done brainstorming.`);
+        }
         break;
       }
       case 'item_moved': {
@@ -272,9 +311,12 @@
         const idx = updatedItems.findIndex(item => {
           return item.id === parsedValue.id;
         });
-        updatedItems[idx].groupId = parsedValue.groupId;
-        retro.items = updatedItems;
-        groupedItems = organizeItemsByGroup();
+        // the item may have been deleted by its author while the move was in flight
+        if (idx !== -1) {
+          updatedItems[idx].groupId = parsedValue.groupId;
+          retro.items = updatedItems;
+          groupedItems = organizeItemsByGroup();
+        }
         break;
       }
       case 'group_name_updated': {
@@ -283,9 +325,11 @@
         const idx = updatedGroups.findIndex(group => {
           return group.id === parsedValue.id;
         });
-        updatedGroups[idx].name = parsedValue.name;
-        retro.groups = updatedGroups;
-        groupedItems = organizeItemsByGroup();
+        if (idx !== -1) {
+          updatedGroups[idx].name = parsedValue.name;
+          retro.groups = updatedGroups;
+          groupedItems = organizeItemsByGroup();
+        }
         break;
       }
       case 'groups_updated': {
@@ -324,6 +368,9 @@
       case 'phase_time_updated':
         retro.phase_time_start = new Date(JSON.parse(parsedEvent.value));
         phaseTimeStart = retro.phase_time_start;
+        break;
+      case 'event_error':
+        handleEventError(JSON.parse(parsedEvent.value));
         break;
       case 'conceded':
         // retro over, goodbye.
@@ -373,7 +420,9 @@
         socketReconnecting = false;
       },
       onmaximum: () => {
+        // out of attempts, so say so instead of showing a board that no longer updates
         socketReconnecting = false;
+        socketError = true;
       },
     });
   });
@@ -385,13 +434,21 @@
     }
   });
 
-  const sendSocketEvent = (type: string, value: any) => {
-    ws.send(
-      JSON.stringify({
-        type,
-        value,
-      }),
-    );
+  // returns false when the event could not be sent, so callers can keep what the user typed
+  const sendSocketEvent = (type: string, value: any): boolean => {
+    try {
+      ws.send(
+        JSON.stringify({
+          type,
+          value,
+        }),
+      );
+    } catch {
+      notifications.danger($LL.retroNotConnected());
+      return false;
+    }
+
+    return true;
   };
 
   function concedeRetro() {

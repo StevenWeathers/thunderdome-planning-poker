@@ -306,3 +306,113 @@ describe('Retro done phase', () => {
     expect(toggle(container)).toBeNull();
   });
 });
+
+describe('Retro socket errors', () => {
+  beforeEach(() => {
+    socket.send.mockReset();
+    user.create({ id: 'voter', name: 'voter', rank: 'REGISTERED', locale: 'en' } as any);
+  });
+
+  afterEach(() => {
+    socket.send.mockReset();
+    user.delete();
+  });
+
+  it.each([
+    ['RETRO_VOTE_LIMIT_EXCEEDED', 'warning', 'You have used all of your votes.'],
+    ['RETRO_VOTE_ALREADY_CAST', 'warning', 'You have already voted for this group.'],
+    ['RETRO_VOTE_PHASE_NOT_ACTIVE', 'warning', 'Voting is not open right now.'],
+    ['ONLY_FACILITATOR', 'danger', "Can't remove the only facilitator"],
+    ['INCORRECT_FACILITATOR_CODE', 'danger', 'Incorrect facilitator code.'],
+    ['INTERNAL_ERROR', 'danger', 'That action could not be completed. Please try again.'],
+  ])('tells the user why %s was refused', (code, level, message) => {
+    const { notifications } = setup();
+
+    receive('event_error', { event: 'group_vote', code });
+
+    expect((notifications as any)[level]).toHaveBeenCalledWith(message);
+  });
+
+  it('puts a card back when its move was refused', () => {
+    const { container } = setup({ phase: 'group' });
+    expect(container.textContent).toContain('Ship it');
+
+    receive('event_error', { event: 'group_item', code: 'INTERNAL_ERROR' });
+
+    expect(container.textContent).toContain('Ship it');
+  });
+
+  it('ignores a move of an item that was deleted meanwhile', () => {
+    const { container, notifications } = setup({ phase: 'group' });
+
+    expect(() => receive('item_moved', { id: 'gone', groupId: 'group-1' })).not.toThrow();
+
+    expect(container.textContent).toContain('Ship it');
+    expect(notifications.danger).not.toHaveBeenCalled();
+  });
+
+  it('ignores a group rename for a group that no longer exists', () => {
+    const { container } = setup({ phase: 'group' });
+
+    expect(() => receive('group_name_updated', { id: 'gone', name: 'Nope' })).not.toThrow();
+
+    // group names are inputs while grouping
+    const names = [...container.querySelectorAll('input')].map(input => input.value);
+    expect(names).toContain('Deploys');
+    expect(names).not.toContain('Nope');
+  });
+
+  it('copes with events about users it does not know', () => {
+    setup({ phase: 'brainstorm' });
+
+    expect(() => receive('user_marked_ready', ['stranger'], 'stranger')).not.toThrow();
+    expect(() => receive('user_marked_unready', [], 'stranger')).not.toThrow();
+    expect(() => receive('user_left', users(), 'stranger')).not.toThrow();
+  });
+
+  it('keeps what was typed when the feedback could not be sent', () => {
+    const { container, notifications } = setup({ phase: 'brainstorm' });
+    const textarea = container.querySelector('#newworked') as HTMLTextAreaElement;
+    textarea.value = 'Pairing helped';
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    socket.send.mockImplementation(() => {
+      throw new Error('socket closed');
+    });
+
+    textarea.form?.requestSubmit();
+    flushSync();
+
+    expect(notifications.danger).toHaveBeenCalledWith(
+      'Not connected to the retro. Your change was not sent, try again once reconnected.',
+    );
+    expect(textarea.value).toBe('Pairing helped');
+  });
+
+  it('clears the feedback once it was sent', () => {
+    const { container } = setup({ phase: 'brainstorm' });
+    const textarea = container.querySelector('#newworked') as HTMLTextAreaElement;
+    textarea.value = 'Pairing helped';
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+
+    textarea.form?.requestSubmit();
+    flushSync();
+
+    expect(sent('create_item')).toHaveLength(1);
+    expect(textarea.value).toBe('');
+  });
+});
+
+describe('Retro auto advance beaten by another facilitator', () => {
+  it('stays quiet when the phase was already advanced', () => {
+    user.create({ id: 'facilitator', name: 'facilitator', rank: 'REGISTERED', locale: 'en' } as any);
+    const { notifications } = setup({ phase: 'brainstorm' });
+
+    receive('event_error', { event: 'phase_all_ready', code: 'RETRO_PHASE_ALREADY_CHANGED' });
+
+    expect(notifications.danger).not.toHaveBeenCalled();
+    expect(notifications.warning).not.toHaveBeenCalled();
+    user.delete();
+  });
+});

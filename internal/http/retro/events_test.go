@@ -140,3 +140,109 @@ func TestSendCompletedEmails(t *testing.T) {
 		})
 	}
 }
+
+type advancePhaseStub struct {
+	RetroDataSvc
+	users []*thunderdome.RetroUser
+	err   error
+}
+
+func (s *advancePhaseStub) RetroAdvancePhase(retroID string, phase string) (*thunderdome.Retro, error) {
+	if s.err != nil {
+		return nil, s.err
+	}
+	return &thunderdome.Retro{ID: retroID, Phase: phase}, nil
+}
+
+func (s *advancePhaseStub) RetroAutoAdvancePhase(retroID string, phase string) (*thunderdome.Retro, error) {
+	return s.RetroAdvancePhase(retroID, phase)
+}
+
+func (s *advancePhaseStub) RetroGetCompletedEmailUsers(context.Context, string) ([]*thunderdome.RetroUser, error) {
+	return s.users, nil
+}
+
+type notifyingMailer struct {
+	sent chan string
+}
+
+func (m *notifyingMailer) SendRetroOverview(_ *thunderdome.Retro, _ *thunderdome.RetroTemplate, _ string, email string) error {
+	m.sent <- email
+	return nil
+}
+
+func TestAdvancePhaseEvents(t *testing.T) {
+	events := map[string]func(*Service) func(context.Context, string, string, string) (any, []byte, error, bool){
+		"advance_phase": func(s *Service) func(context.Context, string, string, string) (any, []byte, error, bool) {
+			return s.AdvancePhase
+		},
+		"phase_time_ran_out": func(s *Service) func(context.Context, string, string, string) (any, []byte, error, bool) {
+			return s.PhaseTimeout
+		},
+		"phase_all_ready": func(s *Service) func(context.Context, string, string, string) (any, []byte, error, bool) {
+			return s.PhaseAllReady
+		},
+	}
+
+	for name, handler := range events {
+		t.Run(name+" tells everyone the new phase", func(t *testing.T) {
+			s := &Service{RetroService: &advancePhaseStub{}}
+
+			_, msg, err, _ := handler(s)(context.Background(), "retro", "user", `{"phase":"vote"}`)
+
+			require.NoError(t, err)
+			assert.Contains(t, string(msg), "phase_updated")
+			assert.Contains(t, string(msg), `\"phase\":\"vote\"`)
+		})
+
+		t.Run(name+" refuses an unknown phase", func(t *testing.T) {
+			s := &Service{RetroService: &advancePhaseStub{err: thunderdome.ErrRetroInvalidPhase}}
+
+			_, msg, err, _ := handler(s)(context.Background(), "retro", "user", `{"phase":"nope"}`)
+
+			assert.ErrorIs(t, err, thunderdome.ErrRetroInvalidPhase)
+			assert.Nil(t, msg)
+		})
+
+		t.Run(name+" emails attendees when the retro completes", func(t *testing.T) {
+			mailer := &notifyingMailer{sent: make(chan string, 1)}
+			s := &Service{
+				RetroService:    &advancePhaseStub{users: []*thunderdome.RetroUser{{Name: "A", Email: "a@example.com"}}},
+				TemplateService: templateStub{},
+				EmailService:    mailer,
+				logger:          otelzap.New(zap.NewNop()),
+			}
+
+			_, _, err, _ := handler(s)(context.Background(), "retro", "user", `{"phase":"completed"}`)
+
+			require.NoError(t, err)
+			select {
+			case email := <-mailer.sent:
+				assert.Equal(t, "a@example.com", email)
+			case <-time.After(2 * time.Second):
+				t.Fatal("completion email was not sent")
+			}
+		})
+	}
+}
+
+func TestAutoAdvanceBeatenToIsRefusedWithoutAnEvent(t *testing.T) {
+	for name, handler := range map[string]func(*Service) func(context.Context, string, string, string) (any, []byte, error, bool){
+		"phase_time_ran_out": func(s *Service) func(context.Context, string, string, string) (any, []byte, error, bool) {
+			return s.PhaseTimeout
+		},
+		"phase_all_ready": func(s *Service) func(context.Context, string, string, string) (any, []byte, error, bool) {
+			return s.PhaseAllReady
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s := &Service{RetroService: &advancePhaseStub{err: thunderdome.ErrRetroPhaseAlreadyChanged}}
+
+			_, msg, err, _ := handler(s)(context.Background(), "retro", "user", `{"phase":"group"}`)
+
+			// an error keeps the hub from broadcasting the phase again
+			assert.ErrorIs(t, err, thunderdome.ErrRetroPhaseAlreadyChanged)
+			assert.Nil(t, msg)
+		})
+	}
+}

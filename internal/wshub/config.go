@@ -16,6 +16,9 @@ type Config struct {
 	WebsocketSubdomain string
 	// IgnoreClientEvents drops every client frame, for rooms whose events only come through the API
 	IgnoreClientEvents bool
+	// ReportEventErrors sends an event_error event to a client whose event a handler refused, for clients that
+	// handle it. Other rooms keep dropping refused events silently.
+	ReportEventErrors bool
 }
 
 // WriteWait returns the write wait duration.

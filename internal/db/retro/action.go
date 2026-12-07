@@ -18,7 +18,7 @@ func (d *Service) CreateRetroAction(retroID string, userID string, content strin
 	if _, err := d.DB.Exec(
 		`INSERT INTO thunderdome.retro_action (retro_id, content) VALUES ($1, $2);`, retroID, content,
 	); err != nil {
-		d.Logger.Error("insert retro_action error", zap.Error(err))
+		return nil, fmt.Errorf("insert retro_action error: %v", err)
 	}
 
 	actions := d.GetRetroActions(retroID)
@@ -31,7 +31,7 @@ func (d *Service) UpdateRetroAction(retroID string, actionID string, content str
 	if _, err := d.DB.Exec(
 		`UPDATE thunderdome.retro_action SET completed = $2, content = $3, updated_date = NOW()
 		WHERE id = $1 AND retro_id = $4;`, actionID, completed, content, retroID); err != nil {
-		d.Logger.Error("update retro_action error", zap.Error(err))
+		return nil, fmt.Errorf("update retro_action error: %v", err)
 	}
 
 	actions := d.GetRetroActions(retroID)
@@ -43,7 +43,7 @@ func (d *Service) UpdateRetroAction(retroID string, actionID string, content str
 func (d *Service) DeleteRetroAction(retroID string, userID string, actionID string) ([]*thunderdome.RetroAction, error) {
 	if _, err := d.DB.Exec(
 		`DELETE FROM thunderdome.retro_action WHERE id = $1 AND retro_id = $2;`, actionID, retroID); err != nil {
-		d.Logger.Error("delete retro_action error", zap.Error(err))
+		return nil, fmt.Errorf("delete retro_action error: %v", err)
 	}
 
 	actions := d.GetRetroActions(retroID)
@@ -471,7 +471,7 @@ func (d *Service) RetroActionAssigneeAdd(retroID string, actionID string, userID
 		userID,
 		retroID,
 	); err != nil {
-		d.Logger.Error("RetroActionAssigneeAdd error", zap.Error(err))
+		return nil, fmt.Errorf("RetroActionAssigneeAdd error: %v", err)
 	}
 
 	actions := d.GetRetroActions(retroID)
@@ -489,7 +489,7 @@ func (d *Service) RetroActionAssigneeDelete(retroID string, actionID string, use
 		userID,
 		retroID,
 	); err != nil {
-		d.Logger.Error("RetroActionAssigneeDelete error", zap.Error(err))
+		return nil, fmt.Errorf("RetroActionAssigneeDelete error: %v", err)
 	}
 
 	actions := d.GetRetroActions(retroID)

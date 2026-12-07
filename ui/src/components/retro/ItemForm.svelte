@@ -42,7 +42,7 @@
   const handleFormSubmit = (evt: Event) => {
     evt.preventDefault();
 
-    sendSocketEvent(
+    const sent = sendSocketEvent(
       `create_item`,
       JSON.stringify({
         type: itemType,
@@ -50,6 +50,10 @@
         phase: phase,
       }),
     );
+    // keep what was typed when the connection dropped, so it can be sent again
+    if (sent === false) {
+      return;
+    }
     content = '';
     textareaComponent?.resetHeight();
   };
