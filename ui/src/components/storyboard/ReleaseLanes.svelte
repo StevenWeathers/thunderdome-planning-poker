@@ -251,6 +251,7 @@
       <div
         class="flex flex-wrap items-start gap-4 p-4 min-h-40"
         data-testid="release-lane-dropzone"
+        aria-label={lane.release?.name ?? $LL.storyboardReleaseUnscheduled()}
         data-laneid={lane.key}
         use:dndzone={{
           items,
@@ -268,7 +269,7 @@
           {@const story = (item as any)[SHADOW_ITEM_MARKER_PROPERTY_NAME]
             ? { ...item.story, [SHADOW_ITEM_MARKER_PROPERTY_NAME]: true }
             : item.story}
-          <div class="flex flex-col gap-1" style="width: {cardWidth}">
+          <div class="flex flex-col gap-1" style="width: {cardWidth}" aria-label={item.story.name}>
             <div class="truncate text-xs text-gray-600 dark:text-gray-400" title="{item.goal.name} › {item.column.name}">
               {item.goal.name} › {item.column.name}
             </div>

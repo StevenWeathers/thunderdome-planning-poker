@@ -44,4 +44,7 @@ unless `SCREENSHOT_DATE` is set.
 2. Look at every landing page in both themes.
 3. Delete the previous set, once nothing refers to it: `git grep <old date> ui/src`.
 
+To retake only some scenes, give them a new date in `previewStamps` in the same file instead of changing
+`previewStamp`, so that the others keep their pictures.
+
 A new date in the names means a page cached by a browser keeps loading the pictures it was built with.

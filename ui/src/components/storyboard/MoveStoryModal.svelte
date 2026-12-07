@@ -1,5 +1,6 @@
 <script lang="ts">
   import { requestStoryFocus } from './focusStory';
+  import { announceStoryMove } from './dndAria';
   import Modal from '../global/Modal.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
@@ -40,6 +41,7 @@
       return;
     }
     requestStoryFocus(story.id);
+    announceStoryMove($LL.storyboardMovedToColumn({ story: story.name, column: columnName(column.name, targetGoal.columns.indexOf(column)) }));
     // the first story of the column that isn't this one, to go in front of it
     const first = column.stories.find(other => other.id !== story.id);
     sendSocketEvent(

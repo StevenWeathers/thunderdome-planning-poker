@@ -257,7 +257,7 @@
     <!-- Skip link for keyboard users -->
     <a
       href="#export-actions"
-      class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-blue-600 text-white px-4 py-2 rounded-lg z-50"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:start-4 bg-blue-600 text-white px-4 py-2 rounded-lg z-50"
     >
       Skip to export actions
     </a>
@@ -270,7 +270,7 @@
       >
         <div class="flex items-center justify-between mb-4">
           <div>
-            <div class="font-bold flex items-center space-x-2 text-gray-900 dark:text-white">
+            <div class="font-bold flex items-center gap-2 text-gray-900 dark:text-white">
               <FileJson class="w-5 h-5 text-green-600 dark:text-green-400" />
               <span>JSON Export</span>
             </div>
@@ -288,7 +288,7 @@
                 'aria-label': `Download JSON file: ${downloads.json.filename}`,
               }}
             >
-              <Download class="w-4 h-4 mr-2" aria-hidden="true" />
+              <Download class="w-4 h-4 me-2" aria-hidden="true" />
               Download {downloads.json.filename}
             </SolidButton>
 
@@ -298,10 +298,10 @@
               options={{ 'aria-label': 'Copy JSON data to clipboard' }}
             >
               {#if copiedStates.json}
-                <Check class="w-4 h-4 mr-2" aria-hidden="true" />
+                <Check class="w-4 h-4 me-2" aria-hidden="true" />
                 Copied!
               {:else}
-                <Copy class="w-4 h-4 mr-2" aria-hidden="true" />
+                <Copy class="w-4 h-4 me-2" aria-hidden="true" />
                 Copy Data
               {/if}
             </SolidButton>
@@ -315,7 +315,7 @@
       >
         <div class="flex items-center justify-between mb-4">
           <div>
-            <div class="font-bold flex items-center space-x-2 text-gray-900 dark:text-white">
+            <div class="font-bold flex items-center gap-2 text-gray-900 dark:text-white">
               <FileSpreadsheet class="w-5 h-5 text-orange-600 dark:text-orange-400" />
               <span>CSV Export</span>
             </div>
@@ -335,7 +335,7 @@
                 'aria-label': `Download CSV file: ${downloads.csv.filename}`,
               }}
             >
-              <Download class="w-4 h-4 mr-2" aria-hidden="true" />
+              <Download class="w-4 h-4 me-2" aria-hidden="true" />
               Download {downloads.csv.filename}
             </SolidButton>
 
@@ -345,10 +345,10 @@
               options={{ 'aria-label': 'Copy CSV data to clipboard' }}
             >
               {#if copiedStates.csv}
-                <Check class="w-4 h-4 mr-2" aria-hidden="true" />
+                <Check class="w-4 h-4 me-2" aria-hidden="true" />
                 Copied!
               {:else}
-                <Copy class="w-4 h-4 mr-2" aria-hidden="true" />
+                <Copy class="w-4 h-4 me-2" aria-hidden="true" />
                 Copy Data
               {/if}
             </SolidButton>
@@ -362,7 +362,7 @@
       >
         <div class="flex items-center justify-between mb-4">
           <div>
-            <div class="font-bold flex items-center space-x-2 text-gray-900 dark:text-white">
+            <div class="font-bold flex items-center gap-2 text-gray-900 dark:text-white">
               <FileCode class="w-5 h-5 text-purple-600 dark:text-purple-400" />
               <span>XML Export</span>
             </div>
@@ -380,7 +380,7 @@
                 'aria-label': `Download XML file: ${downloads.xml.filename}`,
               }}
             >
-              <Download class="w-4 h-4 mr-2" aria-hidden="true" />
+              <Download class="w-4 h-4 me-2" aria-hidden="true" />
               Download {downloads.xml.filename}
             </SolidButton>
 
@@ -390,10 +390,10 @@
               options={{ 'aria-label': 'Copy XML data to clipboard' }}
             >
               {#if copiedStates.xml}
-                <Check class="w-4 h-4 mr-2" aria-hidden="true" />
+                <Check class="w-4 h-4 me-2" aria-hidden="true" />
                 Copied!
               {:else}
-                <Copy class="w-4 h-4 mr-2" aria-hidden="true" />
+                <Copy class="w-4 h-4 me-2" aria-hidden="true" />
                 Copy Data
               {/if}
             </SolidButton>
@@ -407,7 +407,7 @@
         data-testid="export-png"
       >
         <div class="mb-4">
-          <div class="font-bold flex items-center space-x-2 text-gray-900 dark:text-white">
+          <div class="font-bold flex items-center gap-2 text-gray-900 dark:text-white">
             <ImageIcon class="w-5 h-5 text-purple-600 dark:text-purple-400" />
             <span>{$LL.storyboardExportPng()}</span>
           </div>
@@ -416,12 +416,12 @@
         <div class="flex flex-wrap gap-3">
           {#if png}
             <SolidButton color="green" href={png.url} options={{ download: png.filename }} testid="export-png-download">
-              <Download class="w-4 h-4 mr-2" aria-hidden="true" />
+              <Download class="w-4 h-4 me-2" aria-hidden="true" />
               {$LL.storyboardExportPngDownload()} ({png.filename})
             </SolidButton>
           {:else}
             <SolidButton color="blue" onClick={makePng} disabled={makingPng} testid="export-png-make">
-              <ImageIcon class="w-4 h-4 mr-2" aria-hidden="true" />
+              <ImageIcon class="w-4 h-4 me-2" aria-hidden="true" />
               {$LL.storyboardExportPng()}
             </SolidButton>
           {/if}
@@ -437,33 +437,33 @@
         data-testid="export-print"
       >
         <div class="mb-4">
-          <div class="font-bold flex items-center space-x-2 text-gray-900 dark:text-white">
+          <div class="font-bold flex items-center gap-2 text-gray-900 dark:text-white">
             <Printer class="w-5 h-5 text-gray-600 dark:text-gray-400" />
             <span>{$LL.storyboardExportPrint()}</span>
           </div>
           <div class="text-gray-600 dark:text-gray-300 mt-1">{$LL.storyboardExportPrintDescription()}</div>
         </div>
         <SolidButton color="blue" onClick={printBoard} testid="export-print-action">
-          <Printer class="w-4 h-4 mr-2" aria-hidden="true" />
+          <Printer class="w-4 h-4 me-2" aria-hidden="true" />
           {$LL.storyboardExportPrintAction()}
         </SolidButton>
       </div>
 
       <!-- Instructions -->
       <div class="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded-lg p-6">
-        <h3 class="font-medium text-blue-900 dark:text-blue-100 mb-3 flex items-center space-x-2">
+        <h3 class="font-medium text-blue-900 dark:text-blue-100 mb-3 flex items-center gap-2">
           <span>How to use:</span>
         </h3>
         <ul class="text-blue-800 dark:text-blue-200 space-y-2" role="list">
-          <li class="flex items-start space-x-2">
+          <li class="flex items-start gap-2">
             <span class="font-medium text-green-600 dark:text-green-400">Download:</span>
             <span>Click the download button to save the file to your computer</span>
           </li>
-          <li class="flex items-start space-x-2">
+          <li class="flex items-start gap-2">
             <span class="font-medium text-blue-600 dark:text-blue-400">Copy:</span>
             <span>Click copy to put the data on your clipboard for pasting elsewhere</span>
           </li>
-          <li class="flex items-start space-x-2">
+          <li class="flex items-start gap-2">
             <span class="font-medium text-purple-600 dark:text-purple-400">Right-click:</span>
             <span>You can also right-click download links and choose "Save link as..."</span>
           </li>
@@ -471,7 +471,7 @@
       </div>
     </div>
 
-    <div class="text-right mt-8">
+    <div class="text-end mt-8">
       <SolidButton color="gray" onClick={closeModal}>Close</SolidButton>
     </div>
   </div>

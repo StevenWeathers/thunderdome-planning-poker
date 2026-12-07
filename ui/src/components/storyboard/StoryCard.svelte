@@ -136,11 +136,16 @@
     toggleStoryForm(story)();
   }
 
-  const arrowMoves: Record<string, StoryMove> = {
-    ArrowUp: 'up',
-    ArrowDown: 'down',
-    ArrowLeft: 'left',
-    ArrowRight: 'right',
+  // left and right step to the previous and next column, which are on the other sides when the page reads right to left
+  const arrowMoves = (): Record<string, StoryMove> => {
+    const rtl = document.dir === 'rtl';
+
+    return {
+      ArrowUp: 'up',
+      ArrowDown: 'down',
+      ArrowLeft: rtl ? 'right' : 'left',
+      ArrowRight: rtl ? 'left' : 'right',
+    };
   };
 
   // moves without dragging: Alt and an arrow step the story, m asks where to put it
@@ -148,9 +153,9 @@
     if (e.target !== e.currentTarget || !onMoveKey || viewOnly() || selecting || columnOrderEditMode) {
       return;
     }
-    if (e.altKey && !e.ctrlKey && !e.metaKey && arrowMoves[e.key]) {
+    if (e.altKey && !e.ctrlKey && !e.metaKey && arrowMoves()[e.key]) {
       e.preventDefault();
-      onMoveKey(story, arrowMoves[e.key]);
+      onMoveKey(story, arrowMoves()[e.key]);
     } else if (e.key === 'm' && !e.altKey && !e.ctrlKey && !e.metaKey) {
       e.preventDefault();
       onMoveKey(story, 'dialog');
@@ -174,7 +179,7 @@
 </script>
 
 <div
-  class="relative shadow bg-white dark:bg-gray-700 dark:text-white border-s-4 story-{story.color} border"
+  class="relative shadow bg-white dark:bg-gray-700 dark:text-white border-s-4 story-{story.color} border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-yellow-400"
   style="list-style: none;"
   class:cursor-pointer={!columnOrderEditMode}
   class:cursor-not-allowed={columnOrderEditMode}
@@ -188,6 +193,7 @@
   aria-pressed={selecting ? isSelected : undefined}
   title={selecting ? story.name : undefined}
   role="button"
+  aria-label={masked ? $LL.storyboardStoryHidden() : story.name}
   tabindex="0"
   data-goalid={goal.id}
   data-columnid={goalColumn.id}
@@ -345,7 +351,7 @@
   </div>
   {#if (story as any)[SHADOW_ITEM_MARKER_PROPERTY_NAME]}
     <div
-      class="opacity-50 absolute top-0 left-0 right-0 bottom-0 visible opacity-50 max-w-xs shadow bg-white dark:bg-gray-700 dark:text-white border-s-4
+      class="opacity-50 absolute inset-0 visible opacity-50 max-w-xs shadow bg-white dark:bg-gray-700 dark:text-white border-s-4
                                 story-{story.color} border
                                 cursor-pointer"
       style="list-style: none;"
@@ -379,7 +385,7 @@
                   </span>
                 {/if}
               </div>
-              <div class="w-1/2 flex space-x-2 justify-end">
+              <div class="w-1/2 flex gap-2 justify-end">
                 {#if story.link !== ''}
                   <span title="Story has external link"><Link class="inline-block w-4 h-4" /></span>
                 {/if}

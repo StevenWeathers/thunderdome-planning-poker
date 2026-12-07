@@ -69,6 +69,7 @@
     storyRefs,
   } from '../../components/storyboard/storyData';
   import BulkBar from '../../components/storyboard/BulkBar.svelte';
+  import { localizeDndAria } from '../../components/storyboard/dndAria';
   import FilterBar from '../../components/storyboard/FilterBar.svelte';
   import ShortcutsModal from '../../components/storyboard/ShortcutsModal.svelte';
   import SendToPokerModal from '../../components/storyboard/SendToPokerModal.svelte';
@@ -783,6 +784,10 @@
 
   let isFacilitator = $derived(!viewOnly && storyboard.facilitators.includes($user.id));
 
+  // the announcements of dragging are in the language of the page
+  $effect(() => {
+    localizeDndAria($LL);
+  });
   workshop.send = (type, value) => sendSocketEvent(type, value);
   $effect(() => {
     workshop.participant = !viewOnly;
@@ -1104,7 +1109,7 @@
       </h1>
       <SessionWorkItemProgress />
     </div>
-    <div class="flex justify-end space-x-2">
+    <div class="flex justify-end gap-2">
       {#if showGoalOrder}
         <SolidButton color="yellow" onClick={toggleGoalOrderEdit} testid="goal-order-done">
           <SendToBack class="inline-block w-4 h-4 me-1" />{$LL.storyboardEndGoalOrderEdit()}

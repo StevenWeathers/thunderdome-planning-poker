@@ -129,6 +129,27 @@ describe('Storyboard bulk column delete', () => {
   });
 });
 
+describe('Storyboard accessibility', () => {
+  it('names the goal toggle and says whether the goal is open', async () => {
+    setup();
+    const toggle = page.getByTestId('goal-expand');
+
+    await expect.element(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect.element(toggle).toHaveAttribute('aria-label', expect.stringContaining('Collapse goal'));
+    await toggle.click();
+    await expect.element(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect.element(toggle).toHaveAttribute('aria-label', expect.stringContaining('Expand goal'));
+  });
+
+  it('words the announcements of dragging in the language of the page', async () => {
+    setup();
+
+    await vi.waitFor(() =>
+      expect(document.getElementById('dnd-zone-active')?.textContent).toContain('Tab to one of the items'),
+    );
+  });
+});
+
 describe('Storyboard for a viewer', () => {
   beforeEach(() => {
     user.create({ id: 'viewer', name: 'viewer', rank: 'REGISTERED', locale: 'en' } as any);

@@ -17,7 +17,7 @@ describe('Storyboard Landing page', () => {
     await expect
       .element(page.getByAltText('A story map with goals, journey steps and color-coded stories').first())
       .toHaveAttribute('loading', 'eager');
-    await expect.element(page.getByText('Personas and color legends')).toBeInTheDocument();
+    await expect.element(page.getByText('Release lanes and progress')).toBeInTheDocument();
   });
 
   it('presents each feature', async () => {
@@ -29,6 +29,20 @@ describe('Storyboard Landing page', () => {
       'Stories That Actually Tell a Story',
     ]) {
       await expect.element(page.getByRole('heading', { name })).toBeInTheDocument();
+    }
+  });
+
+  it('describes what the workshop, the import and export, and the release lanes do', async () => {
+    render(StoryboardLanding);
+
+    for (const text of [
+      'Plan releases:',
+      'Run the workshop:',
+      'Keep the thread:',
+      'Take it with you:',
+      'Never lose a good map:',
+    ]) {
+      await expect.element(page.getByText(text)).toBeInTheDocument();
     }
   });
 });

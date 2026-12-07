@@ -121,7 +121,7 @@
       <EstimationScaleSelect bind:value={selectedScaleId} scales={estimationScales} />
     </div>
 
-    <div class="text-right">
+    <div class="text-end">
       <SolidButton type="submit">{$LL.save()}</SolidButton>
     </div>
   </form>

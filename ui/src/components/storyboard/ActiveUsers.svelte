@@ -66,7 +66,7 @@
   <!-- Header -->
   <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
     <div class="flex items-center justify-between">
-      <div class="flex items-center space-x-3">
+      <div class="flex items-center gap-3">
         <div class="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
           <Users class="inline-block w-5 h-5 text-blue-600 dark:text-blue-400" />
         </div>
@@ -97,7 +97,7 @@
         <label for="invite-link" class="block font-medium text-gray-700 dark:text-gray-300 mb-2">
           Share Invite Link
         </label>
-        <div class="flex space-x-1">
+        <div class="flex gap-1">
           <input
             id="invite-link"
             type="text"
@@ -107,6 +107,7 @@
           />
           <button
             onclick={copyInviteLink}
+            aria-label={$LL.storyboardCopyInviteLink()}
             class="inline-flex items-center px-3 py-2 border border-s-0 border-gray-300 dark:border-gray-600 rounded-e-md bg-white dark:bg-gray-700 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
           >
             {#if copied}
@@ -117,7 +118,7 @@
           </button>
         </div>
         {#if copied}
-          <p class="mt-1 text-green-600 dark:text-green-400">Link copied to clipboard!</p>
+          <p class="mt-1 text-green-600 dark:text-green-400">{$LL.inviteLinkCopySuccess()}</p>
         {/if}
       </div>
     </div>
