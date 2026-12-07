@@ -168,11 +168,11 @@ describe('ProjectTimesheet', () => {
     await expect.element(page.getByTestId('timesheet-total')).toBeVisible();
     const asked = timesheetCalls(xfetch).length;
 
-    await userEvent.fill(page.getByLabelText('From'), '2026-12-10');
-    await userEvent.fill(page.getByLabelText('To'), '2026-12-01');
+    await userEvent.fill(page.getByLabelText('From'), '2099-12-10');
+    await userEvent.fill(page.getByLabelText('To'), '2099-12-01');
     await expect.element(page.getByTestId('timesheet-range-invalid')).toHaveTextContent('up to 62 days');
 
-    await userEvent.fill(page.getByLabelText('To'), '2027-12-01');
+    await userEvent.fill(page.getByLabelText('To'), '2101-12-01');
     await expect.element(page.getByTestId('timesheet-range-invalid')).toBeVisible();
     expect(timesheetCalls(xfetch)).toHaveLength(asked);
     expect(page.getByTestId('timesheet-member').query()).toBeNull();

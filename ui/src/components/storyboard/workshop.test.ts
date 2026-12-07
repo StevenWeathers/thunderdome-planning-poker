@@ -22,6 +22,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  // localStorage is shared with other test files, so don't leave the follow choice behind
+  window.localStorage.clear();
   vi.useRealTimers();
 });
 
