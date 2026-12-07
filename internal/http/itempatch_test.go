@@ -45,6 +45,10 @@ func TestItemPatchHandler(t *testing.T) {
 				assert.Empty(t, *p.SprintID)
 				assert.Empty(t, *p.AssigneeIDs)
 			}},
+		{name: "estimate clears with zero", body: `{"originalEstimateHours":0}`, status: http.StatusOK,
+			check: func(t *testing.T, p thunderdome.ItemPatch) {
+				assert.InDelta(t, 0, *p.OriginalEstimateHours, 0)
+			}},
 		{name: "a blank title", body: `{"title":"  "}`, status: http.StatusBadRequest},
 		{name: "no type", body: `{"typeId":""}`, status: http.StatusBadRequest},
 		{name: "not an id", body: `{"sprintId":"one"}`, status: http.StatusBadRequest},

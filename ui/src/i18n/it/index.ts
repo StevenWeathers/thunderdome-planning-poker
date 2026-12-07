@@ -1646,6 +1646,8 @@ const it: Translation = {
   workItemChildren: 'Elementi figli',
   workItemNone: 'Nessuno',
   workItemStoryPoints: 'Story point',
+  workItemOriginalEstimate: 'Stima originale',
+  workItemOriginalEstimateHours: 'Stima originale (ore)',
   workItemStartDate: 'Data di inizio',
   workItemEndDate: 'Data di fine',
   workItemReferenceId: 'Riferimento esterno',

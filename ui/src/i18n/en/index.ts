@@ -1634,6 +1634,8 @@ const en: BaseTranslation = {
   workItemChildren: 'Child items',
   workItemNone: 'None',
   workItemStoryPoints: 'Story points',
+  workItemOriginalEstimate: 'Original estimate',
+  workItemOriginalEstimateHours: 'Original estimate (hours)',
   workItemStartDate: 'Start date',
   workItemEndDate: 'End date',
   workItemReferenceId: 'External reference',

@@ -1643,6 +1643,8 @@ const pt: Translation = {
   workItemChildren: 'Itens filhos',
   workItemNone: 'Nenhum',
   workItemStoryPoints: 'Pontos de história',
+  workItemOriginalEstimate: 'Estimativa original',
+  workItemOriginalEstimateHours: 'Estimativa original (horas)',
   workItemStartDate: 'Data de início',
   workItemEndDate: 'Data de término',
   workItemReferenceId: 'Referência externa',

@@ -78,6 +78,28 @@ func TestWorkItemPatch(t *testing.T) {
 		assert.NotNil(t, patched.Reporter)
 	})
 
+	t.Run("the original estimate is saved, recorded and cleared", func(t *testing.T) {
+		before := changes()
+		hours := 6.5
+		patched, err := patch(thunderdome.ItemPatch{OriginalEstimateHours: &hours})
+		require.NoError(t, err)
+		assert.InDelta(t, 6.5, patched.OriginalEstimateHours, 0.001)
+		assert.Equal(t, before+1, changes())
+
+		other, err := patch(thunderdome.ItemPatch{Title: text("Sign in again")})
+		require.NoError(t, err)
+		assert.InDelta(t, 6.5, other.OriginalEstimateHours, 0.001, "kept when not sent")
+
+		zero := 0.0
+		cleared, err := patch(thunderdome.ItemPatch{OriginalEstimateHours: &zero})
+		require.NoError(t, err)
+		assert.Zero(t, cleared.OriginalEstimateHours)
+
+		tooMany := 1001.0
+		_, err = patch(thunderdome.ItemPatch{OriginalEstimateHours: &tooMany})
+		assert.ErrorIs(t, err, thunderdome.ErrItemInvalid)
+	})
+
 	t.Run("the result is validated as a whole", func(t *testing.T) {
 		_, err := patch(thunderdome.ItemPatch{EndDate: text("2025-12-31")})
 		assert.ErrorIs(t, err, thunderdome.ErrItemDatesInvalid, "before the stored start")

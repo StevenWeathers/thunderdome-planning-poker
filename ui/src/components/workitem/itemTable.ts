@@ -10,6 +10,7 @@ export type ItemTableColumn =
   | 'status'
   | 'priority'
   | 'points'
+  | 'estimate'
   | 'assignee'
   | 'reporter'
   | 'sprint'
@@ -40,6 +41,7 @@ export const tableColumns: ItemTableColumn[] = [
   'status',
   'priority',
   'points',
+  'estimate',
   'assignee',
   'reporter',
   'sprint',
@@ -71,6 +73,7 @@ export const columnSorts: Partial<Record<ItemTableColumn, string>> = {
   status: 'status',
   priority: 'priority',
   points: 'points',
+  estimate: 'estimate',
   assignee: 'assignee',
   sprint: 'sprint',
   release: 'release',

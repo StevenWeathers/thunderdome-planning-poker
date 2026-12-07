@@ -83,7 +83,8 @@ const itemColumns = `i.id, i.project_id, i.parent_id, COALESCE(parent.item_key, 
 	i.created_at, i.updated_at, i.archived_at, array_to_json(i.labels), reporter.id, COALESCE(reporter.name, ''),
 	COALESCE(reporter.email, ''), COALESCE(reporter.avatar, ''), COALESCE(reporter.picture, ''), i.release_id,
 	COALESCE(rel.name, ''), i.sprint_id, COALESCE(sprint.name, ''), COALESCE(parent.title, ''), i.imported_reporter,
-	i.imported_assignee, i.flag_reason, i.flagged_at, i.flagged_by, COALESCE(flagger.name, ''), i.custom_fields`
+	i.imported_assignee, i.flag_reason, i.flagged_at, i.flagged_by, COALESCE(flagger.name, ''), i.custom_fields,
+	i.original_estimate_hours`
 
 const itemTables = `FROM thunderdome.project_item i
 	LEFT JOIN thunderdome.project_item parent ON parent.id = i.parent_id
@@ -113,7 +114,7 @@ func scanItem(row interface{ Scan(dest ...any) error }, item *thunderdome.Item, 
 		&item.CreatedAt, &item.UpdatedAt, &item.ArchivedAt, &labels, &reporterID, &reporter.Name, &reporterEmail, &reporter.Avatar,
 		&reporter.PictureURL, &item.ReleaseID, &item.ReleaseName, &item.SprintID, &item.SprintName, &item.ParentTitle,
 		&item.ImportedReporter, &item.ImportedAssignee,
-		&flagReason, &flaggedAt, &flaggedBy, &flaggedByName, &customFields,
+		&flagReason, &flaggedAt, &flaggedBy, &flaggedByName, &customFields, &item.OriginalEstimateHours,
 	}, extra...)...); err != nil {
 		return err
 	}
@@ -206,6 +207,7 @@ var itemOrderTerms = map[string][]string{
 		"(SELECT lower(s.name) FROM thunderdome.item_status s WHERE s.id = i.status_id)",
 	},
 	"priority": {"(SELECT p.priority_level FROM thunderdome.item_priority p WHERE p.id = i.priority_id)"},
+	"estimate": {"NULLIF(i.original_estimate_hours, 0)"},
 	"points": {
 		"CASE WHEN i.story_points ~ '" + pointsText + "' THEN i.story_points::numeric END",
 		"NULLIF(lower(i.story_points), '')",
@@ -765,14 +767,14 @@ func (s *Service) createItem(ctx context.Context, tx *sql.Tx, projectID string, 
 	if err := tx.QueryRowContext(ctx,
 		`INSERT INTO thunderdome.project_item (project_id, parent_id, item_key, title, description, type_id,
 			status_id, priority_id, story_points, rank, start_date, end_date, created_by, external_reference_id,
-			external_reference_link, reporter_id, labels, release_id, sprint_id)
+			external_reference_link, reporter_id, labels, release_id, sprint_id, original_estimate_hours)
 		VALUES ($1, NULLIF($2, '')::uuid, $3, $4, $5, $6, $7, NULLIF($8, '')::uuid, $9, $10,
-			NULLIF($11, '')::date, NULLIF($12, '')::date, $13, $14, $15, $16, $17::text[], NULLIF($18, '')::uuid, NULLIF($19, '')::uuid)
+			NULLIF($11, '')::date, NULLIF($12, '')::date, $13, $14, $15, $16, $17::text[], NULLIF($18, '')::uuid, NULLIF($19, '')::uuid, $20)
 		RETURNING id`,
 		projectID, input.ParentID, fmt.Sprintf("%s-%d", key, number), input.Title, s.sanitize(input.Description),
 		input.TypeID, values.statusID, input.PriorityID, input.StoryPoints, rank, input.StartDate, input.EndDate,
 		userID, input.ExternalReferenceID, input.ExternalReferenceLink, reporterID, labels, releaseID,
-		sprintID,
+		sprintID, input.OriginalEstimateHours,
 	).Scan(&itemID); err != nil {
 		return "", fmt.Errorf("create item error: %w", err)
 	}
@@ -852,7 +854,7 @@ func storedInput(ctx context.Context, tx *sql.Tx, projectID string, itemID strin
 	var labels, assignees string
 	err := tx.QueryRowContext(ctx,
 		`SELECT COALESCE(i.parent_id::text, ''), i.title, COALESCE(i.description, ''), i.type_id, i.status_id,
-			COALESCE(i.priority_id::text, ''), COALESCE(i.story_points, ''),
+			COALESCE(i.priority_id::text, ''), COALESCE(i.story_points, ''), i.original_estimate_hours,
 			COALESCE(to_char(i.start_date, 'YYYY-MM-DD'), ''), COALESCE(to_char(i.end_date, 'YYYY-MM-DD'), ''),
 			COALESCE(i.external_reference_id, ''), COALESCE(i.external_reference_link, ''), array_to_json(i.labels),
 			COALESCE((SELECT json_agg(a.user_id) FROM thunderdome.project_item_assignee a WHERE a.item_id = i.id),
@@ -860,7 +862,7 @@ func storedInput(ctx context.Context, tx *sql.Tx, projectID string, itemID strin
 		FROM thunderdome.project_item i WHERE i.project_id = $1 AND i.id = $2`,
 		projectID, itemID,
 	).Scan(&input.ParentID, &input.Title, &input.Description, &input.TypeID, &input.StatusID, &input.PriorityID,
-		&input.StoryPoints, &input.StartDate, &input.EndDate, &input.ExternalReferenceID,
+		&input.StoryPoints, &input.OriginalEstimateHours, &input.StartDate, &input.EndDate, &input.ExternalReferenceID,
 		&input.ExternalReferenceLink, &labels, &assignees)
 	if errors.Is(err, sql.ErrNoRows) {
 		return input, thunderdome.ErrItemNotFound
@@ -972,12 +974,13 @@ func (s *Service) updateItem(ctx context.Context, tx *sql.Tx, projectID string, 
 				type_id = $6, status_id = $7, priority_id = NULLIF($8, '')::uuid, story_points = $9,
 				start_date = NULLIF($10, '')::date, end_date = NULLIF($11, '')::date, external_reference_id = $12,
 				external_reference_link = $13, reporter_id = NULLIF($14, '')::uuid, labels = $15::text[],
-				release_id = NULLIF($16, '')::uuid, sprint_id = NULLIF($17, '')::uuid, updated_at = NOW()
+				release_id = NULLIF($16, '')::uuid, sprint_id = NULLIF($17, '')::uuid,
+				original_estimate_hours = $18, updated_at = NOW()
 			WHERE project_id = $1 AND id = $2`,
 		projectID, itemID, input.ParentID, input.Title, description, input.TypeID,
 		values.statusID, input.PriorityID, input.StoryPoints, input.StartDate, input.EndDate,
 		input.ExternalReferenceID, input.ExternalReferenceLink, reporterID, labels, releaseID,
-		sprintID,
+		sprintID, input.OriginalEstimateHours,
 	); err != nil {
 		return fmt.Errorf("update item error: %w", err)
 	}

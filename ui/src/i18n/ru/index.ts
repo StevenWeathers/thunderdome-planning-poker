@@ -1633,6 +1633,8 @@ const ru: Translation = {
   workItemChildren: 'Дочерние элементы',
   workItemNone: 'Нет',
   workItemStoryPoints: 'Стори-пойнты',
+  workItemOriginalEstimate: 'Первоначальная оценка',
+  workItemOriginalEstimateHours: 'Первоначальная оценка (часы)',
   workItemStartDate: 'Дата начала',
   workItemEndDate: 'Дата окончания',
   workItemReferenceId: 'Внешняя ссылка',

@@ -1,6 +1,7 @@
 package thunderdome
 
 import (
+	"math"
 	"strings"
 	"testing"
 
@@ -53,6 +54,11 @@ func TestItemInputNormalize(t *testing.T) {
 			ErrItemDatesInvalid},
 		{"script link", ItemInput{Title: "a", ExternalReferenceLink: "javascript:alert(1)"}, ErrItemLinkInvalid},
 		{"relative link", ItemInput{Title: "a", ExternalReferenceLink: "/path"}, ErrItemLinkInvalid},
+		{"estimate", ItemInput{Title: "a", OriginalEstimateHours: 1.5}, nil},
+		{"estimate at the limit", ItemInput{Title: "a", OriginalEstimateHours: ItemOriginalEstimateMaxHours}, nil},
+		{"negative estimate", ItemInput{Title: "a", OriginalEstimateHours: -1}, ErrItemInvalid},
+		{"estimate too large", ItemInput{Title: "a", OriginalEstimateHours: ItemOriginalEstimateMaxHours + 1}, ErrItemInvalid},
+		{"estimate not a number", ItemInput{Title: "a", OriginalEstimateHours: math.NaN()}, ErrItemInvalid},
 	}
 
 	for _, tt := range tests {
@@ -60,6 +66,12 @@ func TestItemInputNormalize(t *testing.T) {
 			assert.ErrorIs(t, tt.input.Normalize(), tt.want)
 		})
 	}
+
+	t.Run("estimate is rounded to hundredths", func(t *testing.T) {
+		input := ItemInput{Title: "a", OriginalEstimateHours: 1.256}
+		assert.NoError(t, input.Normalize())
+		assert.InDelta(t, 1.26, input.OriginalEstimateHours, 0.0001)
+	})
 
 	t.Run("assignees are unique", func(t *testing.T) {
 		input := ItemInput{Title: "a", AssigneeIDs: []string{"b", "a", "b"}}

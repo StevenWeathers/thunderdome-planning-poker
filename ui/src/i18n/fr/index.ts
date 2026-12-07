@@ -1658,6 +1658,8 @@ const fr: Translation = {
   workItemChildren: 'Éléments enfants',
   workItemNone: 'Aucun',
   workItemStoryPoints: 'Points de récit',
+  workItemOriginalEstimate: 'Estimation initiale',
+  workItemOriginalEstimateHours: 'Estimation initiale (heures)',
   workItemStartDate: 'Date de début',
   workItemEndDate: 'Date de fin',
   workItemReferenceId: 'Référence externe',

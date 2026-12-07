@@ -49222,6 +49222,10 @@ const docTemplate = `{
                         "type": "string"
                     }
                 },
+                "originalEstimateHours": {
+                    "description": "OriginalEstimateHours is 0 to clear it",
+                    "type": "number"
+                },
                 "parentId": {
                     "description": "ParentID is empty to remove the parent",
                     "type": "string"
@@ -49377,6 +49381,10 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                },
+                "originalEstimateHours": {
+                    "description": "OriginalEstimateHours is 0 for none",
+                    "type": "number"
                 },
                 "parentId": {
                     "type": "string"
@@ -52672,6 +52680,10 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                },
+                "originalEstimateHours": {
+                    "description": "OriginalEstimateHours is how long the work was first expected to take, 0 when nobody estimated it",
+                    "type": "number"
                 },
                 "parentId": {
                     "type": "string"

@@ -6,7 +6,7 @@
   import TextInput from '../forms/TextInput.svelte';
   import RichText from './RichText.svelte';
   import { apiErrorCode } from './itemLookups';
-  import { formatDuration, fromLocalInput, parseDuration, toLocalInput } from './worklogTime';
+  import { formatDuration, formatHours, fromLocalInput, parseDuration, toLocalInput } from './worklogTime';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
 
@@ -25,6 +25,8 @@
     isAdmin?: boolean;
     /** an archived item's work stays as it is */
     readOnly?: boolean;
+    /** hours the item was first expected to take, 0 when nobody estimated it */
+    originalEstimateHours?: number;
     /** after work is logged, changed or removed */
     onChange?: () => void;
     /** opens with the form to log work, once the work log is read */
@@ -39,6 +41,7 @@
     version = '',
     isAdmin = false,
     readOnly = false,
+    originalEstimateHours = 0,
     onChange = () => {},
     startLogging = false,
   }: Props = $props();
@@ -192,6 +195,12 @@
 
     {#if loaded}
     <dl class="mb-3 flex flex-wrap gap-x-8 gap-y-1 text-gray-700 dark:text-gray-300" data-testid="item-worklog-summary">
+      {#if originalEstimateHours > 0}
+        <div class="flex gap-2">
+          <dt class="font-semibold">{$LL.workItemOriginalEstimate()}</dt>
+          <dd data-testid="item-worklog-estimate">{formatHours(originalEstimateHours)}</dd>
+        </div>
+      {/if}
       <div class="flex gap-2">
         <dt class="font-semibold">{$LL.workItemWorklogLogged()}</dt>
         <dd data-testid="item-worklog-total">{formatDuration(worklog.totalMinutes)}</dd>

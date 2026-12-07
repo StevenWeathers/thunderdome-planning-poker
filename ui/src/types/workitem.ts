@@ -91,6 +91,7 @@ export type ItemHistoryField =
   | 'release'
   | 'sprint'
   | 'storyPoints'
+  | 'originalEstimate'
   | 'startDate'
   | 'endDate'
   | 'assignees'
@@ -172,6 +173,8 @@ export type WorkItem = {
   statusId: string;
   priorityId: string | null;
   storyPoints: string;
+  /** hours the work was first expected to take, 0 when nobody estimated it */
+  originalEstimateHours: number;
   rank: string;
   /** YYYY-MM-DD, empty when not set */
   startDate: string;

@@ -40,7 +40,7 @@ var ItemViewLayout = []string{"layout", "sort", "order", "groupBy", "columns"}
 
 // ItemTableColumns are the columns a table of work items can show, in the order they are shown
 var ItemTableColumns = []string{
-	"key", "title", "type", "status", "priority", "points", "assignee", "reporter", "sprint", "release", "parent",
+	"key", "title", "type", "status", "priority", "points", "estimate", "assignee", "reporter", "sprint", "release", "parent",
 	"labels", "startDate", "endDate", "created", "updated",
 }
 

@@ -26,6 +26,8 @@ type itemRequestBody struct {
 	StatusID    string `json:"statusId" validate:"omitempty,uuid"`
 	PriorityID  string `json:"priorityId" validate:"omitempty,uuid"`
 	StoryPoints string `json:"storyPoints"`
+	// OriginalEstimateHours is 0 for none
+	OriginalEstimateHours float64 `json:"originalEstimateHours"`
 	// StartDate and EndDate are YYYY-MM-DD
 	StartDate             string   `json:"startDate"`
 	EndDate               string   `json:"endDate"`
@@ -54,6 +56,8 @@ type itemPatchRequestBody struct {
 	StatusID    *string `json:"statusId"`
 	PriorityID  *string `json:"priorityId"`
 	StoryPoints *string `json:"storyPoints"`
+	// OriginalEstimateHours is 0 to clear it
+	OriginalEstimateHours *float64 `json:"originalEstimateHours"`
 	// StartDate and EndDate are YYYY-MM-DD
 	StartDate             *string   `json:"startDate"`
 	EndDate               *string   `json:"endDate"`
@@ -113,6 +117,7 @@ func (s *Service) itemPatch(w http.ResponseWriter, r *http.Request) (thunderdome
 		StartDate: body.StartDate, EndDate: body.EndDate, ExternalReferenceID: body.ExternalReferenceID,
 		ExternalReferenceLink: body.ExternalReferenceLink, AssigneeIDs: body.AssigneeIDs,
 		ReporterID: body.ReporterID, Labels: body.Labels, ReleaseID: body.ReleaseID, SprintID: body.SprintID,
+		OriginalEstimateHours: body.OriginalEstimateHours,
 	}
 	patch.ActorID, _ = r.Context().Value(contextKeyUserID).(string)
 	userType, _ := r.Context().Value(contextKeyUserType).(string)
@@ -206,7 +211,7 @@ func (s *Service) itemInput(w http.ResponseWriter, r *http.Request) (thunderdome
 		StartDate: body.StartDate, EndDate: body.EndDate, ExternalReferenceID: body.ExternalReferenceID,
 		ExternalReferenceLink: body.ExternalReferenceLink, AssigneeIDs: body.AssigneeIDs,
 		ReporterID: body.ReporterID, Labels: body.Labels, ReleaseID: body.ReleaseID,
-		SprintID: body.SprintID, TemplateID: body.TemplateID,
+		SprintID: body.SprintID, TemplateID: body.TemplateID, OriginalEstimateHours: body.OriginalEstimateHours,
 	}
 	input.ActorID, _ = r.Context().Value(contextKeyUserID).(string)
 	userType, _ := r.Context().Value(contextKeyUserType).(string)

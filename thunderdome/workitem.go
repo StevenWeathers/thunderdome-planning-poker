@@ -2,6 +2,7 @@ package thunderdome
 
 import (
 	"errors"
+	"math"
 	"net/url"
 	"slices"
 	"strings"
@@ -32,6 +33,8 @@ const (
 	ItemReporterSearchLimit = 20
 	// ItemBulkMaxItems is the most work items one request changes at once
 	ItemBulkMaxItems = 500
+	// ItemOriginalEstimateMaxHours is the most hours an item's original estimate can be
+	ItemOriginalEstimateMaxHours = 1000
 )
 
 // The hierarchy levels of item types, an item's parent is exactly one level above it
@@ -188,6 +191,8 @@ type Item struct {
 	StatusID    string  `json:"statusId"`
 	PriorityID  *string `json:"priorityId"`
 	StoryPoints string  `json:"storyPoints"`
+	// OriginalEstimateHours is how long the work was first expected to take, 0 when nobody estimated it
+	OriginalEstimateHours float64 `json:"originalEstimateHours"`
 	// Rank orders the items of a project, compare byte by byte
 	Rank string `json:"rank"`
 	// StartDate and EndDate are YYYY-MM-DD, empty when not set
@@ -227,9 +232,11 @@ type ItemInput struct {
 	Description string
 	TypeID      string
 	// StatusID may be empty to take the first status offered when creating, or keep the current one when updating
-	StatusID              string
-	PriorityID            string
-	StoryPoints           string
+	StatusID    string
+	PriorityID  string
+	StoryPoints string
+	// OriginalEstimateHours is 0 for none, and at most ItemOriginalEstimateMaxHours with two decimals
+	OriginalEstimateHours float64
 	StartDate             string
 	EndDate               string
 	ExternalReferenceID   string
@@ -261,6 +268,8 @@ type ItemPatch struct {
 	StartDate, EndDate, ExternalReferenceID, ExternalReferenceLink          *string
 	ReporterID, ReleaseID, SprintID                                         *string
 	AssigneeIDs, Labels                                                     *[]string
+	// OriginalEstimateHours is 0 to clear the estimate
+	OriginalEstimateHours *float64
 	// ActorID is who is saving, as in ItemInput
 	ActorID             string
 	ActorIsAdmin        bool
@@ -286,6 +295,9 @@ func (p ItemPatch) Apply(in *ItemInput) {
 	set(&in.ExternalReferenceID, p.ExternalReferenceID)
 	set(&in.ExternalReferenceLink, p.ExternalReferenceLink)
 	set(&in.ReporterID, p.ReporterID)
+	if p.OriginalEstimateHours != nil {
+		in.OriginalEstimateHours = *p.OriginalEstimateHours
+	}
 	if p.ReleaseID != nil {
 		in.ReleaseID = p.ReleaseID
 	}
@@ -365,7 +377,7 @@ type ItemFilter struct {
 
 // ItemSorts are the orders a list of items can be asked for
 var ItemSorts = []string{
-	"rank", "key", "title", "type", "status", "priority", "points", "assignee", "sprint", "release", "startDate",
+	"rank", "key", "title", "type", "status", "priority", "points", "estimate", "assignee", "sprint", "release", "startDate",
 	"endDate", "created", "updated",
 }
 
@@ -431,6 +443,12 @@ func (i *ItemInput) Normalize() error {
 		utf8.RuneCountInString(i.ExternalReferenceID) > ItemExternalIDMaxLength {
 		return ErrItemInvalid
 	}
+
+	// NaN fails both comparisons, so it is refused with the rest
+	if !(i.OriginalEstimateHours >= 0 && i.OriginalEstimateHours <= ItemOriginalEstimateMaxHours) {
+		return ErrItemInvalid
+	}
+	i.OriginalEstimateHours = math.Round(i.OriginalEstimateHours*100) / 100
 
 	var dates [2]time.Time
 	for index, value := range []string{i.StartDate, i.EndDate} {

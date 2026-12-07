@@ -1626,6 +1626,8 @@ const fa: Translation = {
   workItemChildren: 'موارد فرزند',
   workItemNone: 'هیچ‌کدام',
   workItemStoryPoints: 'امتیاز استوری',
+  workItemOriginalEstimate: 'برآورد اولیه',
+  workItemOriginalEstimateHours: 'برآورد اولیه (ساعت)',
   workItemStartDate: 'تاریخ شروع',
   workItemEndDate: 'تاریخ پایان',
   workItemReferenceId: 'ارجاع بیرونی',

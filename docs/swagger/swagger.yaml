@@ -709,6 +709,9 @@ definitions:
         items:
           type: string
         type: array
+      originalEstimateHours:
+        description: OriginalEstimateHours is 0 to clear it
+        type: number
       parentId:
         description: ParentID is empty to remove the parent
         type: string
@@ -819,6 +822,9 @@ definitions:
         items:
           type: string
         type: array
+      originalEstimateHours:
+        description: OriginalEstimateHours is 0 for none
+        type: number
       parentId:
         type: string
       priorityId:
@@ -3121,6 +3127,10 @@ definitions:
         items:
           type: string
         type: array
+      originalEstimateHours:
+        description: OriginalEstimateHours is how long the work was first expected
+          to take, 0 when nobody estimated it
+        type: number
       parentId:
         type: string
       parentKey:

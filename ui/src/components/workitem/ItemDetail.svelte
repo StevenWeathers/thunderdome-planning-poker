@@ -828,6 +828,7 @@
         version={item.updatedAt}
         {isAdmin}
         readOnly={locked}
+        originalEstimateHours={item.originalEstimateHours}
         onChange={changed}
         startLogging
       />

@@ -6,6 +6,7 @@
   import BlockedBadge from './BlockedBadge.svelte';
   import ItemFlagBadge from './ItemFlagBadge.svelte';
   import { columnSorts, groupOf, type ItemLayout, type ItemTableColumn } from './itemTable';
+  import { formatHours } from './worklogTime';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import type { ItemLookups, WorkItem } from '../../types/workitem';
@@ -185,6 +186,8 @@
                 <ItemBadge entry={find('priorities', item.priorityId)} kind="priorities" />
               {:else if column === 'points'}
                 {item.storyPoints}
+              {:else if column === 'estimate'}
+                {item.originalEstimateHours ? formatHours(item.originalEstimateHours) : ''}
               {:else if column === 'assignee'}
                 <ItemAssignees assignees={item.assignees} />
               {:else if column === 'reporter'}

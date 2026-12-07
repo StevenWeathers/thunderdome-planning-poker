@@ -6533,6 +6533,14 @@ type RootTranslation = {
 	 */
 	workItemStoryPoints: string
 	/**
+	 * O​r​i​g​i​n​a​l​ ​e​s​t​i​m​a​t​e
+	 */
+	workItemOriginalEstimate: string
+	/**
+	 * O​r​i​g​i​n​a​l​ ​e​s​t​i​m​a​t​e​ ​(​h​o​u​r​s​)
+	 */
+	workItemOriginalEstimateHours: string
+	/**
 	 * S​t​a​r​t​ ​d​a​t​e
 	 */
 	workItemStartDate: string
@@ -18045,6 +18053,14 @@ export type TranslationFunctions = {
 	 * Story points
 	 */
 	workItemStoryPoints: () => LocalizedString
+	/**
+	 * Original estimate
+	 */
+	workItemOriginalEstimate: () => LocalizedString
+	/**
+	 * Original estimate (hours)
+	 */
+	workItemOriginalEstimateHours: () => LocalizedString
 	/**
 	 * Start date
 	 */
