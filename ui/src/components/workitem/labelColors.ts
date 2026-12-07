@@ -29,6 +29,9 @@ export const labelColors = Object.keys(labelColorClasses);
 /** the color of each label of the project being looked at, by lowercase name; labels not in it are gray */
 export const projectLabelColors = writable<Record<string, string>>({});
 
+/** the names of the project's managed labels, as written */
+export const projectLabelNames = writable<string[]>([]);
+
 export const labelColorClass = (colors: Record<string, string>, label: string): string =>
   labelColorClasses[colors[label.toLowerCase()]] ?? labelColorClasses.gray;
 
@@ -42,6 +45,7 @@ export function loadLabelColors(xfetch: ApiClient, projectPrefix: string): Promi
     .then(result => {
       const labels: ProjectLabel[] = Array.isArray(result?.data) ? result.data : [];
       projectLabelColors.set(colorsOf(labels));
+      projectLabelNames.set(labels.map(label => label.name));
 
       return labels;
     })

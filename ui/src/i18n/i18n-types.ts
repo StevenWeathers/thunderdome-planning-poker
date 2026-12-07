@@ -6541,6 +6541,18 @@ type RootTranslation = {
 	 */
 	workItemOriginalEstimateHours: string
 	/**
+	 * O​v​e​r​ ​e​s​t​i​m​a​t​e
+	 */
+	workItemWorklogOver: string
+	/**
+	 * U​n​d​e​r​ ​e​s​t​i​m​a​t​e
+	 */
+	workItemWorklogUnder: string
+	/**
+	 * O​n​ ​e​s​t​i​m​a​t​e
+	 */
+	workItemWorklogOnEstimate: string
+	/**
 	 * S​t​a​r​t​ ​d​a​t​e
 	 */
 	workItemStartDate: string
@@ -7088,6 +7100,11 @@ type RootTranslation = {
 	 * A​d​d​ ​a​ ​l​a​b​e​l
 	 */
 	workItemLabelAdd: string
+	/**
+	 * C​r​e​a​t​e​ ​n​e​w​ ​l​a​b​e​l​ ​“​{​l​a​b​e​l​}​”
+	 * @param {unknown} label
+	 */
+	workItemLabelCreate: RequiredParams<'label'>
 	/**
 	 * R​e​m​o​v​e​ ​l​a​b​e​l​ ​{​l​a​b​e​l​}
 	 * @param {string} label
@@ -18167,6 +18184,18 @@ export type TranslationFunctions = {
 	 */
 	workItemOriginalEstimateHours: () => LocalizedString
 	/**
+	 * Over estimate
+	 */
+	workItemWorklogOver: () => LocalizedString
+	/**
+	 * Under estimate
+	 */
+	workItemWorklogUnder: () => LocalizedString
+	/**
+	 * On estimate
+	 */
+	workItemWorklogOnEstimate: () => LocalizedString
+	/**
 	 * Start date
 	 */
 	workItemStartDate: () => LocalizedString
@@ -18706,6 +18735,10 @@ export type TranslationFunctions = {
 	 * Add a label
 	 */
 	workItemLabelAdd: () => LocalizedString
+	/**
+	 * Create new label “{label}”
+	 */
+	workItemLabelCreate: (arg: { label: unknown }) => LocalizedString
 	/**
 	 * Remove label {label}
 	 */

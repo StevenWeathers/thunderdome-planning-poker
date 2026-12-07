@@ -6,8 +6,9 @@
   import TextInput from '../forms/TextInput.svelte';
   import RichText from './RichText.svelte';
   import { apiErrorCode } from './itemLookups';
-  import { formatDuration, formatHours, fromLocalInput, parseDuration, toLocalInput } from './worklogTime';
+  import { formatDuration, fromLocalInput, parseDuration, toLocalInput } from './worklogTime';
   import { user } from '../../stores';
+  import WorklogEstimate from './WorklogEstimate.svelte';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -195,16 +196,11 @@
 
     {#if loaded}
     <dl class="mb-3 flex flex-wrap gap-x-8 gap-y-1 text-gray-700 dark:text-gray-300" data-testid="item-worklog-summary">
-      {#if originalEstimateHours > 0}
-        <div class="flex gap-2">
-          <dt class="font-semibold">{$LL.workItemOriginalEstimate()}</dt>
-          <dd data-testid="item-worklog-estimate">{formatHours(originalEstimateHours)}</dd>
-        </div>
-      {/if}
       <div class="flex gap-2">
         <dt class="font-semibold">{$LL.workItemWorklogLogged()}</dt>
         <dd data-testid="item-worklog-total">{formatDuration(worklog.totalMinutes)}</dd>
       </div>
+      <WorklogEstimate {originalEstimateHours} totalMinutes={worklog.totalMinutes} testidPrefix="item-worklog" />
       <div class="flex gap-2">
         <dt class="font-semibold">{$LL.workItemWorklogRemaining()}</dt>
         <dd data-testid="item-worklog-remaining">
