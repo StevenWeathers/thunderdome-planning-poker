@@ -10,6 +10,7 @@
   import SprintForm from '../../components/sprint/SprintForm.svelte';
   import StartSprint from '../../components/sprint/StartSprint.svelte';
   import CompleteSprint, { type SprintUnfinished } from '../../components/sprint/CompleteSprint.svelte';
+  import BulkEditItems from '../../components/workitem/BulkEditItems.svelte';
   import CreateGameFromItems from '../../components/workitem/CreateGameFromItems.svelte';
   import { itemsToEstimate } from '../../components/workitem/gameItems';
   import { provideViewOnly } from '../../components/global/viewOnly';
@@ -28,7 +29,8 @@
   import type { NotificationService } from '../../types/notifications';
   import type { ProjectMeta } from '../../types/project';
   import type { Sprint } from '../../types/sprint';
-  import type { ItemLookups, WorkItem } from '../../types/workitem';
+  import type { Release } from '../../types/release';
+  import type { ItemAssignee, ItemLookups, WorkItem } from '../../types/workitem';
 
   interface Props {
     xfetch: ApiClient;
@@ -46,6 +48,9 @@
   const viewOnly = $derived(meta.role === 'VIEWER');
   provideViewOnly(() => viewOnly);
   let lookups = $state<ItemLookups>(emptyLookups());
+  let users = $state<ItemAssignee[]>([]);
+  let labels = $state<string[]>([]);
+  let releases = $state<Release[]>([]);
   let sprints = $state<Sprint[]>([]);
   // the items of each open sprint by its ID, and of the backlog under an empty one
   let lists = $state<Record<string, ItemList>>({});
@@ -59,6 +64,9 @@
   let deleting = $state<Sprint | null>(null);
   // the sprint or backlog a Poker Planning game is being made from
   let estimating = $state<{ items: WorkItem[]; name: string } | null>(null);
+  // the IDs of the items chosen to change together
+  let chosenIds = $state<string[]>([]);
+  let showBulkEdit = $state(false);
   // the items under a moved one that could follow it
   let offer = $state<{ itemIds: string[]; sprintId: string; name: string } | null>(null);
 
@@ -127,6 +135,26 @@
   }
 
   const allItems = () => Object.values(lists).flatMap(list => list.items);
+  const chosen = $derived(Object.values(lists).flatMap(list => list.items).filter(item => chosenIds.includes(item.id)));
+
+  function handleSelect(item: WorkItem, checked: boolean) {
+    chosenIds = checked ? [...chosenIds, item.id] : chosenIds.filter(id => id !== item.id);
+  }
+
+  // what was chosen is out of date once changed, so the selection starts over
+  function handleBulkSaved() {
+    showBulkEdit = false;
+    chosenIds = [];
+    refresh();
+    xfetch(`${projectPrefix}/item-labels`)
+      .then(res => res.json())
+      .then(result => {
+        labels = result.data;
+      })
+      .catch(() => {
+        // suggestions are only a help
+      });
+  }
 
   /** offers to bring along what is under an item that changed sprint */
   function offerChildren(item: WorkItem, to: string) {
@@ -229,7 +257,7 @@
 
     loadProjectItemContext(xfetch, projectPrefix)
       .then(context => {
-        ({ projectName, meta, lookups } = context);
+        ({ projectName, meta, lookups, users, labels, releases } = context);
         refresh();
       })
       .catch(function () {
@@ -268,6 +296,16 @@
         <SolidButton onClick={() => (showCreate = true)} testid="sprint-create">{$LL.sprintCreate()}</SolidButton>
       {/if}
     </div>
+
+    {#if ready && chosen.length && !viewOnly}
+      <div class="mb-3 flex flex-wrap items-center gap-3" data-testid="bulk-bar">
+        <span role="status">{$LL.workItemsSelected({ count: chosen.length })}</span>
+        <HollowButton color="blue" onClick={() => (showBulkEdit = true)} testid="bulk-edit">
+          {$LL.workItemsBulkEdit()}
+        </HollowButton>
+        <HollowButton onClick={() => (chosenIds = [])}>{$LL.workItemsSelectNone()}</HollowButton>
+      </div>
+    {/if}
 
     {#if ready}
       {#each open as sprint (sprint.id)}
@@ -331,6 +369,8 @@
             destinations={destinations(sprint.id)}
             onDrop={(itemId, afterId, beforeId) => handleDrop(sprint.id, itemId, afterId, beforeId)}
             onMove={moveItem}
+            selected={chosenIds}
+            onSelect={handleSelect}
           />
           {@render more(sprint.id)}
         </section>
@@ -365,6 +405,8 @@
           destinations={destinations('')}
           onDrop={(itemId, afterId, beforeId) => handleDrop('', itemId, afterId, beforeId)}
           onMove={moveItem}
+          selected={chosenIds}
+          onSelect={handleSelect}
         />
         {@render more('')}
       </section>
@@ -402,6 +444,22 @@
           </ul>
         </details>
       {/if}
+    {/if}
+
+    {#if showBulkEdit}
+      <BulkEditItems
+        items={chosen}
+        {lookups}
+        {users}
+        {releases}
+        {sprints}
+        labelSuggestions={labels}
+        {projectPrefix}
+        toggleClose={() => (showBulkEdit = false)}
+        handleSaved={handleBulkSaved}
+        {xfetch}
+        {notifications}
+      />
     {/if}
 
     {#if estimating}

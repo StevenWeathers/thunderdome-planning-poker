@@ -2,8 +2,11 @@
   import Modal from '../global/Modal.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
+  import TextInput from '../forms/TextInput.svelte';
+  import ParentSelect, { type ParentChoice } from './ParentSelect.svelte';
   import LabelInput from './LabelInput.svelte';
   import { apiErrorCode, itemLookupName, workflowErrorMessage } from './itemLookups';
+  import { onMount } from 'svelte';
   import { offeredReleases } from '../release/releases';
   import LL from '../../i18n/i18n-svelte';
 
@@ -11,7 +14,7 @@
   import type { NotificationService } from '../../types/notifications';
   import type { Release } from '../../types/release';
   import type { Sprint } from '../../types/sprint';
-  import type { ItemAssignee, ItemLookups, WorkItem } from '../../types/workitem';
+  import type { CustomField, ItemAssignee, ItemLookups, WorkItem } from '../../types/workitem';
 
   interface Props {
     /** the active items to change */
@@ -51,21 +54,70 @@
   let assigneeId = $state(KEEP);
   let sprintId = $state(KEEP);
   let releaseId = $state(KEEP);
+  let typeId = $state(KEEP);
+  let priorityId = $state(KEEP);
+  // keep, none, or the parent chosen
+  let parentMode = $state<'keep' | 'none' | 'set'>('keep');
+  let parent = $state.raw<ParentChoice | null>(null);
+  let startDate = $state('');
+  let clearStartDate = $state(false);
+  let endDate = $state('');
+  let clearEndDate = $state(false);
+  let estimate = $state('');
+  let clearEstimate = $state(false);
+  let customFields = $state<CustomField[]>([]);
+  // what was typed or chosen for each custom field, left out to keep what each item has
+  let customValues = $state<Record<string, string>>({});
+  let customClear = $state<Record<string, boolean>>({});
   let addLabels = $state<string[]>([]);
   let removeLabels = $state<string[]>([]);
   let saving = $state(false);
 
   const statuses = $derived(lookups.statuses.filter(status => !status.hidden));
   const openSprints = $derived(sprints.filter(sprint => sprint.state !== 'completed'));
+  const types = $derived(lookups.types.filter(entry => !entry.hidden));
+  const priorities = $derived(lookups.priorities.filter(entry => !entry.hidden));
+  const levelOf = (id: string) => lookups.types.find(entry => entry.id === id)?.hierarchyLevel;
+  // the level a parent has to be on, unknown when the items sit on different levels and no type is chosen
+  const parentLevel = $derived.by(() => {
+    const levels = new Set(typeId === KEEP ? items.map(item => levelOf(item.typeId)) : [levelOf(typeId)]);
+    const level = levels.size === 1 ? [...levels][0] : undefined;
+
+    return level !== undefined && level > 0 ? level - 1 : undefined;
+  });
   const upcoming = $derived(offeredReleases(releases, undefined));
   // only what one of the items has can be taken off
   const removable = $derived([...new Set(items.flatMap(item => item.labels ?? []))].sort((a, b) => a.localeCompare(b)));
+
+  // the values to set by field ID, null clearing a field
+  const customChanges = $derived.by(() => {
+    const values: Record<string, string | number | boolean | null> = {};
+    for (const field of customFields) {
+      const typed = customValues[field.id];
+      const explicit = field.type === 'select' || field.type === 'checkbox';
+      if (customClear[field.id] || (explicit && typed === '')) {
+        values[field.id] = null;
+      } else if (typed !== undefined && typed !== KEEP && typed !== '') {
+        values[field.id] =
+          field.type === 'number' ? Number(typed) : field.type === 'checkbox' ? typed === 'true' : typed;
+      }
+    }
+
+    return values;
+  });
 
   const changes = $derived({
     ...(statusId === KEEP ? {} : { statusId }),
     ...(assigneeId === KEEP ? {} : { assigneeIds: assigneeId === UNASSIGNED ? [] : [assigneeId] }),
     ...(sprintId === KEEP ? {} : { sprintId }),
     ...(releaseId === KEEP ? {} : { releaseId }),
+    ...(typeId === KEEP ? {} : { typeId }),
+    ...(priorityId === KEEP ? {} : { priorityId }),
+    ...(parentMode === 'keep' || (parentMode === 'set' && !parent) ? {} : { parentId: parentMode === 'set' ? parent?.id : '' }),
+    ...(clearStartDate ? { startDate: '' } : startDate ? { startDate } : {}),
+    ...(clearEndDate ? { endDate: '' } : endDate ? { endDate } : {}),
+    ...(clearEstimate ? { originalEstimateHours: 0 } : estimate !== '' ? { originalEstimateHours: Number(estimate) } : {}),
+    ...(Object.keys(customChanges).length ? { customFields: customChanges } : {}),
     ...(addLabels.length ? { addLabels: [...addLabels] } : {}),
     ...(removeLabels.length ? { removeLabels: [...removeLabels] } : {}),
   });
@@ -102,6 +154,17 @@
       });
   }
 
+  onMount(() => {
+    xfetch(`${projectPrefix}/custom-fields`)
+      .then(res => res.json())
+      .then(result => {
+        customFields = Array.isArray(result.data) ? result.data : [];
+      })
+      .catch(() => {
+        // the other fields can still be changed
+      });
+  });
+
   const labelClass = 'block text-gray-700 font-bold mb-2 dark:text-gray-400';
 </script>
 
@@ -118,6 +181,48 @@
           <option value={entry.id}>{itemLookupName(entry, 'statuses', $LL)}</option>
         {/each}
       </SelectInput>
+    </div>
+    <div>
+      <label class={labelClass} for="bulkType">{$LL.workItemType()}</label>
+      <SelectInput bind:value={typeId} id="bulkType">
+        <option value={KEEP}>{$LL.workItemsBulkKeep()}</option>
+        {#each types as entry (entry.id)}
+          <option value={entry.id}>{itemLookupName(entry, 'types', $LL)}</option>
+        {/each}
+      </SelectInput>
+    </div>
+    <div>
+      <label class={labelClass} for="bulkPriority">{$LL.workItemPriority()}</label>
+      <SelectInput bind:value={priorityId} id="bulkPriority">
+        <option value={KEEP}>{$LL.workItemsBulkKeep()}</option>
+        <option value="">{$LL.workItemNone()}</option>
+        {#each priorities as entry (entry.id)}
+          <option value={entry.id}>{itemLookupName(entry, 'priorities', $LL)}</option>
+        {/each}
+      </SelectInput>
+    </div>
+    <div>
+      <label class={labelClass} for="bulkParentMode">{$LL.workItemParent()}</label>
+      <SelectInput bind:value={parentMode} id="bulkParentMode">
+        <option value="keep">{$LL.workItemsBulkKeep()}</option>
+        <option value="none">{$LL.workItemsBulkParentNone()}</option>
+        {#if parentLevel !== undefined}
+          <option value="set">{$LL.workItemsBulkParentChoose()}</option>
+        {/if}
+      </SelectInput>
+      {#if parentMode === 'set' && parentLevel !== undefined}
+        <div class="mt-2">
+          <ParentSelect
+            selected={parent}
+            level={parentLevel}
+            {projectPrefix}
+            id="bulkParent"
+            onSelect={chosen => (parent = chosen)}
+            {xfetch}
+            {notifications}
+          />
+        </div>
+      {/if}
     </div>
     <div>
       <label class={labelClass} for="bulkAssignee">{$LL.workItemAssignees()}</label>
@@ -152,6 +257,82 @@
           {/each}
         </SelectInput>
       </div>
+    {/if}
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class={labelClass} for="bulkStartDate">{$LL.workItemStartDate()}</label>
+        <TextInput bind:value={startDate} id="bulkStartDate" type="date" disabled={clearStartDate} />
+        <label class="mt-1 flex items-center gap-2 text-sm">
+          <input type="checkbox" bind:checked={clearStartDate} />
+          {$LL.clear()}
+        </label>
+      </div>
+      <div>
+        <label class={labelClass} for="bulkEndDate">{$LL.workItemEndDate()}</label>
+        <TextInput bind:value={endDate} id="bulkEndDate" type="date" disabled={clearEndDate} />
+        <label class="mt-1 flex items-center gap-2 text-sm">
+          <input type="checkbox" bind:checked={clearEndDate} />
+          {$LL.clear()}
+        </label>
+      </div>
+    </div>
+    <div>
+      <label class={labelClass} for="bulkEstimate">{$LL.workItemOriginalEstimateHours()}</label>
+      <TextInput
+        bind:value={estimate}
+        id="bulkEstimate"
+        type="number"
+        min="0"
+        max="1000"
+        step="0.25"
+        disabled={clearEstimate}
+      />
+      <label class="mt-1 flex items-center gap-2 text-sm">
+        <input type="checkbox" bind:checked={clearEstimate} />
+        {$LL.clear()}
+      </label>
+    </div>
+    {#if customFields.length}
+      <fieldset class="space-y-4" data-testid="bulk-custom-fields">
+        <legend class={labelClass}>{$LL.workItemsBulkCustomFields()}</legend>
+        {#each customFields as field (field.id)}
+          <div>
+            <label class="block text-gray-700 mb-1 dark:text-gray-400" for="bulkCustom-{field.id}">{field.name}</label>
+            {#if field.type === 'select' || field.type === 'checkbox'}
+              <SelectInput
+                id="bulkCustom-{field.id}"
+                value={customValues[field.id] ?? KEEP}
+                onchange={(event: Event) => (customValues[field.id] = (event.target as HTMLSelectElement).value)}
+              >
+                <option value={KEEP}>{$LL.workItemsBulkKeep()}</option>
+                <option value="">{$LL.workItemNone()}</option>
+                {#if field.type === 'checkbox'}
+                  <option value="true">{$LL.yes()}</option>
+                  <option value="false">{$LL.no()}</option>
+                {:else}
+                  {#each field.options as option (option)}
+                    <option value={option}>{option}</option>
+                  {/each}
+                {/if}
+              </SelectInput>
+            {:else}
+              <TextInput
+                id="bulkCustom-{field.id}"
+                value={customValues[field.id] ?? ''}
+                type={field.type === 'number' ? 'number' : field.type === 'date' ? 'date' : 'text'}
+                step={field.type === 'number' ? 'any' : undefined}
+                maxlength={field.type === 'text' ? 1000 : undefined}
+                disabled={customClear[field.id]}
+                oninput={(event: Event) => (customValues[field.id] = (event.target as HTMLInputElement).value)}
+              />
+              <label class="mt-1 flex items-center gap-2 text-sm">
+                <input type="checkbox" bind:checked={customClear[field.id]} />
+                {$LL.clear()}
+              </label>
+            {/if}
+          </div>
+        {/each}
+      </fieldset>
     {/if}
     <div>
       <label class={labelClass} for="bulkAddLabels">{$LL.workItemsBulkAddLabels()}</label>

@@ -9006,6 +9006,18 @@ type RootTranslation = {
 	 */
 	workItemsBulkUnassigned: string
 	/**
+	 * N​o​ ​p​a​r​e​n​t
+	 */
+	workItemsBulkParentNone: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​p​a​r​e​n​t
+	 */
+	workItemsBulkParentChoose: string
+	/**
+	 * C​u​s​t​o​m​ ​f​i​e​l​d​s
+	 */
+	workItemsBulkCustomFields: string
+	/**
 	 * A​d​d​ ​l​a​b​e​l​s
 	 */
 	workItemsBulkAddLabels: string
@@ -20518,6 +20530,18 @@ export type TranslationFunctions = {
 	 * Unassigned
 	 */
 	workItemsBulkUnassigned: () => LocalizedString
+	/**
+	 * No parent
+	 */
+	workItemsBulkParentNone: () => LocalizedString
+	/**
+	 * Choose a parent
+	 */
+	workItemsBulkParentChoose: () => LocalizedString
+	/**
+	 * Custom fields
+	 */
+	workItemsBulkCustomFields: () => LocalizedString
 	/**
 	 * Add labels
 	 */

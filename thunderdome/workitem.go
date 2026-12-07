@@ -321,6 +321,18 @@ type ItemBulkChange struct {
 	SprintID  *string
 	// AssigneeIDs replaces the assignees, empty unassigns everyone
 	AssigneeIDs *[]string
+	// TypeID is the type to give the items, which must fit where each sits in its hierarchy
+	TypeID *string
+	// PriorityID and ParentID are empty to take the priority or parent off the items
+	PriorityID *string
+	ParentID   *string
+	// StartDate and EndDate are YYYY-MM-DD, empty to clear them
+	StartDate *string
+	EndDate   *string
+	// OriginalEstimateHours is 0 to clear the estimates
+	OriginalEstimateHours *float64
+	// CustomFields are the values to set by field ID, a nil value clearing the field. The others stay as they are.
+	CustomFields map[string]any
 	// AddLabels and RemoveLabels change the labels each item has, keeping the others
 	AddLabels    []string
 	RemoveLabels []string
@@ -334,8 +346,9 @@ type ItemBulkChange struct {
 
 // Edits gets whether any field of the items is to change
 func (c ItemBulkChange) Edits() bool {
-	return c.StatusID != nil || c.ReleaseID != nil || c.SprintID != nil || c.AssigneeIDs != nil ||
-		len(c.AddLabels) > 0 || len(c.RemoveLabels) > 0
+	return c.StatusID != nil || c.ReleaseID != nil || c.SprintID != nil || c.AssigneeIDs != nil || c.TypeID != nil ||
+		c.PriorityID != nil || c.ParentID != nil || c.StartDate != nil || c.EndDate != nil ||
+		c.OriginalEstimateHours != nil || len(c.CustomFields) > 0 || len(c.AddLabels) > 0 || len(c.RemoveLabels) > 0
 }
 
 // ItemFilter narrows a work item listing, empty values don't filter

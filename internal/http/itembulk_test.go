@@ -55,6 +55,26 @@ func TestItemBulkHandler(t *testing.T) {
 		{name: "a status cannot be cleared", body: `{` + one + `,"statusId":""}`, status: http.StatusBadRequest},
 		{name: "not a sprint id", body: `{` + one + `,"sprintId":"one"}`, status: http.StatusBadRequest},
 		{name: "not an assignee id", body: `{` + one + `,"assigneeIds":["one"]}`, status: http.StatusBadRequest},
+		{name: "carries the other fields", body: `{` + one + `,"typeId":"` + testEntityID + `","priorityId":"","parentId":"","startDate":"2026-03-01","endDate":"","originalEstimateHours":0,"customFields":{"` + testEntityID + `":"Acme","other":null}}`,
+			status: http.StatusOK,
+			check: func(t *testing.T, c thunderdome.ItemBulkChange) {
+				assert.Equal(t, testEntityID, *c.TypeID)
+				assert.Empty(t, *c.PriorityID)
+				assert.Empty(t, *c.ParentID)
+				assert.Equal(t, "2026-03-01", *c.StartDate)
+				assert.Empty(t, *c.EndDate)
+				assert.InDelta(t, 0, *c.OriginalEstimateHours, 0)
+				assert.Equal(t, "Acme", c.CustomFields[testEntityID])
+				assert.Contains(t, c.CustomFields, "other")
+				assert.Nil(t, c.CustomFields["other"])
+			}},
+		{name: "custom fields alone are a change", body: `{` + one + `,"customFields":{"` + testEntityID + `":1}}`,
+			status: http.StatusOK},
+		{name: "empty custom fields are nothing to change", body: `{` + one + `,"customFields":{}}`,
+			status: http.StatusBadRequest},
+		{name: "a type cannot be cleared", body: `{` + one + `,"typeId":""}`, status: http.StatusBadRequest},
+		{name: "not a priority id", body: `{` + one + `,"priorityId":"one"}`, status: http.StatusBadRequest},
+		{name: "not a parent id", body: `{` + one + `,"parentId":"one"}`, status: http.StatusBadRequest},
 		{name: "a refused change", body: `{` + one + `,"archive":true}`, err: thunderdome.ErrItemArchived,
 			status: http.StatusConflict},
 	}

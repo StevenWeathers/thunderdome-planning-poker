@@ -23,8 +23,13 @@ func (s *Service) ChangeItems(ctx context.Context, projectID string, itemIDs []s
 
 	err = s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
 		if change.Edits() {
+			// checked once for all the items, and before any is changed
+			customFields, err := s.normalizeCustomFields(ctx, tx, projectID, change.CustomFields)
+			if err != nil {
+				return err
+			}
 			for _, itemID := range itemIDs {
-				if err := s.editItem(ctx, tx, projectID, itemID, change); err != nil {
+				if err := s.editItem(ctx, tx, projectID, itemID, change, customFields); err != nil {
 					return err
 				}
 			}
@@ -51,7 +56,7 @@ func (s *Service) ChangeItems(ctx context.Context, projectID string, itemIDs []s
 
 // editItem applies the field changes of a bulk change to one active item, leaving one they don't differ from untouched
 func (s *Service) editItem(ctx context.Context, tx *sql.Tx, projectID string, itemID string,
-	change thunderdome.ItemBulkChange,
+	change thunderdome.ItemBulkChange, customFields map[string]any,
 ) error {
 	if err := ensureActive(ctx, tx, projectID, itemID); err != nil {
 		return err
@@ -74,8 +79,10 @@ func (s *Service) editItem(ctx context.Context, tx *sql.Tx, projectID string, it
 	description := input.Description
 
 	patch := thunderdome.ItemPatch{
-		StatusID: change.StatusID, ReleaseID: change.ReleaseID, SprintID: change.SprintID,
-		ActorID: change.ActorID, ActorIsAdmin: change.ActorIsAdmin, ActorIsProjectAdmin: change.ActorIsProjectAdmin,
+		StatusID: change.StatusID, ReleaseID: change.ReleaseID, SprintID: change.SprintID, TypeID: change.TypeID,
+		PriorityID: change.PriorityID, ParentID: change.ParentID, StartDate: change.StartDate, EndDate: change.EndDate,
+		OriginalEstimateHours: change.OriginalEstimateHours,
+		ActorID:               change.ActorID, ActorIsAdmin: change.ActorIsAdmin, ActorIsProjectAdmin: change.ActorIsProjectAdmin,
 	}
 	if change.AssigneeIDs != nil {
 		// each item gets its own copy, as saving sorts them
@@ -96,12 +103,22 @@ func (s *Service) editItem(ctx context.Context, tx *sql.Tx, projectID string, it
 	slices.Sort(before.AssigneeIDs)
 
 	unchanged := input.StatusID == before.StatusID && slices.Equal(input.Labels, before.Labels) &&
-		slices.Equal(input.AssigneeIDs, before.AssigneeIDs) &&
+		slices.Equal(input.AssigneeIDs, before.AssigneeIDs) && input.TypeID == before.TypeID &&
+		input.PriorityID == before.PriorityID && input.ParentID == before.ParentID &&
+		input.StartDate == before.StartDate && input.EndDate == before.EndDate &&
+		input.OriginalEstimateHours == before.OriginalEstimateHours &&
 		(change.ReleaseID == nil || *change.ReleaseID == releaseID) &&
 		(change.SprintID == nil || *change.SprintID == sprintID)
-	if unchanged {
+	if !unchanged {
+		if err := s.updateItem(ctx, tx, projectID, itemID, input, description); err != nil {
+			return err
+		}
+	}
+	if len(customFields) == 0 {
 		return nil
 	}
 
-	return s.updateItem(ctx, tx, projectID, itemID, input, description)
+	_, err = writeCustomFields(ctx, tx, itemID, customFields)
+
+	return err
 }

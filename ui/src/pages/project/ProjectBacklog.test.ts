@@ -86,6 +86,30 @@ describe('ProjectBacklog', () => {
     expect(page.getByTestId('load-more').query()).toBeNull();
   });
 
+  it('changes the chosen items of the sprints and the backlog together', async () => {
+    const { xfetch } = setup();
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select APP-2' }));
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select APP-1' }));
+    await expect.element(page.getByRole('status').getByText('2 selected')).toBeVisible();
+
+    await userEvent.click(page.getByTestId('bulk-edit'));
+    await page.getByRole('dialog').getByLabelText('Original estimate (hours)').fill('2.5');
+    await userEvent.click(page.getByTestId('bulk-apply'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-bulk', {
+      method: 'PUT',
+      body: { itemIds: ['1', '2'], originalEstimateHours: 2.5 },
+    });
+    await expect.poll(() => page.getByTestId('bulk-edit').query()).toBeNull();
+  });
+
+  it('has no checkboxes for those who can only look', async () => {
+    setup({ role: 'VIEWER' });
+
+    await expect.element(page.getByRole('link', { name: 'APP-2 Item 2' })).toBeVisible();
+    expect(page.getByRole('checkbox', { name: 'Select APP-2' }).query()).toBeNull();
+  });
+
   it('shows the active sprint, those planned and the backlog', async () => {
     setup();
 

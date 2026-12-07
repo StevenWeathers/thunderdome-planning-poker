@@ -234,9 +234,21 @@ type itemBulkRequestBody struct {
 	ReleaseID *string `json:"releaseId"`
 	SprintID  *string `json:"sprintId"`
 	// AssigneeIDs replaces the assignees, empty unassigns everyone
-	AssigneeIDs  *[]string `json:"assigneeIds"`
-	AddLabels    []string  `json:"addLabels" validate:"max=10"`
-	RemoveLabels []string  `json:"removeLabels" validate:"max=100"`
+	AssigneeIDs *[]string `json:"assigneeIds"`
+	// TypeID is the type to give the items, left out to keep what each has
+	TypeID *string `json:"typeId"`
+	// PriorityID and ParentID are empty to take the priority or parent off the items
+	PriorityID *string `json:"priorityId"`
+	ParentID   *string `json:"parentId"`
+	// StartDate and EndDate are YYYY-MM-DD, empty to clear them
+	StartDate *string `json:"startDate"`
+	EndDate   *string `json:"endDate"`
+	// OriginalEstimateHours is 0 to clear the estimates
+	OriginalEstimateHours *float64 `json:"originalEstimateHours"`
+	// CustomFields are the values to set by field ID, null clearing a field
+	CustomFields map[string]any `json:"customFields" validate:"max=50"`
+	AddLabels    []string       `json:"addLabels" validate:"max=10"`
+	RemoveLabels []string       `json:"removeLabels" validate:"max=100"`
 	// Archive archives the items and those under them, after any other changes
 	Archive bool `json:"archive"`
 }
@@ -244,7 +256,9 @@ type itemBulkRequestBody struct {
 // handleProjectItemBulk changes several work items at once
 //
 //	@Summary		Bulk Change Project Items
-//	@Description	makes the same changes to up to 500 work items, or archives them. Nothing changes when any item can't be.
+//	@Description	makes the same changes to up to 500 work items, or archives them. They can be given a
+//	@Description	status, type, priority, parent, release, sprint, assignees, dates, original estimate and custom field values, and
+//	@Description	labels can be added or removed. Nothing changes when any item can't be changed.
 //	@Tags			workItem
 //	@Accept			json
 //	@Produce		json
@@ -275,6 +289,7 @@ func (s *Service) handleProjectItemBulk() http.HandlerFunc {
 		}
 		for value, rules := range map[*string]string{
 			body.StatusID: "required,uuid", body.ReleaseID: "omitempty,uuid", body.SprintID: "omitempty,uuid",
+			body.TypeID: "required,uuid", body.PriorityID: "omitempty,uuid", body.ParentID: "omitempty,uuid",
 		} {
 			if value != nil {
 				errs = append(errs, validate.Var(*value, rules))
@@ -287,7 +302,9 @@ func (s *Service) handleProjectItemBulk() http.HandlerFunc {
 		change := thunderdome.ItemBulkChange{
 			StatusID: body.StatusID, ReleaseID: body.ReleaseID, SprintID: body.SprintID,
 			AssigneeIDs: body.AssigneeIDs, AddLabels: body.AddLabels, RemoveLabels: body.RemoveLabels,
-			Archive: body.Archive,
+			Archive: body.Archive, TypeID: body.TypeID, PriorityID: body.PriorityID, ParentID: body.ParentID,
+			StartDate: body.StartDate, EndDate: body.EndDate, OriginalEstimateHours: body.OriginalEstimateHours,
+			CustomFields: body.CustomFields,
 		}
 		if !change.Edits() && !change.Archive {
 			errs = append(errs, errors.New("nothing to change"))

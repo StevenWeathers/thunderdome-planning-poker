@@ -23082,7 +23082,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/item-bulk": {
             "put": {
-                "description": "makes the same changes to up to 500 work items, or archives them. Nothing changes when any item can't be.",
+                "description": "makes the same changes to up to 500 work items, or archives them. They can be given a\nstatus, type, priority, parent, release, sprint, assignees, dates, original estimate and custom field values, and\nlabels can be added or removed. Nothing changes when any item can't be changed.",
                 "consumes": [
                     "application/json"
                 ],
@@ -49410,6 +49410,14 @@ const docTemplate = `{
                         "type": "string"
                     }
                 },
+                "customFields": {
+                    "description": "CustomFields are the values to set by field ID, null clearing a field",
+                    "type": "object",
+                    "additionalProperties": {}
+                },
+                "endDate": {
+                    "type": "string"
+                },
                 "itemIds": {
                     "description": "ItemIDs holds at most thunderdome.ItemBulkMaxItems",
                     "type": "array",
@@ -49417,6 +49425,17 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                },
+                "originalEstimateHours": {
+                    "description": "OriginalEstimateHours is 0 to clear the estimates",
+                    "type": "number"
+                },
+                "parentId": {
+                    "type": "string"
+                },
+                "priorityId": {
+                    "description": "PriorityID and ParentID are empty to take the priority or parent off the items",
+                    "type": "string"
                 },
                 "releaseId": {
                     "description": "ReleaseID and SprintID are empty to take the items out of their release or sprint",
@@ -49432,8 +49451,16 @@ const docTemplate = `{
                 "sprintId": {
                     "type": "string"
                 },
+                "startDate": {
+                    "description": "StartDate and EndDate are YYYY-MM-DD, empty to clear them",
+                    "type": "string"
+                },
                 "statusId": {
                     "description": "StatusID, ReleaseID, SprintID and AssigneeIDs are left out to keep what each item has",
+                    "type": "string"
+                },
+                "typeId": {
+                    "description": "TypeID is the type to give the items, left out to keep what each has",
                     "type": "string"
                 }
             }

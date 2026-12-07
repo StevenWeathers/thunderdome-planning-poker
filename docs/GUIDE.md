@@ -1137,6 +1137,13 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   longer assigned or watching. Types, statuses and priorities the new project lacks under the same key are matched
   by you in the dialog, or copied into the project's owner if you manage it. When subscriptions are enabled the source
   or the target project must be subscribed.
+- Tick the boxes beside items on the **Work items** page, the **Board** or the **Backlog** and choose **Edit selected** to
+  change them together: status, type, priority, parent, assignees, sprint, release, start and end date, original
+  estimate, custom fields, and labels to add or remove. Each box starts at **Don't change**, and dates, the estimate
+  and custom fields have **Clear** to empty them. A parent can be chosen when the items, or the type chosen for them,
+  are on one hierarchy level. Items are changed by the same rules as one by one (workflow, hierarchy, release and sprint
+  rules), and when any of up to 500 items can't be changed none is. Viewers have no boxes. The API is `PUT
+  /api/projects/{projectId}/item-bulk`.
 - The work item list and board can be filtered by type, status, priority, assignee, reporter, parent (the items under
   it), label, release, sprint, flag and state, and searched. The filters are in the page's address, so copying it
   shares the view and reloading keeps it. **Save view** names the filters that are set, and the **Saved views** box

@@ -213,59 +213,86 @@ func (s *Service) SetItemCustomFields(ctx context.Context, projectID string, ite
 		if err := ensureActive(ctx, tx, projectID, itemID); err != nil {
 			return err
 		}
-		fields, err := s.projectCustomFields(ctx, tx, projectID)
+		normal, err := s.normalizeCustomFields(ctx, tx, projectID, values)
 		if err != nil {
 			return err
 		}
 
-		var stored []byte
-		if err := tx.QueryRowContext(ctx,
-			`SELECT custom_fields FROM thunderdome.project_item WHERE id = $1 FOR UPDATE`, itemID,
-		).Scan(&stored); err != nil {
-			return fmt.Errorf("get item custom fields error: %w", err)
-		}
-		held := make(map[string]any)
-		if err := json.Unmarshal(stored, &held); err != nil {
-			return fmt.Errorf("read item custom fields error: %w", err)
-		}
+		result, err = writeCustomFields(ctx, tx, itemID, normal)
 
-		for id, value := range values {
-			var field *thunderdome.CustomField
-			for _, candidate := range fields {
-				if candidate.ID == id {
-					field = candidate
-				}
-			}
-			if field == nil {
-				return thunderdome.ErrCustomFieldValueInvalid
-			}
-			normal, err := field.NormalizeValue(value)
-			if err != nil {
-				return err
-			}
-			if normal == nil {
-				delete(held, id)
-			} else {
-				held[id] = normal
-			}
-		}
-
-		out, err := json.Marshal(held)
-		if err != nil {
-			return fmt.Errorf("write item custom fields error: %w", err)
-		}
-		if _, err := tx.ExecContext(ctx,
-			`UPDATE thunderdome.project_item SET custom_fields = $2, updated_at = NOW() WHERE id = $1`, itemID, out,
-		); err != nil {
-			return fmt.Errorf("set item custom fields error: %w", err)
-		}
-		result = held
-
-		return nil
+		return err
 	})
 	if err != nil {
 		return nil, err
 	}
 
 	return result, nil
+}
+
+// normalizeCustomFields checks values against the custom fields the project has, giving them as the fields hold them
+func (s *Service) normalizeCustomFields(ctx context.Context, tx *sql.Tx, projectID string, values map[string]any,
+) (map[string]any, error) {
+	if len(values) == 0 {
+		return nil, nil
+	}
+	fields, err := s.projectCustomFields(ctx, tx, projectID)
+	if err != nil {
+		return nil, err
+	}
+
+	normalized := make(map[string]any, len(values))
+	for id, value := range values {
+		var field *thunderdome.CustomField
+		for _, candidate := range fields {
+			if candidate.ID == id {
+				field = candidate
+			}
+		}
+		if field == nil {
+			return nil, thunderdome.ErrCustomFieldValueInvalid
+		}
+		normal, err := field.NormalizeValue(value)
+		if err != nil {
+			return nil, err
+		}
+		normalized[id] = normal
+	}
+
+	return normalized, nil
+}
+
+// writeCustomFields puts normalized values over those an item holds, a nil one clearing its field, and returns all
+// the item holds
+func writeCustomFields(ctx context.Context, tx *sql.Tx, itemID string, values map[string]any,
+) (map[string]any, error) {
+	var stored []byte
+	if err := tx.QueryRowContext(ctx,
+		`SELECT custom_fields FROM thunderdome.project_item WHERE id = $1 FOR UPDATE`, itemID,
+	).Scan(&stored); err != nil {
+		return nil, fmt.Errorf("get item custom fields error: %w", err)
+	}
+	held := make(map[string]any)
+	if err := json.Unmarshal(stored, &held); err != nil {
+		return nil, fmt.Errorf("read item custom fields error: %w", err)
+	}
+
+	for id, normal := range values {
+		if normal == nil {
+			delete(held, id)
+		} else {
+			held[id] = normal
+		}
+	}
+
+	out, err := json.Marshal(held)
+	if err != nil {
+		return nil, fmt.Errorf("write item custom fields error: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE thunderdome.project_item SET custom_fields = $2, updated_at = NOW() WHERE id = $1`, itemID, out,
+	); err != nil {
+		return nil, fmt.Errorf("set item custom fields error: %w", err)
+	}
+
+	return held, nil
 }
