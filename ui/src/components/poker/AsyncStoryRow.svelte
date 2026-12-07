@@ -83,6 +83,8 @@
   let element: HTMLElement | undefined = $state();
 
   let open = $derived(!collapsed || live);
+  let decided = $derived(story.points !== '');
+  // once a final score is set the vote tiles and discussion flag are noise; the voters stay in the details
   let results = $derived(reveal ? voteResults(story, points) : []);
   let participants = $derived(users.filter(u => u.active && !u.spectator));
   let votedCount = $derived(participants.filter(u => story.votes.some(v => v.warriorId === u.id)).length);
@@ -138,7 +140,7 @@
 
     {#if live}
       <span class="font-bold text-blue-700 dark:text-sky-300">{$LL.asyncRevoting()}</span>
-    {:else if reveal}
+    {:else if reveal && !decided}
       {#if results.length === 0}
         <span class="text-sm text-gray-600 dark:text-gray-400">{$LL.asyncNoVotes()}</span>
       {/if}
@@ -157,7 +159,7 @@
       {/if}
     {/if}
 
-    {#if story.points !== ''}
+    {#if decided}
       <span
         class="font-bold text-green-600 dark:text-lime-400 border border-green-500 dark:border-lime-400 rounded px-2 py-1"
         data-testid="plan-points"

@@ -77,7 +77,7 @@
   let canReorder = $derived(canManage && phase !== 'review');
   let deadlinePassed = $derived(!!deadline && new Date(deadline).getTime() <= now);
   let votedCount = $derived(plans.filter(p => ownVotes[p.id]).length);
-  let discussionCount = $derived(plans.filter(p => !p.active && needsDiscussion(p)).length);
+  let discussionCount = $derived(plans.filter(p => !p.active && p.points === '' && needsDiscussion(p)).length);
   let totalPoints = $derived(
     plans.reduce((total, story) => {
       const value = story.points === '1/2' ? 0.5 : Number(story.points);

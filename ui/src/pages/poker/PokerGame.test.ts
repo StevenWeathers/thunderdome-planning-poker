@@ -158,6 +158,30 @@ describe('Async poker game', () => {
     expect(sent()).toEqual([{ type: 'finalize_plan', value: JSON.stringify({ planId: 'a', planPoints: '2' }) }]);
   });
 
+  it('shows only the final score once a story is pointed', () => {
+    const container = setup('facilitator', {
+      asyncPhase: 'review',
+      plans: [
+        story('a', { voter: '1', facilitator: '3' }, { points: '2' }),
+        story('b', { voter: '1', facilitator: '3' }),
+        story('c', { voter: '2', facilitator: '2' }),
+      ],
+    });
+
+    // decided after discussion: no vote tiles, no flag, just the score
+    expect(container.querySelector(`${row('a')} [data-testid="async-result"]`)).toBeNull();
+    expect(container.querySelector(`${row('a')} [data-testid="async-needs-discussion"]`)).toBeNull();
+    expect(container.querySelector(`${row('a')} [data-testid="plan-points"]`)?.textContent?.trim()).toBe('2');
+    // still open for discussion, or agreed but not yet pointed
+    expect(container.querySelectorAll(`${row('b')} [data-testid="async-result"]`)).toHaveLength(2);
+    expect(container.querySelector(`${row('b')} [data-testid="async-needs-discussion"]`)).not.toBeNull();
+    expect(container.querySelectorAll(`${row('c')} [data-testid="async-result"]`)).toHaveLength(1);
+    // a pointed story no longer counts as needing discussion
+    expect(find(container, 'async-summary')?.textContent).toContain('1 of 3 stories need discussion');
+    // the facilitator can still revote it
+    expect(container.querySelector(`${row('a')} [data-testid="async-revote"]`)).not.toBeNull();
+  });
+
   it('shows every story in full until it is collapsed', () => {
     const container = setup('facilitator', { asyncPhase: 'review' });
     const details = () => container.querySelectorAll('[data-testid="async-story-details"]');
