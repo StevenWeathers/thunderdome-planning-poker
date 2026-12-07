@@ -69,6 +69,10 @@ type editRetroStub struct {
 	limits          thunderdome.RetroPhaseLimits
 }
 
+func (s *editRetroStub) RetroGetByID(string, string) (*thunderdome.Retro, error) {
+	return &thunderdome.Retro{AnonymousItems: true, Items: make([]*thunderdome.RetroItem, 0)}, nil
+}
+
 func (s *editRetroStub) EditRetro(_ string, _ string, _ string, facilitatorCode string, _ int, _ string, _ bool, _ bool, flow thunderdome.RetroFlowSettings) error {
 	s.facilitatorCode = facilitatorCode
 	s.limits = flow.PhaseLimits

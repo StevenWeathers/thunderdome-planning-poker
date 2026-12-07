@@ -4,6 +4,7 @@ import { render } from 'vitest-browser-svelte';
 
 import { user } from '../../stores';
 import RetroFeedbackItem from './RetroFeedbackItem.svelte';
+import { showAuthorsKey } from './showAuthors';
 
 const baseUser = {
   id: 'user-1',
@@ -40,6 +41,7 @@ const setup = (overrides?: {
   phase?: string;
   feedbackVisibility?: string;
   isFacilitator?: boolean;
+  showAuthors?: boolean;
   sendSocketEvent?: (event: string, value: any) => void;
 }) => {
   const {
@@ -47,6 +49,7 @@ const setup = (overrides?: {
     phase = 'group',
     feedbackVisibility = 'visible',
     isFacilitator = false,
+    showAuthors = false,
     sendSocketEvent = vi.fn(),
   } = overrides || {};
 
@@ -58,13 +61,19 @@ const setup = (overrides?: {
   return {
     sendSocketEvent,
     ...render(RetroFeedbackItem, {
-      item,
-      phase,
-      feedbackVisibility,
-      isFacilitator,
-      sendSocketEvent,
-      users: [],
-      columnColors: {},
+      context: new Map([[showAuthorsKey, () => showAuthors]]),
+      props: {
+        item,
+        phase,
+        feedbackVisibility,
+        isFacilitator,
+        sendSocketEvent,
+        users: [
+          { id: 'user-1', name: 'Alex Doe' },
+          { id: 'user-2', name: 'Sam Roe' },
+        ],
+        columnColors: {},
+      },
     }),
   };
 };
@@ -186,6 +195,47 @@ describe('RetroFeedbackItem component tags', () => {
   });
 });
 
+describe('RetroFeedbackItem component hidden feedback', () => {
+  it('shows others only that their feedback is hidden, and none of it is in the page', () => {
+    setup({
+      item: { ...baseItem, userId: 'user-2', content: '' },
+      phase: 'brainstorm',
+      feedbackVisibility: 'hidden',
+    });
+
+    const content = page.getByTestId('retro-feedback-item-content').element();
+    expect(content.textContent?.trim()).toBe('Feedback Hidden');
+  });
+
+  it('shows the author their own feedback', () => {
+    setup({ item: { ...baseItem, content: 'My words' }, phase: 'brainstorm', feedbackVisibility: 'hidden' });
+
+    expect(page.getByTestId('retro-feedback-item-content').element()).toHaveTextContent('My words');
+  });
+
+  it('stops others commenting on feedback they cannot read', () => {
+    setup({
+      item: { ...baseItem, userId: 'user-2', content: '' },
+      phase: 'brainstorm',
+      feedbackVisibility: 'hidden',
+    });
+
+    expect(page.getByTestId('retro-feedback-item-comments').element().closest('button')).toBeDisabled();
+  });
+
+  it('lets the author comment on their own feedback', () => {
+    setup({ item: { ...baseItem, content: 'My words' }, phase: 'brainstorm', feedbackVisibility: 'hidden' });
+
+    expect(page.getByTestId('retro-feedback-item-comments').element().closest('button')).toBeEnabled();
+  });
+
+  it('lets others comment once brainstorming is over', () => {
+    setup({ item: { ...baseItem, userId: 'user-2' }, phase: 'group', feedbackVisibility: 'hidden' });
+
+    expect(page.getByTestId('retro-feedback-item-comments').element().closest('button')).toBeEnabled();
+  });
+});
+
 describe('RetroFeedbackItem component editing', () => {
   const edit = () => page.getByTestId('retro-feedback-item-edit');
   const remove = () => page.getByRole('button', { name: 'Delete feedback' });
@@ -275,5 +325,33 @@ describe('RetroFeedbackItem component editing', () => {
     await page.getByTestId('retro-feedback-item-edit-save').click();
 
     await expect.element(page.getByTestId('retro-feedback-item-edit-input')).toHaveValue('Lost words');
+  });
+});
+
+describe('RetroFeedbackItem component author', () => {
+  const author = () => page.getByTestId('retro-feedback-item-author').query();
+
+  it('names who wrote the card', () => {
+    setup({ item: { ...baseItem, userId: 'user-2' }, showAuthors: true });
+
+    expect(page.getByTestId('retro-feedback-item-author').element()).toHaveTextContent('Sam Roe');
+  });
+
+  it('names no one when the retro is anonymous', () => {
+    setup({ item: { ...baseItem, userId: 'user-2' }, showAuthors: false });
+
+    expect(author()).toBeNull();
+  });
+
+  it('names no one when the server left the author off', () => {
+    setup({ item: { ...baseItem, userId: '' }, showAuthors: true });
+
+    expect(author()).toBeNull();
+  });
+
+  it('names no one it does not know', () => {
+    setup({ item: { ...baseItem, userId: 'user-9' }, showAuthors: true });
+
+    expect(author()).toBeNull();
   });
 });

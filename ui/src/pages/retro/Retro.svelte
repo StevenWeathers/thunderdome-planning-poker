@@ -23,6 +23,7 @@
   import Watchers from '../../components/global/Watchers.svelte';
   import type { Watcher } from '../../types/user';
   import { provideViewOnly } from '../../components/global/viewOnly';
+  import { provideShowAuthors } from '../../components/retro/showAuthors';
   import { provideIssueLinks } from '../../components/integration/issueLinks';
   import SessionWorkItemBadge from '../../components/integration/SessionWorkItemBadge.svelte';
   import UserCard from '../../components/retro/UserCard.svelte';
@@ -90,6 +91,7 @@
     },
     allowCumulativeVoting: false,
     hideVotesDuringVoting: false,
+    anonymousItems: false,
   });
   const tagSuggestions = $derived(buildTagSuggestions(retro.tagOptions, retro.items));
   setTagSuggestions(() => tagSuggestions);
@@ -97,6 +99,7 @@
   let viewOnly = $state(false);
   let watchers: Watcher[] = $state([]);
   provideViewOnly(() => viewOnly);
+  provideShowAuthors(() => !retro.anonymousItems);
   // xfetch and the others are the same for the life of the page
   const issueLinks = provideIssueLinks(
     () => `/api/retros/${retroId}`,
@@ -424,6 +427,14 @@
         retro.maxVotes = revisedRetro.maxVotes;
         retro.phase_auto_advance = revisedRetro.phase_auto_advance;
         retro.hideVotesDuringVoting = revisedRetro.hideVotesDuringVoting;
+        retro.anonymousItems = revisedRetro.anonymousItems ?? retro.anonymousItems;
+        // the server sends the items again as they are now shown to this person
+        if (Array.isArray(revisedRetro.items)) {
+          retro.items = revisedRetro.items;
+          if (retro.phase !== 'brainstorm') {
+            groupedItems = organizeItemsByGroup();
+          }
+        }
         retro.phaseTimeLimits = revisedRetro.phaseTimeLimits ?? { brainstorm: 0, group: 0, vote: 0, action: 0 };
         if (typeof revisedRetro.allowCumulativeVoting === 'boolean') {
           retro.allowCumulativeVoting = revisedRetro.allowCumulativeVoting;
@@ -857,10 +868,17 @@
     class="px-6 py-2 bg-gray-100 dark:bg-gray-800 border-b border-t border-gray-400 dark:border-gray-700 flex
         flex-wrap gap-y-2 print:hidden"
   >
-    <div class="grow">
+    <div class="grow flex flex-wrap items-center gap-x-3">
       <h1 class="text-3xl font-bold leading-tight dark:text-gray-200">
         {retro.name}
       </h1>
+      {#if retro.anonymousItems}
+        <span
+          class="text-sm font-semibold px-2 py-0.5 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+          title={$LL.retroAnonymousItemsHelp()}
+          data-testid="retro-anonymous-badge">{$LL.retroAnonymousBadge()}</span
+        >
+      {/if}
     </div>
     <div class="flex justify-end space-x-2">
       <div>
@@ -1202,6 +1220,7 @@
     brainstormVisibility={retro.brainstormVisibility}
     phaseAutoAdvance={retro.phase_auto_advance}
     hideVotesDuringVoting={retro.hideVotesDuringVoting}
+    anonymousItems={retro.anonymousItems}
     phaseTimeLimits={retro.phaseTimeLimits}
     allowCumulativeVoting={retro.allowCumulativeVoting}
   />

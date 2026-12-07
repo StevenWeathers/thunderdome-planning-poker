@@ -12,6 +12,7 @@
   import type { ProjectTeam } from '../../types/project';
   import Checkbox from '../forms/Checkbox.svelte';
   import PhaseFlowSettings from './PhaseFlowSettings.svelte';
+  import AnonymousItemsSetting from './AnonymousItemsSetting.svelte';
   import SelectWithSubtext from '../forms/SelectWithSubtext.svelte';
   import { validateUserIsAdmin } from '../../validationUtils';
   import { Crown, Lock } from '@lucide/svelte';
@@ -54,6 +55,7 @@
     phaseAutoAdvance: true,
     allowCumulativeVoting: false,
     hideVotesDuringVoting: false,
+    anonymousItems: true,
     skipPrimeDirective: false,
   };
   let retroSettings = $state({ ...defaultRetroSettings });
@@ -68,10 +70,6 @@
     {
       label: $LL.brainstormVisibilityLabelVisible(),
       value: 'visible',
-    },
-    {
-      label: $LL.brainstormVisibilityLabelConcealed(),
-      value: 'concealed',
     },
     {
       label: $LL.brainstormVisibilityLabelHidden(),
@@ -111,6 +109,7 @@
       allowCumulativeVoting: retroSettings.allowCumulativeVoting,
       templateId: retroSettings.templateId,
       hideVotesDuringVoting: retroSettings.hideVotesDuringVoting,
+      anonymousItems: retroSettings.anonymousItems,
       skipPrimeDirective: retroSettings.skipPrimeDirective,
     };
 
@@ -457,6 +456,10 @@
         </option>
       {/each}
     </SelectInput>
+  </div>
+
+  <div class="mb-4">
+    <AnonymousItemsSetting bind:checked={retroSettings.anonymousItems} />
   </div>
 
   <PhaseFlowSettings

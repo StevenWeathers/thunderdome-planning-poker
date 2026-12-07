@@ -24,16 +24,18 @@ type retroCreateRequestBody struct {
 	PhaseTimeLimits       *thunderdome.RetroPhaseLimits `json:"phaseTimeLimits"`
 	PhaseAutoAdvance      bool                          `json:"phaseAutoAdvance"`
 	AllowCumulativeVoting bool                          `json:"allowCumulativeVoting"`
+	AnonymousItems        *bool                         `json:"anonymousItems"`
 	HideVotesDuringVoting bool                          `json:"hideVotesDuringVoting"`
 	SkipPrimeDirective    bool                          `json:"skipPrimeDirective"`
 	TemplateID            *string                       `json:"templateId"`
 	ProjectIds            []string                      `json:"projectIds"`
 }
 
-// flowSettings gathers the per phase time limits
+// flowSettings gathers the per phase time limits and whether items are anonymous
 func (nr retroCreateRequestBody) flowSettings() thunderdome.RetroFlowSettings {
 	return thunderdome.RetroFlowSettings{
-		PhaseLimits: thunderdome.LimitsOrLegacy(nr.PhaseTimeLimits, nr.PhaseTimeLimitMin),
+		PhaseLimits:    thunderdome.LimitsOrLegacy(nr.PhaseTimeLimits, nr.PhaseTimeLimitMin),
+		AnonymousItems: nr.AnonymousItems,
 	}
 }
 
@@ -122,7 +124,7 @@ func (s *Service) handleRetroCreate() http.HandlerFunc {
 			return
 		}
 
-		newRetro, err = s.RetroDataSvc.CreateRetro(ctx, userID, teamID, nr.RetroName, nr.JoinCode, nr.FacilitatorCode, nr.MaxVotes, nr.BrainstormVisibility, nr.PhaseAutoAdvance, nr.AllowCumulativeVoting, nr.HideVotesDuringVoting, nr.SkipPrimeDirective, *nr.TemplateID, nr.flowSettings())
+		newRetro, err = s.RetroDataSvc.CreateRetro(ctx, userID, teamID, nr.RetroName, nr.JoinCode, nr.FacilitatorCode, nr.MaxVotes, thunderdome.NormalizeBrainstormVisibility(nr.BrainstormVisibility), nr.PhaseAutoAdvance, nr.AllowCumulativeVoting, nr.HideVotesDuringVoting, nr.SkipPrimeDirective, *nr.TemplateID, nr.flowSettings())
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleRetroCreate error", zap.Error(err),
 				zap.String("entity_user_id", userID),
@@ -192,7 +194,8 @@ func (s *Service) handleRetroGet() http.HandlerFunc {
 			}
 		}
 
-		s.Success(w, r, http.StatusOK, re, nil)
+		// the same as over the websocket, no one is shown what the retro keeps from them
+		s.Success(w, r, http.StatusOK, re.View().RedactRetro(re, sessionUserID), nil)
 	}
 }
 

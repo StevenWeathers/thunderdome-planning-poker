@@ -50545,6 +50545,9 @@
                 "allowCumulativeVoting": {
                     "type": "boolean"
                 },
+                "anonymousItems": {
+                    "type": "boolean"
+                },
                 "brainstormVisibility": {
                     "type": "string",
                     "enum": [
@@ -50611,6 +50614,9 @@
                     "type": "boolean"
                 },
                 "allowMultipleVotes": {
+                    "type": "boolean"
+                },
+                "anonymousItems": {
                     "type": "boolean"
                 },
                 "brainstormVisibility": {
@@ -54866,6 +54872,9 @@
                 "allowCumulativeVoting": {
                     "type": "boolean"
                 },
+                "anonymousItems": {
+                    "type": "boolean"
+                },
                 "brainstormVisibility": {
                     "type": "string"
                 },
@@ -55211,6 +55220,9 @@
                     "type": "boolean"
                 },
                 "allowMultipleVotes": {
+                    "type": "boolean"
+                },
+                "anonymousItems": {
                     "type": "boolean"
                 },
                 "brainstormVisibility": {

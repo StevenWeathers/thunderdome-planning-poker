@@ -605,6 +605,9 @@ func (s *Service) advancePhase(
 		return nil, nil, err, false
 	}
 
+	// the redactor reads the phase this event is about
+	s.views.set(RetroID, retro.View())
+
 	updatedItems, _ := json.Marshal(retro)
 	msg := wshub.CreateSocketEvent("phase_updated", string(updatedItems), "")
 
@@ -741,6 +744,9 @@ func (s *Service) EditRetro(ctx context.Context, RetroID string, UserID string, 
 		PhaseAutoAdvance      bool   `json:"phase_auto_advance"`
 		HideVotesDuringVoting bool   `json:"hideVotesDuringVoting"`
 		AllowCumulativeVoting *bool  `json:"allowCumulativeVoting"`
+		AnonymousItems        *bool  `json:"anonymousItems"`
+		// Items are not taken from the editor, they go to everyone as the retro has them after the edit
+		Items []*thunderdome.RetroItem `json:"items,omitempty"`
 		// PhaseTimeLimitMin is the brainstorm limit of clients that don't send PhaseTimeLimits
 		PhaseTimeLimitMin int                           `json:"phaseTimeLimitMin"`
 		PhaseTimeLimits   *thunderdome.RetroPhaseLimits `json:"phaseTimeLimits"`
@@ -761,16 +767,28 @@ func (s *Service) EditRetro(ctx context.Context, RetroID string, UserID string, 
 		rb.JoinCode,
 		rb.FacilitatorCode,
 		rb.MaxVotes,
-		rb.BrainstormVisibility,
+		thunderdome.NormalizeBrainstormVisibility(rb.BrainstormVisibility),
 		rb.PhaseAutoAdvance,
 		rb.HideVotesDuringVoting,
 		thunderdome.RetroFlowSettings{
 			PhaseLimits:           limits,
 			AllowCumulativeVoting: rb.AllowCumulativeVoting,
+			AnonymousItems:        rb.AnonymousItems,
 		},
 	)
 	if err != nil {
 		return nil, nil, err, false
+	}
+
+	// the visibility or anonymity may have changed, so everyone gets the items again as they are now shown
+	rb.Items = nil
+	if edited, getErr := s.RetroService.RetroGetByID(RetroID, UserID); getErr != nil {
+		s.views.forget(RetroID)
+		s.logger.Ctx(ctx).Error("error reading retro after edit", zap.Error(getErr), zap.String("retro_id", RetroID))
+	} else {
+		s.views.set(RetroID, edited.View())
+		rb.AnonymousItems = &edited.AnonymousItems
+		rb.Items = edited.Items
 	}
 
 	// this is broadcast to every participant, only facilitators may know the code

@@ -16,6 +16,7 @@ export type Retro = {
   groups: Array<RetroGroup>;
   id: string;
   items: Array<RetroItem>;
+  anonymousItems: boolean;
   joinCode: string;
   maxVotes: number;
   name: string;

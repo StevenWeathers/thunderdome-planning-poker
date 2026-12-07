@@ -4,6 +4,7 @@
   import LL from '../../i18n/i18n-svelte';
   import Checkbox from '../forms/Checkbox.svelte';
   import PhaseFlowSettings from './PhaseFlowSettings.svelte';
+  import AnonymousItemsSetting from './AnonymousItemsSetting.svelte';
   import { Crown, Lock } from '@lucide/svelte';
   import TextInput from '../forms/TextInput.svelte';
   import GenerateCodeButton from '../forms/GenerateCodeButton.svelte';
@@ -42,6 +43,7 @@
       phaseTimeLimits: { brainstorm: 0, group: 0, vote: 0, action: 0 },
       phaseAutoAdvance: true,
       allowCumulativeVoting: false,
+      anonymousItems: true,
       skipPrimeDirective: false,
       templateId: null,
       joinCode: '',
@@ -54,10 +56,6 @@
     {
       label: $LL.brainstormVisibilityLabelVisible(),
       value: 'visible',
-    },
-    {
-      label: $LL.brainstormVisibilityLabelConcealed(),
-      value: 'concealed',
     },
     {
       label: $LL.brainstormVisibilityLabelHidden(),
@@ -124,6 +122,8 @@
         />
       </div>
     </div>
+
+    <AnonymousItemsSetting bind:checked={retroSettings.anonymousItems} />
 
     <div>
       <Checkbox

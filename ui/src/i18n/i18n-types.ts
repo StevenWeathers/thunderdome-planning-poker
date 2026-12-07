@@ -348,10 +348,6 @@ type RootTranslation = {
 	 */
 	brainstormPhaseFeedbackVisibility: string
 	/**
-	 * F​e​e​d​b​a​c​k​ ​C​o​n​c​e​a​l​e​d
-	 */
-	brainstormVisibilityLabelConcealed: string
-	/**
 	 * F​e​e​d​b​a​c​k​ ​H​i​d​d​e​n
 	 */
 	brainstormVisibilityLabelHidden: string
@@ -1921,9 +1917,17 @@ type RootTranslation = {
 	 */
 	retroDeleted: string
 	/**
-	 * F​e​e​d​b​a​c​k​ ​C​o​n​c​e​a​l​e​d
+	 * A​n​o​n​y​m​o​u​s
 	 */
-	retroFeedbackConcealed: string
+	retroAnonymousBadge: string
+	/**
+	 * N​o​b​o​d​y​ ​i​s​ ​s​h​o​w​n​ ​w​h​o​ ​w​r​o​t​e​ ​a​ ​c​a​r​d​,​ ​f​a​c​i​l​i​t​a​t​o​r​s​ ​i​n​c​l​u​d​e​d​.​ ​Y​o​u​ ​c​a​n​ ​s​t​i​l​l​ ​s​e​e​ ​a​n​d​ ​c​h​a​n​g​e​ ​y​o​u​r​ ​o​w​n​.
+	 */
+	retroAnonymousItemsHelp: string
+	/**
+	 * A​n​o​n​y​m​o​u​s​ ​f​e​e​d​b​a​c​k
+	 */
+	retroAnonymousItemsLabel: string
 	/**
 	 * F​e​e​d​b​a​c​k​ ​H​i​d​d​e​n
 	 */
@@ -12262,10 +12266,6 @@ export type TranslationFunctions = {
 	 */
 	brainstormPhaseFeedbackVisibility: () => LocalizedString
 	/**
-	 * Feedback Concealed
-	 */
-	brainstormVisibilityLabelConcealed: () => LocalizedString
-	/**
 	 * Feedback Hidden
 	 */
 	brainstormVisibilityLabelHidden: () => LocalizedString
@@ -13814,9 +13814,17 @@ export type TranslationFunctions = {
 	 */
 	retroDeleted: () => LocalizedString
 	/**
-	 * Feedback Concealed
+	 * Anonymous
 	 */
-	retroFeedbackConcealed: () => LocalizedString
+	retroAnonymousBadge: () => LocalizedString
+	/**
+	 * Nobody is shown who wrote a card, facilitators included. You can still see and change your own.
+	 */
+	retroAnonymousItemsHelp: () => LocalizedString
+	/**
+	 * Anonymous feedback
+	 */
+	retroAnonymousItemsLabel: () => LocalizedString
 	/**
 	 * Feedback Hidden
 	 */

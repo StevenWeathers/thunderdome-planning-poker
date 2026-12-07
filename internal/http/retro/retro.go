@@ -53,6 +53,7 @@ type RetroDataSvc interface {
 	RetroAutoAdvancePhase(retroID string, phase string) (*thunderdome.Retro, error)
 	RetroExtendPhaseTime(ctx context.Context, retroID string, minutes int) (time.Time, error)
 	GetRetroPhaseGuard(ctx context.Context, retroID string, userID string) (thunderdome.RetroPhaseGuard, error)
+	GetRetroView(ctx context.Context, retroID string) (thunderdome.RetroView, error)
 	RetroDelete(retroID string) error
 	GetRetroUserActiveStatus(retroID string, userID string) error
 	GetRetroFacilitatorCode(retroID string) (string, error)
@@ -108,6 +109,7 @@ type Service struct {
 	EmailService          EmailService
 	hub                   *wshub.Hub
 	claims                *claims
+	views                 views
 }
 
 // New returns a new retro with websocket hub/client and event handlers
@@ -194,6 +196,8 @@ func New(
 		s.RetroService.RetroConfirmFacilitator,
 		s.RetreatUser,
 	)
+
+	s.hub.SetRedactor(s.redact)
 
 	go s.hub.Run()
 

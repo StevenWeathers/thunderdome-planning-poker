@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 
 import EditRetro from './EditRetro.svelte';
@@ -21,6 +21,22 @@ describe('EditRetro component', () => {
     await page.getByRole('button', { name: 'Save' }).click();
 
     expect(handleRetroEdit).toHaveBeenCalledWith(expect.objectContaining({ joinCode, facilitatorCode }));
+  });
+
+  it('saves whether feedback is anonymous', async () => {
+    const handleRetroEdit = vi.fn();
+    render(EditRetro, { handleRetroEdit, retroName: 'Retro', anonymousItems: false });
+
+    await userEvent.click(page.getByLabelText('Anonymous feedback'));
+    await page.getByRole('button', { name: 'Save' }).click();
+
+    expect(handleRetroEdit).toHaveBeenCalledWith(expect.objectContaining({ anonymousItems: true }));
+  });
+
+  it('shows a retro that is anonymous as such', async () => {
+    render(EditRetro, { handleRetroEdit: vi.fn(), retroName: 'Retro', anonymousItems: true });
+
+    await expect.element(page.getByLabelText('Anonymous feedback')).toBeChecked();
   });
 
   it('saves the per phase time limits and cumulative voting', async () => {

@@ -155,7 +155,10 @@ func (s *Service) ServeWs() http.HandlerFunc {
 			}
 			retro.TagOptions = tagOptions
 
-			Retro, _ := json.Marshal(retro)
+			// what this retro keeps from its people is kept from this one too
+			view := retro.View()
+			s.views.set(roomID, view)
+			Retro, _ := json.Marshal(view.RedactRetro(retro, user.ID))
 			initEvent := wshub.CreateSocketEvent("init", string(Retro), user.ID)
 			_ = sub.Conn.Write(websocket.TextMessage, initEvent)
 

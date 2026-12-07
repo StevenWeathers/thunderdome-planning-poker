@@ -66,6 +66,7 @@ func (d *Service) CreateRetro(
 		TemplateID:            templateID,
 		AllowCumulativeVoting: allowCumulativeVoting,
 		HideVotesDuringVoting: hideVotesDuringVoting,
+		AnonymousItems:        flow.Anonymous(),
 	}
 
 	if joinCode != "" {
@@ -95,12 +96,12 @@ func (d *Service) CreateRetro(
 		INSERT INTO thunderdome.retro (
 			owner_id, team_id, name, phase, join_code, facilitator_code,
 			max_votes, brainstorm_visibility, phase_time_limits, phase_auto_advance,
-			allow_cumulative_voting, hide_votes_during_voting, template_id
+			allow_cumulative_voting, hide_votes_during_voting, template_id, anonymous_items
 		)
-		VALUES ($1, NULLIF($2::text, '')::uuid, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+		VALUES ($1, NULLIF($2::text, '')::uuid, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
 		RETURNING id, created_date, updated_date;
 	`, ownerID, teamID, retroName, phase, encryptedJoinCode, encryptedFacilitatorCode, maxVotes, brainstormVisibility,
-		flow.PhaseLimits, phaseAutoAdvance, allowCumulativeVoting, hideVotesDuringVoting, templateID,
+		flow.PhaseLimits, phaseAutoAdvance, allowCumulativeVoting, hideVotesDuringVoting, templateID, flow.Anonymous(),
 	).Scan(
 		&retro.ID, &retro.CreatedDate, &retro.UpdatedDate,
 	)
@@ -166,11 +167,12 @@ func (d *Service) EditRetro(
 	if _, err := d.DB.Exec(`UPDATE thunderdome.retro
     SET name = $2, join_code = $3, facilitator_code = $4, max_votes = $5,
         brainstorm_visibility = $6, phase_auto_advance = $7, hide_votes_during_voting = $8, phase_time_limits = $9,
-        allow_cumulative_voting = COALESCE($10, allow_cumulative_voting), updated_date = NOW()
+        allow_cumulative_voting = COALESCE($10, allow_cumulative_voting),
+        anonymous_items = COALESCE($11, anonymous_items), updated_date = NOW()
     WHERE id = $1;`,
 		retroID, retroName, encryptedJoinCode, encryptedFacilitatorCode,
 		maxVotes, brainstormVisibility, phaseAutoAdvance, hideVotesDuringVoting,
-		flow.PhaseLimits, flow.AllowCumulativeVoting,
+		flow.PhaseLimits, flow.AllowCumulativeVoting, flow.AnonymousItems,
 	); err != nil {
 		return fmt.Errorf("edit retro query error: %v", err)
 	}
@@ -204,7 +206,7 @@ func (d *Service) RetroGetByID(retroID string, userID string) (*thunderdome.Retr
 			 COALESCE(r.join_code, ''), COALESCE(r.facilitator_code, ''), r.allow_cumulative_voting,
 			r.max_votes, r.brainstorm_visibility, r.ready_users, r.created_date, r.updated_date, r.template_id,
 			CASE WHEN COUNT(rf) = 0 THEN '[]'::json ELSE array_to_json(array_agg(rf.user_id)) END AS facilitators,
-			hide_votes_during_voting,
+			hide_votes_during_voting, r.anonymous_items,
 			(SELECT row_to_json(t.*) as template FROM thunderdome.retro_template t WHERE t.id = r.template_id) AS template
 		FROM thunderdome.retro r
 		LEFT JOIN thunderdome.retro_facilitator rf ON r.id = rf.retro_id
@@ -231,6 +233,7 @@ func (d *Service) RetroGetByID(retroID string, userID string) (*thunderdome.Retr
 		&b.TemplateID,
 		&facilitators,
 		&b.HideVotesDuringVoting,
+		&b.AnonymousItems,
 		&template,
 	)
 	if err != nil {
@@ -426,9 +429,11 @@ func (d *Service) advancePhase(retroID string, phase string, requireFrom string)
 	err = tx.QueryRow(
 		`UPDATE thunderdome.retro
 			SET updated_date = NOW(), phase = $2, phase_time_start = NOW(), ready_users = '[]'::jsonb
-			WHERE id = $1 RETURNING name, phase_time_start, hide_votes_during_voting, template_id;`,
+			WHERE id = $1 RETURNING name, phase_time_start, hide_votes_during_voting, template_id,
+				brainstorm_visibility, anonymous_items;`,
 		retroID, phase,
-	).Scan(&b.Name, &b.PhaseTimeStart, &b.HideVotesDuringVoting, &b.TemplateID)
+	).Scan(&b.Name, &b.PhaseTimeStart, &b.HideVotesDuringVoting, &b.TemplateID,
+		&b.BrainstormVisibility, &b.AnonymousItems)
 	if err != nil {
 		return nil, fmt.Errorf("retro advance phase query error: %v", err)
 	}
@@ -643,4 +648,19 @@ func (d *Service) GetActiveRetros(limit int, offset int) ([]*thunderdome.Retro, 
 	}
 
 	return retros, count, nil
+}
+
+// GetRetroView reads the phase and the settings that decide how much of the retro's items a person may see
+func (d *Service) GetRetroView(ctx context.Context, retroID string) (thunderdome.RetroView, error) {
+	var v thunderdome.RetroView
+
+	err := d.DB.QueryRowContext(ctx, `
+		SELECT phase, brainstorm_visibility, anonymous_items FROM thunderdome.retro WHERE id = $1;`,
+		retroID,
+	).Scan(&v.Phase, &v.BrainstormVisibility, &v.AnonymousItems)
+	if err != nil {
+		return v, fmt.Errorf("get retro view query error: %w", err)
+	}
+
+	return v, nil
 }

@@ -19,6 +19,7 @@ type retroSettingsRequestBody struct {
 	PhaseTimeLimits       *thunderdome.RetroPhaseLimits `json:"phaseTimeLimits"`
 	PhaseAutoAdvance      bool                          `json:"phaseAutoAdvance"`
 	AllowCumulativeVoting bool                          `json:"allowCumulativeVoting"`
+	AnonymousItems        *bool                         `json:"anonymousItems"`
 	SkipPrimeDirective    bool                          `json:"skipPrimeDirective"`
 	TemplateID            *string                       `json:"templateId" validate:"omitempty,uuid"`
 	JoinCode              string                        `json:"joinCode"`
@@ -81,11 +82,12 @@ func (s *Service) handleCreateOrganizationRetroSettings() http.HandlerFunc {
 			OrganizationID:        &orgID,
 			MaxVotes:              settingsReq.MaxVotes,
 			AllowMultipleVotes:    settingsReq.AllowMultipleVotes,
-			BrainstormVisibility:  settingsReq.BrainstormVisibility,
+			BrainstormVisibility:  thunderdome.NormalizeBrainstormVisibility(settingsReq.BrainstormVisibility),
 			PhaseTimeLimit:        int16(settingsReq.limits().Brainstorm),
 			PhaseTimeLimits:       settingsReq.limits(),
 			PhaseAutoAdvance:      settingsReq.PhaseAutoAdvance,
 			AllowCumulativeVoting: settingsReq.AllowCumulativeVoting,
+			AnonymousItems:        settingsReq.anonymousItems(),
 			SkipPrimeDirective:    settingsReq.SkipPrimeDirective,
 			TemplateID:            settingsReq.TemplateID,
 			JoinCode:              settingsReq.JoinCode,
@@ -155,11 +157,12 @@ func (s *Service) handleCreateTeamRetroSettings() http.HandlerFunc {
 			TeamID:                &teamID,
 			MaxVotes:              settingsReq.MaxVotes,
 			AllowMultipleVotes:    settingsReq.AllowMultipleVotes,
-			BrainstormVisibility:  settingsReq.BrainstormVisibility,
+			BrainstormVisibility:  thunderdome.NormalizeBrainstormVisibility(settingsReq.BrainstormVisibility),
 			PhaseTimeLimit:        int16(settingsReq.limits().Brainstorm),
 			PhaseTimeLimits:       settingsReq.limits(),
 			PhaseAutoAdvance:      settingsReq.PhaseAutoAdvance,
 			AllowCumulativeVoting: settingsReq.AllowCumulativeVoting,
+			AnonymousItems:        settingsReq.anonymousItems(),
 			SkipPrimeDirective:    settingsReq.SkipPrimeDirective,
 			TemplateID:            settingsReq.TemplateID,
 			JoinCode:              settingsReq.JoinCode,
@@ -229,11 +232,12 @@ func (s *Service) handleCreateDepartmentRetroSettings() http.HandlerFunc {
 			DepartmentID:          &deptID,
 			MaxVotes:              settingsReq.MaxVotes,
 			AllowMultipleVotes:    settingsReq.AllowMultipleVotes,
-			BrainstormVisibility:  settingsReq.BrainstormVisibility,
+			BrainstormVisibility:  thunderdome.NormalizeBrainstormVisibility(settingsReq.BrainstormVisibility),
 			PhaseTimeLimit:        int16(settingsReq.limits().Brainstorm),
 			PhaseTimeLimits:       settingsReq.limits(),
 			PhaseAutoAdvance:      settingsReq.PhaseAutoAdvance,
 			AllowCumulativeVoting: settingsReq.AllowCumulativeVoting,
+			AnonymousItems:        settingsReq.anonymousItems(),
 			SkipPrimeDirective:    settingsReq.SkipPrimeDirective,
 			TemplateID:            settingsReq.TemplateID,
 			JoinCode:              settingsReq.JoinCode,
@@ -339,11 +343,12 @@ func (s *Service) handleOrganizationRetroSettingsUpdate() http.HandlerFunc {
 			OrganizationID:        &orgID,
 			MaxVotes:              settingsReq.MaxVotes,
 			AllowMultipleVotes:    settingsReq.AllowMultipleVotes,
-			BrainstormVisibility:  settingsReq.BrainstormVisibility,
+			BrainstormVisibility:  thunderdome.NormalizeBrainstormVisibility(settingsReq.BrainstormVisibility),
 			PhaseTimeLimit:        int16(settingsReq.limits().Brainstorm),
 			PhaseTimeLimits:       settingsReq.limits(),
 			PhaseAutoAdvance:      settingsReq.PhaseAutoAdvance,
 			AllowCumulativeVoting: settingsReq.AllowCumulativeVoting,
+			AnonymousItems:        settingsReq.anonymousItems(),
 			SkipPrimeDirective:    settingsReq.SkipPrimeDirective,
 			TemplateID:            settingsReq.TemplateID,
 			JoinCode:              settingsReq.JoinCode,
@@ -449,11 +454,12 @@ func (s *Service) handleTeamRetroSettingsUpdate() http.HandlerFunc {
 			TeamID:                &teamID,
 			MaxVotes:              settingsReq.MaxVotes,
 			AllowMultipleVotes:    settingsReq.AllowMultipleVotes,
-			BrainstormVisibility:  settingsReq.BrainstormVisibility,
+			BrainstormVisibility:  thunderdome.NormalizeBrainstormVisibility(settingsReq.BrainstormVisibility),
 			PhaseTimeLimit:        int16(settingsReq.limits().Brainstorm),
 			PhaseTimeLimits:       settingsReq.limits(),
 			PhaseAutoAdvance:      settingsReq.PhaseAutoAdvance,
 			AllowCumulativeVoting: settingsReq.AllowCumulativeVoting,
+			AnonymousItems:        settingsReq.anonymousItems(),
 			SkipPrimeDirective:    settingsReq.SkipPrimeDirective,
 			TemplateID:            settingsReq.TemplateID,
 			JoinCode:              settingsReq.JoinCode,
@@ -561,11 +567,12 @@ func (s *Service) handleDepartmentRetroSettingsUpdate() http.HandlerFunc {
 			DepartmentID:          &deptID,
 			MaxVotes:              settingsReq.MaxVotes,
 			AllowMultipleVotes:    settingsReq.AllowMultipleVotes,
-			BrainstormVisibility:  settingsReq.BrainstormVisibility,
+			BrainstormVisibility:  thunderdome.NormalizeBrainstormVisibility(settingsReq.BrainstormVisibility),
 			PhaseTimeLimit:        int16(settingsReq.limits().Brainstorm),
 			PhaseTimeLimits:       settingsReq.limits(),
 			PhaseAutoAdvance:      settingsReq.PhaseAutoAdvance,
 			AllowCumulativeVoting: settingsReq.AllowCumulativeVoting,
+			AnonymousItems:        settingsReq.anonymousItems(),
 			SkipPrimeDirective:    settingsReq.SkipPrimeDirective,
 			TemplateID:            settingsReq.TemplateID,
 			JoinCode:              settingsReq.JoinCode,
@@ -659,4 +666,9 @@ func (s *Service) handleGetRetroSettingsByID() http.HandlerFunc {
 
 		s.Success(w, r, http.StatusOK, settings, nil)
 	}
+}
+
+// anonymousItems is whether items are anonymous, which they are unless the request says otherwise
+func (b retroSettingsRequestBody) anonymousItems() bool {
+	return thunderdome.RetroFlowSettings{AnonymousItems: b.AnonymousItems}.Anonymous()
 }
