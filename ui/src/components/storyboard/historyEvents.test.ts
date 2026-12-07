@@ -9,6 +9,8 @@ describe('eventPhrase', () => {
     expect(eventPhrase('archive_stories', '').key).toBe('storyboardEventStoryArchived');
     expect(eventPhrase('snapshot_restored', '').key).toBe('storyboardEventSnapshotRestored');
     expect(eventPhrase('stories_imported', '').key).toBe('storyboardEventStoriesImported');
+    expect(eventPhrase('stories_moved_out', '').key).toBe('storyboardEventStoriesMovedOut');
+    expect(eventPhrase('stories_copied_in', '').key).toBe('storyboardEventStoriesCopiedIn');
   });
 
   it('calls any other change of a story a change', () => {

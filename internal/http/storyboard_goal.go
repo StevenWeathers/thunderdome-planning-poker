@@ -13,6 +13,7 @@ import (
 type storyboardGoalAddRequestBody struct {
 	Name              string  `json:"name" validate:"required,min=1"`
 	DefaultStoryColor *string `json:"defaultStoryColor"`
+	Description       string  `json:"description" validate:"max=1000"`
 }
 
 // handleStoryboardGoalAdd handles adding a goal to a storyboard
@@ -82,6 +83,7 @@ func (s *Service) handleStoryboardGoalAdd(sb *storyboard.Service) http.HandlerFu
 type storyboardGoalUpdateRequestBody struct {
 	Name              string  `json:"name" validate:"required,min=1"`
 	DefaultStoryColor *string `json:"defaultStoryColor"`
+	Description       *string `json:"description" validate:"omitempty,max=1000"`
 }
 
 // handleStoryboardGoalUpdate handles updating a goal in a storyboard
@@ -139,11 +141,13 @@ func (s *Service) handleStoryboardGoalUpdate(sb *storyboard.Service) http.Handle
 			GoalID            string  `json:"goalId"`
 			Name              string  `json:"name"`
 			DefaultStoryColor *string `json:"defaultStoryColor,omitempty"`
+			Description       *string `json:"description,omitempty"`
 		}
 		sbue := updateEvent{
 			GoalID:            goalID,
 			Name:              sbm.Name,
 			DefaultStoryColor: sbm.DefaultStoryColor,
+			Description:       sbm.Description,
 		}
 		updateEventJSON, updateEventErr := json.Marshal(sbue)
 		if updateEventErr != nil {

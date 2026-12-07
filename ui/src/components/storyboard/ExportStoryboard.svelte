@@ -120,6 +120,7 @@
     }
     storyboard.goals.forEach(g => {
       xml += `\n  <goal id="${esc(g.id)}" name="${esc(g.name)}">`;
+      if (g.description) xml += `\n    <description>${esc(g.description)}</description>`;
       g.columns.forEach(c => {
         xml += `\n    <column id="${esc(c.id)}" name="${esc(c.name)}">`;
         c.stories.forEach(s => {

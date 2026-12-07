@@ -8,6 +8,9 @@ import (
 // StoryboardStoryPointsMaxLength is the number of characters a storyboard story's points can hold
 const StoryboardStoryPointsMaxLength = 8
 
+// StoryboardGoalDescriptionMaxLength is the number of characters a storyboard goal's description can hold
+const StoryboardGoalDescriptionMaxLength = 1000
+
 // The statuses of a storyboard story, matching the categories of project work item statuses
 const (
 	StoryboardStoryStatusToDo       = ItemCategoryToDo
@@ -97,6 +100,7 @@ type Storyboard struct {
 type StoryboardGoal struct {
 	ID                string               `json:"id"`
 	Name              string               `json:"name"`
+	Description       string               `json:"description"`
 	DefaultStoryColor *string              `json:"default_story_color"`
 	Personas          []*StoryboardPersona `json:"personas"`
 	Columns           []*StoryboardColumn  `json:"columns"`

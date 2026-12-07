@@ -198,3 +198,23 @@ describe('BulkBar sending to Poker Planning', () => {
     expect(page.getByTestId('bulk-send-to-poker').query()).toBeNull();
   });
 });
+
+describe('BulkBar transfer', () => {
+  it('offers copying and moving to facilitators, who can reach the server', async () => {
+    renderBar(['s1'], { canTransfer: true, xfetch: vi.fn(), notifications: {}, storyboardId: 'sb1' });
+
+    await expect.element(page.getByTestId('bulk-transfer')).toBeEnabled();
+  });
+
+  it('leaves it out for everyone else', async () => {
+    renderBar(['s1']);
+
+    expect(page.getByTestId('bulk-transfer').query()).toBeNull();
+  });
+
+  it('has nothing to copy until stories are selected', async () => {
+    renderBar([], { canTransfer: true, xfetch: vi.fn(), notifications: {}, storyboardId: 'sb1' });
+
+    await expect.element(page.getByTestId('bulk-transfer')).toBeDisabled();
+  });
+});

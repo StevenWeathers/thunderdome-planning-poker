@@ -49,6 +49,7 @@ describe('AddGoal component', () => {
     expect(handleGoalAdd).toHaveBeenCalledWith({
       name: 'New Goal',
       defaultStoryColor: null,
+      description: '',
     });
     expect(handleGoalAdd).toHaveBeenCalledTimes(1);
     expect(handleGoalRevision).not.toHaveBeenCalled();
@@ -78,6 +79,7 @@ describe('AddGoal component', () => {
       goalId: 'goal-1',
       name: 'Revised Goal',
       defaultStoryColor: null,
+      description: '',
     });
     expect(handleGoalRevision).toHaveBeenCalledTimes(1);
     expect(handleGoalAdd).not.toHaveBeenCalled();
@@ -113,8 +115,48 @@ describe('AddGoal component', () => {
     expect(handleGoalAdd).toHaveBeenCalledWith({
       name: '',
       defaultStoryColor: null,
+      description: '',
     });
     expect(handleGoalAdd).toHaveBeenCalledTimes(1);
     expect(toggleAddGoal).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('AddGoal description', () => {
+  it('adds a goal with its description', async () => {
+    const handleGoalAdd = vi.fn();
+    render(AddGoal, { handleGoalAdd, toggleAddGoal: vi.fn() });
+
+    await userEvent.fill(page.getByLabelText('Goal name'), 'Onboarding');
+    await userEvent.fill(page.getByLabelText('Description (optional)'), '  Get people started  ');
+    await page.getByRole('button', { name: /save/i }).click();
+
+    expect(handleGoalAdd).toHaveBeenCalledWith({
+      name: 'Onboarding',
+      defaultStoryColor: null,
+      description: 'Get people started',
+    });
+  });
+
+  it('shows the description of a goal being edited and sends the change', async () => {
+    const handleGoalRevision = vi.fn();
+    render(AddGoal, {
+      handleGoalRevision,
+      toggleAddGoal: vi.fn(),
+      goalId: 'g1',
+      goalName: 'Goal',
+      goalDescription: 'Because',
+    });
+
+    await expect.element(page.getByLabelText('Description (optional)')).toHaveValue('Because');
+    await userEvent.fill(page.getByLabelText('Description (optional)'), '');
+    await page.getByRole('button', { name: /save/i }).click();
+
+    expect(handleGoalRevision).toHaveBeenCalledWith({
+      goalId: 'g1',
+      name: 'Goal',
+      defaultStoryColor: null,
+      description: '',
+    });
   });
 });

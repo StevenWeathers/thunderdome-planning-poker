@@ -24,7 +24,7 @@ func nullableStringPointer(value sql.NullString) *string {
 }
 
 // CreateStoryboardGoal adds a new goal to a Storyboard
-func (d *Service) CreateStoryboardGoal(storyboardID string, userID string, goalName string, defaultStoryColor *string) (*thunderdome.StoryboardGoal, error) {
+func (d *Service) CreateStoryboardGoal(storyboardID string, userID string, goalName string, defaultStoryColor *string, description string) (*thunderdome.StoryboardGoal, error) {
 	var betweenAkey sql.NullString
 	var logger = d.Logger.With(
 		zap.String("user_id", userID),
@@ -64,6 +64,7 @@ func (d *Service) CreateStoryboardGoal(storyboardID string, userID string, goalN
 
 	goal := thunderdome.StoryboardGoal{
 		Name:              goalName,
+		Description:       description,
 		DefaultStoryColor: defaultStoryColor,
 		Personas:          make([]*thunderdome.StoryboardPersona, 0),
 		Columns:           make([]*thunderdome.StoryboardColumn, 0),
@@ -73,9 +74,9 @@ func (d *Service) CreateStoryboardGoal(storyboardID string, userID string, goalN
 	if err := tx.QueryRow(
 		`INSERT INTO
         thunderdome.storyboard_goal
-		(storyboard_id, name, display_order, default_story_color)
-		VALUES ($1, $2, $3, $4) RETURNING id;`,
-		storyboardID, goalName, displayOrder, defaultStoryColor,
+		(storyboard_id, name, display_order, default_story_color, description)
+		VALUES ($1, $2, $3, $4, $5) RETURNING id;`,
+		storyboardID, goalName, displayOrder, defaultStoryColor, description,
 	).Scan(&goal.ID); err != nil {
 		logger.Error("create storyboard goal error",
 			zap.Error(err),
@@ -93,17 +94,20 @@ func (d *Service) CreateStoryboardGoal(storyboardID string, userID string, goalN
 }
 
 // ReviseGoalName updates the plan name by ID
-func (d *Service) ReviseGoalName(storyboardID string, userID string, goalID string, goalName string, defaultStoryColor *string) ([]*thunderdome.StoryboardGoal, error) {
+// a nil description leaves the goal's description as it is
+func (d *Service) ReviseGoalName(storyboardID string, userID string, goalID string, goalName string, defaultStoryColor *string, description *string) ([]*thunderdome.StoryboardGoal, error) {
 	if _, err := d.DB.Exec(
 		`UPDATE thunderdome.storyboard_goal
 		SET name = $2,
 			default_story_color = $3,
+			description = COALESCE($5, description),
 			updated_date = NOW()
 		WHERE id = $1 AND storyboard_id = $4;`,
 		goalID,
 		goalName,
 		defaultStoryColor,
 		storyboardID,
+		description,
 	); err != nil {
 		d.Logger.Error("update storyboard goal error", zap.Error(err))
 	}
@@ -217,6 +221,7 @@ func (d *Service) GetStoryboardGoals(storyboardID string) []*thunderdome.Storybo
             sg.id,
             sg.display_order,
             sg.name,
+			sg.description,
 			sg.default_story_color,
             COALESCE(json_agg(to_jsonb(t) - 'goal_id' ORDER BY t.display_order) FILTER (WHERE t.id IS NOT NULL), '[]') AS columns,
             (SELECT COALESCE(json_agg(to_jsonb(sp)) FILTER (WHERE gp.goal_id IS NOT NULL), '[]') AS personas
@@ -287,7 +292,7 @@ func (d *Service) GetStoryboardGoals(storyboardID string) []*thunderdome.Storybo
 				SortOrder:         "",
 				Columns:           make([]*thunderdome.StoryboardColumn, 0),
 			}
-			if err := goalRows.Scan(&sg.ID, &sg.SortOrder, &sg.Name, &defaultStoryColor, &columns, &personas); err != nil {
+			if err := goalRows.Scan(&sg.ID, &sg.SortOrder, &sg.Name, &sg.Description, &defaultStoryColor, &columns, &personas); err != nil {
 				d.Logger.Error("get_storyboard_goals query scan error", zap.Error(err))
 			} else {
 				sg.DefaultStoryColor = nullableStringPointer(defaultStoryColor)

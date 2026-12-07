@@ -662,6 +662,8 @@ alone, and other people on the storyboard see the board as they had it.
 - **Select stories** (or press `s`) to pick stories from any goal and change them together: set their color or status,
   schedule them into a release, close or reopen them, or delete them. **Select all** takes every story that is shown.
   Everyone on the storyboard sees the changes.
+- A **goal** can have a description of up to 1000 characters, set in **Goal Settings → Edit**, which shows under its name for
+  everyone. It is kept in templates, snapshots and the JSON and XML exports.
 
 #### Keyboard
 
@@ -835,6 +837,31 @@ Over REST, facilitators `POST` rows to `/api/storyboards/{id}/import` with `dryR
 downloads it. **Print or PDF** opens the print dialog with the board laid
 out for paper, where you can choose **Save as PDF**. Nothing is sent to the server, and the board is not changed.
 
+### Duplicating a storyboard
+
+Facilitators choose **Duplicate storyboard** in the storyboard menu to make a copy under a name of their own, and are
+taken to it. The copy has the goals, columns, stories with their points, colors, links, labels, criteria, due dates and
+dependencies, the releases, personas, color legend, point scale and settings. It does not have people (assignees, who
+joined), comments, attachments, the history or snapshots, archived stories, the join and facilitator codes, or links to
+projects. The copy belongs to the same team when you are on it, and you are its facilitator. Over REST, `POST
+/api/storyboards/{id}/duplicate` with an optional `name`.
+
+### Copying and moving stories to another storyboard
+
+Select stories (or press `s`) and choose **Copy or move** to send them to another storyboard that you facilitate, or to
+another column of this one when copying. Choose its goal and column; the stories go to the end of the column in the
+order they have now.
+
+- Labels and releases are matched by name, and the target gets the labels it lacks, in their colors. A story keeps its
+  assignee when the person is on the target, and its project status when both storyboards belong to the same project.
+- Points, color, link, due date, criteria and comments, with their replies and reactions, come along.
+- A **copy** makes new stories and leaves the originals, their attachments and their dependencies as they are. A
+  **move** keeps the stories themselves, so their attachments and links to Poker Planning stay with them, and lets go of
+  dependencies on stories that stay behind.
+- Stories that the board has archived can't be sent, and a storyboard's labels stay within the limit of 50.
+
+Over REST, `GET /api/storyboards/{id}/transfer-targets` lists where stories can go, and `POST
+/api/storyboards/{id}/stories/transfer` takes `targetStoryboardId`, `goalId`, `columnId`, `storyIds` and `move`.
 ### History, snapshots and the archive
 
 **Storyboard Settings → History** has three tabs.

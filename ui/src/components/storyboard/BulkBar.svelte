@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { Archive, CircleCheck, CircleDashed, Trash, Vote, X } from '@lucide/svelte';
+  import { Archive, ArrowRightLeft, CircleCheck, CircleDashed, Trash, Vote, X } from '@lucide/svelte';
   import LL from '../../i18n/i18n-svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
+  import TransferStories from './TransferStories.svelte';
   import { useBoardView } from './boardView.svelte';
   import { UNSCHEDULED } from './releases';
   import { useSendToPoker } from './sendToPoker';
@@ -13,14 +14,29 @@
     /** the stories that can be selected, those the filter lets through */
     visibleIds: string[];
     sendSocketEvent: (event: string, data: string) => void;
+    /** copying and moving stories to another storyboard is offered to facilitators, with these to do it */
+    storyboardId?: string;
+    xfetch?: any;
+    notifications?: any;
+    canTransfer?: boolean;
   }
 
-  let { colorLegend, releases, visibleIds, sendSocketEvent }: Props = $props();
+  let {
+    colorLegend,
+    releases,
+    visibleIds,
+    sendSocketEvent,
+    storyboardId = '',
+    xfetch = undefined,
+    notifications = undefined,
+    canTransfer = false,
+  }: Props = $props();
 
   const view = useBoardView();
   const sendToPoker = useSendToPoker();
 
   let confirmDelete = $state(false);
+  let showTransfer = $state(false);
 
   // drop ids of stories that others have since deleted
   const selectedIds = $derived(view.selected.filter(id => visibleIds.includes(id)));
@@ -54,7 +70,7 @@
 
   function handleKeydown(e: KeyboardEvent) {
     // while the confirmation is open, Escape belongs to the modal
-    if (e.key === 'Escape' && !confirmDelete) {
+    if (e.key === 'Escape' && !confirmDelete && !showTransfer) {
       view.stopSelecting();
     }
   }
@@ -180,6 +196,17 @@
   >
     <Archive class="w-4 h-4" />{$LL.storyboardArchiveSelected()}
   </button>
+  {#if canTransfer && xfetch}
+    <button
+      type="button"
+      class={buttonClasses}
+      disabled={none}
+      onclick={() => (showTransfer = true)}
+      data-testid="bulk-transfer"
+    >
+      <ArrowRightLeft class="w-4 h-4" />{$LL.storyboardTransferOpen()}
+    </button>
+  {/if}
   <button
     type="button"
     class="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -194,6 +221,17 @@
     <X class="w-4 h-4" />{$LL.cancel()}
   </button>
 </div>
+
+{#if showTransfer && selectedIds.length > 0}
+  <TransferStories
+    {storyboardId}
+    storyIds={selectedIds}
+    {xfetch}
+    {notifications}
+    closeModal={() => (showTransfer = false)}
+    onTransferred={() => view.stopSelecting()}
+  />
+{/if}
 
 {#if confirmDelete && selectedIds.length > 0}
   <DeleteConfirmation

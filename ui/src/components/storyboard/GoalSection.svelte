@@ -274,6 +274,14 @@
         {/if}
       {/if}
     </div>
+    {#if goal.description}
+      <p
+        class="basis-full ps-11 text-base text-gray-600 dark:text-gray-300 whitespace-pre-line break-words"
+        data-testid="goal-description"
+      >
+        {goal.description}
+      </p>
+    {/if}
   </div>
   {#if !collapsed}
     <section class="p-4" style="overflow-x: scroll" data-goal-scroller>

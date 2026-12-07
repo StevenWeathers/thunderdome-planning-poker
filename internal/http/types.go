@@ -752,8 +752,8 @@ type StoryboardDataSvc interface {
 	DeleteStoryboardPersona(storyboardID string, userID string, personaID string) ([]*thunderdome.StoryboardPersona, error)
 	AddStoryboardPersonasFromTemplate(ctx context.Context, storyboardID string, templateID string, subscriptionsEnabled bool) ([]*thunderdome.StoryboardPersona, error)
 
-	CreateStoryboardGoal(storyboardID string, userID string, goalName string, defaultStoryColor *string) (*thunderdome.StoryboardGoal, error)
-	ReviseGoalName(storyboardID string, userID string, goalID string, goalName string, defaultStoryColor *string) ([]*thunderdome.StoryboardGoal, error)
+	CreateStoryboardGoal(storyboardID string, userID string, goalName string, defaultStoryColor *string, description string) (*thunderdome.StoryboardGoal, error)
+	ReviseGoalName(storyboardID string, userID string, goalID string, goalName string, defaultStoryColor *string, description *string) ([]*thunderdome.StoryboardGoal, error)
 	DeleteStoryboardGoal(storyboardID string, userID string, goalID string) ([]*thunderdome.StoryboardGoal, error)
 	MoveStoryboardGoal(storyboardID string, userID string, goalID string, placeBeforeID string) error
 	GetStoryboardGoals(storyboardID string) []*thunderdome.StoryboardGoal
@@ -812,6 +812,9 @@ type StoryboardDataSvc interface {
 	GetStoryboardEvents(ctx context.Context, storyboardID string, viewerID string, limit int, offset int) ([]*thunderdome.StoryboardEvent, error)
 	GetStoryboardMentionable(ctx context.Context, storyboardID string) ([]*thunderdome.StoryboardMentionable, error)
 	ImportStoryboardRows(ctx context.Context, storyboardID string, userID string, rows []thunderdome.StoryboardImportRow, dryRun bool) (*thunderdome.StoryboardImportResult, error)
+	DuplicateStoryboard(ctx context.Context, sourceID string, ownerID string, name string, teamID string) (*thunderdome.Storyboard, error)
+	GetStoryboardTransferTargets(ctx context.Context, userID string) ([]*thunderdome.StoryboardTransferTarget, error)
+	TransferStoryboardStories(ctx context.Context, sourceID string, targetID string, goalID string, columnID string, storyIDs []string, move bool, userID string) (*thunderdome.StoryboardTransferResult, error)
 	GetStoryboardArchive(ctx context.Context, storyboardID string, viewerID string) ([]*thunderdome.StoryboardArchivedStory, error)
 	CreateStoryboardSnapshot(ctx context.Context, storyboardID string, userID string, name string) (*thunderdome.StoryboardSnapshot, error)
 	GetStoryboardSnapshots(ctx context.Context, storyboardID string) ([]*thunderdome.StoryboardSnapshot, error)

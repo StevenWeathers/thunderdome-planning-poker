@@ -33999,6 +33999,81 @@ const docTemplate = `{
                 ]
             }
         },
+        "/storyboards/{storyboardId}/duplicate": {
+            "post": {
+                "description": "Makes a copy of the storyboard for the facilitator, with its goals, columns, stories, releases, personas and settings. People, comments, attachments and history are not copied. The copy belongs to the same team when the facilitator is on it.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "storyboard"
+                ],
+                "summary": "Duplicate Storyboard",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID to copy",
+                        "name": "storyboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the name of the copy",
+                        "name": "storyboard",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/http.storyboardDuplicateRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Storyboard"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/storyboards/{storyboardId}/estimation-scales": {
             "get": {
                 "description": "get the estimation scales that can be assigned to a storyboard (facilitator only)",
@@ -35190,6 +35265,76 @@ const docTemplate = `{
                 ]
             }
         },
+        "/storyboards/{storyboardId}/stories/transfer": {
+            "post": {
+                "description": "Copies or moves stories to the end of a column of another storyboard, which the facilitator must facilitate too (a copy can also stay on the same storyboard). Labels and releases are matched by name, an assignee stays when they are on the target, and comments come along. A move keeps attachments, a copy leaves them behind.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "storyboard"
+                ],
+                "summary": "Copy or Move Storyboard Stories",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID the stories are on",
+                        "name": "storyboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the stories and where they go",
+                        "name": "transfer",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.storyboardTransferRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.StoryboardTransferResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/storyboards/{storyboardId}/stories/{storyId}": {
             "delete": {
                 "description": "Deletes a story in a storyboard",
@@ -36249,6 +36394,61 @@ const docTemplate = `{
                         }
                     }
                 }
+            }
+        },
+        "/storyboards/{storyboardId}/transfer-targets": {
+            "get": {
+                "description": "Lists the storyboards the facilitator facilitates, with their goals and columns, which is where stories can be copied or moved to",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "storyboard"
+                ],
+                "summary": "Storyboard Transfer Targets",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID the stories are on",
+                        "name": "storyboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.StoryboardTransferTarget"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
             }
         },
         "/storyboards/{storyboardId}/work-items": {
@@ -50418,6 +50618,16 @@ const docTemplate = `{
                 }
             }
         },
+        "http.storyboardDuplicateRequestBody": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "description": "Name of the copy, which is the name of the storyboard with \" (copy)\" after it when left out",
+                    "type": "string",
+                    "maxLength": 256
+                }
+            }
+        },
         "http.storyboardGoalAddRequestBody": {
             "type": "object",
             "required": [
@@ -50426,6 +50636,10 @@ const docTemplate = `{
             "properties": {
                 "defaultStoryColor": {
                     "type": "string"
+                },
+                "description": {
+                    "type": "string",
+                    "maxLength": 1000
                 },
                 "name": {
                     "type": "string",
@@ -50441,6 +50655,10 @@ const docTemplate = `{
             "properties": {
                 "defaultStoryColor": {
                     "type": "string"
+                },
+                "description": {
+                    "type": "string",
+                    "maxLength": 1000
                 },
                 "name": {
                     "type": "string",
@@ -50620,6 +50838,39 @@ const docTemplate = `{
                     "maxLength": 255
                 },
                 "storyboardId": {
+                    "type": "string"
+                }
+            }
+        },
+        "http.storyboardTransferRequestBody": {
+            "type": "object",
+            "required": [
+                "columnId",
+                "goalId",
+                "storyIds",
+                "targetStoryboardId"
+            ],
+            "properties": {
+                "columnId": {
+                    "type": "string"
+                },
+                "goalId": {
+                    "type": "string"
+                },
+                "move": {
+                    "description": "Move takes the stories off this storyboard, which a copy does not",
+                    "type": "boolean"
+                },
+                "storyIds": {
+                    "type": "array",
+                    "maxItems": 500,
+                    "minItems": 1,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "targetStoryboardId": {
+                    "description": "TargetStoryboardID is the storyboard the stories go to, which the person must facilitate as well",
                     "type": "string"
                 }
             }
@@ -55498,6 +55749,9 @@ const docTemplate = `{
                 "default_story_color": {
                     "type": "string"
                 },
+                "description": {
+                    "type": "string"
+                },
                 "id": {
                     "type": "string"
                 },
@@ -55964,6 +56218,62 @@ const docTemplate = `{
                     }
                 },
                 "defaultStoryColor": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.StoryboardTransferColumn": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.StoryboardTransferGoal": {
+            "type": "object",
+            "properties": {
+                "columns": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.StoryboardTransferColumn"
+                    }
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.StoryboardTransferResult": {
+            "type": "object",
+            "properties": {
+                "stories": {
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.StoryboardTransferTarget": {
+            "type": "object",
+            "properties": {
+                "goals": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.StoryboardTransferGoal"
+                    }
+                },
+                "id": {
                     "type": "string"
                 },
                 "name": {
