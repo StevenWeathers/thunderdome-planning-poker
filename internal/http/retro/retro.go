@@ -104,6 +104,7 @@ type Service struct {
 	TemplateService       RetroTemplateDataSvc
 	EmailService          EmailService
 	hub                   *wshub.Hub
+	claims                *claims
 }
 
 // New returns a new retro with websocket hub/client and event handlers
@@ -126,6 +127,7 @@ func New(
 		RetroService:          retroService,
 		TemplateService:       templateService,
 		EmailService:          emailService,
+		claims:                newClaims(),
 	}
 
 	s.hub = wshub.NewHub(logger, wshub.Config{
@@ -140,6 +142,10 @@ func New(
 		"user_ready":                   s.UserMarkReady,
 		"user_unready":                 s.UserUnMarkReady,
 		"group_item":                   s.GroupItem,
+		"item_drag_start":              s.ItemDragStart,
+		"item_drag_end":                s.ItemDragEnd,
+		"group_edit_start":             s.GroupEditStart,
+		"group_edit_end":               s.GroupEditEnd,
 		"group_name_change":            s.GroupNameChange,
 		"group_vote":                   s.GroupUserVote,
 		"group_vote_subtract":          s.GroupUserSubtractVote,

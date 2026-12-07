@@ -1941,6 +1941,28 @@ type RootTranslation = {
 	 */
 	retroJoinError: string
 	/**
+	 * S​o​m​e​o​n​e
+	 */
+	retroSomeone: string
+	/**
+	 * {​n​a​m​e​}​ ​i​s​ ​m​o​v​i​n​g​ ​t​h​i​s​ ​c​a​r​d
+	 * @param {unknown} name
+	 */
+	retroItemBeingMoved: RequiredParams<'name'>
+	/**
+	 * {​n​a​m​e​}​ ​i​s​ ​r​e​n​a​m​i​n​g​ ​t​h​i​s​ ​g​r​o​u​p
+	 * @param {unknown} name
+	 */
+	retroGroupBeingRenamed: RequiredParams<'name'>
+	/**
+	 * S​o​m​e​o​n​e​ ​e​l​s​e​ ​i​s​ ​m​o​v​i​n​g​ ​t​h​a​t​ ​c​a​r​d​.
+	 */
+	retroItemInUse: string
+	/**
+	 * S​o​m​e​o​n​e​ ​e​l​s​e​ ​i​s​ ​r​e​n​a​m​i​n​g​ ​t​h​a​t​ ​g​r​o​u​p​.
+	 */
+	retroGroupInUse: string
+	/**
 	 * T​h​a​t​ ​a​c​t​i​o​n​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​c​o​m​p​l​e​t​e​d​.​ ​P​l​e​a​s​e​ ​t​r​y​ ​a​g​a​i​n​.
 	 */
 	retroEventError: string
@@ -13753,6 +13775,26 @@ export type TranslationFunctions = {
 	 * Error joining retro, refresh and try again.
 	 */
 	retroJoinError: () => LocalizedString
+	/**
+	 * Someone
+	 */
+	retroSomeone: () => LocalizedString
+	/**
+	 * {name} is moving this card
+	 */
+	retroItemBeingMoved: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * {name} is renaming this group
+	 */
+	retroGroupBeingRenamed: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Someone else is moving that card.
+	 */
+	retroItemInUse: () => LocalizedString
+	/**
+	 * Someone else is renaming that group.
+	 */
+	retroGroupInUse: () => LocalizedString
 	/**
 	 * That action could not be completed. Please try again.
 	 */

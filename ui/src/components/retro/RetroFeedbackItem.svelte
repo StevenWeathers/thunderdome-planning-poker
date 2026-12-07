@@ -6,6 +6,7 @@
   import ItemTags from './ItemTags.svelte';
   import { useViewOnly } from '../global/viewOnly';
   import { user } from '../../stores';
+  import type { Claimer } from './claims';
   import LL from '../../i18n/i18n-svelte';
   import type { RetroItem, RetroItemReaction } from '../../types/retro';
 
@@ -18,6 +19,8 @@
     users?: any;
     columnColors?: any;
     sendSocketEvent?: any;
+    // someone else is moving this card
+    lockedBy?: Claimer | null;
     children?: import('svelte').Snippet;
   }
 
@@ -37,6 +40,7 @@
     users = [],
     columnColors = {},
     sendSocketEvent = (event: string, value: any) => {},
+    lockedBy = null,
     children,
   }: Props = $props();
 
@@ -125,11 +129,26 @@
   };
 </script>
 
+<!-- inert keeps everyone else from picking the card up by mouse, touch or keyboard while it is claimed -->
 <div
   class="{klass} p-2 mb-3 border-s-4 border-gray-300 dark:border-gray-600 transition-all duration-200 ease-in-out hover:border-blue-500 dark:hover:border-sky-400"
+  class:opacity-60={lockedBy}
+  style:outline={lockedBy ? `2px solid ${lockedBy.color}` : undefined}
+  inert={lockedBy ? true : undefined}
   data-testid="retro-feedback-item"
   data-itemid={item.id}
+  data-claimed={lockedBy ? 'true' : undefined}
 >
+  {#if lockedBy}
+    <span
+      class="absolute -top-2.5 end-2 z-10 px-2 py-0.5 rounded text-xs font-semibold text-white shadow"
+      style:background-color={lockedBy.color}
+      role="status"
+      data-testid="retro-item-claimed"
+    >
+      {$LL.retroItemBeingMoved({ name: lockedBy.name })}
+    </span>
+  {/if}
   <div class="flex items-center justify-between mb-1">
     <div class="flex items-center space-x-2">
       {#if phase !== 'brainstorm'}

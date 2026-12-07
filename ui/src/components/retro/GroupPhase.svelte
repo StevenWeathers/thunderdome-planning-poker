@@ -4,6 +4,8 @@
   import GroupNameForm from './GroupNameForm.svelte';
   import RetroFeedbackItem from './RetroFeedbackItem.svelte';
   import { useViewOnly } from '../global/viewOnly';
+  import LL from '../../i18n/i18n-svelte';
+  import { CLAIM_HEARTBEAT_MS, claimColor, claimKey, type Claimer } from './claims';
 
   interface Props {
     phase?: string;
@@ -13,6 +15,8 @@
     isFacilitator?: boolean;
     users?: any;
     columnColors?: any;
+    // claimKey to the id of the user moving that card or renaming that group
+    claims?: Record<string, string>;
     sendSocketEvent?: any;
   }
 
@@ -24,10 +28,23 @@
     isFacilitator = false,
     users = [],
     columnColors = {},
+    claims = {},
     sendSocketEvent = (event: string, value: any) => {},
   }: Props = $props();
 
   const viewOnly = useViewOnly();
+
+  function claimer(kind: 'item' | 'group', id: string): Claimer | null {
+    const userId = claims[claimKey(kind, id)];
+    if (!userId) {
+      return null;
+    }
+
+    return {
+      name: users.find((u: any) => u.id === userId)?.name ?? $LL.retroSomeone(),
+      color: claimColor(userId),
+    };
+  }
 
   // group ids on screen and the item being dragged, null when not dragging
   let idsAtDragStart = $state<string[] | null>(null);
@@ -68,6 +85,24 @@
 
     return groups.find((g: any) => g.id === groupId);
   }
+
+  // claim the card for as long as it is held, so others can see who has it and can't take it from under the pointer.
+  // The claim is renewed while held because the server drops one that goes quiet, and it ends with the drag.
+  $effect(() => {
+    const itemId = draggedItemId;
+    if (!itemId) {
+      return;
+    }
+
+    const claim = JSON.stringify({ itemId });
+    sendSocketEvent('item_drag_start', claim);
+    const heartbeat = setInterval(() => sendSocketEvent('item_drag_start', claim), CLAIM_HEARTBEAT_MS);
+
+    return () => {
+      clearInterval(heartbeat);
+      sendSocketEvent('item_drag_end', claim);
+    };
+  });
 
   function endDrag() {
     idsAtDragStart = null;
@@ -122,7 +157,13 @@
   >
     {#if !isNewGroup}
       <div class="mb-4">
-        <GroupNameForm groupName={group.name} groupId={group.id} {handleGroupNameChange} />
+        <GroupNameForm
+          groupName={group.name}
+          groupId={group.id}
+          {handleGroupNameChange}
+          {sendSocketEvent}
+          lockedBy={claimer('group', group.id)}
+        />
       </div>
     {:else if group.items.length === 0}
       <div class="absolute inset-0 flex items-center justify-center pointer-events-none text-gray-400">
@@ -144,7 +185,16 @@
       style="min-height: 40px;"
     >
       {#each group.items as item (item.id)}
-        <RetroFeedbackItem {item} class="relative" {phase} {users} {sendSocketEvent} {isFacilitator} {columnColors}>
+        <RetroFeedbackItem
+          {item}
+          class="relative"
+          {phase}
+          {users}
+          {sendSocketEvent}
+          {isFacilitator}
+          {columnColors}
+          lockedBy={claimer('item', item.id)}
+        >
           {#if item[SHADOW_ITEM_MARKER_PROPERTY_NAME]}
             <RetroFeedbackItem
               {phase}

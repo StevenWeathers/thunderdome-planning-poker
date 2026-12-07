@@ -4,6 +4,7 @@ import { render } from 'vitest-browser-svelte';
 
 import { user } from '../../stores';
 import Retro from './Retro.svelte';
+import { CLAIM_TTL_MS } from '../../components/retro/claims';
 
 const socket = vi.hoisted(() => ({
   onmessage: (_: { data: string }) => {},
@@ -414,5 +415,109 @@ describe('Retro auto advance beaten by another facilitator', () => {
     expect(notifications.danger).not.toHaveBeenCalled();
     expect(notifications.warning).not.toHaveBeenCalled();
     user.delete();
+  });
+});
+
+describe('Retro claims', () => {
+  const claimed = (container: HTMLElement) => container.querySelector('[data-testid="retro-item-claimed"]');
+
+  beforeEach(() => {
+    socket.send.mockReset();
+    user.create({ id: 'voter', name: 'voter', rank: 'REGISTERED', locale: 'en' } as any);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    user.delete();
+  });
+
+  it('shows who is dragging a card until they drop it', () => {
+    const { container } = setup({ phase: 'group' });
+
+    receive('item_drag_started', { itemId: 'item-1' }, 'facilitator');
+
+    expect(claimed(container)?.textContent).toContain('facilitator is moving this card');
+
+    receive('item_drag_ended', { itemId: 'item-1' }, 'facilitator');
+
+    expect(claimed(container)).toBeNull();
+  });
+
+  it('does not show a card as claimed by the user dragging it', () => {
+    const { container } = setup({ phase: 'group' });
+
+    receive('item_drag_started', { itemId: 'item-1' }, 'voter');
+
+    expect(claimed(container)).toBeNull();
+  });
+
+  it('lets go of the card once it has moved', () => {
+    const { container } = setup({ phase: 'group' });
+    receive('item_drag_started', { itemId: 'item-1' }, 'facilitator');
+
+    receive('item_moved', { id: 'item-1', groupId: 'group-1' });
+
+    expect(claimed(container)).toBeNull();
+  });
+
+  it('lets go of what a user was holding when they leave', () => {
+    const { container } = setup({ phase: 'group' });
+    receive('item_drag_started', { itemId: 'item-1' }, 'facilitator');
+
+    receive('user_left', users('facilitator'), 'facilitator');
+
+    expect(claimed(container)).toBeNull();
+  });
+
+  it('lets go of a card that is no longer renewed', async () => {
+    vi.useFakeTimers();
+    const { container } = setup({ phase: 'group' });
+    receive('item_drag_started', { itemId: 'item-1' }, 'facilitator');
+
+    await vi.advanceTimersByTimeAsync(CLAIM_TTL_MS - 100);
+    expect(claimed(container)).not.toBeNull();
+
+    // a renewal keeps it
+    receive('item_drag_started', { itemId: 'item-1' }, 'facilitator');
+    await vi.advanceTimersByTimeAsync(CLAIM_TTL_MS - 100);
+    expect(claimed(container)).not.toBeNull();
+
+    await vi.advanceTimersByTimeAsync(200);
+    flushSync();
+    expect(claimed(container)).toBeNull();
+  });
+
+  it('lets go of everything when the phase changes', () => {
+    const { container } = setup({ phase: 'group' });
+    receive('item_drag_started', { itemId: 'item-1' }, 'facilitator');
+
+    receive('phase_updated', { ...retro({ phase: 'vote' }), actionItems: [] });
+
+    expect(claimed(container)).toBeNull();
+  });
+
+  it('shows who is renaming a group', () => {
+    const { container } = setup({ phase: 'group' });
+
+    receive('group_edit_started', { groupId: 'group-1' }, 'facilitator');
+
+    expect(container.querySelector('[data-testid="retro-group-claimed"]')?.textContent).toContain(
+      'facilitator is renaming this group',
+    );
+
+    receive('group_edit_ended', { groupId: 'group-1' }, 'facilitator');
+
+    expect(container.querySelector('[data-testid="retro-group-claimed"]')).toBeNull();
+  });
+
+  it.each([
+    ['RETRO_ITEM_LOCKED', 'Someone else is moving that card.'],
+    ['RETRO_GROUP_LOCKED', 'Someone else is renaming that group.'],
+  ])('tells the user %s', (code, message) => {
+    const { notifications } = setup({ phase: 'group' });
+
+    receive('event_error', { event: 'group_item', code });
+
+    expect(notifications.warning).toHaveBeenCalledWith(message);
   });
 });

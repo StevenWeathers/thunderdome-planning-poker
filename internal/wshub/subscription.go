@@ -152,7 +152,8 @@ func (s *Subscription) ReadPump(
 			}
 		}
 
-		if !badEvent && hub.RoomExists(s.RoomID) {
+		// a handler with nothing to tell anyone returns no message
+		if !badEvent && len(msg) > 0 && hub.RoomExists(s.RoomID) {
 			hub.Broadcast(Message{Data: msg, Room: s.RoomID})
 		}
 

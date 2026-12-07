@@ -6,6 +6,8 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/google/uuid"
+
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -277,10 +279,16 @@ func (s *Service) GroupItem(ctx context.Context, RetroID string, UserID string, 
 		return nil, nil, err, false
 	}
 
+	// someone else is mid drag with this card, their drop would be overwritten
+	if err := s.claims.check(RetroID, claimItem, rs.ItemID, UserID); err != nil {
+		return nil, nil, err, false
+	}
+
 	item, err := s.RetroService.GroupRetroItem(RetroID, rs.ItemID, rs.GroupID)
 	if err != nil {
 		return nil, nil, err, false
 	}
+	s.claims.release(RetroID, claimItem, rs.ItemID, UserID)
 
 	updatedItem, _ := json.Marshal(item)
 	msg := wshub.CreateSocketEvent("item_moved", string(updatedItem), "")
@@ -322,10 +330,15 @@ func (s *Service) GroupNameChange(ctx context.Context, RetroID string, UserID st
 		return nil, nil, err, false
 	}
 
+	if err := s.claims.check(RetroID, claimGroup, rs.GroupID, UserID); err != nil {
+		return nil, nil, err, false
+	}
+
 	group, err := s.RetroService.GroupNameChange(RetroID, rs.GroupID, rs.Name)
 	if err != nil {
 		return nil, nil, err, false
 	}
+	s.claims.release(RetroID, claimGroup, rs.GroupID, UserID)
 
 	updatedGroup, _ := json.Marshal(group)
 	msg := wshub.CreateSocketEvent("group_name_updated", string(updatedGroup), "")
@@ -718,4 +731,76 @@ func (s *Service) SendCompletedEmails(retro *thunderdome.Retro) {
 			s.logger.Error("Error sending retro overview email", zap.Error(err))
 		}
 	}
+}
+
+// claimEvent reads the target id of a drag or edit event and checks it looks like an id
+func claimEvent(eventValue string, field string) (string, error) {
+	var rs map[string]string
+	if err := json.Unmarshal([]byte(eventValue), &rs); err != nil {
+		return "", err
+	}
+	id := rs[field]
+	if err := uuid.Validate(id); err != nil {
+		return "", errors.New("INVALID_ID")
+	}
+
+	return id, nil
+}
+
+// claimStarted claims the target for the user, and tells everyone it is claimed. Clients send it again every few
+// seconds while they hold the claim, which keeps it alive for the others watching.
+func (s *Service) claimStarted(
+	RetroID string, UserID string, EventValue string, kind string, field string, event string,
+) (any, []byte, error, bool) {
+	id, err := claimEvent(EventValue, field)
+	if err != nil {
+		return nil, nil, err, false
+	}
+	if err := s.claims.acquire(RetroID, kind, id, UserID); err != nil {
+		return nil, nil, err, false
+	}
+
+	value, _ := json.Marshal(map[string]string{field: id})
+	msg := wshub.CreateSocketEvent(event, string(value), UserID)
+
+	return nil, msg, nil, false
+}
+
+// claimEnded lets go of the user's claim, and tells everyone when there was one
+func (s *Service) claimEnded(
+	RetroID string, UserID string, EventValue string, kind string, field string, event string,
+) (any, []byte, error, bool) {
+	id, err := claimEvent(EventValue, field)
+	if err != nil {
+		return nil, nil, err, false
+	}
+	if !s.claims.release(RetroID, kind, id, UserID) {
+		// nothing was held, there is nothing to tell
+		return nil, nil, nil, false
+	}
+
+	value, _ := json.Marshal(map[string]string{field: id})
+	msg := wshub.CreateSocketEvent(event, string(value), UserID)
+
+	return nil, msg, nil, false
+}
+
+// ItemDragStart claims a retro item while the user drags it to another group
+func (s *Service) ItemDragStart(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
+	return s.claimStarted(RetroID, UserID, EventValue, claimItem, "itemId", "item_drag_started")
+}
+
+// ItemDragEnd lets go of the claim on a retro item
+func (s *Service) ItemDragEnd(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
+	return s.claimEnded(RetroID, UserID, EventValue, claimItem, "itemId", "item_drag_ended")
+}
+
+// GroupEditStart claims a retro group while the user renames it
+func (s *Service) GroupEditStart(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
+	return s.claimStarted(RetroID, UserID, EventValue, claimGroup, "groupId", "group_edit_started")
+}
+
+// GroupEditEnd lets go of the claim on a retro group
+func (s *Service) GroupEditEnd(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
+	return s.claimEnded(RetroID, UserID, EventValue, claimGroup, "groupId", "group_edit_ended")
 }
