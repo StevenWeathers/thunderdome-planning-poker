@@ -10883,6 +10883,99 @@ type RootTranslation = {
 	 */
 	itemTemplateDeleteConfirm: RequiredParams<'name'>
 	/**
+	 * L​a​b​e​l​s
+	 */
+	projectLabelsTitle: string
+	/**
+	 * T​h​e​ ​l​a​b​e​l​s​ ​w​o​r​k​ ​i​t​e​m​s​ ​c​a​n​ ​h​a​v​e​.​ ​R​e​n​a​m​i​n​g​ ​a​ ​l​a​b​e​l​ ​o​r​ ​m​e​r​g​i​n​g​ ​l​a​b​e​l​s​ ​u​p​d​a​t​e​s​ ​e​v​e​r​y​ ​w​o​r​k​ ​i​t​e​m​ ​t​h​a​t​ ​h​a​s​ ​t​h​e​m​,​ ​a​n​d​ ​a​ ​l​a​b​e​l​ ​t​y​p​e​d​ ​o​n​ ​a​ ​w​o​r​k​ ​i​t​e​m​ ​i​s​ ​a​d​d​e​d​ ​h​e​r​e​.
+	 */
+	projectLabelsDescription: string
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​l​a​b​e​l​s​ ​y​e​t​.
+	 */
+	projectLabelsNone: string
+	/**
+	 * A​d​d​ ​l​a​b​e​l
+	 */
+	projectLabelAdd: string
+	/**
+	 * E​d​i​t​ ​l​a​b​e​l
+	 */
+	projectLabelEdit: string
+	/**
+	 * L​a​b​e​l​ ​n​a​m​e
+	 */
+	projectLabelName: string
+	/**
+	 * G​r​a​y
+	 */
+	projectLabelColorGray: string
+	/**
+	 * {​c​o​u​n​t​}​ ​{​{​w​o​r​k​ ​i​t​e​m​|​w​o​r​k​ ​i​t​e​m​s​}​}
+	 * @param {number} count
+	 */
+	projectLabelItems: RequiredParams<'count'>
+	/**
+	 * M​e​r​g​e
+	 */
+	projectLabelMerge: string
+	/**
+	 * M​e​r​g​e​ ​l​a​b​e​l​s​ ​i​n​t​o​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	projectLabelMergeTitle: RequiredParams<'name'>
+	/**
+	 * W​o​r​k​ ​i​t​e​m​s​ ​w​i​t​h​ ​a​ ​c​h​o​s​e​n​ ​l​a​b​e​l​ ​g​e​t​ ​{​n​a​m​e​}​ ​i​n​s​t​e​a​d​,​ ​a​n​d​ ​t​h​e​ ​c​h​o​s​e​n​ ​l​a​b​e​l​s​ ​a​r​e​ ​r​e​m​o​v​e​d​.
+	 * @param {unknown} name
+	 */
+	projectLabelMergeDescription: RequiredParams<'name'>
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​o​t​h​e​r​ ​l​a​b​e​l​s​ ​t​o​ ​m​e​r​g​e​.
+	 */
+	projectLabelMergeNone: string
+	/**
+	 * T​h​e​ ​l​a​b​e​l​s​ ​w​e​r​e​ ​m​e​r​g​e​d
+	 */
+	projectLabelMerged: string
+	/**
+	 * T​h​e​ ​l​a​b​e​l​s​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​m​e​r​g​e​d
+	 */
+	projectLabelMergeError: string
+	/**
+	 * T​h​e​ ​l​a​b​e​l​ ​w​a​s​ ​s​a​v​e​d
+	 */
+	projectLabelSaved: string
+	/**
+	 * T​h​e​ ​l​a​b​e​l​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​s​a​v​e​d
+	 */
+	projectLabelSaveError: string
+	/**
+	 * T​h​e​ ​p​r​o​j​e​c​t​ ​a​l​r​e​a​d​y​ ​h​a​s​ ​a​ ​l​a​b​e​l​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e
+	 */
+	projectLabelExists: string
+	/**
+	 * T​h​e​ ​p​r​o​j​e​c​t​ ​h​a​s​ ​a​s​ ​m​a​n​y​ ​l​a​b​e​l​s​ ​a​s​ ​i​t​ ​c​a​n
+	 */
+	projectLabelLimit: string
+	/**
+	 * T​h​e​ ​l​a​b​e​l​ ​w​a​s​ ​d​e​l​e​t​e​d
+	 */
+	projectLabelDeleted: string
+	/**
+	 * T​h​e​ ​l​a​b​e​l​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​d​e​l​e​t​e​d
+	 */
+	projectLabelDeleteError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​e​ ​l​a​b​e​l​ ​{​n​a​m​e​}​?​ ​I​t​ ​i​s​ ​t​a​k​e​n​ ​o​f​f​ ​t​h​e​ ​{​c​o​u​n​t​}​ ​{​{​w​o​r​k​ ​i​t​e​m​|​w​o​r​k​ ​i​t​e​m​s​}​}​ ​t​h​a​t​ ​h​a​v​e​ ​i​t​.
+	 * @param {number} count
+	 * @param {unknown} name
+	 */
+	projectLabelDeleteConfirm: RequiredParams<'count' | 'name'>
+	/**
+	 * T​h​e​ ​l​a​b​e​l​s​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​l​o​a​d​e​d
+	 */
+	projectLabelsLoadError: string
+	/**
 	 * A​ ​t​e​m​p​l​a​t​e​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​ ​e​x​i​s​t​s
 	 */
 	itemTemplateExists: string
@@ -22225,6 +22318,94 @@ export type TranslationFunctions = {
 	 * Delete the template {name}? Work items made from it stay as they are.
 	 */
 	itemTemplateDeleteConfirm: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Labels
+	 */
+	projectLabelsTitle: () => LocalizedString
+	/**
+	 * The labels work items can have. Renaming a label or merging labels updates every work item that has them, and a label typed on a work item is added here.
+	 */
+	projectLabelsDescription: () => LocalizedString
+	/**
+	 * There are no labels yet.
+	 */
+	projectLabelsNone: () => LocalizedString
+	/**
+	 * Add label
+	 */
+	projectLabelAdd: () => LocalizedString
+	/**
+	 * Edit label
+	 */
+	projectLabelEdit: () => LocalizedString
+	/**
+	 * Label name
+	 */
+	projectLabelName: () => LocalizedString
+	/**
+	 * Gray
+	 */
+	projectLabelColorGray: () => LocalizedString
+	/**
+	 * {count} {{work item|work items}}
+	 */
+	projectLabelItems: (arg: { count: number }) => LocalizedString
+	/**
+	 * Merge
+	 */
+	projectLabelMerge: () => LocalizedString
+	/**
+	 * Merge labels into {name}
+	 */
+	projectLabelMergeTitle: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Work items with a chosen label get {name} instead, and the chosen labels are removed.
+	 */
+	projectLabelMergeDescription: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * There are no other labels to merge.
+	 */
+	projectLabelMergeNone: () => LocalizedString
+	/**
+	 * The labels were merged
+	 */
+	projectLabelMerged: () => LocalizedString
+	/**
+	 * The labels couldn't be merged
+	 */
+	projectLabelMergeError: () => LocalizedString
+	/**
+	 * The label was saved
+	 */
+	projectLabelSaved: () => LocalizedString
+	/**
+	 * The label couldn't be saved
+	 */
+	projectLabelSaveError: () => LocalizedString
+	/**
+	 * The project already has a label with that name
+	 */
+	projectLabelExists: () => LocalizedString
+	/**
+	 * The project has as many labels as it can
+	 */
+	projectLabelLimit: () => LocalizedString
+	/**
+	 * The label was deleted
+	 */
+	projectLabelDeleted: () => LocalizedString
+	/**
+	 * The label couldn't be deleted
+	 */
+	projectLabelDeleteError: () => LocalizedString
+	/**
+	 * Delete the label {name}? It is taken off the {count} {{work item|work items}} that have it.
+	 */
+	projectLabelDeleteConfirm: (arg: { count: number, name: unknown }) => LocalizedString
+	/**
+	 * The labels couldn't be loaded
+	 */
+	projectLabelsLoadError: () => LocalizedString
 	/**
 	 * A template with that name exists
 	 */

@@ -948,6 +948,11 @@ type WorkItemDataSvc interface {
 	SetItemWatch(ctx context.Context, projectID string, itemID string, userID string, watching bool) error
 
 	ListItemLabels(ctx context.Context, projectID string) ([]string, error)
+	ListProjectLabels(ctx context.Context, projectID string) ([]*thunderdome.ProjectLabel, error)
+	CreateProjectLabel(ctx context.Context, projectID string, input thunderdome.ProjectLabelInput) (*thunderdome.ProjectLabel, error)
+	UpdateProjectLabel(ctx context.Context, projectID string, labelID string, userID string, input thunderdome.ProjectLabelInput) (*thunderdome.ProjectLabel, error)
+	DeleteProjectLabel(ctx context.Context, projectID string, labelID string, userID string) error
+	MergeProjectLabels(ctx context.Context, projectID string, targetID string, sourceIDs []string, userID string) (*thunderdome.ProjectLabel, error)
 	GetBoardLimits(ctx context.Context, projectID string) (thunderdome.BoardLimits, error)
 	SetBoardLimits(ctx context.Context, projectID string, limits thunderdome.BoardLimits) error
 	GetBoardSettings(ctx context.Context, projectID string) (thunderdome.BoardSettings, error)

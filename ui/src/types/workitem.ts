@@ -443,3 +443,13 @@ export interface ProjectAutomation {
   /** who new work is assigned to when nobody is named, empty for nobody */
   defaultAssigneeId: string;
 }
+
+/** a label a project offers its work items, which hold its name */
+export type ProjectLabel = {
+  id: string;
+  name: string;
+  /** gray or one of the item colors */
+  color: string;
+  itemCount: number;
+  createdAt: string;
+};

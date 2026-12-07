@@ -245,7 +245,7 @@ func (s *Service) importIssue(ctx context.Context, tx *sql.Tx, imp thunderdome.P
 	if utf8.RuneCountInString(points) > thunderdome.ItemStoryPointsMaxLength {
 		points = ""
 	}
-	labels, err := projectCasing(ctx, tx, imp.ProjectID, "", importLabels(issue.Labels))
+	labels, err := managedLabels(ctx, tx, imp.ProjectID, importLabels(issue.Labels))
 	if err != nil {
 		return "", "", false, err
 	}

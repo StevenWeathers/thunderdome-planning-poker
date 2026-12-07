@@ -1145,7 +1145,7 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   project have theirs too.
 - The work item list has two layouts, **List** and **Table**. The list is in rank order, and dragging an item
   changes its place. The table shows one row per item and a choice of columns: key, title, type, status, priority,
-  story points, assignees, reporter, sprint, release, parent, labels, dates, created and updated. **Columns** picks
+  story points, original estimate, assignees, reporter, sprint, release, parent, labels, dates, created and updated. **Columns** picks
   them. Pressing a header sorts all of the project's items by that column, not only those on the page, first
   ascending, then descending, then back to the rank. Items without a value (no priority, no sprint, no dates) come last
   either way, and story points sort as numbers. Status sorts by its category, then the order of the statuses. **Group
@@ -1160,8 +1160,21 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   updates once it is saved or given up. An item open in a dialog over a page without a live connection to its project, such as My work, checks for changes every 15 seconds while the tab is visible. Your own changes are announced too, so a second tab of yours updates.
 - On an item, **Add child** opens the form with the parent filled in, and a title alone can be added with the box
   below the child items. Progress counts the children with a **Done** status.
-- Labels are typed on the item, up to 10. Labels already used in the project are suggested, and capitals don't make a
-  different label. Filter the list or board by one.
+- Labels are typed on the item, up to 10. The project's labels are suggested, and capitals don't make a different
+  label: a name is written the way the project's label has it. Typing a name the project doesn't have adds it, gray.
+  Filter the list or board by one.
+- Project admins manage the labels in the **Labels** section of the project's settings. Each label has a color, shown
+  wherever the label is, and a count of the work items that have it. **Edit** renames a label or changes its color:
+  a new name is given to every work item that has the label, archived ones too, and shows in their history.
+  **Merge** on a label takes labels you choose into it: items that had any of them get this one, once each, and the
+  merged labels are removed. **Delete** takes a label off the items that have it. A project has up to 500 labels. The
+  API has `GET` and `POST` on `/api/projects/{projectId}/labels`, `PUT` and `DELETE` on `/labels/{labelId}` and `POST`
+  on `/labels/{labelId}/merge` (the others only for project admins). Labels already on items when this was added
+  became labels of their project, gray.
+- **Original estimate** is how many hours an item was first expected to take, up to 1000 with two decimals, such as
+  `6.5`. Leave it empty for none. It is set in the form and in the item's fields, can be a table column and sorted by,
+  shows in the **Time tracking** summary next to what is logged and remaining, shows in the item's history, and is
+  copied by **Clone**. In the API it is `originalEstimateHours`, 0 for none.
 - **Flag item**, in the item's **Actions** menu, marks an item that needs attention. It asks in a dialog for a reason,
   which is optional and up to 500 characters. A flagged item shows a small flag icon by its title, with the reason when
   you point at it, and a **Flagged** badge on the list and the board. **Flagged only** in the filters lists just them.

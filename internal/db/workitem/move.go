@@ -387,7 +387,7 @@ func (s *Service) MoveItemToProject(ctx context.Context, projectID string, itemI
 			if err != nil {
 				return err
 			}
-			if labels, err = projectCasing(ctx, tx, targetProjectID, "", labels); err != nil {
+			if labels, err = managedLabels(ctx, tx, targetProjectID, labels); err != nil {
 				return err
 			}
 

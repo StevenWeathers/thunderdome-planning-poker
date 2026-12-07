@@ -107,3 +107,31 @@ func TestNormalizeItemLabels(t *testing.T) {
 		})
 	}
 }
+
+func TestProjectLabelInputNormalize(t *testing.T) {
+	tests := []struct {
+		name  string
+		input ProjectLabelInput
+		want  ProjectLabelInput
+		err   error
+	}{
+		{"tidied", ProjectLabelInput{Name: "  Tech   debt ", Color: " red "}, ProjectLabelInput{Name: "Tech debt", Color: "red"}, nil},
+		{"default color", ProjectLabelInput{Name: "bug"}, ProjectLabelInput{Name: "bug", Color: "gray"}, nil},
+		{"any language", ProjectLabelInput{Name: "Ошибка", Color: "pink"}, ProjectLabelInput{Name: "Ошибка", Color: "pink"}, nil},
+		{"empty", ProjectLabelInput{Name: "  "}, ProjectLabelInput{}, ErrProjectLabelInvalid},
+		{"too long", ProjectLabelInput{Name: strings.Repeat("a", ItemLabelMaxLength+1)}, ProjectLabelInput{}, ErrProjectLabelInvalid},
+		{"unknown color", ProjectLabelInput{Name: "a", Color: "brown"}, ProjectLabelInput{}, ErrProjectLabelInvalid},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := tt.input.Normalize()
+			if tt.err != nil {
+				assert.ErrorIs(t, err, tt.err)
+				return
+			}
+			assert.NoError(t, err)
+			assert.Equal(t, tt.want, tt.input)
+		})
+	}
+}

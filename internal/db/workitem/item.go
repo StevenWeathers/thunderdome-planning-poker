@@ -728,7 +728,7 @@ func (s *Service) createItem(ctx context.Context, tx *sql.Tx, projectID string, 
 			input.AssigneeIDs = []string{assignee}
 		}
 	}
-	labels, err := projectCasing(ctx, tx, projectID, "", input.Labels)
+	labels, err := managedLabels(ctx, tx, projectID, input.Labels)
 	if err != nil {
 		return "", err
 	}
@@ -933,7 +933,7 @@ func (s *Service) updateItem(ctx context.Context, tx *sql.Tx, projectID string, 
 			return err
 		}
 	}
-	labels, err := projectCasing(ctx, tx, projectID, itemID, input.Labels)
+	labels, err := managedLabels(ctx, tx, projectID, input.Labels)
 	if err != nil {
 		return err
 	}

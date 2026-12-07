@@ -1,6 +1,7 @@
 <script lang="ts">
   import { X } from '@lucide/svelte';
   import TextInput from '../forms/TextInput.svelte';
+  import { labelColorClass, projectLabelColors } from './labelColors';
   import LL from '../../i18n/i18n-svelte';
 
   interface Props {
@@ -43,7 +44,7 @@
   <ul class="mb-2 flex flex-wrap gap-2">
     {#each labels as label (label)}
       <li
-        class="flex items-center gap-1 rounded-full bg-gray-200 py-0.5 pe-1 ps-3 text-sm text-gray-800 dark:bg-gray-600 dark:text-gray-100"
+        class="flex items-center gap-1 rounded-full py-0.5 pe-1 ps-3 text-sm {labelColorClass($projectLabelColors, label)}"
       >
         {label}
         <button

@@ -150,10 +150,10 @@ func TestWorkItemLabelsAndReporter(t *testing.T) {
 			assert.Equal(t, count, found, label)
 		}
 
-		// the only item using a label may change its capitals
+		// capitals follow the managed label, which only renaming it changes
 		renamed, err := items.UpdateItem(ctx, f.teamProject, first.ID, input(member, "", "Tech Debt"))
 		require.NoError(t, err)
-		assert.Equal(t, []string{"Tech Debt"}, renamed.Labels)
+		assert.Equal(t, []string{"tech debt"}, renamed.Labels, "written as the managed label is")
 		cleared, err := items.UpdateItem(ctx, f.teamProject, first.ID, input(member, ""))
 		require.NoError(t, err)
 		assert.Empty(t, cleared.Labels)
