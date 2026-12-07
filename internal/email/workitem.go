@@ -164,8 +164,12 @@ func storyboardEmailSummary(n thunderdome.QueuedItemEmail) string {
 	return actor + " mentioned you in a storyboard story comment."
 }
 
-// storyboardPath is where the storyboard is in the app, relative to its address
+// storyboardPath is where the storyboard is in the app, relative to its address, with the story the comment is on open
 func storyboardPath(n thunderdome.QueuedItemEmail) string {
+	if n.StoryID != "" {
+		return "storyboard/" + n.StoryboardID + "?story=" + n.StoryID
+	}
+
 	return "storyboard/" + n.StoryboardID
 }
 

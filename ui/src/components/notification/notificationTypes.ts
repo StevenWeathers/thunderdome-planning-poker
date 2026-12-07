@@ -36,7 +36,9 @@ const workItem = (message: (LL: TranslationFunctions, actor: string, data: Recor
 const storyboardComment = (message: (LL: TranslationFunctions, actor: string) => string) => ({
   message: (LL: TranslationFunctions, _: string, data: Record<string, string>) =>
     message(LL, data.actor || LL.commentDeletedUser()),
-  href: ({ referenceId }: UserNotification) => `${appRoutes.storyboard}/${referenceId}`,
+  // the story the comment is on is opened when it is known
+  href: ({ referenceId, data }: UserNotification) =>
+    `${appRoutes.storyboard}/${referenceId}${data.storyId ? `?story=${data.storyId}` : ''}`,
 });
 
 const statusName = (LL: TranslationFunctions, data: Record<string, string>) =>

@@ -811,6 +811,7 @@ type StoryboardDataSvc interface {
 	RestoreStoryboardStories(ctx context.Context, storyboardID string, storyIDs []string) ([]*thunderdome.StoryboardGoal, error)
 	GetStoryboardEvents(ctx context.Context, storyboardID string, viewerID string, limit int, offset int) ([]*thunderdome.StoryboardEvent, error)
 	GetStoryboardMentionable(ctx context.Context, storyboardID string) ([]*thunderdome.StoryboardMentionable, error)
+	ImportStoryboardRows(ctx context.Context, storyboardID string, userID string, rows []thunderdome.StoryboardImportRow, dryRun bool) (*thunderdome.StoryboardImportResult, error)
 	GetStoryboardArchive(ctx context.Context, storyboardID string, viewerID string) ([]*thunderdome.StoryboardArchivedStory, error)
 	CreateStoryboardSnapshot(ctx context.Context, storyboardID string, userID string, name string) (*thunderdome.StoryboardSnapshot, error)
 	GetStoryboardSnapshots(ctx context.Context, storyboardID string) ([]*thunderdome.StoryboardSnapshot, error)

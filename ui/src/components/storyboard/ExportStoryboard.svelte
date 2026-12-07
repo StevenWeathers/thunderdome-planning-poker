@@ -1,8 +1,10 @@
 <script lang="ts">
   import Modal from '../global/Modal.svelte';
   import SolidButton from '../global/SolidButton.svelte';
-  import { FileJson, FileSpreadsheet, FileCode, Download, Copy, Check } from '@lucide/svelte';
+  import { FileJson, FileSpreadsheet, FileCode, Download, Copy, Check, Image as ImageIcon, Printer } from '@lucide/svelte';
   import { htmlToText } from '../integration/htmlToText';
+  import LL from '../../i18n/i18n-svelte';
+  import { boardImage, boardPrintHtml, svgToPng } from './boardImage';
   import type { Storyboard } from '../../types/storyboard';
 
   interface Props {
@@ -189,6 +191,39 @@
     }
   }
 
+  let png: { url: string; filename: string } | null = $state(null);
+  let makingPng = $state(false);
+  let pngFailed = $state(false);
+
+  async function makePng() {
+    if (!storyboard) return;
+    makingPng = true;
+    pngFailed = false;
+    const blob = await svgToPng(boardImage(storyboard));
+    makingPng = false;
+    if (!blob) {
+      pngFailed = true;
+      return;
+    }
+    if (png) URL.revokeObjectURL(png.url);
+    png = { url: URL.createObjectURL(blob), filename: safeFilename(storyboard.name, 'png') };
+  }
+
+  // the page is printed from a frame of its own, so that the board's layout doesn't have to print
+  function printBoard() {
+    if (!storyboard) return;
+    const frame = document.createElement('iframe');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.cssText = 'position:fixed;inset-inline-end:0;bottom:0;width:0;height:0;border:0';
+    frame.srcdoc = boardPrintHtml(storyboard, $LL.done(), document.dir === 'rtl' ? 'rtl' : 'ltr');
+    frame.onload = () => {
+      frame.contentWindow?.focus();
+      frame.contentWindow?.print();
+      setTimeout(() => frame.remove(), 60000);
+    };
+    document.body.appendChild(frame);
+  }
+
   // Cleanup URLs when component is destroyed
   function cleanup() {
     Object.values(downloads).forEach(download => {
@@ -196,6 +231,7 @@
         URL.revokeObjectURL(download.url);
       }
     });
+    if (png) URL.revokeObjectURL(png.url);
   }
 
   // Generate all downloads on component mount
@@ -362,6 +398,54 @@
             </SolidButton>
           </div>
         {/if}
+      </div>
+
+      <!-- PNG Export -->
+      <div
+        class="border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm dark:shadow-gray-900/20"
+        data-testid="export-png"
+      >
+        <div class="mb-4">
+          <div class="font-bold flex items-center space-x-2 text-gray-900 dark:text-white">
+            <ImageIcon class="w-5 h-5 text-purple-600 dark:text-purple-400" />
+            <span>{$LL.storyboardExportPng()}</span>
+          </div>
+          <div class="text-gray-600 dark:text-gray-300 mt-1">{$LL.storyboardExportPngDescription()}</div>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          {#if png}
+            <SolidButton color="green" href={png.url} options={{ download: png.filename }} testid="export-png-download">
+              <Download class="w-4 h-4 mr-2" aria-hidden="true" />
+              {$LL.storyboardExportPngDownload()} ({png.filename})
+            </SolidButton>
+          {:else}
+            <SolidButton color="blue" onClick={makePng} disabled={makingPng} testid="export-png-make">
+              <ImageIcon class="w-4 h-4 mr-2" aria-hidden="true" />
+              {$LL.storyboardExportPng()}
+            </SolidButton>
+          {/if}
+        </div>
+        {#if pngFailed}
+          <p class="mt-3 text-red-600 dark:text-red-400" role="alert">{$LL.storyboardExportPngFailed()}</p>
+        {/if}
+      </div>
+
+      <!-- Print or PDF -->
+      <div
+        class="border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm dark:shadow-gray-900/20"
+        data-testid="export-print"
+      >
+        <div class="mb-4">
+          <div class="font-bold flex items-center space-x-2 text-gray-900 dark:text-white">
+            <Printer class="w-5 h-5 text-gray-600 dark:text-gray-400" />
+            <span>{$LL.storyboardExportPrint()}</span>
+          </div>
+          <div class="text-gray-600 dark:text-gray-300 mt-1">{$LL.storyboardExportPrintDescription()}</div>
+        </div>
+        <SolidButton color="blue" onClick={printBoard} testid="export-print-action">
+          <Printer class="w-4 h-4 mr-2" aria-hidden="true" />
+          {$LL.storyboardExportPrintAction()}
+        </SolidButton>
       </div>
 
       <!-- Instructions -->

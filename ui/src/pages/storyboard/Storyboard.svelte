@@ -8,6 +8,7 @@
   import SolidButton from '../../components/global/SolidButton.svelte';
   import EditStoryboard from '../../components/storyboard/EditStoryboard.svelte';
   import ExportStoryboard from '../../components/storyboard/ExportStoryboard.svelte';
+  import ImportStoryboard from '../../components/storyboard/ImportStoryboard.svelte';
   import { AppConfig, appRoutes } from '../../config';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
@@ -17,6 +18,7 @@
     ChevronDown,
     Crown,
     Download,
+    Upload,
     CalendarRange,
     Tag,
     GoalIcon,
@@ -197,6 +199,7 @@
   let showDeleteStoryboard = $state(false);
   let showEditStoryboard = $state(false);
   let showExportStoryboard = $state(false);
+  let showImportStoryboard = $state(false);
   let activeUserCount = $state(0);
   let columnOrderEditMode = $state(false);
   let goalOrderEditMode = $state(false);
@@ -248,6 +251,7 @@
         JoinPassRequired = false;
         storyboard = JSON.parse(parsedEvent.value);
         workshop.apply(storyboard.workshop, true);
+        openLinkedStory();
         break;
       case 'workshop_updated':
         workshop.apply(JSON.parse(parsedEvent.value));
@@ -606,6 +610,13 @@
   const toggleExportStoryboard = (toggleSubmenu?: () => void) => {
     return () => {
       showExportStoryboard = !showExportStoryboard;
+      toggleSubmenu?.();
+    };
+  };
+
+  const toggleImportStoryboard = (toggleSubmenu?: () => void) => {
+    return () => {
+      showImportStoryboard = !showImportStoryboard;
       toggleSubmenu?.();
     };
   };
@@ -979,6 +990,25 @@
     }
   }
 
+  // a link to a story, with its ID in the address, opens it once, then leaves the address as the board's own
+  function openLinkedStory() {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('story');
+    if (!id) {
+      return;
+    }
+    params.delete('story');
+    const query = params.toString();
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`,
+    );
+    if (storiesById(storyboard.goals ?? []).has(id)) {
+      view.openStoryId = id;
+    }
+  }
+
   function loadMentionable() {
     xfetch(`/api/storyboards/${storyboardId}/mentionable`)
       .then(res => res.json())
@@ -1252,6 +1282,12 @@
               label={$LL.export()}
             />
             {#if isFacilitator}
+              <SubMenuItem
+                onClickHandler={toggleImportStoryboard(toggleSubmenu)}
+                testId="storyboard-import"
+                icon={Upload}
+                label={$LL.storyboardImport()}
+              />
               <SubMenuItem
                 onClickHandler={toggleEditStoryboard(toggleSubmenu)}
                 testId="storyboard-edit"
@@ -1539,6 +1575,10 @@
 
 {#if showExportStoryboard}
   <ExportStoryboard {storyboard} closeModal={toggleExportStoryboard()} />
+{/if}
+
+{#if showImportStoryboard}
+  <ImportStoryboard {storyboardId} {xfetch} {notifications} closeModal={toggleImportStoryboard()} />
 {/if}
 
 {#if showDeleteStoryboard}

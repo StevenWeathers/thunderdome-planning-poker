@@ -32,7 +32,7 @@
   import StoryDependencies from './StoryDependencies.svelte';
   import ItemAttachments from '../workitem/ItemAttachments.svelte';
   import { itemLookupName } from '../workitem/itemLookups';
-  import { AppConfig } from '../../config';
+  import { AppConfig, appRoutes } from '../../config';
   import type { ItemLookup } from '../../types/workitem';
 
   interface Props {
@@ -217,6 +217,15 @@
   const storyData = useStoryData();
   const attachmentsAvailable = AppConfig.FeatureStoryboardAttachments === true;
 
+  // the link opens the board with this story open, for sharing it with someone on the board
+  function copyStoryLink() {
+    const link = `${window.location.origin}${appRoutes.storyboard}/${storyData.storyboardId}?story=${story.id}`;
+    navigator.clipboard
+      ?.writeText(link)
+      .then(() => notifications.success($LL.storyboardStoryLinkCopied()))
+      .catch(() => notifications.danger($LL.storyboardStoryLinkCopyFailed()));
+  }
+
   onMount(() => {
     if (!projectId || !AppConfig.FeatureProject || !issueLinks) {
       return;
@@ -315,7 +324,9 @@
         <div class="story-description">
           <div class="mb-6">
             <label for="storyName" class="sr-only">{$LL.storyboardStoryName()}</label>
-            <TextInput
+            <div class="flex items-center gap-2">
+              <div class="flex-1">
+                <TextInput
               id="storyName"
               disabled={viewOnly()}
               onchange={updateName}
@@ -324,6 +335,21 @@
               name="storyName"
               bind:this={focusInput}
             />
+                />
+              </div>
+              {#if story.id}
+                <button
+                  type="button"
+                  class="shrink-0 rounded-lg border border-gray-300 p-2 text-gray-600 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
+                  onclick={copyStoryLink}
+                  data-testid="story-copy-link"
+                  title={$LL.storyboardStoryCopyLink()}
+                  aria-label={$LL.storyboardStoryCopyLink()}
+                >
+                  <Link class="h-5 w-5" aria-hidden="true" />
+                </button>
+              {/if}
+            </div>
           </div>
           <label for="storyDescription" class="block text-gray-700 dark:text-gray-300 mb-2 text-lg">
             {$LL.storyboardStoryDescription()}

@@ -20,6 +20,7 @@ const groups: Record<string, string> = {
   restore_stories: 'storyboardEventStoryRestored',
   snapshot_created: 'storyboardEventSnapshotCreated',
   snapshot_restored: 'storyboardEventSnapshotRestored',
+  stories_imported: 'storyboardEventStoriesImported',
   add_release: 'storyboardEventReleasesChanged',
   revise_release: 'storyboardEventReleasesChanged',
   delete_release: 'storyboardEventReleasesChanged',

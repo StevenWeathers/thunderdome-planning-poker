@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 
 import ExportStoryboard from './ExportStoryboard.svelte';
@@ -109,5 +110,22 @@ describe('ExportStoryboard releases', () => {
     expect(xml).toContain('<release id="r2" name="Later" targetDate="">');
     expect(xml).toMatch(/<story id="s1"[^>]* release="r1">/);
     expect(xml).not.toMatch(/<story id="s2"[^>]* release=/);
+  });
+});
+
+describe('ExportStoryboard image and print', () => {
+  it('makes a PNG of the board only when asked', async () => {
+    render(ExportStoryboard, { storyboard });
+
+    await expect.element(page.getByTestId('export-png-download')).not.toBeInTheDocument();
+    await userEvent.click(page.getByTestId('export-png-make'));
+
+    await expect.element(page.getByTestId('export-png-download')).toHaveAttribute('download', 'Roadmap-storyboard.png');
+  });
+
+  it('offers printing, which is also how to save a PDF', async () => {
+    render(ExportStoryboard, { storyboard });
+
+    await expect.element(page.getByTestId('export-print-action')).toBeVisible();
   });
 });

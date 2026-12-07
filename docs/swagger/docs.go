@@ -34317,6 +34317,82 @@ const docTemplate = `{
                 ]
             }
         },
+        "/storyboards/{storyboardId}/import": {
+            "post": {
+                "description": "Adds stories, in the columns of the CSV export, to the goals and columns they name, making those that are missing. Nothing is changed or removed, and nothing is added while a row has an error. With dryRun it only says what would be added. Facilitators only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "storyboard"
+                ],
+                "summary": "Import Storyboard Stories",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the rows to import",
+                        "name": "rows",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.storyboardImportRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.StoryboardImportResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "413": {
+                        "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/storyboards/{storyboardId}/issue-links": {
             "get": {
                 "description": "the issues made in other tools from a retro's action items or a storyboard's stories",
@@ -50372,6 +50448,21 @@ const docTemplate = `{
                 }
             }
         },
+        "http.storyboardImportRequestBody": {
+            "type": "object",
+            "properties": {
+                "dryRun": {
+                    "description": "DryRun says what would be added, without adding it",
+                    "type": "boolean"
+                },
+                "rows": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.StoryboardImportRow"
+                    }
+                }
+            }
+        },
         "http.storyboardPokerRequestBody": {
             "type": "object",
             "required": [
@@ -55420,6 +55511,107 @@ const docTemplate = `{
                     }
                 },
                 "sort_order": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.StoryboardImportCriterion": {
+            "type": "object",
+            "properties": {
+                "done": {
+                    "type": "boolean"
+                },
+                "text": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.StoryboardImportIssue": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "row": {
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.StoryboardImportResult": {
+            "type": "object",
+            "properties": {
+                "applied": {
+                    "type": "boolean"
+                },
+                "columns": {
+                    "type": "integer"
+                },
+                "errors": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.StoryboardImportIssue"
+                    }
+                },
+                "goals": {
+                    "type": "integer"
+                },
+                "labels": {
+                    "type": "integer"
+                },
+                "stories": {
+                    "type": "integer"
+                },
+                "warnings": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.StoryboardImportIssue"
+                    }
+                }
+            }
+        },
+        "thunderdome.StoryboardImportRow": {
+            "type": "object",
+            "properties": {
+                "assignee": {
+                    "type": "string"
+                },
+                "closed": {
+                    "type": "boolean"
+                },
+                "color": {
+                    "type": "string"
+                },
+                "column": {
+                    "type": "string"
+                },
+                "criteria": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.StoryboardImportCriterion"
+                    }
+                },
+                "due": {
+                    "type": "string"
+                },
+                "goal": {
+                    "type": "string"
+                },
+                "labels": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "link": {
+                    "type": "string"
+                },
+                "points": {
+                    "type": "string"
+                },
+                "release": {
+                    "type": "string"
+                },
+                "story": {
                     "type": "string"
                 }
             }

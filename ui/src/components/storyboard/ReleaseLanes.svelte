@@ -141,6 +141,16 @@
   const activeStory = $derived(
     activeStoryId ? (goals.flatMap(goalStories).find(story => story.id === activeStoryId) ?? null) : null,
   );
+
+  // opens the story a link named, if it is in a lane
+  $effect(() => {
+    const id = view.openStoryId;
+    if (id && goals.flatMap(goalStories).some(story => story.id === id)) {
+      activeStoryId = id;
+      showStoryDiscussion = false;
+      view.openStoryId = null;
+    }
+  });
 </script>
 
 <div class="flex flex-col gap-6 p-6" data-testid="release-lanes">

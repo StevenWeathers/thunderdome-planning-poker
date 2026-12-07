@@ -76,6 +76,16 @@
     activeStoryId ? goalColumn.stories.find(story => story?.id === activeStoryId) || null : null,
   );
 
+  // opens the story a link named, if it is in this column
+  $effect(() => {
+    const id = view.openStoryId;
+    if (id && !columnOrderEditMode && goalColumn.stories.some(story => story.id === id)) {
+      activeStoryId = id;
+      showStoryDiscussion = false;
+      view.openStoryId = null;
+    }
+  });
+
   let commentPreview: { storyId: string; anchor: HTMLElement } | null = $state(null);
 
   let previewStory = $derived(
