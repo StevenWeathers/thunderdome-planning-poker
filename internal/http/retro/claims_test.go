@@ -253,3 +253,7 @@ func TestClaimEvents(t *testing.T) {
 		}
 	})
 }
+
+func (s *moveStub) GetRetroPhaseGuard(context.Context, string, string) (thunderdome.RetroPhaseGuard, error) {
+	return thunderdome.RetroPhaseGuard{Phase: "group"}, nil
+}

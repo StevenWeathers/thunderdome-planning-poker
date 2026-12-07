@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { MessageSquare, Trash2 } from '@lucide/svelte';
+  import { MessageSquare, Pencil, Trash2 } from '@lucide/svelte';
   import EmojiPicker from '../global/EmojiPicker.svelte';
   import { DEVELOPER_REACTION_OPTIONS, type EmojiPickerItem, type EmojiPickerOption } from '../global/emoji-picker';
   import ItemComments from './ItemComments.svelte';
@@ -72,6 +72,40 @@
   const toggleComments = (item: RetroItem | null) => () => {
     showComments = !showComments;
     selectedItem = item;
+  };
+
+  // authors change their own feedback while brainstorming, after that only a facilitator can change any of it
+  const canChange = $derived(
+    !viewOnly() &&
+      (phase === 'brainstorm'
+        ? item.userId === $user.id
+        : ['group', 'vote', 'action'].includes(phase) && isFacilitator),
+  );
+  let editing = $state(false);
+  let draft = $state('');
+
+  const startEdit = () => {
+    draft = item.content;
+    editing = true;
+  };
+
+  const cancelEdit = () => {
+    editing = false;
+  };
+
+  const saveEdit = (e: Event) => {
+    e.preventDefault();
+    const content = draft.trim();
+    if (content === '') {
+      return;
+    }
+    if (content !== item.content) {
+      // a failed send keeps the form open so the edit isn't lost
+      if (sendSocketEvent('update_item', JSON.stringify({ id: item.id, content })) === false) {
+        return;
+      }
+    }
+    editing = false;
   };
 
   const handleDelete = () => {
@@ -169,16 +203,46 @@
         <span data-testid="retro-feedback-item-comments">{item.comments?.length ?? 0}</span>
       </button>
     </div>
-    {#if !viewOnly() && phase === 'brainstorm' && item.userId === $user.id}
-      <button
+    {#if canChange}
+      <div class="flex items-center space-x-2">
+        <button
+          aria-label={$LL.retroEditFeedback()}
+          onclick={startEdit}
+          data-testid="retro-feedback-item-edit"
+          class="inline-block leading-none text-gray-700 dark:text-gray-300 hover:text-blue-500 dark:hover:text-sky-400 transition-colors duration-200"
+        >
+          <Pencil class="w-5 h-5" />
+        </button>
+        <button
         aria-label="Delete feedback"
         onclick={handleDelete}
         class="float-right inline-block leading-none text-gray-700 dark:text-gray-300 hover:text-red-500 dark:hover:text-red-400 transition-colors duration-200"
       >
         <Trash2 class="w-5 h-5" />
       </button>
+      </div>
     {/if}
   </div>
+  {#if editing}
+    <form onsubmit={saveEdit} class="space-y-2" data-testid="retro-feedback-item-edit-form">
+      <textarea
+        bind:value={draft}
+        aria-label={$LL.retroFeedbackContentLabel()}
+        data-testid="retro-feedback-item-edit-input"
+        rows="3"
+        class="w-full rounded border-2 border-gray-300 dark:border-gray-700 p-2 bg-gray-100 dark:bg-gray-900 dark:text-white focus:outline-none focus:border-indigo-500"
+        required
+      ></textarea>
+      <div class="flex justify-end space-x-2">
+        <button type="button" onclick={cancelEdit} data-testid="retro-feedback-item-edit-cancel" class="px-3 py-1 text-sm rounded border border-gray-300 dark:border-gray-600 dark:text-gray-300">
+          {$LL.cancel()}
+        </button>
+        <button type="submit" data-testid="retro-feedback-item-edit-save" class="px-3 py-1 text-sm rounded bg-indigo-600 text-white hover:bg-indigo-700">
+          {$LL.save()}
+        </button>
+      </div>
+    </form>
+  {:else}
   <p data-testid="retro-feedback-item-content" class="whitespace-pre-wrap break-words">
     {#if phase === 'brainstorm' && feedbackVisibility === 'hidden' && item.userId !== $user.id}
       <span class="italic">{$LL.retroFeedbackHidden()}</span>
@@ -190,6 +254,7 @@
       {item.content}
     {/if}
   </p>
+  {/if}
   {#if showTags && (canEditTags || item.tags?.length)}
     <div class="mt-2">
       <ItemTags itemId={item.id} tags={item.tags ?? []} disabled={!canEditTags} {sendSocketEvent} />

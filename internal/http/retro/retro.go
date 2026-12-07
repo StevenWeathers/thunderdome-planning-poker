@@ -39,7 +39,7 @@ type UserDataSvc interface {
 }
 
 type RetroDataSvc interface {
-	EditRetro(retroID string, retroName string, joinCode string, facilitatorCode string, maxVotes int, brainstormVisibility string, phaseAutoAdvance bool, hideVotesDuringVoting bool, phaseTimeLimitMin int) error
+	EditRetro(retroID string, retroName string, joinCode string, facilitatorCode string, maxVotes int, brainstormVisibility string, phaseAutoAdvance bool, hideVotesDuringVoting bool, flow thunderdome.RetroFlowSettings) error
 	RetroGetByID(retroID string, userID string) (*thunderdome.Retro, error)
 	RetroConfirmFacilitator(retroID string, userID string) error
 	RetroGetUsers(retroID string) []*thunderdome.RetroUser
@@ -52,6 +52,7 @@ type RetroDataSvc interface {
 	RetroAdvancePhase(retroID string, phase string) (*thunderdome.Retro, error)
 	RetroAutoAdvancePhase(retroID string, phase string) (*thunderdome.Retro, error)
 	RetroExtendPhaseTime(ctx context.Context, retroID string, minutes int) (time.Time, error)
+	GetRetroPhaseGuard(ctx context.Context, retroID string, userID string) (thunderdome.RetroPhaseGuard, error)
 	RetroDelete(retroID string) error
 	GetRetroUserActiveStatus(retroID string, userID string) error
 	GetRetroFacilitatorCode(retroID string) (string, error)
@@ -67,6 +68,8 @@ type RetroDataSvc interface {
 	CreateRetroItem(retroID string, userID string, itemType string, content string) ([]*thunderdome.RetroItem, error)
 	GroupRetroItem(retroID string, itemId string, groupId string) (thunderdome.RetroItem, error)
 	DeleteRetroItem(retroID string, userID string, itemType string, itemID string) ([]*thunderdome.RetroItem, error)
+	DeleteRetroItemAsFacilitator(retroID string, itemID string) ([]*thunderdome.RetroItem, error)
+	UpdateRetroItem(retroID string, itemID string, userID string, anyAuthor bool, content string) ([]*thunderdome.RetroItem, error)
 	GroupNameChange(retroID string, groupID string, name string) (thunderdome.RetroGroup, error)
 	GroupUserVote(retroID string, groupID string, userID string) ([]*thunderdome.RetroVote, error)
 	GroupUserSubtractVote(retroID string, groupID string, userID string) ([]*thunderdome.RetroVote, error)
@@ -139,6 +142,7 @@ func New(
 		ReportEventErrors:  true,
 	}, map[string]func(context.Context, string, string, string) (any, []byte, error, bool){
 		"create_item":                  s.CreateItem,
+		"update_item":                  s.UpdateItem,
 		"user_ready":                   s.UserMarkReady,
 		"user_unready":                 s.UserUnMarkReady,
 		"group_item":                   s.GroupItem,

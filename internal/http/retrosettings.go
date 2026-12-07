@@ -11,16 +11,23 @@ import (
 )
 
 type retroSettingsRequestBody struct {
-	MaxVotes              int16   `json:"maxVotes" validate:"gte=1,lte=100"`
-	AllowMultipleVotes    bool    `json:"allowMultipleVotes"`
-	BrainstormVisibility  string  `json:"brainstormVisibility" validate:"oneof=visible hidden concealed"`
-	PhaseTimeLimit        int16   `json:"phaseTimeLimit" validate:"gte=0,lte=59"`
-	PhaseAutoAdvance      bool    `json:"phaseAutoAdvance"`
-	AllowCumulativeVoting bool    `json:"allowCumulativeVoting"`
-	SkipPrimeDirective    bool    `json:"skipPrimeDirective"`
-	TemplateID            *string `json:"templateId" validate:"omitempty,uuid"`
-	JoinCode              string  `json:"joinCode"`
-	FacilitatorCode       string  `json:"facilitatorCode"`
+	MaxVotes             int16  `json:"maxVotes" validate:"gte=1,lte=100"`
+	AllowMultipleVotes   bool   `json:"allowMultipleVotes"`
+	BrainstormVisibility string `json:"brainstormVisibility" validate:"oneof=visible hidden concealed"`
+	PhaseTimeLimit       int16  `json:"phaseTimeLimit" validate:"gte=0,lte=59"`
+	// PhaseTimeLimits sets every phase, the older PhaseTimeLimit only the brainstorm and is used when it is left out
+	PhaseTimeLimits       *thunderdome.RetroPhaseLimits `json:"phaseTimeLimits"`
+	PhaseAutoAdvance      bool                          `json:"phaseAutoAdvance"`
+	AllowCumulativeVoting bool                          `json:"allowCumulativeVoting"`
+	SkipPrimeDirective    bool                          `json:"skipPrimeDirective"`
+	TemplateID            *string                       `json:"templateId" validate:"omitempty,uuid"`
+	JoinCode              string                        `json:"joinCode"`
+	FacilitatorCode       string                        `json:"facilitatorCode"`
+}
+
+// limits are the per phase time limits the request sets
+func (b retroSettingsRequestBody) limits() thunderdome.RetroPhaseLimits {
+	return thunderdome.LimitsOrLegacy(b.PhaseTimeLimits, int(b.PhaseTimeLimit))
 }
 
 // handleCreateOrganizationRetroSettings creates new retro settings for an organization
@@ -75,7 +82,8 @@ func (s *Service) handleCreateOrganizationRetroSettings() http.HandlerFunc {
 			MaxVotes:              settingsReq.MaxVotes,
 			AllowMultipleVotes:    settingsReq.AllowMultipleVotes,
 			BrainstormVisibility:  settingsReq.BrainstormVisibility,
-			PhaseTimeLimit:        settingsReq.PhaseTimeLimit,
+			PhaseTimeLimit:        int16(settingsReq.limits().Brainstorm),
+			PhaseTimeLimits:       settingsReq.limits(),
 			PhaseAutoAdvance:      settingsReq.PhaseAutoAdvance,
 			AllowCumulativeVoting: settingsReq.AllowCumulativeVoting,
 			SkipPrimeDirective:    settingsReq.SkipPrimeDirective,
@@ -148,7 +156,8 @@ func (s *Service) handleCreateTeamRetroSettings() http.HandlerFunc {
 			MaxVotes:              settingsReq.MaxVotes,
 			AllowMultipleVotes:    settingsReq.AllowMultipleVotes,
 			BrainstormVisibility:  settingsReq.BrainstormVisibility,
-			PhaseTimeLimit:        settingsReq.PhaseTimeLimit,
+			PhaseTimeLimit:        int16(settingsReq.limits().Brainstorm),
+			PhaseTimeLimits:       settingsReq.limits(),
 			PhaseAutoAdvance:      settingsReq.PhaseAutoAdvance,
 			AllowCumulativeVoting: settingsReq.AllowCumulativeVoting,
 			SkipPrimeDirective:    settingsReq.SkipPrimeDirective,
@@ -221,7 +230,8 @@ func (s *Service) handleCreateDepartmentRetroSettings() http.HandlerFunc {
 			MaxVotes:              settingsReq.MaxVotes,
 			AllowMultipleVotes:    settingsReq.AllowMultipleVotes,
 			BrainstormVisibility:  settingsReq.BrainstormVisibility,
-			PhaseTimeLimit:        settingsReq.PhaseTimeLimit,
+			PhaseTimeLimit:        int16(settingsReq.limits().Brainstorm),
+			PhaseTimeLimits:       settingsReq.limits(),
 			PhaseAutoAdvance:      settingsReq.PhaseAutoAdvance,
 			AllowCumulativeVoting: settingsReq.AllowCumulativeVoting,
 			SkipPrimeDirective:    settingsReq.SkipPrimeDirective,
@@ -330,7 +340,8 @@ func (s *Service) handleOrganizationRetroSettingsUpdate() http.HandlerFunc {
 			MaxVotes:              settingsReq.MaxVotes,
 			AllowMultipleVotes:    settingsReq.AllowMultipleVotes,
 			BrainstormVisibility:  settingsReq.BrainstormVisibility,
-			PhaseTimeLimit:        settingsReq.PhaseTimeLimit,
+			PhaseTimeLimit:        int16(settingsReq.limits().Brainstorm),
+			PhaseTimeLimits:       settingsReq.limits(),
 			PhaseAutoAdvance:      settingsReq.PhaseAutoAdvance,
 			AllowCumulativeVoting: settingsReq.AllowCumulativeVoting,
 			SkipPrimeDirective:    settingsReq.SkipPrimeDirective,
@@ -439,7 +450,8 @@ func (s *Service) handleTeamRetroSettingsUpdate() http.HandlerFunc {
 			MaxVotes:              settingsReq.MaxVotes,
 			AllowMultipleVotes:    settingsReq.AllowMultipleVotes,
 			BrainstormVisibility:  settingsReq.BrainstormVisibility,
-			PhaseTimeLimit:        settingsReq.PhaseTimeLimit,
+			PhaseTimeLimit:        int16(settingsReq.limits().Brainstorm),
+			PhaseTimeLimits:       settingsReq.limits(),
 			PhaseAutoAdvance:      settingsReq.PhaseAutoAdvance,
 			AllowCumulativeVoting: settingsReq.AllowCumulativeVoting,
 			SkipPrimeDirective:    settingsReq.SkipPrimeDirective,
@@ -550,7 +562,8 @@ func (s *Service) handleDepartmentRetroSettingsUpdate() http.HandlerFunc {
 			MaxVotes:              settingsReq.MaxVotes,
 			AllowMultipleVotes:    settingsReq.AllowMultipleVotes,
 			BrainstormVisibility:  settingsReq.BrainstormVisibility,
-			PhaseTimeLimit:        settingsReq.PhaseTimeLimit,
+			PhaseTimeLimit:        int16(settingsReq.limits().Brainstorm),
+			PhaseTimeLimits:       settingsReq.limits(),
 			PhaseAutoAdvance:      settingsReq.PhaseAutoAdvance,
 			AllowCumulativeVoting: settingsReq.AllowCumulativeVoting,
 			SkipPrimeDirective:    settingsReq.SkipPrimeDirective,

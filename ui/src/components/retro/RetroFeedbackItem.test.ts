@@ -185,3 +185,95 @@ describe('RetroFeedbackItem component tags', () => {
     expect(page.getByTestId('retro-item-tag').query()).toBeNull();
   });
 });
+
+describe('RetroFeedbackItem component editing', () => {
+  const edit = () => page.getByTestId('retro-feedback-item-edit');
+  const remove = () => page.getByRole('button', { name: 'Delete feedback' });
+
+  it.each([
+    ['brainstorm', false, 'user-1', true],
+    ['brainstorm', true, 'user-2', false],
+    ['brainstorm', false, 'user-2', false],
+    ['group', false, 'user-1', false],
+    ['group', true, 'user-2', true],
+    ['vote', true, 'user-2', true],
+    ['vote', false, 'user-1', false],
+    ['action', true, 'user-2', true],
+    ['action', false, 'user-1', false],
+    ['completed', true, 'user-1', false],
+    ['intro', true, 'user-1', false],
+  ])('in %s (facilitator %s, item by %s) can be changed: %s', (phase, isFacilitator, author, canChange) => {
+    setup({ phase, isFacilitator, item: { ...baseItem, userId: author } });
+
+    expect(edit().elements().length).toBe(canChange ? 1 : 0);
+    expect(remove().elements().length).toBe(canChange ? 1 : 0);
+  });
+
+  it('sends the changed content and closes the form', async () => {
+    const sendSocketEvent = vi.fn();
+    setup({ phase: 'brainstorm', sendSocketEvent });
+
+    await edit().click();
+    await page.getByTestId('retro-feedback-item-edit-input').fill('  Ship it twice  ');
+    await page.getByTestId('retro-feedback-item-edit-save').click();
+
+    expect(sendSocketEvent).toHaveBeenCalledWith(
+      'update_item',
+      JSON.stringify({ id: 'item-1', content: 'Ship it twice' }),
+    );
+    expect(page.getByTestId('retro-feedback-item-edit-form').elements().length).toBe(0);
+  });
+
+  it('starts from the current content', async () => {
+    setup({ phase: 'brainstorm' });
+
+    await edit().click();
+
+    await expect.element(page.getByTestId('retro-feedback-item-edit-input')).toHaveValue('Ship it');
+  });
+
+  it('sends nothing when the content did not change', async () => {
+    const sendSocketEvent = vi.fn();
+    setup({ phase: 'brainstorm', sendSocketEvent });
+
+    await edit().click();
+    await page.getByTestId('retro-feedback-item-edit-save').click();
+
+    expect(sendSocketEvent).not.toHaveBeenCalled();
+    expect(page.getByTestId('retro-feedback-item-edit-form').elements().length).toBe(0);
+  });
+
+  it('does not send blank content', async () => {
+    const sendSocketEvent = vi.fn();
+    setup({ phase: 'brainstorm', sendSocketEvent });
+
+    await edit().click();
+    await page.getByTestId('retro-feedback-item-edit-input').fill('   ');
+    await page.getByTestId('retro-feedback-item-edit-save').click();
+
+    expect(sendSocketEvent).not.toHaveBeenCalled();
+    expect(page.getByTestId('retro-feedback-item-edit-form').elements().length).toBe(1);
+  });
+
+  it('discards the edit on cancel', async () => {
+    const sendSocketEvent = vi.fn();
+    setup({ phase: 'brainstorm', sendSocketEvent });
+
+    await edit().click();
+    await page.getByTestId('retro-feedback-item-edit-input').fill('Something else');
+    await page.getByTestId('retro-feedback-item-edit-cancel').click();
+
+    expect(sendSocketEvent).not.toHaveBeenCalled();
+    expect(page.getByTestId('retro-feedback-item-content')).toHaveTextContent('Ship it');
+  });
+
+  it('keeps the form open when the edit could not be sent', async () => {
+    setup({ phase: 'group', isFacilitator: true, sendSocketEvent: vi.fn(() => false) as any });
+
+    await edit().click();
+    await page.getByTestId('retro-feedback-item-edit-input').fill('Lost words');
+    await page.getByTestId('retro-feedback-item-edit-save').click();
+
+    await expect.element(page.getByTestId('retro-feedback-item-edit-input')).toHaveValue('Lost words');
+  });
+});

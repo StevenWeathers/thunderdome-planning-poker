@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"slices"
 	"strings"
 
 	"github.com/google/uuid"
@@ -23,6 +24,10 @@ func (s *Service) CreateItem(ctx context.Context, RetroID string, UserID string,
 	}
 	err := json.Unmarshal([]byte(EventValue), &rs)
 	if err != nil {
+		return nil, nil, err, false
+	}
+
+	if err := s.requirePhase(ctx, RetroID, UserID, "brainstorm"); err != nil {
 		return nil, nil, err, false
 	}
 
@@ -279,6 +284,10 @@ func (s *Service) GroupItem(ctx context.Context, RetroID string, UserID string, 
 		return nil, nil, err, false
 	}
 
+	if err := s.requirePhase(ctx, RetroID, UserID, "group"); err != nil {
+		return nil, nil, err, false
+	}
+
 	// someone else is mid drag with this card, their drop would be overwritten
 	if err := s.claims.check(RetroID, claimItem, rs.ItemID, UserID); err != nil {
 		return nil, nil, err, false
@@ -308,7 +317,17 @@ func (s *Service) DeleteItem(ctx context.Context, RetroID string, UserID string,
 		return nil, nil, err, false
 	}
 
-	items, err := s.RetroService.DeleteRetroItem(RetroID, UserID, rs.Type, rs.ItemID)
+	anyAuthor, err := s.itemEditAccess(ctx, RetroID, UserID)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	var items []*thunderdome.RetroItem
+	if anyAuthor {
+		items, err = s.RetroService.DeleteRetroItemAsFacilitator(RetroID, rs.ItemID)
+	} else {
+		items, err = s.RetroService.DeleteRetroItem(RetroID, UserID, rs.Type, rs.ItemID)
+	}
 	if err != nil {
 		return nil, nil, err, false
 	}
@@ -317,6 +336,72 @@ func (s *Service) DeleteItem(ctx context.Context, RetroID string, UserID string,
 	msg := wshub.CreateSocketEvent("items_updated", string(updatedItems), "")
 
 	return nil, msg, nil, false
+}
+
+// UpdateItem changes the content of a retro item
+func (s *Service) UpdateItem(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
+	var rs struct {
+		ItemID  string `json:"id"`
+		Content string `json:"content"`
+	}
+	err := json.Unmarshal([]byte(EventValue), &rs)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	content := strings.TrimSpace(rs.Content)
+	if content == "" || rs.ItemID == "" {
+		return nil, nil, thunderdome.ErrRetroItemInvalid, false
+	}
+
+	anyAuthor, err := s.itemEditAccess(ctx, RetroID, UserID)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	items, err := s.RetroService.UpdateRetroItem(RetroID, rs.ItemID, UserID, anyAuthor, content)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	updatedItems, _ := json.Marshal(items)
+	msg := wshub.CreateSocketEvent("items_updated", string(updatedItems), "")
+
+	return nil, msg, nil, false
+}
+
+// requirePhase refuses an action outside the phase it belongs to
+func (s *Service) requirePhase(ctx context.Context, retroID string, userID string, phases ...string) error {
+	guard, err := s.RetroService.GetRetroPhaseGuard(ctx, retroID, userID)
+	if err != nil {
+		return err
+	}
+	if !slices.Contains(phases, guard.Phase) {
+		return thunderdome.ErrRetroPhaseLocked
+	}
+
+	return nil
+}
+
+// itemEditAccess decides who may edit or delete items. During brainstorm that is each author for their own,
+// once it is over only facilitators can, for any item, so what people voted on is not rewritten by its author.
+// anyAuthor reports whether the user may change items they did not write.
+func (s *Service) itemEditAccess(ctx context.Context, retroID string, userID string) (bool, error) {
+	guard, err := s.RetroService.GetRetroPhaseGuard(ctx, retroID, userID)
+	if err != nil {
+		return false, err
+	}
+
+	switch guard.Phase {
+	case "brainstorm":
+		return false, nil
+	case "group", "vote", "action":
+		if guard.IsFacilitator {
+			return true, nil
+		}
+	}
+
+	return false, thunderdome.ErrRetroItemNotAllowed
 }
 
 // GroupNameChange changes a retro group's name
@@ -655,11 +740,19 @@ func (s *Service) EditRetro(ctx context.Context, RetroID string, UserID string, 
 		BrainstormVisibility  string `json:"brainstormVisibility"`
 		PhaseAutoAdvance      bool   `json:"phase_auto_advance"`
 		HideVotesDuringVoting bool   `json:"hideVotesDuringVoting"`
-		PhaseTimeLimitMin     int    `json:"phaseTimeLimitMin"`
+		AllowCumulativeVoting *bool  `json:"allowCumulativeVoting"`
+		// PhaseTimeLimitMin is the brainstorm limit of clients that don't send PhaseTimeLimits
+		PhaseTimeLimitMin int                           `json:"phaseTimeLimitMin"`
+		PhaseTimeLimits   *thunderdome.RetroPhaseLimits `json:"phaseTimeLimits"`
 	}
 	err := json.Unmarshal([]byte(EventValue), &rb)
 	if err != nil {
 		return nil, nil, err, false
+	}
+
+	limits := thunderdome.LimitsOrLegacy(rb.PhaseTimeLimits, rb.PhaseTimeLimitMin)
+	if !limits.Valid() {
+		return nil, nil, thunderdome.ErrRetroInvalidPhaseTimeLimit, false
 	}
 
 	err = s.RetroService.EditRetro(
@@ -671,7 +764,10 @@ func (s *Service) EditRetro(ctx context.Context, RetroID string, UserID string, 
 		rb.BrainstormVisibility,
 		rb.PhaseAutoAdvance,
 		rb.HideVotesDuringVoting,
-		rb.PhaseTimeLimitMin,
+		thunderdome.RetroFlowSettings{
+			PhaseLimits:           limits,
+			AllowCumulativeVoting: rb.AllowCumulativeVoting,
+		},
 	)
 	if err != nil {
 		return nil, nil, err, false
@@ -679,6 +775,10 @@ func (s *Service) EditRetro(ctx context.Context, RetroID string, UserID string, 
 
 	// this is broadcast to every participant, only facilitators may know the code
 	rb.FacilitatorCode = ""
+
+	// everyone gets the limits that were saved, whichever form the editor sent
+	rb.PhaseTimeLimits = &limits
+	rb.PhaseTimeLimitMin = limits.Brainstorm
 
 	updatedRetro, _ := json.Marshal(rb)
 	msg := wshub.CreateSocketEvent("retro_edited", string(updatedRetro), "")

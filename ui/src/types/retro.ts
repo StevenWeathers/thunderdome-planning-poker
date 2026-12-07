@@ -1,3 +1,11 @@
+// minutes each timed phase may take, 0 is untimed
+export type RetroPhaseLimits = {
+  brainstorm: number;
+  group: number;
+  vote: number;
+  action: number;
+};
+
 export type Retro = {
   actionItems: Array<RetroAction>;
   brainstormVisibility: string;
@@ -13,6 +21,7 @@ export type Retro = {
   name: string;
   ownerId: string;
   phase: string;
+  phaseTimeLimits: RetroPhaseLimits;
   updatedDate: string;
   users: Array<RetroUser>;
   votes: Array<RetroVote>;

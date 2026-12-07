@@ -40,7 +40,7 @@
     id: '',
     maxVotes: 0,
     brainstormVisibility: '',
-    phaseTimeLimit: 0,
+    phaseTimeLimits: { brainstorm: 0, group: 0, vote: 0, action: 0 },
     phaseAutoAdvance: false,
     allowCumulativeVoting: false,
     skipPrimeDirective: false,
@@ -94,6 +94,9 @@
           <HeadCol>{$LL.retroMaxVotesPerUserLabel()}</HeadCol>
           <HeadCol>{$LL.brainstormPhaseFeedbackVisibility()}</HeadCol>
           <HeadCol>{$LL.retroPhaseTimeLimitMinLabel()}</HeadCol>
+          <HeadCol>{$LL.retroGroupTimeLimitMinLabel()}</HeadCol>
+          <HeadCol>{$LL.retroVoteTimeLimitMinLabel()}</HeadCol>
+          <HeadCol>{$LL.retroActionTimeLimitMinLabel()}</HeadCol>
           <HeadCol>{$LL.phaseAutoAdvanceLabel()}</HeadCol>
           <HeadCol>{$LL.allowCumulativeVotingLabel()}</HeadCol>
           <HeadCol>Skip Prime Directive</HeadCol>
@@ -113,7 +116,16 @@
                 {defaultSettings.brainstormVisibility}
               </RowCol>
               <RowCol>
-                {defaultSettings.phaseTimeLimit}
+                {defaultSettings.phaseTimeLimits.brainstorm}
+              </RowCol>
+              <RowCol>
+                {defaultSettings.phaseTimeLimits.group}
+              </RowCol>
+              <RowCol>
+                {defaultSettings.phaseTimeLimits.vote}
+              </RowCol>
+              <RowCol>
+                {defaultSettings.phaseTimeLimits.action}
               </RowCol>
               <RowCol>
                 <BooleanDisplay boolValue={defaultSettings.phaseAutoAdvance} />

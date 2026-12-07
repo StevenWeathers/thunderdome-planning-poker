@@ -10,6 +10,7 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/retro"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/storyboard"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // TestLiveCommentOwnership covers the retro item comments, reactions and storyboard story comments
@@ -36,7 +37,7 @@ func TestLiveCommentOwnership(t *testing.T) {
 
 	templateID := insertID(t, d, `SELECT id FROM thunderdome.retro_template LIMIT 1`)
 	r, err := retros.CreateRetro(ctx, owner, "", "integration", "", "", 3, "visible",
-		0, false, false, false, false, templateID)
+		false, false, false, false, templateID, thunderdome.RetroFlowSettings{})
 	require.NoError(t, err)
 	exec(`UPDATE thunderdome.retro SET team_id = $1 WHERE id = $2`, teamID, r.ID)
 	_, err = retros.CreateRetroItem(r.ID, author, "worked", "integration")

@@ -14,18 +14,27 @@ import (
 )
 
 type retroCreateRequestBody struct {
-	RetroName             string   `json:"retroName" example:"sprint 10 retro" validate:"required"`
-	JoinCode              string   `json:"joinCode" example:"iammadmax"`
-	FacilitatorCode       string   `json:"facilitatorCode" example:"likeaboss"`
-	MaxVotes              int      `json:"maxVotes" validate:"required,min=1,max=9"`
-	BrainstormVisibility  string   `json:"brainstormVisibility" validate:"required,oneof=visible concealed hidden"`
-	PhaseTimeLimitMin     int      `json:"phaseTimeLimitMin" validate:"min=0,max=59" example:"10"`
-	PhaseAutoAdvance      bool     `json:"phaseAutoAdvance"`
-	AllowCumulativeVoting bool     `json:"allowCumulativeVoting"`
-	HideVotesDuringVoting bool     `json:"hideVotesDuringVoting"`
-	SkipPrimeDirective    bool     `json:"skipPrimeDirective"`
-	TemplateID            *string  `json:"templateId"`
-	ProjectIds            []string `json:"projectIds"`
+	RetroName            string `json:"retroName" example:"sprint 10 retro" validate:"required"`
+	JoinCode             string `json:"joinCode" example:"iammadmax"`
+	FacilitatorCode      string `json:"facilitatorCode" example:"likeaboss"`
+	MaxVotes             int    `json:"maxVotes" validate:"required,min=1,max=9"`
+	BrainstormVisibility string `json:"brainstormVisibility" validate:"required,oneof=visible concealed hidden"`
+	PhaseTimeLimitMin    int    `json:"phaseTimeLimitMin" validate:"min=0,max=59" example:"10"`
+	// PhaseTimeLimits sets every phase, the older PhaseTimeLimitMin only the brainstorm and is used when it is left out
+	PhaseTimeLimits       *thunderdome.RetroPhaseLimits `json:"phaseTimeLimits"`
+	PhaseAutoAdvance      bool                          `json:"phaseAutoAdvance"`
+	AllowCumulativeVoting bool                          `json:"allowCumulativeVoting"`
+	HideVotesDuringVoting bool                          `json:"hideVotesDuringVoting"`
+	SkipPrimeDirective    bool                          `json:"skipPrimeDirective"`
+	TemplateID            *string                       `json:"templateId"`
+	ProjectIds            []string                      `json:"projectIds"`
+}
+
+// flowSettings gathers the per phase time limits
+func (nr retroCreateRequestBody) flowSettings() thunderdome.RetroFlowSettings {
+	return thunderdome.RetroFlowSettings{
+		PhaseLimits: thunderdome.LimitsOrLegacy(nr.PhaseTimeLimits, nr.PhaseTimeLimitMin),
+	}
 }
 
 // handleRetroCreate handles creating a retro
@@ -113,7 +122,7 @@ func (s *Service) handleRetroCreate() http.HandlerFunc {
 			return
 		}
 
-		newRetro, err = s.RetroDataSvc.CreateRetro(ctx, userID, teamID, nr.RetroName, nr.JoinCode, nr.FacilitatorCode, nr.MaxVotes, nr.BrainstormVisibility, nr.PhaseTimeLimitMin, nr.PhaseAutoAdvance, nr.AllowCumulativeVoting, nr.HideVotesDuringVoting, nr.SkipPrimeDirective, *nr.TemplateID)
+		newRetro, err = s.RetroDataSvc.CreateRetro(ctx, userID, teamID, nr.RetroName, nr.JoinCode, nr.FacilitatorCode, nr.MaxVotes, nr.BrainstormVisibility, nr.PhaseAutoAdvance, nr.AllowCumulativeVoting, nr.HideVotesDuringVoting, nr.SkipPrimeDirective, *nr.TemplateID, nr.flowSettings())
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleRetroCreate error", zap.Error(err),
 				zap.String("entity_user_id", userID),

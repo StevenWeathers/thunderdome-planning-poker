@@ -90,7 +90,7 @@ func TestConcurrentGameCreation(t *testing.T) {
 	}{
 		{"retro", "retro", func() error {
 			_, err := retros.CreateRetro(ctx, userID, "", "integration", "", "", 3, "visible",
-				0, false, false, false, false, templateID)
+				false, false, false, false, templateID, thunderdome.RetroFlowSettings{})
 			return err
 		}},
 		{"poker game", "poker", func() error {

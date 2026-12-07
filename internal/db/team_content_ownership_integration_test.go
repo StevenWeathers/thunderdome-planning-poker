@@ -10,6 +10,7 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/retro"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/team"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // TestTeamContentOwnership checks that only the author or an admin can change check-ins, check-in comments,
@@ -47,7 +48,7 @@ func TestTeamContentOwnership(t *testing.T) {
 	templateID := insertID(t, d, `SELECT id FROM thunderdome.retro_template LIMIT 1`)
 	owner := insertUser(t, d)
 	teamRetro, err := retros.CreateRetro(ctx, owner, "", "integration", "secret", "", 3, "visible",
-		0, false, false, false, false, templateID)
+		false, false, false, false, templateID, thunderdome.RetroFlowSettings{})
 	require.NoError(t, err)
 	exec(`UPDATE thunderdome.retro SET team_id = $1 WHERE id = $2`, teamID, teamRetro.ID)
 	_, err = retros.CreateRetroAction(teamRetro.ID, author, "integration")
