@@ -1,5 +1,6 @@
 /// <reference types="@vitest/browser/matchers" />
 
+import { beforeEach } from 'vitest';
 import { loadedLocales, loadedFormatters } from './src/i18n/i18n-util';
 import { initFormatters } from './src/i18n/formatters';
 import { setLocale } from './src/i18n/i18n-svelte';
@@ -16,3 +17,9 @@ Object.defineProperty(globalThis, '__SSR__', {
 loadedLocales['en'] = en as Translation;
 loadedFormatters['en'] = initFormatters('en');
 setLocale('en');
+
+// storage is shared by every test file, so a choice one test saves must not reach the next
+beforeEach(() => {
+  window.localStorage.clear();
+  window.sessionStorage.clear();
+});
