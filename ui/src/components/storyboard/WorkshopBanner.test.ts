@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 
@@ -22,6 +22,11 @@ const renderBanner = (setup: (workshop: WorkshopState) => void, facilitator = fa
 };
 
 describe('WorkshopBanner', () => {
+  beforeEach(() => {
+    // the follow choice is remembered in localStorage, which other test files share
+    window.localStorage.clear();
+  });
+
   it('shows nothing while nothing is going on', async () => {
     renderBanner(() => {});
 
@@ -104,6 +109,7 @@ describe('WorkshopBanner', () => {
       state.receiveView({ x: 0, y: 0, scale: 1 });
     });
 
+    await expect.element(page.getByTestId('workshop-follow-toggle')).toBeChecked();
     await userEvent.click(page.getByTestId('workshop-follow-toggle'));
     await expect.element(page.getByTestId('workshop-follow-toggle')).not.toBeChecked();
 
