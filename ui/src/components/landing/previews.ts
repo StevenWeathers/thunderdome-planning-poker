@@ -4,6 +4,15 @@ import { PathPrefix } from '../../config';
 // capturing a new set.
 export const previewStamp = '20261205';
 
+// Previews that were captured again on their own, by name, so that only they get a new date in their file names.
+// Add a name here after retaking one scene, and fold them into previewStamp the next time the whole set is taken.
+export const previewStamps: Record<string, string> = {
+  storyboard: '20261207',
+  storyboard_overview: '20261207',
+  storyboard_story: '20261207',
+  storyboard_users: '20261207',
+};
+
 export interface Shot {
   // the preview's name without date or theme, such as poker_game
   name: string;
@@ -11,6 +20,6 @@ export interface Shot {
 }
 
 export function previewSources(name: string) {
-  const base = `${PathPrefix}/img/previews/${name}_${previewStamp}`;
+  const base = `${PathPrefix}/img/previews/${name}_${previewStamps[name] ?? previewStamp}`;
   return { light: `${base}_light.png`, dark: `${base}_dark.png` };
 }

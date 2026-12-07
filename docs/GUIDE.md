@@ -684,6 +684,14 @@ shortcuts**, which lists them.
 
 These are the alternatives to dragging. The page also adds them to the command palette (`Ctrl` + `K`) where it has one.
 
+#### Screen readers and right-to-left languages
+
+Stories, columns and goals are named for screen readers, and dragging with the keyboard (`Tab` to a story, then `Space`
+or `Enter`) announces what is picked up and where it is put, in the language of the page. A story that is moved with
+`Alt` and an arrow or with `m` is announced as well. In a language that is read from right to left, such as Persian,
+the board is laid out from the right, and `Alt` + `←` `→` follow what is on the screen: `←` goes toward the left, which
+is the next column.
+
 ### Sending stories to Poker Planning
 
 Facilitators can take the stories of a storyboard into a Poker Planning game to estimate them. Choose **Send to Poker

@@ -142,7 +142,7 @@
       <div class="flex flex-shrink-0" style="width: {widthOf(goalColumn.id)}" data-testid="goal-personas">
         <div class="w-full flex flex-col justify-end gap-2">
           {#each goalColumn.personas as persona}
-            <div class="dark:text-gray-300 text-right" data-testid="goal-persona">
+            <div class="dark:text-gray-300 text-end" data-testid="goal-persona">
               <div class="font-bold" data-testid="persona-name">
                 <User class="inline-block h-4 w-4" />
                 {persona.name}
@@ -222,6 +222,7 @@
       data-goalid={goal.id}
       data-goalindex={goalIndex}
       data-testid="goal-columns-dropzone"
+      aria-label={goal.name}
       use:dndzone={{
         items: goal.columns,
         type: 'column' as const,
@@ -235,6 +236,8 @@
       {#each goal.columns as goalColumn, columnIndex (goalColumn.id)}
         <div
           class="self-stretch"
+          role="group"
+          aria-label={goalColumn.name}
           class:relative={columnOrderEditMode || columnSelectionMode}
           class:cursor-move={columnOrderEditMode}
         >
@@ -288,10 +291,10 @@
           {/if}
 
           {#if columnOrderEditMode}
-            <div class="absolute top-0 right-0 bottom-0 left-0 z-5 bg-gray-900 opacity-50" aria-hidden="true"></div>
-            <div class="absolute top-0 right-0 bottom-0 left-0 z-10 flex flex-col items-center justify-center">
+            <div class="absolute inset-0 z-5 bg-gray-900 opacity-50" aria-hidden="true"></div>
+            <div class="absolute inset-0 z-10 flex flex-col items-center justify-center">
               <Grip class="h-8 w-8 text-white mb-2" />
-              <div class="text-white font-bold">Drag to Reorder</div>
+              <div class="text-white font-bold">{$LL.storyboardDragToReorder()}</div>
             </div>
           {/if}
         </div>

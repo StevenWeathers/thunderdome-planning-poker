@@ -169,7 +169,7 @@
           testId: 'delete-column-action',
         },
       ]}
-      ariaLabel="Column actions"
+      ariaLabel={$LL.storyboardColumnActions()}
       testId="column-actions-menu"
       Icon={SettingsIcon}
       iconSize="medium"

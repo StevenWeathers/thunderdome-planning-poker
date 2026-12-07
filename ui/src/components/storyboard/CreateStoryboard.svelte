@@ -509,7 +509,7 @@
     <GenerateCodeButton describedBy="facilitatorCodeLabel" onGenerate={code => (facilitatorCode = code)} />
   </div>
 
-  <div class="text-right">
+  <div class="text-end">
     <SolidButton type="submit">{$LL.createStoryboard()}</SolidButton>
   </div>
 </form>

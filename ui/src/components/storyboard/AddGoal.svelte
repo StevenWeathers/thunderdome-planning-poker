@@ -108,7 +108,7 @@
         />
       </div>
     </div>
-    <div class="text-right">
+    <div class="text-end">
       <div>
         <SolidButton type="submit">{$LL.save()}</SolidButton>
       </div>

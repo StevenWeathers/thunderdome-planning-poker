@@ -174,6 +174,8 @@
         onclick={toggleCollapse}
         data-testid="goal-expand"
         data-collapsed={collapsed}
+        aria-expanded={!collapsed}
+        aria-label="{collapsed ? $LL.storyboardExpandGoal() : $LL.storyboardCollapseGoal()}: {goal.name}"
         class="group text-gray-700 dark:text-gray-300"
       >
         {#if collapsed}
@@ -184,12 +186,12 @@
       </button>
       <div
         class="flex items-center justify-center w-9 h-9 bg-red-600 dark:bg-red-500 rounded-full shadow-md"
-        title="Goal"
+        title={$LL.storyboardGoalTitle()}
       >
         <GoalIcon class="w-6 h-6 text-white" />
       </div>
       <h2 class="inline-block font-bold text-2xl leading-tight text-gray-900 dark:text-gray-100">
-        <button onclick={toggleCollapse} class="inline-flex items-center gap-3 group">
+        <button onclick={toggleCollapse} aria-expanded={!collapsed} class="inline-flex items-center gap-3 group">
           <span>{goal.name}</span>
           <GoalEstimate columns={goal.columns} />
           <span class="inline-flex flex-wrap items-center gap-x-3 text-base font-normal">
@@ -227,7 +229,7 @@
             <Plus class="inline-block w-4 h-4" />&nbsp;{$LL.storyboardAddColumn()}
           </SolidButton>
 
-          <SubMenu label="Goal Settings" icon={Settings} testId="goal-settings">
+          <SubMenu label={$LL.storyboardGoalSettings()} icon={Settings} testId="goal-settings">
             {#snippet children({ toggleSubmenu })}
               <SubMenuItem
                 onClickHandler={handleToggleEdit(toggleSubmenu)}

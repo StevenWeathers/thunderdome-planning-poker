@@ -179,7 +179,7 @@
               class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-gray-100 resize-none"
             ></textarea>
           </div>
-          <div class="flex justify-end space-x-2 mt-4">
+          <div class="flex justify-end gap-2 mt-4">
             <button
               type="button"
               onclick={cancelAdd}
@@ -221,7 +221,7 @@
                   class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-gray-100 resize-none"
                 ></textarea>
               </div>
-              <div class="flex justify-end space-x-2">
+              <div class="flex justify-end gap-2">
                 <button
                   type="button"
                   onclick={cancelEdit}
@@ -236,7 +236,7 @@
             <!-- Display Mode -->
             <div class="flex justify-between items-center">
               <div class="flex-1">
-                <div class="flex items-center space-x-2 mb-1">
+                <div class="flex items-center gap-2 mb-1">
                   <User class="w-6 h-6 text-gray-500 dark:text-gray-400" />
                   <h4 class="font-semibold text-gray-900 dark:text-gray-100">{persona.name}</h4>
                   {#if persona.role}
@@ -252,7 +252,7 @@
                 {/if}
               </div>
               {#if isFacilitator}
-                <div class="flex space-x-1 ms-4">
+                <div class="flex gap-1 ms-4">
                   <button
                     onclick={() => startEdit(persona)}
                     class="p-1.5 text-gray-400 dark:text-gray-500 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md transition-colors"
@@ -279,7 +279,7 @@
             <p class="text-xl text-gray-900 dark:text-white">No personas yet</p>
             <p class="text-lg mb-4">Add your first persona to get started</p>
           </div>
-          <p class="rounded-lg text-left bg-gray-200 dark:bg-gray-700 p-3">
+          <p class="rounded-lg text-start bg-gray-200 dark:bg-gray-700 p-3">
             User personas in agile story mapping represent different user types whose unique goals and needs help
             organize story columns by ensuring each vertical slice addresses specific user journeys and priorities.
           </p>

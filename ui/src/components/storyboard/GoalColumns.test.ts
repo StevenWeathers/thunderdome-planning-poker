@@ -275,6 +275,15 @@ describe('GoalColumns board view', () => {
     expect(sendSocketEvent).not.toHaveBeenCalled();
   });
 
+  it('says where a story was put, for a screen reader', async () => {
+    renderWithView(new BoardView());
+    (card('Receipt').element() as HTMLElement).focus();
+
+    await userEvent.keyboard('{Alt>}{ArrowUp}{/Alt}');
+
+    expect(document.getElementById('dnd-action-aria-alert')?.textContent).toBe('Moved Receipt to position 2 in To Do');
+  });
+
   it('moves a story up its column, in front of the one above it', async () => {
     const { sendSocketEvent } = renderWithView(new BoardView());
     (card('Receipt').element() as HTMLElement).focus();

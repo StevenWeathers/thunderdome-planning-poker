@@ -197,6 +197,27 @@ describe('StoryCard board view', () => {
     }
   });
 
+  it('steps to the other side with the arrow keys when the page reads right to left', async () => {
+    const { onMoveKey } = renderCard(new BoardView());
+    (page.getByTestId('column-story').element() as HTMLElement).focus();
+    document.dir = 'rtl';
+
+    try {
+      await userEvent.keyboard('{Alt>}{ArrowLeft}{/Alt}');
+      expect(onMoveKey).toHaveBeenLastCalledWith(story, 'right');
+      await userEvent.keyboard('{Alt>}{ArrowRight}{/Alt}');
+      expect(onMoveKey).toHaveBeenLastCalledWith(story, 'left');
+    } finally {
+      document.dir = 'ltr';
+    }
+  });
+
+  it('is named after the story, which is what a screen reader says when it is dragged', async () => {
+    renderCard(new BoardView());
+
+    await expect.element(page.getByTestId('column-story')).toHaveAttribute('aria-label', story.name);
+  });
+
   it('does not move while selecting', async () => {
     const view = new BoardView();
     view.startSelecting();

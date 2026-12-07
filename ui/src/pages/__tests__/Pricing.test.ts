@@ -43,9 +43,24 @@ describe('Pricing page', () => {
     for (const feature of [
       'Custom estimation scales for Planning Poker and Story Mapping',
       'Custom tags for retrospective brainstorm items',
-      'Custom story map persona and color legend templates',
+      'Custom story map persona, color legend and storyboard templates',
+      'Attach files to stories',
       'Squad Health Checks with anonymous responses and custom templates',
       'Share custom templates, tags and estimation scales across all your teams',
+    ]) {
+      await expect.element(page.getByText(feature)).toBeInTheDocument();
+    }
+  });
+
+  it('lists what story mapping gives for free', async () => {
+    render(Pricing);
+
+    for (const feature of [
+      'Release lanes with points and progress for every goal',
+      'Workshop mode with a timer, hidden brainstorms and dot voting',
+      'History, snapshots to restore, and an archive',
+      'Import from CSV, JSON or XML, export as JSON, CSV, XML, PNG or PDF',
+      'Duplicate a map, and copy or move stories between maps',
     ]) {
       await expect.element(page.getByText(feature)).toBeInTheDocument();
     }

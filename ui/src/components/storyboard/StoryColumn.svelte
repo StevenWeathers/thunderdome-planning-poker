@@ -6,6 +6,8 @@
   import MoveStoryModal from './MoveStoryModal.svelte';
   import { useBoardView } from './boardView.svelte';
   import { requestStoryFocus } from './focusStory';
+  import { announceStoryMove } from './dndAria';
+  import LL from '../../i18n/i18n-svelte';
   import type { StoryMove } from './focusStory';
   import { useViewOnly } from '../global/viewOnly';
   import type { StoryboardGoal, StoryboardColumn, StoryboardStory } from '../../types/storyboard';
@@ -136,12 +138,20 @@
       }
       const full = goalColumn.stories;
       placeBefore = move === 'up' ? neighbour.id : (full[full.findIndex(other => other.id === neighbour.id) + 1]?.id ?? '');
+      announceStoryMove(
+        $LL.storyboardMovedToPosition({
+          story: story.name,
+          position: move === 'up' ? at : at + 2,
+          column: goalColumn.name,
+        }),
+      );
     } else {
       const target = goal.columns[columnIndex + (move === 'left' ? -1 : 1)];
       if (!target) {
         return;
       }
       targetColumnId = target.id;
+      announceStoryMove($LL.storyboardMovedToColumn({ story: story.name, column: target.name }));
     }
 
     requestStoryFocus(story.id);
@@ -199,6 +209,7 @@
   <div
     class="flex-1 relative flex flex-col gap-4"
     data-testid="column-dropzone"
+    aria-label={goalColumn.name}
     style="min-height: 160px;"
     data-goalid={goal.id}
     data-columnid={goalColumn.id}

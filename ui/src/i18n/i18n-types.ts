@@ -2083,6 +2083,91 @@ type RootTranslation = {
 	 */
 	storyboardEditGoalsOrder: string
 	/**
+	 * C​o​l​l​a​p​s​e​ ​g​o​a​l
+	 */
+	storyboardCollapseGoal: string
+	/**
+	 * E​x​p​a​n​d​ ​g​o​a​l
+	 */
+	storyboardExpandGoal: string
+	/**
+	 * C​o​p​y​ ​i​n​v​i​t​e​ ​l​i​n​k
+	 */
+	storyboardCopyInviteLink: string
+	/**
+	 * C​o​l​u​m​n​ ​a​c​t​i​o​n​s
+	 */
+	storyboardColumnActions: string
+	/**
+	 * G​o​a​l​ ​s​e​t​t​i​n​g​s
+	 */
+	storyboardGoalSettings: string
+	/**
+	 * D​r​a​g​ ​t​o​ ​r​e​o​r​d​e​r
+	 */
+	storyboardDragToReorder: string
+	/**
+	 * G​o​a​l
+	 */
+	storyboardGoalTitle: string
+	/**
+	 * S​t​a​r​t​e​d​ ​d​r​a​g​g​i​n​g​ ​{​i​t​e​m​}​.​ ​U​s​e​ ​t​h​e​ ​a​r​r​o​w​ ​k​e​y​s​ ​t​o​ ​m​o​v​e​ ​i​t​ ​w​i​t​h​i​n​ ​{​z​o​n​e​}​.
+	 * @param {unknown} item
+	 * @param {unknown} zone
+	 */
+	storyboardDndDragStarted: RequiredParams<'item' | 'zone'>
+	/**
+	 * S​t​a​r​t​e​d​ ​d​r​a​g​g​i​n​g​ ​{​i​t​e​m​}​.​ ​U​s​e​ ​t​h​e​ ​a​r​r​o​w​ ​k​e​y​s​ ​t​o​ ​m​o​v​e​ ​i​t​ ​w​i​t​h​i​n​ ​{​z​o​n​e​}​,​ ​o​r​ ​t​a​b​ ​t​o​ ​a​n​o​t​h​e​r​ ​l​i​s​t​ ​t​o​ ​m​o​v​e​ ​i​t​ ​t​h​e​r​e​.
+	 * @param {unknown} item
+	 * @param {unknown} zone
+	 */
+	storyboardDndDragStartedBetween: RequiredParams<'item' | 'zone'>
+	/**
+	 * M​o​v​e​d​ ​{​i​t​e​m​}​ ​t​o​ ​p​o​s​i​t​i​o​n​ ​{​p​o​s​i​t​i​o​n​}​ ​i​n​ ​{​z​o​n​e​}
+	 * @param {unknown} item
+	 * @param {number} position
+	 * @param {unknown} zone
+	 */
+	storyboardDndMovedToPosition: RequiredParams<'item' | 'position' | 'zone'>
+	/**
+	 * M​o​v​e​d​ ​{​i​t​e​m​}​ ​t​o​ ​t​h​e​ ​e​n​d​ ​o​f​ ​{​z​o​n​e​}
+	 * @param {unknown} item
+	 * @param {unknown} zone
+	 */
+	storyboardDndMovedToEnd: RequiredParams<'item' | 'zone'>
+	/**
+	 * M​o​v​e​d​ ​{​i​t​e​m​}​ ​t​o​ ​t​h​e​ ​s​t​a​r​t​ ​o​f​ ​{​z​o​n​e​}
+	 * @param {unknown} item
+	 * @param {unknown} zone
+	 */
+	storyboardDndMovedToStart: RequiredParams<'item' | 'zone'>
+	/**
+	 * S​t​o​p​p​e​d​ ​d​r​a​g​g​i​n​g​ ​{​i​t​e​m​}
+	 * @param {unknown} item
+	 */
+	storyboardDndDropped: RequiredParams<'item'>
+	/**
+	 * T​a​b​ ​t​o​ ​o​n​e​ ​o​f​ ​t​h​e​ ​i​t​e​m​s​ ​a​n​d​ ​p​r​e​s​s​ ​s​p​a​c​e​ ​o​r​ ​e​n​t​e​r​ ​t​o​ ​s​t​a​r​t​ ​d​r​a​g​g​i​n​g​ ​i​t​.​ ​A​l​t​ ​a​n​d​ ​a​n​ ​a​r​r​o​w​ ​k​e​y​,​ ​o​r​ ​m​,​ ​a​l​s​o​ ​m​o​v​e​ ​a​ ​s​t​o​r​y​.
+	 */
+	storyboardDndZoneActive: string
+	/**
+	 * D​r​a​g​g​i​n​g​ ​i​s​ ​t​u​r​n​e​d​ ​o​f​f​ ​h​e​r​e​.
+	 */
+	storyboardDndZoneDisabled: string
+	/**
+	 * M​o​v​e​d​ ​{​s​t​o​r​y​}​ ​t​o​ ​p​o​s​i​t​i​o​n​ ​{​p​o​s​i​t​i​o​n​}​ ​i​n​ ​{​c​o​l​u​m​n​}
+	 * @param {unknown} column
+	 * @param {number} position
+	 * @param {unknown} story
+	 */
+	storyboardMovedToPosition: RequiredParams<'column' | 'position' | 'story'>
+	/**
+	 * M​o​v​e​d​ ​{​s​t​o​r​y​}​ ​t​o​ ​{​c​o​l​u​m​n​}
+	 * @param {unknown} column
+	 * @param {unknown} story
+	 */
+	storyboardMovedToColumn: RequiredParams<'column' | 'story'>
+	/**
 	 * E​n​d​ ​G​o​a​l​ ​O​r​d​e​r​ ​E​d​i​t​ ​M​o​d​e
 	 */
 	storyboardEndGoalOrderEdit: string
@@ -13654,6 +13739,74 @@ export type TranslationFunctions = {
 	 * Edit Goals Order
 	 */
 	storyboardEditGoalsOrder: () => LocalizedString
+	/**
+	 * Collapse goal
+	 */
+	storyboardCollapseGoal: () => LocalizedString
+	/**
+	 * Expand goal
+	 */
+	storyboardExpandGoal: () => LocalizedString
+	/**
+	 * Copy invite link
+	 */
+	storyboardCopyInviteLink: () => LocalizedString
+	/**
+	 * Column actions
+	 */
+	storyboardColumnActions: () => LocalizedString
+	/**
+	 * Goal settings
+	 */
+	storyboardGoalSettings: () => LocalizedString
+	/**
+	 * Drag to reorder
+	 */
+	storyboardDragToReorder: () => LocalizedString
+	/**
+	 * Goal
+	 */
+	storyboardGoalTitle: () => LocalizedString
+	/**
+	 * Started dragging {item}. Use the arrow keys to move it within {zone}.
+	 */
+	storyboardDndDragStarted: (arg: { item: unknown, zone: unknown }) => LocalizedString
+	/**
+	 * Started dragging {item}. Use the arrow keys to move it within {zone}, or tab to another list to move it there.
+	 */
+	storyboardDndDragStartedBetween: (arg: { item: unknown, zone: unknown }) => LocalizedString
+	/**
+	 * Moved {item} to position {position} in {zone}
+	 */
+	storyboardDndMovedToPosition: (arg: { item: unknown, position: number, zone: unknown }) => LocalizedString
+	/**
+	 * Moved {item} to the end of {zone}
+	 */
+	storyboardDndMovedToEnd: (arg: { item: unknown, zone: unknown }) => LocalizedString
+	/**
+	 * Moved {item} to the start of {zone}
+	 */
+	storyboardDndMovedToStart: (arg: { item: unknown, zone: unknown }) => LocalizedString
+	/**
+	 * Stopped dragging {item}
+	 */
+	storyboardDndDropped: (arg: { item: unknown }) => LocalizedString
+	/**
+	 * Tab to one of the items and press space or enter to start dragging it. Alt and an arrow key, or m, also move a story.
+	 */
+	storyboardDndZoneActive: () => LocalizedString
+	/**
+	 * Dragging is turned off here.
+	 */
+	storyboardDndZoneDisabled: () => LocalizedString
+	/**
+	 * Moved {story} to position {position} in {column}
+	 */
+	storyboardMovedToPosition: (arg: { column: unknown, position: number, story: unknown }) => LocalizedString
+	/**
+	 * Moved {story} to {column}
+	 */
+	storyboardMovedToColumn: (arg: { column: unknown, story: unknown }) => LocalizedString
 	/**
 	 * End Goal Order Edit Mode
 	 */

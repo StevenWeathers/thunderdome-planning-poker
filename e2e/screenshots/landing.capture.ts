@@ -376,6 +376,36 @@ const storyMap: {
   },
 ];
 
+// what each goal is for, which shows under its name
+const goalNotes: Record<string, string> = {
+  "Release 1: A faster checkout":
+    "Get a returning customer from cart to paid order in under a minute.",
+  "Release 2: Come back for more": "Give people a reason to return after their first order.",
+};
+
+// the milestone each goal belongs to
+const goalReleases: Record<string, string> = {
+  "Release 1: A faster checkout": "MVP",
+  "Release 2: Come back for more": "Release 2",
+};
+
+// stories that are already done, and who has which of the others, how they are labelled and when they are due
+const doneStories = [
+  "Search with typo tolerance",
+  "Filter by delivery date",
+  "Edit quantities in the cart",
+];
+const storyDetails: Record<string, { assignee?: PersonKey; labels?: string[]; due?: string }> = {
+  "Save the cart across devices": { assignee: "jordan", labels: ["Mobile"], due: "2027-03-12" },
+  "Save card for repeat purchases": {
+    assignee: "sam",
+    labels: ["Payments", "Security"],
+    due: "2027-03-19",
+  },
+  "Start a return in two taps": { assignee: "avery", labels: ["Mobile"] },
+  "Wishlist with price drop alerts": { assignee: "jordan", labels: ["Growth"], due: "2027-05-07" },
+};
+
 test("story mapping", async () => {
   const facilitator = p("avery");
   const board = await api(
@@ -396,9 +426,22 @@ test("story mapping", async () => {
   const base = `/api/storyboards/${board.id}`;
   const columnIds: Record<string, string> = {};
   const storyIds: Record<string, string> = {};
+  const releaseIds: Record<string, string> = {};
+  for (const [name, targetDate] of [
+    ["MVP", "2027-03-31"],
+    ["Release 2", "2027-06-30"],
+  ]) {
+    releaseIds[name] = (
+      await api(facilitator, "POST", `${base}/releases`, { name, targetDate })
+    ).id;
+  }
 
   for (const goal of storyMap) {
     const { id: goalId } = await api(facilitator, "POST", `${base}/goals`, { name: goal.goal });
+    await api(facilitator, "PUT", `${base}/goals/${goalId}`, {
+      name: goal.goal,
+      description: goalNotes[goal.goal] ?? "",
+    });
     for (const column of goal.columns) {
       const { id: columnId } = await api(facilitator, "POST", `${base}/columns`, {
         goalId,
@@ -413,6 +456,14 @@ test("story mapping", async () => {
         });
         await api(facilitator, "PUT", `${base}/stories/${story.id}/name`, { name });
         storyIds[name] = story.id;
+        if (goalReleases[goal.goal]) {
+          await api(facilitator, "PUT", `${base}/stories/${story.id}/release`, {
+            releaseId: releaseIds[goalReleases[goal.goal]],
+          });
+        }
+        if (doneStories.includes(name)) {
+          await api(facilitator, "PUT", `${base}/stories/${story.id}/status`, { status: "done" });
+        }
         if (points) {
           await api(facilitator, "PUT", `${base}/stories/${story.id}/points`, { points });
         }
@@ -462,6 +513,54 @@ test("story mapping", async () => {
       ]);
     }
   }
+
+  // labels, who has what and when it is due, which show on the cards
+  const labelColors: Record<string, string> = {
+    Mobile: "blue",
+    Payments: "green",
+    Security: "red",
+    Growth: "purple",
+  };
+  await sendEvents(
+    facilitator,
+    socket,
+    Object.entries(labelColors).map(([name, color]) => ({
+      type: "add_label",
+      value: { name, color },
+    })),
+  );
+  let labels: { id: string; name: string }[] = [];
+  await expect
+    .poll(async () => {
+      labels = (await api(facilitator, "GET", base)).labels ?? [];
+      return labels.length;
+    })
+    .toBe(Object.keys(labelColors).length);
+  const details = Object.entries(storyDetails).flatMap(([name, detail]) => [
+    ...(detail.assignee
+      ? [
+          {
+            type: "update_story_assignee",
+            value: { storyId: storyIds[name], assigneeId: p(detail.assignee).id },
+          },
+        ]
+      : []),
+    ...(detail.due
+      ? [{ type: "update_story_due_date", value: { storyId: storyIds[name], dueDate: detail.due } }]
+      : []),
+    ...(detail.labels
+      ? [
+          {
+            type: "update_story_labels",
+            value: {
+              storyId: storyIds[name],
+              labelIds: detail.labels.map((label) => labels.find((x) => x.name === label)!.id),
+            },
+          },
+        ]
+      : []),
+  ]);
+  await sendEvents(facilitator, socket, details);
   await fp.waitForTimeout(1000);
   await capture(fp, "storyboard", { height: 900 });
 
@@ -498,6 +597,29 @@ test("story mapping", async () => {
         comment: "Let's pair on this one, it touches the session bug too.",
       },
     },
+  ]);
+  // a reply under the first comment, and a reaction to it
+  let discussion: { id: string; comment: string }[] = [];
+  await expect
+    .poll(async () => {
+      const board = await api(facilitator, "GET", base);
+      discussion = board.goals
+        .flatMap((g: any) => g.columns)
+        .flatMap((c: any) => c.stories)
+        .find((s: any) => s.id === storyIds[detailed]).comments;
+      return discussion.length;
+    })
+    .toBe(2);
+  await sendEvents(p("avery"), socket, [
+    {
+      type: "add_story_comment",
+      value: {
+        storyId: storyIds[detailed],
+        comment: "Agreed, keeping the card with the provider is the safer choice.",
+        parentId: discussion[0].id,
+      },
+    },
+    { type: "story_comment_reaction_add", value: { commentId: discussion[0].id, reaction: "👍" } },
   ]);
   await fp.reload();
   await fp.getByText(detailed).click();

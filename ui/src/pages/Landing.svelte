@@ -191,7 +191,9 @@
         features={[
           '<strong>Intuitive drag-and-drop:</strong> Reorganize stories as easily as moving sticky notes across your map',
           "<strong>Flexible story organization:</strong> Structure work with goals, columns, personas, and a color legend that fit your team's workflow",
-          '<strong>Rich story details:</strong> Keep descriptions, acceptance criteria, points and comments together where the whole team can see them',
+          '<strong>Plan by release:</strong> See the map as a lane for each release, with points and progress for every goal',
+          '<strong>Rich story details:</strong> Keep descriptions, acceptance criteria, assignees, due dates, points and threaded comments together where the whole team can see them',
+          '<strong>Run the workshop:</strong> Timers, hidden brainstorms and dot voting, plus import, export and snapshots to keep every version',
         ]}
         shot={{ name: 'storyboard', alt: 'Story map with release goals, user journey columns and personas' }}
         cta={{ label: $user.id ? 'Create Story Map' : 'Try Story Mapping', href: appRoutes.storyboards }}
