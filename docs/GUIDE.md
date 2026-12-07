@@ -795,6 +795,46 @@ Each story has a discussion, written in the same rich text editor as work items.
   Only people who can open the storyboard are notified, and never yourself.
 - A facilitator can edit or delete what others wrote. Comments from before this feature are kept as they were.
 
+### Links to a story
+
+A story has its own link. **Copy link** in the story (beside its name) copies an address ending in `?story=<id>`, and
+opening it shows the storyboard with that story open. The link is used once and then dropped from the address bar. The
+notifications and emails about a mention or a reply in a story use it too. A story that was deleted or archived since
+simply isn't opened, and people still need access to the storyboard.
+
+### Importing stories from a file
+
+Facilitators choose **Import** in the storyboard menu to add stories from a CSV, JSON or XML file, such as one exported
+from this storyboard or made in a spreadsheet. **File format** in the dialog opens an example of each.
+
+- A **CSV** has a header row naming its columns, in any order: `goal`, `column`, `story`, `points`, `closed`, `color`,
+  `link`, `release`, `assignee`, `due`, `labels` and `criteria`. Only `goal`, `column` and `story` are needed. Labels
+  and criteria are separated by semicolons, and a criterion starts with `[x]` when done or `[ ]` when open.
+- A **JSON** file can be the JSON export of a storyboard, or a list of rows with the CSV column names. The export names
+  releases, labels and people by id, so a person is only found when the export lists them, which the JSON export leaves
+  out; write an `assignee` by name to import one.
+- An **XML** file is read in the shape of the XML export: `storyboard`, `goal`, `column` and `story`, with `link`,
+  `labels` and `criteria` inside a story. A story names its release and assignee, as in the export.
+- It **adds to the board**. Nothing that is there is changed or removed. A goal, column, label or release is matched by
+  its name, ignoring case, and a goal, column or label that isn't found is created. Releases and people are never
+  created: a name that matches no release, or an assignee who isn't on the storyboard or who matches several, is left
+  off the story with a warning.
+- **Preview** reads the file and shows what would be added, and the rows that can't be, without changing anything. A row
+  without a story name or goal or column, or with a name over 256 characters, is an error, and while there is one the
+  import can't run. Values that can't be used, such as an unknown color, a link that isn't `http` or `https`, a date
+  that isn't valid, points over 8 characters, or more than 10 labels on a story or 50 on the board, are warnings: the
+  story is added without them.
+- A file holds up to 1000 stories, and up to 4 MiB. The import is all or nothing, and everyone on the storyboard sees
+  the result at once. It shows in **History** as an import.
+
+Over REST, facilitators `POST` rows to `/api/storyboards/{id}/import` with `dryRun` to preview.
+
+### Exporting as an image or to PDF
+
+**Export** also makes a picture of the board. **PNG Image** draws the goals, columns and stories as they are, and
+downloads it. **Print or PDF** opens the print dialog with the board laid
+out for paper, where you can choose **Save as PDF**. Nothing is sent to the server, and the board is not changed.
+
 ### History, snapshots and the archive
 
 **Storyboard Settings → History** has three tabs.

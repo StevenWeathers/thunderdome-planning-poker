@@ -29,6 +29,8 @@ type storyboardHistoryStub struct {
 	restoredID   string
 	deletedID    string
 	gotEventsFor string
+	importedRows int
+	importDryRun bool
 }
 
 func (s *storyboardHistoryStub) CanUserAccessStoryboard(context.Context, string, string) (bool, error) {

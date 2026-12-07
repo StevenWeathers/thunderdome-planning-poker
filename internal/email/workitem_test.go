@@ -58,5 +58,6 @@ func TestStoryboardEmail(t *testing.T) {
 	assert.Equal(t, "Thor mentioned you in a storyboard story comment.", storyboardEmailSummary(mention))
 	assert.Equal(t, "Someone replied to your comment on a storyboard story.", storyboardEmailSummary(reply))
 
+	assert.Equal(t, "storyboard/b?story=s", storyboardPath(thunderdome.QueuedItemEmail{StoryboardID: "b", StoryID: "s"}))
 	assert.Equal(t, "storyboard/b", storyboardPath(thunderdome.QueuedItemEmail{StoryboardID: "b"}))
 }

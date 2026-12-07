@@ -300,3 +300,32 @@ export type StoryboardArchivedStory = {
   archivedByName: string;
   archivedAt: string;
 };
+
+/** a story of a CSV file to add to a storyboard, in the columns of the CSV export */
+export type StoryboardImportRow = {
+  goal: string;
+  column: string;
+  story: string;
+  points: string;
+  closed: boolean;
+  color: string;
+  link: string;
+  release: string;
+  assignee: string;
+  due: string;
+  labels: string[];
+  criteria: { text: string; done: boolean }[];
+};
+
+/** something about a row of an import, by its place among the rows of the file */
+export type StoryboardImportIssue = { row: number; code: string };
+
+export type StoryboardImportResult = {
+  applied: boolean;
+  goals: number;
+  columns: number;
+  stories: number;
+  labels: number;
+  errors: StoryboardImportIssue[];
+  warnings: StoryboardImportIssue[];
+};

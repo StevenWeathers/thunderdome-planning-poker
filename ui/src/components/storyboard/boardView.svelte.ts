@@ -33,6 +33,8 @@ export class BoardView {
   collapsedColumns: string[] = $state([]);
   selecting = $state(false);
   selected: string[] = $state([]);
+  /** a story to open as soon as the column or lane that holds it shows, as when a link to it is followed */
+  openStoryId: string | null = $state(null);
   /** the story the search jumped to */
   activeHit: string | null = $state(null);
   /** the dots each story got, while the columns are shown by them instead of by the order they were saved in */

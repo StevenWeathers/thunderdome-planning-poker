@@ -67,7 +67,12 @@ describe('header notifications', () => {
 
   it('shows a mention or reply on a storyboard story and leads to the storyboard', async () => {
     setup([
-      { ...invite, type: 'STORYBOARD_MENTIONED', referenceId: 'sb-1', data: { name: 'Checkout flow', actor: 'Sam' } },
+      {
+        ...invite,
+        type: 'STORYBOARD_MENTIONED',
+        referenceId: 'sb-1',
+        data: { name: 'Checkout flow', actor: 'Sam', storyId: 'st-9' },
+      },
       {
         ...invite,
         id: 'n2',
@@ -83,7 +88,7 @@ describe('header notifications', () => {
     await expect.element(dialog.getByText('Kim replied to your comment')).toBeVisible();
     await expect
       .element(dialog.getByRole('link', { name: /Checkout flow/ }).first())
-      .toHaveAttribute('href', '/storyboard/sb-1');
+      .toHaveAttribute('href', '/storyboard/sb-1?story=st-9');
   });
 
   it.each([

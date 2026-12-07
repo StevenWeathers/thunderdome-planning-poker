@@ -1714,6 +1714,16 @@ definitions:
     required:
     - name
     type: object
+  http.storyboardImportRequestBody:
+    properties:
+      dryRun:
+        description: DryRun says what would be added, without adding it
+        type: boolean
+      rows:
+        items:
+          $ref: '#/definitions/thunderdome.StoryboardImportRow'
+        type: array
+    type: object
   http.storyboardPokerRequestBody:
     properties:
       gameId:
@@ -5200,6 +5210,72 @@ definitions:
           $ref: '#/definitions/thunderdome.StoryboardPersona'
         type: array
       sort_order:
+        type: string
+    type: object
+  thunderdome.StoryboardImportCriterion:
+    properties:
+      done:
+        type: boolean
+      text:
+        type: string
+    type: object
+  thunderdome.StoryboardImportIssue:
+    properties:
+      code:
+        type: string
+      row:
+        type: integer
+    type: object
+  thunderdome.StoryboardImportResult:
+    properties:
+      applied:
+        type: boolean
+      columns:
+        type: integer
+      errors:
+        items:
+          $ref: '#/definitions/thunderdome.StoryboardImportIssue'
+        type: array
+      goals:
+        type: integer
+      labels:
+        type: integer
+      stories:
+        type: integer
+      warnings:
+        items:
+          $ref: '#/definitions/thunderdome.StoryboardImportIssue'
+        type: array
+    type: object
+  thunderdome.StoryboardImportRow:
+    properties:
+      assignee:
+        type: string
+      closed:
+        type: boolean
+      color:
+        type: string
+      column:
+        type: string
+      criteria:
+        items:
+          $ref: '#/definitions/thunderdome.StoryboardImportCriterion'
+        type: array
+      due:
+        type: string
+      goal:
+        type: string
+      labels:
+        items:
+          type: string
+        type: array
+      link:
+        type: string
+      points:
+        type: string
+      release:
+        type: string
+      story:
         type: string
     type: object
   thunderdome.StoryboardJourney:
@@ -27765,6 +27841,55 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Storyboard History
+      tags:
+      - storyboard
+  /storyboards/{storyboardId}/import:
+    post:
+      consumes:
+      - application/json
+      description: Adds stories, in the columns of the CSV export, to the goals and
+        columns they name, making those that are missing. Nothing is changed or removed,
+        and nothing is added while a row has an error. With dryRun it only says what
+        would be added. Facilitators only.
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      - description: the rows to import
+        in: body
+        name: rows
+        required: true
+        schema:
+          $ref: '#/definitions/http.storyboardImportRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.StoryboardImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Storyboard Stories
       tags:
       - storyboard
   /storyboards/{storyboardId}/issue-links:

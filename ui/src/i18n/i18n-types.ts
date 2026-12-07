@@ -3804,6 +3804,185 @@ type RootTranslation = {
 	 */
 	storyboardEventSetupChanged: string
 	/**
+	 * I​m​p​o​r​t
+	 */
+	storyboardImport: string
+	/**
+	 * I​m​p​o​r​t​ ​s​t​o​r​i​e​s
+	 */
+	storyboardImportTitle: string
+	/**
+	 * A​d​d​ ​s​t​o​r​i​e​s​ ​f​r​o​m​ ​a​ ​C​S​V​,​ ​J​S​O​N​ ​o​r​ ​X​M​L​ ​f​i​l​e​.​ ​G​o​a​l​s​,​ ​c​o​l​u​m​n​s​ ​a​n​d​ ​l​a​b​e​l​s​ ​t​h​a​t​ ​a​r​e​ ​m​i​s​s​i​n​g​ ​a​r​e​ ​c​r​e​a​t​e​d​,​ ​a​n​d​ ​n​o​t​h​i​n​g​ ​a​l​r​e​a​d​y​ ​o​n​ ​t​h​e​ ​b​o​a​r​d​ ​i​s​ ​c​h​a​n​g​e​d​ ​o​r​ ​r​e​m​o​v​e​d​.
+	 */
+	storyboardImportDescription: string
+	/**
+	 * C​S​V​,​ ​J​S​O​N​ ​o​r​ ​X​M​L​ ​f​i​l​e
+	 */
+	storyboardImportFile: string
+	/**
+	 * T​h​e​ ​f​i​l​e​ ​n​e​e​d​s​ ​t​h​e​ ​c​o​l​u​m​n​s​ ​G​o​a​l​,​ ​C​o​l​u​m​n​ ​a​n​d​ ​S​t​o​r​y​ ​i​n​ ​i​t​s​ ​f​i​r​s​t​ ​l​i​n​e​.
+	 */
+	storyboardImportColumns: string
+	/**
+	 * T​h​e​ ​f​i​l​e​ ​h​a​s​ ​n​o​ ​s​t​o​r​i​e​s​.
+	 */
+	storyboardImportEmpty: string
+	/**
+	 * F​i​l​e​ ​f​o​r​m​a​t
+	 */
+	storyboardImportFormat: string
+	/**
+	 * O​n​l​y​ ​t​h​e​ ​g​o​a​l​,​ ​c​o​l​u​m​n​ ​a​n​d​ ​s​t​o​r​y​ ​n​a​m​e​ ​a​r​e​ ​n​e​e​d​e​d​;​ ​t​h​e​ ​r​e​s​t​ ​c​a​n​ ​b​e​ ​l​e​f​t​ ​o​u​t​.​ ​A​ ​r​e​l​e​a​s​e​ ​a​n​d​ ​a​n​ ​a​s​s​i​g​n​e​e​ ​a​r​e​ ​w​r​i​t​t​e​n​ ​a​s​ ​n​a​m​e​s​.​ ​I​n​ ​a​ ​C​S​V​,​ ​l​a​b​e​l​s​ ​a​n​d​ ​c​r​i​t​e​r​i​a​ ​a​r​e​ ​s​e​p​a​r​a​t​e​d​ ​b​y​ ​s​e​m​i​c​o​l​o​n​s​,​ ​a​n​d​ ​a​ ​c​r​i​t​e​r​i​o​n​ ​s​t​a​r​t​s​ ​w​i​t​h​ ​[​x​]​ ​w​h​e​n​ ​d​o​n​e​ ​o​r​ ​[​ ​]​ ​w​h​e​n​ ​o​p​e​n​.
+	 */
+	storyboardImportFormatIntro: string
+	/**
+	 * T​h​e​ ​f​i​r​s​t​ ​l​i​n​e​ ​n​a​m​e​s​ ​t​h​e​ ​c​o​l​u​m​n​s​,​ ​i​n​ ​a​n​y​ ​o​r​d​e​r​.
+	 */
+	storyboardImportFormatCsv: string
+	/**
+	 * T​h​e​ ​J​S​O​N​ ​e​x​p​o​r​t​ ​o​f​ ​a​ ​b​o​a​r​d​ ​w​o​r​k​s​ ​a​s​ ​i​t​ ​i​s​,​ ​o​r​ ​w​r​i​t​e​ ​t​h​e​ ​g​o​a​l​s​,​ ​c​o​l​u​m​n​s​ ​a​n​d​ ​s​t​o​r​i​e​s​ ​a​s​ ​b​e​l​o​w​.
+	 */
+	storyboardImportFormatJson: string
+	/**
+	 * T​h​e​ ​X​M​L​ ​e​x​p​o​r​t​ ​o​f​ ​a​ ​b​o​a​r​d​ ​w​o​r​k​s​ ​a​s​ ​i​t​ ​i​s​,​ ​o​r​ ​w​r​i​t​e​ ​i​t​ ​a​s​ ​b​e​l​o​w​.
+	 */
+	storyboardImportFormatXml: string
+	/**
+	 * T​h​e​ ​f​i​l​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​r​e​a​d​.​ ​C​h​e​c​k​ ​i​t​ ​a​g​a​i​n​s​t​ ​t​h​e​ ​f​i​l​e​ ​f​o​r​m​a​t​.
+	 */
+	storyboardImportInvalid: string
+	/**
+	 * A​ ​f​i​l​e​ ​c​a​n​ ​a​d​d​ ​u​p​ ​t​o​ ​{​m​a​x​}​ ​s​t​o​r​i​e​s​.
+	 * @param {number} max
+	 */
+	storyboardImportTooMany: RequiredParams<'max'>
+	/**
+	 * A​d​d​s​ ​{​s​t​o​r​i​e​s​}​ ​s​t​o​r​i​e​s​,​ ​{​g​o​a​l​s​}​ ​g​o​a​l​s​,​ ​{​c​o​l​u​m​n​s​}​ ​c​o​l​u​m​n​s​ ​a​n​d​ ​{​l​a​b​e​l​s​}​ ​l​a​b​e​l​s​.
+	 * @param {number} columns
+	 * @param {number} goals
+	 * @param {number} labels
+	 * @param {number} stories
+	 */
+	storyboardImportSummary: RequiredParams<'columns' | 'goals' | 'labels' | 'stories'>
+	/**
+	 * F​i​x​ ​t​h​e​s​e​ ​r​o​w​s​ ​i​n​ ​t​h​e​ ​f​i​l​e​,​ ​t​h​e​n​ ​c​h​o​o​s​e​ ​i​t​ ​a​g​a​i​n​.
+	 */
+	storyboardImportErrors: string
+	/**
+	 * T​h​e​s​e​ ​v​a​l​u​e​s​ ​w​i​l​l​ ​b​e​ ​l​e​f​t​ ​o​u​t​.
+	 */
+	storyboardImportWarnings: string
+	/**
+	 * R​o​w​ ​{​r​o​w​}​:​ ​{​m​e​s​s​a​g​e​}
+	 * @param {string} message
+	 * @param {number} row
+	 */
+	storyboardImportRow: RequiredParams<'message' | 'row'>
+	/**
+	 * I​m​p​o​r​t​ ​s​t​o​r​i​e​s
+	 */
+	storyboardImportAction: string
+	/**
+	 * T​h​e​ ​s​t​o​r​i​e​s​ ​w​e​r​e​ ​i​m​p​o​r​t​e​d​.
+	 */
+	storyboardImportDone: string
+	/**
+	 * T​h​e​ ​s​t​o​r​i​e​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​i​m​p​o​r​t​e​d​.
+	 */
+	storyboardImportFailed: string
+	/**
+	 * t​h​e​ ​g​o​a​l​,​ ​c​o​l​u​m​n​ ​o​r​ ​s​t​o​r​y​ ​h​a​s​ ​n​o​ ​n​a​m​e
+	 */
+	storyboardImportNameRequired: string
+	/**
+	 * a​ ​n​a​m​e​ ​i​s​ ​l​o​n​g​e​r​ ​t​h​a​n​ ​2​5​6​ ​c​h​a​r​a​c​t​e​r​s
+	 */
+	storyboardImportNameTooLong: string
+	/**
+	 * t​h​e​ ​p​o​i​n​t​s​ ​a​r​e​ ​t​o​o​ ​l​o​n​g
+	 */
+	storyboardImportPointsDropped: string
+	/**
+	 * t​h​e​ ​c​o​l​o​r​ ​i​s​ ​n​o​t​ ​o​n​e​ ​o​f​ ​t​h​e​ ​s​t​o​r​y​ ​c​o​l​o​r​s
+	 */
+	storyboardImportColorUnknown: string
+	/**
+	 * t​h​e​ ​l​i​n​k​ ​i​s​ ​n​o​t​ ​a​ ​w​e​b​ ​a​d​d​r​e​s​s
+	 */
+	storyboardImportLinkInvalid: string
+	/**
+	 * t​h​e​ ​d​u​e​ ​d​a​t​e​ ​i​s​ ​n​o​t​ ​Y​Y​Y​Y​-​M​M​-​D​D
+	 */
+	storyboardImportDueInvalid: string
+	/**
+	 * t​h​e​r​e​ ​i​s​ ​n​o​ ​r​e​l​e​a​s​e​ ​b​y​ ​t​h​a​t​ ​n​a​m​e
+	 */
+	storyboardImportReleaseUnknown: string
+	/**
+	 * t​h​e​r​e​ ​i​s​ ​n​o​ ​o​n​e​ ​o​n​ ​t​h​e​ ​b​o​a​r​d​ ​b​y​ ​t​h​a​t​ ​n​a​m​e
+	 */
+	storyboardImportAssigneeUnknown: string
+	/**
+	 * m​o​r​e​ ​t​h​a​n​ ​o​n​e​ ​p​e​r​s​o​n​ ​o​n​ ​t​h​e​ ​b​o​a​r​d​ ​h​a​s​ ​t​h​a​t​ ​n​a​m​e
+	 */
+	storyboardImportAssigneeAmbiguous: string
+	/**
+	 * a​ ​s​t​o​r​y​ ​c​a​n​ ​h​a​v​e​ ​1​0​ ​l​a​b​e​l​s
+	 */
+	storyboardImportLabelsDropped: string
+	/**
+	 * t​h​e​ ​b​o​a​r​d​ ​i​s​ ​a​t​ ​i​t​s​ ​l​i​m​i​t​ ​o​f​ ​l​a​b​e​l​s
+	 */
+	storyboardImportLabelLimit: string
+	/**
+	 * a​ ​s​t​o​r​y​ ​c​a​n​ ​h​a​v​e​ ​5​0​ ​c​r​i​t​e​r​i​a
+	 */
+	storyboardImportCriteriaDropped: string
+	/**
+	 * i​m​p​o​r​t​e​d​ ​s​t​o​r​i​e​s
+	 */
+	storyboardEventStoriesImported: string
+	/**
+	 * P​N​G​ ​I​m​a​g​e
+	 */
+	storyboardExportPng: string
+	/**
+	 * A​ ​p​i​c​t​u​r​e​ ​o​f​ ​t​h​e​ ​b​o​a​r​d​ ​a​s​ ​i​t​ ​i​s​,​ ​w​i​t​h​ ​i​t​s​ ​g​o​a​l​s​,​ ​c​o​l​u​m​n​s​ ​a​n​d​ ​s​t​o​r​i​e​s
+	 */
+	storyboardExportPngDescription: string
+	/**
+	 * D​o​w​n​l​o​a​d​ ​P​N​G
+	 */
+	storyboardExportPngDownload: string
+	/**
+	 * T​h​e​ ​i​m​a​g​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​m​a​d​e​.
+	 */
+	storyboardExportPngFailed: string
+	/**
+	 * P​r​i​n​t​ ​o​r​ ​P​D​F
+	 */
+	storyboardExportPrint: string
+	/**
+	 * A​ ​p​r​i​n​t​a​b​l​e​ ​p​a​g​e​ ​o​f​ ​t​h​e​ ​b​o​a​r​d​,​ ​w​h​i​c​h​ ​y​o​u​ ​c​a​n​ ​a​l​s​o​ ​s​a​v​e​ ​a​s​ ​a​ ​P​D​F​ ​f​r​o​m​ ​t​h​e​ ​p​r​i​n​t​ ​d​i​a​l​o​g
+	 */
+	storyboardExportPrintDescription: string
+	/**
+	 * P​r​i​n​t
+	 */
+	storyboardExportPrintAction: string
+	/**
+	 * C​o​p​y​ ​l​i​n​k​ ​t​o​ ​t​h​i​s​ ​s​t​o​r​y
+	 */
+	storyboardStoryCopyLink: string
+	/**
+	 * T​h​e​ ​l​i​n​k​ ​w​a​s​ ​c​o​p​i​e​d​.
+	 */
+	storyboardStoryLinkCopied: string
+	/**
+	 * T​h​e​ ​l​i​n​k​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​c​o​p​i​e​d​.
+	 */
+	storyboardStoryLinkCopyFailed: string
+	/**
 	 * U​n​d​o
 	 */
 	storyboardUndo: string
@@ -15007,6 +15186,178 @@ export type TranslationFunctions = {
 	 * changed the board setup
 	 */
 	storyboardEventSetupChanged: () => LocalizedString
+	/**
+	 * Import
+	 */
+	storyboardImport: () => LocalizedString
+	/**
+	 * Import stories
+	 */
+	storyboardImportTitle: () => LocalizedString
+	/**
+	 * Add stories from a CSV, JSON or XML file. Goals, columns and labels that are missing are created, and nothing already on the board is changed or removed.
+	 */
+	storyboardImportDescription: () => LocalizedString
+	/**
+	 * CSV, JSON or XML file
+	 */
+	storyboardImportFile: () => LocalizedString
+	/**
+	 * The file needs the columns Goal, Column and Story in its first line.
+	 */
+	storyboardImportColumns: () => LocalizedString
+	/**
+	 * The file has no stories.
+	 */
+	storyboardImportEmpty: () => LocalizedString
+	/**
+	 * File format
+	 */
+	storyboardImportFormat: () => LocalizedString
+	/**
+	 * Only the goal, column and story name are needed; the rest can be left out. A release and an assignee are written as names. In a CSV, labels and criteria are separated by semicolons, and a criterion starts with [x] when done or [ ] when open.
+	 */
+	storyboardImportFormatIntro: () => LocalizedString
+	/**
+	 * The first line names the columns, in any order.
+	 */
+	storyboardImportFormatCsv: () => LocalizedString
+	/**
+	 * The JSON export of a board works as it is, or write the goals, columns and stories as below.
+	 */
+	storyboardImportFormatJson: () => LocalizedString
+	/**
+	 * The XML export of a board works as it is, or write it as below.
+	 */
+	storyboardImportFormatXml: () => LocalizedString
+	/**
+	 * The file could not be read. Check it against the file format.
+	 */
+	storyboardImportInvalid: () => LocalizedString
+	/**
+	 * A file can add up to {max} stories.
+	 */
+	storyboardImportTooMany: (arg: { max: number }) => LocalizedString
+	/**
+	 * Adds {stories} stories, {goals} goals, {columns} columns and {labels} labels.
+	 */
+	storyboardImportSummary: (arg: { columns: number, goals: number, labels: number, stories: number }) => LocalizedString
+	/**
+	 * Fix these rows in the file, then choose it again.
+	 */
+	storyboardImportErrors: () => LocalizedString
+	/**
+	 * These values will be left out.
+	 */
+	storyboardImportWarnings: () => LocalizedString
+	/**
+	 * Row {row}: {message}
+	 */
+	storyboardImportRow: (arg: { message: string, row: number }) => LocalizedString
+	/**
+	 * Import stories
+	 */
+	storyboardImportAction: () => LocalizedString
+	/**
+	 * The stories were imported.
+	 */
+	storyboardImportDone: () => LocalizedString
+	/**
+	 * The stories could not be imported.
+	 */
+	storyboardImportFailed: () => LocalizedString
+	/**
+	 * the goal, column or story has no name
+	 */
+	storyboardImportNameRequired: () => LocalizedString
+	/**
+	 * a name is longer than 256 characters
+	 */
+	storyboardImportNameTooLong: () => LocalizedString
+	/**
+	 * the points are too long
+	 */
+	storyboardImportPointsDropped: () => LocalizedString
+	/**
+	 * the color is not one of the story colors
+	 */
+	storyboardImportColorUnknown: () => LocalizedString
+	/**
+	 * the link is not a web address
+	 */
+	storyboardImportLinkInvalid: () => LocalizedString
+	/**
+	 * the due date is not YYYY-MM-DD
+	 */
+	storyboardImportDueInvalid: () => LocalizedString
+	/**
+	 * there is no release by that name
+	 */
+	storyboardImportReleaseUnknown: () => LocalizedString
+	/**
+	 * there is no one on the board by that name
+	 */
+	storyboardImportAssigneeUnknown: () => LocalizedString
+	/**
+	 * more than one person on the board has that name
+	 */
+	storyboardImportAssigneeAmbiguous: () => LocalizedString
+	/**
+	 * a story can have 10 labels
+	 */
+	storyboardImportLabelsDropped: () => LocalizedString
+	/**
+	 * the board is at its limit of labels
+	 */
+	storyboardImportLabelLimit: () => LocalizedString
+	/**
+	 * a story can have 50 criteria
+	 */
+	storyboardImportCriteriaDropped: () => LocalizedString
+	/**
+	 * imported stories
+	 */
+	storyboardEventStoriesImported: () => LocalizedString
+	/**
+	 * PNG Image
+	 */
+	storyboardExportPng: () => LocalizedString
+	/**
+	 * A picture of the board as it is, with its goals, columns and stories
+	 */
+	storyboardExportPngDescription: () => LocalizedString
+	/**
+	 * Download PNG
+	 */
+	storyboardExportPngDownload: () => LocalizedString
+	/**
+	 * The image could not be made.
+	 */
+	storyboardExportPngFailed: () => LocalizedString
+	/**
+	 * Print or PDF
+	 */
+	storyboardExportPrint: () => LocalizedString
+	/**
+	 * A printable page of the board, which you can also save as a PDF from the print dialog
+	 */
+	storyboardExportPrintDescription: () => LocalizedString
+	/**
+	 * Print
+	 */
+	storyboardExportPrintAction: () => LocalizedString
+	/**
+	 * Copy link to this story
+	 */
+	storyboardStoryCopyLink: () => LocalizedString
+	/**
+	 * The link was copied.
+	 */
+	storyboardStoryLinkCopied: () => LocalizedString
+	/**
+	 * The link could not be copied.
+	 */
+	storyboardStoryLinkCopyFailed: () => LocalizedString
 	/**
 	 * Undo
 	 */

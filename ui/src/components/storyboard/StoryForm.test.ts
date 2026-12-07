@@ -419,6 +419,26 @@ describe('StoryForm story data', () => {
       (AppConfig as any).FeatureStoryboardAttachments = false;
     }
   });
+
+  it('copies a link that opens the story', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const success = vi.fn();
+    render(StoryFormHarness, {
+      notifications: { ...notifications, success },
+      sendSocketEvent: vi.fn(),
+      xfetch,
+      story,
+      projectId: '',
+    });
+
+    await userEvent.click(page.getByTestId('story-copy-link'));
+
+    await vi.waitFor(() =>
+      expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/storyboard/sb1?story=story-1`),
+    );
+    expect(success).toHaveBeenCalledWith('The link was copied.');
+  });
 });
 
 describe('StoryForm in a workshop', () => {
