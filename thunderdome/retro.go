@@ -31,6 +31,8 @@ var (
 	ErrRetroGroupLocked = errors.New("RETRO_GROUP_LOCKED")
 	// ErrRetroItemNotAllowed is returned when the user may not edit or delete the retro item in the current phase
 	ErrRetroItemNotAllowed = errors.New("RETRO_ITEM_NOT_ALLOWED")
+	// ErrRetroGroupNotDiscussable is returned when the group is not one of the retro's or the retro is not discussing
+	ErrRetroGroupNotDiscussable = errors.New("RETRO_GROUP_NOT_DISCUSSABLE")
 	// ErrRetroPhaseLocked is returned when an action is refused because the retro is not in the phase it belongs to
 	ErrRetroPhaseLocked = errors.New("RETRO_PHASE_LOCKED")
 	// ErrRetroItemInvalid is returned when a retro item has no content
@@ -48,7 +50,20 @@ var (
 )
 
 // RetroPhases are the phases of a retro in the order it normally moves through them
-var RetroPhases = []string{"intro", "brainstorm", "group", "vote", "action", "completed"}
+var RetroPhases = []string{"intro", "brainstorm", "group", "vote", "discuss", "action", "completed"}
+
+// PhaseBefore is the phase a retro is in before the phase, which differs for retros that skip the discussion
+func PhaseBefore(phase string, discussion bool) string {
+	idx := slices.Index(RetroPhases, phase)
+	if idx < 1 {
+		return ""
+	}
+	if phase == "action" && !discussion {
+		return "vote"
+	}
+
+	return RetroPhases[idx-1]
+}
 
 // IsRetroPhase reports whether phase is one of the retro phases
 func IsRetroPhase(phase string) bool {
@@ -98,12 +113,15 @@ type Retro struct {
 	BrainstormVisibility  string           `json:"brainstormVisibility" db:"brainstorm_visibility"`
 	AllowCumulativeVoting bool             `json:"allowCumulativeVoting" db:"allow_cumulative_voting"`
 	HideVotesDuringVoting bool             `json:"hideVotesDuringVoting" db:"hide_votes_during_voting"`
-	AnonymousItems        bool             `json:"anonymousItems" db:"anonymous_items"`
-	Template              RetroTemplate    `json:"template"`
-	TeamID                string           `json:"teamId" db:"team_id"`
-	TeamName              string           `json:"teamName"`
-	CreatedDate           string           `json:"createdDate" db:"created_date"`
-	UpdatedDate           string           `json:"updatedDate" db:"updated_date"`
+	DiscussionPhase       bool             `json:"discussionPhase" db:"discussion_phase"`
+	// FocusGroupID is the group everyone looks at while discussing, empty when none is
+	FocusGroupID   string        `json:"focusGroupId" db:"focus_group_id"`
+	AnonymousItems bool          `json:"anonymousItems" db:"anonymous_items"`
+	Template       RetroTemplate `json:"template"`
+	TeamID         string        `json:"teamId" db:"team_id"`
+	TeamName       string        `json:"teamName"`
+	CreatedDate    string        `json:"createdDate" db:"created_date"`
+	UpdatedDate    string        `json:"updatedDate" db:"updated_date"`
 }
 
 // RetroItem can be a pro (went well/worked), con (needs improvement), or a question
@@ -122,6 +140,8 @@ type RetroItem struct {
 type RetroGroup struct {
 	ID   string `json:"id" db:"id"`
 	Name string `json:"name" db:"name"`
+	// Discussed is whether the team has talked it through in the discussion phase
+	Discussed bool `json:"discussed" db:"discussed"`
 }
 
 // RetroAction is an action the team can take based on retro feedback
@@ -209,6 +229,7 @@ type RetroSettings struct {
 	PhaseAutoAdvance      bool             `json:"phaseAutoAdvance"`
 	AllowCumulativeVoting bool             `json:"allowCumulativeVoting"`
 	AnonymousItems        bool             `json:"anonymousItems"`
+	DiscussionPhase       bool             `json:"discussionPhase"`
 	SkipPrimeDirective    bool             `json:"skipPrimeDirective"`
 	TemplateID            *string          `json:"templateId"`
 	JoinCode              string           `json:"joinCode"`
@@ -224,6 +245,8 @@ type RetroFlowSettings struct {
 	AllowCumulativeVoting *bool
 	// AnonymousItems is left as is when nil when editing, a retro is created anonymous unless it says otherwise
 	AnonymousItems *bool
+	// DiscussionPhase is left as is when nil when editing, a retro is created with one unless it says otherwise
+	DiscussionPhase *bool
 }
 
 // RetroPhaseLimits is the minutes each timed phase may take, 0 is untimed. It is stored as one JSON column.
@@ -231,7 +254,9 @@ type RetroPhaseLimits struct {
 	Brainstorm int `json:"brainstorm" validate:"min=0,max=59"`
 	Group      int `json:"group" validate:"min=0,max=59"`
 	Vote       int `json:"vote" validate:"min=0,max=59"`
-	Action     int `json:"action" validate:"min=0,max=59"`
+	// Discuss is the minutes given to each group in the discussion
+	Discuss int `json:"discuss" validate:"min=0,max=59"`
+	Action  int `json:"action" validate:"min=0,max=59"`
 }
 
 // ForPhase is the minutes the phase may take, 0 when it is untimed
@@ -243,6 +268,8 @@ func (l RetroPhaseLimits) ForPhase(phase string) int {
 		return l.Group
 	case "vote":
 		return l.Vote
+	case "discuss":
+		return l.Discuss
 	case "action":
 		return l.Action
 	}
@@ -252,7 +279,7 @@ func (l RetroPhaseLimits) ForPhase(phase string) int {
 
 // Valid reports whether every limit is within what a phase can be timed for
 func (l RetroPhaseLimits) Valid() bool {
-	for _, limit := range []int{l.Brainstorm, l.Group, l.Vote, l.Action} {
+	for _, limit := range []int{l.Brainstorm, l.Group, l.Vote, l.Discuss, l.Action} {
 		if limit < 0 || limit > RetroMaxPhaseTimeLimitMin {
 			return false
 		}
@@ -340,4 +367,9 @@ type RetroPhaseGuard struct {
 // Anonymous is whether the settings make items anonymous, which a new retro is unless it says otherwise
 func (f RetroFlowSettings) Anonymous() bool {
 	return f.AnonymousItems == nil || *f.AnonymousItems
+}
+
+// Discussion is whether the settings give the retro a discussion phase, which a new retro has unless it says otherwise
+func (f RetroFlowSettings) Discussion() bool {
+	return f.DiscussionPhase == nil || *f.DiscussionPhase
 }

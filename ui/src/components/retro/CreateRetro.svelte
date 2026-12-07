@@ -13,6 +13,7 @@
   import Checkbox from '../forms/Checkbox.svelte';
   import PhaseFlowSettings from './PhaseFlowSettings.svelte';
   import AnonymousItemsSetting from './AnonymousItemsSetting.svelte';
+  import DiscussionPhaseSetting from './DiscussionPhaseSetting.svelte';
   import SelectWithSubtext from '../forms/SelectWithSubtext.svelte';
   import { validateUserIsAdmin } from '../../validationUtils';
   import { Crown, Lock } from '@lucide/svelte';
@@ -47,7 +48,7 @@
     retroName: '',
     maxVotes: 3,
     brainstormVisibility: 'visible',
-    phaseTimeLimits: { brainstorm: 0, group: 0, vote: 0, action: 0 },
+    phaseTimeLimits: { brainstorm: 0, group: 0, vote: 0, discuss: 0, action: 0 },
     facilitatorCode: '',
     joinCode: '',
     selectedTeam: '',
@@ -56,6 +57,7 @@
     allowCumulativeVoting: false,
     hideVotesDuringVoting: false,
     anonymousItems: true,
+    discussionPhase: true,
     skipPrimeDirective: false,
   };
   let retroSettings = $state({ ...defaultRetroSettings });
@@ -91,6 +93,7 @@
       brainstorm: Number(retroSettings.phaseTimeLimits.brainstorm) || 0,
       group: Number(retroSettings.phaseTimeLimits.group) || 0,
       vote: Number(retroSettings.phaseTimeLimits.vote) || 0,
+      discuss: Number(retroSettings.phaseTimeLimits.discuss) || 0,
       action: Number(retroSettings.phaseTimeLimits.action) || 0,
     };
     if (Object.values(phaseTimeLimits).some(limit => limit > maxPhaseTimeLimitMin || limit < 0)) {
@@ -110,6 +113,7 @@
       templateId: retroSettings.templateId,
       hideVotesDuringVoting: retroSettings.hideVotesDuringVoting,
       anonymousItems: retroSettings.anonymousItems,
+      discussionPhase: retroSettings.discussionPhase,
       skipPrimeDirective: retroSettings.skipPrimeDirective,
     };
 
@@ -462,8 +466,13 @@
     <AnonymousItemsSetting bind:checked={retroSettings.anonymousItems} />
   </div>
 
+  <div class="mb-4">
+    <DiscussionPhaseSetting bind:checked={retroSettings.discussionPhase} />
+  </div>
+
   <PhaseFlowSettings
     bind:phaseTimeLimits={retroSettings.phaseTimeLimits}
+    discussion={retroSettings.discussionPhase}
   />
 
   <div class="mb-4">

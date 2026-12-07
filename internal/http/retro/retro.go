@@ -52,6 +52,8 @@ type RetroDataSvc interface {
 	RetroAdvancePhase(retroID string, phase string) (*thunderdome.Retro, error)
 	RetroAutoAdvancePhase(retroID string, phase string) (*thunderdome.Retro, error)
 	RetroExtendPhaseTime(ctx context.Context, retroID string, minutes int) (time.Time, error)
+	RetroFocusGroup(ctx context.Context, retroID string, groupID string) (time.Time, error)
+	RetroGroupDiscussed(ctx context.Context, retroID string, groupID string, discussed bool) error
 	GetRetroPhaseGuard(ctx context.Context, retroID string, userID string) (thunderdome.RetroPhaseGuard, error)
 	GetRetroView(ctx context.Context, retroID string) (thunderdome.RetroView, error)
 	RetroDelete(retroID string) error
@@ -173,6 +175,8 @@ func New(
 		"advance_phase":                s.AdvancePhase,
 		"phase_time_ran_out":           s.PhaseTimeout,
 		"phase_time_extend":            s.PhaseTimeExtend,
+		"focus_group":                  s.FocusGroup,
+		"group_discussed":              s.GroupDiscussed,
 		"phase_all_ready":              s.PhaseAllReady,
 		"add_facilitator":              s.FacilitatorAdd,
 		"remove_facilitator":           s.FacilitatorRemove,
@@ -189,6 +193,8 @@ func New(
 			"concede_retro":      {},
 			"phase_time_ran_out": {},
 			"phase_time_extend":  {},
+			"focus_group":        {},
+			"group_discussed":    {},
 			"phase_all_ready":    {},
 			"item_tag_add":       {},
 			"item_tag_remove":    {},

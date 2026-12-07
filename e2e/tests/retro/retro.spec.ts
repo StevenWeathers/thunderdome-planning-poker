@@ -128,7 +128,12 @@ test.describe("Retro page", { tag: ["@retro"] }, () => {
 
     await bp.retroNextPhaseBtn.click();
     await expect(
-      bp.page.getByText("Add action items, you can no longer group or vote comments"),
+      bp.page.getByText("Talk through each group, starting with the most votes"),
+    ).toBeVisible();
+
+    await bp.retroNextPhaseBtn.click();
+    await expect(
+      bp.page.getByText("Add action items. Grouping and voting are now closed."),
     ).toBeVisible();
 
     await bp.retroNextPhaseBtn.click();

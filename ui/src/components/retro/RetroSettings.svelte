@@ -40,10 +40,11 @@
     id: '',
     maxVotes: 0,
     brainstormVisibility: '',
-    phaseTimeLimits: { brainstorm: 0, group: 0, vote: 0, action: 0 },
+    phaseTimeLimits: { brainstorm: 0, group: 0, vote: 0, discuss: 0, action: 0 },
     phaseAutoAdvance: false,
     allowCumulativeVoting: false,
     anonymousItems: true,
+    discussionPhase: true,
     skipPrimeDirective: false,
     templateId: null,
     joinCode: '',
@@ -97,10 +98,12 @@
           <HeadCol>{$LL.retroPhaseTimeLimitMinLabel()}</HeadCol>
           <HeadCol>{$LL.retroGroupTimeLimitMinLabel()}</HeadCol>
           <HeadCol>{$LL.retroVoteTimeLimitMinLabel()}</HeadCol>
+          <HeadCol>{$LL.retroDiscussTimeLimitMinLabel()}</HeadCol>
           <HeadCol>{$LL.retroActionTimeLimitMinLabel()}</HeadCol>
           <HeadCol>{$LL.phaseAutoAdvanceLabel()}</HeadCol>
           <HeadCol>{$LL.allowCumulativeVotingLabel()}</HeadCol>
           <HeadCol>{$LL.retroAnonymousItemsLabel()}</HeadCol>
+          <HeadCol>{$LL.retroDiscussionPhaseLabel()}</HeadCol>
           <HeadCol>Skip Prime Directive</HeadCol>
           <!--                <HeadCol>TemplateId</HeadCol>-->
           <HeadCol>{$LL.joinCodeLabelOptional()}</HeadCol>
@@ -127,6 +130,9 @@
                 {defaultSettings.phaseTimeLimits.vote}
               </RowCol>
               <RowCol>
+                {defaultSettings.phaseTimeLimits.discuss}
+              </RowCol>
+              <RowCol>
                 {defaultSettings.phaseTimeLimits.action}
               </RowCol>
               <RowCol>
@@ -137,6 +143,9 @@
               </RowCol>
               <RowCol>
                 <BooleanDisplay boolValue={defaultSettings.anonymousItems} />
+              </RowCol>
+              <RowCol>
+                <BooleanDisplay boolValue={defaultSettings.discussionPhase} />
               </RowCol>
               <RowCol>
                 <BooleanDisplay boolValue={defaultSettings.skipPrimeDirective} />

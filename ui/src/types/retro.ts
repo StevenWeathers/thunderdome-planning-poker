@@ -3,6 +3,7 @@ export type RetroPhaseLimits = {
   brainstorm: number;
   group: number;
   vote: number;
+  discuss: number;
   action: number;
 };
 
@@ -17,6 +18,9 @@ export type Retro = {
   id: string;
   items: Array<RetroItem>;
   anonymousItems: boolean;
+  discussionPhase: boolean;
+  // the group everyone looks at while discussing, empty when none is
+  focusGroupId: string;
   joinCode: string;
   maxVotes: number;
   name: string;
@@ -89,6 +93,8 @@ export type RetroItemReaction = {
 export type RetroGroup = {
   id: string;
   name: string;
+  discussed?: boolean;
+  voteCount?: number;
   votes?: Array<RetroVote>;
   items?: Array<RetroItem>;
 };

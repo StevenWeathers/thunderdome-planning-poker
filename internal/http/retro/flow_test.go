@@ -57,6 +57,7 @@ func TestItemEditAccess(t *testing.T) {
 		{"author after brainstorm is refused", thunderdome.RetroPhaseGuard{Phase: "group"}, thunderdome.ErrRetroItemNotAllowed, false},
 		{"facilitator in group edits any", thunderdome.RetroPhaseGuard{Phase: "group", IsFacilitator: true}, nil, true},
 		{"facilitator in vote edits any", thunderdome.RetroPhaseGuard{Phase: "vote", IsFacilitator: true}, nil, true},
+		{"facilitator in discuss edits any", thunderdome.RetroPhaseGuard{Phase: "discuss", IsFacilitator: true}, nil, true},
 		{"facilitator in action edits any", thunderdome.RetroPhaseGuard{Phase: "action", IsFacilitator: true}, nil, true},
 		{"nobody edits a completed retro", thunderdome.RetroPhaseGuard{Phase: "completed", IsFacilitator: true}, thunderdome.ErrRetroItemNotAllowed, false},
 		{"nobody edits during the intro", thunderdome.RetroPhaseGuard{Phase: "intro", IsFacilitator: true}, thunderdome.ErrRetroItemNotAllowed, false},

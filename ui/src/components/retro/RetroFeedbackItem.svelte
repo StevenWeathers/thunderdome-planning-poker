@@ -89,7 +89,7 @@
     !viewOnly() &&
       (phase === 'brainstorm'
         ? item.userId === $user.id
-        : ['group', 'vote', 'action'].includes(phase) && isFacilitator),
+        : ['group', 'vote', 'discuss', 'action'].includes(phase) && isFacilitator),
   );
   let editing = $state(false);
   let draft = $state('');

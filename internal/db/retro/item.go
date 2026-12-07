@@ -1,10 +1,12 @@
 package retro
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"go.uber.org/zap"
@@ -183,14 +185,14 @@ func (d *Service) GetRetroGroups(retroID string) []*thunderdome.RetroGroup {
 	var groups = make([]*thunderdome.RetroGroup, 0)
 
 	itemRows, itemsErr := d.DB.Query(
-		`SELECT id, COALESCE(name, '') FROM thunderdome.retro_group WHERE retro_id = $1 ORDER BY created_date ASC;`,
+		`SELECT id, COALESCE(name, ''), discussed FROM thunderdome.retro_group WHERE retro_id = $1 ORDER BY created_date ASC;`,
 		retroID,
 	)
 	if itemsErr == nil {
 		defer itemRows.Close()
 		for itemRows.Next() {
 			var ri = &thunderdome.RetroGroup{}
-			if err := itemRows.Scan(&ri.ID, &ri.Name); err != nil {
+			if err := itemRows.Scan(&ri.ID, &ri.Name, &ri.Discussed); err != nil {
 				d.Logger.Error("get retro groups query scan error", zap.Error(err))
 			} else {
 				groups = append(groups, ri)
@@ -443,6 +445,51 @@ func requireChangeOr(result sql.Result, execErr error, refused error) error {
 			return refused
 		}
 		return err
+	}
+
+	return nil
+}
+
+// RetroFocusGroup has everyone look at the group while the retro is discussing and starts its time over, returning
+// when that was
+func (d *Service) RetroFocusGroup(ctx context.Context, retroID string, groupID string) (time.Time, error) {
+	var phaseTimeStart time.Time
+
+	err := d.DB.QueryRowContext(ctx, `
+		UPDATE thunderdome.retro r
+		SET focus_group_id = g.id, phase_time_start = NOW(), updated_date = NOW()
+		FROM thunderdome.retro_group g
+		WHERE r.id = $1 AND g.id = $2 AND g.retro_id = r.id AND r.phase = 'discuss'
+		RETURNING r.phase_time_start;`,
+		retroID, groupID,
+	).Scan(&phaseTimeStart)
+	if errors.Is(err, sql.ErrNoRows) {
+		return phaseTimeStart, thunderdome.ErrRetroGroupNotDiscussable
+	}
+	if err != nil {
+		return phaseTimeStart, fmt.Errorf("retro focus group query error: %w", err)
+	}
+
+	return phaseTimeStart, nil
+}
+
+// RetroGroupDiscussed marks a group as talked through, or not, while the retro is discussing
+func (d *Service) RetroGroupDiscussed(ctx context.Context, retroID string, groupID string, discussed bool) error {
+	result, err := d.DB.ExecContext(ctx, `
+		UPDATE thunderdome.retro_group g SET discussed = $3
+		FROM thunderdome.retro r
+		WHERE g.id = $2 AND g.retro_id = $1 AND r.id = g.retro_id AND r.phase = 'discuss';`,
+		retroID, groupID, discussed,
+	)
+	if err != nil {
+		return fmt.Errorf("retro group discussed query error: %w", err)
+	}
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("retro group discussed rows affected error: %w", err)
+	}
+	if rows == 0 {
+		return thunderdome.ErrRetroGroupNotDiscussable
 	}
 
 	return nil

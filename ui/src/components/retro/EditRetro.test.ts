@@ -44,7 +44,7 @@ describe('EditRetro component', () => {
     render(EditRetro, {
       handleRetroEdit,
       retroName: 'Retro',
-      phaseTimeLimits: { brainstorm: 5, group: 6, vote: 7, action: 8 },
+      phaseTimeLimits: { brainstorm: 5, group: 6, vote: 7, discuss: 0, action: 8 },
       allowCumulativeVoting: true,
     });
 
@@ -52,9 +52,25 @@ describe('EditRetro component', () => {
 
     expect(handleRetroEdit).toHaveBeenCalledWith(
       expect.objectContaining({
-        phaseTimeLimits: { brainstorm: 5, group: 6, vote: 7, action: 8 },
+        phaseTimeLimits: { brainstorm: 5, group: 6, vote: 7, discuss: 0, action: 8 },
         allowCumulativeVoting: true,
       }),
     );
+  });
+
+  it('saves whether the retro has a discussion', async () => {
+    const handleRetroEdit = vi.fn();
+    render(EditRetro, { handleRetroEdit, retroName: 'Retro', discussionPhase: true });
+
+    await userEvent.click(page.getByLabelText('Discussion phase'));
+    await page.getByRole('button', { name: 'Save' }).click();
+
+    expect(handleRetroEdit).toHaveBeenCalledWith(expect.objectContaining({ discussionPhase: false }));
+  });
+
+  it('keeps the discussion on while the retro is discussing', async () => {
+    render(EditRetro, { handleRetroEdit: vi.fn(), retroName: 'Retro', discussionPhase: true, phase: 'discuss' });
+
+    await expect.element(page.getByLabelText('Discussion phase')).toBeDisabled();
   });
 });

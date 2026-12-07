@@ -67,6 +67,7 @@ func (d *Service) CreateRetro(
 		AllowCumulativeVoting: allowCumulativeVoting,
 		HideVotesDuringVoting: hideVotesDuringVoting,
 		AnonymousItems:        flow.Anonymous(),
+		DiscussionPhase:       flow.Discussion(),
 	}
 
 	if joinCode != "" {
@@ -96,12 +97,13 @@ func (d *Service) CreateRetro(
 		INSERT INTO thunderdome.retro (
 			owner_id, team_id, name, phase, join_code, facilitator_code,
 			max_votes, brainstorm_visibility, phase_time_limits, phase_auto_advance,
-			allow_cumulative_voting, hide_votes_during_voting, template_id, anonymous_items
+			allow_cumulative_voting, hide_votes_during_voting, template_id, anonymous_items, discussion_phase
 		)
-		VALUES ($1, NULLIF($2::text, '')::uuid, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+		VALUES ($1, NULLIF($2::text, '')::uuid, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
 		RETURNING id, created_date, updated_date;
 	`, ownerID, teamID, retroName, phase, encryptedJoinCode, encryptedFacilitatorCode, maxVotes, brainstormVisibility,
 		flow.PhaseLimits, phaseAutoAdvance, allowCumulativeVoting, hideVotesDuringVoting, templateID, flow.Anonymous(),
+		flow.Discussion(),
 	).Scan(
 		&retro.ID, &retro.CreatedDate, &retro.UpdatedDate,
 	)
@@ -168,11 +170,14 @@ func (d *Service) EditRetro(
     SET name = $2, join_code = $3, facilitator_code = $4, max_votes = $5,
         brainstorm_visibility = $6, phase_auto_advance = $7, hide_votes_during_voting = $8, phase_time_limits = $9,
         allow_cumulative_voting = COALESCE($10, allow_cumulative_voting),
-        anonymous_items = COALESCE($11, anonymous_items), updated_date = NOW()
+        anonymous_items = COALESCE($11, anonymous_items),
+        -- a retro that is discussing keeps the phase it is in
+        discussion_phase = CASE WHEN phase = 'discuss' THEN true ELSE COALESCE($12, discussion_phase) END,
+        updated_date = NOW()
     WHERE id = $1;`,
 		retroID, retroName, encryptedJoinCode, encryptedFacilitatorCode,
 		maxVotes, brainstormVisibility, phaseAutoAdvance, hideVotesDuringVoting,
-		flow.PhaseLimits, flow.AllowCumulativeVoting, flow.AnonymousItems,
+		flow.PhaseLimits, flow.AllowCumulativeVoting, flow.AnonymousItems, flow.DiscussionPhase,
 	); err != nil {
 		return fmt.Errorf("edit retro query error: %v", err)
 	}
@@ -206,7 +211,7 @@ func (d *Service) RetroGetByID(retroID string, userID string) (*thunderdome.Retr
 			 COALESCE(r.join_code, ''), COALESCE(r.facilitator_code, ''), r.allow_cumulative_voting,
 			r.max_votes, r.brainstorm_visibility, r.ready_users, r.created_date, r.updated_date, r.template_id,
 			CASE WHEN COUNT(rf) = 0 THEN '[]'::json ELSE array_to_json(array_agg(rf.user_id)) END AS facilitators,
-			hide_votes_during_voting, r.anonymous_items,
+			hide_votes_during_voting, r.anonymous_items, r.discussion_phase, COALESCE(r.focus_group_id::text, ''),
 			(SELECT row_to_json(t.*) as template FROM thunderdome.retro_template t WHERE t.id = r.template_id) AS template
 		FROM thunderdome.retro r
 		LEFT JOIN thunderdome.retro_facilitator rf ON r.id = rf.retro_id
@@ -234,6 +239,8 @@ func (d *Service) RetroGetByID(retroID string, userID string) (*thunderdome.Retr
 		&facilitators,
 		&b.HideVotesDuringVoting,
 		&b.AnonymousItems,
+		&b.DiscussionPhase,
+		&b.FocusGroupID,
 		&template,
 	)
 	if err != nil {
@@ -382,23 +389,23 @@ func (d *Service) RetroGetByUser(userID string, limit int, offset int) ([]*thund
 
 // RetroAdvancePhase sets the phase for the retro
 func (d *Service) RetroAdvancePhase(retroID string, phase string) (*thunderdome.Retro, error) {
-	return d.advancePhase(retroID, phase, "")
+	return d.advancePhase(retroID, phase, false)
 }
 
 // RetroAutoAdvancePhase moves the retro on to the phase after the one before it, for advances several clients
 // trigger at once (time ran out, everyone done). Only the first of them takes effect, the rest get
 // ErrRetroPhaseAlreadyChanged instead of restarting the phase they were beaten to.
 func (d *Service) RetroAutoAdvancePhase(retroID string, phase string) (*thunderdome.Retro, error) {
-	idx := slices.Index(thunderdome.RetroPhases, phase)
-	if idx < 1 {
+	if slices.Index(thunderdome.RetroPhases, phase) < 1 {
 		return nil, thunderdome.ErrRetroInvalidPhase
 	}
 
-	return d.advancePhase(retroID, phase, thunderdome.RetroPhases[idx-1])
+	return d.advancePhase(retroID, phase, true)
 }
 
-// advancePhase sets the phase, only when the retro is still in requireFrom if that is given
-func (d *Service) advancePhase(retroID string, phase string, requireFrom string) (*thunderdome.Retro, error) {
+// advancePhase sets the phase. An automatic advance only takes effect when the retro is still in the phase before it,
+// and never leaves the discussion, that is for a facilitator to end.
+func (d *Service) advancePhase(retroID string, phase string, auto bool) (*thunderdome.Retro, error) {
 	var b thunderdome.Retro
 
 	if !thunderdome.IsRetroPhase(phase) {
@@ -414,26 +421,42 @@ func (d *Service) advancePhase(retroID string, phase string, requireFrom string)
 
 	// Get previous retro phase
 	var previousPhase string
+	var discussion bool
 	err = tx.QueryRow(
-		`SELECT phase FROM thunderdome.retro WHERE id = $1 FOR UPDATE;`,
+		`SELECT phase, discussion_phase FROM thunderdome.retro WHERE id = $1 FOR UPDATE;`,
 		retroID,
-	).Scan(&previousPhase)
+	).Scan(&previousPhase, &discussion)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get previous retro phase: %w", err)
 	}
-	if requireFrom != "" && previousPhase != requireFrom {
-		return nil, thunderdome.ErrRetroPhaseAlreadyChanged
+	if phase == "discuss" && !discussion {
+		return nil, thunderdome.ErrRetroInvalidPhase
+	}
+	if auto {
+		if previousPhase != thunderdome.PhaseBefore(phase, discussion) {
+			return nil, thunderdome.ErrRetroPhaseAlreadyChanged
+		}
+		if previousPhase == "discuss" {
+			return nil, thunderdome.ErrRetroInvalidPhase
+		}
 	}
 
 	// Update the retro phase
 	err = tx.QueryRow(
 		`UPDATE thunderdome.retro
-			SET updated_date = NOW(), phase = $2, phase_time_start = NOW(), ready_users = '[]'::jsonb
+			SET updated_date = NOW(), phase = $2::varchar, phase_time_start = NOW(), ready_users = '[]'::jsonb,
+				-- the discussion starts on the group with the most votes unless it is picking up where it left off
+				focus_group_id = CASE WHEN $2::varchar = 'discuss' THEN COALESCE(focus_group_id, (
+					SELECT g.id FROM thunderdome.retro_group g
+					LEFT JOIN thunderdome.retro_group_vote v ON v.group_id = g.id
+					WHERE g.retro_id = $1 AND EXISTS (SELECT 1 FROM thunderdome.retro_item i WHERE i.group_id = g.id)
+					GROUP BY g.id ORDER BY COALESCE(SUM(v.vote_count), 0) DESC, g.created_date ASC LIMIT 1
+				)) ELSE focus_group_id END
 			WHERE id = $1 RETURNING name, phase_time_start, hide_votes_during_voting, template_id,
-				brainstorm_visibility, anonymous_items;`,
+				brainstorm_visibility, anonymous_items, discussion_phase, COALESCE(focus_group_id::text, '');`,
 		retroID, phase,
 	).Scan(&b.Name, &b.PhaseTimeStart, &b.HideVotesDuringVoting, &b.TemplateID,
-		&b.BrainstormVisibility, &b.AnonymousItems)
+		&b.BrainstormVisibility, &b.AnonymousItems, &b.DiscussionPhase, &b.FocusGroupID)
 	if err != nil {
 		return nil, fmt.Errorf("retro advance phase query error: %v", err)
 	}
@@ -448,6 +471,17 @@ func (d *Service) advancePhase(retroID string, phase string, requireFrom string)
 		if err != nil {
 			return nil, fmt.Errorf("failed to update vote: %w", err)
 		}
+
+		// the groups may have changed since they were last discussed
+		_, err = tx.Exec(`UPDATE thunderdome.retro_group SET discussed = false WHERE retro_id = $1;`, retroID)
+		if err != nil {
+			return nil, fmt.Errorf("failed to reset discussed groups: %w", err)
+		}
+		_, err = tx.Exec(`UPDATE thunderdome.retro SET focus_group_id = NULL WHERE id = $1;`, retroID)
+		if err != nil {
+			return nil, fmt.Errorf("failed to reset retro focus: %w", err)
+		}
+		b.FocusGroupID = ""
 	}
 
 	// Commit the transaction
@@ -481,6 +515,7 @@ func (d *Service) RetroExtendPhaseTime(ctx context.Context, retroID string, minu
 				WHEN 'brainstorm' THEN COALESCE((phase_time_limits->>'brainstorm')::int, 0)
 				WHEN 'group' THEN COALESCE((phase_time_limits->>'group')::int, 0)
 				WHEN 'vote' THEN COALESCE((phase_time_limits->>'vote')::int, 0)
+				WHEN 'discuss' THEN COALESCE((phase_time_limits->>'discuss')::int, 0)
 				WHEN 'action' THEN COALESCE((phase_time_limits->>'action')::int, 0)
 				ELSE 0 END AS limit_min
 			FROM thunderdome.retro WHERE id = $1

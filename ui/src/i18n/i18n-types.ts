@@ -69,7 +69,7 @@ type RootTranslation = {
 	 */
 	actionItems: string
 	/**
-	 * A​d​d​ ​a​c​t​i​o​n​ ​i​t​e​m​s​,​ ​y​o​u​ ​c​a​n​ ​n​o​ ​l​o​n​g​e​r​ ​g​r​o​u​p​ ​o​r​ ​v​o​t​e​ ​c​o​m​m​e​n​t​s
+	 * A​d​d​ ​a​c​t​i​o​n​ ​i​t​e​m​s​.​ ​G​r​o​u​p​i​n​g​ ​a​n​d​ ​v​o​t​i​n​g​ ​a​r​e​ ​n​o​w​ ​c​l​o​s​e​d​.
 	 */
 	actionPhaseDescription: string
 	/**
@@ -2001,6 +2001,70 @@ type RootTranslation = {
 	 * V​o​t​e​ ​P​h​a​s​e​ ​t​i​m​e​ ​l​i​m​i​t​ ​i​n​ ​m​i​n​u​t​e​s
 	 */
 	retroVoteTimeLimitMinLabel: string
+	/**
+	 * T​a​l​k​ ​t​h​r​o​u​g​h​ ​e​a​c​h​ ​g​r​o​u​p​,​ ​s​t​a​r​t​i​n​g​ ​w​i​t​h​ ​t​h​e​ ​m​o​s​t​ ​v​o​t​e​s​.​ ​T​h​e​ ​f​a​c​i​l​i​t​a​t​o​r​ ​m​o​v​e​s​ ​f​r​o​m​ ​g​r​o​u​p​ ​t​o​ ​g​r​o​u​p​.
+	 */
+	discussPhaseDescription: string
+	/**
+	 * A​d​d​ ​a​n​ ​a​c​t​i​o​n​ ​i​t​e​m​ ​f​o​r​ ​t​h​i​s​ ​g​r​o​u​p
+	 */
+	retroDiscussAddAction: string
+	/**
+	 * B​a​c​k​ ​t​o​ ​t​h​e​ ​g​r​o​u​p​ ​b​e​i​n​g​ ​d​i​s​c​u​s​s​e​d
+	 */
+	retroDiscussBackToFocus: string
+	/**
+	 * D​i​s​c​u​s​s​e​d
+	 */
+	retroDiscussDiscussed: string
+	/**
+	 * D​i​s​c​u​s​s​ ​t​h​i​s​ ​g​r​o​u​p
+	 */
+	retroDiscussFocus: string
+	/**
+	 * G​r​o​u​p​s
+	 */
+	retroDiscussGroups: string
+	/**
+	 * Y​o​u​ ​a​r​e​ ​l​o​o​k​i​n​g​ ​a​t​ ​a​ ​g​r​o​u​p​ ​t​h​e​ ​f​a​c​i​l​i​t​a​t​o​r​ ​i​s​ ​n​o​t​ ​d​i​s​c​u​s​s​i​n​g​.
+	 */
+	retroDiscussLookingAround: string
+	/**
+	 * M​a​r​k​ ​a​s​ ​d​i​s​c​u​s​s​e​d
+	 */
+	retroDiscussMarkDiscussed: string
+	/**
+	 * M​a​r​k​ ​a​s​ ​n​o​t​ ​d​i​s​c​u​s​s​e​d
+	 */
+	retroDiscussMarkNotDiscussed: string
+	/**
+	 * N​e​x​t​ ​g​r​o​u​p
+	 */
+	retroDiscussNextGroup: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​n​o​ ​f​e​e​d​b​a​c​k​ ​t​o​ ​d​i​s​c​u​s​s​.
+	 */
+	retroDiscussNoGroups: string
+	/**
+	 * N​o​ ​v​o​t​e​s
+	 */
+	retroDiscussNoVotes: string
+	/**
+	 * N​o​w​ ​d​i​s​c​u​s​s​i​n​g
+	 */
+	retroDiscussNowDiscussing: string
+	/**
+	 * D​i​s​c​u​s​s​ ​P​h​a​s​e​ ​t​i​m​e​ ​l​i​m​i​t​ ​p​e​r​ ​g​r​o​u​p​ ​i​n​ ​m​i​n​u​t​e​s
+	 */
+	retroDiscussTimeLimitMinLabel: string
+	/**
+	 * A​f​t​e​r​ ​v​o​t​i​n​g​,​ ​t​h​e​ ​t​e​a​m​ ​t​a​l​k​s​ ​t​h​r​o​u​g​h​ ​t​h​e​ ​g​r​o​u​p​s​,​ ​t​h​e​ ​o​n​e​s​ ​w​i​t​h​ ​t​h​e​ ​m​o​s​t​ ​v​o​t​e​s​ ​f​i​r​s​t​.
+	 */
+	retroDiscussionPhaseHelp: string
+	/**
+	 * D​i​s​c​u​s​s​i​o​n​ ​p​h​a​s​e
+	 */
+	retroDiscussionPhaseLabel: string
 	/**
 	 * Y​o​u​ ​a​r​e​ ​{​c​o​u​n​t​}​ ​o​v​e​r​ ​t​h​e​ ​v​o​t​e​ ​l​i​m​i​t​.​ ​R​e​m​o​v​e​ ​v​o​t​e​s​ ​t​o​ ​v​o​t​e​ ​a​g​a​i​n​.
 	 * @param {unknown} count
@@ -11990,7 +12054,7 @@ export type TranslationFunctions = {
 	 */
 	actionItems: () => LocalizedString
 	/**
-	 * Add action items, you can no longer group or vote comments
+	 * Add action items. Grouping and voting are now closed.
 	 */
 	actionPhaseDescription: () => LocalizedString
 	/**
@@ -13897,6 +13961,70 @@ export type TranslationFunctions = {
 	 * Vote Phase time limit in minutes
 	 */
 	retroVoteTimeLimitMinLabel: () => LocalizedString
+	/**
+	 * Talk through each group, starting with the most votes. The facilitator moves from group to group.
+	 */
+	discussPhaseDescription: () => LocalizedString
+	/**
+	 * Add an action item for this group
+	 */
+	retroDiscussAddAction: () => LocalizedString
+	/**
+	 * Back to the group being discussed
+	 */
+	retroDiscussBackToFocus: () => LocalizedString
+	/**
+	 * Discussed
+	 */
+	retroDiscussDiscussed: () => LocalizedString
+	/**
+	 * Discuss this group
+	 */
+	retroDiscussFocus: () => LocalizedString
+	/**
+	 * Groups
+	 */
+	retroDiscussGroups: () => LocalizedString
+	/**
+	 * You are looking at a group the facilitator is not discussing.
+	 */
+	retroDiscussLookingAround: () => LocalizedString
+	/**
+	 * Mark as discussed
+	 */
+	retroDiscussMarkDiscussed: () => LocalizedString
+	/**
+	 * Mark as not discussed
+	 */
+	retroDiscussMarkNotDiscussed: () => LocalizedString
+	/**
+	 * Next group
+	 */
+	retroDiscussNextGroup: () => LocalizedString
+	/**
+	 * There is no feedback to discuss.
+	 */
+	retroDiscussNoGroups: () => LocalizedString
+	/**
+	 * No votes
+	 */
+	retroDiscussNoVotes: () => LocalizedString
+	/**
+	 * Now discussing
+	 */
+	retroDiscussNowDiscussing: () => LocalizedString
+	/**
+	 * Discuss Phase time limit per group in minutes
+	 */
+	retroDiscussTimeLimitMinLabel: () => LocalizedString
+	/**
+	 * After voting, the team talks through the groups, the ones with the most votes first.
+	 */
+	retroDiscussionPhaseHelp: () => LocalizedString
+	/**
+	 * Discussion phase
+	 */
+	retroDiscussionPhaseLabel: () => LocalizedString
 	/**
 	 * You are {count} over the vote limit. Remove votes to vote again.
 	 */

@@ -12,6 +12,7 @@ export class RetroPage {
   readonly retroPhaseBrainstormBtn: Locator;
   readonly retroPhaseGroupBtn: Locator;
   readonly retroPhaseVoteBtn: Locator;
+  readonly retroPhaseDiscussBtn: Locator;
   readonly retroPhaseActionItemsBtn: Locator;
   readonly retroPhaseDoneBtn: Locator;
   readonly retroExportBtn: Locator;
@@ -40,6 +41,7 @@ export class RetroPage {
     });
     this.retroPhaseGroupBtn = page.getByRole("button", { name: "Group" });
     this.retroPhaseVoteBtn = page.getByRole("button", { name: "Vote" });
+    this.retroPhaseDiscussBtn = page.getByTestId("retro-phase-discuss");
     this.retroPhaseActionItemsBtn = page.getByRole("button", {
       name: "Action Items",
     });
