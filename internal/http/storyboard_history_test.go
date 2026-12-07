@@ -88,7 +88,7 @@ func (s *storyboardHistoryStub) GetStoryboardWorkshop(context.Context, string, s
 	return thunderdome.NewStoryboardWorkshop(), nil
 }
 
-func storyboardHistoryRouter(board *storyboardHistoryStub) http.Handler {
+func storyboardHistoryRouter(board StoryboardDataSvc) http.Handler {
 	return New(Service{
 		Config:            &Config{FeatureStoryboard: true},
 		Logger:            otelzap.New(zap.NewNop()),

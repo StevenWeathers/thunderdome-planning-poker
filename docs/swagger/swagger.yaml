@@ -1694,9 +1694,20 @@ definitions:
     required:
     - storyboardName
     type: object
+  http.storyboardDuplicateRequestBody:
+    properties:
+      name:
+        description: Name of the copy, which is the name of the storyboard with "
+          (copy)" after it when left out
+        maxLength: 256
+        type: string
+    type: object
   http.storyboardGoalAddRequestBody:
     properties:
       defaultStoryColor:
+        type: string
+      description:
+        maxLength: 1000
         type: string
       name:
         minLength: 1
@@ -1707,6 +1718,9 @@ definitions:
   http.storyboardGoalUpdateRequestBody:
     properties:
       defaultStoryColor:
+        type: string
+      description:
+        maxLength: 1000
         type: string
       name:
         minLength: 1
@@ -1837,6 +1851,32 @@ definitions:
     required:
     - name
     - storyboardId
+    type: object
+  http.storyboardTransferRequestBody:
+    properties:
+      columnId:
+        type: string
+      goalId:
+        type: string
+      move:
+        description: Move takes the stories off this storyboard, which a copy does
+          not
+        type: boolean
+      storyIds:
+        items:
+          type: string
+        maxItems: 500
+        minItems: 1
+        type: array
+      targetStoryboardId:
+        description: TargetStoryboardID is the storyboard the stories go to, which
+          the person must facilitate as well
+        type: string
+    required:
+    - columnId
+    - goalId
+    - storyIds
+    - targetStoryboardId
     type: object
   http.subscriptionAssociateRequestBody:
     properties:
@@ -5201,6 +5241,8 @@ definitions:
         type: array
       default_story_color:
         type: string
+      description:
+        type: string
       id:
         type: string
       name:
@@ -5520,6 +5562,42 @@ definitions:
           $ref: '#/definitions/thunderdome.StoryboardTemplateColumn'
         type: array
       defaultStoryColor:
+        type: string
+      description:
+        type: string
+      name:
+        type: string
+    type: object
+  thunderdome.StoryboardTransferColumn:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  thunderdome.StoryboardTransferGoal:
+    properties:
+      columns:
+        items:
+          $ref: '#/definitions/thunderdome.StoryboardTransferColumn'
+        type: array
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  thunderdome.StoryboardTransferResult:
+    properties:
+      stories:
+        type: integer
+    type: object
+  thunderdome.StoryboardTransferTarget:
+    properties:
+      goals:
+        items:
+          $ref: '#/definitions/thunderdome.StoryboardTransferGoal'
+        type: array
+      id:
         type: string
       name:
         type: string
@@ -27646,6 +27724,54 @@ paths:
       summary: Storyboard Column Update
       tags:
       - storyboard
+  /storyboards/{storyboardId}/duplicate:
+    post:
+      consumes:
+      - application/json
+      description: Makes a copy of the storyboard for the facilitator, with its goals,
+        columns, stories, releases, personas and settings. People, comments, attachments
+        and history are not copied. The copy belongs to the same team when the facilitator
+        is on it.
+      parameters:
+      - description: the storyboard ID to copy
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      - description: the name of the copy
+        in: body
+        name: storyboard
+        schema:
+          $ref: '#/definitions/http.storyboardDuplicateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Storyboard'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Duplicate Storyboard
+      tags:
+      - storyboard
   /storyboards/{storyboardId}/estimation-scales:
     get:
       description: get the estimation scales that can be assigned to a storyboard
@@ -29088,6 +29214,85 @@ paths:
       summary: Create Session Work Item
       tags:
       - workItem
+  /storyboards/{storyboardId}/stories/transfer:
+    post:
+      consumes:
+      - application/json
+      description: Copies or moves stories to the end of a column of another storyboard,
+        which the facilitator must facilitate too (a copy can also stay on the same
+        storyboard). Labels and releases are matched by name, an assignee stays when
+        they are on the target, and comments come along. A move keeps attachments,
+        a copy leaves them behind.
+      parameters:
+      - description: the storyboard ID the stories are on
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      - description: the stories and where they go
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/http.storyboardTransferRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.StoryboardTransferResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Copy or Move Storyboard Stories
+      tags:
+      - storyboard
+  /storyboards/{storyboardId}/transfer-targets:
+    get:
+      description: Lists the storyboards the facilitator facilitates, with their goals
+        and columns, which is where stories can be copied or moved to
+      parameters:
+      - description: the storyboard ID the stories are on
+        in: path
+        name: storyboardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.StoryboardTransferTarget'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Storyboard Transfer Targets
+      tags:
+      - storyboard
   /storyboards/{storyboardId}/work-items:
     get:
       description: |-

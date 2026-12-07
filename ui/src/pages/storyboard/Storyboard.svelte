@@ -9,6 +9,7 @@
   import EditStoryboard from '../../components/storyboard/EditStoryboard.svelte';
   import ExportStoryboard from '../../components/storyboard/ExportStoryboard.svelte';
   import ImportStoryboard from '../../components/storyboard/ImportStoryboard.svelte';
+  import DuplicateStoryboard from '../../components/storyboard/DuplicateStoryboard.svelte';
   import { AppConfig, appRoutes } from '../../config';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
@@ -19,6 +20,7 @@
     Crown,
     Download,
     Upload,
+    Copy,
     CalendarRange,
     Tag,
     GoalIcon,
@@ -200,6 +202,7 @@
   let showEditStoryboard = $state(false);
   let showExportStoryboard = $state(false);
   let showImportStoryboard = $state(false);
+  let showDuplicateStoryboard = $state(false);
   let activeUserCount = $state(0);
   let columnOrderEditMode = $state(false);
   let goalOrderEditMode = $state(false);
@@ -614,6 +617,13 @@
     };
   };
 
+  const toggleDuplicateStoryboard = (toggleSubmenu?: () => void) => {
+    return () => {
+      showDuplicateStoryboard = !showDuplicateStoryboard;
+      toggleSubmenu?.();
+    };
+  };
+
   const toggleImportStoryboard = (toggleSubmenu?: () => void) => {
     return () => {
       showImportStoryboard = !showImportStoryboard;
@@ -624,6 +634,7 @@
   let showAddGoal = $state(false);
   let reviseGoalId = $state('');
   let reviseGoalName = $state('');
+  let reviseGoalDescription = $state('');
   let reviseGoalDefaultStoryColor = $state<string | null>(null);
 
   const toggleAddGoal = (goalId?: string) => () => {
@@ -632,17 +643,19 @@
       if (goal) {
         reviseGoalId = goalId;
         reviseGoalName = goal.name;
+        reviseGoalDescription = goal.description ?? '';
         reviseGoalDefaultStoryColor = goal.default_story_color;
       }
     } else {
       reviseGoalId = '';
       reviseGoalName = '';
+      reviseGoalDescription = '';
       reviseGoalDefaultStoryColor = null;
     }
     showAddGoal = !showAddGoal;
   };
 
-  const handleGoalAdd = (goal: { name: string; defaultStoryColor: string | null }) => {
+  const handleGoalAdd = (goal: { name: string; defaultStoryColor: string | null; description?: string }) => {
     sendSocketEvent('add_goal', JSON.stringify(goal));
   };
 
@@ -1289,6 +1302,12 @@
                 label={$LL.storyboardImport()}
               />
               <SubMenuItem
+                onClickHandler={toggleDuplicateStoryboard(toggleSubmenu)}
+                testId="storyboard-duplicate"
+                icon={Copy}
+                label={$LL.storyboardDuplicate()}
+              />
+              <SubMenuItem
                 onClickHandler={toggleEditStoryboard(toggleSubmenu)}
                 testId="storyboard-edit"
                 icon={Pencil}
@@ -1471,6 +1490,10 @@
     releases={storyboard.releases ?? []}
     visibleIds={visibleStoryIds}
     {sendSocketEvent}
+    {storyboardId}
+    {xfetch}
+    {notifications}
+    canTransfer={isFacilitator}
   />
 {/if}
 
@@ -1533,6 +1556,7 @@
     {handleGoalRevision}
     goalId={reviseGoalId}
     goalName={reviseGoalName}
+    goalDescription={reviseGoalDescription}
     goalDefaultStoryColor={reviseGoalDefaultStoryColor}
     colorLegend={storyboard.color_legend}
   />
@@ -1575,6 +1599,17 @@
 
 {#if showExportStoryboard}
   <ExportStoryboard {storyboard} closeModal={toggleExportStoryboard()} />
+{/if}
+
+{#if showDuplicateStoryboard}
+  <DuplicateStoryboard
+    {storyboardId}
+    storyboardName={storyboard.name}
+    {xfetch}
+    {notifications}
+    {router}
+    closeModal={toggleDuplicateStoryboard()}
+  />
 {/if}
 
 {#if showImportStoryboard}

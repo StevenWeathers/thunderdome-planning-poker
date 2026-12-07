@@ -28,6 +28,7 @@ type StoryboardTemplateColumn struct {
 // StoryboardTemplateGoal is a goal a template adds to a storyboard
 type StoryboardTemplateGoal struct {
 	Name              string                      `json:"name"`
+	Description       string                      `json:"description,omitempty"`
 	DefaultStoryColor *string                     `json:"defaultStoryColor"`
 	Columns           []*StoryboardTemplateColumn `json:"columns"`
 }

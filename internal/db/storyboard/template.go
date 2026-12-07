@@ -79,6 +79,7 @@ func (d *Service) CreateStoryboardTemplateFromStoryboard(ctx context.Context, st
 	for _, g := range board.Goals {
 		goal := &thunderdome.StoryboardTemplateGoal{
 			Name:              g.Name,
+			Description:       g.Description,
 			DefaultStoryColor: g.DefaultStoryColor,
 			Columns:           make([]*thunderdome.StoryboardTemplateColumn, 0, len(g.Columns)),
 		}
@@ -170,9 +171,9 @@ func (d *Service) ApplyStoryboardTemplate(ctx context.Context, storyboardID stri
 		}
 		var goalID string
 		if err := tx.QueryRowContext(ctx,
-			`INSERT INTO thunderdome.storyboard_goal (storyboard_id, name, display_order, default_story_color)
-			VALUES ($1, $2, $3, $4) RETURNING id;`,
-			storyboardID, g.Name, goalKey, g.DefaultStoryColor,
+			`INSERT INTO thunderdome.storyboard_goal (storyboard_id, name, display_order, default_story_color, description)
+			VALUES ($1, $2, $3, $4, $5) RETURNING id;`,
+			storyboardID, g.Name, goalKey, g.DefaultStoryColor, g.Description,
 		).Scan(&goalID); err != nil {
 			return fmt.Errorf("apply storyboard template goal error: %w", err)
 		}

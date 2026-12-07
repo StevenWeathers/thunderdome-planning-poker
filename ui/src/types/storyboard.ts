@@ -71,6 +71,8 @@ export type StoryboardGoal = {
   default_story_color: string | null;
   id: string;
   name: string;
+  /** a plain text note of up to 1000 characters, empty when there is none */
+  description?: string;
   personas: Array<StoryboardPersona>;
   sort_order: string;
 };
@@ -328,4 +330,11 @@ export type StoryboardImportResult = {
   labels: number;
   errors: StoryboardImportIssue[];
   warnings: StoryboardImportIssue[];
+};
+
+/** a storyboard stories can be copied or moved to, with the places in it */
+export type StoryboardTransferTarget = {
+  id: string;
+  name: string;
+  goals: { id: string; name: string; columns: { id: string; name: string }[] }[];
 };

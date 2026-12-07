@@ -70,11 +70,11 @@ var restoreStatements = []string{
 		ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description,
 			target_date = EXCLUDED.target_date, display_order = EXCLUDED.display_order`,
 	`UPDATE thunderdome.storyboard_goal SET display_order = 'z~' || id WHERE storyboard_id = $1`,
-	`INSERT INTO thunderdome.storyboard_goal (id, storyboard_id, name, display_order, default_story_color, created_date, updated_date)
-		SELECT r.id, $1, r.name, r.display_order, r.default_story_color, r.created_date, r.updated_date
+	`INSERT INTO thunderdome.storyboard_goal (id, storyboard_id, name, description, display_order, default_story_color, created_date, updated_date)
+		SELECT r.id, $1, r.name, COALESCE(r.description, ''), r.display_order, r.default_story_color, r.created_date, r.updated_date
 		FROM jsonb_populate_recordset(NULL::thunderdome.storyboard_goal, $2::jsonb->'goals') r
-		ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, display_order = EXCLUDED.display_order,
-			default_story_color = EXCLUDED.default_story_color, updated_date = NOW()`,
+		ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description,
+			display_order = EXCLUDED.display_order, default_story_color = EXCLUDED.default_story_color, updated_date = NOW()`,
 	`UPDATE thunderdome.storyboard_column SET display_order = 'z~' || id WHERE storyboard_id = $1`,
 	`INSERT INTO thunderdome.storyboard_column (id, storyboard_id, goal_id, name, display_order, default_story_color, created_date, updated_date)
 		SELECT r.id, $1, r.goal_id, r.name, r.display_order, r.default_story_color, r.created_date, r.updated_date

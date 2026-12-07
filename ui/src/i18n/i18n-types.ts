@@ -2126,6 +2126,132 @@ type RootTranslation = {
 	 */
 	storyboardGoalNamePlaceholder: string
 	/**
+	 * D​e​s​c​r​i​p​t​i​o​n​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	storyboardGoalDescription: string
+	/**
+	 * W​h​a​t​ ​t​h​i​s​ ​g​o​a​l​ ​i​s​ ​f​o​r
+	 */
+	storyboardGoalDescriptionPlaceholder: string
+	/**
+	 * D​u​p​l​i​c​a​t​e​ ​s​t​o​r​y​b​o​a​r​d
+	 */
+	storyboardDuplicate: string
+	/**
+	 * D​u​p​l​i​c​a​t​e​ ​s​t​o​r​y​b​o​a​r​d
+	 */
+	storyboardDuplicateTitle: string
+	/**
+	 * M​a​k​e​s​ ​a​ ​c​o​p​y​ ​w​i​t​h​ ​i​t​s​ ​g​o​a​l​s​,​ ​c​o​l​u​m​n​s​,​ ​s​t​o​r​i​e​s​,​ ​r​e​l​e​a​s​e​s​,​ ​p​e​r​s​o​n​a​s​ ​a​n​d​ ​s​e​t​t​i​n​g​s​.​ ​P​e​o​p​l​e​,​ ​c​o​m​m​e​n​t​s​,​ ​a​t​t​a​c​h​m​e​n​t​s​ ​a​n​d​ ​h​i​s​t​o​r​y​ ​a​r​e​ ​n​o​t​ ​c​o​p​i​e​d​,​ ​a​n​d​ ​y​o​u​ ​b​e​c​o​m​e​ ​i​t​s​ ​f​a​c​i​l​i​t​a​t​o​r​.
+	 */
+	storyboardDuplicateDescription: string
+	/**
+	 * N​a​m​e​ ​o​f​ ​t​h​e​ ​c​o​p​y
+	 */
+	storyboardDuplicateName: string
+	/**
+	 * {​n​a​m​e​}​ ​(​c​o​p​y​)
+	 * @param {unknown} name
+	 */
+	storyboardDuplicateDefaultName: RequiredParams<'name'>
+	/**
+	 * D​u​p​l​i​c​a​t​e
+	 */
+	storyboardDuplicateAction: string
+	/**
+	 * T​h​e​ ​s​t​o​r​y​b​o​a​r​d​ ​w​a​s​ ​d​u​p​l​i​c​a​t​e​d​.
+	 */
+	storyboardDuplicateDone: string
+	/**
+	 * T​h​e​ ​s​t​o​r​y​b​o​a​r​d​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​d​u​p​l​i​c​a​t​e​d​.
+	 */
+	storyboardDuplicateFailed: string
+	/**
+	 * C​o​p​y​ ​o​r​ ​m​o​v​e
+	 */
+	storyboardTransferOpen: string
+	/**
+	 * C​o​p​y​ ​o​r​ ​m​o​v​e​ ​s​t​o​r​i​e​s
+	 */
+	storyboardTransferTitle: string
+	/**
+	 * C​h​o​o​s​e​ ​w​h​e​r​e​ ​t​h​e​ ​{​c​o​u​n​t​}​ ​s​e​l​e​c​t​e​d​ ​{​{​s​t​o​r​y​|​s​t​o​r​i​e​s​}​}​ ​g​o​.​ ​T​h​e​y​ ​a​r​e​ ​p​u​t​ ​a​t​ ​t​h​e​ ​e​n​d​ ​o​f​ ​t​h​e​ ​c​o​l​u​m​n​.
+	 * @param {number} count
+	 */
+	storyboardTransferDescription: RequiredParams<'count'>
+	/**
+	 * W​h​a​t​ ​t​o​ ​d​o
+	 */
+	storyboardTransferAction: string
+	/**
+	 * C​o​p​y
+	 */
+	storyboardTransferCopy: string
+	/**
+	 * M​o​v​e
+	 */
+	storyboardTransferMove: string
+	/**
+	 * A​ ​c​o​p​y​ ​k​e​e​p​s​ ​i​t​s​ ​c​o​m​m​e​n​t​s​ ​a​n​d​ ​r​e​a​c​t​i​o​n​s​.​ ​A​t​t​a​c​h​m​e​n​t​s​ ​a​n​d​ ​d​e​p​e​n​d​e​n​c​i​e​s​ ​s​t​a​y​ ​w​i​t​h​ ​t​h​e​ ​o​r​i​g​i​n​a​l​s​.
+	 */
+	storyboardTransferCopyNote: string
+	/**
+	 * A​ ​m​o​v​e​ ​k​e​e​p​s​ ​t​h​e​ ​s​t​o​r​i​e​s​ ​a​s​ ​t​h​e​y​ ​a​r​e​,​ ​w​i​t​h​ ​t​h​e​i​r​ ​c​o​m​m​e​n​t​s​ ​a​n​d​ ​a​t​t​a​c​h​m​e​n​t​s​.​ ​W​h​a​t​ ​t​h​e​y​ ​d​e​p​e​n​d​e​d​ ​o​n​ ​o​r​ ​w​a​i​t​e​d​ ​f​o​r​ ​o​n​ ​t​h​i​s​ ​s​t​o​r​y​b​o​a​r​d​ ​i​s​ ​l​e​t​ ​g​o​.
+	 */
+	storyboardTransferMoveNote: string
+	/**
+	 * S​t​o​r​y​b​o​a​r​d
+	 */
+	storyboardTransferBoard: string
+	/**
+	 * G​o​a​l
+	 */
+	storyboardTransferGoal: string
+	/**
+	 * C​o​l​u​m​n
+	 */
+	storyboardTransferColumn: string
+	/**
+	 * T​h​e​ ​s​t​o​r​y​b​o​a​r​d​ ​n​e​e​d​s​ ​a​ ​g​o​a​l​ ​w​i​t​h​ ​a​ ​c​o​l​u​m​n​ ​f​i​r​s​t​.
+	 */
+	storyboardTransferNoPlace: string
+	/**
+	 * Y​o​u​ ​a​r​e​ ​n​o​t​ ​a​ ​f​a​c​i​l​i​t​a​t​o​r​ ​o​f​ ​a​ ​s​t​o​r​y​b​o​a​r​d​ ​t​h​e​s​e​ ​c​a​n​ ​g​o​ ​t​o​.
+	 */
+	storyboardTransferNoTargets: string
+	/**
+	 * C​o​p​y​ ​s​t​o​r​i​e​s
+	 */
+	storyboardTransferCopyAction: string
+	/**
+	 * M​o​v​e​ ​s​t​o​r​i​e​s
+	 */
+	storyboardTransferMoveAction: string
+	/**
+	 * T​h​e​ ​s​t​o​r​i​e​s​ ​w​e​r​e​ ​c​o​p​i​e​d​.
+	 */
+	storyboardTransferCopied: string
+	/**
+	 * T​h​e​ ​s​t​o​r​i​e​s​ ​w​e​r​e​ ​m​o​v​e​d​.
+	 */
+	storyboardTransferMoved: string
+	/**
+	 * T​h​e​ ​s​t​o​r​i​e​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​c​o​p​i​e​d​ ​o​r​ ​m​o​v​e​d​.
+	 */
+	storyboardTransferFailed: string
+	/**
+	 * c​o​p​i​e​d​ ​i​n​ ​s​t​o​r​i​e​s​ ​f​r​o​m​ ​a​ ​s​t​o​r​y​b​o​a​r​d
+	 */
+	storyboardEventStoriesCopiedIn: string
+	/**
+	 * m​o​v​e​d​ ​i​n​ ​s​t​o​r​i​e​s​ ​f​r​o​m​ ​a​ ​s​t​o​r​y​b​o​a​r​d
+	 */
+	storyboardEventStoriesMovedIn: string
+	/**
+	 * m​o​v​e​d​ ​s​t​o​r​i​e​s​ ​t​o​ ​a​n​o​t​h​e​r​ ​s​t​o​r​y​b​o​a​r​d
+	 */
+	storyboardEventStoriesMovedOut: string
+	/**
 	 * S​t​o​r​y​b​o​a​r​d​ ​G​o​a​l​s
 	 */
 	storyboardGoals: string
@@ -13568,6 +13694,130 @@ export type TranslationFunctions = {
 	 * Enter a goal name
 	 */
 	storyboardGoalNamePlaceholder: () => LocalizedString
+	/**
+	 * Description (optional)
+	 */
+	storyboardGoalDescription: () => LocalizedString
+	/**
+	 * What this goal is for
+	 */
+	storyboardGoalDescriptionPlaceholder: () => LocalizedString
+	/**
+	 * Duplicate storyboard
+	 */
+	storyboardDuplicate: () => LocalizedString
+	/**
+	 * Duplicate storyboard
+	 */
+	storyboardDuplicateTitle: () => LocalizedString
+	/**
+	 * Makes a copy with its goals, columns, stories, releases, personas and settings. People, comments, attachments and history are not copied, and you become its facilitator.
+	 */
+	storyboardDuplicateDescription: () => LocalizedString
+	/**
+	 * Name of the copy
+	 */
+	storyboardDuplicateName: () => LocalizedString
+	/**
+	 * {name} (copy)
+	 */
+	storyboardDuplicateDefaultName: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Duplicate
+	 */
+	storyboardDuplicateAction: () => LocalizedString
+	/**
+	 * The storyboard was duplicated.
+	 */
+	storyboardDuplicateDone: () => LocalizedString
+	/**
+	 * The storyboard could not be duplicated.
+	 */
+	storyboardDuplicateFailed: () => LocalizedString
+	/**
+	 * Copy or move
+	 */
+	storyboardTransferOpen: () => LocalizedString
+	/**
+	 * Copy or move stories
+	 */
+	storyboardTransferTitle: () => LocalizedString
+	/**
+	 * Choose where the {count} selected {{story|stories}} go. They are put at the end of the column.
+	 */
+	storyboardTransferDescription: (arg: { count: number }) => LocalizedString
+	/**
+	 * What to do
+	 */
+	storyboardTransferAction: () => LocalizedString
+	/**
+	 * Copy
+	 */
+	storyboardTransferCopy: () => LocalizedString
+	/**
+	 * Move
+	 */
+	storyboardTransferMove: () => LocalizedString
+	/**
+	 * A copy keeps its comments and reactions. Attachments and dependencies stay with the originals.
+	 */
+	storyboardTransferCopyNote: () => LocalizedString
+	/**
+	 * A move keeps the stories as they are, with their comments and attachments. What they depended on or waited for on this storyboard is let go.
+	 */
+	storyboardTransferMoveNote: () => LocalizedString
+	/**
+	 * Storyboard
+	 */
+	storyboardTransferBoard: () => LocalizedString
+	/**
+	 * Goal
+	 */
+	storyboardTransferGoal: () => LocalizedString
+	/**
+	 * Column
+	 */
+	storyboardTransferColumn: () => LocalizedString
+	/**
+	 * The storyboard needs a goal with a column first.
+	 */
+	storyboardTransferNoPlace: () => LocalizedString
+	/**
+	 * You are not a facilitator of a storyboard these can go to.
+	 */
+	storyboardTransferNoTargets: () => LocalizedString
+	/**
+	 * Copy stories
+	 */
+	storyboardTransferCopyAction: () => LocalizedString
+	/**
+	 * Move stories
+	 */
+	storyboardTransferMoveAction: () => LocalizedString
+	/**
+	 * The stories were copied.
+	 */
+	storyboardTransferCopied: () => LocalizedString
+	/**
+	 * The stories were moved.
+	 */
+	storyboardTransferMoved: () => LocalizedString
+	/**
+	 * The stories could not be copied or moved.
+	 */
+	storyboardTransferFailed: () => LocalizedString
+	/**
+	 * copied in stories from a storyboard
+	 */
+	storyboardEventStoriesCopiedIn: () => LocalizedString
+	/**
+	 * moved in stories from a storyboard
+	 */
+	storyboardEventStoriesMovedIn: () => LocalizedString
+	/**
+	 * moved stories to another storyboard
+	 */
+	storyboardEventStoriesMovedOut: () => LocalizedString
 	/**
 	 * Storyboard Goals
 	 */

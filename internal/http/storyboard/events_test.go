@@ -324,7 +324,7 @@ func TestReleaseEvents(t *testing.T) {
 		assert.Equal(t, "release-1", stub.deleted)
 		var event struct{ Value string }
 		require.NoError(t, json.Unmarshal(msg, &event))
-		assert.JSONEq(t, `{"releases":[],"goals":[{"id":"goal-1","name":"","default_story_color":null,"personas":null,"columns":null,"sort_order":""}]}`, event.Value)
+		assert.JSONEq(t, `{"releases":[],"goals":[{"id":"goal-1","name":"","description":"","default_story_color":null,"personas":null,"columns":null,"sort_order":""}]}`, event.Value)
 	})
 
 	t.Run("errors and bad input are returned without a message", func(t *testing.T) {
@@ -545,7 +545,7 @@ func TestStoryDataEvents(t *testing.T) {
 		require.NoError(t, err)
 		var event struct{ Value string }
 		require.NoError(t, json.Unmarshal(msg, &event))
-		assert.JSONEq(t, `{"labels":[],"goals":[{"id":"goal-1","name":"","default_story_color":null,"personas":null,"columns":null,"sort_order":""}]}`, event.Value)
+		assert.JSONEq(t, `{"labels":[],"goals":[{"id":"goal-1","name":"","description":"","default_story_color":null,"personas":null,"columns":null,"sort_order":""}]}`, event.Value)
 	})
 
 	t.Run("refreshing gives everyone the stories as they are", func(t *testing.T) {

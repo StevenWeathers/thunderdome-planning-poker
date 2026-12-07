@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"slices"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -15,13 +17,18 @@ func (s *Service) AddGoal(ctx context.Context, storyboardID string, userID strin
 	var goalInput struct {
 		Name              string  `json:"name"`
 		DefaultStoryColor *string `json:"defaultStoryColor"`
+		Description       string  `json:"description"`
 	}
 	err := json.Unmarshal([]byte(eventValue), &goalInput)
 	if err != nil {
 		return nil, nil, err, false
 	}
+	goalInput.Description = strings.TrimSpace(goalInput.Description)
+	if utf8.RuneCountInString(goalInput.Description) > thunderdome.StoryboardGoalDescriptionMaxLength {
+		return nil, nil, errors.New("INVALID_GOAL_DESCRIPTION"), false
+	}
 
-	goal, err := s.StoryboardService.CreateStoryboardGoal(storyboardID, userID, goalInput.Name, goalInput.DefaultStoryColor)
+	goal, err := s.StoryboardService.CreateStoryboardGoal(storyboardID, userID, goalInput.Name, goalInput.DefaultStoryColor, goalInput.Description)
 	if err != nil {
 		return nil, nil, err, false
 	}
@@ -38,13 +45,21 @@ func (s *Service) ReviseGoal(ctx context.Context, storyboardID string, userID st
 		GoalID            string  `json:"goalId"`
 		Name              string  `json:"name"`
 		DefaultStoryColor *string `json:"defaultStoryColor"`
+		Description       *string `json:"description"`
 	}
 	err := json.Unmarshal([]byte(eventValue), &goalObj)
 	if err != nil {
 		return nil, nil, err, false
 	}
+	if goalObj.Description != nil {
+		trimmed := strings.TrimSpace(*goalObj.Description)
+		if utf8.RuneCountInString(trimmed) > thunderdome.StoryboardGoalDescriptionMaxLength {
+			return nil, nil, errors.New("INVALID_GOAL_DESCRIPTION"), false
+		}
+		goalObj.Description = &trimmed
+	}
 
-	goals, err := s.StoryboardService.ReviseGoalName(storyboardID, userID, goalObj.GoalID, goalObj.Name, goalObj.DefaultStoryColor)
+	goals, err := s.StoryboardService.ReviseGoalName(storyboardID, userID, goalObj.GoalID, goalObj.Name, goalObj.DefaultStoryColor, goalObj.Description)
 	if err != nil {
 		return nil, nil, err, false
 	}
