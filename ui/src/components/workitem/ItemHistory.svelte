@@ -5,6 +5,7 @@
   import { itemLookupName } from './itemLookups';
   import { itemRelationName } from './itemRelations';
   import { formatAge } from '../../dateUtils';
+  import { formatHours } from './worklogTime';
   import LL, { locale } from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -97,6 +98,7 @@
     release: $LL.workItemRelease(),
     sprint: $LL.workItemSprint(),
     storyPoints: $LL.workItemStoryPoints(),
+    originalEstimate: $LL.workItemOriginalEstimate(),
     startDate: $LL.workItemStartDate(),
     endDate: $LL.workItemEndDate(),
     assignees: $LL.workItemAssignees(),
@@ -126,6 +128,9 @@
     }
     if (field === 'project') {
       return value.key ? `${value.name ?? ''} (${value.key})` : (value.name ?? '');
+    }
+    if (field === 'originalEstimate') {
+      return formatHours(Number(value.name));
     }
     if (field === 'startDate' || field === 'endDate') {
       return new Date(value.name ?? '').toLocaleDateString(undefined, { timeZone: 'UTC' });

@@ -8,6 +8,7 @@
   import { apiErrorCode } from './itemLookups';
   import { formatDuration, fromLocalInput, parseDuration, toLocalInput } from './worklogTime';
   import { user } from '../../stores';
+  import WorklogEstimate from './WorklogEstimate.svelte';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -25,6 +26,8 @@
     isAdmin?: boolean;
     /** an archived item's work stays as it is */
     readOnly?: boolean;
+    /** hours the item was first expected to take, 0 when nobody estimated it */
+    originalEstimateHours?: number;
     /** after work is logged, changed or removed */
     onChange?: () => void;
     /** opens with the form to log work, once the work log is read */
@@ -39,6 +42,7 @@
     version = '',
     isAdmin = false,
     readOnly = false,
+    originalEstimateHours = 0,
     onChange = () => {},
     startLogging = false,
   }: Props = $props();
@@ -196,6 +200,7 @@
         <dt class="font-semibold">{$LL.workItemWorklogLogged()}</dt>
         <dd data-testid="item-worklog-total">{formatDuration(worklog.totalMinutes)}</dd>
       </div>
+      <WorklogEstimate {originalEstimateHours} totalMinutes={worklog.totalMinutes} testidPrefix="item-worklog" />
       <div class="flex gap-2">
         <dt class="font-semibold">{$LL.workItemWorklogRemaining()}</dt>
         <dd data-testid="item-worklog-remaining">

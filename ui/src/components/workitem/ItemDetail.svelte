@@ -722,6 +722,7 @@
               {notifications}
               {projectPrefix}
               itemId={item.id}
+              originalEstimateHours={item.originalEstimateHours}
               version={item.updatedAt}
               onLog={locked ? undefined : () => (showWorklog = true)}
             />
@@ -828,6 +829,7 @@
         version={item.updatedAt}
         {isAdmin}
         readOnly={locked}
+        originalEstimateHours={item.originalEstimateHours}
         onChange={changed}
         startLogging
       />

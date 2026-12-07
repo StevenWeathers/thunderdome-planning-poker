@@ -78,6 +78,7 @@
   let priorityId = $state('');
   let parent = $state.raw<WorkItem | null>(startParent);
   let storyPoints = $state('');
+  let originalEstimate = $state('');
   let startDate = $state('');
   let endDate = $state('');
   let externalReferenceId = $state('');
@@ -206,6 +207,7 @@
     startingDescription = '';
     templateId = '';
     storyPoints = '';
+    originalEstimate = '';
     startDate = '';
     endDate = '';
     externalReferenceId = '';
@@ -227,6 +229,7 @@
       parentId: chosenParent?.id ?? '',
       description,
       storyPoints,
+      originalEstimateHours: originalEstimate === '' ? 0 : Number(originalEstimate),
       startDate,
       endDate,
       externalReferenceId,
@@ -396,6 +399,17 @@
       <div>
         <label class={labelClass} for="itemStoryPoints">{$LL.workItemStoryPoints()}</label>
         <TextInput bind:value={storyPoints} id="itemStoryPoints" maxlength={8} />
+      </div>
+      <div>
+        <label class={labelClass} for="itemOriginalEstimate">{$LL.workItemOriginalEstimateHours()}</label>
+        <TextInput
+          bind:value={originalEstimate}
+          id="itemOriginalEstimate"
+          type="number"
+          min="0"
+          max="1000"
+          step="0.25"
+        />
       </div>
       <div>
         <label class={labelClass} for="itemStartDate">{$LL.workItemStartDate()}</label>

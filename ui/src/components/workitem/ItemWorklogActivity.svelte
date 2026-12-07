@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import RichText from './RichText.svelte';
+  import WorklogEstimate from './WorklogEstimate.svelte';
   import { formatDuration } from './worklogTime';
   import LL from '../../i18n/i18n-svelte';
 
@@ -14,13 +15,14 @@
     notifications: NotificationService;
     projectPrefix: string;
     itemId: string;
+    originalEstimateHours?: number;
     /** changes when the item does, which reads the work log again */
     version?: string;
     /** opens where work is logged and changed, left out for those who can't */
     onLog?: () => void;
   }
 
-  let { xfetch, notifications, projectPrefix, itemId, version = '', onLog }: Props = $props();
+  let { xfetch, notifications, projectPrefix, itemId, originalEstimateHours = 0, version = '', onLog }: Props = $props();
 
   let worklog = $state<ItemWorklog | null>(null);
   // only the answer to the latest request is used
@@ -59,6 +61,7 @@
           <dt class="font-semibold">{$LL.workItemWorklogLogged()}</dt>
           <dd data-testid="item-worklog-activity-total">{formatDuration(worklog.totalMinutes)}</dd>
         </div>
+        <WorklogEstimate {originalEstimateHours} totalMinutes={worklog.totalMinutes} testidPrefix="item-worklog-activity" />
         <div class="flex gap-2">
           <dt class="font-semibold">{$LL.workItemWorklogRemaining()}</dt>
           <dd>

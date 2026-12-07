@@ -126,6 +126,38 @@ describe('ProjectBoard', () => {
     parentKey: parent?.key ?? '',
   });
 
+  it('changes the chosen cards together', async () => {
+    const { xfetch, notifications } = setup();
+    await expect.element(page.getByRole('checkbox', { name: 'Select APP-1' })).toBeVisible();
+    expect(page.getByTestId('bulk-edit').query()).toBeNull();
+
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select APP-1' }));
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select APP-3' }));
+    await expect.element(page.getByRole('status').getByText('2 selected')).toBeVisible();
+    await userEvent.click(page.getByTestId('bulk-edit'));
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabelText('Original estimate (hours)').fill('4');
+    await userEvent.click(page.getByTestId('bulk-apply'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-bulk', {
+      method: 'PUT',
+      body: { itemIds: ['1', '3'], originalEstimateHours: 4 },
+    });
+    await expect.poll(() => notifications.success.mock.calls.length).toBe(1);
+    // the selection starts over
+    await expect.poll(() => page.getByTestId('bulk-edit').query()).toBeNull();
+  });
+
+  it('clears the selection on request', async () => {
+    setup();
+
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select APP-1' }));
+    await expect.element(page.getByTestId('bulk-edit')).toBeVisible();
+    await userEvent.click(page.getByRole('button', { name: 'Clear selection' }));
+
+    expect(page.getByTestId('bulk-edit').query()).toBeNull();
+  });
+
   it('marks a column at or over its limit without stopping anything', async () => {
     const rows = [item('1', 'ready'), item('2', 'ready'), item('3', 'ready')];
     setup({ rows, limits: { todo: 3, done: 1 } });

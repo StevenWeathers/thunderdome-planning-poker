@@ -35,7 +35,14 @@ const worklog = {
 
 const empty = { entries: [], totalMinutes: 0, remainingMinutes: null };
 
-function setup({ data = worklog, readOnly = false, isAdmin = false, failure = '', startLogging = false } = {}) {
+function setup({
+  data = worklog,
+  readOnly = false,
+  isAdmin = false,
+  failure = '',
+  startLogging = false,
+  estimate = 0,
+} = {}) {
   const xfetch = vi.fn((_: string, config?: any) => {
     if (config?.method && failure) {
       return Promise.reject([new Error(), { status: 400, json: () => Promise.resolve({ error: failure }) }]);
@@ -54,6 +61,7 @@ function setup({ data = worklog, readOnly = false, isAdmin = false, failure = ''
     isAdmin,
     onChange,
     startLogging,
+    originalEstimateHours: estimate,
   });
 
   return { xfetch, notifications, onChange };
@@ -77,6 +85,23 @@ describe('ItemWorklog', () => {
     await expect.element(first).toHaveTextContent('Sam');
     await expect.element(first).toHaveTextContent('Pairing on the import');
     await expect.element(page.getByTestId('item-worklog-entry').nth(1)).toHaveTextContent('Alex');
+  });
+
+  it.each([
+    [1.5, 'over', 'Over estimate', '30m'],
+    [3, 'under', 'Under estimate', '1h'],
+    [2, 'on', 'On estimate', '0m'],
+  ])('compares the time logged with a %sh estimate (%s)', async (estimate, _name, label, diff) => {
+    setup({ estimate });
+    const variance = page.getByTestId('item-worklog-variance');
+    await expect.element(variance).toHaveTextContent(diff);
+    await expect.element(page.getByText(label)).toBeVisible();
+  });
+
+  it('shows no comparison without an estimate or without logged time', async () => {
+    setup({ data: empty, estimate: 2 });
+    await expect.element(page.getByTestId('item-worklog-total')).toBeVisible();
+    expect(page.getByTestId('item-worklog-variance').query()).toBeNull();
   });
 
   it('says when nothing was estimated', async () => {

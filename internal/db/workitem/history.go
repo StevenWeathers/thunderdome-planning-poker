@@ -19,7 +19,8 @@ var historyFields = []string{
 	thunderdome.ItemHistoryTitle, thunderdome.ItemHistoryDescription, thunderdome.ItemHistoryParent,
 	thunderdome.ItemHistoryRelease, thunderdome.ItemHistorySprint,
 	thunderdome.ItemHistoryAssignees, thunderdome.ItemHistoryReporter, thunderdome.ItemHistoryLabels,
-	thunderdome.ItemHistoryStoryPoints, thunderdome.ItemHistoryStartDate, thunderdome.ItemHistoryEndDate,
+	thunderdome.ItemHistoryStoryPoints, thunderdome.ItemHistoryOriginalEstimate, thunderdome.ItemHistoryStartDate,
+	thunderdome.ItemHistoryEndDate,
 	thunderdome.ItemHistoryExternalReferenceID, thunderdome.ItemHistoryExternalReferenceLink,
 }
 
@@ -59,6 +60,7 @@ var itemStateQuery = `SELECT jsonb_build_object(
 		'labels', (SELECT COALESCE(jsonb_agg(jsonb_build_object('name', label) ORDER BY lower(label)), '[]'::jsonb)
 			FROM unnest(i.labels) AS label),
 		'storyPoints', ` + textValue("i.story_points") + `,
+		'originalEstimate', ` + textValue("NULLIF(trim_scale(i.original_estimate_hours), 0)::text") + `,
 		'startDate', ` + textValue("to_char(i.start_date, 'YYYY-MM-DD')") + `,
 		'endDate', ` + textValue("to_char(i.end_date, 'YYYY-MM-DD')") + `,
 		'externalReferenceId', ` + textValue("i.external_reference_id") + `,

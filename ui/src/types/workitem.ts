@@ -91,6 +91,7 @@ export type ItemHistoryField =
   | 'release'
   | 'sprint'
   | 'storyPoints'
+  | 'originalEstimate'
   | 'startDate'
   | 'endDate'
   | 'assignees'
@@ -172,6 +173,8 @@ export type WorkItem = {
   statusId: string;
   priorityId: string | null;
   storyPoints: string;
+  /** hours the work was first expected to take, 0 when nobody estimated it */
+  originalEstimateHours: number;
   rank: string;
   /** YYYY-MM-DD, empty when not set */
   startDate: string;
@@ -440,3 +443,13 @@ export interface ProjectAutomation {
   /** who new work is assigned to when nobody is named, empty for nobody */
   defaultAssigneeId: string;
 }
+
+/** a label a project offers its work items, which hold its name */
+export type ProjectLabel = {
+  id: string;
+  name: string;
+  /** gray or one of the item colors */
+  color: string;
+  itemCount: number;
+  createdAt: string;
+};

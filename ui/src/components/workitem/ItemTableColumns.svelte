@@ -24,6 +24,7 @@
       status: $LL.workItemStatus(),
       priority: $LL.workItemPriority(),
       points: $LL.workItemStoryPoints(),
+      estimate: $LL.workItemOriginalEstimate(),
       assignee: $LL.workItemAssignees(),
       reporter: $LL.workItemReporter(),
       sprint: $LL.workItemSprint(),

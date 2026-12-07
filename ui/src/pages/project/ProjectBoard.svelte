@@ -6,6 +6,7 @@
   import SolidButton from '../../components/global/SolidButton.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
   import SelectInput from '../../components/forms/SelectInput.svelte';
+  import BulkEditItems from '../../components/workitem/BulkEditItems.svelte';
   import BoardSprint from '../../components/sprint/BoardSprint.svelte';
   import CompleteSprint, { type SprintUnfinished } from '../../components/sprint/CompleteSprint.svelte';
   import ItemFilters, { type ItemFilterValues } from '../../components/workitem/ItemFilters.svelte';
@@ -105,6 +106,10 @@
         (!boardView.unassigned || item.assignees.length === 0) && (!boardView.blocked || blocked.has(item.id)),
     ),
   );
+  // the IDs of the cards chosen to change together
+  let chosenIds = $state<string[]>([]);
+  let showBulkEdit = $state(false);
+  const chosen = $derived(items.filter(item => chosenIds.includes(item.id)));
   let ready = $state(false);
   // the status the item being created starts with, null while not creating
   let createStatus = $state<string | null>(null);
@@ -301,6 +306,17 @@
       .then(getItems);
   }
 
+  function handleSelect(item: WorkItem, checked: boolean) {
+    chosenIds = checked ? [...chosenIds, item.id] : chosenIds.filter(id => id !== item.id);
+  }
+
+  // what was chosen is out of date once changed, so the selection starts over
+  function handleBulkSaved() {
+    showBulkEdit = false;
+    chosenIds = [];
+    refreshAfterCreate();
+  }
+
   function handleCreated() {
     createStatus = null;
     refreshAfterCreate();
@@ -439,6 +455,15 @@
         {$LL.workItemBoardTruncated({ count: items.length })}
       </p>
     {/if}
+    {#if chosen.length && !viewOnly}
+      <div class="mb-3 flex flex-wrap items-center gap-3 text-gray-800 dark:text-gray-200" data-testid="bulk-bar">
+        <span role="status">{$LL.workItemsSelected({ count: chosen.length })}</span>
+        <HollowButton color="blue" onClick={() => (showBulkEdit = true)} testid="bulk-edit">
+          {$LL.workItemsBulkEdit()}
+        </HollowButton>
+        <HollowButton onClick={() => (chosenIds = [])}>{$LL.workItemsSelectNone()}</HollowButton>
+      </div>
+    {/if}
     {#if ready}
       <ItemBoard
         items={shownItems}
@@ -450,6 +475,8 @@
         swimlane={boardView.swimlane}
         {columnMode}
         onMove={handleMove}
+        selected={chosenIds}
+        onSelect={handleSelect}
         onCreate={statusId => (createStatus = statusId)}
       />
     {/if}
@@ -466,6 +493,21 @@
         toggleClose={() => (createStatus = null)}
         handleSaved={handleCreated}
         onAnother={refreshAfterCreate}
+        {xfetch}
+        {notifications}
+      />
+    {/if}
+    {#if showBulkEdit}
+      <BulkEditItems
+        items={chosen}
+        {lookups}
+        {users}
+        {releases}
+        {sprints}
+        labelSuggestions={labels}
+        {projectPrefix}
+        toggleClose={() => (showBulkEdit = false)}
+        handleSaved={handleBulkSaved}
         {xfetch}
         {notifications}
       />

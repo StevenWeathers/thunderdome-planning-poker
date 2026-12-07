@@ -63,6 +63,12 @@ function setup(items: any[] = [item]) {
     '/api/projects/p1/sprints': { data: [] },
     '/api/projects/p1/blocked-items': { data: ['item-1'] },
     '/api/projects/p1/item-views': { data: [] },
+    '/api/projects/p1/custom-fields': {
+      data: [
+        { id: 'cf1', name: 'Customer', type: 'text', options: [], sortOrder: 0 },
+        { id: 'cf2', name: 'Risk', type: 'select', options: ['Low', 'High'], sortOrder: 1 },
+      ],
+    },
   };
   const xfetch = vi.fn((url: string, config?: any) => {
     let body = responses[url];
@@ -137,6 +143,75 @@ describe('ProjectItems', () => {
     await expect.poll(() => notifications.success.mock.calls.length).toBe(1);
     // the selection starts over
     await expect.poll(() => page.getByTestId('bulk-edit').query()).toBeNull();
+  });
+
+  it('changes priority, type, parent, dates, estimate and custom fields of the chosen items', async () => {
+    const { xfetch } = setup();
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select APP-1' }));
+    await userEvent.click(page.getByTestId('bulk-edit'));
+
+    const dialog = page.getByRole('dialog');
+    await userEvent.selectOptions(dialog.getByLabelText('Priority'), 'high');
+    await userEvent.selectOptions(dialog.getByLabelText('Type'), 'story');
+    await userEvent.selectOptions(dialog.getByLabelText('Parent'), 'none');
+    await dialog.getByLabelText('Start date').fill('2026-03-01');
+    await dialog.getByLabelText('Original estimate (hours)').fill('6.5');
+    await dialog.getByLabelText('Customer').fill('Acme');
+    await userEvent.selectOptions(dialog.getByLabelText('Risk'), 'High');
+    await userEvent.click(page.getByTestId('bulk-apply'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-bulk', {
+      method: 'PUT',
+      body: {
+        itemIds: ['item-1'],
+        priorityId: 'high',
+        typeId: 'story',
+        parentId: '',
+        startDate: '2026-03-01',
+        originalEstimateHours: 6.5,
+        customFields: { cf1: 'Acme', cf2: 'High' },
+      },
+    });
+  });
+
+  it('clears dates, the estimate and custom fields when asked to', async () => {
+    const { xfetch } = setup();
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select APP-1' }));
+    await userEvent.click(page.getByTestId('bulk-edit'));
+
+    const dialog = page.getByRole('dialog');
+    const clears = dialog.getByRole('checkbox', { name: 'Clear' });
+    // start date, end date, estimate and the text field have one each
+    await expect.element(clears.nth(3)).toBeVisible();
+    await clears.nth(0).click();
+    await clears.nth(1).click();
+    await clears.nth(2).click();
+    await clears.nth(3).click();
+    await userEvent.selectOptions(dialog.getByLabelText('Risk'), 'None');
+    await userEvent.click(page.getByTestId('bulk-apply'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-bulk', {
+      method: 'PUT',
+      body: {
+        itemIds: ['item-1'],
+        startDate: '',
+        endDate: '',
+        originalEstimateHours: 0,
+        customFields: { cf1: null, cf2: null },
+      },
+    });
+  });
+
+  it('only offers a parent when the chosen items sit on one level', async () => {
+    setup([item, { ...item, id: 'item-2', itemKey: 'APP-2', typeId: 'epic' }]);
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select APP-1' }));
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select APP-2' }));
+    await userEvent.click(page.getByTestId('bulk-edit'));
+
+    const dialog = page.getByRole('dialog');
+    expect(dialog.getByRole('option', { name: 'Choose a parent' }).query()).toBeNull();
+    await userEvent.selectOptions(dialog.getByLabelText('Type'), 'story');
+    await expect.element(dialog.getByRole('option', { name: 'Choose a parent' })).toBeInTheDocument();
   });
 
   it('archives the chosen items once confirmed', async () => {

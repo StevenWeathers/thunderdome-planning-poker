@@ -9,6 +9,7 @@
   import ParentSelect from './ParentSelect.svelte';
   import ReporterSelect from './ReporterSelect.svelte';
   import { canMoveStatus, itemColorClasses, itemLookupName } from './itemLookups';
+  import { formatHours } from './worklogTime';
   import { offeredReleases } from '../release/releases';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
@@ -98,6 +99,19 @@
     const typed = value(event).trim();
     if (typed !== (item[field] ?? '')) {
       save({ [field]: typed });
+    }
+  }
+
+  // hours, saved as typed once it is a number in range, 0 clears it
+  function saveEstimate(event: Event) {
+    const input = event.target as HTMLInputElement;
+    if (input.validity.badInput || !input.checkValidity()) {
+      input.value = input.defaultValue;
+      return;
+    }
+    const hours = input.value === '' ? 0 : Number(input.value);
+    if (hours !== (item.originalEstimateHours ?? 0)) {
+      save({ originalEstimateHours: hours });
     }
   }
 
@@ -335,6 +349,28 @@
               maxlength="8"
               placeholder={$LL.workItemNone()}
               onblur={event => saveText('storyPoints', event)}
+              onkeydown={handleKey}
+            />
+          {/if}
+        </dd>
+      </div>
+
+      <div class={rowClass}>
+        <dt class={termClass}><label for="fieldEstimate">{$LL.workItemOriginalEstimateHours()}</label></dt>
+        <dd>
+          {#if readOnly}
+            <div class={plain}>{item.originalEstimateHours ? formatHours(item.originalEstimateHours) : $LL.workItemNone()}</div>
+          {:else}
+            <input
+              id="fieldEstimate"
+              class={control}
+              type="number"
+              min="0"
+              max="1000"
+              step="0.25"
+              value={item.originalEstimateHours || ''}
+              placeholder={$LL.workItemNone()}
+              onblur={saveEstimate}
               onkeydown={handleKey}
             />
           {/if}

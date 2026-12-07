@@ -44,6 +44,9 @@
     swimlane?: BoardSwimlane;
     /** a column for each category of status, or for each status */
     columnMode?: BoardColumnMode;
+    /** the IDs of the cards chosen, a checkbox is on each card when given */
+    selected?: string[];
+    onSelect?: (item: WorkItem, checked: boolean) => void;
   }
 
   let {
@@ -57,6 +60,8 @@
     limits = {},
     swimlane = '',
     columnMode = 'category',
+    selected,
+    onSelect = () => {},
   }: Props = $props();
 
   const viewOnly = useViewOnly();
@@ -271,14 +276,25 @@
     class:cursor-grab={!viewOnly()}
     data-testid="board-card"
   >
+    <div class="flex items-start gap-2">
+      {#if selected && !viewOnly()}
+        <input
+          type="checkbox"
+          class="mt-1 h-4 w-4 shrink-0 cursor-pointer"
+          aria-label={$LL.workItemSelect({ key: item.itemKey })}
+          checked={selected.includes(item.id)}
+          onchange={event => onSelect(item, event.currentTarget.checked)}
+        />
+      {/if}
     <a
-      class="block break-words font-medium text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-300"
+      class="block min-w-0 flex-1 break-words font-medium text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-300"
       href="{appRoutes.projects}/{projectId}/items/{item.id}"
       draggable="false"
     >
       <span class="me-1 font-mono text-sm" dir="ltr">{item.itemKey}</span>
       {item.title}
     </a>
+    </div>
     <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-600 dark:text-gray-300">
       {#if blocked.has(item.id)}
         <BlockedBadge />

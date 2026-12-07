@@ -21,9 +21,23 @@
     /** an item was dragged here, or to another place in the list, between these neighbors */
     onDrop: (itemId: string, afterId: string, beforeId: string) => void;
     onMove: (item: WorkItem, destinationId: string) => void;
+    /** the IDs of the items chosen, a checkbox is on each row when given */
+    selected?: string[];
+    onSelect?: (item: WorkItem, checked: boolean) => void;
   }
 
-  let { items, lookups, projectId, label, emptyText, destinations, onDrop, onMove }: Props = $props();
+  let {
+    items,
+    lookups,
+    projectId,
+    label,
+    emptyText,
+    destinations,
+    onDrop,
+    onMove,
+    selected,
+    onSelect = () => {},
+  }: Props = $props();
 
   const viewOnly = useViewOnly();
 
@@ -79,6 +93,15 @@
       <li class="flex flex-wrap items-center gap-3 px-3 py-2" class:cursor-grab={!viewOnly()} data-testid="plan-row">
         {#if !viewOnly()}
           <GripVertical class="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
+        {/if}
+        {#if selected && !viewOnly()}
+          <input
+            type="checkbox"
+            class="h-4 w-4 shrink-0 cursor-pointer"
+            aria-label={$LL.workItemSelect({ key: item.itemKey })}
+            checked={selected.includes(item.id)}
+            onchange={event => onSelect(item, event.currentTarget.checked)}
+          />
         {/if}
         <div class="min-w-0 flex-1">
           <a

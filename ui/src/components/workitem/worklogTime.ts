@@ -67,3 +67,8 @@ export function fromLocalInput(value: string): Date | null {
 
   return Number.isNaN(date.getTime()) ? null : date;
 }
+
+/** Writes hours, such as an original estimate, as "6.5h" */
+export function formatHours(hours: number): string {
+  return `${Number(hours.toFixed(2))}h`;
+}

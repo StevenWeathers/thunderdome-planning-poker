@@ -1,6 +1,7 @@
 package thunderdome
 
 import (
+	"math"
 	"strings"
 	"testing"
 
@@ -53,6 +54,11 @@ func TestItemInputNormalize(t *testing.T) {
 			ErrItemDatesInvalid},
 		{"script link", ItemInput{Title: "a", ExternalReferenceLink: "javascript:alert(1)"}, ErrItemLinkInvalid},
 		{"relative link", ItemInput{Title: "a", ExternalReferenceLink: "/path"}, ErrItemLinkInvalid},
+		{"estimate", ItemInput{Title: "a", OriginalEstimateHours: 1.5}, nil},
+		{"estimate at the limit", ItemInput{Title: "a", OriginalEstimateHours: ItemOriginalEstimateMaxHours}, nil},
+		{"negative estimate", ItemInput{Title: "a", OriginalEstimateHours: -1}, ErrItemInvalid},
+		{"estimate too large", ItemInput{Title: "a", OriginalEstimateHours: ItemOriginalEstimateMaxHours + 1}, ErrItemInvalid},
+		{"estimate not a number", ItemInput{Title: "a", OriginalEstimateHours: math.NaN()}, ErrItemInvalid},
 	}
 
 	for _, tt := range tests {
@@ -60,6 +66,12 @@ func TestItemInputNormalize(t *testing.T) {
 			assert.ErrorIs(t, tt.input.Normalize(), tt.want)
 		})
 	}
+
+	t.Run("estimate is rounded to hundredths", func(t *testing.T) {
+		input := ItemInput{Title: "a", OriginalEstimateHours: 1.256}
+		assert.NoError(t, input.Normalize())
+		assert.InDelta(t, 1.26, input.OriginalEstimateHours, 0.0001)
+	})
 
 	t.Run("assignees are unique", func(t *testing.T) {
 		input := ItemInput{Title: "a", AssigneeIDs: []string{"b", "a", "b"}}
@@ -92,6 +104,34 @@ func TestNormalizeItemLabels(t *testing.T) {
 			got, err := NormalizeItemLabels(tt.labels)
 			assert.ErrorIs(t, err, tt.err)
 			assert.Equal(t, tt.want, got)
+		})
+	}
+}
+
+func TestProjectLabelInputNormalize(t *testing.T) {
+	tests := []struct {
+		name  string
+		input ProjectLabelInput
+		want  ProjectLabelInput
+		err   error
+	}{
+		{"tidied", ProjectLabelInput{Name: "  Tech   debt ", Color: " red "}, ProjectLabelInput{Name: "Tech debt", Color: "red"}, nil},
+		{"default color", ProjectLabelInput{Name: "bug"}, ProjectLabelInput{Name: "bug", Color: "gray"}, nil},
+		{"any language", ProjectLabelInput{Name: "Ошибка", Color: "pink"}, ProjectLabelInput{Name: "Ошибка", Color: "pink"}, nil},
+		{"empty", ProjectLabelInput{Name: "  "}, ProjectLabelInput{}, ErrProjectLabelInvalid},
+		{"too long", ProjectLabelInput{Name: strings.Repeat("a", ItemLabelMaxLength+1)}, ProjectLabelInput{}, ErrProjectLabelInvalid},
+		{"unknown color", ProjectLabelInput{Name: "a", Color: "brown"}, ProjectLabelInput{}, ErrProjectLabelInvalid},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := tt.input.Normalize()
+			if tt.err != nil {
+				assert.ErrorIs(t, err, tt.err)
+				return
+			}
+			assert.NoError(t, err)
+			assert.Equal(t, tt.want, tt.input)
 		})
 	}
 }

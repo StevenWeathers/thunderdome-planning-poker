@@ -32,7 +32,7 @@ const worklog = {
   remainingMinutes: 240,
 };
 
-function setup({ data = worklog, onLog = undefined as (() => void) | undefined } = {}) {
+function setup({ data = worklog, onLog = undefined as (() => void) | undefined, estimate = 0 } = {}) {
   const xfetch = vi.fn(() => Promise.resolve({ json: () => Promise.resolve({ data }) } as Response));
   const notifications = { success: vi.fn(), danger: vi.fn() } as any;
   render(ItemWorklogActivity, {
@@ -40,6 +40,7 @@ function setup({ data = worklog, onLog = undefined as (() => void) | undefined }
     notifications,
     projectPrefix: '/api/projects/p1',
     itemId: 'i1',
+    originalEstimateHours: estimate,
     onLog,
   });
 
@@ -47,6 +48,19 @@ function setup({ data = worklog, onLog = undefined as (() => void) | undefined }
 }
 
 describe('ItemWorklogActivity', () => {
+  it('compares the time logged with the original estimate', async () => {
+    setup({ estimate: 1.5 });
+    await expect.element(page.getByTestId('item-worklog-activity-estimate')).toHaveTextContent('1.5h');
+    await expect.element(page.getByTestId('item-worklog-activity-variance')).toHaveTextContent('30m');
+    await expect.element(page.getByText('Over estimate')).toBeVisible();
+  });
+
+  it('shows no estimate when there is none', async () => {
+    setup();
+    await expect.element(page.getByTestId('item-worklog-activity-total')).toBeVisible();
+    expect(page.getByTestId('item-worklog-activity-variance').query()).toBeNull();
+  });
+
   it('lists the work logged with its totals', async () => {
     const { xfetch } = setup();
 

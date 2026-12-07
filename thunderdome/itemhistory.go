@@ -17,6 +17,7 @@ const (
 	ItemHistoryRelease               = "release"
 	ItemHistorySprint                = "sprint"
 	ItemHistoryStoryPoints           = "storyPoints"
+	ItemHistoryOriginalEstimate      = "originalEstimate"
 	ItemHistoryStartDate             = "startDate"
 	ItemHistoryEndDate               = "endDate"
 	ItemHistoryAssignees             = "assignees"

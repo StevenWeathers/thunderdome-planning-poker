@@ -1,3 +1,4 @@
+import { loadLabelColors } from './labelColors';
 import type { ApiClient } from '../../types/apiclient';
 import type { ProjectMeta } from '../../types/project';
 import type { Release } from '../../types/release';
@@ -32,6 +33,8 @@ export async function loadProjectItemContext(xfetch: ApiClient, projectPrefix: s
       return [];
     }
   };
+  // only colors the labels, so the pages don't wait for it
+  void loadLabelColors(xfetch, projectPrefix);
   const [project, options, workflows, users, labels, releases, sprints] = await Promise.all([
     data(''),
     data('/item-options'),

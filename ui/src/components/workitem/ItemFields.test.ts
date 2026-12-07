@@ -26,6 +26,7 @@ const lookups = {
 };
 
 function setup(change: object = {}, readOnly = false) {
+  const onSave = vi.fn(() => Promise.resolve(true));
   const xfetch = vi.fn(() => Promise.resolve({ json: () => Promise.resolve({ data: [] }) }));
   render(ItemFields, {
     item: {
@@ -50,10 +51,12 @@ function setup(change: object = {}, readOnly = false) {
     projectId: 'p1',
     projectPrefix: '/api/projects/p1',
     readOnly,
-    onSave: vi.fn(() => Promise.resolve(true)),
+    onSave,
     xfetch: xfetch as any,
     notifications: { danger: vi.fn() } as any,
   });
+
+  return onSave;
 }
 
 describe('ItemFields imported names', () => {
@@ -78,5 +81,35 @@ describe('ItemFields imported names', () => {
     await expect.element(page.getByText('Story points', { exact: false })).toBeInTheDocument();
     expect(page.getByTestId('imported-reporter').query()).toBeNull();
     expect(page.getByTestId('imported-assignee').query()).toBeNull();
+  });
+});
+
+describe('ItemFields original estimate', () => {
+  it('saves the hours typed', async () => {
+    const onSave = setup({ originalEstimateHours: 0 });
+
+    const input = page.getByLabelText('Original estimate (hours)');
+    await input.fill('6.5');
+    (input.element() as HTMLInputElement).blur();
+
+    await vi.waitFor(() => expect(onSave).toHaveBeenCalledWith({ originalEstimateHours: 6.5 }));
+  });
+
+  it('clears the estimate when the box is emptied', async () => {
+    const onSave = setup({ originalEstimateHours: 4 });
+
+    const input = page.getByLabelText('Original estimate (hours)');
+    await input.fill('');
+    (input.element() as HTMLInputElement).blur();
+
+    await vi.waitFor(() => expect(onSave).toHaveBeenCalledWith({ originalEstimateHours: 0 }));
+  });
+
+  it('only shows the estimate for an item that can not be changed', async () => {
+    const onSave = setup({ originalEstimateHours: 2.5 }, true);
+
+    await expect.element(page.getByText('2.5h')).toBeInTheDocument();
+    expect(page.getByLabelText('Original estimate (hours)').query()).toBeNull();
+    expect(onSave).not.toHaveBeenCalled();
   });
 });
