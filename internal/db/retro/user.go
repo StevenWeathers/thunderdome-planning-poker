@@ -181,7 +181,9 @@ func (d *Service) MarkUserReady(retroID string, userID string) ([]string, error)
 
 	err := d.DB.QueryRow(
 		`UPDATE thunderdome.retro
-		SET updated_date = NOW(), ready_users = ready_users::jsonb || to_jsonb(array[$2])
+		SET updated_date = NOW(),
+			ready_users = CASE WHEN ready_users::jsonb @> to_jsonb(array[$2::text]) THEN ready_users::jsonb
+				ELSE ready_users::jsonb || to_jsonb(array[$2::text]) END
 		WHERE id = $1
 		RETURNING ready_users;`,
 		retroID, userID,

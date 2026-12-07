@@ -2,7 +2,9 @@ package wshub
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"regexp"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/gorilla/websocket"
@@ -20,10 +22,20 @@ type Message struct {
 	Room string `json:"room"`
 }
 
+// unicastMessage is data for a single connection in a room
+type unicastMessage struct {
+	room string
+	conn Connection
+	data []byte
+}
+
 type roomExistsRequest struct {
 	room     string
 	response chan bool
 }
+
+// clientErrorCode matches the SCREAMING_SNAKE_CODE sentinel errors that are safe to show a client
+var clientErrorCode = regexp.MustCompile(`^[A-Z][A-Z0-9_]{2,63}$`)
 
 // member is a user connected to a room.
 type member struct {
@@ -36,6 +48,7 @@ type Hub struct {
 	rooms                     map[string]map[Connection]string
 	watchers                  map[Connection]thunderdome.Watcher
 	broadcast                 chan Message
+	unicast                   chan unicastMessage
 	register                  chan Subscription
 	unregister                chan Subscription
 	roomExists                chan roomExistsRequest
@@ -90,6 +103,7 @@ func NewHub(
 ) *Hub {
 	return &Hub{
 		broadcast:                 make(chan Message),
+		unicast:                   make(chan unicastMessage),
 		register:                  make(chan Subscription),
 		unregister:                make(chan Subscription),
 		rooms:                     make(map[string]map[Connection]string),
@@ -142,6 +156,15 @@ func (h *Hub) Run() {
 
 		case m := <-h.broadcast:
 			h.send(m.Room, m.Data)
+
+		case m := <-h.unicast:
+			// only still-registered connections, and never waiting on a slow one
+			if _, ok := h.rooms[m.room][m.conn]; ok {
+				select {
+				case m.conn.send <- m.data:
+				default:
+				}
+			}
 
 		case response := <-h.members:
 			members := make([]member, 0)
@@ -223,6 +246,17 @@ func (h *Hub) Unregister(sub Subscription) {
 // Broadcast sends a message to all connections in the room.
 func (h *Hub) Broadcast(msg Message) {
 	h.broadcast <- msg
+}
+
+// sendEventError tells the sender of an event the hub's handler refused it. The code is only passed on when it is
+// a SCREAMING_SNAKE_CODE sentinel error, anything else reaches the client as INTERNAL_ERROR.
+func (h *Hub) sendEventError(sub *Subscription, eventType string, err error) {
+	code := "INTERNAL_ERROR"
+	if clientErrorCode.MatchString(err.Error()) {
+		code = err.Error()
+	}
+	value, _ := json.Marshal(map[string]string{"event": eventType, "code": code})
+	h.unicast <- unicastMessage{room: sub.RoomID, conn: sub.Conn, data: CreateSocketEvent("event_error", string(value), "")}
 }
 
 // IsWatching reports whether the user is a viewer who may only watch the room

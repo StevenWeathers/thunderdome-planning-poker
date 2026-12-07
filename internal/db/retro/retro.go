@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
@@ -371,7 +372,28 @@ func (d *Service) RetroGetByUser(userID string, limit int, offset int) ([]*thund
 
 // RetroAdvancePhase sets the phase for the retro
 func (d *Service) RetroAdvancePhase(retroID string, phase string) (*thunderdome.Retro, error) {
+	return d.advancePhase(retroID, phase, "")
+}
+
+// RetroAutoAdvancePhase moves the retro on to the phase after the one before it, for advances several clients
+// trigger at once (time ran out, everyone done). Only the first of them takes effect, the rest get
+// ErrRetroPhaseAlreadyChanged instead of restarting the phase they were beaten to.
+func (d *Service) RetroAutoAdvancePhase(retroID string, phase string) (*thunderdome.Retro, error) {
+	idx := slices.Index(thunderdome.RetroPhases, phase)
+	if idx < 1 {
+		return nil, thunderdome.ErrRetroInvalidPhase
+	}
+
+	return d.advancePhase(retroID, phase, thunderdome.RetroPhases[idx-1])
+}
+
+// advancePhase sets the phase, only when the retro is still in requireFrom if that is given
+func (d *Service) advancePhase(retroID string, phase string, requireFrom string) (*thunderdome.Retro, error) {
 	var b thunderdome.Retro
+
+	if !thunderdome.IsRetroPhase(phase) {
+		return nil, thunderdome.ErrRetroInvalidPhase
+	}
 
 	// Start a transaction
 	tx, err := d.DB.Begin()
@@ -383,11 +405,14 @@ func (d *Service) RetroAdvancePhase(retroID string, phase string) (*thunderdome.
 	// Get previous retro phase
 	var previousPhase string
 	err = tx.QueryRow(
-		`SELECT phase FROM thunderdome.retro WHERE id = $1;`,
+		`SELECT phase FROM thunderdome.retro WHERE id = $1 FOR UPDATE;`,
 		retroID,
 	).Scan(&previousPhase)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get previous retro phase: %w", err)
+	}
+	if requireFrom != "" && previousPhase != requireFrom {
+		return nil, thunderdome.ErrRetroPhaseAlreadyChanged
 	}
 
 	// Update the retro phase
@@ -570,7 +595,7 @@ func (d *Service) GetActiveRetros(limit int, offset int) ([]*thunderdome.Retro, 
 			&b.CreatedDate,
 			&b.UpdatedDate,
 			&b.TemplateID,
-			template,
+			&template,
 		); err != nil {
 			d.Logger.Error("get active retros error", zap.Error(err))
 		} else {

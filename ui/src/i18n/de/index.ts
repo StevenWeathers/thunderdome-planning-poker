@@ -495,6 +495,13 @@ const de: Translation = {
   retroImprovePlaceholder: 'Was verbessert werden muss...',
   retroItems: 'Retro Punkte',
   retroJoinError: 'Fehler beim Beitreten zum Retro, aktualisieren und erneut versuchen.',
+  retroEventError: 'Diese Aktion konnte nicht abgeschlossen werden. Bitte erneut versuchen.',
+  retroVoteLimitReached: 'Sie haben alle Ihre Stimmen verbraucht.',
+  retroVoteAlreadyCast: 'Sie haben bereits für diese Gruppe abgestimmt.',
+  retroVotePhaseNotActive: 'Die Abstimmung ist derzeit nicht geöffnet.',
+  retroIncorrectFacilitatorCode: 'Falscher Moderatorcode.',
+  retroNotConnected:
+    'Keine Verbindung zum Retro. Ihre Änderung wurde nicht gesendet, versuchen Sie es nach dem Wiederverbinden erneut.',
   retroMaxVotesPerUserLabel: 'Maximale Gruppenstimmen (pro Benutzer)',
   retroName: 'Retro Name',
   retroNamePlaceholder: 'Geben Sie einen Retro-Namen ein',

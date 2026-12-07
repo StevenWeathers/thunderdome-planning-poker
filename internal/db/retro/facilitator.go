@@ -97,23 +97,40 @@ func (d *Service) RetroFacilitatorAdd(retroID string, userID string) ([]string, 
 
 // RetroFacilitatorRemove removes a retro facilitator
 func (d *Service) RetroFacilitatorRemove(retroID string, userID string) ([]string, error) {
-	facilitatorCount := 0
-	err := d.DB.QueryRow(
-		`SELECT count(user_id) FROM thunderdome.retro_facilitator WHERE retro_id = $1;`,
-		retroID,
-	).Scan(&facilitatorCount)
+	tx, err := d.DB.Begin()
 	if err != nil {
+		return nil, fmt.Errorf("retro remove facilitator begin error: %v", err)
+	}
+	defer tx.Rollback() // no-op once committed
+
+	// the retro row lock makes two simultaneous removals take turns, so the last facilitator can't be raced away
+	var lockedID string
+	if err := tx.QueryRow(
+		`SELECT id FROM thunderdome.retro WHERE id = $1 FOR UPDATE;`, retroID,
+	).Scan(&lockedID); err != nil {
 		return nil, fmt.Errorf("retro remove facilitator query error: %v", err)
 	}
 
-	if facilitatorCount == 1 {
+	facilitatorCount := 0
+	if err := tx.QueryRow(
+		`SELECT count(user_id) FROM thunderdome.retro_facilitator WHERE retro_id = $1;`,
+		retroID,
+	).Scan(&facilitatorCount); err != nil {
+		return nil, fmt.Errorf("retro remove facilitator query error: %v", err)
+	}
+
+	if facilitatorCount <= 1 {
 		return nil, fmt.Errorf("ONLY_FACILITATOR")
 	}
 
-	if _, err := d.DB.Exec(
+	if _, err := tx.Exec(
 		`DELETE FROM thunderdome.retro_facilitator WHERE retro_id = $1 AND user_id = $2;`,
 		retroID, userID); err != nil {
 		return nil, fmt.Errorf("retro remove facilitator query error: %v", err)
+	}
+
+	if err := tx.Commit(); err != nil {
+		return nil, fmt.Errorf("retro remove facilitator commit error: %v", err)
 	}
 
 	facilitators := d.GetRetroFacilitators(retroID)

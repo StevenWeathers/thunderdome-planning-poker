@@ -9,30 +9,6 @@ import (
 	"go.uber.org/zap"
 )
 
-type VoteLimitExceededError struct{}
-
-func (e *VoteLimitExceededError) Error() string {
-	return "Vote limit exceeded for this retro"
-}
-
-type VoteAlreadyCastError struct{}
-
-func (e *VoteAlreadyCastError) Error() string {
-	return "Vote already cast for this group and cumulative voting is not allowed"
-}
-
-type UnauthorizedUserError struct{}
-
-func (e *UnauthorizedUserError) Error() string {
-	return "User is not authorized to vote in this retro"
-}
-
-type VotePhaseNotActiveError struct{}
-
-func (e *VotePhaseNotActiveError) Error() string {
-	return "Vote phase has ended or has not started yet for this retro"
-}
-
 // Helper function to check if a user is authorized for a retro
 func isUserAuthorizedForRetro(tx *sql.Tx, retroID, userID string) (bool, error) {
 	var active bool
@@ -82,25 +58,36 @@ func (d *Service) GroupUserVote(retroID string, groupID string, userID string) (
 		return nil, fmt.Errorf("error checking user authorization: %w", err)
 	}
 	if !authorized {
-		return nil, &UnauthorizedUserError{}
+		return nil, thunderdome.ErrRetroVoteUnauthorized
 	}
 
+	// the retro row lock makes simultaneous votes take turns. The user's votes are read by a second statement, as
+	// one read in the locking statement would still see the votes from before it waited for the lock.
 	err = tx.QueryRow(
-		`SELECT r.max_votes, r.allow_cumulative_voting, r.phase,
-				COALESCE((SELECT jsonb_agg(rgv)
-				FROM thunderdome.retro_group_vote rgv
-				WHERE rgv.retro_id = $1 AND rgv.user_id = $2 LIMIT 1), '[]'::jsonb) as votes
-				FROM thunderdome.retro r
-				WHERE r.id = $1;`,
-		retroID, userID,
-	).Scan(&maxVotes, &allowCumulativeVoting, &phase, &votesString)
+		`SELECT max_votes, allow_cumulative_voting, phase
+				FROM thunderdome.retro
+				WHERE id = $1
+				FOR UPDATE;`,
+		retroID,
+	).Scan(&maxVotes, &allowCumulativeVoting, &phase)
 	if err != nil {
 		d.Logger.Error("retro vote query error", zap.Error(err))
 		return nil, err
 	}
 
 	if phase != "vote" {
-		return nil, &VotePhaseNotActiveError{}
+		return nil, thunderdome.ErrRetroVotePhaseNotActive
+	}
+
+	err = tx.QueryRow(
+		`SELECT COALESCE(jsonb_agg(rgv), '[]'::jsonb)
+				FROM thunderdome.retro_group_vote rgv
+				WHERE rgv.retro_id = $1 AND rgv.user_id = $2;`,
+		retroID, userID,
+	).Scan(&votesString)
+	if err != nil {
+		d.Logger.Error("retro user votes query error", zap.Error(err))
+		return nil, err
 	}
 
 	err = json.Unmarshal([]byte(votesString), &voteGroups)
@@ -117,11 +104,11 @@ func (d *Service) GroupUserVote(retroID string, groupID string, userID string) (
 	}
 
 	if totalVoteCount >= maxVotes {
-		return nil, &VoteLimitExceededError{}
+		return nil, thunderdome.ErrRetroVoteLimitExceeded
 	}
 
 	if groupVoteCount > 0 && !allowCumulativeVoting {
-		return nil, &VoteAlreadyCastError{}
+		return nil, thunderdome.ErrRetroVoteAlreadyCast
 	}
 
 	result, err := tx.Exec(
@@ -180,7 +167,7 @@ func (d *Service) GroupUserSubtractVote(retroID string, groupID string, userID s
 		return nil, fmt.Errorf("error checking user authorization: %w", err)
 	}
 	if !authorized {
-		return nil, &UnauthorizedUserError{}
+		return nil, thunderdome.ErrRetroVoteUnauthorized
 	}
 
 	// Check the phase and if cumulative voting is enabled, and get the current vote count
@@ -198,7 +185,7 @@ func (d *Service) GroupUserSubtractVote(retroID string, groupID string, userID s
 	}
 
 	if phase != "vote" {
-		return nil, &VotePhaseNotActiveError{}
+		return nil, thunderdome.ErrRetroVotePhaseNotActive
 	}
 
 	if currentVoteCount == 0 {

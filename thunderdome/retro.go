@@ -2,6 +2,7 @@ package thunderdome
 
 import (
 	"errors"
+	"slices"
 	"time"
 )
 
@@ -13,7 +14,27 @@ var (
 	ErrRetroPhaseNotTimed = errors.New("RETRO_PHASE_NOT_TIMED")
 	// ErrRetroInvalidPhaseExtension is returned when the added time is out of range
 	ErrRetroInvalidPhaseExtension = errors.New("INVALID_RETRO_PHASE_EXTENSION")
+	// ErrRetroInvalidPhase is returned when a phase change names a phase the retro doesn't have
+	ErrRetroInvalidPhase = errors.New("INVALID_RETRO_PHASE")
+	// ErrRetroPhaseAlreadyChanged is returned when an automatic advance finds the retro already moved on
+	ErrRetroPhaseAlreadyChanged = errors.New("RETRO_PHASE_ALREADY_CHANGED")
+	// ErrRetroVoteLimitExceeded is returned when a vote would go over the retro's vote limit
+	ErrRetroVoteLimitExceeded = errors.New("RETRO_VOTE_LIMIT_EXCEEDED")
+	// ErrRetroVoteAlreadyCast is returned when voting twice for a group without cumulative voting
+	ErrRetroVoteAlreadyCast = errors.New("RETRO_VOTE_ALREADY_CAST")
+	// ErrRetroVotePhaseNotActive is returned when voting outside the vote phase
+	ErrRetroVotePhaseNotActive = errors.New("RETRO_VOTE_PHASE_NOT_ACTIVE")
+	// ErrRetroVoteUnauthorized is returned when a user who isn't an active participant tries to vote
+	ErrRetroVoteUnauthorized = errors.New("RETRO_VOTE_UNAUTHORIZED")
 )
+
+// RetroPhases are the phases of a retro in the order it normally moves through them
+var RetroPhases = []string{"intro", "brainstorm", "group", "vote", "action", "completed"}
+
+// IsRetroPhase reports whether phase is one of the retro phases
+func IsRetroPhase(phase string) bool {
+	return slices.Contains(RetroPhases, phase)
+}
 
 // Color is a color legend
 type Color struct {

@@ -1941,6 +1941,30 @@ type RootTranslation = {
 	 */
 	retroJoinError: string
 	/**
+	 * T​h​a​t​ ​a​c​t​i​o​n​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​c​o​m​p​l​e​t​e​d​.​ ​P​l​e​a​s​e​ ​t​r​y​ ​a​g​a​i​n​.
+	 */
+	retroEventError: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​u​s​e​d​ ​a​l​l​ ​o​f​ ​y​o​u​r​ ​v​o​t​e​s​.
+	 */
+	retroVoteLimitReached: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​a​l​r​e​a​d​y​ ​v​o​t​e​d​ ​f​o​r​ ​t​h​i​s​ ​g​r​o​u​p​.
+	 */
+	retroVoteAlreadyCast: string
+	/**
+	 * V​o​t​i​n​g​ ​i​s​ ​n​o​t​ ​o​p​e​n​ ​r​i​g​h​t​ ​n​o​w​.
+	 */
+	retroVotePhaseNotActive: string
+	/**
+	 * I​n​c​o​r​r​e​c​t​ ​f​a​c​i​l​i​t​a​t​o​r​ ​c​o​d​e​.
+	 */
+	retroIncorrectFacilitatorCode: string
+	/**
+	 * N​o​t​ ​c​o​n​n​e​c​t​e​d​ ​t​o​ ​t​h​e​ ​r​e​t​r​o​.​ ​Y​o​u​r​ ​c​h​a​n​g​e​ ​w​a​s​ ​n​o​t​ ​s​e​n​t​,​ ​t​r​y​ ​a​g​a​i​n​ ​o​n​c​e​ ​r​e​c​o​n​n​e​c​t​e​d​.
+	 */
+	retroNotConnected: string
+	/**
 	 * M​a​x​ ​G​r​o​u​p​ ​V​o​t​e​s​ ​(​p​e​r​ ​U​s​e​r​)
 	 */
 	retroMaxVotesPerUserLabel: string
@@ -13729,6 +13753,30 @@ export type TranslationFunctions = {
 	 * Error joining retro, refresh and try again.
 	 */
 	retroJoinError: () => LocalizedString
+	/**
+	 * That action could not be completed. Please try again.
+	 */
+	retroEventError: () => LocalizedString
+	/**
+	 * You have used all of your votes.
+	 */
+	retroVoteLimitReached: () => LocalizedString
+	/**
+	 * You have already voted for this group.
+	 */
+	retroVoteAlreadyCast: () => LocalizedString
+	/**
+	 * Voting is not open right now.
+	 */
+	retroVotePhaseNotActive: () => LocalizedString
+	/**
+	 * Incorrect facilitator code.
+	 */
+	retroIncorrectFacilitatorCode: () => LocalizedString
+	/**
+	 * Not connected to the retro. Your change was not sent, try again once reconnected.
+	 */
+	retroNotConnected: () => LocalizedString
 	/**
 	 * Max Group Votes (per User)
 	 */

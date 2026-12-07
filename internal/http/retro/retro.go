@@ -50,6 +50,7 @@ type RetroDataSvc interface {
 	RetroRetreatUser(retroID string, userID string) []*thunderdome.RetroUser
 	RetroAbandon(retroID string, userID string) ([]*thunderdome.RetroUser, error)
 	RetroAdvancePhase(retroID string, phase string) (*thunderdome.Retro, error)
+	RetroAutoAdvancePhase(retroID string, phase string) (*thunderdome.Retro, error)
 	RetroExtendPhaseTime(ctx context.Context, retroID string, minutes int) (time.Time, error)
 	RetroDelete(retroID string) error
 	GetRetroUserActiveStatus(retroID string, userID string) error
@@ -133,6 +134,7 @@ func New(
 		WriteWaitSec:       config.WriteWaitSec,
 		PongWaitSec:        config.PongWaitSec,
 		PingPeriodSec:      config.PingPeriodSec,
+		ReportEventErrors:  true,
 	}, map[string]func(context.Context, string, string, string) (any, []byte, error, bool){
 		"create_item":                  s.CreateItem,
 		"user_ready":                   s.UserMarkReady,

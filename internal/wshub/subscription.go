@@ -145,6 +145,9 @@ func (s *Subscription) ReadPump(
 					hub.logger.Ctx(ctx).Error("close error", zap.Error(eventErr),
 						zap.String("room_id", s.RoomID), zap.String("session_user_id", s.UserID),
 						zap.String("room_event_type", eventType))
+					if hub.config.ReportEventErrors {
+						hub.sendEventError(s, eventType, eventErr)
+					}
 				}
 			}
 		}
