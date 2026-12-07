@@ -43,6 +43,7 @@
     phaseTimeLimits: { brainstorm: 0, group: 0, vote: 0, action: 0 },
     phaseAutoAdvance: false,
     allowCumulativeVoting: false,
+    anonymousItems: true,
     skipPrimeDirective: false,
     templateId: null,
     joinCode: '',
@@ -99,6 +100,7 @@
           <HeadCol>{$LL.retroActionTimeLimitMinLabel()}</HeadCol>
           <HeadCol>{$LL.phaseAutoAdvanceLabel()}</HeadCol>
           <HeadCol>{$LL.allowCumulativeVotingLabel()}</HeadCol>
+          <HeadCol>{$LL.retroAnonymousItemsLabel()}</HeadCol>
           <HeadCol>Skip Prime Directive</HeadCol>
           <!--                <HeadCol>TemplateId</HeadCol>-->
           <HeadCol>{$LL.joinCodeLabelOptional()}</HeadCol>
@@ -132,6 +134,9 @@
               </RowCol>
               <RowCol>
                 <BooleanDisplay boolValue={defaultSettings.allowCumulativeVoting} />
+              </RowCol>
+              <RowCol>
+                <BooleanDisplay boolValue={defaultSettings.anonymousItems} />
               </RowCol>
               <RowCol>
                 <BooleanDisplay boolValue={defaultSettings.skipPrimeDirective} />

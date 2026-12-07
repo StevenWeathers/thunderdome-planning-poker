@@ -1402,6 +1402,8 @@ definitions:
     properties:
       allowCumulativeVoting:
         type: boolean
+      anonymousItems:
+        type: boolean
       brainstormVisibility:
         enum:
         - visible
@@ -1453,6 +1455,8 @@ definitions:
       allowCumulativeVoting:
         type: boolean
       allowMultipleVotes:
+        type: boolean
+      anonymousItems:
         type: boolean
       brainstormVisibility:
         enum:
@@ -4412,6 +4416,8 @@ definitions:
         type: array
       allowCumulativeVoting:
         type: boolean
+      anonymousItems:
+        type: boolean
       brainstormVisibility:
         type: string
       createdDate:
@@ -4643,6 +4649,8 @@ definitions:
       allowCumulativeVoting:
         type: boolean
       allowMultipleVotes:
+        type: boolean
+      anonymousItems:
         type: boolean
       brainstormVisibility:
         type: string

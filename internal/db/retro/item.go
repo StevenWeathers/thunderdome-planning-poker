@@ -254,18 +254,27 @@ func (d *Service) ItemTagRemove(retroID string, itemID string, tag string) ([]*t
 	return items, nil
 }
 
+// itemVisibleToUser is true for an item, i, the user may react to: not someone else's while the retro keeps
+// brainstorm feedback hidden, as they can't read it. $2 is the user.
+const itemVisibleToUser = `(i.user_id = $2::uuid OR NOT EXISTS (
+	SELECT 1 FROM thunderdome.retro r
+	WHERE r.id = i.retro_id AND r.phase = 'brainstorm' AND r.brainstorm_visibility = 'hidden'
+))`
+
 // ItemCommentAdd adds a comment to a retro item
 func (d *Service) ItemCommentAdd(retroID string, itemID string, userID string, comment string) ([]*thunderdome.RetroItem, error) {
 	comment = d.sanitizeComment(comment)
-	if _, err := d.DB.Exec(
+	result, err := d.DB.Exec(
 		`INSERT INTO thunderdome.retro_item_comment (item_id, user_id, comment)
-		SELECT id, $2::uuid, $3 FROM thunderdome.retro_item WHERE id = $1 AND retro_id = $4;`,
+		SELECT i.id, $2::uuid, $3 FROM thunderdome.retro_item i
+		WHERE i.id = $1 AND i.retro_id = $4 AND `+itemVisibleToUser+`;`,
 		itemID,
 		userID,
 		comment,
 		retroID,
-	); err != nil {
-		d.Logger.Error("ItemCommentAdd error", zap.Error(err))
+	)
+	if err := requireChangeOr(result, err, thunderdome.ErrRetroItemNotAllowed); err != nil {
+		return nil, err
 	}
 
 	items := d.GetRetroItems(retroID)
@@ -374,15 +383,17 @@ func (d *Service) ItemCommentReactionDelete(retroID string, userID string, react
 
 // ItemReactionAdd adds a reaction to a retro item
 func (d *Service) ItemReactionAdd(retroID string, itemID string, userID string, reaction string) ([]*thunderdome.RetroItem, error) {
-	if _, err := d.DB.Exec(
+	result, err := d.DB.Exec(
 		`INSERT INTO thunderdome.retro_item_reaction (item_id, user_id, reaction)
-		SELECT id, $2::uuid, $3 FROM thunderdome.retro_item WHERE id = $1 AND retro_id = $4;`,
+		SELECT i.id, $2::uuid, $3 FROM thunderdome.retro_item i
+		WHERE i.id = $1 AND i.retro_id = $4 AND `+itemVisibleToUser+`;`,
 		itemID,
 		userID,
 		reaction,
 		retroID,
-	); err != nil {
-		d.Logger.Error("ItemReactionAdd error", zap.Error(err))
+	)
+	if err := requireChangeOr(result, err, thunderdome.ErrRetroItemNotAllowed); err != nil {
+		return nil, err
 	}
 
 	items := d.GetRetroItems(retroID)

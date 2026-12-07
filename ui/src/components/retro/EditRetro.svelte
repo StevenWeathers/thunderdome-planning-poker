@@ -7,6 +7,7 @@
   import SelectInput from '../forms/SelectInput.svelte';
   import Checkbox from '../forms/Checkbox.svelte';
   import PhaseFlowSettings from './PhaseFlowSettings.svelte';
+  import AnonymousItemsSetting from './AnonymousItemsSetting.svelte';
   import type { RetroPhaseLimits } from '../../types/retro';
   import { Crown, Lock } from '@lucide/svelte';
   import { onMount, untrack } from 'svelte';
@@ -23,6 +24,7 @@
     phaseTimeLimits?: RetroPhaseLimits;
     allowCumulativeVoting?: boolean;
     hideVotesDuringVoting?: boolean;
+    anonymousItems?: boolean;
   }
 
   let {
@@ -35,6 +37,7 @@
     brainstormVisibility = $bindable('visible'),
     phaseAutoAdvance = $bindable(true),
     hideVotesDuringVoting = $bindable(false),
+    anonymousItems = $bindable(false),
     phaseTimeLimits = { brainstorm: 0, group: 0, vote: 0, action: 0 },
     allowCumulativeVoting = $bindable(false),
   }: Props = $props();
@@ -46,10 +49,6 @@
     {
       label: $LL.brainstormVisibilityLabelVisible(),
       value: 'visible',
-    },
-    {
-      label: $LL.brainstormVisibilityLabelConcealed(),
-      value: 'concealed',
     },
     {
       label: $LL.brainstormVisibilityLabelHidden(),
@@ -68,6 +67,7 @@
       brainstormVisibility,
       phase_auto_advance: phaseAutoAdvance,
       hideVotesDuringVoting,
+      anonymousItems,
       phaseTimeLimits: {
         brainstorm: parseInt(`${limits.brainstorm}`, 10) || 0,
         group: parseInt(`${limits.group}`, 10) || 0,
@@ -144,6 +144,10 @@
         <TextInput name="retroName" bind:value={maxVotes} id="maxVotes" type="number" min="1" max="10" required />
       </div>
     </div>
+    <div class="mb-4">
+      <AnonymousItemsSetting bind:checked={anonymousItems} />
+    </div>
+
     <PhaseFlowSettings bind:phaseTimeLimits={limits} />
     />
 

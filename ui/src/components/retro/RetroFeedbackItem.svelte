@@ -5,6 +5,7 @@
   import ItemComments from './ItemComments.svelte';
   import ItemTags from './ItemTags.svelte';
   import { useViewOnly } from '../global/viewOnly';
+  import { useShowAuthors } from './showAuthors';
   import { user } from '../../stores';
   import type { Claimer } from './claims';
   import LL from '../../i18n/i18n-svelte';
@@ -45,11 +46,20 @@
   }: Props = $props();
 
   const viewOnly = useViewOnly();
+  const showAuthors = useShowAuthors();
+  const authorName = $derived(
+    showAuthors() && item.userId ? (users as { id: string; name: string }[]).find(u => u.id === item.userId)?.name : undefined,
+  );
 
   let showComments = $state(false);
   let selectedItem = $state<RetroItem | null>(null);
 
-  const interactionsDisabled = $derived(phase === 'brainstorm' && feedbackVisibility === 'hidden');
+  // nobody can comment on or react to what they can't read, the author still can on their own
+  const interactionsDisabled = $derived(
+    phase === 'brainstorm' &&
+      feedbackVisibility === 'hidden' &&
+      item.userId !== $user.id,
+  );
   // tags would hint at the content of feedback that is still hidden from this user
   const showTags = $derived(!interactionsDisabled || item.userId === $user.id);
   const canEditTags = $derived(!viewOnly() && isFacilitator && !interactionsDisabled);
@@ -246,14 +256,13 @@
   <p data-testid="retro-feedback-item-content" class="whitespace-pre-wrap break-words">
     {#if phase === 'brainstorm' && feedbackVisibility === 'hidden' && item.userId !== $user.id}
       <span class="italic">{$LL.retroFeedbackHidden()}</span>
-    {:else if phase === 'brainstorm' && feedbackVisibility === 'concealed' && item.userId !== $user.id}
-      <span class="italic">{$LL.retroFeedbackConcealed()}&nbsp;&nbsp;</span><span class="text-white dark:text-gray-800"
-        >{item.content}</span
-      >
     {:else}
       {item.content}
     {/if}
   </p>
+  {#if authorName}
+    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400" data-testid="retro-feedback-item-author">{authorName}</p>
+  {/if}
   {/if}
   {#if showTags && (canEditTags || item.tags?.length)}
     <div class="mt-2">

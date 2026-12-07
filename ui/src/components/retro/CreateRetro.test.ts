@@ -76,6 +76,33 @@ describe('CreateRetro component', () => {
     });
   });
 
+  it('creates a retro that is anonymous unless asked not to', async () => {
+    const xfetch = vi.fn((endpoint: string) => {
+      const data =
+        endpoint === '/api/users/user-1/retros'
+          ? { id: 'retro-1' }
+          : endpoint.includes('templates')
+            ? [{ id: 'template-1', name: 'Default', defaultTemplate: true }]
+            : [];
+      return Promise.resolve({ json: () => Promise.resolve({ data }) } as Response);
+    });
+    const { container } = render(CreateRetro, { xfetch, notifications, router });
+    const input = (name: string) => container.querySelector(`input[name="${name}"]`) as HTMLInputElement;
+
+    await userEvent.fill(input('retroName'), 'Plain');
+    await userEvent.click(page.getByRole('button', { name: /create retro/i }));
+    expect(xfetch).toHaveBeenCalledWith('/api/users/user-1/retros', {
+      body: expect.objectContaining({ anonymousItems: true }),
+    });
+
+    await userEvent.fill(input('retroName'), 'Named');
+    await userEvent.click(page.getByLabelText('Anonymous feedback'));
+    await userEvent.click(page.getByRole('button', { name: /create retro/i }));
+    expect(xfetch).toHaveBeenLastCalledWith('/api/users/user-1/retros', {
+      body: expect.objectContaining({ anonymousItems: false }),
+    });
+  });
+
   it('refuses a phase time limit over 59 minutes', async () => {
     const xfetch = vi.fn(() =>
       Promise.resolve({

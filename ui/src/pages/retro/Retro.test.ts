@@ -528,6 +528,97 @@ describe('Retro claims', () => {
   });
 });
 
+describe('Retro anonymity', () => {
+  const badge = (container: HTMLElement) => container.querySelector('[data-testid="retro-anonymous-badge"]');
+
+  beforeEach(() => {
+    user.create({ id: 'voter', name: 'voter', rank: 'REGISTERED', locale: 'en' } as any);
+  });
+
+  afterEach(() => {
+    user.delete();
+  });
+
+  describe('who wrote a card', () => {
+    const written = {
+      id: 'item-1',
+      groupId: 'group-1',
+      content: 'Ship it',
+      type: 'worked',
+      comments: [],
+      reactions: [],
+    };
+    const authors = (container: HTMLElement) =>
+      [...container.querySelectorAll('[data-testid="retro-feedback-item-author"]')].map(e => e.textContent?.trim());
+
+    it('names the author on each card', () => {
+      const { container } = setup({ phase: 'group', items: [{ ...written, userId: 'voter' }] });
+
+      expect(authors(container)).toEqual(['voter']);
+    });
+
+    it('names no one when the retro is anonymous', () => {
+      const { container } = setup({
+        phase: 'group',
+        anonymousItems: true,
+        items: [{ ...written, userId: '' }],
+      });
+
+      expect(authors(container)).toEqual([]);
+    });
+
+    it('stops naming authors when the retro is made anonymous', () => {
+      const { container } = setup({ phase: 'group', items: [{ ...written, userId: 'voter' }] });
+
+      receive('retro_edited', { retroName: 'Retro', anonymousItems: true, items: [{ ...written, userId: '' }] });
+
+      expect(authors(container)).toEqual([]);
+    });
+  });
+
+  it('tells everyone when feedback is anonymous', () => {
+    const { container } = setup({ anonymousItems: true });
+
+    expect(badge(container)).not.toBeNull();
+  });
+
+  it('has no badge when authors are shown', () => {
+    const { container } = setup();
+
+    expect(badge(container)).toBeNull();
+  });
+
+  it('turns the badge on and brings in the items as now shown when the retro is edited', () => {
+    const { container } = setup();
+
+    receive('retro_edited', {
+      retroName: 'Retro',
+      anonymousItems: true,
+      items: [
+        {
+          id: 'item-1',
+          groupId: 'group-1',
+          content: 'Ship it',
+          userId: '',
+          type: 'worked',
+          comments: [],
+          reactions: [],
+        },
+      ],
+    });
+
+    expect(badge(container)).not.toBeNull();
+  });
+
+  it('keeps what it had when an edit says nothing about anonymity', () => {
+    const { container } = setup({ anonymousItems: true });
+
+    receive('retro_edited', { retroName: 'Renamed' });
+
+    expect(badge(container)).not.toBeNull();
+  });
+});
+
 describe('Retro facilitator controls', () => {
   const start = new Date('2026-05-09T12:00:00.000Z');
   const timer = (container: HTMLElement) => container.querySelector('[data-testid="phase-timer"]');

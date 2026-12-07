@@ -98,6 +98,7 @@ type Retro struct {
 	BrainstormVisibility  string           `json:"brainstormVisibility" db:"brainstorm_visibility"`
 	AllowCumulativeVoting bool             `json:"allowCumulativeVoting" db:"allow_cumulative_voting"`
 	HideVotesDuringVoting bool             `json:"hideVotesDuringVoting" db:"hide_votes_during_voting"`
+	AnonymousItems        bool             `json:"anonymousItems" db:"anonymous_items"`
 	Template              RetroTemplate    `json:"template"`
 	TeamID                string           `json:"teamId" db:"team_id"`
 	TeamName              string           `json:"teamName"`
@@ -207,6 +208,7 @@ type RetroSettings struct {
 	PhaseTimeLimits       RetroPhaseLimits `json:"phaseTimeLimits"`
 	PhaseAutoAdvance      bool             `json:"phaseAutoAdvance"`
 	AllowCumulativeVoting bool             `json:"allowCumulativeVoting"`
+	AnonymousItems        bool             `json:"anonymousItems"`
 	SkipPrimeDirective    bool             `json:"skipPrimeDirective"`
 	TemplateID            *string          `json:"templateId"`
 	JoinCode              string           `json:"joinCode"`
@@ -220,6 +222,8 @@ type RetroFlowSettings struct {
 	PhaseLimits RetroPhaseLimits
 	// AllowCumulativeVoting only applies when editing a retro and is left as is when nil
 	AllowCumulativeVoting *bool
+	// AnonymousItems is left as is when nil when editing, a retro is created anonymous unless it says otherwise
+	AnonymousItems *bool
 }
 
 // RetroPhaseLimits is the minutes each timed phase may take, 0 is untimed. It is stored as one JSON column.
@@ -331,4 +335,9 @@ func (r *Retro) PhaseTimeLimit() int {
 type RetroPhaseGuard struct {
 	Phase         string
 	IsFacilitator bool
+}
+
+// Anonymous is whether the settings make items anonymous, which a new retro is unless it says otherwise
+func (f RetroFlowSettings) Anonymous() bool {
+	return f.AnonymousItems == nil || *f.AnonymousItems
 }

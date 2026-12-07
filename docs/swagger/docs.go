@@ -50553,6 +50553,9 @@ const docTemplate = `{
                 "allowCumulativeVoting": {
                     "type": "boolean"
                 },
+                "anonymousItems": {
+                    "type": "boolean"
+                },
                 "brainstormVisibility": {
                     "type": "string",
                     "enum": [
@@ -50619,6 +50622,9 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "allowMultipleVotes": {
+                    "type": "boolean"
+                },
+                "anonymousItems": {
                     "type": "boolean"
                 },
                 "brainstormVisibility": {
@@ -54874,6 +54880,9 @@ const docTemplate = `{
                 "allowCumulativeVoting": {
                     "type": "boolean"
                 },
+                "anonymousItems": {
+                    "type": "boolean"
+                },
                 "brainstormVisibility": {
                     "type": "string"
                 },
@@ -55219,6 +55228,9 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "allowMultipleVotes": {
+                    "type": "boolean"
+                },
+                "anonymousItems": {
                     "type": "boolean"
                 },
                 "brainstormVisibility": {

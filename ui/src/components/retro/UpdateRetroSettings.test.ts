@@ -24,7 +24,21 @@ describe('UpdateRetroSettings component', () => {
 
     expect(xfetch).toHaveBeenCalledWith('/api/retro-settings', {
       method: 'POST',
-      body: expect.objectContaining({ joinCode, facilitatorCode }),
+      body: expect.objectContaining({ joinCode, facilitatorCode, anonymousItems: true }),
+    });
+  });
+
+  it('saves feedback as not anonymous by default when asked', async () => {
+    const xfetch = vi.fn(() => Promise.resolve({ ok: false } as Response));
+    const notifications = { success: vi.fn(), danger: vi.fn() } as any;
+    render(UpdateRetroSettings, { xfetch, notifications });
+
+    await page.getByLabelText('Anonymous feedback').click();
+    await page.getByRole('button', { name: 'Save Settings' }).click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/retro-settings', {
+      method: 'POST',
+      body: expect.objectContaining({ anonymousItems: false }),
     });
   });
 });

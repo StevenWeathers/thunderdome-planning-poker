@@ -569,7 +569,17 @@ project's wiki is enabled. Confluence and GitLab refuse a title the space alread
 - Fac. Code (optional)
 - Max Group Votes per User, default: 3
 - Brainstorm Phase Feedback Visibility, default: Feedback Visible  
-  Other options include concealed and hidden. Determines if team members can see each other's suggestions.
+  The other option is hidden. It determines if team members can see each other's suggestions. While feedback
+  is hidden the server doesn't send what others wrote, only that a card exists, so it can't be
+  read from the page or the network. Everyone sees all feedback once Brainstorm is over. Until then others can't
+  comment on or react to feedback they can't read, and see only how many comments it has. Authors still can on their own.
+- Anonymous feedback, default: on  
+  Nobody is told who wrote a card, facilitators included, and the retro shows an **Anonymous** badge. Turn this off and
+  each card shows the name of the person who wrote it. The server leaves the author off every card it sends, in
+  every phase and in the retro's API response. You still see and can change
+  your own cards. Comments and reactions on a card still show who made them, and the people in the retro are listed as
+  usual. A facilitator can turn it on or off with **Edit Retro**, and Retro Settings can set the default for an
+  organization, department or team.
 - Time limit for the Brainstorm, Group, Vote and Action Items phases, in minutes (0 to 59), default: none  
   A phase with a limit shows a countdown to everyone, warns when time is almost up and can be given more time by a
   facilitator. With auto advance on, the retro moves on by itself when the time is up. The Action Items phase never
