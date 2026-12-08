@@ -5,6 +5,7 @@
   import Checkbox from '../forms/Checkbox.svelte';
   import PhaseFlowSettings from './PhaseFlowSettings.svelte';
   import AnonymousItemsSetting from './AnonymousItemsSetting.svelte';
+  import DiscussionPhaseSetting from './DiscussionPhaseSetting.svelte';
   import { Crown, Lock } from '@lucide/svelte';
   import TextInput from '../forms/TextInput.svelte';
   import GenerateCodeButton from '../forms/GenerateCodeButton.svelte';
@@ -40,10 +41,11 @@
       maxVotes: 3,
       allowMultipleVotes: false,
       brainstormVisibility: 'visible',
-      phaseTimeLimits: { brainstorm: 0, group: 0, vote: 0, action: 0 },
+      phaseTimeLimits: { brainstorm: 0, group: 0, vote: 0, discuss: 0, action: 0 },
       phaseAutoAdvance: true,
       allowCumulativeVoting: false,
       anonymousItems: true,
+      discussionPhase: true,
       skipPrimeDirective: false,
       templateId: null,
       joinCode: '',
@@ -74,6 +76,7 @@
       brainstorm: parseInt(`${retroSettings.phaseTimeLimits.brainstorm}`, 10) || 0,
       group: parseInt(`${retroSettings.phaseTimeLimits.group}`, 10) || 0,
       vote: parseInt(`${retroSettings.phaseTimeLimits.vote}`, 10) || 0,
+      discuss: parseInt(`${retroSettings.phaseTimeLimits.discuss}`, 10) || 0,
       action: parseInt(`${retroSettings.phaseTimeLimits.action}`, 10) || 0,
     };
     retroSettings.phaseTimeLimits = phaseTimeLimits;
@@ -125,6 +128,8 @@
 
     <AnonymousItemsSetting bind:checked={retroSettings.anonymousItems} />
 
+    <DiscussionPhaseSetting bind:checked={retroSettings.discussionPhase} />
+
     <div>
       <Checkbox
         bind:checked={retroSettings.allowCumulativeVoting}
@@ -153,6 +158,7 @@
 
     <PhaseFlowSettings
       bind:phaseTimeLimits={retroSettings.phaseTimeLimits}
+      discussion={retroSettings.discussionPhase}
     />
 
     <div>

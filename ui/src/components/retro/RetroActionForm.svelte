@@ -5,9 +5,11 @@
 
   interface Props {
     onsubmit?: (content: string) => void;
+    // text to start the next action item with, a new object each time it should be applied
+    draft?: { text: string } | null;
   }
 
-  let { onsubmit }: Props = $props();
+  let { onsubmit, draft = null }: Props = $props();
 
   let actionItem = $state('');
   let textareaComponent: any;
@@ -21,6 +23,16 @@
       textareaComponent?.resetHeight();
     }
   };
+
+  $effect(() => {
+    if (!draft) {
+      return;
+    }
+    actionItem = draft.text;
+    const textarea = formElement?.querySelector('textarea');
+    textarea?.focus();
+    textarea?.setSelectionRange(draft.text.length, draft.text.length);
+  });
 
   const handleKeydown = (e: KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {

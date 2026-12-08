@@ -8,6 +8,7 @@
   import Checkbox from '../forms/Checkbox.svelte';
   import PhaseFlowSettings from './PhaseFlowSettings.svelte';
   import AnonymousItemsSetting from './AnonymousItemsSetting.svelte';
+  import DiscussionPhaseSetting from './DiscussionPhaseSetting.svelte';
   import type { RetroPhaseLimits } from '../../types/retro';
   import { Crown, Lock } from '@lucide/svelte';
   import { onMount, untrack } from 'svelte';
@@ -25,6 +26,9 @@
     allowCumulativeVoting?: boolean;
     hideVotesDuringVoting?: boolean;
     anonymousItems?: boolean;
+    discussionPhase?: boolean;
+    // the phase the retro is in, a retro keeps its discussion while it is in it
+    phase?: string;
   }
 
   let {
@@ -38,7 +42,9 @@
     phaseAutoAdvance = $bindable(true),
     hideVotesDuringVoting = $bindable(false),
     anonymousItems = $bindable(false),
-    phaseTimeLimits = { brainstorm: 0, group: 0, vote: 0, action: 0 },
+    discussionPhase = $bindable(true),
+    phase = '',
+    phaseTimeLimits = { brainstorm: 0, group: 0, vote: 0, discuss: 0, action: 0 },
     allowCumulativeVoting = $bindable(false),
   }: Props = $props();
 
@@ -68,10 +74,12 @@
       phase_auto_advance: phaseAutoAdvance,
       hideVotesDuringVoting,
       anonymousItems,
+      discussionPhase,
       phaseTimeLimits: {
         brainstorm: parseInt(`${limits.brainstorm}`, 10) || 0,
         group: parseInt(`${limits.group}`, 10) || 0,
         vote: parseInt(`${limits.vote}`, 10) || 0,
+        discuss: parseInt(`${limits.discuss}`, 10) || 0,
         action: parseInt(`${limits.action}`, 10) || 0,
       },
       allowCumulativeVoting,
@@ -148,7 +156,11 @@
       <AnonymousItemsSetting bind:checked={anonymousItems} />
     </div>
 
-    <PhaseFlowSettings bind:phaseTimeLimits={limits} />
+    <div class="mb-4">
+      <DiscussionPhaseSetting bind:checked={discussionPhase} disabled={phase === 'discuss'} />
+    </div>
+
+    <PhaseFlowSettings bind:phaseTimeLimits={limits} discussion={discussionPhase} />
     />
 
     <div class="mb-4">

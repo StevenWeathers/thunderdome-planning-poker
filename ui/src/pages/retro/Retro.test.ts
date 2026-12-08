@@ -36,7 +36,9 @@ const retro = (overrides = {}) => ({
   name: 'Retro',
   phase: 'vote',
   phase_auto_advance: true,
-  phaseTimeLimits: { brainstorm: 0, group: 0, vote: 0, action: 0 },
+  phaseTimeLimits: { brainstorm: 0, group: 0, vote: 0, discuss: 0, action: 0 },
+  discussionPhase: true,
+  focusGroupId: '',
   phase_time_start: new Date().toISOString(),
   users: users(),
   facilitators: ['facilitator'],
@@ -674,15 +676,42 @@ describe('Retro facilitator controls', () => {
     it.each([
       ['brainstorm', 'group'],
       ['group', 'vote'],
-      ['vote', 'action'],
+      ['vote', 'discuss'],
     ])('moves on from %s to %s when time runs out', async (phase, next) => {
-      setup(timed({ phase, phaseTimeLimits: { brainstorm: 3, group: 3, vote: 3, action: 0 } }));
+      setup(timed({ phase, phaseTimeLimits: { brainstorm: 3, group: 3, vote: 3, discuss: 0, action: 0 } }));
 
       await advance(180);
 
       expect(sent('phase_time_ran_out')).toEqual([
         { type: 'phase_time_ran_out', value: JSON.stringify({ phase: next }) },
       ]);
+    });
+
+    it('moves on from vote to action when the retro has no discussion', async () => {
+      setup(
+        timed({
+          phase: 'vote',
+          discussionPhase: false,
+          phaseTimeLimits: { brainstorm: 0, group: 0, vote: 3, discuss: 0, action: 0 },
+        }),
+      );
+
+      await advance(180);
+
+      expect(sent('phase_time_ran_out')).toEqual([
+        { type: 'phase_time_ran_out', value: JSON.stringify({ phase: 'action' }) },
+      ]);
+    });
+
+    it('leaves the discussion to the facilitator when its time runs out', async () => {
+      const { notifications } = setup(
+        timed({ phase: 'discuss', phaseTimeLimits: { brainstorm: 0, group: 0, vote: 0, discuss: 3, action: 0 } }),
+      );
+
+      await advance(180);
+
+      expect(notifications.warning).toHaveBeenCalledWith("Time's up", 5000);
+      expect(sent('phase_time_ran_out')).toHaveLength(0);
     });
 
     it('never completes the retro when the action phase time runs out', async () => {
@@ -835,5 +864,158 @@ describe('Retro facilitator controls', () => {
         'You are 2 over the vote limit. Remove votes to vote again.',
       );
     });
+  });
+});
+
+describe('Retro discussion', () => {
+  const item = (id: string, groupId: string, content: string) => ({
+    id,
+    groupId,
+    content,
+    type: 'worked',
+    userId: 'voter',
+    comments: [],
+    reactions: [],
+    tags: [],
+  });
+  const discussing = (overrides = {}) => ({
+    phase: 'discuss',
+    groups: [
+      { id: 'group-1', name: 'Deploys', discussed: false },
+      { id: 'group-2', name: 'Meetings', discussed: false },
+    ],
+    items: [item('item-1', 'group-1', 'Deploys are slow'), item('item-2', 'group-2', 'Too many meetings')],
+    votes: [
+      { userId: 'facilitator', groupId: 'group-1', count: 1 },
+      { userId: 'voter', groupId: 'group-2', count: 3 },
+    ],
+    focusGroupId: 'group-2',
+    ...overrides,
+  });
+  const step = (container: HTMLElement, phase: string) =>
+    container.querySelector(`[data-testid="retro-phase-${phase}"]`) as HTMLButtonElement | null;
+  const shown = (container: HTMLElement) => container.querySelector('[data-testid="retro-discuss"]');
+  const listed = (container: HTMLElement) =>
+    [...container.querySelectorAll('[data-testid="retro-discuss-group"]')].map(e => e.getAttribute('data-groupid'));
+
+  beforeEach(() => {
+    socket.send.mockReset();
+    user.create({ id: 'facilitator', name: 'facilitator', rank: 'REGISTERED', locale: 'en' } as any);
+  });
+
+  afterEach(() => {
+    user.delete();
+  });
+
+  it('puts the discussion between voting and the action items', () => {
+    const { container } = setup({ phase: 'vote' });
+
+    const phases = [...container.querySelectorAll('[data-testid^="retro-phase-"]')]
+      .map(e => e.getAttribute('data-testid'))
+      .filter(id => /-(vote|discuss|action)$/.test(id ?? ''));
+    expect(phases).toEqual(['retro-phase-vote', 'retro-phase-discuss', 'retro-phase-action']);
+  });
+
+  it('leaves the discussion out of a retro that has none', () => {
+    const { container } = setup({ phase: 'vote', discussionPhase: false });
+
+    expect(step(container, 'discuss')).toBeNull();
+    expect(step(container, 'action')).not.toBeNull();
+  });
+
+  it('moves on from voting to the discussion', () => {
+    const { container } = setup({ phase: 'vote' });
+
+    container.querySelector<HTMLButtonElement>('[data-testid="retro-nextphase"]')?.click();
+
+    expect(sent('advance_phase')).toEqual([{ type: 'advance_phase', value: '{"phase":"discuss"}' }]);
+  });
+
+  it('moves on from voting to the action items when the retro has no discussion', () => {
+    const { container } = setup({ phase: 'vote', discussionPhase: false });
+
+    container.querySelector<HTMLButtonElement>('[data-testid="retro-nextphase"]')?.click();
+
+    expect(sent('advance_phase')).toEqual([{ type: 'advance_phase', value: '{"phase":"action"}' }]);
+  });
+
+  it('moves on from the discussion to the action items', () => {
+    const { container } = setup(discussing());
+
+    container.querySelector<HTMLButtonElement>('[data-testid="retro-nextphase"]')?.click();
+
+    expect(sent('advance_phase')).toEqual([{ type: 'advance_phase', value: '{"phase":"action"}' }]);
+  });
+
+  it('walks the groups with the most votes first and shows the one in focus', () => {
+    const { container } = setup(discussing());
+
+    expect(listed(container)).toEqual(['group-2', 'group-1']);
+    expect(shown(container)?.textContent).toContain('Too many meetings');
+    expect(shown(container)?.textContent).not.toContain('Deploys are slow');
+  });
+
+  it('lets the action items be added while discussing', () => {
+    const { container } = setup(discussing());
+
+    expect(container.querySelector('textarea[name="actionItem"]')).not.toBeNull();
+  });
+
+  it('starts an action item with the name of the group', () => {
+    const { container } = setup(discussing());
+
+    container.querySelector<HTMLButtonElement>('[data-testid="retro-discuss-add-action"]')?.click();
+    flushSync();
+
+    const field = container.querySelector<HTMLTextAreaElement>('textarea[name="actionItem"]');
+    expect(field?.value).toBe('Meetings: ');
+  });
+
+  it('follows the facilitator to the next group', () => {
+    const { container } = setup(discussing());
+
+    receive('focus_updated', { groupId: 'group-1', phaseTimeStart: new Date().toISOString() });
+
+    expect(shown(container)?.textContent).toContain('Deploys are slow');
+  });
+
+  it('shows a group as discussed once the facilitator says so', () => {
+    const { container } = setup(discussing());
+
+    receive('group_discussed', { groupId: 'group-2', discussed: true });
+
+    expect(container.querySelectorAll('[data-testid="retro-discuss-done"]')).toHaveLength(1);
+  });
+
+  it('starts over with the group when its time restarts', async () => {
+    vi.useFakeTimers();
+    const start = new Date('2027-02-05T12:00:00Z');
+    vi.setSystemTime(start);
+    try {
+      const { container } = setup(
+        discussing({
+          phaseTimeLimits: { brainstorm: 0, group: 0, vote: 0, discuss: 3, action: 0 },
+          phase_time_start: start.toISOString(),
+        }),
+      );
+      await vi.advanceTimersByTimeAsync(120_000);
+      flushSync();
+      const timer = () => container.querySelector('[data-testid="phase-timer"]')?.textContent?.replace(/\s+/g, '');
+      expect(timer()).toContain('01m00s');
+
+      receive('focus_updated', { groupId: 'group-1', phaseTimeStart: new Date(Date.now()).toISOString() });
+      await vi.advanceTimersByTimeAsync(1000);
+      flushSync();
+
+      expect(timer()).toContain('02m59s');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('comes in with the groups and which one is in focus', () => {
+    const { container } = setup(discussing({ focusGroupId: 'group-1' }));
+
+    expect(shown(container)?.textContent).toContain('Deploys are slow');
   });
 });

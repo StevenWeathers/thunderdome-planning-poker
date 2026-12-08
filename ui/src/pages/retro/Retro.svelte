@@ -18,6 +18,7 @@
   import VotePhase from '../../components/retro/VotePhase.svelte';
   import { isPhaseComplete, type PhaseUser } from '../../components/retro/phaseReady';
   import GroupedItems from '../../components/retro/GroupedItems.svelte';
+  import DiscussPhase from '../../components/retro/DiscussPhase.svelte';
   import RetroActionForm from '../../components/retro/RetroActionForm.svelte';
   import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
   import Watchers from '../../components/global/Watchers.svelte';
@@ -66,7 +67,7 @@
     ownerId: '',
     teamId: '',
     phase: 'intro',
-    phaseTimeLimits: { brainstorm: 0, group: 0, vote: 0, action: 0 },
+    phaseTimeLimits: { brainstorm: 0, group: 0, vote: 0, discuss: 0, action: 0 },
     phase_time_start: new Date(),
     phase_auto_advance: false,
     users: [],
@@ -92,6 +93,8 @@
     allowCumulativeVoting: false,
     hideVotesDuringVoting: false,
     anonymousItems: false,
+    discussionPhase: true,
+    focusGroupId: '',
   });
   const tagSuggestions = $derived(buildTagSuggestions(retro.tagOptions, retro.items));
   setTagSuggestions(() => tagSuggestions);
@@ -113,16 +116,23 @@
   let groupedItems = $state([]);
   let JoinPassRequired = $state(false);
   let showEditRetro = $state(false);
+  // text the action item form starts with, set when an action item is started for a group
+  let actionDraft = $state<{ text: string } | null>(null);
+  const startActionFor = (group: { name?: string }) => {
+    actionDraft = { text: group.name ? `${group.name}: ` : '' };
+  };
   let phaseTimeStart = $state(new Date());
   // phases that can be timed, and where the facilitator moves on to from each
-  const timedPhases = ['brainstorm', 'group', 'vote', 'action'];
-  const nextPhaseOf: Record<string, string> = {
+  const timedPhases = ['brainstorm', 'group', 'vote', 'discuss', 'action'];
+  // a retro set up without a discussion goes from the vote to the action items
+  const nextPhaseOf: Record<string, string> = $derived({
     intro: 'brainstorm',
     brainstorm: 'group',
     group: 'vote',
-    vote: 'action',
+    vote: retro.discussionPhase ? 'discuss' : 'action',
+    discuss: 'action',
     action: 'completed',
-  };
+  });
   // timed phases name their own limit in phaseTimeLimits, the rest have none
   const phaseTimeLimitMin = $derived(retro.phaseTimeLimits?.[retro.phase as keyof typeof retro.phaseTimeLimits] ?? 0);
   let team = $state(null);
@@ -153,6 +163,7 @@
         votes: [],
         voteCount: 0,
         userVoted: false,
+        discussed: g.discussed ?? false,
       };
       return prev;
     }, {});
@@ -173,7 +184,7 @@
     });
 
     result = Object.values(groupMap);
-    if (retro.phase === 'action' || retro.phase === 'completed') {
+    if (retro.phase === 'discuss' || retro.phase === 'action' || retro.phase === 'completed') {
       result.sort((a, b) => {
         return b.voteCount - a.voteCount;
       });
@@ -332,6 +343,8 @@
         retro.votes = r.votes;
         retro.actionItems = r.actionItems;
         retro.phase = r.phase;
+        retro.focusGroupId = r.focusGroupId ?? '';
+        retro.discussionPhase = r.discussionPhase ?? retro.discussionPhase;
         retro.phase_time_start = new Date(r.phase_time_start);
         retro.readyUsers = [];
         phaseTimeStart = new Date(r.phase_time_start);
@@ -428,6 +441,7 @@
         retro.phase_auto_advance = revisedRetro.phase_auto_advance;
         retro.hideVotesDuringVoting = revisedRetro.hideVotesDuringVoting;
         retro.anonymousItems = revisedRetro.anonymousItems ?? retro.anonymousItems;
+        retro.discussionPhase = revisedRetro.discussionPhase ?? retro.discussionPhase;
         // the server sends the items again as they are now shown to this person
         if (Array.isArray(revisedRetro.items)) {
           retro.items = revisedRetro.items;
@@ -435,11 +449,25 @@
             groupedItems = organizeItemsByGroup();
           }
         }
-        retro.phaseTimeLimits = revisedRetro.phaseTimeLimits ?? { brainstorm: 0, group: 0, vote: 0, action: 0 };
+        retro.phaseTimeLimits = revisedRetro.phaseTimeLimits ?? { brainstorm: 0, group: 0, vote: 0, discuss: 0, action: 0 };
         if (typeof revisedRetro.allowCumulativeVoting === 'boolean') {
           retro.allowCumulativeVoting = revisedRetro.allowCumulativeVoting;
         }
         break;
+      case 'focus_updated': {
+        const focus = JSON.parse(parsedEvent.value);
+        retro.focusGroupId = focus.groupId;
+        // the group's time starts over
+        retro.phase_time_start = new Date(focus.phaseTimeStart);
+        phaseTimeStart = retro.phase_time_start;
+        break;
+      }
+      case 'group_discussed': {
+        const discussed = JSON.parse(parsedEvent.value);
+        retro.groups = retro.groups.map(g => (g.id === discussed.groupId ? { ...g, discussed: discussed.discussed } : g));
+        groupedItems = organizeItemsByGroup();
+        break;
+      }
       case 'phase_time_updated':
         retro.phase_time_start = new Date(JSON.parse(parsedEvent.value));
         phaseTimeStart = retro.phase_time_start;
@@ -668,7 +696,7 @@
   };
 
   // going back from voting restarts the phase timer, and moving on again clears the votes
-  const phaseOrder = ['intro', 'brainstorm', 'group', 'vote', 'action', 'completed'];
+  const phaseOrder = ['intro', 'brainstorm', 'group', 'vote', 'discuss', 'action', 'completed'];
   let confirmBackPhase = $state<string | null>(null);
 
   const requestPhase = (phase: string) => () => {
@@ -696,6 +724,7 @@
     { phase: 'brainstorm', label: $LL.brainstorm() },
     { phase: 'group', label: $LL.group() },
     { phase: 'vote', label: $LL.vote() },
+    ...(retro.discussionPhase ? [{ phase: 'discuss', label: $LL.discuss() }] : []),
     { phase: 'action', label: $LL.actionItems() },
     { phase: 'completed', label: $LL.done() },
   ]);
@@ -706,6 +735,7 @@
         brainstorm: $LL.brainstormPhaseDescription(),
         group: $LL.groupPhaseDescription(),
         vote: $LL.votePhaseDescription(),
+        discuss: $LL.discussPhaseDescription(),
         action: $LL.actionPhaseDescription(),
       } as Record<string, string>
     )[retro.phase] ?? '',
@@ -788,7 +818,8 @@
 
     // finishing the retro is always the facilitator's call, so the action phase never moves on by itself
     const next = nextPhaseOf[retro.phase];
-    if (isFacilitator && retro.phase_auto_advance && next && next !== 'completed') {
+    // and neither does the discussion, the facilitator decides when the team is done with a group
+    if (isFacilitator && retro.phase_auto_advance && next && next !== 'completed' && retro.phase !== 'discuss') {
       sendSocketEvent(
         'phase_time_ran_out',
         JSON.stringify({
@@ -816,7 +847,7 @@
       sendSocketEvent(
         'phase_all_ready',
         JSON.stringify({
-          phase: retro.phase === 'brainstorm' ? 'group' : 'action',
+          phase: nextPhaseOf[retro.phase],
         }),
       );
     }
@@ -893,7 +924,7 @@
         {/if}
         {#if timedPhases.includes(retro.phase) && phaseTimeLimitMin > 0}
           <!-- keyed so each phase starts its own warning and ended notices -->
-          {#key retro.phase}
+          {#key retro.phase + (retro.phase === 'discuss' ? retro.focusGroupId : '')}
             <PhaseTimer
               retroId={retro.id}
               timeLimitMin={phaseTimeLimitMin}
@@ -1091,23 +1122,35 @@
             </div>
           </div>
         {/if}
-        {#if retro.phase === 'action' || retro.phase === 'completed'}
+        {#if retro.phase === 'discuss' || retro.phase === 'action' || retro.phase === 'completed'}
           <div class="w-full md:w-2/3">
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-4">
-              <GroupedItems
-                phase={retro.phase}
+            {#if retro.phase === 'discuss'}
+              <DiscussPhase
                 groups={groupedItems}
+                focusGroupId={retro.focusGroupId}
                 users={retro.users}
                 {sendSocketEvent}
                 {isFacilitator}
                 {columnColors}
+                onAddAction={startActionFor}
               />
-            </div>
+            {:else}
+              <div class="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-4">
+                <GroupedItems
+                  phase={retro.phase}
+                  groups={groupedItems}
+                  users={retro.users}
+                  {sendSocketEvent}
+                  {isFacilitator}
+                  {columnColors}
+                />
+              </div>
+            {/if}
           </div>
           <div class="w-full md:w-1/3">
             <div class="ps-4">
-              {#if retro.phase === 'action' && !viewOnly}
-                <RetroActionForm onsubmit={handleActionItem} />
+              {#if (retro.phase === 'action' || retro.phase === 'discuss') && !viewOnly}
+                <RetroActionForm onsubmit={handleActionItem} draft={actionDraft} />
               {/if}
               {#each retro.actionItems as item, i}
                 <div
@@ -1221,6 +1264,8 @@
     phaseAutoAdvance={retro.phase_auto_advance}
     hideVotesDuringVoting={retro.hideVotesDuringVoting}
     anonymousItems={retro.anonymousItems}
+    discussionPhase={retro.discussionPhase}
+    phase={retro.phase}
     phaseTimeLimits={retro.phaseTimeLimits}
     allowCumulativeVoting={retro.allowCumulativeVoting}
   />

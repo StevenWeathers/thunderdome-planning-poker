@@ -71,7 +71,7 @@ describe('CreateRetro component', () => {
 
     expect(xfetch).toHaveBeenCalledWith('/api/users/user-1/retros', {
       body: expect.objectContaining({
-        phaseTimeLimits: { brainstorm: 5, group: 6, vote: 7, action: 8 },
+        phaseTimeLimits: { brainstorm: 5, group: 6, vote: 7, discuss: 0, action: 8 },
       }),
     });
   });
@@ -100,6 +100,38 @@ describe('CreateRetro component', () => {
     await userEvent.click(page.getByRole('button', { name: /create retro/i }));
     expect(xfetch).toHaveBeenLastCalledWith('/api/users/user-1/retros', {
       body: expect.objectContaining({ anonymousItems: false }),
+    });
+  });
+
+  it('creates a retro with a discussion unless asked not to', async () => {
+    const xfetch = vi.fn((endpoint: string) => {
+      const data =
+        endpoint === '/api/users/user-1/retros'
+          ? { id: 'retro-1' }
+          : endpoint.includes('templates')
+            ? [{ id: 'template-1', name: 'Default', defaultTemplate: true }]
+            : [];
+      return Promise.resolve({ json: () => Promise.resolve({ data }) } as Response);
+    });
+    const { container } = render(CreateRetro, { xfetch, notifications, router });
+    const input = (name: string) => container.querySelector(`input[name="${name}"]`) as HTMLInputElement;
+
+    await userEvent.fill(input('retroName'), 'With');
+    await userEvent.fill(input('discussTimeLimitMin'), '4');
+    await userEvent.click(page.getByRole('button', { name: /create retro/i }));
+    expect(xfetch).toHaveBeenCalledWith('/api/users/user-1/retros', {
+      body: expect.objectContaining({
+        discussionPhase: true,
+        phaseTimeLimits: expect.objectContaining({ discuss: 4 }),
+      }),
+    });
+
+    await userEvent.fill(input('retroName'), 'Without');
+    await userEvent.click(page.getByLabelText('Discussion phase'));
+    expect(input('discussTimeLimitMin')).toBeNull();
+    await userEvent.click(page.getByRole('button', { name: /create retro/i }));
+    expect(xfetch).toHaveBeenLastCalledWith('/api/users/user-1/retros', {
+      body: expect.objectContaining({ discussionPhase: false }),
     });
   });
 

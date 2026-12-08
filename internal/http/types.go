@@ -601,6 +601,8 @@ type RetroDataSvc interface {
 	RetroAutoAdvancePhase(retroID string, phase string) (*thunderdome.Retro, error)
 	GetRetroView(ctx context.Context, retroID string) (thunderdome.RetroView, error)
 	RetroExtendPhaseTime(ctx context.Context, retroID string, minutes int) (time.Time, error)
+	RetroFocusGroup(ctx context.Context, retroID string, groupID string) (time.Time, error)
+	RetroGroupDiscussed(ctx context.Context, retroID string, groupID string, discussed bool) error
 	GetRetroPhaseGuard(ctx context.Context, retroID string, userID string) (thunderdome.RetroPhaseGuard, error)
 	RetroDelete(retroID string) error
 	GetRetroUserActiveStatus(retroID string, userID string) error

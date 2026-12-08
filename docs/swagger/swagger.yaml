@@ -1410,6 +1410,8 @@ definitions:
         - concealed
         - hidden
         type: string
+      discussionPhase:
+        type: boolean
       facilitatorCode:
         example: likeaboss
         type: string
@@ -1464,6 +1466,8 @@ definitions:
         - hidden
         - concealed
         type: string
+      discussionPhase:
+        type: boolean
       facilitatorCode:
         type: string
       joinCode:
@@ -4422,12 +4426,18 @@ definitions:
         type: string
       createdDate:
         type: string
+      discussionPhase:
+        type: boolean
       facilitatorCode:
         type: string
       facilitators:
         items:
           type: string
         type: array
+      focusGroupId:
+        description: FocusGroupID is the group everyone looks at while discussing,
+          empty when none is
+        type: string
       groups:
         items:
           $ref: '#/definitions/thunderdome.RetroGroup'
@@ -4546,6 +4556,10 @@ definitions:
     type: object
   thunderdome.RetroGroup:
     properties:
+      discussed:
+        description: Discussed is whether the team has talked it through in the discussion
+          phase
+        type: boolean
       id:
         type: string
       name:
@@ -4635,6 +4649,11 @@ definitions:
         maximum: 59
         minimum: 0
         type: integer
+      discuss:
+        description: Discuss is the minutes given to each group in the discussion
+        maximum: 59
+        minimum: 0
+        type: integer
       group:
         maximum: 59
         minimum: 0
@@ -4658,6 +4677,8 @@ definitions:
         type: string
       departmentId:
         type: string
+      discussionPhase:
+        type: boolean
       facilitatorCode:
         type: string
       id:

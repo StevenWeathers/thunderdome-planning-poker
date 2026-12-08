@@ -20,6 +20,7 @@ type retroSettingsRequestBody struct {
 	PhaseAutoAdvance      bool                          `json:"phaseAutoAdvance"`
 	AllowCumulativeVoting bool                          `json:"allowCumulativeVoting"`
 	AnonymousItems        *bool                         `json:"anonymousItems"`
+	DiscussionPhase       *bool                         `json:"discussionPhase"`
 	SkipPrimeDirective    bool                          `json:"skipPrimeDirective"`
 	TemplateID            *string                       `json:"templateId" validate:"omitempty,uuid"`
 	JoinCode              string                        `json:"joinCode"`
@@ -88,6 +89,7 @@ func (s *Service) handleCreateOrganizationRetroSettings() http.HandlerFunc {
 			PhaseAutoAdvance:      settingsReq.PhaseAutoAdvance,
 			AllowCumulativeVoting: settingsReq.AllowCumulativeVoting,
 			AnonymousItems:        settingsReq.anonymousItems(),
+			DiscussionPhase:       settingsReq.discussionPhase(),
 			SkipPrimeDirective:    settingsReq.SkipPrimeDirective,
 			TemplateID:            settingsReq.TemplateID,
 			JoinCode:              settingsReq.JoinCode,
@@ -163,6 +165,7 @@ func (s *Service) handleCreateTeamRetroSettings() http.HandlerFunc {
 			PhaseAutoAdvance:      settingsReq.PhaseAutoAdvance,
 			AllowCumulativeVoting: settingsReq.AllowCumulativeVoting,
 			AnonymousItems:        settingsReq.anonymousItems(),
+			DiscussionPhase:       settingsReq.discussionPhase(),
 			SkipPrimeDirective:    settingsReq.SkipPrimeDirective,
 			TemplateID:            settingsReq.TemplateID,
 			JoinCode:              settingsReq.JoinCode,
@@ -238,6 +241,7 @@ func (s *Service) handleCreateDepartmentRetroSettings() http.HandlerFunc {
 			PhaseAutoAdvance:      settingsReq.PhaseAutoAdvance,
 			AllowCumulativeVoting: settingsReq.AllowCumulativeVoting,
 			AnonymousItems:        settingsReq.anonymousItems(),
+			DiscussionPhase:       settingsReq.discussionPhase(),
 			SkipPrimeDirective:    settingsReq.SkipPrimeDirective,
 			TemplateID:            settingsReq.TemplateID,
 			JoinCode:              settingsReq.JoinCode,
@@ -349,6 +353,7 @@ func (s *Service) handleOrganizationRetroSettingsUpdate() http.HandlerFunc {
 			PhaseAutoAdvance:      settingsReq.PhaseAutoAdvance,
 			AllowCumulativeVoting: settingsReq.AllowCumulativeVoting,
 			AnonymousItems:        settingsReq.anonymousItems(),
+			DiscussionPhase:       settingsReq.discussionPhase(),
 			SkipPrimeDirective:    settingsReq.SkipPrimeDirective,
 			TemplateID:            settingsReq.TemplateID,
 			JoinCode:              settingsReq.JoinCode,
@@ -460,6 +465,7 @@ func (s *Service) handleTeamRetroSettingsUpdate() http.HandlerFunc {
 			PhaseAutoAdvance:      settingsReq.PhaseAutoAdvance,
 			AllowCumulativeVoting: settingsReq.AllowCumulativeVoting,
 			AnonymousItems:        settingsReq.anonymousItems(),
+			DiscussionPhase:       settingsReq.discussionPhase(),
 			SkipPrimeDirective:    settingsReq.SkipPrimeDirective,
 			TemplateID:            settingsReq.TemplateID,
 			JoinCode:              settingsReq.JoinCode,
@@ -573,6 +579,7 @@ func (s *Service) handleDepartmentRetroSettingsUpdate() http.HandlerFunc {
 			PhaseAutoAdvance:      settingsReq.PhaseAutoAdvance,
 			AllowCumulativeVoting: settingsReq.AllowCumulativeVoting,
 			AnonymousItems:        settingsReq.anonymousItems(),
+			DiscussionPhase:       settingsReq.discussionPhase(),
 			SkipPrimeDirective:    settingsReq.SkipPrimeDirective,
 			TemplateID:            settingsReq.TemplateID,
 			JoinCode:              settingsReq.JoinCode,
@@ -671,4 +678,9 @@ func (s *Service) handleGetRetroSettingsByID() http.HandlerFunc {
 // anonymousItems is whether items are anonymous, which they are unless the request says otherwise
 func (b retroSettingsRequestBody) anonymousItems() bool {
 	return thunderdome.RetroFlowSettings{AnonymousItems: b.AnonymousItems}.Anonymous()
+}
+
+// discussionPhase is whether retros get a discussion phase, which they do unless the request says otherwise
+func (b retroSettingsRequestBody) discussionPhase() bool {
+	return thunderdome.RetroFlowSettings{DiscussionPhase: b.DiscussionPhase}.Discussion()
 }

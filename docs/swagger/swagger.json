@@ -50556,6 +50556,9 @@
                         "hidden"
                     ]
                 },
+                "discussionPhase": {
+                    "type": "boolean"
+                },
                 "facilitatorCode": {
                     "type": "string",
                     "example": "likeaboss"
@@ -50626,6 +50629,9 @@
                         "hidden",
                         "concealed"
                     ]
+                },
+                "discussionPhase": {
+                    "type": "boolean"
                 },
                 "facilitatorCode": {
                     "type": "string"
@@ -54881,6 +54887,9 @@
                 "createdDate": {
                     "type": "string"
                 },
+                "discussionPhase": {
+                    "type": "boolean"
+                },
                 "facilitatorCode": {
                     "type": "string"
                 },
@@ -54889,6 +54898,10 @@
                     "items": {
                         "type": "string"
                     }
+                },
+                "focusGroupId": {
+                    "description": "FocusGroupID is the group everyone looks at while discussing, empty when none is",
+                    "type": "string"
                 },
                 "groups": {
                     "type": "array",
@@ -55067,6 +55080,10 @@
         "thunderdome.RetroGroup": {
             "type": "object",
             "properties": {
+                "discussed": {
+                    "description": "Discussed is whether the team has talked it through in the discussion phase",
+                    "type": "boolean"
+                },
                 "id": {
                     "type": "string"
                 },
@@ -55201,6 +55218,12 @@
                     "maximum": 59,
                     "minimum": 0
                 },
+                "discuss": {
+                    "description": "Discuss is the minutes given to each group in the discussion",
+                    "type": "integer",
+                    "maximum": 59,
+                    "minimum": 0
+                },
                 "group": {
                     "type": "integer",
                     "maximum": 59,
@@ -55233,6 +55256,9 @@
                 },
                 "departmentId": {
                     "type": "string"
+                },
+                "discussionPhase": {
+                    "type": "boolean"
                 },
                 "facilitatorCode": {
                     "type": "string"

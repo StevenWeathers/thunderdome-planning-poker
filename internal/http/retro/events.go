@@ -6,6 +6,7 @@ import (
 	"errors"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -395,7 +396,7 @@ func (s *Service) itemEditAccess(ctx context.Context, retroID string, userID str
 	switch guard.Phase {
 	case "brainstorm":
 		return false, nil
-	case "group", "vote", "action":
+	case "group", "vote", "discuss", "action":
 		if guard.IsFacilitator {
 			return true, nil
 		}
@@ -745,6 +746,7 @@ func (s *Service) EditRetro(ctx context.Context, RetroID string, UserID string, 
 		HideVotesDuringVoting bool   `json:"hideVotesDuringVoting"`
 		AllowCumulativeVoting *bool  `json:"allowCumulativeVoting"`
 		AnonymousItems        *bool  `json:"anonymousItems"`
+		DiscussionPhase       *bool  `json:"discussionPhase"`
 		// Items are not taken from the editor, they go to everyone as the retro has them after the edit
 		Items []*thunderdome.RetroItem `json:"items,omitempty"`
 		// PhaseTimeLimitMin is the brainstorm limit of clients that don't send PhaseTimeLimits
@@ -774,6 +776,7 @@ func (s *Service) EditRetro(ctx context.Context, RetroID string, UserID string, 
 			PhaseLimits:           limits,
 			AllowCumulativeVoting: rb.AllowCumulativeVoting,
 			AnonymousItems:        rb.AnonymousItems,
+			DiscussionPhase:       rb.DiscussionPhase,
 		},
 	)
 	if err != nil {
@@ -788,6 +791,7 @@ func (s *Service) EditRetro(ctx context.Context, RetroID string, UserID string, 
 	} else {
 		s.views.set(RetroID, edited.View())
 		rb.AnonymousItems = &edited.AnonymousItems
+		rb.DiscussionPhase = &edited.DiscussionPhase
 		rb.Items = edited.Items
 	}
 
@@ -921,4 +925,49 @@ func (s *Service) GroupEditStart(ctx context.Context, RetroID string, UserID str
 // GroupEditEnd lets go of the claim on a retro group
 func (s *Service) GroupEditEnd(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
 	return s.claimEnded(RetroID, UserID, EventValue, claimGroup, "groupId", "group_edit_ended")
+}
+
+// FocusGroup has everyone look at a group while the retro is discussing, and starts the group's time over
+func (s *Service) FocusGroup(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
+	var rs struct {
+		GroupID string `json:"groupId"`
+	}
+	err := json.Unmarshal([]byte(EventValue), &rs)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	phaseTimeStart, err := s.RetroService.RetroFocusGroup(ctx, RetroID, rs.GroupID)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	focus, _ := json.Marshal(struct {
+		GroupID        string    `json:"groupId"`
+		PhaseTimeStart time.Time `json:"phaseTimeStart"`
+	}{rs.GroupID, phaseTimeStart})
+	msg := wshub.CreateSocketEvent("focus_updated", string(focus), "")
+
+	return nil, msg, nil, false
+}
+
+// GroupDiscussed marks a group as talked through, or not, while the retro is discussing
+func (s *Service) GroupDiscussed(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
+	var rs struct {
+		GroupID   string `json:"groupId"`
+		Discussed bool   `json:"discussed"`
+	}
+	err := json.Unmarshal([]byte(EventValue), &rs)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	if err := s.RetroService.RetroGroupDiscussed(ctx, RetroID, rs.GroupID, rs.Discussed); err != nil {
+		return nil, nil, err, false
+	}
+
+	discussed, _ := json.Marshal(rs)
+	msg := wshub.CreateSocketEvent("group_discussed", string(discussed), "")
+
+	return nil, msg, nil, false
 }

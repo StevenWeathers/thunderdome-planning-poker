@@ -41,4 +41,23 @@ describe('UpdateRetroSettings component', () => {
       body: expect.objectContaining({ anonymousItems: false }),
     });
   });
+
+  it('saves retros as having a discussion by default and lets it be turned off', async () => {
+    const xfetch = vi.fn(() => Promise.resolve({ ok: false } as Response));
+    const notifications = { success: vi.fn(), danger: vi.fn() } as any;
+    render(UpdateRetroSettings, { xfetch, notifications });
+
+    await page.getByRole('button', { name: 'Save Settings' }).click();
+    expect(xfetch).toHaveBeenLastCalledWith('/api/retro-settings', {
+      method: 'POST',
+      body: expect.objectContaining({ discussionPhase: true }),
+    });
+
+    await page.getByLabelText('Discussion phase').click();
+    await page.getByRole('button', { name: 'Save Settings' }).click();
+    expect(xfetch).toHaveBeenLastCalledWith('/api/retro-settings', {
+      method: 'POST',
+      body: expect.objectContaining({ discussionPhase: false }),
+    });
+  });
 });

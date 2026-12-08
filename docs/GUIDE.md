@@ -538,9 +538,14 @@ Retrospectives happen in phases. The first phase is the Prime Directive. You may
    picked up by anyone else until they drop it, and a group someone is renaming can't be renamed by anyone else.
 4. Vote  
    Vote for groups to discuss first.
-5. Action Items  
-   Add Action Items, the grouping and voting phases become locked.
-6. Done  
+5. Discuss  
+   Talk through the groups, the ones with the most votes first. The facilitator picks the group everyone looks at, and
+   it changes on everyone's screen when they move on. A participant can click another group to read it, with a button
+   to go back to the one being discussed. The facilitator marks groups as discussed and can move to the next one that
+   isn't. Action items can be added while discussing. This phase is optional, see below.
+6. Action Items  
+   Add Action Items. Grouping and voting are now closed.
+7. Done  
    The results are listed by category, ready to export or publish to Confluence or a GitLab wiki. **Retro Board** shows the board the retro was run on.
 
 ![Retrospective](img/retrospective.png)
@@ -580,10 +585,16 @@ project's wiki is enabled. Confluence and GitLab refuse a title the space alread
   your own cards. Comments and reactions on a card still show who made them, and the people in the retro are listed as
   usual. A facilitator can turn it on or off with **Edit Retro**, and Retro Settings can set the default for an
   organization, department or team.
-- Time limit for the Brainstorm, Group, Vote and Action Items phases, in minutes (0 to 59), default: none  
+- Discussion phase, default: on  
+  Adds the Discuss phase between Vote and Action Items. Turn it off for a retro that goes straight from voting to the
+  action items. Retros created before this was added keep the phases they had. It can be turned on or off with
+  **Edit Retro**, except while the retro is discussing, and Retro Settings can set the default for an organization,
+  department or team.
+- Time limit for the Brainstorm, Group, Vote, Discuss and Action Items phases, in minutes (0 to 59), default: none  
   A phase with a limit shows a countdown to everyone, warns when time is almost up and can be given more time by a
-  facilitator. With auto advance on, the retro moves on by itself when the time is up. The Action Items phase never
-  completes the retro on its own.
+  facilitator. The Discuss limit is given to each group and starts over each time the facilitator picks a group. With
+  auto advance on, the retro moves on by itself when the time is up. The Discuss and Action Items phases never move on
+  on their own, the facilitator decides when the team is done.
 
 Comments can only be added during Brainstorm and cards can only be moved during Group. The server refuses them in
 any other phase.

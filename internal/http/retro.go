@@ -25,6 +25,7 @@ type retroCreateRequestBody struct {
 	PhaseAutoAdvance      bool                          `json:"phaseAutoAdvance"`
 	AllowCumulativeVoting bool                          `json:"allowCumulativeVoting"`
 	AnonymousItems        *bool                         `json:"anonymousItems"`
+	DiscussionPhase       *bool                         `json:"discussionPhase"`
 	HideVotesDuringVoting bool                          `json:"hideVotesDuringVoting"`
 	SkipPrimeDirective    bool                          `json:"skipPrimeDirective"`
 	TemplateID            *string                       `json:"templateId"`
@@ -34,8 +35,9 @@ type retroCreateRequestBody struct {
 // flowSettings gathers the per phase time limits and whether items are anonymous
 func (nr retroCreateRequestBody) flowSettings() thunderdome.RetroFlowSettings {
 	return thunderdome.RetroFlowSettings{
-		PhaseLimits:    thunderdome.LimitsOrLegacy(nr.PhaseTimeLimits, nr.PhaseTimeLimitMin),
-		AnonymousItems: nr.AnonymousItems,
+		PhaseLimits:     thunderdome.LimitsOrLegacy(nr.PhaseTimeLimits, nr.PhaseTimeLimitMin),
+		AnonymousItems:  nr.AnonymousItems,
+		DiscussionPhase: nr.DiscussionPhase,
 	}
 }
 

@@ -50564,6 +50564,9 @@ const docTemplate = `{
                         "hidden"
                     ]
                 },
+                "discussionPhase": {
+                    "type": "boolean"
+                },
                 "facilitatorCode": {
                     "type": "string",
                     "example": "likeaboss"
@@ -50634,6 +50637,9 @@ const docTemplate = `{
                         "hidden",
                         "concealed"
                     ]
+                },
+                "discussionPhase": {
+                    "type": "boolean"
                 },
                 "facilitatorCode": {
                     "type": "string"
@@ -54889,6 +54895,9 @@ const docTemplate = `{
                 "createdDate": {
                     "type": "string"
                 },
+                "discussionPhase": {
+                    "type": "boolean"
+                },
                 "facilitatorCode": {
                     "type": "string"
                 },
@@ -54897,6 +54906,10 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                },
+                "focusGroupId": {
+                    "description": "FocusGroupID is the group everyone looks at while discussing, empty when none is",
+                    "type": "string"
                 },
                 "groups": {
                     "type": "array",
@@ -55075,6 +55088,10 @@ const docTemplate = `{
         "thunderdome.RetroGroup": {
             "type": "object",
             "properties": {
+                "discussed": {
+                    "description": "Discussed is whether the team has talked it through in the discussion phase",
+                    "type": "boolean"
+                },
                 "id": {
                     "type": "string"
                 },
@@ -55209,6 +55226,12 @@ const docTemplate = `{
                     "maximum": 59,
                     "minimum": 0
                 },
+                "discuss": {
+                    "description": "Discuss is the minutes given to each group in the discussion",
+                    "type": "integer",
+                    "maximum": 59,
+                    "minimum": 0
+                },
                 "group": {
                     "type": "integer",
                     "maximum": 59,
@@ -55241,6 +55264,9 @@ const docTemplate = `{
                 },
                 "departmentId": {
                     "type": "string"
+                },
+                "discussionPhase": {
+                    "type": "boolean"
                 },
                 "facilitatorCode": {
                     "type": "string"
