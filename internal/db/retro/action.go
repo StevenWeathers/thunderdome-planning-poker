@@ -368,20 +368,31 @@ func (d *Service) GetUserRetroActions(userID string, teamID string, limit int, o
 }
 
 // RetroActionCommentAdd adds a comment to a retro action
-func (d *Service) RetroActionCommentAdd(retroID string, actionID string, userID string, comment string) ([]*thunderdome.RetroAction, error) {
+// parentID is the comment it replies to, empty for one that starts a thread
+func (d *Service) RetroActionCommentAdd(retroID string, actionID string, userID string, comment string, parentID string) ([]*thunderdome.RetroAction, error) {
 	comment = d.sanitizeComment(comment)
+	replyTo, parentErr := d.commentParentAuthor(
+		`SELECT c.user_id FROM thunderdome.retro_action_comment c
+		JOIN thunderdome.retro_action a ON a.id = c.action_id
+		WHERE c.id = $1 AND c.action_id = $2 AND a.retro_id = $3 AND c.parent_id IS NULL;`,
+		parentID, actionID, retroID,
+	)
+	if parentErr != nil {
+		return nil, parentErr
+	}
 	result, err := d.DB.Exec(
-		`INSERT INTO thunderdome.retro_action_comment (action_id, user_id, comment)
-		SELECT id, $2::uuid, $3 FROM thunderdome.retro_action WHERE id = $1 AND retro_id = $4;`,
+		`INSERT INTO thunderdome.retro_action_comment (action_id, user_id, comment, parent_id)
+		SELECT id, $2::uuid, $3, $5::uuid FROM thunderdome.retro_action WHERE id = $1 AND retro_id = $4;`,
 		actionID,
 		userID,
 		comment,
 		retroID,
+		nullIfEmpty(parentID),
 	)
 	if err != nil {
 		d.Logger.Error("RetroActionCommentAdd error", zap.Error(err))
 	} else if rows, rowsErr := result.RowsAffected(); rowsErr == nil && rows > 0 {
-		d.notifyMentioned(context.Background(), retroID, userID, mentionedIn(comment))
+		d.notifyOfComment(context.Background(), retroID, userID, comment, "", replyTo)
 	}
 
 	actions := d.GetRetroActions(retroID)
@@ -420,7 +431,7 @@ func (d *Service) RetroActionCommentEdit(retroID string, actionID string, commen
 	}
 
 	// only those the edit newly mentions are told
-	d.notifyMentioned(context.Background(), retroID, userID, newlyMentioned(comment, before))
+	d.notifyOfComment(context.Background(), retroID, userID, comment, before, "")
 	actions := d.GetRetroActions(retroID)
 
 	return actions, nil

@@ -83,8 +83,8 @@
 
   const commentsPath = $derived(`/api/retros/${selectedAction?.retroId}/actions/${selectedAction?.id}/comments`);
 
-  function handleCreate(commentText: string) {
-    xfetch(commentsPath, { body: { comment: commentText } })
+  function handleCreate(commentText: string, parentId?: string) {
+    xfetch(commentsPath, { body: { comment: commentText, parentId: parentId ?? "" } })
       .then(res => res.json())
       .then(function () {
         getRetrosActions();
@@ -145,7 +145,6 @@
         {people}
         {isAdmin}
         {readOnly}
-        allowReplies={false}
         emptyText={$LL.retroActionCommentsEmpty()}
         onCreate={handleCreate}
         onEdit={handleCommentEdit}

@@ -2,15 +2,49 @@ package retro
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"slices"
 
+	"github.com/google/uuid"
 	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
+
+// nullIfEmpty makes an empty string a null, for an optional uuid column
+func nullIfEmpty(s string) any {
+	if s == "" {
+		return nil
+	}
+
+	return s
+}
+
+// commentParentAuthor gets who wrote the comment a reply is to, the query taking the parent comment, the item or
+// action it is on and the retro. A reply to nothing, or to a reply, is refused. No parent has no author.
+func (d *Service) commentParentAuthor(query string, parentID string, scopeID string, retroID string) (string, error) {
+	if parentID == "" {
+		return "", nil
+	}
+	if _, err := uuid.Parse(parentID); err != nil {
+		return "", thunderdome.ErrRetroCommentParentInvalid
+	}
+
+	var author string
+	if err := d.DB.QueryRow(query, parentID, scopeID, retroID).Scan(&author); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return "", thunderdome.ErrRetroCommentParentInvalid
+		}
+
+		return "", fmt.Errorf("retro comment parent query error: %w", err)
+	}
+
+	return author, nil
+}
 
 // mentionedIn gets the IDs of the people mentioned in a sanitized comment
 func mentionedIn(comment string) []string {
@@ -33,7 +67,7 @@ func newlyMentioned(comment string, before string) []string {
 // notifyMentioned tells people they were mentioned in a comment of the retro. Only registered users who are in the
 // retro or on its team are told, and never the one who wrote it. A newer notice replaces the last one about the same
 // retro. A failure is logged and not returned, as the comment is already saved.
-func (d *Service) notifyMentioned(ctx context.Context, retroID string, actorID string, userIDs []string) {
+func (d *Service) notifyComment(ctx context.Context, retroID string, actorID string, kind string, userIDs []string) {
 	if len(userIDs) == 0 {
 		return
 	}
@@ -48,7 +82,8 @@ func (d *Service) notifyMentioned(ctx context.Context, retroID string, actorID s
 		`INSERT INTO thunderdome.notification (user_id, type, reference_id, data, email_pending)
 		SELECT u.id, $3::text, r.id, $4::jsonb,
 			COALESCE(u.email, '') <> '' AND u.verified AND u.disabled IS NOT TRUE AND COALESCE((
-				SELECT p.mentioned FROM thunderdome.user_item_email_preference p WHERE p.user_id = u.id), true)
+				SELECT CASE $6::text WHEN 'mentioned' THEN p.mentioned ELSE p.replies END
+				FROM thunderdome.user_item_email_preference p WHERE p.user_id = u.id), true)
 		FROM thunderdome.retro r
 		JOIN thunderdome.users u ON u.id = ANY($5::text[]::uuid[])
 		WHERE r.id = $1 AND u.id IS DISTINCT FROM NULLIF($2, '')::uuid AND u.type <> 'GUEST'
@@ -59,9 +94,21 @@ func (d *Service) notifyMentioned(ctx context.Context, retroID string, actorID s
 			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL,
 			email_pending = EXCLUDED.email_pending, email_attempts = 0, email_last_attempt_date = NULL,
 			email_last_error = ''`,
-		retroID, actorID, thunderdome.NotificationTypeRetroMentioned, string(encoded), userIDs,
+		retroID, actorID, kind, string(encoded), userIDs, thunderdome.ItemEmailGroup(kind),
 	); err != nil {
 		d.Logger.Error("notify of retro comment error", zap.Error(err), zap.String("retro_id", retroID))
+	}
+}
+
+// notifyOfComment tells those a comment newly mentions, and the author of the comment it replies to, when it isn't
+// one of them. before is the comment as it was when this is an edit.
+func (d *Service) notifyOfComment(ctx context.Context, retroID string, actorID string, comment string, before string,
+	replyToUserID string,
+) {
+	mentioned := newlyMentioned(comment, before)
+	d.notifyComment(ctx, retroID, actorID, thunderdome.NotificationTypeRetroMentioned, mentioned)
+	if replyToUserID != "" && !slices.Contains(mentioned, replyToUserID) {
+		d.notifyComment(ctx, retroID, actorID, thunderdome.NotificationTypeRetroReply, []string{replyToUserID})
 	}
 }
 

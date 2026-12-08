@@ -149,7 +149,7 @@ func TestRetroActionDueDateAndGroup(t *testing.T) {
 		r := create("comments")
 		actions, err := retros.CreateRetroAction(r.ID, ownerID, "task", "", "", nil)
 		require.NoError(t, err)
-		actions, err = retros.RetroActionCommentAdd(r.ID, actions[0].ID, ownerID, "<p>on it</p>")
+		actions, err = retros.RetroActionCommentAdd(r.ID, actions[0].ID, ownerID, "<p>on it</p>", "")
 		require.NoError(t, err)
 
 		require.Len(t, actions[0].Comments, 1)

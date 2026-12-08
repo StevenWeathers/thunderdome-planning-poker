@@ -114,11 +114,15 @@ describe('header notifications', () => {
   });
 
   it('shows a mention in a retro comment and leads to the retro', async () => {
-    setup([{ ...invite, type: 'RETRO_MENTIONED', referenceId: 'r9', data: { name: 'Sprint retro', actor: 'Sam' } }]);
+    setup([
+      { ...invite, type: 'RETRO_MENTIONED', referenceId: 'r9', data: { name: 'Sprint retro', actor: 'Sam' } },
+      { ...invite, id: 'n2', type: 'RETRO_REPLY', referenceId: 'r9', data: { name: 'Sprint retro', actor: 'Kim' } },
+    ]);
     await page.getByTestId('user-notifications').click();
 
     const dialog = page.getByRole('dialog', { name: 'Notifications' });
     await expect.element(dialog.getByText('Sam mentioned you')).toBeVisible();
+    await expect.element(dialog.getByText('Kim replied to your comment')).toBeVisible();
     await expect
       .element(dialog.getByRole('link', { name: /Sprint retro/ }).first())
       .toHaveAttribute('href', '/retro/r9');

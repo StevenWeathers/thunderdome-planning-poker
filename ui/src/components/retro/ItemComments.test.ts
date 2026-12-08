@@ -145,12 +145,46 @@ describe('ItemComments component', () => {
     expect(sent.comment).toMatch(/^<p>/);
   });
 
+  it('should reply under a comment and send its parent with the socket event', async () => {
+    const sendSocketEvent = vi.fn();
+    setup({ sendSocketEvent });
+
+    await userEvent.click(page.getByTestId('comment-reply').first());
+    await userEvent.click(page.getByTestId('comment-replies').getByRole('textbox'));
+    await userEvent.keyboard('Agreed');
+    await userEvent.click(page.getByTestId('comment-replies').getByTestId('comment-submit'));
+
+    expect(sendSocketEvent).toHaveBeenCalledTimes(1);
+    const sent = JSON.parse(sendSocketEvent.mock.calls[0][1]);
+    expect(sendSocketEvent.mock.calls[0][0]).toBe('item_comment_add');
+    expect(sent.parent_id).toBe('comment-1');
+    expect(sent.comment).toContain('Agreed');
+  });
+
+  it('should show a reply in the thread of its comment', async () => {
+    setup({
+      item: {
+        id: 'item-1',
+        comments: [
+          baseComments[0],
+          { ...baseComments[1], id: 'comment-3', parent_id: 'comment-1', comment: 'An answer' },
+        ],
+        completed: false,
+        content: 'Test Action Item',
+        assignees: baseUsers,
+        retroId: 'retro-1',
+      },
+    });
+
+    await expect.element(page.getByTestId('comment-replies').getByText('An answer')).toBeVisible();
+    expect(page.getByTestId('comment-thread').elements()).toHaveLength(1);
+  });
+
   it("should only offer actions on the current user's own comments", () => {
     setup();
 
     expect(page.getByRole('button', { name: 'Edit' }).elements()).toHaveLength(1);
     expect(page.getByRole('button', { name: 'Delete' }).elements()).toHaveLength(1);
-    expect(page.getByTestId('comment-reply').query()).toBeNull();
   });
 
   it('should send edit socket event from comment actions', async () => {

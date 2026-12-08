@@ -3,6 +3,7 @@ package http
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"strconv"
@@ -646,6 +647,8 @@ func (s *Service) handleRetroActionAssigneeRemove(retroSvc *retro.Service) http.
 
 type actionCommentRequestBody struct {
 	Comment string `json:"comment" validate:"required"`
+	// ParentID is the comment this replies to, left out for one that starts a thread
+	ParentID string `json:"parentId" validate:"omitempty,uuid"`
 }
 
 // handleRetroActionCommentAdd handles adding a comment to a retro action item
@@ -698,7 +701,11 @@ func (s *Service) handleRetroActionCommentAdd(retroSvc *retro.Service) http.Hand
 			return
 		}
 
-		action, err := s.RetroDataSvc.RetroActionCommentAdd(retroID, actionID, sessionUserID, ra.Comment)
+		action, err := s.RetroDataSvc.RetroActionCommentAdd(retroID, actionID, sessionUserID, ra.Comment, ra.ParentID)
+		if errors.Is(err, thunderdome.ErrRetroCommentParentInvalid) {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleRetroActionCommentAdd error", zap.Error(err),
 				zap.String("retro_id", retroID), zap.String("session_user_id", sessionUserID),

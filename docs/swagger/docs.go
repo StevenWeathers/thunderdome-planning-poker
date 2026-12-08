@@ -48890,6 +48890,10 @@ const docTemplate = `{
             "properties": {
                 "comment": {
                     "type": "string"
+                },
+                "parentId": {
+                    "description": "ParentID is the comment this replies to, left out for one that starts a thread",
+                    "type": "string"
                 }
             }
         },
@@ -55418,6 +55422,9 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "parent_id": {
+                    "type": "string"
+                },
                 "reactions": {
                     "type": "array",
                     "items": {
@@ -55521,6 +55528,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "item_id": {
+                    "type": "string"
+                },
+                "parent_id": {
                     "type": "string"
                 },
                 "reactions": {

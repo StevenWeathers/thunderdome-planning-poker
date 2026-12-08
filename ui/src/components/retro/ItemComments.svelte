@@ -52,12 +52,13 @@
     }, new Map<string, UserDisplay>(people.map(person => [person.id, { ...person, pictureUrl: '' }]))),
   );
 
-  function handleCreate(commentText: string) {
+  function handleCreate(commentText: string, parentId?: string) {
     sendSocketEvent(
       'item_comment_add',
       JSON.stringify({
         item_id: item.id,
         comment: commentText,
+        parent_id: parentId ?? "",
       }),
     );
   }
@@ -112,7 +113,6 @@
       comments={item.comments}
       {userMap}
       {people}
-      allowReplies={false}
       emptyText={$LL.retroItemCommentsEmpty()}
       onCreate={handleCreate}
       onEdit={handleCommentEdit}

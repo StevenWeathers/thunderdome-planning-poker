@@ -221,6 +221,10 @@ func retroEmailSummary(n thunderdome.QueuedItemEmail) string {
 		actor = "Someone"
 	}
 
+	if n.Type == thunderdome.NotificationTypeRetroReply {
+		return actor + " replied to your comment in a retro."
+	}
+
 	return actor + " mentioned you in a retro comment."
 }
 

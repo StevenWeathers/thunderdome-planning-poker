@@ -26,11 +26,12 @@ const (
 	NotificationTypeCheckinMentioned      = "CHECKIN_MENTIONED"
 	NotificationTypeCheckinReply          = "CHECKIN_REPLY"
 	NotificationTypeRetroMentioned        = "RETRO_MENTIONED"
+	NotificationTypeRetroReply            = "RETRO_REPLY"
 	NotificationTypeRoadmapHealth         = "ROADMAP_HEALTH"
 )
 
 // RetroNotificationTypes are the notifications about a retro comment, whose reference ID names the retro
-var RetroNotificationTypes = []string{NotificationTypeRetroMentioned}
+var RetroNotificationTypes = []string{NotificationTypeRetroMentioned, NotificationTypeRetroReply}
 
 // CheckinNotificationTypes are the notifications about a team check-in comment, whose reference ID names the team
 var CheckinNotificationTypes = []string{NotificationTypeCheckinMentioned, NotificationTypeCheckinReply}
@@ -64,7 +65,8 @@ func ItemEmailGroup(notificationType string) string {
 	case NotificationTypeItemMentioned, NotificationTypeStoryboardMentioned, NotificationTypeCheckinMentioned,
 		NotificationTypeRetroMentioned:
 		return ItemEmailMentioned
-	case NotificationTypeItemReply, NotificationTypeStoryboardReply, NotificationTypeCheckinReply:
+	case NotificationTypeItemReply, NotificationTypeStoryboardReply, NotificationTypeCheckinReply,
+		NotificationTypeRetroReply:
 		return ItemEmailReplies
 	case NotificationTypeRoadmapHealth:
 		return ItemEmailRoadmaps

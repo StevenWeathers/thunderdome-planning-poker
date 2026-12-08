@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 
 import ActionComments from './ActionComments.svelte';
@@ -79,6 +79,40 @@ describe('ActionComments component', () => {
 
     await expect.element(page.getByText('Alex Doe')).toBeInTheDocument();
     expect(xfetch).toHaveBeenCalledWith('/api/retros/retro-1/mentionable');
+  });
+
+  it('sends the parent of a reply with it', async () => {
+    const xfetch = vi.fn(() => Promise.resolve(createJsonResponse({ data: [] }))) as unknown as ApiClient;
+    user.create({
+      id: 'current-user',
+      name: 'Current User',
+      createdDate: '2024-01-01T00:00:00.000Z',
+      updatedDate: '2024-01-01T00:00:00.000Z',
+      lastActive: '2024-01-01T00:00:00.000Z',
+      locale: 'en',
+      rank: 'warrior',
+      subscribed: true,
+    });
+
+    render(ActionComments, {
+      xfetch,
+      notifications: createNotifications(),
+      actions: [baseAction],
+      selectedActionId: 'action-1',
+      toggleComments: vi.fn(),
+      getRetrosActions: vi.fn(),
+    });
+
+    await userEvent.click(page.getByTestId('comment-reply').first());
+    await userEvent.click(page.getByTestId('comment-replies').getByRole('textbox'));
+    await userEvent.keyboard('Agreed');
+    await userEvent.click(page.getByTestId('comment-replies').getByTestId('comment-submit'));
+
+    const post = (xfetch as unknown as ReturnType<typeof vi.fn>).mock.calls.find(
+      ([url, options]) => url === '/api/retros/retro-1/actions/action-1/comments' && options?.body,
+    );
+    expect(post?.[1].body.parentId).toBe('comment-1');
+    expect(post?.[1].body.comment).toContain('Agreed');
   });
 
   it('names an author from the users the parent provided', async () => {

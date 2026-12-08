@@ -80,7 +80,7 @@ func TestLiveCommentOwnership(t *testing.T) {
 				}
 			}
 
-			_, err := retros.ItemCommentAdd(r.ID, itemID, author, "original")
+			_, err := retros.ItemCommentAdd(r.ID, itemID, author, "original", "")
 			require.NoError(t, err)
 			itemCommentID := insertID(t, d, `SELECT id FROM thunderdome.retro_item_comment
 				WHERE item_id = $1 ORDER BY created_date DESC LIMIT 1`, itemID)

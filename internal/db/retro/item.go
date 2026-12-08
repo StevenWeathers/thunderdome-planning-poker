@@ -300,22 +300,33 @@ const itemVisibleToUser = `(i.user_id = $2::uuid OR NOT EXISTS (
 ))`
 
 // ItemCommentAdd adds a comment to a retro item
-func (d *Service) ItemCommentAdd(retroID string, itemID string, userID string, comment string) ([]*thunderdome.RetroItem, error) {
+// parentID is the comment it replies to, empty for one that starts a thread
+func (d *Service) ItemCommentAdd(retroID string, itemID string, userID string, comment string, parentID string) ([]*thunderdome.RetroItem, error) {
 	comment = d.sanitizeComment(comment)
+	replyTo, err := d.commentParentAuthor(
+		`SELECT c.user_id FROM thunderdome.retro_item_comment c
+		JOIN thunderdome.retro_item i ON i.id = c.item_id
+		WHERE c.id = $1 AND c.item_id = $2 AND i.retro_id = $3 AND c.parent_id IS NULL;`,
+		parentID, itemID, retroID,
+	)
+	if err != nil {
+		return nil, err
+	}
 	result, err := d.DB.Exec(
-		`INSERT INTO thunderdome.retro_item_comment (item_id, user_id, comment)
-		SELECT i.id, $2::uuid, $3 FROM thunderdome.retro_item i
+		`INSERT INTO thunderdome.retro_item_comment (item_id, user_id, comment, parent_id)
+		SELECT i.id, $2::uuid, $3, $5::uuid FROM thunderdome.retro_item i
 		WHERE i.id = $1 AND i.retro_id = $4 AND `+itemVisibleToUser+`;`,
 		itemID,
 		userID,
 		comment,
 		retroID,
+		nullIfEmpty(parentID),
 	)
 	if err := requireChangeOr(result, err, thunderdome.ErrRetroItemNotAllowed); err != nil {
 		return nil, err
 	}
 
-	d.notifyMentioned(context.Background(), retroID, userID, mentionedIn(comment))
+	d.notifyOfComment(context.Background(), retroID, userID, comment, "", replyTo)
 	items := d.GetRetroItems(retroID)
 
 	return items, nil
@@ -346,7 +357,7 @@ func (d *Service) ItemCommentEdit(retroID string, userID string, commentID strin
 	}
 
 	// only those the edit newly mentions are told
-	d.notifyMentioned(context.Background(), retroID, userID, newlyMentioned(comment, before))
+	d.notifyOfComment(context.Background(), retroID, userID, comment, before, "")
 	items := d.GetRetroItems(retroID)
 
 	return items, nil

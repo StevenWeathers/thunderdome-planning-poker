@@ -48882,6 +48882,10 @@
             "properties": {
                 "comment": {
                     "type": "string"
+                },
+                "parentId": {
+                    "description": "ParentID is the comment this replies to, left out for one that starts a thread",
+                    "type": "string"
                 }
             }
         },
@@ -55410,6 +55414,9 @@
                 "id": {
                     "type": "string"
                 },
+                "parent_id": {
+                    "type": "string"
+                },
                 "reactions": {
                     "type": "array",
                     "items": {
@@ -55513,6 +55520,9 @@
                     "type": "string"
                 },
                 "item_id": {
+                    "type": "string"
+                },
+                "parent_id": {
                     "type": "string"
                 },
                 "reactions": {

@@ -18,6 +18,10 @@ definitions:
     properties:
       comment:
         type: string
+      parentId:
+        description: ParentID is the comment this replies to, left out for one that
+          starts a thread
+        type: string
     required:
     - comment
     type: object
@@ -4589,6 +4593,8 @@ definitions:
         type: string
       id:
         type: string
+      parent_id:
+        type: string
       reactions:
         items:
           $ref: '#/definitions/thunderdome.RetroActionCommentReaction'
@@ -4658,6 +4664,8 @@ definitions:
       id:
         type: string
       item_id:
+        type: string
+      parent_id:
         type: string
       reactions:
         items:

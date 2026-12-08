@@ -108,7 +108,7 @@
         width={28}
         class="h-7 w-7 rounded-full"
       />
-      <span class="font-semibold">{nameOf(comment)}</span>
+      <span class="font-semibold text-gray-900 dark:text-gray-100">{nameOf(comment)}</span>
       <time class="text-gray-500 dark:text-gray-400" datetime={comment.created_date}>
         {formatAge(comment.created_date, $locale)}
       </time>
@@ -168,7 +168,7 @@
   </article>
 {/snippet}
 
-<section aria-label={$LL.comments()} data-testid="threaded-comments">
+<section aria-label={$LL.comments()} class="text-gray-900 dark:text-gray-200" data-testid="threaded-comments">
   {#if threads.length > 0}
     <ul class="space-y-4">
       {#each threads as thread (thread.comment.id)}

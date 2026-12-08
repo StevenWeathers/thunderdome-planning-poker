@@ -46,15 +46,16 @@ func (s *Service) CreateItem(ctx context.Context, RetroID string, UserID string,
 // ItemCommentAdd creates a retro item comment
 func (s *Service) ItemCommentAdd(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
 	var rs struct {
-		ItemID  string `json:"item_id"`
-		Comment string `json:"comment"`
+		ItemID   string `json:"item_id"`
+		Comment  string `json:"comment"`
+		ParentID string `json:"parent_id"`
 	}
 	err := json.Unmarshal([]byte(EventValue), &rs)
 	if err != nil {
 		return nil, nil, err, false
 	}
 
-	items, err := s.RetroService.ItemCommentAdd(RetroID, rs.ItemID, UserID, rs.Comment)
+	items, err := s.RetroService.ItemCommentAdd(RetroID, rs.ItemID, UserID, rs.Comment, rs.ParentID)
 	if err != nil {
 		return nil, nil, err, false
 	}

@@ -95,7 +95,7 @@ func TestRetroCommentMentions(t *testing.T) {
 		itemID := retros.GetRetroItems(retroID)[0].ID
 
 		_, err = retros.ItemCommentAdd(retroID, itemID, owner,
-			mention(owner, present, gone, teammate, outsider, guest))
+			mention(owner, present, gone, teammate, outsider, guest), "")
 		require.NoError(t, err)
 
 		for _, told := range []string{present, gone, teammate} {
@@ -128,7 +128,7 @@ func TestRetroCommentMentions(t *testing.T) {
 		_, err := retros.CreateRetroItem(retroID, present, "worked", "good")
 		require.NoError(t, err)
 		itemID := retros.GetRetroItems(retroID)[0].ID
-		_, err = retros.ItemCommentAdd(retroID, itemID, owner, mention(present))
+		_, err = retros.ItemCommentAdd(retroID, itemID, owner, mention(present), "")
 		require.NoError(t, err)
 		commentID := retros.GetRetroItems(retroID)[0].Comments[0].ID
 		exec(`DELETE FROM thunderdome.notification WHERE user_id = $1`, present)
@@ -142,7 +142,7 @@ func TestRetroCommentMentions(t *testing.T) {
 		assert.Len(t, listed(gone), 1)
 
 		exec(`DELETE FROM thunderdome.notification WHERE user_id = $1`, gone)
-		_, err = retros.ItemCommentAdd(retroID, "7e1d4a30-0000-4000-8000-000000000000", owner, mention(gone))
+		_, err = retros.ItemCommentAdd(retroID, "7e1d4a30-0000-4000-8000-000000000000", owner, mention(gone), "")
 		assert.Error(t, err)
 		assert.Empty(t, listed(gone))
 	})
@@ -153,7 +153,7 @@ func TestRetroCommentMentions(t *testing.T) {
 		require.NoError(t, err)
 		actionID := retros.GetRetroActions(retroID)[0].ID
 
-		_, err = retros.RetroActionCommentAdd(retroID, actionID, owner, mention(present))
+		_, err = retros.RetroActionCommentAdd(retroID, actionID, owner, mention(present), "")
 		require.NoError(t, err)
 		assert.Len(t, listed(present), 1)
 		commentID := retros.GetRetroActions(retroID)[0].Comments[0].ID
@@ -164,8 +164,79 @@ func TestRetroCommentMentions(t *testing.T) {
 		assert.Empty(t, listed(present))
 		assert.Len(t, listed(gone), 1)
 
-		_, err = retros.RetroActionCommentAdd(retroID, "7e1d4a30-0000-4000-8000-000000000000", owner, mention(outsider))
+		_, err = retros.RetroActionCommentAdd(retroID, "7e1d4a30-0000-4000-8000-000000000000", owner, mention(outsider), "")
 		require.NoError(t, err)
 		assert.Empty(t, listed(outsider))
+	})
+
+	t.Run("a reply on a feedback item is kept under its comment, and tells whose comment it answers", func(t *testing.T) {
+		retroID := newRetro(t, "")
+		_, err := retros.CreateRetroItem(retroID, present, "worked", "good")
+		require.NoError(t, err)
+		itemID := retros.GetRetroItems(retroID)[0].ID
+		_, err = retros.ItemCommentAdd(retroID, itemID, present, "<p>root</p>", "")
+		require.NoError(t, err)
+		rootID := retros.GetRetroItems(retroID)[0].Comments[0].ID
+		assert.Empty(t, listed(present))
+
+		_, err = retros.ItemCommentAdd(retroID, itemID, owner, "<p>answer</p>", rootID)
+		require.NoError(t, err)
+		comments := retros.GetRetroItems(retroID)[0].Comments
+		require.Len(t, comments, 2)
+		require.NotNil(t, comments[1].ParentID)
+		assert.Equal(t, rootID, *comments[1].ParentID)
+
+		told := listed(present)
+		require.Len(t, told, 1)
+		assert.Equal(t, thunderdome.NotificationTypeRetroReply, told[0].Type)
+		assert.Equal(t, "owner", told[0].Data["actor"])
+
+		exec(`DELETE FROM thunderdome.notification WHERE user_id = $1`, present)
+		_, err = retros.ItemCommentAdd(retroID, itemID, owner, mention(present), rootID)
+		require.NoError(t, err)
+		told = listed(present)
+		require.Len(t, told, 1)
+		assert.Equal(t, thunderdome.NotificationTypeRetroMentioned, told[0].Type, "a mention is told once, not also as a reply")
+
+		replyID := retros.GetRetroItems(retroID)[0].Comments[1].ID
+		for name, parent := range map[string]string{
+			"a reply to a reply":  replyID,
+			"a missing parent":    "7e1d4a30-0000-4000-8000-000000000000",
+			"a parent not a uuid": "nope",
+		} {
+			_, err = retros.ItemCommentAdd(retroID, itemID, owner, "<p>x</p>", parent)
+			assert.ErrorIs(t, err, thunderdome.ErrRetroCommentParentInvalid, name)
+		}
+		assert.Len(t, retros.GetRetroItems(retroID)[0].Comments, 3)
+
+		exec(`DELETE FROM thunderdome.retro_item_comment WHERE id = $1`, rootID)
+		assert.Empty(t, retros.GetRetroItems(retroID)[0].Comments, "removing a comment removes its replies")
+	})
+
+	t.Run("a reply on an action item is kept under its comment, and cannot be to another action's comment", func(t *testing.T) {
+		retroID := newRetro(t, "")
+		_, err := retros.CreateRetroAction(retroID, owner, "Fix it", "", "", nil)
+		require.NoError(t, err)
+		_, err = retros.CreateRetroAction(retroID, owner, "Another", "", "", nil)
+		require.NoError(t, err)
+		actions := retros.GetRetroActions(retroID)
+		first, second := actions[0].ID, actions[1].ID
+		_, err = retros.RetroActionCommentAdd(retroID, first, present, "<p>root</p>", "")
+		require.NoError(t, err)
+		rootID := retros.GetRetroActions(retroID)[0].Comments[0].ID
+		exec(`DELETE FROM thunderdome.notification WHERE user_id = $1`, present)
+
+		_, err = retros.RetroActionCommentAdd(retroID, first, owner, "<p>answer</p>", rootID)
+		require.NoError(t, err)
+		comments := retros.GetRetroActions(retroID)[0].Comments
+		require.Len(t, comments, 2)
+		require.NotNil(t, comments[1].ParentID)
+		assert.Equal(t, rootID, *comments[1].ParentID)
+		told := listed(present)
+		require.Len(t, told, 1)
+		assert.Equal(t, thunderdome.NotificationTypeRetroReply, told[0].Type)
+
+		_, err = retros.RetroActionCommentAdd(retroID, second, owner, "<p>x</p>", rootID)
+		assert.ErrorIs(t, err, thunderdome.ErrRetroCommentParentInvalid)
 	})
 }

@@ -94,6 +94,10 @@ export const notificationTypes: Record<string, NotificationType> = {
     message: (LL, _, data) => LL.notificationItemMentioned({ actor: data.actor || LL.commentDeletedUser() }),
     href: ({ referenceId }) => `${appRoutes.retro}/${referenceId}`,
   },
+  RETRO_REPLY: {
+    message: (LL, _, data) => LL.notificationItemReply({ actor: data.actor || LL.commentDeletedUser() }),
+    href: ({ referenceId }) => `${appRoutes.retro}/${referenceId}`,
+  },
   // the roadmap's name is shown below the message
   ROADMAP_HEALTH: {
     message: (LL, _, data) => {
