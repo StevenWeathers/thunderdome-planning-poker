@@ -1191,6 +1191,8 @@ const en: BaseTranslation = {
   storyboardDotsOnStory: '{count:number} of your dots on this story',
   storyboardDotCount: '{count:number} votes',
   storyboardEditingBy: '{names:string} editing',
+  storyboardDraggingBy: '{names:string} moving',
+  storyboardStoryInUse: 'Someone else is moving that story.',
   storyboardCriteria: 'Acceptance Criteria',
   storyboardCriteriaProgress: '{done:number} of {total:number} done',
   storyboardCriterionText: 'Criterion text',

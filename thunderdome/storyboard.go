@@ -34,6 +34,9 @@ var (
 	}
 )
 
+// ErrStoryboardStoryLocked is returned when someone else is in the middle of dragging the story
+var ErrStoryboardStoryLocked = errors.New("STORYBOARD_STORY_LOCKED")
+
 // ErrStoryboardStoryStatusInvalid is returned when a story status isn't one of the known statuses
 var ErrStoryboardStoryStatusInvalid = errors.New("STORYBOARD_STORY_STATUS_INVALID")
 

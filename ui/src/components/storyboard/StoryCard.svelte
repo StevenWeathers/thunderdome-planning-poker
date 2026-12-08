@@ -1,5 +1,16 @@
 <script lang="ts">
-  import { EyeOff, Link, Minus, MessageSquareMore, Pencil, Plus, SquareCheckIcon, SquareIcon, Vote } from '@lucide/svelte';
+  import {
+    EyeOff,
+    Link,
+    Minus,
+    MessageSquareMore,
+    Move,
+    Pencil,
+    Plus,
+    SquareCheckIcon,
+    SquareIcon,
+    Vote,
+  } from '@lucide/svelte';
   import { SHADOW_ITEM_MARKER_PROPERTY_NAME } from 'svelte-dnd-action';
   import LL from '../../i18n/i18n-svelte';
   import { hasStoryboardPoints } from './storyPoints';
@@ -88,6 +99,11 @@
   const editors = $derived(workshop.editorsOf(story.id, $user.id));
   const editorNames = $derived(
     editors.map(id => storyData.assignees().find(person => person.id === id)?.name ?? $LL.storyboardAssigneeUnknown()),
+  );
+  // someone else is moving the story, which stays here until they drop it
+  const draggers = $derived(workshop.draggersOf(story.id, $user.id));
+  const draggerNames = $derived(
+    draggers.map(id => storyData.assignees().find(person => person.id === id)?.name ?? $LL.storyboardAssigneeUnknown()),
   );
   const castDot = (event: Event, add: boolean) => {
     event.stopPropagation();
@@ -183,6 +199,8 @@
   style="list-style: none;"
   class:cursor-pointer={!columnOrderEditMode}
   class:cursor-not-allowed={columnOrderEditMode}
+  class:dragged-by-other={draggers.length > 0}
+  data-dragged-by={draggers.length > 0 ? draggers.join(' ') : undefined}
   class:ring-2={isSelected || searchHit || activeHit || related}
   class:ring-red-500={isSelected}
   class:ring-orange-500={relation === 'waits-on' && !isSelected && !activeHit}
@@ -276,6 +294,16 @@
               >
                 <Vote class="h-4 w-4" aria-hidden="true" />
               </a>
+            {/if}
+            {#if draggers.length > 0}
+              <span
+                class="shrink-0 inline-flex items-center text-indigo-700 dark:text-yellow-300"
+                title={$LL.storyboardDraggingBy({ names: draggerNames.join(', ') })}
+                aria-label={$LL.storyboardDraggingBy({ names: draggerNames.join(', ') })}
+                data-testid="story-dragging"
+              >
+                <Move class="h-4 w-4" aria-hidden="true" />
+              </span>
             {/if}
             {#if editors.length > 0}
               <span
@@ -408,6 +436,11 @@
 </div>
 
 <style lang="postcss">
+  /* the card someone else is dragging stays put for the rest, so it is dimmed and outlined */
+  .dragged-by-other {
+    @apply opacity-60 outline-dashed outline-2 outline-indigo-500 dark:outline-yellow-400;
+  }
+
   .story-gray {
     @apply border-gray-400;
   }

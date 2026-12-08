@@ -1,11 +1,12 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { onDestroy, untrack } from 'svelte';
   import { dndzone, SHADOW_ITEM_MARKER_PROPERTY_NAME, TRIGGERS } from 'svelte-dnd-action';
   import { CalendarDays, Settings2, Vote } from '@lucide/svelte';
 
   import StoryCard from './StoryCard.svelte';
   import StoryForm from './StoryForm.svelte';
   import StoryRollup from './StoryRollup.svelte';
+  import { createDragPresence } from './dragPresence';
   import StoryProgress from './StoryProgress.svelte';
   import { useSendToPoker } from './sendToPoker';
   import SolidButton from '../global/SolidButton.svelte';
@@ -92,12 +93,22 @@
     { key: UNSCHEDULED, release: null as StoryboardRelease | null },
   ]);
 
+  const dragPresence = createDragPresence((event, data) => sendSocketEvent(event, data));
+  onDestroy(() => dragPresence.end());
+
   function handleConsider(key: string, e: CustomEvent) {
     laneItems[key] = e.detail.items;
+
+    if (e.detail.info.trigger === TRIGGERS.DRAG_STOPPED) {
+      dragPresence.end();
+    } else {
+      dragPresence.start(e.detail.info.id);
+    }
   }
 
   function handleFinalize(key: string, e: CustomEvent) {
     laneItems[key] = e.detail.items;
+    dragPresence.end();
 
     // only the lane a story lands in schedules it, the one it left only follows
     if (e.detail.info.trigger !== TRIGGERS.DROPPED_INTO_ZONE) {
