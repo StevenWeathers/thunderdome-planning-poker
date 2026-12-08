@@ -1,7 +1,8 @@
-import { Browser, Page, test as base } from "@playwright/test";
+import { Browser, BrowserContext, Page, test as base } from "@playwright/test";
 
 class UserPage {
   page: Page;
+  context: BrowserContext;
   user: {
     id: string;
     name: string;
@@ -18,6 +19,7 @@ class UserPage {
     });
     const page = await context.newPage();
     const regPage = new UserPage(page);
+    regPage.context = context;
     await regPage.loadUser(); // bootstrap the user info
 
     return regPage;
@@ -133,19 +135,21 @@ type MyFixtures = {
   guestPage: UserPage;
 };
 
+// The context is closed after the test. An open page keeps its websocket, so the next test to open the same
+// game as this user would be rejected as a duplicate session.
+const signedIn =
+  (storageState: string) =>
+  async ({ browser }: { browser: Browser }, use: (page: UserPage) => Promise<void>) => {
+    const userPage = await UserPage.create(browser, storageState);
+    await use(userPage);
+    await userPage.context.close();
+  };
+
 export const test = base.extend<MyFixtures>({
-  adminPage: async ({ browser }, use) => {
-    await use(await UserPage.create(browser, "storage/adminStorageState.json"));
-  },
-  registeredPage: async ({ browser }, use) => {
-    await use(await UserPage.create(browser, "storage/registeredStorageState.json"));
-  },
-  verifiedPage: async ({ browser }, use) => {
-    await use(await UserPage.create(browser, "storage/verifiedStorageState.json"));
-  },
-  guestPage: async ({ browser }, use) => {
-    await use(await UserPage.create(browser, "storage/guestStorageState.json"));
-  },
+  adminPage: signedIn("storage/adminStorageState.json"),
+  registeredPage: signedIn("storage/registeredStorageState.json"),
+  verifiedPage: signedIn("storage/verifiedStorageState.json"),
+  guestPage: signedIn("storage/guestStorageState.json"),
 });
 
 export { expect } from "@playwright/test";

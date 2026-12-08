@@ -10,8 +10,8 @@
     "prettier": "oxfmt --check \"**/*.ts\"",
     "prettier:fix": "oxfmt --write \"**/*.ts\"",
     "format": "npm run prettier:fix",
-    "test:api": "npx playwright test --grep \"@api\"",
-    "test:ui": "npx playwright test --grep-invert \"@api\"",
+    "test:api": "npx playwright test --project=api",
+    "test:ui": "npx playwright test --project=chromium",
     "screenshots": "npx playwright test -c playwright.screenshots.config.ts"
   },
   "devDependencies": {
