@@ -1832,6 +1832,8 @@ const it: Translation = {
   workItemChildrenInvalid: 'Gli elementi figli, compresi quelli archiviati, non sono adatti a quel tipo.',
   workItemAssigneeInvalid: 'Un assegnatario non ha accesso al progetto.',
   workItemRankError: "Impossibile spostare l'elemento.",
+  workItemDraggingBy: '{names:string} sta spostando',
+  workItemInUse: 'Qualcun altro sta spostando questo elemento.',
   workItemDeleteConfirm: 'Eliminare questo elemento e la sua cronologia? Gli elementi figli vengono conservati.',
   workItemDeleted: 'Elemento eliminato.',
   workItemDeleteError: "Impossibile eliminare l'elemento.",

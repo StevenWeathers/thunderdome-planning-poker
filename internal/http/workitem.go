@@ -719,6 +719,7 @@ func (s *Service) handleProjectItemRestore() http.HandlerFunc {
 //	@Success		200			{object}	standardJsonResponse{}
 //	@Failure		400			{object}	standardJsonResponse{}
 //	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}	"someone else is dragging the item"
 //	@Failure		500			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/items/{itemId}/rank [put]
@@ -758,6 +759,7 @@ func (s *Service) handleProjectItemRank() http.HandlerFunc {
 //	@Success		200			{object}	standardJsonResponse{}
 //	@Failure		400			{object}	standardJsonResponse{}
 //	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}	"someone else is dragging the item"
 //	@Failure		500			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/items/{itemId}/move [put]

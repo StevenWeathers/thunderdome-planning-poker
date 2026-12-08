@@ -1810,6 +1810,8 @@ const fa: Translation = {
   workItemChildrenInvalid: 'موارد فرزند آن، از جمله بایگانی‌شده‌ها، با این نوع سازگار نیستند.',
   workItemAssigneeInvalid: 'یکی از مسئولان به پروژه دسترسی ندارد.',
   workItemRankError: 'مورد کاری جابه‌جا نشد.',
+  workItemDraggingBy: '{names:string} در حال جابه‌جایی',
+  workItemInUse: 'شخص دیگری در حال جابه‌جایی این مورد کاری است.',
   workItemDeleteConfirm: 'این مورد کاری و تاریخچه آن حذف شود؟ موارد فرزند آن حفظ می‌شوند.',
   workItemDeleted: 'مورد کاری حذف شد.',
   workItemDeleteError: 'مورد کاری حذف نشد.',

@@ -39,6 +39,7 @@
   import { validateUserIsRegistered } from '../../validationUtils';
   import { AppConfig, appRoutes } from '../../config';
   import { onItemsChanged } from '../../components/workitem/itemModal';
+  import { apiErrorCode, workflowErrorMessage } from '../../components/workitem/itemLookups';
   import LL from '../../i18n/i18n-svelte';
   import { provideViewOnly } from '../../components/global/viewOnly';
 
@@ -207,8 +208,8 @@
   function handleReorder(itemId: string, afterId: string, beforeId: string) {
     xfetch(`${projectPrefix}/items/${itemId}/rank`, { method: 'PUT', body: { afterId, beforeId } })
       .then(getItems)
-      .catch(() => {
-        notifications.danger($LL.workItemRankError());
+      .catch(async error => {
+        notifications.danger(workflowErrorMessage(await apiErrorCode(error), $LL) || $LL.workItemRankError());
         getItems();
       });
   }

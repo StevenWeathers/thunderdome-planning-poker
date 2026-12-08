@@ -1179,6 +1179,11 @@ assign and reorder items. Deleting one is limited to project admins and the pers
 - Each item has a key made from the project key and a number, such as `APP-12`. Numbers are never reused.
 - Epics contain stories, bugs, tasks, spikes and custom types, which in turn contain sub-tasks. A parent is optional.
 - Drag items to reorder them. Reordering is off while the list is filtered.
+- **Who is dragging.** On the work item list, the board and the backlog, an item someone is dragging stays in place for
+  everyone else, dimmed and marked with their name, and no one else can move it until they drop it. A move made meanwhile
+  is refused with a message and the item goes back to where it is, through the API as `409` with `ITEM_LOCKED`. The hold
+  is kept in memory, never saved, and is let go of when the item is dropped, when the person leaves, or when they stop
+  renewing it for 10 seconds. Viewers can't hold items.
 - **Clone** makes a copy of an item, named "Clone of" and its title, and opens it. The copy has the original's
   description, type, priority, story points, labels, assignees and parent. You are its reporter, it takes the first
   status offered and goes to the end of the order. Sub-items, comments, attachments, links, sprint, release and dates are

@@ -1817,6 +1817,8 @@ const ru: Translation = {
   workItemChildrenInvalid: 'Дочерние элементы, включая архивные, не подходят этому типу.',
   workItemAssigneeInvalid: 'У исполнителя нет доступа к проекту.',
   workItemRankError: 'Не удалось переместить элемент.',
+  workItemDraggingBy: 'Перемещает: {names:string}',
+  workItemInUse: 'Кто-то другой перемещает этот элемент.',
   workItemDeleteConfirm: 'Удалить этот элемент и его историю? Дочерние элементы сохранятся.',
   workItemDeleted: 'Элемент удалён.',
   workItemDeleteError: 'Не удалось удалить элемент.',

@@ -12,7 +12,11 @@
   import ItemLabels from './ItemLabels.svelte';
   import BlockedBadge from './BlockedBadge.svelte';
   import ItemFlagBadge from './ItemFlagBadge.svelte';
+  import ItemDragBadge from './ItemDragBadge.svelte';
+  import { endItemDrag, itemDrags, otherHolder, startItemDrag } from './itemDrags';
+  import { claimColor } from '../retro/claims';
   import { useViewOnly } from '../global/viewOnly';
+  import { user } from '../../stores';
   import { boardColumns, type BoardColumn } from './boardColumns';
   import { canMoveStatus, itemCategories, itemCategoryName, itemLookupName } from './itemLookups';
   import { appRoutes } from '../../config';
@@ -173,6 +177,7 @@
   function handleConsider(lane: Lane, column: BoardColumn, event: CustomEvent) {
     cardsByColumn = { ...cardsByColumn, [`${lane.key}|${column.key}`]: event.detail.items };
     dragged = lane.items.find(item => item.id === event.detail.info.id) ?? null;
+    startItemDrag(event.detail.info.id);
   }
 
   // both the column left and the one entered finish a drag, only the latter holds the card
@@ -180,6 +185,7 @@
     const dropped: WorkItem[] = event.detail.items;
     cardsByColumn = { ...cardsByColumn, [`${lane.key}|${column.key}`]: dropped };
     dragged = null;
+    endItemDrag();
 
     const index = dropped.findIndex(item => item.id === event.detail.info.id);
     const item = lane.items.find(other => other.id === event.detail.info.id);
@@ -271,11 +277,20 @@
 {/snippet}
 
 {#snippet card(item: WorkItem)}
+  {@const holder = otherHolder($itemDrags, item.id, $user.id)}
   <li
-    class="rounded-lg bg-white p-3 text-gray-800 shadow dark:bg-gray-700 dark:text-gray-200"
-    class:cursor-grab={!viewOnly()}
+    class="relative rounded-lg bg-white p-3 text-gray-800 shadow dark:bg-gray-700 dark:text-gray-200"
+    class:cursor-grab={!viewOnly() && !holder}
+    class:opacity-60={holder}
+    style:outline={holder ? `2px solid ${claimColor(holder.userId)}` : undefined}
+    style:outline-offset={holder ? '2px' : undefined}
+    inert={holder ? true : undefined}
+    data-dragged-by={holder?.userId}
     data-testid="board-card"
   >
+    {#if holder}
+      <ItemDragBadge {holder} />
+    {/if}
     <div class="flex items-start gap-2">
       {#if selected && !viewOnly()}
         <input

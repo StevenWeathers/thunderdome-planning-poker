@@ -1843,6 +1843,8 @@ const de: Translation = {
   workItemChildrenInvalid: 'Die untergeordneten Elemente, auch archivierte, passen nicht zu diesem Typ.',
   workItemAssigneeInvalid: 'Eine zugewiesene Person hat keinen Zugriff auf das Projekt.',
   workItemRankError: 'Das Element konnte nicht verschoben werden.',
+  workItemDraggingBy: '{names:string} verschiebt',
+  workItemInUse: 'Jemand anderes verschiebt dieses Element gerade.',
   workItemDeleteConfirm: 'Dieses Element samt Verlauf löschen? Untergeordnete Elemente bleiben erhalten.',
   workItemDeleted: 'Gelöscht.',
   workItemDeleteError: 'Das Element konnte nicht gelöscht werden.',

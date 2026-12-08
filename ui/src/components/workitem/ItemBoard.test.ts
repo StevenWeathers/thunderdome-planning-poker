@@ -1,7 +1,8 @@
 import { render } from 'vitest-browser-svelte';
 import { page, userEvent } from 'vitest/browser';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import ItemBoard from './ItemBoard.svelte';
+import { clearItemDrags, setItemDrag } from './itemDrags';
 import { boardColumns } from './boardColumns';
 import LL from '../../i18n/i18n-svelte';
 import { get } from 'svelte/store';
@@ -167,5 +168,43 @@ describe('ItemBoard by category', () => {
       .toBeVisible();
     expect(page.getByTestId('board-column-backlog').query()).toBeNull();
     expect(page.getByTestId('board-column-category-todo').query()).toBeNull();
+  });
+});
+
+describe('ItemBoard while someone drags a card', () => {
+  function setup() {
+    render(ItemBoard, {
+      items: [item('1', 'backlog'), item('2', 'backlog')],
+      lookups,
+      projectId: 'p1',
+      onMove: vi.fn(),
+      onCreate: vi.fn(),
+    });
+  }
+
+  afterEach(() => {
+    clearItemDrags();
+  });
+
+  it('marks the card with who has it and holds it still for everyone else', async () => {
+    setItemDrag('someone', 'Ana', '1', true);
+    setup();
+
+    const cards = page.getByTestId('board-card');
+    await expect.element(page.getByTestId('item-dragging')).toHaveTextContent('Ana moving');
+    await expect.element(cards.first()).toHaveAttribute('data-dragged-by', 'someone');
+    await expect.element(cards.first()).toHaveAttribute('inert');
+    await expect.element(cards.nth(1)).not.toHaveAttribute('inert');
+    expect(page.getByTestId('item-dragging').elements()).toHaveLength(1);
+  });
+
+  it('lets go once they drop it', async () => {
+    setItemDrag('someone', 'Ana', '1', true);
+    setup();
+    await expect.element(page.getByTestId('item-dragging')).toBeVisible();
+
+    setItemDrag('someone', 'Ana', '1', false);
+
+    await expect.element(page.getByTestId('item-dragging')).not.toBeInTheDocument();
   });
 });

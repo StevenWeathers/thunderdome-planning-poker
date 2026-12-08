@@ -4,7 +4,11 @@
   import ItemBadge from '../workitem/ItemBadge.svelte';
   import ItemAssignees from '../workitem/ItemAssignees.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
+  import ItemDragBadge from '../workitem/ItemDragBadge.svelte';
+  import { endItemDrag, itemDrags, otherHolder, startItemDrag } from '../workitem/itemDrags';
+  import { claimColor } from '../retro/claims';
   import { useViewOnly } from '../global/viewOnly';
+  import { user } from '../../stores';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import type { ItemLookups, WorkItem } from '../../types/workitem';
@@ -48,10 +52,12 @@
 
   function handleConsider(event: CustomEvent) {
     rows = event.detail.items;
+    startItemDrag(event.detail.info.id);
   }
 
   // both the list left and the one entered finish a drag, only the latter holds the item
   function handleFinalize(event: CustomEvent) {
+    endItemDrag();
     const dropped: WorkItem[] = event.detail.items;
     rows = dropped;
     const index = dropped.findIndex(item => item.id === event.detail.info.id);
@@ -90,7 +96,19 @@
     onfinalize={handleFinalize}
   >
     {#each rows as item (item.id)}
-      <li class="flex flex-wrap items-center gap-3 px-3 py-2" class:cursor-grab={!viewOnly()} data-testid="plan-row">
+      {@const holder = otherHolder($itemDrags, item.id, $user.id)}
+      <li
+        class="relative flex flex-wrap items-center gap-3 px-3 py-2"
+        class:cursor-grab={!viewOnly() && !holder}
+        class:opacity-60={holder}
+        style:outline={holder ? `2px solid ${claimColor(holder.userId)}` : undefined}
+        inert={holder ? true : undefined}
+        data-dragged-by={holder?.userId}
+        data-testid="plan-row"
+      >
+        {#if holder}
+          <ItemDragBadge {holder} />
+        {/if}
         {#if !viewOnly()}
           <GripVertical class="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
         {/if}

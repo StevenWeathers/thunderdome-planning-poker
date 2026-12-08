@@ -6,7 +6,11 @@
   import ItemLabels from './ItemLabels.svelte';
   import BlockedBadge from './BlockedBadge.svelte';
   import ItemFlagBadge from './ItemFlagBadge.svelte';
+  import ItemDragBadge from './ItemDragBadge.svelte';
+  import { endItemDrag, itemDrags, otherHolder, startItemDrag } from './itemDrags';
+  import { claimColor } from '../retro/claims';
   import { useViewOnly } from '../global/viewOnly';
+  import { user } from '../../stores';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import type { Snippet } from 'svelte';
@@ -55,9 +59,11 @@
 
   function handleConsider(event: CustomEvent) {
     rows = event.detail.items;
+    startItemDrag(event.detail.info.id);
   }
 
   function handleFinalize(event: CustomEvent) {
+    endItemDrag();
     const reordered: WorkItem[] = event.detail.items;
     rows = reordered;
     if (reordered.every((item, index) => item.id === items[index]?.id)) {
@@ -80,7 +86,18 @@
   onfinalize={handleFinalize}
 >
   {#each rows as item (item.id)}
-    <li class="flex items-center gap-3 px-4 py-3 text-gray-800 dark:text-gray-200" data-testid="item-row">
+    {@const holder = otherHolder($itemDrags, item.id, $user.id)}
+    <li
+      class="relative flex items-center gap-3 px-4 py-3 text-gray-800 dark:text-gray-200"
+      class:opacity-60={holder}
+      style:outline={holder ? `2px solid ${claimColor(holder.userId)}` : undefined}
+      inert={holder ? true : undefined}
+      data-dragged-by={holder?.userId}
+      data-testid="item-row"
+    >
+      {#if holder}
+        <ItemDragBadge {holder} />
+      {/if}
       {#if sortable && !viewOnly()}
         <GripVertical class="h-4 w-4 shrink-0 cursor-grab text-gray-400" aria-hidden="true" />
       {/if}
