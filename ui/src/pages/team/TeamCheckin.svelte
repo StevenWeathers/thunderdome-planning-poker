@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount } from 'svelte';
+  import { onDestroy, onMount, tick } from 'svelte';
   import Sockette from '../../lib/sockette';
 
   import PageLayout from '../../components/PageLayout.svelte';
@@ -117,6 +117,29 @@
   let showOnlyDiscussionItems = $state(false);
   let userMap: Map<string, UserDisplay> = $state(new Map());
   let checkinDateInput: HTMLInputElement | null = $state(null);
+
+  // a link to a comment names the day and the check-in in the address, and opens its comments once it has loaded
+  let linkedCheckinId = $state('');
+  let linkedDate = '';
+
+  function readLinkedCheckin(): void {
+    const params = new URLSearchParams(window.location.search);
+    const date = params.get('date') ?? '';
+    const id = params.get('checkin') ?? '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !id) {
+      return;
+    }
+    linkedDate = date;
+    linkedCheckinId = id;
+    params.delete('date');
+    params.delete('checkin');
+    const query = params.toString();
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`,
+    );
+  }
 
   let ws: any;
 
@@ -354,6 +377,8 @@
         checkins = result.data;
         calculateCheckinStats();
         filterCheckins();
+        // the card opens its comments as it is first shown, so the link is spent once it has been
+        tick().then(() => (linkedCheckinId = ''));
       })
       .catch(function () {
         notifications.danger($LL.getCheckinsError());
@@ -718,9 +743,13 @@
       return;
     }
 
+    readLinkedCheckin();
     getTeam().then(() => {
       timezone = team.checkinTimezone || timezone;
       syncDateBounds(new Date(), timezone, true);
+      if (linkedDate) {
+        selectedDate = linkedDate;
+      }
       refreshDailyData();
     });
     getUsers();
@@ -929,6 +958,7 @@
             currentUserId={$user.id}
             {isAdmin}
             isExpanded={isCheckinExpanded(checkin)}
+            openComments={checkin.id === linkedCheckinId}
             {userMap}
             onToggleSummary={toggleCheckinSummary}
             onEdit={toggleCheckin}

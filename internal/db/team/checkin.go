@@ -381,10 +381,10 @@ func (d *CheckinService) CheckinComment(
 	}
 
 	mentioned := sanitize.MentionedUserIDs(comment, thunderdome.CheckinCommentMaxMentions)
-	d.notifyComment(ctx, teamID, userID, thunderdome.NotificationTypeCheckinMentioned, mentioned)
+	d.notifyComment(ctx, teamID, userID, thunderdome.NotificationTypeCheckinMentioned, mentioned, checkinID)
 	if parentUserID.Valid {
 		d.notifyComment(ctx, teamID, userID, thunderdome.NotificationTypeCheckinReply,
-			without([]string{strings.ToLower(parentUserID.String)}, mentioned))
+			without([]string{strings.ToLower(parentUserID.String)}, mentioned), checkinID)
 	}
 
 	return nil
@@ -397,12 +397,12 @@ func (d *CheckinService) CheckinCommentEdit(ctx context.Context, teamID string, 
 		return err
 	}
 
-	var before string
+	var before, checkinID string
 	if err := d.DB.QueryRowContext(ctx,
-		`SELECT COALESCE(cc.comment, '') FROM thunderdome.team_checkin_comment cc
+		`SELECT COALESCE(cc.comment, ''), c.id FROM thunderdome.team_checkin_comment cc
 		JOIN thunderdome.team_checkin c ON c.id = cc.checkin_id WHERE cc.id = $1 AND c.team_id = $2;`,
 		commentID, teamID,
-	).Scan(&before); err != nil && !errors.Is(err, sql.ErrNoRows) {
+	).Scan(&before, &checkinID); err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return fmt.Errorf("checkin comment lookup query error: %v", err)
 	}
 
@@ -426,7 +426,7 @@ func (d *CheckinService) CheckinCommentEdit(ctx context.Context, teamID string, 
 	// only those the edit newly mentions are told
 	d.notifyComment(ctx, teamID, userID, thunderdome.NotificationTypeCheckinMentioned,
 		without(sanitize.MentionedUserIDs(comment, thunderdome.CheckinCommentMaxMentions),
-			sanitize.MentionedUserIDs(before, thunderdome.CheckinCommentMaxMentions)))
+			sanitize.MentionedUserIDs(before, thunderdome.CheckinCommentMaxMentions)), checkinID)
 
 	return nil
 }

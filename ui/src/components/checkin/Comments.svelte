@@ -11,6 +11,8 @@
     checkin?: any;
     userMap?: Map<string, UserDisplay>;
     isAdmin?: boolean;
+    /** whether the comments start open, only read when the component is created */
+    open?: boolean;
     handleCreate?: (checkinId: string, data: { comment: string; parentId?: string }) => void;
     handleEdit?: (checkinId: string, commentId: string, data: { comment: string }) => void;
     handleDelete?: (checkinId: string, commentId: string) => void;
@@ -26,13 +28,15 @@
     checkin = {},
     userMap = new Map<string, UserDisplay>(),
     isAdmin = false,
+    open = false,
     handleCreate = () => {},
     handleEdit = () => {},
     handleDelete = () => {},
     handleReaction = () => {},
   }: Props = $props();
 
-  let showComments = $state(false);
+  // svelte-ignore state_referenced_locally
+  let showComments = $state(open);
 
   // the team can all be mentioned, as the check-in is theirs
   const people = $derived([...userMap.values()].map(person => ({ id: person.id, name: person.name })));

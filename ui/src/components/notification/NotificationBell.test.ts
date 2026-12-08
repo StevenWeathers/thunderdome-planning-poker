@@ -129,6 +129,41 @@ describe('header notifications', () => {
   });
 
   it.each([
+    [{ itemId: 'i1' }, '/retro/r9?item=i1'],
+    [{ actionId: 'a1' }, '/retro/r9?action=a1'],
+  ])('opens the comments of the retro item or action a mention is on', async (target, href) => {
+    setup([
+      {
+        ...invite,
+        type: 'RETRO_MENTIONED',
+        referenceId: 'r9',
+        data: { name: 'Sprint retro', actor: 'Sam', ...target },
+      },
+    ]);
+    await page.getByTestId('user-notifications').click();
+
+    const dialog = page.getByRole('dialog', { name: 'Notifications' });
+    await expect.element(dialog.getByRole('link', { name: /Sprint retro/ }).first()).toHaveAttribute('href', href);
+  });
+
+  it('opens the day and check-in a comment is on', async () => {
+    setup([
+      {
+        ...invite,
+        type: 'CHECKIN_MENTIONED',
+        referenceId: 't1',
+        data: { name: 'Platform crew', actor: 'Sam', checkinId: 'c1', checkinDate: '2026-12-01' },
+      },
+    ]);
+    await page.getByTestId('user-notifications').click();
+
+    const dialog = page.getByRole('dialog', { name: 'Notifications' });
+    await expect
+      .element(dialog.getByRole('link', { name: /Platform crew/ }).first())
+      .toHaveAttribute('href', '/team/t1/checkin?date=2026-12-01&checkin=c1');
+  });
+
+  it.each([
     [{ teamId: 't1', organizationId: 'o1' }, '/organization/o1/team/t1/roadmaps/r1'],
     [{ projectId: 'p1' }, '/projects/p1/roadmaps/r1'],
   ])('shows a roadmap whose health changed and leads to it', async (owner, href) => {

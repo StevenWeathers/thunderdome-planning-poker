@@ -21,6 +21,8 @@
     currentUserId: string;
     isAdmin: boolean;
     isExpanded: boolean;
+    // starts with the comments open, as a link to one does
+    openComments?: boolean;
     userMap: Map<string, UserDisplay>;
     onToggleSummary: (checkin: TeamCheckin) => void;
     onEdit: (checkin: TeamCheckin) => void;
@@ -40,6 +42,7 @@
     currentUserId,
     isAdmin,
     isExpanded,
+    openComments = false,
     userMap,
     onToggleSummary,
     onEdit,
@@ -160,6 +163,7 @@
               {checkin}
               {userMap}
               {isAdmin}
+              open={openComments}
               handleCreate={onCreateComment}
               handleEdit={onEditComment}
               handleDelete={onDeleteComment}
