@@ -58,7 +58,7 @@ test.describe("Retro action items", { tag: ["@retro"] }, () => {
     // a participant comments and the facilitator sees it arrive
     await participant.page.getByTestId("action-comments").click();
     await participant.page.getByTestId("comment-add").click();
-    await participant.page.getByRole("textbox").fill("I can take this");
+    await participant.page.getByRole("textbox", { name: "Comment", exact: true }).fill("I can take this");
     await participant.page.getByTestId("comment-submit").click();
     await expect(facilitator.page.getByTestId("action-comments")).toContainText("1");
 
