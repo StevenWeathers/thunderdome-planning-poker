@@ -79,6 +79,16 @@ func read(conn *websocket.Conn) (string, error) {
 	return string(data), err
 }
 
+// readChanged skips presence events, such as a previous test's connection closing, which can arrive first
+func readChanged(conn *websocket.Conn) (string, error) {
+	for {
+		event, err := read(conn)
+		if err != nil || strings.Contains(event, `"type":"changed"`) {
+			return event, err
+		}
+	}
+}
+
 func TestProjectLive(t *testing.T) {
 	s := newService(map[string]bool{"member": true})
 	mux := http.NewServeMux()
@@ -94,7 +104,7 @@ func TestProjectLive(t *testing.T) {
 
 		s.Publish(projectID, "someone", Change{Section: "items", ItemID: "item-1"})
 
-		event, err := read(conn)
+		event, err := readChanged(conn)
 		require.NoError(t, err)
 		assert.Contains(t, event, `"type":"changed"`)
 		assert.Contains(t, event, `"userId":"someone"`)
@@ -109,7 +119,7 @@ func TestProjectLive(t *testing.T) {
 		s.Publish("22222222-2222-4222-8222-222222222222", "someone", Change{Section: "items"})
 		s.Publish(projectID, "someone", Change{Section: "sprints"})
 
-		event, err := read(conn)
+		event, err := readChanged(conn)
 		require.NoError(t, err)
 		assert.Contains(t, event, "sprints")
 	})
