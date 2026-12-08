@@ -76,7 +76,9 @@ func (s *Service) ItemEmailClaim(
 			COALESCE(c.data->>'projectId', ''), COALESCE(c.data->>'teamId', ''), COALESCE(c.data->>'departmentId', ''),
 			COALESCE(c.data->>'organizationId', ''),
 			COALESCE(sb.id::text, ''), COALESCE(sb.name, ''), COALESCE(c.data->>'storyId', ''), COALESCE(story.name, ''),
-			COALESCE(tm.id::text, ''), COALESCE(tm.name, ''), COALESCE(rt.id::text, ''), COALESCE(rt.name, '')
+			COALESCE(tm.id::text, ''), COALESCE(tm.name, ''), COALESCE(rt.id::text, ''), COALESCE(rt.name, ''),
+			COALESCE(c.data->>'checkinId', ''), COALESCE(c.data->>'checkinDate', ''),
+			COALESCE(c.data->>'itemId', ''), COALESCE(c.data->>'actionId', '')
 		FROM claimed c
 		JOIN thunderdome.users u ON u.id = c.user_id
 		LEFT JOIN thunderdome.project_item i ON i.id = c.reference_id AND c.type <> $6
@@ -118,7 +120,8 @@ func (s *Service) ItemEmailClaim(
 			&q.ID, &q.Type, &q.UserName, &q.UserEmail, &q.Actor, &q.ItemID, &q.ItemKey, &q.ItemTitle, &q.ProjectID,
 			&q.ProjectName, &q.Status, &q.RoadmapID, &q.RoadmapName, &q.Health, &q.OwnerProjectID, &q.OwnerTeamID,
 			&q.OwnerDepartmentID, &q.OwnerOrgID, &q.StoryboardID, &q.StoryboardName, &q.StoryID, &q.StoryName,
-			&q.CheckinTeamID, &q.CheckinTeamName, &q.RetroID, &q.RetroName,
+			&q.CheckinTeamID, &q.CheckinTeamName, &q.RetroID, &q.RetroName, &q.CheckinID, &q.CheckinDate,
+			&q.RetroItemID, &q.RetroActionID,
 		); err != nil {
 			return nil, fmt.Errorf("item email claim scan error: %w", err)
 		}

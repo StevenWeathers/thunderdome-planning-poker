@@ -141,6 +141,7 @@ func TestRetroCommentMentions(t *testing.T) {
 				found = true
 				assert.Equal(t, thunderdome.NotificationTypeRetroMentioned, q.Type)
 				assert.Equal(t, "Sprint retro", q.RetroName)
+				assert.Equal(t, itemID, q.RetroItemID, "the email can open the comments of the item")
 			}
 		}
 		assert.True(t, found, "the mention is queued to be emailed")

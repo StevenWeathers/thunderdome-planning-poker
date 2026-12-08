@@ -193,6 +193,8 @@ func TestCheckinComments(t *testing.T) {
 				found = true
 				assert.Equal(t, thunderdome.NotificationTypeCheckinMentioned, q.Type)
 				assert.Equal(t, "Check-in crew", q.CheckinTeamName)
+				assert.Equal(t, checkinID, q.CheckinID, "the email can open the comments of the check-in")
+				assert.Equal(t, day, q.CheckinDate)
 				assert.Equal(t, "reader@example.com", q.UserEmail)
 			}
 		}

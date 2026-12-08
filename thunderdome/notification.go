@@ -107,10 +107,12 @@ type QueuedItemEmail struct {
 	OwnerProjectID, OwnerTeamID, OwnerDepartmentID, OwnerOrgID string
 	// StoryboardID, StoryboardName, StoryID and StoryName are of a storyboard story comment, which has no item or project
 	StoryboardID, StoryboardName, StoryID, StoryName string
-	// CheckinTeamID and CheckinTeamName are of a team check-in comment, whose owner IDs say where the team is
-	CheckinTeamID, CheckinTeamName string
-	// RetroID and RetroName are of a retro comment
-	RetroID, RetroName string
+	// CheckinTeamID and CheckinTeamName are of a team check-in comment, whose owner IDs say where the team is.
+	// CheckinID and CheckinDate are the check-in it is on and the day of it.
+	CheckinTeamID, CheckinTeamName, CheckinID, CheckinDate string
+	// RetroID and RetroName are of a retro comment. RetroItemID or RetroActionID is the feedback item or action item
+	// it is on.
+	RetroID, RetroName, RetroItemID, RetroActionID string
 }
 
 // NotificationLimit is the most notifications returned to a user, and so the most that can be marked read at once

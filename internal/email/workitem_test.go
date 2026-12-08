@@ -61,3 +61,46 @@ func TestStoryboardEmail(t *testing.T) {
 	assert.Equal(t, "storyboard/b?story=s", storyboardPath(thunderdome.QueuedItemEmail{StoryboardID: "b", StoryID: "s"}))
 	assert.Equal(t, "storyboard/b", storyboardPath(thunderdome.QueuedItemEmail{StoryboardID: "b"}))
 }
+
+func TestRetroPath(t *testing.T) {
+	tests := []struct {
+		name string
+		in   thunderdome.QueuedItemEmail
+		want string
+	}{
+		{"feedback item", thunderdome.QueuedItemEmail{RetroID: "r", RetroItemID: "i"}, "retro/r?item=i"},
+		{"action item", thunderdome.QueuedItemEmail{RetroID: "r", RetroActionID: "a"}, "retro/r?action=a"},
+		{"an old notification", thunderdome.QueuedItemEmail{RetroID: "r"}, "retro/r"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, retroPath(tt.in))
+		})
+	}
+}
+
+func TestCheckinPath(t *testing.T) {
+	tests := []struct {
+		name string
+		in   thunderdome.QueuedItemEmail
+		want string
+	}{
+		{"team", thunderdome.QueuedItemEmail{CheckinTeamID: "t", CheckinID: "c", CheckinDate: "2026-12-01"},
+			"team/t/checkin?checkin=c&date=2026-12-01"},
+		{"team of an organization",
+			thunderdome.QueuedItemEmail{CheckinTeamID: "t", OwnerOrgID: "o", CheckinID: "c", CheckinDate: "2026-12-01"},
+			"organization/o/team/t/checkin?checkin=c&date=2026-12-01"},
+		{"team of a department",
+			thunderdome.QueuedItemEmail{
+				CheckinTeamID: "t", OwnerOrgID: "o", OwnerDepartmentID: "d", CheckinID: "c", CheckinDate: "2026-12-01",
+			},
+			"organization/o/department/d/team/t/checkin?checkin=c&date=2026-12-01"},
+		{"an old notification", thunderdome.QueuedItemEmail{CheckinTeamID: "t"}, "team/t/checkin"},
+		{"without the day", thunderdome.QueuedItemEmail{CheckinTeamID: "t", CheckinID: "c"}, "team/t/checkin"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, checkinPath(tt.in))
+		})
+	}
+}
