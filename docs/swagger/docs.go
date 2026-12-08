@@ -33727,6 +33727,79 @@ const docTemplate = `{
                 }
             }
         },
+        "/retros/{retroId}/next": {
+            "post": {
+                "description": "for facilitators, starts a new retro from a completed one with the same team, template and settings, made\nby the user. Its feedback, votes and action items are not copied, the open action items of the team are\ncarried over to the new retro's introduction as they are for any retro of the team. Projects are not copied.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "retro"
+                ],
+                "summary": "Start Next Retro",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the completed retro ID",
+                        "name": "retroId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the name of the new retro",
+                        "name": "retro",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.retroNextRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Retro"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/retros/{retroId}/pages": {
             "post": {
                 "description": "for facilitators, makes a page of a completed retro's feedback and action items in a wiki such as Confluence,\nwith the user's own connection. The page is made from the retro, not from what is sent. API keys can't be used.",
@@ -50640,6 +50713,19 @@ const docTemplate = `{
                 }
             }
         },
+        "http.retroNextRequestBody": {
+            "type": "object",
+            "required": [
+                "retroName"
+            ],
+            "properties": {
+                "retroName": {
+                    "type": "string",
+                    "maxLength": 256,
+                    "example": "sprint 11 retro"
+                }
+            }
+        },
         "http.retroSettingsRequestBody": {
             "type": "object",
             "properties": {
@@ -54985,6 +55071,14 @@ const docTemplate = `{
                         "type": "string"
                     }
                 },
+                "roti": {
+                    "description": "Roti is how worthwhile the team found the retro, shown once it is completed",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.RetroRoti"
+                        }
+                    ]
+                },
                 "tagOptions": {
                     "type": "array",
                     "items": {
@@ -55274,6 +55368,20 @@ const docTemplate = `{
                     "type": "integer",
                     "maximum": 59,
                     "minimum": 0
+                }
+            }
+        },
+        "thunderdome.RetroRoti": {
+            "type": "object",
+            "properties": {
+                "counts": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "mine": {
+                    "type": "integer"
                 }
             }
         },

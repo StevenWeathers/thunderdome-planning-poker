@@ -606,7 +606,10 @@
         <SolidButton onClick={() => window.location.reload()}>{$LL.pageLoadReload()}</SolidButton>
       </div>
     {:else if currentPage}
-      <currentPage.route {...currentPage.params} {notifications} {router} {xfetch} />
+      <!-- a page reached by a link to another of its kind, such as the next retro, starts over with what it was given -->
+      {#key JSON.stringify(currentPage.params)}
+        <currentPage.route {...currentPage.params} {notifications} {router} {xfetch} />
+      {/key}
     {/if}
   </main>
 

@@ -19,6 +19,9 @@
   import VotePhase from '../../components/retro/VotePhase.svelte';
   import { isPhaseComplete, type PhaseUser } from '../../components/retro/phaseReady';
   import GroupedItems from '../../components/retro/GroupedItems.svelte';
+  import Icebreaker from '../../components/retro/Icebreaker.svelte';
+  import NextRetro from '../../components/retro/NextRetro.svelte';
+  import RotiPrompt from '../../components/retro/RotiPrompt.svelte';
   import DiscussPhase from '../../components/retro/DiscussPhase.svelte';
   import RetroActionForm from '../../components/retro/RetroActionForm.svelte';
   import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
@@ -95,6 +98,7 @@
     anonymousItems: false,
     discussionPhase: true,
     focusGroupId: '',
+    roti: { counts: [] as number[], mine: 0 },
   });
   const tagSuggestions = $derived(buildTagSuggestions(retro.tagOptions, retro.items));
   setTagSuggestions(() => tagSuggestions);
@@ -114,6 +118,8 @@
   let showBoard = $state(false);
   const showExport = $derived(retro.phase === 'completed' && !showBoard);
   let groupedItems = $state([]);
+  // the icebreaker question the facilitator is showing, -1 when none is
+  let icebreakerIndex = $state(-1);
   let JoinPassRequired = $state(false);
   let showEditRetro = $state(false);
   // text the action item form starts with, set when an action item is started for a group
@@ -340,6 +346,7 @@
       }
       case 'phase_updated':
         clearAllClaims();
+        icebreakerIndex = -1;
         let r = JSON.parse(parsedEvent.value);
         retro.items = r.items;
         retro.groups = r.groups;
@@ -430,6 +437,12 @@
         }
         break;
       }
+      case 'icebreaker_shown':
+        icebreakerIndex = JSON.parse(parsedEvent.value).index;
+        break;
+      case 'roti_updated':
+        retro.roti = { ...retro.roti, counts: JSON.parse(parsedEvent.value).counts };
+        break;
       case 'groups_updated': {
         const parsedValue = JSON.parse(parsedEvent.value);
         retro.groups = parsedValue;
@@ -644,6 +657,13 @@
         groupId,
       }),
     );
+  };
+
+  // our own score is kept here, as the server tells everyone only how the scores add up
+  const submitRoti = (score: number) => {
+    if (sendSocketEvent('roti_submit', JSON.stringify({ score })) !== false) {
+      retro.roti = { ...retro.roti, mine: score };
+    }
   };
 
   const handleMergeGroups = (fromGroupId: string, intoGroupId: string) => {
@@ -970,6 +990,9 @@
               {$LL.retroBoard()}
             {/if}
           </SolidButton>
+          {#if isFacilitator && !viewOnly}
+            <NextRetro {retroId} retroName={retro.name} {xfetch} {notifications} {router} />
+          {/if}
         {/if}
         {#if timedPhases.includes(retro.phase) && phaseTimeLimitMin > 0}
           <!-- keyed so each phase starts its own warning and ended notices -->
@@ -1070,6 +1093,9 @@
       {$LL.retroFacilitatorMovesOn()}
     </p>
   {/if}
+  {#if retro.phase === 'completed'}
+    <RotiPrompt roti={retro.roti} onScore={submitRoti} />
+  {/if}
   {#if showExport}
     <Export {retro} {notifications} {retroId} {xfetch} {isFacilitator} />
   {/if}
@@ -1104,6 +1130,7 @@
                 <ExternalLink class="w-6 h-6 md:w-8 md:h-8" />
               </a>
             </p>
+            <Icebreaker index={icebreakerIndex} {isFacilitator} {sendSocketEvent} />
           </div>
       {/if}
       <div class="grow flex">
