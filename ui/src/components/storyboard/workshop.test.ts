@@ -137,6 +137,28 @@ describe('WorkshopState', () => {
     expect(workshop.dragging).toEqual({});
   });
 
+  it('lets go of the story once, however many columns the drag passed over', () => {
+    vi.useFakeTimers();
+    try {
+      const workshop = new WorkshopState();
+      const send = vi.fn();
+      workshop.send = send;
+
+      // the columns the card is dragged across each report it, but only the one it is dropped in sees the drop
+      workshop.startDrag('s1');
+      workshop.startDrag('s1');
+      workshop.startDrag('s1');
+      workshop.endDrag();
+      send.mockClear();
+
+      vi.advanceTimersByTime(CLAIM_TTL_MS * 2);
+
+      expect(send).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('forgets a drag that is not renewed in time, and keeps one that is', () => {
     vi.useFakeTimers();
     try {

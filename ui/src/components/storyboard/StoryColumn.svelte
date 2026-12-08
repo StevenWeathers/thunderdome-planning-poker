@@ -1,8 +1,7 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte';
   import { dndzone, SOURCES, TRIGGERS } from 'svelte-dnd-action';
   import StoryCard from './StoryCard.svelte';
-  import { createDragPresence } from './dragPresence';
+  import { useWorkshop } from './workshop.svelte';
   import StoryCommentPreview from './StoryCommentPreview.svelte';
   import StoryForm from './StoryForm.svelte';
   import MoveStoryModal from './MoveStoryModal.svelte';
@@ -163,8 +162,7 @@
     );
   }
 
-  const dragPresence = createDragPresence((event, data) => sendSocketEvent(event, data));
-  onDestroy(() => dragPresence.end());
+  const workshop = useWorkshop();
 
   function handleDndConsider(e: CustomEvent) {
     const goalIndex = Number((e.target as HTMLElement)?.dataset.goalindex);
@@ -172,9 +170,9 @@
 
     // keyboard drags end with a consider event rather than a finalize
     if (e.detail.info.trigger === TRIGGERS.DRAG_STOPPED) {
-      dragPresence.end();
+      workshop.endDrag();
     } else {
-      dragPresence.start(e.detail.info.id);
+      workshop.startDrag(e.detail.info.id);
     }
 
     if (!isNaN(goalIndex) && !isNaN(columnIndex)) {
@@ -190,7 +188,7 @@
 
     // keyboard drags finalize on every move and carry on afterwards
     if (e.detail.info.source !== SOURCES.KEYBOARD) {
-      dragPresence.end();
+      workshop.endDrag();
     }
 
     if (!isNaN(goalIndex) && !isNaN(columnIndex)) {

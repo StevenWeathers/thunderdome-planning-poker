@@ -103,6 +103,7 @@ describe('StoryCard in a workshop', () => {
     renderCard(workshop);
 
     await expect.element(page.getByTestId('story-dragging')).toBeVisible();
+    await expect.element(page.getByTestId('story-dragging')).toHaveTextContent('moving');
   });
 
   it('keeps a story that is hidden from the person closed', async () => {

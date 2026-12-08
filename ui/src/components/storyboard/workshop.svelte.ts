@@ -1,6 +1,7 @@
 import { getContext, setContext } from 'svelte';
 
 import { CLAIM_TTL_MS } from '../retro/claims';
+import { createDragPresence } from './dragPresence';
 import type { StoryboardDotState, StoryboardWorkshop } from '../../types/storyboard';
 
 const followKey = 'thunderdome.storyboard.follow';
@@ -161,6 +162,21 @@ export class WorkshopState {
     } else {
       delete this.dragging[storyId];
     }
+  }
+
+  /**
+   * The person's own drag, of which there is one at a time on the whole board. Every column and lane that the card
+   * passes over reports on it, so it can't be kept by any one of them or the ones that never see the drop would keep
+   * the story held.
+   */
+  private drag = createDragPresence((type, value) => this.send(type, value));
+
+  startDrag(storyId: string) {
+    this.drag.start(storyId);
+  }
+
+  endDrag() {
+    this.drag.end();
   }
 
   /** stops the timers that forget drags, for when the board is left */

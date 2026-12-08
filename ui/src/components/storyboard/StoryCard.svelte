@@ -4,7 +4,6 @@
     Link,
     Minus,
     MessageSquareMore,
-    Move,
     Pencil,
     Plus,
     SquareCheckIcon,
@@ -23,6 +22,7 @@
   import type { StoryMove } from './focusStory';
   import { useViewOnly } from '../global/viewOnly';
   import { user } from '../../stores';
+  import { claimColor } from '../retro/claims';
   import { appRoutes } from '../../config';
   import { useWorkshop } from './workshop.svelte';
   import type { StoryboardStory, StoryboardColumn, StoryboardGoal } from '../../types/storyboard';
@@ -199,8 +199,11 @@
   style="list-style: none;"
   class:cursor-pointer={!columnOrderEditMode}
   class:cursor-not-allowed={columnOrderEditMode}
-  class:dragged-by-other={draggers.length > 0}
+  class:opacity-60={draggers.length > 0}
+  style:outline={draggers.length > 0 ? `2px solid ${claimColor(draggers[0])}` : undefined}
+  style:outline-offset={draggers.length > 0 ? '2px' : undefined}
   data-dragged-by={draggers.length > 0 ? draggers.join(' ') : undefined}
+  inert={draggers.length > 0 ? true : undefined}
   class:ring-2={isSelected || searchHit || activeHit || related}
   class:ring-red-500={isSelected}
   class:ring-orange-500={relation === 'waits-on' && !isSelected && !activeHit}
@@ -229,6 +232,16 @@
   onfocus={() => (view.hovered = story.id)}
   onblur={() => (view.hovered = null)}
 >
+  {#if draggers.length > 0}
+    <span
+      class="absolute -top-2.5 start-2 z-10 max-w-[90%] truncate px-2 py-0.5 rounded text-xs font-semibold text-white shadow"
+      style:background-color={claimColor(draggers[0])}
+      role="status"
+      data-testid="story-dragging"
+    >
+      {$LL.storyboardDraggingBy({ names: draggerNames.join(', ') })}
+    </span>
+  {/if}
   {#if selecting}
     <div class="absolute top-1 end-1 z-5 bg-white dark:bg-gray-700 rounded" data-testid="story-select-indicator">
       {#if isSelected}
@@ -294,16 +307,6 @@
               >
                 <Vote class="h-4 w-4" aria-hidden="true" />
               </a>
-            {/if}
-            {#if draggers.length > 0}
-              <span
-                class="shrink-0 inline-flex items-center text-indigo-700 dark:text-yellow-300"
-                title={$LL.storyboardDraggingBy({ names: draggerNames.join(', ') })}
-                aria-label={$LL.storyboardDraggingBy({ names: draggerNames.join(', ') })}
-                data-testid="story-dragging"
-              >
-                <Move class="h-4 w-4" aria-hidden="true" />
-              </span>
             {/if}
             {#if editors.length > 0}
               <span
@@ -436,11 +439,6 @@
 </div>
 
 <style lang="postcss">
-  /* the card someone else is dragging stays put for the rest, so it is dimmed and outlined */
-  .dragged-by-other {
-    @apply opacity-60 outline-dashed outline-2 outline-indigo-500 dark:outline-yellow-400;
-  }
-
   .story-gray {
     @apply border-gray-400;
   }

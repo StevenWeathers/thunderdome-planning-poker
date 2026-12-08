@@ -1094,6 +1094,7 @@
   });
 
   onDestroy(() => {
+    workshop.endDrag();
     workshop.clearDragTimers();
     if (ws) {
       ws.close();
