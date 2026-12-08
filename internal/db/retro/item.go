@@ -326,7 +326,7 @@ func (d *Service) ItemCommentAdd(retroID string, itemID string, userID string, c
 		return nil, err
 	}
 
-	d.notifyOfComment(context.Background(), retroID, userID, comment, "", replyTo)
+	d.notifyOfComment(context.Background(), retroID, userID, comment, "", replyTo, "itemId", itemID)
 	items := d.GetRetroItems(retroID)
 
 	return items, nil
@@ -335,12 +335,12 @@ func (d *Service) ItemCommentAdd(retroID string, itemID string, userID string, c
 // ItemCommentEdit edits the user's own retro item comment
 func (d *Service) ItemCommentEdit(retroID string, userID string, commentID string, comment string) ([]*thunderdome.RetroItem, error) {
 	comment = d.sanitizeComment(comment)
-	var before string
+	var before, itemID string
 	if err := d.DB.QueryRow(
-		`SELECT COALESCE(c.comment, '') FROM thunderdome.retro_item_comment c
+		`SELECT COALESCE(c.comment, ''), c.item_id FROM thunderdome.retro_item_comment c
 		JOIN thunderdome.retro_item i ON i.id = c.item_id WHERE c.id = $1 AND i.retro_id = $2;`,
 		commentID, retroID,
-	).Scan(&before); err != nil && !errors.Is(err, sql.ErrNoRows) {
+	).Scan(&before, &itemID); err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("retro item comment lookup query error: %v", err)
 	}
 	result, err := d.DB.Exec(
@@ -357,7 +357,7 @@ func (d *Service) ItemCommentEdit(retroID string, userID string, commentID strin
 	}
 
 	// only those the edit newly mentions are told
-	d.notifyOfComment(context.Background(), retroID, userID, comment, before, "")
+	d.notifyOfComment(context.Background(), retroID, userID, comment, before, "", "itemId", itemID)
 	items := d.GetRetroItems(retroID)
 
 	return items, nil

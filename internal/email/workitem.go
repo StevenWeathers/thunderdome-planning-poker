@@ -2,6 +2,7 @@ package email
 
 import (
 	"fmt"
+	"net/url"
 	"slices"
 
 	"github.com/matcornic/hermes/v2"
@@ -228,6 +229,20 @@ func retroEmailSummary(n thunderdome.QueuedItemEmail) string {
 	return actor + " mentioned you in a retro comment."
 }
 
+// retroPath is where the retro is in the app, relative to its address, with the comments of the feedback item or
+// action item the notification is about open
+func retroPath(n thunderdome.QueuedItemEmail) string {
+	path := "retro/" + n.RetroID
+	switch {
+	case n.RetroItemID != "":
+		return path + "?" + url.Values{"item": {n.RetroItemID}}.Encode()
+	case n.RetroActionID != "":
+		return path + "?" + url.Values{"action": {n.RetroActionID}}.Encode()
+	default:
+		return path
+	}
+}
+
 // sendRetroNotification emails a person about a comment in a retro
 func (s *Service) sendRetroNotification(n thunderdome.QueuedItemEmail) error {
 	emailBody, err := s.generateBody(
@@ -240,7 +255,7 @@ func (s *Service) sendRetroNotification(n thunderdome.QueuedItemEmail) error {
 					Button: hermes.Button{
 						Color: "#22BC66",
 						Text:  "View Retro",
-						Link:  s.Config.AppURL + "retro/" + n.RetroID,
+						Link:  s.Config.AppURL + retroPath(n),
 					},
 				},
 			},
@@ -271,17 +286,24 @@ func checkinEmailSummary(n thunderdome.QueuedItemEmail) string {
 	return actor + " mentioned you in a team check-in comment."
 }
 
-// checkinPath is where the team's check-ins are in the app, relative to its address
+// checkinPath is where the team's check-ins are in the app, relative to its address, on the day of the check-in the
+// comment is on with its comments open when they are known
 func checkinPath(n thunderdome.QueuedItemEmail) string {
+	var path string
 	switch {
 	case n.OwnerOrgID != "" && n.OwnerDepartmentID != "":
-		return "organization/" + n.OwnerOrgID + "/department/" + n.OwnerDepartmentID + "/team/" + n.CheckinTeamID +
+		path = "organization/" + n.OwnerOrgID + "/department/" + n.OwnerDepartmentID + "/team/" + n.CheckinTeamID +
 			"/checkin"
 	case n.OwnerOrgID != "":
-		return "organization/" + n.OwnerOrgID + "/team/" + n.CheckinTeamID + "/checkin"
+		path = "organization/" + n.OwnerOrgID + "/team/" + n.CheckinTeamID + "/checkin"
 	default:
-		return "team/" + n.CheckinTeamID + "/checkin"
+		path = "team/" + n.CheckinTeamID + "/checkin"
 	}
+	if n.CheckinID == "" || n.CheckinDate == "" {
+		return path
+	}
+
+	return path + "?" + url.Values{"date": {n.CheckinDate}, "checkin": {n.CheckinID}}.Encode()
 }
 
 // sendCheckinNotification emails a person about a comment on a team check-in

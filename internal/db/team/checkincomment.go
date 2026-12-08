@@ -62,18 +62,23 @@ func without(ids []string, others []string) []string {
 
 // notifyComment tells people about a comment on a team's check-ins. Only registered users on the team are told, and
 // never the one who wrote it. A newer notice of a kind replaces the last one about the same team. A failure is logged
-// and not returned, as the comment is already saved.
-func (d *CheckinService) notifyComment(ctx context.Context, teamID string, actorID string, kind string, userIDs []string) {
+// and not returned, as the comment is already saved. The check-in and its day are kept so the link can open its comments.
+func (d *CheckinService) notifyComment(ctx context.Context, teamID string, actorID string, kind string, userIDs []string,
+	checkinID string,
+) {
 	if len(userIDs) == 0 {
 		return
 	}
 
 	if _, err := d.DB.ExecContext(ctx,
 		// what is emailed is decided here, by who verified an email and what they chose, and sent by the email sender
-		`INSERT INTO thunderdome.notification (user_id, type, reference_id, data, email_pending)
-		SELECT u.id, $3::text, t.id,
+		`INSERT INTO thunderdome.notification (user_id, type, reference_id, target_id, data, email_pending)
+		SELECT u.id, $3::text, t.id, $6::uuid,
 			jsonb_build_object('actorId', $2::text, 'teamId', t.id::text,
-				'departmentId', COALESCE(t.department_id::text, ''), 'organizationId', COALESCE(t.organization_id::text, '')),
+				'departmentId', COALESCE(t.department_id::text, ''), 'organizationId', COALESCE(t.organization_id::text, ''),
+					'checkinId', $6::text, 'checkinDate', COALESCE((
+						SELECT to_char(c.checkin_date, 'YYYY-MM-DD') FROM thunderdome.team_checkin c
+						WHERE c.id = $6::uuid AND c.team_id = t.id), '')),
 			COALESCE(u.email, '') <> '' AND u.verified AND u.disabled IS NOT TRUE AND COALESCE((
 				SELECT CASE $5::text WHEN 'mentioned' THEN p.mentioned ELSE p.replies END
 				FROM thunderdome.user_item_email_preference p WHERE p.user_id = u.id), true)
@@ -81,11 +86,11 @@ func (d *CheckinService) notifyComment(ctx context.Context, teamID string, actor
 		JOIN thunderdome.users u ON u.id = ANY($4::text[]::uuid[])
 		WHERE t.id = $1 AND u.id IS DISTINCT FROM NULLIF($2, '')::uuid AND u.type <> 'GUEST'
 			AND EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = t.id AND tu.user_id = u.id)
-		ON CONFLICT (user_id, type, reference_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
+		ON CONFLICT (user_id, type, reference_id, target_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
 			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL,
 			email_pending = EXCLUDED.email_pending, email_attempts = 0, email_last_attempt_date = NULL,
 			email_last_error = ''`,
-		teamID, actorID, kind, userIDs, thunderdome.ItemEmailGroup(kind),
+		teamID, actorID, kind, userIDs, thunderdome.ItemEmailGroup(kind), checkinID,
 	); err != nil {
 		d.Logger.Ctx(ctx).Error("notify of checkin comment error", zap.Error(err), zap.String("team_id", teamID))
 	}

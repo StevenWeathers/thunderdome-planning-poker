@@ -129,7 +129,7 @@ func notify(ctx context.Context, tx *sql.Tx, itemID string, actorID string, kind
 		JOIN thunderdome.users u ON u.id = ANY($5::text[]::uuid[])
 		WHERE i.id = $1 AND u.id IS DISTINCT FROM NULLIF($2, '')::uuid AND u.type <> 'GUEST'
 			AND (u.type = 'ADMIN' OR `+project.VisibleTo("u.id")+`)
-		ON CONFLICT (user_id, type, reference_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
+		ON CONFLICT (user_id, type, reference_id, target_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
 			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL,
 			email_pending = EXCLUDED.email_pending, email_attempts = 0, email_last_attempt_date = NULL,
 			email_last_error = ''`,

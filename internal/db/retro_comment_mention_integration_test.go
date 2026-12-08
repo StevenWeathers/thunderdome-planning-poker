@@ -88,6 +88,29 @@ func TestRetroCommentMentions(t *testing.T) {
 		assert.ElementsMatch(t, []string{"owner", "present", "gone"}, names(people), "no guest, nobody of the team")
 	})
 
+	t.Run("a mention on each item or action is its own notice, a second on the same one replaces the first", func(t *testing.T) {
+		retroID := newRetro(t, team)
+		for range 2 {
+			_, err := retros.CreateRetroItem(retroID, owner, "worked", "good")
+			require.NoError(t, err)
+		}
+		items := retros.GetRetroItems(retroID)
+		require.Len(t, items, 2)
+
+		for _, item := range items {
+			_, err := retros.ItemCommentAdd(retroID, item.ID, owner, mention(present), "")
+			require.NoError(t, err)
+		}
+		_, err := retros.ItemCommentAdd(retroID, items[0].ID, owner, mention(present), "")
+		require.NoError(t, err)
+
+		targets := make([]string, 0)
+		for _, notice := range listed(present) {
+			targets = append(targets, fmt.Sprint(notice.Data["itemId"]))
+		}
+		assert.ElementsMatch(t, []string{items[0].ID, items[1].ID}, targets)
+	})
+
 	t.Run("a mention on a feedback item tells those in the retro and on its team, not the writer or others", func(t *testing.T) {
 		retroID := newRetro(t, team)
 		_, err := retros.CreateRetroItem(retroID, present, "worked", "good")
@@ -118,6 +141,7 @@ func TestRetroCommentMentions(t *testing.T) {
 				found = true
 				assert.Equal(t, thunderdome.NotificationTypeRetroMentioned, q.Type)
 				assert.Equal(t, "Sprint retro", q.RetroName)
+				assert.Equal(t, itemID, q.RetroItemID, "the email can open the comments of the item")
 			}
 		}
 		assert.True(t, found, "the mention is queued to be emailed")

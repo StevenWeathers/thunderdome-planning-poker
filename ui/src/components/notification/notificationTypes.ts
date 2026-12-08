@@ -49,7 +49,28 @@ const checkinComment = (message: (LL: TranslationFunctions, actor: string) => st
     const department = data.departmentId ? `/department/${data.departmentId}` : '';
     const organization = data.organizationId ? `${appRoutes.organization}/${data.organizationId}${department}` : '';
 
-    return organization ? `${organization}/team/${referenceId}/checkin` : `${appRoutes.team}/${referenceId}/checkin`;
+    const page = organization
+      ? `${organization}/team/${referenceId}/checkin`
+      : `${appRoutes.team}/${referenceId}/checkin`;
+    // the day and check-in the comment is on are opened when they are known
+    const query = new URLSearchParams();
+    if (data.checkinDate && data.checkinId) {
+      query.set('date', data.checkinDate);
+      query.set('checkin', data.checkinId);
+    }
+
+    return query.size ? `${page}?${query}` : page;
+  },
+});
+
+// about a comment on a retro item or action item, which is opened when it is known
+const retroComment = (message: (LL: TranslationFunctions, actor: string) => string) => ({
+  message: (LL: TranslationFunctions, _: string, data: Record<string, string>) =>
+    message(LL, data.actor || LL.commentDeletedUser()),
+  href: ({ referenceId, data }: UserNotification) => {
+    const query = data.itemId ? `?item=${data.itemId}` : data.actionId ? `?action=${data.actionId}` : '';
+
+    return `${appRoutes.retro}/${referenceId}${query}`;
   },
 });
 
@@ -90,14 +111,8 @@ export const notificationTypes: Record<string, NotificationType> = {
   CHECKIN_MENTIONED: checkinComment((LL, actor) => LL.notificationItemMentioned({ actor })),
   CHECKIN_REPLY: checkinComment((LL, actor) => LL.notificationItemReply({ actor })),
   // about a comment in a retro, whose name is shown below the message
-  RETRO_MENTIONED: {
-    message: (LL, _, data) => LL.notificationItemMentioned({ actor: data.actor || LL.commentDeletedUser() }),
-    href: ({ referenceId }) => `${appRoutes.retro}/${referenceId}`,
-  },
-  RETRO_REPLY: {
-    message: (LL, _, data) => LL.notificationItemReply({ actor: data.actor || LL.commentDeletedUser() }),
-    href: ({ referenceId }) => `${appRoutes.retro}/${referenceId}`,
-  },
+  RETRO_MENTIONED: retroComment((LL, actor) => LL.notificationItemMentioned({ actor })),
+  RETRO_REPLY: retroComment((LL, actor) => LL.notificationItemReply({ actor })),
   // the roadmap's name is shown below the message
   ROADMAP_HEALTH: {
     message: (LL, _, data) => {

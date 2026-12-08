@@ -242,7 +242,7 @@ func (s *Service) NotifyAddedToTeam(ctx context.Context, teamID string, userID s
 		LEFT JOIN thunderdome.organization_department d ON d.id = t.department_id
 		WHERE tu.team_id = $1 AND tu.user_id = $2 AND COALESCE(t.organization_id, d.organization_id) IS NOT NULL
 		-- being added again, after being removed, is news again
-		ON CONFLICT (user_id, type, reference_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
+		ON CONFLICT (user_id, type, reference_id, target_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
 			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL`,
 		teamID, userID, thunderdome.NotificationTypeTeamAdded,
 	); err != nil {
@@ -277,7 +277,7 @@ func (s *Service) NotifySupportTicketAssigned(ctx context.Context, ticketID stri
 		JOIN thunderdome.users u ON u.id = st.assigned_to
 		WHERE st.id = $1 AND u.id = $2 AND u.type = 'ADMIN' AND u.disabled IS NOT TRUE
 		-- being assigned again, after being unassigned, is news again
-		ON CONFLICT (user_id, type, reference_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
+		ON CONFLICT (user_id, type, reference_id, target_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
 			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL`,
 		ticketID, userID, thunderdome.NotificationTypeSupportTicketAssigned,
 	); err != nil {
@@ -315,7 +315,7 @@ func (s *Service) NotifyRoadmapUpdate(ctx context.Context, roadmapID string, act
 		WHERE r.id = $1 AND u.disabled IS NOT TRUE AND u.type <> 'GUEST'
 			AND u.id IS DISTINCT FROM NULLIF($2::text, '')::uuid
 			AND (u.type = 'ADMIN' OR u.id IN (`+roadmapAdmins+`) OR `+roadmapReader("u.id")+`)
-		ON CONFLICT (user_id, type, reference_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
+		ON CONFLICT (user_id, type, reference_id, target_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
 			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL,
 			email_pending = EXCLUDED.email_pending, email_attempts = 0, email_last_attempt_date = NULL,
 			email_last_error = ''`,

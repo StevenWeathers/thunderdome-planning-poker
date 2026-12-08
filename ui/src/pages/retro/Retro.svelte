@@ -9,6 +9,7 @@
   import ActionItemEdit from '../../components/retro/ActionItemEdit.svelte';
   import ActionItemMeta from '../../components/retro/ActionItemMeta.svelte';
   import ActionComments from '../../components/retro/ActionComments.svelte';
+  import ItemComments from '../../components/retro/ItemComments.svelte';
   import CarryOverActions from '../../components/retro/CarryOverActions.svelte';
   import { AppConfig, appRoutes } from '../../config';
   import { user } from '../../stores';
@@ -664,6 +665,52 @@
   const closeActionComments = () => {
     commentsActionId = '';
   };
+
+  // the feedback item whose comments are open, opened by a link to a comment
+  let commentsItemId = $state('');
+  const commentsItem = $derived(retro.items.find(i => i.id === commentsItemId));
+
+  // a link to a comment names its item or action item in the address. It is opened once the retro has loaded, then the
+  // address is left as the retro's own.
+  let linkedComment: { itemId: string; actionId: string } | null = (() => {
+    const params = new URLSearchParams(window.location.search);
+    const itemId = params.get('item') ?? '';
+    const actionId = params.get('action') ?? '';
+    if (!itemId && !actionId) {
+      return null;
+    }
+    params.delete('item');
+    params.delete('action');
+    const query = params.toString();
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`,
+    );
+
+    return { itemId, actionId };
+  })();
+  $effect(() => {
+    if (!linkedComment) {
+      return;
+    }
+    const { itemId, actionId } = linkedComment;
+    const action = actionId ? retro.actionItems.find(a => a.id === actionId) : undefined;
+    const item = itemId ? retro.items.find(i => i.id === itemId) : undefined;
+    if (action) {
+      commentsActionId = action.id;
+    } else if (item) {
+      // feedback hidden from this user while brainstorming can't be read, so neither can its comments
+      const hidden =
+        retro.phase === 'brainstorm' && retro.brainstormVisibility === 'hidden' && item.userId !== $user.id;
+      if (!hidden) {
+        commentsItemId = item.id;
+      }
+    } else {
+      return;
+    }
+    linkedComment = null;
+  });
 
   const handleUserReady = (userId: string) => () => {
     sendSocketEvent(`user_ready`, userId);
@@ -1394,6 +1441,15 @@
     handleEdit={handleActionEdit}
     handleDelete={handleActionDelete}
     action={selectedAction}
+  />
+{/if}
+
+{#if commentsItem}
+  <ItemComments
+    toggleComments={() => (commentsItemId = '')}
+    item={commentsItem}
+    users={retro.users}
+    {sendSocketEvent}
   />
 {/if}
 

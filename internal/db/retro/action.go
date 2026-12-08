@@ -392,7 +392,7 @@ func (d *Service) RetroActionCommentAdd(retroID string, actionID string, userID 
 	if err != nil {
 		d.Logger.Error("RetroActionCommentAdd error", zap.Error(err))
 	} else if rows, rowsErr := result.RowsAffected(); rowsErr == nil && rows > 0 {
-		d.notifyOfComment(context.Background(), retroID, userID, comment, "", replyTo)
+		d.notifyOfComment(context.Background(), retroID, userID, comment, "", replyTo, "actionId", actionID)
 	}
 
 	actions := d.GetRetroActions(retroID)
@@ -431,7 +431,7 @@ func (d *Service) RetroActionCommentEdit(retroID string, actionID string, commen
 	}
 
 	// only those the edit newly mentions are told
-	d.notifyOfComment(context.Background(), retroID, userID, comment, before, "")
+	d.notifyOfComment(context.Background(), retroID, userID, comment, before, "", "actionId", actionID)
 	actions := d.GetRetroActions(retroID)
 
 	return actions, nil

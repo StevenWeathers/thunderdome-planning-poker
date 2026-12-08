@@ -546,7 +546,7 @@ func (d *OrganizationService) DepartmentRenewUserInvite(
 			JOIN thunderdome.users u ON LOWER(u.email) = LOWER(i.email) AND u.type <> 'GUEST'
 			JOIN thunderdome.organization_department p ON p.id = i.department_id
 			-- a resend replaces an earlier notification, read or dismissed, with a new one
-			ON CONFLICT (user_id, type, reference_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
+			ON CONFLICT (user_id, type, reference_id, target_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
 				expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL
 		)
 		SELECT i.invite_id, i.department_id, p.name, i.email, i.role, i.created_date, i.expire_date

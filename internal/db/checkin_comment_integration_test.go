@@ -150,6 +150,24 @@ func TestCheckinComments(t *testing.T) {
 		assert.Len(t, comments()[0].Reactions, 1)
 	})
 
+	t.Run("a mention on each check-in is its own notice and names the day it was made", func(t *testing.T) {
+		first := checkin(t)
+		second := insert(`INSERT INTO thunderdome.team_checkin (team_id, user_id, today, checkin_date)
+			VALUES ($1, $2, 'more work', $3) RETURNING id`, teamID, reader, day)
+
+		for _, id := range []string{first, second, second} {
+			require.NoError(t, svc.CheckinComment(ctx, teamID, id, author,
+				fmt.Sprintf(`<p><span data-mention="%s">@r</span></p>`, reader), ""))
+		}
+
+		targets := make([]string, 0)
+		for _, notice := range listed(reader) {
+			targets = append(targets, fmt.Sprint(notice.Data["checkinId"]))
+			assert.Equal(t, day, notice.Data["checkinDate"])
+		}
+		assert.ElementsMatch(t, []string{first, second}, targets)
+	})
+
 	t.Run("a mention notifies the team, not the writer, a guest or someone off the team", func(t *testing.T) {
 		checkinID := checkin(t)
 
@@ -175,6 +193,8 @@ func TestCheckinComments(t *testing.T) {
 				found = true
 				assert.Equal(t, thunderdome.NotificationTypeCheckinMentioned, q.Type)
 				assert.Equal(t, "Check-in crew", q.CheckinTeamName)
+				assert.Equal(t, checkinID, q.CheckinID, "the email can open the comments of the check-in")
+				assert.Equal(t, day, q.CheckinDate)
 				assert.Equal(t, "reader@example.com", q.UserEmail)
 			}
 		}
