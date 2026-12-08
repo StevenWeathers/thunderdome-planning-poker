@@ -115,3 +115,54 @@ describe('Retro export publishing', () => {
     expect(page.getByRole('button', { name: 'Publish to Confluence/GitLab Wiki' }).query()).toBeNull();
   });
 });
+
+describe('Retro export of groups and what was said', () => {
+  const rich = (extra: object = {}) => ({
+    ...retro,
+    users: [
+      { id: 'u1', name: 'Ada' },
+      { id: 'u2', name: 'Grace' },
+    ],
+    groups: [{ id: 'g1', name: 'Deploys' }],
+    votes: [{ groupId: 'g1', userId: 'u2', count: 3 }],
+    items: [
+      {
+        id: '1',
+        groupId: 'g1',
+        userId: 'u1',
+        type: 'worked',
+        content: 'Fast deploys',
+        reactions: [{ reaction: '🚀', user_id: 'u2' }],
+        comments: [{ comment: '<p>Nice</p>', user_id: 'u2' }],
+      },
+    ],
+    ...extra,
+  });
+
+  it('lists the groups by votes and names who wrote and said what', async () => {
+    render(Export, { retro: rich() as any, notifications: { success: vi.fn(), danger: vi.fn() } as any });
+
+    await expect.element(page.getByTestId('retro-export-groups')).toHaveTextContent('Deploys');
+    await expect.element(page.getByTestId('retro-export-groups')).toHaveTextContent('3 votes, 1 card');
+    await expect.element(page.getByText('— Ada')).toBeVisible();
+    await expect.element(page.getByTestId('retro-export-reactions')).toHaveTextContent('Reactions: 🚀 1');
+    await expect.element(page.getByTestId('retro-export-comment')).toHaveTextContent('Grace: Nice');
+  });
+
+  it('names nobody in an anonymous retro', async () => {
+    render(Export, {
+      retro: rich({ anonymousItems: true }) as any,
+      notifications: { success: vi.fn(), danger: vi.fn() } as any,
+    });
+
+    await expect.element(page.getByTestId('retro-export-comment')).toHaveTextContent('Comments — Nice');
+    expect(page.getByText('Ada').query()).toBeNull();
+    expect(page.getByText('Grace').query()).toBeNull();
+  });
+
+  it('has no groups section without groups worth listing', async () => {
+    render(Export, { retro: retro as any, notifications: { success: vi.fn(), danger: vi.fn() } as any });
+
+    expect(page.getByTestId('retro-export-groups').query()).toBeNull();
+  });
+});

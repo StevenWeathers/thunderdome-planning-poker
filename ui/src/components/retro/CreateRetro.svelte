@@ -18,6 +18,8 @@
   import { validateUserIsAdmin } from '../../validationUtils';
   import { Crown, Lock } from '@lucide/svelte';
   import { isUnsubscribedOrganization } from '../subscription/orgSubscription';
+  import TemplateColumnPreview from './TemplateColumnPreview.svelte';
+  import { orderTemplatesByRecent } from './retroTemplateOrder';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -41,6 +43,8 @@
 
   let teams = $state([]);
   let retroTemplates = $state([]);
+  // ids of the templates of the user's latest retros, newest first
+  let recentTemplateIds = $state<string[]>([]);
   let publicTemplates = $state([]);
   let teamRetroTemplates = $state([]);
   let organizationRetroTemplates = $state([]);
@@ -299,9 +303,10 @@
   const combineRetroTemplates = () => {
     let defaultFound = false;
     // templates priority order (Team -> Organization -> Public)
-    retroTemplates = [...teamRetroTemplates, ...organizationRetroTemplates, ...publicTemplates];
+    const prioritized = [...teamRetroTemplates, ...organizationRetroTemplates, ...publicTemplates];
+    retroTemplates = orderTemplatesByRecent(prioritized, recentTemplateIds);
 
-    retroTemplates.map(temp => {
+    prioritized.map(temp => {
       // Find default template with priority order (Team -> Organization -> Public)
       if (!defaultFound && temp.defaultTemplate) {
         retroSettings.templateId = temp.id;
@@ -309,6 +314,18 @@
       }
     });
   };
+
+  // what the user picked their templates from lately, which only reorders the list so a failure is of no matter
+  function getRecentTemplates() {
+    xfetch(`/api/users/${$user.id}/retros?limit=20&offset=0`)
+      .then(res => res.json())
+      .then(result => {
+        recentTemplateIds = (result.data ?? []).map((r: { template_id?: string }) => r.template_id).filter(Boolean);
+        // not combined again, which would put back the default template over what was picked meanwhile
+        retroTemplates = orderTemplatesByRecent(retroTemplates, recentTemplateIds);
+      })
+      .catch(() => {});
+  }
 
   const updateSelectedTemplate = (event: Event) => {
     retroSettings.templateId = event.detail.id;
@@ -330,6 +347,7 @@
       getTeams();
     }
     getTemplatesPublic();
+    getRecentTemplates();
 
     // Focus the retro name input field
     retroNameTextInput.focus();
@@ -389,6 +407,7 @@
       selectedItemId={retroSettings.templateId}
       itemType="retro_template"
     />
+    <TemplateColumnPreview columns={retroTemplates.find(t => t.id === retroSettings.templateId)?.format?.columns} />
   </div>
 
   <div class="mb-4">

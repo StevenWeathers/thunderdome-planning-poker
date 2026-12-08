@@ -528,6 +528,11 @@ Facilitates an agile sprint retrospective.
 
 Retrospectives happen in phases. The first phase is the Prime Directive. You may edit or delete the retro at any time.
 
+A retro is made from a template of columns. Besides the five that come with it, Worked/Improvements/Questions,
+Start/Stop/Continue, Mad/Sad/Glad, Drop/Add/Keep/Improve and Liked/Learned/Lacked/Longed for, there are Sailboat (wind, anchor, rocks, island),
+Starfish (keep doing, less of, more of, stop doing, start doing) and Rose/Bud/Thorn. When you pick one, its columns
+are shown under the list, and the templates you used in your latest retros are listed first.
+
 1. Prime Directive  
    While the Prime Directive is shown a facilitator can show an icebreaker, a question for the team to answer out loud
    to warm up. **Show an icebreaker** picks one of 24 at random, **Shuffle** another, and everyone sees it. It is not
@@ -561,6 +566,10 @@ Retrospectives happen in phases. The first phase is the Prime Directive. You may
    comments as they are made.
 7. Done  
    The results are listed by category, ready to export or publish to Confluence or a GitLab wiki. **Retro Board** shows the board the retro was run on.
+   The results show each card with who wrote it, its reactions and comments, and a **Groups** section with the groups
+   by votes, the most voted first, and how many cards each holds. Action items show their comments too. The Markdown
+   download, **Copy Markdown** and the print view (**Export PDF**) all carry it. Who wrote a card or a comment is left
+   out of a retro that is anonymous. Publishing to Confluence or a GitLab wiki still has the cards and action items only.
    Everyone scores how worthwhile the retro was, the return on time invested (ROTI), from 1, the time was not worth
    it, to 5, very much worth it. Each person has one score and can change it. Everyone sees how the scores add up, the
    average and how many gave each, but not who gave which. The result is in the export. A facilitator can **Start next

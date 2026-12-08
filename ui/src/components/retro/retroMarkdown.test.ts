@@ -105,3 +105,109 @@ describe('retroExportFilename', () => {
     expect(retroExportFilename(name, 'md')).toBe(expected);
   });
 });
+
+describe('retroToMarkdown groups, reactions and comments', () => {
+  const labels = {
+    dueDate: 'Due',
+    fromGroup: 'From',
+    groupsTitle: 'Groups',
+    votes: (n: number) => `${n} votes`,
+    cards: (n: number) => `${n} cards`,
+    reactionsLabel: 'Reactions',
+    commentsLabel: 'Comments',
+  };
+  const full = (extra: Partial<ExportableRetro> = {}) =>
+    retro({
+      users: [
+        { id: 'u1', name: 'Ada' },
+        { id: 'u2', name: 'Grace' },
+      ],
+      groups: [{ id: 'g1', name: 'Deploys' }],
+      votes: [{ groupId: 'g1', userId: 'u1', count: 2 }],
+      items: [
+        {
+          id: '1',
+          groupId: 'g1',
+          userId: 'u1',
+          type: 'worked',
+          content: 'Fast deploys',
+          reactions: [
+            { reaction: '👍', user_id: 'u2' },
+            { reaction: '👍', user_id: 'u1' },
+          ] as any,
+          comments: [{ comment: '<p>Love <em>it</em></p>', user_id: 'u2' }] as any,
+        },
+      ],
+      ...extra,
+    });
+
+  it('shows who wrote a card, what it got and what was said', () => {
+    const markdown = retroToMarkdown(full(), 'Action Items', labels);
+
+    expect(markdown).toContain('- Fast deploys — Ada\n  - Reactions: 👍 2\n  - Comments — Grace: Love it\n');
+  });
+
+  it('lists the groups with their votes and cards', () => {
+    const markdown = retroToMarkdown(full(), 'Action Items', labels);
+
+    expect(markdown).toContain('## Groups\n\n### Deploys — 2 votes, 1 cards\n\n- Fast deploys\n\n## Action Items');
+  });
+
+  it('keeps authors and commenters out of an anonymous retro', () => {
+    const markdown = retroToMarkdown(full({ anonymousItems: true }), 'Action Items', labels);
+
+    expect(markdown).toContain('- Fast deploys\n  - Reactions: 👍 2\n  - Comments — Love it\n');
+    expect(markdown).not.toContain('Fast deploys — Ada');
+    expect(markdown).not.toContain('Grace: Love');
+  });
+
+  it('adds the comments of an action', () => {
+    const markdown = retroToMarkdown(
+      full({
+        actionItems: [
+          {
+            id: 'a1',
+            retroId: 'r1',
+            content: 'Fix it',
+            completed: true,
+            assignees: [],
+            comments: [{ comment: '<p>On it</p>', user_id: 'u1' }] as any,
+          },
+        ],
+      }),
+      'Action Items',
+      labels,
+    );
+
+    expect(markdown).toContain('- [x] Fix it\n  - Comments — Ada: On it\n');
+  });
+
+  it('keeps comment text from being read as Markdown', () => {
+    const markdown = retroToMarkdown(
+      full({
+        items: [
+          {
+            id: '1',
+            groupId: 'g1',
+            userId: 'u1',
+            type: 'worked',
+            content: 'x',
+            comments: [{ comment: '<p># not a heading</p>', user_id: 'u2' }] as any,
+          },
+        ],
+      }),
+      'Action Items',
+      labels,
+    );
+
+    expect(markdown).toContain('Grace: \\# not a heading');
+  });
+
+  it('adds nothing without the labels', () => {
+    const markdown = retroToMarkdown(full(), 'Action Items');
+
+    expect(markdown).not.toContain('Groups');
+    expect(markdown).not.toContain('Reactions');
+    expect(markdown).not.toContain('Comments');
+  });
+});
