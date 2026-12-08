@@ -58,7 +58,9 @@ test.describe("Retro action items", { tag: ["@retro"] }, () => {
     // a participant comments and the facilitator sees it arrive
     await participant.page.getByTestId("action-comments").click();
     await participant.page.getByTestId("comment-add").click();
-    await participant.page.getByRole("textbox", { name: "Comment", exact: true }).fill("I can take this");
+    await participant.page
+      .getByRole("textbox", { name: "Comment", exact: true })
+      .fill("I can take this");
     await participant.page.getByTestId("comment-submit").click();
     await expect(facilitator.page.getByTestId("action-comments")).toContainText("1");
 
@@ -66,7 +68,9 @@ test.describe("Retro action items", { tag: ["@retro"] }, () => {
     await participant.page.keyboard.press("Escape");
     await facilitator.retroNextPhaseBtn.click();
     await expect(participant.page.getByTestId("action-due-date")).toContainText("Overdue");
-    await expect(participant.page.getByRole("button", { name: /Action Comments/ })).toContainText("1");
+    await expect(participant.page.getByRole("button", { name: /Action Comments/ })).toContainText(
+      "1",
+    );
   });
 
   test("the open actions of earlier team retros are listed to be finished or dropped", async ({
