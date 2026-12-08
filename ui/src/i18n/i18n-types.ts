@@ -2657,6 +2657,23 @@ type RootTranslation = {
 	 */
 	retroNextError: string
 	/**
+	 * G​r​o​u​p​s
+	 */
+	retroExportGroups: string
+	/**
+	 * {​c​o​u​n​t​}​ ​{​{​v​o​t​e​|​v​o​t​e​s​}​}
+	 * @param {number} count
+	 */
+	retroExportVotes: RequiredParams<'count'>
+	/**
+	 * R​e​a​c​t​i​o​n​s
+	 */
+	retroExportReactions: string
+	/**
+	 * C​o​l​u​m​n​s​ ​i​n​ ​t​h​i​s​ ​t​e​m​p​l​a​t​e
+	 */
+	retroTemplateColumns: string
+	/**
 	 * T​h​a​t​ ​a​c​t​i​o​n​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​c​o​m​p​l​e​t​e​d​.​ ​P​l​e​a​s​e​ ​t​r​y​ ​a​g​a​i​n​.
 	 */
 	retroEventError: string
@@ -15154,6 +15171,22 @@ export type TranslationFunctions = {
 	 * Couldn't start the next retro.
 	 */
 	retroNextError: () => LocalizedString
+	/**
+	 * Groups
+	 */
+	retroExportGroups: () => LocalizedString
+	/**
+	 * {count} {{vote|votes}}
+	 */
+	retroExportVotes: (arg: { count: number }) => LocalizedString
+	/**
+	 * Reactions
+	 */
+	retroExportReactions: () => LocalizedString
+	/**
+	 * Columns in this template
+	 */
+	retroTemplateColumns: () => LocalizedString
 	/**
 	 * That action could not be completed. Please try again.
 	 */

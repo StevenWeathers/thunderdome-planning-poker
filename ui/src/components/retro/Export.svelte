@@ -7,6 +7,7 @@
   import LL from '../../i18n/i18n-svelte';
   import ActionItemMeta from './ActionItemMeta.svelte';
   import RotiSummary from './RotiSummary.svelte';
+  import { exportGroups, exportItem, exportComments, reactionCounts } from './retroExportModel';
   import { retroExportFilename, retroToMarkdown, type ExportableRetro } from './retroMarkdown';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -33,6 +34,11 @@
       dueDate: $LL.retroActionDueDate(),
       fromGroup: $LL.retroActionFromGroup(),
       rotiTitle: $LL.retroRotiHeading(),
+      groupsTitle: $LL.retroExportGroups(),
+      votes: (count: number) => $LL.retroExportVotes({ count }),
+      cards: (count: number) => $LL.retroGroupCardCount({ count }),
+      reactionsLabel: $LL.retroExportReactions(),
+      commentsLabel: $LL.comments(),
       rotiSummary: (average: string, count: number) => $LL.retroRotiSummary({ average, count }),
     });
 
@@ -58,6 +64,8 @@
 
   // the browser's "Save as PDF" keeps every alphabet and right-to-left text intact without a PDF library
   const exportPdf = () => window.print();
+
+  const groups = $derived(exportGroups(retro));
 </script>
 
 <div class="flex flex-col flex-grow w-full p-4 dark:text-white" data-retro-export>
@@ -94,12 +102,36 @@
                 {#each item.tags ?? [] as tag}
                   <span class="ms-1 text-sm text-gray-600 dark:text-gray-400">[{tag}]</span>
                 {/each}
+                {#if exportItem(retro, item).author}
+                  <span class="text-sm text-gray-600 dark:text-gray-400">&mdash; {exportItem(retro, item).author}</span>
+                {/if}
+                {@render details(reactionCounts(item.reactions), exportComments(retro, item.comments))}
               </li>
             {/if}
           {/each}
         </ul>
       </div>
     {/each}
+    {#if groups.length > 0}
+      <div class="mb-4" data-testid="retro-export-groups">
+        <h2 class="text-3xl font-rajdhani break-after-avoid">{$LL.retroExportGroups()}</h2>
+        {#each groups as group (group.id)}
+          <div class="ps-6 mb-3 break-inside-avoid">
+            <h3 class="text-xl font-semibold">
+              {group.title}
+              <span class="text-base font-normal text-gray-600 dark:text-gray-400">
+                &mdash; {$LL.retroExportVotes({ count: group.votes })}, {$LL.retroGroupCardCount({ count: group.items.length })}
+              </span>
+            </h3>
+            <ul class="ps-6 text-lg">
+              {#each group.items as item (item.id)}
+                <li>&bull; {item.content}</li>
+              {/each}
+            </ul>
+          </div>
+        {/each}
+      </div>
+    {/if}
     <div class="mb-4">
       <h2 class="text-3xl font-rajdhani break-after-avoid">{$LL.actionItems()}</h2>
       <ul class="ps-12 text-lg">
@@ -117,6 +149,7 @@
               </span>
             {/if}
             <ActionItemMeta action={item} />
+            {@render details([], exportComments(retro, item.comments))}
           </li>
         {/each}
       </ul>
@@ -131,6 +164,19 @@
     {/if}
   </div>
 </div>
+
+{#snippet details(reactions: ReturnType<typeof reactionCounts>, comments: ReturnType<typeof exportComments>)}
+  {#if reactions.length}
+    <div class="ps-6 text-sm text-gray-600 dark:text-gray-400" data-testid="retro-export-reactions">
+      {$LL.retroExportReactions()}: {reactions.map(r => `${r.reaction} ${r.count}`).join(', ')}
+    </div>
+  {/if}
+  {#each comments as comment}
+    <div class="ps-6 text-sm text-gray-600 dark:text-gray-400" data-testid="retro-export-comment">
+      {$LL.comments()} &mdash; {comment.author ? `${comment.author}: ` : ""}{comment.text}
+    </div>
+  {/each}
+{/snippet}
 
 {#if publishing && retroId && xfetch}
   <PublishPage

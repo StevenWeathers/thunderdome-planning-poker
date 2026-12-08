@@ -152,4 +152,34 @@ describe('CreateRetro component', () => {
     expect(notifications.danger).toHaveBeenCalledWith('Phase Time Limit minutes must be between 0-59');
     expect(xfetch).not.toHaveBeenCalledWith('/api/users/user-1/retros', expect.anything());
   });
+
+  it('previews the columns of the template, and looks at the latest retros to put its templates first', async () => {
+    const xfetch = vi.fn((endpoint: string) => {
+      const data =
+        endpoint === '/api/retro-templates/public'
+          ? [
+              {
+                id: 'template-1',
+                name: 'Default',
+                defaultTemplate: true,
+                format: {
+                  columns: [
+                    { name: 'wind', label: 'Wind', color: 'green', icon: '' },
+                    { name: 'anchor', label: 'Anchor', color: 'red', icon: '' },
+                  ],
+                },
+              },
+              { id: 'template-2', name: 'Other', format: { columns: [] } },
+            ]
+          : endpoint.startsWith('/api/users/user-1/retros')
+            ? [{ id: 'r1', template_id: 'template-2' }]
+            : [];
+      return Promise.resolve({ json: () => Promise.resolve({ data }) } as Response);
+    });
+    render(CreateRetro, { xfetch, notifications, router });
+
+    await expect.element(page.getByTestId('retro-template-preview')).toHaveTextContent('Wind');
+    await expect.element(page.getByTestId('retro-template-preview')).toHaveTextContent('Anchor');
+    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/users/user-1/retros?limit=20&offset=0'));
+  });
 });
