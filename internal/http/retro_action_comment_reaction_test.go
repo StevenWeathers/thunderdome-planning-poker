@@ -80,7 +80,7 @@ func TestHandleRetroActionCommentReactionAdd(t *testing.T) {
 			s := &Service{RetroDataSvc: stub, Logger: otelzap.New(zap.NewNop())}
 			w := httptest.NewRecorder()
 
-			s.handleRetroActionCommentReactionAdd()(w, newReactionRequest(http.MethodPost, tt.body))
+			s.handleRetroActionCommentReactionAdd(nil)(w, newReactionRequest(http.MethodPost, tt.body))
 
 			assert.Equal(t, tt.wantStatus, w.Code)
 			assert.Equal(t, tt.wantAdded, stub.added)
@@ -110,7 +110,7 @@ func TestHandleRetroActionCommentReactionDelete(t *testing.T) {
 			s := &Service{RetroDataSvc: stub, Logger: otelzap.New(zap.NewNop())}
 			w := httptest.NewRecorder()
 
-			s.handleRetroActionCommentReactionDelete()(w, newReactionRequest(http.MethodDelete, ""))
+			s.handleRetroActionCommentReactionDelete(nil)(w, newReactionRequest(http.MethodDelete, ""))
 
 			assert.Equal(t, tt.wantStatus, w.Code)
 			assert.Equal(t, reactionTestID, stub.deleted)

@@ -36,6 +36,9 @@ definitions:
       content:
         example: update documentation
         type: string
+      dueDate:
+        example: "2027-03-01"
+        type: string
     required:
     - content
     type: object
@@ -4510,6 +4513,15 @@ definitions:
       completed:
         type: boolean
       content:
+        type: string
+      dueDate:
+        description: DueDate is a YYYY-MM-DD date, empty when the action has none
+        type: string
+      groupId:
+        description: GroupID and GroupName are the group of feedback the action came
+          out of, empty when it came from none
+        type: string
+      groupName:
         type: string
       id:
         type: string
@@ -32115,6 +32127,10 @@ paths:
         in: query
         name: completed
         type: boolean
+      - description: Leave out the actions of this retro
+        in: query
+        name: excludeRetroId
+        type: string
       produces:
       - application/json
       responses:

@@ -17,6 +17,7 @@
   import ActionComments from '../components/retro/ActionComments.svelte';
   import ActionItemAssignees from '../components/retro/ActionItemAssignees.svelte';
   import ActionItemEdit from '../components/retro/ActionItemEdit.svelte';
+  import ActionItemMeta from '../components/retro/ActionItemMeta.svelte';
   import ActionsMenu from '../components/global/ActionsMenu.svelte';
   import BoxList from '../components/BoxList.svelte';
   import HollowButton from '../components/global/HollowButton.svelte';
@@ -431,6 +432,7 @@
       body: {
         content: action.content,
         completed: action.completed,
+        dueDate: action.dueDate,
       },
     })
       .then(function () {
@@ -808,6 +810,7 @@
                           >
                             {action.content}
                           </p>
+                          <ActionItemMeta {action} />
                         </div>
                       </div>
                     </div>

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -33,6 +34,10 @@ var (
 	ErrRetroItemNotAllowed = errors.New("RETRO_ITEM_NOT_ALLOWED")
 	// ErrRetroGroupNotDiscussable is returned when the group is not one of the retro's or the retro is not discussing
 	ErrRetroGroupNotDiscussable = errors.New("RETRO_GROUP_NOT_DISCUSSABLE")
+	// ErrRetroActionDueDateInvalid is returned when an action item's due date is not a YYYY-MM-DD date
+	ErrRetroActionDueDateInvalid = errors.New("RETRO_ACTION_DUE_DATE_INVALID")
+	// ErrRetroActionGroupInvalid is returned when an action item names a group that is not one of the retro's
+	ErrRetroActionGroupInvalid = errors.New("RETRO_ACTION_GROUP_INVALID")
 	// ErrRetroPhaseLocked is returned when an action is refused because the retro is not in the phase it belongs to
 	ErrRetroPhaseLocked = errors.New("RETRO_PHASE_LOCKED")
 	// ErrRetroItemInvalid is returned when a retro item has no content
@@ -146,12 +151,17 @@ type RetroGroup struct {
 
 // RetroAction is an action the team can take based on retro feedback
 type RetroAction struct {
-	RetroID   string                `json:"retroId,omitempty"`
-	TeamID    string                `json:"teamId,omitempty"`
-	TeamName  string                `json:"teamName,omitempty"`
-	ID        string                `json:"id" db:"id"`
-	Content   string                `json:"content" db:"content"`
-	Completed bool                  `json:"completed" db:"completed"`
+	RetroID   string `json:"retroId,omitempty"`
+	TeamID    string `json:"teamId,omitempty"`
+	TeamName  string `json:"teamName,omitempty"`
+	ID        string `json:"id" db:"id"`
+	Content   string `json:"content" db:"content"`
+	Completed bool   `json:"completed" db:"completed"`
+	// DueDate is a YYYY-MM-DD date, empty when the action has none
+	DueDate string `json:"dueDate"`
+	// GroupID and GroupName are the group of feedback the action came out of, empty when it came from none
+	GroupID   string                `json:"groupId"`
+	GroupName string                `json:"groupName"`
 	Comments  []*RetroActionComment `json:"comments"`
 	Assignees []*User               `json:"assignees"`
 }
@@ -372,4 +382,21 @@ func (f RetroFlowSettings) Anonymous() bool {
 // Discussion is whether the settings give the retro a discussion phase, which a new retro has unless it says otherwise
 func (f RetroFlowSettings) Discussion() bool {
 	return f.DiscussionPhase == nil || *f.DiscussionPhase
+}
+
+// RetroActionDueDateLayout is how an action item's due date is written
+const RetroActionDueDateLayout = "2006-01-02"
+
+// ParseRetroActionDueDate trims a due date and checks it is a real YYYY-MM-DD date, empty meaning no due date
+func ParseRetroActionDueDate(dueDate string) (string, error) {
+	dueDate = strings.TrimSpace(dueDate)
+	if dueDate == "" {
+		return "", nil
+	}
+	parsed, err := time.Parse(RetroActionDueDateLayout, dueDate)
+	if err != nil {
+		return "", ErrRetroActionDueDateInvalid
+	}
+
+	return parsed.Format(RetroActionDueDateLayout), nil
 }

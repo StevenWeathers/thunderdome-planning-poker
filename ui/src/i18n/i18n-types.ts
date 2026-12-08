@@ -2010,6 +2010,64 @@ type RootTranslation = {
 	 */
 	retroDiscussAddAction: string
 	/**
+	 * D​u​e​ ​d​a​t​e
+	 */
+	retroActionDueDate: string
+	/**
+	 * D​u​e​ ​{​d​a​t​e​}
+	 * @param {unknown} date
+	 */
+	retroActionDueOn: RequiredParams<'date'>
+	/**
+	 * O​v​e​r​d​u​e
+	 */
+	retroActionOverdue: string
+	/**
+	 * F​r​o​m​ ​g​r​o​u​p
+	 */
+	retroActionFromGroup: string
+	/**
+	 * N​o​ ​g​r​o​u​p
+	 */
+	retroActionNoGroup: string
+	/**
+	 * S​h​o​w​ ​{​r​e​m​a​i​n​i​n​g​}​ ​m​o​r​e
+	 * @param {number} remaining
+	 */
+	retroCarryOverShowMore: RequiredParams<'remaining'>
+	/**
+	 * O​p​e​n​ ​f​r​o​m​ ​e​a​r​l​i​e​r​ ​r​e​t​r​o​s
+	 */
+	retroCarryOverTitle: string
+	/**
+	 * M​a​r​k​ ​e​a​c​h​ ​a​s​ ​d​o​n​e​,​ ​k​e​e​p​ ​i​t​ ​o​p​e​n​ ​f​o​r​ ​n​e​x​t​ ​t​i​m​e​,​ ​o​r​ ​d​r​o​p​ ​i​t​.
+	 */
+	retroCarryOverHelp: string
+	/**
+	 * D​o​n​e
+	 */
+	retroCarryOverDone: string
+	/**
+	 * K​e​e​p
+	 */
+	retroCarryOverKeep: string
+	/**
+	 * D​r​o​p
+	 */
+	retroCarryOverDrop: string
+	/**
+	 * K​e​p​t​ ​o​p​e​n
+	 */
+	retroCarryOverKept: string
+	/**
+	 * D​r​o​p​ ​t​h​i​s​ ​a​c​t​i​o​n​ ​i​t​e​m​?
+	 */
+	retroCarryOverDropConfirm: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​o​p​e​n​ ​a​c​t​i​o​n​ ​i​t​e​m​s
+	 */
+	retroCarryOverLoadError: string
+	/**
 	 * B​a​c​k​ ​t​o​ ​t​h​e​ ​g​r​o​u​p​ ​b​e​i​n​g​ ​d​i​s​c​u​s​s​e​d
 	 */
 	retroDiscussBackToFocus: string
@@ -13969,6 +14027,62 @@ export type TranslationFunctions = {
 	 * Add an action item for this group
 	 */
 	retroDiscussAddAction: () => LocalizedString
+	/**
+	 * Due date
+	 */
+	retroActionDueDate: () => LocalizedString
+	/**
+	 * Due {date}
+	 */
+	retroActionDueOn: (arg: { date: unknown }) => LocalizedString
+	/**
+	 * Overdue
+	 */
+	retroActionOverdue: () => LocalizedString
+	/**
+	 * From group
+	 */
+	retroActionFromGroup: () => LocalizedString
+	/**
+	 * No group
+	 */
+	retroActionNoGroup: () => LocalizedString
+	/**
+	 * Show {remaining} more
+	 */
+	retroCarryOverShowMore: (arg: { remaining: number }) => LocalizedString
+	/**
+	 * Open from earlier retros
+	 */
+	retroCarryOverTitle: () => LocalizedString
+	/**
+	 * Mark each as done, keep it open for next time, or drop it.
+	 */
+	retroCarryOverHelp: () => LocalizedString
+	/**
+	 * Done
+	 */
+	retroCarryOverDone: () => LocalizedString
+	/**
+	 * Keep
+	 */
+	retroCarryOverKeep: () => LocalizedString
+	/**
+	 * Drop
+	 */
+	retroCarryOverDrop: () => LocalizedString
+	/**
+	 * Kept open
+	 */
+	retroCarryOverKept: () => LocalizedString
+	/**
+	 * Drop this action item?
+	 */
+	retroCarryOverDropConfirm: () => LocalizedString
+	/**
+	 * Failed to load the open action items
+	 */
+	retroCarryOverLoadError: () => LocalizedString
 	/**
 	 * Back to the group being discussed
 	 */

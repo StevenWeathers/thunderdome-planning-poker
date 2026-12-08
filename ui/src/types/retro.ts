@@ -36,6 +36,11 @@ export type RetroAction = {
   comments: Array<RetroActionComment>;
   completed: boolean;
   content: string;
+  // YYYY-MM-DD, empty when the action has no due date
+  dueDate?: string;
+  // the group of feedback the action came out of, empty when it came from none
+  groupId?: string;
+  groupName?: string;
   assignees: Array<RetroUser>;
   id: string;
   retroId: string;

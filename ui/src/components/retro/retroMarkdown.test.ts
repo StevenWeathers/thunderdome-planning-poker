@@ -68,6 +68,34 @@ describe('retroToMarkdown', () => {
   });
 });
 
+describe('retroToMarkdown action details', () => {
+  const withAction = (action: object) =>
+    retro({
+      actionItems: [
+        { id: 'a1', retroId: 'r1', content: 'Fix deploys', completed: false, comments: [], assignees: [], ...action },
+      ],
+    });
+
+  it('adds the due date and the group the action came from', () => {
+    const markdown = retroToMarkdown(withAction({ dueDate: '2027-03-01', groupName: 'Slow CI' }), 'Action Items');
+
+    expect(markdown).toContain('- [ ] Fix deploys (Due date: 2027-03-01; From group: Slow CI)\n');
+  });
+
+  it('uses the labels it is given and keeps the group as plain text', () => {
+    const markdown = retroToMarkdown(withAction({ groupName: '<b>CI</b>' }), 'Action Items', {
+      dueDate: 'Fällig',
+      fromGroup: 'Aus Gruppe',
+    });
+
+    expect(markdown).toContain('- [ ] Fix deploys (Aus Gruppe: \\<b\\>CI\\</b\\>)\n');
+  });
+
+  it('adds nothing for an action without either', () => {
+    expect(retroToMarkdown(withAction({}), 'Action Items')).toContain('- [ ] Fix deploys\n');
+  });
+});
+
 describe('retroExportFilename', () => {
   it.each([
     ['Sprint 12: wrap-up!', 'Sprint_12_wrap-up-retro.md'],

@@ -277,8 +277,9 @@ func (s *Service) UserUnMarkReady(ctx context.Context, RetroID string, UserID st
 // GroupItem changes a retro item's group_id
 func (s *Service) GroupItem(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
 	var rs struct {
-		ItemID  string `json:"itemId"`
-		GroupID string `json:"groupId"`
+		ItemID    string   `json:"itemId"`
+		GroupID   string   `json:"groupId"`
+		Assignees []string `json:"assignees"`
 	}
 	err := json.Unmarshal([]byte(EventValue), &rs)
 	if err != nil {
@@ -408,8 +409,9 @@ func (s *Service) itemEditAccess(ctx context.Context, retroID string, userID str
 // GroupNameChange changes a retro group's name
 func (s *Service) GroupNameChange(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
 	var rs struct {
-		GroupID string `json:"groupId"`
-		Name    string `json:"name"`
+		GroupID   string   `json:"groupId"`
+		Assignees []string `json:"assignees"`
+		Name      string   `json:"name"`
 	}
 	err := json.Unmarshal([]byte(EventValue), &rs)
 	if err != nil {
@@ -435,7 +437,8 @@ func (s *Service) GroupNameChange(ctx context.Context, RetroID string, UserID st
 // GroupUserVote handles a users vote for an item group
 func (s *Service) GroupUserVote(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
 	var rs struct {
-		GroupID string `json:"groupId"`
+		GroupID   string   `json:"groupId"`
+		Assignees []string `json:"assignees"`
 	}
 	err := json.Unmarshal([]byte(EventValue), &rs)
 	if err != nil {
@@ -456,7 +459,8 @@ func (s *Service) GroupUserVote(ctx context.Context, RetroID string, UserID stri
 // GroupUserSubtractVote handles removing a users vote from an item group
 func (s *Service) GroupUserSubtractVote(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
 	var rs struct {
-		GroupID string `json:"groupId"`
+		GroupID   string   `json:"groupId"`
+		Assignees []string `json:"assignees"`
 	}
 	err := json.Unmarshal([]byte(EventValue), &rs)
 	if err != nil {
@@ -477,14 +481,17 @@ func (s *Service) GroupUserSubtractVote(ctx context.Context, RetroID string, Use
 // CreateAction creates a retro action
 func (s *Service) CreateAction(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
 	var rs struct {
-		Content string `json:"content"`
+		Content   string   `json:"content"`
+		DueDate   string   `json:"dueDate"`
+		GroupID   string   `json:"groupId"`
+		Assignees []string `json:"assignees"`
 	}
 	err := json.Unmarshal([]byte(EventValue), &rs)
 	if err != nil {
 		return nil, nil, err, false
 	}
 
-	items, err := s.RetroService.CreateRetroAction(RetroID, UserID, rs.Content)
+	items, err := s.RetroService.CreateRetroAction(RetroID, UserID, strings.TrimSpace(rs.Content), rs.DueDate, rs.GroupID, rs.Assignees)
 	if err != nil {
 		return nil, nil, err, false
 	}
@@ -498,16 +505,17 @@ func (s *Service) CreateAction(ctx context.Context, RetroID string, UserID strin
 // UpdateAction updates a retro action
 func (s *Service) UpdateAction(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
 	var rs struct {
-		ActionID  string `json:"id"`
-		Completed bool   `json:"completed"`
-		Content   string `json:"content"`
+		ActionID  string  `json:"id"`
+		Completed bool    `json:"completed"`
+		Content   string  `json:"content"`
+		DueDate   *string `json:"dueDate"`
 	}
 	err := json.Unmarshal([]byte(EventValue), &rs)
 	if err != nil {
 		return nil, nil, err, false
 	}
 
-	items, err := s.RetroService.UpdateRetroAction(RetroID, rs.ActionID, rs.Content, rs.Completed)
+	items, err := s.RetroService.UpdateRetroAction(RetroID, rs.ActionID, rs.Content, rs.Completed, rs.DueDate)
 	if err != nil {
 		return nil, nil, err, false
 	}
@@ -930,7 +938,8 @@ func (s *Service) GroupEditEnd(ctx context.Context, RetroID string, UserID strin
 // FocusGroup has everyone look at a group while the retro is discussing, and starts the group's time over
 func (s *Service) FocusGroup(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
 	var rs struct {
-		GroupID string `json:"groupId"`
+		GroupID   string   `json:"groupId"`
+		Assignees []string `json:"assignees"`
 	}
 	err := json.Unmarshal([]byte(EventValue), &rs)
 	if err != nil {
@@ -968,6 +977,15 @@ func (s *Service) GroupDiscussed(ctx context.Context, RetroID string, UserID str
 
 	discussed, _ := json.Marshal(rs)
 	msg := wshub.CreateSocketEvent("group_discussed", string(discussed), "")
+
+	return nil, msg, nil, false
+}
+
+// ActionsRefresh sends everyone the retro's actions as they are now, after a change made outside the socket such
+// as an action comment
+func (s *Service) ActionsRefresh(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
+	updatedItems, _ := json.Marshal(s.RetroService.GetRetroActions(RetroID))
+	msg := wshub.CreateSocketEvent("action_updated", string(updatedItems), "")
 
 	return nil, msg, nil, false
 }

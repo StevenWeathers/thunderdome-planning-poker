@@ -62,9 +62,10 @@ type RetroDataSvc interface {
 	MarkUserReady(retroID string, userID string) ([]string, error)
 	UnmarkUserReady(retroID string, userID string) ([]string, error)
 
-	CreateRetroAction(retroID string, userID string, content string) ([]*thunderdome.RetroAction, error)
-	UpdateRetroAction(retroID string, actionID string, content string, completed bool) (Actions []*thunderdome.RetroAction, DeleteError error)
+	CreateRetroAction(retroID string, userID string, content string, dueDate string, groupID string, assigneeIDs []string) ([]*thunderdome.RetroAction, error)
+	UpdateRetroAction(retroID string, actionID string, content string, completed bool, dueDate *string) (Actions []*thunderdome.RetroAction, DeleteError error)
 	DeleteRetroAction(retroID string, userID string, actionID string) ([]*thunderdome.RetroAction, error)
+	GetRetroActions(retroID string) []*thunderdome.RetroAction
 	RetroActionAssigneeAdd(retroID string, actionID string, userID string) ([]*thunderdome.RetroAction, error)
 	RetroActionAssigneeDelete(retroID string, actionID string, userID string) ([]*thunderdome.RetroAction, error)
 
@@ -172,6 +173,7 @@ func New(
 		"delete_action":                s.DeleteAction,
 		"action_assignee_add":          s.ActionAddAssignee,
 		"action_assignee_remove":       s.ActionRemoveAssignee,
+		"actions_refresh":              s.ActionsRefresh,
 		"advance_phase":                s.AdvancePhase,
 		"phase_time_ran_out":           s.PhaseTimeout,
 		"phase_time_extend":            s.PhaseTimeExtend,
