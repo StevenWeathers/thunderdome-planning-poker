@@ -14,7 +14,7 @@ describe('RetroActionForm component', () => {
     await userEvent.fill(field(), 'Fix the deploys');
     await userEvent.keyboard('{Enter}');
 
-    expect(onsubmit).toHaveBeenCalledWith('Fix the deploys');
+    expect(onsubmit).toHaveBeenCalledWith('Fix the deploys', { dueDate: '', groupId: '' });
     await expect.element(field()).toHaveValue('');
   });
 
@@ -26,7 +26,7 @@ describe('RetroActionForm component', () => {
     await expect.element(field()).toHaveFocus();
     await userEvent.keyboard('make them faster{Enter}');
 
-    expect(onsubmit).toHaveBeenCalledWith('Deploys: make them faster');
+    expect(onsubmit).toHaveBeenCalledWith('Deploys: make them faster', { dueDate: '', groupId: '' });
   });
 
   it('starts over each time it is given text', async () => {
@@ -36,5 +36,50 @@ describe('RetroActionForm component', () => {
     await view.rerender({ draft: { text: 'Deploys: ' } });
 
     await expect.element(field()).toHaveValue('Deploys: ');
+  });
+
+  it('sends the due date and clears it with the rest of the form', async () => {
+    const onsubmit = vi.fn();
+    render(RetroActionForm, { onsubmit });
+
+    await userEvent.fill(page.getByLabelText('Due date'), '2027-03-01');
+    await userEvent.fill(field(), 'Fix the deploys');
+    await userEvent.keyboard('{Enter}');
+
+    expect(onsubmit).toHaveBeenCalledWith('Fix the deploys', { dueDate: '2027-03-01', groupId: '' });
+    await expect.element(page.getByLabelText('Due date')).toHaveValue('');
+  });
+
+  it('offers no group choice when there are no groups', async () => {
+    render(RetroActionForm, { onsubmit: vi.fn() });
+
+    await expect.element(page.getByLabelText('From group')).not.toBeInTheDocument();
+  });
+
+  it('picks the group a draft comes from and sends it', async () => {
+    const onsubmit = vi.fn();
+    const groups = [
+      { id: 'g1', name: 'Slow CI' },
+      { id: 'g2', name: 'Meetings' },
+    ];
+    render(RetroActionForm, { onsubmit, groups, draft: { text: 'Slow CI: ', groupId: 'g1' } });
+
+    await expect.element(page.getByLabelText('From group')).toHaveValue('g1');
+    await userEvent.keyboard('cache it{Enter}');
+
+    expect(onsubmit).toHaveBeenCalledWith('Slow CI: cache it', { dueDate: '', groupId: 'g1' });
+    await expect.element(page.getByLabelText('From group')).toHaveValue('');
+  });
+
+  it('lets the group be chosen without a draft and ignores a draft group that is gone', async () => {
+    const onsubmit = vi.fn();
+    const groups = [{ id: 'g2', name: 'Meetings' }];
+    render(RetroActionForm, { onsubmit, groups, draft: { text: 'x: ', groupId: 'gone' } });
+
+    await expect.element(page.getByLabelText('From group')).toHaveValue('');
+    await page.getByLabelText('From group').selectOptions('g2');
+    await userEvent.keyboard('go{Enter}');
+
+    expect(onsubmit).toHaveBeenCalledWith('x: go', { dueDate: '', groupId: 'g2' });
   });
 });

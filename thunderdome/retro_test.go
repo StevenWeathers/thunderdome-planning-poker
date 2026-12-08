@@ -70,3 +70,29 @@ func TestRetroFlowSettingsDiscussion(t *testing.T) {
 	assert.True(t, RetroFlowSettings{DiscussionPhase: &yes}.Discussion())
 	assert.False(t, RetroFlowSettings{DiscussionPhase: &no}.Discussion())
 }
+
+func TestParseRetroActionDueDate(t *testing.T) {
+	tests := []struct {
+		name    string
+		input   string
+		want    string
+		wantErr error
+	}{
+		{"none", "", "", nil},
+		{"blank is none", "   ", "", nil},
+		{"a date", "2027-03-01", "2027-03-01", nil},
+		{"trimmed", " 2027-03-01 ", "2027-03-01", nil},
+		{"leap day", "2028-02-29", "2028-02-29", nil},
+		{"not a leap year", "2027-02-29", "", ErrRetroActionDueDateInvalid},
+		{"wrong order", "01-03-2027", "", ErrRetroActionDueDateInvalid},
+		{"has a time", "2027-03-01T10:00:00Z", "", ErrRetroActionDueDateInvalid},
+		{"words", "tomorrow", "", ErrRetroActionDueDateInvalid},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := ParseRetroActionDueDate(tt.input)
+			assert.Equal(t, tt.want, got)
+			assert.ErrorIs(t, err, tt.wantErr)
+		})
+	}
+}

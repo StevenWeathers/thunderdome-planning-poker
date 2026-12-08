@@ -40774,6 +40774,12 @@ const docTemplate = `{
                         "description": "Only completed retro actions",
                         "name": "completed",
                         "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Leave out the actions of this retro",
+                        "name": "excludeRetroId",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -48629,6 +48635,10 @@ const docTemplate = `{
                 "content": {
                     "type": "string",
                     "example": "update documentation"
+                },
+                "dueDate": {
+                    "type": "string",
+                    "example": "2027-03-01"
                 }
             }
         },
@@ -55017,6 +55027,17 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "content": {
+                    "type": "string"
+                },
+                "dueDate": {
+                    "description": "DueDate is a YYYY-MM-DD date, empty when the action has none",
+                    "type": "string"
+                },
+                "groupId": {
+                    "description": "GroupID and GroupName are the group of feedback the action came out of, empty when it came from none",
+                    "type": "string"
+                },
+                "groupName": {
                     "type": "string"
                 },
                 "id": {

@@ -644,11 +644,11 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("DELETE "+prefix+"/api/retros/{retroId}/actions/{actionId}", a.userOnly(a.retroUserOnly(a.handleRetroActionDelete(retroSvc))))
 		router.Handle("POST "+prefix+"/api/retros/{retroId}/actions/{actionId}/assignees", a.userOnly(a.retroUserOnly(a.handleRetroActionAssigneeAdd(retroSvc))))
 		router.Handle("DELETE "+prefix+"/api/retros/{retroId}/actions/{actionId}/assignees", a.userOnly(a.retroUserOnly(a.handleRetroActionAssigneeRemove(retroSvc))))
-		router.Handle("POST "+prefix+"/api/retros/{retroId}/actions/{actionId}/comments", a.userOnly(a.retroUserOnly(a.handleRetroActionCommentAdd())))
-		router.Handle("PUT "+prefix+"/api/retros/{retroId}/actions/{actionId}/comments/{commentId}", a.userOnly(a.retroUserOnly(a.handleRetroActionCommentEdit())))
-		router.Handle("DELETE "+prefix+"/api/retros/{retroId}/actions/{actionId}/comments/{commentId}", a.userOnly(a.retroUserOnly(a.handleRetroActionCommentDelete())))
-		router.Handle("POST "+prefix+"/api/retros/{retroId}/actions/{actionId}/comments/{commentId}/reactions", a.userOnly(a.retroUserOnly(a.handleRetroActionCommentReactionAdd())))
-		router.Handle("DELETE "+prefix+"/api/retros/{retroId}/actions/{actionId}/comments/{commentId}/reactions/{reactionId}", a.userOnly(a.retroUserOnly(a.handleRetroActionCommentReactionDelete())))
+		router.Handle("POST "+prefix+"/api/retros/{retroId}/actions/{actionId}/comments", a.userOnly(a.retroUserOnly(a.handleRetroActionCommentAdd(retroSvc))))
+		router.Handle("PUT "+prefix+"/api/retros/{retroId}/actions/{actionId}/comments/{commentId}", a.userOnly(a.retroUserOnly(a.handleRetroActionCommentEdit(retroSvc))))
+		router.Handle("DELETE "+prefix+"/api/retros/{retroId}/actions/{actionId}/comments/{commentId}", a.userOnly(a.retroUserOnly(a.handleRetroActionCommentDelete(retroSvc))))
+		router.Handle("POST "+prefix+"/api/retros/{retroId}/actions/{actionId}/comments/{commentId}/reactions", a.userOnly(a.retroUserOnly(a.handleRetroActionCommentReactionAdd(retroSvc))))
+		router.Handle("DELETE "+prefix+"/api/retros/{retroId}/actions/{actionId}/comments/{commentId}/reactions/{reactionId}", a.userOnly(a.retroUserOnly(a.handleRetroActionCommentReactionDelete(retroSvc))))
 
 		// Retro Templates
 		router.Handle("GET "+prefix+"/api/retro-templates/public", a.userOnly(a.handleGetPublicRetroTemplates()))

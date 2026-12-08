@@ -45,6 +45,18 @@ func formatRetroActionWithAssignee(action *thunderdome.RetroAction) string {
 		actionItem = assignees + " " + actionItem
 	}
 
+	var details []string
+	if action.DueDate != "" {
+		details = append(details, "due "+action.DueDate)
+	}
+	if action.GroupName != "" {
+		details = append(details, "from group "+action.GroupName)
+	}
+	if len(details) > 0 {
+		// escaped as the markdown renderer passes HTML through
+		actionItem += " (" + html.EscapeString(strings.Join(details, ", ")) + ")"
+	}
+
 	return formatRetroItemForMarkdownList(actionItem)
 }
 

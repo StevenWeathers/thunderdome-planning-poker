@@ -22,6 +22,8 @@
     users?: TeamUser[];
     selectedActionId: string;
     isAdmin?: boolean;
+    // comments can be read but not added to
+    readOnly?: boolean;
   }
 
   let {
@@ -33,6 +35,7 @@
     users = [] as TeamUser[],
     selectedActionId = '',
     isAdmin = false,
+    readOnly = false,
   }: Props = $props();
 
   let fallbackUsers = $state<TeamUser[]>([]);
@@ -164,6 +167,10 @@
       <CommentEmptyState description="Be the first to share your thoughts on this retro action item." />
     {/if}
 
-    <CommentForm rich onSubmit={handleSubmitComment} />
+    {#if !readOnly}
+      <div data-testid="action-comment-form">
+        <CommentForm rich onSubmit={handleSubmitComment} />
+      </div>
+    {/if}
   </div>
 </Modal>

@@ -3,6 +3,8 @@ package email
 import (
 	"testing"
 
+	"github.com/stretchr/testify/assert"
+
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -149,5 +151,35 @@ func TestFormatRetroItemWithTags(t *testing.T) {
 	want := "- Slow builds [Blocked] [&lt;img src=x&gt;]\n"
 	if got != want {
 		t.Errorf("formatRetroItemWithTags() = %q, want %q", got, want)
+	}
+}
+
+func TestFormatRetroActionWithAssignee(t *testing.T) {
+	tests := []struct {
+		name   string
+		action *thunderdome.RetroAction
+		want   string
+	}{
+		{"just the content", &thunderdome.RetroAction{Content: "fix deploys"}, "- fix deploys\n"},
+		{
+			"with assignees",
+			&thunderdome.RetroAction{Content: "fix deploys", Assignees: []*thunderdome.User{{Name: "Ada"}}},
+			"- [Ada] fix deploys\n",
+		},
+		{
+			"with a due date",
+			&thunderdome.RetroAction{Content: "fix deploys", DueDate: "2027-03-01"},
+			"- fix deploys (due 2027-03-01)\n",
+		},
+		{
+			"with a due date and the group it came from",
+			&thunderdome.RetroAction{Content: "fix deploys", DueDate: "2027-03-01", GroupName: "Slow <b>CI</b>"},
+			"- fix deploys (due 2027-03-01, from group Slow &lt;b&gt;CI&lt;/b&gt;)\n",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, formatRetroActionWithAssignee(tt.action))
+		})
 	}
 }

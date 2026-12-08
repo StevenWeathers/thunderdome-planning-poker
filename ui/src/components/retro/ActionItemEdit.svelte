@@ -5,6 +5,7 @@
   import HollowButton from '../global/HollowButton.svelte';
   import Checkbox from '../forms/Checkbox.svelte';
   import GrowingTextArea from '../global/GrowingTextArea.svelte';
+  import TextInput from '../forms/TextInput.svelte';
   import IssueLinks from '../integration/IssueLinks.svelte';
   import SessionWorkItemForm from '../integration/SessionWorkItemForm.svelte';
   import { onMount } from 'svelte';
@@ -32,6 +33,7 @@
       retroId: '',
       content: '',
       completed: false,
+      dueDate: '',
       assignees: [],
     },
   );
@@ -41,6 +43,7 @@
     retroId: '',
     content: '',
     completed: false,
+    dueDate: '',
   });
 
   let textareaComponent: any;
@@ -50,6 +53,7 @@
     editAction.retroId = resolvedAction.retroId;
     editAction.content = resolvedAction.content;
     editAction.completed = resolvedAction.completed;
+    editAction.dueDate = resolvedAction.dueDate ?? '';
   });
 
   const handleSubmit = (e: Event) => {
@@ -79,6 +83,20 @@
         />
       </div>
     </div>
+
+    <div class="mb-4">
+      <label class="block text-gray-700 dark:text-gray-400 text-sm font-bold mb-2" for="actionItemDueDate">
+        {$LL.retroActionDueDate()}
+      </label>
+      <TextInput id="actionItemDueDate" name="actionItemDueDate" type="date" bind:value={editAction.dueDate} />
+    </div>
+
+    {#if resolvedAction.groupId || resolvedAction.groupName}
+      <p class="mb-4 text-sm text-gray-700 dark:text-gray-300" data-testid="action-edit-group">
+        <span class="font-bold">{$LL.retroActionFromGroup()}:</span>
+        {resolvedAction.groupName || $LL.group()}
+      </p>
+    {/if}
 
     <div class="mb-4">
       <div class="control">

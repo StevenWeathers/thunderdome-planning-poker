@@ -1019,3 +1019,217 @@ describe('Retro discussion', () => {
     expect(shown(container)?.textContent).toContain('Deploys are slow');
   });
 });
+
+describe('Retro action items', () => {
+  const action = (overrides = {}) => ({
+    id: 'action-1',
+    retroId: 'retro-1',
+    content: 'Speed up deploys',
+    completed: false,
+    dueDate: '',
+    groupId: '',
+    groupName: '',
+    assignees: [],
+    comments: [],
+    ...overrides,
+  });
+  const acting = (overrides = {}) => ({
+    phase: 'action',
+    groups: [
+      { id: 'group-1', name: 'Deploys', discussed: false },
+      { id: 'group-2', name: 'Meetings', discussed: false },
+    ],
+    items: [
+      {
+        id: 'item-1',
+        groupId: 'group-1',
+        content: 'Slow',
+        type: 'worked',
+        userId: 'voter',
+        comments: [],
+        reactions: [],
+      },
+      {
+        id: 'item-2',
+        groupId: 'group-2',
+        content: 'Long',
+        type: 'worked',
+        userId: 'voter',
+        comments: [],
+        reactions: [],
+      },
+    ],
+    actionItems: [action()],
+    ...overrides,
+  });
+
+  beforeEach(() => {
+    socket.send.mockReset();
+    user.create({ id: 'facilitator', name: 'facilitator', rank: 'REGISTERED', locale: 'en' } as any);
+  });
+
+  afterEach(() => {
+    user.delete();
+  });
+
+  it('sends the due date and the group an action item is added with', () => {
+    const { container } = setup(acting());
+
+    const field = container.querySelector<HTMLTextAreaElement>('textarea[name="actionItem"]')!;
+    field.value = 'Cut meetings';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    const due = container.querySelector<HTMLInputElement>('input[name="actionItemDueDate"]')!;
+    due.value = '2027-03-01';
+    due.dispatchEvent(new Event('input', { bubbles: true }));
+    const group = container.querySelector<HTMLSelectElement>('select[name="actionItemGroup"]')!;
+    group.value = 'group-2';
+    group.dispatchEvent(new Event('change', { bubbles: true }));
+    flushSync();
+    container.querySelector('form')?.requestSubmit();
+    flushSync();
+
+    expect(JSON.parse(sent('create_action')[0].value)).toEqual({
+      content: 'Cut meetings',
+      dueDate: '2027-03-01',
+      groupId: 'group-2',
+    });
+  });
+
+  it('links an action item started from a group to that group', () => {
+    const { container } = setup({
+      ...acting({ phase: 'discuss', focusGroupId: 'group-2' }),
+      votes: [{ userId: 'voter', groupId: 'group-2', count: 1 }],
+    });
+
+    container.querySelector<HTMLButtonElement>('[data-testid="retro-discuss-add-action"]')?.click();
+    flushSync();
+
+    expect(container.querySelector<HTMLSelectElement>('select[name="actionItemGroup"]')?.value).toBe('group-2');
+  });
+
+  it('shows when an action is due and which group it came from', () => {
+    const { container } = setup(
+      acting({ actionItems: [action({ dueDate: '2020-01-01', groupId: 'group-1', groupName: 'Deploys' })] }),
+    );
+
+    expect(container.querySelector('[data-testid="action-due-date"]')?.textContent).toContain('Overdue');
+    expect(container.querySelector('[data-testid="action-group"]')?.textContent).toContain('Deploys');
+  });
+
+  it('does not send the due date when an action is only ticked off', () => {
+    const { container } = setup(acting({ actionItems: [action({ dueDate: '2027-03-01' })] }));
+
+    container.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click();
+    flushSync();
+
+    const update = JSON.parse(sent('update_action')[0].value);
+    expect(update).toEqual({ id: 'action-1', completed: true, content: 'Speed up deploys' });
+  });
+
+  it('opens the comments of an action item and shows what was said', () => {
+    const { container } = setup(
+      acting({
+        actionItems: [
+          action({
+            comments: [
+              {
+                id: 'c1',
+                user_id: 'voter',
+                comment: 'On it',
+                retro_id: 'retro-1',
+                created_date: new Date().toISOString(),
+                updated_date: new Date().toISOString(),
+              },
+            ],
+          }),
+        ],
+      }),
+    );
+
+    container.querySelector<HTMLButtonElement>('[data-testid="action-comments"]')?.click();
+    flushSync();
+
+    expect(document.body.textContent).toContain('On it');
+    expect(document.querySelector('[data-testid="action-comment-form"]')).not.toBeNull();
+  });
+
+  it('adds a comment to the action item as it arrives from another user', () => {
+    const { container } = setup(acting());
+    container.querySelector<HTMLButtonElement>('[data-testid="action-comments"]')?.click();
+    flushSync();
+
+    receive('action_updated', [
+      action({
+        comments: [
+          {
+            id: 'c2',
+            user_id: 'voter',
+            comment: 'Added live',
+            retro_id: 'retro-1',
+            created_date: new Date().toISOString(),
+            updated_date: new Date().toISOString(),
+          },
+        ],
+      }),
+    ]);
+
+    expect(document.body.textContent).toContain('Added live');
+  });
+
+  it('keeps comments readable but closed to a viewer', () => {
+    const { container } = setup(acting());
+    receive('view_only', '');
+
+    container.querySelector<HTMLButtonElement>('[data-testid="action-comments"]')?.click();
+    flushSync();
+
+    expect(document.body.textContent).toContain('Action Comments');
+    expect(document.querySelector('[data-testid="action-comment-form"]')).toBeNull();
+  });
+
+  describe('carried over from earlier retros', () => {
+    const team = { id: 'team-1', name: 'Team' };
+    const withTeam = (overrides = {}) => {
+      const xfetch = vi.fn((url: string) =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify(
+              url.includes('retro-actions')
+                ? { data: [action({ id: 'old-1', retroId: 'old-retro', content: 'Still open' })], meta: { count: 1 } }
+                : { data: { team } },
+            ),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        ),
+      );
+      const view = render(Retro, {
+        retroId: 'retro-1',
+        notifications: { success: vi.fn(), danger: vi.fn(), warning: vi.fn() } as any,
+        router: { route: vi.fn() },
+        xfetch: xfetch as any,
+      });
+      receive('init', retro({ teamId: 'team-1', ...overrides }));
+
+      return { ...view, xfetch };
+    };
+
+    it('lists the open actions of the team on the first screen', async () => {
+      const { container } = withTeam({ phase: 'intro' });
+
+      await vi.waitFor(() => expect(container.querySelector('[data-testid="carry-over-actions"]')).not.toBeNull());
+      expect(container.textContent).toContain('Still open');
+    });
+
+    it('lists them while discussing', async () => {
+      const { container } = withTeam(acting({ phase: 'discuss' }));
+
+      await vi.waitFor(() => expect(container.querySelector('[data-testid="carry-over-actions"]')).not.toBeNull());
+    });
+
+    it('has no list for a retro without a team', () => {
+      const { container } = setup({ phase: 'intro' });
+
+      expect(container.querySelector('[data-testid="carry-over-actions"]')).toBeNull();
+    });
+  });
+});

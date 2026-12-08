@@ -478,13 +478,15 @@ func (s *Service) GroupUserSubtractVote(ctx context.Context, RetroID string, Use
 func (s *Service) CreateAction(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
 	var rs struct {
 		Content string `json:"content"`
+		DueDate string `json:"dueDate"`
+		GroupID string `json:"groupId"`
 	}
 	err := json.Unmarshal([]byte(EventValue), &rs)
 	if err != nil {
 		return nil, nil, err, false
 	}
 
-	items, err := s.RetroService.CreateRetroAction(RetroID, UserID, rs.Content)
+	items, err := s.RetroService.CreateRetroAction(RetroID, UserID, strings.TrimSpace(rs.Content), rs.DueDate, rs.GroupID)
 	if err != nil {
 		return nil, nil, err, false
 	}
@@ -498,16 +500,17 @@ func (s *Service) CreateAction(ctx context.Context, RetroID string, UserID strin
 // UpdateAction updates a retro action
 func (s *Service) UpdateAction(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
 	var rs struct {
-		ActionID  string `json:"id"`
-		Completed bool   `json:"completed"`
-		Content   string `json:"content"`
+		ActionID  string  `json:"id"`
+		Completed bool    `json:"completed"`
+		Content   string  `json:"content"`
+		DueDate   *string `json:"dueDate"`
 	}
 	err := json.Unmarshal([]byte(EventValue), &rs)
 	if err != nil {
 		return nil, nil, err, false
 	}
 
-	items, err := s.RetroService.UpdateRetroAction(RetroID, rs.ActionID, rs.Content, rs.Completed)
+	items, err := s.RetroService.UpdateRetroAction(RetroID, rs.ActionID, rs.Content, rs.Completed, rs.DueDate)
 	if err != nil {
 		return nil, nil, err, false
 	}
@@ -968,6 +971,15 @@ func (s *Service) GroupDiscussed(ctx context.Context, RetroID string, UserID str
 
 	discussed, _ := json.Marshal(rs)
 	msg := wshub.CreateSocketEvent("group_discussed", string(discussed), "")
+
+	return nil, msg, nil, false
+}
+
+// ActionsRefresh sends everyone the retro's actions as they are now, after a change made outside the socket such
+// as an action comment
+func (s *Service) ActionsRefresh(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
+	updatedItems, _ := json.Marshal(s.RetroService.GetRetroActions(RetroID))
+	msg := wshub.CreateSocketEvent("action_updated", string(updatedItems), "")
 
 	return nil, msg, nil, false
 }

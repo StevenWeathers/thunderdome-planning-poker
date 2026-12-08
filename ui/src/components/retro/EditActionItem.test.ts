@@ -22,7 +22,7 @@ describe('ActionItemEdit component', () => {
       action: baseAction,
     });
 
-    await expect.element(page.getByRole('textbox')).toHaveValue('Ship the modal fix');
+    await expect.element(page.getByLabelText('Action Item', { exact: true })).toHaveValue('Ship the modal fix');
     await expect.element(page.getByLabelText('Completed')).not.toBeChecked();
   });
 
@@ -36,7 +36,7 @@ describe('ActionItemEdit component', () => {
       action: baseAction,
     });
 
-    const textbox = page.getByRole('textbox');
+    const textbox = page.getByLabelText('Action Item', { exact: true });
     const completed = page.getByLabelText('Completed');
     const saveButton = page.getByRole('button', { name: 'Save' });
 
@@ -50,6 +50,43 @@ describe('ActionItemEdit component', () => {
       retroId: 'retro-1',
       content: 'Updated action',
       completed: true,
+      dueDate: '',
     });
+  });
+
+  it('shows the due date and the group the action came from, and saves a changed date', async () => {
+    const handleEdit = vi.fn();
+
+    render(ActionItemEdit, {
+      toggleEdit: vi.fn(),
+      handleEdit,
+      handleDelete: vi.fn(),
+      action: { ...baseAction, dueDate: '2027-03-01', groupId: 'g1', groupName: 'Slow CI' },
+    });
+
+    await expect.element(page.getByLabelText('Due date')).toHaveValue('2027-03-01');
+    await expect.element(page.getByTestId('action-edit-group')).toHaveTextContent('Slow CI');
+
+    await userEvent.fill(page.getByLabelText('Due date'), '2027-04-02');
+    await page.getByRole('button', { name: 'Save' }).click();
+
+    expect(handleEdit).toHaveBeenCalledWith(expect.objectContaining({ id: 'action-1', dueDate: '2027-04-02' }));
+  });
+
+  it('clears the due date', async () => {
+    const handleEdit = vi.fn();
+
+    render(ActionItemEdit, {
+      toggleEdit: vi.fn(),
+      handleEdit,
+      handleDelete: vi.fn(),
+      action: { ...baseAction, dueDate: '2027-03-01' },
+    });
+
+    await userEvent.clear(page.getByLabelText('Due date'));
+    await page.getByRole('button', { name: 'Save' }).click();
+
+    expect(handleEdit).toHaveBeenCalledWith(expect.objectContaining({ dueDate: '' }));
+    await expect.element(page.getByTestId('action-edit-group')).not.toBeInTheDocument();
   });
 });

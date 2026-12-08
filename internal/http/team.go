@@ -861,11 +861,12 @@ func (s *Service) handleTeamRemoveStoryboard() http.HandlerFunc {
 //	@Description	get list of retro actions
 //	@Tags			team
 //	@Produce		json
-//	@Param			limit		query	int		false	"Max number of results to return"
-//	@Param			offset		query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
-//	@Param			completed	query	boolean	false	"Only completed retro actions"
-//	@Success		200			object	standardJsonResponse{data=[]thunderdome.RetroAction}
-//	@Failure		500			object	standardJsonResponse{}
+//	@Param			limit			query	int		false	"Max number of results to return"
+//	@Param			offset			query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
+//	@Param			completed		query	boolean	false	"Only completed retro actions"
+//	@Param			excludeRetroId	query	string	false	"Leave out the actions of this retro"
+//	@Success		200				object	standardJsonResponse{data=[]thunderdome.RetroAction}
+//	@Failure		500				object	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/retro-actions [get]
 func (s *Service) handleGetTeamRetroActions() http.HandlerFunc {
@@ -886,7 +887,7 @@ func (s *Service) handleGetTeamRetroActions() http.HandlerFunc {
 		query := r.URL.Query()
 		completed, _ := strconv.ParseBool(query.Get("completed"))
 
-		actions, count, err = s.RetroDataSvc.GetTeamRetroActions(teamID, limit, offset, completed)
+		actions, count, err = s.RetroDataSvc.GetTeamRetroActions(teamID, limit, offset, completed, query.Get("excludeRetroId"))
 
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleGetTeamRetroActions error", zap.Error(err), zap.String("team_id", teamID),

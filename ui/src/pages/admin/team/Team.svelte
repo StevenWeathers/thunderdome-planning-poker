@@ -18,6 +18,7 @@
   import TableContainer from '../../../components/table/TableContainer.svelte';
   import TableFooter from '../../../components/table/TableFooter.svelte';
   import Toggle from '../../../components/forms/Toggle.svelte';
+  import ActionItemMeta from '../../../components/retro/ActionItemMeta.svelte';
 
   import type { NotificationService } from '../../../types/notifications';
   import type { ApiClient } from '../../../types/apiclient';
@@ -404,6 +405,7 @@
                       <RowCol>
                         <div class="whitespace-pre-wrap">
                           {item.content}
+                          <ActionItemMeta action={item} />
                         </div>
                       </RowCol>
                       <RowCol>

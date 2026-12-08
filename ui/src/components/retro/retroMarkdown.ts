@@ -18,7 +18,16 @@ const escapeLine = (line: string) =>
 // continuation lines are indented to stay in the same list item, with a hard break to keep them on their own line
 const escapeText = (text: string) => text.split('\n').map(escapeLine).filter(Boolean).join('\\\n  ');
 
-export function retroToMarkdown(retro: ExportableRetro, actionItemsTitle: string): string {
+export interface ActionLabels {
+  dueDate: string;
+  fromGroup: string;
+}
+
+export function retroToMarkdown(
+  retro: ExportableRetro,
+  actionItemsTitle: string,
+  labels: ActionLabels = { dueDate: 'Due date', fromGroup: 'From group' },
+): string {
   const sections = retro.template.format.columns.map(column => ({
     title: column.label,
     lines: retro.items
@@ -33,7 +42,12 @@ export function retroToMarkdown(retro: ExportableRetro, actionItemsTitle: string
     title: actionItemsTitle,
     lines: retro.actionItems.map(action => {
       const assignees = (action.assignees ?? []).map(assignee => escapeText(assignee.name)).join(', ');
-      return `- [${action.completed ? 'x' : ' '}] ${escapeText(action.content)}${assignees && ` — ${assignees}`}`;
+      const details = [
+        action.dueDate && `${labels.dueDate}: ${action.dueDate}`,
+        action.groupName && `${labels.fromGroup}: ${action.groupName}`,
+      ].filter(Boolean) as string[];
+      const detail = details.length ? ` (${escapeText(details.join('; '))})` : '';
+      return `- [${action.completed ? 'x' : ' '}] ${escapeText(action.content)}${assignees && ` — ${assignees}`}${detail}`;
     }),
   });
 

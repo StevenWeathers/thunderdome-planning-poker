@@ -22,6 +22,7 @@
   import RowCol from '../../components/table/RowCol.svelte';
   import Modal from '../../components/global/Modal.svelte';
   import ActionItemEdit from '../../components/retro/ActionItemEdit.svelte';
+  import ActionItemMeta from '../../components/retro/ActionItemMeta.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import BoxList from '../../components/BoxList.svelte';
   import TableContainer from '../../components/table/TableContainer.svelte';
@@ -327,6 +328,7 @@
       body: {
         content: action.content,
         completed: action.completed,
+        dueDate: action.dueDate,
       },
     })
       .then(function () {
@@ -538,6 +540,7 @@
                               class="inline-block me-2"
                             />
                           {/each}{item.content}
+                          <ActionItemMeta action={item} />
                         </div>
                       </RowCol>
                       <RowCol>

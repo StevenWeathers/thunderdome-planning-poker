@@ -144,7 +144,7 @@ func TestWritesAreScopedToParent(t *testing.T) {
 		_, err := svc.CreateRetroItem(retroID, userID, "worked", "mine")
 		require.NoError(t, err)
 		itemID := insertID(t, d, `SELECT id FROM thunderdome.retro_item WHERE retro_id = $1`, retroID)
-		_, err = svc.CreateRetroAction(retroID, userID, "mine")
+		_, err = svc.CreateRetroAction(retroID, userID, "mine", "", "")
 		require.NoError(t, err)
 		actionID := insertID(t, d, `SELECT id FROM thunderdome.retro_action WHERE retro_id = $1`, retroID)
 
@@ -191,7 +191,7 @@ func TestWritesAreScopedToParent(t *testing.T) {
 		step("reaction delete", reactions, itemID, 0, func(r string) { _, _ = svc.ItemReactionDelete(r, userID, reactionID) })
 
 		step("action update", `SELECT count(*) FROM thunderdome.retro_action WHERE id = $1 AND completed`,
-			actionID, 1, func(r string) { _, _ = svc.UpdateRetroAction(r, actionID, "mine", true) })
+			actionID, 1, func(r string) { _, _ = svc.UpdateRetroAction(r, actionID, "mine", true, nil) })
 		assignees := `SELECT count(*) FROM thunderdome.retro_action_assignee WHERE action_id = $1`
 		step("assignee add", assignees, actionID, 1, func(r string) { _, _ = svc.RetroActionAssigneeAdd(r, actionID, userID) })
 		step("assignee delete", assignees, actionID, 0, func(r string) { _, _ = svc.RetroActionAssigneeDelete(r, actionID, userID) })
@@ -211,7 +211,7 @@ func TestWritesAreScopedToParent(t *testing.T) {
 		// the reaction comes back with the comment it belongs to
 		_, err = d.DB.Exec(`UPDATE thunderdome.retro SET team_id = $1 WHERE id = $2`, teamID, retroID)
 		require.NoError(t, err)
-		listed, _, err := svc.GetTeamRetroActions(teamID, 10, 0, true)
+		listed, _, err := svc.GetTeamRetroActions(teamID, 10, 0, true, "")
 		require.NoError(t, err)
 		require.Len(t, listed, 1)
 		require.Len(t, listed[0].Comments, 1)

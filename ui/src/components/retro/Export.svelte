@@ -5,6 +5,7 @@
   import { AppConfig } from '../../config';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
+  import ActionItemMeta from './ActionItemMeta.svelte';
   import { retroExportFilename, retroToMarkdown, type ExportableRetro } from './retroMarkdown';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -27,7 +28,10 @@
       (!AppConfig.SubscriptionsEnabled || Boolean($user.subscribed)),
   );
 
-  const markdown = () => retroToMarkdown(retro, $LL.actionItems());
+  const markdown = () => retroToMarkdown(retro, $LL.actionItems(), {
+      dueDate: $LL.retroActionDueDate(),
+      fromGroup: $LL.retroActionFromGroup(),
+    });
 
   function downloadMarkdown() {
     const url = URL.createObjectURL(new Blob([markdown()], { type: 'text/markdown;charset=utf-8' }));
@@ -109,6 +113,7 @@
                 &mdash; {item.assignees.map(a => a.name).join(', ')}
               </span>
             {/if}
+            <ActionItemMeta action={item} />
           </li>
         {/each}
       </ul>

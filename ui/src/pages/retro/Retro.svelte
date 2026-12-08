@@ -1,13 +1,15 @@
 <script lang="ts">
   import Sockette from '../../lib/sockette';
   import { untrack, onDestroy, onMount } from 'svelte';
-  import HollowButton from '../../components/global/HollowButton.svelte';
   import { Check, ChevronRight, Crown, ExternalLink, LogOut, Pencil, Settings, Trash, Users } from '@lucide/svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import EditRetro from '../../components/retro/EditRetro.svelte';
   import ActionItemAssignees from '../../components/retro/ActionItemAssignees.svelte';
   import ActionItemEdit from '../../components/retro/ActionItemEdit.svelte';
+  import ActionItemMeta from '../../components/retro/ActionItemMeta.svelte';
+  import ActionComments from '../../components/retro/ActionComments.svelte';
+  import CarryOverActions from '../../components/retro/CarryOverActions.svelte';
   import ActionsMenu from '../../components/global/ActionsMenu.svelte';
   import { AppConfig, appRoutes } from '../../config';
   import { user } from '../../stores';
@@ -34,7 +36,6 @@
   import BrainstormPhase from '../../components/retro/BrainstormPhase.svelte';
   import JoinCodeForm from '../../components/global/JoinCodeForm.svelte';
   import FullpageLoader from '../../components/global/FullpageLoader.svelte';
-  import RetroActionItemReview from '../../components/retro/RetroActionItemReview.svelte';
   import { getWebsocketAddress } from '../../websocketUtil';
 
   import type { NotificationService } from '../../types/notifications';
@@ -117,9 +118,9 @@
   let JoinPassRequired = $state(false);
   let showEditRetro = $state(false);
   // text the action item form starts with, set when an action item is started for a group
-  let actionDraft = $state<{ text: string } | null>(null);
-  const startActionFor = (group: { name?: string }) => {
-    actionDraft = { text: group.name ? `${group.name}: ` : '' };
+  let actionDraft = $state<{ text: string; groupId: string } | null>(null);
+  const startActionFor = (group: { id?: string; name?: string }) => {
+    actionDraft = { text: group.name ? `${group.name}: ` : '', groupId: group.id ?? '' };
   };
   let phaseTimeStart = $state(new Date());
   // phases that can be timed, and where the facilitator moves on to from each
@@ -600,6 +601,15 @@
     selectedAction = retro.actionItems.find(r => r.id === id) || null;
   };
 
+  // the action item whose comments are open, kept by id so they update as people comment
+  let commentsActionId = $state('');
+  const openActionComments = (id: string) => () => {
+    commentsActionId = id;
+  };
+  const closeActionComments = () => {
+    commentsActionId = '';
+  };
+
   const handleUserReady = (userId: string) => () => {
     sendSocketEvent(`user_ready`, userId);
   };
@@ -627,28 +637,42 @@
     );
   };
 
-  const handleActionItem = (content: string) => {
+  const handleActionItem = (content: string, { dueDate, groupId }: { dueDate: string; groupId: string }) => {
     sendSocketEvent(
       'create_action',
       JSON.stringify({
         content,
+        dueDate,
+        groupId,
       }),
     );
   };
 
-  const handleActionUpdate = (id: string, completed: boolean, content: string) => () => {
+  // a due date is only sent when it is being changed, otherwise the one the action has is kept
+  const handleActionUpdate = (id: string, completed: boolean, content: string, dueDate?: string) => () => {
     sendSocketEvent(
       'update_action',
       JSON.stringify({
         id,
         completed: !completed,
         content,
+        dueDate,
       }),
     );
   };
 
-  const handleActionEdit = ({ id, content, completed }: { id: string; content: string; completed: boolean }) => {
-    handleActionUpdate(id, !completed, content)();
+  const handleActionEdit = ({
+    id,
+    content,
+    completed,
+    dueDate,
+  }: {
+    id: string;
+    content: string;
+    completed: boolean;
+    dueDate: string;
+  }) => {
+    handleActionUpdate(id, !completed, content, dueDate)();
     toggleActionEdit(null)();
   };
 
@@ -881,12 +905,6 @@
     };
   }
 
-  let showOpenActionItems = $state(false);
-
-  function toggleReviewActionItems() {
-    showOpenActionItems = !showOpenActionItems;
-  }
-
   let isFacilitator = $derived(!viewOnly && retro.facilitators && retro.facilitators.includes($user.id));
 </script>
 
@@ -1030,28 +1048,10 @@
         <ViewOnlyNotice />
       {/if}
       {#if retro.phase === 'intro'}
-        {#if showOpenActionItems}
-          <RetroActionItemReview {team} toggle={toggleReviewActionItems} {xfetch} {notifications} />
-          <div class="w-full text-center pt-4 md:pt-6">
-            <HollowButton
-              color="purple"
-              onClick={toggleReviewActionItems}
-              testid="back-to-prime-directive"
-              additionalClasses="py-4 px-6 text-lg"
-              >Back to Prime Directive
-            </HollowButton>
-          </div>
-        {:else}
           <div class="m-auto w-full md:w-3/4 lg:w-2/3 dark:text-white">
             {#if team}
-              <div class="text-center pt-10">
-                <HollowButton
-                  color="purple"
-                  onClick={toggleReviewActionItems}
-                  testid="review-action-items"
-                  additionalClasses="py-4 px-6 text-lg"
-                  >Review Open Action Items
-                </HollowButton>
+              <div class="pt-10">
+                <CarryOverActions {team} {retroId} {xfetch} {notifications} />
               </div>
             {/if}
             <h2 class="md:mt-14 lg:mt-20 text-3xl md:text-4xl lg:text-5xl font-rajdhani mb-2 tracking-wide">
@@ -1073,7 +1073,6 @@
               </a>
             </p>
           </div>
-        {/if}
       {/if}
       <div class="grow flex">
         {#if retro.phase === 'brainstorm'}
@@ -1149,8 +1148,15 @@
           </div>
           <div class="w-full md:w-1/3">
             <div class="ps-4">
+              {#if retro.phase === 'discuss' && team}
+                <CarryOverActions {team} {retroId} {xfetch} {notifications} />
+              {/if}
               {#if (retro.phase === 'action' || retro.phase === 'discuss') && !viewOnly}
-                <RetroActionForm onsubmit={handleActionItem} draft={actionDraft} />
+                <RetroActionForm
+                  onsubmit={handleActionItem}
+                  draft={actionDraft}
+                  groups={groupedItems.filter(g => g.items?.length > 0)}
+                />
               {/if}
               {#each retro.actionItems as item, i}
                 <div
@@ -1190,6 +1196,7 @@
                         {/each}
                         <span class="whitespace-pre-wrap break-words">{item.content}</span>
                         <div class="mt-1"><SessionWorkItemBadge recordId={item.id} /></div>
+                        <ActionItemMeta action={item} onComments={openActionComments(item.id)} />
                       </div>
                     </div>
                     <div class="flex-shrink pt-1">
@@ -1297,6 +1304,18 @@
     handleEdit={handleActionEdit}
     handleDelete={handleActionDelete}
     action={selectedAction}
+  />
+{/if}
+
+{#if commentsActionId !== ''}
+  <ActionComments
+    {xfetch}
+    {notifications}
+    toggleComments={closeActionComments}
+    actions={retro.actionItems}
+    users={retro.users}
+    selectedActionId={commentsActionId}
+    readOnly={viewOnly}
   />
 {/if}
 

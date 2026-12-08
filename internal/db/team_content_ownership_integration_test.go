@@ -51,7 +51,7 @@ func TestTeamContentOwnership(t *testing.T) {
 		false, false, false, false, templateID, thunderdome.RetroFlowSettings{})
 	require.NoError(t, err)
 	exec(`UPDATE thunderdome.retro SET team_id = $1 WHERE id = $2`, teamID, teamRetro.ID)
-	_, err = retros.CreateRetroAction(teamRetro.ID, author, "integration")
+	_, err = retros.CreateRetroAction(teamRetro.ID, author, "integration", "", "")
 	require.NoError(t, err)
 	actionID := insertID(t, d, `SELECT id FROM thunderdome.retro_action WHERE retro_id = $1`, teamRetro.ID)
 

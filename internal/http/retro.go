@@ -1,6 +1,7 @@
 package http
 
 import (
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -351,9 +352,10 @@ func (s *Service) handleGetRetros() http.HandlerFunc {
 }
 
 type actionUpdateRequestBody struct {
-	ActionID  string `json:"id" swaggerignore:"true" validate:"required,uuid"`
-	Completed bool   `json:"completed" example:"false"`
-	Content   string `json:"content" example:"update documentation" validate:"required"`
+	ActionID  string  `json:"id" swaggerignore:"true" validate:"required,uuid"`
+	Completed bool    `json:"completed" example:"false"`
+	Content   string  `json:"content" example:"update documentation" validate:"required"`
+	DueDate   *string `json:"dueDate" example:"2027-03-01"`
 }
 
 // handleRetroActionUpdate handles updating a retro action item
@@ -628,7 +630,7 @@ type actionCommentRequestBody struct {
 //	@Success		500	object	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/actions/{actionId}/comments [post]
-func (s *Service) handleRetroActionCommentAdd() http.HandlerFunc {
+func (s *Service) handleRetroActionCommentAdd(retroSvc *retro.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var ra = actionCommentRequestBody{}
 		ctx := r.Context()
@@ -673,6 +675,7 @@ func (s *Service) handleRetroActionCommentAdd() http.HandlerFunc {
 			return
 		}
 
+		s.refreshRetroActions(ctx, retroSvc, retroID, sessionUserID)
 		s.Success(w, r, http.StatusOK, action, nil)
 	}
 }
@@ -692,7 +695,7 @@ func (s *Service) handleRetroActionCommentAdd() http.HandlerFunc {
 //	@Success		500	object	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/actions/{actionId}/comments/{commentId} [put]
-func (s *Service) handleRetroActionCommentEdit() http.HandlerFunc {
+func (s *Service) handleRetroActionCommentEdit(retroSvc *retro.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var ra = actionCommentRequestBody{}
 		ctx := r.Context()
@@ -746,6 +749,7 @@ func (s *Service) handleRetroActionCommentEdit() http.HandlerFunc {
 			return
 		}
 
+		s.refreshRetroActions(ctx, retroSvc, retroID, sessionUserID)
 		s.Success(w, r, http.StatusOK, action, nil)
 	}
 }
@@ -764,7 +768,7 @@ func (s *Service) handleRetroActionCommentEdit() http.HandlerFunc {
 //	@Success		500	object	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/actions/{actionId}/comments/{commentId} [post]
-func (s *Service) handleRetroActionCommentDelete() http.HandlerFunc {
+func (s *Service) handleRetroActionCommentDelete(retroSvc *retro.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		sessionUserID := ctx.Value(contextKeyUserID).(string)
@@ -800,6 +804,7 @@ func (s *Service) handleRetroActionCommentDelete() http.HandlerFunc {
 			return
 		}
 
+		s.refreshRetroActions(ctx, retroSvc, retroID, sessionUserID)
 		s.Success(w, r, http.StatusOK, action, nil)
 	}
 }
@@ -823,7 +828,7 @@ type actionCommentReactionRequestBody struct {
 //	@Success		500	object	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/actions/{actionId}/comments/{commentId}/reactions [post]
-func (s *Service) handleRetroActionCommentReactionAdd() http.HandlerFunc {
+func (s *Service) handleRetroActionCommentReactionAdd(retroSvc *retro.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var rb = actionCommentReactionRequestBody{}
 		ctx := r.Context()
@@ -878,6 +883,7 @@ func (s *Service) handleRetroActionCommentReactionAdd() http.HandlerFunc {
 			return
 		}
 
+		s.refreshRetroActions(ctx, retroSvc, retroID, sessionUserID)
 		s.Success(w, r, http.StatusOK, actions, nil)
 	}
 }
@@ -897,7 +903,7 @@ func (s *Service) handleRetroActionCommentReactionAdd() http.HandlerFunc {
 //	@Success		500	object	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/actions/{actionId}/comments/{commentId}/reactions/{reactionId} [delete]
-func (s *Service) handleRetroActionCommentReactionDelete() http.HandlerFunc {
+func (s *Service) handleRetroActionCommentReactionDelete(retroSvc *retro.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		sessionUserID := ctx.Value(contextKeyUserID).(string)
@@ -940,6 +946,7 @@ func (s *Service) handleRetroActionCommentReactionDelete() http.HandlerFunc {
 			return
 		}
 
+		s.refreshRetroActions(ctx, retroSvc, retroID, sessionUserID)
 		s.Success(w, r, http.StatusOK, actions, nil)
 	}
 }
@@ -977,5 +984,16 @@ func (s *Service) handleRetroDelete(retroSvc *retro.Service) http.HandlerFunc {
 		}
 
 		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// refreshRetroActions has everyone in the retro reload its actions after a change made over REST, such as a
+// comment; the change itself is already saved so a failure is only logged
+func (s *Service) refreshRetroActions(ctx context.Context, retroSvc *retro.Service, retroID string, userID string) {
+	if retroSvc == nil {
+		return
+	}
+	if _, err := retroSvc.APIEvent(ctx, retroID, userID, "actions_refresh", ""); err != nil {
+		s.Logger.Ctx(ctx).Warn("refreshRetroActions error", zap.Error(err), zap.String("retro_id", retroID))
 	}
 }

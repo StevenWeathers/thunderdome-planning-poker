@@ -544,11 +544,21 @@ Retrospectives happen in phases. The first phase is the Prime Directive. You may
    to go back to the one being discussed. The facilitator marks groups as discussed and can move to the next one that
    isn't. Action items can be added while discussing. This phase is optional, see below.
 6. Action Items  
-   Add Action Items. Grouping and voting are now closed.
+   Add Action Items. Grouping and voting are now closed. An action item can have a due date, a day without a time that
+   shows as overdue once it has passed while the item is open, and can say which group it came out of: the button
+   in the Discuss phase starts one for the group on screen, and the form has a choice of group. If the group is later
+   removed from the board, the action item stays without it. Everyone in the retro can comment on an action item with
+   the comments button on it, in the Discuss and Action Items phases and on the board of a finished retro, and sees new
+   comments as they are made.
 7. Done  
    The results are listed by category, ready to export or publish to Confluence or a GitLab wiki. **Retro Board** shows the board the retro was run on.
 
 ![Retrospective](img/retrospective.png)
+
+A retro run by a team lists the team's open action items from its earlier retros on the first screen and in the
+Discuss phase. For each, **Done** completes it, **Keep** leaves it open so it is listed again next time, and **Drop**
+deletes it for good after a confirmation. Each can also be given assignees and commented on from the list, which shows
+more as you ask for it. Nothing is copied, an action item stays in the retro it was made in.
 
 When a retro is completed, an overview of its items and action items is emailed to the registered attendees with an
 email address (guests have none), if the instance has SMTP enabled. On the **Notifications** tab of your
