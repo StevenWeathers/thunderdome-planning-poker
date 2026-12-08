@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/google/uuid"
+
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -33,8 +35,20 @@ const retroActionDetailSQL = `COALESCE(to_char(ra.due_date, 'YYYY-MM-DD'), ''), 
 
 const retroActionGroupJoinSQL = `LEFT JOIN thunderdome.retro_group rg ON rg.id = ra.group_id`
 
-// CreateRetroAction adds a new action to the retro, optionally due on a date (YYYY-MM-DD) and from one of its groups
-func (d *Service) CreateRetroAction(retroID string, userID string, content string, dueDate string, groupID string) ([]*thunderdome.RetroAction, error) {
+// retroActionAssigneeAddSQL gives an action to a user, if they could take part in the retro: $1 is the action, $2 the
+// user and $3 the retro
+const retroActionAssigneeAddSQL = `INSERT INTO thunderdome.retro_action_assignee (action_id, user_id)
+		SELECT a.id, $2::uuid FROM thunderdome.retro_action a
+		JOIN thunderdome.retro r ON r.id = a.retro_id
+		WHERE a.id = $1 AND a.retro_id = $3 AND (
+			r.owner_id = $2::uuid
+			OR EXISTS (SELECT 1 FROM thunderdome.retro_user ru WHERE ru.retro_id = r.id AND ru.user_id = $2::uuid)
+			OR EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = r.team_id AND tu.user_id = $2::uuid)
+		);`
+
+// CreateRetroAction adds a new action to the retro, optionally due on a date (YYYY-MM-DD), from one of its groups and
+// given to assignees, who are skipped unless they could be assigned to it afterwards
+func (d *Service) CreateRetroAction(retroID string, userID string, content string, dueDate string, groupID string, assigneeIDs []string) ([]*thunderdome.RetroAction, error) {
 	dueDate, err := thunderdome.ParseRetroActionDueDate(dueDate)
 	if err != nil {
 		return nil, err
@@ -50,11 +64,34 @@ func (d *Service) CreateRetroAction(retroID string, userID string, content strin
 			return nil, thunderdome.ErrRetroActionGroupInvalid
 		}
 	}
-	if _, err := d.DB.Exec(
+	tx, err := d.DB.Begin()
+	if err != nil {
+		return nil, fmt.Errorf("insert retro_action begin error: %v", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	var actionID string
+	if err := tx.QueryRow(
 		`INSERT INTO thunderdome.retro_action (retro_id, content, due_date, group_id)
-		VALUES ($1, $2, NULLIF($3::text, '')::date, NULLIF($4::text, '')::uuid);`, retroID, content, dueDate, groupID,
-	); err != nil {
+		VALUES ($1, $2, NULLIF($3::text, '')::date, NULLIF($4::text, '')::uuid) RETURNING id;`, retroID, content, dueDate, groupID,
+	).Scan(&actionID); err != nil {
 		return nil, fmt.Errorf("insert retro_action error: %v", err)
+	}
+	seen := make(map[string]struct{}, len(assigneeIDs))
+	for _, assigneeID := range assigneeIDs {
+		if _, err := uuid.Parse(assigneeID); err != nil {
+			continue
+		}
+		if _, dup := seen[assigneeID]; dup {
+			continue
+		}
+		seen[assigneeID] = struct{}{}
+		if _, err := tx.Exec(retroActionAssigneeAddSQL, actionID, assigneeID, retroID); err != nil {
+			return nil, fmt.Errorf("insert retro_action assignee error: %v", err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, fmt.Errorf("insert retro_action commit error: %v", err)
 	}
 
 	actions := d.GetRetroActions(retroID)
@@ -492,19 +529,7 @@ func (d *Service) RetroActionCommentReactionDelete(retroID string, actionID stri
 
 // RetroActionAssigneeAdd adds an assignee to a retro action
 func (d *Service) RetroActionAssigneeAdd(retroID string, actionID string, userID string) ([]*thunderdome.RetroAction, error) {
-	if _, err := d.DB.Exec(
-		`INSERT INTO thunderdome.retro_action_assignee (action_id, user_id)
-		SELECT a.id, $2::uuid FROM thunderdome.retro_action a
-		JOIN thunderdome.retro r ON r.id = a.retro_id
-		WHERE a.id = $1 AND a.retro_id = $3 AND (
-			r.owner_id = $2::uuid
-			OR EXISTS (SELECT 1 FROM thunderdome.retro_user ru WHERE ru.retro_id = r.id AND ru.user_id = $2::uuid)
-			OR EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = r.team_id AND tu.user_id = $2::uuid)
-		);`,
-		actionID,
-		userID,
-		retroID,
-	); err != nil {
+	if _, err := d.DB.Exec(retroActionAssigneeAddSQL, actionID, userID, retroID); err != nil {
 		return nil, fmt.Errorf("RetroActionAssigneeAdd error: %v", err)
 	}
 

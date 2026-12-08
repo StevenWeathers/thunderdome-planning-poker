@@ -5,30 +5,38 @@
   import LL from '../../i18n/i18n-svelte';
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
+  import UserAvatar from '../user/UserAvatar.svelte';
 
   interface Props {
-    onsubmit?: (content: string, options: { dueDate: string; groupId: string }) => void;
+    onsubmit?: (content: string, options: { dueDate: string; groupId: string; assignees: string[] }) => void;
     // text to start the next action item with, and the group it comes from, a new object each time it should be applied
     draft?: { text: string; groupId?: string } | null;
     // the groups an action item can come from
     groups?: Array<{ id: string; name: string }>;
+    // the people an action item can be given to as it is made
+    users?: Array<{ id: string; name: string; avatar?: string; gravatarHash?: string }>;
   }
 
-  let { onsubmit, draft = null, groups = [] }: Props = $props();
+  let { onsubmit, draft = null, groups = [], users = [] }: Props = $props();
 
   let actionItem = $state('');
   let dueDate = $state('');
   let groupId = $state('');
+  let assignees = $state<string[]>([]);
+  const toggleAssignee = (id: string) => () => {
+    assignees = assignees.includes(id) ? assignees.filter(a => a !== id) : [...assignees, id];
+  };
   let textareaComponent: any;
   let formElement: HTMLFormElement;
 
   const handleSubmit = (evt: Event) => {
     evt.preventDefault();
     if (actionItem.trim()) {
-      onsubmit?.(actionItem, { dueDate, groupId });
+      onsubmit?.(actionItem, { dueDate, groupId, assignees: assignees.filter(id => users.some(u => u.id === id)) });
       actionItem = '';
       dueDate = '';
       groupId = '';
+      assignees = [];
       textareaComponent?.resetHeight();
     }
   };
@@ -81,6 +89,36 @@
           </SelectInput>
         {/if}
       </div>
+      {#if users.length > 0}
+        <div class="mt-2" role="group" aria-label={$LL.assignees()}>
+          <ul class="flex flex-wrap gap-1.5">
+            {#each users as person (person.id)}
+              <li>
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-sm transition-colors {assignees.includes(
+                    person.id,
+                  )
+                    ? 'border-indigo-600 bg-indigo-600 text-white dark:border-violet-400 dark:bg-violet-400 dark:text-gray-900'
+                    : 'border-gray-300 text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700'}"
+                  aria-pressed={assignees.includes(person.id)}
+                  onclick={toggleAssignee(person.id)}
+                  data-testid="action-form-assignee"
+                >
+                  <UserAvatar
+                    warriorId={person.id}
+                    gravatarHash={person.gravatarHash}
+                    avatar={person.avatar}
+                    userName={person.name}
+                    width={20}
+                  />
+                  <span class="max-w-[8rem] truncate">{person.name}</span>
+                </button>
+              </li>
+            {/each}
+          </ul>
+        </div>
+      {/if}
       <button type="submit" class="hidden">submit</button>
     </form>
   </div>

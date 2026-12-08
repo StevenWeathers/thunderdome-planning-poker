@@ -62,7 +62,7 @@ type RetroDataSvc interface {
 	MarkUserReady(retroID string, userID string) ([]string, error)
 	UnmarkUserReady(retroID string, userID string) ([]string, error)
 
-	CreateRetroAction(retroID string, userID string, content string, dueDate string, groupID string) ([]*thunderdome.RetroAction, error)
+	CreateRetroAction(retroID string, userID string, content string, dueDate string, groupID string, assigneeIDs []string) ([]*thunderdome.RetroAction, error)
 	UpdateRetroAction(retroID string, actionID string, content string, completed bool, dueDate *string) (Actions []*thunderdome.RetroAction, DeleteError error)
 	DeleteRetroAction(retroID string, userID string, actionID string) ([]*thunderdome.RetroAction, error)
 	GetRetroActions(retroID string) []*thunderdome.RetroAction

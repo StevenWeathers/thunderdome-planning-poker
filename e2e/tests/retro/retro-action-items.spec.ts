@@ -34,6 +34,10 @@ test.describe("Retro action items", { tag: ["@retro"] }, () => {
     await facilitator.retroActionItemInput.press("End");
     await facilitator.retroActionItemInput.pressSequentially("cache the builds");
     await facilitator.page.getByLabel("Due date").fill("2020-01-01");
+    await facilitator.page
+      .getByTestId("action-form-assignee")
+      .filter({ hasText: verifiedPage.user.name })
+      .click();
     await facilitator.retroActionItemInput.press("Enter");
 
     for (const page of [facilitator.page, participant.page]) {
@@ -41,6 +45,11 @@ test.describe("Retro action items", { tag: ["@retro"] }, () => {
       await expect(page.getByTestId("action-due-date")).toContainText("Overdue");
       await expect(page.getByTestId("action-group")).toBeVisible();
     }
+
+    // the assignee is on it for everyone
+    await participant.page.getByTestId("action-assignees").click();
+    await expect(participant.page.getByRole("dialog")).toContainText(verifiedPage.user.name);
+    await participant.page.keyboard.press("Escape");
 
     // the form starts over for the next one
     await expect(facilitator.page.getByLabel("Due date")).toHaveValue("");

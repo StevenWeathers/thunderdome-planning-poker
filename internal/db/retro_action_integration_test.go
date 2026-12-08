@@ -37,7 +37,7 @@ func TestRetroActionDueDateAndGroup(t *testing.T) {
 
 	t.Run("an action has no due date or group unless given", func(t *testing.T) {
 		r := create("plain")
-		actions, err := retros.CreateRetroAction(r.ID, ownerID, "plain", "", "")
+		actions, err := retros.CreateRetroAction(r.ID, ownerID, "plain", "", "", nil)
 		require.NoError(t, err)
 
 		require.Len(t, actions, 1)
@@ -50,7 +50,7 @@ func TestRetroActionDueDateAndGroup(t *testing.T) {
 	t.Run("an action keeps its due date and the group it came from", func(t *testing.T) {
 		r := create("given")
 		groupID := withGroup(r)
-		actions, err := retros.CreateRetroAction(r.ID, ownerID, "follow up", "2027-03-01", groupID)
+		actions, err := retros.CreateRetroAction(r.ID, ownerID, "follow up", "2027-03-01", groupID, nil)
 		require.NoError(t, err)
 
 		require.Len(t, actions, 1)
@@ -64,18 +64,37 @@ func TestRetroActionDueDateAndGroup(t *testing.T) {
 		other := create("other")
 		otherGroup := withGroup(other)
 
-		_, err := retros.CreateRetroAction(r.ID, ownerID, "x", "next week", "")
+		_, err := retros.CreateRetroAction(r.ID, ownerID, "x", "next week", "", nil)
 		assert.ErrorIs(t, err, thunderdome.ErrRetroActionDueDateInvalid)
-		_, err = retros.CreateRetroAction(r.ID, ownerID, "x", "", otherGroup)
+		_, err = retros.CreateRetroAction(r.ID, ownerID, "x", "", otherGroup, nil)
 		assert.ErrorIs(t, err, thunderdome.ErrRetroActionGroupInvalid)
-		_, err = retros.CreateRetroAction(r.ID, ownerID, "x", "", "not-a-uuid")
+		_, err = retros.CreateRetroAction(r.ID, ownerID, "x", "", "not-a-uuid", nil)
 		assert.ErrorIs(t, err, thunderdome.ErrRetroActionGroupInvalid)
 		assert.Empty(t, retros.GetRetroActions(r.ID), "nothing was saved")
 	})
 
+	t.Run("an action is created with its assignees, who must be able to take part", func(t *testing.T) {
+		r := create("assigned")
+		joined := insertUser(t, d)
+		_, err := d.DB.Exec(`INSERT INTO thunderdome.retro_user (retro_id, user_id) VALUES ($1, $2)`, r.ID, joined)
+		require.NoError(t, err)
+		outsider := insertUser(t, d)
+
+		actions, err := retros.CreateRetroAction(r.ID, ownerID, "task", "", "",
+			[]string{ownerID, joined, joined, outsider, "not-a-uuid"})
+		require.NoError(t, err)
+
+		require.Len(t, actions, 1)
+		ids := make([]string, 0)
+		for _, a := range actions[0].Assignees {
+			ids = append(ids, a.ID)
+		}
+		assert.ElementsMatch(t, []string{ownerID, joined}, ids, "once each, and not the user outside the retro")
+	})
+
 	t.Run("an update sets, keeps or clears the due date", func(t *testing.T) {
 		r := create("update")
-		actions, err := retros.CreateRetroAction(r.ID, ownerID, "task", "2027-03-01", "")
+		actions, err := retros.CreateRetroAction(r.ID, ownerID, "task", "2027-03-01", "", nil)
 		require.NoError(t, err)
 		id := actions[0].ID
 
@@ -99,7 +118,7 @@ func TestRetroActionDueDateAndGroup(t *testing.T) {
 	t.Run("an update through another retro changes nothing", func(t *testing.T) {
 		r := create("scoped")
 		other := create("scoped other")
-		actions, err := retros.CreateRetroAction(r.ID, ownerID, "task", "2027-03-01", "")
+		actions, err := retros.CreateRetroAction(r.ID, ownerID, "task", "2027-03-01", "", nil)
 		require.NoError(t, err)
 
 		_, err = retros.UpdateRetroAction(other.ID, actions[0].ID, "hijacked", true, ptr(""))
@@ -114,7 +133,7 @@ func TestRetroActionDueDateAndGroup(t *testing.T) {
 	t.Run("the action stays when its group goes", func(t *testing.T) {
 		r := create("group removed")
 		groupID := withGroup(r)
-		_, err := retros.CreateRetroAction(r.ID, ownerID, "task", "", groupID)
+		_, err := retros.CreateRetroAction(r.ID, ownerID, "task", "", groupID, nil)
 		require.NoError(t, err)
 
 		_, err = d.DB.Exec(`DELETE FROM thunderdome.retro_group WHERE id = $1`, groupID)
@@ -128,7 +147,7 @@ func TestRetroActionDueDateAndGroup(t *testing.T) {
 
 	t.Run("comments come with the retro's actions", func(t *testing.T) {
 		r := create("comments")
-		actions, err := retros.CreateRetroAction(r.ID, ownerID, "task", "", "")
+		actions, err := retros.CreateRetroAction(r.ID, ownerID, "task", "", "", nil)
 		require.NoError(t, err)
 		actions, err = retros.RetroActionCommentAdd(r.ID, actions[0].ID, ownerID, "<p>on it</p>")
 		require.NoError(t, err)
@@ -143,7 +162,7 @@ func TestRetroActionDueDateAndGroup(t *testing.T) {
 		for _, r := range []*thunderdome.Retro{first, second} {
 			_, err := d.DB.Exec(`UPDATE thunderdome.retro SET team_id = $1 WHERE id = $2`, teamID, r.ID)
 			require.NoError(t, err)
-			_, err = retros.CreateRetroAction(r.ID, ownerID, "from "+r.Name, "2027-03-01", "")
+			_, err = retros.CreateRetroAction(r.ID, ownerID, "from "+r.Name, "2027-03-01", "", nil)
 			require.NoError(t, err)
 		}
 

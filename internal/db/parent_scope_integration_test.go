@@ -144,7 +144,7 @@ func TestWritesAreScopedToParent(t *testing.T) {
 		_, err := svc.CreateRetroItem(retroID, userID, "worked", "mine")
 		require.NoError(t, err)
 		itemID := insertID(t, d, `SELECT id FROM thunderdome.retro_item WHERE retro_id = $1`, retroID)
-		_, err = svc.CreateRetroAction(retroID, userID, "mine", "", "")
+		_, err = svc.CreateRetroAction(retroID, userID, "mine", "", "", nil)
 		require.NoError(t, err)
 		actionID := insertID(t, d, `SELECT id FROM thunderdome.retro_action WHERE retro_id = $1`, retroID)
 

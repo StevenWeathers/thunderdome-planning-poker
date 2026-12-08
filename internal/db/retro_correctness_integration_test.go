@@ -208,12 +208,12 @@ func TestRetroWriteFailuresAreReturned(t *testing.T) {
 	})
 
 	t.Run("actions for a missing retro are an error", func(t *testing.T) {
-		_, err := retros.CreateRetroAction(unknownUser, ownerID, "do it", "", "")
+		_, err := retros.CreateRetroAction(unknownUser, ownerID, "do it", "", "", nil)
 		assert.Error(t, err)
 	})
 
 	t.Run("actions are created, updated and deleted", func(t *testing.T) {
-		actions, err := retros.CreateRetroAction(retroID, ownerID, "do it", "", "")
+		actions, err := retros.CreateRetroAction(retroID, ownerID, "do it", "", "", nil)
 		require.NoError(t, err)
 		require.Len(t, actions, 1)
 

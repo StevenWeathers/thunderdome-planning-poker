@@ -14,7 +14,7 @@ describe('RetroActionForm component', () => {
     await userEvent.fill(field(), 'Fix the deploys');
     await userEvent.keyboard('{Enter}');
 
-    expect(onsubmit).toHaveBeenCalledWith('Fix the deploys', { dueDate: '', groupId: '' });
+    expect(onsubmit).toHaveBeenCalledWith('Fix the deploys', { dueDate: '', groupId: '', assignees: [] });
     await expect.element(field()).toHaveValue('');
   });
 
@@ -26,7 +26,7 @@ describe('RetroActionForm component', () => {
     await expect.element(field()).toHaveFocus();
     await userEvent.keyboard('make them faster{Enter}');
 
-    expect(onsubmit).toHaveBeenCalledWith('Deploys: make them faster', { dueDate: '', groupId: '' });
+    expect(onsubmit).toHaveBeenCalledWith('Deploys: make them faster', { dueDate: '', groupId: '', assignees: [] });
   });
 
   it('starts over each time it is given text', async () => {
@@ -46,7 +46,7 @@ describe('RetroActionForm component', () => {
     await userEvent.fill(field(), 'Fix the deploys');
     await userEvent.keyboard('{Enter}');
 
-    expect(onsubmit).toHaveBeenCalledWith('Fix the deploys', { dueDate: '2027-03-01', groupId: '' });
+    expect(onsubmit).toHaveBeenCalledWith('Fix the deploys', { dueDate: '2027-03-01', groupId: '', assignees: [] });
     await expect.element(page.getByLabelText('Due date')).toHaveValue('');
   });
 
@@ -67,7 +67,7 @@ describe('RetroActionForm component', () => {
     await expect.element(page.getByLabelText('From group')).toHaveValue('g1');
     await userEvent.keyboard('cache it{Enter}');
 
-    expect(onsubmit).toHaveBeenCalledWith('Slow CI: cache it', { dueDate: '', groupId: 'g1' });
+    expect(onsubmit).toHaveBeenCalledWith('Slow CI: cache it', { dueDate: '', groupId: 'g1', assignees: [] });
     await expect.element(page.getByLabelText('From group')).toHaveValue('');
   });
 
@@ -80,6 +80,49 @@ describe('RetroActionForm component', () => {
     await page.getByLabelText('From group').selectOptions('g2');
     await userEvent.keyboard('go{Enter}');
 
-    expect(onsubmit).toHaveBeenCalledWith('x: go', { dueDate: '', groupId: 'g2' });
+    expect(onsubmit).toHaveBeenCalledWith('x: go', { dueDate: '', groupId: 'g2', assignees: [] });
+  });
+
+  describe('assignees', () => {
+    const people = [
+      { id: 'u1', name: 'Ada', avatar: '', gravatarHash: '' },
+      { id: 'u2', name: 'Grace', avatar: '', gravatarHash: '' },
+    ];
+
+    it('offers no one to assign when there is no one', async () => {
+      render(RetroActionForm, { onsubmit: vi.fn() });
+
+      await expect.element(page.getByTestId('action-form-assignee')).not.toBeInTheDocument();
+    });
+
+    it('sends who the action item is given to and clears them with the rest', async () => {
+      const onsubmit = vi.fn();
+      render(RetroActionForm, { onsubmit, users: people });
+
+      const ada = page.getByRole('button', { name: 'Ada' });
+      const grace = page.getByRole('button', { name: 'Grace' });
+      await ada.click();
+      await grace.click();
+      await grace.click();
+      await expect.element(ada).toHaveAttribute('aria-pressed', 'true');
+      await expect.element(grace).toHaveAttribute('aria-pressed', 'false');
+      await userEvent.fill(field(), 'Fix the deploys');
+      await userEvent.keyboard('{Enter}');
+
+      expect(onsubmit).toHaveBeenCalledWith('Fix the deploys', { dueDate: '', groupId: '', assignees: ['u1'] });
+      await expect.element(ada).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('does not send someone who has since left the list', async () => {
+      const onsubmit = vi.fn();
+      const view = render(RetroActionForm, { onsubmit, users: people });
+
+      await page.getByRole('button', { name: 'Ada' }).click();
+      await view.rerender({ users: [people[1]] });
+      await userEvent.fill(field(), 'Fix the deploys');
+      await userEvent.keyboard('{Enter}');
+
+      expect(onsubmit).toHaveBeenCalledWith('Fix the deploys', { dueDate: '', groupId: '', assignees: [] });
+    });
   });
 });

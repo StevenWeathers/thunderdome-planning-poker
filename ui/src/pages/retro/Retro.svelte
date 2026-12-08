@@ -10,7 +10,6 @@
   import ActionItemMeta from '../../components/retro/ActionItemMeta.svelte';
   import ActionComments from '../../components/retro/ActionComments.svelte';
   import CarryOverActions from '../../components/retro/CarryOverActions.svelte';
-  import ActionsMenu from '../../components/global/ActionsMenu.svelte';
   import { AppConfig, appRoutes } from '../../config';
   import { user } from '../../stores';
   import BecomeFacilitator from '../../components/BecomeFacilitator.svelte';
@@ -637,13 +636,17 @@
     );
   };
 
-  const handleActionItem = (content: string, { dueDate, groupId }: { dueDate: string; groupId: string }) => {
+  const handleActionItem = (
+    content: string,
+    { dueDate, groupId, assignees }: { dueDate: string; groupId: string; assignees: string[] },
+  ) => {
     sendSocketEvent(
       'create_action',
       JSON.stringify({
         content,
         dueDate,
         groupId,
+        assignees,
       }),
     );
   };
@@ -1156,6 +1159,7 @@
                   onsubmit={handleActionItem}
                   draft={actionDraft}
                   groups={groupedItems.filter(g => g.items?.length > 0)}
+                  users={[...retro.users].sort((a, b) => Number(!!b.active) - Number(!!a.active))}
                 />
               {/if}
               {#each retro.actionItems as item, i}
@@ -1164,23 +1168,28 @@
                 >
                   <div class="flex items-start">
                     {#if !viewOnly}
-                    <div class="flex-shrink">
-                      <ActionsMenu
-                        ariaLabel="Action item actions"
-                        actions={[
-                          {
-                            label: $LL.edit(),
-                            icon: Pencil,
-                            onclick: toggleActionEdit(item.id),
-                          },
-                          {
-                            label: $LL.assignees(),
-                            icon: Users,
-                            onclick: toggleActionAssignees(item.id),
-                          },
-                        ]}
-                      />
-                    </div>
+                      <div class="flex-shrink flex flex-col gap-1 pe-2">
+                        <button
+                          type="button"
+                          class="rounded-md p-1.5 text-gray-600 hover:bg-gray-200 hover:text-indigo-600 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-violet-400 transition-colors"
+                          title={$LL.edit()}
+                          aria-label={$LL.edit()}
+                          onclick={toggleActionEdit(item.id)}
+                          data-testid="action-edit"
+                        >
+                          <Pencil class="w-5 h-5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          class="rounded-md p-1.5 text-gray-600 hover:bg-gray-200 hover:text-indigo-600 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-violet-400 transition-colors"
+                          title={$LL.assignees()}
+                          aria-label={$LL.assignees()}
+                          onclick={toggleActionAssignees(item.id)}
+                          data-testid="action-assignees"
+                        >
+                          <Users class="w-5 h-5" aria-hidden="true" />
+                        </button>
+                      </div>
                     {/if}
                     <div class="flex-grow dark:text-white">
                       <div class="pe-2">

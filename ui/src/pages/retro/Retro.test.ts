@@ -1084,6 +1084,9 @@ describe('Retro action items', () => {
     const group = container.querySelector<HTMLSelectElement>('select[name="actionItemGroup"]')!;
     group.value = 'group-2';
     group.dispatchEvent(new Event('change', { bubbles: true }));
+    [...container.querySelectorAll<HTMLButtonElement>('[data-testid="action-form-assignee"]')]
+      .find(b => b.textContent?.includes('voter'))
+      ?.click();
     flushSync();
     container.querySelector('form')?.requestSubmit();
     flushSync();
@@ -1092,7 +1095,18 @@ describe('Retro action items', () => {
       content: 'Cut meetings',
       dueDate: '2027-03-01',
       groupId: 'group-2',
+      assignees: ['voter'],
     });
+  });
+
+  it('offers everyone who has been in the retro as an assignee, those who are here first', () => {
+    const { container } = setup({ ...acting(), users: users('facilitator') });
+
+    const names = [...container.querySelectorAll('[data-testid="action-form-assignee"]')].map(b =>
+      b.textContent?.trim(),
+    );
+
+    expect(names).toEqual(['voter', 'facilitator']);
   });
 
   it('links an action item started from a group to that group', () => {
@@ -1124,6 +1138,23 @@ describe('Retro action items', () => {
 
     const update = JSON.parse(sent('update_action')[0].value);
     expect(update).toEqual({ id: 'action-1', completed: true, content: 'Speed up deploys' });
+  });
+
+  it('has no edit or assignee buttons for a viewer', () => {
+    const { container } = setup(acting());
+    receive('view_only', '');
+
+    expect(container.querySelector('[data-testid="action-edit"]')).toBeNull();
+    expect(container.querySelector('[data-testid="action-assignees"]')).toBeNull();
+  });
+
+  it('opens the assignees of an action item from its card', () => {
+    const { container } = setup(acting());
+
+    container.querySelector<HTMLButtonElement>('[data-testid="action-assignees"]')?.click();
+    flushSync();
+
+    expect(document.body.textContent).toContain('Add Assignee');
   });
 
   it('opens the comments of an action item and shows what was said', () => {
