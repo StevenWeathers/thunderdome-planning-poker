@@ -50,24 +50,60 @@ func (d *Service) CreateRetroItem(retroID string, userID string, itemType string
 	return items, nil
 }
 
-// GroupRetroItem changes the group_id of retro item
-func (d *Service) GroupRetroItem(retroID string, itemID string, groupID string) (thunderdome.RetroItem, error) {
-	ri := thunderdome.RetroItem{}
+// GroupRetroItem moves a card to another group of the retro, or to a group made for it when groupID is empty. Groups
+// left without cards are removed.
+func (d *Service) GroupRetroItem(retroID string, itemID string, groupID string) (thunderdome.RetroGroupMove, error) {
+	move := thunderdome.RetroGroupMove{}
 
-	err := d.DB.QueryRow(
+	tx, err := d.DB.Begin()
+	if err != nil {
+		return move, fmt.Errorf("group retro item begin error: %v", err)
+	}
+	defer tx.Rollback() // no-op once committed
+
+	var current string
+	if err := tx.QueryRow(
+		`SELECT group_id FROM thunderdome.retro_item WHERE retro_id = $1 AND id = $2 FOR UPDATE;`, retroID, itemID,
+	).Scan(&current); err != nil {
+		d.Logger.Error("move (group) retro item error", zap.Error(err))
+		return move, err
+	}
+
+	created := false
+	if groupID == "" {
+		if err := tx.QueryRow(
+			`INSERT INTO thunderdome.retro_group (retro_id) VALUES ($1) RETURNING id;`, retroID,
+		).Scan(&groupID); err != nil {
+			return move, fmt.Errorf("insert retro group error: %v", err)
+		}
+		created = true
+	}
+
+	if err := tx.QueryRow(
 		`UPDATE thunderdome.retro_item SET group_id = $3
  				WHERE retro_id = $1 AND id = $2
  				AND EXISTS (SELECT 1 FROM thunderdome.retro_group WHERE id = $3 AND retro_id = $1)
  				RETURNING id, user_id, group_id, content, type;`,
 		retroID, itemID, groupID,
-	).Scan(&ri.ID, &ri.UserID, &ri.GroupID, &ri.Content, &ri.Type)
-
-	if err != nil {
+	).Scan(&move.Item.ID, &move.Item.UserID, &move.Item.GroupID, &move.Item.Content, &move.Item.Type); err != nil {
 		d.Logger.Error("move (group) retro item error", zap.Error(err))
-		return ri, err
+		return move, err
 	}
 
-	return ri, nil
+	removed, err := removeEmptyGroups(tx, retroID)
+	if err != nil {
+		return move, err
+	}
+	if err := tx.Commit(); err != nil {
+		return move, fmt.Errorf("group retro item commit error: %v", err)
+	}
+
+	move.GroupsChanged = created || removed > 0
+	if move.GroupsChanged {
+		move.Groups = d.GetRetroGroups(retroID)
+	}
+
+	return move, nil
 }
 
 // DeleteRetroItem removes the user's own item from the current board

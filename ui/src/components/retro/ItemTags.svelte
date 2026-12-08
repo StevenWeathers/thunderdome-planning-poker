@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Tag, X } from '@lucide/svelte';
+  import LL from '../../i18n/i18n-svelte';
   import { getTagSuggestions, RETRO_ITEM_MAX_TAGS, RETRO_TAG_MAX_LENGTH } from './retroTags';
 
   interface Props {
@@ -99,7 +100,7 @@
         <button
           type="button"
           class="leading-none hover:text-red-500 dark:hover:text-red-400"
-          aria-label="Remove tag {tag}"
+          aria-label={$LL.retroRemoveTag({ tag })}
           onclick={() => removeTag(tag)}
         >
           <X class="h-3 w-3" aria-hidden="true" />
@@ -113,26 +114,26 @@
       <button
         type="button"
         class="inline-flex items-center gap-1 rounded-md border border-dashed border-gray-300 px-2 py-0.5 text-xs text-gray-600 transition-colors duration-200 hover:border-blue-300 hover:text-blue-600 dark:border-gray-600 dark:text-gray-300 dark:hover:border-sky-500 dark:hover:text-sky-300"
-        aria-label="Add tag"
+        aria-label={$LL.retroAddTag()}
         aria-expanded={showPicker}
         data-testid="retro-item-tag-toggle"
         onclick={togglePicker}
       >
         <Tag class="h-3 w-3" aria-hidden="true" />
-        Tag
+        {$LL.retroTag()}
       </button>
 
       {#if showPicker}
         <form
-          class="absolute left-0 top-full z-10 mt-2 w-56 rounded-lg border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-600 dark:bg-gray-800"
+          class="absolute start-0 top-full z-10 mt-2 w-56 rounded-lg border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-600 dark:bg-gray-800"
           data-testid="retro-item-tag-picker"
           onsubmit={handleSubmit}
         >
           <input
             type="text"
             class="w-full rounded-md bg-gray-100 px-2 py-1 text-sm text-gray-900 outline-none focus:ring-2 focus:ring-purple-500 dark:bg-gray-700 dark:text-white dark:focus:ring-purple-400"
-            aria-label="Search or create a tag"
-            placeholder="Search or create a tag"
+            aria-label={$LL.retroTagSearch()}
+            placeholder={$LL.retroTagSearch()}
             maxlength={RETRO_TAG_MAX_LENGTH}
             bind:value={search}
             onkeydown={handleKeydown}
@@ -142,7 +143,7 @@
             {#each options as option (option)}
               <button
                 type="button"
-                class="block w-full break-words rounded px-2 py-1 text-left text-sm text-gray-800 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
+                class="block w-full break-words rounded px-2 py-1 text-start text-sm text-gray-800 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
                 data-testid="retro-item-tag-option"
                 onclick={() => addTag(option)}
               >
@@ -152,10 +153,10 @@
             {#if isCustom}
               <button
                 type="submit"
-                class="block w-full break-words rounded px-2 py-1 text-left text-sm text-blue-600 hover:bg-gray-100 dark:text-sky-300 dark:hover:bg-gray-700"
+                class="block w-full break-words rounded px-2 py-1 text-start text-sm text-blue-600 hover:bg-gray-100 dark:text-sky-300 dark:hover:bg-gray-700"
                 data-testid="retro-item-tag-create"
               >
-                Add "{normalizedSearch}"
+                {$LL.retroTagCreate({ tag: normalizedSearch })}
               </button>
             {/if}
           </div>

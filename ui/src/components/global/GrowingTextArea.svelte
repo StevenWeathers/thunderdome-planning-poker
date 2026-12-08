@@ -7,6 +7,7 @@
     required?: boolean;
     class?: string;
     onkeydown?: (e: KeyboardEvent) => void;
+    ariaLabel?: string;
   }
 
   let {
@@ -17,6 +18,7 @@
     required = false,
     class: className = '',
     onkeydown,
+    ariaLabel = undefined,
   }: Props = $props();
 
   let textareaElement: HTMLTextAreaElement;
@@ -67,6 +69,7 @@
   bind:this={textareaElement}
   bind:value
   {placeholder}
+  aria-label={ariaLabel}
   {id}
   {name}
   {required}

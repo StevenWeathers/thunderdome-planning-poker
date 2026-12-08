@@ -60,6 +60,7 @@
     onfocus={startEditing}
     onblur={stopEditing}
     placeholder={$LL.groupName()}
+    aria-label={$LL.groupName()}
     class="dark:bg-gray-800 border-gray-300 dark:border-gray-700 border-2 appearance-none rounded py-2
                     px-3 text-gray-700 dark:text-gray-200 leading-tight focus:outline-none text-center
                     focus:bg-white dark:focus:bg-gray-700 focus:border-indigo-500 dark:focus:border-yellow-400 w-full"
@@ -81,5 +82,5 @@
       {$LL.retroGroupBeingRenamed({ name: lockedBy.name })}
     </p>
   {/if}
-  <button type="submit" class="hidden">submit</button>
+  <button type="submit" class="hidden" tabindex="-1" aria-hidden="true">{$LL.save()}</button>
 </form>

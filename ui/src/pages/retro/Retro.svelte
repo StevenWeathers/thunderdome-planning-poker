@@ -234,7 +234,7 @@
 
   // the server only tells the sender, and only with a code, why it refused an event
   function handleEventError({ event, code }: { event: string; code: string }) {
-    if (event === 'group_item' || event === 'item_drag_start') {
+    if (['group_item', 'item_drag_start', 'merge_groups', 'ungroup'].includes(event)) {
       // the move was refused, so put the card back where the server has it
       groupedItems = organizeItemsByGroup();
     }
@@ -242,6 +242,9 @@
     switch (code) {
       case 'RETRO_ITEM_LOCKED':
         notifications.warning($LL.retroItemInUse());
+        break;
+      case 'RETRO_GROUP_INVALID':
+        notifications.warning($LL.retroGroupInvalid());
         break;
       case 'RETRO_GROUP_LOCKED':
         notifications.warning($LL.retroGroupInUse());
@@ -320,7 +323,7 @@
         cancelDeparture(parsedEvent.userId);
         const joinedUser = retro.users.find(u => u.id === parsedEvent.userId);
         if (joinedUser) {
-          notifications.success(`${joinedUser.name} joined.`);
+          notifications.success($LL.retroUserJoined({ name: joinedUser.name }));
         }
         break;
       }
@@ -331,7 +334,7 @@
         clearClaimsOf(parsedEvent.userId);
 
         if (leftUser) {
-          notifications.danger(`${leftUser.name} left.`);
+          notifications.danger($LL.retroUserLeft({ name: leftUser.name }));
         }
         break;
       }
@@ -368,7 +371,7 @@
         retro.readyUsers = JSON.parse(parsedEvent.value);
         phaseReadyCheck();
         if (readyUser) {
-          notifications.success(`${readyUser.name} is done brainstorming.`);
+          notifications.success($LL.retroUserDoneBrainstorming({ name: readyUser.name }));
         }
         break;
       }
@@ -377,7 +380,7 @@
         retro.readyUsers = JSON.parse(parsedEvent.value);
 
         if (unreadyUser) {
-          notifications.warning(`${unreadyUser.name} is no longer done brainstorming.`);
+          notifications.warning($LL.retroUserNoLongerDone({ name: unreadyUser.name }));
         }
         break;
       }
@@ -394,6 +397,23 @@
           retro.items = updatedItems;
           groupedItems = organizeItemsByGroup();
         }
+        break;
+      }
+      case 'item_regrouped': {
+        const { item, groups } = JSON.parse(parsedEvent.value);
+        clearClaim(claimKey('item', item.id));
+        retro.groups = groups;
+        retro.items = retro.items.map(i => (i.id === item.id ? { ...i, groupId: item.groupId } : i));
+        groupedItems = organizeItemsByGroup();
+        break;
+      }
+      case 'groups_regrouped': {
+        const { items, groups } = JSON.parse(parsedEvent.value);
+        const groupOf = new Map<string, string>(items.map(i => [i.id, i.groupId]));
+        groupOf.forEach((_, id) => clearClaim(claimKey('item', id)));
+        retro.groups = groups;
+        retro.items = retro.items.map(i => (groupOf.has(i.id) ? { ...i, groupId: groupOf.get(i.id) } : i));
+        groupedItems = organizeItemsByGroup();
         break;
       }
       case 'group_name_updated': {
@@ -624,6 +644,14 @@
         groupId,
       }),
     );
+  };
+
+  const handleMergeGroups = (fromGroupId: string, intoGroupId: string) => {
+    sendSocketEvent('merge_groups', JSON.stringify({ fromGroupId, intoGroupId }));
+  };
+
+  const handleUngroup = (groupId: string) => {
+    sendSocketEvent('ungroup', JSON.stringify({ groupId }));
   };
 
   const handleGroupNameChange = (groupId: string, name: string) => {
@@ -1058,16 +1086,17 @@
               </div>
             {/if}
             <h2 class="md:mt-14 lg:mt-20 text-3xl md:text-4xl lg:text-5xl font-rajdhani mb-2 tracking-wide">
-              The Prime Directive
+              {$LL.primeDirective()}
             </h2>
             <div class="title-line bg-yellow-thunder"></div>
             <p class="md:leading-loose tracking-wider text-xl md:text-2xl lg:text-3xl">
-              "Regardless of what we discover, we understand and truly believe that everyone did the best job they
-              could, given what they knew at the time, their skills and abilities, the resources available, and the
-              situation at hand."
+              {$LL.retroPrimeDirectiveQuote()}
             </p>
             <p class="tracking-wider md:text-lg lg:text-xl">
-              &mdash;Norm Kerth, Project Retrospectives: A Handbook for Team Review <a
+              &mdash;{$LL.retroPrimeDirectiveSource()}
+              <a
+                aria-label={$LL.retroPrimeDirectiveLink()}
+                rel="noopener noreferrer"
                 href="https://retrospectivewiki.org/index.php?title=The_Prime_Directive"
                 target="_blank"
                 class="text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
@@ -1096,6 +1125,8 @@
               phase={retro.phase}
               groups={groupedItems}
               handleItemChange={handleItemGroupChange}
+              {handleMergeGroups}
+              {handleUngroup}
               {handleGroupNameChange}
               users={retro.users}
               {claims}

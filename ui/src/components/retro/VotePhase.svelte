@@ -61,19 +61,25 @@
   role="status"
   data-testid="vote-summary"
 >
-  <p class="font-bold">{votesRemaining} of {voteLimit} votes remaining</p>
+  <p class="font-bold">{$LL.retroVotesRemaining({ remaining: votesRemaining, limit: voteLimit })}</p>
   <p class="text-sm">
     {#if votesOver > 0}
       <span data-testid="vote-over-limit">{$LL.retroVotesOverLimit({ count: votesOver })}</span>
     {:else if votesRemaining === 0}
-      To move a vote, remove it from one group first.
+      {$LL.retroVoteHintMove()}
     {:else if allowCumulativeVoting}
-      Use + to add a vote to a group and − to take one back.
+      {$LL.retroVoteHintCumulative()}
     {:else}
-      Vote once per group. Select a voted group's button again to remove your vote.
+      {$LL.retroVoteHintSingle()}
     {/if}
   </p>
 </div>
+{/if}
+
+{#if groups.every(g => (g.items ?? []).length === 0)}
+  <p class="col-span-full py-8 text-center text-gray-500 dark:text-gray-400" data-testid="retro-no-groups">
+    {$LL.retroNoGroupsYet()}
+  </p>
 {/if}
 
 {#each groups as group, _ (group.id)}

@@ -295,16 +295,87 @@ func (s *Service) GroupItem(ctx context.Context, RetroID string, UserID string, 
 		return nil, nil, err, false
 	}
 
-	item, err := s.RetroService.GroupRetroItem(RetroID, rs.ItemID, rs.GroupID)
+	move, err := s.RetroService.GroupRetroItem(RetroID, rs.ItemID, rs.GroupID)
 	if err != nil {
 		return nil, nil, err, false
 	}
 	s.claims.release(RetroID, claimItem, rs.ItemID, UserID)
 
-	updatedItem, _ := json.Marshal(item)
+	// a group made or removed by the move goes along with the card
+	if move.GroupsChanged {
+		regrouped, _ := json.Marshal(struct {
+			Item   thunderdome.RetroItem     `json:"item"`
+			Groups []*thunderdome.RetroGroup `json:"groups"`
+		}{move.Item, move.Groups})
+
+		return nil, wshub.CreateSocketEvent("item_regrouped", string(regrouped), ""), nil, false
+	}
+
+	updatedItem, _ := json.Marshal(move.Item)
 	msg := wshub.CreateSocketEvent("item_moved", string(updatedItem), "")
 
 	return nil, msg, nil, false
+}
+
+// regroupedMessage tells everyone the cards and groups as they are after groups were merged or taken apart
+func regroupedMessage(items []*thunderdome.RetroItem, groups []*thunderdome.RetroGroup) []byte {
+	regrouped, _ := json.Marshal(struct {
+		Items  []*thunderdome.RetroItem  `json:"items"`
+		Groups []*thunderdome.RetroGroup `json:"groups"`
+	}{items, groups})
+
+	return wshub.CreateSocketEvent("groups_regrouped", string(regrouped), "")
+}
+
+// MergeGroups moves all the cards of a group into another
+func (s *Service) MergeGroups(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
+	var rs struct {
+		FromGroupID string `json:"fromGroupId"`
+		IntoGroupID string `json:"intoGroupId"`
+	}
+	if err := json.Unmarshal([]byte(EventValue), &rs); err != nil {
+		return nil, nil, err, false
+	}
+
+	if err := s.requirePhase(ctx, RetroID, UserID, "group"); err != nil {
+		return nil, nil, err, false
+	}
+	for _, id := range []string{rs.FromGroupID, rs.IntoGroupID} {
+		if err := s.claims.check(RetroID, claimGroup, id, UserID); err != nil {
+			return nil, nil, err, false
+		}
+	}
+
+	items, groups, err := s.RetroService.RetroMergeGroups(RetroID, rs.FromGroupID, rs.IntoGroupID)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	return nil, regroupedMessage(items, groups), nil, false
+}
+
+// Ungroup gives each card of a group but the first a group of its own
+func (s *Service) Ungroup(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
+	var rs struct {
+		GroupID string `json:"groupId"`
+	}
+	if err := json.Unmarshal([]byte(EventValue), &rs); err != nil {
+		return nil, nil, err, false
+	}
+
+	if err := s.requirePhase(ctx, RetroID, UserID, "group"); err != nil {
+		return nil, nil, err, false
+	}
+	if err := s.claims.check(RetroID, claimGroup, rs.GroupID, UserID); err != nil {
+		return nil, nil, err, false
+	}
+
+	items, groups, err := s.RetroService.RetroUngroup(RetroID, rs.GroupID)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	return nil, regroupedMessage(items, groups), nil, false
 }
 
 // DeleteItem deletes a retro item

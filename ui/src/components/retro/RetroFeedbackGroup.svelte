@@ -2,6 +2,7 @@
   import { Check, Minus, Plus, ThumbsUp, X } from '@lucide/svelte';
   import RetroFeedbackItem from './RetroFeedbackItem.svelte';
   import { useViewOnly } from '../global/viewOnly';
+  import LL from '../../i18n/i18n-svelte';
 
   interface Props {
     phase?: string;
@@ -40,22 +41,24 @@
 
   const viewOnly = useViewOnly();
 
+  const groupName = $derived(group.name || $LL.group());
+
   // >= because the facilitator can lower the limit after votes are cast
   const voteLimitReached = $derived(userVotesUsed >= voteLimit);
   const hasVoted = $derived(userVotesOnThisGroup > 0);
 
   const addVoteLabel = $derived(
-    voteLimitReached ? `Cannot add vote to ${group.name}, no votes remaining` : `Add a vote to ${group.name}`,
+    voteLimitReached ? $LL.retroAddVoteBlocked({ name: groupName }) : $LL.retroAddVoteTo({ name: groupName }),
   );
   const removeVoteLabel = $derived(
-    hasVoted ? `Remove a vote from ${group.name}` : `Cannot remove vote, you have no votes on ${group.name}`,
+    hasVoted ? $LL.retroRemoveVoteFrom({ name: groupName }) : $LL.retroRemoveVoteBlocked({ name: groupName }),
   );
   const toggleVoteLabel = $derived(
     hasVoted
-      ? `Remove your vote from ${group.name}`
+      ? $LL.retroRemoveYourVote({ name: groupName })
       : voteLimitReached
-        ? `Cannot vote for ${group.name}, no votes remaining`
-        : `Vote for ${group.name}`,
+        ? $LL.retroVoteBlocked({ name: groupName })
+        : $LL.retroVoteFor({ name: groupName }),
   );
 
   const handleToggleVoteClick = () => {
@@ -85,7 +88,7 @@
       class="text-lg md:text-xl font-bold text-gray-900 dark:text-white flex-1 min-w-0"
       dir="auto"
     >
-      {group.name || 'Group'}
+      {groupName}
     </h2>
 
     <!-- Total votes from all users -->
@@ -97,12 +100,12 @@
         <div class="flex items-center gap-1">
           <span
             class="font-bold text-lg md:text-xl text-green-600 dark:text-green-400 tabular-nums"
-            aria-label="{group.voteCount} total votes"
+            aria-label={$LL.retroVotesTotal({ count: group.voteCount })}
           >
             {group.voteCount}
           </span>
           <span class="text-sm text-gray-600 dark:text-gray-400 hidden sm:inline">
-            {group.voteCount === 1 ? 'vote' : 'votes'}
+            {$LL.retroVoteWord(group.voteCount)}
           </span>
         </div>
       </div>
@@ -116,7 +119,7 @@
         <div
           class="flex items-center justify-between gap-2 p-1 rounded-xl bg-blue-50 dark:bg-blue-900/20"
           role="group"
-          aria-label="Your votes on {group.name}"
+          aria-label={$LL.retroYourVotesOn({ name: groupName })}
         >
           <button
             type="button"
@@ -124,14 +127,14 @@
             disabled={!hasVoted}
             class={stepButtonClasses}
             aria-label={removeVoteLabel}
-            title="Remove a vote"
+            title={$LL.retroRemoveVoteTitle()}
           >
             <Minus class="w-5 h-5" aria-hidden="true" />
           </button>
 
           <span class="flex flex-col items-center leading-tight text-blue-700 dark:text-blue-300" aria-live="polite">
             <strong class="text-lg tabular-nums" data-testid="user-group-votes">{userVotesOnThisGroup}</strong>
-            <span class="text-xs">yours</span>
+            <span class="text-xs">{$LL.retroYours()}</span>
           </span>
 
           <button
@@ -140,7 +143,7 @@
             disabled={voteLimitReached}
             class={stepButtonClasses}
             aria-label={addVoteLabel}
-            title={voteLimitReached ? 'No votes remaining' : 'Add a vote'}
+            title={voteLimitReached ? $LL.retroNoVotesRemaining() : $LL.retroAddVoteTitle()}
           >
             <Plus class="w-5 h-5" aria-hidden="true" />
           </button>
@@ -154,21 +157,21 @@
             ? 'bg-blue-600 border-blue-600 text-white hover:bg-blue-700 hover:border-blue-700'
             : 'bg-white dark:bg-gray-800 border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300 enabled:hover:bg-blue-50 dark:enabled:hover:bg-blue-900/40 disabled:cursor-not-allowed disabled:border-gray-200 dark:disabled:border-gray-600 disabled:text-gray-400 dark:disabled:text-gray-500'}"
           aria-label={toggleVoteLabel}
-          title={!hasVoted && voteLimitReached ? 'No votes remaining' : undefined}
+          title={!hasVoted && voteLimitReached ? $LL.retroNoVotesRemaining() : undefined}
         >
           {#if hasVoted}
             <span class="inline-flex items-center gap-1">
               <Check class="w-5 h-5" aria-hidden="true" />
-              Voted
+              {$LL.retroVoted()}
             </span>
             <span class="inline-flex items-center gap-1 text-sm font-normal underline">
               <X class="w-4 h-4" aria-hidden="true" />
-              Remove
+              {$LL.remove()}
             </span>
           {:else}
             <span class="inline-flex items-center gap-1">
               <Plus class="w-5 h-5" aria-hidden="true" />
-              Vote
+              {$LL.vote()}
             </span>
           {/if}
         </button>
@@ -177,14 +180,14 @@
   {/if}
 
   <!-- Items Container -->
-  <main class="flex-1 space-y-3" role="group" aria-label="Feedback items for {group.name}">
+  <main class="flex-1 space-y-3" role="group" aria-label={$LL.retroFeedbackItemsFor({ name: groupName })}>
     {#each group.items as item, ii (item.id)}
       <RetroFeedbackItem {item} {phase} {users} {isFacilitator} {sendSocketEvent} {columnColors} />
     {/each}
 
     {#if group.items?.length === 0}
       <div class="text-center py-8 text-gray-500 dark:text-gray-400">
-        <p class="text-sm">No feedback items yet</p>
+        <p class="text-sm">{$LL.retroNoFeedbackYet()}</p>
       </div>
     {/if}
   </main>

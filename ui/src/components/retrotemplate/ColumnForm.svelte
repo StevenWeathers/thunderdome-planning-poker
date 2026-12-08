@@ -2,6 +2,7 @@
   import { createEventDispatcher } from 'svelte';
   import { type RetroTemplateColumn, type RetroTemplateFormat } from '../../types/retro';
   import { Angry, CircleHelp, Frown, Smile } from '@lucide/svelte';
+  import LL from '../../i18n/i18n-svelte';
 
   interface Props {
     format: RetroTemplateFormat;
@@ -13,22 +14,22 @@
   const MIN_COLUMNS = 2;
   const MAX_COLUMNS = 5;
 
-  const colorOptions = [
-    { name: 'Red', value: 'red' },
-    { name: 'Blue', value: 'blue' },
-    { name: 'Green', value: 'green' },
-    { name: 'Yellow', value: 'yellow' },
-    { name: 'Purple', value: 'purple' },
-    { name: 'Teal', value: 'teal' },
-    { name: 'Orange', value: 'orange' },
-  ];
+  const colorOptions = $derived([
+    { name: $LL.retroColorRed(), value: 'red' },
+    { name: $LL.retroColorBlue(), value: 'blue' },
+    { name: $LL.retroColorGreen(), value: 'green' },
+    { name: $LL.retroColorYellow(), value: 'yellow' },
+    { name: $LL.retroColorPurple(), value: 'purple' },
+    { name: $LL.retroColorTeal(), value: 'teal' },
+    { name: $LL.retroColorOrange(), value: 'orange' },
+  ]);
 
-  const iconOptions = [
-    { name: 'Smiley', value: 'smiley', component: Smile },
-    { name: 'Frown', value: 'frown', component: Frown },
-    { name: 'Question', value: 'question', component: CircleHelp },
-    { name: 'Angry', value: 'angry', component: Angry },
-  ];
+  const iconOptions = $derived([
+    { name: $LL.retroIconSmiley(), value: 'smiley', component: Smile },
+    { name: $LL.retroIconFrown(), value: 'frown', component: Frown },
+    { name: $LL.retroIconQuestion(), value: 'question', component: CircleHelp },
+    { name: $LL.retroIconAngry(), value: 'angry', component: Angry },
+  ]);
 
   let newColumn: RetroTemplateColumn = $state({
     name: '',
@@ -88,11 +89,10 @@
 </script>
 
 <div class="space-y-4">
-  <h2 class="text-2xl font-bold dark:text-white">Manage Columns</h2>
+  <h2 class="text-2xl font-bold dark:text-white">{$LL.retroColumnsManage()}</h2>
 
   <p class="text-sm text-gray-600 dark:text-gray-400">
-    You must have at least {MIN_COLUMNS} columns and can have up to {MAX_COLUMNS}
-    columns. Column names are limited to 16 lowercase alphabetic characters.
+    {$LL.retroColumnsHelp({ min: MIN_COLUMNS, max: MAX_COLUMNS })}
   </p>
 
   {#each format.columns as column, index}
@@ -100,7 +100,8 @@
       <input
         bind:value={column.name}
         oninput={() => updateColumn(index, 'name', column.name)}
-        placeholder="Column name"
+        placeholder={$LL.retroColumnName()}
+        aria-label={$LL.retroColumnName()}
         maxlength="16"
         pattern="[a-z]+"
         class="w-full p-2 mb-2 border rounded bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
@@ -108,7 +109,8 @@
       <input
         bind:value={column.label}
         oninput={() => updateColumn(index, 'label', column.label)}
-        placeholder="Column label"
+        placeholder={$LL.retroColumnLabel()}
+        aria-label={$LL.retroColumnLabel()}
         class="w-full p-2 mb-2 border rounded bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
       />
       <select
@@ -116,7 +118,7 @@
         onchange={() => updateColumn(index, 'color', column.color)}
         class="w-full p-2 mb-2 border rounded bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
       >
-        <option value="">Select an optional color</option>
+        <option value="">{$LL.retroColumnColor()}</option>
         {#each colorOptions as option}
           <option value={option.value}>{option.name}</option>
         {/each}
@@ -127,7 +129,7 @@
           onchange={() => updateColumn(index, 'icon', column.icon)}
           class="flex-grow p-2 border rounded bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
         >
-          <option value="">Select an optional icon</option>
+          <option value="">{$LL.retroColumnIcon()}</option>
           {#each iconOptions as option}
             <option value={option.value}>{option.name}</option>
           {/each}
@@ -151,24 +153,26 @@
 
   {#if canAddColumn}
     <div class="p-4 bg-gray-100 dark:bg-gray-800 rounded-lg shadow">
-      <h3 class="text-xl font-bold mb-2 dark:text-white">Add New Column</h3>
+      <h3 class="text-xl font-bold mb-2 dark:text-white">{$LL.retroColumnAddTitle()}</h3>
       <input
         bind:value={newColumn.name}
-        placeholder="Column name"
+        placeholder={$LL.retroColumnName()}
+        aria-label={$LL.retroColumnName()}
         maxlength="16"
         pattern="[a-z]+"
         class="w-full p-2 mb-2 border rounded bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
       />
       <input
         bind:value={newColumn.label}
-        placeholder="Column label"
+        placeholder={$LL.retroColumnLabel()}
+        aria-label={$LL.retroColumnLabel()}
         class="w-full p-2 mb-2 border rounded bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
       />
       <select
         bind:value={newColumn.color}
         class="w-full p-2 mb-2 border rounded bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
       >
-        <option value="">Select an optional color</option>
+        <option value="">{$LL.retroColumnColor()}</option>
         {#each colorOptions as option}
           <option value={option.value}>{option.name}</option>
         {/each}
@@ -178,7 +182,7 @@
           bind:value={newColumn.icon}
           class="flex-grow p-2 border rounded bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
         >
-          <option value="">Select an optional icon</option>
+          <option value="">{$LL.retroColumnIcon()}</option>
           {#each iconOptions as option}
             <option value={option.value}>{option.name}</option>
           {/each}
@@ -194,12 +198,12 @@
         onclick={addColumn}
         class="w-full p-2 bg-blue-500 text-white rounded hover:bg-blue-600 dark:bg-blue-700 dark:hover:bg-blue-800"
       >
-        Add Column
+        {$LL.retroColumnAdd()}
       </button>
     </div>
   {:else}
     <p class="text-sm text-red-600 dark:text-red-400">
-      Maximum number of columns reached. You cannot add more columns.
+      {$LL.retroColumnMax()}
     </p>
   {/if}
 </div>
