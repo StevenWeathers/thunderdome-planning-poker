@@ -3207,6 +3207,20 @@ const fr: Translation = {
   customFieldRemoveConfirm:
     'Supprimer {name} ? Les valeurs que les éléments de travail y ont saisies ne seront plus affichées.',
   customFieldValueError: "Échec de l'enregistrement de la valeur du champ personnalisé.",
+  retroTrends: 'Tendances des rétros',
+  retroTrendsError: 'Impossible de charger les tendances des rétros.',
+  retroTrendsEmpty: "Terminez une rétro pour voir les tendances de l'équipe.",
+  retroTrendsParticipation: 'Participation',
+  retroTrendsParticipationLabel: 'Contributeurs par rétro au fil du temps',
+  retroTrendsActionCompletion: 'Taux de réalisation des actions (%)',
+  retroTrendsActionCompletionLabel: 'Part des actions terminées par rétro au fil du temps',
+  retroTrendsRoti: 'ROTI au fil du temps',
+  retroTrendsRotiLabel: 'Score ROTI moyen par rétro au fil du temps',
+  retroTrendsItemsPerColumn: 'Éléments par colonne',
+  retroTrendsItemsPerColumnLabel: 'Éléments par colonne de chaque rétro au fil du temps',
+  retroTrendsRecurringTags: 'Étiquettes récurrentes',
+  retroTrendsNoTags: "Aucune étiquette n'a encore été utilisée dans plus d'une rétro.",
+  retroTrendsTagRetros: '{count:number} rétros',
 };
 
 export default fr;

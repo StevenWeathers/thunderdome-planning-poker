@@ -3145,6 +3145,20 @@ const fa: Translation = {
   customFieldRemoveError: 'حذف فیلد سفارشی ناموفق بود.',
   customFieldRemoveConfirm: '{name} حذف شود؟ مقادیری که آیتم‌های کاری برای آن دارند دیگر نمایش داده نمی‌شوند.',
   customFieldValueError: 'ذخیره مقدار فیلد سفارشی ناموفق بود.',
+  retroTrends: 'روندهای رترو',
+  retroTrendsError: 'بارگذاری روندهای رترو ناموفق بود.',
+  retroTrendsEmpty: 'برای دیدن روندهای تیم، یک رترو را تکمیل کنید.',
+  retroTrendsParticipation: 'مشارکت',
+  retroTrendsParticipationLabel: 'مشارکت‌کنندگان در هر رترو در طول زمان',
+  retroTrendsActionCompletion: 'نرخ تکمیل اقدام‌ها (٪)',
+  retroTrendsActionCompletionLabel: 'سهم اقدام‌های تکمیل‌شده در هر رترو در طول زمان',
+  retroTrendsRoti: 'ROTI در طول زمان',
+  retroTrendsRotiLabel: 'میانگین امتیاز ROTI در هر رترو در طول زمان',
+  retroTrendsItemsPerColumn: 'آیتم‌ها در هر ستون',
+  retroTrendsItemsPerColumnLabel: 'آیتم‌های هر ستون در هر رترو در طول زمان',
+  retroTrendsRecurringTags: 'برچسب‌های تکرارشونده',
+  retroTrendsNoTags: 'هنوز هیچ برچسبی در بیش از یک رترو استفاده نشده است.',
+  retroTrendsTagRetros: '{count:number} رترو',
 };
 
 export default fa;
