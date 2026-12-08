@@ -92,6 +92,28 @@ describe('header notifications', () => {
   });
 
   it.each([
+    [{ organizationId: 'o1', departmentId: 'd1' }, '/organization/o1/department/d1/team/t1/checkin'],
+    [{ organizationId: 'o1', departmentId: '' }, '/organization/o1/team/t1/checkin'],
+    [{ organizationId: '', departmentId: '' }, '/team/t1/checkin'],
+  ])('shows a mention or reply on a check-in and leads to the team check-ins', async (owner, href) => {
+    setup([
+      {
+        ...invite,
+        type: 'CHECKIN_MENTIONED',
+        referenceId: 't1',
+        data: { name: 'Platform crew', actor: 'Sam', ...owner },
+      },
+      { ...invite, id: 'n2', type: 'CHECKIN_REPLY', referenceId: 't1', data: { name: 'Platform crew', actor: 'Kim' } },
+    ]);
+    await page.getByTestId('user-notifications').click();
+
+    const dialog = page.getByRole('dialog', { name: 'Notifications' });
+    await expect.element(dialog.getByText('Sam mentioned you')).toBeVisible();
+    await expect.element(dialog.getByText('Kim replied to your comment')).toBeVisible();
+    await expect.element(dialog.getByRole('link', { name: /Platform crew/ }).first()).toHaveAttribute('href', href);
+  });
+
+  it.each([
     [{ teamId: 't1', organizationId: 'o1' }, '/organization/o1/team/t1/roadmaps/r1'],
     [{ projectId: 'p1' }, '/projects/p1/roadmaps/r1'],
   ])('shows a roadmap whose health changed and leads to it', async (owner, href) => {

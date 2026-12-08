@@ -304,7 +304,9 @@ type CheckinDataSvc interface {
 	CheckinCreate(ctx context.Context, teamID string, userId string, checkinDate string, yesterday string, today string, blockers string, discuss string, goalsMet bool, workItems *thunderdome.CheckinWorkItemRefs) error
 	CheckinUpdate(ctx context.Context, teamID string, userId string, checkinId string, yesterday string, today string, blockers string, discuss string, goalsMet bool, workItems *thunderdome.CheckinWorkItemRefs) error
 	CheckinDelete(ctx context.Context, teamID string, userId string, checkinId string) error
-	CheckinComment(ctx context.Context, teamID string, checkinId string, userId string, comment string) error
+	CheckinComment(ctx context.Context, teamID string, checkinId string, userId string, comment string, parentID string) error
+	CheckinCommentReactionAdd(ctx context.Context, teamID string, commentID string, userID string, reaction string) error
+	CheckinCommentReactionDelete(ctx context.Context, teamID string, userID string, reactionID string) error
 	CheckinCommentEdit(ctx context.Context, teamID string, userId string, commentId string, comment string) error
 	CheckinCommentDelete(ctx context.Context, teamID string, userId string, commentId string) error
 	CheckinLastByUser(ctx context.Context, teamID string, userId string, date string) (*thunderdome.TeamCheckin, error)

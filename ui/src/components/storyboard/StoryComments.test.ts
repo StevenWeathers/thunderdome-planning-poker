@@ -37,13 +37,14 @@ const comment = (id: string, text: string, extra: Record<string, unknown> = {}) 
   ...extra,
 });
 
-function setup(comments = [comment('c1', 'Root'), comment('c2', 'Answer', { parent_id: 'c1' })]) {
+function setup(comments = [comment('c1', 'Root'), comment('c2', 'Answer', { parent_id: 'c1' })], isAdmin = false) {
   user.create({ ...baseUser });
   const sendSocketEvent = vi.fn();
   render(StoryComments, {
     story: { id: 'story-1', comments } as unknown as StoryboardStory,
     userMap,
     people,
+    isAdmin,
     sendSocketEvent,
   });
 
@@ -75,6 +76,46 @@ describe('StoryComments', () => {
     await expect.element(page.getByTestId('comment-replies').getByTestId('comment-editor')).toBeVisible();
     await userEvent.click(page.getByTestId('comment-replies').getByTestId('comment-cancel'));
     expect(page.getByTestId('comment-replies').getByTestId('comment-editor').elements()).toHaveLength(0);
+  });
+
+  it('posts a reply to the comment it answers', async () => {
+    const { sendSocketEvent } = setup([comment('c1', 'Root')]);
+
+    await userEvent.click(page.getByTestId('comment-reply'));
+    await userEvent.click(page.getByTestId('comment-replies').getByRole('textbox'));
+    await userEvent.keyboard('Agreed');
+    await userEvent.click(page.getByTestId('comment-replies').getByTestId('comment-submit'));
+
+    const [event, value] = sendSocketEvent.mock.calls[0];
+    expect(event).toBe('add_story_comment');
+    expect(JSON.parse(value)).toEqual({
+      storyId: 'story-1',
+      comment: expect.stringContaining('Agreed'),
+      parentId: 'c1',
+    });
+  });
+
+  it('adds a comment of its own from the add comment box', async () => {
+    const { sendSocketEvent } = setup([]);
+
+    await userEvent.click(page.getByTestId('comment-add'));
+    await userEvent.click(page.getByRole('textbox'));
+    await userEvent.keyboard('Fresh thought');
+    await userEvent.click(page.getByTestId('comment-submit'));
+
+    const [event, value] = sendSocketEvent.mock.calls[0];
+    expect(event).toBe('add_story_comment');
+    // a comment that starts a thread names no parent
+    expect(JSON.parse(value)).toEqual({ storyId: 'story-1', comment: expect.stringContaining('Fresh thought') });
+  });
+
+  it('lets a facilitator remove a comment after confirming', async () => {
+    const { sendSocketEvent } = setup([comment('c1', 'Root')], true);
+
+    await userEvent.click(page.getByRole('button', { name: 'Delete' }));
+    await userEvent.click(page.getByRole('button', { name: 'Delete', exact: true }).last());
+
+    expect(sendSocketEvent).toHaveBeenCalledWith('delete_story_comment', JSON.stringify({ commentId: 'c1' }));
   });
 
   it('adds a reaction to a comment', async () => {

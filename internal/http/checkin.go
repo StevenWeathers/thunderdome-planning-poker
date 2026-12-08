@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -498,6 +499,25 @@ type checkinCommentRequestBody struct {
 	CheckinID string `json:"checkinId" swaggerignore:"true"`
 	CommentID string `json:"commentId" swaggerignore:"true"`
 	Comment   string `json:"comment" validate:"required"`
+	// ParentID is the comment this replies to, left out for one that starts a thread
+	ParentID string `json:"parentId" validate:"omitempty,uuid"`
+}
+
+type checkinCommentReactionRequestBody struct {
+	Reaction string `json:"reaction" validate:"required,max=32"`
+}
+
+// commentFailure writes the response when a comment was refused for what it said or where it was put, reporting
+// whether it did
+func (s *Service) commentFailure(w http.ResponseWriter, r *http.Request, err error) bool {
+	if errors.Is(err, thunderdome.ErrCheckinCommentInvalid) || errors.Is(err, thunderdome.ErrCheckinCommentParentInvalid) ||
+		err.Error() == "REQUIRES_TEAM_USER" {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+
+		return true
+	}
+
+	return false
 }
 
 // handleCheckinComment handles creating a team user checkin comment
@@ -559,8 +579,7 @@ func (s *Service) handleCheckinComment(tc *checkin.Service) http.HandlerFunc {
 
 		_, err := tc.APIEvent(ctx, teamID, sessionUserID, "comment_create", string(cu))
 		if err != nil {
-			if err.Error() == "REQUIRES_TEAM_USER" {
-				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			if s.commentFailure(w, r, err) || s.ownershipFailure(w, r, err) {
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleCheckinComment error", zap.Error(err), zap.String("team_id", teamID),
@@ -633,7 +652,7 @@ func (s *Service) handleCheckinCommentEdit(tc *checkin.Service) http.HandlerFunc
 
 		_, err := tc.APIEvent(ctx, teamID, sessionUserID, "comment_update", string(cu))
 		if err != nil {
-			if s.ownershipFailure(w, r, err) {
+			if s.commentFailure(w, r, err) || s.ownershipFailure(w, r, err) {
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleCheckinCommentEdit error", zap.Error(err), zap.String("team_id", teamID),
@@ -693,6 +712,119 @@ func (s *Service) handleCheckinCommentDelete(tc *checkin.Service) http.HandlerFu
 			}
 			s.Logger.Ctx(ctx).Error("handleCheckinCommentDelete error", zap.Error(err), zap.String("team_id", teamID),
 				zap.String("session_user_id", userID), zap.String("comment_id", commentID))
+			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleCheckinCommentReactionAdd handles adding the user's reaction to a team checkin comment
+//
+//	@Summary		Add Team Checkin Comment Reaction
+//	@Description	Adds the user's emoji reaction to a team checkin comment, ignoring one they already made
+//	@Param			teamId		path	string								true	"the team ID"
+//	@Param			checkinId	path	string								true	"the checkin ID"
+//	@Param			commentId	path	string								true	"the comment ID"
+//	@Param			reaction	body	checkinCommentReactionRequestBody	true	"reaction object"
+//	@Tags			team
+//	@Produce		json
+//	@Success		200	object	standardJsonResponse{}
+//	@Failure		400	object	standardJsonResponse{}
+//	@Failure		403	object	standardJsonResponse{}
+//	@Failure		404	object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/teams/{teamId}/checkins/{checkinId}/comments/{commentId}/reactions [post]
+func (s *Service) handleCheckinCommentReactionAdd(tc *checkin.Service) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+		userID := ctx.Value(contextKeyUserID).(string)
+		teamID := r.PathValue("teamId")
+		commentID := r.PathValue("commentId")
+		if idErr := validate.Var(teamID, "required,uuid"); idErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			return
+		}
+		if idErr := validate.Var(commentID, "required,uuid"); idErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			return
+		}
+
+		var c checkinCommentReactionRequestBody
+		if jsonErr := json.NewDecoder(r.Body).Decode(&c); jsonErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			return
+		}
+		c.Reaction = strings.TrimSpace(c.Reaction)
+		if inputErr := validate.Struct(c); inputErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			return
+		}
+
+		event, jsonErr := json.Marshal(map[string]string{"commentId": commentID, "reaction": c.Reaction})
+		if jsonErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			return
+		}
+
+		if _, err := tc.APIEvent(ctx, teamID, userID, "comment_reaction_add", string(event)); err != nil {
+			if s.commentFailure(w, r, err) || s.ownershipFailure(w, r, err) {
+				return
+			}
+			s.Logger.Ctx(ctx).Error("handleCheckinCommentReactionAdd error", zap.Error(err),
+				zap.String("team_id", teamID), zap.String("session_user_id", userID),
+				zap.String("comment_id", commentID))
+			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleCheckinCommentReactionDelete handles removing the user's own reaction from a team checkin comment
+//
+//	@Summary		Delete Team Checkin Comment Reaction
+//	@Description	Removes the user's own emoji reaction from a team checkin comment
+//	@Param			teamId		path	string	true	"the team ID"
+//	@Param			checkinId	path	string	true	"the checkin ID"
+//	@Param			commentId	path	string	true	"the comment ID"
+//	@Param			reactionId	path	string	true	"the reaction ID"
+//	@Tags			team
+//	@Produce		json
+//	@Success		200	object	standardJsonResponse{}
+//	@Failure		404	object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/teams/{teamId}/checkins/{checkinId}/comments/{commentId}/reactions/{reactionId} [delete]
+func (s *Service) handleCheckinCommentReactionDelete(tc *checkin.Service) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+		userID := ctx.Value(contextKeyUserID).(string)
+		teamID := r.PathValue("teamId")
+		reactionID := r.PathValue("reactionId")
+		if idErr := validate.Var(teamID, "required,uuid"); idErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			return
+		}
+		if idErr := validate.Var(reactionID, "required,uuid"); idErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			return
+		}
+
+		event, jsonErr := json.Marshal(map[string]string{"reactionId": reactionID})
+		if jsonErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			return
+		}
+
+		if _, err := tc.APIEvent(ctx, teamID, userID, "comment_reaction_delete", string(event)); err != nil {
+			if s.ownershipFailure(w, r, err) {
+				return
+			}
+			s.Logger.Ctx(ctx).Error("handleCheckinCommentReactionDelete error", zap.Error(err),
+				zap.String("team_id", teamID), zap.String("session_user_id", userID),
+				zap.String("reaction_id", reactionID))
 			s.Failure(w, r, http.StatusInternalServerError, err)
 			return
 		}

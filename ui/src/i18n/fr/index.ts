@@ -89,6 +89,8 @@ const fr: Translation = {
   checkIn: 'Enregistrement',
   checkinCommentDeleteError: "Erreur lors de la suppression du commentaire sur l'enregistrement",
   checkinCommentError: "Erreur lors de l'ajout du commentaire sur l'enregistrement",
+  checkinCommentsEmpty: 'Soyez la première personne à donner votre avis sur cet enregistrement.',
+  commentDeleteThreadConfirm: 'Supprimer ce commentaire et toutes ses réponses ?',
   checkinError: "Erreur lors de l'enregistrement",
   checkinMeetYesterdayGoalsQuestion: "Avez-vous atteint les objectifs d'hier ?",
   checkins: 'Enregistrements',

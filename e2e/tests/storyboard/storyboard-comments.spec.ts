@@ -18,6 +18,7 @@ test.describe("Storyboard story comments", { tag: ["@storyboard"] }, () => {
 
     await author.page.getByTestId("story-comments").click();
     const discussion = author.page.getByTestId("story-discussion");
+    await discussion.getByTestId("comment-add").click();
     const editor = discussion.getByRole("textbox", { name: "Write a comment..." });
     await editor.pressSequentially(`Can you look, @${verifiedPage.user.name.split(" ")[0]}`);
     await discussion.getByRole("option", { name: verifiedPage.user.name }).click();

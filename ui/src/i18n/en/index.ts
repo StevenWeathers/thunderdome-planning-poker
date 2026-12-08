@@ -89,6 +89,8 @@ const en: BaseTranslation = {
   checkIn: 'Check In',
   checkinCommentDeleteError: 'Error deleting check in comment',
   checkinCommentError: 'Error commenting on check in',
+  checkinCommentsEmpty: 'Be the first to share your thoughts on this check-in.',
+  commentDeleteThreadConfirm: 'Delete this comment and any replies to it?',
   checkinError: 'Error checking in',
   checkinMeetYesterdayGoalsQuestion: "Did you meet yesterday's goals?",
   checkins: 'Checkins',

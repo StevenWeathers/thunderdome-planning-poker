@@ -89,6 +89,8 @@ const pt: Translation = {
   checkIn: 'Check-in',
   checkinCommentDeleteError: 'Erro ao excluir check no comentário',
   checkinCommentError: 'Erro ao comentar no check-in',
+  checkinCommentsEmpty: 'Seja o primeiro a compartilhar sua opinião sobre este check-in.',
+  commentDeleteThreadConfirm: 'Excluir este comentário e todas as respostas a ele?',
   checkinError: 'Erro ao fazer check-in',
   checkinMeetYesterdayGoalsQuestion: 'Você atingiu os objetivos de ontem?',
   checkins: 'Check-ins',

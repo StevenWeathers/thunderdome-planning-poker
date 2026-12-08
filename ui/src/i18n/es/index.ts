@@ -89,6 +89,8 @@ const es: Translation = {
   checkIn: 'Registro de entrada',
   checkinCommentDeleteError: 'Error al eliminar un comentario',
   checkinCommentError: 'Error al hacer el registro de entrada',
+  checkinCommentsEmpty: 'Sé el primero en opinar sobre este registro.',
+  commentDeleteThreadConfirm: '¿Eliminar este comentario y todas sus respuestas?',
   checkinError: 'Comprobación de errores en',
   checkinMeetYesterdayGoalsQuestion: '¿Cumplió los objetivos de ayer?',
   checkins: 'Registros',

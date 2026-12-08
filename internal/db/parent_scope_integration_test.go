@@ -49,8 +49,8 @@ func TestWritesAreScopedToParent(t *testing.T) {
 
 		assert.Error(t, svc.CheckinUpdate(ctx, otherTeamID, userID, checkinID, "y", "theirs", "", "", true, nil))
 		assert.Equal(t, 1, today())
-		assert.Error(t, svc.CheckinComment(ctx, otherTeamID, checkinID, userID, "theirs"))
-		require.NoError(t, svc.CheckinComment(ctx, teamID, checkinID, userID, "mine"))
+		assert.Error(t, svc.CheckinComment(ctx, otherTeamID, checkinID, userID, "theirs", ""))
+		require.NoError(t, svc.CheckinComment(ctx, teamID, checkinID, userID, "mine", ""))
 		commentID := insertID(t, d, `SELECT id FROM thunderdome.team_checkin_comment WHERE checkin_id = $1`, checkinID)
 		assert.Error(t, svc.CheckinCommentEdit(ctx, otherTeamID, userID, commentID, "theirs"))
 		assert.NoError(t, svc.CheckinCommentEdit(ctx, teamID, userID, commentID, "edited"))

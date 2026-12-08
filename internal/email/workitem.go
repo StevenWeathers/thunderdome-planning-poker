@@ -121,6 +121,9 @@ func (s *Service) SendItemNotification(n thunderdome.QueuedItemEmail) error {
 	if slices.Contains(thunderdome.StoryboardNotificationTypes, n.Type) {
 		return s.sendStoryboardNotification(n)
 	}
+	if slices.Contains(thunderdome.CheckinNotificationTypes, n.Type) {
+		return s.sendCheckinNotification(n)
+	}
 
 	summary := itemEmailSummary(n)
 	emailBody, err := s.generateBody(
@@ -206,4 +209,60 @@ func (s *Service) sendStoryboardNotification(n thunderdome.QueuedItemEmail) erro
 	}
 
 	return s.send(n.UserName, n.UserEmail, n.StoryboardName, emailBody)
+}
+
+// checkinEmailSummary says what happened on the check-in, in the way the app's notifications do
+func checkinEmailSummary(n thunderdome.QueuedItemEmail) string {
+	actor := n.Actor
+	if actor == "" {
+		actor = "Someone"
+	}
+
+	if n.Type == thunderdome.NotificationTypeCheckinReply {
+		return actor + " replied to your comment on a team check-in."
+	}
+
+	return actor + " mentioned you in a team check-in comment."
+}
+
+// checkinPath is where the team's check-ins are in the app, relative to its address
+func checkinPath(n thunderdome.QueuedItemEmail) string {
+	switch {
+	case n.OwnerOrgID != "" && n.OwnerDepartmentID != "":
+		return "organization/" + n.OwnerOrgID + "/department/" + n.OwnerDepartmentID + "/team/" + n.CheckinTeamID +
+			"/checkin"
+	case n.OwnerOrgID != "":
+		return "organization/" + n.OwnerOrgID + "/team/" + n.CheckinTeamID + "/checkin"
+	default:
+		return "team/" + n.CheckinTeamID + "/checkin"
+	}
+}
+
+// sendCheckinNotification emails a person about a comment on a team check-in
+func (s *Service) sendCheckinNotification(n thunderdome.QueuedItemEmail) error {
+	emailBody, err := s.generateBody(
+		hermes.Body{
+			Name:   n.UserName,
+			Intros: []string{checkinEmailSummary(n), fmt.Sprintf("On the check-ins of the team %s.", n.CheckinTeamName)},
+			Actions: []hermes.Action{
+				{
+					Instructions: "Open the check-ins to read the comment.",
+					Button: hermes.Button{
+						Color: "#22BC66",
+						Text:  "View Check-ins",
+						Link:  s.Config.AppURL + checkinPath(n),
+					},
+				},
+			},
+			Outros: []string{
+				"You get this email because of your Thunderdome notification settings. " +
+					"Choose what you are emailed about on your profile: " + s.Config.AppURL + notificationSettingsPath,
+			},
+		},
+	)
+	if err != nil {
+		return fmt.Errorf("generate check-in email error: %w", err)
+	}
+
+	return s.send(n.UserName, n.UserEmail, n.CheckinTeamName, emailBody)
 }

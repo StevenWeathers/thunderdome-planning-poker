@@ -394,6 +394,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/checkins/{checkinId}/comments", a.userOnly(a.teamUserOnly(a.handleCheckinComment(checkinSvc))))
 	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/checkins/{checkinId}/comments/{commentId}", a.userOnly(a.teamUserOnly(a.handleCheckinCommentEdit(checkinSvc))))
 	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/checkins/{checkinId}/comments/{commentId}", a.userOnly(a.teamUserOnly(a.handleCheckinCommentDelete(checkinSvc))))
+	router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/checkins/{checkinId}/comments/{commentId}/reactions", a.userOnly(a.teamUserOnly(a.handleCheckinCommentReactionAdd(checkinSvc))))
+	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/checkins/{checkinId}/comments/{commentId}/reactions/{reactionId}", a.userOnly(a.teamUserOnly(a.handleCheckinCommentReactionDelete(checkinSvc))))
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/metrics", a.userOnly(a.teamUserOnly(a.handleTeamMetrics())))
 	// org teams
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams", a.userOnly(a.orgUserOnly(a.handleGetOrganizationTeams())))
@@ -423,6 +425,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/checkins/{checkinId}/comments", a.userOnly(a.teamUserOnly(a.handleCheckinComment(checkinSvc))))
 	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/teams/{teamId}/checkins/{checkinId}/comments/{commentId}", a.userOnly(a.teamUserOnly(a.handleCheckinCommentEdit(checkinSvc))))
 	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/checkins/{checkinId}/comments/{commentId}", a.userOnly(a.teamUserOnly(a.handleCheckinCommentDelete(checkinSvc))))
+	router.Handle("POST "+prefix+"/api/organizations/{orgId}/teams/{teamId}/checkins/{checkinId}/comments/{commentId}/reactions", a.userOnly(a.teamUserOnly(a.handleCheckinCommentReactionAdd(checkinSvc))))
+	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/teams/{teamId}/checkins/{checkinId}/comments/{commentId}/reactions/{reactionId}", a.userOnly(a.teamUserOnly(a.handleCheckinCommentReactionDelete(checkinSvc))))
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/metrics", a.userOnly(a.teamUserOnly(a.handleTeamMetrics())))
 	// member titles
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/user-titles", a.userOnly(a.orgUserOnly(a.handleGetUserTitles())))
@@ -467,6 +471,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("POST "+prefix+"/api/teams/{teamId}/checkins/{checkinId}/comments", a.userOnly(a.teamUserOnly(a.handleCheckinComment(checkinSvc))))
 	router.Handle("PUT "+prefix+"/api/teams/{teamId}/checkins/{checkinId}/comments/{commentId}", a.userOnly(a.teamUserOnly(a.handleCheckinCommentEdit(checkinSvc))))
 	router.Handle("DELETE "+prefix+"/api/teams/{teamId}/checkins/{checkinId}/comments/{commentId}", a.userOnly(a.teamUserOnly(a.handleCheckinCommentDelete(checkinSvc))))
+	router.Handle("POST "+prefix+"/api/teams/{teamId}/checkins/{checkinId}/comments/{commentId}/reactions", a.userOnly(a.teamUserOnly(a.handleCheckinCommentReactionAdd(checkinSvc))))
+	router.Handle("DELETE "+prefix+"/api/teams/{teamId}/checkins/{checkinId}/comments/{commentId}/reactions/{reactionId}", a.userOnly(a.teamUserOnly(a.handleCheckinCommentReactionDelete(checkinSvc))))
 	router.Handle("GET "+prefix+"/api/teams/{teamId}/metrics", a.userOnly(a.teamUserOnly(a.handleTeamMetrics())))
 	// admin
 	router.Handle("GET "+prefix+"/api/admin/stats", a.userOnly(a.adminOnly(a.handleAppStats())))

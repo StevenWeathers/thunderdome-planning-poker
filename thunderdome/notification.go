@@ -23,8 +23,13 @@ const (
 	NotificationTypeItemRestored          = "ITEM_RESTORED"
 	NotificationTypeStoryboardMentioned   = "STORYBOARD_MENTIONED"
 	NotificationTypeStoryboardReply       = "STORYBOARD_REPLY"
+	NotificationTypeCheckinMentioned      = "CHECKIN_MENTIONED"
+	NotificationTypeCheckinReply          = "CHECKIN_REPLY"
 	NotificationTypeRoadmapHealth         = "ROADMAP_HEALTH"
 )
+
+// CheckinNotificationTypes are the notifications about a team check-in comment, whose reference ID names the team
+var CheckinNotificationTypes = []string{NotificationTypeCheckinMentioned, NotificationTypeCheckinReply}
 
 // ItemNotificationTypes are the notifications about a work item, which their reference ID names
 var ItemNotificationTypes = []string{
@@ -52,9 +57,9 @@ func ItemEmailGroup(notificationType string) string {
 	switch notificationType {
 	case NotificationTypeItemAssigned:
 		return ItemEmailAssigned
-	case NotificationTypeItemMentioned, NotificationTypeStoryboardMentioned:
+	case NotificationTypeItemMentioned, NotificationTypeStoryboardMentioned, NotificationTypeCheckinMentioned:
 		return ItemEmailMentioned
-	case NotificationTypeItemReply, NotificationTypeStoryboardReply:
+	case NotificationTypeItemReply, NotificationTypeStoryboardReply, NotificationTypeCheckinReply:
 		return ItemEmailReplies
 	case NotificationTypeRoadmapHealth:
 		return ItemEmailRoadmaps
@@ -95,6 +100,8 @@ type QueuedItemEmail struct {
 	OwnerProjectID, OwnerTeamID, OwnerDepartmentID, OwnerOrgID string
 	// StoryboardID, StoryboardName, StoryID and StoryName are of a storyboard story comment, which has no item or project
 	StoryboardID, StoryboardName, StoryID, StoryName string
+	// CheckinTeamID and CheckinTeamName are of a team check-in comment, whose owner IDs say where the team is
+	CheckinTeamID, CheckinTeamName string
 }
 
 // NotificationLimit is the most notifications returned to a user, and so the most that can be marked read at once

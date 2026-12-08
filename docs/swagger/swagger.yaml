@@ -164,9 +164,21 @@ definitions:
     required:
     - email
     type: object
+  http.checkinCommentReactionRequestBody:
+    properties:
+      reaction:
+        maxLength: 32
+        type: string
+    required:
+    - reaction
+    type: object
   http.checkinCommentRequestBody:
     properties:
       comment:
+        type: string
+      parentId:
+        description: ParentID is the comment this replies to, left out for one that
+          starts a thread
         type: string
     required:
     - comment
@@ -2413,7 +2425,28 @@ definitions:
         type: string
       id:
         type: string
+      parent_id:
+        description: ParentID is the comment this replies to, empty for one that starts
+          a thread
+        type: string
+      reactions:
+        items:
+          $ref: '#/definitions/thunderdome.CheckinCommentReaction'
+        type: array
       updated_date:
+        type: string
+      user_id:
+        type: string
+    type: object
+  thunderdome.CheckinCommentReaction:
+    properties:
+      comment_id:
+        type: string
+      created_date:
+        type: string
+      id:
+        type: string
+      reaction:
         type: string
       user_id:
         type: string
@@ -30461,6 +30494,96 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Edit Team Checkin Comment
+      tags:
+      - team
+  /teams/{teamId}/checkins/{checkinId}/comments/{commentId}/reactions:
+    post:
+      description: Adds the user's emoji reaction to a team checkin comment, ignoring
+        one they already made
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the checkin ID
+        in: path
+        name: checkinId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: reaction object
+        in: body
+        name: reaction
+        required: true
+        schema:
+          $ref: '#/definitions/http.checkinCommentReactionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Team Checkin Comment Reaction
+      tags:
+      - team
+  /teams/{teamId}/checkins/{checkinId}/comments/{commentId}/reactions/{reactionId}:
+    delete:
+      description: Removes the user's own emoji reaction from a team checkin comment
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the checkin ID
+        in: path
+        name: checkinId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction ID
+        in: path
+        name: reactionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Team Checkin Comment Reaction
       tags:
       - team
   /teams/{teamId}/checkins/users/{userId}/last:

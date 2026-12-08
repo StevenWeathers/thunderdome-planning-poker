@@ -41,6 +41,18 @@ const storyboardComment = (message: (LL: TranslationFunctions, actor: string) =>
     `${appRoutes.storyboard}/${referenceId}${data.storyId ? `?story=${data.storyId}` : ''}`,
 });
 
+// about a comment on a team's check-ins, whose reference is the team
+const checkinComment = (message: (LL: TranslationFunctions, actor: string) => string) => ({
+  message: (LL: TranslationFunctions, _: string, data: Record<string, string>) =>
+    message(LL, data.actor || LL.commentDeletedUser()),
+  href: ({ referenceId, data }: UserNotification) => {
+    const department = data.departmentId ? `/department/${data.departmentId}` : '';
+    const organization = data.organizationId ? `${appRoutes.organization}/${data.organizationId}${department}` : '';
+
+    return organization ? `${organization}/team/${referenceId}/checkin` : `${appRoutes.team}/${referenceId}/checkin`;
+  },
+});
+
 const statusName = (LL: TranslationFunctions, data: Record<string, string>) =>
   itemLookupName(
     { name: data.status, key: data.statusKey, isGlobal: data.statusGlobal === 'true' } as any,
@@ -74,6 +86,9 @@ export const notificationTypes: Record<string, NotificationType> = {
   // about a comment on a storyboard story, whose name is shown below the message
   STORYBOARD_MENTIONED: storyboardComment((LL, actor) => LL.notificationItemMentioned({ actor })),
   STORYBOARD_REPLY: storyboardComment((LL, actor) => LL.notificationItemReply({ actor })),
+  // about a comment on a team's check-ins, whose name is shown below the message
+  CHECKIN_MENTIONED: checkinComment((LL, actor) => LL.notificationItemMentioned({ actor })),
+  CHECKIN_REPLY: checkinComment((LL, actor) => LL.notificationItemReply({ actor })),
   // the roadmap's name is shown below the message
   ROADMAP_HEALTH: {
     message: (LL, _, data) => {

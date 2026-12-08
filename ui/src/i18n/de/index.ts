@@ -89,6 +89,8 @@ const de: Translation = {
   checkIn: 'Einchecken',
   checkinCommentDeleteError: 'Fehler beim Löschen des Eincheck-Kommentars',
   checkinCommentError: 'Fehler beim Kommentieren des Eincheckens',
+  checkinCommentsEmpty: 'Teilen Sie als Erste(r) Ihre Gedanken zu diesem Check-in.',
+  commentDeleteThreadConfirm: 'Diesen Kommentar und alle Antworten darauf löschen?',
   checkinError: 'Fehler beim Einchecken',
   checkinMeetYesterdayGoalsQuestion: 'Haben Sie die gestrigen Ziele erreicht?',
   checkins: 'Einchecken',

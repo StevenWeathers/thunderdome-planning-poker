@@ -31,7 +31,9 @@ type CheckinDataSvc interface {
 	CheckinCreate(ctx context.Context, teamID string, userID string, checkinDate string, yesterday string, today string, blockers string, discuss string, goalsMet bool, workItems *thunderdome.CheckinWorkItemRefs) error
 	CheckinUpdate(ctx context.Context, teamID string, userID string, checkinID string, yesterday string, today string, blockers string, discuss string, goalsMet bool, workItems *thunderdome.CheckinWorkItemRefs) error
 	CheckinDelete(ctx context.Context, teamID string, userID string, checkinID string) error
-	CheckinComment(ctx context.Context, teamID string, checkinID string, userID string, comment string) error
+	CheckinComment(ctx context.Context, teamID string, checkinID string, userID string, comment string, parentID string) error
+	CheckinCommentReactionAdd(ctx context.Context, teamID string, commentID string, userID string, reaction string) error
+	CheckinCommentReactionDelete(ctx context.Context, teamID string, userID string, reactionID string) error
 	CheckinCommentEdit(ctx context.Context, teamID string, userID string, commentID string, comment string) error
 	CheckinCommentDelete(ctx context.Context, teamID string, userID string, commentID string) error
 	CheckinLastByUser(ctx context.Context, teamID string, userID string, date string) (*thunderdome.TeamCheckin, error)
@@ -98,15 +100,17 @@ func New(
 		// check-ins and kudos are written through the REST API, which holds the subscription and date checks
 		IgnoreClientEvents: true,
 	}, map[string]func(context.Context, string, string, string) (any, []byte, error, bool){
-		"checkin_create": s.CheckinCreate,
-		"checkin_update": s.CheckinUpdate,
-		"checkin_delete": s.CheckinDelete,
-		"kudo_create":    s.KudoCreate,
-		"kudo_update":    s.KudoUpdate,
-		"kudo_delete":    s.KudoDelete,
-		"comment_create": s.CommentCreate,
-		"comment_update": s.CommentUpdate,
-		"comment_delete": s.CommentDelete,
+		"checkin_create":          s.CheckinCreate,
+		"checkin_update":          s.CheckinUpdate,
+		"checkin_delete":          s.CheckinDelete,
+		"kudo_create":             s.KudoCreate,
+		"kudo_update":             s.KudoUpdate,
+		"kudo_delete":             s.KudoDelete,
+		"comment_create":          s.CommentCreate,
+		"comment_update":          s.CommentUpdate,
+		"comment_delete":          s.CommentDelete,
+		"comment_reaction_add":    s.CommentReactionAdd,
+		"comment_reaction_delete": s.CommentReactionDelete,
 	},
 		map[string]struct{}{},
 		nil,
