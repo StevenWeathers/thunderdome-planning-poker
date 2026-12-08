@@ -6,6 +6,7 @@
   import StoryCard from './StoryCard.svelte';
   import StoryForm from './StoryForm.svelte';
   import StoryRollup from './StoryRollup.svelte';
+  import { useWorkshop } from './workshop.svelte';
   import StoryProgress from './StoryProgress.svelte';
   import { useSendToPoker } from './sendToPoker';
   import SolidButton from '../global/SolidButton.svelte';
@@ -92,12 +93,21 @@
     { key: UNSCHEDULED, release: null as StoryboardRelease | null },
   ]);
 
+  const workshop = useWorkshop();
+
   function handleConsider(key: string, e: CustomEvent) {
     laneItems[key] = e.detail.items;
+
+    if (e.detail.info.trigger === TRIGGERS.DRAG_STOPPED) {
+      workshop.endDrag();
+    } else {
+      workshop.startDrag(e.detail.info.id);
+    }
   }
 
   function handleFinalize(key: string, e: CustomEvent) {
     laneItems[key] = e.detail.items;
+    workshop.endDrag();
 
     // only the lane a story lands in schedules it, the one it left only follows
     if (e.detail.info.trigger !== TRIGGERS.DROPPED_INTO_ZONE) {

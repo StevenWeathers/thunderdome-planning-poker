@@ -1,5 +1,15 @@
 <script lang="ts">
-  import { EyeOff, Link, Minus, MessageSquareMore, Pencil, Plus, SquareCheckIcon, SquareIcon, Vote } from '@lucide/svelte';
+  import {
+    EyeOff,
+    Link,
+    Minus,
+    MessageSquareMore,
+    Pencil,
+    Plus,
+    SquareCheckIcon,
+    SquareIcon,
+    Vote,
+  } from '@lucide/svelte';
   import { SHADOW_ITEM_MARKER_PROPERTY_NAME } from 'svelte-dnd-action';
   import LL from '../../i18n/i18n-svelte';
   import { hasStoryboardPoints } from './storyPoints';
@@ -12,6 +22,7 @@
   import type { StoryMove } from './focusStory';
   import { useViewOnly } from '../global/viewOnly';
   import { user } from '../../stores';
+  import { claimColor } from '../retro/claims';
   import { appRoutes } from '../../config';
   import { useWorkshop } from './workshop.svelte';
   import type { StoryboardStory, StoryboardColumn, StoryboardGoal } from '../../types/storyboard';
@@ -88,6 +99,11 @@
   const editors = $derived(workshop.editorsOf(story.id, $user.id));
   const editorNames = $derived(
     editors.map(id => storyData.assignees().find(person => person.id === id)?.name ?? $LL.storyboardAssigneeUnknown()),
+  );
+  // someone else is moving the story, which stays here until they drop it
+  const draggers = $derived(workshop.draggersOf(story.id, $user.id));
+  const draggerNames = $derived(
+    draggers.map(id => storyData.assignees().find(person => person.id === id)?.name ?? $LL.storyboardAssigneeUnknown()),
   );
   const castDot = (event: Event, add: boolean) => {
     event.stopPropagation();
@@ -183,6 +199,11 @@
   style="list-style: none;"
   class:cursor-pointer={!columnOrderEditMode}
   class:cursor-not-allowed={columnOrderEditMode}
+  class:opacity-60={draggers.length > 0}
+  style:outline={draggers.length > 0 ? `2px solid ${claimColor(draggers[0])}` : undefined}
+  style:outline-offset={draggers.length > 0 ? '2px' : undefined}
+  data-dragged-by={draggers.length > 0 ? draggers.join(' ') : undefined}
+  inert={draggers.length > 0 ? true : undefined}
   class:ring-2={isSelected || searchHit || activeHit || related}
   class:ring-red-500={isSelected}
   class:ring-orange-500={relation === 'waits-on' && !isSelected && !activeHit}
@@ -211,6 +232,16 @@
   onfocus={() => (view.hovered = story.id)}
   onblur={() => (view.hovered = null)}
 >
+  {#if draggers.length > 0}
+    <span
+      class="absolute -top-2.5 start-2 z-10 max-w-[90%] truncate px-2 py-0.5 rounded text-xs font-semibold text-white shadow"
+      style:background-color={claimColor(draggers[0])}
+      role="status"
+      data-testid="story-dragging"
+    >
+      {$LL.storyboardDraggingBy({ names: draggerNames.join(', ') })}
+    </span>
+  {/if}
   {#if selecting}
     <div class="absolute top-1 end-1 z-5 bg-white dark:bg-gray-700 rounded" data-testid="story-select-indicator">
       {#if isSelected}

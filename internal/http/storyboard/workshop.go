@@ -374,3 +374,35 @@ func (s *Service) EditingStory(ctx context.Context, storyboardID string, userID 
 
 	return nil, wshub.CreateSocketEvent("story_editing", string(editing), userID), nil, false
 }
+
+// DraggingStory handles a person showing that they are dragging a story to another place, or that they have let go.
+// It is passed on and only remembered in memory as a claim, which others can't move the story under. The move itself
+// is saved by move_story or assign_story_release when it is dropped.
+func (s *Service) DraggingStory(ctx context.Context, storyboardID string, userID string, eventValue string) (any, []byte, error, bool) {
+	var input struct {
+		StoryID  string `json:"storyId"`
+		Dragging bool   `json:"dragging"`
+	}
+	if err := json.Unmarshal([]byte(eventValue), &input); err != nil {
+		return nil, nil, err, false
+	}
+	if _, err := uuid.Parse(input.StoryID); err != nil {
+		return nil, nil, errInvalidWorkshopEvent, false
+	}
+	// a story hidden from the person isn't theirs to be seen moving
+	if hidden, err := s.StoryboardService.StoryHiddenFrom(ctx, storyboardID, input.StoryID, userID); err != nil || hidden {
+		return nil, nil, errInvalidWorkshopEvent, false
+	}
+	if input.Dragging {
+		// clients send it again every few seconds while they hold the story, which keeps the claim alive
+		if err := s.claims.acquire(storyboardID, input.StoryID, userID); err != nil {
+			return nil, nil, err, false
+		}
+	} else if !s.claims.release(storyboardID, input.StoryID, userID) {
+		// nothing was held, there is nothing to tell
+		return nil, nil, nil, false
+	}
+	dragging, _ := json.Marshal(input)
+
+	return nil, wshub.CreateSocketEvent("story_dragging", string(dragging), userID), nil, false
+}

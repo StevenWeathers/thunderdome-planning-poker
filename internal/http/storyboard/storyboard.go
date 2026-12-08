@@ -149,6 +149,7 @@ type Service struct {
 	StoryboardService     StoryboardDataSvc
 	hub                   *wshub.Hub
 	states                *roomStates
+	claims                *claims
 	pruning               pruned
 }
 
@@ -170,6 +171,7 @@ func New(
 		AuthService:           authService,
 		StoryboardService:     storyboardService,
 		states:                newRoomStates(),
+		claims:                newClaims(),
 	}
 
 	handlers := map[string]eventHandler{
@@ -238,6 +240,7 @@ func New(
 		"remove_dot":                    sb.RemoveDot,
 		"share_view":                    sb.ShareView,
 		"editing_story":                 sb.EditingStory,
+		"dragging_story":                sb.DraggingStory,
 		"add_persona":                   sb.AddPersona,
 		"update_persona":                sb.UpdatePersona,
 		"delete_persona":                sb.DeletePersona,
@@ -260,6 +263,7 @@ func New(
 		WriteWaitSec:       config.WriteWaitSec,
 		PongWaitSec:        config.PongWaitSec,
 		PingPeriodSec:      config.PingPeriodSec,
+		ReportEventErrors:  true,
 	}, handlers,
 		map[string]struct{}{
 			"facilitator_add":       {},

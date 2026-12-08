@@ -1220,6 +1220,8 @@ const de: Translation = {
   storyboardDotsOnStory: '{count:number} deiner Punkte auf dieser Story',
   storyboardDotCount: '{count:number} Stimmen',
   storyboardEditingBy: '{names:string} bearbeitet',
+  storyboardDraggingBy: '{names:string} verschiebt',
+  storyboardStoryInUse: 'Jemand anderes verschiebt diese Story gerade.',
   storyboardCriteria: 'Akzeptanzkriterien',
   storyboardCriteriaProgress: '{done:number} von {total:number} erledigt',
   storyboardCriterionText: 'Text des Kriteriums',

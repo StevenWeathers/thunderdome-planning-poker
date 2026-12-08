@@ -782,8 +782,10 @@ only available through the page, not the REST API.
   themselves, and the facilitator ends the round, which clears the dots.
 - **Share my view.** A facilitator who turns this on takes everyone who has **Follow the facilitator** on to where they
   are scrolled and zoomed to. People can turn following off for themselves.
-- **Who is editing.** A pencil on a card shows that someone else has the story open. This, and the shared view, are only
-  passed on between the people who are there, and are not kept.
+- **Who is editing.** A pencil on a card shows that someone else has the story open. While someone drags a card, it
+  stays in place for everyone else, dimmed and outlined with a move icon, until it is dropped, and no one else can move
+  it meanwhile. The hold is let go of if the person stops renewing it for 10 seconds or leaves. This, and the shared view,
+  are only passed on between the people who are there, and are not kept.
 
 The timer, the pause, the brainstorm and the dots are kept in the database with the storyboard, and need no
 configuration.

@@ -1199,6 +1199,8 @@ const ru: Translation = {
   storyboardDotsOnStory: 'Ваших точек на этой истории: {count:number}',
   storyboardDotCount: 'Голосов: {count:number}',
   storyboardEditingBy: 'Редактирует: {names:string}',
+  storyboardDraggingBy: 'Перемещает: {names:string}',
+  storyboardStoryInUse: 'Кто-то другой перемещает эту историю.',
   storyboardCriteria: 'Критерии приёмки',
   storyboardCriteriaProgress: 'Выполнено {done:number} из {total:number}',
   storyboardCriterionText: 'Текст критерия',

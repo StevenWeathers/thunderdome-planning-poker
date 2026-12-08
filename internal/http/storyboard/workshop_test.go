@@ -134,6 +134,7 @@ func TestWorkshopEvents(t *testing.T) {
 			func() error { _, _, err, _ := s.StartDotVoting(ctx, workshopBoard, "u", "nope"); return err },
 			func() error { _, _, err, _ := s.ShareView(ctx, workshopBoard, "u", "nope"); return err },
 			func() error { _, _, err, _ := s.EditingStory(ctx, workshopBoard, "u", "nope"); return err },
+			func() error { _, _, err, _ := s.DraggingStory(ctx, workshopBoard, "u", "nope"); return err },
 		} {
 			assert.Error(t, call())
 		}
@@ -235,6 +236,34 @@ func TestWorkshopEvents(t *testing.T) {
 
 		stub.hidden = false
 		_, _, err, _ = s.EditingStory(ctx, workshopBoard, "editor", `{"storyId":"not-an-id","editing":true}`)
+		assert.Error(t, err)
+	})
+}
+
+func TestDraggingStory(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("dragging is passed on for a story the person can see", func(t *testing.T) {
+		s := &Service{StoryboardService: newWorkshopStub(), states: newRoomStates()}
+
+		_, msg, err, _ := s.DraggingStory(ctx, workshopBoard, "mover", `{"storyId":"`+workshopStory+`","dragging":true}`)
+
+		require.NoError(t, err)
+		event := decode(t, msg)
+		assert.Equal(t, "story_dragging", event.Type)
+		assert.Equal(t, "mover", event.UserID)
+	})
+
+	t.Run("dragging is not passed on for a hidden story or one that is no ID", func(t *testing.T) {
+		stub := newWorkshopStub()
+		stub.hidden = true
+		s := &Service{StoryboardService: stub, states: newRoomStates()}
+
+		_, _, err, _ := s.DraggingStory(ctx, workshopBoard, "mover", `{"storyId":"`+workshopStory+`","dragging":true}`)
+		assert.Error(t, err)
+
+		stub.hidden = false
+		_, _, err, _ = s.DraggingStory(ctx, workshopBoard, "mover", `{"storyId":"not-an-id","dragging":true}`)
 		assert.Error(t, err)
 	})
 }

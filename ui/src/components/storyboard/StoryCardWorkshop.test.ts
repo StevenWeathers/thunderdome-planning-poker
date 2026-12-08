@@ -97,6 +97,15 @@ describe('StoryCard in a workshop', () => {
     await expect.element(page.getByTestId('story-editing')).toBeVisible();
   });
 
+  it('shows that someone else is dragging the story', async () => {
+    const workshop = new WorkshopState();
+    workshop.setDragging('someone', 'story-1', true);
+    renderCard(workshop);
+
+    await expect.element(page.getByTestId('story-dragging')).toBeVisible();
+    await expect.element(page.getByTestId('story-dragging')).toHaveTextContent('moving');
+  });
+
   it('keeps a story that is hidden from the person closed', async () => {
     const workshop = new WorkshopState();
     const { toggleStoryForm } = renderCard(workshop, { name: '', points: '', hidden: true, masked: true });

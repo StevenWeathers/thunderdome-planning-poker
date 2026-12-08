@@ -1,5 +1,7 @@
 import { getContext, setContext } from 'svelte';
 
+import { CLAIM_TTL_MS } from '../retro/claims';
+import { createDragPresence } from './dragPresence';
 import type { StoryboardDotState, StoryboardWorkshop } from '../../types/storyboard';
 
 const followKey = 'thunderdome.storyboard.follow';
@@ -34,6 +36,9 @@ export class WorkshopState {
   counts: Record<string, number> = $state({});
   /** the people who have each story open, by story */
   editing: Record<string, string[]> = $state({});
+  /** the people who are dragging each story, by story */
+  dragging: Record<string, string[]> = $state({});
+  private dragTimers = new Map<string, ReturnType<typeof setTimeout>>();
   /** whether the person may cast dots and change the workshop: viewers may only watch */
   participant = $state(true);
   isFacilitator = $state(false);
@@ -136,10 +141,62 @@ export class WorkshopState {
     return (this.editing[storyId] ?? []).filter(id => id !== selfId);
   }
 
-  /** someone left, so they are no longer editing anything */
+  /**
+   * A drag is only kept while it is renewed, as the server does, so a closed tab can't leave a story marked. It is
+   * said again every few seconds for as long as the person holds the story.
+   */
+  setDragging(userId: string, storyId: string, dragging: boolean) {
+    const timerKey = `${storyId}:${userId}`;
+    clearTimeout(this.dragTimers.get(timerKey));
+    this.dragTimers.delete(timerKey);
+
+    const others = (this.dragging[storyId] ?? []).filter(id => id !== userId);
+    if (dragging) {
+      this.dragging[storyId] = [...others, userId];
+      this.dragTimers.set(
+        timerKey,
+        setTimeout(() => this.setDragging(userId, storyId, false), CLAIM_TTL_MS),
+      );
+    } else if (others.length > 0) {
+      this.dragging[storyId] = others;
+    } else {
+      delete this.dragging[storyId];
+    }
+  }
+
+  /**
+   * The person's own drag, of which there is one at a time on the whole board. Every column and lane that the card
+   * passes over reports on it, so it can't be kept by any one of them or the ones that never see the drop would keep
+   * the story held.
+   */
+  private drag = createDragPresence((type, value) => this.send(type, value));
+
+  startDrag(storyId: string) {
+    this.drag.start(storyId);
+  }
+
+  endDrag() {
+    this.drag.end();
+  }
+
+  /** stops the timers that forget drags, for when the board is left */
+  clearDragTimers() {
+    this.dragTimers.forEach(timer => clearTimeout(timer));
+    this.dragTimers.clear();
+  }
+
+  /** who is dragging the story, besides the person themselves */
+  draggersOf(storyId: string, selfId: string): string[] {
+    return (this.dragging[storyId] ?? []).filter(id => id !== selfId);
+  }
+
+  /** someone left, so they are no longer editing or dragging anything */
   dropUser(userId: string) {
     for (const storyId of Object.keys(this.editing)) {
       this.setEditing(userId, storyId, false);
+    }
+    for (const storyId of Object.keys(this.dragging)) {
+      this.setDragging(userId, storyId, false);
     }
   }
 

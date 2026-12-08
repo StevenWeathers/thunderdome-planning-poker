@@ -279,6 +279,20 @@
         workshop.setEditing(parsedEvent.userId, editing.storyId, editing.editing);
         break;
       }
+      case 'event_error': {
+        const { code } = JSON.parse(parsedEvent.value);
+        if (code === 'STORYBOARD_STORY_LOCKED') {
+          notifications.warning($LL.storyboardStoryInUse());
+          // the move was refused, so put the story back where the server has it
+          sendSocketEvent('refresh_stories', '');
+        }
+        break;
+      }
+      case 'story_dragging': {
+        const moving = JSON.parse(parsedEvent.value);
+        workshop.setDragging(parsedEvent.userId, moving.storyId, moving.dragging);
+        break;
+      }
       case 'user_joined':
         workshop.joined++;
         storyboard.users = JSON.parse(parsedEvent.value);
@@ -1080,6 +1094,8 @@
   });
 
   onDestroy(() => {
+    workshop.endDrag();
+    workshop.clearDragTimers();
     if (ws) {
       ws.close();
     }

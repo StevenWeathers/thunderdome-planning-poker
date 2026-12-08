@@ -1199,6 +1199,8 @@ const fa: Translation = {
   storyboardDotsOnStory: '{count:number} نقطه از شما روی این داستان',
   storyboardDotCount: '{count:number} رأی',
   storyboardEditingBy: '{names:string} در حال ویرایش',
+  storyboardDraggingBy: '{names:string} در حال جابه‌جایی',
+  storyboardStoryInUse: 'شخص دیگری در حال جابه‌جایی این استوری است.',
   storyboardCriteria: 'معیارهای پذیرش',
   storyboardCriteriaProgress: '{done:number} از {total:number} انجام شد',
   storyboardCriterionText: 'متن معیار',

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { CLAIM_TTL_MS } from '../retro/claims';
 import { WorkshopState } from './workshop.svelte';
 import type { StoryboardWorkshop } from '../../types/storyboard';
 
@@ -122,6 +123,69 @@ describe('WorkshopState', () => {
 
     expect(workshop.editorsOf('s1', 'me')).toEqual([]);
     expect(workshop.editorsOf('s2', 'me')).toEqual(['u2']);
+  });
+
+  it('keeps track of who is dragging each story, apart from the person', () => {
+    const workshop = new WorkshopState();
+    workshop.setDragging('u1', 's1', true);
+    workshop.setDragging('u1', 's1', true);
+
+    expect(workshop.draggersOf('s1', 'me')).toEqual(['u1']);
+    expect(workshop.draggersOf('s1', 'u1')).toEqual([]);
+
+    workshop.setDragging('u1', 's1', false);
+    expect(workshop.dragging).toEqual({});
+  });
+
+  it('lets go of the story once, however many columns the drag passed over', () => {
+    vi.useFakeTimers();
+    try {
+      const workshop = new WorkshopState();
+      const send = vi.fn();
+      workshop.send = send;
+
+      // the columns the card is dragged across each report it, but only the one it is dropped in sees the drop
+      workshop.startDrag('s1');
+      workshop.startDrag('s1');
+      workshop.startDrag('s1');
+      workshop.endDrag();
+      send.mockClear();
+
+      vi.advanceTimersByTime(CLAIM_TTL_MS * 2);
+
+      expect(send).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('forgets a drag that is not renewed in time, and keeps one that is', () => {
+    vi.useFakeTimers();
+    try {
+      const workshop = new WorkshopState();
+      workshop.setDragging('u1', 's1', true);
+      workshop.setDragging('u2', 's2', true);
+
+      vi.advanceTimersByTime(CLAIM_TTL_MS - 1000);
+      workshop.setDragging('u2', 's2', true);
+      vi.advanceTimersByTime(1000);
+
+      expect(workshop.draggersOf('s1', 'me')).toEqual([]);
+      expect(workshop.draggersOf('s2', 'me')).toEqual(['u2']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('forgets a drag of a person who left', () => {
+    const workshop = new WorkshopState();
+    workshop.setDragging('u1', 's1', true);
+    workshop.setDragging('u2', 's2', true);
+
+    workshop.dropUser('u1');
+
+    expect(workshop.draggersOf('s1', 'me')).toEqual([]);
+    expect(workshop.draggersOf('s2', 'me')).toEqual(['u2']);
   });
 
   it('only follows a facilitator who has shared lately, and remembers the choice not to', () => {

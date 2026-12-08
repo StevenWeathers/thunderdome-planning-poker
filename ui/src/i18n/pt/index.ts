@@ -1209,6 +1209,8 @@ const pt: Translation = {
   storyboardDotsOnStory: '{count:number} dos seus pontos nesta história',
   storyboardDotCount: '{count:number} votos',
   storyboardEditingBy: '{names:string} editando',
+  storyboardDraggingBy: '{names:string} movendo',
+  storyboardStoryInUse: 'Outra pessoa está movendo essa história.',
   storyboardCriteria: 'Critérios de aceitação',
   storyboardCriteriaProgress: '{done:number} de {total:number} concluídos',
   storyboardCriterionText: 'Texto do critério',

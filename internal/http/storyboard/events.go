@@ -408,10 +408,16 @@ func (s *Service) MoveStory(ctx context.Context, storyboardID string, userID str
 	columnID := goalObj["columnId"]
 	placeBefore := goalObj["placeBefore"]
 
+	// someone else is mid drag with this story, their drop would be overwritten
+	if err := s.claims.check(storyboardID, storyID, userID); err != nil {
+		return nil, nil, err, false
+	}
+
 	goals, err := s.StoryboardService.MoveStoryboardStory(storyboardID, userID, storyID, goalID, columnID, placeBefore)
 	if err != nil {
 		return nil, nil, err, false
 	}
+	s.claims.release(storyboardID, storyID, userID)
 	updatedGoals, _ := json.Marshal(goals)
 	msg := wshub.CreateSocketEvent("story_moved", string(updatedGoals), "")
 
@@ -846,10 +852,15 @@ func (s *Service) AssignStoryRelease(ctx context.Context, storyboardID string, u
 		return nil, nil, err, false
 	}
 
+	if err := s.claims.check(storyboardID, input.StoryID, userID); err != nil {
+		return nil, nil, err, false
+	}
+
 	goals, err := s.StoryboardService.AssignStoryRelease(ctx, storyboardID, userID, input.StoryID, input.ReleaseID)
 	if err != nil {
 		return nil, nil, err, false
 	}
+	s.claims.release(storyboardID, input.StoryID, userID)
 	updatedGoals, _ := json.Marshal(goals)
 
 	return nil, wshub.CreateSocketEvent("story_updated", string(updatedGoals), ""), nil, false

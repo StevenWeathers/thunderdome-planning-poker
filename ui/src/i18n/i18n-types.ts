@@ -4800,6 +4800,15 @@ type RootTranslation = {
 	 */
 	storyboardEditingBy: RequiredParams<'names'>
 	/**
+	 * {​n​a​m​e​s​}​ ​m​o​v​i​n​g
+	 * @param {string} names
+	 */
+	storyboardDraggingBy: RequiredParams<'names'>
+	/**
+	 * S​o​m​e​o​n​e​ ​e​l​s​e​ ​i​s​ ​m​o​v​i​n​g​ ​t​h​a​t​ ​s​t​o​r​y​.
+	 */
+	storyboardStoryInUse: string
+	/**
 	 * A​c​c​e​p​t​a​n​c​e​ ​C​r​i​t​e​r​i​a
 	 */
 	storyboardCriteria: string
@@ -16709,6 +16718,14 @@ export type TranslationFunctions = {
 	 * {names} editing
 	 */
 	storyboardEditingBy: (arg: { names: string }) => LocalizedString
+	/**
+	 * {names} moving
+	 */
+	storyboardDraggingBy: (arg: { names: string }) => LocalizedString
+	/**
+	 * Someone else is moving that story.
+	 */
+	storyboardStoryInUse: () => LocalizedString
 	/**
 	 * Acceptance Criteria
 	 */
