@@ -54,7 +54,7 @@ const en: BaseTranslation = {
   applicationStatsError: 'Error getting application stats',
   appName: 'Thunderdome',
   appPreviewAlt: 'Preview of Thunderdome, Agile Planning Poker UI Experience',
-  appSubtitle: 'Open Source Agile Planning Poker app',
+  appSubtitle: 'Open Source Planning Poker, Retros & Story Mapping',
   appVersion: 'version {version}',
   associateTeam: 'Associate Team',
   authError: 'Error encountered attempting to authenticate user',

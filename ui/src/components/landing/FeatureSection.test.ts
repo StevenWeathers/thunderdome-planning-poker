@@ -3,7 +3,7 @@ import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 
 import FeatureSection from './FeatureSection.svelte';
-import { previewStamp } from './previews';
+import { previewSources } from './previews';
 
 const props = {
   title: 'Find the Themes Together',
@@ -23,10 +23,8 @@ describe('FeatureSection', () => {
       .getByAltText('Feedback grouped into themes')
       .elements()
       .map(img => img.getAttribute('src'));
-    expect(sources).toEqual([
-      `/img/previews/retro_group_${previewStamp}_light.png`,
-      `/img/previews/retro_group_${previewStamp}_dark.png`,
-    ]);
+    const { light, dark } = previewSources('retro_group');
+    expect(sources).toEqual([light, dark]);
   });
 
   it('links its badge when given somewhere to go', async () => {

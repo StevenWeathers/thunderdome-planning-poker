@@ -58,3 +58,40 @@ func TestHandleIndexCacheControl(t *testing.T) {
 	assert.Equal(t, http.StatusOK, rr.Code)
 	assert.Equal(t, "no-cache", rr.Header().Get("Cache-Control"))
 }
+
+func TestHandleIndexNamesTheInstanceInSharedLinks(t *testing.T) {
+	const page = `<meta property="og:url" content="{{.BaseURL}}/"><meta property="og:image" content="{{.BaseURL}}/img/previews/og_main_preview.png">`
+
+	tests := []struct {
+		name   string
+		config Config
+		want   string
+	}{
+		{
+			name:   "a secure domain",
+			config: Config{AppDomain: "retros.example.com", SecureProtocol: true},
+			want:   `content="https://retros.example.com/"><meta property="og:image" content="https://retros.example.com/img/previews/og_main_preview.png"`,
+		},
+		{
+			name:   "a path prefix",
+			config: Config{AppDomain: "example.com", SecureProtocol: true, PathPrefix: "/thunderdome"},
+			want:   `content="https://example.com/thunderdome/"><meta property="og:image" content="https://example.com/thunderdome/img/previews/og_main_preview.png"`,
+		},
+		{
+			name:   "localhost with its port",
+			config: Config{AppDomain: "localhost", Port: "8080"},
+			want:   `content="http://localhost:8080/"><meta property="og:image" content="http://localhost:8080/img/previews/og_main_preview.png"`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := &Service{Config: &tt.config, AlertDataSvc: alertsStub{}}
+			handler := s.handleIndex(fstest.MapFS{"index.html": {Data: []byte(page)}}, thunderdome.UIConfig{})
+			rr := httptest.NewRecorder()
+
+			handler.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/", nil))
+
+			assert.Contains(t, rr.Body.String(), tt.want)
+		})
+	}
+}

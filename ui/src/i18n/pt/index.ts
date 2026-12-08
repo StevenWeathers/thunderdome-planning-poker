@@ -54,7 +54,7 @@ const pt: Translation = {
   applicationStatsError: 'Erro ao obter estatísticas do aplicativo',
   appName: 'Thunderdome',
   appPreviewAlt: 'Prévia do Thunderdome, um Planning Poker Agile com Experiência de UI',
-  appSubtitle: 'Aplicação de Planning Poker Agile de Código Aberto',
+  appSubtitle: 'Planning Poker, Retrospectivas e Story Mapping de Código Aberto',
   appVersion: 'versão {version}',
   associateTeam: 'Equipe Associada',
   authError: 'Erro encontrado ao tentar autenticar o jogador',
