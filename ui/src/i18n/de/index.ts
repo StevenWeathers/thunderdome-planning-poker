@@ -3208,6 +3208,20 @@ const de: Translation = {
   customFieldRemoveConfirm:
     '{name} entfernen? Die Werte, die Arbeitselemente dafür haben, werden nicht mehr angezeigt.',
   customFieldValueError: 'Der Wert des benutzerdefinierten Felds konnte nicht gespeichert werden.',
+  retroTrends: 'Retro-Trends',
+  retroTrendsError: 'Die Retro-Trends konnten nicht geladen werden.',
+  retroTrendsEmpty: 'Schließe eine Retro ab, um die Trends des Teams zu sehen.',
+  retroTrendsParticipation: 'Beteiligung',
+  retroTrendsParticipationLabel: 'Beteiligte pro Retro im Zeitverlauf',
+  retroTrendsActionCompletion: 'Abschlussquote der Maßnahmen (%)',
+  retroTrendsActionCompletionLabel: 'Anteil abgeschlossener Maßnahmen pro Retro im Zeitverlauf',
+  retroTrendsRoti: 'ROTI im Zeitverlauf',
+  retroTrendsRotiLabel: 'Durchschnittlicher ROTI-Wert pro Retro im Zeitverlauf',
+  retroTrendsItemsPerColumn: 'Einträge pro Spalte',
+  retroTrendsItemsPerColumnLabel: 'Einträge pro Spalte jeder Retro im Zeitverlauf',
+  retroTrendsRecurringTags: 'Wiederkehrende Tags',
+  retroTrendsNoTags: 'Noch kein Tag wurde in mehr als einer Retro verwendet.',
+  retroTrendsTagRetros: '{count:number} Retros',
 };
 
 export default de;

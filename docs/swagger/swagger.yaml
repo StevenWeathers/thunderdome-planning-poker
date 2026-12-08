@@ -4851,6 +4851,58 @@ definitions:
       name:
         type: string
     type: object
+  thunderdome.RetroTrendPoint:
+    properties:
+      actionsDone:
+        type: integer
+      actionsTotal:
+        type: integer
+      date:
+        type: string
+      itemsByColumn:
+        additionalProperties:
+          type: integer
+        description: ItemsByColumn counts the items per column type
+        type: object
+      joined:
+        description: Joined is how many people joined the retro
+        type: integer
+      name:
+        type: string
+      participants:
+        description: Participants is how many people contributed an item, a vote or
+          a ROTI score
+        type: integer
+      retroId:
+        type: string
+      rotiAverage:
+        description: RotiAverage is the average ROTI score, 0 when nobody scored
+        type: number
+      rotiCount:
+        type: integer
+    type: object
+  thunderdome.RetroTrendTag:
+    properties:
+      items:
+        type: integer
+      retros:
+        type: integer
+      tag:
+        type: string
+    type: object
+  thunderdome.RetroTrends:
+    properties:
+      retros:
+        items:
+          $ref: '#/definitions/thunderdome.RetroTrendPoint'
+        type: array
+      tags:
+        items:
+          $ref: '#/definitions/thunderdome.RetroTrendTag'
+        type: array
+      teamMembers:
+        type: integer
+    type: object
   thunderdome.RetroUser:
     properties:
       active:
@@ -32842,6 +32894,45 @@ paths:
       summary: Update Team Retro Template
       tags:
       - retroTemplate
+  /teams/{teamId}/retro-trends:
+    get:
+      description: Participation, items per column, action completion, recurring tags
+        and ROTI of the latest completed retros
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: How many completed retros to cover, 12 by default, 50 at most
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.RetroTrends'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Retro Trends
+      tags:
+      - team
   /teams/{teamId}/retros:
     get:
       description: Get a list of retros associated to the team

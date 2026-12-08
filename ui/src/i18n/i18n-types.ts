@@ -12621,6 +12621,63 @@ type RootTranslation = {
 	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​c​u​s​t​o​m​ ​f​i​e​l​d​ ​v​a​l​u​e​.
 	 */
 	customFieldValueError: string
+	/**
+	 * R​e​t​r​o​ ​T​r​e​n​d​s
+	 */
+	retroTrends: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​r​e​t​r​o​ ​t​r​e​n​d​s​.
+	 */
+	retroTrendsError: string
+	/**
+	 * C​o​m​p​l​e​t​e​ ​a​ ​r​e​t​r​o​ ​t​o​ ​s​e​e​ ​t​h​e​ ​t​r​e​n​d​s​ ​o​f​ ​t​h​e​ ​t​e​a​m​.
+	 */
+	retroTrendsEmpty: string
+	/**
+	 * P​a​r​t​i​c​i​p​a​t​i​o​n
+	 */
+	retroTrendsParticipation: string
+	/**
+	 * C​o​n​t​r​i​b​u​t​o​r​s​ ​p​e​r​ ​r​e​t​r​o​ ​o​v​e​r​ ​t​i​m​e
+	 */
+	retroTrendsParticipationLabel: string
+	/**
+	 * A​c​t​i​o​n​ ​c​o​m​p​l​e​t​i​o​n​ ​r​a​t​e​ ​(​%​)
+	 */
+	retroTrendsActionCompletion: string
+	/**
+	 * S​h​a​r​e​ ​o​f​ ​a​c​t​i​o​n​ ​i​t​e​m​s​ ​c​o​m​p​l​e​t​e​d​ ​p​e​r​ ​r​e​t​r​o​ ​o​v​e​r​ ​t​i​m​e
+	 */
+	retroTrendsActionCompletionLabel: string
+	/**
+	 * R​O​T​I​ ​o​v​e​r​ ​t​i​m​e
+	 */
+	retroTrendsRoti: string
+	/**
+	 * A​v​e​r​a​g​e​ ​r​e​t​u​r​n​ ​o​n​ ​t​i​m​e​ ​i​n​v​e​s​t​e​d​ ​s​c​o​r​e​ ​p​e​r​ ​r​e​t​r​o​ ​o​v​e​r​ ​t​i​m​e
+	 */
+	retroTrendsRotiLabel: string
+	/**
+	 * I​t​e​m​s​ ​p​e​r​ ​c​o​l​u​m​n
+	 */
+	retroTrendsItemsPerColumn: string
+	/**
+	 * I​t​e​m​s​ ​p​e​r​ ​c​o​l​u​m​n​ ​o​f​ ​e​a​c​h​ ​r​e​t​r​o​ ​o​v​e​r​ ​t​i​m​e
+	 */
+	retroTrendsItemsPerColumnLabel: string
+	/**
+	 * R​e​c​u​r​r​i​n​g​ ​t​a​g​s
+	 */
+	retroTrendsRecurringTags: string
+	/**
+	 * N​o​ ​t​a​g​ ​h​a​s​ ​b​e​e​n​ ​u​s​e​d​ ​i​n​ ​m​o​r​e​ ​t​h​a​n​ ​o​n​e​ ​r​e​t​r​o​ ​y​e​t​.
+	 */
+	retroTrendsNoTags: string
+	/**
+	 * {​c​o​u​n​t​}​ ​r​e​t​r​o​s
+	 * @param {number} count
+	 */
+	retroTrendsTagRetros: RequiredParams<'count'>
 }
 
 export type TranslationFunctions = {
@@ -24802,6 +24859,62 @@ export type TranslationFunctions = {
 	 * Failed to save the custom field value.
 	 */
 	customFieldValueError: () => LocalizedString
+	/**
+	 * Retro Trends
+	 */
+	retroTrends: () => LocalizedString
+	/**
+	 * Failed to load the retro trends.
+	 */
+	retroTrendsError: () => LocalizedString
+	/**
+	 * Complete a retro to see the trends of the team.
+	 */
+	retroTrendsEmpty: () => LocalizedString
+	/**
+	 * Participation
+	 */
+	retroTrendsParticipation: () => LocalizedString
+	/**
+	 * Contributors per retro over time
+	 */
+	retroTrendsParticipationLabel: () => LocalizedString
+	/**
+	 * Action completion rate (%)
+	 */
+	retroTrendsActionCompletion: () => LocalizedString
+	/**
+	 * Share of action items completed per retro over time
+	 */
+	retroTrendsActionCompletionLabel: () => LocalizedString
+	/**
+	 * ROTI over time
+	 */
+	retroTrendsRoti: () => LocalizedString
+	/**
+	 * Average return on time invested score per retro over time
+	 */
+	retroTrendsRotiLabel: () => LocalizedString
+	/**
+	 * Items per column
+	 */
+	retroTrendsItemsPerColumn: () => LocalizedString
+	/**
+	 * Items per column of each retro over time
+	 */
+	retroTrendsItemsPerColumnLabel: () => LocalizedString
+	/**
+	 * Recurring tags
+	 */
+	retroTrendsRecurringTags: () => LocalizedString
+	/**
+	 * No tag has been used in more than one retro yet.
+	 */
+	retroTrendsNoTags: () => LocalizedString
+	/**
+	 * {count} retros
+	 */
+	retroTrendsTagRetros: (arg: { count: number }) => LocalizedString
 }
 
 export type Formatters = {}

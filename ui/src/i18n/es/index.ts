@@ -3187,6 +3187,20 @@ const es: Translation = {
   customFieldRemoveConfirm:
     '¿Eliminar {name}? Los valores que tienen los elementos de trabajo para este campo dejarán de mostrarse.',
   customFieldValueError: 'No se pudo guardar el valor del campo personalizado.',
+  retroTrends: 'Tendencias de retros',
+  retroTrendsError: 'No se pudieron cargar las tendencias de retros.',
+  retroTrendsEmpty: 'Completa una retro para ver las tendencias del equipo.',
+  retroTrendsParticipation: 'Participación',
+  retroTrendsParticipationLabel: 'Participantes por retro a lo largo del tiempo',
+  retroTrendsActionCompletion: 'Tasa de acciones completadas (%)',
+  retroTrendsActionCompletionLabel: 'Proporción de acciones completadas por retro a lo largo del tiempo',
+  retroTrendsRoti: 'ROTI a lo largo del tiempo',
+  retroTrendsRotiLabel: 'Puntuación media de ROTI por retro a lo largo del tiempo',
+  retroTrendsItemsPerColumn: 'Elementos por columna',
+  retroTrendsItemsPerColumnLabel: 'Elementos por columna de cada retro a lo largo del tiempo',
+  retroTrendsRecurringTags: 'Etiquetas recurrentes',
+  retroTrendsNoTags: 'Ninguna etiqueta se ha usado en más de una retro todavía.',
+  retroTrendsTagRetros: '{count:number} retros',
 };
 
 export default es;

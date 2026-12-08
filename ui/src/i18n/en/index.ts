@@ -3159,6 +3159,20 @@ const en: BaseTranslation = {
   customFieldRemoveError: 'Failed to remove the custom field.',
   customFieldRemoveConfirm: 'Remove {name:string}? The values work items hold for it will no longer be shown.',
   customFieldValueError: 'Failed to save the custom field value.',
+  retroTrends: 'Retro Trends',
+  retroTrendsError: 'Failed to load the retro trends.',
+  retroTrendsEmpty: 'Complete a retro to see the trends of the team.',
+  retroTrendsParticipation: 'Participation',
+  retroTrendsParticipationLabel: 'Contributors per retro over time',
+  retroTrendsActionCompletion: 'Action completion rate (%)',
+  retroTrendsActionCompletionLabel: 'Share of action items completed per retro over time',
+  retroTrendsRoti: 'ROTI over time',
+  retroTrendsRotiLabel: 'Average return on time invested score per retro over time',
+  retroTrendsItemsPerColumn: 'Items per column',
+  retroTrendsItemsPerColumnLabel: 'Items per column of each retro over time',
+  retroTrendsRecurringTags: 'Recurring tags',
+  retroTrendsNoTags: 'No tag has been used in more than one retro yet.',
+  retroTrendsTagRetros: '{count:number} retros',
 };
 
 export default en;

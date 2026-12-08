@@ -156,3 +156,28 @@ export type RetroTemplateColumn = {
 export type RetroTemplateFormat = {
   columns: RetroTemplateColumn[];
 };
+
+export type RetroTrendPoint = {
+  retroId: string;
+  name: string;
+  date: string;
+  participants: number;
+  joined: number;
+  itemsByColumn: Record<string, number>;
+  actionsTotal: number;
+  actionsDone: number;
+  rotiAverage: number;
+  rotiCount: number;
+};
+
+export type RetroTrendTag = {
+  tag: string;
+  retros: number;
+  items: number;
+};
+
+export type RetroTrends = {
+  retros: RetroTrendPoint[];
+  tags: RetroTrendTag[];
+  teamMembers: number;
+};
