@@ -1,6 +1,19 @@
 import { expect, test } from "@playwright/test";
 import { setupDB } from "../fixtures/db/setup";
-import { api, capture, people, Person, PersonKey, seedPeople, sendEvents, signIn } from "./demo";
+import * as path from "path";
+import {
+  api,
+  capture,
+  people,
+  Person,
+  PersonKey,
+  previewDir,
+  seedPeople,
+  sendEvents,
+  signIn,
+  stamp,
+  tidy,
+} from "./demo";
 
 const crew: Record<string, Person> = {};
 let teamId = "";
@@ -277,18 +290,77 @@ test("retrospectives", async () => {
   await fp.waitForTimeout(1000);
   await capture(fp, "retro_vote", { height: 860 });
 
+  // the team talks through the groups with the most votes first, and leaves action items against what they discuss
   await fp.getByRole("button", { name: "Next Phase" }).click();
-  const actionInput = fp.getByPlaceholder("Action item...");
-  for (const action of [
-    "Quarantine the flaky payment tests and fix the five worst",
-    "Trial a no-meeting Wednesday for the next two sprints",
-    "Add acceptance criteria to the refinement checklist",
-  ]) {
-    await actionInput.fill(action);
-    await actionInput.press("Enter");
+  await fp.waitForTimeout(1000);
+  current = await api(facilitator, "GET", `/api/retros/${retro.id}`);
+  const topGroup = groupOf(6);
+  const inDays = (days: number) => new Date(Date.now() + days * 864e5).toISOString().slice(0, 10);
+  const mention = (key: PersonKey) => `<span data-mention="${p(key).id}">@${p(key).name}</span>`;
+
+  // a reply with a mention under the comment already there, and a reaction to it
+  const thread = item(6).comments[0];
+  await sendEvents(facilitator, socket, [
+    {
+      type: "item_comment_add",
+      value: {
+        item_id: item(6).id,
+        parent_id: thread.id,
+        comment: `<p>${mention("taylor")} can you list the five worst, so we can fix them first?</p>`,
+      },
+    },
+    { type: "item_comment_reaction_add", value: { comment_id: thread.id, reaction: "👍" } },
+  ]);
+  for (const [actionText, days, who, group] of [
+    ["Quarantine the flaky payment tests and fix the five worst", 7, ["taylor", "avery"], topGroup],
+    ["Trial a no-meeting Wednesday for the next two sprints", 14, ["sam"], groupOf(5)],
+    ["Add acceptance criteria to the refinement checklist", 10, ["jordan"], groupOf(7)],
+  ] as const) {
+    await sendEvents(facilitator, socket, [
+      {
+        type: "create_action",
+        value: {
+          content: actionText,
+          dueDate: inDays(days),
+          groupId: group,
+          assignees: who.map((key) => p(key).id),
+        },
+      },
+    ]);
   }
   await fp.waitForTimeout(1000);
+  await capture(fp, "retro_discuss", { height: 860 });
+
+  // the comments of a feedback item, with replies, mentions and reactions
+  await fp
+    .locator("div", { hasText: retroFeedback[6][2] })
+    .getByRole("button", { name: /comment/i })
+    .first()
+    .click();
+  const dialog = fp.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await fp.waitForTimeout(800);
+  await capture(fp, "retro_comments", { target: dialog });
+  await fp.keyboard.press("Escape");
+
+  await fp.getByRole("button", { name: "Next Phase" }).click();
+  await fp.waitForTimeout(1000);
   await capture(fp, "retro_actions", { height: 860 });
+
+  // everyone scores the retro on its way out
+  await fp.getByRole("button", { name: "Next Phase" }).click();
+  for (const [key, score] of [
+    ["avery", 4],
+    ["jordan", 5],
+    ["sam", 4],
+    ["taylor", 3],
+    ["morgan", 5],
+    ["riley", 4],
+  ] as const) {
+    await sendEvents(p(key), socket, [{ type: "roti_submit", value: { score } }]);
+  }
+  await fp.waitForTimeout(1000);
+  await capture(fp, "retro_results", { height: 980 });
 });
 
 type MapStory = [name: string, color: string, points?: string];
@@ -871,4 +943,204 @@ test("retrospective setup", async () => {
   await form.getByPlaceholder(/retro name/i).fill("Sprint 25 Retrospective");
   await page.waitForTimeout(500);
   await capture(page, "retro_create", { target: form, height: 690 });
+});
+
+// Seven finished retros before the one the team just ran, two weeks apart, that show a team improving: more of them
+// take part, action items get finished and the ROTI score climbs, while a few themes keep coming back.
+const trendHistory = [
+  {
+    worked: 3,
+    improve: 6,
+    question: 1,
+    contributors: 3,
+    actions: [4, 1],
+    roti: [3, 3, 2],
+    tags: ["CI", "Meetings", "Refinement"],
+  },
+  {
+    worked: 4,
+    improve: 6,
+    question: 2,
+    contributors: 4,
+    actions: [4, 2],
+    roti: [3, 4, 3, 3],
+    tags: ["CI", "Meetings", "Pairing"],
+  },
+  {
+    worked: 4,
+    improve: 5,
+    question: 2,
+    contributors: 4,
+    actions: [3, 2],
+    roti: [3, 3, 4, 3],
+    tags: ["CI", "Refinement"],
+  },
+  {
+    worked: 5,
+    improve: 5,
+    question: 1,
+    contributors: 5,
+    actions: [4, 3],
+    roti: [4, 3, 4, 4, 3],
+    tags: ["CI", "Meetings", "Pairing"],
+  },
+  {
+    worked: 6,
+    improve: 4,
+    question: 2,
+    contributors: 5,
+    actions: [3, 3],
+    roti: [4, 4, 5, 4, 4],
+    tags: ["Meetings", "Refinement"],
+  },
+  {
+    worked: 6,
+    improve: 4,
+    question: 1,
+    contributors: 6,
+    actions: [4, 4],
+    roti: [4, 5, 4, 4, 5, 4],
+    tags: ["CI", "Pairing"],
+  },
+  {
+    worked: 7,
+    improve: 3,
+    question: 2,
+    contributors: 6,
+    actions: [3, 3],
+    roti: [5, 4, 5, 4, 4, 5],
+    tags: ["CI", "Refinement"],
+  },
+];
+
+const trendFeedback: Record<string, string[]> = {
+  worked: [
+    "Pairing caught bugs early",
+    "Smooth release",
+    "Clear sprint goal",
+    "Good async updates",
+    "Quick code reviews",
+    "Great demo feedback",
+    "Calm on-call week",
+  ],
+  improve: [
+    "Flaky tests",
+    "Too many meetings",
+    "Vague acceptance criteria",
+    "Slow CI pipeline",
+    "Late scope changes",
+    "Unclear ownership",
+    "Review queue backlog",
+  ],
+  question: ["No-meeting Wednesday?", "QA in refinement?"],
+};
+
+test("retro trends", async () => {
+  const pool = setupDB();
+  const crewIds = people.map((person) => p(person.key).id);
+  try {
+    await pool.query(
+      `DELETE FROM thunderdome.retro WHERE team_id = $1 AND name LIKE 'Sprint % Retrospective' AND name <> 'Sprint 24 Retrospective'`,
+      [teamId],
+    );
+    for (const [index, past] of trendHistory.entries()) {
+      const daysAgo = (trendHistory.length - index) * 14;
+      const { rows } = await pool.query(
+        `INSERT INTO thunderdome.retro (owner_id, name, phase, team_id, created_date, updated_date, last_active)
+         VALUES ($1, $2, 'completed', $3, NOW() - $4 * INTERVAL '1 day', NOW() - $4 * INTERVAL '1 day', NOW() - $4 * INTERVAL '1 day')
+         RETURNING id`,
+        [crewIds[0], `Sprint ${17 + index} Retrospective`, teamId, daysAgo],
+      );
+      const retroId = rows[0].id;
+      for (const userId of crewIds) {
+        await pool.query(
+          `INSERT INTO thunderdome.retro_user (retro_id, user_id, active, abandoned, spectator) VALUES ($1, $2, false, false, false)`,
+          [retroId, userId],
+        );
+      }
+
+      let written = 0;
+      for (const type of ["worked", "improve", "question"] as const) {
+        for (let n = 0; n < past[type]; n++) {
+          // the improvement items carry the themes that keep coming back
+          const tags = type === "improve" && n < past.tags.length ? [past.tags[n]] : [];
+          await pool.query(
+            `INSERT INTO thunderdome.retro_item (retro_id, user_id, content, type, tags) VALUES ($1, $2, $3, $4, $5)`,
+            [
+              retroId,
+              crewIds[written++ % past.contributors],
+              trendFeedback[type][n % trendFeedback[type].length],
+              type,
+              tags,
+            ],
+          );
+        }
+      }
+      for (const [n, score] of past.roti.entries()) {
+        await pool.query(
+          `INSERT INTO thunderdome.retro_roti (retro_id, user_id, score) VALUES ($1, $2, $3)`,
+          [retroId, crewIds[n], score],
+        );
+      }
+      const [total, done] = past.actions;
+      for (let n = 0; n < total; n++) {
+        await pool.query(
+          `INSERT INTO thunderdome.retro_action (retro_id, content, completed) VALUES ($1, $2, $3)`,
+          [retroId, `Follow-up ${n + 1}`, n < done],
+        );
+      }
+    }
+    // the retro the team has just run is the last point, and its action items are not all done yet either
+    await pool.query(
+      `UPDATE thunderdome.retro_action SET completed = true
+       WHERE id IN (SELECT a.id FROM thunderdome.retro_action a JOIN thunderdome.retro r ON r.id = a.retro_id
+         WHERE r.team_id = $1 AND r.name = 'Sprint 24 Retrospective' ORDER BY a.created_date LIMIT 2)`,
+      [teamId],
+    );
+  } finally {
+    await pool.end();
+  }
+
+  const page = p("avery").page;
+  await page.goto(`/team/${teamId}`);
+  const trends = page.getByTestId("retro-trends");
+  await expect(trends).toBeVisible();
+  await expect(trends.getByTestId("trend-tags")).toBeVisible();
+  await page.waitForTimeout(1000);
+  await capture(page, "retro_trends", { target: trends });
+});
+
+// the top of the home page as someone who is not signed in sees it, used by the repository README
+test("home page", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 1280, height: 800 },
+    deviceScaleFactor: 1,
+    colorScheme: "light",
+  });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.waitForTimeout(1500);
+  await capture(page, "home", { height: 1020 });
+  await context.close();
+});
+
+// the picture link previews show, which has a fixed name and size because the page's meta tags point to it
+test("share preview", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 1200, height: 630 },
+    deviceScaleFactor: 1,
+    colorScheme: "light",
+  });
+  await context.addInitScript(() => localStorage.setItem("theme", "light"));
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.waitForTimeout(1500);
+  await tidy(page);
+  await page.mouse.move(0, 0);
+  await page.screenshot({ path: path.join(previewDir, `og_main_preview_${stamp}.png`) });
+  await context.close();
 });

@@ -42,9 +42,25 @@ unless `SCREENSHOT_DATE` is set.
 
 1. Set `previewStamp` in `ui/src/components/landing/previews.ts` to the date in the new file names.
 2. Look at every landing page in both themes.
-3. Delete the previous set, once nothing refers to it: `git grep <old date> ui/src`.
+3. Update the pictures named in the repository [README](../../README.md), which link to the files by date.
+4. Delete the previous set, once nothing refers to it: `git grep <old date> -- ui/src README.md`.
 
 To retake only some scenes, give them a new date in `previewStamps` in the same file instead of changing
 `previewStamp`, so that the others keep their pictures.
 
 A new date in the names means a page cached by a browser keeps loading the pictures it was built with.
+
+## Retro trends
+
+The `retro trends` scene needs a history, so it inserts seven finished retros for the demo team straight into the
+database, two weeks apart, with feedback, tags, ROTI scores and action items. It runs after `retrospectives`, whose
+retro is the latest point on the charts. Run `retrospectives` and `retro trends` together when retaking either.
+
+## Share preview
+
+`og_main_preview_<date>.png` is the picture link previews show for the home page, exactly 1200 by 630 and with no theme
+in its name. The `share preview` scene takes it. Look at it after capturing, as the home page picks a different
+headline each time.
+
+The page's `og:image` tag in `ui/index.html` names the file, so change the date there after a retake. A new name also
+makes Slack, X and search engines fetch the new picture instead of one they cached. Then delete the previous one.

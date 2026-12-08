@@ -102,7 +102,7 @@
 </script>
 
 <svelte:head>
-  <title>{$LL.appName()} - {$LL.appSubtitle()}</title>
+  <title>{$LL.appName()}: {$LL.appSubtitle()}</title>
 </svelte:head>
 
 <main class="bg-gray-100 dark:bg-gray-900">
@@ -174,11 +174,12 @@
         description={'Move beyond the same old "what went well" discussions. Create psychological safety where real improvements happen.'}
         features={[
           `<strong>Battle-tested formats:</strong> Start/Stop/Continue, 4Ls, Mad/Sad/Glad, plus custom templates${customNote}`,
-          '<strong>Safe space for honesty:</strong> Keep feedback hidden while people write, so no one anchors on the first comment',
+          '<strong>Safe space for honesty:</strong> Anonymous by default, with feedback hidden while people write so no one anchors on the first comment',
           '<strong>Group, react and vote:</strong> Cluster related feedback into themes, then vote on what to discuss first',
-          '<strong>Accountability that works:</strong> Convert insights into action items and review open ones at the next retro',
+          '<strong>Guided discussion:</strong> Talk through the top themes one at a time, with a timer for each and threaded, mentionable comments',
+          '<strong>Accountability that works:</strong> Assign action items with due dates, carry open ones into the next retro, and track ROTI and trends over time',
         ]}
-        shot={{ name: 'retro_vote', alt: 'Retrospective feedback grouped into themes with votes' }}
+        shot={{ name: 'retro_discuss', alt: 'Discussing the most voted retrospective theme with action items beside it' }}
         cta={{ label: $user.id ? 'Start a Retrospective' : 'Try Retrospectives', href: appRoutes.retros }}
       />
     </div>
