@@ -1,0 +1,171 @@
+package db_test
+
+import (
+	"context"
+	"fmt"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/retro"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// TestRetroCommentMentions checks who can be mentioned in retro comments, and who is told.
+func TestRetroCommentMentions(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	retros := &retro.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	notifications := &notification.Service{DB: d.DB, Logger: d.Logger}
+	insert := func(query string, args ...any) string { return insertID(t, d, query, args...) }
+	exec := func(query string, args ...any) {
+		t.Helper()
+		_, err := d.DB.ExecContext(ctx, query, args...)
+		require.NoError(t, err)
+	}
+	user := func(name string) string {
+		return insert(`INSERT INTO thunderdome.users (name, type, email, verified) VALUES ($1, 'REGISTERED', $2, true)
+			RETURNING id`, name, name+"@example.com")
+	}
+	owner, present, gone, teammate, outsider := user("owner"), user("present"), user("gone"), user("teammate"), user("outsider")
+	guest := insertUser(t, d)
+	team := insert(`INSERT INTO thunderdome.team (name) VALUES ('Retro crew') RETURNING id`)
+	exec(`INSERT INTO thunderdome.team_user (team_id, user_id, role) VALUES ($1, $2, 'MEMBER'), ($1, $3, 'MEMBER')`,
+		team, owner, teammate)
+	templateID := insert(`SELECT id FROM thunderdome.retro_template LIMIT 1`)
+
+	newRetro := func(t *testing.T, teamID string) string {
+		t.Helper()
+		exec(`DELETE FROM thunderdome.notification WHERE user_id = ANY($1::text[]::uuid[])`,
+			[]string{owner, present, gone, teammate, outsider, guest})
+		created, err := retros.CreateRetro(ctx, owner, teamID, "Sprint retro", "", "", 3, "visible",
+			false, false, false, true, templateID, thunderdome.RetroFlowSettings{})
+		require.NoError(t, err)
+		for _, id := range []string{owner, present, gone, guest} {
+			_, err = retros.RetroAddUser(created.ID, id)
+			require.NoError(t, err)
+		}
+		retros.RetroRetreatUser(created.ID, gone)
+
+		return created.ID
+	}
+	listed := func(id string) []*thunderdome.Notification {
+		result, err := notifications.GetUserNotifications(ctx, id, true, true)
+		require.NoError(t, err)
+
+		return result
+	}
+	mention := func(ids ...string) string {
+		html := "<p>look"
+		for _, id := range ids {
+			html += fmt.Sprintf(` <span data-mention="%s">@x</span>`, id)
+		}
+
+		return html + "</p>"
+	}
+	names := func(people []*thunderdome.RetroMentionable) []string {
+		result := make([]string, 0, len(people))
+		for _, p := range people {
+			result = append(result, p.Name)
+		}
+
+		return result
+	}
+
+	t.Run("everyone who joined can be mentioned, there or not, and the team when it has one", func(t *testing.T) {
+		withTeam := newRetro(t, team)
+		people, err := retros.GetRetroMentionable(ctx, withTeam)
+		require.NoError(t, err)
+		assert.ElementsMatch(t, []string{"owner", "present", "gone", "teammate"}, names(people))
+
+		withoutTeam := newRetro(t, "")
+		people, err = retros.GetRetroMentionable(ctx, withoutTeam)
+		require.NoError(t, err)
+		assert.ElementsMatch(t, []string{"owner", "present", "gone"}, names(people), "no guest, nobody of the team")
+	})
+
+	t.Run("a mention on a feedback item tells those in the retro and on its team, not the writer or others", func(t *testing.T) {
+		retroID := newRetro(t, team)
+		_, err := retros.CreateRetroItem(retroID, present, "worked", "good")
+		require.NoError(t, err)
+		itemID := retros.GetRetroItems(retroID)[0].ID
+
+		_, err = retros.ItemCommentAdd(retroID, itemID, owner,
+			mention(owner, present, gone, teammate, outsider, guest))
+		require.NoError(t, err)
+
+		for _, told := range []string{present, gone, teammate} {
+			notices := listed(told)
+			require.Len(t, notices, 1)
+			assert.Equal(t, thunderdome.NotificationTypeRetroMentioned, notices[0].Type)
+			assert.Equal(t, retroID, *notices[0].ReferenceID)
+			assert.Equal(t, "Sprint retro", notices[0].Data["name"])
+			assert.Equal(t, "owner", notices[0].Data["actor"])
+		}
+		assert.Empty(t, listed(owner))
+		assert.Empty(t, listed(outsider))
+		assert.Empty(t, listed(guest))
+
+		queued, err := notifications.ItemEmailClaim(ctx, 5, time.Minute, 500)
+		require.NoError(t, err)
+		var found bool
+		for _, q := range queued {
+			if q.RetroID == retroID && q.UserEmail == "present@example.com" {
+				found = true
+				assert.Equal(t, thunderdome.NotificationTypeRetroMentioned, q.Type)
+				assert.Equal(t, "Sprint retro", q.RetroName)
+			}
+		}
+		assert.True(t, found, "the mention is queued to be emailed")
+	})
+
+	t.Run("an edit tells only those it newly mentions, and a comment that is refused tells no one", func(t *testing.T) {
+		retroID := newRetro(t, "")
+		_, err := retros.CreateRetroItem(retroID, present, "worked", "good")
+		require.NoError(t, err)
+		itemID := retros.GetRetroItems(retroID)[0].ID
+		_, err = retros.ItemCommentAdd(retroID, itemID, owner, mention(present))
+		require.NoError(t, err)
+		commentID := retros.GetRetroItems(retroID)[0].Comments[0].ID
+		exec(`DELETE FROM thunderdome.notification WHERE user_id = $1`, present)
+
+		_, err = retros.ItemCommentEdit(retroID, owner, commentID, mention(present)+"<p>more</p>")
+		require.NoError(t, err)
+		assert.Empty(t, listed(present), "already mentioned")
+		_, err = retros.ItemCommentEdit(retroID, owner, commentID, mention(present, gone))
+		require.NoError(t, err)
+		assert.Empty(t, listed(present))
+		assert.Len(t, listed(gone), 1)
+
+		exec(`DELETE FROM thunderdome.notification WHERE user_id = $1`, gone)
+		_, err = retros.ItemCommentAdd(retroID, "7e1d4a30-0000-4000-8000-000000000000", owner, mention(gone))
+		assert.Error(t, err)
+		assert.Empty(t, listed(gone))
+	})
+
+	t.Run("a mention on an action item tells the person, and its edit only the new ones", func(t *testing.T) {
+		retroID := newRetro(t, "")
+		_, err := retros.CreateRetroAction(retroID, owner, "Fix it", "", "", nil)
+		require.NoError(t, err)
+		actionID := retros.GetRetroActions(retroID)[0].ID
+
+		_, err = retros.RetroActionCommentAdd(retroID, actionID, owner, mention(present))
+		require.NoError(t, err)
+		assert.Len(t, listed(present), 1)
+		commentID := retros.GetRetroActions(retroID)[0].Comments[0].ID
+
+		exec(`DELETE FROM thunderdome.notification WHERE user_id = $1`, present)
+		_, err = retros.RetroActionCommentEdit(retroID, actionID, commentID, owner, mention(present, gone))
+		require.NoError(t, err)
+		assert.Empty(t, listed(present))
+		assert.Len(t, listed(gone), 1)
+
+		_, err = retros.RetroActionCommentAdd(retroID, "7e1d4a30-0000-4000-8000-000000000000", owner, mention(outsider))
+		require.NoError(t, err)
+		assert.Empty(t, listed(outsider))
+	})
+}

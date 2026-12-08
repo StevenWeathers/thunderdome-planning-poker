@@ -90,6 +90,8 @@ const fa: Translation = {
   checkinCommentDeleteError: 'خطا در حذف نظر چک‌این',
   checkinCommentError: 'خطا در نظر دادن روی چک‌این',
   checkinCommentsEmpty: 'اولین نفری باشید که نظر خود را درباره این چک‌این می‌گوید.',
+  retroItemCommentsEmpty: 'اولین نفری باشید که نظر خود را درباره این بازخورد رتروسپکتیو می‌گوید.',
+  retroActionCommentsEmpty: 'اولین نفری باشید که نظر خود را درباره این اقدام رتروسپکتیو می‌گوید.',
   commentDeleteThreadConfirm: 'این نظر و همه پاسخ‌های آن حذف شود؟',
   checkinError: 'خطا در چک‌این',
   checkinMeetYesterdayGoalsQuestion: 'آیا اهداف دیروز را برآورده کردید؟',

@@ -113,6 +113,17 @@ describe('header notifications', () => {
     await expect.element(dialog.getByRole('link', { name: /Platform crew/ }).first()).toHaveAttribute('href', href);
   });
 
+  it('shows a mention in a retro comment and leads to the retro', async () => {
+    setup([{ ...invite, type: 'RETRO_MENTIONED', referenceId: 'r9', data: { name: 'Sprint retro', actor: 'Sam' } }]);
+    await page.getByTestId('user-notifications').click();
+
+    const dialog = page.getByRole('dialog', { name: 'Notifications' });
+    await expect.element(dialog.getByText('Sam mentioned you')).toBeVisible();
+    await expect
+      .element(dialog.getByRole('link', { name: /Sprint retro/ }).first())
+      .toHaveAttribute('href', '/retro/r9');
+  });
+
   it.each([
     [{ teamId: 't1', organizationId: 'o1' }, '/organization/o1/team/t1/roadmaps/r1'],
     [{ projectId: 'p1' }, '/projects/p1/roadmaps/r1'],

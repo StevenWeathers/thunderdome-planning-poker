@@ -157,6 +157,38 @@ func (s *Service) handleRetroCreate() http.HandlerFunc {
 	}
 }
 
+// handleRetroMentionable handles getting the people who can be mentioned in the comments of a retro
+//
+//	@Summary		Get Retro Mentionable People
+//	@Description	Gets the people who can be mentioned in a retro comment: everyone who joined the retro, whether they are there now or not, and the members of its team
+//	@Tags			retro
+//	@Produce		json
+//	@Param			retroId	path	string	true	"the retro ID"
+//	@Success		200		object	standardJsonResponse{data=[]thunderdome.RetroMentionable}
+//	@Failure		400		object	standardJsonResponse{}
+//	@Failure		403		object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/retros/{retroId}/mentionable [get]
+func (s *Service) handleRetroMentionable() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+		retroID := r.PathValue("retroId")
+		if err := validate.Var(retroID, "required,uuid"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
+		people, err := s.RetroDataSvc.GetRetroMentionable(ctx, retroID)
+		if err != nil {
+			s.Logger.Ctx(ctx).Error("handleRetroMentionable error", zap.Error(err), zap.String("retro_id", retroID))
+			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, people, nil)
+	}
+}
+
 // handleRetroGet looks up retro or returns notfound status
 //
 //	@Summary		Get Retro

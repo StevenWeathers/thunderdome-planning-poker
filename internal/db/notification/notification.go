@@ -91,6 +91,11 @@ func (s *Service) GetUserNotifications(
 				FROM thunderdome.team tm
 				LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(n.data->>'actorId', '')::uuid
 				WHERE tm.id = n.reference_id AND n.type = ANY($15::text[])
+			), '{}') || COALESCE((
+				SELECT jsonb_strip_nulls(jsonb_build_object('name', rt.name, 'actor', actor.name))
+				FROM thunderdome.retro rt
+				LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(n.data->>'actorId', '')::uuid
+				WHERE rt.id = n.reference_id AND n.type = ANY($16::text[])
 			), '{}'), n.read_date IS NOT NULL, n.created_date, n.expire_date
 		FROM thunderdome.notification n
 		JOIN thunderdome.users u ON u.id = n.user_id
@@ -108,6 +113,11 @@ func (s *Service) GetUserNotifications(
 			WHEN n.type = ANY($15::text[]) THEN EXISTS (
 				SELECT 1 FROM thunderdome.team_user tu
 				WHERE tu.team_id = n.reference_id AND tu.user_id = n.user_id)
+			WHEN n.type = ANY($16::text[]) THEN EXISTS (
+				SELECT 1 FROM thunderdome.retro rt
+				WHERE rt.id = n.reference_id AND (u.type = 'ADMIN' OR rt.owner_id = n.user_id
+					OR EXISTS (SELECT 1 FROM thunderdome.retro_user ru WHERE ru.retro_id = rt.id AND ru.user_id = n.user_id)
+					OR EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = rt.team_id AND tu.user_id = n.user_id)))
 			ELSE CASE n.type
 			WHEN $5 THEN $2::boolean AND EXISTS (
 				SELECT 1 FROM thunderdome.organization_user_invite i
@@ -148,7 +158,7 @@ func (s *Service) GetUserNotifications(
 		thunderdome.NotificationTypeSupportTicketNew,
 		thunderdome.NotificationTypeSupportTicketAssigned,
 		thunderdome.ItemNotificationTypes, thunderdome.NotificationTypeRoadmapHealth, thunderdome.StoryboardNotificationTypes,
-		thunderdome.CheckinNotificationTypes,
+		thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get user notifications error: %w", err)

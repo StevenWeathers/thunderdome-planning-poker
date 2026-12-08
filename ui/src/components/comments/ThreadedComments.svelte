@@ -23,6 +23,10 @@
     /** admins may edit and remove what others wrote */
     isAdmin?: boolean;
     emptyText: string;
+    /** whether a comment can be replied to, off where comments have no threads */
+    allowReplies?: boolean;
+    /** comments can be read, reacted to, changed and removed but not added to */
+    readOnly?: boolean;
     /** adds a comment, as a reply when given the comment it answers */
     onCreate: (html: string, parentId?: string) => void;
     onEdit: (commentId: string, html: string) => void;
@@ -37,6 +41,8 @@
     people = [],
     isAdmin = false,
     emptyText,
+    allowReplies = true,
+    readOnly = false,
     onCreate,
     onEdit,
     onDelete,
@@ -136,7 +142,7 @@
           />
         </div>
         {#if !viewOnly()}
-          {#if !reply}
+          {#if !reply && allowReplies && !readOnly}
             <button
               type="button"
               class={actionClass}
@@ -204,7 +210,7 @@
     <CommentEmptyState description={emptyText} />
   {/if}
 
-  {#if !viewOnly()}
+  {#if !viewOnly() && !readOnly}
     <div class="mt-4">
       {#if composing}
         <CommentEditor

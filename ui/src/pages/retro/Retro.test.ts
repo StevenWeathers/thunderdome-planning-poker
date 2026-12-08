@@ -1181,7 +1181,7 @@ describe('Retro action items', () => {
     flushSync();
 
     expect(document.body.textContent).toContain('On it');
-    expect(document.querySelector('[data-testid="action-comment-form"]')).not.toBeNull();
+    expect(document.querySelector('[data-testid="comment-add"]')).not.toBeNull();
   });
 
   it('adds a comment to the action item as it arrives from another user', () => {
@@ -1215,7 +1215,7 @@ describe('Retro action items', () => {
     flushSync();
 
     expect(document.body.textContent).toContain('Action Comments');
-    expect(document.querySelector('[data-testid="action-comment-form"]')).toBeNull();
+    expect(document.querySelector('[data-testid="comment-add"]')).toBeNull();
   });
 
   describe('carried over from earlier retros', () => {

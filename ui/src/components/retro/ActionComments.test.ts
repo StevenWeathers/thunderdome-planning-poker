@@ -48,7 +48,7 @@ const baseAction = {
 };
 
 describe('ActionComments component', () => {
-  it('fetches team users when the parent does not provide them', async () => {
+  it('names an author from the people who can be mentioned in the retro', async () => {
     user.create({
       id: 'current-user',
       name: 'Current User',
@@ -61,22 +61,8 @@ describe('ActionComments component', () => {
     });
 
     const xfetch = vi.fn((url: string) => {
-      if (url === '/api/teams/team-1/users?limit=1000&offset=0') {
-        return Promise.resolve(
-          createJsonResponse({
-            data: [
-              {
-                id: 'user-1',
-                name: 'Alex Doe',
-                avatar: 'warrior',
-                gravatarHash: 'hash',
-                email: 'alex@example.com',
-                role: 'MEMBER',
-                pictureUrl: '',
-              },
-            ],
-          }),
-        );
+      if (url === '/api/retros/retro-1/mentionable') {
+        return Promise.resolve(createJsonResponse({ data: [{ id: 'user-1', name: 'Alex Doe' }] }));
       }
 
       return Promise.resolve(createJsonResponse({ data: {} }));
@@ -92,11 +78,11 @@ describe('ActionComments component', () => {
     });
 
     await expect.element(page.getByText('Alex Doe')).toBeInTheDocument();
-    expect(xfetch).toHaveBeenCalledWith('/api/teams/team-1/users?limit=1000&offset=0');
+    expect(xfetch).toHaveBeenCalledWith('/api/retros/retro-1/mentionable');
   });
 
-  it('does not fetch team users when the parent already provided them', async () => {
-    const xfetch = vi.fn() as unknown as ApiClient;
+  it('names an author from the users the parent provided', async () => {
+    const xfetch = vi.fn(() => Promise.resolve(createJsonResponse({ data: [] }))) as unknown as ApiClient;
 
     render(ActionComments, {
       xfetch,
@@ -119,6 +105,5 @@ describe('ActionComments component', () => {
     });
 
     await expect.element(page.getByText('Alex Doe')).toBeInTheDocument();
-    expect(xfetch).not.toHaveBeenCalled();
   });
 });

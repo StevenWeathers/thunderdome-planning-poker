@@ -4698,6 +4698,13 @@ definitions:
       user_id:
         type: string
     type: object
+  thunderdome.RetroMentionable:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
   thunderdome.RetroPhaseLimits:
     properties:
       action:
@@ -27767,6 +27774,44 @@ paths:
       summary: Dismiss Issue Link
       tags:
       - integration
+  /retros/{retroId}/mentionable:
+    get:
+      description: 'Gets the people who can be mentioned in a retro comment: everyone
+        who joined the retro, whether they are there now or not, and the members of
+        its team'
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RetroMentionable'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Retro Mentionable People
+      tags:
+      - retro
   /retros/{retroId}/next:
     post:
       description: |-

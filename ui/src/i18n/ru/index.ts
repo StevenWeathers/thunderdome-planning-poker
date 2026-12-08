@@ -90,6 +90,8 @@ const ru: Translation = {
   checkinCommentDeleteError: 'Error deleting check in comment',
   checkinCommentError: 'Error commenting on check in',
   checkinCommentsEmpty: 'Поделитесь первым своим мнением об этом чек-ине.',
+  retroItemCommentsEmpty: 'Поделитесь первым своим мнением об этом отзыве ретроспективы.',
+  retroActionCommentsEmpty: 'Поделитесь первым своим мнением об этом пункте плана ретроспективы.',
   commentDeleteThreadConfirm: 'Удалить этот комментарий и все ответы на него?',
   checkinError: 'Error checking in',
   checkinMeetYesterdayGoalsQuestion: "Did you meet yesterday's goals?",

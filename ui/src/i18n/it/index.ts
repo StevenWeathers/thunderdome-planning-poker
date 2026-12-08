@@ -90,6 +90,8 @@ const it: Translation = {
   checkinCommentDeleteError: "Errore nell'eliminazione del commento del check-in",
   checkinCommentError: 'Errore nel commentare il check-in',
   checkinCommentsEmpty: 'Condividi per primo la tua opinione su questo check-in.',
+  retroItemCommentsEmpty: 'Condividi per primo la tua opinione su questo feedback della retrospettiva.',
+  retroActionCommentsEmpty: 'Condividi per primo la tua opinione su questa azione della retrospettiva.',
   commentDeleteThreadConfirm: 'Eliminare questo commento e tutte le sue risposte?',
   checkinError: 'Errore nel check-in',
   checkinMeetYesterdayGoalsQuestion: 'Hai raggiunto gli obiettivi di ieri?',

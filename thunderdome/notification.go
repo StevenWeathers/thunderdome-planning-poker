@@ -25,8 +25,12 @@ const (
 	NotificationTypeStoryboardReply       = "STORYBOARD_REPLY"
 	NotificationTypeCheckinMentioned      = "CHECKIN_MENTIONED"
 	NotificationTypeCheckinReply          = "CHECKIN_REPLY"
+	NotificationTypeRetroMentioned        = "RETRO_MENTIONED"
 	NotificationTypeRoadmapHealth         = "ROADMAP_HEALTH"
 )
+
+// RetroNotificationTypes are the notifications about a retro comment, whose reference ID names the retro
+var RetroNotificationTypes = []string{NotificationTypeRetroMentioned}
 
 // CheckinNotificationTypes are the notifications about a team check-in comment, whose reference ID names the team
 var CheckinNotificationTypes = []string{NotificationTypeCheckinMentioned, NotificationTypeCheckinReply}
@@ -57,7 +61,8 @@ func ItemEmailGroup(notificationType string) string {
 	switch notificationType {
 	case NotificationTypeItemAssigned:
 		return ItemEmailAssigned
-	case NotificationTypeItemMentioned, NotificationTypeStoryboardMentioned, NotificationTypeCheckinMentioned:
+	case NotificationTypeItemMentioned, NotificationTypeStoryboardMentioned, NotificationTypeCheckinMentioned,
+		NotificationTypeRetroMentioned:
 		return ItemEmailMentioned
 	case NotificationTypeItemReply, NotificationTypeStoryboardReply, NotificationTypeCheckinReply:
 		return ItemEmailReplies
@@ -102,6 +107,8 @@ type QueuedItemEmail struct {
 	StoryboardID, StoryboardName, StoryID, StoryName string
 	// CheckinTeamID and CheckinTeamName are of a team check-in comment, whose owner IDs say where the team is
 	CheckinTeamID, CheckinTeamName string
+	// RetroID and RetroName are of a retro comment
+	RetroID, RetroName string
 }
 
 // NotificationLimit is the most notifications returned to a user, and so the most that can be marked read at once

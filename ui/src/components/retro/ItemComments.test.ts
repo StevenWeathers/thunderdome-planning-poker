@@ -131,9 +131,10 @@ describe('ItemComments component', () => {
     const sendSocketEvent = vi.fn();
     setup({ sendSocketEvent });
 
-    await userEvent.click(page.getByRole('textbox', { name: 'Write a comment...' }));
+    await userEvent.click(page.getByTestId('comment-add'));
+    await userEvent.click(page.getByRole('textbox'));
     await userEvent.keyboard('New retro comment');
-    await page.getByRole('button', { name: 'Post Comment' }).click();
+    await userEvent.click(page.getByTestId('comment-submit'));
 
     expect(sendSocketEvent).toHaveBeenCalledTimes(1);
     const [event, value] = sendSocketEvent.mock.calls[0];
@@ -145,25 +146,21 @@ describe('ItemComments component', () => {
   });
 
   it("should only offer actions on the current user's own comments", () => {
-    const { container } = setup();
+    setup();
 
-    expect(container.querySelectorAll('button[aria-label="Comment actions"]').length).toBe(1);
-    expect(container.querySelector('[data-commentid="comment-1"] button[aria-label="Comment actions"]')).not.toBeNull();
+    expect(page.getByRole('button', { name: 'Edit' }).elements()).toHaveLength(1);
+    expect(page.getByRole('button', { name: 'Delete' }).elements()).toHaveLength(1);
+    expect(page.getByTestId('comment-reply').query()).toBeNull();
   });
 
   it('should send edit socket event from comment actions', async () => {
     const sendSocketEvent = vi.fn();
-    const { container } = setup({ sendSocketEvent });
+    setup({ sendSocketEvent });
 
-    const actionsButtons = container.querySelectorAll('button[aria-label="Comment actions"]');
-    await (actionsButtons[0] as HTMLButtonElement).click();
-
-    const editButton = page.getByRole('button', { name: /edit/i });
-    await editButton.click();
-
-    await userEvent.click(page.getByRole('textbox', { name: 'Update Comment' }));
+    await userEvent.click(page.getByRole('button', { name: 'Edit' }));
+    await userEvent.click(page.getByRole('textbox'));
     await userEvent.keyboard('{Control>}a{/Control}Updated comment');
-    await page.getByRole('button', { name: 'Update Comment' }).click();
+    await userEvent.click(page.getByTestId('comment-submit'));
 
     expect(sendSocketEvent).toHaveBeenCalledTimes(1);
     const sent = JSON.parse(sendSocketEvent.mock.calls[0][1]);
@@ -228,16 +225,10 @@ describe('ItemComments component', () => {
 
   it('should send delete socket event from comment actions', async () => {
     const sendSocketEvent = vi.fn();
-    const { container } = setup({ sendSocketEvent });
+    setup({ sendSocketEvent });
 
-    const actionsButtons = container.querySelectorAll('button[aria-label="Comment actions"]');
-    await (actionsButtons[0] as HTMLButtonElement).click();
-
-    const deleteButton = page.getByRole('button', { name: /delete/i });
-    await deleteButton.click();
-
-    const confirmButton = page.getByTestId('confirm-confirm');
-    await confirmButton.click();
+    await userEvent.click(page.getByRole('button', { name: 'Delete' }));
+    await userEvent.click(page.getByRole('button', { name: 'Delete', exact: true }).last());
 
     expect(sendSocketEvent).toHaveBeenCalledWith(
       'item_comment_delete',

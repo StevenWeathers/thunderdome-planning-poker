@@ -124,6 +124,9 @@ func (s *Service) SendItemNotification(n thunderdome.QueuedItemEmail) error {
 	if slices.Contains(thunderdome.CheckinNotificationTypes, n.Type) {
 		return s.sendCheckinNotification(n)
 	}
+	if slices.Contains(thunderdome.RetroNotificationTypes, n.Type) {
+		return s.sendRetroNotification(n)
+	}
 
 	summary := itemEmailSummary(n)
 	emailBody, err := s.generateBody(
@@ -209,6 +212,45 @@ func (s *Service) sendStoryboardNotification(n thunderdome.QueuedItemEmail) erro
 	}
 
 	return s.send(n.UserName, n.UserEmail, n.StoryboardName, emailBody)
+}
+
+// retroEmailSummary says what happened in the retro, in the way the app's notifications do
+func retroEmailSummary(n thunderdome.QueuedItemEmail) string {
+	actor := n.Actor
+	if actor == "" {
+		actor = "Someone"
+	}
+
+	return actor + " mentioned you in a retro comment."
+}
+
+// sendRetroNotification emails a person about a comment in a retro
+func (s *Service) sendRetroNotification(n thunderdome.QueuedItemEmail) error {
+	emailBody, err := s.generateBody(
+		hermes.Body{
+			Name:   n.UserName,
+			Intros: []string{retroEmailSummary(n), fmt.Sprintf("In the retro %s.", n.RetroName)},
+			Actions: []hermes.Action{
+				{
+					Instructions: "Open the retro to read the comment.",
+					Button: hermes.Button{
+						Color: "#22BC66",
+						Text:  "View Retro",
+						Link:  s.Config.AppURL + "retro/" + n.RetroID,
+					},
+				},
+			},
+			Outros: []string{
+				"You get this email because of your Thunderdome notification settings. " +
+					"Choose what you are emailed about on your profile: " + s.Config.AppURL + notificationSettingsPath,
+			},
+		},
+	)
+	if err != nil {
+		return fmt.Errorf("generate retro email error: %w", err)
+	}
+
+	return s.send(n.UserName, n.UserEmail, n.RetroName, emailBody)
 }
 
 // checkinEmailSummary says what happened on the check-in, in the way the app's notifications do

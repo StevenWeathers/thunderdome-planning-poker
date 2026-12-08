@@ -90,6 +90,8 @@ const fr: Translation = {
   checkinCommentDeleteError: "Erreur lors de la suppression du commentaire sur l'enregistrement",
   checkinCommentError: "Erreur lors de l'ajout du commentaire sur l'enregistrement",
   checkinCommentsEmpty: 'Soyez la première personne à donner votre avis sur cet enregistrement.',
+  retroItemCommentsEmpty: 'Soyez la première personne à donner votre avis sur ce retour de la rétrospective.',
+  retroActionCommentsEmpty: 'Soyez la première personne à donner votre avis sur cette action de la rétrospective.',
   commentDeleteThreadConfirm: 'Supprimer ce commentaire et toutes ses réponses ?',
   checkinError: "Erreur lors de l'enregistrement",
   checkinMeetYesterdayGoalsQuestion: "Avez-vous atteint les objectifs d'hier ?",

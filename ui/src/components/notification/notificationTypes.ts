@@ -89,6 +89,11 @@ export const notificationTypes: Record<string, NotificationType> = {
   // about a comment on a team's check-ins, whose name is shown below the message
   CHECKIN_MENTIONED: checkinComment((LL, actor) => LL.notificationItemMentioned({ actor })),
   CHECKIN_REPLY: checkinComment((LL, actor) => LL.notificationItemReply({ actor })),
+  // about a comment in a retro, whose name is shown below the message
+  RETRO_MENTIONED: {
+    message: (LL, _, data) => LL.notificationItemMentioned({ actor: data.actor || LL.commentDeletedUser() }),
+    href: ({ referenceId }) => `${appRoutes.retro}/${referenceId}`,
+  },
   // the roadmap's name is shown below the message
   ROADMAP_HEALTH: {
     message: (LL, _, data) => {

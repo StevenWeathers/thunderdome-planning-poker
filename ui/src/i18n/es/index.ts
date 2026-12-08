@@ -90,6 +90,8 @@ const es: Translation = {
   checkinCommentDeleteError: 'Error al eliminar un comentario',
   checkinCommentError: 'Error al hacer el registro de entrada',
   checkinCommentsEmpty: 'Sé el primero en opinar sobre este registro.',
+  retroItemCommentsEmpty: 'Sé el primero en opinar sobre este comentario de la retrospectiva.',
+  retroActionCommentsEmpty: 'Sé el primero en opinar sobre esta acción de la retrospectiva.',
   commentDeleteThreadConfirm: '¿Eliminar este comentario y todas sus respuestas?',
   checkinError: 'Comprobación de errores en',
   checkinMeetYesterdayGoalsQuestion: '¿Cumplió los objetivos de ayer?',

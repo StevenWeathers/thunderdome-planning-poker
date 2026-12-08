@@ -127,7 +127,7 @@ health changed or not. The notification names the roadmap and leads to it, and l
 A notification stays unread until you open it or mark it read. Select one or more to mark them read or unread, or to
 dismiss them.
 
-Work item notifications (assigned, mentioned, replies and changes to items you watch), mentions and replies in storyboard story and team check-in comments, and status updates on roadmaps you
+Work item notifications (assigned, mentioned, replies and changes to items you watch), mentions and replies in storyboard story and team check-in comments, mentions in retro comments, and status updates on roadmaps you
 follow or administer, can also be emailed. An admin turns this on with `config.item_email_notifications` and SMTP, see
 [Configuration](CONFIGURATION.md). Then, on the **Notifications** tab of your [Profile](#profile), choose which of the
 five work item and roadmap kinds you want by email. They are all on until you turn them off. Only a verified email
@@ -564,6 +564,13 @@ are shown under the list, and the templates you used in your latest retros are l
    removed from the board, the action item stays without it. Everyone in the retro can comment on an action item with
    the comments button on it, in the Discuss and Action Items phases and on the board of a finished retro, and sees new
    comments as they are made.
+
+   Comments on feedback cards and action items are written in the same rich text editor, and look the same, as the
+   comments of work items. Select an emoji to react, and again to take it back. Type **@** to mention anyone who has
+   joined the retro, whether they are there now or not, and the members of its team when it belongs to one. Guests
+   can't be mentioned, as they can't be notified. A mentioned person is notified, and emailed under their **When I am
+   mentioned** choice, when they are in the retro or on its team and it isn't themselves. Editing a comment only notifies
+   the people newly mentioned. Retro comments have no replies.
 7. Done  
    The results are listed by category, ready to export or publish to Confluence or a GitLab wiki. **Retro Board** shows the board the retro was run on.
    The results show each card with who wrote it, its reactions and comments, and a **Groups** section with the groups
