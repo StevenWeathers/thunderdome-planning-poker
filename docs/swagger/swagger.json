@@ -41609,6 +41609,70 @@
                 ]
             }
         },
+        "/teams/{teamId}/retro-trends": {
+            "get": {
+                "description": "Participation, items per column, action completion, recurring tags and ROTI of the latest completed retros",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "team"
+                ],
+                "summary": "Get Team Retro Trends",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID",
+                        "name": "teamId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "How many completed retros to cover, 12 by default, 50 at most",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.RetroTrends"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/teams/{teamId}/retros": {
             "get": {
                 "description": "Get a list of retros associated to the team",
@@ -55532,6 +55596,82 @@
                 },
                 "name": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.RetroTrendPoint": {
+            "type": "object",
+            "properties": {
+                "actionsDone": {
+                    "type": "integer"
+                },
+                "actionsTotal": {
+                    "type": "integer"
+                },
+                "date": {
+                    "type": "string"
+                },
+                "itemsByColumn": {
+                    "description": "ItemsByColumn counts the items per column type",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "integer"
+                    }
+                },
+                "joined": {
+                    "description": "Joined is how many people joined the retro",
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "participants": {
+                    "description": "Participants is how many people contributed an item, a vote or a ROTI score",
+                    "type": "integer"
+                },
+                "retroId": {
+                    "type": "string"
+                },
+                "rotiAverage": {
+                    "description": "RotiAverage is the average ROTI score, 0 when nobody scored",
+                    "type": "number"
+                },
+                "rotiCount": {
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.RetroTrendTag": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "integer"
+                },
+                "retros": {
+                    "type": "integer"
+                },
+                "tag": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.RetroTrends": {
+            "type": "object",
+            "properties": {
+                "retros": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.RetroTrendPoint"
+                    }
+                },
+                "tags": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.RetroTrendTag"
+                    }
+                },
+                "teamMembers": {
+                    "type": "integer"
                 }
             }
         },

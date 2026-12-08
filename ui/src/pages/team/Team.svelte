@@ -34,7 +34,8 @@
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
-  import type { RetroAction } from '../../types/retro';
+  import RetroTrendsView from '../../components/retro/RetroTrends.svelte';
+  import type { RetroAction, RetroTrends } from '../../types/retro';
   import TeamPageLayout from '../../components/team/TeamPageLayout.svelte';
 
   interface Props {
@@ -81,6 +82,7 @@
   let battles = $state([]);
   let retros = $state([]);
   let retroActions = $state<RetroAction[]>([]);
+  let retroTrends = $state<RetroTrends | null>(null);
   let storyboards = $state([]);
   let showCreateBattle = $state(false);
   let showCreateRetro = $state(false);
@@ -179,6 +181,7 @@
 
         getBattles();
         getRetros();
+        getRetroTrends();
         getRetrosActions();
         getStoryboards();
         getUsers();
@@ -224,6 +227,19 @@
         })
         .catch(function () {
           notifications.danger($LL.teamGetRetrosError());
+        });
+    }
+  }
+
+  function getRetroTrends() {
+    if (FeatureRetro) {
+      xfetch(`${teamPrefix}/retro-trends`)
+        .then(res => res.json())
+        .then(function (result) {
+          retroTrends = Array.isArray(result.data?.retros) ? result.data : null;
+        })
+        .catch(function () {
+          notifications.danger($LL.retroTrendsError());
         });
     }
   }
@@ -279,6 +295,7 @@
         toggleRemoveRetro(null)();
         notifications.success($LL.retroRemoveSuccess());
         getRetros();
+        getRetroTrends();
       })
       .catch(function () {
         notifications.danger($LL.retroRemoveError());
@@ -502,6 +519,13 @@
           showOwner={false}
         />
       </div>
+
+      {#if retroTrends}
+        <div class="w-full pt-4 px-4">
+          <h3 class="text-xl font-semibold font-rajdhani uppercase mb-4 dark:text-white">{$LL.retroTrends()}</h3>
+          <RetroTrendsView trends={retroTrends} />
+        </div>
+      {/if}
 
       {#if retros.length}
         <div class="w-full pt-4 px-4">

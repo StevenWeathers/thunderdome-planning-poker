@@ -3191,6 +3191,20 @@ const it: Translation = {
   customFieldRemoveConfirm:
     'Rimuovere {name}? I valori che gli elementi di lavoro hanno per questo campo non verranno più mostrati.',
   customFieldValueError: 'Impossibile salvare il valore del campo personalizzato.',
+  retroTrends: 'Tendenze dei retro',
+  retroTrendsError: 'Impossibile caricare le tendenze dei retro.',
+  retroTrendsEmpty: 'Completa un retro per vedere le tendenze del team.',
+  retroTrendsParticipation: 'Partecipazione',
+  retroTrendsParticipationLabel: 'Partecipanti per retro nel tempo',
+  retroTrendsActionCompletion: 'Tasso di completamento delle azioni (%)',
+  retroTrendsActionCompletionLabel: 'Quota di azioni completate per retro nel tempo',
+  retroTrendsRoti: 'ROTI nel tempo',
+  retroTrendsRotiLabel: 'Punteggio ROTI medio per retro nel tempo',
+  retroTrendsItemsPerColumn: 'Elementi per colonna',
+  retroTrendsItemsPerColumnLabel: 'Elementi per colonna di ogni retro nel tempo',
+  retroTrendsRecurringTags: 'Tag ricorrenti',
+  retroTrendsNoTags: 'Nessun tag è stato ancora usato in più di un retro.',
+  retroTrendsTagRetros: '{count:number} retro',
 };
 
 export default it;

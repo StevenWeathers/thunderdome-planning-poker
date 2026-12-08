@@ -3160,6 +3160,20 @@ const ru: Translation = {
   customFieldRemoveConfirm:
     'Удалить {name}? Значения, заданные для него в рабочих элементах, больше не будут показываться.',
   customFieldValueError: 'Не удалось сохранить значение пользовательского поля.',
+  retroTrends: 'Retro Trends',
+  retroTrendsError: 'Failed to load the retro trends.',
+  retroTrendsEmpty: 'Complete a retro to see the trends of the team.',
+  retroTrendsParticipation: 'Participation',
+  retroTrendsParticipationLabel: 'Contributors per retro over time',
+  retroTrendsActionCompletion: 'Action completion rate (%)',
+  retroTrendsActionCompletionLabel: 'Share of action items completed per retro over time',
+  retroTrendsRoti: 'ROTI over time',
+  retroTrendsRotiLabel: 'Average return on time invested score per retro over time',
+  retroTrendsItemsPerColumn: 'Items per column',
+  retroTrendsItemsPerColumnLabel: 'Items per column of each retro over time',
+  retroTrendsRecurringTags: 'Recurring tags',
+  retroTrendsNoTags: 'No tag has been used in more than one retro yet.',
+  retroTrendsTagRetros: '{count:number} retros',
 };
 
 export default ru;
