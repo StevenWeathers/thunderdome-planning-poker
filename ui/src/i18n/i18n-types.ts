@@ -2147,6 +2147,347 @@ type RootTranslation = {
 	 */
 	retroGroupInUse: string
 	/**
+	 * M​o​v​e​ ​t​o​ ​g​r​o​u​p
+	 */
+	retroMoveToGroup: string
+	/**
+	 * M​o​v​e​ ​t​o​…
+	 */
+	retroMoveTo: string
+	/**
+	 * R​e​m​o​v​e​ ​f​r​o​m​ ​g​r​o​u​p
+	 */
+	retroMoveRemoveFromGroup: string
+	/**
+	 * G​r​o​u​p​ ​{​n​u​m​b​e​r​}
+	 * @param {number} number
+	 */
+	retroGroupNumbered: RequiredParams<'number'>
+	/**
+	 * M​e​r​g​e​ ​i​n​t​o​…
+	 */
+	retroMergeInto: string
+	/**
+	 * M​e​r​g​e​ ​{​n​a​m​e​}​ ​i​n​t​o​ ​a​n​o​t​h​e​r​ ​g​r​o​u​p
+	 * @param {unknown} name
+	 */
+	retroMergeGroupLabel: RequiredParams<'name'>
+	/**
+	 * U​n​g​r​o​u​p
+	 */
+	retroUngroup: string
+	/**
+	 * U​n​g​r​o​u​p​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	retroUngroupLabel: RequiredParams<'name'>
+	/**
+	 * {​c​o​u​n​t​}​ ​{​{​c​a​r​d​|​c​a​r​d​s​}​}
+	 * @param {number} count
+	 */
+	retroGroupCardCount: RequiredParams<'count'>
+	/**
+	 * M​e​r​g​e​ ​{​f​r​o​m​}​ ​i​n​t​o​ ​{​i​n​t​o​}​?​ ​A​l​l​ ​o​f​ ​i​t​s​ ​c​a​r​d​s​ ​m​o​v​e​ ​t​h​e​r​e​.
+	 * @param {unknown} from
+	 * @param {unknown} into
+	 */
+	retroMergeConfirm: RequiredParams<'from' | 'into'>
+	/**
+	 * M​e​r​g​e​ ​g​r​o​u​p​s
+	 */
+	retroMergeConfirmBtn: string
+	/**
+	 * U​n​g​r​o​u​p​ ​{​n​a​m​e​}​?​ ​E​a​c​h​ ​o​f​ ​i​t​s​ ​c​a​r​d​s​ ​b​u​t​ ​o​n​e​ ​g​e​t​s​ ​a​ ​g​r​o​u​p​ ​o​f​ ​i​t​s​ ​o​w​n​.
+	 * @param {unknown} name
+	 */
+	retroUngroupConfirm: RequiredParams<'name'>
+	/**
+	 * D​r​o​p​ ​h​e​r​e​ ​t​o​ ​s​t​a​r​t​ ​a​ ​n​e​w​ ​g​r​o​u​p
+	 */
+	retroNewGroupDrop: string
+	/**
+	 * D​r​a​g​ ​t​o​ ​m​o​v​e​ ​t​h​i​s​ ​c​a​r​d
+	 */
+	retroDragHandle: string
+	/**
+	 * T​h​o​s​e​ ​g​r​o​u​p​s​ ​c​a​n​ ​n​o​ ​l​o​n​g​e​r​ ​b​e​ ​c​h​a​n​g​e​d​ ​t​h​a​t​ ​w​a​y​.
+	 */
+	retroGroupInvalid: string
+	/**
+	 * N​o​ ​f​e​e​d​b​a​c​k​ ​t​o​ ​g​r​o​u​p​ ​y​e​t​.​ ​C​a​r​d​s​ ​s​h​o​w​ ​u​p​ ​h​e​r​e​ ​o​n​c​e​ ​p​e​o​p​l​e​ ​a​d​d​ ​t​h​e​m​.
+	 */
+	retroNoGroupsYet: string
+	/**
+	 * C​o​m​m​e​n​t​s​ ​(​{​c​o​u​n​t​}​)
+	 * @param {number} count
+	 */
+	retroCommentsCount: RequiredParams<'count'>
+	/**
+	 * D​e​l​e​t​e​ ​f​e​e​d​b​a​c​k
+	 */
+	retroDeleteFeedback: string
+	/**
+	 * R​e​m​o​v​e​ ​t​a​g​ ​{​t​a​g​}
+	 * @param {unknown} tag
+	 */
+	retroRemoveTag: RequiredParams<'tag'>
+	/**
+	 * A​d​d​ ​t​a​g
+	 */
+	retroAddTag: string
+	/**
+	 * T​a​g
+	 */
+	retroTag: string
+	/**
+	 * S​e​a​r​c​h​ ​o​r​ ​c​r​e​a​t​e​ ​a​ ​t​a​g
+	 */
+	retroTagSearch: string
+	/**
+	 * A​d​d​ ​"​{​t​a​g​}​"
+	 * @param {unknown} tag
+	 */
+	retroTagCreate: RequiredParams<'tag'>
+	/**
+	 * I​n​v​i​t​e​ ​a​ ​u​s​e​r
+	 */
+	retroInviteUser: string
+	/**
+	 * C​o​p​y​ ​l​i​n​k
+	 */
+	retroCopyLink: string
+	/**
+	 * D​o​n​e​ ​b​r​a​i​n​s​t​o​r​m​i​n​g​?
+	 */
+	retroDoneBrainstormingQuestion: string
+	/**
+	 * D​o​n​e​ ​b​r​a​i​n​s​t​o​r​m​i​n​g
+	 */
+	retroUserDone: string
+	/**
+	 * S​t​i​l​l​ ​b​r​a​i​n​s​t​o​r​m​i​n​g
+	 */
+	retroUserNotDone: string
+	/**
+	 * V​o​t​i​n​g​.​.​.
+	 */
+	retroVotingInProgress: string
+	/**
+	 * {​c​o​u​n​t​}​ ​{​{​v​o​t​e​|​v​o​t​e​s​}​}​ ​l​e​f​t
+	 * @param {number} count
+	 */
+	retroVotesLeft: RequiredParams<'count'>
+	/**
+	 * {​r​e​m​a​i​n​i​n​g​}​ ​o​f​ ​{​l​i​m​i​t​}​ ​v​o​t​e​s​ ​r​e​m​a​i​n​i​n​g
+	 * @param {number} limit
+	 * @param {number} remaining
+	 */
+	retroVotesRemaining: RequiredParams<'limit' | 'remaining'>
+	/**
+	 * T​o​ ​m​o​v​e​ ​a​ ​v​o​t​e​,​ ​r​e​m​o​v​e​ ​i​t​ ​f​r​o​m​ ​o​n​e​ ​g​r​o​u​p​ ​f​i​r​s​t​.
+	 */
+	retroVoteHintMove: string
+	/**
+	 * U​s​e​ ​+​ ​t​o​ ​a​d​d​ ​a​ ​v​o​t​e​ ​t​o​ ​a​ ​g​r​o​u​p​ ​a​n​d​ ​−​ ​t​o​ ​t​a​k​e​ ​o​n​e​ ​b​a​c​k​.
+	 */
+	retroVoteHintCumulative: string
+	/**
+	 * V​o​t​e​ ​o​n​c​e​ ​p​e​r​ ​g​r​o​u​p​.​ ​S​e​l​e​c​t​ ​a​ ​v​o​t​e​d​ ​g​r​o​u​p​’​s​ ​b​u​t​t​o​n​ ​a​g​a​i​n​ ​t​o​ ​r​e​m​o​v​e​ ​y​o​u​r​ ​v​o​t​e​.
+	 */
+	retroVoteHintSingle: string
+	/**
+	 * C​a​n​n​o​t​ ​a​d​d​ ​v​o​t​e​ ​t​o​ ​{​n​a​m​e​}​,​ ​n​o​ ​v​o​t​e​s​ ​r​e​m​a​i​n​i​n​g
+	 * @param {unknown} name
+	 */
+	retroAddVoteBlocked: RequiredParams<'name'>
+	/**
+	 * A​d​d​ ​a​ ​v​o​t​e​ ​t​o​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	retroAddVoteTo: RequiredParams<'name'>
+	/**
+	 * R​e​m​o​v​e​ ​a​ ​v​o​t​e​ ​f​r​o​m​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	retroRemoveVoteFrom: RequiredParams<'name'>
+	/**
+	 * C​a​n​n​o​t​ ​r​e​m​o​v​e​ ​v​o​t​e​,​ ​y​o​u​ ​h​a​v​e​ ​n​o​ ​v​o​t​e​s​ ​o​n​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	retroRemoveVoteBlocked: RequiredParams<'name'>
+	/**
+	 * R​e​m​o​v​e​ ​y​o​u​r​ ​v​o​t​e​ ​f​r​o​m​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	retroRemoveYourVote: RequiredParams<'name'>
+	/**
+	 * C​a​n​n​o​t​ ​v​o​t​e​ ​f​o​r​ ​{​n​a​m​e​}​,​ ​n​o​ ​v​o​t​e​s​ ​r​e​m​a​i​n​i​n​g
+	 * @param {unknown} name
+	 */
+	retroVoteBlocked: RequiredParams<'name'>
+	/**
+	 * V​o​t​e​ ​f​o​r​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	retroVoteFor: RequiredParams<'name'>
+	/**
+	 * {​c​o​u​n​t​}​ ​t​o​t​a​l​ ​{​{​v​o​t​e​|​v​o​t​e​s​}​}
+	 * @param {number} count
+	 */
+	retroVotesTotal: RequiredParams<'count'>
+	/**
+	 * {​{​v​o​t​e​|​v​o​t​e​s​}​}
+	 */
+	retroVoteWord: string
+	/**
+	 * Y​o​u​r​ ​v​o​t​e​s​ ​o​n​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	retroYourVotesOn: RequiredParams<'name'>
+	/**
+	 * R​e​m​o​v​e​ ​a​ ​v​o​t​e
+	 */
+	retroRemoveVoteTitle: string
+	/**
+	 * y​o​u​r​s
+	 */
+	retroYours: string
+	/**
+	 * A​d​d​ ​a​ ​v​o​t​e
+	 */
+	retroAddVoteTitle: string
+	/**
+	 * N​o​ ​v​o​t​e​s​ ​r​e​m​a​i​n​i​n​g
+	 */
+	retroNoVotesRemaining: string
+	/**
+	 * V​o​t​e​d
+	 */
+	retroVoted: string
+	/**
+	 * F​e​e​d​b​a​c​k​ ​i​t​e​m​s​ ​f​o​r​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	retroFeedbackItemsFor: RequiredParams<'name'>
+	/**
+	 * N​o​ ​f​e​e​d​b​a​c​k​ ​i​t​e​m​s​ ​y​e​t
+	 */
+	retroNoFeedbackYet: string
+	/**
+	 * R​e​d
+	 */
+	retroColorRed: string
+	/**
+	 * B​l​u​e
+	 */
+	retroColorBlue: string
+	/**
+	 * G​r​e​e​n
+	 */
+	retroColorGreen: string
+	/**
+	 * Y​e​l​l​o​w
+	 */
+	retroColorYellow: string
+	/**
+	 * P​u​r​p​l​e
+	 */
+	retroColorPurple: string
+	/**
+	 * T​e​a​l
+	 */
+	retroColorTeal: string
+	/**
+	 * O​r​a​n​g​e
+	 */
+	retroColorOrange: string
+	/**
+	 * S​m​i​l​e​y
+	 */
+	retroIconSmiley: string
+	/**
+	 * F​r​o​w​n
+	 */
+	retroIconFrown: string
+	/**
+	 * Q​u​e​s​t​i​o​n
+	 */
+	retroIconQuestion: string
+	/**
+	 * A​n​g​r​y
+	 */
+	retroIconAngry: string
+	/**
+	 * M​a​n​a​g​e​ ​C​o​l​u​m​n​s
+	 */
+	retroColumnsManage: string
+	/**
+	 * Y​o​u​ ​m​u​s​t​ ​h​a​v​e​ ​a​t​ ​l​e​a​s​t​ ​{​m​i​n​}​ ​c​o​l​u​m​n​s​ ​a​n​d​ ​c​a​n​ ​h​a​v​e​ ​u​p​ ​t​o​ ​{​m​a​x​}​ ​c​o​l​u​m​n​s​.​ ​C​o​l​u​m​n​ ​n​a​m​e​s​ ​a​r​e​ ​l​i​m​i​t​e​d​ ​t​o​ ​1​6​ ​l​o​w​e​r​c​a​s​e​ ​a​l​p​h​a​b​e​t​i​c​ ​c​h​a​r​a​c​t​e​r​s​.
+	 * @param {number} max
+	 * @param {number} min
+	 */
+	retroColumnsHelp: RequiredParams<'max' | 'min'>
+	/**
+	 * C​o​l​u​m​n​ ​n​a​m​e
+	 */
+	retroColumnName: string
+	/**
+	 * C​o​l​u​m​n​ ​l​a​b​e​l
+	 */
+	retroColumnLabel: string
+	/**
+	 * S​e​l​e​c​t​ ​a​n​ ​o​p​t​i​o​n​a​l​ ​c​o​l​o​r
+	 */
+	retroColumnColor: string
+	/**
+	 * S​e​l​e​c​t​ ​a​n​ ​o​p​t​i​o​n​a​l​ ​i​c​o​n
+	 */
+	retroColumnIcon: string
+	/**
+	 * A​d​d​ ​N​e​w​ ​C​o​l​u​m​n
+	 */
+	retroColumnAddTitle: string
+	/**
+	 * A​d​d​ ​C​o​l​u​m​n
+	 */
+	retroColumnAdd: string
+	/**
+	 * M​a​x​i​m​u​m​ ​n​u​m​b​e​r​ ​o​f​ ​c​o​l​u​m​n​s​ ​r​e​a​c​h​e​d​.​ ​Y​o​u​ ​c​a​n​n​o​t​ ​a​d​d​ ​m​o​r​e​ ​c​o​l​u​m​n​s​.
+	 */
+	retroColumnMax: string
+	/**
+	 * {​n​a​m​e​}​ ​j​o​i​n​e​d​.
+	 * @param {unknown} name
+	 */
+	retroUserJoined: RequiredParams<'name'>
+	/**
+	 * {​n​a​m​e​}​ ​l​e​f​t​.
+	 * @param {unknown} name
+	 */
+	retroUserLeft: RequiredParams<'name'>
+	/**
+	 * {​n​a​m​e​}​ ​i​s​ ​d​o​n​e​ ​b​r​a​i​n​s​t​o​r​m​i​n​g​.
+	 * @param {unknown} name
+	 */
+	retroUserDoneBrainstorming: RequiredParams<'name'>
+	/**
+	 * {​n​a​m​e​}​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​d​o​n​e​ ​b​r​a​i​n​s​t​o​r​m​i​n​g​.
+	 * @param {unknown} name
+	 */
+	retroUserNoLongerDone: RequiredParams<'name'>
+	/**
+	 * "​R​e​g​a​r​d​l​e​s​s​ ​o​f​ ​w​h​a​t​ ​w​e​ ​d​i​s​c​o​v​e​r​,​ ​w​e​ ​u​n​d​e​r​s​t​a​n​d​ ​a​n​d​ ​t​r​u​l​y​ ​b​e​l​i​e​v​e​ ​t​h​a​t​ ​e​v​e​r​y​o​n​e​ ​d​i​d​ ​t​h​e​ ​b​e​s​t​ ​j​o​b​ ​t​h​e​y​ ​c​o​u​l​d​,​ ​g​i​v​e​n​ ​w​h​a​t​ ​t​h​e​y​ ​k​n​e​w​ ​a​t​ ​t​h​e​ ​t​i​m​e​,​ ​t​h​e​i​r​ ​s​k​i​l​l​s​ ​a​n​d​ ​a​b​i​l​i​t​i​e​s​,​ ​t​h​e​ ​r​e​s​o​u​r​c​e​s​ ​a​v​a​i​l​a​b​l​e​,​ ​a​n​d​ ​t​h​e​ ​s​i​t​u​a​t​i​o​n​ ​a​t​ ​h​a​n​d​.​"
+	 */
+	retroPrimeDirectiveQuote: string
+	/**
+	 * N​o​r​m​ ​K​e​r​t​h​,​ ​P​r​o​j​e​c​t​ ​R​e​t​r​o​s​p​e​c​t​i​v​e​s​:​ ​A​ ​H​a​n​d​b​o​o​k​ ​f​o​r​ ​T​e​a​m​ ​R​e​v​i​e​w
+	 */
+	retroPrimeDirectiveSource: string
+	/**
+	 * R​e​a​d​ ​m​o​r​e​ ​a​b​o​u​t​ ​t​h​e​ ​P​r​i​m​e​ ​D​i​r​e​c​t​i​v​e
+	 */
+	retroPrimeDirectiveLink: string
+	/**
 	 * T​h​a​t​ ​a​c​t​i​o​n​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​c​o​m​p​l​e​t​e​d​.​ ​P​l​e​a​s​e​ ​t​r​y​ ​a​g​a​i​n​.
 	 */
 	retroEventError: string
@@ -14168,6 +14509,318 @@ export type TranslationFunctions = {
 	 * Someone else is renaming that group.
 	 */
 	retroGroupInUse: () => LocalizedString
+	/**
+	 * Move to group
+	 */
+	retroMoveToGroup: () => LocalizedString
+	/**
+	 * Move to…
+	 */
+	retroMoveTo: () => LocalizedString
+	/**
+	 * Remove from group
+	 */
+	retroMoveRemoveFromGroup: () => LocalizedString
+	/**
+	 * Group {number}
+	 */
+	retroGroupNumbered: (arg: { number: number }) => LocalizedString
+	/**
+	 * Merge into…
+	 */
+	retroMergeInto: () => LocalizedString
+	/**
+	 * Merge {name} into another group
+	 */
+	retroMergeGroupLabel: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Ungroup
+	 */
+	retroUngroup: () => LocalizedString
+	/**
+	 * Ungroup {name}
+	 */
+	retroUngroupLabel: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * {count} {{card|cards}}
+	 */
+	retroGroupCardCount: (arg: { count: number }) => LocalizedString
+	/**
+	 * Merge {from} into {into}? All of its cards move there.
+	 */
+	retroMergeConfirm: (arg: { from: unknown, into: unknown }) => LocalizedString
+	/**
+	 * Merge groups
+	 */
+	retroMergeConfirmBtn: () => LocalizedString
+	/**
+	 * Ungroup {name}? Each of its cards but one gets a group of its own.
+	 */
+	retroUngroupConfirm: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Drop here to start a new group
+	 */
+	retroNewGroupDrop: () => LocalizedString
+	/**
+	 * Drag to move this card
+	 */
+	retroDragHandle: () => LocalizedString
+	/**
+	 * Those groups can no longer be changed that way.
+	 */
+	retroGroupInvalid: () => LocalizedString
+	/**
+	 * No feedback to group yet. Cards show up here once people add them.
+	 */
+	retroNoGroupsYet: () => LocalizedString
+	/**
+	 * Comments ({count})
+	 */
+	retroCommentsCount: (arg: { count: number }) => LocalizedString
+	/**
+	 * Delete feedback
+	 */
+	retroDeleteFeedback: () => LocalizedString
+	/**
+	 * Remove tag {tag}
+	 */
+	retroRemoveTag: (arg: { tag: unknown }) => LocalizedString
+	/**
+	 * Add tag
+	 */
+	retroAddTag: () => LocalizedString
+	/**
+	 * Tag
+	 */
+	retroTag: () => LocalizedString
+	/**
+	 * Search or create a tag
+	 */
+	retroTagSearch: () => LocalizedString
+	/**
+	 * Add "{tag}"
+	 */
+	retroTagCreate: (arg: { tag: unknown }) => LocalizedString
+	/**
+	 * Invite a user
+	 */
+	retroInviteUser: () => LocalizedString
+	/**
+	 * Copy link
+	 */
+	retroCopyLink: () => LocalizedString
+	/**
+	 * Done brainstorming?
+	 */
+	retroDoneBrainstormingQuestion: () => LocalizedString
+	/**
+	 * Done brainstorming
+	 */
+	retroUserDone: () => LocalizedString
+	/**
+	 * Still brainstorming
+	 */
+	retroUserNotDone: () => LocalizedString
+	/**
+	 * Voting...
+	 */
+	retroVotingInProgress: () => LocalizedString
+	/**
+	 * {count} {{vote|votes}} left
+	 */
+	retroVotesLeft: (arg: { count: number }) => LocalizedString
+	/**
+	 * {remaining} of {limit} votes remaining
+	 */
+	retroVotesRemaining: (arg: { limit: number, remaining: number }) => LocalizedString
+	/**
+	 * To move a vote, remove it from one group first.
+	 */
+	retroVoteHintMove: () => LocalizedString
+	/**
+	 * Use + to add a vote to a group and − to take one back.
+	 */
+	retroVoteHintCumulative: () => LocalizedString
+	/**
+	 * Vote once per group. Select a voted group’s button again to remove your vote.
+	 */
+	retroVoteHintSingle: () => LocalizedString
+	/**
+	 * Cannot add vote to {name}, no votes remaining
+	 */
+	retroAddVoteBlocked: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Add a vote to {name}
+	 */
+	retroAddVoteTo: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Remove a vote from {name}
+	 */
+	retroRemoveVoteFrom: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Cannot remove vote, you have no votes on {name}
+	 */
+	retroRemoveVoteBlocked: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Remove your vote from {name}
+	 */
+	retroRemoveYourVote: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Cannot vote for {name}, no votes remaining
+	 */
+	retroVoteBlocked: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Vote for {name}
+	 */
+	retroVoteFor: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * {count} total {{vote|votes}}
+	 */
+	retroVotesTotal: (arg: { count: number }) => LocalizedString
+	/**
+	 * {{vote|votes}}
+	 */
+	retroVoteWord: (arg0: number | string | boolean) => LocalizedString
+	/**
+	 * Your votes on {name}
+	 */
+	retroYourVotesOn: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Remove a vote
+	 */
+	retroRemoveVoteTitle: () => LocalizedString
+	/**
+	 * yours
+	 */
+	retroYours: () => LocalizedString
+	/**
+	 * Add a vote
+	 */
+	retroAddVoteTitle: () => LocalizedString
+	/**
+	 * No votes remaining
+	 */
+	retroNoVotesRemaining: () => LocalizedString
+	/**
+	 * Voted
+	 */
+	retroVoted: () => LocalizedString
+	/**
+	 * Feedback items for {name}
+	 */
+	retroFeedbackItemsFor: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * No feedback items yet
+	 */
+	retroNoFeedbackYet: () => LocalizedString
+	/**
+	 * Red
+	 */
+	retroColorRed: () => LocalizedString
+	/**
+	 * Blue
+	 */
+	retroColorBlue: () => LocalizedString
+	/**
+	 * Green
+	 */
+	retroColorGreen: () => LocalizedString
+	/**
+	 * Yellow
+	 */
+	retroColorYellow: () => LocalizedString
+	/**
+	 * Purple
+	 */
+	retroColorPurple: () => LocalizedString
+	/**
+	 * Teal
+	 */
+	retroColorTeal: () => LocalizedString
+	/**
+	 * Orange
+	 */
+	retroColorOrange: () => LocalizedString
+	/**
+	 * Smiley
+	 */
+	retroIconSmiley: () => LocalizedString
+	/**
+	 * Frown
+	 */
+	retroIconFrown: () => LocalizedString
+	/**
+	 * Question
+	 */
+	retroIconQuestion: () => LocalizedString
+	/**
+	 * Angry
+	 */
+	retroIconAngry: () => LocalizedString
+	/**
+	 * Manage Columns
+	 */
+	retroColumnsManage: () => LocalizedString
+	/**
+	 * You must have at least {min} columns and can have up to {max} columns. Column names are limited to 16 lowercase alphabetic characters.
+	 */
+	retroColumnsHelp: (arg: { max: number, min: number }) => LocalizedString
+	/**
+	 * Column name
+	 */
+	retroColumnName: () => LocalizedString
+	/**
+	 * Column label
+	 */
+	retroColumnLabel: () => LocalizedString
+	/**
+	 * Select an optional color
+	 */
+	retroColumnColor: () => LocalizedString
+	/**
+	 * Select an optional icon
+	 */
+	retroColumnIcon: () => LocalizedString
+	/**
+	 * Add New Column
+	 */
+	retroColumnAddTitle: () => LocalizedString
+	/**
+	 * Add Column
+	 */
+	retroColumnAdd: () => LocalizedString
+	/**
+	 * Maximum number of columns reached. You cannot add more columns.
+	 */
+	retroColumnMax: () => LocalizedString
+	/**
+	 * {name} joined.
+	 */
+	retroUserJoined: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * {name} left.
+	 */
+	retroUserLeft: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * {name} is done brainstorming.
+	 */
+	retroUserDoneBrainstorming: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * {name} is no longer done brainstorming.
+	 */
+	retroUserNoLongerDone: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * "Regardless of what we discover, we understand and truly believe that everyone did the best job they could, given what they knew at the time, their skills and abilities, the resources available, and the situation at hand."
+	 */
+	retroPrimeDirectiveQuote: () => LocalizedString
+	/**
+	 * Norm Kerth, Project Retrospectives: A Handbook for Team Review
+	 */
+	retroPrimeDirectiveSource: () => LocalizedString
+	/**
+	 * Read more about the Prime Directive
+	 */
+	retroPrimeDirectiveLink: () => LocalizedString
 	/**
 	 * That action could not be completed. Please try again.
 	 */

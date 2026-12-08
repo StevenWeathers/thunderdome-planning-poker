@@ -82,7 +82,9 @@
             class="inline-block pointer text-gray-300 dark:text-gray-500 {userReady
               ? 'text-green-600 dark:text-lime-400'
               : ''} hover:text-cyan-400 dark:hover:text-cyan-400"
-            title="Done brainstorming?"
+            title={$LL.retroDoneBrainstormingQuestion()}
+            aria-label={$LL.retroDoneBrainstormingQuestion()}
+            aria-pressed={userReady}
           >
             <ThumbsUp class="inline-block w-8 h-8" />
           </button>
@@ -90,7 +92,9 @@
       {:else}
         <div
           class="inline-block text-gray-300 dark:text-gray-500 {userReady ? 'text-green-600 dark:text-lime-400' : ''}"
-          title="Done brainstorming?"
+          title={$LL.retroDoneBrainstormingQuestion()}
+          role="img"
+          aria-label={userReady ? $LL.retroUserDone() : $LL.retroUserNotDone()}
         >
           <ThumbsUp class="inline-block w-8 h-8" />
         </div>
@@ -104,9 +108,9 @@
       {:else}
         <div class="text-blue-600 dark:text-blue-400">
           {#if hideVotesDuringVoting}
-            Voting...
+            {$LL.retroVotingInProgress()}
           {:else}
-            {voteTally.votesLeft} votes left
+            {$LL.retroVotesLeft({ count: voteTally.votesLeft })}
           {/if}
         </div>
       {/if}

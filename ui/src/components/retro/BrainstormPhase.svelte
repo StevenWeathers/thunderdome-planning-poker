@@ -35,6 +35,8 @@
   class:grid-cols-5={numCols === 5}
   class:grid-cols-4={numCols === 4}
   class:grid-cols-3={numCols === 3}
+  class:grid-cols-1={numCols < 3}
+  class:sm:grid-cols-2={numCols === 2}
 >
   {#each template.format.columns as column}
     <ItemForm

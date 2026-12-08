@@ -38,6 +38,8 @@ var (
 	ErrRetroActionDueDateInvalid = errors.New("RETRO_ACTION_DUE_DATE_INVALID")
 	// ErrRetroActionGroupInvalid is returned when an action item names a group that is not one of the retro's
 	ErrRetroActionGroupInvalid = errors.New("RETRO_ACTION_GROUP_INVALID")
+	// ErrRetroGroupInvalid is returned when grouping names a group that is not one of the retro's, or has nothing to do
+	ErrRetroGroupInvalid = errors.New("RETRO_GROUP_INVALID")
 	// ErrRetroPhaseLocked is returned when an action is refused because the retro is not in the phase it belongs to
 	ErrRetroPhaseLocked = errors.New("RETRO_PHASE_LOCKED")
 	// ErrRetroItemInvalid is returned when a retro item has no content
@@ -139,6 +141,14 @@ type RetroItem struct {
 	Tags      []string             `json:"tags" db:"tags"`
 	Comments  []*RetroItemComment  `json:"comments"`
 	Reactions []*RetroItemReaction `json:"reactions"`
+}
+
+// RetroGroupMove is how the groups stand after a card was moved to another. A group is made when a card is moved
+// to a new one, and one left without cards is removed, in which case GroupsChanged is set.
+type RetroGroupMove struct {
+	Item          RetroItem
+	Groups        []*RetroGroup
+	GroupsChanged bool
 }
 
 // RetroGroup is a grouping of retro items

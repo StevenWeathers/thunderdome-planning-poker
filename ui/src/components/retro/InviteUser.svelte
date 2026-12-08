@@ -2,6 +2,7 @@
   import { appRoutes } from '../../config';
   import SolidButton from '../global/SolidButton.svelte';
   import { ClipboardCopy } from '@lucide/svelte';
+  import LL from '../../i18n/i18n-svelte';
 
   interface Props {
     hostname?: string;
@@ -17,7 +18,7 @@
   }
 </script>
 
-<h4 class="text-xl mb-2 leading-tight font-bold text-center">Invite a user</h4>
+<h4 class="text-xl mb-2 leading-tight font-bold text-center">{$LL.retroInviteUser()}</h4>
 
 <div class="flex flex-wrap items-stretch w-full">
   <input
@@ -34,6 +35,7 @@
     <SolidButton
       color="blue-copy"
       onClick={copyRetrospectiveLink}
+      options={{ 'aria-label': $LL.retroCopyLink() }}
       additionalClasses="flex items-center leading-normal whitespace-no-wrap text-sm"
     >
       <ClipboardCopy />

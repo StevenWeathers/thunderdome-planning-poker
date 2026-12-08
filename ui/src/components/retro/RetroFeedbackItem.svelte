@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { MessageSquare, Pencil, Trash2 } from '@lucide/svelte';
+  import { GripVertical, MessageSquare, Pencil, Trash2 } from '@lucide/svelte';
   import EmojiPicker from '../global/EmojiPicker.svelte';
   import { DEVELOPER_REACTION_OPTIONS, type EmojiPickerItem, type EmojiPickerOption } from '../global/emoji-picker';
   import ItemComments from './ItemComments.svelte';
   import ItemTags from './ItemTags.svelte';
+  import MoveToGroup from './MoveToGroup.svelte';
   import { useViewOnly } from '../global/viewOnly';
   import { useShowAuthors } from './showAuthors';
   import { user } from '../../stores';
@@ -22,6 +23,12 @@
     sendSocketEvent?: any;
     // someone else is moving this card
     lockedBy?: Claimer | null;
+    // groups this card can be moved to without dragging, other than its own
+    moveTargets?: { id: string; label: string }[];
+    canSplit?: boolean;
+    onMove?: ((groupId: string) => void) | null;
+    // a grip to drag by, so a swipe on a touch screen scrolls the page instead
+    dragHandle?: boolean;
     children?: import('svelte').Snippet;
   }
 
@@ -42,6 +49,10 @@
     columnColors = {},
     sendSocketEvent = (event: string, value: any) => {},
     lockedBy = null,
+    moveTargets = [],
+    canSplit = false,
+    onMove = null,
+    dragHandle = false,
     children,
   }: Props = $props();
 
@@ -195,6 +206,15 @@
   {/if}
   <div class="flex items-center justify-between mb-1">
     <div class="flex items-center space-x-2">
+      {#if dragHandle && !viewOnly()}
+        <span
+          class="retro-drag-handle inline-flex touch-none cursor-grab text-gray-500 dark:text-gray-400"
+          title={$LL.retroDragHandle()}
+          data-testid="retro-drag-handle"
+        >
+          <GripVertical class="w-5 h-5" aria-hidden="true" />
+        </span>
+      {/if}
       {#if phase !== 'brainstorm'}
         <span
           class="text-xs font-medium px-2 py-1 rounded-full {getTypeTagColors(item.type)}"
@@ -204,6 +224,7 @@
         </span>
       {/if}
       <button
+        aria-label={$LL.retroCommentsCount({ count: item.comments?.length ?? 0 })}
         class="inline-block leading-none text-gray-700 dark:text-gray-300 hover:text-blue-500 dark:hover:text-sky-400 transition-colors duration-200"
         class:cursor-not-allowed={interactionsDisabled}
         onclick={toggleComments(item)}
@@ -224,7 +245,7 @@
           <Pencil class="w-5 h-5" />
         </button>
         <button
-        aria-label="Delete feedback"
+        aria-label={$LL.retroDeleteFeedback()}
         onclick={handleDelete}
         class="float-right inline-block leading-none text-gray-700 dark:text-gray-300 hover:text-red-500 dark:hover:text-red-400 transition-colors duration-200"
       >
@@ -274,11 +295,16 @@
       options={reactionSummary}
       disabled={interactionsDisabled || viewOnly()}
       onToggle={handleReactionToggle}
-      toggleAriaLabel="Open reaction picker"
+      toggleAriaLabel={$LL.commentReactionPicker()}
       toggleTestId="reaction-picker-toggle"
       popoverTestId="reaction-picker-popover"
     />
   </div>
+  {#if onMove && !viewOnly()}
+    <div class="mt-3">
+      <MoveToGroup targets={moveTargets} {canSplit} {onMove} />
+    </div>
+  {/if}
   {@render children?.()}
 
   {#if showComments}

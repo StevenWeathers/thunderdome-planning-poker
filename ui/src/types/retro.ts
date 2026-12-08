@@ -9,11 +9,13 @@ export type RetroPhaseLimits = {
 
 export type Retro = {
   actionItems: Array<RetroAction>;
+  allowCumulativeVoting: boolean;
   brainstormVisibility: string;
   createdDate: string;
   facilitatorCode: string;
   facilitators: Array<string>;
   format: string;
+  hideVotesDuringVoting: boolean;
   groups: Array<RetroGroup>;
   id: string;
   items: Array<RetroItem>;
@@ -27,6 +29,11 @@ export type Retro = {
   ownerId: string;
   phase: string;
   phaseTimeLimits: RetroPhaseLimits;
+  readyUsers: Array<string>;
+  tagOptions: Array<string>;
+  teamId: string;
+  teamName: string;
+  template: { id?: string; name?: string; format: RetroTemplateFormat };
   updatedDate: string;
   users: Array<RetroUser>;
   votes: Array<RetroVote>;
@@ -129,6 +136,7 @@ export type RetroUser = {
   gravatarHash: string;
   id: string;
   name: string;
+  pictureUrl?: string;
 };
 
 export type RetroVote = {

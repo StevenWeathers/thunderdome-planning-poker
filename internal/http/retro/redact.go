@@ -74,7 +74,7 @@ func (s *Service) redact(roomID string, userID string, data []byte) []byte {
 	}
 
 	switch event.Type {
-	case "items_updated", "item_moved", "phase_updated", "retro_edited":
+	case "items_updated", "item_moved", "item_regrouped", "groups_regrouped", "phase_updated", "retro_edited":
 	default:
 		return data
 	}
@@ -121,6 +121,18 @@ func redactEventValue(view thunderdome.RetroView, eventType string, value string
 			return "", err
 		}
 		out, err := json.Marshal(view.RedactItem(item, userID))
+
+		return string(out), err
+	case "item_regrouped":
+		var regrouped struct {
+			Item   *thunderdome.RetroItem `json:"item"`
+			Groups json.RawMessage        `json:"groups"`
+		}
+		if err := json.Unmarshal([]byte(value), &regrouped); err != nil {
+			return "", err
+		}
+		regrouped.Item = view.RedactItem(regrouped.Item, userID)
+		out, err := json.Marshal(regrouped)
 
 		return string(out), err
 	default:

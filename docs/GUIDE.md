@@ -536,6 +536,12 @@ Retrospectives happen in phases. The first phase is the Prime Directive. You may
 3. Group  
    Organize comments into topics. Drag and drop to sort. A card someone is holding is marked with their name and can't be
    picked up by anyone else until they drop it, and a group someone is renaming can't be renamed by anyone else.
+   Dragging is not the only way: every card has a **Move to…** menu that lists the other groups, and **Remove from
+   group** to give a card a group of its own, which works with a keyboard, a screen reader and a touch screen. On a
+   touch screen a card is dragged by its grip, or by pressing and holding it, so swiping still scrolls the page.
+   Each group shows how many cards it holds. A group with no cards left is removed. A facilitator can merge a group
+   into another with **Merge into…**, or **Ungroup** a group so each of its cards but one gets a group of its own, both
+   after a confirmation and only during Group.
 4. Vote  
    Vote for groups to discuss first.
 5. Discuss  

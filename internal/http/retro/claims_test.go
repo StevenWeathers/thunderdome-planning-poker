@@ -128,9 +128,9 @@ type moveStub struct {
 	moved []string
 }
 
-func (s *moveStub) GroupRetroItem(_ string, itemID string, groupID string) (thunderdome.RetroItem, error) {
+func (s *moveStub) GroupRetroItem(_ string, itemID string, groupID string) (thunderdome.RetroGroupMove, error) {
 	s.moved = append(s.moved, itemID)
-	return thunderdome.RetroItem{ID: itemID, GroupID: groupID}, nil
+	return thunderdome.RetroGroupMove{Item: thunderdome.RetroItem{ID: itemID, GroupID: groupID}}, nil
 }
 
 func (s *moveStub) GroupNameChange(_ string, groupID string, name string) (thunderdome.RetroGroup, error) {

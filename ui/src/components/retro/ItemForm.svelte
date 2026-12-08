@@ -91,13 +91,14 @@
     {/if}
     <div class="flex-grow">
       {#if viewOnly()}
-        <h2 class="pt-1 font-semibold">{newItemPlaceholder.replace(/...$/, '')}</h2>
+        <h2 class="pt-1 font-semibold">{newItemPlaceholder.replace(/.{3}$/, '')}</h2>
       {:else}
       <form onsubmit={handleFormSubmit} class="flex flex-col w-full min-w-0">
         <GrowingTextArea
           bind:this={textareaComponent}
           bind:value={content}
           placeholder={newItemPlaceholder}
+          ariaLabel={newItemPlaceholder.replace(/.{3}$/, '')}
           id="new{itemType}"
           name="new{itemType}"
           required

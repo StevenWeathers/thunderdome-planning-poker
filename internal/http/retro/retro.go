@@ -70,7 +70,9 @@ type RetroDataSvc interface {
 	RetroActionAssigneeDelete(retroID string, actionID string, userID string) ([]*thunderdome.RetroAction, error)
 
 	CreateRetroItem(retroID string, userID string, itemType string, content string) ([]*thunderdome.RetroItem, error)
-	GroupRetroItem(retroID string, itemId string, groupId string) (thunderdome.RetroItem, error)
+	GroupRetroItem(retroID string, itemId string, groupId string) (thunderdome.RetroGroupMove, error)
+	RetroMergeGroups(retroID string, fromGroupID string, intoGroupID string) ([]*thunderdome.RetroItem, []*thunderdome.RetroGroup, error)
+	RetroUngroup(retroID string, groupID string) ([]*thunderdome.RetroItem, []*thunderdome.RetroGroup, error)
 	DeleteRetroItem(retroID string, userID string, itemType string, itemID string) ([]*thunderdome.RetroItem, error)
 	DeleteRetroItemAsFacilitator(retroID string, itemID string) ([]*thunderdome.RetroItem, error)
 	UpdateRetroItem(retroID string, itemID string, userID string, anyAuthor bool, content string) ([]*thunderdome.RetroItem, error)
@@ -151,6 +153,8 @@ func New(
 		"user_ready":                   s.UserMarkReady,
 		"user_unready":                 s.UserUnMarkReady,
 		"group_item":                   s.GroupItem,
+		"merge_groups":                 s.MergeGroups,
+		"ungroup":                      s.Ungroup,
 		"item_drag_start":              s.ItemDragStart,
 		"item_drag_end":                s.ItemDragEnd,
 		"group_edit_start":             s.GroupEditStart,
@@ -187,20 +191,7 @@ func New(
 		"concede_retro":                s.Delete,
 		"abandon_retro":                s.Abandon,
 	},
-		map[string]struct{}{
-			"advance_phase":      {},
-			"add_facilitator":    {},
-			"remove_facilitator": {},
-			"edit_retro":         {},
-			"concede_retro":      {},
-			"phase_time_ran_out": {},
-			"phase_time_extend":  {},
-			"focus_group":        {},
-			"group_discussed":    {},
-			"phase_all_ready":    {},
-			"item_tag_add":       {},
-			"item_tag_remove":    {},
-		},
+		facilitatorOnlyEvents(),
 		s.RetroService.RetroConfirmFacilitator,
 		s.RetreatUser,
 	)
@@ -215,4 +206,24 @@ func New(
 // RequireParticipant limits users the check rejects to watching
 func (s *Service) RequireParticipant(confirm func(ctx context.Context, roomID string, userID string) error) {
 	s.hub.RequireParticipant(confirm)
+}
+
+// facilitatorOnlyEvents are the events only a facilitator of the retro may send
+func facilitatorOnlyEvents() map[string]struct{} {
+	return map[string]struct{}{
+		"advance_phase":      {},
+		"add_facilitator":    {},
+		"remove_facilitator": {},
+		"edit_retro":         {},
+		"concede_retro":      {},
+		"phase_time_ran_out": {},
+		"phase_time_extend":  {},
+		"focus_group":        {},
+		"merge_groups":       {},
+		"ungroup":            {},
+		"group_discussed":    {},
+		"phase_all_ready":    {},
+		"item_tag_add":       {},
+		"item_tag_remove":    {},
+	}
 }

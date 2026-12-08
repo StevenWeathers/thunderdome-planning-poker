@@ -110,7 +110,7 @@
       <div class="w-1/2">
         <HollowButton color="red" onClick={handleDelete(editAction)}>{$LL.delete()}</HollowButton>
       </div>
-      <div class="w-1/2 text-right">
+      <div class="w-1/2 text-end">
         <SolidButton type="submit">{$LL.save()}</SolidButton>
       </div>
     </div>
