@@ -1326,10 +1326,13 @@ func (s *Service) handleIndex(filesystem fs.FS, uiConfig thunderdome.UIConfig) h
 		type templateData struct {
 			UIConfig thunderdome.UIConfig
 			Nonce    string
+			// the address of this instance, so shared links and previews name it and not thunderdome.dev
+			BaseURL string
 		}
 		td := templateData{
 			UIConfig: uiConfig,
 			Nonce:    nonce,
+			BaseURL:  s.baseURL(),
 		}
 
 		err := tmpl.Execute(w, td)

@@ -54,7 +54,7 @@ const fa: Translation = {
   applicationStatsError: 'خطا در دریافت آمار اپلیکیشن',
   appName: 'تاندردوم',
   appPreviewAlt: 'پیش‌نمایش تاندردوم، تجربه رابط کاربری چابک پلنینگ پوکر',
-  appSubtitle: 'اپلیکیشن متن‌باز چابک پلنینگ پوکر',
+  appSubtitle: 'پلنینگ پوکر، رتروها و استوری‌مپینگ متن‌باز',
   appVersion: 'نسخه {version}',
   associateTeam: 'مرتبط کردن تیم',
   authError: 'خطا در تلاش برای احراز هویت کاربر',
