@@ -72,7 +72,11 @@ export class FakeGitHub {
   }
 
   async stop() {
-    await new Promise<void>((resolve) => this.server.close(() => resolve()));
+    await new Promise<void>((resolve) => {
+      this.server.close(() => resolve());
+      // the app keeps connections open, which would hold close() until the test times out
+      this.server.closeAllConnections();
+    });
   }
 
   /** what was sent to GitHub with a method, to a path that ends as given */

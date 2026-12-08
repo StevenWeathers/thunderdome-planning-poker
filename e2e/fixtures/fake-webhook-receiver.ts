@@ -42,7 +42,11 @@ export class FakeWebhookReceiver {
   }
 
   async stop() {
-    await new Promise<void>((resolve) => this.server.close(() => resolve()));
+    await new Promise<void>((resolve) => {
+      this.server.close(() => resolve());
+      // the app keeps connections open, which would hold close() until the test times out
+      this.server.closeAllConnections();
+    });
   }
 
   /** the deliveries of an event */

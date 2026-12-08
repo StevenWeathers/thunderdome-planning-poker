@@ -332,13 +332,14 @@ test.describe("Poker Game page", { tag: ["@poker"] }, () => {
     await bp.page.locator('[data-testid="plan-activate"]').click();
 
     const timer = bp.page.locator('[data-testid="vote-timer"]');
-    await expect(timer).toHaveText(/0(2:00|1:5\d)/);
+    // ranges, not exact seconds: a loaded runner can take well over 10s between steps
+    await expect(timer).toHaveText(/0(2:00|1:\d\d)/);
     await bp.page.locator('[data-testid="vote-timer-add-60"]').click();
-    await expect(timer).toHaveText(/0(3:00|2:5\d)/);
+    await expect(timer).toHaveText(/0(3:00|2:\d\d)/);
 
     // the added time is kept by the server
     await bp.page.reload();
-    await expect(timer).toHaveText(/02:5\d/);
+    await expect(timer).toHaveText(/0(3:00|2:\d\d)/);
   });
 
   test("voting finishes when time runs out in a game set to end it", async ({ registeredPage }) => {

@@ -170,10 +170,17 @@ test.describe("Project work item code links", { tag: ["@project"] }, () => {
     await page.goto(`/projects/${projectId}/settings`);
     await page.getByTestId("code-webhook-create").click();
     const secret = await page.getByTestId("code-webhook-secret").inputValue();
-    await page.getByTestId("code-rule-opened").selectOption({ label: "In progress" });
-    await expect(page.getByTestId("code-rule-opened")).not.toHaveValue("");
-    await page.getByTestId("code-rule-merged").selectOption({ label: "Done" });
-    await expect(page.getByTestId("code-rule-merged")).not.toHaveValue("");
+    // choosing saves at once, so wait for the save: the select already shows the choice before it is kept
+    const chooseRule = async (rule: string, status: string) => {
+      const saved = page.waitForResponse(
+        (res) =>
+          res.url().includes("/code-webhook/status-rules") && res.request().method() === "PUT",
+      );
+      await page.getByTestId(`code-rule-${rule}`).selectOption({ label: status });
+      expect((await saved).ok()).toBeTruthy();
+    };
+    await chooseRule("opened", "In progress");
+    await chooseRule("merged", "Done");
 
     // the rules are kept
     await page.reload();
