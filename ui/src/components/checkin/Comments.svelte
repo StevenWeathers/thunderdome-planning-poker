@@ -1,21 +1,25 @@
 <script lang="ts">
   import Modal from '../global/Modal.svelte';
-  import { user } from '../../stores';
   import type { UserDisplay } from '../../types/user';
   import LL from '../../i18n/i18n-svelte';
-  import Comment from '../comments/Comment.svelte';
   import { MessageSquareMore } from '@lucide/svelte';
   import CommentsHeader from '../comments/CommentsHeader.svelte';
-  import CommentEmptyState from '../comments/CommentEmptyState.svelte';
-  import CommentForm from '../comments/CommentForm.svelte';
+  import ThreadedComments from '../comments/ThreadedComments.svelte';
+  import type { EmojiPickerItem } from '../global/emoji-picker';
 
   interface Props {
     checkin?: any;
     userMap?: Map<string, UserDisplay>;
     isAdmin?: boolean;
-    handleCreate?: any;
-    handleEdit?: any;
-    handleDelete?: any;
+    handleCreate?: (checkinId: string, data: { comment: string; parentId?: string }) => void;
+    handleEdit?: (checkinId: string, commentId: string, data: { comment: string }) => void;
+    handleDelete?: (checkinId: string, commentId: string) => void;
+    /** adds the emoji, or removes the reaction the user already made */
+    handleReaction?: (
+      checkinId: string,
+      commentId: string,
+      reaction: EmojiPickerItem & { currentUserReactionId?: string },
+    ) => void;
   }
 
   let {
@@ -25,27 +29,16 @@
     handleCreate = () => {},
     handleEdit = () => {},
     handleDelete = () => {},
+    handleReaction = () => {},
   }: Props = $props();
 
   let showComments = $state(false);
 
+  // the team can all be mentioned, as the check-in is theirs
+  const people = $derived([...userMap.values()].map(person => ({ id: person.id, name: person.name })));
+
   function toggleComments() {
     showComments = !showComments;
-  }
-
-  function handleSubmitComment(commentText: string) {
-    handleCreate(checkin.id, {
-      userId: $user.id,
-      comment: commentText,
-    });
-  }
-
-  function handleEditComment(commentId: string, data: { userId: string; comment: string }) {
-    handleEdit(checkin.id, commentId, data);
-  }
-
-  function handleDeleteComment(commentId: string) {
-    handleDelete(checkin.id, commentId);
   }
 </script>
 
@@ -77,16 +70,17 @@
         class="mt-6 flex flex-col gap-2 rounded-xl border border-gray-200/50 bg-gray-50 p-4 pt-2 dark:border-gray-600/30 dark:bg-gray-700/30 dark:text-gray-300"
       >
         <CommentsHeader commentsCount={checkin.comments.length} title={$LL.comments()} />
-        <div class="flex flex-col gap-3">
-          {#each checkin.comments as comment}
-            <Comment {comment} {userMap} {isAdmin} handleEdit={handleEditComment} handleDelete={handleDeleteComment} />
-          {/each}
-        </div>
-        {#if checkin.comments.length === 0}
-          <CommentEmptyState description="Be the first to share your thoughts on this check-in." />
-        {/if}
-
-        <CommentForm onSubmit={handleSubmitComment} />
+        <ThreadedComments
+          comments={checkin.comments}
+          {userMap}
+          {people}
+          {isAdmin}
+          emptyText={$LL.checkinCommentsEmpty()}
+          onCreate={(comment, parentId) => handleCreate(checkin.id, { comment, parentId })}
+          onEdit={(commentId, comment) => handleEdit(checkin.id, commentId, { comment })}
+          onDelete={commentId => handleDelete(checkin.id, commentId)}
+          onReaction={(commentId, reaction) => handleReaction(checkin.id, commentId, reaction)}
+        />
       </div>
     </Modal>
   {/if}

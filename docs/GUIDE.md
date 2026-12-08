@@ -127,7 +127,7 @@ health changed or not. The notification names the roadmap and leads to it, and l
 A notification stays unread until you open it or mark it read. Select one or more to mark them read or unread, or to
 dismiss them.
 
-Work item notifications (assigned, mentioned, replies and changes to items you watch), mentions and replies in storyboard story comments, and status updates on roadmaps you
+Work item notifications (assigned, mentioned, replies and changes to items you watch), mentions and replies in storyboard story and team check-in comments, mentions and replies in retro comments, and status updates on roadmaps you
 follow or administer, can also be emailed. An admin turns this on with `config.item_email_notifications` and SMTP, see
 [Configuration](CONFIGURATION.md). Then, on the **Notifications** tab of your [Profile](#profile), choose which of the
 five work item and roadmap kinds you want by email. They are all on until you turn them off. Only a verified email
@@ -564,6 +564,15 @@ are shown under the list, and the templates you used in your latest retros are l
    removed from the board, the action item stays without it. Everyone in the retro can comment on an action item with
    the comments button on it, in the Discuss and Action Items phases and on the board of a finished retro, and sees new
    comments as they are made.
+
+   Comments on feedback cards and action items are written in the same rich text editor, and look the same, as the
+   comments of work items. **Reply** under a comment to answer it in a thread. Threads go one level deep: a reply
+   can't be replied to, and deleting the comment that started a thread deletes its replies too. Select an emoji to
+   react, and again to take it back. Type **@** to mention anyone who has joined the retro, whether they are there now
+   or not, and the members of its team when it belongs to one. Guests can't be mentioned, as they can't be notified. A
+   mentioned person is notified, and so is the author of a comment you reply to, and each is emailed under their **When
+   I am mentioned** and **When someone replies to my comment** choices. Only people in the retro or on its team are
+   notified, and never yourself. Editing a comment only notifies the people newly mentioned.
 7. Done  
    The results are listed by category, ready to export or publish to Confluence or a GitLab wiki. **Retro Board** shows the board the retro was run on.
    The results show each card with who wrote it, its reactions and comments, and a **Groups** section with the groups
@@ -1064,6 +1073,24 @@ beside that part of the check-in with their status, and link to the item.
 - Deleting a work item takes it off the check-ins naming it.
 - API clients name them with a `workItems` object of item IDs in the check-in's request, and read them back as
   `workItems` of each check-in. Leaving `workItems` out when updating keeps the ones named.
+
+##### Check-in comments
+
+Each check-in has a discussion, written in the same rich text editor and looking the same as the comments of work items
+and storyboard stories.
+
+- **Reply** under a comment to answer it in a thread. Threads go one level deep: a reply can't be replied to. Deleting
+  the comment that started a thread deletes its replies too.
+- **React** to a comment with an emoji. Select the emoji again to take your reaction back.
+- Type **@** to mention someone in the team. They are notified, and so is the author of a comment you reply to. A
+  mention or reply shows in the person's [notifications](#notifications-and-invites) and, when an admin has turned on
+  emails, is emailed under the person's **When I am mentioned** and **When someone replies to my comment** choices.
+  Only members of the team are notified, and never yourself. Editing a comment only notifies the people newly mentioned.
+- You can edit and delete your own comments. Team admins can edit and delete what others wrote. Viewers can read
+  comments but not write or react.
+- API clients add a comment with `comment` as HTML and, for a reply, the `parentId` of the comment answered. Reactions
+  are added with `POST .../comments/{commentId}/reactions` and removed with
+  `DELETE .../comments/{commentId}/reactions/{reactionId}`. Comments from before this feature are kept as they were.
 
 Choose your timezone.
 

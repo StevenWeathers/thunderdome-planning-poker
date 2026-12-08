@@ -49,8 +49,8 @@ func TestWritesAreScopedToParent(t *testing.T) {
 
 		assert.Error(t, svc.CheckinUpdate(ctx, otherTeamID, userID, checkinID, "y", "theirs", "", "", true, nil))
 		assert.Equal(t, 1, today())
-		assert.Error(t, svc.CheckinComment(ctx, otherTeamID, checkinID, userID, "theirs"))
-		require.NoError(t, svc.CheckinComment(ctx, teamID, checkinID, userID, "mine"))
+		assert.Error(t, svc.CheckinComment(ctx, otherTeamID, checkinID, userID, "theirs", ""))
+		require.NoError(t, svc.CheckinComment(ctx, teamID, checkinID, userID, "mine", ""))
 		commentID := insertID(t, d, `SELECT id FROM thunderdome.team_checkin_comment WHERE checkin_id = $1`, checkinID)
 		assert.Error(t, svc.CheckinCommentEdit(ctx, otherTeamID, userID, commentID, "theirs"))
 		assert.NoError(t, svc.CheckinCommentEdit(ctx, teamID, userID, commentID, "edited"))
@@ -159,7 +159,7 @@ func TestWritesAreScopedToParent(t *testing.T) {
 			})
 		}
 		itemComments := `SELECT count(*) FROM thunderdome.retro_item_comment WHERE item_id = $1`
-		step("item comment add", itemComments, itemID, 1, func(r string) { _, _ = svc.ItemCommentAdd(r, itemID, userID, "mine") })
+		step("item comment add", itemComments, itemID, 1, func(r string) { _, _ = svc.ItemCommentAdd(r, itemID, userID, "mine", "") })
 		itemCommentID := insertID(t, d, `SELECT id FROM thunderdome.retro_item_comment WHERE item_id = $1`, itemID)
 		step("item comment edit", `SELECT count(*) FROM thunderdome.retro_item_comment WHERE id = $1 AND comment = 'edited'`,
 			itemCommentID, 1, func(r string) { _, _ = svc.ItemCommentEdit(r, userID, itemCommentID, "edited") })
@@ -197,7 +197,7 @@ func TestWritesAreScopedToParent(t *testing.T) {
 		step("assignee delete", assignees, actionID, 0, func(r string) { _, _ = svc.RetroActionAssigneeDelete(r, actionID, userID) })
 
 		comments := `SELECT count(*) FROM thunderdome.retro_action_comment WHERE action_id = $1`
-		step("action comment add", comments, actionID, 1, func(r string) { _, _ = svc.RetroActionCommentAdd(r, actionID, userID, "mine") })
+		step("action comment add", comments, actionID, 1, func(r string) { _, _ = svc.RetroActionCommentAdd(r, actionID, userID, "mine", "") })
 		commentID := insertID(t, d, `SELECT id FROM thunderdome.retro_action_comment WHERE action_id = $1`, actionID)
 		step("action comment edit", `SELECT count(*) FROM thunderdome.retro_action_comment WHERE id = $1 AND comment = 'edited'`,
 			commentID, 1, func(r string) { _, _ = svc.RetroActionCommentEdit(r, actionID, commentID, userID, "edited") })
@@ -222,7 +222,7 @@ func TestWritesAreScopedToParent(t *testing.T) {
 			_, _ = svc.RetroActionCommentReactionDelete(r, actionID, commentID, commentReactionID, userID)
 		})
 		// comments are written in the rich text editor, so the HTML is cleaned as it is saved
-		_, err = svc.RetroActionCommentAdd(retroID, actionID, userID, `<p>hi</p><script>x</script>`)
+		_, err = svc.RetroActionCommentAdd(retroID, actionID, userID, `<p>hi</p><script>x</script>`, "")
 		require.NoError(t, err)
 		var saved string
 		require.NoError(t, d.DB.QueryRow(

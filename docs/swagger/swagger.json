@@ -33719,6 +33719,67 @@
                 }
             }
         },
+        "/retros/{retroId}/mentionable": {
+            "get": {
+                "description": "Gets the people who can be mentioned in a retro comment: everyone who joined the retro, whether they are there now or not, and the members of its team",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "retro"
+                ],
+                "summary": "Get Retro Mentionable People",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the retro ID",
+                        "name": "retroId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.RetroMentionable"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/retros/{retroId}/next": {
             "post": {
                 "description": "for facilitators, starts a new retro from a completed one with the same team, template and settings, made\nby the user. Its feedback, votes and action items are not copied, the open action items of the team are\ncarried over to the new retro's introduction as they are for any retro of the team. Projects are not copied.",
@@ -38082,6 +38143,142 @@
                     },
                     "500": {
                         "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/checkins/{checkinId}/comments/{commentId}/reactions": {
+            "post": {
+                "description": "Adds the user's emoji reaction to a team checkin comment, ignoring one they already made",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "team"
+                ],
+                "summary": "Add Team Checkin Comment Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID",
+                        "name": "teamId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the checkin ID",
+                        "name": "checkinId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the comment ID",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "reaction object",
+                        "name": "reaction",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.checkinCommentReactionRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/checkins/{checkinId}/comments/{commentId}/reactions/{reactionId}": {
+            "delete": {
+                "description": "Removes the user's own emoji reaction from a team checkin comment",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "team"
+                ],
+                "summary": "Delete Team Checkin Comment Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID",
+                        "name": "teamId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the checkin ID",
+                        "name": "checkinId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the comment ID",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the reaction ID",
+                        "name": "reactionId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -48749,6 +48946,10 @@
             "properties": {
                 "comment": {
                     "type": "string"
+                },
+                "parentId": {
+                    "description": "ParentID is the comment this replies to, left out for one that starts a thread",
+                    "type": "string"
                 }
             }
         },
@@ -48959,6 +49160,18 @@
                 }
             }
         },
+        "http.checkinCommentReactionRequestBody": {
+            "type": "object",
+            "required": [
+                "reaction"
+            ],
+            "properties": {
+                "reaction": {
+                    "type": "string",
+                    "maxLength": 32
+                }
+            }
+        },
         "http.checkinCommentRequestBody": {
             "type": "object",
             "required": [
@@ -48966,6 +49179,10 @@
             ],
             "properties": {
                 "comment": {
+                    "type": "string"
+                },
+                "parentId": {
+                    "description": "ParentID is the comment this replies to, left out for one that starts a thread",
                     "type": "string"
                 }
             }
@@ -52144,7 +52361,37 @@
                 "id": {
                     "type": "string"
                 },
+                "parent_id": {
+                    "description": "ParentID is the comment this replies to, empty for one that starts a thread",
+                    "type": "string"
+                },
+                "reactions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.CheckinCommentReaction"
+                    }
+                },
                 "updated_date": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.CheckinCommentReaction": {
+            "type": "object",
+            "properties": {
+                "comment_id": {
+                    "type": "string"
+                },
+                "created_date": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "reaction": {
                     "type": "string"
                 },
                 "user_id": {
@@ -55231,6 +55478,9 @@
                 "id": {
                     "type": "string"
                 },
+                "parent_id": {
+                    "type": "string"
+                },
                 "reactions": {
                     "type": "array",
                     "items": {
@@ -55336,6 +55586,9 @@
                 "item_id": {
                     "type": "string"
                 },
+                "parent_id": {
+                    "type": "string"
+                },
                 "reactions": {
                     "type": "array",
                     "items": {
@@ -55392,6 +55645,17 @@
                     "type": "string"
                 },
                 "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.RetroMentionable": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
                     "type": "string"
                 }
             }

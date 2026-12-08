@@ -4,6 +4,7 @@
   import ActionsMenu from '../global/ActionsMenu.svelte';
   import UserAvatar from '../user/UserAvatar.svelte';
   import Comments from './Comments.svelte';
+  import type { EmojiPickerItem } from '../global/emoji-picker';
   import CheckinWorkItemList from './CheckinWorkItemList.svelte';
   import { useViewOnly } from '../global/viewOnly';
   import LL from '../../i18n/i18n-svelte';
@@ -27,6 +28,11 @@
     onCreateComment: (checkinId: string, comment: any) => void;
     onEditComment: (checkinId: string, commentId: string, comment: any) => void;
     onDeleteComment: (checkinId: string, commentId: string) => void;
+    onCommentReaction: (
+      checkinId: string,
+      commentId: string,
+      reaction: EmojiPickerItem & { currentUserReactionId?: string },
+    ) => void;
   }
 
   let {
@@ -41,6 +47,7 @@
     onCreateComment,
     onEditComment,
     onDeleteComment,
+    onCommentReaction,
   }: Props = $props();
 
   // blockers are shown when there is text for them, or work items named under them
@@ -156,6 +163,7 @@
               handleCreate={onCreateComment}
               handleEdit={onEditComment}
               handleDelete={onDeleteComment}
+              handleReaction={onCommentReaction}
             />
           </div>
         </div>

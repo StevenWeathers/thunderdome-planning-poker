@@ -186,6 +186,7 @@ type RetroAction struct {
 type RetroActionComment struct {
 	ID          string                        `json:"id"`
 	ActionID    string                        `json:"action_id"`
+	ParentID    *string                       `json:"parent_id"`
 	UserID      string                        `json:"user_id"`
 	Comment     string                        `json:"comment"`
 	CreateDate  string                        `json:"created_date"`
@@ -207,6 +208,7 @@ type RetroActionCommentReaction struct {
 type RetroItemComment struct {
 	ID          string                      `json:"id"`
 	ItemID      string                      `json:"item_id"`
+	ParentID    *string                     `json:"parent_id"`
 	UserID      string                      `json:"user_id"`
 	Comment     string                      `json:"comment"`
 	CreateDate  string                      `json:"created_date"`

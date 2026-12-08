@@ -1,6 +1,7 @@
 package retro
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -367,17 +368,31 @@ func (d *Service) GetUserRetroActions(userID string, teamID string, limit int, o
 }
 
 // RetroActionCommentAdd adds a comment to a retro action
-func (d *Service) RetroActionCommentAdd(retroID string, actionID string, userID string, comment string) ([]*thunderdome.RetroAction, error) {
+// parentID is the comment it replies to, empty for one that starts a thread
+func (d *Service) RetroActionCommentAdd(retroID string, actionID string, userID string, comment string, parentID string) ([]*thunderdome.RetroAction, error) {
 	comment = d.sanitizeComment(comment)
-	if _, err := d.DB.Exec(
-		`INSERT INTO thunderdome.retro_action_comment (action_id, user_id, comment)
-		SELECT id, $2::uuid, $3 FROM thunderdome.retro_action WHERE id = $1 AND retro_id = $4;`,
+	replyTo, parentErr := d.commentParentAuthor(
+		`SELECT c.user_id FROM thunderdome.retro_action_comment c
+		JOIN thunderdome.retro_action a ON a.id = c.action_id
+		WHERE c.id = $1 AND c.action_id = $2 AND a.retro_id = $3 AND c.parent_id IS NULL;`,
+		parentID, actionID, retroID,
+	)
+	if parentErr != nil {
+		return nil, parentErr
+	}
+	result, err := d.DB.Exec(
+		`INSERT INTO thunderdome.retro_action_comment (action_id, user_id, comment, parent_id)
+		SELECT id, $2::uuid, $3, $5::uuid FROM thunderdome.retro_action WHERE id = $1 AND retro_id = $4;`,
 		actionID,
 		userID,
 		comment,
 		retroID,
-	); err != nil {
+		nullIfEmpty(parentID),
+	)
+	if err != nil {
 		d.Logger.Error("RetroActionCommentAdd error", zap.Error(err))
+	} else if rows, rowsErr := result.RowsAffected(); rowsErr == nil && rows > 0 {
+		d.notifyOfComment(context.Background(), retroID, userID, comment, "", replyTo)
 	}
 
 	actions := d.GetRetroActions(retroID)
@@ -388,8 +403,16 @@ func (d *Service) RetroActionCommentAdd(retroID string, actionID string, userID 
 // RetroActionCommentEdit edits a retro action comment on behalf of its author or a team admin
 func (d *Service) RetroActionCommentEdit(retroID string, actionID string, commentID string, userID string, comment string) ([]*thunderdome.RetroAction, error) {
 	comment = d.sanitizeComment(comment)
+	var before string
+	if err := d.DB.QueryRow(
+		`SELECT COALESCE(c.comment, '') FROM thunderdome.retro_action_comment c
+		JOIN thunderdome.retro_action a ON a.id = c.action_id WHERE c.id = $1 AND a.retro_id = $2;`,
+		commentID, retroID,
+	).Scan(&before); err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, fmt.Errorf("retro action comment lookup query error: %v", err)
+	}
 	result, err := d.DB.Exec(
-		`UPDATE thunderdome.retro_action_comment c SET comment = $5
+		`UPDATE thunderdome.retro_action_comment c SET comment = $5, updated_date = NOW()
 		FROM thunderdome.retro_action a
 		JOIN thunderdome.retro r ON r.id = a.retro_id
 		WHERE c.id = $1 AND a.id = c.action_id AND a.id = $2 AND a.retro_id = $3
@@ -407,12 +430,14 @@ func (d *Service) RetroActionCommentEdit(retroID string, actionID string, commen
 		return nil, err
 	}
 
+	// only those the edit newly mentions are told
+	d.notifyOfComment(context.Background(), retroID, userID, comment, before, "")
 	actions := d.GetRetroActions(retroID)
 
 	return actions, nil
 }
 
-// RetroActionCommentDelete deletes a retro action comment on behalf of its author or a team admin
+// RetroActionCommentDeletedeletes a retro action comment on behalf of its author or a team admin
 func (d *Service) RetroActionCommentDelete(retroID string, actionID string, commentID string, userID string) ([]*thunderdome.RetroAction, error) {
 	result, err := d.DB.Exec(
 		`DELETE FROM thunderdome.retro_action_comment c

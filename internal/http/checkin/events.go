@@ -111,13 +111,15 @@ func (s *Service) CommentCreate(ctx context.Context, teamID string, userID strin
 	var c struct {
 		CheckinID string `json:"checkinId"`
 		Comment   string `json:"comment"`
+		// ParentID is the comment this replies to, left out for one that starts a thread
+		ParentID string `json:"parentId"`
 	}
 	err := json.Unmarshal([]byte(eventValue), &c)
 	if err != nil {
 		return nil, nil, err, false
 	}
 
-	err = s.CheckinService.CheckinComment(ctx, teamID, c.CheckinID, userID, c.Comment)
+	err = s.CheckinService.CheckinComment(ctx, teamID, c.CheckinID, userID, c.Comment, c.ParentID)
 	if err != nil {
 		return nil, nil, err, false
 	}
@@ -164,6 +166,47 @@ func (s *Service) CommentDelete(ctx context.Context, teamID string, userID strin
 	}
 
 	msg := wshub.CreateSocketEvent("comment_deleted", "", "")
+
+	return nil, msg, nil, false
+}
+
+// CommentReactionAdd adds the acting user's reaction to a checkin comment
+func (s *Service) CommentReactionAdd(ctx context.Context, teamID string, userID string, eventValue string) (any, []byte, error, bool) {
+	var c struct {
+		CommentID string `json:"commentId"`
+		Reaction  string `json:"reaction"`
+	}
+	err := json.Unmarshal([]byte(eventValue), &c)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	err = s.CheckinService.CheckinCommentReactionAdd(ctx, teamID, c.CommentID, userID, c.Reaction)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	msg := wshub.CreateSocketEvent("comment_updated", "", "")
+
+	return nil, msg, nil, false
+}
+
+// CommentReactionDelete removes the acting user's own reaction from a checkin comment
+func (s *Service) CommentReactionDelete(ctx context.Context, teamID string, userID string, eventValue string) (any, []byte, error, bool) {
+	var c struct {
+		ReactionID string `json:"reactionId"`
+	}
+	err := json.Unmarshal([]byte(eventValue), &c)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	err = s.CheckinService.CheckinCommentReactionDelete(ctx, teamID, userID, c.ReactionID)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	msg := wshub.CreateSocketEvent("comment_updated", "", "")
 
 	return nil, msg, nil, false
 }

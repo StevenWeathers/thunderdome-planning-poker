@@ -143,7 +143,7 @@ func TestViewerRole(t *testing.T) {
 		assert.EqualError(t, err, "REQUIRES_TEAM_USER")
 		require.NoError(t, checkins.CheckinCreate(ctx, teamID, memberID, "", "y", "t", "b", "d", true, nil))
 		checkinID := insertID(t, d, `SELECT id FROM thunderdome.team_checkin WHERE team_id = $1`, teamID)
-		assert.EqualError(t, checkins.CheckinComment(ctx, teamID, checkinID, viewerID, "hi"), "REQUIRES_TEAM_USER")
+		assert.EqualError(t, checkins.CheckinComment(ctx, teamID, checkinID, viewerID, "hi", ""), "REQUIRES_TEAM_USER")
 
 		healthChecks := &healthcheck.Service{DB: d.DB}
 		healthCheckID := insertID(t, d, `INSERT INTO thunderdome.health_check (team_id, name, areas, deadline)

@@ -75,7 +75,8 @@ func (s *Service) ItemEmailClaim(
 			COALESCE(c.data->>'status', ''), COALESCE(r.id::text, ''), COALESCE(r.name, ''), COALESCE(c.data->>'health', ''),
 			COALESCE(c.data->>'projectId', ''), COALESCE(c.data->>'teamId', ''), COALESCE(c.data->>'departmentId', ''),
 			COALESCE(c.data->>'organizationId', ''),
-			COALESCE(sb.id::text, ''), COALESCE(sb.name, ''), COALESCE(c.data->>'storyId', ''), COALESCE(story.name, '')
+			COALESCE(sb.id::text, ''), COALESCE(sb.name, ''), COALESCE(c.data->>'storyId', ''), COALESCE(story.name, ''),
+			COALESCE(tm.id::text, ''), COALESCE(tm.name, ''), COALESCE(rt.id::text, ''), COALESCE(rt.name, '')
 		FROM claimed c
 		JOIN thunderdome.users u ON u.id = c.user_id
 		LEFT JOIN thunderdome.project_item i ON i.id = c.reference_id AND c.type <> $6
@@ -83,18 +84,27 @@ func (s *Service) ItemEmailClaim(
 		LEFT JOIN thunderdome.roadmap r ON r.id = c.reference_id AND c.type = $6
 		LEFT JOIN thunderdome.storyboard sb ON sb.id = c.reference_id AND c.type = ANY($7::text[])
 		LEFT JOIN thunderdome.storyboard_story story ON story.id = NULLIF(c.data->>'storyId', '')::uuid AND story.storyboard_id = sb.id
+		LEFT JOIN thunderdome.team tm ON tm.id = c.reference_id AND c.type = ANY($8::text[])
+		LEFT JOIN thunderdome.retro rt ON rt.id = c.reference_id AND c.type = ANY($9::text[])
 		LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(c.data->>'actorId', '')::uuid
 		WHERE u.disabled IS NOT TRUE AND COALESCE(u.email, '') <> ''
 			AND ((i.id IS NOT NULL AND (u.type = 'ADMIN' OR `+project.VisibleTo("c.user_id")+`))
 				OR (r.id IS NOT NULL AND (u.type = 'ADMIN' OR c.user_id IN (`+roadmapAdmins+`)
 					OR `+roadmapReader("c.user_id")+`))
 				OR (sb.id IS NOT NULL AND (u.type = 'ADMIN' OR COALESCE(sb.join_code, '') = '' OR EXISTS (
-					SELECT 1 FROM thunderdome.storyboard_user su WHERE su.storyboard_id = sb.id AND su.user_id = c.user_id))))
+					SELECT 1 FROM thunderdome.storyboard_user su WHERE su.storyboard_id = sb.id AND su.user_id = c.user_id)))
+					OR (tm.id IS NOT NULL AND (u.type = 'ADMIN' OR EXISTS (
+						SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = tm.id AND tu.user_id = c.user_id)))
+					OR (rt.id IS NOT NULL AND (u.type = 'ADMIN' OR rt.owner_id = c.user_id
+						OR EXISTS (SELECT 1 FROM thunderdome.retro_user ru WHERE ru.retro_id = rt.id AND ru.user_id = c.user_id)
+						OR EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = rt.team_id AND tu.user_id = c.user_id))))
 		ORDER BY c.id`,
 		maxAttempts, fmt.Sprintf("%d seconds", int(retryDelay.Seconds())), limit,
-		append(slices.Concat(thunderdome.ItemNotificationTypes, thunderdome.StoryboardNotificationTypes),
+		append(slices.Concat(thunderdome.ItemNotificationTypes, thunderdome.StoryboardNotificationTypes,
+			thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes),
 			thunderdome.NotificationTypeRoadmapHealth), itemEmailMaxAge,
 		thunderdome.NotificationTypeRoadmapHealth, thunderdome.StoryboardNotificationTypes,
+		thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("item email claim query error: %w", err)
@@ -108,6 +118,7 @@ func (s *Service) ItemEmailClaim(
 			&q.ID, &q.Type, &q.UserName, &q.UserEmail, &q.Actor, &q.ItemID, &q.ItemKey, &q.ItemTitle, &q.ProjectID,
 			&q.ProjectName, &q.Status, &q.RoadmapID, &q.RoadmapName, &q.Health, &q.OwnerProjectID, &q.OwnerTeamID,
 			&q.OwnerDepartmentID, &q.OwnerOrgID, &q.StoryboardID, &q.StoryboardName, &q.StoryID, &q.StoryName,
+			&q.CheckinTeamID, &q.CheckinTeamName, &q.RetroID, &q.RetroName,
 		); err != nil {
 			return nil, fmt.Errorf("item email claim scan error: %w", err)
 		}

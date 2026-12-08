@@ -5,13 +5,12 @@
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
   import CommentsHeader from '../comments/CommentsHeader.svelte';
-  import Comment from '../comments/Comment.svelte';
+  import ThreadedComments from '../comments/ThreadedComments.svelte';
   import type { RetroAction } from '../../types/retro';
   import type { UserDisplay } from '../../types/user';
   import type { TeamUser } from '../../types/team';
-  import CommentEmptyState from '../comments/CommentEmptyState.svelte';
-  import CommentForm from '../comments/CommentForm.svelte';
   import type { EmojiPickerItem } from '../global/emoji-picker';
+  import { useMentionable, type Mentionable } from './mentionable';
 
   interface Props {
     xfetch: ApiClient;
@@ -38,63 +37,56 @@
     readOnly = false,
   }: Props = $props();
 
-  let fallbackUsers = $state<TeamUser[]>([]);
-  let fallbackUsersTeamId = $state('');
-
   let selectedAction = $derived(actions && actions.find((action: RetroAction) => action.id === selectedActionId));
 
+  // the retro page already knows who can be mentioned, anywhere else it is asked of the server
+  const known = useMentionable();
+  let fetched = $state<Mentionable[]>([]);
+  let fetchedRetroId = $state('');
+
   $effect(() => {
-    if (users.length > 0) {
-      fallbackUsers = [];
-      fallbackUsersTeamId = '';
+    const retroId = selectedAction?.retroId ?? '';
+    if (known || retroId === '' || fetchedRetroId === retroId) {
       return;
     }
 
-    const teamId = selectedAction?.teamId ?? '';
-    if (teamId === '' || fallbackUsersTeamId === teamId) {
-      return;
-    }
+    fetchedRetroId = retroId;
 
-    fallbackUsersTeamId = teamId;
-
-    xfetch(`/api/teams/${teamId}/users?limit=1000&offset=0`)
+    xfetch(`/api/retros/${retroId}/mentionable`)
       .then(res => res.json())
       .then(function (result) {
-        fallbackUsers = result.data ?? [];
+        fetched = result.data ?? [];
       })
       .catch(function () {
         notifications.danger($LL.teamGetUsersError());
       });
   });
 
-  const availableUsers = $derived(users.length > 0 ? users : fallbackUsers);
+  // everyone who joined the retro, and its team, who can all be named and mentioned whether they are there or not
+  const people = $derived(known ? known() : fetched);
 
   const userMap: Map<string, UserDisplay> = $derived(
-    availableUsers.reduce((prev, cur) => {
-      prev.set(cur.id, {
-        id: cur.id,
-        name: cur.name,
-        avatar: cur.avatar,
-        gravatarHash: cur.gravatarHash,
-        pictureUrl: cur.pictureUrl || '',
-      });
-      return prev;
-    }, new Map<string, UserDisplay>()),
+    users.reduce(
+      (prev, cur) => {
+        prev.set(cur.id, {
+          id: cur.id,
+          name: cur.name,
+          avatar: cur.avatar,
+          gravatarHash: cur.gravatarHash,
+          pictureUrl: cur.pictureUrl || '',
+        });
+        return prev;
+      },
+      new Map<string, UserDisplay>(people.map(person => [person.id, { ...person, pictureUrl: '' }])),
+    ),
   );
 
-  let userComment = $state('');
+  const commentsPath = $derived(`/api/retros/${selectedAction?.retroId}/actions/${selectedAction?.id}/comments`);
 
-  function handleSubmitComment(commentText: string) {
-    const body = {
-      comment: commentText,
-    };
-
-    xfetch(`/api/retros/${selectedAction?.retroId}/actions/${selectedAction?.id}/comments`, {
-      body,
-    })
+  function handleCreate(commentText: string, parentId?: string) {
+    xfetch(commentsPath, { body: { comment: commentText, parentId: parentId ?? "" } })
       .then(res => res.json())
-      .then(function ({ data }) {
-        userComment = '';
+      .then(function () {
         getRetrosActions();
       })
       .catch(function () {
@@ -103,11 +95,9 @@
   }
 
   const handleCommentDelete = (commentId: string) => {
-    xfetch(`/api/retros/${selectedAction?.retroId}/actions/${selectedAction?.id}/comments/${commentId}`, {
-      method: 'DELETE',
-    })
+    xfetch(`${commentsPath}/${commentId}`, { method: 'DELETE' })
       .then(res => res.json())
-      .then(function ({ data }) {
+      .then(function () {
         getRetrosActions();
       })
       .catch(function () {
@@ -115,17 +105,10 @@
       });
   };
 
-  const handleCommentEdit = (commentId: string, data: { userId: string; comment: string }) => {
-    const body = {
-      comment: data.comment,
-    };
-
-    xfetch(`/api/retros/${selectedAction?.retroId}/actions/${selectedAction?.id}/comments/${commentId}`, {
-      body,
-      method: 'PUT',
-    })
+  const handleCommentEdit = (commentId: string, comment: string) => {
+    xfetch(`${commentsPath}/${commentId}`, { body: { comment }, method: 'PUT' })
       .then(res => res.json())
-      .then(function ({ data }) {
+      .then(function () {
         getRetrosActions();
       })
       .catch(function () {
@@ -134,7 +117,7 @@
   };
 
   const handleReactionToggle = (commentId: string, reaction: EmojiPickerItem & { currentUserReactionId?: string }) => {
-    const base = `/api/retros/${selectedAction?.retroId}/actions/${selectedAction?.id}/comments/${commentId}/reactions`;
+    const base = `${commentsPath}/${commentId}/reactions`;
     const request = reaction.currentUserReactionId
       ? xfetch(`${base}/${reaction.currentUserReactionId}`, { method: 'DELETE' })
       : xfetch(base, { body: { reaction: reaction.value } });
@@ -152,25 +135,22 @@
 
 <Modal closeModal={toggleComments} widthClasses="md:w-2/3 lg:w-3/5 xl:w-1/2" ariaLabel={$LL.modalRetroActionComments()}>
   <div
-    class="mt-6 dark:text-gray-300 flex flex-col gap-2 bg-gray-50 dark:bg-gray-700/30 rounded-xl p-4 pt-2 border border-gray-200/50 dark:border-gray-600/30"
+    class="mt-6 dark:text-gray-300 flex flex-col gap-3 bg-gray-50 dark:bg-gray-700/30 rounded-xl p-4 pt-2 border border-gray-200/50 dark:border-gray-600/30"
   >
     <CommentsHeader commentsCount={selectedAction?.comments?.length || 0} title={$LL.actionComments()} />
-    <div class="flex flex-col gap-3">
-      {#each selectedAction?.comments as comment}
-        <Comment rich {comment} {userMap} {isAdmin} handleEdit={handleCommentEdit}
-          handleDelete={handleCommentDelete}
-          onReactionToggle={handleReactionToggle}
-        />
-      {/each}
+    <div data-testid="action-comments">
+      <ThreadedComments
+        comments={selectedAction?.comments ?? []}
+        {userMap}
+        {people}
+        {isAdmin}
+        {readOnly}
+        emptyText={$LL.retroActionCommentsEmpty()}
+        onCreate={handleCreate}
+        onEdit={handleCommentEdit}
+        onDelete={handleCommentDelete}
+        onReaction={handleReactionToggle}
+      />
     </div>
-    {#if selectedAction?.comments?.length === 0}
-      <CommentEmptyState description="Be the first to share your thoughts on this retro action item." />
-    {/if}
-
-    {#if !readOnly}
-      <div data-testid="action-comment-form">
-        <CommentForm rich onSubmit={handleSubmitComment} />
-      </div>
-    {/if}
   </div>
 </Modal>

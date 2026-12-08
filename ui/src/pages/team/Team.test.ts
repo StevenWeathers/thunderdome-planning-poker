@@ -51,7 +51,7 @@ describe('Team action item comments', () => {
 
     await openComments();
 
-    await expect.element(page.getByRole('textbox', { name: 'Write a comment...' })).toBeVisible();
+    await expect.element(page.getByTestId('comment-add')).toBeVisible();
   });
 
   it('are only read by a viewer', async () => {

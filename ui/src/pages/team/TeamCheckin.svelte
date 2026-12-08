@@ -573,6 +573,20 @@
       });
   };
 
+  function handleCommentReaction(
+    checkinId: string,
+    commentId: string,
+    reaction: { value: string; currentUserReactionId?: string },
+  ) {
+    const commentPath = `${teamPrefix}/checkins/${checkinId}/comments/${commentId}/reactions`;
+    // a reaction the user already made is taken back, otherwise it is added
+    const request = reaction.currentUserReactionId
+      ? xfetch(`${commentPath}/${reaction.currentUserReactionId}`, { method: 'DELETE' })
+      : xfetch(commentPath, { body: { reaction: reaction.value } });
+
+    request.then((res: Response) => res.json()).catch(() => notifications.danger($LL.checkinCommentError()));
+  }
+
   const onSocketMessage = function (evt: MessageEvent) {
     const parsedEvent = JSON.parse(evt.data);
 
@@ -922,6 +936,7 @@
             onCreateComment={handleCheckinComment}
             onEditComment={handleCheckinCommentEdit}
             onDeleteComment={handleCommentDelete}
+            onCommentReaction={handleCommentReaction}
           />
         {/each}
       </div>

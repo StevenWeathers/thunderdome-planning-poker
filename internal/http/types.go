@@ -304,7 +304,9 @@ type CheckinDataSvc interface {
 	CheckinCreate(ctx context.Context, teamID string, userId string, checkinDate string, yesterday string, today string, blockers string, discuss string, goalsMet bool, workItems *thunderdome.CheckinWorkItemRefs) error
 	CheckinUpdate(ctx context.Context, teamID string, userId string, checkinId string, yesterday string, today string, blockers string, discuss string, goalsMet bool, workItems *thunderdome.CheckinWorkItemRefs) error
 	CheckinDelete(ctx context.Context, teamID string, userId string, checkinId string) error
-	CheckinComment(ctx context.Context, teamID string, checkinId string, userId string, comment string) error
+	CheckinComment(ctx context.Context, teamID string, checkinId string, userId string, comment string, parentID string) error
+	CheckinCommentReactionAdd(ctx context.Context, teamID string, commentID string, userID string, reaction string) error
+	CheckinCommentReactionDelete(ctx context.Context, teamID string, userID string, reactionID string) error
 	CheckinCommentEdit(ctx context.Context, teamID string, userId string, commentId string, comment string) error
 	CheckinCommentDelete(ctx context.Context, teamID string, userId string, commentId string) error
 	CheckinLastByUser(ctx context.Context, teamID string, userId string, date string) (*thunderdome.TeamCheckin, error)
@@ -592,6 +594,7 @@ type RetroDataSvc interface {
 	RetroGetByUser(userID string, limit int, offset int) ([]*thunderdome.Retro, int, error)
 	RetroConfirmFacilitator(retroID string, userID string) error
 	RetroGetUsers(retroID string) []*thunderdome.RetroUser
+	GetRetroMentionable(ctx context.Context, retroID string) ([]*thunderdome.RetroMentionable, error)
 	RetroGetCompletedEmailUsers(ctx context.Context, retroID string) ([]*thunderdome.RetroUser, error)
 	GetRetroFacilitators(retroID string) []string
 	RetroAddUser(retroID string, userID string) ([]*thunderdome.RetroUser, error)
@@ -622,7 +625,7 @@ type RetroDataSvc interface {
 	GetTeamRetroActions(teamID string, limit int, offset int, completed bool, excludeRetroID string) ([]*thunderdome.RetroAction, int, error)
 	GetTeamRetroTrends(ctx context.Context, teamID string, limit int) (thunderdome.RetroTrends, error)
 	GetUserRetroActions(userID string, teamID string, limit int, offset int, completed bool) ([]*thunderdome.RetroAction, int, error)
-	RetroActionCommentAdd(retroID string, actionID string, userID string, comment string) ([]*thunderdome.RetroAction, error)
+	RetroActionCommentAdd(retroID string, actionID string, userID string, comment string, parentID string) ([]*thunderdome.RetroAction, error)
 	RetroActionCommentEdit(retroID string, actionID string, commentID string, userID string, comment string) ([]*thunderdome.RetroAction, error)
 	RetroActionCommentDelete(retroID string, actionID string, commentID string, userID string) ([]*thunderdome.RetroAction, error)
 	RetroActionCommentReactionAdd(retroID string, actionID string, commentID string, userID string, reaction string) ([]*thunderdome.RetroAction, error)
@@ -646,7 +649,7 @@ type RetroDataSvc interface {
 	GetRetroVotes(retroID string) []*thunderdome.RetroVote
 	GroupUserVote(retroID string, groupID string, userID string) ([]*thunderdome.RetroVote, error)
 	GroupUserSubtractVote(retroID string, groupID string, userID string) ([]*thunderdome.RetroVote, error)
-	ItemCommentAdd(retroID string, itemID string, userID string, comment string) ([]*thunderdome.RetroItem, error)
+	ItemCommentAdd(retroID string, itemID string, userID string, comment string, parentID string) ([]*thunderdome.RetroItem, error)
 	ItemCommentEdit(retroID string, userID string, commentID string, comment string) ([]*thunderdome.RetroItem, error)
 	ItemCommentDelete(retroID string, userID string, commentID string) ([]*thunderdome.RetroItem, error)
 	ItemCommentReactionAdd(retroID string, commentID string, userID string, reaction string) ([]*thunderdome.RetroItem, error)

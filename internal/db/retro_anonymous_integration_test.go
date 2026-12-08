@@ -90,12 +90,12 @@ func TestRetroHiddenFeedbackRefusesComments(t *testing.T) {
 			itemID := items[0].ID
 			blocked := visibility != "visible"
 
-			_, err = retros.ItemCommentAdd(r.ID, itemID, authorID, "own")
+			_, err = retros.ItemCommentAdd(r.ID, itemID, authorID, "own", "")
 			assert.NoError(t, err, "the author may comment on their own")
 			_, err = retros.ItemReactionAdd(r.ID, itemID, authorID, "👍")
 			assert.NoError(t, err, "the author may react to their own")
 
-			_, err = retros.ItemCommentAdd(r.ID, itemID, otherID, "other")
+			_, err = retros.ItemCommentAdd(r.ID, itemID, otherID, "other", "")
 			if blocked {
 				assert.ErrorIs(t, err, thunderdome.ErrRetroItemNotAllowed)
 			} else {
@@ -111,7 +111,7 @@ func TestRetroHiddenFeedbackRefusesComments(t *testing.T) {
 			if blocked {
 				_, err = retros.RetroAdvancePhase(r.ID, "group")
 				require.NoError(t, err)
-				_, err = retros.ItemCommentAdd(r.ID, itemID, otherID, "other")
+				_, err = retros.ItemCommentAdd(r.ID, itemID, otherID, "other", "")
 				assert.NoError(t, err, "everyone may comment once brainstorm is over")
 			}
 		})

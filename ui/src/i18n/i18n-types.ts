@@ -376,6 +376,22 @@ type RootTranslation = {
 	 */
 	checkinCommentError: string
 	/**
+	 * B​e​ ​t​h​e​ ​f​i​r​s​t​ ​t​o​ ​s​h​a​r​e​ ​y​o​u​r​ ​t​h​o​u​g​h​t​s​ ​o​n​ ​t​h​i​s​ ​c​h​e​c​k​-​i​n​.
+	 */
+	checkinCommentsEmpty: string
+	/**
+	 * B​e​ ​t​h​e​ ​f​i​r​s​t​ ​t​o​ ​s​h​a​r​e​ ​y​o​u​r​ ​t​h​o​u​g​h​t​s​ ​o​n​ ​t​h​i​s​ ​r​e​t​r​o​ ​f​e​e​d​b​a​c​k​ ​i​t​e​m​.
+	 */
+	retroItemCommentsEmpty: string
+	/**
+	 * B​e​ ​t​h​e​ ​f​i​r​s​t​ ​t​o​ ​s​h​a​r​e​ ​y​o​u​r​ ​t​h​o​u​g​h​t​s​ ​o​n​ ​t​h​i​s​ ​r​e​t​r​o​ ​a​c​t​i​o​n​ ​i​t​e​m​.
+	 */
+	retroActionCommentsEmpty: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​c​o​m​m​e​n​t​ ​a​n​d​ ​a​n​y​ ​r​e​p​l​i​e​s​ ​t​o​ ​i​t​?
+	 */
+	commentDeleteThreadConfirm: string
+	/**
 	 * E​r​r​o​r​ ​c​h​e​c​k​i​n​g​ ​i​n
 	 */
 	checkinError: string
@@ -13017,6 +13033,22 @@ export type TranslationFunctions = {
 	 * Error commenting on check in
 	 */
 	checkinCommentError: () => LocalizedString
+	/**
+	 * Be the first to share your thoughts on this check-in.
+	 */
+	checkinCommentsEmpty: () => LocalizedString
+	/**
+	 * Be the first to share your thoughts on this retro feedback item.
+	 */
+	retroItemCommentsEmpty: () => LocalizedString
+	/**
+	 * Be the first to share your thoughts on this retro action item.
+	 */
+	retroActionCommentsEmpty: () => LocalizedString
+	/**
+	 * Delete this comment and any replies to it?
+	 */
+	commentDeleteThreadConfirm: () => LocalizedString
 	/**
 	 * Error checking in
 	 */

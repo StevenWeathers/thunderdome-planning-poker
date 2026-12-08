@@ -29,6 +29,7 @@
   import type { Watcher } from '../../types/user';
   import { provideViewOnly } from '../../components/global/viewOnly';
   import { provideShowAuthors } from '../../components/retro/showAuthors';
+  import { provideMentionable, type Mentionable } from '../../components/retro/mentionable';
   import { provideIssueLinks } from '../../components/integration/issueLinks';
   import SessionWorkItemBadge from '../../components/integration/SessionWorkItemBadge.svelte';
   import UserCard from '../../components/retro/UserCard.svelte';
@@ -107,6 +108,28 @@
   let watchers: Watcher[] = $state([]);
   provideViewOnly(() => viewOnly);
   provideShowAuthors(() => !retro.anonymousItems);
+  // everyone who joined the retro, there or not, and its team, can be mentioned in comments
+  let mentionable = $state<Mentionable[]>([]);
+  provideMentionable(() => mentionable);
+  let mentionableFor = '';
+  function getMentionable() {
+    Promise.resolve(xfetch(`/api/retros/${retroId}/mentionable`))
+      .then((res: Response) => res.json())
+      .then((result: { data?: Mentionable[] }) => {
+        mentionable = result.data ?? [];
+      })
+      .catch(() => {
+        // comments can still be written, only the names offered after @ are missing
+      });
+  }
+  // people join while the retro is under way, so the list is read again when the ones in it change
+  $effect(() => {
+    const joined = (retro.users ?? []).map(person => person.id).join(',');
+    if (!isLoading && joined !== mentionableFor) {
+      mentionableFor = joined;
+      untrack(getMentionable);
+    }
+  });
   // xfetch and the others are the same for the life of the page
   const issueLinks = provideIssueLinks(
     () => `/api/retros/${retroId}`,

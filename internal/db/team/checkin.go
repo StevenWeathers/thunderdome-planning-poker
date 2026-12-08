@@ -6,9 +6,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -51,7 +53,14 @@ func (d *CheckinService) CheckinList(ctx context.Context, teamID string, date st
  		COALESCE(tc.blockers, ''), coalesce(tc.discuss, ''),
 		tc.goals_met, tc.checkin_date, tc.created_date, tc.updated_date,
  		COALESCE(
-			json_agg(tcc ORDER BY tcc.created_date) FILTER (WHERE tcc.id IS NOT NULL), '[]'
+			json_agg(
+				to_jsonb(tcc) || jsonb_build_object('reactions', COALESCE((
+					SELECT json_agg(tccr ORDER BY tccr.created_date)
+					FROM thunderdome.team_checkin_comment_reaction tccr
+					WHERE tccr.comment_id = tcc.id
+				), '[]'::json))
+				ORDER BY tcc.created_date
+			) FILTER (WHERE tcc.id IS NOT NULL), '[]'
 		) AS comments
 		FROM thunderdome.team_checkin tc
 		LEFT JOIN thunderdome.users u ON tc.user_id = u.id
@@ -306,14 +315,25 @@ func (d *CheckinService) requireCheckinWrite(ctx context.Context, result sql.Res
 		checkinID, teamID, errCheckinNotFound, "REQUIRES_CHECKIN_OWNER")
 }
 
-// CheckinComment comments on a team checkin
+// CheckinComment comments on a team checkin, as a reply when it names the comment it is to. A reply goes under a
+// comment that started a thread, never under another reply. People it mentions, and the writer of the comment it
+// replies to, are notified.
 func (d *CheckinService) CheckinComment(
 	ctx context.Context,
 	teamID string,
 	checkinID string,
 	userID string,
 	comment string,
+	parentID string,
 ) error {
+	comment, err := sanitizeCheckinComment(comment)
+	if err != nil {
+		return err
+	}
+	if parentID != "" && !isUUID(parentID) {
+		return thunderdome.ErrCheckinCommentParentInvalid
+	}
+
 	var userCount int
 	// target user must be on team to comment on checkin
 	usrErr := d.DB.QueryRowContext(ctx, `SELECT count(user_id) FROM thunderdome.team_user
@@ -328,24 +348,64 @@ func (d *CheckinService) CheckinComment(
 		return errors.New("REQUIRES_TEAM_USER")
 	}
 
+	var parentUserID sql.NullString
+	if parentID != "" {
+		if err := d.DB.QueryRowContext(ctx,
+			`SELECT cc.user_id FROM thunderdome.team_checkin_comment cc
+			WHERE cc.id = $1 AND cc.checkin_id = $2 AND cc.parent_id IS NULL;`,
+			parentID, checkinID,
+		).Scan(&parentUserID); err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				return thunderdome.ErrCheckinCommentParentInvalid
+			}
+
+			return fmt.Errorf("checkin comment parent query error: %v", err)
+		}
+	}
+
 	result, err := d.DB.ExecContext(ctx, `
-		INSERT INTO thunderdome.team_checkin_comment (checkin_id, user_id, comment)
-		SELECT id, $2::uuid, $3 FROM thunderdome.team_checkin WHERE id = $1 AND team_id = $4;
+		INSERT INTO thunderdome.team_checkin_comment (checkin_id, user_id, comment, parent_id)
+		SELECT id, $2::uuid, $3, $5::uuid FROM thunderdome.team_checkin WHERE id = $1 AND team_id = $4;
 		`,
 		checkinID,
 		userID,
 		comment,
 		teamID,
+		nullIfEmpty(parentID),
 	)
 	if err != nil {
 		return fmt.Errorf("checkin comment query error: %v", err)
 	}
+	if err := requireRow(result, errCheckinNotFound); err != nil {
+		return err
+	}
 
-	return requireRow(result, errCheckinNotFound)
+	mentioned := sanitize.MentionedUserIDs(comment, thunderdome.CheckinCommentMaxMentions)
+	d.notifyComment(ctx, teamID, userID, thunderdome.NotificationTypeCheckinMentioned, mentioned)
+	if parentUserID.Valid {
+		d.notifyComment(ctx, teamID, userID, thunderdome.NotificationTypeCheckinReply,
+			without([]string{strings.ToLower(parentUserID.String)}, mentioned))
+	}
+
+	return nil
 }
 
 // CheckinCommentEdit edits a team checkin comment on behalf of its author or an admin
 func (d *CheckinService) CheckinCommentEdit(ctx context.Context, teamID string, userID string, commentID string, comment string) error {
+	comment, err := sanitizeCheckinComment(comment)
+	if err != nil {
+		return err
+	}
+
+	var before string
+	if err := d.DB.QueryRowContext(ctx,
+		`SELECT COALESCE(cc.comment, '') FROM thunderdome.team_checkin_comment cc
+		JOIN thunderdome.team_checkin c ON c.id = cc.checkin_id WHERE cc.id = $1 AND c.team_id = $2;`,
+		commentID, teamID,
+	).Scan(&before); err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return fmt.Errorf("checkin comment lookup query error: %v", err)
+	}
+
 	result, err := d.DB.ExecContext(ctx,
 		`UPDATE thunderdome.team_checkin_comment cc SET comment = $4, updated_date = NOW()
 		FROM thunderdome.team_checkin c
@@ -359,8 +419,16 @@ func (d *CheckinService) CheckinCommentEdit(ctx context.Context, teamID string, 
 	if err != nil {
 		return fmt.Errorf("checkin edit comment query error: %v", err)
 	}
+	if err := d.requireCommentWrite(ctx, result, teamID, commentID); err != nil {
+		return err
+	}
 
-	return d.requireCommentWrite(ctx, result, teamID, commentID)
+	// only those the edit newly mentions are told
+	d.notifyComment(ctx, teamID, userID, thunderdome.NotificationTypeCheckinMentioned,
+		without(sanitize.MentionedUserIDs(comment, thunderdome.CheckinCommentMaxMentions),
+			sanitize.MentionedUserIDs(before, thunderdome.CheckinCommentMaxMentions)))
+
+	return nil
 }
 
 // CheckinCommentDelete deletes a team checkin comment on behalf of its author or an admin

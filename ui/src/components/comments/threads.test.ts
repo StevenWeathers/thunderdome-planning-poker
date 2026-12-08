@@ -1,12 +1,10 @@
 import { describe, it, expect } from 'vitest';
 
-import { threadComments } from './comments';
-import type { StoryComment } from '../../types/storyboard';
+import { threadComments, type ThreadedComment } from './threads';
 
-const comment = (id: string, parent: string | null = null): StoryComment => ({
+const comment = (id: string, parent: string | null = null): ThreadedComment => ({
   id,
   comment: id,
-  story_id: 's',
   user_id: 'u',
   created_date: '2026-01-01T10:00:00Z',
   updated_date: '2026-01-01T10:00:00Z',
@@ -35,10 +33,10 @@ describe('threadComments', () => {
   });
 
   it('keeps comments without a parent field, as from before threads', () => {
-    const old = { ...comment('a') } as Partial<StoryComment>;
+    const old = { ...comment('a') } as Partial<ThreadedComment>;
     delete old.parent_id;
 
-    expect(threadComments([old as StoryComment])).toHaveLength(1);
+    expect(threadComments([old as ThreadedComment])).toHaveLength(1);
   });
 
   it('is empty without comments', () => {

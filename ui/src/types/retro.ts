@@ -65,6 +65,7 @@ export type RetroActionCommentReaction = {
 };
 
 export type RetroActionComment = {
+  parent_id?: string | null;
   comment: string;
   created_date: string;
   id: string;
@@ -84,6 +85,7 @@ export type RetroItemCommentReaction = {
 };
 
 export type RetroItemComment = {
+  parent_id?: string | null;
   comment: string;
   created_date: string;
   id: string;
