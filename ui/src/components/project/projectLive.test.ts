@@ -1,13 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { get } from 'svelte/store';
 import { watchProject } from './projectLive';
+import { itemDrags, startItemDrag } from '../workitem/itemDrags';
 
-const sockets: { url: string; options: any; close: ReturnType<typeof vi.fn> }[] = [];
+const sockets: { url: string; options: any; close: ReturnType<typeof vi.fn>; json: ReturnType<typeof vi.fn> }[] = [];
 
 vi.mock('../../lib/sockette', () => ({
   default: class {
     close = vi.fn();
+    json = vi.fn();
     constructor(url: string, options: any) {
-      sockets.push({ url, options, close: this.close });
+      sockets.push({ url, options, close: this.close, json: this.json });
     }
   },
 }));
@@ -23,6 +26,47 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+describe('who is dragging', () => {
+  it('shows who picked up an item, and drops them when they leave', () => {
+    const stop = watchProject('p1', vi.fn());
+    const drag = (userId: string, dragging: boolean) => ({
+      data: JSON.stringify({
+        type: 'item_dragging',
+        userId,
+        value: JSON.stringify({ itemId: 'i1', dragging, name: 'Ana' }),
+      }),
+    });
+
+    sockets[0].options.onmessage(drag('ana', true));
+    expect(get(itemDrags)).toEqual({ i1: { userId: 'ana', name: 'Ana' } });
+
+    sockets[0].options.onmessage({ data: JSON.stringify({ type: 'user_left', userId: 'ana', value: '' }) });
+    expect(get(itemDrags)).toEqual({});
+
+    sockets[0].options.onmessage(drag('ana', true));
+    sockets[0].options.onclose({ code: 1006 });
+    expect(get(itemDrags)).toEqual({});
+    stop();
+  });
+
+  it('lets others know of the own drag through the socket, until it is closed', () => {
+    const stop = watchProject('p1', vi.fn());
+    const { json } = sockets[0];
+
+    startItemDrag('i1');
+    expect(json).toHaveBeenCalledWith({
+      type: 'dragging_item',
+      value: JSON.stringify({ itemId: 'i1', dragging: true }),
+    });
+
+    stop();
+    expect(json).toHaveBeenLastCalledWith({
+      type: 'dragging_item',
+      value: JSON.stringify({ itemId: 'i1', dragging: false }),
+    });
+  });
 });
 
 describe('watching a project', () => {

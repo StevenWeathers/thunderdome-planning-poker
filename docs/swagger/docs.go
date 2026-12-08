@@ -26259,6 +26259,12 @@ const docTemplate = `{
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
+                    "409": {
+                        "description": "someone else is dragging the item",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
@@ -26502,6 +26508,12 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "someone else is dragging the item",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }

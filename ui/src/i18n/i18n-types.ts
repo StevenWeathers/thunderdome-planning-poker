@@ -7290,6 +7290,15 @@ type RootTranslation = {
 	 */
 	workItemRankError: string
 	/**
+	 * {​n​a​m​e​s​}​ ​m​o​v​i​n​g
+	 * @param {string} names
+	 */
+	workItemDraggingBy: RequiredParams<'names'>
+	/**
+	 * S​o​m​e​o​n​e​ ​e​l​s​e​ ​i​s​ ​m​o​v​i​n​g​ ​t​h​a​t​ ​w​o​r​k​ ​i​t​e​m​.
+	 */
+	workItemInUse: string
+	/**
 	 * D​e​l​e​t​e​ ​t​h​i​s​ ​w​o​r​k​ ​i​t​e​m​ ​a​n​d​ ​i​t​s​ ​h​i​s​t​o​r​y​?​ ​I​t​s​ ​c​h​i​l​d​ ​i​t​e​m​s​ ​a​r​e​ ​k​e​p​t​.
 	 */
 	workItemDeleteConfirm: string
@@ -19475,6 +19484,14 @@ export type TranslationFunctions = {
 	 * Couldn't move the work item.
 	 */
 	workItemRankError: () => LocalizedString
+	/**
+	 * {names} moving
+	 */
+	workItemDraggingBy: (arg: { names: string }) => LocalizedString
+	/**
+	 * Someone else is moving that work item.
+	 */
+	workItemInUse: () => LocalizedString
 	/**
 	 * Delete this work item and its history? Its child items are kept.
 	 */

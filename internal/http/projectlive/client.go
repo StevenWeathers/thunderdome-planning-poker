@@ -38,9 +38,11 @@ func (s *Service) ServeWs() http.HandlerFunc {
 			}
 		}
 
-		if !s.mayOpen(ctx, user, roomID) {
+		open, edit := s.access(ctx, user, roomID)
+		if !open {
 			return &wshub.AuthError{Code: 4005, Message: "PROJECT_MEMBERSHIP_REQUIRED"}
 		}
+		s.people.Store(personKey(roomID, user.ID), person{name: user.Name, mayDrag: edit})
 
 		sub := s.hub.NewSubscriber(c.Ws, user.ID, roomID)
 

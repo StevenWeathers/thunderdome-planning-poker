@@ -1828,6 +1828,8 @@ const pt: Translation = {
   workItemChildrenInvalid: 'Os itens filhos, inclusive os arquivados, não se encaixam nesse tipo.',
   workItemAssigneeInvalid: 'Um responsável não tem acesso ao projeto.',
   workItemRankError: 'Não foi possível mover o item.',
+  workItemDraggingBy: '{names:string} movendo',
+  workItemInUse: 'Outra pessoa está movendo esse item.',
   workItemDeleteConfirm: 'Excluir este item e seu histórico? Os itens filhos são mantidos.',
   workItemDeleted: 'Item excluído.',
   workItemDeleteError: 'Não foi possível excluir o item.',

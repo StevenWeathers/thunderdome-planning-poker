@@ -39,6 +39,7 @@ var workItemErrors = []struct {
 }{
 	{thunderdome.ErrItemLookupNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrItemNotFound, http.StatusNotFound, ENOTFOUND},
+	{thunderdome.ErrItemLocked, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrImageNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrCommentNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrCommentEmpty, http.StatusBadRequest, EINVALID},

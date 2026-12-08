@@ -73,6 +73,8 @@ var (
 	// ErrItemLookupRequired is returned when a change would leave no standard type, open status or final status
 	ErrItemLookupRequired = errors.New("ITEM_LOOKUP_REQUIRED")
 
+	// ErrItemLocked is returned when someone else is in the middle of dragging the work item
+	ErrItemLocked = errors.New("ITEM_LOCKED")
 	// ErrItemNotFound is returned when the project has no such work item
 	ErrItemNotFound = errors.New("ITEM_NOT_FOUND")
 	// ErrItemInvalid is returned when a work item field is missing or too long

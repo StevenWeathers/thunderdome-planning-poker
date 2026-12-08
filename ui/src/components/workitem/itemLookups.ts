@@ -170,6 +170,9 @@ export function workflowErrorMessage(code: string, LL: TranslationFunctions): st
   if (code === 'ITEM_TRANSITION_NOT_ALLOWED') {
     return LL.workItemTransitionNotAllowed();
   }
+  if (code === 'ITEM_LOCKED') {
+    return LL.workItemInUse();
+  }
   if (code.startsWith('ITEM_FIELDS_REQUIRED:')) {
     const fields = code
       .slice('ITEM_FIELDS_REQUIRED:'.length)

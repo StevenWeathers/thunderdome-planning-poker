@@ -145,6 +145,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	a.userSockets = []socketRevoker{pokerSvc, retroSvc, storyboardSvc, checkinSvc, projectLiveSvc}
 	a.teamSockets = []membershipRevoker{checkinSvc, projectLiveSvc}
 	a.projectLive = projectLiveSvc
+	a.projectDrags = projectLiveSvc
 
 	validate = validator.New()
 
@@ -1034,8 +1035,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}", projectUser(a.handleProjectItemUpdate()))
 		router.Handle("PATCH "+prefix+"/api/projects/{projectId}/items/{itemId}", projectUser(a.handleProjectItemPatch()))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}", projectUser(a.handleProjectItemDelete()))
-		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/rank", projectUser(a.handleProjectItemRank()))
-		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/move", projectUser(a.handleProjectItemMove()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/rank", projectUser(a.guardDrag(a.handleProjectItemRank())))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/move", projectUser(a.guardDrag(a.handleProjectItemMove())))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/history", projectUser(a.handleGetProjectItemHistory()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/archive", projectUser(a.handleProjectItemArchive()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/restore", projectUser(a.handleProjectItemRestore()))
@@ -1069,7 +1070,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/velocity", projectUser(a.handleGetProjectVelocity()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/cycle-time", projectUser(a.handleGetProjectCycleTime()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/timesheet", projectUser(a.handleGetProjectTimesheet()))
-		router.Handle("PUT "+prefix+"/api/projects/{projectId}/item-sprint", projectUser(a.handleProjectItemSprint()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/item-sprint", projectUser(a.guardDrag(a.handleProjectItemSprint())))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/blocked-items", projectUser(a.handleGetProjectBlockedItems()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/watch", projectUser(a.handleGetProjectItemWatch()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/watch", a.userOnly(a.projectReaderOnly(a.handleProjectItemWatch(true))))

@@ -154,6 +154,8 @@ type Service struct {
 	teamSockets []membershipRevoker
 	// projectLive tells those looking at a project when it changes, set by New
 	projectLive projectBroadcaster
+	// projectDrags holds the work items people are dragging, set by New
+	projectDrags projectDragLocks
 	// outbound calls other tools, set by New
 	outbound *http.Client
 	// passkeyLoginLimiter bounds the public requests that start a passkey login, set by New

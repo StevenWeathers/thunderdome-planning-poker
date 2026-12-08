@@ -1844,6 +1844,8 @@ const fr: Translation = {
   workItemChildrenInvalid: 'Ses éléments enfants, archivés compris, ne conviennent pas à ce type.',
   workItemAssigneeInvalid: "Une personne assignée n'a pas accès au projet.",
   workItemRankError: "Impossible de déplacer l'élément.",
+  workItemDraggingBy: '{names:string} déplace',
+  workItemInUse: "Quelqu'un d'autre déplace cet élément.",
   workItemDeleteConfirm: 'Supprimer cet élément et son historique ? Ses éléments enfants sont conservés.',
   workItemDeleted: 'Élément supprimé.',
   workItemDeleteError: "Impossible de supprimer l'élément.",

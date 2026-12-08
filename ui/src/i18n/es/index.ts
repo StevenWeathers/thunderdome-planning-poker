@@ -1828,6 +1828,8 @@ const es: Translation = {
   workItemChildrenInvalid: 'Sus elementos secundarios, incluidos los archivados, no encajan con ese tipo.',
   workItemAssigneeInvalid: 'Una persona asignada no tiene acceso al proyecto.',
   workItemRankError: 'No se pudo mover el elemento.',
+  workItemDraggingBy: '{names:string} moviendo',
+  workItemInUse: 'Otra persona está moviendo ese elemento.',
   workItemDeleteConfirm: '¿Eliminar este elemento y su historial? Sus elementos secundarios se conservan.',
   workItemDeleted: 'Elemento borrado.',
   workItemDeleteError: 'No se pudo borrar el elemento.',

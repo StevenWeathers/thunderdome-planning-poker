@@ -112,6 +112,8 @@
       notifications.danger($LL.sprintClosedError());
     } else if (code === 'SPRINT_ACTIVE') {
       notifications.danger($LL.sprintOtherActive());
+    } else if (code === 'ITEM_LOCKED') {
+      notifications.warning($LL.workItemInUse());
     } else {
       notifications.danger(fallback);
     }

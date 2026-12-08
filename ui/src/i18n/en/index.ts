@@ -1819,6 +1819,8 @@ const en: BaseTranslation = {
   workItemChildrenInvalid: "Its child items, archived ones included, don't fit that type.",
   workItemAssigneeInvalid: "An assignee doesn't have access to the project.",
   workItemRankError: "Couldn't move the work item.",
+  workItemDraggingBy: '{names:string} moving',
+  workItemInUse: 'Someone else is moving that work item.',
   workItemDeleteConfirm: 'Delete this work item and its history? Its child items are kept.',
   workItemDeleted: 'Work item deleted.',
   workItemDeleteError: "Couldn't delete the work item.",
