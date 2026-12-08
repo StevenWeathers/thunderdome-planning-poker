@@ -38,6 +38,10 @@ var (
 	ErrRetroActionDueDateInvalid = errors.New("RETRO_ACTION_DUE_DATE_INVALID")
 	// ErrRetroActionGroupInvalid is returned when an action item names a group that is not one of the retro's
 	ErrRetroActionGroupInvalid = errors.New("RETRO_ACTION_GROUP_INVALID")
+	// ErrRetroRotiInvalid is returned when a ROTI score is outside the scale
+	ErrRetroRotiInvalid = errors.New("RETRO_ROTI_INVALID")
+	// ErrRetroIcebreakerInvalid is returned when an icebreaker question is not one of the bank
+	ErrRetroIcebreakerInvalid = errors.New("RETRO_ICEBREAKER_INVALID")
 	// ErrRetroGroupInvalid is returned when grouping names a group that is not one of the retro's, or has nothing to do
 	ErrRetroGroupInvalid = errors.New("RETRO_GROUP_INVALID")
 	// ErrRetroPhaseLocked is returned when an action is refused because the retro is not in the phase it belongs to
@@ -127,8 +131,10 @@ type Retro struct {
 	Template       RetroTemplate `json:"template"`
 	TeamID         string        `json:"teamId" db:"team_id"`
 	TeamName       string        `json:"teamName"`
-	CreatedDate    string        `json:"createdDate" db:"created_date"`
-	UpdatedDate    string        `json:"updatedDate" db:"updated_date"`
+	// Roti is how worthwhile the team found the retro, shown once it is completed
+	Roti        RetroRoti `json:"roti"`
+	CreatedDate string    `json:"createdDate" db:"created_date"`
+	UpdatedDate string    `json:"updatedDate" db:"updated_date"`
 }
 
 // RetroItem can be a pro (went well/worked), con (needs improvement), or a question
@@ -410,3 +416,19 @@ func ParseRetroActionDueDate(dueDate string) (string, error) {
 
 	return parsed.Format(RetroActionDueDateLayout), nil
 }
+
+// The ROTI (return on time invested) scale, a score of 1 means the time was not worth it and 5 means very much so
+const (
+	RetroRotiMinScore = 1
+	RetroRotiMaxScore = 5
+)
+
+// RetroRoti is what the team scored the retro. Scores are not tied to people: Counts holds how many gave each score
+// from 1 up, and Mine the score of the person it is sent to, 0 when they gave none.
+type RetroRoti struct {
+	Counts []int `json:"counts"`
+	Mine   int   `json:"mine"`
+}
+
+// RetroIcebreakerCount is how many icebreaker questions the interface has, in its translations as retroIcebreaker0 on
+const RetroIcebreakerCount = 24

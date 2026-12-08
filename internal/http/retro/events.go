@@ -1060,3 +1060,53 @@ func (s *Service) ActionsRefresh(ctx context.Context, RetroID string, UserID str
 
 	return nil, msg, nil, false
 }
+
+// SubmitRoti keeps the score the user gave a completed retro, and tells everyone how the scores add up. Each person
+// is told only their own score, with their copy of the retro, so nobody is sent who scored what.
+func (s *Service) SubmitRoti(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
+	var rs struct {
+		Score int `json:"score"`
+	}
+	if err := json.Unmarshal([]byte(EventValue), &rs); err != nil {
+		return nil, nil, err, false
+	}
+
+	if err := s.requirePhase(ctx, RetroID, UserID, "completed"); err != nil {
+		return nil, nil, err, false
+	}
+	if err := s.RetroService.RetroSubmitRoti(ctx, RetroID, UserID, rs.Score); err != nil {
+		return nil, nil, err, false
+	}
+
+	roti, err := s.RetroService.GetRetroRoti(ctx, RetroID, "")
+	if err != nil {
+		return nil, nil, err, false
+	}
+	counts, _ := json.Marshal(struct {
+		Counts []int `json:"counts"`
+	}{roti.Counts})
+
+	return nil, wshub.CreateSocketEvent("roti_updated", string(counts), ""), nil, false
+}
+
+// ShowIcebreaker shows everyone an icebreaker question while the retro is being introduced, or takes it away with an
+// index of -1. The questions are in the interface, so only which one is sent, and nothing is kept.
+func (s *Service) ShowIcebreaker(ctx context.Context, RetroID string, UserID string, EventValue string) (any, []byte, error, bool) {
+	var rs struct {
+		Index int `json:"index"`
+	}
+	if err := json.Unmarshal([]byte(EventValue), &rs); err != nil {
+		return nil, nil, err, false
+	}
+	if rs.Index < -1 || rs.Index >= thunderdome.RetroIcebreakerCount {
+		return nil, nil, thunderdome.ErrRetroIcebreakerInvalid, false
+	}
+
+	if err := s.requirePhase(ctx, RetroID, UserID, "intro"); err != nil {
+		return nil, nil, err, false
+	}
+
+	shown, _ := json.Marshal(rs)
+
+	return nil, wshub.CreateSocketEvent("icebreaker_shown", string(shown), ""), nil, false
+}

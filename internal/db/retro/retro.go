@@ -286,6 +286,12 @@ func (d *Service) RetroGetByID(retroID string, userID string) (*thunderdome.Retr
 	b.Users = d.RetroGetUsers(retroID)
 	b.ActionItems = d.GetRetroActions(retroID)
 	b.Votes = d.GetRetroVotes(retroID)
+	// a score that can't be read leaves the retro without one, rather than failing to open it
+	roti, rotiErr := d.GetRetroRoti(context.Background(), retroID, userID)
+	if rotiErr != nil {
+		d.Logger.Error("get retro roti error", zap.Error(rotiErr), zap.String("retro_id", retroID))
+	}
+	b.Roti = roti
 
 	return b, nil
 }

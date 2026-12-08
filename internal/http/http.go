@@ -314,6 +314,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	issueRoutes(prefix+"/api/retros/{retroId}", "/actions/{actionId}", a.Config.FeatureRetro, a.retroUserOnly, retroSession)
 	if a.Config.FeatureRetro {
 		// a completed retro published as a page of a wiki, by a facilitator
+		// the next retro of a completed one, started by a facilitator
+		router.Handle("POST "+prefix+"/api/retros/{retroId}/next", a.userOnly(a.retroUserOnly(a.handleRetroNext())))
 		router.Handle("POST "+prefix+"/api/retros/{retroId}/pages", connections(a.retroUserOnly(a.handlePublishRetroPage())))
 	}
 	issueRoutes(prefix+"/api/storyboards/{storyboardId}", "/stories/{storyId}", a.Config.FeatureStoryboard,

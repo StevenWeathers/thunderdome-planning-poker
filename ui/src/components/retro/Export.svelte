@@ -6,6 +6,7 @@
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
   import ActionItemMeta from './ActionItemMeta.svelte';
+  import RotiSummary from './RotiSummary.svelte';
   import { retroExportFilename, retroToMarkdown, type ExportableRetro } from './retroMarkdown';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -31,6 +32,8 @@
   const markdown = () => retroToMarkdown(retro, $LL.actionItems(), {
       dueDate: $LL.retroActionDueDate(),
       fromGroup: $LL.retroActionFromGroup(),
+      rotiTitle: $LL.retroRotiHeading(),
+      rotiSummary: (average: string, count: number) => $LL.retroRotiSummary({ average, count }),
     });
 
   function downloadMarkdown() {
@@ -118,6 +121,14 @@
         {/each}
       </ul>
     </div>
+    {#if retro.roti}
+      <div class="hidden print:block mb-4 max-w-xl break-inside-avoid">
+        <h2 class="text-3xl font-rajdhani break-after-avoid">{$LL.retroRotiHeading()}</h2>
+        <div class="ps-12 text-lg">
+          <RotiSummary counts={retro.roti.counts} />
+        </div>
+      </div>
+    {/if}
   </div>
 </div>
 

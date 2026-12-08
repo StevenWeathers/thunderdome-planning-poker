@@ -1,10 +1,13 @@
 import type { RetroAction, RetroItem, RetroTemplateFormat } from '../../types/retro';
+import { rotiSummary } from './roti';
 
 export interface ExportableRetro {
   name: string;
   items: RetroItem[];
   actionItems: RetroAction[];
   template: { format: RetroTemplateFormat };
+  // how many gave each score, from 1 up
+  roti?: { counts: number[] };
 }
 
 // user text must read the same in a wiki as it did in the retro, so neutralize anything Markdown would interpret
@@ -21,6 +24,9 @@ const escapeText = (text: string) => text.split('\n').map(escapeLine).filter(Boo
 export interface ActionLabels {
   dueDate: string;
   fromGroup: string;
+  // the ROTI section is left out unless it has both its title and a way to say how the scores add up
+  rotiTitle?: string;
+  rotiSummary?: (average: string, count: number) => string;
 }
 
 export function retroToMarkdown(
@@ -55,6 +61,12 @@ export function retroToMarkdown(
   for (const { title, lines } of sections) {
     blocks.push(`## ${escapeText(title)}`);
     if (lines.length) blocks.push(lines.join('\n'));
+  }
+
+  const roti = rotiSummary(retro.roti?.counts);
+  if (labels.rotiTitle && labels.rotiSummary && roti.total > 0) {
+    blocks.push(`## ${escapeText(labels.rotiTitle)}`);
+    blocks.push(escapeText(labels.rotiSummary(roti.average, roti.total)));
   }
 
   return `${blocks.join('\n\n')}\n`;

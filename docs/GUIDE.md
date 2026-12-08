@@ -528,7 +528,10 @@ Facilitates an agile sprint retrospective.
 
 Retrospectives happen in phases. The first phase is the Prime Directive. You may edit or delete the retro at any time.
 
-1. Prime Directive
+1. Prime Directive  
+   While the Prime Directive is shown a facilitator can show an icebreaker, a question for the team to answer out loud
+   to warm up. **Show an icebreaker** picks one of 24 at random, **Shuffle** another, and everyone sees it. It is not
+   kept: it goes when the retro moves on, and someone who joins or reloads after it was shown does not see it.
 2. Brainstorm  
    Add comments. What went well? What needs improvement? I want to ask...
    You can edit or delete your own comments until the facilitator moves on. After that only a facilitator can edit or
@@ -558,6 +561,13 @@ Retrospectives happen in phases. The first phase is the Prime Directive. You may
    comments as they are made.
 7. Done  
    The results are listed by category, ready to export or publish to Confluence or a GitLab wiki. **Retro Board** shows the board the retro was run on.
+   Everyone scores how worthwhile the retro was, the return on time invested (ROTI), from 1, the time was not worth
+   it, to 5, very much worth it. Each person has one score and can change it. Everyone sees how the scores add up, the
+   average and how many gave each, but not who gave which. The result is in the export. A facilitator can **Start next
+   retro**, which makes a new retro with the same team, template and settings (votes, visibility, anonymity, discussion,
+   time limits and codes) under a name they choose, a trailing number counting up. Feedback and votes are not copied,
+   and the team's open action items are listed in its introduction as for any retro of the team. It is not added to
+   the projects of the first retro.
 
 ![Retrospective](img/retrospective.png)
 

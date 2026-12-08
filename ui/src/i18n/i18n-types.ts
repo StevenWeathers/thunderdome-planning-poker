@@ -2292,7 +2292,7 @@ type RootTranslation = {
 	 */
 	retroVoteHintCumulative: string
 	/**
-	 * V​o​t​e​ ​o​n​c​e​ ​p​e​r​ ​g​r​o​u​p​.​ ​S​e​l​e​c​t​ ​a​ ​v​o​t​e​d​ ​g​r​o​u​p​’​s​ ​b​u​t​t​o​n​ ​a​g​a​i​n​ ​t​o​ ​r​e​m​o​v​e​ ​y​o​u​r​ ​v​o​t​e​.
+	 * V​o​t​e​ ​o​n​c​e​ ​p​e​r​ ​g​r​o​u​p​.​ ​S​e​l​e​c​t​ ​a​ ​v​o​t​e​d​ ​g​r​o​u​p​'​s​ ​b​u​t​t​o​n​ ​a​g​a​i​n​ ​t​o​ ​r​e​m​o​v​e​ ​y​o​u​r​ ​v​o​t​e​.
 	 */
 	retroVoteHintSingle: string
 	/**
@@ -2487,6 +2487,175 @@ type RootTranslation = {
 	 * R​e​a​d​ ​m​o​r​e​ ​a​b​o​u​t​ ​t​h​e​ ​P​r​i​m​e​ ​D​i​r​e​c​t​i​v​e
 	 */
 	retroPrimeDirectiveLink: string
+	/**
+	 * I​c​e​b​r​e​a​k​e​r
+	 */
+	retroIcebreakerTitle: string
+	/**
+	 * S​h​o​w​ ​a​n​ ​i​c​e​b​r​e​a​k​e​r
+	 */
+	retroIcebreakerShow: string
+	/**
+	 * S​h​u​f​f​l​e
+	 */
+	retroIcebreakerShuffle: string
+	/**
+	 * H​i​d​e
+	 */
+	retroIcebreakerHide: string
+	/**
+	 * W​h​a​t​ ​i​s​ ​o​n​e​ ​w​o​r​d​ ​f​o​r​ ​h​o​w​ ​y​o​u​ ​a​r​e​ ​f​e​e​l​i​n​g​ ​t​o​d​a​y​?
+	 */
+	retroIcebreaker0: string
+	/**
+	 * W​h​a​t​ ​i​s​ ​s​o​m​e​t​h​i​n​g​ ​s​m​a​l​l​ ​t​h​a​t​ ​m​a​d​e​ ​y​o​u​ ​s​m​i​l​e​ ​t​h​i​s​ ​w​e​e​k​?
+	 */
+	retroIcebreaker1: string
+	/**
+	 * I​f​ ​t​h​i​s​ ​s​p​r​i​n​t​ ​w​e​r​e​ ​a​ ​m​o​v​i​e​,​ ​w​h​a​t​ ​w​o​u​l​d​ ​i​t​s​ ​t​i​t​l​e​ ​b​e​?
+	 */
+	retroIcebreaker2: string
+	/**
+	 * W​h​a​t​ ​i​s​ ​o​n​e​ ​t​h​i​n​g​ ​y​o​u​ ​l​e​a​r​n​e​d​ ​r​e​c​e​n​t​l​y​?
+	 */
+	retroIcebreaker3: string
+	/**
+	 * W​h​i​c​h​ ​s​o​n​g​ ​w​o​u​l​d​ ​b​e​ ​t​h​e​ ​s​o​u​n​d​t​r​a​c​k​ ​o​f​ ​y​o​u​r​ ​w​e​e​k​?
+	 */
+	retroIcebreaker4: string
+	/**
+	 * W​h​a​t​ ​w​a​s​ ​t​h​e​ ​b​e​s​t​ ​p​a​r​t​ ​o​f​ ​y​o​u​r​ ​w​e​e​k​ ​s​o​ ​f​a​r​?
+	 */
+	retroIcebreaker5: string
+	/**
+	 * W​h​a​t​ ​i​s​ ​o​n​e​ ​t​h​i​n​g​ ​y​o​u​ ​a​r​e​ ​l​o​o​k​i​n​g​ ​f​o​r​w​a​r​d​ ​t​o​?
+	 */
+	retroIcebreaker6: string
+	/**
+	 * I​f​ ​y​o​u​ ​c​o​u​l​d​ ​h​a​v​e​ ​a​n​y​ ​s​u​p​e​r​p​o​w​e​r​ ​f​o​r​ ​t​h​e​ ​n​e​x​t​ ​s​p​r​i​n​t​,​ ​w​h​a​t​ ​w​o​u​l​d​ ​i​t​ ​b​e​?
+	 */
+	retroIcebreaker7: string
+	/**
+	 * W​h​a​t​ ​i​s​ ​a​ ​s​m​a​l​l​ ​w​i​n​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​c​e​l​e​b​r​a​t​e​?
+	 */
+	retroIcebreaker8: string
+	/**
+	 * W​h​a​t​ ​i​s​ ​y​o​u​r​ ​f​a​v​o​r​i​t​e​ ​w​a​y​ ​t​o​ ​t​a​k​e​ ​a​ ​b​r​e​a​k​ ​f​r​o​m​ ​w​o​r​k​?
+	 */
+	retroIcebreaker9: string
+	/**
+	 * I​f​ ​t​h​i​s​ ​t​e​a​m​ ​w​e​r​e​ ​a​ ​b​a​n​d​,​ ​w​h​a​t​ ​w​o​u​l​d​ ​i​t​ ​b​e​ ​c​a​l​l​e​d​?
+	 */
+	retroIcebreaker10: string
+	/**
+	 * W​h​a​t​ ​i​s​ ​s​o​m​e​t​h​i​n​g​ ​y​o​u​ ​a​r​e​ ​g​r​a​t​e​f​u​l​ ​f​o​r​ ​t​h​i​s​ ​w​e​e​k​?
+	 */
+	retroIcebreaker11: string
+	/**
+	 * W​h​a​t​ ​i​s​ ​t​h​e​ ​b​e​s​t​ ​a​d​v​i​c​e​ ​y​o​u​ ​h​a​v​e​ ​e​v​e​r​ ​r​e​c​e​i​v​e​d​?
+	 */
+	retroIcebreaker12: string
+	/**
+	 * W​h​i​c​h​ ​w​e​a​t​h​e​r​ ​d​e​s​c​r​i​b​e​s​ ​y​o​u​r​ ​w​e​e​k​ ​b​e​s​t​?
+	 */
+	retroIcebreaker13: string
+	/**
+	 * W​h​a​t​ ​i​s​ ​o​n​e​ ​t​h​i​n​g​ ​t​h​a​t​ ​s​u​r​p​r​i​s​e​d​ ​y​o​u​ ​r​e​c​e​n​t​l​y​?
+	 */
+	retroIcebreaker14: string
+	/**
+	 * W​h​a​t​ ​s​k​i​l​l​ ​w​o​u​l​d​ ​y​o​u​ ​l​i​k​e​ ​t​o​ ​l​e​a​r​n​ ​n​e​x​t​?
+	 */
+	retroIcebreaker15: string
+	/**
+	 * W​h​a​t​ ​i​s​ ​y​o​u​r​ ​g​o​-​t​o​ ​s​n​a​c​k​ ​w​h​i​l​e​ ​w​o​r​k​i​n​g​?
+	 */
+	retroIcebreaker16: string
+	/**
+	 * I​f​ ​y​o​u​ ​c​o​u​l​d​ ​b​e​ ​a​n​y​w​h​e​r​e​ ​r​i​g​h​t​ ​n​o​w​,​ ​w​h​e​r​e​ ​w​o​u​l​d​ ​i​t​ ​b​e​?
+	 */
+	retroIcebreaker17: string
+	/**
+	 * W​h​a​t​ ​i​s​ ​o​n​e​ ​t​h​i​n​g​ ​a​ ​t​e​a​m​m​a​t​e​ ​d​i​d​ ​r​e​c​e​n​t​l​y​ ​t​h​a​t​ ​h​e​l​p​e​d​ ​y​o​u​?
+	 */
+	retroIcebreaker18: string
+	/**
+	 * W​h​a​t​ ​w​a​s​ ​t​h​e​ ​l​a​s​t​ ​t​h​i​n​g​ ​t​h​a​t​ ​m​a​d​e​ ​y​o​u​ ​l​a​u​g​h​ ​o​u​t​ ​l​o​u​d​?
+	 */
+	retroIcebreaker19: string
+	/**
+	 * W​h​i​c​h​ ​a​n​i​m​a​l​ ​b​e​s​t​ ​m​a​t​c​h​e​s​ ​y​o​u​r​ ​e​n​e​r​g​y​ ​t​o​d​a​y​?
+	 */
+	retroIcebreaker20: string
+	/**
+	 * W​h​a​t​ ​w​o​u​l​d​ ​y​o​u​ ​t​e​l​l​ ​y​o​u​r​ ​p​a​s​t​ ​s​e​l​f​ ​a​t​ ​t​h​e​ ​s​t​a​r​t​ ​o​f​ ​t​h​i​s​ ​s​p​r​i​n​t​?
+	 */
+	retroIcebreaker21: string
+	/**
+	 * W​h​a​t​ ​h​o​b​b​y​ ​d​o​ ​y​o​u​ ​w​i​s​h​ ​y​o​u​ ​h​a​d​ ​m​o​r​e​ ​t​i​m​e​ ​f​o​r​?
+	 */
+	retroIcebreaker22: string
+	/**
+	 * W​h​a​t​ ​i​s​ ​a​ ​t​i​n​y​ ​t​h​i​n​g​ ​t​h​a​t​ ​w​o​u​l​d​ ​m​a​k​e​ ​t​o​m​o​r​r​o​w​ ​b​e​t​t​e​r​?
+	 */
+	retroIcebreaker23: string
+	/**
+	 * H​o​w​ ​w​o​r​t​h​w​h​i​l​e​ ​w​a​s​ ​t​h​i​s​ ​r​e​t​r​o​?
+	 */
+	retroRotiTitle: string
+	/**
+	 * R​e​t​u​r​n​ ​o​n​ ​t​i​m​e​ ​i​n​v​e​s​t​e​d​ ​(​R​O​T​I​)
+	 */
+	retroRotiHeading: string
+	/**
+	 * 1​ ​m​e​a​n​s​ ​t​h​e​ ​t​i​m​e​ ​w​a​s​ ​n​o​t​ ​w​o​r​t​h​ ​i​t​,​ ​5​ ​m​e​a​n​s​ ​i​t​ ​w​a​s​ ​v​e​r​y​ ​m​u​c​h​ ​w​o​r​t​h​ ​i​t​.
+	 */
+	retroRotiHelp: string
+	/**
+	 * {​s​c​o​r​e​}​ ​o​u​t​ ​o​f​ ​5
+	 * @param {number} score
+	 */
+	retroRotiScore: RequiredParams<'score'>
+	/**
+	 * A​v​e​r​a​g​e​ ​{​a​v​e​r​a​g​e​}​ ​f​r​o​m​ ​{​c​o​u​n​t​}​ ​{​{​r​e​s​p​o​n​s​e​|​r​e​s​p​o​n​s​e​s​}​}
+	 * @param {unknown} average
+	 * @param {number} count
+	 */
+	retroRotiSummary: RequiredParams<'average' | 'count'>
+	/**
+	 * N​o​ ​s​c​o​r​e​s​ ​y​e​t
+	 */
+	retroRotiNone: string
+	/**
+	 * S​c​o​r​e​ ​{​s​c​o​r​e​}​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 * @param {number} score
+	 */
+	retroRotiBar: RequiredParams<'count' | 'score'>
+	/**
+	 * S​t​a​r​t​ ​n​e​x​t​ ​r​e​t​r​o
+	 */
+	retroNext: string
+	/**
+	 * S​t​a​r​t​ ​t​h​e​ ​n​e​x​t​ ​r​e​t​r​o
+	 */
+	retroNextTitle: string
+	/**
+	 * I​t​ ​k​e​e​p​s​ ​t​h​e​ ​s​a​m​e​ ​t​e​a​m​,​ ​t​e​m​p​l​a​t​e​ ​a​n​d​ ​s​e​t​t​i​n​g​s​.​ ​T​h​e​ ​t​e​a​m​'​s​ ​o​p​e​n​ ​a​c​t​i​o​n​ ​i​t​e​m​s​ ​s​h​o​w​ ​u​p​ ​i​n​ ​i​t​s​ ​i​n​t​r​o​d​u​c​t​i​o​n​.
+	 */
+	retroNextHelp: string
+	/**
+	 * N​a​m​e​ ​o​f​ ​t​h​e​ ​n​e​x​t​ ​r​e​t​r​o
+	 */
+	retroNextName: string
+	/**
+	 * S​t​a​r​t​ ​r​e​t​r​o
+	 */
+	retroNextCreate: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​t​a​r​t​ ​t​h​e​ ​n​e​x​t​ ​r​e​t​r​o​.
+	 */
+	retroNextError: string
 	/**
 	 * T​h​a​t​ ​a​c​t​i​o​n​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​c​o​m​p​l​e​t​e​d​.​ ​P​l​e​a​s​e​ ​t​r​y​ ​a​g​a​i​n​.
 	 */
@@ -14642,7 +14811,7 @@ export type TranslationFunctions = {
 	 */
 	retroVoteHintCumulative: () => LocalizedString
 	/**
-	 * Vote once per group. Select a voted group’s button again to remove your vote.
+	 * Vote once per group. Select a voted group's button again to remove your vote.
 	 */
 	retroVoteHintSingle: () => LocalizedString
 	/**
@@ -14821,6 +14990,170 @@ export type TranslationFunctions = {
 	 * Read more about the Prime Directive
 	 */
 	retroPrimeDirectiveLink: () => LocalizedString
+	/**
+	 * Icebreaker
+	 */
+	retroIcebreakerTitle: () => LocalizedString
+	/**
+	 * Show an icebreaker
+	 */
+	retroIcebreakerShow: () => LocalizedString
+	/**
+	 * Shuffle
+	 */
+	retroIcebreakerShuffle: () => LocalizedString
+	/**
+	 * Hide
+	 */
+	retroIcebreakerHide: () => LocalizedString
+	/**
+	 * What is one word for how you are feeling today?
+	 */
+	retroIcebreaker0: () => LocalizedString
+	/**
+	 * What is something small that made you smile this week?
+	 */
+	retroIcebreaker1: () => LocalizedString
+	/**
+	 * If this sprint were a movie, what would its title be?
+	 */
+	retroIcebreaker2: () => LocalizedString
+	/**
+	 * What is one thing you learned recently?
+	 */
+	retroIcebreaker3: () => LocalizedString
+	/**
+	 * Which song would be the soundtrack of your week?
+	 */
+	retroIcebreaker4: () => LocalizedString
+	/**
+	 * What was the best part of your week so far?
+	 */
+	retroIcebreaker5: () => LocalizedString
+	/**
+	 * What is one thing you are looking forward to?
+	 */
+	retroIcebreaker6: () => LocalizedString
+	/**
+	 * If you could have any superpower for the next sprint, what would it be?
+	 */
+	retroIcebreaker7: () => LocalizedString
+	/**
+	 * What is a small win you want to celebrate?
+	 */
+	retroIcebreaker8: () => LocalizedString
+	/**
+	 * What is your favorite way to take a break from work?
+	 */
+	retroIcebreaker9: () => LocalizedString
+	/**
+	 * If this team were a band, what would it be called?
+	 */
+	retroIcebreaker10: () => LocalizedString
+	/**
+	 * What is something you are grateful for this week?
+	 */
+	retroIcebreaker11: () => LocalizedString
+	/**
+	 * What is the best advice you have ever received?
+	 */
+	retroIcebreaker12: () => LocalizedString
+	/**
+	 * Which weather describes your week best?
+	 */
+	retroIcebreaker13: () => LocalizedString
+	/**
+	 * What is one thing that surprised you recently?
+	 */
+	retroIcebreaker14: () => LocalizedString
+	/**
+	 * What skill would you like to learn next?
+	 */
+	retroIcebreaker15: () => LocalizedString
+	/**
+	 * What is your go-to snack while working?
+	 */
+	retroIcebreaker16: () => LocalizedString
+	/**
+	 * If you could be anywhere right now, where would it be?
+	 */
+	retroIcebreaker17: () => LocalizedString
+	/**
+	 * What is one thing a teammate did recently that helped you?
+	 */
+	retroIcebreaker18: () => LocalizedString
+	/**
+	 * What was the last thing that made you laugh out loud?
+	 */
+	retroIcebreaker19: () => LocalizedString
+	/**
+	 * Which animal best matches your energy today?
+	 */
+	retroIcebreaker20: () => LocalizedString
+	/**
+	 * What would you tell your past self at the start of this sprint?
+	 */
+	retroIcebreaker21: () => LocalizedString
+	/**
+	 * What hobby do you wish you had more time for?
+	 */
+	retroIcebreaker22: () => LocalizedString
+	/**
+	 * What is a tiny thing that would make tomorrow better?
+	 */
+	retroIcebreaker23: () => LocalizedString
+	/**
+	 * How worthwhile was this retro?
+	 */
+	retroRotiTitle: () => LocalizedString
+	/**
+	 * Return on time invested (ROTI)
+	 */
+	retroRotiHeading: () => LocalizedString
+	/**
+	 * 1 means the time was not worth it, 5 means it was very much worth it.
+	 */
+	retroRotiHelp: () => LocalizedString
+	/**
+	 * {score} out of 5
+	 */
+	retroRotiScore: (arg: { score: number }) => LocalizedString
+	/**
+	 * Average {average} from {count} {{response|responses}}
+	 */
+	retroRotiSummary: (arg: { average: unknown, count: number }) => LocalizedString
+	/**
+	 * No scores yet
+	 */
+	retroRotiNone: () => LocalizedString
+	/**
+	 * Score {score}: {count}
+	 */
+	retroRotiBar: (arg: { count: number, score: number }) => LocalizedString
+	/**
+	 * Start next retro
+	 */
+	retroNext: () => LocalizedString
+	/**
+	 * Start the next retro
+	 */
+	retroNextTitle: () => LocalizedString
+	/**
+	 * It keeps the same team, template and settings. The team's open action items show up in its introduction.
+	 */
+	retroNextHelp: () => LocalizedString
+	/**
+	 * Name of the next retro
+	 */
+	retroNextName: () => LocalizedString
+	/**
+	 * Start retro
+	 */
+	retroNextCreate: () => LocalizedString
+	/**
+	 * Couldn't start the next retro.
+	 */
+	retroNextError: () => LocalizedString
 	/**
 	 * That action could not be completed. Please try again.
 	 */

@@ -70,6 +70,8 @@ type RetroDataSvc interface {
 	RetroActionAssigneeDelete(retroID string, actionID string, userID string) ([]*thunderdome.RetroAction, error)
 
 	CreateRetroItem(retroID string, userID string, itemType string, content string) ([]*thunderdome.RetroItem, error)
+	RetroSubmitRoti(ctx context.Context, retroID string, userID string, score int) error
+	GetRetroRoti(ctx context.Context, retroID string, userID string) (thunderdome.RetroRoti, error)
 	GroupRetroItem(retroID string, itemId string, groupId string) (thunderdome.RetroGroupMove, error)
 	RetroMergeGroups(retroID string, fromGroupID string, intoGroupID string) ([]*thunderdome.RetroItem, []*thunderdome.RetroGroup, error)
 	RetroUngroup(retroID string, groupID string) ([]*thunderdome.RetroItem, []*thunderdome.RetroGroup, error)
@@ -182,6 +184,8 @@ func New(
 		"phase_time_ran_out":           s.PhaseTimeout,
 		"phase_time_extend":            s.PhaseTimeExtend,
 		"focus_group":                  s.FocusGroup,
+		"roti_submit":                  s.SubmitRoti,
+		"icebreaker_show":              s.ShowIcebreaker,
 		"group_discussed":              s.GroupDiscussed,
 		"phase_all_ready":              s.PhaseAllReady,
 		"add_facilitator":              s.FacilitatorAdd,
@@ -222,6 +226,7 @@ func facilitatorOnlyEvents() map[string]struct{} {
 		"merge_groups":       {},
 		"ungroup":            {},
 		"group_discussed":    {},
+		"icebreaker_show":    {},
 		"phase_all_ready":    {},
 		"item_tag_add":       {},
 		"item_tag_remove":    {},

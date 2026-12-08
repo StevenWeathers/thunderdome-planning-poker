@@ -1455,6 +1455,15 @@ definitions:
     - maxVotes
     - retroName
     type: object
+  http.retroNextRequestBody:
+    properties:
+      retroName:
+        example: sprint 11 retro
+        maxLength: 256
+        type: string
+    required:
+    - retroName
+    type: object
   http.retroSettingsRequestBody:
     properties:
       allowCumulativeVoting:
@@ -4477,6 +4486,11 @@ definitions:
         items:
           type: string
         type: array
+      roti:
+        allOf:
+        - $ref: '#/definitions/thunderdome.RetroRoti'
+        description: Roti is how worthwhile the team found the retro, shown once it
+          is completed
       tagOptions:
         items:
           type: string
@@ -4673,6 +4687,15 @@ definitions:
       vote:
         maximum: 59
         minimum: 0
+        type: integer
+    type: object
+  thunderdome.RetroRoti:
+    properties:
+      counts:
+        items:
+          type: integer
+        type: array
+      mine:
         type: integer
     type: object
   thunderdome.RetroSettings:
@@ -27703,6 +27726,53 @@ paths:
       summary: Dismiss Issue Link
       tags:
       - integration
+  /retros/{retroId}/next:
+    post:
+      description: |-
+        for facilitators, starts a new retro from a completed one with the same team, template and settings, made
+        by the user. Its feedback, votes and action items are not copied, the open action items of the team are
+        carried over to the new retro's introduction as they are for any retro of the team. Projects are not copied.
+      parameters:
+      - description: the completed retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      - description: the name of the new retro
+        in: body
+        name: retro
+        required: true
+        schema:
+          $ref: '#/definitions/http.retroNextRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Retro'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Start Next Retro
+      tags:
+      - retro
   /retros/{retroId}/pages:
     post:
       description: |-
