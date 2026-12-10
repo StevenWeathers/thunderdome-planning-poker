@@ -22,7 +22,7 @@
   import type { StoryMove } from './focusStory';
   import { useViewOnly } from '../global/viewOnly';
   import { user } from '../../stores';
-  import { claimColor } from '../retro/claims';
+  import { claimColor } from '../../claims.svelte';
   import { appRoutes } from '../../config';
   import { useWorkshop } from './workshop.svelte';
   import type { StoryboardStory, StoryboardColumn, StoryboardGoal } from '../../types/storyboard';

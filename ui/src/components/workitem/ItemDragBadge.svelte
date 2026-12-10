@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { claimColor } from '../retro/claims';
+  import { claimColor } from '../../claims.svelte';
   import LL from '../../i18n/i18n-svelte';
   import type { ItemHolder } from './itemDrags';
 

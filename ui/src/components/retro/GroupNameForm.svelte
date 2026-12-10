@@ -2,7 +2,7 @@
   import { onDestroy } from 'svelte';
   import LL from '../../i18n/i18n-svelte';
   import { useViewOnly } from '../global/viewOnly';
-  import { CLAIM_HEARTBEAT_MS, type Claimer } from './claims';
+  import { createClaimSender, type Claimer } from '../../claims.svelte';
 
   interface Props {
     groupId?: string;
@@ -30,24 +30,19 @@
   }
 
   // claim the group while its name has focus, renewed since the server drops a claim that goes quiet
-  let heartbeat: ReturnType<typeof setInterval> | undefined;
-  const claim = () => JSON.stringify({ groupId });
+  const claim = createClaimSender((id, claiming) =>
+    sendSocketEvent(claiming ? 'group_edit_start' : 'group_edit_end', JSON.stringify({ groupId: id })),
+  );
 
   function startEditing() {
-    if (viewOnly() || heartbeat) {
+    if (viewOnly()) {
       return;
     }
-    sendSocketEvent('group_edit_start', claim());
-    heartbeat = setInterval(() => sendSocketEvent('group_edit_start', claim()), CLAIM_HEARTBEAT_MS);
+    claim.start(groupId);
   }
 
   function stopEditing() {
-    if (!heartbeat) {
-      return;
-    }
-    clearInterval(heartbeat);
-    heartbeat = undefined;
-    sendSocketEvent('group_edit_end', claim());
+    claim.end();
   }
 
   onDestroy(stopEditing);

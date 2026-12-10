@@ -1,7 +1,7 @@
 import Sockette from '../../lib/sockette';
 import { getWebsocketAddress } from '../../websocketUtil';
 import { liveProjectId, remoteItemsChanged } from '../workitem/itemModal';
-import { clearItemDrags, dropUserDrags, endItemDrag, setDragSender, setItemDrag } from '../workitem/itemDrags';
+import { endItemDrag, itemDrags, setDragSender, setItemDrag } from '../workitem/itemDrags';
 
 /** what changed in a project, as the server tells it */
 export type ProjectChange = {
@@ -75,7 +75,7 @@ export function watchProject(
         return;
       }
       if (track && message.type === 'user_left') {
-        dropUserDrags(message.userId ?? '');
+        itemDrags.dropUser(message.userId ?? '');
         return;
       }
       if (message.type !== 'changed') {
@@ -91,7 +91,7 @@ export function watchProject(
     onclose: (event: CloseEvent) => {
       // who was dragging what is unknown until it is connected again
       if (track) {
-        clearItemDrags();
+        itemDrags.clear();
       }
       // not allowed to look, or not signed in: there is nothing to keep trying for
       if (event.code === 4005 || event.code === 4001) {
@@ -108,7 +108,7 @@ export function watchProject(
     if (track) {
       endItemDrag();
       setDragSender(null);
-      clearItemDrags();
+      itemDrags.clear();
       liveProjectId.update(id => (id === projectId ? '' : id));
     }
     clearTimeout(timer);

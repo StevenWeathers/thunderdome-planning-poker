@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { get } from 'svelte/store';
 import { watchProject } from './projectLive';
 import { itemDrags, startItemDrag } from '../workitem/itemDrags';
 
@@ -40,14 +39,14 @@ describe('who is dragging', () => {
     });
 
     sockets[0].options.onmessage(drag('ana', true));
-    expect(get(itemDrags)).toEqual({ i1: { userId: 'ana', name: 'Ana' } });
+    expect(itemDrags.holders).toEqual({ i1: { userId: 'ana', name: 'Ana' } });
 
     sockets[0].options.onmessage({ data: JSON.stringify({ type: 'user_left', userId: 'ana', value: '' }) });
-    expect(get(itemDrags)).toEqual({});
+    expect(itemDrags.holders).toEqual({});
 
     sockets[0].options.onmessage(drag('ana', true));
     sockets[0].options.onclose({ code: 1006 });
-    expect(get(itemDrags)).toEqual({});
+    expect(itemDrags.holders).toEqual({});
     stop();
   });
 

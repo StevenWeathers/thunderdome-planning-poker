@@ -48,7 +48,8 @@
   import SubMenuItem from '../../components/global/SubMenuItem.svelte';
   import type { RetroAction } from '../../types/retro';
   import { buildTagSuggestions, setTagSuggestions } from '../../components/retro/retroTags';
-  import { CLAIM_TTL_MS, claimKey } from '../../components/retro/claims';
+  import { claimKey } from '../../components/retro/claims';
+  import { ClaimStore } from '../../claims.svelte';
 
   interface Props {
     retroId: any;
@@ -228,38 +229,14 @@
     return result;
   }
 
-  // who is moving which card or renaming which group, by claimKey. Anything not renewed in time is dropped, so a
-  // closed tab can't leave a card claimed.
-  let claims = $state<Record<string, string>>({});
-  const claimTimers = new Map<string, ReturnType<typeof setTimeout>>();
-
-  function clearClaim(key: string) {
-    clearTimeout(claimTimers.get(key));
-    claimTimers.delete(key);
-    delete claims[key];
-  }
+  // who is moving which card or renaming which group, by claimKey
+  const claims = new ClaimStore();
 
   function setClaim(key: string, userId: string) {
     // our own claim is only for the others to see
-    if (userId === $user.id) {
-      return;
+    if (userId !== $user.id) {
+      claims.set(key, { userId });
     }
-    clearTimeout(claimTimers.get(key));
-    claims[key] = userId;
-    claimTimers.set(
-      key,
-      setTimeout(() => clearClaim(key), CLAIM_TTL_MS),
-    );
-  }
-
-  function clearClaimsOf(userId: string) {
-    Object.keys(claims)
-      .filter(key => claims[key] === userId)
-      .forEach(clearClaim);
-  }
-
-  function clearAllClaims() {
-    Object.keys(claims).forEach(clearClaim);
   }
 
   // the server only tells the sender, and only with a code, why it refused an event
@@ -333,7 +310,7 @@
         viewOnly = true;
         break;
       case 'init':
-        clearAllClaims();
+        claims.clear();
         viewOnly = false;
         watchers = [];
         JoinPassRequired = false;
@@ -361,7 +338,7 @@
         const leftUser = retro.users.find(w => w.id === parsedEvent.userId);
         retro.users = JSON.parse(parsedEvent.value);
         handleDeparture(parsedEvent.userId);
-        clearClaimsOf(parsedEvent.userId);
+        claims.dropUser(parsedEvent.userId);
 
         if (leftUser) {
           notifications.danger($LL.retroUserLeft({ name: leftUser.name }));
@@ -369,7 +346,7 @@
         break;
       }
       case 'phase_updated':
-        clearAllClaims();
+        claims.clear();
         icebreakerIndex = -1;
         let r = JSON.parse(parsedEvent.value);
         retro.items = r.items;
@@ -421,7 +398,7 @@
         const idx = updatedItems.findIndex(item => {
           return item.id === parsedValue.id;
         });
-        clearClaim(claimKey('item', parsedValue.id));
+        claims.forget(claimKey('item', parsedValue.id));
         // the item may have been deleted by its author while the move was in flight
         if (idx !== -1) {
           updatedItems[idx].groupId = parsedValue.groupId;
@@ -432,7 +409,7 @@
       }
       case 'item_regrouped': {
         const { item, groups } = JSON.parse(parsedEvent.value);
-        clearClaim(claimKey('item', item.id));
+        claims.forget(claimKey('item', item.id));
         retro.groups = groups;
         retro.items = retro.items.map(i => (i.id === item.id ? { ...i, groupId: item.groupId } : i));
         groupedItems = organizeItemsByGroup();
@@ -441,7 +418,7 @@
       case 'groups_regrouped': {
         const { items, groups } = JSON.parse(parsedEvent.value);
         const groupOf = new Map<string, string>(items.map(i => [i.id, i.groupId]));
-        groupOf.forEach((_, id) => clearClaim(claimKey('item', id)));
+        groupOf.forEach((_, id) => claims.forget(claimKey('item', id)));
         retro.groups = groups;
         retro.items = retro.items.map(i => (groupOf.has(i.id) ? { ...i, groupId: groupOf.get(i.id) } : i));
         groupedItems = organizeItemsByGroup();
@@ -453,7 +430,7 @@
         const idx = updatedGroups.findIndex(group => {
           return group.id === parsedValue.id;
         });
-        clearClaim(claimKey('group', parsedValue.id));
+        claims.forget(claimKey('group', parsedValue.id));
         if (idx !== -1) {
           updatedGroups[idx].name = parsedValue.name;
           retro.groups = updatedGroups;
@@ -533,13 +510,13 @@
         setClaim(claimKey('item', JSON.parse(parsedEvent.value).itemId), parsedEvent.userId);
         break;
       case 'item_drag_ended':
-        clearClaim(claimKey('item', JSON.parse(parsedEvent.value).itemId));
+        claims.release(claimKey('item', JSON.parse(parsedEvent.value).itemId), parsedEvent.userId);
         break;
       case 'group_edit_started':
         setClaim(claimKey('group', JSON.parse(parsedEvent.value).groupId), parsedEvent.userId);
         break;
       case 'group_edit_ended':
-        clearClaim(claimKey('group', JSON.parse(parsedEvent.value).groupId));
+        claims.release(claimKey('group', JSON.parse(parsedEvent.value).groupId), parsedEvent.userId);
         break;
       case 'event_error':
         handleEventError(JSON.parse(parsedEvent.value));
@@ -601,7 +578,7 @@
 
   onDestroy(() => {
     departingUsers.forEach(timeout => clearTimeout(timeout));
-    claimTimers.forEach(timeout => clearTimeout(timeout));
+    claims.clear();
     if (ws) {
       ws.close();
     }
@@ -1226,7 +1203,7 @@
               {handleUngroup}
               {handleGroupNameChange}
               users={retro.users}
-              {claims}
+              claims={claims.holders}
               {sendSocketEvent}
               {isFacilitator}
               {columnColors}

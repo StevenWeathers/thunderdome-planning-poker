@@ -4,7 +4,7 @@ import { render } from 'vitest-browser-svelte';
 
 import { user } from '../../stores';
 import Retro from './Retro.svelte';
-import { CLAIM_TTL_MS } from '../../components/retro/claims';
+import { CLAIM_TTL_MS } from '../../claims.svelte';
 
 const socket = vi.hoisted(() => ({
   onmessage: (_: { data: string }) => {},
