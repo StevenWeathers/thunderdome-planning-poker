@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -45,7 +46,7 @@ func TestJourneyEvents(t *testing.T) {
 	newService := func() (*Service, *journeyStub) {
 		stub := &journeyStub{journey: thunderdome.NewStoryboardJourney()}
 
-		return &Service{StoryboardService: stub, states: newRoomStates()}, stub
+		return &Service{StoryboardService: stub, states: newRoomStates(), claims: wshub.NewClaims()}, stub
 	}
 
 	t.Run("showing the journey tells everyone", func(t *testing.T) {

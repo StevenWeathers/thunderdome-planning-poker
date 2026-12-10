@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -134,7 +135,7 @@ func TestItemsAreOnlyCreatedInBrainstorm(t *testing.T) {
 func TestGroupItemOnlyInGroupPhase(t *testing.T) {
 	s := &Service{
 		RetroService: &flowStub{guard: thunderdome.RetroPhaseGuard{Phase: "brainstorm"}},
-		claims:       newClaims(),
+		claims:       wshub.NewClaims(),
 	}
 
 	_, _, err, _ := s.GroupItem(context.Background(), "retro", "user", `{"itemId":"i","groupId":"g"}`)

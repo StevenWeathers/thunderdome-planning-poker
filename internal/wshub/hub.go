@@ -63,6 +63,7 @@ type Hub struct {
 	confirmParticipant        func(ctx context.Context, roomID string, userID string) error
 	redactor                  func(roomID string, userID string, data []byte) []byte
 	eventGuard                func(ctx context.Context, roomID string, userID string, eventType string) error
+	claims                    *Claims
 }
 
 // RequireParticipant makes every event, from a socket or the API, depend on the user being allowed to take part in
@@ -117,7 +118,14 @@ func NewHub(
 		facilitatorOnlyOperations: facilitatorOnlyOperations,
 		confirmFacilitator:        confirmFacilitator,
 		retreatUser:               retreatUser,
+		claims:                    NewClaims(),
 	}
+}
+
+// Claims returns the claims of the hub's rooms. A user's claims in a room are released when their last connection to
+// it closes.
+func (h *Hub) Claims() *Claims {
+	return h.claims
 }
 
 // Run starts the hub.
@@ -149,6 +157,10 @@ func (h *Hub) Run() {
 						delete(h.rooms, sub.RoomID)
 					}
 				}
+			}
+			// the connection may already be gone when it was disconnected or couldn't keep up
+			if !h.isConnected(sub.RoomID, sub.UserID) {
+				h.claims.ReleaseUser(sub.RoomID, sub.UserID)
 			}
 			if wasWatching {
 				h.send(sub.RoomID, h.watchersEvent(sub.RoomID))
@@ -226,6 +238,17 @@ func (h *Hub) send(roomID string, data []byte) {
 func (h *Hub) hasWatchers(roomID string) bool {
 	for conn := range h.rooms[roomID] {
 		if _, ok := h.watchers[conn]; ok {
+			return true
+		}
+	}
+
+	return false
+}
+
+// isConnected reports whether the user has any connection left in the room. Only Run may call it.
+func (h *Hub) isConnected(roomID string, userID string) bool {
+	for _, connectedUserID := range h.rooms[roomID] {
+		if connectedUserID == userID {
 			return true
 		}
 	}

@@ -409,7 +409,7 @@ func (s *Service) MoveStory(ctx context.Context, storyboardID string, userID str
 	placeBefore := goalObj["placeBefore"]
 
 	// someone else is mid drag with this story, their drop would be overwritten
-	if err := s.claims.check(storyboardID, storyID, userID); err != nil {
+	if err := s.checkStoryClaim(storyboardID, storyID, userID); err != nil {
 		return nil, nil, err, false
 	}
 
@@ -417,7 +417,7 @@ func (s *Service) MoveStory(ctx context.Context, storyboardID string, userID str
 	if err != nil {
 		return nil, nil, err, false
 	}
-	s.claims.release(storyboardID, storyID, userID)
+	s.claims.Release(storyboardID, storyID, userID)
 	updatedGoals, _ := json.Marshal(goals)
 	msg := wshub.CreateSocketEvent("story_moved", string(updatedGoals), "")
 
@@ -852,7 +852,7 @@ func (s *Service) AssignStoryRelease(ctx context.Context, storyboardID string, u
 		return nil, nil, err, false
 	}
 
-	if err := s.claims.check(storyboardID, input.StoryID, userID); err != nil {
+	if err := s.checkStoryClaim(storyboardID, input.StoryID, userID); err != nil {
 		return nil, nil, err, false
 	}
 
@@ -860,7 +860,7 @@ func (s *Service) AssignStoryRelease(ctx context.Context, storyboardID string, u
 	if err != nil {
 		return nil, nil, err, false
 	}
-	s.claims.release(storyboardID, input.StoryID, userID)
+	s.claims.Release(storyboardID, input.StoryID, userID)
 	updatedGoals, _ := json.Marshal(goals)
 
 	return nil, wshub.CreateSocketEvent("story_updated", string(updatedGoals), ""), nil, false

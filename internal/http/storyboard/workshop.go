@@ -395,10 +395,10 @@ func (s *Service) DraggingStory(ctx context.Context, storyboardID string, userID
 	}
 	if input.Dragging {
 		// clients send it again every few seconds while they hold the story, which keeps the claim alive
-		if err := s.claims.acquire(storyboardID, input.StoryID, userID); err != nil {
+		if err := s.claimStory(storyboardID, input.StoryID, userID); err != nil {
 			return nil, nil, err, false
 		}
-	} else if !s.claims.release(storyboardID, input.StoryID, userID) {
+	} else if !s.claims.Release(storyboardID, input.StoryID, userID) {
 		// nothing was held, there is nothing to tell
 		return nil, nil, nil, false
 	}

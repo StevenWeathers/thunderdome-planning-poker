@@ -49,7 +49,7 @@ func TestGroupItemTellsEveryoneOfGroupsItChanged(t *testing.T) {
 
 	t.Run("a move that changed no group is an item moved", func(t *testing.T) {
 		stub := &regroupStub{phase: "group", move: thunderdome.RetroGroupMove{Item: thunderdome.RetroItem{ID: itemA}}}
-		s := &Service{claims: newClaims(), RetroService: stub}
+		s := &Service{claims: wshub.NewClaims(), RetroService: stub}
 
 		_, msg, err, _ := s.GroupItem(ctx, retroA, "alice", body)
 
@@ -64,7 +64,7 @@ func TestGroupItemTellsEveryoneOfGroupsItChanged(t *testing.T) {
 			Groups:        []*thunderdome.RetroGroup{{ID: groupA, Name: "Deploys"}},
 			GroupsChanged: true,
 		}}
-		s := &Service{claims: newClaims(), RetroService: stub}
+		s := &Service{claims: wshub.NewClaims(), RetroService: stub}
 
 		_, msg, err, _ := s.GroupItem(ctx, retroA, "alice", body)
 
@@ -90,7 +90,7 @@ func TestMergeAndUngroupGroups(t *testing.T) {
 
 	t.Run("merging sends everyone the cards and groups", func(t *testing.T) {
 		stub := &regroupStub{phase: "group"}
-		s := &Service{claims: newClaims(), RetroService: stub}
+		s := &Service{claims: wshub.NewClaims(), RetroService: stub}
 
 		_, msg, err, _ := s.MergeGroups(ctx, retroA, "alice", merge)
 
@@ -105,7 +105,7 @@ func TestMergeAndUngroupGroups(t *testing.T) {
 
 	t.Run("ungrouping sends everyone the cards and groups", func(t *testing.T) {
 		stub := &regroupStub{phase: "group"}
-		s := &Service{claims: newClaims(), RetroService: stub}
+		s := &Service{claims: wshub.NewClaims(), RetroService: stub}
 
 		_, msg, err, _ := s.Ungroup(ctx, retroA, "alice", ungroup)
 
@@ -117,7 +117,7 @@ func TestMergeAndUngroupGroups(t *testing.T) {
 	for _, phase := range []string{"intro", "brainstorm", "vote", "discuss", "action", "completed"} {
 		t.Run("neither is allowed in the "+phase+" phase", func(t *testing.T) {
 			stub := &regroupStub{phase: phase}
-			s := &Service{claims: newClaims(), RetroService: stub}
+			s := &Service{claims: wshub.NewClaims(), RetroService: stub}
 
 			_, _, err, _ := s.MergeGroups(ctx, retroA, "alice", merge)
 			assert.ErrorIs(t, err, thunderdome.ErrRetroPhaseLocked)
@@ -130,7 +130,7 @@ func TestMergeAndUngroupGroups(t *testing.T) {
 
 	t.Run("a group someone is renaming is left alone", func(t *testing.T) {
 		stub := &regroupStub{phase: "group"}
-		s := &Service{claims: newClaims(), RetroService: stub}
+		s := &Service{claims: wshub.NewClaims(), RetroService: stub}
 		_, _, _, _ = s.GroupEditStart(ctx, retroA, "bob", ungroup)
 
 		_, _, err, _ := s.MergeGroups(ctx, retroA, "alice", merge)
