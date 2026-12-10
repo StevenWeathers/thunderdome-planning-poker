@@ -102,22 +102,10 @@ func (s *Service) GetUserNotifications(
 		WHERE n.user_id = $1 AND n.dismissed_date IS NULL
 			AND n.expire_date > CURRENT_TIMESTAMP
 			AND CASE
-			WHEN n.type = ANY($12::text[]) THEN $3::boolean AND EXISTS (
-				SELECT 1 FROM thunderdome.project_item i
-				JOIN thunderdome.project ON project.id = i.project_id
-				WHERE i.id = n.reference_id AND (u.type = 'ADMIN' OR `+project.VisibleTo("n.user_id")+`))
-			WHEN n.type = ANY($14::text[]) THEN EXISTS (
-				SELECT 1 FROM thunderdome.storyboard sb
-				WHERE sb.id = n.reference_id AND (u.type = 'ADMIN' OR COALESCE(sb.join_code, '') = '' OR EXISTS (
-					SELECT 1 FROM thunderdome.storyboard_user su WHERE su.storyboard_id = sb.id AND su.user_id = n.user_id)))
-			WHEN n.type = ANY($15::text[]) THEN EXISTS (
-				SELECT 1 FROM thunderdome.team_user tu
-				WHERE tu.team_id = n.reference_id AND tu.user_id = n.user_id)
-			WHEN n.type = ANY($16::text[]) THEN EXISTS (
-				SELECT 1 FROM thunderdome.retro rt
-				WHERE rt.id = n.reference_id AND (u.type = 'ADMIN' OR rt.owner_id = n.user_id
-					OR EXISTS (SELECT 1 FROM thunderdome.retro_user ru WHERE ru.retro_id = rt.id AND ru.user_id = n.user_id)
-					OR EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = rt.team_id AND tu.user_id = n.user_id)))
+			WHEN n.type = ANY($12::text[]) THEN $3::boolean AND `+itemAudience("u", "n.user_id", "n.reference_id")+`
+			WHEN n.type = ANY($14::text[]) THEN `+storyboardAudience("u", "n.user_id", "n.reference_id")+`
+			WHEN n.type = ANY($15::text[]) THEN `+checkinAudience("u", "n.user_id", "n.reference_id")+`
+			WHEN n.type = ANY($16::text[]) THEN `+retroAudience("u", "n.user_id", "n.reference_id")+`
 			ELSE CASE n.type
 			WHEN $5 THEN $2::boolean AND EXISTS (
 				SELECT 1 FROM thunderdome.organization_user_invite i

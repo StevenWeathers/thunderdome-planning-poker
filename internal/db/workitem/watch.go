@@ -3,46 +3,15 @@ package workitem
 import (
 	"context"
 	"database/sql"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
-
-// mentionPattern finds the people mentioned in sanitized HTML, where text can't pass itself off as a tag
-var mentionPattern = regexp.MustCompile(
-	`<span[^>]*\sdata-mention="([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})"`)
-
-// mentions gets the IDs of the people mentioned in a description or comment, each once
-func mentions(content string) []string {
-	var ids []string
-	for _, match := range mentionPattern.FindAllStringSubmatch(content, -1) {
-		id := strings.ToLower(match[1])
-		if len(ids) < thunderdome.ItemMaxMentions && !slices.Contains(ids, id) {
-			ids = append(ids, id)
-		}
-	}
-
-	return ids
-}
-
-// without gets the IDs that aren't in any of the others
-func without(ids []string, others ...[]string) []string {
-	var result []string
-	for _, id := range ids {
-		if !slices.ContainsFunc(others, func(other []string) bool { return slices.Contains(other, id) }) {
-			result = append(result, id)
-		}
-	}
-
-	return result
-}
 
 func valueIDs(values []thunderdome.ItemHistoryValue) []string {
 	ids := make([]string, 0, len(values))
@@ -99,46 +68,15 @@ func watchers(ctx context.Context, tx *sql.Tx, itemID string) ([]string, error) 
 	return ids, nil
 }
 
-// notify tells people about an item. Only registered users who can open its project are told, and never the one who
-// did it. A newer notice of a kind replaces the last one about the same item.
+// notify tells people about an item, within the transaction of the change it is about. Only registered users who can
+// open its project are told, and never the one who did it. A newer notice of a kind replaces the last one about the
+// same item.
 func notify(ctx context.Context, tx *sql.Tx, itemID string, actorID string, kind string, userIDs []string,
 	data map[string]string,
 ) error {
-	if len(userIDs) == 0 {
-		return nil
-	}
-	details := map[string]string{"actorId": actorID}
-	for key, value := range data {
-		details[key] = value
-	}
-	encoded, err := json.Marshal(details)
-	if err != nil {
-		return fmt.Errorf("encode item notification error: %w", err)
-	}
-
-	if _, err := tx.ExecContext(ctx,
-		// what is emailed is decided here, by who verified an email and what they chose, and sent by the email sender
-		`INSERT INTO thunderdome.notification (user_id, type, reference_id, data, email_pending)
-		SELECT u.id, $3::text, i.id, $4::jsonb,
-			COALESCE(u.email, '') <> '' AND u.verified AND u.disabled IS NOT TRUE AND COALESCE((
-				SELECT CASE $6::text WHEN 'assigned' THEN p.assigned WHEN 'mentioned' THEN p.mentioned
-					WHEN 'replies' THEN p.replies ELSE p.watched END
-				FROM thunderdome.user_item_email_preference p WHERE p.user_id = u.id), true)
-		FROM thunderdome.project_item i
-		JOIN thunderdome.project ON project.id = i.project_id
-		JOIN thunderdome.users u ON u.id = ANY($5::text[]::uuid[])
-		WHERE i.id = $1 AND u.id IS DISTINCT FROM NULLIF($2, '')::uuid AND u.type <> 'GUEST'
-			AND (u.type = 'ADMIN' OR `+project.VisibleTo("u.id")+`)
-		ON CONFLICT (user_id, type, reference_id, target_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
-			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL,
-			email_pending = EXCLUDED.email_pending, email_attempts = 0, email_last_attempt_date = NULL,
-			email_last_error = ''`,
-		itemID, actorID, kind, string(encoded), userIDs, thunderdome.ItemEmailGroup(kind),
-	); err != nil {
-		return fmt.Errorf("notify of item error: %w", err)
-	}
-
-	return nil
+	return notification.Notify(ctx, tx, notification.Notice{
+		Type: kind, ReferenceID: itemID, ActorID: actorID, Data: data,
+	}, userIDs)
 }
 
 // statusDetails describes a status so that a notification can name it in the reader's language
@@ -165,7 +103,7 @@ func tellStatus(ctx context.Context, tx *sql.Tx, itemID string, actorID string, 
 		return err
 	}
 
-	return notify(ctx, tx, itemID, actorID, thunderdome.NotificationTypeItemStatus, without(ids, told...),
+	return notify(ctx, tx, itemID, actorID, thunderdome.NotificationTypeItemStatus, notification.Without(ids, told...),
 		statusDetails(status))
 }
 
@@ -185,11 +123,11 @@ func tellOfSave(ctx context.Context, tx *sql.Tx, itemID string, actorID string, 
 		return fmt.Errorf("read item description error: %w", err)
 	}
 
-	assigned := without(valueIDs(after[thunderdome.ItemHistoryAssignees]),
+	assigned := notification.Without(valueIDs(after[thunderdome.ItemHistoryAssignees]),
 		valueIDs(before[thunderdome.ItemHistoryAssignees]))
-	reporter := without(valueIDs(after[thunderdome.ItemHistoryReporter]),
+	reporter := notification.Without(valueIDs(after[thunderdome.ItemHistoryReporter]),
 		valueIDs(before[thunderdome.ItemHistoryReporter]))
-	mentioned := without(mentions(description), mentions(oldDescription))
+	mentioned := notification.NewlyMentioned(description, oldDescription, thunderdome.ItemMaxMentions)
 
 	if err := watch(ctx, tx, itemID, reporter, false); err != nil {
 		return err
@@ -201,7 +139,7 @@ func tellOfSave(ctx context.Context, tx *sql.Tx, itemID string, actorID string, 
 		return err
 	}
 	if err := notify(ctx, tx, itemID, actorID, thunderdome.NotificationTypeItemMentioned,
-		without(mentioned, assigned), nil); err != nil {
+		notification.Without(mentioned, assigned), nil); err != nil {
 		return err
 	}
 	if before == nil {
@@ -216,7 +154,7 @@ func tellOfSave(ctx context.Context, tx *sql.Tx, itemID string, actorID string, 
 func tellOfComment(ctx context.Context, tx *sql.Tx, itemID string, actorID string, commentID string, content string,
 	oldContent string, isNew bool,
 ) error {
-	mentioned := without(mentions(content), mentions(oldContent))
+	mentioned := notification.NewlyMentioned(content, oldContent, thunderdome.ItemMaxMentions)
 	data := map[string]string{"commentId": commentID}
 
 	if isNew {
@@ -247,7 +185,7 @@ func tellOfComment(ctx context.Context, tx *sql.Tx, itemID string, actorID strin
 		return fmt.Errorf("find comment replied to error: %w", err)
 	}
 	if author.Valid {
-		repliedTo = without([]string{author.String}, mentioned)
+		repliedTo = notification.Without([]string{author.String}, mentioned)
 	}
 	if err := notify(ctx, tx, itemID, actorID, thunderdome.NotificationTypeItemReply, repliedTo, data); err != nil {
 		return err
@@ -259,7 +197,7 @@ func tellOfComment(ctx context.Context, tx *sql.Tx, itemID string, actorID strin
 	}
 
 	return notify(ctx, tx, itemID, actorID, thunderdome.NotificationTypeItemComment,
-		without(ids, mentioned, repliedTo), data)
+		notification.Without(ids, mentioned, repliedTo), data)
 }
 
 // tellOfTree tells the watchers of the items archived or restored together, each of them once: about the item the

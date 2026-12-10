@@ -8,7 +8,6 @@ import (
 	"slices"
 	"time"
 
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -81,7 +80,7 @@ func (s *Service) ItemEmailClaim(
 			COALESCE(c.data->>'itemId', ''), COALESCE(c.data->>'actionId', '')
 		FROM claimed c
 		JOIN thunderdome.users u ON u.id = c.user_id
-		LEFT JOIN thunderdome.project_item i ON i.id = c.reference_id AND c.type <> $6
+		LEFT JOIN thunderdome.project_item i ON i.id = c.reference_id AND c.type = ANY($10::text[])
 		LEFT JOIN thunderdome.project ON project.id = i.project_id
 		LEFT JOIN thunderdome.roadmap r ON r.id = c.reference_id AND c.type = $6
 		LEFT JOIN thunderdome.storyboard sb ON sb.id = c.reference_id AND c.type = ANY($7::text[])
@@ -90,23 +89,19 @@ func (s *Service) ItemEmailClaim(
 		LEFT JOIN thunderdome.retro rt ON rt.id = c.reference_id AND c.type = ANY($9::text[])
 		LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(c.data->>'actorId', '')::uuid
 		WHERE u.disabled IS NOT TRUE AND COALESCE(u.email, '') <> ''
-			AND ((i.id IS NOT NULL AND (u.type = 'ADMIN' OR `+project.VisibleTo("c.user_id")+`))
+			AND ((i.id IS NOT NULL AND `+itemAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (r.id IS NOT NULL AND (u.type = 'ADMIN' OR c.user_id IN (`+roadmapAdmins+`)
 					OR `+roadmapReader("c.user_id")+`))
-				OR (sb.id IS NOT NULL AND (u.type = 'ADMIN' OR COALESCE(sb.join_code, '') = '' OR EXISTS (
-					SELECT 1 FROM thunderdome.storyboard_user su WHERE su.storyboard_id = sb.id AND su.user_id = c.user_id)))
-					OR (tm.id IS NOT NULL AND (u.type = 'ADMIN' OR EXISTS (
-						SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = tm.id AND tu.user_id = c.user_id)))
-					OR (rt.id IS NOT NULL AND (u.type = 'ADMIN' OR rt.owner_id = c.user_id
-						OR EXISTS (SELECT 1 FROM thunderdome.retro_user ru WHERE ru.retro_id = rt.id AND ru.user_id = c.user_id)
-						OR EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = rt.team_id AND tu.user_id = c.user_id))))
+				OR (sb.id IS NOT NULL AND `+storyboardAudience("u", "c.user_id", "c.reference_id")+`)
+				OR (tm.id IS NOT NULL AND `+checkinAudience("u", "c.user_id", "c.reference_id")+`)
+				OR (rt.id IS NOT NULL AND `+retroAudience("u", "c.user_id", "c.reference_id")+`))
 		ORDER BY c.id`,
 		maxAttempts, fmt.Sprintf("%d seconds", int(retryDelay.Seconds())), limit,
 		append(slices.Concat(thunderdome.ItemNotificationTypes, thunderdome.StoryboardNotificationTypes,
 			thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes),
 			thunderdome.NotificationTypeRoadmapHealth), itemEmailMaxAge,
 		thunderdome.NotificationTypeRoadmapHealth, thunderdome.StoryboardNotificationTypes,
-		thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes,
+		thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ItemNotificationTypes,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("item email claim query error: %w", err)

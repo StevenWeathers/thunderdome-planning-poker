@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -380,11 +380,11 @@ func (d *CheckinService) CheckinComment(
 		return err
 	}
 
-	mentioned := sanitize.MentionedUserIDs(comment, thunderdome.CheckinCommentMaxMentions)
+	mentioned := notification.Mentioned(comment, thunderdome.CheckinCommentMaxMentions)
 	d.notifyComment(ctx, teamID, userID, thunderdome.NotificationTypeCheckinMentioned, mentioned, checkinID)
 	if parentUserID.Valid {
 		d.notifyComment(ctx, teamID, userID, thunderdome.NotificationTypeCheckinReply,
-			without([]string{strings.ToLower(parentUserID.String)}, mentioned), checkinID)
+			notification.Without([]string{strings.ToLower(parentUserID.String)}, mentioned), checkinID)
 	}
 
 	return nil
@@ -425,8 +425,7 @@ func (d *CheckinService) CheckinCommentEdit(ctx context.Context, teamID string, 
 
 	// only those the edit newly mentions are told
 	d.notifyComment(ctx, teamID, userID, thunderdome.NotificationTypeCheckinMentioned,
-		without(sanitize.MentionedUserIDs(comment, thunderdome.CheckinCommentMaxMentions),
-			sanitize.MentionedUserIDs(before, thunderdome.CheckinCommentMaxMentions)), checkinID)
+		notification.NewlyMentioned(comment, before, thunderdome.CheckinCommentMaxMentions), checkinID)
 
 	return nil
 }

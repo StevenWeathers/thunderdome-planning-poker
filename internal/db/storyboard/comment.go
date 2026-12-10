@@ -3,16 +3,14 @@ package storyboard
 import (
 	"context"
 	"database/sql"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"regexp"
-	"slices"
 	"strings"
 	"unicode/utf8"
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -21,23 +19,6 @@ import (
 const maxReactionLength = 32
 
 var defaultCommentPolicy = sanitize.RichTextPolicy()
-
-// mentionPattern finds the people mentioned in sanitized HTML, where text can't pass itself off as a tag
-var mentionPattern = regexp.MustCompile(
-	`<span[^>]*\sdata-mention="([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})"`)
-
-// commentMentions gets the IDs of the people mentioned in a comment, each once
-func commentMentions(content string) []string {
-	ids := make([]string, 0)
-	for _, match := range mentionPattern.FindAllStringSubmatch(content, -1) {
-		id := strings.ToLower(match[1])
-		if len(ids) < thunderdome.StoryboardCommentMaxMentions && !slices.Contains(ids, id) {
-			ids = append(ids, id)
-		}
-	}
-
-	return ids
-}
 
 // sanitizeComment cleans the HTML of a comment and checks that something is left to say
 func (d *Service) sanitizeComment(comment string) (string, error) {
@@ -97,11 +78,11 @@ func (d *Service) AddStoryComment(storyboardID string, userID string, storyID st
 		return nil, fmt.Errorf("storyboard story comment add query error: %w", err)
 	}
 
-	mentioned := commentMentions(comment)
+	mentioned := notification.Mentioned(comment, thunderdome.StoryboardCommentMaxMentions)
 	d.notifyComment(ctx, storyboardID, storyID, userID, thunderdome.NotificationTypeStoryboardMentioned, mentioned)
 	if parentUserID.Valid {
 		d.notifyComment(ctx, storyboardID, storyID, userID, thunderdome.NotificationTypeStoryboardReply,
-			without([]string{strings.ToLower(parentUserID.String)}, mentioned))
+			notification.Without([]string{strings.ToLower(parentUserID.String)}, mentioned))
 	}
 
 	return d.GetStoryboardGoals(storyboardID), nil
@@ -138,54 +119,18 @@ func (d *Service) EditStoryComment(storyboardID string, userID string, commentID
 	}
 
 	d.notifyComment(ctx, storyboardID, storyID, userID, thunderdome.NotificationTypeStoryboardMentioned,
-		without(commentMentions(comment), commentMentions(before)))
+		notification.NewlyMentioned(comment, before, thunderdome.StoryboardCommentMaxMentions))
 
 	return d.GetStoryboardGoals(storyboardID), nil
 }
 
-// without gets what is in ids and not in the others
-func without(ids []string, others []string) []string {
-	result := make([]string, 0, len(ids))
-	for _, id := range ids {
-		if !slices.Contains(others, id) {
-			result = append(result, id)
-		}
-	}
-
-	return result
-}
-
-// notifyComment tells people about a comment on a story. Only registered users who can open the storyboard are told,
-// and never the one who wrote it. A newer notice of a kind replaces the last one about the same storyboard. A failure
-// is logged and not returned, as the comment is already saved.
+// notifyComment tells people about a comment on a story. Each story keeps its own notice, and the link opens its
+// comments. A failure is logged and not returned, as the comment is already saved.
 func (d *Service) notifyComment(ctx context.Context, storyboardID string, storyID string, actorID string, kind string, userIDs []string) {
-	if len(userIDs) == 0 {
-		return
-	}
-	encoded, err := json.Marshal(map[string]string{"actorId": actorID, "storyId": storyID})
-	if err != nil {
-		d.Logger.Error("encode storyboard notification error", zap.Error(err))
-		return
-	}
-
-	if _, err := d.DB.ExecContext(ctx,
-		// what is emailed is decided here, by who verified an email and what they chose, and sent by the email sender
-		`INSERT INTO thunderdome.notification (user_id, type, reference_id, data, email_pending)
-		SELECT u.id, $3::text, s.id, $4::jsonb,
-			COALESCE(u.email, '') <> '' AND u.verified AND u.disabled IS NOT TRUE AND COALESCE((
-				SELECT CASE $6::text WHEN 'mentioned' THEN p.mentioned ELSE p.replies END
-				FROM thunderdome.user_item_email_preference p WHERE p.user_id = u.id), true)
-		FROM thunderdome.storyboard s
-		JOIN thunderdome.users u ON u.id = ANY($5::text[]::uuid[])
-		WHERE s.id = $1 AND u.id IS DISTINCT FROM NULLIF($2, '')::uuid AND u.type <> 'GUEST'
-			AND (u.type = 'ADMIN' OR COALESCE(s.join_code, '') = '' OR EXISTS (
-				SELECT 1 FROM thunderdome.storyboard_user su WHERE su.storyboard_id = s.id AND su.user_id = u.id))
-		ON CONFLICT (user_id, type, reference_id, target_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
-			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL,
-			email_pending = EXCLUDED.email_pending, email_attempts = 0, email_last_attempt_date = NULL,
-			email_last_error = ''`,
-		storyboardID, actorID, kind, string(encoded), userIDs, thunderdome.ItemEmailGroup(kind),
-	); err != nil {
+	if err := notification.Notify(ctx, d.DB, notification.Notice{
+		Type: kind, ReferenceID: storyboardID, TargetID: storyID, ActorID: actorID,
+		Data: map[string]string{"storyId": storyID},
+	}, userIDs); err != nil {
 		d.Logger.Error("notify of storyboard comment error", zap.Error(err), zap.String("storyboard_id", storyboardID))
 	}
 }

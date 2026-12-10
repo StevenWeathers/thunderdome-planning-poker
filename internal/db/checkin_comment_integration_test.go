@@ -201,6 +201,24 @@ func TestCheckinComments(t *testing.T) {
 		assert.True(t, found, "the mention is queued to be emailed")
 	})
 
+	t.Run("an admin who leaves the team is no longer emailed, as they are no longer told", func(t *testing.T) {
+		checkinID := checkin(t)
+		admin := insert(`INSERT INTO thunderdome.users (name, type, email, verified) VALUES ('admin', 'ADMIN', 'admin@example.com', true)
+			RETURNING id`)
+		exec(`INSERT INTO thunderdome.team_user (team_id, user_id, role) VALUES ($1, $2, 'MEMBER')`, teamID, admin)
+		require.NoError(t, svc.CheckinComment(ctx, teamID, checkinID, author, mention(admin), ""))
+		require.Len(t, listed(admin), 1)
+
+		exec(`DELETE FROM thunderdome.team_user WHERE team_id = $1 AND user_id = $2`, teamID, admin)
+
+		assert.Empty(t, listed(admin))
+		queued, err := notifications.ItemEmailClaim(ctx, 5, time.Minute, 500)
+		require.NoError(t, err)
+		for _, q := range queued {
+			assert.NotEqual(t, "admin@example.com", q.UserEmail)
+		}
+	})
+
 	t.Run("a reply notifies the writer it answers once, and an edit only those it newly mentions", func(t *testing.T) {
 		checkinID := checkin(t)
 		require.NoError(t, svc.CheckinComment(ctx, teamID, checkinID, author, `<p>root</p>`, ""))

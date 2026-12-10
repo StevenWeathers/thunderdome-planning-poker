@@ -24,3 +24,24 @@ A **User**'s short-lived, exclusive hold on one thing in a live room, such as a 
 they are renaming, or a storyboard story or project work item they are moving. Others can't change it until the claim
 is released or lapses.
 _Avoid_: Hold, lock, drag
+
+### Comments
+
+**Comment**:
+A rich-text message a **User** writes on a retro item, retro action, storyboard story, check-in or project work item.
+_Avoid_: Note, message
+
+**Reply**:
+A **Comment** on another top-level **Comment**. Replies are one level deep.
+_Avoid_: Sub-comment, child comment
+
+**Reaction**:
+An emoji a **User** adds to a **Comment**, at most once per emoji.
+
+**Mention**:
+A reference to a **User** inside a **Comment**, which notifies them.
+_Avoid_: Tag, at
+
+**Comment moderator**:
+A **User** who may edit or delete someone else's **Comment**: a facilitator of the retro or storyboard, or an admin
+of its team or project.
