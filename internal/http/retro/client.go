@@ -178,9 +178,6 @@ func (s *Service) ServeWs() http.HandlerFunc {
 }
 
 func (s *Service) RetreatUser(roomID string, userID string) string {
-	// whatever the user was holding goes with them, clients drop it when they see the user leave
-	s.claims.releaseUser(roomID, userID)
-
 	users := s.RetroService.RetroRetreatUser(roomID, userID)
 	updatedUsers, _ := json.Marshal(users)
 

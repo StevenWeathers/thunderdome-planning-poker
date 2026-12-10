@@ -149,7 +149,7 @@ type Service struct {
 	StoryboardService     StoryboardDataSvc
 	hub                   *wshub.Hub
 	states                *roomStates
-	claims                *claims
+	claims                *wshub.Claims
 	pruning               pruned
 }
 
@@ -171,7 +171,6 @@ func New(
 		AuthService:           authService,
 		StoryboardService:     storyboardService,
 		states:                newRoomStates(),
-		claims:                newClaims(),
 	}
 
 	handlers := map[string]eventHandler{
@@ -288,6 +287,7 @@ func New(
 		sb.RetreatUser,
 	)
 
+	sb.claims = sb.hub.Claims()
 	sb.hub.SetRedactor(sb.redact)
 	sb.hub.SetEventGuard(sb.guardEvent)
 

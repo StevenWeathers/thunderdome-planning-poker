@@ -115,7 +115,7 @@ type Service struct {
 	TemplateService       RetroTemplateDataSvc
 	EmailService          EmailService
 	hub                   *wshub.Hub
-	claims                *claims
+	claims                *wshub.Claims
 	views                 views
 }
 
@@ -139,7 +139,6 @@ func New(
 		RetroService:          retroService,
 		TemplateService:       templateService,
 		EmailService:          emailService,
-		claims:                newClaims(),
 	}
 
 	s.hub = wshub.NewHub(logger, wshub.Config{
@@ -200,6 +199,7 @@ func New(
 		s.RetreatUser,
 	)
 
+	s.claims = s.hub.Claims()
 	s.hub.SetRedactor(s.redact)
 
 	go s.hub.Run()

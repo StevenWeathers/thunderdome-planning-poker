@@ -73,7 +73,7 @@ type Service struct {
 	authService           AuthDataSvc
 	projectService        ProjectDataSvc
 	hub                   *wshub.Hub
-	claims                *claims
+	claims                *wshub.Claims
 	// people is who connected, by user ID, so that whoever drags an item can be named and viewers can't hold one
 	people sync.Map
 }
@@ -98,7 +98,6 @@ func New(
 		userService:           userService,
 		authService:           authService,
 		projectService:        projectService,
-		claims:                newClaims(),
 	}
 
 	s.hub = wshub.NewHub(logger, wshub.Config{
@@ -116,6 +115,8 @@ func New(
 		nil,
 		s.RetreatUser,
 	)
+
+	s.claims = s.hub.Claims()
 
 	go s.hub.Run()
 
@@ -174,10 +175,10 @@ func (s *Service) DraggingItem(_ context.Context, projectID string, userID strin
 
 	if input.Dragging {
 		// clients send it again every few seconds while they hold the item, which keeps the claim alive
-		if err := s.claims.acquire(projectID, input.ItemID, userID); err != nil {
+		if err := itemClaimError(s.claims.Claim(projectID, input.ItemID, userID)); err != nil {
 			return nil, nil, err, false
 		}
-	} else if !s.claims.release(projectID, input.ItemID, userID) {
+	} else if !s.claims.Release(projectID, input.ItemID, userID) {
 		// nothing was held, there is nothing to tell
 		return nil, nil, nil, false
 	}
@@ -191,17 +192,16 @@ func dragEvent(userID string, name string, itemID string, dragging bool) []byte 
 	return wshub.CreateSocketEvent(EventDragging, string(value), userID)
 }
 
-// RetreatUser lets go of whatever the user was dragging when they leave, clients drop it when they see them leave
-func (s *Service) RetreatUser(projectID string, userID string) string {
-	s.claims.releaseUser(projectID, userID)
-
+// RetreatUser has the hub tell the project that a user left, so clients drop what they were dragging. The hub
+// releases their claims once their last connection to the project closes.
+func (s *Service) RetreatUser(_ string, _ string) string {
 	return ""
 }
 
 // CheckItems returns thunderdome.ErrItemLocked when someone other than the user is dragging any of the items
 func (s *Service) CheckItems(projectID string, userID string, itemIDs ...string) error {
 	for _, id := range itemIDs {
-		if err := s.claims.check(projectID, id, userID); err != nil {
+		if err := itemClaimError(s.claims.Check(projectID, id, userID)); err != nil {
 			return err
 		}
 	}
@@ -212,7 +212,7 @@ func (s *Service) CheckItems(projectID string, userID string, itemIDs ...string)
 // ReleaseItems lets go of the items the user held, as they were just dropped, and tells those looking
 func (s *Service) ReleaseItems(projectID string, userID string, itemIDs ...string) {
 	for _, id := range itemIDs {
-		if s.claims.release(projectID, id, userID) {
+		if s.claims.Release(projectID, id, userID) {
 			s.hub.Broadcast(wshub.Message{Room: projectID, Data: dragEvent(userID, "", id, false)})
 		}
 	}

@@ -104,7 +104,7 @@ func TestWorkshopEvents(t *testing.T) {
 
 	t.Run("a timer is started and everyone is given the workshop", func(t *testing.T) {
 		stub := newWorkshopStub()
-		s := &Service{StoryboardService: stub, states: newRoomStates()}
+		s := &Service{StoryboardService: stub, states: newRoomStates(), claims: wshub.NewClaims()}
 
 		_, msg, err, _ := s.StartTimer(ctx, workshopBoard, "user", `{"seconds":300}`)
 
@@ -116,7 +116,7 @@ func TestWorkshopEvents(t *testing.T) {
 	t.Run("a timer that the data service refuses is not announced", func(t *testing.T) {
 		stub := newWorkshopStub()
 		stub.err = thunderdome.ErrStoryboardTimerInvalid
-		s := &Service{StoryboardService: stub, states: newRoomStates()}
+		s := &Service{StoryboardService: stub, states: newRoomStates(), claims: wshub.NewClaims()}
 
 		_, msg, err, _ := s.StartTimer(ctx, workshopBoard, "user", `{"seconds":1}`)
 
@@ -125,7 +125,7 @@ func TestWorkshopEvents(t *testing.T) {
 	})
 
 	t.Run("invalid input is refused", func(t *testing.T) {
-		s := &Service{StoryboardService: newWorkshopStub(), states: newRoomStates()}
+		s := &Service{StoryboardService: newWorkshopStub(), states: newRoomStates(), claims: wshub.NewClaims()}
 
 		for _, call := range []func() error{
 			func() error { _, _, err, _ := s.StartTimer(ctx, workshopBoard, "u", "nope"); return err },
@@ -142,7 +142,7 @@ func TestWorkshopEvents(t *testing.T) {
 
 	t.Run("pausing editing and brainstorming are kept for the guard and the redactor", func(t *testing.T) {
 		stub := newWorkshopStub()
-		s := &Service{StoryboardService: stub, states: newRoomStates()}
+		s := &Service{StoryboardService: stub, states: newRoomStates(), claims: wshub.NewClaims()}
 
 		_, _, err, _ := s.SetEditingPaused(ctx, workshopBoard, "u", `{"paused":true}`)
 		require.NoError(t, err)
@@ -158,7 +158,7 @@ func TestWorkshopEvents(t *testing.T) {
 	t.Run("revealing sends the goals with the workshop", func(t *testing.T) {
 		stub := newWorkshopStub()
 		stub.workshop.HiddenCount = 3
-		s := &Service{StoryboardService: stub, states: newRoomStates()}
+		s := &Service{StoryboardService: stub, states: newRoomStates(), claims: wshub.NewClaims()}
 
 		_, msg, err, _ := s.RevealStories(ctx, workshopBoard, "u", "")
 
@@ -170,7 +170,7 @@ func TestWorkshopEvents(t *testing.T) {
 	})
 
 	t.Run("dots are told to the person who cast them, and only them", func(t *testing.T) {
-		s := &Service{StoryboardService: newWorkshopStub(), states: newRoomStates()}
+		s := &Service{StoryboardService: newWorkshopStub(), states: newRoomStates(), claims: wshub.NewClaims()}
 
 		result, msg, err, _ := s.AddDot(ctx, workshopBoard, "caster", workshopStory)
 
@@ -184,7 +184,7 @@ func TestWorkshopEvents(t *testing.T) {
 	t.Run("a dot the data service refuses is not announced", func(t *testing.T) {
 		stub := newWorkshopStub()
 		stub.err = thunderdome.ErrStoryboardNoDotsLeft
-		s := &Service{StoryboardService: stub, states: newRoomStates()}
+		s := &Service{StoryboardService: stub, states: newRoomStates(), claims: wshub.NewClaims()}
 
 		_, msg, err, _ := s.AddDot(ctx, workshopBoard, "caster", workshopStory)
 
@@ -193,7 +193,7 @@ func TestWorkshopEvents(t *testing.T) {
 	})
 
 	t.Run("a shared view is kept in range and passed on with who shared it", func(t *testing.T) {
-		s := &Service{StoryboardService: newWorkshopStub(), states: newRoomStates()}
+		s := &Service{StoryboardService: newWorkshopStub(), states: newRoomStates(), claims: wshub.NewClaims()}
 
 		_, msg, err, _ := s.ShareView(ctx, workshopBoard, "facilitator", `{"x":2,"y":-1,"scale":50}`)
 
@@ -205,7 +205,7 @@ func TestWorkshopEvents(t *testing.T) {
 	})
 
 	t.Run("a shared view carries the view of the board, goals or releases, and nothing else", func(t *testing.T) {
-		s := &Service{StoryboardService: newWorkshopStub(), states: newRoomStates()}
+		s := &Service{StoryboardService: newWorkshopStub(), states: newRoomStates(), claims: wshub.NewClaims()}
 
 		_, msg, err, _ := s.ShareView(ctx, workshopBoard, "facilitator", `{"x":0,"y":0,"scale":1,"board":"releases","filter":"q=a"}`)
 		require.NoError(t, err)
@@ -216,7 +216,7 @@ func TestWorkshopEvents(t *testing.T) {
 	})
 
 	t.Run("editing is passed on for a story the person can see", func(t *testing.T) {
-		s := &Service{StoryboardService: newWorkshopStub(), states: newRoomStates()}
+		s := &Service{StoryboardService: newWorkshopStub(), states: newRoomStates(), claims: wshub.NewClaims()}
 
 		_, msg, err, _ := s.EditingStory(ctx, workshopBoard, "editor", `{"storyId":"`+workshopStory+`","editing":true}`)
 
@@ -229,7 +229,7 @@ func TestWorkshopEvents(t *testing.T) {
 	t.Run("editing is not passed on for a story hidden from the person, or one that is no ID", func(t *testing.T) {
 		stub := newWorkshopStub()
 		stub.hidden = true
-		s := &Service{StoryboardService: stub, states: newRoomStates()}
+		s := &Service{StoryboardService: stub, states: newRoomStates(), claims: wshub.NewClaims()}
 
 		_, _, err, _ := s.EditingStory(ctx, workshopBoard, "editor", `{"storyId":"`+workshopStory+`","editing":true}`)
 		assert.Error(t, err)
@@ -244,7 +244,7 @@ func TestDraggingStory(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("dragging is passed on for a story the person can see", func(t *testing.T) {
-		s := &Service{StoryboardService: newWorkshopStub(), states: newRoomStates()}
+		s := &Service{StoryboardService: newWorkshopStub(), states: newRoomStates(), claims: wshub.NewClaims()}
 
 		_, msg, err, _ := s.DraggingStory(ctx, workshopBoard, "mover", `{"storyId":"`+workshopStory+`","dragging":true}`)
 
@@ -257,7 +257,7 @@ func TestDraggingStory(t *testing.T) {
 	t.Run("dragging is not passed on for a hidden story or one that is no ID", func(t *testing.T) {
 		stub := newWorkshopStub()
 		stub.hidden = true
-		s := &Service{StoryboardService: stub, states: newRoomStates()}
+		s := &Service{StoryboardService: stub, states: newRoomStates(), claims: wshub.NewClaims()}
 
 		_, _, err, _ := s.DraggingStory(ctx, workshopBoard, "mover", `{"storyId":"`+workshopStory+`","dragging":true}`)
 		assert.Error(t, err)
@@ -292,7 +292,7 @@ func TestGuardEvent(t *testing.T) {
 			stub := newWorkshopStub()
 			stub.workshop.EditingPaused = tt.paused
 			stub.facilitator = tt.facilitator
-			s := &Service{StoryboardService: stub, states: newRoomStates()}
+			s := &Service{StoryboardService: stub, states: newRoomStates(), claims: wshub.NewClaims()}
 
 			err := s.guardEvent(ctx, workshopBoard, "user", tt.event)
 
@@ -347,7 +347,7 @@ func TestRedact(t *testing.T) {
 	brainstorm := func() *Service {
 		stub := newWorkshopStub()
 		stub.workshop.Brainstorm = true
-		return &Service{StoryboardService: stub, states: newRoomStates()}
+		return &Service{StoryboardService: stub, states: newRoomStates(), claims: wshub.NewClaims()}
 	}
 
 	t.Run("a brainstorm hides the stories of others from a person, and nothing else", func(t *testing.T) {
@@ -365,7 +365,7 @@ func TestRedact(t *testing.T) {
 	})
 
 	t.Run("leaves the message alone when nothing is hidden", func(t *testing.T) {
-		s := &Service{StoryboardService: newWorkshopStub(), states: newRoomStates()}
+		s := &Service{StoryboardService: newWorkshopStub(), states: newRoomStates(), claims: wshub.NewClaims()}
 		msg := goalsMessage(t)
 
 		assert.Equal(t, msg, s.redact(workshopBoard, "other", msg))
@@ -391,7 +391,7 @@ func TestRedact(t *testing.T) {
 	t.Run("a person's dots are for them alone", func(t *testing.T) {
 		stub := newWorkshopStub()
 		stub.workshop.DotState = thunderdome.StoryboardDotStateVoting
-		s := &Service{StoryboardService: stub, states: newRoomStates()}
+		s := &Service{StoryboardService: stub, states: newRoomStates(), claims: wshub.NewClaims()}
 		msg := wshub.CreateSocketEvent("my_dots_updated", `{"userId":"caster","myDots":{"s":2}}`, "caster")
 
 		assert.Equal(t, msg, s.redact(workshopBoard, "caster", msg))

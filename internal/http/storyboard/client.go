@@ -165,9 +165,6 @@ func (s *Service) ServeWs() http.HandlerFunc {
 }
 
 func (s *Service) RetreatUser(roomID string, userID string) string {
-	// whatever the user was dragging is let go, clients drop it when they see the user leave
-	s.claims.releaseUser(roomID, userID)
-
 	Users := s.StoryboardService.RetreatStoryboardUser(roomID, userID)
 	UpdatedUsers, _ := json.Marshal(Users)
 

@@ -17,77 +17,6 @@ const (
 	itemB = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
 )
 
-type clock struct{ now time.Time }
-
-func (c *clock) Now() time.Time { return c.now }
-
-func testClaims() (*claims, *clock) {
-	clk := &clock{now: time.Date(2026, 6, 1, 12, 0, 0, 0, time.UTC)}
-	c := newClaims()
-	c.now = clk.Now
-
-	return c, clk
-}
-
-func TestClaims(t *testing.T) {
-	t.Run("a held claim refuses everyone else", func(t *testing.T) {
-		c, _ := testClaims()
-		require.NoError(t, c.acquire(projectID, itemA, "alice"))
-
-		assert.ErrorIs(t, c.acquire(projectID, itemA, "bob"), thunderdome.ErrItemLocked)
-		assert.ErrorIs(t, c.check(projectID, itemA, "bob"), thunderdome.ErrItemLocked)
-		assert.NoError(t, c.check(projectID, itemA, "alice"))
-		assert.NoError(t, c.check(projectID, itemB, "bob"), "other items are free")
-	})
-
-	t.Run("a claim is only kept in its own project", func(t *testing.T) {
-		c, _ := testClaims()
-		require.NoError(t, c.acquire(projectID, itemA, "alice"))
-
-		assert.NoError(t, c.check("another-project", itemA, "bob"))
-	})
-
-	t.Run("renewing keeps the claim alive", func(t *testing.T) {
-		c, clk := testClaims()
-		require.NoError(t, c.acquire(projectID, itemA, "alice"))
-		clk.now = clk.now.Add(claimTTL - time.Second)
-		require.NoError(t, c.acquire(projectID, itemA, "alice"))
-		clk.now = clk.now.Add(claimTTL - time.Second)
-
-		assert.ErrorIs(t, c.check(projectID, itemA, "bob"), thunderdome.ErrItemLocked)
-	})
-
-	t.Run("a claim nobody renews frees itself", func(t *testing.T) {
-		c, clk := testClaims()
-		require.NoError(t, c.acquire(projectID, itemA, "alice"))
-		clk.now = clk.now.Add(claimTTL)
-
-		assert.NoError(t, c.check(projectID, itemA, "bob"))
-		assert.NoError(t, c.acquire(projectID, itemA, "bob"))
-	})
-
-	t.Run("only the holder lets go", func(t *testing.T) {
-		c, _ := testClaims()
-		require.NoError(t, c.acquire(projectID, itemA, "alice"))
-
-		assert.False(t, c.release(projectID, itemA, "bob"))
-		assert.ErrorIs(t, c.check(projectID, itemA, "bob"), thunderdome.ErrItemLocked)
-		assert.True(t, c.release(projectID, itemA, "alice"))
-		assert.NoError(t, c.check(projectID, itemA, "bob"))
-	})
-
-	t.Run("leaving lets go of everything held", func(t *testing.T) {
-		c, _ := testClaims()
-		require.NoError(t, c.acquire(projectID, itemA, "alice"))
-		require.NoError(t, c.acquire(projectID, itemB, "alice"))
-		c.releaseUser(projectID, "alice")
-
-		assert.NoError(t, c.check(projectID, itemA, "bob"))
-		assert.NoError(t, c.check(projectID, itemB, "bob"))
-		assert.Empty(t, c.byProject)
-	})
-}
-
 func TestDraggingItem(t *testing.T) {
 	s := newService(map[string]bool{"member": true, "other": true})
 	mux := http.NewServeMux()
@@ -168,7 +97,7 @@ func TestDraggingItem(t *testing.T) {
 
 func TestReleaseItems(t *testing.T) {
 	s := newService(map[string]bool{"member": true})
-	require.NoError(t, s.claims.acquire(projectID, itemA, "member"))
+	require.NoError(t, s.claims.Claim(projectID, itemA, "member"))
 	s.ReleaseItems(projectID, "other", itemA)
 	assert.ErrorIs(t, s.CheckItems(projectID, "other", itemA), thunderdome.ErrItemLocked, "only the holder lets go")
 
