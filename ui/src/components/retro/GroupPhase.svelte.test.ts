@@ -4,7 +4,7 @@ import { render } from 'vitest-browser-svelte';
 
 import { user } from '../../stores';
 import GroupPhase from './GroupPhase.svelte';
-import { CLAIM_HEARTBEAT_MS } from './claims';
+import { CLAIM_HEARTBEAT_MS } from '../../claims.svelte';
 
 const item = (id: string, groupId: string) => ({
   id,
@@ -281,7 +281,10 @@ describe('GroupPhase claims', () => {
   });
 
   it('shows who has a card, and keeps everyone else from picking it up', () => {
-    const { container } = setup([group('a', ['1', '2'])], { users: people, claims: { 'item:1': 'user-2' } });
+    const { container } = setup([group('a', ['1', '2'])], {
+      users: people,
+      claims: { 'item:1': { userId: 'user-2' } },
+    });
 
     const claimed = container.querySelector<HTMLElement>('[data-itemid="1"]')!;
     expect(claimed.dataset.claimed).toBe('true');
@@ -297,7 +300,7 @@ describe('GroupPhase claims', () => {
   });
 
   it('names someone it does not know as someone', () => {
-    const { container } = setup([group('a', ['1'])], { users: people, claims: { 'item:1': 'stranger' } });
+    const { container } = setup([group('a', ['1'])], { users: people, claims: { 'item:1': { userId: 'stranger' } } });
 
     expect(container.querySelector('[data-testid="retro-item-claimed"]')?.textContent).toContain(
       'Someone is moving this card',
@@ -305,7 +308,10 @@ describe('GroupPhase claims', () => {
   });
 
   it('shows who is renaming a group, and locks its name', () => {
-    const { container } = setup([group('a', ['1'], 'Tooling')], { users: people, claims: { 'group:a': 'user-2' } });
+    const { container } = setup([group('a', ['1'], 'Tooling')], {
+      users: people,
+      claims: { 'group:a': { userId: 'user-2' } },
+    });
 
     expect(container.querySelector('[data-testid="retro-group-claimed"]')?.textContent).toContain(
       'Sam Roe is renaming this group',

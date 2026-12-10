@@ -5,8 +5,8 @@
   import ItemAssignees from '../workitem/ItemAssignees.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import ItemDragBadge from '../workitem/ItemDragBadge.svelte';
-  import { endItemDrag, itemDrags, otherHolder, startItemDrag } from '../workitem/itemDrags';
-  import { claimColor } from '../retro/claims';
+  import { endItemDrag, itemDrags, startItemDrag } from '../workitem/itemDrags';
+  import { claimColor } from '../../claims.svelte';
   import { useViewOnly } from '../global/viewOnly';
   import { user } from '../../stores';
   import { appRoutes } from '../../config';
@@ -96,7 +96,7 @@
     onfinalize={handleFinalize}
   >
     {#each rows as item (item.id)}
-      {@const holder = otherHolder($itemDrags, item.id, $user.id)}
+      {@const holder = itemDrags.otherHolder(item.id, $user.id)}
       <li
         class="relative flex flex-wrap items-center gap-3 px-3 py-2"
         class:cursor-grab={!viewOnly() && !holder}

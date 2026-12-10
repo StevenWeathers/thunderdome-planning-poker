@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CLAIM_TTL_MS } from '../retro/claims';
+import { CLAIM_TTL_MS } from '../../claims.svelte';
 import { WorkshopState } from './workshop.svelte';
 import type { StoryboardWorkshop } from '../../types/storyboard';
 
@@ -134,7 +134,7 @@ describe('WorkshopState', () => {
     expect(workshop.draggersOf('s1', 'u1')).toEqual([]);
 
     workshop.setDragging('u1', 's1', false);
-    expect(workshop.dragging).toEqual({});
+    expect(workshop.draggersOf('s1', 'me')).toEqual([]);
   });
 
   it('lets go of the story once, however many columns the drag passed over', () => {

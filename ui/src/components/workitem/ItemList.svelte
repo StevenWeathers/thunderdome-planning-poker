@@ -7,8 +7,8 @@
   import BlockedBadge from './BlockedBadge.svelte';
   import ItemFlagBadge from './ItemFlagBadge.svelte';
   import ItemDragBadge from './ItemDragBadge.svelte';
-  import { endItemDrag, itemDrags, otherHolder, startItemDrag } from './itemDrags';
-  import { claimColor } from '../retro/claims';
+  import { endItemDrag, itemDrags, startItemDrag } from './itemDrags';
+  import { claimColor } from '../../claims.svelte';
   import { useViewOnly } from '../global/viewOnly';
   import { user } from '../../stores';
   import { appRoutes } from '../../config';
@@ -86,7 +86,7 @@
   onfinalize={handleFinalize}
 >
   {#each rows as item (item.id)}
-    {@const holder = otherHolder($itemDrags, item.id, $user.id)}
+    {@const holder = itemDrags.otherHolder(item.id, $user.id)}
     <li
       class="relative flex items-center gap-3 px-4 py-3 text-gray-800 dark:text-gray-200"
       class:opacity-60={holder}

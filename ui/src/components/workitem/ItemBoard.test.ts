@@ -2,7 +2,7 @@ import { render } from 'vitest-browser-svelte';
 import { page, userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import ItemBoard from './ItemBoard.svelte';
-import { clearItemDrags, setItemDrag } from './itemDrags';
+import { itemDrags, setItemDrag } from './itemDrags';
 import { boardColumns } from './boardColumns';
 import LL from '../../i18n/i18n-svelte';
 import { get } from 'svelte/store';
@@ -183,7 +183,7 @@ describe('ItemBoard while someone drags a card', () => {
   }
 
   afterEach(() => {
-    clearItemDrags();
+    itemDrags.clear();
   });
 
   it('marks the card with who has it and holds it still for everyone else', async () => {

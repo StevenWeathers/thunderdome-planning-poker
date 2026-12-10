@@ -13,8 +13,8 @@
   import BlockedBadge from './BlockedBadge.svelte';
   import ItemFlagBadge from './ItemFlagBadge.svelte';
   import ItemDragBadge from './ItemDragBadge.svelte';
-  import { endItemDrag, itemDrags, otherHolder, startItemDrag } from './itemDrags';
-  import { claimColor } from '../retro/claims';
+  import { endItemDrag, itemDrags, startItemDrag } from './itemDrags';
+  import { claimColor } from '../../claims.svelte';
   import { useViewOnly } from '../global/viewOnly';
   import { user } from '../../stores';
   import { boardColumns, type BoardColumn } from './boardColumns';
@@ -277,7 +277,7 @@
 {/snippet}
 
 {#snippet card(item: WorkItem)}
-  {@const holder = otherHolder($itemDrags, item.id, $user.id)}
+  {@const holder = itemDrags.otherHolder(item.id, $user.id)}
   <li
     class="relative rounded-lg bg-white p-3 text-gray-800 shadow dark:bg-gray-700 dark:text-gray-200"
     class:cursor-grab={!viewOnly() && !holder}

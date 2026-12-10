@@ -6,7 +6,8 @@
   import RetroFeedbackItem from './RetroFeedbackItem.svelte';
   import { useViewOnly } from '../global/viewOnly';
   import LL from '../../i18n/i18n-svelte';
-  import { CLAIM_HEARTBEAT_MS, claimColor, claimKey, type Claimer } from './claims';
+  import { claimKey } from './claims';
+  import { claimColor, createClaimSender, type Claimer, type ClaimHolder } from '../../claims.svelte';
 
   interface Props {
     phase?: string;
@@ -16,8 +17,8 @@
     isFacilitator?: boolean;
     users?: any;
     columnColors?: any;
-    // claimKey to the id of the user moving that card or renaming that group
-    claims?: Record<string, string>;
+    // who is moving each card or renaming each group, by claimKey
+    claims?: Record<string, ClaimHolder>;
     sendSocketEvent?: any;
     handleMergeGroups?: (fromGroupId: string, intoGroupId: string) => void;
     handleUngroup?: (groupId: string) => void;
@@ -40,7 +41,7 @@
   const viewOnly = useViewOnly();
 
   function claimer(kind: 'item' | 'group', id: string): Claimer | null {
-    const userId = claims[claimKey(kind, id)];
+    const userId = claims[claimKey(kind, id)]?.userId;
     if (!userId) {
       return null;
     }
@@ -116,14 +117,12 @@
       return;
     }
 
-    const claim = JSON.stringify({ itemId });
-    sendSocketEvent('item_drag_start', claim);
-    const heartbeat = setInterval(() => sendSocketEvent('item_drag_start', claim), CLAIM_HEARTBEAT_MS);
+    const claim = createClaimSender((id, claiming) =>
+      sendSocketEvent(claiming ? 'item_drag_start' : 'item_drag_end', JSON.stringify({ itemId: id })),
+    );
+    claim.start(itemId);
 
-    return () => {
-      clearInterval(heartbeat);
-      sendSocketEvent('item_drag_end', claim);
-    };
+    return () => claim.end();
   });
 
   function endDrag() {

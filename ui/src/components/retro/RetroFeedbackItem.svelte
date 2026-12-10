@@ -8,7 +8,7 @@
   import { useViewOnly } from '../global/viewOnly';
   import { useShowAuthors } from './showAuthors';
   import { user } from '../../stores';
-  import type { Claimer } from './claims';
+  import type { Claimer } from '../../claims.svelte';
   import LL from '../../i18n/i18n-svelte';
   import type { RetroItem, RetroItemReaction } from '../../types/retro';
 
