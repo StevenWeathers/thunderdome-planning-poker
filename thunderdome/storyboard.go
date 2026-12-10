@@ -97,6 +97,9 @@ type Storyboard struct {
 	Journey *StoryboardJourney `json:"journey"`
 	// StoryTemplate makes new stories start from the "As a, I want, so that" template
 	StoryTemplate bool `json:"storyTemplate"`
+	// CanModerateComments is sent only to the person joining, telling them they may edit and delete anyone's
+	// comments
+	CanModerateComments bool `json:"canModerateComments,omitempty"`
 }
 
 // StoryboardGoal A row in a story mapping board

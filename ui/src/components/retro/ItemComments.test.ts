@@ -4,6 +4,7 @@ import { render } from 'vitest-browser-svelte';
 
 import { user } from '../../stores';
 import ItemComments from './ItemComments.svelte';
+import { commentModeratorKey } from './commentModerator';
 
 const baseUser = {
   id: 'user-1',
@@ -63,6 +64,7 @@ const setup = (overrides?: {
   };
   users?: typeof baseUsers;
   sendSocketEvent?: (event: string, value: any) => void;
+  moderatesComments?: boolean;
 }) => {
   const {
     item = {
@@ -76,6 +78,7 @@ const setup = (overrides?: {
     users = baseUsers,
 
     sendSocketEvent = vi.fn(),
+    moderatesComments = false,
   } = overrides || {};
 
   user.create({
@@ -86,9 +89,12 @@ const setup = (overrides?: {
   return {
     sendSocketEvent,
     ...render(ItemComments, {
-      item,
-      users,
-      sendSocketEvent,
+      context: new Map([[commentModeratorKey, () => moderatesComments]]),
+      props: {
+        item,
+        users,
+        sendSocketEvent,
+      },
     }),
   };
 };
@@ -185,6 +191,13 @@ describe('ItemComments component', () => {
 
     expect(page.getByRole('button', { name: 'Edit' }).elements()).toHaveLength(1);
     expect(page.getByRole('button', { name: 'Delete' }).elements()).toHaveLength(1);
+  });
+
+  it("should offer actions on everyone's comments to one who moderates them", () => {
+    setup({ moderatesComments: true });
+
+    expect(page.getByRole('button', { name: 'Edit' }).elements()).toHaveLength(2);
+    expect(page.getByRole('button', { name: 'Delete' }).elements()).toHaveLength(2);
   });
 
   it('should send edit socket event from comment actions', async () => {

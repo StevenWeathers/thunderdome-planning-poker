@@ -45,6 +45,11 @@ func (d *Service) storyComments() *comment.Thread {
 	})
 }
 
+// CanModerateComments reports whether the user may edit and delete anyone's story comments in the storyboard
+func (d *Service) CanModerateComments(ctx context.Context, storyboardID string, userID string) (bool, error) {
+	return d.storyComments().MayModerate(ctx, storyboardID, userID)
+}
+
 // AddStoryComment adds a comment to a story, as a reply when it names the comment it is to
 func (d *Service) AddStoryComment(storyboardID string, userID string, storyID string, comment string, parentID string) ([]*thunderdome.StoryboardGoal, error) {
 	if err := d.storyComments().Add(context.Background(), storyboardID, storyID, userID, comment, parentID); err != nil {

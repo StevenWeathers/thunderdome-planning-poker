@@ -31,6 +31,7 @@
   import { provideViewOnly } from '../../components/global/viewOnly';
   import { provideShowAuthors } from '../../components/retro/showAuthors';
   import { provideMentionable, type Mentionable } from '../../components/retro/mentionable';
+  import { provideCommentModerator } from '../../components/retro/commentModerator';
   import { provideIssueLinks } from '../../components/integration/issueLinks';
   import SessionWorkItemBadge from '../../components/integration/SessionWorkItemBadge.svelte';
   import UserCard from '../../components/retro/UserCard.svelte';
@@ -102,6 +103,8 @@
     discussionPhase: true,
     focusGroupId: '',
     roti: { counts: [] as number[], mine: 0 },
+    // the server tells the person joining they may edit and delete anyone's comments
+    canModerateComments: false,
   });
   const tagSuggestions = $derived(buildTagSuggestions(retro.tagOptions, retro.items));
   setTagSuggestions(() => tagSuggestions);
@@ -113,6 +116,7 @@
   // everyone who joined the retro, there or not, and its team, can be mentioned in comments
   let mentionable = $state<Mentionable[]>([]);
   provideMentionable(() => mentionable);
+  provideCommentModerator(() => moderatesComments);
   let mentionableFor = '';
   function getMentionable() {
     Promise.resolve(xfetch(`/api/retros/${retroId}/mentionable`))
@@ -1004,6 +1008,8 @@
   }
 
   let isFacilitator = $derived(!viewOnly && retro.facilitators && retro.facilitators.includes($user.id));
+  // the server knows who admins the team; facilitators made since joining are known here
+  let moderatesComments = $derived(!viewOnly && (isFacilitator || !!retro.canModerateComments));
 </script>
 
 <svelte:head>
@@ -1439,6 +1445,7 @@
     users={retro.users}
     selectedActionId={commentsActionId}
     readOnly={viewOnly}
+    isAdmin={moderatesComments}
   />
 {/if}
 

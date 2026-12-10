@@ -103,6 +103,7 @@ type StoryboardDataSvc interface {
 	DeleteStoryCriterion(ctx context.Context, storyboardID string, userID string, criterionID string) ([]*thunderdome.StoryboardGoal, error)
 	AddStoryDependency(ctx context.Context, storyboardID string, userID string, storyID string, dependsOnID string) ([]*thunderdome.StoryboardGoal, error)
 	DeleteStoryDependency(ctx context.Context, storyboardID string, userID string, storyID string, dependsOnID string) ([]*thunderdome.StoryboardGoal, error)
+	CanModerateComments(ctx context.Context, storyboardID string, userID string) (bool, error)
 	AddStoryComment(storyboardID string, userID string, storyID string, comment string, parentID string) ([]*thunderdome.StoryboardGoal, error)
 	EditStoryComment(storyboardID string, userID string, commentID string, comment string) ([]*thunderdome.StoryboardGoal, error)
 	DeleteStoryComment(storyboardID string, userID string, commentID string) ([]*thunderdome.StoryboardGoal, error)

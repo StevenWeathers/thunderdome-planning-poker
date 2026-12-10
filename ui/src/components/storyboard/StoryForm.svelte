@@ -488,7 +488,7 @@
             {story}
             {userMap}
             people={storyData.mentionable()}
-            isAdmin={storyData.isFacilitator()}
+            isAdmin={storyData.moderatesComments()}
             {sendSocketEvent}
           />
         </div>

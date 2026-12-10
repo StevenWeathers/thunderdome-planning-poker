@@ -79,6 +79,12 @@ func retroNotice(field string) func(ctx context.Context, retroID string, targetI
 	}
 }
 
+// CanModerateComments reports whether the user may edit and delete anyone's comments in the retro, on its items and
+// actions alike
+func (d *Service) CanModerateComments(ctx context.Context, retroID string, userID string) (bool, error) {
+	return d.itemComments().MayModerate(ctx, retroID, userID)
+}
+
 // ItemCommentAdd adds a comment to a retro item, parentID being the comment it replies to, empty for one that starts
 // a thread
 func (d *Service) ItemCommentAdd(retroID string, itemID string, userID string, comment string, parentID string) ([]*thunderdome.RetroItem, error) {

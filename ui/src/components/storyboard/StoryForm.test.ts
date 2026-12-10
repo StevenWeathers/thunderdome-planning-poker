@@ -420,6 +420,46 @@ describe('StoryForm story data', () => {
     }
   });
 
+  it("offers to edit and delete others' comments only to one who moderates them", async () => {
+    const commented = {
+      ...story,
+      comments: [
+        {
+          id: 'comment-1',
+          story_id: 'story-1',
+          user_id: 'someone-else',
+          comment: '<p>Mine to keep</p>',
+          created_date: new Date().toISOString(),
+          updated_date: new Date().toISOString(),
+          reactions: [],
+        },
+      ],
+    };
+    const discussion = page.getByTestId('story-discussion');
+
+    const reader = render(StoryFormHarness, {
+      notifications,
+      sendSocketEvent: vi.fn(),
+      xfetch,
+      story: commented,
+      projectId: '',
+    });
+    await expect.element(discussion.getByText('Mine to keep')).toBeVisible();
+    expect(discussion.getByRole('button', { name: 'Edit' }).elements()).toHaveLength(0);
+    reader.unmount();
+
+    render(StoryFormHarness, {
+      notifications,
+      sendSocketEvent: vi.fn(),
+      xfetch,
+      story: commented,
+      projectId: '',
+      moderatesComments: true,
+    });
+    await expect.element(discussion.getByRole('button', { name: 'Edit' })).toBeVisible();
+    await expect.element(discussion.getByRole('button', { name: 'Delete' })).toBeVisible();
+  });
+
   it('copies a link that opens the story', async () => {
     const writeText = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });

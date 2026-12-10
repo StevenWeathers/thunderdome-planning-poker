@@ -6,7 +6,8 @@
   import { provideReleases } from './releases';
   import { provideStoryData } from './storyData';
 
-  let { xfetch, notifications, sendSocketEvent, story, projectId, releases = [] }: any = $props();
+  let { xfetch, notifications, sendSocketEvent, story, projectId, releases = [], moderatesComments = false }: any =
+    $props();
 
   provideIssueLinks(
     () => '/api/storyboards/sb1',
@@ -23,6 +24,7 @@
     storyMap: () => new Map(),
     releases: () => releases,
     isFacilitator: () => false,
+    moderatesComments: () => moderatesComments,
     mentionable: () => [],
     relation: () => null,
   });

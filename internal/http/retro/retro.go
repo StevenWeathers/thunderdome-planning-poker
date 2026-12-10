@@ -81,6 +81,7 @@ type RetroDataSvc interface {
 	GroupNameChange(retroID string, groupID string, name string) (thunderdome.RetroGroup, error)
 	GroupUserVote(retroID string, groupID string, userID string) ([]*thunderdome.RetroVote, error)
 	GroupUserSubtractVote(retroID string, groupID string, userID string) ([]*thunderdome.RetroVote, error)
+	CanModerateComments(ctx context.Context, retroID string, userID string) (bool, error)
 	ItemCommentAdd(retroID string, itemID string, userID string, comment string, parentID string) ([]*thunderdome.RetroItem, error)
 	ItemCommentEdit(retroID string, userID string, commentID string, comment string) ([]*thunderdome.RetroItem, error)
 	ItemCommentDelete(retroID string, userID string, commentID string) ([]*thunderdome.RetroItem, error)

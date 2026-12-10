@@ -31,6 +31,8 @@ export type Storyboard = {
   journey?: StoryboardJourney;
   /** new stories start from the "As a, I want, so that" template */
   storyTemplate?: boolean;
+  /** the server tells the person joining they may edit and delete anyone's comments */
+  canModerateComments?: boolean;
 };
 
 export type StoryboardLabel = {

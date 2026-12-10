@@ -55311,6 +55311,10 @@ const docTemplate = `{
                 "brainstormVisibility": {
                     "type": "string"
                 },
+                "canModerateComments": {
+                    "description": "CanModerateComments is sent only to the person joining, telling them they may edit and delete anyone's\ncomments",
+                    "type": "boolean"
+                },
                 "createdDate": {
                     "type": "string"
                 },
@@ -56599,6 +56603,10 @@ const docTemplate = `{
         "thunderdome.Storyboard": {
             "type": "object",
             "properties": {
+                "canModerateComments": {
+                    "description": "CanModerateComments is sent only to the person joining, telling them they may edit and delete anyone's\ncomments",
+                    "type": "boolean"
+                },
                 "color_legend": {
                     "type": "array",
                     "items": {
