@@ -4,22 +4,19 @@ import (
 	"context"
 	"testing"
 
-	"github.com/microcosm-cc/bluemonday"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/retro"
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/storyboard"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// TestLiveCommentOwnership covers the retro item comments, reactions and storyboard story comments
-// that are only changed over websockets.
+// TestLiveCommentOwnership covers the retro items and reactions that are only changed over websockets, which belong
+// to whoever added them. TestCommentThreads covers who changes comments.
 func TestLiveCommentOwnership(t *testing.T) {
 	d := testDB(t)
 	ctx := context.Background()
 	retros := &retro.Service{DB: d.DB, Logger: d.Logger}
-	storyboards := &storyboard.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: bluemonday.UGCPolicy()}
 	exec := func(query string, args ...any) {
 		t.Helper()
 		_, err := d.DB.Exec(query, args...)
@@ -44,29 +41,18 @@ func TestLiveCommentOwnership(t *testing.T) {
 	require.NoError(t, err)
 	itemID := insertID(t, d, `SELECT id FROM thunderdome.retro_item WHERE retro_id = $1`, r.ID)
 
-	boardID := insertID(t, d, `INSERT INTO thunderdome.storyboard (owner_id, name, team_id)
-		VALUES ($1, 'integration', $2) RETURNING id`, owner, teamID)
-	goalID := insertID(t, d, `INSERT INTO thunderdome.storyboard_goal (storyboard_id, name, display_order)
-		VALUES ($1, 'integration', 'a') RETURNING id`, boardID)
-	columnID := insertID(t, d, `INSERT INTO thunderdome.storyboard_column (storyboard_id, goal_id, name, display_order)
-		VALUES ($1, $2, 'integration', 'a') RETURNING id`, boardID, goalID)
-	storyID := insertID(t, d, `INSERT INTO thunderdome.storyboard_story (storyboard_id, goal_id, column_id, display_order)
-		VALUES ($1, $2, $3, 'a') RETURNING id`, boardID, goalID, columnID)
-
 	facilitator := insertUser(t, d)
 	exec(`INSERT INTO thunderdome.retro_facilitator (retro_id, user_id) VALUES ($1, $2)`, r.ID, facilitator)
-	exec(`INSERT INTO thunderdome.storyboard_facilitator (storyboard_id, user_id) VALUES ($1, $2)`, boardID, facilitator)
 
 	tests := []struct {
-		name    string
-		userID  string
-		allowed bool // moderate storyboard story comments; retro content only ever belongs to its author
+		name   string
+		userID string
 	}{
-		{name: "author", userID: author, allowed: true},
+		{name: "author", userID: author},
 		{name: "teammate", userID: teamMember("MEMBER")},
 		{name: "outsider", userID: insertUser(t, d)},
-		{name: "facilitator", userID: facilitator, allowed: true},
-		{name: "team admin", userID: teamMember("ADMIN"), allowed: true},
+		{name: "facilitator", userID: facilitator},
+		{name: "team admin", userID: teamMember("ADMIN")},
 	}
 
 	for _, tt := range tests {
@@ -80,28 +66,11 @@ func TestLiveCommentOwnership(t *testing.T) {
 				}
 			}
 
-			_, err := retros.ItemCommentAdd(r.ID, itemID, author, "original", "")
-			require.NoError(t, err)
-			itemCommentID := insertID(t, d, `SELECT id FROM thunderdome.retro_item_comment
-				WHERE item_id = $1 ORDER BY created_date DESC LIMIT 1`, itemID)
 			isAuthor := tt.userID == author
-			_, err = retros.ItemCommentEdit(r.ID, tt.userID, itemCommentID, "edited")
-			check(isAuthor, err, "COMMENT_CHANGE_NOT_ALLOWED")
-			_, err = retros.ItemCommentDelete(r.ID, tt.userID, itemCommentID)
-			check(isAuthor, err, "COMMENT_CHANGE_NOT_ALLOWED")
-
-			_, err = storyboards.AddStoryComment(boardID, author, storyID, "original", "")
-			require.NoError(t, err)
-			storyCommentID := insertID(t, d, `SELECT id FROM thunderdome.storyboard_story_comment
-				WHERE story_id = $1 ORDER BY created_date DESC LIMIT 1`, storyID)
-			_, err = storyboards.EditStoryComment(boardID, tt.userID, storyCommentID, "edited")
-			check(tt.allowed, err, "COMMENT_CHANGE_NOT_ALLOWED")
-			_, err = storyboards.DeleteStoryComment(boardID, tt.userID, storyCommentID)
-			check(tt.allowed, err, "COMMENT_CHANGE_NOT_ALLOWED")
 
 			// reactions and feedback items belong to whoever added them, nobody moderates them
 			exec(`DELETE FROM thunderdome.retro_item_reaction WHERE item_id = $1`, itemID)
-			_, err = retros.ItemReactionAdd(r.ID, itemID, author, "👍")
+			_, err := retros.ItemReactionAdd(r.ID, itemID, author, "👍")
 			require.NoError(t, err)
 			reactionID := insertID(t, d, `SELECT id FROM thunderdome.retro_item_reaction WHERE item_id = $1`, itemID)
 			_, err = retros.ItemReactionDelete(r.ID, tt.userID, reactionID)

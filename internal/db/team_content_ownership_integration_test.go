@@ -63,13 +63,14 @@ func TestTeamContentOwnership(t *testing.T) {
 		userID      string
 		mayChange   bool // content written by the author
 		retroAccess bool
+		facilitates bool // moderates the retro's comments too
 	}{
 		{name: "author", userID: author, mayChange: true, retroAccess: true},
 		{name: "teammate", userID: teamMember("MEMBER"), retroAccess: true},
 		{name: "department member", userID: member("department_user", "department_id", deptID, "MEMBER")},
 		{name: "organization member", userID: member("organization_user", "organization_id", orgID, "MEMBER")},
 		{name: "outsider", userID: insertUser(t, d)},
-		{name: "retro owner", userID: owner, retroAccess: true},
+		{name: "retro owner", userID: owner, retroAccess: true, facilitates: true},
 		{name: "retro participant", userID: joined, retroAccess: true},
 		{name: "team admin", userID: teamMember("ADMIN"), mayChange: true, retroAccess: true},
 		{name: "department admin", userID: member("department_user", "department_id", deptID, "ADMIN"),
@@ -81,13 +82,22 @@ func TestTeamContentOwnership(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			check := func(err error, forbidden string) {
+			checkAs := func(allowed bool, err error, forbidden string) {
 				t.Helper()
-				if tt.mayChange {
+				if allowed {
 					assert.NoError(t, err)
 				} else {
 					assert.EqualError(t, err, forbidden)
 				}
+			}
+			check := func(err error, forbidden string) {
+				t.Helper()
+				checkAs(tt.mayChange, err, forbidden)
+			}
+			// a facilitator moderates the retro's comments as well
+			checkRetroComment := func(err error) {
+				t.Helper()
+				checkAs(tt.mayChange || tt.facilitates, err, "REQUIRES_COMMENT_OWNER")
 			}
 
 			access, err := retros.CanUserAccessRetro(ctx, teamRetro.ID, tt.userID)
@@ -119,9 +129,9 @@ func TestTeamContentOwnership(t *testing.T) {
 			actionCommentID := insertID(t, d, `SELECT id FROM thunderdome.retro_action_comment
 				WHERE action_id = $1 ORDER BY created_date DESC LIMIT 1`, actionID)
 			_, err = retros.RetroActionCommentEdit(teamRetro.ID, actionID, actionCommentID, tt.userID, "edited")
-			check(err, "REQUIRES_COMMENT_OWNER")
+			checkRetroComment(err)
 			_, err = retros.RetroActionCommentDelete(teamRetro.ID, actionID, actionCommentID, tt.userID)
-			check(err, "REQUIRES_COMMENT_OWNER")
+			checkRetroComment(err)
 		})
 	}
 }

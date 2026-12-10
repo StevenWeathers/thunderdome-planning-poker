@@ -2,173 +2,80 @@ package storyboard
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"fmt"
-	"strings"
-	"unicode/utf8"
 
-	"go.uber.org/zap"
-
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/comment"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// maxReactionLength is the longest a reaction may be, in characters, so that an emoji built of several still fits
-const maxReactionLength = 32
+var errCommentChangeNotAllowed = errors.New("COMMENT_CHANGE_NOT_ALLOWED")
 
-var defaultCommentPolicy = sanitize.RichTextPolicy()
-
-// sanitizeComment cleans the HTML of a comment and checks that something is left to say
-func (d *Service) sanitizeComment(comment string) (string, error) {
-	policy := d.HTMLSanitizerPolicy
-	if policy == nil {
-		policy = defaultCommentPolicy
-	}
-	comment = strings.TrimSpace(policy.Sanitize(comment))
-	if comment == "" || comment == "<p></p>" || len(comment) > thunderdome.StoryboardCommentMaxLength {
-		return "", thunderdome.ErrStoryboardCommentInvalid
-	}
-
-	return comment, nil
+// storyComments is the thread of the comments on stories, moderated by the storyboard's facilitators and the admins
+// of its team
+func (d *Service) storyComments() *comment.Thread {
+	return comment.New(d.DB, d.HTMLSanitizerPolicy, d.Logger, comment.Surface{
+		Comments:  "thunderdome.storyboard_story_comment",
+		Reactions: "thunderdome.storyboard_story_comment_reaction",
+		On:        "story_id",
+		Targets:   "thunderdome.storyboard_story",
+		Carry:     []string{"storyboard_id"},
+		InScope:   "t.storyboard_id = {scope}",
+		Moderates: `(
+			EXISTS (SELECT 1 FROM thunderdome.storyboard_facilitator sf WHERE sf.storyboard_id = {scope} AND sf.user_id = {user})
+			OR ` + db.TeamAdminCondition("(SELECT ms.team_id FROM thunderdome.storyboard ms WHERE ms.id = {scope})", "{user}") + `)`,
+		Mentioned: thunderdome.NotificationTypeStoryboardMentioned,
+		Replied:   thunderdome.NotificationTypeStoryboardReply,
+		// each story keeps its own notice, and the link opens its comments
+		Notice: func(_ context.Context, storyboardID string, storyID string) (notification.Notice, error) {
+			return notification.Notice{
+				ReferenceID: storyboardID, TargetID: storyID, Data: map[string]string{"storyId": storyID},
+			}, nil
+		},
+		Errors: map[error]error{
+			comment.ErrInvalid:          thunderdome.ErrStoryboardCommentInvalid,
+			comment.ErrParentInvalid:    thunderdome.ErrStoryboardCommentParentInvalid,
+			comment.ErrTargetNotFound:   thunderdome.ErrStoryboardCommentInvalid,
+			comment.ErrNotFound:         thunderdome.ErrStoryboardCommentNotFound,
+			comment.ErrNotModerator:     errCommentChangeNotAllowed,
+			comment.ErrReactionNotFound: errCommentChangeNotAllowed,
+		},
+	})
 }
 
-// AddStoryComment adds a comment to a story, as a reply when it names the comment it is to. A reply goes under a
-// comment that started a thread, never under another reply. People it mentions, and the writer of the comment it
-// replies to, are notified.
+// AddStoryComment adds a comment to a story, as a reply when it names the comment it is to
 func (d *Service) AddStoryComment(storyboardID string, userID string, storyID string, comment string, parentID string) ([]*thunderdome.StoryboardGoal, error) {
-	ctx := context.Background()
-	comment, err := d.sanitizeComment(comment)
-	if err != nil {
+	if err := d.storyComments().Add(context.Background(), storyboardID, storyID, userID, comment, parentID); err != nil {
 		return nil, err
-	}
-	if parentID != "" && !isUUID(parentID) {
-		return nil, thunderdome.ErrStoryboardCommentParentInvalid
-	}
-
-	var commentID string
-	var parentUserID sql.NullString
-	if parentID != "" {
-		if err := d.DB.QueryRowContext(ctx,
-			`SELECT c.user_id FROM thunderdome.storyboard_story_comment c
-			WHERE c.id = $1 AND c.storyboard_id = $2 AND c.story_id = $3 AND c.parent_id IS NULL;`,
-			parentID, storyboardID, storyID,
-		).Scan(&parentUserID); err != nil {
-			if errors.Is(err, sql.ErrNoRows) {
-				return nil, thunderdome.ErrStoryboardCommentParentInvalid
-			}
-
-			return nil, fmt.Errorf("storyboard story comment parent query error: %w", err)
-		}
-	}
-
-	if err := d.DB.QueryRowContext(ctx,
-		`INSERT INTO thunderdome.storyboard_story_comment (storyboard_id, story_id, user_id, comment, parent_id)
-		SELECT s.storyboard_id, s.id, $3::uuid, $4::text, $5::uuid
-		FROM thunderdome.storyboard_story s
-		WHERE s.storyboard_id = $1 AND s.id = $2
-		RETURNING id;`,
-		storyboardID, storyID, userID, comment, nullIfEmpty(parentID),
-	).Scan(&commentID); err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, thunderdome.ErrStoryboardCommentInvalid
-		}
-
-		return nil, fmt.Errorf("storyboard story comment add query error: %w", err)
-	}
-
-	mentioned := notification.Mentioned(comment, thunderdome.StoryboardCommentMaxMentions)
-	d.notifyComment(ctx, storyboardID, storyID, userID, thunderdome.NotificationTypeStoryboardMentioned, mentioned)
-	if parentUserID.Valid {
-		d.notifyComment(ctx, storyboardID, storyID, userID, thunderdome.NotificationTypeStoryboardReply,
-			notification.Without([]string{strings.ToLower(parentUserID.String)}, mentioned))
 	}
 
 	return d.GetStoryboardGoals(storyboardID), nil
 }
 
-// EditStoryComment edits a story comment, notifying those it newly mentions
+// EditStoryComment edits a story comment for its writer, a facilitator or a team admin
 func (d *Service) EditStoryComment(storyboardID string, userID string, commentID string, comment string) ([]*thunderdome.StoryboardGoal, error) {
-	ctx := context.Background()
-	comment, err := d.sanitizeComment(comment)
-	if err != nil {
+	if err := d.storyComments().Edit(context.Background(), storyboardID, userID, commentID, comment); err != nil {
 		return nil, err
 	}
-
-	var storyID, before string
-	if err := d.DB.QueryRowContext(ctx,
-		`SELECT story_id, COALESCE(comment, '') FROM thunderdome.storyboard_story_comment
-		WHERE id = $1 AND storyboard_id = $2;`,
-		commentID, storyboardID,
-	).Scan(&storyID, &before); err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, fmt.Errorf("storyboard story comment query error: %w", err)
-	}
-
-	result, err := d.DB.Exec(
-		`UPDATE thunderdome.storyboard_story_comment c SET comment = $4, updated_date = NOW()
-		FROM thunderdome.storyboard s
-		WHERE c.id = $1 AND c.storyboard_id = $2 AND s.id = c.storyboard_id AND `+canModerateStoryComment+`;`,
-		commentID,
-		storyboardID,
-		userID,
-		comment,
-	)
-	if err := requireCommentChange(result, err); err != nil {
-		return nil, err
-	}
-
-	d.notifyComment(ctx, storyboardID, storyID, userID, thunderdome.NotificationTypeStoryboardMentioned,
-		notification.NewlyMentioned(comment, before, thunderdome.StoryboardCommentMaxMentions))
 
 	return d.GetStoryboardGoals(storyboardID), nil
 }
 
-// notifyComment tells people about a comment on a story. Each story keeps its own notice, and the link opens its
-// comments. A failure is logged and not returned, as the comment is already saved.
-func (d *Service) notifyComment(ctx context.Context, storyboardID string, storyID string, actorID string, kind string, userIDs []string) {
-	if err := notification.Notify(ctx, d.DB, notification.Notice{
-		Type: kind, ReferenceID: storyboardID, TargetID: storyID, ActorID: actorID,
-		Data: map[string]string{"storyId": storyID},
-	}, userIDs); err != nil {
-		d.Logger.Error("notify of storyboard comment error", zap.Error(err), zap.String("storyboard_id", storyboardID))
+// DeleteStoryComment deletes a story comment, and its replies, for its writer, a facilitator or a team admin
+func (d *Service) DeleteStoryComment(storyboardID string, userID string, commentID string) ([]*thunderdome.StoryboardGoal, error) {
+	if err := d.storyComments().Delete(context.Background(), storyboardID, userID, commentID); err != nil {
+		return nil, err
 	}
+
+	return d.GetStoryboardGoals(storyboardID), nil
 }
 
 // StoryCommentReactionAdd adds the user's reaction to a story comment, ignoring one they already made
 func (d *Service) StoryCommentReactionAdd(storyboardID string, commentID string, userID string, reaction string) ([]*thunderdome.StoryboardGoal, error) {
-	reaction = strings.TrimSpace(reaction)
-	if reaction == "" || utf8.RuneCountInString(reaction) > maxReactionLength {
-		return nil, thunderdome.ErrStoryboardCommentInvalid
-	}
-
-	result, err := d.DB.Exec(
-		`INSERT INTO thunderdome.storyboard_story_comment_reaction (comment_id, user_id, reaction)
-		SELECT c.id, $3::uuid, $4
-		FROM thunderdome.storyboard_story_comment c
-		WHERE c.id = $1 AND c.storyboard_id = $2
-		ON CONFLICT (user_id, comment_id, reaction) DO NOTHING;`,
-		commentID, storyboardID, userID, reaction,
-	)
-	if err != nil {
-		return nil, fmt.Errorf("storyboard story comment reaction add query error: %w", err)
-	}
-	rows, err := result.RowsAffected()
-	if err != nil {
-		return nil, fmt.Errorf("storyboard story comment reaction add rows affected error: %w", err)
-	}
-	if rows == 0 {
-		// nothing was added, either because the user already reacted that way or the comment is not there
-		var exists bool
-		if err := d.DB.QueryRow(
-			`SELECT EXISTS (SELECT 1 FROM thunderdome.storyboard_story_comment WHERE id = $1 AND storyboard_id = $2);`,
-			commentID, storyboardID,
-		).Scan(&exists); err != nil {
-			return nil, fmt.Errorf("storyboard story comment lookup query error: %w", err)
-		}
-		if !exists {
-			return nil, thunderdome.ErrStoryboardCommentNotFound
-		}
+	if err := d.storyComments().React(context.Background(), storyboardID, userID, commentID, reaction); err != nil {
+		return nil, err
 	}
 
 	return d.GetStoryboardGoals(storyboardID), nil
@@ -176,13 +83,7 @@ func (d *Service) StoryCommentReactionAdd(storyboardID string, commentID string,
 
 // StoryCommentReactionDelete removes the user's own reaction from a story comment
 func (d *Service) StoryCommentReactionDelete(storyboardID string, userID string, reactionID string) ([]*thunderdome.StoryboardGoal, error) {
-	result, err := d.DB.Exec(
-		`DELETE FROM thunderdome.storyboard_story_comment_reaction r
-		USING thunderdome.storyboard_story_comment c
-		WHERE r.id = $1 AND c.id = r.comment_id AND c.storyboard_id = $2 AND r.user_id = $3;`,
-		reactionID, storyboardID, userID,
-	)
-	if err := requireCommentChange(result, err); err != nil {
+	if err := d.storyComments().Unreact(context.Background(), storyboardID, userID, reactionID); err != nil {
 		return nil, err
 	}
 

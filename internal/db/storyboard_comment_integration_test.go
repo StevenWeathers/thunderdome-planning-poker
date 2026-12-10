@@ -15,7 +15,8 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// TestStoryboardComments checks the replies, reactions and mentions of storyboard story comments.
+// TestStoryboardComments checks who can be mentioned in a story comment and who is told. TestCommentThreads checks
+// the rest.
 func TestStoryboardComments(t *testing.T) {
 	d := testDB(t)
 	ctx := context.Background()
@@ -53,17 +54,6 @@ func TestStoryboardComments(t *testing.T) {
 
 		return boardID, storyID
 	}
-	comments := func(boardID string) []*thunderdome.StoryComment {
-		for _, g := range svc.GetStoryboardGoals(boardID) {
-			for _, c := range g.Columns {
-				for _, s := range c.Stories {
-					return s.Comments
-				}
-			}
-		}
-
-		return nil
-	}
 	listed := func(id string) []*thunderdome.Notification {
 		result, err := notifications.GetUserNotifications(ctx, id, true, true)
 		require.NoError(t, err)
@@ -73,87 +63,6 @@ func TestStoryboardComments(t *testing.T) {
 	mention := func(id string) string {
 		return fmt.Sprintf(`<p>hello <span data-mention="%s">@someone</span></p>`, id)
 	}
-
-	t.Run("comments are sanitized and an empty one is refused", func(t *testing.T) {
-		boardID, storyID := board(t, "")
-
-		_, err := svc.AddStoryComment(boardID, author, storyID, `<p>hi</p><script>alert(1)</script>`, "")
-		require.NoError(t, err)
-		_, err = svc.AddStoryComment(boardID, author, storyID, `<p></p>`, "")
-		assert.ErrorIs(t, err, thunderdome.ErrStoryboardCommentInvalid)
-		_, err = svc.AddStoryComment(boardID, author, storyID, `<script>x</script>`, "")
-		assert.ErrorIs(t, err, thunderdome.ErrStoryboardCommentInvalid)
-		_, err = svc.AddStoryComment(boardID, author, "7e1d4a30-0000-4000-8000-000000000000", `<p>hi</p>`, "")
-		assert.ErrorIs(t, err, thunderdome.ErrStoryboardCommentInvalid)
-
-		got := comments(boardID)
-		require.Len(t, got, 1)
-		assert.Equal(t, "<p>hi</p>", got[0].Comment)
-		assert.Nil(t, got[0].ParentID)
-		assert.NotNil(t, got[0].Reactions)
-	})
-
-	t.Run("replies go one level deep, under a comment of the same story", func(t *testing.T) {
-		boardID, storyID := board(t, "")
-		_, otherStory := board(t, "")
-		_, err := svc.AddStoryComment(boardID, author, storyID, `<p>root</p>`, "")
-		require.NoError(t, err)
-		root := comments(boardID)[0].ID
-
-		_, err = svc.AddStoryComment(boardID, reader, storyID, `<p>reply</p>`, root)
-		require.NoError(t, err)
-		replyID := comments(boardID)[1].ID
-		require.NotNil(t, comments(boardID)[1].ParentID)
-		assert.Equal(t, root, *comments(boardID)[1].ParentID)
-
-		_, err = svc.AddStoryComment(boardID, reader, storyID, `<p>deeper</p>`, replyID)
-		assert.ErrorIs(t, err, thunderdome.ErrStoryboardCommentParentInvalid)
-		_, err = svc.AddStoryComment(boardID, reader, storyID, `<p>nowhere</p>`, "7e1d4a30-0000-4000-8000-000000000000")
-		assert.ErrorIs(t, err, thunderdome.ErrStoryboardCommentParentInvalid)
-		_, err = svc.AddStoryComment(boardID, reader, storyID, `<p>junk</p>`, "nope")
-		assert.ErrorIs(t, err, thunderdome.ErrStoryboardCommentParentInvalid)
-		_, err = svc.AddStoryComment(boardID, reader, otherStory, `<p>elsewhere</p>`, root)
-		assert.Error(t, err)
-
-		// deleting the comment that started a thread takes its replies along
-		_, err = svc.DeleteStoryComment(boardID, author, root)
-		require.NoError(t, err)
-		assert.Empty(t, comments(boardID))
-	})
-
-	t.Run("reactions are added once, removed by their owner, and go with the comment", func(t *testing.T) {
-		boardID, storyID := board(t, "")
-		otherBoard, _ := board(t, "")
-		_, err := svc.AddStoryComment(boardID, author, storyID, `<p>react</p>`, "")
-		require.NoError(t, err)
-		commentID := comments(boardID)[0].ID
-
-		_, err = svc.StoryCommentReactionAdd(boardID, commentID, reader, "👍")
-		require.NoError(t, err)
-		_, err = svc.StoryCommentReactionAdd(boardID, commentID, reader, "👍")
-		require.NoError(t, err)
-		_, err = svc.StoryCommentReactionAdd(boardID, commentID, author, "👍")
-		require.NoError(t, err)
-		reactions := comments(boardID)[0].Reactions
-		require.Len(t, reactions, 2)
-
-		_, err = svc.StoryCommentReactionAdd(otherBoard, commentID, reader, "🎉")
-		assert.ErrorIs(t, err, thunderdome.ErrStoryboardCommentNotFound)
-		_, err = svc.StoryCommentReactionAdd(boardID, commentID, reader, "")
-		assert.ErrorIs(t, err, thunderdome.ErrStoryboardCommentInvalid)
-
-		var readers string
-		for _, r := range reactions {
-			if r.UserID == reader {
-				readers = r.ID
-			}
-		}
-		_, err = svc.StoryCommentReactionDelete(boardID, author, readers)
-		assert.Error(t, err)
-		_, err = svc.StoryCommentReactionDelete(boardID, reader, readers)
-		require.NoError(t, err)
-		assert.Len(t, comments(boardID)[0].Reactions, 1)
-	})
 
 	t.Run("a mention notifies those who can open the board, not the writer or a guest", func(t *testing.T) {
 		boardID, storyID := board(t, "")
@@ -218,49 +127,6 @@ func TestStoryboardComments(t *testing.T) {
 
 		assert.Empty(t, listed(outsider))
 		assert.Len(t, listed(reader), 1)
-	})
-
-	t.Run("a reply notifies the one replied to, once, and a mention wins over a reply", func(t *testing.T) {
-		boardID, storyID := board(t, "")
-		_, err := svc.AddStoryComment(boardID, reader, storyID, `<p>root</p>`, "")
-		require.NoError(t, err)
-		root := comments(boardID)[0].ID
-
-		_, err = svc.AddStoryComment(boardID, author, storyID, `<p>reply</p>`, root)
-		require.NoError(t, err)
-		told := listed(reader)
-		require.Len(t, told, 1)
-		assert.Equal(t, thunderdome.NotificationTypeStoryboardReply, told[0].Type)
-
-		exec(`DELETE FROM thunderdome.notification WHERE user_id = $1`, reader)
-		_, err = svc.AddStoryComment(boardID, author, storyID, mention(reader), root)
-		require.NoError(t, err)
-		told = listed(reader)
-		require.Len(t, told, 1)
-		assert.Equal(t, thunderdome.NotificationTypeStoryboardMentioned, told[0].Type)
-
-		// replying to oneself tells nobody
-		exec(`DELETE FROM thunderdome.notification WHERE user_id = $1`, reader)
-		_, err = svc.AddStoryComment(boardID, reader, storyID, `<p>me again</p>`, root)
-		require.NoError(t, err)
-		assert.Empty(t, listed(reader))
-	})
-
-	t.Run("an edit notifies only those newly mentioned", func(t *testing.T) {
-		boardID, storyID := board(t, "")
-		_, err := svc.AddStoryComment(boardID, author, storyID, mention(reader), "")
-		require.NoError(t, err)
-		commentID := comments(boardID)[0].ID
-		exec(`DELETE FROM thunderdome.notification WHERE user_id = $1`, reader)
-
-		_, err = svc.EditStoryComment(boardID, author, commentID, mention(reader)+" again")
-		require.NoError(t, err)
-		assert.Empty(t, listed(reader), "still mentioned, not newly")
-
-		_, err = svc.EditStoryComment(boardID, author, commentID, mention(reader)+mention(outsider))
-		require.NoError(t, err)
-		assert.Len(t, listed(outsider), 1)
-		assert.Empty(t, listed(reader))
 	})
 
 	t.Run("those who can be mentioned are the joined, and the team of an open board", func(t *testing.T) {

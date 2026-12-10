@@ -4,60 +4,48 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
-	"unicode/utf8"
 
-	"github.com/google/uuid"
-	"go.uber.org/zap"
-
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/comment"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// maxReactionLength is the longest a reaction may be, in characters, so that an emoji built of several still fits
-const maxReactionLength = 32
-
 // commentPolicy is what a check-in comment may contain, which keeps the mentions the rich text editor writes. It is
 // not the policy of the check-in's own fields.
 var commentPolicy = sanitize.RichTextPolicy()
 
-// isUUID reports whether the value could be an ID, which keeps what isn't from reaching the database as one
-func isUUID(value string) bool {
-	_, err := uuid.Parse(value)
-
-	return err == nil
+// comments is the thread of the comments on a team's check-ins. Those on the team who may write to it, which viewers
+// may not, comment and react; the admins of the team moderate.
+func (d *CheckinService) comments() *comment.Thread {
+	return comment.New(d.DB, commentPolicy, d.Logger, comment.Surface{
+		Comments:  "thunderdome.team_checkin_comment",
+		Reactions: "thunderdome.team_checkin_comment_reaction",
+		On:        "checkin_id",
+		Targets:   "thunderdome.team_checkin",
+		InScope:   "t.team_id = {scope}",
+		MayWrite: `EXISTS (SELECT 1 FROM thunderdome.team_user wtu
+			WHERE wtu.team_id = {scope} AND wtu.user_id = {user} AND wtu.role <> 'VIEWER')`,
+		Moderates: db.TeamAdminCondition("{scope}", "{user}"),
+		Mentioned: thunderdome.NotificationTypeCheckinMentioned,
+		Replied:   thunderdome.NotificationTypeCheckinReply,
+		Notice:    d.commentNotice,
+		Errors: map[error]error{
+			comment.ErrInvalid:          thunderdome.ErrCheckinCommentInvalid,
+			comment.ErrParentInvalid:    thunderdome.ErrCheckinCommentParentInvalid,
+			comment.ErrTargetNotFound:   errors.New(errCheckinNotFound),
+			comment.ErrNotAllowed:       errors.New("REQUIRES_TEAM_USER"),
+			comment.ErrNotFound:         errors.New(errCheckinCommentNotFound),
+			comment.ErrNotModerator:     errors.New("REQUIRES_COMMENT_OWNER"),
+			comment.ErrReactionNotFound: errors.New(errCheckinCommentNotFound),
+		},
+	})
 }
 
-// nullIfEmpty gives NULL for an empty ID
-func nullIfEmpty(value string) any {
-	if value == "" {
-		return nil
-	}
-
-	return value
-}
-
-// sanitizeCheckinComment cleans the HTML of a comment and checks that something is left to say
-func sanitizeCheckinComment(comment string) (string, error) {
-	comment = strings.TrimSpace(commentPolicy.Sanitize(comment))
-	if comment == "" || comment == "<p></p>" || len(comment) > thunderdome.CheckinCommentMaxLength {
-		return "", thunderdome.ErrCheckinCommentInvalid
-	}
-
-	return comment, nil
-}
-
-// notifyComment tells people about a comment on a team's check-in. The team, its owners and the check-in's day are kept
-// so the link can open its comments. A failure is logged and not returned, as the comment is already saved.
-func (d *CheckinService) notifyComment(ctx context.Context, teamID string, actorID string, kind string, userIDs []string,
-	checkinID string,
-) {
-	if len(userIDs) == 0 {
-		return
-	}
-
-	data := map[string]string{"teamId": teamID, "checkinId": checkinID}
+// commentNotice tells of a comment on a team's check-in. The team, its owners and the check-in's day are kept so the
+// link can open its comments.
+func (d *CheckinService) commentNotice(ctx context.Context, teamID string, checkinID string) (notification.Notice, error) {
 	var departmentID, organizationID, checkinDate string
 	if err := d.DB.QueryRowContext(ctx,
 		`SELECT COALESCE(t.department_id::text, ''), COALESCE(t.organization_id::text, ''), COALESCE((
@@ -66,100 +54,42 @@ func (d *CheckinService) notifyComment(ctx context.Context, teamID string, actor
 		FROM thunderdome.team t WHERE t.id = $1`,
 		teamID, checkinID,
 	).Scan(&departmentID, &organizationID, &checkinDate); err != nil {
-		d.Logger.Ctx(ctx).Error("notify of checkin comment error", zap.Error(err), zap.String("team_id", teamID))
-		return
+		return notification.Notice{}, fmt.Errorf("checkin comment notice query error: %w", err)
 	}
-	data["departmentId"], data["organizationId"], data["checkinDate"] = departmentID, organizationID, checkinDate
 
-	if err := notification.Notify(ctx, d.DB, notification.Notice{
-		Type: kind, ReferenceID: teamID, TargetID: checkinID, ActorID: actorID, Data: data,
-	}, userIDs); err != nil {
-		d.Logger.Ctx(ctx).Error("notify of checkin comment error", zap.Error(err), zap.String("team_id", teamID))
-	}
+	return notification.Notice{ReferenceID: teamID, TargetID: checkinID, Data: map[string]string{
+		"teamId": teamID, "checkinId": checkinID, "departmentId": departmentID, "organizationId": organizationID,
+		"checkinDate": checkinDate,
+	}}, nil
+}
+
+// CheckinComment comments on a team checkin, as a reply when it names the comment it is to
+func (d *CheckinService) CheckinComment(
+	ctx context.Context, teamID string, checkinID string, userID string, comment string, parentID string,
+) error {
+	return d.comments().Add(ctx, teamID, checkinID, userID, comment, parentID)
+}
+
+// CheckinCommentEdit edits a team checkin comment for its writer or an admin
+func (d *CheckinService) CheckinCommentEdit(ctx context.Context, teamID string, userID string, commentID string, comment string) error {
+	return d.comments().Edit(ctx, teamID, userID, commentID, comment)
+}
+
+// CheckinCommentDelete deletes a team checkin comment, and its replies, for its writer or an admin
+func (d *CheckinService) CheckinCommentDelete(ctx context.Context, teamID string, userID string, commentID string) error {
+	return d.comments().Delete(ctx, teamID, userID, commentID)
 }
 
 // CheckinCommentReactionAdd adds the user's reaction to a check-in comment, ignoring one they already made
 func (d *CheckinService) CheckinCommentReactionAdd(
 	ctx context.Context, teamID string, commentID string, userID string, reaction string,
 ) error {
-	reaction = strings.TrimSpace(reaction)
-	if reaction == "" || utf8.RuneCountInString(reaction) > maxReactionLength {
-		return thunderdome.ErrCheckinCommentInvalid
-	}
-	if err := d.requireTeamWriter(ctx, teamID, userID); err != nil {
-		return err
-	}
-
-	result, err := d.DB.ExecContext(ctx,
-		`INSERT INTO thunderdome.team_checkin_comment_reaction (comment_id, user_id, reaction)
-		SELECT cc.id, $3::uuid, $4
-		FROM thunderdome.team_checkin_comment cc
-		JOIN thunderdome.team_checkin c ON c.id = cc.checkin_id
-		WHERE cc.id = $1 AND c.team_id = $2
-		ON CONFLICT (user_id, comment_id, reaction) DO NOTHING;`,
-		commentID, teamID, userID, reaction,
-	)
-	if err != nil {
-		return fmt.Errorf("checkin comment reaction add query error: %v", err)
-	}
-	rows, err := result.RowsAffected()
-	if err != nil {
-		return fmt.Errorf("checkin comment reaction add rows affected error: %v", err)
-	}
-	if rows > 0 {
-		return nil
-	}
-
-	// nothing was added, either because the user already reacted that way or the comment is not there
-	var exists bool
-	if err := d.DB.QueryRowContext(ctx,
-		`SELECT EXISTS (
-			SELECT 1 FROM thunderdome.team_checkin_comment cc
-			JOIN thunderdome.team_checkin c ON c.id = cc.checkin_id
-			WHERE cc.id = $1 AND c.team_id = $2);`,
-		commentID, teamID,
-	).Scan(&exists); err != nil {
-		return fmt.Errorf("checkin comment lookup query error: %v", err)
-	}
-	if !exists {
-		return errors.New(errCheckinCommentNotFound)
-	}
-
-	return nil
+	return d.comments().React(ctx, teamID, userID, commentID, reaction)
 }
 
 // CheckinCommentReactionDelete removes the user's own reaction from a check-in comment
 func (d *CheckinService) CheckinCommentReactionDelete(
 	ctx context.Context, teamID string, userID string, reactionID string,
 ) error {
-	if !isUUID(reactionID) {
-		return errors.New(errCheckinCommentNotFound)
-	}
-	result, err := d.DB.ExecContext(ctx,
-		`DELETE FROM thunderdome.team_checkin_comment_reaction r
-		USING thunderdome.team_checkin_comment cc, thunderdome.team_checkin c
-		WHERE r.id = $1 AND cc.id = r.comment_id AND c.id = cc.checkin_id AND c.team_id = $2 AND r.user_id = $3;`,
-		reactionID, teamID, userID,
-	)
-	if err != nil {
-		return fmt.Errorf("checkin comment reaction delete query error: %v", err)
-	}
-
-	return requireRow(result, errCheckinCommentNotFound)
-}
-
-// requireTeamWriter checks that the user is on the team and may write to it, which viewers may not
-func (d *CheckinService) requireTeamWriter(ctx context.Context, teamID string, userID string) error {
-	var writer bool
-	if err := d.DB.QueryRowContext(ctx,
-		`SELECT EXISTS (SELECT 1 FROM thunderdome.team_user WHERE team_id = $1 AND user_id = $2 AND role <> 'VIEWER');`,
-		teamID, userID,
-	).Scan(&writer); err != nil {
-		return fmt.Errorf("checkin team user query error: %v", err)
-	}
-	if !writer {
-		return errors.New("REQUIRES_TEAM_USER")
-	}
-
-	return nil
+	return d.comments().Unreact(ctx, teamID, userID, reactionID)
 }

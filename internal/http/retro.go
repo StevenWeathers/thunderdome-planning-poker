@@ -702,11 +702,10 @@ func (s *Service) handleRetroActionCommentAdd(retroSvc *retro.Service) http.Hand
 		}
 
 		action, err := s.RetroDataSvc.RetroActionCommentAdd(retroID, actionID, sessionUserID, ra.Comment, ra.ParentID)
-		if errors.Is(err, thunderdome.ErrRetroCommentParentInvalid) {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
-			return
-		}
 		if err != nil {
+			if s.retroCommentFailure(w, r, err) || s.ownershipFailure(w, r, err) {
+				return
+			}
 			s.Logger.Ctx(ctx).Error("handleRetroActionCommentAdd error", zap.Error(err),
 				zap.String("retro_id", retroID), zap.String("session_user_id", sessionUserID),
 				zap.String("action_id", actionID))
@@ -778,7 +777,7 @@ func (s *Service) handleRetroActionCommentEdit(retroSvc *retro.Service) http.Han
 
 		action, err := s.RetroDataSvc.RetroActionCommentEdit(retroID, actionID, commentID, sessionUserID, ra.Comment)
 		if err != nil {
-			if s.ownershipFailure(w, r, err) {
+			if s.retroCommentFailure(w, r, err) || s.ownershipFailure(w, r, err) {
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleRetroActionCommentEdit error", zap.Error(err),
@@ -848,6 +847,18 @@ func (s *Service) handleRetroActionCommentDelete(retroSvc *retro.Service) http.H
 	}
 }
 
+// retroCommentFailure writes the response when a comment was refused for what it said or what it replied to,
+// reporting whether it did
+func (s *Service) retroCommentFailure(w http.ResponseWriter, r *http.Request, err error) bool {
+	if errors.Is(err, thunderdome.ErrRetroCommentInvalid) || errors.Is(err, thunderdome.ErrRetroCommentParentInvalid) {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+
+		return true
+	}
+
+	return false
+}
+
 type actionCommentReactionRequestBody struct {
 	Reaction string `json:"reaction" validate:"required,max=32"`
 }
@@ -912,7 +923,7 @@ func (s *Service) handleRetroActionCommentReactionAdd(retroSvc *retro.Service) h
 
 		actions, err := s.RetroDataSvc.RetroActionCommentReactionAdd(retroID, actionID, commentID, sessionUserID, rb.Reaction)
 		if err != nil {
-			if s.ownershipFailure(w, r, err) {
+			if s.retroCommentFailure(w, r, err) || s.ownershipFailure(w, r, err) {
 				return
 			}
 			s.Logger.Ctx(ctx).Error("handleRetroActionCommentReactionAdd error", zap.Error(err),
