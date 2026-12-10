@@ -189,6 +189,25 @@ func TestStoryboardComments(t *testing.T) {
 		assert.True(t, found, "the mention is queued to be emailed")
 	})
 
+	t.Run("a mention on each story is its own notice", func(t *testing.T) {
+		boardID, first := board(t, "")
+		second := insert(`INSERT INTO thunderdome.storyboard_story
+			(storyboard_id, goal_id, column_id, name, content, display_order, author_id)
+			SELECT storyboard_id, goal_id, column_id, 'Second', '', 'a1', author_id
+			FROM thunderdome.storyboard_story WHERE id = $1 RETURNING id`, first)
+
+		for _, storyID := range []string{first, second, second} {
+			_, err := svc.AddStoryComment(boardID, author, storyID, mention(reader), "")
+			require.NoError(t, err)
+		}
+
+		stories := make([]string, 0)
+		for _, notice := range listed(reader) {
+			stories = append(stories, fmt.Sprint(notice.Data["storyId"]))
+		}
+		assert.ElementsMatch(t, []string{first, second}, stories)
+	})
+
 	t.Run("a board with a join code notifies only those who joined it", func(t *testing.T) {
 		boardID, storyID := board(t, "secret")
 

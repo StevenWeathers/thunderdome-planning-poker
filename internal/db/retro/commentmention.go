@@ -3,15 +3,14 @@ package retro
 import (
 	"context"
 	"database/sql"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"slices"
+	"strings"
 
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -46,59 +45,15 @@ func (d *Service) commentParentAuthor(query string, parentID string, scopeID str
 	return author, nil
 }
 
-// mentionedIn gets the IDs of the people mentioned in a sanitized comment
-func mentionedIn(comment string) []string {
-	return sanitize.MentionedUserIDs(comment, thunderdome.RetroCommentMaxMentions)
-}
-
-// newlyMentioned gets the people a comment mentions that the comment before it didn't
-func newlyMentioned(comment string, before string) []string {
-	already := mentionedIn(before)
-	mentioned := make([]string, 0)
-	for _, id := range mentionedIn(comment) {
-		if !slices.Contains(already, id) {
-			mentioned = append(mentioned, id)
-		}
-	}
-
-	return mentioned
-}
-
-// notifyMentioned tells people they were mentioned in a comment of the retro. Only registered users who are in the
-// retro or on its team are told, and never the one who wrote it. A newer notice replaces the last one about the same
-// retro. field is "itemId" or "actionId" and target the one commented on, so the link can open its comments. A failure
-// is logged and not returned, as the comment is already saved.
+// notifyComment tells people about a comment of the retro. field is "itemId" or "actionId" and target the one
+// commented on, so each keeps its own notice and the link can open its comments. A failure is logged and not
+// returned, as the comment is already saved.
 func (d *Service) notifyComment(ctx context.Context, retroID string, actorID string, kind string, userIDs []string,
 	field string, target string,
 ) {
-	if len(userIDs) == 0 {
-		return
-	}
-	encoded, err := json.Marshal(map[string]string{"actorId": actorID, field: target})
-	if err != nil {
-		d.Logger.Error("encode retro notification error", zap.Error(err))
-		return
-	}
-
-	if _, err := d.DB.ExecContext(ctx,
-		// what is emailed is decided here, by who verified an email and what they chose, and sent by the email sender
-		`INSERT INTO thunderdome.notification (user_id, type, reference_id, target_id, data, email_pending)
-		SELECT u.id, $3::text, r.id, $7::uuid, $4::jsonb,
-			COALESCE(u.email, '') <> '' AND u.verified AND u.disabled IS NOT TRUE AND COALESCE((
-				SELECT CASE $6::text WHEN 'mentioned' THEN p.mentioned ELSE p.replies END
-				FROM thunderdome.user_item_email_preference p WHERE p.user_id = u.id), true)
-		FROM thunderdome.retro r
-		JOIN thunderdome.users u ON u.id = ANY($5::text[]::uuid[])
-		WHERE r.id = $1 AND u.id IS DISTINCT FROM NULLIF($2, '')::uuid AND u.type <> 'GUEST'
-			AND (u.type = 'ADMIN' OR r.owner_id = u.id
-				OR EXISTS (SELECT 1 FROM thunderdome.retro_user ru WHERE ru.retro_id = r.id AND ru.user_id = u.id)
-				OR EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = r.team_id AND tu.user_id = u.id))
-		ON CONFLICT (user_id, type, reference_id, target_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
-			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL,
-			email_pending = EXCLUDED.email_pending, email_attempts = 0, email_last_attempt_date = NULL,
-			email_last_error = ''`,
-		retroID, actorID, kind, string(encoded), userIDs, thunderdome.ItemEmailGroup(kind), target,
-	); err != nil {
+	if err := notification.Notify(ctx, d.DB, notification.Notice{
+		Type: kind, ReferenceID: retroID, TargetID: target, ActorID: actorID, Data: map[string]string{field: target},
+	}, userIDs); err != nil {
 		d.Logger.Error("notify of retro comment error", zap.Error(err), zap.String("retro_id", retroID))
 	}
 }
@@ -108,11 +63,11 @@ func (d *Service) notifyComment(ctx context.Context, retroID string, actorID str
 func (d *Service) notifyOfComment(ctx context.Context, retroID string, actorID string, comment string, before string,
 	replyToUserID string, field string, target string,
 ) {
-	mentioned := newlyMentioned(comment, before)
+	mentioned := notification.NewlyMentioned(comment, before, thunderdome.RetroCommentMaxMentions)
 	d.notifyComment(ctx, retroID, actorID, thunderdome.NotificationTypeRetroMentioned, mentioned, field, target)
-	if replyToUserID != "" && !slices.Contains(mentioned, replyToUserID) {
-		d.notifyComment(ctx, retroID, actorID, thunderdome.NotificationTypeRetroReply, []string{replyToUserID},
-			field, target)
+	if replyToUserID != "" {
+		d.notifyComment(ctx, retroID, actorID, thunderdome.NotificationTypeRetroReply,
+			notification.Without([]string{strings.ToLower(replyToUserID)}, mentioned), field, target)
 	}
 }
 

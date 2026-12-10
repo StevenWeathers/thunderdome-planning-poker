@@ -1,0 +1,147 @@
+package notification
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"fmt"
+	"slices"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// Execer runs a statement, on the database or within a transaction
+type Execer interface {
+	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+}
+
+// Notice is a notification to be given to people, about something within its reference
+type Notice struct {
+	// Type is one of the retro, storyboard, check-in or work item notification types, which decides who may be told
+	Type string
+	// ReferenceID names the retro, storyboard, team or work item the notice is about
+	ReferenceID string
+	// TargetID names what within the reference it is about, such as the story a comment is on, so each keeps its own
+	// notice. Empty when it is about the reference as a whole.
+	TargetID string
+	// ActorID is who did what the notice is about, who is never told of it
+	ActorID string
+	// Data is what the notice says, along with the actor
+	Data map[string]string
+}
+
+// audience is the condition that a user may be told of a notice: users is the SQL alias of their thunderdome.users row,
+// userID an SQL expression of their ID and ref an SQL expression of the notice's reference ID. Notices are only given
+// to, listed for and emailed to those it allows, so it is decided in one place for each kind of notice.
+type audience func(users string, userID string, ref string) string
+
+// retroAudience is everyone who joined the retro or is on its team, and admins
+func retroAudience(users string, userID string, ref string) string {
+	return `EXISTS (SELECT 1 FROM thunderdome.retro rt WHERE rt.id = ` + ref + ` AND (` + users + `.type = 'ADMIN'
+		OR rt.owner_id = ` + userID + `
+		OR EXISTS (SELECT 1 FROM thunderdome.retro_user ru WHERE ru.retro_id = rt.id AND ru.user_id = ` + userID + `)
+		OR EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = rt.team_id AND tu.user_id = ` + userID + `)))`
+}
+
+// storyboardAudience is everyone who can open the storyboard: anyone when it has no join code, otherwise those who
+// joined it, and admins
+func storyboardAudience(users string, userID string, ref string) string {
+	return `EXISTS (SELECT 1 FROM thunderdome.storyboard sb WHERE sb.id = ` + ref + ` AND (` + users + `.type = 'ADMIN'
+		OR COALESCE(sb.join_code, '') = ''
+		OR EXISTS (SELECT 1 FROM thunderdome.storyboard_user su WHERE su.storyboard_id = sb.id AND su.user_id = ` + userID + `)))`
+}
+
+// checkinAudience is the members of the team
+func checkinAudience(_ string, userID string, ref string) string {
+	return `EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = ` + ref + ` AND tu.user_id = ` + userID + `)`
+}
+
+// itemAudience is everyone who can open the work item's project, and admins
+func itemAudience(users string, userID string, ref string) string {
+	return `EXISTS (SELECT 1 FROM thunderdome.project_item i JOIN thunderdome.project ON project.id = i.project_id
+		WHERE i.id = ` + ref + ` AND (` + users + `.type = 'ADMIN' OR ` + project.VisibleTo(userID) + `))`
+}
+
+// audienceOf gets who may be told of a notice of the type
+func audienceOf(notificationType string) (audience, error) {
+	switch {
+	case slices.Contains(thunderdome.RetroNotificationTypes, notificationType):
+		return retroAudience, nil
+	case slices.Contains(thunderdome.StoryboardNotificationTypes, notificationType):
+		return storyboardAudience, nil
+	case slices.Contains(thunderdome.CheckinNotificationTypes, notificationType):
+		return checkinAudience, nil
+	case slices.Contains(thunderdome.ItemNotificationTypes, notificationType):
+		return itemAudience, nil
+	default:
+		return nil, fmt.Errorf("no audience for notification type %q", notificationType)
+	}
+}
+
+// Notify gives the notice to the users that may be told of it, never to its actor or a guest. A newer notice of a type
+// replaces the last one about the same reference and target, and is emailed again when the user verified an email
+// and chose to be emailed of it. db is the database or the transaction the notice goes along with.
+func Notify(ctx context.Context, db Execer, notice Notice, userIDs []string) error {
+	if len(userIDs) == 0 {
+		return nil
+	}
+	audience, err := audienceOf(notice.Type)
+	if err != nil {
+		return err
+	}
+	data := map[string]string{"actorId": notice.ActorID}
+	for key, value := range notice.Data {
+		data[key] = value
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return fmt.Errorf("encode notification error: %w", err)
+	}
+
+	if _, err := db.ExecContext(ctx,
+		// what is emailed is decided here, by who verified an email and what they chose, and sent by the email sender
+		`INSERT INTO thunderdome.notification (user_id, type, reference_id, target_id, data, email_pending)
+		SELECT u.id, $3::text, $1::uuid, COALESCE(NULLIF($7, '')::uuid, '00000000-0000-0000-0000-000000000000'), $4::jsonb,
+			COALESCE(u.email, '') <> '' AND u.verified AND u.disabled IS NOT TRUE AND COALESCE((
+				SELECT CASE $6::text WHEN 'assigned' THEN p.assigned WHEN 'mentioned' THEN p.mentioned
+					WHEN 'replies' THEN p.replies ELSE p.watched END
+				FROM thunderdome.user_item_email_preference p WHERE p.user_id = u.id), true)
+		FROM thunderdome.users u
+		WHERE u.id = ANY($5::text[]::uuid[]) AND u.id IS DISTINCT FROM NULLIF($2, '')::uuid AND u.type <> 'GUEST'
+			AND `+audience("u", "u.id", "$1::uuid")+`
+		ON CONFLICT (user_id, type, reference_id, target_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
+			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL,
+			email_pending = EXCLUDED.email_pending, email_attempts = 0, email_last_attempt_date = NULL,
+			email_last_error = ''`,
+		notice.ReferenceID, notice.ActorID, notice.Type, string(encoded), userIDs,
+		thunderdome.ItemEmailGroup(notice.Type), notice.TargetID,
+	); err != nil {
+		return fmt.Errorf("notify %s error: %w", notice.Type, err)
+	}
+
+	return nil
+}
+
+// Mentioned gets the IDs of the people mentioned in sanitized HTML, each once and lower case, up to max of them
+func Mentioned(html string, max int) []string {
+	return sanitize.MentionedUserIDs(html, max)
+}
+
+// NewlyMentioned gets the people the HTML mentions that it didn't before it was edited
+func NewlyMentioned(html string, before string, max int) []string {
+	return Without(Mentioned(html, max), Mentioned(before, max))
+}
+
+// Without gets the IDs that are in none of the others
+func Without(ids []string, others ...[]string) []string {
+	result := make([]string, 0, len(ids))
+	for _, id := range ids {
+		if !slices.ContainsFunc(others, func(other []string) bool { return slices.Contains(other, id) }) {
+			result = append(result, id)
+		}
+	}
+
+	return result
+}
