@@ -2,13 +2,6 @@ package thunderdome
 
 import "errors"
 
-const (
-	// CheckinCommentMaxMentions is the most people one check-in comment notifies by mentioning
-	CheckinCommentMaxMentions = 50
-	// CheckinCommentMaxLength is the longest a check-in comment may be, as sanitized HTML
-	CheckinCommentMaxLength = 20000
-)
-
 var (
 	// ErrCheckinCommentInvalid is returned when a comment is empty, too long or for a check-in that isn't there
 	ErrCheckinCommentInvalid = errors.New("CHECKIN_COMMENT_INVALID")

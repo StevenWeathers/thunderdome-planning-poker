@@ -3,12 +3,10 @@ package storyboard
 import (
 	"context"
 	"database/sql"
-	"errors"
 	"fmt"
 	"strings"
 	"unicode/utf8"
 
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/fracdex"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"go.uber.org/zap"
@@ -361,46 +359,6 @@ func (d *Service) DeleteStoryboardStories(storyboardID string, userID string, st
 			zap.String("storyboard_id", storyboardID),
 		)
 		return nil, fmt.Errorf("failed to delete storyboard stories: %v", err)
-	}
-
-	goals := d.GetStoryboardGoals(storyboardID)
-
-	return goals, nil
-}
-
-// canModerateStoryComment matches when user $3 wrote the comment (c), facilitates its storyboard (s) or admins its team
-var canModerateStoryComment = `(c.user_id = $3
-	OR EXISTS (SELECT 1 FROM thunderdome.storyboard_facilitator sf WHERE sf.storyboard_id = s.id AND sf.user_id = $3)
-	OR ` + db.TeamAdminCondition("s.team_id", "$3") + `)`
-
-// requireCommentChange fails when a comment write errored or the user may not change that comment
-func requireCommentChange(result sql.Result, execErr error) error {
-	if execErr != nil {
-		return fmt.Errorf("storyboard story comment query error: %v", execErr)
-	}
-	rows, err := result.RowsAffected()
-	if err != nil {
-		return fmt.Errorf("storyboard story comment rows affected error: %v", err)
-	}
-	if rows == 0 {
-		return errors.New("COMMENT_CHANGE_NOT_ALLOWED")
-	}
-
-	return nil
-}
-
-// DeleteStoryComment deletes a story comment
-func (d *Service) DeleteStoryComment(storyboardID string, userID string, commentID string) ([]*thunderdome.StoryboardGoal, error) {
-	result, err := d.DB.Exec(
-		`DELETE FROM thunderdome.storyboard_story_comment c
-		USING thunderdome.storyboard s
-		WHERE c.id = $1 AND c.storyboard_id = $2 AND s.id = c.storyboard_id AND `+canModerateStoryComment+`;`,
-		commentID,
-		storyboardID,
-		userID,
-	)
-	if err := requireCommentChange(result, err); err != nil {
-		return nil, err
 	}
 
 	goals := d.GetStoryboardGoals(storyboardID)

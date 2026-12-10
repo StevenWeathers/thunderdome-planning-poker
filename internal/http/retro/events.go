@@ -120,12 +120,7 @@ func (s *Service) ItemCommentReactionAdd(ctx context.Context, RetroID string, Us
 		return nil, nil, err, false
 	}
 
-	reaction := strings.TrimSpace(rs.Reaction)
-	if reaction == "" || len(reaction) > 32 {
-		return nil, nil, errors.New("INVALID_REACTION"), false
-	}
-
-	items, err := s.RetroService.ItemCommentReactionAdd(RetroID, rs.CommentID, UserID, reaction)
+	items, err := s.RetroService.ItemCommentReactionAdd(RetroID, rs.CommentID, UserID, rs.Reaction)
 	if err != nil {
 		return nil, nil, err, false
 	}

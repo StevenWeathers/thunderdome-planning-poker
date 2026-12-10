@@ -15,7 +15,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// TestCheckinComments checks the replies, reactions and mentions of team check-in comments.
+// TestCheckinComments checks who is told of a check-in comment, and how. TestCommentThreads checks the rest.
 func TestCheckinComments(t *testing.T) {
 	d := testDB(t)
 	ctx := context.Background()
@@ -37,8 +37,6 @@ func TestCheckinComments(t *testing.T) {
 	exec(`INSERT INTO thunderdome.team_user (team_id, user_id, role) VALUES ($1, $2, 'MEMBER'), ($1, $3, 'MEMBER'), ($1, $4, 'VIEWER')`,
 		teamID, author, reader, viewer)
 	exec(`INSERT INTO thunderdome.team_user (team_id, user_id, role) VALUES ($1, $2, 'MEMBER')`, teamID, guest)
-	otherTeam := insert(`INSERT INTO thunderdome.team (name) VALUES ('Other crew') RETURNING id`)
-	exec(`INSERT INTO thunderdome.team_user (team_id, user_id, role) VALUES ($1, $2, 'MEMBER')`, otherTeam, author)
 
 	day := "2027-02-08"
 	checkin := func(t *testing.T) string {
@@ -50,15 +48,6 @@ func TestCheckinComments(t *testing.T) {
 		return insert(`INSERT INTO thunderdome.team_checkin (team_id, user_id, today, checkin_date)
 			VALUES ($1, $2, 'work', $3) RETURNING id`, teamID, author, day)
 	}
-	comments := func() []*thunderdome.CheckinComment {
-		list, err := svc.CheckinList(ctx, teamID, day)
-		require.NoError(t, err)
-		if len(list) == 0 {
-			return nil
-		}
-
-		return list[0].Comments
-	}
 	listed := func(id string) []*thunderdome.Notification {
 		result, err := notifications.GetUserNotifications(ctx, id, true, true)
 		require.NoError(t, err)
@@ -68,87 +57,6 @@ func TestCheckinComments(t *testing.T) {
 	mention := func(id string) string {
 		return fmt.Sprintf(`<p>hello <span data-mention="%s">@someone</span></p>`, id)
 	}
-
-	t.Run("comments are sanitized and an empty one is refused", func(t *testing.T) {
-		checkinID := checkin(t)
-
-		require.NoError(t, svc.CheckinComment(ctx, teamID, checkinID, author, `<p>hi</p><script>alert(1)</script>`, ""))
-		assert.ErrorIs(t, svc.CheckinComment(ctx, teamID, checkinID, author, `<p></p>`, ""),
-			thunderdome.ErrCheckinCommentInvalid)
-		assert.ErrorIs(t, svc.CheckinComment(ctx, teamID, checkinID, author, `<script>x</script>`, ""),
-			thunderdome.ErrCheckinCommentInvalid)
-		assert.EqualError(t, svc.CheckinComment(ctx, teamID, checkinID, viewer, `<p>hi</p>`, ""), "REQUIRES_TEAM_USER")
-		assert.EqualError(t, svc.CheckinComment(ctx, otherTeam, checkinID, author, `<p>hi</p>`, ""), "CHECKIN_NOT_FOUND")
-
-		got := comments()
-		require.Len(t, got, 1)
-		assert.Equal(t, "<p>hi</p>", got[0].Comment)
-		assert.Nil(t, got[0].ParentID)
-		assert.NotNil(t, got[0].Reactions)
-		assert.ErrorIs(t, svc.CheckinCommentEdit(ctx, teamID, author, got[0].ID, `<p></p>`),
-			thunderdome.ErrCheckinCommentInvalid)
-	})
-
-	t.Run("replies go one level deep, under a comment of the same check-in", func(t *testing.T) {
-		checkinID := checkin(t)
-		otherCheckin := insert(`INSERT INTO thunderdome.team_checkin (team_id, user_id, today, checkin_date)
-			VALUES ($1, $2, 'more', $3) RETURNING id`, teamID, reader, day)
-		require.NoError(t, svc.CheckinComment(ctx, teamID, checkinID, author, `<p>root</p>`, ""))
-		root := comments()[0].ID
-
-		require.NoError(t, svc.CheckinComment(ctx, teamID, checkinID, reader, `<p>reply</p>`, root))
-		var replyID string
-		for _, c := range comments() {
-			if c.ParentID != nil {
-				replyID = c.ID
-				assert.Equal(t, root, *c.ParentID)
-			}
-		}
-		require.NotEmpty(t, replyID)
-
-		assert.ErrorIs(t, svc.CheckinComment(ctx, teamID, checkinID, reader, `<p>deeper</p>`, replyID),
-			thunderdome.ErrCheckinCommentParentInvalid)
-		assert.ErrorIs(t, svc.CheckinComment(ctx, teamID, checkinID, reader, `<p>nowhere</p>`,
-			"7e1d4a30-0000-4000-8000-000000000000"), thunderdome.ErrCheckinCommentParentInvalid)
-		assert.ErrorIs(t, svc.CheckinComment(ctx, teamID, checkinID, reader, `<p>junk</p>`, "nope"),
-			thunderdome.ErrCheckinCommentParentInvalid)
-		assert.ErrorIs(t, svc.CheckinComment(ctx, teamID, otherCheckin, reader, `<p>elsewhere</p>`, root),
-			thunderdome.ErrCheckinCommentParentInvalid)
-
-		// deleting the comment that started a thread takes its replies along
-		require.NoError(t, svc.CheckinCommentDelete(ctx, teamID, author, root))
-		for _, c := range comments() {
-			assert.NotEqual(t, replyID, c.ID)
-		}
-	})
-
-	t.Run("reactions are added once, removed by their owner, and go with the comment", func(t *testing.T) {
-		checkinID := checkin(t)
-		require.NoError(t, svc.CheckinComment(ctx, teamID, checkinID, author, `<p>react</p>`, ""))
-		commentID := comments()[0].ID
-
-		require.NoError(t, svc.CheckinCommentReactionAdd(ctx, teamID, commentID, reader, "👍"))
-		require.NoError(t, svc.CheckinCommentReactionAdd(ctx, teamID, commentID, reader, "👍"))
-		require.NoError(t, svc.CheckinCommentReactionAdd(ctx, teamID, commentID, author, "👍"))
-		reactions := comments()[0].Reactions
-		require.Len(t, reactions, 2)
-
-		assert.EqualError(t, svc.CheckinCommentReactionAdd(ctx, otherTeam, commentID, author, "🎉"), "CHECKIN_COMMENT_NOT_FOUND")
-		assert.EqualError(t, svc.CheckinCommentReactionAdd(ctx, teamID, commentID, viewer, "🎉"), "REQUIRES_TEAM_USER")
-		assert.ErrorIs(t, svc.CheckinCommentReactionAdd(ctx, teamID, commentID, reader, ""),
-			thunderdome.ErrCheckinCommentInvalid)
-
-		var readers string
-		for _, r := range reactions {
-			if r.UserID == reader {
-				readers = r.ID
-			}
-		}
-		assert.Error(t, svc.CheckinCommentReactionDelete(ctx, teamID, author, readers))
-		assert.Error(t, svc.CheckinCommentReactionDelete(ctx, otherTeam, reader, readers))
-		require.NoError(t, svc.CheckinCommentReactionDelete(ctx, teamID, reader, readers))
-		assert.Len(t, comments()[0].Reactions, 1)
-	})
 
 	t.Run("a mention on each check-in is its own notice and names the day it was made", func(t *testing.T) {
 		first := checkin(t)
@@ -217,36 +125,5 @@ func TestCheckinComments(t *testing.T) {
 		for _, q := range queued {
 			assert.NotEqual(t, "admin@example.com", q.UserEmail)
 		}
-	})
-
-	t.Run("a reply notifies the writer it answers once, and an edit only those it newly mentions", func(t *testing.T) {
-		checkinID := checkin(t)
-		require.NoError(t, svc.CheckinComment(ctx, teamID, checkinID, author, `<p>root</p>`, ""))
-		root := comments()[0].ID
-
-		require.NoError(t, svc.CheckinComment(ctx, teamID, checkinID, reader, `<p>reply</p>`, root))
-		told := listed(author)
-		require.Len(t, told, 1)
-		assert.Equal(t, thunderdome.NotificationTypeCheckinReply, told[0].Type)
-
-		// mentioning the writer of the comment replied to is one notice, of the mention
-		exec(`DELETE FROM thunderdome.notification WHERE user_id = $1`, author)
-		require.NoError(t, svc.CheckinComment(ctx, teamID, checkinID, reader, mention(author), root))
-		told = listed(author)
-		require.Len(t, told, 1)
-		assert.Equal(t, thunderdome.NotificationTypeCheckinMentioned, told[0].Type)
-
-		var own string
-		for _, c := range comments() {
-			if c.UserID == reader && c.Comment == `<p>reply</p>` {
-				own = c.ID
-			}
-		}
-		exec(`DELETE FROM thunderdome.notification WHERE user_id = $1`, author)
-		require.NoError(t, svc.CheckinCommentEdit(ctx, teamID, reader, own, mention(author)))
-		assert.Len(t, listed(author), 1)
-		exec(`DELETE FROM thunderdome.notification WHERE user_id = $1`, author)
-		require.NoError(t, svc.CheckinCommentEdit(ctx, teamID, reader, own, mention(author)+`<p>again</p>`))
-		assert.Empty(t, listed(author), "a mention that was already there is not told again")
 	})
 }

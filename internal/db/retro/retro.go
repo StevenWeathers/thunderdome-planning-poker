@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/microcosm-cc/bluemonday"
@@ -26,17 +25,6 @@ type Service struct {
 	AESHashKey string
 	// cleans the HTML of comments, the rich text policy when left out
 	HTMLSanitizerPolicy *bluemonday.Policy
-}
-
-var defaultCommentPolicy = sanitize.RichTextPolicy()
-
-// sanitizeComment cleans a comment written in the rich text editor
-func (d *Service) sanitizeComment(comment string) string {
-	if d.HTMLSanitizerPolicy != nil {
-		return d.HTMLSanitizerPolicy.Sanitize(comment)
-	}
-
-	return defaultCommentPolicy.Sanitize(comment)
 }
 
 func (d *Service) CreateRetro(

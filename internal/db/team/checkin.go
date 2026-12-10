@@ -6,11 +6,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"strings"
 	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -313,150 +311,6 @@ func (d *CheckinService) requireCheckinWrite(ctx context.Context, result sql.Res
 	return d.requireOwnedWrite(ctx, result,
 		`SELECT EXISTS (SELECT 1 FROM thunderdome.team_checkin WHERE id = $1 AND team_id = $2);`,
 		checkinID, teamID, errCheckinNotFound, "REQUIRES_CHECKIN_OWNER")
-}
-
-// CheckinComment comments on a team checkin, as a reply when it names the comment it is to. A reply goes under a
-// comment that started a thread, never under another reply. People it mentions, and the writer of the comment it
-// replies to, are notified.
-func (d *CheckinService) CheckinComment(
-	ctx context.Context,
-	teamID string,
-	checkinID string,
-	userID string,
-	comment string,
-	parentID string,
-) error {
-	comment, err := sanitizeCheckinComment(comment)
-	if err != nil {
-		return err
-	}
-	if parentID != "" && !isUUID(parentID) {
-		return thunderdome.ErrCheckinCommentParentInvalid
-	}
-
-	var userCount int
-	// target user must be on team to comment on checkin
-	usrErr := d.DB.QueryRowContext(ctx, `SELECT count(user_id) FROM thunderdome.team_user
-		WHERE team_id = $1 AND user_id = $2 AND role <> 'VIEWER';`,
-		teamID,
-		userID,
-	).Scan(&userCount)
-	if usrErr != nil {
-		return fmt.Errorf("checkin comment get team user error: %v", usrErr)
-	}
-	if userCount != 1 {
-		return errors.New("REQUIRES_TEAM_USER")
-	}
-
-	var parentUserID sql.NullString
-	if parentID != "" {
-		if err := d.DB.QueryRowContext(ctx,
-			`SELECT cc.user_id FROM thunderdome.team_checkin_comment cc
-			WHERE cc.id = $1 AND cc.checkin_id = $2 AND cc.parent_id IS NULL;`,
-			parentID, checkinID,
-		).Scan(&parentUserID); err != nil {
-			if errors.Is(err, sql.ErrNoRows) {
-				return thunderdome.ErrCheckinCommentParentInvalid
-			}
-
-			return fmt.Errorf("checkin comment parent query error: %v", err)
-		}
-	}
-
-	result, err := d.DB.ExecContext(ctx, `
-		INSERT INTO thunderdome.team_checkin_comment (checkin_id, user_id, comment, parent_id)
-		SELECT id, $2::uuid, $3, $5::uuid FROM thunderdome.team_checkin WHERE id = $1 AND team_id = $4;
-		`,
-		checkinID,
-		userID,
-		comment,
-		teamID,
-		nullIfEmpty(parentID),
-	)
-	if err != nil {
-		return fmt.Errorf("checkin comment query error: %v", err)
-	}
-	if err := requireRow(result, errCheckinNotFound); err != nil {
-		return err
-	}
-
-	mentioned := notification.Mentioned(comment, thunderdome.CheckinCommentMaxMentions)
-	d.notifyComment(ctx, teamID, userID, thunderdome.NotificationTypeCheckinMentioned, mentioned, checkinID)
-	if parentUserID.Valid {
-		d.notifyComment(ctx, teamID, userID, thunderdome.NotificationTypeCheckinReply,
-			notification.Without([]string{strings.ToLower(parentUserID.String)}, mentioned), checkinID)
-	}
-
-	return nil
-}
-
-// CheckinCommentEdit edits a team checkin comment on behalf of its author or an admin
-func (d *CheckinService) CheckinCommentEdit(ctx context.Context, teamID string, userID string, commentID string, comment string) error {
-	comment, err := sanitizeCheckinComment(comment)
-	if err != nil {
-		return err
-	}
-
-	var before, checkinID string
-	if err := d.DB.QueryRowContext(ctx,
-		`SELECT COALESCE(cc.comment, ''), c.id FROM thunderdome.team_checkin_comment cc
-		JOIN thunderdome.team_checkin c ON c.id = cc.checkin_id WHERE cc.id = $1 AND c.team_id = $2;`,
-		commentID, teamID,
-	).Scan(&before, &checkinID); err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return fmt.Errorf("checkin comment lookup query error: %v", err)
-	}
-
-	result, err := d.DB.ExecContext(ctx,
-		`UPDATE thunderdome.team_checkin_comment cc SET comment = $4, updated_date = NOW()
-		FROM thunderdome.team_checkin c
-		WHERE cc.id = $1 AND c.id = cc.checkin_id AND c.team_id = $2 AND `+db.AuthorOrTeamAdminCondition("cc.user_id", "c.team_id", "$3")+`;`,
-		commentID,
-		teamID,
-		userID,
-		comment,
-	)
-
-	if err != nil {
-		return fmt.Errorf("checkin edit comment query error: %v", err)
-	}
-	if err := d.requireCommentWrite(ctx, result, teamID, commentID); err != nil {
-		return err
-	}
-
-	// only those the edit newly mentions are told
-	d.notifyComment(ctx, teamID, userID, thunderdome.NotificationTypeCheckinMentioned,
-		notification.NewlyMentioned(comment, before, thunderdome.CheckinCommentMaxMentions), checkinID)
-
-	return nil
-}
-
-// CheckinCommentDelete deletes a team checkin comment on behalf of its author or an admin
-func (d *CheckinService) CheckinCommentDelete(ctx context.Context, teamID string, userID string, commentID string) error {
-	result, err := d.DB.ExecContext(ctx,
-		`DELETE FROM thunderdome.team_checkin_comment cc
-		USING thunderdome.team_checkin c
-		WHERE cc.id = $1 AND c.id = cc.checkin_id AND c.team_id = $2 AND `+db.AuthorOrTeamAdminCondition("cc.user_id", "c.team_id", "$3")+`;`,
-		commentID,
-		teamID,
-		userID,
-	)
-
-	if err != nil {
-		return fmt.Errorf("checkin delete comment query error: %v", err)
-	}
-
-	return d.requireCommentWrite(ctx, result, teamID, commentID)
-}
-
-// requireCommentWrite explains why a comment write matched nothing
-func (d *CheckinService) requireCommentWrite(ctx context.Context, result sql.Result, teamID string, commentID string) error {
-	return d.requireOwnedWrite(ctx, result,
-		`SELECT EXISTS (
-			SELECT 1 FROM thunderdome.team_checkin_comment cc
-			JOIN thunderdome.team_checkin c ON c.id = cc.checkin_id
-			WHERE cc.id = $1 AND c.team_id = $2
-		);`,
-		commentID, teamID, errCheckinCommentNotFound, "REQUIRES_COMMENT_OWNER")
 }
 
 // requireOwnedWrite tells apart a missing record (notFound) from one the user may not change (forbidden)
