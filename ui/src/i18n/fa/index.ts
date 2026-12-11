@@ -1865,6 +1865,10 @@ const fa: Translation = {
   workItemDeleted: 'مورد کاری حذف شد.',
   workItemDeleteError: 'مورد کاری حذف نشد.',
   workItemCategory: 'دسته',
+  workItemCountsAsDelivered: 'تحویل‌شده به حساب می‌آید',
+  workItemCountsAsDeliveredHint:
+    'برای کاری که بدون انجام شدن بسته می‌شود، مانند کار لغوشده، خاموش کنید. گزارش‌ها و پیشرفت آن را در نظر نمی‌گیرند.',
+  workItemNotDelivered: 'تحویل نشده',
   richTextToolbar: 'قالب‌بندی متن',
   richTextUndo: 'واگرد',
   richTextRedo: 'ازنو',
@@ -2311,6 +2315,7 @@ const fa: Translation = {
   sprintNotDone: 'تکمیل نشده',
   sprintAdded: 'اضافه شده',
   sprintRemoved: 'حذف شده',
+  sprintDropped: 'کنار گذاشته شده',
   sprintItems: '{count:number} مورد',
   sprintPoints: '{count:number} امتیاز',
   sprintNoItems: 'هنوز موردی در این اسپرینت نیست.',

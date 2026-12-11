@@ -1883,6 +1883,10 @@ const pt: Translation = {
   workItemDeleted: 'Item excluído.',
   workItemDeleteError: 'Não foi possível excluir o item.',
   workItemCategory: 'Categoria',
+  workItemCountsAsDelivered: 'Conta como entregue',
+  workItemCountsAsDeliveredHint:
+    'Desative para trabalho encerrado sem ser feito, como o cancelado. Relatórios e progresso o deixam de fora.',
+  workItemNotDelivered: 'Não entregue',
   richTextToolbar: 'Formatação de texto',
   richTextUndo: 'Desfazer',
   richTextRedo: 'Refazer',
@@ -2332,6 +2336,7 @@ const pt: Translation = {
   sprintNotDone: 'Não concluído',
   sprintAdded: 'Adicionado',
   sprintRemoved: 'Removido',
+  sprintDropped: 'Descartado',
   sprintItems: '{count:number} {{item|itens}}',
   sprintPoints: '{count:number} {{ponto|pontos}}',
   sprintNoItems: 'Ainda não há itens neste sprint.',

@@ -128,22 +128,22 @@ func resolveScope(ctx context.Context, q querier, scope thunderdome.ItemScope) (
 // lookupTable describes where a kind of lookup is stored
 type lookupTable struct {
 	name, keyColumn, hiddenColumn string
-	// sortOrder, category and level are select expressions over alias l
-	sortOrder, category, level string
+	// sortOrder, category, level and notDelivered are select expressions over alias l
+	sortOrder, category, level, notDelivered string
 }
 
 var lookupTables = map[thunderdome.ItemLookupKind]lookupTable{
 	thunderdome.ItemLookupType: {
 		name: "thunderdome.item_type", keyColumn: "type_key", hiddenColumn: "type_id",
-		sortOrder: "0", category: "''", level: "l.hierarchy_level",
+		sortOrder: "0", category: "''", level: "l.hierarchy_level", notDelivered: "FALSE",
 	},
 	thunderdome.ItemLookupStatus: {
 		name: "thunderdome.item_status", keyColumn: "status_key", hiddenColumn: "status_id",
-		sortOrder: "COALESCE(l.sort_order, 0)", category: "l.category", level: "1",
+		sortOrder: "COALESCE(l.sort_order, 0)", category: "l.category", level: "1", notDelivered: "l.not_delivered",
 	},
 	thunderdome.ItemLookupPriority: {
 		name: "thunderdome.item_priority", keyColumn: "priority_key", hiddenColumn: "priority_id",
-		sortOrder: "l.priority_level", category: "''", level: "1",
+		sortOrder: "l.priority_level", category: "''", level: "1", notDelivered: "FALSE",
 	},
 }
 
@@ -171,11 +171,12 @@ func listLookups(ctx context.Context, q querier, c chain, kind thunderdome.ItemL
 				WHEN l.organization_id IS NOT NULL THEN 1 ELSE 0 END AS owner_level,
 			-- the highest scope hiding the entry
 			(SELECT MIN(CASE WHEN h.team_id IS NOT NULL THEN 3 WHEN h.department_id IS NOT NULL THEN 2 ELSE 1 END)
-				FROM thunderdome.item_lookup_hidden h WHERE h.%[5]s = l.id AND %[6]s)
+				FROM thunderdome.item_lookup_hidden h WHERE h.%[5]s = l.id AND %[6]s),
+			%[9]s AS not_delivered
 		FROM %[7]s l
 		WHERE COALESCE(l.is_active, TRUE) AND %[8]s
 		ORDER BY hierarchy_level, sort_order, owner_level, lower(l.name), l.id`,
-		t.keyColumn, t.sortOrder, t.category, t.level, t.hiddenColumn, inChain("h"), t.name, available(),
+		t.keyColumn, t.sortOrder, t.category, t.level, t.hiddenColumn, inChain("h"), t.name, available(), t.notDelivered,
 	), c.args()...)
 	if err != nil {
 		return nil, fmt.Errorf("list item %s error: %w", kind, err)
@@ -187,7 +188,7 @@ func listLookups(ctx context.Context, q querier, c chain, kind thunderdome.ItemL
 		var ownerLevel int
 		var hiddenAt sql.NullInt64
 		if err := rows.Scan(&e.ID, &e.Name, &e.Key, &e.Description, &e.Color, &e.SortOrder, &e.Category,
-			&e.HierarchyLevel, &ownerLevel, &hiddenAt); err != nil {
+			&e.HierarchyLevel, &ownerLevel, &hiddenAt, &e.NotDelivered); err != nil {
 			return nil, fmt.Errorf("scan item %s error: %w", kind, err)
 		}
 		e.IsGlobal = ownerLevel == 0
@@ -340,8 +341,8 @@ func writeColumns(kind thunderdome.ItemLookupKind, t lookupTable, e *thunderdome
 		if e.Category == "" {
 			e.Category = thunderdome.ItemCategoryToDo
 		}
-		columns = append(columns, "sort_order", "category")
-		values = append(values, e.SortOrder, e.Category)
+		columns = append(columns, "sort_order", "category", "not_delivered")
+		values = append(values, e.SortOrder, e.Category, e.NotDelivered)
 	case thunderdome.ItemLookupPriority:
 		columns = append(columns, "priority_level")
 		values = append(values, e.SortOrder)
@@ -354,7 +355,7 @@ func writeColumns(kind thunderdome.ItemLookupKind, t lookupTable, e *thunderdome
 func setSaved(kind thunderdome.ItemLookupKind, e *thunderdome.ItemLookup) {
 	e.HierarchyLevel = thunderdome.ItemLevelStandard
 	if kind != thunderdome.ItemLookupStatus {
-		e.Category = ""
+		e.Category, e.NotDelivered = "", false
 	}
 	if kind == thunderdome.ItemLookupType {
 		e.SortOrder = 0

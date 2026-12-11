@@ -163,7 +163,12 @@
                   {/if}
                 </RowCol>
                 {#if section.kind === 'statuses'}
-                  <RowCol>{entry.category ? itemCategoryName(entry.category, $LL) : ''}</RowCol>
+                  <RowCol>
+                    {entry.category ? itemCategoryName(entry.category, $LL) : ''}
+                    {#if entry.notDelivered}
+                      <div class="text-sm text-gray-500 dark:text-gray-400">{$LL.workItemNotDelivered()}</div>
+                    {/if}
+                  </RowCol>
                 {/if}
                 <RowCol>{source(entry)}</RowCol>
                 <RowCol type="action">

@@ -115,6 +115,7 @@ func (s *Service) GetSharedRoadmap(ctx context.Context, token string) (*thunderd
 			StartDate:      item.StartDate,
 			EndDate:        item.EndDate,
 			StatusCategory: item.StatusCategory,
+			NotDelivered:   item.NotDelivered,
 			Archived:       item.Archived,
 			Progress:       item.Progress,
 			BlockedBy:      item.BlockedBy,

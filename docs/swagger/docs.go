@@ -49925,6 +49925,10 @@ const docTemplate = `{
                 "name": {
                     "type": "string"
                 },
+                "notDelivered": {
+                    "description": "NotDelivered marks a done status as closing work without delivering it, ignored for other statuses",
+                    "type": "boolean"
+                },
                 "sortOrder": {
                     "description": "SortOrder is a status's position or a priority's level, lower comes first",
                     "type": "integer",
@@ -53963,6 +53967,10 @@ const docTemplate = `{
                 "name": {
                     "type": "string"
                 },
+                "notDelivered": {
+                    "description": "NotDelivered is set on a done status that closes work without delivering it, such as Canceled. Reports and\nprogress leave such work out.",
+                    "type": "boolean"
+                },
                 "sortOrder": {
                     "description": "SortOrder is a status's position or a priority's level, lower comes first",
                     "type": "integer"
@@ -54050,6 +54058,10 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
+                },
+                "notDelivered": {
+                    "description": "NotDelivered is set on a done status that closes work without delivering it, such as Canceled. Reports and\nprogress leave such work out.",
+                    "type": "boolean"
                 },
                 "sortOrder": {
                     "description": "SortOrder is a status's position or a priority's level, lower comes first",
@@ -54558,6 +54570,10 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
+                },
+                "notDelivered": {
+                    "description": "NotDelivered is set when the status closes work without delivering it",
+                    "type": "boolean"
                 }
             }
         },
@@ -56102,6 +56118,10 @@ const docTemplate = `{
                         "type": "string"
                     }
                 },
+                "notDelivered": {
+                    "description": "NotDelivered is set when the work item was closed without being delivered",
+                    "type": "boolean"
+                },
                 "position": {
                     "type": "integer"
                 },
@@ -56416,6 +56436,10 @@ const docTemplate = `{
                 },
                 "done": {
                     "description": "Done is whether it was finished when the sprint was completed",
+                    "type": "boolean"
+                },
+                "dropped": {
+                    "description": "Dropped is whether it had been closed without being delivered then, in which case it isn't Done",
                     "type": "boolean"
                 },
                 "endPoints": {

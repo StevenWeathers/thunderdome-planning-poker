@@ -79,6 +79,8 @@ type SprintReportItem struct {
 	AtEnd   bool `json:"atEnd"`
 	// Done is whether it was finished when the sprint was completed
 	Done bool `json:"done"`
+	// Dropped is whether it had been closed without being delivered then, in which case it isn't Done
+	Dropped bool `json:"dropped"`
 	// StartPoints and EndPoints are the points counted then, nil when it had none to count
 	StartPoints *float64 `json:"startPoints"`
 	EndPoints   *float64 `json:"endPoints"`

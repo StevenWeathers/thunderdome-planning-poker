@@ -31,7 +31,7 @@ const releaseQuery = `SELECT r.id, r.project_id, r.name, r.description,
 			SELECT CASE WHEN i.story_points ~ '^([0-9]+([.][0-9]+)?|[.][0-9]+)$' THEN i.story_points::numeric END
 				AS points
 		) v
-		WHERE i.release_id = r.id AND i.archived_at IS NULL
+		WHERE i.release_id = r.id AND i.archived_at IS NULL AND NOT s.not_delivered
 	) p
 	WHERE r.project_id = $1`
 

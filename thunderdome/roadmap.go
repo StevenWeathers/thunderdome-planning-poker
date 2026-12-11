@@ -152,6 +152,8 @@ type RoadmapItem struct {
 	EndDate   string         `json:"endDate"`
 	Type      *LookupSummary `json:"type,omitempty"`
 	Status    *LookupSummary `json:"status,omitempty"`
+	// NotDelivered is set when the work item was closed without being delivered
+	NotDelivered bool `json:"notDelivered,omitempty"`
 	// StatusCategory is todo, in_progress or done, empty for a release
 	StatusCategory string `json:"statusCategory"`
 	Archived       bool   `json:"archived"`

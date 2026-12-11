@@ -5,6 +5,7 @@
   import SolidButton from '../global/SolidButton.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
+  import Checkbox from '../forms/Checkbox.svelte';
   import LL from '../../i18n/i18n-svelte';
   import {
     ITEM_LOOKUP_NAME_MAX_LENGTH,
@@ -48,6 +49,7 @@
   let color = $state(untrack(() => entry?.color ?? ''));
   let sortOrder = $state(untrack(() => entry?.sortOrder ?? nextOrder));
   let category = $state(untrack(() => entry?.category || 'todo'));
+  let delivered = $state<boolean | undefined>(untrack(() => !entry?.notDelivered));
   let focusInput: any;
 
   const errors: Record<string, () => string> = {
@@ -68,6 +70,7 @@
         description: entry?.description ?? '',
         sortOrder: Number(sortOrder) || 0,
         category: kind === 'statuses' ? category : '',
+        notDelivered: kind === 'statuses' && category === 'done' && !delivered,
       },
     })
       .then(() => {
@@ -132,6 +135,12 @@
           {/each}
         </SelectInput>
       </div>
+      {#if category === 'done'}
+        <div>
+          <Checkbox bind:checked={delivered} id="itemLookupDelivered" label={$LL.workItemCountsAsDelivered()} />
+          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{$LL.workItemCountsAsDeliveredHint()}</p>
+        </div>
+      {/if}
     {/if}
 
     <div class="text-right">

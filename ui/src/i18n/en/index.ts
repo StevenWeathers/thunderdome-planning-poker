@@ -1875,6 +1875,10 @@ const en: BaseTranslation = {
   workItemDeleted: 'Work item deleted.',
   workItemDeleteError: "Couldn't delete the work item.",
   workItemCategory: 'Category',
+  workItemCountsAsDelivered: 'Counts as delivered',
+  workItemCountsAsDeliveredHint:
+    'Turn off for work that is closed without being done, such as canceled work. Reports and progress leave it out.',
+  workItemNotDelivered: 'Not delivered',
   richTextToolbar: 'Text formatting',
   richTextUndo: 'Undo',
   richTextRedo: 'Redo',
@@ -2320,6 +2324,7 @@ const en: BaseTranslation = {
   sprintNotDone: 'Not completed',
   sprintAdded: 'Added',
   sprintRemoved: 'Removed',
+  sprintDropped: 'Dropped',
   sprintItems: '{count:number} {{item|items}}',
   sprintPoints: '{count:number} {{point|points}}',
   sprintNoItems: 'No work items in this sprint yet.',

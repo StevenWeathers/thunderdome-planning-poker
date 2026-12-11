@@ -32,6 +32,7 @@ const report = [
   recorded('2', { startPoints: 5, endPoints: 5 }),
   recorded('3', { atStart: false, done: true, endPoints: 2 }),
   recorded('4', { atEnd: false, startPoints: 8 }),
+  recorded('5', { dropped: true, startPoints: 2, endPoints: 2 }),
 ];
 
 function setup(state: string, sprintId = 's1') {
@@ -75,13 +76,16 @@ describe('ProjectSprint', () => {
 
     await expect.element(page.getByTestId('sprint-title')).toHaveTextContent('Sprint 1');
     await expect.element(page.getByRole('img', { name: 'Burndown of Sprint 1' })).toBeInTheDocument();
-    await expect.element(page.getByTestId('report-committed')).toHaveTextContent(/3 items\s*16 points/);
+    await expect.element(page.getByTestId('report-committed')).toHaveTextContent(/4 items\s*18 points/);
     await expect.element(page.getByTestId('report-completed')).toHaveTextContent(/2 items\s*5 points/);
     await expect.element(page.getByTestId('report-added')).toHaveTextContent(/1 item\s*2 points/);
     await expect.element(page.getByTestId('report-removed')).toHaveTextContent(/1 item\s*8 points/);
     await expect.element(page.getByTestId('report-list-done').getByText('Added')).toBeVisible();
     await expect.element(page.getByTestId('report-list-notDone').getByRole('link', { name: /APP-2/ })).toBeVisible();
     await expect.element(page.getByTestId('report-list-removed').getByRole('link', { name: /APP-4/ })).toBeVisible();
+    // dropped work was committed, but is neither completed nor left over
+    await expect.element(page.getByTestId('report-list-dropped').getByRole('link', { name: /APP-5/ })).toBeVisible();
+    expect(page.getByTestId('report-list-notDone').getByRole('link', { name: /APP-5/ }).query()).toBeNull();
   });
 
   it('shows the items of a sprint still open', async () => {

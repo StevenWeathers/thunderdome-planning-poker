@@ -1888,6 +1888,10 @@ const it: Translation = {
   workItemDeleted: 'Elemento eliminato.',
   workItemDeleteError: "Impossibile eliminare l'elemento.",
   workItemCategory: 'Categoria',
+  workItemCountsAsDelivered: 'Conta come consegnato',
+  workItemCountsAsDeliveredHint:
+    'Disattiva per il lavoro chiuso senza essere svolto, come quello annullato. Report e avanzamento lo escludono.',
+  workItemNotDelivered: 'Non consegnato',
   richTextToolbar: 'Formattazione del testo',
   richTextUndo: 'Annulla',
   richTextRedo: 'Ripeti',
@@ -2338,6 +2342,7 @@ const it: Translation = {
   sprintNotDone: 'Non completato',
   sprintAdded: 'Aggiunto',
   sprintRemoved: 'Rimosso',
+  sprintDropped: 'Scartato',
   sprintItems: '{count:number} {{elemento|elementi}}',
   sprintPoints: '{count:number} {{punto|punti}}',
   sprintNoItems: 'Ancora nessun elemento in questo sprint.',

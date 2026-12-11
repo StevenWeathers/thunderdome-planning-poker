@@ -13,9 +13,12 @@ export function roadmapItemProgress(item: RoadmapItem): Counted | null {
   return total === 0 ? null : { done: item.progress.done, total };
 }
 
-/** how many of the roadmap's work items are done. Releases are left out, their work counts on its own. */
+/**
+ * how many of the roadmap's work items are done. Releases are left out, their work counts on its own, as is work
+ * closed without being delivered.
+ */
 export function roadmapProgress(items: RoadmapItem[]): Counted {
-  const counted = items.filter(item => item.kind === 'item' && !item.archived);
+  const counted = items.filter(item => item.kind === 'item' && !item.archived && !item.notDelivered);
 
   return { done: counted.filter(item => item.statusCategory === 'done').length, total: counted.length };
 }

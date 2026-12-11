@@ -64,7 +64,7 @@ func viewerParam(viewer thunderdome.ItemViewer) string {
 
 // linkedColumns and linkedTables describe an item i at the other end of a link, in whichever project
 const linkedColumns = `i.id, i.project_id, project.name, i.item_key, i.title, s.name, s.status_key,
-	s.organization_id IS NULL AND s.team_id IS NULL, COALESCE(s.color::text, ''), s.category, i.archived_at IS NOT NULL`
+	s.organization_id IS NULL AND s.team_id IS NULL, COALESCE(s.color::text, ''), s.category, s.not_delivered, i.archived_at IS NOT NULL`
 
 const linkedTables = `JOIN thunderdome.project ON project.id = i.project_id
 	JOIN thunderdome.item_status s ON s.id = i.status_id`
@@ -72,7 +72,8 @@ const linkedTables = `JOIN thunderdome.project ON project.id = i.project_id
 func scanLinked(row interface{ Scan(dest ...any) error }, item *thunderdome.LinkedItem, extra ...any) error {
 	return row.Scan(append([]any{
 		&item.ID, &item.ProjectID, &item.ProjectName, &item.ItemKey, &item.Title, &item.Status.Name,
-		&item.Status.Key, &item.Status.IsGlobal, &item.Status.Color, &item.Status.Category, &item.Archived,
+		&item.Status.Key, &item.Status.IsGlobal, &item.Status.Color, &item.Status.Category,
+		&item.Status.NotDelivered, &item.Archived,
 	}, extra...)...)
 }
 

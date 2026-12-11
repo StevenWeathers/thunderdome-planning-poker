@@ -1323,7 +1323,8 @@ complete sprints. Deleting one is limited to project admins.
   went to has started. What was recorded at completion is discarded until it is completed again.
 - Choose a sprint's name for its page. It shows the goal, dates and progress, with its items by status. Once
   completed it shows what was committed at the start and what was completed, added after the start and removed, as
-  recorded then. Items deleted since are missing from it.
+  recorded then. Items closed [without being delivered](#closed-without-being-delivered) are listed as **Dropped**.
+  Items deleted since are missing from it.
 - Deleting a sprint removes what was kept of it and returns its items to the backlog.
 
 #### Sprint Capacity
@@ -1612,10 +1613,11 @@ the top. Each chart's figures are also listed under **Show figures**.
 
 - **Burndown** follows an active or completed sprint day by day: the work remaining, the total in the sprint, so that
   added work shows, and an ideal line from the work at the start down to zero on the end date. The ideal line is flat
-  over weekends. Days are your own local days. It also shows on the sprint's page.
+  over weekends. Days are your own local days. It also shows on the sprint's page. Work closed without being delivered
+  leaves the total, so it doesn't count as burned down.
 - **Velocity** compares committed and completed work over the last 10 completed sprints, with the average completed
-  over the last 3.
-- **Cycle and lead time** cover the items that are done and were finished in the last 30, 90 or 180 days. Cycle time
+  over the last 3. Work dropped from a sprint stays committed but isn't completed.
+- **Cycle and lead time** cover the items that were delivered and finished in the last 30, 90 or 180 days. Cycle time
   runs from the first move into **In progress** to **Done**, lead time from creation. Items never in progress only
   have a lead time. An item reopened and finished again counts from its last finish. Times are in calendar days.
 - Items deleted since drop out of the reports, and items finished before history was kept are left out.
@@ -1632,7 +1634,8 @@ and delete releases. Everyone who can open the project can put items in upcoming
 - Changing the release of an item with sub-items offers to move them too. Any in a different release stay there.
 - A new sub-item starts in its parent's release, if that is still upcoming.
 - Progress counts the items by status. Where story points are numbers it adds them up, and says how many items have
-  none. Archived items aren't counted.
+  none. Archived items aren't counted, nor are items closed
+  [without being delivered](#closed-without-being-delivered).
 - **Release** marks it released. Choose whether unfinished items move to another upcoming release, leave it, or stay.
 - A released release takes no new items until an admin chooses **Reopen**. Only project admins can take items out of it,
   including by moving them to another release.
@@ -2032,6 +2035,21 @@ and Work items, and other members can read them.
 - Hidden entries aren't offered for new use, items already using one keep it.
 - A custom entry can't be deleted while an item uses it.
 
+#### Closed without being delivered
+
+Some statuses close work without delivering it. Of the default ones these are **Canceled**, **Won't Do** and
+**Duplicate**. A custom status in the **Done** category counts as delivered unless you turn **Counts as delivered** off
+(`notDelivered` in the API). Imports turn it off for statuses they make whose name includes cancel, won't do,
+duplicate, not planned or reject.
+
+Such an item is still closed: it is in the **Done** column, no longer blocks anything and is archived like any done
+item. It doesn't count as finished work:
+
+- Progress bars, for sprints, releases, epics, sub-items and roadmaps, leave it out of the total.
+- Cycle and lead time leave it out, velocity doesn't count it as completed, and burndown takes it out of the sprint's
+  scope.
+- A completed sprint keeps what was recorded when it was completed, even if the status or its setting changes later.
+
 ### Workflow Rules
 
 Admins can set which statuses a work item can move to, and what it needs filled in before it enters a status, in the
@@ -2061,7 +2079,8 @@ A project can take care of three things on its own. Each is off until a project 
 
 **Close a parent when everything under it is done.** When the last open item under a parent is given a done status,
 the parent gets the first done status its [workflow](#workflow-rules) allows, and the parent above it is closed in
-turn. Archived items under the parent aren't waited for. If the workflow allows no done status for the parent, it stays
+turn. The status counts as delivered if anything under the parent was delivered, and otherwise
+[doesn't](#closed-without-being-delivered). Archived items under the parent aren't waited for. If the workflow allows no done status for the parent, it stays
 as it is and its history says that automation couldn't move it. This happens however the last item was finished: on the
 board, in the edit form, in bulk, or by a pull request.
 

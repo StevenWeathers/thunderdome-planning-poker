@@ -140,6 +140,9 @@ type ItemLookup struct {
 	SortOrder int `json:"sortOrder"`
 	// Category is a status's: todo, in_progress or done. Empty for types and priorities
 	Category string `json:"category"`
+	// NotDelivered is set on a done status that closes work without delivering it, such as Canceled. Reports and
+	// progress leave such work out.
+	NotDelivered bool `json:"notDelivered"`
 	// HierarchyLevel is a type's level: 0 epic, 1 standard, 2 sub-task
 	HierarchyLevel int  `json:"hierarchyLevel"`
 	IsGlobal       bool `json:"isGlobal"`
@@ -413,6 +416,8 @@ func NormalizeItemLookup(entry *ItemLookup) error {
 	if entry.Category != "" && !slices.Contains(itemCategories, entry.Category) {
 		return ErrItemLookupInvalid
 	}
+	// only closed work can have been delivered or not
+	entry.NotDelivered = entry.NotDelivered && entry.Category == ItemCategoryDone
 
 	// global keys separate words with hyphens, so "In Progress" matches the global in-progress status
 	entry.Key = strings.ToLower(strings.Join(strings.Fields(strings.ReplaceAll(entry.Name, "_", " ")), "-"))
@@ -421,6 +426,16 @@ func NormalizeItemLookup(entry *ItemLookup) error {
 	}
 
 	return nil
+}
+
+// notDeliveredNames are the parts of a status name that say work was closed without being done
+var notDeliveredNames = []string{"cancel", "won't do", "wont do", "won’t do", "duplicate", "not planned", "reject"}
+
+// StatusNameNotDelivered guesses from its name whether a done status of another tool closes work without delivering it
+func StatusNameNotDelivered(name string) bool {
+	name = strings.ToLower(strings.Join(strings.Fields(strings.NewReplacer("-", " ", "_", " ").Replace(name)), " "))
+
+	return slices.ContainsFunc(notDeliveredNames, func(part string) bool { return strings.Contains(name, part) })
 }
 
 // NormalizeItemLabels collapses whitespace in labels and drops blank ones and those repeating another in a different

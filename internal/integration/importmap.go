@@ -119,6 +119,7 @@ func newEntry(name string, category string) (*thunderdome.ItemLookup, bool) {
 	if thunderdome.NormalizeItemLookup(entry) != nil {
 		return nil, false
 	}
+	entry.NotDelivered = category == thunderdome.ItemCategoryDone && thunderdome.StatusNameNotDelivered(name)
 
 	return entry, true
 }

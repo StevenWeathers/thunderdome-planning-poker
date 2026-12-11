@@ -236,7 +236,8 @@ func (s *Service) SessionWorkItems(ctx context.Context, kindName string, session
 func linkedDest(item *thunderdome.LinkedItem, open *bool) []any {
 	return []any{
 		&item.ID, &item.ProjectID, &item.ProjectName, &item.ItemKey, &item.Title, &item.Status.Name,
-		&item.Status.Key, &item.Status.IsGlobal, &item.Status.Color, &item.Status.Category, &item.Archived, open,
+		&item.Status.Key, &item.Status.IsGlobal, &item.Status.Color, &item.Status.Category,
+		&item.Status.NotDelivered, &item.Archived, open,
 	}
 }
 

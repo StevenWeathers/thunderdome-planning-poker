@@ -12,7 +12,8 @@
 
   const committed = $derived(items.filter(item => item.atStart));
   const done = $derived(items.filter(item => item.atEnd && item.done));
-  const notDone = $derived(items.filter(item => item.atEnd && !item.done));
+  const notDone = $derived(items.filter(item => item.atEnd && !item.done && !item.dropped));
+  const dropped = $derived(items.filter(item => item.atEnd && item.dropped));
   const added = $derived(items.filter(item => item.atEnd && !item.atStart));
   const removed = $derived(items.filter(item => item.atStart && !item.atEnd));
 
@@ -31,6 +32,7 @@
     [
       { id: 'done', label: $LL.sprintDone(), items: done, when: 'endPoints' as const },
       { id: 'notDone', label: $LL.sprintNotDone(), items: notDone, when: 'endPoints' as const },
+      { id: 'dropped', label: $LL.sprintDropped(), items: dropped, when: 'endPoints' as const },
       { id: 'removed', label: $LL.sprintRemoved(), items: removed, when: 'startPoints' as const },
     ].filter(list => list.items.length),
   );

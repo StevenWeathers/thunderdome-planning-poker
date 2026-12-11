@@ -1872,6 +1872,10 @@ const ru: Translation = {
   workItemDeleted: 'Элемент удалён.',
   workItemDeleteError: 'Не удалось удалить элемент.',
   workItemCategory: 'Категория',
+  workItemCountsAsDelivered: 'Считается выполненной работой',
+  workItemCountsAsDeliveredHint:
+    'Отключите для работы, которая закрывается без выполнения, например отменённой. Отчёты и прогресс её не учитывают.',
+  workItemNotDelivered: 'Не считается выполненной работой',
   richTextToolbar: 'Форматирование текста',
   richTextUndo: 'Отменить',
   richTextRedo: 'Повторить',
@@ -2319,6 +2323,7 @@ const ru: Translation = {
   sprintNotDone: 'Не выполнено',
   sprintAdded: 'Добавлено',
   sprintRemoved: 'Убрано',
+  sprintDropped: 'Отброшено',
   sprintItems: 'Элементов: {count:number}',
   sprintPoints: 'Очков: {count:number}',
   sprintNoItems: 'В этом спринте пока нет элементов.',
