@@ -172,6 +172,7 @@
         apiPrefix={teamPrefix}
         {getProjects}
         bind:showArchived
+        workloadLink={`${organizationId ? `${appRoutes.organization}/${organizationId}${departmentId ? `/department/${departmentId}` : ''}/team/${teamId}` : `${appRoutes.team}/${teamId}`}/workload`}
         changePage={changeProjectsPage}
         {projectCount}
         {projectsPage}

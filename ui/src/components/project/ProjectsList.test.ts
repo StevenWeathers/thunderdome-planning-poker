@@ -142,3 +142,29 @@ describe('ProjectsList archived projects', () => {
     expect(page.getByTestId('project-archive').query()).toBeNull();
   });
 });
+
+describe('ProjectsList workload link', () => {
+  function show(props: Record<string, unknown>) {
+    user.create({ id: 'user-1', rank: 'REGISTERED' } as SessionUser);
+    render(ProjectsList, {
+      xfetch: vi.fn() as any,
+      notifications: { danger: vi.fn(), success: vi.fn() } as any,
+      teamId: 't1',
+      apiPrefix: '/api/teams/t1',
+      workloadLink: '/team/t1/workload',
+      ...props,
+    });
+  }
+
+  it('leads admins of the owner to the workload', async () => {
+    show({ isEntityAdmin: true });
+
+    await expect.element(page.getByTestId('project-workload-link')).toHaveAttribute('href', '/team/t1/workload');
+  });
+
+  it('leaves it to the admins', async () => {
+    show({ isEntityAdmin: false });
+
+    expect(page.getByTestId('project-workload-link').query()).toBeNull();
+  });
+});

@@ -1155,6 +1155,7 @@ owns the project, an individual subscription doesn't count. Without subscription
 | [Custom fields](#custom-fields) | No | Yes |
 | Inviting people from outside the owning organization or team | No | Yes |
 | [Importing a Jira project](#import-a-jira-project-into-a-project) | No | Yes |
+| [Workload across projects](#workload-across-projects) | No | Yes |
 
 A team's subscription covers its own projects. An organization's covers its projects and those of its departments and
 teams.
@@ -1238,6 +1239,33 @@ before archiving.
 - Through the API, `PUT` archives and `DELETE` restores at `.../projects/{projectId}/archive` of an organization,
   department or team, and at `/api/projects/{projectId}/archive` for project admins. The project list endpoints take
   `archived=true` to include archived projects, and leave them out by default.
+
+### Workload across projects
+
+Admins of a standalone team, a department or an organization can see the work planned across its projects, to tell where
+effort is going and whether it fits what the teams can give. It needs a subscription of the team or organization. Open
+**View workload** at the top of the owner's **Projects** page.
+
+- A row for each project the list shows, and a total row. Archived projects are left out. The columns are the periods of
+  a date range, by default the next 4 weeks by week. Days and months can be picked too, up to 104 columns.
+- **Unit** is the original estimate in hours, story points, or the number of open items. Projects that turned off time
+  tracking are left out of hours.
+- Only open work counts. Done items, including those closed without being delivered, and archived items are left out.
+- An item's weight is spread evenly over the working days from its start to its end date, so a period gets the part of
+  it that falls in it. An item with one date sits on that day. Items with no dates go in the **Unscheduled** column.
+  An item's own estimate counts even when work under it has estimates too.
+- Items with no estimate in the unit are counted apart as **unestimated**. For points, values that aren't numbers, such
+  as `?` or `XL`, count as unestimated. Open items need no estimate.
+- With hours or points, a project that has sprints in the range shows a capacity line: what its members can give those
+  sprints, after time off and allocation, prorated by working days to each period. A cell is flagged when its load is
+  more than that capacity. A project without sprints, such as a Kanban one, or with sprints turned off, shows no capacity
+  line, and a sprint with no capacity set adds nothing.
+- Clicking a cell opens the project's work items, open and planned in that period. The **Unscheduled** column opens the
+  items with no dates.
+- Through the API, `GET /api/teams/{teamId}/workload`, `/api/organizations/{orgId}/workload` and
+  `/api/organizations/{orgId}/departments/{departmentId}/workload` take `from`, `to` (YYYY-MM-DD), `unit` (`hours`,
+  `points` or `count`) and `granularity` (`day`, `week` or `month`). The work items list takes `scheduledFrom`,
+  `scheduledTo` and `unscheduled`.
 
 ### Who can open a Project
 

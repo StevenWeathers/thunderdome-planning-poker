@@ -97,3 +97,40 @@ export function sameFilters(
     Object.keys(mine).length === Object.keys(other).length && Object.entries(mine).every(([k, v]) => other[k] === v)
   );
 }
+
+/** the open work planned in some days, which the workload page links to: items by their start and end dates */
+export type ScheduleWindow = {
+  /** YYYY-MM-DD, empty for no limit */
+  scheduledFrom: string;
+  scheduledTo: string;
+  /** 'true' lists only the items with no dates */
+  unscheduled: string;
+};
+
+const scheduleNames: (keyof ScheduleWindow)[] = ['scheduledFrom', 'scheduledTo', 'unscheduled'];
+
+export const emptyScheduleWindow = (): ScheduleWindow => ({ scheduledFrom: '', scheduledTo: '', unscheduled: '' });
+
+const isDay = (value: string | null): value is string => value !== null && /^\d{4}-\d{2}-\d{2}$/.test(value);
+
+/** the window of an address's query, left empty when it names no valid days */
+export function scheduleFromAddress(search: string): ScheduleWindow {
+  const query = new URLSearchParams(search);
+  const window = emptyScheduleWindow();
+  const from = query.get('scheduledFrom');
+  const to = query.get('scheduledTo');
+  if (isDay(from)) window.scheduledFrom = from;
+  if (isDay(to)) window.scheduledTo = to;
+  if (query.get('unscheduled') === 'true') window.unscheduled = 'true';
+
+  return window;
+}
+
+/** takes the window out of the address, keeping what else it says */
+export function clearScheduleFromAddress() {
+  const url = new URL(window.location.href);
+  for (const name of scheduleNames) {
+    url.searchParams.delete(name);
+  }
+  window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+}

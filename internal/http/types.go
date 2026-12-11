@@ -960,6 +960,7 @@ type WorkItemDataSvc interface {
 	ListSprintReport(ctx context.Context, projectID string, sprintID string) ([]*thunderdome.SprintReportItem, error)
 	ReopenSprint(ctx context.Context, projectID string, sprintID string, userID string) error
 	GetSprintCapacity(ctx context.Context, projectID string, sprintID string) (*thunderdome.SprintCapacity, error)
+	GetWorkload(ctx context.Context, owner thunderdome.ProjectOwnerFilter, viewerID string, r *thunderdome.WorkloadRange) (*thunderdome.Workload, error)
 	SetSprintCapacity(ctx context.Context, projectID string, sprintID string, userID string, input thunderdome.SprintCapacityInput) error
 	ClearSprintCapacity(ctx context.Context, projectID string, sprintID string, userID string) error
 	SetItemsSprint(ctx context.Context, projectID string, userID string, itemIDs []string, sprintID string, includeChildren bool, afterID string, beforeID string) error

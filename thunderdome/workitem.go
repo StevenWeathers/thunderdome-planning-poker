@@ -399,6 +399,12 @@ type ItemFilter struct {
 	Stage string
 	// Flagged lists the items that are flagged
 	Flagged bool
+	// ScheduledFrom and ScheduledTo, YYYY-MM-DD, list the items whose start to end dates meet those days. An item with
+	// one date counts on that day.
+	ScheduledFrom string
+	ScheduledTo   string
+	// Unscheduled lists the items with neither a start nor an end date
+	Unscheduled bool
 	// RecentFirst orders by when the items last changed, newest first, instead of by rank
 	RecentFirst bool
 	// Sort is one of ItemSorts, empty for rank order

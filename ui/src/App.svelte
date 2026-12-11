@@ -255,6 +255,12 @@
     router.on(`${appRoutes.organization}/:organizationId/team/:teamId/projects`, params => {
       showPage(() => import('./pages/team/TeamProjects.svelte'), params, 'team-projects');
     });
+    router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId/workload`, params => {
+      showPage(() => import('./pages/team/TeamWorkload.svelte'), params, 'team-workload');
+    });
+    router.on(`${appRoutes.organization}/:organizationId/team/:teamId/workload`, params => {
+      showPage(() => import('./pages/team/TeamWorkload.svelte'), params, 'team-workload');
+    });
   }
   router.on(`${appRoutes.team}/:teamId`, params => {
     showPage(() => import('./pages/team/Team.svelte'), params, 'team');
@@ -265,6 +271,9 @@
   if (FeatureProject) {
     router.on(`${appRoutes.team}/:teamId/projects`, params => {
       showPage(() => import('./pages/team/TeamProjects.svelte'), params, 'team-projects');
+    });
+    router.on(`${appRoutes.team}/:teamId/workload`, params => {
+      showPage(() => import('./pages/team/TeamWorkload.svelte'), params, 'team-workload');
     });
   }
   router.on(`${appRoutes.team}/:teamId/checkin`, params => {
@@ -428,6 +437,9 @@
     router.on(`${appRoutes.organization}/:organizationId/projects`, params => {
       showPage(() => import('./pages/organization/OrganizationProjects.svelte'), params, 'organization-projects');
     });
+    router.on(`${appRoutes.organization}/:organizationId/workload`, params => {
+      showPage(() => import('./pages/organization/OrganizationWorkload.svelte'), params, 'organization-workload');
+    });
     router.on(appRoutes.myWork, () => {
       showPage(() => import('./pages/MyWork.svelte'), {}, 'my-work');
     });
@@ -513,6 +525,9 @@
     });
     router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/projects`, params => {
       showPage(() => import('./pages/department/DepartmentProjects.svelte'), params, 'department-projects');
+    });
+    router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/workload`, params => {
+      showPage(() => import('./pages/department/DepartmentWorkload.svelte'), params, 'department-workload');
     });
     router.on(`${appRoutes.login}/project/:projectInviteId`, params => {
       showPage(() => import('./pages/user/Login.svelte'), params, 'login');

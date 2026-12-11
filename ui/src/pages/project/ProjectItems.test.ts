@@ -6,7 +6,11 @@ import { get } from 'svelte/store';
 import { user } from '../../stores';
 import { pageActions } from '../../components/work/shortcuts';
 import { AppConfig } from '../../config';
-import { emptyItemFilters, writeFiltersToAddress } from '../../components/workitem/itemFilters';
+import {
+  clearScheduleFromAddress,
+  emptyItemFilters,
+  writeFiltersToAddress,
+} from '../../components/workitem/itemFilters';
 import { defaultLayout, writeLayoutToAddress } from '../../components/workitem/itemTable';
 import type { ItemLookup } from '../../types/workitem';
 
@@ -90,6 +94,7 @@ describe('ProjectItems', () => {
     user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
     // earlier tests leave their filters in the address
     writeFiltersToAddress(emptyItemFilters());
+    clearScheduleFromAddress();
     writeLayoutToAddress(defaultLayout());
   });
 
@@ -112,6 +117,35 @@ describe('ProjectItems', () => {
     await expect.element(page.getByTestId('item-row')).toBeVisible();
     expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items?limit=50&offset=0&statusId=done&reporterId=u1');
     await expect.element(page.getByRole('combobox', { name: 'All reporters' })).toHaveValue('u1');
+  });
+
+  it('lists the open work of the days the workload page linked to, until cleared', async () => {
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}?scheduledFrom=2027-03-01&scheduledTo=2027-03-07`,
+    );
+    const { xfetch } = setup();
+
+    await expect.element(page.getByTestId('item-row')).toBeVisible();
+    await expect.element(page.getByTestId('schedule-window')).toHaveTextContent('2027-03-01');
+    expect(xfetch).toHaveBeenCalledWith(
+      '/api/projects/p1/items?limit=50&offset=0&open=true&scheduledFrom=2027-03-01&scheduledTo=2027-03-07',
+    );
+
+    await userEvent.click(page.getByTestId('schedule-window-clear'));
+    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=50&offset=0');
+    expect(page.getByTestId('schedule-window').query()).toBeNull();
+    expect(window.location.search).not.toContain('scheduledFrom');
+  });
+
+  it('lists the work with no dates', async () => {
+    window.history.replaceState(null, '', `${window.location.pathname}?unscheduled=true`);
+    const { xfetch } = setup();
+
+    await expect.element(page.getByTestId('item-row')).toBeVisible();
+    await expect.element(page.getByTestId('schedule-window')).toBeVisible();
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items?limit=50&offset=0&open=true&unscheduled=true');
   });
 
   it('lists the items with links to them', async () => {

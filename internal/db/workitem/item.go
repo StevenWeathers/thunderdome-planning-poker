@@ -327,6 +327,15 @@ func (s *Service) ListItems(ctx context.Context, projectID string, filter thunde
 	if filter.Flagged {
 		conditions = append(conditions, "i.flagged_at IS NOT NULL")
 	}
+	if filter.Unscheduled {
+		conditions = append(conditions, "i.start_date IS NULL AND i.end_date IS NULL")
+	}
+	if filter.ScheduledTo != "" {
+		add("COALESCE(i.start_date, i.end_date) <= ?::date", filter.ScheduledTo)
+	}
+	if filter.ScheduledFrom != "" {
+		add("COALESCE(i.end_date, i.start_date) >= ?::date", filter.ScheduledFrom)
+	}
 	if filter.Open || filter.Backlog {
 		conditions = append(conditions, unfinished)
 	}

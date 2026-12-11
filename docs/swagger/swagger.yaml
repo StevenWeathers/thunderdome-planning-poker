@@ -6545,6 +6545,68 @@ definitions:
       webhookId:
         type: string
     type: object
+  thunderdome.Workload:
+    properties:
+      granularity:
+        type: string
+      periods:
+        items:
+          $ref: '#/definitions/thunderdome.WorkloadPeriod'
+        type: array
+      projects:
+        items:
+          $ref: '#/definitions/thunderdome.WorkloadRow'
+        type: array
+      total:
+        $ref: '#/definitions/thunderdome.WorkloadRow'
+      unit:
+        type: string
+    type: object
+  thunderdome.WorkloadCell:
+    properties:
+      load:
+        description: Load is the work planned in the period, in the unit asked for
+        type: number
+      over:
+        description: Over is whether the load is more than the capacity, which is
+          only known where sprints give some
+        type: boolean
+      unestimated:
+        description: Unestimated counts the items planned in the period that have
+          no estimate in the unit
+        type: integer
+    type: object
+  thunderdome.WorkloadPeriod:
+    properties:
+      end:
+        type: string
+      start:
+        type: string
+    type: object
+  thunderdome.WorkloadRow:
+    properties:
+      capacity:
+        description: |-
+          Capacity is what the project's sprints can give in each period, null for a project that has no sprint in the
+          range, which has no capacity to compare with
+        items:
+          type: number
+        type: array
+      cells:
+        items:
+          $ref: '#/definitions/thunderdome.WorkloadCell'
+        type: array
+      projectId:
+        type: string
+      projectKey:
+        type: string
+      projectName:
+        type: string
+      unscheduled:
+        allOf:
+        - $ref: '#/definitions/thunderdome.WorkloadCell'
+        description: Unscheduled is the work with no dates, which belongs to no period
+    type: object
 info:
   contact:
     name: Steven Weathers
@@ -15218,6 +15280,61 @@ paths:
       summary: Add Department Team User
       tags:
       - organization
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/workload:
+    get:
+      description: get the open work of the team's projects, see Get Organization
+        Workload
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: first day, YYYY-MM-DD, the start of this week by default
+        in: query
+        name: from
+        type: string
+      - description: last day, YYYY-MM-DD, four weeks after the first by default
+        in: query
+        name: to
+        type: string
+      - description: hours (default), points or count
+        in: query
+        name: unit
+        type: string
+      - description: day, week (default) or month
+        in: query
+        name: granularity
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Workload'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Workload
+      tags:
+      - project
   /organizations/{orgId}/departments/{departmentId}/users:
     get:
       description: Get a list of organization department users
@@ -15361,6 +15478,66 @@ paths:
       summary: Update Department User
       tags:
       - organization
+  /organizations/{orgId}/departments/{departmentId}/workload:
+    get:
+      description: get the open work of the department's projects, see Get Organization
+        Workload
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      - description: first day, YYYY-MM-DD, the start of this week by default
+        in: query
+        name: from
+        type: string
+      - description: last day, YYYY-MM-DD, four weeks after the first by default
+        in: query
+        name: to
+        type: string
+      - description: hours (default), points or count
+        in: query
+        name: unit
+        type: string
+      - description: day, week (default) or month
+        in: query
+        name: granularity
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Workload'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Department Workload
+      tags:
+      - project
   /organizations/{orgId}/departments/{deptId}/poker-settings:
     get:
       description: get poker settings for a specific department
@@ -20605,6 +20782,61 @@ paths:
       summary: Add Org Team User
       tags:
       - organization
+  /organizations/{orgId}/teams/{teamId}/workload:
+    get:
+      description: get the open work of the team's projects, see Get Organization
+        Workload
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: first day, YYYY-MM-DD, the start of this week by default
+        in: query
+        name: from
+        type: string
+      - description: last day, YYYY-MM-DD, four weeks after the first by default
+        in: query
+        name: to
+        type: string
+      - description: hours (default), points or count
+        in: query
+        name: unit
+        type: string
+      - description: day, week (default) or month
+        in: query
+        name: granularity
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Workload'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Workload
+      tags:
+      - project
   /organizations/{orgId}/user-titles:
     get:
       description: get the organization's list of member titles, empty for teams not
@@ -20872,6 +21104,64 @@ paths:
       summary: Update Org User
       tags:
       - organization
+  /organizations/{orgId}/workload:
+    get:
+      description: |-
+        get the open work of the organization's projects spread over the periods of a date range, a row for each
+        project and a total, with the capacity of their sprints to set it against. Archived projects, and done and
+        archived items, are left out. Items without dates are unscheduled. A premium feature for organization
+        admins.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: first day, YYYY-MM-DD, the start of this week by default
+        in: query
+        name: from
+        type: string
+      - description: last day, YYYY-MM-DD, four weeks after the first by default
+        in: query
+        name: to
+        type: string
+      - description: hours (default), points or count
+        in: query
+        name: unit
+        type: string
+      - description: day, week (default) or month
+        in: query
+        name: granularity
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Workload'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Workload
+      tags:
+      - project
   /projects/{projectId}:
     get:
       description: |-
@@ -23437,6 +23727,19 @@ paths:
       - description: only flagged items
         in: query
         name: flagged
+        type: boolean
+      - description: only items planned on or after this day, YYYY-MM-DD, by their
+          start and end dates
+        in: query
+        name: scheduledFrom
+        type: string
+      - description: only items planned on or before this day, YYYY-MM-DD
+        in: query
+        name: scheduledTo
+        type: string
+      - description: only items with no start or end date
+        in: query
+        name: unscheduled
         type: boolean
       - description: 'leave out the done items the board hides: those of completed
           sprints, and others done longer than the board settings say'
@@ -36473,6 +36776,61 @@ paths:
       summary: Create Storyboard
       tags:
       - storyboard
+  /teams/{teamId}/workload:
+    get:
+      description: get the open work of the team's projects, see Get Organization
+        Workload
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: first day, YYYY-MM-DD, the start of this week by default
+        in: query
+        name: from
+        type: string
+      - description: last day, YYYY-MM-DD, four weeks after the first by default
+        in: query
+        name: to
+        type: string
+      - description: hours (default), points or count
+        in: query
+        name: unit
+        type: string
+      - description: day, week (default) or month
+        in: query
+        name: granularity
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Workload'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Workload
+      tags:
+      - project
   /user/{userId}/email-change:
     post:
       description: Sends a change email request Email to user
