@@ -44,6 +44,8 @@ type threadFixture struct {
 	react         func(userID string, commentID string, reaction string) error
 	unreact       func(userID string, reactionID string) error
 	comments      func(target string) []threadComment
+	// moderates tells a page whether the user may change anyone's comments; nil where no page asks
+	moderates func(userID string) (bool, error)
 	// deny makes it so a user may not write there, giving who; nil when the surface lets anyone who reached it write
 	deny func() string
 }
@@ -151,6 +153,7 @@ func TestCommentThreads(t *testing.T) {
 						_, err := retros.ItemCommentReactionDelete(retroID, userID, reactionID)
 						return err
 					},
+					moderates: func(userID string) (bool, error) { return retros.CanModerateComments(ctx, retroID, userID) },
 					comments: func(target string) []threadComment {
 						for _, item := range retros.GetRetroItems(retroID) {
 							if item.ID == target {
@@ -206,6 +209,7 @@ func TestCommentThreads(t *testing.T) {
 						_, err := retros.RetroActionCommentReactionDelete(retroID, "", "", reactionID, userID)
 						return err
 					},
+					moderates: func(userID string) (bool, error) { return retros.CanModerateComments(ctx, retroID, userID) },
 					comments: func(target string) []threadComment {
 						for _, action := range retros.GetRetroActions(retroID) {
 							if action.ID == target {
@@ -263,6 +267,9 @@ func TestCommentThreads(t *testing.T) {
 					unreact: func(userID, reactionID string) error {
 						_, err := storyboards.StoryCommentReactionDelete(boardID, userID, reactionID)
 						return err
+					},
+					moderates: func(userID string) (bool, error) {
+						return storyboards.CanModerateComments(ctx, boardID, userID)
 					},
 					comments: func(target string) []threadComment {
 						for _, g := range storyboards.GetStoryboardGoals(boardID) {
@@ -450,6 +457,13 @@ func TestCommentThreads(t *testing.T) {
 				} {
 					require.NoError(t, f.add(p.author, f.target, `<p>original</p>`, ""))
 					commentID := latest(t, f, f.target).ID
+
+					if f.moderates != nil {
+						// a page offers the controls to exactly those the server lets change others' comments
+						moderates, err := f.moderates(who.userID)
+						require.NoError(t, err)
+						assert.Equal(t, who.allowed && who.userID != p.author, moderates, who.name)
+					}
 
 					editErr, removeErr := f.edit(who.userID, commentID, `<p>edited</p>`), f.remove(who.userID, commentID)
 					if who.allowed {

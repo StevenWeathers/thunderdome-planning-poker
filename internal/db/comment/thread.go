@@ -57,7 +57,8 @@ type Surface struct {
 	InScope string
 	// MayWrite is true when {user} may comment on t and react to its comments; empty when anyone who reached it may
 	MayWrite string
-	// Moderates is true when {user} may edit and delete others' comments on t; the writer of a comment always may
+	// Moderates is true when {user} may edit and delete others' comments anywhere in {scope}, naming neither c nor t;
+	// the writer of a comment always may
 	Moderates string
 	// Mentioned and Replied are the types of notification for a mention and for a reply
 	Mentioned string
@@ -80,7 +81,7 @@ type Thread struct {
 }
 
 type statements struct {
-	targetGate, parentAuthor, insert, edit, remove, commentExists, commentGate, react, unreact string
+	targetGate, parentAuthor, insert, edit, remove, commentExists, commentGate, react, unreact, moderator string
 }
 
 // New gives the thread of a surface. The policy sanitizes comments and must keep the mentions the rich text editor
@@ -99,10 +100,11 @@ func compile(s Surface) statements {
 	if mayWrite == "" {
 		mayWrite = "TRUE"
 	}
-	moderates := "(c.user_id = {user} OR " + s.Moderates + ")"
-	if s.Moderates == "" {
-		moderates = "c.user_id = {user}"
+	moderator := s.Moderates
+	if moderator == "" {
+		moderator = "FALSE"
 	}
+	moderates := "(c.user_id = {user} OR " + moderator + ")"
 	carryColumns, carryValues := "", ""
 	for _, column := range s.Carry {
 		carryColumns += ", " + column
@@ -110,7 +112,7 @@ func compile(s Surface) statements {
 	}
 	fill := strings.NewReplacer(
 		"{comments}", s.Comments, "{reactions}", s.Reactions, "{targets}", s.Targets, "{on}", s.On,
-		"{inScope}", s.InScope, "{mayWrite}", mayWrite, "{moderates}", moderates,
+		"{inScope}", s.InScope, "{mayWrite}", mayWrite, "{moderates}", moderates, "{moderator}", moderator,
 		"{carryColumns}", carryColumns, "{carryValues}", carryValues,
 	)
 	// the conditions name {scope} and {user}, which become parameters once they are in place
@@ -141,6 +143,7 @@ func compile(s Surface) statements {
 			ON CONFLICT (user_id, comment_id, reaction) DO NOTHING;`),
 		unreact: build(`DELETE FROM {reactions} r USING {comments} c, {targets} t
 			WHERE r.id = $3 AND c.id = r.comment_id AND t.id = c.{on} AND {inScope} AND r.user_id = {user};`),
+		moderator: build(`SELECT {scope} IS NOT NULL AND {user} IS NOT NULL AND {moderator};`),
 	}
 }
 
@@ -283,6 +286,21 @@ func (t *Thread) Unreact(ctx context.Context, scopeID string, userID string, rea
 	}
 
 	return t.fail(requireRow(result, ErrReactionNotFound))
+}
+
+// MayModerate reports whether the user may edit and delete anyone's comments in the scope, which is what a page
+// needs to know to offer them the controls
+func (t *Thread) MayModerate(ctx context.Context, scopeID string, userID string) (bool, error) {
+	if !isUUID(scopeID) || !isUUID(userID) {
+		return false, nil
+	}
+
+	var moderates bool
+	if err := t.db.QueryRowContext(ctx, t.sql.moderator, scopeID, userID).Scan(&moderates); err != nil {
+		return false, fmt.Errorf("comment moderator query error: %w", err)
+	}
+
+	return moderates, nil
 }
 
 // clean sanitizes a comment and checks that something is left to say

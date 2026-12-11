@@ -7,6 +7,7 @@
   import ThreadedComments from '../comments/ThreadedComments.svelte';
   import type { EmojiPickerItem } from '../global/emoji-picker';
   import { useMentionable } from './mentionable';
+  import { useCommentModerator } from './commentModerator';
 
   interface Props {
     toggleComments?: any;
@@ -28,6 +29,8 @@
   }: Props = $props();
 
   const mentionable = useMentionable();
+  // a facilitator or an admin of the retro's team may edit and delete anyone's comments
+  const moderatesComments = useCommentModerator();
 
   // everyone who joined the retro, and its team, who can all be named and mentioned whether they are there or not
   const people = $derived.by(() => {
@@ -114,6 +117,7 @@
       {userMap}
       {people}
       emptyText={$LL.retroItemCommentsEmpty()}
+      isAdmin={moderatesComments()}
       onCreate={handleCreate}
       onEdit={handleCommentEdit}
       onDelete={handleCommentDelete}

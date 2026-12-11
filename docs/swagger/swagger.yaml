@@ -4473,6 +4473,11 @@ definitions:
         type: boolean
       brainstormVisibility:
         type: string
+      canModerateComments:
+        description: |-
+          CanModerateComments is sent only to the person joining, telling them they may edit and delete anyone's
+          comments
+        type: boolean
       createdDate:
         type: string
       discussionPhase:
@@ -5358,6 +5363,11 @@ definitions:
     type: object
   thunderdome.Storyboard:
     properties:
+      canModerateComments:
+        description: |-
+          CanModerateComments is sent only to the person joining, telling them they may edit and delete anyone's
+          comments
+        type: boolean
       color_legend:
         items:
           $ref: '#/definitions/thunderdome.Color'

@@ -180,6 +180,7 @@
     storyMap: () => storyMap,
     releases: () => storyboard.releases ?? [],
     isFacilitator: () => isFacilitator,
+    moderatesComments: () => moderatesComments,
     mentionable: () => mentionable,
     relation: (hovered, id) => {
       const story = storyMap.get(id);
@@ -797,6 +798,8 @@
   const decreaseScale = () => view.zoomOut();
 
   let isFacilitator = $derived(!viewOnly && storyboard.facilitators.includes($user.id));
+  // the server knows who admins the team; facilitators made since joining are known here
+  let moderatesComments = $derived(!viewOnly && (isFacilitator || !!storyboard.canModerateComments));
 
   // the announcements of dragging are in the language of the page
   $effect(() => {

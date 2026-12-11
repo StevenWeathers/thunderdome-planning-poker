@@ -572,7 +572,8 @@ are shown under the list, and the templates you used in your latest retros are l
    or not, and the members of its team when it belongs to one. Guests can't be mentioned, as they can't be notified. A
    mentioned person is notified, and so is the author of a comment you reply to, and each is emailed under their **When
    I am mentioned** and **When someone replies to my comment** choices. Only people in the retro or on its team are
-   notified, and never yourself. Editing a comment only notifies the people newly mentioned.
+   notified, and never yourself. Editing a comment only notifies the people newly mentioned. You can edit or delete
+   your own comments, and a facilitator or an admin of the retro's team can edit or delete anyone's.
 7. Done  
    The results are listed by category, ready to export or publish to Confluence or a GitLab wiki. **Retro Board** shows the board the retro was run on.
    The results show each card with who wrote it, its reactions and comments, and a **Groups** section with the groups
@@ -885,7 +886,8 @@ Each story has a discussion, written in the same rich text editor as work items.
   A mention or reply shows in the person's [notifications](#notifications-and-invites) and, when an admin has turned on
   emails, is emailed under the person's **When I am mentioned** and **When someone replies to my comment** choices.
   Only people who can open the storyboard are notified, and never yourself.
-- A facilitator can edit or delete what others wrote. Comments from before this feature are kept as they were.
+- A facilitator or an admin of the storyboard's team can edit or delete what others wrote. Comments from before this
+  feature are kept as they were.
 
 ### Links to a story
 

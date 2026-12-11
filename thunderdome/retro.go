@@ -135,6 +135,9 @@ type Retro struct {
 	Roti        RetroRoti `json:"roti"`
 	CreatedDate string    `json:"createdDate" db:"created_date"`
 	UpdatedDate string    `json:"updatedDate" db:"updated_date"`
+	// CanModerateComments is sent only to the person joining, telling them they may edit and delete anyone's
+	// comments
+	CanModerateComments bool `json:"canModerateComments,omitempty"`
 }
 
 // RetroItem can be a pro (went well/worked), con (needs improvement), or a question

@@ -145,6 +145,14 @@ func (s *Service) ServeWs() http.HandlerFunc {
 
 			s.remember(roomID, storyboard.Workshop)
 
+			moderates, modErr := s.StoryboardService.CanModerateComments(ctx, roomID, user.ID)
+			if modErr != nil {
+				// without it only their own comments offer to be changed, which the server enforces anyway
+				s.logger.Ctx(ctx).Error("error checking storyboard comment moderator", zap.Error(modErr),
+					zap.String("storyboard_id", roomID), zap.String("session_user_id", user.ID))
+			}
+			storyboard.CanModerateComments = moderates
+
 			Storyboard, _ := json.Marshal(storyboard)
 			initEvent := wshub.CreateSocketEvent("init", string(Storyboard), user.ID)
 			_ = sub.Conn.Write(websocket.TextMessage, initEvent)

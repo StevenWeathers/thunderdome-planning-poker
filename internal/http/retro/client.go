@@ -155,6 +155,14 @@ func (s *Service) ServeWs() http.HandlerFunc {
 			}
 			retro.TagOptions = tagOptions
 
+			moderates, modErr := s.RetroService.CanModerateComments(ctx, roomID, user.ID)
+			if modErr != nil {
+				// without it only their own comments offer to be changed, which the server enforces anyway
+				s.logger.Ctx(ctx).Error("error checking retro comment moderator", zap.Error(modErr),
+					zap.String("retro_id", roomID), zap.String("session_user_id", user.ID))
+			}
+			retro.CanModerateComments = moderates
+
 			// what this retro keeps from its people is kept from this one too
 			view := retro.View()
 			s.views.set(roomID, view)
