@@ -23,7 +23,7 @@ const itemsQuery = `SELECT ri.id, ri.position, COALESCE(ri.item_id::text, ''), C
 		COALESCE(i.archived_at IS NOT NULL, FALSE),
 		t.name, t.type_key, t.organization_id IS NULL AND t.team_id IS NULL, COALESCE(t.color::text, ''),
 		s.name, s.status_key, s.organization_id IS NULL AND s.team_id IS NULL, COALESCE(s.color::text, ''),
-		s.category::text, rel.released_at,
+		s.category::text, COALESCE(s.not_delivered, FALSE), rel.released_at,
 		pr.name, pr.priority_key, pr.organization_id IS NULL AND pr.team_id IS NULL, COALESCE(pr.color::text, ''), pr.priority_level
 	FROM thunderdome.roadmap_item ri
 	LEFT JOIN thunderdome.project_item i ON i.id = ri.item_id
@@ -51,7 +51,7 @@ func scanItem(row interface{ Scan(dest ...any) error }) (*thunderdome.RoadmapIte
 	if err := row.Scan(&item.ID, &item.Position, &item.ItemID, &item.ReleaseID, &visible, &projectID, &projectName,
 		&item.ItemKey, &item.Title, &item.StartDate, &item.EndDate, &item.Archived,
 		&typeName, &typeKey, &typeGlobal, &typeColor,
-		&statusName, &statusKey, &statusGlobal, &statusColor, &statusCategory, &releasedAt,
+		&statusName, &statusKey, &statusGlobal, &statusColor, &statusCategory, &item.NotDelivered, &releasedAt,
 		&priorityName, &priorityKey, &priorityGlobal, &priorityColor, &priorityLevel); err != nil {
 		return nil, err
 	}
@@ -398,7 +398,7 @@ func (s *Service) markRelations(ctx context.Context, roadmapID string, items []*
 		`SELECT ri.id, s.category::text, COUNT(*)
 		FROM thunderdome.roadmap_item ri
 		JOIN thunderdome.project_item c ON c.archived_at IS NULL AND (c.parent_id = ri.item_id OR c.release_id = ri.release_id)
-		JOIN thunderdome.item_status s ON s.id = c.status_id
+		JOIN thunderdome.item_status s ON s.id = c.status_id AND NOT s.not_delivered
 		WHERE ri.roadmap_id = $1
 		GROUP BY ri.id, s.category`, roadmapID)
 	if err != nil {

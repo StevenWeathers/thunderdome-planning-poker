@@ -81,7 +81,26 @@ describe('ItemSettings', () => {
 
     expect(xfetch).toHaveBeenCalledWith('/api/teams/1/item-lookups/statuses', {
       method: 'POST',
-      body: { name: 'Deployed', color: '', description: '', sortOrder: 50, category: 'done' },
+      body: { name: 'Deployed', color: '', description: '', sortOrder: 50, category: 'done', notDelivered: false },
+    });
+  });
+
+  it('creates a done status that does not count as delivered', async () => {
+    const { xfetch } = setup(true);
+    await expect.element(page.getByTestId('item-lookup-name').getByText('QA', { exact: true })).toBeVisible();
+
+    await userEvent.click(page.getByTestId('item-statuses-create'));
+    await userEvent.fill(page.getByLabelText('Name'), 'Abandoned');
+    // only a done status can have delivered or not
+    expect(page.getByLabelText('Counts as delivered').query()).toBeNull();
+    await userEvent.selectOptions(page.getByLabelText('Category'), 'done');
+    await expect.element(page.getByLabelText('Counts as delivered')).toBeChecked();
+    await userEvent.click(page.getByText('Counts as delivered'));
+    await userEvent.click(page.getByTestId('item-lookup-save'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/1/item-lookups/statuses', {
+      method: 'POST',
+      body: { name: 'Abandoned', color: '', description: '', sortOrder: 50, category: 'done', notDelivered: true },
     });
   });
 

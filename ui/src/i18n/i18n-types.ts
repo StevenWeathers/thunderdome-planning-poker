@@ -235,7 +235,7 @@ type RootTranslation = {
 	 */
 	appPreviewAlt: string
 	/**
-	 * O​p​e​n​ ​S​o​u​r​c​e​ ​A​g​i​l​e​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​a​p​p
+	 * O​p​e​n​ ​S​o​u​r​c​e​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​,​ ​R​e​t​r​o​s​ ​&​ ​S​t​o​r​y​ ​M​a​p​p​i​n​g
 	 */
 	appSubtitle: string
 	/**
@@ -7517,6 +7517,18 @@ type RootTranslation = {
 	 */
 	workItemCategory: string
 	/**
+	 * C​o​u​n​t​s​ ​a​s​ ​d​e​l​i​v​e​r​e​d
+	 */
+	workItemCountsAsDelivered: string
+	/**
+	 * T​u​r​n​ ​o​f​f​ ​f​o​r​ ​w​o​r​k​ ​t​h​a​t​ ​i​s​ ​c​l​o​s​e​d​ ​w​i​t​h​o​u​t​ ​b​e​i​n​g​ ​d​o​n​e​,​ ​s​u​c​h​ ​a​s​ ​c​a​n​c​e​l​e​d​ ​w​o​r​k​.​ ​R​e​p​o​r​t​s​ ​a​n​d​ ​p​r​o​g​r​e​s​s​ ​l​e​a​v​e​ ​i​t​ ​o​u​t​.
+	 */
+	workItemCountsAsDeliveredHint: string
+	/**
+	 * N​o​t​ ​d​e​l​i​v​e​r​e​d
+	 */
+	workItemNotDelivered: string
+	/**
 	 * T​e​x​t​ ​f​o​r​m​a​t​t​i​n​g
 	 */
 	richTextToolbar: string
@@ -9350,6 +9362,10 @@ type RootTranslation = {
 	 * R​e​m​o​v​e​d
 	 */
 	sprintRemoved: string
+	/**
+	 * D​r​o​p​p​e​d
+	 */
+	sprintDropped: string
 	/**
 	 * {​c​o​u​n​t​}​ ​{​{​i​t​e​m​|​i​t​e​m​s​}​}
 	 * @param {number} count
@@ -12894,7 +12910,7 @@ export type TranslationFunctions = {
 	 */
 	appPreviewAlt: () => LocalizedString
 	/**
-	 * Open Source Agile Planning Poker app
+	 * Open Source Planning Poker, Retros & Story Mapping
 	 */
 	appSubtitle: () => LocalizedString
 	/**
@@ -19964,6 +19980,18 @@ export type TranslationFunctions = {
 	 */
 	workItemCategory: () => LocalizedString
 	/**
+	 * Counts as delivered
+	 */
+	workItemCountsAsDelivered: () => LocalizedString
+	/**
+	 * Turn off for work that is closed without being done, such as canceled work. Reports and progress leave it out.
+	 */
+	workItemCountsAsDeliveredHint: () => LocalizedString
+	/**
+	 * Not delivered
+	 */
+	workItemNotDelivered: () => LocalizedString
+	/**
 	 * Text formatting
 	 */
 	richTextToolbar: () => LocalizedString
@@ -21719,6 +21747,10 @@ export type TranslationFunctions = {
 	 * Removed
 	 */
 	sprintRemoved: () => LocalizedString
+	/**
+	 * Dropped
+	 */
+	sprintDropped: () => LocalizedString
 	/**
 	 * {count} {{item|items}}
 	 */

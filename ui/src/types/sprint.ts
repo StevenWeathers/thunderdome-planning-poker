@@ -10,6 +10,8 @@ export type SprintReportItem = {
   atStart: boolean;
   atEnd: boolean;
   done: boolean;
+  /** closed without being delivered, in which case it isn't done */
+  dropped?: boolean;
   /** the points counted then, null when it had none to count */
   startPoints: number | null;
   endPoints: number | null;

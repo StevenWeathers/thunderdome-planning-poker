@@ -478,11 +478,15 @@ func (s *Service) WriteImportSprintRecords(ctx context.Context, imp thunderdome.
 			}
 			if _, err := tx.ExecContext(ctx,
 				`INSERT INTO thunderdome.project_sprint_item (sprint_id, item_id, at_start, start_points, at_end, end_points,
-					end_unestimated, end_category)
-				VALUES ($1, $2, $3, $4, TRUE, $5, $6, $7)
+					end_unestimated, end_category, end_not_delivered)
+				SELECT $1, $2, $3, $4, TRUE, $5, $6, $7, $7 = 'done' AND s.not_delivered
+				FROM thunderdome.project_item i
+				JOIN thunderdome.item_status s ON s.id = i.status_id
+				WHERE i.id = $2
 				ON CONFLICT (sprint_id, item_id) DO UPDATE SET at_start = EXCLUDED.at_start,
 					start_points = EXCLUDED.start_points, at_end = TRUE, end_points = EXCLUDED.end_points,
-					end_unestimated = EXCLUDED.end_unestimated, end_category = EXCLUDED.end_category`,
+					end_unestimated = EXCLUDED.end_unestimated, end_category = EXCLUDED.end_category,
+					end_not_delivered = EXCLUDED.end_not_delivered`,
 				made.ID, m.itemID, atStart, startPoints, value, unestimated, category); err != nil {
 				return fmt.Errorf("record sprint completion: %w", err)
 			}

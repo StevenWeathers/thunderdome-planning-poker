@@ -16,6 +16,8 @@ type replayState struct {
 	parentID string
 	points   *float64
 	archived bool
+	// dropped is set while it is closed without being delivered, which takes it out of the sprint's work
+	dropped bool
 }
 
 // replayChange is a change history recorded to one of those, holding the value from before it
@@ -24,6 +26,8 @@ type replayChange struct {
 	at    time.Time
 	field string
 	from  []thunderdome.ItemHistoryValue
+	// fromDropped is whether a status change came from a status that drops work
+	fromDropped bool
 }
 
 // replayItem is a work item as it is now, with what led to it
@@ -76,6 +80,7 @@ func (item replayItem) stateAt(moment time.Time) (replayState, bool) {
 			state.sprintID = firstValue(change.from).ID
 		case thunderdome.ItemHistoryStatus:
 			state.category = firstValue(change.from).Category
+			state.dropped = change.fromDropped
 		case thunderdome.ItemHistoryParent:
 			state.parentID = firstValue(change.from).ID
 		case thunderdome.ItemHistoryStoryPoints:
@@ -91,7 +96,7 @@ func (item replayItem) stateAt(moment time.Time) (replayState, bool) {
 }
 
 // sprintWorkAt adds up a sprint as it was at a moment, counting points the way sprintMembers does: an item's own are
-// skipped when items under it in the sprint have some
+// skipped when items under it in the sprint have some. Dropped work is no longer part of it, rather than burned down.
 func sprintWorkAt(items map[string]replayItem, sprintID string, moment time.Time) (total, remaining thunderdome.Amount) {
 	states := make(map[string]replayState, len(items))
 	for id, item := range items {
@@ -99,7 +104,7 @@ func sprintWorkAt(items map[string]replayItem, sprintID string, moment time.Time
 			states[id] = state
 		}
 	}
-	member := func(state replayState) bool { return state.sprintID == sprintID && !state.archived }
+	member := func(state replayState) bool { return state.sprintID == sprintID && !state.archived && !state.dropped }
 
 	covered := make(map[string]bool)
 	for _, state := range states {

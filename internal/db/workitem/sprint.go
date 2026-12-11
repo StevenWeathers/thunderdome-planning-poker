@@ -13,27 +13,29 @@ import (
 
 // sprintMembers is a query of a sprint's active items with the points that count for each, given an expression for the
 // sprint's ID. An item's points are skipped when items under it in the sprint have some, so work counts once. One that
-// is skipped isn't unestimated, the estimate is below it.
+// is skipped isn't unestimated, the estimate is below it. A dropped item, closed without being delivered, is listed
+// but its points don't stand in for those above it.
 func sprintMembers(sprintID string) string {
 	return fmt.Sprintf(`WITH RECURSIVE members AS (
-			SELECT i.id, i.parent_id, s.category,
+			SELECT i.id, i.parent_id, s.category, s.not_delivered AS dropped,
 				CASE WHEN i.story_points ~ '%[2]s' THEN i.story_points::numeric END AS points
 			FROM thunderdome.project_item i
 			JOIN thunderdome.item_status s ON s.id = i.status_id
 			WHERE i.sprint_id = %[1]s AND i.archived_at IS NULL
 		), covered AS (
-			SELECT parent_id AS id FROM members WHERE points IS NOT NULL AND parent_id IS NOT NULL
+			SELECT parent_id AS id FROM members WHERE points IS NOT NULL AND parent_id IS NOT NULL AND NOT dropped
 			UNION
 			SELECT i.parent_id FROM thunderdome.project_item i JOIN covered c ON i.id = c.id
 			WHERE i.parent_id IS NOT NULL
 		)
 		SELECT m.id, m.category, CASE WHEN c.id IS NULL THEN m.points END AS points,
-			m.points IS NULL AND c.id IS NULL AS unestimated
+			m.points IS NULL AND c.id IS NULL AS unestimated, m.dropped
 		FROM members m
 		LEFT JOIN covered c ON c.id = m.id`, sprintID, pointsText)
 }
 
-// progressOf adds up rows of category, points and unestimated
+// progressOf adds up rows of category, points and unestimated. Callers leave out the dropped ones, so that closing
+// work without delivering it doesn't look like progress.
 const progressOf = `SELECT COUNT(*) FILTER (WHERE category = 'todo') AS to_do,
 		COUNT(*) FILTER (WHERE category = 'in_progress') AS in_progress,
 		COUNT(*) FILTER (WHERE category = 'done') AS done,
@@ -52,14 +54,15 @@ var sprintQuery = `SELECT sp.id, sp.project_id, sp.name, sp.goal,
 	CROSS JOIN LATERAL (
 		` + progressOf + `
 		FROM (
-			SELECT live.category, live.points, live.unestimated
+			SELECT live.category, live.points, live.unestimated, live.dropped
 			FROM (` + sprintMembers("sp.id") + `) live
 			WHERE sp.completed_at IS NULL
 			UNION ALL
-			SELECT r.end_category, r.end_points, r.end_unestimated
+			SELECT r.end_category, r.end_points, r.end_unestimated, r.end_not_delivered
 			FROM thunderdome.project_sprint_item r
 			WHERE sp.completed_at IS NOT NULL AND r.sprint_id = sp.id AND r.at_end
 		) counted
+		WHERE NOT counted.dropped
 	) p
 	WHERE sp.project_id = $1`
 
@@ -323,11 +326,12 @@ func (s *Service) CompleteSprint(ctx context.Context, projectID string, sprintID
 		// recorded before anything moves out
 		if _, err := tx.ExecContext(ctx,
 			`INSERT INTO thunderdome.project_sprint_item (sprint_id, item_id, at_end, end_points, end_unestimated,
-				end_category)
-			SELECT $1, live.id, TRUE, live.points, live.unestimated, live.category
+				end_category, end_not_delivered)
+			SELECT $1, live.id, TRUE, live.points, live.unestimated, live.category, live.dropped
 			FROM (`+sprintMembers("$1")+`) live
 			ON CONFLICT (sprint_id, item_id) DO UPDATE SET at_end = TRUE, end_points = EXCLUDED.end_points,
-				end_unestimated = EXCLUDED.end_unestimated, end_category = EXCLUDED.end_category`,
+				end_unestimated = EXCLUDED.end_unestimated, end_category = EXCLUDED.end_category,
+				end_not_delivered = EXCLUDED.end_not_delivered`,
 			sprintID,
 		); err != nil {
 			return fmt.Errorf("record sprint completion error: %w", err)
@@ -405,7 +409,7 @@ func (s *Service) ReopenSprint(ctx context.Context, projectID string, sprintID s
 		}
 		if _, err := tx.ExecContext(ctx,
 			`UPDATE thunderdome.project_sprint_item SET at_end = FALSE, end_points = NULL, end_unestimated = FALSE,
-				end_category = NULL
+				end_category = NULL, end_not_delivered = FALSE
 			WHERE sprint_id = $1`,
 			sprintID,
 		); err != nil {
@@ -429,7 +433,8 @@ func (s *Service) ListSprintReport(ctx context.Context, projectID string, sprint
 	}
 
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT i.id, i.item_key, i.title, r.at_start, r.at_end, COALESCE(r.end_category = $2, FALSE),
+		`SELECT i.id, i.item_key, i.title, r.at_start, r.at_end,
+			COALESCE(r.end_category = $2, FALSE) AND NOT r.end_not_delivered, r.end_not_delivered,
 			r.start_points::float8, r.end_points::float8
 		FROM thunderdome.project_sprint_item r
 		JOIN thunderdome.project_item i ON i.id = r.item_id
@@ -446,6 +451,7 @@ func (s *Service) ListSprintReport(ctx context.Context, projectID string, sprint
 	for rows.Next() {
 		item := &thunderdome.SprintReportItem{}
 		if err := rows.Scan(&item.ID, &item.ItemKey, &item.Title, &item.AtStart, &item.AtEnd, &item.Done,
+			&item.Dropped,
 			&item.StartPoints, &item.EndPoints); err != nil {
 			return nil, fmt.Errorf("scan sprint report error: %w", err)
 		}

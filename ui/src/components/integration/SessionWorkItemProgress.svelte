@@ -10,8 +10,9 @@
   const session = useIssueLinks();
   const workItems = session?.workItems ?? readable<SessionWorkItem[]>([]);
 
-  // what the person can't open is left out, as its progress isn't known to them
-  const known = $derived($workItems.filter(entry => !entry.item.restricted));
+  // what the person can't open is left out, as its progress isn't known to them, and so is what was closed without
+  // being delivered
+  const known = $derived($workItems.filter(entry => !entry.item.restricted && !entry.item.status.notDelivered));
   const done = $derived(known.filter(entry => entry.item.status.category === 'done').length);
   const percent = $derived(known.length ? Math.round((done / known.length) * 100) : 0);
 </script>

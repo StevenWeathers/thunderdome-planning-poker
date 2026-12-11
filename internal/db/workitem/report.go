@@ -24,7 +24,7 @@ func (s *Service) replayItems(ctx context.Context, projectID string, ids []strin
 
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT i.id, i.created_at, COALESCE(i.sprint_id::text, ''), st.category, COALESCE(i.parent_id::text, ''),
-			COALESCE(i.story_points, ''), i.archived_at IS NOT NULL
+			COALESCE(i.story_points, ''), i.archived_at IS NOT NULL, st.not_delivered
 		FROM thunderdome.project_item i
 		JOIN thunderdome.item_status st ON st.id = i.status_id
 		WHERE i.project_id = $1 AND i.id = ANY($2::text[]::uuid[])`,
@@ -39,7 +39,7 @@ func (s *Service) replayItems(ctx context.Context, projectID string, ids []strin
 		var id, storyPoints string
 		var item replayItem
 		if err := rows.Scan(&id, &item.createdAt, &item.now.sprintID, &item.now.category, &item.now.parentID,
-			&storyPoints, &item.now.archived); err != nil {
+			&storyPoints, &item.now.archived, &item.now.dropped); err != nil {
 			return nil, fmt.Errorf("scan report item error: %w", err)
 		}
 		item.now.points = numericPoints(storyPoints)
@@ -47,6 +47,12 @@ func (s *Service) replayItems(ctx context.Context, projectID string, ids []strin
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("list report items error: %w", err)
+	}
+
+	// history keeps which status an item had, whether that status drops work is as it is set now
+	droppedIDs, err := queryIDs(ctx, s.DB, `SELECT id FROM thunderdome.item_status WHERE not_delivered`)
+	if err != nil {
+		return nil, err
 	}
 
 	history, err := s.DB.QueryContext(ctx,
@@ -72,6 +78,8 @@ func (s *Service) replayItems(ctx context.Context, projectID string, ids []strin
 		if err := json.Unmarshal(from, &change.from); err != nil {
 			return nil, fmt.Errorf("read report history error: %w", err)
 		}
+		change.fromDropped = change.field == thunderdome.ItemHistoryStatus &&
+			slices.Contains(droppedIDs, firstValue(change.from).ID)
 		if item, ok := items[itemID]; ok {
 			item.changes = append(item.changes, change)
 			items[itemID] = item
@@ -179,8 +187,9 @@ func (s *Service) ListVelocity(ctx context.Context, projectID string) ([]*thunde
 		`SELECT sp.id, sp.name, sp.completed_at,
 			COUNT(*) FILTER (WHERE r.at_start),
 			COALESCE(SUM(r.start_points) FILTER (WHERE r.at_start), 0)::float8,
-			COUNT(*) FILTER (WHERE r.at_end AND r.end_category = $2),
-			COALESCE(SUM(r.end_points) FILTER (WHERE r.at_end AND r.end_category = $2), 0)::float8
+			COUNT(*) FILTER (WHERE r.at_end AND r.end_category = $2 AND NOT r.end_not_delivered),
+			COALESCE(SUM(r.end_points) FILTER (WHERE r.at_end AND r.end_category = $2 AND NOT r.end_not_delivered),
+				0)::float8
 		FROM thunderdome.project_sprint sp
 		LEFT JOIN thunderdome.project_sprint_item r ON r.sprint_id = sp.id
 		WHERE sp.project_id = $1 AND sp.completed_at IS NOT NULL
@@ -211,7 +220,7 @@ func (s *Service) ListVelocity(ctx context.Context, projectID string) ([]*thunde
 	return sprints, nil
 }
 
-// ListCycleTimes gets how long the items that are done, and were finished in the last days, took. Finishing is the
+// ListCycleTimes gets how long the items that were delivered, and finished in the last days, took. Finishing is the
 // last move into a done status, starting the first into one in progress.
 func (s *Service) ListCycleTimes(ctx context.Context, projectID string, days int, typeID string,
 ) ([]*thunderdome.CycleTimeItem, error) {
@@ -221,7 +230,7 @@ func (s *Service) ListCycleTimes(ctx context.Context, projectID string, days int
 			CASE WHEN times.started_at <= times.finished_at
 				THEN EXTRACT(EPOCH FROM times.finished_at - times.started_at)::float8 / 86400 END
 		FROM thunderdome.project_item i
-		JOIN thunderdome.item_status st ON st.id = i.status_id AND st.category = $2
+		JOIN thunderdome.item_status st ON st.id = i.status_id AND st.category = $2 AND NOT st.not_delivered
 		CROSS JOIN LATERAL (
 			SELECT MAX(h.created_at) FILTER (WHERE h.new_value->0->>'category' = $2
 					AND COALESCE(h.old_value->0->>'category', '') <> $2) AS finished_at,

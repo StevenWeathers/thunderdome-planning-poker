@@ -1899,6 +1899,10 @@ const de: Translation = {
   workItemDeleted: 'Gelöscht.',
   workItemDeleteError: 'Das Element konnte nicht gelöscht werden.',
   workItemCategory: 'Kategorie',
+  workItemCountsAsDelivered: 'Zählt als geliefert',
+  workItemCountsAsDeliveredHint:
+    'Für Arbeit ausschalten, die ohne Erledigung geschlossen wird, etwa abgebrochene. Berichte und Fortschritt lassen sie aus.',
+  workItemNotDelivered: 'Nicht geliefert',
   richTextToolbar: 'Textformatierung',
   richTextUndo: 'Rückgängig',
   richTextRedo: 'Wiederholen',
@@ -2348,6 +2352,7 @@ const de: Translation = {
   sprintNotDone: 'Nicht erledigt',
   sprintAdded: 'Hinzugefügt',
   sprintRemoved: 'Entfernt',
+  sprintDropped: 'Verworfen',
   sprintItems: '{count:number} {{Element|Elemente}}',
   sprintPoints: '{count:number} {{Punkt|Punkte}}',
   sprintNoItems: 'Noch keine Arbeitselemente in diesem Sprint.',

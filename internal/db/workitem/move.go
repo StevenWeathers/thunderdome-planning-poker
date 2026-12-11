@@ -167,7 +167,7 @@ func choose(ctx context.Context, tx *sql.Tx, c chain, kind thunderdome.ItemLooku
 		}
 		entry := &thunderdome.ItemLookup{
 			Name: source.Name, Description: source.Description, Color: source.Color, SortOrder: source.SortOrder,
-			Category: source.Category,
+			Category: source.Category, NotDelivered: source.NotDelivered,
 		}
 		if err := thunderdome.NormalizeItemLookup(entry); err != nil {
 			return "", err

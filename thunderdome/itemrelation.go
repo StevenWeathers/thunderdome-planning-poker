@@ -38,6 +38,8 @@ type LinkedItemStatus struct {
 	IsGlobal bool   `json:"isGlobal"`
 	Color    string `json:"color"`
 	Category string `json:"category"`
+	// NotDelivered is set when the status closes work without delivering it
+	NotDelivered bool `json:"notDelivered"`
 }
 
 // LinkedItem is the other end of a link, which may be in another project. When the viewer can't open it, it is

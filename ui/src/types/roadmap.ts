@@ -48,6 +48,8 @@ export type RoadmapItem = {
   assignees?: string[];
   /** todo, in_progress or done, empty for a release */
   statusCategory: string;
+  /** the work item was closed without being delivered */
+  notDelivered?: boolean;
   archived: boolean;
   /** the viewer may change the dates: of a work item as a project member who isn't a viewer, of a release as a project admin */
   canEdit: boolean;

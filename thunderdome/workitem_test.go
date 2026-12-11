@@ -135,3 +135,49 @@ func TestProjectLabelInputNormalize(t *testing.T) {
 		})
 	}
 }
+
+func TestStatusNameNotDelivered(t *testing.T) {
+	tests := []struct {
+		name string
+		want bool
+	}{
+		{"Canceled", true},
+		{"Cancelled", true},
+		{"Won't Do", true},
+		{"Won’t Do", true},
+		{"wont-do", true},
+		{"Duplicate", true},
+		{"Closed (not planned)", true},
+		{"Closed (duplicate)", true},
+		{"Rejected", true},
+		{"Done", false},
+		{"Closed", false},
+		{"Released", false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, StatusNameNotDelivered(tt.name))
+		})
+	}
+}
+
+func TestNormalizeItemLookupNotDelivered(t *testing.T) {
+	tests := []struct {
+		category string
+		want     bool
+	}{
+		{ItemCategoryDone, true},
+		{ItemCategoryInProgress, false},
+		{ItemCategoryToDo, false},
+		{"", false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.category, func(t *testing.T) {
+			entry := ItemLookup{Name: "a", Category: tt.category, NotDelivered: true}
+			assert.NoError(t, NormalizeItemLookup(&entry))
+			assert.Equal(t, tt.want, entry.NotDelivered)
+		})
+	}
+}

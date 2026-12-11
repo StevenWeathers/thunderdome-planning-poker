@@ -1884,6 +1884,10 @@ const es: Translation = {
   workItemDeleted: 'Elemento borrado.',
   workItemDeleteError: 'No se pudo borrar el elemento.',
   workItemCategory: 'Categoría',
+  workItemCountsAsDelivered: 'Cuenta como entregado',
+  workItemCountsAsDeliveredHint:
+    'Desactívalo para el trabajo que se cierra sin hacerse, como el cancelado. Los informes y el progreso lo excluyen.',
+  workItemNotDelivered: 'No entregado',
   richTextToolbar: 'Formato de texto',
   richTextUndo: 'Deshacer',
   richTextRedo: 'Rehacer',
@@ -2333,6 +2337,7 @@ const es: Translation = {
   sprintNotDone: 'No completado',
   sprintAdded: 'Añadido',
   sprintRemoved: 'Quitado',
+  sprintDropped: 'Descartado',
   sprintItems: '{count:number} {{elemento|elementos}}',
   sprintPoints: '{count:number} {{punto|puntos}}',
   sprintNoItems: 'Todavía no hay elementos en este sprint.',

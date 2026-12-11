@@ -45,9 +45,10 @@
       : lookups.types.filter(type => type.hierarchyLevel === parentLevel + 1 && !type.hidden),
   );
   const quickType = $derived(childTypes.find(type => type.isGlobal && type.key === 'story') ?? childTypes[0]);
-  const done = $derived(
-    children.filter(child => lookups.statuses.find(status => status.id === child.statusId)?.category === 'done').length,
-  );
+  // children closed without being delivered are neither done nor still to do, so progress leaves them out
+  const statuses = $derived(children.map(child => lookups.statuses.find(status => status.id === child.statusId)));
+  const counted = $derived(statuses.filter(status => !status?.notDelivered).length);
+  const done = $derived(statuses.filter(status => status?.category === 'done' && !status.notDelivered).length);
 
   let title = $state('');
   let saving = $state(false);
@@ -104,8 +105,8 @@
 
     {#if children.length}
       <div class="mb-2 flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
-        <progress class="h-2 flex-1" max={children.length} value={done} aria-labelledby="sub-items-progress"></progress>
-        <span id="sub-items-progress">{$LL.workItemProgress({ done, total: children.length })}</span>
+        <progress class="h-2 flex-1" max={counted || 1} value={done} aria-labelledby="sub-items-progress"></progress>
+        <span id="sub-items-progress">{$LL.workItemProgress({ done, total: counted })}</span>
       </div>
       <div class="mb-2 rounded-lg bg-white shadow dark:bg-gray-800">
         <ItemList items={children} {lookups} {projectId} />

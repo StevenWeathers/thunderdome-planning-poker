@@ -19,6 +19,8 @@ type itemLookupRequestBody struct {
 	SortOrder int `json:"sortOrder" validate:"min=0,max=100000"`
 	// Category is a status's: todo (the default), in_progress or done
 	Category string `json:"category"`
+	// NotDelivered marks a done status as closing work without delivering it, ignored for other statuses
+	NotDelivered bool `json:"notDelivered"`
 }
 
 type itemLookupHiddenRequestBody struct {
@@ -269,6 +271,7 @@ func (s *Service) saveItemLookup(pathName string, update bool) http.HandlerFunc 
 		entry := &thunderdome.ItemLookup{
 			ID: id, Name: body.Name, Description: body.Description, Color: body.Color,
 			SortOrder: body.SortOrder, Category: body.Category,
+			NotDelivered: body.NotDelivered,
 		}
 		if err := thunderdome.NormalizeItemLookup(entry); err != nil {
 			s.workItemFailure(w, r, "save item lookup", err)

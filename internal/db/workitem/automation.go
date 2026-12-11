@@ -93,8 +93,8 @@ func defaultAssignee(ctx context.Context, tx *sql.Tx, projectID string) (string,
 }
 
 // closeParentIfDone gives the parent of an item the first done status its workflow allows, when the item has just been
-// done and nothing else under the parent is open. A parent that the workflow won't let be done is left as it is, and
-// that is put in its history. Giving the parent a status closes the one above it in turn, a project having three levels
+// done and nothing else under the parent is open. The status counts as delivered when anything under the parent was,
+// and otherwise doesn't. A parent that the workflow won't let be done is left as it is, and that is put in its history. Giving the parent a status closes the one above it in turn, a project having three levels
 // at the most.
 func (s *Service) closeParentIfDone(ctx context.Context, tx *sql.Tx, projectID string, itemID string) error {
 	var on bool
@@ -127,12 +127,13 @@ func (s *Service) closeParentIfDone(ctx context.Context, tx *sql.Tx, projectID s
 		return nil
 	}
 
-	var open bool
+	var open, delivered bool
 	if err := tx.QueryRowContext(ctx,
-		`SELECT EXISTS (
-			SELECT 1 FROM thunderdome.project_item c JOIN thunderdome.item_status cs ON cs.id = c.status_id
-			WHERE c.parent_id = $1 AND c.archived_at IS NULL AND cs.category <> 'done')`, parentID,
-	).Scan(&open); err != nil {
+		`SELECT COALESCE(bool_or(cs.category <> 'done'), FALSE),
+			COALESCE(bool_or(cs.category = 'done' AND NOT cs.not_delivered), FALSE)
+		FROM thunderdome.project_item c JOIN thunderdome.item_status cs ON cs.id = c.status_id
+		WHERE c.parent_id = $1 AND c.archived_at IS NULL`, parentID,
+	).Scan(&open, &delivered); err != nil {
 		return fmt.Errorf("check open children error: %w", err)
 	}
 	if open {
@@ -149,7 +150,7 @@ func (s *Service) closeParentIfDone(ctx context.Context, tx *sql.Tx, projectID s
 	}
 	var first, chosen *thunderdome.ItemLookup
 	for _, status := range lookups.Statuses {
-		if status.Hidden || status.Category != "done" {
+		if status.Hidden || status.Category != "done" || status.NotDelivered == delivered {
 			continue
 		}
 		if first == nil {

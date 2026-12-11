@@ -12,6 +12,8 @@ export type ItemLookup = {
   sortOrder: number;
   /** a status's category, empty for types and priorities */
   category: ItemCategory | '';
+  /** a done status that closes work without delivering it, such as Canceled */
+  notDelivered?: boolean;
   /** a type's level: 0 epic, 1 standard, 2 sub-task */
   hierarchyLevel: number;
   isGlobal: boolean;
@@ -57,7 +59,14 @@ export type LinkedItem = {
   projectName: string;
   itemKey: string;
   title: string;
-  status: { name: string; key: string; isGlobal: boolean; color: string; category: ItemCategory };
+  status: {
+    name: string;
+    key: string;
+    isGlobal: boolean;
+    color: string;
+    category: ItemCategory;
+    notDelivered?: boolean;
+  };
   archived: boolean;
   /** the viewer can't open it */
   restricted?: boolean;
