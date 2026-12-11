@@ -13,6 +13,9 @@ const notifications = () => ({
   removeToast: vi.fn(),
 });
 
+// the form asks for the templates its owner has
+const noTemplates = () => vi.fn(() => Promise.resolve(new Response(JSON.stringify({ data: [] }))));
+
 describe('CreateProject', () => {
   it('sends what the project belongs to when an admin edits it', async () => {
     const xfetch = vi.fn(() => Promise.resolve(new Response(JSON.stringify({ data: {} }))));
@@ -84,7 +87,12 @@ describe('CreateProject', () => {
   });
 
   it('goes back to the pattern when it is chosen again', async () => {
-    render(CreateProject, { xfetch: vi.fn(), notifications: notifications(), projectKey: 'ABC', projectName: 'A' });
+    render(CreateProject, {
+      xfetch: noTemplates(),
+      notifications: notifications(),
+      projectKey: 'ABC',
+      projectName: 'A',
+    });
 
     await page.getByRole('radio', { name: 'Kanban' }).click();
     await page.getByRole('checkbox', { name: 'Sprints' }).click();
@@ -106,7 +114,7 @@ describe('CreateProject', () => {
   });
 
   it('only lets the key be chosen when creating', async () => {
-    const props = { xfetch: vi.fn(), notifications: notifications(), projectKey: 'ABC', projectName: 'Apollo' };
+    const props = { xfetch: noTemplates(), notifications: notifications(), projectKey: 'ABC', projectName: 'Apollo' };
     const created = render(CreateProject, props);
     await expect.element(page.getByLabelText('Project Key')).toBeEnabled();
     created.unmount();

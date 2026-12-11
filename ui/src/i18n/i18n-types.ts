@@ -9598,6 +9598,123 @@ type RootTranslation = {
 	 */
 	projectFeatureOff: string
 	/**
+	 * T​e​m​p​l​a​t​e​s
+	 */
+	projectTemplates: string
+	/**
+	 * T​h​e​ ​p​r​o​j​e​c​t​ ​s​t​a​r​t​s​ ​w​i​t​h​ ​w​h​a​t​ ​t​h​e​ ​t​e​m​p​l​a​t​e​ ​h​o​l​d​s​.​ ​Y​o​u​ ​c​a​n​ ​s​t​i​l​l​ ​c​h​a​n​g​e​ ​i​t​s​ ​f​e​a​t​u​r​e​s​.
+	 */
+	projectTemplateChosenHint: string
+	/**
+	 * T​h​e​ ​t​e​m​p​l​a​t​e​s​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​l​o​a​d​e​d
+	 */
+	projectTemplateLoadError: string
+	/**
+	 * P​r​o​j​e​c​t​ ​t​e​m​p​l​a​t​e​s
+	 */
+	projectTemplatesTitle: string
+	/**
+	 * T​e​m​p​l​a​t​e​s​ ​a​r​e​ ​s​a​v​e​d​ ​f​r​o​m​ ​a​ ​p​r​o​j​e​c​t​ ​i​n​ ​i​t​s​ ​s​e​t​t​i​n​g​s​.​ ​N​e​w​ ​p​r​o​j​e​c​t​s​ ​h​e​r​e​ ​c​a​n​ ​s​t​a​r​t​ ​f​r​o​m​ ​t​h​e​m​,​ ​a​n​d​ ​p​r​o​j​e​c​t​s​ ​b​e​l​o​w​ ​c​a​n​ ​t​o​o​.
+	 */
+	projectTemplatesScopeHint: string
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​p​r​o​j​e​c​t​ ​t​e​m​p​l​a​t​e​s​ ​y​e​t​.
+	 */
+	projectTemplatesNone: string
+	/**
+	 * {​c​o​u​n​t​}​ ​s​a​m​p​l​e​ ​w​o​r​k​ ​i​t​e​m​s
+	 * @param {unknown} count
+	 */
+	projectTemplateItems: RequiredParams<'count'>
+	/**
+	 * F​r​o​m​ ​a​ ​p​a​r​e​n​t
+	 */
+	projectTemplateInherited: string
+	/**
+	 * R​e​n​a​m​e
+	 */
+	projectTemplateRename: string
+	/**
+	 * T​h​e​ ​t​e​m​p​l​a​t​e​ ​w​a​s​ ​r​e​n​a​m​e​d
+	 */
+	projectTemplateRenamed: string
+	/**
+	 * T​h​e​ ​t​e​m​p​l​a​t​e​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​r​e​n​a​m​e​d
+	 */
+	projectTemplateRenameError: string
+	/**
+	 * A​ ​t​e​m​p​l​a​t​e​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​ ​a​l​r​e​a​d​y​ ​e​x​i​s​t​s
+	 */
+	projectTemplateNameExists: string
+	/**
+	 * T​h​e​ ​t​e​m​p​l​a​t​e​ ​w​a​s​ ​d​e​l​e​t​e​d
+	 */
+	projectTemplateDeleted: string
+	/**
+	 * T​h​e​ ​t​e​m​p​l​a​t​e​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​d​e​l​e​t​e​d
+	 */
+	projectTemplateDeleteError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​e​ ​t​e​m​p​l​a​t​e​ ​{​n​a​m​e​}​?​ ​P​r​o​j​e​c​t​s​ ​m​a​d​e​ ​f​r​o​m​ ​i​t​ ​a​r​e​ ​n​o​t​ ​c​h​a​n​g​e​d​.
+	 * @param {unknown} name
+	 */
+	projectTemplateDeleteConfirm: RequiredParams<'name'>
+	/**
+	 * S​a​v​e​ ​a​s​ ​t​e​m​p​l​a​t​e
+	 */
+	projectTemplateSaveTitle: string
+	/**
+	 * S​a​v​e​s​ ​t​h​i​s​ ​p​r​o​j​e​c​t​'​s​ ​f​e​a​t​u​r​e​s​,​ ​b​o​a​r​d​ ​s​e​t​t​i​n​g​s​,​ ​a​u​t​o​m​a​t​i​o​n​,​ ​l​a​b​e​l​s​,​ ​w​o​r​k​ ​i​t​e​m​ ​s​e​t​t​i​n​g​s​ ​a​n​d​ ​s​a​m​p​l​e​ ​w​o​r​k​ ​i​t​e​m​s​,​ ​f​o​r​ ​n​e​w​ ​p​r​o​j​e​c​t​s​ ​t​o​ ​s​t​a​r​t​ ​f​r​o​m​.​ ​P​e​o​p​l​e​,​ ​s​p​r​i​n​t​s​,​ ​c​o​m​m​e​n​t​s​,​ ​a​t​t​a​c​h​m​e​n​t​s​ ​a​n​d​ ​i​n​t​e​g​r​a​t​i​o​n​s​ ​a​r​e​ ​l​e​f​t​ ​o​u​t​.
+	 */
+	projectTemplateSaveHint: string
+	/**
+	 * T​e​m​p​l​a​t​e​ ​n​a​m​e
+	 */
+	projectTemplateName: string
+	/**
+	 * S​a​v​e​ ​a​s​ ​t​e​m​p​l​a​t​e
+	 */
+	projectTemplateSave: string
+	/**
+	 * T​h​e​ ​t​e​m​p​l​a​t​e​ ​w​a​s​ ​s​a​v​e​d
+	 */
+	projectTemplateSaved: string
+	/**
+	 * T​h​e​ ​t​e​m​p​l​a​t​e​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​s​a​v​e​d
+	 */
+	projectTemplateSaveError: string
+	/**
+	 * S​a​v​i​n​g​ ​p​r​o​j​e​c​t​ ​t​e​m​p​l​a​t​e​s​ ​n​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.​ ​T​e​m​p​l​a​t​e​s​ ​a​l​r​e​a​d​y​ ​s​a​v​e​d​ ​s​t​a​y​ ​a​v​a​i​l​a​b​l​e​.
+	 */
+	projectTemplateSubscribe: string
+	/**
+	 * O​r​ ​s​a​v​e​ ​t​h​i​s​ ​p​r​o​j​e​c​t​ ​o​v​e​r​ ​a​ ​t​e​m​p​l​a​t​e​,​ ​w​h​i​c​h​ ​k​e​e​p​s​ ​i​t​s​ ​n​a​m​e​.
+	 */
+	projectTemplateReplaceHint: string
+	/**
+	 * R​e​p​l​a​c​e
+	 */
+	projectTemplateReplace: string
+	/**
+	 * T​h​e​ ​t​e​m​p​l​a​t​e​ ​w​a​s​ ​r​e​p​l​a​c​e​d
+	 */
+	projectTemplateReplaced: string
+	/**
+	 * C​h​o​o​s​e​ ​t​h​e​ ​s​a​m​p​l​e​ ​w​o​r​k​ ​i​t​e​m​s
+	 */
+	projectTemplateChooseItems: string
+	/**
+	 * A​ ​t​e​m​p​l​a​t​e​ ​h​o​l​d​s​ ​a​t​ ​m​o​s​t​ ​{​m​a​x​}​ ​w​o​r​k​ ​i​t​e​m​s​.​ ​T​h​e​ ​p​a​r​e​n​t​s​ ​o​f​ ​t​h​e​ ​o​n​e​s​ ​y​o​u​ ​c​h​o​o​s​e​ ​a​r​e​ ​k​e​p​t​ ​t​o​o​.
+	 * @param {unknown} max
+	 */
+	projectTemplateChooseItemsHint: RequiredParams<'max'>
+	/**
+	 * {​c​o​u​n​t​}​ ​o​f​ ​{​m​a​x​}​ ​c​h​o​s​e​n
+	 * @param {unknown} count
+	 * @param {unknown} max
+	 */
+	projectTemplateKept: RequiredParams<'count' | 'max'>
+	/**
 	 * S​c​r​u​m
 	 */
 	projectPatternScrum: string
@@ -22121,6 +22238,118 @@ export type TranslationFunctions = {
 	 * This feature is turned off for this project.
 	 */
 	projectFeatureOff: () => LocalizedString
+	/**
+	 * Templates
+	 */
+	projectTemplates: () => LocalizedString
+	/**
+	 * The project starts with what the template holds. You can still change its features.
+	 */
+	projectTemplateChosenHint: () => LocalizedString
+	/**
+	 * The templates couldn't be loaded
+	 */
+	projectTemplateLoadError: () => LocalizedString
+	/**
+	 * Project templates
+	 */
+	projectTemplatesTitle: () => LocalizedString
+	/**
+	 * Templates are saved from a project in its settings. New projects here can start from them, and projects below can too.
+	 */
+	projectTemplatesScopeHint: () => LocalizedString
+	/**
+	 * There are no project templates yet.
+	 */
+	projectTemplatesNone: () => LocalizedString
+	/**
+	 * {count} sample work items
+	 */
+	projectTemplateItems: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * From a parent
+	 */
+	projectTemplateInherited: () => LocalizedString
+	/**
+	 * Rename
+	 */
+	projectTemplateRename: () => LocalizedString
+	/**
+	 * The template was renamed
+	 */
+	projectTemplateRenamed: () => LocalizedString
+	/**
+	 * The template couldn't be renamed
+	 */
+	projectTemplateRenameError: () => LocalizedString
+	/**
+	 * A template with that name already exists
+	 */
+	projectTemplateNameExists: () => LocalizedString
+	/**
+	 * The template was deleted
+	 */
+	projectTemplateDeleted: () => LocalizedString
+	/**
+	 * The template couldn't be deleted
+	 */
+	projectTemplateDeleteError: () => LocalizedString
+	/**
+	 * Delete the template {name}? Projects made from it are not changed.
+	 */
+	projectTemplateDeleteConfirm: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Save as template
+	 */
+	projectTemplateSaveTitle: () => LocalizedString
+	/**
+	 * Saves this project's features, board settings, automation, labels, work item settings and sample work items, for new projects to start from. People, sprints, comments, attachments and integrations are left out.
+	 */
+	projectTemplateSaveHint: () => LocalizedString
+	/**
+	 * Template name
+	 */
+	projectTemplateName: () => LocalizedString
+	/**
+	 * Save as template
+	 */
+	projectTemplateSave: () => LocalizedString
+	/**
+	 * The template was saved
+	 */
+	projectTemplateSaved: () => LocalizedString
+	/**
+	 * The template couldn't be saved
+	 */
+	projectTemplateSaveError: () => LocalizedString
+	/**
+	 * Saving project templates needs a subscription. Templates already saved stay available.
+	 */
+	projectTemplateSubscribe: () => LocalizedString
+	/**
+	 * Or save this project over a template, which keeps its name.
+	 */
+	projectTemplateReplaceHint: () => LocalizedString
+	/**
+	 * Replace
+	 */
+	projectTemplateReplace: () => LocalizedString
+	/**
+	 * The template was replaced
+	 */
+	projectTemplateReplaced: () => LocalizedString
+	/**
+	 * Choose the sample work items
+	 */
+	projectTemplateChooseItems: () => LocalizedString
+	/**
+	 * A template holds at most {max} work items. The parents of the ones you choose are kept too.
+	 */
+	projectTemplateChooseItemsHint: (arg: { max: unknown }) => LocalizedString
+	/**
+	 * {count} of {max} chosen
+	 */
+	projectTemplateKept: (arg: { count: unknown, max: unknown }) => LocalizedString
 	/**
 	 * Scrum
 	 */

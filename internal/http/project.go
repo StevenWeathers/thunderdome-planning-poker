@@ -24,6 +24,9 @@ type scopedProjectRequestBody struct {
 	// DisabledFeatures starts a new project with these features turned off, leaving it out turns none off. Only used
 	// when creating.
 	DisabledFeatures []string `json:"disabledFeatures"`
+	// TemplateID starts a new project from a project template its owner has. Without disabledFeatures, the project
+	// gets the template's. Only used when creating.
+	TemplateID string `json:"templateId" validate:"omitempty,uuid"`
 }
 
 // toProject validates the trimmed request values and returns them as a project
@@ -49,12 +52,20 @@ func (b scopedProjectRequestBody) toProject(isUpdate bool) (*thunderdome.Project
 			return nil, Errorf(EINVALID, err.Error())
 		}
 		disabled = features.Disabled
+	} else if !isUpdate && b.DisabledFeatures != nil {
+		// an empty list is a choice to turn none off, which a template's own list must not override
+		disabled = []string{}
 	}
 
-	return &thunderdome.Project{
+	project := &thunderdome.Project{
 		ProjectKey: key, Name: b.Name, Description: b.Description, IsPublic: b.IsPublic != nil && *b.IsPublic,
 		DisabledFeatures: disabled,
-	}, nil
+	}
+	if !isUpdate {
+		project.TemplateID = b.TemplateID
+	}
+
+	return project, nil
 }
 
 // decodeBody reads a JSON request body, writing the failure response when it can't
@@ -151,8 +162,22 @@ func (s *Service) createScopedProject(w http.ResponseWriter, r *http.Request, pa
 	s.writeScopedProject(w, r, "", func(project *thunderdome.Project) error {
 		setOwner(project, &ids[0])
 
-		return s.ProjectDataSvc.CreateProject(r.Context(), project)
+		return s.createProject(r.Context(), project)
 	})
+}
+
+// createProject stores a new project, with the content of its template when it names one
+func (s *Service) createProject(ctx context.Context, project *thunderdome.Project) error {
+	if project.TemplateID == "" {
+		return s.ProjectDataSvc.CreateProject(ctx, project)
+	}
+
+	userID, _ := ctx.Value(contextKeyUserID).(string)
+	// global admins may use templates wherever they make a project, as they may use the other paid features
+	userType, _ := ctx.Value(contextKeyUserType).(string)
+
+	return s.WorkItemDataSvc.CreateProjectFromTemplate(ctx, project, project.TemplateID, userID,
+		userType == thunderdome.AdminUserType)
 }
 
 // updateScopedProject updates a project belonging to the entity named in the path
@@ -206,6 +231,11 @@ func (s *Service) writeScopedProject(w http.ResponseWriter, r *http.Request, pro
 	}
 
 	if err := write(project); err != nil {
+		if errors.Is(err, thunderdome.ErrProjectTemplateNotFound) ||
+			errors.Is(err, thunderdome.ErrProjectTemplateSubscriptionRequired) {
+			s.workItemFailure(w, r, "write project", err)
+			return
+		}
 		s.projectFailure(w, r, "write project", err, zap.String("project_name", project.Name))
 		return
 	}

@@ -156,6 +156,11 @@ var workItemErrors = []struct {
 	{thunderdome.ErrItemRelationInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemRelationExists, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrGameItemInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrProjectTemplateNotFound, http.StatusNotFound, ENOTFOUND},
+	{thunderdome.ErrProjectTemplateExists, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrProjectTemplateInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrProjectTemplateTooManyItems, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrProjectTemplateSubscriptionRequired, http.StatusForbidden, EUNAUTHORIZED},
 }
 
 // workItemFailure writes the response matching a work item data service error, logging unexpected ones
