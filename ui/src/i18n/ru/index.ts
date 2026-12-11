@@ -3258,6 +3258,12 @@ const ru: Translation = {
   retroTrendsRecurringTags: 'Recurring tags',
   retroTrendsNoTags: 'No tag has been used in more than one retro yet.',
   retroTrendsTagRetros: '{count:number} retros',
+  custom: 'Свой вариант',
+  customPointValuePlaceholder: 'Введите своё значение очков...',
+  totalVoters: 'Всего голосующих',
+  consensus: 'Консенсус',
+  agreement: 'Согласие',
+  lowConsensus: 'Низкий консенсус. Рекомендуется продолжить обсуждение.',
 };
 
 export default ru;

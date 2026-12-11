@@ -3252,6 +3252,12 @@ const en: BaseTranslation = {
   retroTrendsRecurringTags: 'Recurring tags',
   retroTrendsNoTags: 'No tag has been used in more than one retro yet.',
   retroTrendsTagRetros: '{count:number} retros',
+  custom: 'Custom',
+  customPointValuePlaceholder: 'Enter a custom point value...',
+  totalVoters: 'Total Voters',
+  consensus: 'Consensus',
+  agreement: 'Agreement',
+  lowConsensus: 'Low consensus. Further discussion recommended.',
 };
 
 export default en;

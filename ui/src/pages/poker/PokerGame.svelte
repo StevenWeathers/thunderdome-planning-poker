@@ -21,6 +21,7 @@
   import SubMenu from '../../components/global/SubMenu.svelte';
   import SubMenuItem from '../../components/global/SubMenuItem.svelte';
   import VotingMetrics from '../../components/poker/VotingMetrics.svelte';
+  import { getConsensus } from '../../components/poker/consensus';
   import FullpageLoader from '../../components/global/FullpageLoader.svelte';
   import JoinCodeForm from '../../components/global/JoinCodeForm.svelte';
   import { getWebsocketAddress } from '../../websocketUtil';
@@ -465,43 +466,10 @@
     return voted !== undefined ? voted.vote : '';
   }
 
-  // get highest vote from active story
+  // suggested final value; shares the tie rule with the results metrics
   function getHighestVote() {
-    const voteCounts: Record<string, number> = {};
-    points.forEach(p => {
-      voteCounts[p] = 0;
-    });
-    const highestVote = {
-      vote: '',
-      count: 0,
-    };
     const activePlan = pokerGame.plans.find(p => p.id === pokerGame.activePlanId);
-
-    if (activePlan.votes.length > 0) {
-      const reversedPoints = [...points].filter(v => v !== '?' && v !== '☕️').reverse();
-      reversedPoints.push('?');
-      reversedPoints.push('☕️');
-
-      // build a count of each vote
-      activePlan.votes.forEach(v => {
-        const voteWarrior = pokerGame.users.find(w => w.id === v.warriorId) || {};
-        const { spectator = false } = voteWarrior;
-
-        if (typeof voteCounts[v.vote] !== 'undefined' && !spectator) {
-          ++voteCounts[v.vote];
-        }
-      });
-
-      // find the highest vote giving priority to higher numbers
-      reversedPoints.forEach(p => {
-        if (voteCounts[p] > highestVote.count) {
-          highestVote.vote = p;
-          highestVote.count = voteCounts[p];
-        }
-      });
-    }
-
-    return highestVote.vote;
+    return getConsensus(activePlan?.votes ?? [], points, pokerGame.users).value;
   }
 
   let highestVoteCount = $derived(

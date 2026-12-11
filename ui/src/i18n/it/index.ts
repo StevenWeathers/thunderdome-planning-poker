@@ -3292,6 +3292,12 @@ const it: Translation = {
   retroTrendsRecurringTags: 'Tag ricorrenti',
   retroTrendsNoTags: 'Nessun tag è stato ancora usato in più di un retro.',
   retroTrendsTagRetros: '{count:number} retro',
+  custom: 'Personalizzato',
+  customPointValuePlaceholder: 'Inserisci un valore di punti personalizzato...',
+  totalVoters: 'Totale votanti',
+  consensus: 'Consenso',
+  agreement: 'Accordo',
+  lowConsensus: 'Consenso basso. Si consiglia di discutere ulteriormente.',
 };
 
 export default it;

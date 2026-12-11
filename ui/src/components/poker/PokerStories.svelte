@@ -11,6 +11,7 @@
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
   import Badge from '../global/Badge.svelte';
+  import { sumPoints } from './consensus';
   import { onMount } from 'svelte';
 
   interface Props {
@@ -138,12 +139,7 @@
   };
 
   let pointedPlans = $derived(plans.filter(p => p.points !== ''));
-  let totalPoints = $derived(
-    pointedPlans.reduce((previousValue, currentValue) => {
-      var currentPoints = currentValue.points === '1/2' ? 0.5 : parseInt(currentValue.points);
-      return isNaN(currentPoints) ? previousValue : previousValue + currentPoints;
-    }, 0),
-  );
+  let totalPoints = $derived(sumPoints(pointedPlans));
   let unpointedPlans = $derived(plans.filter(p => p.points === ''));
 
   // event handlers

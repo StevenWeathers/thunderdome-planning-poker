@@ -3309,6 +3309,12 @@ const fr: Translation = {
   retroTrendsRecurringTags: 'Étiquettes récurrentes',
   retroTrendsNoTags: "Aucune étiquette n'a encore été utilisée dans plus d'une rétro.",
   retroTrendsTagRetros: '{count:number} rétros',
+  custom: 'Personnalisé',
+  customPointValuePlaceholder: 'Saisissez une valeur de points personnalisée...',
+  totalVoters: 'Total des votants',
+  consensus: 'Consensus',
+  agreement: 'Accord',
+  lowConsensus: 'Consensus faible. Une discussion plus approfondie est recommandée.',
 };
 
 export default fr;
