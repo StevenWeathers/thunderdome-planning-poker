@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { useProjectFeatures } from '../project/projectFeatures';
   import { onMount, untrack } from 'svelte';
 
   import Modal from '../global/Modal.svelte';
@@ -269,6 +270,8 @@
     getTemplates();
     focusInput?.focus();
   });
+
+  const featureOn = useProjectFeatures();
 </script>
 
 <Modal closeModal={toggleClose} ariaLabel={$LL.workItemCreate()} widthClasses="md:w-11/12 xl:w-5/6 2xl:max-w-7xl">
@@ -400,6 +403,7 @@
         <label class={labelClass} for="itemStoryPoints">{$LL.workItemStoryPoints()}</label>
         <TextInput bind:value={storyPoints} id="itemStoryPoints" maxlength={8} />
       </div>
+      {#if featureOn('timeTracking')}
       <div>
         <label class={labelClass} for="itemOriginalEstimate">{$LL.workItemOriginalEstimateHours()}</label>
         <TextInput
@@ -411,6 +415,7 @@
           step="0.25"
         />
       </div>
+      {/if}
       <div>
         <label class={labelClass} for="itemStartDate">{$LL.workItemStartDate()}</label>
         <TextInput bind:value={startDate} id="itemStartDate" type="date" />

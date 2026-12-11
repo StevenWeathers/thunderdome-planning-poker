@@ -140,4 +140,6 @@ type ProjectContext struct {
 	Organization   *ProjectOwner `json:"organization"`
 	Department     *ProjectOwner `json:"department"`
 	Team           *ProjectOwner `json:"team"`
+	// DisabledFeatures are those the project's admins have turned off
+	DisabledFeatures []string `json:"disabledFeatures"`
 }

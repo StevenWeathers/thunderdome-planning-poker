@@ -40,6 +40,11 @@ func (s *Service) GetProjectContext(ctx context.Context, projectID string, userI
 		return nil, fmt.Errorf("get project context error: %w", err)
 	}
 
+	disabled, err := s.disabledFeatures(ctx, projectID)
+	if err != nil {
+		return nil, err
+	}
+
 	orgAdmin := organizationRole.String == thunderdome.AdminUserType
 	departmentAdmin := orgAdmin || departmentRole.String == thunderdome.AdminUserType
 	teamAdmin := departmentAdmin || teamRole.String == thunderdome.AdminUserType
@@ -54,10 +59,11 @@ func (s *Service) GetProjectContext(ctx context.Context, projectID string, userI
 
 	return &thunderdome.ProjectContext{
 		// only a team's admins can come from the team itself
-		CanManage:      orgAdmin || departmentRole.String == thunderdome.AdminUserType || (teamID.Valid && teamAdmin),
-		IsDirectMember: isDirectMember,
-		Organization:   owner(organizationID, organizationName, organizationRole.Valid),
-		Department:     owner(departmentID, departmentName, orgAdmin || departmentRole.Valid),
-		Team:           owner(teamID, teamName, departmentAdmin || teamRole.Valid),
+		CanManage:        orgAdmin || departmentRole.String == thunderdome.AdminUserType || (teamID.Valid && teamAdmin),
+		IsDirectMember:   isDirectMember,
+		Organization:     owner(organizationID, organizationName, organizationRole.Valid),
+		Department:       owner(departmentID, departmentName, orgAdmin || departmentRole.Valid),
+		Team:             owner(teamID, teamName, departmentAdmin || teamRole.Valid),
+		DisabledFeatures: disabled,
 	}, nil
 }

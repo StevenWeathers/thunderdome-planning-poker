@@ -1,0 +1,59 @@
+import { render } from 'vitest-browser-svelte';
+import { page, userEvent } from 'vitest/browser';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import ProjectFeatureSettings from './ProjectFeatureSettings.svelte';
+import { AppConfig } from '../../config';
+
+const open = (disabled: string[] = []) => {
+  const onSaved = vi.fn();
+  const xfetch = vi.fn((_url: string, config: any) =>
+    Promise.resolve({ json: () => Promise.resolve({ data: config.body }) } as Response),
+  );
+  const notifications = { success: vi.fn(), danger: vi.fn() } as any;
+  render(ProjectFeatureSettings, { xfetch, notifications, projectId: 'p1', disabled, onSaved } as any);
+
+  return { xfetch, onSaved };
+};
+
+const box = (name: string) => page.getByRole('checkbox', { name, exact: true });
+
+describe('ProjectFeatureSettings', () => {
+  beforeEach(() => {
+    Object.assign(AppConfig, { FeaturePoker: true, FeatureRetro: false, FeatureStoryboard: true });
+  });
+
+  it('saves what is turned off', async () => {
+    const { xfetch, onSaved } = open(['timeline']);
+    await expect.element(box('Timeline')).not.toBeChecked();
+
+    await userEvent.click(box('Releases'));
+    await userEvent.click(page.getByTestId('project-features-save'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/features', {
+      method: 'PUT',
+      body: { disabled: ['timeline', 'releases'] },
+    });
+    await expect.poll(() => onSaved.mock.calls[0]?.[0]).toEqual(['timeline', 'releases']);
+  });
+
+  it('has no sprints without the backlog', async () => {
+    open();
+
+    await userEvent.click(box('Backlog'));
+
+    await expect.element(box('Sprints')).toBeDisabled();
+    await expect.element(box('Sprints')).not.toBeChecked();
+  });
+
+  it('leaves out what the instance does not have, keeping how it was set', async () => {
+    const { xfetch } = open(['retros']);
+    expect(box('Retros').query()).toBeNull();
+
+    await userEvent.click(page.getByTestId('project-features-save'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/features', {
+      method: 'PUT',
+      body: { disabled: ['retros'] },
+    });
+  });
+});

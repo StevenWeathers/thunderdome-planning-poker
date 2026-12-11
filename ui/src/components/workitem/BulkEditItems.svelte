@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { useProjectFeatures } from '../project/projectFeatures';
   import Modal from '../global/Modal.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
@@ -166,6 +167,8 @@
   });
 
   const labelClass = 'block text-gray-700 font-bold mb-2 dark:text-gray-400';
+
+  const featureOn = useProjectFeatures();
 </script>
 
 <Modal closeModal={toggleClose} ariaLabel={$LL.workItemsBulkEdit()}>
@@ -276,6 +279,7 @@
         </label>
       </div>
     </div>
+    {#if featureOn('timeTracking')}
     <div>
       <label class={labelClass} for="bulkEstimate">{$LL.workItemOriginalEstimateHours()}</label>
       <TextInput
@@ -292,6 +296,7 @@
         {$LL.clear()}
       </label>
     </div>
+    {/if}
     {#if customFields.length}
       <fieldset class="space-y-4" data-testid="bulk-custom-fields">
         <legend class={labelClass}>{$LL.workItemsBulkCustomFields()}</legend>

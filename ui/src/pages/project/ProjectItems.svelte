@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { featureEnabled, fieldEnabled } from '../../components/project/projectFeatures';
+  import type { ProjectFeature } from '../../types/project';
   import { onMount } from 'svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import TableContainer from '../../components/table/TableContainer.svelte';
@@ -92,6 +94,8 @@
   // archived items can be exported, but not estimated or changed
   const activeChosen = $derived(chosen.filter(item => !item.archivedAt));
   const pageChosen = $derived(items.length > 0 && items.every(item => chosenIds.includes(item.id)));
+
+  const featureOn = (feature: ProjectFeature) => featureEnabled(meta.disabledFeatures, feature);
 
   const groupingLabel = (grouping: (typeof groupings)[number]) =>
     ({
@@ -296,7 +300,7 @@
   <title>{$LL.workItems()} {projectName} | {$LL.appName()}</title>
 </svelte:head>
 
-<ProjectPageLayout activePage="items" {projectId} canManage={meta.canManage}>
+<ProjectPageLayout activePage="items" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}>
   <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8">
     <h1 class="mb-4 text-3xl font-semibold font-rajdhani dark:text-white break-words">
       <a class="hover:underline" href="{appRoutes.projects}/{projectId}">{projectName}</a>
@@ -350,7 +354,7 @@
               data-testid="table-group-by"
             >
               <option value="">{$LL.workItemTableGroupNone()}</option>
-              {#each groupings as grouping (grouping)}
+              {#each groupings.filter(grouping => fieldEnabled(grouping, featureOn)) as grouping (grouping)}
                 <option value={grouping}>{$LL.workItemTableGroupBy()}: {groupingLabel(grouping)}</option>
               {/each}
             </SelectInput>
@@ -372,7 +376,7 @@
               {$LL.workItemsBulkArchive()}
             </HollowButton>
           {/if}
-          {#if !viewOnly && AppConfig.FeaturePoker && activeChosen.length}
+          {#if !viewOnly && AppConfig.FeaturePoker && featureOn('poker') && activeChosen.length}
             <SolidButton onClick={() => (showCreateGame = true)} testid="game-from-items">
               {$LL.gameFromItemsCreate()}
             </SolidButton>

@@ -63,7 +63,7 @@
   <title>{item ? `${item.itemKey} ${item.title}` : $LL.workItems()} | {$LL.appName()}</title>
 </svelte:head>
 
-<ProjectPageLayout activePage="items" {projectId} canManage={meta.canManage}>
+<ProjectPageLayout activePage="items" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}>
   <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8">
     {#if signedIn}
       <!-- following a link to a parent or child keeps this page and changes its item, which starts over -->

@@ -37,6 +37,7 @@
   // only someone added to the project themselves has anything to leave
   let canLeave = $state(false);
   let canManage = $state(false);
+  let disabledFeatures = $state<ProjectFeature[]>();
   let showLeave = $state(false);
 
   function toggleLeave() {
@@ -81,19 +82,21 @@
         isAdmin = result.meta?.role === 'ADMIN' || validateUserIsAdmin($user);
         canLeave = Boolean(result.meta?.canLeave);
         canManage = Boolean(result.meta?.canManage);
+        disabledFeatures = result.meta?.disabledFeatures;
         getUsers();
       })
       .catch(function () {
         notifications.danger($LL.projectGetError());
       });
   });
+  import type { ProjectFeature } from '../../types/project';
 </script>
 
 <svelte:head>
   <title>{$LL.users()} {projectName} | {$LL.appName()}</title>
 </svelte:head>
 
-<ProjectPageLayout activePage="users" {projectId} {canManage}>
+<ProjectPageLayout activePage="users" {projectId} {canManage} {disabledFeatures}>
   <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
     <h1 class="text-3xl font-semibold font-rajdhani dark:text-white break-words">
       {$LL.project()}

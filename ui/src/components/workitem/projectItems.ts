@@ -1,4 +1,5 @@
 import { loadLabelColors } from './labelColors';
+import { featureEnabled } from '../project/projectFeatures';
 import type { ApiClient } from '../../types/apiclient';
 import type { ProjectMeta } from '../../types/project';
 import type { Release } from '../../types/release';
@@ -45,15 +46,17 @@ export async function loadProjectItemContext(xfetch: ApiClient, projectPrefix: s
     data('/sprints'),
   ]);
 
+  const meta: Partial<ProjectMeta> = project.meta ?? {};
+
   return {
     projectName: project.data.name,
-    meta: project.meta ?? {},
+    meta,
     lookups: options.data,
     workflows,
     users: users.data,
     labels: labels.data,
-    releases: releases.data,
-    sprints: sprints.data,
+    releases: featureEnabled(meta.disabledFeatures, 'releases') ? releases.data : [],
+    sprints: featureEnabled(meta.disabledFeatures, 'sprints') ? sprints.data : [],
   };
 }
 

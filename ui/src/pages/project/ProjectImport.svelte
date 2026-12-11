@@ -116,7 +116,7 @@
   <title>{$LL.projectImportTitle()} {project?.name ?? ''} | {$LL.appName()}</title>
 </svelte:head>
 
-<ProjectPageLayout activePage="settings" {projectId} canManage={meta.canManage}>
+<ProjectPageLayout activePage="settings" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}>
   {#if project}
     <div class="max-w-3xl">
       <h1 class="mb-6 text-3xl font-semibold font-rajdhani dark:text-white break-words">

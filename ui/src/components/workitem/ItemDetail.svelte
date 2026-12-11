@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { featureEnabled, provideProjectFeatures } from '../project/projectFeatures';
+  import type { ProjectFeature } from '../../types/project';
   import { onMount, untrack } from 'svelte';
   import {
     Archive,
@@ -93,6 +95,10 @@
   const projectPrefix = $derived(`/api/projects/${projectId}`);
 
   let context = $state<ProjectItemContext | null>(null);
+  // the item can be shown over a page of no project, so it says for itself what its project has on
+  const featureOn = (feature: ProjectFeature) => featureEnabled(context?.meta.disabledFeatures, feature);
+  provideProjectFeatures(featureOn);
+  const timeTracked = $derived(featureOn('timeTracking'));
   let item = $state<WorkItem | null>(null);
   let children = $state<WorkItem[]>([]);
   let failed = $state(false);
@@ -124,6 +130,7 @@
       event.altKey ||
       event.key.toLowerCase() !== 'q' ||
       locked ||
+      !timeTracked ||
       item === null ||
       showWorklog ||
       showFlag ||
@@ -149,13 +156,15 @@
   const menuActions = $derived.by(() => {
     const actions = [];
     // those who can't change the item can still read the work logged
-    actions.push({
-      label: locked ? $LL.workItemWorklog() : $LL.workItemWorklogLog(),
-      icon: Clock,
-      onclick: () => (showWorklog = true),
-      testId: 'item-log-work-action',
-      shortcut: locked ? undefined : 'Q',
-    });
+    if (timeTracked) {
+      actions.push({
+        label: locked ? $LL.workItemWorklog() : $LL.workItemWorklogLog(),
+        icon: Clock,
+        onclick: () => (showWorklog = true),
+        testId: 'item-log-work-action',
+        shortcut: locked ? undefined : 'Q',
+      });
+    }
     if (item) {
       actions.push({
         label: $LL.workItemBranchCopy(),
@@ -687,6 +696,7 @@
             >
               {$LL.workItemHistory()}
             </button>
+            {#if timeTracked}
             <button
               type="button"
               role="tab"
@@ -697,6 +707,7 @@
             >
               {$LL.workItemWorklogTab()}
             </button>
+            {/if}
           </div>
           <!-- comments stay in place while history is shown, so that nothing half typed is lost -->
           <div class:hidden={activity !== 'comments'}>

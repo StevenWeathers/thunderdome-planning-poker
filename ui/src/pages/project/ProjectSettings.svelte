@@ -1,4 +1,6 @@
 <script lang="ts">
+  import ProjectFeatureSettings from '../../components/project/ProjectFeatureSettings.svelte';
+  import { featureEnabled } from '../../components/project/projectFeatures';
   import { onMount } from 'svelte';
   import { user } from '../../stores';
   import { appRoutes, AppConfig } from '../../config';
@@ -92,7 +94,7 @@
   <title>{$LL.projectSettings()} {project?.name ?? ''} | {$LL.appName()}</title>
 </svelte:head>
 
-<ProjectPageLayout activePage="settings" {projectId} canManage={meta.canManage}>
+<ProjectPageLayout activePage="settings" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}>
   {#if project}
     <div class="max-w-2xl">
       <h1 class="mb-6 text-3xl font-semibold font-rajdhani dark:text-white break-words">
@@ -119,6 +121,17 @@
         {/key}
       </div>
 
+      <!-- until the project has loaded, saving would not know what is off -->
+      {#if meta.disabledFeatures}
+        <ProjectFeatureSettings
+          {xfetch}
+          {notifications}
+          {projectId}
+          disabled={meta.disabledFeatures}
+          onSaved={disabledFeatures => (meta = { ...meta, disabledFeatures })}
+        />
+      {/if}
+
       <div class="mb-8 rounded-lg bg-white dark:bg-gray-800 shadow p-4 md:p-6" data-testid="project-import-card">
         <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">{$LL.projectImportTitle()}</h2>
         {#if meta.paid === false}
@@ -133,7 +146,9 @@
 
       <ProjectCodeWebhook {xfetch} {notifications} {projectId} projectKey={project.projectKey} />
       <ProjectCodeStatusRules {xfetch} {notifications} {projectId} projectKey={project.projectKey} />
-      <ProjectBoardSettings {xfetch} {notifications} {projectId} />
+      {#if featureEnabled(meta.disabledFeatures, 'board') || featureEnabled(meta.disabledFeatures, 'backlog')}
+        <ProjectBoardSettings {xfetch} {notifications} {projectId} />
+      {/if}
       <ProjectAutomation {xfetch} {notifications} {projectId} />
 
       <ProjectLabels {xfetch} {notifications} {projectId} />

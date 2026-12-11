@@ -114,7 +114,7 @@
   <title>{sprint?.name ?? $LL.workItemSprint()} | {$LL.appName()}</title>
 </svelte:head>
 
-<ProjectPageLayout activePage="backlog" {projectId} canManage={meta.canManage}>
+<ProjectPageLayout activePage="backlog" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures} feature="sprints">
   <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8 text-gray-800 dark:text-gray-200">
     <nav class="mb-4 text-sm">
       <a class={linkClass} href="{appRoutes.projects}/{projectId}">{projectName}</a>

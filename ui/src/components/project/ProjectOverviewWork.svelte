@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { useProjectFeatures } from './projectFeatures';
   import { onMount } from 'svelte';
   import ItemList from '../workitem/ItemList.svelte';
   import ProgressBar from '../workitem/ProgressBar.svelte';
@@ -79,6 +80,8 @@
   const headingClass = 'font-rajdhani text-2xl font-semibold uppercase dark:text-white';
   const linkClass = 'font-semibold text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600';
   const emptyClass = 'py-4 text-gray-600 dark:text-gray-400';
+
+  const featureOn = useProjectFeatures();
 </script>
 
 {#snippet changed(item: WorkItem)}
@@ -100,6 +103,7 @@
         {/if}
       </section>
 
+      {#if featureOn('sprints')}
       <section class={cardClass} aria-labelledby="overview-sprint" data-testid="overview-sprint">
         <div class="mb-3 flex flex-wrap items-baseline justify-between gap-3">
           <h2 id="overview-sprint" class={headingClass}>{$LL.projectActiveSprint()}</h2>
@@ -124,6 +128,7 @@
           <p class="text-gray-600 dark:text-gray-400">{$LL.projectNoActiveSprint()}</p>
         {/if}
       </section>
+      {/if}
     </div>
 
     <section class={cardClass} aria-labelledby="overview-mine" data-testid="overview-mine">

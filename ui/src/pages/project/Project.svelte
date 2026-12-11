@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { featureEnabled } from '../../components/project/projectFeatures';
   import { onMount } from 'svelte';
   import { user } from '../../stores';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
@@ -78,7 +79,7 @@
   <title>{$LL.project()} {project.name} | {$LL.appName()}</title>
 </svelte:head>
 
-<ProjectPageLayout activePage="project" {projectId} canManage={meta.canManage}>
+<ProjectPageLayout activePage="project" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}>
   <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8">
     <h1 class="mb-2 text-3xl font-semibold font-rajdhani dark:text-white break-words" data-testid="project-title">
       {$LL.project()}
@@ -95,7 +96,7 @@
         <ProjectIntakeForms {projectId} {xfetch} {notifications} />
       {/if}
 
-      {#each kinds as kind (kind)}
+      {#each kinds.filter(kind => featureEnabled(meta.disabledFeatures, kind)) as kind (kind)}
         <ProjectSessionList
           {kind}
           {projectId}
