@@ -42,6 +42,8 @@
     blocked?: Set<string>;
     /** how long the cards in progress have been going */
     ages?: CardAges;
+    /** the statuses of work not yet committed to, which a card is only given when asked for */
+    backlogStatusIds?: string[];
     onMove: (itemId: string, move: ItemMove) => void;
     /** asks for a new item with the status a column gives */
     onCreate: (statusId: string) => void;
@@ -63,6 +65,7 @@
     projectId,
     blocked = new Set(),
     ages,
+    backlogStatusIds = [],
     onMove,
     onCreate,
     limits = {},
@@ -81,7 +84,7 @@
   const find = (kind: keyof ItemLookups, id: string | null) => lookups[kind].find(entry => entry.id === id);
   const categoryOf = (item: WorkItem): ItemCategory => find('statuses', item.statusId)?.category || 'todo';
 
-  const columnList = $derived(boardColumns(columnMode, lookups, items, $LL));
+  const columnList = $derived(boardColumns(columnMode, lookups, items, $LL, backlogStatusIds));
   const byStatus = $derived(columnMode === 'status');
 
   const columnOf = (item: WorkItem) => (byStatus ? (item.statusId ?? '') : categoryOf(item));
@@ -97,12 +100,15 @@
       return offered && (!item || canMoveStatus(workflows, item.typeId, item.statusId, status.id)) ? status : undefined;
     }
 
-    return lookups.statuses.find(
+    const offered = lookups.statuses.filter(
       status =>
         status.category === column.category &&
         !status.hidden &&
         (!item || canMoveStatus(workflows, item.typeId, item.statusId, status.id)),
     );
+
+    // a backlog status would take the card off the board
+    return offered.find(status => !backlogStatusIds.includes(status.id)) ?? offered[0];
   };
 
   // a card with more than one assignee is in the row of the first, the rest that of nobody or of no epic

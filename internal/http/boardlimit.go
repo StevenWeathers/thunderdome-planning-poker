@@ -80,7 +80,7 @@ func (s *Service) handleSetBoardLimits() http.HandlerFunc {
 //
 //	@Summary		Get Board Settings
 //	@Description	get how the project's board is laid out: with a column for each category of status or for each status,
-//	@Description	and how many days done cards stay on it
+//	@Description	how many days done cards stay on it, and the backlog statuses it leaves out
 //	@Tags			workItem
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
@@ -111,7 +111,9 @@ func (s *Service) handleGetBoardSettings() http.HandlerFunc {
 //	@Summary		Set Board Settings
 //	@Description	sets how the project's board is laid out, with the columnMode category or status. Limits of the
 //	@Description	columns of the other mode are kept. hideDoneAfterDays, 0 to 365 with 0 for never, is how long done
-//	@Description	cards stay on the board, and is left as it is when not given. Project admins only.
+//	@Description	cards stay on the board. backlogStatusIds are the To do statuses of work not yet committed to, which
+//	@Description	the board leaves out; at least one To do status must not be among them. Either is left as it is when
+//	@Description	not given. Project admins only.
 //	@Tags			workItem
 //	@Accept			json
 //	@Produce		json

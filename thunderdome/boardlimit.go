@@ -27,6 +27,13 @@ const (
 // ErrBoardHideDoneInvalid is returned when the days done work stays on a board are not 0 to BoardHideDoneMaxDays
 var ErrBoardHideDoneInvalid = errors.New("BOARD_HIDE_DONE_INVALID")
 
+// BoardBacklogStatusMax is the most statuses a project can keep in its backlog
+const BoardBacklogStatusMax = 100
+
+// ErrBoardBacklogStatusInvalid is returned when a backlog status isn't a To do status the project offers, or when none
+// would be left for work that is ready to start
+var ErrBoardBacklogStatusInvalid = errors.New("BOARD_BACKLOG_STATUS_INVALID")
+
 // BoardColumns are the columns of a project's board, by the category of the statuses they hold
 var BoardColumns = []string{"todo", "in_progress", "done"}
 
@@ -45,6 +52,9 @@ type BoardSettings struct {
 	// HideDoneAfterDays is how many days a done card stays on the board, 0 for always. Cards of a running sprint stay
 	// until it is completed, and those of a completed sprint are always hidden. Nil leaves it as it is when saving.
 	HideDoneAfterDays *int `json:"hideDoneAfterDays,omitempty"`
+	// BacklogStatusIDs are the To do statuses of work not yet committed to, which the board leaves out unless it is in
+	// the sprint shown. Nil leaves them as they are when saving, empty has none.
+	BacklogStatusIDs []string `json:"backlogStatusIds,omitzero"`
 }
 
 // Normalize checks the settings, the column mode being by category when not given
@@ -58,6 +68,16 @@ func (b *BoardSettings) Normalize() error {
 	if days := b.HideDoneAfterDays; days != nil && (*days < 0 || *days > BoardHideDoneMaxDays) {
 		return ErrBoardHideDoneInvalid
 	}
+	if len(b.BacklogStatusIDs) > BoardBacklogStatusMax {
+		return ErrBoardBacklogStatusInvalid
+	}
+	for _, id := range b.BacklogStatusIDs {
+		if uuid.Validate(id) != nil {
+			return ErrBoardBacklogStatusInvalid
+		}
+	}
+	slices.Sort(b.BacklogStatusIDs)
+	b.BacklogStatusIDs = slices.Compact(b.BacklogStatusIDs)
 
 	return nil
 }

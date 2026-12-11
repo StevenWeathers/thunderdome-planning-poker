@@ -1985,6 +1985,8 @@ const de: Translation = {
   workItemAgeSlow: 'Tage seit Arbeitsbeginn: {count:number}, länger als die meisten Arbeiten dauern',
   workItemAgeError: 'Alter der laufenden Arbeit konnte nicht geladen werden',
   boardSettingsTitle: 'Board',
+  backlogReady: 'Bereit',
+  backlogReadyEmpty: 'Elemente hierher ziehen, wenn sie begonnen werden können',
   boardSettingsHideDone: 'Alte erledigte Elemente auf dem Board ausblenden',
   boardSettingsHideDoneHint:
     'Erledigte Elemente eines laufenden Sprints bleiben bis zu dessen Abschluss, die eines abgeschlossenen Sprints sind immer ausgeblendet. Ausgeblendete Elemente bleiben in Listen, Suche und Berichten.',
@@ -1992,6 +1994,11 @@ const de: Translation = {
   boardSettingsSaved: 'Board-Einstellungen gespeichert',
   boardSettingsLoadError: 'Board-Einstellungen konnten nicht geladen werden',
   boardSettingsSaveError: 'Board-Einstellungen konnten nicht gespeichert werden',
+  boardSettingsBacklogStatuses: 'Backlog-Status',
+  boardSettingsBacklogStatusesHint:
+    'Arbeit in diesen Status ist noch nicht zugesagt, daher blendet das Board sie aus, außer sie gehört zum angezeigten Sprint. Ohne aktiven oder geplanten Sprint wird die Backlog-Seite in Bereit und Backlog geteilt.',
+  boardSettingsBacklogStatusesAll:
+    'Mindestens ein Zu-erledigen-Status muss abgewählt bleiben, für Arbeit, die begonnen werden kann.',
   workItemCreateIn: 'Element in {column:string} erstellen',
   commentLabel: 'Kommentar',
   commentReply: 'Antworten',

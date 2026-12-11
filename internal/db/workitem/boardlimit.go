@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -97,6 +98,30 @@ func (s *Service) GetBoardSettings(ctx context.Context, projectID string) (thund
 		return settings, fmt.Errorf("get board settings error: %w", err)
 	}
 
+	settings.BacklogStatusIDs = make([]string, 0)
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT b.status_id FROM thunderdome.project_backlog_status b
+		JOIN thunderdome.item_status st ON st.id = b.status_id AND st.category = $2
+		WHERE b.project_id = $1
+		ORDER BY st.sort_order, b.status_id`,
+		projectID, thunderdome.ItemCategoryToDo,
+	)
+	if err != nil {
+		return settings, fmt.Errorf("get backlog statuses error: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return settings, fmt.Errorf("scan backlog status error: %w", err)
+		}
+		settings.BacklogStatusIDs = append(settings.BacklogStatusIDs, id)
+	}
+	if err := rows.Err(); err != nil {
+		return settings, fmt.Errorf("get backlog statuses error: %w", err)
+	}
+
 	return settings, nil
 }
 
@@ -114,6 +139,43 @@ func (s *Service) SetBoardSettings(ctx context.Context, projectID string, settin
 			return fmt.Errorf("set board settings error: %w", err)
 		}
 
-		return nil
+		if settings.BacklogStatusIDs == nil {
+			return nil
+		}
+
+		return s.setBacklogStatuses(ctx, tx, projectID, settings.BacklogStatusIDs)
 	})
+}
+
+// setBacklogStatuses replaces a project's backlog statuses, which have to be To do statuses it offers, leaving at
+// least one that isn't for work that is ready to start
+func (s *Service) setBacklogStatuses(ctx context.Context, tx *sql.Tx, projectID string, ids []string) error {
+	if len(ids) > 0 {
+		lookups, err := s.projectLookups(ctx, tx, projectID)
+		if err != nil {
+			return err
+		}
+		for _, id := range ids {
+			if status := findEntry(lookups.Statuses, id); status == nil || status.Category != thunderdome.ItemCategoryToDo {
+				return thunderdome.ErrBoardBacklogStatusInvalid
+			}
+		}
+		if !slices.ContainsFunc(lookups.Statuses, func(status *thunderdome.ItemLookup) bool {
+			return status.Category == thunderdome.ItemCategoryToDo && !status.Hidden && !slices.Contains(ids, status.ID)
+		}) {
+			return thunderdome.ErrBoardBacklogStatusInvalid
+		}
+	}
+
+	if _, err := tx.ExecContext(ctx,
+		`DELETE FROM thunderdome.project_backlog_status WHERE project_id = $1`, projectID); err != nil {
+		return fmt.Errorf("clear backlog statuses error: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx,
+		`INSERT INTO thunderdome.project_backlog_status (project_id, status_id)
+		SELECT $1, unnest($2::text[]::uuid[])`, projectID, ids); err != nil {
+		return fmt.Errorf("set backlog statuses error: %w", err)
+	}
+
+	return nil
 }

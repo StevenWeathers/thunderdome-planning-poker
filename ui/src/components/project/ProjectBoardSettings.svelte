@@ -2,11 +2,12 @@
   import { onMount } from 'svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import TextInput from '../forms/TextInput.svelte';
+  import { itemLookupName } from '../workitem/itemLookups';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { BoardColumnMode, BoardSettings } from '../../types/workitem';
+  import type { BoardColumnMode, BoardSettings, ItemLookup } from '../../types/workitem';
 
   interface Props {
     xfetch: ApiClient;
@@ -24,17 +25,31 @@
   let columnMode: BoardColumnMode = 'category';
   let hide = $state(true);
   let days = $state(String(defaultDays));
+  let statuses = $state<ItemLookup[]>([]);
+  let backlogStatusIds = $state<string[]>([]);
   let saving = $state(false);
 
   const url = $derived(`/api/projects/${projectId}/board-settings`);
   const daysNumber = $derived(Number(days));
   const daysValid = $derived(!hide || (Number.isInteger(daysNumber) && daysNumber >= 1 && daysNumber <= maxDays));
+  // only To do statuses can be backlog ones, and a hidden one is only listed while it is
+  const toDo = $derived(
+    statuses.filter(status => status.category === 'todo' && (!status.hidden || backlogStatusIds.includes(status.id))),
+  );
+  // work that is ready to start needs a status of its own
+  const noneReady = $derived(
+    backlogStatusIds.length > 0 && !toDo.some(status => !status.hidden && !backlogStatusIds.includes(status.id)),
+  );
 
   onMount(() => {
-    xfetch(url)
-      .then(res => res.json())
-      .then(result => {
+    Promise.all([
+      xfetch(url).then(res => res.json()),
+      xfetch(`/api/projects/${projectId}/item-options`).then(res => res.json()),
+    ])
+      .then(([result, options]) => {
         const settings = result.data as BoardSettings;
+        statuses = options.data?.statuses ?? [];
+        backlogStatusIds = settings.backlogStatusIds ?? [];
         const saved = settings.hideDoneAfterDays ?? defaultDays;
         columnMode = settings.columnMode;
         hide = saved > 0;
@@ -46,13 +61,17 @@
 
   function save(event: SubmitEvent) {
     event.preventDefault();
-    if (saving || !daysValid) {
+    if (saving || !daysValid || noneReady) {
       return;
     }
     saving = true;
 
     // 0 is never
-    const body: BoardSettings = { columnMode, hideDoneAfterDays: hide ? daysNumber : 0 };
+    const body: BoardSettings = {
+      columnMode,
+      hideDoneAfterDays: hide ? daysNumber : 0,
+      backlogStatusIds: [...backlogStatusIds],
+    };
     xfetch(url, { method: 'PUT', body })
       .then(() => notifications.success($LL.boardSettingsSaved()))
       .catch(() => notifications.danger($LL.boardSettingsSaveError()))
@@ -89,7 +108,29 @@
         {/if}
       </div>
 
-      <SolidButton type="submit" disabled={saving || !daysValid} testid="board-settings-save">{$LL.save()}</SolidButton>
+      {#if toDo.length}
+        <fieldset data-testid="board-settings-backlog">
+          <legend class="font-bold text-gray-700 dark:text-gray-300">{$LL.boardSettingsBacklogStatuses()}</legend>
+          <p class="mb-2 text-sm text-gray-600 dark:text-gray-400">{$LL.boardSettingsBacklogStatusesHint()}</p>
+          <div class="flex flex-wrap gap-x-5 gap-y-2">
+            {#each toDo as status (status.id)}
+              <label class="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+                <input type="checkbox" value={status.id} bind:group={backlogStatusIds} />
+                {itemLookupName(status, 'statuses', $LL)}
+              </label>
+            {/each}
+          </div>
+          {#if noneReady}
+            <p class="mt-2 text-sm text-red-700 dark:text-red-300" role="alert">
+              {$LL.boardSettingsBacklogStatusesAll()}
+            </p>
+          {/if}
+        </fieldset>
+      {/if}
+
+      <SolidButton type="submit" disabled={saving || !daysValid || noneReady} testid="board-settings-save">
+        {$LL.save()}
+      </SolidButton>
     </form>
   {/if}
 </div>

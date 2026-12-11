@@ -1951,6 +1951,8 @@ const fa: Translation = {
   workItemAgeSlow: 'روزهای گذشته از شروع کار: {count:number}، بیشتر از زمانی که اغلب کارها می‌برند',
   workItemAgeError: 'دریافت عمر کارهای در حال انجام ناموفق بود',
   boardSettingsTitle: 'تخته',
+  backlogReady: 'آماده',
+  backlogReadyEmpty: 'موارد آماده برای شروع را اینجا بکشید',
   boardSettingsHideDone: 'پنهان کردن موارد انجام‌شده قدیمی از تخته',
   boardSettingsHideDoneHint:
     'موارد انجام‌شده در اسپرینت در حال اجرا تا پایان آن باقی می‌مانند و موارد اسپرینت پایان‌یافته همیشه پنهان‌اند. موارد پنهان همچنان در فهرست‌ها، جستجو و گزارش‌ها هستند.',
@@ -1958,6 +1960,10 @@ const fa: Translation = {
   boardSettingsSaved: 'تنظیمات تخته ذخیره شد',
   boardSettingsLoadError: 'دریافت تنظیمات تخته ناموفق بود',
   boardSettingsSaveError: 'ذخیره تنظیمات تخته ناموفق بود',
+  boardSettingsBacklogStatuses: 'وضعیت‌های بک‌لاگ',
+  boardSettingsBacklogStatusesHint:
+    'کارهای این وضعیت‌ها هنوز تعهد نشده‌اند، بنابراین تخته آن‌ها را پنهان می‌کند مگر اینکه در اسپرینت نمایش‌داده‌شده باشند. بدون اسپرینت فعال یا برنامه‌ریزی‌شده، صفحه بک‌لاگ به آماده و بک‌لاگ تقسیم می‌شود.',
+  boardSettingsBacklogStatusesAll: 'دست‌کم یک وضعیت «برای انجام» را برای کارهای آماده شروع بدون علامت بگذارید.',
   workItemCreateIn: 'ایجاد مورد کاری در {column:string}',
   commentLabel: 'دیدگاه',
   commentReply: 'پاسخ',

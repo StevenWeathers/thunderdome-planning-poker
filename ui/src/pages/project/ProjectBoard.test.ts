@@ -67,6 +67,7 @@ function setup({
   failure = '',
   limits = {} as Record<string, number>,
   columnMode = 'category',
+  backlogStatusIds = [] as string[],
   canManage = false,
   rows = items as any[],
   ages = { ageDays: {}, slowAfterDays: null } as { ageDays: Record<string, number>; slowAfterDays: number | null },
@@ -89,7 +90,7 @@ function setup({
     const responses: Record<string, any> = {
       '/api/projects/p1': { data: { name: 'App' }, meta: { canManage } },
       '/api/projects/p1/board-limits': { data: limits },
-      '/api/projects/p1/board-settings': { data: { columnMode } },
+      '/api/projects/p1/board-settings': { data: { columnMode, backlogStatusIds } },
       '/api/projects/p1/item-options': { data: lookups },
       '/api/projects/p1/item-workflow': { data: workflows },
       '/api/projects/p1/assignable-users': { data: [{ id: 'u1', name: 'Sam' }] },
@@ -281,16 +282,20 @@ describe('ProjectBoard', () => {
     await expect.element(page.getByTestId('item-create')).toBeVisible();
 
     await userEvent.click(page.getByRole('button', { name: 'My items' }));
-    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=1000&hideOldDone=true&assigneeId=u1');
+    expect(xfetch).toHaveBeenLastCalledWith(
+      '/api/projects/p1/items?limit=1000&hideBacklog=true&hideOldDone=true&assigneeId=u1',
+    );
     await expect.element(page.getByRole('button', { name: 'My items' })).toHaveAttribute('aria-pressed', 'true');
 
     await userEvent.click(page.getByRole('button', { name: 'Flagged', exact: true }));
     expect(xfetch).toHaveBeenLastCalledWith(
-      '/api/projects/p1/items?limit=1000&hideOldDone=true&assigneeId=u1&flagged=true',
+      '/api/projects/p1/items?limit=1000&hideBacklog=true&hideOldDone=true&assigneeId=u1&flagged=true',
     );
 
     await userEvent.click(page.getByRole('button', { name: 'My items' }));
-    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=1000&hideOldDone=true&flagged=true');
+    expect(xfetch).toHaveBeenLastCalledWith(
+      '/api/projects/p1/items?limit=1000&hideBacklog=true&hideOldDone=true&flagged=true',
+    );
   });
 
   it('brings back the older done cards, which the server otherwise leaves out', async () => {
@@ -299,12 +304,12 @@ describe('ProjectBoard', () => {
     const toggle = page.getByRole('button', { name: 'Show older done' });
 
     await userEvent.click(toggle);
-    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=1000');
+    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=1000&hideBacklog=true');
     await expect.element(toggle).toHaveAttribute('aria-pressed', 'true');
     expect(window.location.search).toContain('older=true');
 
     await userEvent.click(toggle);
-    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=1000&hideOldDone=true');
+    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=1000&hideBacklog=true&hideOldDone=true');
     expect(window.location.search).not.toContain('older');
   });
 
@@ -330,6 +335,20 @@ describe('ProjectBoard', () => {
     await expect.element(page.getByTestId('card-age')).toHaveAttribute('data-slow', 'false');
   });
 
+  it('has no column for a backlog status, and gives To do cards one that is not', async () => {
+    const { xfetch } = setup({ columnMode: 'status', backlogStatusIds: ['ready'], rows: [item('3', 'shipped')] });
+
+    await expect.element(page.getByTestId('board-column-shipped')).toBeVisible();
+    await expect.poll(() => page.getByTestId('board-column-ready').query()).toBeNull();
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items?limit=1000&hideBacklog=true&hideOldDone=true');
+  });
+
+  it('keeps the column of a backlog status while a card of the sprint has it', async () => {
+    setup({ columnMode: 'status', backlogStatusIds: ['ready'], rows: [item('1', 'ready')] });
+
+    await expect.element(page.getByTestId('board-column-ready')).toBeVisible();
+  });
+
   it('puts each item in the column of its status category', async () => {
     const { xfetch, column } = setup();
 
@@ -338,7 +357,7 @@ describe('ProjectBoard', () => {
     await expect.element(column('in_progress').getByRole('link', { name: 'APP-2 Item 2' })).toBeVisible();
     await expect.element(column('done').getByRole('link', { name: 'APP-3 Item 3' })).toBeVisible();
     await expect.element(column('in_progress').getByText('No status is offered here.')).toBeVisible();
-    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items?limit=1000&hideOldDone=true');
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items?limit=1000&hideBacklog=true&hideOldDone=true');
     expect(page.getByText('Showing the first').query()).toBeNull();
   });
 
@@ -412,7 +431,8 @@ describe('ProjectBoard', () => {
     const { xfetch } = setup();
     await expect.element(button()).toBeVisible();
     const loads = () =>
-      xfetch.mock.calls.filter(([url]) => url === '/api/projects/p1/items?limit=1000&hideOldDone=true').length;
+      xfetch.mock.calls.filter(([url]) => url === '/api/projects/p1/items?limit=1000&hideBacklog=true&hideOldDone=true')
+        .length;
 
     await userEvent.click(button());
     await userEvent.fill(page.getByRole('dialog').getByLabelText('Title'), 'New work');
@@ -443,7 +463,9 @@ describe('ProjectBoard', () => {
 
     await userEvent.selectOptions(page.getByRole('combobox', { name: 'All assignees' }), 'u1');
 
-    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=1000&hideOldDone=true&assigneeId=u1');
+    expect(xfetch).toHaveBeenLastCalledWith(
+      '/api/projects/p1/items?limit=1000&hideBacklog=true&hideOldDone=true&assigneeId=u1',
+    );
   });
 
   it('marks the cards that are blocked', async () => {
@@ -460,14 +482,18 @@ describe('ProjectBoard', () => {
     await expect.element(select).toHaveValue('s1');
     await expect.element(page.getByTestId('board-sprint').getByText('Ship it')).toBeVisible();
     await expect.element(page.getByTestId('board-sprint').getByText(/days left/)).toBeVisible();
-    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items?limit=1000&hideOldDone=true&sprintId=s1');
+    expect(xfetch).toHaveBeenCalledWith(
+      '/api/projects/p1/items?limit=1000&hideBacklog=true&hideOldDone=true&sprintId=s1',
+    );
 
     await userEvent.selectOptions(select, '');
-    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=1000&hideOldDone=true');
+    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=1000&hideBacklog=true&hideOldDone=true');
     expect(page.getByTestId('board-sprint').query()).toBeNull();
 
     await userEvent.selectOptions(select, 's2');
-    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=1000&hideOldDone=true&sprintId=s2');
+    expect(xfetch).toHaveBeenLastCalledWith(
+      '/api/projects/p1/items?limit=1000&hideBacklog=true&hideOldDone=true&sprintId=s2',
+    );
     // only the running one can be completed
     expect(page.getByTestId('sprint-complete').query()).toBeNull();
   });

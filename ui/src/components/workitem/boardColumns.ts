@@ -10,13 +10,15 @@ const categoryRank = (status: ItemLookup) => Math.max(itemCategories.indexOf(sta
 
 /**
  * The columns of a board. By category they are always the three, by status they are the statuses the project offers,
- * and a hidden one a card still has, in the order the work goes through them: by category, then as ordered in it.
+ * and a hidden or backlog one a card still has, in the order the work goes through them: by category, then as ordered
+ * in it.
  */
 export function boardColumns(
   mode: BoardColumnMode,
   lookups: Pick<ItemLookups, 'statuses'>,
   items: Pick<WorkItem, 'statusId'>[],
   LL: TranslationFunctions,
+  backlogStatusIds: string[] = [],
 ): BoardColumn[] {
   if (mode !== 'status') {
     return itemCategories.map(category => ({ key: category, category, name: itemCategoryName(category, LL) }));
@@ -24,7 +26,7 @@ export function boardColumns(
   const used = new Set(items.map(item => item.statusId));
 
   return lookups.statuses
-    .filter(status => !status.hidden || used.has(status.id))
+    .filter(status => (!status.hidden && !backlogStatusIds.includes(status.id)) || used.has(status.id))
     .sort((a, b) => categoryRank(a) - categoryRank(b) || a.sortOrder - b.sortOrder || a.name.localeCompare(b.name))
     .map(status => ({
       key: status.id,

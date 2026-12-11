@@ -21613,7 +21613,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/board-settings": {
             "get": {
-                "description": "get how the project's board is laid out: with a column for each category of status or for each status,\nand how many days done cards stay on it",
+                "description": "get how the project's board is laid out: with a column for each category of status or for each status,\nhow many days done cards stay on it, and the backlog statuses it leaves out",
                 "produces": [
                     "application/json"
                 ],
@@ -21669,7 +21669,7 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "sets how the project's board is laid out, with the columnMode category or status. Limits of the\ncolumns of the other mode are kept. hideDoneAfterDays, 0 to 365 with 0 for never, is how long done\ncards stay on the board, and is left as it is when not given. Project admins only.",
+                "description": "sets how the project's board is laid out, with the columnMode category or status. Limits of the\ncolumns of the other mode are kept. hideDoneAfterDays, 0 to 365 with 0 for never, is how long done\ncards stay on the board. backlogStatusIds are the To do statuses of work not yet committed to, which\nthe board leaves out; at least one To do status must not be among them. Either is left as it is when\nnot given. Project admins only.",
                 "consumes": [
                     "application/json"
                 ],
@@ -24404,6 +24404,18 @@ const docTemplate = `{
                         "type": "boolean",
                         "description": "leave out the done items the board hides: those of completed sprints, and others done longer than the board settings say",
                         "name": "hideOldDone",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "leave out the items in a backlog status of the board settings, unless one sprint's items are asked for",
+                        "name": "hideBacklog",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "backlog for the items in a backlog status, ready for the other To do ones",
+                        "name": "stage",
                         "in": "query"
                     },
                     {
@@ -52382,6 +52394,13 @@ const docTemplate = `{
         "thunderdome.BoardSettings": {
             "type": "object",
             "properties": {
+                "backlogStatusIds": {
+                    "description": "BacklogStatusIDs are the To do statuses of work not yet committed to, which the board leaves out unless it is in\nthe sprint shown. Nil leaves them as they are when saving, empty has none.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "columnMode": {
                     "description": "ColumnMode is BoardColumnModeCategory or BoardColumnModeStatus",
                     "type": "string"

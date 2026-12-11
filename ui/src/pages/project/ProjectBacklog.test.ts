@@ -38,11 +38,16 @@ function setup({
   role = 'MEMBER',
   sprints = [running, planned, sprint('s0', 'Sprint 0', 'completed')] as any[],
   backlogCount = 2,
+  backlogStatusIds = [] as string[],
+  statuses = [] as any[],
 } = {}) {
   const xfetch = vi.fn((url: string, config?: any) => {
     const responses: Record<string, any> = {
       '/api/projects/p1': { data: { name: 'App' }, meta: { role } },
-      '/api/projects/p1/item-options': { data: { types: [], statuses: [], priorities: [] } },
+      '/api/projects/p1/item-options': { data: { types: [], statuses, priorities: [] } },
+      '/api/projects/p1/board-settings': { data: { columnMode: 'category', backlogStatusIds } },
+      '/api/projects/p1/items?backlog=true&stage=ready&limit=1000': { data: [item('5')], meta: { count: 1 } },
+      '/api/projects/p1/items?backlog=true&stage=backlog&limit=1000': { data: [item('6')], meta: { count: 1 } },
       '/api/projects/p1/assignable-users': { data: [] },
       '/api/projects/p1/item-labels': { data: [] },
       '/api/projects/p1/releases': { data: [] },
@@ -194,6 +199,47 @@ describe('ProjectBacklog', () => {
     await userEvent.click(page.getByTestId('sprint-delete').first());
     await userEvent.click(page.getByTestId('confirm-confirm'));
     expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/sprints/s1', { method: 'DELETE', body: undefined });
+  });
+});
+
+describe('ProjectBacklog with backlog statuses', () => {
+  beforeEach(() => {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+  });
+
+  const statuses = [
+    { id: 'later', name: 'Someday', category: 'todo', hidden: false },
+    { id: 'todo', name: 'Next up', category: 'todo', hidden: false },
+  ];
+
+  it('splits off what is ready when no sprint is open', async () => {
+    setup({ sprints: [], backlogStatusIds: ['later'], statuses });
+
+    await expect.element(page.getByTestId('ready').getByRole('link', { name: 'APP-5 Item 5' })).toBeVisible();
+    await expect.element(page.getByTestId('backlog').getByRole('link', { name: 'APP-6 Item 6' })).toBeVisible();
+  });
+
+  it.each([
+    ['APP-6', '6', 'ready', 'todo'],
+    ['APP-5', '5', '', 'later'],
+  ])('changes the status of %s when it is moved across', async (key, id, to, statusId) => {
+    const { xfetch } = setup({ sprints: [], backlogStatusIds: ['later'], statuses });
+    const move = page.getByRole('combobox', { name: `Move ${key} to` });
+    await expect.element(move).toBeVisible();
+
+    await userEvent.selectOptions(move, to);
+
+    expect(xfetch).toHaveBeenCalledWith(`/api/projects/p1/items/${id}/move`, {
+      method: 'PUT',
+      body: { statusId, afterId: '', beforeId: '' },
+    });
+  });
+
+  it('keeps one backlog while a sprint is open', async () => {
+    setup({ sprints: [planned], backlogStatusIds: ['later'], statuses });
+
+    await expect.element(page.getByTestId('backlog').getByRole('link', { name: 'APP-2 Item 2' })).toBeVisible();
+    expect(page.getByTestId('ready').query()).toBeNull();
   });
 });
 

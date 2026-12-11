@@ -1961,6 +1961,8 @@ const en: BaseTranslation = {
   workItemAgeSlow: 'Days since work started: {count:number}, longer than most work takes',
   workItemAgeError: 'Failed to get the age of the work in progress',
   boardSettingsTitle: 'Board',
+  backlogReady: 'Ready',
+  backlogReadyEmpty: 'Drag items here when they are ready to start',
   boardSettingsHideDone: 'Hide old done items from the board',
   boardSettingsHideDoneHint:
     'Done items in a running sprint stay until it is completed, and those in a completed sprint are always hidden. Hidden items stay in lists, search and reports.',
@@ -1968,6 +1970,10 @@ const en: BaseTranslation = {
   boardSettingsSaved: 'Board settings saved',
   boardSettingsLoadError: 'Failed to get the board settings',
   boardSettingsSaveError: 'Failed to save the board settings',
+  boardSettingsBacklogStatuses: 'Backlog statuses',
+  boardSettingsBacklogStatusesHint:
+    "Work in these statuses isn't committed to yet, so the board hides it unless it is in the sprint shown. Without an active or planned sprint, the Backlog page is split into Ready and Backlog.",
+  boardSettingsBacklogStatusesAll: 'Leave at least one To do status unchecked for work that is ready to start.',
   workItemCreateIn: 'Create work item in {column:string}',
   commentLabel: 'Comment',
   commentReply: 'Reply',

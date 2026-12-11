@@ -435,6 +435,8 @@ func (s *Service) handleGetProjectAssignableUsers() http.HandlerFunc {
 //	@Param			open		query		bool	false	"only unfinished items"
 //	@Param			flagged		query		bool	false	"only flagged items"
 //	@Param			hideOldDone	query		bool	false	"leave out the done items the board hides: those of completed sprints, and others done longer than the board settings say"
+//	@Param			hideBacklog	query		bool	false	"leave out the items in a backlog status of the board settings, unless one sprint's items are asked for"
+//	@Param			stage		query		string	false	"backlog for the items in a backlog status, ready for the other To do ones"
 //	@Param			sort		query		string	false	"rank, key, title, type, status, priority, points, assignee, sprint, release, startDate, endDate, created or updated, which alone lists the most recently changed first"
 //	@Param			order		query		string	false	"asc or desc, for the sort"
 //	@Param			groupBy		query		string	false	"type, status, priority, assignee, sprint, release or parent, listed first"
@@ -462,8 +464,10 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 			Level: query.Get("level"), Open: query.Get("open") == "true",
 			Flagged: query.Get("flagged") == "true", Sort: query.Get("sort"), GroupBy: query.Get("groupBy"),
 			Descending: query.Get("order") == "desc", HideOldDone: query.Get("hideOldDone") == "true",
+			HideBacklog: query.Get("hideBacklog") == "true", Stage: query.Get("stage"),
 		}
 		if !slices.Contains([]string{"", "asc", "desc"}, query.Get("order")) ||
+			!slices.Contains([]string{"", thunderdome.ItemStageBacklog, thunderdome.ItemStageReady}, filter.Stage) ||
 			(filter.Sort != "" && !slices.Contains(thunderdome.ItemSorts, filter.Sort)) ||
 			(filter.GroupBy != "" && !slices.Contains(thunderdome.ItemGroups, filter.GroupBy)) {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid sort, order or groupBy"))

@@ -1970,6 +1970,8 @@ const es: Translation = {
   workItemAgeSlow: 'Días desde que empezó el trabajo: {count:number}, más de lo que tarda la mayoría',
   workItemAgeError: 'No se pudo obtener la antigüedad del trabajo en curso',
   boardSettingsTitle: 'Tablero',
+  backlogReady: 'Listo',
+  backlogReadyEmpty: 'Arrastra aquí los elementos listos para empezar',
   boardSettingsHideDone: 'Ocultar del tablero los elementos completados antiguos',
   boardSettingsHideDoneHint:
     'Los elementos completados de un sprint en curso permanecen hasta que este termine, y los de un sprint completado siempre se ocultan. Los elementos ocultos siguen en las listas, la búsqueda y los informes.',
@@ -1977,6 +1979,10 @@ const es: Translation = {
   boardSettingsSaved: 'Ajustes del tablero guardados',
   boardSettingsLoadError: 'No se pudieron obtener los ajustes del tablero',
   boardSettingsSaveError: 'No se pudieron guardar los ajustes del tablero',
+  boardSettingsBacklogStatuses: 'Estados de backlog',
+  boardSettingsBacklogStatusesHint:
+    'El trabajo en estos estados aún no está comprometido, así que el tablero lo oculta salvo que esté en el sprint mostrado. Sin un sprint activo o planificado, la página Backlog se divide en Listo y Backlog.',
+  boardSettingsBacklogStatusesAll: 'Deja al menos un estado Por hacer sin marcar para el trabajo listo para empezar.',
   workItemCreateIn: 'Crear elemento en {column:string}',
   commentLabel: 'Comentario',
   commentReply: 'Responder',

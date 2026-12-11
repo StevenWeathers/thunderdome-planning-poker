@@ -230,6 +230,14 @@ type Item struct {
 	UpdatedAt  time.Time  `json:"updatedAt"`
 }
 
+// The stages unstarted work goes through
+const (
+	// ItemStageBacklog is work in one of the project's backlog statuses
+	ItemStageBacklog = "backlog"
+	// ItemStageReady is the rest of the work still to do
+	ItemStageReady = "ready"
+)
+
 // ItemInput holds the values a work item is created or updated with
 type ItemInput struct {
 	ParentID    string
@@ -383,6 +391,11 @@ type ItemFilter struct {
 	Open bool
 	// HideOldDone leaves out the done items a board no longer shows, see BoardSettings.HideDoneAfterDays
 	HideOldDone bool
+	// HideBacklog leaves out the items in a backlog status, see BoardSettings.BacklogStatusIDs, unless one sprint's
+	// items are asked for
+	HideBacklog bool
+	// Stage is ItemStageBacklog or ItemStageReady to list only the unstarted items at that stage, empty for any
+	Stage string
 	// Flagged lists the items that are flagged
 	Flagged bool
 	// RecentFirst orders by when the items last changed, newest first, instead of by rank

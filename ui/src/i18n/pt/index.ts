@@ -1969,6 +1969,8 @@ const pt: Translation = {
   workItemAgeSlow: 'Dias desde o início do trabalho: {count:number}, mais do que a maioria dos trabalhos leva',
   workItemAgeError: 'Falha ao obter a idade do trabalho em andamento',
   boardSettingsTitle: 'Quadro',
+  backlogReady: 'Pronto',
+  backlogReadyEmpty: 'Arraste para cá os itens prontos para começar',
   boardSettingsHideDone: 'Ocultar do quadro os itens concluídos antigos',
   boardSettingsHideDoneHint:
     'Os itens concluídos de uma sprint em andamento permanecem até ela terminar, e os de uma sprint concluída ficam sempre ocultos. Os itens ocultos continuam nas listas, na pesquisa e nos relatórios.',
@@ -1976,6 +1978,10 @@ const pt: Translation = {
   boardSettingsSaved: 'Configurações do quadro salvas',
   boardSettingsLoadError: 'Falha ao obter as configurações do quadro',
   boardSettingsSaveError: 'Falha ao salvar as configurações do quadro',
+  boardSettingsBacklogStatuses: 'Status do backlog',
+  boardSettingsBacklogStatusesHint:
+    'O trabalho nesses status ainda não foi assumido, por isso o quadro o oculta, a menos que esteja na sprint exibida. Sem uma sprint ativa ou planejada, a página Backlog é dividida em Pronto e Backlog.',
+  boardSettingsBacklogStatusesAll: 'Deixe pelo menos um status A fazer desmarcado para o trabalho pronto para começar.',
   workItemCreateIn: 'Criar item em {column:string}',
   commentLabel: 'Comentário',
   commentReply: 'Responder',

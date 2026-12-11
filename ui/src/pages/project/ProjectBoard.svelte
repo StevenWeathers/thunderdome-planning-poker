@@ -182,7 +182,8 @@
       getSprints();
     }
     const query = new URLSearchParams({ limit: String(itemLimit) });
-    // the server leaves them out, so they don't count toward the limit
+    // the server leaves these out, so they don't count toward the limit; a sprint keeps its backlog items
+    query.set('hideBacklog', 'true');
     if (!boardView.older) {
       query.set('hideOldDone', 'true');
     }
@@ -241,7 +242,8 @@
     xfetch(`${projectPrefix}/board-settings`, { method: 'PUT', body: { columnMode: chosen } })
       .then(res => res.json())
       .then(result => {
-        settings = result.data ?? { columnMode: chosen };
+        // only what was sent comes back
+        settings = { ...settings, ...(result.data ?? { columnMode: chosen }) };
         setBoardView({ ...boardView, columns: '' });
         notifications.success($LL.workItemBoardColumnsSaved());
       })
@@ -501,6 +503,7 @@
         {projectId}
         {blocked}
         {ages}
+        backlogStatusIds={settings.backlogStatusIds}
         {limits}
         swimlane={boardView.swimlane}
         {columnMode}
@@ -545,7 +548,7 @@
     {#if editingLimits}
       <BoardLimitsForm
         {limits}
-        columns={boardColumns(columnMode, lookups, items, $LL)}
+        columns={boardColumns(columnMode, lookups, items, $LL, settings.backlogStatusIds)}
         toggleClose={() => (editingLimits = false)}
         onSave={saveLimits}
       />

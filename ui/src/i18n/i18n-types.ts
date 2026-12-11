@@ -7861,6 +7861,14 @@ type RootTranslation = {
 	 */
 	boardSettingsTitle: string
 	/**
+	 * R​e​a​d​y
+	 */
+	backlogReady: string
+	/**
+	 * D​r​a​g​ ​i​t​e​m​s​ ​h​e​r​e​ ​w​h​e​n​ ​t​h​e​y​ ​a​r​e​ ​r​e​a​d​y​ ​t​o​ ​s​t​a​r​t
+	 */
+	backlogReadyEmpty: string
+	/**
 	 * H​i​d​e​ ​o​l​d​ ​d​o​n​e​ ​i​t​e​m​s​ ​f​r​o​m​ ​t​h​e​ ​b​o​a​r​d
 	 */
 	boardSettingsHideDone: string
@@ -7884,6 +7892,18 @@ type RootTranslation = {
 	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​b​o​a​r​d​ ​s​e​t​t​i​n​g​s
 	 */
 	boardSettingsSaveError: string
+	/**
+	 * B​a​c​k​l​o​g​ ​s​t​a​t​u​s​e​s
+	 */
+	boardSettingsBacklogStatuses: string
+	/**
+	 * W​o​r​k​ ​i​n​ ​t​h​e​s​e​ ​s​t​a​t​u​s​e​s​ ​i​s​n​'​t​ ​c​o​m​m​i​t​t​e​d​ ​t​o​ ​y​e​t​,​ ​s​o​ ​t​h​e​ ​b​o​a​r​d​ ​h​i​d​e​s​ ​i​t​ ​u​n​l​e​s​s​ ​i​t​ ​i​s​ ​i​n​ ​t​h​e​ ​s​p​r​i​n​t​ ​s​h​o​w​n​.​ ​W​i​t​h​o​u​t​ ​a​n​ ​a​c​t​i​v​e​ ​o​r​ ​p​l​a​n​n​e​d​ ​s​p​r​i​n​t​,​ ​t​h​e​ ​B​a​c​k​l​o​g​ ​p​a​g​e​ ​i​s​ ​s​p​l​i​t​ ​i​n​t​o​ ​R​e​a​d​y​ ​a​n​d​ ​B​a​c​k​l​o​g​.
+	 */
+	boardSettingsBacklogStatusesHint: string
+	/**
+	 * L​e​a​v​e​ ​a​t​ ​l​e​a​s​t​ ​o​n​e​ ​T​o​ ​d​o​ ​s​t​a​t​u​s​ ​u​n​c​h​e​c​k​e​d​ ​f​o​r​ ​w​o​r​k​ ​t​h​a​t​ ​i​s​ ​r​e​a​d​y​ ​t​o​ ​s​t​a​r​t​.
+	 */
+	boardSettingsBacklogStatusesAll: string
 	/**
 	 * C​r​e​a​t​e​ ​w​o​r​k​ ​i​t​e​m​ ​i​n​ ​{​c​o​l​u​m​n​}
 	 * @param {string} column
@@ -20376,6 +20396,14 @@ export type TranslationFunctions = {
 	 */
 	boardSettingsTitle: () => LocalizedString
 	/**
+	 * Ready
+	 */
+	backlogReady: () => LocalizedString
+	/**
+	 * Drag items here when they are ready to start
+	 */
+	backlogReadyEmpty: () => LocalizedString
+	/**
 	 * Hide old done items from the board
 	 */
 	boardSettingsHideDone: () => LocalizedString
@@ -20399,6 +20427,18 @@ export type TranslationFunctions = {
 	 * Failed to save the board settings
 	 */
 	boardSettingsSaveError: () => LocalizedString
+	/**
+	 * Backlog statuses
+	 */
+	boardSettingsBacklogStatuses: () => LocalizedString
+	/**
+	 * Work in these statuses isn't committed to yet, so the board hides it unless it is in the sprint shown. Without an active or planned sprint, the Backlog page is split into Ready and Backlog.
+	 */
+	boardSettingsBacklogStatusesHint: () => LocalizedString
+	/**
+	 * Leave at least one To do status unchecked for work that is ready to start.
+	 */
+	boardSettingsBacklogStatusesAll: () => LocalizedString
 	/**
 	 * Create work item in {column}
 	 */
