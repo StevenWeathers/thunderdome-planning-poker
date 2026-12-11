@@ -173,6 +173,9 @@ func (s *Service) ClaimImport(ctx context.Context, lease time.Duration) (thunder
 			WHERE id = (
 				SELECT id FROM thunderdome.project_import
 				WHERE state IN ('scanning', 'running') AND run_after <= NOW() AND (lease_until IS NULL OR lease_until < NOW())
+					-- an archived project's imports wait, and go on when it is restored
+					AND NOT EXISTS (SELECT 1 FROM thunderdome.project p
+						WHERE p.id = project_import.project_id AND p.archived_at IS NOT NULL)
 				ORDER BY run_after
 				FOR UPDATE SKIP LOCKED
 				LIMIT 1

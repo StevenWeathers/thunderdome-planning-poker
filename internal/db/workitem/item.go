@@ -465,8 +465,8 @@ func (s *Service) changeItems(ctx context.Context, projectID string, change func
 	return s.changeProjects(ctx, []string{projectID}, change)
 }
 
-// changeProjects is changeItems for a change reaching more than one project. They are locked in the same order every
-// time, so that two changes can't wait on each other.
+// changeProjects is changeItems for a change reaching more than one project, none of which may be archived. They are
+// locked in the same order every time, so that two changes can't wait on each other.
 func (s *Service) changeProjects(ctx context.Context, projectIDs []string, change func(tx *sql.Tx) error) error {
 	slices.Sort(projectIDs)
 
@@ -478,14 +478,19 @@ func (s *Service) changeProjects(ctx context.Context, projectIDs []string, chang
 
 	for _, projectID := range slices.Compact(projectIDs) {
 		var id string
+		var archived bool
 		err = tx.QueryRowContext(ctx,
-			`SELECT id FROM thunderdome.project WHERE id = $1 FOR NO KEY UPDATE`, projectID,
-		).Scan(&id)
+			`SELECT id, archived_at IS NOT NULL FROM thunderdome.project WHERE id = $1 FOR NO KEY UPDATE`, projectID,
+		).Scan(&id, &archived)
 		if errors.Is(err, sql.ErrNoRows) {
 			return thunderdome.ErrProjectNotFound
 		}
 		if err != nil {
 			return fmt.Errorf("lock project error: %w", err)
+		}
+		// an archived project is read only
+		if archived {
+			return thunderdome.ErrProjectArchived
 		}
 	}
 

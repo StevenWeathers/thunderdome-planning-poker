@@ -51,7 +51,7 @@ func (p *projectStub) UpdateTeamProject(context.Context, *thunderdome.Project) e
 
 func (p *projectStub) DeleteTeamProject(context.Context, string, string) error { return p.err }
 
-func (p *projectStub) GetProjectsByTeam(_ context.Context, _ string, viewerID string, _ int, _ int) ([]*thunderdome.Project, int, error) {
+func (p *projectStub) GetProjectsByTeam(_ context.Context, _ string, viewerID string, _ int, _ int, _ bool) ([]*thunderdome.Project, int, error) {
 	p.viewer = viewerID
 	return []*thunderdome.Project{}, 12, p.err
 }

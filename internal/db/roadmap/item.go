@@ -100,7 +100,9 @@ func scanItem(row interface{ Scan(dest ...any) error }) (*thunderdome.RoadmapIte
 func (s *Service) listItems(ctx context.Context, roadmapID string, viewer thunderdome.ItemViewer,
 	roadmapItemID string,
 ) ([]*thunderdome.RoadmapItem, error) {
-	query := fmt.Sprintf(itemsQuery, project.VisibleTo("$2"))
+	// what an archived project holds leaves the roadmaps across projects, and stays on the roadmap of the project itself
+	query := fmt.Sprintf(itemsQuery, project.VisibleTo("$2")+` AND (`+project.Active+` OR EXISTS (
+		SELECT 1 FROM thunderdome.roadmap r WHERE r.id = ri.roadmap_id AND r.project_id = project.id))`)
 	args := []any{roadmapID, viewerParam(viewer)}
 	if roadmapItemID != "" {
 		query += ` AND ri.id = $3`
@@ -186,7 +188,7 @@ func (s *Service) AddRoadmapItem(ctx context.Context, scope thunderdome.RoadmapS
 	}
 	var allowed bool
 	if err := tx.QueryRowContext(ctx,
-		target+scopeProjects(column, "$2::uuid")+` AND `+project.OpenTo("$3")+`)`,
+		target+scopeProjects(column, "$2::uuid")+` AND `+project.OpenTo("$3")+` AND `+project.Active+`)`,
 		targetID, ownerID, viewerParam(viewer),
 	).Scan(&allowed); err != nil {
 		return nil, fmt.Errorf("check roadmap item error: %w", err)
@@ -305,7 +307,7 @@ func (s *Service) ListRoadmapCandidates(ctx context.Context, scope thunderdome.R
 		}
 
 		rows, err := s.DB.QueryContext(ctx,
-			query+` AND `+scopeProjects(column, "$2::uuid")+` AND `+project.OpenTo("$3")+
+			query+` AND `+scopeProjects(column, "$2::uuid")+` AND `+project.OpenTo("$3")+` AND `+project.Active+
 				` ORDER BY i.updated_at DESC, i.id LIMIT $5`,
 			roadmapID, ownerID, viewerParam(viewer), strings.ToLower(strings.TrimSpace(text)), limit,
 		)

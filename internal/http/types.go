@@ -1070,13 +1070,17 @@ type ProjectDataSvc interface {
 	UpdateProject(ctx context.Context, project *thunderdome.Project) error
 	DeleteProject(ctx context.Context, projectID string) error
 	ListProjects(ctx context.Context, limit int, offset int) ([]*thunderdome.Project, int, error)
+	// An archived project is read only, and left out of lists and the work across projects, until it is restored
+	ArchiveProject(ctx context.Context, owner thunderdome.ProjectOwnerFilter, projectID string, userID string) error
+	RestoreProject(ctx context.Context, owner thunderdome.ProjectOwnerFilter, projectID string) error
+	IsProjectArchived(ctx context.Context, projectID string) (bool, error)
 
 	// Member-related operations
 	IsUserProjectMember(ctx context.Context, userID, projectID string) (bool, string, error)
 	GetProjectScope(ctx context.Context, projectID string) (*thunderdome.ProjectScope, error)
 	GetProjectContext(ctx context.Context, projectID string, userID string) (*thunderdome.ProjectContext, error)
 	SetProjectFeatures(ctx context.Context, projectID string, disabled []string) error
-	GetUserProjects(ctx context.Context, userID string, limit int, offset int) ([]*thunderdome.UserProject, int, error)
+	GetUserProjects(ctx context.Context, userID string, limit int, offset int, includeArchived bool) ([]*thunderdome.UserProject, int, error)
 	GetProjectUsers(ctx context.Context, projectID string, limit int, offset int) ([]*thunderdome.ProjectUser, int, error)
 	ProjectAddUser(ctx context.Context, projectID string, userID string, role string) error
 	ProjectUpdateUser(ctx context.Context, projectID string, userID string, role string) error
@@ -1098,17 +1102,17 @@ type ProjectDataSvc interface {
 	GetProjectAvailableUsers(ctx context.Context, projectID string) ([]*thunderdome.ProjectUser, error)
 
 	// Organization-scoped operations
-	GetProjectsByOrganization(ctx context.Context, organizationID string, viewerID string, limit int, offset int) ([]*thunderdome.Project, int, error)
+	GetProjectsByOrganization(ctx context.Context, organizationID string, viewerID string, limit int, offset int, includeArchived bool) ([]*thunderdome.Project, int, error)
 	UpdateOrganizationProject(ctx context.Context, project *thunderdome.Project) error
 	DeleteOrganizationProject(ctx context.Context, orgID string, projectID string) error
 
 	// Department-scoped operations
-	GetProjectsByDepartment(ctx context.Context, departmentID string, viewerID string, limit int, offset int) ([]*thunderdome.Project, int, error)
+	GetProjectsByDepartment(ctx context.Context, departmentID string, viewerID string, limit int, offset int, includeArchived bool) ([]*thunderdome.Project, int, error)
 	UpdateDepartmentProject(ctx context.Context, project *thunderdome.Project) error
 	DeleteDepartmentProject(ctx context.Context, deptID string, projectID string) error
 
 	// Team-scoped operations
-	GetProjectsByTeam(ctx context.Context, teamID string, viewerID string, limit int, offset int) ([]*thunderdome.Project, int, error)
+	GetProjectsByTeam(ctx context.Context, teamID string, viewerID string, limit int, offset int, includeArchived bool) ([]*thunderdome.Project, int, error)
 	UpdateTeamProject(ctx context.Context, project *thunderdome.Project) error
 	DeleteTeamProject(ctx context.Context, teamID string, projectID string) error
 

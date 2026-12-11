@@ -24,6 +24,9 @@ var (
 	ErrProjectTeamNotEligible = errors.New("PROJECT_TEAM_NOT_ELIGIBLE")
 	// ErrProjectInviteNotFound is returned when the project has no such invite
 	ErrProjectInviteNotFound = errors.New("PROJECT_INVITE_NOT_FOUND")
+	// ErrProjectArchived is returned when something would change in an archived project, which is read only until it
+	// is restored
+	ErrProjectArchived = errors.New("PROJECT_ARCHIVED")
 )
 
 // ProjectTeam is a team that takes part, or could take part, in an organization or department project
@@ -63,12 +66,25 @@ type Project struct {
 	DisabledFeatures []string `json:"-" db:"-"`
 	// TemplateID is the project template a new project starts from, it is only read when creating
 	TemplateID string `json:"-" db:"-"`
+	// ArchivedAt is when the project was archived, empty while it is active. An archived project is read only.
+	ArchivedAt *time.Time `json:"archivedAt" db:"archived_at"`
+	// ArchivedBy is who archived it, empty once they are gone
+	ArchivedBy     *string `json:"archivedBy" db:"archived_by"`
+	ArchivedByName string  `json:"archivedByName,omitempty"`
 	// The owner names are only filled in the listing of all projects
 	OwnerName             string    `json:"ownerName,omitempty"`
 	OwnerOrganizationID   *string   `json:"ownerOrganizationId,omitempty"`
 	OwnerOrganizationName string    `json:"ownerOrganizationName,omitempty"`
 	CreatedAt             time.Time `json:"createdAt" db:"created_at"`
 	UpdatedAt             time.Time `json:"updatedAt" db:"updated_at"`
+}
+
+// ProjectOwnerFilter limits a change to a project to the organization, department or team that owns it. Leave all
+// empty to match any owner.
+type ProjectOwnerFilter struct {
+	OrganizationID string
+	DepartmentID   string
+	TeamID         string
 }
 
 // ProjectScope is the team, department and organization a project belongs to, including the parents of its owner.
@@ -146,4 +162,7 @@ type ProjectContext struct {
 	Team           *ProjectOwner `json:"team"`
 	// DisabledFeatures are those the project's admins have turned off
 	DisabledFeatures []string `json:"disabledFeatures"`
+	// ArchivedAt and ArchivedByName say when and by whom the project was archived, which pages show beside its work
+	ArchivedAt     *time.Time `json:"archivedAt"`
+	ArchivedByName string     `json:"archivedByName,omitempty"`
 }

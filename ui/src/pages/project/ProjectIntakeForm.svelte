@@ -124,7 +124,9 @@
   <title>{form?.name ?? $LL.itemFormsTitle()} {projectName} | {$LL.appName()}</title>
 </svelte:head>
 
-<ProjectPageLayout activePage="project" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}>
+<ProjectPageLayout activePage="project" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}
+  archivedAt={meta.archivedAt}
+  archivedByName={meta.archivedByName}>
   <div class="container mx-auto max-w-3xl px-4 py-4 md:py-6 lg:py-8" data-testid="item-form-page">
     {#if loaded}
       {#if !form}

@@ -242,3 +242,7 @@ func TestViewerCannotLinkSessionToProject(t *testing.T) {
 
 	assert.Equal(t, http.StatusForbidden, rec.Code)
 }
+
+func (s *viewerProjectStub) IsProjectArchived(context.Context, string) (bool, error) {
+	return false, nil
+}

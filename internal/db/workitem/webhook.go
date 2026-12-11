@@ -310,7 +310,10 @@ func (s *Service) WebhookDeliveryClaim(ctx context.Context, retryDelay time.Dura
 			WHERE d.id IN (
 				SELECT d2.id FROM thunderdome.project_webhook_delivery d2
 				JOIN thunderdome.project_webhook w2 ON w2.id = d2.webhook_id
-				WHERE d2.delivered_at IS NULL AND d2.failed_at IS NULL AND d2.next_attempt_at <= NOW() AND w2.active`+
+				WHERE d2.delivered_at IS NULL AND d2.failed_at IS NULL AND d2.next_attempt_at <= NOW() AND w2.active
+					-- an archived project's webhooks wait, and go on when it is restored
+					AND NOT EXISTS (SELECT 1 FROM thunderdome.project pa
+						WHERE pa.id = w2.project_id AND pa.archived_at IS NOT NULL)`+
 			subscribed+`
 				ORDER BY d2.next_attempt_at LIMIT $2 FOR UPDATE OF d2 SKIP LOCKED)
 			RETURNING d.id, d.webhook_id, d.event, d.payload, d.attempts

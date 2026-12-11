@@ -5,7 +5,7 @@ import { page } from 'vitest/browser';
 import { user } from '../../stores';
 import ProjectSettings from './ProjectSettings.svelte';
 
-function setup(canManage: boolean, paid?: boolean) {
+function setup(canManage: boolean, paid?: boolean, archivedAt: string | null = null) {
   user.create({ id: 'u1', name: 'Admin', rank: 'REGISTERED' } as any);
   const xfetch = vi.fn((url: string, _options?: { method?: string; body?: unknown }) => {
     if (url.endsWith('/item-lookups')) {
@@ -19,7 +19,7 @@ function setup(canManage: boolean, paid?: boolean) {
       new Response(
         JSON.stringify({
           data: { id: 'p1', projectKey: 'APP', name: 'Mobile', description: '', departmentId: 'd1', isPublic: true },
-          meta: { canManage, paid, organization: { id: 'o1', name: 'Acme', canView: true } },
+          meta: { canManage, paid, archivedAt, organization: { id: 'o1', name: 'Acme', canView: true } },
         }),
       ),
     );
@@ -45,6 +45,25 @@ function setup(canManage: boolean, paid?: boolean) {
 const departmentProject = '/api/organizations/o1/departments/d1/projects/p1';
 
 describe('ProjectSettings', () => {
+  it('archives the project through its owner once confirmed', async () => {
+    const { xfetch } = setup(true);
+
+    await page.getByTestId('project-archive').click();
+    expect(xfetch).not.toHaveBeenCalledWith(`${departmentProject}/archive`, expect.anything());
+    await page.getByRole('dialog').getByRole('button', { name: 'Archive project' }).click();
+
+    expect(xfetch).toHaveBeenCalledWith(`${departmentProject}/archive`, { method: 'PUT' });
+  });
+
+  it('restores an archived project straight away', async () => {
+    const { xfetch } = setup(true, undefined, '2027-01-02T10:00:00Z');
+
+    await page.getByTestId('project-restore').click();
+
+    expect(xfetch).toHaveBeenCalledWith(`${departmentProject}/archive`, { method: 'DELETE' });
+    expect(page.getByTestId('project-archive').query()).toBeNull();
+  });
+
   it('saves through the owner of the project', async () => {
     const { xfetch } = setup(true);
 

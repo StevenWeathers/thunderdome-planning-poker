@@ -140,3 +140,5 @@ func (moveProjectStub) GetProjectByID(_ context.Context, projectID string) (*thu
 	org := "88888888-8888-4888-8888-888888888888"
 	return &thunderdome.Project{ID: projectID, OrganizationID: &org}, nil
 }
+
+func (s moveProjectStub) IsProjectArchived(context.Context, string) (bool, error) { return false, nil }

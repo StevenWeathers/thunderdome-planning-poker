@@ -12,20 +12,21 @@ import (
 //	@Description	get list of projects for a team
 //	@Tags			project
 //	@Produce		json
-//	@Param			teamId	path		string	true	"Team ID"
-//	@Param			limit	query		int		false	"Max number of results to return"
-//	@Param			offset	query		int		false	"Starting point to return rows from, should be multiplied by limit or 0"
-//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.Project}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Param			teamId		path		string	true	"Team ID"
+//	@Param			limit		query		int		false	"Max number of results to return"
+//	@Param			offset		query		int		false	"Starting point to return rows from, should be multiplied by limit or 0"
+//	@Param			archived	query		bool	false	"include the archived projects, which are left out by default"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.Project}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/teams/{teamId}/projects [get]
 //	@Router			/organizations/{orgId}/teams/{teamId}/projects [get]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/projects [get]
 func (s *Service) handleGetTeamProjects() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		s.listProjectsFor(w, r, "teamId", func(id string, viewerID string, limit int, offset int) ([]*thunderdome.Project, int, error) {
-			return s.ProjectDataSvc.GetProjectsByTeam(r.Context(), id, viewerID, limit, offset)
+		s.listProjectsFor(w, r, "teamId", func(id string, viewerID string, limit int, offset int, archived bool) ([]*thunderdome.Project, int, error) {
+			return s.ProjectDataSvc.GetProjectsByTeam(r.Context(), id, viewerID, limit, offset, archived)
 		})
 	}
 }

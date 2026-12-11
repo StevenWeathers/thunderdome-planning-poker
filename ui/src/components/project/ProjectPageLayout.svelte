@@ -40,9 +40,17 @@
     disabledFeatures?: ProjectFeature[];
     /** the feature the page belongs to, when it isn't the one its menu entry is for */
     feature?: ProjectFeature;
+    /** when the project was archived and by whom, which the pages say is read only */
+    archivedAt?: string | null;
+    archivedByName?: string;
   }
 
-  let { activePage = 'Team', children, projectId, canManage = false, disabledFeatures, feature }: Props = $props();
+  let { activePage = 'Team', children, projectId, canManage = false,
+    disabledFeatures,
+    feature,
+    archivedAt = null,
+    archivedByName = '',
+  }: Props = $props();
 
   const disabled = $derived(disabledFeatures ?? known.get(projectId));
   $effect(() => {
@@ -181,6 +189,19 @@
 </script>
 
 <SidenavPageLayout {pages} {activePage} menuType="project" expanded={true}>
+  {#if archivedAt}
+    <div
+      class="bg-amber-100 dark:bg-amber-900/40 border-b border-amber-300 dark:border-amber-700 px-4 py-3 text-amber-900 dark:text-amber-100"
+      role="status"
+      data-testid="project-archived-banner"
+    >
+      {#if archivedByName}
+        {$LL.projectArchivedBannerBy({ date: new Date(archivedAt).toLocaleDateString(), name: archivedByName })}
+      {:else}
+        {$LL.projectArchivedBanner({ date: new Date(archivedAt).toLocaleDateString() })}
+      {/if}
+    </div>
+  {/if}
   {#if turnedOff}
     <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8 text-gray-800 dark:text-gray-200" data-testid="feature-off">
       <p class="mb-2 text-lg">{$LL.projectFeatureOff()}</p>

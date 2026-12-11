@@ -255,3 +255,5 @@ func TestInviteEmailMismatchIsRejected(t *testing.T) {
 		})
 	}
 }
+
+func (s projectRoleStub) IsProjectArchived(context.Context, string) (bool, error) { return false, nil }

@@ -39,6 +39,7 @@
   // shows the stored values again after a save, the server normalizes the key
   let formVersion = $state(0);
   let showDelete = $state(false);
+  let showArchive = $state(false);
 
   // a project is changed through the entity that owns it
   const ownerPrefix = $derived.by(() => {
@@ -71,6 +72,24 @@
     showDelete = !showDelete;
   }
 
+  function toggleArchive() {
+    showArchive = !showArchive;
+  }
+
+  // archiving asks first, restoring only gives the project back
+  function setArchived(archive: boolean) {
+    xfetch(`${ownerPrefix}/projects/${projectId}/archive`, { method: archive ? 'PUT' : 'DELETE' })
+      .then(function () {
+        showArchive = false;
+        notifications.success(archive ? $LL.projectArchiveSuccess() : $LL.projectRestoreSuccess());
+        getProject();
+      })
+      .catch(function () {
+        showArchive = false;
+        notifications.danger(archive ? $LL.projectArchiveError() : $LL.projectRestoreError());
+      });
+  }
+
   function deleteProject() {
     xfetch(`${ownerPrefix}/projects/${projectId}`, { method: 'DELETE' })
       .then(function () {
@@ -96,7 +115,9 @@
   <title>{$LL.projectSettings()} {project?.name ?? ''} | {$LL.appName()}</title>
 </svelte:head>
 
-<ProjectPageLayout activePage="settings" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}>
+<ProjectPageLayout activePage="settings" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}
+  archivedAt={meta.archivedAt}
+  archivedByName={meta.archivedByName}>
   {#if project}
     <div class="max-w-2xl">
       <h1 class="mb-6 text-3xl font-semibold font-rajdhani dark:text-white break-words">
@@ -165,12 +186,35 @@
         <ProjectWebhooks {xfetch} {notifications} {projectId} paid={meta.paid !== false} />
       {/if}
 
+      <div class="mb-8 rounded-lg bg-white dark:bg-gray-800 shadow p-4 md:p-6" data-testid="project-archive-card">
+        <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">
+          {meta.archivedAt ? $LL.projectRestore() : $LL.projectArchive()}
+        </h2>
+        <p class="mb-4 text-gray-700 dark:text-gray-300">{$LL.projectArchiveDescription()}</p>
+        {#if meta.archivedAt}
+          <SolidButton onClick={() => setArchived(false)} testid="project-restore">{$LL.projectRestore()}</SolidButton>
+        {:else}
+          <SolidButton onClick={toggleArchive} testid="project-archive">{$LL.projectArchive()}</SolidButton>
+        {/if}
+      </div>
+
       <div class="rounded-lg border border-red-300 dark:border-red-700 p-4 md:p-6">
         <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">{$LL.removeProject()}</h2>
         <p class="mb-4 text-gray-700 dark:text-gray-300">{$LL.projectRemoveDescription()}</p>
         <SolidButton color="red" onClick={toggleDelete} testid="project-delete">{$LL.removeProject()}</SolidButton>
       </div>
     </div>
+  {/if}
+
+  {#if showArchive}
+    <DeleteConfirmation
+      toggleDelete={toggleArchive}
+      handleDelete={() => setArchived(true)}
+      permanent={false}
+      ariaLabel={$LL.projectArchive()}
+      confirmText={$LL.projectArchiveConfirmText()}
+      confirmBtnText={$LL.projectArchive()}
+    />
   {/if}
 
   {#if showDelete}

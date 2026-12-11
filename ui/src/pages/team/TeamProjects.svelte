@@ -48,6 +48,7 @@
   });
 
   let projectsPage = $state(1);
+  let showArchived = $state(false);
   let projects = $state([]);
 
   let organizationRole = $state('');
@@ -92,7 +93,7 @@
 
   function getProjects() {
     const projectsOffset = (projectsPage - 1) * projectsPageLimit;
-    xfetch(`${teamPrefix}/projects?limit=${projectsPageLimit}&offset=${projectsOffset}`)
+    xfetch(`${teamPrefix}/projects?limit=${projectsPageLimit}&offset=${projectsOffset}&archived=${showArchived}`)
       .then(res => res.json())
       .then(function (result) {
         projects = result.data;
@@ -170,6 +171,7 @@
         {projects}
         apiPrefix={teamPrefix}
         {getProjects}
+        bind:showArchived
         changePage={changeProjectsPage}
         {projectCount}
         {projectsPage}

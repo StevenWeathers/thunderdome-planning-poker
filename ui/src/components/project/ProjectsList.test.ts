@@ -70,3 +70,75 @@ describe('ProjectsList offering to fill a new project from Jira', () => {
     expect(page.getByTestId('project-import-option').query()).toBeNull();
   });
 });
+
+describe('ProjectsList archived projects', () => {
+  const projects = [
+    { id: 'p1', projectKey: 'ACT', name: 'Active', teamId: 't1', createdAt: '2027-01-01T00:00:00Z' },
+    {
+      id: 'p2',
+      projectKey: 'OLD',
+      name: 'Old',
+      teamId: 't1',
+      createdAt: '2027-01-01T00:00:00Z',
+      archivedAt: '2027-02-01T00:00:00Z',
+    },
+  ];
+
+  function show(props: Record<string, unknown> = {}) {
+    user.create({ id: 'user-1', rank: 'REGISTERED' } as SessionUser);
+    const xfetch = vi.fn(() => Promise.resolve({ json: () => Promise.resolve({ data: [] }) }));
+    const getProjects = vi.fn();
+    render(ProjectsList, {
+      xfetch: xfetch as any,
+      notifications: { danger: vi.fn(), success: vi.fn() } as any,
+      teamId: 't1',
+      apiPrefix: '/api/teams/t1',
+      isEntityAdmin: true,
+      projects,
+      getProjects,
+      ...props,
+    });
+
+    return { xfetch, getProjects };
+  }
+
+  it('marks the archived ones', async () => {
+    show();
+
+    await expect.element(page.getByTestId('project-archived')).toBeVisible();
+    expect(page.getByTestId('project-archived').elements()).toHaveLength(1);
+  });
+
+  it('asks the page to load again when the archived are shown', async () => {
+    const { getProjects } = show();
+
+    await page.getByTestId('project-show-archived').click();
+
+    expect(getProjects).toHaveBeenCalledTimes(1);
+  });
+
+  it('archives after a confirmation, and restores without one', async () => {
+    const { xfetch } = show();
+
+    await page.getByTestId('project-archive').click();
+    expect(xfetch).not.toHaveBeenCalled();
+    await page.getByRole('dialog').getByRole('button', { name: 'Archive project' }).click();
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/projects/p1/archive', { method: 'PUT' });
+
+    await page.getByTestId('project-restore').click();
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/projects/p2/archive', { method: 'DELETE' });
+  });
+
+  it("leaves archiving to the owner's admins, and off the admin page", async () => {
+    show({ isEntityAdmin: false });
+    expect(page.getByTestId('project-archive').query()).toBeNull();
+  });
+
+  it('shows the state but has no toggle on the admin page', async () => {
+    show({ isAdminPage: true, teamId: undefined });
+
+    await expect.element(page.getByTestId('project-archived')).toBeVisible();
+    expect(page.getByTestId('project-show-archived').query()).toBeNull();
+    expect(page.getByTestId('project-archive').query()).toBeNull();
+  });
+});

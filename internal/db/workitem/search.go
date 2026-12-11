@@ -75,7 +75,7 @@ func (s *Service) ListWork(ctx context.Context, viewer thunderdome.ItemViewer, v
 		return nil, 0, thunderdome.ErrItemInvalid
 	}
 	where := ` WHERE ` + mine + ` AND i.archived_at IS NULL AND ($3::boolean OR s.category <> 'done') AND ` +
-		project.OpenTo("$2")
+		project.OpenTo("$2") + " AND " + project.Active
 	args := []any{viewer.UserID, viewerParam(viewer), includeDone}
 
 	var count int
@@ -185,7 +185,7 @@ func (s *Service) SearchItems(ctx context.Context, viewer thunderdome.ItemViewer
 		return results, 0, nil
 	}
 
-	where := ` WHERE ` + searchCondition(1) + ` AND ` + project.OpenTo("$2")
+	where := ` WHERE ` + searchCondition(1) + ` AND ` + project.OpenTo("$2") + " AND " + project.Active
 	args := []any{terms, viewerParam(viewer)}
 
 	var count int

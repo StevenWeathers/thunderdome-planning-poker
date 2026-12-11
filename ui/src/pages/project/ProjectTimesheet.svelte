@@ -147,7 +147,9 @@
   <title>{$LL.timesheet()} {projectName} | {$LL.appName()}</title>
 </svelte:head>
 
-<ProjectPageLayout activePage="timesheet" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}>
+<ProjectPageLayout activePage="timesheet" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}
+  archivedAt={meta.archivedAt}
+  archivedByName={meta.archivedByName}>
   <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8 text-gray-800 dark:text-gray-200">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
       <h1 class="min-w-0 break-words text-3xl font-semibold font-rajdhani dark:text-white">

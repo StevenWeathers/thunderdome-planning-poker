@@ -274,6 +274,21 @@ const de: Translation = {
   inviteResend: 'Erneut senden',
   inviteExpired: 'Abgelaufen',
   inviteResendError: 'Die Einladung konnte nicht erneut gesendet werden.',
+  projectArchived: 'Archiviert',
+  projectShowArchived: 'Archivierte anzeigen',
+  projectArchive: 'Projekt archivieren',
+  projectRestore: 'Projekt wiederherstellen',
+  projectArchiveDescription:
+    'Ein archiviertes Projekt ist schreibgeschützt. Es wird aus Listen, Suche, Benachrichtigungen und Berichten ausgeblendet, bis es wiederhergestellt wird. Nichts wird gelöscht.',
+  projectArchiveConfirmText: 'Dieses Projekt archivieren? Seine Arbeit wird für alle schreibgeschützt.',
+  projectArchiveSuccess: 'Projekt archiviert.',
+  projectArchiveError: 'Das Projekt konnte nicht archiviert werden.',
+  projectRestoreSuccess: 'Projekt wiederhergestellt.',
+  projectRestoreError: 'Das Projekt konnte nicht wiederhergestellt werden.',
+  projectArchivedBanner:
+    'Dieses Projekt wurde am {date} archiviert. Es ist schreibgeschützt, bis es wiederhergestellt wird.',
+  projectArchivedBannerBy:
+    'Dieses Projekt wurde am {date} von {name} archiviert. Es ist schreibgeschützt, bis es wiederhergestellt wird.',
   projectSettings: 'Einstellungen',
   projectLeave: 'Projekt verlassen',
   projectLeaveConfirm: 'Ihre Rolle in diesem Projekt aufgeben?',

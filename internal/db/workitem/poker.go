@@ -76,7 +76,7 @@ func (s *Service) gameItems(ctx context.Context, userID string, itemIDs []string
 		JOIN thunderdome.item_type t ON t.id = i.type_id
 		LEFT JOIN thunderdome.item_priority p ON p.id = i.priority_id
 		WHERE i.id = ANY($1::text[]::uuid[]) AND i.archived_at IS NULL
-			AND ($2 = '' OR i.project_id::text = $2) AND `+project.OpenTo("$3")+`
+			AND ($2 = '' OR i.project_id::text = $2) AND `+project.OpenTo("$3")+` AND `+project.Active+`
 		ORDER BY project.name, project.id, i.rank`,
 		ids, projectID, viewerParam(viewer),
 	)
@@ -193,7 +193,7 @@ func (s *Service) ApplyEstimate(ctx context.Context, storyID string, userID stri
 		`SELECT i.id, i.project_id
 		FROM thunderdome.poker_story_item m
 		JOIN thunderdome.project_item i ON i.id = m.item_id AND i.archived_at IS NULL
-		JOIN thunderdome.project ON project.id = i.project_id
+		JOIN thunderdome.project ON project.id = i.project_id AND `+project.Active+`
 		JOIN thunderdome.users u ON u.id = $2
 		WHERE m.story_id = $1 AND (u.type = 'ADMIN' OR `+project.VisibleTo("u.id")+`)`,
 		storyID, userID,

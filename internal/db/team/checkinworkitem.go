@@ -32,7 +32,7 @@ func setCheckinWorkItems(ctx context.Context, tx *sql.Tx, checkinID string, user
 		rows, err := tx.QueryContext(ctx,
 			`SELECT i.id FROM thunderdome.project_item i
 			JOIN thunderdome.project ON project.id = i.project_id
-			WHERE i.id = ANY($1::text[]::uuid[]) AND `+project.OpenTo("$2"),
+			WHERE i.id = ANY($1::text[]::uuid[]) AND `+project.OpenTo("$2")+` AND `+project.Active,
 			wanted, userID)
 		if err != nil {
 			return fmt.Errorf("find checkin work items error: %w", err)

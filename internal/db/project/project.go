@@ -18,7 +18,8 @@ type Service struct {
 }
 
 const projectColumns = `id, project_key, name, COALESCE(description, ''), organization_id, department_id, team_id,
-	created_at, updated_at, is_public`
+	created_at, updated_at, is_public, archived_at, archived_by,
+	COALESCE((SELECT u.name FROM thunderdome.users u WHERE u.id = project.archived_by), '')`
 
 type rowScanner interface {
 	Scan(dest ...any) error
@@ -27,7 +28,7 @@ type rowScanner interface {
 func scanProject(row rowScanner, p *thunderdome.Project, extra ...any) error {
 	return row.Scan(append([]any{
 		&p.ID, &p.ProjectKey, &p.Name, &p.Description, &p.OrganizationID, &p.DepartmentID, &p.TeamID,
-		&p.CreatedAt, &p.UpdatedAt, &p.IsPublic,
+		&p.CreatedAt, &p.UpdatedAt, &p.IsPublic, &p.ArchivedAt, &p.ArchivedBy, &p.ArchivedByName,
 	}, extra...)...)
 }
 
@@ -105,6 +106,19 @@ func (s *Service) ListProjects(ctx context.Context, limit int, offset int) ([]*t
 	return projects, count, nil
 }
 
+// Active is the condition that a project, queried as `project`, isn't archived. Everything that looks across
+// projects, or offers one to work in, leaves out the archived ones.
+const Active = `project.archived_at IS NULL`
+
+// archivedFilter is the addition to a listing's conditions that leaves out archived projects, unless they are asked for
+func archivedFilter(includeArchived bool) string {
+	if includeArchived {
+		return ""
+	}
+
+	return " AND " + Active
+}
+
 // visibleTo is the condition limiting a project listing to those the user in the second parameter can open, matching
 // IsUserProjectMember. The parameter names the user ID, an empty one lists every project.
 func visibleTo(param string) string {
@@ -159,20 +173,21 @@ func OpenTo(user string) string {
 }
 
 // GetProjectsByOrganization retrieves a paginated list of an organization's projects the viewer can open
-func (s *Service) GetProjectsByOrganization(ctx context.Context, organizationID string, viewerID string, limit int, offset int) ([]*thunderdome.Project, int, error) {
-	return s.listProjects(ctx, "WHERE project.organization_id = $1 AND "+visibleTo("$2"), limit, offset,
+func (s *Service) GetProjectsByOrganization(ctx context.Context, organizationID string, viewerID string, limit int, offset int, includeArchived bool) ([]*thunderdome.Project, int, error) {
+	return s.listProjects(ctx, "WHERE project.organization_id = $1 AND "+visibleTo("$2")+archivedFilter(includeArchived), limit, offset,
 		organizationID, viewerID)
 }
 
 // GetProjectsByDepartment retrieves a paginated list of a department's projects the viewer can open
-func (s *Service) GetProjectsByDepartment(ctx context.Context, departmentID string, viewerID string, limit int, offset int) ([]*thunderdome.Project, int, error) {
-	return s.listProjects(ctx, "WHERE project.department_id = $1 AND "+visibleTo("$2"), limit, offset,
+func (s *Service) GetProjectsByDepartment(ctx context.Context, departmentID string, viewerID string, limit int, offset int, includeArchived bool) ([]*thunderdome.Project, int, error) {
+	return s.listProjects(ctx, "WHERE project.department_id = $1 AND "+visibleTo("$2")+archivedFilter(includeArchived), limit, offset,
 		departmentID, viewerID)
 }
 
 // GetProjectsByTeam retrieves a paginated list of the projects a team owns or takes part in that the viewer can open
-func (s *Service) GetProjectsByTeam(ctx context.Context, teamID string, viewerID string, limit int, offset int) ([]*thunderdome.Project, int, error) {
-	return s.listProjects(ctx, `WHERE `+TeamProjects("$1")+` AND `+visibleTo("$2"), limit, offset, teamID, viewerID)
+func (s *Service) GetProjectsByTeam(ctx context.Context, teamID string, viewerID string, limit int, offset int, includeArchived bool) ([]*thunderdome.Project, int, error) {
+	return s.listProjects(ctx, `WHERE `+TeamProjects("$1")+` AND `+visibleTo("$2")+archivedFilter(includeArchived), limit, offset,
+		teamID, viewerID)
 }
 
 // TeamProjects is the condition over thunderdome.project that the team named by an SQL expression owns the project or
@@ -278,11 +293,16 @@ func (s *Service) updateError(ctx context.Context, err error, where string, args
 		return writeError("update project", err)
 	}
 
-	var exists bool
+	var exists, archived bool
 	if err := s.DB.QueryRowContext(ctx,
-		`SELECT EXISTS (SELECT 1 FROM thunderdome.project WHERE `+where+`)`, args...,
-	).Scan(&exists); err != nil {
+		`SELECT COUNT(*) > 0, COALESCE(BOOL_OR(archived_at IS NOT NULL), FALSE)
+		FROM thunderdome.project WHERE `+where, args...,
+	).Scan(&exists, &archived); err != nil {
 		return fmt.Errorf("update project exists error: %w", err)
+	}
+	// an archived project is read only, however it is changed
+	if archived {
+		return thunderdome.ErrProjectArchived
 	}
 	if exists {
 		return thunderdome.ErrProjectKeyImmutable
@@ -342,7 +362,7 @@ func (s *Service) UpdateProject(ctx context.Context, project *thunderdome.Projec
 		`UPDATE thunderdome.project
 		SET name = $3, description = $4, organization_id = NULLIF($5, '')::uuid,
 			department_id = NULLIF($6, '')::uuid, team_id = NULLIF($7, '')::uuid, is_public = $8, updated_at = NOW()
-		WHERE id = $1 AND ($2::text = '' OR project_key = $2)
+		WHERE id = $1 AND archived_at IS NULL AND ($2::text = '' OR project_key = $2)
 		RETURNING `+projectColumns,
 		project.ID,
 		project.ProjectKey,
@@ -372,7 +392,7 @@ func (s *Service) updateScopedProject(ctx context.Context, column string, entity
 	err := scanProject(s.DB.QueryRowContext(ctx,
 		`UPDATE thunderdome.project
 		SET name = $4, description = $5, is_public = $6, updated_at = NOW()
-		WHERE id = $1 AND `+column+` = $2 AND ($3::text = '' OR project_key = $3)
+		WHERE id = $1 AND `+column+` = $2 AND archived_at IS NULL AND ($3::text = '' OR project_key = $3)
 		RETURNING `+projectColumns,
 		project.ID,
 		entityID,

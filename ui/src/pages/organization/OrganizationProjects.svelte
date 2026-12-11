@@ -37,6 +37,7 @@
   });
   let projectCount = $state(0);
   let projectsPage = $state(1);
+  let showArchived = $state(false);
   let projects = $state([]);
   let role = $state('MEMBER');
   let isEntityAdmin = $state(false);
@@ -61,7 +62,7 @@
 
   function getProjects() {
     const projectsOffset = (projectsPage - 1) * projectsPageLimit;
-    xfetch(`${orgPrefix}/projects?limit=${projectsPageLimit}&offset=${projectsOffset}`)
+    xfetch(`${orgPrefix}/projects?limit=${projectsPageLimit}&offset=${projectsOffset}&archived=${showArchived}`)
       .then(res => res.json())
       .then(function (result) {
         projects = result.data;
@@ -110,6 +111,7 @@
         {projects}
         apiPrefix={orgPrefix}
         {getProjects}
+        bind:showArchived
         changePage={changeProjectsPage}
         {projectCount}
         {projectsPage}

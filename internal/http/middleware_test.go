@@ -2540,3 +2540,7 @@ func (m *MockTeamDataSvc) ViewerSessionScope(context.Context, thunderdome.Sessio
 	string) (*thunderdome.SessionScope, error) {
 	return nil, nil
 }
+
+func (m *MockProjectDataSvc) IsProjectArchived(context.Context, string) (bool, error) {
+	return false, nil
+}
