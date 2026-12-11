@@ -226,7 +226,13 @@ func (s *Service) GetProjectScope(ctx context.Context, projectID string) (*thund
 
 // CreateProject creates a new project and fills it with the stored values
 func (s *Service) CreateProject(ctx context.Context, project *thunderdome.Project) error {
-	err := scanProject(s.DB.QueryRowContext(ctx,
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("create project begin error: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	err = scanProject(tx.QueryRowContext(ctx,
 		`INSERT INTO thunderdome.project (
 			project_key, name, description, organization_id, department_id, team_id, is_public)
 		VALUES ($1, $2, $3, NULLIF($4, '')::uuid, NULLIF($5, '')::uuid, NULLIF($6, '')::uuid, $7)
@@ -241,6 +247,16 @@ func (s *Service) CreateProject(ctx context.Context, project *thunderdome.Projec
 	), project)
 	if err != nil {
 		return writeError("create project", err)
+	}
+	for _, feature := range project.DisabledFeatures {
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.project_disabled_feature (project_id, feature) VALUES ($1, $2)`,
+			project.ID, feature); err != nil {
+			return fmt.Errorf("create project features error: %w", err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("create project commit error: %w", err)
 	}
 
 	return nil

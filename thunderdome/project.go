@@ -59,6 +59,8 @@ type Project struct {
 	TeamID         *string `json:"teamId" db:"team_id"`
 	// IsPublic opens an organization or department project to everyone in it
 	IsPublic bool `json:"isPublic" db:"is_public"`
+	// DisabledFeatures are the features a new project starts with turned off, it is only read when creating
+	DisabledFeatures []string `json:"-" db:"-"`
 	// The owner names are only filled in the listing of all projects
 	OwnerName             string    `json:"ownerName,omitempty"`
 	OwnerOrganizationID   *string   `json:"ownerOrganizationId,omitempty"`

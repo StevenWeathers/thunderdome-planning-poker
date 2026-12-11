@@ -54,6 +54,57 @@ describe('CreateProject', () => {
     });
   });
 
+  it('starts a Kanban project without sprints, and lets the features be changed', async () => {
+    const xfetch = vi.fn(() => Promise.resolve(new Response(JSON.stringify({ data: {} }))));
+    render(CreateProject, {
+      xfetch,
+      notifications: notifications(),
+      apiPrefix: '/api/teams/t1',
+      teamId: 't1',
+      projectKey: 'ABC',
+      projectName: 'Apollo',
+    });
+
+    await expect.element(page.getByRole('checkbox', { name: 'Sprints' })).toBeChecked();
+    await page.getByRole('radio', { name: 'Kanban' }).click();
+    await expect.element(page.getByRole('checkbox', { name: 'Sprints' })).not.toBeChecked();
+    await page.getByRole('checkbox', { name: 'Releases' }).click();
+    await page.getByRole('button', { name: 'Create Project' }).click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/projects', {
+      method: 'POST',
+      body: {
+        projectKey: 'ABC',
+        name: 'Apollo',
+        isPublic: false,
+        teamId: 't1',
+        disabledFeatures: ['sprints', 'releases'],
+      },
+    });
+  });
+
+  it('goes back to the pattern when it is chosen again', async () => {
+    render(CreateProject, { xfetch: vi.fn(), notifications: notifications(), projectKey: 'ABC', projectName: 'A' });
+
+    await page.getByRole('radio', { name: 'Kanban' }).click();
+    await page.getByRole('checkbox', { name: 'Sprints' }).click();
+    await page.getByRole('radio', { name: 'Scrum' }).click();
+
+    await expect.element(page.getByRole('checkbox', { name: 'Sprints' })).toBeChecked();
+  });
+
+  it("doesn't offer patterns when editing", async () => {
+    render(CreateProject, {
+      xfetch: vi.fn(),
+      notifications: notifications(),
+      projectId: 'p1',
+      projectKey: 'ABC',
+      projectName: 'A',
+    });
+
+    expect(page.getByTestId('project-pattern').elements()).toHaveLength(0);
+  });
+
   it('only lets the key be chosen when creating', async () => {
     const props = { xfetch: vi.fn(), notifications: notifications(), projectKey: 'ABC', projectName: 'Apollo' };
     const created = render(CreateProject, props);

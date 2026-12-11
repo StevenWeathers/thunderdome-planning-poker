@@ -5,6 +5,9 @@
   import TextInput from '../forms/TextInput.svelte';
   import Checkbox from '../forms/Checkbox.svelte';
   import FeatureSubscribeBanner from '../global/FeatureSubscribeBanner.svelte';
+  import ProjectFeatureList from './ProjectFeatureList.svelte';
+  import { projectPatterns } from './projectPatterns';
+  import { offeredFeatures } from './projectFeatures';
   import JiraProjectPicker from './import/JiraProjectPicker.svelte';
   import { importErrorMessage } from './import/importErrors';
   import { appRoutes } from '../../config';
@@ -13,6 +16,7 @@
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
   import type { IssueContainer } from '../../types/integration';
+  import type { ProjectFeature } from '../../types/project';
 
   interface Props {
     xfetch: ApiClient;
@@ -58,6 +62,15 @@
     jiraImport,
     router,
   }: Props = $props();
+
+  // a new project starts from a pattern, which only suggests the features that stay on
+  let patternId = $state(projectPatterns[0].id);
+  let off = $state<ProjectFeature[]>([...projectPatterns[0].disabled]);
+
+  function choosePattern(id: string) {
+    patternId = id;
+    off = [...(projectPatterns.find(pattern => pattern.id === id)?.disabled ?? [])];
+  }
 
   // a project made to be filled from Jira takes its key and name from it, which can still be changed
   let importIssues = $state(false);
@@ -127,6 +140,10 @@
     if (organizationId) body.organizationId = organizationId;
     if (departmentId) body.departmentId = departmentId;
     if (teamId) body.teamId = teamId;
+
+    // a project with everything on doesn't need to say so
+    const disabledFeatures = off.filter(feature => offeredFeatures().includes(feature));
+    if (projectId === '' && disabledFeatures.length > 0) body.disabledFeatures = disabledFeatures;
 
     const url = projectId !== '' ? `${apiPrefix}/projects/${projectId}` : `${apiPrefix}/projects`;
 
@@ -285,6 +302,28 @@
         />
         <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">{$LL.projectPrivateHelp()}</p>
       </div>
+    {/if}
+
+    {#if !projectId}
+      <fieldset class="mb-4 space-y-3 text-gray-800 dark:text-gray-200" data-testid="project-pattern">
+        <legend class="block text-gray-700 font-bold mb-2 dark:text-gray-400">{$LL.projectPattern()}</legend>
+        <p class="text-sm text-gray-500 dark:text-gray-400">{$LL.projectPatternHint()}</p>
+        <div class="flex flex-wrap gap-4">
+          {#each projectPatterns as pattern (pattern.id)}
+            <label class="flex cursor-pointer items-center gap-2">
+              <input
+                type="radio"
+                name="projectPattern"
+                value={pattern.id}
+                checked={patternId === pattern.id}
+                onchange={() => choosePattern(pattern.id)}
+              />
+              {pattern.name($LL)}
+            </label>
+          {/each}
+        </div>
+        <ProjectFeatureList bind:off idPrefix="create-feature" />
+      </fieldset>
     {/if}
 
     {#if !projectId && jiraImport === 'available'}

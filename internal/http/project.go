@@ -21,6 +21,9 @@ type scopedProjectRequestBody struct {
 	// IsPublic opens an organization or department project to everyone in it, projects are private by default
 	// An update that leaves it out keeps the current setting
 	IsPublic *bool `json:"isPublic"`
+	// DisabledFeatures starts a new project with these features turned off, leaving it out turns none off. Only used
+	// when creating.
+	DisabledFeatures []string `json:"disabledFeatures"`
 }
 
 // toProject validates the trimmed request values and returns them as a project
@@ -39,8 +42,18 @@ func (b scopedProjectRequestBody) toProject(isUpdate bool) (*thunderdome.Project
 		}
 	}
 
+	var disabled []string
+	if !isUpdate && len(b.DisabledFeatures) > 0 {
+		features := thunderdome.ProjectFeatures{Disabled: b.DisabledFeatures}
+		if err := features.Normalize(); err != nil {
+			return nil, Errorf(EINVALID, err.Error())
+		}
+		disabled = features.Disabled
+	}
+
 	return &thunderdome.Project{
 		ProjectKey: key, Name: b.Name, Description: b.Description, IsPublic: b.IsPublic != nil && *b.IsPublic,
+		DisabledFeatures: disabled,
 	}, nil
 }
 

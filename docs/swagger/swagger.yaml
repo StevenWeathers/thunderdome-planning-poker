@@ -1312,6 +1312,12 @@ definitions:
         type: string
       description:
         type: string
+      disabledFeatures:
+        description: DisabledFeatures starts a new project with these features turned
+          off, leaving it out turns none off
+        items:
+          type: string
+        type: array
       isPublic:
         type: boolean
       name:
@@ -1644,6 +1650,13 @@ definitions:
     properties:
       description:
         type: string
+      disabledFeatures:
+        description: |-
+          DisabledFeatures starts a new project with these features turned off, leaving it out turns none off. Only used
+          when creating.
+        items:
+          type: string
+        type: array
       isPublic:
         description: |-
           IsPublic opens an organization or department project to everyone in it, projects are private by default

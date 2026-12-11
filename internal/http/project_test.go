@@ -188,6 +188,8 @@ func TestScopedProjectHandlers(t *testing.T) {
 		{"list includes the count", (*Service).handleGetTeamProjects, "", nil, http.StatusOK, `"count":12`},
 		{"update with another key", (*Service).handleTeamProjectUpdate, valid, thunderdome.ErrProjectKeyImmutable, http.StatusBadRequest, "PROJECT_KEY_IMMUTABLE"},
 		{"update may leave the key out", (*Service).handleTeamProjectUpdate, `{"name":"Apollo"}`, nil, http.StatusOK, ""},
+		{"create may start with features off", (*Service).handleTeamProjectCreate, `{"projectKey":"ABC","name":"n","disabledFeatures":["timeline","sprints"]}`, nil, http.StatusOK, "\"projectKey\":\"ABC\""},
+		{"create rejects an unknown feature", (*Service).handleTeamProjectCreate, `{"projectKey":"ABC","name":"n","disabledFeatures":["nope"]}`, nil, http.StatusBadRequest, "PROJECT_FEATURE_INVALID"},
 		{"create needs a key", (*Service).handleTeamProjectCreate, `{"name":"Apollo"}`, nil, http.StatusBadRequest, "PROJECT_KEY_INVALID"},
 		{"unexpected errors stay internal", (*Service).handleGetTeamProjects, "", errors.New("boom"), http.StatusInternalServerError, "Internal error."},
 	}
@@ -670,6 +672,29 @@ func TestHandleGetProjectByIDSaysWhetherTheOwnerIsSubscribed(t *testing.T) {
 				map[string]string{"projectId": testProjectID})
 
 			assert.Contains(t, rec.Body.String(), `"paid":`+tt.want)
+		})
+	}
+}
+
+func TestCreateStartsWithFeaturesOff(t *testing.T) {
+	path := map[string]string{"teamId": testEntityID}
+	tests := []struct {
+		name string
+		body string
+		want []string
+	}{
+		{"none left out", `{"projectKey":"ABC","name":"n"}`, nil},
+		{"settled order, sprints follow the backlog", `{"projectKey":"ABC","name":"n","disabledFeatures":["timeline","backlog"]}`, []string{"backlog", "sprints", "timeline"}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &projectStub{}
+			rec := serveProject(projectService(stub).handleTeamProjectCreate(), http.MethodPost, tt.body, "REGISTERED", "ADMIN", path)
+
+			assert.Equal(t, http.StatusOK, rec.Code)
+			assert.Equal(t, tt.want, stub.created.DisabledFeatures)
+			assert.NotContains(t, rec.Body.String(), "isabledFeatures")
 		})
 	}
 }
