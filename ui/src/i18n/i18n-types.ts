@@ -2913,6 +2913,34 @@ type RootTranslation = {
 	 */
 	save: string
 	/**
+	 * S​a​v​e​ ​a​n​d​ ​S​t​a​r​t​ ​N​e​x​t
+	 */
+	saveAndStartNext: string
+	/**
+	 * S​u​g​g​e​s​t​e​d​:​ ​{​p​o​i​n​t​s​}
+	 * @param {unknown} points
+	 */
+	suggestedFinalPoints: RequiredParams<'points'>
+	/**
+	 * {​e​s​t​i​m​a​t​e​d​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​s​t​o​r​i​e​s​ ​e​s​t​i​m​a​t​e​d
+	 * @param {unknown} estimated
+	 * @param {unknown} total
+	 */
+	storiesEstimated: RequiredParams<'estimated' | 'total'>
+	/**
+	 * N​e​x​t​ ​u​p​:​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	nextStoryUp: RequiredParams<'name'>
+	/**
+	 * A​l​l​ ​s​t​o​r​i​e​s​ ​e​s​t​i​m​a​t​e​d
+	 */
+	allStoriesEstimated: string
+	/**
+	 * N​e​x​t
+	 */
+	nextStory: string
+	/**
 	 * S​e​a​r​c​h
 	 */
 	search: string
@@ -15984,6 +16012,30 @@ export type TranslationFunctions = {
 	 * Save
 	 */
 	save: () => LocalizedString
+	/**
+	 * Save and Start Next
+	 */
+	saveAndStartNext: () => LocalizedString
+	/**
+	 * Suggested: {points}
+	 */
+	suggestedFinalPoints: (arg: { points: unknown }) => LocalizedString
+	/**
+	 * {estimated} of {total} stories estimated
+	 */
+	storiesEstimated: (arg: { estimated: unknown, total: unknown }) => LocalizedString
+	/**
+	 * Next up: {name}
+	 */
+	nextStoryUp: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * All stories estimated
+	 */
+	allStoriesEstimated: () => LocalizedString
+	/**
+	 * Next
+	 */
+	nextStory: () => LocalizedString
 	/**
 	 * Search
 	 */

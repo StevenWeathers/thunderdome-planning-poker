@@ -89,8 +89,12 @@ test.describe("Poker Games page", { tag: "@poker" }, () => {
 
       const battleTitle = battlesPage.page.locator("h2");
       await expect(battleTitle).toHaveText(battleName);
-      await expect(battlesPage.page.getByText(story1)).toBeVisible();
-      await expect(battlesPage.page.getByText(story2)).toBeVisible();
+      await expect(
+        battlesPage.page.getByTestId("plan-name").filter({ hasText: story1 }),
+      ).toBeVisible();
+      await expect(
+        battlesPage.page.getByTestId("plan-name").filter({ hasText: story2 }),
+      ).toBeVisible();
     });
 
     test("should display games", async ({ registeredPage }) => {

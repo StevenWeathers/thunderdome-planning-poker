@@ -13,6 +13,7 @@
   import type { PokerUser } from '../../types/poker';
   import Badge from '../global/Badge.svelte';
   import { sumPoints } from './consensus';
+  import { getNextStory } from './storyProgress';
   import { onMount } from 'svelte';
 
   interface Props {
@@ -38,6 +39,8 @@
     users = [],
     pointValues = [],
   }: Props = $props();
+
+  let nextStoryId = $derived(getNextStory(plans, plans.find(p => p.active)?.id)?.id);
 
   let defaultPlan = {
     id: '',
@@ -262,6 +265,9 @@
       >
         <div class="flex-grow font-bold align-middle dark:text-white me-1">
           <div class="flex items-center gap-2">
+            {#if plan.id === nextStoryId && !gameOver}
+              <Badge label={$LL.nextStory()} testId="plan-next" />
+            {/if}
             {#if isFacilitator && !gameOver}
               <span><Grip class="inline-block text-gray-400 dark:text-gray-500" /></span>
             {/if}
