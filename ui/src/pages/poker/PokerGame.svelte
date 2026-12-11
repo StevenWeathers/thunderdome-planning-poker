@@ -13,6 +13,7 @@
   import { AppConfig, appRoutes } from '../../config';
   import UserCard from '../../components/poker/UserCard.svelte';
   import VotingControls from '../../components/poker/VotingControls.svelte';
+  import { getNextStory, getStoryProgress } from '../../components/poker/storyProgress';
   import EstimateSync from '../../components/poker/EstimateSync.svelte';
   import InviteUser from '../../components/poker/InviteUser.svelte';
   import VoteTimer from '../../components/poker/VoteTimer.svelte';
@@ -476,6 +477,8 @@
   let highestVoteCount = $derived(
     pokerGame.activePlanId !== '' && pokerGame.votingLocked === true ? getHighestVote() : '',
   );
+  let storyProgress = $derived(getStoryProgress(pokerGame.plans));
+  let nextStory = $derived(getNextStory(pokerGame.plans, pokerGame.activePlanId));
   let showVotingResults = $derived(pokerGame.activePlanId !== '' && pokerGame.votingLocked === true);
 
   let isFacilitator = $derived(!viewOnly && pokerGame.leaders.includes($user.id));
@@ -572,11 +575,25 @@
           <span data-testid="currentplan-name">
             {#if currentStory.name === ''}
               [{$LL.votingNotStarted()}]
+              {#if nextStory}
+                <span class="text-2xl text-gray-600 dark:text-gray-400" data-testid="currentplan-next">
+                  {$LL.nextStoryUp({ name: nextStory.name })}
+                </span>
+              {:else if storyProgress.total > 0}
+                <span class="text-2xl text-gray-600 dark:text-gray-400" data-testid="currentplan-done">
+                  {$LL.allStoriesEstimated()}
+                </span>
+              {/if}
             {:else}
               {currentStory.name}
             {/if}
           </span>
         </h1>
+        {#if storyProgress.total > 0}
+          <p class="text-gray-600 dark:text-gray-400 mb-1" data-testid="story-progress">
+            {$LL.storiesEstimated({ estimated: storyProgress.estimated, total: storyProgress.total })}
+          </p>
+        {/if}
       {/if}
       <h2
         class="inline-block text-gray-700 dark:text-gray-300 text-3xl font-semibold font-rajdhani leading-tight"
@@ -730,6 +747,7 @@
             {sendSocketEvent}
             votingLocked={pokerGame.votingLocked}
             highestVote={highestVoteCount}
+            plans={pokerGame.plans}
           />
         {/if}
       </div>

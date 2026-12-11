@@ -5,6 +5,7 @@
   import LL from '../../i18n/i18n-svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import TextInput from '../forms/TextInput.svelte';
+  import { getNextStory } from './storyProgress';
 
   interface Props {
     sendSocketEvent?: any;
@@ -12,9 +13,20 @@
     points?: any;
     votingLocked?: boolean;
     highestVote?: string;
+    plans?: Array<{ id: string; points: string; active?: boolean; skipped?: boolean }>;
   }
 
-  let { sendSocketEvent = () => {}, planId = '', points = [], votingLocked = true, highestVote = '' }: Props = $props();
+  let {
+    sendSocketEvent = () => {},
+    planId = '',
+    points = [],
+    votingLocked = true,
+    highestVote = '',
+    plans = [],
+  }: Props = $props();
+
+  let nextStory = $derived(getNextStory(plans, planId));
+  let startNext = false;
 
   let customPointValue = $state(false);
 
@@ -46,6 +58,8 @@
 
   function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
+    const nextId = startNext ? nextStory?.id : undefined;
+    startNext = false;
 
     sendSocketEvent(
       'finalize_plan',
@@ -54,6 +68,10 @@
         planPoints: customPlanPoints === '' ? planPoints : customPlanPoints,
       }),
     );
+    if (nextId) {
+      // the socket delivers events in order, so the save lands before the next story activates
+      sendSocketEvent('activate_plan', nextId);
+    }
 
     planPoints = '';
     customPlanPoints = '';
@@ -78,6 +96,11 @@
         <legend class="text-xl mb-2 font-semibold leading-tight dark:text-gray-300">
           {$LL.finalPoints()}
         </legend>
+        {#if highestVote !== ''}
+          <p class="mb-2 text-sm text-gray-600 dark:text-gray-400" data-testid="voting-suggested">
+            {$LL.suggestedFinalPoints({ points: highestVote })}
+          </p>
+        {/if}
         <div class="-mx-2">
           <div class="mb-2">
             <SelectInput name="planPoints" bind:value={planPoints} onchange={toggleCustomPointValue} required>
@@ -103,6 +126,17 @@
             <SolidButton additionalClasses="w-full h-full" type="submit" testid="voting-save">
               {$LL.save()}
             </SolidButton>
+            {#if nextStory}
+              <SolidButton
+                color="blue"
+                additionalClasses="w-full h-full mt-2"
+                type="submit"
+                onClick={() => (startNext = true)}
+                testid="voting-save-next"
+              >
+                {$LL.saveAndStartNext()}
+              </SolidButton>
+            {/if}
           </div>
         </div>
       </form>
