@@ -28,7 +28,12 @@
     type ItemTableColumn,
   } from '../../components/workitem/itemTable';
   import SelectInput from '../../components/forms/SelectInput.svelte';
-  import { filtersFromAddress, writeFiltersToAddress } from '../../components/workitem/itemFilters';
+  import {
+    clearScheduleFromAddress,
+    filtersFromAddress,
+    scheduleFromAddress,
+    writeFiltersToAddress,
+  } from '../../components/workitem/itemFilters';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
   import {
@@ -78,6 +83,9 @@
   let currentPage = $state(1);
   // the filters are in the address, so the list can be shared and reloaded as it is
   let filters = $state<ItemFilterValues>(filtersFromAddress(window.location.search));
+  // the days of the workload page this list came from, which show open work planned in them
+  let schedule = $state(scheduleFromAddress(window.location.search));
+  const scheduled = $derived(schedule.scheduledFrom !== '' || schedule.scheduledTo !== '' || schedule.unscheduled !== '');
   // how the items are shown is in the address too
   let layout = $state<ItemLayout>(layoutFromAddress(window.location.search));
   let showColumns = $state(false);
@@ -128,6 +136,13 @@
       });
   }
 
+  function clearSchedule() {
+    schedule = scheduleFromAddress('');
+    clearScheduleFromAddress();
+    currentPage = 1;
+    getItems();
+  }
+
   function getItems() {
     const current = ++request;
     getBlocked();
@@ -138,6 +153,15 @@
     for (const [key, value] of Object.entries({ ...filters, ...layoutQuery(layout) })) {
       if (value !== '') {
         query.set(key, value);
+      }
+    }
+
+    if (scheduled) {
+      query.set('open', 'true');
+      for (const [key, value] of Object.entries(schedule)) {
+        if (value !== '') {
+          query.set(key, value);
+        }
       }
     }
 
@@ -316,6 +340,21 @@
         createButtonHandler={() => (showCreate = true)}
         createBtnTestId="item-create"
       />
+      {#if scheduled}
+        <div
+          class="mx-4 mb-3 flex items-center justify-between gap-3 rounded bg-indigo-50 dark:bg-indigo-900/40 px-3 py-2 text-sm text-indigo-900 dark:text-indigo-100"
+          data-testid="schedule-window"
+        >
+          <span>
+            {schedule.unscheduled === 'true'
+              ? $LL.workloadItemsUnscheduled()
+              : $LL.workloadItemsPlanned({ from: schedule.scheduledFrom, to: schedule.scheduledTo })}
+          </span>
+          <button class="font-semibold underline" onclick={clearSchedule} data-testid="schedule-window-clear">
+            {$LL.workloadItemsClear()}
+          </button>
+        </div>
+      {/if}
       <ItemFilters
         {releases}
         {sprints}

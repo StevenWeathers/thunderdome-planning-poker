@@ -1137,6 +1137,110 @@ type RootTranslation = {
 	 */
 	projectArchivedBannerBy: RequiredParams<'date' | 'name'>
 	/**
+	 * W​o​r​k​l​o​a​d
+	 */
+	workload: string
+	/**
+	 * T​h​e​ ​o​p​e​n​ ​w​o​r​k​ ​p​l​a​n​n​e​d​ ​a​c​r​o​s​s​ ​t​h​e​ ​p​r​o​j​e​c​t​s​,​ ​p​e​r​i​o​d​ ​b​y​ ​p​e​r​i​o​d​,​ ​s​e​t​ ​a​g​a​i​n​s​t​ ​w​h​a​t​ ​t​h​e​i​r​ ​s​p​r​i​n​t​s​ ​c​a​n​ ​g​i​v​e​.
+	 */
+	workloadDescription: string
+	/**
+	 * V​i​e​w​ ​w​o​r​k​l​o​a​d
+	 */
+	workloadView: string
+	/**
+	 * U​n​i​t
+	 */
+	workloadUnit: string
+	/**
+	 * E​s​t​i​m​a​t​e​ ​h​o​u​r​s
+	 */
+	workloadUnitHours: string
+	/**
+	 * S​t​o​r​y​ ​p​o​i​n​t​s
+	 */
+	workloadUnitPoints: string
+	/**
+	 * O​p​e​n​ ​i​t​e​m​s
+	 */
+	workloadUnitCount: string
+	/**
+	 * P​e​r​i​o​d
+	 */
+	workloadGranularity: string
+	/**
+	 * D​a​y​s
+	 */
+	workloadDay: string
+	/**
+	 * W​e​e​k​s
+	 */
+	workloadWeek: string
+	/**
+	 * M​o​n​t​h​s
+	 */
+	workloadMonth: string
+	/**
+	 * F​r​o​m
+	 */
+	workloadFrom: string
+	/**
+	 * T​o
+	 */
+	workloadTo: string
+	/**
+	 * U​n​s​c​h​e​d​u​l​e​d
+	 */
+	workloadUnscheduled: string
+	/**
+	 * T​o​t​a​l
+	 */
+	workloadTotal: string
+	/**
+	 * C​a​p​a​c​i​t​y​ ​{​a​m​o​u​n​t​}
+	 * @param {unknown} amount
+	 */
+	workloadCapacity: RequiredParams<'amount'>
+	/**
+	 * {​c​o​u​n​t​}​ ​u​n​e​s​t​i​m​a​t​e​d
+	 * @param {unknown} count
+	 */
+	workloadUnestimated: RequiredParams<'count'>
+	/**
+	 * O​v​e​r​ ​c​a​p​a​c​i​t​y
+	 */
+	workloadOverCapacity: string
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​p​r​o​j​e​c​t​s​ ​t​o​ ​s​h​o​w​.
+	 */
+	workloadEmpty: string
+	/**
+	 * P​r​o​j​e​c​t​s​ ​t​h​a​t​ ​t​u​r​n​e​d​ ​o​f​f​ ​t​i​m​e​ ​t​r​a​c​k​i​n​g​ ​a​r​e​ ​l​e​f​t​ ​o​u​t​ ​o​f​ ​h​o​u​r​s​.
+	 */
+	workloadHoursNote: string
+	/**
+	 * S​e​e​ ​t​h​e​ ​w​o​r​k​ ​p​l​a​n​n​e​d​ ​a​c​r​o​s​s​ ​y​o​u​r​ ​p​r​o​j​e​c​t​s​,​ ​a​n​d​ ​w​h​e​t​h​e​r​ ​i​t​ ​f​i​t​s​ ​w​h​a​t​ ​y​o​u​r​ ​t​e​a​m​s​ ​c​a​n​ ​g​i​v​e​,​ ​w​i​t​h​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 */
+	workloadSubscribe: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​g​e​t​ ​t​h​e​ ​w​o​r​k​l​o​a​d​.
+	 */
+	workloadGetError: string
+	/**
+	 * O​p​e​n​ ​w​o​r​k​ ​p​l​a​n​n​e​d​ ​f​r​o​m​ ​{​f​r​o​m​}​ ​t​o​ ​{​t​o​}​.
+	 * @param {unknown} from
+	 * @param {unknown} to
+	 */
+	workloadItemsPlanned: RequiredParams<'from' | 'to'>
+	/**
+	 * O​p​e​n​ ​w​o​r​k​ ​w​i​t​h​ ​n​o​ ​d​a​t​e​s​.
+	 */
+	workloadItemsUnscheduled: string
+	/**
+	 * S​h​o​w​ ​a​l​l
+	 */
+	workloadItemsClear: string
+	/**
 	 * S​e​t​t​i​n​g​s
 	 */
 	projectSettings: string
@@ -14168,6 +14272,106 @@ export type TranslationFunctions = {
 	 * This project was archived on {date} by {name}. It is read only until it is restored.
 	 */
 	projectArchivedBannerBy: (arg: { date: unknown, name: unknown }) => LocalizedString
+	/**
+	 * Workload
+	 */
+	workload: () => LocalizedString
+	/**
+	 * The open work planned across the projects, period by period, set against what their sprints can give.
+	 */
+	workloadDescription: () => LocalizedString
+	/**
+	 * View workload
+	 */
+	workloadView: () => LocalizedString
+	/**
+	 * Unit
+	 */
+	workloadUnit: () => LocalizedString
+	/**
+	 * Estimate hours
+	 */
+	workloadUnitHours: () => LocalizedString
+	/**
+	 * Story points
+	 */
+	workloadUnitPoints: () => LocalizedString
+	/**
+	 * Open items
+	 */
+	workloadUnitCount: () => LocalizedString
+	/**
+	 * Period
+	 */
+	workloadGranularity: () => LocalizedString
+	/**
+	 * Days
+	 */
+	workloadDay: () => LocalizedString
+	/**
+	 * Weeks
+	 */
+	workloadWeek: () => LocalizedString
+	/**
+	 * Months
+	 */
+	workloadMonth: () => LocalizedString
+	/**
+	 * From
+	 */
+	workloadFrom: () => LocalizedString
+	/**
+	 * To
+	 */
+	workloadTo: () => LocalizedString
+	/**
+	 * Unscheduled
+	 */
+	workloadUnscheduled: () => LocalizedString
+	/**
+	 * Total
+	 */
+	workloadTotal: () => LocalizedString
+	/**
+	 * Capacity {amount}
+	 */
+	workloadCapacity: (arg: { amount: unknown }) => LocalizedString
+	/**
+	 * {count} unestimated
+	 */
+	workloadUnestimated: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Over capacity
+	 */
+	workloadOverCapacity: () => LocalizedString
+	/**
+	 * There are no projects to show.
+	 */
+	workloadEmpty: () => LocalizedString
+	/**
+	 * Projects that turned off time tracking are left out of hours.
+	 */
+	workloadHoursNote: () => LocalizedString
+	/**
+	 * See the work planned across your projects, and whether it fits what your teams can give, with a subscription.
+	 */
+	workloadSubscribe: () => LocalizedString
+	/**
+	 * Couldn't get the workload.
+	 */
+	workloadGetError: () => LocalizedString
+	/**
+	 * Open work planned from {from} to {to}.
+	 */
+	workloadItemsPlanned: (arg: { from: unknown, to: unknown }) => LocalizedString
+	/**
+	 * Open work with no dates.
+	 */
+	workloadItemsUnscheduled: () => LocalizedString
+	/**
+	 * Show all
+	 */
+	workloadItemsClear: () => LocalizedString
 	/**
 	 * Settings
 	 */

@@ -871,6 +871,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("POST "+prefix+"/api/organizations/{orgId}/projects", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectCreate())))
 		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/projects/{projectId}", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectUpdate())))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/projects/{projectId}", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectDelete())))
+		router.Handle("GET "+prefix+"/api/organizations/{orgId}/workload", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleGetOrganizationWorkload()))))
 		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/projects/{projectId}/archive", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectArchive())))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/projects/{projectId}/archive", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectRestore())))
 
@@ -879,6 +880,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectCreate())))
 		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects/{projectId}", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectUpdate())))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects/{projectId}", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectDelete())))
+		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/workload", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleGetDepartmentWorkload()))))
 		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects/{projectId}/archive", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectArchive())))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects/{projectId}/archive", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectRestore())))
 
@@ -893,6 +895,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			router.Handle("POST "+path, a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectCreate()))))
 			router.Handle("PUT "+path+"/{projectId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectUpdate()))))
 			router.Handle("DELETE "+path+"/{projectId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectDelete()))))
+			router.Handle("GET "+prefix+teamPath+"/workload", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleGetTeamWorkload())))))
 			router.Handle("PUT "+path+"/{projectId}/archive", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectArchive()))))
 			router.Handle("DELETE "+path+"/{projectId}/archive", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectRestore()))))
 			router.Handle("GET "+prefix+teamPath+"/project-templates", a.userOnly(a.teamUserOnly(a.handleGetTeamProjectTemplates())))

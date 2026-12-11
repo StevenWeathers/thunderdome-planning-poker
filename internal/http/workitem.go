@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -419,30 +420,33 @@ func (s *Service) handleGetProjectAssignableUsers() http.HandlerFunc {
 //	@Description	get a project's work items in rank order unless sorted otherwise, without their descriptions
 //	@Tags			workItem
 //	@Produce		json
-//	@Param			projectId	path		string	true	"the project ID"
-//	@Param			limit		query		int		false	"Max number of results to return, at most 1000"
-//	@Param			offset		query		int		false	"Starting point to return rows from"
-//	@Param			typeId		query		string	false	"only items of this type"
-//	@Param			statusId	query		string	false	"only items with this status"
-//	@Param			priorityId	query		string	false	"only items with this priority"
-//	@Param			assigneeId	query		string	false	"only items assigned to this user"
-//	@Param			reporterId	query		string	false	"only items raised by this user"
-//	@Param			parentId	query		string	false	"only children of this item"
-//	@Param			level		query		int		false	"only items of types on this level: 0 epic, 1 standard, 2 sub-task"
-//	@Param			label		query		string	false	"only items with this label"
-//	@Param			search		query		string	false	"words in the key, title, external reference, description or comments"
-//	@Param			archived	query		bool	false	"the archived items instead of the active ones"
-//	@Param			open		query		bool	false	"only unfinished items"
-//	@Param			flagged		query		bool	false	"only flagged items"
-//	@Param			hideOldDone	query		bool	false	"leave out the done items the board hides: those of completed sprints, and others done longer than the board settings say"
-//	@Param			hideBacklog	query		bool	false	"leave out the items in a backlog status of the board settings, unless one sprint's items are asked for"
-//	@Param			stage		query		string	false	"backlog for the items in a backlog status, ready for the other To do ones"
-//	@Param			sort		query		string	false	"rank, key, title, type, status, priority, points, assignee, sprint, release, startDate, endDate, created or updated, which alone lists the most recently changed first"
-//	@Param			order		query		string	false	"asc or desc, for the sort"
-//	@Param			groupBy		query		string	false	"type, status, priority, assignee, sprint, release or parent, listed first"
-//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.Item}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Param			projectId		path		string	true	"the project ID"
+//	@Param			limit			query		int		false	"Max number of results to return, at most 1000"
+//	@Param			offset			query		int		false	"Starting point to return rows from"
+//	@Param			typeId			query		string	false	"only items of this type"
+//	@Param			statusId		query		string	false	"only items with this status"
+//	@Param			priorityId		query		string	false	"only items with this priority"
+//	@Param			assigneeId		query		string	false	"only items assigned to this user"
+//	@Param			reporterId		query		string	false	"only items raised by this user"
+//	@Param			parentId		query		string	false	"only children of this item"
+//	@Param			level			query		int		false	"only items of types on this level: 0 epic, 1 standard, 2 sub-task"
+//	@Param			label			query		string	false	"only items with this label"
+//	@Param			search			query		string	false	"words in the key, title, external reference, description or comments"
+//	@Param			archived		query		bool	false	"the archived items instead of the active ones"
+//	@Param			open			query		bool	false	"only unfinished items"
+//	@Param			flagged			query		bool	false	"only flagged items"
+//	@Param			scheduledFrom	query		string	false	"only items planned on or after this day, YYYY-MM-DD, by their start and end dates"
+//	@Param			scheduledTo		query		string	false	"only items planned on or before this day, YYYY-MM-DD"
+//	@Param			unscheduled		query		bool	false	"only items with no start or end date"
+//	@Param			hideOldDone		query		bool	false	"leave out the done items the board hides: those of completed sprints, and others done longer than the board settings say"
+//	@Param			hideBacklog		query		bool	false	"leave out the items in a backlog status of the board settings, unless one sprint's items are asked for"
+//	@Param			stage			query		string	false	"backlog for the items in a backlog status, ready for the other To do ones"
+//	@Param			sort			query		string	false	"rank, key, title, type, status, priority, points, assignee, sprint, release, startDate, endDate, created or updated, which alone lists the most recently changed first"
+//	@Param			order			query		string	false	"asc or desc, for the sort"
+//	@Param			groupBy			query		string	false	"type, status, priority, assignee, sprint, release or parent, listed first"
+//	@Success		200				{object}	standardJsonResponse{data=[]thunderdome.Item}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/items [get]
 func (s *Service) handleGetProjectItems() http.HandlerFunc {
@@ -465,6 +469,8 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 			Flagged: query.Get("flagged") == "true", Sort: query.Get("sort"), GroupBy: query.Get("groupBy"),
 			Descending: query.Get("order") == "desc", HideOldDone: query.Get("hideOldDone") == "true",
 			HideBacklog: query.Get("hideBacklog") == "true", Stage: query.Get("stage"),
+			ScheduledFrom: query.Get("scheduledFrom"), ScheduledTo: query.Get("scheduledTo"),
+			Unscheduled: query.Get("unscheduled") == "true",
 		}
 		if !slices.Contains([]string{"", "asc", "desc"}, query.Get("order")) ||
 			!slices.Contains([]string{"", thunderdome.ItemStageBacklog, thunderdome.ItemStageReady}, filter.Stage) ||
@@ -498,6 +504,12 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 		} {
 			if err := validate.Var(id, "omitempty,uuid"); err != nil {
 				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				return
+			}
+		}
+		for _, day := range []string{filter.ScheduledFrom, filter.ScheduledTo} {
+			if _, err := time.Parse(time.DateOnly, day); day != "" && err != nil {
+				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid scheduledFrom or scheduledTo"))
 				return
 			}
 		}

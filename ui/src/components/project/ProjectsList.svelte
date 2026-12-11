@@ -33,6 +33,8 @@
     projectCount?: number;
     projectsPage?: number;
     projectsPageLimit?: number;
+    /** the page of the work planned across these projects, for the admins of their owner */
+    workloadLink?: string;
     /** whether the archived projects are listed too, which the page asks the server for */
     showArchived?: boolean;
     changePage?: (e: CustomEvent) => void;
@@ -72,6 +74,7 @@
     projectsPage = $bindable(1),
     projectsPageLimit = 10,
     showArchived = $bindable(false),
+    workloadLink = '',
     changePage = (e: CustomEvent) => {},
     getProjects = () => {},
     subscribed = false,
@@ -210,6 +213,17 @@
       createButtonHandler={toggleCreateProject}
       createBtnTestId="project-create"
     />
+    {#if workloadLink && isEntityAdmin && !isAdminPage}
+      <div class="px-4 pb-3">
+        <a
+          class="font-semibold text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
+          href={workloadLink}
+          data-testid="project-workload-link"
+        >
+          {$LL.workloadView()}
+        </a>
+      </div>
+    {/if}
     {#if !isAdminPage}
       <label class="flex items-center gap-2 px-4 pb-3 text-sm text-gray-700 dark:text-gray-300">
         <input

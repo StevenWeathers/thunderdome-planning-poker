@@ -112,6 +112,7 @@
         apiPrefix={orgPrefix}
         {getProjects}
         bind:showArchived
+        workloadLink="{appRoutes.organization}/{organizationId}/workload"
         changePage={changeProjectsPage}
         {projectCount}
         {projectsPage}
