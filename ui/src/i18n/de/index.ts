@@ -2343,6 +2343,12 @@ const de: Translation = {
   sprintCompletePrompt: '{name:string} abschließen?',
   sprintUnfinished: '{count:number} {{Element ist|Elemente sind}} nicht erledigt. Wohin damit?',
   sprintUnfinishedBacklog: 'Zurück in den Backlog',
+  sprintUnfinishedDrop: 'Verwerfen als',
+  sprintDropStatus: 'Status für verworfene Einträge',
+  sprintDropSubItems:
+    '{count:number} {{unerledigter Untereintrag|unerledigte Untereinträge}} außerhalb des Sprints {{wird|werden}} ebenfalls verworfen.',
+  sprintDropRefused:
+    'Der Workflow ließ das Verwerfen von {items:string} nicht zu. Die Einträge aus dem Sprint wurden ins Backlog verschoben.',
   sprintDeleteConfirm: 'Diesen Sprint samt Aufzeichnung löschen? Seine Arbeitselemente gehen in den Backlog.',
   sprintFilter: 'Nach Sprint filtern',
   sprintAll: 'Alle Sprints',

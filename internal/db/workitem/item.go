@@ -1246,6 +1246,16 @@ func (s *Service) setStatus(ctx context.Context, tx *sql.Tx, projectID string, i
 		return err
 	}
 
+	if err := writeStatus(ctx, tx, projectID, itemID, userID, statusID); err != nil {
+		return err
+	}
+
+	return s.closeParentIfDone(ctx, tx, projectID, itemID)
+}
+
+// writeStatus saves an item's new status, telling those who follow it and recording it in its history. Whether the
+// item may have the status is the caller's to check.
+func writeStatus(ctx context.Context, tx *sql.Tx, projectID string, itemID string, userID string, statusID string) error {
 	before, err := readItemState(ctx, tx, itemID)
 	if err != nil {
 		return err
@@ -1264,11 +1274,7 @@ func (s *Service) setStatus(ctx context.Context, tx *sql.Tx, projectID string, i
 		return err
 	}
 
-	if err := recordChanges(ctx, tx, itemID, userID, before); err != nil {
-		return err
-	}
-
-	return s.closeParentIfDone(ctx, tx, projectID, itemID)
+	return recordChanges(ctx, tx, itemID, userID, before)
 }
 
 // assignableFrom is what the people who can be assigned to a project are selected from, as `u`. The project is $1.

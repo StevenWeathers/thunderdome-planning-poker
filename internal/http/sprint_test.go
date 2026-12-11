@@ -24,6 +24,7 @@ type sprintStub struct {
 	sprintID   string
 	itemIDs    []string
 	afterID    string
+	statusID   string
 }
 
 func (s *sprintStub) ListSprints(context.Context, string) ([]*thunderdome.Sprint, error) {
@@ -55,6 +56,16 @@ func (s *sprintStub) CompleteSprint(_ context.Context, _ string, _ string, _ str
 ) error {
 	s.unfinished, s.sprintID = unfinished, target
 	return s.err
+}
+
+func (s *sprintStub) DropSprint(_ context.Context, _ string, _ string, _ string, statusID string,
+) ([]*thunderdome.SprintDropItem, error) {
+	s.unfinished, s.statusID = "drop", statusID
+	return []*thunderdome.SprintDropItem{{ItemKey: "APP-1"}}, s.err
+}
+
+func (s *sprintStub) GetSprintDropPreview(context.Context, string, string) (*thunderdome.SprintDropPreview, error) {
+	return &thunderdome.SprintDropPreview{}, s.err
 }
 
 func (s *sprintStub) ListSprintReport(context.Context, string, string) ([]*thunderdome.SprintReportItem, error) {
@@ -104,6 +115,14 @@ func TestSprintHandlers(t *testing.T) {
 			body: `{"unfinished":"keep"}`, status: http.StatusBadRequest},
 		{name: "moving needs somewhere to go", handler: (*Service).handleProjectSprintComplete,
 			body: `{"unfinished":"move"}`, status: http.StatusBadRequest},
+		{name: "drops with a status", handler: (*Service).handleProjectSprintComplete,
+			body: `{"unfinished":"drop","statusId":"` + scopeLookupID + `"}`, status: http.StatusOK,
+			check: func(t *testing.T, s *sprintStub) { assert.Equal(t, scopeLookupID, s.statusID) }},
+		{name: "dropping needs a status", handler: (*Service).handleProjectSprintComplete,
+			body: `{"unfinished":"drop"}`, status: http.StatusBadRequest},
+		{name: "previews a drop", handler: (*Service).handleGetProjectSprintDropPreview, status: http.StatusOK},
+		{name: "only the active sprint can be dropped", handler: (*Service).handleGetProjectSprintDropPreview,
+			err: thunderdome.ErrSprintNotActive, status: http.StatusConflict},
 		{name: "missing sprint", handler: (*Service).handleGetProjectSprint, err: thunderdome.ErrSprintNotFound,
 			status: http.StatusNotFound},
 		{name: "reopens", handler: (*Service).handleProjectSprintReopen, status: http.StatusOK},
@@ -165,6 +184,7 @@ func TestSprintRoutes(t *testing.T) {
 		{http.MethodPost, sprint + "/complete", false},
 		{http.MethodPost, sprint + "/reopen", false},
 		{http.MethodGet, sprint + "/report", false},
+		{http.MethodGet, sprint + "/drop-preview", false},
 		{http.MethodGet, sprint + "/capacity", false},
 		{http.MethodPut, sprint + "/capacity/" + ownerUserID, false},
 		{http.MethodDelete, sprint + "/capacity/" + ownerUserID, false},

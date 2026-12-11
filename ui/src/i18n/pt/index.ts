@@ -2326,6 +2326,12 @@ const pt: Translation = {
   sprintCompletePrompt: 'Concluir {name:string}?',
   sprintUnfinished: '{count:number} {{item não está concluído|itens não estão concluídos}}. Para onde {{vai|vão}}?',
   sprintUnfinishedBacklog: 'De volta ao backlog',
+  sprintUnfinishedDrop: 'Descartá-los como',
+  sprintDropStatus: 'Status dos itens descartados',
+  sprintDropSubItems:
+    '{count:number} {{subitem inacabado|subitens inacabados}} fora do sprint também {{será descartado|serão descartados}}.',
+  sprintDropRefused:
+    'O fluxo de trabalho não permitiu descartar {items:string}. Os que estavam no sprint voltaram para o backlog.',
   sprintDeleteConfirm: 'Eliminar este sprint e o seu registo? Os itens vão para o backlog.',
   sprintFilter: 'Filtrar por sprint',
   sprintAll: 'Todos os sprints',

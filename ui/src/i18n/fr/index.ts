@@ -2347,6 +2347,12 @@ const fr: Translation = {
   sprintUnfinished:
     "{count:number} {{élément n'est pas terminé|éléments ne sont pas terminés}}. Où {{le|les}} placer ?",
   sprintUnfinishedBacklog: 'Retour au backlog',
+  sprintUnfinishedDrop: 'Les abandonner avec le statut',
+  sprintDropStatus: 'Statut des éléments abandonnés',
+  sprintDropSubItems:
+    '{count:number} {{sous-élément inachevé|sous-éléments inachevés}} hors du sprint {{sera aussi abandonné|seront aussi abandonnés}}.',
+  sprintDropRefused:
+    "Le flux de travail n'a pas permis d'abandonner {items:string}. Ceux qui étaient dans le sprint sont retournés dans le backlog.",
   sprintDeleteConfirm: 'Supprimer ce sprint et son relevé ? Ses éléments retournent au backlog.',
   sprintFilter: 'Filtrer par sprint',
   sprintAll: 'Tous les sprints',

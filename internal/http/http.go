@@ -1074,6 +1074,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/sprints/{sprintId}/start", projectUser(a.handleProjectSprintStart()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/sprints/{sprintId}/complete", projectUser(a.handleProjectSprintComplete()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/sprints/{sprintId}/reopen", projectUser(a.handleProjectSprintReopen()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/sprints/{sprintId}/drop-preview", projectUser(a.handleGetProjectSprintDropPreview()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/sprints/{sprintId}/report", projectUser(a.handleGetProjectSprintReport()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/sprints/{sprintId}/burndown", projectUser(a.handleGetProjectSprintBurndown()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/sprints/{sprintId}/capacity", projectUser(a.handleGetProjectSprintCapacity()))

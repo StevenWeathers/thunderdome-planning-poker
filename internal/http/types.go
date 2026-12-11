@@ -948,6 +948,8 @@ type WorkItemDataSvc interface {
 	DeleteSprint(ctx context.Context, projectID string, sprintID string, userID string) error
 	StartSprint(ctx context.Context, projectID string, sprintID string, startDate string, endDate string) error
 	CompleteSprint(ctx context.Context, projectID string, sprintID string, userID string, unfinished string, targetID string) error
+	DropSprint(ctx context.Context, projectID string, sprintID string, userID string, statusID string) ([]*thunderdome.SprintDropItem, error)
+	GetSprintDropPreview(ctx context.Context, projectID string, sprintID string) (*thunderdome.SprintDropPreview, error)
 	ListSprintReport(ctx context.Context, projectID string, sprintID string) ([]*thunderdome.SprintReportItem, error)
 	ReopenSprint(ctx context.Context, projectID string, sprintID string, userID string) error
 	GetSprintCapacity(ctx context.Context, projectID string, sprintID string) (*thunderdome.SprintCapacity, error)

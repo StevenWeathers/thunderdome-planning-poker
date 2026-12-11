@@ -9315,6 +9315,24 @@ type RootTranslation = {
 	 */
 	sprintUnfinishedBacklog: string
 	/**
+	 * D​r​o​p​ ​t​h​e​m​ ​a​s
+	 */
+	sprintUnfinishedDrop: string
+	/**
+	 * S​t​a​t​u​s​ ​f​o​r​ ​d​r​o​p​p​e​d​ ​i​t​e​m​s
+	 */
+	sprintDropStatus: string
+	/**
+	 * {​c​o​u​n​t​}​ ​u​n​f​i​n​i​s​h​e​d​ ​s​u​b​-​{​{​i​t​e​m​|​i​t​e​m​s​}​}​ ​o​u​t​s​i​d​e​ ​t​h​e​ ​s​p​r​i​n​t​ ​w​i​l​l​ ​b​e​ ​d​r​o​p​p​e​d​ ​t​o​o​.
+	 * @param {number} count
+	 */
+	sprintDropSubItems: RequiredParams<'count'>
+	/**
+	 * T​h​e​ ​w​o​r​k​f​l​o​w​ ​d​i​d​n​'​t​ ​a​l​l​o​w​ ​d​r​o​p​p​i​n​g​ ​{​i​t​e​m​s​}​.​ ​T​h​o​s​e​ ​t​h​a​t​ ​w​e​r​e​ ​i​n​ ​t​h​e​ ​s​p​r​i​n​t​ ​w​e​n​t​ ​t​o​ ​t​h​e​ ​b​a​c​k​l​o​g​.
+	 * @param {string} items
+	 */
+	sprintDropRefused: RequiredParams<'items'>
+	/**
 	 * D​e​l​e​t​e​ ​t​h​i​s​ ​s​p​r​i​n​t​ ​a​n​d​ ​i​t​s​ ​r​e​c​o​r​d​?​ ​I​t​s​ ​w​o​r​k​ ​i​t​e​m​s​ ​g​o​ ​t​o​ ​t​h​e​ ​b​a​c​k​l​o​g​.
 	 */
 	sprintDeleteConfirm: string
@@ -21779,6 +21797,22 @@ export type TranslationFunctions = {
 	 * Back to the backlog
 	 */
 	sprintUnfinishedBacklog: () => LocalizedString
+	/**
+	 * Drop them as
+	 */
+	sprintUnfinishedDrop: () => LocalizedString
+	/**
+	 * Status for dropped items
+	 */
+	sprintDropStatus: () => LocalizedString
+	/**
+	 * {count} unfinished sub-{{item|items}} outside the sprint will be dropped too.
+	 */
+	sprintDropSubItems: (arg: { count: number }) => LocalizedString
+	/**
+	 * The workflow didn't allow dropping {items}. Those that were in the sprint went to the backlog.
+	 */
+	sprintDropRefused: (arg: { items: string }) => LocalizedString
 	/**
 	 * Delete this sprint and its record? Its work items go to the backlog.
 	 */

@@ -9,7 +9,8 @@
   import PlanList from '../../components/sprint/PlanList.svelte';
   import SprintForm from '../../components/sprint/SprintForm.svelte';
   import StartSprint from '../../components/sprint/StartSprint.svelte';
-  import CompleteSprint, { type SprintUnfinished } from '../../components/sprint/CompleteSprint.svelte';
+  import CompleteSprint from '../../components/sprint/CompleteSprint.svelte';
+  import { completeSprint } from '../../components/sprint/completeSprint';
   import BulkEditItems from '../../components/workitem/BulkEditItems.svelte';
   import CreateGameFromItems from '../../components/workitem/CreateGameFromItems.svelte';
   import { itemsToEstimate } from '../../components/workitem/gameItems';
@@ -28,7 +29,7 @@
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
   import type { ProjectMeta } from '../../types/project';
-  import type { Sprint } from '../../types/sprint';
+  import type { Sprint, SprintCompletion } from '../../types/sprint';
   import type { Release } from '../../types/release';
   import type { ItemAssignee, ItemLookups, ItemWorkflow, WorkItem } from '../../types/workitem';
 
@@ -270,16 +271,18 @@
     change(`/sprints/${sprint.id}/start`, 'POST', { startDate, endDate }, $LL.sprintStarted(), $LL.sprintSaveError());
   }
 
-  function complete(unfinished: SprintUnfinished, targetSprintId: string) {
+  function complete(completion: SprintCompletion) {
     const sprint = completing!;
     completing = null;
-    change(
-      `/sprints/${sprint.id}/complete`,
-      'POST',
-      { unfinished, targetSprintId },
-      $LL.sprintCompletedMessage(),
-      $LL.sprintSaveError(),
-    );
+    completeSprint(xfetch, `${projectPrefix}/sprints/${sprint.id}`, completion)
+      .then(kept => {
+        notifications.success($LL.sprintCompletedMessage());
+        if (kept.length) {
+          notifications.warning($LL.sprintDropRefused({ items: kept.map(item => item.itemKey).join(', ') }), 15000);
+        }
+      })
+      .catch(error => sprintFailure(error, $LL.sprintSaveError()))
+      .then(refresh);
   }
 
   function reopen(sprint: Sprint) {
@@ -557,8 +560,11 @@
     {/if}
     {#if completing}
       <CompleteSprint
+        {xfetch}
+        {projectPrefix}
         sprint={completing}
         targets={planned}
+        statuses={lookups.statuses}
         toggleClose={() => (completing = null)}
         onComplete={complete}
       />

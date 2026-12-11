@@ -2314,6 +2314,11 @@ const en: BaseTranslation = {
   sprintCompletePrompt: 'Complete {name:string}?',
   sprintUnfinished: "{count:number} {{item isn't|items aren't}} done. Where should {{it|they}} go?",
   sprintUnfinishedBacklog: 'Back to the backlog',
+  sprintUnfinishedDrop: 'Drop them as',
+  sprintDropStatus: 'Status for dropped items',
+  sprintDropSubItems: '{count:number} unfinished sub-{{item|items}} outside the sprint will be dropped too.',
+  sprintDropRefused:
+    "The workflow didn't allow dropping {items:string}. Those that were in the sprint went to the backlog.",
   sprintDeleteConfirm: 'Delete this sprint and its record? Its work items go to the backlog.',
   sprintFilter: 'Filter by sprint',
   sprintAll: 'All sprints',

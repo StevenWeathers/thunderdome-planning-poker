@@ -22,9 +22,16 @@ type sprintStartRequestBody struct {
 
 type sprintCompleteRequestBody struct {
 	// Unfinished is where the items that aren't done go
-	Unfinished string `json:"unfinished" validate:"required,oneof=move backlog"`
+	Unfinished string `json:"unfinished" validate:"required,oneof=move backlog drop"`
 	// TargetSprintID is the planned sprint unfinished items move to
 	TargetSprintID string `json:"targetSprintId" validate:"required_if=Unfinished move,omitempty,uuid"`
+	// StatusID is the status dropped items are given
+	StatusID string `json:"statusId" validate:"required_if=Unfinished drop,omitempty,uuid"`
+}
+
+type sprintDropResponse struct {
+	// NotDropped are the items whose workflow didn't allow the status
+	NotDropped []*thunderdome.SprintDropItem `json:"notDropped"`
 }
 
 type itemSprintRequestBody struct {
@@ -297,13 +304,16 @@ func (s *Service) handleProjectSprintStart() http.HandlerFunc {
 // handleProjectSprintComplete completes the active sprint
 //
 //	@Summary		Complete Project Sprint
-//	@Description	completes the active sprint, moving its unfinished work items to a planned sprint or the backlog
+//	@Description	completes the active sprint, moving its unfinished work items to a planned sprint or the backlog, or
+//	@Description	dropping them. Dropping gives them, and the unfinished items under them, the status given by statusId,
+//	@Description	a Done status that isn't delivered. Those whose workflow doesn't allow it are returned in notDropped,
+//	@Description	and those of the sprint go to the backlog.
 //	@Tags			sprint
 //	@Produce		json
-//	@Param			projectId	path		string						true	"the project ID"
-//	@Param			sprintId	path		string						true	"the sprint ID"
-//	@Param			completion	body		sprintCompleteRequestBody	true	"where unfinished items go"
-//	@Success		200			{object}	standardJsonResponse{}
+//	@Param			projectId	path		string											true	"the project ID"
+//	@Param			sprintId	path		string											true	"the sprint ID"
+//	@Param			completion	body		sprintCompleteRequestBody						true	"where unfinished items go"
+//	@Success		200			{object}	standardJsonResponse{data=sprintDropResponse}	"data is only given when dropping"
 //	@Failure		400			{object}	standardJsonResponse{}
 //	@Failure		404			{object}	standardJsonResponse{}
 //	@Failure		409			{object}	standardJsonResponse{}
@@ -326,6 +336,17 @@ func (s *Service) handleProjectSprintComplete() http.HandlerFunc {
 		}
 		userID, _ := r.Context().Value(contextKeyUserID).(string)
 
+		if body.Unfinished == thunderdome.SprintUnfinishedDrop {
+			kept, err := s.WorkItemDataSvc.DropSprint(r.Context(), ids[0], ids[1], userID, body.StatusID)
+			if err != nil {
+				s.workItemFailure(w, r, "complete sprint", err)
+				return
+			}
+
+			s.Success(w, r, http.StatusOK, sprintDropResponse{NotDropped: kept}, nil)
+			return
+		}
+
 		err := s.WorkItemDataSvc.CompleteSprint(r.Context(), ids[0], ids[1], userID, body.Unfinished,
 			body.TargetSprintID)
 		if err != nil {
@@ -337,11 +358,44 @@ func (s *Service) handleProjectSprintComplete() http.HandlerFunc {
 	}
 }
 
+// handleGetProjectSprintDropPreview tells what dropping the unfinished work of a sprint would reach beyond it
+//
+//	@Summary		Preview Dropping Sprint Work
+//	@Description	get how many unfinished sub-items outside the active sprint would be dropped along with its
+//	@Description	unfinished work items
+//	@Tags			sprint
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			sprintId	path		string	true	"the sprint ID"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.SprintDropPreview}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/sprints/{sprintId}/drop-preview [get]
+func (s *Service) handleGetProjectSprintDropPreview() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "sprintId")
+		if !ok {
+			return
+		}
+
+		preview, err := s.WorkItemDataSvc.GetSprintDropPreview(r.Context(), ids[0], ids[1])
+		if err != nil {
+			s.workItemFailure(w, r, "preview sprint drop", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, preview, nil)
+	}
+}
+
 // handleProjectSprintReopen makes a completed sprint active again
 //
 //	@Summary		Reopen Project Sprint
 //	@Description	makes a completed sprint the active one again when no other is running. Unfinished items that moved
-//	@Description	when it was completed come back, unless moved since or the sprint they went to has started.
+//	@Description	when it was completed come back, unless moved since or the sprint they went to has started. Dropped
+//	@Description	items get their status back, unless it or their sprint has changed since.
 //	@Tags			sprint
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"

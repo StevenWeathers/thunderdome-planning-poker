@@ -323,48 +323,57 @@ func (s *Service) CompleteSprint(ctx context.Context, projectID string, sprintID
 			return thunderdome.ErrSprintInvalid
 		}
 
-		// recorded before anything moves out
-		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO thunderdome.project_sprint_item (sprint_id, item_id, at_end, end_points, end_unestimated,
+		return s.finishSprint(ctx, tx, projectID, sprintID, userID, targetID)
+	})
+}
+
+// finishSprint records what is in the running sprint, moves what is unfinished to the target, the backlog when empty,
+// and completes it
+func (s *Service) finishSprint(ctx context.Context, tx *sql.Tx, projectID string, sprintID string, userID string,
+	targetID string,
+) error {
+	// recorded before anything moves out
+	if _, err := tx.ExecContext(ctx,
+		`INSERT INTO thunderdome.project_sprint_item (sprint_id, item_id, at_end, end_points, end_unestimated,
 				end_category, end_not_delivered)
 			SELECT $1, live.id, TRUE, live.points, live.unestimated, live.category, live.dropped
 			FROM (`+sprintMembers("$1")+`) live
 			ON CONFLICT (sprint_id, item_id) DO UPDATE SET at_end = TRUE, end_points = EXCLUDED.end_points,
 				end_unestimated = EXCLUDED.end_unestimated, end_category = EXCLUDED.end_category,
 				end_not_delivered = EXCLUDED.end_not_delivered`,
-			sprintID,
-		); err != nil {
-			return fmt.Errorf("record sprint completion error: %w", err)
-		}
+		sprintID,
+	); err != nil {
+		return fmt.Errorf("record sprint completion error: %w", err)
+	}
 
-		ids, err := queryIDs(ctx, tx,
-			`SELECT i.id FROM thunderdome.project_item i
+	ids, err := queryIDs(ctx, tx,
+		`SELECT i.id FROM thunderdome.project_item i
 			JOIN thunderdome.item_status s ON s.id = i.status_id
 			WHERE i.sprint_id = $1 AND i.archived_at IS NULL AND s.category <> $2`,
-			sprintID, thunderdome.ItemCategoryDone,
-		)
-		if err != nil {
-			return err
-		}
-		if err := setGroup(ctx, tx, userID, sprintColumn, ids, targetID); err != nil {
-			return err
-		}
+		sprintID, thunderdome.ItemCategoryDone,
+	)
+	if err != nil {
+		return err
+	}
+	if err := setGroup(ctx, tx, userID, sprintColumn, ids, targetID); err != nil {
+		return err
+	}
 
-		if _, err := tx.ExecContext(ctx,
-			`UPDATE thunderdome.project_sprint SET completed_at = NOW(), completed_to = NULLIF($2, '')::uuid,
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE thunderdome.project_sprint SET completed_at = NOW(), completed_to = NULLIF($2, '')::uuid,
 				updated_at = NOW()
 			WHERE id = $1`,
-			sprintID, targetID,
-		); err != nil {
-			return fmt.Errorf("complete sprint error: %w", err)
-		}
+		sprintID, targetID,
+	); err != nil {
+		return fmt.Errorf("complete sprint error: %w", err)
+	}
 
-		return queueSprintWebhook(ctx, tx, projectID, sprintID, userID, thunderdome.WebhookEventSprintCompleted)
-	})
+	return queueSprintWebhook(ctx, tx, projectID, sprintID, userID, thunderdome.WebhookEventSprintCompleted)
 }
 
 // ReopenSprint makes a completed sprint the active one again, when no other is running. The unfinished items its
-// completion moved on come back, unless they have been moved since or the sprint they went to has started.
+// completion moved on come back, unless they have been moved since or the sprint they went to has started. Those it
+// dropped get their status back, unless it or their sprint has changed since.
 func (s *Service) ReopenSprint(ctx context.Context, projectID string, sprintID string, userID string) error {
 	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
 		state, err := sprintState(ctx, tx, projectID, sprintID)
@@ -386,6 +395,10 @@ func (s *Service) ReopenSprint(ctx context.Context, projectID string, sprintID s
 			sprintID, thunderdome.ItemCategoryDone,
 		)
 		if err != nil {
+			return err
+		}
+
+		if err := restoreDropped(ctx, tx, projectID, sprintID, userID); err != nil {
 			return err
 		}
 
