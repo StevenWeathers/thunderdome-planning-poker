@@ -36,7 +36,7 @@ func TestDraggingItem(t *testing.T) {
 		_, _ = read(watcher)
 
 		require.NoError(t, holder.WriteMessage(1, []byte(drag(itemA, true))))
-		event, err := read(watcher)
+		event, err := readType(watcher, "item_dragging")
 		require.NoError(t, err)
 		assert.Contains(t, event, `"type":"item_dragging"`)
 		assert.Contains(t, event, `"userId":"member"`)
@@ -45,7 +45,7 @@ func TestDraggingItem(t *testing.T) {
 		assert.NoError(t, s.CheckItems(projectID, "member", itemA))
 
 		require.NoError(t, holder.WriteMessage(1, []byte(drag(itemA, false))))
-		event, err = read(watcher)
+		event, err = readType(watcher, "item_dragging")
 		require.NoError(t, err)
 		assert.Contains(t, event, `\"dragging\":false`)
 		assert.NoError(t, s.CheckItems(projectID, "other", itemA))
@@ -58,11 +58,11 @@ func TestDraggingItem(t *testing.T) {
 		_, _ = read(other)
 
 		require.NoError(t, holder.WriteMessage(1, []byte(drag(itemB, true))))
-		_, err := read(other)
+		_, err := readType(other, "item_dragging")
 		require.NoError(t, err)
 
 		require.NoError(t, other.WriteMessage(1, []byte(drag(itemB, true))))
-		event, err := read(other)
+		event, err := readType(other, "event_error")
 		require.NoError(t, err)
 		assert.Contains(t, event, `"type":"event_error"`)
 		assert.Contains(t, event, "ITEM_LOCKED")
@@ -89,7 +89,7 @@ func TestDraggingItem(t *testing.T) {
 		_, _ = read(holder)
 
 		require.NoError(t, holder.WriteMessage(1, []byte(drag("not-an-id", true))))
-		event, err := read(holder)
+		event, err := readType(holder, "event_error")
 		require.NoError(t, err)
 		assert.Contains(t, event, `"type":"event_error"`)
 	})

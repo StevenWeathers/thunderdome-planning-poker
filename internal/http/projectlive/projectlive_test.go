@@ -79,14 +79,18 @@ func read(conn *websocket.Conn) (string, error) {
 	return string(data), err
 }
 
-// readChanged skips presence events, such as a previous test's connection closing, which can arrive first
-func readChanged(conn *websocket.Conn) (string, error) {
+// readType skips other events, such as presence from a previous test's connections closing, which can arrive first
+func readType(conn *websocket.Conn, eventType string) (string, error) {
 	for {
 		event, err := read(conn)
-		if err != nil || strings.Contains(event, `"type":"changed"`) {
+		if err != nil || strings.Contains(event, `"type":"`+eventType+`"`) {
 			return event, err
 		}
 	}
+}
+
+func readChanged(conn *websocket.Conn) (string, error) {
+	return readType(conn, "changed")
 }
 
 func TestProjectLive(t *testing.T) {
