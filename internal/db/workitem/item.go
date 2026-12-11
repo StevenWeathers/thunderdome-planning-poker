@@ -15,7 +15,8 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// projectScope is the scope whose lookups the project offers: its owner, with the owner's parents
+// projectScope is the project's owner, whose lookups, with those of the owner's parents, the project offers along with
+// its own
 func projectScope(ctx context.Context, q querier, projectID string) (thunderdome.ItemScope, error) {
 	var scope thunderdome.ItemScope
 	err := q.QueryRowContext(ctx,
@@ -33,13 +34,19 @@ func projectScope(ctx context.Context, q querier, projectID string) (thunderdome
 	return scope, nil
 }
 
+// projectChain is the project with the parents it inherits from
 func projectChain(ctx context.Context, q querier, projectID string) (chain, error) {
 	scope, err := projectScope(ctx, q, projectID)
 	if err != nil {
 		return chain{}, err
 	}
+	c, err := resolveScope(ctx, q, scope)
+	if err != nil {
+		return chain{}, err
+	}
+	c.projectID, c.level = projectID, levelProject
 
-	return resolveScope(ctx, q, scope)
+	return c, nil
 }
 
 // GetProjectItemLookups gets the types, statuses and priorities of a project, including the hidden ones

@@ -279,6 +279,8 @@ func (s *Service) MoveItemToProject(ctx context.Context, projectID string, itemI
 		if err != nil {
 			return err
 		}
+		// what is made for the move is shared by everything its owner has, not kept by the project
+		c = c.withoutProject()
 
 		// what each entry in use becomes
 		becomes := make(map[thunderdome.ItemLookupKind]map[string]string)

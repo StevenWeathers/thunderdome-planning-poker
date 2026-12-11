@@ -9614,6 +9614,14 @@ type RootTranslation = {
 	 */
 	projectPatternHint: string
 	/**
+	 * W​o​r​k​ ​i​t​e​m​ ​t​y​p​e​s​,​ ​s​t​a​t​u​s​e​s​ ​a​n​d​ ​p​r​i​o​r​i​t​i​e​s
+	 */
+	projectWorkItemsTitle: string
+	/**
+	 * A​d​d​ ​y​o​u​r​ ​o​w​n​ ​f​o​r​ ​t​h​i​s​ ​p​r​o​j​e​c​t​,​ ​h​i​d​e​ ​i​n​h​e​r​i​t​e​d​ ​o​n​e​s​ ​i​t​ ​d​o​e​s​n​'​t​ ​u​s​e​,​ ​a​n​d​ ​s​e​t​ ​i​t​s​ ​w​o​r​k​f​l​o​w​ ​r​u​l​e​s​.​ ​N​o​t​h​i​n​g​ ​c​h​a​n​g​e​s​ ​u​n​t​i​l​ ​y​o​u​ ​d​o​.
+	 */
+	projectWorkItemsHint: string
+	/**
 	 * B​u​r​n​d​o​w​n
 	 */
 	reportBurndown: string
@@ -22129,6 +22137,14 @@ export type TranslationFunctions = {
 	 * Starts with the features this way of working uses. Change them below if needed.
 	 */
 	projectPatternHint: () => LocalizedString
+	/**
+	 * Work item types, statuses and priorities
+	 */
+	projectWorkItemsTitle: () => LocalizedString
+	/**
+	 * Add your own for this project, hide inherited ones it doesn't use, and set its workflow rules. Nothing changes until you do.
+	 */
+	projectWorkItemsHint: () => LocalizedString
 	/**
 	 * Burndown
 	 */

@@ -2403,6 +2403,9 @@ const it: Translation = {
   projectFeaturesSaved: 'Funzionalità salvate.',
   projectFeaturesSaveError: 'Impossibile salvare le funzionalità.',
   projectFeatureOff: 'Questa funzionalità è disattivata per questo progetto.',
+  projectWorkItemsTitle: 'Tipi, stati e priorità degli elementi di lavoro',
+  projectWorkItemsHint:
+    'Aggiungi i tuoi per questo progetto, nascondi quelli ereditati che non usa e imposta le sue regole di flusso di lavoro. Non cambia nulla finché non lo fai.',
   projectPatternScrum: 'Scrum',
   projectPatternKanban: 'Kanban',
   projectPattern: 'Modello',

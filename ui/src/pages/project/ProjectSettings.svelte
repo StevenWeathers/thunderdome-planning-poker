@@ -11,6 +11,7 @@
   import ProjectCodeWebhook from '../../components/project/ProjectCodeWebhook.svelte';
   import ProjectCodeStatusRules from '../../components/project/ProjectCodeStatusRules.svelte';
   import ProjectAutomation from '../../components/project/ProjectAutomation.svelte';
+  import ProjectWorkItemSettings from '../../components/project/ProjectWorkItemSettings.svelte';
   import ProjectBoardSettings from '../../components/project/ProjectBoardSettings.svelte';
   import ProjectWebhooks from '../../components/project/ProjectWebhooks.svelte';
   import ItemTemplateSettings from '../../components/project/ItemTemplateSettings.svelte';
@@ -150,6 +151,8 @@
         <ProjectBoardSettings {xfetch} {notifications} {projectId} />
       {/if}
       <ProjectAutomation {xfetch} {notifications} {projectId} />
+
+      <ProjectWorkItemSettings {xfetch} {notifications} {projectId} paid={meta.paid !== false} />
 
       <ProjectLabels {xfetch} {notifications} {projectId} />
 

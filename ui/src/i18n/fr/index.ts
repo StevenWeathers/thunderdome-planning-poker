@@ -2417,6 +2417,9 @@ const fr: Translation = {
   projectFeaturesSaved: 'Fonctionnalités enregistrées.',
   projectFeaturesSaveError: "Impossible d'enregistrer les fonctionnalités.",
   projectFeatureOff: 'Cette fonctionnalité est désactivée pour ce projet.',
+  projectWorkItemsTitle: 'Types, statuts et priorités des éléments de travail',
+  projectWorkItemsHint:
+    "Ajoutez les vôtres pour ce projet, masquez ceux hérités qu'il n'utilise pas et définissez ses règles de flux de travail. Rien ne change tant que vous ne le faites pas.",
   projectPatternScrum: 'Scrum',
   projectPatternKanban: 'Kanban',
   projectPattern: 'Modèle',

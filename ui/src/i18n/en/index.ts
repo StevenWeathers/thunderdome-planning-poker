@@ -2387,6 +2387,9 @@ const en: BaseTranslation = {
   projectPatternKanban: 'Kanban',
   projectPattern: 'Pattern',
   projectPatternHint: 'Starts with the features this way of working uses. Change them below if needed.',
+  projectWorkItemsTitle: 'Work item types, statuses and priorities',
+  projectWorkItemsHint:
+    "Add your own for this project, hide inherited ones it doesn't use, and set its workflow rules. Nothing changes until you do.",
   reportBurndown: 'Burndown',
   reportBurndownOf: 'Burndown of {name:string}',
   reportVelocity: 'Velocity',
