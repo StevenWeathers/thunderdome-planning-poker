@@ -150,75 +150,80 @@ func (s *Service) GetItemWorkflows(ctx context.Context, scope thunderdome.ItemSc
 func (s *Service) SetItemWorkflow(ctx context.Context, scope thunderdome.ItemScope, workflow thunderdome.ItemWorkflow,
 ) error {
 	return s.changeLookups(ctx, scope, func(tx *sql.Tx, c chain) error {
-		// types and statuses must be ones the scope offers, hidden or not
-		offered := func(table string, id string) (bool, error) {
-			var found bool
-			err := tx.QueryRowContext(ctx,
-				`SELECT EXISTS (SELECT 1 FROM `+table+` l WHERE l.id = $5 AND `+available()+`)`, c.args(id)...,
-			).Scan(&found)
-			if err != nil {
-				return false, fmt.Errorf("check item workflow entry error: %w", err)
-			}
+		return setWorkflow(ctx, tx, c, workflow)
+	})
+}
 
-			return found, nil
-		}
-		ok, err := offered("thunderdome.item_type", workflow.TypeID)
+// setWorkflow replaces the workflow the chain's own scope owns for an item type
+func setWorkflow(ctx context.Context, tx *sql.Tx, c chain, workflow thunderdome.ItemWorkflow) error {
+	// types and statuses must be ones the scope offers, hidden or not
+	offered := func(table string, id string) (bool, error) {
+		var found bool
+		err := tx.QueryRowContext(ctx,
+			`SELECT EXISTS (SELECT 1 FROM `+table+` l WHERE l.id = $5 AND `+available()+`)`, c.args(id)...,
+		).Scan(&found)
 		if err != nil {
-			return err
+			return false, fmt.Errorf("check item workflow entry error: %w", err)
 		}
-		if !ok {
+
+		return found, nil
+	}
+	ok, err := offered("thunderdome.item_type", workflow.TypeID)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return thunderdome.ErrItemWorkflowInvalid
+	}
+	statuses := make([]string, 0, len(workflow.Transitions)*2+len(workflow.Requirements))
+	for _, t := range workflow.Transitions {
+		statuses = append(statuses, t.FromStatusID, t.ToStatusID)
+	}
+	for _, req := range workflow.Requirements {
+		statuses = append(statuses, req.StatusID)
+	}
+	slices.Sort(statuses)
+	for _, id := range slices.Compact(statuses) {
+		if ok, err := offered("thunderdome.item_status", id); err != nil {
+			return err
+		} else if !ok {
 			return thunderdome.ErrItemWorkflowInvalid
 		}
-		statuses := make([]string, 0, len(workflow.Transitions)*2+len(workflow.Requirements))
-		for _, t := range workflow.Transitions {
-			statuses = append(statuses, t.FromStatusID, t.ToStatusID)
-		}
-		for _, req := range workflow.Requirements {
-			statuses = append(statuses, req.StatusID)
-		}
-		slices.Sort(statuses)
-		for _, id := range slices.Compact(statuses) {
-			if ok, err := offered("thunderdome.item_status", id); err != nil {
-				return err
-			} else if !ok {
-				return thunderdome.ErrItemWorkflowInvalid
-			}
-		}
+	}
 
-		owner := c.owner()
-		for _, table := range []string{"item_workflow_transition", "item_workflow_requirement"} {
-			if _, err := tx.ExecContext(ctx,
-				`DELETE FROM thunderdome.`+table+` w WHERE w.type_id = $1 AND `+ownedBy("w", 2),
-				append([]any{workflow.TypeID}, owner...)...,
-			); err != nil {
-				return fmt.Errorf("clear item workflow error: %w", err)
-			}
+	owner := c.owner()
+	for _, table := range []string{"item_workflow_transition", "item_workflow_requirement"} {
+		if _, err := tx.ExecContext(ctx,
+			`DELETE FROM thunderdome.`+table+` w WHERE w.type_id = $1 AND `+ownedBy("w", 2),
+			append([]any{workflow.TypeID}, owner...)...,
+		); err != nil {
+			return fmt.Errorf("clear item workflow error: %w", err)
 		}
-		for _, t := range workflow.Transitions {
+	}
+	for _, t := range workflow.Transitions {
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.item_workflow_transition
+				(organization_id, department_id, team_id, project_id, type_id, from_status_id, to_status_id)
+			VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+			append(slices.Clone(owner), workflow.TypeID, t.FromStatusID, t.ToStatusID)...,
+		); err != nil {
+			return fmt.Errorf("create item workflow transition error: %w", err)
+		}
+	}
+	for _, req := range workflow.Requirements {
+		for _, field := range req.Fields {
 			if _, err := tx.ExecContext(ctx,
-				`INSERT INTO thunderdome.item_workflow_transition
-					(organization_id, department_id, team_id, project_id, type_id, from_status_id, to_status_id)
+				`INSERT INTO thunderdome.item_workflow_requirement
+					(organization_id, department_id, team_id, project_id, type_id, status_id, field)
 				VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-				append(slices.Clone(owner), workflow.TypeID, t.FromStatusID, t.ToStatusID)...,
+				append(slices.Clone(owner), workflow.TypeID, req.StatusID, field)...,
 			); err != nil {
-				return fmt.Errorf("create item workflow transition error: %w", err)
+				return fmt.Errorf("create item workflow requirement error: %w", err)
 			}
 		}
-		for _, req := range workflow.Requirements {
-			for _, field := range req.Fields {
-				if _, err := tx.ExecContext(ctx,
-					`INSERT INTO thunderdome.item_workflow_requirement
-						(organization_id, department_id, team_id, project_id, type_id, status_id, field)
-					VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-					append(slices.Clone(owner), workflow.TypeID, req.StatusID, field)...,
-				); err != nil {
-					return fmt.Errorf("create item workflow requirement error: %w", err)
-				}
-			}
-		}
+	}
 
-		return nil
-	})
+	return nil
 }
 
 // GetProjectItemWorkflows gets the workflows the project's items follow. Without a subscription, where the instance

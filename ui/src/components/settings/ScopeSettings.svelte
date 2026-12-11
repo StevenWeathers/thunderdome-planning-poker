@@ -6,6 +6,7 @@
   import PokerSettings from '../poker/PokerSettings.svelte';
   import RetroSettings from '../retro/RetroSettings.svelte';
   import ItemSettings from '../workitem/ItemSettings.svelte';
+  import ProjectTemplateSettings from '../project/ProjectTemplateSettings.svelte';
   import CustomFieldSettings from '../workitem/CustomFieldSettings.svelte';
   import RetroTagsList from '../retrotag/RetroTagsList.svelte';
   import PersonaTemplatesList from '../personatemplate/PersonaTemplatesList.svelte';
@@ -329,6 +330,10 @@
       {:else}
         <FeatureSubscribeBanner salesPitch={$LL.workItemSettingsSubscribe()} />
       {/if}
+    </div>
+    <!-- templates stay usable and removable after a subscription ends -->
+    <div class="mt-8">
+      <ProjectTemplateSettings {xfetch} {notifications} isEntityAdmin={isAdmin} {apiPrefix} canRename={open} />
     </div>
   {:else if group === 'health-check'}
     <div>

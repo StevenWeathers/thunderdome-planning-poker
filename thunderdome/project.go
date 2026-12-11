@@ -61,6 +61,8 @@ type Project struct {
 	IsPublic bool `json:"isPublic" db:"is_public"`
 	// DisabledFeatures are the features a new project starts with turned off, it is only read when creating
 	DisabledFeatures []string `json:"-" db:"-"`
+	// TemplateID is the project template a new project starts from, it is only read when creating
+	TemplateID string `json:"-" db:"-"`
 	// The owner names are only filled in the listing of all projects
 	OwnerName             string    `json:"ownerName,omitempty"`
 	OwnerOrganizationID   *string   `json:"ownerOrganizationId,omitempty"`

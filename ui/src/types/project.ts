@@ -39,3 +39,17 @@ export type ProjectMeta = {
   department: ProjectOwner | null;
   team: ProjectOwner | null;
 };
+
+/** the setup of a project saved to start other projects from */
+export type ProjectTemplate = {
+  id: string;
+  name: string;
+  /** how many sample work items it holds */
+  itemCount: number;
+  /** the features it starts a project without */
+  disabledFeatures: ProjectFeature[];
+  /** it belongs to a parent of the organization, department or team asked about */
+  inherited: boolean;
+  createdAt: string;
+  updatedAt: string;
+};

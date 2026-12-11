@@ -286,6 +286,7 @@
       toggleCreate={toggleCreateProject}
       handleCreate={handleCreateProject}
       {jiraImport}
+      templatesAvailable={!AppConfig.SubscriptionsEnabled || subscribed || isAdmin}
       {router}
       {organizationId}
       {departmentId}

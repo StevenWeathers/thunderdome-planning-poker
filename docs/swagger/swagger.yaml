@@ -1329,6 +1329,10 @@ definitions:
         type: string
       teamId:
         type: string
+      templateId:
+        description: TemplateID starts a new project from a project template its owner
+          has
+        type: string
     required:
     - name
     type: object
@@ -1668,6 +1672,11 @@ definitions:
       projectKey:
         description: Required to create. It can't be changed afterwards, so an update
           may leave it out
+        type: string
+      templateId:
+        description: |-
+          TemplateID starts a new project from a project template its owner has. Without disabledFeatures, the project
+          gets the template's. Only used when creating.
         type: string
     required:
     - name
@@ -4436,6 +4445,41 @@ definitions:
         type: string
       id:
         type: string
+      name:
+        type: string
+    type: object
+  thunderdome.ProjectTemplate:
+    properties:
+      createdAt:
+        type: string
+      disabledFeatures:
+        description: DisabledFeatures are the project features it starts a project
+          without
+        items:
+          type: string
+        type: array
+      id:
+        type: string
+      inherited:
+        description: Inherited templates belong to a parent of the scope listed
+        type: boolean
+      itemCount:
+        description: ItemCount is how many sample work items it holds
+        type: integer
+      name:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  thunderdome.ProjectTemplateInput:
+    properties:
+      itemIds:
+        description: |-
+          ItemIDs are the sample work items to keep, the project's unarchived ones when empty. The parents of those kept
+          are kept too.
+        items:
+          type: string
+        type: array
       name:
         type: string
     type: object
@@ -11393,6 +11437,145 @@ paths:
       summary: Save Department Item Workflow
       tags:
       - workItem
+  /organizations/{orgId}/departments/{departmentId}/project-templates:
+    get:
+      description: gets the project templates available to a new project of the department,
+        including its organization's
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectTemplate'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Department Project Templates
+      tags:
+      - project
+  /organizations/{orgId}/departments/{departmentId}/project-templates/{templateId}:
+    delete:
+      description: deletes a project template the department owns, the projects made
+        from it are left as they are
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Department Project Template
+      tags:
+      - project
+    put:
+      description: renames a project template the department owns
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      - description: the new name
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.ProjectTemplateInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Rename Department Project Template
+      tags:
+      - project
   /organizations/{orgId}/departments/{departmentId}/projects:
     get:
       description: get list of projects for a department
@@ -15935,6 +16118,129 @@ paths:
       summary: Update Organization Poker Settings
       tags:
       - poker-settings
+  /organizations/{orgId}/project-templates:
+    get:
+      description: gets the project templates available to a new project of the organization
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectTemplate'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Project Templates
+      tags:
+      - project
+  /organizations/{orgId}/project-templates/{templateId}:
+    delete:
+      description: deletes a project template the organization owns, the projects
+        made from it are left as they are
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Organization Project Template
+      tags:
+      - project
+    put:
+      description: renames a project template the organization owns
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      - description: the new name
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.ProjectTemplateInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Rename Organization Project Template
+      tags:
+      - project
   /organizations/{orgId}/projects:
     get:
       description: get list of projects for an organization
@@ -25154,6 +25460,115 @@ paths:
       tags:
       - projects
       - poker
+  /projects/{projectId}/project-templates:
+    post:
+      description: |-
+        saves what the project is set up with as a template of the organization, department or team that owns it. It is
+        a premium feature. A project with more than 100 work items needs itemIds to pick the ones to keep.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the template name and the work items to keep
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.ProjectTemplateInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Project as Template
+      tags:
+      - project
+  /projects/{projectId}/project-templates/{templateId}:
+    put:
+      description: |-
+        saves what the project is set up with over a template of the organization, department or team that owns it, which
+        keeps its name. It is a premium feature.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      - description: the work items to keep
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.ProjectTemplateInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Replace Project Template
+      tags:
+      - project
   /projects/{projectId}/releases:
     get:
       description: get a project's releases with their progress, those upcoming first
@@ -32822,6 +33237,130 @@ paths:
       summary: Update Team Poker Settings
       tags:
       - poker-settings
+  /teams/{teamId}/project-templates:
+    get:
+      description: gets the project templates available to a new project of the team,
+        including those of its department and organization
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectTemplate'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Project Templates
+      tags:
+      - project
+  /teams/{teamId}/project-templates/{templateId}:
+    delete:
+      description: deletes a project template the team owns, the projects made from
+        it are left as they are
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Team Project Template
+      tags:
+      - project
+    put:
+      description: renames a project template the team owns
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      - description: the new name
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.ProjectTemplateInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Rename Team Project Template
+      tags:
+      - project
   /teams/{teamId}/projects:
     get:
       description: get list of projects for a team

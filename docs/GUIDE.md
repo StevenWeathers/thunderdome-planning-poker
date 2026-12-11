@@ -1149,6 +1149,7 @@ owns the project, an individual subscription doesn't count. Without subscription
 | [Attaching files](#attachments) | No | Yes |
 | [Outbound webhooks](#outbound-webhooks) | No | Yes |
 | [Item templates](#item-templates) | No | Yes |
+| [Project templates](#project-templates) | No | Yes |
 | [Intake forms](#intake-forms) | No | Yes |
 | [Custom item types, statuses and priorities](#item-types-statuses-and-priorities) | No | Yes |
 | [Custom fields](#custom-fields) | No | Organization only |
@@ -1181,6 +1182,31 @@ A project belongs to an organization, a department or a team. Open its **Project
   later.
 - Through the API, a new project has every feature on unless the request lists some in `disabledFeatures`.
 
+### Project templates
+
+A project's setup can be saved as a template, for new projects to start from. Under **Save as template** in the
+project's **Settings**, name it and save. Saving needs a subscription of the team or organization that owns the project.
+
+- A template belongs to the organization, department or team that owns the project, and is offered beside Scrum and
+  Kanban when creating a project there or anywhere below it. A department's template is offered to its teams, an
+  organization's to its departments and teams. A team's own template is only offered to that team. When creating a
+  project a template replaces the pattern, and its features can still be ticked or unticked before creating.
+- It holds the features that are on, the backlog statuses and board limits, [automation](#automation), labels,
+  [item templates](#item-templates), the types, statuses and priorities the project made for itself and the ones it
+  hides, workflow rules, and sample work items with their description, type, status, priority, story points, original
+  estimate, labels and hierarchy.
+- It leaves out people, sprints, releases, roadmaps, capacity and dates, comments, history, attachments, images, work
+  logs, links, webhooks, connections, intake forms and sessions. Sample work items start unassigned.
+- A template holds at most 100 sample work items. Saving a project with more asks which to keep, and keeps the parents
+  of the ones chosen.
+- Choose **Replace** beside a template to save the project over it, keeping its name. Admins of the owner can rename
+  and delete its templates from its **Settings**, under work items. Deleting a template doesn't change the projects
+  made from it, and a project keeps no link to its template.
+- Using a template to create a project, and renaming one, also need that subscription. After it ends, saved templates
+  stay listed and can be deleted, but no longer start new projects.
+- Through the API, list the templates at `/project-templates` of an organization, department or team, and save from a
+  project with `POST /api/projects/{projectId}/project-templates`. Pass a template's ID as `templateId` when creating a
+  project. `disabledFeatures` then takes the place of the template's own list when it is sent, even when empty.
 ### Turn off features a Project doesn't use
 
 Under **Features** in the project's **Settings**, project admins can turn off the Board, Backlog, Sprints, Releases,

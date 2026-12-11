@@ -889,7 +889,19 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			router.Handle("POST "+path, a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectCreate()))))
 			router.Handle("PUT "+path+"/{projectId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectUpdate()))))
 			router.Handle("DELETE "+path+"/{projectId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectDelete()))))
+			router.Handle("GET "+prefix+teamPath+"/project-templates", a.userOnly(a.teamUserOnly(a.handleGetTeamProjectTemplates())))
+			router.Handle("PUT "+prefix+teamPath+"/project-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectTemplateUpdate())))))
+			router.Handle("DELETE "+prefix+teamPath+"/project-templates/{templateId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectTemplateDelete()))))
 		}
+
+		// Project templates are saved from a project, kept by the organization, department or team that owns it. Using
+		// and removing one is not a premium feature, so that what a subscription made stays after it ends.
+		router.Handle("GET "+prefix+"/api/organizations/{orgId}/project-templates", a.userOnly(a.orgUserOnly(a.handleGetOrganizationProjectTemplates())))
+		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/project-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationProjectTemplateUpdate()))))
+		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/project-templates/{templateId}", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectTemplateDelete())))
+		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/project-templates", a.userOnly(a.departmentUserOnly(a.handleGetDepartmentProjectTemplates())))
+		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/project-templates/{templateId}", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleDepartmentProjectTemplateUpdate()))))
+		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/project-templates/{templateId}", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectTemplateDelete())))
 
 		// A shared roadmap is read by anyone with its link, the token being the secret
 		router.Handle("GET "+prefix+"/api/shared/roadmaps/{token}", a.handleGetSharedRoadmap())
@@ -1004,6 +1016,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-workflow", projectUser(a.handleGetProjectItemWorkflows()))
 		// the lookups and workflow rules a project sets for itself, below those of its owner
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/item-workflow/{typeId}", projectAdmin(a.handleProjectItemWorkflowSave()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/project-templates", projectAdmin(a.handleProjectTemplateCreate()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/project-templates/{templateId}", projectAdmin(a.handleProjectTemplateReplace()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-lookups", projectAdmin(a.handleGetProjectItemLookups()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/item-lookups/{kind}", projectAdmin(a.handleProjectItemLookupCreate()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/item-lookups/{kind}/{lookupId}", projectAdmin(a.handleProjectItemLookupUpdate()))

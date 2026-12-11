@@ -232,7 +232,20 @@ func (s *Service) CreateProject(ctx context.Context, project *thunderdome.Projec
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	err = scanProject(tx.QueryRowContext(ctx,
+	if err := InsertProject(ctx, tx, project); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("create project commit error: %w", err)
+	}
+
+	return nil
+}
+
+// InsertProject adds a new project, and the features it starts with turned off, in the transaction. It fills the
+// project with the stored values.
+func InsertProject(ctx context.Context, tx *sql.Tx, project *thunderdome.Project) error {
+	err := scanProject(tx.QueryRowContext(ctx,
 		`INSERT INTO thunderdome.project (
 			project_key, name, description, organization_id, department_id, team_id, is_public)
 		VALUES ($1, $2, $3, NULLIF($4, '')::uuid, NULLIF($5, '')::uuid, NULLIF($6, '')::uuid, $7)
@@ -254,9 +267,6 @@ func (s *Service) CreateProject(ctx context.Context, project *thunderdome.Projec
 			project.ID, feature); err != nil {
 			return fmt.Errorf("create project features error: %w", err)
 		}
-	}
-	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("create project commit error: %w", err)
 	}
 
 	return nil

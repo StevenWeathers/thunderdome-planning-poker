@@ -18,13 +18,15 @@ type projectRequestBody struct {
 	IsPublic       *bool   `json:"isPublic"`
 	// DisabledFeatures starts a new project with these features turned off, leaving it out turns none off
 	DisabledFeatures []string `json:"disabledFeatures"`
+	// TemplateID starts a new project from a project template its owner has
+	TemplateID string `json:"templateId"`
 }
 
 // toProject validates the request, which must name at least one entity the project belongs to
 func (b projectRequestBody) toProject(isUpdate bool) (*thunderdome.Project, error) {
 	project, err := scopedProjectRequestBody{
 		ProjectKey: b.ProjectKey, Name: b.Name, Description: b.Description, IsPublic: b.IsPublic,
-		DisabledFeatures: b.DisabledFeatures,
+		DisabledFeatures: b.DisabledFeatures, TemplateID: b.TemplateID,
 	}.toProject(isUpdate)
 	if err != nil {
 		return nil, err
@@ -122,7 +124,7 @@ func (s *Service) handleAdminGetProjects() http.HandlerFunc {
 func (s *Service) handleAdminProjectCreate() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		s.writeAdminProject(w, r, "", func(p *thunderdome.Project) error {
-			return s.ProjectDataSvc.CreateProject(r.Context(), p)
+			return s.createProject(r.Context(), p)
 		})
 	}
 }

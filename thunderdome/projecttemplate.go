@@ -1,0 +1,172 @@
+package thunderdome
+
+import (
+	"errors"
+	"strings"
+	"time"
+	"unicode/utf8"
+)
+
+const (
+	// ProjectTemplateNameMaxLength is the most characters a template's name can have
+	ProjectTemplateNameMaxLength = 60
+	// ProjectTemplateMaxItems is the most sample work items a template holds, so that one small request can't make a
+	// huge project
+	ProjectTemplateMaxItems = 100
+	// ProjectTemplateVersion is the version of the content saved with a template
+	ProjectTemplateVersion = 1
+)
+
+var (
+	// ErrProjectTemplateNotFound is returned when the owner has no such template, or it isn't offered to the project
+	ErrProjectTemplateNotFound = errors.New("PROJECT_TEMPLATE_NOT_FOUND")
+	// ErrProjectTemplateExists is returned when the owner already has a template with the name
+	ErrProjectTemplateExists = errors.New("PROJECT_TEMPLATE_EXISTS")
+	// ErrProjectTemplateInvalid is returned for a template that has no name or a name that is too long, or one made from
+	// a project that isn't the owner's
+	ErrProjectTemplateInvalid = errors.New("PROJECT_TEMPLATE_INVALID")
+	// ErrProjectTemplateTooManyItems is returned when more work items would be kept than a template holds
+	ErrProjectTemplateTooManyItems = errors.New("PROJECT_TEMPLATE_TOO_MANY_ITEMS")
+	// ErrProjectTemplateSubscriptionRequired is returned when a project that isn't subscribed would start from a template
+	ErrProjectTemplateSubscriptionRequired = errors.New("ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED")
+)
+
+// ProjectTemplate is the setup of a project saved to start other projects from. It belongs to the organization,
+// department or team that owned the project it was made from, and to the projects created in it or below it.
+type ProjectTemplate struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// ItemCount is how many sample work items it holds
+	ItemCount int `json:"itemCount"`
+	// DisabledFeatures are the project features it starts a project without
+	DisabledFeatures []string `json:"disabledFeatures"`
+	// Inherited templates belong to a parent of the scope listed
+	Inherited bool      `json:"inherited"`
+	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+// ProjectTemplateInput is what a template is made, or replaced, from
+type ProjectTemplateInput struct {
+	Name string `json:"name"`
+	// ItemIDs are the sample work items to keep, the project's unarchived ones when empty. The parents of those kept
+	// are kept too.
+	ItemIDs []string `json:"itemIds"`
+}
+
+// Normalize tidies the name
+func (i *ProjectTemplateInput) Normalize() error {
+	i.Name = strings.Join(strings.Fields(strings.ToValidUTF8(i.Name, "")), " ")
+	if i.Name == "" || utf8.RuneCountInString(i.Name) > ProjectTemplateNameMaxLength {
+		return ErrProjectTemplateInvalid
+	}
+
+	return i.NormalizeItems()
+}
+
+// NormalizeItems checks the sample work items asked for, which can't be more than a template holds
+func (i *ProjectTemplateInput) NormalizeItems() error {
+	if len(i.ItemIDs) > ProjectTemplateMaxItems {
+		return ErrProjectTemplateTooManyItems
+	}
+
+	return nil
+}
+
+// ProjectTemplateContent is what a template holds, a snapshot of the project it was made from. Entries of the types,
+// statuses and priorities are named by their key, so that they are found again in the project made from it.
+type ProjectTemplateContent struct {
+	Version          int                    `json:"version"`
+	DisabledFeatures []string               `json:"disabledFeatures"`
+	Board            TemplateBoard          `json:"board"`
+	Automation       TemplateAutomation     `json:"automation"`
+	Labels           []ProjectLabelInput    `json:"labels"`
+	ItemTemplates    []TemplateItemTemplate `json:"itemTemplates"`
+	// The entries the project made for itself
+	Types      []TemplateLookup `json:"types"`
+	Statuses   []TemplateLookup `json:"statuses"`
+	Priorities []TemplateLookup `json:"priorities"`
+	// The keys of the entries the project hides for itself
+	Hidden    TemplateHidden     `json:"hidden"`
+	Workflows []TemplateWorkflow `json:"workflows"`
+	Items     []TemplateItem     `json:"items"`
+}
+
+// TemplateBoard is how the project's board was set up. Limits are by category, or by status as "status:<key>".
+type TemplateBoard struct {
+	ColumnMode        string         `json:"columnMode"`
+	HideDoneAfterDays *int           `json:"hideDoneAfterDays"`
+	BacklogStatuses   []string       `json:"backlogStatuses"`
+	Limits            map[string]int `json:"limits"`
+}
+
+// TemplateAutomation is what the project did on its own, without the person new work was assigned to
+type TemplateAutomation struct {
+	ArchiveDoneAfterDays *int `json:"archiveDoneAfterDays"`
+	CloseParentWhenDone  bool `json:"closeParentWhenDone"`
+}
+
+// TemplateLookup is a type, status or priority a project made for itself
+type TemplateLookup struct {
+	Name         string `json:"name"`
+	Description  string `json:"description"`
+	Color        string `json:"color"`
+	SortOrder    int    `json:"sortOrder"`
+	Category     string `json:"category"`
+	NotDelivered bool   `json:"notDelivered"`
+}
+
+// TemplateHidden are the keys of the entries a project hides
+type TemplateHidden struct {
+	Types      []string `json:"types"`
+	Statuses   []string `json:"statuses"`
+	Priorities []string `json:"priorities"`
+}
+
+// TemplateWorkflow is the rules a project set for an item type
+type TemplateWorkflow struct {
+	Type         string                `json:"type"`
+	Transitions  []TemplateTransition  `json:"transitions"`
+	Requirements []TemplateRequirement `json:"requirements"`
+}
+
+// TemplateTransition says an item can move from one status to another
+type TemplateTransition struct {
+	From string `json:"from"`
+	To   string `json:"to"`
+}
+
+// TemplateRequirement lists the fields an item needs to enter a status
+type TemplateRequirement struct {
+	Status string   `json:"status"`
+	Fields []string `json:"fields"`
+}
+
+// TemplateItemTemplate is an item template of the project, which refers to its type and priority by key
+type TemplateItemTemplate struct {
+	Name        string   `json:"name"`
+	Type        string   `json:"type"`
+	Priority    string   `json:"priority"`
+	TitlePrefix string   `json:"titlePrefix"`
+	Description string   `json:"description"`
+	Labels      []string `json:"labels"`
+	StoryPoints string   `json:"storyPoints"`
+	SubItems    []string `json:"subItems"`
+	IsForm      bool     `json:"isForm"`
+	FormIntro   string   `json:"formIntro"`
+	FormFields  []string `json:"formFields"`
+}
+
+// TemplateItem is a sample work item. Parent is the Ref of the item above it, 0 for none, and parents come first.
+type TemplateItem struct {
+	Ref                   int      `json:"ref"`
+	Parent                int      `json:"parent"`
+	Title                 string   `json:"title"`
+	Description           string   `json:"description"`
+	Type                  string   `json:"type"`
+	Status                string   `json:"status"`
+	Priority              string   `json:"priority"`
+	StoryPoints           string   `json:"storyPoints"`
+	OriginalEstimateHours float64  `json:"originalEstimateHours"`
+	Labels                []string `json:"labels"`
+}

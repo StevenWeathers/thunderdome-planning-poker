@@ -909,6 +909,13 @@ type WorkItemDataSvc interface {
 	SetItemWorkflow(ctx context.Context, scope thunderdome.ItemScope, workflow thunderdome.ItemWorkflow) error
 	GetProjectItemWorkflows(ctx context.Context, projectID string) ([]*thunderdome.ItemWorkflow, error)
 
+	ListProjectTemplates(ctx context.Context, scope thunderdome.ItemScope) ([]*thunderdome.ProjectTemplate, error)
+	CreateProjectTemplate(ctx context.Context, projectID string, userID string, input thunderdome.ProjectTemplateInput) (*thunderdome.ProjectTemplate, error)
+	ReplaceProjectTemplate(ctx context.Context, projectID string, templateID string, input thunderdome.ProjectTemplateInput) (*thunderdome.ProjectTemplate, error)
+	UpdateProjectTemplate(ctx context.Context, scope thunderdome.ItemScope, templateID string, name string) (*thunderdome.ProjectTemplate, error)
+	DeleteProjectTemplate(ctx context.Context, scope thunderdome.ItemScope, templateID string) error
+	CreateProjectFromTemplate(ctx context.Context, project *thunderdome.Project, templateID string, userID string, waiveSubscription bool) error
+
 	GetProjectItemLookups(ctx context.Context, projectID string) (*thunderdome.ItemLookups, error)
 	GetItemAssignableUsers(ctx context.Context, projectID string) ([]*thunderdome.ItemAssignee, error)
 	ListItems(ctx context.Context, projectID string, filter thunderdome.ItemFilter, limit int, offset int) ([]*thunderdome.Item, int, error)

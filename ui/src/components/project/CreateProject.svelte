@@ -16,7 +16,7 @@
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
   import type { IssueContainer } from '../../types/integration';
-  import type { ProjectFeature } from '../../types/project';
+  import type { ProjectFeature, ProjectTemplate } from '../../types/project';
 
   interface Props {
     xfetch: ApiClient;
@@ -40,6 +40,8 @@
     jiraImport?: 'available' | 'subscribe';
     /** takes the person to the import once it has started */
     router?: any;
+    /** whether templates may be used, which needs the owner to be subscribed */
+    templatesAvailable?: boolean;
   }
 
   let {
@@ -61,6 +63,7 @@
     inline = false,
     jiraImport,
     router,
+    templatesAvailable = true,
   }: Props = $props();
 
   // a new project starts from a pattern, which only suggests the features that stay on
@@ -69,7 +72,34 @@
 
   function choosePattern(id: string) {
     patternId = id;
+    templateId = '';
     off = [...(projectPatterns.find(pattern => pattern.id === id)?.disabled ?? [])];
+  }
+
+  // a template of the owner, or a parent of it, replaces the pattern. Its features are the ones to start from, and
+  // can still be changed.
+  let templates = $state<ProjectTemplate[]>([]);
+  let templateId = $state('');
+
+  function chooseTemplate(template: ProjectTemplate) {
+    templateId = template.id;
+    patternId = '';
+    off = [...template.disabledFeatures];
+  }
+
+  function loadTemplates() {
+    // the admin page has no owner to ask for templates
+    if (projectId !== '' || apiPrefix === '/api/admin' || !templatesAvailable) {
+      return;
+    }
+    xfetch(`${apiPrefix}/project-templates`)
+      .then(res => res.json())
+      .then(result => {
+        templates = Array.isArray(result.data) ? result.data : [];
+      })
+      .catch(() => {
+        // the patterns are still there to start from
+      });
   }
 
   // a project made to be filled from Jira takes its key and name from it, which can still be changed
@@ -141,9 +171,10 @@
     if (departmentId) body.departmentId = departmentId;
     if (teamId) body.teamId = teamId;
 
-    // a project with everything on doesn't need to say so
+    // a project with everything on doesn't need to say so, unless a template would turn some off
     const disabledFeatures = off.filter(feature => offeredFeatures().includes(feature));
-    if (projectId === '' && disabledFeatures.length > 0) body.disabledFeatures = disabledFeatures;
+    if (projectId === '' && templateId) body.templateId = templateId;
+    if (projectId === '' && (disabledFeatures.length > 0 || templateId)) body.disabledFeatures = disabledFeatures;
 
     const url = projectId !== '' ? `${apiPrefix}/projects/${projectId}` : `${apiPrefix}/projects`;
 
@@ -211,6 +242,7 @@
 
   let focusInput: any;
   onMount(() => {
+    loadTemplates();
     if (!inline) {
       focusInput?.focus();
     }
@@ -322,6 +354,26 @@
             </label>
           {/each}
         </div>
+        {#if templates.length}
+          <div class="flex flex-wrap items-center gap-4" data-testid="project-templates">
+            <span class="font-semibold">{$LL.projectTemplates()}</span>
+            {#each templates as template (template.id)}
+              <label class="flex cursor-pointer items-center gap-2">
+                <input
+                  type="radio"
+                  name="projectPattern"
+                  value={template.id}
+                  checked={templateId === template.id}
+                  onchange={() => chooseTemplate(template)}
+                />
+                {template.name}
+              </label>
+            {/each}
+          </div>
+          {#if templateId}
+            <p class="text-sm text-gray-500 dark:text-gray-400">{$LL.projectTemplateChosenHint()}</p>
+          {/if}
+        {/if}
         <ProjectFeatureList bind:off idPrefix="create-feature" />
       </fieldset>
     {/if}

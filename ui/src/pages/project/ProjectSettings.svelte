@@ -15,6 +15,7 @@
   import ProjectBoardSettings from '../../components/project/ProjectBoardSettings.svelte';
   import ProjectWebhooks from '../../components/project/ProjectWebhooks.svelte';
   import ItemTemplateSettings from '../../components/project/ItemTemplateSettings.svelte';
+  import SaveProjectTemplate from '../../components/project/SaveProjectTemplate.svelte';
   import ProjectLabels from '../../components/project/ProjectLabels.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
@@ -157,6 +158,8 @@
       <ProjectLabels {xfetch} {notifications} {projectId} />
 
       <ItemTemplateSettings {xfetch} {notifications} {projectId} paid={meta.paid !== false} />
+
+      <SaveProjectTemplate {xfetch} {notifications} {projectId} {ownerPrefix} paid={meta.paid !== false} />
 
       {#if AppConfig.FeatureProjectWebhooks}
         <ProjectWebhooks {xfetch} {notifications} {projectId} paid={meta.paid !== false} />
