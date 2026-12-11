@@ -213,3 +213,148 @@ func (s *Service) handleItemCustomFieldsSet() http.HandlerFunc {
 		s.Success(w, r, http.StatusOK, values, nil)
 	}
 }
+
+// handleGetTeamCustomFields lists the custom fields of a team that isn't in an organization
+//
+//	@Summary		Get Team Custom Fields
+//	@Description	lists the custom fields a team outside an organization adds to the work items of its projects. A team
+//	@Description	of an organization has none, it uses the organization's.
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			teamId	path		string	true	"the team ID"
+//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.CustomField}
+//	@Failure		403		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/teams/{teamId}/custom-fields [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/custom-fields [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/custom-fields [get]
+func (s *Service) handleGetTeamCustomFields() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "teamId")
+		if !ok {
+			return
+		}
+
+		fields, err := s.WorkItemDataSvc.ListTeamCustomFields(r.Context(), ids[0])
+		if err != nil {
+			s.workItemFailure(w, r, "list team custom fields", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, fields, nil)
+	}
+}
+
+// handleTeamCustomFieldCreate adds a custom field to a team
+//
+//	@Summary		Create Team Custom Field
+//	@Description	adds a text, number, date, select or checkbox field to the work items of the projects of a team that
+//	@Description	isn't in an organization. A select field offers up to 50 choices, and a team may define up to 50 fields.
+//	@Tags			workItem
+//	@Accept			json
+//	@Produce		json
+//	@Param			teamId	path		string							true	"the team ID"
+//	@Param			field	body		thunderdome.CustomFieldInput	true	"the field"
+//	@Success		201		{object}	standardJsonResponse{data=thunderdome.CustomField}
+//	@Failure		400		{object}	standardJsonResponse{}
+//	@Failure		403		{object}	standardJsonResponse{}
+//	@Failure		409		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/teams/{teamId}/custom-fields [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/custom-fields [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/custom-fields [post]
+func (s *Service) handleTeamCustomFieldCreate() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "teamId")
+		if !ok {
+			return
+		}
+		var body thunderdome.CustomFieldInput
+		if !s.decodeBody(w, r, &body) {
+			return
+		}
+
+		field, err := s.WorkItemDataSvc.CreateTeamCustomField(r.Context(), ids[0], body)
+		if err != nil {
+			s.workItemFailure(w, r, "create team custom field", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusCreated, field, nil)
+	}
+}
+
+// handleTeamCustomFieldUpdate changes a team's custom field
+//
+//	@Summary		Update Team Custom Field
+//	@Description	changes the name, choices and place of a custom field. Its type stays as it is.
+//	@Tags			workItem
+//	@Accept			json
+//	@Produce		json
+//	@Param			teamId	path		string							true	"the team ID"
+//	@Param			fieldId	path		string							true	"the field ID"
+//	@Param			field	body		thunderdome.CustomFieldInput	true	"the field"
+//	@Success		200		{object}	standardJsonResponse{data=thunderdome.CustomField}
+//	@Failure		400		{object}	standardJsonResponse{}
+//	@Failure		403		{object}	standardJsonResponse{}
+//	@Failure		404		{object}	standardJsonResponse{}
+//	@Failure		409		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/teams/{teamId}/custom-fields/{fieldId} [put]
+//	@Router			/organizations/{orgId}/teams/{teamId}/custom-fields/{fieldId} [put]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/custom-fields/{fieldId} [put]
+func (s *Service) handleTeamCustomFieldUpdate() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "teamId", "fieldId")
+		if !ok {
+			return
+		}
+		var body thunderdome.CustomFieldInput
+		if !s.decodeBody(w, r, &body) {
+			return
+		}
+
+		field, err := s.WorkItemDataSvc.UpdateTeamCustomField(r.Context(), ids[0], ids[1], body)
+		if err != nil {
+			s.workItemFailure(w, r, "update team custom field", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, field, nil)
+	}
+}
+
+// handleTeamCustomFieldDelete removes a team's custom field
+//
+//	@Summary		Delete Team Custom Field
+//	@Description	removes a custom field from the team's work items. The values they hold for it are left unread.
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			teamId	path		string	true	"the team ID"
+//	@Param			fieldId	path		string	true	"the field ID"
+//	@Success		200		{object}	standardJsonResponse{}
+//	@Failure		403		{object}	standardJsonResponse{}
+//	@Failure		404		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/teams/{teamId}/custom-fields/{fieldId} [delete]
+//	@Router			/organizations/{orgId}/teams/{teamId}/custom-fields/{fieldId} [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/custom-fields/{fieldId} [delete]
+func (s *Service) handleTeamCustomFieldDelete() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "teamId", "fieldId")
+		if !ok {
+			return
+		}
+
+		if err := s.WorkItemDataSvc.DeleteTeamCustomField(r.Context(), ids[0], ids[1]); err != nil {
+			s.workItemFailure(w, r, "delete team custom field", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}

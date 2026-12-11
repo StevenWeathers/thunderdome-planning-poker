@@ -1152,7 +1152,7 @@ owns the project, an individual subscription doesn't count. Without subscription
 | [Project templates](#project-templates) | No | Yes |
 | [Intake forms](#intake-forms) | No | Yes |
 | [Custom item types, statuses and priorities](#item-types-statuses-and-priorities) | No | Yes |
-| [Custom fields](#custom-fields) | No | Organization only |
+| [Custom fields](#custom-fields) | No | Yes |
 | Inviting people from outside the owning organization or team | No | Yes |
 | [Importing a Jira project](#import-a-jira-project-into-a-project) | No | Yes |
 
@@ -2185,20 +2185,25 @@ access to the project, new work simply goes unassigned.
 ### Custom Fields
 
 Organization admins can add their own fields to the work items of every project in the organization, including those of
-its departments and teams, in **Settings** › **Work items** of the organization. Fields appear in the details panel of
-each work item, below the built in ones.
+its departments and teams, in **Settings** › **Work items** of the organization. A team that isn't in an organization
+defines its own the same way, in its own **Settings** › **Work items**, for all of its projects. Fields appear in the
+details panel of each work item, below the built in ones.
 
 - A field is text (up to 1,000 characters), a number, a date, a choice list (up to 50 choices) or a checkbox. Its name
-  is unique within the organization, and an organization can have up to 50 fields. The type can't be changed once a
+  is unique within the organization or team, which can have up to 50 fields. The type can't be changed once a
   field is created. Fields are shown by their order, then their name.
 - Members who can edit items change the values. Others, and archived items, show them as read only.
 - Removing a field hides the values items hold for it. Renaming a choice leaves the items that had the old one showing
   it until they are changed.
-- Projects owned by a team that isn't in an organization have no custom fields.
-- With subscriptions enabled, defining fields needs an organization subscription. Without one the projects offer no
-  fields, and the values items hold are kept.
+- A team of an organization has no fields of its own, it uses the organization's, so there is one set to look at.
+  If a team with fields joins an organization, its projects show the organization's and the team's are left unused.
+- Deleting a team that isn't in an organization deletes its fields.
+- With subscriptions enabled, defining fields needs a subscription of the organization or team. Without one the
+  projects offer no fields, and the values items hold are kept.
 - The API lists them at `/api/projects/{projectId}/custom-fields` and sets an item's values with
-  `PUT /api/projects/{projectId}/items/{itemId}/custom-fields`. Items include their `customFields`, by field ID.
+  `PUT /api/projects/{projectId}/items/{itemId}/custom-fields`. Items include their `customFields`, by field ID. A team's
+  fields are managed at `/api/teams/{teamId}/custom-fields`, as an organization's are at
+  `/api/organizations/{orgId}/custom-fields`.
 
 ## Languages
 

@@ -984,6 +984,10 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			path := prefix + teamPath
 			router.Handle("GET "+path+"/item-workflow", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamItemWorkflows()))))
 			router.Handle("PUT "+path+"/item-workflow/{typeId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamItemWorkflowSave())))))
+			router.Handle("GET "+path+"/custom-fields", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamCustomFields()))))
+			router.Handle("POST "+path+"/custom-fields", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamCustomFieldCreate())))))
+			router.Handle("PUT "+path+"/custom-fields/{fieldId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamCustomFieldUpdate())))))
+			router.Handle("DELETE "+path+"/custom-fields/{fieldId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamCustomFieldDelete())))))
 			router.Handle("GET "+path+"/item-lookups", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleGetTeamItemLookups()))))
 			router.Handle("POST "+path+"/item-lookups/{kind}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamItemLookupCreate())))))
 			router.Handle("PUT "+path+"/item-lookups/{kind}/{lookupId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamItemLookupUpdate())))))

@@ -3216,6 +3216,7 @@ const en: BaseTranslation = {
   workItemCreateAnother: 'Create another',
   customFields: 'Custom fields',
   customFieldsIntro: 'Custom fields are added to the work items of every project in the organization.',
+  customFieldsIntroTeam: 'Custom fields are added to the work items of every project of the team.',
   customFieldsEmpty: 'No custom fields yet.',
   customFieldsError: 'Failed to load the custom fields.',
   customFieldCreate: 'Add custom field',

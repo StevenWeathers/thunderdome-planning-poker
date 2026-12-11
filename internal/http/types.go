@@ -1018,6 +1018,10 @@ type WorkItemDataSvc interface {
 	CreateOrganizationCustomField(ctx context.Context, organizationID string, input thunderdome.CustomFieldInput) (*thunderdome.CustomField, error)
 	UpdateOrganizationCustomField(ctx context.Context, organizationID string, fieldID string, input thunderdome.CustomFieldInput) (*thunderdome.CustomField, error)
 	DeleteOrganizationCustomField(ctx context.Context, organizationID string, fieldID string) error
+	ListTeamCustomFields(ctx context.Context, teamID string) ([]*thunderdome.CustomField, error)
+	CreateTeamCustomField(ctx context.Context, teamID string, input thunderdome.CustomFieldInput) (*thunderdome.CustomField, error)
+	UpdateTeamCustomField(ctx context.Context, teamID string, fieldID string, input thunderdome.CustomFieldInput) (*thunderdome.CustomField, error)
+	DeleteTeamCustomField(ctx context.Context, teamID string, fieldID string) error
 	GetProjectCustomFields(ctx context.Context, projectID string) ([]*thunderdome.CustomField, error)
 	SetItemCustomFields(ctx context.Context, projectID string, itemID string, values map[string]any) (map[string]any, error)
 

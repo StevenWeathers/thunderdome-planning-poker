@@ -3268,6 +3268,7 @@ const de: Translation = {
   customFields: 'Benutzerdefinierte Felder',
   customFieldsIntro:
     'Benutzerdefinierte Felder werden den Arbeitselementen aller Projekte der Organisation hinzugefügt.',
+  customFieldsIntroTeam: 'Benutzerdefinierte Felder werden den Arbeitselementen aller Projekte des Teams hinzugefügt.',
   customFieldsEmpty: 'Noch keine benutzerdefinierten Felder.',
   customFieldsError: 'Die benutzerdefinierten Felder konnten nicht geladen werden.',
   customFieldCreate: 'Benutzerdefiniertes Feld hinzufügen',

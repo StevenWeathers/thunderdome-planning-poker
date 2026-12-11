@@ -60,7 +60,7 @@ func TestItemCustomFields(t *testing.T) {
 
 	t.Run("an organization has a limited number", func(t *testing.T) {
 		other := insert(`INSERT INTO thunderdome.organization (name) VALUES ('crowded') RETURNING id`)
-		for i := range thunderdome.CustomFieldsMaxPerOrganization {
+		for i := range thunderdome.CustomFieldsMaxPerOwner {
 			_, err := items.CreateOrganizationCustomField(ctx, other, thunderdome.CustomFieldInput{
 				Name: "Field " + string(rune('A'+i/26)) + string(rune('a'+i%26)), Type: thunderdome.CustomFieldText,
 			})
@@ -158,5 +158,125 @@ func TestItemCustomFields(t *testing.T) {
 		fields, err = limited.GetProjectCustomFields(ctx, f.teamProject)
 		require.NoError(t, err)
 		assert.Len(t, fields, 1)
+	})
+}
+
+// A team that isn't in an organization defines the fields of its projects, a team of an organization uses the
+// organization's
+func TestTeamCustomFields(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	limited := &workitem.Service{
+		DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy(), SubscriptionsEnabled: true,
+	}
+	insert := func(query string, args ...any) string { return insertID(t, d, query, args...) }
+	f := newProjectFixture(insert)
+	author := insertUser(t, d)
+
+	lookups, err := items.GetProjectItemLookups(ctx, f.soloProject)
+	require.NoError(t, err)
+	task := findLookup(lookups.Types, "task").ID
+
+	customer, err := items.CreateTeamCustomField(ctx, f.soloTeam,
+		thunderdome.CustomFieldInput{Name: " Customer ", Type: thunderdome.CustomFieldText})
+	require.NoError(t, err)
+
+	t.Run("the team lists its fields, and its projects have them", func(t *testing.T) {
+		listed, err := items.ListTeamCustomFields(ctx, f.soloTeam)
+		require.NoError(t, err)
+		require.Len(t, listed, 1)
+		assert.Equal(t, "Customer", listed[0].Name)
+
+		fields, err := items.GetProjectCustomFields(ctx, f.soloProject)
+		require.NoError(t, err)
+		require.Len(t, fields, 1)
+		assert.Equal(t, customer.ID, fields[0].ID)
+	})
+
+	t.Run("a value is kept on an item of the team's project", func(t *testing.T) {
+		item, err := items.CreateItem(ctx, f.soloProject, author, thunderdome.ItemInput{Title: "t", TypeID: task})
+		require.NoError(t, err)
+		held, err := items.SetItemCustomFields(ctx, f.soloProject, item.ID, map[string]any{customer.ID: "Acme"})
+		require.NoError(t, err)
+		assert.Equal(t, map[string]any{customer.ID: "Acme"}, held)
+	})
+
+	t.Run("organization projects don't see the team's fields, nor do other teams", func(t *testing.T) {
+		fields, err := items.GetProjectCustomFields(ctx, f.teamProject)
+		require.NoError(t, err)
+		assert.Empty(t, fields)
+		other, err := items.ListTeamCustomFields(ctx, f.team)
+		require.NoError(t, err)
+		assert.Empty(t, other)
+	})
+
+	t.Run("a team of an organization can't define its own", func(t *testing.T) {
+		_, err := items.CreateTeamCustomField(ctx, f.team,
+			thunderdome.CustomFieldInput{Name: "Nope", Type: thunderdome.CustomFieldText})
+		assert.ErrorIs(t, err, thunderdome.ErrCustomFieldTeamInOrganization)
+	})
+
+	t.Run("names are unique within the team, but may match the organization's", func(t *testing.T) {
+		_, err := items.CreateTeamCustomField(ctx, f.soloTeam,
+			thunderdome.CustomFieldInput{Name: "customer", Type: thunderdome.CustomFieldNumber})
+		assert.ErrorIs(t, err, thunderdome.ErrCustomFieldExists)
+		_, err = items.CreateOrganizationCustomField(ctx, f.org,
+			thunderdome.CustomFieldInput{Name: "Customer", Type: thunderdome.CustomFieldText})
+		assert.NoError(t, err)
+	})
+
+	t.Run("a team has a limited number", func(t *testing.T) {
+		crowded := insert(`INSERT INTO thunderdome.team (name) VALUES ('crowded') RETURNING id`)
+		for i := range thunderdome.CustomFieldsMaxPerOwner {
+			_, err := items.CreateTeamCustomField(ctx, crowded, thunderdome.CustomFieldInput{
+				Name: "Field " + string(rune('A'+i/26)) + string(rune('a'+i%26)), Type: thunderdome.CustomFieldText,
+			})
+			require.NoError(t, err)
+		}
+		_, err := items.CreateTeamCustomField(ctx, crowded,
+			thunderdome.CustomFieldInput{Name: "One more", Type: thunderdome.CustomFieldText})
+		assert.ErrorIs(t, err, thunderdome.ErrCustomFieldLimitReached)
+	})
+
+	t.Run("a field's name changes but not its type, and another team's can't be touched", func(t *testing.T) {
+		updated, err := items.UpdateTeamCustomField(ctx, f.soloTeam, customer.ID,
+			thunderdome.CustomFieldInput{Name: "Client", Type: thunderdome.CustomFieldNumber})
+		require.NoError(t, err)
+		assert.Equal(t, "Client", updated.Name)
+		assert.Equal(t, thunderdome.CustomFieldText, updated.Type)
+
+		_, err = items.UpdateTeamCustomField(ctx, f.team, customer.ID,
+			thunderdome.CustomFieldInput{Name: "Hijack", Type: thunderdome.CustomFieldText})
+		assert.ErrorIs(t, err, thunderdome.ErrCustomFieldNotFound)
+		assert.ErrorIs(t, items.DeleteTeamCustomField(ctx, f.team, customer.ID), thunderdome.ErrCustomFieldNotFound)
+	})
+
+	t.Run("without a subscription, where one is required, the project has no fields", func(t *testing.T) {
+		fields, err := limited.GetProjectCustomFields(ctx, f.soloProject)
+		require.NoError(t, err)
+		assert.Empty(t, fields)
+
+		insert(`INSERT INTO thunderdome.subscription (user_id, team_id, customer_id, subscription_id, expires, type)
+			VALUES ($1, $2, 'c', 's2', NOW() + INTERVAL '1 day', 'team') RETURNING id`, author, f.soloTeam)
+		fields, err = limited.GetProjectCustomFields(ctx, f.soloProject)
+		require.NoError(t, err)
+		assert.Len(t, fields, 1)
+	})
+
+	t.Run("a deleted field leaves the values held, and deleting the team deletes its fields", func(t *testing.T) {
+		require.NoError(t, items.DeleteTeamCustomField(ctx, f.soloTeam, customer.ID))
+		fields, err := items.GetProjectCustomFields(ctx, f.soloProject)
+		require.NoError(t, err)
+		assert.Empty(t, fields)
+
+		gone := insert(`INSERT INTO thunderdome.team (name) VALUES ('gone') RETURNING id`)
+		_, err = items.CreateTeamCustomField(ctx, gone, thunderdome.CustomFieldInput{Name: "A", Type: thunderdome.CustomFieldText})
+		require.NoError(t, err)
+		_, err = d.DB.Exec(`DELETE FROM thunderdome.team WHERE id = $1`, gone)
+		require.NoError(t, err)
+		var count int
+		require.NoError(t, d.DB.QueryRow(`SELECT COUNT(*) FROM thunderdome.item_custom_field WHERE team_id = $1`, gone).Scan(&count))
+		assert.Zero(t, count)
 	})
 }

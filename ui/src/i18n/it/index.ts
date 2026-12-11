@@ -3254,6 +3254,8 @@ const it: Translation = {
   customFields: 'Campi personalizzati',
   customFieldsIntro:
     "I campi personalizzati vengono aggiunti agli elementi di lavoro di tutti i progetti dell'organizzazione.",
+  customFieldsIntroTeam:
+    'I campi personalizzati vengono aggiunti agli elementi di lavoro di tutti i progetti del team.',
   customFieldsEmpty: 'Nessun campo personalizzato per ora.',
   customFieldsError: 'Impossibile caricare i campi personalizzati.',
   customFieldCreate: 'Aggiungi campo personalizzato',

@@ -52,6 +52,8 @@
 
   const owner = $derived(scope === 'team' ? 'Team' : 'Organization');
   const open = $derived(!AppConfig.SubscriptionsEnabled || subscribed);
+  // a team outside an organization defines its own custom fields, one of an organization uses the organization's
+  const standaloneTeam = $derived(scope === 'team' && !organizationId && !departmentId);
 
   // a department only has settings for work items
   const groups = $derived.by(() => {
@@ -322,9 +324,9 @@
     <div>
       {#if open}
         <ItemSettings {xfetch} {notifications} isEntityAdmin={isAdmin} {apiPrefix} />
-        {#if scope === 'organization'}
+        {#if scope === 'organization' || standaloneTeam}
           <div class="mt-8">
-            <CustomFieldSettings {xfetch} {notifications} isEntityAdmin={isAdmin} {apiPrefix} />
+            <CustomFieldSettings {xfetch} {notifications} isEntityAdmin={isAdmin} {apiPrefix} forTeam={standaloneTeam} />
           </div>
         {/if}
       {:else}

@@ -31,15 +31,30 @@ func scanCustomField(row interface{ Scan(dest ...any) error }) (*thunderdome.Cus
 	return field, nil
 }
 
-func listCustomFields(ctx context.Context, q querier, organizationID string) ([]*thunderdome.CustomField, error) {
+// customFieldOwner is what defines custom fields: an organization, or a team that is not in one
+type customFieldOwner struct {
+	// column of the field table, and the table of the owner itself
+	column, table string
+	id            string
+}
+
+func organizationFields(id string) customFieldOwner {
+	return customFieldOwner{column: "organization_id", table: "thunderdome.organization", id: id}
+}
+
+func teamFields(id string) customFieldOwner {
+	return customFieldOwner{column: "team_id", table: "thunderdome.team", id: id}
+}
+
+func listCustomFields(ctx context.Context, q querier, owner customFieldOwner) ([]*thunderdome.CustomField, error) {
 	fields := make([]*thunderdome.CustomField, 0)
-	if organizationID == "" {
+	if owner.id == "" {
 		return fields, nil
 	}
 
 	rows, err := q.QueryContext(ctx,
-		`SELECT `+customFieldColumns+` FROM thunderdome.item_custom_field WHERE organization_id = $1
-		ORDER BY sort_order, LOWER(name), id`, organizationID)
+		`SELECT `+customFieldColumns+` FROM thunderdome.item_custom_field WHERE `+owner.column+` = $1
+		ORDER BY sort_order, LOWER(name), id`, owner.id)
 	if err != nil {
 		return nil, fmt.Errorf("list custom fields error: %w", err)
 	}
@@ -62,7 +77,12 @@ func listCustomFields(ctx context.Context, q querier, organizationID string) ([]
 // ListOrganizationCustomFields lists the custom fields an organization defines
 func (s *Service) ListOrganizationCustomFields(ctx context.Context, organizationID string,
 ) ([]*thunderdome.CustomField, error) {
-	return listCustomFields(ctx, s.DB, organizationID)
+	return listCustomFields(ctx, s.DB, organizationFields(organizationID))
+}
+
+// ListTeamCustomFields lists the custom fields a team that is not in an organization defines
+func (s *Service) ListTeamCustomFields(ctx context.Context, teamID string) ([]*thunderdome.CustomField, error) {
+	return listCustomFields(ctx, s.DB, teamFields(teamID))
 }
 
 func customFieldWriteError(action string, err error) error {
@@ -82,6 +102,18 @@ func customFieldWriteError(action string, err error) error {
 func (s *Service) CreateOrganizationCustomField(ctx context.Context, organizationID string,
 	input thunderdome.CustomFieldInput,
 ) (*thunderdome.CustomField, error) {
+	return s.createCustomField(ctx, organizationFields(organizationID), input)
+}
+
+// CreateTeamCustomField adds a custom field to a team that is not in an organization, whose projects have no
+// fields otherwise. Teams of an organization use the organization's.
+func (s *Service) CreateTeamCustomField(ctx context.Context, teamID string, input thunderdome.CustomFieldInput,
+) (*thunderdome.CustomField, error) {
+	return s.createCustomField(ctx, teamFields(teamID), input)
+}
+
+func (s *Service) createCustomField(ctx context.Context, owner customFieldOwner, input thunderdome.CustomFieldInput,
+) (*thunderdome.CustomField, error) {
 	if err := input.Normalize(); err != nil {
 		return nil, err
 	}
@@ -99,24 +131,37 @@ func (s *Service) CreateOrganizationCustomField(ctx context.Context, organizatio
 	// held while counting, so that two at once can't pass the limit
 	var id string
 	if err := tx.QueryRowContext(ctx,
-		`SELECT id FROM thunderdome.organization WHERE id = $1 FOR UPDATE`, organizationID,
+		`SELECT id FROM `+owner.table+` WHERE id = $1 FOR UPDATE`, owner.id,
 	).Scan(&id); err != nil {
-		return nil, customFieldWriteError("lock organization", err)
+		return nil, customFieldWriteError("lock custom field owner", err)
+	}
+	if owner.column == "team_id" {
+		// a team of an organization uses the organization's fields, so that there is one set to look at
+		var inOrganization bool
+		if err := tx.QueryRowContext(ctx,
+			`SELECT t.organization_id IS NOT NULL OR t.department_id IS NOT NULL FROM thunderdome.team t WHERE t.id = $1`,
+			owner.id,
+		).Scan(&inOrganization); err != nil {
+			return nil, customFieldWriteError("get team", err)
+		}
+		if inOrganization {
+			return nil, thunderdome.ErrCustomFieldTeamInOrganization
+		}
 	}
 	var count int
 	if err := tx.QueryRowContext(ctx,
-		`SELECT COUNT(*) FROM thunderdome.item_custom_field WHERE organization_id = $1`, organizationID,
+		`SELECT COUNT(*) FROM thunderdome.item_custom_field WHERE `+owner.column+` = $1`, owner.id,
 	).Scan(&count); err != nil {
 		return nil, fmt.Errorf("count custom fields error: %w", err)
 	}
-	if count >= thunderdome.CustomFieldsMaxPerOrganization {
+	if count >= thunderdome.CustomFieldsMaxPerOwner {
 		return nil, thunderdome.ErrCustomFieldLimitReached
 	}
 
 	field, err := scanCustomField(tx.QueryRowContext(ctx,
-		`INSERT INTO thunderdome.item_custom_field (organization_id, name, field_type, options, sort_order)
+		`INSERT INTO thunderdome.item_custom_field (`+owner.column+`, name, field_type, options, sort_order)
 		VALUES ($1, $2, $3, $4, $5) RETURNING `+customFieldColumns,
-		organizationID, input.Name, input.Type, options, input.SortOrder))
+		owner.id, input.Name, input.Type, options, input.SortOrder))
 	if err != nil {
 		return nil, customFieldWriteError("create custom field", err)
 	}
@@ -132,10 +177,23 @@ func (s *Service) CreateOrganizationCustomField(ctx context.Context, organizatio
 func (s *Service) UpdateOrganizationCustomField(ctx context.Context, organizationID string, fieldID string,
 	input thunderdome.CustomFieldInput,
 ) (*thunderdome.CustomField, error) {
+	return s.updateCustomField(ctx, organizationFields(organizationID), fieldID, input)
+}
+
+// UpdateTeamCustomField changes the name, choices and place of a team's custom field. Its type stays as it is.
+func (s *Service) UpdateTeamCustomField(ctx context.Context, teamID string, fieldID string,
+	input thunderdome.CustomFieldInput,
+) (*thunderdome.CustomField, error) {
+	return s.updateCustomField(ctx, teamFields(teamID), fieldID, input)
+}
+
+func (s *Service) updateCustomField(ctx context.Context, owner customFieldOwner, fieldID string,
+	input thunderdome.CustomFieldInput,
+) (*thunderdome.CustomField, error) {
 	var kept thunderdome.CustomFieldType
 	if err := s.DB.QueryRowContext(ctx,
-		`SELECT field_type FROM thunderdome.item_custom_field WHERE organization_id = $1 AND id = $2`,
-		organizationID, fieldID,
+		`SELECT field_type FROM thunderdome.item_custom_field WHERE `+owner.column+` = $1 AND id = $2`,
+		owner.id, fieldID,
 	).Scan(&kept); err != nil {
 		return nil, customFieldWriteError("get custom field", err)
 	}
@@ -150,8 +208,8 @@ func (s *Service) UpdateOrganizationCustomField(ctx context.Context, organizatio
 
 	field, err := scanCustomField(s.DB.QueryRowContext(ctx,
 		`UPDATE thunderdome.item_custom_field SET name = $3, options = $4, sort_order = $5, updated_at = NOW()
-		WHERE organization_id = $1 AND id = $2 RETURNING `+customFieldColumns,
-		organizationID, fieldID, input.Name, options, input.SortOrder))
+		WHERE `+owner.column+` = $1 AND id = $2 RETURNING `+customFieldColumns,
+		owner.id, fieldID, input.Name, options, input.SortOrder))
 	if err != nil {
 		return nil, customFieldWriteError("update custom field", err)
 	}
@@ -161,8 +219,17 @@ func (s *Service) UpdateOrganizationCustomField(ctx context.Context, organizatio
 
 // DeleteOrganizationCustomField removes a custom field. The values items hold for it are left unread.
 func (s *Service) DeleteOrganizationCustomField(ctx context.Context, organizationID string, fieldID string) error {
+	return s.deleteCustomField(ctx, organizationFields(organizationID), fieldID)
+}
+
+// DeleteTeamCustomField removes a team's custom field. The values items hold for it are left unread.
+func (s *Service) DeleteTeamCustomField(ctx context.Context, teamID string, fieldID string) error {
+	return s.deleteCustomField(ctx, teamFields(teamID), fieldID)
+}
+
+func (s *Service) deleteCustomField(ctx context.Context, owner customFieldOwner, fieldID string) error {
 	result, err := s.DB.ExecContext(ctx,
-		`DELETE FROM thunderdome.item_custom_field WHERE organization_id = $1 AND id = $2`, organizationID, fieldID)
+		`DELETE FROM thunderdome.item_custom_field WHERE `+owner.column+` = $1 AND id = $2`, owner.id, fieldID)
 	if err != nil {
 		return fmt.Errorf("delete custom field error: %w", err)
 	}
@@ -173,8 +240,8 @@ func (s *Service) DeleteOrganizationCustomField(ctx context.Context, organizatio
 	return nil
 }
 
-// GetProjectCustomFields lists the custom fields a project's items have: those of the organization it belongs to.
-// Where the instance requires a subscription, a project that has none has no fields, and the values its items hold
+// GetProjectCustomFields lists the custom fields a project's items have: those of the organization it belongs to,
+// or of its team when that is not in one. Where the instance requires a subscription, a project that has none has no fields, and the values its items hold
 // are kept.
 func (s *Service) GetProjectCustomFields(ctx context.Context, projectID string) ([]*thunderdome.CustomField, error) {
 	return s.projectCustomFields(ctx, s.DB, projectID)
@@ -200,7 +267,11 @@ func (s *Service) projectCustomFields(ctx context.Context, q querier, projectID 
 		}
 	}
 
-	return listCustomFields(ctx, q, c.organizationID)
+	if c.organizationID != "" {
+		return listCustomFields(ctx, q, organizationFields(c.organizationID))
+	}
+
+	return listCustomFields(ctx, q, teamFields(c.teamID))
 }
 
 // SetItemCustomFields changes the values of an item's custom fields, by field ID, and returns all it holds. A nil
