@@ -61,7 +61,7 @@
   <title>{title} {project.name} | {$LL.appName()}</title>
 </svelte:head>
 
-<ProjectPageLayout activePage={kind} {projectId} canManage={meta.canManage}>
+<ProjectPageLayout activePage={kind} {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}>
   <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8">
     <nav class="mb-4 text-sm">
       <a

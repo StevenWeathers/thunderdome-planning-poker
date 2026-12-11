@@ -40,10 +40,12 @@ function setup({
   backlogCount = 2,
   backlogStatusIds = [] as string[],
   statuses = [] as any[],
+  disabledFeatures = [] as string[],
 } = {}) {
   const xfetch = vi.fn((url: string, config?: any) => {
     const responses: Record<string, any> = {
-      '/api/projects/p1': { data: { name: 'App' }, meta: { role } },
+      '/api/projects/p1': { data: { name: 'App' }, meta: { role, disabledFeatures } },
+      '/api/projects/p1/items?open=true&limit=1000': { data: [item('7', 's1')], meta: { count: 1 } },
       '/api/projects/p1/item-options': { data: { types: [], statuses, priorities: [] } },
       '/api/projects/p1/board-settings': { data: { columnMode: 'category', backlogStatusIds } },
       '/api/projects/p1/items?backlog=true&stage=ready&limit=1000': { data: [item('5')], meta: { count: 1 } },
@@ -77,6 +79,16 @@ function setup({
 describe('ProjectBacklog', () => {
   beforeEach(() => {
     user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+  });
+
+  it('shows everything unfinished in the backlog when sprints are turned off', async () => {
+    setup({ disabledFeatures: ['sprints'] });
+
+    // including what a sprint was left with
+    await expect.element(page.getByTestId('backlog').getByRole('link', { name: 'APP-7 Item 7' })).toBeVisible();
+    expect(page.getByTestId('sprint-active').query()).toBeNull();
+    expect(page.getByTestId('sprint-create').query()).toBeNull();
+    expect(page.getByTestId('sprints-completed').query()).toBeNull();
   });
 
   it('loads more of a list longer than one request holds', async () => {

@@ -4,6 +4,7 @@
 </script>
 
 <script lang="ts">
+  import { useProjectFeatures } from '../project/projectFeatures';
   import { dndzone } from 'svelte-dnd-action';
   import { ChevronDown, ChevronRight, Clock, Plus, Rocket } from '@lucide/svelte';
   import SelectInput from '../forms/SelectInput.svelte';
@@ -234,6 +235,8 @@
     in_progress: 'bg-blue-500',
     done: 'bg-green-500',
   };
+
+  const featureOn = useProjectFeatures();
 </script>
 
 {#snippet columnHeader(column: BoardColumn)}
@@ -351,7 +354,7 @@
       {#if days !== undefined}
         {@render age(days)}
       {/if}
-      {#if item.releaseName}
+      {#if item.releaseName && featureOn('releases')}
         <span class="inline-flex items-center gap-1" data-testid="item-release">
           <Rocket class="h-3.5 w-3.5" aria-hidden="true" />
           {item.releaseName}

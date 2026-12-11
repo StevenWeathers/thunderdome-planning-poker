@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { useProjectFeatures } from '../project/projectFeatures';
   import { onMount, untrack } from 'svelte';
   import { ExternalLink } from '@lucide/svelte';
   import AssigneeSelect from './AssigneeSelect.svelte';
@@ -161,6 +162,8 @@
   const quiet =
     '[&_input]:!border [&_input]:!border-transparent [&_input]:!bg-transparent [&_input]:!px-2 [&_input]:!py-1 [&_input]:!text-base [&_input]:!text-gray-800 [&_input:hover]:!border-gray-300 dark:[&_input]:!text-gray-200 dark:[&_input:hover]:!border-gray-600';
   const linkClass = 'text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600';
+
+  const featureOn = useProjectFeatures();
 </script>
 
 {#snippet open(href: string, label: string)}
@@ -282,7 +285,7 @@
         </div>
       {/if}
 
-      {#if releaseChoices.length || item.releaseId}
+      {#if featureOn('releases') && (releaseChoices.length || item.releaseId)}
         <div class={rowClass}>
           <dt class={termClass}><label for="fieldRelease">{$LL.workItemRelease()}</label></dt>
           <dd class="flex items-center gap-1">
@@ -310,7 +313,7 @@
         </div>
       {/if}
 
-      {#if sprintChoices.length || item.sprintId}
+      {#if featureOn('sprints') && (sprintChoices.length || item.sprintId)}
         <div class={rowClass}>
           <dt class={termClass}><label for="fieldSprint">{$LL.workItemSprint()}</label></dt>
           <dd class="flex items-center gap-1">
@@ -355,6 +358,7 @@
         </dd>
       </div>
 
+      {#if featureOn('timeTracking')}
       <div class={rowClass}>
         <dt class={termClass}><label for="fieldEstimate">{$LL.workItemOriginalEstimateHours()}</label></dt>
         <dd>
@@ -376,6 +380,8 @@
           {/if}
         </dd>
       </div>
+
+      {/if}
 
       <div class={rowClass}>
         <dt class={termClass}><label for="fieldLabels">{$LL.workItemLabels()}</label></dt>

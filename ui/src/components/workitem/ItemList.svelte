@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { useProjectFeatures } from '../project/projectFeatures';
   import { dndzone } from 'svelte-dnd-action';
   import { GripVertical, ListOrdered, Rocket } from '@lucide/svelte';
   import ItemBadge from './ItemBadge.svelte';
@@ -76,6 +77,8 @@
       onReorder(itemId, reordered[index - 1]?.id ?? '', reordered[index + 1]?.id ?? '');
     }
   }
+
+  const featureOn = useProjectFeatures();
 </script>
 
 <ul
@@ -130,7 +133,7 @@
           <ItemBadge entry={find('statuses', item.statusId)} kind="statuses" />
           <ItemBadge entry={find('priorities', item.priorityId)} kind="priorities" />
           <ItemLabels labels={item.labels ?? []} />
-          {#if showRelease}
+          {#if showRelease && featureOn('releases')}
             {#if item.releaseName}
               <span class="inline-flex items-center gap-1" data-testid="item-release">
                 <Rocket class="h-3.5 w-3.5" aria-hidden="true" />
@@ -138,7 +141,7 @@
               </span>
             {/if}
           {/if}
-          {#if item.sprintName}
+          {#if item.sprintName && featureOn('sprints')}
             <span class="inline-flex items-center gap-1" data-testid="item-sprint">
               <ListOrdered class="h-3.5 w-3.5" aria-hidden="true" />
               {item.sprintName}

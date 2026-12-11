@@ -14,7 +14,22 @@ export type ProjectOwner = {
   canView: boolean;
 };
 
+/** a part of a project its admins can turn off */
+export type ProjectFeature =
+  | 'board'
+  | 'backlog'
+  | 'sprints'
+  | 'releases'
+  | 'timeline'
+  | 'roadmaps'
+  | 'reports'
+  | 'timeTracking'
+  | 'poker'
+  | 'retros'
+  | 'storyboards';
+
 export type ProjectMeta = {
+  disabledFeatures?: ProjectFeature[];
   role: string;
   canManage: boolean;
   /** whether the project gets what needs its owner to be subscribed, undefined from a server that does not say */

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fieldEnabled, useProjectFeatures } from '../project/projectFeatures';
   import { untrack } from 'svelte';
   import Modal from '../global/Modal.svelte';
   import SolidButton from '../global/SolidButton.svelte';
@@ -46,13 +47,15 @@
     // always in the table's order, whichever was chosen first
     onSave(tableColumns.filter(column => chosen.includes(column)));
   }
+
+  const featureOn = useProjectFeatures();
 </script>
 
 <Modal closeModal={toggleClose} ariaLabel={$LL.workItemTableColumns()} widthClasses="md:w-1/2">
   <form onsubmit={onSubmit} class="space-y-4 text-gray-800 dark:text-gray-200">
     <p class="text-lg font-semibold">{$LL.workItemTableColumns()}</p>
     <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-      {#each tableColumns as column (column)}
+      {#each tableColumns.filter(column => fieldEnabled(column, featureOn)) as column (column)}
         <li>
           <label class="flex cursor-pointer items-center gap-2">
             <input

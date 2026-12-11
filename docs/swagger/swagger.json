@@ -22278,6 +22278,76 @@
                 ]
             }
         },
+        "/projects/{projectId}/features": {
+            "put": {
+                "description": "sets which features are turned off for the project: board, backlog, sprints, releases, timeline,\nroadmaps, reports, timeTracking, poker, retros and storyboards. Turning off backlog turns off sprints.\nThis only hides them from the app, their data is kept and their endpoints keep working. The current\nlist is in meta.disabledFeatures of the project. Project admins only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Set Project Features",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the features turned off",
+                        "name": "features",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.ProjectFeatures"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ProjectFeatures"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/images": {
             "post": {
                 "description": "stores a PNG, JPEG, GIF or WebP image sent as the request body, of at most 5 MB, 20000 pixels a side\nand 128 MB once decoded. Images are stored as sent, resize them before uploading. A project holds\n200 MB of images, or 100 MB without a subscription where the instance requires one.",
@@ -55228,6 +55298,17 @@
                 "defaultAssigneeId": {
                     "description": "DefaultAssigneeID is who a new work item is assigned to when nobody is named, empty for nobody",
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.ProjectFeatures": {
+            "type": "object",
+            "properties": {
+                "disabled": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },

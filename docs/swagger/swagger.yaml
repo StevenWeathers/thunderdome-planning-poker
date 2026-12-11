@@ -4338,6 +4338,13 @@ definitions:
           nobody is named, empty for nobody
         type: string
     type: object
+  thunderdome.ProjectFeatures:
+    properties:
+      disabled:
+        items:
+          type: string
+        type: array
+    type: object
   thunderdome.ProjectImport:
     properties:
       baseUrl:
@@ -20597,6 +20604,52 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Project Estimation Scales
+      tags:
+      - project
+  /projects/{projectId}/features:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets which features are turned off for the project: board, backlog, sprints, releases, timeline,
+        roadmaps, reports, timeTracking, poker, retros and storyboards. Turning off backlog turns off sprints.
+        This only hides them from the app, their data is kept and their endpoints keep working. The current
+        list is in meta.disabledFeatures of the project. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the features turned off
+        in: body
+        name: features
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.ProjectFeatures'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectFeatures'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Project Features
       tags:
       - project
   /projects/{projectId}/images:

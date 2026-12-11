@@ -105,7 +105,12 @@
 {/snippet}
 
 {#if owner.kind === 'project'}
-  <ProjectPageLayout activePage="roadmaps" projectId={projectId ?? ''} canManage={info.canManage}>
+  <ProjectPageLayout
+    activePage="roadmaps"
+    projectId={projectId ?? ''}
+    canManage={info.canManage}
+    disabledFeatures={info.disabledFeatures}
+  >
     {@render content()}
   </ProjectPageLayout>
 {:else if owner.kind === 'team'}

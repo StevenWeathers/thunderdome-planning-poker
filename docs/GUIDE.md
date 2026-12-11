@@ -1176,6 +1176,18 @@ A project belongs to an organization, a department or a team. Open its **Project
 - To fill a new project from Jira, tick **Import the issues of a Jira project into it** when creating it, and
   [see below](#import-a-jira-project-into-a-project).
 
+### Turn off features a Project doesn't use
+
+Under **Features** in the project's **Settings**, project admins can turn off the Board, Backlog, Sprints, Releases,
+Timeline, Roadmaps, Reports, Time tracking, Poker Planning, Retros and Storyboards. Everything is on to begin with.
+
+- A feature that is off loses its sidebar link and pages, and its fields elsewhere. For example, without Releases work
+  items have no release field, and without Time tracking there is no logging work or original estimate.
+- Nothing is deleted. Everything comes back when the feature is turned on again.
+- Without Sprints the backlog lists all unfinished work, including what was left in a sprint.
+- Sprints are planned from the Backlog page, so turning off the Backlog turns off Sprints too.
+- This only tidies up the app: the [API](#api-access) for a feature that is off keeps working.
+
 ### Who can open a Project
 
 Organization and department projects are **private** unless made public.

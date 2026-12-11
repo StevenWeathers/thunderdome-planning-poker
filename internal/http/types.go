@@ -1064,6 +1064,7 @@ type ProjectDataSvc interface {
 	IsUserProjectMember(ctx context.Context, userID, projectID string) (bool, string, error)
 	GetProjectScope(ctx context.Context, projectID string) (*thunderdome.ProjectScope, error)
 	GetProjectContext(ctx context.Context, projectID string, userID string) (*thunderdome.ProjectContext, error)
+	SetProjectFeatures(ctx context.Context, projectID string, disabled []string) error
 	GetUserProjects(ctx context.Context, userID string, limit int, offset int) ([]*thunderdome.UserProject, int, error)
 	GetProjectUsers(ctx context.Context, projectID string, limit int, offset int) ([]*thunderdome.ProjectUser, int, error)
 	ProjectAddUser(ctx context.Context, projectID string, userID string, role string) error

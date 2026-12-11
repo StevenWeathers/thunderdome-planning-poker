@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fieldEnabled, useProjectFeatures } from '../project/projectFeatures';
   import { ArrowDown, ArrowUp, ArrowUpDown } from '@lucide/svelte';
   import ItemBadge from './ItemBadge.svelte';
   import ItemAssignees from './ItemAssignees.svelte';
@@ -69,11 +70,16 @@
 
   const day = (moment: string) => new Date(moment).toLocaleDateString();
 
+  const featureOn = useProjectFeatures();
+  // what was chosen of a feature since turned off is left out, and comes back with it
+  const columns = $derived(layout.columns.filter(column => fieldEnabled(column, featureOn)));
+  const groupBy = $derived(fieldEnabled(layout.groupBy, featureOn) ? layout.groupBy : '');
+
   // a row says which group it starts, when the items are grouped
   const rows = $derived.by(() => {
     let previous: string | null = null;
     return items.map(item => {
-      const group = layout.groupBy ? groupOf(item, layout.groupBy, lookups) : null;
+      const group = groupBy ? groupOf(item, groupBy, lookups) : null;
       const id = group ? `${group.empty}|${group.key}` : null;
       const starts = group !== null && id !== previous;
       previous = id;
@@ -86,7 +92,7 @@
   const groupSizes = $derived.by(() => {
     const sizes = new Map<string, number>();
     for (const item of items) {
-      const group = groupOf(item, layout.groupBy, lookups);
+      const group = groupOf(item, groupBy, lookups);
       const id = `${group.empty}|${group.key}`;
       sizes.set(id, (sizes.get(id) ?? 0) + 1);
     }
@@ -109,7 +115,7 @@
     <thead class="border-b border-gray-200 text-xs uppercase text-gray-600 dark:border-gray-700 dark:text-gray-400">
       <tr>
         <th scope="col" class="w-10 px-4 py-2"></th>
-        {#each layout.columns as column (column)}
+        {#each columns as column (column)}
           {@const sort = columnSorts[column]}
           <th scope="col" class="whitespace-nowrap px-3 py-2 text-start" aria-sort={ariaSort(column)}>
             {#if sort}
@@ -142,7 +148,7 @@
       {#each rows as { item, group } (item.id)}
         {#if group}
           <tr class="bg-gray-50 dark:bg-gray-800" data-testid="item-group">
-            <th scope="rowgroup" colspan={layout.columns.length + 1} class="px-4 py-2 text-start font-semibold">
+            <th scope="rowgroup" colspan={columns.length + 1} class="px-4 py-2 text-start font-semibold">
               {group.empty ? emptyLabels[group.empty]() : group.label}
               <span class="ms-1 font-normal text-gray-600 dark:text-gray-400">({groupSizes.get(`${group.empty}|${group.key}`)})</span>
             </th>
@@ -159,7 +165,7 @@
               onchange={event => onSelect(item, event.currentTarget.checked)}
             />
           </td>
-          {#each layout.columns as column (column)}
+          {#each columns as column (column)}
             <td class="px-3 py-2 align-top {column === 'title' ? 'min-w-64' : 'whitespace-nowrap'}">
               {#if column === 'key'}
                 <a

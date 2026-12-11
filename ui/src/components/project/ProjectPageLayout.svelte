@@ -1,7 +1,15 @@
+<script module lang="ts">
+  import type { ProjectFeature } from '../../types/project';
+
+  // what each project was last known to have off, so the links don't come and go while a page loads
+  const known = new Map<string, ProjectFeature[]>();
+</script>
+
 <script lang="ts">
   import { onMount } from 'svelte';
   import SidenavPageLayout, { type PageItem } from '../SidenavPageLayout.svelte';
   import { watchProject } from './projectLive';
+  import { featureEnabled, provideProjectFeatures } from './projectFeatures';
   import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import {
@@ -28,9 +36,37 @@
     projectId: string;
     /** only those who can edit the project have settings */
     canManage?: boolean;
+    /** the features the project has turned off, undefined until it has loaded */
+    disabledFeatures?: ProjectFeature[];
+    /** the feature the page belongs to, when it isn't the one its menu entry is for */
+    feature?: ProjectFeature;
   }
 
-  let { activePage = 'Team', children, projectId, canManage = false }: Props = $props();
+  let { activePage = 'Team', children, projectId, canManage = false, disabledFeatures, feature }: Props = $props();
+
+  const disabled = $derived(disabledFeatures ?? known.get(projectId));
+  $effect(() => {
+    if (disabledFeatures) {
+      known.set(projectId, disabledFeatures);
+    }
+  });
+  const on = (name: ProjectFeature) => featureEnabled(disabled, name);
+  provideProjectFeatures(on);
+
+  const pageFeatures: Record<string, ProjectFeature> = {
+    board: 'board',
+    backlog: 'backlog',
+    releases: 'releases',
+    timeline: 'timeline',
+    roadmaps: 'roadmaps',
+    reports: 'reports',
+    timesheet: 'timeTracking',
+    poker: 'poker',
+    retros: 'retros',
+    storyboards: 'storyboards',
+  };
+  const pageFeature = $derived(feature ?? pageFeatures[activePage]);
+  const turnedOff = $derived(pageFeature !== undefined && !on(pageFeature));
 
   const { FeaturePoker, FeatureRetro, FeatureStoryboard } = AppConfig;
 
@@ -60,70 +96,70 @@
             label: $LL.workItemBoard(),
             path: `${appRoutes.projects}/${projectId}/board`,
             icon: SquareKanban,
-            enabled: true,
+            enabled: on('board'),
           },
           {
             name: 'backlog',
             label: $LL.backlog(),
             path: `${appRoutes.projects}/${projectId}/backlog`,
             icon: ListOrdered,
-            enabled: true,
+            enabled: on('backlog'),
           },
           {
             name: 'releases',
             label: $LL.releases(),
             path: `${appRoutes.projects}/${projectId}/releases`,
             icon: Rocket,
-            enabled: true,
+            enabled: on('releases'),
           },
           {
             name: 'timeline',
             label: $LL.timeline(),
             path: `${appRoutes.projects}/${projectId}/timeline`,
             icon: ChartGantt,
-            enabled: true,
+            enabled: on('timeline'),
           },
           {
             name: 'roadmaps',
             label: $LL.roadmaps(),
             path: `${appRoutes.projects}/${projectId}/roadmaps`,
             icon: Route,
-            enabled: true,
+            enabled: on('roadmaps'),
           },
           {
             name: 'reports',
             label: $LL.reports(),
             path: `${appRoutes.projects}/${projectId}/reports`,
             icon: ChartLine,
-            enabled: true,
+            enabled: on('reports'),
           },
           {
             name: 'timesheet',
             label: $LL.timesheet(),
             path: `${appRoutes.projects}/${projectId}/timesheet`,
             icon: ClipboardClock,
-            enabled: true,
+            enabled: on('timeTracking'),
           },
           {
             name: 'poker',
             label: $LL.battles(),
             path: `${appRoutes.projects}/${projectId}/poker`,
             icon: Vote,
-            enabled: FeaturePoker,
+            enabled: FeaturePoker && on('poker'),
           },
           {
             name: 'retros',
             label: $LL.retros(),
             path: `${appRoutes.projects}/${projectId}/retros`,
             icon: RefreshCcw,
-            enabled: FeatureRetro,
+            enabled: FeatureRetro && on('retros'),
           },
           {
             name: 'storyboards',
             label: $LL.storyboards(),
             path: `${appRoutes.projects}/${projectId}/storyboards`,
             icon: LayoutDashboard,
-            enabled: FeatureStoryboard,
+            enabled: FeatureStoryboard && on('storyboards'),
           },
           {
             name: 'Users',
@@ -145,5 +181,17 @@
 </script>
 
 <SidenavPageLayout {pages} {activePage} menuType="project" expanded={true}>
-  {@render children?.()}
+  {#if turnedOff}
+    <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8 text-gray-800 dark:text-gray-200" data-testid="feature-off">
+      <p class="mb-2 text-lg">{$LL.projectFeatureOff()}</p>
+      {#if canManage}
+        <a
+          class="font-semibold text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
+          href="{appRoutes.projects}/{projectId}/settings">{$LL.projectSettings()}</a
+        >
+      {/if}
+    </div>
+  {:else}
+    {@render children?.()}
+  {/if}
 </SidenavPageLayout>

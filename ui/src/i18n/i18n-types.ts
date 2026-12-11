@@ -9566,6 +9566,38 @@ type RootTranslation = {
 	 */
 	reports: string
 	/**
+	 * F​e​a​t​u​r​e​s
+	 */
+	projectFeaturesTitle: string
+	/**
+	 * T​u​r​n​ ​o​f​f​ ​w​h​a​t​ ​t​h​i​s​ ​p​r​o​j​e​c​t​ ​d​o​e​s​n​'​t​ ​u​s​e​.​ ​N​o​t​h​i​n​g​ ​i​s​ ​d​e​l​e​t​e​d​,​ ​a​n​d​ ​i​t​ ​a​l​l​ ​c​o​m​e​s​ ​b​a​c​k​ ​w​h​e​n​ ​t​u​r​n​e​d​ ​o​n​ ​a​g​a​i​n​.
+	 */
+	projectFeaturesHint: string
+	/**
+	 * S​p​r​i​n​t​s
+	 */
+	projectFeatureSprints: string
+	/**
+	 * T​i​m​e​ ​t​r​a​c​k​i​n​g
+	 */
+	projectFeatureTimeTracking: string
+	/**
+	 * S​p​r​i​n​t​s​ ​a​r​e​ ​p​l​a​n​n​e​d​ ​f​r​o​m​ ​t​h​e​ ​b​a​c​k​l​o​g​,​ ​s​o​ ​n​e​e​d​ ​i​t​ ​o​n​.
+	 */
+	projectFeaturesSprintsHint: string
+	/**
+	 * F​e​a​t​u​r​e​s​ ​s​a​v​e​d​.
+	 */
+	projectFeaturesSaved: string
+	/**
+	 * T​h​e​ ​f​e​a​t​u​r​e​s​ ​c​o​u​l​d​n​'​t​ ​b​e​ ​s​a​v​e​d​.
+	 */
+	projectFeaturesSaveError: string
+	/**
+	 * T​h​i​s​ ​f​e​a​t​u​r​e​ ​i​s​ ​t​u​r​n​e​d​ ​o​f​f​ ​f​o​r​ ​t​h​i​s​ ​p​r​o​j​e​c​t​.
+	 */
+	projectFeatureOff: string
+	/**
 	 * B​u​r​n​d​o​w​n
 	 */
 	reportBurndown: string
@@ -22033,6 +22065,38 @@ export type TranslationFunctions = {
 	 * Reports
 	 */
 	reports: () => LocalizedString
+	/**
+	 * Features
+	 */
+	projectFeaturesTitle: () => LocalizedString
+	/**
+	 * Turn off what this project doesn't use. Nothing is deleted, and it all comes back when turned on again.
+	 */
+	projectFeaturesHint: () => LocalizedString
+	/**
+	 * Sprints
+	 */
+	projectFeatureSprints: () => LocalizedString
+	/**
+	 * Time tracking
+	 */
+	projectFeatureTimeTracking: () => LocalizedString
+	/**
+	 * Sprints are planned from the backlog, so need it on.
+	 */
+	projectFeaturesSprintsHint: () => LocalizedString
+	/**
+	 * Features saved.
+	 */
+	projectFeaturesSaved: () => LocalizedString
+	/**
+	 * The features couldn't be saved.
+	 */
+	projectFeaturesSaveError: () => LocalizedString
+	/**
+	 * This feature is turned off for this project.
+	 */
+	projectFeatureOff: () => LocalizedString
 	/**
 	 * Burndown
 	 */

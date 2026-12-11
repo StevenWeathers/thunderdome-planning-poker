@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { featureEnabled } from '../../components/project/projectFeatures';
   import { onMount } from 'svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
@@ -73,6 +74,8 @@
   // the items under a moved one that could follow it
   let offer = $state<{ itemIds: string[]; sprintId: string; name: string } | null>(null);
 
+  const sprinting = $derived(featureEnabled(meta.disabledFeatures, 'sprints'));
+  const canEstimate = $derived(AppConfig.FeaturePoker && featureEnabled(meta.disabledFeatures, 'poker'));
   const isAdmin = $derived(meta.role === 'ADMIN' || validateUserIsAdmin($user));
   const open = $derived(sprints.filter(sprint => sprint.state !== 'completed'));
   const completed = $derived(sprints.filter(sprint => sprint.state === 'completed'));
@@ -104,7 +107,9 @@
 
     return Promise.all([data('/sprints'), data('/board-settings')])
       .then(async ([result, settings]) => {
-        const found: Sprint[] = result.data;
+        // with sprints off everything unfinished is in the backlog, including what a sprint was left with
+        const found: Sprint[] = sprinting ? result.data : [];
+        const unfinished = sprinting ? 'backlog=true' : 'open=true';
         const statusIds: string[] = settings.data?.backlogStatusIds ?? [];
         const splitting = isSplit(found, statusIds);
         const sections = [
@@ -114,13 +119,13 @@
         ];
         const query = (id: string) => {
           if (id === readySection) {
-            return 'backlog=true&stage=ready';
+            return `${unfinished}&stage=ready`;
           }
           if (id) {
             return `sprintId=${id}`;
           }
 
-          return splitting ? 'backlog=true&stage=backlog' : 'backlog=true';
+          return splitting ? `${unfinished}&stage=backlog` : unfinished;
         };
         const answers = await Promise.all(sections.map(id => loadItems(xfetch, projectPrefix, query(id), wanted[id])));
         if (current !== request) {
@@ -356,7 +361,7 @@
         {name}
         <span class="text-gray-500 dark:text-gray-400">{lists[section]?.count ?? 0}</span>
       </h2>
-      {#if !viewOnly && AppConfig.FeaturePoker && lists[section]?.items.length}
+      {#if !viewOnly && canEstimate && lists[section]?.items.length}
         <HollowButton color="blue" onClick={() => estimate(section, `${projectName} ${name}`)} testid="{id}-game">
           {$LL.gameFromItemsCreate()}
         </HollowButton>
@@ -382,14 +387,14 @@
   <title>{$LL.backlog()} {projectName} | {$LL.appName()}</title>
 </svelte:head>
 
-<ProjectPageLayout activePage="backlog" {projectId} canManage={meta.canManage}>
+<ProjectPageLayout activePage="backlog" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}>
   <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8 text-gray-800 dark:text-gray-200">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
       <h1 class="min-w-0 break-words text-3xl font-semibold font-rajdhani dark:text-white">
         <a class="hover:underline" href="{appRoutes.projects}/{projectId}">{projectName}</a>
         <span class="text-gray-500 dark:text-gray-400">{$LL.backlog()}</span>
       </h1>
-      {#if ready && !viewOnly}
+      {#if ready && !viewOnly && sprinting}
         <SolidButton onClick={() => (showCreate = true)} testid="sprint-create">{$LL.sprintCreate()}</SolidButton>
       {/if}
     </div>
@@ -439,7 +444,7 @@
                   {$LL.sprintStart()}
                 </SolidButton>
               {/if}
-              {#if AppConfig.FeaturePoker && lists[sprint.id]?.items.length}
+              {#if canEstimate && lists[sprint.id]?.items.length}
                 <HollowButton color="blue" onClick={() => estimate(sprint.id, sprint.name)} testid="sprint-game">
                   {$LL.gameFromItemsCreate()}
                 </HollowButton>

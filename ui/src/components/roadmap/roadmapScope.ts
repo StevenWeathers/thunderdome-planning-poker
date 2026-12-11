@@ -1,6 +1,7 @@
 import { appRoutes } from '../../config';
 
 import type { ApiClient } from '../../types/apiclient';
+import type { ProjectFeature } from '../../types/project';
 import type { RoadmapItem } from '../../types/roadmap';
 import { roadmapItemProgress } from './roadmapPlan';
 import type { TimelineRow } from '../timeline/Timeline.svelte';
@@ -68,6 +69,8 @@ export type RoadmapOwnerInfo = {
   name: string;
   /** may create and change roadmaps */
   canManage: boolean;
+  /** the features a project has turned off */
+  disabledFeatures?: ProjectFeature[];
   /** the names of what the owner is in, for the page heading */
   organization?: { id: string; name: string };
   department?: { id: string; name: string };
@@ -84,7 +87,11 @@ export async function loadRoadmapOwner(
 
   switch (owner.kind) {
     case 'project':
-      return { name: data.name, canManage: globalAdmin || meta?.role === 'ADMIN' || !!meta?.canManage };
+      return {
+        name: data.name,
+        canManage: globalAdmin || meta?.role === 'ADMIN' || !!meta?.canManage,
+        disabledFeatures: meta?.disabledFeatures,
+      };
     case 'team':
       return {
         name: data.team.name,
