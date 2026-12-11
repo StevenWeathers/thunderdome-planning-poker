@@ -16,12 +16,15 @@ type projectRequestBody struct {
 	DepartmentID   *string `json:"departmentId"`
 	TeamID         *string `json:"teamId"`
 	IsPublic       *bool   `json:"isPublic"`
+	// DisabledFeatures starts a new project with these features turned off, leaving it out turns none off
+	DisabledFeatures []string `json:"disabledFeatures"`
 }
 
 // toProject validates the request, which must name at least one entity the project belongs to
 func (b projectRequestBody) toProject(isUpdate bool) (*thunderdome.Project, error) {
 	project, err := scopedProjectRequestBody{
 		ProjectKey: b.ProjectKey, Name: b.Name, Description: b.Description, IsPublic: b.IsPublic,
+		DisabledFeatures: b.DisabledFeatures,
 	}.toProject(isUpdate)
 	if err != nil {
 		return nil, err

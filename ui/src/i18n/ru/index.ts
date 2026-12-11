@@ -2381,6 +2381,11 @@ const ru: Translation = {
   projectFeaturesSaved: 'Возможности сохранены.',
   projectFeaturesSaveError: 'Не удалось сохранить возможности.',
   projectFeatureOff: 'Эта возможность отключена в этом проекте.',
+  projectPatternScrum: 'Scrum',
+  projectPatternKanban: 'Канбан',
+  projectPattern: 'Шаблон',
+  projectPatternHint:
+    'Начинается с функций, которые использует этот способ работы. При необходимости измените их ниже.',
   reportBurndown: 'Диаграмма сгорания',
   reportBurndownOf: 'Диаграмма сгорания: {name:string}',
   reportVelocity: 'Скорость команды',

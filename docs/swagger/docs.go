@@ -50996,6 +50996,13 @@ const docTemplate = `{
                 "description": {
                     "type": "string"
                 },
+                "disabledFeatures": {
+                    "description": "DisabledFeatures starts a new project with these features turned off, leaving it out turns none off",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "isPublic": {
                     "type": "boolean"
                 },
@@ -51465,6 +51472,13 @@ const docTemplate = `{
             "properties": {
                 "description": {
                     "type": "string"
+                },
+                "disabledFeatures": {
+                    "description": "DisabledFeatures starts a new project with these features turned off, leaving it out turns none off. Only used\nwhen creating.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
                 "isPublic": {
                     "description": "IsPublic opens an organization or department project to everyone in it, projects are private by default\nAn update that leaves it out keeps the current setting",

@@ -2417,6 +2417,11 @@ const fr: Translation = {
   projectFeaturesSaved: 'Fonctionnalités enregistrées.',
   projectFeaturesSaveError: "Impossible d'enregistrer les fonctionnalités.",
   projectFeatureOff: 'Cette fonctionnalité est désactivée pour ce projet.',
+  projectPatternScrum: 'Scrum',
+  projectPatternKanban: 'Kanban',
+  projectPattern: 'Modèle',
+  projectPatternHint:
+    'Démarre avec les fonctionnalités de cette méthode de travail. Modifiez-les ci-dessous si besoin.',
   reportBurndown: 'Burndown',
   reportBurndownOf: 'Burndown de {name:string}',
   reportVelocity: 'Vélocité',

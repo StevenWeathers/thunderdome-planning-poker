@@ -9598,6 +9598,22 @@ type RootTranslation = {
 	 */
 	projectFeatureOff: string
 	/**
+	 * S​c​r​u​m
+	 */
+	projectPatternScrum: string
+	/**
+	 * K​a​n​b​a​n
+	 */
+	projectPatternKanban: string
+	/**
+	 * P​a​t​t​e​r​n
+	 */
+	projectPattern: string
+	/**
+	 * S​t​a​r​t​s​ ​w​i​t​h​ ​t​h​e​ ​f​e​a​t​u​r​e​s​ ​t​h​i​s​ ​w​a​y​ ​o​f​ ​w​o​r​k​i​n​g​ ​u​s​e​s​.​ ​C​h​a​n​g​e​ ​t​h​e​m​ ​b​e​l​o​w​ ​i​f​ ​n​e​e​d​e​d​.
+	 */
+	projectPatternHint: string
+	/**
 	 * B​u​r​n​d​o​w​n
 	 */
 	reportBurndown: string
@@ -22097,6 +22113,22 @@ export type TranslationFunctions = {
 	 * This feature is turned off for this project.
 	 */
 	projectFeatureOff: () => LocalizedString
+	/**
+	 * Scrum
+	 */
+	projectPatternScrum: () => LocalizedString
+	/**
+	 * Kanban
+	 */
+	projectPatternKanban: () => LocalizedString
+	/**
+	 * Pattern
+	 */
+	projectPattern: () => LocalizedString
+	/**
+	 * Starts with the features this way of working uses. Change them below if needed.
+	 */
+	projectPatternHint: () => LocalizedString
 	/**
 	 * Burndown
 	 */
