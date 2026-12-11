@@ -381,6 +381,8 @@ type ItemFilter struct {
 	Level string
 	// Open lists the unfinished items
 	Open bool
+	// HideOldDone leaves out the done items a board no longer shows, see BoardSettings.HideDoneAfterDays
+	HideOldDone bool
 	// Flagged lists the items that are flagged
 	Flagged bool
 	// RecentFirst orders by when the items last changed, newest first, instead of by rank

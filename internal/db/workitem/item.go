@@ -194,6 +194,22 @@ func (s *Service) addAssignees(ctx context.Context, items []*thunderdome.Item) e
 // unfinished is the condition for an item not having a status that finishes it
 const unfinished = `NOT EXISTS (SELECT 1 FROM thunderdome.item_status s WHERE s.id = i.status_id AND s.category = 'done')`
 
+// notOldDone is the condition for an item not being done work a board hides: that of a completed sprint, or, when it
+// isn't in the running one, done longer ago than the project says. Done since the last move into a done status, or
+// since the item was created when history doesn't say, as for imported items.
+var notOldDone = fmt.Sprintf(`NOT EXISTS (
+	SELECT 1 FROM thunderdome.item_status s
+	LEFT JOIN thunderdome.project_sprint sp ON sp.id = i.sprint_id
+	LEFT JOIN thunderdome.project_setting ps ON ps.project_id = i.project_id
+	CROSS JOIN LATERAL (SELECT COALESCE(ps.board_hide_done_after_days, %d) AS days) hide
+	WHERE s.id = i.status_id AND s.category = 'done' AND (sp.completed_at IS NOT NULL
+		OR (sp.started_at IS NULL AND hide.days > 0 AND COALESCE((
+			SELECT MAX(h.created_at) FROM thunderdome.project_item_history h
+			WHERE h.item_id = i.id AND h.field IN ('%s', '%s') AND h.new_value->0->>'category' = 'done'
+				AND COALESCE(h.old_value->0->>'category', '') <> 'done'
+		), i.created_at) < NOW() - make_interval(days => hide.days))))`,
+	thunderdome.BoardHideDoneDefaultDays, thunderdome.ItemHistoryCreated, thunderdome.ItemHistoryStatus)
+
 // itemOrderTerms are the ORDER BY expressions of each sort, fixed here so that a request never builds SQL. Terms
 // that are empty for some items put those last.
 var itemOrderTerms = map[string][]string{
@@ -297,6 +313,9 @@ func (s *Service) ListItems(ctx context.Context, projectID string, filter thunde
 	}
 	if filter.Open || filter.Backlog {
 		conditions = append(conditions, unfinished)
+	}
+	if filter.HideOldDone {
+		conditions = append(conditions, notOldDone)
 	}
 	if filter.Backlog {
 		conditions = append(conditions,

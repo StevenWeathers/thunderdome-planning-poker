@@ -434,6 +434,7 @@ func (s *Service) handleGetProjectAssignableUsers() http.HandlerFunc {
 //	@Param			archived	query		bool	false	"the archived items instead of the active ones"
 //	@Param			open		query		bool	false	"only unfinished items"
 //	@Param			flagged		query		bool	false	"only flagged items"
+//	@Param			hideOldDone	query		bool	false	"leave out the done items the board hides: those of completed sprints, and others done longer than the board settings say"
 //	@Param			sort		query		string	false	"rank, key, title, type, status, priority, points, assignee, sprint, release, startDate, endDate, created or updated, which alone lists the most recently changed first"
 //	@Param			order		query		string	false	"asc or desc, for the sort"
 //	@Param			groupBy		query		string	false	"type, status, priority, assignee, sprint, release or parent, listed first"
@@ -460,7 +461,7 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 			SprintID: query.Get("sprintId"), Backlog: query.Get("backlog") == "true",
 			Level: query.Get("level"), Open: query.Get("open") == "true",
 			Flagged: query.Get("flagged") == "true", Sort: query.Get("sort"), GroupBy: query.Get("groupBy"),
-			Descending: query.Get("order") == "desc",
+			Descending: query.Get("order") == "desc", HideOldDone: query.Get("hideOldDone") == "true",
 		}
 		if !slices.Contains([]string{"", "asc", "desc"}, query.Get("order")) ||
 			(filter.Sort != "" && !slices.Contains(thunderdome.ItemSorts, filter.Sort)) ||

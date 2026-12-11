@@ -99,6 +99,7 @@ var workItemErrors = []struct {
 	{thunderdome.ErrBoardLimitInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrCodeStatusRuleInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrBoardColumnModeInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrBoardHideDoneInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemViewNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrItemViewInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemViewExists, http.StatusConflict, ECONFLICT},

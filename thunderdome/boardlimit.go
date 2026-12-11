@@ -16,6 +16,17 @@ var ErrBoardLimitInvalid = errors.New("BOARD_LIMIT_INVALID")
 // ErrBoardColumnModeInvalid is returned when a board's columns are to be by something other than category or status
 var ErrBoardColumnModeInvalid = errors.New("BOARD_COLUMN_MODE_INVALID")
 
+// How long done work stays on a board
+const (
+	// BoardHideDoneDefaultDays is how long for a project that never set it
+	BoardHideDoneDefaultDays = 14
+	// BoardHideDoneMaxDays is the longest it can be set to
+	BoardHideDoneMaxDays = 365
+)
+
+// ErrBoardHideDoneInvalid is returned when the days done work stays on a board are not 0 to BoardHideDoneMaxDays
+var ErrBoardHideDoneInvalid = errors.New("BOARD_HIDE_DONE_INVALID")
+
 // BoardColumns are the columns of a project's board, by the category of the statuses they hold
 var BoardColumns = []string{"todo", "in_progress", "done"}
 
@@ -31,15 +42,21 @@ const (
 type BoardSettings struct {
 	// ColumnMode is BoardColumnModeCategory or BoardColumnModeStatus
 	ColumnMode string `json:"columnMode"`
+	// HideDoneAfterDays is how many days a done card stays on the board, 0 for always. Cards of a running sprint stay
+	// until it is completed, and those of a completed sprint are always hidden. Nil leaves it as it is when saving.
+	HideDoneAfterDays *int `json:"hideDoneAfterDays,omitempty"`
 }
 
-// Normalize checks the column mode, which is by category when not given
+// Normalize checks the settings, the column mode being by category when not given
 func (b *BoardSettings) Normalize() error {
 	if b.ColumnMode == "" {
 		b.ColumnMode = BoardColumnModeCategory
 	}
 	if b.ColumnMode != BoardColumnModeCategory && b.ColumnMode != BoardColumnModeStatus {
 		return ErrBoardColumnModeInvalid
+	}
+	if days := b.HideDoneAfterDays; days != nil && (*days < 0 || *days > BoardHideDoneMaxDays) {
+		return ErrBoardHideDoneInvalid
 	}
 
 	return nil

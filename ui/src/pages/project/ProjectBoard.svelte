@@ -163,6 +163,10 @@
       getSprints();
     }
     const query = new URLSearchParams({ limit: String(itemLimit) });
+    // the server leaves them out, so they don't count toward the limit
+    if (!boardView.older) {
+      query.set('hideOldDone', 'true');
+    }
     if (view) {
       query.set('sprintId', view);
     }
@@ -245,7 +249,12 @@
     writeBoardViewToAddress(next);
   }
 
-  function handleQuickFilter(name: 'mine' | 'flagged' | 'unassigned' | 'blocked') {
+  function handleQuickFilter(name: 'mine' | 'flagged' | 'unassigned' | 'blocked' | 'older') {
+    if (name === 'older') {
+      setBoardView({ ...boardView, older: !boardView.older });
+      getItems();
+      return;
+    }
     if (name === 'unassigned' || name === 'blocked') {
       // someone's own cards and nobody's are not both wanted
       setBoardView({ ...boardView, [name]: !boardView[name] });
@@ -433,6 +442,7 @@
         flagged={filters.flagged === 'true'}
         unassigned={boardView.unassigned}
         blocked={boardView.blocked}
+        older={boardView.older}
         onToggle={handleQuickFilter}
       />
     </div>

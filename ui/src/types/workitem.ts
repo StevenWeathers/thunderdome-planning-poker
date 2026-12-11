@@ -372,7 +372,11 @@ export type BoardLimits = Record<string, number>;
 export type BoardColumnMode = 'category' | 'status';
 
 /** how a project's board is laid out */
-export type BoardSettings = { columnMode: BoardColumnMode };
+export type BoardSettings = {
+  columnMode: BoardColumnMode;
+  /** how many days a done card stays on the board, 0 for always; left as it is when not sent */
+  hideDoneAfterDays?: number;
+};
 
 /** how the board's cards are grouped into rows, empty for none */
 export type BoardSwimlane = '' | 'assignee' | 'epic';

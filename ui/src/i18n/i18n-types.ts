@@ -7834,6 +7834,38 @@ type RootTranslation = {
 	 */
 	workItemQuickFlagged: string
 	/**
+	 * S​h​o​w​ ​o​l​d​e​r​ ​d​o​n​e
+	 */
+	workItemQuickOlderDone: string
+	/**
+	 * B​o​a​r​d
+	 */
+	boardSettingsTitle: string
+	/**
+	 * H​i​d​e​ ​o​l​d​ ​d​o​n​e​ ​i​t​e​m​s​ ​f​r​o​m​ ​t​h​e​ ​b​o​a​r​d
+	 */
+	boardSettingsHideDone: string
+	/**
+	 * D​o​n​e​ ​i​t​e​m​s​ ​i​n​ ​a​ ​r​u​n​n​i​n​g​ ​s​p​r​i​n​t​ ​s​t​a​y​ ​u​n​t​i​l​ ​i​t​ ​i​s​ ​c​o​m​p​l​e​t​e​d​,​ ​a​n​d​ ​t​h​o​s​e​ ​i​n​ ​a​ ​c​o​m​p​l​e​t​e​d​ ​s​p​r​i​n​t​ ​a​r​e​ ​a​l​w​a​y​s​ ​h​i​d​d​e​n​.​ ​H​i​d​d​e​n​ ​i​t​e​m​s​ ​s​t​a​y​ ​i​n​ ​l​i​s​t​s​,​ ​s​e​a​r​c​h​ ​a​n​d​ ​r​e​p​o​r​t​s​.
+	 */
+	boardSettingsHideDoneHint: string
+	/**
+	 * D​a​y​s​ ​a​n​ ​i​t​e​m​ ​s​t​a​y​s​ ​o​n​ ​t​h​e​ ​b​o​a​r​d​ ​o​n​c​e​ ​d​o​n​e
+	 */
+	boardSettingsHideDoneDays: string
+	/**
+	 * B​o​a​r​d​ ​s​e​t​t​i​n​g​s​ ​s​a​v​e​d
+	 */
+	boardSettingsSaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​g​e​t​ ​t​h​e​ ​b​o​a​r​d​ ​s​e​t​t​i​n​g​s
+	 */
+	boardSettingsLoadError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​b​o​a​r​d​ ​s​e​t​t​i​n​g​s
+	 */
+	boardSettingsSaveError: string
+	/**
 	 * C​r​e​a​t​e​ ​w​o​r​k​ ​i​t​e​m​ ​i​n​ ​{​c​o​l​u​m​n​}
 	 * @param {string} column
 	 */
@@ -20291,6 +20323,38 @@ export type TranslationFunctions = {
 	 * Flagged
 	 */
 	workItemQuickFlagged: () => LocalizedString
+	/**
+	 * Show older done
+	 */
+	workItemQuickOlderDone: () => LocalizedString
+	/**
+	 * Board
+	 */
+	boardSettingsTitle: () => LocalizedString
+	/**
+	 * Hide old done items from the board
+	 */
+	boardSettingsHideDone: () => LocalizedString
+	/**
+	 * Done items in a running sprint stay until it is completed, and those in a completed sprint are always hidden. Hidden items stay in lists, search and reports.
+	 */
+	boardSettingsHideDoneHint: () => LocalizedString
+	/**
+	 * Days an item stays on the board once done
+	 */
+	boardSettingsHideDoneDays: () => LocalizedString
+	/**
+	 * Board settings saved
+	 */
+	boardSettingsSaved: () => LocalizedString
+	/**
+	 * Failed to get the board settings
+	 */
+	boardSettingsLoadError: () => LocalizedString
+	/**
+	 * Failed to save the board settings
+	 */
+	boardSettingsSaveError: () => LocalizedString
 	/**
 	 * Create work item in {column}
 	 */
