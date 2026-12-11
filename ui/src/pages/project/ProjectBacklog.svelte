@@ -77,6 +77,11 @@
   const completed = $derived(sprints.filter(sprint => sprint.state === 'completed'));
   const active = $derived(sprints.find(sprint => sprint.state === 'active'));
   const planned = $derived(sprints.filter(sprint => sprint.state === 'planned'));
+  const lastStarted = $derived(
+    sprints
+      .filter(sprint => sprint.startedAt)
+      .sort((a, b) => Date.parse(b.startedAt!) - Date.parse(a.startedAt!))[0],
+  );
   // without a sprint to commit work to, its status does: the backlog is split from what is ready to start
   const readySection = 'ready';
   const isSplit = (found: Sprint[], statusIds: string[]) =>
@@ -548,7 +553,7 @@
       />
     {/if}
     {#if starting}
-      <StartSprint sprint={starting} toggleClose={() => (starting = null)} onStart={start} />
+      <StartSprint sprint={starting} previous={lastStarted} toggleClose={() => (starting = null)} onStart={start} />
     {/if}
     {#if completing}
       <CompleteSprint
