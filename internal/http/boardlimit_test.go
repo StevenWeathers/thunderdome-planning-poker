@@ -61,6 +61,10 @@ func TestBoardLimitHandlers(t *testing.T) {
 		{"set settings by status", (*Service).handleSetBoardSettings, `{"columnMode":"status"}`, nil, http.StatusOK, true},
 		{"set settings by category", (*Service).handleSetBoardSettings, `{"columnMode":"category"}`, nil, http.StatusOK, true},
 		{"settings default to category", (*Service).handleSetBoardSettings, `{}`, nil, http.StatusOK, true},
+		{"set how long done cards stay", (*Service).handleSetBoardSettings, `{"columnMode":"category","hideDoneAfterDays":30}`, nil, http.StatusOK, true},
+		{"done cards always stay", (*Service).handleSetBoardSettings, `{"hideDoneAfterDays":0}`, nil, http.StatusOK, true},
+		{"negative days", (*Service).handleSetBoardSettings, `{"hideDoneAfterDays":-1}`, nil, http.StatusBadRequest, false},
+		{"more than a year", (*Service).handleSetBoardSettings, `{"hideDoneAfterDays":366}`, nil, http.StatusBadRequest, false},
 		{"unknown column mode", (*Service).handleSetBoardSettings, `{"columnMode":"swimlane"}`, nil, http.StatusBadRequest, false},
 		{"settings store fails", (*Service).handleSetBoardSettings, `{"columnMode":"status"}`, thunderdome.ErrProjectNotFound, http.StatusNotFound, true},
 		{"unknown column", (*Service).handleSetBoardLimits, `{"blocked":3}`, nil, http.StatusBadRequest, false},
@@ -111,4 +115,10 @@ func TestBoardSettingsNormalize(t *testing.T) {
 
 	settings = thunderdome.BoardSettings{ColumnMode: "Status"}
 	assert.ErrorIs(t, settings.Normalize(), thunderdome.ErrBoardColumnModeInvalid)
+
+	days := thunderdome.BoardHideDoneMaxDays
+	settings = thunderdome.BoardSettings{HideDoneAfterDays: &days}
+	require.NoError(t, settings.Normalize())
+	days++
+	assert.ErrorIs(t, settings.Normalize(), thunderdome.ErrBoardHideDoneInvalid)
 }

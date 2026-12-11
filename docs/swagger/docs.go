@@ -21613,7 +21613,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/board-settings": {
             "get": {
-                "description": "get how the project's board is laid out: with a column for each category of status or for each status",
+                "description": "get how the project's board is laid out: with a column for each category of status or for each status,\nand how many days done cards stay on it",
                 "produces": [
                     "application/json"
                 ],
@@ -21669,7 +21669,7 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "sets how the project's board is laid out, with the columnMode category or status. Limits of the\ncolumns of the other mode are kept. Project admins only.",
+                "description": "sets how the project's board is laid out, with the columnMode category or status. Limits of the\ncolumns of the other mode are kept. hideDoneAfterDays, 0 to 365 with 0 for never, is how long done\ncards stay on the board, and is left as it is when not given. Project admins only.",
                 "consumes": [
                     "application/json"
                 ],
@@ -24346,6 +24346,12 @@ const docTemplate = `{
                         "type": "boolean",
                         "description": "only flagged items",
                         "name": "flagged",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "leave out the done items the board hides: those of completed sprints, and others done longer than the board settings say",
+                        "name": "hideOldDone",
                         "in": "query"
                     },
                     {
@@ -52327,6 +52333,10 @@ const docTemplate = `{
                 "columnMode": {
                     "description": "ColumnMode is BoardColumnModeCategory or BoardColumnModeStatus",
                     "type": "string"
+                },
+                "hideDoneAfterDays": {
+                    "description": "HideDoneAfterDays is how many days a done card stays on the board, 0 for always. Cards of a running sprint stay\nuntil it is completed, and those of a completed sprint are always hidden. Nil leaves it as it is when saving.",
+                    "type": "integer"
                 }
             }
         },

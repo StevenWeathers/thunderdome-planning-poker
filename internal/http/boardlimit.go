@@ -79,7 +79,8 @@ func (s *Service) handleSetBoardLimits() http.HandlerFunc {
 // handleGetBoardSettings gets how a project's board is laid out
 //
 //	@Summary		Get Board Settings
-//	@Description	get how the project's board is laid out: with a column for each category of status or for each status
+//	@Description	get how the project's board is laid out: with a column for each category of status or for each status,
+//	@Description	and how many days done cards stay on it
 //	@Tags			workItem
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
@@ -109,7 +110,8 @@ func (s *Service) handleGetBoardSettings() http.HandlerFunc {
 //
 //	@Summary		Set Board Settings
 //	@Description	sets how the project's board is laid out, with the columnMode category or status. Limits of the
-//	@Description	columns of the other mode are kept. Project admins only.
+//	@Description	columns of the other mode are kept. hideDoneAfterDays, 0 to 365 with 0 for never, is how long done
+//	@Description	cards stay on the board, and is left as it is when not given. Project admins only.
 //	@Tags			workItem
 //	@Accept			json
 //	@Produce		json

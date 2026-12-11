@@ -9,6 +9,7 @@
   import ProjectCodeWebhook from '../../components/project/ProjectCodeWebhook.svelte';
   import ProjectCodeStatusRules from '../../components/project/ProjectCodeStatusRules.svelte';
   import ProjectAutomation from '../../components/project/ProjectAutomation.svelte';
+  import ProjectBoardSettings from '../../components/project/ProjectBoardSettings.svelte';
   import ProjectWebhooks from '../../components/project/ProjectWebhooks.svelte';
   import ItemTemplateSettings from '../../components/project/ItemTemplateSettings.svelte';
   import ProjectLabels from '../../components/project/ProjectLabels.svelte';
@@ -132,6 +133,7 @@
 
       <ProjectCodeWebhook {xfetch} {notifications} {projectId} projectKey={project.projectKey} />
       <ProjectCodeStatusRules {xfetch} {notifications} {projectId} projectKey={project.projectKey} />
+      <ProjectBoardSettings {xfetch} {notifications} {projectId} />
       <ProjectAutomation {xfetch} {notifications} {projectId} />
 
       <ProjectLabels {xfetch} {notifications} {projectId} />

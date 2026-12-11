@@ -75,9 +75,10 @@ func (s *Service) SetBoardLimits(ctx context.Context, projectID string, limits t
 	})
 }
 
-// GetBoardSettings gets how a project's board is laid out, which is by category for a project that never set it
+// GetBoardSettings gets how a project's board is laid out, with the defaults for a project that never set it
 func (s *Service) GetBoardSettings(ctx context.Context, projectID string) (thunderdome.BoardSettings, error) {
-	settings := thunderdome.BoardSettings{ColumnMode: thunderdome.BoardColumnModeCategory}
+	days := thunderdome.BoardHideDoneDefaultDays
+	settings := thunderdome.BoardSettings{ColumnMode: thunderdome.BoardColumnModeCategory, HideDoneAfterDays: &days}
 
 	var exists bool
 	if err := s.DB.QueryRowContext(ctx,
@@ -89,8 +90,9 @@ func (s *Service) GetBoardSettings(ctx context.Context, projectID string) (thund
 	}
 
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT board_column_mode FROM thunderdome.project_setting WHERE project_id = $1`, projectID,
-	).Scan(&settings.ColumnMode)
+		`SELECT board_column_mode, board_hide_done_after_days FROM thunderdome.project_setting WHERE project_id = $1`,
+		projectID,
+	).Scan(&settings.ColumnMode, &days)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return settings, fmt.Errorf("get board settings error: %w", err)
 	}
@@ -102,9 +104,13 @@ func (s *Service) GetBoardSettings(ctx context.Context, projectID string) (thund
 func (s *Service) SetBoardSettings(ctx context.Context, projectID string, settings thunderdome.BoardSettings) error {
 	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
 		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO thunderdome.project_setting (project_id, board_column_mode) VALUES ($1, $2)
-			ON CONFLICT (project_id) DO UPDATE SET board_column_mode = EXCLUDED.board_column_mode, updated_at = NOW()`,
-			projectID, settings.ColumnMode); err != nil {
+			`INSERT INTO thunderdome.project_setting (project_id, board_column_mode, board_hide_done_after_days)
+			VALUES ($1, $2, COALESCE($3::int, $4))
+			ON CONFLICT (project_id) DO UPDATE SET board_column_mode = EXCLUDED.board_column_mode,
+				board_hide_done_after_days = COALESCE($3::int, project_setting.board_hide_done_after_days),
+				updated_at = NOW()`,
+			projectID, settings.ColumnMode, settings.HideDoneAfterDays,
+			thunderdome.BoardHideDoneDefaultDays); err != nil {
 			return fmt.Errorf("set board settings error: %w", err)
 		}
 

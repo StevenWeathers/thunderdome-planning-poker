@@ -2008,8 +2008,20 @@ everyone who has not chosen their own, and through `GET` and `PUT /api/projects/
 - Filter by type, assignee, reporter, parent, label, release or flagged. The board shows up to 1000 items.
 
 **Quick filters** above the filters keep one click away what people look for most: **My items**, **Flagged**,
-**Unassigned** and **Blocked**. They combine with the other filters, and are kept in the address, so a shared link
+**Unassigned**, **Blocked** and **Show older done**. They combine with the other filters, and are kept in the address, so a shared link
 shows the same board.
+
+**Old done items are hidden**, so the **Done** column shows recent work:
+
+- Done items of the active sprint stay until the sprint is completed, and are hidden as soon as it is.
+- Other done items are hidden 14 days after they became done. Items with no record of when, such as imported ones,
+  count from when they were created.
+
+Choose **Show older done** to see them. Nothing is archived: lists, search and reports still include them, and reopening
+a sprint brings its cards back. Project admins change the number of days, from 1 to 365, or turn it off under **Board**
+in the project's settings; items of completed sprints are hidden either way. Through the API this is
+`hideDoneAfterDays` (`0` for never) of the board settings, and
+`GET /api/projects/{projectId}/items` only leaves these items out when asked with `hideOldDone=true`.
 
 **Swimlanes** split the board into rows, **By assignee** or **By epic**. A card with several assignees is in the row of
 the first, and cards with nobody or no parent epic are in the last row. Choose a row's name to hide or show it. A card

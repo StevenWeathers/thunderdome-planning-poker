@@ -8,10 +8,11 @@
     flagged: boolean;
     unassigned: boolean;
     blocked: boolean;
-    onToggle: (name: 'mine' | 'flagged' | 'unassigned' | 'blocked') => void;
+    older: boolean;
+    onToggle: (name: 'mine' | 'flagged' | 'unassigned' | 'blocked' | 'older') => void;
   }
 
-  let { userId, mine, flagged, unassigned, blocked, onToggle }: Props = $props();
+  let { userId, mine, flagged, unassigned, blocked, older, onToggle }: Props = $props();
 
   const filters = $derived(
     [
@@ -19,6 +20,7 @@
       { name: 'unassigned' as const, label: $LL.workItemQuickUnassigned(), on: unassigned, show: true },
       { name: 'blocked' as const, label: $LL.workItemQuickBlocked(), on: blocked, show: true },
       { name: 'flagged' as const, label: $LL.workItemQuickFlagged(), on: flagged, show: true },
+      { name: 'older' as const, label: $LL.workItemQuickOlderDone(), on: older, show: true },
     ].filter(filter => filter.show),
   );
 </script>

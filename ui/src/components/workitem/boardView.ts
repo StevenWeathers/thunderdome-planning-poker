@@ -1,12 +1,14 @@
 import type { BoardColumnMode, BoardSwimlane } from '../../types/workitem';
 
-/** how the board shows its cards, apart from the filters the server applies */
+/** how the board shows its cards, apart from the filters shared with other pages */
 export type BoardView = {
   swimlane: BoardSwimlane;
   /** only the cards nobody has */
   unassigned: boolean;
   /** only the cards something is blocking */
   blocked: boolean;
+  /** also the done cards that are old enough for the board to hide */
+  older: boolean;
   /** the columns this person chose, empty for what the project says */
   columns: '' | BoardColumnMode;
 };
@@ -23,6 +25,7 @@ export function boardViewFromAddress(search: string): BoardView {
     swimlane: swimlanes.includes(swimlane as BoardSwimlane) ? (swimlane as BoardSwimlane) : '',
     unassigned: query.get('unassigned') === 'true',
     blocked: query.get('blocked') === 'true',
+    older: query.get('older') === 'true',
     columns: columnModes.includes(columns as BoardColumnMode) ? (columns as BoardColumnMode) : '',
   };
 }
@@ -34,6 +37,7 @@ export function writeBoardViewToAddress(view: BoardView) {
     swimlane: view.swimlane,
     unassigned: view.unassigned ? 'true' : '',
     blocked: view.blocked ? 'true' : '',
+    older: view.older ? 'true' : '',
     columns: view.columns,
   };
   for (const [name, value] of Object.entries(values)) {
