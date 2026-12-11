@@ -22,6 +22,7 @@ type customFieldStub struct {
 	input  thunderdome.CustomFieldInput
 	values map[string]any
 	org    string
+	team   string
 }
 
 func (s *customFieldStub) CreateOrganizationCustomField(_ context.Context, org string, input thunderdome.CustomFieldInput,
@@ -42,6 +43,29 @@ func (s *customFieldStub) DeleteOrganizationCustomField(context.Context, string,
 }
 
 func (s *customFieldStub) ListOrganizationCustomFields(context.Context, string) ([]*thunderdome.CustomField, error) {
+	return []*thunderdome.CustomField{}, s.err
+}
+
+func (s *customFieldStub) CreateTeamCustomField(_ context.Context, team string, input thunderdome.CustomFieldInput,
+) (*thunderdome.CustomField, error) {
+	s.team, s.input = team, input
+	return &thunderdome.CustomField{Name: input.Name}, s.err
+}
+
+func (s *customFieldStub) UpdateTeamCustomField(_ context.Context, team string, _ string,
+	input thunderdome.CustomFieldInput,
+) (*thunderdome.CustomField, error) {
+	s.team, s.input = team, input
+	return &thunderdome.CustomField{Name: input.Name}, s.err
+}
+
+func (s *customFieldStub) DeleteTeamCustomField(_ context.Context, team string, _ string) error {
+	s.team = team
+	return s.err
+}
+
+func (s *customFieldStub) ListTeamCustomFields(_ context.Context, team string) ([]*thunderdome.CustomField, error) {
+	s.team = team
 	return []*thunderdome.CustomField{}, s.err
 }
 
@@ -89,6 +113,26 @@ func TestCustomFieldHandlers(t *testing.T) {
 		{name: "deleting one that is gone", status: http.StatusNotFound, err: thunderdome.ErrCustomFieldNotFound,
 			handler: (*Service).handleOrganizationCustomFieldDelete},
 		{name: "lists the fields of an organization", status: http.StatusOK, handler: (*Service).handleGetOrganizationCustomFields},
+		{
+			name: "creates a team's field", status: http.StatusCreated, handler: (*Service).handleTeamCustomFieldCreate,
+			body: `{"name":"Customer","type":"text"}`,
+			check: func(t *testing.T, s *customFieldStub) {
+				assert.Equal(t, scopeOrgID, s.team)
+				assert.Equal(t, "Customer", s.input.Name)
+			},
+		},
+		{name: "a team of an organization", status: http.StatusConflict, err: thunderdome.ErrCustomFieldTeamInOrganization,
+			handler: (*Service).handleTeamCustomFieldCreate, body: `{"name":"a","type":"text"}`},
+		{name: "a team's name taken", status: http.StatusConflict, err: thunderdome.ErrCustomFieldExists,
+			handler: (*Service).handleTeamCustomFieldCreate, body: `{"name":"a","type":"text"}`},
+		{name: "updates a team's field", status: http.StatusOK, handler: (*Service).handleTeamCustomFieldUpdate,
+			body:  `{"name":"Client","type":"text"}`,
+			check: func(t *testing.T, s *customFieldStub) { assert.Equal(t, scopeOrgID, s.team) }},
+		{name: "deleting a team's field that is gone", status: http.StatusNotFound, err: thunderdome.ErrCustomFieldNotFound,
+			handler: (*Service).handleTeamCustomFieldDelete},
+		{name: "deletes a team's field", status: http.StatusOK, handler: (*Service).handleTeamCustomFieldDelete},
+		{name: "lists the fields of a team", status: http.StatusOK, handler: (*Service).handleGetTeamCustomFields,
+			check: func(t *testing.T, s *customFieldStub) { assert.Equal(t, scopeOrgID, s.team) }},
 		{name: "lists the fields of a project", status: http.StatusOK, handler: (*Service).handleGetProjectCustomFields},
 		{
 			name: "sets values", status: http.StatusOK, handler: (*Service).handleItemCustomFieldsSet,
@@ -110,6 +154,7 @@ func TestCustomFieldHandlers(t *testing.T) {
 			ctx := context.WithValue(context.Background(), contextKeyUserID, ownerUserID)
 			req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/", strings.NewReader(tt.body))
 			req.SetPathValue("orgId", scopeOrgID)
+			req.SetPathValue("teamId", scopeOrgID)
 			req.SetPathValue("fieldId", scopeLookupID)
 			req.SetPathValue("projectId", scopeProjectID)
 			req.SetPathValue("itemId", scopeItemID)

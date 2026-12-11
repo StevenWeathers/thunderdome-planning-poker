@@ -63,6 +63,7 @@ var workItemErrors = []struct {
 	{thunderdome.ErrCustomFieldValueInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrCustomFieldExists, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrCustomFieldLimitReached, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrCustomFieldTeamInOrganization, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrSessionRecordNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrSessionWorkItemExists, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrSessionWorkItemNotFound, http.StatusNotFound, ENOTFOUND},

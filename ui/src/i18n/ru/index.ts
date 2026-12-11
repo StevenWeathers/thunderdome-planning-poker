@@ -3221,6 +3221,7 @@ const ru: Translation = {
   workItemCreateAnother: 'Создать ещё один',
   customFields: 'Пользовательские поля',
   customFieldsIntro: 'Пользовательские поля добавляются к рабочим элементам всех проектов организации.',
+  customFieldsIntroTeam: 'Пользовательские поля добавляются к рабочим элементам всех проектов команды.',
   customFieldsEmpty: 'Пользовательских полей пока нет.',
   customFieldsError: 'Не удалось загрузить пользовательские поля.',
   customFieldCreate: 'Добавить пользовательское поле',

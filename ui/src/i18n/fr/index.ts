@@ -3271,6 +3271,8 @@ const fr: Translation = {
   customFields: 'Champs personnalisés',
   customFieldsIntro:
     "Les champs personnalisés sont ajoutés aux éléments de travail de tous les projets de l'organisation.",
+  customFieldsIntroTeam:
+    "Les champs personnalisés sont ajoutés aux éléments de travail de tous les projets de l'équipe.",
   customFieldsEmpty: 'Aucun champ personnalisé pour le moment.',
   customFieldsError: 'Échec du chargement des champs personnalisés.',
   customFieldCreate: 'Ajouter un champ personnalisé',

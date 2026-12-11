@@ -88,6 +88,23 @@ describe('ScopeSettings', () => {
     await expect.element(page.getByTestId('settings-group-poker')).toHaveAttribute('aria-current', 'page');
   });
 
+  it('lets a team outside an organization define custom fields, and a team of one use the organization fields', async () => {
+    window.history.replaceState(null, '', '?settings=work-items');
+    const { xfetch } = setup();
+
+    await expect
+      .element(page.getByText('Custom fields are added to the work items of every project of the team.'))
+      .toBeVisible();
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/custom-fields');
+  });
+
+  it("doesn't offer custom fields to a team of an organization", async () => {
+    window.history.replaceState(null, '', '?settings=work-items');
+    setup({ organizationId: 'o1', apiPrefix: '/api/organizations/o1/teams/t1' });
+
+    await expect.element(page.getByTestId('item-settings')).toBeVisible();
+    expect(page.getByText('Custom fields are added to the work items', { exact: false }).query()).toBeNull();
+  });
   it('offers a department only its work items', async () => {
     setup({ scope: 'department', apiPrefix: '/api/organizations/o1/departments/d1', teamId: undefined });
 

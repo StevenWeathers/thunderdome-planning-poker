@@ -22,11 +22,13 @@
     xfetch: ApiClient;
     notifications: NotificationService;
     isEntityAdmin?: boolean;
-    /** the organization's API prefix */
+    /** the API prefix of the organization or team that defines the fields */
     apiPrefix: string;
+    /** the fields are those of a team outside an organization, not of an organization */
+    forTeam?: boolean;
   }
 
-  let { xfetch, notifications, isEntityAdmin = false, apiPrefix }: Props = $props();
+  let { xfetch, notifications, isEntityAdmin = false, apiPrefix, forTeam = false }: Props = $props();
 
   let fields = $state<CustomField[]>([]);
   let form = $state<{ field: CustomField | null } | null>(null);
@@ -81,7 +83,7 @@
       createButtonHandler={() => (form = { field: null })}
       createBtnTestId="custom-field-create"
     />
-    <p class="px-6 pb-3 text-sm text-gray-500 dark:text-gray-400">{$LL.customFieldsIntro()}</p>
+    <p class="px-6 pb-3 text-sm text-gray-500 dark:text-gray-400">{forTeam ? $LL.customFieldsIntroTeam() : $LL.customFieldsIntro()}</p>
     <Table>
       {#snippet header()}
         <tr>

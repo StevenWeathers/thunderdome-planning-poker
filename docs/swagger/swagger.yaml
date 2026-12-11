@@ -13009,6 +13009,193 @@ paths:
       summary: Update Team Color Legend Template
       tags:
       - colorLegendTemplate
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/custom-fields:
+    get:
+      description: |-
+        lists the custom fields a team outside an organization adds to the work items of its projects. A team
+        of an organization has none, it uses the organization's.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.CustomField'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Custom Fields
+      tags:
+      - workItem
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a text, number, date, select or checkbox field to the work items of the projects of a team that
+        isn't in an organization. A select field offers up to 50 choices, and a team may define up to 50 fields.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the field
+        in: body
+        name: field
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.CustomFieldInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CustomField'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Team Custom Field
+      tags:
+      - workItem
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/custom-fields/{fieldId}:
+    delete:
+      description: removes a custom field from the team's work items. The values they
+        hold for it are left unread.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the field ID
+        in: path
+        name: fieldId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Team Custom Field
+      tags:
+      - workItem
+    put:
+      consumes:
+      - application/json
+      description: changes the name, choices and place of a custom field. Its type
+        stays as it is.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the field ID
+        in: path
+        name: fieldId
+        required: true
+        type: string
+      - description: the field
+        in: body
+        name: field
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.CustomFieldInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CustomField'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Team Custom Field
+      tags:
+      - workItem
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/item-lookups:
     get:
       description: get the item types, statuses and priorities available to a team,
@@ -18071,6 +18258,193 @@ paths:
       summary: Update Team Color Legend Template
       tags:
       - colorLegendTemplate
+  /organizations/{orgId}/teams/{teamId}/custom-fields:
+    get:
+      description: |-
+        lists the custom fields a team outside an organization adds to the work items of its projects. A team
+        of an organization has none, it uses the organization's.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.CustomField'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Custom Fields
+      tags:
+      - workItem
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a text, number, date, select or checkbox field to the work items of the projects of a team that
+        isn't in an organization. A select field offers up to 50 choices, and a team may define up to 50 fields.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the field
+        in: body
+        name: field
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.CustomFieldInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CustomField'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Team Custom Field
+      tags:
+      - workItem
+  /organizations/{orgId}/teams/{teamId}/custom-fields/{fieldId}:
+    delete:
+      description: removes a custom field from the team's work items. The values they
+        hold for it are left unread.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the field ID
+        in: path
+        name: fieldId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Team Custom Field
+      tags:
+      - workItem
+    put:
+      consumes:
+      - application/json
+      description: changes the name, choices and place of a custom field. Its type
+        stays as it is.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the field ID
+        in: path
+        name: fieldId
+        required: true
+        type: string
+      - description: the field
+        in: body
+        name: field
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.CustomFieldInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CustomField'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Team Custom Field
+      tags:
+      - workItem
   /organizations/{orgId}/teams/{teamId}/item-lookups:
     get:
       description: get the item types, statuses and priorities available to a team,
@@ -31873,6 +32247,193 @@ paths:
       summary: Update Team Color Legend Template
       tags:
       - colorLegendTemplate
+  /teams/{teamId}/custom-fields:
+    get:
+      description: |-
+        lists the custom fields a team outside an organization adds to the work items of its projects. A team
+        of an organization has none, it uses the organization's.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.CustomField'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Custom Fields
+      tags:
+      - workItem
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a text, number, date, select or checkbox field to the work items of the projects of a team that
+        isn't in an organization. A select field offers up to 50 choices, and a team may define up to 50 fields.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the field
+        in: body
+        name: field
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.CustomFieldInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CustomField'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Team Custom Field
+      tags:
+      - workItem
+  /teams/{teamId}/custom-fields/{fieldId}:
+    delete:
+      description: removes a custom field from the team's work items. The values they
+        hold for it are left unread.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the field ID
+        in: path
+        name: fieldId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Team Custom Field
+      tags:
+      - workItem
+    put:
+      consumes:
+      - application/json
+      description: changes the name, choices and place of a custom field. Its type
+        stays as it is.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the field ID
+        in: path
+        name: fieldId
+        required: true
+        type: string
+      - description: the field
+        in: body
+        name: field
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.CustomFieldInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CustomField'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Team Custom Field
+      tags:
+      - workItem
   /teams/{teamId}/estimation-scales:
     get:
       description: get list of estimation scales for a specific team

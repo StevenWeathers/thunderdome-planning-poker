@@ -3204,6 +3204,7 @@ const fa: Translation = {
   workItemCreateAnother: 'ایجاد مورد دیگر',
   customFields: 'فیلدهای سفارشی',
   customFieldsIntro: 'فیلدهای سفارشی به آیتم‌های کاری همه پروژه‌های سازمان اضافه می‌شوند.',
+  customFieldsIntroTeam: 'فیلدهای سفارشی به آیتم‌های کاری همه پروژه‌های تیم اضافه می‌شوند.',
   customFieldsEmpty: 'هنوز فیلد سفارشی وجود ندارد.',
   customFieldsError: 'بارگذاری فیلدهای سفارشی ناموفق بود.',
   customFieldCreate: 'افزودن فیلد سفارشی',

@@ -21,8 +21,8 @@ const (
 )
 
 const (
-	// CustomFieldsMaxPerOrganization is how many custom fields an organization may define
-	CustomFieldsMaxPerOrganization = 50
+	// CustomFieldsMaxPerOwner is how many custom fields an organization, or a team outside one, may define
+	CustomFieldsMaxPerOwner = 50
 	// CustomFieldNameMaxLength is the longest name of a field or a choice, in characters
 	CustomFieldNameMaxLength = 100
 	// CustomFieldOptionsMax is how many choices a select field may offer
@@ -34,10 +34,13 @@ const (
 )
 
 var (
-	// ErrCustomFieldNotFound is returned when the custom field isn't one the organization has
+	// ErrCustomFieldNotFound is returned when the custom field isn't one the organization or team has
 	ErrCustomFieldNotFound = errors.New("CUSTOM_FIELD_NOT_FOUND")
 	// ErrCustomFieldInvalid is returned when a custom field's name, type or choices are not acceptable
 	ErrCustomFieldInvalid = errors.New("CUSTOM_FIELD_INVALID")
+	// ErrCustomFieldTeamInOrganization is returned when a team of an organization is given fields, which it takes from
+	// the organization
+	ErrCustomFieldTeamInOrganization = errors.New("CUSTOM_FIELD_TEAM_IN_ORGANIZATION")
 	// ErrCustomFieldExists is returned when the organization has a field of the name
 	ErrCustomFieldExists = errors.New("CUSTOM_FIELD_EXISTS")
 	// ErrCustomFieldLimitReached is returned when an organization is at the most fields it may define

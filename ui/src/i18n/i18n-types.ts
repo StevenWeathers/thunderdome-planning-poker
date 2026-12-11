@@ -12822,6 +12822,10 @@ type RootTranslation = {
 	 */
 	customFieldsIntro: string
 	/**
+	 * C​u​s​t​o​m​ ​f​i​e​l​d​s​ ​a​r​e​ ​a​d​d​e​d​ ​t​o​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​s​ ​o​f​ ​e​v​e​r​y​ ​p​r​o​j​e​c​t​ ​o​f​ ​t​h​e​ ​t​e​a​m​.
+	 */
+	customFieldsIntroTeam: string
+	/**
 	 * N​o​ ​c​u​s​t​o​m​ ​f​i​e​l​d​s​ ​y​e​t​.
 	 */
 	customFieldsEmpty: string
@@ -25338,6 +25342,10 @@ export type TranslationFunctions = {
 	 * Custom fields are added to the work items of every project in the organization.
 	 */
 	customFieldsIntro: () => LocalizedString
+	/**
+	 * Custom fields are added to the work items of every project of the team.
+	 */
+	customFieldsIntroTeam: () => LocalizedString
 	/**
 	 * No custom fields yet.
 	 */
