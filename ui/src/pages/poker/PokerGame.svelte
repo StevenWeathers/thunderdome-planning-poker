@@ -21,6 +21,7 @@
   import SubMenu from '../../components/global/SubMenu.svelte';
   import SubMenuItem from '../../components/global/SubMenuItem.svelte';
   import VotingMetrics from '../../components/poker/VotingMetrics.svelte';
+  import RoundHistory from '../../components/poker/RoundHistory.svelte';
   import { getConsensus } from '../../components/poker/consensus';
   import FullpageLoader from '../../components/global/FullpageLoader.svelte';
   import JoinCodeForm from '../../components/global/JoinCodeForm.svelte';
@@ -651,6 +652,11 @@
               users={pokerGame.users}
               averageRounding={pokerGame.pointAverageRounding}
             />
+            <RoundHistory
+              story={pokerGame.plans.find(p => p.id === pokerGame.activePlanId)}
+              users={pokerGame.users}
+              pointValues={points}
+            />
           </div>
         {:else if !viewOnly}
           <div class="flex flex-wrap mb-4 -mx-2 mb-4 lg:mb-6">
@@ -676,6 +682,8 @@
           {notifications}
           {xfetch}
           gameId={pokerGame.id}
+          users={pokerGame.users}
+          pointValues={points}
           {gameOver}
         />
       {/if}

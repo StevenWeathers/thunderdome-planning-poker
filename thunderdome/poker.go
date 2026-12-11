@@ -97,6 +97,14 @@ type Vote struct {
 	VoteValue string `json:"vote"`
 }
 
+// StoryRound is an earlier round of voting on a story, kept when voting restarts
+type StoryRound struct {
+	Round         int       `json:"round"`
+	Votes         []*Vote   `json:"votes"`
+	VoteStartTime time.Time `json:"voteStartTime"`
+	VoteEndTime   time.Time `json:"voteEndTime"`
+}
+
 // Story aka Story structure
 type Story struct {
 	ID                 string    `json:"id"`
@@ -116,6 +124,8 @@ type Story struct {
 	Position           int32     `json:"position"`
 	// VoteTimeExtensionSec is the time added to the vote timer since voting started
 	VoteTimeExtensionSec int `json:"voteTimeExtensionSec"`
+	// PreviousRounds holds the rounds replaced by a revote, oldest first; the current round is Votes
+	PreviousRounds []*StoryRound `json:"previousRounds"`
 }
 
 type EstimationScale struct {

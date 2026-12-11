@@ -7011,6 +7011,19 @@ type RootTranslation = {
 	 */
 	asyncRevoting: string
 	/**
+	 * R​o​u​n​d​ ​{​r​o​u​n​d​}
+	 * @param {unknown} round
+	 */
+	pokerRoundLabel: RequiredParams<'round'>
+	/**
+	 * V​o​t​i​n​g​ ​r​o​u​n​d​s
+	 */
+	pokerRoundHistory: string
+	/**
+	 * n​o​ ​v​o​t​e​s
+	 */
+	pokerRoundNoVotes: string
+	/**
 	 * {​v​o​t​e​d​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​v​o​t​e​d
 	 * @param {unknown} total
 	 * @param {unknown} voted
@@ -19825,6 +19838,18 @@ export type TranslationFunctions = {
 	 * Revoting
 	 */
 	asyncRevoting: () => LocalizedString
+	/**
+	 * Round {round}
+	 */
+	pokerRoundLabel: (arg: { round: unknown }) => LocalizedString
+	/**
+	 * Voting rounds
+	 */
+	pokerRoundHistory: () => LocalizedString
+	/**
+	 * no votes
+	 */
+	pokerRoundNoVotes: () => LocalizedString
 	/**
 	 * {voted} of {total} voted
 	 */

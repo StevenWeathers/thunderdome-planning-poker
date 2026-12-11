@@ -39,6 +39,7 @@ export type PokerStory = {
   voteEndTime: Date;
   voteStartTime: Date;
   voteTimeExtensionSec?: number;
+  previousRounds?: Array<PokerStoryRound>;
   votes: Array<PokerStoryVote>;
   position: number;
 };
@@ -57,4 +58,11 @@ export type PokerUser = {
   name: string;
   rank: string;
   spectator: boolean;
+};
+
+export type PokerStoryRound = {
+  round: number;
+  votes: Array<PokerStoryVote>;
+  voteStartTime: Date;
+  voteEndTime: Date;
 };

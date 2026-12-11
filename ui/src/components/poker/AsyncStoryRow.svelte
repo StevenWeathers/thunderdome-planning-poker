@@ -16,6 +16,7 @@
   import SolidButton from '../global/SolidButton.svelte';
   import AsyncPointsForm from './AsyncPointsForm.svelte';
   import VoteTimer from './VoteTimer.svelte';
+  import RoundHistory from './RoundHistory.svelte';
   import { linksInNewTab } from './linksInNewTab';
   import { needsDiscussion, voteResults } from './asyncVoting';
 
@@ -216,6 +217,7 @@
           {/each}
         </ul>
       {/if}
+      <RoundHistory {story} {users} pointValues={points} includeCurrent={reveal} />
       <!-- descriptions are sanitized by the server -->
       {#if story.description}
         <div>
