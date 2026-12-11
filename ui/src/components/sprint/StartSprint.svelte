@@ -9,22 +9,38 @@
 
   interface Props {
     sprint: Sprint;
+    /** the sprint last started, whose length this one is suggested to have */
+    previous?: Sprint;
     toggleClose: () => void;
     onStart: (startDate: string, endDate: string) => void;
   }
 
-  let { sprint, toggleClose, onStart }: Props = $props();
+  let { sprint, previous, toggleClose, onStart }: Props = $props();
 
-  // a date some days from today, in the viewer's time zone
-  function day(offset: number) {
-    const date = new Date();
-    date.setDate(date.getDate() + offset);
+  const defaultDays = 14;
+  const dayLength = 86400000;
 
-    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  // in the viewer's time zone
+  function today() {
+    const now = new Date();
+
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   }
 
-  let startDate = $state(untrack(() => sprint.startDate) || day(0));
-  let endDate = $state(untrack(() => sprint.endDate) || day(14));
+  // dates alone are read as UTC, so no change of clocks gets in the way of counting days between them
+  const addDays = (date: string, days: number) =>
+    new Date(Date.parse(date) + days * dayLength).toISOString().slice(0, 10);
+
+  function suggestedDays() {
+    if (!previous?.startDate || !previous.endDate) {
+      return defaultDays;
+    }
+
+    return Math.round((Date.parse(previous.endDate) - Date.parse(previous.startDate)) / dayLength);
+  }
+
+  let startDate = $state(untrack(() => sprint.startDate) || today());
+  let endDate = $state(untrack(() => sprint.endDate || addDays(startDate, suggestedDays())));
 
   function onSubmit(event: Event) {
     event.preventDefault();

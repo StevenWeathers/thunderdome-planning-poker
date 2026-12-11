@@ -176,6 +176,24 @@ describe('ProjectBacklog', () => {
     });
   });
 
+  it('suggests the length of the sprint started last', async () => {
+    const finished = (id: string, startedAt: string, startDate: string, endDate: string) =>
+      sprint(id, id, 'completed', { startedAt, startDate, endDate });
+    setup({
+      sprints: [
+        sprint('s2', 'Sprint 2', 'planned', { startDate: '2027-01-04' }),
+        // listed first as it was completed last, though it started earlier
+        finished('s0', '2026-01-05T09:00:00Z', '2026-01-05', '2026-01-12'),
+        finished('s1', '2026-02-02T09:00:00Z', '2026-02-02', '2026-03-16'),
+      ],
+    });
+
+    await userEvent.click(page.getByTestId('sprint-start'));
+
+    // six weeks, as s1 ran
+    await expect.element(page.getByRole('dialog').getByLabelText('End date')).toHaveValue('2027-02-15');
+  });
+
   it('reopens a completed sprint', async () => {
     const { xfetch } = setup();
 
