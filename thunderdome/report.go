@@ -7,6 +7,12 @@ const (
 	VelocitySprints = 10
 	// ReportMaxOffsetMinutes is the furthest a time zone is from UTC
 	ReportMaxOffsetMinutes = 14 * 60
+	// CardAgeHistoryDays is how far back finished items say how long work usually takes
+	CardAgeHistoryDays = 90
+	// CardAgeSlowPercent is the share of those that a slow item has been going longer than
+	CardAgeSlowPercent = 85
+	// CardAgeMinFinished is the fewest of them that can say what is slow
+	CardAgeMinFinished = 10
 )
 
 // CycleTimePeriods are the numbers of days cycle time can look back over
@@ -55,4 +61,14 @@ type CycleTimeItem struct {
 	LeadDays float64 `json:"leadDays"`
 	// CycleDays is from first being in progress until finished, nil when it never was
 	CycleDays *float64 `json:"cycleDays"`
+	// Points are its story points, 0 when they aren't a number or items under it have their own
+	Points float64 `json:"points"`
+}
+
+// CardAges is how long the work in progress has been going
+type CardAges struct {
+	// AgeDays is the days since each item in progress first started, by item ID
+	AgeDays map[string]float64 `json:"ageDays"`
+	// SlowAfterDays is the age past which an item is slow, nil until enough items have finished to say
+	SlowAfterDays *float64 `json:"slowAfterDays"`
 }

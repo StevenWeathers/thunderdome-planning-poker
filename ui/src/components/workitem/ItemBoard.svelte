@@ -5,7 +5,7 @@
 
 <script lang="ts">
   import { dndzone } from 'svelte-dnd-action';
-  import { ChevronDown, ChevronRight, Plus, Rocket } from '@lucide/svelte';
+  import { ChevronDown, ChevronRight, Clock, Plus, Rocket } from '@lucide/svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import ItemBadge from './ItemBadge.svelte';
   import ItemAssignees from './ItemAssignees.svelte';
@@ -21,6 +21,7 @@
   import { canMoveStatus, itemCategories, itemCategoryName, itemLookupName } from './itemLookups';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
+  import type { CardAges } from '../../types/report';
   import type {
     BoardColumnMode,
     BoardLimits,
@@ -39,6 +40,8 @@
     projectId: string;
     /** the IDs of the items something is blocking */
     blocked?: Set<string>;
+    /** how long the cards in progress have been going */
+    ages?: CardAges;
     onMove: (itemId: string, move: ItemMove) => void;
     /** asks for a new item with the status a column gives */
     onCreate: (statusId: string) => void;
@@ -59,6 +62,7 @@
     workflows = [],
     projectId,
     blocked = new Set(),
+    ages,
     onMove,
     onCreate,
     limits = {},
@@ -276,8 +280,27 @@
   {/if}
 {/snippet}
 
+{#snippet age(days: number)}
+  {@const count = Math.floor(days)}
+  {@const slow = ages?.slowAfterDays != null && days > ages.slowAfterDays}
+  {@const label = slow ? $LL.workItemAgeSlow({ count }) : $LL.workItemAgeStarted({ count })}
+  <span
+    class="inline-flex items-center gap-1 {slow
+      ? 'rounded bg-amber-100 px-1 font-semibold text-amber-800 dark:bg-amber-900 dark:text-amber-200'
+      : ''}"
+    title={label}
+    data-testid="card-age"
+    data-slow={slow}
+  >
+    <Clock class="h-3.5 w-3.5" aria-hidden="true" />
+    <span aria-hidden="true">{$LL.workItemAge({ count })}</span>
+    <span class="sr-only">{label}</span>
+  </span>
+{/snippet}
+
 {#snippet card(item: WorkItem)}
   {@const holder = itemDrags.otherHolder(item.id, $user.id)}
+  {@const days = categoryOf(item) === 'in_progress' ? ages?.ageDays?.[item.id] : undefined}
   <li
     class="relative rounded-lg bg-white p-3 text-gray-800 shadow dark:bg-gray-700 dark:text-gray-200"
     class:cursor-grab={!viewOnly() && !holder}
@@ -319,6 +342,9 @@
       {/if}
       <ItemBadge entry={find('types', item.typeId)} kind="types" />
       <ItemBadge entry={find('priorities', item.priorityId)} kind="priorities" />
+      {#if days !== undefined}
+        {@render age(days)}
+      {/if}
       {#if item.releaseName}
         <span class="inline-flex items-center gap-1" data-testid="item-release">
           <Rocket class="h-3.5 w-3.5" aria-hidden="true" />

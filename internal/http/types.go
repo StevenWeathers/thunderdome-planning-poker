@@ -958,6 +958,7 @@ type WorkItemDataSvc interface {
 	GetSprintBurndown(ctx context.Context, projectID string, sprintID string, offsetMinutes int) (*thunderdome.SprintBurndown, error)
 	ListVelocity(ctx context.Context, projectID string) ([]*thunderdome.SprintVelocity, error)
 	ListCycleTimes(ctx context.Context, projectID string, days int, typeID string) ([]*thunderdome.CycleTimeItem, error)
+	GetCardAges(ctx context.Context, projectID string) (*thunderdome.CardAges, error)
 	ListTimesheet(ctx context.Context, projectID string, from time.Time, to time.Time, offsetMinutes int, userID string) (*thunderdome.Timesheet, error)
 
 	ListWork(ctx context.Context, viewer thunderdome.ItemViewer, view string, includeDone bool, limit int, offset int) ([]*thunderdome.FoundItem, int, error)

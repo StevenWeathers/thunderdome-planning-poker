@@ -34,6 +34,16 @@ export type CycleTimeItem = {
   leadDays: number;
   /** null when it was never in progress */
   cycleDays: number | null;
+  /** its story points, 0 when they aren't a number or items under it have their own */
+  points: number;
+};
+
+/** how long the work in progress has been going */
+export type CardAges = {
+  /** days since each item in progress first started, by item ID */
+  ageDays: Record<string, number>;
+  /** the age past which an item is slow, null until enough items have finished to say */
+  slowAfterDays: number | null;
 };
 
 /** someone who logged work in the period, with all they logged whoever the timesheet is limited to */

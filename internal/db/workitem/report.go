@@ -221,14 +221,25 @@ func (s *Service) ListVelocity(ctx context.Context, projectID string) ([]*thunde
 }
 
 // ListCycleTimes gets how long the items that were delivered, and finished in the last days, took. Finishing is the
-// last move into a done status, starting the first into one in progress.
+// last move into a done status, starting the first into one in progress. Points count as they do in a sprint: an item's
+// own are skipped when delivered work under it has some, so that adding them up counts nothing twice.
 func (s *Service) ListCycleTimes(ctx context.Context, projectID string, days int, typeID string,
 ) ([]*thunderdome.CycleTimeItem, error) {
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT i.id, i.item_key, i.title, times.finished_at,
+		`WITH RECURSIVE covered AS (
+			SELECT c.parent_id AS id FROM thunderdome.project_item c
+			JOIN thunderdome.item_status cs ON cs.id = c.status_id
+			WHERE c.project_id = $1 AND c.parent_id IS NOT NULL AND c.story_points ~ $7 AND NOT cs.not_delivered
+			UNION
+			SELECT p.parent_id FROM covered JOIN thunderdome.project_item p ON p.id = covered.id
+			WHERE p.parent_id IS NOT NULL
+		)
+		SELECT i.id, i.item_key, i.title, times.finished_at,
 			EXTRACT(EPOCH FROM times.finished_at - i.created_at)::float8 / 86400,
 			CASE WHEN times.started_at <= times.finished_at
-				THEN EXTRACT(EPOCH FROM times.finished_at - times.started_at)::float8 / 86400 END
+				THEN EXTRACT(EPOCH FROM times.finished_at - times.started_at)::float8 / 86400 END,
+			CASE WHEN i.story_points ~ $7 AND NOT EXISTS (SELECT 1 FROM covered WHERE covered.id = i.id)
+				THEN i.story_points::float8 ELSE 0 END
 		FROM thunderdome.project_item i
 		JOIN thunderdome.item_status st ON st.id = i.status_id AND st.category = $2 AND NOT st.not_delivered
 		CROSS JOIN LATERAL (
@@ -242,7 +253,7 @@ func (s *Service) ListCycleTimes(ctx context.Context, projectID string, days int
 			AND ($6 = '' OR i.type_id::text = $6)
 		ORDER BY times.finished_at, i.id`,
 		projectID, thunderdome.ItemCategoryDone, thunderdome.ItemCategoryInProgress,
-		[]string{thunderdome.ItemHistoryCreated, thunderdome.ItemHistoryStatus}, days, typeID,
+		[]string{thunderdome.ItemHistoryCreated, thunderdome.ItemHistoryStatus}, days, typeID, pointsText,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("list cycle times error: %w", err)
@@ -253,7 +264,7 @@ func (s *Service) ListCycleTimes(ctx context.Context, projectID string, days int
 	for rows.Next() {
 		item := &thunderdome.CycleTimeItem{}
 		if err := rows.Scan(&item.ID, &item.ItemKey, &item.Title, &item.FinishedAt, &item.LeadDays,
-			&item.CycleDays); err != nil {
+			&item.CycleDays, &item.Points); err != nil {
 			return nil, fmt.Errorf("scan cycle time error: %w", err)
 		}
 		items = append(items, item)

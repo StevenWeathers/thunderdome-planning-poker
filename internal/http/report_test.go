@@ -39,6 +39,10 @@ func (s *reportStub) ListCycleTimes(_ context.Context, _ string, days int, typeI
 	return []*thunderdome.CycleTimeItem{}, s.err
 }
 
+func (s *reportStub) GetCardAges(context.Context, string) (*thunderdome.CardAges, error) {
+	return &thunderdome.CardAges{}, s.err
+}
+
 func TestReportHandlers(t *testing.T) {
 	validate = validator.New()
 
@@ -58,6 +62,7 @@ func TestReportHandlers(t *testing.T) {
 		{name: "not started yet", handler: (*Service).handleGetProjectSprintBurndown,
 			err: thunderdome.ErrSprintNotActive, status: http.StatusConflict},
 		{name: "velocity", handler: (*Service).handleGetProjectVelocity, status: http.StatusOK},
+		{name: "card ages", handler: (*Service).handleGetProjectCardAges, status: http.StatusOK},
 		{name: "looks back 90 days", handler: (*Service).handleGetProjectCycleTime, status: http.StatusOK,
 			check: func(t *testing.T, s *reportStub) { assert.Equal(t, 90, s.days) }},
 		{name: "filters by type", handler: (*Service).handleGetProjectCycleTime,
@@ -113,7 +118,7 @@ func TestReportRoutes(t *testing.T) {
 		if !member {
 			want = http.StatusForbidden
 		}
-		for _, path := range []string{"/sprints/" + scopeLookupID + "/burndown", "/velocity", "/cycle-time"} {
+		for _, path := range []string{"/sprints/" + scopeLookupID + "/burndown", "/velocity", "/cycle-time", "/card-ages"} {
 			t.Run(name+" "+path, func(t *testing.T) {
 				rec := httptest.NewRecorder()
 				handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, base+path, nil))

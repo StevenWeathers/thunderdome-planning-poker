@@ -95,7 +95,8 @@ func (s *Service) handleGetProjectVelocity() http.HandlerFunc {
 // handleGetProjectCycleTime gets how long a project's finished items took
 //
 //	@Summary		Get Project Cycle Time
-//	@Description	get the cycle and lead time of the done work items finished in the last 30, 90 or 180 days
+//	@Description	get the cycle and lead time, and the story points, of the work items delivered in the last 30, 90 or
+//	@Description	180 days. An item's points are 0 when work under it has its own.
 //	@Tags			report
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
@@ -131,6 +132,35 @@ func (s *Service) handleGetProjectCycleTime() http.HandlerFunc {
 		}
 
 		s.Success(w, r, http.StatusOK, items, nil)
+	}
+}
+
+// handleGetProjectCardAges gets how long a project's work in progress has been going
+//
+//	@Summary		Get Project Card Ages
+//	@Description	get the days since each work item in progress first started, and the age past which one is slow: the
+//	@Description	cycle time 85% of the items delivered in the last 90 days didn't exceed, null until 10 have one
+//	@Tags			report
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.CardAges}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/card-ages [get]
+func (s *Service) handleGetProjectCardAges() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+
+		ages, err := s.WorkItemDataSvc.GetCardAges(r.Context(), ids[0])
+		if err != nil {
+			s.workItemFailure(w, r, "get card ages", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, ages, nil)
 	}
 }
 

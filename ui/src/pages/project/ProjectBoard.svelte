@@ -41,6 +41,7 @@
   import type { NotificationService } from '../../types/notifications';
   import type { ProjectMeta } from '../../types/project';
   import type { Release } from '../../types/release';
+  import type { CardAges } from '../../types/report';
   import type { Sprint } from '../../types/sprint';
   import type {
     BoardColumnMode,
@@ -91,6 +92,7 @@
   // the filters are in the address, so the board can be shared and reloaded as it is
   let filters = $state<ItemFilterValues>(filtersFromAddress(window.location.search, filterFields));
   let blocked = $state(new Set<string>());
+  let ages = $state<CardAges>();
   let limits = $state<BoardLimits>({});
   let editingLimits = $state(false);
   // how the project says its board is laid out
@@ -124,6 +126,7 @@
   // a slower, older response must not replace a newer one
   let request = 0;
   let blockedRequest = 0;
+  let ageRequest = 0;
   let sprintRequest = 0;
 
   // asked for along with the items, as moving one changes a sprint's progress
@@ -155,9 +158,25 @@
       });
   }
 
+  // asked for along with the items, as moving one can start or finish it
+  function getAges() {
+    const current = ++ageRequest;
+    xfetch(`${projectPrefix}/card-ages`)
+      .then(res => res.json())
+      .then(result => {
+        if (current === ageRequest) {
+          ages = result.data;
+        }
+      })
+      .catch(() => {
+        notifications.danger($LL.workItemAgeError());
+      });
+  }
+
   function getItems() {
     const current = ++request;
     getBlocked();
+    getAges();
     getLimits();
     if (openSprints.length) {
       getSprints();
@@ -481,6 +500,7 @@
         {workflows}
         {projectId}
         {blocked}
+        {ages}
         {limits}
         swimlane={boardView.swimlane}
         {columnMode}
