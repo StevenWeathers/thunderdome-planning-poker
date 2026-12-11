@@ -39,16 +39,33 @@ const (
 	levelOrganization = 1
 	levelDepartment   = 2
 	levelTeam         = 3
+	levelProject      = 4
 )
 
 // chain is a scope along with its parents
 type chain struct {
-	organizationID, departmentID, teamID string
-	level                                int
+	organizationID, departmentID, teamID, projectID string
+	level                                           int
 }
 
+// args are the parameters $1 to $4 the helpers below use, followed by the extra ones
 func (c chain) args(extra ...any) []any {
-	return append([]any{c.organizationID, c.departmentID, c.teamID}, extra...)
+	return append([]any{c.organizationID, c.departmentID, c.teamID, c.projectID}, extra...)
+}
+
+// withoutProject is the chain of the project's owner, where things shared by everyone in it are made
+func (c chain) withoutProject() chain {
+	c.projectID = ""
+	switch {
+	case c.teamID != "":
+		c.level = levelTeam
+	case c.departmentID != "":
+		c.level = levelDepartment
+	default:
+		c.level = levelOrganization
+	}
+
+	return c
 }
 
 // owner returns the scope columns of the entries and hidden rows the scope itself owns
@@ -61,33 +78,37 @@ func (c chain) owner() []any {
 	}
 
 	switch c.level {
+	case levelProject:
+		return []any{nil, nil, nil, c.projectID}
 	case levelTeam:
-		return []any{nil, nil, c.teamID}
+		return []any{nil, nil, c.teamID, nil}
 	case levelDepartment:
-		return []any{c.organizationID, c.departmentID, nil}
+		return []any{c.organizationID, c.departmentID, nil, nil}
 	default:
-		return []any{null(c.organizationID), nil, nil}
+		return []any{null(c.organizationID), nil, nil, nil}
 	}
 }
 
-// inChain matches rows of the alias owned by the scope or its parents, given by parameters $1 to $3
+// inChain matches rows of the alias owned by the scope or its parents, given by parameters $1 to $4
 func inChain(alias string) string {
 	return fmt.Sprintf(`((%[1]s.team_id IS NULL AND %[1]s.department_id IS NULL
 			AND %[1]s.organization_id = NULLIF($1, '')::uuid)
 		OR (%[1]s.team_id IS NULL AND %[1]s.department_id = NULLIF($2, '')::uuid)
-		OR %[1]s.team_id = NULLIF($3, '')::uuid)`, alias)
+		OR %[1]s.team_id = NULLIF($3, '')::uuid
+		OR %[1]s.project_id = NULLIF($4, '')::uuid)`, alias)
 }
 
 // available matches entries of alias l the scope can see: global ones and those of its chain
 func available() string {
-	return `(num_nonnulls(l.organization_id, l.department_id, l.team_id) = 0 OR ` + inChain("l") + `)`
+	return `(num_nonnulls(l.organization_id, l.department_id, l.team_id, l.project_id) = 0 OR ` + inChain("l") + `)`
 }
 
-// ownedBy matches rows owned by exactly the scope, whose columns are the three parameters starting at first
+// ownedBy matches rows owned by exactly the scope, whose columns are the four parameters starting at first
 func ownedBy(alias string, first int) string {
 	return fmt.Sprintf(`%[1]s.organization_id IS NOT DISTINCT FROM $%[2]d::uuid
 		AND %[1]s.department_id IS NOT DISTINCT FROM $%[3]d::uuid
-		AND %[1]s.team_id IS NOT DISTINCT FROM $%[4]d::uuid`, alias, first, first+1, first+2)
+		AND %[1]s.team_id IS NOT DISTINCT FROM $%[4]d::uuid
+		AND %[1]s.project_id IS NOT DISTINCT FROM $%[5]d::uuid`, alias, first, first+1, first+2, first+3)
 }
 
 func resolveScope(ctx context.Context, q querier, scope thunderdome.ItemScope) (chain, error) {
@@ -95,6 +116,21 @@ func resolveScope(ctx context.Context, q querier, scope thunderdome.ItemScope) (
 	var err error
 
 	switch {
+	case scope.ProjectID != "":
+		// the project's owner, which may be inherited, is what the project's own entries sit below
+		owner, ownerErr := projectScope(ctx, q, scope.ProjectID)
+		if errors.Is(ownerErr, thunderdome.ErrProjectNotFound) {
+			return c, thunderdome.ErrItemLookupNotFound
+		}
+		if ownerErr != nil {
+			return c, ownerErr
+		}
+		if c, err = resolveScope(ctx, q, owner); err != nil {
+			return c, err
+		}
+		c.projectID, c.level = scope.ProjectID, levelProject
+
+		return c, nil
 	case scope.TeamID != "":
 		c = chain{teamID: scope.TeamID, level: levelTeam}
 		err = q.QueryRowContext(ctx,
@@ -167,10 +203,11 @@ func listLookups(ctx context.Context, q querier, c chain, kind thunderdome.ItemL
 	rows, err := q.QueryContext(ctx, fmt.Sprintf(
 		`SELECT l.id, l.name, l.%[1]s, COALESCE(l.description, ''), COALESCE(l.color::text, ''),
 			%[2]s AS sort_order, %[3]s AS category, %[4]s AS hierarchy_level,
-			CASE WHEN l.team_id IS NOT NULL THEN 3 WHEN l.department_id IS NOT NULL THEN 2
-				WHEN l.organization_id IS NOT NULL THEN 1 ELSE 0 END AS owner_level,
+			CASE WHEN l.project_id IS NOT NULL THEN 4 WHEN l.team_id IS NOT NULL THEN 3
+				WHEN l.department_id IS NOT NULL THEN 2 WHEN l.organization_id IS NOT NULL THEN 1 ELSE 0 END AS owner_level,
 			-- the highest scope hiding the entry
-			(SELECT MIN(CASE WHEN h.team_id IS NOT NULL THEN 3 WHEN h.department_id IS NOT NULL THEN 2 ELSE 1 END)
+			(SELECT MIN(CASE WHEN h.project_id IS NOT NULL THEN 4 WHEN h.team_id IS NOT NULL THEN 3
+					WHEN h.department_id IS NOT NULL THEN 2 ELSE 1 END)
 				FROM thunderdome.item_lookup_hidden h WHERE h.%[5]s = l.id AND %[6]s),
 			%[9]s AS not_delivered
 		FROM %[7]s l
@@ -267,8 +304,8 @@ func (s *Service) changeLookups(ctx context.Context, scope thunderdome.ItemScope
 func ensureKeyFree(ctx context.Context, tx *sql.Tx, c chain, t lookupTable, key string, exceptID string) error {
 	var taken bool
 	if err := tx.QueryRowContext(ctx,
-		`SELECT EXISTS (SELECT 1 FROM `+t.name+` l WHERE l.`+t.keyColumn+` = $4
-			AND l.id IS DISTINCT FROM NULLIF($5, '')::uuid AND `+available()+`)`,
+		`SELECT EXISTS (SELECT 1 FROM `+t.name+` l WHERE l.`+t.keyColumn+` = $5
+			AND l.id IS DISTINCT FROM NULLIF($6, '')::uuid AND `+available()+`)`,
 		c.args(key, exceptID)...,
 	).Scan(&taken); err != nil {
 		return fmt.Errorf("check item lookup key error: %w", err)
@@ -386,7 +423,7 @@ func insertLookup(ctx context.Context, tx *sql.Tx, c chain, kind thunderdome.Ite
 	}
 
 	columns, values := writeColumns(kind, t, entry)
-	columns = append(columns, "organization_id", "department_id", "team_id")
+	columns = append(columns, "organization_id", "department_id", "team_id", "project_id")
 	values = append(values, c.owner()...)
 	params := make([]string, len(values))
 	for i := range params {
@@ -490,7 +527,7 @@ func (s *Service) SetItemLookupHidden(ctx context.Context, scope thunderdome.Ite
 	return s.changeLookups(ctx, scope, func(tx *sql.Tx, c chain) error {
 		var found string
 		if err := tx.QueryRowContext(ctx,
-			`SELECT l.id FROM `+t.name+` l WHERE l.id = $4 AND `+available(), c.args(id)...,
+			`SELECT l.id FROM `+t.name+` l WHERE l.id = $5 AND `+available(), c.args(id)...,
 		).Scan(&found); err != nil {
 			return lookupWriteError("find item "+string(kind), err)
 		}
@@ -507,8 +544,8 @@ func (s *Service) SetItemLookupHidden(ctx context.Context, scope thunderdome.Ite
 		}
 
 		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO thunderdome.item_lookup_hidden (`+t.hiddenColumn+`, organization_id, department_id, team_id)
-			VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`,
+			`INSERT INTO thunderdome.item_lookup_hidden (`+t.hiddenColumn+`, organization_id, department_id, team_id, project_id)
+			VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING`,
 			args...,
 		); err != nil {
 			return fmt.Errorf("hide item %s error: %w", kind, err)

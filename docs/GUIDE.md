@@ -2089,6 +2089,9 @@ of the organization, department or team. The settings page has a group for each 
 and Work items, and other members can read them.
 
 - A project offers the defaults plus those of its owner and the owner's parents. Hiding applies to everything below.
+- A project can also have its own, for itself alone: project admins add types, statuses and priorities, and hide
+  inherited ones the project doesn't use, under **Work item types, statuses and priorities** in the project's
+  **Settings**. A project can't show what its owner hides, and nothing is overridden until an admin changes it.
 - With subscriptions enabled, these need a team or organization subscription.
 - Hidden entries aren't offered for new use, items already using one keep it.
 - A custom entry can't be deleted while an item uses it.
@@ -2121,8 +2124,9 @@ item type. The saved rules are shown as a summary, and **Edit** opens the checkb
 - **Needs before entering** lists the fields an item must have to enter a status: assignee, story points, priority,
   description, labels, start date or end date. It is checked when an item moves into the status, and when one is
   created with it.
-- A team uses its own rules for a type, or those of its department, or its organization. A level with rules for a type
-  replaces the rules of the levels above for that type. **Remove rules** goes back to the parent's.
+- A project uses its own rules for a type, or those of its team, department or organization. A level with rules for a
+  type replaces the rules of the levels above for that type. **Remove rules** goes back to the parent's. Project
+  admins set a project's rules in its **Settings**, along with its own types and statuses.
 - Rules apply to editing, the board, bulk changes and creating or cloning items. Admins can't bypass them. Importing
   issues from another tool isn't checked, as the issues are already in the statuses they have.
 - The item page and the board only offer the statuses an item can move to.

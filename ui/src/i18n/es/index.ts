@@ -2400,6 +2400,9 @@ const es: Translation = {
   projectPatternKanban: 'Kanban',
   projectPattern: 'Patrón',
   projectPatternHint: 'Comienza con las funciones que usa esta forma de trabajar. Cámbialas abajo si hace falta.',
+  projectWorkItemsTitle: 'Tipos, estados y prioridades de elementos de trabajo',
+  projectWorkItemsHint:
+    'Añade los tuyos para este proyecto, oculta los heredados que no use y define sus reglas de flujo de trabajo. Nada cambia hasta que lo hagas.',
   reportBurndown: 'Burndown',
   reportBurndownOf: 'Burndown de {name:string}',
   reportVelocity: 'Velocidad',

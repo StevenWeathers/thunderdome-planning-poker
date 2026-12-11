@@ -2417,6 +2417,9 @@ const de: Translation = {
   projectPatternKanban: 'Kanban',
   projectPattern: 'Muster',
   projectPatternHint: 'Startet mit den Funktionen, die diese Arbeitsweise nutzt. Bei Bedarf unten ändern.',
+  projectWorkItemsTitle: 'Typen, Status und Prioritäten von Arbeitselementen',
+  projectWorkItemsHint:
+    'Füge eigene für dieses Projekt hinzu, blende geerbte aus, die es nicht nutzt, und lege seine Workflow-Regeln fest. Es ändert sich nichts, bis du es tust.',
   reportBurndown: 'Burndown',
   reportBurndownOf: 'Burndown von {name:string}',
   reportVelocity: 'Velocity',

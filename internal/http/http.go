@@ -1002,6 +1002,13 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/work-summary", projectUser(a.handleGetProjectWorkSummary()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-options", projectUser(a.handleGetProjectItemOptions()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-workflow", projectUser(a.handleGetProjectItemWorkflows()))
+		// the lookups and workflow rules a project sets for itself, below those of its owner
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/item-workflow/{typeId}", projectAdmin(a.handleProjectItemWorkflowSave()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-lookups", projectAdmin(a.handleGetProjectItemLookups()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/item-lookups/{kind}", projectAdmin(a.handleProjectItemLookupCreate()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/item-lookups/{kind}/{lookupId}", projectAdmin(a.handleProjectItemLookupUpdate()))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/item-lookups/{kind}/{lookupId}", projectAdmin(a.handleProjectItemLookupDelete()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/item-lookups/{kind}/{lookupId}/hidden", projectAdmin(a.handleProjectItemLookupHidden()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/assignable-users", projectUser(a.handleGetProjectAssignableUsers()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-labels", projectUser(a.handleGetProjectItemLabels()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/labels", projectUser(a.handleGetProjectLabels()))

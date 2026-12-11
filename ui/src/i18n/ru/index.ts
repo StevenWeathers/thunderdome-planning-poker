@@ -2381,6 +2381,9 @@ const ru: Translation = {
   projectFeaturesSaved: 'Возможности сохранены.',
   projectFeaturesSaveError: 'Не удалось сохранить возможности.',
   projectFeatureOff: 'Эта возможность отключена в этом проекте.',
+  projectWorkItemsTitle: 'Типы, статусы и приоритеты рабочих элементов',
+  projectWorkItemsHint:
+    'Добавьте свои для этого проекта, скройте унаследованные, которые он не использует, и задайте правила рабочего процесса. Пока вы этого не сделаете, ничего не изменится.',
   projectPatternScrum: 'Scrum',
   projectPatternKanban: 'Канбан',
   projectPattern: 'Шаблон',

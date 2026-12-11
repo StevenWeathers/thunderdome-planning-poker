@@ -192,7 +192,7 @@ func (s *Service) workItemFailure(w http.ResponseWriter, r *http.Request, action
 	s.Failure(w, r, http.StatusInternalServerError, err)
 }
 
-// itemScope reads the owning organization, department or team from the route
+// itemScope reads the owning organization, department, team or project from the route
 func (s *Service) itemScope(w http.ResponseWriter, r *http.Request, pathName string) (thunderdome.ItemScope, bool) {
 	var scope thunderdome.ItemScope
 	ids, ok := s.pathIDs(w, r, pathName)
@@ -201,6 +201,8 @@ func (s *Service) itemScope(w http.ResponseWriter, r *http.Request, pathName str
 	}
 
 	switch pathName {
+	case "projectId":
+		scope.ProjectID = ids[0]
 	case "teamId":
 		scope.TeamID = ids[0]
 	case "departmentId":

@@ -11,8 +11,10 @@ import (
 )
 
 // ownerLevel is the level a workflow row is owned at
-func ownerLevel(departmentID string, teamID string) int {
+func ownerLevel(departmentID string, teamID string, projectID string) int {
 	switch {
+	case projectID != "":
+		return levelProject
 	case teamID != "":
 		return levelTeam
 	case departmentID != "":
@@ -43,8 +45,8 @@ func chainWorkflows(ctx context.Context, q querier, c chain) ([]*thunderdome.Ite
 	}
 
 	transitionRows, err := q.QueryContext(ctx,
-		`SELECT w.type_id, COALESCE(w.department_id::text, ''), COALESCE(w.team_id::text, ''), w.from_status_id,
-			w.to_status_id
+		`SELECT w.type_id, COALESCE(w.department_id::text, ''), COALESCE(w.team_id::text, ''),
+			COALESCE(w.project_id::text, ''), w.from_status_id, w.to_status_id
 		FROM thunderdome.item_workflow_transition w WHERE `+inChain("w")+` ORDER BY w.created_at, w.id`,
 		c.args()...,
 	)
@@ -53,12 +55,12 @@ func chainWorkflows(ctx context.Context, q querier, c chain) ([]*thunderdome.Ite
 	}
 	defer transitionRows.Close()
 	for transitionRows.Next() {
-		var typeID, departmentID, teamID string
+		var typeID, departmentID, teamID, projectID string
 		t := &thunderdome.ItemWorkflowTransition{}
-		if err := transitionRows.Scan(&typeID, &departmentID, &teamID, &t.FromStatusID, &t.ToStatusID); err != nil {
+		if err := transitionRows.Scan(&typeID, &departmentID, &teamID, &projectID, &t.FromStatusID, &t.ToStatusID); err != nil {
 			return nil, fmt.Errorf("get item workflow transitions error: %w", err)
 		}
-		r := slot(typeID, ownerLevel(departmentID, teamID))
+		r := slot(typeID, ownerLevel(departmentID, teamID, projectID))
 		r.transitions = append(r.transitions, t)
 	}
 	if err := transitionRows.Err(); err != nil {
@@ -66,7 +68,8 @@ func chainWorkflows(ctx context.Context, q querier, c chain) ([]*thunderdome.Ite
 	}
 
 	requirementRows, err := q.QueryContext(ctx,
-		`SELECT w.type_id, COALESCE(w.department_id::text, ''), COALESCE(w.team_id::text, ''), w.status_id, w.field
+		`SELECT w.type_id, COALESCE(w.department_id::text, ''), COALESCE(w.team_id::text, ''),
+			COALESCE(w.project_id::text, ''), w.status_id, w.field
 		FROM thunderdome.item_workflow_requirement w WHERE `+inChain("w")+` ORDER BY w.created_at, w.id`,
 		c.args()...,
 	)
@@ -75,11 +78,11 @@ func chainWorkflows(ctx context.Context, q querier, c chain) ([]*thunderdome.Ite
 	}
 	defer requirementRows.Close()
 	for requirementRows.Next() {
-		var typeID, departmentID, teamID, statusID, field string
-		if err := requirementRows.Scan(&typeID, &departmentID, &teamID, &statusID, &field); err != nil {
+		var typeID, departmentID, teamID, projectID, statusID, field string
+		if err := requirementRows.Scan(&typeID, &departmentID, &teamID, &projectID, &statusID, &field); err != nil {
 			return nil, fmt.Errorf("get item workflow requirements error: %w", err)
 		}
-		r := slot(typeID, ownerLevel(departmentID, teamID))
+		r := slot(typeID, ownerLevel(departmentID, teamID, projectID))
 		r.requirements[statusID] = append(r.requirements[statusID], field)
 	}
 	if err := requirementRows.Err(); err != nil {
@@ -151,7 +154,7 @@ func (s *Service) SetItemWorkflow(ctx context.Context, scope thunderdome.ItemSco
 		offered := func(table string, id string) (bool, error) {
 			var found bool
 			err := tx.QueryRowContext(ctx,
-				`SELECT EXISTS (SELECT 1 FROM `+table+` l WHERE l.id = $4 AND `+available()+`)`, c.args(id)...,
+				`SELECT EXISTS (SELECT 1 FROM `+table+` l WHERE l.id = $5 AND `+available()+`)`, c.args(id)...,
 			).Scan(&found)
 			if err != nil {
 				return false, fmt.Errorf("check item workflow entry error: %w", err)
@@ -194,8 +197,8 @@ func (s *Service) SetItemWorkflow(ctx context.Context, scope thunderdome.ItemSco
 		for _, t := range workflow.Transitions {
 			if _, err := tx.ExecContext(ctx,
 				`INSERT INTO thunderdome.item_workflow_transition
-					(organization_id, department_id, team_id, type_id, from_status_id, to_status_id)
-				VALUES ($1, $2, $3, $4, $5, $6)`,
+					(organization_id, department_id, team_id, project_id, type_id, from_status_id, to_status_id)
+				VALUES ($1, $2, $3, $4, $5, $6, $7)`,
 				append(slices.Clone(owner), workflow.TypeID, t.FromStatusID, t.ToStatusID)...,
 			); err != nil {
 				return fmt.Errorf("create item workflow transition error: %w", err)
@@ -205,8 +208,8 @@ func (s *Service) SetItemWorkflow(ctx context.Context, scope thunderdome.ItemSco
 			for _, field := range req.Fields {
 				if _, err := tx.ExecContext(ctx,
 					`INSERT INTO thunderdome.item_workflow_requirement
-						(organization_id, department_id, team_id, type_id, status_id, field)
-					VALUES ($1, $2, $3, $4, $5, $6)`,
+						(organization_id, department_id, team_id, project_id, type_id, status_id, field)
+					VALUES ($1, $2, $3, $4, $5, $6, $7)`,
 					append(slices.Clone(owner), workflow.TypeID, req.StatusID, field)...,
 				); err != nil {
 					return fmt.Errorf("create item workflow requirement error: %w", err)

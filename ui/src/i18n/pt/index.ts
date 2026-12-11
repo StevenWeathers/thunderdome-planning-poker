@@ -2395,6 +2395,9 @@ const pt: Translation = {
   projectFeaturesSaved: 'Recursos salvos.',
   projectFeaturesSaveError: 'Não foi possível salvar os recursos.',
   projectFeatureOff: 'Este recurso está desativado neste projeto.',
+  projectWorkItemsTitle: 'Tipos, status e prioridades dos itens de trabalho',
+  projectWorkItemsHint:
+    'Adicione os seus para este projeto, oculte os herdados que ele não usa e defina as regras do fluxo de trabalho. Nada muda até que você faça isso.',
   projectPatternScrum: 'Scrum',
   projectPatternKanban: 'Kanban',
   projectPattern: 'Padrão',

@@ -2376,6 +2376,9 @@ const fa: Translation = {
   projectPatternKanban: 'کانبان',
   projectPattern: 'الگو',
   projectPatternHint: 'با ویژگی‌های این روش کاری شروع می‌شود. در صورت نیاز، آن‌ها را در پایین تغییر دهید.',
+  projectWorkItemsTitle: 'انواع، وضعیت‌ها و اولویت‌های آیتم‌های کاری',
+  projectWorkItemsHint:
+    'موارد اختصاصی این پروژه را اضافه کنید، موارد ارث‌برده‌ای را که استفاده نمی‌کند پنهان کنید و قوانین گردش‌کار آن را تعیین کنید. تا زمانی که این کار را نکنید، چیزی تغییر نمی‌کند.',
   reportBurndown: 'نمودار فرسایشی',
   reportBurndownOf: 'نمودار فرسایشی {name:string}',
   reportVelocity: 'سرعت تیم',

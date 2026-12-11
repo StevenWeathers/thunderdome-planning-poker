@@ -120,12 +120,13 @@ const (
 	ItemLookupPriority ItemLookupKind = "priority"
 )
 
-// ItemScope names the organization, department or team that owns or offers item lookups. Only the most specific ID
-// is needed, its parents are looked up.
+// ItemScope names the organization, department, team or project that owns or offers item lookups. Only the most
+// specific ID is needed, its parents are looked up. A project's parents are its owner and the owner's parents.
 type ItemScope struct {
 	OrganizationID string
 	DepartmentID   string
 	TeamID         string
+	ProjectID      string
 }
 
 // ItemLookup is an item type, status or priority
