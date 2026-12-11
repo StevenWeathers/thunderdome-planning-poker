@@ -1974,6 +1974,8 @@ const it: Translation = {
   workItemAgeSlow: "Giorni dall'inizio del lavoro: {count:number}, più di quanto richiede la maggior parte dei lavori",
   workItemAgeError: "Impossibile caricare l'età del lavoro in corso",
   boardSettingsTitle: 'Bacheca',
+  backlogReady: 'Pronto',
+  backlogReadyEmpty: 'Trascina qui gli elementi pronti per essere iniziati',
   boardSettingsHideDone: 'Nascondi dalla bacheca gli elementi completati da tempo',
   boardSettingsHideDoneHint:
     'Gli elementi completati di uno sprint in corso restano fino alla sua chiusura, quelli di uno sprint concluso sono sempre nascosti. Gli elementi nascosti restano negli elenchi, nella ricerca e nei report.',
@@ -1981,6 +1983,11 @@ const it: Translation = {
   boardSettingsSaved: 'Impostazioni della bacheca salvate',
   boardSettingsLoadError: 'Impossibile caricare le impostazioni della bacheca',
   boardSettingsSaveError: 'Impossibile salvare le impostazioni della bacheca',
+  boardSettingsBacklogStatuses: 'Stati del backlog',
+  boardSettingsBacklogStatusesHint:
+    'Il lavoro in questi stati non è ancora un impegno, quindi la bacheca lo nasconde a meno che non sia nello sprint mostrato. Senza uno sprint attivo o pianificato, la pagina Backlog è divisa in Pronto e Backlog.',
+  boardSettingsBacklogStatusesAll:
+    'Lascia almeno uno stato Da fare non selezionato per il lavoro pronto per essere iniziato.',
   workItemCreateIn: 'Crea elemento in {column:string}',
   commentLabel: 'Commento',
   commentReply: 'Rispondi',

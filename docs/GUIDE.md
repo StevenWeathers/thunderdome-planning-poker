@@ -2032,6 +2032,18 @@ in the project's settings; items of completed sprints are hidden either way. Thr
 time is, so putting an item back and starting it again doesn't reset it. A card turns amber once it is older than the
 cycle time of 85% of the items delivered in the last 90 days, which needs at least 10 of them to have one.
 
+**Backlog statuses** mark the point where work is committed to, for teams that don't plan in sprints. Project admins
+check one or more **To do** statuses, such as **Backlog**, under **Board** in the project's settings, leaving at least
+one unchecked. Until they do, nothing changes.
+
+- The board hides items in a backlog status, unless they are in the sprint being shown. Dropping a card on **To do**
+  gives it a status that isn't one.
+- When there is no active or planned sprint, the **Backlog** page splits into **Ready**, the other unstarted work, and
+  **Backlog**. Drag an item between them, or use **Move to**, to change its status. Started work isn't listed there.
+
+Through the API they are `backlogStatusIds` of the board settings. `GET /api/projects/{projectId}/items` only
+leaves these items out when asked with `hideBacklog=true`, and takes `stage=backlog` or `stage=ready`.
+
 **Swimlanes** split the board into rows, **By assignee** or **By epic**. A card with several assignees is in the row of
 the first, and cards with nobody or no parent epic are in the last row. Choose a row's name to hide or show it. A card
 can be dragged between columns within its row, not to another row, as that would change who or what it belongs to.

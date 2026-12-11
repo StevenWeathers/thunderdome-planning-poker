@@ -210,6 +210,15 @@ var notOldDone = fmt.Sprintf(`NOT EXISTS (
 		), i.created_at) < NOW() - make_interval(days => hide.days))))`,
 	thunderdome.BoardHideDoneDefaultDays, thunderdome.ItemHistoryCreated, thunderdome.ItemHistoryStatus)
 
+// inBacklog is the condition for an item being in one of its project's backlog statuses. One whose category has since
+// changed no longer counts.
+const inBacklog = `EXISTS (SELECT 1 FROM thunderdome.project_backlog_status b
+	JOIN thunderdome.item_status s ON s.id = b.status_id AND s.category = 'todo'
+	WHERE b.project_id = i.project_id AND b.status_id = i.status_id)`
+
+// toDo is the condition for an item not having been started
+const toDo = `EXISTS (SELECT 1 FROM thunderdome.item_status s WHERE s.id = i.status_id AND s.category = 'todo')`
+
 // itemOrderTerms are the ORDER BY expressions of each sort, fixed here so that a request never builds SQL. Terms
 // that are empty for some items put those last.
 var itemOrderTerms = map[string][]string{
@@ -316,6 +325,17 @@ func (s *Service) ListItems(ctx context.Context, projectID string, filter thunde
 	}
 	if filter.HideOldDone {
 		conditions = append(conditions, notOldDone)
+	}
+	// work put in a sprint is committed to, so a sprint shows all of its own
+	oneSprint := filter.SprintID != "" && filter.SprintID != thunderdome.ItemFilterNoSprint
+	if filter.HideBacklog && !oneSprint {
+		conditions = append(conditions, "NOT "+inBacklog)
+	}
+	switch filter.Stage {
+	case thunderdome.ItemStageBacklog:
+		conditions = append(conditions, inBacklog)
+	case thunderdome.ItemStageReady:
+		conditions = append(conditions, toDo, "NOT "+inBacklog)
 	}
 	if filter.Backlog {
 		conditions = append(conditions,

@@ -6,10 +6,20 @@ import ProjectBoardSettings from './ProjectBoardSettings.svelte';
 
 const url = '/api/projects/p1/board-settings';
 
-function setup(hideDoneAfterDays: number) {
-  const xfetch = vi.fn((_url: string, _options?: { method?: string; body?: unknown }) =>
-    Promise.resolve(new Response(JSON.stringify({ data: { columnMode: 'status', hideDoneAfterDays } }))),
-  );
+const statuses = [
+  { id: 'later', name: 'Someday', category: 'todo' },
+  { id: 'next', name: 'Next up', category: 'todo' },
+  { id: 'doing', name: 'Doing', category: 'in_progress' },
+];
+
+function setup(hideDoneAfterDays: number, backlogStatusIds: string[] = []) {
+  const xfetch = vi.fn((requested: string, _options?: { method?: string; body?: unknown }) => {
+    const data = requested.endsWith('/item-options')
+      ? { statuses }
+      : { columnMode: 'status', hideDoneAfterDays, backlogStatusIds };
+
+    return Promise.resolve(new Response(JSON.stringify({ data })));
+  });
   const notifications = {
     show: vi.fn(),
     success: vi.fn(),
@@ -23,7 +33,10 @@ function setup(hideDoneAfterDays: number) {
   return { xfetch, notifications };
 }
 
-const saved = (hideDoneAfterDays: number) => ({ method: 'PUT', body: { columnMode: 'status', hideDoneAfterDays } });
+const saved = (hideDoneAfterDays: number, backlogStatusIds: string[] = []) => ({
+  method: 'PUT',
+  body: { columnMode: 'status', hideDoneAfterDays, backlogStatusIds },
+});
 
 describe('ProjectBoardSettings', () => {
   it('saves the days, keeping the columns of the board', async () => {
@@ -51,6 +64,26 @@ describe('ProjectBoardSettings', () => {
 
     await expect.element(page.getByTestId('board-settings-hide-done')).not.toBeChecked();
     expect(page.getByTestId('board-settings-days').query()).toBeNull();
+  });
+
+  it('saves the To do statuses chosen for the backlog', async () => {
+    const { xfetch } = setup(14);
+
+    await page.getByRole('checkbox', { name: 'Someday' }).click();
+    // only work not yet started can be in the backlog
+    expect(page.getByRole('checkbox', { name: 'Doing' }).query()).toBeNull();
+    await page.getByTestId('board-settings-save').click();
+
+    expect(xfetch).toHaveBeenCalledWith(url, saved(14, ['later']));
+  });
+
+  it('keeps one status for work that is ready to start', async () => {
+    setup(14, ['later']);
+
+    await page.getByRole('checkbox', { name: 'Next up' }).click();
+
+    await expect.element(page.getByRole('alert')).toBeVisible();
+    await expect.element(page.getByTestId('board-settings-save')).toBeDisabled();
   });
 
   it('does not save more than a year', async () => {

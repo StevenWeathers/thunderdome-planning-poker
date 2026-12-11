@@ -1958,6 +1958,8 @@ const ru: Translation = {
   workItemAgeSlow: 'Дней с начала работы: {count:number}, дольше, чем занимает большинство задач',
   workItemAgeError: 'Не удалось получить возраст задач в работе',
   boardSettingsTitle: 'Доска',
+  backlogReady: 'Готово к работе',
+  backlogReadyEmpty: 'Перетащите сюда задачи, готовые к началу работы',
   boardSettingsHideDone: 'Скрывать с доски давно выполненные задачи',
   boardSettingsHideDoneHint:
     'Выполненные задачи текущего спринта остаются до его завершения, а задачи завершённого спринта всегда скрыты. Скрытые задачи остаются в списках, поиске и отчётах.',
@@ -1965,6 +1967,11 @@ const ru: Translation = {
   boardSettingsSaved: 'Настройки доски сохранены',
   boardSettingsLoadError: 'Не удалось получить настройки доски',
   boardSettingsSaveError: 'Не удалось сохранить настройки доски',
+  boardSettingsBacklogStatuses: 'Статусы бэклога',
+  boardSettingsBacklogStatusesHint:
+    'Работа в этих статусах ещё не принята, поэтому доска скрывает её, если она не входит в показанный спринт. Без активного или запланированного спринта страница бэклога делится на готовое к работе и бэклог.',
+  boardSettingsBacklogStatusesAll:
+    'Оставьте хотя бы один статус «К выполнению» неотмеченным для задач, готовых к работе.',
   workItemCreateIn: 'Создать элемент в «{column:string}»',
   commentLabel: 'Комментарий',
   commentReply: 'Ответить',

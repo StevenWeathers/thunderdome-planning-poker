@@ -1986,6 +1986,8 @@ const fr: Translation = {
   workItemAgeSlow: 'Jours depuis le début du travail : {count:number}, plus que la plupart des travaux',
   workItemAgeError: "Impossible de charger l'ancienneté du travail en cours",
   boardSettingsTitle: 'Tableau',
+  backlogReady: 'Prêt',
+  backlogReadyEmpty: 'Glissez ici les éléments prêts à être commencés',
   boardSettingsHideDone: 'Masquer du tableau les anciens éléments terminés',
   boardSettingsHideDoneHint:
     "Les éléments terminés d'un sprint en cours restent jusqu'à sa clôture, et ceux d'un sprint clos sont toujours masqués. Les éléments masqués restent dans les listes, la recherche et les rapports.",
@@ -1993,6 +1995,10 @@ const fr: Translation = {
   boardSettingsSaved: 'Paramètres du tableau enregistrés',
   boardSettingsLoadError: 'Impossible de charger les paramètres du tableau',
   boardSettingsSaveError: "Impossible d'enregistrer les paramètres du tableau",
+  boardSettingsBacklogStatuses: 'Statuts du backlog',
+  boardSettingsBacklogStatusesHint:
+    "Le travail dans ces statuts n'est pas encore engagé : le tableau le masque, sauf s'il fait partie du sprint affiché. Sans sprint actif ou planifié, la page Backlog est divisée en Prêt et Backlog.",
+  boardSettingsBacklogStatusesAll: 'Laissez au moins un statut À faire décoché pour le travail prêt à être commencé.',
   workItemCreateIn: 'Créer un élément dans {column:string}',
   commentLabel: 'Commentaire',
   commentReply: 'Répondre',

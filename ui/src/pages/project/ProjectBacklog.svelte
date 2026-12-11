@@ -18,7 +18,7 @@
   import { itemPageSize, loadItems, type ItemList } from '../../components/workitem/loadItems';
   import { formatReleaseDate } from '../../components/release/releases';
   import { emptyLookups, loadProjectItemContext } from '../../components/workitem/projectItems';
-  import { apiErrorCode } from '../../components/workitem/itemLookups';
+  import { apiErrorCode, canMoveStatus, workflowErrorMessage } from '../../components/workitem/itemLookups';
   import { user } from '../../stores';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
   import { AppConfig, appRoutes } from '../../config';
@@ -30,7 +30,7 @@
   import type { ProjectMeta } from '../../types/project';
   import type { Sprint } from '../../types/sprint';
   import type { Release } from '../../types/release';
-  import type { ItemAssignee, ItemLookups, WorkItem } from '../../types/workitem';
+  import type { ItemAssignee, ItemLookups, ItemWorkflow, WorkItem } from '../../types/workitem';
 
   interface Props {
     xfetch: ApiClient;
@@ -48,11 +48,13 @@
   const viewOnly = $derived(meta.role === 'VIEWER');
   provideViewOnly(() => viewOnly);
   let lookups = $state<ItemLookups>(emptyLookups());
+  let workflows = $state<ItemWorkflow[]>([]);
+  let backlogStatusIds = $state<string[]>([]);
   let users = $state<ItemAssignee[]>([]);
   let labels = $state<string[]>([]);
   let releases = $state<Release[]>([]);
   let sprints = $state<Sprint[]>([]);
-  // the items of each open sprint by its ID, and of the backlog under an empty one
+  // the items of each open sprint by its ID, of the backlog under an empty one and, when split off it, of those ready
   let lists = $state<Record<string, ItemList>>({});
   // how many items of each list have been asked for, so that a reload keeps what was shown
   const wanted: Record<string, number> = {};
@@ -75,10 +77,17 @@
   const completed = $derived(sprints.filter(sprint => sprint.state === 'completed'));
   const active = $derived(sprints.find(sprint => sprint.state === 'active'));
   const planned = $derived(sprints.filter(sprint => sprint.state === 'planned'));
+  // without a sprint to commit work to, its status does: the backlog is split from what is ready to start
+  const readySection = 'ready';
+  const isSplit = (found: Sprint[], statusIds: string[]) =>
+    statusIds.length > 0 && found.every(sprint => sprint.state === 'completed');
+  const split = $derived(isSplit(sprints, backlogStatusIds));
   const destinations = (current: string) =>
-    [...open.map(sprint => ({ id: sprint.id, name: sprint.name })), { id: '', name: $LL.backlog() }].filter(
-      destination => destination.id !== current,
-    );
+    [
+      ...open.map(sprint => ({ id: sprint.id, name: sprint.name })),
+      ...(split ? [{ id: readySection, name: $LL.backlogReady() }] : []),
+      { id: '', name: $LL.backlog() },
+    ].filter(destination => destination.id !== current);
 
   // a slower, older response must not replace a newer one
   let request = 0;
@@ -87,17 +96,32 @@
     const current = ++request;
     const data = (path: string) => xfetch(`${projectPrefix}${path}`).then(res => res.json());
 
-    return data('/sprints')
-      .then(async result => {
+    return Promise.all([data('/sprints'), data('/board-settings')])
+      .then(async ([result, settings]) => {
         const found: Sprint[] = result.data;
-        const sections = [...found.filter(sprint => sprint.state !== 'completed').map(sprint => sprint.id), ''];
-        const answers = await Promise.all(
-          sections.map(id => loadItems(xfetch, projectPrefix, id ? `sprintId=${id}` : 'backlog=true', wanted[id])),
-        );
+        const statusIds: string[] = settings.data?.backlogStatusIds ?? [];
+        const splitting = isSplit(found, statusIds);
+        const sections = [
+          ...found.filter(sprint => sprint.state !== 'completed').map(sprint => sprint.id),
+          ...(splitting ? [readySection] : []),
+          '',
+        ];
+        const query = (id: string) => {
+          if (id === readySection) {
+            return 'backlog=true&stage=ready';
+          }
+          if (id) {
+            return `sprintId=${id}`;
+          }
+
+          return splitting ? 'backlog=true&stage=backlog' : 'backlog=true';
+        };
+        const answers = await Promise.all(sections.map(id => loadItems(xfetch, projectPrefix, query(id), wanted[id])));
         if (current !== request) {
           return;
         }
         sprints = found;
+        backlogStatusIds = statusIds;
         lists = Object.fromEntries(sections.map((id, index) => [id, answers[index]]));
         ready = true;
       })
@@ -168,7 +192,36 @@
     }
   }
 
+  /** commits to an item, or takes that back, by giving it a status of the other kind */
+  function moveStage(item: WorkItem, to: string, afterId: string, beforeId: string) {
+    const status = lookups.statuses.find(
+      entry =>
+        entry.category === 'todo' &&
+        !entry.hidden &&
+        backlogStatusIds.includes(entry.id) === (to !== readySection) &&
+        canMoveStatus(workflows, item.typeId, item.statusId, entry.id),
+    );
+    if (!status) {
+      notifications.danger($LL.workItemTransitionNotAllowed());
+      refresh();
+      return;
+    }
+    xfetch(`${projectPrefix}/items/${item.id}/move`, {
+      method: 'PUT',
+      body: { statusId: status.id, afterId, beforeId },
+    })
+      .catch(async error => {
+        const message = workflowErrorMessage(await apiErrorCode(error), $LL);
+        notifications.danger(message || $LL.workItemRankError());
+      })
+      .then(refresh);
+  }
+
   function moveItem(item: WorkItem, to: string, afterId = '', beforeId = '') {
+    if (split) {
+      moveStage(item, to, afterId, beforeId);
+      return;
+    }
     offerChildren(item, to);
     change(
       '/item-sprint',
@@ -259,7 +312,7 @@
 
     loadProjectItemContext(xfetch, projectPrefix)
       .then(context => {
-        ({ projectName, meta, lookups, users, labels, releases } = context);
+        ({ projectName, meta, lookups, workflows, users, labels, releases } = context);
         refresh();
       })
       .catch(function () {
@@ -281,6 +334,40 @@
       </HollowButton>
     </div>
   {/if}
+{/snippet}
+
+<!-- a list of work that isn't in a sprint -->
+{#snippet unsprinted(section: string, id: string, name: string, emptyText: string)}
+  <section
+    class="mb-6 rounded-lg bg-white p-4 shadow dark:bg-gray-800"
+    aria-labelledby="{id}-heading"
+    data-testid={id}
+  >
+    <div class="mb-2 flex flex-wrap items-center justify-between gap-3">
+      <h2 id="{id}-heading" class={headingClass}>
+        {name}
+        <span class="text-gray-500 dark:text-gray-400">{lists[section]?.count ?? 0}</span>
+      </h2>
+      {#if !viewOnly && AppConfig.FeaturePoker && lists[section]?.items.length}
+        <HollowButton color="blue" onClick={() => estimate(section, `${projectName} ${name}`)} testid="{id}-game">
+          {$LL.gameFromItemsCreate()}
+        </HollowButton>
+      {/if}
+    </div>
+    <PlanList
+      items={lists[section]?.items ?? []}
+      {lookups}
+      {projectId}
+      label={name}
+      {emptyText}
+      destinations={destinations(section)}
+      onDrop={(itemId, afterId, beforeId) => handleDrop(section, itemId, afterId, beforeId)}
+      onMove={moveItem}
+      selected={chosenIds}
+      onSelect={handleSelect}
+    />
+    {@render more(section)}
+  </section>
 {/snippet}
 
 <svelte:head>
@@ -378,40 +465,10 @@
         </section>
       {/each}
 
-      <section
-        class="mb-6 rounded-lg bg-white p-4 shadow dark:bg-gray-800"
-        aria-labelledby="backlog-heading"
-        data-testid="backlog"
-      >
-        <div class="mb-2 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="backlog-heading" class={headingClass}>
-            {$LL.backlog()}
-            <span class="text-gray-500 dark:text-gray-400">{lists['']?.count ?? 0}</span>
-          </h2>
-          {#if !viewOnly && AppConfig.FeaturePoker && lists['']?.items.length}
-            <HollowButton
-              color="blue"
-              onClick={() => estimate('', `${projectName} ${$LL.backlog()}`)}
-              testid="backlog-game"
-            >
-              {$LL.gameFromItemsCreate()}
-            </HollowButton>
-          {/if}
-        </div>
-        <PlanList
-          items={lists['']?.items ?? []}
-          {lookups}
-          {projectId}
-          label={$LL.backlog()}
-          emptyText={$LL.backlogEmpty()}
-          destinations={destinations('')}
-          onDrop={(itemId, afterId, beforeId) => handleDrop('', itemId, afterId, beforeId)}
-          onMove={moveItem}
-          selected={chosenIds}
-          onSelect={handleSelect}
-        />
-        {@render more('')}
-      </section>
+      {#if split}
+        {@render unsprinted(readySection, 'ready', $LL.backlogReady(), $LL.backlogReadyEmpty())}
+      {/if}
+      {@render unsprinted('', 'backlog', $LL.backlog(), $LL.backlogEmpty())}
 
       {#if completed.length}
         <details data-testid="sprints-completed">

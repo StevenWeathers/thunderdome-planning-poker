@@ -2401,6 +2401,13 @@ definitions:
     type: object
   thunderdome.BoardSettings:
     properties:
+      backlogStatusIds:
+        description: |-
+          BacklogStatusIDs are the To do statuses of work not yet committed to, which the board leaves out unless it is in
+          the sprint shown. Nil leaves them as they are when saving, empty has none.
+        items:
+          type: string
+        type: array
       columnMode:
         description: ColumnMode is BoardColumnModeCategory or BoardColumnModeStatus
         type: string
@@ -20141,7 +20148,7 @@ paths:
     get:
       description: |-
         get how the project's board is laid out: with a column for each category of status or for each status,
-        and how many days done cards stay on it
+        how many days done cards stay on it, and the backlog statuses it leaves out
       parameters:
       - description: the project ID
         in: path
@@ -20179,7 +20186,9 @@ paths:
       description: |-
         sets how the project's board is laid out, with the columnMode category or status. Limits of the
         columns of the other mode are kept. hideDoneAfterDays, 0 to 365 with 0 for never, is how long done
-        cards stay on the board, and is left as it is when not given. Project admins only.
+        cards stay on the board. backlogStatusIds are the To do statuses of work not yet committed to, which
+        the board leaves out; at least one To do status must not be among them. Either is left as it is when
+        not given. Project admins only.
       parameters:
       - description: the project ID
         in: path
@@ -21945,6 +21954,16 @@ paths:
         in: query
         name: hideOldDone
         type: boolean
+      - description: leave out the items in a backlog status of the board settings,
+          unless one sprint's items are asked for
+        in: query
+        name: hideBacklog
+        type: boolean
+      - description: backlog for the items in a backlog status, ready for the other
+          To do ones
+        in: query
+        name: stage
+        type: string
       - description: rank, key, title, type, status, priority, points, assignee, sprint,
           release, startDate, endDate, created or updated, which alone lists the most
           recently changed first
