@@ -25,6 +25,8 @@ const (
 const (
 	SprintUnfinishedMove    = "move"
 	SprintUnfinishedBacklog = "backlog"
+	// SprintUnfinishedDrop closes them without delivering them
+	SprintUnfinishedDrop = "drop"
 )
 
 // ItemFilterNoSprint lists the work items that are in no sprint
@@ -66,6 +68,19 @@ type Sprint struct {
 	Progress  ItemProgress `json:"progress"`
 	CreatedAt time.Time    `json:"createdAt"`
 	UpdatedAt time.Time    `json:"updatedAt"`
+}
+
+// SprintDropItem is a work item dropping a sprint's unfinished work reached
+type SprintDropItem struct {
+	ID      string `json:"id"`
+	ItemKey string `json:"itemKey"`
+	Title   string `json:"title"`
+}
+
+// SprintDropPreview is what dropping a sprint's unfinished work would reach beyond the sprint
+type SprintDropPreview struct {
+	// SubItems is how many unfinished items under those of the sprint, but not in it, would be dropped too
+	SubItems int `json:"subItems"`
 }
 
 // SprintReportItem is what was recorded of a work item in a completed sprint

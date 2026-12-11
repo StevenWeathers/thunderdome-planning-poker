@@ -2333,6 +2333,12 @@ const it: Translation = {
   sprintUnfinished:
     '{count:number} {{elemento non è completato|elementi non sono completati}}. Dove {{spostarlo|spostarli}}?',
   sprintUnfinishedBacklog: 'Torna al backlog',
+  sprintUnfinishedDrop: 'Scartali come',
+  sprintDropStatus: 'Stato degli elementi scartati',
+  sprintDropSubItems:
+    'Verr{{à scartato|anno scartati}} anche {count:number} {{sottoelemento non completato|sottoelementi non completati}} fuori dallo sprint.',
+  sprintDropRefused:
+    'Il flusso di lavoro non ha consentito di scartare {items:string}. Quelli che erano nello sprint sono tornati nel backlog.',
   sprintDeleteConfirm: 'Eliminare questo sprint e la sua registrazione? I suoi elementi vanno nel backlog.',
   sprintFilter: 'Filtra per sprint',
   sprintAll: 'Tutti gli sprint',

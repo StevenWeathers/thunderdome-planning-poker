@@ -31580,7 +31580,7 @@
         },
         "/projects/{projectId}/sprints/{sprintId}/complete": {
             "post": {
-                "description": "completes the active sprint, moving its unfinished work items to a planned sprint or the backlog",
+                "description": "completes the active sprint, moving its unfinished work items to a planned sprint or the backlog, or\ndropping them. Dropping gives them, and the unfinished items under them, the status given by statusId,\na Done status that isn't delivered. Those whose workflow doesn't allow it are returned in notDropped,\nand those of the sprint go to the backlog.",
                 "produces": [
                     "application/json"
                 ],
@@ -31615,9 +31615,21 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "OK",
+                        "description": "data is only given when dropping",
                         "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.sprintDropResponse"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "400": {
@@ -31652,9 +31664,80 @@
                 ]
             }
         },
+        "/projects/{projectId}/sprints/{sprintId}/drop-preview": {
+            "get": {
+                "description": "get how many unfinished sub-items outside the active sprint would be dropped along with its\nunfinished work items",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sprint"
+                ],
+                "summary": "Preview Dropping Sprint Work",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the sprint ID",
+                        "name": "sprintId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SprintDropPreview"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/sprints/{sprintId}/reopen": {
             "post": {
-                "description": "makes a completed sprint the active one again when no other is running. Unfinished items that moved\nwhen it was completed come back, unless moved since or the sprint they went to has started.",
+                "description": "makes a completed sprint the active one again when no other is running. Unfinished items that moved\nwhen it was completed come back, unless moved since or the sprint they went to has started. Dropped\nitems get their status back, unless it or their sprint has changed since.",
                 "produces": [
                     "application/json"
                 ],
@@ -51325,6 +51408,10 @@
                 "unfinished"
             ],
             "properties": {
+                "statusId": {
+                    "description": "StatusID is the status dropped items are given",
+                    "type": "string"
+                },
                 "targetSprintId": {
                     "description": "TargetSprintID is the planned sprint unfinished items move to",
                     "type": "string"
@@ -51334,8 +51421,21 @@
                     "type": "string",
                     "enum": [
                         "move",
-                        "backlog"
+                        "backlog",
+                        "drop"
                     ]
+                }
+            }
+        },
+        "http.sprintDropResponse": {
+            "type": "object",
+            "properties": {
+                "notDropped": {
+                    "description": "NotDropped are the items whose workflow didn't allow the status",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SprintDropItem"
+                    }
                 }
             }
         },
@@ -56515,6 +56615,29 @@
                 },
                 "user": {
                     "$ref": "#/definitions/thunderdome.ItemAssignee"
+                }
+            }
+        },
+        "thunderdome.SprintDropItem": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "itemKey": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SprintDropPreview": {
+            "type": "object",
+            "properties": {
+                "subItems": {
+                    "description": "SubItems is how many unfinished items under those of the sprint, but not in it, would be dropped too",
+                    "type": "integer"
                 }
             }
         },

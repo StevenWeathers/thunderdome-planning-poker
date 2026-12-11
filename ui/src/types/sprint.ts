@@ -61,3 +61,19 @@ export type SprintCapacity = {
   /** null when no sprint has been completed */
   averageVelocity: number | null;
 };
+
+/** what to do with the unfinished items of a sprint being completed */
+export type SprintCompletion = {
+  unfinished: 'move' | 'backlog' | 'drop';
+  /** the planned sprint they move to */
+  targetSprintId: string;
+  /** the status dropped items are given */
+  statusId?: string;
+};
+
+/** a work item that couldn't be dropped */
+export type SprintDropItem = {
+  id: string;
+  itemKey: string;
+  title: string;
+};

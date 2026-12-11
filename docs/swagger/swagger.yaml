@@ -1661,6 +1661,9 @@ definitions:
     type: object
   http.sprintCompleteRequestBody:
     properties:
+      statusId:
+        description: StatusID is the status dropped items are given
+        type: string
       targetSprintId:
         description: TargetSprintID is the planned sprint unfinished items move to
         type: string
@@ -1669,9 +1672,18 @@ definitions:
         enum:
         - move
         - backlog
+        - drop
         type: string
     required:
     - unfinished
+    type: object
+  http.sprintDropResponse:
+    properties:
+      notDropped:
+        description: NotDropped are the items whose workflow didn't allow the status
+        items:
+          $ref: '#/definitions/thunderdome.SprintDropItem'
+        type: array
     type: object
   http.sprintRequestBody:
     properties:
@@ -5277,6 +5289,22 @@ definitions:
         type: boolean
       user:
         $ref: '#/definitions/thunderdome.ItemAssignee'
+    type: object
+  thunderdome.SprintDropItem:
+    properties:
+      id:
+        type: string
+      itemKey:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.SprintDropPreview:
+    properties:
+      subItems:
+        description: SubItems is how many unfinished items under those of the sprint,
+          but not in it, would be dropped too
+        type: integer
     type: object
   thunderdome.SprintReportItem:
     properties:
@@ -26533,8 +26561,11 @@ paths:
       - sprint
   /projects/{projectId}/sprints/{sprintId}/complete:
     post:
-      description: completes the active sprint, moving its unfinished work items to
-        a planned sprint or the backlog
+      description: |-
+        completes the active sprint, moving its unfinished work items to a planned sprint or the backlog, or
+        dropping them. Dropping gives them, and the unfinished items under them, the status given by statusId,
+        a Done status that isn't delivered. Those whose workflow doesn't allow it are returned in notDropped,
+        and those of the sprint go to the backlog.
       parameters:
       - description: the project ID
         in: path
@@ -26556,9 +26587,14 @@ paths:
       - application/json
       responses:
         "200":
-          description: OK
+          description: data is only given when dropping
           schema:
-            $ref: '#/definitions/http.standardJsonResponse'
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.sprintDropResponse'
+              type: object
         "400":
           description: Bad Request
           schema:
@@ -26580,11 +26616,57 @@ paths:
       summary: Complete Project Sprint
       tags:
       - sprint
+  /projects/{projectId}/sprints/{sprintId}/drop-preview:
+    get:
+      description: |-
+        get how many unfinished sub-items outside the active sprint would be dropped along with its
+        unfinished work items
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the sprint ID
+        in: path
+        name: sprintId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SprintDropPreview'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Preview Dropping Sprint Work
+      tags:
+      - sprint
   /projects/{projectId}/sprints/{sprintId}/reopen:
     post:
       description: |-
         makes a completed sprint the active one again when no other is running. Unfinished items that moved
-        when it was completed come back, unless moved since or the sprint they went to has started.
+        when it was completed come back, unless moved since or the sprint they went to has started. Dropped
+        items get their status back, unless it or their sprint has changed since.
       parameters:
       - description: the project ID
         in: path

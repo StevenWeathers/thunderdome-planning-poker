@@ -1316,12 +1316,19 @@ complete sprints. Deleting one is limited to project admins.
   completed.
 - Points are counted once: an item's own are skipped when items under it in the same sprint have points. Values that
   aren't numbers don't count.
-- **Complete sprint** asks whether unfinished items go to a planned sprint or back to the backlog. Done items stay.
+- **Complete sprint** asks whether unfinished items go to a planned sprint, back to the backlog, or are dropped. Done
+  items stay.
+- **Drop** closes unfinished work you've decided not to do. Pick the status it gets, from those that close work
+  [without delivering it](#closed-without-being-delivered); **Won't Do** is preselected. Unfinished sub-items are
+  dropped with their parent, including those outside the sprint, and the dialog says how many. Dropped items stay in
+  the completed sprint, where you can find and reopen them. An item whose workflow doesn't allow the status goes to the
+  backlog instead (a sub-item outside the sprint is left as it is), and you're told which ones.
 - What was in a sprint when it started and when it was completed is kept, so later changes don't alter a completed
   sprint's figures. A completed sprint takes no new items.
 - **Reopen**, on a completed sprint, makes it the active one again, so it's refused while another is running.
   Unfinished items that moved when it was completed come back, unless they have been moved since or the sprint they
-  went to has started. What was recorded at completion is discarded until it is completed again.
+  went to has started. Dropped items get their previous status back, unless their status or sprint has changed since
+  or they have been archived. What was recorded at completion is discarded until it is completed again.
 - Choose a sprint's name for its page. It shows the goal, dates and progress, with its items by status. Once
   completed it shows what was committed at the start and what was completed, added after the start and removed, as
   recorded then. Items closed [without being delivered](#closed-without-being-delivered) are listed as **Dropped**.

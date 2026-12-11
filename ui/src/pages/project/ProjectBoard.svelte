@@ -8,7 +8,8 @@
   import SelectInput from '../../components/forms/SelectInput.svelte';
   import BulkEditItems from '../../components/workitem/BulkEditItems.svelte';
   import BoardSprint from '../../components/sprint/BoardSprint.svelte';
-  import CompleteSprint, { type SprintUnfinished } from '../../components/sprint/CompleteSprint.svelte';
+  import CompleteSprint from '../../components/sprint/CompleteSprint.svelte';
+  import { completeSprint } from '../../components/sprint/completeSprint';
   import ItemFilters, { type ItemFilterValues } from '../../components/workitem/ItemFilters.svelte';
   import {
     filtersFromAddress,
@@ -42,7 +43,7 @@
   import type { ProjectMeta } from '../../types/project';
   import type { Release } from '../../types/release';
   import type { CardAges } from '../../types/report';
-  import type { Sprint } from '../../types/sprint';
+  import type { Sprint, SprintCompletion } from '../../types/sprint';
   import type {
     BoardColumnMode,
     BoardLimits,
@@ -321,11 +322,14 @@
     getItems();
   }
 
-  function complete(unfinished: SprintUnfinished, targetSprintId: string) {
+  function complete(completion: SprintCompletion) {
     completing = false;
-    xfetch(`${projectPrefix}/sprints/${view}/complete`, { method: 'POST', body: { unfinished, targetSprintId } })
-      .then(() => {
+    completeSprint(xfetch, `${projectPrefix}/sprints/${view}`, completion)
+      .then(kept => {
         notifications.success($LL.sprintCompletedMessage());
+        if (kept.length) {
+          notifications.warning($LL.sprintDropRefused({ items: kept.map(item => item.itemKey).join(', ') }), 15000);
+        }
         // with nothing running the board goes back to everything
         view = '';
       })
@@ -555,8 +559,11 @@
     {/if}
     {#if completing && shown}
       <CompleteSprint
+        {xfetch}
+        {projectPrefix}
         sprint={shown}
         targets={openSprints.filter(sprint => sprint.state === 'planned')}
+        statuses={lookups.statuses}
         toggleClose={() => (completing = false)}
         onComplete={complete}
       />
