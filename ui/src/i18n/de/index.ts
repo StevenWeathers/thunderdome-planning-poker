@@ -3305,6 +3305,12 @@ const de: Translation = {
   retroTrendsRecurringTags: 'Wiederkehrende Tags',
   retroTrendsNoTags: 'Noch kein Tag wurde in mehr als einer Retro verwendet.',
   retroTrendsTagRetros: '{count:number} Retros',
+  custom: 'Benutzerdefiniert',
+  customPointValuePlaceholder: 'Benutzerdefinierten Punktwert eingeben...',
+  totalVoters: 'Abstimmende gesamt',
+  consensus: 'Konsens',
+  agreement: 'Übereinstimmung',
+  lowConsensus: 'Geringer Konsens. Weitere Diskussion empfohlen.',
 };
 
 export default de;

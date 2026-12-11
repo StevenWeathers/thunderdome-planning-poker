@@ -12969,6 +12969,30 @@ type RootTranslation = {
 	 * @param {number} count
 	 */
 	retroTrendsTagRetros: RequiredParams<'count'>
+	/**
+	 * C​u​s​t​o​m
+	 */
+	custom: string
+	/**
+	 * E​n​t​e​r​ ​a​ ​c​u​s​t​o​m​ ​p​o​i​n​t​ ​v​a​l​u​e​.​.​.
+	 */
+	customPointValuePlaceholder: string
+	/**
+	 * T​o​t​a​l​ ​V​o​t​e​r​s
+	 */
+	totalVoters: string
+	/**
+	 * C​o​n​s​e​n​s​u​s
+	 */
+	consensus: string
+	/**
+	 * A​g​r​e​e​m​e​n​t
+	 */
+	agreement: string
+	/**
+	 * L​o​w​ ​c​o​n​s​e​n​s​u​s​.​ ​F​u​r​t​h​e​r​ ​d​i​s​c​u​s​s​i​o​n​ ​r​e​c​o​m​m​e​n​d​e​d​.
+	 */
+	lowConsensus: string
 }
 
 export type TranslationFunctions = {
@@ -25486,6 +25510,30 @@ export type TranslationFunctions = {
 	 * {count} retros
 	 */
 	retroTrendsTagRetros: (arg: { count: number }) => LocalizedString
+	/**
+	 * Custom
+	 */
+	custom: () => LocalizedString
+	/**
+	 * Enter a custom point value...
+	 */
+	customPointValuePlaceholder: () => LocalizedString
+	/**
+	 * Total Voters
+	 */
+	totalVoters: () => LocalizedString
+	/**
+	 * Consensus
+	 */
+	consensus: () => LocalizedString
+	/**
+	 * Agreement
+	 */
+	agreement: () => LocalizedString
+	/**
+	 * Low consensus. Further discussion recommended.
+	 */
+	lowConsensus: () => LocalizedString
 }
 
 export type Formatters = {}

@@ -3240,6 +3240,12 @@ const fa: Translation = {
   retroTrendsRecurringTags: 'برچسب‌های تکرارشونده',
   retroTrendsNoTags: 'هنوز هیچ برچسبی در بیش از یک رترو استفاده نشده است.',
   retroTrendsTagRetros: '{count:number} رترو',
+  custom: 'سفارشی',
+  customPointValuePlaceholder: 'یک مقدار امتیاز سفارشی وارد کنید...',
+  totalVoters: 'مجموع رای‌دهندگان',
+  consensus: 'اجماع',
+  agreement: 'توافق',
+  lowConsensus: 'اجماع پایین. بحث بیشتر توصیه می‌شود.',
 };
 
 export default fa;

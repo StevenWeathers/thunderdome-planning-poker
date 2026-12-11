@@ -100,7 +100,7 @@
               <Ghost class="inline-block" />
             {/if}
           {/if}
-          {#if autoFinishVoting && warrior.spectator}
+          {#if warrior.spectator}
             <span class="text-gray-600" title={$LL.spectator()} data-testid="user-name">
               {warrior.name}
             </span>
@@ -160,7 +160,7 @@
               {$LL.becomeFacilitator()}
             </button>
           {/if}
-          {#if !gameOver && autoFinishVoting}
+          {#if !gameOver}
             <button
               onclick={toggleSpectator}
               class="inline-block align-baseline text-sm text-blue-500

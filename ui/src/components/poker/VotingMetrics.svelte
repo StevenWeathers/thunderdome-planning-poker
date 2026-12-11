@@ -3,7 +3,8 @@
 
   import { scaleLinear } from 'd3-scale';
   import { TriangleAlert } from '@lucide/svelte';
-  import { onMount } from 'svelte';
+  import LL from '../../i18n/i18n-svelte';
+  import { getConsensus, countedVotes } from './consensus';
 
   /** @type {{votes?: any, pointValues?: any, users?: any, averageRounding?: string}} */
   let {
@@ -26,22 +27,17 @@
     }, {});
     isNumeric = pointValues.filter(v => v !== '1/2' && v !== '?' && v !== `☕️`).every(v => !isNaN(v));
 
+    const counted = countedVotes(votes, users);
     chartData = pointValues.map(value => {
-      const count = votes.filter(v => v.vote === value).length;
-      const users = votes
-        .filter(v => v.vote === value)
-        .map(v => {
-          return userMap[v.warriorId] || 'Unknown';
-        });
-      return { value, count, users };
+      const matching = counted.filter(v => v.vote === value);
+      const names = matching.map(v => userMap[v.warriorId] || 'Unknown');
+      return { value, count: matching.length, users: names };
     });
 
-    const modeData = chartData.reduce((a, b) => (b.count > a.count ? b : a), {
-      count: 0,
-    });
-    consensusValue = modeData.value || 'N/A';
-    totalVoters = votes.length;
-    consensusPercentage = totalVoters > 0 ? Math.round((modeData.count / totalVoters) * 100) : 0;
+    const consensus = getConsensus(votes, pointValues, users);
+    consensusValue = consensus.value || 'N/A';
+    totalVoters = consensus.total;
+    consensusPercentage = consensus.percentage;
   });
 
   function roundWithConfiguredAvg(middleIndex) {
@@ -60,7 +56,8 @@
     return average;
   }
 
-  function getAverageOrMedian(votes, pointValues) {
+  function getAverageOrMedian(allVotes, pointValues) {
+    const votes = countedVotes(allVotes, users);
     if (isNumeric) {
       const numericVotes = votes
         .filter(v => !isNaN(v.vote) || v.vote === '1/2')
@@ -160,27 +157,27 @@
   <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
     <div class="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg" data-testid="voteresult-total">
       <div class="text-3xl font-bold">{totalVoters}</div>
-      <div class="text-sm text-gray-600 dark:text-gray-400">Total Voters</div>
+      <div class="text-sm text-gray-600 dark:text-gray-400">{$LL.totalVoters()}</div>
     </div>
     <div class="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg" data-testid="voteresult-consensus">
       <div class="text-3xl font-bold">{consensusValue}</div>
-      <div class="text-sm text-gray-600 dark:text-gray-400">Consensus</div>
+      <div class="text-sm text-gray-600 dark:text-gray-400">{$LL.consensus()}</div>
     </div>
     <div class="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg" data-testid="voteresult-agreement">
       <div class="text-3xl font-bold">{consensusPercentage}%</div>
-      <div class="text-sm text-gray-600 dark:text-gray-400">Agreement</div>
+      <div class="text-sm text-gray-600 dark:text-gray-400">{$LL.agreement()}</div>
     </div>
     <div class="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg" data-testid="voteresult-average">
       <div class="text-3xl font-bold">{averageOrMedian}</div>
       <div class="text-sm text-gray-600 dark:text-gray-400">
-        {isNumeric ? 'Average' : 'Median'}
+        {isNumeric ? $LL.voteResultsAverage() : $LL.reportMedian()}
       </div>
     </div>
   </div>
 
   {#if consensusPercentage < 70}
     <div class="mt-4 text-center text-yellow-800 dark:text-yellow-400" data-testid="voteresult-discussion">
-      <span class="text-2xl me-2"><TriangleAlert class="inline-block" /></span> Low consensus. Further discussion recommended.
+      <span class="text-2xl me-2"><TriangleAlert class="inline-block" /></span> {$LL.lowConsensus()}
     </div>
   {/if}
 </div>
