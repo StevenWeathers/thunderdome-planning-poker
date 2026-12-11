@@ -4315,6 +4315,15 @@ definitions:
     type: object
   thunderdome.Project:
     properties:
+      archivedAt:
+        description: ArchivedAt is when the project was archived, empty while it is
+          active. An archived project is read only.
+        type: string
+      archivedBy:
+        description: ArchivedBy is who archived it, empty once they are gone
+        type: string
+      archivedByName:
+        type: string
       createdAt:
         type: string
       departmentId:
@@ -6408,6 +6417,15 @@ definitions:
     type: object
   thunderdome.UserProject:
     properties:
+      archivedAt:
+        description: ArchivedAt is when the project was archived, empty while it is
+          active. An archived project is read only.
+        type: string
+      archivedBy:
+        description: ArchivedBy is who archived it, empty once they are gone
+        type: string
+      archivedByName:
+        type: string
       createdAt:
         type: string
       departmentId:
@@ -11774,6 +11792,83 @@ paths:
       summary: Update Department Project
       tags:
       - project
+  /organizations/{orgId}/departments/{departmentId}/projects/{projectId}/archive:
+    delete:
+      description: restores a project the department owns, see Restore Project
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Restore Department Project
+      tags:
+      - project
+    put:
+      description: archives a project the department owns, see Archive Project
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Archive Department Project
+      tags:
+      - project
   /organizations/{orgId}/departments/{departmentId}/retro-settings:
     post:
       description: Creates new retro settings for a department
@@ -13621,6 +13716,10 @@ paths:
         in: query
         name: offset
         type: integer
+      - description: include the archived projects, which are left out by default
+        in: query
+        name: archived
+        type: boolean
       produces:
       - application/json
       responses:
@@ -13779,6 +13878,73 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Team Project
+      tags:
+      - project
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/projects/{projectId}/archive:
+    delete:
+      description: restores a project the team owns, see Restore Project
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Restore Team Project
+      tags:
+      - project
+    put:
+      description: archives a project the team owns, see Archive Project
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Archive Team Project
       tags:
       - project
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-tags:
@@ -16446,6 +16612,10 @@ paths:
         in: query
         name: offset
         type: integer
+      - description: include the archived projects, which are left out by default
+        in: query
+        name: archived
+        type: boolean
       produces:
       - application/json
       responses:
@@ -16604,6 +16774,73 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Organization Project
+      tags:
+      - project
+  /organizations/{orgId}/projects/{projectId}/archive:
+    delete:
+      description: restores a project the organization owns, see Restore Project
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Restore Organization Project
+      tags:
+      - project
+    put:
+      description: archives a project the organization owns, see Archive Project
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Archive Organization Project
       tags:
       - project
   /organizations/{orgId}/retro-settings:
@@ -18870,6 +19107,10 @@ paths:
         in: query
         name: offset
         type: integer
+      - description: include the archived projects, which are left out by default
+        in: query
+        name: archived
+        type: boolean
       produces:
       - application/json
       responses:
@@ -19028,6 +19269,73 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Team Project
+      tags:
+      - project
+  /organizations/{orgId}/teams/{teamId}/projects/{projectId}/archive:
+    delete:
+      description: restores a project the team owns, see Restore Project
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Restore Team Project
+      tags:
+      - project
+    put:
+      description: archives a project the team owns, see Archive Project
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Archive Team Project
       tags:
       - project
   /organizations/{orgId}/teams/{teamId}/retro-tags:
@@ -20579,6 +20887,76 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Project by ID
+      tags:
+      - project
+  /projects/{projectId}/archive:
+    delete:
+      description: |-
+        makes an archived project editable again, with everything it held. For project admins, and the admins of
+        its owner.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Restore Project
+      tags:
+      - project
+    put:
+      description: |-
+        archives a project, which makes it read only and leaves it out of project lists, search, notifications
+        and the work across projects until it is restored. Nothing is deleted. Archiving an archived project
+        changes nothing. For project admins, and the admins of its owner.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Archive Project
       tags:
       - project
   /projects/{projectId}/assignable-users:
@@ -33940,6 +34318,10 @@ paths:
         in: query
         name: offset
         type: integer
+      - description: include the archived projects, which are left out by default
+        in: query
+        name: archived
+        type: boolean
       produces:
       - application/json
       responses:
@@ -34098,6 +34480,73 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Team Project
+      tags:
+      - project
+  /teams/{teamId}/projects/{projectId}/archive:
+    delete:
+      description: restores a project the team owns, see Restore Project
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Restore Team Project
+      tags:
+      - project
+    put:
+      description: archives a project the team owns, see Archive Project
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Archive Team Project
       tags:
       - project
   /teams/{teamId}/retro-actions:
@@ -38065,6 +38514,10 @@ paths:
         in: query
         name: offset
         type: integer
+      - description: include the archived projects, which are left out by default
+        in: query
+        name: archived
+        type: boolean
       produces:
       - application/json
       responses:

@@ -274,6 +274,21 @@ const it: Translation = {
   inviteResend: 'Invia di nuovo',
   inviteExpired: 'Scaduto',
   inviteResendError: "Impossibile inviare di nuovo l'invito.",
+  projectArchived: 'Archiviato',
+  projectShowArchived: 'Mostra archiviati',
+  projectArchive: 'Archivia progetto',
+  projectRestore: 'Ripristina progetto',
+  projectArchiveDescription:
+    'Un progetto archiviato è di sola lettura. Resta nascosto da elenchi, ricerca, notifiche e report finché non viene ripristinato. Nulla viene eliminato.',
+  projectArchiveConfirmText: 'Archiviare questo progetto? Il suo lavoro diventa di sola lettura per tutti.',
+  projectArchiveSuccess: 'Progetto archiviato.',
+  projectArchiveError: 'Impossibile archiviare il progetto.',
+  projectRestoreSuccess: 'Progetto ripristinato.',
+  projectRestoreError: 'Impossibile ripristinare il progetto.',
+  projectArchivedBanner:
+    'Questo progetto è stato archiviato il {date}. È di sola lettura finché non viene ripristinato.',
+  projectArchivedBannerBy:
+    'Questo progetto è stato archiviato il {date} da {name}. È di sola lettura finché non viene ripristinato.',
   projectSettings: 'Impostazioni',
   projectLeave: 'Abbandona progetto',
   projectLeaveConfirm: 'Rinunciare al tuo ruolo in questo progetto?',

@@ -264,3 +264,7 @@ func TestCodeStatusRules(t *testing.T) {
 		})
 	}
 }
+
+func (s codeLinkProjectStub) IsProjectArchived(context.Context, string) (bool, error) {
+	return false, nil
+}

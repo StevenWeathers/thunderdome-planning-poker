@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -16,11 +17,14 @@ func (s *Service) GetProjectContext(ctx context.Context, projectID string, userI
 		teamID, teamName, departmentID, departmentName, organizationID, organizationName sql.NullString
 		teamRole, departmentRole, organizationRole                                       sql.NullString
 		isDirectMember                                                                   bool
+		archivedAt                                                                       *time.Time
+		archivedByName                                                                   string
 	)
 
 	err := s.DB.QueryRowContext(ctx,
 		`SELECT t.id, t.name, od.id, od.name, o.id, o.name, tu.role, du.role, ou.role,
-			EXISTS (SELECT 1 FROM thunderdome.project_user pu WHERE pu.project_id = p.id AND pu.user_id = $2)
+			EXISTS (SELECT 1 FROM thunderdome.project_user pu WHERE pu.project_id = p.id AND pu.user_id = $2),
+			p.archived_at, COALESCE((SELECT u.name FROM thunderdome.users u WHERE u.id = p.archived_by), '')
 		FROM thunderdome.project p
 		LEFT JOIN thunderdome.team t ON t.id = p.team_id
 		LEFT JOIN thunderdome.organization_department od ON od.id = COALESCE(p.department_id, t.department_id)
@@ -32,7 +36,7 @@ func (s *Service) GetProjectContext(ctx context.Context, projectID string, userI
 		WHERE p.id = $1`,
 		projectID, userID,
 	).Scan(&teamID, &teamName, &departmentID, &departmentName, &organizationID, &organizationName,
-		&teamRole, &departmentRole, &organizationRole, &isDirectMember)
+		&teamRole, &departmentRole, &organizationRole, &isDirectMember, &archivedAt, &archivedByName)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrProjectNotFound
 	}
@@ -65,5 +69,7 @@ func (s *Service) GetProjectContext(ctx context.Context, projectID string, userI
 		Department:       owner(departmentID, departmentName, orgAdmin || departmentRole.Valid),
 		Team:             owner(teamID, teamName, departmentAdmin || teamRole.Valid),
 		DisabledFeatures: disabled,
+		ArchivedAt:       archivedAt,
+		ArchivedByName:   archivedByName,
 	}, nil
 }

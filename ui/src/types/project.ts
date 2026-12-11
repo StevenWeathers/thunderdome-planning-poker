@@ -35,6 +35,9 @@ export type ProjectMeta = {
   /** whether the project gets what needs its owner to be subscribed, undefined from a server that does not say */
   paid?: boolean;
   canLeave: boolean;
+  /** when the project was archived, which makes it read only until it is restored */
+  archivedAt?: string | null;
+  archivedByName?: string;
   organization: ProjectOwner | null;
   department: ProjectOwner | null;
   team: ProjectOwner | null;

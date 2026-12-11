@@ -373,3 +373,7 @@ func TestHandleRetroGetJoinCode(t *testing.T) {
 		})
 	}
 }
+
+func (s projectMemberStub) IsProjectArchived(context.Context, string) (bool, error) {
+	return false, nil
+}

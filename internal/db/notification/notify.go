@@ -58,10 +58,10 @@ func checkinAudience(_ string, userID string, ref string) string {
 	return `EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = ` + ref + ` AND tu.user_id = ` + userID + `)`
 }
 
-// itemAudience is everyone who can open the work item's project, and admins
+// itemAudience is everyone who can open the work item's project, and admins, unless the project is archived
 func itemAudience(users string, userID string, ref string) string {
 	return `EXISTS (SELECT 1 FROM thunderdome.project_item i JOIN thunderdome.project ON project.id = i.project_id
-		WHERE i.id = ` + ref + ` AND (` + users + `.type = 'ADMIN' OR ` + project.VisibleTo(userID) + `))`
+		WHERE i.id = ` + ref + ` AND ` + project.Active + ` AND (` + users + `.type = 'ADMIN' OR ` + project.VisibleTo(userID) + `))`
 }
 
 // audienceOf gets who may be told of a notice of the type

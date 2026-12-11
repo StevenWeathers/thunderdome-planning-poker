@@ -725,9 +725,32 @@ func (s *Service) projectUserOnly(h http.HandlerFunc) http.HandlerFunc {
 			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrViewerReadOnly.Error()))
 			return
 		}
+		if !s.confirmProjectEditable(w, r) {
+			return
+		}
 
 		h(w, r)
 	})
+}
+
+// confirmProjectEditable rejects a request that changes something of a project that is archived, which is read only
+// until it is restored. It writes the failure response.
+func (s *Service) confirmProjectEditable(w http.ResponseWriter, r *http.Request) bool {
+	if isReadRequest(r) {
+		return true
+	}
+
+	archived, err := s.ProjectDataSvc.IsProjectArchived(r.Context(), r.PathValue("projectId"))
+	if err != nil {
+		s.projectFailure(w, r, "check project archived", err, zap.String("project_id", r.PathValue("projectId")))
+		return false
+	}
+	if archived {
+		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrProjectArchived.Error()))
+		return false
+	}
+
+	return true
 }
 
 // projectReaderOnly is projectUserOnly for requests viewers may make whatever their method: those that only read, and
@@ -757,12 +780,23 @@ func (s *Service) projectReaderOnly(h http.HandlerFunc) http.HandlerFunc {
 		}
 
 		ctx = context.WithValue(ctx, contextKeyUserProjectRole, role)
-
 		h(w, r.WithContext(ctx))
 	}
 }
 
+// projectAdminOnly validates that the request was made by an admin of the project, and that the project isn't archived
+// where the request changes it
 func (s *Service) projectAdminOnly(h http.HandlerFunc) http.HandlerFunc {
+	return s.projectAdminAccess(h, false)
+}
+
+// projectAdminOnlyAnyState is projectAdminOnly for what is done to a project whether or not it is archived, which is
+// archiving and restoring it
+func (s *Service) projectAdminOnlyAnyState(h http.HandlerFunc) http.HandlerFunc {
+	return s.projectAdminAccess(h, true)
+}
+
+func (s *Service) projectAdminAccess(h http.HandlerFunc, anyState bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 
 		ctx := r.Context()
@@ -792,7 +826,11 @@ func (s *Service) projectAdminOnly(h http.HandlerFunc) http.HandlerFunc {
 		}
 
 		ctx = context.WithValue(ctx, contextKeyUserProjectRole, role)
+		r = r.WithContext(ctx)
+		if !anyState && !s.confirmProjectEditable(w, r) {
+			return
+		}
 
-		h(w, r.WithContext(ctx))
+		h(w, r)
 	}
 }

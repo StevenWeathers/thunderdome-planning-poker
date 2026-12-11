@@ -1219,6 +1219,26 @@ Timeline, Roadmaps, Reports, Time tracking, Poker Planning, Retros and Storyboar
 - Sprints are planned from the Backlog page, so turning off the Backlog turns off Sprints too.
 - This only tidies up the app: the [API](#api-access) for a feature that is off keeps working.
 
+### Archive a Project
+
+An archived project is put away without deleting anything. Archiving is free. Admins of the organization, department or
+team that owns the project can archive and restore it from **Settings** or the project list, which asks to confirm
+before archiving.
+
+- An archived project is read only for everyone, through the app and the [API](#api-access), and changes are refused
+  with a "project archived" error. A banner on its pages says when it was archived and by whom.
+- It is left out of project lists, pickers, **My projects**, global search, notifications and reports across projects.
+  Turn on **Show archived** in a list to see archived projects with an **Archived** badge. The admin project list always
+  shows them with their state.
+- Links to its work items still open, read only, under the archived banner.
+- Webhooks, automation, scheduled work, intake forms and code status rules stop running. Their settings are kept and they
+  resume when the project is restored.
+- Restoring makes the project editable again. Work items archived one by one stay as they were.
+- An archived project still counts to storage, and its key stays taken.
+- Through the API, `PUT` archives and `DELETE` restores at `.../projects/{projectId}/archive` of an organization,
+  department or team, and at `/api/projects/{projectId}/archive` for project admins. The project list endpoints take
+  `archived=true` to include archived projects, and leave them out by default.
+
 ### Who can open a Project
 
 Organization and department projects are **private** unless made public.

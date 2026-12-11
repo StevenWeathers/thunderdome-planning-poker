@@ -1086,6 +1086,57 @@ type RootTranslation = {
 	 */
 	inviteResendError: string
 	/**
+	 * A​r​c​h​i​v​e​d
+	 */
+	projectArchived: string
+	/**
+	 * S​h​o​w​ ​a​r​c​h​i​v​e​d
+	 */
+	projectShowArchived: string
+	/**
+	 * A​r​c​h​i​v​e​ ​p​r​o​j​e​c​t
+	 */
+	projectArchive: string
+	/**
+	 * R​e​s​t​o​r​e​ ​p​r​o​j​e​c​t
+	 */
+	projectRestore: string
+	/**
+	 * A​n​ ​a​r​c​h​i​v​e​d​ ​p​r​o​j​e​c​t​ ​i​s​ ​r​e​a​d​ ​o​n​l​y​.​ ​I​t​ ​i​s​ ​h​i​d​d​e​n​ ​f​r​o​m​ ​l​i​s​t​s​,​ ​s​e​a​r​c​h​,​ ​n​o​t​i​f​i​c​a​t​i​o​n​s​ ​a​n​d​ ​r​e​p​o​r​t​s​ ​u​n​t​i​l​ ​i​t​ ​i​s​ ​r​e​s​t​o​r​e​d​.​ ​N​o​t​h​i​n​g​ ​i​s​ ​d​e​l​e​t​e​d​.
+	 */
+	projectArchiveDescription: string
+	/**
+	 * A​r​c​h​i​v​e​ ​t​h​i​s​ ​p​r​o​j​e​c​t​?​ ​I​t​s​ ​w​o​r​k​ ​b​e​c​o​m​e​s​ ​r​e​a​d​ ​o​n​l​y​ ​f​o​r​ ​e​v​e​r​y​o​n​e​.
+	 */
+	projectArchiveConfirmText: string
+	/**
+	 * P​r​o​j​e​c​t​ ​a​r​c​h​i​v​e​d​.
+	 */
+	projectArchiveSuccess: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​a​r​c​h​i​v​e​ ​t​h​e​ ​p​r​o​j​e​c​t​.
+	 */
+	projectArchiveError: string
+	/**
+	 * P​r​o​j​e​c​t​ ​r​e​s​t​o​r​e​d​.
+	 */
+	projectRestoreSuccess: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​r​e​s​t​o​r​e​ ​t​h​e​ ​p​r​o​j​e​c​t​.
+	 */
+	projectRestoreError: string
+	/**
+	 * T​h​i​s​ ​p​r​o​j​e​c​t​ ​w​a​s​ ​a​r​c​h​i​v​e​d​ ​o​n​ ​{​d​a​t​e​}​.​ ​I​t​ ​i​s​ ​r​e​a​d​ ​o​n​l​y​ ​u​n​t​i​l​ ​i​t​ ​i​s​ ​r​e​s​t​o​r​e​d​.
+	 * @param {unknown} date
+	 */
+	projectArchivedBanner: RequiredParams<'date'>
+	/**
+	 * T​h​i​s​ ​p​r​o​j​e​c​t​ ​w​a​s​ ​a​r​c​h​i​v​e​d​ ​o​n​ ​{​d​a​t​e​}​ ​b​y​ ​{​n​a​m​e​}​.​ ​I​t​ ​i​s​ ​r​e​a​d​ ​o​n​l​y​ ​u​n​t​i​l​ ​i​t​ ​i​s​ ​r​e​s​t​o​r​e​d​.
+	 * @param {unknown} date
+	 * @param {unknown} name
+	 */
+	projectArchivedBannerBy: RequiredParams<'date' | 'name'>
+	/**
 	 * S​e​t​t​i​n​g​s
 	 */
 	projectSettings: string
@@ -14032,6 +14083,54 @@ export type TranslationFunctions = {
 	 * Couldn't resend the invite.
 	 */
 	inviteResendError: () => LocalizedString
+	/**
+	 * Archived
+	 */
+	projectArchived: () => LocalizedString
+	/**
+	 * Show archived
+	 */
+	projectShowArchived: () => LocalizedString
+	/**
+	 * Archive project
+	 */
+	projectArchive: () => LocalizedString
+	/**
+	 * Restore project
+	 */
+	projectRestore: () => LocalizedString
+	/**
+	 * An archived project is read only. It is hidden from lists, search, notifications and reports until it is restored. Nothing is deleted.
+	 */
+	projectArchiveDescription: () => LocalizedString
+	/**
+	 * Archive this project? Its work becomes read only for everyone.
+	 */
+	projectArchiveConfirmText: () => LocalizedString
+	/**
+	 * Project archived.
+	 */
+	projectArchiveSuccess: () => LocalizedString
+	/**
+	 * Couldn't archive the project.
+	 */
+	projectArchiveError: () => LocalizedString
+	/**
+	 * Project restored.
+	 */
+	projectRestoreSuccess: () => LocalizedString
+	/**
+	 * Couldn't restore the project.
+	 */
+	projectRestoreError: () => LocalizedString
+	/**
+	 * This project was archived on {date}. It is read only until it is restored.
+	 */
+	projectArchivedBanner: (arg: { date: unknown }) => LocalizedString
+	/**
+	 * This project was archived on {date} by {name}. It is read only until it is restored.
+	 */
+	projectArchivedBannerBy: (arg: { date: unknown, name: unknown }) => LocalizedString
 	/**
 	 * Settings
 	 */

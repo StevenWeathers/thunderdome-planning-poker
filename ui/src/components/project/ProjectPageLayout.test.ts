@@ -10,6 +10,26 @@ const children = createRawSnippet(() => ({ render: () => '<p>The page</p>' }));
 const link = (path: string) => document.querySelector(`a[href$="/projects/p1/${path}"]`);
 
 describe('ProjectPageLayout', () => {
+  it('says the project is archived, and by whom', async () => {
+    render(ProjectPageLayout, {
+      projectId: 'p1',
+      archivedAt: '2027-01-02T10:00:00Z',
+      archivedByName: 'Ada',
+      children,
+    } as any);
+
+    await expect.element(page.getByTestId('project-archived-banner')).toHaveTextContent('archived on');
+    await expect.element(page.getByTestId('project-archived-banner')).toHaveTextContent('by Ada');
+    await expect.element(page.getByText('The page')).toBeVisible();
+  });
+
+  it('has no banner for an active project', async () => {
+    render(ProjectPageLayout, { projectId: 'p1', children } as any);
+
+    await expect.element(page.getByText('The page')).toBeVisible();
+    expect(page.getByTestId('project-archived-banner').query()).toBeNull();
+  });
+
   it('links to everything unless it is turned off', async () => {
     render(ProjectPageLayout, { projectId: 'p1', activePage: 'releases', children } as any);
 

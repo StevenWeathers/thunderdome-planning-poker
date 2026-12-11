@@ -135,3 +135,5 @@ func TestProjectImportFileGoesThroughTheRouter(t *testing.T) {
 		assert.Empty(t, stub.fileItems)
 	})
 }
+
+func (s routeAdminStub) IsProjectArchived(context.Context, string) (bool, error) { return false, nil }

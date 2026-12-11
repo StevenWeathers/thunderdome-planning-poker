@@ -132,13 +132,13 @@ func TestProjectData(t *testing.T) {
 				listed := map[string]bool{}
 				for _, list := range []func() ([]*thunderdome.Project, int, error){
 					func() ([]*thunderdome.Project, int, error) {
-						return projects.GetProjectsByOrganization(ctx, f.org, userID, 50, 0)
+						return projects.GetProjectsByOrganization(ctx, f.org, userID, 50, 0, false)
 					},
 					func() ([]*thunderdome.Project, int, error) {
-						return projects.GetProjectsByDepartment(ctx, f.dept, userID, 50, 0)
+						return projects.GetProjectsByDepartment(ctx, f.dept, userID, 50, 0, false)
 					},
 					func() ([]*thunderdome.Project, int, error) {
-						return projects.GetProjectsByTeam(ctx, f.team, userID, 50, 0)
+						return projects.GetProjectsByTeam(ctx, f.team, userID, 50, 0, false)
 					},
 				} {
 					found, count, err := list()
@@ -148,7 +148,7 @@ func TestProjectData(t *testing.T) {
 						listed[p.ID] = true
 					}
 				}
-				mine, count, err := projects.GetUserProjects(ctx, userID, 50, 0)
+				mine, count, err := projects.GetUserProjects(ctx, userID, 50, 0, false)
 				require.NoError(t, err)
 				assert.Equal(t, len(mine), count)
 				inMine := map[string]bool{}
@@ -207,7 +207,7 @@ func TestProjectData(t *testing.T) {
 		assert.True(t, isMember)
 		assert.Equal(t, "MEMBER", role)
 
-		list, count, err := projects.GetProjectsByTeam(ctx, orgTeam, member, 10, 0)
+		list, count, err := projects.GetProjectsByTeam(ctx, orgTeam, member, 10, 0, false)
 		require.NoError(t, err)
 		assert.Equal(t, 1, count)
 		require.Len(t, list, 1)
@@ -404,7 +404,7 @@ func TestProjectData(t *testing.T) {
 
 				require.NoError(t, tt.remove(userID))
 
-				mine, _, err := projects.GetUserProjects(ctx, userID, 50, 0)
+				mine, _, err := projects.GetUserProjects(ctx, userID, 50, 0, false)
 				require.NoError(t, err)
 				remaining := make([]string, 0, len(mine))
 				for _, p := range mine {
@@ -416,7 +416,7 @@ func TestProjectData(t *testing.T) {
 				require.NoError(t, err)
 				assert.Len(t, pending, len(tt.kept))
 
-				_, count, err := projects.GetUserProjects(ctx, bystander, 50, 0)
+				_, count, err := projects.GetUserProjects(ctx, bystander, 50, 0, false)
 				require.NoError(t, err)
 				assert.Equal(t, len(all), count)
 
@@ -478,7 +478,7 @@ func TestProjectData(t *testing.T) {
 		exec(`UPDATE thunderdome.project SET description = NULL WHERE id = $1`, p.ID)
 		// newest first, which moments alone don't settle where the database clock steps back
 		exec(`UPDATE thunderdome.project SET created_at = created_at - INTERVAL '1 hour' WHERE id <> $1`, p.ID)
-		list, count, err := projects.GetProjectsByTeam(ctx, f.team, "", 1, 0)
+		list, count, err := projects.GetProjectsByTeam(ctx, f.team, "", 1, 0, false)
 		require.NoError(t, err)
 		assert.Equal(t, 2, count)
 		require.Len(t, list, 1)
@@ -510,7 +510,7 @@ func TestProjectData(t *testing.T) {
 		require.Len(t, users, 1)
 		assert.Equal(t, "ADMIN", users[0].Role)
 
-		mine, count, err := projects.GetUserProjects(ctx, userID, 10, 0)
+		mine, count, err := projects.GetUserProjects(ctx, userID, 10, 0, false)
 		require.NoError(t, err)
 		assert.Equal(t, 1, count)
 		require.Len(t, mine, 1)
@@ -518,6 +518,64 @@ func TestProjectData(t *testing.T) {
 
 		require.NoError(t, projects.ProjectRemoveUser(ctx, f.soloProject, userID))
 		assert.ErrorIs(t, projects.ProjectRemoveUser(ctx, f.soloProject, userID), thunderdome.ErrProjectUserNotFound)
+	})
+
+	t.Run("archiving", func(t *testing.T) {
+		userID := insertUser(t, d)
+		owner := thunderdome.ProjectOwnerFilter{TeamID: f.soloTeam}
+		before, _, err := projects.GetProjectsByTeam(ctx, f.soloTeam, "", 50, 0, false)
+		require.NoError(t, err)
+
+		// another owner's project is not found, and stays as it was
+		assert.ErrorIs(t, projects.ArchiveProject(ctx, thunderdome.ProjectOwnerFilter{TeamID: f.team}, f.soloProject, userID),
+			thunderdome.ErrProjectNotFound)
+		archived, err := projects.IsProjectArchived(ctx, f.soloProject)
+		require.NoError(t, err)
+		assert.False(t, archived)
+
+		require.NoError(t, projects.ArchiveProject(ctx, owner, f.soloProject, userID))
+		archived, err = projects.IsProjectArchived(ctx, f.soloProject)
+		require.NoError(t, err)
+		assert.True(t, archived)
+
+		// archiving again keeps who archived it and when
+		first, err := projects.GetProjectByID(ctx, f.soloProject)
+		require.NoError(t, err)
+		require.NotNil(t, first.ArchivedAt)
+		require.NoError(t, projects.ArchiveProject(ctx, owner, f.soloProject, insertUser(t, d)))
+		again, err := projects.GetProjectByID(ctx, f.soloProject)
+		require.NoError(t, err)
+		assert.Equal(t, first.ArchivedBy, again.ArchivedBy)
+		assert.True(t, first.ArchivedAt.Equal(*again.ArchivedAt))
+
+		// lists leave it out unless asked, and the admin list shows it
+		list, _, err := projects.GetProjectsByTeam(ctx, f.soloTeam, "", 50, 0, false)
+		require.NoError(t, err)
+		assert.Len(t, list, len(before)-1)
+		list, _, err = projects.GetProjectsByTeam(ctx, f.soloTeam, "", 50, 0, true)
+		require.NoError(t, err)
+		assert.Len(t, list, len(before))
+		all, _, err := projects.ListProjects(ctx, 500, 0)
+		require.NoError(t, err)
+		var shown bool
+		for _, p := range all {
+			shown = shown || (p.ID == f.soloProject && p.ArchivedAt != nil)
+		}
+		assert.True(t, shown)
+
+		// it is read only until restored
+		edit := &thunderdome.Project{ID: f.soloProject, ProjectKey: "SOLO", Name: "renamed", TeamID: &f.soloTeam}
+		assert.ErrorIs(t, projects.UpdateTeamProject(ctx, edit), thunderdome.ErrProjectArchived)
+
+		assert.ErrorIs(t, projects.RestoreProject(ctx, thunderdome.ProjectOwnerFilter{TeamID: f.team}, f.soloProject),
+			thunderdome.ErrProjectNotFound)
+		require.NoError(t, projects.RestoreProject(ctx, owner, f.soloProject))
+		restored, err := projects.GetProjectByID(ctx, f.soloProject)
+		require.NoError(t, err)
+		assert.Nil(t, restored.ArchivedAt)
+		list, _, err = projects.GetProjectsByTeam(ctx, f.soloTeam, "", 50, 0, false)
+		require.NoError(t, err)
+		assert.Len(t, list, len(before))
 	})
 
 	t.Run("item rows", func(t *testing.T) {

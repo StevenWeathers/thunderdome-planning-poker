@@ -140,7 +140,7 @@ func (s *Service) SearchItemRelationCandidates(ctx context.Context, projectID st
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.project_item_link l
 				WHERE (l.source_item_id = $1 AND l.target_item_id = i.id)
 					OR (l.source_item_id = i.id AND l.target_item_id = $1))
-			AND `+project.OpenTo("$2")+`
+			AND `+project.OpenTo("$2")+` AND `+project.Active+`
 		ORDER BY lower(i.item_key) = lower($3) DESC,
 			COALESCE(lower(i.external_reference_id) = lower($3), FALSE) DESC, i.project_id = $4 DESC, i.updated_at DESC, i.id
 		LIMIT $5`,

@@ -272,6 +272,21 @@ const ru: Translation = {
   inviteResend: 'Отправить повторно',
   inviteExpired: 'Истекло',
   inviteResendError: 'Не удалось повторно отправить приглашение.',
+  projectArchived: 'В архиве',
+  projectShowArchived: 'Показать архивные',
+  projectArchive: 'Архивировать проект',
+  projectRestore: 'Восстановить проект',
+  projectArchiveDescription:
+    'Архивный проект доступен только для чтения. Он скрыт из списков, поиска, уведомлений и отчётов до восстановления. Ничего не удаляется.',
+  projectArchiveConfirmText: 'Архивировать этот проект? Его работа станет доступна всем только для чтения.',
+  projectArchiveSuccess: 'Проект архивирован.',
+  projectArchiveError: 'Не удалось архивировать проект.',
+  projectRestoreSuccess: 'Проект восстановлен.',
+  projectRestoreError: 'Не удалось восстановить проект.',
+  projectArchivedBanner:
+    'Этот проект был архивирован {date}. Он доступен только для чтения, пока не будет восстановлен.',
+  projectArchivedBannerBy:
+    'Этот проект был архивирован {date} пользователем {name}. Он доступен только для чтения, пока не будет восстановлен.',
   projectSettings: 'Настройки',
   projectLeave: 'Покинуть проект',
   projectLeaveConfirm: 'Отказаться от своей роли в этом проекте?',

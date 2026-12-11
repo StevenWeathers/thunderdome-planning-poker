@@ -406,7 +406,9 @@
   <title>{$LL.workItemBoard()} {projectName} | {$LL.appName()}</title>
 </svelte:head>
 
-<ProjectPageLayout activePage="board" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}>
+<ProjectPageLayout activePage="board" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}
+  archivedAt={meta.archivedAt}
+  archivedByName={meta.archivedByName}>
   <!-- fills the page so that the board's columns can reach the bottom of it -->
   <div class="flex h-full flex-col px-4 py-4 md:py-6 lg:py-8">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">

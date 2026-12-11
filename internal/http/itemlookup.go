@@ -89,6 +89,7 @@ var workItemErrors = []struct {
 	{thunderdome.ErrWorklogLimitReached, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrTimesheetInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrProjectNotFound, http.StatusNotFound, ENOTFOUND},
+	{thunderdome.ErrProjectArchived, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrItemLookupExists, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrItemPriorityLevelExists, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrItemLookupInUse, http.StatusConflict, ECONFLICT},

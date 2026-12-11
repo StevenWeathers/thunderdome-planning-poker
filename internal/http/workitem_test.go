@@ -407,3 +407,5 @@ func TestWorkItemRoutes(t *testing.T) {
 		}
 	}
 }
+
+func (s routeProjectStub) IsProjectArchived(context.Context, string) (bool, error) { return false, nil }

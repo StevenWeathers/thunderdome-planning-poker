@@ -79,7 +79,9 @@
   <title>{$LL.project()} {project.name} | {$LL.appName()}</title>
 </svelte:head>
 
-<ProjectPageLayout activePage="project" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}>
+<ProjectPageLayout activePage="project" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}
+  archivedAt={meta.archivedAt}
+  archivedByName={meta.archivedByName}>
   <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8">
     <h1 class="mb-2 text-3xl font-semibold font-rajdhani dark:text-white break-words" data-testid="project-title">
       {$LL.project()}

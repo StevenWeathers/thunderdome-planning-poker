@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -193,8 +194,9 @@ func (s *Service) closeParentIfDone(ctx context.Context, tx *sql.Tx, projectID s
 // ListAutomationProjects gets the projects that archive done work on their own
 func (s *Service) ListAutomationProjects(ctx context.Context) ([]string, error) {
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT project_id FROM thunderdome.project_setting WHERE archive_done_after_days IS NOT NULL
-		ORDER BY project_id`)
+		`SELECT ps.project_id FROM thunderdome.project_setting ps
+		JOIN thunderdome.project ON project.id = ps.project_id AND `+project.Active+`
+		WHERE ps.archive_done_after_days IS NOT NULL ORDER BY ps.project_id`)
 	if err != nil {
 		return nil, fmt.Errorf("list automation projects error: %w", err)
 	}

@@ -204,7 +204,9 @@
   <title>{release?.name ?? $LL.releases()} | {$LL.appName()}</title>
 </svelte:head>
 
-<ProjectPageLayout activePage="releases" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}>
+<ProjectPageLayout activePage="releases" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}
+  archivedAt={meta.archivedAt}
+  archivedByName={meta.archivedByName}>
   <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8 text-gray-800 dark:text-gray-200">
     <nav class="mb-4 text-sm">
       <a class={linkClass} href="{appRoutes.projects}/{projectId}">{projectName}</a>

@@ -871,12 +871,16 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("POST "+prefix+"/api/organizations/{orgId}/projects", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectCreate())))
 		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/projects/{projectId}", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectUpdate())))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/projects/{projectId}", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectDelete())))
+		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/projects/{projectId}/archive", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectArchive())))
+		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/projects/{projectId}/archive", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectRestore())))
 
 		// Department projects (nested under organization)
 		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects", a.userOnly(a.departmentUserOnly(a.handleGetDepartmentProjects())))
 		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectCreate())))
 		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects/{projectId}", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectUpdate())))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects/{projectId}", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectDelete())))
+		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects/{projectId}/archive", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectArchive())))
+		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects/{projectId}/archive", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectRestore())))
 
 		// Team projects
 		for _, teamPath := range []string{
@@ -889,6 +893,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			router.Handle("POST "+path, a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectCreate()))))
 			router.Handle("PUT "+path+"/{projectId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectUpdate()))))
 			router.Handle("DELETE "+path+"/{projectId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectDelete()))))
+			router.Handle("PUT "+path+"/{projectId}/archive", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectArchive()))))
+			router.Handle("DELETE "+path+"/{projectId}/archive", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectRestore()))))
 			router.Handle("GET "+prefix+teamPath+"/project-templates", a.userOnly(a.teamUserOnly(a.handleGetTeamProjectTemplates())))
 			router.Handle("PUT "+prefix+teamPath+"/project-templates/{templateId}", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectTemplateUpdate())))))
 			router.Handle("DELETE "+prefix+teamPath+"/project-templates/{templateId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectTemplateDelete()))))
@@ -1002,6 +1008,12 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		projectAdmin := func(h http.HandlerFunc) http.HandlerFunc {
 			return a.userOnly(a.projectAdminOnly(a.announceChange(h)))
 		}
+		// archiving and restoring work on a project in either state
+		projectAdminAnyState := func(h http.HandlerFunc) http.HandlerFunc {
+			return a.userOnly(a.projectAdminOnlyAnyState(a.announceChange(h)))
+		}
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/archive", projectAdminAnyState(a.handleProjectArchive()))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/archive", projectAdminAnyState(a.handleProjectRestore()))
 		// those looking at a project are told when its work items change, who may look is checked as they connect
 		router.Handle(prefix+"/api/projects/{projectId}/live", projectLiveSvc.ServeWs())
 		router.Handle("GET "+prefix+"/api/projects/{projectId}", projectUser(a.handleGetProjectByID()))

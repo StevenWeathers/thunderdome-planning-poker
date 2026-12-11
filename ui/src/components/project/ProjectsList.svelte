@@ -15,6 +15,7 @@
   import CreateProject from './CreateProject.svelte';
   import TableFooter from '../table/TableFooter.svelte';
   import { AppConfig, appRoutes } from '../../config';
+  import { Archive, ArchiveRestore } from '@lucide/svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -32,6 +33,8 @@
     projectCount?: number;
     projectsPage?: number;
     projectsPageLimit?: number;
+    /** whether the archived projects are listed too, which the page asks the server for */
+    showArchived?: boolean;
     changePage?: (e: CustomEvent) => void;
     getProjects?: () => void;
     /** whether the owner of the projects is subscribed, which importing issues needs */
@@ -52,6 +55,7 @@
     ownerOrganizationId?: string;
     ownerOrganizationName?: string;
     createdAt: string;
+    archivedAt?: string | null;
   }
 
   let {
@@ -67,6 +71,7 @@
     projectCount = 0,
     projectsPage = $bindable(1),
     projectsPageLimit = 10,
+    showArchived = $bindable(false),
     changePage = (e: CustomEvent) => {},
     getProjects = () => {},
     subscribed = false,
@@ -78,6 +83,33 @@
   let updateProject = $state<Project>({} as Project);
   let showRemoveProject = $state(false);
   let removeProjectId: string | null = null;
+  let showArchiveProject = $state(false);
+  let archiveProjectId: string | null = null;
+
+  function handleShowArchived(e: Event) {
+    showArchived = (e.currentTarget as HTMLInputElement).checked;
+    projectsPage = 1;
+    getProjects();
+  }
+
+  const toggleArchiveProject = (projectId: string | null) => () => {
+    showArchiveProject = !showArchiveProject;
+    archiveProjectId = projectId;
+  };
+
+  // archiving asks first, restoring only gives the project back
+  function setProjectArchived(projectId: string | null, archive: boolean) {
+    xfetch(`${apiPrefix}/projects/${projectId}/archive`, { method: archive ? 'PUT' : 'DELETE' })
+      .then(function () {
+        showArchiveProject = false;
+        notifications.success(archive ? $LL.projectArchiveSuccess() : $LL.projectRestoreSuccess());
+        getProjects();
+      })
+      .catch(function () {
+        showArchiveProject = false;
+        notifications.danger(archive ? $LL.projectArchiveError() : $LL.projectRestoreError());
+      });
+  }
 
   function handleCreateProject(_created?: unknown) {
     getProjects();
@@ -178,6 +210,17 @@
       createButtonHandler={toggleCreateProject}
       createBtnTestId="project-create"
     />
+    {#if !isAdminPage}
+      <label class="flex items-center gap-2 px-4 pb-3 text-sm text-gray-700 dark:text-gray-300">
+        <input
+          type="checkbox"
+          checked={showArchived}
+          onchange={handleShowArchived}
+          data-testid="project-show-archived"
+        />
+        {$LL.projectShowArchived()}
+      </label>
+    {/if}
     <Table>
       {#snippet header()}
         <tr>
@@ -210,6 +253,9 @@
               <RowCol>
                 <div class="font-medium text-gray-900 dark:text-gray-200">
                   <span data-testid="project-name">{project.name}</span>
+                  {#if project.archivedAt}
+                    <Badge label={$LL.projectArchived()} color="indigo" testId="project-archived" class="ms-2" />
+                  {/if}
                   {#if !project.teamId}
                     <Badge
                       label={project.isPublic ? $LL.projectPublic() : $LL.projectPrivate()}
@@ -266,7 +312,29 @@
                   editBtnClickHandler={toggleUpdateProject(project)}
                   deleteBtnEnabled={canManage(project)}
                   deleteBtnClickHandler={toggleRemoveProject(project.id)}
-                />
+                >
+                  {#if canManage(project) && !isAdminPage}
+                    {#if project.archivedAt}
+                      <button
+                        onclick={() => setProjectArchived(project.id, false)}
+                        class="hover:text-blue-500"
+                        data-testid="project-restore"
+                      >
+                        <span class="sr-only">{$LL.projectRestore()}</span>
+                        <ArchiveRestore />
+                      </button>
+                    {:else}
+                      <button
+                        onclick={toggleArchiveProject(project.id)}
+                        class="hover:text-amber-500"
+                        data-testid="project-archive"
+                      >
+                        <span class="sr-only">{$LL.projectArchive()}</span>
+                        <Archive />
+                      </button>
+                    {/if}
+                  {/if}
+                </CrudActions>
               </RowCol>
             </TableRow>
           {/each}
@@ -312,6 +380,17 @@
       {apiPrefix}
       {xfetch}
       {notifications}
+    />
+  {/if}
+
+  {#if showArchiveProject}
+    <DeleteConfirmation
+      toggleDelete={toggleArchiveProject(null)}
+      handleDelete={() => setProjectArchived(archiveProjectId, true)}
+      permanent={false}
+      ariaLabel={$LL.projectArchive()}
+      confirmText={$LL.projectArchiveConfirmText()}
+      confirmBtnText={$LL.projectArchive()}
     />
   {/if}
 

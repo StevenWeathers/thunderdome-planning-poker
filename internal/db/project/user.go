@@ -104,12 +104,13 @@ func nearUser(user string) string {
 		)`, "?", user)
 }
 
-// GetUserProjects retrieves a paginated list of every project the user can open, however they have access
-func (s *Service) GetUserProjects(ctx context.Context, userID string, limit int, offset int) ([]*thunderdome.UserProject, int, error) {
+// GetUserProjects retrieves a paginated list of every project the user can open, however they have access, without the
+// archived ones unless they are asked for
+func (s *Service) GetUserProjects(ctx context.Context, userID string, limit int, offset int, includeArchived bool) ([]*thunderdome.UserProject, int, error) {
 	projects := make([]*thunderdome.UserProject, 0)
 	var count int
 
-	from := `FROM thunderdome.project WHERE ` + nearUser("$1") + ` AND ` + visibleTo("$1")
+	from := `FROM thunderdome.project WHERE ` + nearUser("$1") + ` AND ` + visibleTo("$1") + archivedFilter(includeArchived)
 
 	if err := s.DB.QueryRowContext(ctx, `SELECT COUNT(*) `+from, userID).Scan(&count); err != nil {
 		return nil, 0, fmt.Errorf("count user projects error: %w", err)

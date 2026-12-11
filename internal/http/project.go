@@ -112,6 +112,8 @@ func (s *Service) projectFailure(w http.ResponseWriter, r *http.Request, action 
 		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrProjectInviteNotFound.Error()))
 	case errors.Is(err, thunderdome.ErrProjectKeyImmutable):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrProjectKeyImmutable.Error()))
+	case errors.Is(err, thunderdome.ErrProjectArchived):
+		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrProjectArchived.Error()))
 	case errors.Is(err, thunderdome.ErrProjectKeyExists):
 		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrProjectKeyExists.Error()))
 	case errors.Is(err, thunderdome.ErrProjectItemLookupsUnavailable):
@@ -128,7 +130,7 @@ func (s *Service) projectFailure(w http.ResponseWriter, r *http.Request, action 
 // listProjectsFor responds with a page of the projects of the entity named in the path. The viewer ID limits them to
 // what the session user can open, it is empty for global admins.
 func (s *Service) listProjectsFor(w http.ResponseWriter, r *http.Request, pathName string,
-	list func(entityID string, viewerID string, limit int, offset int) ([]*thunderdome.Project, int, error),
+	list func(entityID string, viewerID string, limit int, offset int, includeArchived bool) ([]*thunderdome.Project, int, error),
 ) {
 	ids, ok := s.pathIDs(w, r, pathName)
 	if !ok {
@@ -141,7 +143,7 @@ func (s *Service) listProjectsFor(w http.ResponseWriter, r *http.Request, pathNa
 		viewerID = ""
 	}
 
-	projects, count, err := list(ids[0], viewerID, limit, offset)
+	projects, count, err := list(ids[0], viewerID, limit, offset, includeArchived(r))
 	if err != nil {
 		s.projectFailure(w, r, "list projects", err, zap.String(pathName, ids[0]))
 		return
