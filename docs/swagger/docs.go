@@ -21743,6 +21743,58 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/card-ages": {
+            "get": {
+                "description": "get the days since each work item in progress first started, and the age past which one is slow: the\ncycle time 85% of the items delivered in the last 90 days didn't exceed, null until 10 have one",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "report"
+                ],
+                "summary": "Get Project Card Ages",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CardAges"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/code-webhook": {
             "get": {
                 "description": "gets when a project's code webhook was made, never its secret. Project admins only.",
@@ -22102,7 +22154,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/cycle-time": {
             "get": {
-                "description": "get the cycle and lead time of the done work items finished in the last 30, 90 or 180 days",
+                "description": "get the cycle and lead time, and the story points, of the work items delivered in the last 30, 90 or\n180 days. An item's points are 0 when work under it has its own.",
                 "produces": [
                     "application/json"
                 ],
@@ -52368,6 +52420,23 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.CardAges": {
+            "type": "object",
+            "properties": {
+                "ageDays": {
+                    "description": "AgeDays is the days since each item in progress first started, by item ID",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "number",
+                        "format": "float64"
+                    }
+                },
+                "slowAfterDays": {
+                    "description": "SlowAfterDays is the age past which an item is slow, nil until enough items have finished to say",
+                    "type": "number"
+                }
+            }
+        },
         "thunderdome.CheckinComment": {
             "type": "object",
             "properties": {
@@ -52705,6 +52774,10 @@ const docTemplate = `{
                 },
                 "leadDays": {
                     "description": "LeadDays is from creation until finished",
+                    "type": "number"
+                },
+                "points": {
+                    "description": "Points are its story points, 0 when they aren't a number or items under it have their own",
                     "type": "number"
                 },
                 "title": {

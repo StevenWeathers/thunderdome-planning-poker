@@ -30,6 +30,7 @@ const finished = (id: string, leadDays: number, cycleDays: number | null) => ({
   finishedAt: new Date().toISOString(),
   leadDays,
   cycleDays,
+  points: leadDays,
 });
 
 function setup({
@@ -105,11 +106,33 @@ describe('ProjectReports', () => {
     expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/cycle-time?days=30&typeId=t1');
   });
 
-  it('says what is needed when there is nothing yet', async () => {
+  it('shows how much was delivered each week, in points or items', async () => {
+    setup();
+
+    // 3 items of 20 points in all, over 90 days
+    await expect.element(page.getByTestId('throughput-average')).toHaveTextContent('Average per week: 1.6');
+    await userEvent.click(page.getByRole('radio', { name: 'Items' }));
+    await expect.element(page.getByTestId('throughput-average')).toHaveTextContent('Average per week: 0.2');
+    await expect.element(page.getByRole('img', { name: 'Throughput' })).toBeVisible();
+  });
+
+  it('leaves out burndown and velocity for a project that never started a sprint', async () => {
+    const { xfetch } = setup({ sprints: [sprint('s3', 'Sprint 3', 'planned')] });
+
+    await expect.element(page.getByTestId('report-throughput')).toBeVisible();
+    await expect.element(page.getByTestId('report-cycle')).toBeVisible();
+    expect(page.getByTestId('report-burndown').query()).toBeNull();
+    expect(page.getByTestId('report-velocity').query()).toBeNull();
+    expect(xfetch).not.toHaveBeenCalledWith('/api/projects/p1/velocity');
+    // without sprints there are usually no estimates to count
+    await expect.element(page.getByRole('radio', { name: 'Items' })).toBeChecked();
+  });
+
+  it('says when nothing was finished in the period', async () => {
     setup({ sprints: [] });
 
-    await expect.element(page.getByText('Start a sprint to see its burndown.')).toBeVisible();
-    await expect.element(page.getByText('Complete a sprint to see velocity.')).toBeVisible();
-    await expect.element(page.getByText('No items were finished in this period.')).toBeVisible();
+    const none = 'No items were finished in this period.';
+    await expect.element(page.getByTestId('report-throughput').getByText(none)).toBeVisible();
+    await expect.element(page.getByTestId('report-cycle').getByText(none)).toBeVisible();
   });
 });

@@ -69,6 +69,7 @@ function setup({
   columnMode = 'category',
   canManage = false,
   rows = items as any[],
+  ages = { ageDays: {}, slowAfterDays: null } as { ageDays: Record<string, number>; slowAfterDays: number | null },
 } = {}) {
   const xfetch = vi.fn((url: string, config?: any) => {
     if (config?.method === 'PUT' && (url.endsWith('/board-limits') || url.endsWith('/board-settings'))) {
@@ -96,6 +97,7 @@ function setup({
       '/api/projects/p1/releases': { data: [] },
       '/api/projects/p1/sprints': { data: [] },
       '/api/projects/p1/blocked-items': { data: ['2'] },
+      '/api/projects/p1/card-ages': { data: ages },
       '/api/projects/p1/item-views': { data: [] },
     };
     const body = responses[url] ?? { data: rows, meta: { count } };
@@ -304,6 +306,28 @@ describe('ProjectBoard', () => {
     await userEvent.click(toggle);
     expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/items?limit=1000&hideOldDone=true');
     expect(window.location.search).not.toContain('older');
+  });
+
+  it('shows how long cards in progress have been going, marking the slow ones', async () => {
+    const rows = [item('1', 'building'), item('2', 'building'), item('3', 'shipped')];
+    setup({ rows, ages: { ageDays: { '1': 3.7, '2': 12.2, '3': 40 }, slowAfterDays: 8 } });
+
+    const ages = page.getByTestId('card-age');
+    // a done card shows none, whatever the server says
+    await expect.element(ages).toHaveLength(2);
+    await expect.element(ages.nth(0)).toHaveTextContent('3d');
+    await expect.element(ages.nth(0)).toHaveAttribute('data-slow', 'false');
+    await expect.element(ages.nth(1)).toHaveTextContent('12d');
+    await expect.element(ages.nth(1)).toHaveAttribute('data-slow', 'true');
+    await expect
+      .element(ages.nth(1))
+      .toHaveAttribute('title', 'Days since work started: 12, longer than most work takes');
+  });
+
+  it('marks no card as slow until enough work has finished to say', async () => {
+    setup({ ages: { ageDays: { '2': 400 }, slowAfterDays: null } });
+
+    await expect.element(page.getByTestId('card-age')).toHaveAttribute('data-slow', 'false');
   });
 
   it('puts each item in the column of its status category', async () => {

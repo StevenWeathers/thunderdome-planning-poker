@@ -7838,6 +7838,25 @@ type RootTranslation = {
 	 */
 	workItemQuickOlderDone: string
 	/**
+	 * {​c​o​u​n​t​}​d
+	 * @param {number} count
+	 */
+	workItemAge: RequiredParams<'count'>
+	/**
+	 * D​a​y​s​ ​s​i​n​c​e​ ​w​o​r​k​ ​s​t​a​r​t​e​d​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	workItemAgeStarted: RequiredParams<'count'>
+	/**
+	 * D​a​y​s​ ​s​i​n​c​e​ ​w​o​r​k​ ​s​t​a​r​t​e​d​:​ ​{​c​o​u​n​t​}​,​ ​l​o​n​g​e​r​ ​t​h​a​n​ ​m​o​s​t​ ​w​o​r​k​ ​t​a​k​e​s
+	 * @param {number} count
+	 */
+	workItemAgeSlow: RequiredParams<'count'>
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​g​e​t​ ​t​h​e​ ​a​g​e​ ​o​f​ ​t​h​e​ ​w​o​r​k​ ​i​n​ ​p​r​o​g​r​e​s​s
+	 */
+	workItemAgeError: string
+	/**
 	 * B​o​a​r​d
 	 */
 	boardSettingsTitle: string
@@ -9526,6 +9545,19 @@ type RootTranslation = {
 	 */
 	reportCycleTime: string
 	/**
+	 * T​h​r​o​u​g​h​p​u​t
+	 */
+	reportThroughput: string
+	/**
+	 * A​v​e​r​a​g​e​ ​p​e​r​ ​w​e​e​k​:​ ​{​v​a​l​u​e​}
+	 * @param {number} value
+	 */
+	reportThroughputAverage: RequiredParams<'value'>
+	/**
+	 * W​e​e​k​ ​o​f
+	 */
+	reportWeekOf: string
+	/**
 	 * C​y​c​l​e​ ​t​i​m​e
 	 */
 	reportCycle: string
@@ -9569,10 +9601,6 @@ type RootTranslation = {
 	 * S​h​o​w​ ​f​i​g​u​r​e​s
 	 */
 	reportShowData: string
-	/**
-	 * S​t​a​r​t​ ​a​ ​s​p​r​i​n​t​ ​t​o​ ​s​e​e​ ​i​t​s​ ​b​u​r​n​d​o​w​n​.
-	 */
-	reportNoSprint: string
 	/**
 	 * C​o​m​p​l​e​t​e​ ​a​ ​s​p​r​i​n​t​ ​t​o​ ​s​e​e​ ​v​e​l​o​c​i​t​y​.
 	 */
@@ -20328,6 +20356,22 @@ export type TranslationFunctions = {
 	 */
 	workItemQuickOlderDone: () => LocalizedString
 	/**
+	 * {count}d
+	 */
+	workItemAge: (arg: { count: number }) => LocalizedString
+	/**
+	 * Days since work started: {count}
+	 */
+	workItemAgeStarted: (arg: { count: number }) => LocalizedString
+	/**
+	 * Days since work started: {count}, longer than most work takes
+	 */
+	workItemAgeSlow: (arg: { count: number }) => LocalizedString
+	/**
+	 * Failed to get the age of the work in progress
+	 */
+	workItemAgeError: () => LocalizedString
+	/**
 	 * Board
 	 */
 	boardSettingsTitle: () => LocalizedString
@@ -21932,6 +21976,18 @@ export type TranslationFunctions = {
 	 */
 	reportCycleTime: () => LocalizedString
 	/**
+	 * Throughput
+	 */
+	reportThroughput: () => LocalizedString
+	/**
+	 * Average per week: {value}
+	 */
+	reportThroughputAverage: (arg: { value: number }) => LocalizedString
+	/**
+	 * Week of
+	 */
+	reportWeekOf: () => LocalizedString
+	/**
 	 * Cycle time
 	 */
 	reportCycle: () => LocalizedString
@@ -21975,10 +22031,6 @@ export type TranslationFunctions = {
 	 * Show figures
 	 */
 	reportShowData: () => LocalizedString
-	/**
-	 * Start a sprint to see its burndown.
-	 */
-	reportNoSprint: () => LocalizedString
 	/**
 	 * Complete a sprint to see velocity.
 	 */

@@ -5,6 +5,7 @@
   import SprintBurndown from '../../components/report/SprintBurndown.svelte';
   import VelocityChart from '../../components/report/VelocityChart.svelte';
   import CycleTime from '../../components/report/CycleTime.svelte';
+  import Throughput from '../../components/report/Throughput.svelte';
   import UnitSwitch from '../../components/report/UnitSwitch.svelte';
   import { emptyLookups, loadProjectItemContext } from '../../components/workitem/projectItems';
   import { itemLookupName } from '../../components/workitem/itemLookups';
@@ -37,7 +38,10 @@
   let lookups = $state<ItemLookups>(emptyLookups());
   let sprints = $state<Sprint[]>([]);
   let velocity = $state<SprintVelocity[]>([]);
-  let cycleItems = $state<CycleTimeItem[]>([]);
+  // what was delivered, for throughput and cycle time
+  let finished = $state<CycleTimeItem[]>([]);
+  // the period of those, which lags behind the one chosen while loading
+  let shownDays = $state(90);
   let sprintId = $state('');
   let unit = $state<ReportUnit>('points');
   let days = $state(90);
@@ -53,7 +57,8 @@
 
   function getCycleTime() {
     const current = ++request;
-    const query = new URLSearchParams({ days: String(days) });
+    const period = days;
+    const query = new URLSearchParams({ days: String(period) });
     if (typeId) {
       query.set('typeId', typeId);
     }
@@ -62,7 +67,8 @@
       .then(res => res.json())
       .then(result => {
         if (current === request) {
-          cycleItems = result.data;
+          finished = result.data;
+          shownDays = period;
         }
       })
       .catch(() => {
@@ -91,7 +97,12 @@
         ({ projectName, meta, lookups, sprints } = context);
         // the list has the running sprint first, then the planned, then the completed newest first
         sprintId = sprints.find(entry => entry.state !== 'planned')?.id ?? '';
-        velocity = (await xfetch(`${projectPrefix}/velocity`).then(res => res.json())).data;
+        if (sprintId) {
+          velocity = (await xfetch(`${projectPrefix}/velocity`).then(res => res.json())).data;
+        } else {
+          // a team without sprints is less likely to estimate, and would see nothing in points
+          unit = 'items';
+        }
         ready = true;
         getCycleTime();
       })
@@ -121,10 +132,11 @@
     </div>
 
     {#if ready}
-      <section class={sectionClass} aria-labelledby="report-burndown" data-testid="report-burndown">
-        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="report-burndown" class={headingClass}>{$LL.reportBurndown()}</h2>
-          {#if started.length}
+      <!-- a project that has never started a sprint has nothing to show for either -->
+      {#if started.length}
+        <section class={sectionClass} aria-labelledby="report-burndown" data-testid="report-burndown">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <h2 id="report-burndown" class={headingClass}>{$LL.reportBurndown()}</h2>
             <div class="min-w-48">
               <SelectInput bind:value={sprintId} aria-label={$LL.workItemSprint()}>
                 {#each started as entry (entry.id)}
@@ -132,42 +144,49 @@
                 {/each}
               </SelectInput>
             </div>
+          </div>
+          {#if sprint}
+            <SprintBurndown {xfetch} {notifications} {projectPrefix} {sprint} {unit} />
           {/if}
-        </div>
-        {#if sprint}
-          <SprintBurndown {xfetch} {notifications} {projectPrefix} {sprint} {unit} />
-        {:else}
-          <p class="py-4 text-gray-600 dark:text-gray-400">{$LL.reportNoSprint()}</p>
-        {/if}
-      </section>
+        </section>
 
-      <section class={sectionClass} aria-labelledby="report-velocity" data-testid="report-velocity">
-        <h2 id="report-velocity" class="mb-3 {headingClass}">{$LL.reportVelocity()}</h2>
-        {#if velocity.length}
-          <VelocityChart sprints={velocity} {unit} {projectId} />
-        {:else}
-          <p class="py-4 text-gray-600 dark:text-gray-400">{$LL.reportNoVelocity()}</p>
-        {/if}
+        <section class={sectionClass} aria-labelledby="report-velocity" data-testid="report-velocity">
+          <h2 id="report-velocity" class="mb-3 {headingClass}">{$LL.reportVelocity()}</h2>
+          {#if velocity.length}
+            <VelocityChart sprints={velocity} {unit} {projectId} />
+          {:else}
+            <p class="py-4 text-gray-600 dark:text-gray-400">{$LL.reportNoVelocity()}</p>
+          {/if}
+        </section>
+      {/if}
+
+      <!-- these filter both of the reports below -->
+      <div class="mb-3 flex flex-wrap justify-end gap-3">
+        <div>
+          <SelectInput value={String(days)} aria-label={$LL.reportPeriod()} onchange={handlePeriod}>
+            {#each periods as period (period)}
+              <option value={String(period)}>{$LL.reportLastDays({ count: period })}</option>
+            {/each}
+          </SelectInput>
+        </div>
+        <div>
+          <SelectInput value={typeId} aria-label={$LL.workItemFilterType()} onchange={handleType}>
+            <option value="">{$LL.workItemFilterType()}</option>
+            {#each lookups.types as type (type.id)}
+              <option value={type.id}>{itemLookupName(type, 'types', $LL)}</option>
+            {/each}
+          </SelectInput>
+        </div>
+      </div>
+
+      <section class={sectionClass} aria-labelledby="report-throughput" data-testid="report-throughput">
+        <h2 id="report-throughput" class="mb-3 {headingClass}">{$LL.reportThroughput()}</h2>
+        <Throughput items={finished} days={shownDays} {unit} />
       </section>
 
       <section class={sectionClass} aria-labelledby="report-cycle" data-testid="report-cycle">
-        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="report-cycle" class={headingClass}>{$LL.reportCycleTime()}</h2>
-          <div class="flex flex-wrap gap-3">
-            <SelectInput value={String(days)} aria-label={$LL.reportPeriod()} onchange={handlePeriod}>
-              {#each periods as period (period)}
-                <option value={String(period)}>{$LL.reportLastDays({ count: period })}</option>
-              {/each}
-            </SelectInput>
-            <SelectInput value={typeId} aria-label={$LL.workItemFilterType()} onchange={handleType}>
-              <option value="">{$LL.workItemFilterType()}</option>
-              {#each lookups.types as type (type.id)}
-                <option value={type.id}>{itemLookupName(type, 'types', $LL)}</option>
-              {/each}
-            </SelectInput>
-          </div>
-        </div>
-        <CycleTime items={cycleItems} {days} {projectId} />
+        <h2 id="report-cycle" class="mb-3 {headingClass}">{$LL.reportCycleTime()}</h2>
+        <CycleTime items={finished} days={shownDays} {projectId} />
       </section>
     {/if}
   </div>

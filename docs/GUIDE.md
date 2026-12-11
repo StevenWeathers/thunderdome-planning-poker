@@ -1617,6 +1617,11 @@ the top. Each chart's figures are also listed under **Show figures**.
   leaves the total, so it doesn't count as burned down.
 - **Velocity** compares committed and completed work over the last 10 completed sprints, with the average completed
   over the last 3. Work dropped from a sprint stays committed but isn't completed.
+- **Throughput** shows how much was delivered each week over the last 30, 90 or 180 days, with the average a week.
+  Its first and last weeks are usually only partly in the period. In points, an item's own are skipped when delivered
+  work under it has some, so nothing counts twice. The period and type chosen apply to cycle and lead time too.
+- A project that has never started a sprint shows only throughput and cycle and lead time, counting items to begin
+  with.
 - **Cycle and lead time** cover the items that were delivered and finished in the last 30, 90 or 180 days. Cycle time
   runs from the first move into **In progress** to **Done**, lead time from creation. Items never in progress only
   have a lead time. An item reopened and finished again counts from its last finish. Times are in calendar days.
@@ -2022,6 +2027,10 @@ a sprint brings its cards back. Project admins change the number of days, from 1
 in the project's settings; items of completed sprints are hidden either way. Through the API this is
 `hideDoneAfterDays` (`0` for never) of the board settings, and
 `GET /api/projects/{projectId}/items` only leaves these items out when asked with `hideOldDone=true`.
+
+**Cards in progress show their age**, the days since work on them first started, such as `6d`. It is counted as cycle
+time is, so putting an item back and starting it again doesn't reset it. A card turns amber once it is older than the
+cycle time of 85% of the items delivered in the last 90 days, which needs at least 10 of them to have one.
 
 **Swimlanes** split the board into rows, **By assignee** or **By epic**. A card with several assignees is in the row of
 the first, and cards with nobody or no parent epic are in the last row. Choose a row's name to hide or show it. A card

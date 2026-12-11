@@ -1081,6 +1081,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/sprints/{sprintId}/capacity/{userId}", projectUser(a.handleProjectSprintCapacityClear()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/velocity", projectUser(a.handleGetProjectVelocity()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/cycle-time", projectUser(a.handleGetProjectCycleTime()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/card-ages", projectUser(a.handleGetProjectCardAges()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/timesheet", projectUser(a.handleGetProjectTimesheet()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/item-sprint", projectUser(a.guardDrag(a.handleProjectItemSprint())))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/blocked-items", projectUser(a.handleGetProjectBlockedItems()))
