@@ -5439,6 +5439,12 @@ definitions:
         type: string
       position:
         type: integer
+      previousRounds:
+        description: PreviousRounds holds the rounds replaced by a revote, oldest
+          first; the current round is Votes
+        items:
+          $ref: '#/definitions/thunderdome.StoryRound'
+        type: array
       priority:
         type: integer
       referenceId:
@@ -5517,6 +5523,19 @@ definitions:
         type: string
       value:
         type: string
+    type: object
+  thunderdome.StoryRound:
+    properties:
+      round:
+        type: integer
+      voteEndTime:
+        type: string
+      voteStartTime:
+        type: string
+      votes:
+        items:
+          $ref: '#/definitions/thunderdome.Vote'
+        type: array
     type: object
   thunderdome.Storyboard:
     properties:

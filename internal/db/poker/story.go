@@ -50,13 +50,15 @@ func requireVoteAccepted(result sql.Result) error {
 // GetStories retrieves stories for given poker game
 func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story {
 	var stories = make([]*thunderdome.Story, 0)
+	var asyncHidden bool
 	storyRows, storiesErr := d.DB.Query(
 		`SELECT
 			s.id, s.name, s.type, s.reference_id, s.link, s.description, s.acceptance_criteria, s.priority,
 			s.points, s.active, s.skipped, s.votestart_time, s.voteend_time, s.votes,
 			s.vote_time_extension_sec,
 			row_number() OVER (ORDER BY s.position ASC) as position,
-			s.active OR COALESCE(p.async_phase IN ($2, $3), false) AS hide_votes
+			s.active OR COALESCE(p.async_phase IN ($2, $3), false) AS hide_votes,
+			COALESCE(p.async_phase IN ($2, $3), false) AS async_hide
 			FROM thunderdome.poker_story s
 			JOIN thunderdome.poker p ON p.id = s.poker_id
 			WHERE s.poker_id = $1 ORDER BY s.position
@@ -71,16 +73,17 @@ func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story
 			var link sql.NullString
 			var description sql.NullString
 			var acceptanceCriteria sql.NullString
-			var hideVotes bool
+			var hideVotes, asyncHide bool
 			var p = &thunderdome.Story{
-				Votes:   make([]*thunderdome.Vote, 0),
-				Active:  false,
-				Skipped: false,
+				Votes:          make([]*thunderdome.Vote, 0),
+				PreviousRounds: make([]*thunderdome.StoryRound, 0),
+				Active:         false,
+				Skipped:        false,
 			}
 			if err := storyRows.Scan(
 				&p.ID, &p.Name, &p.Type, &referenceID, &link, &description, &acceptanceCriteria, &p.Priority,
 				&p.Points, &p.Active, &p.Skipped, &p.VoteStartTime, &p.VoteEndTime, &v, &p.VoteTimeExtensionSec,
-				&p.Position, &hideVotes,
+				&p.Position, &hideVotes, &asyncHide,
 			); err != nil {
 				d.Logger.Error("get poker stories query error", zap.Error(err),
 					zap.String("PokerID", pokerID), zap.String("UserID", userID))
@@ -102,10 +105,13 @@ func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story
 					}
 				}
 
+				asyncHidden = asyncHide
 				stories = append(stories, p)
 			}
 		}
 	}
+
+	d.attachPreviousRounds(pokerID, userID, asyncHidden, stories)
 
 	return stories
 }
@@ -492,4 +498,53 @@ func (d *Service) FinalizeStory(pokerID string, storyID string, points string) (
 	stories := d.GetStories(pokerID, "")
 
 	return stories, nil
+}
+
+// attachPreviousRounds adds the rounds kept by earlier revotes to their stories, hiding other users' values
+// while an async game's votes are still secret
+func (d *Service) attachPreviousRounds(pokerID string, userID string, hideOthers bool, stories []*thunderdome.Story) {
+	if len(stories) == 0 {
+		return
+	}
+	rows, err := d.DB.Query(
+		`SELECT r.story_id, r.round, r.votes, r.votestart_time, r.voteend_time
+		FROM thunderdome.poker_story_round r
+		JOIN thunderdome.poker_story s ON s.id = r.story_id
+		WHERE s.poker_id = $1 ORDER BY r.story_id, r.round;`, pokerID)
+	if err != nil {
+		d.Logger.Error("get poker story rounds query error", zap.Error(err), zap.String("PokerID", pokerID))
+		return
+	}
+	defer rows.Close()
+
+	byStory := make(map[string]*thunderdome.Story, len(stories))
+	for _, s := range stories {
+		byStory[s.ID] = s
+	}
+	for rows.Next() {
+		var storyID, votes string
+		var startTime, endTime sql.NullTime
+		round := &thunderdome.StoryRound{Votes: make([]*thunderdome.Vote, 0)}
+		if err := rows.Scan(&storyID, &round.Round, &votes, &startTime, &endTime); err != nil {
+			d.Logger.Error("get poker story rounds scan error", zap.Error(err), zap.String("PokerID", pokerID))
+			continue
+		}
+		if err := json.Unmarshal([]byte(votes), &round.Votes); err != nil {
+			d.Logger.Error("get poker story rounds votes error", zap.Error(err), zap.String("PokerID", pokerID))
+			continue
+		}
+		round.VoteStartTime = startTime.Time
+		round.VoteEndTime = endTime.Time
+		for _, v := range round.Votes {
+			if hideOthers && v.UserID != userID {
+				v.VoteValue = ""
+			}
+		}
+		if story, ok := byStory[storyID]; ok {
+			story.PreviousRounds = append(story.PreviousRounds, round)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		d.Logger.Error("get poker story rounds rows error", zap.Error(err), zap.String("PokerID", pokerID))
+	}
 }

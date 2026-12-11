@@ -59719,6 +59719,13 @@ const docTemplate = `{
                 "position": {
                     "type": "integer"
                 },
+                "previousRounds": {
+                    "description": "PreviousRounds holds the rounds replaced by a revote, oldest first; the current round is Votes",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.StoryRound"
+                    }
+                },
                 "priority": {
                     "type": "integer"
                 },
@@ -59832,6 +59839,26 @@ const docTemplate = `{
                 },
                 "value": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.StoryRound": {
+            "type": "object",
+            "properties": {
+                "round": {
+                    "type": "integer"
+                },
+                "voteEndTime": {
+                    "type": "string"
+                },
+                "voteStartTime": {
+                    "type": "string"
+                },
+                "votes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.Vote"
+                    }
                 }
             }
         },

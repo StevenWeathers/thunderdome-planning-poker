@@ -10,6 +10,7 @@
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
+  import type { PokerUser } from '../../types/poker';
   import Badge from '../global/Badge.svelte';
   import { sumPoints } from './consensus';
   import { onMount } from 'svelte';
@@ -22,6 +23,8 @@
     xfetch: ApiClient;
     gameId?: string;
     gameOver?: boolean;
+    users?: Array<PokerUser>;
+    pointValues?: Array<string>;
   }
 
   let {
@@ -32,6 +35,8 @@
     xfetch,
     gameId = '',
     gameOver = false,
+    users = [],
+    pointValues = [],
   }: Props = $props();
 
   let defaultPlan = {
@@ -421,6 +426,9 @@
     description={selectedPlan.description}
     acceptanceCriteria={selectedPlan.acceptanceCriteria}
     priority={selectedPlan.priority}
+    story={selectedPlan}
+    {users}
+    {pointValues}
   />
 {/if}
 

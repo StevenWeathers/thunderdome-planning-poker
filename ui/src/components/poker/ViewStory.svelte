@@ -4,6 +4,8 @@
   import { Ban, ChevronDown, ChevronsDown, ChevronsUp, ChevronUp, ExternalLink } from '@lucide/svelte';
   import Bars2 from '../icons/Bars2.svelte';
   import { linksInNewTab } from './linksInNewTab';
+  import RoundHistory from './RoundHistory.svelte';
+  import type { PokerStory, PokerUser } from '../../types/poker';
 
   interface Props {
     togglePlanView?: any;
@@ -14,6 +16,9 @@
     description?: string;
     acceptanceCriteria?: string;
     priority?: number;
+    story?: Pick<PokerStory, 'votes' | 'previousRounds'>;
+    users?: Array<PokerUser>;
+    pointValues?: Array<string>;
   }
 
   let {
@@ -25,6 +30,9 @@
     description = '',
     acceptanceCriteria = '',
     priority = 99,
+    story = undefined,
+    users = [],
+    pointValues = [],
   }: Props = $props();
 
   const priorities = {
@@ -98,6 +106,14 @@
         </div>
         {#if SvelteComponent}<SvelteComponent class="inline-block w-6 h-6" />{/if}{priorities[priority].name}
       </div>
+      {#if story?.previousRounds?.length}
+        <div class="dark:text-white">
+          <div class="text-gray-700 dark:text-gray-300 mb-2 text-lg">
+            {$LL.pokerRoundHistory()}
+          </div>
+          <RoundHistory {story} {users} {pointValues} />
+        </div>
+      {/if}
       <div class="dark:text-white">
         <div class="text-gray-700 dark:text-gray-300 mb-2 text-lg">
           {$LL.planReferenceId()}
