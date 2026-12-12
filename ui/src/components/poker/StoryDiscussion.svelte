@@ -1,0 +1,81 @@
+<script lang="ts">
+  import { untrack } from 'svelte';
+  import LL from '../../i18n/i18n-svelte';
+  import RichTextEditor from '../forms/RichTextEditor.svelte';
+  import SolidButton from '../global/SolidButton.svelte';
+  import { linksInNewTab } from './linksInNewTab';
+
+  import type { PokerStory } from '../../types/poker';
+
+  interface Props {
+    story: Pick<PokerStory, 'id' | 'name' | 'notes' | 'finalRationale'>;
+    /** facilitators can change the notes and the reason for the points */
+    editable?: boolean;
+    /** leave the reason for the points to something else on the page that already asks for it */
+    withRationale?: boolean;
+    onSaveNotes?: (notes: string) => void;
+    onSaveRationale?: (rationale: string) => void;
+  }
+
+  let { story, editable = false, withRationale = true, onSaveNotes = () => {}, onSaveRationale = () => {} }: Props = $props();
+
+  // the editor starts from what was saved and is not told of later changes
+  let notes = $state(untrack(() => story.notes ?? ''));
+  let rationale = $state(untrack(() => story.finalRationale ?? ''));
+</script>
+
+{#if editable}
+  <div
+    class="space-y-4 rounded-lg bg-white dark:bg-gray-800 shadow-lg border-s-4 border-indigo-500 dark:border-sky-400 p-4"
+    data-testid="story-discussion"
+  >
+    <div>
+      <div class="text-gray-700 dark:text-gray-300 mb-2 font-bold">{$LL.pokerDiscussionNotesOptional()}</div>
+      <RichTextEditor content={story.notes ?? ''} label={$LL.pokerDiscussionNotesOptional()} id="notes-{story.id}" onChange={(html: string) => (notes = html)} />
+      <div class="mt-2 text-end">
+        <SolidButton onClick={() => onSaveNotes(notes)} testid="story-notes-save">{$LL.pokerSaveNotes()}</SolidButton>
+      </div>
+    </div>
+    {#if withRationale}
+    <div>
+      <label class="block text-gray-700 dark:text-gray-300 mb-2 font-bold" for="rationale-{story.id}">
+        {$LL.pokerFinalRationale()}
+      </label>
+      <textarea
+        id="rationale-{story.id}"
+        class="block w-full px-5 py-3 rounded-lg outline-none transition-all duration-300 bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 dark:focus:ring-purple-400"
+        rows="2"
+        maxlength="500"
+        bind:value={rationale}
+        data-testid="story-rationale-input"
+      ></textarea>
+      <div class="mt-2 text-end">
+        <SolidButton onClick={() => onSaveRationale(rationale.trim())} testid="story-rationale-save">
+          {$LL.pokerSaveRationale()}
+        </SolidButton>
+      </div>
+    </div>
+    {/if}
+  </div>
+{:else if story.notes || story.finalRationale}
+  <div
+    class="space-y-3 rounded-lg bg-white dark:bg-gray-800 shadow-lg border-s-4 border-indigo-500 dark:border-sky-400 p-4 dark:text-gray-300"
+    data-testid="story-discussion"
+  >
+    {#if story.notes}
+      <div>
+        <div class="font-bold">{$LL.pokerDiscussionNotes()}</div>
+        <!-- sanitized by the server -->
+        <div class="unreset [&_img]:h-auto [&_img]:max-w-full" use:linksInNewTab data-testid="story-notes">
+          {@html story.notes}
+        </div>
+      </div>
+    {/if}
+    {#if story.finalRationale}
+      <div>
+        <div class="font-bold">{$LL.pokerFinalRationaleShown()}</div>
+        <p class="break-words" data-testid="story-rationale">{story.finalRationale}</p>
+      </div>
+    {/if}
+  </div>
+{/if}

@@ -10,7 +10,7 @@
   interface Props {
     story: PokerStory;
     points: Array<string>;
-    onSave: (points: string) => void;
+    onSave: (points: string, rationale: string) => void;
   }
 
   let { story, points, onSave }: Props = $props();
@@ -27,12 +27,14 @@
   );
   let selected = $derived(suggested !== '' && !points.includes(suggested) ? CUSTOM : suggested);
   let custom = $derived(selected === CUSTOM ? suggested : '');
+  let rationale = $state('');
 
   function save(e: Event) {
     e.preventDefault();
     const value = selected === CUSTOM ? custom.trim() : selected;
     if (value !== '') {
-      onSave(value);
+      onSave(value, rationale.trim());
+      rationale = '';
     }
   }
 </script>
@@ -64,5 +66,15 @@
       />
     </div>
   {/if}
+  <div class="w-64">
+    <TextInput
+      name="rationale-{story.id}"
+      bind:value={rationale}
+      aria-label={$LL.pokerFinalRationale()}
+      placeholder={$LL.pokerFinalRationale()}
+      maxlength={500}
+      data-testid="async-rationale"
+    />
+  </div>
   <SolidButton type="submit" testid="async-save-points">{$LL.save()}</SolidButton>
 </form>

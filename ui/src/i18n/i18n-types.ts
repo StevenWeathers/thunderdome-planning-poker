@@ -2979,6 +2979,42 @@ type RootTranslation = {
 	 */
 	copyGameError: string
 	/**
+	 * R​e​a​s​o​n​ ​f​o​r​ ​y​o​u​r​ ​v​o​t​e​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	pokerVoteReason: string
+	/**
+	 * V​o​t​e​ ​r​e​a​s​o​n​s
+	 */
+	pokerVoteReasons: string
+	/**
+	 * D​i​s​c​u​s​s​i​o​n​ ​n​o​t​e​s
+	 */
+	pokerDiscussionNotes: string
+	/**
+	 * D​i​s​c​u​s​s​i​o​n​ ​n​o​t​e​s​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	pokerDiscussionNotesOptional: string
+	/**
+	 * W​h​y​ ​t​h​i​s​ ​v​a​l​u​e​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	pokerFinalRationale: string
+	/**
+	 * W​h​y​ ​t​h​i​s​ ​v​a​l​u​e
+	 */
+	pokerFinalRationaleShown: string
+	/**
+	 * N​o​ ​d​i​s​c​u​s​s​i​o​n​ ​n​o​t​e​s​ ​y​e​t
+	 */
+	pokerNotesEmpty: string
+	/**
+	 * S​a​v​e​ ​n​o​t​e​s
+	 */
+	pokerSaveNotes: string
+	/**
+	 * S​a​v​e​ ​r​e​a​s​o​n
+	 */
+	pokerSaveRationale: string
+	/**
 	 * N​e​x​t
 	 */
 	nextStory: string
@@ -16222,6 +16258,42 @@ export type TranslationFunctions = {
 	 * Error encountered copying game
 	 */
 	copyGameError: () => LocalizedString
+	/**
+	 * Reason for your vote (optional)
+	 */
+	pokerVoteReason: () => LocalizedString
+	/**
+	 * Vote reasons
+	 */
+	pokerVoteReasons: () => LocalizedString
+	/**
+	 * Discussion notes
+	 */
+	pokerDiscussionNotes: () => LocalizedString
+	/**
+	 * Discussion notes (optional)
+	 */
+	pokerDiscussionNotesOptional: () => LocalizedString
+	/**
+	 * Why this value (optional)
+	 */
+	pokerFinalRationale: () => LocalizedString
+	/**
+	 * Why this value
+	 */
+	pokerFinalRationaleShown: () => LocalizedString
+	/**
+	 * No discussion notes yet
+	 */
+	pokerNotesEmpty: () => LocalizedString
+	/**
+	 * Save notes
+	 */
+	pokerSaveNotes: () => LocalizedString
+	/**
+	 * Save reason
+	 */
+	pokerSaveRationale: () => LocalizedString
 	/**
 	 * Next
 	 */

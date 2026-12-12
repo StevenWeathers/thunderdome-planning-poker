@@ -26,7 +26,7 @@
     gameOver?: boolean;
     hideVoterIdentity?: boolean;
     gameId: string;
-    onVote: (storyId: string, value: string) => void;
+    onVote: (storyId: string, value: string, comment?: string) => void;
     onRetract: (storyId: string) => void;
     sendSocketEvent: (type: string, value: string) => void;
     notifications: NotificationService;
@@ -176,12 +176,16 @@
           voteDisabled={phase === 'voting' && (isSpectator || deadlinePassed)}
           live={!gameOver && isLive(story)}
           reveal={phase === 'review' && !isLive(story)}
-          onVote={value => onVote(story.id, value)}
+          onVote={(value, comment) => onVote(story.id, value, comment)}
           onRetract={() => onRetract(story.id)}
           onRevote={() => (revoteStoryId = story.id)}
           onSkip={() => sendSocketEvent('skip_plan', story.id)}
           onFinishVoting={() => sendSocketEvent('end_voting', story.id)}
-          onSavePoints={planPoints => sendSocketEvent('finalize_plan', JSON.stringify({ planId: story.id, planPoints }))}
+          onSavePoints={(planPoints, rationale) =>
+            sendSocketEvent('finalize_plan', JSON.stringify({ planId: story.id, planPoints, rationale }))}
+          onSaveNotes={notes => sendSocketEvent('story_notes', JSON.stringify({ planId: story.id, notes }))}
+          onSaveRationale={rationale =>
+            sendSocketEvent('story_rationale', JSON.stringify({ planId: story.id, rationale }))}
           onEdit={() => (editing = story)}
           onDelete={() => sendSocketEvent('burn_plan', story.id)}
         />

@@ -49,6 +49,7 @@
     planPoints = highestVote;
   });
   let customPlanPoints = $state('');
+  let rationale = $state('');
 
   const toggleCustomPointValue = () => {
     if (planPoints === 'CUSTOM') {
@@ -80,6 +81,7 @@
       JSON.stringify({
         planId,
         planPoints: customPlanPoints === '' ? planPoints : customPlanPoints,
+        rationale: rationale.trim(),
       }),
     );
     if (nextId) {
@@ -89,41 +91,46 @@
 
     planPoints = '';
     customPlanPoints = '';
+    rationale = '';
     toggleCustomPointValue();
   }
 </script>
 
 {#if planId != ''}
-  <div class="p-4" data-testId="votingControls">
-    <SolidButton
-      color="blue"
-      additionalClasses="mb-2 w-full"
-      onClick={skipPlan}
-      testid="voting-skip"
-      options={{ 'aria-keyshortcuts': 's', title: `${$LL.planSkip()} (s)` }}
-    >
-      {$LL.planSkip()}
-    </SolidButton>
-    {#if !votingLocked}
-      <SolidButton
-        additionalClasses="w-full"
-        onClick={endPlanVoting}
-        testid="voting-finish"
-        options={{ 'aria-keyshortcuts': 'r', title: `${$LL.votingFinish()} (r)` }}
-      >
-        {$LL.votingFinish()}
-      </SolidButton>
-    {:else}
+  <div
+    class="mb-4 rounded-lg bg-white dark:bg-gray-800 shadow-lg p-4 lg:mb-6"
+    data-testId="votingControls"
+  >
+    <div class="flex flex-wrap items-center gap-2">
       <SolidButton
         color="blue"
-        additionalClasses="mb-2 w-full"
-        onClick={restartVoting}
-        testid="voting-restart"
-        options={{ 'aria-keyshortcuts': 'v', title: `${$LL.votingRestart()} (v)` }}
+        onClick={skipPlan}
+        testid="voting-skip"
+        options={{ 'aria-keyshortcuts': 's', title: `${$LL.planSkip()} (s)` }}
       >
-        {$LL.votingRestart()}
+        {$LL.planSkip()}
       </SolidButton>
-      <form bind:this={form} onsubmit={handleSubmit} name="savePlanPoints">
+      {#if !votingLocked}
+        <SolidButton
+          onClick={endPlanVoting}
+          testid="voting-finish"
+          options={{ 'aria-keyshortcuts': 'r', title: `${$LL.votingFinish()} (r)` }}
+        >
+          {$LL.votingFinish()}
+        </SolidButton>
+      {:else}
+        <SolidButton
+          color="blue"
+          onClick={restartVoting}
+          testid="voting-restart"
+          options={{ 'aria-keyshortcuts': 'v', title: `${$LL.votingRestart()} (v)` }}
+        >
+          {$LL.votingRestart()}
+        </SolidButton>
+      {/if}
+    </div>
+    {#if votingLocked}
+      <form bind:this={form} onsubmit={handleSubmit} name="savePlanPoints" class="mt-4">
         <legend class="text-xl mb-2 font-semibold leading-tight dark:text-gray-300">
           {$LL.finalPoints()}
         </legend>
@@ -132,8 +139,8 @@
             {$LL.suggestedFinalPoints({ points: highestVote })}
           </p>
         {/if}
-        <div class="-mx-2">
-          <div class="mb-2">
+        <div class="flex flex-wrap items-start gap-2">
+          <div class="w-40">
             <SelectInput
               bind:this={pointsSelect}
               name="planPoints"
@@ -161,14 +168,25 @@
               />
             {/if}
           </div>
-          <div>
-            <SolidButton additionalClasses="w-full h-full" type="submit" testid="voting-save">
+          <div class="min-w-48 flex-1">
+            <TextInput
+              name="rationale"
+              bind:value={rationale}
+              placeholder={$LL.pokerFinalRationale()}
+              aria-label={$LL.pokerFinalRationale()}
+              id="finalRationale"
+              maxlength={500}
+              onkeydown={saveOnEnter}
+            />
+          </div>
+          <div class="flex gap-2">
+            <SolidButton additionalClasses="h-full" type="submit" testid="voting-save">
               {$LL.save()}
             </SolidButton>
             {#if nextStory}
               <SolidButton
                 color="blue"
-                additionalClasses="w-full h-full mt-2"
+                additionalClasses="h-full"
                 type="submit"
                 onClick={() => (startNext = true)}
                 testid="voting-save-next"

@@ -63,7 +63,7 @@
   {#if results.count}
     <div
       class="text-green-500 dark:text-lime-400 font-semibold inline-block absolute end-0
-            top-0 p-2 text-4xl text-right {showVoters ? 'z-20' : 'z-10'}"
+            top-0 p-1 text-2xl text-right {showVoters ? 'z-20' : 'z-10'}"
       data-testid="pointCardCount"
     >
       {results.count}
@@ -103,7 +103,7 @@
     aria-disabled={isLocked}
     {tabindex}
     class="block w-full rounded overflow-hidden shadow-lg border {activeColor}
-        {lockedClass} relative text-5xl lg:text-6xl z-0 font-rajdhani
+        {lockedClass} relative text-3xl lg:text-4xl z-0 font-rajdhani
         focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500
         dark:focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900"
     onclick={voteAction}
@@ -117,6 +117,6 @@
       onKeydown?.(event);
     }}
   >
-    <span class="block py-12 md:py-16 text-center">{point}</span>
+    <span class="block py-6 md:py-8 text-center">{point}</span>
   </button>
 </div>

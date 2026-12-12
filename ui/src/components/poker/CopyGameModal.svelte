@@ -3,7 +3,7 @@
   import Modal from '../global/Modal.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import LL from '../../i18n/i18n-svelte';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { appRoutes } from '../../config';
 
   import type { NotificationService } from '../../types/notifications';
@@ -20,7 +20,8 @@
 
   let { gameId, gameName, toggleModal = () => {}, notifications, xfetch, router }: Props = $props();
 
-  let name = $state($LL.copyGameName({ name: gameName }));
+  // the suggested name is only a starting point
+  let name = $state(untrack(() => $LL.copyGameName({ name: gameName })));
   let scope = $state('unestimated');
   let submitting = $state(false);
   let focusInput: any;

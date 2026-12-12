@@ -92,7 +92,7 @@ describe('Async poker game', () => {
     click(container, point('b', '3'));
 
     expect(sent()).toEqual([
-      { type: 'vote', value: JSON.stringify({ planId: 'b', voteValue: '3', autoFinishVoting: false }) },
+      { type: 'vote', value: JSON.stringify({ planId: 'b', voteValue: '3', autoFinishVoting: false, comment: '' }) },
     ]);
     expect(pressed(container, 'b', '3')).toBe('false');
 
@@ -157,7 +157,9 @@ describe('Async poker game', () => {
     expect(find(container, 'async-summary')?.textContent).toContain('1 of 2 stories need discussion');
     // the agreed value is suggested
     click(container, `${row('a')} [data-testid="async-save-points"]`);
-    expect(sent()).toEqual([{ type: 'finalize_plan', value: JSON.stringify({ planId: 'a', planPoints: '2' }) }]);
+    expect(sent()).toEqual([
+      { type: 'finalize_plan', value: JSON.stringify({ planId: 'a', planPoints: '2', rationale: '' }) },
+    ]);
   });
 
   it('shows only the final score once a story is pointed', () => {
@@ -217,7 +219,7 @@ describe('Async poker game', () => {
     click(container, `${row('b')} [data-testid="voting-finish"]`);
 
     expect(sent()).toEqual([
-      { type: 'vote', value: JSON.stringify({ planId: 'b', voteValue: '3', autoFinishVoting: true }) },
+      { type: 'vote', value: JSON.stringify({ planId: 'b', voteValue: '3', autoFinishVoting: true, comment: '' }) },
       { type: 'end_voting', value: 'b' },
     ]);
   });
@@ -427,9 +429,44 @@ describe('Poker game keyboard shortcuts', () => {
     press('Backspace');
 
     expect(sent()).toEqual([
-      { type: 'vote', value: JSON.stringify({ planId: 'a', voteValue: '3', autoFinishVoting: false }) },
+      { type: 'vote', value: JSON.stringify({ planId: 'a', voteValue: '3', autoFinishVoting: false, comment: '' }) },
       { type: 'retract_vote', value: 'a' },
     ]);
+  });
+
+  it('sends the reason typed for a vote with it, and again when it is changed', () => {
+    const container = setup('voter', live({ autoFinishVoting: false }));
+    const input = container.querySelector<HTMLInputElement>('[data-testid="vote-reason-input"]')!;
+
+    input.value = ' too big ';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    container.querySelector<HTMLElement>('[data-point="3"] [role="radio"]')?.click();
+    flushSync();
+    input.value = 'too big, touches billing';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new FocusEvent('blur'));
+    flushSync();
+
+    expect(sent().map(e => JSON.parse(e.value).comment)).toEqual(['too big', 'too big, touches billing']);
+  });
+
+  it('sends no reason before there is a vote to give it to, and none when it is unchanged', () => {
+    const container = setup('voter', live({ autoFinishVoting: false }));
+    const input = container.querySelector<HTMLInputElement>('[data-testid="vote-reason-input"]')!;
+
+    input.value = 'early';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new FocusEvent('blur'));
+    flushSync();
+    expect(sent()).toEqual([]);
+
+    container.querySelector<HTMLElement>('[data-point="3"] [role="radio"]')?.click();
+    flushSync();
+    input.dispatchEvent(new FocusEvent('blur'));
+    flushSync();
+
+    expect(sent()).toHaveLength(1);
   });
 
   it('has no key that votes for a card', () => {

@@ -108,7 +108,7 @@
   data-testid="pointCardGroup"
 >
   {#each points as point, index (point)}
-    <div class="w-1/4 md:w-1/6 px-2 mb-4" onfocusin={() => (focusedIndex = index)}>
+    <div class="w-1/5 md:w-[12.5%] px-2 mb-4" onfocusin={() => (focusedIndex = index)}>
       <PointCard
         {point}
         active={vote === point}

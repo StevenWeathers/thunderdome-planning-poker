@@ -60723,6 +60723,10 @@ const docTemplate = `{
                 "description": {
                     "type": "string"
                 },
+                "finalRationale": {
+                    "description": "FinalRationale is why the story was given its points",
+                    "type": "string"
+                },
                 "id": {
                     "type": "string"
                 },
@@ -60730,6 +60734,10 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "name": {
+                    "type": "string"
+                },
+                "notes": {
+                    "description": "Notes are the facilitator's rich text notes on the discussion",
                     "type": "string"
                 },
                 "points": {
@@ -62310,6 +62318,10 @@ const docTemplate = `{
         "thunderdome.Vote": {
             "type": "object",
             "properties": {
+                "comment": {
+                    "description": "Comment is the voter's reason, kept from others until the votes are revealed",
+                    "type": "string"
+                },
                 "vote": {
                     "type": "string"
                 },

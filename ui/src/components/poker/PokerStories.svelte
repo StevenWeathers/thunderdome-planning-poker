@@ -26,6 +26,7 @@
     gameOver?: boolean;
     users?: Array<PokerUser>;
     pointValues?: Array<string>;
+    hideVoterIdentity?: boolean;
   }
 
   let {
@@ -38,6 +39,7 @@
     gameOver = false,
     users = [],
     pointValues = [],
+    hideVoterIdentity = false,
   }: Props = $props();
 
   let nextStoryId = $derived(getNextStory(plans, plans.find(p => p.active)?.id)?.id);
@@ -461,6 +463,11 @@
     story={selectedPlan}
     {users}
     {pointValues}
+    {hideVoterIdentity}
+    editable={isFacilitator}
+    onSaveNotes={notes => sendSocketEvent('story_notes', JSON.stringify({ planId: selectedPlan.id, notes }))}
+    onSaveRationale={rationale =>
+      sendSocketEvent('story_rationale', JSON.stringify({ planId: selectedPlan.id, rationale }))}
   />
 {/if}
 

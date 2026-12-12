@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import {
     Ban,
     ChevronDown,
@@ -17,6 +18,10 @@
   import AsyncPointsForm from './AsyncPointsForm.svelte';
   import VoteTimer from './VoteTimer.svelte';
   import RoundHistory from './RoundHistory.svelte';
+  import VoteReasons from './VoteReasons.svelte';
+  import VoteReasonInput from './VoteReasonInput.svelte';
+  import StoryDiscussion from './StoryDiscussion.svelte';
+  import { user } from '../../stores';
   import { linksInNewTab } from './linksInNewTab';
   import { needsDiscussion, voteResults } from './asyncVoting';
 
@@ -38,12 +43,14 @@
     hideVoterIdentity?: boolean;
     isFacilitator?: boolean;
     canReorder?: boolean;
-    onVote: (value: string) => void;
+    onVote: (value: string, comment: string) => void;
     onRetract: () => void;
     onRevote: () => void;
     onSkip: () => void;
     onFinishVoting: () => void;
-    onSavePoints: (points: string) => void;
+    onSavePoints: (points: string, rationale: string) => void;
+    onSaveNotes?: (notes: string) => void;
+    onSaveRationale?: (rationale: string) => void;
     onEdit: () => void;
     onDelete: () => void;
   }
@@ -66,6 +73,8 @@
     onSkip,
     onFinishVoting,
     onSavePoints,
+    onSaveNotes = () => {},
+    onSaveRationale = () => {},
     onEdit,
     onDelete,
   }: Props = $props();
@@ -82,6 +91,18 @@
   // stories start expanded so everything can be read without extra clicks
   let collapsed = $state(false);
   let element: HTMLElement | undefined = $state();
+
+  // the reason given with the user's vote, sent along with it
+  let reason = $state(untrack(() => story.votes.find(v => v.warriorId === $user.id)?.comment ?? ''));
+  // what the server last had, so leaving the box unchanged sends nothing
+  let sentReason = untrack(() => reason);
+  const commitReason = (value: string) => {
+    if (ownVote === '' || value === sentReason) {
+      return;
+    }
+    sentReason = value;
+    onVote(ownVote, value);
+  };
 
   let open = $derived(!collapsed || live);
   let decided = $derived(story.points !== '');
@@ -181,7 +202,16 @@
             : 'border-gray-300 bg-white dark:bg-gray-600 dark:border-gray-500 dark:text-gray-200'}"
           aria-pressed={ownVote === point}
           disabled={voteDisabled}
-          onclick={() => (ownVote === point ? onRetract() : onVote(point))}
+          onclick={() => {
+            if (ownVote === point) {
+              reason = '';
+              sentReason = '';
+              onRetract();
+            } else {
+              sentReason = reason.trim();
+              onVote(point, sentReason);
+            }
+          }}
           data-testid="async-point"
           data-point={point}
         >
@@ -189,6 +219,7 @@
         </button>
       {/each}
     </div>
+    <VoteReasonInput id="reason-{story.id}" bind:value={reason} disabled={voteDisabled} onCommit={commitReason} />
   {/if}
 
   {#if live}
@@ -217,7 +248,13 @@
           {/each}
         </ul>
       {/if}
+      {#if reveal}
+        <VoteReasons votes={story.votes} {users} {hideVoterIdentity} />
+      {/if}
       <RoundHistory {story} {users} pointValues={points} includeCurrent={reveal} />
+      {#if reveal}
+        <StoryDiscussion {story} editable={isFacilitator} {onSaveNotes} {onSaveRationale} />
+      {/if}
       <!-- descriptions are sanitized by the server -->
       {#if story.description}
         <div>

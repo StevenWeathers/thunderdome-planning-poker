@@ -355,6 +355,23 @@ This can be a list of Stories, Bugs, Tasks, etc. and serves as a queue for team 
 connected tool, or a file. Only the tools you have a [connection](#connections-premium-only) to are listed. Choose one to
 open its import, and **All import options** to go back.
 
+#### Discussion notes and reasons
+
+Record why a round went the way it did:
+
+- **Reason for a vote:** players can type a short reason (up to 280 characters, optional) under the point cards, or next
+  to a story in an async game. It is sent with the vote and can be changed until voting ends. Nobody sees it, including
+  the facilitator, until the votes are revealed (in async games, in review). Then it is listed with the votes and with
+  the story's earlier rounds. With **hide voter identity** the reasons show without names. Retracting a vote removes its
+  reason.
+- **Why this value:** when saving the points, the facilitator can add a reason for them (up to 500 characters,
+  optional). It is cleared when voting on the story restarts, as the points are.
+- **Discussion notes:** facilitators can write rich text notes on a story, while voting, after the votes are revealed,
+  and after the game ends. Open the story's details, or use the notes under the results.
+
+Notes and the reason for the points are shown to everyone in the story's details. Creating a new game from this one
+doesn't carry them over.
+
 #### Create a new game from this one
 
 Facilitators can choose **Create new game from this one** in the game's settings menu, on a running or an ended game.

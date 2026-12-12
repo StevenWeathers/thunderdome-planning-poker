@@ -41,6 +41,9 @@
   import Watchers from '../../components/global/Watchers.svelte';
   import ShortcutsModal from '../../components/poker/ShortcutsModal.svelte';
   import ViewStory from '../../components/poker/ViewStory.svelte';
+  import VoteReasons from '../../components/poker/VoteReasons.svelte';
+  import VoteReasonInput from '../../components/poker/VoteReasonInput.svelte';
+  import StoryDiscussion from '../../components/poker/StoryDiscussion.svelte';
   import { resolveShortcut, type PokerShortcut } from '../../components/poker/pokerShortcuts';
   import { dialogOpen, isTyping, registerAction } from '../../components/work/shortcuts';
   import type { Watcher } from '../../types/user';
@@ -83,6 +86,10 @@
   let socketReconnecting: boolean = $state(false);
   let points: Array<string> = $state(['1', '2', '3', '5', '8', '13', '?']);
   let vote: string = $state('');
+  // why the user voted as they did, sent with the vote
+  let voteReason: string = $state('');
+  // the reason the server last had, so leaving the box unchanged sends nothing
+  let sentReason = '';
   let pokerGame: PokerGame = $state({
     leaders: [],
     autoFinishVoting: false,
@@ -179,6 +186,8 @@
           currentStory = activePlan;
           voteStartTime = new Date(activePlan.voteStartTime);
           vote = warriorVote.vote;
+          voteReason = warriorVote.comment ?? '';
+          sentReason = voteReason;
         }
 
         break;
@@ -234,6 +243,7 @@
         pokerGame.activePlanId = activePlan.id;
         pokerGame.votingLocked = false;
         vote = '';
+        voteReason = '';
         liveMessage = $LL.votingStartedAnnouncement({ name: activePlan.name });
         tick().then(() => pointCards?.focusFirst());
         break;
@@ -244,6 +254,7 @@
         pokerGame.activePlanId = '';
         pokerGame.votingLocked = true;
         vote = '';
+        voteReason = '';
         if ($user.notificationsEnabled) {
           notifications.warning($LL.planSkipped());
         }
@@ -300,6 +311,7 @@
         pokerGame.votingLocked = pokerGame.votingLocked || isAsync;
         currentStory = { ...defaultStory };
         vote = '';
+        voteReason = '';
         break;
       }
       case 'voting_phase_updated': {
@@ -313,6 +325,8 @@
         if (phase.activePlanId === '') {
           currentStory = { ...defaultStory };
           vote = '';
+          voteReason = '';
+        voteReason = '';
         }
         break;
       }
@@ -442,22 +456,47 @@
       planId: pokerGame.activePlanId,
       voteValue: vote,
       autoFinishVoting: pokerGame.autoFinishVoting,
+      comment: voteReason.trim(),
     };
+    sentReason = voteReason.trim();
 
     sendSocketEvent('vote', JSON.stringify(voteValue));
   };
 
+  // a reason given or changed after voting is sent with the same vote
+  const commitVoteReason = (reason: string) => {
+    if (vote === '' || pokerGame.votingLocked || reason === sentReason) {
+      return;
+    }
+    sentReason = reason;
+    sendSocketEvent(
+      'vote',
+      JSON.stringify({
+        planId: pokerGame.activePlanId,
+        voteValue: vote,
+        autoFinishVoting: pokerGame.autoFinishVoting,
+        comment: reason,
+      }),
+    );
+  };
+
+  const saveStoryNotes = (notes: string) =>
+    sendSocketEvent('story_notes', JSON.stringify({ planId: pokerGame.activePlanId, notes }));
+  const saveStoryRationale = (rationale: string) =>
+    sendSocketEvent('story_rationale', JSON.stringify({ planId: pokerGame.activePlanId, rationale }));
+
   const handleUnvote = () => {
     vote = '';
+    voteReason = '';
 
     sendSocketEvent('retract_vote', pokerGame.activePlanId);
   };
 
-  const handleAsyncVote = (planId: string, voteValue: string) => {
+  const handleAsyncVote = (planId: string, voteValue: string, comment?: string) => {
     pendingVotes[planId] = voteValue;
     // only a live revote can finish on its own
     const autoFinishVoting = pokerGame.asyncPhase === 'review' && pokerGame.autoFinishVoting;
-    sendSocketEvent('vote', JSON.stringify({ planId, voteValue, autoFinishVoting }));
+    sendSocketEvent('vote', JSON.stringify({ planId, voteValue, autoFinishVoting, comment }));
   };
 
   const handleAsyncUnvote = (planId: string) => {
@@ -701,6 +740,20 @@
 
 <svelte:window onkeydown={handleShortcut} />
 
+{#snippet votingControlsCard()}
+  {#if isFacilitator && !gameOver && !isAsync}
+    <VotingControls
+      bind:this={votingControls}
+      {points}
+      planId={pokerGame.activePlanId}
+      {sendSocketEvent}
+      votingLocked={pokerGame.votingLocked}
+      highestVote={highestVoteCount}
+      plans={pokerGame.plans}
+    />
+  {/if}
+{/snippet}
+
 <svelte:head>
   <title
     >{$LL.battle()}
@@ -853,6 +906,23 @@
               users={pokerGame.users}
               averageRounding={pokerGame.pointAverageRounding}
             />
+            <div class="mt-4">
+              {@render votingControlsCard()}
+            </div>
+            <div class="space-y-4 my-4">
+              <VoteReasons
+                votes={pokerGame.plans.find(p => p.id === pokerGame.activePlanId).votes}
+                users={pokerGame.users}
+                hideVoterIdentity={pokerGame.hideVoterIdentity}
+              />
+              <StoryDiscussion
+                story={pokerGame.plans.find(p => p.id === pokerGame.activePlanId)}
+                editable={isFacilitator}
+                withRationale={false}
+                onSaveNotes={saveStoryNotes}
+                onSaveRationale={saveStoryRationale}
+              />
+            </div>
             <RoundHistory
               story={pokerGame.plans.find(p => p.id === pokerGame.activePlanId)}
               users={pokerGame.users}
@@ -868,8 +938,15 @@
             onRetract={handleUnvote}
             isLocked={pokerGame.votingLocked || isSpectator}
           />
+          {#if !isSpectator && !pokerGame.votingLocked && pokerGame.activePlanId !== ''}
+            <VoteReasonInput id="vote-reason" bind:value={voteReason} onCommit={commitVoteReason} />
+          {/if}
         {/if}
       {/if}
+
+        {#if !showVotingResults}
+          {@render votingControlsCard()}
+        {/if}
 
         <PokerStories
           bind:this={pokerStories}
@@ -882,6 +959,7 @@
           users={pokerGame.users}
           pointValues={points}
           {gameOver}
+          hideVoterIdentity={pokerGame.hideVoterIdentity}
         />
       {/if}
     </div>
@@ -920,17 +998,6 @@
           />
         {/if}
 
-        {#if isFacilitator && !gameOver && !isAsync}
-          <VotingControls
-            bind:this={votingControls}
-            {points}
-            planId={pokerGame.activePlanId}
-            {sendSocketEvent}
-            votingLocked={pokerGame.votingLocked}
-            highestVote={highestVoteCount}
-            plans={pokerGame.plans}
-          />
-        {/if}
       </div>
 
       <Watchers {watchers} class="bg-white dark:bg-gray-800 shadow-lg p-4 mb-4 rounded-lg" />
@@ -1045,6 +1112,11 @@
       story={activeStory}
       users={pokerGame.users}
       pointValues={points}
+      hideVoterIdentity={pokerGame.hideVoterIdentity}
+      editable={isFacilitator}
+      onSaveNotes={notes => sendSocketEvent('story_notes', JSON.stringify({ planId: activeStory.id, notes }))}
+      onSaveRationale={rationale =>
+        sendSocketEvent('story_rationale', JSON.stringify({ planId: activeStory.id, rationale }))}
     />
   {/if}
 
