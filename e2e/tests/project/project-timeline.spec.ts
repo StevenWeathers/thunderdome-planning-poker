@@ -29,7 +29,7 @@ test.describe("Project timeline", { tag: ["@project"] }, () => {
 
     // nothing has dates yet
     await page.goto(`/projects/${projectId}/timeline`);
-    await expect(page.getByText("No epics or releases with dates yet.")).toBeVisible();
+    await expect(page.getByText("No epics, releases or sprints with dates yet.")).toBeVisible();
     await expect(page.getByTestId("timeline-epics-chart")).toHaveCount(0);
 
     // a standard item is not an epic, so it never shows even with dates

@@ -2240,7 +2240,7 @@ const pt: Translation = {
   releaseOverdue: 'Em atraso',
   releasesNone: 'Ainda não há versões.',
   timeline: 'Linha do tempo',
-  timelineNone: 'Ainda não há épicos nem versões com datas. Dê a eles datas de início e fim para vê-los aqui.',
+  timelineNone: 'Ainda não há épicos, versões nem sprints com datas. Dê a eles datas de início e fim para vê-los aqui.',
   timelineUndated: 'Sem datas',
   timelineZoom: 'Zoom',
   timelineZoomWeeks: 'Semanas',

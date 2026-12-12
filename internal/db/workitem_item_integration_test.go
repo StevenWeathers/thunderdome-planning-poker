@@ -432,6 +432,43 @@ func TestWorkItems(t *testing.T) {
 		clear()
 	})
 
+	t.Run("the epic timeline counts the work under each epic and the epics that block", func(t *testing.T) {
+		clear()
+		first := create(f.teamProject, input("first", "epic"))
+		second := create(f.teamProject, input("second", "epic"))
+		quiet := create(f.teamProject, input("quiet", "epic"))
+		child := func(parentID string, statusKey string) {
+			in := input("story", "story")
+			in.ParentID = parentID
+			in.StatusID = statusID(statusKey)
+			create(f.teamProject, in)
+		}
+		child(first.ID, "done")
+		child(first.ID, "not-started")
+		child(first.ID, "not-started")
+		child(second.ID, "in-progress")
+		story := create(f.teamProject, input("loose story", "story"))
+		exec(`INSERT INTO thunderdome.project_item_link (source_item_id, target_item_id, link_type) VALUES ($1, $2, 'blocks')`,
+			first.ID, second.ID)
+		// only epics are drawn, so a story blocking an epic isn't an arrow
+		exec(`INSERT INTO thunderdome.project_item_link (source_item_id, target_item_id, link_type) VALUES ($1, $2, 'blocks')`,
+			story.ID, quiet.ID)
+
+		timeline, err := items.GetEpicTimeline(ctx, f.teamProject)
+		require.NoError(t, err)
+
+		assert.Equal(t, thunderdome.ItemProgress{ToDo: 2, Done: 1}, *timeline.Progress[first.ID])
+		assert.Equal(t, thunderdome.ItemProgress{InProgress: 1}, *timeline.Progress[second.ID])
+		assert.NotContains(t, timeline.Progress, quiet.ID, "an epic with no work has no progress")
+		assert.Equal(t, map[string][]string{second.ID: {first.ID}}, timeline.BlockedBy)
+
+		empty, err := items.GetEpicTimeline(ctx, f.soloProject)
+		require.NoError(t, err)
+		assert.Empty(t, empty.Progress)
+		assert.Empty(t, empty.BlockedBy)
+		clear()
+	})
+
 	t.Run("the project's items go with it", func(t *testing.T) {
 		in := input("assigned", "task")
 		in.AssigneeIDs = []string{author}

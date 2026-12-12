@@ -938,6 +938,7 @@ type WorkItemDataSvc interface {
 	PatchItem(ctx context.Context, projectID string, itemID string, patch thunderdome.ItemPatch) (*thunderdome.Item, error)
 	ChangeItems(ctx context.Context, projectID string, itemIDs []string, change thunderdome.ItemBulkChange) error
 	GetWorkSummary(ctx context.Context, projectID string) (*thunderdome.ItemProgress, error)
+	GetEpicTimeline(ctx context.Context, projectID string) (*thunderdome.EpicTimeline, error)
 	DeleteItem(ctx context.Context, projectID string, itemID string, userID string, isAdmin bool) error
 	RankItem(ctx context.Context, projectID string, itemID string, afterID string, beforeID string) error
 	MoveItem(ctx context.Context, projectID string, itemID string, userID string, statusID string, afterID string, beforeID string) error

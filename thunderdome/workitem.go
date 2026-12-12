@@ -171,6 +171,14 @@ type ItemAssignee struct {
 	PictureURL   string `json:"pictureUrl"`
 }
 
+// EpicTimeline is what the project timeline draws on the epics of a project, by item ID
+type EpicTimeline struct {
+	// Progress counts the work directly under an epic, left out for epics with none
+	Progress map[string]*ItemProgress `json:"progress"`
+	// BlockedBy lists the epics that block an epic
+	BlockedBy map[string][]string `json:"blockedBy"`
+}
+
 // ItemProgress counts a group of work items, such as a release's, by the category of their status
 type ItemProgress struct {
 	ToDo       int `json:"toDo"`

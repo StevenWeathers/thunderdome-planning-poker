@@ -2806,6 +2806,22 @@ definitions:
       role:
         type: string
     type: object
+  thunderdome.EpicTimeline:
+    properties:
+      blockedBy:
+        additionalProperties:
+          items:
+            type: string
+          type: array
+        description: BlockedBy lists the epics that block an epic
+        type: object
+      progress:
+        additionalProperties:
+          $ref: '#/definitions/thunderdome.ItemProgress'
+        description: Progress counts the work directly under an epic, left out for
+          epics with none
+        type: object
+    type: object
   thunderdome.EstimateField:
     properties:
       id:
@@ -22059,6 +22075,41 @@ paths:
       summary: Get Project Cycle Time
       tags:
       - report
+  /projects/{projectId}/epic-timeline:
+    get:
+      description: gives the progress of the work directly under each epic and which
+        epics block which, by item ID
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.EpicTimeline'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Epic Timeline
+      tags:
+      - workItem
   /projects/{projectId}/estimation-scales:
     get:
       description: get the estimation scales of the project's team and organization

@@ -1040,6 +1040,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 
 		// Project work items
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/work-summary", projectUser(a.handleGetProjectWorkSummary()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/epic-timeline", projectUser(a.handleGetProjectEpicTimeline()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-options", projectUser(a.handleGetProjectItemOptions()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-workflow", projectUser(a.handleGetProjectItemWorkflows()))
 		// the lookups and workflow rules a project sets for itself, below those of its owner

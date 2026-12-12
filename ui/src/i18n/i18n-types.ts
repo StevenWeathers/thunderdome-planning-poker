@@ -8950,7 +8950,7 @@ type RootTranslation = {
 	 */
 	timeline: string
 	/**
-	 * N​o​ ​e​p​i​c​s​ ​o​r​ ​r​e​l​e​a​s​e​s​ ​w​i​t​h​ ​d​a​t​e​s​ ​y​e​t​.​ ​G​i​v​e​ ​t​h​e​m​ ​s​t​a​r​t​ ​a​n​d​ ​e​n​d​ ​d​a​t​e​s​ ​t​o​ ​s​e​e​ ​t​h​e​m​ ​h​e​r​e​.
+	 * N​o​ ​e​p​i​c​s​,​ ​r​e​l​e​a​s​e​s​ ​o​r​ ​s​p​r​i​n​t​s​ ​w​i​t​h​ ​d​a​t​e​s​ ​y​e​t​.​ ​G​i​v​e​ ​t​h​e​m​ ​s​t​a​r​t​ ​a​n​d​ ​e​n​d​ ​d​a​t​e​s​ ​t​o​ ​s​e​e​ ​t​h​e​m​ ​h​e​r​e​.
 	 */
 	timelineNone: string
 	/**
@@ -22153,7 +22153,7 @@ export type TranslationFunctions = {
 	 */
 	timeline: () => LocalizedString
 	/**
-	 * No epics or releases with dates yet. Give them start and end dates to see them here.
+	 * No epics, releases or sprints with dates yet. Give them start and end dates to see them here.
 	 */
 	timelineNone: () => LocalizedString
 	/**

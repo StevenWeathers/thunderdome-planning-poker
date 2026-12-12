@@ -2230,7 +2230,8 @@ const ru: Translation = {
   releaseOverdue: 'Просрочен',
   releasesNone: 'Релизов пока нет.',
   timeline: 'Таймлайн',
-  timelineNone: 'Пока нет эпиков или релизов с датами. Укажите даты начала и окончания, чтобы увидеть их здесь.',
+  timelineNone:
+    'Пока нет эпиков, релизов или спринтов с датами. Укажите даты начала и окончания, чтобы увидеть их здесь.',
   timelineUndated: 'Без дат',
   timelineZoom: 'Масштаб',
   timelineZoomWeeks: 'Недели',

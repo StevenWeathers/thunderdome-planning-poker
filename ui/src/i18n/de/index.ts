@@ -2259,7 +2259,8 @@ const de: Translation = {
   releaseOverdue: 'Überfällig',
   releasesNone: 'Noch keine Releases.',
   timeline: 'Zeitleiste',
-  timelineNone: 'Noch keine Epics oder Releases mit Terminen. Gib ihnen Start- und Enddatum, um sie hier zu sehen.',
+  timelineNone:
+    'Noch keine Epics, Releases oder Sprints mit Terminen. Gib ihnen Start- und Enddatum, um sie hier zu sehen.',
   timelineUndated: 'Ohne Termine',
   timelineZoom: 'Zoom',
   timelineZoomWeeks: 'Wochen',
