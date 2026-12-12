@@ -5,6 +5,8 @@
   import Bars2 from '../icons/Bars2.svelte';
   import { linksInNewTab } from './linksInNewTab';
   import RoundHistory from './RoundHistory.svelte';
+  import VoteReasons from './VoteReasons.svelte';
+  import StoryDiscussion from './StoryDiscussion.svelte';
   import type { PokerStory, PokerUser } from '../../types/poker';
 
   interface Props {
@@ -16,9 +18,14 @@
     description?: string;
     acceptanceCriteria?: string;
     priority?: number;
-    story?: Pick<PokerStory, 'votes' | 'previousRounds'>;
+    story?: Pick<PokerStory, 'id' | 'name' | 'votes' | 'previousRounds' | 'notes' | 'finalRationale'>;
     users?: Array<PokerUser>;
     pointValues?: Array<string>;
+    hideVoterIdentity?: boolean;
+    /** facilitators can write the discussion notes and the reason for the points */
+    editable?: boolean;
+    onSaveNotes?: (notes: string) => void;
+    onSaveRationale?: (rationale: string) => void;
   }
 
   let {
@@ -33,6 +40,10 @@
     story = undefined,
     users = [],
     pointValues = [],
+    hideVoterIdentity = false,
+    editable = false,
+    onSaveNotes = () => {},
+    onSaveRationale = () => {},
   }: Props = $props();
 
   const priorities = {
@@ -88,6 +99,12 @@
           {@html acceptanceCriteria}
         </div>
       </div>
+      {#if story && (editable || story.notes || story.finalRationale)}
+        <StoryDiscussion {story} {editable} {onSaveNotes} {onSaveRationale} />
+      {/if}
+      {#if story?.votes?.length}
+        <VoteReasons votes={story.votes} {users} {hideVoterIdentity} />
+      {/if}
     </div>
 
     <aside

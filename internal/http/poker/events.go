@@ -23,6 +23,8 @@ func (s *Service) UserVote(ctx context.Context, pokerID string, userID string, e
 	var wv struct {
 		VoteValue string `json:"voteValue"`
 		StoryID   string `json:"planId"`
+		// Comment is the voter's reason, left out to keep the one already given
+		Comment *string `json:"comment"`
 	}
 	err := json.Unmarshal([]byte(eventValue), &wv)
 	if err != nil {
@@ -32,6 +34,13 @@ func (s *Service) UserVote(ctx context.Context, pokerID string, userID string, e
 	storys, allVoted, err := s.PokerService.SetVote(pokerID, userID, wv.StoryID, wv.VoteValue)
 	if err != nil {
 		return nil, nil, err, false
+	}
+
+	if wv.Comment != nil {
+		storys, err = s.PokerService.SetVoteComment(pokerID, userID, wv.StoryID, *wv.Comment)
+		if err != nil {
+			return nil, nil, err, false
+		}
 	}
 
 	updatedStorys, _ := json.Marshal(storys)
@@ -293,6 +302,46 @@ func (s *Service) StoryRevise(ctx context.Context, pokerID string, userID string
 	return nil, msg, nil, false
 }
 
+// StoryNotes handles the facilitator saving the discussion notes of a story
+func (s *Service) StoryNotes(ctx context.Context, pokerID string, userID string, eventValue string) (any, []byte, error, bool) {
+	var p struct {
+		ID    string `json:"planId"`
+		Notes string `json:"notes"`
+	}
+	if err := json.Unmarshal([]byte(eventValue), &p); err != nil {
+		return nil, nil, err, false
+	}
+
+	stories, err := s.PokerService.SetStoryNotes(pokerID, p.ID, p.Notes)
+	if err != nil {
+		return nil, nil, err, false
+	}
+	updatedStories, _ := json.Marshal(stories)
+	msg := wshub.CreateSocketEvent("plan_revised", string(updatedStories), "")
+
+	return nil, msg, nil, false
+}
+
+// StoryRationale handles the facilitator saving why a story was given its points
+func (s *Service) StoryRationale(ctx context.Context, pokerID string, userID string, eventValue string) (any, []byte, error, bool) {
+	var p struct {
+		ID        string `json:"planId"`
+		Rationale string `json:"rationale"`
+	}
+	if err := json.Unmarshal([]byte(eventValue), &p); err != nil {
+		return nil, nil, err, false
+	}
+
+	stories, err := s.PokerService.SetFinalRationale(pokerID, p.ID, p.Rationale)
+	if err != nil {
+		return nil, nil, err, false
+	}
+	updatedStories, _ := json.Marshal(stories)
+	msg := wshub.CreateSocketEvent("plan_revised", string(updatedStories), "")
+
+	return nil, msg, nil, false
+}
+
 // StoryDelete handles deleting a story
 func (s *Service) StoryDelete(ctx context.Context, pokerID string, userID string, eventValue string) (any, []byte, error, bool) {
 	plans, err := s.PokerService.DeleteStory(pokerID, eventValue)
@@ -355,6 +404,8 @@ func (s *Service) StoryFinalize(ctx context.Context, pokerID string, userID stri
 	var p struct {
 		ID     string `json:"planId"`
 		Points string `json:"planPoints"`
+		// Rationale is why the story was given its points
+		Rationale string `json:"rationale"`
 	}
 	err := json.Unmarshal([]byte(eventValue), &p)
 	if err != nil {
@@ -364,6 +415,12 @@ func (s *Service) StoryFinalize(ctx context.Context, pokerID string, userID stri
 	plans, err := s.PokerService.FinalizeStory(pokerID, p.ID, p.Points)
 	if err != nil {
 		return nil, nil, err, false
+	}
+	if p.Rationale != "" {
+		plans, err = s.PokerService.SetFinalRationale(pokerID, p.ID, p.Rationale)
+		if err != nil {
+			return nil, nil, err, false
+		}
 	}
 	s.applyEstimate(context.WithoutCancel(ctx), p.ID, userID, p.Points)
 	s.applyStoryboardEstimate(context.WithoutCancel(ctx), p.ID, userID, p.Points)

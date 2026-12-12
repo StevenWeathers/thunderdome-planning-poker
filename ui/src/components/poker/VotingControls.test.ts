@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 
 import VotingControls from './VotingControls.svelte';
@@ -28,7 +28,7 @@ describe('VotingControls', () => {
     expect(sendSocketEvent).toHaveBeenNthCalledWith(
       1,
       'finalize_plan',
-      JSON.stringify({ planId: 's1', planPoints: '3' }),
+      JSON.stringify({ planId: 's1', planPoints: '3', rationale: '' }),
     );
     expect(sendSocketEvent).toHaveBeenNthCalledWith(2, 'activate_plan', 's3');
   });
@@ -47,5 +47,20 @@ describe('VotingControls', () => {
     render(VotingControls, { ...baseProps, plans: [plans[0], plans[1]], sendSocketEvent: vi.fn() });
 
     expect(page.getByTestId('voting-save-next').query()).toBeNull();
+  });
+});
+
+describe('VotingControls final rationale', () => {
+  it('sends the reason the points were chosen with them', async () => {
+    const sendSocketEvent = vi.fn();
+    render(VotingControls, { ...baseProps, sendSocketEvent });
+
+    await userEvent.fill(page.getByLabelText('Why this value (optional)'), '  the riskier estimate  ');
+    await page.getByTestId('voting-save').click();
+
+    expect(sendSocketEvent).toHaveBeenCalledWith(
+      'finalize_plan',
+      JSON.stringify({ planId: 's1', planPoints: '3', rationale: 'the riskier estimate' }),
+    );
   });
 });

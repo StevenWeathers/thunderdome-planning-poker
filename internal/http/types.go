@@ -517,6 +517,12 @@ type PokerDataSvc interface {
 	ActivateStoryVoting(pokerID string, storyID string) ([]*thunderdome.Story, error)
 	// SetVote sets a user's vote for a story in a poker game
 	SetVote(pokerID string, userID string, storyID string, voteValue string) (stories []*thunderdome.Story, allUsersVoted bool, err error)
+	// SetVoteComment gives a user's vote on a story a reason, or clears it with an empty one
+	SetVoteComment(pokerID string, userID string, storyID string, comment string) ([]*thunderdome.Story, error)
+	// SetStoryNotes saves the discussion notes of a story
+	SetStoryNotes(pokerID string, storyID string, notes string) ([]*thunderdome.Story, error)
+	// SetFinalRationale saves why a story was given its points
+	SetFinalRationale(pokerID string, storyID string, rationale string) ([]*thunderdome.Story, error)
 	// RetractVote retracts a user's vote for a story in a poker game
 	RetractVote(pokerID string, userID string, storyID string) ([]*thunderdome.Story, error)
 	// EndStoryVoting ends voting for a story in a poker game

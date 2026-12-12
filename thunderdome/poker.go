@@ -95,6 +95,8 @@ type Poker struct {
 type Vote struct {
 	UserID    string `json:"warriorId"`
 	VoteValue string `json:"vote"`
+	// Comment is the voter's reason, kept from others until the votes are revealed
+	Comment string `json:"comment,omitempty"`
 }
 
 // StoryRound is an earlier round of voting on a story, kept when voting restarts
@@ -126,6 +128,10 @@ type Story struct {
 	VoteTimeExtensionSec int `json:"voteTimeExtensionSec"`
 	// PreviousRounds holds the rounds replaced by a revote, oldest first; the current round is Votes
 	PreviousRounds []*StoryRound `json:"previousRounds"`
+	// Notes are the facilitator's rich text notes on the discussion
+	Notes string `json:"notes"`
+	// FinalRationale is why the story was given its points
+	FinalRationale string `json:"finalRationale"`
 }
 
 type EstimationScale struct {
@@ -166,3 +172,15 @@ type PokerEndGameEvent struct {
 	EndReason string    `json:"endReason"`
 	EndTime   time.Time `json:"endTime"`
 }
+
+const (
+	// PokerVoteCommentMaxLength is the most characters of a reason given with a vote
+	PokerVoteCommentMaxLength = 280
+	// PokerFinalRationaleMaxLength is the most characters of the reason a story was given its points
+	PokerFinalRationaleMaxLength = 500
+	// PokerStoryNotesMaxLength is the most characters of a story's discussion notes, as stored
+	PokerStoryNotesMaxLength = 20000
+)
+
+// ErrPokerTextTooLong is for a reason or notes over their limit
+var ErrPokerTextTooLong = errors.New("POKER_TEXT_TOO_LONG")

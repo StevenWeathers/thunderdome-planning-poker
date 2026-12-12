@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 
@@ -55,7 +57,7 @@ func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story
 		`SELECT
 			s.id, s.name, s.type, s.reference_id, s.link, s.description, s.acceptance_criteria, s.priority,
 			s.points, s.active, s.skipped, s.votestart_time, s.voteend_time, s.votes,
-			s.vote_time_extension_sec,
+			s.vote_time_extension_sec, s.notes, s.final_rationale,
 			row_number() OVER (ORDER BY s.position ASC) as position,
 			s.active OR COALESCE(p.async_phase IN ($2, $3), false) AS hide_votes,
 			COALESCE(p.async_phase IN ($2, $3), false) AS async_hide
@@ -82,7 +84,7 @@ func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story
 			}
 			if err := storyRows.Scan(
 				&p.ID, &p.Name, &p.Type, &referenceID, &link, &description, &acceptanceCriteria, &p.Priority,
-				&p.Points, &p.Active, &p.Skipped, &p.VoteStartTime, &p.VoteEndTime, &v, &p.VoteTimeExtensionSec,
+				&p.Points, &p.Active, &p.Skipped, &p.VoteStartTime, &p.VoteEndTime, &v, &p.VoteTimeExtensionSec, &p.Notes, &p.FinalRationale,
 				&p.Position, &hideVotes, &asyncHide,
 			); err != nil {
 				d.Logger.Error("get poker stories query error", zap.Error(err),
@@ -102,6 +104,7 @@ func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story
 				for i := range p.Votes {
 					if hideVotes && p.Votes[i].UserID != userID {
 						p.Votes[i].VoteValue = ""
+						p.Votes[i].Comment = ""
 					}
 				}
 
@@ -155,9 +158,9 @@ func (d *Service) ActivateStoryVoting(pokerID string, storyID string) ([]*thunde
 	if err := d.requireStoryInGame(pokerID, storyID); err != nil {
 		return nil, err
 	}
-	// time added to an earlier vote on the story doesn't carry over
+	// time added to an earlier vote on the story, and the reason for its old points, don't carry over
 	if _, err := d.DB.Exec(
-		`UPDATE thunderdome.poker_story SET vote_time_extension_sec = 0 WHERE poker_id = $1 AND id = $2;`,
+		`UPDATE thunderdome.poker_story SET vote_time_extension_sec = 0, final_rationale = '' WHERE poker_id = $1 AND id = $2;`,
 		pokerID, storyID,
 	); err != nil {
 		return nil, fmt.Errorf("poker reset vote time extension query error: %v", err)
@@ -179,15 +182,15 @@ func (d *Service) SetVote(pokerID string, userID string, storyID string, voteVal
 	result, err := d.DB.Exec(
 		`UPDATE thunderdome.poker_story p1
 		SET votes = (
-			SELECT json_agg(data)
-			FROM (
-				SELECT coalesce(newVote."warriorId", oldVote."warriorId") AS "warriorId", coalesce(newVote.vote, oldVote.vote) AS vote
-				FROM jsonb_populate_recordset(null::thunderdome.UsersVote,p1.votes) AS oldVote
-				FULL JOIN jsonb_populate_recordset(null::thunderdome.UsersVote,
-					jsonb_build_array(jsonb_build_object('warriorId', $2::TEXT, 'vote', $3::TEXT))
-				) AS newVote
-				ON newVote."warriorId" = oldVote."warriorId"
-			) data
+			SELECT COALESCE(jsonb_agg(v ORDER BY ord), '[]'::jsonb) FROM (
+				-- a changed vote keeps its reason
+				SELECT CASE WHEN e->>'warriorId' = $2::TEXT THEN jsonb_set(e, '{vote}', to_jsonb($3::TEXT)) ELSE e END AS v, ord
+				FROM jsonb_array_elements(COALESCE(p1.votes, '[]'::jsonb)) WITH ORDINALITY AS t(e, ord)
+				UNION ALL
+				SELECT jsonb_build_object('warriorId', $2::TEXT, 'vote', $3::TEXT), 1000000
+				WHERE NOT EXISTS (
+					SELECT 1 FROM jsonb_array_elements(COALESCE(p1.votes, '[]'::jsonb)) x WHERE x->>'warriorId' = $2::TEXT)
+			) votes_with
 		)
 		FROM thunderdome.poker p
 		WHERE p1.id = $1 AND p1.poker_id = $4 AND p.id = p1.poker_id
@@ -241,12 +244,9 @@ func (d *Service) RetractVote(pokerID string, userID string, storyID string) ([]
 	result, err := d.DB.Exec(
 		`UPDATE thunderdome.poker_story p1
 		SET votes = (
-			SELECT coalesce(json_agg(data), '[]'::JSON)
-			FROM (
-				SELECT coalesce(oldVote."warriorId") AS "warriorId", coalesce(oldVote.vote) AS vote
-				FROM jsonb_populate_recordset(null::thunderdome.UsersVote,p1.votes) AS oldVote
-				WHERE oldVote."warriorId" != $2
-			) data
+			SELECT COALESCE(jsonb_agg(e ORDER BY ord), '[]'::jsonb)
+			FROM jsonb_array_elements(COALESCE(p1.votes, '[]'::jsonb)) WITH ORDINALITY AS t(e, ord)
+			WHERE e->>'warriorId' != $2
 		)
 		FROM thunderdome.poker p
 		WHERE p1.id = $1 AND p1.poker_id = $3 AND p.id = p1.poker_id
@@ -538,6 +538,7 @@ func (d *Service) attachPreviousRounds(pokerID string, userID string, hideOthers
 		for _, v := range round.Votes {
 			if hideOthers && v.UserID != userID {
 				v.VoteValue = ""
+				v.Comment = ""
 			}
 		}
 		if story, ok := byStory[storyID]; ok {
@@ -547,4 +548,72 @@ func (d *Service) attachPreviousRounds(pokerID string, userID string, hideOthers
 	if err := rows.Err(); err != nil {
 		d.Logger.Error("get poker story rounds rows error", zap.Error(err), zap.String("PokerID", pokerID))
 	}
+}
+
+// SetVoteComment gives the user's vote on the story a reason, or clears it with an empty one, while voting is open
+func (d *Service) SetVoteComment(pokerID string, userID string, storyID string, comment string) ([]*thunderdome.Story, error) {
+	comment = strings.TrimSpace(comment)
+	if utf8.RuneCountInString(comment) > thunderdome.PokerVoteCommentMaxLength {
+		return nil, thunderdome.ErrPokerTextTooLong
+	}
+	result, err := d.DB.Exec(
+		`UPDATE thunderdome.poker_story p1
+		SET votes = (
+			SELECT jsonb_agg(CASE
+				WHEN e->>'warriorId' <> $2::TEXT THEN e
+				WHEN $3::TEXT = '' THEN e - 'comment'
+				ELSE jsonb_set(e, '{comment}', to_jsonb($3::TEXT)) END ORDER BY ord)
+			FROM jsonb_array_elements(p1.votes) WITH ORDINALITY AS t(e, ord)
+		)
+		FROM thunderdome.poker p
+		WHERE p1.id = $1 AND p1.poker_id = $4 AND p.id = p1.poker_id
+			AND `+voteOpenCondition+`
+			AND p1.votes @> jsonb_build_array(jsonb_build_object('warriorId', $2::TEXT));`,
+		storyID, userID, comment, pokerID)
+	if err != nil {
+		return nil, fmt.Errorf("poker set vote comment query error: %v", err)
+	}
+	if err := requireVoteAccepted(result); err != nil {
+		return nil, err
+	}
+
+	return d.GetStories(pokerID, ""), nil
+}
+
+// SetStoryNotes saves the facilitator's discussion notes on a story, as sanitized rich text
+func (d *Service) SetStoryNotes(pokerID string, storyID string, notes string) ([]*thunderdome.Story, error) {
+	notes = d.HTMLSanitizerPolicy.Sanitize(notes)
+	if utf8.RuneCountInString(notes) > thunderdome.PokerStoryNotesMaxLength {
+		return nil, thunderdome.ErrPokerTextTooLong
+	}
+	if err := d.requireStoryInGame(pokerID, storyID); err != nil {
+		return nil, err
+	}
+	if _, err := d.DB.Exec(
+		`UPDATE thunderdome.poker_story SET notes = $3, updated_date = NOW() WHERE poker_id = $1 AND id = $2;`,
+		pokerID, storyID, notes,
+	); err != nil {
+		return nil, fmt.Errorf("poker set story notes query error: %v", err)
+	}
+
+	return d.GetStories(pokerID, ""), nil
+}
+
+// SetFinalRationale saves why a story was given its points
+func (d *Service) SetFinalRationale(pokerID string, storyID string, rationale string) ([]*thunderdome.Story, error) {
+	rationale = strings.TrimSpace(rationale)
+	if utf8.RuneCountInString(rationale) > thunderdome.PokerFinalRationaleMaxLength {
+		return nil, thunderdome.ErrPokerTextTooLong
+	}
+	if err := d.requireStoryInGame(pokerID, storyID); err != nil {
+		return nil, err
+	}
+	if _, err := d.DB.Exec(
+		`UPDATE thunderdome.poker_story SET final_rationale = $3, updated_date = NOW() WHERE poker_id = $1 AND id = $2;`,
+		pokerID, storyID, rationale,
+	); err != nil {
+		return nil, fmt.Errorf("poker set final rationale query error: %v", err)
+	}
+
+	return d.GetStories(pokerID, ""), nil
 }

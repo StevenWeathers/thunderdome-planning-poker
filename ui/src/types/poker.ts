@@ -42,11 +42,17 @@ export type PokerStory = {
   previousRounds?: Array<PokerStoryRound>;
   votes: Array<PokerStoryVote>;
   position: number;
+  /** the facilitator's discussion notes, sanitized HTML */
+  notes?: string;
+  /** why the story was given its points */
+  finalRationale?: string;
 };
 
 export type PokerStoryVote = {
   vote: string;
   warriorId: string;
+  /** why the user voted this way, once the votes are revealed */
+  comment?: string;
 };
 
 export type PokerUser = {
