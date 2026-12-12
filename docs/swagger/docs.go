@@ -60678,6 +60678,14 @@ const docTemplate = `{
                 "name": {
                     "type": "string"
                 },
+                "needsInfo": {
+                    "description": "NeedsInfo marks a story the team can't point yet for want of information",
+                    "type": "boolean"
+                },
+                "needsInfoNote": {
+                    "description": "NeedsInfoNote says what is missing",
+                    "type": "string"
+                },
                 "notes": {
                     "description": "Notes are the facilitator's rich text notes on the discussion",
                     "type": "string"
