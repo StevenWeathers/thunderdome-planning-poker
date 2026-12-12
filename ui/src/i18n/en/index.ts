@@ -326,6 +326,16 @@ const en: BaseTranslation = {
   projectRemoveDescription:
     'Removing a project cannot be undone. Its work items are deleted. Its games, retros and storyboards are kept.',
   projectKeyPermanent: "The key can't be changed after the project is created.",
+  emailNotVerified:
+    'Your email address is not verified yet. Open the link in the verification email we sent you, then sign in. You can request a new email below.',
+  registerVerifyEmail:
+    'Check your email. We sent a link to {email}, open it to verify your account, then sign in. If it expires, request a new one from the login page.',
+  unverifiedEmailBanner: 'Please verify your email address. Open the link we emailed you, or request a new one.',
+  verifyEmailResendSuccess:
+    'If an account is waiting to be verified for that email, a new verification email is on its way.',
+  verifyUserEmail: 'Mark Email Verified',
+  verifyUserEmailError: 'Error marking the email as verified',
+  verifyUserEmailSuccess: 'Email marked as verified',
   registerCheckEmail:
     'Check your email. We sent a link to {email}, open it to activate your account. If it expires, request a new one from the login page.',
   getAlertsError: 'Error getting alerts',

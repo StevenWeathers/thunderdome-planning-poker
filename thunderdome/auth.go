@@ -8,6 +8,13 @@ import (
 // ErrMagicLinkInvalid is returned for a login link that is unknown, expired, used or no longer matches an account
 var ErrMagicLinkInvalid = errors.New("INVALID_MAGIC_LINK")
 
+// ErrEmailNotVerified is returned when signing in with a password or passkey while the instance requires a verified
+// email address and the account's is not, and the account is not one that existed before that was required
+var ErrEmailNotVerified = errors.New("EMAIL_NOT_VERIFIED")
+
+// ErrUserNotFound is returned when an action names a user that doesn't exist, or one of a type it doesn't apply to
+var ErrUserNotFound = errors.New("USER_NOT_FOUND")
+
 var (
 	// ErrPasswordIncorrect is returned when the current password given to change it is wrong
 	ErrPasswordIncorrect = errors.New("INVALID_CURRENT_PASSWORD")

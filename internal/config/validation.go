@@ -87,6 +87,14 @@ func (c Config) Validate() []ValidationIssue {
 		issues = appendIfInvalid(issues, "smtp.enabled", !c.Smtp.Enabled, "must be true when auth.magic_link.required=true")
 	}
 
+	if c.Auth.EmailVerification.Required {
+		method := strings.ToLower(strings.TrimSpace(c.Auth.Method))
+		issues = appendIfInvalid(issues, "auth.email_verification.required", method != "" && method != defaultAuthMethod, "is only supported when auth.method=normal")
+		issues = appendIfInvalid(issues, "smtp.enabled", !c.Smtp.Enabled, "must be true when auth.email_verification.required=true")
+		issues = appendIfInvalid(issues, "auth.email_verification.required",
+			c.MagicLinkEnabled() && c.Auth.MagicLink.Required, "has no effect when auth.magic_link.required=true, opening the emailed link verifies the email")
+	}
+
 	if c.Auth.Google.Enabled {
 		issues = appendIfInvalid(issues, "auth.google.client_id", strings.TrimSpace(c.Auth.Google.ClientID) == "", "must be configured when auth.google.enabled=true")
 		issues = appendIfInvalid(issues, "auth.google.client_secret", strings.TrimSpace(c.Auth.Google.ClientSecret) == "", "must be configured when auth.google.enabled=true")
@@ -113,6 +121,10 @@ func (c Config) CheckStartup() error {
 		return err
 	}
 
+	if err := c.checkEmailVerification(); err != nil {
+		return err
+	}
+
 	// links aren't used with other auth methods, so their settings don't matter there
 	if c.Auth.Method != defaultAuthMethod || !c.Auth.MagicLink.Required {
 		return nil
@@ -132,6 +144,36 @@ func (c Config) CheckStartup() error {
 	}
 
 	return nil
+}
+
+// checkEmailVerification returns an error for requiring verified emails where it can't work: only normal
+// authentication has passwords to gate, and nobody could verify without email
+func (c Config) checkEmailVerification() error {
+	if !c.Auth.EmailVerification.Required {
+		return nil
+	}
+	if method := strings.ToLower(strings.TrimSpace(c.Auth.Method)); method != "" && method != defaultAuthMethod {
+		return ValidationIssue{
+			Key:     "auth.email_verification.required",
+			Message: "is only supported when auth.method=normal, other methods vouch for email addresses themselves",
+		}
+	}
+	if !c.Smtp.Enabled {
+		return ValidationIssue{
+			Key:     "smtp.enabled",
+			Message: "must be true when auth.email_verification.required=true, nobody could verify their email",
+		}
+	}
+
+	return nil
+}
+
+// EmailVerificationRequired reports whether password users must verify their email to sign in. It is off when magic
+// links are required, as password login is then off and opening a link already verifies the email.
+func (c Config) EmailVerificationRequired() bool {
+	required := c.MagicLinkEnabled() && c.Auth.MagicLink.Required
+
+	return c.Auth.Method == defaultAuthMethod && c.Auth.EmailVerification.Required && !required
 }
 
 // MagicLinkEnabled reports whether login by emailed link is offered. It needs normal authentication, and

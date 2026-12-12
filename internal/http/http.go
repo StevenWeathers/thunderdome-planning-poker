@@ -50,6 +50,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	a.passkeyLoginLimiter = newIPLimiter(30, time.Minute)
 	a.reauthLimiter = newIPLimiter(5, 15*time.Minute)
 	a.passwordChangeLimiter = newIPLimiter(5, 15*time.Minute)
+	a.verifyResendLimiter = newIPLimiter(10, 15*time.Minute)
 	authProviderConfigs := make([]thunderdome.AuthProviderConfig, 0)
 	connectSrcCsp := []string{
 		"'self'",
@@ -204,6 +205,9 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			router.Handle("DELETE "+prefix+"/api/auth/passkeys/{passkeyId}", a.userOnly(a.signedInOnly(a.registeredUserOnly(a.handlePasskeyDelete()))))
 		}
 		router.Handle("PATCH "+prefix+"/api/auth/verify", a.handleAccountVerification())
+		if a.Config.RequireVerifiedEmail {
+			router.Handle("POST "+prefix+"/api/auth/verify/resend", a.handleVerificationResend())
+		}
 		router.Handle("POST "+prefix+"/api/auth/register", a.handleUserRegistration())
 		router.Handle("GET "+prefix+"/api/auth/invite/team/{inviteId}", a.inviteByCode(thunderdome.InviteKindTeam, true, a.handleGetTeamInviteByID()))
 		router.Handle("GET "+prefix+"/api/auth/invite/department/{inviteId}", a.inviteByCode(thunderdome.InviteKindDepartment, true, a.handleGetDepartmentInviteByID()))
@@ -483,6 +487,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/demote", a.userOnly(a.adminOnly(a.handleUserDemote())))
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/disable", a.userOnly(a.adminOnly(a.handleUserDisable())))
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/enable", a.userOnly(a.adminOnly(a.handleUserEnable())))
+	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/verify", a.userOnly(a.adminOnly(a.handleAdminVerifyUser())))
 	if a.Config.PasskeyEnabled && a.WebAuthn != nil {
 		router.Handle("GET "+prefix+"/api/admin/users/{userId}/passkeys", a.userOnly(a.adminOnly(a.handleAdminPasskeyList())))
 		router.Handle("DELETE "+prefix+"/api/admin/users/{userId}/passkeys/{passkeyId}", a.userOnly(a.adminOnly(a.handleAdminPasskeyDelete())))

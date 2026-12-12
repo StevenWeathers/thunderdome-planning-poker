@@ -150,6 +150,7 @@ func InitConfig(logger *otelzap.Logger) Config {
 	viper.SetDefault("auth.method", defaultAuthMethod)
 	viper.SetDefault("auth.magic_link.enabled", true)
 	viper.SetDefault("auth.magic_link.required", false)
+	viper.SetDefault("auth.email_verification.required", false)
 	viper.SetDefault("auth.passkey.enabled", true)
 	viper.SetDefault("auth.passkey.rp_id", "")
 	viper.SetDefault("auth.passkey.rp_name", "Thunderdome")

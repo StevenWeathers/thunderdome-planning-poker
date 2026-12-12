@@ -1,6 +1,8 @@
 <script lang="ts">
   import PageLayout from '../../components/PageLayout.svelte';
   import LL from '../../i18n/i18n-svelte';
+  import { AppConfig, appRoutes } from '../../config';
+  import { refreshVerifiedEmail } from '../../components/user/verifiedEmail';
   import type { ApiClient } from '../../types/apiclient';
   import { onMount } from 'svelte';
 
@@ -18,6 +20,10 @@
     xfetch('/api/auth/verify', { body: { verifyId }, method: 'PATCH' })
       .then(function () {
         accountVerified = true;
+        // clears the unverified banner when this is the signed in account
+        if (AppConfig.RequireVerifiedEmail) {
+          refreshVerifiedEmail(xfetch);
+        }
       })
       .catch(function () {
         verficationError = true;
@@ -42,6 +48,11 @@
             {$LL.verifyAccountVerifiedTitle()}
           </strong>
           <p>{$LL.verifyAccountVerifiedThanks()}</p>
+          {#if AppConfig.RequireVerifiedEmail}
+            <a class="font-semibold underline" href={appRoutes.login} data-testid="verified-login-link">
+              {$LL.returnToLogin()}
+            </a>
+          {/if}
         </div>
       {:else if verficationError}
         <div

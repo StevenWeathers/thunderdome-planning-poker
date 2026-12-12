@@ -330,6 +330,17 @@ const de: Translation = {
   projectRemoveDescription:
     'Das Entfernen eines Projekts kann nicht rückgängig gemacht werden. Seine Arbeitselemente werden gelöscht, Spiele, Retros und Storyboards bleiben erhalten.',
   projectKeyPermanent: 'Der Schlüssel kann nach dem Erstellen des Projekts nicht geändert werden.',
+  emailNotVerified:
+    'Deine E-Mail-Adresse ist noch nicht bestätigt. Öffne den Link in der Bestätigungs-E-Mail, die wir dir gesendet haben, und melde dich dann an. Unten kannst du eine neue E-Mail anfordern.',
+  registerVerifyEmail:
+    'Prüfe deine E-Mails. Wir haben einen Link an {email} gesendet, öffne ihn, um dein Konto zu bestätigen, und melde dich dann an. Falls er abläuft, fordere auf der Anmeldeseite einen neuen an.',
+  unverifiedEmailBanner:
+    'Bitte bestätige deine E-Mail-Adresse. Öffne den Link, den wir dir per E-Mail gesendet haben, oder fordere einen neuen an.',
+  verifyEmailResendSuccess:
+    'Wartet für diese E-Mail-Adresse ein Konto auf die Bestätigung, ist eine neue Bestätigungs-E-Mail unterwegs.',
+  verifyUserEmail: 'E-Mail als bestätigt markieren',
+  verifyUserEmailError: 'Fehler beim Markieren der E-Mail als bestätigt',
+  verifyUserEmailSuccess: 'E-Mail als bestätigt markiert',
   registerCheckEmail:
     'Prüfe deine E-Mails. Wir haben einen Link an {email} gesendet, öffne ihn, um dein Konto zu aktivieren. Falls er abläuft, fordere auf der Anmeldeseite einen neuen an.',
   getAlertsError: 'Fehler beim Abrufen der Benachrichtigungen',

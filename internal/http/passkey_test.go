@@ -49,6 +49,8 @@ type passkeyAuthStub struct {
 	reauthErr      error
 	mfa            bool
 	recovered      []string
+	// loginErr is what AuthUserPasskey fails with, once the passkey itself checks out
+	loginErr error
 }
 
 type passkeyStubChallenge struct {
@@ -131,6 +133,9 @@ func (s *passkeyAuthStub) DeleteUserPasskey(_ context.Context, _ string, passkey
 }
 
 func (s *passkeyAuthStub) AuthUserPasskey(_ context.Context, userID string, credentialID []byte, credential []byte) (*thunderdome.User, *thunderdome.Credential, string, error) {
+	if s.loginErr != nil {
+		return nil, nil, "", s.loginErr
+	}
 	for _, p := range s.passkeys {
 		if bytes.Equal(p.CredentialID, credentialID) {
 			p.Credential = credential

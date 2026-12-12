@@ -44,6 +44,7 @@ type AppConfig struct {
 	MagicLinkEnabled             bool
 	MagicLinkRequired            bool
 	PasskeyEnabled               bool
+	RequireVerifiedEmail         bool
 	GoogleAuthEnabled            bool
 	OIDCAuthEnabled              bool
 	OIDCProviderName             string

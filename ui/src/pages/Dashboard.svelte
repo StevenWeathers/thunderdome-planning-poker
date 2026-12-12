@@ -22,6 +22,7 @@
   import BoxList from '../components/BoxList.svelte';
   import HollowButton from '../components/global/HollowButton.svelte';
   import PageLayout from '../components/PageLayout.svelte';
+  import UnverifiedEmailBanner from '../components/user/UnverifiedEmailBanner.svelte';
   import {
     ArrowRight,
     LayoutDashboard,
@@ -530,6 +531,8 @@
 <PageLayout>
   <!-- Background with subtle gradient -->
   <div>
+    <UnverifiedEmailBanner {xfetch} {notifications} />
+
     <!-- Hero Section with Team Filter -->
     <div class="mb-8">
       <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">

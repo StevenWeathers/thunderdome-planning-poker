@@ -2278,6 +2278,14 @@ definitions:
     required:
     - verifyId
     type: object
+  http.verificationResendRequestBody:
+    properties:
+      email:
+        maxLength: 320
+        type: string
+    required:
+    - email
+    type: object
   integration.Descriptor:
     properties:
       accountRequired:
@@ -8818,6 +8826,41 @@ paths:
       summary: Promotes User
       tags:
       - admin
+  /admin/users/{userId}/verify:
+    patch:
+      description: |-
+        Marks the user's email verified without them opening the emailed link, for an account whose
+        email can't be reached
+      parameters:
+      - description: the user ID to verify
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Verify User Email
+      tags:
+      - admin
   /alerts:
     get:
       description: get list of alerts (global notices)
@@ -9007,6 +9050,10 @@ paths:
               type: object
         "401":
           description: Unauthorized
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":
@@ -9714,6 +9761,41 @@ paths:
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
       summary: Verify User
+      tags:
+      - auth
+  /auth/verify/resend:
+    post:
+      description: |-
+        Emails a new link to verify the email of an account that signs in with a password, responding the same
+        whatever the state of the account. One is sent per account every 3 minutes.
+        *Endpoint only available when verified emails are required
+      parameters:
+      - description: verification resend object
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/http.verificationResendRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Resend Verification Email
       tags:
       - auth
   /battles:

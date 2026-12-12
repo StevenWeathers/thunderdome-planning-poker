@@ -35,6 +35,7 @@ type loginResponse struct {
 //	@Param			credentials	body	userLoginRequestBody	false	"user login object"
 //	@Success		200			object	standardJsonResponse{data=loginResponse}
 //	@Failure		401			object	standardJsonResponse{}
+//	@Failure		403			object	standardJsonResponse{}
 //	@Failure		500			object	standardJsonResponse{}
 //	@Router			/auth [post]
 func (s *Service) handleLogin() http.HandlerFunc {
@@ -60,6 +61,10 @@ func (s *Service) handleLogin() http.HandlerFunc {
 		}
 
 		authedUser, credential, sessionID, err := s.AuthDataSvc.AuthUser(ctx, u.Email, u.Password)
+		if errors.Is(err, thunderdome.ErrEmailNotVerified) {
+			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrEmailNotVerified.Error()))
+			return
+		}
 		if err != nil {
 			userErr := err.Error()
 			if userErr == "USER_NOT_FOUND" || userErr == "INVALID_PASSWORD" || userErr == "USER_DISABLED" {
@@ -497,6 +502,18 @@ func (s *Service) handleUserRegistration() http.HandlerFunc {
 			return
 		}
 
+		// the account can't be used until its owner opens the link emailed to it, so nobody is logged in
+		if s.Config.RequireVerifiedEmail && activeUserID != "" {
+			// registering from a guest session turns that guest into this account, and its sessions would still work
+			if sessionsErr := s.AuthDataSvc.DeleteUserSessionsExcept(ctx, newUser.ID, ""); sessionsErr != nil {
+				s.Logger.Ctx(ctx).Error("handleUserRegistration error ending guest sessions", zap.Error(sessionsErr),
+					zap.String("user_id", newUser.ID))
+				s.Failure(w, r, http.StatusInternalServerError, sessionsErr)
+				return
+			}
+			s.disconnectUser(newUser.ID)
+		}
+
 		emailErr := s.Email.SendWelcome(userName, newUser.Email, verifyID)
 		if emailErr != nil {
 			s.Logger.Ctx(ctx).Error("handleUserRegistration error sending welcome email", zap.Error(emailErr),
@@ -506,6 +523,11 @@ func (s *Service) handleUserRegistration() http.HandlerFunc {
 
 		if activeUserID != "" {
 			s.Cookie.ClearUserCookies(w)
+		}
+
+		if s.Config.RequireVerifiedEmail {
+			s.Success(w, r, http.StatusOK, newUser, nil)
+			return
 		}
 
 		sessionID, err := s.AuthDataSvc.CreateSession(ctx, newUser.ID, true)

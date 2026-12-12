@@ -12,6 +12,7 @@
     "format": "npm run prettier:fix",
     "test:api": "npx playwright test --project=api",
     "test:ui": "npx playwright test --project=chromium",
+    "test:verified-email": "npx playwright test -c playwright.verified-email.config.ts",
     "screenshots": "npx playwright test -c playwright.screenshots.config.ts"
   },
   "devDependencies": {

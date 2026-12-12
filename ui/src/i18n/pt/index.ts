@@ -327,6 +327,16 @@ const pt: Translation = {
   projectRemoveDescription:
     'Remover um projeto não pode ser desfeito. Seus itens de trabalho são excluídos; jogos, retrospectivas e storyboards são mantidos.',
   projectKeyPermanent: 'A chave não pode ser alterada depois que o projeto é criado.',
+  emailNotVerified:
+    'O seu e-mail ainda não está verificado. Abra o link no e-mail de verificação que lhe enviámos e depois inicie sessão. Pode solicitar um novo e-mail abaixo.',
+  registerVerifyEmail:
+    'Verifique o seu e-mail. Enviámos um link para {email}, abra-o para verificar a sua conta e depois inicie sessão. Se expirar, solicite um novo na página de acesso.',
+  unverifiedEmailBanner: 'Verifique o seu e-mail. Abra o link que lhe enviámos por e-mail ou solicite um novo.',
+  verifyEmailResendSuccess:
+    'Se existir uma conta à espera de verificação para esse e-mail, um novo e-mail de verificação está a caminho.',
+  verifyUserEmail: 'Marcar e-mail como verificado',
+  verifyUserEmailError: 'Erro ao marcar o e-mail como verificado',
+  verifyUserEmailSuccess: 'E-mail marcado como verificado',
   registerCheckEmail:
     'Verifique o seu e-mail. Enviámos um link para {email}, abra-o para ativar a sua conta. Se expirar, solicite um novo na página de acesso.',
   getAlertsError: 'Erro ao obter alertas',

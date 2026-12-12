@@ -328,6 +328,17 @@ const es: Translation = {
   projectRemoveDescription:
     'Eliminar un proyecto no se puede deshacer. Sus elementos de trabajo se borran; sus partidas, retrospectivas y storyboards se conservan.',
   projectKeyPermanent: 'La clave no se puede cambiar una vez creado el proyecto.',
+  emailNotVerified:
+    'Tu correo electrónico aún no está verificado. Abre el enlace del correo de verificación que te enviamos y luego inicia sesión. Puedes solicitar un correo nuevo más abajo.',
+  registerVerifyEmail:
+    'Revisa tu correo. Hemos enviado un enlace a {email}, ábrelo para verificar tu cuenta y luego inicia sesión. Si caduca, solicita uno nuevo en la página de acceso.',
+  unverifiedEmailBanner:
+    'Verifica tu correo electrónico. Abre el enlace que te enviamos por correo o solicita uno nuevo.',
+  verifyEmailResendSuccess:
+    'Si hay una cuenta pendiente de verificar con ese correo, un nuevo correo de verificación está en camino.',
+  verifyUserEmail: 'Marcar correo como verificado',
+  verifyUserEmailError: 'Error al marcar el correo como verificado',
+  verifyUserEmailSuccess: 'Correo marcado como verificado',
   registerCheckEmail:
     'Revisa tu correo. Hemos enviado un enlace a {email}, ábrelo para activar tu cuenta. Si caduca, solicita uno nuevo en la página de acceso.',
   getAlertsError: 'Error al recibir alertas',

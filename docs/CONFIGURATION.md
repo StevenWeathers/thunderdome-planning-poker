@@ -26,6 +26,7 @@ located in one of:
   - [Header auth Configuration](#header-auth-configuration)
   - [Google OAuth](#google-oauth)
   - [Email Magic Link Login](#email-magic-link-login)
+  - [Require Verified Email](#require-verified-email)
   - [Passkey Login](#passkey-login)
 - [HTTP Configuration](#http-configuration)
 - [Open Telemetry Tracing](#open-telemetry-tracing)
@@ -268,6 +269,39 @@ auth:
   in with Google use a link sent to their verified Google email to reach the same account, and registration is refused
   for that email. If an email and password account has the same address, the link logs in to that one instead.
 - Turning `required` off again lets accounts created without a password set one through Forgot Password.
+
+### Require Verified Email
+
+With `auth.method` set to `normal`, password and passkey users can be made to verify their email address before they
+can sign in. It's off by default. It needs a working [SMTP server](#smtp-mail-server-configuration), and the server
+refuses to start if `auth.email_verification.required` is `true` while `smtp.enabled` is `false` or `auth.method` is not
+`normal`.
+
+| Option                              | Environment Variable                | Description                                       | Default Value |
+|-------------------------------------|-------------------------------------|---------------------------------------------------|---------------|
+| `auth.email_verification.required`  | AUTH_EMAIL_VERIFICATION_REQUIRED    | Refuse sign in until the account email is verified | false         |
+
+```yaml
+auth:
+  method: normal
+  email_verification:
+    required: true
+```
+
+- Accounts that could sign in before it was turned on keep signing in unverified. They see a banner asking them to
+  verify, with a button to send the email again. The cut off is stored in the database the first time the server starts
+  with it on, and compared to when the account got its sign in credentials. Accounts made after that need to verify.
+  Turning it off and on again keeps the original cut off: while it is off nobody is refused, and when it is back on
+  accounts made after the cut off need to verify, including those registered while it was off.
+- Registering doesn't log the user in. They are asked to check their email, and a guest who registers is logged out.
+- A refused sign in explains why, and offers to send the verification email again. The request gets the same answer
+  whether or not an account is waiting, is limited per address (one email every 3 minutes) and per client IP.
+- Admins can mark an account's email as verified from the user's page in the admin area.
+- LDAP, header and OpenID Connect users, and guests, aren't affected. Magic link login already verifies the email, and
+  with `auth.magic_link.required` on this setting has no effect and a warning is logged.
+- Completing Forgot Password marks the email as verified, as the link proves they own it.
+- Every server instance behind a load balancer needs the same setting. One started without it doesn't refuse anyone
+  itself, and doesn't change what the others do.
 
 ### Passkey Login
 

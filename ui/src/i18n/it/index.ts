@@ -330,6 +330,17 @@ const it: Translation = {
   projectRemoveDescription:
     'La rimozione di un progetto è irreversibile. I suoi elementi di lavoro vengono eliminati; partite, retrospettive e storyboard vengono conservati.',
   projectKeyPermanent: 'La chiave non può essere modificata dopo la creazione del progetto.',
+  emailNotVerified:
+    "Il tuo indirizzo email non è ancora verificato. Apri il link nell'email di verifica che ti abbiamo inviato, poi accedi. Puoi richiedere una nuova email qui sotto.",
+  registerVerifyEmail:
+    'Controlla la tua email. Abbiamo inviato un link a {email}, aprilo per verificare il tuo account, poi accedi. Se scade, richiedine uno nuovo dalla pagina di accesso.',
+  unverifiedEmailBanner:
+    'Verifica il tuo indirizzo email. Apri il link che ti abbiamo inviato per email, oppure richiedine uno nuovo.',
+  verifyEmailResendSuccess:
+    "Se per quell'indirizzo c'è un account in attesa di verifica, una nuova email di verifica è in arrivo.",
+  verifyUserEmail: 'Segna email come verificata',
+  verifyUserEmailError: "Errore nel segnare l'email come verificata",
+  verifyUserEmailSuccess: 'Email segnata come verificata',
   registerCheckEmail:
     'Controlla la tua email. Abbiamo inviato un link a {email}, aprilo per attivare il tuo account. Se scade, richiedine uno nuovo dalla pagina di accesso.',
   getAlertsError: 'Errore durante il recupero degli avvisi',

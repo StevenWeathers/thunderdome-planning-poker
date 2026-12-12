@@ -23,6 +23,9 @@ type Service struct {
 	DB         *sql.DB
 	Logger     *otelzap.Logger
 	AESHashkey string
+	// RequireVerifiedEmail refuses sign in by password or passkey to accounts made since it was first turned on whose
+	// email isn't verified
+	RequireVerifiedEmail bool
 }
 
 // AuthUser authenticate the user
@@ -70,6 +73,11 @@ func (d *Service) AuthUser(ctx context.Context, userEmail string, userPassword s
 
 	if user.Disabled {
 		return nil, nil, "", errors.New("USER_DISABLED")
+	}
+
+	// only once the password is right, so it tells nothing to someone without it, and before a session is made
+	if err := d.requireVerifiedEmail(ctx, user.ID, user.Verified); err != nil {
+		return nil, nil, "", err
 	}
 
 	// check to see if the bcrypt cost has been updated, if not do so
@@ -170,14 +178,19 @@ func (d *Service) UserResetPassword(ctx context.Context, resetID string, userPas
 		return "", "", fmt.Errorf("failed to update auth_credential: %w", err)
 	}
 
-	// Update users
+	// the link went to the account's email address, so opening it proves the user owns it
 	_, err = tx.Exec(`
         UPDATE thunderdome.users
-        SET last_active = NOW(), updated_date = NOW()
+        SET verified = true, last_active = NOW(), updated_date = NOW()
         WHERE id = $1
     `, matchedUserID)
 	if err != nil {
 		return "", "", fmt.Errorf("failed to update users: %w", err)
+	}
+	if _, err = tx.Exec(`
+        UPDATE thunderdome.auth_credential SET verified = true WHERE user_id = $1
+    `, matchedUserID); err != nil {
+		return "", "", fmt.Errorf("failed to verify auth_credential: %w", err)
 	}
 
 	// Delete from user_reset
