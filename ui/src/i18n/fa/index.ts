@@ -2218,7 +2218,7 @@ const fa: Translation = {
   releaseOverdue: 'دیرکرد',
   releasesNone: 'هنوز انتشاری وجود ندارد.',
   timeline: 'خط زمانی',
-  timelineNone: 'هنوز هیچ اپیک یا انتشاری با تاریخ وجود ندارد. برای دیدن آن‌ها اینجا تاریخ شروع و پایان بدهید.',
+  timelineNone: 'هنوز هیچ اپیک، انتشار یا اسپرینتی با تاریخ وجود ندارد. برای دیدن آن‌ها اینجا تاریخ شروع و پایان بدهید.',
   timelineUndated: 'بدون تاریخ',
   timelineZoom: 'بزرگ‌نمایی',
   timelineZoomWeeks: 'هفته‌ها',

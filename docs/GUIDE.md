@@ -1876,6 +1876,20 @@ and delete releases. Everyone who can open the project can put items in upcoming
   including by moving them to another release.
 - Deleting a release keeps its work items, which are then in no release.
 
+### Timeline
+
+A project's **Timeline** page draws its epics, releases and sprints as bars from their start and end dates, with those
+that have no dates listed beside each chart.
+
+- **Move and resize:** people who can manage the project can drag a bar to move it, or drag its ends to change the dates. With a bar
+  focused, the arrow keys move it by a day, and Shift with an arrow key moves its end. The new dates are saved to the
+  epic, release or sprint, and the bar goes back if they can't be saved. Released releases and completed sprints stay
+  where they are.
+- **Dependencies:** an arrow runs from an epic that blocks another (a "blocks" link between the two) to the epic it
+  blocks, in red when the blocker ends after the other starts.
+- **Progress:** an epic's bar fills with the share of the work directly under it that is done. Work closed without being
+  delivered isn't counted.
+
 ### Roadmaps
 
 A **Roadmap** plans work items and releases over time on a timeline. Roadmaps belong to a project, team, department or

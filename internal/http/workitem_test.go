@@ -151,6 +151,10 @@ func (s *workItemStub) GetWorkSummary(_ context.Context, _ string) (*thunderdome
 	return &thunderdome.ItemProgress{}, s.err
 }
 
+func (s *workItemStub) GetEpicTimeline(_ context.Context, _ string) (*thunderdome.EpicTimeline, error) {
+	return &thunderdome.EpicTimeline{}, s.err
+}
+
 func TestWorkItemHandlers(t *testing.T) {
 	validate = validator.New()
 
@@ -356,6 +360,7 @@ func TestWorkItemRoutes(t *testing.T) {
 	routes := []struct{ method, path string }{
 		{http.MethodGet, base + "/item-options"},
 		{http.MethodGet, base + "/work-summary"},
+		{http.MethodGet, base + "/epic-timeline"},
 		{http.MethodGet, base + "/assignable-users"},
 		{http.MethodGet, base + "/item-labels"},
 		{http.MethodGet, base + "/reporter-candidates"},

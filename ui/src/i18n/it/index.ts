@@ -2248,7 +2248,7 @@ const it: Translation = {
   releaseOverdue: 'In ritardo',
   releasesNone: 'Ancora nessun rilascio.',
   timeline: 'Cronologia',
-  timelineNone: 'Ancora nessun epic o rilascio con date. Assegna date di inizio e fine per vederli qui.',
+  timelineNone: 'Ancora nessun epic, rilascio o sprint con date. Assegna date di inizio e fine per vederli qui.',
   timelineUndated: 'Senza date',
   timelineZoom: 'Zoom',
   timelineZoomWeeks: 'Settimane',

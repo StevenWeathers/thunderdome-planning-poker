@@ -2241,7 +2241,8 @@ const es: Translation = {
   releaseOverdue: 'Atrasada',
   releasesNone: 'Todavía no hay versiones.',
   timeline: 'Cronograma',
-  timelineNone: 'Todavía no hay épicas ni versiones con fechas. Dales fecha de inicio y de fin para verlas aquí.',
+  timelineNone:
+    'Todavía no hay épicas, versiones ni sprints con fechas. Dales fecha de inicio y de fin para verlos aquí.',
   timelineUndated: 'Sin fechas',
   timelineZoom: 'Zoom',
   timelineZoomWeeks: 'Semanas',

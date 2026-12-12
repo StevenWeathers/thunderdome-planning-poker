@@ -2260,7 +2260,7 @@ const fr: Translation = {
   releasesNone: 'Aucune version pour le moment.',
   timeline: 'Chronologie',
   timelineNone:
-    'Aucune épopée ni version avec des dates pour le moment. Donnez-leur des dates de début et de fin pour les voir ici.',
+    'Aucune épopée, version ni sprint avec des dates pour le moment. Donnez-leur des dates de début et de fin pour les voir ici.',
   timelineUndated: 'Sans dates',
   timelineZoom: 'Zoom',
   timelineZoomWeeks: 'Semaines',

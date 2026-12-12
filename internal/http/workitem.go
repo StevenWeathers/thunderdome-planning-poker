@@ -358,6 +358,35 @@ func (s *Service) handleGetProjectWorkSummary() http.HandlerFunc {
 	}
 }
 
+// handleGetProjectEpicTimeline gives what the project timeline draws on its epics
+//
+//	@Summary		Get Project Epic Timeline
+//	@Description	gives the progress of the work directly under each epic and which epics block which, by item ID
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.EpicTimeline}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/epic-timeline [get]
+func (s *Service) handleGetProjectEpicTimeline() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+
+		timeline, err := s.WorkItemDataSvc.GetEpicTimeline(r.Context(), ids[0])
+		if err != nil {
+			s.workItemFailure(w, r, "get epic timeline", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, timeline, nil)
+	}
+}
+
 // handleGetProjectItemOptions gets the types, statuses and priorities of a project's work items
 //
 //	@Summary		Get Project Item Options

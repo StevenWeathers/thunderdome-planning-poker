@@ -2230,7 +2230,7 @@ const en: BaseTranslation = {
   releaseOverdue: 'Overdue',
   releasesNone: 'No releases yet.',
   timeline: 'Timeline',
-  timelineNone: 'No epics or releases with dates yet. Give them start and end dates to see them here.',
+  timelineNone: 'No epics, releases or sprints with dates yet. Give them start and end dates to see them here.',
   timelineUndated: 'Without dates',
   timelineZoom: 'Zoom',
   timelineZoomWeeks: 'Weeks',
