@@ -44,10 +44,18 @@ func (f *verifyFixture) exec(query string, args ...any) {
 
 func (f *verifyFixture) reconcile(required bool) {
 	f.t.Helper()
-	require.NoError(f.t, f.svc.ReconcileEmailVerificationPolicy(f.ctx, required))
+	f.svc.RequireVerifiedEmail = required
+	require.NoError(f.t, f.svc.ReconcileEmailVerificationPolicy(f.ctx))
 }
 
-// since is when requiring verified emails started, nil when it is off
+// neverRequired puts the database back to before the setting was ever turned on, which the server never does
+func (f *verifyFixture) neverRequired() {
+	f.t.Helper()
+	f.exec(`UPDATE thunderdome.auth_policy SET verified_email_enforced_since = NULL`)
+	f.svc.RequireVerifiedEmail = false
+}
+
+// since is when requiring verified emails was first turned on, nil when it never was
 func (f *verifyFixture) since() *time.Time {
 	f.t.Helper()
 	var since sql.NullTime
@@ -138,8 +146,9 @@ func TestReconcileEmailVerificationPolicy(t *testing.T) {
 	f := newVerifyFixture(t)
 
 	t.Run("turning it on stamps once", func(t *testing.T) {
+		f.neverRequired()
 		f.reconcile(false)
-		require.Nil(t, f.since())
+		require.Nil(t, f.since(), "starting with it off stamps nothing")
 
 		f.reconcile(true)
 		first := f.since()
@@ -153,29 +162,29 @@ func TestReconcileEmailVerificationPolicy(t *testing.T) {
 		assert.True(t, first.Equal(*f.since()), "a restart must not move when it started")
 	})
 
-	t.Run("turning it off clears it, on again starts a new period", func(t *testing.T) {
+	t.Run("turning it off and on again keeps when it first started", func(t *testing.T) {
 		f.reconcile(true)
 		first := *f.since()
 
 		f.reconcile(false)
-		assert.Nil(t, f.since())
-		f.reconcile(false)
-		assert.Nil(t, f.since())
+		require.NotNil(t, f.since(), "a server started without it must not clear it for the others")
+		assert.True(t, first.Equal(*f.since()))
 
 		time.Sleep(20 * time.Millisecond)
 		f.reconcile(true)
 		require.NotNil(t, f.since())
-		assert.True(t, f.since().After(first))
+		assert.True(t, first.Equal(*f.since()))
 	})
 
 	t.Run("servers starting together agree", func(t *testing.T) {
-		f.reconcile(false)
+		f.neverRequired()
+		f.svc.RequireVerifiedEmail = true
 
 		var wg sync.WaitGroup
 		errs := make(chan error, 30)
 		for range 30 {
 			wg.Go(func() {
-				errs <- f.svc.ReconcileEmailVerificationPolicy(f.ctx, true)
+				errs <- f.svc.ReconcileEmailVerificationPolicy(f.ctx)
 			})
 		}
 		wg.Wait()
@@ -343,23 +352,33 @@ func TestEmailVerificationPeriods(t *testing.T) {
 		return err
 	}
 
-	// an account made while it was off is grandfathered by turning it on, so no one is locked out by the switch
+	// turning it off must not be a way in for good: whoever was refused is refused again when it is back on
 	f.reconcile(true)
+	first := *f.since()
 	_, beforeSwitchOff := f.accountNow(false)
 	require.ErrorIs(t, signIn(beforeSwitchOff), thunderdome.ErrEmailNotVerified)
 
 	f.reconcile(false)
 	_, whileOff := f.accountNow(false)
-	require.NoError(t, signIn(whileOff))
+	require.NoError(t, signIn(whileOff), "nobody is refused while it is off")
+	require.NoError(t, signIn(beforeSwitchOff), "nobody is refused while it is off")
 
 	time.Sleep(20 * time.Millisecond)
 	f.reconcile(true)
 
-	assert.NoError(t, signIn(whileOff), "registered while it was off")
-	assert.NoError(t, signIn(beforeSwitchOff), "everyone existing when it started again is let in")
+	assert.True(t, first.Equal(*f.since()))
+	assert.ErrorIs(t, signIn(beforeSwitchOff), thunderdome.ErrEmailNotVerified, "was refused before it was turned off")
+	assert.ErrorIs(t, signIn(whileOff), thunderdome.ErrEmailNotVerified, "registered while it was off, after it first started")
 
-	_, after := f.account(false, f.since().Add(time.Minute))
-	assert.ErrorIs(t, signIn(after), thunderdome.ErrEmailNotVerified)
+	_, grandfathered := f.account(false, first.Add(-time.Minute))
+	assert.NoError(t, signIn(grandfathered), "existed before it was first turned on")
+
+	// a server left without the setting only lets people in itself, the others keep refusing
+	other := &auth.Service{DB: f.d.DB, Logger: f.d.Logger}
+	require.NoError(t, other.ReconcileEmailVerificationPolicy(f.ctx))
+	_, _, _, err := other.AuthUser(f.ctx, beforeSwitchOff, verifyTestPassword)
+	assert.NoError(t, err)
+	assert.ErrorIs(t, signIn(beforeSwitchOff), thunderdome.ErrEmailNotVerified)
 }
 
 func TestAuthUserPasskeyRequiresVerifiedEmail(t *testing.T) {

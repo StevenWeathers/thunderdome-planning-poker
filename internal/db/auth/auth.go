@@ -23,6 +23,9 @@ type Service struct {
 	DB         *sql.DB
 	Logger     *otelzap.Logger
 	AESHashkey string
+	// RequireVerifiedEmail refuses sign in by password or passkey to accounts made since it was first turned on whose
+	// email isn't verified
+	RequireVerifiedEmail bool
 }
 
 // AuthUser authenticate the user

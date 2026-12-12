@@ -217,10 +217,12 @@ func serve(embedUseOS bool) {
 	userService := &user.Service{DB: d.DB, Logger: logger, Storage: blobs}
 	apkService := &apikey.Service{DB: d.DB, Logger: logger}
 	alertService := &alert.Service{DB: d.DB, Logger: logger}
-	authService := &auth.Service{DB: d.DB, Logger: logger, AESHashkey: d.Config.AESHashkey}
-	// the policy the sign in checks read, and what lets accounts that already exist keep signing in. Not knowing it
-	// would let people in unverified, or lock them out, so the server doesn't start without it.
-	if err := authService.ReconcileEmailVerificationPolicy(context.Background(), emailVerificationRequired); err != nil {
+	authService := &auth.Service{
+		DB: d.DB, Logger: logger, AESHashkey: d.Config.AESHashkey, RequireVerifiedEmail: emailVerificationRequired,
+	}
+	// when it was first turned on is what lets accounts that already existed keep signing in. Not knowing it would
+	// lock them out, so the server doesn't start without it.
+	if err := authService.ReconcileEmailVerificationPolicy(context.Background()); err != nil {
 		logger.Fatal("unable to apply auth.email_verification.required", zap.Error(err))
 	}
 	richTextPolicy := sanitize.RichTextPolicy()

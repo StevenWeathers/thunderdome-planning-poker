@@ -10,11 +10,12 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// ReconcileEmailVerificationPolicy records whether requiring verified emails is on. It stamps when it started, once,
-// so accounts created before then are let in unverified, and clears the stamp when it is off so the next time it
-// is turned on starts a new period. Both statements are safe to run from several servers at once.
-func (d *Service) ReconcileEmailVerificationPolicy(ctx context.Context, required bool) error {
-	if required {
+// ReconcileEmailVerificationPolicy stamps when requiring verified emails was first turned on, so accounts created
+// before then are let in unverified. The stamp is never moved or cleared: turning the setting off, or a server
+// started without it by mistake, would otherwise let in for good every account that was being refused. It is safe to
+// run from several servers at once.
+func (d *Service) ReconcileEmailVerificationPolicy(ctx context.Context) error {
+	if d.RequireVerifiedEmail {
 		if _, err := d.DB.ExecContext(ctx,
 			`INSERT INTO thunderdome.auth_policy (id, verified_email_enforced_since) VALUES (true, NOW())
 				ON CONFLICT (id) DO UPDATE SET verified_email_enforced_since =
@@ -23,13 +24,6 @@ func (d *Service) ReconcileEmailVerificationPolicy(ctx context.Context, required
 			return fmt.Errorf("reconcile email verification policy query error: %w", err)
 		}
 
-		return nil
-	}
-
-	if _, err := d.DB.ExecContext(ctx,
-		`UPDATE thunderdome.auth_policy SET verified_email_enforced_since = NULL WHERE id`,
-	); err != nil {
-		return fmt.Errorf("reconcile email verification policy query error: %w", err)
 	}
 
 	return nil
@@ -40,7 +34,7 @@ func (d *Service) ReconcileEmailVerificationPolicy(ctx context.Context, required
 // of accounts that already existed are let in unverified. Callers check the password or passkey first, so
 // this tells nothing to someone who doesn't have it.
 func (d *Service) requireVerifiedEmail(ctx context.Context, userID string, verified bool) error {
-	if verified {
+	if verified || !d.RequireVerifiedEmail {
 		return nil
 	}
 
