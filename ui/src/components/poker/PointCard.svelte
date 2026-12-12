@@ -10,6 +10,8 @@
     hideVoterIdentity?: boolean;
     // roving tabindex, the group makes one card the tab stop
     tabindex?: number;
+    // the key that picks this card, shown as a hint
+    shortcut?: string;
     onVote?: (point: string) => void;
     onRetract?: () => void;
     onKeydown?: (event: KeyboardEvent) => void;
@@ -26,6 +28,7 @@
     },
     hideVoterIdentity = false,
     tabindex = 0,
+    shortcut = '',
     onVote,
     onRetract,
     onKeydown,
@@ -101,6 +104,7 @@
     bind:this={element}
     aria-checked={active}
     aria-disabled={isLocked}
+    aria-keyshortcuts={shortcut || undefined}
     {tabindex}
     class="block w-full rounded overflow-hidden shadow-lg border {activeColor}
         {lockedClass} relative text-5xl lg:text-6xl z-0 font-rajdhani
@@ -118,5 +122,12 @@
     }}
   >
     <span class="block py-12 md:py-16 text-center">{point}</span>
+    {#if shortcut}
+      <kbd
+        class="absolute start-1 top-1 rounded border border-gray-300 dark:border-gray-500 bg-gray-100 dark:bg-gray-700 px-1.5 text-xs font-mono text-gray-600 dark:text-gray-300"
+        aria-hidden="true"
+        data-testid="pointCardShortcut">{shortcut}</kbd
+      >
+    {/if}
   </button>
 </div>

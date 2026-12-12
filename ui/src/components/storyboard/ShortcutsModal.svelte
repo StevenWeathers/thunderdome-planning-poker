@@ -19,7 +19,7 @@
     { keys: ['Alt', '← →'], description: $LL.storyboardShortcutAcross() },
     { keys: ['Ctrl', 'Z'], description: $LL.storyboardShortcutUndo() },
     { keys: ['Ctrl', 'Shift', 'Z'], description: $LL.storyboardShortcutRedo() },
-    { keys: ['k'], description: $LL.storyboardShortcutHelp() },
+    { keys: ['?'], description: $LL.storyboardShortcutHelp() },
   ]);
 </script>
 

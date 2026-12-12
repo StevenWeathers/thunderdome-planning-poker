@@ -38,6 +38,9 @@
   import { syncOwnVotes, type OwnVotes } from '../../components/poker/asyncVoting';
   import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
   import Watchers from '../../components/global/Watchers.svelte';
+  import ShortcutsModal from '../../components/poker/ShortcutsModal.svelte';
+  import { resolveShortcut, type PokerShortcut } from '../../components/poker/pokerShortcuts';
+  import { dialogOpen, isTyping, registerAction } from '../../components/work/shortcuts';
   import type { Watcher } from '../../types/user';
 
   interface Props {
@@ -103,6 +106,10 @@
   let voteStartTime: Date = $state(new Date());
   let showEndGameModal: boolean = $state(false);
   let pointCards: PointCardGroup | undefined = $state();
+  let votingControls: VotingControls | undefined = $state();
+  let pokerStories: PokerStories | undefined = $state();
+  let asyncStories: AsyncStories | undefined = $state();
+  let showShortcuts = $state(false);
   // read out by screen readers through the live region, whatever the toast setting
   let liveMessage: string = $state('');
   let gameOver: boolean = $derived(typeof pokerGame.endTime !== 'undefined' && pokerGame.endTime !== null);
@@ -489,6 +496,146 @@
 
   let isFacilitator = $derived(!viewOnly && pokerGame.leaders.includes($user.id));
 
+  // what the keys can do right now
+  const shortcutContext = () => ({
+    isFacilitator,
+    isAsync,
+    gameOver,
+    canVote: !viewOnly && !isSpectator && (isAsync || (pokerGame.activePlanId !== '' && !pokerGame.votingLocked)),
+    hasActiveStory: pokerGame.activePlanId !== '',
+    votingLocked: pokerGame.votingLocked,
+  });
+
+  // the command palette offers what this game allows its player to do, as it changes with the round
+  const paletteCommands = $derived.by(() => {
+    const context = shortcutContext();
+    const commands = [
+      { id: 'poker-reveal', key: 'r', label: $LL.pokerShortcutReveal() },
+      { id: 'poker-restart', key: 'v', label: $LL.pokerShortcutRestart() },
+      { id: 'poker-final-points', key: 'f', label: $LL.pokerShortcutFinalPoints() },
+      { id: 'poker-skip', key: 's', label: $LL.pokerShortcutSkip() },
+      { id: 'poker-add-story', key: 'n', label: $LL.pokerShortcutAddStory() },
+      { id: 'poker-retract', key: 'Backspace', label: $LL.pokerShortcutRetract() },
+      { id: 'poker-help', key: '?', label: $LL.pokerShortcutHelp() },
+    ];
+
+    return commands.filter(command => resolveShortcut(command.key, context) !== null);
+  });
+
+  $effect(() => {
+    const removers = paletteCommands.map(command =>
+      registerAction({
+        id: command.id,
+        label: command.label,
+        // Backspace is left to the page's own handler, so the palette never takes it from a field
+        key: command.key === 'Backspace' ? undefined : command.key,
+        run: () => {
+          const shortcut = resolveShortcut(command.key, shortcutContext());
+          if (shortcut) {
+            perform(shortcut, document.activeElement);
+          }
+        },
+      }),
+    );
+
+    return () => removers.forEach(remove => remove());
+  });
+
+  // the story the keyboard is in, for voting in an async game
+  function focusedStory(target: EventTarget | null): HTMLElement | null {
+    const element = target instanceof HTMLElement ? target : null;
+
+    return element?.closest<HTMLElement>('[data-testid="async-story"]') ?? null;
+  }
+
+  function moveStoryFocus(direction: 1 | -1) {
+    const toggles = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="async-story-toggle"]'));
+    if (toggles.length === 0) {
+      return;
+    }
+    const current = toggles.findIndex(toggle => toggle.closest('[data-testid="async-story"]') === focusedStory(document.activeElement));
+    const next = current === -1 ? 0 : Math.min(Math.max(current + direction, 0), toggles.length - 1);
+    toggles[next].focus();
+  }
+
+  function perform(shortcut: PokerShortcut, target: EventTarget | null) {
+    switch (shortcut.type) {
+      case 'vote':
+        if (isAsync) {
+          focusedStory(target)
+            ?.querySelectorAll<HTMLButtonElement>('[data-testid="async-point"]')
+            [shortcut.index]?.click();
+        } else if (points[shortcut.index] !== undefined && vote !== points[shortcut.index]) {
+          handleVote(points[shortcut.index]);
+        }
+        break;
+      case 'retract':
+        if (isAsync) {
+          focusedStory(target)?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.click();
+        } else if (vote !== '') {
+          handleUnvote();
+        }
+        break;
+      case 'reveal':
+        sendSocketEvent('end_voting', pokerGame.activePlanId);
+        break;
+      case 'restart':
+        sendSocketEvent('activate_plan', pokerGame.activePlanId);
+        break;
+      case 'finalPoints':
+        votingControls?.focusFinalPoints();
+        break;
+      case 'skip':
+        sendSocketEvent('skip_plan', pokerGame.activePlanId);
+        break;
+      case 'addStory':
+        if (isAsync) {
+          asyncStories?.openAddStory();
+        } else {
+          pokerStories?.addStory();
+        }
+        break;
+      case 'nextStory':
+        moveStoryFocus(1);
+        break;
+      case 'previousStory':
+        moveStoryFocus(-1);
+        break;
+      case 'help':
+        showShortcuts = !showShortcuts;
+        break;
+    }
+  }
+
+  // single keys for the round, left alone while typing, with a dialog open, or with a modifier held.
+  // A card that has the focus handles its own keys first and prevents the default.
+  function handleShortcut(e: KeyboardEvent) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) {
+      return;
+    }
+    if (isTyping(e.target) || dialogOpen() || isLoading || JoinPassRequired) {
+      return;
+    }
+
+    const shortcut = resolveShortcut(e.key, shortcutContext());
+    if (!shortcut) {
+      return;
+    }
+    // Escape also closes menus, so it only retracts from the cards or with nothing focused
+    const target = e.target as HTMLElement | null;
+    if (
+      e.key === 'Escape' &&
+      target !== document.body &&
+      !target?.closest('[role="radiogroup"]') &&
+      !focusedStory(target)
+    ) {
+      return;
+    }
+
+    e.preventDefault();
+    perform(shortcut, e.target);
+  }
+
   function voteTimeAlmostUp() {
     liveMessage = $LL.phaseTimerAlmostUp();
     if ($user.notificationsEnabled) {
@@ -546,6 +693,8 @@
     toggleEndGame();
   }
 </script>
+
+<svelte:window onkeydown={handleShortcut} />
 
 <svelte:head>
   <title
@@ -652,6 +801,7 @@
     <div class="w-full lg:w-3/4 px-4">
       {#if isAsync}
         <AsyncStories
+          bind:this={asyncStories}
           plans={pokerGame.plans}
           phase={pokerGame.asyncPhase}
           {points}
@@ -699,6 +849,7 @@
       {/if}
 
         <PokerStories
+          bind:this={pokerStories}
           plans={pokerGame.plans}
           {isFacilitator}
           {sendSocketEvent}
@@ -748,6 +899,7 @@
 
         {#if isFacilitator && !gameOver && !isAsync}
           <VotingControls
+            bind:this={votingControls}
             {points}
             planId={pokerGame.activePlanId}
             {sendSocketEvent}
@@ -762,6 +914,17 @@
 
       <div class="bg-white dark:bg-gray-800 shadow-lg p-4 mb-4 rounded-lg">
         <InviteUser {hostname} battleId={pokerGame.id} joinCode={pokerGame.joinCode} {notifications} />
+        <div class="mt-4">
+          <button
+            type="button"
+            class="text-sm text-blue-800 dark:text-sky-400 underline"
+            aria-keyshortcuts="?"
+            onclick={() => (showShortcuts = true)}
+            data-testid="poker-shortcuts-open"
+          >
+            {$LL.storyboardShortcuts()}
+          </button>
+        </div>
         {#if !isFacilitator && !viewOnly}
           <div class="mt-4 text-right">
             <HollowButton color="red" onClick={abandonBattle} testid="battle-abandon">
@@ -835,6 +998,10 @@
       {notifications}
       {xfetch}
     />
+  {/if}
+
+  {#if showShortcuts}
+    <ShortcutsModal closeModal={() => (showShortcuts = false)} {isFacilitator} {isAsync} />
   {/if}
 
   {#if showEndGameModal}

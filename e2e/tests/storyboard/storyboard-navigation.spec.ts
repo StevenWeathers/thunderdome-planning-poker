@@ -202,7 +202,7 @@ test.describe("Storyboard navigation", { tag: ["@storyboard"] }, () => {
     await bp.goto(id);
     await expect(stories(bp.page)).toHaveCount(1);
 
-    await bp.page.keyboard.press("k");
+    await bp.page.keyboard.press("?");
     await expect(bp.page.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeVisible();
     await bp.page.keyboard.press("Escape");
     await expect(bp.page.getByRole("dialog")).toHaveCount(0);

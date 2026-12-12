@@ -102,6 +102,13 @@
     }
   });
 
+  /** opens the form for a new story */
+  export function addStory() {
+    if (!showAddPlan) {
+      toggleAddPlan(null)();
+    }
+  }
+
   const toggleImport = () => {
     showImport = !showImport;
   };
@@ -193,7 +200,7 @@
         <HollowButton onClick={toggleImport} color="blue">
           {$LL.importPlans()}
         </HollowButton>
-        <HollowButton onClick={toggleAddPlan(null)} testid="plans-add">
+        <HollowButton onClick={toggleAddPlan(null)} testid="plans-add" options={{ 'aria-keyshortcuts': 'n' }}>
           {$LL.planAdd()}
         </HollowButton>
       {/if}

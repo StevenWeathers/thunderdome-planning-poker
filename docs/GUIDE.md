@@ -311,6 +311,23 @@ If the team agrees, the game is over. If not, then it has just begun!
 
 ![Game Session](img/game-session.png)
 
+#### Keyboard Shortcuts
+
+Single keys work on the game page while you aren't typing and no dialog is open. Each card shows the key that picks it.
+
+| Key | Does |
+| --- | --- |
+| `1` - `9`, `0` | Vote for the card at that position, `0` is the tenth |
+| `Backspace` or `Esc` | Retract your vote |
+| `←` `→` and `Enter` | Move between the cards and vote |
+| `[` `]` | Asynchronous games: focus the previous or next story, then vote on it with the number keys |
+| `r` | Facilitator: finish voting and reveal the votes |
+| `v` | Facilitator: restart voting on the active story |
+| `f` | Facilitator: focus the final points, `Enter` saves |
+| `s` | Facilitator: skip the active story |
+| `n` | Facilitator: add a story |
+| `?` | Show the keyboard shortcuts |
+
 ### Asynchronous Voting
 
 Let your team estimate in their own time, then meet only to discuss the results. An asynchronous game has three phases,
@@ -762,7 +779,7 @@ shortcuts**, which lists them.
 | `m` | Choose where to move the story that has the focus |
 | `Alt` + `↑` `↓` | Move the story that has the focus up or down its column |
 | `Alt` + `←` `→` | Move the story that has the focus to the previous or next column |
-| `k` | Show the keyboard shortcuts |
+| `?` | Show the keyboard shortcuts |
 
 These are the alternatives to dragging. The page also adds them to the command palette (`Ctrl` + `K`) where it has one.
 

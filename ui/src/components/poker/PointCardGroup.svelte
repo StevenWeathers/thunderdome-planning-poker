@@ -2,6 +2,7 @@
   import LL from '../../i18n/i18n-svelte';
   import { dir } from '../../stores';
   import PointCard from './PointCard.svelte';
+  import { keyForCardIndex } from './pokerShortcuts';
 
   interface Props {
     points: string[];
@@ -77,6 +78,7 @@
         {point}
         active={vote === point}
         {isLocked}
+        shortcut={keyForCardIndex(index)}
         tabindex={index === tabStop ? 0 : -1}
         bind:element={elements[index]}
         {onVote}

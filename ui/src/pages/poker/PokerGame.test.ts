@@ -2,7 +2,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { flushSync } from 'svelte';
 import { render } from 'vitest-browser-svelte';
 
+import { get } from 'svelte/store';
 import { user } from '../../stores';
+import { pageActions } from '../../components/work/shortcuts';
 import PokerGame from './PokerGame.svelte';
 
 const socket = vi.hoisted(() => ({
@@ -392,5 +394,123 @@ describe('Poker game watchers', () => {
     receive('watchers_updated', [{ id: 'v1', name: 'Val Viewer', avatar: '', gravatarHash: '', pictureUrl: '' }]);
 
     expect(find(container, 'watchers')?.textContent).toContain('Val Viewer');
+  });
+});
+
+describe('Poker game keyboard shortcuts', () => {
+  const live = (overrides = {}) => ({
+    votingMode: 'sync',
+    asyncPhase: undefined,
+    votingLocked: false,
+    activePlanId: 'a',
+    plans: [story('a', {}, { active: true, voteStartTime: new Date().toISOString() }), story('b')],
+    ...overrides,
+  });
+  const press = (key: string) => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    flushSync();
+  };
+
+  beforeEach(() => {
+    socket.send.mockClear();
+  });
+
+  it('votes with the number keys and retracts with Backspace', () => {
+    setup('voter', live({ autoFinishVoting: false }));
+
+    press('3');
+    press('3');
+    press('Backspace');
+
+    expect(sent()).toEqual([
+      { type: 'vote', value: JSON.stringify({ planId: 'a', voteValue: '3', autoFinishVoting: false }) },
+      { type: 'retract_vote', value: 'a' },
+    ]);
+  });
+
+  it('ignores the keys while typing, with a dialog open or with votes revealed', () => {
+    const container = setup('voter', live());
+    const input = document.createElement('input');
+    container.appendChild(input);
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true }));
+    expect(sent()).toEqual([]);
+
+    const dialog = document.createElement('div');
+    dialog.setAttribute('role', 'dialog');
+    document.body.appendChild(dialog);
+    press('2');
+    dialog.remove();
+    expect(sent()).toEqual([]);
+
+    receive('voting_ended', [story('a', { voter: '2' }, { active: true }), story('b')]);
+    press('2');
+    expect(sent()).toEqual([]);
+  });
+
+  it('lets the facilitator reveal, restart and skip, and no one else', () => {
+    setup('facilitator', live());
+
+    press('r');
+    receive('voting_ended', [story('a', { voter: '2' }, { active: true }), story('b')]);
+    press('v');
+    press('s');
+
+    expect(sent()).toEqual([
+      { type: 'end_voting', value: 'a' },
+      { type: 'activate_plan', value: 'a' },
+      { type: 'skip_plan', value: 'a' },
+    ]);
+
+    socket.send.mockClear();
+    setup('voter', live());
+    press('r');
+    press('s');
+    expect(sent()).toEqual([]);
+  });
+
+  it('shows the hints on the cards and opens the help with ?', () => {
+    const container = setup('voter', live());
+
+    expect(container.querySelector('[data-testid="pointCard"][data-point="2"] kbd')?.textContent).toBe('2');
+    expect(container.querySelector('[role="radio"]')?.getAttribute('aria-keyshortcuts')).toBe('1');
+
+    press('?');
+    expect(container.ownerDocument.querySelector('[data-testid="shortcuts-list"]')).not.toBeNull();
+    expect(get(pageActions).find(action => action.id === 'poker-help')?.key).toBe('?');
+  });
+
+  it('offers the command palette what the player can do in this round', () => {
+    const ids = () => get(pageActions).map(action => action.id);
+
+    setup('facilitator', live());
+    expect(ids()).toEqual(expect.arrayContaining(['poker-reveal', 'poker-skip', 'poker-add-story', 'poker-help']));
+    expect(ids()).not.toContain('poker-restart');
+
+    receive('voting_ended', [story('a', { voter: '2' }, { active: true }), story('b')]);
+    expect(ids()).toContain('poker-restart');
+    expect(ids()).not.toContain('poker-reveal');
+
+    get(pageActions)
+      .find(action => action.id === 'poker-restart')
+      ?.run();
+    expect(sent()).toEqual([{ type: 'activate_plan', value: 'a' }]);
+  });
+
+  it('offers a player only the commands that are theirs', () => {
+    setup('voter', live());
+
+    expect(get(pageActions).map(action => action.id)).toEqual(['poker-retract', 'poker-help']);
+  });
+
+  it('votes on the focused story of an async game', () => {
+    const container = setup('voter');
+
+    container.querySelector<HTMLElement>(`${row('b')} [data-testid="async-story-toggle"]`)?.focus();
+    document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true, cancelable: true }));
+    flushSync();
+
+    expect(sent()).toEqual([
+      { type: 'vote', value: JSON.stringify({ planId: 'b', voteValue: '2', autoFinishVoting: false }) },
+    ]);
   });
 });

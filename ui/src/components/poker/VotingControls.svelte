@@ -29,6 +29,20 @@
   let startNext = false;
 
   let customPointValue = $state(false);
+  let pointsSelect: SelectInput | undefined = $state();
+  let form: HTMLFormElement | undefined = $state();
+
+  export function focusFinalPoints() {
+    pointsSelect?.focus();
+  }
+
+  // Enter saves from the points field, which a select doesn't do on its own
+  function saveOnEnter(event: KeyboardEvent) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      form?.requestSubmit();
+    }
+  }
 
   let planPoints = $state('');
   run(() => {
@@ -81,18 +95,35 @@
 
 {#if planId != ''}
   <div class="p-4" data-testId="votingControls">
-    <SolidButton color="blue" additionalClasses="mb-2 w-full" onClick={skipPlan} testid="voting-skip">
+    <SolidButton
+      color="blue"
+      additionalClasses="mb-2 w-full"
+      onClick={skipPlan}
+      testid="voting-skip"
+      options={{ 'aria-keyshortcuts': 's', title: `${$LL.planSkip()} (s)` }}
+    >
       {$LL.planSkip()}
     </SolidButton>
     {#if !votingLocked}
-      <SolidButton additionalClasses="w-full" onClick={endPlanVoting} testid="voting-finish">
+      <SolidButton
+        additionalClasses="w-full"
+        onClick={endPlanVoting}
+        testid="voting-finish"
+        options={{ 'aria-keyshortcuts': 'r', title: `${$LL.votingFinish()} (r)` }}
+      >
         {$LL.votingFinish()}
       </SolidButton>
     {:else}
-      <SolidButton color="blue" additionalClasses="mb-2 w-full" onClick={restartVoting} testid="voting-restart">
+      <SolidButton
+        color="blue"
+        additionalClasses="mb-2 w-full"
+        onClick={restartVoting}
+        testid="voting-restart"
+        options={{ 'aria-keyshortcuts': 'v', title: `${$LL.votingRestart()} (v)` }}
+      >
         {$LL.votingRestart()}
       </SolidButton>
-      <form onsubmit={handleSubmit} name="savePlanPoints">
+      <form bind:this={form} onsubmit={handleSubmit} name="savePlanPoints">
         <legend class="text-xl mb-2 font-semibold leading-tight dark:text-gray-300">
           {$LL.finalPoints()}
         </legend>
@@ -103,7 +134,15 @@
         {/if}
         <div class="-mx-2">
           <div class="mb-2">
-            <SelectInput name="planPoints" bind:value={planPoints} onchange={toggleCustomPointValue} required>
+            <SelectInput
+              bind:this={pointsSelect}
+              name="planPoints"
+              bind:value={planPoints}
+              onchange={toggleCustomPointValue}
+              onkeydown={saveOnEnter}
+              aria-keyshortcuts="f"
+              required
+            >
               <option value="" disabled>
                 {$LL.points()}
               </option>

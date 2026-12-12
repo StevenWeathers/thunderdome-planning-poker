@@ -5866,6 +5866,50 @@ type RootTranslation = {
 	 */
 	storyboardShortcutHelp: string
 	/**
+	 * V​o​t​e​ ​f​o​r​ ​t​h​e​ ​c​a​r​d​ ​a​t​ ​t​h​a​t​ ​p​o​s​i​t​i​o​n​,​ ​0​ ​i​s​ ​t​h​e​ ​t​e​n​t​h
+	 */
+	pokerShortcutVote: string
+	/**
+	 * R​e​t​r​a​c​t​ ​y​o​u​r​ ​v​o​t​e
+	 */
+	pokerShortcutRetract: string
+	/**
+	 * M​o​v​e​ ​b​e​t​w​e​e​n​ ​t​h​e​ ​c​a​r​d​s​,​ ​E​n​t​e​r​ ​o​r​ ​S​p​a​c​e​ ​v​o​t​e​s
+	 */
+	pokerShortcutCards: string
+	/**
+	 * F​o​c​u​s​ ​t​h​e​ ​p​r​e​v​i​o​u​s​ ​s​t​o​r​y
+	 */
+	pokerShortcutPreviousStory: string
+	/**
+	 * F​o​c​u​s​ ​t​h​e​ ​n​e​x​t​ ​s​t​o​r​y
+	 */
+	pokerShortcutNextStory: string
+	/**
+	 * F​i​n​i​s​h​ ​v​o​t​i​n​g​ ​a​n​d​ ​r​e​v​e​a​l​ ​t​h​e​ ​v​o​t​e​s
+	 */
+	pokerShortcutReveal: string
+	/**
+	 * R​e​s​t​a​r​t​ ​v​o​t​i​n​g​ ​o​n​ ​t​h​e​ ​a​c​t​i​v​e​ ​s​t​o​r​y
+	 */
+	pokerShortcutRestart: string
+	/**
+	 * F​o​c​u​s​ ​t​h​e​ ​f​i​n​a​l​ ​p​o​i​n​t​s​,​ ​E​n​t​e​r​ ​s​a​v​e​s
+	 */
+	pokerShortcutFinalPoints: string
+	/**
+	 * S​k​i​p​ ​t​h​e​ ​a​c​t​i​v​e​ ​s​t​o​r​y
+	 */
+	pokerShortcutSkip: string
+	/**
+	 * A​d​d​ ​a​ ​s​t​o​r​y
+	 */
+	pokerShortcutAddStory: string
+	/**
+	 * S​h​o​w​ ​t​h​e​ ​k​e​y​b​o​a​r​d​ ​s​h​o​r​t​c​u​t​s
+	 */
+	pokerShortcutHelp: string
+	/**
 	 * D​a​n​g​e​r​ ​Z​o​n​e
 	 */
 	storyboardStoryDangerZone: string
@@ -18902,6 +18946,50 @@ export type TranslationFunctions = {
 	 * Show the keyboard shortcuts
 	 */
 	storyboardShortcutHelp: () => LocalizedString
+	/**
+	 * Vote for the card at that position, 0 is the tenth
+	 */
+	pokerShortcutVote: () => LocalizedString
+	/**
+	 * Retract your vote
+	 */
+	pokerShortcutRetract: () => LocalizedString
+	/**
+	 * Move between the cards, Enter or Space votes
+	 */
+	pokerShortcutCards: () => LocalizedString
+	/**
+	 * Focus the previous story
+	 */
+	pokerShortcutPreviousStory: () => LocalizedString
+	/**
+	 * Focus the next story
+	 */
+	pokerShortcutNextStory: () => LocalizedString
+	/**
+	 * Finish voting and reveal the votes
+	 */
+	pokerShortcutReveal: () => LocalizedString
+	/**
+	 * Restart voting on the active story
+	 */
+	pokerShortcutRestart: () => LocalizedString
+	/**
+	 * Focus the final points, Enter saves
+	 */
+	pokerShortcutFinalPoints: () => LocalizedString
+	/**
+	 * Skip the active story
+	 */
+	pokerShortcutSkip: () => LocalizedString
+	/**
+	 * Add a story
+	 */
+	pokerShortcutAddStory: () => LocalizedString
+	/**
+	 * Show the keyboard shortcuts
+	 */
+	pokerShortcutHelp: () => LocalizedString
 	/**
 	 * Danger Zone
 	 */
