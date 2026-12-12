@@ -4,6 +4,7 @@ import * as path from "path";
 import {
   api,
   capture,
+  playStories,
   people,
   Person,
   PersonKey,
@@ -72,7 +73,13 @@ test("poker planning", async () => {
   await fp.getByTestId("plan-activate").first().click();
 
   const vote = async (key: PersonKey, value: string) => {
-    await p(key).page.getByRole("button", { name: value, exact: true }).first().click();
+    await p(key).page.getByRole("radio", { name: value, exact: true }).first().click();
+  };
+  // a short reason goes with the vote, and stays private until the votes are revealed
+  const because = async (key: PersonKey, reason: string) => {
+    const input = p(key).page.getByTestId("vote-reason-input");
+    await input.fill(reason);
+    await input.press("Enter");
   };
 
   // most of the team has voted, a couple are still thinking
@@ -80,24 +87,81 @@ test("poker planning", async () => {
     ["avery", "5"],
     ["jordan", "5"],
     ["sam", "8"],
-    ["taylor", "5"],
+    ["taylor", "3"],
   ] as const) {
     await vote(key, value);
   }
+  await because("avery", "Similar to the saved card form we built last quarter");
   await fp.waitForTimeout(1000);
   await capture(fp, "poker_game", { height: 980 });
 
   await vote("morgan", "3");
   await vote("riley", "5");
+  await because("sam", "The provider's tokenization API is new to us");
+  await because("taylor", "The form is mostly there, we only need the vault call");
+  await because("morgan", "Agree with Taylor");
   await fp.getByTestId("voting-finish").click();
+  // who needs to explain first, the reasons and what the story is missing, for the facilitator to settle
+  await fp.getByTestId("story-needsinfo-toggle").check();
+  await fp.getByTestId("story-needsinfo-note").fill("Which payment providers must it support?");
+  await fp.getByTestId("story-discussion-save").click();
   await fp.waitForTimeout(1000);
-  await capture(fp, "poker_results", { height: 980 });
+  await capture(fp, "poker_results", { height: 1480 });
 
   await fp.getByRole("button", { name: "Import Stories" }).click();
   const importDialog = fp.getByRole("dialog");
   await expect(importDialog).toBeVisible();
   await capture(fp, "poker_import", { target: importDialog });
   await fp.keyboard.press("Escape");
+});
+
+// a finished game: what the team pointed, where it disagreed and what is still missing
+test("poker planning summary", async () => {
+  const facilitator = p("avery");
+  const game = await api(
+    facilitator,
+    "POST",
+    `/api/teams/${teamId}/users/${facilitator.id}/battles`,
+    {
+      name: "Sprint 24 Refinement",
+      pointValuesAllowed: ["1", "2", "3", "5", "8", "13", "21", "?"],
+      pointAverageRounding: "ceil",
+      autoFinishVoting: false,
+      plans: pokerStories,
+    },
+  );
+  const { plans } = await api(facilitator, "GET", `/api/battles/${game.id}`);
+  const planId = (referenceId: string) => plans.find((s) => s.referenceId === referenceId).id;
+  for (const person of Object.values(crew)) {
+    await person.page.goto(`/game/${game.id}`);
+  }
+  const everyone = (...values: string[]) =>
+    (["avery", "jordan", "sam", "taylor", "morgan", "riley"] as const).map(
+      (key, i) => [key, values[i]] as [PersonKey, string],
+    );
+  await playStories(crew, game.id, facilitator, [
+    { planId: planId("PAY-142"), votes: everyone("5", "5", "5", "5", "5", "5"), points: "5" },
+    { planId: planId("PAY-139"), votes: everyone("3", "3", "3", "3", "5", "2"), points: "3" },
+    { planId: planId("PAY-151"), votes: everyone("2", "2", "2", "3", "2", "2"), points: "2" },
+    {
+      planId: planId("PAY-148"),
+      votes: everyone("8", "13", "5", "8", "13", "3"),
+      points: "8",
+      rationale:
+        "Needs a spike first, and the team will revisit it once the payment providers are known",
+      needsInfo: "Which payment providers must it support?",
+    },
+  ]);
+  await sendEvents(facilitator, `/api/arena/${game.id}`, [
+    { type: "skip_plan", value: planId("PAY-150") },
+    { type: "end_game", value: { endReason: "Completed" } },
+  ]);
+
+  const fp = facilitator.page;
+  await fp.goto(`/game/${game.id}`);
+  await expect(fp.getByTestId("game-summary")).toBeVisible();
+  await fp.waitForTimeout(1000);
+  await capture(fp, "poker_summary", { height: 980 });
 });
 
 test("poker planning setup", async () => {
@@ -158,6 +222,14 @@ test("asynchronous poker planning", async () => {
       .getByTestId("async-story")
       .filter({ hasText: story.name })
       .getByTestId("async-save-points")
+      .click();
+  }
+  // fold the stories the team agreed on away, so the one to discuss is what is left open
+  for (const story of [stories[0], stories[1], stories[3]]) {
+    await fp
+      .getByTestId("async-story")
+      .filter({ hasText: story.name })
+      .getByTestId("async-story-toggle")
       .click();
   }
   await fp.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
@@ -933,6 +1005,40 @@ test("projects", async () => {
   await expect(page.getByText(workItems[0].title)).toBeVisible();
   await page.waitForTimeout(1000);
   await capture(page, "project_board", { height: 860 });
+});
+
+// the profile's External Connections tab: the keys an agent signs in with and how to connect it over MCP.
+// The same picture is used in docs/img for the user guide.
+test("ai agents", async () => {
+  const person = p("avery");
+  await api(person, "POST", `/api/users/${person.id}/apikeys`, { name: "Claude Code" });
+  await api(person, "POST", `/api/users/${person.id}/apikeys`, { name: "Deploy script" });
+
+  const page = person.page;
+  await page.goto("/profile?tab=connections");
+  const section = page.getByTestId("mcp-connection");
+  await expect(section).toBeVisible();
+  await expect(page.getByTestId("apikey")).toHaveCount(2);
+  await page.waitForTimeout(500);
+  // hide the header first, as it moves everything up, then take the keys and the connection steps, without the
+  // list of connections below them
+  await tidy(page);
+  const scrollY = await page.evaluate(() => window.scrollY);
+  const keysBox = (await page.getByTestId("apikeys").boundingBox())!;
+  const sectionBox = (await section.boundingBox())!;
+  const top = Math.max(0, keysBox.y + scrollY - 24);
+  const clip = {
+    x: 0,
+    y: top,
+    width: page.viewportSize()!.width,
+    height: sectionBox.y + scrollY + sectionBox.height + 24 - top,
+  };
+  await capture(page, "mcp", { clip });
+  await page.screenshot({
+    path: path.resolve(__dirname, "../../docs/img/api-access.png"),
+    fullPage: true,
+    clip,
+  });
 });
 
 test("retrospective setup", async () => {
