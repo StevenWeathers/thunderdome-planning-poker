@@ -988,23 +988,246 @@ test("projects", async () => {
   const typeId = (key: string) =>
     (options.types.find((t) => t.key === key || t.name.toLowerCase() === key) ?? options.types[0])
       .id;
+  const priorityId = (name: string) =>
+    options.priorities.find((x) => x.name.toLowerCase() === name)?.id ?? "";
 
-  for (const item of workItems) {
-    await api(facilitator, "POST", `${base}/items`, {
-      title: item.title,
-      typeId: typeId(item.type),
-      statusId: statusId(item.status),
-      storyPoints: item.points ?? "",
-      assigneeIds: item.who ? [p(item.who).id] : [],
-      labels: item.labels ?? [],
+  // two finished two week sprints with their velocity, the one in progress and the one planned next
+  const day = (offset: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return d.toISOString().slice(0, 10);
+  };
+  const sprintSpecs = [
+    { name: "Sprint 22", goal: "Guest checkout", startDate: day(-28), endDate: day(-15) },
+    { name: "Sprint 23", goal: "Faster product pages", startDate: day(-14), endDate: day(-1) },
+    {
+      name: "Sprint 24",
+      goal: "Saved cards and a calmer checkout",
+      startDate: day(-4),
+      endDate: day(9),
+    },
+    { name: "Sprint 25", goal: "Wallets and order history", startDate: day(10), endDate: day(23) },
+  ];
+  const sprints = [];
+  for (const spec of sprintSpecs) {
+    sprints.push(await api(facilitator, "POST", `${base}/sprints`, spec));
+  }
+  const release = await api(facilitator, "POST", `${base}/releases`, {
+    name: "Checkout 2.0",
+    description: "Saved cards, wallets and a faster checkout.",
+    startDate: day(-28),
+    targetDate: day(23),
+  });
+
+  const make = async (data: Record<string, unknown>) =>
+    api(facilitator, "POST", `${base}/items`, { assigneeIds: [], labels: [], ...data });
+
+  // work that finished in the earlier sprints
+  const finished = [
+    [0, "Guest checkout without an account", "story", "5", "jordan"],
+    [0, "Validate postcodes as they are typed", "task", "3", "taylor"],
+    [0, "Checkout page is blank on older Safari", "bug", "3", "sam"],
+    [0, "Show order totals with tax", "story", "5", "riley"],
+    [0, "Retry failed payment webhooks", "task", "3", "morgan"],
+    [1, "Lazy load product images", "task", "3", "taylor"],
+    [1, "Search with typo tolerance", "story", "5", "sam"],
+    [1, "Edit quantities in the cart", "story", "5", "jordan"],
+    [1, "Quarantine flaky end-to-end tests", "task", "3", "morgan"],
+    [1, "Cache the product list for a minute", "story", "5", "riley"],
+    [1, "Cart total flickers on slow networks", "bug", "3", "jordan"],
+  ] as const;
+  for (const [sprint, title, type, points, who] of finished) {
+    await make({
+      title,
+      typeId: typeId(type),
+      statusId: statusId("done"),
+      storyPoints: points,
+      assigneeIds: [p(who).id],
+      sprintId: sprints[sprint].id,
+      releaseId: release.id,
+    });
+  }
+  for (const [i, sprint] of [sprints[0], sprints[1]].entries()) {
+    const { startDate, endDate } = sprintSpecs[i];
+    await api(facilitator, "POST", `${base}/sprints/${sprint.id}/start`, { startDate, endDate });
+    await api(facilitator, "POST", `${base}/sprints/${sprint.id}/complete`, {
+      unfinished: "backlog",
     });
   }
 
+  const epic = await make({
+    title: "Faster, calmer checkout",
+    typeId: typeId("epic"),
+    statusId: statusId("in_progress"),
+    startDate: day(-28),
+    endDate: day(23),
+    releaseId: release.id,
+  });
+  await make({
+    title: "Order history and reordering",
+    typeId: typeId("epic"),
+    statusId: statusId("todo"),
+    startDate: day(8),
+    endDate: day(50),
+  });
+  await api(facilitator, "POST", `${base}/releases`, {
+    name: "Checkout 2.1",
+    description: "Order history and reordering.",
+    startDate: day(24),
+    targetDate: day(52),
+  });
+
+  const current = [
+    ["Save card for repeat purchases", "story", "in_progress", "5", "jordan", "high", ["checkout"]],
+    ["Payment fails when the session expires", "bug", "in_progress", "3", "sam", "highest", []],
+    ["Delivery estimate on the product page", "story", "todo", "3", "taylor", "medium", []],
+    [
+      "Run payment tests in parallel shards",
+      "task",
+      "in_progress",
+      "2",
+      "morgan",
+      "medium",
+      ["ci"],
+    ],
+    ["Upgrade the payment provider SDK", "task", "todo", "2", undefined, "low", []],
+    ["Address book at checkout", "story", "done", "3", "riley", "medium", ["checkout"]],
+    [
+      "Remember the last used payment method",
+      "story",
+      "done",
+      "2",
+      "jordan",
+      "medium",
+      ["checkout"],
+    ],
+  ] as const;
+  const made: Record<string, any> = {};
+  for (const [title, type, status, points, who, priority, labels] of current) {
+    made[title] = await make({
+      title,
+      typeId: typeId(type),
+      statusId: statusId(status),
+      priorityId: priorityId(priority),
+      storyPoints: points,
+      assigneeIds: who ? [p(who).id] : [],
+      labels: [...labels],
+      sprintId: sprints[2].id,
+      releaseId: release.id,
+      parentId: type === "story" ? epic.id : undefined,
+    });
+  }
+  const next = [
+    ["Apple Pay and Google Pay", "story", "8", "checkout"],
+    ["Order history export to CSV", "story", "3", ""],
+    ["Reorder from a past order", "story", "5", ""],
+  ] as const;
+  for (const [title, type, points, label] of next) {
+    await make({
+      title,
+      typeId: typeId(type),
+      statusId: statusId("todo"),
+      storyPoints: points,
+      labels: label ? [label] : [],
+      sprintId: sprints[3].id,
+      releaseId: release.id,
+    });
+  }
+  // the backlog has no sprint yet
+  for (const [title, type, points] of [
+    ["Gift cards at checkout", "story", "8"],
+    ["Email a receipt in the customer's language", "story", "3"],
+    ["Show stock levels on the product page", "story", "5"],
+    ["Slow query on the order list", "bug", "3"],
+  ] as const) {
+    await make({ title, typeId: typeId(type), statusId: statusId("todo"), storyPoints: points });
+  }
+
+  await api(facilitator, "POST", `${base}/sprints/${sprints[2].id}/start`, {
+    startDate: sprintSpecs[2].startDate,
+    endDate: sprintSpecs[2].endDate,
+  });
+
+  const star = made["Save card for repeat purchases"];
+  await api(facilitator, "PATCH", `${base}/items/${star.id}`, {
+    description:
+      "<p>Offer to keep the card on the customer's account after a successful payment, and let them pick it on the next order.</p><ul><li>Store a token from the provider, never the card number</li><li>Show the brand and last four digits at checkout</li><li>Let customers remove a saved card</li></ul>",
+  });
+  for (const title of ["Tokenize the card with the provider", "Saved card picker at checkout"]) {
+    await make({
+      title,
+      typeId: typeId("sub-task"),
+      statusId: statusId("todo"),
+      parentId: star.id,
+      sprintId: sprints[2].id,
+      releaseId: release.id,
+    });
+  }
+  await api(facilitator, "POST", `${base}/items/${star.id}/links`, {
+    relation: "blockedBy",
+    itemId: made["Upgrade the payment provider SDK"].id,
+  });
+  await api(facilitator, "POST", `${base}/items/${star.id}/comments`, {
+    content:
+      "Tokens come from the new SDK, so the upgrade has to land first. I can start on the form meanwhile.",
+  });
+
+  // a form anyone on the project can send, which makes a work item
+  const form = await api(facilitator, "POST", `${base}/item-templates`, {
+    name: "Report a bug",
+    typeId: typeId("bug"),
+    priorityId: priorityId("medium"),
+    titlePrefix: "",
+    description: "",
+    labels: [],
+    storyPoints: "",
+    subItems: [],
+    isForm: true,
+    formIntro: "Something not working in the shop? Tell us what you saw and we will triage it.",
+    formFields: ["description", "priority"],
+  });
+
   const page = facilitator.page;
-  await page.goto(`/projects/${project.id}/board`);
-  await expect(page.getByText(workItems[0].title)).toBeVisible();
-  await page.waitForTimeout(1000);
-  await capture(page, "project_board", { height: 860 });
+  // taller than the other previews, to show the whole of a board or a plan
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const shoot = async (route: string, name: string, ready: string, height = 1000) => {
+    await page.goto(`/projects/${project.id}${route}`);
+    await expect(page.getByText(ready).locator("visible=true").first()).toBeVisible();
+    await page.waitForTimeout(1200);
+    await capture(page, name, { height });
+  };
+  await shoot("/board", "project_board", "Save card for repeat purchases");
+  await shoot(`/items/${star.id}`, "project_item", "Tokens come from the new SDK", 1130);
+  await shoot("/backlog", "project_backlog", "Gift cards at checkout");
+  await shoot("/timeline", "project_timeline", "Faster, calmer checkout", 720);
+
+  // a burndown of a sprint that began days ago is a short line, so show the velocity of the sprints before it
+  await page.goto(`/projects/${project.id}/reports`);
+  const velocity = page.getByRole("heading", { name: "Velocity" }).first();
+  await expect(velocity).toBeVisible();
+  await page.waitForTimeout(1200);
+  await tidy(page);
+  const velocityTop =
+    (await velocity.boundingBox())!.y + (await page.evaluate(() => window.scrollY));
+  await capture(page, "project_reports", {
+    clip: { x: 256, y: velocityTop - 48, width: 1184, height: 566 },
+  });
+
+  await page.goto(`/projects/${project.id}/forms/${form.id}`);
+  await expect(page.getByText("Report a bug").first()).toBeVisible();
+  await page.getByLabel("Title").fill("Promo code is rejected at checkout");
+  await page.waitForTimeout(500);
+  await capture(page, "project_form", { height: 760 });
+  console.log(
+    "PROJECT",
+    project.id,
+    "ITEM",
+    star.id,
+    "SPRINT",
+    sprints[2].id,
+    "RELEASE",
+    release.id,
+  );
 });
 
 // the profile's External Connections tab: the keys an agent signs in with and how to connect it over MCP.

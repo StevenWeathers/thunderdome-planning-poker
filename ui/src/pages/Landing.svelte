@@ -262,9 +262,12 @@
             '<strong>Sprints, releases and roadmaps:</strong> Plan ahead, then follow progress on the timeline',
             '<strong>Reports that matter:</strong> Velocity, cycle time and timesheets for the whole project',
             '<strong>Connected ceremonies:</strong> Point work items in Poker Planning and link retros and story maps',
+            ...(SubscriptionsEnabled
+              ? ['<strong>Free to start:</strong> Boards, sprints and reports are free, with custom workflows, forms and imports on paid plans']
+              : []),
           ]}
-          shot={{ name: 'project_board', alt: 'Project board with work items in to do, in progress and done' }}
-          cta={{ label: $user.id ? 'Open Projects' : 'Get Started', href: $user.id ? appRoutes.projects : appRoutes.register }}
+          shot={{ name: 'project_board', alt: 'A sprint board with progress, quick filters and cards for each work item' }}
+          cta={{ label: $user.id ? 'Open Projects' : 'Try Projects', href: appRoutes.projects }}
         />
       </div>
     {/if}

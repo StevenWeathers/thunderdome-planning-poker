@@ -15,6 +15,7 @@
   import type { Locales } from './i18n/i18n-types';
   import type { ModuleLoader, Page } from './pageLoader';
   import { dir, newVersion, user } from './stores';
+  import { validateUserIsRegistered } from './validationUtils';
 
   import ItemModalHost from './components/workitem/ItemModalHost.svelte';
   import Notifications from './components/global/Notifications.svelte';
@@ -444,7 +445,13 @@
       showPage(() => import('./pages/MyWork.svelte'), {}, 'my-work');
     });
     router.on(`${appRoutes.projects}`, () => {
-      showPage(() => import('./pages/project/Projects.svelte'), {}, 'projects');
+      showPage(
+        $user.id && validateUserIsRegistered($user)
+          ? () => import('./pages/project/Projects.svelte')
+          : () => import('./pages/project/ProjectsLanding.svelte'),
+        {},
+        'projects',
+      );
     });
     router.on(`${appRoutes.projects}/:projectId`, params => {
       showPage(() => import('./pages/project/Project.svelte'), params, 'project');

@@ -18,6 +18,7 @@ vi.mock('../../config', async importOriginal => {
       ...config.AppConfig,
       FeatureHealthCheck: true,
       FeatureMCP: true,
+      FeatureProject: true,
       Subscription: subscription,
     },
   };
@@ -61,6 +62,22 @@ describe('Pricing page', () => {
       .toBeInTheDocument();
     await expect.element(page.getByText('Connect your AI agents to your work through MCP')).toBeInTheDocument();
     await expect.element(page.getByText('Nothing here is free', { exact: false })).toBeInTheDocument();
+  });
+
+  it('keeps everyday project tracking free and charges for the advanced parts', async () => {
+    render(Pricing);
+
+    await expect
+      .element(page.getByText('Velocity, burndown, throughput and cycle time reports, and roadmaps'))
+      .toBeInTheDocument();
+    for (const [feature, plan] of [
+      ['Intake forms, work item templates and project templates', 'Team'],
+      ['Outbound webhooks for work item, sprint and release changes', 'Team'],
+      ['Attach files to work items', 'Team'],
+      ['Custom work item types, statuses, priorities and fields', 'Team'],
+    ]) {
+      await expect.element(premiumItem(feature)).toHaveTextContent(plan);
+    }
   });
 
   it('lists what story mapping gives for free', async () => {
