@@ -78,4 +78,51 @@ describe('PokerStories', () => {
     expect(page.getByTestId('plan-active').elements()).toHaveLength(0);
     expect(page.getByTestId('plan-next').elements()).toHaveLength(0);
   });
+  describe('narrowing a long list', () => {
+    const many = () => [
+      plan('a', { name: 'Login page', referenceId: 'AUTH-1', type: 'Story' }),
+      plan('b', { name: 'Crash on save', type: 'Bug' }),
+      plan('c', { name: 'Search', type: 'Story' }),
+      plan('d', { name: 'Export', type: 'Story' }),
+      plan('e', { name: 'Billing', type: 'Story' }),
+      plan('f', { name: 'Settings', type: 'Story' }),
+    ];
+    const shown = () =>
+      page
+        .getByTestId('plan')
+        .elements()
+        .filter(el => !el.className.split(' ').includes('hidden')).length;
+
+    it('offers no filters for a short list', async () => {
+      setup();
+
+      expect(page.getByTestId('plan-filters').elements()).toHaveLength(0);
+    });
+
+    it('finds a story by name or reference ID', async () => {
+      setup({ plans: many() });
+
+      await page.getByTestId('plan-search').fill('crash');
+      expect(shown()).toBe(1);
+      await page.getByTestId('plan-search').fill('auth-1');
+      expect(shown()).toBe(1);
+    });
+
+    it('narrows by type and says so when nothing matches', async () => {
+      setup({ plans: many() });
+
+      await page.getByTestId('plan-filter-type').selectOptions('Bug');
+      expect(shown()).toBe(1);
+      await page.getByTestId('plan-search').fill('zzz');
+      await expect.element(page.getByTestId('plans-no-match')).toBeVisible();
+    });
+  });
+
+  it('puts the row actions of a facilitator in a menu for small screens', async () => {
+    setup({ isFacilitator: true });
+
+    await page.getByTestId('plan-menu').nth(1).click();
+    await expect.element(page.getByTestId('plan-menu-edit')).toBeVisible();
+    await expect.element(page.getByTestId('plan-menu-activate')).toBeVisible();
+  });
 });

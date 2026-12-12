@@ -104,11 +104,11 @@
   bind:this={group}
   role="radiogroup"
   aria-label={$LL.pointCardsLabel()}
-  class="flex flex-wrap mb-4 -mx-2 lg:mb-6"
+  class="fixed inset-x-0 bottom-0 z-30 flex flex-nowrap overflow-x-auto bg-white px-2 pt-3 shadow-[0_-2px_8px_rgba(0,0,0,0.2)] dark:bg-gray-800 md:static md:z-auto md:-mx-2 md:mb-4 md:flex-wrap md:overflow-visible md:bg-transparent md:px-0 md:pt-0 md:shadow-none lg:mb-6 dark:md:bg-transparent"
   data-testid="pointCardGroup"
 >
   {#each points as point, index (point)}
-    <div class="w-1/5 md:w-[12.5%] px-2 mb-4" onfocusin={() => (focusedIndex = index)}>
+    <div class="w-16 shrink-0 px-1 mb-3 md:w-[12.5%] md:shrink md:px-2 md:mb-4" onfocusin={() => (focusedIndex = index)}>
       <PointCard
         {point}
         active={vote === point}

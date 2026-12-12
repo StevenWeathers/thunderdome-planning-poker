@@ -2,7 +2,11 @@
   import { dndzone, SHADOW_ITEM_MARKER_PROPERTY_NAME } from 'svelte-dnd-action';
   import HollowButton from '../global/HollowButton.svelte';
   import LL from '../../i18n/i18n-svelte';
-  import { Ban, ChevronDown, ChevronsDown, ChevronsUp, ChevronUp, ExternalLink, Grip } from '@lucide/svelte';
+  import { Ban, ChevronDown, ChevronsDown, ChevronsUp, ChevronUp, EllipsisVertical, ExternalLink, Grip } from '@lucide/svelte';
+  import SubMenu from '../global/SubMenu.svelte';
+  import SubMenuItem from '../global/SubMenuItem.svelte';
+  import TextInput from '../forms/TextInput.svelte';
+  import SelectInput from '../forms/SelectInput.svelte';
   import Bars2 from '../icons/Bars2.svelte';
   import AddPlan from './AddStory.svelte';
   import ViewPlan from './ViewStory.svelte';
@@ -90,6 +94,11 @@
   let showViewPlan = $state(false);
   let selectedPlan = $state({ ...defaultPlan });
   let storysShow = $state('unpointed');
+  // narrows the list, a game with a few stories needs none of it
+  let query = $state('');
+  let typeFilter = $state('');
+  let priorityFilter = $state('');
+  const FILTER_FROM = 6;
   let showImport = $state(false);
 
   $effect(() => {
@@ -188,6 +197,28 @@
   }
 
   let hasAnyLinks = $derived(plans.some(p => p.link !== ''));
+  let showFilters = $derived(plans.length >= FILTER_FROM);
+  let planTypes = $derived([...new Set(plans.map(p => p.type).filter(Boolean))]);
+  let planPriorities = $derived(
+    [...new Set(plans.map(p => p.priority))].filter(priority => priorities[priority]?.name).sort((a, b) => a - b),
+  );
+  let filtering = $derived(showFilters && (query.trim() !== '' || typeFilter !== '' || priorityFilter !== ''));
+  const matchesFilters = (plan: any) => {
+    if (!showFilters) {
+      return true;
+    }
+    const text = query.trim().toLowerCase();
+
+    return (
+      (text === '' || `${plan.name} ${plan.referenceId}`.toLowerCase().includes(text)) &&
+      (typeFilter === '' || plan.type === typeFilter) &&
+      (priorityFilter === '' || String(plan.priority) === priorityFilter)
+    );
+  };
+  const isShown = (plan: any) =>
+    matchesFilters(plan) &&
+    !((plan.points === '' && storysShow === 'pointed') || (plan.points !== '' && storysShow === 'unpointed'));
+  let anyShown = $derived(plans.some(isShown));
 </script>
 
 <div class="shadow-lg mb-4">
@@ -248,6 +279,37 @@
     </li>
   </ul>
 
+  {#if showFilters}
+    <div class="flex flex-wrap gap-2 p-4 bg-white dark:bg-gray-800 border-b border-gray-300 dark:border-gray-600" data-testid="plan-filters">
+      <div class="min-w-48 flex-1">
+        <TextInput
+          bind:value={query}
+          type="search"
+          placeholder={$LL.pokerSearchStories()}
+          aria-label={$LL.pokerSearchStories()}
+          class="!py-2 !text-base"
+          data-testid="plan-search"
+        />
+      </div>
+      <div class="w-40">
+        <SelectInput bind:value={typeFilter} aria-label={$LL.planType()} data-testid="plan-filter-type">
+          <option value="">{$LL.pokerAllTypes()}</option>
+          {#each planTypes as type (type)}
+            <option value={type}>{type}</option>
+          {/each}
+        </SelectInput>
+      </div>
+      <div class="w-44">
+        <SelectInput bind:value={priorityFilter} aria-label={$LL.planPriority()} data-testid="plan-filter-priority">
+          <option value="">{$LL.pokerAllPriorities()}</option>
+          {#each planPriorities as priority (priority)}
+            <option value={String(priority)}>{priorities[priority].name}</option>
+          {/each}
+        </SelectInput>
+      </div>
+    </div>
+  {/if}
+
   <div
     class="relative"
     use:dndzone={{
@@ -255,7 +317,7 @@
       type: 'story',
       dropTargetStyle: {},
       dropTargetClasses: ['outline', 'outline-2', 'outline-indigo-500', 'dark:outline-yellow-400'],
-      dragDisabled: !isFacilitator || gameOver,
+      dragDisabled: !isFacilitator || gameOver || filtering,
     }}
     onconsider={handleDndConsider}
     onfinalize={handleDndFinalize}
@@ -269,12 +331,7 @@
           ? 'pt-7 ring-2 ring-inset ring-green-500 dark:ring-lime-400 bg-green-50 dark:bg-lime-400/10'
           : mark === 'next'
             ? 'pt-7 ring-2 ring-inset ring-amber-500 dark:ring-amber-400 bg-amber-50 dark:bg-amber-400/10'
-            : ''} {(plan.points ===
-          '' &&
-          storysShow === 'pointed') ||
-        (plan.points !== '' && storysShow === 'unpointed')
-          ? ' hidden'
-          : ''}"
+            : ''} {isShown(plan) ? '' : ' hidden'}"
         data-testid="plan"
         data-storyid={plan.id}
         draggable={isFacilitator && !gameOver}
@@ -338,19 +395,68 @@
             {$LL.view()}
           </HollowButton>
           {#if isFacilitator && !gameOver}
-            {#if !plan.active}
-              <HollowButton color="red" onClick={handlePlanDeletion(plan.id)} testid="plan-delete">
-                {$LL.delete()}
+            <!-- on a phone the row actions go in a menu, they wrap over the name otherwise -->
+            <div class="hidden md:inline">
+              {#if !plan.active}
+                <HollowButton color="red" onClick={handlePlanDeletion(plan.id)} testid="plan-delete">
+                  {$LL.delete()}
+                </HollowButton>
+              {/if}
+              <HollowButton color="purple" onClick={toggleAddPlan(plan.id)} testid="plan-edit">
+                {$LL.edit()}
               </HollowButton>
-            {/if}
-            <HollowButton color="purple" onClick={toggleAddPlan(plan.id)} testid="plan-edit">
-              {$LL.edit()}
-            </HollowButton>
-            {#if !plan.active}
-              <HollowButton onClick={activatePlan(plan.id)} testid="plan-activate">
-                {$LL.activate()}
-              </HollowButton>
-            {/if}
+              {#if !plan.active}
+                <HollowButton onClick={activatePlan(plan.id)} testid="plan-activate">
+                  {$LL.activate()}
+                </HollowButton>
+              {/if}
+            </div>
+            <div class="inline-block md:hidden align-middle">
+              <SubMenu class="w-40" relativeClass="z-20">
+                {#snippet button({ toggleSubmenu })}
+                  <button
+                    type="button"
+                    class="p-2 rounded text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    aria-haspopup="true"
+                    aria-label={$LL.pokerMoreActions()}
+                    onclick={toggleSubmenu}
+                    data-testid="plan-menu"
+                  >
+                    <EllipsisVertical class="w-5 h-5" />
+                  </button>
+                {/snippet}
+                {#snippet children({ toggleSubmenu })}
+                  {#if !plan.active}
+                    <SubMenuItem
+                      onClickHandler={() => {
+                        activatePlan(plan.id)();
+                        toggleSubmenu();
+                      }}
+                      testId="plan-menu-activate"
+                      label={$LL.activate()}
+                    />
+                  {/if}
+                  <SubMenuItem
+                    onClickHandler={() => {
+                      toggleAddPlan(plan.id)();
+                      toggleSubmenu();
+                    }}
+                    testId="plan-menu-edit"
+                    label={$LL.edit()}
+                  />
+                  {#if !plan.active}
+                    <SubMenuItem
+                      onClickHandler={() => {
+                        handlePlanDeletion(plan.id)();
+                        toggleSubmenu();
+                      }}
+                      testId="plan-menu-delete"
+                      label={$LL.delete()}
+                    />
+                  {/if}
+                {/snippet}
+              </SubMenu>
+            </div>
           {/if}
         </div>
       </div>
@@ -413,6 +519,11 @@
       {/if}
     {/each}
   </div>
+  {#if filtering && !anyShown}
+    <p class="p-4 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300" data-testid="plans-no-match">
+      {$LL.pokerNoStoriesMatch()}
+    </p>
+  {/if}
   {#if storysShow === 'pointed' || storysShow === 'all'}
     <div
       class="flex flex-wrap items-center border-b border-gray-300 dark:border-gray-700 p-4 bg-white dark:bg-gray-800"

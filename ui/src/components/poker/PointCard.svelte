@@ -117,6 +117,6 @@
       onKeydown?.(event);
     }}
   >
-    <span class="block py-6 md:py-8 text-center">{point}</span>
+    <span class="block py-3 md:py-8 text-center">{point}</span>
   </button>
 </div>

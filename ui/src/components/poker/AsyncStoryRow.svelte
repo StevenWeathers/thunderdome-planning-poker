@@ -253,7 +253,8 @@
       {/if}
       <RoundHistory {story} {users} pointValues={points} includeCurrent={reveal} />
       {#if reveal}
-        <StoryDiscussion {story} editable={isFacilitator} {onSaveNotes} {onSaveRationale} />
+        <!-- the final points form below takes the rationale -->
+        <StoryDiscussion {story} editable={isFacilitator} withRationale={false} {onSaveNotes} {onSaveRationale} />
       {/if}
       <!-- descriptions are sanitized by the server -->
       {#if story.description}
