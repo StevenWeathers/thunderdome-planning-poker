@@ -561,7 +561,7 @@ needs.
 | `feature.project`                       | FEATURE_PROJECT                       | Enable or Disable the Projects feature (work in progress)                                                                                | false                                                     |
 | `feature.health_check`                  | FEATURE_HEALTH_CHECK                  | Enable or Disable Team Health Checks feature                                                                                             | true                                                      |
 | `feature.story_image_import`            | FEATURE_STORY_IMAGE_IMPORT            | Allow the images of Jira, GitHub, GitLab, Forgejo and Linear descriptions to be copied into Poker Planning stories when imported, when the person importing chooses to. They are kept where [file storage](#file-storage) says, up to 50 MB for each game, and shown to everyone who can open the game | false |
-| `feature.mcp`                           | FEATURE_MCP                           | Serve an [MCP](#mcp-server) endpoint at `/api/mcp` for AI agents, with tools for the features that are on. Needs `config.allow_external_api` | false |
+| `feature.mcp`                           | FEATURE_MCP                           | Serve an [MCP](#mcp-server) endpoint at `/api/mcp` for AI agents, with tools for the features that are on. Needs `config.allow_external_api`. A paid feature when subscriptions are on | true |
 | `feature.project_attachments`           | FEATURE_PROJECT_ATTACHMENTS           | Allow files to be attached to work items. Needs `feature.project` and a `filesystem` or `s3` [file storage](#file-storage), see [Attachments](#attachments) | false |
 | `feature.storyboard_attachments`      | FEATURE_STORYBOARD_ATTACHMENTS      | Allow files to be attached to storyboard stories. Needs a `filesystem` or `s3` [file storage](#file-storage), and a subscription of the user, the storyboard's owner or its team when subscriptions are on, see [Storyboard attachments](#storyboard-attachments) | false |
 | `feature.project_outbound_webhooks`     | FEATURE_PROJECT_OUTBOUND_WEBHOOKS     | Allow projects to tell addresses of what happens in them, such as work items created or moved. Needs `feature.project`. A paid feature when subscriptions are on. See [Outbound webhooks](#outbound-webhooks) | false |
@@ -592,10 +592,10 @@ there is a subscription again or dropped after 30 days.
 
 ### MCP server
 
-With `feature.mcp` on, Thunderdome serves a [Model Context Protocol](https://modelcontextprotocol.io) endpoint at
-`/api/mcp` (Streamable HTTP, stateless), so an AI agent can look at what a person's teams are doing and work on their
-project work items. It needs `config.allow_external_api`, and is off by default. When `config.subscriptions_enabled` is
-on it is a paid feature: only people with an active subscription can use it, and others get `REQUIRES_SUBSCRIBED_USER`.
+Unless `feature.mcp` is turned off, Thunderdome serves a [Model Context Protocol](https://modelcontextprotocol.io)
+endpoint at `/api/mcp` (Streamable HTTP, stateless), so an AI agent can look at what a person's teams are doing and work
+on their project work items. It needs `config.allow_external_api`. When `config.subscriptions_enabled` is on it is a paid
+feature: only people with an active subscription can use it, and others get `REQUIRES_SUBSCRIBED_USER`.
 
 - Agents sign in with the person's [API key](GUIDE.md), sent in the `X-API-Key` header. Session cookies are refused.
 - Tools call the same routes as the REST API, so an agent can only do what its key's owner can, including the
@@ -607,7 +607,7 @@ on it is a paid feature: only people with an active subscription can use it, and
   that follows instructions planted in them could read one project and write into another, so connect agents you trust,
   and let them ask before they change things (`create_work_item` and `update_work_item` are marked as destructive for
   this).
-- What the tools return, such as retro items and check-ins, goes to the AI service the agent uses, so only connect
+- What the tools return, such as retro items, check-ins, work item comments and history, goes to the AI service the agent uses, so only connect
   agents that the people who wrote it would be fine with seeing it.
 - A request carrying several calls at once (a JSON-RPC batch) is refused.
 
@@ -617,7 +617,9 @@ Which tools there are follows the features that are on:
 | -------------------------------------------------------------------------------------------------------------- | --------------------- |
 | `list_organizations`, `list_departments`, `list_teams` (the person's, or an organization's, or a department's) | always                |
 | `get_team_checkins` (a day, today when none is given)                                                          | always                |
-| `list_projects`, `get_project_options`, `list_work_items`, `get_work_item`, `create_work_item`, `update_work_item` | `feature.project` |
+| `get_team_report` (`metrics`, or `retro_trends` when retros are on)                                              | always                |
+| `list_projects`, `get_project` (with its members, assignable users, labels), `list_project_updates`, `get_project_options`, `list_work_items` (or only the blocked), `get_work_item` (by ID or key, with its comments and links), `get_work_item_history`, `find_work_items` (search, or the person's own), `get_sprints`, `get_releases`, `create_work_item`, `update_work_item` | `feature.project` |
+| `get_project_report` (velocity, cycle time, card ages, work summary, epic timeline, sprint report, sprint burndown) | `feature.project` |
 | `list_poker_games`, `get_poker_game`                                                                           | `feature.poker`       |
 | `list_retros`, `get_retro`                                                                                     | `feature.retro`       |
 | `list_storyboards`, `get_storyboard`                                                                           | `feature.storyboard`  |

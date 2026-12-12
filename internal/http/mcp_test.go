@@ -165,6 +165,8 @@ func TestMCPTools(t *testing.T) {
 		assert.ElementsMatch(t, []string{
 			"list_projects", "get_project_options", "list_work_items", "get_work_item", "create_work_item",
 			"update_work_item", "list_organizations", "list_departments", "list_teams", "get_team_checkins",
+			"get_project", "find_work_items", "get_sprints", "get_releases", "get_project_report", "get_team_report",
+			"get_work_item_history", "list_project_updates",
 		}, names)
 	})
 
@@ -404,5 +406,26 @@ func TestMCPNeedsSubscriptionWhenSubscriptionsAreOn(t *testing.T) {
 				assert.Contains(t, rec.Body.String(), "REQUIRES_SUBSCRIBED_USER")
 			}
 		})
+	}
+}
+
+func (s *mcpItemStub) ListItemComments(context.Context, string, string) ([]*thunderdome.ItemComment, error) {
+	return []*thunderdome.ItemComment{}, nil
+}
+
+func (s *mcpItemStub) ListItemRelations(
+	context.Context, string, string, thunderdome.ItemViewer,
+) ([]*thunderdome.ItemRelation, error) {
+	return []*thunderdome.ItemRelation{}, nil
+}
+
+func TestMCPInstructionsFollowFeatures(t *testing.T) {
+	without := mcpInstructionsFor(&Config{})
+	with := mcpInstructionsFor(&Config{FeatureProject: true})
+
+	assert.NotContains(t, without, "get_project_options")
+	assert.Contains(t, without, "list_teams")
+	for _, tool := range []string{"get_project_options", "find_work_items", "get_project_report", "itemKey"} {
+		assert.Contains(t, with, tool)
 	}
 }

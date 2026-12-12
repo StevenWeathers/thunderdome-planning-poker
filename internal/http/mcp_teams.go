@@ -175,6 +175,8 @@ func (c *mcpCaller) addCollaborationTools(server *mcp.Server) {
 		return mcpText(c.call(ctx, http.MethodGet, "/teams/"+url.PathEscape(in.TeamID)+"/checkins", query, nil))
 	})
 
+	c.addTeamReportTool(server)
+
 	if c.config.FeatureHealthCheck {
 		mcp.AddTool(server, &mcp.Tool{
 			Name:        "list_team_health_checks",
