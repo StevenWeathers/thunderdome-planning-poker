@@ -22021,6 +22021,49 @@ paths:
       summary: Get Project Estimation Scales
       tags:
       - project
+  /projects/{projectId}/export:
+    get:
+      description: |-
+        downloads a ZIP of everything the project holds, so that nothing is locked in: its work items, with their
+        comments, links, history, worklogs and attachments, the pictures in descriptions, sprints, releases,
+        labels, board, workflow, custom fields, templates, status updates and members. Records are JSON lines in
+        data/, the files are in attachments/ and images/, and manifest.json says what is in it. Left out are secrets,
+        API keys, invitations and email addresses. For project admins and the admins of its owner, free, and an
+        archived project can be exported. One export of a project runs at a time.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/zip
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Export Project
+      tags:
+      - project
   /projects/{projectId}/features:
     put:
       consumes:

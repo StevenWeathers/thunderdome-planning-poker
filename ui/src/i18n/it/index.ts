@@ -281,6 +281,10 @@ const it: Translation = {
   projectArchiveDescription:
     'Un progetto archiviato è di sola lettura. Resta nascosto da elenchi, ricerca, notifiche e report finché non viene ripristinato. Nulla viene eliminato.',
   projectArchiveConfirmText: 'Archiviare questo progetto? Il suo lavoro diventa di sola lettura per tutti.',
+  projectExportTitle: 'Esporta progetto',
+  projectExportDescription:
+    'Scarica tutto ciò che il progetto contiene in un file ZIP: elementi di lavoro con commenti, collegamenti, cronologia e registrazioni di tempo, allegati, immagini, sprint, rilasci, etichette, impostazioni della bacheca e del flusso di lavoro e aggiornamenti di stato. Segreti, chiavi API e indirizzi e-mail sono esclusi. Si possono esportare anche i progetti archiviati.',
+  projectExportDownload: 'Esporta tutto',
   projectArchiveSuccess: 'Progetto archiviato.',
   projectArchiveError: 'Impossibile archiviare il progetto.',
   projectRestoreSuccess: 'Progetto ripristinato.',

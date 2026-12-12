@@ -279,6 +279,10 @@ const en: BaseTranslation = {
   projectArchiveDescription:
     'An archived project is read only. It is hidden from lists, search, notifications and reports until it is restored. Nothing is deleted.',
   projectArchiveConfirmText: 'Archive this project? Its work becomes read only for everyone.',
+  projectExportTitle: 'Export project',
+  projectExportDescription:
+    'Download everything the project holds as a ZIP file: work items with their comments, links, history and worklogs, attachments, pictures, sprints, releases, labels, board and workflow settings, and status updates. Secrets, API keys and email addresses are left out. Archived projects can be exported too.',
+  projectExportDownload: 'Export everything',
   projectArchiveSuccess: 'Project archived.',
   projectArchiveError: "Couldn't archive the project.",
   projectRestoreSuccess: 'Project restored.',

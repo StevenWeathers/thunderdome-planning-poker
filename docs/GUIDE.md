@@ -1469,11 +1469,48 @@ sprint's capacity is fixed.
 - Each item has its key, type, title, description, status and status category, priority, story points, parent key,
   assignees, reporter, labels, release, sprint, dates, external reference and link, and when it was created, updated and
   archived. People are named, without email addresses.
-- Descriptions are HTML. **Images are left out**, as are comments, links between items and history.
+- Descriptions are HTML. **Images are left out**, as are comments, links between items and history. To take those too, [export the whole project](#export-a-project).
 - In CSV, assignees and labels share a cell, separated by `; `. A value starting with `=`, `+`, `-` or `@` gets a `'`
   in front, so that a spreadsheet doesn't run it as a formula.
 - To make a PDF of one item, open it, choose **Export PDF** (the printer) and pick **Save as PDF** in the print dialog.
   It has the item's fields, description with images, and child items.
+
+### Export a Project
+
+So that nothing is locked in, admins of a project, and of the team, department or organization that owns it, can download
+everything it holds in one file. Open **Settings** and choose **Export everything**. It is free, and an archived project
+can be exported.
+
+The file is a ZIP of open formats:
+
+```text
+README.md          what the files are
+manifest.json      the format and its version, the project, how many records each file has, and any file whose bytes were missing
+data/*.jsonl       one JSON object per line, one file for each kind of record
+attachments/<attachment id>/<file name>
+images/<image id>.<extension>
+```
+
+- **What is in it.** The work items, archived ones too, with their comments, links to other items, web links, commits and
+  pull requests, history, worklogs and attachments. The pictures in descriptions and comments. Sprints and their
+  capacity, releases, labels, the board and backlog settings, item types, statuses and priorities, workflow rules, custom
+  fields, templates and intake forms, webhooks, status updates, members, and the sessions linked to the project.
+- **Rows keep the database's columns** and refer to each other by id, so a work item's comments are the rows of
+  `comments.jsonl` with its `item_id`. Descriptions and comments are HTML, and the images in them point at
+  `/api/projects/<project id>/images/<image id>`, which is the file in `images/`. A deleted comment keeps its place
+  in the thread without its words.
+- **What is left out.** Secrets and API keys, such as the secret of a webhook or of the code integration, email
+  addresses (`people.jsonl` has the names of those who took part), invitations, form submissions and Jira import
+  records.
+- The records are read as they were at one moment, so they agree with each other, and the files are read after. A file
+  whose bytes can't be found, which happens when a storage place has lost it, is named in `manifest.json` under
+  `missing` and doesn't stop the export.
+- One export of a project runs at a time; asking for another meanwhile is told to wait (429). A download that fails
+  halfway ends with an error rather than a file that looks whole.
+- Through the [API](#api-access), `GET /api/projects/{projectId}/export` sends the file.
+
+Importing an export back into Thunderdome is not available yet. The `version` in the manifest changes when a file
+changes in a way a reader would need to know about.
 
 ### Poker Planning from Work Items
 

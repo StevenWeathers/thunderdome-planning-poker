@@ -281,6 +281,10 @@ const fr: Translation = {
   projectArchiveDescription:
     "Un projet archivé est en lecture seule. Il est masqué des listes, de la recherche, des notifications et des rapports jusqu'à sa restauration. Rien n'est supprimé.",
   projectArchiveConfirmText: 'Archiver ce projet ? Son travail passe en lecture seule pour tous.',
+  projectExportTitle: 'Exporter le projet',
+  projectExportDescription:
+    "Téléchargez tout ce que contient le projet dans un fichier ZIP : éléments de travail avec leurs commentaires, liens, historique et temps passés, pièces jointes, images, sprints, versions, étiquettes, réglages du tableau et du flux de travail, et mises à jour de statut. Les secrets, clés d'API et adresses e-mail sont exclus. Les projets archivés peuvent aussi être exportés.",
+  projectExportDownload: 'Tout exporter',
   projectArchiveSuccess: 'Projet archivé.',
   projectArchiveError: "Impossible d'archiver le projet.",
   projectRestoreSuccess: 'Projet restauré.',
