@@ -37,7 +37,12 @@
   const NEEDS_INFO_NOTE_MAX = 140;
 
   // what was last saved, to send only what changed
-  let saved = $state({ notes: notes, rationale: rationale, needsInfo: needsInfo, needsInfoNote: needsInfoNote });
+  let saved = untrack(() => ({
+    notes: story.notes ?? '',
+    rationale: story.finalRationale ?? '',
+    needsInfo: story.needsInfo ?? false,
+    needsInfoNote: story.needsInfoNote ?? '',
+  }));
 
   // one button for the whole panel
   function save() {
