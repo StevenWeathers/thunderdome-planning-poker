@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import {
     Ban,
     ChevronDown,
@@ -92,8 +93,9 @@
   let element: HTMLElement | undefined = $state();
 
   // the reason given with the user's vote, sent along with it
-  let reason = $state(story.votes.find(v => v.warriorId === $user.id)?.comment ?? '');
-  let sentReason = reason;
+  let reason = $state(untrack(() => story.votes.find(v => v.warriorId === $user.id)?.comment ?? ''));
+  // what the server last had, so leaving the box unchanged sends nothing
+  let sentReason = untrack(() => reason);
   const commitReason = (value: string) => {
     if (ownVote === '' || value === sentReason) {
       return;

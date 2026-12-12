@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import LL from '../../i18n/i18n-svelte';
   import RichTextEditor from '../forms/RichTextEditor.svelte';
   import SolidButton from '../global/SolidButton.svelte';
@@ -19,8 +20,8 @@
   let { story, editable = false, withRationale = true, onSaveNotes = () => {}, onSaveRationale = () => {} }: Props = $props();
 
   // the editor starts from what was saved and is not told of later changes
-  let notes = $state(story.notes ?? '');
-  let rationale = $state(story.finalRationale ?? '');
+  let notes = $state(untrack(() => story.notes ?? ''));
+  let rationale = $state(untrack(() => story.finalRationale ?? ''));
 </script>
 
 {#if editable}
