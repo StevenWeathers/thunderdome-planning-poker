@@ -1110,6 +1110,18 @@ type RootTranslation = {
 	 */
 	projectArchiveConfirmText: string
 	/**
+	 * E​x​p​o​r​t​ ​p​r​o​j​e​c​t
+	 */
+	projectExportTitle: string
+	/**
+	 * D​o​w​n​l​o​a​d​ ​e​v​e​r​y​t​h​i​n​g​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​h​o​l​d​s​ ​a​s​ ​a​ ​Z​I​P​ ​f​i​l​e​:​ ​w​o​r​k​ ​i​t​e​m​s​ ​w​i​t​h​ ​t​h​e​i​r​ ​c​o​m​m​e​n​t​s​,​ ​l​i​n​k​s​,​ ​h​i​s​t​o​r​y​ ​a​n​d​ ​w​o​r​k​l​o​g​s​,​ ​a​t​t​a​c​h​m​e​n​t​s​,​ ​p​i​c​t​u​r​e​s​,​ ​s​p​r​i​n​t​s​,​ ​r​e​l​e​a​s​e​s​,​ ​l​a​b​e​l​s​,​ ​b​o​a​r​d​ ​a​n​d​ ​w​o​r​k​f​l​o​w​ ​s​e​t​t​i​n​g​s​,​ ​a​n​d​ ​s​t​a​t​u​s​ ​u​p​d​a​t​e​s​.​ ​S​e​c​r​e​t​s​,​ ​A​P​I​ ​k​e​y​s​ ​a​n​d​ ​e​m​a​i​l​ ​a​d​d​r​e​s​s​e​s​ ​a​r​e​ ​l​e​f​t​ ​o​u​t​.​ ​A​r​c​h​i​v​e​d​ ​p​r​o​j​e​c​t​s​ ​c​a​n​ ​b​e​ ​e​x​p​o​r​t​e​d​ ​t​o​o​.
+	 */
+	projectExportDescription: string
+	/**
+	 * E​x​p​o​r​t​ ​e​v​e​r​y​t​h​i​n​g
+	 */
+	projectExportDownload: string
+	/**
 	 * P​r​o​j​e​c​t​ ​a​r​c​h​i​v​e​d​.
 	 */
 	projectArchiveSuccess: string
@@ -14340,6 +14352,18 @@ export type TranslationFunctions = {
 	 * Archive this project? Its work becomes read only for everyone.
 	 */
 	projectArchiveConfirmText: () => LocalizedString
+	/**
+	 * Export project
+	 */
+	projectExportTitle: () => LocalizedString
+	/**
+	 * Download everything the project holds as a ZIP file: work items with their comments, links, history and worklogs, attachments, pictures, sprints, releases, labels, board and workflow settings, and status updates. Secrets, API keys and email addresses are left out. Archived projects can be exported too.
+	 */
+	projectExportDescription: () => LocalizedString
+	/**
+	 * Export everything
+	 */
+	projectExportDownload: () => LocalizedString
 	/**
 	 * Project archived.
 	 */

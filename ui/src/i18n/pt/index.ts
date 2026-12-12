@@ -280,6 +280,10 @@ const pt: Translation = {
   projectArchiveDescription:
     'Um projeto arquivado é somente leitura. Fica oculto de listas, busca, notificações e relatórios até ser restaurado. Nada é excluído.',
   projectArchiveConfirmText: 'Arquivar este projeto? O trabalho dele passa a ser somente leitura para todos.',
+  projectExportTitle: 'Exportar projeto',
+  projectExportDescription:
+    'Baixe tudo o que o projeto contém em um arquivo ZIP: itens de trabalho com comentários, vínculos, histórico e registros de tempo, anexos, imagens, sprints, versões, rótulos, configurações do quadro e do fluxo de trabalho e atualizações de status. Segredos, chaves de API e endereços de e-mail ficam de fora. Projetos arquivados também podem ser exportados.',
+  projectExportDownload: 'Exportar tudo',
   projectArchiveSuccess: 'Projeto arquivado.',
   projectArchiveError: 'Não foi possível arquivar o projeto.',
   projectRestoreSuccess: 'Projeto restaurado.',

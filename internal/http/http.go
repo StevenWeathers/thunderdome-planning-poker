@@ -1015,6 +1015,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		projectAdminAnyState := func(h http.HandlerFunc) http.HandlerFunc {
 			return a.userOnly(a.projectAdminOnlyAnyState(a.announceChange(h)))
 		}
+		// reading everything a project holds works in either state, and tells nobody who looks at the project
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/export", a.userOnly(a.projectAdminOnlyAnyState(a.handleProjectExport())))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/archive", projectAdminAnyState(a.handleProjectArchive()))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/archive", projectAdminAnyState(a.handleProjectRestore()))
 		// those looking at a project are told when its work items change, who may look is checked as they connect

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/microcosm-cc/bluemonday"
@@ -27,6 +28,8 @@ type Service struct {
 	Storage *storage.Store
 	// AESHashKey seals the secrets of code webhooks
 	AESHashKey string
+	// exporting holds the projects being exported, as one at a time is enough
+	exporting sync.Map
 }
 
 type querier interface {

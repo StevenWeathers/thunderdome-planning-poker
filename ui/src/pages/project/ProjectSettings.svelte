@@ -3,7 +3,7 @@
   import { featureEnabled } from '../../components/project/projectFeatures';
   import { onMount } from 'svelte';
   import { user } from '../../stores';
-  import { appRoutes, AppConfig } from '../../config';
+  import { appRoutes, AppConfig, PathPrefix } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
   import LL from '../../i18n/i18n-svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
@@ -165,6 +165,19 @@
             {$LL.projectImportOpen()}
           </SolidButton>
         {/if}
+      </div>
+
+      <div class="mb-8 rounded-lg bg-white dark:bg-gray-800 shadow p-4 md:p-6" data-testid="project-export-card">
+        <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">{$LL.projectExportTitle()}</h2>
+        <p class="mb-4 text-gray-700 dark:text-gray-300">{$LL.projectExportDescription()}</p>
+        <!-- a streamed download the server names, so no copy of it is held in the page. A target keeps the app's router from taking the click. -->
+        <SolidButton
+          href="{PathPrefix}/api/projects/{projectId}/export"
+          options={{ target: '_blank', rel: 'noopener' }}
+          testid="project-export"
+        >
+          {$LL.projectExportDownload()}
+        </SolidButton>
       </div>
 
       <ProjectCodeWebhook {xfetch} {notifications} {projectId} projectKey={project.projectKey} />

@@ -281,6 +281,10 @@ const de: Translation = {
   projectArchiveDescription:
     'Ein archiviertes Projekt ist schreibgeschützt. Es wird aus Listen, Suche, Benachrichtigungen und Berichten ausgeblendet, bis es wiederhergestellt wird. Nichts wird gelöscht.',
   projectArchiveConfirmText: 'Dieses Projekt archivieren? Seine Arbeit wird für alle schreibgeschützt.',
+  projectExportTitle: 'Projekt exportieren',
+  projectExportDescription:
+    'Lade alles, was das Projekt enthält, als ZIP-Datei herunter: Arbeitselemente mit Kommentaren, Verknüpfungen, Verlauf und Zeiterfassung, Anhänge, Bilder, Sprints, Releases, Labels, Board- und Workflow-Einstellungen sowie Status-Updates. Geheimnisse, API-Schlüssel und E-Mail-Adressen sind nicht enthalten. Auch archivierte Projekte können exportiert werden.',
+  projectExportDownload: 'Alles exportieren',
   projectArchiveSuccess: 'Projekt archiviert.',
   projectArchiveError: 'Das Projekt konnte nicht archiviert werden.',
   projectRestoreSuccess: 'Projekt wiederhergestellt.',

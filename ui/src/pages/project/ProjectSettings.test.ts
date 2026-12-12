@@ -79,6 +79,15 @@ describe('ProjectSettings', () => {
     await expect.element(page.getByTestId('project-import-link')).toHaveAttribute('href', '/projects/p1/import');
   });
 
+  it('downloads the whole project from the API, in a new tab', async () => {
+    setup(true);
+
+    const link = page.getByTestId('project-export');
+    await expect.element(link).toHaveAttribute('href', '/api/projects/p1/export');
+    await expect.element(link).toHaveAttribute('target', '_blank');
+    await expect.element(page.getByTestId('project-export-card')).toHaveTextContent('Export project');
+  });
+
   it('says a subscription is needed, instead of leading to the import, when the owner has none', async () => {
     setup(true, false);
 
