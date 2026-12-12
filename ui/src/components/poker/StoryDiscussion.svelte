@@ -35,6 +35,24 @@
   let needsInfo = $state(untrack(() => story.needsInfo ?? false));
   let needsInfoNote = $state(untrack(() => story.needsInfoNote ?? ''));
   const NEEDS_INFO_NOTE_MAX = 140;
+
+  // what was last saved, to send only what changed
+  let saved = $state({ notes: notes, rationale: rationale, needsInfo: needsInfo, needsInfoNote: needsInfoNote });
+
+  // one button for the whole panel
+  function save() {
+    const nextNote = needsInfo ? needsInfoNote.trim() : '';
+    if (notes !== saved.notes) {
+      onSaveNotes(notes);
+    }
+    if (withRationale && rationale.trim() !== saved.rationale.trim()) {
+      onSaveRationale(rationale.trim());
+    }
+    if (onSaveNeedsInfo && (needsInfo !== saved.needsInfo || nextNote !== saved.needsInfoNote)) {
+      onSaveNeedsInfo(needsInfo, nextNote);
+    }
+    saved = { notes, rationale, needsInfo, needsInfoNote: nextNote };
+  }
 </script>
 
 {#if editable}
@@ -45,9 +63,6 @@
     <div>
       <div class="text-gray-700 dark:text-gray-300 mb-2 font-bold">{$LL.pokerDiscussionNotesOptional()}</div>
       <RichTextEditor content={story.notes ?? ''} label={$LL.pokerDiscussionNotesOptional()} id="notes-{story.id}" onChange={(html: string) => (notes = html)} />
-      <div class="mt-2 text-end">
-        <SolidButton onClick={() => onSaveNotes(notes)} testid="story-notes-save">{$LL.pokerSaveNotes()}</SolidButton>
-      </div>
     </div>
     {#if withRationale}
     <div>
@@ -62,11 +77,6 @@
         bind:value={rationale}
         data-testid="story-rationale-input"
       ></textarea>
-      <div class="mt-2 text-end">
-        <SolidButton onClick={() => onSaveRationale(rationale.trim())} testid="story-rationale-save">
-          {$LL.pokerSaveRationale()}
-        </SolidButton>
-      </div>
     </div>
     {/if}
     {#if onSaveNeedsInfo}
@@ -87,13 +97,11 @@
             />
           </div>
         {/if}
-        <div class="mt-2 text-end">
-          <SolidButton onClick={() => onSaveNeedsInfo(needsInfo, needsInfo ? needsInfoNote.trim() : '')} testid="story-needsinfo-save">
-            {$LL.save()}
-          </SolidButton>
-        </div>
       </div>
     {/if}
+    <div class="text-end">
+      <SolidButton onClick={save} testid="story-discussion-save">{$LL.save()}</SolidButton>
+    </div>
   </div>
 {:else if story.notes || story.finalRationale || story.needsInfo}
   <div

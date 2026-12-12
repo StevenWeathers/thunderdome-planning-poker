@@ -12,7 +12,7 @@ describe('StoryDiscussion', () => {
 
     await expect.element(page.getByTestId('story-notes')).toHaveTextContent('split 3 vs 13');
     await expect.element(page.getByTestId('story-rationale')).toHaveTextContent('went higher');
-    expect(page.getByTestId('story-notes-save').query()).toBeNull();
+    expect(page.getByTestId('story-discussion-save').query()).toBeNull();
   });
 
   it('shows nothing when there are none and it cannot be edited', () => {
@@ -26,7 +26,7 @@ describe('StoryDiscussion', () => {
     render(StoryDiscussion, { story, editable: true, onSaveRationale });
 
     await userEvent.fill(page.getByTestId('story-rationale-input'), '  because  ');
-    await page.getByTestId('story-rationale-save').click();
+    await page.getByTestId('story-discussion-save').click();
 
     expect(onSaveRationale).toHaveBeenCalledWith('because');
   });
@@ -35,16 +35,21 @@ describe('StoryDiscussion', () => {
     render(StoryDiscussion, { story, editable: true, withRationale: false });
 
     expect(page.getByTestId('story-rationale-input').query()).toBeNull();
-    expect(page.getByTestId('story-notes-save').query()).not.toBeNull();
+    expect(page.getByTestId('story-discussion-save').query()).not.toBeNull();
   });
 
-  it('lets a facilitator save the notes', async () => {
+  it('lets a facilitator save the notes, and sends nothing when nothing changed', async () => {
     const onSaveNotes = vi.fn();
     render(StoryDiscussion, { story, editable: true, onSaveNotes });
 
-    await page.getByTestId('story-notes-save').click();
+    await page.getByTestId('story-discussion-save').click();
+    expect(onSaveNotes).not.toHaveBeenCalled();
 
-    expect(onSaveNotes).toHaveBeenCalledWith('<p>split <b>3</b> vs 13</p>');
+    await userEvent.click(page.getByRole('textbox').first());
+    await userEvent.keyboard(' more');
+    await page.getByTestId('story-discussion-save').click();
+    expect(onSaveNotes).toHaveBeenCalledTimes(1);
+    expect(onSaveNotes.mock.calls[0][0]).toContain('more');
   });
 
   it('lets a facilitator mark the story as needing more information, with a note', async () => {
@@ -54,7 +59,7 @@ describe('StoryDiscussion', () => {
     expect(page.getByTestId('story-needsinfo-note').query()).toBeNull();
     await page.getByTestId('story-needsinfo-toggle').click();
     await userEvent.fill(page.getByTestId('story-needsinfo-note'), '  API spec  ');
-    await page.getByTestId('story-needsinfo-save').click();
+    await page.getByTestId('story-discussion-save').click();
 
     expect(onSaveNeedsInfo).toHaveBeenCalledWith(true, 'API spec');
   });
@@ -66,5 +71,20 @@ describe('StoryDiscussion', () => {
 
     render(StoryDiscussion, { story: { ...story, needsInfo: true, needsInfoNote: 'API spec' } });
     await expect.element(page.getByTestId('story-needsinfo')).toHaveTextContent('API spec');
+  });
+
+  it('saves the notes, the reason and the mark with one button, sending only what changed', async () => {
+    const onSaveNotes = vi.fn();
+    const onSaveRationale = vi.fn();
+    const onSaveNeedsInfo = vi.fn();
+    render(StoryDiscussion, { story, editable: true, onSaveNotes, onSaveRationale, onSaveNeedsInfo });
+
+    await page.getByTestId('story-needsinfo-toggle').click();
+    await userEvent.fill(page.getByTestId('story-rationale-input'), 'because');
+    await page.getByTestId('story-discussion-save').click();
+
+    expect(onSaveRationale).toHaveBeenCalledWith('because');
+    expect(onSaveNeedsInfo).toHaveBeenCalledWith(true, '');
+    expect(onSaveNotes).not.toHaveBeenCalled();
   });
 });
