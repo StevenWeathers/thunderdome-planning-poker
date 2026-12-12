@@ -15,6 +15,7 @@ const labels: ExportLabels = {
   timeSpent: 'Time',
   timeSpentSeconds: 'Time (s)',
   rationale: 'Why',
+  needsInfo: 'Needs info',
   statuses: { pointed: 'Pointed', skipped: 'Skipped', unpointed: 'Not pointed' },
   summary: 'Summary',
   pointed: 'Pointed',
@@ -76,6 +77,16 @@ describe('buildResults', () => {
       timeSpentSec: 420,
       rationale: 'went higher',
     });
+  });
+
+  it('carries what a story needs, or a check mark without a note', () => {
+    const results = buildResults(
+      [story('1', { needsInfo: true, needsInfoNote: 'API spec' }), story('2', { needsInfo: true }), story('3')],
+      users,
+      pointValues,
+    );
+
+    expect(results.map(r => r.needsInfo)).toEqual(['API spec', '✓', '']);
   });
 
   it('marks skipped and unpointed stories, with nothing to say about votes nobody cast', () => {
@@ -182,7 +193,7 @@ describe('toCsv', () => {
   it('has a header and a row for each story', () => {
     const lines = toCsv(results, labels).trimEnd().split('\r\n');
 
-    expect(lines[0]).toBe('Story,Type,Reference,Link,Status,Points,Votes,Agreement %,Rounds,Time (s),Why');
+    expect(lines[0]).toBe('Story,Type,Reference,Link,Status,Points,Votes,Agreement %,Rounds,Time (s),Why,Needs info');
     expect(lines).toHaveLength(3);
   });
 

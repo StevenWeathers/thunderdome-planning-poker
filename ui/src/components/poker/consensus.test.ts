@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countedVotes, getConsensus, parsePoints, sumPoints } from './consensus';
+import { countedVotes, findOutliers, getConsensus, parsePoints, sumPoints } from './consensus';
 
 const points = ['1', '2', '3', '5', '8', '?', '☕️'];
 const vote = (warriorId: string, v: string) => ({ warriorId, vote: v });
@@ -79,5 +79,29 @@ describe('sumPoints', () => {
 
   it('avoids floating point noise', () => {
     expect(sumPoints([{ points: '0.1' }, { points: '0.2' }])).toBe(0.3);
+  });
+});
+
+describe('findOutliers', () => {
+  it('names the lowest and the highest vote', () => {
+    const votes = [vote('a', '1'), vote('b', '3'), vote('c', '3'), vote('d', '8'), vote('e', '1')];
+    expect(findOutliers(votes, points, [])).toEqual({
+      low: { value: '1', voterIds: ['a', 'e'] },
+      high: { value: '8', voterIds: ['d'] },
+    });
+  });
+
+  it('leaves out "?", the coffee card and spectators', () => {
+    const votes = [vote('a', '?'), vote('b', '☕️'), vote('c', '2'), vote('d', '5'), vote('s', '8')];
+    expect(findOutliers(votes, points, [{ id: 's', spectator: true }])).toEqual({
+      low: { value: '2', voterIds: ['c'] },
+      high: { value: '5', voterIds: ['d'] },
+    });
+  });
+
+  it('has none when everyone voted the same or nobody gave an estimate', () => {
+    expect(findOutliers([vote('a', '3'), vote('b', '3')], points, [])).toBeNull();
+    expect(findOutliers([vote('a', '?')], points, [])).toBeNull();
+    expect(findOutliers([], points, [])).toBeNull();
   });
 });

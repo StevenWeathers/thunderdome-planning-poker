@@ -125,4 +125,11 @@ describe('PokerStories', () => {
     await expect.element(page.getByTestId('plan-menu-edit')).toBeVisible();
     await expect.element(page.getByTestId('plan-menu-activate')).toBeVisible();
   });
+
+  it('marks a story that needs more information, with what is missing', async () => {
+    setup({ plans: [plan('a', { needsInfo: true, needsInfoNote: 'API spec' }), plan('b')] });
+
+    await expect.element(page.getByTestId('plan-needs-info')).toHaveTextContent('API spec');
+    expect(page.getByTestId('plan-needs-info').elements()).toHaveLength(1);
+  });
 });

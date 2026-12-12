@@ -342,6 +342,27 @@ func (s *Service) StoryRationale(ctx context.Context, pokerID string, userID str
 	return nil, msg, nil, false
 }
 
+// StoryNeedsInfo handles the facilitator marking a story as needing more information, or clearing the mark
+func (s *Service) StoryNeedsInfo(ctx context.Context, pokerID string, userID string, eventValue string) (any, []byte, error, bool) {
+	var p struct {
+		ID        string `json:"planId"`
+		NeedsInfo bool   `json:"needsInfo"`
+		Note      string `json:"note"`
+	}
+	if err := json.Unmarshal([]byte(eventValue), &p); err != nil {
+		return nil, nil, err, false
+	}
+
+	stories, err := s.PokerService.SetStoryNeedsInfo(pokerID, p.ID, p.NeedsInfo, p.Note)
+	if err != nil {
+		return nil, nil, err, false
+	}
+	updatedStories, _ := json.Marshal(stories)
+	msg := wshub.CreateSocketEvent("plan_revised", string(updatedStories), "")
+
+	return nil, msg, nil, false
+}
+
 // StoryDelete handles deleting a story
 func (s *Service) StoryDelete(ctx context.Context, pokerID string, userID string, eventValue string) (any, []byte, error, bool) {
 	plans, err := s.PokerService.DeleteStory(pokerID, eventValue)

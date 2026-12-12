@@ -752,6 +752,12 @@ const en: BaseTranslation = {
   pokerDiscussionNotesOptional: 'Discussion notes (optional)',
   pokerFinalRationale: 'Why this value (optional)',
   pokerFinalRationaleShown: 'Why this value',
+  pokerNeedsInfo: 'Needs more info',
+  pokerNeedsInfoNote: 'What is missing (optional)',
+  pokerOutlierPrompt:
+    'Start with {low} (voted {lowVote}) and {high} (voted {highVote}): ask them to explain their votes first',
+  pokerOutlierPromptAnonymous:
+    'Start with the lowest vote ({lowVote}) and the highest ({highVote}): ask for the reasons behind them first',
   pokerNotesEmpty: 'No discussion notes yet',
   pokerSaveNotes: 'Save notes',
   pokerSaveRationale: 'Save reason',

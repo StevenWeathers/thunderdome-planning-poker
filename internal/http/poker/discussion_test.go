@@ -2,6 +2,7 @@ package poker
 
 import (
 	"context"
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -28,6 +29,11 @@ func (s *discussionStub) SetVoteComment(_ string, _ string, _ string, comment st
 
 func (s *discussionStub) SetStoryNotes(_ string, _ string, notes string) ([]*thunderdome.Story, error) {
 	s.calls = append(s.calls, "notes:"+notes)
+	return []*thunderdome.Story{}, s.err
+}
+
+func (s *discussionStub) SetStoryNeedsInfo(_ string, _ string, needsInfo bool, note string) ([]*thunderdome.Story, error) {
+	s.calls = append(s.calls, fmt.Sprintf("needsinfo:%t:%s", needsInfo, note))
 	return []*thunderdome.Story{}, s.err
 }
 
@@ -91,6 +97,11 @@ func TestDiscussionEvents(t *testing.T) {
 				return s.StoryRationale
 			},
 			calls: []string{"rationale:because"}},
+		{name: "a story needing information", value: `{"planId":"s","needsInfo":true,"note":"api spec"}`,
+			event: func(s *Service) func(context.Context, string, string, string) (any, []byte, error, bool) {
+				return s.StoryNeedsInfo
+			},
+			calls: []string{"needsinfo:true:api spec"}},
 		{name: "not json", value: `nope`,
 			event: func(s *Service) func(context.Context, string, string, string) (any, []byte, error, bool) {
 				return s.StoryNotes

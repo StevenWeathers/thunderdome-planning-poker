@@ -3003,6 +3003,28 @@ type RootTranslation = {
 	 */
 	pokerFinalRationaleShown: string
 	/**
+	 * N​e​e​d​s​ ​m​o​r​e​ ​i​n​f​o
+	 */
+	pokerNeedsInfo: string
+	/**
+	 * W​h​a​t​ ​i​s​ ​m​i​s​s​i​n​g​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	pokerNeedsInfoNote: string
+	/**
+	 * S​t​a​r​t​ ​w​i​t​h​ ​{​l​o​w​}​ ​(​v​o​t​e​d​ ​{​l​o​w​V​o​t​e​}​)​ ​a​n​d​ ​{​h​i​g​h​}​ ​(​v​o​t​e​d​ ​{​h​i​g​h​V​o​t​e​}​)​:​ ​a​s​k​ ​t​h​e​m​ ​t​o​ ​e​x​p​l​a​i​n​ ​t​h​e​i​r​ ​v​o​t​e​s​ ​f​i​r​s​t
+	 * @param {unknown} high
+	 * @param {unknown} highVote
+	 * @param {unknown} low
+	 * @param {unknown} lowVote
+	 */
+	pokerOutlierPrompt: RequiredParams<'high' | 'highVote' | 'low' | 'lowVote'>
+	/**
+	 * S​t​a​r​t​ ​w​i​t​h​ ​t​h​e​ ​l​o​w​e​s​t​ ​v​o​t​e​ ​(​{​l​o​w​V​o​t​e​}​)​ ​a​n​d​ ​t​h​e​ ​h​i​g​h​e​s​t​ ​(​{​h​i​g​h​V​o​t​e​}​)​:​ ​a​s​k​ ​f​o​r​ ​t​h​e​ ​r​e​a​s​o​n​s​ ​b​e​h​i​n​d​ ​t​h​e​m​ ​f​i​r​s​t
+	 * @param {unknown} highVote
+	 * @param {unknown} lowVote
+	 */
+	pokerOutlierPromptAnonymous: RequiredParams<'highVote' | 'lowVote'>
+	/**
 	 * N​o​ ​d​i​s​c​u​s​s​i​o​n​ ​n​o​t​e​s​ ​y​e​t
 	 */
 	pokerNotesEmpty: string
@@ -16380,6 +16402,22 @@ export type TranslationFunctions = {
 	 * Why this value
 	 */
 	pokerFinalRationaleShown: () => LocalizedString
+	/**
+	 * Needs more info
+	 */
+	pokerNeedsInfo: () => LocalizedString
+	/**
+	 * What is missing (optional)
+	 */
+	pokerNeedsInfoNote: () => LocalizedString
+	/**
+	 * Start with {low} (voted {lowVote}) and {high} (voted {highVote}): ask them to explain their votes first
+	 */
+	pokerOutlierPrompt: (arg: { high: unknown, highVote: unknown, low: unknown, lowVote: unknown }) => LocalizedString
+	/**
+	 * Start with the lowest vote ({lowVote}) and the highest ({highVote}): ask for the reasons behind them first
+	 */
+	pokerOutlierPromptAnonymous: (arg: { highVote: unknown, lowVote: unknown }) => LocalizedString
 	/**
 	 * No discussion notes yet
 	 */

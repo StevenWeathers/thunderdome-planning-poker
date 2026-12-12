@@ -4,14 +4,15 @@
   import { scaleLinear } from 'd3-scale';
   import { TriangleAlert } from '@lucide/svelte';
   import LL from '../../i18n/i18n-svelte';
-  import { getConsensus, countedVotes } from './consensus';
+  import { getConsensus, countedVotes, findOutliers } from './consensus';
 
-  /** @type {{votes?: any, pointValues?: any, users?: any, averageRounding?: string}} */
+  /** @type {{votes?: any, pointValues?: any, users?: any, averageRounding?: string, hideVoterIdentity?: boolean}} */
   let {
     votes = [],
     pointValues = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '?'],
     users = [],
     averageRounding = 'ceil',
+    hideVoterIdentity = false,
   } = $props();
   let chartData = $state([]);
   let consensusValue = $state('');
@@ -103,6 +104,10 @@
     return count > 0 ? Math.max(scaledHeight, minHeight) : 0;
   }
 
+  // under this agreement the lowest and the highest vote are asked to explain themselves first
+  const OUTLIER_BELOW = 60;
+  let outliers = $derived(consensusPercentage < OUTLIER_BELOW ? findOutliers(votes, pointValues, users) : null);
+  const voterNames = (ids) => ids.map(id => userMap[id] || 'Unknown').join(', ');
   let averageOrMedian = $derived(getAverageOrMedian(votes, pointValues) || 'N/A');
 </script>
 
@@ -179,5 +184,20 @@
     <div class="mt-4 text-center text-yellow-800 dark:text-yellow-400" data-testid="voteresult-discussion">
       <span class="text-2xl me-2"><TriangleAlert class="inline-block" /></span> {$LL.lowConsensus()}
     </div>
+  {/if}
+
+  {#if outliers}
+    <p class="mt-2 text-center text-gray-800 dark:text-gray-200" data-testid="voteresult-outliers">
+      {#if hideVoterIdentity}
+        {$LL.pokerOutlierPromptAnonymous({ lowVote: outliers.low.value, highVote: outliers.high.value })}
+      {:else}
+        {$LL.pokerOutlierPrompt({
+          low: voterNames(outliers.low.voterIds),
+          lowVote: outliers.low.value,
+          high: voterNames(outliers.high.voterIds),
+          highVote: outliers.high.value,
+        })}
+      {/if}
+    </p>
   {/if}
 </div>

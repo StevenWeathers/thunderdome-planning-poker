@@ -2,7 +2,7 @@
   import { dndzone, SHADOW_ITEM_MARKER_PROPERTY_NAME } from 'svelte-dnd-action';
   import HollowButton from '../global/HollowButton.svelte';
   import LL from '../../i18n/i18n-svelte';
-  import { Ban, ChevronDown, ChevronsDown, ChevronsUp, ChevronUp, EllipsisVertical, ExternalLink, Grip } from '@lucide/svelte';
+  import { Ban, ChevronDown, CircleHelp, ChevronsDown, ChevronsUp, ChevronUp, EllipsisVertical, ExternalLink, Grip } from '@lucide/svelte';
   import SubMenu from '../global/SubMenu.svelte';
   import SubMenuItem from '../global/SubMenuItem.svelte';
   import TextInput from '../forms/TextInput.svelte';
@@ -378,6 +378,7 @@
             </div>
 
             <span data-testid="plan-name" class="flex-1">{plan.name}</span>
+            {@render needsInfoBadge(plan)}
           </div>
         </div>
 
@@ -485,6 +486,7 @@
             {#if plan.referenceId}[{plan.referenceId}]&nbsp;{/if}
             <PriorityIcon class="inline-block w-6 h-6" />
             <span data-testid="plan-name">{plan.name}</span>
+            {@render needsInfoBadge(plan)}
           </div>
           <div class="lg:flex-none text-right">
             {#if plan.points !== ''}
@@ -561,6 +563,19 @@
   />
 {/if}
 
+{#snippet needsInfoBadge(plan)}
+  {#if plan.needsInfo}
+    <span
+      class="inline-flex items-center gap-1 rounded border border-yellow-500 px-2 text-sm font-semibold text-yellow-800 dark:text-yellow-400"
+      title={plan.needsInfoNote}
+      data-testid="plan-needs-info"
+    >
+      <CircleHelp class="h-4 w-4" aria-hidden="true" />
+      {$LL.pokerNeedsInfo()}{plan.needsInfoNote ? `: ${plan.needsInfoNote}` : ''}
+    </span>
+  {/if}
+{/snippet}
+
 {#if showViewPlan}
   <ViewPlan
     togglePlanView={togglePlanView(null)}
@@ -579,6 +594,8 @@
     onSaveNotes={notes => sendSocketEvent('story_notes', JSON.stringify({ planId: selectedPlan.id, notes }))}
     onSaveRationale={rationale =>
       sendSocketEvent('story_rationale', JSON.stringify({ planId: selectedPlan.id, rationale }))}
+    onSaveNeedsInfo={(needsInfo, note) =>
+      sendSocketEvent('story_needs_info', JSON.stringify({ planId: selectedPlan.id, needsInfo, note }))}
   />
 {/if}
 

@@ -132,6 +132,10 @@ type Story struct {
 	Notes string `json:"notes"`
 	// FinalRationale is why the story was given its points
 	FinalRationale string `json:"finalRationale"`
+	// NeedsInfo marks a story the team can't point yet for want of information
+	NeedsInfo bool `json:"needsInfo"`
+	// NeedsInfoNote says what is missing
+	NeedsInfoNote string `json:"needsInfoNote"`
 }
 
 type EstimationScale struct {
@@ -178,6 +182,8 @@ const (
 	PokerVoteCommentMaxLength = 280
 	// PokerFinalRationaleMaxLength is the most characters of the reason a story was given its points
 	PokerFinalRationaleMaxLength = 500
+	// PokerNeedsInfoNoteMaxLength is the most characters of the note on what a story is missing
+	PokerNeedsInfoNoteMaxLength = 140
 	// PokerStoryNotesMaxLength is the most characters of a story's discussion notes, as stored
 	PokerStoryNotesMaxLength = 20000
 )

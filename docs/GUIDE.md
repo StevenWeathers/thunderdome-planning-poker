@@ -372,6 +372,16 @@ Record why a round went the way it did:
 Notes and the reason for the points are shown to everyone in the story's details. Creating a new game from this one
 doesn't carry them over.
 
+#### Estimation aids
+
+- **Who explains first:** when the votes are revealed and agreement is under 60%, the results name the lowest and the
+  highest vote and who cast them, so they can explain first. With **hide voter identity** it shows only the votes, no
+  names. "?" and the coffee card are not counted, nor are spectators.
+- **Needs more info:** a facilitator can mark a story as missing information, with an optional note of up to 140
+  characters, from the story's details or the discussion panel under the results. The mark shows in the story list and
+  in the exports (a note, or a check mark without one). It doesn't stop the story being pointed, and the facilitator
+  clears it. Creating a new game from this one doesn't carry it over.
+
 #### Game summary and export
 
 An ended game shows a **Game summary** above its stories, to everyone in the game: how many stories were pointed,
@@ -379,7 +389,8 @@ skipped and not pointed, the total points, the three stories with the least agre
 agreed on) and the three whose rounds took the longest.
 
 **Download CSV** and **Copy as markdown** export one row per story: name, type, reference ID, link, status, final points,
-vote distribution (such as `3×2, 5×1`), agreement, number of rounds, time spent and the reason the points were chosen.
+vote distribution (such as `3×2, 5×1`), agreement, number of rounds, time spent, the reason the points were chosen and
+what a story needs, when marked.
 Facilitators can also export while a game is running, from the game settings menu. The export is built in your browser
 from the game you have open.
 

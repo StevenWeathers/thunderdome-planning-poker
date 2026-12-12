@@ -46,6 +46,36 @@ export function getConsensus(votes: ConsensusVote[], pointValues: string[], user
   return { value, count, total, percentage: total > 0 ? Math.round((count / total) * 100) : 0 };
 }
 
+export interface Outliers {
+  low: { value: string; voterIds: string[] };
+  high: { value: string; voterIds: string[] };
+}
+
+// The lowest and the highest estimate and who voted them, to ask for their reasons first. "?" and the coffee card are
+// not estimates. Null when the counted votes hold fewer than two different estimates. pointValues are in ascending order.
+export function findOutliers(votes: ConsensusVote[], pointValues: string[], users: ConsensusUser[]): Outliers | null {
+  const estimates = countedVotes(votes, users).filter(
+    v => pointValues.includes(v.vote) && !NON_ESTIMATES.includes(v.vote),
+  );
+  if (estimates.length === 0) {
+    return null;
+  }
+
+  const indexes = estimates.map(v => pointValues.indexOf(v.vote));
+  const lowIndex = Math.min(...indexes);
+  const highIndex = Math.max(...indexes);
+  if (lowIndex === highIndex) {
+    return null;
+  }
+
+  const side = (index: number) => ({
+    value: pointValues[index],
+    voterIds: estimates.filter(v => pointValues.indexOf(v.vote) === index).map(v => v.warriorId),
+  });
+
+  return { low: side(lowIndex), high: side(highIndex) };
+}
+
 // Parses a story's points for totalling; "1/2" is 0.5, anything non numeric is NaN.
 export function parsePoints(points: string): number {
   if (points === '1/2') {

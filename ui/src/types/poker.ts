@@ -46,6 +46,10 @@ export type PokerStory = {
   notes?: string;
   /** why the story was given its points */
   finalRationale?: string;
+  /** the story lacks information to be pointed */
+  needsInfo?: boolean;
+  /** what is missing */
+  needsInfoNote?: string;
 };
 
 export type PokerStoryVote = {

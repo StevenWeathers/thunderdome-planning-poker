@@ -66,6 +66,8 @@ type PokerDataSvc interface {
 	SetVoteComment(pokerID string, userID string, storyID string, comment string) ([]*thunderdome.Story, error)
 	// SetStoryNotes saves the discussion notes of a story
 	SetStoryNotes(pokerID string, storyID string, notes string) ([]*thunderdome.Story, error)
+	// SetStoryNeedsInfo marks a story as needing more information, with a note on what is missing
+	SetStoryNeedsInfo(pokerID string, storyID string, needsInfo bool, note string) ([]*thunderdome.Story, error)
 	// SetFinalRationale saves why a story was given its points
 	SetFinalRationale(pokerID string, storyID string, rationale string) ([]*thunderdome.Story, error)
 	// RetractVote retracts a user's vote for a story in a poker game
@@ -159,6 +161,7 @@ func New(
 		"revise_plan":            s.StoryRevise,
 		"story_notes":            s.StoryNotes,
 		"story_rationale":        s.StoryRationale,
+		"story_needs_info":       s.StoryNeedsInfo,
 		"burn_plan":              s.StoryDelete,
 		"story_arrange":          s.StoryArrange,
 		"activate_plan":          s.StoryActivate,
@@ -179,6 +182,7 @@ func New(
 			"revise_plan":            {},
 			"story_notes":            {},
 			"story_rationale":        {},
+			"story_needs_info":       {},
 			"burn_plan":              {},
 			"story_arrange":          {},
 			"activate_plan":          {},
