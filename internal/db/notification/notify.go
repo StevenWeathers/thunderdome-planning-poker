@@ -64,6 +64,11 @@ func itemAudience(users string, userID string, ref string) string {
 		WHERE i.id = ` + ref + ` AND ` + project.Active + ` AND (` + users + `.type = 'ADMIN' OR ` + project.VisibleTo(userID) + `))`
 }
 
+// projectAudience is everyone who can open the project, and admins, unless the project is archived
+func projectAudience(users string, userID string, ref string) string {
+	return `EXISTS (SELECT 1 FROM thunderdome.project WHERE project.id = ` + ref + ` AND ` + project.Active + ` AND (` + users + `.type = 'ADMIN' OR ` + project.VisibleTo(userID) + `))`
+}
+
 // audienceOf gets who may be told of a notice of the type
 func audienceOf(notificationType string) (audience, error) {
 	switch {
@@ -75,6 +80,8 @@ func audienceOf(notificationType string) (audience, error) {
 		return checkinAudience, nil
 	case slices.Contains(thunderdome.ItemNotificationTypes, notificationType):
 		return itemAudience, nil
+	case slices.Contains(thunderdome.ProjectNotificationTypes, notificationType):
+		return projectAudience, nil
 	default:
 		return nil, fmt.Errorf("no audience for notification type %q", notificationType)
 	}

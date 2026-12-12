@@ -34,6 +34,9 @@
     on_track: $LL.roadmapHealthOnTrack(),
     at_risk: $LL.roadmapHealthAtRisk(),
     off_track: $LL.roadmapHealthOffTrack(),
+    completed: $LL.roadmapHealthCompleted(),
+    on_hold: $LL.roadmapHealthOnHold(),
+    cancelled: $LL.roadmapHealthCancelled(),
   });
 
   function load() {

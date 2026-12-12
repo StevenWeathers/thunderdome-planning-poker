@@ -130,3 +130,19 @@ func TestRoadmapSavedViewInputNormalize(t *testing.T) {
 		})
 	}
 }
+
+func TestValidHealth(t *testing.T) {
+	for _, health := range []string{
+		RoadmapHealthOnTrack, RoadmapHealthAtRisk, RoadmapHealthOffTrack, RoadmapHealthCompleted, RoadmapHealthOnHold,
+		RoadmapHealthCancelled,
+	} {
+		assert.True(t, ValidHealth(health), health)
+		assert.NoError(t, (&RoadmapUpdateInput{Health: health}).Normalize(), health)
+		assert.NoError(t, (&ProjectUpdateInput{Health: health}).Normalize(), health)
+	}
+	for _, health := range []string{"", "ON_TRACK", "done", "paused"} {
+		assert.False(t, ValidHealth(health), health)
+		assert.ErrorIs(t, (&RoadmapUpdateInput{Health: health}).Normalize(), ErrRoadmapUpdateInvalid)
+		assert.ErrorIs(t, (&ProjectUpdateInput{Health: health}).Normalize(), ErrProjectUpdateInvalid)
+	}
+}

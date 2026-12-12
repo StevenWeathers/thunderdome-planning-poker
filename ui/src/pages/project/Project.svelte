@@ -7,6 +7,7 @@
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import ProjectDetails from '../../components/project/ProjectDetails.svelte';
   import ProjectOverviewWork from '../../components/project/ProjectOverviewWork.svelte';
+  import ProjectHealth from '../../components/project/ProjectHealth.svelte';
   import ProjectIntakeForms from '../../components/project/ProjectIntakeForms.svelte';
   import ProjectSessionList from '../../components/project/ProjectSessionList.svelte';
   import { loadSessionTeams, type SessionKind } from '../../components/project/projectSessions';
@@ -93,6 +94,7 @@
     {/if}
 
     {#if ready}
+      <ProjectHealth {projectId} {xfetch} {notifications} canManage={(meta.canManage || isAdmin) && !meta.archivedAt} />
       <ProjectOverviewWork {projectId} {xfetch} {notifications} />
       {#if meta.paid !== false}
         <ProjectIntakeForms {projectId} {xfetch} {notifications} />

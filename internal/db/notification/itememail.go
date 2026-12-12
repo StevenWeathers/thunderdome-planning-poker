@@ -70,7 +70,7 @@ func (s *Service) ItemEmailClaim(
 			RETURNING n.id, n.user_id, n.type, n.reference_id, n.data
 		)
 		SELECT c.id, c.type, u.name, u.email, COALESCE(actor.name, ''), COALESCE(i.id::text, ''), COALESCE(i.item_key, ''),
-			COALESCE(i.title, ''), COALESCE(project.id::text, ''), COALESCE(project.name, ''),
+			COALESCE(i.title, ''), COALESCE(project.id::text, hp.id::text, ''), COALESCE(project.name, hp.name, ''),
 			COALESCE(c.data->>'status', ''), COALESCE(r.id::text, ''), COALESCE(r.name, ''), COALESCE(c.data->>'health', ''),
 			COALESCE(c.data->>'projectId', ''), COALESCE(c.data->>'teamId', ''), COALESCE(c.data->>'departmentId', ''),
 			COALESCE(c.data->>'organizationId', ''),
@@ -87,11 +87,13 @@ func (s *Service) ItemEmailClaim(
 		LEFT JOIN thunderdome.storyboard_story story ON story.id = NULLIF(c.data->>'storyId', '')::uuid AND story.storyboard_id = sb.id
 		LEFT JOIN thunderdome.team tm ON tm.id = c.reference_id AND c.type = ANY($8::text[])
 		LEFT JOIN thunderdome.retro rt ON rt.id = c.reference_id AND c.type = ANY($9::text[])
+		LEFT JOIN thunderdome.project hp ON hp.id = c.reference_id AND c.type = ANY($11::text[])
 		LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(c.data->>'actorId', '')::uuid
 		WHERE u.disabled IS NOT TRUE AND COALESCE(u.email, '') <> ''
 			AND ((i.id IS NOT NULL AND `+itemAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (r.id IS NOT NULL AND (u.type = 'ADMIN' OR c.user_id IN (`+roadmapAdmins+`)
 					OR `+roadmapReader("c.user_id")+`))
+				OR (hp.id IS NOT NULL AND `+projectAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (sb.id IS NOT NULL AND `+storyboardAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (tm.id IS NOT NULL AND `+checkinAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (rt.id IS NOT NULL AND `+retroAudience("u", "c.user_id", "c.reference_id")+`))
@@ -99,9 +101,10 @@ func (s *Service) ItemEmailClaim(
 		maxAttempts, fmt.Sprintf("%d seconds", int(retryDelay.Seconds())), limit,
 		append(slices.Concat(thunderdome.ItemNotificationTypes, thunderdome.StoryboardNotificationTypes,
 			thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes),
-			thunderdome.NotificationTypeRoadmapHealth), itemEmailMaxAge,
+			thunderdome.NotificationTypeRoadmapHealth, thunderdome.NotificationTypeProjectHealth), itemEmailMaxAge,
 		thunderdome.NotificationTypeRoadmapHealth, thunderdome.StoryboardNotificationTypes,
 		thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ItemNotificationTypes,
+		thunderdome.ProjectNotificationTypes,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("item email claim query error: %w", err)

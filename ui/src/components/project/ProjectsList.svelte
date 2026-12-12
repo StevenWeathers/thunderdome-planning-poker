@@ -1,6 +1,7 @@
 <script lang="ts">
   import Table from '../table/Table.svelte';
   import Badge from '../global/Badge.svelte';
+  import RoadmapHealthBadge from '../roadmap/RoadmapHealthBadge.svelte';
   import HeadCol from '../table/HeadCol.svelte';
   import TableRow from '../table/TableRow.svelte';
   import RowCol from '../table/RowCol.svelte';
@@ -19,6 +20,7 @@
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
+  import type { RoadmapHealth } from '../../types/roadmap';
 
   interface Props {
     xfetch: ApiClient;
@@ -58,6 +60,7 @@
     ownerOrganizationName?: string;
     createdAt: string;
     archivedAt?: string | null;
+    health?: RoadmapHealth;
   }
 
   let {
@@ -269,6 +272,9 @@
                   <span data-testid="project-name">{project.name}</span>
                   {#if project.archivedAt}
                     <Badge label={$LL.projectArchived()} color="indigo" testId="project-archived" class="ms-2" />
+                  {/if}
+                  {#if project.health}
+                    <RoadmapHealthBadge health={project.health} class="ms-2" />
                   {/if}
                   {#if !project.teamId}
                     <Badge

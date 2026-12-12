@@ -19,7 +19,9 @@ type Service struct {
 
 const projectColumns = `id, project_key, name, COALESCE(description, ''), organization_id, department_id, team_id,
 	created_at, updated_at, is_public, archived_at, archived_by,
-	COALESCE((SELECT u.name FROM thunderdome.users u WHERE u.id = project.archived_by), '')`
+	COALESCE((SELECT u.name FROM thunderdome.users u WHERE u.id = project.archived_by), ''),
+	COALESCE((SELECT pu.health FROM thunderdome.project_update pu WHERE pu.project_id = project.id
+		ORDER BY pu.created_at DESC, pu.id LIMIT 1), '')`
 
 type rowScanner interface {
 	Scan(dest ...any) error
@@ -28,7 +30,7 @@ type rowScanner interface {
 func scanProject(row rowScanner, p *thunderdome.Project, extra ...any) error {
 	return row.Scan(append([]any{
 		&p.ID, &p.ProjectKey, &p.Name, &p.Description, &p.OrganizationID, &p.DepartmentID, &p.TeamID,
-		&p.CreatedAt, &p.UpdatedAt, &p.IsPublic, &p.ArchivedAt, &p.ArchivedBy, &p.ArchivedByName,
+		&p.CreatedAt, &p.UpdatedAt, &p.IsPublic, &p.ArchivedAt, &p.ArchivedBy, &p.ArchivedByName, &p.Health,
 	}, extra...)...)
 }
 

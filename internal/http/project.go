@@ -112,6 +112,10 @@ func (s *Service) projectFailure(w http.ResponseWriter, r *http.Request, action 
 		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrProjectInviteNotFound.Error()))
 	case errors.Is(err, thunderdome.ErrProjectKeyImmutable):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrProjectKeyImmutable.Error()))
+	case errors.Is(err, thunderdome.ErrProjectUpdateInvalid):
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrProjectUpdateInvalid.Error()))
+	case errors.Is(err, thunderdome.ErrProjectUpdateNotFound):
+		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrProjectUpdateNotFound.Error()))
 	case errors.Is(err, thunderdome.ErrProjectArchived):
 		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrProjectArchived.Error()))
 	case errors.Is(err, thunderdome.ErrProjectKeyExists):

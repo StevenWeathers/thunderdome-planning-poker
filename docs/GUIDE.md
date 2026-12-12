@@ -120,14 +120,15 @@ Admins are also notified when a support ticket is submitted, and when another ad
 **View Ticket** button.
 
 Admins of a project, team, department or organization are also notified when someone else changes the health of one of
-its roadmaps, from **On track**, **At risk** or **Off track** to another. A first update saying **On track** is not news.
-Anyone who can see a roadmap can **Follow updates** on it, to be notified of every status update posted, whether the
-health changed or not. The notification names the roadmap and leads to it, and lasts while you can still see the roadmap.
+its roadmaps and projects, from one status to another (**On track**, **At risk**, **Off track**, **Completed**,
+**On hold** or **Cancelled**). A first update saying **On track** is not news. Anyone who can see a roadmap or a project
+can **Follow updates** on it, to be notified of every status update posted, whether the health changed or not. The
+notification names the roadmap or project and leads to it, and lasts while you can still see it.
 
 A notification stays unread until you open it or mark it read. Select one or more to mark them read or unread, or to
 dismiss them.
 
-Work item notifications (assigned, mentioned, replies and changes to items you watch), mentions and replies in storyboard story and team check-in comments, mentions and replies in retro comments, and status updates on roadmaps you
+Work item notifications (assigned, mentioned, replies and changes to items you watch), mentions and replies in storyboard story and team check-in comments, mentions and replies in retro comments, and status updates on roadmaps and projects you
 follow or administer, can also be emailed. An admin turns this on with `config.item_email_notifications` and SMTP, see
 [Configuration](CONFIGURATION.md). Then, on the **Notifications** tab of your [Profile](#profile), choose which of the
 five work item and roadmap kinds you want by email. They are all on until you turn them off. Only a verified email
@@ -1240,6 +1241,23 @@ before archiving.
   department or team, and at `/api/projects/{projectId}/archive` for project admins. The project list endpoints take
   `archived=true` to include archived projects, and leave them out by default.
 
+### Project status updates
+
+Admins of a project, and of the team, department or organization that owns it, can post a status update on the
+**Project** overview page: a health, one of **On track**, **At risk**, **Off track**, **Completed**, **On hold** or
+**Cancelled**, and a note of up to 2000 characters. Everyone who can open the project can read them. It is free.
+
+- The latest update is the project's health. It shows on the overview page, as a badge on the project lists and on
+  **My projects**. **Show all updates** lists the earlier ones, newest first. A project with no update has no health.
+- Updates are posted, not edited. An admin can delete one, and the health falls back to the update before it.
+- **Follow updates** (anyone who can open the project) notifies you of every update posted, in the app and, if you chose
+  that on the Notifications tab of your Profile, by email. **Stop following** ends it. Admins of the project and of its
+  owner are told, without following, when an update changes the health. A first update saying **On track** is not news.
+- An archived project can be read but takes no new updates.
+- Through the [API](#api-access), `GET` and `POST` `/api/projects/{projectId}/updates`, `DELETE`
+  `/api/projects/{projectId}/updates/{updateId}`, and `GET`, `PUT` and `DELETE` `/api/projects/{projectId}/watch`. The
+  project has a `health`.
+
 ### Workload across projects
 
 Admins of a standalone team, a department or an organization can see the work planned across its projects, to tell where
@@ -1806,7 +1824,8 @@ department or organization brings together work from several projects. Roadmaps 
 - **Dependencies.** Where one work item on the roadmap **blocks** another, an arrow runs from the end of the blocker to
   the start of the blocked item. It is red, with a warning in the list, when the blocker is not done and ends after the
   other starts. Only links between work you can open are drawn. Links themselves are added on the work item.
-- **Health.** An admin can post a status update on a roadmap: **On track**, **At risk** or **Off track**, with a note.
+- **Health.** An admin can post a status update on a roadmap: **On track**, **At risk**, **Off track**, **Completed**,
+  **On hold** or **Cancelled**, with a note.
   The latest update is the roadmap's health, shown on the roadmap and in the list of roadmaps. The roadmap shows the
   latest update, and **Show all updates** lists the earlier ones, newest first.
 - **Follow updates** (anyone who can see the roadmap) notifies you of every status update posted, in the app and, if you

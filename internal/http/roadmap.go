@@ -663,7 +663,7 @@ func (s *Service) handleGetRoadmapEvents(pathName string) http.HandlerFunc {
 // handleRoadmapUpdatePost posts a status update on a roadmap
 //
 //	@Summary		Post Roadmap Update
-//	@Description	posts how a roadmap is going: on_track, at_risk or off_track, with a note. For admins.
+//	@Description	posts how a roadmap is going: on_track, at_risk, off_track, completed, on_hold or cancelled, with a note. For admins.
 //	@Tags			roadmap
 //	@Produce		json
 //	@Param			roadmapId	path		string						true	"the roadmap ID"

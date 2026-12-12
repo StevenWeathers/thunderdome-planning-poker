@@ -121,11 +121,31 @@ export const notificationTypes: Record<string, NotificationType> = {
           on_track: LL.roadmapHealthOnTrack(),
           at_risk: LL.roadmapHealthAtRisk(),
           off_track: LL.roadmapHealthOffTrack(),
+          completed: LL.roadmapHealthCompleted(),
+          on_hold: LL.roadmapHealthOnHold(),
+          cancelled: LL.roadmapHealthCancelled(),
         }[data.health] ?? data.health;
 
       return LL.notificationRoadmapHealth({ actor: data.actor || LL.commentDeletedUser(), health });
     },
     href: ({ referenceId, data }) => `${roadmapOwner(data).route}/${referenceId}`,
+  },
+  // the project's name is shown below the message
+  PROJECT_HEALTH: {
+    message: (LL, _, data) => {
+      const health =
+        {
+          on_track: LL.roadmapHealthOnTrack(),
+          at_risk: LL.roadmapHealthAtRisk(),
+          off_track: LL.roadmapHealthOffTrack(),
+          completed: LL.roadmapHealthCompleted(),
+          on_hold: LL.roadmapHealthOnHold(),
+          cancelled: LL.roadmapHealthCancelled(),
+        }[data.health] ?? data.health;
+
+      return LL.notificationProjectHealth({ actor: data.actor || LL.commentDeletedUser(), health });
+    },
+    href: ({ referenceId }) => `${appRoutes.projects}/${referenceId}`,
   },
   SUPPORT_TICKET_NEW: supportTicket((LL, name) => LL.notificationNewSupportTicket({ name })),
   SUPPORT_TICKET_ASSIGNED: supportTicket((LL, name) => LL.notificationSupportTicketAssigned({ name })),

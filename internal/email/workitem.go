@@ -44,7 +44,7 @@ func itemEmailSummary(n thunderdome.QueuedItemEmail) string {
 	}
 }
 
-// roadmapHealthName is how a roadmap's health reads in an email
+// roadmapHealthName is how the health of a roadmap or a project reads in an email
 func roadmapHealthName(health string) string {
 	switch health {
 	case thunderdome.RoadmapHealthOnTrack:
@@ -53,6 +53,12 @@ func roadmapHealthName(health string) string {
 		return "At risk"
 	case thunderdome.RoadmapHealthOffTrack:
 		return "Off track"
+	case thunderdome.RoadmapHealthCompleted:
+		return "Completed"
+	case thunderdome.RoadmapHealthOnHold:
+		return "On hold"
+	case thunderdome.RoadmapHealthCancelled:
+		return "Cancelled"
 	default:
 		return health
 	}
@@ -113,11 +119,50 @@ func (s *Service) sendRoadmapNotification(n thunderdome.QueuedItemEmail) error {
 	return s.send(n.UserName, n.UserEmail, n.RoadmapName, emailBody)
 }
 
+// sendProjectNotification emails a person about a status update on a project
+func (s *Service) sendProjectNotification(n thunderdome.QueuedItemEmail) error {
+	actor := n.Actor
+	if actor == "" {
+		actor = "Someone"
+	}
+	emailBody, err := s.generateBody(
+		hermes.Body{
+			Name: n.UserName,
+			Intros: []string{
+				fmt.Sprintf("%s posted a status update on the project %s: %s.", actor, n.ProjectName,
+					roadmapHealthName(n.Health)),
+			},
+			Actions: []hermes.Action{
+				{
+					Instructions: "Open the project to read the update.",
+					Button: hermes.Button{
+						Color: "#22BC66",
+						Text:  "View Project",
+						Link:  s.Config.AppURL + "projects/" + n.ProjectID,
+					},
+				},
+			},
+			Outros: []string{
+				"You get this email because of your Thunderdome notification settings. " +
+					"Choose what you are emailed about on your profile: " + s.Config.AppURL + notificationSettingsPath,
+			},
+		},
+	)
+	if err != nil {
+		return fmt.Errorf("generate project email error: %w", err)
+	}
+
+	return s.send(n.UserName, n.UserEmail, n.ProjectName, emailBody)
+}
+
 // SendItemNotification emails a person about something that happened to a work item, with links to the item and to
 // where they choose what they are emailed about
 func (s *Service) SendItemNotification(n thunderdome.QueuedItemEmail) error {
 	if n.Type == thunderdome.NotificationTypeRoadmapHealth {
 		return s.sendRoadmapNotification(n)
+	}
+	if n.Type == thunderdome.NotificationTypeProjectHealth {
+		return s.sendProjectNotification(n)
 	}
 	if slices.Contains(thunderdome.StoryboardNotificationTypes, n.Type) {
 		return s.sendStoryboardNotification(n)
