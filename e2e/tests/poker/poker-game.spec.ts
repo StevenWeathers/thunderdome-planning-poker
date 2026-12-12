@@ -107,13 +107,11 @@ test.describe("Poker Game page", { tag: ["@poker"] }, () => {
     await expect(bp.pageTitle).toHaveText(poker.name);
   });
 
-  test("user cannot become spectator when autoFinishVoting is false", async ({
-    registeredPage,
-  }) => {
+  test("user can become spectator when autoFinishVoting is false", async ({ registeredPage }) => {
     const bp = new PokerGamePage(registeredPage.page);
     await bp.goto(pokerWithoutAutoVoting.id);
 
-    await expect(bp.toggleSpectator).not.toBeVisible();
+    await expect(bp.toggleSpectator).toBeVisible();
   });
 
   test("user can become spectator when autoFinishVoting is true", async ({ registeredPage }) => {
