@@ -1,16 +1,19 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
   import LL from '../../i18n/i18n-svelte';
   import { User } from '@lucide/svelte';
-
-  const dispatch = createEventDispatcher();
 
   interface Props {
     point?: string;
     active?: boolean;
     isLocked?: boolean;
-    results?: any;
+    results?: { count: number; voters: string[] };
     hideVoterIdentity?: boolean;
+    // roving tabindex, the group makes one card the tab stop
+    tabindex?: number;
+    onVote?: (point: string) => void;
+    onRetract?: () => void;
+    onKeydown?: (event: KeyboardEvent) => void;
+    element?: HTMLButtonElement;
   }
 
   let {
@@ -22,27 +25,30 @@
       voters: [],
     },
     hideVoterIdentity = false,
+    tabindex = 0,
+    onVote,
+    onRetract,
+    onKeydown,
+    element = $bindable(),
   }: Props = $props();
 
   let showVoters = $state(false);
 
   let activeColor = $derived(
     active
-      ? 'border-green-500 bg-green-100 text-green-600 dark:border-lime-500 dark:bg-lime-100 dark:text-lime-700'
+      ? 'border-green-500 bg-green-100 text-green-600 dark:border-lime-500 dark:bg-lime-100 dark:text-lime-700 ring-2 ring-green-500 dark:ring-lime-500'
       : 'border-gray-300 bg-white dark:bg-gray-600 dark:border-gray-500 dark:text-gray-200',
   );
   let lockedClass = $derived(isLocked ? 'opacity-25 cursor-not-allowed' : 'cursor-pointer');
 
   function voteAction() {
     if (isLocked) {
-      return false;
+      return;
     }
     if (!active) {
-      dispatch('voted', {
-        point,
-      });
+      onVote?.(point);
     } else {
-      dispatch('voteRetraction');
+      onRetract?.();
     }
   }
 </script>
@@ -89,14 +95,28 @@
       </button>
     </div>
   {/if}
-  <div
-    class="w-full rounded overflow-hidden shadow-lg border {activeColor}
-        {lockedClass} relative text-5xl lg:text-6xl relative z-0 font-rajdhani"
-    role="button"
-    tabindex="0"
+  <button
+    type="button"
+    role="radio"
+    bind:this={element}
+    aria-checked={active}
+    aria-disabled={isLocked}
+    {tabindex}
+    class="block w-full rounded overflow-hidden shadow-lg border {activeColor}
+        {lockedClass} relative text-5xl lg:text-6xl z-0 font-rajdhani
+        focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500
+        dark:focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900"
     onclick={voteAction}
-    onkeypress={voteAction}
+    onkeydown={event => {
+      // Enter doesn't click a radio the way Space does
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        voteAction();
+        return;
+      }
+      onKeydown?.(event);
+    }}
   >
-    <div class="py-12 md:py-16 text-center">{point}</div>
-  </div>
+    <span class="block py-12 md:py-16 text-center">{point}</span>
+  </button>
 </div>
