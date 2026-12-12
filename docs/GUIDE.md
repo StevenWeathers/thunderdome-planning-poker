@@ -1885,6 +1885,8 @@ that have no dates listed beside each chart.
   focused, the arrow keys move it by a day, and Shift with an arrow key moves its end. The new dates are saved to the
   epic, release or sprint, and the bar goes back if they can't be saved. Released releases and completed sprints stay
   where they are.
+- **Without dates:** an epic, release or sprint with no dates is listed under its chart, with start and end date
+  fields for those who can manage the project. Once both are set the bar appears.
 - **Dependencies:** an arrow runs from an epic that blocks another (a "blocks" link between the two) to the epic it
   blocks, in red when the blocker ends after the other starts.
 - **Progress:** an epic's bar fills with the share of the work directly under it that is done. Work closed without being

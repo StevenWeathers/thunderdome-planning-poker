@@ -304,7 +304,7 @@
           </section>
         {/if}
       {/if}
-      {#if canEdit && (epicRows.length || releaseRows.length || sprintRows.length)}
+      {#if canEdit && [...epicRows, ...releaseRows, ...sprintRows].some(row => row.start || row.end)}
         <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.roadmapEditHint()}</p>
       {/if}
     {/if}

@@ -94,6 +94,17 @@
     return { list, height: y };
   });
 
+  // dates typed for a row that has none, set once there are both and the end isn't before the start
+  let chosen = $state<Record<string, { start: string; end: string }>>({});
+
+  function choose(row: TimelineRow, part: 'start' | 'end', value: string) {
+    const next = { start: '', end: '', ...chosen[row.id], [part]: value };
+    chosen[row.id] = next;
+    if (next.start && next.end && next.end >= next.start) {
+      onChange?.(row.id, next.start, next.end);
+    }
+  }
+
   const place = (bar: { entry: TimelineRow; offset: number; length: number }) =>
     drag && drag.id === bar.entry.id ? dragBar(bar.offset, bar.length, drag.mode, drag.delta) : bar;
 
@@ -290,11 +301,32 @@
     <h3 class="font-semibold">{$LL.timelineUndated()}</h3>
     <ul class="mt-1 flex flex-wrap gap-x-4 gap-y-1">
       {#each layout.undated as entry (entry.id)}
-        <li>
+        <li class="flex flex-wrap items-center gap-2">
           {#if entry.href}
             <a href={entry.href} class="text-blue-600 hover:underline dark:text-sky-400">{entry.label}</a>
           {:else}
             <span>{entry.label}</span>
+          {/if}
+          {#if entry.editable && onChange}
+            {@const inputClass =
+              'rounded border border-gray-300 bg-white px-1 py-0.5 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200'}
+            <input
+              type="date"
+              class={inputClass}
+              value={chosen[entry.id]?.start ?? ''}
+              aria-label="{$LL.workItemStartDate()}: {entry.label}"
+              onchange={(event: Event) => choose(entry, 'start', (event.currentTarget as HTMLInputElement).value)}
+              data-testid="timeline-undated-start"
+            />
+            <input
+              type="date"
+              class={inputClass}
+              value={chosen[entry.id]?.end ?? ''}
+              min={chosen[entry.id]?.start || undefined}
+              aria-label="{$LL.workItemEndDate()}: {entry.label}"
+              onchange={(event: Event) => choose(entry, 'end', (event.currentTarget as HTMLInputElement).value)}
+              data-testid="timeline-undated-end"
+            />
           {/if}
         </li>
       {/each}

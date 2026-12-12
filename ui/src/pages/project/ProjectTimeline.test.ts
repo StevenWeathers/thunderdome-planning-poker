@@ -182,4 +182,30 @@ describe('ProjectTimeline', () => {
 
     await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalled());
   });
+
+  it('lets a manager give an item with no dates its dates, and shows no drag hint with nothing to drag', async () => {
+    const { xfetch } = setup({ epics: [epic('2', '', '')], canManage: true });
+
+    await expect.element(page.getByTestId('timeline-undated-start')).toBeInTheDocument();
+    expect(page.getByText(/Drag a bar to move it/).query()).toBeNull();
+
+    await userEvent.fill(page.getByTestId('timeline-undated-start'), '2026-03-01');
+    expect(xfetch).not.toHaveBeenCalledWith('/api/projects/p1/items/2', expect.anything());
+    await userEvent.fill(page.getByTestId('timeline-undated-end'), '2026-03-20');
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items/2', {
+        method: 'PATCH',
+        body: { startDate: '2026-03-01', endDate: '2026-03-20' },
+      }),
+    );
+    await expect.element(page.getByTestId('timeline-bar')).toBeInTheDocument();
+  });
+
+  it('offers no date fields for undated items to those who cannot manage', async () => {
+    setup({ epics: [epic('2', '', '')], canManage: false });
+
+    await expect.element(page.getByTestId('timeline-epics-chart-undated')).toBeInTheDocument();
+    expect(page.getByTestId('timeline-undated-start').query()).toBeNull();
+  });
 });
