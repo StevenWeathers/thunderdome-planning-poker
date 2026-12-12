@@ -263,30 +263,10 @@
         }
         break;
       case 'vote_activity':
-        const votedWarrior = pokerGame.users.find(w => w.id === parsedEvent.userId);
-        // async voters work through every story, announcing each vote would bury the page
-        if ($user.notificationsEnabled && pokerGame.asyncPhase !== 'voting') {
-          notifications.success(
-            `${$LL.warriorVoted({
-              name: votedWarrior.name,
-            })}
-    `,
-          );
-        }
-
+        // the checkmarks beside the players already show who voted, a toast for each vote only adds noise
         updatePlans(JSON.parse(parsedEvent.value), parsedEvent.userId === $user.id);
         break;
       case 'vote_retracted':
-        const devotedWarrior = pokerGame.users.find(w => w.id === parsedEvent.userId);
-        if ($user.notificationsEnabled && pokerGame.asyncPhase !== 'voting') {
-          notifications.warning(
-            `${$LL.warriorRetractedVote({
-              name: devotedWarrior.name,
-            })}
-    `,
-          );
-        }
-
         updatePlans(JSON.parse(parsedEvent.value));
         break;
       case 'vote_time_extended': {
@@ -545,6 +525,11 @@
     delete pendingVotes[planId];
     sendSocketEvent('retract_vote', planId);
   };
+
+  // the participants fold away below lg, the count says who is left to vote
+  let showWarriors = $state(false);
+  let activeCount = $derived(pokerGame.users.filter(u => u.active).length);
+  let votedCount = $derived(pokerGame.users.filter(u => u.active && didVote(u.id)).length);
 
   // Determine if the warrior has voted on active Plan yet
   function didVote(warriorId: string) {
@@ -945,6 +930,15 @@
         {#if !gameOver}
         {#if showVotingResults}
           <div class=" mb-2 md:mb-4">
+            {#if !isSpectator && !viewOnly}
+              <div
+                class="mb-4 inline-flex items-center gap-2 rounded-full bg-white dark:bg-gray-800 shadow px-4 py-1 dark:text-gray-200"
+                data-testid="your-vote"
+              >
+                <span class="text-sm text-gray-700 dark:text-gray-300">{$LL.pokerYourVote()}</span>
+                <span class="text-2xl font-rajdhani font-semibold text-green-600 dark:text-lime-400">{vote || '–'}</span>
+              </div>
+            {/if}
             <VotingMetrics
               pointValues={points}
               votes={pokerGame.plans.find(p => p.id === pokerGame.activePlanId).votes}
@@ -986,6 +980,8 @@
           {#if !isSpectator && !pokerGame.votingLocked && pokerGame.activePlanId !== ''}
             <VoteReasonInput id="vote-reason" bind:value={voteReason} onCommit={commitVoteReason} />
           {/if}
+          <!-- room above the fixed card tray on a phone -->
+          <div class="h-20 md:hidden" aria-hidden="true"></div>
         {/if}
       {/if}
 
@@ -1011,12 +1007,23 @@
 
     <div class="w-full lg:w-1/4 px-4">
       <div class="bg-white dark:bg-gray-800 shadow-lg mb-4 rounded-lg">
-        <div class="bg-blue-500 dark:bg-gray-700 p-4 rounded-t-lg">
+        <div class="bg-blue-500 dark:bg-gray-700 p-4 rounded-t-lg flex items-center justify-between gap-2">
           <h3 class="text-3xl text-white leading-tight font-semibold font-rajdhani uppercase">
             {$LL.warriors()}
           </h3>
+          <button
+            type="button"
+            class="lg:hidden text-white text-sm underline"
+            aria-expanded={showWarriors}
+            aria-controls="poker-warriors"
+            onclick={() => (showWarriors = !showWarriors)}
+            data-testid="warriors-toggle"
+          >
+            {$LL.pokerVotedCount({ voted: votedCount, total: activeCount })}
+          </button>
         </div>
 
+        <div id="poker-warriors" class={showWarriors ? '' : 'hidden lg:block'}>
         {#each pokerGame.users as war (war.id)}
           {#if war.active}
             <UserCard
@@ -1042,7 +1049,7 @@
             {notifications}
           />
         {/if}
-
+        </div>
       </div>
 
       <Watchers {watchers} class="bg-white dark:bg-gray-800 shadow-lg p-4 mb-4 rounded-lg" />

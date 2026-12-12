@@ -3003,6 +3003,36 @@ type RootTranslation = {
 	 */
 	pokerSaveRationale: string
 	/**
+	 * Y​o​u​r​ ​v​o​t​e
+	 */
+	pokerYourVote: string
+	/**
+	 * {​v​o​t​e​d​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​v​o​t​e​d
+	 * @param {unknown} total
+	 * @param {unknown} voted
+	 */
+	pokerVotedCount: RequiredParams<'total' | 'voted'>
+	/**
+	 * S​e​a​r​c​h​ ​s​t​o​r​i​e​s
+	 */
+	pokerSearchStories: string
+	/**
+	 * A​l​l​ ​t​y​p​e​s
+	 */
+	pokerAllTypes: string
+	/**
+	 * A​l​l​ ​p​r​i​o​r​i​t​i​e​s
+	 */
+	pokerAllPriorities: string
+	/**
+	 * M​o​r​e​ ​a​c​t​i​o​n​s
+	 */
+	pokerMoreActions: string
+	/**
+	 * N​o​ ​s​t​o​r​i​e​s​ ​m​a​t​c​h
+	 */
+	pokerNoStoriesMatch: string
+	/**
 	 * G​a​m​e​ ​s​u​m​m​a​r​y
 	 */
 	pokerSummary: string
@@ -16338,6 +16368,34 @@ export type TranslationFunctions = {
 	 * Save reason
 	 */
 	pokerSaveRationale: () => LocalizedString
+	/**
+	 * Your vote
+	 */
+	pokerYourVote: () => LocalizedString
+	/**
+	 * {voted} of {total} voted
+	 */
+	pokerVotedCount: (arg: { total: unknown, voted: unknown }) => LocalizedString
+	/**
+	 * Search stories
+	 */
+	pokerSearchStories: () => LocalizedString
+	/**
+	 * All types
+	 */
+	pokerAllTypes: () => LocalizedString
+	/**
+	 * All priorities
+	 */
+	pokerAllPriorities: () => LocalizedString
+	/**
+	 * More actions
+	 */
+	pokerMoreActions: () => LocalizedString
+	/**
+	 * No stories match
+	 */
+	pokerNoStoriesMatch: () => LocalizedString
 	/**
 	 * Game summary
 	 */
