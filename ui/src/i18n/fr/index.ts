@@ -1016,6 +1016,18 @@ const fr: Translation = {
   apiKeysDescription:
     'Les clés API permettent à vos propres scripts et outils d’utiliser l’API Thunderdome en votre nom.',
   apiKeysEmpty: 'Vous n’avez encore aucune clé API.',
+  mcpTitle: 'Connecter un agent IA',
+  mcpDescription:
+    'Les agents IA compatibles avec le Model Context Protocol (MCP) peuvent lire vos projets, éléments de travail et l’activité de vos équipes, et mettre à jour des éléments de travail. Ils se connectent avec l’une de vos clés API et ne peuvent faire que ce que vous pouvez faire. Voter, les retours de rétro et les check-ins restent l’affaire des personnes.',
+  mcpSubscriptionRequired: 'Connecter un agent nécessite un abonnement actif.',
+  mcpKeyWarning:
+    'Remplacez l’espace réservé par l’une de vos clés API. Une clé ouvre tout ce que vous pouvez voir : gardez-la hors des fichiers partagés et demandez à votre agent de vous consulter avant de modifier quoi que ce soit.',
+  mcpEndpoint: 'Adresse du serveur',
+  mcpCopyEndpoint: 'Copier l’adresse',
+  mcpClientConfig: 'Exemple de configuration du client',
+  mcpCopyConfig: 'Copier la configuration',
+  mcpCopied: 'Copié dans le presse-papiers',
+  mcpCopyFailed: 'Impossible de copier dans le presse-papiers',
   deleteConfirmButton: 'Confirmer la suppression',
   apiKeyNameInvalid: 'Veuillez entrer un nom de clé',
   apiKeyCreateSuccess:

@@ -1007,6 +1007,18 @@ const en: BaseTranslation = {
   securityMfaDescription: 'Ask for a code from an authenticator app when you sign in.',
   apiKeysDescription: 'API keys let your own scripts and tools use the Thunderdome API as you.',
   apiKeysEmpty: "You don't have any API keys yet.",
+  mcpTitle: 'Connect an AI agent',
+  mcpDescription:
+    'AI agents that support the Model Context Protocol (MCP) can read your projects, work items and team activity, and update work items. They sign in with one of your API keys and can only do what you can. Voting, retro feedback and check-ins stay with people.',
+  mcpSubscriptionRequired: 'Connecting an agent needs an active subscription.',
+  mcpKeyWarning:
+    'Replace the placeholder with one of your API keys. A key opens everything you can, so keep it out of shared files and let your agent ask before it changes things.',
+  mcpEndpoint: 'Server address',
+  mcpCopyEndpoint: 'Copy address',
+  mcpClientConfig: 'Example client configuration',
+  mcpCopyConfig: 'Copy configuration',
+  mcpCopied: 'Copied to clipboard',
+  mcpCopyFailed: "Couldn't copy to clipboard",
   deleteConfirmButton: 'Confirm Delete',
   apiKeyNameInvalid: 'Please enter a key name',
   apiKeyCreateSuccess: 'New Api Key {keyName} created and {onlyNowOpen}it will be displayed only now{onlyNowClose}',

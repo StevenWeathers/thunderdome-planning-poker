@@ -1008,6 +1008,18 @@ const pt: Translation = {
   apiKeysDescription:
     'As chaves de API permitem que seus próprios scripts e ferramentas usem a API do Thunderdome em seu nome.',
   apiKeysEmpty: 'Você ainda não tem chaves de API.',
+  mcpTitle: 'Conectar um agente de IA',
+  mcpDescription:
+    'Agentes de IA compatíveis com o Model Context Protocol (MCP) podem ler seus projetos, itens de trabalho e a atividade das equipes, e atualizar itens de trabalho. Eles entram com uma das suas chaves de API e só podem fazer o que você pode. Votar, o feedback de retro e os check-ins continuam sendo coisa de pessoas.',
+  mcpSubscriptionRequired: 'Conectar um agente exige uma assinatura ativa.',
+  mcpKeyWarning:
+    'Substitua o marcador por uma das suas chaves de API. Uma chave abre tudo o que você pode ver, então mantenha-a fora de arquivos compartilhados e faça seu agente perguntar antes de mudar qualquer coisa.',
+  mcpEndpoint: 'Endereço do servidor',
+  mcpCopyEndpoint: 'Copiar endereço',
+  mcpClientConfig: 'Configuração de exemplo do cliente',
+  mcpCopyConfig: 'Copiar configuração',
+  mcpCopied: 'Copiado para a área de transferência',
+  mcpCopyFailed: 'Não foi possível copiar para a área de transferência',
   deleteConfirmButton: 'Confirmar',
   apiKeyNameInvalid: 'Por favor, digite um nome para a chave',
   apiKeyCreateSuccess: 'Nova chave de API {keyName} criada e {onlyNowOpen}será exibida somente agora{onlyNowClose}',

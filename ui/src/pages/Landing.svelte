@@ -2,6 +2,7 @@
   import { AppConfig, appRoutes } from '../config';
   import { user } from '../stores';
   import {
+    Bot,
     CalendarCheck,
     FolderKanban,
     HeartPulse,
@@ -29,7 +30,8 @@
 
   let { xfetch }: Props = $props();
 
-  const { ShowActiveCountries, RepoURL, FeatureHealthCheck, FeatureProject, SubscriptionsEnabled } = AppConfig;
+  const { ShowActiveCountries, RepoURL, FeatureHealthCheck, FeatureProject, FeatureMCP, SubscriptionsEnabled } =
+    AppConfig;
 
   const slogans = [
     'Empower Your Agile Teams',
@@ -45,6 +47,9 @@
   // self-hosted instances without subscriptions include everything
   const customNote = SubscriptionsEnabled ? ' (custom ones on Team and Organization plans)' : '';
   const teamPlans = SubscriptionsEnabled ? 'Team and Organization plans' : undefined;
+  const paidPlans = SubscriptionsEnabled ? 'Included in every paid plan' : undefined;
+  // the sections after the ones every instance has are numbered in the order they appear, to alternate sides
+  const mcpIndex = 4 + (FeatureHealthCheck ? 1 : 0) + (FeatureProject ? 1 : 0);
 
   const randomSlogan = slogans[Math.floor(Math.random() * slogans.length)];
 
@@ -87,6 +92,16 @@
             icon: FolderKanban,
             name: 'Projects',
             summary: 'Track the work itself with boards, sprints and reports.',
+          },
+        ]
+      : []),
+    ...(FeatureMCP
+      ? [
+          {
+            id: 'mcp',
+            icon: Bot,
+            name: 'AI Agents',
+            summary: 'Let your own AI tools look up your work, while the team stays in charge.',
           },
         ]
       : []),
@@ -158,7 +173,8 @@
         description="Stop letting the loudest voice win your estimations. Get accurate story points from your whole team with bias-free voting."
         features={[
           '<strong>Live or asynchronous voting:</strong> Estimate together in real time, or let everyone vote at their own pace and meet to discuss only where you disagree',
-          '<strong>See where the team stands:</strong> Vote distribution, agreement and a nudge to talk when consensus is low',
+          '<strong>See where the team stands:</strong> Vote distribution, agreement and a nudge to talk when consensus is low, naming who should explain first',
+          '<strong>Keep the why:</strong> A short reason with each vote, discussion notes, and a summary with CSV and markdown export when the game ends',
           `<strong>Flexible scales:</strong> Use Fibonacci, T-shirt sizes, or create custom ranges that fit your workflow${customNote}`,
           '<strong>Bring your backlog:</strong> Import stories from another game or a story map, so refinement picks up where planning left off',
         ]}
@@ -249,6 +265,26 @@
           ]}
           shot={{ name: 'project_board', alt: 'Project board with work items in to do, in progress and done' }}
           cta={{ label: $user.id ? 'Open Projects' : 'Get Started', href: $user.id ? appRoutes.projects : appRoutes.register }}
+        />
+      </div>
+    {/if}
+
+    {#if FeatureMCP}
+      <div id="mcp" class="scroll-mt-8" data-testid="landing-mcp">
+        <FeatureSection
+          index={mcpIndex}
+          title="Your AI Tools, Connected the Safe Way"
+          description="Thunderdome speaks the Model Context Protocol, so the AI assistant you already use can look up your work. It sees only what you see, and the ceremonies stay with your team."
+          features={[
+            '<strong>Ask about your work:</strong> Find work items by key, search every project, and check sprints, releases and reports without leaving your editor or chat',
+            '<strong>Keep work items current:</strong> Create and update work items as you, with your assistant asking before it changes anything',
+            '<strong>Hands off the ceremonies:</strong> Poker games, retros, story maps, check-ins and health checks can be read, but voting and feedback stay with people',
+            '<strong>Your key, your limits:</strong> Agents sign in with one of your API keys and can only do what you can',
+          ]}
+          badge={paidPlans}
+          badgeHref={paidPlans ? appRoutes.subscriptionPricing : undefined}
+          shot={{ name: 'mcp', alt: 'Connecting an AI agent from the profile page, with the server address and an example configuration' }}
+          cta={{ label: $user.id ? 'Connect an Agent' : 'Get Started', href: $user.id ? `${appRoutes.profile}?tab=connections` : appRoutes.register }}
         />
       </div>
     {/if}

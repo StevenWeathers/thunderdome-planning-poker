@@ -4012,6 +4012,46 @@ type RootTranslation = {
 	 */
 	apiKeysEmpty: string
 	/**
+	 * C​o​n​n​e​c​t​ ​a​n​ ​A​I​ ​a​g​e​n​t
+	 */
+	mcpTitle: string
+	/**
+	 * A​I​ ​a​g​e​n​t​s​ ​t​h​a​t​ ​s​u​p​p​o​r​t​ ​t​h​e​ ​M​o​d​e​l​ ​C​o​n​t​e​x​t​ ​P​r​o​t​o​c​o​l​ ​(​M​C​P​)​ ​c​a​n​ ​r​e​a​d​ ​y​o​u​r​ ​p​r​o​j​e​c​t​s​,​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​n​d​ ​t​e​a​m​ ​a​c​t​i​v​i​t​y​,​ ​a​n​d​ ​u​p​d​a​t​e​ ​w​o​r​k​ ​i​t​e​m​s​.​ ​T​h​e​y​ ​s​i​g​n​ ​i​n​ ​w​i​t​h​ ​o​n​e​ ​o​f​ ​y​o​u​r​ ​A​P​I​ ​k​e​y​s​ ​a​n​d​ ​c​a​n​ ​o​n​l​y​ ​d​o​ ​w​h​a​t​ ​y​o​u​ ​c​a​n​.​ ​V​o​t​i​n​g​,​ ​r​e​t​r​o​ ​f​e​e​d​b​a​c​k​ ​a​n​d​ ​c​h​e​c​k​-​i​n​s​ ​s​t​a​y​ ​w​i​t​h​ ​p​e​o​p​l​e​.
+	 */
+	mcpDescription: string
+	/**
+	 * C​o​n​n​e​c​t​i​n​g​ ​a​n​ ​a​g​e​n​t​ ​n​e​e​d​s​ ​a​n​ ​a​c​t​i​v​e​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 */
+	mcpSubscriptionRequired: string
+	/**
+	 * R​e​p​l​a​c​e​ ​t​h​e​ ​p​l​a​c​e​h​o​l​d​e​r​ ​w​i​t​h​ ​o​n​e​ ​o​f​ ​y​o​u​r​ ​A​P​I​ ​k​e​y​s​.​ ​A​ ​k​e​y​ ​o​p​e​n​s​ ​e​v​e​r​y​t​h​i​n​g​ ​y​o​u​ ​c​a​n​,​ ​s​o​ ​k​e​e​p​ ​i​t​ ​o​u​t​ ​o​f​ ​s​h​a​r​e​d​ ​f​i​l​e​s​ ​a​n​d​ ​l​e​t​ ​y​o​u​r​ ​a​g​e​n​t​ ​a​s​k​ ​b​e​f​o​r​e​ ​i​t​ ​c​h​a​n​g​e​s​ ​t​h​i​n​g​s​.
+	 */
+	mcpKeyWarning: string
+	/**
+	 * S​e​r​v​e​r​ ​a​d​d​r​e​s​s
+	 */
+	mcpEndpoint: string
+	/**
+	 * C​o​p​y​ ​a​d​d​r​e​s​s
+	 */
+	mcpCopyEndpoint: string
+	/**
+	 * E​x​a​m​p​l​e​ ​c​l​i​e​n​t​ ​c​o​n​f​i​g​u​r​a​t​i​o​n
+	 */
+	mcpClientConfig: string
+	/**
+	 * C​o​p​y​ ​c​o​n​f​i​g​u​r​a​t​i​o​n
+	 */
+	mcpCopyConfig: string
+	/**
+	 * C​o​p​i​e​d​ ​t​o​ ​c​l​i​p​b​o​a​r​d
+	 */
+	mcpCopied: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​o​p​y​ ​t​o​ ​c​l​i​p​b​o​a​r​d
+	 */
+	mcpCopyFailed: string
+	/**
 	 * C​o​n​f​i​r​m​ ​D​e​l​e​t​e
 	 */
 	deleteConfirmButton: string
@@ -17376,6 +17416,46 @@ export type TranslationFunctions = {
 	 * You don't have any API keys yet.
 	 */
 	apiKeysEmpty: () => LocalizedString
+	/**
+	 * Connect an AI agent
+	 */
+	mcpTitle: () => LocalizedString
+	/**
+	 * AI agents that support the Model Context Protocol (MCP) can read your projects, work items and team activity, and update work items. They sign in with one of your API keys and can only do what you can. Voting, retro feedback and check-ins stay with people.
+	 */
+	mcpDescription: () => LocalizedString
+	/**
+	 * Connecting an agent needs an active subscription.
+	 */
+	mcpSubscriptionRequired: () => LocalizedString
+	/**
+	 * Replace the placeholder with one of your API keys. A key opens everything you can, so keep it out of shared files and let your agent ask before it changes things.
+	 */
+	mcpKeyWarning: () => LocalizedString
+	/**
+	 * Server address
+	 */
+	mcpEndpoint: () => LocalizedString
+	/**
+	 * Copy address
+	 */
+	mcpCopyEndpoint: () => LocalizedString
+	/**
+	 * Example client configuration
+	 */
+	mcpClientConfig: () => LocalizedString
+	/**
+	 * Copy configuration
+	 */
+	mcpCopyConfig: () => LocalizedString
+	/**
+	 * Copied to clipboard
+	 */
+	mcpCopied: () => LocalizedString
+	/**
+	 * Couldn't copy to clipboard
+	 */
+	mcpCopyFailed: () => LocalizedString
 	/**
 	 * Confirm Delete
 	 */
