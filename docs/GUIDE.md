@@ -372,9 +372,9 @@ Record why a round went the way it did:
 Notes and the reason for the points are shown to everyone in the story's details. Creating a new game from this one
 doesn't carry them over.
 
-#### Create a new game from this one
+#### Clone a game
 
-Facilitators can choose **Create new game from this one** in the game's settings menu, on a running or an ended game.
+Facilitators can choose **Clone Game** in the game's settings menu, on a running or an ended game.
 It asks for a name (the old name with "(copy)" added) and which stories to bring: **only those without points**
 (skipped ones included, the default) or **all of them**. The new game takes the point values, rounding, auto finish,
 voter identity, vote timer, voting mode and team of the old one, and you are its only player and facilitator. An async

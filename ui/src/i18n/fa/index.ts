@@ -730,7 +730,7 @@ const fa: Translation = {
   nextStoryUp: 'بعدی: {name}',
   allStoriesEstimated: 'همه داستان‌ها تخمین زده شدند',
   skippedStoriesLeft: 'داستان‌های ردشده که هنوز تخمین زده نشده‌اند: {count:number}',
-  copyGame: 'ایجاد بازی جدید از روی این بازی',
+  copyGame: 'کلون بازی',
   copyGameName: '{name:string} (کپی)',
   copyGameStories: 'داستان‌های قابل انتقال',
   copyGameUnestimated: 'فقط داستان‌های بدون امتیاز، از جمله ردشده‌ها',

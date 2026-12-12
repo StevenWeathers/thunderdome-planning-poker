@@ -742,7 +742,7 @@ const fr: Translation = {
   nextStoryUp: 'À suivre : {name}',
   allStoriesEstimated: 'Toutes les stories sont estimées',
   skippedStoriesLeft: 'Stories ignorées restant à estimer : {count:number}',
-  copyGame: 'Créer un nouveau jeu à partir de celui-ci',
+  copyGame: 'Cloner le jeu',
   copyGameName: '{name:string} (copie)',
   copyGameStories: 'Stories à reprendre',
   copyGameUnestimated: 'Seulement les stories sans points, y compris celles ignorées',
