@@ -19,7 +19,6 @@
   import RoundHistory from './RoundHistory.svelte';
   import { linksInNewTab } from './linksInNewTab';
   import { needsDiscussion, voteResults } from './asyncVoting';
-  import { keyForCardIndex } from './pokerShortcuts';
 
   import type { PokerStory, PokerUser } from '../../types/poker';
 
@@ -173,7 +172,7 @@
 
   {#if canVote}
     <div class="flex flex-wrap gap-2 mt-3" role="group" aria-label={story.name}>
-      {#each points as point, index}
+      {#each points as point}
         <button
           type="button"
           class="min-w-[3rem] px-3 py-2 rounded border font-bold font-rajdhani text-xl disabled:opacity-25 disabled:cursor-not-allowed {ownVote ===
@@ -181,17 +180,12 @@
             ? 'border-green-500 bg-green-100 text-green-700 dark:border-lime-500 dark:bg-lime-100 dark:text-lime-700'
             : 'border-gray-300 bg-white dark:bg-gray-600 dark:border-gray-500 dark:text-gray-200'}"
           aria-pressed={ownVote === point}
-          aria-keyshortcuts={keyForCardIndex(index) || undefined}
-          title={keyForCardIndex(index) || undefined}
           disabled={voteDisabled}
           onclick={() => (ownVote === point ? onRetract() : onVote(point))}
           data-testid="async-point"
           data-point={point}
         >
           {point}
-          {#if keyForCardIndex(index)}
-            <kbd class="ms-1 align-top text-xs font-mono font-normal opacity-60" aria-hidden="true">{keyForCardIndex(index)}</kbd>
-          {/if}
         </button>
       {/each}
     </div>

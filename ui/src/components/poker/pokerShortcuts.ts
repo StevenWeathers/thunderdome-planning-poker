@@ -1,6 +1,6 @@
 /** what a key does on the game page, decided apart from the page so it can be tested */
 export type PokerShortcut =
-  | { type: 'vote'; index: number }
+  | { type: 'focusCards' }
   | { type: 'retract' }
   | { type: 'reveal' }
   | { type: 'restart' }
@@ -10,24 +10,6 @@ export type PokerShortcut =
   | { type: 'nextStory' }
   | { type: 'previousStory' }
   | { type: 'help' };
-
-/** 1-9 pick the first nine cards, 0 the tenth */
-export function cardIndexForKey(key: string): number {
-  if (!/^[0-9]$/.test(key)) {
-    return -1;
-  }
-
-  return key === '0' ? 9 : Number(key) - 1;
-}
-
-/** the key that picks the card at a position, for the hint on it */
-export function keyForCardIndex(index: number): string {
-  if (index < 0 || index > 9) {
-    return '';
-  }
-
-  return index === 9 ? '0' : String(index + 1);
-}
 
 export interface PokerShortcutContext {
   isFacilitator: boolean;
@@ -47,12 +29,9 @@ export function resolveShortcut(key: string, context: PokerShortcutContext): Pok
     return null;
   }
 
-  const index = cardIndexForKey(key);
-  if (index >= 0) {
-    return context.canVote ? { type: 'vote', index } : null;
-  }
-
   switch (key) {
+    case 'c':
+      return context.canVote ? { type: 'focusCards' } : null;
     case 'Backspace':
     case 'Escape':
       return context.canVote ? { type: 'retract' } : null;

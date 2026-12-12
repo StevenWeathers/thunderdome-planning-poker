@@ -1451,7 +1451,7 @@ const fa: Translation = {
   storyboardShortcutReorder: 'انتقال استوری فعال به بالا یا پایین ستون',
   storyboardShortcutAcross: 'انتقال استوری فعال به ستون قبلی یا بعدی',
   storyboardShortcutHelp: 'نمایش میانبرهای صفحه‌کلید',
-  pokerShortcutVote: 'رأی دادن به کارت در آن جایگاه، ۰ کارت دهم است',
+  pokerShortcutFocusCards: 'رفتن به کارت‌ها',
   pokerShortcutRetract: 'پس گرفتن رأی شما',
   pokerShortcutCards: 'جابه‌جایی بین کارت‌ها، Enter یا Space رأی می‌دهد',
   pokerShortcutPreviousStory: 'تمرکز بر داستان قبلی',

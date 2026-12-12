@@ -5866,9 +5866,9 @@ type RootTranslation = {
 	 */
 	storyboardShortcutHelp: string
 	/**
-	 * V​o​t​e​ ​f​o​r​ ​t​h​e​ ​c​a​r​d​ ​a​t​ ​t​h​a​t​ ​p​o​s​i​t​i​o​n​,​ ​0​ ​i​s​ ​t​h​e​ ​t​e​n​t​h
+	 * G​o​ ​t​o​ ​t​h​e​ ​c​a​r​d​s
 	 */
-	pokerShortcutVote: string
+	pokerShortcutFocusCards: string
 	/**
 	 * R​e​t​r​a​c​t​ ​y​o​u​r​ ​v​o​t​e
 	 */
@@ -18947,9 +18947,9 @@ export type TranslationFunctions = {
 	 */
 	storyboardShortcutHelp: () => LocalizedString
 	/**
-	 * Vote for the card at that position, 0 is the tenth
+	 * Go to the cards
 	 */
-	pokerShortcutVote: () => LocalizedString
+	pokerShortcutFocusCards: () => LocalizedString
 	/**
 	 * Retract your vote
 	 */

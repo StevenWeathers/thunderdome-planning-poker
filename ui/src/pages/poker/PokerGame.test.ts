@@ -415,11 +415,15 @@ describe('Poker game keyboard shortcuts', () => {
     socket.send.mockClear();
   });
 
-  it('votes with the number keys and retracts with Backspace', () => {
-    setup('voter', live({ autoFinishVoting: false }));
+  it('goes to the cards with c, and retracts a vote with Backspace', () => {
+    const container = setup('voter', live({ autoFinishVoting: false }));
+    const card = (value: string) => container.querySelector<HTMLElement>(`[data-point="${value}"] [role="radio"]`);
 
-    press('3');
-    press('3');
+    press('c');
+    expect(document.activeElement).toBe(container.querySelector('[role="radio"]'));
+
+    card('3')?.click();
+    flushSync();
     press('Backspace');
 
     expect(sent()).toEqual([
@@ -428,23 +432,33 @@ describe('Poker game keyboard shortcuts', () => {
     ]);
   });
 
+  it('has no key that votes for a card', () => {
+    setup('voter', live());
+
+    ['1', '2', '3', '0', 'x'].forEach(press);
+
+    expect(sent()).toEqual([]);
+  });
+
   it('ignores the keys while typing, with a dialog open or with votes revealed', () => {
     const container = setup('voter', live());
+    const radio = () => container.querySelector('[role="radio"]');
     const input = document.createElement('input');
     container.appendChild(input);
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true }));
-    expect(sent()).toEqual([]);
+    input.focus();
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }));
+    expect(document.activeElement).toBe(input);
 
     const dialog = document.createElement('div');
     dialog.setAttribute('role', 'dialog');
     document.body.appendChild(dialog);
-    press('2');
+    press('c');
     dialog.remove();
-    expect(sent()).toEqual([]);
+    expect(document.activeElement).not.toBe(radio());
 
     receive('voting_ended', [story('a', { voter: '2' }, { active: true }), story('b')]);
-    press('2');
-    expect(sent()).toEqual([]);
+    press('c');
+    expect(document.activeElement).not.toBe(radio());
   });
 
   it('lets the facilitator reveal, restart and skip, and no one else', () => {
@@ -468,11 +482,11 @@ describe('Poker game keyboard shortcuts', () => {
     expect(sent()).toEqual([]);
   });
 
-  it('shows the hints on the cards and opens the help with ?', () => {
+  it('puts no hints on the cards, and opens the help with ?', () => {
     const container = setup('voter', live());
 
-    expect(container.querySelector('[data-testid="pointCard"][data-point="2"] kbd')?.textContent).toBe('2');
-    expect(container.querySelector('[role="radio"]')?.getAttribute('aria-keyshortcuts')).toBe('1');
+    expect(container.querySelector('[data-testid="pointCard"] kbd')).toBeNull();
+    expect(container.querySelector('[role="radio"]')?.hasAttribute('aria-keyshortcuts')).toBe(false);
 
     press('?');
     expect(container.ownerDocument.querySelector('[data-testid="shortcuts-list"]')).not.toBeNull();
@@ -499,18 +513,17 @@ describe('Poker game keyboard shortcuts', () => {
   it('offers a player only the commands that are theirs', () => {
     setup('voter', live());
 
-    expect(get(pageActions).map(action => action.id)).toEqual(['poker-retract', 'poker-help']);
+    expect(get(pageActions).map(action => action.id)).toEqual(['poker-cards', 'poker-retract', 'poker-help']);
   });
 
-  it('votes on the focused story of an async game', () => {
+  it('goes to the cards of the focused story of an async game', () => {
     const container = setup('voter');
 
     container.querySelector<HTMLElement>(`${row('b')} [data-testid="async-story-toggle"]`)?.focus();
-    document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true, cancelable: true }));
+    document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true, cancelable: true }));
     flushSync();
 
-    expect(sent()).toEqual([
-      { type: 'vote', value: JSON.stringify({ planId: 'b', voteValue: '2', autoFinishVoting: false }) },
-    ]);
+    expect(document.activeElement).toBe(container.querySelector(`${row('b')} [data-testid="async-point"]`));
+    expect(sent()).toEqual([]);
   });
 });

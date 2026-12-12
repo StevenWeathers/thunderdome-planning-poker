@@ -1461,7 +1461,7 @@ const en: BaseTranslation = {
   storyboardShortcutReorder: 'Move the focused story up or down its column',
   storyboardShortcutAcross: 'Move the focused story to the previous or next column',
   storyboardShortcutHelp: 'Show the keyboard shortcuts',
-  pokerShortcutVote: 'Vote for the card at that position, 0 is the tenth',
+  pokerShortcutFocusCards: 'Go to the cards',
   pokerShortcutRetract: 'Retract your vote',
   pokerShortcutCards: 'Move between the cards, Enter or Space votes',
   pokerShortcutPreviousStory: 'Focus the previous story',

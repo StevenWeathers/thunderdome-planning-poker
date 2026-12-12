@@ -1454,7 +1454,7 @@ const ru: Translation = {
   storyboardShortcutReorder: 'Переместить выбранную историю вверх или вниз по столбцу',
   storyboardShortcutAcross: 'Переместить выбранную историю в предыдущий или следующий столбец',
   storyboardShortcutHelp: 'Показать сочетания клавиш',
-  pokerShortcutVote: 'Проголосовать за карту на этой позиции, 0 — десятая',
+  pokerShortcutFocusCards: 'Перейти к картам',
   pokerShortcutRetract: 'Отозвать свой голос',
   pokerShortcutCards: 'Перемещаться между картами, Enter или Пробел голосует',
   pokerShortcutPreviousStory: 'Перейти к предыдущей истории',

@@ -11,7 +11,7 @@
   let { closeModal, isFacilitator = false, isAsync = false }: Props = $props();
 
   const shortcuts = $derived([
-    { keys: ['1', '–', '9', '0'], description: $LL.pokerShortcutVote() },
+    { keys: ['c'], description: $LL.pokerShortcutFocusCards() },
     { keys: ['Backspace'], description: $LL.pokerShortcutRetract() },
     { keys: ['← →', 'Enter'], description: $LL.pokerShortcutCards() },
     ...(isAsync

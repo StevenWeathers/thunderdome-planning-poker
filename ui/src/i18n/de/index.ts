@@ -1479,7 +1479,7 @@ const de: Translation = {
   storyboardShortcutReorder: 'Fokussierte Story in ihrer Spalte nach oben oder unten verschieben',
   storyboardShortcutAcross: 'Fokussierte Story in die vorherige oder nächste Spalte verschieben',
   storyboardShortcutHelp: 'Tastenkürzel anzeigen',
-  pokerShortcutVote: 'Für die Karte an dieser Position stimmen, 0 ist die zehnte',
+  pokerShortcutFocusCards: 'Zu den Karten wechseln',
   pokerShortcutRetract: 'Die eigene Stimme zurücknehmen',
   pokerShortcutCards: 'Zwischen den Karten wechseln, Enter oder Leertaste stimmt ab',
   pokerShortcutPreviousStory: 'Vorherige Story fokussieren',

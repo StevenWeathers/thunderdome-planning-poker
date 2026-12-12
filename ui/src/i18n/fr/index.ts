@@ -1478,7 +1478,7 @@ const fr: Translation = {
   storyboardShortcutReorder: 'Déplacer la story active vers le haut ou le bas de sa colonne',
   storyboardShortcutAcross: 'Déplacer la story active vers la colonne précédente ou suivante',
   storyboardShortcutHelp: 'Afficher les raccourcis clavier',
-  pokerShortcutVote: 'Voter pour la carte à cette position, 0 est la dixième',
+  pokerShortcutFocusCards: 'Aller aux cartes',
   pokerShortcutRetract: 'Retirer votre vote',
   pokerShortcutCards: 'Se déplacer entre les cartes, Entrée ou Espace vote',
   pokerShortcutPreviousStory: 'Sélectionner l’histoire précédente',

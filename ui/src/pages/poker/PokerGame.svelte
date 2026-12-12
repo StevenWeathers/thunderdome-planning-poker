@@ -510,6 +510,7 @@
   const paletteCommands = $derived.by(() => {
     const context = shortcutContext();
     const commands = [
+      { id: 'poker-cards', key: 'c', label: $LL.pokerShortcutFocusCards() },
       { id: 'poker-reveal', key: 'r', label: $LL.pokerShortcutReveal() },
       { id: 'poker-restart', key: 'v', label: $LL.pokerShortcutRestart() },
       { id: 'poker-final-points', key: 'f', label: $LL.pokerShortcutFinalPoints() },
@@ -560,13 +561,11 @@
 
   function perform(shortcut: PokerShortcut, target: EventTarget | null) {
     switch (shortcut.type) {
-      case 'vote':
+      case 'focusCards':
         if (isAsync) {
-          focusedStory(target)
-            ?.querySelectorAll<HTMLButtonElement>('[data-testid="async-point"]')
-            [shortcut.index]?.click();
-        } else if (points[shortcut.index] !== undefined && vote !== points[shortcut.index]) {
-          handleVote(points[shortcut.index]);
+          focusedStory(target)?.querySelector<HTMLButtonElement>('[data-testid="async-point"]')?.focus();
+        } else {
+          pointCards?.focusFirst();
         }
         break;
       case 'retract':

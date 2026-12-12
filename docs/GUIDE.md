@@ -313,14 +313,14 @@ If the team agrees, the game is over. If not, then it has just begun!
 
 #### Keyboard Shortcuts
 
-Single keys work on the game page while you aren't typing and no dialog is open. Each card shows the key that picks it.
+Single keys work on the game page while you aren't typing and no dialog is open. Cards are chosen with the arrow keys, so every card can be reached whatever its value.
 
 | Key | Does |
 | --- | --- |
-| `1` - `9`, `0` | Vote for the card at that position, `0` is the tenth |
+| `c` | Move to the cards |
 | `Backspace` or `Esc` | Retract your vote |
-| `←` `→` and `Enter` | Move between the cards and vote |
-| `[` `]` | Asynchronous games: focus the previous or next story, then vote on it with the number keys |
+| `←` `→`, `Home`, `End` and `Enter` or `Space` | Move between the cards and vote |
+| `[` `]` | Asynchronous games: focus the previous or next story, `c` moves to its cards |
 | `r` | Facilitator: finish voting and reveal the votes |
 | `v` | Facilitator: restart voting on the active story |
 | `f` | Facilitator: focus the final points, `Enter` saves |
