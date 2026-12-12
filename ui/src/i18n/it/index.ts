@@ -742,7 +742,7 @@ const it: Translation = {
   nextStoryUp: 'Prossima: {name}',
   allStoriesEstimated: 'Tutte le storie stimate',
   skippedStoriesLeft: 'Storie saltate ancora da stimare: {count:number}',
-  copyGame: 'Crea una nuova partita da questa',
+  copyGame: 'Clona partita',
   copyGameName: '{name:string} (copia)',
   copyGameStories: 'Storie da portare',
   copyGameUnestimated: 'Solo le storie senza punti, comprese quelle saltate',

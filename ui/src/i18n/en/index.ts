@@ -736,7 +736,7 @@ const en: BaseTranslation = {
   nextStoryUp: 'Next up: {name}',
   allStoriesEstimated: 'All stories estimated',
   skippedStoriesLeft: 'Skipped stories left to estimate: {count:number}',
-  copyGame: 'Create new game from this one',
+  copyGame: 'Clone Game',
   copyGameName: '{name:string} (copy)',
   copyGameStories: 'Stories to bring',
   copyGameUnestimated: 'Only stories without points, including skipped ones',

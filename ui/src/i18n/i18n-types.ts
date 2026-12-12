@@ -2942,7 +2942,7 @@ type RootTranslation = {
 	 */
 	skippedStoriesLeft: RequiredParams<'count'>
 	/**
-	 * C​r​e​a​t​e​ ​n​e​w​ ​g​a​m​e​ ​f​r​o​m​ ​t​h​i​s​ ​o​n​e
+	 * C​l​o​n​e​ ​G​a​m​e
 	 */
 	copyGame: string
 	/**
@@ -16175,7 +16175,7 @@ export type TranslationFunctions = {
 	 */
 	skippedStoriesLeft: (arg: { count: number }) => LocalizedString
 	/**
-	 * Create new game from this one
+	 * Clone Game
 	 */
 	copyGame: () => LocalizedString
 	/**

@@ -734,7 +734,7 @@ const ru: Translation = {
   nextStoryUp: 'Далее: {name}',
   allStoriesEstimated: 'Все истории оценены',
   skippedStoriesLeft: 'Пропущенные истории, ещё не оценённые: {count:number}',
-  copyGame: 'Создать новую игру на основе этой',
+  copyGame: 'Клонировать игру',
   copyGameName: '{name:string} (копия)',
   copyGameStories: 'Какие истории перенести',
   copyGameUnestimated: 'Только истории без баллов, включая пропущенные',

@@ -355,9 +355,9 @@ This can be a list of Stories, Bugs, Tasks, etc. and serves as a queue for team 
 connected tool, or a file. Only the tools you have a [connection](#connections-premium-only) to are listed. Choose one to
 open its import, and **All import options** to go back.
 
-#### Create a new game from this one
+#### Clone a game
 
-Facilitators can choose **Create new game from this one** in the game's settings menu, on a running or an ended game.
+Facilitators can choose **Clone Game** in the game's settings menu, on a running or an ended game.
 It asks for a name (the old name with "(copy)" added) and which stories to bring: **only those without points**
 (skipped ones included, the default) or **all of them**. The new game takes the point values, rounding, auto finish,
 voter identity, vote timer, voting mode and team of the old one, and you are its only player and facilitator. An async

@@ -745,7 +745,7 @@ const de: Translation = {
   nextStoryUp: 'Als Nächstes: {name}',
   allStoriesEstimated: 'Alle Stories geschätzt',
   skippedStoriesLeft: 'Übersprungene Stories, die noch geschätzt werden müssen: {count:number}',
-  copyGame: 'Neue Partie aus dieser erstellen',
+  copyGame: 'Partie klonen',
   copyGameName: '{name:string} (Kopie)',
   copyGameStories: 'Zu übernehmende Stories',
   copyGameUnestimated: 'Nur Stories ohne Punkte, einschließlich übersprungener',
