@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { onDestroy, onMount } from 'svelte';
+  import { onDestroy, onMount, tick } from 'svelte';
   import Sockette from '../../lib/sockette';
 
   import PageLayout from '../../components/PageLayout.svelte';
-  import PointCard from '../../components/poker/PointCard.svelte';
+  import PointCardGroup from '../../components/poker/PointCardGroup.svelte';
   import PokerStories from '../../components/poker/PokerStories.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
   import EditPokerGame from '../../components/poker/EditPokerGame.svelte';
@@ -102,6 +102,9 @@
   let watchers: Watcher[] = $state([]);
   let voteStartTime: Date = $state(new Date());
   let showEndGameModal: boolean = $state(false);
+  let pointCards: PointCardGroup | undefined = $state();
+  // read out by screen readers through the live region, whatever the toast setting
+  let liveMessage: string = $state('');
   let gameOver: boolean = $derived(typeof pokerGame.endTime !== 'undefined' && pokerGame.endTime !== null);
   let isAsync = $derived(pokerGame.votingMode === 'async');
   // setup and voting of an async game, when votes are hidden and stories can't be opened live
@@ -218,6 +221,8 @@
         pokerGame.activePlanId = activePlan.id;
         pokerGame.votingLocked = false;
         vote = '';
+        liveMessage = $LL.votingStartedAnnouncement({ name: activePlan.name });
+        tick().then(() => pointCards?.focusFirst());
         break;
       case 'plan_skipped':
         const updatedPlans2 = JSON.parse(parsedEvent.value);
@@ -269,6 +274,7 @@
         pendingVotes = {};
         updatePlans(JSON.parse(parsedEvent.value));
         pokerGame.votingLocked = true;
+        liveMessage = $LL.votingRevealedAnnouncement({ points: getHighestVote() || '-' });
         break;
       case 'plan_finalized': {
         updatePlans(JSON.parse(parsedEvent.value));
@@ -417,8 +423,8 @@
     );
   };
 
-  const handleVote = (event: CustomEvent<{ point: string }>) => {
-    vote = event.detail.point;
+  const handleVote = (point: string) => {
+    vote = point;
     const voteValue = {
       planId: pokerGame.activePlanId,
       voteValue: vote,
@@ -484,12 +490,14 @@
   let isFacilitator = $derived(!viewOnly && pokerGame.leaders.includes($user.id));
 
   function voteTimeAlmostUp() {
+    liveMessage = $LL.phaseTimerAlmostUp();
     if ($user.notificationsEnabled) {
       notifications.warning($LL.phaseTimerAlmostUp(), timerToastMs);
     }
   }
 
   function voteTimeRanOut() {
+    liveMessage = $LL.phaseTimerUp();
     if ($user.notificationsEnabled) {
       notifications.warning($LL.phaseTimerUp(), timerToastMs);
     }
@@ -547,6 +555,9 @@
 </svelte:head>
 
 <PageLayout>
+  <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-testid="poker-live-region">
+    {liveMessage}
+  </div>
   {#if viewOnly}
     <ViewOnlyNotice />
   {/if}
@@ -676,19 +687,14 @@
             />
           </div>
         {:else if !viewOnly}
-          <div class="flex flex-wrap mb-4 -mx-2 mb-4 lg:mb-6">
-            {#each points as point}
-              <div class="w-1/4 md:w-1/6 px-2 mb-4">
-                <PointCard
-                  {point}
-                  active={vote === point}
-                  on:voted={handleVote}
-                  on:voteRetraction={handleUnvote}
-                  isLocked={pokerGame.votingLocked || isSpectator}
-                />
-              </div>
-            {/each}
-          </div>
+          <PointCardGroup
+            bind:this={pointCards}
+            {points}
+            {vote}
+            onVote={handleVote}
+            onRetract={handleUnvote}
+            isLocked={pokerGame.votingLocked || isSpectator}
+          />
         {/if}
       {/if}
 

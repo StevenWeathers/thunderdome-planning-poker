@@ -5919,6 +5919,20 @@ type RootTranslation = {
 	 */
 	phaseTimerUp: string
 	/**
+	 * P​o​i​n​t​ ​c​a​r​d​s
+	 */
+	pointCardsLabel: string
+	/**
+	 * V​o​t​i​n​g​ ​s​t​a​r​t​e​d​ ​f​o​r​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	votingStartedAnnouncement: RequiredParams<'name'>
+	/**
+	 * V​o​t​i​n​g​ ​r​e​v​e​a​l​e​d​.​ ​S​u​g​g​e​s​t​e​d​ ​p​o​i​n​t​s​:​ ​{​p​o​i​n​t​s​}
+	 * @param {unknown} points
+	 */
+	votingRevealedAnnouncement: RequiredParams<'points'>
+	/**
 	 * +​{​m​i​n​u​t​e​s​}​ ​m​i​n
 	 * @param {number} minutes
 	 */
@@ -18940,6 +18954,18 @@ export type TranslationFunctions = {
 	 * Time's up
 	 */
 	phaseTimerUp: () => LocalizedString
+	/**
+	 * Point cards
+	 */
+	pointCardsLabel: () => LocalizedString
+	/**
+	 * Voting started for {name}
+	 */
+	votingStartedAnnouncement: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Voting revealed. Suggested points: {points}
+	 */
+	votingRevealedAnnouncement: (arg: { points: unknown }) => LocalizedString
 	/**
 	 * +{minutes} min
 	 */
