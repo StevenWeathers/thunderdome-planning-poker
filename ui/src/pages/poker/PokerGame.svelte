@@ -18,7 +18,7 @@
   import InviteUser from '../../components/poker/InviteUser.svelte';
   import VoteTimer from '../../components/poker/VoteTimer.svelte';
   import type { PokerGame, PokerStory } from '../../types/poker';
-  import { ExternalLink, Pencil, Settings, TimerOff, Trash } from '@lucide/svelte';
+  import { Copy, ExternalLink, Pencil, Settings, TimerOff, Trash } from '@lucide/svelte';
   import SubMenu from '../../components/global/SubMenu.svelte';
   import SubMenuItem from '../../components/global/SubMenuItem.svelte';
   import VotingMetrics from '../../components/poker/VotingMetrics.svelte';
@@ -33,6 +33,7 @@
   import Badge from '../../components/global/Badge.svelte';
   import EndStatusBadge from '../../components/global/EndStatusBadge.svelte';
   import EndGameModal from '../../components/poker/EndGameModal.svelte';
+  import CopyGameModal from '../../components/poker/CopyGameModal.svelte';
   import AsyncControls from '../../components/poker/AsyncControls.svelte';
   import AsyncStories from '../../components/poker/AsyncStories.svelte';
   import { syncOwnVotes, type OwnVotes } from '../../components/poker/asyncVoting';
@@ -106,6 +107,7 @@
   let watchers: Watcher[] = $state([]);
   let voteStartTime: Date = $state(new Date());
   let showEndGameModal: boolean = $state(false);
+  let showCopyGame: boolean = $state(false);
   let pointCards: PointCardGroup | undefined = $state();
   let showCurrentStory = $state(false);
   // with its votes and rounds, as the list of stories shows it
@@ -986,6 +988,15 @@
               {/if}
               <SubMenuItem
                 onClickHandler={() => {
+                  showCopyGame = true;
+                  toggleSubmenu();
+                }}
+                testId="battle-copy"
+                icon={Copy}
+                label={$LL.copyGame()}
+              />
+              <SubMenuItem
+                onClickHandler={() => {
                   toggleDeleteGame();
                   toggleSubmenu();
                 }}
@@ -1048,6 +1059,17 @@
       votesHidden={collectingVotes}
       {notifications}
       {xfetch}
+    />
+  {/if}
+
+  {#if showCopyGame}
+    <CopyGameModal
+      gameId={pokerGame.id}
+      gameName={pokerGame.name}
+      toggleModal={() => (showCopyGame = false)}
+      {notifications}
+      {xfetch}
+      {router}
     />
   {/if}
 

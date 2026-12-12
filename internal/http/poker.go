@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"slices"
 	"strconv"
+	"strings"
 
 	"go.uber.org/zap"
 
@@ -224,6 +225,71 @@ func (s *Service) handlePokerCreate() http.HandlerFunc {
 			} else {
 				newGame.Facilitators = updatedFacilitators
 			}
+		}
+
+		s.Success(w, r, http.StatusOK, newGame, nil)
+	}
+}
+
+type copyGameRequestBody struct {
+	Name string `json:"name" validate:"required,max=256"`
+	// AllStories brings the stories that have points too, otherwise only those without
+	AllStories bool `json:"allStories"`
+}
+
+// handlePokerCopy handles creating a poker game from an existing one
+//
+//	@Summary		Copy Poker Game
+//	@Description	Create a poker game for the user from a game they facilitate, with its settings and its stories without points or all of them
+//	@Tags			poker
+//	@Produce		json
+//	@Param			battleId	path	string				true	"the poker game ID to copy"
+//	@Param			game		body	copyGameRequestBody	true	"name of the new game and which stories to bring"
+//	@Success		200			object	standardJsonResponse{data=thunderdome.Poker}
+//	@Failure		400			object	standardJsonResponse{}
+//	@Failure		403			object	standardJsonResponse{}
+//	@Failure		404			object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/battles/{battleId}/copy [post]
+func (s *Service) handlePokerCopy() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+		sessionUserID := ctx.Value(contextKeyUserID).(string)
+		userType := ctx.Value(contextKeyUserType).(string)
+
+		gameID := r.PathValue("battleId")
+		if idErr := validate.Var(gameID, "required,uuid"); idErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, idErr.Error()))
+			return
+		}
+
+		var b copyGameRequestBody
+		if jsonErr := json.NewDecoder(r.Body).Decode(&b); jsonErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, jsonErr.Error()))
+			return
+		}
+		b.Name = strings.TrimSpace(b.Name)
+		if inputErr := validate.Struct(b); inputErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, inputErr.Error()))
+			return
+		}
+
+		source, err := s.PokerDataSvc.GetGameByID(gameID, sessionUserID)
+		if err != nil {
+			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "BATTLE_NOT_FOUND"))
+			return
+		}
+		if !slices.Contains(source.Facilitators, sessionUserID) && userType != thunderdome.AdminUserType {
+			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "REQUIRES_FACILITATOR"))
+			return
+		}
+
+		newGame, err := s.PokerDataSvc.CopyGame(ctx, gameID, sessionUserID, b.Name, b.AllStories)
+		if err != nil {
+			s.Logger.Ctx(ctx).Error("handlePokerCopy error", zap.Error(err),
+				zap.String("poker_id", gameID), zap.String("session_user_id", sessionUserID))
+			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
 		}
 
 		s.Success(w, r, http.StatusOK, newGame, nil)

@@ -2942,6 +2942,31 @@ type RootTranslation = {
 	 */
 	skippedStoriesLeft: RequiredParams<'count'>
 	/**
+	 * C​r​e​a​t​e​ ​n​e​w​ ​g​a​m​e​ ​f​r​o​m​ ​t​h​i​s​ ​o​n​e
+	 */
+	copyGame: string
+	/**
+	 * {​n​a​m​e​}​ ​(​c​o​p​y​)
+	 * @param {string} name
+	 */
+	copyGameName: RequiredParams<'name'>
+	/**
+	 * S​t​o​r​i​e​s​ ​t​o​ ​b​r​i​n​g
+	 */
+	copyGameStories: string
+	/**
+	 * O​n​l​y​ ​s​t​o​r​i​e​s​ ​w​i​t​h​o​u​t​ ​p​o​i​n​t​s​,​ ​i​n​c​l​u​d​i​n​g​ ​s​k​i​p​p​e​d​ ​o​n​e​s
+	 */
+	copyGameUnestimated: string
+	/**
+	 * A​l​l​ ​s​t​o​r​i​e​s
+	 */
+	copyGameAll: string
+	/**
+	 * E​r​r​o​r​ ​e​n​c​o​u​n​t​e​r​e​d​ ​c​o​p​y​i​n​g​ ​g​a​m​e
+	 */
+	copyGameError: string
+	/**
 	 * N​e​x​t
 	 */
 	nextStory: string
@@ -16149,6 +16174,30 @@ export type TranslationFunctions = {
 	 * Skipped stories left to estimate: {count}
 	 */
 	skippedStoriesLeft: (arg: { count: number }) => LocalizedString
+	/**
+	 * Create new game from this one
+	 */
+	copyGame: () => LocalizedString
+	/**
+	 * {name} (copy)
+	 */
+	copyGameName: (arg: { name: string }) => LocalizedString
+	/**
+	 * Stories to bring
+	 */
+	copyGameStories: () => LocalizedString
+	/**
+	 * Only stories without points, including skipped ones
+	 */
+	copyGameUnestimated: () => LocalizedString
+	/**
+	 * All stories
+	 */
+	copyGameAll: () => LocalizedString
+	/**
+	 * Error encountered copying game
+	 */
+	copyGameError: () => LocalizedString
 	/**
 	 * Next
 	 */
