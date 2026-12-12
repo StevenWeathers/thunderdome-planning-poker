@@ -103,11 +103,39 @@ jobs:
         env:
           DB_HOST: ${{ matrix.db-host }}
 
+      # Requiring verified emails is a setting for the whole instance, kept in the database, so it is tested on a second
+      # server with a database of its own. Mail is not delivered, the tests read the verification links from the database.
+      - name: Run Thunderdome application requiring verified emails
+        run: |
+          PGPASSWORD=odinson psql -h ${{ matrix.db-host }} -U thor -d thunderdome -c "CREATE DATABASE thunderdome_verified"
+          ./thunderdome-planning-poker serve &
+          for i in $(seq 1 30); do curl -sf http://localhost:8081/ > /dev/null && exit 0; sleep 1; done
+          echo "server did not start" && exit 1
+        env:
+          DB_HOST: ${{ matrix.db-host }}
+          DB_NAME: thunderdome_verified
+          HTTP_PORT: "8081"
+          APP_DOMAIN: ".127.0.0.1"
+          COOKIE_SECURE: "false"
+          SMTP_ENABLED: "true"
+          SMTP_HOST: "127.0.0.1"
+          SMTP_PORT: "1025"
+          SMTP_SECURE: "false"
+          AUTH_EMAIL_VERIFICATION_REQUIRED: "true"
+
+      - name: Run Playwright tests for required verified emails
+        working-directory: ./e2e
+        run: npx playwright test -c playwright.verified-email.config.ts
+        env:
+          DB_HOST: ${{ matrix.db-host }}
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: playwright-report
-          path: e2e/playwright-report/
+          path: |
+            e2e/playwright-report/
+            e2e/playwright-report-verified-email/
           retention-days: 30
 
 

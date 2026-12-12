@@ -24,8 +24,7 @@
   import GlobalFooter from './components/global/GlobalFooter.svelte';
   import FullpageLoader from './components/global/FullpageLoader.svelte';
   import SolidButton from './components/global/SolidButton.svelte';
-  import NewVersionBanner from './components/global/NewVersionBanner.svelte';
-  import LL, { setLocale } from './i18n/i18n-svelte';
+  import NewVersionBanner from './components/global/NewVersionBanner.svelte';  import LL, { setLocale } from './i18n/i18n-svelte';
   import { detectLocale, isLocale } from './i18n/i18n-util';
   import { loadLocaleAsync } from './i18n/i18n-util.async';
   import { createPageLoader, reloadOnce } from './pageLoader';
@@ -617,7 +616,6 @@
     <NewVersionBanner />
 
     <GlobalAlerts registered={!!activeWarrior?.name || false} />
-
     <GlobalHeader {router} {xfetch} {notifications} currentPage={currentPage?.name ?? ''} />
   </header>
 

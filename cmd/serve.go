@@ -172,6 +172,11 @@ func serve(embedUseOS bool) {
 			passkeyAuth = nil
 		}
 	}
+	emailVerificationRequired := c.EmailVerificationRequired()
+	if c.Auth.EmailVerification.Required && !emailVerificationRequired {
+		logger.Warn("auth.email_verification.required is ignored because auth.magic_link.required is true, " +
+			"opening the emailed link already verifies the email")
+	}
 	googleAuthEnabled := c.Auth.Google.Enabled
 	if magicLinkRequired && googleAuthEnabled {
 		logger.Warn("auth.google.enabled is ignored because auth.magic_link.required is true, Google sign in is disabled")
@@ -213,6 +218,11 @@ func serve(embedUseOS bool) {
 	apkService := &apikey.Service{DB: d.DB, Logger: logger}
 	alertService := &alert.Service{DB: d.DB, Logger: logger}
 	authService := &auth.Service{DB: d.DB, Logger: logger, AESHashkey: d.Config.AESHashkey}
+	// the policy the sign in checks read, and what lets accounts that already exist keep signing in. Not knowing it
+	// would let people in unverified, or lock them out, so the server doesn't start without it.
+	if err := authService.ReconcileEmailVerificationPolicy(context.Background(), emailVerificationRequired); err != nil {
+		logger.Fatal("unable to apply auth.email_verification.required", zap.Error(err))
+	}
 	richTextPolicy := sanitize.RichTextPolicy()
 	battleService := &poker.Service{
 		DB: d.DB, Logger: logger, AESHashKey: d.Config.AESHashkey,
@@ -329,6 +339,7 @@ func serve(embedUseOS bool) {
 			MagicLinkEnabled:             magicLinkEnabled,
 			MagicLinkRequired:            magicLinkRequired,
 			PasskeyEnabled:               passkeyEnabled,
+			RequireVerifiedEmail:         emailVerificationRequired,
 			TrustedProxies:               trustedProxies,
 			FeaturePoker:                 c.Feature.Poker,
 			FeatureRetro:                 c.Feature.Retro,
@@ -457,6 +468,7 @@ func serve(embedUseOS bool) {
 				MagicLinkEnabled:             magicLinkEnabled,
 				MagicLinkRequired:            magicLinkRequired,
 				PasskeyEnabled:               passkeyEnabled,
+				RequireVerifiedEmail:         emailVerificationRequired,
 				GoogleAuthEnabled:            googleAuthEnabled,
 				OIDCAuthEnabled:              oidcAuthEnabled,
 				OIDCProviderName:             c.Auth.OIDC.ProviderName,

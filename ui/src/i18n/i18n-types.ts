@@ -1290,6 +1290,35 @@ type RootTranslation = {
 	 */
 	projectKeyPermanent: string
 	/**
+	 * Y​o​u​r​ ​e​m​a​i​l​ ​a​d​d​r​e​s​s​ ​i​s​ ​n​o​t​ ​v​e​r​i​f​i​e​d​ ​y​e​t​.​ ​O​p​e​n​ ​t​h​e​ ​l​i​n​k​ ​i​n​ ​t​h​e​ ​v​e​r​i​f​i​c​a​t​i​o​n​ ​e​m​a​i​l​ ​w​e​ ​s​e​n​t​ ​y​o​u​,​ ​t​h​e​n​ ​s​i​g​n​ ​i​n​.​ ​Y​o​u​ ​c​a​n​ ​r​e​q​u​e​s​t​ ​a​ ​n​e​w​ ​e​m​a​i​l​ ​b​e​l​o​w​.
+	 */
+	emailNotVerified: string
+	/**
+	 * C​h​e​c​k​ ​y​o​u​r​ ​e​m​a​i​l​.​ ​W​e​ ​s​e​n​t​ ​a​ ​l​i​n​k​ ​t​o​ ​{​e​m​a​i​l​}​,​ ​o​p​e​n​ ​i​t​ ​t​o​ ​v​e​r​i​f​y​ ​y​o​u​r​ ​a​c​c​o​u​n​t​,​ ​t​h​e​n​ ​s​i​g​n​ ​i​n​.​ ​I​f​ ​i​t​ ​e​x​p​i​r​e​s​,​ ​r​e​q​u​e​s​t​ ​a​ ​n​e​w​ ​o​n​e​ ​f​r​o​m​ ​t​h​e​ ​l​o​g​i​n​ ​p​a​g​e​.
+	 * @param {unknown} email
+	 */
+	registerVerifyEmail: RequiredParams<'email'>
+	/**
+	 * P​l​e​a​s​e​ ​v​e​r​i​f​y​ ​y​o​u​r​ ​e​m​a​i​l​ ​a​d​d​r​e​s​s​.​ ​O​p​e​n​ ​t​h​e​ ​l​i​n​k​ ​w​e​ ​e​m​a​i​l​e​d​ ​y​o​u​,​ ​o​r​ ​r​e​q​u​e​s​t​ ​a​ ​n​e​w​ ​o​n​e​.
+	 */
+	unverifiedEmailBanner: string
+	/**
+	 * I​f​ ​a​n​ ​a​c​c​o​u​n​t​ ​i​s​ ​w​a​i​t​i​n​g​ ​t​o​ ​b​e​ ​v​e​r​i​f​i​e​d​ ​f​o​r​ ​t​h​a​t​ ​e​m​a​i​l​,​ ​a​ ​n​e​w​ ​v​e​r​i​f​i​c​a​t​i​o​n​ ​e​m​a​i​l​ ​i​s​ ​o​n​ ​i​t​s​ ​w​a​y​.
+	 */
+	verifyEmailResendSuccess: string
+	/**
+	 * M​a​r​k​ ​E​m​a​i​l​ ​V​e​r​i​f​i​e​d
+	 */
+	verifyUserEmail: string
+	/**
+	 * E​r​r​o​r​ ​m​a​r​k​i​n​g​ ​t​h​e​ ​e​m​a​i​l​ ​a​s​ ​v​e​r​i​f​i​e​d
+	 */
+	verifyUserEmailError: string
+	/**
+	 * E​m​a​i​l​ ​m​a​r​k​e​d​ ​a​s​ ​v​e​r​i​f​i​e​d
+	 */
+	verifyUserEmailSuccess: string
+	/**
 	 * C​h​e​c​k​ ​y​o​u​r​ ​e​m​a​i​l​.​ ​W​e​ ​s​e​n​t​ ​a​ ​l​i​n​k​ ​t​o​ ​{​e​m​a​i​l​}​,​ ​o​p​e​n​ ​i​t​ ​t​o​ ​a​c​t​i​v​a​t​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t​.​ ​I​f​ ​i​t​ ​e​x​p​i​r​e​s​,​ ​r​e​q​u​e​s​t​ ​a​ ​n​e​w​ ​o​n​e​ ​f​r​o​m​ ​t​h​e​ ​l​o​g​i​n​ ​p​a​g​e​.
 	 * @param {unknown} email
 	 */
@@ -14794,6 +14823,34 @@ export type TranslationFunctions = {
 	 * The key can't be changed after the project is created.
 	 */
 	projectKeyPermanent: () => LocalizedString
+	/**
+	 * Your email address is not verified yet. Open the link in the verification email we sent you, then sign in. You can request a new email below.
+	 */
+	emailNotVerified: () => LocalizedString
+	/**
+	 * Check your email. We sent a link to {email}, open it to verify your account, then sign in. If it expires, request a new one from the login page.
+	 */
+	registerVerifyEmail: (arg: { email: unknown }) => LocalizedString
+	/**
+	 * Please verify your email address. Open the link we emailed you, or request a new one.
+	 */
+	unverifiedEmailBanner: () => LocalizedString
+	/**
+	 * If an account is waiting to be verified for that email, a new verification email is on its way.
+	 */
+	verifyEmailResendSuccess: () => LocalizedString
+	/**
+	 * Mark Email Verified
+	 */
+	verifyUserEmail: () => LocalizedString
+	/**
+	 * Error marking the email as verified
+	 */
+	verifyUserEmailError: () => LocalizedString
+	/**
+	 * Email marked as verified
+	 */
+	verifyUserEmailSuccess: () => LocalizedString
 	/**
 	 * Check your email. We sent a link to {email}, open it to activate your account. If it expires, request a new one from the login page.
 	 */

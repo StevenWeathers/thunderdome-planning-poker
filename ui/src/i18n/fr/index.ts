@@ -329,6 +329,17 @@ const fr: Translation = {
   projectRemoveDescription:
     'La suppression d’un projet est irréversible. Ses éléments de travail sont supprimés ; ses parties, rétrospectives et storyboards sont conservés.',
   projectKeyPermanent: 'La clé ne peut plus être modifiée une fois le projet créé.',
+  emailNotVerified:
+    "Votre adresse e-mail n'est pas encore vérifiée. Ouvrez le lien du mail de vérification que nous vous avons envoyé, puis connectez-vous. Vous pouvez demander un nouveau mail ci-dessous.",
+  registerVerifyEmail:
+    'Consultez vos e-mails. Nous avons envoyé un lien à {email}, ouvrez-le pour vérifier votre compte, puis connectez-vous. S’il expire, demandez-en un nouveau depuis la page de connexion.',
+  unverifiedEmailBanner:
+    'Veuillez vérifier votre adresse e-mail. Ouvrez le lien que nous vous avons envoyé par e-mail, ou demandez-en un nouveau.',
+  verifyEmailResendSuccess:
+    "Si un compte attend d'être vérifié pour cette adresse, un nouveau mail de vérification est en route.",
+  verifyUserEmail: "Marquer l'e-mail comme vérifié",
+  verifyUserEmailError: "Erreur lors du marquage de l'e-mail comme vérifié",
+  verifyUserEmailSuccess: 'E-mail marqué comme vérifié',
   registerCheckEmail:
     'Consultez vos e-mails. Nous avons envoyé un lien à {email}, ouvrez-le pour activer votre compte. S’il expire, demandez-en un nouveau depuis la page de connexion.',
   getAlertsError: 'Erreur lors de la récupération des alertes',

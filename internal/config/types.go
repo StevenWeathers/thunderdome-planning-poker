@@ -181,8 +181,16 @@ type Auth struct {
 	Header AuthHeader
 	Google
 	OIDC
-	MagicLink AuthMagicLink `mapstructure:"magic_link"`
-	Passkey   AuthPasskey   `mapstructure:"passkey"`
+	MagicLink         AuthMagicLink         `mapstructure:"magic_link"`
+	Passkey           AuthPasskey           `mapstructure:"passkey"`
+	EmailVerification AuthEmailVerification `mapstructure:"email_verification"`
+}
+
+// AuthEmailVerification is the email verification configuration, only used with normal authentication
+type AuthEmailVerification struct {
+	// Required stops password users who registered after it was turned on from signing in until they verify their
+	// email address. Users who already had an account keep signing in.
+	Required bool
 }
 
 // AuthPasskey is the passkey (WebAuthn) login configuration, only used with normal authentication

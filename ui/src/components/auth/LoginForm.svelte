@@ -11,6 +11,8 @@
   import OtpForm from './OtpForm.svelte';
   import ForgotPasswordForm from './ForgotPasswordForm.svelte';
   import MagicLinkForm from './MagicLinkForm.svelte';
+  import UnverifiedEmailNotice from './UnverifiedEmailNotice.svelte';
+  import { isEmailNotVerified } from './emailVerification';
   import { startSession, toSessionUser } from './session';
   import { getPasskey, passkeyPromptDismissed, passkeysSupported } from './passkey';
 
@@ -54,6 +56,8 @@
   let password = $state('');
   let forgotPassword = $state(false);
   let magicLink = $state(!!MagicLinkRequired);
+  // set when the server refused the sign in for want of a verified email, which they can ask to be sent again
+  let emailNotVerified = $state(false);
 
   let mfaRequired = $state(false);
   let mfaUser: any = null;
@@ -73,6 +77,7 @@
 
   function handleLoginSubmit(e: Event) {
     e.preventDefault();
+    emailNotVerified = false;
 
     const body = {
       email,
@@ -92,7 +97,11 @@
           router.route(targetPage, true);
         }
       })
-      .catch(function () {
+      .catch(async function (error) {
+        if (await isEmailNotVerified(error)) {
+          emailNotVerified = true;
+          return;
+        }
         notifications.danger($LL.authError());
       });
   }
@@ -104,6 +113,7 @@
       return;
     }
     passkeyBusy = true;
+    emailNotVerified = false;
 
     try {
       const begin = await xfetch('/api/auth/passkey/login/begin', { method: 'POST', skip401Redirect: true }).then(
@@ -119,7 +129,9 @@
       startSession(toSessionUser(result.data), result.data.user.theme);
       router.route(targetPage, true);
     } catch (error) {
-      if (!passkeyPromptDismissed(error)) {
+      if (await isEmailNotVerified(error)) {
+        emailNotVerified = true;
+      } else if (!passkeyPromptDismissed(error)) {
         notifications.danger($LL.passkeyLoginFailed());
       }
     } finally {
@@ -185,6 +197,9 @@
 {/if}
 
 {#if !OIDCAuthEnabled && !forgotPassword && !mfaRequired}
+  {#if emailNotVerified}
+    <UnverifiedEmailNotice {xfetch} {notifications} initialEmail={email} />
+  {/if}
   {#if magicLink}
     <MagicLinkForm
       {xfetch}

@@ -214,6 +214,10 @@ func (d *Service) AuthUserPasskey(ctx context.Context, userID string, credential
 	if user.Disabled {
 		return nil, nil, "", thunderdome.ErrPasskeyInvalid
 	}
+	// the passkey is already proven, so there is nothing to hide, and the person is told what to do
+	if err := d.requireVerifiedEmail(ctx, user.ID, user.Verified); err != nil {
+		return nil, nil, "", err
+	}
 
 	res, err := d.DB.ExecContext(ctx,
 		`UPDATE thunderdome.auth_passkey SET credential = $3, last_used_date = $4

@@ -176,6 +176,17 @@
       });
   }
 
+  function verifyEmail() {
+    xfetch(`/api/admin/users/${userId}/verify`, { method: 'PATCH' })
+      .then(function () {
+        userDetails.verified = true;
+        notifications.success($LL.verifyUserEmailSuccess());
+      })
+      .catch(function () {
+        notifications.danger($LL.verifyUserEmailError());
+      });
+  }
+
   onMount(() => {
     if (!$user.id) {
       router.route(appRoutes.login);
@@ -201,6 +212,11 @@
   <div class="mb-6 lg:mb-8">
     <TableContainer>
       <TableNav title={userDetails.name} createBtnEnabled={false}>
+        {#if !userDetails.verified && userDetails.rank !== 'GUEST'}
+          <HollowButton onClick={verifyEmail} testid="admin-verify-email" additionalClasses="me-2">
+            {$LL.verifyUserEmail()}
+          </HollowButton>
+        {/if}
         <SolidButton onClick={toggleUpdatePassword}>{$LL.updatePassword()}</SolidButton>
       </TableNav>
       <Table>

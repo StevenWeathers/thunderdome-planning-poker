@@ -43,6 +43,8 @@
   const wasInvited = $derived(!!(orgInviteId || teamInviteId || deptInviteId || projectInviteId));
   // set once an account has to be activated by the link emailed to it
   let linkSentTo = $state('');
+  // set when the account has to verify its email before it can sign in
+  let verifySentTo = $state('');
   let inviteDetails = $state({
     email: '',
   });
@@ -120,6 +122,12 @@
           saveTargetPage(targetPage());
           linkSentTo = newWarrior.email;
           // a guest who upgraded is no longer logged in
+          user.delete();
+          return;
+        }
+        if (AppConfig.RequireVerifiedEmail) {
+          // the server issues no session until the email is verified
+          verifySentTo = newWarrior.email;
           user.delete();
           return;
         }
@@ -226,6 +234,15 @@
       {#if linkSentTo}
         <p class="text-center text-lg text-gray-700 dark:text-gray-300" role="status">
           {$LL.registerCheckEmail({ email: linkSentTo })}
+        </p>
+        <div class="text-center">
+          <a class="font-semibold text-indigo-600 dark:text-indigo-300" href={appRoutes.login}>
+            {$LL.returnToLogin()}
+          </a>
+        </div>
+      {:else if verifySentTo}
+        <p class="text-center text-lg text-gray-700 dark:text-gray-300" role="status" data-testid="verify-email-sent">
+          {$LL.registerVerifyEmail({ email: verifySentTo })}
         </p>
         <div class="text-center">
           <a class="font-semibold text-indigo-600 dark:text-indigo-300" href={appRoutes.login}>

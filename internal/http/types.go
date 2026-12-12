@@ -82,6 +82,9 @@ type Config struct {
 	MagicLinkRequired bool
 	// Whether users can log in with a passkey, only with normal authentication
 	PasskeyEnabled bool
+	// Whether password users who registered after it was turned on must verify their email before signing in, only
+	// with normal authentication
+	RequireVerifiedEmail bool
 	// TrustedProxies are the proxies whose X-Forwarded-For entries name the client, for per-address limits
 	TrustedProxies []netip.Prefix
 	// Feature flag for Poker Planning
@@ -167,6 +170,8 @@ type Service struct {
 	reauthLimiter *ipLimiter
 	// passwordChangeLimiter bounds guesses of the current password made with a session, by user, set by New
 	passwordChangeLimiter *ipLimiter
+	// verifyResendLimiter bounds the public requests for a verification email, by client address, set by New
+	verifyResendLimiter *ipLimiter
 
 	// WebAuthn verifies passkey ceremonies, nil when passkeys are off
 	WebAuthn *webauthn.WebAuthn
@@ -277,6 +282,8 @@ type AuthDataSvc interface {
 	UserUpdatePassword(ctx context.Context, userID string, currentPassword string, password string) (name string, email string, err error)
 	UserVerifyRequest(ctx context.Context, userId string) (*thunderdome.User, string, error)
 	VerifyUserAccount(ctx context.Context, verifyID string) error
+	ResendVerification(ctx context.Context, email string) (*thunderdome.User, string, error)
+	AdminVerifyUser(ctx context.Context, userID string) error
 	MFASetupGenerate(email string) (string, string, error)
 	MFASetupValidate(ctx context.Context, userID string, secret string, passcode string) error
 	MFARemove(ctx context.Context, userID string) error
