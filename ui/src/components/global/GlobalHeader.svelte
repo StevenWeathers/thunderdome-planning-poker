@@ -185,6 +185,8 @@
           <a href={appRoutes.myWork} class={currentPage === 'my-work' ? activePageClass : pageClass}>
             {$LL.myWork()}
           </a>
+        {/if}
+        {#if FeatureProject}
           <a
             href={appRoutes.projects}
             class={currentPage === 'projects' ? activePageClass : pageClass}
@@ -335,6 +337,8 @@
           >
             {$LL.myWork()}
           </a>
+        {/if}
+        {#if FeatureProject}
           <a
             href={appRoutes.projects}
             class="{currentPage === 'projects'

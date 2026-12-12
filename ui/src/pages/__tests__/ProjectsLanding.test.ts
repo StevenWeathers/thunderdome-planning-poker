@@ -1,0 +1,55 @@
+import { describe, it, expect, vi } from 'vitest';
+import { page } from 'vitest/browser';
+import { render } from 'vitest-browser-svelte';
+
+import ProjectsLanding from '../project/ProjectsLanding.svelte';
+
+vi.mock('../../config', async importOriginal => {
+  const config = await importOriginal<typeof import('../../config')>();
+
+  return { ...config, AppConfig: { ...config.AppConfig, SubscriptionsEnabled: true } };
+});
+
+describe('Projects Landing page', () => {
+  it('sets its own title', async () => {
+    render(ProjectsLanding);
+
+    await expect.poll(() => document.title).toBe('Projects | Thunderdome');
+  });
+
+  it('walks through boards, sprints, work items, timelines and reports', async () => {
+    render(ProjectsLanding);
+
+    for (const name of [
+      'A Board Everyone Can Read',
+      'Plan Sprints Without the Spreadsheet',
+      'Work Items With the Whole Story',
+      'Roadmaps You Can Drag Around',
+      'Know How the Team Is Really Doing',
+      'Connected to Every Ceremony',
+    ]) {
+      await expect.element(page.getByRole('heading', { name })).toBeInTheDocument();
+    }
+    await expect
+      .element(page.getByAltText('A timeline of epics, releases and sprints drawn as bars').first())
+      .toBeInTheDocument();
+  });
+
+  it('says which plans include intake forms and webhooks', async () => {
+    render(ProjectsLanding);
+
+    await expect.element(page.getByText(/makes a work item \(Team and Organization plans\)/)).toBeInTheDocument();
+    await expect
+      .element(page.getByText(/Tell your other tools when work changes \(Team and Organization plans\)/))
+      .toBeInTheDocument();
+  });
+
+  it('starts with a free project for new visitors', async () => {
+    render(ProjectsLanding);
+
+    await expect.element(page.getByText('Free to start')).toBeInTheDocument();
+    await expect
+      .element(page.getByRole('link', { name: 'Start Your First Project' }))
+      .toHaveAttribute('href', '/register');
+  });
+});

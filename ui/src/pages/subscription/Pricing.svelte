@@ -180,16 +180,22 @@
             name: 'Projects',
             summary: 'Track the work itself, from backlog to done, alongside your agile sessions.',
             free: [
-              { text: 'Projects with work items, boards, sprints and reports' },
+              { text: 'Projects with work items, boards, backlogs, sprints, releases and a timeline' },
+              { text: 'Velocity, burndown, throughput and cycle time reports, and roadmaps' },
+              { text: 'Automation, time tracking, and commits and pull requests on work items' },
               { text: '100 MB of images per project' },
             ],
             premium: [
               { text: 'Import issues from Jira, GitHub, a Jira XML export or a CSV file', tier: 'team' as Tier },
-              { text: 'Custom work item types, statuses and priorities in Projects', tier: 'team' as Tier },
+              { text: 'Custom work item types, statuses, priorities and fields', tier: 'team' as Tier },
+              { text: 'Intake forms, work item templates and project templates', tier: 'team' as Tier },
+              { text: 'Outbound webhooks for work item, sprint and release changes', tier: 'team' as Tier },
+              { text: 'Attach files to work items', tier: 'team' as Tier },
               { text: 'Collaborate with clients, vendors, and stakeholders in shared projects', tier: 'team' as Tier },
+              { text: 'Workload across the projects of a team, department or organization', tier: 'team' as Tier },
               { text: '200 MB of images per project, twice the free amount', tier: 'team' as Tier },
             ],
-            why: 'Bring an existing backlog over without starting again, model your own workflow, and invite the people outside your organization who need to see it.',
+            why: 'Everyday tracking and reports are free. Pay when you want to bring an existing backlog over, model your own workflow, let others send in requests, connect other tools, or invite the people outside your organization who need to see the work.',
           },
         ]
       : []),
@@ -394,7 +400,7 @@
               {@render planItem(HeartPulse, 'Squad Health Checks', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
             {/if}
             {#if FeatureProject}
-              {@render planItem(FolderKanban, 'Project imports, custom workflows and outside collaborators', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
+              {@render planItem(FolderKanban, 'Project imports, custom workflows, forms, webhooks, attachments and outside collaborators', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
             {/if}
           </ul>
         </PlanBoxRecommended>
