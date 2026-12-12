@@ -68,6 +68,13 @@
   // the story being added or edited
   let editing: any = $state(null);
   let showImport = $state(false);
+
+  /** opens the form for a new story */
+  export function openAddStory() {
+    if (canManage && !editing) {
+      editing = newStory();
+    }
+  }
   let revoteStoryId = $state('');
   // a copy the drag and drop library can reorder before the server confirms
   let items = $derived([...plans]);
@@ -145,7 +152,7 @@
     {#if canManage}
       <div class="flex gap-2">
         <HollowButton color="blue" onClick={() => (showImport = true)}>{$LL.importPlans()}</HollowButton>
-        <HollowButton onClick={() => (editing = newStory())} testid="plans-add">{$LL.planAdd()}</HollowButton>
+        <HollowButton onClick={() => (editing = newStory())} testid="plans-add" options={{ 'aria-keyshortcuts': 'n' }}>{$LL.planAdd()}</HollowButton>
       </div>
     {/if}
   </div>

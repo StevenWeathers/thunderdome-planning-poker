@@ -978,7 +978,7 @@
     { id: 'storyboard-filters', key: 'l', label: $LL.storyboardShortcutFilters(), run: () => (filtersOpen = !filtersOpen) },
     { id: 'storyboard-hide-closed', key: 'h', label: $LL.storyboardShortcutHideClosed(), run: () => view.toggleHideClosed() },
     { id: 'storyboard-select', key: 's', label: $LL.storyboardShortcutSelect(), run: toggleSelecting },
-    { id: 'storyboard-help', key: 'k', label: $LL.storyboardShortcutHelp(), run: () => (showShortcuts = !showShortcuts) },
+    { id: 'storyboard-help', key: '?', label: $LL.storyboardShortcutHelp(), run: () => (showShortcuts = !showShortcuts) },
   ]);
 
   $effect(() => {

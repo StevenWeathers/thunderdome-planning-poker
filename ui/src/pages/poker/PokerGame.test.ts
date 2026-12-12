@@ -2,7 +2,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { flushSync } from 'svelte';
 import { render } from 'vitest-browser-svelte';
 
+import { get } from 'svelte/store';
 import { user } from '../../stores';
+import { pageActions } from '../../components/work/shortcuts';
 import PokerGame from './PokerGame.svelte';
 
 const socket = vi.hoisted(() => ({
@@ -392,5 +394,193 @@ describe('Poker game watchers', () => {
     receive('watchers_updated', [{ id: 'v1', name: 'Val Viewer', avatar: '', gravatarHash: '', pictureUrl: '' }]);
 
     expect(find(container, 'watchers')?.textContent).toContain('Val Viewer');
+  });
+});
+
+describe('Poker game keyboard shortcuts', () => {
+  const live = (overrides = {}) => ({
+    votingMode: 'sync',
+    asyncPhase: undefined,
+    votingLocked: false,
+    activePlanId: 'a',
+    plans: [story('a', {}, { active: true, voteStartTime: new Date().toISOString() }), story('b')],
+    ...overrides,
+  });
+  const press = (key: string) => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    flushSync();
+  };
+
+  beforeEach(() => {
+    socket.send.mockClear();
+  });
+
+  it('goes to the cards with c, and retracts a vote with Backspace', () => {
+    const container = setup('voter', live({ autoFinishVoting: false }));
+    const card = (value: string) => container.querySelector<HTMLElement>(`[data-point="${value}"] [role="radio"]`);
+
+    press('c');
+    expect(document.activeElement).toBe(container.querySelector('[role="radio"]'));
+
+    card('3')?.click();
+    flushSync();
+    press('Backspace');
+
+    expect(sent()).toEqual([
+      { type: 'vote', value: JSON.stringify({ planId: 'a', voteValue: '3', autoFinishVoting: false }) },
+      { type: 'retract_vote', value: 'a' },
+    ]);
+  });
+
+  it('has no key that votes for a card', () => {
+    setup('voter', live());
+
+    ['1', '2', '3', '0', 'x'].forEach(press);
+
+    expect(sent()).toEqual([]);
+  });
+
+  it('ignores the keys while typing, with a dialog open or with votes revealed', () => {
+    const container = setup('voter', live());
+    const radio = () => container.querySelector('[role="radio"]');
+    const input = document.createElement('input');
+    container.appendChild(input);
+    input.focus();
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }));
+    expect(document.activeElement).toBe(input);
+
+    const dialog = document.createElement('div');
+    dialog.setAttribute('role', 'dialog');
+    document.body.appendChild(dialog);
+    press('c');
+    dialog.remove();
+    expect(document.activeElement).not.toBe(radio());
+
+    receive('voting_ended', [story('a', { voter: '2' }, { active: true }), story('b')]);
+    press('c');
+    expect(document.activeElement).not.toBe(radio());
+  });
+
+  it('lets the facilitator reveal, restart and skip, and no one else', () => {
+    setup('facilitator', live());
+
+    press('r');
+    receive('voting_ended', [story('a', { voter: '2' }, { active: true }), story('b')]);
+    press('v');
+    press('s');
+
+    expect(sent()).toEqual([
+      { type: 'end_voting', value: 'a' },
+      { type: 'activate_plan', value: 'a' },
+      { type: 'skip_plan', value: 'a' },
+    ]);
+
+    socket.send.mockClear();
+    setup('voter', live());
+    press('r');
+    press('s');
+    expect(sent()).toEqual([]);
+  });
+
+  it('opens the details of the story being pointed from beside its name', async () => {
+    const container = setup('voter', live());
+
+    // beside the type and the reference, above the title and not in it
+    const details = find(container, 'currentplan-details');
+    expect(details?.contains(find(container, 'currentplan-view'))).toBe(true);
+    expect(find(container, 'currentplan-name')?.closest('h1')?.contains(find(container, 'currentplan-view'))).toBe(
+      false,
+    );
+    click(container, '[data-testid="currentplan-view"]');
+
+    expect(container.ownerDocument.querySelector('[role="dialog"]')?.textContent).toContain('Story a');
+  });
+
+  it('puts the game name and the progress on the right of the header, apart from the story', () => {
+    const container = setup('voter', live());
+
+    const name = find(container, 'battle-name');
+    const progress = find(container, 'story-progress');
+    const side = name?.parentElement;
+    const story = find(container, 'currentplan-name')?.closest('h1')?.parentElement;
+
+    expect(progress?.parentElement).toBe(side);
+    expect(side?.className).toContain('md:text-right');
+    expect(side).not.toBe(story);
+    expect(story?.contains(name ?? null)).toBe(false);
+  });
+
+  it('does not say every story is estimated while a skipped one is not', () => {
+    const container = setup(
+      'voter',
+      live({ activePlanId: '', plans: [story('a', {}, { skipped: true }), story('b', {}, { points: '3' })] }),
+    );
+
+    expect(find(container, 'currentplan-done')).toBeNull();
+    expect(find(container, 'currentplan-skipped')?.textContent).toContain('Skipped stories left to estimate: 1');
+  });
+
+  it('says every story is estimated once none is left, skipped or not', () => {
+    const container = setup(
+      'voter',
+      live({
+        activePlanId: '',
+        plans: [story('a', {}, { points: '2', skipped: true }), story('b', {}, { points: '3' })],
+      }),
+    );
+
+    expect(find(container, 'currentplan-skipped')).toBeNull();
+    expect(find(container, 'currentplan-done')?.textContent).toContain('All stories estimated');
+  });
+
+  it('has no details to open before a story is active', () => {
+    const container = setup('voter', live({ activePlanId: '', plans: [story('b')] }));
+
+    expect(find(container, 'currentplan-view')).toBeNull();
+  });
+
+  it('puts no hints on the cards, and opens the help with ?', () => {
+    const container = setup('voter', live());
+
+    expect(container.querySelector('[data-testid="pointCard"] kbd')).toBeNull();
+    expect(container.querySelector('[role="radio"]')?.hasAttribute('aria-keyshortcuts')).toBe(false);
+
+    press('?');
+    expect(container.ownerDocument.querySelector('[data-testid="shortcuts-list"]')).not.toBeNull();
+    expect(get(pageActions).find(action => action.id === 'poker-help')?.key).toBe('?');
+  });
+
+  it('offers the command palette what the player can do in this round', () => {
+    const ids = () => get(pageActions).map(action => action.id);
+
+    setup('facilitator', live());
+    expect(ids()).toEqual(expect.arrayContaining(['poker-reveal', 'poker-skip', 'poker-add-story', 'poker-help']));
+    expect(ids()).not.toContain('poker-restart');
+
+    receive('voting_ended', [story('a', { voter: '2' }, { active: true }), story('b')]);
+    expect(ids()).toContain('poker-restart');
+    expect(ids()).not.toContain('poker-reveal');
+
+    get(pageActions)
+      .find(action => action.id === 'poker-restart')
+      ?.run();
+    expect(sent()).toEqual([{ type: 'activate_plan', value: 'a' }]);
+  });
+
+  it('offers a player only the commands that are theirs', () => {
+    setup('voter', live());
+
+    expect(get(pageActions).map(action => action.id)).toEqual(['poker-cards', 'poker-retract', 'poker-help']);
+  });
+
+  it('goes to the cards of the focused story of an async game', () => {
+    const container = setup('voter');
+
+    container.querySelector<HTMLElement>(`${row('b')} [data-testid="async-story-toggle"]`)?.focus();
+    document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true, cancelable: true }));
+    flushSync();
+
+    expect(document.activeElement).toBe(container.querySelector(`${row('b')} [data-testid="async-point"]`));
+    expect(sent()).toEqual([]);
   });
 });

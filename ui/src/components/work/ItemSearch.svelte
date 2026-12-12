@@ -43,7 +43,9 @@
       ...$pageActions,
       { id: 'my-work', label: $LL.commandGoMyWork(), run: () => router.route(appRoutes.myWork) },
       { id: 'projects', label: $LL.commandGoProjects(), run: () => router.route(appRoutes.projects) },
-      { id: 'shortcuts', label: $LL.shortcutHelp(), key: '?', run: () => ($showShortcutHelp = true) },
+      ...($pageActions.some(action => action.key === '?')
+        ? []
+        : [{ id: 'shortcuts', label: $LL.shortcutHelp(), key: '?', run: () => ($showShortcutHelp = true) }]),
     ].filter(command => command.label.toLowerCase().includes(query.trim().toLowerCase())),
   );
   const entries = $derived<Entry[]>([

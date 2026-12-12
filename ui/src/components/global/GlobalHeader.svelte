@@ -76,7 +76,8 @@
     if (event.key === '/') {
       event.preventDefault();
       showSearch = true;
-    } else if (event.key === '?') {
+    } else if (event.key === '?' && !$pageActions.some(entry => entry.key === '?')) {
+      // a page with its own help answers to the same key
       event.preventDefault();
       $showShortcutHelp = true;
     } else {

@@ -13,7 +13,7 @@
 
   let { points, vote = '', isLocked = true, onVote, onRetract }: Props = $props();
 
-  let elements: HTMLButtonElement[] = $state([]);
+  let group: HTMLDivElement | undefined = $state();
   let focusedIndex = $state(0);
 
   // the voted card is the tab stop, otherwise the one last focused
@@ -22,15 +22,44 @@
     return voted >= 0 ? voted : Math.min(focusedIndex, points.length - 1);
   });
 
+  // read from the page when needed: a list kept by position goes stale when the deck changes after the cards show
+  function cards() {
+    return Array.from(group?.querySelectorAll<HTMLButtonElement>('[role="radio"]') ?? []);
+  }
+
   export function focusFirst() {
     focusedIndex = 0;
-    elements[0]?.focus();
+    cards()[0]?.focus();
   }
 
   function move(index: number) {
-    const next = (index + points.length) % points.length;
+    const all = cards();
+    const next = (index + all.length) % all.length;
     focusedIndex = next;
-    elements[next]?.focus();
+    all[next]?.focus();
+  }
+
+  // the cards wrap into rows, so up and down go to the card above or below, which is the nearest across in the next row
+  function moveRow(index: number, direction: 1 | -1) {
+    const all = cards();
+    const from = all[index]?.getBoundingClientRect();
+    if (!from) {
+      return;
+    }
+
+    const others = all
+      .map((element, position) => ({ position, rect: element.getBoundingClientRect() }))
+      .filter(({ rect }) => (direction === 1 ? rect.top > from.top + 1 : rect.top < from.top - 1));
+    if (others.length === 0) {
+      return;
+    }
+
+    const rowTop = direction === 1 ? Math.min(...others.map(o => o.rect.top)) : Math.max(...others.map(o => o.rect.top));
+    const row = others.filter(({ rect }) => Math.abs(rect.top - rowTop) <= 1);
+    const nearest = row.reduce((best, o) =>
+      Math.abs(o.rect.left - from.left) < Math.abs(best.rect.left - from.left) ? o : best,
+    );
+    move(nearest.position);
   }
 
   function handleKeydown(event: KeyboardEvent, index: number) {
@@ -38,14 +67,20 @@
     const backward = $dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
     switch (event.key) {
       case forward:
-      case 'ArrowDown':
         event.preventDefault();
         move(index + 1);
         break;
       case backward:
-      case 'ArrowUp':
         event.preventDefault();
         move(index - 1);
+        break;
+      case 'ArrowDown':
+        event.preventDefault();
+        moveRow(index, 1);
+        break;
+      case 'ArrowUp':
+        event.preventDefault();
+        moveRow(index, -1);
         break;
       case 'Home':
         event.preventDefault();
@@ -53,7 +88,7 @@
         break;
       case 'End':
         event.preventDefault();
-        move(points.length - 1);
+        move(cards().length - 1);
         break;
       case 'Escape':
         if (!isLocked && vote !== '') {
@@ -66,6 +101,7 @@
 </script>
 
 <div
+  bind:this={group}
   role="radiogroup"
   aria-label={$LL.pointCardsLabel()}
   class="flex flex-wrap mb-4 -mx-2 lg:mb-6"
@@ -78,7 +114,6 @@
         active={vote === point}
         {isLocked}
         tabindex={index === tabStop ? 0 : -1}
-        bind:element={elements[index]}
         {onVote}
         {onRetract}
         onKeydown={event => handleKeydown(event, index)}

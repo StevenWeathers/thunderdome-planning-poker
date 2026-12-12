@@ -5,8 +5,22 @@ const story = (id: string, points = '', extra = {}) => ({ id, points, ...extra }
 
 describe('getStoryProgress', () => {
   it('counts pointed stories against all stories', () => {
-    expect(getStoryProgress([story('a', '3'), story('b'), story('c', '5')])).toEqual({ estimated: 2, total: 3 });
-    expect(getStoryProgress([])).toEqual({ estimated: 0, total: 0 });
+    expect(getStoryProgress([story('a', '3'), story('b'), story('c', '5')])).toEqual({
+      estimated: 2,
+      total: 3,
+      skipped: 0,
+    });
+    expect(getStoryProgress([])).toEqual({ estimated: 0, total: 0, skipped: 0 });
+  });
+
+  it('counts skipped stories that are still not estimated', () => {
+    const plans = [
+      story('a', '3', { skipped: true }),
+      story('b', '', { skipped: true }),
+      story('c', '', { skipped: true }),
+    ];
+
+    expect(getStoryProgress(plans)).toEqual({ estimated: 1, total: 3, skipped: 2 });
   });
 });
 

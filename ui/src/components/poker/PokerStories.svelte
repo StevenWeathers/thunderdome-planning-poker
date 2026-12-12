@@ -102,6 +102,13 @@
     }
   });
 
+  /** opens the form for a new story */
+  export function addStory() {
+    if (!showAddPlan) {
+      toggleAddPlan(null)();
+    }
+  }
+
   const toggleImport = () => {
     showImport = !showImport;
   };
@@ -193,7 +200,7 @@
         <HollowButton onClick={toggleImport} color="blue">
           {$LL.importPlans()}
         </HollowButton>
-        <HollowButton onClick={toggleAddPlan(null)} testid="plans-add">
+        <HollowButton onClick={toggleAddPlan(null)} testid="plans-add" options={{ 'aria-keyshortcuts': 'n' }}>
           {$LL.planAdd()}
         </HollowButton>
       {/if}
@@ -252,8 +259,15 @@
     onfinalize={handleDndFinalize}
   >
     {#each plans as plan (plan.id)}
+      <!-- the story being pointed, and the one to point next, stand out with a coloured outline and a tab in its top border -->
+      {@const mark = gameOver ? '' : plan.active ? 'active' : plan.id === nextStoryId ? 'next' : ''}
       <div
-        class="flex items-center border-b border-gray-300 dark:border-gray-700 p-4 bg-white dark:bg-gray-800 {(plan.points ===
+        class="relative flex items-center border-b border-gray-300 dark:border-gray-700 p-4 bg-white dark:bg-gray-800 {mark ===
+        'active'
+          ? 'pt-7 ring-2 ring-inset ring-green-500 dark:ring-lime-400 bg-green-50 dark:bg-lime-400/10'
+          : mark === 'next'
+            ? 'pt-7 ring-2 ring-inset ring-amber-500 dark:ring-amber-400 bg-amber-50 dark:bg-amber-400/10'
+            : ''} {(plan.points ===
           '' &&
           storysShow === 'pointed') ||
         (plan.points !== '' && storysShow === 'unpointed')
@@ -263,11 +277,23 @@
         data-storyid={plan.id}
         draggable={isFacilitator && !gameOver}
       >
+        {#if mark === 'active'}
+          <span
+            class="absolute start-3 top-0 rounded-b bg-green-500 px-2 text-xs font-semibold uppercase leading-5 text-white dark:bg-lime-400 dark:text-gray-900"
+            data-testid="plan-active"
+          >
+            {$LL.active()}
+          </span>
+        {:else if mark === 'next'}
+          <span
+            class="absolute start-3 top-0 rounded-b bg-amber-500 px-2 text-xs font-semibold uppercase leading-5 text-amber-950 dark:bg-amber-400"
+            data-testid="plan-next"
+          >
+            {$LL.nextStory()}
+          </span>
+        {/if}
         <div class="flex-grow font-bold align-middle dark:text-white me-1">
           <div class="flex items-center gap-2">
-            {#if plan.id === nextStoryId && !gameOver}
-              <Badge label={$LL.nextStory()} testId="plan-next" />
-            {/if}
             {#if isFacilitator && !gameOver}
               <span><Grip class="inline-block text-gray-400 dark:text-gray-500" /></span>
             {/if}

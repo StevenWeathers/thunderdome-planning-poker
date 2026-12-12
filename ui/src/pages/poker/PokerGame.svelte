@@ -38,6 +38,10 @@
   import { syncOwnVotes, type OwnVotes } from '../../components/poker/asyncVoting';
   import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
   import Watchers from '../../components/global/Watchers.svelte';
+  import ShortcutsModal from '../../components/poker/ShortcutsModal.svelte';
+  import ViewStory from '../../components/poker/ViewStory.svelte';
+  import { resolveShortcut, type PokerShortcut } from '../../components/poker/pokerShortcuts';
+  import { dialogOpen, isTyping, registerAction } from '../../components/work/shortcuts';
   import type { Watcher } from '../../types/user';
 
   interface Props {
@@ -103,6 +107,13 @@
   let voteStartTime: Date = $state(new Date());
   let showEndGameModal: boolean = $state(false);
   let pointCards: PointCardGroup | undefined = $state();
+  let showCurrentStory = $state(false);
+  // with its votes and rounds, as the list of stories shows it
+  const activeStory = $derived(pokerGame.plans.find(p => p.id === pokerGame.activePlanId) ?? currentStory);
+  let votingControls: VotingControls | undefined = $state();
+  let pokerStories: PokerStories | undefined = $state();
+  let asyncStories: AsyncStories | undefined = $state();
+  let showShortcuts = $state(false);
   // read out by screen readers through the live region, whatever the toast setting
   let liveMessage: string = $state('');
   let gameOver: boolean = $derived(typeof pokerGame.endTime !== 'undefined' && pokerGame.endTime !== null);
@@ -489,6 +500,145 @@
 
   let isFacilitator = $derived(!viewOnly && pokerGame.leaders.includes($user.id));
 
+  // what the keys can do right now
+  const shortcutContext = () => ({
+    isFacilitator,
+    isAsync,
+    gameOver,
+    canVote: !viewOnly && !isSpectator && (isAsync || (pokerGame.activePlanId !== '' && !pokerGame.votingLocked)),
+    hasActiveStory: pokerGame.activePlanId !== '',
+    votingLocked: pokerGame.votingLocked,
+  });
+
+  // the command palette offers what this game allows its player to do, as it changes with the round
+  const paletteCommands = $derived.by(() => {
+    const context = shortcutContext();
+    const commands = [
+      { id: 'poker-cards', key: 'c', label: $LL.pokerShortcutFocusCards() },
+      { id: 'poker-reveal', key: 'r', label: $LL.pokerShortcutReveal() },
+      { id: 'poker-restart', key: 'v', label: $LL.pokerShortcutRestart() },
+      { id: 'poker-final-points', key: 'f', label: $LL.pokerShortcutFinalPoints() },
+      { id: 'poker-skip', key: 's', label: $LL.pokerShortcutSkip() },
+      { id: 'poker-add-story', key: 'n', label: $LL.pokerShortcutAddStory() },
+      { id: 'poker-retract', key: 'Backspace', label: $LL.pokerShortcutRetract() },
+      { id: 'poker-help', key: '?', label: $LL.pokerShortcutHelp() },
+    ];
+
+    return commands.filter(command => resolveShortcut(command.key, context) !== null);
+  });
+
+  $effect(() => {
+    const removers = paletteCommands.map(command =>
+      registerAction({
+        id: command.id,
+        label: command.label,
+        // Backspace is left to the page's own handler, so the palette never takes it from a field
+        key: command.key === 'Backspace' ? undefined : command.key,
+        run: () => {
+          const shortcut = resolveShortcut(command.key, shortcutContext());
+          if (shortcut) {
+            perform(shortcut, document.activeElement);
+          }
+        },
+      }),
+    );
+
+    return () => removers.forEach(remove => remove());
+  });
+
+  // the story the keyboard is in, for voting in an async game
+  function focusedStory(target: EventTarget | null): HTMLElement | null {
+    const element = target instanceof HTMLElement ? target : null;
+
+    return element?.closest<HTMLElement>('[data-testid="async-story"]') ?? null;
+  }
+
+  function moveStoryFocus(direction: 1 | -1) {
+    const toggles = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="async-story-toggle"]'));
+    if (toggles.length === 0) {
+      return;
+    }
+    const current = toggles.findIndex(toggle => toggle.closest('[data-testid="async-story"]') === focusedStory(document.activeElement));
+    const next = current === -1 ? 0 : Math.min(Math.max(current + direction, 0), toggles.length - 1);
+    toggles[next].focus();
+  }
+
+  function perform(shortcut: PokerShortcut, target: EventTarget | null) {
+    switch (shortcut.type) {
+      case 'focusCards':
+        if (isAsync) {
+          focusedStory(target)?.querySelector<HTMLButtonElement>('[data-testid="async-point"]')?.focus();
+        } else {
+          pointCards?.focusFirst();
+        }
+        break;
+      case 'retract':
+        if (isAsync) {
+          focusedStory(target)?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.click();
+        } else if (vote !== '') {
+          handleUnvote();
+        }
+        break;
+      case 'reveal':
+        sendSocketEvent('end_voting', pokerGame.activePlanId);
+        break;
+      case 'restart':
+        sendSocketEvent('activate_plan', pokerGame.activePlanId);
+        break;
+      case 'finalPoints':
+        votingControls?.focusFinalPoints();
+        break;
+      case 'skip':
+        sendSocketEvent('skip_plan', pokerGame.activePlanId);
+        break;
+      case 'addStory':
+        if (isAsync) {
+          asyncStories?.openAddStory();
+        } else {
+          pokerStories?.addStory();
+        }
+        break;
+      case 'nextStory':
+        moveStoryFocus(1);
+        break;
+      case 'previousStory':
+        moveStoryFocus(-1);
+        break;
+      case 'help':
+        showShortcuts = !showShortcuts;
+        break;
+    }
+  }
+
+  // single keys for the round, left alone while typing, with a dialog open, or with a modifier held.
+  // A card that has the focus handles its own keys first and prevents the default.
+  function handleShortcut(e: KeyboardEvent) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) {
+      return;
+    }
+    if (isTyping(e.target) || dialogOpen() || isLoading || JoinPassRequired) {
+      return;
+    }
+
+    const shortcut = resolveShortcut(e.key, shortcutContext());
+    if (!shortcut) {
+      return;
+    }
+    // Escape also closes menus, so it only retracts from the cards or with nothing focused
+    const target = e.target as HTMLElement | null;
+    if (
+      e.key === 'Escape' &&
+      target !== document.body &&
+      !target?.closest('[role="radiogroup"]') &&
+      !focusedStory(target)
+    ) {
+      return;
+    }
+
+    e.preventDefault();
+    perform(shortcut, e.target);
+  }
+
   function voteTimeAlmostUp() {
     liveMessage = $LL.phaseTimerAlmostUp();
     if ($user.notificationsEnabled) {
@@ -547,6 +697,8 @@
   }
 </script>
 
+<svelte:window onkeydown={handleShortcut} />
+
 <svelte:head>
   <title
     >{$LL.battle()}
@@ -564,31 +716,49 @@
   <div class="mb-6 flex flex-wrap">
     <div class="w-full text-center md:w-2/3 md:text-left">
       {#if !gameOver && !isAsync}
-        <h1
-          class="text-4xl font-semibold font-rajdhani leading-tight dark:text-white flex items-center flex-wrap gap-2"
-        >
-          {#if currentStory.link}
-            <a
-              href={currentStory.link}
-              target="_blank"
-              class="text-blue-800 dark:text-sky-400 inline-block"
-              data-testid="currentplan-link"
+        <!-- what the story is, and a way to read it, above its title so that the title has the line to itself -->
+        {#if currentStory.id !== ''}
+          <div
+            class="mb-1 flex flex-wrap items-center justify-center gap-2 text-gray-700 dark:text-gray-300 md:justify-start"
+            data-testid="currentplan-details"
+          >
+            {#if currentStory.type}
+              <Badge label={currentStory.type} testId="currentplan-type" />
+            {/if}
+            {#if currentStory.referenceId}
+              <span class="font-semibold" data-testid="currentplan-refid">[{currentStory.referenceId}]</span>
+            {/if}
+            {#if currentStory.link}
+              <a
+                href={currentStory.link}
+                target="_blank"
+                class="text-blue-800 dark:text-sky-400 inline-block"
+                data-testid="currentplan-link"
+              >
+                <ExternalLink class="w-5 h-5" />
+              </a>
+            {/if}
+            <HollowButton
+              color="blue"
+              class="text-sm"
+              onClick={() => (showCurrentStory = true)}
+              testid="currentplan-view"
             >
-              <ExternalLink class="w-8 h-8" />
-            </a>
-          {/if}
-          {#if currentStory.type}
-            <Badge label={currentStory.type} testId="currentplan-type" class="text-lg" />
-          {/if}
-          {#if currentStory.referenceId}
-            <span data-testid="currentplan-refid">[{currentStory.referenceId}]</span>
-          {/if}
+              {$LL.view()}
+            </HollowButton>
+          </div>
+        {/if}
+        <h1 class="text-4xl font-semibold font-rajdhani leading-tight dark:text-white">
           <span data-testid="currentplan-name">
             {#if currentStory.name === ''}
               [{$LL.votingNotStarted()}]
               {#if nextStory}
                 <span class="text-2xl text-gray-600 dark:text-gray-400" data-testid="currentplan-next">
                   {$LL.nextStoryUp({ name: nextStory.name })}
+                </span>
+              {:else if storyProgress.skipped > 0}
+                <span class="text-2xl text-gray-600 dark:text-gray-400" data-testid="currentplan-skipped">
+                  {$LL.skippedStoriesLeft({ count: storyProgress.skipped })}
                 </span>
               {:else if storyProgress.total > 0}
                 <span class="text-2xl text-gray-600 dark:text-gray-400" data-testid="currentplan-done">
@@ -600,14 +770,13 @@
             {/if}
           </span>
         </h1>
-        {#if storyProgress.total > 0}
-          <p class="text-gray-600 dark:text-gray-400 mb-1" data-testid="story-progress">
-            {$LL.storiesEstimated({ estimated: storyProgress.estimated, total: storyProgress.total })}
-          </p>
-        {/if}
       {/if}
+    </div>
+
+    <div class="w-full md:w-1/3 text-center md:text-right">
+      <!-- the game, and how far through it, on the right of the header, where the timer is -->
       <h2
-        class="inline-block text-gray-700 dark:text-gray-300 text-3xl font-semibold font-rajdhani leading-tight"
+        class="inline-block break-words text-gray-700 dark:text-gray-300 text-3xl font-semibold font-rajdhani leading-tight"
         data-testid="battle-name"
       >
         {pokerGame.name}
@@ -630,9 +799,10 @@
           class="inline-block ms-2"
         />
       {/if}
-    </div>
-
-    <div class="w-full md:w-1/3 text-center md:text-right">
+      {#if !gameOver && !isAsync && storyProgress.total > 0}
+        <p class="text-gray-600 dark:text-gray-400" data-testid="story-progress">
+          {$LL.storiesEstimated({ estimated: storyProgress.estimated, total: storyProgress.total })}
+        </p>      {/if}
       {#if !isAsync}
         <VoteTimer
           currentStoryId={currentStory.id}
@@ -652,6 +822,7 @@
     <div class="w-full lg:w-3/4 px-4">
       {#if isAsync}
         <AsyncStories
+          bind:this={asyncStories}
           plans={pokerGame.plans}
           phase={pokerGame.asyncPhase}
           {points}
@@ -699,6 +870,7 @@
       {/if}
 
         <PokerStories
+          bind:this={pokerStories}
           plans={pokerGame.plans}
           {isFacilitator}
           {sendSocketEvent}
@@ -748,6 +920,7 @@
 
         {#if isFacilitator && !gameOver && !isAsync}
           <VotingControls
+            bind:this={votingControls}
             {points}
             planId={pokerGame.activePlanId}
             {sendSocketEvent}
@@ -762,6 +935,17 @@
 
       <div class="bg-white dark:bg-gray-800 shadow-lg p-4 mb-4 rounded-lg">
         <InviteUser {hostname} battleId={pokerGame.id} joinCode={pokerGame.joinCode} {notifications} />
+        <div class="mt-4">
+          <button
+            type="button"
+            class="text-sm text-blue-800 dark:text-sky-400 underline"
+            aria-keyshortcuts="?"
+            onclick={() => (showShortcuts = true)}
+            data-testid="poker-shortcuts-open"
+          >
+            {$LL.storyboardShortcuts()}
+          </button>
+        </div>
         {#if !isFacilitator && !viewOnly}
           <div class="mt-4 text-right">
             <HollowButton color="red" onClick={abandonBattle} testid="battle-abandon">
@@ -835,6 +1019,26 @@
       {notifications}
       {xfetch}
     />
+  {/if}
+
+  {#if showCurrentStory}
+    <ViewStory
+      togglePlanView={() => (showCurrentStory = false)}
+      planName={activeStory.name}
+      planType={activeStory.type}
+      referenceId={activeStory.referenceId}
+      planLink={activeStory.link}
+      description={activeStory.description}
+      acceptanceCriteria={activeStory.acceptanceCriteria}
+      priority={activeStory.priority}
+      story={activeStory}
+      users={pokerGame.users}
+      pointValues={points}
+    />
+  {/if}
+
+  {#if showShortcuts}
+    <ShortcutsModal closeModal={() => (showShortcuts = false)} {isFacilitator} {isAsync} />
   {/if}
 
   {#if showEndGameModal}
