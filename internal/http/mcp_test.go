@@ -74,20 +74,40 @@ func (s *mcpItemStub) CreateItem(
 	return &thunderdome.Item{ID: scopeItemID, Title: input.Title}, nil
 }
 
+type mcpSubscriptionStub struct {
+	SubscriptionDataSvc
+	subscribed bool
+}
+
+func (s mcpSubscriptionStub) CheckActiveSubscriber(context.Context, string) error {
+	if !s.subscribed {
+		return errors.New("not subscribed")
+	}
+
+	return nil
+}
+
 func mcpTestHandler(config Config, member bool, user thunderdome.User, items *mcpItemStub) http.Handler {
+	return mcpTestHandlerSubscribed(config, member, user, items, false)
+}
+
+func mcpTestHandlerSubscribed(
+	config Config, member bool, user thunderdome.User, items *mcpItemStub, subscribed bool,
+) http.Handler {
 	return New(Service{
-		Config:            &config,
-		Logger:            otelzap.New(zap.NewNop()),
-		Cookie:            routeCookieStub{},
-		AuthDataSvc:       routeAuthStub{},
-		AlertDataSvc:      routeAlertStub{},
-		PokerDataSvc:      routePokerStub{},
-		RetroDataSvc:      routeRetroStub{},
-		StoryboardDataSvc: routeStoryboardStub{},
-		ApiKeyDataSvc:     mcpAPIKeyStub{user: user},
-		UserDataSvc:       mcpUserStub{user: user},
-		ProjectDataSvc:    routeProjectStub{member: member},
-		WorkItemDataSvc:   items,
+		Config:              &config,
+		Logger:              otelzap.New(zap.NewNop()),
+		Cookie:              routeCookieStub{},
+		AuthDataSvc:         routeAuthStub{},
+		AlertDataSvc:        routeAlertStub{},
+		PokerDataSvc:        routePokerStub{},
+		RetroDataSvc:        routeRetroStub{},
+		StoryboardDataSvc:   routeStoryboardStub{},
+		ApiKeyDataSvc:       mcpAPIKeyStub{user: user},
+		SubscriptionDataSvc: mcpSubscriptionStub{subscribed: subscribed},
+		UserDataSvc:         mcpUserStub{user: user},
+		ProjectDataSvc:      routeProjectStub{member: member},
+		WorkItemDataSvc:     items,
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 
@@ -350,4 +370,39 @@ func TestMCPResponseCap(t *testing.T) {
 	assert.True(t, res.tooLong)
 	assert.Equal(t, mcpMaxResponseBytes, res.body.Len())
 	assert.Equal(t, http.StatusOK, res.code)
+}
+
+func TestMCPNeedsSubscriptionWhenSubscriptionsAreOn(t *testing.T) {
+	initialize := `{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18",` +
+		`"capabilities":{},"clientInfo":{"name":"t","version":"1"}}}`
+
+	tests := []struct {
+		name          string
+		subscriptions bool
+		subscribed    bool
+		status        int
+	}{
+		{"refuses an unsubscribed user when subscriptions are on", true, false, http.StatusForbidden},
+		{"serves a subscribed user when subscriptions are on", true, true, http.StatusOK},
+		{"serves an unsubscribed user when subscriptions are off", false, false, http.StatusOK},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			handler := mcpTestHandlerSubscribed(Config{
+				FeatureProject: true, FeatureMCP: true, ExternalAPIEnabled: true, SubscriptionsEnabled: tt.subscriptions,
+			}, true, mcpRegistered, &mcpItemStub{}, tt.subscribed)
+			req := httptest.NewRequest(http.MethodPost, "/api/mcp", strings.NewReader(initialize))
+			req.Header.Set("Content-Type", "application/json")
+			req.Header.Set("Accept", "application/json, text/event-stream")
+			req.Header.Set(apiKeyHeaderName, mcpTestKey)
+			rec := httptest.NewRecorder()
+
+			handler.ServeHTTP(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			if tt.status == http.StatusForbidden {
+				assert.Contains(t, rec.Body.String(), "REQUIRES_SUBSCRIBED_USER")
+			}
+		})
+	}
 }

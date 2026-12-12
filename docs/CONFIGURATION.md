@@ -594,7 +594,8 @@ there is a subscription again or dropped after 30 days.
 
 With `feature.mcp` on, Thunderdome serves a [Model Context Protocol](https://modelcontextprotocol.io) endpoint at
 `/api/mcp` (Streamable HTTP, stateless), so an AI agent can look at what a person's teams are doing and work on their
-project work items. It needs `config.allow_external_api`, and is off by default.
+project work items. It needs `config.allow_external_api`, and is off by default. When `config.subscriptions_enabled` is
+on it is a paid feature: only people with an active subscription can use it, and others get `REQUIRES_SUBSCRIBED_USER`.
 
 - Agents sign in with the person's [API key](GUIDE.md), sent in the `X-API-Key` header. Session cookies are refused.
 - Tools call the same routes as the REST API, so an agent can only do what its key's owner can, including the
