@@ -2954,7 +2954,7 @@ type RootTranslation = {
 	 */
 	skippedStoriesLeft: RequiredParams<'count'>
 	/**
-	 * C​r​e​a​t​e​ ​n​e​w​ ​g​a​m​e​ ​f​r​o​m​ ​t​h​i​s​ ​o​n​e
+	 * C​l​o​n​e​ ​G​a​m​e
 	 */
 	copyGame: string
 	/**
@@ -3014,6 +3014,74 @@ type RootTranslation = {
 	 * S​a​v​e​ ​r​e​a​s​o​n
 	 */
 	pokerSaveRationale: string
+	/**
+	 * G​a​m​e​ ​s​u​m​m​a​r​y
+	 */
+	pokerSummary: string
+	/**
+	 * P​o​i​n​t​e​d
+	 */
+	pokerSummaryPointed: string
+	/**
+	 * N​o​t​ ​p​o​i​n​t​e​d
+	 */
+	pokerSummaryUnpointed: string
+	/**
+	 * T​o​t​a​l​ ​p​o​i​n​t​s
+	 */
+	pokerSummaryTotalPoints: string
+	/**
+	 * L​o​w​e​s​t​ ​a​g​r​e​e​m​e​n​t
+	 */
+	pokerSummaryLowestAgreement: string
+	/**
+	 * L​o​n​g​e​s​t​ ​d​i​s​c​u​s​s​i​o​n​s
+	 */
+	pokerSummaryLongest: string
+	/**
+	 * S​t​o​r​y
+	 */
+	pokerExportStory: string
+	/**
+	 * S​t​a​t​u​s
+	 */
+	pokerExportStatus: string
+	/**
+	 * V​o​t​e​s
+	 */
+	pokerExportVotes: string
+	/**
+	 * A​g​r​e​e​m​e​n​t
+	 */
+	pokerExportAgreement: string
+	/**
+	 * R​o​u​n​d​s
+	 */
+	pokerExportRounds: string
+	/**
+	 * T​i​m​e​ ​s​p​e​n​t
+	 */
+	pokerExportTime: string
+	/**
+	 * T​i​m​e​ ​s​p​e​n​t​ ​(​s​)
+	 */
+	pokerExportTimeSeconds: string
+	/**
+	 * D​o​w​n​l​o​a​d​ ​C​S​V
+	 */
+	pokerDownloadCsv: string
+	/**
+	 * C​o​p​y​ ​a​s​ ​m​a​r​k​d​o​w​n
+	 */
+	pokerCopyMarkdown: string
+	/**
+	 * S​u​m​m​a​r​y​ ​c​o​p​i​e​d​ ​t​o​ ​c​l​i​p​b​o​a​r​d
+	 */
+	pokerMarkdownCopied: string
+	/**
+	 * U​n​a​b​l​e​ ​t​o​ ​c​o​p​y​ ​t​o​ ​t​h​e​ ​c​l​i​p​b​o​a​r​d
+	 */
+	pokerCopyFailed: string
 	/**
 	 * N​e​x​t
 	 */
@@ -16235,7 +16303,7 @@ export type TranslationFunctions = {
 	 */
 	skippedStoriesLeft: (arg: { count: number }) => LocalizedString
 	/**
-	 * Create new game from this one
+	 * Clone Game
 	 */
 	copyGame: () => LocalizedString
 	/**
@@ -16294,6 +16362,74 @@ export type TranslationFunctions = {
 	 * Save reason
 	 */
 	pokerSaveRationale: () => LocalizedString
+	/**
+	 * Game summary
+	 */
+	pokerSummary: () => LocalizedString
+	/**
+	 * Pointed
+	 */
+	pokerSummaryPointed: () => LocalizedString
+	/**
+	 * Not pointed
+	 */
+	pokerSummaryUnpointed: () => LocalizedString
+	/**
+	 * Total points
+	 */
+	pokerSummaryTotalPoints: () => LocalizedString
+	/**
+	 * Lowest agreement
+	 */
+	pokerSummaryLowestAgreement: () => LocalizedString
+	/**
+	 * Longest discussions
+	 */
+	pokerSummaryLongest: () => LocalizedString
+	/**
+	 * Story
+	 */
+	pokerExportStory: () => LocalizedString
+	/**
+	 * Status
+	 */
+	pokerExportStatus: () => LocalizedString
+	/**
+	 * Votes
+	 */
+	pokerExportVotes: () => LocalizedString
+	/**
+	 * Agreement
+	 */
+	pokerExportAgreement: () => LocalizedString
+	/**
+	 * Rounds
+	 */
+	pokerExportRounds: () => LocalizedString
+	/**
+	 * Time spent
+	 */
+	pokerExportTime: () => LocalizedString
+	/**
+	 * Time spent (s)
+	 */
+	pokerExportTimeSeconds: () => LocalizedString
+	/**
+	 * Download CSV
+	 */
+	pokerDownloadCsv: () => LocalizedString
+	/**
+	 * Copy as markdown
+	 */
+	pokerCopyMarkdown: () => LocalizedString
+	/**
+	 * Summary copied to clipboard
+	 */
+	pokerMarkdownCopied: () => LocalizedString
+	/**
+	 * Unable to copy to the clipboard
+	 */
+	pokerCopyFailed: () => LocalizedString
 	/**
 	 * Next
 	 */

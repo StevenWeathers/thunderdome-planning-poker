@@ -372,9 +372,30 @@ Record why a round went the way it did:
 Notes and the reason for the points are shown to everyone in the story's details. Creating a new game from this one
 doesn't carry them over.
 
-#### Create a new game from this one
+#### Game summary and export
 
-Facilitators can choose **Create new game from this one** in the game's settings menu, on a running or an ended game.
+An ended game shows a **Game summary** above its stories, to everyone in the game: how many stories were pointed,
+skipped and not pointed, the total points, the three stories with the least agreement (leaving out those everyone
+agreed on) and the three whose rounds took the longest.
+
+**Download CSV** and **Copy as markdown** export one row per story: name, type, reference ID, link, status, final points,
+vote distribution (such as `3×2, 5×1`), agreement, number of rounds, time spent and the reason the points were chosen.
+Facilitators can also export while a game is running, from the game settings menu. The export is built in your browser
+from the game you have open.
+
+- **Agreement** is the share of votes on the winning value in the story's last round. Spectators' votes aren't counted.
+- **Time spent** adds up the rounds of a story, from when voting started to when it ended. It is left out of async games,
+  where rounds last as long as people take to vote.
+- **Who voted** is never exported, nor are individual vote reasons or the discussion notes. With **hide voter identity**
+  the export is the same, so it can't reveal identities.
+- Cells a spreadsheet could run as a formula are written as text.
+
+The game endpoint (`GET /api/battles/{battleId}`) already returns the stories with their votes, earlier rounds and
+`voteStartTime` and `voteEndTime`, for anything that needs the raw data.
+
+#### Clone a game
+
+Facilitators can choose **Clone Game** in the game's settings menu, on a running or an ended game.
 It asks for a name (the old name with "(copy)" added) and which stories to bring: **only those without points**
 (skipped ones included, the default) or **all of them**. The new game takes the point values, rounding, auto finish,
 voter identity, vote timer, voting mode and team of the old one, and you are its only player and facilitator. An async

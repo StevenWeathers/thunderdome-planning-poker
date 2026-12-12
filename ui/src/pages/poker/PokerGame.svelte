@@ -18,7 +18,7 @@
   import InviteUser from '../../components/poker/InviteUser.svelte';
   import VoteTimer from '../../components/poker/VoteTimer.svelte';
   import type { PokerGame, PokerStory } from '../../types/poker';
-  import { Copy, ExternalLink, Pencil, Settings, TimerOff, Trash } from '@lucide/svelte';
+  import { ClipboardCopy, Copy, Download, ExternalLink, Pencil, Settings, TimerOff, Trash } from '@lucide/svelte';
   import SubMenu from '../../components/global/SubMenu.svelte';
   import SubMenuItem from '../../components/global/SubMenuItem.svelte';
   import VotingMetrics from '../../components/poker/VotingMetrics.svelte';
@@ -44,6 +44,9 @@
   import VoteReasons from '../../components/poker/VoteReasons.svelte';
   import VoteReasonInput from '../../components/poker/VoteReasonInput.svelte';
   import StoryDiscussion from '../../components/poker/StoryDiscussion.svelte';
+  import GameSummary from '../../components/poker/GameSummary.svelte';
+  import { buildResults, summarize, toCsv, toMarkdown, type ExportLabels } from '../../components/poker/gameResults';
+  import { downloadText, exportFileName } from '../../components/poker/gameExport';
   import { resolveShortcut, type PokerShortcut } from '../../components/poker/pokerShortcuts';
   import { dialogOpen, isTyping, registerAction } from '../../components/work/shortcuts';
   import type { Watcher } from '../../types/user';
@@ -480,6 +483,45 @@
     );
   };
 
+  let exportLabels: ExportLabels = $derived({
+    story: $LL.pokerExportStory(),
+    type: $LL.planType(),
+    referenceId: $LL.planReferenceId(),
+    link: $LL.planLink(),
+    status: $LL.pokerExportStatus(),
+    points: $LL.points(),
+    distribution: $LL.pokerExportVotes(),
+    agreement: $LL.pokerExportAgreement(),
+    rounds: $LL.pokerExportRounds(),
+    timeSpent: $LL.pokerExportTime(),
+    timeSpentSeconds: $LL.pokerExportTimeSeconds(),
+    rationale: $LL.pokerFinalRationaleShown(),
+    statuses: {
+      pointed: $LL.pokerSummaryPointed(),
+      skipped: $LL.skipped(),
+      unpointed: $LL.pokerSummaryUnpointed(),
+    },
+    summary: $LL.pokerSummary(),
+    pointed: $LL.pokerSummaryPointed(),
+    skipped: $LL.skipped(),
+    unpointed: $LL.pokerSummaryUnpointed(),
+    totalPoints: $LL.pokerSummaryTotalPoints(),
+    lowestAgreement: $LL.pokerSummaryLowestAgreement(),
+    longest: $LL.pokerSummaryLongest(),
+  });
+  // only totals leave the page, so hidden voter identities stay hidden
+  let storyResults = $derived(buildResults(pokerGame.plans, pokerGame.users, points, isAsync));
+  let gameSummary = $derived(summarize(storyResults));
+
+  const downloadCsv = () =>
+    downloadText(exportFileName(pokerGame.name, 'csv'), toCsv(storyResults, exportLabels), 'text/csv');
+  const copyMarkdown = () => {
+    navigator.clipboard
+      .writeText(toMarkdown(pokerGame.name, storyResults, gameSummary, exportLabels))
+      .then(() => notifications.success($LL.pokerMarkdownCopied()))
+      .catch(() => notifications.danger($LL.pokerCopyFailed()));
+  };
+
   const saveStoryNotes = (notes: string) =>
     sendSocketEvent('story_notes', JSON.stringify({ planId: pokerGame.activePlanId, notes }));
   const saveStoryRationale = (rationale: string) =>
@@ -875,6 +917,9 @@
 
   <div class="flex flex-wrap mb-4 -mx-4">
     <div class="w-full lg:w-3/4 px-4">
+      {#if gameOver}
+        <GameSummary summary={gameSummary} onDownloadCsv={downloadCsv} onCopyMarkdown={copyMarkdown} />
+      {/if}
       {#if isAsync}
         <AsyncStories
           bind:this={asyncStories}
@@ -1051,6 +1096,26 @@
                   testId="end-game"
                   icon={TimerOff}
                   label={$LL.endGame()}
+                />
+              {/if}
+              {#if !gameOver}
+                <SubMenuItem
+                  onClickHandler={() => {
+                    downloadCsv();
+                    toggleSubmenu();
+                  }}
+                  testId="battle-export-csv"
+                  icon={Download}
+                  label={$LL.pokerDownloadCsv()}
+                />
+                <SubMenuItem
+                  onClickHandler={() => {
+                    copyMarkdown();
+                    toggleSubmenu();
+                  }}
+                  testId="battle-copy-markdown"
+                  icon={ClipboardCopy}
+                  label={$LL.pokerCopyMarkdown()}
                 />
               {/if}
               <SubMenuItem

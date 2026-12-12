@@ -621,3 +621,33 @@ describe('Poker game keyboard shortcuts', () => {
     expect(sent()).toEqual([]);
   });
 });
+
+describe('Poker game summary and export', () => {
+  const ended = { votingMode: 'sync', endTime: '2026-01-01T10:00:00Z', endReason: 'Completed', asyncPhase: undefined };
+  const summaryTexts = (c: Element) => find(c, 'game-summary')?.textContent ?? '';
+
+  it('summarizes an ended game for everyone', () => {
+    const container = setup('voter', {
+      ...ended,
+      plans: [story('a', { voter: '3' }, { points: '3' }), story('b', {}, { skipped: true }), story('c')],
+    });
+
+    expect(summaryTexts(container)).toContain('Game summary');
+    expect(find(container, 'summary-pointed')?.textContent).toContain('1');
+    expect(find(container, 'summary-points')?.textContent).toContain('3');
+  });
+
+  it('has no summary while the game is running', () => {
+    const container = setup('voter', { votingMode: 'sync' });
+
+    expect(find(container, 'game-summary')).toBeNull();
+  });
+
+  it('offers a facilitator the exports while the game runs', () => {
+    const facilitator = setup('facilitator', { votingMode: 'sync' });
+    click(facilitator, '[data-testid="poker-settings"] button, button[data-testid="poker-settings"]');
+
+    expect(find(facilitator, 'battle-export-csv')).not.toBeNull();
+    expect(find(facilitator, 'battle-copy-markdown')).not.toBeNull();
+  });
+});

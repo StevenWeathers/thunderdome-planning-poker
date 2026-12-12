@@ -28,7 +28,7 @@ describe('CopyGameModal', () => {
     const { router } = setup(xfetch);
 
     await userEvent.fill(page.getByLabelText('Game Name'), 'Sprint 2');
-    await page.getByRole('button', { name: 'Create new game from this one' }).click();
+    await page.getByRole('button', { name: 'Clone Game' }).click();
 
     await vi.waitFor(() => expect(router.route).toHaveBeenCalledWith(expect.stringContaining('/game/game-2')));
     expect(xfetch).toHaveBeenCalledWith('/api/battles/game-1/copy', { body: { name: 'Sprint 2', allStories: false } });
@@ -39,7 +39,7 @@ describe('CopyGameModal', () => {
     setup(xfetch);
 
     await page.getByLabelText('All stories').click();
-    await page.getByRole('button', { name: 'Create new game from this one' }).click();
+    await page.getByRole('button', { name: 'Clone Game' }).click();
 
     await vi.waitFor(() => expect(xfetch).toHaveBeenCalled());
     expect(xfetch.mock.calls[0][1].body.allStories).toBe(true);
@@ -48,7 +48,7 @@ describe('CopyGameModal', () => {
   it('reports a failure and stays open', async () => {
     const { router, notifications } = setup(vi.fn().mockRejectedValue(new Error('boom')));
 
-    await page.getByRole('button', { name: 'Create new game from this one' }).click();
+    await page.getByRole('button', { name: 'Clone Game' }).click();
 
     await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith('Error encountered copying game'));
     expect(router.route).not.toHaveBeenCalled();
