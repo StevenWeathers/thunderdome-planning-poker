@@ -4614,6 +4614,79 @@ const docTemplate = `{
                 ]
             }
         },
+        "/battles/{battleId}/copy": {
+            "post": {
+                "description": "Create a poker game for the user from a game they facilitate, with its settings and its stories without points or all of them",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "poker"
+                ],
+                "summary": "Copy Poker Game",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the poker game ID to copy",
+                        "name": "battleId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "name of the new game and which stories to bring",
+                        "name": "game",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.copyGameRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Poker"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/battles/{battleId}/end": {
             "post": {
                 "description": "Ends a poker game",
@@ -53317,6 +53390,22 @@ const docTemplate = `{
                 "token": {
                     "type": "string",
                     "maxLength": 4096
+                }
+            }
+        },
+        "http.copyGameRequestBody": {
+            "type": "object",
+            "required": [
+                "name"
+            ],
+            "properties": {
+                "allStories": {
+                    "description": "AllStories brings the stories that have points too, otherwise only those without",
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 256
                 }
             }
         },

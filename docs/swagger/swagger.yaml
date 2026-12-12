@@ -326,6 +326,18 @@ definitions:
     required:
     - token
     type: object
+  http.copyGameRequestBody:
+    properties:
+      allStories:
+        description: AllStories brings the stories that have points too, otherwise
+          only those without
+        type: boolean
+      name:
+        maxLength: 256
+        type: string
+    required:
+    - name
+    type: object
   http.createIssueRequestBody:
     properties:
       allowAnother:
@@ -9771,6 +9783,51 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Poker Game
+      tags:
+      - poker
+  /battles/{battleId}/copy:
+    post:
+      description: Create a poker game for the user from a game they facilitate, with
+        its settings and its stories without points or all of them
+      parameters:
+      - description: the poker game ID to copy
+        in: path
+        name: battleId
+        required: true
+        type: string
+      - description: name of the new game and which stories to bring
+        in: body
+        name: game
+        required: true
+        schema:
+          $ref: '#/definitions/http.copyGameRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Poker'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Copy Poker Game
       tags:
       - poker
   /battles/{battleId}/end:
