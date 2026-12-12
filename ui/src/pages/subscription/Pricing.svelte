@@ -3,6 +3,7 @@
   import { AppConfig } from '../../config';
   import {
     ArrowDown,
+    Bot,
     Building,
     CalendarCheck,
     Check,
@@ -29,7 +30,7 @@
   import PlanBox from '../../components/pricing/PlanBox.svelte';
   import GithubIcon from '../../components/icons/Github.svelte';
 
-  const { RepoURL, FeatureHealthCheck, FeatureProject, FeatureUserAvatarUploads, Subscription } = AppConfig;
+  const { RepoURL, FeatureHealthCheck, FeatureProject, FeatureMCP, FeatureUserAvatarUploads, Subscription } = AppConfig;
 
   type Tier = 'individual' | 'team' | 'organization';
 
@@ -192,6 +193,24 @@
           },
         ]
       : []),
+    ...(FeatureMCP
+      ? [
+          {
+            id: 'mcp',
+            icon: Bot,
+            name: 'AI Agents',
+            summary: 'Let your own AI tools look up your work and keep work items current, through MCP.',
+            free: [],
+            premium: [
+              {
+                text: 'Connect AI agents over the Model Context Protocol to read your projects, sprints, reports and teams, and to create and update work items',
+                tier: 'individual' as Tier,
+              },
+            ],
+            why: 'Agents sign in with your API key and can only do what you can. Voting, retro feedback and check-ins stay with people.',
+          },
+        ]
+      : []),
     {
       id: 'organization',
       icon: Building,
@@ -339,6 +358,9 @@
             {@render planItem(Plug, 'Connect Jira, GitHub, GitLab, Linear, Forgejo and Confluence', 'bg-blue-100 text-blue-600 dark:bg-blue-800 dark:text-blue-300')}
             {@render planItem(Target, 'Import stories and write estimates back', 'bg-blue-100 text-blue-600 dark:bg-blue-800 dark:text-blue-300')}
             {@render planItem(RefreshCw, 'Publish retros and create Jira issues', 'bg-blue-100 text-blue-600 dark:bg-blue-800 dark:text-blue-300')}
+            {#if FeatureMCP}
+              {@render planItem(Bot, 'Connect your AI agents to your work through MCP', 'bg-blue-100 text-blue-600 dark:bg-blue-800 dark:text-blue-300')}
+            {/if}
             {#if FeatureUserAvatarUploads}
               {@render planItem(CircleUser, 'Upload your own profile picture as your avatar', 'bg-blue-100 text-blue-600 dark:bg-blue-800 dark:text-blue-300')}
             {/if}
@@ -469,6 +491,9 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 flex-1">
               <div class="p-6">
                 <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-4">Free</h4>
+                {#if tool.free.length === 0}
+                  <p class="text-gray-600 dark:text-gray-400">Nothing here is free: it's a premium feature.</p>
+                {/if}
                 <ul class="space-y-3">
                   {#each tool.free as item (item.text)}
                     <li class="flex items-start gap-2">

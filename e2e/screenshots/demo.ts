@@ -141,6 +141,8 @@ async function setTheme(page: Page, theme: "light" | "dark") {
 interface CaptureOptions {
   // one part of the page, in place of the whole width
   target?: Locator;
+  // an area of the page, in page coordinates, in place of a target
+  clip?: { x: number; y: number; width: number; height: number };
   // how much to keep from the top: of the page in place of the window's height, or of the target
   height?: number;
 }
@@ -148,7 +150,11 @@ interface CaptureOptions {
 /**
  * Saves a light and a dark preview of the page, or of one part of it.
  */
-export async function capture(page: Page, name: string, { target, height }: CaptureOptions = {}) {
+export async function capture(
+  page: Page,
+  name: string,
+  { target, height, clip }: CaptureOptions = {},
+) {
   await tidy(page);
   // no focus rings or hover states left over from setting the scene
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
@@ -156,7 +162,9 @@ export async function capture(page: Page, name: string, { target, height }: Capt
   for (const theme of ["light", "dark"] as const) {
     await setTheme(page, theme);
     const file = path.join(previewDir, `${name}_${stamp}_${theme}.png`);
-    if (target && height) {
+    if (clip) {
+      await page.screenshot({ path: file, fullPage: true, clip });
+    } else if (target && height) {
       const box = (await target.boundingBox())!;
       const scrollY = await page.evaluate(() => window.scrollY);
       const clip = {
@@ -176,4 +184,54 @@ export async function capture(page: Page, name: string, { target, height }: Capt
     }
   }
   await setTheme(page, "light");
+}
+
+export interface PlayedStory {
+  planId: string;
+  // each player's vote, with the reason they may have given
+  votes: [PersonKey, string, string?][];
+  points?: string;
+  rationale?: string;
+  needsInfo?: string;
+}
+
+/**
+ * Plays stories through to their points as the people in the game, over their own sockets: the game must be open
+ * in each person's page and the first person must be a facilitator.
+ */
+export async function playStories(
+  crew: Record<string, Person>,
+  gameId: string,
+  facilitator: Person,
+  stories: PlayedStory[],
+) {
+  const socket = `/api/arena/${gameId}`;
+  const send = (person: Person, type: string, value: unknown) =>
+    sendEvents(person, socket, [{ type, value }]);
+  for (const story of stories) {
+    await send(facilitator, "activate_plan", story.planId);
+    for (const [key, voteValue, comment] of story.votes) {
+      await send(crew[key], "vote", {
+        planId: story.planId,
+        voteValue,
+        autoFinishVoting: false,
+        comment: comment ?? "",
+      });
+    }
+    await send(facilitator, "end_voting", story.planId);
+    if (story.needsInfo !== undefined) {
+      await send(facilitator, "story_needs_info", {
+        planId: story.planId,
+        needsInfo: true,
+        note: story.needsInfo,
+      });
+    }
+    if (story.points) {
+      await send(facilitator, "finalize_plan", {
+        planId: story.planId,
+        planPoints: story.points,
+        rationale: story.rationale ?? "",
+      });
+    }
+  }
 }

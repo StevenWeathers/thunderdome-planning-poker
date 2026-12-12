@@ -223,6 +223,17 @@ See API Documentation here [Thunderdome API Docs](https://thunderdome.dev/swagge
 
 ![API Key](img/api-key.png)
 
+### Connect an AI agent (MCP)
+
+Unless your instance has turned `feature.mcp` off, the External Connections tab shows the address of its
+[Model Context Protocol](https://modelcontextprotocol.io) server and an example client configuration to copy. Put one
+of your [API keys](#api-access) in the configuration, and an AI agent can look at your projects, work items, sprints,
+releases, reports and teams, and create and update work items, as you. It can read what your teams do in poker games,
+retros, storyboards, check-ins and health checks, but taking part in them stays with people.
+
+On the hosted service this needs a subscription. See [MCP server](CONFIGURATION.md#mcp-server) for the tools and for
+what to keep in mind before connecting an agent.
+
 ### Connections (premium only)
 
 Connect your accounts in other tools to import your stories to point, or to publish a retro. Jira Cloud, Jira Data Center,
@@ -311,6 +322,8 @@ If the team agrees, the game is over. If not, then it has just begun!
 
 ![Game Session](img/game-session.png)
 
+Under the cards, each player can add a short reason for their vote. See [Discussion notes and reasons](#discussion-notes-and-reasons).
+
 #### Keyboard Shortcuts
 
 Single keys work on the game page while you aren't typing and no dialog is open. Cards are chosen with the arrow keys, so every card can be reached whatever its value.
@@ -374,6 +387,8 @@ doesn't carry them over.
 
 #### Estimation aids
 
+![Results with who explains first, vote reasons and a needs more info flag](img/game-results.png)
+
 - **Who explains first:** when the votes are revealed and agreement is under 60%, the results name the lowest and the
   highest vote and who cast them, so they can explain first. With **hide voter identity** it shows only the votes, no
   names. "?" and the coffee card are not counted, nor are spectators.
@@ -383,6 +398,8 @@ doesn't carry them over.
   clears it. Creating a new game from this one doesn't carry it over.
 
 #### Game summary and export
+
+![Game summary](img/game-summary.png)
 
 An ended game shows a **Game summary** above its stories, to everyone in the game: how many stories were pointed,
 skipped and not pointed, the total points, the three stories with the least agreement (leaving out those everyone
@@ -405,6 +422,8 @@ The game endpoint (`GET /api/battles/{battleId}`) already returns the stories wi
 `voteStartTime` and `voteEndTime`, for anything that needs the raw data.
 
 #### Clone a game
+
+![Clone Game](img/game-clone.png)
 
 Facilitators can choose **Clone Game** in the game's settings menu, on a running or an ended game.
 It asks for a name (the old name with "(copy)" added) and which stories to bring: **only those without points**

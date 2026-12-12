@@ -1002,6 +1002,18 @@ const ru: Translation = {
   securityMfaDescription: 'Запрашивать код из приложения-аутентификатора при входе.',
   apiKeysDescription: 'API-ключи позволяют вашим скриптам и инструментам пользоваться API Thunderdome от вашего имени.',
   apiKeysEmpty: 'У вас пока нет API-ключей.',
+  mcpTitle: 'Подключить ИИ-агента',
+  mcpDescription:
+    'ИИ-агенты, поддерживающие Model Context Protocol (MCP), могут читать ваши проекты, рабочие элементы и активность команд, а также обновлять рабочие элементы. Они входят с одним из ваших API-ключей и могут делать только то, что можете вы. Голосование, отзывы на ретро и чек-ины остаются за людьми.',
+  mcpSubscriptionRequired: 'Для подключения агента нужна активная подписка.',
+  mcpKeyWarning:
+    'Замените заполнитель одним из ваших API-ключей. Ключ открывает всё, что доступно вам, поэтому не храните его в общих файлах и пусть агент спрашивает, прежде чем что-либо менять.',
+  mcpEndpoint: 'Адрес сервера',
+  mcpCopyEndpoint: 'Скопировать адрес',
+  mcpClientConfig: 'Пример конфигурации клиента',
+  mcpCopyConfig: 'Скопировать конфигурацию',
+  mcpCopied: 'Скопировано в буфер обмена',
+  mcpCopyFailed: 'Не удалось скопировать в буфер обмена',
   deleteConfirmButton: 'Confirm Delete',
   apiKeyNameInvalid: 'Please enter a key name',
   apiKeyCreateSuccess: 'New Api Key {keyName} created and {onlyNowOpen}it will be displayed only now{onlyNowClose}',

@@ -66,9 +66,14 @@
         "<strong>Simultaneous reveals:</strong> Everyone thinks independently before seeing others' estimates",
         '<strong>Anonymous voting options:</strong> Hide who voted what to remove personality and hierarchy bias',
         '<strong>Results at a glance:</strong> Vote distribution, consensus, agreement and average for every story',
-        '<strong>Talk when it matters:</strong> Low consensus is flagged so outliers get heard before you point',
+        '<strong>Talk when it matters:</strong> Low consensus is flagged, and the lowest and highest voters are named so they can explain first',
+        '<strong>Keep the why:</strong> Players add a short reason with their vote, revealed with the results, and facilitators keep discussion notes and the reason for the final points',
+        '<strong>Flag what is missing:</strong> Mark a story as needing more info, with a note, so it is not forgotten',
       ],
-      shot: { name: 'poker_results', alt: 'Voting results with distribution, agreement and a low consensus warning' },
+      shot: {
+        name: 'poker_results',
+        alt: 'Voting results with a low consensus warning, who should explain first, vote reasons and a needs more info flag',
+      },
     },
     {
       title: 'Or Vote on Your Own Schedule',
@@ -92,6 +97,17 @@
         `<strong>Write estimates back:</strong> Send agreed points to Jira or Linear${paidNote}`,
       ],
       shot: { name: 'poker_import', alt: 'Choosing where to import Poker Planning stories from' },
+    },
+    {
+      title: 'Wrap Up With a Summary',
+      description:
+        'When the session ends you have more than a list of numbers. See how it went, take the results with you and start the next game from this one.',
+      features: [
+        '<strong>Game summary:</strong> Stories pointed and skipped, total points, and the stories with the least agreement and the longest discussions',
+        '<strong>Export anywhere:</strong> Download a CSV or copy markdown with points, vote distribution, agreement and what a story still needs, and never who voted',
+        '<strong>Clone the game:</strong> Carry the unpointed stories into the next session with the same settings',
+      ],
+      shot: { name: 'poker_summary', alt: 'A finished game summary with points, agreement and stories that need more information' },
     },
   ];
 

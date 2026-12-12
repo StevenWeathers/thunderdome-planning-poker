@@ -31,13 +31,15 @@ Estimate stories together, live or on your own time.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/poker_results_20261205_dark.png">
-    <img src="ui/public/img/previews/poker_results_20261205_light.png" alt="Poker Planning results showing the vote distribution, agreement and a low consensus warning" width="720"/>
+    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/poker_results_20261212_dark.png">
+    <img src="ui/public/img/previews/poker_results_20261212_light.png" alt="Poker Planning results showing the vote distribution, a low consensus warning, who should explain first, vote reasons and a needs more info flag" width="720"/>
   </picture>
 </p>
 
 - **Simultaneous reveals** so nobody anchors on the first estimate, with optional anonymous voting
-- **Results at a glance:** distribution, average and agreement, with low consensus flagged for discussion
+- **Results at a glance:** distribution, average and agreement, with low consensus flagged and the lowest and highest voters named so they can explain first
+- **Keep the why:** a short reason with each vote, discussion notes, and a needs more info flag for stories that aren't ready
+- **Wrap up:** a game summary with CSV and markdown export, and a clone of the game for the next session
 - **Asynchronous voting** with an optional deadline, for teams who can't all be online at once
 - **Estimation scales** such as Fibonacci and T-shirt sizes, plus custom ones
 - **Bring your backlog:** import stories from other games, story maps, or Jira, GitHub, GitLab, Linear and Forgejo, and write points back to Jira or Linear

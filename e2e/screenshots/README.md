@@ -64,3 +64,10 @@ headline each time.
 
 The page's `og:image` tag in `ui/index.html` names the file, so change the date there after a retake. A new name also
 makes Slack, X and search engines fetch the new picture instead of one they cached. Then delete the previous one.
+
+## User guide pictures
+
+[guide.capture.ts](guide.capture.ts) takes the pictures of the [user guide](../../docs/img) the same way, at 1280 by
+800 in the light theme and with the app header, and writes them straight to `docs/img`. Serve the same throwaway
+instance, then run it with `npm run screenshots -- guide`, or add `-g "poker game"` to retake one scene. Several scenes
+use the demo team, so the first run seeds it as above.

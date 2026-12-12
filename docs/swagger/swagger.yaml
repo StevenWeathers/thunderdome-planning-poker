@@ -10476,6 +10476,40 @@ paths:
       summary: Clean Old Storyboards
       tags:
       - maintenance
+  /mcp:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        Model Context Protocol endpoint (Streamable HTTP, stateless) for AI agents. Tools read the person's
+        projects, work items, sprints, releases, reports, organizations, teams, check-ins and, with their features
+        on, poker games, retros, storyboards and health checks, and create and update project work items. Needs
+        feature.mcp and an API key, session cookies are refused (API_KEY_REQUIRED). Guests and global admins are
+        refused, and with subscriptions enabled an active subscription is required (REQUIRES_SUBSCRIBED_USER).
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: MCP Server
+      tags:
+      - mcp
   /organization/{orgId}/estimation-scales/{scaleId}:
     delete:
       description: Deletes an Organization Estimation Scale

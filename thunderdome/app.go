@@ -52,6 +52,7 @@ type AppConfig struct {
 	FeatureStoryboard            bool
 	FeatureProject               bool
 	FeatureHealthCheck           bool
+	FeatureMCP                   bool
 	FeatureProjectImageUploads   bool
 	FeatureUserAvatarUploads     bool
 	FeatureStoryImageImport      bool

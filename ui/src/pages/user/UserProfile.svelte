@@ -9,6 +9,7 @@
   import ProfileDetails from '../../components/user/ProfileDetails.svelte';
   import ProfileForm from '../../components/user/ProfileForm.svelte';
   import ApiKeys from '../../components/user/ApiKeys.svelte';
+  import McpConnection from '../../components/user/McpConnection.svelte';
   import SecuritySettings, { securityPasswordAvailable } from '../../components/user/SecuritySettings.svelte';
   import ItemEmailPreferences from '../../components/user/ItemEmailPreferences.svelte';
   import Connections from '../../components/integration/Connections.svelte';
@@ -322,6 +323,9 @@
       <div class="space-y-10">
         {#if ExternalAPIEnabled}
           <ApiKeys {xfetch} {notifications} />
+          {#if AppConfig.FeatureMCP && !isGuest}
+            <McpConnection {notifications} />
+          {/if}
         {/if}
         <Connections {xfetch} {notifications} />
       </div>

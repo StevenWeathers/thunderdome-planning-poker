@@ -17,6 +17,7 @@ vi.mock('../../config', async importOriginal => {
     AppConfig: {
       ...config.AppConfig,
       FeatureHealthCheck: true,
+      FeatureMCP: true,
       Subscription: subscription,
     },
   };
@@ -50,6 +51,16 @@ describe('Pricing page', () => {
     ]) {
       await expect.element(page.getByText(feature)).toBeInTheDocument();
     }
+  });
+
+  it('makes AI agents a premium feature from the first plan', async () => {
+    render(Pricing);
+
+    await expect
+      .element(page.getByText('Connect AI agents over the Model Context Protocol', { exact: false }))
+      .toBeInTheDocument();
+    await expect.element(page.getByText('Connect your AI agents to your work through MCP')).toBeInTheDocument();
+    await expect.element(page.getByText('Nothing here is free', { exact: false })).toBeInTheDocument();
   });
 
   it('lists what story mapping gives for free', async () => {
