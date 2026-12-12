@@ -865,6 +865,12 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle(""+prefix+"/api/storyboard/{storyboardId}", storyboardSvc.ServeWs())
 	}
 
+	// MCP for AI agents, its tools call the routes of the features that are on, as the API key's user. It needs a
+	// subscription when subscriptions are on, as the other paid features do
+	if a.Config.FeatureMCP && a.Config.ExternalAPIEnabled {
+		router.Handle(prefix+"/api/mcp", a.userOnly(a.subscribedUserOnly(a.handleMCP(router))))
+	}
+
 	if a.Config.FeatureProject {
 		// Projects
 		// Organization projects
