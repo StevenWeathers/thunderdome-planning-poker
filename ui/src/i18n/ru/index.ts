@@ -733,6 +733,7 @@ const ru: Translation = {
   storiesEstimated: 'Оценено историй: {estimated} из {total}',
   nextStoryUp: 'Далее: {name}',
   allStoriesEstimated: 'Все истории оценены',
+  skippedStoriesLeft: 'Пропущенные истории, ещё не оценённые: {count:number}',
   nextStory: 'Далее',
   search: 'Search',
   searchLengthError: 'Search value must be at least 3 characters',

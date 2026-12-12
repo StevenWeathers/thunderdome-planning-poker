@@ -729,6 +729,7 @@ const fa: Translation = {
   storiesEstimated: '{estimated} از {total} داستان تخمین زده شد',
   nextStoryUp: 'بعدی: {name}',
   allStoriesEstimated: 'همه داستان‌ها تخمین زده شدند',
+  skippedStoriesLeft: 'داستان‌های ردشده که هنوز تخمین زده نشده‌اند: {count:number}',
   nextStory: 'بعدی',
   search: 'جستجو',
   searchLengthError: 'مقدار جستجو باید حداقل ۳ کاراکتر باشد',

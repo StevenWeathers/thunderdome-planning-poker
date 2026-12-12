@@ -736,6 +736,7 @@ const pt: Translation = {
   storiesEstimated: '{estimated} de {total} stories estimadas',
   nextStoryUp: 'Próxima: {name}',
   allStoriesEstimated: 'Todas as stories estimadas',
+  skippedStoriesLeft: 'Stories ignoradas ainda por estimar: {count:number}',
   nextStory: 'Próxima',
   search: 'Pesquisar',
   searchLengthError: 'O valor da pesquisa deve ter pelo menos 3 caracteres',

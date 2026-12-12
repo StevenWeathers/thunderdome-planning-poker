@@ -482,6 +482,63 @@ describe('Poker game keyboard shortcuts', () => {
     expect(sent()).toEqual([]);
   });
 
+  it('opens the details of the story being pointed from beside its name', async () => {
+    const container = setup('voter', live());
+
+    // beside the type and the reference, above the title and not in it
+    const details = find(container, 'currentplan-details');
+    expect(details?.contains(find(container, 'currentplan-view'))).toBe(true);
+    expect(find(container, 'currentplan-name')?.closest('h1')?.contains(find(container, 'currentplan-view'))).toBe(
+      false,
+    );
+    click(container, '[data-testid="currentplan-view"]');
+
+    expect(container.ownerDocument.querySelector('[role="dialog"]')?.textContent).toContain('Story a');
+  });
+
+  it('puts the game name and the progress on the right of the header, apart from the story', () => {
+    const container = setup('voter', live());
+
+    const name = find(container, 'battle-name');
+    const progress = find(container, 'story-progress');
+    const side = name?.parentElement;
+    const story = find(container, 'currentplan-name')?.closest('h1')?.parentElement;
+
+    expect(progress?.parentElement).toBe(side);
+    expect(side?.className).toContain('md:text-right');
+    expect(side).not.toBe(story);
+    expect(story?.contains(name ?? null)).toBe(false);
+  });
+
+  it('does not say every story is estimated while a skipped one is not', () => {
+    const container = setup(
+      'voter',
+      live({ activePlanId: '', plans: [story('a', {}, { skipped: true }), story('b', {}, { points: '3' })] }),
+    );
+
+    expect(find(container, 'currentplan-done')).toBeNull();
+    expect(find(container, 'currentplan-skipped')?.textContent).toContain('Skipped stories left to estimate: 1');
+  });
+
+  it('says every story is estimated once none is left, skipped or not', () => {
+    const container = setup(
+      'voter',
+      live({
+        activePlanId: '',
+        plans: [story('a', {}, { points: '2', skipped: true }), story('b', {}, { points: '3' })],
+      }),
+    );
+
+    expect(find(container, 'currentplan-skipped')).toBeNull();
+    expect(find(container, 'currentplan-done')?.textContent).toContain('All stories estimated');
+  });
+
+  it('has no details to open before a story is active', () => {
+    const container = setup('voter', live({ activePlanId: '', plans: [story('b')] }));
+
+    expect(find(container, 'currentplan-view')).toBeNull();
+  });
+
   it('puts no hints on the cards, and opens the help with ?', () => {
     const container = setup('voter', live());
 

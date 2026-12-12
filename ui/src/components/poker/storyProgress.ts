@@ -8,10 +8,16 @@ export interface ProgressStory {
 export interface StoryProgress {
   estimated: number;
   total: number;
+  /** skipped stories still without points, which are not offered as next but are not estimated either */
+  skipped: number;
 }
 
 export function getStoryProgress(plans: ProgressStory[]): StoryProgress {
-  return { estimated: plans.filter(p => p.points !== '').length, total: plans.length };
+  return {
+    estimated: plans.filter(p => p.points !== '').length,
+    total: plans.length,
+    skipped: plans.filter(p => p.skipped && p.points === '').length,
+  };
 }
 
 // The next story to estimate: first unpointed, unskipped story after the current one in list order,

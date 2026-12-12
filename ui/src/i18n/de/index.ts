@@ -744,6 +744,7 @@ const de: Translation = {
   storiesEstimated: '{estimated} von {total} Stories geschätzt',
   nextStoryUp: 'Als Nächstes: {name}',
   allStoriesEstimated: 'Alle Stories geschätzt',
+  skippedStoriesLeft: 'Übersprungene Stories, die noch geschätzt werden müssen: {count:number}',
   nextStory: 'Nächste',
   search: 'Suche',
   searchLengthError: 'Suchwert muss mindestens 3 Zeichen lang sein',

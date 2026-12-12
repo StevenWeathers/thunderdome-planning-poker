@@ -735,6 +735,7 @@ const en: BaseTranslation = {
   storiesEstimated: '{estimated} of {total} stories estimated',
   nextStoryUp: 'Next up: {name}',
   allStoriesEstimated: 'All stories estimated',
+  skippedStoriesLeft: 'Skipped stories left to estimate: {count:number}',
   nextStory: 'Next',
   search: 'Search',
   searchLengthError: 'Search value must be at least 3 characters',

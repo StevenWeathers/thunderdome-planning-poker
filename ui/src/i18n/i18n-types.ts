@@ -2937,6 +2937,11 @@ type RootTranslation = {
 	 */
 	allStoriesEstimated: string
 	/**
+	 * S​k​i​p​p​e​d​ ​s​t​o​r​i​e​s​ ​l​e​f​t​ ​t​o​ ​e​s​t​i​m​a​t​e​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	skippedStoriesLeft: RequiredParams<'count'>
+	/**
 	 * N​e​x​t
 	 */
 	nextStory: string
@@ -16140,6 +16145,10 @@ export type TranslationFunctions = {
 	 * All stories estimated
 	 */
 	allStoriesEstimated: () => LocalizedString
+	/**
+	 * Skipped stories left to estimate: {count}
+	 */
+	skippedStoriesLeft: (arg: { count: number }) => LocalizedString
 	/**
 	 * Next
 	 */

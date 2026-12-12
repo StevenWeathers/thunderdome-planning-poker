@@ -39,6 +39,7 @@
   import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
   import Watchers from '../../components/global/Watchers.svelte';
   import ShortcutsModal from '../../components/poker/ShortcutsModal.svelte';
+  import ViewStory from '../../components/poker/ViewStory.svelte';
   import { resolveShortcut, type PokerShortcut } from '../../components/poker/pokerShortcuts';
   import { dialogOpen, isTyping, registerAction } from '../../components/work/shortcuts';
   import type { Watcher } from '../../types/user';
@@ -106,6 +107,9 @@
   let voteStartTime: Date = $state(new Date());
   let showEndGameModal: boolean = $state(false);
   let pointCards: PointCardGroup | undefined = $state();
+  let showCurrentStory = $state(false);
+  // with its votes and rounds, as the list of stories shows it
+  const activeStory = $derived(pokerGame.plans.find(p => p.id === pokerGame.activePlanId) ?? currentStory);
   let votingControls: VotingControls | undefined = $state();
   let pokerStories: PokerStories | undefined = $state();
   let asyncStories: AsyncStories | undefined = $state();
@@ -712,31 +716,49 @@
   <div class="mb-6 flex flex-wrap">
     <div class="w-full text-center md:w-2/3 md:text-left">
       {#if !gameOver && !isAsync}
-        <h1
-          class="text-4xl font-semibold font-rajdhani leading-tight dark:text-white flex items-center flex-wrap gap-2"
-        >
-          {#if currentStory.link}
-            <a
-              href={currentStory.link}
-              target="_blank"
-              class="text-blue-800 dark:text-sky-400 inline-block"
-              data-testid="currentplan-link"
+        <!-- what the story is, and a way to read it, above its title so that the title has the line to itself -->
+        {#if currentStory.id !== ''}
+          <div
+            class="mb-1 flex flex-wrap items-center justify-center gap-2 text-gray-700 dark:text-gray-300 md:justify-start"
+            data-testid="currentplan-details"
+          >
+            {#if currentStory.type}
+              <Badge label={currentStory.type} testId="currentplan-type" />
+            {/if}
+            {#if currentStory.referenceId}
+              <span class="font-semibold" data-testid="currentplan-refid">[{currentStory.referenceId}]</span>
+            {/if}
+            {#if currentStory.link}
+              <a
+                href={currentStory.link}
+                target="_blank"
+                class="text-blue-800 dark:text-sky-400 inline-block"
+                data-testid="currentplan-link"
+              >
+                <ExternalLink class="w-5 h-5" />
+              </a>
+            {/if}
+            <HollowButton
+              color="blue"
+              class="text-sm"
+              onClick={() => (showCurrentStory = true)}
+              testid="currentplan-view"
             >
-              <ExternalLink class="w-8 h-8" />
-            </a>
-          {/if}
-          {#if currentStory.type}
-            <Badge label={currentStory.type} testId="currentplan-type" class="text-lg" />
-          {/if}
-          {#if currentStory.referenceId}
-            <span data-testid="currentplan-refid">[{currentStory.referenceId}]</span>
-          {/if}
+              {$LL.view()}
+            </HollowButton>
+          </div>
+        {/if}
+        <h1 class="text-4xl font-semibold font-rajdhani leading-tight dark:text-white">
           <span data-testid="currentplan-name">
             {#if currentStory.name === ''}
               [{$LL.votingNotStarted()}]
               {#if nextStory}
                 <span class="text-2xl text-gray-600 dark:text-gray-400" data-testid="currentplan-next">
                   {$LL.nextStoryUp({ name: nextStory.name })}
+                </span>
+              {:else if storyProgress.skipped > 0}
+                <span class="text-2xl text-gray-600 dark:text-gray-400" data-testid="currentplan-skipped">
+                  {$LL.skippedStoriesLeft({ count: storyProgress.skipped })}
                 </span>
               {:else if storyProgress.total > 0}
                 <span class="text-2xl text-gray-600 dark:text-gray-400" data-testid="currentplan-done">
@@ -748,14 +770,13 @@
             {/if}
           </span>
         </h1>
-        {#if storyProgress.total > 0}
-          <p class="text-gray-600 dark:text-gray-400 mb-1" data-testid="story-progress">
-            {$LL.storiesEstimated({ estimated: storyProgress.estimated, total: storyProgress.total })}
-          </p>
-        {/if}
       {/if}
+    </div>
+
+    <div class="w-full md:w-1/3 text-center md:text-right">
+      <!-- the game, and how far through it, on the right of the header, where the timer is -->
       <h2
-        class="inline-block text-gray-700 dark:text-gray-300 text-3xl font-semibold font-rajdhani leading-tight"
+        class="inline-block break-words text-gray-700 dark:text-gray-300 text-3xl font-semibold font-rajdhani leading-tight"
         data-testid="battle-name"
       >
         {pokerGame.name}
@@ -778,9 +799,10 @@
           class="inline-block ms-2"
         />
       {/if}
-    </div>
-
-    <div class="w-full md:w-1/3 text-center md:text-right">
+      {#if !gameOver && !isAsync && storyProgress.total > 0}
+        <p class="text-gray-600 dark:text-gray-400" data-testid="story-progress">
+          {$LL.storiesEstimated({ estimated: storyProgress.estimated, total: storyProgress.total })}
+        </p>      {/if}
       {#if !isAsync}
         <VoteTimer
           currentStoryId={currentStory.id}
@@ -996,6 +1018,22 @@
       teamId={pokerGame.teamId}
       {notifications}
       {xfetch}
+    />
+  {/if}
+
+  {#if showCurrentStory}
+    <ViewStory
+      togglePlanView={() => (showCurrentStory = false)}
+      planName={activeStory.name}
+      planType={activeStory.type}
+      referenceId={activeStory.referenceId}
+      planLink={activeStory.link}
+      description={activeStory.description}
+      acceptanceCriteria={activeStory.acceptanceCriteria}
+      priority={activeStory.priority}
+      story={activeStory}
+      users={pokerGame.users}
+      pointValues={points}
     />
   {/if}
 
