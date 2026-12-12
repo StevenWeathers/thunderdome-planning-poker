@@ -19,7 +19,7 @@ const item = (id: string) => ({
 
 const progress = { toDo: 3, inProgress: 1, done: 2, points: 0, donePoints: 0, unestimated: 6 };
 
-function respond({ role = 'MEMBER', sprints = [] as any[], games = 1 } = {}) {
+function respond({ role = 'MEMBER', sprints = [] as any[], games = 1, updates = [] as any[] } = {}) {
   const list = (count: number) => Array.from({ length: count }, (_, i) => ({ id: `g${i}`, name: `Game ${i}` }));
 
   return vi.fn((url: string, config?: any) => {
@@ -28,6 +28,8 @@ function respond({ role = 'MEMBER', sprints = [] as any[], games = 1 } = {}) {
       body = { data: { name: 'App', teamId: 't1' }, meta: { role } };
     } else if (url.endsWith('/item-options')) {
       body = { data: { types: [], statuses: [], priorities: [] } };
+    } else if (url.endsWith('/updates')) {
+      body = { data: updates };
     } else if (url.endsWith('/work-summary')) {
       body = { data: progress };
     } else if (url.endsWith('/sprints')) {
@@ -75,6 +77,27 @@ describe('Project', () => {
     await expect.element(page.getByTestId('overview-recent').getByRole('link', { name: 'APP-2 Item 2' })).toBeVisible();
     expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items?assigneeId=u1&open=true&limit=5');
     expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/items?sort=updated&limit=5');
+  });
+
+  it('shows the latest status update to a member, who cannot post one', async () => {
+    const update = {
+      id: 'u1',
+      health: 'on_hold',
+      body: 'Waiting on legal',
+      authorName: 'Sam',
+      createdAt: '2027-01-12T10:00:00Z',
+    };
+    render(Project, props(respond({ updates: [update] })));
+
+    await expect.element(page.getByTestId('project-update')).toHaveTextContent('Waiting on legal');
+    await expect.element(page.getByTestId('project-update')).toHaveTextContent('On hold');
+    expect(page.getByTestId('project-update-open').elements()).toHaveLength(0);
+  });
+
+  it('offers a project admin the chance to post a status update', async () => {
+    render(Project, props(respond({ role: 'ADMIN' })));
+
+    await expect.element(page.getByTestId('project-update-open')).toBeVisible();
   });
 
   it('says when no sprint is active', async () => {

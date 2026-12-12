@@ -1071,6 +1071,13 @@ type ProjectDataSvc interface {
 	UpdateProject(ctx context.Context, project *thunderdome.Project) error
 	DeleteProject(ctx context.Context, projectID string) error
 	ListProjects(ctx context.Context, limit int, offset int) ([]*thunderdome.Project, int, error)
+	// Status updates say how a project is going, the latest being its health. Those who follow them are told of each.
+	ListProjectUpdates(ctx context.Context, projectID string) ([]*thunderdome.ProjectUpdate, error)
+	CreateProjectUpdate(ctx context.Context, projectID string, userID string, input thunderdome.ProjectUpdateInput) (*thunderdome.ProjectUpdate, error)
+	DeleteProjectUpdate(ctx context.Context, projectID string, updateID string) error
+	IsProjectWatched(ctx context.Context, projectID string, userID string) (bool, error)
+	SetProjectWatch(ctx context.Context, projectID string, userID string, watching bool) error
+	ProjectUpdateAudience(ctx context.Context, projectID string, admins bool) ([]string, error)
 	// An archived project is read only, and left out of lists and the work across projects, until it is restored
 	ArchiveProject(ctx context.Context, owner thunderdome.ProjectOwnerFilter, projectID string, userID string) error
 	RestoreProject(ctx context.Context, owner thunderdome.ProjectOwnerFilter, projectID string) error
@@ -1160,6 +1167,7 @@ type NotificationDataSvc interface {
 	NotifyNewSupportTicket(ctx context.Context, ticketID string) error
 	NotifySupportTicketAssigned(ctx context.Context, ticketID string, userID string) error
 	NotifyRoadmapUpdate(ctx context.Context, roadmapID string, actorID string, health string, admins bool) error
+	NotifyProjectUpdate(ctx context.Context, projectID string, actorID string, health string, userIDs []string) error
 	GetItemEmailPreferences(ctx context.Context, userID string) (thunderdome.ItemEmailPreferences, error)
 	SetItemEmailPreferences(ctx context.Context, userID string, prefs thunderdome.ItemEmailPreferences) error
 }

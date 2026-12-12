@@ -71,6 +71,8 @@ type Project struct {
 	// ArchivedBy is who archived it, empty once they are gone
 	ArchivedBy     *string `json:"archivedBy" db:"archived_by"`
 	ArchivedByName string  `json:"archivedByName,omitempty"`
+	// Health is that of the latest status update, empty when there is none
+	Health string `json:"health,omitempty"`
 	// The owner names are only filled in the listing of all projects
 	OwnerName             string    `json:"ownerName,omitempty"`
 	OwnerOrganizationID   *string   `json:"ownerOrganizationId,omitempty"`

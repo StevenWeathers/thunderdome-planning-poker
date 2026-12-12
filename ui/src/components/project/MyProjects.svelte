@@ -4,9 +4,11 @@
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import HollowButton from '../global/HollowButton.svelte';
+  import RoadmapHealthBadge from '../roadmap/RoadmapHealthBadge.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
+  import type { RoadmapHealth } from '../../types/roadmap';
 
   interface Props {
     xfetch: ApiClient;
@@ -19,7 +21,7 @@
 
   const pageLimit = $derived(fullPage ? 24 : 6);
 
-  let projects = $state<{ id: string; name: string; projectKey: string; description?: string }[]>([]);
+  let projects = $state<{ id: string; name: string; projectKey: string; description?: string; health?: RoadmapHealth }[]>([]);
   let count = $state(0);
   let loaded = $state(false);
 
@@ -64,6 +66,9 @@
             </span>
             <span class="min-w-0">
               <span class="block break-words font-semibold text-slate-900 dark:text-white">{project.name}</span>
+              {#if project.health}
+                <RoadmapHealthBadge health={project.health} />
+              {/if}
               {#if fullPage && project.description}
                 <span class="block break-words text-sm text-slate-600 dark:text-slate-400">{project.description}</span>
               {/if}

@@ -28,7 +28,11 @@ const (
 	NotificationTypeRetroMentioned        = "RETRO_MENTIONED"
 	NotificationTypeRetroReply            = "RETRO_REPLY"
 	NotificationTypeRoadmapHealth         = "ROADMAP_HEALTH"
+	NotificationTypeProjectHealth         = "PROJECT_HEALTH"
 )
+
+// ProjectNotificationTypes are the notifications about a project, which their reference ID names
+var ProjectNotificationTypes = []string{NotificationTypeProjectHealth}
 
 // RetroNotificationTypes are the notifications about a retro comment, whose reference ID names the retro
 var RetroNotificationTypes = []string{NotificationTypeRetroMentioned, NotificationTypeRetroReply}

@@ -62,9 +62,17 @@ export type RoadmapItem = {
   restricted: boolean;
 };
 
-export type RoadmapHealth = 'on_track' | 'at_risk' | 'off_track';
+/** how a roadmap or a project is going, as its latest status update says */
+export type RoadmapHealth = 'on_track' | 'at_risk' | 'off_track' | 'completed' | 'on_hold' | 'cancelled';
 
-export const roadmapHealths: RoadmapHealth[] = ['on_track', 'at_risk', 'off_track'];
+export const roadmapHealths: RoadmapHealth[] = [
+  'on_track',
+  'at_risk',
+  'off_track',
+  'completed',
+  'on_hold',
+  'cancelled',
+];
 
 export type RoadmapUpdate = {
   id: string;

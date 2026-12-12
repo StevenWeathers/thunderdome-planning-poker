@@ -96,6 +96,11 @@ func (s *Service) GetUserNotifications(
 				FROM thunderdome.retro rt
 				LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(n.data->>'actorId', '')::uuid
 				WHERE rt.id = n.reference_id AND n.type = ANY($16::text[])
+			), '{}') || COALESCE((
+				SELECT jsonb_strip_nulls(jsonb_build_object('name', pj.name, 'projectId', pj.id, 'actor', actor.name))
+				FROM thunderdome.project pj
+				LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(n.data->>'actorId', '')::uuid
+				WHERE pj.id = n.reference_id AND n.type = ANY($17::text[])
 			), '{}'), n.read_date IS NOT NULL, n.created_date, n.expire_date
 		FROM thunderdome.notification n
 		JOIN thunderdome.users u ON u.id = n.user_id
@@ -106,6 +111,7 @@ func (s *Service) GetUserNotifications(
 			WHEN n.type = ANY($14::text[]) THEN `+storyboardAudience("u", "n.user_id", "n.reference_id")+`
 			WHEN n.type = ANY($15::text[]) THEN `+checkinAudience("u", "n.user_id", "n.reference_id")+`
 			WHEN n.type = ANY($16::text[]) THEN `+retroAudience("u", "n.user_id", "n.reference_id")+`
+			WHEN n.type = ANY($17::text[]) THEN $3::boolean AND `+projectAudience("u", "n.user_id", "n.reference_id")+`
 			ELSE CASE n.type
 			WHEN $5 THEN $2::boolean AND EXISTS (
 				SELECT 1 FROM thunderdome.organization_user_invite i
@@ -146,7 +152,7 @@ func (s *Service) GetUserNotifications(
 		thunderdome.NotificationTypeSupportTicketNew,
 		thunderdome.NotificationTypeSupportTicketAssigned,
 		thunderdome.ItemNotificationTypes, thunderdome.NotificationTypeRoadmapHealth, thunderdome.StoryboardNotificationTypes,
-		thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes,
+		thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ProjectNotificationTypes,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get user notifications error: %w", err)
@@ -313,4 +319,15 @@ func (s *Service) NotifyRoadmapUpdate(ctx context.Context, roadmapID string, act
 	}
 
 	return nil
+}
+
+// NotifyProjectUpdate tells the users that a status update was posted on a project, except the person who posted it
+// and those who can no longer open the project. A newer update replaces the one before it.
+func (s *Service) NotifyProjectUpdate(ctx context.Context, projectID string, actorID string, health string,
+	userIDs []string,
+) error {
+	return Notify(ctx, s.DB, Notice{
+		Type: thunderdome.NotificationTypeProjectHealth, ReferenceID: projectID, ActorID: actorID,
+		Data: map[string]string{"health": health},
+	}, userIDs)
 }

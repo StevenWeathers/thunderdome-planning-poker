@@ -4352,6 +4352,12 @@ type RootTranslation = {
 	 */
 	notificationRoadmapHealth: RequiredParams<'actor' | 'health'>
 	/**
+	 * {​a​c​t​o​r​}​ ​s​e​t​ ​t​h​e​ ​s​t​a​t​u​s​ ​o​f​ ​a​ ​p​r​o​j​e​c​t​ ​t​o​ ​{​h​e​a​l​t​h​}
+	 * @param {string} actor
+	 * @param {string} health
+	 */
+	notificationProjectHealth: RequiredParams<'actor' | 'health'>
+	/**
 	 * N​e​w​ ​s​u​p​p​o​r​t​ ​t​i​c​k​e​t​ ​f​r​o​m​ ​'​{​n​a​m​e​}​'
 	 * @param {unknown} name
 	 */
@@ -9151,6 +9157,18 @@ type RootTranslation = {
 	 */
 	roadmapHealthOffTrack: string
 	/**
+	 * C​o​m​p​l​e​t​e​d
+	 */
+	roadmapHealthCompleted: string
+	/**
+	 * O​n​ ​h​o​l​d
+	 */
+	roadmapHealthOnHold: string
+	/**
+	 * C​a​n​c​e​l​l​e​d
+	 */
+	roadmapHealthCancelled: string
+	/**
 	 * P​o​s​t​ ​u​p​d​a​t​e
 	 */
 	roadmapUpdatePost: string
@@ -9199,6 +9217,38 @@ type RootTranslation = {
 	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​o​r​ ​c​h​a​n​g​e​ ​f​o​l​l​o​w​i​n​g​.
 	 */
 	roadmapWatchError: string
+	/**
+	 * Y​o​u​ ​w​i​l​l​ ​b​e​ ​n​o​t​i​f​i​e​d​ ​o​f​ ​t​h​e​ ​s​t​a​t​u​s​ ​u​p​d​a​t​e​s​ ​p​o​s​t​e​d​ ​o​n​ ​t​h​i​s​ ​p​r​o​j​e​c​t​.
+	 */
+	projectWatchOn: string
+	/**
+	 * Y​o​u​ ​w​i​l​l​ ​n​o​ ​l​o​n​g​e​r​ ​b​e​ ​n​o​t​i​f​i​e​d​ ​o​f​ ​i​t​s​ ​s​t​a​t​u​s​ ​u​p​d​a​t​e​s​.
+	 */
+	projectWatchOff: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​o​r​ ​c​h​a​n​g​e​ ​f​o​l​l​o​w​i​n​g​.
+	 */
+	projectWatchError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​s​t​a​t​u​s​ ​u​p​d​a​t​e​s​.
+	 */
+	projectUpdatesError: string
+	/**
+	 * S​t​a​t​u​s​ ​u​p​d​a​t​e​ ​d​e​l​e​t​e​d​.
+	 */
+	projectUpdateDeleted: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​d​e​l​e​t​e​ ​t​h​e​ ​s​t​a​t​u​s​ ​u​p​d​a​t​e​.
+	 */
+	projectUpdateDeleteError: string
+	/**
+	 * D​e​l​e​t​e​ ​s​t​a​t​u​s​ ​u​p​d​a​t​e
+	 */
+	projectUpdateDelete: string
+	/**
+	 * A​r​e​ ​y​o​u​ ​s​u​r​e​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​d​e​l​e​t​e​ ​t​h​i​s​ ​s​t​a​t​u​s​ ​u​p​d​a​t​e​?​ ​T​h​e​ ​p​r​o​j​e​c​t​ ​s​t​a​t​u​s​ ​f​a​l​l​s​ ​b​a​c​k​ ​t​o​ ​t​h​e​ ​p​r​e​v​i​o​u​s​ ​u​p​d​a​t​e​.
+	 */
+	projectUpdateDeleteConfirmText: string
 	/**
 	 * E​x​p​o​r​t​ ​i​m​a​g​e
 	 */
@@ -17399,6 +17449,10 @@ export type TranslationFunctions = {
 	 */
 	notificationRoadmapHealth: (arg: { actor: string, health: string }) => LocalizedString
 	/**
+	 * {actor} set the status of a project to {health}
+	 */
+	notificationProjectHealth: (arg: { actor: string, health: string }) => LocalizedString
+	/**
 	 * New support ticket from '{name}'
 	 */
 	notificationNewSupportTicket: (arg: { name: unknown }) => LocalizedString
@@ -22043,6 +22097,18 @@ export type TranslationFunctions = {
 	 */
 	roadmapHealthOffTrack: () => LocalizedString
 	/**
+	 * Completed
+	 */
+	roadmapHealthCompleted: () => LocalizedString
+	/**
+	 * On hold
+	 */
+	roadmapHealthOnHold: () => LocalizedString
+	/**
+	 * Cancelled
+	 */
+	roadmapHealthCancelled: () => LocalizedString
+	/**
 	 * Post update
 	 */
 	roadmapUpdatePost: () => LocalizedString
@@ -22090,6 +22156,38 @@ export type TranslationFunctions = {
 	 * Failed to load or change following.
 	 */
 	roadmapWatchError: () => LocalizedString
+	/**
+	 * You will be notified of the status updates posted on this project.
+	 */
+	projectWatchOn: () => LocalizedString
+	/**
+	 * You will no longer be notified of its status updates.
+	 */
+	projectWatchOff: () => LocalizedString
+	/**
+	 * Failed to load or change following.
+	 */
+	projectWatchError: () => LocalizedString
+	/**
+	 * Failed to load the status updates.
+	 */
+	projectUpdatesError: () => LocalizedString
+	/**
+	 * Status update deleted.
+	 */
+	projectUpdateDeleted: () => LocalizedString
+	/**
+	 * Failed to delete the status update.
+	 */
+	projectUpdateDeleteError: () => LocalizedString
+	/**
+	 * Delete status update
+	 */
+	projectUpdateDelete: () => LocalizedString
+	/**
+	 * Are you sure you want to delete this status update? The project status falls back to the previous update.
+	 */
+	projectUpdateDeleteConfirmText: () => LocalizedString
 	/**
 	 * Export image
 	 */

@@ -1020,6 +1020,12 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		// those looking at a project are told when its work items change, who may look is checked as they connect
 		router.Handle(prefix+"/api/projects/{projectId}/live", projectLiveSvc.ServeWs())
 		router.Handle("GET "+prefix+"/api/projects/{projectId}", projectUser(a.handleGetProjectByID()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/updates", projectUser(a.handleGetProjectUpdates()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/updates", projectAdmin(a.handleProjectUpdatePost()))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/updates/{updateId}", projectAdmin(a.handleProjectUpdateDelete()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/watch", projectUser(a.handleGetProjectWatch()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/watch", a.userOnly(a.projectReaderOnly(a.handleProjectWatch(true))))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/watch", a.userOnly(a.projectReaderOnly(a.handleProjectWatch(false))))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/estimation-scales", projectUser(a.handleGetProjectEstimationScales()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/retro-templates", projectUser(a.handleGetProjectRetroTemplates()))
 

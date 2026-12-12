@@ -34,6 +34,9 @@
     on_track: $LL.roadmapHealthOnTrack(),
     at_risk: $LL.roadmapHealthAtRisk(),
     off_track: $LL.roadmapHealthOffTrack(),
+    completed: $LL.roadmapHealthCompleted(),
+    on_hold: $LL.roadmapHealthOnHold(),
+    cancelled: $LL.roadmapHealthCancelled(),
   });
 
   function load() {
@@ -126,6 +129,7 @@
 
 {#if posting}
   <Modal closeModal={() => (posting = false)} ariaLabel={$LL.roadmapUpdatePost()} widthClasses="md:w-1/2">
+    <h2 class="mb-4 font-rajdhani text-2xl font-semibold dark:text-white">{$LL.roadmapUpdatePost()}</h2>
     <form onsubmit={post} class="space-y-4">
       <SelectInput bind:value={health} aria-label={$LL.roadmapHealth()}>
         {#each roadmapHealths as option (option)}

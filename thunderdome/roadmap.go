@@ -32,12 +32,26 @@ const (
 	RoadmapViewValueMaxLength = 255
 )
 
-// How a roadmap is going, as its latest status update says
+// How a roadmap or a project is going, as its latest status update says
 const (
-	RoadmapHealthOnTrack  = "on_track"
-	RoadmapHealthAtRisk   = "at_risk"
-	RoadmapHealthOffTrack = "off_track"
+	RoadmapHealthOnTrack   = "on_track"
+	RoadmapHealthAtRisk    = "at_risk"
+	RoadmapHealthOffTrack  = "off_track"
+	RoadmapHealthCompleted = "completed"
+	RoadmapHealthOnHold    = "on_hold"
+	RoadmapHealthCancelled = "cancelled"
 )
+
+// ValidHealth reports whether the value is one a status update can give
+func ValidHealth(health string) bool {
+	switch health {
+	case RoadmapHealthOnTrack, RoadmapHealthAtRisk, RoadmapHealthOffTrack, RoadmapHealthCompleted,
+		RoadmapHealthOnHold, RoadmapHealthCancelled:
+		return true
+	}
+
+	return false
+}
 
 // What a roadmap item refers to
 const (
@@ -189,9 +203,7 @@ type RoadmapUpdateInput struct {
 // Normalize tidies and validates the values
 func (r *RoadmapUpdateInput) Normalize() error {
 	r.Body = strings.TrimSpace(strings.ToValidUTF8(r.Body, ""))
-	switch r.Health {
-	case RoadmapHealthOnTrack, RoadmapHealthAtRisk, RoadmapHealthOffTrack:
-	default:
+	if !ValidHealth(r.Health) {
 		return ErrRoadmapUpdateInvalid
 	}
 	if utf8.RuneCountInString(r.Body) > RoadmapUpdateMaxLength {

@@ -31,6 +31,27 @@ async function open(props: Record<string, unknown>, rank = 'REGISTERED', subscri
   await expect.element(page.getByLabelText('Project Key')).toBeInTheDocument();
 }
 
+describe('ProjectsList showing the health', () => {
+  it('badges a project with its latest status', async () => {
+    config.FeatureProject = true;
+    user.create({ id: 'user-1', rank: 'REGISTERED' } as SessionUser);
+    render(ProjectsList, {
+      xfetch: vi.fn() as any,
+      notifications: { danger: vi.fn(), success: vi.fn() } as any,
+      teamId: 't1',
+      apiPrefix: '/api/teams/t1',
+      projectCount: 2,
+      projects: [
+        { id: 'p1', projectKey: 'APP', name: 'App', createdAt: '2027-01-01T00:00:00Z', health: 'completed' },
+        { id: 'p2', projectKey: 'WEB', name: 'Web', createdAt: '2027-01-01T00:00:00Z' },
+      ] as any,
+    });
+
+    await expect.element(page.getByTestId('roadmap-health')).toHaveTextContent('Completed');
+    expect(page.getByTestId('roadmap-health').elements()).toHaveLength(1);
+  });
+});
+
 describe('ProjectsList offering to fill a new project from Jira', () => {
   it('offers it when the owner is subscribed', async () => {
     await open({ subscribed: true });

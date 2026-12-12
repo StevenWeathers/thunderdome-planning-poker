@@ -182,6 +182,22 @@ describe('header notifications', () => {
     await expect.element(dialog.getByRole('link', { name: /2027 H1/ })).toHaveAttribute('href', href);
   });
 
+  it('says who set a project status and links to the project', async () => {
+    setup([
+      {
+        ...invite,
+        type: 'PROJECT_HEALTH',
+        referenceId: 'p1',
+        data: { name: 'Apollo', health: 'cancelled', actor: 'Sam', projectId: 'p1' },
+      },
+    ]);
+    await page.getByTestId('user-notifications').click();
+
+    const dialog = page.getByRole('dialog', { name: 'Notifications' });
+    await expect.element(dialog.getByText('Sam set the status of a project to Cancelled')).toBeVisible();
+    await expect.element(dialog.getByRole('link', { name: /Apollo/ })).toHaveAttribute('href', '/projects/p1');
+  });
+
   it('stays unread when only looked at', async () => {
     const twoDaysAgo = new Date(Date.now() - 49 * 60 * 60 * 1000).toISOString();
     const { xfetch } = setup([{ ...invite, createdDate: twoDaysAgo }]);

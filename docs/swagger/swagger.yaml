@@ -1336,6 +1336,15 @@ definitions:
     required:
     - name
     type: object
+  http.projectUpdateRequestBody:
+    properties:
+      body:
+        type: string
+      health:
+        type: string
+    required:
+    - health
+    type: object
   http.projectUpdateUserRequestBody:
     properties:
       role:
@@ -1346,6 +1355,11 @@ definitions:
         type: string
     required:
     - role
+    type: object
+  http.projectWatchResponse:
+    properties:
+      watching:
+        type: boolean
     type: object
   http.projectWebhookRequestBody:
     properties:
@@ -4330,6 +4344,10 @@ definitions:
         type: string
       description:
         type: string
+      health:
+        description: Health is that of the latest status update, empty when there
+          is none
+        type: string
       id:
         type: string
       isPublic:
@@ -4490,6 +4508,19 @@ definitions:
           type: string
         type: array
       name:
+        type: string
+    type: object
+  thunderdome.ProjectUpdate:
+    properties:
+      authorName:
+        type: string
+      body:
+        type: string
+      createdAt:
+        type: string
+      health:
+        type: string
+      id:
         type: string
     type: object
   thunderdome.ProjectUser:
@@ -6450,6 +6481,10 @@ definitions:
       departmentId:
         type: string
       description:
+        type: string
+      health:
+        description: Health is that of the latest status update, empty when there
+          is none
         type: string
       id:
         type: string
@@ -12642,8 +12677,8 @@ paths:
       tags:
       - roadmap
     post:
-      description: 'posts how a roadmap is going: on_track, at_risk or off_track,
-        with a note. For admins.'
+      description: 'posts how a roadmap is going: on_track, at_risk, off_track, completed,
+        on_hold or cancelled, with a note. For admins.'
       parameters:
       - description: the roadmap ID
         in: path
@@ -14809,8 +14844,8 @@ paths:
       tags:
       - roadmap
     post:
-      description: 'posts how a roadmap is going: on_track, at_risk or off_track,
-        with a note. For admins.'
+      description: 'posts how a roadmap is going: on_track, at_risk, off_track, completed,
+        on_hold or cancelled, with a note. For admins.'
       parameters:
       - description: the roadmap ID
         in: path
@@ -18033,8 +18068,8 @@ paths:
       tags:
       - roadmap
     post:
-      description: 'posts how a roadmap is going: on_track, at_risk or off_track,
-        with a note. For admins.'
+      description: 'posts how a roadmap is going: on_track, at_risk, off_track, completed,
+        on_hold or cancelled, with a note. For admins.'
       parameters:
       - description: the roadmap ID
         in: path
@@ -20311,8 +20346,8 @@ paths:
       tags:
       - roadmap
     post:
-      description: 'posts how a roadmap is going: on_track, at_risk or off_track,
-        with a note. For admins.'
+      description: 'posts how a roadmap is going: on_track, at_risk, off_track, completed,
+        on_hold or cancelled, with a note. For admins.'
       parameters:
       - description: the roadmap ID
         in: path
@@ -27763,8 +27798,8 @@ paths:
       tags:
       - roadmap
     post:
-      description: 'posts how a roadmap is going: on_track, at_risk or off_track,
-        with a note. For admins.'
+      description: 'posts how a roadmap is going: on_track, at_risk, off_track, completed,
+        on_hold or cancelled, with a note. For admins.'
       parameters:
       - description: the roadmap ID
         in: path
@@ -28963,6 +28998,145 @@ paths:
       summary: Get Project Timesheet
       tags:
       - report
+  /projects/{projectId}/updates:
+    get:
+      description: get the latest 50 status updates of a project, newest first. The
+        first is how the project is going.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectUpdate'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Updates
+      tags:
+      - project
+    post:
+      description: |-
+        posts how a project is going: on_track, at_risk, off_track, completed, on_hold or cancelled, with a note.
+        Those who follow the project are told, and its admins when the health changed. For project admins and the
+        admins of its owner. An archived project is read only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the status update
+        in: body
+        name: update
+        required: true
+        schema:
+          $ref: '#/definitions/http.projectUpdateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectUpdate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Post Project Update
+      tags:
+      - project
+  /projects/{projectId}/updates/{updateId}:
+    delete:
+      description: |-
+        removes a status update of a project, which leaves the one before it as how the project is going. For
+        project admins and the admins of its owner.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the status update ID
+        in: path
+        name: updateId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Project Update
+      tags:
+      - project
   /projects/{projectId}/users:
     get:
       description: get the users added to the project, emails are only shown to project
@@ -29134,6 +29308,98 @@ paths:
       summary: Get Project Velocity
       tags:
       - report
+  /projects/{projectId}/watch:
+    delete:
+      description: starts the session user following the status updates of a project,
+        to be notified of each one. DELETE stops.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Watch Project
+      tags:
+      - project
+    get:
+      description: gets whether the session user follows the status updates of a project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.projectWatchResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Watch
+      tags:
+      - project
+    put:
+      description: starts the session user following the status updates of a project,
+        to be notified of each one. DELETE stops.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Watch Project
+      tags:
+      - project
   /projects/{projectId}/webhooks/code:
     post:
       consumes:
@@ -36054,8 +36320,8 @@ paths:
       tags:
       - roadmap
     post:
-      description: 'posts how a roadmap is going: on_track, at_risk or off_track,
-        with a note. For admins.'
+      description: 'posts how a roadmap is going: on_track, at_risk, off_track, completed,
+        on_hold or cancelled, with a note. For admins.'
       parameters:
       - description: the roadmap ID
         in: path
