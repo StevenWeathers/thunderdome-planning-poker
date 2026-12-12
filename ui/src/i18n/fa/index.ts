@@ -742,6 +742,11 @@ const fa: Translation = {
   pokerDiscussionNotesOptional: 'یادداشت‌های بحث (اختیاری)',
   pokerFinalRationale: 'چرا این مقدار (اختیاری)',
   pokerFinalRationaleShown: 'چرا این مقدار',
+  pokerNeedsInfo: 'نیاز به اطلاعات بیشتر',
+  pokerNeedsInfoNote: 'چه چیزی کم است (اختیاری)',
+  pokerOutlierPrompt: 'با {low} (رأی {lowVote}) و {high} (رأی {highVote}) شروع کنید: ابتدا دلیل رأی‌هایشان را بگویند',
+  pokerOutlierPromptAnonymous:
+    'با کمترین رأی ({lowVote}) و بیشترین رأی ({highVote}) شروع کنید: ابتدا دلیل آن‌ها را بپرسید',
   pokerNotesEmpty: 'هنوز یادداشتی برای بحث وجود ندارد',
   pokerSaveNotes: 'ذخیره یادداشت‌ها',
   pokerSaveRationale: 'ذخیره دلیل',

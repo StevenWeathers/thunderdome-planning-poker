@@ -746,6 +746,12 @@ const ru: Translation = {
   pokerDiscussionNotesOptional: 'Заметки обсуждения (необязательно)',
   pokerFinalRationale: 'Почему это значение (необязательно)',
   pokerFinalRationaleShown: 'Почему это значение',
+  pokerNeedsInfo: 'Нужно больше информации',
+  pokerNeedsInfoNote: 'Чего не хватает (необязательно)',
+  pokerOutlierPrompt:
+    'Начните с {low} (голос {lowVote}) и {high} (голос {highVote}): пусть сначала объяснят свои голоса',
+  pokerOutlierPromptAnonymous:
+    'Начните с самого низкого ({lowVote}) и самого высокого ({highVote}) голоса: сначала спросите о причинах',
   pokerNotesEmpty: 'Заметок обсуждения пока нет',
   pokerSaveNotes: 'Сохранить заметки',
   pokerSaveRationale: 'Сохранить причину',

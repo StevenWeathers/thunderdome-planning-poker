@@ -133,4 +133,22 @@ func TestPokerDiscussion(t *testing.T) {
 		_, err = games.SetStoryNotes(gameID, "00000000-0000-0000-0000-000000000000", "x")
 		assert.Error(t, err, "a story of another game is refused")
 	})
+
+	t.Run("a story can be marked as needing information", func(t *testing.T) {
+		gameID, storyID := newStory(t)
+		_, err := games.SetStoryNeedsInfo(gameID, storyID, true, "  need the API spec  ")
+		require.NoError(t, err)
+		got := story(gameID, voterID)
+		assert.True(t, got.NeedsInfo)
+		assert.Equal(t, "need the API spec", got.NeedsInfoNote)
+
+		_, err = games.SetStoryNeedsInfo(gameID, storyID, true, strings.Repeat("x", thunderdome.PokerNeedsInfoNoteMaxLength+1))
+		assert.ErrorIs(t, err, thunderdome.ErrPokerTextTooLong)
+
+		_, err = games.SetStoryNeedsInfo(gameID, storyID, false, "left over")
+		require.NoError(t, err)
+		got = story(gameID, voterID)
+		assert.False(t, got.NeedsInfo)
+		assert.Empty(t, got.NeedsInfoNote, "clearing the mark clears the note")
+	})
 }

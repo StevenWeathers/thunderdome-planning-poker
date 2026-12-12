@@ -521,6 +521,8 @@ type PokerDataSvc interface {
 	SetVoteComment(pokerID string, userID string, storyID string, comment string) ([]*thunderdome.Story, error)
 	// SetStoryNotes saves the discussion notes of a story
 	SetStoryNotes(pokerID string, storyID string, notes string) ([]*thunderdome.Story, error)
+	// SetStoryNeedsInfo marks a story as needing more information, with a note on what is missing
+	SetStoryNeedsInfo(pokerID string, storyID string, needsInfo bool, note string) ([]*thunderdome.Story, error)
 	// SetFinalRationale saves why a story was given its points
 	SetFinalRationale(pokerID string, storyID string, rationale string) ([]*thunderdome.Story, error)
 	// RetractVote retracts a user's vote for a story in a poker game

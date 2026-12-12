@@ -752,6 +752,11 @@ const es: Translation = {
   pokerDiscussionNotesOptional: 'Notas de la discusión (opcional)',
   pokerFinalRationale: 'Por qué este valor (opcional)',
   pokerFinalRationaleShown: 'Por qué este valor',
+  pokerNeedsInfo: 'Necesita más información',
+  pokerNeedsInfoNote: 'Qué falta (opcional)',
+  pokerOutlierPrompt: 'Empiecen con {low} (votó {lowVote}) y {high} (votó {highVote}): que expliquen sus votos primero',
+  pokerOutlierPromptAnonymous:
+    'Empiecen con el voto más bajo ({lowVote}) y el más alto ({highVote}): pidan primero sus motivos',
   pokerNotesEmpty: 'Aún no hay notas de la discusión',
   pokerSaveNotes: 'Guardar notas',
   pokerSaveRationale: 'Guardar motivo',

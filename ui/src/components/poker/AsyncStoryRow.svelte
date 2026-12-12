@@ -51,6 +51,7 @@
     onSavePoints: (points: string, rationale: string) => void;
     onSaveNotes?: (notes: string) => void;
     onSaveRationale?: (rationale: string) => void;
+    onSaveNeedsInfo?: (needsInfo: boolean, note: string) => void;
     onEdit: () => void;
     onDelete: () => void;
   }
@@ -75,6 +76,7 @@
     onSavePoints,
     onSaveNotes = () => {},
     onSaveRationale = () => {},
+    onSaveNeedsInfo = () => {},
     onEdit,
     onDelete,
   }: Props = $props();
@@ -254,7 +256,7 @@
       <RoundHistory {story} {users} pointValues={points} includeCurrent={reveal} />
       {#if reveal}
         <!-- the final points form below takes the rationale -->
-        <StoryDiscussion {story} editable={isFacilitator} withRationale={false} {onSaveNotes} {onSaveRationale} />
+        <StoryDiscussion {story} editable={isFacilitator} withRationale={false} {onSaveNotes} {onSaveRationale} {onSaveNeedsInfo} />
       {/if}
       <!-- descriptions are sanitized by the server -->
       {#if story.description}

@@ -20,6 +20,8 @@ export type StoryResult = {
   /** seconds the rounds took, null for async games or when no round was timed */
   timeSpentSec: number | null;
   rationale: string;
+  /** what the story is missing to be pointed, a check mark when no note was given, empty when nothing is */
+  needsInfo: string;
 };
 
 export type GameSummary = {
@@ -46,6 +48,7 @@ export type ExportLabels = {
   timeSpent: string;
   timeSpentSeconds: string;
   rationale: string;
+  needsInfo: string;
   statuses: Record<StoryStatus, string>;
   summary: string;
   pointed: string;
@@ -116,6 +119,7 @@ export function buildResults(
       rounds: previous.length + (voted ? 1 : 0),
       timeSpentSec: isAsync || seconds === 0 ? null : seconds,
       rationale: plan.finalRationale ?? '',
+      needsInfo: plan.needsInfo ? plan.needsInfoNote || '✓' : '',
     };
   });
 }
@@ -177,6 +181,7 @@ export function toCsv(results: Array<StoryResult>, labels: ExportLabels): string
     labels.rounds,
     labels.timeSpentSeconds,
     labels.rationale,
+    labels.needsInfo,
   ];
   const rows = results.map(r => [
     r.name,
@@ -190,6 +195,7 @@ export function toCsv(results: Array<StoryResult>, labels: ExportLabels): string
     r.rounds,
     r.timeSpentSec,
     r.rationale,
+    r.needsInfo,
   ]);
 
   return [header, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
@@ -224,6 +230,7 @@ export function toMarkdown(
   }
 
   const withRationale = results.some(r => r.rationale !== '');
+  const withNeedsInfo = results.some(r => r.needsInfo !== '');
   const columns = [
     labels.story,
     labels.referenceId,
@@ -233,6 +240,7 @@ export function toMarkdown(
     labels.rounds,
     labels.timeSpent,
     ...(withRationale ? [labels.rationale] : []),
+    ...(withNeedsInfo ? [labels.needsInfo] : []),
   ];
   lines.push('', `| ${columns.join(' | ')} |`, `| ${columns.map(() => '---').join(' | ')} |`);
   for (const r of results) {
@@ -246,6 +254,7 @@ export function toMarkdown(
       String(r.rounds),
       formatDuration(r.timeSpentSec),
       ...(withRationale ? [mdCell(r.rationale)] : []),
+      ...(withNeedsInfo ? [mdCell(r.needsInfo)] : []),
     ];
     lines.push(`| ${cells.join(' | ')} |`);
   }

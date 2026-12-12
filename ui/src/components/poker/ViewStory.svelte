@@ -18,7 +18,7 @@
     description?: string;
     acceptanceCriteria?: string;
     priority?: number;
-    story?: Pick<PokerStory, 'id' | 'name' | 'votes' | 'previousRounds' | 'notes' | 'finalRationale'>;
+    story?: Pick<PokerStory, 'id' | 'name' | 'votes' | 'previousRounds' | 'notes' | 'finalRationale' | 'needsInfo' | 'needsInfoNote'>;
     users?: Array<PokerUser>;
     pointValues?: Array<string>;
     hideVoterIdentity?: boolean;
@@ -26,6 +26,7 @@
     editable?: boolean;
     onSaveNotes?: (notes: string) => void;
     onSaveRationale?: (rationale: string) => void;
+    onSaveNeedsInfo?: (needsInfo: boolean, note: string) => void;
   }
 
   let {
@@ -44,6 +45,7 @@
     editable = false,
     onSaveNotes = () => {},
     onSaveRationale = () => {},
+    onSaveNeedsInfo = () => {},
   }: Props = $props();
 
   const priorities = {
@@ -99,8 +101,8 @@
           {@html acceptanceCriteria}
         </div>
       </div>
-      {#if story && (editable || story.notes || story.finalRationale)}
-        <StoryDiscussion {story} {editable} {onSaveNotes} {onSaveRationale} />
+      {#if story && (editable || story.notes || story.finalRationale || story.needsInfo)}
+        <StoryDiscussion {story} {editable} {onSaveNotes} {onSaveRationale} {onSaveNeedsInfo} />
       {/if}
       {#if story?.votes?.length}
         <VoteReasons votes={story.votes} {users} {hideVoterIdentity} />

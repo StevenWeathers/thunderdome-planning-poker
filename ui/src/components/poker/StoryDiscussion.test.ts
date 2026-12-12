@@ -46,4 +46,25 @@ describe('StoryDiscussion', () => {
 
     expect(onSaveNotes).toHaveBeenCalledWith('<p>split <b>3</b> vs 13</p>');
   });
+
+  it('lets a facilitator mark the story as needing more information, with a note', async () => {
+    const onSaveNeedsInfo = vi.fn();
+    render(StoryDiscussion, { story, editable: true, onSaveNeedsInfo });
+
+    expect(page.getByTestId('story-needsinfo-note').query()).toBeNull();
+    await page.getByTestId('story-needsinfo-toggle').click();
+    await userEvent.fill(page.getByTestId('story-needsinfo-note'), '  API spec  ');
+    await page.getByTestId('story-needsinfo-save').click();
+
+    expect(onSaveNeedsInfo).toHaveBeenCalledWith(true, 'API spec');
+  });
+
+  it('has no needs-info field without a handler, and shows the mark to everyone', async () => {
+    const view = render(StoryDiscussion, { story, editable: true });
+    expect(page.getByTestId('story-needsinfo-toggle').query()).toBeNull();
+    view.unmount();
+
+    render(StoryDiscussion, { story: { ...story, needsInfo: true, needsInfoNote: 'API spec' } });
+    await expect.element(page.getByTestId('story-needsinfo')).toHaveTextContent('API spec');
+  });
 });

@@ -57,7 +57,7 @@ func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story
 		`SELECT
 			s.id, s.name, s.type, s.reference_id, s.link, s.description, s.acceptance_criteria, s.priority,
 			s.points, s.active, s.skipped, s.votestart_time, s.voteend_time, s.votes,
-			s.vote_time_extension_sec, s.notes, s.final_rationale,
+			s.vote_time_extension_sec, s.notes, s.final_rationale, s.needs_info, s.needs_info_note,
 			row_number() OVER (ORDER BY s.position ASC) as position,
 			s.active OR COALESCE(p.async_phase IN ($2, $3), false) AS hide_votes,
 			COALESCE(p.async_phase IN ($2, $3), false) AS async_hide
@@ -84,7 +84,7 @@ func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story
 			}
 			if err := storyRows.Scan(
 				&p.ID, &p.Name, &p.Type, &referenceID, &link, &description, &acceptanceCriteria, &p.Priority,
-				&p.Points, &p.Active, &p.Skipped, &p.VoteStartTime, &p.VoteEndTime, &v, &p.VoteTimeExtensionSec, &p.Notes, &p.FinalRationale,
+				&p.Points, &p.Active, &p.Skipped, &p.VoteStartTime, &p.VoteEndTime, &v, &p.VoteTimeExtensionSec, &p.Notes, &p.FinalRationale, &p.NeedsInfo, &p.NeedsInfoNote,
 				&p.Position, &hideVotes, &asyncHide,
 			); err != nil {
 				d.Logger.Error("get poker stories query error", zap.Error(err),
@@ -594,6 +594,28 @@ func (d *Service) SetStoryNotes(pokerID string, storyID string, notes string) ([
 		pokerID, storyID, notes,
 	); err != nil {
 		return nil, fmt.Errorf("poker set story notes query error: %v", err)
+	}
+
+	return d.GetStories(pokerID, ""), nil
+}
+
+// SetStoryNeedsInfo marks a story as needing more information, or clears the mark, with a note on what is missing
+func (d *Service) SetStoryNeedsInfo(pokerID string, storyID string, needsInfo bool, note string) ([]*thunderdome.Story, error) {
+	note = strings.TrimSpace(note)
+	if !needsInfo {
+		note = ""
+	}
+	if utf8.RuneCountInString(note) > thunderdome.PokerNeedsInfoNoteMaxLength {
+		return nil, thunderdome.ErrPokerTextTooLong
+	}
+	if err := d.requireStoryInGame(pokerID, storyID); err != nil {
+		return nil, err
+	}
+	if _, err := d.DB.Exec(
+		`UPDATE thunderdome.poker_story SET needs_info = $3, needs_info_note = $4, updated_date = NOW() WHERE poker_id = $1 AND id = $2;`,
+		pokerID, storyID, needsInfo, note,
+	); err != nil {
+		return nil, fmt.Errorf("poker set story needs info query error: %v", err)
 	}
 
 	return d.GetStories(pokerID, ""), nil

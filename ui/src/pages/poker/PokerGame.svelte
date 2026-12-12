@@ -476,6 +476,7 @@
     timeSpent: $LL.pokerExportTime(),
     timeSpentSeconds: $LL.pokerExportTimeSeconds(),
     rationale: $LL.pokerFinalRationaleShown(),
+    needsInfo: $LL.pokerNeedsInfo(),
     statuses: {
       pointed: $LL.pokerSummaryPointed(),
       skipped: $LL.skipped(),
@@ -506,6 +507,9 @@
     sendSocketEvent('story_notes', JSON.stringify({ planId: pokerGame.activePlanId, notes }));
   const saveStoryRationale = (rationale: string) =>
     sendSocketEvent('story_rationale', JSON.stringify({ planId: pokerGame.activePlanId, rationale }));
+
+  const saveStoryNeedsInfo = (needsInfo: boolean, note: string) =>
+    sendSocketEvent('story_needs_info', JSON.stringify({ planId: pokerGame.activePlanId, needsInfo, note }));
 
   const handleUnvote = () => {
     vote = '';
@@ -944,6 +948,7 @@
               votes={pokerGame.plans.find(p => p.id === pokerGame.activePlanId).votes}
               users={pokerGame.users}
               averageRounding={pokerGame.pointAverageRounding}
+              hideVoterIdentity={pokerGame.hideVoterIdentity}
             />
             <div class="mt-4">
               {@render votingControlsCard()}
@@ -960,6 +965,7 @@
                 withRationale={false}
                 onSaveNotes={saveStoryNotes}
                 onSaveRationale={saveStoryRationale}
+                onSaveNeedsInfo={saveStoryNeedsInfo}
               />
             </div>
             <RoundHistory
@@ -1189,6 +1195,8 @@
       onSaveNotes={notes => sendSocketEvent('story_notes', JSON.stringify({ planId: activeStory.id, notes }))}
       onSaveRationale={rationale =>
         sendSocketEvent('story_rationale', JSON.stringify({ planId: activeStory.id, rationale }))}
+      onSaveNeedsInfo={(needsInfo, note) =>
+        sendSocketEvent('story_needs_info', JSON.stringify({ planId: activeStory.id, needsInfo, note }))}
     />
   {/if}
 

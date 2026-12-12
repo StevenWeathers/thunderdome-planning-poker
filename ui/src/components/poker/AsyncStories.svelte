@@ -186,6 +186,8 @@
           onSaveNotes={notes => sendSocketEvent('story_notes', JSON.stringify({ planId: story.id, notes }))}
           onSaveRationale={rationale =>
             sendSocketEvent('story_rationale', JSON.stringify({ planId: story.id, rationale }))}
+          onSaveNeedsInfo={(needsInfo, note) =>
+            sendSocketEvent('story_needs_info', JSON.stringify({ planId: story.id, needsInfo, note }))}
           onEdit={() => (editing = story)}
           onDelete={() => sendSocketEvent('burn_plan', story.id)}
         />
