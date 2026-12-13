@@ -63,7 +63,7 @@ test.describe("Project work item custom field lists", { tag: ["@project"] }, () 
     await page.getByTestId(`item-filter-field-${area}`).selectOption("Frontend");
     await expect(items.rows).toHaveCount(1);
     await expect(items.rows.first()).toContainText("Bravo screen");
-    await expect(page).toHaveURL(new RegExp(`cf\.${area}=Frontend`));
+    await expect(page).toHaveURL(new RegExp(`cf[.]${area}=Frontend`));
     await page.getByTestId("item-filters-clear").click();
     await expect(items.rows).toHaveCount(3);
 

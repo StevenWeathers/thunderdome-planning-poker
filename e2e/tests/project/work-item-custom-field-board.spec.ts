@@ -67,7 +67,7 @@ test.describe("Project board custom fields", { tag: ["@project"] }, () => {
     await expect(page.getByTestId("board-lane").nth(0)).toContainText("Low");
     await expect(page.getByTestId("board-lane").nth(1)).toContainText("High");
     await expect(page.getByTestId("board-lane").nth(2)).toContainText("No Risk");
-    await expect(page).toHaveURL(new RegExp(`swimlane=cf\.${risk}`));
+    await expect(page).toHaveURL(new RegExp(`swimlane=cf[.]${risk}`));
 
     // a field that is gone leaves the plain board
     await page.goto(
