@@ -5,31 +5,13 @@ on:
 
 jobs:
   build:
-    timeout-minutes: 30
+    timeout-minutes: 15
     runs-on: ubuntu-latest
 
     strategy:
       matrix:
         node-version: [ "26.13" ]
         go-version: [ "1.27" ]
-        db-host:
-          - 127.0.0.1
-
-    services:
-      postgres:
-        image: postgres:17
-        ports:
-          - 5432:5432
-        env:
-          POSTGRES_DB: "thunderdome"
-          POSTGRES_USER: "thor"
-          POSTGRES_PASSWORD: "odinson"
-        # Set health checks to wait until postgres has started
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
 
     steps:
       - name: Check out code
@@ -45,9 +27,7 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           cache: 'npm'
-          cache-dependency-path: |
-            ui/package-lock.json
-            e2e/package-lock.json
+          cache-dependency-path: ui/package-lock.json
 
       - run: npm ci
         working-directory: ui
@@ -71,74 +51,11 @@ jobs:
             ui/dist
             docs/swagger
 
-      - name: Run Thunderdome application
-        run: ./thunderdome-planning-poker serve &
-        env:
-          DB_HOST: ${{ matrix.db-host }}
-          APP_DOMAIN: ".127.0.0.1"
-          COOKIE_SECURE: "false"
-          SMTP_ENABLED: "false"
-          FEATURE_PROJECT: "true"
-          # organization SSO stays off with the public default key
-          CONFIG_AES_HASHKEY: "e2e-only-aes-key-not-for-real-use"
-          # passkeys are bound to the address the browser uses, not the cookie domain above
-          AUTH_PASSKEY_RP_ID: "localhost"
-          AUTH_PASSKEY_ORIGINS: "http://localhost:8080"
-          FEATURE_STORY_IMAGE_IMPORT: "true"
-          FEATURE_PROJECT_IMAGE_UPLOADS: "true"
-          FEATURE_PROJECT_ATTACHMENTS: "true"
-          FEATURE_PROJECT_OUTBOUND_WEBHOOKS: "true"
-          FEATURE_USER_AVATAR_UPLOADS: "true"
-          AUTH_ORG_SSO_ENABLED: "true"
-          # files are attached to work items only where they are kept outside the database
-          STORAGE_BACKEND: filesystem
-          STORAGE_FILESYSTEM_PATH: ${{ runner.temp }}/thunderdome-files
-
-      - name: Install Playwright dependencies
-        working-directory: ./e2e
-        run: |
-          npm ci
-          npx playwright install --with-deps --only-shell chromium
-
-      - name: Run Playwright tests
-        working-directory: ./e2e
-        run: npx playwright test
-        env:
-          DB_HOST: ${{ matrix.db-host }}
-
-      # Requiring verified emails is a setting for the whole instance, kept in the database, so it is tested on a second
-      # server with a database of its own. Mail is not delivered, the tests read the verification links from the database.
-      - name: Run Thunderdome application requiring verified emails
-        run: |
-          PGPASSWORD=odinson psql -h ${{ matrix.db-host }} -U thor -d thunderdome -c "CREATE DATABASE thunderdome_verified"
-          ./thunderdome-planning-poker serve &
-          for i in $(seq 1 30); do curl -sf http://localhost:8081/ > /dev/null && exit 0; sleep 1; done
-          echo "server did not start" && exit 1
-        env:
-          DB_HOST: ${{ matrix.db-host }}
-          DB_NAME: thunderdome_verified
-          HTTP_PORT: "8081"
-          APP_DOMAIN: ".127.0.0.1"
-          COOKIE_SECURE: "false"
-          SMTP_ENABLED: "true"
-          SMTP_HOST: "127.0.0.1"
-          SMTP_PORT: "1025"
-          SMTP_SECURE: "false"
-          AUTH_EMAIL_VERIFICATION_REQUIRED: "true"
-
-      - name: Run Playwright tests for required verified emails
-        working-directory: ./e2e
-        run: npx playwright test -c playwright.verified-email.config.ts
-        env:
-          DB_HOST: ${{ matrix.db-host }}
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
+      # The binary embeds ui/dist, the E2E jobs run it as built here.
+      - name: Archive the binary
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report
-          path: |
-            e2e/playwright-report/
-            e2e/playwright-report-verified-email/
-          retention-days: 30
-
-
+          name: thunderdome-binary
+          path: thunderdome-planning-poker
+          retention-days: 1
+          if-no-files-found: error

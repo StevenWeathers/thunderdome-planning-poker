@@ -16,6 +16,9 @@ concurrency:
 jobs:
   build:
     uses: ./.github/workflows/build.yml
+  e2e:
+    needs: build
+    uses: ./.github/workflows/e2e.yml
   lint:
     uses: ./.github/workflows/lint.yml
   codeql:
@@ -24,7 +27,7 @@ jobs:
     uses: ./.github/workflows/test.yml
   goreleaser:
     if: startsWith(github.event.ref, 'refs/tags/')
-    needs: [ build, lint, codeql, test ]
+    needs: [ build, e2e, lint, codeql, test ]
     runs-on: ubuntu-latest
     env:
       DOCKER_CLI_EXPERIMENTAL: "enabled"

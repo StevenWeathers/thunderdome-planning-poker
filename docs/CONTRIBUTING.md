@@ -97,7 +97,9 @@ AI agents and code generation tools may be used thoughtfully to produce quality 
 End-to-End testing utilizes [Playwright](https://playwright.dev/) and aid in validating that Thunderdome's primary
 features continue to work with every code change.
 
-- End-to-End tests run on every pull-request commit.
+- End-to-End tests run on every pull-request commit, in parallel jobs (`.github/workflows/e2e.yml`) against the binary
+  the build workflow made. The UI tests are split into groups of similar run time, each with a Postgres and server of its own, since the global
+  setup and teardown replace and delete shared seeded users.
 - Write end-to-end tests that can be run in parallel.
 - Tests of the Jira integrations (`@integration`) start a fake Jira Data Center of their own, `e2e/fixtures/fake-jira.ts`,
   on a free local port, which the app calls. If the app doesn't run on the same machine, for example in a container, set
