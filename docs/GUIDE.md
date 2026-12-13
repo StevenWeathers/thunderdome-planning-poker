@@ -1295,7 +1295,7 @@ owns the project, an individual subscription doesn't count. Without subscription
 | | Free | Team or Organization |
 |---|---|---|
 | Projects, work items, board, backlog, sprints, releases and reports | Yes | Yes |
-| Description images per project | 100 MB | 200 MB |
+| Images per project, in descriptions and the wiki | 100 MB | 200 MB |
 | [Automation](#automation) | Yes | Yes |
 | [Attaching files](#attachments) | No | Yes |
 | [Outbound webhooks](#outbound-webhooks) | No | Yes |
@@ -1366,8 +1366,11 @@ is new and still being built, so it is off unless the `feature.wiki` setting is 
 [Configuration](CONFIGURATION.md). It is free.
 
 - Open **Wiki** in the project's sidebar. **Add page** starts a page at the top, and **Add subpage** one under the page
-  you are reading. A page has a title and a body written in [the text editor](#writing-in-the-text-editor). Pages can't
-  hold images or files yet.
+  you are reading. A page has a title and a body written in [the text editor](#writing-in-the-text-editor).
+- Paste, drag in or choose an image, which only people who can open the project can see. It works as for work item
+  descriptions, including the `feature.project_image_uploads` setting, and counts towards the same total for the
+  project. An image is removed a day or more after no page, earlier version or work item shows it. Pages can't hold other
+  files yet.
 - Arrange pages with the arrows above a page: up and down among its neighbors, in under the one above, or out a level.
 - Everyone who can open the project reads its wiki. Members write; viewers only read, and so does everyone once the
   project is [archived](#archive-a-project).

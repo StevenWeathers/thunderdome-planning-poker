@@ -33,6 +33,7 @@ var movable = []struct {
 	{table: "project_item_attachment", kind: KindItemAttachment, maxBytes: 100 << 20},
 	{table: "storyboard_story_attachment", kind: KindStoryboardAttachment, maxBytes: 100 << 20},
 	{table: "user_avatar", kind: KindUserAvatar, maxBytes: 2 << 20},
+	{table: "wiki_file", kind: KindWikiFile, maxBytes: 5 << 20},
 }
 
 // MoveOptions says which images are moved, and where to

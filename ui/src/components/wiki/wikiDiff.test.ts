@@ -22,6 +22,12 @@ describe('textLines', () => {
   });
 });
 
+describe('textLines images', () => {
+  it('shows an image by what it is called, wherever it is', () => {
+    expect(textLines('<p>a <img src="x" alt="chart"></p><img src="y">')).toEqual(['a 🖼 chart', '🖼 ']);
+  });
+});
+
 describe('diffLines', () => {
   const marks = (before: string[], after: string[]) =>
     diffLines(before, after).map(line => `${{ same: ' ', added: '+', removed: '-' }[line.type]}${line.text}`);

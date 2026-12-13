@@ -3,6 +3,7 @@ import { page, userEvent } from 'vitest/browser';
 import { describe, expect, it, vi } from 'vitest';
 import Wiki from './Wiki.svelte';
 import { user } from '../../stores';
+import { AppConfig } from '../../config';
 
 const pages = [
   { id: 'a', parentId: null, title: 'Handbook', position: 0 },
@@ -142,6 +143,33 @@ describe('Wiki', () => {
     await expect.element(page.getByTestId('wiki-page-title')).toHaveTextContent('Mine');
     const saves = xfetch.mock.calls.filter(([, options]) => options?.method === 'PUT');
     expect(saves.map(([, options]) => options.body.version)).toEqual([3, 4]);
+  });
+
+  it('keeps images in the wiki, and waits for them before saving', async () => {
+    AppConfig.FeatureProjectImageUploads = true;
+    let finish = () => {};
+    const { xfetch } = setup({
+      pageId: 'a',
+      save: () =>
+        new Promise(resolve => {
+          finish = () => resolve(ok({ id: 'img' }));
+        }),
+    });
+
+    await userEvent.click(page.getByTestId('wiki-edit'));
+    await expect.element(page.getByRole('textbox', { name: 'Page content' })).toBeVisible();
+    await userEvent.click(page.getByRole('button', { name: 'Insert image' }));
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+    await userEvent.upload(input, new File(['<png>'], 'chart.png', { type: 'image/png' }));
+
+    await vi.waitFor(() => expect(xfetch.mock.calls.some(([path]) => path.endsWith('/wiki/files'))).toBe(true));
+    await expect.element(page.getByTestId('wiki-save')).toBeDisabled();
+    finish();
+    await expect.element(page.getByTestId('wiki-save')).toBeEnabled();
+    await expect
+      .poll(() => document.querySelector('[contenteditable="true"] img')?.getAttribute('src'))
+      .toBe('/api/projects/p/wiki/files/img');
+    AppConfig.FeatureProjectImageUploads = false;
   });
 
   it('asks before giving up what was typed', async () => {

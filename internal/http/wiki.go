@@ -537,3 +537,104 @@ func (s *Service) handleWikiPagePurge() http.HandlerFunc {
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }
+
+// isWikiImageUpload matches the route that uploads an image to a wiki
+func isWikiImageUpload(r *http.Request, prefix string) bool {
+	rest, ok := strings.CutPrefix(r.URL.Path, prefix+"/api/projects/")
+	if !ok || r.Method != http.MethodPost {
+		return false
+	}
+	projectID, ok := strings.CutSuffix(rest, "/wiki/files")
+
+	return ok && projectID != "" && !strings.Contains(projectID, "/")
+}
+
+// handleWikiImageUpload stores an image for use in the pages of a project's wiki
+//
+//	@Summary		Upload Wiki Image
+//	@Description	stores a PNG, JPEG, GIF or WebP image sent as the request body, as for work item descriptions. The
+//	@Description	images of a project's wiki count towards the same total as those of its work items.
+//	@Tags			wiki
+//	@Accept			png,jpeg,gif
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			image		body		string	true	"the image file"
+//	@Success		200			{object}	standardJsonResponse{data=projectImageResponse}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		413			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/files [post]
+func (s *Service) handleWikiImageUpload() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+		image, err := readImageUpload(w, r)
+		if err != nil {
+			s.workItemFailure(w, r, "upload wiki image", err)
+			return
+		}
+
+		ctx := r.Context()
+		maxTotal, err := s.projectImagesLimit(ctx, ids[0])
+		if err != nil {
+			s.workItemFailure(w, r, "upload wiki image", err)
+			return
+		}
+		wikiID, err := s.WikiDataSvc.EnsureProjectWiki(ctx, ids[0])
+		if err != nil {
+			s.wikiFailure(w, r, "create wiki", err)
+			return
+		}
+		userID, _ := ctx.Value(contextKeyUserID).(string)
+		id, err := s.WikiDataSvc.CreateProjectImage(ctx, ids[0], wikiID, userID, image, maxTotal)
+		if err != nil {
+			s.workItemFailure(w, r, "upload wiki image", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, projectImageResponse{ID: id}, nil)
+	}
+}
+
+// handleGetWikiImage serves an image of a project's wiki
+//
+//	@Summary		Get Wiki Image
+//	@Description	get an image uploaded to the project's wiki, for everyone who can open the project
+//	@Tags			wiki
+//	@Produce		png,jpeg,gif
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			imageId		path		string	true	"the image ID"
+//	@Success		200			{file}		file
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/files/{imageId} [get]
+func (s *Service) handleGetWikiImage() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "imageId")
+		if !ok {
+			return
+		}
+
+		wikiID, err := s.WikiDataSvc.ProjectWikiID(r.Context(), ids[0])
+		if err == nil && wikiID == "" {
+			err = thunderdome.ErrImageNotFound
+		}
+		var image *thunderdome.ProjectImage
+		if err == nil {
+			image, err = s.WikiDataSvc.GetImage(r.Context(), wikiID, ids[1])
+		}
+		if err != nil {
+			s.workItemFailure(w, r, "get wiki image", err)
+			return
+		}
+
+		serveImage(w, image)
+	}
+}

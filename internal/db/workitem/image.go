@@ -9,12 +9,13 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/wiki"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// pruneImages removes the project's images that no item, comment, work log entry or Poker Planning story uses. Uploads are kept for a day, so that one added to an
-// item that hasn't been saved yet survives.
+// pruneImages removes the project's images that no item, comment, work log entry, wiki page or Poker Planning story
+// uses. Uploads are kept for a day, so that one added to an item that hasn't been saved yet survives.
 func pruneImages(ctx context.Context, tx *sql.Tx, projectID string) error {
 	if _, err := tx.ExecContext(ctx,
 		`DELETE FROM thunderdome.project_image img
@@ -26,6 +27,10 @@ func pruneImages(ctx context.Context, tx *sql.Tx, projectID string) error {
 				WHERE ci.project_id = img.project_id AND strpos(c.content, img.id::text) > 0)
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.project_item_worklog w
 				WHERE w.project_id = img.project_id AND strpos(w.description, img.id::text) > 0)
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.wiki w
+				JOIN thunderdome.wiki_page p ON p.wiki_id = w.id
+				JOIN thunderdome.wiki_page_version v ON v.page_id = p.id
+				WHERE w.project_id = img.project_id AND strpos(v.body_html, img.id::text) > 0)
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.poker_story_image s WHERE s.image_id = img.id)`,
 		projectID,
 	); err != nil {
@@ -78,9 +83,15 @@ func (s *Service) CreateImage(ctx context.Context, projectID string, userID stri
 			return err
 		}
 
+		// the images of the project's wiki count too
+		if err := wiki.PruneProjectFiles(ctx, tx, projectID); err != nil {
+			return err
+		}
 		var total int64
 		if err := tx.QueryRowContext(ctx,
-			`SELECT COALESCE(SUM(size), 0) FROM thunderdome.project_image WHERE project_id = $1`, projectID,
+			`SELECT (SELECT COALESCE(SUM(size), 0) FROM thunderdome.project_image WHERE project_id = $1)
+				+ (SELECT COALESCE(SUM(f.size), 0) FROM thunderdome.wiki_file f
+					JOIN thunderdome.wiki w ON w.id = f.wiki_id WHERE w.project_id = $1)`, projectID,
 		).Scan(&total); err != nil {
 			return fmt.Errorf("get project images size error: %w", err)
 		}

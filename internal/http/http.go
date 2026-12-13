@@ -1113,6 +1113,12 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			router.Handle("GET "+wikiTrash, projectUser(a.handleGetWikiTrash()))
 			router.Handle("POST "+wikiTrash+"/{pageId}/restore", projectUser(a.handleWikiPageRestore()))
 			router.Handle("DELETE "+wikiTrash+"/{pageId}", projectAdmin(a.handleWikiPagePurge()))
+			// images already uploaded stay readable when uploads are turned off
+			wikiFiles := prefix + "/api/projects/{projectId}/wiki/files"
+			router.Handle("GET "+wikiFiles+"/{imageId}", projectUser(a.handleGetWikiImage()))
+			if a.Config.FeatureProjectImageUploads {
+				router.Handle("POST "+wikiFiles, projectUser(a.handleWikiImageUpload()))
+			}
 		}
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/automation", projectUser(a.handleGetProjectAutomation()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/automation", projectAdmin(a.handleSetProjectAutomation()))

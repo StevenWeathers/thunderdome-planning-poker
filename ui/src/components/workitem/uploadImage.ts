@@ -11,9 +11,14 @@ const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 
 /**
  * How a rich text editor stores an image in a project, or undefined when uploads are turned off. Failures are
- * reported before being thrown on.
+ * reported before being thrown on. The images of a project's wiki are kept apart from its work items'.
  */
-export function projectImageUploader(xfetch: ApiClient, notifications: NotificationService, projectPrefix: string) {
+export function projectImageUploader(
+  xfetch: ApiClient,
+  notifications: NotificationService,
+  projectPrefix: string,
+  collection: 'images' | 'wiki/files' = 'images',
+) {
   if (!AppConfig.FeatureProjectImageUploads) {
     return undefined;
   }
@@ -26,9 +31,11 @@ export function projectImageUploader(xfetch: ApiClient, notifications: Notificat
         notifications.danger(get(LL).workItemImageTooLarge());
         throw new Error('IMAGE_TOO_LARGE');
       }
-      const result = await xfetch(`${projectPrefix}/images`, { method: 'POST', body: file }).then(res => res.json());
+      const result = await xfetch(`${projectPrefix}/${collection}`, { method: 'POST', body: file }).then(res =>
+        res.json(),
+      );
 
-      return `${AppConfig.PathPrefix}${projectPrefix}/images/${result.data.id}`;
+      return `${AppConfig.PathPrefix}${projectPrefix}/${collection}/${result.data.id}`;
     } catch (error) {
       if (!(error instanceof Error)) {
         const messages: Record<string, () => string> = {

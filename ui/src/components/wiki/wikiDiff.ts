@@ -7,13 +7,14 @@ const COMPARISONS_MAX = 4_000_000;
 export function textLines(html: string): string[] {
   const lines: string[] = [];
   const add = (text: string) => lines.push(...text.split('\n').filter(line => line.trim() !== ''));
+  const image = (element: Element) => `🖼 ${element.getAttribute('alt') ?? ''}`;
   const own = (element: Element): string =>
     Array.from(element.childNodes)
       .map(node => {
         if (node instanceof Element) {
           if (node.matches('br')) return '\n';
           if (node.matches('ul, ol')) return '';
-          if (node.matches('img')) return node.getAttribute('alt') ?? '';
+          if (node.matches('img')) return image(node);
           return own(node);
         }
         return node.textContent ?? '';
@@ -32,6 +33,8 @@ export function textLines(html: string): string[] {
           .map(cell => own(cell).trim())
           .join(' | '),
       );
+    } else if (element.matches('img')) {
+      add(image(element));
     } else if (element.matches('hr')) {
       add('---');
     } else {
