@@ -1,0 +1,190 @@
+name: e2e
+
+# Runs against the binary the build workflow uploaded as the thunderdome-binary artifact.
+# Every job has its own Postgres and server: the global setup and teardown replace and delete shared seeded users,
+# so jobs sharing one database would remove each other's users.
+
+on:
+  workflow_call:
+
+jobs:
+  api:
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        ports:
+          - 5432:5432
+        env:
+          POSTGRES_DB: "thunderdome"
+          POSTGRES_USER: "thor"
+          POSTGRES_PASSWORD: "odinson"
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./.github/actions/setup-e2e
+        with:
+          browser: "false"
+
+      - uses: ./.github/actions/start-app
+
+      - name: Run Playwright API tests
+        working-directory: ./e2e
+        run: npx playwright test --project=api
+        env:
+          DB_HOST: 127.0.0.1
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: playwright-report-api
+          path: e2e/playwright-report/
+          retention-days: 30
+
+  ui:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [ 1, 2, 3, 4 ]
+
+    services:
+      postgres:
+        image: postgres:17
+        ports:
+          - 5432:5432
+        env:
+          POSTGRES_DB: "thunderdome"
+          POSTGRES_USER: "thor"
+          POSTGRES_PASSWORD: "odinson"
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./.github/actions/setup-e2e
+
+      - uses: ./.github/actions/start-app
+
+      - name: Run Playwright UI tests, shard ${{ matrix.shard }} of 4
+        working-directory: ./e2e
+        run: npx playwright test --project=chromium --shard=${{ matrix.shard }}/4 --reporter=list,blob,@estruyf/github-actions-reporter
+        env:
+          DB_HOST: 127.0.0.1
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ matrix.shard }}.zip
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: playwright-blob-report-${{ matrix.shard }}
+          path: e2e/blob-report/
+          retention-days: 1
+
+  # one HTML report for all the UI shards
+  ui-report:
+    needs: ui
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26.13"
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - run: npm ci
+        working-directory: e2e
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: e2e/all-blob-reports
+          pattern: playwright-blob-report-*
+          merge-multiple: true
+
+      - name: Merge the shard reports
+        working-directory: e2e
+        run: npx playwright merge-reports --reporter=html ./all-blob-reports
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-ui
+          path: e2e/playwright-report/
+          retention-days: 30
+
+  # Requiring verified emails is a setting for the whole instance, kept in the database, so it is tested on a server
+  # with a database of its own. Mail is not delivered, the tests read the verification links from the database.
+  verified-email:
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        ports:
+          - 5432:5432
+        env:
+          POSTGRES_DB: "thunderdome_verified"
+          POSTGRES_USER: "thor"
+          POSTGRES_PASSWORD: "odinson"
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./.github/actions/setup-e2e
+
+      - name: Run Thunderdome application requiring verified emails
+        run: |
+          "$RUNNER_TEMP/thunderdome-bin/thunderdome-planning-poker" serve &
+          for i in $(seq 1 60); do curl -sf http://localhost:8081/ > /dev/null && exit 0; sleep 1; done
+          echo "server did not start" && exit 1
+        env:
+          DB_HOST: 127.0.0.1
+          DB_NAME: thunderdome_verified
+          HTTP_PORT: "8081"
+          APP_DOMAIN: ".127.0.0.1"
+          COOKIE_SECURE: "false"
+          SMTP_ENABLED: "true"
+          SMTP_HOST: "127.0.0.1"
+          SMTP_PORT: "1025"
+          SMTP_SECURE: "false"
+          AUTH_EMAIL_VERIFICATION_REQUIRED: "true"
+
+      - name: Run Playwright tests for required verified emails
+        working-directory: ./e2e
+        run: npx playwright test -c playwright.verified-email.config.ts
+        env:
+          DB_HOST: 127.0.0.1
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: playwright-report-verified-email
+          path: e2e/playwright-report-verified-email/
+          retention-days: 30

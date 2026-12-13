@@ -1,0 +1,37 @@
+name: Start Thunderdome
+description: Start the built binary in the background with the settings the E2E tests expect, and wait until it answers
+
+inputs:
+  db-host:
+    description: Postgres host
+    default: 127.0.0.1
+
+runs:
+  using: composite
+  steps:
+    - name: Run Thunderdome application
+      shell: bash
+      run: |
+        "$RUNNER_TEMP/thunderdome-bin/thunderdome-planning-poker" serve &
+        for i in $(seq 1 60); do curl -sf http://localhost:8080/ > /dev/null && exit 0; sleep 1; done
+        echo "server did not start" && exit 1
+      env:
+        DB_HOST: ${{ inputs.db-host }}
+        APP_DOMAIN: ".127.0.0.1"
+        COOKIE_SECURE: "false"
+        SMTP_ENABLED: "false"
+        FEATURE_PROJECT: "true"
+        # organization SSO stays off with the public default key
+        CONFIG_AES_HASHKEY: "e2e-only-aes-key-not-for-real-use"
+        # passkeys are bound to the address the browser uses, not the cookie domain above
+        AUTH_PASSKEY_RP_ID: "localhost"
+        AUTH_PASSKEY_ORIGINS: "http://localhost:8080"
+        FEATURE_STORY_IMAGE_IMPORT: "true"
+        FEATURE_PROJECT_IMAGE_UPLOADS: "true"
+        FEATURE_PROJECT_ATTACHMENTS: "true"
+        FEATURE_PROJECT_OUTBOUND_WEBHOOKS: "true"
+        FEATURE_USER_AVATAR_UPLOADS: "true"
+        AUTH_ORG_SSO_ENABLED: "true"
+        # files are attached to work items only where they are kept outside the database
+        STORAGE_BACKEND: filesystem
+        STORAGE_FILESYSTEM_PATH: ${{ runner.temp }}/thunderdome-files
