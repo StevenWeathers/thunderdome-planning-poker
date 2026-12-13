@@ -144,6 +144,7 @@ func InitConfig(logger *otelzap.Logger) Config {
 	viper.SetDefault("feature.project_attachments", false)
 	viper.SetDefault("feature.storyboard_attachments", false)
 	viper.SetDefault("feature.project_outbound_webhooks", false)
+	viper.SetDefault("feature.wiki", false) // work-in-progress
 	viper.SetDefault("feature.user_avatar_uploads", false)
 	viper.SetDefault("feature.story_image_import", false)
 

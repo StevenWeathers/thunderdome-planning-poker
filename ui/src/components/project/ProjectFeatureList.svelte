@@ -24,6 +24,7 @@
     poker: () => $LL.battles(),
     retros: () => $LL.retros(),
     storyboards: () => $LL.storyboards(),
+    wiki: () => $LL.wiki(),
   };
 
   // sprints are planned from the backlog, so can't be without it

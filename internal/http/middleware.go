@@ -36,7 +36,8 @@ func (s *Service) requestBodyLimit(h http.Handler, prefix string) http.Handler {
 			(isAttachmentUpload(r, prefix) && s.Config.FeatureProjectAttachments) ||
 			(isStoryboardAttachmentUpload(r, prefix) && s.Config.FeatureStoryboardAttachments) ||
 			(isUserAvatarUpload(r, prefix) && s.Config.FeatureUserAvatarUploads) ||
-			isProjectImportFileUpload(r, prefix) || isStoryboardImport(r, prefix) || isCodeWebhook(r, prefix) {
+			isProjectImportFileUpload(r, prefix) || isStoryboardImport(r, prefix) || isCodeWebhook(r, prefix) ||
+			(isWikiPageWrite(r, prefix) && s.Config.FeatureProject && s.Config.FeatureWiki) {
 			h.ServeHTTP(w, r)
 			return
 		}

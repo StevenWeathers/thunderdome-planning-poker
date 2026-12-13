@@ -18,12 +18,13 @@ const (
 	ProjectFeaturePoker        = "poker"
 	ProjectFeatureRetros       = "retros"
 	ProjectFeatureStoryboards  = "storyboards"
+	ProjectFeatureWiki         = "wiki"
 )
 
 var projectFeatures = []string{
 	ProjectFeatureBoard, ProjectFeatureBacklog, ProjectFeatureSprints, ProjectFeatureReleases, ProjectFeatureTimeline,
 	ProjectFeatureRoadmaps, ProjectFeatureReports, ProjectFeatureTimeTracking, ProjectFeaturePoker,
-	ProjectFeatureRetros, ProjectFeatureStoryboards,
+	ProjectFeatureRetros, ProjectFeatureStoryboards, ProjectFeatureWiki,
 }
 
 var ErrProjectFeatureInvalid = errors.New("PROJECT_FEATURE_INVALID")

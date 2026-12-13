@@ -1,0 +1,185 @@
+import { render } from 'vitest-browser-svelte';
+import { page, userEvent } from 'vitest/browser';
+import { describe, expect, it, vi } from 'vitest';
+import Wiki from './Wiki.svelte';
+import { user } from '../../stores';
+
+const pages = [
+  { id: 'a', parentId: null, title: 'Handbook', position: 0 },
+  { id: 'b', parentId: 'a', title: 'Onboarding', position: 0 },
+  { id: 'c', parentId: null, title: 'Decisions', position: 1 },
+];
+const handbook = {
+  ...pages[0],
+  bodyHtml: '<p>How we work</p>',
+  version: 3,
+  createdById: 'me',
+  updatedByName: 'Sam',
+  updatedAt: '2026-12-01T10:00:00Z',
+};
+
+const ok = (data: unknown) => Promise.resolve({ json: () => Promise.resolve({ data }) });
+
+function setup({
+  pageId,
+  canWrite = true,
+  isAdmin = false,
+  save,
+}: { pageId?: string; canWrite?: boolean; isAdmin?: boolean; save?: () => Promise<any> } = {}) {
+  user.create({ id: 'me', name: 'Me', rank: 'REGISTERED' });
+  let current = handbook;
+  const xfetch = vi.fn((path: string, options?: any) => {
+    if (options?.method || options?.body) {
+      return save ? save() : ok({ ...current, ...options.body, version: current.version + 1 });
+    }
+    if (path.endsWith('/pages')) {
+      return ok(pages);
+    }
+    return ok(current);
+  });
+  const router = { route: vi.fn() };
+  const notifications = { danger: vi.fn(), success: vi.fn() };
+  render(Wiki, {
+    apiPrefix: '/api/projects/p',
+    basePath: '/projects/p/wiki',
+    pageId,
+    canWrite,
+    isAdmin,
+    router,
+    xfetch: xfetch as any,
+    notifications: notifications as any,
+  });
+
+  return {
+    xfetch,
+    router,
+    notifications,
+    change: (next: Partial<typeof handbook>) => (current = { ...current, ...next }),
+  };
+}
+
+const link = (name: string) => page.getByRole('link', { name });
+
+describe('Wiki', () => {
+  it('shows the pages as a tree, each at its address', async () => {
+    setup();
+
+    await expect.element(link('Onboarding')).toHaveAttribute('href', '/projects/p/wiki/b');
+    expect(link('Onboarding').element().closest('ul')?.closest('li')?.textContent).toContain('Handbook');
+    await expect.element(page.getByText('Choose a page to read it.')).toBeVisible();
+  });
+
+  it('shows the chosen page and who saved it', async () => {
+    setup({ pageId: 'a' });
+
+    await expect.element(page.getByTestId('wiki-body')).toHaveTextContent('How we work');
+    await expect.element(page.getByText(/Last saved by Sam/)).toBeVisible();
+    await expect.element(link('Handbook')).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('offers nothing to change to someone who can only read', async () => {
+    setup({ pageId: 'a', canWrite: false });
+
+    await expect.element(page.getByTestId('wiki-body')).toBeVisible();
+    for (const id of ['wiki-add-page', 'wiki-edit', 'wiki-delete', 'wiki-add-subpage']) {
+      expect(page.getByTestId(id).query()).toBeNull();
+    }
+  });
+
+  it('creates a page under the one being read, and goes to it', async () => {
+    const { xfetch, router } = setup({ pageId: 'a', save: () => ok({ ...handbook, id: 'new' }) });
+
+    await userEvent.click(page.getByTestId('wiki-add-subpage'));
+    await expect.element(page.getByTestId('wiki-save')).toBeDisabled();
+    await userEvent.fill(page.getByTestId('wiki-title'), 'Holidays');
+    await userEvent.click(page.getByRole('textbox', { name: 'Page content' }));
+    await userEvent.keyboard('December');
+    await userEvent.click(page.getByTestId('wiki-save'));
+
+    await vi.waitFor(() => expect(router.route).toHaveBeenCalledWith('/projects/p/wiki/new'));
+    const [, options] = xfetch.mock.calls.find(([, options]) => options?.body)!;
+    expect(options.body.parentId).toBe('a');
+    expect(options.body.title).toBe('Holidays');
+    expect(options.body.bodyHtml).toContain('December');
+  });
+
+  it('saves over the version it opened', async () => {
+    const { xfetch } = setup({ pageId: 'a' });
+
+    await userEvent.click(page.getByTestId('wiki-edit'));
+    await userEvent.fill(page.getByTestId('wiki-title'), 'Team handbook');
+    await userEvent.click(page.getByTestId('wiki-save'));
+
+    await expect.element(page.getByTestId('wiki-page-title')).toHaveTextContent('Team handbook');
+    const [path, options] = xfetch.mock.calls.find(([, options]) => options?.method === 'PUT')!;
+    expect(path).toBe('/api/projects/p/wiki/pages/a');
+    expect(options.body.version).toBe(3);
+  });
+
+  it('shows what someone else saved first, and saves over it only when told to', async () => {
+    let conflicts = true;
+    const { xfetch, change } = setup({
+      pageId: 'a',
+      save: () => {
+        if (conflicts) {
+          conflicts = false;
+          change({ version: 4, bodyHtml: '<p>Their words</p>' });
+          return Promise.reject([new Error('conflict'), { status: 409 }]);
+        }
+        return ok({ ...handbook, version: 5, title: 'Mine' });
+      },
+    });
+
+    await userEvent.click(page.getByTestId('wiki-edit'));
+    await userEvent.fill(page.getByTestId('wiki-title'), 'Mine');
+    await userEvent.click(page.getByTestId('wiki-save'));
+
+    await expect.element(page.getByTestId('wiki-their-version')).toHaveTextContent('Their words');
+    await expect.element(page.getByTestId('wiki-title')).toHaveValue('Mine');
+    expect(page.getByTestId('wiki-save').query()).toBeNull();
+
+    await userEvent.click(page.getByTestId('wiki-save-over'));
+    await expect.element(page.getByTestId('wiki-page-title')).toHaveTextContent('Mine');
+    const saves = xfetch.mock.calls.filter(([, options]) => options?.method === 'PUT');
+    expect(saves.map(([, options]) => options.body.version)).toEqual([3, 4]);
+  });
+
+  it('asks before giving up what was typed', async () => {
+    setup({ pageId: 'a' });
+
+    await userEvent.click(page.getByTestId('wiki-edit'));
+    await userEvent.fill(page.getByTestId('wiki-title'), 'Changed');
+    await userEvent.click(page.getByTestId('wiki-cancel'));
+    await expect.element(page.getByRole('dialog')).toBeVisible();
+    await userEvent.click(page.getByRole('button', { name: 'Discard' }));
+
+    await expect.element(page.getByTestId('wiki-page-title')).toHaveTextContent('Handbook');
+  });
+
+  it('moves a page among its siblings and under the one above', async () => {
+    const { xfetch } = setup({ pageId: 'a' });
+    const moves = () =>
+      xfetch.mock.calls.filter(([path]) => path.endsWith('/position')).map(([, options]) => options.body);
+
+    await expect.element(page.getByRole('button', { name: 'Move up' })).toBeDisabled();
+    await expect.element(page.getByRole('button', { name: 'Move out a level' })).toBeDisabled();
+    await userEvent.click(page.getByRole('button', { name: 'Move down' }));
+
+    await vi.waitFor(() => expect(moves()).toEqual([{ parentId: null, position: 1 }]));
+  });
+
+  it('deletes after being sure, and says when others made a page below', async () => {
+    const { notifications, router } = setup({
+      pageId: 'a',
+      save: () => Promise.reject([new Error('forbidden'), { status: 403 }]),
+    });
+
+    await userEvent.click(page.getByTestId('wiki-delete'));
+    await userEvent.click(page.getByTestId('confirm-confirm'));
+
+    await vi.waitFor(() =>
+      expect(notifications.danger).toHaveBeenCalledWith('Only admins can delete pages that others made.'),
+    );
+    expect(router.route).not.toHaveBeenCalled();
+  });
+});

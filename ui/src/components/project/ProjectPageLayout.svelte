@@ -28,6 +28,7 @@
     Vote,
     RefreshCcw,
     LayoutDashboard,
+    BookOpen,
   } from '@lucide/svelte';
 
   interface Props {
@@ -72,11 +73,12 @@
     poker: 'poker',
     retros: 'retros',
     storyboards: 'storyboards',
+    wiki: 'wiki',
   };
   const pageFeature = $derived(feature ?? pageFeatures[activePage]);
   const turnedOff = $derived(pageFeature !== undefined && !on(pageFeature));
 
-  const { FeaturePoker, FeatureRetro, FeatureStoryboard } = AppConfig;
+  const { FeaturePoker, FeatureRetro, FeatureStoryboard, FeatureWiki } = AppConfig;
 
   // what other people change in the project shows up as they change it
   onMount(() => watchProject(projectId));
@@ -168,6 +170,13 @@
             path: `${appRoutes.projects}/${projectId}/storyboards`,
             icon: LayoutDashboard,
             enabled: FeatureStoryboard && on('storyboards'),
+          },
+          {
+            name: 'wiki',
+            label: $LL.wiki(),
+            path: `${appRoutes.projects}/${projectId}/wiki`,
+            icon: BookOpen,
+            enabled: !!FeatureWiki && on('wiki'),
           },
           {
             name: 'Users',

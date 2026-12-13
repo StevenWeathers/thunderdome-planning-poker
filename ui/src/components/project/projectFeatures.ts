@@ -15,6 +15,8 @@ export function offeredFeatures(): ProjectFeature[] {
     poker: AppConfig.FeaturePoker,
     retros: AppConfig.FeatureRetro,
     storyboards: AppConfig.FeatureStoryboard,
+    // off unless the instance says it has one
+    wiki: !!AppConfig.FeatureWiki,
   };
   const all: ProjectFeature[] = [
     'board',
@@ -28,6 +30,7 @@ export function offeredFeatures(): ProjectFeature[] {
     'poker',
     'retros',
     'storyboards',
+    'wiki',
   ];
 
   return all.filter(feature => instance[feature] !== false);

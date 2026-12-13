@@ -125,6 +125,8 @@ type Config struct {
 
 	// FeatureProjectWebhooks lets projects have outbound webhooks
 	FeatureProjectWebhooks bool
+	// FeatureWiki gives projects a wiki
+	FeatureWiki bool
 
 	// Whether issues may be imported into a project from a CSV file, and from a Jira XML export
 	AllowCsvImport  bool
@@ -230,6 +232,7 @@ type Service struct {
 	StoryboardTemplateDataSvc  StoryboardTemplateDataSvc
 	SubscriptionSvc            *subscription.Service
 	ProjectDataSvc             ProjectDataSvc
+	WikiDataSvc                WikiDataSvc
 	HealthCheckDataSvc         HealthCheckDataSvc
 	NotificationDataSvc        NotificationDataSvc
 	InviteCodeDataSvc          InviteCodeDataSvc
@@ -1304,4 +1307,17 @@ type RoadmapDataSvc interface {
 	ListRoadmapViews(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string) ([]*thunderdome.RoadmapSavedView, error)
 	CreateRoadmapView(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, input thunderdome.RoadmapSavedViewInput) (*thunderdome.RoadmapSavedView, error)
 	DeleteRoadmapView(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, viewID string) error
+}
+
+type WikiDataSvc interface {
+	// ProjectWikiID gets the ID of the project's wiki, empty when nothing has been written in it yet
+	ProjectWikiID(ctx context.Context, projectID string) (string, error)
+	// EnsureProjectWiki gets the ID of the project's wiki, making it if there is none
+	EnsureProjectWiki(ctx context.Context, projectID string) (string, error)
+	ListPages(ctx context.Context, wikiID string) ([]*thunderdome.WikiPageSummary, error)
+	GetPage(ctx context.Context, wikiID string, pageID string) (*thunderdome.WikiPage, error)
+	CreatePage(ctx context.Context, wikiID string, userID string, parentID *string, input thunderdome.WikiPageInput) (string, error)
+	UpdatePage(ctx context.Context, wikiID string, pageID string, userID string, version int, input thunderdome.WikiPageInput) error
+	MovePage(ctx context.Context, wikiID string, pageID string, parentID *string, position int) error
+	DeletePage(ctx context.Context, wikiID string, pageID string, userID string, admin bool) error
 }

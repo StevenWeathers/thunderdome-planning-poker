@@ -2473,6 +2473,38 @@ definitions:
     required:
     - email
     type: object
+  http.wikiPageCreateRequestBody:
+    properties:
+      bodyHtml:
+        type: string
+      parentId:
+        type: string
+      title:
+        type: string
+    required:
+    - title
+    type: object
+  http.wikiPageMoveRequestBody:
+    properties:
+      parentId:
+        type: string
+      position:
+        minimum: 0
+        type: integer
+    type: object
+  http.wikiPageUpdateRequestBody:
+    properties:
+      bodyHtml:
+        type: string
+      title:
+        type: string
+      version:
+        minimum: 1
+        type: integer
+    required:
+    - title
+    - version
+    type: object
   integration.Descriptor:
     properties:
       accountRequired:
@@ -6998,6 +7030,44 @@ definitions:
           next
         type: string
       webhookId:
+        type: string
+    type: object
+  thunderdome.WikiPage:
+    properties:
+      bodyHtml:
+        description: BodyHTML is sanitized
+        type: string
+      createdById:
+        description: CreatedByID is empty when their account is gone
+        type: string
+      id:
+        type: string
+      parentId:
+        description: ParentID is nil for a page at the top
+        type: string
+      position:
+        type: integer
+      title:
+        type: string
+      updatedAt:
+        type: string
+      updatedByName:
+        type: string
+      version:
+        description: Version goes up with each save, which must say the one it started
+          from
+        type: integer
+    type: object
+  thunderdome.WikiPageSummary:
+    properties:
+      id:
+        type: string
+      parentId:
+        description: ParentID is nil for a page at the top
+        type: string
+      position:
+        type: integer
+      title:
         type: string
     type: object
   thunderdome.Workload:
@@ -31305,6 +31375,315 @@ paths:
       summary: Receive Code Webhook
       tags:
       - workItem
+  /projects/{projectId}/wiki/pages:
+    get:
+      description: get where each page of a project's wiki is in its tree, for everyone
+        who can open the project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiPageSummary'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Pages
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a page to a project's wiki, after those under the parent. The body is HTML, which is sanitized,
+        and the request at most 1 MB. Viewers and archived projects are read only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the page
+        in: body
+        name: page
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageCreateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiPage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Wiki Page
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/pages/{pageId}:
+    delete:
+      description: |-
+        moves a page and those below it to the trash. Project admins may delete any page, others only when
+        they made every page that would go.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Page
+      tags:
+      - wiki
+    get:
+      description: get a page of a project's wiki, for everyone who can open the project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiPage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Page
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        saves a page's title and body, saying the version the changes were made to. When the page has been
+        saved since, nothing is changed and WIKI_PAGE_CHANGED is returned. Every save is kept as a version.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the page
+        in: body
+        name: page
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageUpdateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiPage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Page
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/pages/{pageId}/position:
+    put:
+      consumes:
+      - application/json
+      description: puts a page under another, or at the top without a parent, as that
+        one of its siblings counting from 0
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: where to put it
+        in: body
+        name: place
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageMoveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move Wiki Page
+      tags:
+      - wiki
   /projects/{projectId}/work-summary:
     get:
       description: counts the active work items by the category of their status, adding

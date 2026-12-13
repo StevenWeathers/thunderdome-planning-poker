@@ -44,6 +44,7 @@ import (
 	subscriptionData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/subscription"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/team"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/user"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/wiki"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/invitesender"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/itemautomation"
@@ -386,6 +387,7 @@ func serve(embedUseOS bool) {
 			FeatureProjectAttachments:    attachmentsEnabled,
 			FeatureStoryboardAttachments: storyboardAttachmentsEnabled,
 			FeatureProjectWebhooks:       c.Feature.ProjectOutboundWebhooks,
+			FeatureWiki:                  c.Feature.Wiki,
 			AllowCsvImport:               c.Config.AllowCsvImport,
 			AllowJiraImport:              c.Config.AllowJiraImport,
 			AttachmentMaxBytes:           attachmentMaxBytes,
@@ -469,6 +471,7 @@ func serve(embedUseOS bool) {
 		UserTitleDataSvc:           organizationService,
 		SubscriptionSvc:            subscriptionService,
 		ProjectDataSvc:             projectDataSvc,
+		WikiDataSvc:                &wiki.Service{DB: d.DB, Logger: logger, HTMLSanitizerPolicy: richTextPolicy},
 		HealthCheckDataSvc:         healthCheckDataSvc,
 		NotificationDataSvc:        notificationDataSvc,
 		InviteCodeDataSvc:          inviteCodeDataSvc,
@@ -519,6 +522,7 @@ func serve(embedUseOS bool) {
 				FeatureProjectAttachments:    attachmentsEnabled,
 				FeatureStoryboardAttachments: storyboardAttachmentsEnabled,
 				FeatureProjectWebhooks:       c.Feature.ProjectOutboundWebhooks,
+				FeatureWiki:                  c.Feature.Wiki,
 				AttachmentMaxBytes:           attachmentMaxBytes,
 				RequireTeams:                 c.Config.RequireTeams,
 				SubscriptionsEnabled:         c.Config.SubscriptionsEnabled,

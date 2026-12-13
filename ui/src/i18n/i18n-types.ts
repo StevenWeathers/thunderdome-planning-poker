@@ -8097,6 +8097,104 @@ type RootTranslation = {
 	 */
 	richTextPlainText: string
 	/**
+	 * W​i​k​i
+	 */
+	wiki: string
+	/**
+	 * P​a​g​e​s
+	 */
+	wikiPages: string
+	/**
+	 * A​d​d​ ​p​a​g​e
+	 */
+	wikiAddPage: string
+	/**
+	 * A​d​d​ ​s​u​b​p​a​g​e
+	 */
+	wikiAddSubpage: string
+	/**
+	 * P​a​g​e​ ​t​i​t​l​e
+	 */
+	wikiPageTitle: string
+	/**
+	 * P​a​g​e​ ​c​o​n​t​e​n​t
+	 */
+	wikiPageBody: string
+	/**
+	 * N​o​ ​p​a​g​e​s​ ​y​e​t​.
+	 */
+	wikiNone: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​p​a​g​e​ ​t​o​ ​r​e​a​d​ ​i​t​.
+	 */
+	wikiChoosePage: string
+	/**
+	 * T​h​i​s​ ​p​a​g​e​ ​i​s​ ​e​m​p​t​y​.
+	 */
+	wikiPageEmpty: string
+	/**
+	 * T​h​a​t​ ​p​a​g​e​ ​i​s​ ​g​o​n​e​.​ ​I​t​ ​m​a​y​ ​h​a​v​e​ ​b​e​e​n​ ​d​e​l​e​t​e​d​.
+	 */
+	wikiPageMissing: string
+	/**
+	 * L​a​s​t​ ​s​a​v​e​d​ ​b​y​ ​{​n​a​m​e​}​ ​o​n​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 * @param {string} name
+	 */
+	wikiSavedBy: RequiredParams<'date' | 'name'>
+	/**
+	 * T​h​e​ ​w​i​k​i​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​l​o​a​d​e​d​.
+	 */
+	wikiLoadError: string
+	/**
+	 * T​h​e​ ​p​a​g​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​s​a​v​e​d​.
+	 */
+	wikiSaveError: string
+	/**
+	 * T​h​e​ ​p​a​g​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​m​o​v​e​d​.
+	 */
+	wikiMoveError: string
+	/**
+	 * T​h​e​ ​p​a​g​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​d​e​l​e​t​e​d​.
+	 */
+	wikiDeleteError: string
+	/**
+	 * O​n​l​y​ ​a​d​m​i​n​s​ ​c​a​n​ ​d​e​l​e​t​e​ ​p​a​g​e​s​ ​t​h​a​t​ ​o​t​h​e​r​s​ ​m​a​d​e​.
+	 */
+	wikiDeleteForbidden: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​p​a​g​e​ ​a​n​d​ ​t​h​e​ ​p​a​g​e​s​ ​u​n​d​e​r​ ​i​t​?
+	 */
+	wikiDeleteConfirm: string
+	/**
+	 * S​o​m​e​o​n​e​ ​e​l​s​e​ ​s​a​v​e​d​ ​t​h​i​s​ ​p​a​g​e​ ​w​h​i​l​e​ ​y​o​u​ ​w​e​r​e​ ​e​d​i​t​i​n​g​.​ ​Y​o​u​r​ ​c​h​a​n​g​e​s​ ​a​r​e​ ​s​t​i​l​l​ ​i​n​ ​t​h​e​ ​e​d​i​t​o​r​,​ ​a​n​d​ ​t​h​e​i​r​s​ ​a​r​e​ ​b​e​l​o​w​.
+	 */
+	wikiChanged: string
+	/**
+	 * S​a​v​e​ ​m​i​n​e​ ​o​v​e​r​ ​t​h​e​i​r​s
+	 */
+	wikiSaveOver: string
+	/**
+	 * T​h​e​i​r​ ​v​e​r​s​i​o​n
+	 */
+	wikiTheirVersion: string
+	/**
+	 * M​o​v​e​ ​u​p
+	 */
+	wikiMoveUp: string
+	/**
+	 * M​o​v​e​ ​d​o​w​n
+	 */
+	wikiMoveDown: string
+	/**
+	 * M​a​k​e​ ​a​ ​s​u​b​p​a​g​e​ ​o​f​ ​t​h​e​ ​o​n​e​ ​a​b​o​v​e
+	 */
+	wikiMoveIn: string
+	/**
+	 * M​o​v​e​ ​o​u​t​ ​a​ ​l​e​v​e​l
+	 */
+	wikiMoveOut: string
+	/**
 	 * Q​u​o​t​e
 	 */
 	richTextQuote: string
@@ -22020,6 +22118,102 @@ export type TranslationFunctions = {
 	 * Plain text
 	 */
 	richTextPlainText: () => LocalizedString
+	/**
+	 * Wiki
+	 */
+	wiki: () => LocalizedString
+	/**
+	 * Pages
+	 */
+	wikiPages: () => LocalizedString
+	/**
+	 * Add page
+	 */
+	wikiAddPage: () => LocalizedString
+	/**
+	 * Add subpage
+	 */
+	wikiAddSubpage: () => LocalizedString
+	/**
+	 * Page title
+	 */
+	wikiPageTitle: () => LocalizedString
+	/**
+	 * Page content
+	 */
+	wikiPageBody: () => LocalizedString
+	/**
+	 * No pages yet.
+	 */
+	wikiNone: () => LocalizedString
+	/**
+	 * Choose a page to read it.
+	 */
+	wikiChoosePage: () => LocalizedString
+	/**
+	 * This page is empty.
+	 */
+	wikiPageEmpty: () => LocalizedString
+	/**
+	 * That page is gone. It may have been deleted.
+	 */
+	wikiPageMissing: () => LocalizedString
+	/**
+	 * Last saved by {name} on {date}
+	 */
+	wikiSavedBy: (arg: { date: string, name: string }) => LocalizedString
+	/**
+	 * The wiki could not be loaded.
+	 */
+	wikiLoadError: () => LocalizedString
+	/**
+	 * The page could not be saved.
+	 */
+	wikiSaveError: () => LocalizedString
+	/**
+	 * The page could not be moved.
+	 */
+	wikiMoveError: () => LocalizedString
+	/**
+	 * The page could not be deleted.
+	 */
+	wikiDeleteError: () => LocalizedString
+	/**
+	 * Only admins can delete pages that others made.
+	 */
+	wikiDeleteForbidden: () => LocalizedString
+	/**
+	 * Delete this page and the pages under it?
+	 */
+	wikiDeleteConfirm: () => LocalizedString
+	/**
+	 * Someone else saved this page while you were editing. Your changes are still in the editor, and theirs are below.
+	 */
+	wikiChanged: () => LocalizedString
+	/**
+	 * Save mine over theirs
+	 */
+	wikiSaveOver: () => LocalizedString
+	/**
+	 * Their version
+	 */
+	wikiTheirVersion: () => LocalizedString
+	/**
+	 * Move up
+	 */
+	wikiMoveUp: () => LocalizedString
+	/**
+	 * Move down
+	 */
+	wikiMoveDown: () => LocalizedString
+	/**
+	 * Make a subpage of the one above
+	 */
+	wikiMoveIn: () => LocalizedString
+	/**
+	 * Move out a level
+	 */
+	wikiMoveOut: () => LocalizedString
 	/**
 	 * Quote
 	 */
