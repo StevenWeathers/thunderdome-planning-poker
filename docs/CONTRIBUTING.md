@@ -98,7 +98,7 @@ End-to-End testing utilizes [Playwright](https://playwright.dev/) and aid in val
 features continue to work with every code change.
 
 - End-to-End tests run on every pull-request commit, in parallel jobs (`.github/workflows/e2e.yml`) against the binary
-  the build workflow made. The UI tests are sharded, each shard with a Postgres and server of its own, since the global
+  the build workflow made. The UI tests are split into groups of similar run time, each with a Postgres and server of its own, since the global
   setup and teardown replace and delete shared seeded users.
 - Write end-to-end tests that can be run in parallel.
 - Tests of the Jira integrations (`@integration`) start a fake Jira Data Center of their own, `e2e/fixtures/fake-jira.ts`,

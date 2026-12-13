@@ -54,8 +54,26 @@ jobs:
 
     strategy:
       fail-fast: false
+      # Playwright cuts shards from the test list in file order, so plain shards put every heavy project and
+      # integration test in the last one. These groups are balanced by measured time. "rest" is everything outside
+      # project and integration, so a new test directory still runs.
       matrix:
-        shard: [ 1, 2, 3, 4 ]
+        include:
+          - name: rest-1
+            filter: '^(?!.*/tests/(project|integration)/)'
+            shard: 1/2
+          - name: rest-2
+            filter: '^(?!.*/tests/(project|integration)/)'
+            shard: 2/2
+          - name: integration
+            filter: 'tests/integration/'
+            shard: 1/1
+          - name: project-1
+            filter: 'tests/project/'
+            shard: 1/2
+          - name: project-2
+            filter: 'tests/project/'
+            shard: 2/2
 
     services:
       postgres:
@@ -80,17 +98,19 @@ jobs:
 
       - uses: ./.github/actions/start-app
 
-      - name: Run Playwright UI tests, shard ${{ matrix.shard }} of 4
+      - name: Run Playwright UI tests, ${{ matrix.name }}
         working-directory: ./e2e
-        run: npx playwright test --project=chromium --shard=${{ matrix.shard }}/4 --reporter=list,blob,@estruyf/github-actions-reporter
+        run: npx playwright test --project=chromium --shard="$SHARD" --reporter=list,blob,@estruyf/github-actions-reporter "$FILTER"
         env:
           DB_HOST: 127.0.0.1
-          PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ matrix.shard }}.zip
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ matrix.name }}.zip
+          SHARD: ${{ matrix.shard }}
+          FILTER: ${{ matrix.filter }}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: playwright-blob-report-${{ matrix.shard }}
+          name: playwright-blob-report-${{ matrix.name }}
           path: e2e/blob-report/
           retention-days: 1
 
